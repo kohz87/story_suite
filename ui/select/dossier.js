@@ -103,13 +103,14 @@ function lastReplyOf(dossier, meters, cast) {
   return all.length ? Math.max(...all) : undefined;
 }
 
-// npc.cast `opened` / `locked` (notesView, packages/npc-state-delta/src/npc-meters-queries.js:81-104). Opened secret text is a gap (§2.4), so text stays null.
+// npc.cast `opened` / `locked` (notesView, modules/people/meters/npc-meters-queries.js). An opened note shows its text (`body`), and its title only when it has one
+// of its own (a pack note may have none: its text alone, never "A hidden note"); a locked one only the rule that opens it.
 // Stays on NPC State's query for now (P7): the store's secret rules lose their `at` (the people view strips the key `at` as volatile), so "Opens at Trust 60" cannot be made from the store.
 function secretsOf(row) {
   const opened = Array.isArray(row?.opened) ? row.opened.filter(isRecord) : [];
   const locked = Array.isArray(row?.locked) ? row.locked.filter(isRecord) : [];
   const items = [
-    ...opened.map(note => ({ open: true, title: text(note.title), rule: text(note.text), text: null })),
+    ...opened.map(note => ({ open: true, title: note.untitled === true && text(note.body) ? null : text(note.title), rule: text(note.text), text: text(note.body) })),
     ...locked.map(note => ({ open: false, title: null, rule: text(note.opens), text: null })),
   ];
   return { opened: opened.length, total: items.length, items };

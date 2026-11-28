@@ -57,5 +57,9 @@ test('the dossier counts the pack\'s gated notes: 7 hidden "Opens when the story
         const after = castRow(s);
         assert.equal(after.locked.length, 6);
         assert.deepEqual(after.opened.map(note => [note.id, note.text]), [[key, 'Opened · with the story']]);
+        // (an opened note brings its text for the dossier's Secrets part; a locked one never does: 28 Nov, the opened note read only "A hidden note")
+        assert.equal(typeof after.opened[0].body, 'string');
+        assert.ok(after.opened[0].body.length > 0);
+        assert.ok(after.locked.every(note => !('body' in note)));
     } finally { s.close(); }
 });
