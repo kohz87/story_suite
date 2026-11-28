@@ -10,7 +10,7 @@ export function pileSheet(piles, ctx = {}) {
     h('div', { class: 'dh' }, itemTile({ ...first, qty: total }, Boolean(ctx.rpg), 'sm'), h('div', null,
       h('div', { class: 'dn' }, first.name),
       h('div', { class: 'chips' }, h('span', { class: 'lvl2' }, KIND_LABEL[first.kind]), h('span', { class: 'lvl2' }, `×${total}`)))),
-    h('p', { class: 'fine' }, `Kept as ${piles.length} piles, each with its own note. Open one to use, edit or drop it.`),
+    h('p', { class: 'fine' }, `Kept as ${piles.length} piles. Open one to use, edit or drop it.`),
     h('div', { class: 'piles' }, piles.map(one => h('button', { type: 'button', class: 'pile', dataset: { stack: one.stack }, onClick: () => ctx.onItem?.(one) },
       h('b', null, `×${one.qty}`), h('span', null, one.desc || 'No note'), h('i', null, '›')))),
   );
