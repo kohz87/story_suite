@@ -87,6 +87,11 @@ describe('selectBag', () => {
     assert.deepEqual([made.items.find(i => i.stack === 'dg').bonus, made.items.find(i => i.stack === 'hd').bonus], ['+1 STR +1 DEX', '']);
   });
 
+  it('an item\'s note is its description on the sheet (28 Nov: it showed only under Edit); none gives null', () => {
+    const made = selectBag({ ...BASE, items: [row({ stack: 'n1', note: '  A worn brass compass. ' }), row({ stack: 'n2', note: '   ' })] });
+    assert.deepEqual(made.items.map(i => i.desc), ['A worn brass compass.', null]);
+  });
+
   it('returns weight, desc, isNew, soak as null (gaps) and the purse split as null', () => {
     assert.deepEqual([vm.items[0].weight, vm.items[0].desc, vm.items[0].isNew, vm.items[0].soak], [null, null, null, null]);
     assert.equal(vm.purse.coins, null);
