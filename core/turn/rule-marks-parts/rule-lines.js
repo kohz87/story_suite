@@ -93,9 +93,6 @@ export const RULE_LINES = Object.freeze({
     mountRiders: line => (line?.kind === 'item' && line.op !== '-') || (line?.kind === 'mount' && line.op === '+'),
     // `+ item … | kind: supply` makes a new item of the inventory kind `supply`, with Gear on or off (inventory stacks-parts/def-build.js). A reply with no mark builds the item as it did.
     supplyKind: line => line?.kind === 'item' && line.op === '+',
-    // A story `+ item` of an item the party already holds loose as the story's own joins that stack whatever its note (the stack keeps its note; an empty one takes the line's)
-    // (inventory stacks-parts/granting.js storyMatch). A reply with no mark joins only a stack with the very same note, as before. Any `+ item` line counts.
-    storyStacks: line => line?.kind === 'item' && line.op === '+',
     // A narrator condition (`world … | conditions:`) may name a place by its pack file id (daily/geo.js, conditions/known-refs.js). Static per
     // chat: only a reply's first live capture is marked; a Re-read of an older reply still refuses such a ref. The day step takes no mark:
     // it, like the marked line, reads file ids only for a world pack that opted in (`"placeIds": true`).

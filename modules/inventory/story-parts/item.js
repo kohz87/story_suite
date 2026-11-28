@@ -86,8 +86,7 @@ export function captureItem(ctx, line, env) {
         // Asked before the stacks change: `add` is weight on top of what is carried now.
         const heavy = storyCarry(ctx, def, held.qty, 'party');
         // Given by a story line: the story's own whatever its def (B-a2-2), for what it sells for.
-        // (under `storyStacks`: onto the story's own loose stack of it whatever its note, so same-named things stack)
-        const stacks = grantInto(ctx, inv, def, held.qty, 'party', note, false, true, { anyNote: marked(ctx, 'storyStacks') });
+        const stacks = grantInto(ctx, inv, def, held.qty, 'party', note, false, true);
         const worn = gearOn(ctx) ? equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn')) : null;
         return {
             summary: `The party gains ${itemText(def.name, held.qty)}.${worn ? ` ${worn}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,

@@ -41,32 +41,21 @@ export function looseMatch(inv, def, owner, note, except = null, cond = COND_MAX
         .find(stack => stack.id !== except && stack.def === def && stack.owner === owner && stack.equipped === null && stack.note === note && condOf(stack, inv) === cond && stack.key !== true && stack.bound === undefined) ?? null;
 }
 
-// A loose stack of the story's own to add a story line's item to, whatever its note: the same def and owner, not worn, unworn by wear (`cond`), not a key
-// item, not bound (the `storyStacks` rule mark: a story writes a fresh note almost every time, and same-named things then stayed apart).
-function storyMatch(inv, def, owner, cond = COND_MAX) {
-    return Object.values(inv.stacks).sort(byId)
-        .find(stack => stack.story === true && stack.def === def && stack.owner === owner && stack.equipped === null && condOf(stack, inv) === cond && stack.key !== true && stack.bound === undefined) ?? null;
-}
-
 /**
  * Puts `qty` of a def with an owner: onto a matching loose stack when it stacks, else new stacks (a key
  * item always its own). `story`: a story line gave it (addStack), and a stack it joins is the story's.
- * `anyNote` (a story line under the `storyStacks` mark): with no stack of the very same note, it joins a loose stack of the story's own of that item, which keeps
- * its note (an empty one takes this one).
  */
-export function grantInto(ctx, inv, def, qty, owner, note, key = false, story = false, { anyNote = false } = {}) {
+export function grantInto(ctx, inv, def, qty, owner, note, key = false, story = false) {
     if (key) {
         if (def.stack) return [addStack(ctx, inv, def.id, qty, owner, note, true, story)];
         if (qty > MAX_UNSTACKED) ctx.fail('INVALID', `${def.name} does not stack; at most ${MAX_UNSTACKED} can be given at once.`);
         return Array.from({ length: qty }, () => addStack(ctx, inv, def.id, 1, owner, note, true, story));
     }
     if (def.stack) {
-        const exact = looseMatch(inv, def.id, owner, note);
-        const same = exact ?? (story && anyNote ? storyMatch(inv, def.id, owner) : null);
+        const same = looseMatch(inv, def.id, owner, note);
         if (same) {
             same.qty += qty;
             if (story) same.story = true;
-            if (!exact && !same.note && note) same.note = note;
             return [same.id];
         }
         return [addStack(ctx, inv, def.id, qty, owner, note, false, story)];
