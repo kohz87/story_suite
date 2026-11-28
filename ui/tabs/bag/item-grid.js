@@ -43,7 +43,20 @@ function shown(items, key, query) {
   return items.filter(it => !it.wornBy && (key === 'all' || it.kind === key));
 }
 
-/** Builds the Items card from the bag view-model; ctx = { members, onItem(item), onAdd() }. An empty bag still has the card ("Nothing here." and + Add, as the mock); null with no view-model. */
+// The tiles: one per item, but one for every stack that shares a pile key (same-named things the story brought with different notes), in first-seen order.
+function piles(list) {
+  const out = [], at = new Map();
+  for (const it of list) {
+    const group = it.pile ? at.get(it.pile) : null;
+    if (group) { group.push(it); continue; }
+    const fresh = [it];
+    if (it.pile) at.set(it.pile, fresh);
+    out.push(fresh);
+  }
+  return out;
+}
+
+/** Builds the Items card from the bag view-model; ctx = { members, onItem(item), onPile(items), onAdd() }. An empty bag still has the card ("Nothing here." and + Add, as the mock); null with no view-model. */
 export function itemsCard(bag, ctx = {}) {
   if (!bag || !Array.isArray(bag.items)) return null;
   const items = bag.items;
@@ -66,11 +79,11 @@ export function itemsCard(bag, ctx = {}) {
       },
       FILTER_LABEL[f.key], h('small', null, f.count),
     )));
-    const list = shown(items, key, query);
-    grid.replaceChildren(...(list.length ? list.map(it => h(
+    const list = piles(shown(items, key, query));
+    grid.replaceChildren(...(list.length ? list.map(([it, ...more]) => h(
       'button',
-      { type: 'button', class: 'itm', dataset: { stack: it.stack }, onClick: () => ctx.onItem?.(it) },
-      itemTile(it, rpg),
+      { type: 'button', class: 'itm', dataset: { stack: it.stack, ...(more.length ? { piles: String(more.length + 1) } : {}) }, onClick: () => (more.length && ctx.onPile ? ctx.onPile([it, ...more]) : ctx.onItem?.(it)) },
+      itemTile(more.length ? { ...it, qty: [it, ...more].reduce((sum, one) => sum + one.qty, 0) } : it, rpg),
       h('span', { class: 'n' }, it.name),
       h('span', { class: 'k' }, it.wornBy ? it.gone ?? memberName(it.wornBy, ctx) : KIND_LABEL[it.kind]),
     )) : [h('p', { class: 'fine' }, 'Nothing here.')]));

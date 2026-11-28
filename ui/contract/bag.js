@@ -41,6 +41,8 @@ const ITEM = {
   carry: { $optional: T.NUMBER },
   carryWhy: { $optional: T.STRING },
   // It can be carried as a bag (Carry as bag…), and it is someone's bag now.
+  // Same-named unworn non-gear stacks share a pile key: the grid shows them as one tile that opens a list of the piles.
+  pile: { $optional: T.STRING },
   bagLike: { $optional: T.BOOLEAN },
   isBag: { $optional: T.BOOLEAN },
   // Whoever holds it left the party (their name): Take back.

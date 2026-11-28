@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: things with the same name show as one tile with their total, even when the story described each batch differently; tap it to see each batch.
 - Bag: an item's note shows under its name on the item sheet again, without opening Edit.
 - Dossier: an opened secret now shows what it says, not only "A hidden note".
 - Text RPG: a companion now joins at the level NPC State or the world pack already gives them, not whatever number the narrator writes.

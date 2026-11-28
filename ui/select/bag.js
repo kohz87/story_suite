@@ -40,6 +40,8 @@ function itemOf(row, ctx) {
     note: typeof row.note === 'string' ? row.note : '', hand: row.hand === true, slot: typeof row.slot === 'string' ? row.slot : null,
     ...(kind === 'gear' ? gearOf(info, ctx.labels) : {}),
     ...(kind === 'supply' ? { wasKind: KIND_OF[row.wasKind] ?? 'goods' } : {}),
+    // One tile for same-named things kept as several stacks (each story line brings its own note): an unworn non-gear stack's pile key (name, kind, owner, who left with it).
+    ...(kind !== 'gear' && !worn ? { pile: [kind, String(row.name).trim().toLowerCase(), String(row.owner ?? ''), typeof info?.gone === 'string' ? info.gone : ''].join('|') } : {}),
     ...carryOf(info, ctx.packs?.[row.stack], kind === 'gear' && Boolean(slotWordOf(row.slot))),
     // Held by someone who left (their name): the sheet offers Take back.
     ...(typeof info?.gone === 'string' ? { gone: info.gone, ...(isRecord(info.bound) ? { bound: true } : {}) } : {}),
@@ -89,13 +91,15 @@ export function selectBag({ rpg = false, items, counts, gear, wallet, currency, 
   const list = items.filter(row => isRecord(row) && KIND_OF[row.kind]).map(row => itemOf(row, ctx));
   // (the grid lists a worn piece under Worn only, so "In bag" and the kind chips count the unworn ones)
   const loose = list.filter(item => item.wornBy === null);
-  const countOf = { all: loose.length, worn: list.length - loose.length };
+  // (a pile of same-named stacks is one tile, so it counts once)
+  const tiles = rows => new Set(rows.map(item => item.pile ?? item.stack)).size;
+  const countOf = { all: tiles(loose), worn: list.length - loose.length };
   const carry = gear?.carry;
   return {
     rpg: rpg === true,
     // Gear in fights (gear.view answers only while it is on) and the starting kit (no message from the reader yet: Rarity and Stats go with + Add).
     gear: { on: gear?.on === true, kit: gear?.kit?.open === true, ...(shown ? { labels: shown } : {}) },
-    filters: FILTER_KEYS.map(key => ({ key, count: countOf[key] ?? loose.filter(item => item.kind === key).length })),
+    filters: FILTER_KEYS.map(key => ({ key, count: countOf[key] ?? tiles(loose.filter(item => item.kind === key)) })),
     items: list,
     // The wallet keeps one amount under `coin` (inventory/state.js WALLET_KEY): the denominations are in `words`, so `coins` stays null; `thisTurn` is the head reply's coin line; no rates yet.
     purse: { coins: null, words: money(wallet?.coin ?? 0, currency), thisTurn: purseLines(changes, currency), rates: null },

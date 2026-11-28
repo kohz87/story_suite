@@ -134,3 +134,9 @@
 :is(.bag-sheet>.fine,.iedit[data-form^="mount"] .fine).err{color:var(--su-bad-t)}
 :is(.bag-sheet>.fine,.iedit[data-form^="mount"] .fine)[hidden]{display:none}
 .iedit[data-form^="mount"]{display:flex;flex-direction:column;gap:12px}
+/* the pile sheet: a row per pile of one item (same-named things with different notes), each opening its own item sheet */
+.bag-sheet .piles{display:grid;gap:8px;margin-top:12px}
+.bag-sheet .pile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;border-radius:14px;border:1px solid var(--su-line2);background:var(--su-tint);color:var(--su-text);font:500 15px var(--su-font);cursor:pointer}
+.bag-sheet .pile b{min-width:36px;font-weight:800}
+.bag-sheet .pile span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bag-sheet .pile i{font-style:normal;color:var(--su-muted)}
