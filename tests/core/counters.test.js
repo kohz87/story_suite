@@ -46,7 +46,8 @@ test('the bus stores was on counter ops only', async t => {
     assert.deepEqual({ value: coinOp.value, was: coinOp.was }, { value: 15, was: 10 });
     await host.send('More rope.', reply('Rope.', ['+ item Rope | qty: 3 | note: x', '+ item Rope']));
     const qtyOps = host.store.opsAt(host.ctx.chat.length - 1).filter(op => op.path.endsWith('/qty'));
-    assert.deepEqual(qtyOps.map(op => [op.value, op.was]), [[3, 2]]);
+    // (a story `+ item` joins the story's own stack of it whatever its note: the storyStacks rule mark)
+    assert.deepEqual(qtyOps.map(op => [op.value, op.was]), [[5, 2], [6, 5]]);
     assert.ok(host.store.opsAt(host.ctx.chat.length - 1).filter(op => op.path === '/meta/rev').every(op => !('was' in op)));
 });
 

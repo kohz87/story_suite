@@ -1,4 +1,5 @@
 {
+  "tests/modules/inventory/story-stacks.test.js": "Tests that a story + item joins the story's own stack of that item whatever its note (rule mark storyStacks), that your own stacks and older replies keep apart, and replay equal to live.",
   "tests/modules/inventory/mount-riders.test.js": "Tests that mounts naming party members travel with the party, the carry limit's old reading on Re-read, the roll guard and the mount grammar.",
   "modules/inventory/gear/carry-parts/party-names.js": "Gives the names a mount's `where` can call the party by: the current members and, for display, the reader's persona.",
   "modules/inventory/gear/carry-parts/mount-travel.js": "Decides whether a mount row travels with the party, from its `where`, the party's place and the party's names.",

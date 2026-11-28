@@ -45,7 +45,11 @@ test('r2-14: a replayed block that would leave a stack without its definition is
     const host = await fresh(t);
     await host.send('A.', reply('A rope.', ['+ item Rope']));
     const a = host.store.headIndex();
+    // (B is an older reply, captured without rule marks: its frayed rope is a stack of its own, as before storyStacks)
+    const { setRuleMarks } = host.store;
+    host.store.setRuleMarks = () => { throw new Error('an older reply'); };
     await host.send('B.', reply('Another, frayed.', ['+ item Rope | note: frayed', '+ coin 3']));
+    host.store.setRuleMarks = setRuleMarks;
     assert.equal(qty(host, 'Rope'), 2);
     await host.st.deleteMessage(a);
     await host.st.deleteMessage(a - 1);

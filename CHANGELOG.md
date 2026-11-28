@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: something the story gives you again (more wolf meat, another rope) now joins the pile you already have, even when the narrator describes it differently.
 - Bag: an item's note shows under its name on the item sheet again, without opening Edit.
 - Dossier: an opened secret now shows what it says, not only "A hidden note".
 - Text RPG: a companion now joins at the level NPC State or the world pack already gives them, not whatever number the narrator writes.
