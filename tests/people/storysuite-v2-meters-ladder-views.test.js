@@ -28,7 +28,7 @@ test('teasers: a locked note shows only that it is hidden and its rule (no title
     assert.doesNotMatch(el.innerHTML, /lost heir|Her past|🔒|🔓/);
     await s.say(['~ npc Mira | trust: +15']);
     assert.deepEqual(mira().locked, []);
-    assert.deepEqual(mira().opened, [{ id: secretId('trust', 30, SECRET), title: 'Her past', text: 'Opened · Trust 30' }]);
+    assert.deepEqual(mira().opened, [{ id: secretId('trust', 30, SECRET), title: 'Her past', text: 'Opened · Trust 30', body: SECRET }]);
     s.def.tabs[0].render(el);
     assert.match(el.innerHTML, /<b>Her past<\/b>: She was the lost heir of House Venn\./, 'once unlocked, the Cast tab shows it');
     assert.doesNotMatch(el.innerHTML, /🔒|🔓/);
