@@ -8,7 +8,7 @@ narrator's prompt**. Like fishing it is a separate SillyTavern extension that ta
 
 The one rule that keeps it stable: **the model judges and tells; the code rolls and keeps the books.**
 
-Version `0.1.0`. Needs Story Suite 0.1.6 or later.
+Version `0.1.0`. Needs Story Suite 0.1.9 or later (downtime XP and the finer foe bands need its rule marks and capture ordering).
 
 ## Install
 
@@ -94,6 +94,9 @@ Version `0.1.0`. Needs Story Suite 0.1.6 or later.
   - A time line that Assist supplies is read in a later batch than the reply's own lines, so a `+ downtime` in the reply does not see it (as with `~ train`). A Re-read reads them in the same order.
   - Deleting an earlier reply keeps what a later reply's downtime paid, as the change it made to the XP counter, until that reply is Re-read (as with `+ xp`).
   - A time line or a `+ companion` that a Continue adds after the line has been read does not work the pay out again: live and rebuild keep what was read (a time line added then leaves "0 days"), while a Re-read, which reads the whole reply at once, counts it. Likewise, after a fall a Continue adds, the others keep a pay rated with the fallen member's level until a Re-read.
+  - A skill a Continue adds after downtime opened its slot can be refused on Re-read, which reads the whole reply with downtime last (live and rebuild keep it).
+  - After an earlier reply is edited and Re-read, a Continue of a later reply that adds its first `+ downtime` counts days from the later reply's stored start, not the edited one (Re-read that reply to recount); a roll against a named group in such a reply can likewise see the fight while downtime does not.
+  - A reply captured before downtime existed that has a `+ downtime` line in its prose is read as a change line on Re-read (no chat had one; the kind is new).
   **Training** is per session: `~ train Who — Skill | sessions: N` (one a day of training the story told; whole 1..60, missing or bad = 1) gives +1 a session (no threat scale), capped by the whole story days the clock moved since the reply began (at least 1; 1 when there is no clock; the dice step keeps the clock). Once a skill a reply; a roll of the same skill does not take sessions of 2 or more back; a single session (or one capped to 1 day) is a +1 use, and a roll of the same skill wins over it. Card: "Astra trained Swordplay: +30 (30 sessions)", or "(asked 30, story time 5 days)" when capped. Practice stops at 600. The receipts' `data.practice` says what was gained; the keyed
   counter `practice` stays a counter, and a per-reply mark (`spent`) keeps the once-a-reply rule through a swipe, a reload and a delete.
 - **Rolls you can see.** Under a reply the module's one card `text-rpg-rolls` ("Rolls", up to 8 rows; it declares `rows: 8`) lists, from the reply's own receipts
