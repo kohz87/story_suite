@@ -6,7 +6,7 @@ To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`
 
 ## How it differs from Arsveil
 
-- **No dated plot.** Arsveil has 366 world events over about ten years; Type0 has 121. The great troubles that stay no longer come on set days. Each waits for the story: where you are, the season, how far the wild has grown, or another event. The later chapters of those troubles are gone, and so are the events from year six on.
+- **No dated plot.** Arsveil has 366 world events over about ten years; Type0 has 122. The great troubles that stay no longer come on set days. Each waits for the story: where you are, the season, how far the wild has grown, or another event. The later chapters of those troubles are gone, and so are the events from year six on.
 - **Local troubles wait for you.** One that belongs to a single town or site (the palisade vote at Bluewatch, the scratching under Auvoth) comes only while you are there and its other conditions hold, however long that takes. None of the Bluewatch village ones comes while the village is fallen.
 - **Wider troubles do not wait.** Most happen whether or not you are near, on a day nobody knows beforehand: many within the first two or three years, sooner where you are. Others wait for the state of the world, such as the season or how far the wild has grown. Three discoveries (in Highmark, near the Startrace Tower and in the far north) are the exception: each waits until you go there.
 - **The wild moves both ways.** It grows while the wildzone pushes on Bluewatch Reach, and in spring, summer and autumn when too few hunters work the deep edge, faster while you are away from the Reach and its neighbours; hard winters thin it. Once your name is known in Bluewatch Reach, hunters muster to cull it each season, wherever you are, until the story drops that renown.
@@ -16,7 +16,17 @@ To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`
 - **Play can be closed again.** The templates that end a war crown, a regency, a siege, pressed slaves, refugees, raiders or a long festival work from the start, not only from CY 615.
 - **Nasai starts at Bluewatch Village.**
 
-A new story begins as in Arsveil: the Adventurer Guild office in Bluewatch Village, 1 October CY 611.
+A new story begins as in Arsveil: the Adventurer Guild office in Bluewatch Village, 1 October CY 611. A prologue chat (one set to start years earlier) does not begin at that office: its first replies say where the story is.
+
+## The Open Muster
+
+- **Only free people can register with the Guild.** A branch desk asks to be shown that you are free.
+- **The exception is Bluewatch's Thinning fair.** From the Thinning that opens on 1 October CY 611, the desk calls an Open Muster each autumn: anyone may register, free or not.
+- **The rumour comes first.** In a prologue chat, word of the Muster starts running on 1 February CY 611 and travels to wherever you are by courier time, so it can take a while to reach you. A chat that starts on the start date never hears it: it begins when the Muster is already real. The narrator is told more about the rumour, and later about the Muster itself, from hidden lore.
+- **Getting there costs a lot.** The ways in are the barge from Glassdock and the frontier road from Auvoth, both dear in Thinning season. The Reedmen will carry anyone on credit.
+- **Nothing forces you to go.** Set out at any time in CY 611, to arrive by 1 October or on the day, or not at all. The news is the only pull.
+
+The narrator gets hidden lore only a few lines at a time. While both Muster entries are open and nothing else takes the room, the end of the rumour's text is cut.
 
 ## What your deeds can start
 

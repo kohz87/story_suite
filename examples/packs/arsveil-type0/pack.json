@@ -9620,7 +9620,7 @@
 					"guild rank",
 					"guild ranks"
 				],
-				"text": "The Adventurer Guild was chartered in CY 384, the winter Veyr the Unbound ended the Crownless Winter and sealed the Auvoth Depths. Motto: \"Contract above crown.\" Capital Auvoth, which it governs with a seat for every signatory realm; Guild Grand Hall in Sealcrown.\nCharter rights everywhere, for members in good standing: adventurers under contract may cross borders; contract disputes go to Guild courts; no crown may press them into its army (the Guild's red line). Good standing: at least a year's membership, dues paid, contracts actually worked in the past year.\nRegistration never erases prior status (sworn soldiers, levied men, debtors, bondsmen, wanted criminals, unreported otherworlders keep theirs); members who register only to dodge levies are expelled. The Guild neither hunts nor reports otherworlders; it records the origin it is told. No crown or Church office may read its registers without a Guild court's order, though clerks sell copies and the Inquest pays clerks.\nEnforcement: when a crown breaks the Charter, the Guild declares a Withdrawal: no contracts, monster work or dungeon salvage from Auvoth, and members leave the realm. Rival crowns back it. Highmark tried in CY 452 and gave in after one season of unanswered monster calls.\nLetters, lowest first: F Registered, E Journeyman, D Proven, C Veteran, B Elite, A Paragon, S Legend. A contract usually pays, by letter: F 1-12 gold, E 8-30, D 30-120, C 120-600, B 600-3,600, A 3,600-20,000, S 20,000 and up; the Guild keeps its tenth to a fifth. Guild Rank certifies record, not power. Jobs above your letter are allowed at your own risk; the Guild will not pay to recover your corpse. A contract silent on salvage falls to the Guild's default, which splits it between party and client. Parties register with the hall before entering a dungeon (members, band, expected return); late parties are marked missing. No dungeon is ever permanently cleared.\nWants: the Charter kept, Auvoth ungoverned by any crown, and enough capable members alive to answer the monster calls.\nMoves: posts contracts and bounties, certifies ranks, sends examiners, takes its tenth to a fifth, and threatens Withdrawal when a crown breaks the Charter.\nNotices {{user}}'s party when: they register, finish or botch notable contracts, bring back unusual salvage, work outside the Guild where it expects its share, or their renown has other bidders chasing the same work."
+				"text": "The Adventurer Guild was chartered in CY 384, the winter Veyr the Unbound ended the Crownless Winter and sealed the Auvoth Depths. Motto: \"Contract above crown.\" Capital Auvoth, which it governs with a seat for every signatory realm; Guild Grand Hall in Sealcrown.\nCharter rights everywhere, for members in good standing: adventurers under contract may cross borders; contract disputes go to Guild courts; no crown may press them into its army (the Guild's red line). Good standing: at least a year's membership, dues paid, contracts actually worked in the past year.\nRegistration never erases prior status (sworn soldiers, levied men, debtors, bondsmen, wanted criminals, unreported otherworlders keep theirs); members who register only to dodge levies are expelled. A branch desk registers only those who can show they are free: town or guild papers, a lord's written leave, or a free person's sworn word. Bondfolk, bound tenants and slaves are turned away, and so is anyone a holder claims at the desk. The Guild neither hunts nor reports otherworlders; it records the origin it is told. No crown or Church office may read its registers without a Guild court's order, though clerks sell copies and the Inquest pays clerks.\nEnforcement: when a crown breaks the Charter, the Guild declares a Withdrawal: no contracts, monster work or dungeon salvage from Auvoth, and members leave the realm. Rival crowns back it. Highmark tried in CY 452 and gave in after one season of unanswered monster calls.\nLetters, lowest first: F Registered, E Journeyman, D Proven, C Veteran, B Elite, A Paragon, S Legend. A contract usually pays, by letter: F 1-12 gold, E 8-30, D 30-120, C 120-600, B 600-3,600, A 3,600-20,000, S 20,000 and up; the Guild keeps its tenth to a fifth. Guild Rank certifies record, not power. Jobs above your letter are allowed at your own risk; the Guild will not pay to recover your corpse. A contract silent on salvage falls to the Guild's default, which splits it between party and client. Parties register with the hall before entering a dungeon (members, band, expected return); late parties are marked missing. No dungeon is ever permanently cleared.\nWants: the Charter kept, Auvoth ungoverned by any crown, and enough capable members alive to answer the monster calls.\nMoves: posts contracts and bounties, certifies ranks, sends examiners, takes its tenth to a fifth, and threatens Withdrawal when a crown breaks the Charter.\nNotices {{user}}'s party when: they register, finish or botch notable contracts, bring back unusual salvage, work outside the Guild where it expects its share, or their renown has other bidders chasing the same work."
 			},
 			{
 				"title": "Who You Meet Where",
@@ -10214,7 +10214,7 @@
 					"Reedmen",
 					"Bluewatch Watch"
 				],
-				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner who tests newcomers, posts bounties and sends adventurers north, with a desk clerk who keeps the register and the job board), and the Reedmen (river smugglers who run the quay at night, buy Wildzone beast-parts for cash, lend money for the Grey Ledger and burn what they cannot buy). None of the three rules Bluewatch alone; each wants the gate. Not governed by Auvoth, Highmark or Shornmarch.\nThe Thinning: every autumn the boar, wolf and wildcat broods of the Reach boom, and Bluewatch holds its hunting fair: new hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full, there are tallies, prizes and a closing feast.\nPlaces: the Watchhouse and its signal tower; the Guild branch desk in the Watchhouse, with its job board; the inspection quay at the river-gate (the Reedmen's by night); storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse, where the frontier's dead are burned or buried; no ordained priest lives this far north, so a lay healer tends the sick and buries the dead.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early."
+				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner who tests newcomers, posts bounties and sends adventurers north, with a desk clerk who keeps the register and the job board), and the Reedmen (river smugglers who run the quay at night, buy Wildzone beast-parts for cash, lend money for the Grey Ledger and burn what they cannot buy). None of the three rules Bluewatch alone; each wants the gate. Not governed by Auvoth, Highmark or Shornmarch.\nThe Thinning: every autumn the boar, wolf and wildcat broods of the Reach boom, and Bluewatch holds its hunting fair: new hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full, there are tallies, prizes and a closing feast.\nGetting there is the hard part. The only ways in are the Bluewatch Branch by barge from Glassdock (440 km upstream, two to three weeks) and the frontier road from Auvoth. In Thinning season a barge berth costs 5-10 gold and a seat with an Auvoth convoy 2-3 gold, and the gate toll doubles: months of pay for a laborer. The Reedmen will carry anyone upriver by night, on credit against the Grey Ledger.\nPlaces: the Watchhouse and its signal tower; the Guild branch desk in the Watchhouse, with its job board; the inspection quay at the river-gate (the Reedmen's by night); storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse, where the frontier's dead are burned or buried; no ordained priest lives this far north, so a lay healer tends the sick and buries the dead.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early."
 			},
 			{
 				"title": "Auvoth",
@@ -11321,6 +11321,30 @@
 					"tamed beast"
 				],
 				"text": "A beast that has come to stay with {{user}}. Settle its kind, age, size and temper once, from what suits where it came from, then hold to them. The bond is built by food, patience, training and time; it is no spirit binding and no collar. It stays an animal, with hunger, fear, instincts and bad days; it can refuse, wander, fall ill, be hurt or die. Its use grows slowly and has costs: feed, space, nervous neighbours, local law. Do not give it speech, a secret lineage, a prophecy or a tie to any great power or great apex unless play earns it. Let it grow and age with the calendar and show what long absences did to the bond."
+			},
+			{
+				"title": "The Open Muster",
+				"keys": [
+					"Open Muster",
+					"muster-registered",
+					"register at Bluewatch"
+				],
+				"text": "In autumn CY 611 the Reach broke a season early and the Bluewatch desk, short of every hand, called the first Open Muster: for the weeks of each Thinning the frontier desk registers anyone who walks in, asks no status and writes none. Status is not erased, but a holder who wants a muster-registered member back must prove the claim before a Guild court. Each autumn runaways, bondfolk and bound tenants try for Bluewatch, convoys turn away whoever looks like a runaway, and slave-catchers work the Glassdock landings. Every other desk still turns the unfree away.",
+				"hidden": true,
+				"id": "open-muster",
+				"gate": "fired:bw-thinning-opens"
+			},
+			{
+				"title": "Rumour of an Open Muster",
+				"keys": [
+					"Open Muster",
+					"muster rumour",
+					"register anyone"
+				],
+				"text": "Since early CY 611 word has run down the rivers that Bluewatch's short-handed Guild desk will register anyone at this autumn's Thinning, free or not, no status asked. Nobody official confirms it. Lords and slavers call it a lie to draw runaways north, convoys and landings watch for anyone who looks owned, and those who believe it start north early to be there when the fair opens with the autumn.",
+				"hidden": true,
+				"id": "muster-rumour",
+				"gate": "fact:open-muster-rumoured"
 			}
 		],
 		"placeKinds": {
@@ -12677,11 +12701,38 @@
 		],
 		"worldEvents": [
 			{
+				"id": "t0-muster-rumour",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "likely",
+				"chance": "100% over the window",
+				"reach": "world",
+				"severity": "minor",
+				"where": [
+					"bluewatch-village"
+				],
+				"requires": [
+					"date:611-2-1"
+				],
+				"less_if": {
+					"fact:thinning-open": "×0"
+				},
+				"effects": {
+					"facts": [
+						{
+							"id": "open-muster-rumoured",
+							"text": "Word runs that Bluewatch's Guild desk will register anyone at this autumn's Thinning, free or not."
+						}
+					]
+				},
+				"summary": "Word runs down the rivers that Bluewatch's short-handed Guild desk will register anyone at this autumn's Thinning, free or not; lords and slavers call it a lie to draw runaways north."
+			},
+			{
 				"id": "bw-thinning-opens",
 				"kind": "one-off",
 				"ends_when": "instant",
 				"certainty": "set-in-motion",
-				"reach": "local",
+				"reach": "world",
 				"severity": "minor",
 				"where": [
 					"bluewatch-village"
@@ -12693,9 +12744,15 @@
 				"effects": {
 					"powers": {
 						"bluewatch-guild": 5
-					}
+					},
+					"facts": [
+						{
+							"id": "open-muster-called",
+							"text": "The Bluewatch Guild desk calls an Open Muster: anyone may register, free or not."
+						}
+					]
 				},
-				"summary": "The Thinning opens at Bluewatch: the Guild desk fills, the quay crowds, and every tally starts from nothing."
+				"summary": "The Thinning opens at Bluewatch early and hard, and the short-handed Guild desk calls an Open Muster: anyone who comes may register, free or not."
 			},
 			{
 				"id": "bw-first-week-tallies",
@@ -16481,7 +16538,7 @@
 				"kind": "recurring",
 				"ends_when": "instant",
 				"certainty": "possible",
-				"reach": "local",
+				"reach": "world",
 				"severity": "minor",
 				"where": [
 					"bluewatch-village"
@@ -16503,7 +16560,7 @@
 						"festival@bluewatch-village: 40 days"
 					]
 				},
-				"summary": "The Thinning opens at Bluewatch again: the Guild desk fills, the quay crowds, and every tally starts from nothing."
+				"summary": "The Thinning opens at Bluewatch again: the Guild desk fills, the quay crowds, the Open Muster registers anyone who comes, and every tally starts from nothing."
 			},
 			{
 				"id": "bg-midwinter-fair",
