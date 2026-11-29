@@ -8,6 +8,20 @@ import { condText, itemPhrase, owners } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply, upkeepCue } from './supply.js';
 
+// Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed and the first note that says something:
+// "Wolf-Meat ×4 (two lean haunches)", not one phrase per stack. Only what is told; the stacks stay as they are. With gear on, a different condition stays apart.
+function asOne(list, gear) {
+    const out = [], at = new Map();
+    for (const item of list) {
+        const key = `${String(item.name).trim().toLowerCase()}|${condText(item, gear)}`;
+        const one = at.get(key);
+        if (!one) { const copy = { ...item }; at.set(key, copy); out.push(copy); continue; }
+        one.qty += item.qty;
+        if (!one.note && item.note) one.note = item.note;
+    }
+    return out;
+}
+
 // The wallet line says it is the purse BEFORE this reply, so a payment the story makes in this reply is not read as already counted.
 // (The ask for a coin line is the coin kind's grammar line alone, once.)
 export const WALLET_NOTE = 'before this reply';
@@ -52,7 +66,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, gear = fa
     for (const { name, noteChars, list } of groups) {
         for (const owner of owners(list)) {
             const label = owner === 'party' ? name : `${name} (${ownerName(state, owner)})`;
-            const phrases = list.filter(item => item.owner === owner).map(item => itemPhrase(item, gear, noteChars));
+            const phrases = asOne(list.filter(item => item.owner === owner), gear).map(item => itemPhrase(item, gear, noteChars));
             const main = pack(label, phrases, Math.max(0, room));
             lines.push(...main.lines);
             room -= main.used;

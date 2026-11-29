@@ -7,6 +7,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Text RPG: with Gear on, a companion from a world pack now joins already wearing their own signature gear.
 - Text RPG: a companion's roll now counts a shared word with a strength or ability (not only the exact phrase), plus 1 for every 10 levels.
 - Arsveil 0.1.2: companions have signature weapons, clothes and boots, and everyone has a birthday.
+- Bag: the narrator now sees same-named things as one line with their total (Dressed Wolf-Meat ×4), as the Bag shows them.
 - Text RPG: new foes now count as easier sooner as you level: the first step comes at level 5 instead of 10, with more at 15, 30 and 60.
 - Text RPG: time skipped while hunting or working now pays a little XP, less as the prey falls behind your level, and shows on the reply card.
 
