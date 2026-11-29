@@ -7352,7 +7352,7 @@
 					{
 						"id": "the-day-she-sat-down",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "Last winter she sat down in a shaft whose air was going bad and waited for it to take her; she only got up when she heard a lamp she had lit start to gutter, and she still doesn't know why she got up."
+						"text": "In the winter before the autumn of CY 611 she sat down in a shaft whose air was going bad and waited for it to take her; she only got up when she heard a lamp she had lit start to gutter, and she still doesn't know why she got up."
 					},
 					{
 						"id": "the-unlit-wick",
@@ -11132,7 +11132,6 @@
 				"keys": [
 					"far north expedition",
 					"findings from the far north",
-					"single lamp",
 					"lamp past the snow"
 				],
 				"text": "An expedition's findings from the far north have come to light. They concern the country past the snow, beyond the charted land. They do not settle what any of it means for the lands to the south. The expedition's people swear that far north, past the snow, they saw a single lamp burning. Who tends it is unknown."
@@ -14815,7 +14814,7 @@
 				"reach": "world",
 				"where": [
 					"highmark-capital-noble-heights",
-					"osterhal-ninefold-hall",
+					"osterhal-citizens-market",
 					"valecrown",
 					"belisar"
 				],
@@ -16917,7 +16916,7 @@
 					"facts": [
 						{
 							"id": "after-last-wall-revealed",
-							"text": "What an expedition found beyond the Last Wall has come to light."
+							"text": "What an expedition found in the far north has come to light."
 						}
 					]
 				},
