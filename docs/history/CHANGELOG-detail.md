@@ -2,6 +2,10 @@ This is the detailed record of every change, kept as it was written; the short l
 
 # Changelog
 
+## Unreleased (detail)
+
+- **Arsveil-Type0 0.1.0, the pack skeleton** (examples/packs/arsveil-type0/pack.json, from Arsveil 0.1.1, which is unchanged). 95 events: 66 of Arsveil's kept, 26 turned from dated to conditional (a window with no `start + N`, mostly with the condition in `requires`), 274 removed (three of them because nothing sets `regency@ardelian-empire` any more), and three yearly repeats added at Bluewatch Village (the autumn Thinning, midwinter and spring fairs). 18 modifiers and cancellers naming removed facts are deleted. The seven templates dated from CY 615 lose that date. The southern war comes 150 days in with no parent and sets `at-war@ardelian-empire`. The Fall of Bluewatch also waits 30 days after the northern families. Nasai starts at Bluewatch Village. Lore, cast writing and new reactive events are later work; so are the narrator flags, portraits and a zip. Docs: docs/v2/ARSVEIL-TYPE0.md.
+
 ## 0.1.8 (detail) — 29 Nov 2026
 
 - **Same-named things are one Bag tile.** `selectBag` (ui/select/bag.js) gives each unworn non-gear stack a `pile` key (kind, lower-case name, owner, who left with it); the grid (ui/tabs/bag/item-grid.js) draws one tile per key with the summed count, and the chips count tiles. A tile of several piles opens ui/tabs/bag/pile-sheet.js: a row per pile (count, note) that opens that pile's own item sheet. View only: the stacks, the stored state and what the narrator is told are unchanged. Owner, 29 Nov: same-named items did not consolidate (the story writes a fresh note each time, and a stack joins only on the very same note); a join in state (rule mark storyStacks, 13fa15860) was reverted after two reviews found a deleted or edited first reply would lose the later gains.
