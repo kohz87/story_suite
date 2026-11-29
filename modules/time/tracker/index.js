@@ -93,7 +93,7 @@ export const part = {
                 },
             },
             // Read once, when a new chat's clock is set from the world's start date (seed.js).
-            prologueYears: { type: 'int', label: 'Start the story N years before the world\'s start date', help: 'For a new chat in a world with a start date: its clock begins on the same month and day this many years earlier (0: on the date). The world\'s start conditions arrive when the story reaches the date. Chats already begun do not move.', min: 0, max: MAX_PROLOGUE_YEARS },
+            prologueYears: { type: 'int', label: 'Start the story N years before the world\'s start date', help: 'For a new chat in a world with a start date: its clock begins on the same month and day this many years earlier (0: on the date). The world\'s start conditions arrive when the story reaches the date. Chats already begun do not move. To skip years at once, raise Longest time jump.', min: 0, max: MAX_PROLOGUE_YEARS },
             dormantReplies: { type: 'int', label: 'Quiet after replies', min: 1, max: 500 },
             dormantDays: { type: 'int', label: 'Quiet after story days', min: 1, max: 3650 },
             dueSoonDays: { type: 'int', label: 'Due soon within days', min: 0, max: 365 },
