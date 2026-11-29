@@ -2,7 +2,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 # Changelog
 
-## Unreleased (detail)
+## 0.1.8 (detail) — 29 Nov 2026
 
 - **Same-named things are one Bag tile.** `selectBag` (ui/select/bag.js) gives each unworn non-gear stack a `pile` key (kind, lower-case name, owner, who left with it); the grid (ui/tabs/bag/item-grid.js) draws one tile per key with the summed count, and the chips count tiles. A tile of several piles opens ui/tabs/bag/pile-sheet.js: a row per pile (count, note) that opens that pile's own item sheet. View only: the stacks, the stored state and what the narrator is told are unchanged. Owner, 29 Nov: same-named items did not consolidate (the story writes a fresh note each time, and a stack joins only on the very same note); a join in state (rule mark storyStacks, 13fa15860) was reverted after two reviews found a deleted or edited first reply would lose the later gains.
 - **Opened secrets and item notes on screen.** The dossier's Secrets part shows an opened note's text (`npc.cast` opened rows carry `body` from the host's `secretTexts` hook, opened notes only) and drops the "A hidden note" fallback title when the note has none; the Bag's item sheet shows the item's note as its description (`desc`, was always null).

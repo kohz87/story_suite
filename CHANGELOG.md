@@ -2,7 +2,7 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
-## Unreleased
+## 0.1.8 — 29 Nov 2026
 
 - Bag: things with the same name show as one tile with their total, even when the story described each batch differently; tap it to see each batch.
 - Bag: an item's note shows under its name on the item sheet again, without opening Edit.
