@@ -81,6 +81,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
             : buildBackfillPrompt({ ...common, targetName: request.label, existingNpc: existing });
         return runTargetedDossierPass({
             chatKey, ctx, prompt, messageId, notes, captureMessageId: request.requestedMessageId,
+            ...(Number.isInteger(request.requestedMessageId) ? { requestIndex: request.requestedMessageId } : {}),
             id: request.npcId,
             label: `backfill for ${request.label}`,
             systemPrompt: "You are NPC State Delta's isolated dossier backfill scanner. Use only the supplied scanner payload. Return only the requested JSON object.",

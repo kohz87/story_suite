@@ -1,4 +1,4 @@
-// The story-clock source, its one-pass memo and a pinned clock: where the Story Director clock is set and read.
+// The story-clock source, its one-pass memo, a pinned clock and the unmarked reply's pass: where the Story Director clock is set and read.
 
 // (v2) Hosted by Story Block v2, the story's date can come from Story Director's clock: runtime-entry.js sets a
 // source that answers { minutes, calendar } (its `director.time` minutes and `director.calendar` config)
@@ -17,24 +17,30 @@ let storyClockMemo = null;
 
 /**
  * Runs `task` (synchronous) as one pass. With `clock` given (`{ minutes, calendar }`, or null for none) the pass is pinned to it: work that belongs
- * to one reply (its own step, a scan of it) dates by that reply, never by the clock the head stands on now.
+ * to one reply (its marked step, a scan of it) dates by that reply, never by the clock the head stands on now. With `{ unmarkedReply: true }` the
+ * pass is the step of a reply without the `ageAnchor` mark, and dates as 0.1.8 did: the source's clock (one with no date yet too), no pin, the
+ * manual date as the fallback, and 0.1.8's calendar rule (./clock-date.js).
  */
 export function withStoryDateMemo(task, ...clock) {
     if (storyClockMemo && !clock.length) return task();
     const outer = storyClockMemo;
-    storyClockMemo = clock.length ? { read: true, clock: clock[0] ?? null, pinned: true } : { read: false, clock: null };
+    const unmarked = clock[0]?.unmarkedReply === true;
+    storyClockMemo = clock.length && !unmarked ? { read: true, clock: clock[0] ?? null, mode: 'pinned' } : { read: false, clock: null, mode: unmarked ? 'unmarked' : '' };
     try { return task(); }
     finally { storyClockMemo = outer; }
 }
 
-export function storyClockPinned() {
-    return storyClockMemo?.pinned === true;
+/** The running pass: 'pinned', 'unmarked' or '' (a plain pass, or none). */
+export function storyClockMode() {
+    return storyClockMemo?.mode ?? '';
 }
+
+const askSource = () => (storyClockSource ? storyClockSource(storyClockMode() === 'unmarked' ? { dateless: true } : {}) : null);
 
 export function readStoryClock() {
     if (storyClockMemo?.read) return storyClockMemo.clock;
-    if (!storyClockMemo) return storyClockSource ? storyClockSource() : null;
+    if (!storyClockMemo) return askSource();
     storyClockMemo.read = true;
-    try { storyClockMemo.clock = storyClockSource ? storyClockSource() : null; } catch { storyClockMemo.clock = null; }
+    try { storyClockMemo.clock = askSource(); } catch { storyClockMemo.clock = null; }
     return storyClockMemo.clock;
 }

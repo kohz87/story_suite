@@ -99,7 +99,7 @@ export function createCastFirst({ baseline, bond }) {
         const stamp = Number.isInteger(at) ? at + 1 : 1;
         const packs = ask(ctx, 'packs.list', {});
         const packName = String((Array.isArray(packs) ? packs : []).find(pack => pack?.id === person.pack)?.name ?? '').trim();
-        // Dated by this reply alone (under the mark; without it, by nothing): a Re-read must not take a year or a calendar age from the head's clock.
+        // Under the mark, dated by this reply alone (a Re-read takes nothing from the head's clock). Without it, dated exactly as 0.1.8 did.
         const query = (name, args) => ctx.query(name, args);
         const record = withStoryDateMemo(() => {
             const filled = applyCastEntry(stubRecord({ name: shown, role: '', look: '' }, id, baseline(), stamp), person, {
@@ -107,7 +107,7 @@ export function createCastFirst({ baseline, bond }) {
             });
             // (the normalizer drops the stub's empty change-stamps container; it is put back so the person's later lines move their last change, as a stub's do)
             return filled ? normalizeNpcRecord(filled) : null;
-        }, aged ? replyClock(query) : null);
+        }, aged ? replyClock(query) : { unmarkedReply: true });
         if (!record) return null;
         ctx.call('people.stub', { id, record: record.fieldChangeMessages ? record : { ...record, fieldChangeMessages: {} } });
         bond(ctx, ctx.draft(NPC_DOMAIN), { key: id, name: shown }, person);

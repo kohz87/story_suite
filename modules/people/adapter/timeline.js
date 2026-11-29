@@ -92,34 +92,36 @@ export function createTimelinePart(session, deps) {
         clockWatched = sdk;
         return true;
     }
-    function storyClock() {
+    // A time with no date yet (`fromDefault`: the calendar's default start) is no clock: a year read from it would be made up. `dateless: true`
+    // answers it all the same, as 0.1.8 did (the step of a reply without the `ageAnchor` mark, calendar/calendar-clock-parts/clock-source.js).
+    const answered = (clock, dateless) => (!clock || (clock.fromDefault && !dateless) ? null : structuredClone({ minutes: clock.minutes, calendar: clock.calendar }));
+    function storyClock({ dateless = false } = {}) {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function') return null;
         const keep = watchClock(session.sdkRef);
-        if (keep && clockMemo) return clockMemo.clock === null ? null : structuredClone(clockMemo.clock);
+        if (keep && clockMemo) return answered(clockMemo.clock, dateless);
         const clock = readClock();
         if (keep) {
             clockMemo = { clock };
             const timer = setTimeout(dropClockMemo, 0);
             timer?.unref?.();
         }
-        return clock === null ? null : structuredClone(clock);
+        return answered(clock, dateless);
     }
     // The clock as of reply `index` (a scan of that reply dates by it), else null.
-    const storyClockAt = index => (session.hosted && typeof session.sdkRef?.query === 'function' && Number.isInteger(index) && index >= 0 ? readClock({ asOf: index }) : null);
-    // A time with no date yet (`fromDefault`: the calendar's default start) is no clock here: a year read from it would be made up.
+    const storyClockAt = index => (session.hosted && typeof session.sdkRef?.query === 'function' && Number.isInteger(index) && index >= 0 ? answered(readClock({ asOf: index }), false) : null);
     function readClock(args = {}) {
         let time = null;
         let calendar = null;
         try {
             time = session.sdkRef.query('director.time', args);
-            if (!Number.isSafeInteger(time?.minutes) || time.fromDefault === true) return null;
-            calendar = session.sdkRef.query('director.calendar', {});
+            if (!Number.isSafeInteger(time?.minutes)) return null;
+            calendar = session.sdkRef.query('director.calendar', args);   // (the calendar Director used for that reply, with that reply's time)
         } catch {
             return null;
         }
         if (!calendar || typeof calendar !== 'object' || !Array.isArray(calendar.months)) return null;
         const months = calendar.months.map(month => ({ name: String(month?.name ?? ''), days: Number(month?.days) }));
-        return { minutes: time.minutes, calendar: { era: String(calendar.era ?? ''), months, leapYears: calendar.leapYears === true } };
+        return { fromDefault: time.fromDefault === true, minutes: time.minutes, calendar: { era: String(calendar.era ?? ''), months, leapYears: calendar.leapYears === true } };
     }
 
     // Whether Delta's calendar settings matter: Story Director's calendar answers (`director.calendar`) or not. Read only; the

@@ -3,7 +3,6 @@
 import { getActiveCalendarConfig, storyClockDate, storyStartDate } from '../../calendar/calendar.js';
 import { packCalendarOf } from '../../../time/tracker/time.js';
 
-const GREGORIAN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const asker = ask => (name, args = {}) => { try { return ask(name, args) ?? null; } catch { return null; } };
 
 /** `ask(name, args)` → Story Block's query answer. → the story's clock `{ minutes, calendar }`, or null: unset, or a time with no date yet (`fromDefault`). */
@@ -15,15 +14,17 @@ export function replyClock(ask) {
 }
 
 // The world's start date on the chat's calendar: the start Story Director reads for this chat (its frame). With another game selected since, that
-// lookup gives no start, so the same world's start is read by its month number (the built-in reading names month n by the nth Gregorian month).
+// lookup gives no start, so the same world's own date is read on the chat's calendar, its month a number of that calendar. A date the calendar has
+// not got falls back to the calendar's first day, as Story Block's own pairing does (packs/content-parts/tables.js).
 function worldStartOn(query, calendar) {
     const framed = packCalendarOf(query)?.start;
     if (framed) return framed;
     const frame = query('packs.frame');
-    const own = frame?.set === true && frame.world ? query('packs.calendar', { builtIn: true }) : null;
-    if (own?.builtIn !== true || own.world !== frame.world.pack) return null;
-    const month = calendar.months[GREGORIAN.indexOf(String(own.start?.month ?? '').toLowerCase())];
-    return month ? { ...own.start, month: month.name } : null;
+    const own = frame?.set === true && frame.world ? query('packs.worldStart') : null;
+    if (!own || own.world !== frame.world.pack || !calendar.months.length) return null;
+    const { year, month, day } = own.date;
+    const found = calendar.months[month - 1];
+    return found && day <= found.days ? { year, month: found.name, day } : { year, month: calendar.months[0].name, day: 1 };
 }
 
 /** → `{ worldStart, today }`, each a date or null. */

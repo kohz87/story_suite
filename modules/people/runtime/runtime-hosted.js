@@ -53,10 +53,10 @@ export function createHostedPart(rt, deps) {
     function hostedStoryDayAt(index) {
         try { const day = adapterMeters()?.storyDayNumber?.(index); return Number.isInteger(day) ? day : null; } catch { return null; }
     }
-    function hostedStoryClock() {
+    function hostedStoryClock(options) {
         const adapter = adapterMeters();
         if (!adapter) return null;
-        try { return adapter.storyClock?.() ?? null; } catch { return null; }
+        try { return adapter.storyClock?.(options) ?? null; } catch { return null; }
     }
     // Delta's records with their relationship numbers, part-points and earned milestones read from the slice (views, the injection and a scan's copy).
     function hostedMeterView(npcs) {

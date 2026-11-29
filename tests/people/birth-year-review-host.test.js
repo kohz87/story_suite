@@ -1,5 +1,5 @@
-// The birth year on a real store with the runtime's own clock source installed, as the running extension has it: a Re-read never takes a year or a
-// calendar age from the head's clock, the world's start follows the chat's pinned calendar, a time-only clock anchors nothing, and the `~ npc` lines
+// The birth year on a real store with the runtime's own clock source installed, as the running extension has it: a marked reply's Re-read takes no year
+// or calendar age from the head's clock (an unmarked one dates as 0.1.8 did, age-parity.test.js), the world's start follows the chat's pinned calendar, a time-only clock anchors nothing, and the `~ npc` lines
 // that state an age or a birthday.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +29,7 @@ const clockOn = async (s, year) => {
 };
 const quiet = t => t.mock.method(console, 'warn', () => {});
 
-test('Re-read of a reply without the mark leaves each record exactly as it was, whatever the head clock says', async t => {
+test('Re-read of a reply without the mark, on a calendar 0.1.8 had no date for, leaves each record as it was', async t => {
     quiet(t);
     const s = await begun();
     try {

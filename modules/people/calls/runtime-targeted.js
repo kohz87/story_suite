@@ -164,7 +164,7 @@ export function createTargetedPart(rt, deps) {
                 calendarSource: getContext().chat?.[targetMessageId]?.mes || '',
                 storyDay: storyDayAt(targetMessageId),
                 tieDay: tieDayAt(targetMessageId),
-                ...replyDateOptions(adapterMeters(), targetMessageId, latestMessageId(true)),
+                ...replyDateOptions(adapterMeters(), job.requestIndex ?? targetMessageId, latestMessageId(true)),   // (a queued fill: the reply that asked for it)
                 customFieldNames: effectiveCustomFieldNames(settings),
                 relationshipBaseline: settings.relationshipBaseline,
                 relationshipCaps: settings.relationshipCaps,

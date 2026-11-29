@@ -9,7 +9,6 @@ import { applyCastEntry } from '../../modules/people/dossier/cast-dossier.js';
 import { anchorLineAge } from '../../modules/people/domain/age-anchor.js';
 import { factFields } from '../../modules/people/meters/npc-lines-parts/facts.js';
 import { grownSinceLine } from '../../modules/people/away/grown-since.js';
-import { runtimeSource } from './helpers/runtime-source.js';
 import { person } from './cast-dossier.helpers.js';
 
 const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -71,11 +70,6 @@ test('a scan of an older reply counts from that reply\'s date, not the head\'s, 
     const known = normalizeNpcRecord({ ...fresh, age: '15' });
     const past = mergeScanResult({ npcs: [known], candidates: [], turn: 1 }, { npcs: [{ name: 'Nasai', present: true, mood: 'calm' }] }, { ...options, pastRead: true }).state.npcs[0];
     assert.deepEqual([past.age, past.birthDate.year], ['15', 599]);
-});
-
-test('both scan paths pass the target reply\'s date to the merge', () => {
-    const source = runtimeSource();
-    assert.equal(source.match(/\.\.\.replyDateOptions\(adapterMeters\(\), targetMessageId, latestMessageId\(true\)\),/g)?.length, 2);
 });
 
 const entry = extra => person({ entry: { ...person().entry, aliases: [], stages: [], meters: { values: {} }, secrets: [], ...extra } });

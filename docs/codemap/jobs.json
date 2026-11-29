@@ -1088,6 +1088,10 @@
   "modules/people/birthday/birthday-parts/story-words.js": "Reads a birthday written in the story calendar's month names as a date on NPC State's calendar.",
   "modules/people/calls/reply-date.js": "Gives a scan of one reply that reply's story date, and says when the reply is older than the head.",
   "tests/people/birth-year-review.test.js": "Tests the age rules: birthdays without a year, ~ npc ages, older-reply scans, pack birthdays and the \"about\" grown line.",
+  "tests/people/age-parity.test.js": "Tests that a reply without the ageAnchor mark stores and re-reads whole dossier records as 0.1.8 did, on each calendar.",
+  "tests/people/helpers/age-parity.js": "Runs one older reply and its Re-read on several calendars and answers the dossier records, for the 0.1.8 comparison.",
+  "tests/people/birth-year-calendars-host.test.js": "Tests ages across calendars: the world's start after a game switch, an older reply's calendar and a lacking leap day.",
+  "tests/people/birth-year-runners.test.js": "Tests that a catch-up scan and a queued fill date what they read by the reply the evidence came from.",
   "tests/people/birth-year-review-host.test.js": "Tests ages on a real store with the runtime clock installed: Re-read, a swapped game, a date-less clock and ~ npc lines.",
   "tests/people/birth-year-replay.test.js": "Tests the birth year on a real store: rebuild, Re-read, the rule mark, a long jump and a year saved after loading."
 }

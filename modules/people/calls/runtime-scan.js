@@ -260,7 +260,7 @@ export function createScanPart(rt, deps) {
                 calendarSource: getContext().chat?.[targetMessageId]?.mes || '',
                 storyDay: storyDayAt(targetMessageId),
                 tieDay: tieDayAt(targetMessageId),
-                ...replyDateOptions(adapterMeters(), targetMessageId, latestMessageId(true)),
+                ...replyDateOptions(adapterMeters(), skippedWindow?.readThrough ?? targetMessageId, latestMessageId(true)),   // (the newest reply read: a catch-up's stops short of this one)
                 customFieldNames: effectiveCustomFieldNames(settings),
                 relationshipBaseline: settings.relationshipBaseline,
                 relationshipCaps: settings.relationshipCaps,

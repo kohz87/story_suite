@@ -2,7 +2,7 @@
 import { getActiveCalendarConfig, normalizeCalendarConfig, normalizeMonthKey } from '../calendar-config.js';
 import { currentCalendarDate, normalizeCalendarDate } from '../calendar-date.js';
 import { GREGORIAN_DAYS, storyClockParts } from './shared-minutes.js';
-import { readStoryClock, storyClockPinned } from './clock-source.js';
+import { readStoryClock, storyClockMode } from './clock-source.js';
 
 /**
  * The date Story Director's clock (`{ minutes, calendar }`) is on Delta's calendar `config`, or null when
@@ -11,6 +11,7 @@ import { readStoryClock, storyClockPinned } from './clock-source.js';
  * - Delta with no calendar of its own (numeric Gregorian dates): a calendar of twelve months of the
  *   Gregorian lengths, with leap years, or one that names them January to December (a game pack's, which
  *   may leave leap years out: every date of it is a Gregorian date) → { era: '', year, month: 'MM', day };
+ *   in the step of a reply without the `ageAnchor` mark, only the one with leap years (0.1.8's rule);
  * - Delta's own months: Story Director's must be the same months (names, ignoring case, and lengths, in
  *   order) → { era: Delta's era, year, month: its name, day }; a leap day Delta's calendar has not got
  *   (the 29th of a 28-day month) gives null for that day.
@@ -36,7 +37,7 @@ function onOwnCalendar(parts, calendar, config) {
     const normalized = normalizeCalendarConfig(config, { requireCurrentDate: false });
     if (!normalized.calendarValid) {
         const gregorian = shared.length === 12 && shared.every((month, at) => Number(month?.days) === GREGORIAN_DAYS[at])
-            && (calendar.leapYears === true || shared.every((month, at) => String(month?.name ?? '').trim().toLowerCase() === GREGORIAN_KEYS[at]));
+            && (calendar.leapYears === true || (storyClockMode() !== 'unmarked' && shared.every((month, at) => String(month?.name ?? '').trim().toLowerCase() === GREGORIAN_KEYS[at])));
         if (!gregorian) return null;
         return normalizeCalendarDate({ era: '', year: parts.year, month: String(parts.monthIndex + 1).padStart(2, '0'), day: parts.day }, null);
     }
@@ -57,5 +58,5 @@ export function hostedStoryDate(config = getActiveCalendarConfig()) {
 
 /** Today in the story when nothing more grounded is given: the hosted story date, else Delta's manual clock (not while a reply's own clock is pinned). */
 export function storyCurrentDate(config = null) {
-    return hostedStoryDate(config) || (storyClockPinned() ? null : currentCalendarDate(config));
+    return hostedStoryDate(config) || (storyClockMode() === 'pinned' ? null : currentCalendarDate(config));
 }
