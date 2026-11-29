@@ -145,8 +145,8 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
     }
     // The dates a pack person's age is counted from now ({ worldStart, today }), or null when not hosted.
     const ageDates = () => (session.hosted && typeof session.sdkRef?.query === 'function' ? castAgeDates((query, args) => session.sdkRef.query(query, args)) : null);
-    // The story clock across reply `head` ({ from, to } minutes after the reply before it and after it), the jump that counts (the While away
-    // recap's `minimum`), Story Director's calendar and the ids of the people known before that reply; null with no host, clock or earlier reply.
+    // A jump of the story clock across reply `head`, at least the While away recap's length: { from, to } minutes after the reply before it and
+    // after it, Story Director's calendar and the ids of the people known before that reply; null without such a jump.
     function timeJump(head) {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function' || !Number.isInteger(head) || head < 1) return null;
         try {
@@ -155,9 +155,9 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             const [from, to] = [minutes(head - 1), minutes(head)];
             const minimum = ask('time.jumpMinutes');
             const calendar = directorCalendar();
-            if (![from, to, minimum].every(Number.isSafeInteger) || !calendar) return null;
+            if (![from, to, minimum].every(Number.isSafeInteger) || to - from < minimum || !calendar) return null;
             const known = ask('people.list', { asOf: head - 1 });
-            return { from, to, minimum, calendar, knownIds: (Array.isArray(known) ? known : []).map(row => row.id) };
+            return { from, to, calendar, knownIds: (Array.isArray(known) ? known : []).map(row => row.id) };
         } catch {
             return null;
         }

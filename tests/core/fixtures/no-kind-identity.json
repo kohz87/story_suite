@@ -405,6 +405,7 @@
     "d": ""
    },
    "rules": [
+    "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
     "assistPlace",
@@ -472,6 +473,7 @@
     "d": ""
    },
    "rules": [
+    "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
     "assistPlace",

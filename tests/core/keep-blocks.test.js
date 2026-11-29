@@ -12,6 +12,7 @@
 // And for the new rule mark `companionKnownLevel`.
 // And for the new rule marks `foeBandsFine` and `downtimeXp`.
 // And for the new rule marks `companionGear` and `companionMatch`.
+// And for the new rule mark `ageAnchor`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

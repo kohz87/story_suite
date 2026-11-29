@@ -11,7 +11,7 @@ export function createGrownHosted({ headIndex, adapterMeters }) {
     function grownSinceNote(state) {
         const adapter = adapterMeters();
         const jump = adapter?.timeJump?.(headIndex()) ?? null;
-        if (!jump || jump.to - jump.from < jump.minimum) return '';
+        if (!jump) return '';
         const calendar = getActiveCalendarConfig();
         const date = minutes => storyClockDate({ minutes, calendar: jump.calendar }, calendar);
         const known = new Set(jump.knownIds);

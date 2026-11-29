@@ -1084,5 +1084,6 @@
   "modules/people/away/grown-since.js": "Builds the line telling who grew into another life stage during a time jump.",
   "modules/people/runtime/runtime-hosted-parts/grown.js": "Gives the grown-since line for the reply after a time jump, from the story clock and the people known before it.",
   "tests/people/birth-year-anchor.test.js": "Tests the derived birth year: scans, pack ages, apparent ages and ~ npc lines.",
-  "tests/people/grown-since.test.js": "Tests the grown-since line, its filters and when a time jump tells it."
+  "tests/people/grown-since.test.js": "Tests the grown-since line, its filters and when a time jump tells it.",
+  "tests/people/birth-year-replay.test.js": "Tests the birth year on a real store: rebuild, Re-read, the rule mark, a long jump and a year saved after loading."
 }

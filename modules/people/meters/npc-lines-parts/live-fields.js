@@ -66,7 +66,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         if (got.problem) { problems.push(got.problem); continue; }
         set[field === 'where' ? 'location' : field] = got.value;
     }
-    for (const part of [lookField(fields), factFields(fields, dossier, lines), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields)]) { Object.assign(set, part.set); problems.push(...part.problems); }
+    for (const part of [lookField(fields), factFields(fields, dossier, lines, ctx.carrier?.rules?.includes('ageAnchor') === true), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields)]) { Object.assign(set, part.set); problems.push(...part.problems); }
     const guarded = guardFields(set, dossier, name);
     problems.push(...guarded.problems);
     for (const key of Object.keys(set)) { if (key in guarded.set) set[key] = guarded.set[key]; else delete set[key]; }

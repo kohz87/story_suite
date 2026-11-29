@@ -80,7 +80,7 @@ function dismissed(ctx, person) {
  * whose full name or alias the line writes exactly counts too. `.fits(ctx, name)` (below).
  */
 export function createCastFirst({ baseline, bond }) {
-    function castFirst(ctx, name, { entry = null, named = false } = {}) {
+    function castFirst(ctx, name, { entry = null, named = false, aged = ctx.carrier?.rules?.includes('ageAnchor') === true } = {}) {
         const person = castPersonNamed(ctx, name, named);
         if (!person || dismissed(ctx, person)) return null;
         const people = ctx.read('people');
@@ -99,7 +99,7 @@ export function createCastFirst({ baseline, bond }) {
         const packs = ask(ctx, 'packs.list', {});
         const packName = String((Array.isArray(packs) ? packs : []).find(pack => pack?.id === person.pack)?.name ?? '').trim();
         const filled = applyCastEntry(stubRecord({ name: shown, role: '', look: '' }, id, baseline(), stamp), person, {
-            packName, gated: ctx.feature?.(WORLD_EVENTS) === true, placeName: ref => placeNameOf(ctx, ref), ageDates: castAgeDates((query, args) => ctx.query(query, args)),
+            packName, gated: ctx.feature?.(WORLD_EVENTS) === true, placeName: ref => placeNameOf(ctx, ref), ageDates: aged ? castAgeDates((query, args) => ctx.query(query, args)) : null,
         });
         if (!filled) return null;
         // (the normalizer drops the stub's empty change-stamps container; it is put back so the person's later lines move their last change, as a stub's do)

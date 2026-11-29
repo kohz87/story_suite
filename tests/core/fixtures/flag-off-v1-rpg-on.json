@@ -9186,6 +9186,7 @@
     "d": ""
    },
    "rules": [
+    "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
     "assistPlace",
@@ -9879,6 +9880,7 @@
    },
    "foeCap": 20,
    "rules": [
+    "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
     "assistPlace",
@@ -10289,6 +10291,7 @@
    },
    "foeCap": 20,
    "rules": [
+    "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
     "assistPlace",
@@ -10751,6 +10754,7 @@
    },
    "foeCap": 20,
    "rules": [
+    "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
     "assistPlace",

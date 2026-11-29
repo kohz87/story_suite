@@ -113,8 +113,13 @@ function mergeScanResultHeld(state, rawScanResult, rawOptions = {}) {
             recordBirthdayDiagnostic(result.report, beforeDiagnosticNpc, npc, ordinaryUpdate, options, calendar, referenceDate);
         }
         const looked = withAppearanceDerivedApparentAge(npc, ordinaryUpdate?.appearance || rawNpc.appearance);
-        // Only a person this scan read: a rough year from their looks, counted from this reply's date.
-        const finalNpc = ordinaryUpdate && !isTerminalNpcDeath(looked) ? anchorRecordedAge(looked, calendar, referenceDate) : looked;
+        // Only a person this scan read, counted from this reply's date: a first exact age (a year the reads above put on a made-up birthday is
+        // counted again from today), or a rough year from their looks.
+        const first = rawSources.every(source => !/^\d{1,3}$/.test(String(source.age ?? '').trim())
+            && (source.birthDateYearSource === 'apparent' || !normalizeCalendarDate(source.birthDate, calendar)?.year));
+        const uncounted = first && looked.birthDateSource === 'generated' && looked.birthDateYearSource === 'derived'
+            ? { ...looked, birthDate: { ...looked.birthDate, year: null }, birthDateYearSource: '' } : looked;
+        const finalNpc = ordinaryUpdate && !isTerminalNpcDeath(looked) ? anchorRecordedAge(uncounted, calendar, referenceDate) : looked;
         const changeBase = rawSources[0] ? normalizeNpcRecord(rawSources[0]) : null;
         return stampFieldChanges(changeBase, finalNpc, Math.trunc(Number(result.state?.turn ?? sourceState?.turn)), options.storyDay,
             Number.isInteger(options.sourceMessageId) ? options.sourceMessageId : null);

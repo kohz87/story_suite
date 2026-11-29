@@ -94,7 +94,7 @@ test('an apparent age alone gives a rough year, never told as an age or a birth 
     const told = calendarNpcProjection(later, at(616, 11, 1));
     assert.deepEqual([told.age, told.birthDate.year, told.apparentAge], ['', null, '~34']);
     const stated = normalizeNpcBirthday({ ...later, age: '29' }, undefined, at(616, 11, 1));
-    assert.deepEqual(birthOf(stated), [587, '11', 1, 'derived']);
+    assert.deepEqual(birthOf(stated), [587, '10', 1, 'derived'], 'a read keeps the day');
     for (const species of ['wood elf', 'half-elf', 'Dwarven', 'dwelf (dwarf-elf crossblood)', 'spiritfolk', 'fairy']) {
         assert.equal(slowAgeingPeople(species), true, species);
         assert.equal(anchorRecordedAge(record({ apparentAge: '~34', species }), undefined, at(611, 10, 1)).birthDate.year, null, species);
@@ -105,8 +105,11 @@ test('an apparent age alone gives a rough year, never told as an age or a birth 
 
 test('a scan gives the rough year to a person it read, from that reply\'s date', () => {
     const npc = scan(empty(), { apparentAge: 'in her thirties', role: 'a smith' }, [611, 10, 1]).npcs[0];
+    assert.equal(npc.name, 'Nasai');
     assert.equal(npc.birthDateYearSource, 'apparent');
     assert.equal(npc.age, '');
+    const aged = scan({ npcs: [{ ...npc, age: '' }], candidates: [], turn: 1 }, { age: '29' }, [616, 11, 3]).npcs[0];
+    assert.deepEqual([aged.age, ...birthOf(aged)], ['29', 587, '11', 3, 'derived'], 'a stated age counts from the day it is stated');
 });
 
 test('a ~ npc line\'s age and birthday are anchored on that reply\'s date as written', () => {
@@ -114,7 +117,8 @@ test('a ~ npc line\'s age and birthday are anchored on that reply\'s date as wri
     const write = (entry, names) => { anchorLineAge(entry, names, name => asked[name]); return entry; };
     const aged = write({ id: 'npc_a', name: 'A', age: '18' }, ['age']);
     assert.deepEqual(birthOf(aged), [593, '10', 1, 'derived']);
-    assert.deepEqual(factFields({ birthday: '04-05' }, aged).problems, [], 'a made-up birthday is not one already held');
+    assert.deepEqual(factFields({ birthday: '04-05' }, aged, true, true).problems, [], 'a made-up birthday is not one already held');
+    assert.equal(factFields({ birthday: '04-05' }, aged).problems.length, 1, 'a reply without the mark keeps refusing the line');
     const born = write({ ...aged, birthday: '04-05' }, ['birthday']);
     assert.deepEqual([...birthOf(born).slice(1), born.birthDateSource, born.birthday], ['04', 5, 'derived', 'established', undefined]);
     assert.equal(born.birthDate.year, 593);
@@ -122,4 +126,14 @@ test('a ~ npc line\'s age and birthday are anchored on that reply\'s date as wri
     const noClock = { id: 'npc_c', name: 'C', age: '18' };
     anchorLineAge(noClock, ['age'], () => null);
     assert.deepEqual(noClock, { id: 'npc_c', name: 'C', age: '18' });
+});
+
+test('reading a record never moves a made-up birthday; only the reply that first records an age counts from its own day', () => {
+    const generated = { era: '', year: null, month: '04', day: 5 };
+    const old = record({ id: 'npc_nasai', age: '18', birthDate: generated, birthDateSource: 'generated' });
+    clockAt(611, 10, 1);
+    const read = normalizeNpcRecord(old);
+    assert.deepEqual([read.birthDate.month, read.birthDate.day, read.birthDateSource], ['04', 5, 'generated']);
+    const rescanned = scan({ npcs: [old], candidates: [], turn: 1 }, { age: '18' }, [611, 10, 1]).npcs[0];
+    assert.deepEqual([rescanned.birthDate.month, rescanned.birthDate.day], ['04', 5], 'an age already held keeps its day through a scan');
 });

@@ -40,8 +40,8 @@ function calculateCalendarAge(npc = {}, config = undefined, referenceDate = null
     return Number.isInteger(age) ? age : null;
 }
 
-// The month and day a derived year counts from: the known birthday, or (only a generated one) the day the age is recorded.
-function countingDay(npc, date, current) {
+// The month and day a newly recorded age counts from: the known birthday, or (only a made-up one) the day it is recorded. A read never moves them.
+export function countingDay(npc, date, current) {
     return npc.birthDateSource === 'generated' ? { era: '', year: null, month: current.month, day: current.day } : { ...date, year: null };
 }
 
@@ -51,7 +51,7 @@ function anchorMissingBirthYear(npc = {}, config = undefined, referenceDate = nu
     const age = exactAge(npc.age);
     const date = normalizeBirthDate(npc.birthDate, calendar);
     if (!current || age === null || !date || (date.year !== null && npc.birthDateYearSource !== 'apparent')) return npc;
-    const derived = deriveBirthDateFromAge(countingDay(npc, date, current), String(age), current, calendar);
+    const derived = deriveBirthDateFromAge({ ...date, year: null }, String(age), current, calendar);
     if (!derived) return npc;
     return {
         ...npc,

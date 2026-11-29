@@ -108,4 +108,8 @@ export const RULE_LINES = Object.freeze({
     // A Text RPG `? try` by a companion adds +2 for a word shared with a strength or an NPC State ability, and +1 for every 10 levels (Text RPG module-parts/bonus.js).
     // A reply with no mark adds +2 only when the whole target is in a strength. Any try line counts, so an old reply with one never gains it on Continue or Re-read.
     companionMatch: line => line?.kind === 'try',
+    // A story write anchors a birth year on the reply's own date: a `~ npc` age or birthday (which may then replace a made-up birthday), and a pack
+    // person's dossier, aged from the world's start (NPC State domain/age-anchor.js, meters/npc-lines-parts/cast-first.js). Static per chat: only a
+    // reply's first live capture is marked, so an older reply stores on Re-read what it stored before.
+    ageAnchor: () => false,
 });

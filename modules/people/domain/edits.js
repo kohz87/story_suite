@@ -84,7 +84,7 @@ export function peopleEdits(domain) {
                         else delete record.relationshipSummarySource;
                     }
                 }
-                anchorLineAge(record, names, (query, args) => ctx.query?.(query, args));
+                if (ctx.carrier?.rules?.includes('ageAnchor')) anchorLineAge(record, names, (query, args) => ctx.query?.(query, args));
                 stampChanged(ctx, { domain, id: payload.id, record, before }, names);   // (the dossier's last change is this reply)
                 return { summary: `${nameOf(record)}: ${names.join(', ')}.`, data: { id: payload.id, fields: names }, narrate: false };
             },

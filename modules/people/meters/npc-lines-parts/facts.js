@@ -18,15 +18,15 @@ const READ = Object.freeze({
 const NOT = Object.freeze({ gender: 'is not male or female', age: 'is not a story age', birthday: 'is not a date' });
 
 /** → { set: { gender?, age?, birthday? }, problems }; `held`: the dossier record's own values; `read`: true (lines mode) reads each fact as above, off keeps the line's text as written (as on main). */
-export function factFields(fields, held, read = true) {
+export function factFields(fields, held, read = true, aged = false) {
     const set = {};
     const problems = [];
     for (const name of ['gender', 'age', 'birthday']) {
         if (fields[name] === undefined) continue;
         const text = clean(fields[name], MAX[name]);
         if (!text || unknownWord(text)) problems.push(`${name}: "${clean(fields[name], 40)}" says nothing; not used.`);
-        // (a birthday NPC State made up itself is not one the person already has)
-        else if (!(name === 'birthday' && held?.birthDateSource === 'generated') && HELD[name].some(key => String(held?.[key] ?? '').trim())) problems.push(`${name} is already set for this person; a line does not change it.`);
+        // (under the `ageAnchor` mark, a birthday NPC State made up itself is not one the person already has)
+        else if (!(aged && name === 'birthday' && held?.birthDateSource === 'generated') && HELD[name].some(key => String(held?.[key] ?? '').trim())) problems.push(`${name} is already set for this person; a line does not change it.`);
         else if (!read) set[name] = text;
         else if (READ[name](text) === null) problems.push(`${name}: "${clean(fields[name], 40)}" ${NOT[name]}; not used${name === 'gender' ? ' (gender stays not stated)' : ''}.`);
         else set[name] = READ[name](text);
