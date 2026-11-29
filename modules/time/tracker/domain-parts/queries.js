@@ -1,4 +1,4 @@
-// Story Director v2, tracker part (domain): answers the `director` domain's queries (hash, time, calendar, threads, thread).
+// Story Director v2, tracker part (domain): answers the `director` domain's queries (hash, time, reply clock, calendar, threads, thread).
 
 import { threadProjection } from '../thread-writes.js';
 import { partsOf } from '../clock-set.js';
@@ -8,6 +8,7 @@ import { orderedThreads } from '../convert.js';
 import { calendarConfig, calendarOf, packCalendarOf, settingsFrom } from '../time.js';
 import { quietThreads } from '../quiet.js';
 import { weekdaysAt } from '../time-parts/weekdays.js';
+import { replyTurn } from './turn.js';
 
 // Plain copies: nothing a caller changes reaches the state.
 const copy = value => structuredClone(value);
@@ -47,6 +48,15 @@ export const queries = {
         // `weekday`: the day's name; `firstWeekdays`: for each month of this year, the index in `director.calendar`'s `week` of its first day.
         // `fromDefault: true` (only then): the clock began at the calendar's default start, not at a date the story or a pack gave, so the screens show the time alone.
         return { minutes, text, parts, ...days, weekday: days.weekday || '', ...(state?.domains?.director?.time?.fromDefault === true ? { fromDefault: true } : {}) };
+    },
+    /**
+     * `{ minutes }`: the story time as reply `sid` (its record ID) began, as replayed: the clock its first Director line found, kept through a Continue;
+     * the clock now while no Director line of that reply has run (nothing has moved it). Null with no story clock. For a rule that counts the time a reply moved.
+     */
+    'director.replyClock': (state, { sid = null } = {}) => {
+        const turn = replyTurn(state?.domains?.director);
+        const minutes = sid && turn.reply === sid ? turn.from : state?.domains?.director?.time?.minutes;
+        return { minutes: Number.isInteger(minutes) ? minutes : null };
     },
     /**
      * The calendar the chat runs on, as plain data (calendar.js normalizeCalendar's shape: `preset`,

@@ -70,7 +70,7 @@ director = {
 Kinds: `agenda`, `event`, `hook`, `quest`, `clock`, `beat`, `secret` (v1 grammar and tracker rules: v1
 `src/tracker.js` behaviour ported to these records), `time` (`~ time Goldwane 12, 12:45 pm` or
 `! time +2h`). Context: static = the Director's change-line rules; tail = the Director note (v1 `note.js`
-rules: due, relevant, checks), budget ~500. Queries: `director.time`, `director.threads({ kind, status })`,
+rules: due, relevant, checks), budget ~500. Queries: `director.time`, `director.replyClock({ sid })` (`{ minutes }`: the clock as that reply began, as replayed), `director.threads({ kind, status })`,
 `director.thread({ key })`. Tab: **Director** (threads, problems).
 
 ### C2. Story-told quests
@@ -647,6 +647,9 @@ These settle questions agents raised; the host changes they need are made at int
     reply's last line of the kinds it names, whatever order the narrator wrote them in, so it reads what those lines set up (Story Director's
     `~ trip` plans from the place and the mount pace the same reply sets). Every other line keeps its written order, and so do the moved ones.
     Words that are no kind are left out, and a reply with none of the named kinds runs as written. A Re-read runs the same order.
+    A kind with `runsLast: true` runs its lines behind all the reply's other lines (`after` keeps only a moved line's written place, so it cannot say
+    "after a line that itself moved"). A kind with `ruleMark: '<name>'` (a rule mark, `core/turn/rule-marks-parts/rule-lines.js`) exists only for a reply
+    that carries the mark: in any other, its line is neither moved nor run, and is told as an unknown kind, as before the kind was declared.
 129. **The fight board is the written exception to F95/F96's no story-action buttons** (wording superseded by F132 where it says the reader chooses only their own character; feature
     `story-block.fight-board`, on by default; the RPG Feature and Fight tab still gate it; with the board off, no dice are rolled before a reply: the roll planner and the Classic formula are gone). The Fight tab may offer a board button while a foe stands; a reply that opens foes offers **Fight on the board** and **Auto-fight**,
     and a typed attack on a standing foe is held with only those two choices. **Auto** plays up to `rpgAutoCap` exchanges of ordinary attacks and never flees. On the board the reader chooses their own

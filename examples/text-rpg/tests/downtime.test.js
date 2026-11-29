@@ -10,7 +10,9 @@ const DAY = 1440;
 const START = 100 * DAY;
 const step = (extra = {}) => [{ index: 1, receipt: { type: 'textRpg.dice', data: { list: [10, 10, 10], floor: 0, clock: START, ...extra } } }];
 const wait = (labels = {}, { slice = sliceOf([astra()], null), days = 7, minutes = days * DAY, dice = {}, rules = ['downtimeXp'], text = 'hunting', receipts = step(dice), time = START + minutes } = {}) => {
-    const ctx = fakeCtx(slice, { rules, receipts, time });
+    // (the Director's clock as the reply began: the same minute as the dice step's here)
+    const query = name => (name === 'director.replyClock' ? { minutes: receipts[0]?.receipt.data.clock ?? null } : null);
+    const ctx = fakeCtx(slice, { rules, receipts, time, query });
     const done = run(applyDowntime, ctx, line('downtime', 'Party', text, labels));
     return { done, slice, ctx, xp: slice.members.ac_astra001?.xp, said: done.result?.summary, data: done.result?.data };
 };
@@ -73,14 +75,36 @@ test('the XP rate of the reply\'s dice step scales it, and the fade follows the 
     assert.deepEqual(downtimePay('common', 0, 100, () => 1), { amount: 0, from: 2, to: 2 });
 });
 
-test('every member is paid: companions too, the fallen none; the party level is the one the foes ladder uses', () => {
+test('every member is paid: companions too, the fallen none; the fallen do not rate the prey', () => {
     const mate = astra({ id: 'mate', name: 'Mate', pc: false, companion: { level: 5, strengths: [] } });
     const lost = astra({ id: 'lost', name: 'Lost', pc: false, companion: { level: 40, strengths: [] }, fallen: { how: 'a fall' } });
     const got = wait({ prey: 'common' }, { slice: sliceOf([astra(), mate, lost], null) });
     assert.deepEqual([got.xp, got.slice.members.mate.xp, got.slice.members.lost.xp], [18, 18, 0], 'the level-5 companion makes commons beneath; the fallen count for neither');
 });
 
-test('a reply with foes, or with a battle still current, pays no downtime; one long left or long closed does not stop it', () => {
+test('the running total is not rounded on the way, so a fraction does not end the pay a day early', () => {
+    const got = wait({}, { slice: veteran(1392), days: 4 });
+    assert.deepEqual([got.data.amount, got.xp], [10, 1402], 'three days make 1399.5, still level 14: the fourth pays too');
+});
+
+test('the prey is rated by the highest level among those not fallen, the Down included; with nobody left nothing is paid', () => {
+    const down = (extra = {}) => astra({ xp: 800, wounds: 5, down: true, ...extra });
+    const alone = wait({ prey: 'vermin' }, { slice: sliceOf([down()], null), days: 30 });
+    assert.deepEqual([alone.data.amount, alone.xp], [0, 800], 'level 9 and Down: vermin are still far beneath');
+    const mate = astra({ id: 'mate', name: 'Mate', pc: false, companion: { level: 1, strengths: [] } });
+    assert.equal(wait({ prey: 'vermin' }, { slice: sliceOf([down(), mate], null) }).data.amount, 0, 'the Down veteran rates it, not the fresh companion');
+    const none = wait({}, { slice: sliceOf([astra({ fallen: { how: 'a fall' } })], null) });
+    assert.deepEqual([none.said, none.xp, none.data.why], ['Downtime: no xp: no one is left to earn it.', 0, 'nobody']);
+});
+
+test('days: reads a whole number, leading zeros and the word days allowed', () => {
+    assert.equal(wait({ days: '00001' }).xp, 5);
+    assert.equal(wait({ days: '0003 days' }).xp, 15);
+    assert.equal(wait({ days: '1 day' }).xp, 5);
+    assert.equal(wait({ days: '123456789' }).xp, 35);
+});
+
+test('a reply with foes, or with foes still standing, pays no downtime; ones long left or a battle already closed do not stop it', () => {
     const standing = withFoes(sliceOf([astra()], null), [['rats', 3, 1]]);
     const on = wait({}, { slice: standing });
     assert.deepEqual([on.xp, on.said, on.data.why], [0, 'Downtime: no xp: a fight is on or was just fought.', 'fight']);
@@ -94,8 +118,8 @@ test('a reply with foes, or with a battle still current, pays no downtime; one l
         Object.assign(slice.foes.groups.rats, { at, sid: 'sw_before001' });
         return slice;
     };
-    assert.equal(wait({}, { slice: closed(START - 60) }).xp, 0, 'closed an hour before the reply began');
-    assert.equal(wait({}, { slice: closed(START - 61) }).xp, 35);
+    assert.equal(wait({}, { slice: closed(START - 60) }).xp, 35, 'a battle closed in an earlier reply, an hour before the skip');
+    assert.equal(wait({}, { slice: closed(START) }).xp, 35);
     const stale = withFoes(sliceOf([astra()], null), [['rats', 3, 1]]);
     stale.foes.groups.rats.at = START - DAY;
     assert.equal(wait({}, { slice: stale }).xp, 35, 'a group left alone for a day is gone');

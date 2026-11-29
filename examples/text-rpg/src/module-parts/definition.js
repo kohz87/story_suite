@@ -29,7 +29,8 @@ export function textRpgModule(sdk = null) {
         icon: 'fa-dice-d20',
         version: VERSION,
         // Numbers that move are counters: a replay after a deleted reply adds each change instead of writing the number the deleted reply left.
-        domains: { textRpg: { initial: initialState, validate, counters: COUNTERS } },
+        // (`downtime`: what each reply's `+ downtime` added, per-reply bookkeeping fitted on replay)
+        domains: { textRpg: { initial: initialState, validate, counters: COUNTERS, scratch: ['downtime'] } },
         features: [{
             id: FEATURE, label: 'Text RPG', default: false, prompt: true, replaces: [RPG_FEATURE],
             describe: 'The narrator tells fights in prose; code keeps the sheet and rolls the dice. Turning it on turns the RPG off, and turning the RPG on turns it off.',

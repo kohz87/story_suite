@@ -36,5 +36,5 @@ export const GRAMMAR = Object.freeze({
     spend: '~ spend Who — skill used (only a skill used without a ? try; a try pays its own cost)',
     rest: '~ rest Who — short|night|day (Party or a name; short: an hour or more, night: a full night, day: a whole day and a stage of healing; mana and stamina refill; not while a fight is still on)',
     train: '~ train Who — Skill | sessions: N (one a day of training the story told)',
-    downtime: '+ downtime Party — what they did | days: N | prey: vermin|common|trained (on a time skip: ~ train for days spent training, this line for days spent hunting or working with no fight shown; once a reply)',
+    downtime: '+ downtime Party — what they did | days: N | prey: vermin|common|trained (on a time skip: ~ train for days spent training, this line for days spent hunting or working with no fight shown; off-screen days count for this line, shown or not; once a reply)',
 });

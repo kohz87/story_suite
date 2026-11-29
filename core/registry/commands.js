@@ -52,7 +52,9 @@ export function createCommandLookups({ defs, owners, canonical, held, lifecycle,
         // `after: ['place', 'mount']` (a kind that reads what other kinds' lines of the same reply set up, such as Story Director's trip): its
         // lines run after the reply's lines of those kinds, whatever order the narrator wrote them in. Words that are no kind are left out.
         const after = Array.isArray(spec.after) ? [...new Set(spec.after.map(word => canonical.get(String(word ?? '').toLowerCase())).filter(Boolean))] : [];
-        return { moduleId: def.id, kind, grammar: grammarOf(spec), apply: def.capture.apply, feature: featureOf(spec), off: off(spec), display: displayOf(spec), ...(after.length ? { after } : {}) };
+        // `runsLast: true`: its lines run behind all the reply's other lines. `ruleMark: '<name>'`: only a reply carrying that rule mark has the kind; in any other its lines are told as unknown.
+        const ordering = { ...(after.length ? { after } : {}), ...(spec.runsLast === true ? { runsLast: true } : {}), ...(typeof spec.ruleMark === 'string' && spec.ruleMark ? { ruleMark: spec.ruleMark } : {}) };
+        return { moduleId: def.id, kind, grammar: grammarOf(spec), apply: def.capture.apply, feature: featureOf(spec), off: off(spec), display: displayOf(spec), ...ordering };
     }
 
     // The feature a command belongs to (a capture.<kind> command: its kind's), or null.

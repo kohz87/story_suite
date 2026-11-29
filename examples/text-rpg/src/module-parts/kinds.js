@@ -14,8 +14,10 @@ import { applyDowntime } from './kinds/downtime.js';
 
 const HEAD = { try: ['?'], xp: ['+'], foes: ['+', '-'], lesson: ['+'], condition: ['~'], injury: ['+'], skill: ['+'], companion: ['+'], fall: ['!'], health: ['~'], spend: ['~'], train: ['~'], rest: ['~'], downtime: ['+'] };
 // (`train` reads the story time the reply moved, so it runs behind the reply's `time` lines wherever the narrator wrote them)
-// (`downtime` reads the story time too, and the party as the reply's other lines leave it. Ordering follows only a moved line's first place, so it names `xp`, what `xp` waits for, and what `try` waits for)
-const AFTER = { try: ['companion', 'skill', 'foes'], xp: ['try', 'foes'], lesson: ['try', 'foes', 'xp'], health: ['try'], fall: ['try', 'health'], train: ['time'], rest: ['foes', 'time'], downtime: ['xp', 'try', 'foes', 'companion', 'skill', 'time'] };
+// (`downtime` reads the story time, the foes and who is fallen or Down as the reply's other lines leave them, so it runs after all of them (`LAST`): `after` follows a moved line's written place only and cannot say that.
+// A reply without the rule mark `downtimeXp` has no such kind (`ruleMark`): its line is told as unknown, as before downtime)
+const AFTER = { try: ['companion', 'skill', 'foes'], xp: ['try', 'foes'], lesson: ['try', 'foes', 'xp'], health: ['try'], fall: ['try', 'health'], train: ['time'], rest: ['foes', 'time'] };
+const LAST = { downtime: { runsLast: true, ruleMark: 'downtimeXp' } };
 const APPLY = { try: applyTry, xp: applyXp, foes: applyFoes, lesson: applyLesson, condition: applyCondition, injury: applyInjury, skill: applySkill, companion: applyCompanion, fall: applyFall, health: applyHealth, spend: applySpend, train: applyTrain, rest: applyRest, downtime: applyDowntime };
 
 /** The `capture.kinds` table: each kind's grammar shows only while Text RPG is active (the sdk says), and its feature is `text-rpg.on`. */
@@ -25,6 +27,7 @@ export function kindsOf(sdk) {
         heads: HEAD[kind].map(op => `${op} ${kind}`),
         feature: FEATURE,
         ...(AFTER[kind] ? { after: AFTER[kind] } : {}),
+        ...LAST[kind],
     }]));
 }
 

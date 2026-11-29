@@ -9,6 +9,7 @@ import { groupId, recordOfFoes, standing } from '../foes-record.js';
 import { touch } from '../foes-stale.js';
 import { joinable, trimFoes } from '../foes-fights.js';
 import { aimedFirst } from '../aimed.js';
+import { takeBackPaid, withTakenBack } from '../downtime-paid.js';
 
 const PER_REPLY = 6;
 const MOST = 99;
@@ -24,8 +25,14 @@ function endGroup(ctx, slice, id, name) {
     return { summary: `${group.name} are gone from the fight (fled or scattered); no XP.`, narrate: false, data: { group: id, name: group.name, ended: was } };
 }
 
+// A foes line is a fight in this reply, so a downtime this reply already paid (a Continue adds the line) is taken back first: the foes are then rated without that xp, as a Re-read rates them. A refused line takes nothing back.
 export function applyFoes(ctx, line) {
     requireActive(ctx);
+    const note = takeBackPaid(ctx, ctx.draft(DOMAIN), 'a fight in this reply');
+    return withTakenBack(foesLine(ctx, line), note);
+}
+
+function foesLine(ctx, line) {
     const slice = ctx.draft(DOMAIN);
     const name = clip(line.name, LIMITS.name);
     const id = groupId(name);

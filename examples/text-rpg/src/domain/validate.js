@@ -272,14 +272,22 @@ function checkSpent(spent, problems) {
     }
 }
 
+function checkDowntime(downtime, problems) {
+    if (downtime === undefined) return;
+    const paidOk = paid => isObject(paid) && Object.keys(paid).length <= LIMITS.members && Object.values(paid).every(value => isInt(value, 1));
+    if (!isObject(downtime) || Object.keys(downtime).length > LIMITS.diceReplies || !Object.values(downtime).every(paidOk)) problems.push('downtime must map replies to the whole xp each member got.');
+}
+
 function validateSlice(slice) {
     const problems = [];
     // `spent` (reply → skill → the practice a `~ spend` gave there) is kept once a reply has one: a slice saved before it has none.
-    const { spent, foes, ...base } = isObject(slice) ? slice : {};
+    // `downtime` (reply → member → the xp its `+ downtime` added) is there only while a reply's pay is kept.
+    const { spent, foes, downtime, ...base } = isObject(slice) ? slice : {};
     if (!checkShape(isObject(slice) ? base : slice, 'slice', ['v', 'members', 'dice'], problems)) return problems;
     if (slice.v !== 1) problems.push('slice.v must be 1.');
     checkDice(slice.dice, problems);
     checkSpent(spent, problems);
+    checkDowntime(downtime, problems);
     checkFoes(foes, problems);
 
     if (!isObject(slice.members)) {

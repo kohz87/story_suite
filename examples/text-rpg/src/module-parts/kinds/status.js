@@ -2,6 +2,7 @@
 import { INJURY_DAYS } from '../../rules/healing.js';
 import { LIMITS } from '../../domain/shape.js';
 import { partsOf, labelOf, statKey } from '../line-read.js';
+import { takeBackPaid, withTakenBack } from '../downtime-paid.js';
 import { target } from './target.js';
 
 const clip = (text, max) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -36,8 +37,10 @@ export function applyInjury(ctx, line) {
 }
 
 export function applyFall(ctx, line) {
-    const { member } = target(ctx, line);
+    const { slice, member } = target(ctx, line);
     const how = clip(partsOf(line)[0] ?? line.text, LIMITS.about);
     member.fallen = { how };
-    return { summary: `${member.name} has fallen${how ? `: ${how}` : ''}.`, narrate: true, data: { member: member.id, how } };
+    // The fallen earn no downtime: what this reply already paid them (a Continue adds the fall) is taken back.
+    const note = takeBackPaid(ctx, slice, `${member.name} fell in this reply`, member.id);
+    return withTakenBack({ summary: `${member.name} has fallen${how ? `: ${how}` : ''}.`, narrate: true, data: { member: member.id, how } }, note);
 }

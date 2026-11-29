@@ -20,12 +20,20 @@ export const LATE = 'late';
 
 export function createCaptureEach(s, deps) {
     const { ctx, store, bus, registry, settings, events, problem, PRACTICE_LINE, readBlock, changeHeads } = deps;
+    // The kind of a line in a reply with the rule marks `marks`: null for a kind of a mark (`ruleMark`) the reply does not carry.
+    function kindOf(word, marks) {
+        const entry = registry.capture(word);
+        return entry?.ruleMark && !marks.includes(entry.ruleMark) ? null : entry;
+    }
+
     // The reply's lines in the order they run: as written, except a line of a kind with `after` (registry captureEntry) goes behind the
-    // reply's last line of the kinds it names, so it reads what those lines set up. The others keep their order, and so do the moved ones.
-    function linesInOrder(lines) {
-        const kinds = lines.map(line => registry.capture(line.kind));
-        if (!kinds.some(entry => entry?.after)) return lines;
+    // reply's last line of the kinds it names, so it reads what those lines set up, and a line of a `runsLast` kind goes behind them all.
+    // The others keep their order, and so do the moved ones.
+    function linesInOrder(lines, marks) {
+        const kinds = lines.map(line => kindOf(line.kind, marks));
+        if (!kinds.some(entry => entry?.after || entry?.runsLast)) return lines;
         const key = (line, at) => {
+            if (kinds[at]?.runsLast) return [lines.length, at];
             const after = kinds[at]?.after;
             const last = after ? kinds.reduce((found, entry, other) => (other > at && after.includes(entry?.kind) ? other : found), -1) : -1;
             return last < 0 ? [at, 0] : [last, at + 1];
@@ -43,7 +51,6 @@ export function createCaptureEach(s, deps) {
     async function captureEach(index, lines, receipts, found, base = null, seeds = null, shown = new Map(), assist = null, plan = null, blocked = { foe: false, rules: [] }) {
         const collected = [];
         const firstProblem = found.length;
-        lines = linesInOrder(lines);
         // Display kinds (written words) whose lines were read while their feature was off (capture.js markOff).
         const off = new Set();
         let state = base ?? store.head();
@@ -71,6 +78,7 @@ export function createCaptureEach(s, deps) {
         const marks = ruleMarksOf(readRecord(message)?.rules), fresh = base === null ? (blocked.first ? allRuleNames() : ruleMarksFor(lines)).filter(name => !marks.includes(name) && !blocked.rules.includes(name)) : [];
         if (fresh.length && typeof store.setRuleMarks === 'function') { try { store.setRuleMarks(index, fresh); marks.push(...fresh); } catch { /* an unmarked reply keeps the old rule */ } }
         if (marks.length) carrier.rules = marks;
+        lines = linesInOrder(lines, marks);
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
         const own = carrier.assist ? readBlock(index, extractBlock(String(message?.mes ?? ''), 'Changes', null, { heads: changeHeads() }) ?? '').lines : [];
@@ -86,9 +94,10 @@ export function createCaptureEach(s, deps) {
         const standingReceipts = base ? (readRecord(message)?.receipts ?? null) : null;
         // `shown`: how many lines of each display kind this reply has shown so far (their cap per reply).
         for (const line of lines) {
-            const entry = registry.capture(line.kind);
+            const entry = kindOf(line.kind, marks);
             if (!entry) {
-                const held = registry.captureOwner?.(line.kind); // declared but held back (dormant, restore): not an unknown kind
+                // (a kind the reply's marks leave out is declared, but unknown to this reply: never held)
+                const held = registry.capture(line.kind) ? null : registry.captureOwner?.(line.kind); // declared but held back (dormant, restore): not an unknown kind
                 found.push(problem(held ? { module: held, index, line: line.raw, code: 'MODULE_HELD', message: `"${line.raw}" was not used: ${held} is held back right now (dormant, or a restore is in progress).` }
                     : { index, line: line.raw, code: 'UNKNOWN_KIND', message: `No module keeps "${line.kind}", so "${line.raw}" was not used.` }));
                 continue;

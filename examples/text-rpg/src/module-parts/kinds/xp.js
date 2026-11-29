@@ -10,6 +10,7 @@ import { aimedFirst, countingOrder } from '../aimed.js';
 import { payParts } from '../foes-pay.js';
 import { joinable } from '../foes-fights.js';
 import { DOMAIN } from '../../domain/shape.js';
+import { takeBackPaid, withTakenBack } from '../downtime-paid.js';
 
 const NO_RECORD = 10;
 const ONE_LINE = 'Only one xp line counts in a reply.';
@@ -54,7 +55,8 @@ function countOnly(ctx, slice, line, sid) {
     const standingNow = standing(slice, slice.dice?.[sid]?.clock).some(([gid]) => gid === id);
     if (!standingNow || !ctx.claim(countedClaim(sid, id))) ctx.fail('LIMITED', ONE_LINE);
     const [{ group, count }] = paidFoes(ctx, slice, line, foesOf(labelOf(line, 'foes')));
-    return { summary: `${group.name}: ${count} counted down; one xp line pays a reply.`, narrate: false, data: { amount: 0, foes: count, levels: 0, touched: [id] } };
+    const note = takeBackPaid(ctx, slice, 'a fight in this reply');
+    return withTakenBack({ summary: `${group.name}: ${count} counted down; one xp line pays a reply.`, narrate: false, data: { amount: 0, foes: count, levels: 0, touched: [id] } }, note);
 }
 
 export function applyXp(ctx, line) {
@@ -72,6 +74,8 @@ export function applyXp(ctx, line) {
     const hardest = record?.used > 0 ? record.hardest ?? 0 : null;
     const fell = labelOf(line, 'group') || standing(slice, record?.clock).length ? paidFoes(ctx, slice, line, foesOf(labelOf(line, 'foes'))) : null;
     const foes = fell ? fell.reduce((sum, part) => sum + part.count, 0) : 0;
+    // Counting foes down is a fight in this reply: a downtime it already paid (a Continue adds this line) is taken back before the fight pays.
+    const note = foes > 0 ? takeBackPaid(ctx, slice, 'a fight in this reply') : '';
     let battle = null;
     let capped = false;
     let over = false;
@@ -90,5 +94,5 @@ export function applyXp(ctx, line) {
     const told = `${line.text ? ` for ${line.text}` : ''}${foes > 1 ? ` (${foes} foes)` : ''}`;
     // The battle's numbers are shown as granted: the XP rate scales the cap and what was paid, as it scales the XP.
     const fight = battle ? `; ${capped ? 'battle cap reached: ' : 'battle '}${scaleXp(battle.paid, rate)} of ${scaleXp(battle.cap, rate)}` : over ? '; the battle is over; its XP was paid as the foes fell' : '';
-    return { summary: hardest === null ? `no roll this reply: no XP${told}.` : `${amount} xp${told}${fight}${levels.length ? `; ${levels.join('; ')}` : ''}.`, narrate: levels.length > 0, data: { amount, foes, levels: levels.length, ...(touched.length ? { touched } : {}), ...(battle ? { battle: { paid: scaleXp(battle.paid, rate), cap: scaleXp(battle.cap, rate) } } : {}) } };
+    return withTakenBack({ summary: hardest === null ? `no roll this reply: no XP${told}.` : `${amount} xp${told}${fight}${levels.length ? `; ${levels.join('; ')}` : ''}.`, narrate: levels.length > 0, data: { amount, foes, levels: levels.length, ...(touched.length ? { touched } : {}), ...(battle ? { battle: { paid: scaleXp(battle.paid, rate), cap: scaleXp(battle.cap, rate) } } : {}) } }, note);
 }

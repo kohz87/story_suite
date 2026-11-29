@@ -1,4 +1,4 @@
-// What off-screen time spent hunting or working pays: 5 XP a day, scaled by how the prey compares with the party that day, at most 60 days, rounded once, then the XP rate.
+// What off-screen time spent hunting or working pays: 5 XP a day, scaled by how the prey compares with the party that day, at most 60 days, rounded once at the end, then the XP rate.
 import { threatFor } from './foe-ladder.js';
 import { scaleXp } from './levels.js';
 import { readKind } from '../words/foe-kinds.js';
@@ -19,19 +19,19 @@ export function preyOf(word) {
 }
 
 /**
- * Pays `days` day by day at the XP `rate`: each day the prey is rated (fine level bands) against `levelAfter(gain)`, the party's level once `gain` XP so far is added, so a long skip fades out by itself.
+ * Pays `days` day by day at the XP `rate`: each day the prey is rated (fine level bands) against `levelAfter(gain)`, the party's level once the `gain` so far (after the rate, not rounded) is added, so a long skip fades out by itself.
  * → { amount: XP after the rate, from: the first day's threat index, to: the last day's }.
  */
 export function downtimePay(prey, days, rate, levelAfter) {
     let raw = 0;
-    let amount = 0;
     const threats = [];
     for (let day = 0; day < days; day++) {
-        const threat = threatFor(prey, levelAfter(amount), true);
+        // (the running total is not rounded here: a fraction must not carry the party over a level early)
+        const threat = threatFor(prey, levelAfter(raw * rate / 100), true);
         threats.push(threat);
         raw += PER_DAY * FACTOR[threat];
-        amount = scaleXp(Math.round(raw), rate);
     }
+    const amount = scaleXp(Math.round(raw), rate);
     const now = threatFor(prey, levelAfter(0), true);
     return { amount, from: threats[0] ?? now, to: threats.at(-1) ?? now };
 }
