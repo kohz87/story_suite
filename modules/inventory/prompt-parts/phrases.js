@@ -18,9 +18,14 @@ export function promptNote(note) {
     return kept.length === parts.length ? text : kept.join(', ');
 }
 
+// The most notes one phrase tells; "…" stands for the rest.
+const NOTES_TOLD = 2;
+
+// `item.notes` (the tail's, for stacks told as one): each note as told, cut to `noteChars` on its own.
 export function itemPhrase(item, gear = false, noteChars = 40) {
-    const said = item.note ? promptNote(item.note) : '';
-    const note = said ? ` (${trimText(said, noteChars)})` : '';
+    const notes = item.notes ?? [item.note ? promptNote(item.note) : ''].filter(Boolean);
+    const told = [...notes.slice(0, NOTES_TOLD).map(text => trimText(text, noteChars)), ...(notes.length > NOTES_TOLD ? ['…'] : [])].join('; ');
+    const note = told ? ` (${told})` : '';
     return `${itemText(item.name, item.qty)}${condText(item, gear)}${note}`;
 }
 

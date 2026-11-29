@@ -15,6 +15,7 @@ import { startInteraction } from '../interaction/start.js';
 import { CORE_MODULE_ID } from '../../modules/scene/domains/core/constants.js';
 import { rpgLib } from '../../modules/rpg/rpg-lazy.js';
 import { readRecord } from '../persist.js';
+import { ruleMarksOf } from './rule-marks.js';
 import { hashText } from '../../modules/assist/common.js';
 import { KEPT_CHARS_MAX, KEPT_LINES_MAX, TIMED_OUT, defuseMacros, keptGiven, firstLine, mapContent, substituteNames, within } from './text.js';
 
@@ -153,10 +154,11 @@ export function createPromptBuild(s, deps) {
         return out;
     }
 
-    function build(cues = {}, state = null, interactionStop = null, keptTokens = 0) {
+    function build(cues = {}, state = null, interactionStop = null, keptTokens = 0, type = null) {
         const untold = store.untold();
         // (`state`: the state the reply's prelude rolls leave, when it has one; the tail's lines are made from it)
-        const current = state ? makeView({ store, registry, settings, chat: ctx?.chat, active: viewReader, state, interactionStop }) : view();
+        const continued = type === 'continue' ? Object.freeze({ rules: Object.freeze(ruleMarksOf(readRecord(ctx?.chat?.at(-1))?.rules)) }) : null;
+        const current = state || continued ? makeView({ store, registry, settings, chat: ctx?.chat, active: viewReader, continued, ...(state ? { state, interactionStop } : {}) }) : view();
         const own = sentByModules(current);
         const ownTokens = own.reduce((sum, part) => sum + part.tokens, 0);
         const result = assemble({ registry, view: current, untold, settings: hostSettings(), cues, substitute: text => substituteNames(text, ctx), context: contextNow(), ownTokens, rolled: state !== null, keptTokens });
@@ -335,7 +337,7 @@ export function createPromptBuild(s, deps) {
             }
             const { cues, prechecks, previewState, interactionStop, keptPrelude, blocked: cueBlocked } = await runCues(kind);
             if (cueBlocked) { block(cueBlocked, abort); return; }
-            const built = build(cues, previewState, interactionStop, keptPrelude);
+            const built = build(cues, previewState, interactionStop, keptPrelude, kind);
             tellTooSmall(built.fit);
             const chat = ctx.chat;
             const last = chat.length - 1;

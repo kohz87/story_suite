@@ -10,9 +10,10 @@ import { stripBlock } from '../../capture-parts/strip.js';
  * { length, lastUser, lastReply (the narrator's message before that one, the reply the reader answers, without its change blocks: the story as told), readers (how many messages are the reader's) } }. `chat`: SillyTavern's chat array (or nothing). `feature(id)`: whether the
  * reader has that feature on (MODULES §F100); false for an id no module declares. `state` and `reply`
  * (optional): another state than the head and the reply it stands for (`tools.reply`), for a Re-read's
- * afterCapture hook, which reads the reply's state after its new story lines (turn.js).
+ * afterCapture hook, which reads the reply's state after its new story lines (turn.js). `continued`: while a Continue's prompt is built,
+ * `{ rules }`, the rule marks of the reply that goes on (its new lines are read under those, a new reply's under every rule); else null.
  */
-export function makeView({ store, registry, settings, chat = [], active = null, state = store.head(), reply = headReply(store), pendingProofs = null, interactionStop = null }) {
+export function makeView({ store, registry, settings, chat = [], active = null, state = store.head(), reply = headReply(store), pendingProofs = null, interactionStop = null, continued = null }) {
     const messages = Array.isArray(chat) ? chat : [];
     // (`active`: the timeline's reader of earlier messages, so a faded message of the reader's is not the last one a module sees)
     const seen = active ? active.messages(messages) : messages;
@@ -23,6 +24,7 @@ export function makeView({ store, registry, settings, chat = [], active = null, 
         state,
         // How the board fight this reply carries ended (won / fled / lost / open), or null: set only while a reply's prompt is built.
         interactionStop,
+        continued,
         query: (name, args) => runQuery(registry, state, name, args, { receipts: () => store.receipts?.() ?? [], reply, pendingProofs }),
         settings,
         feature: id => featureOn(registry, id),

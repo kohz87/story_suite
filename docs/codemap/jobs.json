@@ -1071,6 +1071,8 @@
   "examples/text-rpg/src/module-parts/signature-gear.js": "Gives a companion on their first join the signature gear of their world pack cast entry and puts it on, checking first so a piece never refuses the join.",
   "examples/text-rpg/src/module-parts/companion-match.js": "Whether a companion's roll shares a meaningful word with a strength or NPC State ability, and which abilities they have.",
   "examples/text-rpg/tests/companion-gear.test.js": "Tests companions' signature gear on joining: given once, worn, not bound, replayed the same, and never refusing the join.",
+  "examples/text-rpg/tests/companion-gear-fixes.test.js": "Tests signature gear's review cases: one set per cast entry under any of its names, the inventory's slot words, and a name it would refuse.",
+  "tests/modules/inventory/tail-as-one.test.js": "Tests the prompt tail's grouping of same-named loose things: what joins, what stays apart, and which notes are told.",
   "examples/text-rpg/tests/companion-match.test.js": "Tests a companion's roll bonus under the new rule: shared words, abilities, the level step and the dice note.",
   "packs/validate/world-pack-parts/cast-signature.js": "Checks a world cast entry's signature gear: the pack's own equipment, one to a slot.",
   "tests/packs/cast-signature.test.js": "Tests which signature gear lists a world cast entry may carry."

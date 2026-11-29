@@ -46,13 +46,14 @@ function rowsOf(value) {
     });
 }
 
-// The companions' bonuses: what each adds to any roll, and what a roll sharing a word with a strength or ability of theirs adds.
+// The companions' bonuses: what each adds to any roll, and what a roll naming a strength or ability of theirs adds (`whole`: the older rule, the whole roll name in a strength).
 function companionsOf(value) {
     const rows = (Array.isArray(value) ? value : []).filter(row => isObject(row) && typeof row.who === 'string' && row.who.trim() && Number.isInteger(row.base));
     if (!rows.length) return '';
-    const said = rows.map(({ who, base, named }) => {
+    const said = rows.map(({ who, base, named, whole }) => {
         const list = (Array.isArray(named) ? named : []).filter(item => typeof item === 'string' && item.trim());
-        return `${who.trim()} ${signed(base)}${list.length ? ` (${signed(base + 2)} for a roll sharing a word with: ${list.join('; ')})` : ''}`;
+        const how = whole === true ? 'whose whole name is part of' : 'sharing a meaningful word with';
+        return `${who.trim()} ${signed(base)}${list.length ? ` (${signed(base + 2)} for a roll ${how}: ${list.join('; ')})` : ''}`;
     });
     return ` Companions: ${said.join('. ')}.`;
 }

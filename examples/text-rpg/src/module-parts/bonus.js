@@ -34,11 +34,14 @@ export function bonusFor(member, target, ctx = null) {
     return { stat, skill, bonus: rollBonus({ rank, hampered }) };
 }
 
-/** The dice note's rows for the companions: what each adds to any roll (`base`) and the strengths and abilities (6 at most) whose roll adds 2 more. */
-export function companionRows(members, query) {
-    return members.filter(member => member.companion).map(member => ({
-        who: member.name, base: levelStep(member), named: [...member.companion.strengths, ...abilitiesOf(query, member.name).slice(0, 6)],
-    }));
+/**
+ * The dice note's rows for the companions, by the rule the reply being written is read under. Marked (`companionMatch`): what each adds to any roll (`base`) and
+ * the strengths and abilities (6 at most) whose roll adds 2 more. Not: +0, and 2 more for a roll whose whole name is part of a strength (`whole`).
+ */
+export function companionRows(members, query, marked = true) {
+    return members.filter(member => member.companion).map(member => (marked
+        ? { who: member.name, base: levelStep(member), named: [...member.companion.strengths, ...abilitiesOf(query, member.name).slice(0, 6)] }
+        : { who: member.name, base: 0, named: [...member.companion.strengths], whole: true }));
 }
 
 /** The dice note's table: one row per member, each listed skill's bonus (listed.js); a stat try is +0 and a skill not on the sheet −3, as the note says. */

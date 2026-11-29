@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readRecord } from '../../../core/persist.js';
+import { slotWordOf } from '../../../modules/inventory/gear.js';
 import { applyCompanion } from '../src/module-parts/kinds/roster.js';
 import { fakeCtx, line, run, sliceOf } from './helpers/fake-ctx.js';
 import { reply, slice, withAstra } from './helpers/host.js';
@@ -156,13 +157,20 @@ test('gear off, no pack, or no cast entry: the join is as before, with no Proble
 
 // The handler alone, with chosen query answers: `calls` records the commands it ran.
 function joined({ cast = [], people = [], slots = {}, actors = true, defs = [], name = 'Ash' } = {}) {
-    const calls = [];
+    const calls = [], granted = [];
     const state = sliceOf();
     const answers = {
-        'people.list': () => people, 'packs.content': () => cast, 'gear.view': () => ({ slots }), 'packs.itemDefs': ({ ids }) => defs.filter(def => ids.includes(def.id)),
+        'people.list': () => people, 'packs.content': () => cast, 'gear.view': () => ({ slots, bag: granted }), 'packs.itemDefs': ({ ids }) => defs.filter(def => ids.includes(def.id)),
         'party.actors': () => (actors ? Object.values(state.members).map(member => ({ id: member.id, name: member.name })) : null),
     };
-    const call = (type, payload) => { calls.push([type, payload]); return { data: type === 'inventory.grant' ? { stacks: [`it_${calls.length}`] } : { place: payload.slot } }; };
+    const call = (type, payload) => {
+        calls.push([type, payload]);
+        if (type !== 'inventory.grant') return { data: { place: payload.slot } };
+        // (`fits` as the inventory's gear view answers it: the slot word it reads, only for equipment that has one)
+        const fits = payload.def.kind === 'equipment' ? slotWordOf(payload.def.slot) : null;
+        if (fits) granted.push({ stack: `it_${calls.length}`, fits });
+        return { data: { stacks: [`it_${calls.length}`] } };
+    };
     const done = run(applyCompanion, fakeCtx(state, { rules: ['companionGear'], call, query: (query, args) => answers[query]?.(args) ?? null }), line('companion', name, '', { level: '2' }));
     assert.equal(done.ok, true, done.message);
     return { ...done.result, calls };

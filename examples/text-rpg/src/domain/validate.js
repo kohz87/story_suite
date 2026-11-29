@@ -198,10 +198,11 @@ function checkFallen(fallen, where, problems) {
 
 function checkMember(member, key, problems) {
     const where = `members.${key}`;
-    // (`granted` is optional: a member made before it, or at level 1, has none)
-    const { granted, ...shape } = member ?? {};
+    // (`granted` is optional: a member made before it, or at level 1, has none; `signature` too: the cast entry whose gear a companion was given)
+    const { granted, signature, ...shape } = member ?? {};
     if (!checkShape(shape, where, MEMBER_KEYS, problems)) return;
     if (granted !== undefined && !isInt(granted, 1, LIMITS.levelMax - 1)) problems.push(`${where}.granted must be a whole number from 1 to ${LIMITS.levelMax - 1}.`);
+    if (signature !== undefined && (typeof signature !== 'string' || !signature || signature.length > 160)) problems.push(`${where}.signature must be a short text.`);
     if (typeof member.id !== 'string' || !ID_PATTERN.test(member.id)) problems.push(`${where}.id is not a valid id.`);
     if (member.id !== key) problems.push(`${where}.id must equal its member key.`);
     if (typeof member.name !== 'string' || member.name.length > LIMITS.name) {

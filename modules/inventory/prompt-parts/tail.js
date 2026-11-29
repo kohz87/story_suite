@@ -4,20 +4,23 @@ import { ownerName } from '../../scene/domains/common.js';
 import { formatWallet } from '../money.js';
 import { itemText } from '../validate.js';
 import { listItems } from '../queries.js';
-import { condText, itemPhrase, owners } from './phrases.js';
+import { condText, itemPhrase, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply, upkeepCue } from './supply.js';
 
-// Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed and the first note that says something:
-// "Wolf-Meat ×4 (two lean haunches)", not one phrase per stack. Only what is told; the stacks stay as they are. With gear on, a different condition stays apart.
+// Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed: "Wolf-Meat ×4 (two lean haunches; two more)".
+// Only stacks of one kind, key items apart from the rest, never equipment (each piece is its own); with gear on, a different condition stays apart. The notes that
+// are told (promptNote) and differ are all kept for the phrase (`notes`). Only what is told changes; the stacks stay as they are. `list` is one owner's.
 function asOne(list, gear) {
     const out = [], at = new Map();
     for (const item of list) {
-        const key = `${String(item.name).trim().toLowerCase()}|${condText(item, gear)}`;
-        const one = at.get(key);
-        if (!one) { const copy = { ...item }; at.set(key, copy); out.push(copy); continue; }
-        one.qty += item.qty;
-        if (!one.note && item.note) one.note = item.note;
+        if (item.kind === 'equipment') { out.push(item); continue; }
+        const key = JSON.stringify([item.kind, item.key === true, String(item.name).trim().toLowerCase(), condText(item, gear)]);
+        let one = at.get(key);
+        if (one) one.qty += item.qty;
+        else { one = { ...item, notes: [] }; at.set(key, one); out.push(one); }
+        const said = promptNote(item.note).trim();
+        if (said && !one.notes.some(note => note.toLowerCase() === said.toLowerCase())) one.notes.push(said);
     }
     return out;
 }

@@ -13,6 +13,9 @@ import { gearOf } from './gear.js';
 import { namedText } from './listed.js';
 import { toneStep } from './settings.js';
 
+// The reply being written is read under `companionMatch`, unless it is a Continue of a reply that does not carry the mark (the view's `continued`).
+const matchMarked = view => !view.continued || view.continued.rules.includes('companionMatch');
+
 /** `context.tail(view)`: `{ lines, optional }`. */
 export function tailOf(view) {
     if (!active(view)) return { lines: [], optional: [] };
@@ -30,7 +33,7 @@ export function tailOf(view) {
     const difficulties = DIFFICULTIES.map(({ word }, at) => ({ word, dc: DIFFICULTIES[Math.min(last, Math.max(0, at + step))].dc }));
     // What raised the floor: the reader's live conditions, as the hook that offered the dice counted them (hooks.js).
     const why = record?.floor > 0 ? floorWhy(members[0], { now }) : [];
-    const note = record ? diceNote({ list: record.list, floor: record.floor, why, difficulties, rows: bonusRows(members, text), companions: companionRows(members, view.query) }) : '';
+    const note = record ? diceNote({ list: record.list, floor: record.floor, why, difficulties, rows: bonusRows(members, text), companions: companionRows(members, view.query, matchMarked(view)) }) : '';
     const matchup = matchupOf(view.state?.domains?.[DOMAIN], member => gear.get(member.id)?.cap ?? {}, now);
     const told = matchup ? [`Matchup: ${matchup.band} (${matchup.why}). ${MATCHUP_RULE}`] : [];
     return { lines: [...(note ? [note] : []), ...told, ...lines], optional: [] };

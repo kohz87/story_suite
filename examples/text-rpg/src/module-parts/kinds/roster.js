@@ -57,7 +57,7 @@ export function applyCompanion(ctx, line) {
     const first = !member.companion;
     member.companion = { level, strengths };
     member.fallen = null;
-    const arrived = first ? signatureGear(ctx, member) : null;
+    const arrived = first ? signatureGear(ctx, member, slice.members) : null;
     return {
         summary: `${member.name} joins the party${arrived?.said ?? ''}.`, narrate: true,
         data: { member: member.id, level, strengths, ...(arrived?.gear ? { gear: arrived.gear } : {}) },
