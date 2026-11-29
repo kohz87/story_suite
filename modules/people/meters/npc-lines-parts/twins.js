@@ -19,7 +19,7 @@ export function withTwinSteps(arrive, linesMode) {
     }
     function arriveThenShare(ctx, payload = {}) {
         const out = arrive.command(ctx, payload);
-        if (payload[TWIN_MARK] === true && out?.data?.made?.length) ctx.call('people.twins', {});
+        if (payload[TWIN_MARK] === true) ctx.call('people.twins', {});   // (also when nobody was made: the reply's lines may have named a pair)
         return out;
     }
     function command(ctx) {

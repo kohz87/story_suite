@@ -42,6 +42,23 @@ test('the copy NPC State makes of "wife of her twin brother" on the other person
     assert.deepEqual(namedTwins(real.state.npcs), [[0, 1]]);
 });
 
+// NPC State's reconcile, as a load runs it.
+const settle = state => reconcileSocialState(state, { provenance: 'migration', confidence: 'migration' }).state;
+
+test('REV-twins2 1, later: the copied "twin sibling" still links nobody once the "wife of her twin brother" entry is gone or reworded', () => {
+    for (const later of [[], ['Ana — in-law'], ['Ana — family'], ['Ana — sister by marriage']]) {
+        const first = settle({ npcs: [person('Zed', { keyRelationships: ['Ana — wife of her twin brother'] }), person('Ana')], socialGraph: { version: 1, edges: [], unresolved: [] } });
+        assert.deepEqual(first.npcs[1].keyRelationships, ['Zed — twin sibling'], 'the copy this is about');
+        const out = settle({ ...first, npcs: first.npcs.map(npc => (npc.name === 'Zed' ? { ...npc, keyRelationships: later } : npc)) });
+        assert.deepEqual(namedTwins(out.npcs), [], JSON.stringify(later));
+    }
+});
+
+test('REV-twins2 1: an entry "twin sibling" on its own is no evidence, and does not stop the side that says "twin brother"', () => {
+    linksNobody(['twin sibling', 'her twin sibling', 'twin sibling / rival'], tie);
+    assert.deepEqual(namedTwins([person('Ana', { keyRelationships: ['Zed — twin sibling'] }), person('Zed', { keyRelationships: ['Ana — twin brother'] })]), [[0, 1]]);
+});
+
 test('"twin blades", "the Twin" as a title or a place, and a twin NPC State does not hold link nobody', () => {
     linksNobody(["wields Ana's twin blades", "Ana's twin blades", 'Keeper of the Twin', 'Captain of the Twin of Ana Pass', 'the Twin', "Corin's twin", 'Twin sister of Corin'], role => withZed({ role }));
     linksNobody(['Zed and Corin are twins.', "Corin's twin Zed."], background => withZed({ background }));

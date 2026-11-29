@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ersveilLines } from './helpers/ersveil-lines.js';
 import { readRecord } from '../../core/persist.js';
-import { normalizeNpcRecord } from '../../modules/people/core/core.js';
+import { mergeScanResult, normalizeNpcRecord } from '../../modules/people/core/core.js';
 import { setStoryClockSource } from '../../modules/people/calendar/calendar.js';
 import { createPeopleSync } from '../../modules/people/adapter/people-sync.js';
 import { hashJson } from '../../modules/people/adapter/hash.js';
@@ -106,9 +106,9 @@ function cacheOf(s) {
         twins: (view, index) => shareTwinsInView(view, replyMarks(s.host.ctx.chat[index]), clockOf(s)),
     });
     // A scan's finding: Mara's record now ties her to Lia as a twin.
-    box.read = async () => {
+    box.read = async (name = 'Mara', other = 'Lia') => {
         await box.sync.sync();
-        box.state.npcs = box.state.npcs.map(npc => (npc.name === 'Mara' ? normalizeNpcRecord({ ...npc, keyRelationships: ['Lia — twin sister'] }) : npc));
+        box.state.npcs = box.state.npcs.map(npc => (npc.name === name ? normalizeNpcRecord({ ...npc, keyRelationships: [`${other} — twin sister`] }) : npc));
         return box.sync.commit(box.state);
     };
     return box;
@@ -156,5 +156,75 @@ test('NPC State\'s own write for a reply without the mark stores the tie and lea
         assert.deepEqual([day(s, 'Lia'), day(s, 'Mara')], before);
         assert.deepEqual(s.person('Mara').keyRelationships, ['Lia — twin sister']);
         same(s, 'rebuild');
+    } finally { setStoryClockSource(null); s.close(); }
+});
+
+const ages = s => ['Lia', 'Mara'].map(name => s.person(name)?.age ?? '');
+
+test('a middle delete: after a later dated write a year on, deleting the reply that said they are twins brings both birthdays back', async t => {
+    quiet(t);
+    const s = await begun();
+    try {
+        const cache = await twoStored(s);
+        const before = [day(s, 'Lia'), day(s, 'Mara')];
+        const at = await s.say('"My sister," Mara says.', []);
+        await cache.read();
+        await s.say('A year goes by.', []);
+        assert.equal((await s.host.sdk.command('director.clock', { year: 612, month: 11, day: 1, minutes: 420 })).ok, true);
+        await cache.sync.sync();
+        const rows = cache.state.npcs.map(npc => ({ id: npc.id, name: npc.name, present: true }));
+        cache.state = mergeScanResult(cache.state, { npcs: rows }, { turn: 9, maxNpcs: 20, archiveAfter: 50 }).state;
+        assert.equal((await cache.sync.commit(cache.state)).sent, true);
+        assert.deepEqual([day(s, 'Mara'), ...ages(s)], [day(s, 'Lia'), '20', '20'], 'the normal age step, from the shared date');
+        await s.host.st.deleteMessage(at);
+        await s.adapter.ticked();
+        assert.deepEqual([day(s, 'Lia'), day(s, 'Mara')], before, 'both dates go back');
+        // A limit, pinned: the later reply's own age step stored 20 for Mara, who had no age before, and that reply keeps it.
+        assert.deepEqual(ages(s), ['20', '20']);
+        same(s, 'rebuild after the middle delete');
+    } finally { setStoryClockSource(null); s.close(); }
+});
+
+// A limit, pinned so a change to it is seen: a person MADE in a later reply was made with the shared date, and that reply's own record keeps it.
+test('a middle delete of an earlier tie: a twin first made in a later reply keeps the date that reply stored', async t => {
+    quiet(t);
+    const s = await begun();
+    try {
+        await s.say('Lia waits.', LIA);
+        const own = day(s, 'Lia');
+        setStoryClockSource(() => clockOf(s));
+        const cache = cacheOf(s);
+        const tie = await s.say('"I have a twin, Mara," Lia says.', []);
+        await cache.sync.hydrate();
+        assert.equal((await cache.read('Lia', 'Mara')).sent, true);
+        await s.say('Mara comes.', ['+ present Mara']);
+        await s.say('On.', []);
+        assert.deepEqual([day(s, 'Mara'), day(s, 'Lia')], [own, own]);
+        await s.host.st.deleteMessage(tie);
+        await s.adapter.ticked();
+        assert.deepEqual([s.person('Lia').keyRelationships ?? [], day(s, 'Lia'), day(s, 'Mara')], [[], own, own]);
+        same(s, 'rebuild == live all the same');
+    } finally { setStoryClockSource(null); s.close(); }
+});
+
+test('an arrival step that makes nobody still shares for a pair the reply\'s lines named', async t => {
+    quiet(t);
+    const s = await begun();
+    try {
+        await s.say('Lia waits.', LIA);
+        const own = day(s, 'Lia');
+        // The reader removed Rhea before: the arrival step runs for her and makes nobody.
+        setStoryClockSource(() => clockOf(s));
+        const cache = cacheOf(s);
+        await cache.sync.hydrate();
+        cache.state.userDismissedGroups = [{ labels: ['Rhea'] }];
+        assert.equal((await cache.sync.commit(cache.state)).sent, true);
+        const at = await s.say('Mara comes.', [...MARA, '+ present Rhea']);
+        const arrival = s.host.store.receipts().filter(entry => entry.index === at && entry.receipt.type === 'npc.arrive');
+        assert.deepEqual([arrival.length, arrival[0]?.receipt.data.made, Boolean(s.person('Rhea'))], [1, [], false]);
+        assert.deepEqual([day(s, 'Mara'), day(s, 'Lia')], [own, own]);
+        same(s, 'rebuild');
+        assert.equal((await s.host.sdk.reread(at)).ok, true);
+        assert.deepEqual([day(s, 'Mara'), day(s, 'Lia')], [own, own], 'Re-read');
     } finally { setStoryClockSource(null); s.close(); }
 });

@@ -86,10 +86,10 @@ test('REV-twins 2: tied twins with different story ages keep their own dates and
 });
 
 // One forward run: merges at each date, the pass after each (as NPC State's write for that reply does).
-function forward(ids, role) {
+function forward(ids, role, ages = ['19', '20'], read = npc => npc.age) {
     let state = { npcs: [], candidates: [], turn: 0 };
     const seen = [];
-    const rows = [{ name: 'Arin', age: '19' }, { name: 'Brin', age: '20' }];
+    const rows = [{ name: 'Arin', age: ages[0] }, { name: 'Brin', age: ages[1] }];
     const steps = [[611, 8, 16], [611, 11, 29], [612, 8, 20]];
     steps.forEach((date, turn) => {
         clockAt(...date);
@@ -98,7 +98,7 @@ function forward(ids, role) {
         const view = { order: state.npcs.map(npc => npc.id), npcs: Object.fromEntries(state.npcs.map(npc => [npc.id, npc])) };
         shareTwinsInView(view, [TWIN_MARK], clock(...date));
         state.npcs = view.order.map(id => view.npcs[id]);
-        seen.push(state.npcs.map(npc => npc.age).join('/'));
+        seen.push(state.npcs.map(read).join('/'));
     });
     return seen;
 }
@@ -108,6 +108,27 @@ test('REV-twins3 1: forward play (19 and 20 at one date, later 11/29 and the nex
         const ids = [`npc_a${n}`, `npc_c${(n * 3) % 14}`];
         assert.deepEqual(forward(ids, 'Twin brother of Arin'), forward(ids, 'Brother of Arin'), ids.join(' '));
     }
+});
+
+test('REV-twins3 1, shared: 19-year-old twins over the same three dates grow no faster than the calendar', () => {
+    for (let n = 0; n < 14; n += 1) {
+        const ids = [`npc_a${n}`, `npc_c${(n * 3) % 14}`];
+        const seen = forward(ids, 'Twin brother of Arin', ['19', '19'], npc => `${npc.age}@${npc.birthDate.year}-${npc.birthDate.month}-${npc.birthDate.day}`);
+        const one = '19@592-08-16';
+        assert.deepEqual(seen.slice(0, 2), [`${one}/${one}`, `${one}/${one}`], ids.join(' '));
+        assert.equal(seen[2], '20@592-08-16/20@592-08-16', 'a year later: one birthday, one year more');
+    }
+});
+
+test('REV-twins 3: a dated scan after the share records no birthday or age change', () => {
+    clockAt(611, 10, 1);
+    const rows = [{ id: 'npc_ana', name: 'Ana' }, { id: 'npc_bea', name: 'Bea' }];
+    let state = { npcs: rows.map((row, k) => normalizeNpcRecord({ ...createNpcRecord(row.name, []), id: row.id, ...(k ? TWIN : {}) })), candidates: [], turn: 0 };
+    state.npcs = share(state.npcs, at(611, 10, 1));
+    assert.equal(dates(state.npcs)[0], dates(state.npcs)[1]);
+    for (const turn of [1, 2]) state = mergeScanResult(state, { npcs: rows.map(row => ({ ...row, present: true })) }, { turn, maxNpcs: 20, archiveAfter: 50 }).state;
+    assert.deepEqual(state.npcs.map(npc => [npc.fieldChanges?.birthDate, npc.fieldChanges?.age]), [[undefined, undefined], [undefined, undefined]]);
+    assert.equal(dates(state.npcs)[0], dates(state.npcs)[1]);
 });
 
 test('REV-twins2 3: same-age twins read on one dated reply always share (not half the time)', () => {
