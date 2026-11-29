@@ -143,3 +143,15 @@ test('a reply without the mark reads the line as before, on every Re-read: body 
     assert.equal((await host.turn.reread(index)).ok, true);
     assert.equal(JSON.stringify(host.head()), first);
 });
+
+test('an old chat (its first reply has no mark) keeps the grammar line it had, though its new replies are marked', { skip }, async t => {
+    const host = await world(t);
+    const first = host.ctx.chat.findLast(message => !message.is_user).extra.storySuite;
+    first.rules = first.rules.filter(rule => rule !== 'youBody');
+    await host.send('On.', block('Quiet.', ['~ you body: small']));
+    await host.send('On.', 'Quiet.');
+    const line = staticText(host).split('\n').find(item => item.startsWith('~ you '));
+    assert.ok(line);
+    assert.doesNotMatch(line, /you body|you age/u);
+    assert.equal(youOf(host).body, 'small', 'a line written in a marked reply is still kept');
+});
