@@ -5,14 +5,20 @@ const XP_BASE = Object.freeze({ vermin: 5, common: 10, trained: 20, elite: 40, m
 const XP_FACTOR = Object.freeze([0, 0.5, 1, 2, 3, 4]);
 const BATTLE_CAP = Object.freeze([0, 25, 50, 75, 100, 200]);
 
-// Where each level offset past 0 begins: the first is 1, the next 2, and so on.
-const BANDS = Object.freeze([10, 30, 60]);
-const FINE_BANDS = Object.freeze([5, 15, 30, 60]);
+// Where each level offset past 0 begins: the first is 1, the next 2, and so on. A reply's rule marks pick the set: `steps` (`foeSteps`), `fine` (`foeBandsFine`), `wide` (neither).
+const BANDS = Object.freeze({
+    wide: Object.freeze([10, 30, 60]),
+    fine: Object.freeze([5, 15, 30, 60]),
+    steps: Object.freeze([15, 30, 60]),
+});
 
-/** The threat index (0 far beneath … 5 beyond) of a kind against the party's level: the kind's base 1..6 less the level band, kept within 0..5. `fine` (rule mark `foeBandsFine`): 1–4: 0, 5–14: 1, 15–29: 2, 30–59: 3, 60+: 4; else 1–9: 0, 10–29: 1, 30–59: 2, 60+: 3. */
-export function threatFor(kind, level, fine = false) {
+/**
+ * The threat index (0 far beneath … 5 beyond) of a kind against the party's level: the kind's base 1..6 less the level offset, kept within 0..5. `bands` names the offsets (an unknown name is `wide`):
+ * `steps` 1–14: 0, 15–29: 1, 30–59: 2, 60+: 3; `fine` 1–4: 0, 5–14: 1, 15–29: 2, 30–59: 3, 60+: 4; `wide` 1–9: 0, 10–29: 1, 30–59: 2, 60+: 3.
+ */
+export function threatFor(kind, level, bands = 'wide') {
     const base = BASE_INDEX[kind] ?? BASE_INDEX.common;
-    const offset = (fine ? FINE_BANDS : BANDS).filter(from => level >= from).length;
+    const offset = (BANDS[bands] ?? BANDS.wide).filter(from => level >= from).length;
     return Math.min(5, Math.max(0, base - offset));
 }
 

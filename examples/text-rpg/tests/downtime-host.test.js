@@ -92,7 +92,7 @@ test('foes left standing stop downtime; once the narrator ends them, a later ski
 
 test('a reply stored before the rules keeps the downtime line unused on a Re-read, and rates its foes by the wider bands', async t => {
     t.mock.method(console, 'warn', () => {});
-    const host = await withAstra(undefined, undefined, { level: 9, stats: { ...BUY, str: 15 } });
+    const host = await withAstra(undefined, undefined, { level: 10, stats: { ...BUY, str: 16 } });
     t.after(() => host.close());
     const rated = () => Object.values(slice(host).foes.groups).map(group => group.threat);
     const wolves = reply('Wolves.', ['+ foes Wolves | count: 2 | kind: common', HUNT]);
@@ -101,12 +101,12 @@ test('a reply stored before the rules keeps the downtime line unused on a Re-rea
     await host.send('They come.', wolves);
     host.store.setRuleMarks = marks;
     const at = host.ctx.chat.length - 1;
-    assert.deepEqual([rated(), receiptsOf(host, 'capture.downtime')], [[2], []], 'level 9: even by the wider bands; the downtime line is unused');
+    assert.deepEqual([rated(), receiptsOf(host, 'capture.downtime')], [[1], []], 'level 10: beneath by the wider bands; the downtime line is unused');
     const live = JSON.stringify(host.head().domains);
     assert.equal((await host.turn.reread(at)).ok, true);
     assert.equal(host.ctx.chat[at].extra.storySuite.rules, undefined);
-    assert.deepEqual(rated(), [2]);
+    assert.deepEqual(rated(), [1]);
     assert.equal(JSON.stringify(host.head().domains), live);
     await host.swipe(wolves);
-    assert.deepEqual(rated(), [1], 'a reply captured under the rule: beneath');
+    assert.deepEqual(rated(), [2], 'a reply captured under the rules: even until level 15');
 });

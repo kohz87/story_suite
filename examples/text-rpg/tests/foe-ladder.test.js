@@ -23,7 +23,7 @@ test('the ladder against the level bands: base 1..6 less 0, 1, 2, 3 at levels 1-
 });
 
 test('the fine bands (rule mark `foeBandsFine`): base 1..6 less 0, 1, 2, 3, 4 at levels 1-4, 5-14, 15-29, 30-59, 60+, kept within 0..5', () => {
-    const table = Object.fromEntries([1, 4, 5, 14, 15, 29, 30, 59, 60, 99].map(level => [level, KINDS.map(kind => threatFor(kind, level, true))]));
+    const table = Object.fromEntries([1, 4, 5, 14, 15, 29, 30, 59, 60, 99].map(level => [level, KINDS.map(kind => threatFor(kind, level, 'fine'))]));
     assert.deepEqual(table, {
         1: [1, 2, 3, 4, 5, 5], 4: [1, 2, 3, 4, 5, 5],
         5: [0, 1, 2, 3, 4, 5], 14: [0, 1, 2, 3, 4, 5],
@@ -31,6 +31,23 @@ test('the fine bands (rule mark `foeBandsFine`): base 1..6 less 0, 1, 2, 3, 4 at
         30: [0, 0, 0, 1, 2, 3], 59: [0, 0, 0, 1, 2, 3],
         60: [0, 0, 0, 0, 1, 2], 99: [0, 0, 0, 0, 1, 2],
     });
+});
+
+test('the level steps (rule mark `foeSteps`): base 1..6 less 0, 1, 2, 3 at levels 1-14, 15-29, 30-59, 60+, kept within 0..5', () => {
+    const table = Object.fromEntries([1, 14, 15, 29, 30, 59, 60, 99].map(level => [level, KINDS.map(kind => threatFor(kind, level, 'steps'))]));
+    assert.deepEqual(table, {
+        1: [1, 2, 3, 4, 5, 5], 14: [1, 2, 3, 4, 5, 5],
+        15: [0, 1, 2, 3, 4, 5], 29: [0, 1, 2, 3, 4, 5],
+        30: [0, 0, 1, 2, 3, 4], 59: [0, 0, 1, 2, 3, 4],
+        60: [0, 0, 0, 1, 2, 3], 99: [0, 0, 0, 1, 2, 3],
+    });
+});
+
+test('a `+ foes` under `foeSteps` is rated by the steps, which win over `foeBandsFine`', () => {
+    const slice = sliceOf([at(14)]);
+    run(applyFoes, fakeCtx(slice, { rules: ['foeBandsFine', 'foeSteps'] }), { ...line('foes', 'Wolves', '', { count: '2', kind: 'common' }), op: '+' });
+    run(applyFoes, fakeCtx(slice, { rules: ['foeSteps'] }), { ...line('foes', 'Bandits', '', { count: '2', kind: 'common' }), op: '+' });
+    assert.deepEqual([slice.foes.groups.wolves.threat, slice.foes.groups.bandits.threat], [2, 2], 'level 14: even (the finer bands say beneath)');
 });
 
 test('+ foes rates by the mark of the declaring reply: a marked group by the fine bands, an unmarked one by the wider; reinforcements keep the group\'s threat', () => {

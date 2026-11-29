@@ -13,6 +13,7 @@ import { takeBackPaid, withTakenBack } from '../downtime-paid.js';
 
 const PER_REPLY = 6;
 const MOST = 99;
+const bandsOf = rules => (rules?.includes('foeSteps') ? 'steps' : rules?.includes('foeBandsFine') ? 'fine' : 'wide');
 const clip = (text, max) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 function endGroup(ctx, slice, id, name) {
@@ -51,8 +52,8 @@ function foesLine(ctx, line) {
 
     const record = recordOfFoes(slice);
     const now = Number.isInteger(slice.dice?.[sid]?.clock) ? slice.dice[sid].clock : null;
-    // (the level bands are the declaring reply's: finer under rule mark `foeBandsFine`; the group keeps the threat it is given)
-    const threat = threatFor(kind, partyLevel(slice), ctx.carrier?.rules?.includes('foeBandsFine') === true);
+    // (the level bands are the declaring reply's: steps under rule mark `foeSteps`, else finer under `foeBandsFine`, else wider; the group keeps the threat it is given)
+    const threat = threatFor(kind, partyLevel(slice), bandsOf(ctx.carrier?.rules));
     // The same name and kind while some stand: reinforcements (the group keeps its threat); the same name of another kind is a new group ("Wolves 2").
     let free = null;
     let named = false;

@@ -119,4 +119,7 @@ export const RULE_LINES = Object.freeze({
     // `~ you body:` keeps a lasting body description and `~ you age:` the birth date it gives on the dated story clock (domains/scene/you-parts); an older reply leaves both
     // labels unused on Re-read. Any you line counts. The two grammar lines follow the chat's first reply (persist chatMarked).
     youBody: line => line?.kind === 'you',
+    // A Text RPG `+ foes` and `+ downtime` rate a kind by three level steps, at 15, 30 and 60 (Text RPG rules/foe-ladder.js); it wins over `foeBandsFine`. A reply with no mark keeps the bands
+    // it had: for foes the finer ones with `foeBandsFine` and the wider ones without, for downtime the finer ones. Any foes or downtime line counts, so an old reply with one never gains it on Continue or Re-read.
+    foeSteps: line => line?.kind === 'foes' || line?.kind === 'downtime',
 });

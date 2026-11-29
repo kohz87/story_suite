@@ -45,9 +45,9 @@ test('Down is read as the reply leaves it, wherever the health line and a day\'s
     const SKIP = '+ downtime Party — hauling | days: 30 | prey: vermin';
     const MONTH = '! time +30 days';
     for (const lines of [[SKIP, MONTH, '~ health Astra — Down'], [SKIP, '~ health Astra — Down', MONTH], [MONTH, SKIP, '~ health Astra — Down', '~ rest Astra — day']]) {
-        const host = await started(t, { level: 9, stats: { ...BUY, str: 15 } });
+        const host = await started(t, { level: 15, stats: { ...BUY, str: 15, vit: 12 } });
         await host.send('A month.', reply('A month passes.', lines));
-        assert.equal(xpOf(host), 800, `${lines.join(' / ')}: vermin are far beneath level 9, Down or not`);
+        assert.equal(xpOf(host), 1400, `${lines.join(' / ')}: vermin are far beneath level 15, Down or not`);
         rebuilt(host);
         await rereadSame(host);
     }

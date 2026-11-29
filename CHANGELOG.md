@@ -10,7 +10,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Text RPG: a companion's roll now counts a shared word with a strength or ability (not only the exact phrase), plus 1 for every 10 levels.
 - Arsveil 0.1.2: companions have signature weapons, clothes and boots, and everyone has a birthday.
 - Bag: the narrator now sees same-named loose items as one entry with their total (Dressed Wolf-Meat ×4) and up to two of their notes; gear stays piece by piece.
-- Text RPG: new foes now count as easier sooner as you level: the first step comes at level 5 instead of 10, with more at 15, 30 and 60.
+- Text RPG: foe threat follows the world's levels: common foes stay an even match until level 15, and legends are never an even match.
 - Text RPG: time skipped while hunting or working now pays a little XP, less as the prey falls behind your level, and shows on the reply card.
 - NPC State: ages now move with the story clock, also for people with no birth year; a world pack's ages count from the world's start date.
 - NPC State: after a time jump, the narrator is told who grew into a new life stage, such as a child now a teen (human ageing only).

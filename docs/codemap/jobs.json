@@ -1015,6 +1015,7 @@
   "examples/text-rpg/tests/foe-battle.test.js": "Tests XP per foe kind, the battle cap across waves, battles joining within 60 minutes, fled foes, the no-record 10 XP, old `size:` and lessons once a battle.",
   "examples/text-rpg/tests/foe-try.test.js": "Tests that `? try` against foes starts from the strongest or named group's threat, ignores the narrator's word, and still reads an old `threat:`.",
   "examples/text-rpg/tests/foe-practice.test.js": "Tests that rolls against vermin, with and without an edge, each teach practice, that the battle XP stays capped at 25 and that a rebuild gives the same state.",
+  "examples/text-rpg/tests/foe-steps-replay.test.js": "Tests that each reply keeps its own foe bands, for `+ foes` and `+ downtime`, through a rebuild, a Re-read, a swipe and a middle delete.",
   "examples/text-rpg/tests/foe-replay.test.js": "Tests that the foe ladder, its battle cap and old lines replay exactly through a rebuild, a swipe, a Re-read and a middle delete.",
   "ui/select/stat-labels.js": "Words the gear's seven stats for the reader: the `gear.statLabels` answer by position, and a bonus text with each stat key swapped for its label.",
   "examples/text-rpg/src/module-parts/stat-labels.js": "The seven names gear stats show under while Text RPG is on: the Stat names setting by position, a blank one its own key.",

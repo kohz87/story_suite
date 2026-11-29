@@ -97,6 +97,18 @@ test('the prey is rated by the highest level among those not fallen, the Down in
     assert.deepEqual([none.said, none.xp, none.data.why], ['Downtime: no xp: no one is left to earn it.', 0, 'nobody']);
 });
 
+test('under `foeSteps` each day is rated by the steps; with `downtimeXp` only, by the finer bands', () => {
+    const rated = (rules, extra = {}) => wait({}, { slice: veteran(400), rules, ...extra }).said;
+    assert.equal(rated(['downtimeXp']), 'Downtime: 7 days hunting (common, beneath): 18 xp.', 'level 5');
+    assert.equal(rated(['downtimeXp', 'foeBandsFine']), 'Downtime: 7 days hunting (common, beneath): 18 xp.');
+    assert.equal(rated(['downtimeXp', 'foeSteps']), 'Downtime: 7 days hunting (common, even): 35 xp.');
+    // Level 14: twenty days at 5 reach level 15, then half; vermin at 15 are far beneath.
+    const slice = veteran(1300);
+    const long = wait({}, { slice, days: 60, rules: ['downtimeXp', 'foeSteps'] });
+    assert.deepEqual([long.data.amount, slice.members.ac_astra001.xp], [200, 1500], 'twenty days at 5, forty at 2.5');
+    assert.equal(wait({ prey: 'vermin' }, { slice: veteran(1400), rules: ['downtimeXp', 'foeSteps'] }).data.amount, 0);
+});
+
 test('days: reads a whole number, leading zeros and the word days allowed', () => {
     assert.equal(wait({ days: '00001' }).xp, 5);
     assert.equal(wait({ days: '0003 days' }).xp, 15);

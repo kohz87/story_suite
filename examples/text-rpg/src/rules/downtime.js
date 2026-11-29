@@ -19,19 +19,19 @@ export function preyOf(word) {
 }
 
 /**
- * Pays `days` day by day at the XP `rate`: each day the prey is rated (fine level bands) against `levelAfter(gain)`, the party's level once the `gain` so far (after the rate, not rounded) is added, so a long skip fades out by itself.
+ * Pays `days` day by day at the XP `rate`: each day the prey is rated (by the level `bands` of foe-ladder.js: `steps`, or `fine` for a reply without rule mark `foeSteps`) against `levelAfter(gain)`, the party's level once the `gain` so far (after the rate, not rounded) is added, so a long skip fades out by itself.
  * → { amount: XP after the rate, from: the first day's threat index, to: the last day's }.
  */
-export function downtimePay(prey, days, rate, levelAfter) {
+export function downtimePay(prey, days, rate, levelAfter, bands = 'fine') {
     let raw = 0;
     const threats = [];
     for (let day = 0; day < days; day++) {
         // (the running total is not rounded here: a fraction must not carry the party over a level early)
-        const threat = threatFor(prey, levelAfter(raw * rate / 100), true);
+        const threat = threatFor(prey, levelAfter(raw * rate / 100), bands);
         threats.push(threat);
         raw += PER_DAY * FACTOR[threat];
     }
     const amount = scaleXp(Math.round(raw), rate);
-    const now = threatFor(prey, levelAfter(0), true);
+    const now = threatFor(prey, levelAfter(0), bands);
     return { amount, from: threats[0] ?? now, to: threats.at(-1) ?? now };
 }

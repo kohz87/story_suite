@@ -1,4 +1,4 @@
-// `+ downtime Party — what they did | days: N | prey: <kind>`: a time skip spent hunting or working pays the whole party a little XP, with no roll. The days are the whole story days the clock moved since the reply began (none with no story clock; at most 60), and `days:` only lowers them (missing or unreadable: the clock's); rules/downtime.js has the pay, rated by the highest level among those not fallen. A reply that set up, hit or ended foes, or one with foes still standing, pays none: the line runs after the reply's other lines, and a fight a Continue adds takes the pay back (downtime-paid.js). It claims nothing of `+ xp`; one downtime line counts in a reply. Only replies with the rule mark `downtimeXp`.
+// `+ downtime Party — what they did | days: N | prey: <kind>`: a time skip spent hunting or working pays the whole party a little XP, with no roll. The days are the whole story days the clock moved since the reply began (none with no story clock; at most 60), and `days:` only lowers them (missing or unreadable: the clock's); rules/downtime.js has the pay, rated by the highest level among those not fallen. A reply that set up, hit or ended foes, or one with foes still standing, pays none: the line runs after the reply's other lines, and a fight a Continue adds takes the pay back (downtime-paid.js). It claims nothing of `+ xp`; one downtime line counts in a reply. Only replies with the rule mark `downtimeXp`; the prey is rated by the level steps under `foeSteps`, else by the finer bands.
 import { DOMAIN } from '../../domain/shape.js';
 import { MAX_DAYS, downtimePay, preyOf } from '../../rules/downtime.js';
 import { requireActive } from '../active.js';
@@ -53,7 +53,7 @@ export function applyDowntime(ctx, line) {
     if (moved < 1) return none('still', '0 days: the clock did not move');
     const days = Math.min(moved, MAX_DAYS, askedOf(line) ?? MAX_DAYS);
     if (days < 1) return none('none-asked', '0 days: the line asked for none');
-    const { amount, from, to } = downtimePay(prey, days, rate, gain => levelWith(slice, gain, cap));
+    const { amount, from, to } = downtimePay(prey, days, rate, gain => levelWith(slice, gain, cap), ctx.carrier.rules.includes('foeSteps') ? 'steps' : 'fine');
     const held = Object.fromEntries(Object.entries(slice.members).map(([id, member]) => [id, member.xp]));
     const levels = payParty(ctx, slice, amount, cap);
     keepPaid(slice, sid, Object.fromEntries(Object.entries(slice.members).filter(([id, member]) => member.xp > held[id]).map(([id, member]) => [id, member.xp - held[id]])));
