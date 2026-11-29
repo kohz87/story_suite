@@ -28,10 +28,11 @@ test('each stage by its words; nobody crossing says nothing', () => {
     assert.equal(grownSinceLine([born('Pip', 591)], { from: null, to: at(605), calendar: null }), '');
 });
 
-test('the dead, slow-ageing peoples, a locked age, a rough or unknown year are left out; at most six, nearest and most known first', () => {
+test('the dead, slow-ageing peoples, a locked age and an unknown year are left out; at most six, nearest and most known first', () => {
     const left = [born('Dead', 591, { lifeState: 'deceased', lifeStateCertainty: 'explicit' }), born('Elf', 591, { species: 'elf' }), born('Dwarf', 591, { species: 'hill dwarf' }),
-        born('Locked', 591, { manualProfileFields: ['age'] }), born('Rough', 591, { birthDateYearSource: 'apparent' }), npc('Yearless', { age: '9' })];
+        born('Locked', 591, { manualProfileFields: ['age'] }), npc('Yearless', { age: '9' })];
     assert.equal(line(left), '');
+    assert.match(line([born('Rough', 591, { birthDateYearSource: 'apparent' })]), /Rough, 14 \(was 9\), now a young teen/, 'a rough year from the looks counts too');
     const many = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((name, seen) => born(name, 591, { seenCount: seen }));
     const out = line([...many, born('Here', 591, { present: true })]);
     assert.deepEqual([...out.matchAll(/(\w+), 14 \(was 9\)/g)].map(match => match[1]), ['Here', 'g', 'f', 'e', 'd', 'c']);

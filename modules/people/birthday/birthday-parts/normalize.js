@@ -10,7 +10,7 @@ import { deterministicBirthday, deriveBirthDateFromAge } from './derive.js';
 import { slowAgeingPeople } from './species.js';
 
 const BIRTH_DATE_SOURCES = Object.freeze(['generated', 'established']);
-// 'apparent': a rough year from the apparent age alone (./record-age.js); it moves calendarAge, is never told as a year or an age, and a stated age replaces it.
+// 'apparent': a rough year from the apparent age alone (./record-age.js); it moves calendarAge, is never told in the dossier as an age or a birth year, and a stated age replaces it.
 const BIRTH_YEAR_SOURCES = Object.freeze(['', 'derived', 'established', 'apparent']);
 
 function birthdaySeed(npc = {}) {

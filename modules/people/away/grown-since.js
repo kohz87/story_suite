@@ -1,5 +1,5 @@
 // The "grown since last seen" line (pure): after a time jump, who the party knows crossed a life stage while it passed, told to the narrator once.
-// Human pace only: a slow-ageing people is left out, as is anyone with no counted birth year (a rough one from their looks is not told as a number).
+// Human pace only: a slow-ageing people is left out, as is anyone with no birth year (a rough one from their looks counts, as their calendar age).
 import { deriveAgeFromBirthDate } from '../calendar/calendar.js';
 import { slowAgeingPeople } from '../birthday/birthday.js';
 
@@ -20,7 +20,7 @@ export function grownSinceLine(npcs, { from, to, calendar, nameOf = npc => npc.n
     if (!from || !to) return '';
     const grown = [];
     for (const npc of [...(npcs || [])].filter(Boolean).sort(nearer)) {
-        if (!npc.name || npc.archived || npc.birthDateYearSource === 'apparent' || npc.lifeState === 'deceased' || slowAgeingPeople(npc.species) || (npc.manualProfileFields || []).includes('age')) continue;
+        if (!npc.name || npc.archived || npc.lifeState === 'deceased' || slowAgeingPeople(npc.species) || (npc.manualProfileFields || []).includes('age')) continue;
         const was = deriveAgeFromBirthDate(npc.birthDate, from, calendar);
         const now = deriveAgeFromBirthDate(npc.birthDate, to, calendar);
         if (was === null || now === null || now <= was || stageOf(now) === stageOf(was)) continue;
