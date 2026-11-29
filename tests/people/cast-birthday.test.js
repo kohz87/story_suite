@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { deterministicBirthday, mergeScanResult, normalizeNpcRecord, setActiveCalendarConfig, setStoryClockSource } from '../../modules/people/core/core.js';
 import { applyCastEntry, normalizeEntry } from '../../modules/people/dossier/cast-dossier.js';
 import { createNpcRecord } from '../../modules/people/core/core.js';
+import { deriveAgeFromBirthDate } from '../../modules/people/calendar/calendar.js';
 
 const CALENDAR = Object.freeze({
     era: 'CR',
@@ -62,4 +63,18 @@ test('the story stating the same date as the pack makes it the story\'s own, and
     assert.equal(told.birthDateReason, '');
     const again = scan(told, { birthDate: { month: 'Redleaf', day: 5 }, birthDateState: 'establish' }, 13);
     assert.equal(again.birthDate.month, 'Sunwane');
+});
+
+test('on the numeric calendar a pack birthday\'s month, named or numbered, is one ages are counted from; an unmarked reply keeps the name', () => {
+    const lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const calendar = { months: names.map((name, at) => ({ name, days: lengths[at] })), leapYears: true };
+    const today = { era: '', year: 611, month: '10', day: 1 };
+    const dated = (birthday, ageDates) => make({ birthday }, { ageDates }).birthDate;
+    for (const birthday of ['April 5, 593', '4 5, 593']) {
+        const date = dated(birthday, { worldStart: today, today, calendar });
+        assert.deepEqual([date.year, date.month, date.day], [593, '04', 5], birthday);
+        assert.equal(deriveAgeFromBirthDate(date, { ...today, year: 620 }, null), 27, birthday);
+    }
+    assert.deepEqual([dated('April 5', { worldStart: today, today, calendar }).month, dated('April 5, 593', null).month], ['04', 'April']);
 });

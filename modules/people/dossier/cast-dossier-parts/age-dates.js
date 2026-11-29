@@ -27,7 +27,7 @@ function worldStartOn(query, calendar) {
     return found && day <= found.days ? { year, month: found.name, day } : { year, month: calendar.months[0].name, day: 1 };
 }
 
-/** → `{ worldStart, today }`, each a date or null. */
+/** → `{ worldStart, today }`, each a date or null, and Story Director's `calendar` when there is one. */
 export function castAgeDates(ask) {
     const query = asker(ask);
     const calendar = query('director.calendar');
@@ -36,5 +36,6 @@ export function castAgeDates(ask) {
     return {
         worldStart: storyStartDate(worldStartOn(query, calendar), calendar, config),
         today: storyClockDate(replyClock(ask), config),
+        calendar,
     };
 }

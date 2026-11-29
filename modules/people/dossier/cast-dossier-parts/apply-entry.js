@@ -2,6 +2,7 @@
 
 import { portraitHasImage } from '../../portrait/portrait-file.js';
 import { PACK_BIRTHDAY_REASON, normalizeBirthDate } from '../../birthday/birthday.js';
+import { storyBirthday } from '../../birthday/birthday-parts/story-words.js';
 import { getActiveCalendarConfig, normalizeCalendarConfig } from '../../calendar/calendar.js';
 import { ALIASES_MAX } from './limits-text.js';
 import { castSecrets } from './entry-lists.js';
@@ -14,11 +15,14 @@ import { normalizeApparentAge } from '../../core/core-identity.js';
 
 // The writer's birthday, "Month day" or "Month day, year" (Story Block checks it against the pack's calendar), read on the active
 // calendar: the date as established, or null when it does not fit that calendar (the dossier then keeps Delta's own date). `numbered`: a month
-// written as a number is that month of NPC State's own calendar.
-function castBirthday(text, numbered = false) {
+// written as a number is that month of NPC State's own calendar. With no calendar of NPC State's own, a month named as `storyCalendar` (Story
+// Director's) names it is read as that date, so ages can be counted from it.
+function castBirthday(text, numbered = false, storyCalendar = null) {
     const match = /^(.+?)\s+(\d{1,3})(?:,\s*(-?\d{1,9}))?$/u.exec(String(text ?? '').trim());
     if (!match) return null;
     const config = normalizeCalendarConfig(getActiveCalendarConfig(), { requireCurrentDate: false });
+    const named = numbered && !config.calendarValid && storyCalendar ? storyBirthday(text, storyCalendar) : null;
+    if (named) return named;
     const year = match[3] === undefined ? null : Number(match[3]);
     const month = (numbered && config.calendarValid && /^\d+$/.test(match[1]) && config.config.months[Number(match[1]) - 1]?.name) || match[1];
     return normalizeBirthDate({ era: year === null || !config.calendarValid ? '' : config.config.era || '', year, month, day: Number(match[2]) });
@@ -30,7 +34,7 @@ const BUILT_IN_METERS = Object.freeze(['trust', 'affection', 'desire', 'tension'
  * The record `base` (a fresh dossier from createNpcRecord) filled from the person's entry: the profile, the starting
  * numbers, the hidden notes and `castFrom`. `packName` is the pack's name for the badge; `portrait` is the portrait record
  * ({ path, type, hash, … } or, when the file could not be written, { dataUrl, … }) or null; `placeName(id)` gives a pack place's name (the starting place's
- * fallback); `ageDates` ({ worldStart, today }, ./age-dates.js) anchors their age. Returns a new record; null without an entry.
+ * fallback); `ageDates` ({ worldStart, today, calendar }, ./age-dates.js) anchors their age. Returns a new record; null without an entry.
  */
 export function applyCastEntry(base, person, { packName = '', portrait = null, gated = false, placeName = null, ageDates = null } = {}) {
     const entry = person?.entry;
@@ -53,7 +57,7 @@ export function applyCastEntry(base, person, { packName = '', portrait = null, g
     if (entry.withYou) { npc.relationshipSummary = entry.withYou; delete npc.relationshipSummarySource; }   // (the pack's words, not a `toward:` sentence)
     // A birthday the writer gave is the person's starting date, kept as 'established' (twins and calendar changes treat it so) but marked
     // as the pack's: a birthday the story states later, 'establish' or 'correct', replaces it. Without one, Delta's date stands.
-    const birthDate = castBirthday(entry.birthday, ageDates !== null);
+    const birthDate = castBirthday(entry.birthday, ageDates !== null, ageDates?.calendar);
     if (birthDate) Object.assign(npc, { birthDate, birthDateSource: 'established', birthDateReason: PACK_BIRTHDAY_REASON, birthDatePrecision: birthDate.year === null ? 'month-day' : 'full', birthDateYearSource: birthDate.year === null ? '' : 'established' });
     const goal = entry.goal || entry.start.goal;
     if (goal) npc.goal = goal;
