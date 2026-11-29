@@ -32,6 +32,14 @@ The narrator can note these on its world line, only for what happens in the stor
 
 With Your Holding on, founding a holding and claiming a seat bring their own visitors later.
 
+The pack's lore also tells the narrator when to set and clear each of these.
+
+## What the lore adds
+
+- Each of the 38 powers has what it wants, what it does about it and what would make it notice your party.
+- The narrator is told that the world has no set plot, and has a short guide to foe kinds.
+- Four lore briefs (a twin, an egg, a foundling, a bonded beast) are seeds the narrator invents from once, when the story brings them up.
+
 ## Settings to use
 
 | Setting | What to set |

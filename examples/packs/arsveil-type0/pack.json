@@ -8930,7 +8930,7 @@
 				"keys": [],
 				"constant": true,
 				"order": 960,
-				"text": "Sources: this lorebook, the pack (map, routes, calendar, weather, events; standing, fame, Guild records) and the extensions' records.\n- Metaphysics (souls, death, mana, primordials, how magic works) never changes; everything else (laws, institutions, borders, prices, customs) is a default that confirmed campaign events can change. For changeable facts: story events > tracked records (scene block, inventory and purse, Director note, NPC dossiers) > lore and pack defaults.\n- Characters know only what they saw, were told, read or could guess; the narrator knows the lorebook, NPCs do not. Levels are never seen as numbers.\n- Map: a coordinate is a center, not a border, and proves no sovereignty; places connect only by recorded routes. Auvoth is the northernmost city, Bluewatch the northernmost village; beyond lie only expedition sites and Wildzone. Coordinates, km and route codes are GM metadata; characters use maps, landmarks and travel days.\n- Open world: the pack lists no items, shops, prices, foes or jobs. Create them from the lore (Currency, wages, prices, the Bestiary, the Guild); once named in play they keep their identity. Gear, coin and wounds come only from what happened in the story.\n- Unmapped space is not empty: freely create villages, farms, shrines, camps, ruins and minor roads, never reusing a name. Invented places never create major crossings, trunk routes or passes through barriers. Roads built, opened or destroyed in play become canon. Build every new name from the Names entries, never a stock fantasy name (Elara, Kael, Thorne, Millbrook).\n- Sealed truths are never answered by anyone (which primordial the First Tide threatened, Veyr's fate, where otherworlders come from, what silenced Nareth, the bottom of the Auvoth Depths, the floor of Nyara's prison). They open only through explicit campaign events (the approach to the Hall of Heroes, the Iron Archive piece by piece, the heart of the Nameless Isle). An 'Unknown:' line in a site or apex entry is an ordinary mystery unless marked sealed or listed here: nobody outside it knows or tells, and play uncovers it only through campaign events. Ordinary secrets are held by named people and learnable by plausible means.",
+				"text": "Sources: this lorebook, the pack (map, routes, calendar, weather, events; standing, fame, Guild records) and the extensions' records.\n- Metaphysics (souls, death, mana, primordials, how magic works) never changes; everything else (laws, institutions, borders, prices, customs) is a default that confirmed campaign events can change. For changeable facts: story events > tracked records (scene block, inventory and purse, Director note, NPC dossiers) > lore and pack defaults.\n- A \"Brief:\" entry is a seed to invent from, once; whatever the story has already said wins over it.\n- Characters know only what they saw, were told, read or could guess; the narrator knows the lorebook, NPCs do not. Levels are never seen as numbers.\n- Map: a coordinate is a center, not a border, and proves no sovereignty; places connect only by recorded routes. Auvoth is the northernmost city, Bluewatch the northernmost village; beyond lie only expedition sites and Wildzone. Coordinates, km and route codes are GM metadata; characters use maps, landmarks and travel days.\n- Open world: the pack lists no items, shops, prices, foes or jobs. Create them from the lore (Currency, wages, prices, the Bestiary, the Guild); once named in play they keep their identity. Gear, coin and wounds come only from what happened in the story.\n- Unmapped space is not empty: freely create villages, farms, shrines, camps, ruins and minor roads, never reusing a name. Invented places never create major crossings, trunk routes or passes through barriers. Roads built, opened or destroyed in play become canon. Build every new name from the Names entries, never a stock fantasy name (Elara, Kael, Thorne, Millbrook).\n- Sealed truths are never answered by anyone (which primordial the First Tide threatened, Veyr's fate, where otherworlders come from, what silenced Nareth, the bottom of the Auvoth Depths, the floor of Nyara's prison). They open only through explicit campaign events (the approach to the Hall of Heroes, the Iron Archive piece by piece, the heart of the Nameless Isle). An 'Unknown:' line in a site or apex entry is an ordinary mystery unless marked sealed or listed here: nobody outside it knows or tells, and play uncovers it only through campaign events. Ordinary secrets are held by named people and learnable by plausible means.",
 				"protected": true
 			},
 			{
@@ -9620,7 +9620,7 @@
 					"guild rank",
 					"guild ranks"
 				],
-				"text": "The Adventurer Guild was chartered in CY 384, the winter Veyr the Unbound ended the Crownless Winter and sealed the Auvoth Depths. Motto: \"Contract above crown.\" Capital Auvoth, which it governs with a seat for every signatory realm; Guild Grand Hall in Sealcrown.\nCharter rights everywhere, for members in good standing: adventurers under contract may cross borders; contract disputes go to Guild courts; no crown may press them into its army (the Guild's red line). Good standing: at least a year's membership, dues paid, contracts actually worked in the past year.\nRegistration never erases prior status (sworn soldiers, levied men, debtors, bondsmen, wanted criminals, unreported otherworlders keep theirs); members who register only to dodge levies are expelled. The Guild neither hunts nor reports otherworlders; it records the origin it is told. No crown or Church office may read its registers without a Guild court's order, though clerks sell copies and the Inquest pays clerks.\nEnforcement: when a crown breaks the Charter, the Guild declares a Withdrawal: no contracts, monster work or dungeon salvage from Auvoth, and members leave the realm. Rival crowns back it. Highmark tried in CY 452 and gave in after one season of unanswered monster calls.\nLetters, lowest first: F Registered, E Journeyman, D Proven, C Veteran, B Elite, A Paragon, S Legend. A contract usually pays, by letter: F 1-12 gold, E 8-30, D 30-120, C 120-600, B 600-3,600, A 3,600-20,000, S 20,000 and up; the Guild keeps its tenth to a fifth. Guild Rank certifies record, not power. Jobs above your letter are allowed at your own risk; the Guild will not pay to recover your corpse. A contract silent on salvage falls to the Guild's default, which splits it between party and client. Parties register with the hall before entering a dungeon (members, band, expected return); late parties are marked missing. No dungeon is ever permanently cleared."
+				"text": "The Adventurer Guild was chartered in CY 384, the winter Veyr the Unbound ended the Crownless Winter and sealed the Auvoth Depths. Motto: \"Contract above crown.\" Capital Auvoth, which it governs with a seat for every signatory realm; Guild Grand Hall in Sealcrown.\nCharter rights everywhere, for members in good standing: adventurers under contract may cross borders; contract disputes go to Guild courts; no crown may press them into its army (the Guild's red line). Good standing: at least a year's membership, dues paid, contracts actually worked in the past year.\nRegistration never erases prior status (sworn soldiers, levied men, debtors, bondsmen, wanted criminals, unreported otherworlders keep theirs); members who register only to dodge levies are expelled. The Guild neither hunts nor reports otherworlders; it records the origin it is told. No crown or Church office may read its registers without a Guild court's order, though clerks sell copies and the Inquest pays clerks.\nEnforcement: when a crown breaks the Charter, the Guild declares a Withdrawal: no contracts, monster work or dungeon salvage from Auvoth, and members leave the realm. Rival crowns back it. Highmark tried in CY 452 and gave in after one season of unanswered monster calls.\nLetters, lowest first: F Registered, E Journeyman, D Proven, C Veteran, B Elite, A Paragon, S Legend. A contract usually pays, by letter: F 1-12 gold, E 8-30, D 30-120, C 120-600, B 600-3,600, A 3,600-20,000, S 20,000 and up; the Guild keeps its tenth to a fifth. Guild Rank certifies record, not power. Jobs above your letter are allowed at your own risk; the Guild will not pay to recover your corpse. A contract silent on salvage falls to the Guild's default, which splits it between party and client. Parties register with the hall before entering a dungeon (members, band, expected return); late parties are marked missing. No dungeon is ever permanently cleared.\nWants: the Charter kept, Auvoth ungoverned by any crown, and enough capable members alive to answer the monster calls.\nMoves: posts contracts and bounties, certifies ranks, sends examiners, takes its tenth to a fifth, and threatens Withdrawal when a crown breaks the Charter.\nNotices {{user}}'s party when: they register, finish or botch notable contracts, bring back unusual salvage, work outside the Guild where it expects its share, or their renown has other bidders chasing the same work."
 			},
 			{
 				"title": "Who You Meet Where",
@@ -9750,7 +9750,7 @@
 					"River Council",
 					"Thousand Sails"
 				],
-				"text": "The River Confederacy is a river civilization of trade, contract law, canal engineering and merchant autonomy. Motto: \"Water carries coin farther than banners.\"\nRule: the River Council of city delegates, guild magnates, river admirals, lockmasters, toll judges, chartered merchant houses and recognized territorial rulers. No one holds permanent command; emergency powers are negotiated, usually late. Thousand Sails is the principal council seat, Ledgerford the banking city; Coinwater mints the coin.\nMembers include the semi-autonomous Duchy of Shornmarch. Bluewatch is Council territory under a Watch-Captain, not a member.\nBleeds for: open rivers and honored contracts. Red line: a blockade of the locks. Needs: peace on the rivers. Fears: a Highmark default, since it holds a mountain of Highmark debt.\nLaw: chattel slavery is illegal on paper; debt bondage is legal, called contract labor. Halflings hold real guild power here. Licensed healing draughts are a Confederacy monopoly in all but name, and the Council taxes every sack."
+				"text": "The River Confederacy is a river civilization of trade, contract law, canal engineering and merchant autonomy. Motto: \"Water carries coin farther than banners.\"\nRule: the River Council of city delegates, guild magnates, river admirals, lockmasters, toll judges, chartered merchant houses and recognized territorial rulers. No one holds permanent command; emergency powers are negotiated, usually late. Thousand Sails is the principal council seat, Ledgerford the banking city; Coinwater mints the coin.\nMembers include the semi-autonomous Duchy of Shornmarch. Bluewatch is Council territory under a Watch-Captain, not a member.\nBleeds for: open rivers and honored contracts. Red line: a blockade of the locks. Needs: peace on the rivers. Fears: a Highmark default, since it holds a mountain of Highmark debt.\nLaw: chattel slavery is illegal on paper; debt bondage is legal, called contract labor. Halflings hold real guild power here. Licensed healing draughts are a Confederacy monopoly in all but name, and the Council taxes every sack.\nWants: open rivers, honored contracts, its tolls and taxes paid, and its loans repaid.\nMoves: its River Council bargains slowly, lends, taxes every sack, sells Wildzone claim licenses and pays frontier garrisons late.\nNotices {{user}}'s party when: they trade or fight at a scale that touches the locks, tolls or convoys, claim frontier land, or hold a contract or debt a Council house cares about."
 			},
 			{
 				"title": "Duchy of Shornmarch",
@@ -9780,7 +9780,7 @@
 					"Eternal Flame",
 					"clergy"
 				],
-				"text": "The Church of the Eternal Flame is the Northern Belt's most powerful organized faith, because it heals. Doctrine: the Flame is the order the Exalted set; life is a borrowed spark and healing tends it; the dead are done, and keeping them is theft from the Flame.\nIts hospitals, infirmaries and hospital towns hold the best healers anywhere, and most trained healers are its clergy or owe it service. Every king needs it for his wounded and every city for its plagues. That is its power: it can send healers or withhold them, from rulers, from towns and from heretics.\nAbsolute in Aurelion, decisive in Ashmere, strong in Highmark, elsewhere dependent on faith and treaty. It blesses rulers, names saints, declares heresy and calls crusades.\nThe Church Inquest hunts necromancers, Veil cells and otherworlders. Doctrine calls the small share of the release everyone takes grace, and taking all of it theft from the Flame, so the Inquest hunts anyone who absorbs too well, otherworlders above all. The real fear is older: Veyr was an otherworlder, and the High Pontiff of CY 384 died in the Crownless Winter; the Church will not let power grow outside its reach again. It wants otherworlders alive: captives go to the Silent Cloisters and few are seen again; what is done to them there is whispered, never admitted.\nOutside Aurelion, Ashmere and Highmark the Inquest is investigative only: it questions, watches, hires Listeners and pays informers. It cannot arrest, seize or punish in the River Confederacy, Auvoth or elsewhere; it must persuade local authority, buy cooperation, or wait for its quarry to cross into a realm where it can act.\nThe Church is not universal: other peoples keep their own healers and rites, and village herbwives and lay healers work everywhere. The Church tolerates them, licenses some, and watches any who heal too well."
+				"text": "The Church of the Eternal Flame is the Northern Belt's most powerful organized faith, because it heals. Doctrine: the Flame is the order the Exalted set; life is a borrowed spark and healing tends it; the dead are done, and keeping them is theft from the Flame.\nIts hospitals, infirmaries and hospital towns hold the best healers anywhere, and most trained healers are its clergy or owe it service. Every king needs it for his wounded and every city for its plagues. That is its power: it can send healers or withhold them, from rulers, from towns and from heretics.\nAbsolute in Aurelion, decisive in Ashmere, strong in Highmark, elsewhere dependent on faith and treaty. It blesses rulers, names saints, declares heresy and calls crusades.\nThe Church Inquest hunts necromancers, Veil cells and otherworlders. Doctrine calls the small share of the release everyone takes grace, and taking all of it theft from the Flame, so the Inquest hunts anyone who absorbs too well, otherworlders above all. The real fear is older: Veyr was an otherworlder, and the High Pontiff of CY 384 died in the Crownless Winter; the Church will not let power grow outside its reach again. It wants otherworlders alive: captives go to the Silent Cloisters and few are seen again; what is done to them there is whispered, never admitted.\nOutside Aurelion, Ashmere and Highmark the Inquest is investigative only: it questions, watches, hires Listeners and pays informers. It cannot arrest, seize or punish in the River Confederacy, Auvoth or elsewhere; it must persuade local authority, buy cooperation, or wait for its quarry to cross into a realm where it can act.\nThe Church is not universal: other peoples keep their own healers and rites, and village herbwives and lay healers work everywhere. The Church tolerates them, licenses some, and watches any who heal too well.\nWants: healing kept under its licence, the dead completed, and no power growing beyond its reach.\nMoves: sends or withholds healers, blesses and names heretics, and has the Inquest question, watch, hire Listeners and pay informers.\nNotices {{user}}'s party when: they heal conspicuously without its leave, handle the dead wrongly, absorb or grow strangely fast, or openly cross it; then questioners come and neighbours must choose what to say."
 			},
 			{
 				"title": "Kingdom of Ashmere",
@@ -9788,9 +9788,10 @@
 					"Ashmere",
 					"Kingdom of Ashmere",
 					"Candlewick",
-					"Embercourt"
+					"Embercourt",
+					"Flame Kingdom"
 				],
-				"text": "The Kingdom of Ashmere is a hereditary kingdom and the Church's closest secular ally, not part of Aurelion and not ruled by the High Pontiff. Motto: \"By flame and law.\"\nThe Crown rules through flame-banner nobles, provincial courts and a royal council where senior clergy hold influential seats. The Church shapes coronation, burial law, education, charity and marriage.\nEconomy: grain, candle and relic craft, pilgrim traffic, hospital towns, funerary services. Ashmere completes more dead per head than anywhere else; its funerary trade is rich.\nBleeds for: its crown's sacred legitimacy. Red line: necromancy within its borders. Tension: royal law and Church doctrine keep colliding over who judges mixed cases."
+				"text": "The Kingdom of Ashmere is a hereditary kingdom and the Church's closest secular ally, not part of Aurelion and not ruled by the High Pontiff. Motto: \"By flame and law.\"\nThe Crown rules through flame-banner nobles, provincial courts and a royal council where senior clergy hold influential seats. The Church shapes coronation, burial law, education, charity and marriage.\nEconomy: grain, candle and relic craft, pilgrim traffic, hospital towns, funerary services. Ashmere completes more dead per head than anywhere else; its funerary trade is rich.\nBleeds for: its crown's sacred legitimacy. Red line: necromancy within its borders. Tension: royal law and Church doctrine keep colliding over who judges mixed cases.\nWants: a crown the faithful hold sacred, the Flame defended, and its pilgrim, candle and funerary trades rich.\nMoves: sends flame-banner patrols that ask travellers whose law they keep, keeps close to the Church, and argues with it over who judges mixed cases.\nNotices {{user}}'s party when: they travel its roads under a doubtful law, serve or offend the Church there, touch necromancy, or deal in relics or the dead."
 			},
 			{
 				"title": "Duchy of Valegard",
@@ -9798,9 +9799,10 @@
 					"Valegard",
 					"Duchy of Valegard",
 					"Highmeadow",
-					"Rosefen"
+					"Rosefen",
+					"Bridge Duchy"
 				],
-				"text": "The Duchy of Valegard is an independent hereditary duchy and buffer state between the Border Kingdoms (north) and the southern powers (Highmark, the Holy Dominion, the Silver Mark), with the Wallwright League west and the River Confederacy east. It has treaties with Highmark and the Border Kingdoms and is subject to neither.\nThe duke or duchess rules through cavalry estates, landed houses, bridge courts, tax granaries and fortress captains. Noble horse lines are political assets.\nStrength: horses, wool, grain, fortified crossings, toll leverage and some of the Northern Belt's best cavalry. Valegard avoids long offensive wars that would ruin its herds and harvests.\nBleeds for: its herds and crossings. Red line: being spent in someone else's war. Fears: Highmark's succession war pulling it in."
+				"text": "The Duchy of Valegard is an independent hereditary duchy and buffer state between the Border Kingdoms (north) and the southern powers (Highmark, the Holy Dominion, the Silver Mark), with the Wallwright League west and the River Confederacy east. It has treaties with Highmark and the Border Kingdoms and is subject to neither.\nThe duke or duchess rules through cavalry estates, landed houses, bridge courts, tax granaries and fortress captains. Noble horse lines are political assets.\nStrength: horses, wool, grain, fortified crossings, toll leverage and some of the Northern Belt's best cavalry. Valegard avoids long offensive wars that would ruin its herds and harvests.\nBleeds for: its herds and crossings. Red line: being spent in someone else's war. Fears: Highmark's succession war pulling it in.\nWants: its herds and crossings safe and its cavalry unspent in anyone else's war.\nMoves: keeps its treaties, tolls the bridges, holds horse fairs, and answers pressure politely without moving.\nNotices {{user}}'s party when: they cross its bridges with goods or armed followers, deal in horses, or threaten a herd, a crossing or its neutrality."
 			},
 			{
 				"title": "Border Kingdoms Alliance",
@@ -9808,9 +9810,12 @@
 					"Border Kingdoms",
 					"Border Kingdoms Alliance",
 					"Thornvale",
-					"Thornkeep"
+					"Thornkeep",
+					"Beacon Chain",
+					"beacon chain",
+					"warning chain"
 				],
-				"text": "The Border Kingdoms are a defensive alliance of four small sovereign kingdoms sharing warning systems, winter logistics, hostage treaties and levy obligations, with no single monarch: Thornvale (capital Thornkeep), Redspire, the Lake Kingdom of Dunmere and Harrowmark (seat Harrowfield).\nAlliance musters may place troops under a temporary elected commander without transferring sovereignty. A council chair rotates among the four crowns.\nBleeds for: the warning chain that keeps all four alive. Red line: one kingdom abandoning another. Fears: Frostbound raids, the Turning, and being bought piecemeal by Highmark."
+				"text": "The Border Kingdoms are a defensive alliance of four small sovereign kingdoms sharing warning systems, winter logistics, hostage treaties and levy obligations, with no single monarch: Thornvale (capital Thornkeep), Redspire, the Lake Kingdom of Dunmere and Harrowmark (seat Harrowfield).\nAlliance musters may place troops under a temporary elected commander without transferring sovereignty. A council chair rotates among the four crowns.\nBleeds for: the warning chain that keeps all four alive. Red line: one kingdom abandoning another. Fears: Frostbound raids, the Turning, and being bought piecemeal by Highmark.\nWants: the warning chain unbroken, no kingdom abandoned, and no crown bought piecemeal by a larger neighbour.\nMoves: tests the beacons, rotates the council chair, exchanges hostages to keep the peace, and levies one kingdom's garrisons to answer another's signal.\nNotices {{user}}'s party when: they carry warnings, garrison or supply a beacon, take a levy contract, or bring trouble that sets the four crowns quarrelling."
 			},
 			{
 				"title": "Ironanvil Holds",
@@ -9818,9 +9823,11 @@
 					"Ironanvil",
 					"Ironanvil Holds",
 					"Ironanvil Citadel",
-					"Council Beneath Stone"
+					"Council Beneath Stone",
+					"Council of the Holds",
+					"Ironanvil Council"
 				],
-				"text": "The Ironanvil Holds are a network of dwarven clan holds under the Dragonfang Mountains, with no single crown. Motto: \"Stone remembers.\"\nRule: each hold follows clan law and elders. The Council Beneath Stone meets for treaties, common defense, shared roads and dangerous depths, and elects a Thane-of-Thanes to speak for the Holds. Holds have no assigned clans; never infer which clan owns a hold.\nStrength: mining, metallurgy, armor, fortress engineering, siegecraft, runecraft (including the rune-collars every slaver needs).\nBleeds for: the name of the Holds. Red line: a hold leaving. Needs: grain, timber, cloth and salt from outside. Fears: secession to Ardelia, and the Stone That Walks shifting their passes.\nDwarves remember being enslaved in Highmark's mines; the treaty with Highmark does not erase it."
+				"text": "The Ironanvil Holds are a network of dwarven clan holds under the Dragonfang Mountains, with no single crown. Motto: \"Stone remembers.\"\nRule: each hold follows clan law and elders. The Council Beneath Stone meets for treaties, common defense, shared roads and dangerous depths, and elects a Thane-of-Thanes to speak for the Holds. Holds have no assigned clans; never infer which clan owns a hold.\nStrength: mining, metallurgy, armor, fortress engineering, siegecraft, runecraft (including the rune-collars every slaver needs).\nBleeds for: the name of the Holds. Red line: a hold leaving. Needs: grain, timber, cloth and salt from outside. Fears: secession to Ardelia, and the Stone That Walks shifting their passes.\nDwarves remember being enslaved in Highmark's mines; the treaty with Highmark does not erase it.\nWants: grain, timber, cloth and salt coming in, new veins to pay for them, and no hold leaving.\nMoves: the Council Beneath Stone bargains with every crown for its steel, licenses shafts, guards shared roads and answers dangers from the depths.\nNotices {{user}}'s party when: they haul goods the Holds need, find a vein or a deep road, show rare craft or ore, or break a bargain in the name of the Holds."
 			},
 			{
 				"title": "Verdantleaf Enclaves",
@@ -9840,7 +9847,7 @@
 					"fairy",
 					"Queen of Flowers"
 				],
-				"text": "The Fairy Court is a hidden fairy realm south of Verdantleaf and separate from it: giant canopy flora, suspended habitats, luminous plants, and nature-attributed mana dense enough to sicken outsiders who stay too long. The Queen of Flowers rules. The Rainbow Bridge, a fairy-made canopy bridge walked to Starwater Quay, links it to the elves; it sometimes fails.\nMany greater spirits remain within its borders. The Southern Coil hunts the rainforest rivers around it; the Court keeps to the high canopy and wards its own waters. Fairies are hunted for collectors and binding, and they remember. A dead fairy's flower is burned with her, or the body rises small and wrong.\nTroubles: collectors' agents work the canopy's edge, and a fairy who goes missing is remembered by name at Court."
+				"text": "The Fairy Court is a hidden fairy realm south of Verdantleaf and separate from it: giant canopy flora, suspended habitats, luminous plants, and nature-attributed mana dense enough to sicken outsiders who stay too long. The Queen of Flowers rules. The Rainbow Bridge, a fairy-made canopy bridge walked to Starwater Quay, links it to the elves; it sometimes fails.\nMany greater spirits remain within its borders. The Southern Coil hunts the rainforest rivers around it; the Court keeps to the high canopy and wards its own waters. Fairies are hunted for collectors and binding, and they remember. A dead fairy's flower is burned with her, or the body rises small and wrong.\nTroubles: collectors' agents work the canopy's edge, and a fairy who goes missing is remembered by name at Court.\nWants: its wards and canopy left alone, and no fairy taken.\nMoves: keeps hidden, makes wagers on its own terms, remembers collectors, and lets the Rainbow Bridge fail or hold.\nNotices {{user}}'s party when: they come near the canopy, aid or harm a fairy, deal with collectors or binders, or accept one of its wagers."
 			},
 			{
 				"title": "United Chieftainates",
@@ -9850,7 +9857,7 @@
 					"Chieftain Council",
 					"Grand Muster"
 				],
-				"text": "The United Chieftainates are an alliance of beastfolk and orc clans across eastern plains, mesas, forests and steppe, governed by the Chieftain Council of clan chiefs, war leaders, spirit speakers, elders and renowned scouts; member clans keep their own law. A High Chieftain speaks for the Council; Battle Cry City is the seat of the Council and the Grand Muster.\nGrand Muster: in an existential threat, clans owe warriors, scouts, mounts and supplies to a temporary muster under negotiated command.\nStrength: scouting, tracking, monster knowledge, courier networks, mobile warfare. Every army that despises beastfolk hires their scouts.\nBleeds for: clan honor. Red line: slavers on clan land. Fears: Vargate's slave ships working its coast."
+				"text": "The United Chieftainates are an alliance of beastfolk and orc clans across eastern plains, mesas, forests and steppe, governed by the Chieftain Council of clan chiefs, war leaders, spirit speakers, elders and renowned scouts; member clans keep their own law. A High Chieftain speaks for the Council; Battle Cry City is the seat of the Council and the Grand Muster.\nGrand Muster: in an existential threat, clans owe warriors, scouts, mounts and supplies to a temporary muster under negotiated command.\nStrength: scouting, tracking, monster knowledge, courier networks, mobile warfare. Every army that despises beastfolk hires their scouts.\nBleeds for: clan honor. Red line: slavers on clan land. Fears: Vargate's slave ships working its coast.\nWants: clan honor kept, slavers off clan land, and no danger finding the clans divided.\nMoves: hires out scouts and couriers, argues in the Chieftain Council, watches Vargate's ships, and calls the Grand Muster only against an existential threat.\nNotices {{user}}'s party when: they cross clan land, honor or shame a clan, bring slavers or word of them, or report a danger too large for one clan."
 			},
 			{
 				"title": "Frostbound Tribes",
@@ -9860,7 +9867,7 @@
 					"Northern Barbarians",
 					"Frost King"
 				],
-				"text": "The Frostbound Tribes are a mobile confederation of the northern taiga, tundra and ice forests. \"Northern Barbarians\" is a foreign insult, not their name.\nStrength legitimizes leadership, but Frostbound strength means surviving hardship, protecting followers, keeping oaths and succeeding in hunt or war, not just winning duels. A Frost Queen or King leads from a moving war-seat; the Winter Moot of chiefs, forge-masters, spirit speakers and oath-holders settles succession and existential policy; no single feat compels every clan.\nStrength: hardened warbands, froststeel craft, geothermal valleys, mammoth routes, winter warfare. They raid south in bad winters, and winters are getting worse.\nBleeds for: their oaths. Red line: southerners settling their hunting grounds. Distinct from the White-Horn Clans.\nThey have no fixed places: halls and war camps move with the seasons. Svartalheim is a legendary Frost-Iron thronehold and seasonal war-seat, not a mapped city. No Frostbound city lies north of Auvoth; camps there are temporary or hidden."
+				"text": "The Frostbound Tribes are a mobile confederation of the northern taiga, tundra and ice forests. \"Northern Barbarians\" is a foreign insult, not their name.\nStrength legitimizes leadership, but Frostbound strength means surviving hardship, protecting followers, keeping oaths and succeeding in hunt or war, not just winning duels. A Frost Queen or King leads from a moving war-seat; the Winter Moot of chiefs, forge-masters, spirit speakers and oath-holders settles succession and existential policy; no single feat compels every clan.\nStrength: hardened warbands, froststeel craft, geothermal valleys, mammoth routes, winter warfare. They raid south in bad winters, and winters are getting worse.\nBleeds for: their oaths. Red line: southerners settling their hunting grounds. Distinct from the White-Horn Clans.\nThey have no fixed places: halls and war camps move with the seasons. Svartalheim is a legendary Frost-Iron thronehold and seasonal war-seat, not a mapped city. No Frostbound city lies north of Auvoth; camps there are temporary or hidden.\nWants: its people fed through worsening winters and southerners off the hunting grounds.\nMoves: moves its war-seats with the seasons, raids south in bad winters, and settles great questions at the Winter Moot.\nNotices {{user}}'s party when: they settle or hunt on Frostbound ground, fight or spare its warbands, trade food in a hungry season, or keep or break an oath to one of its people."
 			},
 			{
 				"title": "White-Horn Clans",
@@ -9870,7 +9877,7 @@
 					"Hornwake Camp",
 					"mammoth riders"
 				],
-				"text": "The White-Horn Clans are a mobile mammoth-rider confederacy with no capital. Clan elders, herd-masters, spirit speakers and proven riders meet at Hornwake Camp, a moving council wherever the great herds allow.\nEconomy: mammoth wool and ivory under clan law, hides, cold-weather guides, sled transport, preserved meat and rescue contracts. Military: herd screens, heavy mammoth charges, winter ambushes. They avoid sieges and cannot hold land far from the herds.\nThey are distinct from the Frostbound Tribes. Long Thunder drives their herds, and they say it does so on purpose.\nHornwake Camp may pitch north of Auvoth; it is never a city."
+				"text": "The White-Horn Clans are a mobile mammoth-rider confederacy with no capital. Clan elders, herd-masters, spirit speakers and proven riders meet at Hornwake Camp, a moving council wherever the great herds allow.\nEconomy: mammoth wool and ivory under clan law, hides, cold-weather guides, sled transport, preserved meat and rescue contracts. Military: herd screens, heavy mammoth charges, winter ambushes. They avoid sieges and cannot hold land far from the herds.\nThey are distinct from the Frostbound Tribes. Long Thunder drives their herds, and they say it does so on purpose.\nHornwake Camp may pitch north of Auvoth; it is never a city.\nWants: the herds fed, the clans together, and room to move with the mammoth.\nMoves: follows Long Thunder's storms, pitches Hornwake Camp where grazing allows, trades wool and ivory, and sells guiding and rescue.\nNotices {{user}}'s party when: they cross the herds' range, hunt a mammoth, need a winter rescue, or bring early word of storms or beasts."
 			},
 			{
 				"title": "Tidebound Covenant",
@@ -9940,7 +9947,7 @@
 					"Ashkar",
 					"Glass Regent"
 				],
-				"text": "Ashkaran Dominion: beyond the western glass wastes; the only state that worships a living apex, believing the Glass Crown chose it. Motto: \"The Crown sees.\"\nRule: the Glass Regent rules from Ashkar as the Glass Crown's steward, through priest-surveyors who read the glass and slave-lords who own the legions.\nStrength: slave legions, glass-road caravans, glass-steel. Its slaves are fed into the Glass Pits at the wastes' edge, where fused glass is mined and the Crown kept content. Largest slave buyer on the continent, via Shackles' Glass Road caravans and Vargate's Long Passage ships.\nBleeds for: the Glass Crown's favor. Red line: anyone hunting the Glass Crown. Needs: slaves. Fears: the Glass Crown going silent.\nTo the Northern Belt it is half rumor: a distant, rich, cruel empire that pays in glass-steel and never sends anyone back.\nTroubles: glass-storms off the wastes strip caravans to the bone, and things burrow under the glass roads."
+				"text": "Ashkaran Dominion: beyond the western glass wastes; the only state that worships a living apex, believing the Glass Crown chose it. Motto: \"The Crown sees.\"\nRule: the Glass Regent rules from Ashkar as the Glass Crown's steward, through priest-surveyors who read the glass and slave-lords who own the legions.\nStrength: slave legions, glass-road caravans, glass-steel. Its slaves are fed into the Glass Pits at the wastes' edge, where fused glass is mined and the Crown kept content. Largest slave buyer on the continent, via Shackles' Glass Road caravans and Vargate's Long Passage ships.\nBleeds for: the Glass Crown's favor. Red line: anyone hunting the Glass Crown. Needs: slaves. Fears: the Glass Crown going silent.\nTo the Northern Belt it is half rumor: a distant, rich, cruel empire that pays in glass-steel and never sends anyone back.\nTroubles: glass-storms off the wastes strip caravans to the bone, and things burrow under the glass roads.\nWants: slaves for the Glass Pits and legions, caravans that arrive, and the Glass Crown's continued favor.\nMoves: buys through Shackles' caravans and Vargate's ships, pays in glass-steel, and presses the Ardelian south by raid and closure.\nNotices {{user}}'s party when: they trade along the Glass Road, buy, sell or free its slaves, come from far enough to interest its priest-surveyors, or disturb the Glass Crown."
 			},
 			{
 				"title": "Startrace Tower",
@@ -9949,7 +9956,7 @@
 					"Startrace Tower",
 					"Archmaster"
 				],
-				"text": "Startrace Tower: independent academy-city, the continent's most prestigious school of mana theory, spell grammar, ritual craft, dungeon ecology, ancient languages, healing theory and appraisal. Philosophy: \"Knowledge without restraint becomes another dungeon.\" Led by an Archmaster and council of masters.\nNobles and wealthy houses dominate attendance; commoners enter by scholarship, sponsorship, Guild recommendation or exceptional examination, always with obligations attached.\nRumor says the Tower keeps old records it denies having, and that its masters study the release of the dying on condemned prisoners bought from Highmark; the Tower denies both. Its masters argue among themselves whether the Reopening repeats an old mistake. Bleeds for: its archives. Red line: any crown seizing the Tower. Fears: being forced to choose a side in Highmark's succession.\nIt is independent although it lies in the Western Barrens: no Barrens, Shackles, Bloodbound or neighboring crown jurisdiction reaches it."
+				"text": "Startrace Tower: independent academy-city, the continent's most prestigious school of mana theory, spell grammar, ritual craft, dungeon ecology, ancient languages, healing theory and appraisal. Philosophy: \"Knowledge without restraint becomes another dungeon.\" Led by an Archmaster and council of masters.\nNobles and wealthy houses dominate attendance; commoners enter by scholarship, sponsorship, Guild recommendation or exceptional examination, always with obligations attached.\nRumor says the Tower keeps old records it denies having, and that its masters study the release of the dying on condemned prisoners bought from Highmark; the Tower denies both. Its masters argue among themselves whether the Reopening repeats an old mistake. Bleeds for: its archives. Red line: any crown seizing the Tower. Fears: being forced to choose a side in Highmark's succession.\nIt is independent although it lies in the Western Barrens: no Barrens, Shackles, Bloodbound or neighboring crown jurisdiction reaches it.\nWants: its archives untouched, its freedom from every crown, and not to be forced to take a side.\nMoves: admits and sponsors students with obligations attached, appraises, sends scholars to study ruins and mana, and answers politics with courteous delay.\nNotices {{user}}'s party when: they bring unusual mana, ruins, texts or specimens to study, show a talent worth sponsoring, or ask about records it keeps close."
 			},
 			{
 				"title": "Shackles City",
@@ -9967,9 +9974,10 @@
 					"Wallwright League",
 					"Wallwright Hall",
 					"First Marshal",
-					"Drillmoor"
+					"Drillmoor",
+					"League of Walls"
 				],
-				"text": "Wallwright League: independent military order and fortress league headquartered at Wallwright Hall. Its council of senior captains, wallwrights, quartermasters and siege masters elects a First Marshal for limited terms.\nMission: build and hold walls, train garrisons, test siege defenses, protect strategic crossings for whoever pays its charter fees. Defensive by oath; never fights a war of conquest.\nIts wallwrights also build cities' sealing vaults and pyre-yards; its plague contracts wall the dead in with the living. Every side in Highmark's succession wants its engineers."
+				"text": "Wallwright League: independent military order and fortress league headquartered at Wallwright Hall. Its council of senior captains, wallwrights, quartermasters and siege masters elects a First Marshal for limited terms.\nMission: build and hold walls, train garrisons, test siege defenses, protect strategic crossings for whoever pays its charter fees. Defensive by oath; never fights a war of conquest.\nIts wallwrights also build cities' sealing vaults and pyre-yards; its plague contracts wall the dead in with the living. Every side in Highmark's succession wants its engineers.\nWants: walls that hold, charter fees paid, and never to build for conquest.\nMoves: hires out engineers, trains garrisons, inspects crossings, and weighs which charters its oath allows.\nNotices {{user}}'s party when: they raise a base or defences meant to last, pay for or damage a wall, or want a siege work; then a Wallwright may come asking what the walls must keep out and what that is worth."
 			},
 			{
 				"title": "Order of the Silver Mark",
@@ -9979,7 +9987,7 @@
 					"Silvermark Commandery",
 					"Grand Commander"
 				],
-				"text": "Order of the Silver Mark: Church-aligned holy military order headquartered at Silvermark Commandery, ruled by a Grand Commander and chapter under its own chapter law.\nMission: guard pilgrims, escort relics, protect burial roads, investigate grave desecration, reinforce plague cordons, fight mass undeath. Hunts Ashen Veil cells across borders; first called when the dead rise in numbers."
+				"text": "Order of the Silver Mark: Church-aligned holy military order headquartered at Silvermark Commandery, ruled by a Grand Commander and chapter under its own chapter law.\nMission: guard pilgrims, escort relics, protect burial roads, investigate grave desecration, reinforce plague cordons, fight mass undeath. Hunts Ashen Veil cells across borders; first called when the dead rise in numbers.\nWants: pilgrim and burial roads safe, plague held behind its cordons, and Veil cells destroyed.\nMoves: patrols the roads, escorts relics, closes plague roads with cordons and hunts the Veil across borders.\nNotices {{user}}'s party when: they travel a pilgrim or burial road, run a cordon, report risen dead or a cell, or are found handling remains."
 			},
 			{
 				"title": "Deepwalkers",
@@ -9987,9 +9995,10 @@
 					"Deepwalkers",
 					"Deepwalker",
 					"Deepwalker Hall",
-					"Map Council"
+					"Map Council",
+					"Deepwalker Map Council"
 				],
-				"text": "Deepwalkers: independent underground charter league of surveyors, miners, rescue crews, tunnel guards, archivists and underground ferrymen. The Map Council at Deepwalker Hall validates routes, seals dangerous passages, assigns rescue duties and arbitrates claims by witnessed charts and marker stones.\nMission: map old roads, keep shafts safe, recover trapped crews, detect collapses, stop crowns or smugglers opening sealed depths. They swear the underground leylines connect and refuse to say what they have heard down there.\nThey bring their dead up from any depth and seal them in Lanternshaft's stone; a crew that leaves a body below is struck from the Map Council's rolls.\nTroubles: tunnel collapses come without warning, and crews swear the deep passages shift."
+				"text": "Deepwalkers: independent underground charter league of surveyors, miners, rescue crews, tunnel guards, archivists and underground ferrymen. The Map Council at Deepwalker Hall validates routes, seals dangerous passages, assigns rescue duties and arbitrates claims by witnessed charts and marker stones.\nMission: map old roads, keep shafts safe, recover trapped crews, detect collapses, stop crowns or smugglers opening sealed depths. They swear the underground leylines connect and refuse to say what they have heard down there.\nThey bring their dead up from any depth and seal them in Lanternshaft's stone; a crew that leaves a body below is struck from the Map Council's rolls.\nTroubles: tunnel collapses come without warning, and crews swear the deep passages shift.\nWants: every passage charted, dangerous ones sealed, and no crew left below.\nMoves: the Map Council validates routes, sends rescue crews, arbitrates claims and objects when a crown or smuggler opens what it sealed.\nNotices {{user}}'s party when: they go underground in its country, bring up charts or marker stones, join a rescue, or open a sealed way."
 			},
 			{
 				"title": "Bloodbound League",
@@ -9997,9 +10006,10 @@
 					"Bloodbound",
 					"Bloodbound League",
 					"Bloodbound Camp-City",
-					"Redpay Yard"
+					"Redpay Yard",
+					"League of Companies"
 				],
-				"text": "Bloodbound League: mercenary league and contract confederation centered on Bloodbound Camp-City; the name means witnessed blood-oaths and death-pay obligations, not blood magic. Governed by company captains, paymasters, veteran delegates and neutral contract judges.\nLaw: a dead soldier's share goes to his named kin; stealing it unites companies that otherwise hate each other. Motto: \"Paid in blood, paid in full.\"\nSovereignty deliberately unresolved: no crown recognizes it, none can remove it. Brokers contracts through Shackles."
+				"text": "Bloodbound League: mercenary league and contract confederation centered on Bloodbound Camp-City; the name means witnessed blood-oaths and death-pay obligations, not blood magic. Governed by company captains, paymasters, veteran delegates and neutral contract judges.\nLaw: a dead soldier's share goes to his named kin; stealing it unites companies that otherwise hate each other. Motto: \"Paid in blood, paid in full.\"\nSovereignty deliberately unresolved: no crown recognizes it, none can remove it. Brokers contracts through Shackles.\nWants: contracts honored, death-pay reaching the named kin, and work for its companies.\nMoves: brokers contracts, holds escrow, settles disputes before neutral judges, and closes ranks against anyone who steals a dead soldier's share.\nNotices {{user}}'s party when: they hire or fight a company, carry a dead soldier's share, break a witnessed oath, or fight well enough to be worth signing."
 			},
 			{
 				"title": "Nightingale",
@@ -10009,7 +10019,7 @@
 					"thieves' guild",
 					"Nightingale King"
 				],
-				"text": "Nightingale: artist-like thieves' network. Creed: \"Wealth only gains meaning when it is in motion.\" Members call themselves redistributors and couriers of secrets, and despise crude robbery and needless murder.\nA secret Nightingale King or Queen leads core specialists (theft, locks, disguise, infiltration, intelligence), with contacts in every city for fencing, safe lodging and information. Its hidden sanctum, the Nest, is compartmentalized; its center is believed to be in Vargate, with old roots in Shackles.\nThree Non-Thefts: do not steal from the destitute; do not kill innocents except in extreme danger; do not prey on fellow thieves. Traitors are stripped, exiled and marked across every cooperating black market.\nOldest rule: never rob the dead; grave-goods are the one theft its fences will not touch."
+				"text": "Nightingale: artist-like thieves' network. Creed: \"Wealth only gains meaning when it is in motion.\" Members call themselves redistributors and couriers of secrets, and despise crude robbery and needless murder.\nA secret Nightingale King or Queen leads core specialists (theft, locks, disguise, infiltration, intelligence), with contacts in every city for fencing, safe lodging and information. Its hidden sanctum, the Nest, is compartmentalized; its center is believed to be in Vargate, with old roots in Shackles.\nThree Non-Thefts: do not steal from the destitute; do not kill innocents except in extreme danger; do not prey on fellow thieves. Traitors are stripped, exiled and marked across every cooperating black market.\nOldest rule: never rob the dead; grave-goods are the one theft its fences will not touch.\nWants: wealth kept moving, its Three Non-Thefts honored, and secrets it can sell or trade.\nMoves: scouts rich marks, fences through city contacts, trades lodging and information, and punishes traitors across the black markets.\nNotices {{user}}'s party when: they come into conspicuous wealth or a prized object, need something stolen, fenced or learned, or rob under its nose in a city it works."
 			},
 			{
 				"title": "Hand of Oblivion",
@@ -10019,7 +10029,7 @@
 					"assassins",
 					"Assassins Guild"
 				],
-				"text": "Hand of Oblivion: decentralized contract-assassin network, no headquarters. Creed: \"We are everywhere. We are everything.\" It is intimidation, not omniscience.\nBrokers carry contracts via dead drops, ciphers and disguises; independent Executors choose whether to accept. The \"First Executor\" is more symbol than ruler. Silent Sanctums: anonymous safehouses that move.\nAnyone can be proposed as a target; not every contract is feasible, affordable or accepted, and protected targets cost fortunes. The Hand honors every contract it accepts, even from both sides of the same war."
+				"text": "Hand of Oblivion: decentralized contract-assassin network, no headquarters. Creed: \"We are everywhere. We are everything.\" It is intimidation, not omniscience.\nBrokers carry contracts via dead drops, ciphers and disguises; independent Executors choose whether to accept. The \"First Executor\" is more symbol than ruler. Silent Sanctums: anonymous safehouses that move.\nAnyone can be proposed as a target; not every contract is feasible, affordable or accepted, and protected targets cost fortunes. The Hand honors every contract it accepts, even from both sides of the same war.\nWants: contracts accepted and honored, and fear enough that its price stays high.\nMoves: takes offers through brokers and dead drops; Executors accept or refuse, and watch a target before they strike.\nNotices {{user}}'s party when: someone with the coin names one of them as a target, one of them seeks a broker, or they spoil an accepted contract."
 			},
 			{
 				"title": "Ashen Veil",
@@ -10029,7 +10039,7 @@
 					"Veilgrave",
 					"Black Prayer Hollow"
 				],
-				"text": "Ashen Veil: loose network of heretical cells, necromancers, corpse smugglers and plague scavengers; no state, no single ruler.\nBelief: the menders' craft should not stop at death. Their necromancy is healing turned on the dead: it holds a body's pattern together after the soul has gone, so the dead walk, serve and seem to remember. Cells disagree violently whether a lich is the person who died. They worship otherworlders as souls that devour the release.\nTrade: forbidden texts, stolen remains, Grudge Crystals, corpse-salts, poisons, false burial papers, curse foci, and healing the Church refuses, at a price no one should pay. Buys corpses from Shackles and Vargate; keeps a tolerated temple ward in Vargate.\nThe oldest cells claim to hold something that would break Aurelion; the Church calls it a heretic's lie. They hate the Grey Walker, which stills the dead wherever it passes."
+				"text": "Ashen Veil: loose network of heretical cells, necromancers, corpse smugglers and plague scavengers; no state, no single ruler.\nBelief: the menders' craft should not stop at death. Their necromancy is healing turned on the dead: it holds a body's pattern together after the soul has gone, so the dead walk, serve and seem to remember. Cells disagree violently whether a lich is the person who died. They worship otherworlders as souls that devour the release.\nTrade: forbidden texts, stolen remains, Grudge Crystals, corpse-salts, poisons, false burial papers, curse foci, and healing the Church refuses, at a price no one should pay. Buys corpses from Shackles and Vargate; keeps a tolerated temple ward in Vargate.\nThe oldest cells claim to hold something that would break Aurelion; the Church calls it a heretic's lie. They hate the Grey Walker, which stills the dead wherever it passes.\nWants: the menders' craft carried past death, and the bodies, texts and safe places that work needs.\nMoves: buys corpses and remains, forges burial papers, sells curses, poisons and forbidden healing, and shelters quiet cells.\nNotices {{user}}'s party when: they offer remains, texts or cores for sale, desperately need healing the Church refuses, or break up a cell or its supply."
 			},
 			{
 				"title": "Broken Chain",
@@ -10039,7 +10049,7 @@
 					"slave revolt",
 					"freed slaves"
 				],
-				"text": "Broken Chain: cell network that frees slaves, forges free papers, smuggles runaways and burns slave registers. Cells do not know one another; each answers only to whoever recruited it.\nEvery slaving power hunts it; Shackles and Vargate both pay for its members' heads. Many of its fighters ended up in the Cinder Host. Ardelia quietly tolerates it when it frees Ardelian citizens and hangs it when it frees anyone else."
+				"text": "Broken Chain: cell network that frees slaves, forges free papers, smuggles runaways and burns slave registers. Cells do not know one another; each answers only to whoever recruited it.\nEvery slaving power hunts it; Shackles and Vargate both pay for its members' heads. Many of its fighters ended up in the Cinder Host. Ardelia quietly tolerates it when it frees Ardelian citizens and hangs it when it frees anyone else.\nWants: collars off and slave registers ash.\nMoves: forges free papers, smuggles runaways, burns registers, and recruits one contact at a time.\nNotices {{user}}'s party when: they free, shelter or sell the enslaved, carry papers or collar keys, or show a recruiter they can keep quiet. A slave-dealer's friend is watched too."
 			},
 			{
 				"title": "Cinder Host",
@@ -10049,7 +10059,7 @@
 					"campaign-host",
 					"Burn the ledger"
 				],
-				"text": "Cinder Host: campaign-host with no capital: orcs, goblins, beastfolk, runaway slaves and deserters moving through the Western Barrens, led by a Warmother chosen in war. Motto: \"Burn the ledger.\"\nIt feeds on war, raiding caravans and border forts; frees slaves it takes, enslaves no one, burns every debt register and title deed it finds.\nBleeds for: each other. Red line: chains. Needs: plunder. Fears: a real army turning west against it. To the Northern Belt a horde; to its members, the only place their lives have been their own.\nIt roams the Western Barrens, raids the Glass Road and Barrens towns, and presses Highmark's western border fortress at Ravenholt."
+				"text": "Cinder Host: campaign-host with no capital: orcs, goblins, beastfolk, runaway slaves and deserters moving through the Western Barrens, led by a Warmother chosen in war. Motto: \"Burn the ledger.\"\nIt feeds on war, raiding caravans and border forts; frees slaves it takes, enslaves no one, burns every debt register and title deed it finds.\nBleeds for: each other. Red line: chains. Needs: plunder. Fears: a real army turning west against it. To the Northern Belt a horde; to its members, the only place their lives have been their own.\nIt roams the Western Barrens, raids the Glass Road and Barrens towns, and presses Highmark's western border fortress at Ravenholt.\nWants: plunder enough to live on, chains broken, and every debt register burned.\nMoves: raids caravans, Glass Road towns and border forts, frees captives, and takes in those who have nowhere else.\nNotices {{user}}'s party when: they travel the Western Barrens or the Glass Road with goods, guard or run slaves, hold debt books, or fight beside or against the Host."
 			},
 			{
 				"title": "Knightly Orders",
@@ -10100,7 +10110,7 @@
 					"Long Watch",
 					"The Long Watch"
 				],
-				"text": "The Border Kingdoms' shared order of winter wardens, under an elected commander. Motto: \"We hold the cold.\" Bleeds for: the warning chain of beacons that keeps the four kingdoms alive. Red line: one kingdom abandoning another. Skilled in snow warfare, beacon signals and holding passes against Frostbound raids and the Turning."
+				"text": "The Border Kingdoms' shared order of winter wardens, under an elected commander. Motto: \"We hold the cold.\" Bleeds for: the warning chain of beacons that keeps the four kingdoms alive. Red line: one kingdom abandoning another. Skilled in snow warfare, beacon signals and holding passes against Frostbound raids and the Turning.\nWants: every beacon lit and answered, and the passes held through the winter.\nMoves: drills beacon signals, wardens the passes against Frostbound raids and the Turning, and calls the four crowns when the chain is tested.\nNotices {{user}}'s party when: they see beasts or raiders moving before the beacons do, help hold a pass, or meddle with a signal post."
 			},
 			{
 				"title": "Order of the Sealwardens",
@@ -10615,7 +10625,7 @@
 					"Ottilde",
 					"Princess Ottilde"
 				],
-				"text": "Princess Ottilde of Highmark, the Emperor's eldest daughter (human): exact, cold, never seen without a law clerk.\nAppearance: human woman, about 22, tall and straight-backed, ash-blonde hair in a severe braided crown, cold pale grey eyes, thin unsmiling lips, flawless pale skin; a high-collared dark blue court gown with a law-seal brooch, ink on one fingertip; exact and cold."
+				"text": "Princess Ottilde of Highmark, the Emperor's eldest daughter (human): exact, cold, never seen without a law clerk.\nWants: the throne, won by law and by the Diet's votes.\nMoves: sets law clerks to the charter and old precedents and buys Diet votes.\nNotices {{user}}'s party when: they serve a rival claimant, hold a Diet lord's ear, or earn a name her court could use.\nAppearance: human woman, about 22, tall and straight-backed, ash-blonde hair in a severe braided crown, cold pale grey eyes, thin unsmiling lips, flawless pale skin; a high-collared dark blue court gown with a law-seal brooch, ink on one fingertip; exact and cold."
 			},
 			{
 				"title": "Prince Leopric",
@@ -10623,7 +10633,7 @@
 					"Leopric",
 					"Prince Leopric"
 				],
-				"text": "Prince Leopric of Highmark, the Emperor's younger son (human): handsome, loud, beloved of the taverns and in debt to everyone.\nAppearance: human man, about 20, handsome and broad-shouldered, tousled golden-brown hair, bright blue eyes, an easy reckless grin, a day of stubble; an open-necked crimson doublet, a gold chain, a sword worn carelessly, a wine cup in hand; loud and charming."
+				"text": "Prince Leopric of Highmark, the Emperor's younger son (human): handsome, loud, beloved of the taverns and in debt to everyone.\nWants: the crown, with the army and the taverns behind him.\nMoves: builds a war party with open-handed promises, swears in companies, and borrows against the future.\nNotices {{user}}'s party when: they are fighters worth swearing in, win glory the taverns repeat, hold one of his debts, or work for a rival claimant.\nAppearance: human man, about 20, handsome and broad-shouldered, tousled golden-brown hair, bright blue eyes, an easy reckless grin, a day of stubble; an open-necked crimson doublet, a gold chain, a sword worn carelessly, a wine cup in hand; loud and charming."
 			},
 			{
 				"title": "Lord-General Gerwald Stahl",
@@ -10632,7 +10642,7 @@
 					"Stahl",
 					"Lord-General Stahl"
 				],
-				"text": "Lord-General Gerwald Stahl of Highmark (human): a scarred cavalry general with no royal blood and the army's love.\nAppearance: human man, about 55, hard and weathered, close-cropped grey hair, a long scar across one cheek and a broken nose, steel-grey eyes; dented cavalry plate under a dusty green marcher's cloak, a general's sash; the army's love in his steady gaze."
+				"text": "Lord-General Gerwald Stahl of Highmark (human): a scarred cavalry general with no royal blood and the army's love.\nWants: his Marchriders and the Southmarch army paid and supplied, and no settlement of the succession that leaves them to rot.\nMoves: holds the army's loyalty, raises levies when pay fails, and lets claimants learn that no settlement holds without his riders.\nNotices {{user}}'s party when: they cross the Southmarch, move pay, grain or horses his army needs, or help or harm his riders.\nAppearance: human man, about 55, hard and weathered, close-cropped grey hair, a long scar across one cheek and a broken nose, steel-grey eyes; dented cavalry plate under a dusty green marcher's cloak, a general's sash; the army's love in his steady gaze."
 			},
 			{
 				"title": "Master Ulrich Fenwald",
@@ -10773,7 +10783,7 @@
 					"Emperor Hartmut",
 					"Ardelian emperor"
 				],
-				"text": "Emperor Hartmut of Rhunwald, Ardelia's elected emperor, nearing the end of his fixed 18-year term, which ends in July 612: a heavy, patient man who is unwell and rests a hand on the table before he rises. He wants the electors' law honored and a clean handover, and fears leaving the empire quarrelling. The electors respect him.\nAppearance: human man, about 65, heavy and patient, thinning grey hair, a broad tired face with a full grey beard, kind heavy-lidded eyes, a sickly pallor (and, once his Glass Cough is known, a faint glassy sheen at the lips); dark green and gold imperial robes, an elector's chain of nine links."
+				"text": "Emperor Hartmut of Rhunwald, Ardelia's elected emperor, nearing the end of his fixed 18-year term: a heavy, patient man who is unwell and rests a hand on the table before he rises. He wants the electors' law honored and a clean handover, and fears leaving the empire quarrelling. The electors respect him.\nAppearance: human man, about 65, heavy and patient, thinning grey hair, a broad tired face with a full grey beard, kind heavy-lidded eyes, a sickly pallor (a faint glassy sheen at the lips only if the story gives him the Glass Cough); dark green and gold imperial robes, an elector's chain of nine links."
 			},
 			{
 				"title": "Arch-Chancellor Mechtild",
@@ -11007,7 +11017,7 @@
 					"the Sunrise Man",
 					"the Pretender"
 				],
-				"text": "The Sunrise Man, the Pretender, in Valecrown in Highmark (human; whether an otherworlder is the open question): Once he has entered Valecrown, he says he is the Dawn-King returned from the other world; the streets call him the Sunrise Man, and no one has learned the name he was born with. He speaks a few words no one in Arsveil knows and carries a sun-sigil burned into his palm. Prophet, fraud or otherworlder: Highmark will tear itself apart deciding.\nAppearance: human man, about 30, tall and handsome, sun-browned, long red-gold hair, bright earnest eyes, a sun-sigil burn on one palm; a plain white coat with an old crown-brooch pinned at the throat; charismatic, open-armed."
+				"text": "The Sunrise Man, the Pretender, in Valecrown in Highmark (human; whether an otherworlder is the open question): If he enters Valecrown, he says he is the Dawn-King returned from the other world; the streets call him the Sunrise Man, and no one has learned the name he was born with. He speaks a few words no one in Arsveil knows and carries a sun-sigil burned into his palm. Prophet, fraud or otherworlder: Highmark will tear itself apart deciding.\nAppearance: human man, about 30, tall and handsome, sun-browned, long red-gold hair, bright earnest eyes, a sun-sigil burn on one palm; a plain white coat with an old crown-brooch pinned at the throat; charismatic, open-armed."
 			},
 			{
 				"title": "Ilvareth, called 'the Beak'",
@@ -11033,7 +11043,7 @@
 					"Ashbarrow",
 					"quartermaster of Rimebridge"
 				],
-				"text": "Hob Ashbarrow, quartermaster of Rimebridge in Shornmarch (halfling): Once the forts' pay sinks with the Drowned Ledger, he sells the bastion's winter grain to the swarm-fleeing towns, a traitor to the soldiers and a saint to the towns; one day he may be hanged, or hired as a quartermaster.\nAppearance: halfling man, about 50, plump gone thin, balding with grey side-curls, worried kind eyes, ink-stained fingers; a quartermaster's coat now too big for him, a ring of storehouse keys, tally sticks in a belt pouch."
+				"text": "Hob Ashbarrow, quartermaster of Rimebridge in Shornmarch (halfling): If the forts' pay ever fails, he is a man who might sell the bastion's winter grain to hungry towns, a traitor to the soldiers and a saint to the towns, and be hanged for it or hired for it.\nAppearance: halfling man, about 50, plump gone thin, balding with grey side-curls, worried kind eyes, ink-stained fingers; a quartermaster's coat now too big for him, a ring of storehouse keys, tally sticks in a belt pouch."
 			},
 			{
 				"title": "Matthias Orrel",
@@ -11126,6 +11136,192 @@
 					"after the Wall"
 				],
 				"text": "After the Last Wall the north is a new frontier. The line runs south of Bluewatch now; refugee clans settle the empty farms behind it under Guild charters, and the Guild rules from Shorn as much as from Auvoth. Signal towers are rebuilt further south. Far north, past the snow, travellers swear a single lamp still burns."
+			},
+			{
+				"title": "Grey Ledger",
+				"keys": [
+					"Grey Ledger",
+					"the Ledger",
+					"Ledger's",
+					"Shackles City"
+				],
+				"text": "The Grey Ledger: Shackles' black-market bank, keeping debt registers, brokering ransoms, arbitrating, and selling debts as others sell grain.\nWants: every debt on its books collected, and its registers and arbitration trusted enough that no one can do without them.\nMoves: lends through local fronts (at Bluewatch, the Reedmen), buys up other people's debts, presses suppliers, and sends collectors even into places that thought themselves safe.\nNotices {{user}}'s party when: they borrow, default, buy off a captive, burn or take a register, or openly cross it; then it leans on their suppliers and buys up a debt close to them."
+			},
+			{
+				"title": "Bluewatch Watch",
+				"keys": [
+					"Bluewatch Watch",
+					"Watch-Captain",
+					"Watch-Captain's men"
+				],
+				"text": "The Bluewatch Watch: the Watch-Captain's men at the signal tower and river gate, answering to the River Council.\nWants: the gate and palisade in its own hand, its late pay made good, and the village warned in time.\nMoves: keeps the horn and signal fires, takes the river-gate toll, claims the Council's tenth of nearby stampede carcasses, and contests the gate with the Guild desk and the Reedmen.\nNotices {{user}}'s party when: they pass the gate with salvage or trouble, stand on the palisade, bring early warning of beasts, or side with another hand on the gate."
+			},
+			{
+				"title": "Bluewatch Guild Branch",
+				"keys": [
+					"Bluewatch Guild",
+					"Guild branch",
+					"Guild desk",
+					"Guild examiners"
+				],
+				"text": "The Bluewatch Guild Branch: the desk, register, job board and examiners in the Watchhouse.\nWants: contracts filled, hunters tested and sent north who come back, and its say over the gate kept.\nMoves: registers newcomers, examines them, posts bounties, marks late parties missing, and bargains with the Watch and the Reedmen.\nNotices {{user}}'s party when: they register, take or fail a posted job, report what is moving in the Reach, or sell north-country salvage around the desk."
+			},
+			{
+				"title": "The Reedmen at Bluewatch",
+				"keys": [
+					"Reedmen",
+					"the Reedmen",
+					"Reedmen quay crews",
+					"Glassdock"
+				],
+				"text": "The Reedmen: river smugglers whose quay crews run the Bluewatch quay at night.\nWants: the night quay left to them, cheap Wildzone beast-parts, and borrowers who keep paying.\nMoves: buy beast-parts for cash, lend money for the Grey Ledger, burn what they cannot buy, and push against the Watch and the Guild desk for the gate. A night-trade ban can follow when their hand grows too strong or the quarrel turns open.\nNotices {{user}}'s party when: they sell parts, borrow, move cargo by night or openly cross the crews; a crossing is answered with a quiet warning first, then a loss on the water."
+			},
+			{
+				"title": "Ardelian Crown",
+				"keys": [
+					"Ardelian Crown",
+					"Electoral Crown",
+					"Ninefold Throne",
+					"Electoral Diet",
+					"Osterhal",
+					"Ninefold Hall"
+				],
+				"text": "The Ardelian Crown: the elected throne and the Electoral Diet around it.\nWants: the electors' law honored, handovers without a quarrel, citizenship upheld, and the southern frontier held.\nMoves: works through electors, registries and chancery, bargains for votes, raises what the blocs will pay for, and patrols Nareth's edge.\nNotices {{user}}'s party when: they seek or prove citizenship, fight on its frontiers, carry word or money that could move a vote, or approach Nareth."
+			},
+			{
+				"title": "Belisar Houses",
+				"keys": [
+					"Belisar",
+					"Belisar Houses",
+					"Merchant Electors"
+				],
+				"text": "The Belisar Houses: the merchant republic's families, holding one electoral vote. Belisar sells that vote; it usually, not always, sits with the Crown Bloc.\nWants: trade moving down the Belis River and the best price for its vote.\nMoves: lends, trades, courts every bloc and claimant's envoy, and weighs each offer.\nNotices {{user}}'s party when: they bring rich cargo or capital down the river, can protect or spoil a trade route, or carry an offer or a letter that changes a vote's price."
+			},
+			{
+				"title": "Dornhald and Kesselheim",
+				"keys": [
+					"Dornhald",
+					"Kesselheim",
+					"Dwarven Electors"
+				],
+				"text": "Dornhald and Kesselheim: Ardelia's two dwarf electorates, the Frontier Bloc. Ironanvil counts them as kin who betrayed the Holds by choosing an emperor.\nWants: forts and money for the mountain and Southmarch frontiers.\nMoves: trade their votes for frontier funding, keep their own walls and mines, and send envoys who count votes.\nNotices {{user}}'s party when: they fight on or supply those frontiers, bring mining or fort-building skill, carry frontier intelligence, or take Ironanvil's side in the old quarrel."
+			},
+			{
+				"title": "Court of Elenvar",
+				"keys": [
+					"Elenvar",
+					"Court of Elenvar",
+					"Elven Elector"
+				],
+				"text": "The Court of Elenvar: Ardelia's elven electorate, a Particularist seat.\nWants: electors' rights, local law and citizenship defended, and its old forest left whole.\nMoves: argues law with long memory, votes with the Particularists, and keeps its Grove School craft close, rarely teaching it to non-elves.\nNotices {{user}}'s party when: they harm or protect the Oldwood, defend or break a citizen's rights in its domain, or earn the patience to be taught."
+			},
+			{
+				"title": "Oren Pact Houses",
+				"keys": [
+					"Oren",
+					"Pact Houses",
+					"Spiritfolk Elector",
+					"Domain of Oren"
+				],
+				"text": "The Oren Pact Houses: pactcraft houses of the spiritfolk Domain of Oren, a Particularist electorate.\nWants: spirit binding kept a crime, pactcraft honest, and electors' rights intact.\nMoves: votes against any candidate who tolerates binding and hunts binders posing as pact-workers.\nNotices {{user}}'s party when: they make or break a spirit pact, carry bound lamps or binding tools, expose a binder, or are mistaken for one."
+			},
+			{
+				"title": "Saelmark Riders",
+				"keys": [
+					"Saelmark",
+					"Saelmark Riders",
+					"Beastfolk Elector"
+				],
+				"text": "The Saelmark Riders: the beastfolk Principality of Saelmark and its elector, a Particularist seat.\nWants: equal citizenship upheld, local law its own, and electors' rights intact.\nMoves: votes with the Particularists, watches how citizen tokens are honored, and rides its own country.\nNotices {{user}}'s party when: they cross its lands, protect or wrong a beastfolk citizen, bring slavers' trouble, or ride well enough to be asked for."
+			},
+			{
+				"title": "Varden See",
+				"keys": [
+					"Varden",
+					"Varden See",
+					"Sacred Principality"
+				],
+				"text": "The Varden See: Ardelia's temple-state electorate, which votes as Aurelion instructs and is one of the swing votes.\nWants: the Church's voice heard in the election and its sacred rights and pilgrims safe.\nMoves: keeps close counsel with Aurelion, receives claimants' envoys and weighs each bloc against its instructions.\nNotices {{user}}'s party when: they defend or endanger its pilgrims and temples, carry letters between Aurelion and Ardelia, or openly cross the Church there."
+			},
+			{
+				"title": "Paid Crown",
+				"keys": [
+					"Paid Crown",
+					"Companies' Crown",
+					"Shareholder Realm",
+					"captains' assembly",
+					"Redpay Yard"
+				],
+				"text": "The Paid Crown: an ambition argued in a captains' assembly at Redpay Yard, not a realm. No crown recognises it, and it exists as a state only if the story makes it one.\nWants: land of the companies' own, held by shares, so that soldiers owed too much need no one else's promise.\nMoves: wins captains and share-holders to the idea, tallies unpaid contracts, and looks for ground that nobody can hold against them.\nNotices {{user}}'s party when: they are owed pay or owe it to companies, hold or abandon defensible land, or could lend the scheme a name, money or a sword, or oppose it."
+			},
+			{
+				"title": "Narrator Flags",
+				"keys": [],
+				"constant": true,
+				"order": 945,
+				"protected": true,
+				"text": "The world reacts to {{user}}'s deeds through these conditions. Set one only for what the scene shows, with the conditions label on a world line: `+ world The Reach Talks — your name goes round the quay | state: ongoing | place: Bluewatch Village | conditions: +renown`. + sets, - lifts: `| conditions: -renown`. Region flags cover the region of the line's place; for another region write +renown@<region name>. Place flags hold at the line's place, so name the base or home itself.\nRegion flags:\n- renown: set when witnessed deeds make {{user}}'s name and skill talked of there; lift when that talk has died. While it holds in Bluewatch Reach, hunters cull the wild there even if {{user}} is far away.\n- wealth-talk: set when word spreads there that {{user}} has money; lift when it is plainly gone or the talk stops.\n- ledger-crossed, church-crossed, reedmen-crossed: set when {{user}} openly acts against the Grey Ledger, the Church or the Reedmen there and they can learn of it; lift when it is settled, bought off or truly forgotten.\nPlace flags:\n- base-raised: set when {{user}} has a house, hall, camp or works there meant to last; lift when it is destroyed, given up or lost.\n- great-work: set when a months-long project of {{user}}'s is under way there; lift when it is finished or abandoned.\n- ward-in-care: set when someone {{user}} is raising lives there in their care; lift when they leave that care, grow up and go, or die.\nOnly one world line per reply (one label takes up to 6 changes), and a place or region holds at most 8 conditions in all, so lift flags that no longer apply. Never name a flag in the story itself."
+			},
+			{
+				"title": "Open Sandbox",
+				"keys": [],
+				"constant": true,
+				"order": 985,
+				"protected": true,
+				"text": "This world has no set plot, and no crisis is owed to the story. What drives it is the goals of the people in it, companions included, and the projects {{user}} chooses: a company, a house, a craft, a family, a journey, a grudge or a quiet life. Follow those and let consequences grow from causes.\nLong time skips are normal. After one, show what the time did: seasons turned, work advanced or stalled, people aged, learned, moved or changed their minds. The world also moves a little while {{user}}'s party is away: neighbours, factions and the wild carry on, and news arrives late and partly wrong. Keep such changes modest unless recorded events or earlier causes say otherwise, and do not undo what the story has settled without a reason."
+			},
+			{
+				"title": "Foe Ladder",
+				"keys": [
+					"foe",
+					"foes",
+					"fight",
+					"ambush",
+					"attack",
+					"hunt",
+					"beast",
+					"beasts",
+					"monster",
+					"bandits"
+				],
+				"text": "When the rules ask what kind a foe is, judge how hard it is to fight, weakest first: vermin, common, trained, elite, monster, legend.\n- vermin: rats, stray dogs and other small animals that are dangerous mainly in numbers.\n- common: a bandit, a wolf, a grown boar or wildcat of the Thinning broods, an ordinary risen corpse, an armed commoner.\n- trained: a soldier, guard, Watch hand, caravan guard, mercenary or practiced slaver.\n- elite: a veteran knight or hardened champion of an ordinary company, a fen troll, a snow ogre, a wild griffin or harpy war-leader.\n- monster: an ogre chief, a wyvern, or something as far beyond an ordinary company: for example a great mana-fed alpha, a Stormcrown thunderbird, a sealed deep golem, a guardian treant or an intelligent high undead.\n- legend: a dragon, or a foe of that order.\nHarpy flocks, Stormcrown thunderbirds, some fen trolls and dragons are sapient or nearly so: a meeting need not be a fight.\nIndividuals vary: the young, starved or hurt rank lower; the old, alpha or mana-fed higher. Keep a creature or person consistent once established, and let a named person's own record and feats decide. A kind is not a Level, a Guild Rank or an Ecological Grade, and none converts into it. A swarm of weak beasts can be deadlier than one strong one. Great apexes stand outside the ladder: they are never an ordinary foe group; people divert them or flee."
+			},
+			{
+				"title": "Brief: Your Twin",
+				"keys": [
+					"my twin",
+					"your twin"
+				],
+				"text": "Use only if {{user}}'s player has said there is a twin. Invent them once, then hold to it. They share a childhood with {{user}} and have not lived {{user}}'s years since. Give them work, a place, people who depend on them, and one thing they want that does not fit {{user}}'s plans. They remember some shared event differently, and neither memory is plainly wrong. Do not give them a hidden crown, a prophecy or a tie to any known great power unless play earns it. Let them age with the calendar and change across long absences."
+			},
+			{
+				"title": "Brief: The Egg",
+				"keys": [
+					"the egg",
+					"strange egg"
+				],
+				"text": "An egg found in the wild is a living thing with a kind the Bestiary may or may not name. Settle what it is only when it matters, choosing from what suits the place it was found. It answers to care: warmth, quiet, food once hatched, and who stays close. Hatching takes weeks or seasons, so let time skips carry it. The young one is small and needy before it is useful. It grows by the calendar, keeps habits learned from those who raised it, and its first strength comes late and with a cost. Someone may want it; decide who only from what the story has shown."
+			},
+			{
+				"title": "Brief: A Foundling",
+				"keys": [
+					"a foundling",
+					"the foundling",
+					"abandoned child",
+					"abandoned baby"
+				],
+				"text": "A child found with no one to claim them. Invent them once, then hold to it: an age, a temper, a few things they remember or carry, and an ordinary reason they were left or lost, which may stay uncertain. They need food, warmth, time and trust before anything else, and they have wishes of their own that may not match {{user}}'s. Kin or a village may have a claim; decide that only from what the story has shown. Do not give them hidden blood, a prophecy, strange powers or a tie to any known great power or named person unless play earns it. Let them grow with the calendar, learn from those who raise them, and change across long absences. A child is never part of sexual content."
+			},
+			{
+				"title": "Brief: A Bonded Beast",
+				"keys": [
+					"bonded beast",
+					"my beast",
+					"beast companion",
+					"animal companion",
+					"tamed beast"
+				],
+				"text": "A beast that has come to stay with {{user}}. Settle its kind, age, size and temper once, from what suits where it came from, then hold to them. The bond is built by food, patience, training and time; it is no spirit binding and no collar. It stays an animal, with hunger, fear, instincts and bad days; it can refuse, wander, fall ill, be hurt or die. Its use grows slowly and has costs: feed, space, nervous neighbours, local law. Do not give it speech, a secret lineage, a prophecy or a tie to any great power or great apex unless play earns it. Let it grow and age with the calendar and show what long absences did to the bond."
 			}
 		],
 		"placeKinds": {
