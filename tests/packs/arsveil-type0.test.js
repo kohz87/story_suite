@@ -47,3 +47,50 @@ test('the wild-swarm score has pack events that raise it and pack events that lo
     const moves = written.content.worldEvents.map(event => event.effects?.scores?.['wild-swarm'] ?? 0);
     assert.ok(moves.some(move => move > 0) && moves.some(move => move < 0));
 });
+
+test('every flag the constant Narrator Flags entry names is a declared condition of that scope, and an event reads it', () => {
+    const entry = written.content.lore.find(lore => lore.title === 'Narrator Flags');
+    assert.equal(entry.constant, true);
+    const named = new Map();
+    let scope;
+    for (const line of entry.text.split('\n')) {
+        scope = /^(Region|Place) flags:$/.exec(line)?.[1].toLowerCase() ?? scope;
+        const flags = /^- ([a-z-]+(?:, [a-z-]+)*):/.exec(line)?.[1];
+        for (const flag of flags?.split(', ') ?? []) named.set(flag, scope);
+    }
+    // The flags are the conditions Type0 declares on top of Arsveil's, so one that the entry leaves out fails too.
+    const original = new Set(JSON.parse(read('arsveil')).content.conditions.map(condition => condition.name));
+    const added = written.content.conditions.filter(condition => !original.has(condition.name));
+    assert.deepEqual([...named].sort(), added.map(condition => [condition.name, condition.scope]).sort());
+    const unread = [...named.keys()].filter(flag => !written.content.worldEvents
+        .some(event => [...(event.requires ?? []), ...(event.requires_any ?? [])].some(text => text.startsWith(`${flag}@`))));
+    assert.deepEqual(unread, []);
+});
+
+/** Every fact id a pack's content writes: event, outcome, template and cast facts. */
+function writtenFacts(node, found = new Set()) {
+    if (!node || typeof node !== 'object') return found;
+    for (const fact of Array.isArray(node.facts) ? node.facts : []) found.add(fact.id ?? fact);
+    if (node.writes_fact) found.add(node.writes_fact);
+    for (const value of Object.values(node)) writtenFacts(value, found);
+    return found;
+}
+
+// Wording of the dated plot that Type0 cannot make true: a second empty throne, an Ardelian vote, a delay after an event, a push or trouble that may not exist.
+const GONE_WORDING = [/empty thrones/i, /regency@ardelian-empire/, /Electoral Diet/i, /Lesser Estates/i, /\ban elector\b/i,
+    /(before|changes) the vote/i, /Diet's favorite/i, /Ardelian (gold|minutes)/i, /weeks ago/i, /push on the Reach breaks/i, /against the Teeming/i];
+
+test('no event or template names a removed event or fact, or keeps wording that only the removed plot made true', () => {
+    const source = JSON.parse(read('arsveil')).content;
+    const kept = new Set(written.content.worldEvents.map(event => event.id));
+    // The holding facts are written by the engine; the start's by the start.
+    const facts = writtenFacts(written.content, new Set([...(written.content.start.world.facts ?? []), 'pc-holding-founded', 'pc-seat-claimed']));
+    const gone = [...source.worldEvents.map(event => event.id).filter(id => !kept.has(id)), ...[...writtenFacts(source)].filter(id => !facts.has(id))];
+    assert.ok(gone.length > 100);
+    const named = new RegExp(`(?<![\\w-])(${gone.join('|')})(?![\\w-])`);
+    const bad = [...written.content.worldEvents, ...written.content.templates].flatMap(item => {
+        const text = JSON.stringify(item);
+        return [named, ...GONE_WORDING].filter(pattern => pattern.test(text)).map(pattern => `${item.id ?? item.template}: ${pattern.exec(text)[0]}`);
+    });
+    assert.deepEqual(bad, []);
+});

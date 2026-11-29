@@ -7244,7 +7244,7 @@
 					"Squints and shades her eyes in daylight, and looks up at the open sky like it might fall",
 					"After a near miss she laughs too long, then goes very quiet"
 				],
-				"history": "Born in Auvoth's poorest quarter, Annet signed on with the Sealwardens at fourteen for bread and a bunk, and has spent six years as a lamp-runner in the Depths, outliving most of the girls and boys she started with. This autumn the lamps below burn wrong, and she has been telling anyone who'll listen. Nobody does. She grew up in a one-room house over a tannery with too many children and too little bread, the kind of street where a girl's choices are counted on one hand. The Sealwardens took anyone who'd go down, so she went down. She learned the shafts by their sounds, the lamps by their flicker, and the seals by the way the air moves near them. She is very good at a job no one values, and paid accordingly.",
+				"history": "Born in Auvoth's poorest quarter, Annet signed on with the Sealwardens at fourteen for bread and a bunk, and has been a lamp-runner in the Depths ever since, outliving most of the girls and boys she started with. In the autumn of CY 611, six years in, the lamps below began to burn wrong, and she started telling anyone who'd listen. At first nobody did. She grew up in a one-room house over a tannery with too many children and too little bread, the kind of street where a girl's choices are counted on one hand. The Sealwardens took anyone who'd go down, so she went down. She learned the shafts by their sounds, the lamps by their flicker, and the seals by the way the air moves near them. She is very good at a job no one values, and paid accordingly.",
 				"homeBase": "Auvoth",
 				"start": {
 					"place": "auvoth-seventh-seal-terrace",
@@ -7423,7 +7423,7 @@
 					"Stands with his back to the wall and his body between the others and the door",
 					"Talks to big animals (horses, oxen, anything heavy and gentle) like old friends"
 				],
-				"history": "A White-Horn rider of Hornwake, Arn rode the same mammoth, Hush, for twenty years, until he lost her this autumn on the march south behind Long Thunder's herds. Now a rider on foot, too proud to stay among the riders, he sells his strength at Auvoth's gate. He was paired with Hush as a boy of fourteen, when she was a calf barely taller than he was. They grew up together: guiding herds through storms, hauling sleds, pulling travellers out of drifts on rescue contracts. Her name was inked on his forearm the day they were paired, as every rider's is. When the clans left their winter routes to follow the herds south, he went with them; he came back without her, and left Hornwake soon after, saying little to anyone. Habit: Touches the tattoo on his forearm when thinking, or when he thinks no one is watching.",
+				"history": "A White-Horn rider of Hornwake, Arn rode the same mammoth, Hush, for twenty years, until he lost her in the autumn of CY 611 on the march south behind Long Thunder's herds. Now a rider on foot, too proud to stay among the riders, he sells his strength at Auvoth's gate. He was paired with Hush as a boy of fourteen, when she was a calf barely taller than he was. They grew up together: guiding herds through storms, hauling sleds, pulling travellers out of drifts on rescue contracts. Her name was inked on his forearm the day they were paired, as every rider's is. When the clans left their winter routes to follow the herds south, he went with them; he came back without her, and left Hornwake soon after, saying little to anyone. Habit: Touches the tattoo on his forearm when thinking, or when he thinks no one is watching.",
 				"homeBase": "Auvoth (outside the walls)",
 				"start": {
 					"place": "auvoth-outer-lamps",
@@ -7737,7 +7737,7 @@
 					{
 						"id": "the-other-half",
 						"gate": "meter trust >= 60 or meter affection >= 60",
-						"text": "Dying, her mother told her she was a twin, born second: her sister came first, crying at the eleventh bell, and the priest carried her off to Aurelion that night as a sign; Odile came an hour later, at midnight, not breathing, and nobody wanted the silent one.",
+						"text": "Dying, her mother told her she was a twin, born second: her sister came first, crying at the eleventh bell, and the priest carried her off to Aurelion that night as a sign; Odile came an hour later, at midnight, not breathing, and nobody wanted the silent one. The day she keeps as her birthday was chosen by the Veil's keepers when they took her in; it is not the night she was born.",
 						"writes_fact": "saintesses-are-twins"
 					},
 					{
@@ -7773,7 +7773,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "Only if you have sheltered her; never while you are sworn to the Church, unless the two Saintesses are reconciled. Befriending the other does not block her.",
-				"birthday": "November 8, 585"
+				"birthday": "December 4, 585"
 			},
 			{
 				"kind": "companion",
@@ -7936,7 +7936,7 @@
 					{
 						"id": "the-register",
 						"gate": "meter trust >= 45",
-						"text": "The parish register in the Cathedral archive records the night of her birth: \"Two daughters. The first at the eleventh bell, a sign of the Flame, taken to Aurelion. The second at midnight, stillborn, left with the mother.\" She found it at sixteen and was told it was a clerk's error.",
+						"text": "The parish register in the Cathedral archive records the night of her birth: \"Two daughters. The first at the eleventh bell, a sign of the Flame, taken to Aurelion. The second at midnight, stillborn, left with the mother.\" She found it at sixteen and was told it was a clerk's error. The day the Church keeps as her birthday is one of its own choosing, not the register's.",
 						"writes_fact": "saintesses-are-twins"
 					},
 					{
@@ -7977,7 +7977,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "Only once she has left Aurelion or been cast out; never while you are sworn to the Veil, unless the two Saintesses are reconciled. Befriending the other does not block her.",
-				"birthday": "November 8, 585"
+				"birthday": "March 9, 586"
 			},
 			{
 				"kind": "companion",
@@ -8192,7 +8192,7 @@
 					"Touches the signet under her shirt when she lies about who she is",
 					"Charges in at the sight of a beaten dog or a cheated child"
 				],
-				"history": "Elwyn is the firstborn of Emperor Reinmar III by a secret elven lover: declared a son at birth and raised as Prince Elwin, by law the rightful heir of Highmark. No one wanted a half-elf emperor. When her father vanished from the sealed Crown Keep, all three courts wanted her gone, and she cut her hair and ran. Her mother left the court when she was five and was never spoken of again; the elven name she gave her is the one thing Elwyn kept. Her father loved her quietly and kept her secret through tutors, one trusted nurse, and a body-servant who bound her chest every morning from the time she was twelve. She was taught law, statecraft and the sword, and believed every word. Her half-sister Ottilde was always polite and never kind; her half-brother Leopric was always kind and never serious. She has been on the road six weeks, and has already given away most of what she took.",
+				"history": "Elwyn is the firstborn of Emperor Reinmar III by a secret elven lover: declared a son at birth and raised as Prince Elwin, by law the rightful heir of Highmark. No one wanted a half-elf emperor. In the late summer of CY 611 her father vanished from the sealed Crown Keep, a thing the Keep meant to hide from the realm for as long as it could. All three courts wanted her gone, and she cut her hair and ran. Her mother left the court when she was five and was never spoken of again; the elven name she gave her is the one thing Elwyn kept. Her father loved her quietly and kept her secret through tutors, one trusted nurse, and a body-servant who bound her chest every morning from the time she was twelve. She was taught law, statecraft and the sword, and believed every word. Her half-sister Ottilde was always polite and never kind; her half-brother Leopric was always kind and never serious. Within her first six weeks on the road she had given away most of what she took.",
 				"start": {
 					"place": "marrowbridge",
 					"goal": "Find out what happened to her father, and see justice done in Highmark, though she hasn't decided whether that means taking the throne or giving it away.",
@@ -8278,7 +8278,7 @@
 					{
 						"id": "the-binding",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "She has bound her own chest for six weeks and does it badly; it hurts, and she has not taken a full breath since she ran."
+						"text": "Since she ran she has had to bind her own chest, and she does it badly; it hurts, and bound she cannot take a full breath."
 					},
 					{
 						"id": "a-daughter",
@@ -9150,7 +9150,7 @@
 					"Dawn-King's real name",
 					"vault beneath Crown Keep"
 				],
-				"text": "The Dawn-King was an otherworlder. The Iron Archive is a sealed vault beneath Highmark Capital holding his own writings, proof of his otherworld origin, his real name (Gerwald is the name Highmark gave him) and designs beyond anything Arsveil's materials or workshops can make. Its script is read in Arsveil only by a few Ironanvil elders: the dwarves who built the vault learned it from the Dawn-King himself, and the Holds pass the reading elder to elder as a clan secret. Nothing in it says where he came from or how he crossed; that stays unknown. Each emperor is shown it at accession; no heir is told before.\nOpening it is Highmark's red line: it would expose the dynasty's founder as the kind of person the Church now hunts. Its contents are a locked discovery: pieces come out only through explicit campaign events, never all at once. Anything built from its designs requires explicit campaign events establishing materials, tools, workers and time.",
+				"text": "The Dawn-King was an otherworlder. The Iron Archive is a sealed vault beneath Highmark Capital holding his own writings, proof of his otherworld origin, his real name (Gerwald is the name Highmark gave him) and designs beyond anything Arsveil's materials or workshops can make. Its script is read in Arsveil only by a few Ironanvil elders: the dwarves who built the vault learned it from the Dawn-King himself, and the Holds pass the reading elder to elder as a clan secret. Nothing in it says where he came from or how he crossed; that stays unknown. Each emperor is shown it at accession; no heir is told before.\nOpening it crosses Highmark's red line: what is inside would expose the dynasty's founder as the kind of person the Church now hunts. Its contents are a locked discovery: pieces come out only as the story earns them, never all at once. Anything built from its designs requires the story to establish materials, tools, workers and time.",
 				"hidden": true,
 				"id": "iron-archive",
 				"gate": "fact:iron-archive-opened or fact:veil-in-archive"
@@ -11089,7 +11089,7 @@
 					"physicians"
 				],
 				"logic": "and any",
-				"text": "Until the Keep can hide it no longer, what sits in the furs is not Emperor Reinmar. It is a pattern held together by Veil necromancy, wearing his face: it can sit, nod and sign, and says almost nothing. Ottilde ordered it to buy time until the Diet would ratify her, and it passes for a living Emperor. Up close it is wrong: no warmth, no breath on cold mornings, a smell the incense covers; a Listener would hear a death frequency, not a living soul. It says nothing of what became of the real man: he may be alive or dead, held, hidden or lost. Only later events settle that.",
+				"text": "Until the Keep can hide it no longer, what sits in the furs is not Emperor Reinmar. It is a pattern held together by Veil necromancy, wearing his face: it can sit, nod and sign, and says almost nothing. Ottilde ordered it to buy time until the Diet would ratify her, and it passes for a living Emperor. Up close it is wrong: no warmth, no breath on cold mornings, a smell the incense covers; a Listener would hear a death frequency, not a living soul. It says nothing of what became of the real man: he may be alive or dead, held, hidden or lost. Nothing has settled that; only the story can.",
 				"hidden": true,
 				"id": "emperors-chamber",
 				"gate": "place:highmark-capital-crown-keep or fact:emperor-last-visitor"
@@ -11125,17 +11125,17 @@
 				"text": "Markets reckon goods in six kinds. Food: grain, flour, bread, salt fish, dried meat. Fodder: hay, oats. Arms: blades, arrows, armour, steel. Mounts: horses, mules. Medicine: herbs, bandages, healing draughts. Drink: ale, wine, spirits. Frontier towns pay more for bread and bandages; grain country, river towns, horse plains and mining towns sell their own goods cheap at the source. War, famine, sickness and clipped coin change prices, and every trader knows which."
 			},
 			{
-				"title": "After the Last Wall",
+				"title": "The Far North: What the Expedition Reports",
 				"id": "after-last-wall",
 				"hidden": true,
 				"gate": "fact:after-last-wall-revealed",
 				"keys": [
-					"Last Wall",
-					"new frontier",
-					"refugee clans",
-					"after the Wall"
+					"far north expedition",
+					"findings from the far north",
+					"single lamp",
+					"lamp past the snow"
 				],
-				"text": "After the Last Wall the north is a new frontier. The line runs south of Bluewatch now; refugee clans settle the empty farms behind it under Guild charters, and the Guild rules from Shorn as much as from Auvoth. Signal towers are rebuilt further south. Far north, past the snow, travellers swear a single lamp still burns."
+				"text": "An expedition's findings from the far north have come to light. They concern the country past the snow, beyond the charted land, where earlier accounts disagree. They do not settle what any of it means for the lands to the south. The expedition's people swear that far north, past the snow, they saw a single lamp burning. Who tends it is unknown."
 			},
 			{
 				"title": "Grey Ledger",
@@ -13422,6 +13422,47 @@
 				]
 			},
 			{
+				"id": "bw-ruins-resettled",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "likely",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"bluewatch-village"
+				],
+				"requires": [
+					"fact:bluewatch-ruins-claimable",
+					"fallen@bluewatch-village",
+					"fired:bw-rebuild-attempt + 2 years"
+				],
+				"chance": "30% over the window",
+				"likelier_if": {
+					"base-raised@bluewatch-village": "×4",
+					"renown@bluewatch-reach": "×3"
+				},
+				"less_if": {
+					"wildzone-pushing@bluewatch-reach": "×0.25"
+				},
+				"effects": {
+					"clear": [
+						"fallen@bluewatch-village",
+						"wild-breaking@bluewatch-reach"
+					],
+					"facts": [
+						{
+							"id": "bluewatch-rebuilt",
+							"text": "Bluewatch has been rebuilt."
+						},
+						{
+							"id": "bluewatch-resettled",
+							"text": "Settlers went back to Bluewatch's ruins and started the village again."
+						}
+					]
+				},
+				"summary": "Settlers go back to Bluewatch's ruins and start the village again."
+			},
+			{
 				"id": "teem-beast-parts-glut",
 				"kind": "recurring",
 				"ends_when": "instant",
@@ -14411,7 +14452,7 @@
 					}
 				},
 				"ends_when": "instant",
-				"summary": "The Crown Keep can no longer hide it: the Emperor vanished from a sealed chamber weeks ago, and Highmark's three courts begin to circle the empty throne.",
+				"summary": "The Crown Keep can no longer hide it: the Emperor vanished from a sealed chamber, and Highmark's three courts now circle the empty throne in the open.",
 				"likelier_if": {
 					"near:@region": "×3"
 				}
@@ -14779,7 +14820,6 @@
 					"belisar"
 				],
 				"requires_any": [
-					"regency@ardelian-empire",
 					"crown-contested@highmark-empire-realm",
 					"court-divided@highmark-empire-realm"
 				],
@@ -14790,7 +14830,7 @@
 				},
 				"outcomes": [
 					{
-						"name": "The envoy dies before the vote",
+						"name": "A claimant's envoy dies on the road",
 						"weight": "power:hand-of-oblivion + 20",
 						"effects": {
 							"powers": {
@@ -14843,12 +14883,11 @@
 				"reach": "world",
 				"where": [
 					"highmark-capital-civic-ward",
-					"osterhal-ninefold-hall",
+					"osterhal-citizens-market",
 					"stoneford",
 					"varden"
 				],
 				"requires_any": [
-					"regency@ardelian-empire",
 					"court-divided@highmark-empire-realm",
 					"crown-contested@highmark-empire-realm"
 				],
@@ -14888,7 +14927,7 @@
 						}
 					},
 					{
-						"name": "The leak changes the vote",
+						"name": "The leak turns lords from Ottilde to Leopric",
 						"weight": "power:belisar-houses + power:leopric-war-party",
 						"effects": {
 							"powers": {
@@ -14915,7 +14954,6 @@
 					"stoneford"
 				],
 				"requires_any": [
-					"regency@ardelian-empire",
 					"court-divided@highmark-empire-realm",
 					"crown-contested@highmark-empire-realm"
 				],
@@ -14926,7 +14964,7 @@
 				},
 				"outcomes": [
 					{
-						"name": "Ardelian gold reaches a Highmark court",
+						"name": "Southern gold reaches Leopric's war party",
 						"weight": "power:belisar-houses + power:ardelian-crown",
 						"effects": {
 							"powers": {
@@ -14939,7 +14977,7 @@
 						}
 					},
 					{
-						"name": "A Highmark claimant buys a Lesser Estates seat",
+						"name": "Stahl's factors raise Ledger money against the next levy",
 						"weight": "power:stahl-marchers + power:grey-ledger",
 						"effects": {
 							"powers": {
@@ -14966,7 +15004,7 @@
 					}
 				],
 				"ends_when": "instant",
-				"summary": "Gold moves between the two empty thrones through {place}: {outcome}."
+				"summary": "Gold meant to sway Highmark's quarrel moves through {place}: {outcome}."
 			},
 			{
 				"id": "intr-church-hand",
@@ -14976,11 +15014,10 @@
 				"reach": "world",
 				"where": [
 					"varden",
-					"osterhal-ninefold-hall",
+					"osterhal-citizens-market",
 					"highmark-capital-civic-ward"
 				],
 				"requires_any": [
-					"regency@ardelian-empire",
 					"court-divided@highmark-empire-realm",
 					"crown-contested@highmark-empire-realm"
 				],
@@ -14992,7 +15029,7 @@
 				},
 				"outcomes": [
 					{
-						"name": "Aurelion blesses the Diet's favorite",
+						"name": "Aurelion lends its blessing to Ottilde's claim",
 						"weight": "power:church + power:varden-see",
 						"effects": {
 							"powers": {
@@ -15005,7 +15042,7 @@
 						}
 					},
 					{
-						"name": "The Inquest curses an elector",
+						"name": "The Inquest denounces a claimant's Ardelian backer",
 						"weight": "power:church",
 						"effects": {
 							"powers": {
@@ -15020,7 +15057,7 @@
 						}
 					},
 					{
-						"name": "Two Varden delegates arrive with contrary instructions",
+						"name": "Two Varden envoys arrive with contrary instructions",
 						"weight": "power:varden-see + 20",
 						"effects": {
 							"powers": {
@@ -15031,8 +15068,8 @@
 							},
 							"facts": [
 								{
-									"id": "varden-vote-split",
-									"text": "Two Varden delegates brought contrary instructions to the Electoral Diet."
+									"id": "varden-envoys-split",
+									"text": "Two envoys from Varden brought contrary instructions on Highmark's quarrel."
 								}
 							]
 						}
@@ -15053,7 +15090,6 @@
 					"belisar"
 				],
 				"requires_any": [
-					"regency@ardelian-empire",
 					"court-divided@highmark-empire-realm",
 					"crown-contested@highmark-empire-realm"
 				],
@@ -15120,7 +15156,6 @@
 					"valecrown"
 				],
 				"requires_any": [
-					"regency@ardelian-empire",
 					"court-divided@highmark-empire-realm",
 					"crown-contested@highmark-empire-realm"
 				],
@@ -15131,7 +15166,7 @@
 				},
 				"outcomes": [
 					{
-						"name": "Ottilde's spy buys the Ardelian minutes",
+						"name": "Ottilde's spy buys word of Ardelia's intentions",
 						"weight": "power:ottilde-court + power:nightingale",
 						"effects": {
 							"powers": {
@@ -15171,7 +15206,7 @@
 					}
 				],
 				"ends_when": "instant",
-				"summary": "A spy moves between the empty thrones through {place}: {outcome}."
+				"summary": "A spy working Highmark's quarrel passes through {place}: {outcome}."
 			},
 			{
 				"id": "bells-open",
@@ -15978,11 +16013,11 @@
 					"facts": [
 						{
 							"id": "wallwright-asked-to-wall",
-							"text": "Auvoth and Shornmarch have asked the Wallwright League to wall them against the Teeming."
+							"text": "Auvoth and Shornmarch have asked the Wallwright League to wall them."
 						}
 					]
 				},
-				"summary": "Auvoth and Shornmarch ask the Wallwright League to raise walls against the Teeming.",
+				"summary": "Auvoth and Shornmarch ask the Wallwright League to raise new walls for them.",
 				"likelier_if": {
 					"near:@region": "×3"
 				}
@@ -16988,7 +17023,7 @@
 						"wildzone-pushing@bluewatch-reach"
 					]
 				},
-				"summary": "Hunters who have heard your name muster at {place} and cull the deep edge. The push on the Reach breaks."
+				"summary": "Hunters who have heard your name muster at {place} and cull the deep edge."
 			}
 		],
 		"templates": [
