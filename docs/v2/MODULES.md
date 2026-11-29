@@ -636,6 +636,17 @@ These settle questions agents raised; the host changes they need are made at int
     wears …; condition …`, and Story Director's Status card has a row under the label. Without one: no Rank anywhere (the grammar line, the
     answer, the tail and Home leave it out), `~ you rank:` leaves the rank part out with the Problem "This story has no rank…" (the line's wearing and condition still apply; a line with the rank alone is refused), and `scene.you`
     refuses a `rank`; a value already stored is kept and comes back when a pack gives a Rank again. Ersveil declares "Guild rank".
+    **Lasting body and age** (rule mark `youBody`; a reply without it leaves both labels unused). `body:` is a lasting description of the
+    reader's character's body (build, height, face, scars; at most 300 characters), apart from `outfit` and `look`: a move never clears it,
+    another one replaces it, an empty one clears it (`scene.you` takes `body` too). `age: 12` (a whole number of years) on a clock with a full
+    date keeps the birth date (`scene.you.born = [{ year, month, day, said }]`): the story date counted back that many years (the date it was said
+    stands for the birthday; 29 February becomes 28 February in a year without it). "12 years old", "12-year-old", "12 y/o" and "aged 12"
+    are read too; over 999 is refused. Only the first stated age sets the date; the same age later stores it again (so it stays when the
+    first reply is deleted), another one is a Problem, and with no date yet
+    nothing is kept (a Problem). To correct it, edit that reply's line and Re-read it. The tail line leads with `age 13` (worked out from
+    the clock each time) and says `body …`. Query **`scene.age`** `({ minutes? })` → `{ born, age, stage }` (child under 13, young teen 13-15,
+    teen 16-17, adult from 18, elder from 60) or null (no stated age, no date, or a date before the birth). The two clauses end the `~ you`
+    grammar line in chats whose first reply has the mark.
 127. **Text size** (Settings → Look, after Font): Normal, 110% or 120% (host setting `textSize`, stored as `'100'`, `'110'`, `'120'`;
     default Normal). It makes Story Suite's own text bigger: the Game view's content, the cards under replies, Story Suite's dialogs
     and the settings window; the window frames keep their size and the content reflows. SillyTavern's own chat text is not touched.

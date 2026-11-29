@@ -13,6 +13,7 @@
 // And for the new rule marks `foeBandsFine` and `downtimeXp`.
 // And for the new rule marks `companionGear` and `companionMatch`.
 // And for the new rule mark `ageAnchor`.
+// And for the new rule marks `prologueStart` and `youBody` (state hashes; the `~ you` grammar line also gained its two body and age clauses).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

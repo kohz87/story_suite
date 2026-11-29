@@ -16,6 +16,7 @@ import { CALENDAR_NAMES, CLOCK, calendarNamesCommand, calendarNamesHook, clockCo
 import { DEFAULT_COOLDOWN, FEATURE as INITIATIVE_FEATURE, INITIATIVE, INITIATIVE_STATIC, MAX_COOLDOWN, initiativeCommand, initiativeHook } from './initiative.js';
 import { DEFAULT_ELSEWHERE, MAX_ELSEWHERE } from './scene.js';
 import { PRESET_CHOICES, settingsDefaults } from './time.js';
+import { MAX_PROLOGUE_YEARS } from './time-parts/limits.js';
 import { THREADS_FEATURE, ownedKind } from './threads.js';
 
 // A kind Story Director alone words otherwise (GRAMMAR_ALONE) gets its grammar from the module set. The agenda,
@@ -91,6 +92,8 @@ export const part = {
                     week: { type: 'text', label: 'Weekdays (comma separated; empty for none)' },
                 },
             },
+            // Read once, when a new chat's clock is set from the world's start date (seed.js).
+            prologueYears: { type: 'int', label: 'Start the story N years before the world\'s start date', help: 'For a new chat in a world with a start date: its clock begins on the same month and day this many years earlier (0: on the date). The world\'s start conditions arrive when the story reaches the date. Chats already begun do not move. To skip years at once, raise Longest time jump.', min: 0, max: MAX_PROLOGUE_YEARS },
             dormantReplies: { type: 'int', label: 'Quiet after replies', min: 1, max: 500 },
             dormantDays: { type: 'int', label: 'Quiet after story days', min: 1, max: 3650 },
             dueSoonDays: { type: 'int', label: 'Due soon within days', min: 0, max: 365 },

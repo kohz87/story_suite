@@ -649,7 +649,7 @@ One hidden block at the end of the reply:
   changes, not every reply.
 * **`~ you wearing: oilskin coat, boots | condition: tired and cold`** (Story Block's `story-block.you`, "Your look", on; MODULES
   §F126): what {{user}} has on and how they are, and, only in a story with a pack that gives one (`content.you.rank`), a
-  `rank: F-rank, Adventurer Guild` part; each at most 120 characters, any part alone, an empty one clears it; kept in the scene (§7), descriptive only. Its grammar line asks for it only when one of them changes.
+  `rank: F-rank, Adventurer Guild` part; each at most 120 characters, any part alone, an empty one clears it; kept in the scene (§7), descriptive only. `body:` (lasting, at most 300) and `age:` (the first one fixes the birth date on the story calendar) are parts too (MODULES §F126). Its grammar line asks for it only when one of them changes.
 * **`+ mount Name | kind: horse | count: 1 | pace: 35 | where: ridden by Wessel`**, `~ mount Name | condition: lame |
   where: stabled at the Stray Oar`, `- mount Name` (Story Block's `story-block.mounts`, on; §7): the party's
   horses, mules and carts, which set how fast it travels. One grammar line. `- mount Name` for a mount the party does not have

@@ -30,8 +30,12 @@ export function trace(ws, id, kind, line, from, day, by) {
     if (from) ws.journal.push({ day, text: `Rumour in ${from}: ${line}`, by, rumour: true, place: from });
 }
 
+// A prologue chat's person not born yet on `day` takes no part in the world's dated events: no move, death, Journal line or rumour. One already met is in the story.
+const notBorn = (ws, id, day) => !ws.met.has(id) && ws.unborn?.(id, day) === true;
+
 /** Displace `id` to `to` for `by` (the record, the trace, the move for the host). `move`: { until, routine?, title }. */
 export function displace(ws, person, to, move, day, by) {
+    if (notBorn(ws, person.id, day)) return;
     const row = { ...(ws.cast[person.id] ?? {}) };
     const from = shownAt(ws, person.id);
     row.displaced = { to, by, until: move.until, since: day, ...(move.routine ? { routine: move.routine } : {}) };
@@ -114,6 +118,7 @@ export function applyCast(ws, entries, source, day) {
         const person = ws.people.get(entry?.who);
         if (!person) { unread(`The event "${source.id}" names "${entry?.who}", who is not in this world's cast.`); continue; }
         if (ws.cast[person.id]?.died !== undefined || ws.cast[person.id]?.dying) continue;
+        if (notBorn(ws, person.id, day)) { skip(ws, person, source, day, 'not born yet'); continue; }
         if (entry.died === true) { die(ws, person, entry, source, day); continue; }
         const location = text(entry.location);
         const from = text(entry.from);

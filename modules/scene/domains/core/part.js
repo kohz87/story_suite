@@ -15,10 +15,16 @@ import { CORE_FEATURE } from '../../../../core/features.js';
 import { rpgLib } from '../../../rpg/rpg-lazy.js';
 import { CORE_BUDGET, CORE_SETTINGS, CORE_STATIC, GEAR_ITEM_GRAMMAR } from './constants.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
+import { unbornAmong } from '../../unborn.js';
 
 // The Rank's label for the tail: asked through the view's query (null while no pack gives one).
 function youRankLabel(view) {
     try { return view.query('packs.youRank')?.label ?? ''; } catch { return ''; }
+}
+
+// {{user}}'s age on the story clock, or null (no stated age, no date, or the feature off).
+function youAge(view) {
+    try { return view.query('scene.age')?.age ?? null; } catch { return null; }
 }
 
 // After the item line (and its gear words): supplies are used up as the story goes.
@@ -84,7 +90,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             place: kind(CORE_KINDS.place.grammar, (ctx, line) => capturePlace(ctx, line)),
             present: kind(CORE_KINDS.present.grammar, (ctx, line) => capturePresent(ctx, line)),
             weather: { ...kind(CORE_KINDS.weather.grammar, (ctx, line) => captureWeather(ctx, line)), feature: CORE_FEATURE.weather },
-            you: { ...kind(() => youGrammar(env.youRank()?.label ?? '', env.gearOn()), (ctx, line) => captureYou(ctx, line)), feature: CORE_FEATURE.you },
+            you: { ...kind(hint => youGrammar(env.youRank()?.label ?? '', env.gearOn(), hint?.view?.rule?.('youBody') ?? true), (ctx, line) => captureYou(ctx, line)), feature: CORE_FEATURE.you },
             mount: { ...kind(CORE_KINDS.mount.grammar, (ctx, line) => captureMount(ctx, line)), feature: MOUNTS_FEATURE },
             loot: { ...kind(CORE_KINDS.loot.grammar, (ctx, line) => captureLoot(ctx, line, env)), feature: FEATURE.loot },
         },
@@ -95,13 +101,16 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             tail(view) {
                 const chars = CORE_BUDGET * 4;
                 const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args), view?.state?.domains?.party ?? null)) : null;
-                const scene = [...sceneTail(view?.state, { weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), gear: gearOn(view) }), ...(mounts ? [mounts] : [])];
+                const hidden = unbornAmong((name, args) => view.query(name, args), view?.state?.domains?.scene?.present ?? []);
+                const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), gear: gearOn(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null }), ...(mounts ? [mounts] : [])];
                 // The encumbered condition, when the carry module reports it (one short line).
                 // Asked through the query, which a host with Features answers with null while it is off.
                 let found = null;
                 try { found = featureOn(view, FEATURE.encumbrance) ? view.query('inventory.encumbrance') : null; } catch { found = null; }
                 const heavy = encumbranceTail(found);
-                const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0);
+                // The lasting body is not taken from the items' guaranteed share: it stays for the whole chat (the optional lines give way to it first).
+                const body = featureOn(view, CORE_FEATURE.you) ? view?.state?.domains?.scene?.you?.body : '';
+                const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0) - (body ? `body ${body}; `.length : 0);
                 const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, gear: gearOn(view), days: storyDaysPassed(view) });
                 return { lines: [...scene, ...inventory.lines, ...heavy], optional: inventory.optional };
             },

@@ -9,6 +9,33 @@ import { recordAnchor } from './anchors.js';
 
 const DAY = 1440;
 const list = value => (Array.isArray(value) ? value : []);
+// A prologue chat (one that was before the world's start date when its first world step ran; `holdUntil` is that date's story day) gets the state as of that date: while the
+// day is not reached it is kept as `held`; the first stepped day that reaches it applies it dated on the start date, however far past it that day is, so durations count
+// from the start date. The `start` anchor is that date from then on.
+
+function applyAsOf(ws, start, at) {
+    const day = ws.day;
+    ws.day = at;
+    ws.startDay = at;
+    applyStartWorld(ws, start, at);
+    ws.day = day;
+}
+
+/** On a chat's first step on `day`: apply `start` now; in a prologue chat (`holdUntil`) apply it as of that day, or keep it for it (`ws.held`). */
+export function beginStartWorld(ws, start, day, holdUntil = null) {
+    if (!Number.isInteger(holdUntil)) applyStartWorld(ws, start, day);
+    else if (day < holdUntil) ws.held = holdUntil;
+    else applyAsOf(ws, start, holdUntil);
+}
+
+/** On a stepped `day`: apply a held start state once the day reaches it. */
+export function releaseStartWorld(ws, start, day) {
+    if (!Number.isInteger(ws.held) || day < ws.held) return;
+    const at = ws.held;
+    ws.held = null;
+    applyAsOf(ws, start, at);
+}
+
 // A note about the pack's own start entry quotes it: Problems only.
 const unread = (ws, text) => { ws.warnings.push(text); (ws.card ??= {})[text] = ''; };
 

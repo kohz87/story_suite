@@ -227,7 +227,8 @@ export function createReplayBlocks(s, deps) {
         if (broken) return { kept: true, why: broken };
         // A decision whose guard still holds (the story before it is as it was) stays as it was: what the owner would pick
         // now may differ (scoring inputs changed), and a story that did not change must not rewrite a throne already told.
-        if (span.guard?.predicate?.kind === 'events.decision') {
+        // (`predicate.whileHolds`: an owner that asks the same for any other guarded step.)
+        if (span.guard?.predicate?.kind === 'events.decision' || span.guard?.predicate?.whileHolds === true) {
             try { guardHolds(state, span, arr0(index)); return { kept: true, why: 'its decision still holds' }; } catch { /* the story before it changed: plan it again */ }
         }
         let planned = null;

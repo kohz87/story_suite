@@ -27,6 +27,7 @@ export const WORLD_KEYS = Object.freeze({
   'world.roadsWind': scale('atlas.map.roadFactor'),
   'world.waterAndAirSpeeds': choice('atlas.map.era', ['pre-modern', 'Old world'], ['modern', 'Modern']),
   'world.tempo': scale('chronicle.tempo'),
+  'world.startYearsBefore': num('tracker.prologueYears'),
   'world.longestTimeJump': num('tracker.maxJump'),
   'world.whileAwayRecapAfterAJump': num('time.recapHours'),
   'world.deadlinesSlipOrLapseAsTi': flag('time.lapses'),

@@ -26,6 +26,8 @@ import { calendarFrom, dateText } from '../queries-parts/clock.js';
 import { mirrorCast, tickInputs } from './cast-tie.js';
 import { partyRegionOf, seatRegionOf } from './party-region.js';
 import { unheldFacts } from './holding-facts.js';
+import { startGuard } from './prologue.js';
+import { unbornOnDay } from '../../../cast/cast/entries-parts/born.js';
 
 export const DAILY = 'chronicle.world.daily';
 const DAY = 1440;
@@ -86,10 +88,14 @@ function daily(ctx, payload = {}) {
     const chronicle = ctx.draft('chronicle');
     const state = slotValue(chronicle.daily);
     const today = Math.floor(now / DAY);
+    // A prologue chat's step is guarded and planned again when a delete or a Re-read moves the start date's crossing (prologue.js).
+    const prologue = Number.isInteger(payload?.holdUntil);
+    if (prologue) ctx.replayGuard(startGuard(ctx, chronicle.daily, now, payload.holdUntil));
+    const again = prologue ? { replan: true } : {};
     // A shrunk Re-read or a rewind can leave the last stepped day ahead of the clock: nothing is stepped again or undone.
     const kept = () => {
         const lost = lostOf(ctx, payload, []);
-        return { summary: lost.text, narrate: false, data: { days: 0, ...(lost.ids.length ? { lost: lost.ids } : {}) }, ...(lost.text ? { problem: lost.text } : {}) };
+        return { ...again, summary: lost.text, narrate: false, data: { days: 0, ...(lost.ids.length ? { lost: lost.ids } : {}) }, ...(lost.text ? { problem: lost.text } : {}) };
     };
     // A settle (open templates): the slots waiting for an answer that is stored now are applied, with no new day.
     const settling = payload?.settle === true && Array.isArray(state?.pending) && state.pending.length > 0;
@@ -104,7 +110,7 @@ function daily(ctx, payload = {}) {
     // Who is with You, where each pack person is and who has been met, from the cast store, the party and the scene (cast-tie.js).
     const cast = draftCast(ctx);
     const tie = tickInputs(ctx, cast, world.cast);
-    const out = runDays({ state, table: chronicle.conditions ?? {}, world, today, seed, tempo: tempoOf(typeof ctx.settings === 'function' ? ctx.settings() : ctx.settings), rev: revOf(ctx), longSkip, marks, met: tie.met, withYou: tie.withYou, positions: tie.positions, opens, settle: settling, calendar: ask(query, 'director.calendar', {}), partyRegion: partyRegionOf(query), seatRegion: seatRegionOf(query), unheld: unheldFacts(query) });
+    const out = runDays({ state, table: chronicle.conditions ?? {}, world, today, seed, tempo: tempoOf(typeof ctx.settings === 'function' ? ctx.settings() : ctx.settings), rev: revOf(ctx), longSkip, marks, met: tie.met, withYou: tie.withYou, positions: tie.positions, opens, settle: settling, calendar: ask(query, 'director.calendar', {}), partyRegion: partyRegionOf(query), seatRegion: seatRegionOf(query), unheld: unheldFacts(query), holdUntil: payload?.holdUntil, unborn: unbornOnDay(cast, world.cast, ask(query, 'director.calendar', {})) });
     if (!out) return kept();
     if (cast) mirrorCast(ctx, cast, out.report, tie.keys, now);
     writeConditions(ctx, chronicle, out.conditions);
@@ -121,7 +127,7 @@ function daily(ctx, payload = {}) {
     // The warnings go to Problems, on this reply (the one sink, spec §9 Warnings), as well as on its card.
     const lost = lostOf(ctx, payload, fired);
     const problem = [report.warnings.length ? `World: ${report.warnings.slice(0, 6).join(' ')}` : '', lost.text].filter(Boolean).join(' ') || undefined;
-    return { summary: [dailySummary(report, buildGeo(world)), lost.text].filter(Boolean).join(' '), narrate: false, data: { from: report.from, to: report.to, days: report.days, fired, warnings: report.warnings.slice(0, 20), ...(lost.ids.length ? { lost: lost.ids } : {}) }, ...(problem ? { problem } : {}) };
+    return { ...again, summary: [dailySummary(report, buildGeo(world)), lost.text].filter(Boolean).join(' '), narrate: false, data: { from: report.from, to: report.to, days: report.days, fired, warnings: report.warnings.slice(0, 20), ...(lost.ids.length ? { lost: lost.ids } : {}) }, ...(problem ? { problem } : {}) };
 }
 
 /** The command, tagged with the feature (Story Block refuses it while the switch is off) and internal (never from a click or the sdk). */

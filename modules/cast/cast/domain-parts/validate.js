@@ -56,6 +56,7 @@ export function validateCast(slice) {
     if (slice.meeting !== null && slice.meeting !== undefined && !(meeting && isInt(meeting.at) && isInt(meeting.rev) && Array.isArray(meeting.keys) && meeting.keys.length <= 4 && meeting.keys.every(key => typeof key === 'string' && key.length <= MAX_KEY))) {
         errors.push('cast.meeting is null or [{ at, keys, rev }].');
     }
-    for (const key of Object.keys(slice)) if (!['people', 'notes', 'day', 'meeting'].includes(key)) errors.push(`cast has an unknown field "${key}".`);
+    if (slice.prologue !== undefined && slice.prologue !== true) errors.push('cast.prologue is true or left out.');
+    for (const key of Object.keys(slice)) if (!['people', 'notes', 'day', 'meeting', 'prologue'].includes(key)) errors.push(`cast has an unknown field "${key}".`);
     return errors.slice(0, 10);
 }

@@ -118,7 +118,7 @@ test('the feature: on by default with its grammar line in a byte-identical stati
     assert.equal(host.features.list().find(feature => feature.id === YOU_FEATURE).label, 'Your look');
     const on = staticText(host);
     const line = on.split('\n').find(item => item.startsWith('~ you '));
-    assert.match(line, /^~ you rank: Guild rank \| wearing: what You has on \| condition: how You is \(only when one changes; each at most 120 characters\)$/, '{{user}} is the persona\'s name');
+    assert.match(line, /^~ you rank: Guild rank \| wearing: what You has on \| condition: how You is \(only when one changes; each at most 120 characters\); ~ you body: You's lasting build, .*; ~ you age: .*$/, '{{user}} is the persona\'s name');
     await host.send('We walk.', block('Rain.', ['~ you wearing: a coat']));
     await host.send('On.', block('Fog.', ['~ you condition: damp']));
     assert.equal(staticText(host), on, 'the same bytes reply to reply, whatever the look');

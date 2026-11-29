@@ -13,6 +13,7 @@ import { tickInputs } from '../world-daily/cast-tie.js';
 import { tempoOf } from '../world-daily/tempo.js';
 import { partyRegionOf, seatRegionOf } from '../world-daily/party-region.js';
 import { unheldFacts } from '../world-daily/holding-facts.js';
+import { unbornOnDay } from '../../../cast/cast/entries-parts/born.js';
 import { buildGeo } from '../../daily/geo.js';
 import { eventWords, townBind } from '../../daily/event-words.js';
 import { refLabel } from '../../daily/region-label.js';
@@ -40,7 +41,7 @@ export function rollCandidates(view, { all = false, settings = null } = {}) {
     const tie = tickInputs({ query }, view.state.domains.cast, world.cast);
     let dry = null;
     try {
-        dry = runDays({ state, table: chronicle.conditions ?? {}, world, today: day, seed: state.seed ?? (isWorldSeed(chronicle.worldSeed) ? chronicle.worldSeed : ''), marks, opens: marks.open, tempo: tempoOf(settings), calendar: askQuery(query, 'director.calendar', {}), met: tie.met, withYou: tie.withYou, positions: tie.positions, partyRegion: partyRegionOf(query, view.state), seatRegion: seatRegionOf(query), unheld: unheldFacts(query) });
+        dry = runDays({ state, table: chronicle.conditions ?? {}, world, today: day, seed: state.seed ?? (isWorldSeed(chronicle.worldSeed) ? chronicle.worldSeed : ''), marks, opens: marks.open, tempo: tempoOf(settings), calendar: askQuery(query, 'director.calendar', {}), met: tie.met, withYou: tie.withYou, positions: tie.positions, partyRegion: partyRegionOf(query, view.state), seatRegion: seatRegionOf(query), unheld: unheldFacts(query), unborn: unbornOnDay(view.state.domains.cast, world.cast, askQuery(query, 'director.calendar', {})) });
     } catch { dry = null; }
     const rows = dry?.daily?.events;
     if (!rows) return null;

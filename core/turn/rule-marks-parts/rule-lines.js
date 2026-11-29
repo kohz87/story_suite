@@ -112,4 +112,11 @@ export const RULE_LINES = Object.freeze({
     // person's dossier, aged from the world's start (NPC State domain/age-anchor.js, meters/npc-lines-parts/cast-first.js). Static per chat: only a
     // reply's first live capture is marked, so an older reply stores on Re-read what it stored before.
     ageAnchor: () => false,
+    // A chat whose story clock is before the world's start date holds the world's start state (`start.world`) until the clock first reaches that date (world/daily/start-world.js),
+    // and a pack cast person with a birth year is held back until born (cast/entries-parts/born.js). Static per chat, read with `view.rule` (persist chatMarked): an old chat keeps
+    // its start state from the first day and meets everyone.
+    prologueStart: () => false,
+    // `~ you body:` keeps a lasting body description and `~ you age:` the birth date it gives on the dated story clock (domains/scene/you-parts); an older reply leaves both
+    // labels unused on Re-read. Any you line counts. The two grammar lines follow the chat's first reply (persist chatMarked).
+    youBody: line => line?.kind === 'you',
 });
