@@ -1,0 +1,52 @@
+# Arsveil-Type0
+
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.0). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+
+To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven portraits and the game pack. Importing `pack.json` alone brings no pictures.
+
+## How it differs from Arsveil
+
+- **No dated plot.** Arsveil has 366 world events over about ten years; Type0 has 121. The great troubles that stay no longer come on set days. Each waits for the story: where you are, the season, how far the wild has grown, or another event. The later chapters of those troubles are gone, and so are the events from year six on.
+- **Local troubles wait for you.** One that belongs to a single town or site (the palisade vote at Bluewatch, the scratching under Auvoth) comes only while you are there and its other conditions hold, however long that takes. None of the Bluewatch village ones comes while the village is fallen.
+- **Wider troubles do not wait.** Most happen whether or not you are near, on a day nobody knows beforehand: many within the first two or three years, sooner where you are. Others wait for the state of the world, such as the season or how far the wild has grown. Three discoveries (in Highmark, near the Startrace Tower and in the far north) are the exception: each waits until you go there.
+- **The wild moves both ways.** It grows while the wildzone pushes on Bluewatch Reach, and in spring, summer and autumn when too few hunters work the deep edge, faster while you are away from the Reach and its neighbours; hard winters thin it. Once your name is known in Bluewatch Reach, hunters muster to cull it each season, wherever you are, until the story drops that renown.
+- **Bluewatch can still fall**, but only if the wild grows far past where it starts. The northern families arrive first, as a warning, at least 30 days ahead. The Fall can then come while the wild is pushing on the Reach, whether you are there or not. A neglected frontier can lose Bluewatch within three years, though often it does not; a defended one holds.
+- **The ruins are not forever.** If the rebuilding fails and the ruins are left to the wild, settlers can go back from two years after that. It comes on a day nobody knows beforehand: much sooner if you keep a base at Bluewatch Village or your name is known in the Reach, and slower while the wild is pushing there. It lifts both the fallen village and the breaking wild.
+- **A yearly round.** The Thinning comes back to Bluewatch Village each autumn, with fairs there in midwinter and spring (none while the village is fallen). One distant war opens in the south in the first year. Most other background happenings are Arsveil's.
+- **Play can be closed again.** The templates that end a war crown, a regency, a siege, pressed slaves, refugees, raiders or a long festival work from the start, not only from CY 615.
+- **Nasai starts at Bluewatch Village.**
+
+A new story begins as in Arsveil: the Adventurer Guild office in Bluewatch Village, 1 October CY 611.
+
+## What your deeds can start
+
+The narrator can note these on its world line, only for what happens in the story, and each stays until the story clears it. More happenings can then follow.
+
+| Condition | Where | Means |
+|---|---|---|
+| `renown` | region | your name is known there (it also rallies hunters in Bluewatch Reach) |
+| `wealth-talk` | region | word is going round that you have money |
+| `ledger-crossed`, `church-crossed`, `reedmen-crossed` | region | you have openly crossed the Grey Ledger, the Church or the Reedmen there |
+| `base-raised` | place | you keep a base there that is meant to last |
+| `great-work` | place | a months-long work of yours is under way there |
+| `ward-in-care` | place | someone you are raising lives there |
+
+With Your Holding on, founding a holding and claiming a seat bring their own visitors later.
+
+The pack's lore also tells the narrator when to set and clear each of these.
+
+## What the lore adds
+
+- Each of the 38 powers has what it wants, what it does about it and what would make it notice your party.
+- The narrator is told that the world has no set plot, and has a short guide to foe kinds.
+- Four lore briefs (a twin, an egg, a foundling, a bonded beast) are seeds the narrator invents from once, when the story brings them up.
+
+## Settings to use
+
+| Setting | What to set |
+|---|---|
+| World events | **On.** It is off until you turn it on, and a character card cannot turn it on. |
+| Your Holding | Turn it on when you start building a company, fief or house (see [questions and answers](../FAQ.md)). |
+| Longest time jump (Calendar) | 90 days for everyday play; 365 for a campaign with long skips. It limits how far one reply can move the date. |
+
+On the skipped days of a long jump the world does not know where you are, so a happening that waits for you to be somewhere can only come on the day the jump ends, and nearness does not raise any odds on the days before it. Several jumps of 30 to 90 days read better than one of a year.

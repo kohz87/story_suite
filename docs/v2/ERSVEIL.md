@@ -1,5 +1,7 @@
 # Playing v2 in Ersveil
 
+For Arsveil's sandbox version, made for long play with time skips, see [Arsveil-Type0](ARSVEIL-TYPE0.md).
+
 Ersveil is a world of two format 4 packs:
 
 * the **world pack** `ersveil` 4.0.0 ([`examples/packs/ersveil/pack.json`](../../examples/packs/ersveil/pack.json)): the lore, 320 places, 352 routes, 103 world events, 31 people (12 of them companions with portraits) and the start;
