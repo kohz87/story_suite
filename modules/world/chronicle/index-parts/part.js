@@ -20,6 +20,7 @@ import { anchorsQuery } from '../world-daily/anchors-query.js';
 import { dailyAfterCapture } from '../world-daily/hook.js';
 import { openAfterReceive } from '../world-daily/open-store.js';
 import { WORLD_SEED, worldSeedCommand } from '../world-daily/seed.js';
+import { startReplayGuard } from '../world-daily/prologue.js';
 import { OPEN, openCommand } from '../world-daily/open-store.js';
 import { JUDGED, judgedCommand } from '../world-judge/judged.js';
 import { initialChronicle, validateChronicle } from '../domain.js';
@@ -98,7 +99,7 @@ export const part = {
     },
     // afterCapture: the world's clock fallback and daily step; afterReceive: the open templates' asking ahead from the stepped state
     // (switch story-director.world-events; nothing while it is off).
-    hooks: { beforeGenerate, afterCapture: dailyAfterCapture, afterReceive: openAfterReceive },
+    hooks: { beforeGenerate, afterCapture: dailyAfterCapture, afterReceive: openAfterReceive, replayGuard: startReplayGuard },
     settings: {
         section: 'Chronicle',
         defaults: { ...DIGEST_DEFAULTS, tempo: '1', judge: false },

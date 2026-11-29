@@ -4,7 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
-- Prologue groundwork: a new chat whose clock starts before the world's date waits for the world's opening troubles and unborn cast. The screen cannot set the clock back yet.
+- Prologue: before a new chat, set Settings › World and time › “Start the story N years before the world's start date”; the world's opening troubles wait for that date, and people appear once born.
 - You: new chats keep your character's lasting body, and your age once the story states it; the age moves with the story clock.
 - Text RPG: with Gear on, a companion from a world pack now joins already wearing their own signature gear.
 - Text RPG: a companion's roll now counts a shared word with a strength or ability (not only the exact phrase), plus 1 for every 10 levels.

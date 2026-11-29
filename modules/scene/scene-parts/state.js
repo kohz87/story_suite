@@ -60,7 +60,8 @@ export function validateScene(slice) {
             }
             // The birth date the first stated age gave (you-parts/age.js).
             const born = slice.you.born;
-            if (born !== undefined && !(isPlainObject(born) && [born.year, born.month, born.day].every(Number.isSafeInteger) && born.month >= 1 && born.day >= 1)) errors.push('Your birth date is not { year, month, day }.');
+            const date = Array.isArray(born) && born.length === 1 ? born[0] : null;
+            if (born !== undefined && !(isPlainObject(date) && [date.year, date.month, date.day, date.said].every(Number.isSafeInteger) && date.month >= 1 && date.day >= 1)) errors.push('Your birth date is not [{ year, month, day, said }].');
         }
     }
     return errors;

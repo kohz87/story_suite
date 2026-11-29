@@ -6,6 +6,7 @@ import { cleanName } from './names.js';
 import { foldKey } from '../../core/text.js';
 import { MAX_NAME, MAX_PRESENT } from './constants.js';
 import { companions } from './present.js';
+import { unbornAmong, unbornProblem } from './unborn.js';
 import { clearLook } from './you-look.js';
 import { knownPlace, knownPlaces } from './place-known.js';
 import { told } from './shared.js';
@@ -47,7 +48,11 @@ export function setPlace(ctx, { name, kind, region, with: along }, { keepPresent
     const placeName = inside?.name ?? written;
     if (inside) given.kind = inside.kind;
     const moved = placeName.toLowerCase() !== scene.place.name.toLowerCase();
-    const came = companions(ctx, along).filter(person => !keepPresent || !departed.includes(person.toLowerCase()));
+    const named = companions(ctx, along).filter(person => !keepPresent || !departed.includes(person.toLowerCase()));
+    // Someone not born yet does not come along (unborn.js).
+    const isUnborn = unbornAmong((query, args) => ctx.query(query, args), named.filter(person => !scene.present.includes(person)));
+    const unborn = named.filter(isUnborn);
+    const came = named.filter(person => !unborn.includes(person));
     // A move leaves the passing look behind (only a reply marked `youLook`: an older one keeps its look on Re-read).
     if (moved && scene.you && ctx.carrier?.rules?.includes('youLook')) scene.you = clearLook(scene.you);
     // Whoever comes along is added once: replayed after a reply that took them out was deleted, the add is passed over.
@@ -77,6 +82,7 @@ export function setPlace(ctx, { name, kind, region, with: along }, { keepPresent
     const filedIn = inside?.town ? ` (filed inside ${inside.town} as a ${inside.kind})` : '';
     const fromTheMap = filled.length ? ` (${filled.map(what => (filled.length > 1 ? '' : `${what} `) + scene.place[what]).join(', ')}, from the map)` : '';
     return {
+        ...(unborn.length ? { problem: unbornProblem(unborn) } : {}),
         summary: moved ? `The scene moves to ${placeName}${fromTheMap}${filedIn}${withWho}.` : `${placeName} is described anew${inside?.replaced ? filedIn : ''}.`,
         data: { ...scene.place, moved, present: [...scene.present], left },
         narrate: told(ctx),

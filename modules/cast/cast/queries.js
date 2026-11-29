@@ -8,6 +8,7 @@
 //   `entry` is the pack's full entry for the person, present only when their pack is enabled now. Frozen copies. `null` while the
 //   feature is off.
 // - `director.cast.counts` → `{ met, total, unmet }` (the numbers, no names).
+// - `director.cast.unborn` `{ names }` → the names that mean only people a prologue chat holds back as not born yet (the scene refuses them as present).
 // - `director.cast.view` → what the World screen's "Around here" section draws (null while the feature is off or the world has no cast).
 //
 // Nothing is stored for these: every answer is worked out from the state and the other queries.
@@ -114,10 +115,24 @@ export function viewQuery(state, _args, tools) {
     });
 }
 
+// `director.cast.unborn`: each of `args.names` that is a name or alias of someone, everyone of that name being unmet and held back (born.js). [] outside a prologue chat.
+function unbornQuery(state, args, tools) {
+    const slice = state?.domains?.cast;
+    if (slice?.prologue !== true || !onFor(tools)) return Object.freeze([]);
+    const cast = castOf(queryOf(tools));
+    const people = peopleOf(slice);
+    return deepFreeze((Array.isArray(args?.names) ? args.names : []).filter(name => {
+        const key = keyOf(name);
+        const meant = key ? people.filter(person => keysOfPerson(person).includes(key)) : [];
+        return meant.length > 0 && meant.every(person => !isMet(person) && heldBack(slice, cast, cast.byKey.get(person.key)));
+    }));
+}
+
 const tagged = fn => Object.assign(fn, { feature: FEATURE });
 
 export const queries = {
     'director.cast': tagged(castQuery),
     'director.cast.counts': tagged(countsQuery),
+    'director.cast.unborn': tagged(unbornQuery),
     'director.cast.view': tagged(viewQuery),
 };

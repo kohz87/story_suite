@@ -329,6 +329,7 @@ reply's source, a receipt that kept another guard) is **not** healed: it stays e
   reconcile writes all of its records or none: if a later legacy change no longer applies, that call throws and writes
   nothing, which also means the steps after the change are **not** planned again then (the turn reports it as a Problem
   and they stay as they were, possibly out of date, until a later change lets the walk through).
+* A guard whose predicate has `whileHolds: true` (and `events.decision`) keeps its block as stored while the guard holds: it is planned again only when it fails (the prologue's world steps, `world.start`).
 * The step is asked again with what its **span** saved (`info.replan`: `type`, `payload`, `seed`); the receipt is only
   what was shown. Only an owner that answers **`NO_LONGER_DONE`** (`ctx.fail('NO_LONGER_DONE', …)`, exported as
   `NO_LONGER_DONE` from `store.js`) removes the block. When the step cannot be asked (the command is gone, the owner

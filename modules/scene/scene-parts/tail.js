@@ -22,7 +22,7 @@ function wholeWords(text, max) {
  * empty a second line asks the narrator to write the empty ones (`youNote`). With `gear` on, "wears" is built from what {{user}} has
  * equipped (each with its wear word), then the lasting outfit; the passing look follows as "looks". `age` (scene.age) leads the line and the lasting body follows the rank.
  */
-export function sceneTail(state, { weather = false, you = false, rankLabel = '', askLook = true, gear = false, age = null } = {}) {
+export function sceneTail(state, { weather = false, you = false, rankLabel = '', askLook = true, gear = false, age = null, hidden = () => false } = {}) {
     const scene = state?.domains?.scene;
     const lines = [];
     const place = scene?.place;
@@ -31,7 +31,9 @@ export function sceneTail(state, { weather = false, you = false, rankLabel = '',
         const sky = weather && typeof scene.weather?.text === 'string' && scene.weather.text ? `; ${wholeWords(scene.weather.text, WEATHER_TAIL_CHARS)}` : '';
         lines.push(`Place: ${place.name}${about.length ? ` (${about.join(', ')})` : ''}${sky}`);
     }
-    if (scene?.present?.length) lines.push(`Present: ${scene.present.join(', ')}`);
+    // `hidden(name)`: someone listed who is not born yet on the story date (a clock set back); the narrator is not told of them.
+    const present = (scene?.present ?? []).filter(name => !hidden(name));
+    if (present.length) lines.push(`Present: ${present.join(', ')}`);
     if (you) {
         const text = part => (typeof scene?.you?.[part] === 'string' ? scene.you[part] : '');
         const wears = gear ? [wornWords(state), text('outfit'), text('wearing')].filter(Boolean).join(', ') : text('wearing');

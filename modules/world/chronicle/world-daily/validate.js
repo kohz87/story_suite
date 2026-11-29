@@ -24,10 +24,11 @@ export function validateDaily(stored) {
     if (slice.pending !== undefined && (!Array.isArray(slice.pending) || slice.pending.some(row => !isRecord(row) || typeof row.key !== 'string'))) errors.push('chronicle.daily.pending must be a list of slots.');
     // `held`: the story day a prologue chat's `start.world` waits for (daily/start-world.js).
     if (slice.held !== undefined && !isInt(slice.held)) errors.push('chronicle.daily.held must be a story day.');
+    if (slice.prologue !== undefined && !isInt(slice.prologue)) errors.push('chronicle.daily.prologue must be a story day.');
     for (const [id, row] of Object.entries(isRecord(slice.events) ? slice.events : {})) {
         if (!isRecord(row) || !['dormant', 'eligible', 'active', 'ended', 'lapsed', 'replaced'].includes(row.state)) errors.push(`chronicle.daily.events["${id}"] has no known state.`);
     }
-    for (const key of Object.keys(slice)) if (![...RECORDS, 'seed', 'day', 'start', 'minors', 'slots', 'pending', 'arcs', 'held'].includes(key)) errors.push(`chronicle.daily has an unknown field "${key}".`);
+    for (const key of Object.keys(slice)) if (![...RECORDS, 'seed', 'day', 'start', 'minors', 'slots', 'pending', 'arcs', 'held', 'prologue'].includes(key)) errors.push(`chronicle.daily has an unknown field "${key}".`);
     if (JSON.stringify(slice).length > MAX_JSON) errors.push(`chronicle.daily is larger than ${MAX_JSON / 1024} KB.`);
     return errors.slice(0, 8);
 }

@@ -15,6 +15,7 @@ import { CORE_FEATURE } from '../../../../core/features.js';
 import { rpgLib } from '../../../rpg/rpg-lazy.js';
 import { CORE_BUDGET, CORE_SETTINGS, CORE_STATIC, GEAR_ITEM_GRAMMAR } from './constants.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
+import { unbornAmong } from '../../unborn.js';
 
 // The Rank's label for the tail: asked through the view's query (null while no pack gives one).
 function youRankLabel(view) {
@@ -100,13 +101,16 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             tail(view) {
                 const chars = CORE_BUDGET * 4;
                 const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args), view?.state?.domains?.party ?? null)) : null;
-                const scene = [...sceneTail(view?.state, { weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), gear: gearOn(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null }), ...(mounts ? [mounts] : [])];
+                const hidden = unbornAmong((name, args) => view.query(name, args), view?.state?.domains?.scene?.present ?? []);
+                const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), gear: gearOn(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null }), ...(mounts ? [mounts] : [])];
                 // The encumbered condition, when the carry module reports it (one short line).
                 // Asked through the query, which a host with Features answers with null while it is off.
                 let found = null;
                 try { found = featureOn(view, FEATURE.encumbrance) ? view.query('inventory.encumbrance') : null; } catch { found = null; }
                 const heavy = encumbranceTail(found);
-                const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0);
+                // The lasting body is not taken from the items' guaranteed share: it stays for the whole chat (the optional lines give way to it first).
+                const body = featureOn(view, CORE_FEATURE.you) ? view?.state?.domains?.scene?.you?.body : '';
+                const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0) - (body ? `body ${body}; `.length : 0);
                 const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, gear: gearOn(view), days: storyDaysPassed(view) });
                 return { lines: [...scene, ...inventory.lines, ...heavy], optional: inventory.optional };
             },

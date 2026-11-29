@@ -3,7 +3,9 @@
 
 import { makeCalendar } from '../../time/calendar.js';
 
-const AGE = /^(\d{1,3})(?:\s*(?:years?(?:[\s-]+old)?|yrs?|yo))?\.?$/iu;
+// "12", "12 years old", "12-year-old", "12 yrs", "12yo", "12 y/o", "12 years of age", "aged 12", "age 12".
+const AGE = /^(?:aged?\s+)?(\d+)(?:[\s-]*(?:(?:years?|yrs?)(?:[\s-]*old|\s+of\s+age)?|y\/?o))?\.?$/iu;
+const MAX_AGE = 999;
 
 /** The story date (`{ year, month, day }`, month from 1) at `minutes` (left out: now), or null while the clock is unset or, now, only a time of day. */
 export function storyDate(query, minutes = null) {
@@ -23,6 +25,11 @@ export function storyDate(query, minutes = null) {
     }
 }
 
+// `day` of that month in `year`, or the month's last day when it is shorter then.
+function dayIn(query, year, month, day) {
+    try { return Math.min(day, makeCalendar(query('director.calendar', {})).daysInMonth(year, month - 1)); } catch { return day; }
+}
+
 /** Whole years from `born` to `date`, or null when `date` is before the birth. */
 export function ageOn(born, date) {
     if (!born || !date) return null;
@@ -35,19 +42,23 @@ export function ageOn(born, date) {
 export const stageOf = age => (age >= 60 ? 'elder' : age >= 18 ? 'adult' : age >= 16 ? 'teen' : age >= 13 ? 'young teen' : 'child');
 
 /**
- * What a story's `age:` comes to: `{ born }` the first time (that age, counted back from today's date, which stands for the birthday), `{}` when it agrees with the birth
- * date already kept, else `{ problem }`: not a number of years, no dated clock yet, or another age than the kept one.
+ * What a story's `age:` comes to: `{ born: { year, month, day, said } }` the first time (that age, counted back from today's date, which stands for the birthday; a day
+ * the birth year has not got, 29 February, becomes the month's last, 28 February), or when it agrees with the birth date already kept (`again`: the same date, `said`
+ * one more, so this reply stores it too and keeps it when the first one is deleted), else `{ problem }`: not a number of years, over 999, no dated clock yet, or another
+ * age than the kept one. `held` is the stored `[born]`.
  */
 export function bornFrom(text, held, query) {
     const found = AGE.exec(String(text ?? '').trim());
     if (!found) return { problem: 'Your age is a number of years (~ you age: 12), so "age" was not used.' };
     const age = Number(found[1]);
+    if (age > MAX_AGE) return { problem: `An age is at most ${MAX_AGE} years, so "age" was not used.` };
     const date = storyDate(query);
-    if (held) {
-        const kept = ageOn(held, date);
-        if (kept === age) return {};
+    const first = held?.[0];
+    if (first) {
+        const kept = ageOn(first, date);
+        if (kept === age) return { born: { ...first, said: first.said + 1 }, again: true };
         return { problem: `Your birth date is already kept from the first age the story gave${kept === null ? '' : ` (you are ${kept} now)`}, so "age" was not used.` };
     }
     if (!date) return { problem: 'The story has no date yet, so "age" was not kept; give it again once the story has a date.' };
-    return { born: { year: date.year - age, month: date.month, day: date.day } };
+    return { born: { year: date.year - age, month: date.month, day: dayIn(query, date.year - age, date.month, date.day), said: 1 } };
 }

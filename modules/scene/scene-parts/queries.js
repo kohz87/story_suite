@@ -28,9 +28,10 @@ export const sceneQueries = {
     // {{user}}'s age, `{ born: { year, month, day }, age, stage }` (stage: child, young teen, teen, adult, elder), on the story clock now or at `{ minutes }`; null
     // until the story has stated an age, while the date is unknown, and on a date before the birth.
     'scene.age': Object.assign((state, args, tools) => {
-        const born = state?.domains?.scene?.you?.born;
-        if (!born || typeof tools?.query !== 'function') return null;
+        const kept = state?.domains?.scene?.you?.born?.[0];
+        if (!kept || typeof tools?.query !== 'function') return null;
+        const born = { year: kept.year, month: kept.month, day: kept.day };
         const age = ageOn(born, storyDate(tools.query, args?.minutes));
-        return age === null ? null : { born: { ...born }, age, stage: stageOf(age) };
+        return age === null ? null : { born, age, stage: stageOf(age) };
     }, { feature: YOU_FEATURE }),
 };

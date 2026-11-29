@@ -13,6 +13,8 @@ export function settingsDefaults() {
         dormantDays: DEFAULTS.dormantDays,
         dueSoonDays: DEFAULTS.dueSoonDays,
         maxJump: MAX_JUMP_DAYS,
+        // A new chat begins this many years before the world's start date (seed.js; 0: on the date).
+        prologueYears: 0,
         // The Director note's Elsewhere line (scene.js DEFAULT_ELSEWHERE) and NPC initiative's cooldown
         // (initiative.js DEFAULT_COOLDOWN).
         elsewhere: 2,

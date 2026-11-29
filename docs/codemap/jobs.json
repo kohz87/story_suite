@@ -1076,9 +1076,15 @@
   "examples/text-rpg/tests/companion-match.test.js": "Tests a companion's roll bonus under the new rule: shared words, abilities, the level step and the dice note.",
   "packs/validate/world-pack-parts/cast-signature.js": "Checks a world cast entry's signature gear: the pack's own equipment, one to a slot.",
   "tests/packs/cast-signature.test.js": "Tests which signature gear lists a world cast entry may carry.",
-  "modules/world/chronicle/world-daily/prologue.js": "Says when a chat's first world step is before the world's start date, so the start state has to wait (rule mark prologueStart).",
-  "modules/cast/cast/entries-parts/born.js": "Says whether a pack cast entry's person is not yet born on the story date, from a birthday that names its year.",
+  "modules/world/chronicle/world-daily/prologue.js": "Says which chats are a prologue (before the world's start date at their first world step) and has their daily steps planned again when the date's crossing moves.",
+  "modules/cast/cast/entries-parts/born.js": "Says whether a pack cast person is not yet born on the story date or a world day, from a birthday that names its year.",
   "modules/scene/you-parts/age.js": "Works out the reader's character's birth date from a stated age, their age on a story date and their life stage.",
   "tests/modules/world/daily/prologue-host.test.js": "Tests the prologue start on a host: the held world start state and the cast not yet born, through swipes, deletes and rebuilds.",
-  "tests/modules/scene/domains/you-body.test.js": "Tests the reader's lasting body and age: the lines, the tail, the age moving with the clock, replay and unmarked replies."
+  "tests/modules/scene/domains/you-body.test.js": "Tests the reader's lasting body and age: the lines, the tail, the age moving with the clock, replay and unmarked replies.",
+  "modules/scene/unborn.js": "Asks which names mean only people not born yet, and words the scene's refusal to list them as present.",
+  "tests/modules/world/daily/prologue-fix.helpers.js": "Packs and plays shared by the prologue setting, replay and unborn tests.",
+  "tests/modules/world/daily/prologue-setting-host.test.js": "Tests the setting that starts a new chat some years before the world's start date, read once and kept by the chat.",
+  "tests/modules/world/daily/prologue-replay-host.test.js": "Tests that the prologue's start state follows deletes, edits and long jumps, dated on the start date.",
+  "tests/modules/world/daily/prologue-unborn-host.test.js": "Tests that people not born yet are not listed as present and take no part in dated world events.",
+  "tests/modules/scene/domains/you-body-fix.test.js": "Tests the body's effect on the item lines and the age line's edge cases: a repeat after a delete, 29 February and ways of writing an age."
 }

@@ -49,5 +49,5 @@ export function captureYou(ctx, line) {
     if (!Object.keys(read.parts).length && !(aged && !aged.problem)) {
         ctx.fail('INVALID', read.problems.join(' ') || 'The you line names no part of your look (write "~ you rank: F-rank | wearing: a grey coat | condition: tired").');
     }
-    return changeYou(ctx, read.parts, { dropRank: true, problems: read.problems, born: aged?.born ?? null });
+    return changeYou(ctx, read.parts, { dropRank: true, problems: read.problems, born: aged?.born ?? null, again: aged?.again === true });
 }

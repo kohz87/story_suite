@@ -35,6 +35,23 @@ function laterThan(birth, today) {
     return month >= 1 && (month > today.month || (month === today.month && birth.day > today.day));
 }
 
+/**
+ * For the world's daily step: `(castId, storyDay) => boolean`, whether that world cast person (`worldCast`, the pack entries) is not born yet on that day, on the
+ * calendar `config`; null (nobody is held back) unless the cast slice is a prologue chat's (`slice.prologue`).
+ */
+export function unbornOnDay(slice, worldCast, config) {
+    if (slice?.prologue !== true || !config || !Array.isArray(worldCast)) return null;
+    const births = new Map(worldCast.map(entry => [entry?.id, birthOf({ raw: entry })]));
+    let calendar;
+    try { calendar = makeCalendar(config); } catch { return null; }
+    return (id, day) => {
+        const birth = births.get(id);
+        if (!birth) return false;
+        const at = calendar.fromAbs(day * 1440);
+        return laterThan(birth, { year: at.year, month: at.month + 1, day: at.day, months: calendar.config.months });
+    };
+}
+
 /** → `entry => boolean`: whether that cast entry's person is not born yet on the story date. The date is asked once, and only for an entry that names a birth year. */
 export function unbornTest(query) {
     let today;

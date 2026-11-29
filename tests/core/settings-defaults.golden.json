@@ -240,6 +240,7 @@
       "tracker.elsewhere": 2,
       "tracker.initiativeCooldown": 2,
       "tracker.maxJump": 30,
+      "tracker.prologueYears": 0,
       "world.courierKmPerDay": 60,
       "world.upcomingDays": 30
     }

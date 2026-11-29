@@ -6,6 +6,7 @@ import { STRINGS, fill } from '../../core/strings.js';
 import { MAX_NAME, MAX_PRESENT } from './constants.js';
 import { nameList, told } from './shared.js';
 import { arrivePresent } from './place-follow.js';
+import { unbornAmong, unbornProblem } from './unborn.js';
 
 const E = STRINGS.editMessages;
 
@@ -44,14 +45,18 @@ export function changePresent(ctx, { add, remove }) {
         removed.push(scene.present[at]);
         scene.present.splice(at, 1);
     }
+    const arriving = nameList(add).map(raw => (typeof raw === 'string' ? cleanName(raw) : '')).filter(name => name && index(name) < 0);
+    const isUnborn = unbornAmong((name, args) => ctx.query(name, args), arriving);
+    const unborn = arriving.filter(isUnborn);
     for (const raw of nameList(add)) {
         const name = typeof raw === 'string' ? cleanName(raw) : '';
         if (!name) ctx.fail('INVALID', 'Say who arrives.');
         if (name.length > MAX_NAME) ctx.fail('INVALID', `A name is at most ${MAX_NAME} characters.`);
-        if (index(name) >= 0) continue;   // already here: nothing to change
+        if (index(name) >= 0 || unborn.includes(name)) continue;   // already here, or not born yet
         scene.present.push(name);
         added.push(name);
     }
+    if (unborn.length && !added.length && !removed.length && !missing.length) ctx.fail('REFUSED', unbornProblem(unborn));
     const parts = [];
     if (added.length) parts.push(`${added.join(', ')} ${added.length === 1 ? 'is' : 'are'} here`);
     if (removed.length) parts.push(`${removed.join(', ')} ${removed.length === 1 ? 'leaves' : 'leave'}`);
@@ -60,6 +65,7 @@ export function changePresent(ctx, { add, remove }) {
         summary: parts.length ? `${parts.join('; ')}.` : away || 'No one arrives or leaves.',
         data: { added, removed, present: [...scene.present], ...(missing.length ? { missing } : {}) },
         narrate: told(ctx) && parts.length > 0,
+        ...(unborn.length ? { problem: unbornProblem(unborn) } : {}),
     };
 }
 
@@ -70,7 +76,11 @@ export function setPresent(ctx, value) {
     if (!Array.isArray(value)) ctx.fail('INVALID', E.presentList);
     const scene = ctx.draft('scene');
     const before = scene.present;
-    const present = companions(ctx, value);
+    const named = companions(ctx, value);
+    const isUnborn = unbornAmong((name, args) => ctx.query(name, args), named.filter(name => !before.includes(name)));
+    const unborn = named.filter(isUnborn);
+    if (unborn.length) ctx.fail('REFUSED', unbornProblem(unborn));
+    const present = named;
     // The names the reader adds are there once: replayed after a reply that took one out was deleted, that add is passed over.
     ctx.unique('scene', '/present');
     scene.present = present;

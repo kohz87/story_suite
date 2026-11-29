@@ -20,6 +20,16 @@ export function mergeHook(name, entries, shared, flagOn = () => false) {
         const [[ns, fn]] = entries;
         return withAlways(withLimit((view, ...rest) => fn(partView_(ns, view), ...rest)));
     }
+    // A replay guard answers at once (REPLAY.md): each part answers for its own predicates and `undefined` for the rest.
+    if (name === 'replayGuard') {
+        return (view, ...rest) => {
+            for (const [ns, fn] of entries) {
+                const out = fn(partView_(ns, view), ...rest);
+                if (out !== undefined) return out;
+            }
+            return undefined;
+        };
+    }
     return withAlways(withLimit(async (view, ...rest) => {
         if (name === 'beforeGenerate' || name === 'afterCapture') {
             const lines = [];

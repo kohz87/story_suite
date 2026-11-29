@@ -55,7 +55,7 @@ test('body and age are set, told on the You line, and the age moves with the clo
     const host = await world(t);
     await host.send('Look.', block('You look down.', [`~ you body: ${BODY} | age: 12 | condition: tired`]));
     assert.equal(youOf(host).body, BODY);
-    assert.deepEqual(youOf(host).born, { year: 1188, month: 6, day: 3 });
+    assert.deepEqual(youOf(host).born, [{ year: 1188, month: 6, day: 3, said: 1 }]);
     assert.ok(recordOf(host).rules.includes('youBody'));
     assert.deepEqual(validateScene(host.head().domains.scene), []);
     assert.equal(host.sdk.query('scene.you').body, BODY);
@@ -91,13 +91,14 @@ test('a move never clears the body; a new body replaces it; empty clears it; a l
 test('the first age stands: the same age again is quiet, another one is a Problem, no date keeps none', { skip }, async t => {
     const host = await world(t);
     await host.send('Age.', block('Age.', ['~ you age: 12']));
-    const born = JSON.stringify(youOf(host).born);
+    const dateOf = () => { const [{ said: _said, ...date }] = youOf(host).born; return JSON.stringify(date); };
+    const born = dateOf();
     await host.send('Again.', block('Again.', ['~ you age: 12']));
     assert.equal(problems(host), '');
     await host.send('Other.', block('Other.', ['~ you age: 20 | condition: sore']));
     assert.match(problems(host), /already kept from the first age/u);
     assert.equal(youOf(host).condition, 'sore', 'the rest of the line is kept');
-    assert.equal(JSON.stringify(youOf(host).born), born);
+    assert.equal(dateOf(), born);
 
     const undated = await world(t, { dated: false });
     await undated.send('Age.', block('Age.', ['~ you age: 12 | condition: fine']));
@@ -112,7 +113,7 @@ test('swipes, a Re-read, a middle delete and a reload give what was built live',
     assert.equal((await host.turn.reread(index)).ok, true);
     assert.equal(JSON.stringify(host.head()), first);
     await host.swipe(block('Else.', ['~ you age: 30']));
-    assert.equal(youOf(host).born.year, 1170);
+    assert.equal(youOf(host).born[0].year, 1170);
     assert.equal(youOf(host).body, undefined);
     await host.st.swipeTo(index, 0);
     assert.equal(JSON.stringify(host.head()), first);
