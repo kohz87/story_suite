@@ -1,11 +1,12 @@
 // Builds examples/packs/ersveil.zip from examples/packs/ersveil/ (the format 4 world pack, with its companion game pack examples/packs/ersveil-game/pack.json as
 // game.json and its CONVERSION-NOTES.md):
 // pack.json first, then portraits/<file> for each picture the cast names, in cast order, then the extra files. This is the layout Story Studio exports and Story Block's zip import reads (src/v2/packs/bundle.js).
-// Arsveil's pack.json and game.json go into its zip minified (the source file is pretty-printed for diffs; minified, the zip stays small); every other file goes in byte for byte.
+// Also examples/packs/arsveil.zip and arsveil-type0.zip (no conversion notes).
+// Their pack.json and game.json go in minified (the source file is pretty-printed for diffs; minified, the zip stays small); every other file goes in byte for byte.
 // Deterministic: the zip is written by studio/zip-write.js (the one writer, shared with the Studio): every file is stored (no compression, so no dependence on the zlib version), names are UTF-8, there are no folder
 // entries or extra fields, and the time stamp is fixed (1980-01-01), so rebuilding always gives the same bytes.
 //
-//   node scripts/core/build-example-zip.mjs           write the zip
+//   node scripts/core/build-example-zip.mjs           write the zips
 //   node scripts/core/build-example-zip.mjs --check   exit 1 if a zip on disk is not what a rebuild gives
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -42,10 +43,13 @@ export function buildErsveilZip() { return buildFolderZip('ersveil', [['game.jso
 /** The Arsveil zip: Ersveil's world with its own cast (examples/packs/arsveil/pack.json), the portraits its cast names and the same game pack as game.json; both JSON files minified. */
 export function buildArsveilZip() { return buildFolderZip('arsveil', [['game.json', 'ersveil-game/pack.json']], minified); }
 
+/** The Arsveil-Type0 zip, built as Arsveil's: its own pack.json and the portraits its cast names, and the same game pack as game.json; both JSON files minified. */
+export function buildArsveilType0Zip() { return buildFolderZip('arsveil-type0', [['game.json', 'ersveil-game/pack.json']], minified); }
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const check = process.argv.includes('--check');
     let stale = false;
-    for (const [file, bytes] of [['ersveil.zip', buildErsveilZip()], ['arsveil.zip', buildArsveilZip()]]) {
+    for (const [file, bytes] of [['ersveil.zip', buildErsveilZip()], ['arsveil.zip', buildArsveilZip()], ['arsveil-type0.zip', buildArsveilType0Zip()]]) {
         const target = new URL(file, root);
         if (check) {
             let onDisk = null;

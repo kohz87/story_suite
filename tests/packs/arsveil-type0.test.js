@@ -31,3 +31,18 @@ test('no dated plot: only the opening, the first frost and the southern war coun
     assert.ok(!written.content.worldEvents.some(event => event.id.startsWith('late-')));
     assert.ok(!JSON.stringify(written.content.templates).includes('date:'));
 });
+
+// A closed window prints "Lapsed: <summary>", news of something that never happened. So a window may rest only on what stays true once it has happened.
+test('no one-off can lapse: a windowed one requires nothing that can stop holding', () => {
+    const lasting = text => /^(fact|fired|ended|stage):/.test(text);
+    const risky = written.content.worldEvents
+        .filter(event => event.kind !== 'recurring' && event.window)
+        .filter(event => ![...(event.requires ?? []), ...(event.requires_any ?? [])].every(lasting) || (event.certainty !== 'set-in-motion' && !event.waits_for && !event.on))
+        .map(event => event.id);
+    assert.deepEqual(risky, []);
+});
+
+test('the wild-swarm score has pack events that raise it and pack events that lower it', () => {
+    const moves = written.content.worldEvents.map(event => event.effects?.scores?.['wild-swarm'] ?? 0);
+    assert.ok(moves.some(move => move > 0) && moves.some(move => move < 0));
+});

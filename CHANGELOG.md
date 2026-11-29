@@ -5,6 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - New example world, Arsveil-Type0: Arsveil as a sandbox, with no dated plot, so its troubles come from what you and the world do, and a Thinning every autumn. Turn World events on.
+- Arsveil-Type0: your fame, base and enemies can bring visitors and trouble, the wild grows or is culled, and local troubles wait for you. Import its zip to get the portraits.
 
 ## 0.1.8 — 29 Nov 2026
 

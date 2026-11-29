@@ -12361,6 +12361,54 @@
 				"fades": "until cleared",
 				"means": "The place has fallen to an enemy or the Tide; its people are dead or fled.",
 				"placeStatus": true
+			},
+			{
+				"name": "renown",
+				"scope": "region",
+				"fades": "until cleared",
+				"means": "Your deeds are talked of here: people know your name and what you can do."
+			},
+			{
+				"name": "wealth-talk",
+				"scope": "region",
+				"fades": "until cleared",
+				"means": "Word is going round here that you have money."
+			},
+			{
+				"name": "ledger-crossed",
+				"scope": "region",
+				"fades": "until cleared",
+				"means": "You have openly crossed the Grey Ledger here."
+			},
+			{
+				"name": "church-crossed",
+				"scope": "region",
+				"fades": "until cleared",
+				"means": "You have openly crossed the Church here."
+			},
+			{
+				"name": "reedmen-crossed",
+				"scope": "region",
+				"fades": "until cleared",
+				"means": "You have openly crossed the Reedmen here."
+			},
+			{
+				"name": "base-raised",
+				"scope": "place",
+				"fades": "until cleared",
+				"means": "You keep a base of your own here: a house, hall, camp or works that is meant to last."
+			},
+			{
+				"name": "great-work",
+				"scope": "place",
+				"fades": "until cleared",
+				"means": "A great work of yours, months long, is under way here."
+			},
+			{
+				"name": "ward-in-care",
+				"scope": "place",
+				"fades": "until cleared",
+				"means": "Someone you are raising lives here in your care."
 			}
 		],
 		"markets": [
@@ -12495,9 +12543,6 @@
 					"festival@bluewatch-village",
 					"autumn"
 				],
-				"window": {
-					"within": "60 days"
-				},
 				"effects": {
 					"powers": {
 						"the-reedmen": 5,
@@ -12511,10 +12556,10 @@
 					]
 				},
 				"summary": "A beastfolk mercenary company's young bloods arrive to take their first blood and coin at the Thinning, and every hand on the gate tries to buy or hire them.",
-				"pre_empted_by": [
-					"fired:bw-bluewatch-falls"
-				],
-				"waits_for": "near"
+				"chance": "95% over the window",
+				"less_if": {
+					"fallen@bluewatch-village": "×0"
+				}
 			},
 			{
 				"id": "bw-night-trade-ban",
@@ -12526,9 +12571,6 @@
 				"where": [
 					"bluewatch-village"
 				],
-				"window": {
-					"within": "180 days"
-				},
 				"effects": {},
 				"summary": "The Watch-Captain bans night trade at the river-gate: {outcome}.",
 				"outcomes": [
@@ -12567,26 +12609,28 @@
 					}
 				],
 				"requires": [
-					"power:the-reedmen >= 40"
+					"near:bluewatch-reach"
 				],
-				"pre_empted_by": [
-					"fired:bw-bluewatch-falls"
-				]
+				"requires_any": [
+					"power:the-reedmen >= 40",
+					"reedmen-crossed@bluewatch-reach"
+				],
+				"chance": "95% over the window",
+				"less_if": {
+					"fallen@bluewatch-village": "×0"
+				}
 			},
 			{
 				"id": "bw-palisade-vote",
 				"kind": "one-off",
 				"ends_when": "instant",
-				"certainty": "set-in-motion",
+				"certainty": "likely",
 				"reach": "local",
 				"severity": "major",
 				"where": [
 					"bluewatch-village",
 					"bluewatch-village-guild-office"
 				],
-				"window": {
-					"within": "120 days"
-				},
 				"effects": {
 					"scores": {
 						"north-readiness": 2
@@ -12648,9 +12692,10 @@
 					"wildzone-pushing@bluewatch-reach",
 					"near:bluewatch-reach"
 				],
-				"pre_empted_by": [
-					"fired:bw-bluewatch-falls"
-				]
+				"chance": "95% over the window",
+				"less_if": {
+					"fallen@bluewatch-village": "×0"
+				}
 			},
 			{
 				"id": "bw-storehouse-raid",
@@ -12662,9 +12707,6 @@
 				"where": [
 					"bluewatch-village"
 				],
-				"window": {
-					"within": "120 days"
-				},
 				"effects": {
 					"scores": {
 						"wild-swarm": 3
@@ -12710,9 +12752,10 @@
 					"wildzone-pushing@bluewatch-reach",
 					"near:bluewatch-reach"
 				],
-				"pre_empted_by": [
-					"fired:bw-bluewatch-falls"
-				]
+				"chance": "80% over the window",
+				"less_if": {
+					"fallen@bluewatch-village": "×0"
+				}
 			},
 			{
 				"id": "bw-northern-families",
@@ -12725,9 +12768,6 @@
 					"bluewatch-village",
 					"bluewatch-reach"
 				],
-				"window": {
-					"within": "180 days"
-				},
 				"effects": {
 					"set": [
 						"refugees@bluewatch-reach: 1 season"
@@ -12798,27 +12838,20 @@
 					}
 				],
 				"requires": [
-					"score:wild-swarm >= 50",
-					"near:bluewatch-reach"
-				],
-				"pre_empted_by": [
-					"fired:bw-bluewatch-falls"
+					"score:wild-swarm >= 50"
 				]
 			},
 			{
 				"id": "bw-bluewatch-falls",
 				"kind": "one-off",
 				"ends_when": "instant",
-				"certainty": "set-in-motion",
+				"certainty": "likely",
 				"reach": "regional",
 				"severity": "major",
 				"where": [
 					"bluewatch-village",
 					"bluewatch-reach"
 				],
-				"window": {
-					"within": "120 days"
-				},
 				"effects": {
 					"set": [
 						"fallen@bluewatch-village: until cleared",
@@ -12906,9 +12939,12 @@
 				"requires": [
 					"score:wild-swarm >= 60",
 					"wildzone-pushing@bluewatch-reach",
-					"near:bluewatch-reach",
 					"fired:bw-northern-families + 30 days"
-				]
+				],
+				"chance": "80% over the window",
+				"likelier_if": {
+					"near:bluewatch-reach": "×1.5"
+				}
 			},
 			{
 				"id": "bw-survivors-scatter",
@@ -13267,9 +13303,6 @@
 					"shornmarch",
 					"auvoth-compact"
 				],
-				"window": {
-					"within": "180 days"
-				},
 				"effects": {
 					"set": [
 						"dungeon-unworked@wolfcairn-deeps: 1 season",
@@ -13286,9 +13319,9 @@
 				},
 				"summary": "The boom finds new nests in the Border hills and along the Bluewatch Branch, and the Long Watch calls for a cull.",
 				"requires": [
-					"score:wild-swarm >= 40",
-					"in:border-kingdoms"
-				]
+					"score:wild-swarm >= 40"
+				],
+				"chance": "50% over the window"
 			},
 			{
 				"id": "teem-long-watch-cull",
@@ -13301,9 +13334,6 @@
 					"border-kingdoms",
 					"bluewatch-reach"
 				],
-				"window": {
-					"within": "90 days"
-				},
 				"requires": [
 					"score:wild-swarm >= 50"
 				],
@@ -13317,7 +13347,10 @@
 							"id": "long-watch-cull-called",
 							"text": "The Long Watch has called a general cull of the out-of-season broods."
 						}
-					]
+					],
+					"scores": {
+						"wild-swarm": -5
+					}
 				},
 				"summary": "The Long Watch calls a general cull and every frontier bounty board fills with the same three beasts.",
 				"chance": "100% over the window"
@@ -13416,9 +13449,6 @@
 					"auvoth-depths",
 					"auvoth-seventh-seal-terrace"
 				],
-				"window": {
-					"within": "90 days"
-				},
 				"effects": {
 					"powers": {
 						"adventurer-guild": 2
@@ -13549,11 +13579,10 @@
 					"auvoth-seventh-seal-terrace"
 				],
 				"requires": [
-					"stage:auv-depths-scratching",
-					"fired:auv-depths-scratching + 60 days",
-					"near:auvoth-compact"
+					"stage:auv-depths-scratching"
 				],
 				"window": {
+					"after": "fired:auv-depths-scratching + 60 days",
 					"within": "180 days"
 				},
 				"effects": {
@@ -13750,9 +13779,6 @@
 					"auvoth",
 					"border-kingdoms"
 				],
-				"window": {
-					"within": "90 days"
-				},
 				"effects": {
 					"powers": {
 						"white-horn-clans": 8,
@@ -13775,9 +13801,9 @@
 				},
 				"summary": "Hornwake Camp pitches north of Auvoth and mammoth wool and rescue contracts boom while the Border Kingdoms fear a host.",
 				"requires": [
-					"winter",
-					"near:auvoth-compact"
-				]
+					"winter"
+				],
+				"chance": "60% over the window"
 			},
 			{
 				"id": "north-mammoth-caravan",
@@ -13890,7 +13916,7 @@
 				"id": "beacon-hostage-flees",
 				"kind": "one-off",
 				"ends_when": "instant",
-				"certainty": "likely",
+				"certainty": "set-in-motion",
 				"reach": "realm",
 				"severity": "minor",
 				"where": [
@@ -13898,7 +13924,7 @@
 					"harrowfield"
 				],
 				"window": {
-					"within": "180 days"
+					"within": "2 years"
 				},
 				"effects": {
 					"powers": {
@@ -13918,9 +13944,9 @@
 					]
 				},
 				"summary": "A fostered heir flees the court that was meant to keep the peace, and the hostage treaty strains across all four kingdoms.",
-				"requires": [
-					"in:border-kingdoms"
-				]
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "beacon-test",
@@ -14036,7 +14062,7 @@
 					"border-kingdoms"
 				],
 				"window": {
-					"within": "90 days"
+					"within": "2 years"
 				},
 				"effects": {
 					"powers": {
@@ -14056,9 +14082,9 @@
 					]
 				},
 				"summary": "Startrace Tower's surveyors open a leyline survey on the northern tap, and the north river road closes behind them.",
-				"requires": [
-					"near:startrace-tower-region"
-				]
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "winter-ice-caravan",
@@ -14176,7 +14202,7 @@
 					"highmark-capital-crown-keep"
 				],
 				"window": {
-					"within": "120 days"
+					"within": "3 years"
 				},
 				"effects": {
 					"set": [
@@ -14193,9 +14219,9 @@
 				},
 				"ends_when": "instant",
 				"summary": "The Crown Keep can no longer hide it: the Emperor vanished from a sealed chamber weeks ago, and Highmark's three courts begin to circle the empty throne.",
-				"requires": [
-					"near:highmark-empire"
-				]
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "hm-court-moves",
@@ -14963,7 +14989,7 @@
 					"aurelion"
 				],
 				"window": {
-					"within": "90 days"
+					"within": "3 years"
 				},
 				"effects": {
 					"facts": [
@@ -14985,9 +15011,9 @@
 				"ends_when": "instant",
 				"summary": "Every bell in Aurelion stops mid-peal and shrine flames burn blue and cold.",
 				"severity": "major",
-				"requires": [
-					"near:aurelion"
-				]
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "bells-penitents",
@@ -15138,14 +15164,11 @@
 			{
 				"id": "ledger-sinks",
 				"kind": "one-off",
-				"certainty": "set-in-motion",
+				"certainty": "likely",
 				"reach": "world",
 				"where": [
 					"ledger-locks"
 				],
-				"window": {
-					"within": "90 days"
-				},
 				"effects": {
 					"facts": [
 						{
@@ -15163,9 +15186,9 @@
 				"ends_when": "instant",
 				"summary": "A Grey Ledger strongbarge breaks apart at {place}, {region}, and the master books of half the south's debts sink into Covenant waters.",
 				"requires": [
-					"near:ledger-locks",
 					"power:grey-ledger >= 20"
-				]
+				],
+				"chance": "25% over the window"
 			},
 			{
 				"id": "ledger-salvage-find",
@@ -15304,7 +15327,7 @@
 					"wildzone-sites"
 				],
 				"window": {
-					"within": "180 days"
+					"within": "3 years"
 				},
 				"effects": {
 					"facts": [
@@ -15324,9 +15347,9 @@
 				"ends_when": "instant",
 				"summary": "The Black Trawl reaches {place}, {region}, and fishing fleets vanish overnight.",
 				"severity": "minor",
-				"requires": [
-					"near:emerald-coast"
-				]
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "sea-crew-gone",
@@ -15363,11 +15386,8 @@
 				"where": [
 					"shackles"
 				],
-				"requires": [
-					"in:shackles"
-				],
 				"window": {
-					"within": "180 days"
+					"within": "3 years"
 				},
 				"effects": {
 					"facts": [
@@ -15389,7 +15409,10 @@
 				},
 				"ends_when": "instant",
 				"summary": "The blessed collars begin to fail at {place}, {region}, and the first slaves walk free.",
-				"severity": "minor"
+				"severity": "minor",
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "chain-collar-riot",
@@ -15456,7 +15479,7 @@
 					"ardelian-empire-and-southmarch"
 				],
 				"window": {
-					"within": "120 days"
+					"within": "3 years"
 				},
 				"effects": {
 					"facts": [
@@ -15476,10 +15499,9 @@
 				"ends_when": "instant",
 				"summary": "A cough that leaves glass dust in the lungs reaches {place}, {region}, and the caravans keep moving.",
 				"severity": "minor",
-				"requires_any": [
-					"near:glass-wastes-and-ashkaran-dominion",
-					"near:ardelian-empire-and-southmarch"
-				]
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "cough-spreads",
@@ -15539,7 +15561,7 @@
 					"ironanvil"
 				],
 				"window": {
-					"within": "90 days"
+					"within": "2 years"
 				},
 				"effects": {
 					"powers": {
@@ -15554,16 +15576,15 @@
 					]
 				},
 				"summary": "The Council Beneath Stone licenses a deep shaft through a passage the Deepwalkers sealed.",
-				"requires_any": [
-					"near:ironanvil",
-					"near:deepwalkers"
-				]
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "deep-map-strike",
 				"kind": "one-off",
 				"ends_when": "instant",
-				"certainty": "likely",
+				"certainty": "set-in-motion",
 				"reach": "realm",
 				"severity": "minor",
 				"where": [
@@ -15755,7 +15776,7 @@
 					"wallwright-league"
 				],
 				"window": {
-					"within": "180 days"
+					"within": "2 years"
 				},
 				"effects": {
 					"powers": {
@@ -15769,9 +15790,9 @@
 					]
 				},
 				"summary": "Auvoth and Shornmarch ask the Wallwright League to raise walls against the Teeming.",
-				"requires": [
-					"near:auvoth-compact"
-				]
+				"likelier_if": {
+					"near:@region": "×3"
+				}
 			},
 			{
 				"id": "orders-company-changes-sides",
@@ -16312,6 +16333,468 @@
 					]
 				},
 				"summary": "Bluewatch holds its spring fair as the river road opens and the first barges tie up."
+			},
+			{
+				"id": "t0-name-travels",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"renown@region"
+				],
+				"chance": "30% per season",
+				"cooldown": "2 years per place",
+				"summary": "Your name has travelled: envoys and petitioners reach {place} with offers from two rival powers."
+			},
+			{
+				"id": "t0-rich-rumour",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"wealth-talk@region"
+				],
+				"chance": "35% per season",
+				"cooldown": "2 years per place",
+				"summary": "Talk of your money reaches {place}: lenders, sellers and thieves begin to take an interest."
+			},
+			{
+				"id": "t0-rival-company",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"renown@region",
+					"power:adventurer-guild >= 20"
+				],
+				"chance": "25% per season",
+				"cooldown": "2 years per place",
+				"summary": "A rival company turns up around {place} and starts bidding for your kind of work."
+			},
+			{
+				"id": "t0-settlers-knock",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"base-raised@place",
+					"refugees@region"
+				],
+				"chance": "50% per season",
+				"cooldown": "2 years per place",
+				"summary": "Families off the road ask for room at your base in {place}. Taking them in costs food and brings skills."
+			},
+			{
+				"id": "t0-neighbour-claim",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"base-raised@place"
+				],
+				"chance": "20% per season",
+				"cooldown": "2 years per place",
+				"summary": "A neighbour at {place} disputes your claim to land, water or the road past your door."
+			},
+			{
+				"id": "t0-great-work-patron",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"great-work@place"
+				],
+				"chance": "40% per season",
+				"cooldown": "1 year per place",
+				"summary": "Word of your long work at {place} draws someone: a patron, or a critic."
+			},
+			{
+				"id": "t0-great-work-trouble",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"great-work@place"
+				],
+				"chance": "50% per season",
+				"cooldown": "1 year per place",
+				"requires_any": [
+					"grain-dear@region",
+					"raiders@region"
+				],
+				"summary": "Supplies for your work at {place} fail partway through."
+			},
+			{
+				"id": "t0-ward-year",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"ward-in-care@place",
+					"spring"
+				],
+				"chance": "100% per season",
+				"cooldown": "1 year per place",
+				"summary": "A year turns for the one in your care at {place}: a first trade, a first fright or a hard question."
+			},
+			{
+				"id": "t0-ledger-calls",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"ledger-crossed@region",
+					"power:grey-ledger >= 25"
+				],
+				"chance": "35% per season",
+				"cooldown": "2 years per place",
+				"summary": "The Grey Ledger leans on suppliers around {place} and buys up a debt close to you."
+			},
+			{
+				"id": "t0-inquest-visit",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"church-crossed@region",
+					"power:church >= 40"
+				],
+				"chance": "35% per season",
+				"cooldown": "2 years per place",
+				"summary": "Church questioners come to {place}, and your neighbours must choose what to say."
+			},
+			{
+				"id": "t0-reedmen-answer",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"reedmen-crossed@region"
+				],
+				"chance": "40% per season",
+				"cooldown": "2 years per place",
+				"summary": "The Reedmen answer near {place}: first a quiet warning, then a loss on the water."
+			},
+			{
+				"id": "t0-wild-notices",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"score:wild-swarm >= 40",
+					"base-raised@place"
+				],
+				"chance": "40% per season",
+				"cooldown": "1 year per place",
+				"summary": "The beasts have learned where your stores are at {place}."
+			},
+			{
+				"id": "t0-quiet-frontier",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"bluewatch-reach"
+				],
+				"requires": [
+					"score:wild-swarm <= 15",
+					"near:bluewatch-reach"
+				],
+				"chance": "40% per season",
+				"cooldown": "2 years per place",
+				"summary": "A calm spell at {place} draws settlers and traders north."
+			},
+			{
+				"id": "t0-war-price",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"at-war@realm",
+					"near:@region"
+				],
+				"chance": "20% per season",
+				"cooldown": "2 years per place",
+				"summary": "War buyers at {place} push prices up and ask what you can supply."
+			},
+			{
+				"id": "t0-festival-guest",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"festival@place",
+					"renown@region"
+				],
+				"chance": "40% per season",
+				"cooldown": "2 years per place",
+				"summary": "At the festival in {place} you are asked to judge, to sponsor or to compete."
+			},
+			{
+				"id": "orders-wallwright-base",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": "where conditions fit",
+				"requires": [
+					"base-raised@place"
+				],
+				"chance": "10% per season",
+				"cooldown": "4 years per place",
+				"summary": "A Wallwright comes to {place} asking what your walls must keep out, and what you would pay to have them hold."
+			},
+			{
+				"id": "t0-assessor",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "set-in-motion",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"confederacy-heartland"
+				],
+				"window": {
+					"after": "fact:pc-seat-claimed + 90 days",
+					"within": "60 days"
+				},
+				"summary": "An assessor arrives to ask whose land your seat stands on and what it owes."
+			},
+			{
+				"id": "t0-first-charter",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "set-in-motion",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"confederacy-heartland"
+				],
+				"window": {
+					"after": "fact:pc-holding-founded + 1 year",
+					"within": "90 days"
+				},
+				"summary": "A power offers your holding a charter, with strings attached."
+			},
+			{
+				"id": "t0-archive-door",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "likely",
+				"reach": "realm",
+				"severity": "minor",
+				"where": [
+					"highmark-capital-crown-keep"
+				],
+				"requires": [
+					"court-divided@highmark-empire-realm",
+					"in:highmark-empire"
+				],
+				"chance": "80% over the window",
+				"effects": {
+					"facts": [
+						{
+							"id": "iron-archive-opened",
+							"text": "Highmark's sealed Iron Archive has been opened."
+						}
+					]
+				},
+				"summary": "The quarrel of the courts forces open Highmark's sealed archive."
+			},
+			{
+				"id": "t0-tap-traced",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "likely",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"startrace-tower-region"
+				],
+				"requires": [
+					"in:startrace-tower-region",
+					"score:wild-swarm >= 40"
+				],
+				"chance": "80% over the window",
+				"effects": {
+					"facts": [
+						{
+							"id": "tap-feeds-the-wild",
+							"text": "A survey has traced part of the wild's excess to the northern tap."
+						}
+					]
+				},
+				"summary": "A survey traces the wild's excess back to the northern tap."
+			},
+			{
+				"id": "t0-past-the-wall",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "likely",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"deep-northern-apex"
+				],
+				"requires": [
+					"in:deep-northern-apex"
+				],
+				"chance": "80% over the window",
+				"effects": {
+					"facts": [
+						{
+							"id": "after-last-wall-revealed",
+							"text": "What an expedition found beyond the Last Wall has come to light."
+						}
+					]
+				},
+				"summary": "An expedition's findings from the far north come to light."
+			},
+			{
+				"id": "t0-wild-builds",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"bluewatch-reach"
+				],
+				"requires": [
+					"wildzone-pushing@bluewatch-reach"
+				],
+				"chance": "100% per season",
+				"cooldown": "1 season",
+				"effects": {
+					"scores": {
+						"wild-swarm": 2
+					}
+				},
+				"summary": "The push on the Reach is not spent: more herds gather behind it near {place}."
+			},
+			{
+				"id": "t0-wild-unhunted",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"bluewatch-reach"
+				],
+				"chance": "50% per season",
+				"cooldown": "1 season",
+				"requires_any": [
+					"spring",
+					"summer",
+					"autumn"
+				],
+				"less_if": {
+					"renown@bluewatch-reach": "×0.25"
+				},
+				"effects": {
+					"scores": {
+						"wild-swarm": 4
+					},
+					"set": [
+						"wildzone-pushing@bluewatch-reach: 1 season"
+					]
+				},
+				"summary": "Too few hunters work the deep edge past {place}, and the herds drift south unculled."
+			},
+			{
+				"id": "t0-wild-winter-lull",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"bluewatch-reach"
+				],
+				"requires": [
+					"winter",
+					"score:wild-swarm >= 10"
+				],
+				"chance": "40% per season",
+				"cooldown": "1 season",
+				"effects": {
+					"scores": {
+						"wild-swarm": -3
+					}
+				},
+				"summary": "A hard winter thins the herds beyond {place}."
+			},
+			{
+				"id": "t0-frontier-cull",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"bluewatch-reach"
+				],
+				"requires": [
+					"renown@bluewatch-reach",
+					"score:wild-swarm >= 10"
+				],
+				"chance": "100% per season",
+				"cooldown": "1 season",
+				"effects": {
+					"scores": {
+						"wild-swarm": -10
+					},
+					"clear": [
+						"wildzone-pushing@bluewatch-reach"
+					]
+				},
+				"summary": "Hunters who have heard your name muster at {place} and cull the deep edge. The push on the Reach breaks."
 			}
 		],
 		"templates": [
@@ -16494,6 +16977,15 @@
 							],
 							"step": 1,
 							"direction": "up"
+						},
+						"scores": {
+							"of": [
+								"wild-swarm"
+							],
+							"delta": [
+								-3,
+								3
+							]
 						}
 					}
 				},
@@ -16807,6 +17299,21 @@
 				"chance": "5% per season",
 				"cooldown": "2 years per place",
 				"summary": "The long festival at {place} winds down and the stalls come in."
+			},
+			{
+				"template": "garrisons-return",
+				"scope": "place",
+				"severity": "minor",
+				"reach": "regional",
+				"needs": [
+					"garrisons-away@realm"
+				],
+				"clears": [
+					"garrisons-away@realm"
+				],
+				"chance": "50% per season",
+				"cooldown": "1 season per place",
+				"summary": "The levies march home through {place}, and the forts of {realm} are manned again."
 			}
 		],
 		"start": {
