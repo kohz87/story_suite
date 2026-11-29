@@ -7,6 +7,8 @@ import { aiMessage } from '../../../../testkit/index.js';
 import { castPlans } from '../../../../modules/cast/cast/index.js';
 import { leaveStartPlace } from '../../../../modules/scene/start-leave.js';
 import { seedHook } from '../../../../modules/time/tracker/seed.js';
+import { buildGeo } from '../../../../modules/world/daily/geo.js';
+import { reachTag } from '../../../../modules/world/world/news-rumour.js';
 import { reply } from './daily-host.helpers.js';
 import { check, host, packWith } from './prologue-fix.helpers.js';
 
@@ -37,13 +39,25 @@ test('a prologue chat does not keep the start place; swipe, Re-read, rebuild and
     assert.equal(seed(h).data.yearsBefore, 2);
     await h.swipe(reply('Again.'));
     assert.equal(place(h), '', 'a swipe of the first reply');
+    assert.equal((await h.sdk.reread(2)).ok, true);
+    assert.equal(place(h), '', 'a Re-read of the first reply');
     await say(h, ['~ place Highmark']);
     assert.equal(place(h), 'Highmark', 'the story says where it is');
-    assert.equal((await h.sdk.reread(2)).ok, true);
-    assert.equal(place(h), 'Highmark', 'a Re-read of the first reply');
+    await say(h);
+    await h.st.deleteMessage(4);
+    assert.equal(place(h), '', 'a middle delete of the reply that named a place');
     await check(h, 'prologue place');
-    assert.equal(h.sdk.query('scene.place').name, 'Highmark');
+    // A fresh host with the same pack reads the chat to the same scene.
+    const again = await host({ years: 2, pack: PACK });
+    await again.st.loadChat(structuredClone(h.ctx.chat));
+    assert.deepEqual(again.sdk.query('scene.place'), h.sdk.query('scene.place'), 'a fresh load');
+    again.done();
     h.done();
+});
+
+test('with no place yet, news of a minor happening is still readable', () => {
+    const geo = buildGeo({ places: [{ id: 'bluewatch', name: 'Bluewatch', region: 'The March' }] });
+    assert.equal(reachTag(geo, 'world', { name: 'Bluewatch', group: 'Bluewatch', region: 'The March' }, null, true), 'fact');
 });
 
 test('a chat on the start date keeps the start place', async () => {

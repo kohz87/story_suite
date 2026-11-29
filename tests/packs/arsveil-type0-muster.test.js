@@ -38,6 +38,9 @@ const fact = host => dailyOf(host)?.facts?.['open-muster-rumoured'] ?? null;
 test('a chat a year early: the rumour comes in early CY 611, is news far from Bluewatch, and each hidden entry opens at its gate', async () => {
     const host = await chat(1);
     try {
+        // Before the first reply names a place, a prologue chat has none; the news can still be asked for.
+        await say(host);
+        assert.equal(host.sdk.query('scene.place').name, '');
         await say(host, [`~ place ${FAR}`]);
         const startDay = today(host);
         assert.equal(fact(host), null);
@@ -59,6 +62,7 @@ test('a chat a year early: the rumour comes in early CY 611, is news far from Bl
         const regions = new Map(written.content.places.map(place => [place.region, place.name]));
         assert.deepEqual([...regions.values()].filter(place => !rumourNews(host, place).length), []);
         assert.equal(host.sdk.query('chronicle.events').filter(event => event.by === 'event:world.bw-thinning-opens').length, 0);
+        assert.ok(host.sdk.query('world.heardHere', { place: '' }).some(news => news.by === `event:world.${RUMOUR}`));
         await say(host, ['! time +90d']);
         await say(host, ['! time +90d']);
         assert.deepEqual(open(host), [...ENTRIES].sort(), 'after the start date the Muster is open too');
