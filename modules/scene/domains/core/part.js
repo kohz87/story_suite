@@ -21,6 +21,11 @@ function youRankLabel(view) {
     try { return view.query('packs.youRank')?.label ?? ''; } catch { return ''; }
 }
 
+// {{user}}'s age on the story clock, or null (no stated age, no date, or the feature off).
+function youAge(view) {
+    try { return view.query('scene.age')?.age ?? null; } catch { return null; }
+}
+
 // After the item line (and its gear words): supplies are used up as the story goes.
 const SUPPLY_GRAMMAR = '. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. "4 days of food"), and write the change when days pass or the party eats, camps, treats wounds or burns light.';
 
@@ -84,7 +89,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             place: kind(CORE_KINDS.place.grammar, (ctx, line) => capturePlace(ctx, line)),
             present: kind(CORE_KINDS.present.grammar, (ctx, line) => capturePresent(ctx, line)),
             weather: { ...kind(CORE_KINDS.weather.grammar, (ctx, line) => captureWeather(ctx, line)), feature: CORE_FEATURE.weather },
-            you: { ...kind(() => youGrammar(env.youRank()?.label ?? '', env.gearOn()), (ctx, line) => captureYou(ctx, line)), feature: CORE_FEATURE.you },
+            you: { ...kind(hint => youGrammar(env.youRank()?.label ?? '', env.gearOn(), hint?.view?.rule?.('youBody') ?? true), (ctx, line) => captureYou(ctx, line)), feature: CORE_FEATURE.you },
             mount: { ...kind(CORE_KINDS.mount.grammar, (ctx, line) => captureMount(ctx, line)), feature: MOUNTS_FEATURE },
             loot: { ...kind(CORE_KINDS.loot.grammar, (ctx, line) => captureLoot(ctx, line, env)), feature: FEATURE.loot },
         },
@@ -95,7 +100,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             tail(view) {
                 const chars = CORE_BUDGET * 4;
                 const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args), view?.state?.domains?.party ?? null)) : null;
-                const scene = [...sceneTail(view?.state, { weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), gear: gearOn(view) }), ...(mounts ? [mounts] : [])];
+                const scene = [...sceneTail(view?.state, { weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), gear: gearOn(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null }), ...(mounts ? [mounts] : [])];
                 // The encumbered condition, when the carry module reports it (one short line).
                 // Asked through the query, which a host with Features answers with null while it is off.
                 let found = null;

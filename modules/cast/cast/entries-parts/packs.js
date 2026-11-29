@@ -4,6 +4,7 @@ import { hashJson } from '../../../world/hash.js';
 import { isDeepFrozen } from '../../../../core/ops/freeze.js';
 import { MAX_ALIASES, MAX_NAME, MAX_PEOPLE, MAX_PLACE, cutPoints, isRecord, keyOf, personKey } from '../domain.js';
 import { shortName } from './pack-names.js';
+import { unbornTest } from './born.js';
 import { ask } from './query.js';
 
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
@@ -81,10 +82,10 @@ export function placeMatcher(query) {
  * The cast the enabled packs list: `{ listed, entries, byKey, packs }`. `listed`: whether the packs could be asked at all (a missing
  * or throwing query is no answer: nobody is dropped on silence). `entries`: in the packs' order, a key once. `packs`: the enabled
  * packs, `{ id: { name, version } }` (from the entries, and `packs.list` when it answers); `enabled`: their ids (a disabled pack is
- * not in it, so its people are kept as they are, hidden, until it is enabled again).
+ * not in it, so its people are kept as they are, hidden, until it is enabled again). `unborn(entry)`: not born yet on the story date (born.js).
  */
 export function castOf(query) {
-    const out = { listed: false, entries: [], byKey: new Map(), packs: {}, enabled: new Set(), places: { any: false, match: () => null } };
+    const out = { listed: false, entries: [], byKey: new Map(), packs: {}, enabled: new Set(), places: { any: false, match: () => null }, unborn: unbornTest(query) };
     const list = ask(query, 'packs.content', { kind: 'cast' }, null);
     if (!Array.isArray(list)) return out;
     out.listed = true;

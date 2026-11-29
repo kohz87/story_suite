@@ -16,6 +16,7 @@ import { cutPoints, isInt, isMet, isRecord, keyOf, keysOfPerson, peopleOf, slotO
 import { castOf, ask, partyPlace, pinnedKeys, presentKeys } from './entries.js';
 import { FEATURE } from './settings.js';
 import { nearCount } from './world.js';
+import { heldBack } from './entries-parts/born.js';
 
 const queryOf = tools => (typeof tools?.query === 'function' ? (name, args) => tools.query(name, args) : null);
 const featureOf = tools => (typeof tools?.feature === 'function' ? tools.feature(FEATURE) !== false : true);
@@ -57,6 +58,7 @@ export function castQuery(state, args, tools) {
     for (const person of peopleOf(state?.domains?.cast)) {
         const met = isMet(person);
         if (!met && !(here.size && person.alive !== false && keysOfPerson(person).some(key => here.has(key)))) continue;
+        if (!met && heldBack(state?.domains?.cast, cast, cast.byKey.get(person.key))) continue;
         const entry = cast.byKey.get(person.key)?.raw;
         out.push({
             key: person.key, pack: person.pack, id: person.eid, name: person.name,

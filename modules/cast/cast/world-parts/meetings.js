@@ -5,6 +5,7 @@ import { routineHolds, samePlace } from '../entries.js';
 import { isAlive, isMet, keysOfPerson, peopleOf, slotOf } from '../domain.js';
 import { kindTouches, rumorText } from '../sought.js';
 import { movable } from './movable.js';
+import { heldBack } from '../entries-parts/born.js';
 import { PER_REPLY, roomLeft } from './pace.js';
 import { atPlace } from './places.js';
 import { canReach } from './reach.js';
@@ -85,6 +86,6 @@ export function seekable(slice, cast, { present = new Set(), pinned = new Set(),
  */
 export function metInTheStory(slice, cast, { present = new Set(), party = {}, persona = '' } = {}) {
     return peopleOf(slice)
-        .filter(person => !isMet(person) && !isPersona({ key: person.key, name: person.name, names: person.aliases }, persona) && isAlive(person) && cast.byKey.has(person.key) && keysOfPerson(person).some(key => present.has(key) || present.has(bare(key))))
+        .filter(person => !isMet(person) && !isPersona({ key: person.key, name: person.name, names: person.aliases }, persona) && isAlive(person) && cast.byKey.has(person.key) && !heldBack(slice, cast, cast.byKey.get(person.key)) && keysOfPerson(person).some(key => present.has(key) || present.has(bare(key))))
         .map(person => ({ key: person.key, why: 'story', reason: '', place: party?.place ?? '' }));
 }

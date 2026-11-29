@@ -5,12 +5,15 @@ import { CORE_FEATURE } from '../../../../core/features.js';
 import { EXTRA_KINDS } from '../../extras.js';
 import { FEATURE } from '../../../inventory/index.js';
 import { WEATHER_CHARS, YOU_CHARS, YOU_SHORT_CHARS } from '../../index.js';
+import { YOU_BODY_CHARS } from '../../constants.js';
 
 /** The `~ you` grammar line: wearing and condition (with gear on, outfit, look and condition), and a rank under the pack's own word for it (`label`) when a pack gives one. */
-export function youGrammar(label = '', gear = false) {
+export function youGrammar(label = '', gear = false, lasting = false) {
+    // Rule mark `youBody` (a chat whose first reply has it): the lasting body and the age, one short clause each on the same line (a kind has one line of grammar).
+    const more = lasting ? `; ~ you body: {{user}}'s lasting build, height, face, scars (when first described or changed; at most ${YOU_BODY_CHARS} characters); ~ you age: {{user}}'s age in years (when the story first states it)` : '';
     // Gear on (B1.4): what is equipped comes from the gear; the story writes the clothes that are not gear and how {{user}} looks for now.
-    if (gear) return `~ you ${label ? `rank: ${label} | ` : ''}outfit: clothes {{user}} has on that are not gear (at most ${YOU_SHORT_CHARS} characters; armour and weapons come from Equipped) | look: how {{user}} looks right now, gone at the next move (at most ${YOU_SHORT_CHARS} characters) | condition: how {{user}} is (only when one changes; at most ${YOU_CHARS} characters)`;
-    return `~ you ${label ? `rank: ${label} | ` : ''}wearing: what {{user}} has on | condition: how {{user}} is (only when one changes; each at most ${YOU_CHARS} characters)`;
+    if (gear) return `~ you ${label ? `rank: ${label} | ` : ''}outfit: clothes {{user}} has on that are not gear (at most ${YOU_SHORT_CHARS} characters; armour and weapons come from Equipped) | look: how {{user}} looks right now, gone at the next move (at most ${YOU_SHORT_CHARS} characters) | condition: how {{user}} is (only when one changes; at most ${YOU_CHARS} characters)${more}`;
+    return `~ you ${label ? `rank: ${label} | ` : ''}wearing: what {{user}} has on | condition: how {{user}} is (only when one changes; each at most ${YOU_CHARS} characters)${more}`;
 }
 
 export const CORE_KINDS = Object.freeze({

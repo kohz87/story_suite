@@ -16,6 +16,8 @@ export function newcomer(entry, { now, rev }) {
 export function applySync(cast, payload, env) {
     const { now = null, rev = 0, touch = noop, note = null, packName = pack => pack } = env;
     const done = { added: 0, updated: 0, dropped: 0 };
+    // A new chat's cast with birth years: from now on the unborn are held back (world-parts/movable.js).
+    if (payload.prologue === true) cast.prologue = true;
     for (const item of payload.add ?? []) {
         const key = personKey(item.pack, item.id);
         if (Object.hasOwn(cast.people, key) || Object.keys(cast.people).length >= MAX_PEOPLE) continue;

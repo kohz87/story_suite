@@ -7,6 +7,9 @@ import { YOU_CHARS, YOU_FEATURE, validateScene } from '../../../../modules/scene
 import { checkInvariants } from '../../../suite/qa/helpers/oracle.js';
 import { NONE, block, fresh, lastIndex, look, rankPack, staticText, tailText } from './you.helpers.js';
 
+// The two clauses the `~ you` line of a new chat ends with (rule mark `youBody`).
+const BODY_AND_AGE = "; ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)";
+
 // ---------------------------------------------------------------------------------------------------
 // The reader's edit
 
@@ -130,7 +133,7 @@ test('no pack gives a Rank: none anywhere (no grammar word, no answer, no tail w
     const host = await fresh(t, { rank: false });
     assert.equal(host.sdk.query('packs.youRank'), null);
     const line = staticText(host).split('\n').find(item => item.startsWith('~ you '));
-    assert.equal(line, '~ you wearing: what You has on | condition: how You is (only when one changes; each at most 120 characters)');
+    assert.equal(line, '~ you wearing: what You has on | condition: how You is (only when one changes; each at most 120 characters)' + BODY_AND_AGE);
     assert.doesNotMatch(staticText(host), /rank/i, 'the instructions never say rank');
     assert.deepEqual(host.sdk.query('scene.you'), { wearing: '', condition: '' }, 'no rank, no label in the answer');
     await host.send('We walk.', block('Rain.', ['~ you rank: F-rank | wearing: a coat']));
@@ -168,7 +171,7 @@ test('a pack with content.you.rank gives the Rank its word everywhere; the word 
     assert.deepEqual(host.sdk.query('packs.youRank'), { pack: 'first', label: 'Guild rank' }, 'the selected game (the first one installed) wins');
     await host.send('We walk.', block('Rain.', ['~ you rank: F-rank, Adventurer Guild | wearing: a coat']));
     assert.deepEqual(host.sdk.query('scene.you'), { rank: 'F-rank, Adventurer Guild', rankLabel: 'Guild rank', wearing: 'a coat', condition: '' });
-    assert.equal(staticText(host).split('\n').find(item => item.startsWith('~ you ')), '~ you rank: Guild rank | wearing: what You has on | condition: how You is (only when one changes; each at most 120 characters)');
+    assert.equal(staticText(host).split('\n').find(item => item.startsWith('~ you ')), '~ you rank: Guild rank | wearing: what You has on | condition: how You is (only when one changes; each at most 120 characters)' + BODY_AND_AGE);
     await host.send('On.', 'On.');
     assert.match(tailText(host), /^You: Guild rank F-rank, Adventurer Guild; wears a coat$/m);
     // Another game selected: its word; the selected game off: no Rank (the instructions change back), the value stays stored.
