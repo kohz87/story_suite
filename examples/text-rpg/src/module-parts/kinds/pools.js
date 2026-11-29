@@ -7,7 +7,7 @@ import { gearOf } from '../gear.js';
 import { poolWith } from '../gear-sizes.js';
 import { skillIndex } from '../members.js';
 import { partsOf, labelOf } from '../line-read.js';
-import { diceBefore } from '../dice-source.js';
+import { daysMoved } from '../days-moved.js';
 import { addPractice, threatHeard } from '../practice-gain.js';
 import { costPaidAlready } from '../paid-marks.js';
 import { target } from './target.js';
@@ -42,12 +42,8 @@ export function applySpend(ctx, line) {
 
 const sessionsOf = text => (/^\d{1,2}$/.test(text) && Number(text) >= 1 && Number(text) <= 60 ? Number(text) : 1);
 
-/** The whole days the story clock moved since the reply's dice step was made (at least 1; 1 when either clock is unknown). */
-function daysOf(ctx) {
-    const start = diceBefore(ctx.reply?.index, ctx.receipts(), ctx.standingReceipts ?? [])?.clock;
-    const now = ctx.time?.();
-    return Number.isInteger(start) && Number.isInteger(now) ? Math.max(1, Math.floor((now - start) / 1440)) : 1;
-}
+/** The days training may count: the whole days the story clock moved since the reply began (at least 1; 1 when it is unknown). */
+const daysOf = ctx => Math.max(1, daysMoved(ctx) ?? 1);
 
 /** `~ train Who — Skill | sessions: N`: training teaches +1 a session (no threat scale), at most one a story day since the reply began; once a skill a reply. */
 export function applyTrain(ctx, line) {

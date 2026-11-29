@@ -295,14 +295,17 @@ test('a stat bought with a level\'s point goes back with the level, and comes ba
     }
 });
 
+// (at level 9 the fine bands rate trained foes even: elite ones are above, so each band still pays its 75 and level 10 is reached)
+const elite = name => major(name).map(line => line.replace('kind: trained', 'kind: elite'));
+
 test('a skill learned into the level-10 slot is inactive without the level, refused in a try, and back with it', async t => {
     t.mock.method(console, 'warn', () => {});
     const host = await withAstra(undefined, undefined, { level: 9, stats: { ...BUY, str: 15 } });
     try {
         await host.send('Zero.', reply('Rats.', RAT));
         const at = host.ctx.chat.length;
-        await host.send('One.', reply('First.', major('Band one')));
-        await host.send('Two.', reply('Second.', major('Band two')));
+        await host.send('One.', reply('First.', elite('Band one')));
+        await host.send('Two.', reply('Second.', elite('Band two')));
         assert.equal(levelOf(astraOf(host)), 10);
         for (const name of ['Tracking', 'Knots', 'Haggling', 'Cooking']) {
             const made = await host.sdk.command('textRpg.skillEdit', { member: 'Astra', name, stat: 'wis' });
@@ -321,7 +324,7 @@ test('a skill learned into the level-10 slot is inactive without the level, refu
         await host.send('Three.', reply('Third.', ['? try Astra | Cooking | normal']));
         assert.equal(tries(host).length, before, 'an inactive skill cannot be used in a try');
 
-        await host.send('Four.', reply('Fourth.', major('Band four')));
+        await host.send('Four.', reply('Fourth.', elite('Band four')));
         assert.equal(levelOf(astraOf(host)), 10);
         assert.equal(skillActive(astraOf(host), cooking()), true, 'back with the level');
         assert.deepEqual(host.store.problems(), []);

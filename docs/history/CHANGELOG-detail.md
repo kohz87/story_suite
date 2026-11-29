@@ -2,6 +2,11 @@ This is the detailed record of every change, kept as it was written; the short l
 
 # Changelog
 
+## Unreleased (detail)
+
+- **Finer foe bands.** `threatFor(kind, level, fine)` (examples/text-rpg/src/rules/foe-ladder.js) takes the level offset 1–4: 0, 5–14: 1, 15–29: 2, 30–59: 3, 60+: 4 under the core rule mark `foeBandsFine` (any foes line), read from the reply that declares a group; the group keeps that threat. A reply with no mark keeps 1–9: 0, 10–29: 1, 30–59: 2, 60+: 3 on Re-read.
+- **Downtime XP.** A new Text RPG line, `+ downtime Party — what they did | days: N | prey: <kind>` (examples/text-rpg/src/module-parts/kinds/downtime.js, rules/downtime.js), under rule mark `downtimeXp`. Days: whole story days from the dice step's clock to the clock now, none with no clock, at most 60, `days:` a ceiling (missing or unreadable: the clock's). Pay a day: 5 × (even or higher 1, beneath ½, far beneath 0) by the fine bands at the party level, recomputed as the XP accrues; prey above trained counts as trained, unknown as common; rounded once, then the XP rate; paid as `+ xp` is (module-parts/party-xp.js, shared). No roll needed. Nothing in a reply that set up, hit or ended foes or with a battle current, read from the foes record so line order does not matter; it takes no claim of `+ xp`. A separate kind because it must run after the reply's `time` lines: ordering is per kind, and putting `+ xp` behind `time` would reorder fight lines. The narrator is told of it in the downtime grammar line (the built-in rules paragraph is unchanged).
+
 ## 0.1.8 (detail) — 29 Nov 2026
 
 - **Same-named things are one Bag tile.** `selectBag` (ui/select/bag.js) gives each unworn non-gear stack a `pile` key (kind, lower-case name, owner, who left with it); the grid (ui/tabs/bag/item-grid.js) draws one tile per key with the summed count, and the chips count tiles. A tile of several piles opens ui/tabs/bag/pile-sheet.js: a row per pile (count, note) that opens that pile's own item sheet. View only: the stacks, the stored state and what the narrator is told are unchanged. Owner, 29 Nov: same-named items did not consolidate (the story writes a fresh note each time, and a stack joins only on the very same note); a join in state (rule mark storyStacks, 13fa15860) was reverted after two reviews found a deleted or edited first reply would lose the later gains.

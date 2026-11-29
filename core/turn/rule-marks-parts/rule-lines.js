@@ -97,4 +97,9 @@ export const RULE_LINES = Object.freeze({
     // chat: only a reply's first live capture is marked; a Re-read of an older reply still refuses such a ref. The day step takes no mark:
     // it, like the marked line, reads file ids only for a world pack that opted in (`"placeIds": true`).
     packPlaceIds: () => false,
+    // A Text RPG `+ foes` rates its group by the finer level bands (Text RPG rules/foe-ladder.js). A reply with no mark rates by the wider ones. Any foes line counts, so an old
+    // reply with one never gains it on Continue or Re-read.
+    foeBandsFine: line => line?.kind === 'foes',
+    // `+ downtime Party — what they did | days: N | prey: <kind>` pays a little XP for a time skip (Text RPG module-parts/kinds/downtime.js). A reply with no mark leaves the line unused.
+    downtimeXp: line => line?.kind === 'downtime',
 });

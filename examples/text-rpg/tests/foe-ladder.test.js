@@ -22,6 +22,29 @@ test('the ladder against the level bands: base 1..6 less 0, 1, 2, 3 at levels 1-
     });
 });
 
+test('the fine bands (rule mark `foeBandsFine`): base 1..6 less 0, 1, 2, 3, 4 at levels 1-4, 5-14, 15-29, 30-59, 60+, kept within 0..5', () => {
+    const table = Object.fromEntries([1, 4, 5, 14, 15, 29, 30, 59, 60, 99].map(level => [level, KINDS.map(kind => threatFor(kind, level, true))]));
+    assert.deepEqual(table, {
+        1: [1, 2, 3, 4, 5, 5], 4: [1, 2, 3, 4, 5, 5],
+        5: [0, 1, 2, 3, 4, 5], 14: [0, 1, 2, 3, 4, 5],
+        15: [0, 0, 1, 2, 3, 4], 29: [0, 0, 1, 2, 3, 4],
+        30: [0, 0, 0, 1, 2, 3], 59: [0, 0, 0, 1, 2, 3],
+        60: [0, 0, 0, 0, 1, 2], 99: [0, 0, 0, 0, 1, 2],
+    });
+});
+
+test('+ foes rates by the mark of the declaring reply: a marked group by the fine bands, an unmarked one by the wider; reinforcements keep the group\'s threat', () => {
+    const rated = (slice, name, rules, sid = SID, kind = 'common') => run(applyFoes, fakeCtx(slice, { sid, rules }), { ...line('foes', name, '', { count: '2', kind }), op: '+' });
+    const slice = sliceOf([at(5)]);
+    rated(slice, 'Wolves', ['foeBandsFine']);
+    rated(slice, 'Bandits', []);
+    assert.deepEqual([slice.foes.groups.wolves.threat, slice.foes.groups.bandits.threat], [1, 2]);
+    // A later reply with the other mark adds to each group without rating it again; a new group is rated under that reply's own mark.
+    rated(slice, 'Wolves', [], NEXT);
+    rated(slice, 'Bandits', ['foeBandsFine'], NEXT);
+    assert.deepEqual([slice.foes.groups.wolves.threat, slice.foes.groups.wolves.left, slice.foes.groups.bandits.threat], [1, 4, 2]);
+});
+
 test('the kind words: read in any case, anything else is none; the plain words a reader sees', () => {
     assert.deepEqual(KINDS, ['vermin', 'common', 'trained', 'elite', 'monster', 'legend']);
     assert.deepEqual([' Vermin ', 'LEGEND', 'dragon', '', undefined].map(readKind), ['vermin', 'legend', null, null, null]);

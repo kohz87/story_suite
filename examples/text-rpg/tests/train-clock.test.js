@@ -1,20 +1,9 @@
 // `~ train ... | sessions: N` with the story clock registered: the days a `! time` line written AFTER the train line moves are the cap (real host, replay and swipe).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHost } from '../../../testkit/index.js';
-import { createModule } from '../../../modules/director/module.js';
-import { textRpgModule } from '../src/module.js';
-import { BUY, SKILLS, astraOf, reply } from './helpers/host.js';
+import { astraOf, reply } from './helpers/host.js';
+import { clockHost } from './helpers/clock-host.js';
 
-async function clockHost() {
-    let host = null;
-    const sdk = { feature: id => host.sdk.feature(id), settings: id => host.sdk.settings(id), command: (...args) => host.sdk.command(...args), query: (...args) => host.sdk.query(...args) };
-    const director = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [director, textRpgModule(sdk)], settings: { features: { 'text-rpg.on': true } } });
-    const made = await host.sdk.command('textRpg.create', { name: 'Astra', stats: BUY, skills: [...SKILLS, { name: 'Swordplay', about: 'blades', stat: 'str', type: 'attack' }] });
-    if (!made.ok) throw new Error(made.message);
-    return host;
-}
 const sword = host => astraOf(host).practice.swordplay ?? 0;
 const train = days => reply('Drills.', ['~ train Astra — Swordplay | sessions: 30', `! time +${days} days`]);
 

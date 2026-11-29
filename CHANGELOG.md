@@ -2,6 +2,11 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## Unreleased
+
+- Text RPG: new foes now count as easier sooner as you level: the first step comes at level 5 instead of 10, with more at 15, 30 and 60.
+- Text RPG: time skipped while hunting or working now pays a little XP, less as the prey falls behind your level, and shows on the reply card.
+
 ## 0.1.8 — 29 Nov 2026
 
 - Bag: things with the same name show as one tile with their total, even when the story described each batch differently; tap it to see each batch.

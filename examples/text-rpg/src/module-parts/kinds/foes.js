@@ -44,7 +44,8 @@ export function applyFoes(ctx, line) {
 
     const record = recordOfFoes(slice);
     const now = Number.isInteger(slice.dice?.[sid]?.clock) ? slice.dice[sid].clock : null;
-    const threat = threatFor(kind, partyLevel(slice));
+    // (the level bands are the declaring reply's: finer under rule mark `foeBandsFine`; the group keeps the threat it is given)
+    const threat = threatFor(kind, partyLevel(slice), ctx.carrier?.rules?.includes('foeBandsFine') === true);
     // The same name and kind while some stand: reinforcements (the group keeps its threat); the same name of another kind is a new group ("Wolves 2").
     let free = null;
     let named = false;

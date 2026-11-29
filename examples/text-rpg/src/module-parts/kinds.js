@@ -10,11 +10,13 @@ import { applyHealth, applySpend, applyTrain } from './kinds/pools.js';
 import { applyCondition, applyInjury, applyFall } from './kinds/status.js';
 import { applySkill, applyCompanion } from './kinds/roster.js';
 import { applyRest } from './kinds/rest.js';
+import { applyDowntime } from './kinds/downtime.js';
 
-const HEAD = { try: ['?'], xp: ['+'], foes: ['+', '-'], lesson: ['+'], condition: ['~'], injury: ['+'], skill: ['+'], companion: ['+'], fall: ['!'], health: ['~'], spend: ['~'], train: ['~'], rest: ['~'] };
+const HEAD = { try: ['?'], xp: ['+'], foes: ['+', '-'], lesson: ['+'], condition: ['~'], injury: ['+'], skill: ['+'], companion: ['+'], fall: ['!'], health: ['~'], spend: ['~'], train: ['~'], rest: ['~'], downtime: ['+'] };
 // (`train` reads the story time the reply moved, so it runs behind the reply's `time` lines wherever the narrator wrote them)
-const AFTER = { try: ['companion', 'skill', 'foes'], xp: ['try', 'foes'], lesson: ['try', 'foes', 'xp'], health: ['try'], fall: ['try', 'health'], train: ['time'], rest: ['foes', 'time'] };
-const APPLY = { try: applyTry, xp: applyXp, foes: applyFoes, lesson: applyLesson, condition: applyCondition, injury: applyInjury, skill: applySkill, companion: applyCompanion, fall: applyFall, health: applyHealth, spend: applySpend, train: applyTrain, rest: applyRest };
+// (`downtime` reads the story time too, and the party as the reply's other lines leave it. Ordering follows only a moved line's first place, so it names `xp`, what `xp` waits for, and what `try` waits for)
+const AFTER = { try: ['companion', 'skill', 'foes'], xp: ['try', 'foes'], lesson: ['try', 'foes', 'xp'], health: ['try'], fall: ['try', 'health'], train: ['time'], rest: ['foes', 'time'], downtime: ['xp', 'try', 'foes', 'companion', 'skill', 'time'] };
+const APPLY = { try: applyTry, xp: applyXp, foes: applyFoes, lesson: applyLesson, condition: applyCondition, injury: applyInjury, skill: applySkill, companion: applyCompanion, fall: applyFall, health: applyHealth, spend: applySpend, train: applyTrain, rest: applyRest, downtime: applyDowntime };
 
 /** The `capture.kinds` table: each kind's grammar shows only while Text RPG is active (the sdk says), and its feature is `text-rpg.on`. */
 export function kindsOf(sdk) {
