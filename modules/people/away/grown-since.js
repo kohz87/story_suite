@@ -24,7 +24,8 @@ export function grownSinceLine(npcs, { from, to, calendar, nameOf = npc => npc.n
         const was = deriveAgeFromBirthDate(npc.birthDate, from, calendar);
         const now = deriveAgeFromBirthDate(npc.birthDate, to, calendar);
         if (was === null || now === null || now <= was || stageOf(now) === stageOf(was)) continue;
-        grown.push(`${nameOf(npc)}, ${now} (was ${was}), now ${stageOf(now)}`);
+        const about = npc.birthDateYearSource === 'apparent' ? 'about ' : '';   // (a year from a look alone is an estimate)
+        grown.push(`${nameOf(npc)}, ${about}${now} (was ${about}${was}), now ${stageOf(now)}`);
         if (grown.length === MAX) break;
     }
     return grown.length ? `GROWN SINCE LAST SEEN: ${grown.join('; ')}. When they appear, describe them as they look now; who they are stays the same.` : '';

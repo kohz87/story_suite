@@ -15,8 +15,10 @@ import { followFoldedTies, settleScanRows } from '../core-merge-namesakes.js';
 // A scan's merge. `heldAwayIds` (the dossiers of people away, Story Director's director.away): their stable
 // profile fields and custom fields are held as if locked for this merge only (people/away/away-hold.js); nothing of
 // the hold is stored, and without it the merge is exactly as before.
+// `storyClock` (present, null for none): the clock at the reply being read, which every date in this merge then comes from. `pastRead`: that reply
+// is older than the head, so reading it does not turn a later age back (calls/reply-date.js).
 export function mergeScanResult(state, scanResult, rawOptions = {}) {
-    return withStoryDateMemo(() => mergeScanResultInPass(state, scanResult, rawOptions));
+    return withStoryDateMemo(() => mergeScanResultInPass(state, scanResult, rawOptions), ...('storyClock' in rawOptions ? [rawOptions.storyClock] : []));
 }
 
 function mergeScanResultInPass(state, scanResult, rawOptions = {}) {
@@ -83,16 +85,17 @@ function mergeScanResultHeld(state, rawScanResult, rawOptions = {}) {
         }
         if (sources.length) npc = mergeNpcBirthdayKnowledge(sources, npc, calendar, referenceDate);
 
+        const turnedBack = options.pastRead === true && rawSources.length > 0 && Number.isInteger(npc.calendarAge) && npc.calendarAge < Number(rawSources[0].age);
         // A grounded full current date turns a full birth date into deterministic chronology.
         // Chronological age is local arithmetic; the birthday rollover below may carry an already-numeric
         // apparent-age estimate by the same proven delta without using it to derive chronology.
-        if (!(npc.manualProfileFields || []).includes('age') && !isTerminalNpcDeath(npc)
+        if (!turnedBack && !(npc.manualProfileFields || []).includes('age') && !isTerminalNpcDeath(npc)
             && referenceDate && Number.isInteger(npc.calendarAge) && normalizeCalendarDate(npc.birthDate, calendar)?.year !== null && npc.birthDateYearSource !== 'apparent'
             && !(reference.fallback && /^\d+$/.test(String(npc.age)) && npc.calendarAge < Number(npc.age))) {
             npc.age = String(npc.calendarAge);
         }
         const beforeDiagnosticNpc = rawSources[0] ? normalizeNpcBirthday(continuity.normalizeNpcRecord(rawSources[0]), calendar, referenceDate) : null;
-        npc = applyDeterministicBirthdayRollover(
+        npc = turnedBack ? npc : applyDeterministicBirthdayRollover(
             npc,
             rawSources[0] || null,
             ordinaryUpdate,

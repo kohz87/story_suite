@@ -19,6 +19,9 @@ const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
 
 const LIVE = Object.freeze({ goal: 300, status: 300, where: 120 });
 
+// Story Director's calendar, for a birthday in its month names; null without one.
+const storyCalendarOf = ctx => { try { return ctx.query?.('director.calendar', {}) ?? null; } catch { return null; } };
+
 // The goal / status / where text as { value } (null = cleared), or a problem.
 function liveOf(name, raw, { clearable, here }) {
     const text = clean(raw, LIVE[name]);
@@ -66,7 +69,9 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         if (got.problem) { problems.push(got.problem); continue; }
         set[field === 'where' ? 'location' : field] = got.value;
     }
-    for (const part of [lookField(fields), factFields(fields, dossier, lines, ctx.carrier?.rules?.includes('ageAnchor') === true), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields)]) { Object.assign(set, part.set); problems.push(...part.problems); }
+    const aged = ctx.carrier?.rules?.includes('ageAnchor') === true;
+    const storyCalendar = aged && fields.birthday !== undefined ? storyCalendarOf(ctx) : null;
+    for (const part of [lookField(fields), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields)]) { Object.assign(set, part.set); problems.push(...part.problems); }
     const guarded = guardFields(set, dossier, name);
     problems.push(...guarded.problems);
     for (const key of Object.keys(set)) { if (key in guarded.set) set[key] = guarded.set[key]; else delete set[key]; }

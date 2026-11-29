@@ -13,13 +13,15 @@ import { isObject, labelKey } from './shared-text.js';
 import { normalizeApparentAge } from '../../core/core-identity.js';
 
 // The writer's birthday, "Month day" or "Month day, year" (Story Block checks it against the pack's calendar), read on the active
-// calendar: the date as established, or null when it does not fit that calendar (the dossier then keeps Delta's own date).
-function castBirthday(text) {
+// calendar: the date as established, or null when it does not fit that calendar (the dossier then keeps Delta's own date). `numbered`: a month
+// written as a number is that month of NPC State's own calendar.
+function castBirthday(text, numbered = false) {
     const match = /^(.+?)\s+(\d{1,3})(?:,\s*(-?\d{1,9}))?$/u.exec(String(text ?? '').trim());
     if (!match) return null;
     const config = normalizeCalendarConfig(getActiveCalendarConfig(), { requireCurrentDate: false });
     const year = match[3] === undefined ? null : Number(match[3]);
-    return normalizeBirthDate({ era: year === null || !config.calendarValid ? '' : config.config.era || '', year, month: match[1], day: Number(match[2]) });
+    const month = (numbered && config.calendarValid && /^\d+$/.test(match[1]) && config.config.months[Number(match[1]) - 1]?.name) || match[1];
+    return normalizeBirthDate({ era: year === null || !config.calendarValid ? '' : config.config.era || '', year, month, day: Number(match[2]) });
 }
 
 const BUILT_IN_METERS = Object.freeze(['trust', 'affection', 'desire', 'tension']);
@@ -51,7 +53,7 @@ export function applyCastEntry(base, person, { packName = '', portrait = null, g
     if (entry.withYou) { npc.relationshipSummary = entry.withYou; delete npc.relationshipSummarySource; }   // (the pack's words, not a `toward:` sentence)
     // A birthday the writer gave is the person's starting date, kept as 'established' (twins and calendar changes treat it so) but marked
     // as the pack's: a birthday the story states later, 'establish' or 'correct', replaces it. Without one, Delta's date stands.
-    const birthDate = castBirthday(entry.birthday);
+    const birthDate = castBirthday(entry.birthday, ageDates !== null);
     if (birthDate) Object.assign(npc, { birthDate, birthDateSource: 'established', birthDateReason: PACK_BIRTHDAY_REASON, birthDatePrecision: birthDate.year === null ? 'month-day' : 'full', birthDateYearSource: birthDate.year === null ? '' : 'established' });
     const goal = entry.goal || entry.start.goal;
     if (goal) npc.goal = goal;

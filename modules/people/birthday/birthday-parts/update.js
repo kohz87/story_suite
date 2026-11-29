@@ -27,11 +27,13 @@ export function applyNpcBirthdayUpdate(npc = {}, rawUpdate = null, options = {})
     const currentEstablished = next.birthDateSource === 'established' && !fromPack;
 
     let incomingYearSource = incoming.year === null ? '' : 'established';
-    if (incoming.year === null && referenceDate && exactAge(npc.age) !== null) {
-        const derived = deriveBirthDateFromAge(incoming, npc.age, referenceDate, calendar);
+    // A birthday told without a year keeps the age they are on this date: what their year already gives, else the age stored. A rough year stays rough.
+    const age = next.birthDateYearSource && Number.isInteger(next.calendarAge) ? next.calendarAge : exactAge(npc.age);
+    if (incoming.year === null && referenceDate && age !== null) {
+        const derived = deriveBirthDateFromAge(incoming, String(age), referenceDate, calendar);
         if (derived) {
             incoming = derived;
-            incomingYearSource = 'derived';
+            incomingYearSource = next.birthDateYearSource === 'apparent' ? 'apparent' : 'derived';
         }
     }
 

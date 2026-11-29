@@ -66,16 +66,17 @@ test('through scans: the same age repeated follows the calendar; a new age or a 
 });
 
 test('a pack age is as of the world\'s start, not the meeting', () => {
-    const asked = { 'director.calendar': GAME, 'director.time': { minutes: minutes(614, 11, 1) }, 'packs.calendar': { start: { year: 611, month: 'October', day: 1 } } };
+    const asked = { 'director.calendar': GAME, 'director.time': { minutes: minutes(614, 11, 1) }, 'packs.calendar': { pack: 'game', months: GAME.months, start: { year: 611, month: 'October', day: 1 } } };
     const dates = castAgeDates(name => asked[name]);
     assert.deepEqual(dates, { worldStart: at(611, 10, 1), today: at(614, 11, 1) });
     const made = (entry, ageDates = dates) => applyCastEntry(createNpcRecord('Fenna', []), person({ entry: { ...person().entry, aliases: [], stages: [], meters: { values: {} }, secrets: [], ...entry } }), { ageDates });
     const fenna = made({ age: '18' });
-    assert.deepEqual([fenna.age, ...birthOf(fenna)], ['21', 593, '10', 1, 'derived']);
+    const own = normalizeNpcBirthday(createNpcRecord('Fenna', [])).birthDate;   // (their made-up month and day stand)
+    assert.deepEqual([fenna.age, ...birthOf(fenna)], ['21', 593, own.month, own.day, 'derived']);
     const born = made({ age: '18', birthday: '04 5' }, { worldStart: at(611, 10, 1), today: at(611, 10, 2) });
     assert.equal(born.age, '18');
     const early = made({ age: '18' }, { worldStart: at(611, 10, 1), today: at(500, 1, 1) });
-    assert.deepEqual([early.age, early.birthDate.year], ['18', 482], 'a clock before the start: counted from today');
+    assert.deepEqual([early.age, early.birthDate.year], ['18', 481], 'a clock before the start: counted from today (their September birthday is still to come that year)');
     const looks = made({ age: '', apparentAge: 'in her thirties', species: 'human' });
     assert.deepEqual([looks.birthDateYearSource, looks.age ?? ''], ['apparent', ''], 'only a look: a rough year from the start');
     assert.ok(looks.birthDate.year >= 571 && looks.birthDate.year <= 581, String(looks.birthDate.year));

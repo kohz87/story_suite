@@ -146,18 +146,20 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
     // The dates a pack person's age is counted from now ({ worldStart, today }), or null when not hosted.
     const ageDates = () => (session.hosted && typeof session.sdkRef?.query === 'function' ? castAgeDates((query, args) => session.sdkRef.query(query, args)) : null);
     // A jump of the story clock across reply `head`, at least the While away recap's length: { from, to } minutes after the reply before it and
-    // after it, Story Director's calendar and the ids of the people known before that reply; null without such a jump.
+    // after it, Story Director's calendar and the stored dossiers, as of `head`, of the people known before that reply; null without such a jump,
+    // or when either time has no date yet (`fromDefault`).
     function timeJump(head) {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function' || !Number.isInteger(head) || head < 1) return null;
         try {
             const ask = (name, args = {}) => session.sdkRef.query(name, args);
-            const minutes = index => ask('director.time', { asOf: index })?.minutes;
-            const [from, to] = [minutes(head - 1), minutes(head)];
+            const [before, after] = [head - 1, head].map(index => ask('director.time', { asOf: index }));
+            const [from, to] = [before, after].map(time => (time?.fromDefault === true ? null : time?.minutes));
             const minimum = ask('time.jumpMinutes');
             const calendar = directorCalendar();
             if (![from, to, minimum].every(Number.isSafeInteger) || to - from < minimum || !calendar) return null;
             const known = ask('people.list', { asOf: head - 1 });
-            return { from, to, calendar, knownIds: (Array.isArray(known) ? known : []).map(row => row.id) };
+            const people = (Array.isArray(known) ? known : []).map(row => ask('people.dossier', { id: row.id, asOf: head })).filter(Boolean);
+            return { from, to, calendar, people };
         } catch {
             return null;
         }

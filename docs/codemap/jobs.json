@@ -1078,12 +1078,16 @@
   "tests/packs/cast-signature.test.js": "Tests which signature gear lists a world cast entry may carry.",
   "modules/people/birthday/birthday-parts/species.js": "Says whether a species is a slow-ageing people, whose looks say nothing about their years.",
   "modules/people/birthday/birthday-parts/record-age.js": "Anchors an age's birth year on the date of the write, with a rough year from an apparent age alone.",
-  "modules/people/dossier/cast-dossier-parts/age-dates.js": "Reads the world's start date and today on NPC State's calendar for a pack person's age.",
+  "modules/people/dossier/cast-dossier-parts/age-dates.js": "Reads the clock a reply's work is dated by, and the world's start and today on NPC State's calendar for ages.",
   "modules/people/dossier/cast-dossier-parts/entry-age.js": "Counts a pack person's age from the world's start date.",
   "modules/people/domain/age-anchor.js": "Anchors a ~ npc line's age or birthday on that reply's story date.",
   "modules/people/away/grown-since.js": "Builds the line telling who grew into another life stage during a time jump.",
   "modules/people/runtime/runtime-hosted-parts/grown.js": "Gives the grown-since line for the reply after a time jump, from the story clock and the people known before it.",
   "tests/people/birth-year-anchor.test.js": "Tests the derived birth year: scans, pack ages, apparent ages and ~ npc lines.",
   "tests/people/grown-since.test.js": "Tests the grown-since line, its filters and when a time jump tells it.",
+  "modules/people/birthday/birthday-parts/story-words.js": "Reads a birthday written in the story calendar's month names as a date on NPC State's calendar.",
+  "modules/people/calls/reply-date.js": "Gives a scan of one reply that reply's story date, and says when the reply is older than the head.",
+  "tests/people/birth-year-review.test.js": "Tests the age rules: birthdays without a year, ~ npc ages, older-reply scans, pack birthdays and the \"about\" grown line.",
+  "tests/people/birth-year-review-host.test.js": "Tests ages on a real store with the runtime clock installed: Re-read, a swapped game, a date-less clock and ~ npc lines.",
   "tests/people/birth-year-replay.test.js": "Tests the birth year on a real store: rebuild, Re-read, the rule mark, a long jump and a year saved after loading."
 }

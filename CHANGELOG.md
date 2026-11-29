@@ -13,6 +13,7 @@ What changed in each release, in short. The full record of every change is in [t
 - NPC State: ages now move with the story clock, also for people with no birth year; a world pack's ages count from the world's start date.
 - NPC State: after a time jump, the narrator is told who grew into a new life stage, such as a child now a teen (human ageing only).
 - NPC State: ages now follow the story clock when a game's calendar has January to December without leap years.
+- NPC State: a story line can correct a counted age, and a birthday it gives in month names is read; one it cannot read is reported as not used.
 
 ## 0.1.8 — 29 Nov 2026
 

@@ -12,9 +12,11 @@ const PAIR = ['examples/packs/ersveil/pack.json', 'examples/packs/ersveil-game/p
 const block = lines => (lines.length ? `\n\n<Changes>\n${lines.join('\n')}\n</Changes>` : '');
 
 /** `features`: feature switches by id (world events: 'story-director.world-events'); `liveChat`: Story Director's parts read the chat's messages (as in SillyTavern). → { host, adapter, say(story, lines), swipe(story, lines), people(), person(name), bonds() } */
-export async function ersveilLines({ features = {}, settings = {}, liveChat = false } = {}) {
+export async function ersveilLines({ features = {}, settings = {}, liveChat = false, world = null } = {}) {
     const probe = await createHost({ settings: {} });
-    for (const text of PAIR) {
+    // `world(json)` changes the world pack before it is installed.
+    const edited = world ? PAIR.map((text, at) => { if (at) return text; const json = JSON.parse(text); world(json); return JSON.stringify(json); }) : PAIR;
+    for (const text of edited) {
         const done = await probe.packs.packs.install(text, { origin: 'pack.json' });
         if (!done.ok) throw new Error(`pack install failed: ${JSON.stringify(done.errors)}`);
     }

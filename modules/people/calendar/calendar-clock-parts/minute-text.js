@@ -1,6 +1,6 @@
 // Story-minute and story-day text: a story minute or day written as the dossier writes a date.
 import { GREGORIAN_DAYS, STORY_DAY_MINUTES, storyClockParts } from './shared-minutes.js';
-import { readStoryClock, storyClockSource } from './clock-source.js';
+import { readStoryClock } from './clock-source.js';
 
 const GREGORIAN_MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -23,7 +23,7 @@ export function storyMinuteText(minutes, calendar = null) {
  * or '' when no host clock or calendar is known (the caller then says nothing or "when first seen"; the raw counter is never shown).
  */
 export function storyDayText(day) {
-    if (!storyClockSource || !Number.isSafeInteger(day) || day < 0) return '';
+    if (!Number.isSafeInteger(day) || day < 0) return '';
     let clock = null;
     try { clock = readStoryClock(); } catch { return ''; }
     return Array.isArray(clock?.calendar?.months) ? storyMinuteText(day * STORY_DAY_MINUTES, clock.calendar) : '';

@@ -17,6 +17,7 @@ import { capCaptureAdmissions, queueScanFollowUps } from './runtime-scan-backfil
 import { applyStaleLifecycleAfterScan } from './runtime-scan-stale.js';
 import { createScanReplyPart } from './runtime-scan-reply.js';
 import { createAssistantHandlerPart } from './runtime-scan-handler.js';
+import { replyDateOptions } from './reply-date.js';
 import { normalizeAllowance } from '../relationship/relationship-pacing.js';
 import { seedNewAdmissions, notifyStaleCleanup, notifyGenderConflicts } from './runtime-scan-parts/capture-result.js';
 import { backgroundRuleOn, captureJournalEntry, recordAcceptedCapture, recordReadMark } from '../runtime/runtime-narration.js';
@@ -259,6 +260,7 @@ export function createScanPart(rt, deps) {
                 calendarSource: getContext().chat?.[targetMessageId]?.mes || '',
                 storyDay: storyDayAt(targetMessageId),
                 tieDay: tieDayAt(targetMessageId),
+                ...replyDateOptions(adapterMeters(), targetMessageId, latestMessageId(true)),
                 customFieldNames: effectiveCustomFieldNames(settings),
                 relationshipBaseline: settings.relationshipBaseline,
                 relationshipCaps: settings.relationshipCaps,

@@ -7,7 +7,8 @@ import { deriveBirthDateFromAge } from './derive.js';
 import { activeOrProvided } from './shared-config.js';
 import { slowAgeingPeople } from './species.js';
 
-export function anchorRecordedAge(npc = {}, config = undefined, date = null) {
+/** `keepDay`: the person's month and day stand and only the year is counted (a pack age is as of a day that is not their birthday's). */
+export function anchorRecordedAge(npc = {}, config = undefined, date = null, { keepDay = false } = {}) {
     const calendar = activeOrProvided(config);
     const next = normalizeNpcBirthday(npc, calendar, date);
     const current = normalizeBirthDate(date, calendar);
@@ -19,7 +20,7 @@ export function anchorRecordedAge(npc = {}, config = undefined, date = null) {
     const looks = /^~(\d{1,3})$/.exec(String(next.apparentAge ?? '').trim());
     const rough = !String(next.age ?? '').trim() && looks && birth.year === null && !slowAgeingPeople(next.species);
     if (!fresh && !rough) return next;
-    const counted = deriveBirthDateFromAge(countingDay(next, birth, current), fresh ? exact : looks[1], current, calendar);
+    const counted = deriveBirthDateFromAge(keepDay ? { ...birth, year: null } : countingDay(next, birth, current), fresh ? exact : looks[1], current, calendar);
     if (!counted) return next;
     return normalizeNpcBirthday({ ...next, birthDate: counted, birthDatePrecision: 'full', birthDateYearSource: fresh ? 'derived' : 'apparent' }, calendar, current);
 }

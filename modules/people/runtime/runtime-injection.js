@@ -98,7 +98,7 @@ export function createInjectionPart(rt, deps) {
         const awayNotes = awayReturnNotes(state);
         const dossiers = buildInjection(scenePresenceView(hostedMeterView(withCastLinks(state.npcs))), transcript, state.turn, settings.injectLimit, settings.behaviorCriteria, settings.injectBudgetTokens, state.socialGraph, { namedNpcIds, customFieldNames: effectiveCustomFieldNames(settings), ...(awayNotes ? { awayNotes } : {}), ...(gearLines ? { gearLines } : {}), storyDay: tieDayAt(), partyIds: partyDossierIds(state.npcs), saidBeside, levelOn: rpgIsOn() });
         // Once, after a time jump: who grew into another life stage (its own line; it also goes out when no dossier does).
-        return [dossiers, grownSinceNote?.(state) ?? ''].filter(Boolean).join('\n');
+        return [dossiers, grownSinceNote?.() ?? ''].filter(Boolean).join('\n');
     }
 
     // The one-pass lines a reply carries: the rules (when armed or kept for a swipe) and the context (armed only), with the note options they

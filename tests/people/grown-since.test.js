@@ -32,7 +32,7 @@ test('the dead, slow-ageing peoples, a locked age and an unknown year are left o
     const left = [born('Dead', 591, { lifeState: 'deceased', lifeStateCertainty: 'explicit' }), born('Elf', 591, { species: 'elf' }), born('Dwarf', 591, { species: 'hill dwarf' }),
         born('Locked', 591, { manualProfileFields: ['age'] }), npc('Yearless', { age: '9' })];
     assert.equal(line(left), '');
-    assert.match(line([born('Rough', 591, { birthDateYearSource: 'apparent' })]), /Rough, 14 \(was 9\), now a young teen/, 'a rough year from the looks counts too');
+    assert.match(line([born('Rough', 591, { birthDateYearSource: 'apparent' })]), /Rough, about 14 \(was about 9\), now a young teen/, 'a rough year from the looks counts too');
     const many = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((name, seen) => born(name, 591, { seenCount: seen }));
     const out = line([...many, born('Here', 591, { present: true })]);
     assert.deepEqual([...out.matchAll(/(\w+), 14 \(was 9\)/g)].map(match => match[1]), ['Here', 'g', 'f', 'e', 'd', 'c']);
@@ -58,12 +58,17 @@ test('on a real host: told after the jump to those known before it, again on a s
     const jumpReply = s.host.store.headIndex();
     await s.keys(undefined, START + 5 * 365 * 1440);
     await write(people);   // (the jump reply's own scan adds someone: not known before the jump)
-    const told = head => createGrownHosted({ headIndex: () => head, adapterMeters: () => s.adapter }).grownSinceNote({ npcs: people });
+    const told = (head, live = people) => createGrownHosted({ headIndex: () => head, adapterMeters: () => s.adapter }).grownSinceNote({ npcs: live });
     const expected = `GROWN SINCE LAST SEEN: Mirel, 14 (was 9), now a young teen. ${TAIL}`;
     assert.equal(told(jumpReply), expected);
     await s.say();
     assert.equal(told(jumpReply), expected, 'the reply being swiped stands on the jump reply: the same line');
     assert.equal(told(s.host.store.headIndex()), '', 'after that reply it is not told again');
+    // The reply being replaced records Mirel's death: the runtime's dossiers hold it, the jump reply's own state does not.
+    await s.say();
+    const dead = { ...people[0], lifeState: 'deceased', lifeStateCertainty: 'explicit' };
+    await write([dead, people[1]]);
+    assert.equal(told(jumpReply, [dead, people[1]]), expected);
     await s.swipe();
     assert.equal(told(jumpReply), expected);
 });

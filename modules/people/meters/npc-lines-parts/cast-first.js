@@ -12,7 +12,8 @@ import { applyCastEntry, normalizeCast } from '../../dossier/cast-dossier.js';
 import { CAST_QUERY } from '../npc-meters-slice.js';
 import { seedCastBond } from '../npc-meters-parts/cast-bond.js';
 import { stubRecord } from './derived.js';
-import { castAgeDates } from '../../dossier/cast-dossier-parts/age-dates.js';
+import { castAgeDates, replyClock } from '../../dossier/cast-dossier-parts/age-dates.js';
+import { withStoryDateMemo } from '../../calendar/calendar.js';
 import { personNamed } from './names.js';
 import { knownPerson } from './stub.js';
 
@@ -98,12 +99,16 @@ export function createCastFirst({ baseline, bond }) {
         const stamp = Number.isInteger(at) ? at + 1 : 1;
         const packs = ask(ctx, 'packs.list', {});
         const packName = String((Array.isArray(packs) ? packs : []).find(pack => pack?.id === person.pack)?.name ?? '').trim();
-        const filled = applyCastEntry(stubRecord({ name: shown, role: '', look: '' }, id, baseline(), stamp), person, {
-            packName, gated: ctx.feature?.(WORLD_EVENTS) === true, placeName: ref => placeNameOf(ctx, ref), ageDates: aged ? castAgeDates((query, args) => ctx.query(query, args)) : null,
-        });
-        if (!filled) return null;
-        // (the normalizer drops the stub's empty change-stamps container; it is put back so the person's later lines move their last change, as a stub's do)
-        const record = normalizeNpcRecord(filled);
+        // Dated by this reply alone (under the mark; without it, by nothing): a Re-read must not take a year or a calendar age from the head's clock.
+        const query = (name, args) => ctx.query(name, args);
+        const record = withStoryDateMemo(() => {
+            const filled = applyCastEntry(stubRecord({ name: shown, role: '', look: '' }, id, baseline(), stamp), person, {
+                packName, gated: ctx.feature?.(WORLD_EVENTS) === true, placeName: ref => placeNameOf(ctx, ref), ageDates: aged ? castAgeDates(query) : null,
+            });
+            // (the normalizer drops the stub's empty change-stamps container; it is put back so the person's later lines move their last change, as a stub's do)
+            return filled ? normalizeNpcRecord(filled) : null;
+        }, aged ? replyClock(query) : null);
+        if (!record) return null;
         ctx.call('people.stub', { id, record: record.fieldChangeMessages ? record : { ...record, fieldChangeMessages: {} } });
         bond(ctx, ctx.draft(NPC_DOMAIN), { key: id, name: shown }, person);
         return { id, name: shown };

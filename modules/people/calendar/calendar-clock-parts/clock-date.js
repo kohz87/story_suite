@@ -2,7 +2,7 @@
 import { getActiveCalendarConfig, normalizeCalendarConfig, normalizeMonthKey } from '../calendar-config.js';
 import { currentCalendarDate, normalizeCalendarDate } from '../calendar-date.js';
 import { GREGORIAN_DAYS, storyClockParts } from './shared-minutes.js';
-import { readStoryClock, storyClockSource } from './clock-source.js';
+import { readStoryClock, storyClockPinned } from './clock-source.js';
 
 /**
  * The date Story Director's clock (`{ minutes, calendar }`) is on Delta's calendar `config`, or null when
@@ -50,13 +50,12 @@ function onOwnCalendar(parts, calendar, config) {
 
 /** The story's date from the clock source on `config` (storyClockDate), or null without one. */
 export function hostedStoryDate(config = getActiveCalendarConfig()) {
-    if (!storyClockSource) return null;
     let clock = null;
     try { clock = readStoryClock(); } catch { return null; }
     return clock ? storyClockDate(clock, config) : null;
 }
 
-/** Today in the story when nothing more grounded is given: the hosted story date, else Delta's manual clock. */
+/** Today in the story when nothing more grounded is given: the hosted story date, else Delta's manual clock (not while a reply's own clock is pinned). */
 export function storyCurrentDate(config = null) {
-    return hostedStoryDate(config) || currentCalendarDate(config);
+    return hostedStoryDate(config) || (storyClockPinned() ? null : currentCalendarDate(config));
 }

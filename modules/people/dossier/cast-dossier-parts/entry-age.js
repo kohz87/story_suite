@@ -14,7 +14,7 @@ export function anchorCastAge(npc, { worldStart = null, today = null } = {}) {
     const from = started ? worldStart : today;
     if (!from) return npc;
     // (the entry's words, read as the stored record will read them: "mid-30s" is a look, "18 years old" an age)
-    const anchored = anchorRecordedAge({ ...npc, ...normalizeAgeFields(npc) }, config, from);
+    const anchored = anchorRecordedAge({ ...npc, ...normalizeAgeFields(npc) }, config, from, { keepDay: true });
     const age = anchored.birthDateYearSource === 'apparent' || !today ? null : deriveAgeFromBirthDate(anchored.birthDate, today, config);
     const next = { ...npc };
     for (const field of ['birthDate', 'birthDateSource', 'birthDatePrecision', 'birthDateYearSource', 'birthDateCalendarFingerprint', 'birthDateDisplay']) next[field] = anchored[field];

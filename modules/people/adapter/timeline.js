@@ -104,12 +104,15 @@ export function createTimelinePart(session, deps) {
         }
         return clock === null ? null : structuredClone(clock);
     }
-    function readClock() {
+    // The clock as of reply `index` (a scan of that reply dates by it), else null.
+    const storyClockAt = index => (session.hosted && typeof session.sdkRef?.query === 'function' && Number.isInteger(index) && index >= 0 ? readClock({ asOf: index }) : null);
+    // A time with no date yet (`fromDefault`: the calendar's default start) is no clock here: a year read from it would be made up.
+    function readClock(args = {}) {
         let time = null;
         let calendar = null;
         try {
-            time = session.sdkRef.query('director.time', {});
-            if (!Number.isSafeInteger(time?.minutes)) return null;
+            time = session.sdkRef.query('director.time', args);
+            if (!Number.isSafeInteger(time?.minutes) || time.fromDefault === true) return null;
             calendar = session.sdkRef.query('director.calendar', {});
         } catch {
             return null;
@@ -431,7 +434,7 @@ export function createTimelinePart(session, deps) {
     }
 
     return {
-        ownPrompt, storyClock, calendarLink, timeline, headSettled, startTimeline, stopTimeline, definition, announceHosted, chatKeyOf,
+        ownPrompt, storyClock, storyClockAt, calendarLink, timeline, headSettled, startTimeline, stopTimeline, definition, announceHosted, chatKeyOf,
         dossiersReady, listen, registerCardSettings, scenePresentNames, registerPublicPaths,
     };
 }

@@ -179,7 +179,7 @@ export function createPeopleAdapter({
         const owners = ownersNow();
         return entryFor(entries, holderFor(id, name, owners), owners);
     };
-    const { ownPrompt, storyClock, calendarLink, definition, scenePresentNames } = timelinePart;
+    const { ownPrompt, storyClock, storyClockAt, calendarLink, definition, scenePresentNames } = timelinePart;
     const { poll, unhost, check } = connectPart;
     const { editorHtml, readEditor, dossierMeters, eventWatch } = editorPart;
 
@@ -268,6 +268,7 @@ export function createPeopleAdapter({
         calendarLink,
         /** While hosted: Story Director's clock, { minutes, calendar: { era, months, leapYears } }, or null. */
         storyClock,
+        storyClockAt,
         /** What Delta sends with the next reply under its own keys: [{ label, text }] (the `ownPrompt` hook). */
         ownPrompt,
         /** While hosted: the names in Story Block's scene (`scene.present`), or null when it cannot answer. */
