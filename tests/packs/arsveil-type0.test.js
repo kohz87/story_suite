@@ -1,4 +1,5 @@
-// The shipped Arsveil-Type0 world: it installs and pairs with the game pack it recommends, and no troubled event waits on a set day.
+// The shipped Arsveil-Type0 world: it installs and pairs with the game pack it recommends, no troubled event waits on a set day,
+// no one-off can lapse, and the wild-swarm score has events that raise it and events that lower it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

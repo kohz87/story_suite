@@ -12941,10 +12941,7 @@
 					"wildzone-pushing@bluewatch-reach",
 					"fired:bw-northern-families + 30 days"
 				],
-				"chance": "80% over the window",
-				"likelier_if": {
-					"near:bluewatch-reach": "×1.5"
-				}
+				"chance": "80% over the window"
 			},
 			{
 				"id": "bw-survivors-scatter",
@@ -16727,7 +16724,7 @@
 				"where": [
 					"bluewatch-reach"
 				],
-				"chance": "50% per season",
+				"chance": "70% per season",
 				"cooldown": "1 season",
 				"requires_any": [
 					"spring",
@@ -16735,7 +16732,8 @@
 					"autumn"
 				],
 				"less_if": {
-					"renown@bluewatch-reach": "×0.25"
+					"renown@bluewatch-reach": "×0.25",
+					"near:bluewatch-reach": "×0.5"
 				},
 				"effects": {
 					"scores": {

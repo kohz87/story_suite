@@ -136,7 +136,7 @@
   "tests/packs/world-pack-party.test.js": "Tests the pack check's acceptance and refusal of in: / near: terms and waits_for, and the Studio's region rename with them.",
   "tests/packs/world-cast-text-limits.test.js": "Tests that a world-pack cast text at its limit passes the pack check and reaches NPC State whole, and one over refuses that person.",
   "tests/packs/world-place-ids.test.js": "Tests that a world pack's placeIds opt-in is taken only as true, never filled in, refused on a game pack and listed by packs.content",
-  "tests/packs/arsveil-type0.test.js": "Tests the shipped Arsveil-Type0 world: it passes the pack check and the pairing check with the game pack it recommends, and keeps no dated plot.",
+  "tests/packs/arsveil-type0.test.js": "Tests the shipped Arsveil-Type0 world: it passes the pack check and the pairing check with the game pack it recommends, keeps no dated plot, has no one-off that can lapse and moves the wild both up and down.",
   "tests/packs/arsveil-type0-zip.test.js": "Tests the shipped Arsveil-Type0 zip: a portrait for each of its cast, minified pack.json and game.json, and the same bytes the build script gives.",
   "tests/packs/arsveil-cast.test.js": "Tests the shipped Arsveil cast: all ten are kept, NPC State cuts no text or secret, and the portraits and arsveil.zip are in order.",
   "modules/world/daily/anchor-ref.js": "World events, the daily step: the keys a \"<condition>@<ref>\" string may be stored under (place-first name, scope name, as written), for anchors and cast move untils.",
