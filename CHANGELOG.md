@@ -10,6 +10,9 @@ What changed in each release, in short. The full record of every change is in [t
 - Bag: the narrator now sees same-named loose items as one entry with their total (Dressed Wolf-Meat ×4) and up to two of their notes; gear stays piece by piece.
 - Text RPG: new foes now count as easier sooner as you level: the first step comes at level 5 instead of 10, with more at 15, 30 and 60.
 - Text RPG: time skipped while hunting or working now pays a little XP, less as the prey falls behind your level, and shows on the reply card.
+- NPC State: ages now move with the story clock, also for people with no birth year; a world pack's ages count from the world's start date.
+- NPC State: after a time jump, the narrator is told who grew into a new life stage, such as a child now a teen (human ageing only).
+- NPC State: ages now follow the story clock when a game's calendar has January to December without leap years.
 
 ## 0.1.8 — 29 Nov 2026
 

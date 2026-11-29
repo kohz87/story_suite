@@ -50,8 +50,10 @@ test('storyClockDate: Story Director\'s Gregorian clock on Delta\'s numeric cale
     }
     // Before year 0: the last day of year -1.
     assert.deepEqual(storyClockDate({ minutes: -1, calendar: SD_GREGORIAN }, null), { era: '', year: -1, month: '12', day: 31 });
-    // A Gregorian-length calendar without leap years, or another calendar, is not Delta's numeric one.
-    assert.equal(storyClockDate({ minutes: 0, calendar: { ...SD_GREGORIAN, leapYears: false } }, null), null);
+    // A game pack's January to December without leap years: its dates are Gregorian dates, so it is read too.
+    assert.deepEqual(storyClockDate({ minutes: 0, calendar: { ...SD_GREGORIAN, leapYears: false } }, null), { era: '', year: 0, month: '01', day: 1 });
+    // The same lengths under other names without leap years, or another calendar, is not Delta's numeric one.
+    assert.equal(storyClockDate({ minutes: 0, calendar: { leapYears: false, months: GREGORIAN.map((month, at) => ({ ...month, name: `Moon ${at + 1}` })) } }, null), null);
     assert.equal(storyClockDate({ minutes: 0, calendar: SD_FANTASY }, null), null);
 });
 

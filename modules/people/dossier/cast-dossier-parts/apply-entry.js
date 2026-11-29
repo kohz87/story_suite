@@ -8,6 +8,7 @@ import { castSecrets } from './entry-lists.js';
 import { castGatedSecrets } from './entry-gated.js';
 import { shortPackName } from './dossier-lookup.js';
 import { parsePeople } from './people-field.js';
+import { anchorCastAge } from './entry-age.js';
 import { isObject, labelKey } from './shared-text.js';
 import { normalizeApparentAge } from '../../core/core-identity.js';
 
@@ -27,9 +28,9 @@ const BUILT_IN_METERS = Object.freeze(['trust', 'affection', 'desire', 'tension'
  * The record `base` (a fresh dossier from createNpcRecord) filled from the person's entry: the profile, the starting
  * numbers, the hidden notes and `castFrom`. `packName` is the pack's name for the badge; `portrait` is the portrait record
  * ({ path, type, hash, … } or, when the file could not be written, { dataUrl, … }) or null; `placeName(id)` gives a pack place's name (the starting place's
- * fallback). Returns a new record; null without an entry.
+ * fallback); `ageDates` ({ worldStart, today }, ./age-dates.js) anchors their age. Returns a new record; null without an entry.
  */
-export function applyCastEntry(base, person, { packName = '', portrait = null, gated = false, placeName = null } = {}) {
+export function applyCastEntry(base, person, { packName = '', portrait = null, gated = false, placeName = null, ageDates = null } = {}) {
     const entry = person?.entry;
     if (!isObject(base) || !entry) return null;
     const npc = { ...base };
@@ -88,5 +89,5 @@ export function applyCastEntry(base, person, { packName = '', portrait = null, g
         // Ties and key relationships to cast people not met yet, by cast id only (never shown or injected): cast-links.js names them at read once that person is met.
         ...(entry.pendingLinks ? { links: structuredClone(entry.pendingLinks) } : {}),
     };
-    return npc;
+    return ageDates ? anchorCastAge(npc, ageDates) : npc;
 }

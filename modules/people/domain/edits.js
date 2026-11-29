@@ -8,6 +8,7 @@ import { BUILT_IN_LIMITS, normalizeLevel, normalizeStoryList } from '../core/cor
 import { storedLevel } from '../core/core-record-parts/stored-level.js';
 import { DURABLE_PROFILE_LIMITS } from '../core/core-relationship-model-parts/profile-defaults.js';
 import { stampChanged } from './change-stamp.js';
+import { anchorLineAge } from './age-anchor.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -83,6 +84,7 @@ export function peopleEdits(domain) {
                         else delete record.relationshipSummarySource;
                     }
                 }
+                anchorLineAge(record, names, (query, args) => ctx.query?.(query, args));
                 stampChanged(ctx, { domain, id: payload.id, record, before }, names);   // (the dossier's last change is this reply)
                 return { summary: `${nameOf(record)}: ${names.join(', ')}.`, data: { id: payload.id, fields: names }, narrate: false };
             },

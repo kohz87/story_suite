@@ -15,6 +15,7 @@ import { castView, findCastPerson, normalizeCast } from '../dossier/cast-dossier
 import { getSettings, setRpgProbe } from '../settings/runtime-settings.js';
 import { createTargetNotes } from './runtime-hosted-parts/target-notes.js';
 import { createAwayHosted } from './runtime-hosted-parts/away.js';
+import { createGrownHosted } from './runtime-hosted-parts/grown.js';
 import { pageHandles } from './handles.js';
 
 export function createHostedPart(rt, deps) {
@@ -149,7 +150,8 @@ export function createHostedPart(rt, deps) {
         });
     }
     // Story Director's people away (runtime-hosted-parts/away.js): the "While away" note, the scan hold and their dossier ids.
-    const { awayReturnNotes, awayScanOptions, awayKeepIds } = createAwayHosted(rt, { getChatKey, latestReplyIndex, adapterMeters });
+    const { awayReturnNotes, awayScanOptions, awayKeepIds, headIndex } = createAwayHosted(rt, { getChatKey, latestReplyIndex, adapterMeters });
+    const { grownSinceNote } = createGrownHosted({ headIndex, adapterMeters });   // after a time jump: who grew (runtime-hosted-parts/grown.js)
     // The ids of followed dossiers (the Follow star) and of those away now: the stale pass archives, never deletes, them.
     function keyKeepIds(state) {
         return [...new Set([...(state?.npcs || []).filter(npc => npc?.followed === true).map(npc => npc.id), ...awayKeepIds(state)])];
@@ -347,5 +349,5 @@ export function createHostedPart(rt, deps) {
         return { text: 'The latest scan found no NPC in the scene.', scan: true };
     }
 
-    return { suiteHosted, adapterMeters, scanAfterEveryReply, hostedStoryClock, hostedStoryDateAt, hostedStoryDayAt, hostedMeterView, awayReturnNotes, castList, scenePresenceView, scanScenePresent, dossierHostViews, viewNpcCopies, awayScanOptions, keyKeepIds, hostedReadsFailed, hostedScanState, chatHeadMark, chatHeadUnchanged, forwardRelationshipChangesToHost, hostedNotePromptOptions, hostedTargetNotes, targetNoteOptions, forwardSecretEventsToHost, attachGeneratedSecrets, castEmptyReason };
+    return { suiteHosted, adapterMeters, scanAfterEveryReply, hostedStoryClock, hostedStoryDateAt, hostedStoryDayAt, hostedMeterView, awayReturnNotes, grownSinceNote, castList, scenePresenceView, scanScenePresent, dossierHostViews, viewNpcCopies, awayScanOptions, keyKeepIds, hostedReadsFailed, hostedScanState, chatHeadMark, chatHeadUnchanged, forwardRelationshipChangesToHost, hostedNotePromptOptions, hostedTargetNotes, targetNoteOptions, forwardSecretEventsToHost, attachGeneratedSecrets, castEmptyReason };
 }

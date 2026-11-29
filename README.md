@@ -35,7 +35,7 @@ Story Suite is one extension. It replaces Story Block, Story Director and NPC St
 
 - **Its own view.** Tabs for Now, Party, Bag, People, World, Journal and Story, a Fight tab while a fight is on, and one Settings window. Dark and light. On a wide screen your character and the people here stay on the left.
 - **Every reply's changes.** The line under each reply lists what it changed. When a reply forgets its change block, a safety net reads the story and fills it in.
-- **NPC State.** A dossier for every person you meet: who they are, where they are and how they feel about you (Trust, Affection, Desire, Tension, and meters of your own). A stranger stays unnamed until the story names them.
+- **NPC State.** A dossier for every person you meet: who they are, where they are and how they feel about you (Trust, Affection, Desire, Tension, and meters of your own). A stranger stays unnamed until the story names them. Ages move with the story clock, counted from the first age NPC State learns (a world pack's ages count from the world's start date), and after a time jump the narrator is told who grew up. Known limit: that note uses human life stages, so elves, dwarves and other slow-ageing peoples are left out of it.
 - **The Story Director.** Plans arcs, quests and the day's happenings, and keeps the clock and calendar. With **World events** on, the world moves on its own, and news travels by courier.
 - **Fights.** One set of rules, Combat Rules v1, played on the fight board. You choose for each party member; code rolls the dice; the story is told afterwards.
 - **Bag and money.** Items, gear and coins from the story's own change lines, in the game's currency.

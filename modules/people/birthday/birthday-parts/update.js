@@ -41,7 +41,7 @@ export function applyNpcBirthdayUpdate(npc = {}, rawUpdate = null, options = {})
     const incomingHasYear = incoming.year !== null;
     const authorityUpgrade = sameDay
         && incomingHasYear
-        && (!existingHasYear || next.birthDateYearSource === 'derived')
+        && (!existingHasYear || next.birthDateYearSource === 'derived' || next.birthDateYearSource === 'apparent')
         && incomingYearSource === 'established';
 
     const mayEstablish = state === 'establish'

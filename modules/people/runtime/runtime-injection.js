@@ -17,7 +17,7 @@ import { injectDepthOf, getSettings, effectiveCustomFieldNames, rpgIsOn } from '
 import { narrationCaptureEnabled, replayScope } from '../calls/runtime-scan-helpers.js';
 
 export function createInjectionPart(rt, deps) {
-    const { CAPTURE_PROMPT_DEPTH, CAPTURE_PROMPT_KEY, CAPTURE_RULES_KEY, chatHydrationStatus, getChatKey, getChatState, hostedMeterView, hostedNotePromptOptions, awayReturnNotes, LEGACY_PROMPT_KEYS, PROMPT_KEY, scenePresenceView, adapterMeters } = deps;
+    const { CAPTURE_PROMPT_DEPTH, CAPTURE_PROMPT_KEY, CAPTURE_RULES_KEY, chatHydrationStatus, getChatKey, getChatState, hostedMeterView, hostedNotePromptOptions, awayReturnNotes, grownSinceNote, LEGACY_PROMPT_KEYS, PROMPT_KEY, scenePresenceView, adapterMeters } = deps;
 
     // The player message the next generation will answer: the chat tail when it is a user turn, or
     // the user turn before an assistant reply that is not yet reflected by a scan (swipe/regenerate).
@@ -96,7 +96,9 @@ export function createInjectionPart(rt, deps) {
     function liveInjectionText(state, settings, { namedNpcIds = namedByPlayerNpcIds(state), transcript = recentTranscript(4), saidBeside = '' } = {}) {
         const gearLines = castGearLines(state);
         const awayNotes = awayReturnNotes(state);
-        return buildInjection(scenePresenceView(hostedMeterView(withCastLinks(state.npcs))), transcript, state.turn, settings.injectLimit, settings.behaviorCriteria, settings.injectBudgetTokens, state.socialGraph, { namedNpcIds, customFieldNames: effectiveCustomFieldNames(settings), ...(awayNotes ? { awayNotes } : {}), ...(gearLines ? { gearLines } : {}), storyDay: tieDayAt(), partyIds: partyDossierIds(state.npcs), saidBeside, levelOn: rpgIsOn() });
+        const dossiers = buildInjection(scenePresenceView(hostedMeterView(withCastLinks(state.npcs))), transcript, state.turn, settings.injectLimit, settings.behaviorCriteria, settings.injectBudgetTokens, state.socialGraph, { namedNpcIds, customFieldNames: effectiveCustomFieldNames(settings), ...(awayNotes ? { awayNotes } : {}), ...(gearLines ? { gearLines } : {}), storyDay: tieDayAt(), partyIds: partyDossierIds(state.npcs), saidBeside, levelOn: rpgIsOn() });
+        // Once, after a time jump: who grew into another life stage (its own line; it also goes out when no dossier does).
+        return [dossiers, grownSinceNote?.(state) ?? ''].filter(Boolean).join('\n');
     }
 
     // The one-pass lines a reply carries: the rules (when armed or kept for a swipe) and the context (armed only), with the note options they

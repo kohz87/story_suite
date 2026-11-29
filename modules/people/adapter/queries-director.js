@@ -3,6 +3,7 @@
 import { storyMinuteText } from '../calendar/calendar.js';
 import { CAST_QUERY } from '../meters/npc-meters.js';
 import { normalizeCast } from '../dossier/cast-dossier.js';
+import { castAgeDates } from '../dossier/cast-dossier-parts/age-dates.js';
 import { safeImageUrl } from './queries-dossier.js';
 
 // Story Block's query for a pack portrait's image URL (read only): packs.portrait({ pack, file }) → a safe URL or null.
@@ -142,5 +143,24 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             return {};
         }
     }
-    return { worldShown, partyLevelsAnswer, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
+    // The dates a pack person's age is counted from now ({ worldStart, today }), or null when not hosted.
+    const ageDates = () => (session.hosted && typeof session.sdkRef?.query === 'function' ? castAgeDates((query, args) => session.sdkRef.query(query, args)) : null);
+    // The story clock across reply `head` ({ from, to } minutes after the reply before it and after it), the jump that counts (the While away
+    // recap's `minimum`), Story Director's calendar and the ids of the people known before that reply; null with no host, clock or earlier reply.
+    function timeJump(head) {
+        if (!session.hosted || typeof session.sdkRef?.query !== 'function' || !Number.isInteger(head) || head < 1) return null;
+        try {
+            const ask = (name, args = {}) => session.sdkRef.query(name, args);
+            const minutes = index => ask('director.time', { asOf: index })?.minutes;
+            const [from, to] = [minutes(head - 1), minutes(head)];
+            const minimum = ask('time.jumpMinutes');
+            const calendar = directorCalendar();
+            if (![from, to, minimum].every(Number.isSafeInteger) || !calendar) return null;
+            const known = ask('people.list', { asOf: head - 1 });
+            return { from, to, minimum, calendar, knownIds: (Array.isArray(known) ? known : []).map(row => row.id) };
+        } catch {
+            return null;
+        }
+    }
+    return { timeJump, castAgeDates: ageDates, worldShown, partyLevelsAnswer, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
 }

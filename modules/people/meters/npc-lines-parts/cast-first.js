@@ -12,6 +12,7 @@ import { applyCastEntry, normalizeCast } from '../../dossier/cast-dossier.js';
 import { CAST_QUERY } from '../npc-meters-slice.js';
 import { seedCastBond } from '../npc-meters-parts/cast-bond.js';
 import { stubRecord } from './derived.js';
+import { castAgeDates } from '../../dossier/cast-dossier-parts/age-dates.js';
 import { personNamed } from './names.js';
 import { knownPerson } from './stub.js';
 
@@ -98,7 +99,7 @@ export function createCastFirst({ baseline, bond }) {
         const packs = ask(ctx, 'packs.list', {});
         const packName = String((Array.isArray(packs) ? packs : []).find(pack => pack?.id === person.pack)?.name ?? '').trim();
         const filled = applyCastEntry(stubRecord({ name: shown, role: '', look: '' }, id, baseline(), stamp), person, {
-            packName, gated: ctx.feature?.(WORLD_EVENTS) === true, placeName: ref => placeNameOf(ctx, ref),
+            packName, gated: ctx.feature?.(WORLD_EVENTS) === true, placeName: ref => placeNameOf(ctx, ref), ageDates: castAgeDates((query, args) => ctx.query(query, args)),
         });
         if (!filled) return null;
         // (the normalizer drops the stub's empty change-stamps container; it is put back so the person's later lines move their last change, as a stub's do)

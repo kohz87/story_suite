@@ -1,4 +1,4 @@
-// The time part's queries: `time.now`, `time.lastLine`, `time.overdue` and `time.recap`.
+// The time part's queries: `time.now`, `time.lastLine`, `time.overdue`, `time.recap` and `time.jumpMinutes`.
 
 import { makeCalendar } from '../calendar.js';
 import { calendarOf, timeSettings } from '../records.js';
@@ -90,4 +90,6 @@ export const queries = {
         const recap = slotValue(state?.domains?.director?.recap);
         return recap ? copy(recap) : null;
     },
+    /** How far the story clock must move between two replies to count as a jump (the While away recap's setting), in story minutes. */
+    'time.jumpMinutes': (_state, _args, tools) => timeSettings(tools?.settings).recapHours * 60,
 };

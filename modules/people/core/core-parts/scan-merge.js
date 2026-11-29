@@ -4,7 +4,7 @@ import * as mechanics from '../core-mechanics.js';
 import { isTerminalNpcDeath } from '../terminal-lifecycle.js';
 import { holdAwayDossiers } from '../../away/away-hold.js';
 import { getActiveCalendarConfig, normalizeCalendarDate, withStoryDateMemo } from '../../calendar/calendar.js';
-import { applyNpcBirthdayUpdate, mergeNpcBirthdayKnowledge, normalizeNpcBirthday, reanchorDerivedBirthYearFromAge } from '../../birthday/birthday.js';
+import { anchorRecordedAge, applyNpcBirthdayUpdate, mergeNpcBirthdayKnowledge, normalizeNpcBirthday, reanchorDerivedBirthYearFromAge } from '../../birthday/birthday.js';
 import { birthdayUpdateGrounded, withAppearanceDerivedApparentAge, birthdayUpdateRow, stampFieldChanges, calendarReference, applyDeterministicBirthdayRollover } from '../core-birthday.js';
 import { prepareProfileDevelopmentState, appearanceUpdateForNpc, durableUpdateForNpc, recordAppearanceDiagnostic, recordSecondaryProfileDiagnostics, recordBirthdayDiagnostic } from '../core-profile-development.js';
 import { finalizeProfileDevelopment } from '../core-profile-finalize.js';
@@ -75,8 +75,10 @@ function mergeScanResultHeld(state, rawScanResult, rawOptions = {}) {
             npc = applyNpcBirthdayUpdate(npc, ordinaryUpdate, { ...options, calendarConfig: calendar, referenceDate });
         }
         const ageState = String(ordinaryUpdate?.ageState ?? ordinaryUpdate?.age_state ?? '').trim().toLowerCase();
-        if ((ageState === 'advance' || ageState === 'correct') && npc.birthDateYearSource === 'derived'
-            && sources.some(source => String(source.age) !== String(npc.age))) {
+        // A new exact age the merge took (told as an advance or correction, or simply unlike every record it came from) moves a derived year.
+        if (npc.birthDateYearSource === 'derived' && sources.length
+            && ((ageState === 'advance' || ageState === 'correct') ? sources.some(source => String(source.age) !== String(npc.age))
+                : sources.every(source => String(source.age) !== String(npc.age)))) {
             npc = reanchorDerivedBirthYearFromAge(npc, calendar, referenceDate);
         }
         if (sources.length) npc = mergeNpcBirthdayKnowledge(sources, npc, calendar, referenceDate);
@@ -85,7 +87,7 @@ function mergeScanResultHeld(state, rawScanResult, rawOptions = {}) {
         // Chronological age is local arithmetic; the birthday rollover below may carry an already-numeric
         // apparent-age estimate by the same proven delta without using it to derive chronology.
         if (!(npc.manualProfileFields || []).includes('age') && !isTerminalNpcDeath(npc)
-            && referenceDate && Number.isInteger(npc.calendarAge) && normalizeCalendarDate(npc.birthDate, calendar)?.year !== null
+            && referenceDate && Number.isInteger(npc.calendarAge) && normalizeCalendarDate(npc.birthDate, calendar)?.year !== null && npc.birthDateYearSource !== 'apparent'
             && !(reference.fallback && /^\d+$/.test(String(npc.age)) && npc.calendarAge < Number(npc.age))) {
             npc.age = String(npc.calendarAge);
         }
@@ -110,7 +112,9 @@ function mergeScanResultHeld(state, rawScanResult, rawOptions = {}) {
             recordSecondaryProfileDiagnostics(result.report, beforeDiagnosticNpc, npc, durableUpdate, continuityOptions, diagnosticNpcRegistry);
             recordBirthdayDiagnostic(result.report, beforeDiagnosticNpc, npc, ordinaryUpdate, options, calendar, referenceDate);
         }
-        const finalNpc = withAppearanceDerivedApparentAge(npc, ordinaryUpdate?.appearance || rawNpc.appearance);
+        const looked = withAppearanceDerivedApparentAge(npc, ordinaryUpdate?.appearance || rawNpc.appearance);
+        // Only a person this scan read: a rough year from their looks, counted from this reply's date.
+        const finalNpc = ordinaryUpdate && !isTerminalNpcDeath(looked) ? anchorRecordedAge(looked, calendar, referenceDate) : looked;
         const changeBase = rawSources[0] ? normalizeNpcRecord(rawSources[0]) : null;
         return stampFieldChanges(changeBase, finalNpc, Math.trunc(Number(result.state?.turn ?? sourceState?.turn)), options.storyDay,
             Number.isInteger(options.sourceMessageId) ? options.sourceMessageId : null);

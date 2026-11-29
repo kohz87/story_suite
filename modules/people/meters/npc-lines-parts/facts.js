@@ -25,7 +25,8 @@ export function factFields(fields, held, read = true) {
         if (fields[name] === undefined) continue;
         const text = clean(fields[name], MAX[name]);
         if (!text || unknownWord(text)) problems.push(`${name}: "${clean(fields[name], 40)}" says nothing; not used.`);
-        else if (HELD[name].some(key => String(held?.[key] ?? '').trim())) problems.push(`${name} is already set for this person; a line does not change it.`);
+        // (a birthday NPC State made up itself is not one the person already has)
+        else if (!(name === 'birthday' && held?.birthDateSource === 'generated') && HELD[name].some(key => String(held?.[key] ?? '').trim())) problems.push(`${name} is already set for this person; a line does not change it.`);
         else if (!read) set[name] = text;
         else if (READ[name](text) === null) problems.push(`${name}: "${clean(fields[name], 40)}" ${NOT[name]}; not used${name === 'gender' ? ' (gender stays not stated)' : ''}.`);
         else set[name] = READ[name](text);

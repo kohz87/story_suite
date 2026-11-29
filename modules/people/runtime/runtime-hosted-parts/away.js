@@ -7,7 +7,7 @@ import { normalizeAwayAnswer } from '../../away/away-read.js';
 import { returnNote } from '../../away/away-memory.js';
 import { awayDossierIds } from '../../away/away-hold.js';
 
-/** `{ awayReturnNotes(state), awayScanOptions(state), awayKeepIds(state) }` over the adapter `adapterMeters()`. */
+/** `{ awayReturnNotes(state), awayScanOptions(state), awayKeepIds(state), headIndex() }` over the adapter `adapterMeters()`. */
 export function createAwayHosted(rt, { getChatKey, latestReplyIndex, adapterMeters }) {
     // The answer cleaned, its dates written on Story Director's calendar; null with no host or no Story Director (nothing is held then).
     function awayList() {
@@ -54,5 +54,5 @@ export function createAwayHosted(rt, { getChatKey, latestReplyIndex, adapterMete
         const list = awayList();
         return list?.length ? [...awayDossierIds(list, state?.npcs)] : [];
     };
-    return { awayReturnNotes, awayScanOptions, awayKeepIds };
+    return { awayReturnNotes, awayScanOptions, awayKeepIds, headIndex };
 }
