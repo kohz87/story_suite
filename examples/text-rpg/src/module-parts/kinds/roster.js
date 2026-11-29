@@ -7,6 +7,7 @@ import { memberNamed, skillIndex, skillSlots } from '../members.js';
 import { partsOf, labelOf, statKey } from '../line-read.js';
 import { levelOf } from '../standing.js';
 import { knownLevel } from '../known-level.js';
+import { signatureGear } from '../signature-gear.js';
 import { target } from './target.js';
 
 const TYPES = ['attack', 'defence', 'movement', 'magic', 'social', 'craft', 'utility'];
@@ -52,7 +53,14 @@ export function applyCompanion(ctx, line) {
         if (typeof ctx.absolute === 'function') ctx.absolute(DOMAIN, `/members/${member.id}/xp`);
         member.xp = 0;
     }
+    // (their signature gear comes with a first join only, never with a later line for them: signature-gear.js)
+    const first = !member.companion;
     member.companion = { level, strengths };
     member.fallen = null;
-    return { summary: `${member.name} joins the party.`, narrate: true, data: { member: member.id, level, strengths } };
+    const arrived = first ? signatureGear(ctx, member) : null;
+    return {
+        summary: `${member.name} joins the party${arrived?.said ?? ''}.`, narrate: true,
+        data: { member: member.id, level, strengths, ...(arrived?.gear ? { gear: arrived.gear } : {}) },
+        ...(arrived?.problem ? { problem: arrived.problem } : {}),
+    };
 }

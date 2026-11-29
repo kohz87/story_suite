@@ -3,7 +3,7 @@ import { diceNote } from '../dice/note.js';
 import { DIFFICULTIES } from '../rules/difficulty.js';
 import { DOMAIN } from '../domain/shape.js';
 import { active } from './active.js';
-import { bonusRows } from './bonus.js';
+import { bonusRows, companionRows } from './bonus.js';
 import { minutesOf } from './conditions.js';
 import { capabilityLine } from './capability.js';
 import { floorWhy } from './floor-why.js';
@@ -30,7 +30,7 @@ export function tailOf(view) {
     const difficulties = DIFFICULTIES.map(({ word }, at) => ({ word, dc: DIFFICULTIES[Math.min(last, Math.max(0, at + step))].dc }));
     // What raised the floor: the reader's live conditions, as the hook that offered the dice counted them (hooks.js).
     const why = record?.floor > 0 ? floorWhy(members[0], { now }) : [];
-    const note = record ? diceNote({ list: record.list, floor: record.floor, why, difficulties, rows: bonusRows(members, text) }) : '';
+    const note = record ? diceNote({ list: record.list, floor: record.floor, why, difficulties, rows: bonusRows(members, text), companions: companionRows(members, view.query) }) : '';
     const matchup = matchupOf(view.state?.domains?.[DOMAIN], member => gear.get(member.id)?.cap ?? {}, now);
     const told = matchup ? [`Matchup: ${matchup.band} (${matchup.why}). ${MATCHUP_RULE}`] : [];
     return { lines: [...(note ? [note] : []), ...told, ...lines], optional: [] };

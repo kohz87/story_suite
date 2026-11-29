@@ -41,7 +41,7 @@ export function applyTry(ctx, line) {
     if (!record) ctx.fail('REFUSED', 'There are no dice for this reply.');
     if ((record.used ?? 0) >= record.list.length) ctx.fail('LIMITED', 'This reply has used all its dice.');
     const { cap } = gearOf(ctx.query, member);
-    const found = bonusFor(member, what);
+    const found = bonusFor(member, what, ctx);
     if (found.skill && !skillActive(member, found.skill)) ctx.fail('REFUSED', `${found.skill.name} is not known at this level.`);
     // A `~ spend` of the same skill earlier in this reply already paid it (and a later one will see this try paid).
     const costPaid = found.skill ? costPaidAlready(slice, ctx.reply?.sid, found.skill, 'try') : false;

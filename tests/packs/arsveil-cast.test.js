@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { validatePack } from '../../packs/validate.js';
+import { checkPairing } from '../../packs/validate-parts/pairing.js';
 import { readPackZip } from '../../packs/bundle.js';
 import { PORTRAIT_LIMITS } from '../../packs/limits.js';
 import { normalizeEntry } from '../../modules/people/dossier/cast-dossier.js';
@@ -63,4 +64,27 @@ test('every companion keeps when they would join in the hidden join field, never
         assert.ok(person.join.length > 0, person.id);
         assert.ok(!/would join/i.test(person.personality), person.id);
     }
+});
+
+// The world starts on October 1, CY 611: a birthday later in the year has not come round yet.
+test('each has a birthday with a year that gives their stated age at the start, on the game\'s calendar', () => {
+    const world = validatePack(text).pack;
+    const game = validatePack(readFileSync(new URL('ersveil-game/pack.json', packs), 'utf8')).pack;
+    assert.deepEqual(checkPairing(world, game).warnings.filter(warning => warning.code === 'PAIR_BIRTHDAY'), []);
+    const months = game.calendar.months.map(month => month.name);
+    for (const person of world.content.cast) {
+        const [, month, , year] = /^(\p{L}+) (\d+), (\d+)$/u.exec(person.birthday) ?? [];
+        assert.ok(months.includes(month), person.id);
+        if (/^\d+$/.test(person.age)) assert.equal(611 - Number(year) - (months.indexOf(month) >= 9 ? 1 : 0), Number(person.age), person.id);
+    }
+});
+
+test('signature gear: only equipment of the pack with a common or uncommon rarity, each piece one person\'s, and none shares a keepsake\'s name', () => {
+    const { content } = validatePack(text).pack;
+    const geared = content.cast.flatMap(person => person.gear ?? []);
+    assert.deepEqual([...geared].sort(), content.items.map(item => item.id).sort());
+    assert.ok(content.items.every(item => item.kind === 'equipment' && ['common', 'uncommon'].includes(item.rarity) && item.note));
+    assert.ok(content.items.every(item => Object.values(item.stats).reduce((sum, n) => sum + n, 0) === (item.rarity === 'common' ? 1 : 2)));
+    const keepsakes = new Set(content.cast.flatMap(person => (person.keepsakes ?? []).map(row => row.name.toLowerCase())));
+    assert.deepEqual(content.items.filter(item => keepsakes.has(item.name.toLowerCase())), []);
 });

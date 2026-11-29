@@ -2,7 +2,7 @@
 	"id": "arsveil",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"name": "Arsveil (open world)",
 	"author": "Story Suite examples",
 	"description": "Arsveil: an open world with its own powers, lore and about ten years of world events. Eleven people of its own can join the party if the story gets there. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -6612,6 +6612,7 @@
 				"species": "beastfolk (cat-kin)",
 				"gender": "female",
 				"age": "18",
+				"birthday": "May 9, 593",
 				"level": 3,
 				"portrait": "nasai.webp",
 				"look": "Cat-kin woman, 18 and barely 145 cm, human in every way but her cat ears and tail: small and wiry, all tendon and nerve, with a ridiculously heavy chest for a cat-kin on so small a frame. Ash-grey cat ears with short fur, human hands and skin, and a long, restless ash-grey tail kinked near the tip from an old break; one ear notched. Wide green eyes whose pupils blow wide and black when her rage catches. Long, thick ash-grey hair down past her shoulders in a lazy ponytail that is always coming loose: unbecoming of a fighter, and she refuses to cut it. A pale scar across her cheek from her training days, the first time she lost herself to rage, and more small scars across her knuckles and forearms.",
@@ -6780,6 +6781,12 @@
 						"description": "The cord where a company token should hang."
 					}
 				],
+				"gear": [
+					"oversized-brigandine",
+					"heavy-hatchet",
+					"second-heavy-hatchet",
+					"foot-wraps"
+				],
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "Ready from the first day."
@@ -6795,6 +6802,7 @@
 				"species": "dwelf (dwarf-elf crossblood)",
 				"gender": "female",
 				"age": "21",
+				"birthday": "February 3, 590",
 				"level": 4,
 				"portrait": "kel.webp",
 				"look": "Dwelf woman, 21, about 172 cm: she got the worst of both lines. An elf's height and long, thin limbs, almost frail-looking, with none of an elf's grace or gift, and a dwarf's heavy chest and full hips without a dwarf's strength. Long, straight silver hair worn forward like a veil, hiding most of her face. What shows is a pale, soft jaw, short elven ears barely half the usual length, and dull grey eyes that rarely meet yours. She smiles timidly and often, mostly to apologise. Slender hands with ink-stained, burn-marked fingers from years of Tower drudgery.",
@@ -6966,6 +6974,10 @@
 						"description": "Every instrument named, in an old man's words."
 					}
 				],
+				"gear": [
+					"instrument-apron",
+					"sensible-boots"
+				],
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "Ready from the first day."
@@ -6982,6 +6994,7 @@
 				"species": "human",
 				"gender": "female",
 				"age": "20",
+				"birthday": "July 21, 591",
 				"level": 3,
 				"portrait": "annet.webp",
 				"look": "Human woman, 20, about 155 cm: slight and lean from years of crawling the shafts, all elbows, knees and wiry strength, with a fuller figure than her thin frame suggests: a heavy bust and full hips. Pale from living underground, with a light dusting of freckles across her nose and lamp-soot worked into the creases of her knuckles and under her nails that no scrubbing gets out. Long, thick dark brown hair, kept long on purpose so she can sell it if the bread runs out, bound tight in a braid and pinned up under a cap in the shafts. Odd-coloured eyes, one pale grey-blue and one amber, that squint hard in daylight and see better than anyone's in the dark. Old oil-burn scars on her fingers and forearms, rope calluses across her palms, and a nose broken once and set crooked.",
@@ -7142,6 +7155,12 @@
 						"description": "The Sealwardens' lamp badge, sewn on crooked by her own hand."
 					}
 				],
+				"gear": [
+					"runners-smock",
+					"runners-boots",
+					"knee-elbow-pads",
+					"fingerless-gloves"
+				],
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "Ready from Auvoth onwards."
@@ -7154,6 +7173,7 @@
 				"species": "human (northern)",
 				"gender": "male",
 				"age": "mid-30s",
+				"birthday": "January 14, 577",
 				"level": 15,
 				"portrait": "arn.webp",
 				"look": "Northern human man, mid-30s, about 190 cm: huge and broad through the chest and shoulders, built heavy from years of hauling harness and holding a herd. Wind-burned, weathered skin and pale ice-blue eyes that squint from long distances. Ash-brown hair and beard worn long and braided in the White-Horn way, already threaded with early grey. Frostbite took the tip of one finger. A long, pale tusk scar runs across his ribs and up to his collarbone. On his forearm, the rider's tattoo every White-Horn rider wears: his mammoth's name in clan marks, inked the day they were paired.",
@@ -7314,6 +7334,11 @@
 						"description": "Coarse mammoth hair wound round the haft of his spear."
 					}
 				],
+				"gear": [
+					"mammoth-wool-layers",
+					"long-riding-spear",
+					"white-hide-shield"
+				],
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "Not early; only for a reason (a debt, an oath, the hope of a new calf), once he has seen you hold your ground beside him and trusts you (trust 35)."
@@ -7330,6 +7355,7 @@
 				"species": "spirit-touched human",
 				"gender": "female",
 				"age": "mid-20s",
+				"birthday": "November 8, 585",
 				"apparentAge": "mid-20s",
 				"level": 25,
 				"portrait": "odile.webp",
@@ -7531,6 +7557,7 @@
 				"species": "human",
 				"gender": "female",
 				"age": "mid-20s",
+				"birthday": "April 29, 587",
 				"apparentAge": "mid-20s",
 				"level": 25,
 				"portrait": "solenne.webp",
@@ -7734,6 +7761,7 @@
 				"species": "spiritfolk",
 				"gender": "female",
 				"age": "ageless",
+				"birthday": "January 11, 582",
 				"apparentAge": "mid-20s",
 				"level": 15,
 				"portrait": "wisp.webp",
@@ -7891,6 +7919,11 @@
 						"description": "From the first window she ever opened for herself."
 					}
 				],
+				"gear": [
+					"short-courier-cloak",
+					"thin-gloves",
+					"soft-soled-boots"
+				],
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "For a Nightingale job beside you (she goes where her key-holder sends her), or once her chain is opened."
@@ -7908,6 +7941,7 @@
 				"species": "half-elf",
 				"gender": "female",
 				"age": "24",
+				"birthday": "August 2, 587",
 				"apparentAge": "~19",
 				"level": 8,
 				"portrait": "elwyn.webp",
@@ -8065,6 +8099,10 @@
 						"description": "Elven silver, which she can no longer wear since she cut her hair."
 					}
 				],
+				"gear": [
+					"travelling-cloak",
+					"travel-riding-boots"
+				],
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "Early, when her world breaks."
@@ -8077,6 +8115,7 @@
 				"species": "Sea Folk (Atlantean)",
 				"gender": "female",
 				"age": "36",
+				"birthday": "June 24, 575",
 				"level": 20,
 				"portrait": "merisande.webp",
 				"look": "Sea Folk woman, 36, about 172 cm: tall, lush and curvy, with a full chest, narrow waist and wide hips, and well aware of it. Sea-dark skin with a faint pearl sheen that catches the light like the inside of a shell. Long, heavy hair the deep green-black of kelp, usually damp. Sea-glass blue-green eyes, a little too large, and a slow, amused smile. A scatter of iridescent scales at her temples, throat and wrists; the transparent sheath glints along her jaw and throat like wet glass. Ashore her tail becomes long legs; she walks barefoot with a deliberate sway she never had to learn. A warden's rite turns her tail into legs ashore; her sheath must be wetted every day, and the longer she stays ashore the more it aches.",
@@ -8249,6 +8288,7 @@
 				"species": "fairy",
 				"gender": "female",
 				"age": "over 20",
+				"birthday": "April 6, 590",
 				"apparentAge": "mid-20s",
 				"level": 12,
 				"portrait": "moonlily.webp",
@@ -8422,6 +8462,9 @@
 						"description": "Deepwalker chalk; her name is chalked on the Hall's roll beside every crew she brought up."
 					}
 				],
+				"gear": [
+					"deepwalker-harness"
+				],
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "For a rescue, the Deepwalkers' strike, or someone she adores."
@@ -8438,6 +8481,7 @@
 				"species": "halfling",
 				"gender": "female",
 				"age": "25",
+				"birthday": "September 12, 586",
 				"level": 9,
 				"portrait": "clover.webp",
 				"look": "Halfling woman, 25, about 110 cm, a little tall for her people: slender and narrow-built, not wide, with a very large, heavy chest, strikingly out of scale on her slight frame. A small oval face with soft, gently rounded cheeks, a small nose and mouth, and large almond-shaped warm hazel eyes that stay on you a moment too long. Long, straight honey-brown hair in a side ponytail tied with a green ribbon. Ink on her fingertips, a pencil behind one ear, and a smile that never quite switches off. People look straight past her, and remember the desk rather than the clerk.",
@@ -8610,6 +8654,236 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"join": "Once the player has taken three contracts from her desk (count them), or once Bluewatch has fallen: she turns up packed and smiling and offers to come; whether she joins is the player's call."
+			}
+		],
+		"items": [
+			{
+				"slug": "oversized-brigandine",
+				"name": "Oversized Mercenary Brigandine",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"VIT": 1
+				},
+				"note": "A mercenary's brigandine cut for someone twice the size, cinched with extra straps, worn over patched leathers."
+			},
+			{
+				"slug": "heavy-hatchet",
+				"name": "Oversized Heavy Hatchet",
+				"kind": "equipment",
+				"slot": "weapon",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"STR": 1
+				},
+				"note": "A heavy belt hatchet, too big for the hands that swing it."
+			},
+			{
+				"slug": "second-heavy-hatchet",
+				"name": "Second Heavy Hatchet",
+				"kind": "equipment",
+				"slot": "off-hand",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"STR": 1
+				},
+				"note": "The partner to the heavy hatchet, carried in the other hand."
+			},
+			{
+				"slug": "foot-wraps",
+				"name": "Fighting Foot Wraps",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "Cloth wraps wound around the feet in place of boots."
+			},
+			{
+				"slug": "instrument-apron",
+				"name": "Leather Instrument Apron",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"DEX": 1
+				},
+				"note": "A leather apron hung with a healer's instruments."
+			},
+			{
+				"slug": "sensible-boots",
+				"name": "Sensible Work Boots",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "Plain, practical boots."
+			},
+			{
+				"slug": "runners-smock",
+				"name": "Oilcloth Runner's Smock",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"VIT": 1
+				},
+				"note": "A Sealwarden runner's oilcloth smock, too long in the sleeves."
+			},
+			{
+				"slug": "runners-boots",
+				"name": "Lamp-runner's Boots",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "A runner's boots, hung from the belt for the narrow shafts."
+			},
+			{
+				"slug": "knee-elbow-pads",
+				"name": "Leather Knee and Elbow Pads",
+				"kind": "equipment",
+				"slot": "accessory",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"VIT": 1
+				},
+				"note": "Leather pads for knees and elbows."
+			},
+			{
+				"slug": "fingerless-gloves",
+				"name": "Runner's Fingerless Gloves",
+				"kind": "equipment",
+				"slot": "accessory",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"DEX": 1
+				},
+				"note": "Gloves with the fingers cut away."
+			},
+			{
+				"slug": "mammoth-wool-layers",
+				"name": "Mammoth-wool and Hide Layers",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"VIT": 1
+				},
+				"note": "Layers of mammoth wool and hide, stiff with frost at the edges."
+			},
+			{
+				"slug": "long-riding-spear",
+				"name": "Long Riding Spear",
+				"kind": "equipment",
+				"slot": "weapon",
+				"rarity": "uncommon",
+				"value": 150,
+				"stats": {
+					"STR": 2
+				},
+				"note": "A long, heavy spear made to be used from the saddle."
+			},
+			{
+				"slug": "white-hide-shield",
+				"name": "White-hide Round Shield",
+				"kind": "equipment",
+				"slot": "off-hand",
+				"rarity": "uncommon",
+				"value": 150,
+				"stats": {
+					"VIT": 2
+				},
+				"note": "A broad round shield faced with thick white hide."
+			},
+			{
+				"slug": "short-courier-cloak",
+				"name": "Short Hooded Courier Cloak",
+				"kind": "equipment",
+				"slot": "cloak",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "A short cloak with a hood."
+			},
+			{
+				"slug": "thin-gloves",
+				"name": "Thin Courier Gloves",
+				"kind": "equipment",
+				"slot": "accessory",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"DEX": 1
+				},
+				"note": "A pair of thin gloves."
+			},
+			{
+				"slug": "soft-soled-boots",
+				"name": "Soft-soled Boots",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "uncommon",
+				"value": 150,
+				"stats": {
+					"AGI": 2
+				},
+				"note": "Boots with soft soles that make little noise."
+			},
+			{
+				"slug": "travelling-cloak",
+				"name": "Hooded Travelling Cloak",
+				"kind": "equipment",
+				"slot": "cloak",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "A traveller's cloak with a hood."
+			},
+			{
+				"slug": "travel-riding-boots",
+				"name": "Traveller's Riding Boots",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "Boots made for riding."
+			},
+			{
+				"slug": "deepwalker-harness",
+				"name": "Tiny Deepwalker's Harness",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"DEX": 1
+				},
+				"note": "A very small Deepwalker's harness with a coil of thread-rope."
 			}
 		],
 		"lore": [

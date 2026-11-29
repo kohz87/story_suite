@@ -102,4 +102,10 @@ export const RULE_LINES = Object.freeze({
     foeBandsFine: line => line?.kind === 'foes',
     // `+ downtime Party — what they did | days: N | prey: <kind>` pays a little XP for a time skip (Text RPG module-parts/kinds/downtime.js). A reply with no mark leaves the line unused.
     downtimeXp: line => line?.kind === 'downtime',
+    // A Text RPG `+ companion` line's first join gives the person the signature gear of their world pack cast entry (Text RPG module-parts/signature-gear.js). A reply
+    // with no mark joins with nothing given. Any companion line counts, so an old reply with one never gains it on Continue or Re-read.
+    companionGear: line => line?.kind === 'companion',
+    // A Text RPG `? try` by a companion adds +2 for a word shared with a strength or an NPC State ability, and +1 for every 10 levels (Text RPG module-parts/bonus.js).
+    // A reply with no mark adds +2 only when the whole target is in a strength. Any try line counts, so an old reply with one never gains it on Continue or Re-read.
+    companionMatch: line => line?.kind === 'try',
 });

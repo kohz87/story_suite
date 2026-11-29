@@ -32,7 +32,7 @@ const MORE = [
     ['aliases', 'chips', 'Other names', 'What the story may call them instead (at most 6)', true],
     ['look', 'long', 'Look', 'How they look at a glance', true],
     ['start', 'start', 'Start', '', true],
-    ['birthday', 'text', 'Birthday', 'A month (its number or name) and a day, like "10 27" or "Icewane 27". Blank: none', true],
+    ['birthday', 'text', 'Birthday', 'A month (its number or name) and a day, like "10 27" or "Icewane 27"; a year may follow ("Icewane 27, 1204"). Blank: none', true],
     ['protected', 'toggle', 'Protected', 'Generated world events never move them; only an authored event that names them may kill them', true],
     ['species', 'text', 'Species', 'Blank: human'], ['gender', 'text', 'Gender', ''], ['age', 'text', 'Age', 'A number, or words like "about 300"'],
     ['apparentAge', 'text', 'Looks', 'The age they seem, if it differs'], ['wears', 'long', 'Wears', 'Their usual clothes'],

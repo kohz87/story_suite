@@ -46,9 +46,20 @@ function rowsOf(value) {
     });
 }
 
+// The companions' bonuses: what each adds to any roll, and what a roll sharing a word with a strength or ability of theirs adds.
+function companionsOf(value) {
+    const rows = (Array.isArray(value) ? value : []).filter(row => isObject(row) && typeof row.who === 'string' && row.who.trim() && Number.isInteger(row.base));
+    if (!rows.length) return '';
+    const said = rows.map(({ who, base, named }) => {
+        const list = (Array.isArray(named) ? named : []).filter(item => typeof item === 'string' && item.trim());
+        return `${who.trim()} ${signed(base)}${list.length ? ` (${signed(base + 2)} for a roll sharing a word with: ${list.join('; ')})` : ''}`;
+    });
+    return ` Companions: ${said.join('. ')}.`;
+}
+
 /** The reply's dice note: rules, difficulty floor (with `why`, what raised it: the live conditions), bonus table and the head the narrator reports. Empty when no dice are present. */
 export function diceNote(record) {
-    const { list, floor, rows, difficulties, why } = isObject(record) ? record : {};
+    const { list, floor, rows, difficulties, why, companions } = isObject(record) ? record : {};
     const dice = Array.isArray(list) ? list.filter(die => Number.isInteger(die) && die >= 1 && die <= 20) : [];
     if (!dice.length) return '';
 
@@ -65,7 +76,7 @@ export function diceNote(record) {
     ];
     const reasons = (Array.isArray(why) ? why : []).filter(item => typeof item === 'string' && item.trim()).map(item => item.trim());
     if (floorAt > 0) parts.push(`Nothing this reply is easier than ${dc[floorAt].word}${reasons.length ? ` (${reasons.join(', ')})` : ''}.`);
-    parts.push(`Bonus: skill rank × 2 (Novice +0 … Legend +12); a stat +0; a skill not on the sheet −3; −2 for each injury on its stat.${table.length ? ` ${table.map(row => row.text).join('. ')}.` : ''}`);
+    parts.push(`Bonus: skill rank × 2 (Novice +0 … Legend +12); a stat +0; a skill not on the sheet −3; −2 for each injury on its stat.${table.length ? ` ${table.map(row => row.text).join('. ')}.` : ''}${companionsOf(companions)}`);
     parts.push('Follow each result; no numbers in the story text.');
     parts.push(`Report: ? try Who | skill or stat | difficulty [| against: Group] (Who = the person rolling, by name); e.g. ${example}.`);
     return parts.join(' ');

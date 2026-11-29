@@ -59,7 +59,8 @@ test('cast birthday: "<month number or name> <day>" is kept; a bad one refuses t
     assert.equal(run4('10 27').pack.content.cast[1].birthday, '10 27');
     assert.equal(run4('Icewane 27').pack.content.cast[1].birthday, 'Icewane 27');
     assert.equal(run4('  Frost   Moon  3 ').pack.content.cast[1].birthday, 'Frost Moon 3');
-    for (const bad of ['27', 'Icewane', '0 5', 'Icewane 0', '10 0', '<b> 3', '10/27', 'Icewane 27, 1204', '', 5, null, ['10 27'], {}, 'x'.repeat(60) + ' 3']) {
+    assert.equal(run4('Icewane 27, 1204').pack.content.cast[1].birthday, 'Icewane 27, 1204');
+    for (const bad of ['27', 'Icewane', '0 5', 'Icewane 0', '10 0', '<b> 3', '10/27', 'Icewane 27,', 'Icewane 27 1204', '', 5, null, ['10 27'], {}, 'x'.repeat(60) + ' 3']) {
         const result = run4(bad);
         assert.equal(result.ok, true, 'the pack still installs');
         assert.ok(!result.pack.content.cast.some(person => person.id === 'sir-lothar'), `${JSON.stringify(bad)} should refuse sir-lothar`);
@@ -69,7 +70,7 @@ test('cast birthday: "<month number or name> <day>" is kept; a bad one refuses t
 });
 
 test('format 4 cast: a retired format 3 field says where it went', () => {
-    for (const [field, value, hint] of [['about', 'x', 'role, personality and history'], ['skills', [], 'abilities'], ['gear', [], 'keepsakes'], ['fields', {}, 'Level is a built-in field']]) {
+    for (const [field, value, hint] of [['about', 'x', 'role, personality and history'], ['skills', [], 'abilities'], ['fields', {}, 'Level is a built-in field']]) {
         const result = run(world => { world.content.cast[1][field] = value; });
         assert.ok(result.warnings.some(line => new RegExp(`"${field}" is not a cast field \\((use )?${hint}`).test(line)), field);
     }

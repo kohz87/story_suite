@@ -135,6 +135,8 @@ answers everything the screens draw: `carry` (`load`, `capacity`, `level` normal
 
 ## Signature gear
 
+Today the built-in join below gives the pack equipment a person's **keepsakes** name (`packs/cast-gear.js` keepsakeGearOf). A world cast entry's `gear` list is read by the Text RPG alone, on a companion's first join; its pieces are not bound (examples/text-rpg/README.md, "Signature gear").
+
 A pack's cast entry may list `gear` (PACKS.md "The cast"): up to 6 of the pack's equipment items, one to a slot (two accessories at most),
 checked when the pack is read. With the switch on:
 

@@ -79,7 +79,7 @@ export function normalize(raw, { add, warn, suiteVersion, capabilities, limits, 
     if (given.rpg !== undefined) content.rpg = gameSections ? gameSections.rpg : checkRpg(given.rpg, packId, add, warn);
     // The cast: only a world pack holds one, and it is always the world cast (spec §8): one bad person is refused alone, the rest load.
     const worldCast = kind === 'world' && given.cast !== undefined;
-    if (given.cast !== undefined) content.cast = checkWorldCast(given.cast, packId, add, warn, true);
+    if (given.cast !== undefined) content.cast = checkWorldCast(given.cast, packId, add, warn, true, items);
     // The name lists: one object (not a list), kept only when given and when every part checks.
     if (given.names !== undefined) {
         const names = checkNames(given.names, warn);

@@ -3,19 +3,9 @@
 // Both are read through queries: `people.list` / `people.dossier` answer from the stored people slice alone (never `npc.dossier`, which reads
 // NPC State's live runtime), and the level chosen is kept on the member, so a rebuild reads no query.
 
-const keyOf = text => String(text ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
-// (a query nobody answers refuses the command unless caught: with no NPC State or no packs, nobody is known)
-const ask = (ctx, name, args) => { try { return ctx.query(name, args); } catch { return null; } };
-const levelIn = entry => (Number.isInteger(entry?.level) && entry.level >= 1 ? entry.level : null);
+import { askKnown, tiersOf } from './person-lookup.js';
 
-// The rows called `key`, then those with it as an alias.
-function called(rows, key) {
-    const list = (Array.isArray(rows) ? rows : []).filter(Boolean);
-    return [
-        list.filter(row => keyOf(row.name) === key),
-        list.filter(row => Array.isArray(row.aliases) && row.aliases.some(alias => keyOf(alias) === key)),
-    ];
-}
+const levelIn = entry => (Number.isInteger(entry?.level) && entry.level >= 1 ? entry.level : null);
 
 // One tier's answer: { found } when nobody in it is called so; else the one level they agree on (null: no level, or namesakes who differ).
 function tierLevel(rows, levelFrom) {
@@ -30,13 +20,11 @@ function tierLevel(rows, levelFrom) {
  * an alias. The first tier that has anyone answers, a level or nothing (a dossier with no level still lets the pack's entry of the same name answer).
  */
 export function knownLevel(ctx, name) {
-    const key = keyOf(name);
-    if (!key || ctx.carrier?.rules?.includes('companionKnownLevel') !== true) return null;
-    const people = ask(ctx, 'people.list', {}), cast = ask(ctx, 'packs.content', { kind: 'cast' });
-    const fromDossier = row => levelIn(ask(ctx, 'people.dossier', { id: row.id }));
-    const [ownPeople, aliasPeople] = called(people, key), [ownCast, aliasCast] = called(cast, key);
-    for (const pair of [[[ownPeople, fromDossier], [ownCast, levelIn]], [[aliasPeople, fromDossier], [aliasCast, levelIn]]]) {
-        const answers = pair.map(([rows, from]) => tierLevel(rows, from));
+    if (ctx.carrier?.rules?.includes('companionKnownLevel') !== true) return null;
+    const query = (what, args) => ctx.query(what, args);
+    const fromDossier = row => levelIn(askKnown(query, 'people.dossier', { id: row.id }));
+    for (const { people, cast } of tiersOf(query, name)) {
+        const answers = [tierLevel(people, fromDossier), tierLevel(cast, levelIn)];
         if (!answers.some(answer => answer.found)) continue;
         return answers.find(answer => answer.level !== null)?.level ?? null;
     }
