@@ -10,6 +10,7 @@
 // 26 Nov change (a consumable is no supply) patched only the sends back: the Healing Draught is on the Carried line again, not Supplies.
 // ARS-ENGINE-FIX patched the fixtures by script (not re-recorded) for one intended change only: the new rule mark packPlaceIds in each record's sorted rule list.
 // Patched by script (not re-recorded) the same way for the new rule mark `ageAnchor` in each record's sorted rule list.
+// And for the new rule mark `twinBirthdays`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

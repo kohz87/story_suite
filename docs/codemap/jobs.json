@@ -1108,5 +1108,14 @@
   "tests/modules/world/daily/prologue-setting-host.test.js": "Tests the setting that starts a new chat some years before the world's start date, read once and kept by the chat.",
   "tests/modules/world/daily/prologue-replay-host.test.js": "Tests that the prologue's start state follows deletes, edits and long jumps, dated on the start date.",
   "tests/modules/world/daily/prologue-unborn-host.test.js": "Tests that people not born yet are not listed as present and take no part in dated world events.",
-  "tests/modules/scene/domains/you-body-fix.test.js": "Tests the body's effect on the item lines and the age line's edge cases: a repeat after a delete, 29 February and ways of writing an age."
+  "tests/modules/scene/domains/you-body-fix.test.js": "Tests the body's effect on the item lines and the age line's edge cases: a repeat after a delete, 29 February and ways of writing an age.",
+  "modules/people/twins/wording.js": "Reads the few wordings that name two people as twins of each other: a twin-only relation, a role clause naming whose twin, and three pair sentences.",
+  "modules/people/twins/pairs.js": "Finds which held people their own records name as twins, leaving out a pair either side's entry contradicts and anyone with two partners.",
+  "modules/people/twins/share.js": "Works out the one birthday named twins hold: which date wins, where the year comes from, and when an age the story gave stops the share.",
+  "modules/people/twins/reply.js": "Runs the twin birthday pass dated by one reply, on its step's records or on the view NPC State writes for a reply with the twinBirthdays mark.",
+  "modules/people/domain/twins.js": "The people.twins command: stores the twins' shared birthday inside a reply's own transaction.",
+  "modules/people/meters/npc-lines-parts/twins.js": "Adds the twins' birthday to a marked reply's steps after its lines, inside the arrival step when the reply also brings someone in.",
+  "tests/people/twin-wording.test.js": "Tests which wordings name two people as twins, with every phrase the earlier reviews blocked.",
+  "tests/people/twin-share.test.js": "Tests the twins' shared birthday: which date wins, look-only twins, and the age cases the earlier reviews blocked.",
+  "tests/people/twin-replay.test.js": "Tests the twins' birthday on a real store: later arrival, delete, swipe, Re-read, Continue, rebuild and unmarked replies."
 }

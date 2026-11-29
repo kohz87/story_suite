@@ -34,10 +34,11 @@ function nicknamesIn(api, built, slice) {
  *   mark(index | null, since?) (sets the scan marker: the last reply read, by its index in the history),
  *   afterHydrate({ index, sid, swipeKey }) (called once the cache stands on the head's reply: the fill-in of the new people it holds),
  *   setRecord(record) → boolean (sets one person's record in the cache, in place),
+ *   twins(built, index) → { [id]: birth fields } (gives named twins in the view one birthday when the reply at `index` has that rule; the cache takes it),
  *   keep(built, slice) → built (a step on the view before it is written: lines mode keeps a stored empty memory container; the default is the identity) }
  * → { commit(state) → Promise<{ sent, skipped?, stale?, owed? }>, hydrate() → Promise<{ hydrated, source? }>, sync() → Promise<{ hydrated }>, source() → the cache's reply }.
  */
-export function createPeopleSync({ sdk, view, restore, hash, readState = () => null, install = () => false, ready = () => true, warn = () => {}, chatKey = () => '', rescan = () => {}, afterHydrate = () => {}, carry = keys => keys, mark = () => false, keep = built => built, setRecord = () => false }) {
+export function createPeopleSync({ sdk, view, restore, hash, readState = () => null, install = () => false, ready = () => true, warn = () => {}, chatKey = () => '', rescan = () => {}, afterHydrate = () => {}, carry = keys => keys, mark = () => false, keep = built => built, setRecord = () => false, twins = () => ({}) }) {
     let cache = null;      // { sid, swipeKey } the cache stands on, or null (no reply yet / not hydrated)
     let at = null;         // the reply's place in the story (its index in the host's history) the cache stands on
     let hydrated = false;
@@ -175,13 +176,21 @@ export function createPeopleSync({ sdk, view, restore, hash, readState = () => n
         const built = view(state, { warn });
         if (!built) return { sent: false };
         try { keep(built, sliceOf(api)); } catch { /* the view is written as it is */ }
+        const shared = twins(built, at);
+        // (the cache takes the twins' shared birthday once the store holds it)
+        const takeShared = () => {
+            for (const [id, fields] of Object.entries(shared)) {
+                const record = readState()?.npcs?.find(item => item?.id === id);
+                if (record) setRecord({ ...record, ...fields });
+            }
+        };
         const before = sliceOf(api);
         const given = nicknamesIn(api, built, before);
         const named = given.map(item => item.id).filter(id => Object.hasOwn(before?.npcs ?? {}, id));
         // The marker is the runtime's as it is now (a remark above, or a snapshot handed in by a death, must not store an older one).
         const scan = await scanFor(api, readState() ?? state);
         const scanSame = scan === undefined || JSON.stringify(scanOf(api)) === JSON.stringify(scan);
-        if (stored(api) === hash(built) && scanSame) { known = stored(api); return { sent: false, skipped: true }; }
+        if (stored(api) === hash(built) && scanSame) { known = stored(api); takeShared(); return { sent: false, skipped: true }; }
         // No people slice in the store yet (the domain is deferred) and nobody to store: nothing is written, so a chat that never has people keeps its bytes.
         if (stored(api) === null && !built.order.length && !built.candidates.length && !built.dismissed.length && !built.userDismissedGroups.length) { known = null; return { sent: false, skipped: true }; }
         let out;
@@ -196,6 +205,7 @@ export function createPeopleSync({ sdk, view, restore, hash, readState = () => n
             return { sent: false };
         }
         known = stored(api);
+        takeShared();
         for (const { id, aliases } of given) {
             const record = readState()?.npcs?.find(item => item?.id === id);
             if (record) setRecord({ ...record, aliases: [...new Set([...(record.aliases ?? []), aliases.at(-1)])] });

@@ -122,4 +122,7 @@ export const RULE_LINES = Object.freeze({
     // A Text RPG `+ foes` and `+ downtime` rate a kind by three level steps, at 15, 30 and 60 (Text RPG rules/foe-ladder.js); it wins over `foeBandsFine`. A reply with no mark keeps the bands
     // it had: for foes the finer ones with `foeBandsFine` and the wider ones without, for downtime the finer ones. Any foes or downtime line counts, so an old reply with one never gains it on Continue or Re-read.
     foeSteps: line => line?.kind === 'foes' || line?.kind === 'downtime',
+    // People a record names as twins of each other share one birthday, day, month and year (NPC State twins/share.js): in the reply's own step after its
+    // lines, and on what NPC State writes for the reply. Static per chat: only a reply's first live capture is marked, so an older reply stores what it did.
+    twinBirthdays: () => false,
 });

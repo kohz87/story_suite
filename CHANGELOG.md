@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: in new replies, two people their own entries name as each other's twin now share one birthday, unless their stated birthdays or ages disagree.
 - Prologue: before a new chat, set Settings › World and time › “Start the story N years before the world's start date”; the world's opening troubles wait for that date, and people appear once born (raise Longest time jump to skip years at once).
 - You: new chats keep your character's lasting body, and your age once the story states it; the age moves with the story clock.
 - Text RPG: with Gear on, a companion from a world pack now joins already wearing their own signature gear.
