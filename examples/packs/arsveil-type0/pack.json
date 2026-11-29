@@ -12239,7 +12239,8 @@
 				"summary": "A beastfolk mercenary company's young bloods arrive to take their first blood and coin at the Thinning, and every hand on the gate tries to buy or hire them.",
 				"pre_empted_by": [
 					"fired:bw-bluewatch-falls"
-				]
+				],
+				"waits_for": "near"
 			},
 			{
 				"id": "bw-night-trade-ban",
