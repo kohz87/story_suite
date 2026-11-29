@@ -6600,6 +6600,236 @@
 				"note": "East along the Wall's earthworks to Valegard."
 			}
 		],
+		"items": [
+			{
+				"slug": "oversized-brigandine",
+				"name": "Oversized Mercenary Brigandine",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"VIT": 1
+				},
+				"note": "A mercenary's brigandine cut for someone twice the size, cinched with extra straps, worn over patched leathers."
+			},
+			{
+				"slug": "heavy-hatchet",
+				"name": "Oversized Heavy Hatchet",
+				"kind": "equipment",
+				"slot": "weapon",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"STR": 1
+				},
+				"note": "A heavy belt hatchet, too big for the hands that swing it."
+			},
+			{
+				"slug": "second-heavy-hatchet",
+				"name": "Second Heavy Hatchet",
+				"kind": "equipment",
+				"slot": "off-hand",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"STR": 1
+				},
+				"note": "The partner to the heavy hatchet, carried in the other hand."
+			},
+			{
+				"slug": "foot-wraps",
+				"name": "Fighting Foot Wraps",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "Cloth wraps wound around the feet in place of boots."
+			},
+			{
+				"slug": "instrument-apron",
+				"name": "Leather Instrument Apron",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"DEX": 1
+				},
+				"note": "A leather apron hung with a healer's instruments."
+			},
+			{
+				"slug": "sensible-boots",
+				"name": "Sensible Work Boots",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "Plain, practical boots."
+			},
+			{
+				"slug": "runners-smock",
+				"name": "Oilcloth Runner's Smock",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"VIT": 1
+				},
+				"note": "A Sealwarden runner's oilcloth smock, too long in the sleeves."
+			},
+			{
+				"slug": "runners-boots",
+				"name": "Lamp-runner's Boots",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "A runner's sturdy boots."
+			},
+			{
+				"slug": "knee-elbow-pads",
+				"name": "Leather Knee and Elbow Pads",
+				"kind": "equipment",
+				"slot": "accessory",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"VIT": 1
+				},
+				"note": "Leather pads for knees and elbows."
+			},
+			{
+				"slug": "fingerless-gloves",
+				"name": "Runner's Fingerless Gloves",
+				"kind": "equipment",
+				"slot": "accessory",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"DEX": 1
+				},
+				"note": "Gloves with the fingers cut away."
+			},
+			{
+				"slug": "mammoth-wool-layers",
+				"name": "Mammoth-wool and Hide Layers",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"VIT": 1
+				},
+				"note": "Layers of mammoth wool and hide, stiff with frost at the edges."
+			},
+			{
+				"slug": "long-riding-spear",
+				"name": "Long Riding Spear",
+				"kind": "equipment",
+				"slot": "weapon",
+				"rarity": "uncommon",
+				"value": 150,
+				"stats": {
+					"STR": 2
+				},
+				"note": "A long, heavy spear made to be used from the saddle."
+			},
+			{
+				"slug": "white-hide-shield",
+				"name": "White-hide Round Shield",
+				"kind": "equipment",
+				"slot": "off-hand",
+				"rarity": "uncommon",
+				"value": 150,
+				"stats": {
+					"VIT": 2
+				},
+				"note": "A broad round shield faced with thick white hide."
+			},
+			{
+				"slug": "short-courier-cloak",
+				"name": "Short Hooded Courier Cloak",
+				"kind": "equipment",
+				"slot": "cloak",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "A short cloak with a hood."
+			},
+			{
+				"slug": "thin-gloves",
+				"name": "Thin Courier Gloves",
+				"kind": "equipment",
+				"slot": "accessory",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"DEX": 1
+				},
+				"note": "A pair of thin gloves."
+			},
+			{
+				"slug": "soft-soled-boots",
+				"name": "Soft-soled Boots",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "uncommon",
+				"value": 150,
+				"stats": {
+					"AGI": 2
+				},
+				"note": "Boots with soft soles that make little noise."
+			},
+			{
+				"slug": "travelling-cloak",
+				"name": "Hooded Travelling Cloak",
+				"kind": "equipment",
+				"slot": "cloak",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "A traveller's cloak with a hood."
+			},
+			{
+				"slug": "travel-riding-boots",
+				"name": "Traveller's Riding Boots",
+				"kind": "equipment",
+				"slot": "feet",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"AGI": 1
+				},
+				"note": "Boots made for riding."
+			},
+			{
+				"slug": "deepwalker-harness",
+				"name": "Tiny Deepwalker's Harness",
+				"kind": "equipment",
+				"slot": "body",
+				"rarity": "common",
+				"value": 30,
+				"stats": {
+					"DEX": 1
+				},
+				"note": "A very small Deepwalker's harness with a coil of thread-rope."
+			}
+		],
 		"cast": [
 			{
 				"kind": "companion",
@@ -6738,7 +6968,7 @@
 					{
 						"id": "the-one-who-took-her-place",
 						"gate": "meter trust >= 35 or meter affection >= 35 or fact:famous-company-arrived",
-						"text": "One of this year's cubs riding into Bluewatch with the branch is her own littermate, who took her place in the line and never said a word for her."
+						"text": "One of the branch's young bloods, the kind it sends riding into Bluewatch for the Thinning, is her own littermate, who took her place in the line and never said a word for her."
 					},
 					{
 						"id": "red-eyed-mother",
@@ -6782,7 +7012,14 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Ready from the first day."
+				"join": "Ready from the first day.",
+				"birthday": "April 5, 593",
+				"gear": [
+					"oversized-brigandine",
+					"heavy-hatchet",
+					"second-heavy-hatchet",
+					"foot-wraps"
+				]
 			},
 			{
 				"kind": "companion",
@@ -6968,7 +7205,12 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Ready from the first day."
+				"join": "Ready from the first day.",
+				"birthday": "September 17, 590",
+				"gear": [
+					"instrument-apron",
+					"sensible-boots"
+				]
 			},
 			{
 				"kind": "companion",
@@ -7006,7 +7248,7 @@
 				"homeBase": "Auvoth",
 				"start": {
 					"place": "auvoth-seventh-seal-terrace",
-					"goal": "Keep the lamps lit, get paid, and make someone upstairs listen before the seals go.",
+					"goal": "Keep the lamps lit, get paid, and make someone upstairs listen before something gives.",
 					"routine": "Down the shafts before dawn with oil and wicks; up at dusk to the runners' bunkroom in the Sealwarden halls; payday at the Pale Market, broke by nightfall."
 				},
 				"withYou": "A stranger is a customer or a fool; she'll guide you anywhere below for coin, and tell you which one you are on the way back up.",
@@ -7144,7 +7386,14 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Ready from Auvoth onwards."
+				"join": "Ready from Auvoth onwards.",
+				"birthday": "July 21, 591",
+				"gear": [
+					"runners-smock",
+					"runners-boots",
+					"knee-elbow-pads",
+					"fingerless-gloves"
+				]
 			},
 			{
 				"kind": "companion",
@@ -7316,7 +7565,13 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Not early; only for a reason (a debt, an oath, the hope of a new calf), once he has seen you hold your ground beside him and trusts you (trust 35)."
+				"join": "Not early; only for a reason (a debt, an oath, the hope of a new calf), once he has seen you hold your ground beside him and trusts you (trust 35).",
+				"birthday": "January 14, 577",
+				"gear": [
+					"mammoth-wool-layers",
+					"long-riding-spear",
+					"white-hide-shield"
+				]
 			},
 			{
 				"kind": "companion",
@@ -7351,7 +7606,7 @@
 					"Hums the Veil lullaby when she mends; also sits down the moment there is a chair",
 					"Stops on the road to close the eyes of any dead animal"
 				],
-				"history": "Odile was born dead at midnight in Lowbell, a border hamlet west of Saint Loria's Gate: an hour without breath, until she breathed at the first bell of morning. The Ashen Veil took her in as a child, and since the Silent Bells her mending is the only healing that still works; crowds come to her in secret, and the Inquest and the Silver Mark hunt her from village to village. Her mother called her a gift; the village priest called her a corpse that forgot to stay down, and the family was driven out when she was six. The Veil's keepers raised her among the grave-houses, where she learned the rites: sitting with the dying, washing the dead, singing the restless still. At fifteen she held a dying man together for an hour so his daughter could arrive in time; at twenty the Veil named her its saint, over her protests. Since the bells went silent, she cannot walk fast enough.",
+				"history": "Odile was born dead at midnight in Lowbell, a border hamlet west of Saint Loria's Gate: an hour without breath, until she breathed at the first bell of morning. The Ashen Veil took her in as a child, and her mending works where other healing fails; crowds come to her in secret, and the Inquest and the Silver Mark hunt her from village to village. Her mother called her a gift; the village priest called her a corpse that forgot to stay down, and the family was driven out when she was six. The Veil's keepers raised her among the grave-houses, where she learned the rites: sitting with the dying, washing the dead, singing the restless still. At fifteen she held a dying man together for an hour so his daughter could arrive in time; at twenty the Veil named her its saint, over her protests. These days she cannot walk fast enough.",
 				"start": {
 					"place": "saint-cadels-rest",
 					"goal": "Give the dying their hour and stay one village ahead of the Inquest. One day, sit down somewhere and not get up for a week.",
@@ -7476,7 +7731,7 @@
 					{
 						"id": "two-flames",
 						"gate": "meter trust >= 65 and meter affection >= 50",
-						"text": "She believes she could relight the Flame Saintess's fire, but only with her, the two rites spoken together, as they were before the Church and the Veil split.",
+						"text": "She believes that if the Flame Saintess's fire ever goes cold, she could relight it, but only with her, the two rites spoken together, as they were before the Church and the Veil split.",
 						"writes_fact": "saintess-rite-known"
 					},
 					{
@@ -7517,7 +7772,8 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Only if you have sheltered her; never while you are sworn to the Church, unless the two Saintesses are reconciled. Befriending the other does not block her."
+				"join": "Only if you have sheltered her; never while you are sworn to the Church, unless the two Saintesses are reconciled. Befriending the other does not block her.",
+				"birthday": "November 8, 585"
 			},
 			{
 				"kind": "companion",
@@ -7534,30 +7790,30 @@
 				"apparentAge": "mid-20s",
 				"level": 25,
 				"portrait": "solenne.webp",
-				"look": "Human woman, mid-20s, about 165 cm: slender, narrow-waisted and fine-boned, yet almost impossibly curvy, with a very full, heavy chest and full hips that the white vestments cannot hide; she and the Veil Saintess look strangely alike. Warm, faintly flushed skin that was always fever-warm to the touch, until the night the bells fell silent. Long golden hair worn loose under a gold circlet, with a single dark streak she has had dyed gold since childhood. Clear grey eyes, rested and bright, and a serene, practised smile. Gold-leaf marks of consecrated fire on her fingertips.",
-				"wears": "Immaculate white and gold vestments of the Church's living saint, a gold flame circlet, and a sacred flame lantern on a gold chain that has not lit since the bells fell silent. Soft white slippers that have never walked a road.",
-				"voice": "Clear, bright and carrying, trained from childhood to reach the back of a cathedral. Formal and scriptural, with perfect diction. She says \"we\" for the Church and \"the faithful\" for people. She never jokes; humour doesn't come to her, and she laughs a beat late, at the wrong moment. Since the bells, she pauses before every blessing. \"The Flame has not left us. It is testing us. I am... I am certain of it. Please, let us pray together. It is easier when we are not alone.\"",
-				"personality": "Earnest, composed and believing completely: raised from birth as the Church's living proof, she has never chosen her own food, clothes or day. Dutiful, gracious, and very lonely. Kind, sincerely, but at a distance; she has never touched a dying beggar without a priest beside her. Sheltered and naive about the world beyond the cathedral walls, brave in public and shaking in private. She is terrified of death: if the Flame is gone, where do the dead go? Since her fire went cold she has been holding up a lie with a smile, and every day it gets heavier. Once she lets someone in, all the devotion meant for the Flame pours into them: she lives for their safety, word and least wish.",
+				"look": "Human woman, mid-20s, about 165 cm: slender, narrow-waisted and fine-boned, yet almost impossibly curvy, with a very full, heavy chest and full hips that the white vestments cannot hide; she and the Veil Saintess look strangely alike. Warm, faintly flushed skin, fever-warm to the touch for as long as her flame burns. Long golden hair worn loose under a gold circlet, with a single dark streak she has had dyed gold since childhood. Clear grey eyes, rested and bright, and a serene, practised smile. Gold-leaf marks of consecrated fire on her fingertips.",
+				"wears": "Immaculate white and gold vestments of the Church's living saint, a gold flame circlet, and a sacred flame lantern on a gold chain that stays lit only while her flame answers. Soft white slippers that have never walked a road.",
+				"voice": "Clear, bright and carrying, trained from childhood to reach the back of a cathedral. Formal and scriptural, with perfect diction. She says \"we\" for the Church and \"the faithful\" for people. She never jokes; humour doesn't come to her, and she laughs a beat late, at the wrong moment. If her flame goes cold, she begins to pause before every blessing. \"The Flame is with us. It has never left us. I am certain of it. Please, let us pray together. It is easier when we are not alone.\"",
+				"personality": "Earnest, composed and believing completely: raised from birth as the Church's living proof, she has never chosen her own food, clothes or day. Dutiful, gracious, and very lonely. Kind, sincerely, but at a distance; she has never touched a dying beggar without a priest beside her. Sheltered and naive about the world beyond the cathedral walls, brave in public and shaking in private. She is terrified of death: if the Flame is gone, where do the dead go? If her fire goes cold, she will hold up a lie with a smile, and every day it will get heavier. Once she lets someone in, all the devotion meant for the Flame pours into them: she lives for their safety, word and least wish.",
 				"behaviour": [
 					"Presentation: high - composure high, but cracking",
-					"Drive: high - faith complete before the bells, desperate now",
+					"Drive: high - faith complete while the flame answers, desperate if it goes cold",
 					"Threat: high - high fear of death",
 					"Analytical: low - no worldliness",
 					"Independence: low - no self-will: she has never chosen anything for herself",
 					"Expression: low - no humour"
 				],
 				"mannerisms": [
-					"Never sits in public; also checks her lantern every hour, hoping",
+					"Never sits in public; also checks her lantern every hour",
 					"Folds her hands in the Flame's sign when frightened",
 					"Starts to bless people out of habit, then stops halfway",
 					"Touches the dyed streak at her temple when she lies"
 				],
-				"history": "Solenne was born crying at the eleventh bell in Lowbell, a border hamlet west of Saint Loria's Gate, and the priest carried her to Aurelion that same night as a sign of the Flame. Raised in the Cathedral as the Church's living saint, her healing fire was its proof, until the night the bells fell silent and her flame went cold. She has hidden it ever since. She does not remember her mother or the village; her first memory is the Cathedral's golden ceiling. At eight she was taken to the Silent Cloisters to be tested, and the Listeners declared her flame the purest in a century; another girl tested beside her was sent away, and Solenne has never forgotten her face. Her days were made for her: dawn rites, healing audiences, processions, sleep. She healed thousands with a touch and believed each one was the Flame's love passing through her. Now she lays her hands on the sick and nothing happens, and the priests around her pretend it did.",
+				"history": "Solenne was born crying at the eleventh bell in Lowbell, a border hamlet west of Saint Loria's Gate, and the priest carried her to Aurelion that same night as a sign of the Flame. Raised in the Cathedral as the Church's living saint, her healing fire is its proof. If the bells of Aurelion ever fall silent, her flame will go cold that same night, and she will hide it. She does not remember her mother or the village; her first memory is the Cathedral's golden ceiling. At eight she was taken to the Silent Cloisters to be tested, and the Listeners declared her flame the purest in a century; another girl tested beside her was sent away, and Solenne has never forgotten her face. Her days were made for her: dawn rites, healing audiences, processions, sleep. She has healed thousands with a touch and believes each one is the Flame's love passing through her.",
 				"homeBase": "Holy City of Aurelion",
 				"start": {
 					"place": "holy-city-of-aurelion-cathedral-of-the-eternal-flame",
-					"goal": "Make the Flame answer again, and keep the faithful from learning it ever stopped.",
-					"routine": "Dawn rites, healing audiences where nothing happens now, processions through Aurelion; at night sits alone with her lantern, waiting for it to light."
+					"goal": "Be the living proof the faithful need, and never give them cause to doubt the Flame.",
+					"routine": "Dawn rites, healing audiences and processions through Aurelion; at night sits alone with her lantern."
 				},
 				"ties": [
 					{
@@ -7590,7 +7846,7 @@
 						"text": "Blesses you by name."
 					},
 					{
-						"name": "Lets you see that her lantern is cold",
+						"name": "Lets you see her alone with her lantern",
 						"needs": [
 							{
 								"meter": "trust",
@@ -7601,7 +7857,7 @@
 								"at": 15
 							}
 						],
-						"text": "Lets you see that her lantern is cold."
+						"text": "Lets you see what she and her lantern are really like when the faithful are not watching."
 					},
 					{
 						"name": "Sits down in front of you",
@@ -7665,7 +7921,7 @@
 					{
 						"id": "staged-healings",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "Her flame went cold the night of the bells. Every healing since has been staged: the priests choose the sick who are already mending, and she smiles."
+						"text": "If her flame ever goes cold, every healing after that will be staged: the priests will choose the sick who are already mending, and she will smile."
 					},
 					{
 						"id": "half-a-ribbon",
@@ -7686,7 +7942,7 @@
 					{
 						"id": "bound-like-the-bells",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "She is afraid the Flame was never in her: that her fire was something put there, the way something was put into the bells, and that it left her the same night it left them."
+						"text": "She is afraid the Flame was never in her: that her fire was something put there, the way something was put into the bells, and that whatever takes it from them will take it from her the same night."
 					},
 					{
 						"id": "to-choose",
@@ -7705,13 +7961,13 @@
 					},
 					{
 						"name": "The Cold Flame",
-						"description": "Her fire is cold, not gone; in desperate moments it flares white, drives back the dead and burns, and it costs her. If her flame returns (the route), it becomes The Flame."
+						"description": "If her flame goes cold, it is not gone; in desperate moments it flares white, drives back the dead and burns, and it costs her. If her flame returns (the route), it becomes The Flame."
 					}
 				],
 				"keepsakes": [
 					{
 						"name": "The Sacred Lantern",
-						"description": "Gold, unlit since the bells."
+						"description": "Gold; it burns only while her flame answers."
 					},
 					{
 						"name": "A Faded Ribbon",
@@ -7720,7 +7976,8 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Only once she has left Aurelion or been cast out; never while you are sworn to the Veil, unless the two Saintesses are reconciled. Befriending the other does not block her."
+				"join": "Only once she has left Aurelion or been cast out; never while you are sworn to the Veil, unless the two Saintesses are reconciled. Befriending the other does not block her.",
+				"birthday": "November 8, 585"
 			},
 			{
 				"kind": "companion",
@@ -7856,7 +8113,7 @@
 					{
 						"id": "the-ledger-attic",
 						"gate": "meter trust >= 45",
-						"text": "She carried the Nightingale's copies of the drowned ledgers herself, and knows the Vargate attic where they are hidden.",
+						"text": "She carried the Nightingale's copies of the Grey Ledger's debt books herself, and knows the Vargate attic where they are hidden.",
 						"writes_fact": "ledger-copies-located"
 					},
 					{
@@ -7893,7 +8150,13 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "For a Nightingale job beside you (she goes where her key-holder sends her), or once her chain is opened."
+				"join": "For a Nightingale job beside you (she goes where her key-holder sends her), or once her chain is opened.",
+				"birthday": "January 11, 582",
+				"gear": [
+					"short-courier-cloak",
+					"thin-gloves",
+					"soft-soled-boots"
+				]
 			},
 			{
 				"kind": "companion",
@@ -8067,7 +8330,12 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Early, when her world breaks."
+				"join": "Early, when her world breaks.",
+				"birthday": "August 2, 587",
+				"gear": [
+					"travelling-cloak",
+					"travel-riding-boots"
+				]
 			},
 			{
 				"kind": "companion",
@@ -8199,7 +8467,7 @@
 					{
 						"id": "the-ledger-under-the-dome",
 						"gate": "meter trust >= 45",
-						"text": "She knows where the drowned ledgers lie: in Atlantis's own vaults by the dome, kept as a hostage of the deep.",
+						"text": "She knows where the deep keeps what it takes: if the Grey Ledger's master books ever go down in Covenant waters, they will lie in Atlantis's own vaults by the dome, kept as a hostage of the deep.",
 						"writes_fact": "drowned-ledger-located"
 					},
 					{
@@ -8235,7 +8503,8 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Because she thinks it's fun, to watch the Throat from wherever you go, or if Atlantis exiles her."
+				"join": "Because she thinks it's fun, to watch the Throat from wherever you go, or if Atlantis exiles her.",
+				"birthday": "June 24, 575"
 			},
 			{
 				"kind": "companion",
@@ -8389,7 +8658,7 @@
 					{
 						"id": "the-root-mother",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "Her lantern-pot holds only a cutting. The root-mother, the first lily, still grows in the dark below the Dragonfang, and the tremors of the Holds' licensed shaft are cracking its cave. If it dies, she does not know what happens to her."
+						"text": "Her lantern-pot holds only a cutting. The root-mother, the first lily, still grows in the dark below the Dragonfang, and the tremors of any shaft the Holds drive through the sealed passages would crack its cave. If it dies, she does not know what happens to her."
 					},
 					{
 						"id": "born-of-the-deep",
@@ -8424,7 +8693,11 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "For a rescue, the Deepwalkers' strike, or someone she adores."
+				"join": "For a rescue, the Deepwalkers' strike, or someone she adores.",
+				"birthday": "April 6, 590",
+				"gear": [
+					"deepwalker-harness"
+				]
 			},
 			{
 				"kind": "companion",
@@ -8609,7 +8882,8 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Once the player has taken three contracts from her desk (count them), or once Bluewatch has fallen: she turns up packed and smiling and offers to come; whether she joins is the player's call."
+				"join": "Once the player has taken three contracts from her desk (count them), once Bluewatch has fallen, or when you are leaving Bluewatch for good: she turns up packed and smiling and offers to come; whether she joins is the player's call.",
+				"birthday": "September 12, 586"
 			}
 		],
 		"lore": [

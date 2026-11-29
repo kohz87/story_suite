@@ -96,8 +96,9 @@ export function checkPairing(world, game) {
 
     (world.content?.cast ?? []).forEach((person, n) => {
         if (typeof person.birthday !== 'string') return;
-        const cut = person.birthday.lastIndexOf(' ');
-        const problem = dateProblem(calendar, person.birthday.slice(0, cut), person.birthday.slice(cut + 1));
+        const dated = person.birthday.replace(/, \d+$/, '');   // (the year is no part of the calendar check)
+        const cut = dated.lastIndexOf(' ');
+        const problem = dateProblem(calendar, dated.slice(0, cut), dated.slice(cut + 1));
         if (problem) warnings.push({ code: 'PAIR_BIRTHDAY', path: `content.cast[${n}].birthday`, part: { kind: 'birthday', id: person.id ?? '' }, message: `${person.name || person.id}'s birthday "${person.birthday}": ${problem}. The birthday is dropped.` });
     });
 

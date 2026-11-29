@@ -8,6 +8,7 @@ import { pairs, plain, relationships, ties } from './cast-fields.js';
 import { behaviour, meters, stages } from './cast-ladder.js';
 import { secrets } from './cast-secrets.js';
 import { checkBirthday } from './cast-birthday.js';
+import { checkCastGear } from './cast-signature.js';
 
 // look, voice, personality and the start routine take what NPC State keeps and sends of them.
 const TEXTS = { name: 80, role: 120, species: 60, gender: 40, age: 40, apparentAge: 40, look: 800, wears: 600, voice: 600, personality: 900, history: 1200, homeBase: 80, withYou: 320, status: 200, goal: 200, join: 400 };
@@ -17,9 +18,9 @@ const LOOK_AND_WEARS = 1195;
 
 const startMax = key => (key === 'routine' ? 300 : 200);
 
-// Format 4 adds `birthday` and says where a retired format 3 field went; format 3 keeps its own list and wording.
-function oneEntry(record, say, v4) {
-    const fields = v4 ? [...WORLD_CAST_FIELDS, 'birthday'] : WORLD_CAST_FIELDS;
+// Format 4 adds `birthday` and `gear` and says where a retired format 3 field went; format 3 keeps its own list and wording.
+function oneEntry(record, say, v4, items, packId) {
+    const fields = v4 ? [...WORLD_CAST_FIELDS, 'birthday', 'gear'] : WORLD_CAST_FIELDS;
     for (const key of Object.keys(record)) if (!fields.includes(key)) say(key, `"${key}" is not a cast field${v4 && Object.hasOwn(RETIRED_CAST_FIELDS, key) ? ` (${RETIRED_CAST_FIELDS[key]})` : ` (expected ${fields.join(', ')})`}.`, 'UNKNOWN_FIELD');
     if (!CAST_KINDS.includes(record.kind)) say('kind', `kind must be "companion" or "figure".`);
     if (typeof record.id !== 'string' || !SLUG.test(record.id)) say('id', 'id must be a lower-case slug like "sir-lothar".');
@@ -55,6 +56,7 @@ function oneEntry(record, say, v4) {
         }
     }
     if (v4 && record.birthday !== undefined) { const birthday = checkBirthday(record.birthday, say); if (birthday) out.birthday = birthday; }
+    if (v4 && record.gear !== undefined) { const gear = checkCastGear(record.gear, items, packId, say); if (gear) out.gear = gear; }
     if (record.level !== undefined) { if (Number.isInteger(record.level) && record.level >= 1 && record.level <= 99) out.level = record.level; else say('level', 'level must be a whole number from 1 to 99.'); }
     for (const flag of ['protected', 'canDieUnmet']) if (record[flag] !== undefined) { if (typeof record[flag] === 'boolean') out[flag] = record[flag]; else say(flag, `${flag} must be true or false.`); }
     if (record.portrait !== undefined) { if (typeof record.portrait === 'string' && PORTRAIT_NAME.test(record.portrait)) out.portrait = record.portrait; else say('portrait', 'portrait must be the name of an image file beside the pack, like "lothar.webp".'); }
@@ -65,8 +67,8 @@ function oneEntry(record, say, v4) {
     return out;
 }
 
-/** The kept entries of `content.cast` for a world pack (every entry has a `kind`). A bad entry is `warn`ed and left out alone. */
-export function checkWorldCast(list, packId, add, warn, v4 = false) {
+/** The kept entries of `content.cast` for a world pack (every entry has a `kind`; `items`: the pack's own, which `gear` names). A bad entry is `warn`ed and left out alone. */
+export function checkWorldCast(list, packId, add, warn, v4 = false, items = []) {
     if (!Array.isArray(list)) { add('BAD_CONTENT', 'content.cast', 'content.cast must be a list of people.'); return []; }
     const out = [];
     const ids = new Set();
@@ -77,7 +79,7 @@ export function checkWorldCast(list, packId, add, warn, v4 = false) {
         const who = typeof record.name === 'string' && record.name.trim() ? `Cast "${oneLine(record.name, 80)}"` : typeof record.id === 'string' ? `Cast "${record.id}"` : path;
         let good = true;
         const say = (field, message, code = 'BAD_RECORD') => { good = false; warn(code, `${path}.${field}`, `${who} was refused, the rest of the cast still loads: ${message}`); };
-        const entry = oneEntry(record, say, v4);
+        const entry = oneEntry(record, say, v4, items, packId);
         if (good && ids.has(entry.id)) say('id', `the id "${entry.id}" is already another person's.`, 'DUPLICATE');
         if (good) for (const each of [entry.name, ...(entry.aliases ?? [])]) if (names.has(foldKey(each)) && names.get(foldKey(each)) !== entry.id) say('name', `"${each}" is already a name or alias of another person.`, 'DUPLICATE');
         if (!good) return;
