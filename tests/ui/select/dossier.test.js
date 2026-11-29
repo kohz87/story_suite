@@ -118,6 +118,19 @@ describe('selectDossier', () => {
     assert.equal('moodBars' in selectDossier({ ...ALL, moodTile: { ...tile, rows: [{ key: 'v', value: 5 }, tile.rows[1], tile.rows[2]] } }), false);
   });
 
+  it('an opened note shows its text, and its title only when it has one of its own (28 Nov: an untitled pack note read "A hidden note")', () => {
+    const cast = { ...CAST, opened: [
+      { id: 's1', title: 'A hidden note', rule: 'with the story', text: 'Opened · with the story', body: 'She is the seventh child.', untitled: true },
+      { id: 's4', title: 'Her past', rule: 'Trust 15', text: 'Opened · Trust 15', body: 'Raised by the guild.' },
+    ] };
+    const vm = selectDossier({ ...ALL, cast });
+    assert.deepEqual(checkShape(vm, DOSSIER_SHAPE), []);
+    assert.deepEqual(vm.secrets.items.filter(item => item.open), [
+      { open: true, title: null, rule: 'Opened · with the story', text: 'She is the seventh child.' },
+      { open: true, title: 'Her past', rule: 'Opened · Trust 15', text: 'Raised by the guild.' },
+    ]);
+  });
+
   it('parses ties, past, secrets and the profile with merged habits', () => {
     const vm = selectDossier(ALL);
     assert.deepEqual(vm.ties, [{ personId: null, name: 'Torka', line: 'childhood friend · Tem to her' }, { personId: null, name: 'The Harbour Master', line: '' }]);

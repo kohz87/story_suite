@@ -4,6 +4,7 @@ import { purseCard } from './purse-load.js';
 import { assetsCard } from './assets.js';
 import { itemsCard } from './item-grid.js';
 import { itemSheet } from './item-sheet.js';
+import { pileSheet } from './pile-sheet.js';
 import { itemAddForm } from './item-add.js';
 import { lootCard } from './loot-card.js';
 
@@ -13,6 +14,8 @@ export function bagTab(bag = {}, ctx = {}) {
   const full = {
     ...sheetCtx,
     onItem: item => ctx.openSheet?.(itemSheet(item, sheetCtx), item.name),
+    // A tile of several piles (same-named things with different notes): the list of piles, each opening its own item sheet.
+    onPile: piles => ctx.openSheet?.(pileSheet(piles, { ...sheetCtx, onItem: item => full.onItem(item) }), piles[0].name),
     // + Add: the form in a sheet; the engine takes it as the reader's own item (inventory.add) and the sheet closes. After the starting kit a stat pick the add
     // cannot carry goes to the new piece as the repoint edit (inventory.edit { stack, stats }), and Carries as inventory.carry; a refusal of either keeps the
     // sheet open and says the piece was added.

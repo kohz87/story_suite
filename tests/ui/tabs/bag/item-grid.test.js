@@ -89,3 +89,26 @@ test('memberName uses ctx.members, then the capitalised id, then empty', () => {
   assert.equal(memberName(null), '');
   assert.equal(KIND_LABEL.material, 'Materials');
 });
+
+test('stacks that share a pile key are one tile with their count summed; it opens the pile list, and a row there opens that pile (29 Nov)', async () => {
+  installFakeDom();
+  const { pileSheet } = await import('../../../../ui/tabs/bag/pile-sheet.js');
+  const bag = bagFixture();
+  const meat = (stack, qty, desc) => ({ ...bag.items.find(i => !i.wornBy && i.kind === 'goods'), stack, name: 'Wolf-Meat', qty, desc, pile: 'goods|wolf-meat|party|' });
+  const items = [...bag.items, meat('m1', 2, 'two lean haunches'), meat('m2', 2, 'two more haunches')];
+  const got = [];
+  const card = itemsCard({ ...bag, items }, { ...makeCtx(), onPile: piles => got.push(piles.map(p => p.stack)), onItem: it => got.push(it.stack) });
+  const tile = rows(card).filter(r => r.querySelector('.n').textContent === 'Wolf-Meat');
+  assert.equal(tile.length, 1);
+  assert.equal(tile[0].dataset.piles, '2');
+  assert.equal(tile[0].querySelector('.q').textContent, '×4');
+  tile[0].click();
+  assert.deepEqual(got, [['m1', 'm2']]);
+  const opened = [];
+  const sheet = pileSheet(items.slice(-2), { onItem: it => opened.push(it.stack) });
+  const piles = sheet.querySelectorAll('.pile');
+  assert.deepEqual(piles.map(p => p.textContent), ['×2two lean haunches›', '×2two more haunches›']);
+  piles[1].click();
+  assert.deepEqual(opened, ['m2']);
+  assert.match(sheet.textContent, /×4/);
+});

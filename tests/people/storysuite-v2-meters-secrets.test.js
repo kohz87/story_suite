@@ -11,11 +11,13 @@ import { EVENT, EVENT_SECRET, HIDDEN, KNOWN, SECRET, SECRET_TWO, eventNote, fake
 test('secrets: unlocked at the threshold with a receipt; locked ones are sent only as hidden while present; kept unlocked after', async () => {
     const h = await host();
     // Where a locked note's text may never be: the static part, the state, the queries and the dossier. It IS in the tail (hidden wording).
-    const leaks = () => {
+    // `opened`: ids of opened notes, whose text npc.cast carries as that opened row's `body` (the dossier's Secrets part) and nowhere else.
+    const leaks = ({ opened = [] } = {}) => {
         const statics = h.def.context.static();
         const state = JSON.stringify(withoutDossiers(h.store.head()));   // (the stored dossiers hold their notes since P2; the meters must not)
         const dossier = JSON.stringify(h.runQuery('npc.dossier', { name: 'Mira' }));
-        const all = JSON.stringify(h.runQuery('npc.meters', {})) + JSON.stringify(h.runQuery('npc.cast'));
+        const cast = (h.runQuery('npc.cast') ?? []).map(entry => ({ ...entry, opened: (entry.opened ?? []).map(({ body, ...row }) => (opened.includes(row.id) ? row : { ...row, body })) }));
+        const all = JSON.stringify(h.runQuery('npc.meters', {})) + JSON.stringify(cast);
         return [statics, state, dossier, all].some(text => text.includes(SECRET) || text.includes(SECRET_TWO));
     };
     // (lean) Two or more locked notes: the wording once, on the nearest note; each note then reads "Mira (hidden): text".
@@ -47,7 +49,8 @@ test('secrets: unlocked at the threshold with a receipt; locked ones are sent on
     const opened = h.def.context.tail(h.view());
     assert.deepEqual(plain(opened.lines).filter(line => line.includes(SECRET)), [`Mira, known to the player now; may come out: ${SECRET}`]);
     assert.deepEqual(noCue(opened.optional), [hidden(SECRET_TWO, true)], 'the other note is still locked: hidden wording');
-    assert.equal(leaks(), false);
+    assert.equal(leaks({ opened: [id] }), false, 'the opened note only as its npc.cast row\'s body; the locked one nowhere');
+    assert.deepEqual(h.runQuery('npc.cast').flatMap(entry => entry.opened ?? []).map(row => [row.id, row.body]), [[id, SECRET]]);
     // Not present: not told, locked or opened.
     h.delta.records.npc_mira.present = false;
     const away = JSON.stringify(h.def.context.tail(h.view()));

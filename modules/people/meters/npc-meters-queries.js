@@ -32,6 +32,8 @@ export function createNpcQueries({
         });
     };
     // The dead whose own hidden note has been opened, with those notes' rows alone: what their dossier still shows (the cast list leaves the dead out).
+    // An opened note's row on the cast: id, title, the line of what opened it, and its text (body) with `untitled` when it has no title of its own.
+    const openedRow = ({ id, title, text, body, untitled }) => ({ id, title, text, ...(body ? { body } : {}), ...(untitled ? { untitled: true } : {}) });
     const departedNotes = (state, npcs, defs, owners) => {
         const people = state?.domains?.people;
         return (Array.isArray(people?.order) ? people.order : []).map(id => people.npcs?.[id]).filter(person => isObject(person) && isTerminalNpcDeath(person)).flatMap(person => {
@@ -39,7 +41,7 @@ export function createNpcQueries({
             if (!record?.unlocked?.length) return [];
             const notes = notesView(record, defs, { name: person.id, labels: [person.id], gone: true });
             if (!notes.opened.length) return [];
-            return [{ key: person.id, name: person.name, locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })), opened: notes.opened.map(({ id, title, text }) => ({ id, title, text })) }];
+            return [{ key: person.id, name: person.name, locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })), opened: notes.opened.map(openedRow) }];
         });
     };
     const entryView = (key, record, defs, rungs) => ({
@@ -125,12 +127,20 @@ export function createNpcQueries({
                 const def = byId.get(rule.meter);
                 const reached = Boolean(meter) && Boolean(def) && isObject(record.meters) && thresholdReached(meterValue(record, def), rule.at);
                 const how = reached ? meter : event || gated ? 'with the story' : 'by you';
-                opened.push({ id: rule.id, title, rule: how, text: `Opened · ${how}` });
+                // (`untitled`: the title above is the fallback; its text, `body`, is asked for below)
+                opened.push({ id: rule.id, title, rule: how, text: `Opened · ${how}`, untitled: !clean(rule.title, SECRET_TITLE_MAX) });
                 continue;
             }
             if (asked.gone && meter && !event) continue;   // (no meter opens a note of the dead: nothing to promise)
             const opens = meter && event && !asked.gone ? `Opens at ${meter} or with the story` : meter && !asked.gone ? `Opens at ${meter}` : gated ? 'Opens when the story earns it' : 'Opens with the story';
             locked.push({ id: rule.id, ...(meter && !asked.gone ? { meter: rule.meter, at: rule.at } : {}), event, opens, text: `Hidden note · ${opens[0].toLocaleLowerCase()}${opens.slice(1)}` });
+        }
+        // An opened note's text, for the dossier's Secrets part (the player has heard it): the host's secretTexts hook, which gives opened notes only
+        // (the rules above never carry a note's text); none for a locked one.
+        if (opened.length) {
+            const given = call(hooks.secretTexts, [], asked.name, opened.map(note => note.id));
+            const texts = new Map((Array.isArray(given) ? given : []).filter(row => isObject(row) && typeof row.text === 'string').map(row => [row.id, row.text]));
+            for (const note of opened) note.body = texts.get(note.id) ?? '';
         }
         return { locked, opened };
     }
@@ -238,7 +248,7 @@ export function createNpcQueries({
                         ...(featureOn(FEATURE_NOTES) ? { notesOn: true } : {}),
                         ...(featureOn(FEATURE_NOTES) && NOTE_FIELDS.some(field => record[field]) ? { notes: dossierNotes(record) } : {}),
                         locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })),
-                        opened: notes.opened.map(({ id, title, text }) => ({ id, title, text })),
+                        opened: notes.opened.map(openedRow),
                     };
                 })
                 .sort((a, b) => Number(b.present) - Number(a.present) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

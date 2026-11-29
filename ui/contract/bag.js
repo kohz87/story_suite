@@ -40,6 +40,8 @@ const ITEM = {
   // What the item adds to carrying (gear on): the Edit form's Carries, read-only with the engine's reason `carryWhy` ('' when the reader may set it).
   carry: { $optional: T.NUMBER },
   carryWhy: { $optional: T.STRING },
+  // Same-named unworn non-gear stacks share a pile key: the grid shows them as one tile that opens a list of the piles.
+  pile: { $optional: T.STRING },
   // It can be carried as a bag (Carry as bag…), and it is someone's bag now.
   bagLike: { $optional: T.BOOLEAN },
   isBag: { $optional: T.BOOLEAN },

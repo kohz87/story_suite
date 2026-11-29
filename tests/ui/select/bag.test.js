@@ -87,6 +87,22 @@ describe('selectBag', () => {
     assert.deepEqual([made.items.find(i => i.stack === 'dg').bonus, made.items.find(i => i.stack === 'hd').bonus], ['+1 STR +1 DEX', '']);
   });
 
+  it('an item\'s note is its description on the sheet (28 Nov: it showed only under Edit); none gives null', () => {
+    const made = selectBag({ ...BASE, items: [row({ stack: 'n1', note: '  A worn brass compass. ' }), row({ stack: 'n2', note: '   ' })] });
+    assert.deepEqual(made.items.map(i => i.desc), ['A worn brass compass.', null]);
+  });
+
+  it('same-named unworn non-gear stacks share a pile key and count once on the chips; gear and other owners do not (29 Nov)', () => {
+    const made = selectBag({ ...BASE, items: [row({ stack: 'm1', name: 'Wolf-Meat', note: 'lean' }), row({ stack: 'm2', name: 'Wolf-Meat', note: 'fat' }), row({ stack: 'm3', name: 'Wolf-Meat', owner: 'torka' }), row({ stack: 'r1', name: 'Rope' })] });
+    const pile = stack => made.items.find(i => i.stack === stack).pile;
+    assert.equal(pile('m1'), pile('m2'));
+    assert.notEqual(pile('m1'), pile('m3'));
+    assert.equal(made.filters.find(f => f.key === 'all').count, 3);
+    assert.equal(made.filters.find(f => f.key === 'goods').count, 3);
+    const gear = selectBag({ ...BASE, items: [row({ stack: 'g1', name: 'Dagger', kind: 'equipment', slot: 'weapon' })] });
+    assert.equal(gear.items[0].pile, undefined);
+  });
+
   it('returns weight, desc, isNew, soak as null (gaps) and the purse split as null', () => {
     assert.deepEqual([vm.items[0].weight, vm.items[0].desc, vm.items[0].isNew, vm.items[0].soak], [null, null, null, null]);
     assert.equal(vm.purse.coins, null);

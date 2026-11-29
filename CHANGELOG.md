@@ -2,6 +2,24 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## 0.1.8 — 29 Nov 2026
+
+- Bag: things with the same name show as one tile with their total, even when the story described each batch differently; tap it to see each batch.
+- Bag: an item's note shows under its name on the item sheet again, without opening Edit.
+- Dossier: an opened secret now shows what it says, not only "A hidden note".
+- Text RPG: a companion now joins at the level NPC State or the world pack already gives them, not whatever number the narrator writes.
+- Time: the narrator is told to give the hour when a reply skips to the next day, so an early wake no longer jumps to 9 am.
+- Party: the gear sheet's Change button no longer sits right against the stats it changes.
+- Text RPG: with Gear on, a hit that wounds now also scuffs or tears worn gear: the piece the blow names, else your body armour, else your shield (companions: their own).
+- Arsveil 0.1.1: two companions' visible looks no longer give away what their secrets hold.
+- NPC State: hidden notes written for someone already on file no longer go to a newcomer who shares their nickname.
+- Cast: when you first meet someone, the narrator now gets their whole look and what they wear, not a short cut of the look.
+- Cast: the world's people nearby are told with their whole look, so a narrator bringing one in doesn't invent it; someone at the very spot gets their clothes too.
+- World pulse: a schedule shift that happens out of sight is no longer told to the narrator, so replies stop cutting away to show it.
+- Text RPG: the New character window now says what could not be added and offers Done, instead of leaving a greyed-out Create.
+- Pre-roll checks stand aside while the Text RPG rolls its own dice: no wasted model call and no 2.5 s timeout notice on every message.
+- Text RPG: XP now counts the foe you rolled against first, then foes already standing, before any that only just appeared, so a boss kill no longer counts as a rat.
+
 ## 0.1.7 — 27 Nov 2026
 
 - Packs: the rules pack Ersveil and Arsveil share is now called "Frontier rules" (1.2.1); nothing in it changed. Installing a world no longer lists facts that only make events likelier as "Ignored".

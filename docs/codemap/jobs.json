@@ -1,4 +1,5 @@
 {
+  "ui/tabs/bag/pile-sheet.js": "Builds the sheet of an item the Bag shows as one tile though it is kept as several piles: the total and a row per pile that opens its own item sheet.",
   "tests/modules/inventory/mount-riders.test.js": "Tests that mounts naming party members travel with the party, the carry limit's old reading on Re-read, the roll guard and the mount grammar.",
   "modules/inventory/gear/carry-parts/party-names.js": "Gives the names a mount's `where` can call the party by: the current members and, for display, the reader's persona.",
   "modules/inventory/gear/carry-parts/mount-travel.js": "Decides whether a mount row travels with the party, from its `where`, the party's place and the party's names.",
@@ -969,6 +970,11 @@
   "examples/text-rpg/tests/paid-once.test.js": "Pins that a spend and a try of one skill pay its cost once in either order, two tries each pay, replay matches live, and the XP grammar text.",
   "examples/text-rpg/tests/practice.test.js": "Tests practice for every use: `~ spend` +5, the threat scale, once a reply, a roll winning over a spend.",
   "examples/text-rpg/tests/rolls.test.js": "Tests the reasons a roll was raised, the dice note's floor reasons, and the cards under a reply read from its own receipts.",
+  "examples/text-rpg/src/module-parts/aimed.js": "The order an `+ xp` with no group counts foes down: aimed at by the reply's tries, then older groups, then ones it declared; and whether the reply is under that rule.",
+  "examples/text-rpg/src/module-parts/known-level.js": "Finds the level the world already gives a joining companion (NPC State dossier, else world pack cast entry, by name or alias), under rule mark companionKnownLevel.",
+  "examples/text-rpg/src/module-parts/hit-wear.js": "Wears one worn piece when a try's hit wounds: picks the piece the hit names, else body armour or shield, once a reply, under rule mark `hitWear`.",
+  "examples/text-rpg/tests/hit-wear.test.js": "Tests the wear of a wounding hit: the piece chosen, scuff or tear, the narrator's own wear line winning in either order, companions, unmarked old replies and replay.",
+  "examples/text-rpg/tests/xp-aimed.test.js": "Tests the counting order of `+ xp` through the host: the aimed foe, older before new, same-reply kills, `group:` lines, and replies stored before the rule.",
   "examples/text-rpg/tests/xp-foes.test.js": "Tests the `foes: N` label of `+ xp`: each foe counts, bad counts are one, the guard, rate and cap apply after, the card says the count, rebuild equals live.",
   "examples/text-rpg/src/rules/edge.js": "Reads a `| edge: +1 (reason)` label: how far the narrator moves a roll's difficulty (at most 2 either way), and that an edge with no reason is ignored.",
   "examples/text-rpg/src/rules/floor.js": "The lowest difficulty a roll's own state allows (a crowd, a drained body, live conditions), and raising an index to it.",
