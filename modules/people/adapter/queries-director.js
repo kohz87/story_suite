@@ -146,8 +146,8 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
     // The dates a pack person's age is counted from now ({ worldStart, today }), or null when not hosted.
     const ageDates = () => (session.hosted && typeof session.sdkRef?.query === 'function' ? castAgeDates((query, args) => session.sdkRef.query(query, args)) : null);
     // A jump of the story clock across reply `head`, at least the While away recap's length: { from, to } minutes after the reply before it and
-    // after it, Story Director's calendar and the stored dossiers, as of `head`, of the people known before that reply; null without such a jump,
-    // or when either time has no date yet (`fromDefault`).
+    // after it, Story Director's calendar, the stored dossiers, as of `head`, of the people known before that reply, and {{user}}'s ages `you`
+    // ({ was, now }, each null while the story kept no birth date); null without such a jump, or when either time has no date yet (`fromDefault`).
     function timeJump(head) {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function' || !Number.isInteger(head) || head < 1) return null;
         try {
@@ -159,7 +159,9 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             if (![from, to, minimum].every(Number.isSafeInteger) || to - from < minimum || !calendar) return null;
             const known = ask('people.list', { asOf: head - 1 });
             const people = (Array.isArray(known) ? known : []).map(row => ask('people.dossier', { id: row.id, asOf: head })).filter(Boolean);
-            return { from, to, calendar, people };
+            // (`was` is read before that reply too: an age it states first has no earlier one to grow from)
+            const age = (asOf, minutes) => { try { return ask('scene.age', { asOf, minutes })?.age ?? null; } catch { return null; } };
+            return { from, to, calendar, people, you: { was: age(head - 1, from), now: age(head, to) } };
         } catch {
             return null;
         }

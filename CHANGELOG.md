@@ -14,6 +14,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Text RPG: time skipped while hunting or working now pays a little XP, less as the prey falls behind your level, and shows on the reply card.
 - NPC State: ages now move with the story clock, also for people with no birth year; a world pack's ages count from the world's start date.
 - NPC State: after a time jump, the narrator is told who grew into a new life stage, such as a child now a teen (human ageing only).
+- NPC State: after a time jump, the narrator is also told when your own character grew into a new life stage, if the story had stated your age before the jump.
 - NPC State: ages now follow the story clock when a game's calendar has January to December without leap years.
 - NPC State: a story line can correct a counted age, and a birthday it gives in month names is read; one it cannot read is reported as not used.
 

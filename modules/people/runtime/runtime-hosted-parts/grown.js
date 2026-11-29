@@ -15,11 +15,10 @@ export function createGrownHosted({ headIndex, adapterMeters }) {
         const calendar = getActiveCalendarConfig();
         const date = minutes => storyClockDate({ minutes, calendar: jump.calendar }, calendar);
         const [from, to] = [date(jump.from), date(jump.to)];
-        if (!from || !to) return '';
-        // (a dossier stored with an age and no year gets one as of before the jump, as a load does)
-        const people = jump.people.map(npc => normalizeNpcBirthday(npc, calendar, from));
+        // (a dossier stored with an age and no year gets one as of before the jump, as a load does; without both dates only {{user}} is told)
+        const people = from && to ? jump.people.map(npc => normalizeNpcBirthday(npc, calendar, from)) : [];
         const shared = namesakes(people);
-        return grownSinceLine(people, { from, to, calendar, nameOf: npc => shared.shown(npc.id) ?? npc.name });
+        return grownSinceLine(people, { from, to, calendar, nameOf: npc => shared.shown(npc.id) ?? npc.name, you: jump.you });
     }
     return { grownSinceNote };
 }

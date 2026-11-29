@@ -645,7 +645,8 @@ These settle questions agents raised; the host changes they need are made at int
     first reply is deleted), another one is a Problem, and with no date yet
     nothing is kept (a Problem). To correct it, edit that reply's line and Re-read it. The tail line leads with `age 13` (worked out from
     the clock each time) and says `body …`. Query **`scene.age`** `({ minutes? })` → `{ born, age, stage }` (child under 13, young teen 13-15,
-    teen 16-17, adult from 18, elder from 60) or null (no stated age, no date, or a date before the birth). The two clauses end the `~ you`
+    teen 16-17, adult from 18, elder from 60) or null (no stated age, no date, or a date before the birth). After a time jump, NPC State's
+    `GROWN SINCE LAST SEEN:` line names `You` first when this age crossed a stage (only with an age kept before the jump reply). The two clauses end the `~ you`
     grammar line in chats whose first reply has the mark.
 127. **Text size** (Settings → Look, after Font): Normal, 110% or 120% (host setting `textSize`, stored as `'100'`, `'110'`, `'120'`;
     default Normal). It makes Story Suite's own text bigger: the Game view's content, the cards under replies, Story Suite's dialogs
