@@ -76,7 +76,7 @@ test('a pack age is as of the world\'s start, not the meeting', () => {
     const born = made({ age: '18', birthday: '04 5' }, { worldStart: at(611, 10, 1), today: at(611, 10, 2) });
     assert.equal(born.age, '18');
     const early = made({ age: '18' }, { worldStart: at(611, 10, 1), today: at(500, 1, 1) });
-    assert.deepEqual([early.age, early.birthDate.year], ['18', 481], 'a clock before the start: counted from today (their September birthday is still to come that year)');
+    assert.deepEqual([early.age, early.birthDate.year], ['18', 593], 'a clock before the start (a prologue): still counted from the start; before the birth the written age is left as it is');
     const looks = made({ age: '', apparentAge: 'in her thirties', species: 'human' });
     assert.deepEqual([looks.birthDateYearSource, looks.age ?? ''], ['apparent', ''], 'only a look: a rough year from the start');
     assert.ok(looks.birthDate.year >= 571 && looks.birthDate.year <= 581, String(looks.birthDate.year));

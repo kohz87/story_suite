@@ -5,13 +5,13 @@ import { normalizeAgeFields } from '../../core/core-identity-parts/age-fields.js
 import { deriveAgeFromBirthDate, getActiveCalendarConfig } from '../../calendar/calendar.js';
 
 /**
- * `npc` (a dossier just filled from a pack entry) with its birth year counted from `worldStart`, or from `today` when no start is known or today is
- * before it; its exact age is the age on `today`. Unchanged without either date.
+ * `npc` (a dossier just filled from a pack entry) with its birth year counted from `worldStart`, or from `today` when no start is known (a prologue
+ * chat, whose today is before the start, still counts from the start); its exact age is the age on `today`, left as written when that is before
+ * the birth. Unchanged without either date.
  */
 export function anchorCastAge(npc, { worldStart = null, today = null } = {}) {
     const config = getActiveCalendarConfig();
-    const started = worldStart && (!today || deriveAgeFromBirthDate(worldStart, today, config) !== null);
-    const from = started ? worldStart : today;
+    const from = worldStart || today;
     if (!from) return npc;
     // (the entry's words, read as the stored record will read them: "mid-30s" is a look, "18 years old" an age)
     const anchored = anchorRecordedAge({ ...npc, ...normalizeAgeFields(npc) }, config, from, { keepDay: true });
@@ -19,6 +19,6 @@ export function anchorCastAge(npc, { worldStart = null, today = null } = {}) {
     const next = { ...npc };
     for (const field of ['birthDate', 'birthDateSource', 'birthDatePrecision', 'birthDateYearSource', 'birthDateCalendarFingerprint', 'birthDateDisplay']) next[field] = anchored[field];
     next.birthDateReason = anchored.birthDateReason ?? '';
-    if (age !== null && /^\d{1,3}$/.test(anchored.age)) next.age = String(age);
+    if (Number.isInteger(age) && age >= 0 && /^\d{1,3}$/.test(anchored.age)) next.age = String(age);
     return next;
 }
