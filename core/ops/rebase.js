@@ -7,6 +7,7 @@ import { clone, equal, isPlainObject } from './json.js';
 import { apply } from './apply.js';
 import { anchoredMove, isAnchored } from './anchored.js';
 import { remakeHolders } from './holders.js';
+import { conditionsHold } from './conditions.js';
 
 // ---------- per-reply scratch ----------
 //
@@ -142,6 +143,8 @@ const UNIQUE_BEFORE_MARK = '/domains/scene/present';
  * And (rule h) an anchored set (`period`, `roll`, maybe `to`: commands/transact.js `ctx.anchored`) lands where its offset in whole
  * periods from `was` puts it on the value now there (ops/anchored.js). And (rule i, replayed, with `holders`: a domain name → its
  * `holders` map, or null) a write under a keyed holder's entry that is not there finds the entry remade (ops/holders.js).
+ * And (rule k, replayed) a block with a condition (ctx.whileSame, ./conditions.js) that no longer holds is passed over whole: only its
+ * `/meta/rev` is kept, and the result says `lapsed: true`.
  * Ops are not changed in place.
  */
 export function rebaseOps(state, ops, { scratch = null, replayed = false, seed = null, holders = null, receipts = [] } = {}) {
@@ -150,6 +153,8 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
     if (seeded.length) state = apply(state, seeded);
     const remade = replayed && typeof holders === 'function' ? remakeHolders(state, ops, holders, receipts) : { made: [], ops };
     if (remade.made.length) state = apply(state, remade.made);
+    // Rule (k): asked once, before any of the block's ops (and after rule (i), whose remade entry it may be about); nothing is put there for a block that lapses.
+    if (replayed && !conditionsHold(state, ops)) return { ops: ops.filter(op => op?.path === '/meta/rev'), rebased: new Set(), lapsed: true };
     const rebased = new Set();
     const moved = path => {
         const keys = parsePath(path);

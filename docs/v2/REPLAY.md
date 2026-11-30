@@ -329,6 +329,9 @@ reply's source, a receipt that kept another guard) is **not** healed: it stays e
   reconcile writes all of its records or none: if a later legacy change no longer applies, that call throws and writes
   nothing, which also means the steps after the change are **not** planned again then (the turn reports it as a Problem
   and they stay as they were, possibly out of date, until a later change lets the walk through).
+* A block with a condition (`while`, SPEC §2.2 rule k; no guard and no `replan` needed) that no longer holds on the state at its place
+  is taken out by the same walk: its changes and its receipt go (counted in `removed`). A replay with no Re-read or reconcile passes it
+  over and leaves it stored.
 * A guard whose predicate has `whileHolds: true` (and `events.decision`) keeps its block as stored while the guard holds: it is planned again only when it fails (the prologue's world steps, `world.start`).
 * The step is asked again with what its **span** saved (`info.replan`: `type`, `payload`, `seed`); the receipt is only
   what was shown. Only an owner that answers **`NO_LONGER_DONE`** (`ctx.fail('NO_LONGER_DONE', …)`, exported as
@@ -494,23 +497,40 @@ finds this dossier and makes no second one. Nobody is remade when another stored
 
 **The refill** (`modules/people/meters/npc-lines-parts/cast-refill.js`). A remade pack person is known by a `castFrom` with no `met`.
 The first captured reply (new, or Re-read) that has them met or in its scene, or whose own line applied to them, runs an `npc.refill`
-step after its lines: a live command, stored on that reply, so replay reads only its ops. It takes from the first meeting's record
-(`applyCastEntry`) the fields that are empty and not locked by the reader, completes `castFrom`, and gives the pack's starting
+step after its lines: a live command, stored on that reply, so replay reads only its ops. The whole step, its meters too, is for a
+waiting person only (`ctx.whileSame` on their `castFrom` and `lifeState`, SPEC §2.2 rule k): when an edited Re-read of an earlier
+reply fills them first, or lets them die, the later fill is passed over whole and that Re-read takes it out, receipt and all. It does
+not come back if the earlier reply is read again without those lines; the next captured reply that sees them fills them. It takes from the first meeting's record
+(`applyCastEntry`) the fields that are empty, never written and not locked by the reader (written: the dossier has a change stamp for
+the field, `fieldChangeMessages`, which a value the story cleared has too; while a person waits, `people.fields` stamps every field it
+writes, so a clear of an empty field counts; a stored birthday stands for the birth date), completes `castFrom`, and gives the pack's starting
 numbers to meters that never moved. Without the pack's entry nothing is sent. The portrait comes by the cast portrait path. The step's
 receipt starts "Name: …", so it names the person for the maker above, as a story line does. Limits: a reply with no change lines
 runs no step, and neither does a chat with change lines off and nothing captured; a meter that moved away and back to exactly its
 remade number, with no kept event of it, reads as never moved; when the filling reply is deleted after a later line added to a list
-(abilities, keepsakes), the list holds only that addition, and since it is not empty the pack's rows are not filled again; the other way round, when a later line removed a list's only row and
-the filling reply is then deleted, the list is empty, so the next fill brings the removed row back. No rule mark: every other writer of
-`castFrom` has written `met` since the first one, so only a dossier remade under rule `j` can be waiting.
+(abilities, keepsakes), the list holds only that addition, and since it is not empty the pack's rows are not filled again; a list a
+later line changed, emptied included, has its stamp and is left as it is. The reader's own editor writes leave no stamp unless a line
+or scan stamped the field before, and a meter the reader set back to its remade number reads as never moved. No rule mark: every other writer of
+`castFrom` has written `met` since the first one, so only a dossier remade under rule `j` can be waiting. The condition does not look
+at single fields: if the pack's entry is gone when an earlier reply is Re-read (so that Re-read fills nothing) and the Re-read now
+writes a field or meter that a later fill also stored, the later fill still applies over it.
 
 **The meter record** (`modules/people/domain/bond-holder.js`) is what a first change makes, read from the dossier (remade first when
 it is gone too, `after`): the dossier's name, its relationship numbers as the built-in meters, empty stages, ladder and milestones.
+It also has an empty reply window
+(`turn: { from: {} }`), so a later reply's writes under `turn` land in a whole one. One definition of a sound window
+(`meters/npc-meters-config-parts/reply-window.js`) serves this maker, the people validator and the meters' own check, which every live
+meter command runs on the whole slice: `reply`, `at`, `from` and `story` are each checked only when there. A missing `from` is read as
+empty and the next move fills it. It must stay allowed: the released rule `i` could keep only the parts a later reply had changed,
+in a replayed record and so in a saved checkpoint, and the same can still happen to a record that is there when the reply that opened
+its window is deleted.
 NPC State's own count of a reply (`npc.tick`) writes under every person's record in one block: with no dossier to remake one from,
 its writes for that person are passed over and everyone else's count stands.
 
 Limits as built:
-
+- A remade person gets `castFrom` whenever exactly one person of the chat's cast has the name, also when the dossier that was lost had
+  none (a `+ npc` made while the pack's entry was unavailable). A later refill then gives that person the pack's profile. Open: at the
+  block that remakes them, nothing in the state or the block's receipts tells the two apart after the usual first-meeting delete.
 - **Replay does not remake a pack person's profile** (role, look, voice, history, abilities, secrets, level, stage ladder, starting
   meters; only what later replies wrote is there). The pack's entry is not saved in the chat, and a replay never reads the installed
   packs: updating or switching off a pack would then change what a reload shows. With no cast in the chat before the block (it was
@@ -524,7 +544,7 @@ Limits as built:
 - A Re-read of a later reply tells it again on the state after the delete, as a Re-read after any middle delete does: a first line
   there for a generated person is refused ("has no record yet"), since nobody is remade for a live command.
 
-The replay rules the host applies are named in the registry's `rulesSignature()` (`rules:j` since dossiers are keyed holders, `rules:i` since keyed holders, `rules:h` for the anchored-set rule; it only keys in-memory answers, which a reload empties, so it matters to a running store, not to a chat file), which is part of the replay
+The replay rules the host applies are named in the registry's `rulesSignature()` (`rules:k` since conditional blocks, `rules:j` since dossiers are keyed holders, `rules:i` since keyed holders, `rules:h` for the anchored-set rule; it only keys in-memory answers, which a reload empties, so it matters to a running store, not to a chat file), which is part of the replay
 environment the store keys its kept answers and prefix memos on: a state kept under an older rule is not reused. Checkpoints saved in a
 chat file are keyed on their prefix hash only (above); one saved under the older rule stays valid until the next reply or rebuild
 rewrites it, which is accepted. Under rule `j` this means a chat that lost a person before the rule, and saved a checkpoint

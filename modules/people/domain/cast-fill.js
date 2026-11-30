@@ -1,5 +1,5 @@
 // `people.fill { id, fields }`: the pack's profile for a person replay remade without it (NPC State's `npc.refill` step, meters/npc-lines-parts/cast-refill.js),
-// stored on that reply. Only a module's own command may send it, only for a dossier still waiting for it, and only into fields that are empty.
+// stored on that reply. Only a module's own command may send it, only for a dossier still waiting for it, and only into fields that are empty and never written.
 import { fillsOnlyEmpty, isRemadeCast } from '../dossier/cast-dossier-parts/refill.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);

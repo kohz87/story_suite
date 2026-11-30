@@ -89,6 +89,8 @@ export function createTransact({ store, registry, resolve, internal, internalMes
             if (changes.length) touched.push(name);
             ops.push(...changes);
         }
+        // The command's conditions (ctx.whileSame, rule k) go on its first change: replay asks them for the whole block.
+        if (tx.whileSame.size && ops.length) ops[0] = { ...ops[0], while: [...tx.whileSame].map(([path, is]) => (is === undefined ? { path } : { path, is })) };
         if (tx.meta) ops.push(...diff(tx.head.meta ?? {}, tx.meta, '/meta'));
         const meta = tx.head.meta;
         const rev = (Number.isInteger(meta?.rev) ? meta.rev : 0) + 1;
@@ -119,7 +121,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 standing: cause === 'story' && isRecord(standing) ? (isDeepFrozen(standing) ? standing : deepFreeze(clone(standing))) : null,
                 standingReceipts: cause === 'story' && Array.isArray(standingReceipts) ? deepFreeze(clone(standingReceipts)) : null,
                 receiptsBefore: cause === 'system' && Array.isArray(receiptsBefore) ? deepFreeze(clone(receiptsBefore)) : null,
-                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), within: new Set(), unique: new Set(),
+                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), within: new Set(), unique: new Set(), whileSame: new Map(),
                 clockBoundaries: [], guard: null, recorded: null, source: undefined, pending: 0, ordinal: undefined, proofs: newRoot(), cursor: undefined, opsBefore: null, reusing,
                 // The proof a Re-read's earlier lines gave (planned, not stored yet), for parents and story.evidence.
                 planned: Array.isArray(planned) ? planned : [],

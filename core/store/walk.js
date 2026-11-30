@@ -270,6 +270,9 @@ export function createWalk(s, deps) {
         return next;
     }
 
+    // Whether the stored block `ops` is passed over on `state` because its condition no longer holds (rule k).
+    const lapsed = (state, ops, receipts) => rebaseOps(state, ops, { scratch, replayed: true, seed, holders, receipts }).lapsed === true;
+
     // The checkpoint to replay from for carrier `upTo` and the records after it (B2-4). A checkpoint is trusted only
     // when the prefix it was made over is exactly the prefix in front of it now (`prefix`, see spineStep): every record
     // before it as it is shown, so one made before a reply was deleted, edited, Re-read or another swipe was shown, and
@@ -373,5 +376,5 @@ export function createWalk(s, deps) {
         return out;
     }
 
-    return { stamp, advanced, walkSuffix, keeps, settleAll, settleBehind, checkpointState, step, chain, problemText, rawSidAt, packProblems, unpackProblems };
+    return { stamp, advanced, walkSuffix, keeps, settleAll, settleBehind, checkpointState, step, chain, problemText, rawSidAt, packProblems, unpackProblems, lapsed };
 }

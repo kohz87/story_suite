@@ -2,8 +2,9 @@
 // when the reply that first made it was deleted and a later reply still writes under it. It is what NPC State's first change of the
 // person makes (meter-parts/records.js ensure: the name, the meters, empty stages, ladder and milestones), read from the slice alone so
 // a replay never depends on the settings: the dossier's name, and its relationship numbers as the built-in meters (a meter it does not
-// give reads as the meter's start). Someone with no dossier in the slice, and none remade first (./dossier-holder.js), is not remade (the later block fails as before).
+// give reads as the meter's start), and an empty reply window (a later reply's writes under it land in a whole one). Someone with no dossier in the slice, and none remade first (./dossier-holder.js), is not remade (the later block fails as before).
 import { BUILT_IN_METERS, BUILT_IN_RANGE } from '../meters/npc-meters-config-parts/built-in-meters.js';
+import { blankWindow } from '../meters/npc-meters-config-parts/reply-window.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
@@ -23,5 +24,5 @@ export function remakeBond(key, slice, { receipts = [] } = {}) {
         const value = dossier.relationship?.[id];
         if (Number.isSafeInteger(value)) meters[id] = Math.min(BUILT_IN_RANGE.max, Math.max(BUILT_IN_RANGE.min, value));
     }
-    return { name, meters, stages: {}, unlocked: [], milestones: {} };
+    return { name, meters, stages: {}, unlocked: [], milestones: {}, turn: blankWindow() };
 }

@@ -277,7 +277,7 @@ export function createStore({
 
     // The walk and replay parts (store/walk.js, store/replay-blocks.js) call each other: createWalk is given the replay functions it
     // calls as wrappers that look them up when they run, because createReplayBlocks is wired right after it and is given the real ones.
-    const { stamp, advanced, walkSuffix, keeps, settleAll, settleBehind, checkpointState, step, chain, problemText, rawSidAt, packProblems, unpackProblems } = createWalk(s, {
+    const { stamp, advanced, walkSuffix, keeps, settleAll, settleBehind, checkpointState, step, lapsed, chain, problemText, rawSidAt, packProblems, unpackProblems } = createWalk(s, {
         apply, receiptKeep, scratch, seed, holders, validate, list, current: (...args) => current(...args), headProblems: (...args) => headProblems(...args), blocksBefore, markNow, seeGuards, chainHash, spineBefore, spineStep, windowHash,
         replay: (...args) => replay(...args), replayBlocks: (...args) => replayBlocks(...args), appliedOf: (...args) => appliedOf(...args),
         proofBefore: (...args) => proofBefore(...args), packOwners: (...args) => packOwners(...args), listProofs: (...args) => listProofs(...args), usableBase,
@@ -285,7 +285,7 @@ export function createStore({
     const { replay, replayRecord, replayBlocks, rerunBlock, skipped, headKey, stillHolds, proofsBefore, proofBefore, packOwners, listProofs, appliedOf } = createReplayBlocks(s, {
         ORPHAN, quarantined, receiptsFor, isGuardedBlock, arr0, intactReason, ownedAlready, publish, asOps: (...args) => asOps(...args), blockParts: (...args) => blockParts(...args),
         receiptsOf: (...args) => receiptsOf(...args), lineOf: (...args) => lineOf(...args), current: (...args) => current(...args), list,
-        guardHolds, occurrenceFor, withSource, replayGuarded, replayLegacy, advanced, chain, checkpointState, problemText, stamp, step, unpackProblems, baseProofs, usableBase,
+        guardHolds, occurrenceFor, withSource, replayGuarded, replayLegacy, advanced, chain, checkpointState, problemText, stamp, step, lapsed, unpackProblems, baseProofs, usableBase,
     });
 
     // What a story line is, apart from where it stands in the reply: the command and the line as written.

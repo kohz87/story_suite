@@ -13,7 +13,8 @@ import { createRegistration } from '../registry/registration.js';
 // h: an anchored set (ctx.anchored) replays at its offset from the value before it; Story Director's clock faces and skips are the first to use it.
 // i: a domain's keyed holder (`holders`) is remade when a later write goes under an entry its deleted first writer made; NPC State's meter records are the first.
 // j: a holder's entry brings the one it is made from (`after`) and its place in an index list (`list`); NPC State's dossiers are holders too.
-const REPLAY_RULES = 'rules:j';
+// k: a conditional block (ctx.whileSame) whose condition no longer holds is passed over whole; NPC State's pack-profile fill is the first.
+const REPLAY_RULES = 'rules:k';
 
 export function createRegistry({ hostVersion = null, warn = message => console.warn(`[Story Suite] ${message}`), featureValue = () => undefined } = {}) {
     const defs = new Map();

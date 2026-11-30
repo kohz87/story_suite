@@ -1,10 +1,11 @@
 // Checks the shape of the people domain's slice and of the view a mirror sends: version, order equals the keys, plain JSON, no positional records,
 // record keys that follow NPC State's own id rule (`npc_` + a name slug, as makeNpcId makes them), safe as JSON-pointer segments,
 // portraits that are file references only ({ path, type, hash }, never image bytes) and a socialGraph whose keys are pointer-safe and whose edge ids are people ids.
-// Also the two keys the dossier writer does not own: `bonds` (the meters, keyed by the same npc_ ids; their inner shape is NPC State's to check) and the
+// Also the two keys the dossier writer does not own: `bonds` (the meters, keyed by the same npc_ ids; their inner shape is NPC State's to check, but for the reply window, which a replay can build) and the
 // scan marker `scan` ([lastSid, swipeKey, since]: the last reply NPC State read and the replies since).
 
 import { PERSON_FIELDS } from './person-fields.js';
+import { soundWindow } from '../meters/npc-meters-config-parts/reply-window.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const LISTS = ['candidates', 'dismissed', 'userDismissedGroups'];
@@ -50,6 +51,7 @@ function ownProblems(slice) {
             if (Object.keys(bonds).some(key => !SAFE_KEY.test(key) || RESERVED.has(key))) errors.push('The people bonds have a key that is not safe to store.');
             if (Object.keys(bonds.npcs).some(id => !isPeopleId(id))) errors.push('A bond is keyed by something that is not an NPC id (npc_ and a name).');
             if (Object.values(bonds.npcs).some(record => !isObject(record))) errors.push('A bond is not an object.');
+            if (Object.values(bonds.npcs).some(record => record?.turn !== undefined && !soundWindow(record.turn))) errors.push('A bond has an unusable reply window.');
         }
     }
     const scan = slice.scan;   // stored as the array [lastSid, swipeKey, since]: a change of it replaces the whole marker, never one leaf (REPLAY.md "Deferred domains")

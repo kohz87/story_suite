@@ -1,7 +1,7 @@
 // A pack person replay remade without a profile (the reply that made their dossier was deleted, ../../domain/dossier-holder.js) gets it back from their pack
 // entry in a reply's own step, `npc.refill`: the first captured reply that has them met or present, or whose own line names them. It fills only what is empty,
 // by the first meeting's rule (./cast-first.js packRecord), and the pack's starting meters only where a meter never moved. The step is stored on the reply: a
-// swipe or a delete takes it back, a Re-read runs it again, a reload replays it. Without the pack's entry (pack removed or off) nothing is sent.
+// swipe or a delete takes it back, a Re-read runs it again, a reload replays it (and passes it over whole when the person no longer waits). Without the pack's entry (pack removed or off) nothing is sent.
 import { NPC_DOMAIN, isObject, slug } from '../npc-meters-config.js';
 import { BUILT_IN_METERS } from '../npc-meters-config-parts/built-in-meters.js';
 import { CAST_QUERY } from '../npc-meters-slice.js';
@@ -63,6 +63,9 @@ export function createCastRefill({ baseline, bond, defs }) {
         const at = ctx.reply?.index;
         const packed = packRecord(ctx, person, { id: payload.id, name: record.name, base: baseline(), stamp: Number.isInteger(at) ? at + 1 : 1, aged: payload.ageAnchor === true });
         const fields = refillFields(record, packed);
+        // The whole fill, its meters too, is only for a person still waiting for it (SPEC §2.2 rule k): replayed after an earlier reply filled
+        // them (or made them anyone else, or let them die), it is passed over.
+        for (const part of ['castFrom', 'lifeState']) ctx.whileSame('people', `/npcs/${payload.id}/${part}`);
 
         const slice = ctx.draft(NPC_DOMAIN);
         const meters = defs(ctx);

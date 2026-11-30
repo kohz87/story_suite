@@ -11,9 +11,10 @@ import { allocator, evidenceDigest, merged, recordEntries } from '../evidence.js
 import { hasMeta } from './digest.js';
 import { isSealed } from '../persist/sealed.js';
 import { isDeepFrozen } from '../ops/freeze.js';
+import { isConditional } from '../ops/conditions.js';
 
 export function createReplayBlocks(s, deps) {
-    const { ORPHAN, quarantined, receiptsFor, isGuardedBlock, arr0, intactReason, ownedAlready, publish, asOps, blockParts, receiptsOf, lineOf, current, list, guardHolds, occurrenceFor, withSource, replayGuarded, replayLegacy, advanced, chain, checkpointState, problemText, stamp, step, unpackProblems, baseProofs, usableBase = () => null } = deps;
+    const { ORPHAN, quarantined, receiptsFor, isGuardedBlock, arr0, intactReason, ownedAlready, publish, asOps, blockParts, receiptsOf, lineOf, current, list, guardHolds, occurrenceFor, withSource, replayGuarded, replayLegacy, advanced, chain, checkpointState, problemText, stamp, step, lapsed, unpackProblems, baseProofs, usableBase = () => null } = deps;
 
     // State after the last carrier at or before `upTo`, or null when no checkpoint precedes it. A block
     // of ops that no longer applies (a hand-edited chat, a middle reply deleted) is skipped and reported
@@ -84,7 +85,9 @@ export function createReplayBlocks(s, deps) {
         const plans = typeof rerun === 'function' && replans;
         // `running`: the rev the replies before this one ended on after a step was planned again; from there on the revs
         // are numbered on (so no two receipts share one), here and on the replies after.
-        const rewrites = plans || running !== null;
+        // A Re-read or a reconcile also takes out a block whose condition no longer holds (rule k): its receipt goes with its changes.
+        const takes = typeof rerun === 'function' && parts.some(({ ops }) => isConditional(ops));
+        const rewrites = plans || takes || running !== null;
         const out = rewrites ? { parts: [], gone: new Map(), changed: false, running, planned: 0, removed: 0 } : null;
         const anyGuardedReceipt = record.receipts.some(each => each?.guarded === true);
         const orphan = anyGuardedReceipt && quarantined(record);
@@ -143,6 +146,12 @@ export function createReplayBlocks(s, deps) {
             if (skip?.has(`${index}:${block}`)) {
                 state = skipped(state, blockOps);
                 keep(false);
+                return;
+            }
+            if (takes && isConditional(blockOps) && lapsed(state, blockOps, () => stands)) {
+                out.changed = true;
+                out.removed += 1;
+                for (const each of stands) out.gone.set(each, null);
                 return;
             }
             const guarded = isGuardedBlock(span, anyGuardedReceipt ? stands : null);

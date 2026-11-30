@@ -249,6 +249,14 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
   its change alone), and a `remove` of something not there is passed over; an op marked `within` a thing is left to rule (d) (what it
   writes is followed, so later ops are fitted to it), and an op inside a list applies as written. Ops that fit are replayed exactly
   as stored. So deleting the reply where a person was first met keeps the later replies' changes for them (`rules:j`).
+  (k) A command whose changes, all of them, only make sense while what it found is still so (NPC State's pack-profile fill, for a person
+  still waiting for it) calls `ctx.whileSame(domain, path)` for each such thing (`path` inside the domain, like
+  `/npcs/npc_x/castFrom`; any domain's, since it is only read). Its block's first change is stored with `while: [{ path: <the full
+  path>, is: <the value the command found> }]` (`is` left out: nothing was there). On replay (never for a live command) it is asked
+  once, on the state before the block (after rules g and i): when any value is not the same, the whole block is passed over, in every
+  domain, and only its `meta.rev` is kept; no Problem. It stays stored, and applies again when a later replay finds the values as they
+  were. A Re-read's or a reconcile's walk over such a block takes it out, with its receipt (as a step that is no longer done goes),
+  and it does not come back. An older Story Block ignores `while` (`rules:k`).
 * **Head state** = state at the last carrier. Actions taken after reply N are appended to reply N's `ops`
   (so deleting or swiping reply N takes them back too).
 * Story Block caches the head state and the most recent checkpoint in memory and rebuilds on chat change,
@@ -352,6 +360,8 @@ commands: {
   thing is gone (§2.2 rule d); `ctx.unique(domain, path)`: its appends to the list at `path` are passed over
   on replay when the list holds the item already (§2.2 rule e). All three only for a domain the module owns (`NOT_OWNER`), `path` a pointer
   inside it (`INVALID`).
+* `ctx.whileSame(domain, path)`: all of this command's changes are replayed only while the value at `path` is the one it found there
+  (§2.2 rule k); any domain's, `path` a pointer inside it (`INVALID`). Nested calls share the block, so the condition covers them.
 * `ctx.anchored(domain, path, { period, roll, to? })`: this command's write of the number at `path` is a set that depends on the value before it (§2.2 rule h);
   `period` a whole number of 1 or more, `roll` `'same'`, `'after'` or `'day'`, `to` (optional) a whole number, the face before a `same` clamp; owner only (`NOT_OWNER`), `INVALID` for a bad path, period or roll, `CONFLICT` with `ctx.absolute` on the same path.
 * `ctx.query(name, args)` runs a registered query against the transaction's current state (drafts included).
