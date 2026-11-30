@@ -25,8 +25,8 @@ for (const [folder, starts] of Object.entries(SHIPPED)) {
         const world = validatePack(source);
         assert.equal(world.ok, true, JSON.stringify(world.errors));
         assert.deepEqual((world.warnings ?? []).filter(warning => String(warning.path).startsWith('content.start')), []);
-        // (pairing is given the greetings as written: the checked pack leaves them out)
-        const paired = checkPairing({ ...world.pack, start: { ...world.pack.start, greetings: doc.content.start.greetings } }, GAME);
+        // (pairing does not read greeting dates: the next test reads them on the paired calendar)
+        const paired = checkPairing(world.pack, GAME);
         assert.deepEqual([paired.errors, paired.warnings], [[], []]);
         assert.equal(cardState({ doc, kind: 'world', legacy: false, check: checkPack(source) }).on, true);
     });
