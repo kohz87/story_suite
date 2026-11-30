@@ -47,7 +47,7 @@ function latest(world, atlas, pick) {
     return last;
 }
 
-/** `{ name, region }` of the pack place the story was last at, in any region (a sub-place counts for its pack place), or null with none. */
+/** `{ name, region }` of the pack place last written on the map, in any region (a sub-place counts for its pack place), or null with none. */
 export function lastMapPlaceOf(world, atlas, pack) {
     if (typeof world?.find !== 'function') return null;
     const last = latest(world, atlas, visit => direct(world, pack, visit.name, world.find(visit.id))?.place);

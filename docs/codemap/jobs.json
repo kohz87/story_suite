@@ -139,7 +139,7 @@
   "tests/packs/arsveil-type0.test.js": "Tests the shipped Arsveil-Type0 world: it passes the pack check and the pairing check with the game pack it recommends, keeps no dated plot, has no one-off that can lapse, moves the wild both up and down, has an event for every flag its narrator entry names and keeps no name or wording from removed events.",
   "tests/packs/arsveil-type0-muster.test.js": "Tests Arsveil-Type0's Open Muster on a host: the early-year rumour reaches a far party in a prologue chat, a start-date chat never hears it and hears the same news at an off-map place, and each hidden Muster entry opens at its gate.",
   "tests/packs/arsveil-type0-muster-judge.test.js": "Tests that with the Director's daily pass on, a start-date Arsveil-Type0 chat never puts the Muster rumour to the judge.",
-  "modules/world/world/news-place.js": "Says where world news is heard at: the scene's map place, else the last one the story was at, else it is held.",
+  "modules/world/world/news-place.js": "Says where world news is heard at: the scene's map place, else the one last written on the atlas, else it is held.",
   "tests/modules/world/news/news-held-host.test.js": "Tests that daily and pack event news is held with no map place ever, keeps the story's own lines and arrives by courier once there is one.",
   "tests/modules/world/news/news-off-map-host.test.js": "Tests that a place with no usable map position hears as the last map place did, on a pack with only major happenings.",
   "tests/packs/arsveil-type0-news-off-map.test.js": "Tests that a shipped Type0 chat off the map hears, shows on cards and tells the narrator the news of its last map place.",

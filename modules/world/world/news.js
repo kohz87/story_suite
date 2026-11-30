@@ -12,8 +12,8 @@
 // * A happening the story reported in a world line (not locked by an event) is heard at once: fact at its own place, rumour elsewhere until the courier time
 //   (spec §4: "fact follows at courier time"). The World pulse's rumours are rumours. An entry with no place or start time is heard at once.
 //   One still waiting for the Director's verdict (`judge: 'pending'`) is rumour everywhere; one the Director refused is not heard.
-// * A place with no usable map position (an unknown name, a region the map does not have, none at all) hears as the pack place the story
-//   was last at (news-place.js). While there has been none, the daily step's happenings and a pack's events are not heard at all.
+// * A place with no usable map position (an unknown name, a region the map does not have, none at all) hears as the pack place last written
+//   on the map (news-place.js). While there has been none, the daily step's happenings and a pack's events are not heard at all.
 
 import { nowFrom } from './known-parts/clock.js';
 import { queryOf, tryQuery } from './known-parts/query.js';

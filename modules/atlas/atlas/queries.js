@@ -148,7 +148,7 @@ export const queries = {
         const region = bare(asked) === bare(scene.name) ? scene.region : '';
         return anchorOf(worldFrom(state, tools), state?.domains?.atlas ?? null, packWorld(toolsQuery(tools)), asked, { region, regions: packRegions(toolsQuery(tools)) });
     },
-    /** The pack place the story was last at, whatever the scene says now (anchor.js `lastMapPlaceOf`): `{ name, region }`, or null. */
+    /** The pack place last written on the map in any region, gone to or described, whatever the scene says now (anchor.js `lastMapPlaceOf`): `{ name, region }`, or null. */
     'atlas.lastMapPlace': (state, _args, tools) => lastMapPlaceOf(worldFrom(state, tools), state?.domains?.atlas ?? null, packWorld(toolsQuery(tools))),
     /** The trip between two places (travel.js `travelTime`), or null. */
     'atlas.travel': (state, { from = null, to = null, mode = null, map = null } = {}, tools) => travelTime(worldFrom(state, tools), from, to, { map: mapSettings(map ?? {}), mode }),
