@@ -1,5 +1,5 @@
 /* NPC State automatic Refresh counts, what is worth keeping (role: refresh-marks-trim): the map cut to what the picker (catchup-pick.js) and the later fill
-   (fill-later.js) can still read, so the stored string does not grow with everyone ever counted. Gone, archived and dead people are left out; `here` and
+   (fill-later.js) can still read, so the stored string stays smaller (each person kept still costs it an entry). Gone, archived and dead people are left out; `here` and
    `last` go once no empty field is left to ask for; with the wait known (`every`), turns too old to be read go too. Pure: a new map, the old one untouched. */
 
 import { isTerminalNpcDeath } from '../core/terminal-lifecycle.js';
