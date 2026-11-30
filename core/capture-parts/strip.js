@@ -28,7 +28,7 @@ export function stripBlock(mes, tag = 'Changes', { heads = null } = {}) {
 }
 
 // Where a start comment opens, wherever it stands on its line (behind a "Name: " or instruct prefix too). (`~start-->` closes at once.)
-const OPENER = /<!--[ \t]*~[ \t]*start(?!(?!-->)[\p{L}\p{N}_-])/giu;
+const OPENER = /<!--[^\S\r\n]*~[^\S\r\n]*start(?!(?!-->)[\p{L}\p{N}_-])/giu;
 
 // Every start comment as its own line shows it: closed by a "-->" on that line with no other "<!--" before it (`end` is after the "-->"), else `open`
 // and running to the line's end. Nothing here reaches into another line.

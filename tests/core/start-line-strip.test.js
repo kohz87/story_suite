@@ -71,3 +71,9 @@ test('stripBlock does not strip start lines yet: the prompt paths are as they we
     const text = '<!-- ~ start 1-1-1 -->\nHi';
     assert.equal(stripBlock(text), text);
 });
+
+test('a no-break or ideographic space inside the opener is still a start comment, in both strips', () => {
+    for (const sp of [String.fromCodePoint(0xA0), String.fromCodePoint(0x3000)]) for (const byLine of [false, true]) {
+        assert.equal(stripStartLine(`<!--${sp}~${sp}start 599-10-01 07:00 | place: Hulkrow -->\nHi`, { byLine }), 'Hi', JSON.stringify([sp, byLine]));
+    }
+});
