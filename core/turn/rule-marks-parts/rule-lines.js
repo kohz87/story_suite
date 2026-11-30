@@ -128,4 +128,7 @@ export const RULE_LINES = Object.freeze({
     // People a record names as twins of each other share one birthday, day, month and year (NPC State twins/share.js): in the reply's own step after its
     // lines, and on what NPC State writes for the reply. Static per chat: only a reply's first live capture is marked, so an older reply stores what it did.
     twinBirthdays: () => false,
+    // `+ npc … | knows: A, B, C` gives the new person those abilities, "known when met" (NPC State meters/npc-lines-parts/knows.js). A reply with no mark reads the part
+    // as before, as words of the look. Any `+ npc` line counts, so an old reply with one never gains it on Continue or Re-read.
+    stubKnows: line => line?.kind === 'npc' && line.op === '+',
 });

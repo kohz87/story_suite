@@ -118,3 +118,9 @@ test('an alias in the same reply lands on the person (one entry, never one under
     await w.say(['+ present Torka', '~ npc Torka | level: 9']);
     assert.deepEqual(secrets(w), ['pack::She owes the Guild for her axe.', 'pack:the-raid:She led the raid on the convoy.'], 'with world events on, the gated secret as the after-reply dossier keeps it');
 });
+
+test('knows: on a + npc line that brings a pack person in is not used: the pack\'s abilities stand', async () => {
+    const s = await make();
+    await s.say(['+ present Torka', '+ npc Torka | berserker | scarred | knows: Tracking']);
+    assert.deepEqual(torka(s).abilities.map(row => row.name), ['Blood Rage']);
+});

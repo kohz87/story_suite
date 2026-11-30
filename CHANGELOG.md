@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: a new person with a trained role can start with up to three abilities. The narrator is also asked to record what someone learned over a time skip of years.
 - NPC State: fixed a case where, after you deleted an earlier reply, feelings stopped changing and new people stopped being saved for the rest of that chat.
 - NPC State: deleting the reply where someone was first met no longer drops their later goals, memories and feelings. A world pack person gets their pack profile back when a later reply brings them in.
 - Text RPG: Edit on a skill now opens a form to change or remove it, and the Skills heading's Edit adds one while a slot is free. Before, pressing either did nothing.
