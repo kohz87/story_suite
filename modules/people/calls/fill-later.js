@@ -20,13 +20,14 @@ function lineNamed(npcs, text) {
     return [...String(text || '').matchAll(PERSON_LINE)].map(match => personNamed(people, match[1])?.key).filter(Boolean);
 }
 
-/** Counts the reply for who it holds: `presentIds` and the people its NPC State lines name. Returns those ids, or null when the reply has no entry (no host). */
-export function noteFillPresence(state, chat, messageId, presentIds = []) {
+/** Counts the reply for who it holds: `presentIds` and the people its NPC State lines name. Returns those ids, or null when the reply has no entry (no host).
+ *  `every`: the wait, by which counts too old to be read are dropped here too (a replay of the reply does the same). */
+export function noteFillPresence(state, chat, messageId, presentIds = [], every = 0) {
     const entry = recordReadMark(state, chat, messageId);
     if (!entry) return null;
     const here = [...new Set([...presentIds, ...lineNamed(state.npcs || [], chat[messageId]?.mes)].filter(Boolean))];
     entry.roll = { ...(entry.roll || {}), here };
-    noteReply(state, { here });
+    noteReply(state, { here }, every);
     return here;
 }
 

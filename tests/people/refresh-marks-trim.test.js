@@ -6,6 +6,9 @@ import { trimmedMarks } from '../../modules/people/calls/refresh-marks-trim.js';
 import { pickRolling } from '../../modules/people/calls/catchup-pick.js';
 import { peopleState, peopleView } from '../../modules/people/view.js';
 import { diff } from '../../core/ops/diff.js';
+globalThis.__npcMock = { extensionSettings: {}, context: { chat: [] } };   // the host stubs read it when the import loads
+const { noteFillPresence } = await import('../../modules/people/calls/fill-later.js');
+const { useReplySids } = await import('../../modules/people/runtime/runtime-narration-parts/journal-keys.js');
 
 const told = id => ({ id, background: 'Born here.', personality: 'Calm.' });
 const story = (...npcs) => ({ npcs, candidates: [], dismissed: [], userDismissedGroups: [], socialGraph: {}, portraitAssets: {}, turn: 0 });
@@ -75,4 +78,15 @@ test('a reply that changes no count writes no change to the stored string', () =
     live.turn += 1;
     noteReply(live, { seen: [] }, 4);
     assert.deepEqual(diff(before, peopleView(live)).map(op => op.path), ['/turn']);
+});
+
+test('with background scans only the later fill counts a reply, and old takes still go', () => {
+    const live = story(told('npc_a'));
+    const chat = Array.from({ length: 90 }, (_, n) => ({ is_user: false, mes: `Reply ${n}.`, sid: `s${n}` }));
+    useReplySids(at => chat[at]?.sid ?? null);
+    live.turn = 1;
+    markRefresh(live, 'npc_a', 'took', { every: 4 });
+    live.turn = 90;
+    noteFillPresence(live, chat, 89, ['npc_a'], 4);
+    assert.deepEqual(live.refreshMarks, {});
 });

@@ -72,7 +72,7 @@ export function createCatchUpPart(rt, deps) {
             if (!setRoll(state, chat, messageId, 'seen', seen)) return [];
             noteReply(state, { seen }, every);
         }
-        const here = filling ? noteFillPresence(state, chat, messageId, npcIds) : null;
+        const here = filling ? noteFillPresence(state, chat, messageId, npcIds, every) : null;
         if (filling && !here) return [];
         const counts = withHeld(chatKey, state, every);
         const later = filling ? pickFillLater(counts, here, chatContext().name1) : null;
