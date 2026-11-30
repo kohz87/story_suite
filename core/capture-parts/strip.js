@@ -34,6 +34,7 @@ export function stripBlock(mes, tag = 'Changes', { heads = null } = {}) {
  */
 export function stripStartLine(mes, { first = false } = {}) {
     const given = String(mes ?? '');
+    if (!/~\s*start/i.test(given)) return given;
     const found = findStartLines(given).filter(line => line.form === 'comment' || (first && line.form === 'bare'));
     let text = given;
     for (const line of found.reverse()) {
@@ -49,4 +50,12 @@ export function stripStartLine(mes, { first = false } = {}) {
         if (!after.trim()) text = trimEnd(text);
     }
     return text;
+}
+
+/**
+ * `message`'s text as every reader of the story takes it: without start lines. `chat` is SillyTavern's chat array; the bare form goes only from
+ * its message 0, when that is not the reader's.
+ */
+export function startlessText(message, chat) {
+    return stripStartLine(message?.mes, { first: Boolean(message) && message === chat?.[0] && !message.is_user });
 }

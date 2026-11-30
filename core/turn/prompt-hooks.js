@@ -6,6 +6,7 @@
 import { QUIET_KEEP, appendClosingCue, closingCue, QUIET_WAIT_MS, contentText, firstLine, mapContent, quietMark, restoreMissing, textPattern } from './text.js';
 import { stripMarkers } from '../interaction/markers.js';
 import { keepBlocks } from './keep-blocks.js';
+import { hideStartLines } from './start-hide.js';
 
 export function createPromptHooks(s, deps) {
     const { ctx, isOwn, markers, stripHistory, backgroundPrompt, foreignPrompt, holdsIn, normalizeType, hostSettings } = deps;
@@ -79,6 +80,7 @@ export function createPromptHooks(s, deps) {
         // Only the hidden form: the static text's own example block must stay.
         const hidden = new RegExp(`\\s*<!--\\s*STORY_SUITE_V2\\b[\\s\\S]*?-->`, 'g');
         eventData.prompt = eventData.prompt.replace(hidden, '');
+        eventData.prompt = hideStartLines(eventData.prompt, ctx?.chat);
         eventData.prompt = stripMarkers(eventData.prompt, markers());
         if (quietPrompt(mark => eventData.prompt.includes(mark))) {
             for (const pattern of ownPatterns()) eventData.prompt = eventData.prompt.replace(pattern, '');

@@ -8,6 +8,7 @@ import {
 import { cutAt } from '../text.js';
 import { readRecord, swipeLoading } from '../persist.js';
 import { within } from './text.js';
+import { rewriteGreeting } from './greeting-rewrite.js';
 import { ensureModules } from '../sdk.js';
 import { createHeldEvents } from './events-held.js';
 import { rememberHeld as rememberInteractionHeld } from '../interaction/held.js';
@@ -151,7 +152,10 @@ export function createEvents(s, deps) {
         // The RPG's code, when this chat needs it (the feature is on, or it holds the RPG's records), before anything is replayed (rpg-lazy.js); a stalled
         // import is waited for only PREPARE_WAIT_MS (the guard mark then says the code is missing, so a later load makes the chat look again).
         if (typeof prepare === 'function') { try { await within(prepare(), PREPARE_WAIT_MS); } catch { /* the loader reports its own failure */ } }
+        // A start line typed bare into a lone greeting is hidden before the chat is read (turn/greeting-rewrite.js).
+        const rewritten = rewriteGreeting(ctx?.chat);
         try { rebuild({ publish: false }); } catch (error) { s.problemsLoading = false; throw error; }
+        if (rewritten) await keepGreeting();
         try { store.settleHistory?.(); } catch { /* a sealed history this chat may not use is read-only (store/sealed-base.js) */ }
         const meta = metadata();
         // The chat's own Problems list comes back with it (a reload keeps it; another chat has its own).
@@ -220,6 +224,13 @@ export function createEvents(s, deps) {
      * of the reply applied after the rebuild) skips the reconcile: an edit plans nothing again by itself, Re-read is how it
      * reaches the story (docs/dev/edit-prose-only.md). Without an index, or any other edit, the full path runs.
      */
+    // The rewritten greeting is drawn again and saved with the chat.
+    async function keepGreeting() {
+        store.restampHashes?.(0);
+        redraw(0, ctx.chat[0]);
+        await saveText();
+    }
+
     // A sealed reply deleted or edited (store/sealed-base.js): its changes stay in the story, and the reader is told once.
     function sealedNotice(reason, index) {
         let deleted = '';
@@ -236,7 +247,9 @@ export function createEvents(s, deps) {
         s.proseVerdict = null;
         const prose = reason !== 'edit' ? null : told && told.index === index ? told.prose : proseEdits.proseOnly(index);
         if (typeof prepare === 'function') { try { await within(prepare({ scan: false }), PREPARE_WAIT_MS); } catch { /* the loader reports its own failure */ } }
+        const rewritten = reason === 'swipe' && rewriteGreeting(ctx?.chat);
         rebuild({ publish: false });
+        if (rewritten) await keepGreeting();
         sealedNotice(reason, index);
         resumeHeldReply();
         restoreHeldReply();

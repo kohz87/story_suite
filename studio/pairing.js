@@ -8,6 +8,7 @@
 
 import { checkText } from './check.js';
 import { validatePack, checkPairing } from '../packs/validate.js';
+import { greetingRefusal } from './greeting-refusal.js';
 
 const NAMES = { world: 'The world pack', game: 'The game pack' };
 const empty = { errors: [], warnings: [], info: [] };
@@ -21,6 +22,16 @@ function pending(pack, checked, kind) {
 
 const side = entry => ({ ...entry, pack: entry.part?.kind === 'culture' ? 'game' : 'world' });
 
+// A greeting whose card line a chat of this pair would refuse for another reason than its month or day (an era or a time it cannot read).
+function refusedLines(file, game, errors) {
+    return (file?.content?.start?.greetings ?? []).flatMap((greeting, n) => {
+        const path = `content.start.greetings[${n}]`;
+        const why = errors.some(entry => entry.path === `${path}.date`) ? '' : greetingRefusal(file, greeting, game);
+        const label = String(greeting.label ?? n + 1);
+        return why ? [{ code: 'PAIR_GREETING_LINE', path, part: { kind: 'greeting', id: label }, message: `The greeting "${label}": a chat will not use its start line: ${why}` }] : [];
+    });
+}
+
 /** Checks the world text and the game text (null = the Built-in game), then pairs them. */
 export function pairPacks(worldText, gameText) {
     const builtIn = gameText == null || String(gameText).trim() === '';
@@ -30,7 +41,11 @@ export function pairPacks(worldText, gameText) {
     const blocked = checks.map(({ pack, kind, checked }) => pending(pack, checked, kind)).filter(Boolean);
     if (blocked.length) return { ok: false, paired: false, against, blocked, ...empty, message: blocked.map(item => item.message).join(' ') };
     const [world, game] = [checks[0], checks[1]].map(item => item && validatePack(String(item.checked.text)).pack);
-    const found = checkPairing(world, builtIn ? null : game);
+    // (the greetings are read from the file: the checked pack does not keep them)
+    const [file, gameFile] = checks.map(item => JSON.parse(String(item.checked.text)));
+    const written = { greetings: file?.content?.start?.greetings };
+    const found = checkPairing(world, builtIn ? null : game, written);
+    found.warnings.push(...refusedLines(file, builtIn ? null : gameFile, found.errors));
     const [errors, warnings, info] = [found.errors, found.warnings, found.info].map(list => list.map(side));
     return { ok: errors.length === 0, paired: true, against, blocked: [], errors, warnings, info,
         message: errors.length ? `The world does not fit ${against}: ${errors.length} to fix.` : `The world fits ${against}.` };

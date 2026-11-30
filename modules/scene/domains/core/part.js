@@ -16,6 +16,7 @@ import { rpgLib } from '../../../rpg/rpg-lazy.js';
 import { CORE_BUDGET, CORE_SETTINGS, CORE_STATIC, GEAR_ITEM_GRAMMAR } from './constants.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
 import { unbornAmong } from '../../unborn.js';
+import { startPlaceCommands, startPlaceHook } from '../../start-place.js';
 
 // The Rank's label for the tail: asked through the view's query (null while no pack gives one).
 function youRankLabel(view) {
@@ -81,7 +82,9 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             // Coin and stack sizes are counts: a replay after a deleted reply adds each change to them.
             inventory: { initial: initialInventory, validate: slice => validateInventory(slice), counters: ['wallets/*/coin', 'stacks/*/qty'], scratch: ['perReply', 'storyClicks', 'loot', 'condLog'] },
         },
-        commands: { ...createInventoryCommands(env), ...sceneCommands, ...mountsCommands },
+        commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...mountsCommands },
+        // The greeting's start line names the place the story starts at (start-place.js).
+        hooks: { chatStart: startPlaceHook },
         // The party's riders for `mounts.pace`: the RPG's characters who have not left, else the one reader.
         queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: state => (rpgOn() ? Math.max(1, (rpgLib()?.partyOf(state) ?? []).filter(person => !person.left).length) : 1) }) },
         kinds: {

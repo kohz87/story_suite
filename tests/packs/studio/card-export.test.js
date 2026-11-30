@@ -47,11 +47,12 @@ test('the card is chara_card_v2: greeting 1 with its line is the first message, 
     assert.equal('character_book' in card.data, false);
 });
 
-test('with no card text the pack\'s name and description go; the lorebook link is off unless asked for', () => {
+test('with no card text the pack\'s name goes and the description stays empty; the lorebook link is off unless asked for', () => {
     const doc = withStart();
     const plain = JSON.parse(buildCard(doc).json).data;
     assert.equal(plain.name, TYPE0.name);
-    assert.equal(plain.description, TYPE0.description);
+    assert.ok(TYPE0.description);
+    assert.equal(plain.description, '', 'the pack\'s description is written for the pack\'s reader');
     const linked = JSON.parse(buildCard(doc, { lorebook: true }).json).data;
     assert.deepEqual(linked.extensions, { world: 'arsveil-type0-lorebook' });
     assert.match(linked.creator_notes, /lorebook "arsveil-type0-lorebook": import that lorebook too/);
@@ -91,7 +92,7 @@ test('Export card is off for a pack with errors, one with no greetings, a game p
     assert.deepEqual(cardState(session(withStart())), { on: true, note: null });
     const none = cardState(session(structuredClone(TYPE0)));
     assert.equal(none.on, false);
-    assert.match(none.note, /no greetings/);
+    assert.match(none.note, /add a greeting in Conditions › Start/);
     const bad = session(withStart({ greetings: [{ label: 'Main', text: '' }] }));
     assert.ok(bad.check.errors.length);
     assert.deepEqual(cardState(bad), { on: false, note: null });

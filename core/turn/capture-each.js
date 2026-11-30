@@ -1,7 +1,7 @@
 // Story Suite v2: the change lines run as story captures, moved out of createCaptureFlow unchanged: each line on the state the one before left, as its
 // owner's capture command, with the reply's marks (practice rule, foe cap, rule marks), the safety net's marks, and the money guard.
 // `createCaptureEach(s, deps)` is given the turn's state holder `s` and the turn parts it uses; it never imports turn.js.
-import { extractBlock, stripBlock } from '../capture.js';
+import { extractBlock, startlessText, stripBlock } from '../capture.js';
 import { cutAt } from '../text.js';
 import { assistDepartures, assistPlaceConflict } from '../../modules/assist/where.js';
 import { readDisplayLine } from '../../modules/scene/extras.js';
@@ -86,7 +86,7 @@ export function createCaptureEach(s, deps) {
         // follows another reply has no message of the reader's to quote (proof, EVIDENCE.md).
         const before = (ctx?.chat ?? []).slice(0, index).findLast(item => !item?.is_system);
         const reader = before?.is_user ? before : null;
-        const chat = { lastUser: String(reader?.mes ?? ''), reply: stripBlock(String(message?.mes ?? ''), 'Changes', { heads: changeHeads() }) };
+        const chat = { lastUser: String(reader?.mes ?? ''), reply: stripBlock(startlessText(message, ctx?.chat), 'Changes', { heads: changeHeads() }) };
         // A Re-read (a2-3): the reply as it stands now, for bookkeeping its kept blocks wrote (ctx.standing).
         let standing = null;
         if (base) { try { standing = store.at(index); } catch { standing = null; } }

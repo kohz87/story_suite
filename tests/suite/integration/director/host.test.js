@@ -106,7 +106,7 @@ test('the module registers whole: screens instead of tabs, settings fields, capt
         'chronicle.digestDays', 'chronicle.digestKeep', 'chronicle.digestTail', 'chronicle.judge', 'chronicle.tempo', 'names.banned', 'names.suggestions', 'pulse.invents', 'pulse.mode', 'pulse.showUnderReply',
         'screens.hideBehind', 'time.lapses', 'time.recapHours',
         'tracker.calendar.era', 'tracker.calendar.leapYears', 'tracker.calendar.months', 'tracker.calendar.preset', 'tracker.calendar.week',
-        'tracker.dormantDays', 'tracker.dormantReplies', 'tracker.dueSoonDays', 'tracker.elsewhere', 'tracker.initiativeCooldown', 'tracker.maxJump', 'tracker.prologueYears',
+        'tracker.dormantDays', 'tracker.dormantReplies', 'tracker.dueSoonDays', 'tracker.elsewhere', 'tracker.initiativeCooldown', 'tracker.maxJump',
         'world.courierKmPerDay', 'world.upcomingDays',
     ]);
     assert.equal(defs.schema['tracker.calendar.preset'].label, 'Calendar: Calendar');

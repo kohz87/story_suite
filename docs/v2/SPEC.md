@@ -462,7 +462,12 @@ save).
    save goes with the reply's own save (§3.3), so nothing is written in the request's way.
 2. Collect **untold receipts**: receipts with `narrate: true` on carriers after the last reply that told
    them (`narrated`), i.e. what happened since the last narration, oldest first.
-3. Each module's `beforeGenerate(view, { type, dryRun, commit })` may return cues (due events, met
+3. First, each module's `chatStart(view, { type, dryRun, commit, again, writesGreeting })`: what the chat has to start from, before any
+   `beforeGenerate` looks at the clock or the place. It answers `{ commands?, problems? }` or nothing. All are asked on the same view, then their
+   commands are committed as `system` receipts; each has its own time limit, and none is called for a reply that does not commit (a Continue, a
+   dry run) or for a swipe of a first reply written before the rule mark `greetingStart`. Used by the greeting's start line (`scene.startPlace`,
+   `director.seed { greeting }`). `writesGreeting` is true when the message being written is message 0; `beforeGenerate` is told the same.
+   Then each module's `beforeGenerate(view, { type, dryRun, commit })` may return cues (due events, met
    conditions) as receipts of cause `system` (committed now, on the head carrier) or as plain tail lines.
    On a Continue or a dry run (SillyTavern counting tokens) `commit` is false and nothing is committed.
    (SillyTavern 1.19 runs no interceptor for a dry run, so the interceptor never takes its own generation
@@ -734,12 +739,12 @@ sdk.registerModule({
 });
 ```
 
-* `view` = `{ state (frozen head), query, settings, feature(id), chat: { length, lastUser, readers } }` (`readers`: how many messages are the reader's).
+* `view` = `{ state (frozen head), query, settings, feature(id), chat: { length, lastUser, greeting, readers } }` (`readers`: how many messages are the reader's; `greeting`: message 0 as shown when it is the story's own, else '').
 * **Hooks** let a module shape another's work without writing its domain: `item.define` (a module can
   supply details of an item the story introduced), `canGenerate` (any `false` or
   `{ ok: false, reason, action? }` blocks a story generation, with a reason; MODULES §F12; Home's "Before you
   start" card shows the reason with a button that runs the module's `onBlocked(reason, moduleId)` hook,
-  labelled `action` (≤ 40 characters), else "Get started"; `action: false` for none), `beforeGenerate`,
+  labelled `action` (≤ 40 characters), else "Get started"; `action: false` for none), `chatStart` (§4.1 step 3), `beforeGenerate`,
   `afterCapture(view, { index, type })` (→ `{ commands }`, system steps run once after a reply's last story
   line as part of that reply, §4.2 step 3; an older Story Block never calls it, so a module keeps a fallback,
   e.g. a beforeGenerate step that finds what is still left to do),

@@ -8,9 +8,10 @@
 // line moves it from there as usual. Nothing happens when the date is not on the chat's calendar
 // (the reader chose their own calendar without the game's months).
 //
-// A prologue: with the setting `prologueYears` (0..30) a new chat (the reader has written one message at most) begins on the same month and day that many years earlier. The
-// setting is read once, by the hook, into the seed's payload (`yearsBefore`): the stored seed carries it, so a later change of the setting moves no chat.
+// A greeting's start line (core/start-line.js) gives the first date instead: the `chatStart` hook commits `director.seed { greeting }`, the parsed numbers, before
+// any beforeGenerate hook runs. A seed stored with `yearsBefore` (the removed setting `prologueYears`) still gives the clock it gave.
 
+import { greetingStartOf } from '../../../core/start-line.js';
 import { SEED_CLAIM, calendarOf, packCalendarOf, settingsFrom, startMinutes } from './time.js';
 import { MAX_PROLOGUE_YEARS } from './time-parts/limits.js';
 
@@ -47,7 +48,7 @@ function earlier(calendar, start, years) {
 }
 
 /** Where a seed would set the clock: `{ minutes, calendar, pack }` (`pack`: the packs calendar answer), or null when there is nothing to seed. */
-export function seedFor(director, settings, query, yearsBefore = 0) {
+function seedFor(director, settings, query, yearsBefore = 0) {
     if (!director || Number.isInteger(director.time?.minutes)) return null;
     const pack = packCalendarOf(query);
     if (!pack?.start) return null;
@@ -57,10 +58,26 @@ export function seedFor(director, settings, query, yearsBefore = 0) {
     return minutes === null ? null : { minutes, calendar, pack, from: worldIdOf(query) ?? pack.pack ?? null };
 }
 
-/** `director.seed` (cause `system`, from the hook; payload `{}`, or `{ yearsBefore }` for a prologue): the clock set to the pack's start, or that many years before it. */
+// `director.seed { greeting: { year, month (from 1), day, hour, minute } }`: the clock set to a greeting's start line, from the chatStart hook only.
+function seedFromGreeting(ctx, director, greeting) {
+    if (ctx.cause !== 'system' || ctx.caller !== null) fail(ctx, 'REFUSED', 'The clock a greeting starts on is set by Story Block before the first reply.');
+    const calendar = calendarOf(settingsOf(ctx.settings), packCalendarOf(ctx.query));
+    const month = Number.isInteger(greeting?.month) ? calendar.config.months[greeting.month - 1]?.name : undefined;
+    const minutes = month === undefined ? null : startMinutes(calendar, { ...greeting, month });
+    if (minutes === null) fail(ctx, 'INVALID', 'The greeting\'s date is not a date on this story\'s calendar.');
+    if (!ctx.claim(SEED_CLAIM)) fail(ctx, 'CLAIMED', 'The story clock was already set from the start date.');
+    director.time.minutes = minutes;
+    return { summary: `Story time: ${calendar.format(minutes)} (from the greeting).`, narrate: false, data: { minutes, pack: worldIdOf(ctx.query), greeting: true } };
+}
+
+/**
+ * `director.seed` (cause `system`, from the hooks): payload `{}`, the clock set to the pack's start; `{ greeting }`, to the greeting's start line (seedFromGreeting);
+ * `{ yearsBefore }` (stored by an earlier release), that many years before the pack's start.
+ */
 export function seedCommand(ctx, payload = {}) {
     const director = ctx.draft('director');
     if (Number.isInteger(director.time?.minutes)) fail(ctx, 'REFUSED', 'The story time is already set.');
+    if (payload?.greeting !== undefined) return seedFromGreeting(ctx, director, payload.greeting);
     const years = payload?.yearsBefore;
     if (years !== undefined && !yearsOk(years)) fail(ctx, 'INVALID', `yearsBefore is a whole number from 1 to ${MAX_PROLOGUE_YEARS}.`);
     const seed = seedFor(director, settingsOf(ctx.settings), ctx.query, years);
@@ -75,15 +92,20 @@ export function seedCommand(ctx, payload = {}) {
     };
 }
 
-/** `beforeGenerate(view)`: `{ commands: [director.seed] }` while the clock is unset and a pack has a start. */
-export function seedHook(view) {
+/** `beforeGenerate(view, info)`: `{ commands: [director.seed] }` while the clock is unset and a pack has a start; never while the greeting is being written. */
+export function seedHook(view, info = {}) {
+    if (info?.writesGreeting === true) return undefined;
     const state = view?.state;
     const director = state?.domains?.director;
     if (!director || Number.isInteger(director.time?.minutes)) return undefined;
     if (Object.hasOwn(state?.meta?.claims ?? {}, SEED_CLAIM)) return undefined;
-    const settings = settingsOf(view.settings);
-    if (!seedFor(director, settings, view.query)) return undefined;
-    // Only a chat that is just beginning goes back: one the reader has written more in began without it.
-    const years = (view.chat?.readers ?? 0) <= 1 && yearsOk(settings.prologueYears) ? settings.prologueYears : 0;
-    return { lines: [], commands: [{ type: SEED, payload: years ? { yearsBefore: years } : {} }] };
+    if (!seedFor(director, settingsOf(view.settings), view.query)) return undefined;
+    return { lines: [], commands: [{ type: SEED, payload: {} }] };
+}
+
+/** `chatStart(view, info)`: `{ commands: [director.seed { greeting }] }` when the greeting has a usable start line (its problems are the scene's to tell: scene/start-place.js). */
+export function seedStartHook(view, info) {
+    if (!view?.state?.domains?.director) return undefined;
+    const greeting = greetingStartOf(view, info)?.greeting;
+    return greeting ? { commands: [{ type: SEED, payload: { greeting } }] } : undefined;
 }

@@ -20,7 +20,7 @@ async function withinLimit(value, ms) {
 /**
  * The parts merged into one module definition (MODULES §A): domains, commands and queries side by
  * side (a name in two parts throws), capture by `line.kind`, statics joined in part order, tails
- * concatenated, budgets summed, a hook name shared by parts called in part order (beforeGenerate
+ * concatenated, budgets summed, a hook name shared by parts called in part order (beforeGenerate and chatStart
  * lines and commands added up; for any other hook the first answer that is not null/undefined),
  * and each part's settings section drawn as its own block in the module's settings panel (or, with
  * `settings.fold`, as a fold of its own at the top of the settings: `folds`; with `settings.place:
@@ -61,7 +61,7 @@ export function mergeParts(parts, { flagOn = () => false } = {}) {
         else if (render) out.sections.push({ title, render });
     }
     for (const [name, fns] of Object.entries(hookLists)) {
-        out.hooks[name] = fns.length === 1 ? fns[0] : name === 'beforeGenerate'
+        out.hooks[name] = fns.length === 1 ? fns[0] : name === 'beforeGenerate' || name === 'chatStart'
             ? Object.defineProperty(async (...args) => {
                 const lines = [];
                 const commands = [];
@@ -73,11 +73,11 @@ export function mergeParts(parts, { flagOn = () => false } = {}) {
                     const limit = hookTimeout(fn);
                     let answer;
                     try { answer = await withinLimit(fn(...args), limit); } catch (error) {
-                        problems.push({ code: 'FAILED', message: `beforeGenerate failed: ${error?.message ?? error}` });
+                        problems.push({ code: 'FAILED', message: `${name} failed: ${error?.message ?? error}` });
                         continue;
                     }
                     if (answer === TIMED_OUT) {
-                        problems.push({ code: 'TIMEOUT', message: `beforeGenerate did not answer within ${limit / 1000} s; the reply went on without its notes.` });
+                        problems.push({ code: 'TIMEOUT', message: `${name} did not answer within ${limit / 1000} s; the reply went on without its notes.` });
                         continue;
                     }
                     if (Array.isArray(answer)) lines.push(...answer);

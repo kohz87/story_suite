@@ -31,8 +31,8 @@ function pairOf(world, game) {
 }
 
 // What the entry's own Go to says, and where the other pack's Go to leads (the game's calendar for a date, the world's regions for a culture).
-const OWN = { PAIR_START_DATE: 'start date', PAIR_BIRTHDAY: 'the birthday', PAIR_CULTURE: 'names', PAIR_RECOMMENDS: 'overview' };
-const CALENDAR = new Set(['PAIR_START_DATE', 'PAIR_EVENT_DATE', 'PAIR_EVENT_SEASON', 'PAIR_BIRTHDAY']);
+const OWN = { PAIR_START_DATE: 'start date', PAIR_GREETING_DATE: 'the greeting', PAIR_GREETING_LINE: 'the greeting', PAIR_BIRTHDAY: 'the birthday', PAIR_CULTURE: 'names', PAIR_RECOMMENDS: 'overview' };
+const CALENDAR = new Set(['PAIR_START_DATE', 'PAIR_GREETING_DATE', 'PAIR_EVENT_DATE', 'PAIR_EVENT_SEASON', 'PAIR_BIRTHDAY']);
 
 // The cast member a birthday entry is about, by its path (`content.cast[2].birthday`), for their name.
 const personOf = (entry, world) => world?.content?.cast?.[Number(/^content\.cast\[(\d+)\]/.exec(entry.path)?.[1])]?.name;
@@ -41,6 +41,8 @@ function headline(entry, world) {
     const id = entry.part?.id ?? '';
     switch (entry.code) {
         case 'PAIR_START_DATE': return 'The start date is not on this calendar.';
+        case 'PAIR_GREETING_DATE': return `Greeting ${id}’s date is not on this calendar.`;
+        case 'PAIR_GREETING_LINE': return `Greeting ${id}’s start line would be refused.`;
         case 'PAIR_EVENT_DATE': case 'PAIR_EVENT_SEASON': return `${entry.part?.kind === 'template' ? 'Template' : 'Event'} ${id} never fires.`;
         case 'PAIR_BIRTHDAY': return `${personOf(entry, world) || id}’s birthday is dropped.`;
         case 'PAIR_CULTURE': return `Name list ${id} is unused.`;

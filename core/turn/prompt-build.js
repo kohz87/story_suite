@@ -23,6 +23,8 @@ export { KEPT_LINES_MAX, KEPT_CHARS_MAX };
 export { KEPT_PRELUDE_TOKENS } from './prelude-run.js';
 import { stripMarkers } from '../interaction/markers.js';
 import { runPreludes } from './prelude-run.js';
+import { runChatStart } from './chat-start.js';
+import { hideStartLines } from './start-hide.js';
 
 export function createPromptBuild(s, deps) {
     const { ia, ctx, metadata, store, bus, registry, settings, events, timeline, onBlocked, notify, initial, prepare, hostSettings, viewReader, view, contextNow, hasCarrier, lastCarrier, isPrelude, markBusy, markIdle, setPrompts, clearPrompts, problem, trySave, held, claimQuiet, FOREGROUND, HOOK_TIMEOUT_MS, ASSIST_WAIT_MS, PREPARE_WAIT_MS, OWN_PROMPT_PARTS, OWN_PROMPT_CHARS, STRIP_CACHE, HAS_BLOCK, HAS_LEGACY, hookTimeout, normalizeType } = deps;
@@ -62,10 +64,15 @@ export function createPromptBuild(s, deps) {
         const commit = !dryRun && type !== 'continue';
         // `again`: an earlier attempt at this reply was never captured (a retried interceptor), so a hook may reuse its work.
         const again = s.session !== null;
+        // Whether the message being written is message 0 (a greeting swiped past the last one): nothing seeds the clock from it.
+        const writesGreeting = (type === 'swipe' || type === 'continue' ? (ctx?.chat?.length ?? 0) - 1 : ctx?.chat?.length ?? 0) <= 0;
+        const info = { type, dryRun, commit, again, writesGreeting };
+        // The chat's start (turn/chat-start.js) is committed before any beforeGenerate hook looks at the clock or the place.
+        if (await runChatStart({ registry, view, bus, events, problem, hookTimeout, chat: ctx?.chat }, info)) committed = true;
         for (const { moduleId, fn } of registry.hookEntries('beforeGenerate')) {
             let out;
             const limit = hookTimeout(fn);
-            try { out = await within(fn(view(), { type, dryRun, commit, again }), limit); } catch (error) {
+            try { out = await within(fn(view(), { ...info }), limit); } catch (error) {
                 problem({ module: moduleId, code: 'FAILED', message: `beforeGenerate failed: ${error?.message ?? error}` });
                 continue;
             }
@@ -369,7 +376,9 @@ export function createPromptBuild(s, deps) {
         }
     }
 
-    function strippedText(text) {
+    function strippedText(given) {
+        // (a start line goes first, from the comment form anywhere and a bare line of message 0: turn/start-hide.js)
+        const text = /~\s*start/i.test(given) ? hideStartLines(given, ctx?.chat) : given;
         if (!HAS_BLOCK.test(text)) return text;
         let out = s.stripped.get(text);
         if (out === undefined) {

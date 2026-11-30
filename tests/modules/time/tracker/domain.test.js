@@ -16,7 +16,7 @@ test('the part has the shape MODULES §A names', () => {
     assert.deepEqual(Object.keys(part.queries), ['threads.hash', 'director.time', 'director.replyClock', 'director.calendar', 'director.threads', 'director.thread']);
     assert.deepEqual(Object.keys(part.commands), ['director.seed', 'director.clock', 'director.calendarNames', 'threads.offer', 'threads.accept', 'quest.edit', 'quest.giveup', 'quest.delete', 'threads.intent', 'director.initiative']);
     assert.equal(part.commands['director.initiative'].feature, 'story-director.initiative');
-    assert.deepEqual(Object.keys(part.hooks), ['beforeGenerate', 'afterCapture', 'replayGuard']);
+    assert.deepEqual(Object.keys(part.hooks), ['chatStart', 'beforeGenerate', 'afterCapture', 'replayGuard']);
     // The Director screen is the screens part's `story-director/director`.
     assert.deepEqual(part.tabs, []);
     assert.equal(typeof part.context.static, 'function');

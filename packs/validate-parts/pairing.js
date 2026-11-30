@@ -65,6 +65,25 @@ function checkRecords(list, path, idKey, calendar, errors) {
     });
 }
 
+/** What is wrong with a written date (`{ year, month, day }`) on the pair's calendar, in words, or ''. */
+function writtenDateProblem(calendar, date) {
+    // (the built-in game reads a date on the Gregorian calendar, where February 29 comes only in a leap year)
+    const leapless = calendar.builtIn && Number(date.month) === 2 && Number(date.day) === 29 && !gregorianLeap(date.year);
+    return leapless ? `February has 28 days in ${date.year} on ${calendar.name}, so day 29 never comes` : dateProblem(calendar, date.month, date.day);
+}
+
+// The greetings' own dates, as the pack's file writes them (the checked pack holds no greetings): a month or day the calendar has not got makes a start line
+// the chat refuses.
+function checkGreetingDates(greetings, calendar, errors) {
+    (Array.isArray(greetings) ? greetings : []).forEach((greeting, n) => {
+        const date = greeting?.date;
+        if (!date || !Number.isInteger(date.month) || !Number.isInteger(date.day)) return;
+        const problem = writtenDateProblem(calendar, date);
+        const label = String(greeting.label ?? n + 1);
+        if (problem) errors.push({ code: 'PAIR_GREETING_DATE', path: `content.start.greetings[${n}].date`, part: { kind: 'greeting', id: label }, message: `The greeting "${label}" (month ${date.month}, day ${date.day}): ${problem}. A chat does not use its start line.` });
+    });
+}
+
 /** The ids, names and aliases the world's regions answer to (and the region ids its places name), folded. */
 function regionKeys(world) {
     const keys = new Set();
@@ -77,20 +96,20 @@ function regionKeys(world) {
  * The world's calendar-dependent parts against the game's calendar and names.
  * @param {object|null} world a normalized world pack (kind "world"); null checks nothing.
  * @param {object|null} game a normalized game pack, or null for the built-in game.
+ * @param {{ greetings?: object[] }} written the world's `content.start.greetings` as its file writes them.
  * @returns {{ errors: object[], warnings: object[], info: object[] }} each `{ code, path, message, part: { kind, id } }`.
  */
-export function checkPairing(world, game) {
+export function checkPairing(world, game, written = {}) {
     const errors = [], warnings = [], info = [];
     if (!world) return { errors, warnings, info };
     const calendar = calendarOf(game);
 
     const date = world.start?.date;
     if (date) {
-        // (the built-in game reads the date on the Gregorian calendar, where February 29 comes only in a leap year)
-        const leapless = calendar.builtIn && Number(date.month) === 2 && Number(date.day) === 29 && !gregorianLeap(date.year);
-        const problem = leapless ? `February has 28 days in ${date.year} on ${calendar.name}, so day 29 never comes` : dateProblem(calendar, date.month, date.day);
+        const problem = writtenDateProblem(calendar, date);
         if (problem) errors.push({ code: 'PAIR_START_DATE', path: 'content.start.date', part: { kind: 'start', id: 'date' }, message: `The start date (month ${date.month}, day ${date.day}): ${problem}. The chat starts on day 1 of month 1 of year ${date.year}.` });
     }
+    checkGreetingDates(written.greetings, calendar, errors);
     checkRecords(world.content?.worldEvents, 'content.worldEvents', 'id', calendar, errors);
     checkRecords(world.content?.templates, 'content.templates', 'template', calendar, errors);
 

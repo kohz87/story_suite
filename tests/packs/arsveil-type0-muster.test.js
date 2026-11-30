@@ -19,10 +19,10 @@ const FAR = 'Highmark Capital';
 const OFFICE = 'Bluewatch Village / Guild Office';
 
 async function chat(years) {
-    const host = await newHost(true, {}, { modules: { 'story-director': { 'tracker.maxJump': 90, 'tracker.prologueYears': years } } }, WORLD);
+    const host = await newHost(true, {}, { modules: { 'story-director': { 'tracker.maxJump': 90 } } }, WORLD);
     const game = await host.packs.packs.install(read('ersveil-game'), { origin: 'game.json' });
     assert.equal(game.ok, true, JSON.stringify(game.errors));
-    await host.st.loadChat([aiMessage('The story begins.')]);
+    await host.st.loadChat([aiMessage(years ? `<!-- ~ start CY ${written.content.start.date.year - years}-10-01 07:00 -->\nThe story begins.` : 'The story begins.')]);
     return host;
 }
 const say = async (host, lines = []) => { castPlans.clear(); await host.send('Go on.', reply('Time passes.', lines)); };

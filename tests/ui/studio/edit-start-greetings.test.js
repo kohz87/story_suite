@@ -128,3 +128,29 @@ test('the checker\'s problems show under their fields; a list or a record that i
     odd.root.querySelector('.st-gremove').click();
     assert.deepEqual(odd.calls, [gone('greetings')]);
 });
+
+test('the start line row says when a chat on the open game pack, or the Built-in game, would refuse the line', () => {
+    const said = (greeting, other = null, start = {}) => {
+        installFakeDom();
+        const pack = structuredClone(WORLD);
+        pack.content.start = { date: DATE, ...start, greetings: [greeting] };
+        const ctx = { doc: pack, kind: 'world', legacy: false, other, refs: buildRefs(pack), problems: [], focus: null, commit: () => ({ ok: true }), go: () => {}, keep: () => ({}) };
+        const root = document.createElement('div');
+        root.append(...editSection({ key: 'start', where: 'content', value: pack.content.start, count: 1 }, ctx));
+        return root.querySelector('.st-grefused')?.textContent ?? '';
+    };
+    const greeting = date => ({ label: 'A', text: 'x', date: { year: 599, month: 10, day: 1, ...date } });
+    assert.equal(said(greeting({})), '');
+    assert.match(said(greeting({ era: 'AR' })), /With the Built-in game, a chat will not use this line: "AR" is not this story's era/);
+    assert.match(said(greeting({ month: 13 })), /"13" is not a month here/);
+    assert.match(said(greeting({ month: 2, day: 40 })), /not a date/);
+    assert.match(said({ label: 'A', text: 'x' }, null, { date: { ...DATE, hour: 30 } }), /24-hour time/);
+    const game = { name: 'Two months', content: { calendar: { months: [{ name: 'Sow', days: 30 }, { name: 'Reap', days: 30 }] } } };
+    assert.match(said(greeting({}), game), /With Two months, a chat will not use this line: "10" is not a month here/);
+});
+
+test('a greeting\'s month hint does not send the author to Pairing; the start date\'s still does', () => {
+    const { root } = setup({ date: { ...DATE, month: 13 }, greetings: [{ label: 'A', text: 'x', date: { year: 1, month: 13, day: 1 } }] });
+    assert.match(field(root, 'date.month').querySelector('small').textContent, /see Pairing$/);
+    assert.match(field(root, 'greetings[0].date.month').querySelector('small').textContent, /this month never comes$/);
+});

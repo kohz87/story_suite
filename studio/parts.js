@@ -17,7 +17,7 @@ export const PARTS = Object.freeze([
     { id: 'lore', name: 'Lore', group: 'World', icon: '✎', desc: 'Entries, keys, hidden and protected', kind: 'world', keys: ['lore'] },
     { id: 'cast', name: 'Cast', group: 'World', icon: '♥', desc: 'People NPC State starts from', kind: 'world', keys: ['cast'] },
     { id: 'map', name: 'Places & routes', group: 'World', icon: '◍', desc: 'Places, routes, regions, realms', kind: 'world', keys: ['places', 'routes', 'regions', 'realms', 'placeKinds', 'routeKinds', 'markets'] },
-    { id: 'conditions', name: 'Conditions', group: 'World', icon: '◐', desc: 'World states and the starting world', kind: 'world', keys: ['conditions', 'start'] },
+    { id: 'conditions', name: 'Conditions', group: 'World', icon: '◐', desc: 'World states, the starting world and the card’s greetings', kind: 'world', keys: ['conditions', 'start'] },
     { id: 'events', name: 'Events', group: 'World', icon: '✦', desc: 'World events and legacy dated events', kind: 'world', keys: ['worldEvents', 'events'] },
     { id: 'templates', name: 'Templates', group: 'World', icon: '❖', desc: 'Kinds of small happening', kind: 'world', keys: ['templates'] },
     { id: 'powers', name: 'Powers & scores', group: 'World', icon: '⚖', desc: 'Factions, rulers and world meters', kind: 'world', keys: ['powers', 'scores'] },

@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hashJson } from '../../core/replay.js';
 import { resolveFrame, updateNote } from '../../core/runtime/frame-parts/resolve.js';
-import { validatePack } from '../../packs/validate.js';
+import { checkPairing, validatePack } from '../../packs/validate.js';
+import { createInstalled } from '../../packs/installed.js';
+import { pairPacks } from '../../studio/pairing.js';
 import { check, sample } from './helpers/world-pack-sample.js';
 
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -121,4 +123,48 @@ test('in a running chat: adding them says nothing; a version bump alone says the
     const versioned = version => { const world = packWith(CARD); world.version = version; return check(world).pack; };
     assert.match(updateNote(frame, packs(versioned('1.0.1'))).message, /changed since this chat began \(1\.0\.0 → 1\.0\.1\)\.$/);
     assert.match(updateNote(frame, packs(versioned('2.0.0'))).message, /Start a new chat to be safe\.$/);
+});
+
+test('a greeting with a place and no date needs the pack\'s start.date: no line could be written', () => {
+    refused({ date: undefined, ...one({ place: 'tidehaven' }) }, `${AT}.date`, /a greeting with a place needs a date when the pack has no start\.date/);
+    accepted({ date: undefined, greetings: [{ ...MAIN, place: 'tidehaven', date: { year: 600, month: 1, day: 1 } }] });
+    accepted({ date: undefined, greetings: [MAIN] });
+    accepted(one({ place: 'tidehaven' }));
+});
+
+test('a greeting era that is not start.date\'s is warned of, not refused', () => {
+    const warned = result => (result.warnings ?? []).filter(item => item.code === 'START_GREETING_ERA').map(item => [item.path, item.message]);
+    const other = accepted(one({ date: { era: 'AR', year: 599, month: 10, day: 1 } }));
+    assert.equal(warned(other).length, 1);
+    assert.equal(warned(other)[0][0], `${AT}.date.era`);
+    assert.match(warned(other)[0][1], /"AR" is not start\.date's "CY"/);
+    assert.deepEqual(warned(accepted(one({ date: { era: 'cy', year: 599, month: 10, day: 1 } }))), []);
+    assert.deepEqual(warned(accepted(one({ date: { year: 599, month: 10, day: 1 } }))), []);
+});
+
+test('pairing reads the greetings as the file writes them: a month or day the game calendar has not got is an error of the pair', () => {
+    const world = accepted({}).pack;
+    const game = { id: 'g', name: 'Two months', calendar: { months: [{ name: 'Sow', days: 30 }, { name: 'Reap', days: 20 }] }, content: {} };
+    const greetings = [{ label: 'Fine', text: 'x', date: { year: 600, month: 2, day: 20 } }, { label: 'Late', text: 'x', date: { year: 600, month: 2, day: 21 } }, { label: 'None', text: 'x' }, { label: 'Far', text: 'x', date: { year: 600, month: 3, day: 1 } }];
+    const found = rules => checkPairing(world, rules, { greetings }).errors.filter(item => item.code === 'PAIR_GREETING_DATE');
+    assert.deepEqual(found(game).map(item => [item.path, item.part.id]), [['content.start.greetings[1].date', 'Late'], ['content.start.greetings[3].date', 'Far']]);
+    assert.match(found(game)[0].message, /Reap has 20 days in Two months's calendar/);
+    assert.deepEqual(found(null), [], 'the built-in calendar has them all');
+    assert.deepEqual(checkPairing(world, null, { greetings: [{ label: 'Leap', date: { year: 599, month: 2, day: 29 } }] }).errors.filter(item => item.code === 'PAIR_GREETING_DATE').length, 1);
+    assert.deepEqual(checkPairing(world, game).errors.filter(item => item.code === 'PAIR_GREETING_DATE'), [], 'none given, none checked');
+});
+
+test('Studio\'s pair check and the installed pair read the greetings too; a line refused for another reason is a warning', () => {
+    const world = packWith({ greetings: [{ label: 'Far', text: 'x', date: { year: 600, month: 13, day: 1 } }, { label: 'Era', text: 'x', date: { era: 'AR', year: 600, month: 1, day: 1 } }] });
+    const paired = pairPacks(JSON.stringify(world), null);
+    assert.deepEqual(paired.errors.filter(item => item.code.startsWith('PAIR_GREETING')).map(item => item.part.id), ['Far']);
+    assert.deepEqual(paired.warnings.filter(item => item.code === 'PAIR_GREETING_LINE').map(item => item.part.id), ['Era']);
+    assert.match(paired.warnings.find(item => item.code === 'PAIR_GREETING_LINE').message, /"AR" is not this story's era/);
+    const settings = {};
+    const installed = createInstalled({ settings: { read: () => settings, save: () => {} } });
+    return installed.install(JSON.stringify(world)).then(done => {
+        assert.equal(done.ok, true, JSON.stringify(done.errors));
+        const pack = installed.get(done.id);
+        assert.deepEqual(installed.pair(pack, null).errors.filter(item => item.code === 'PAIR_GREETING_DATE').map(item => item.part.id), ['Far']);
+    });
 });

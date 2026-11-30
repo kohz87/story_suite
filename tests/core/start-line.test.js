@@ -31,6 +31,15 @@ test('found: the comment form and a bare line, each on a line of its own; lines 
     assert.deepEqual(findStartLines(null), []);
 });
 
+test('a bare line counts only with whitespace and a digit after `~ start`: a decorative header is story text; the comment form keeps the loose test', () => {
+    for (const text of ['~ Start of Chapter One ~\nProse.', '~ Start ~', '~ start here, {{user}} ~', '~ start: 599-1-1', '~ start never | place: Ward 3']) {
+        assert.deepEqual(findStartLines(text), [], text);
+        assert.deepEqual(resolveStartLine(text, ARSVEIL), { greeting: null, place: null, problems: [] }, text);
+    }
+    for (const text of ['~ start CY 599-10-01', '~start 599-1-1', '~ start Goldwane 12, 599', '~ start 1 never']) assert.deepEqual(findStartLines(text).map(found => found.form), ['bare'], text);
+    assert.deepEqual(findStartLines('<!-- ~ Start ~ -->').map(found => found.form), ['comment']);
+});
+
 test('date forms: year-month-day with the month as a number or a name, and `month day, year`, with an era and a time or not', () => {
     const month = ARSVEIL.calendar.config.months[9].name;
     const expected = { year: 599, month: 10, day: 1, hour: 6, minute: 5 };
@@ -125,7 +134,7 @@ test('no line: nothing and no problem; only the first line on its own counts, an
     const two = resolveStartLine('<!-- ~ start 599-10-01 -->\n~ start 598-10-01\n~ start 597-10-01', ARSVEIL);
     assert.equal(two.greeting.year, 599);
     assert.deepEqual(two.problems.map(problem => problem.code), ['START_SECOND']);
-    const bad = resolveStartLine('~ start never\n~ start 598-10-01', ARSVEIL);
+    const bad = resolveStartLine('~ start never 5\n~ start 598-10-01', ARSVEIL);
     assert.equal(bad.greeting, null, 'a bad first line is not replaced by the second');
     assert.deepEqual(bad.problems.map(problem => problem.code), ['START_UNREADABLE', 'START_SECOND']);
 });

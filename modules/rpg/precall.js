@@ -19,6 +19,7 @@ import { FOES_TOUCH_QUERY } from './names.js';
 import { isNamedIn } from './open.js';
 import { runPrecheck, wantsPrecheck } from './board/precheck-run.js';
 import { lapseOffer } from './board/lapse.js';
+import { startlessText } from '../../core/capture.js';
 
 // The fight kind the board offers and carries (the registry's id; the core never names it), and the choices the pause offers.
 const FIGHT_KIND = 'story-block/fight', CHOICES = ['board', 'auto', 'plain'];
@@ -59,7 +60,7 @@ function currentFoes(view, messages, sheet, text, index) {
 }
 
 /** The text of the reply just before the reader's last message (the narration that introduced the foes), or ''. */
-const previousReply = messages => { const before = messages.at(-2); return before && !before.is_user && !before.is_system ? String(before.mes ?? '') : ''; };
+const previousReply = messages => { const before = messages.at(-2); return before && !before.is_user && !before.is_system ? startlessText(before, messages) : ''; };
 
 /**
  * The hook. `deps`: { chat() → SillyTavern's chat array, metadata() → the chat's metadata, moduleId,

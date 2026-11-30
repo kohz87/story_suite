@@ -21,7 +21,7 @@ export const part = {
   queries:  { /* name: (state, args) => plain data */ },
   kinds:    { /* kind: { grammar: 'one line', apply(ctx, line) } */ },   // change-line kinds
   context:  { static: () => '' /* may be '' */, tail: view => ({ lines: [], optional: [] }), budget: 0 },
-  hooks:    { /* 'item.define' | 'currency' | 'beforeGenerate' | 'afterCapture': fn */ },
+  hooks:    { /* 'item.define' | 'currency' | 'chatStart' | 'beforeGenerate' | 'afterCapture': fn (SPEC §4.1, §6) */ },
   settings: { section: 'Combat', defaults: {}, schema: {} },
   tabs:     [ /* { id, title, icon, render(el, view, api) } */ ],
 };

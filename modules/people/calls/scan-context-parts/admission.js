@@ -1,4 +1,5 @@
 /* NPC State: the story prose used to admit a new person. */
+import { startlessText } from '../../../../core/capture.js';
 import { storyProse } from '../../core/core.js';
 
 /**
@@ -10,6 +11,6 @@ export function storyTextsForAdmission(chat, upTo = Infinity) {
     const list = Array.isArray(chat) ? chat.slice(0, Number.isInteger(upTo) && upTo >= 0 ? upTo + 1 : undefined) : [];
     return list
         .filter(message => message && !message.is_system)
-        .map(message => storyProse(String(message.mes || '')))
+        .map(message => storyProse(startlessText(message, chat)))
         .filter(Boolean);
 }

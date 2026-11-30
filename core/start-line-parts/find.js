@@ -3,6 +3,8 @@
 import { closedPairs } from '../capture/blocks-parts/pairs.js';
 
 const START = /^\s*~\s*start(?![\p{L}\p{N}_-])/iu;
+// A bare line (no comment) counts only with a date to read: whitespace after `~ start`, then a digit before any `|`. A header like "~ Start of Chapter One ~" is story text.
+const DATED = /^\s*~\s*start\s[^|]*\d/iu;
 const OPEN = /<!--/g;
 const CLOSE = /-->/g;
 
@@ -27,7 +29,7 @@ const blankBetween = (text, from, to) => !text.slice(from, to).trim();
 /**
  * Every start line in `text`, in order: `[{ form: 'comment' | 'bare' | 'open', start, end, body, alone }]`. `body` is the line from its `~` on, trimmed; `start` and
  * `end` bound what writes it (the whole comment, or the bare line without its line break); `alone`: nothing else stands on its line or lines. A comment counts
- * when its text begins with `~ start`; other comments, and lines inside them, are never one. `open`: such a comment that is never closed (it runs to its line's end here).
+ * when its text begins with `~ start`; a bare line also needs a digit after it (a date). Other comments, and lines inside them, are never one. `open`: such a comment that is never closed (it runs to its line's end here).
  */
 export function findStartLines(text) {
     const value = String(text ?? '');
@@ -45,7 +47,7 @@ export function findStartLines(text) {
         const start = at;
         at += line.length + 1;
         const unclosed = /^\s*<!--/.test(line);
-        if (!isStartText(unclosed ? line.replace(/^\s*<!--/, '') : line)) continue;
+        if (!(unclosed ? isStartText(line.replace(/^\s*<!--/, '')) : isStartText(line) && DATED.test(line.split('\u0001')[0]))) continue;
         // (a comment later on the same line is not part of the bare line)
         const cut = line.indexOf('\u0001');
         const length = (cut < 0 ? line : line.slice(0, cut)).trimEnd().length;

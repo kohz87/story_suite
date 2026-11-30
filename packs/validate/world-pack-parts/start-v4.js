@@ -16,13 +16,13 @@ function checkStartKeys(start, say) {
 }
 
 /** The date and place of `content.start` (`raw`, whatever the file gave) → `{ date?, place? }` kept; every Problem is added. `places`: the kept places. */
-export function checkStartV4(raw, places, add) {
+export function checkStartV4(raw, places, add, warn = () => {}) {
     const say = (field, message, code = 'BAD_RECORD') => add(code, `content.start${field ? `.${field}` : ''}`, `The start: ${message}`);
     if (!isObject(raw)) return say('', 'content.start must be an object like { "date": { … }, "place": "<place id>", "world": { … } }.', 'BAD_CONTENT'), {};
     checkStartKeys(raw, say);
     const date = raw.date === undefined ? null : checkStartDate(raw.date, say);
     const place = raw.place === undefined ? null : checkStartPlace(raw.place, places, say);
-    if (raw.greetings !== undefined) checkStartGreetings(raw.greetings, { places, startDate: date, say });
+    if (raw.greetings !== undefined) checkStartGreetings(raw.greetings, { places, startDate: date, hasDate: raw.date !== undefined, say, warn });
     if (raw.card !== undefined) checkStartCard(raw.card, say);
     // Only what the game reads is kept: the normalized pack, and so the chat frame's hash, does not hold the card's greetings.
     return { ...(date ? { date } : {}), ...(place ? { place } : {}) };

@@ -122,4 +122,7 @@ export const RULE_LINES = Object.freeze({
     // A Text RPG `+ foes` and `+ downtime` rate a kind by three level steps, at 15, 30 and 60 (Text RPG rules/foe-ladder.js); it wins over `foeBandsFine`. A reply with no mark keeps the bands
     // it had: for foes the finer ones with `foeBandsFine` and the wider ones without, for downtime the finer ones. Any foes or downtime line counts, so an old reply with one never gains it on Continue or Re-read.
     foeSteps: line => line?.kind === 'foes' || line?.kind === 'downtime',
+    // A greeting's start line (`~ start …`, core/start-line.js) sets the chat's first clock and place (turn/chat-start.js). Static per chat, read with `view.rule` (persist chatMarked):
+    // a chat whose first reply lacks the mark never reads a line.
+    greetingStart: () => false,
 });

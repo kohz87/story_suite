@@ -6,5 +6,5 @@ export const DAY_MINUTES = 1440;
 export const MAX_JUMP_DAYS = 30;
 /** The furthest year a time line may name, either way of year 0. */
 export const MAX_YEAR = 999999;
-/** The most years before the world's start date a new chat may begin (`prologueYears`). */
+/** The most years before the world's start date a stored seed may name (`yearsBefore`, from the removed setting `prologueYears`). */
 export const MAX_PROLOGUE_YEARS = 30;

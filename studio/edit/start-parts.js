@@ -23,13 +23,14 @@ export function problemAt(ctx, field, exact = false) {
 }
 
 // The month's name in the calendar the world is paired with: the open game pack's, or the built-in one.
-function monthHint(month, other) {
+function monthHint(month, other, greeting) {
     const own = isObject(other) && Array.isArray(other.content?.calendar?.months) && other.content.calendar.months.length ? other.content.calendar.months : null;
     const months = own ?? GREGORIAN;
     const where = own ? (other.name || other.id || 'the open game pack') : 'the built-in calendar';
     if (!Number.isInteger(month)) return `The month's number in the calendar (${where} has ${months.length})`;
     const found = months[month - 1];
-    return found ? `${found.name} in ${where}` : `${where} has ${months.length} months, so this month never comes: see Pairing`;
+    // (a greeting's month is told on its start line row too, so its hint sends nobody to Pairing)
+    return found ? `${found.name} in ${where}` : `${where} has ${months.length} months, so this month never comes${greeting ? '' : ': see Pairing'}`;
 }
 
 /**
@@ -38,7 +39,7 @@ function monthHint(month, other) {
  */
 export function dateRows(date, ctx, field, put, hints = {}) {
     return DATE_ROWS.map(([key, type, label, hint]) => {
-        const said = key === 'month' ? monthHint(date.month, ctx.other) : hints[key] ?? hint;
+        const said = key === 'month' ? monthHint(date.month, ctx.other, field.startsWith('greetings[')) : hints[key] ?? hint;
         const spec = { type, key: `${field}.${key}`, label, hint: said, value: date[key] ?? (type === 'number' ? null : ''), problem: problemAt(ctx, `${field}.${key}`) };
         const row = fieldRow(spec, (_, value) => {
             const blank = value === null || (typeof value === 'string' && value.trim() === '');

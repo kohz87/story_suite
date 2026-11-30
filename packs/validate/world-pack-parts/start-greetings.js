@@ -31,17 +31,22 @@ function checkText(text, at, say) {
 
 const isLater = (date, start) => (date.year - start.year || date.month - start.month || date.day - start.day) > 0;
 
-// A greeting's own date: a `start.date`, whose time is a clock time (the line it becomes takes no other), on the pack's start day or before it.
-function checkDate(value, at, startDate, say) {
+// A greeting's own date: a `start.date`, whose time is a clock time (the line it becomes takes no other), on the pack's start day or before it. An era
+// of its own that is not the pack's is only warned of: it may be the paired calendar's, which this check cannot see.
+function checkDate(value, at, startDate, say, warn) {
     const date = checkStartDate(value, (field, message, code) => say(`${at}.${field}`, message, code), 'greeting date');
     if (!date) return;
+    if (date.era && startDate?.era && foldKey(date.era) !== foldKey(startDate.era)) warn('START_GREETING_ERA', `content.start.${at}.date.era`, `The start: the greeting's era "${date.era}" is not start.date's "${startDate.era}"; a chat reads its start line only if "${date.era}" is the game calendar's era.`);
     if (date.hour > 23) say(`${at}.date.hour`, 'hour must be from 0 to 23.');
     if (date.minute > 59) say(`${at}.date.minute`, 'minute must be from 0 to 59.');
     if (startDate && isLater(date, startDate)) say(`${at}.date`, 'a greeting\'s day may not be after the pack\'s start.date.');
 }
 
-/** `content.start.greetings`. `places`: the kept places; `startDate`: the checked `start.date`, or null; `say(field, message, code)` is rooted at `content.start`. */
-export function checkStartGreetings(value, { places, startDate, say }) {
+/**
+ * `content.start.greetings`. `places`: the kept places; `startDate`: the checked `start.date`, or null; `hasDate`: whether the pack writes one at all;
+ * `say(field, message, code)` is rooted at `content.start`; `warn(code, path, message)` is the pack's.
+ */
+export function checkStartGreetings(value, { places, startDate, hasDate, say, warn }) {
     if (!Array.isArray(value) || value.length < 1 || value.length > LIMIT.count) return say('greetings', `start.greetings must be a list of 1 to ${LIMIT.count} greetings.`);
     const seen = new Set();
     value.forEach((record, n) => {
@@ -50,7 +55,9 @@ export function checkStartGreetings(value, { places, startDate, say }) {
         checkFields(record, LIMIT.greetingFields, at, 'greeting', say);
         checkLabel(record.label, at, seen, say);
         checkText(record.text, at, say);
-        if (record.date !== undefined) checkDate(record.date, at, startDate, say);
+        if (record.date !== undefined) checkDate(record.date, at, startDate, say, warn);
+        // A start line needs a date: with none anywhere, the place could not be written.
+        else if (record.place !== undefined && !hasDate) say(`${at}.date`, 'a greeting with a place needs a date when the pack has no start.date.');
         if (record.place !== undefined) checkStartPlace(record.place, places, (field, message, code) => say(`${at}.${field}`, message, code), 'greeting place');
     });
 }
@@ -61,5 +68,5 @@ export function checkStartCard(value, say) {
     checkFields(value, LIMIT.cardFields, 'card', 'card', say);
     const { name, description } = value;
     if (name !== undefined && (typeof name !== 'string' || !name.trim() || length(name) > LIMIT.cardName)) say('card.name', `the card's name must be text of 1 to ${LIMIT.cardName} characters (leave it out to use the pack's name).`);
-    if (description !== undefined && (typeof description !== 'string' || description.length > LIMIT.cardDescription)) say('card.description', `the card's description must be text of at most ${LIMIT.cardDescription} characters (leave it out to use the pack's description).`);
+    if (description !== undefined && (typeof description !== 'string' || description.length > LIMIT.cardDescription)) say('card.description', `the card's description must be text of at most ${LIMIT.cardDescription} characters (leave it out for an empty one).`);
 }

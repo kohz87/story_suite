@@ -16,7 +16,6 @@ const ROWS = [
   ['world.roadsWind', 'Map', 'Roads wind', { hint: '× the straight line' }],
   ['world.waterAndAirSpeeds', 'Map', 'Water and air speeds', { hint: 'Boats, ships and flights for the era. Land travel comes from the party pace (Bag), not from this' }],
   ['world.clock', 'Time', 'The story clock', { type: 'info', hint: 'Always on, not a switch: dates, deadlines, drift, the cast and the digest use it' }],
-  ['world.startYearsBefore', 'Time', 'Start the story N years before the world\'s start date', { hint: 'For a new chat in a world with a start date, set before its first reply (0 to 30; 0 starts on the date). Chats already begun do not move. To skip years at once, raise Longest time jump', unit: 'years' }],
   ['world.longestTimeJump', 'Time', 'Longest time jump', { unit: 'story days' }],
   ['world.whileAwayRecapAfterAJump', 'Time', 'While-away recap after a jump of', { unit: 'story hours' }],
   ['world.deadlinesSlipOrLapseAsTi', 'Time', 'Deadlines slip or lapse as time passes', {}],

@@ -34,7 +34,7 @@ const ROLE_SYSTEM = 0;
 const MAX_PROBLEMS = 200;
 // Stripped history texts kept between prompts (each is read again for every later prompt).
 const STRIP_CACHE = 500;
-const HAS_BLOCK = /<changes/i;
+const HAS_BLOCK = /<changes|~\s*start/i;
 // Kept only so two lines listed in docs/merge/core-module-refs.txt (the createPromptBuild and createEvents calls below) stay as
 // written: the list may only shrink, and those lines still name the RPG load wait. The v1 envelope is gone (B4-11a); both are unused.
 const HAS_LEGACY = null;

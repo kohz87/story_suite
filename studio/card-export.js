@@ -10,8 +10,8 @@ const isObject = value => value !== null && typeof value === 'object' && !Array.
 const text = value => (typeof value === 'string' ? value : '');
 const fileId = doc => String(doc?.id ?? '').replace(SAFE, '-') || 'pack';
 
-// The pack's places as `packs.content` gives them (what the start line's composer matches names against).
-function placesOf(doc) {
+/** The pack's places as `packs.content` gives them (what the start line's composer matches names against). */
+export function placesOf(doc) {
     const places = Array.isArray(doc?.content?.places) ? doc.content.places : [];
     return places.filter(place => isObject(place) && typeof place.id === 'string' && typeof place.name === 'string')
         .map(place => ({ pack: doc.id, slug: place.id, id: `pack.${doc.id}/${place.id}`, name: place.name, aliases: Array.isArray(place.aliases) ? place.aliases.filter(word => typeof word === 'string') : [] }));
@@ -31,7 +31,7 @@ export function greetingLine(doc, greeting) {
 export function cardState(pack) {
     if (!pack?.doc || pack.legacy || pack.kind !== 'world' || exportBlock(pack)) return { on: false, note: null };
     const greetings = pack.doc.content?.start?.greetings;
-    if (!Array.isArray(greetings) || !greetings.length) return { on: false, note: 'Export card is off: no greetings yet.' };
+    if (!Array.isArray(greetings) || !greetings.length) return { on: false, note: 'Export card is off: add a greeting in Conditions › Start.' };
     return { on: true, note: null };
 }
 
@@ -50,7 +50,8 @@ export function buildCard(doc, { lorebook = false } = {}) {
     ].filter(Boolean).join('\n');
     const shared = {
         name: text(card.name).trim() ? card.name : text(doc.name) || text(doc.id),
-        description: text(card.description ?? doc.description),
+        // (a blank description stays blank: the pack's own is written for the pack's reader, and the narrator would read it)
+        description: text(card.description),
         personality: '',
         scenario: '',
         first_mes: first,

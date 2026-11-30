@@ -123,6 +123,12 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         for (const fn of listeners) fn();
     };
     const sizeOf = entry => byteLength(JSON.stringify(entry.pack ?? null));
+    // An installed world's greetings as its file writes them (the checked pack keeps none): the pairing check reads their dates.
+    const writtenGreetings = id => {
+        let raw = entries().find(entry => entry.id === id)?.pack;
+        if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { return undefined; } }
+        return raw?.content?.start?.greetings;
+    };
     // The pack's portraits after an install: `{ portraits: report }` when it names some or images came with it, else nothing.
     const portraitsOf = async (pack, files) => {
         const picked = Array.isArray(files) ? files : [];
@@ -141,7 +147,7 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         /** The reader's own rank label and starting money and items (own.js): `own.read()`, and `own.set(key, value)` (the caller saves through `setOwn`). */
         own,
         /** `checkPairing(world, game)` of the selected pair (the checker is there once a pack has been read: no lines while it loads). */
-        pair: (world, game) => (pairer ? pairer(world, game) : { errors: [], warnings: [], info: [] }),
+        pair: (world, game) => (pairer ? pairer(world, game, { greetings: writtenGreetings(world?.id) }) : { errors: [], warnings: [], info: [] }),
         async setOwn(key, value) {
             if (!own.set(key, value)) return false;
             await changed();

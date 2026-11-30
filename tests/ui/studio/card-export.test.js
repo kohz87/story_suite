@@ -75,10 +75,11 @@ for (const [width, height] of [[390, 844], [1280, 900]]) for (const theme of ['d
       await page.setInputFiles('.st-file', ZIP);
       await page.waitForFunction(() => /Arsveil/.test(document.querySelector('.shd .ttl small').textContent));
       assert.equal(await page.isDisabled('.st-card-out'), true, 'no greetings yet');
-      assert.match(await page.textContent('.st-card-note'), /no greetings/);
+      assert.match(await page.textContent('.st-card-note'), /add a greeting in Conditions › Start/);
       assert.deepEqual(await sideways(page), []);
       await shot(page, `${name}-0-off`);
       await page.evaluate(() => globalThis.storySuiteStudio.show('conditions'));
+      await shot(page, `${name}-11-conditions`);
       await addGreetings(page);
       await page.waitForFunction(() => !document.querySelector('.st-card-out').disabled);
       assert.equal(await page.textContent('[data-greeting="0"] .st-gline code'), '<!-- ~ start CY 611-10-01 07:00 | place: Bluewatch Village / Guild Office -->');
@@ -90,6 +91,17 @@ for (const [width, height] of [[390, 844], [1280, 900]]) for (const theme of ['d
       }
       await scrollTo(page, '[data-greeting="1"] .st-gline');
       await shot(page, `${name}-5-line`);
+
+      // A line a chat would refuse (an era no calendar here has) is said under it, and goes when the era does.
+      assert.equal(await page.$('.st-grefused'), null);
+      await commit(page, '[data-key="greetings[1].date.era"] input', 'AR');
+      await page.waitForSelector('[data-greeting="1"] .st-grefused');
+      assert.match(await page.textContent('.st-grefused'), /a chat will not use this line: "AR" is not this story's era/);
+      await scrollTo(page, '[data-greeting="1"] .st-gline');
+      assert.deepEqual(await sideways(page), []);
+      await shot(page, `${name}-10-refused`);
+      await commit(page, '[data-key="greetings[1].date.era"] input', '');
+      await page.waitForFunction(() => !document.querySelector('.st-grefused'));
 
       // JSON: the lorebook link is off by default.
       await page.click('.st-card-out');

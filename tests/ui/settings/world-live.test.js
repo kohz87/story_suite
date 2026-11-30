@@ -25,7 +25,7 @@ async function live(t) {
 const SAMPLE = {
   'world.calendar': 'Custom', 'world.era': 'AB', 'world.months': 'First: 20, Second: 30', 'world.weekdays': 'One, Two', 'world.leapYears': false,
   'world.weather': 'The story only', 'world.northIs': 'Down', 'world.eastIs': 'Left', 'world.kmPerMapUnit': 2.5, 'world.roadsWind': 1.5, 'world.waterAndAirSpeeds': 'Modern',
-  'world.startYearsBefore': 12, 'world.longestTimeJump': 12, 'world.whileAwayRecapAfterAJump': 9, 'world.deadlinesSlipOrLapseAsTi': false, 'world.quietAfter': 7, 'world.quietAfterStoryDays': 11,
+  'world.longestTimeJump': 12, 'world.whileAwayRecapAfterAJump': 9, 'world.deadlinesSlipOrLapseAsTi': false, 'world.quietAfter': 7, 'world.quietAfterStoryDays': 11,
   'world.dueSoon': 4, 'world.daysWhole': 10, 'world.daysAll': 99, 'world.remindTheStoryOfTheLastD': false,
 };
 
@@ -124,12 +124,7 @@ test('Weather and World events say they are the Director card\'s switches; a lin
   assert.ok(by('world.tempo'));
 });
 
-test('the World and time page has the prologue row: it stores tracker.prologueYears, held to 0..30', async t => {
-  const { host, port, rows } = await live(t);
-  const row = () => rows().find(r => r.key === 'world.startYearsBefore');
-  assert.deepEqual([row().group, row().type, row().value, row().label], ['Time', 'num', 0, 'Start the story N years before the world\'s start date']);
-  for (const [asked, kept] of [[12, 12], [99, 30], [-4, 0]]) {
-    assert.equal((await port.command('settings.set', { key: 'world.startYearsBefore', value: asked })).ok, true);
-    assert.deepEqual([host.sdk.settings(DIR)['tracker.prologueYears'], row().value], [kept, kept], String(asked));
-  }
+test('the World and time page has no prologue row: a prologue is a greeting\'s start line', async t => {
+  const { rows } = await live(t);
+  assert.equal(rows().some(r => r.key === 'world.startYearsBefore' || /years before/i.test(r.label)), false);
 });

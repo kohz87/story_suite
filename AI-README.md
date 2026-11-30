@@ -611,7 +611,7 @@ open `/studio/`; Settings › Packs has an Open Studio link. These are its parts
 | Lore | World | Entries, keys, hidden and protected |
 | Cast | World | People NPC State starts from |
 | Places & routes | World | Places, routes, regions, realms |
-| Conditions | World | World states and the starting world |
+| Conditions | World | World states, the starting world and the card’s greetings |
 | Events | World | World events and legacy dated events |
 | Templates | World | Kinds of small happening |
 | Powers & scores | World | Factions, rulers and world meters |

@@ -1,0 +1,23 @@
+// A chat with no usable start line, and a chat an earlier build saved, come out as the build before the start line (646fa9262) made them: requests, extension
+// prompts, state, message texts, records and Problems (the new rule mark's own name and the state hashes aside). The fixture was recorded by running
+// identity.helpers.js on that build.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { GREETINGS, newChat, reopened } from './identity.helpers.js';
+
+const before = JSON.parse(readFileSync(new URL('./fixtures/before-start-line.json', import.meta.url), 'utf8'));
+
+for (const name of Object.keys(GREETINGS)) {
+    test(`a new chat with no start line (${name} greeting) is what the build before made`, async () => {
+        assert.deepEqual(await newChat(GREETINGS[name]), before.chats[name]);
+    });
+}
+
+for (const [name, saved] of Object.entries(before.saved)) {
+    test(`a chat saved by the build before (${name} greeting) loads and plays on as there; a line in it is never read, only hidden from what is sent`, async () => {
+        const { chat, loaded, played } = saved;
+        assert.deepEqual(await reopened(chat), { loaded, played });
+    });
+}

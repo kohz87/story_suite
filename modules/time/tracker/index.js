@@ -11,12 +11,11 @@ import { GRAMMAR, GRAMMAR_ALONE, PACING_TEXT, TAIL_BUDGET, directorTail, grammar
 import { threadCommands, threadReplayGuard } from './writers.js';
 import { questCommands } from './quest-edit.js';
 import { intentCommand } from './acceptance.js';
-import { SEED, seedCommand, seedHook } from './seed.js';
+import { SEED, seedCommand, seedHook, seedStartHook } from './seed.js';
 import { CALENDAR_NAMES, CLOCK, calendarNamesCommand, calendarNamesHook, clockCommand } from './clock-set.js';
 import { DEFAULT_COOLDOWN, FEATURE as INITIATIVE_FEATURE, INITIATIVE, INITIATIVE_STATIC, MAX_COOLDOWN, initiativeCommand, initiativeHook } from './initiative.js';
 import { DEFAULT_ELSEWHERE, MAX_ELSEWHERE } from './scene.js';
 import { PRESET_CHOICES, settingsDefaults } from './time.js';
-import { MAX_PROLOGUE_YEARS } from './time-parts/limits.js';
 import { THREADS_FEATURE, ownedKind } from './threads.js';
 
 // A kind Story Director alone words otherwise (GRAMMAR_ALONE) gets its grammar from the module set. The agenda,
@@ -32,8 +31,8 @@ const kinds = Object.fromEntries(THREAD_KINDS.map(kind => [kind, {
 }]));
 kinds.time = { grammar: GRAMMAR.time, apply: applyTimeLine };
 
-function beforeGenerate(view) {
-    const outs = [seedHook(view), initiativeHook(view)].filter(Boolean);
+function beforeGenerate(view, info) {
+    const outs = [seedHook(view, info), initiativeHook(view)].filter(Boolean);
     if (!outs.length) return undefined;
     return { lines: [], commands: outs.flatMap(out => out.commands ?? []) };
 }
@@ -73,7 +72,8 @@ export const part = {
         parts: [{ feature: INITIATIVE_FEATURE, static: () => INITIATIVE_STATIC }],
     },
     // Seed the clock and choose optional NPC initiative before generation.
-    hooks: { beforeGenerate, afterCapture: Object.assign((view, info) => calendarNamesHook(view, info), { always: true }), replayGuard: threadReplayGuard },
+    // `chatStart`: the clock a greeting's start line gives, before anything plans the first reply.
+    hooks: { chatStart: seedStartHook, beforeGenerate, afterCapture: Object.assign((view, info) => calendarNamesHook(view, info), { always: true }), replayGuard: threadReplayGuard },
     settings: {
         section: 'Calendar',
         defaults: settingsDefaults(),
@@ -92,8 +92,6 @@ export const part = {
                     week: { type: 'text', label: 'Weekdays (comma separated; empty for none)' },
                 },
             },
-            // Read once, when a new chat's clock is set from the world's start date (seed.js).
-            prologueYears: { type: 'int', label: 'Start the story N years before the world\'s start date', help: 'For a new chat in a world with a start date: its clock begins on the same month and day this many years earlier (0: on the date). The world\'s start conditions arrive when the story reaches the date. Chats already begun do not move. To skip years at once, raise Longest time jump.', min: 0, max: MAX_PROLOGUE_YEARS },
             dormantReplies: { type: 'int', label: 'Quiet after replies', min: 1, max: 500 },
             dormantDays: { type: 'int', label: 'Quiet after story days', min: 1, max: 3650 },
             dueSoonDays: { type: 'int', label: 'Due soon within days', min: 0, max: 365 },

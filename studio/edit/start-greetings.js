@@ -5,6 +5,7 @@
 import { h } from '../../ui/kit/dom.js';
 import { START_GREETING_LIMITS as LIMIT } from '../../packs/limits.js';
 import { greetingLine } from '../card-export.js';
+import { greetingRefusal } from '../greeting-refusal.js';
 import { fieldRow, setProblem } from '../form/fields.js';
 import { openPicker } from '../form/pick.js';
 import { definedIds } from '../model/refs.js';
@@ -25,7 +26,7 @@ function cardTextCard(start, ctx, put) {
     const row = (type, key, label, hint) => fieldRow({ type, key: `card.${key}`, label, hint, value: typeof card[key] === 'string' ? card[key] : '', problem: problemAt(ctx, `card.${key}`), ...(type === 'long' ? { rows: 3 } : {}) }, change(key));
     const section = h('section', { class: 'sgrp st-cardtext' }, h('div', { class: 'gt' }, 'Character card'),
         row('text', 'name', 'Card name', `Blank: the pack's name. At most ${LIMIT.cardName} characters`),
-        row('long', 'description', 'Card description', 'Blank: the pack\'s description. The narrator reads it'));
+        row('long', 'description', 'Card description', 'Blank: none. The narrator reads it'));
     const whole = problemAt(ctx, 'card', true);
     if (whole) section.append(h('p', { class: 'st-problem', role: 'alert' }, whole));
     return section;
@@ -37,8 +38,12 @@ function lineRow(greeting, start, ctx) {
     const why = !greeting.date && !start.date
         ? `No start line: neither this greeting nor the pack has a date${greeting.place ? ', so its place is not used. Give it a date' : ''}.`
         : 'No start line: its date or place cannot be written. See the problems.';
+    // A line the open game pack's calendar (or the built-in one) would make a chat refuse is said here, under the line as written.
+    const refused = greetingRefusal(ctx.doc?.doc ?? ctx.doc, greeting, ctx.other);
+    const against = ctx.other ? ctx.other.name || ctx.other.id || 'the open game pack' : 'the Built-in game';
     return h('div', { class: 'srow wide st-gline', dataset: { key: 'line' } },
-        h('span', { class: 'lb' }, h('b', 'Start line'), h('small', line ? 'Export card writes it above this greeting\'s text' : why)),
+        h('span', { class: 'lb' }, h('b', 'Start line'), h('small', line ? 'Export card writes it above this greeting\'s text' : why),
+            refused ? h('small', { class: 'st-grefused', role: 'alert', style: { color: 'var(--su-warn-t, var(--su-warn))' } }, `With ${against}, a chat will not use this line: ${refused}`) : null),
         line ? h('span', { class: 'ctl' }, h('code', line)) : null);
 }
 
