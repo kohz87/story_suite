@@ -1108,5 +1108,19 @@
   "tests/modules/world/daily/prologue-setting-host.test.js": "Tests the setting that starts a new chat some years before the world's start date, read once and kept by the chat.",
   "tests/modules/world/daily/prologue-replay-host.test.js": "Tests that the prologue's start state follows deletes, edits and long jumps, dated on the start date.",
   "tests/modules/world/daily/prologue-unborn-host.test.js": "Tests that people not born yet are not listed as present and take no part in dated world events.",
-  "tests/modules/scene/domains/you-body-fix.test.js": "Tests the body's effect on the item lines and the age line's edge cases: a repeat after a delete, 29 February and ways of writing an age."
+  "tests/modules/scene/domains/you-body-fix.test.js": "Tests the body's effect on the item lines and the age line's edge cases: a repeat after a delete, 29 February and ways of writing an age.",
+  "core/start-line.js": "The face of the greeting's start line: finding it, reading it against the chat's calendar and world, and writing it.",
+  "core/start-line-parts/find.js": "Says what counts as a greeting's start line and finds each one in a text: the hidden comment form and a bare line typed by hand.",
+  "core/start-line-parts/parse.js": "Reads one start line's words into its era, date, time and place, or says why it cannot be read.",
+  "core/start-line-parts/place.js": "Finds the place a start line names among the selected world's places and makes the scene place of it.",
+  "core/start-line-parts/resolve.js": "Reads a greeting's start line against the chat's calendar and the selected world: where and when the story starts, or why the line is not used.",
+  "core/start-line-parts/compose.js": "Writes the start line of a pack greeting in the comment form, taking what the greeting leaves out from the pack's start.",
+  "packs/limits-parts/start-greetings.js": "Holds the fields and caps of a world pack's card text, its start greetings and card.",
+  "packs/validate/world-pack-parts/start-greetings.js": "Checks a world pack's start greetings and card name and description, which the game never reads.",
+  "packs/validate/world-pack-parts/start-values.js": "Checks one start date and one start place as a world pack writes them, for the pack's start and each greeting.",
+  "tests/core/start-line.helpers.js": "Gives the start line tests the shipped Arsveil-Type0 world on its rules calendar and a small world whose place names clash.",
+  "tests/core/start-line.test.js": "Tests that a greeting's start line is found, read and refused as it should be: date forms, era, time, places and the later day.",
+  "tests/core/start-line-compose.test.js": "Tests that a pack greeting is written as a start line that reads back as the same date and place.",
+  "tests/core/start-line-strip.test.js": "Tests that stripping a start line removes only it and leaves other comments and story text as written.",
+  "tests/packs/start-greetings.test.js": "Tests the caps and refusals of a world pack's start greetings and card, and that they leave the pack's hash unchanged."
 }

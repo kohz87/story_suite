@@ -1,8 +1,9 @@
-// Story Suite v2: stripBlock, a reply without its change blocks, for display and the prompt history.
+// Story Suite v2: stripping what a message holds for Story Suite alone, for display and the prompt history: a reply's change blocks, and a greeting's start line.
 
 import { dropLines, strayLines } from '../capture/stray.js';
 import { findBlocks, commentParts, sectionTags, replacePairs, hiddenPairs } from '../capture/blocks.js';
 import { trimEnd } from '../capture/lines.js';
+import { findStartLines } from '../start-line-parts/find.js';
 
 /**
  * `mes` without its <Changes> blocks (bare or hidden), for display and for the prompt history.
@@ -24,4 +25,28 @@ export function stripBlock(mes, tag = 'Changes', { heads = null } = {}) {
     const blocks = findBlocks(text, tag);
     for (const block of blocks.reverse()) text = text.slice(0, block.start) + text.slice(block.end);
     return trimEnd(text);
+}
+
+/**
+ * `mes` without its start lines (core/start-line.js): every comment that begins with `~ start`, and, with `first` (the text of message 0), every bare
+ * `~ start` line. A line that stood alone goes with its line break, and the blank lines that leaves at the top or the end go too. Everything else, other
+ * HTML comments included, stays; a text with no start line comes back as it was.
+ */
+export function stripStartLine(mes, { first = false } = {}) {
+    const given = String(mes ?? '');
+    const found = findStartLines(given).filter(line => line.form === 'comment' || (first && line.form === 'bare'));
+    let text = given;
+    for (const line of found.reverse()) {
+        let from = line.start, to = line.end;
+        if (line.alone) {
+            from = text.lastIndexOf('\n', from - 1) + 1;
+            const end = text.indexOf('\n', to);
+            to = end < 0 ? text.length : end + 1;
+        }
+        const before = text.slice(0, from), after = text.slice(to);
+        text = before + after;
+        if (!before.trim()) text = text.replace(/^(?:[ \t]*\r?\n)+/, '');
+        if (!after.trim()) text = trimEnd(text);
+    }
+    return text;
 }
