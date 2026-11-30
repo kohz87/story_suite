@@ -1,4 +1,4 @@
-// Rendered check of the greetings and Export card in the Pack Studio with Arsveil-Type0: two greetings added by hand, the card sheet, the
+// Rendered check of the greetings and Export card in the Pack Studio with Arsveil-Type0 (its own card text taken out): two greetings added by hand, the card sheet, the
 // JSON and PNG downloads (a held WebP portrait and an uploaded picture, redrawn at most 1024 px), the lorebook link off until ticked, the
 // off states, and at 390 and 1280, dark and light, nothing runs sideways. Shots: CARD_SHOTS=<folder>.
 import test from 'node:test';
@@ -7,9 +7,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, serve } from './serve.js';
 import { readCardPng } from '../../../studio/card-png.js';
+import { readZip } from '../../../packs/zip.js';
+import { writeStoredZip } from '../../../studio/zip-write.js';
 
 const ZIP = path.join(ROOT, 'examples/packs/arsveil-type0.zip');
 const SHOTS = process.env.CARD_SHOTS;
+
+// The shipped zip without its card text, so the greetings are added by hand.
+async function bareZip() {
+  const files = await Promise.all(readZip(new Uint8Array(fs.readFileSync(ZIP))).map(async entry => ({ name: entry.name, bytes: await entry.read() })));
+  const pack = files.find(file => file.name === 'pack.json');
+  const doc = JSON.parse(new TextDecoder().decode(pack.bytes));
+  delete doc.content.start.card;
+  delete doc.content.start.greetings;
+  pack.bytes = new TextEncoder().encode(JSON.stringify(doc));
+  return { name: 'arsveil-type0.zip', mimeType: 'application/zip', buffer: Buffer.from(writeStoredZip(files)) };
+}
 const MAIN = 'Morning at the Guild branch desk in Bluewatch. The shutters are up and the smell of river damp comes in with every opened door. The desk clerk looks up at {{user}}. "Business with the Guild?"';
 const PROLOGUE = 'Years before the frontier. Morning comes to Hulkrow, in Thousand Sails, with tar and fish on the air and masts crowding the sky past the quays. {{user}} steps out into it.';
 
@@ -72,7 +85,7 @@ for (const [width, height] of [[390, 844], [1280, 900]]) for (const theme of ['d
       await page.addInitScript(value => localStorage.setItem('storySuite.studio.theme', value), theme);
       await page.goto(`http://127.0.0.1:${ctx.port}/studio/index.html`);
       await page.waitForSelector('.st-app .st-start');
-      await page.setInputFiles('.st-file', ZIP);
+      await page.setInputFiles('.st-file', await bareZip());
       await page.waitForFunction(() => /Arsveil/.test(document.querySelector('.shd .ttl small').textContent));
       assert.equal(await page.isDisabled('.st-card-out'), true, 'no greetings yet');
       assert.match(await page.textContent('.st-card-note'), /add a greeting in Conditions › Start/);

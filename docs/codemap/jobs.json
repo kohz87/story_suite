@@ -1155,5 +1155,6 @@
   "tests/core/start-line.test.js": "Tests that a greeting's start line is found, read and refused as it should be: date forms, era, time, places and the later day.",
   "tests/core/start-line-compose.test.js": "Tests that a pack greeting is written as a start line that reads back as the same date and place.",
   "tests/core/start-line-strip.test.js": "Tests that stripping a start line removes only it and leaves other comments and story text as written.",
-  "tests/packs/start-greetings.test.js": "Tests the caps and refusals of a world pack's start greetings and card, and that they leave the pack's hash unchanged."
+  "tests/packs/start-greetings.test.js": "Tests the caps and refusals of a world pack's start greetings and card, and that they leave the pack's hash unchanged.",
+  "tests/packs/start-greetings-shipped.test.js": "Tests that the shipped world packs' greetings check, pair and resolve on the paired game calendar, and that their card descriptions carry no date or setup text."
 }

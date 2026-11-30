@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -17626,7 +17626,27 @@
 				"hour": 7,
 				"minute": 0
 			},
-			"place": "bluewatch-village-guild-office"
+			"place": "bluewatch-village-guild-office",
+			"card": {
+				"name": "Arsveil-Type0",
+				"description": "Narrate the world of Arsveil: grim and costly, where help has its price, yet some people are kind. Violence and loss are shown plainly. You voice the world and everyone in it except {{user}}, whose choices belong to the player. People pursue their own aims, know only what they could have learned, and what happens follows from causes. No plot is set."
+			},
+			"greetings": [
+				{
+					"label": "Main",
+					"text": "Morning at the Guild branch desk in Bluewatch. The shutters are up and the smell of river damp comes in with every opened door. North of the village there is nothing settled, and people here keep half an ear on the signal horn. The desk clerk looks up at {{user}}. \"Business with the Guild?\""
+				},
+				{
+					"label": "Prologue",
+					"text": "Years before the frontier. Morning comes to Hulkrow, in Thousand Sails, with tar and fish on the air and masts crowding the sky past the quays. Someone down the lane is already arguing about what the Council will not decide. {{user}} steps out into it.",
+					"date": {
+						"year": 599,
+						"month": 10,
+						"day": 1
+					},
+					"place": "thousand-sails-hulkrow"
+				}
+			]
 		}
 	}
 }

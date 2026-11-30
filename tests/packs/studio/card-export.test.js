@@ -17,11 +17,15 @@ import { crc32 } from '../../../packs/zip.js';
 import { ARSVEIL, WORLD } from '../../core/start-line.helpers.js';
 
 const TYPE0 = JSON.parse(readFileSync(new URL('../../../examples/packs/arsveil-type0/pack.json', import.meta.url), 'utf8'));
+// The shipped pack without its own card text.
+const BARE = structuredClone(TYPE0);
+delete BARE.content.start.card;
+delete BARE.content.start.greetings;
 const GREETINGS = [
     { label: 'Main', text: 'Morning at the Guild desk. {{user}} looks up.' },
     { label: 'Prologue', text: 'Years before the frontier.', date: { year: 599, month: 10, day: 1 }, place: 'thousand-sails-hulkrow' },
 ];
-const withStart = more => { const doc = structuredClone(TYPE0); doc.content.start = { ...doc.content.start, greetings: structuredClone(GREETINGS), ...more }; return doc; };
+const withStart = more => { const doc = structuredClone(BARE); doc.content.start = { ...doc.content.start, greetings: structuredClone(GREETINGS), ...more }; return doc; };
 const session = (doc, more = {}) => ({ doc, kind: 'world', legacy: false, check: checkPack(JSON.stringify(doc)), ...more });
 
 test('the card is chara_card_v2: greeting 1 with its line is the first message, the rest alternates, the V1 fields repeated', () => {
@@ -90,7 +94,7 @@ test('every composed line is read back by the game\'s resolver, against the plac
 
 test('Export card is off for a pack with errors, one with no greetings, a game pack, an old pack and no pack', () => {
     assert.deepEqual(cardState(session(withStart())), { on: true, note: null });
-    const none = cardState(session(structuredClone(TYPE0)));
+    const none = cardState(session(structuredClone(BARE)));
     assert.equal(none.on, false);
     assert.match(none.note, /add a greeting in Conditions › Start/);
     const bad = session(withStart({ greetings: [{ label: 'Main', text: '' }] }));
