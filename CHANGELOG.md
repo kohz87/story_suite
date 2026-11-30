@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: fixed a case where, after you deleted an earlier reply, feelings stopped changing and new people stopped being saved for the rest of that chat.
 - NPC State: deleting the reply where someone was first met no longer drops their later goals, memories and feelings. A world pack person gets their pack profile back when a later reply brings them in.
 - Prologue: a greeting's hidden “~ start” line sets a new chat's date and place (Pack Studio's Export card writes it). It replaces the “years before the start date” setting: use a prologue greeting.
 - Arsveil, Arsveil-Type0 and Ersveil: a card from Pack Studio’s Export card now has a greeting ready; Type0 adds a CY 599 prologue in Thousand Sails (swipe to it before your first message).
