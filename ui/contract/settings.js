@@ -28,7 +28,8 @@ const ROW = {
 const PICKER = { value: T.STRING, options: [{ value: T.STRING, label: T.STRING }] };
 // (a world pack with lore carries its lorebook row: ui/select/packs-lorebook.js)
 const LOREBOOK_ROW = { id: T.STRING, name: T.STRING, state: { $enum: ['create', 'update', 'current'] }, button: T.STRING, desc: T.STRING, upToDate: T.BOOLEAN, attach: T.BOOLEAN, linked: T.BOOLEAN, move: T.BOOLEAN, use: { on: T.BOOLEAN, disabled: T.BOOLEAN, note: T.STRING } };
-const PACK_ROW = { id: T.STRING, name: T.STRING, tag: T.STRING, desc: T.STRING, problem: { $optional: T.STRING }, lorebook: { $optional: LOREBOOK_ROW } };
+// (and a world pack the character card row: ui/settings/packs-card.js)
+const PACK_ROW = { id: T.STRING, name: T.STRING, tag: T.STRING, desc: T.STRING, problem: { $optional: T.STRING }, lorebook: { $optional: LOREBOOK_ROW }, card: { $optional: { id: T.STRING, on: T.BOOLEAN, note: T.STRING } } };
 const PACKS_V4 = {
   world: PICKER,
   game: PICKER,

@@ -4,6 +4,7 @@ import { addsLine } from '../../packs/panel.js';
 import { DM_LIMITS } from '../../modules/data-modules/schema.js';
 import { pairLines } from './packs-pair.js';
 import { lorebookView } from './packs-lorebook.js';
+import { cardRowState } from '../../packs/card-make/plan.js';
 
 const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 const text = value => (typeof value === 'string' ? value.trim() : '');
@@ -55,7 +56,8 @@ function selectV4(rows, pairing, lorebook = []) {
     suggest: wanted && !wanted.selected ? { id: text(wanted.id), game: text(wanted.name), installed: wanted.installed === true } : null,
     lines: pairLines(info),
     // (a world pack with lore carries its lorebook row: Create, Update or Up to date, and the Use with this character tick)
-    installed: rows.filter(row => row.kind && !row.addOn).map(pack => { const book = list(lorebook).find(item => item.id === text(pack.id)); return { ...packRow(pack), ...(book ? { lorebook: lorebookView(book) } : {}) }; }),
+    // (and every world pack the card row: "Make a card from this pack", off with its reason)
+    installed: rows.filter(row => row.kind && !row.addOn).map(pack => { const book = list(lorebook).find(item => item.id === text(pack.id)); return { ...packRow(pack), ...(book ? { lorebook: lorebookView(book) } : {}), ...(pack.kind === 'world' ? { card: { id: text(pack.id), ...cardRowState(pack) } } : {}) }; }),
     addOns: rows.filter(row => row.addOn).map(packRow),
   };
 }

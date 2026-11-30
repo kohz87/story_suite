@@ -120,12 +120,13 @@ test('Remove asks first, for the one pack: the question names it, Keep it closes
     const { page, ov } = mountPacks(installed);
     const rows = () => ov.el.querySelector('.spage').querySelectorAll('.sgrp')[1];
     page('packs');
-    rows().querySelectorAll('.srow')[1].querySelector('.dng').click();
+    const packRows = () => rows().querySelectorAll('.srow').filter(row => row.querySelector('.dng'));   // (a world's card row has no Remove)
+    packRows()[1].querySelector('.dng').click();
     assert.equal(rows().querySelectorAll('.cfm').length, 1);
     assert.equal(rows().querySelector('.cfm b').textContent, 'Remove Ersveil rules?');
     rows().querySelector('.cfm').querySelectorAll('button').find(b => b.textContent === 'Keep it').click();
     assert.equal(rows().querySelectorAll('.cfm').length, 0);
-    rows().querySelectorAll('.srow')[2].querySelector('.dng').click();
+    packRows()[2].querySelector('.dng').click();
     rows().querySelector('.cfm .dng').click();
     await tick(); await tick();
     assert.deepEqual(installed.list().map(p => p.id), ['ersveil', 'ersveil-game']);
