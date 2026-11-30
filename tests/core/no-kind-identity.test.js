@@ -3,6 +3,7 @@
 // FU147 patched the fixture by script (not re-recorded) for one intended change only: the item grammar line ends with the supplies sentence.
 // ARS-ENGINE-FIX patched the fixture by script (not re-recorded) for one intended change only: the new rule mark packPlaceIds in each record's sorted rule list.
 // Patched by script (not re-recorded) the same way for the new rule mark `ageAnchor` in each record's sorted rule list.
+// And for the new rule mark `twinBirthdays`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
