@@ -8,14 +8,12 @@ import { emptyProfileFields } from './fill-later-scope.js';
 export const LOOKBACK_WAITS = 20;   // waits the picker reads back: a person unseen by a Refresh for 3 waits is overdue, the rest of the reach only orders them
 const isMap = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-// `seen`: the last wait, and the newest turn before it, which says the person was still here within the lookback. `since` goes with the last of these marks.
+// `seen` is read for the last wait only. `since` stays however old: a person back after a long absence with no Refresh in reach is overdue by it.
 function cutOld(marks, turn, every) {
     const readable = at => at > turn - LOOKBACK_WAITS * every;
-    const seen = (marks.seen || []).filter(readable);
-    marks.seen = [...seen.filter(at => at <= turn - every).slice(-1), ...seen.filter(at => at > turn - every)];
+    marks.seen = (marks.seen || []).filter(at => at > turn - every);
     marks.took = (marks.took || []).filter(readable);
     if (!readable(marks.manual)) delete marks.manual;
-    if (!readable(marks.since) && !marks.seen.length && !marks.took.length && marks.manual === undefined) delete marks.since;
 }
 
 /** The state's marks map without what can no longer be read (`every` 0 or left out: no turn is judged old). No map: what the state holds. */

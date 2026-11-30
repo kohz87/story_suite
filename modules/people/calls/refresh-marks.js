@@ -1,6 +1,6 @@
 /* NPC State automatic Refresh counts (role: refresh-marks). Per person, kept with the people but off their records (refresh-marks-store.js), so a reload, a
    swipe and a rewind give back what the story stands on. Their clock is the people slice's `turn` (one per reply received). Rolling Refresh: `seen` (the turns
-   of the last wait they were here, and the newest before it), `since` (the first), `took` (the automatic Refreshes of the last wait, and the newest before it) and `manual` (the reader's
+   of the last wait they were here), `since` (the first), `took` (the automatic Refreshes of the last wait, and the newest before it) and `manual` (the reader's
    own). Later fill: `here` (replies counted), `last` (the last counted turn) and `asked` (fields asked for once). A /hide changes no count. Each counted
    reply drops what can no longer be read (refresh-marks-trim.js). */
 
