@@ -3,7 +3,7 @@
 //   it keeps `bonds`. `people.bonds` (called by a module's own command inside the reply's transaction: NPC State's change lines, its scan's meter moves,
 //   the reader's meter edits): the per-person meters, stages and notes keyed by the same npc_ ids; it keeps everything else. Neither can overwrite the other.
 // `people.hash` hashes the stored slice; with { dossiers: true } it leaves out `bonds` and `scan` (what NPC State's cache holds), null when no dossier is stored.
-// The story line's new person (people.stub) is in ./stub.js and its memories (people.memory) in ./memory.js, its death (people.died) in ./died.js. The reader's narrow edits (people.edit, people.follow, people.portrait.set) are in ./edits.js; the read queries (people.list, .dossier, .ties, .secretOwners) in ./queries.js.
+// The story line's new person (people.stub) is in ./stub.js and its memories (people.memory) in ./memory.js, its death (people.died) in ./died.js, the pack profile of a remade person (people.fill) in ./cast-fill.js. The reader's narrow edits (people.edit, people.follow, people.portrait.set) are in ./edits.js; the read queries (people.list, .dossier, .ties, .secretOwners) in ./queries.js.
 
 import { hashJson } from '../../../core/replay.js';
 import { isPeopleView, validatePeople } from './validate.js';
@@ -13,8 +13,10 @@ import { peopleDied } from './died.js';
 import { peopleMemory } from './memory.js';
 import { peopleQueries } from './queries.js';
 import { remakeBond } from './bond-holder.js';
+import { remakeDossier } from './dossier-holder.js';
 import { peopleStamp } from './change-stamp.js';
 import { peopleTwins } from './twins.js';
+import { peopleFill } from './cast-fill.js';
 
 export const PEOPLE_DOMAIN = 'people';
 
@@ -38,8 +40,9 @@ function dossierHash(slice) {
 
 export function createPeoplePart() {
     return {
-        // `holders`: a person's meter record a deleted first reply made is remade when a later reply writes under it (replay rule i, ./bond-holder.js).
-        domains: { [PEOPLE_DOMAIN]: { initial: initialPeople, deferred: true, snapshot: 'when-present', validate: validatePeople, holders: { 'bonds/npcs': remakeBond } } },
+        // `holders`: a person's dossier or meter record a deleted first reply made is remade when a later reply writes under it (replay rule i,
+        // ./dossier-holder.js, ./bond-holder.js). The dossier goes first: the meter record is made from it.
+        domains: { [PEOPLE_DOMAIN]: { initial: initialPeople, deferred: true, snapshot: 'when-present', validate: validatePeople, holders: { npcs: { make: remakeDossier, list: 'order' }, 'bonds/npcs': { make: remakeBond, after: 'npcs' } } } },
         commands: {
             // Replaces the dossier keys of the people draft with the view, for the reply the view belongs to (`source`: { sid, swipeKey }); the store diffs it
             // into leaf ops. `bonds` stays as stored. `scan` ({ lastSid, swipeKey, since }), when given, replaces the stored scan marker; absent, it stays.
@@ -90,6 +93,7 @@ export function createPeoplePart() {
             ...peopleMemory(PEOPLE_DOMAIN),
             ...peopleStamp(PEOPLE_DOMAIN),
             ...peopleTwins(PEOPLE_DOMAIN),
+            ...peopleFill(PEOPLE_DOMAIN, { validate: validatePeople }),
         },
         queries: {
             ...peopleQueries(PEOPLE_DOMAIN),

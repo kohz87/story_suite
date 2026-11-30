@@ -183,6 +183,7 @@ export function createFakeBus({ store, registry, settings = () => ({}) }) {
             // A count set rather than moved (SPEC §2.2): the fake bus stores whole domains, so nothing to mark.
             absolute() {},
             ifThere() {},
+            whileSame() {},
             unique() {},
         };
         let out;

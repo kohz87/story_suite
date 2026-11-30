@@ -60,16 +60,25 @@ test('a middle delete keeps a later reply\'s writes about the person; a rewind, 
         await s.host.st.deleteMessage(first);
         await s.host.st.deleteMessage(first - 1);
     });
-    assert.deepEqual(ids(s), ['npc_dov'], 'the first reply is gone: so is its person; the later reply about her is refused on replay (no record)');
-    assert.equal(people(s).npcs.npc_marta, undefined);
+    // (replay rule i: the later reply's own line remakes her under her name; what only the deleted reply said is gone with it)
+    assert.deepEqual(ids(s), ['npc_dov', 'npc_marta']);
+    assert.equal(people(s).npcs.npc_marta.goal, 'find the ledger');
+    assert.deepEqual([people(s).npcs.npc_marta.role, people(s).npcs.npc_marta.appearance], ['', '']);
+    assert.deepEqual(bonds(s), ['npc_dov', 'npc_marta']);
     same(s, 'middle delete replay equals live');
     await s.host.turn.onChatChanged();
     same(s, 'chat change / reload equals live');
-    const head = s.host.store.headIndex();
-    await s.host.st.deleteMessage(head);
-    await s.host.st.deleteMessage(head - 1);
-    assert.deepEqual(ids(s), []);
+    const rewind = async () => {
+        const head = s.host.store.headIndex();
+        await s.host.st.deleteMessage(head);
+        await s.host.st.deleteMessage(head - 1);
+    };
+    await rewind();
+    assert.deepEqual(ids(s), ['npc_marta']);
     same(s, 'rewind replay equals live');
+    await rewind();
+    assert.deepEqual(ids(s), [], 'the last reply about her is gone: so is she');
+    same(s, 'second rewind replay equals live');
 });
 
 test('~ npc X before + npc X in one reply: the line before is refused (no record yet) and the stub still makes the person; the same on a Re-read', async () => {

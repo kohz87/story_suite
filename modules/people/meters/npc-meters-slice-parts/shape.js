@@ -2,7 +2,8 @@
 // keyed by the people's npc_ ids (Delta's makeNpcId rule), the same keys as their dossiers.
 // Delta's ids: `npc_` then letters, digits, `-` and `_` (as the people domain checks them).
 const PEOPLE_ID = /^npc_[\p{L}\p{N}_-]{1,100}$/u;
-import { FORBIDDEN_KEYS, isInt, isObject, isReplyId, MAX_METERS_PER_NPC, MAX_MILESTONES, MAX_NPCS, MAX_PROBLEMS, MAX_UNLOCKED, METER_ID_MAX, MILESTONE_MAX, NAME_MAX, npcKey, RECORD_FIELDS, replyKey, CUSTOM_RANGE, DISPOSITION_MAX, STAGE_NAME_MAX, WORDS } from '../npc-meters-config.js';
+import { FORBIDDEN_KEYS, isInt, isObject, MAX_METERS_PER_NPC, MAX_MILESTONES, MAX_NPCS, MAX_PROBLEMS, MAX_UNLOCKED, METER_ID_MAX, MILESTONE_MAX, NAME_MAX, npcKey, RECORD_FIELDS, CUSTOM_RANGE, DISPOSITION_MAX, STAGE_NAME_MAX, WORDS } from '../npc-meters-config.js';
+import { soundWindow } from '../npc-meters-config-parts/reply-window.js';
 import { RELATIONSHIP_KEYS } from '../../core/core-mechanics.js';
 import { flatDayProblems } from '../../relationship/relationship-pacing.js';
 import { readEvent } from '../npc-meters-pacing.js';
@@ -60,13 +61,7 @@ export function validateNpcSlice(slice) {
                 || new Set(record.held).size !== record.held.length) errors.push(`${where} has an unusable list of shut notes.`);
         }
         if (record.disposition !== undefined && (typeof record.disposition !== 'string' || record.disposition.length > DISPOSITION_MAX)) errors.push(`${where} has an unusable disposition.`);
-        if (record.turn !== undefined) {
-            const turn = record.turn;
-            if (!isObject(turn) || replyKey(turn.reply, turn.reply) === null || !isObject(turn.from)
-                || (turn.at !== undefined && (!isInt(turn.at) || turn.at < 0 || !isReplyId(turn.reply)))
-                || Object.values(turn.from).some(value => !isInt(value))
-                || (turn.story !== undefined && (!Array.isArray(turn.story) || turn.story.some(id => typeof id !== 'string')))) errors.push(`${where} has an unusable reply window.`);
-        }
+        if (record.turn !== undefined && !soundWindow(record.turn)) errors.push(`${where} has an unusable reply window.`);
         if (record.lastEvent !== undefined && !readEvent(record.lastEvent)) errors.push(`${where} has an unusable last event.`);
         if (record.via !== undefined && !readApproachRing(record.via)) errors.push(`${where} has an unusable record of recent approaches.`);
         if (record.milestones !== undefined) {

@@ -12,7 +12,9 @@ import { createRegistration } from '../registry/registration.js';
 // g: a deferred domain's later writes seed it when its first writer was deleted.
 // h: an anchored set (ctx.anchored) replays at its offset from the value before it; Story Director's clock faces and skips are the first to use it.
 // i: a domain's keyed holder (`holders`) is remade when a later write goes under an entry its deleted first writer made; NPC State's meter records are the first.
-const REPLAY_RULES = 'rules:i';
+// j: a holder's entry brings the one it is made from (`after`) and its place in an index list (`list`); NPC State's dossiers are holders too.
+// k: a conditional block (ctx.whileSame) whose condition no longer holds is passed over whole; NPC State's pack-profile fill is the first.
+const REPLAY_RULES = 'rules:k';
 
 export function createRegistry({ hostVersion = null, warn = message => console.warn(`[Story Suite] ${message}`), featureValue = () => undefined } = {}) {
     const defs = new Map();
@@ -89,7 +91,7 @@ export function createRegistry({ hostVersion = null, warn = message => console.w
             const list = owner ? defs.get(owner).domains[name].scratch : null;
             return Array.isArray(list) ? [...list] : [];
         },
-        /** A domain's keyed holders ({ 'map/path': make(key, slice) }, ops/holders.js rule i), null when none. */
+        /** A domain's keyed holders ({ 'map/path': make or { make, list, after } }, ops/holders.js rule i), null when none. */
         holders(name) {
             const owner = owners.domain.get(name);
             const map = owner ? defs.get(owner).domains[name].holders : null;

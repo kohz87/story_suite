@@ -233,16 +233,30 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
   rule c). A block of removes alone makes nothing, and a chat whose replies never write the domain holds no slice of it, live or
   replayed. A deferred domain's `initial()` must hold every container a later reply writes into (the `people` slice: `bonds`
   with `npcs` and `problems`); a leaf under something only the deleted reply made fails its block, unless it is a keyed holder's entry (rule i).
-  (i) A domain may name maps of keyed holders (`holders: { 'bonds/npcs': make(key, slice) }`, a path of plain keys inside the
-  domain): every entry of such a map is made whole by the first reply that writes it, and later replies write leaves under it (the
-  people's per-person meter records). On replay (never for a live command), an `add` or `replace` strictly under an entry that is not
-  there, in a map that is, and that no earlier op of the block wrote whole, first finds the entry as `make(key, slice)` (`slice` the
-  domain before the block; a maker reads nothing but it, so a replay never depends on the settings); a maker that gives no object
-  leaves the block as written, and it fails as before. Every replayed op inside an entry that is there (or was remade) is then fitted
-  as a scratch field's is: the objects on the way are made (a list for an append `/-`), a `replace` of something not there becomes an
-  `add` (a counted one adds its change alone), and a `remove` of something not there is passed over; an op marked `within` a thing
-  is left to rule (d), and an op inside a list applies as written. Ops that fit are replayed exactly as stored. So deleting the reply
-  that first wrote a person's meters keeps the later replies' changes for them (`rules:i`).
+  (i) A domain may name maps of keyed holders (`holders: { 'bonds/npcs': make }`, a path of plain keys inside the domain; a holder is
+  `make` or `{ make, list, after }`): every entry of such a map is made whole by the first reply that writes it, and later replies
+  write leaves under it (the people's dossiers and per-person meter records). On replay (never for a live command), an `add` or
+  `replace` strictly under an entry that is not there, in a map that is, and that no earlier op of the block wrote whole, first finds
+  the entry as `make(key, slice, { state, receipts })` (`slice` the domain and `state` the whole state before the block, `receipts`
+  the block's own; a maker reads nothing else, never a receipt's `data` (it is trimmed on old carriers), a setting or an installed
+  pack, so a replay depends on the chat alone). A maker that gives `false` has the block's ops under that entry passed over and the
+  rest of the block applied; any other value that is not an object leaves the block as written, and it fails as before. `after` names
+  a holder declared before this one whose entry of the same key is remade first (the maker reads it from `slice`); `list` names an
+  index list of the domain that gets a remade key, and replayed writes of that list are fitted: an append of a key it already holds is
+  passed over (a later block stored the whole entry), and a whole new list keeps, at its end, each entry that is there and that the
+  block does not remove. Every replayed op inside an entry that is there (or was remade) is then fitted as a scratch field's is: the
+  objects on the way are made (a list for an append `/-`), a `replace` of something not there becomes an `add` (a counted one adds
+  its change alone), and a `remove` of something not there is passed over; an op marked `within` a thing is left to rule (d) (what it
+  writes is followed, so later ops are fitted to it), and an op inside a list applies as written. Ops that fit are replayed exactly
+  as stored. So deleting the reply where a person was first met keeps the later replies' changes for them (`rules:j`).
+  (k) A command whose changes, all of them, only make sense while what it found is still so (NPC State's pack-profile fill, for a person
+  still waiting for it) calls `ctx.whileSame(domain, path)` for each such thing (`path` inside the domain, like
+  `/npcs/npc_x/castFrom`; any domain's, since it is only read). Its block's first change is stored with `while: [{ path: <the full
+  path>, is: <the value the command found> }]` (`is` left out: nothing was there). On replay (never for a live command) it is asked
+  once, on the state before the block (after rules g and i): when any value is not the same, the whole block is passed over, in every
+  domain, and only its `meta.rev` is kept; no Problem. It stays stored, and applies again when a later replay finds the values as they
+  were. A Re-read's or a reconcile's walk over such a block takes it out, with its receipt (as a step that is no longer done goes),
+  and it does not come back. An older Story Block ignores `while` (`rules:k`).
 * **Head state** = state at the last carrier. Actions taken after reply N are appended to reply N's `ops`
   (so deleting or swiping reply N takes them back too).
 * Story Block caches the head state and the most recent checkpoint in memory and rebuilds on chat change,
@@ -346,6 +360,8 @@ commands: {
   thing is gone (§2.2 rule d); `ctx.unique(domain, path)`: its appends to the list at `path` are passed over
   on replay when the list holds the item already (§2.2 rule e). All three only for a domain the module owns (`NOT_OWNER`), `path` a pointer
   inside it (`INVALID`).
+* `ctx.whileSame(domain, path)`: all of this command's changes are replayed only while the value at `path` is the one it found there
+  (§2.2 rule k); any domain's, `path` a pointer inside it (`INVALID`). Nested calls share the block, so the condition covers them.
 * `ctx.anchored(domain, path, { period, roll, to? })`: this command's write of the number at `path` is a set that depends on the value before it (§2.2 rule h);
   `period` a whole number of 1 or more, `roll` `'same'`, `'after'` or `'day'`, `to` (optional) a whole number, the face before a `same` clamp; owner only (`NOT_OWNER`), `INVALID` for a bad path, period or roll, `CONFLICT` with `ctx.absolute` on the same path.
 * `ctx.query(name, args)` runs a registered query against the transaction's current state (drafts included).

@@ -2,7 +2,7 @@
 // rolls, IDs, claims, settings, features, queries and hooks, guards, proof, clock markers and the source/cursor it runs
 // under. commands.js keeps createCommandBus and passes its lookups in; this part never imports commands.js.
 
-import { clone, deepFreeze, escapeKey, frozenCopy } from '../ops.js';
+import { clone, deepFreeze, escapeKey, frozenCopy, valueAt } from '../ops.js';
 import { deriveId, epochOf, guardProblem, hashJson, isPlainJson } from '../replay.js';
 import { ROLLS } from '../ops/anchored.js';
 import { roll as rollDice } from './rng.js';
@@ -177,6 +177,15 @@ export function createCtxTools({
                 if (owner !== moduleId) fail('NOT_OWNER', `${moduleId} cannot mark changes in ${domain}: only its owner can.`);
                 if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A thing to mark is a path inside the domain, like "/threads/th_x", not "${path}".`);
                 tx.within.add(`/domains/${escapeKey(domain)}${path}`);
+            },
+            // Everything this command changes only makes sense while what it found at `path` (any domain's; it is read, not written) is
+            // still there as it was (SPEC §2.2 rule k): on replay, when it is not, the whole block is passed over, and a Re-read takes the block out.
+            whileSame(domain, path) {
+                open();
+                if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A thing to hold the changes to is a path inside the domain, like "/people/x/met", not "${path}".`);
+                const at = `/domains/${escapeKey(domain)}${path}`;
+                const found = valueAt(tx.head, at);
+                tx.whileSame.set(at, found === undefined ? undefined : structuredClone(found));
             },
             // This command's appends to the list at `path` (`add <path>/-`) are a set's: whoever is added is there
             // once. Marked `unique`, they are passed over on replay when the list holds that item already

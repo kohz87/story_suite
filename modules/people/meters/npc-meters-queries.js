@@ -57,7 +57,7 @@ export function createNpcQueries({
         // The window's own start values and the meters a story line named on that reply (read only; the dossier's net change card).
         ...(isObject(record.turn?.from) ? { window: { from: { ...record.turn.from }, story: Array.isArray(record.turn.story) ? [...record.turn.story] : [] } } : {}),
         // The reply's last event (tier, held, asked, date) only while it is the window's own reply (read only; the card's details).
-        ...(isObject(record.turn) && readEvent(record.lastEvent)?.at === record.turn.reply ? { event: readEvent(record.lastEvent) } : {}),
+        ...(isObject(record.turn) && record.turn.reply !== undefined && readEvent(record.lastEvent)?.at === record.turn.reply ? { event: readEvent(record.lastEvent) } : {}),
         // The last three changes (this reply's event and the two before it), newest first: the dossier's Recent changes (read only).
         ...(eventLog(readEvent(record.lastEvent)).length ? { recent: eventLog(readEvent(record.lastEvent)) } : {}),
         ...(isObject(record.progress) && Object.keys(record.progress).length ? { progress: { ...record.progress } } : {}),
