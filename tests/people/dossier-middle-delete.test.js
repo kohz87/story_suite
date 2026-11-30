@@ -78,7 +78,7 @@ for (const [kind, who] of [['a pack person', PACK], ['a generated person', MADE]
         sameReload(s, 'reload == live');
     });
 
-    test(`${kind}: after the delete, a swipe and a Re-read of the later replies and new lines find the one dossier`, async () => {
+    test(`${kind}: after the delete, a swipe of the last reply and new lines find the one dossier; so does a Re-read of a later reply`, async () => {
         const { s, at, last } = await story(who);
         await drop(s, at);
         await s.swipe([`~ npc ${who.name} | goal: sail north`]);
@@ -88,13 +88,36 @@ for (const [kind, who] of [['a pack person', PACK], ['a generated person', MADE]
         await s.say([`~ npc ${who.name} | trust: +1`]);
         assert.deepEqual(Object.keys(people(s).npcs), [who.id], 'nobody is made twice');
         assert.deepEqual(Object.keys(people(s).bonds.npcs), [who.id]);
-        // A Re-read tells a reply again on the state before it: the first one left names someone not made yet (the documented limit).
-        await quiet(() => s.host.sdk.reread(last - 4));
-        same(s, 'Re-read of the first later reply: rebuild == live');
-        sameReload(s, 'Re-read of the first later reply: reload == live');
-        await quiet(() => s.host.sdk.reread(last - 2));
-        same(s, 'Re-read of a later reply: rebuild == live');
-        sameReload(s, 'Re-read of a later reply: reload == live');
+        // (`last - 4`: the meter and memory reply, after the one whose line remakes them)
+        assert.equal((await quiet(() => s.host.sdk.reread(last - 4))).ok, true);
+        assert.deepEqual(Object.keys(people(s).npcs), [who.id]);
+        assert.ok(people(s).npcs[who.id].memories.includes('you carried her pelts'));
+        same(s, 'Re-read: rebuild == live');
+        sameReload(s, 'Re-read: reload == live');
+    });
+
+    // The documented limit: a Re-read is a live command, told on a state without the person, so its line is refused; the next kept reply remakes them.
+    test(`${kind}: a Re-read of the reply whose line remade them drops that line; the next reply remakes them`, async () => {
+        const { s, at } = await story(who);
+        await drop(s, at);
+        assert.equal(people(s).npcs[who.id].goal, 'bring the convoy home');
+        assert.equal((await quiet(() => s.host.sdk.reread(at))).ok, true);
+        assert.equal(people(s).npcs[who.id]?.name, who.name);
+        assert.equal(people(s).npcs[who.id].goal, '', 'the re-read reply\'s own line is refused');
+        assert.deepEqual(people(s).npcs[who.id].memories, ['you carried her pelts', 'She saw the fire']);
+        assert.deepEqual(people(s).order, [who.id]);
+        same(s, 'rebuild == live');
+        sameReload(s, 'reload == live');
+    });
+
+    test(`${kind}: an edited Re-read that takes out the meeting lines keeps the later replies' changes too`, async () => {
+        const { s, at } = await story(who);
+        s.host.ctx.chat[at].mes = 'The story goes on.';
+        assert.equal((await quiet(() => s.host.sdk.reread(at))).ok, true);
+        assert.equal(people(s).npcs[who.id]?.goal, 'bring the convoy home');
+        assert.deepEqual(people(s).npcs[who.id].memories, ['you carried her pelts', 'She saw the fire']);
+        same(s, 'rebuild == live');
+        sameReload(s, 'reload == live');
     });
 
     test(`${kind}: only meter lines later (nothing writes the dossier itself) still remake both`, async () => {

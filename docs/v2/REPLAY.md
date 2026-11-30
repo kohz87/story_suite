@@ -515,7 +515,11 @@ Limits as built:
 The replay rules the host applies are named in the registry's `rulesSignature()` (`rules:j` since dossiers are keyed holders, `rules:i` since keyed holders, `rules:h` for the anchored-set rule; it only keys in-memory answers, which a reload empties, so it matters to a running store, not to a chat file), which is part of the replay
 environment the store keys its kept answers and prefix memos on: a state kept under an older rule is not reused. Checkpoints saved in a
 chat file are keyed on their prefix hash only (above); one saved under the older rule stays valid until the next reply or rebuild
-rewrites it, which is accepted (the owner's chats were started again, nothing older exists).
+rewrites it, which is accepted. Under rule `j` this means a chat that lost a person before the rule, and saved a checkpoint
+after the replies that were skipped, keeps what it showed: a load or rebuild starts from that checkpoint. They are replayed under the
+new rule only when a replay starts in front of them (no later checkpoint, or a delete, swipe, edit or Re-read before it that makes it
+fail). While such a chat's skipped replies are in the window a seal checks and such a checkpoint is after the sealed edge, the seal's
+whole replay can differ from the live head; the seal is then undone with its quiet Problem (`SEAL_SKIPPED`) and nothing is changed.
 
 ## Decisions where the contract is silent
 
