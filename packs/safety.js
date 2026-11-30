@@ -5,7 +5,7 @@
 // no script-like tags, no on* event attributes, no javascript: style URLs. Layouts and
 // tabs still render every string as text; this check is the second wall, not the only one.
 
-import { LIMITS } from './limits.js';
+import { LIMITS, START_GREETING_LIMITS } from './limits.js';
 
 // Tags that run code or pull in other documents when a string reaches innerHTML (the
 // SPEC §13.2 list, plus `style`: a screen's CSS goes in its own `css` field). Inline SVG and
@@ -27,6 +27,8 @@ const URL_KEYS = new Set(['src', 'href', 'url', 'image', 'img', 'background']);
 const SAFE_URL = /^(?:https:\/\/[^\s"'<>]+|data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+)$/i;
 // Keys that hold a screen's template or CSS, allowed to be longer than other text.
 const CODE_KEYS = new Set(['template', 'css']);
+// A world pack's greeting text (`content.start.greetings[n].text`) may be longer than other text: by its whole path, since many records have a `text`.
+const GREETING_TEXT = /^content\.start\.greetings\[\d+\]\.text$/;
 // Keys that would change an object's prototype when copied naively.
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -141,7 +143,7 @@ export function checkPlain(value, limits = LIMITS) {
         if (errors.length >= limits.errors) return;
         if (node === null || typeof node === 'boolean') return;
         if (typeof node === 'string') {
-            const max = CODE_KEYS.has(key) ? limits.code : limits.string;
+            const max = CODE_KEYS.has(key) ? limits.code : GREETING_TEXT.test(path) ? Math.max(limits.string, START_GREETING_LIMITS.text) : limits.string;
             if (node.length > max) return add('TOO_LONG', path, `is longer than ${max} characters`);
             const unsafe = unsafeText(node);
             if (unsafe) return add('UNSAFE_HTML', path, unsafe);
