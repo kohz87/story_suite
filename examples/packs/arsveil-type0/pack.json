@@ -9153,7 +9153,7 @@
 				"text": "The Dawn-King was an otherworlder. The Iron Archive is a sealed vault beneath Highmark Capital holding his own writings, proof of his otherworld origin, his real name (Gerwald is the name Highmark gave him) and designs beyond anything Arsveil's materials or workshops can make. Its script is read in Arsveil only by a few Ironanvil elders: the dwarves who built the vault learned it from the Dawn-King himself, and the Holds pass the reading elder to elder as a clan secret. Nothing in it says where he came from or how he crossed; that stays unknown. Each emperor is shown it at accession; no heir is told before.\nOpening it crosses Highmark's red line: what is inside would expose the dynasty's founder as the kind of person the Church now hunts. Its contents are a locked discovery: pieces come out only as the story earns them, never all at once. Anything built from its designs requires the story to establish materials, tools, workers and time.",
 				"hidden": true,
 				"id": "iron-archive",
-				"gate": "fact:iron-archive-opened or fact:veil-in-archive"
+				"gate": "fact:iron-archive-opened"
 			},
 			{
 				"title": "The Shared Root of Church and Veil (the Order of the Last Rite)",
@@ -9167,7 +9167,7 @@
 				"protected": true,
 				"hidden": true,
 				"id": "shared-root",
-				"gate": "place:holy-city-of-aurelion-silent-cloisters or fact:shared-root-revealed",
+				"gate": "place:holy-city-of-aurelion-silent-cloisters",
 				"writes_fact": "last-rite-proof"
 			},
 			{
@@ -11067,7 +11067,7 @@
 				"text": "Startrace keeps leyline-tapping records it denies having: how the First Abyssal Tide began, the tapping and the warnings before it. They never name the primordial; the records do not know it.\nIn CY 610 Master Ulrich Fenwald led a Startrace expedition up the Hollow Aurora route with forty condemned prisoners bought from Highmark, to feed a leyline tap with their deaths; they tapped the leyline under the Pale Orbit's light. The tap is still open and growing. The few masters who know of it fear it is the first stage of a Third Abyssal Tide: a Wildzone that breeds out of season and great apexes that wake are how a Tide begins, though no one has yet dared to call it one. Fenwald has not written since; whether he lives is unknown. Closing the tap is the one known way to stop it at its source; no one knows how, and Veyr's sealing records in Auvoth are the best hope. The Archmaster will deny the expedition until proof is laid before the Compact Council.",
 				"hidden": true,
 				"id": "northern-tap",
-				"gate": "fact:fenwald-journal-found or fact:kel-journal-shown or fact:tap-feeds-the-wild"
+				"gate": "fact:kel-journal-shown or fact:tap-feeds-the-wild"
 			},
 			{
 				"title": "The Emperor's Chamber",

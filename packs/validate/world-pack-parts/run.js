@@ -15,6 +15,7 @@ import { checkWorldEvent } from './world-event.js';
 import { checkTemplate } from './template.js';
 import { checkLore } from './lore.js';
 import { crossCast } from './cast-pass.js';
+import { ENGINE_FACTS } from '../../../modules/world/chronicle/world-daily/holding-facts.js';
 
 /** The kinds that make a pack a world pack (the full structural check applies). */
 export const WORLD_KINDS = Object.freeze(['lore', 'placeKinds', 'routeKinds', 'regions', 'realms', 'powers', 'scores', 'worldEvents', 'templates']);
@@ -82,7 +83,7 @@ export function checkWorldPack({ given, content, packId, weather, calendar = nul
     if (given.powers !== undefined) kept.powers = powers;
     if (given.scores !== undefined) kept.scores = scores;
 
-    const collect = { facts: new Set(), factRefs: new Set(), timed: new Set(), cleared: new Set(), warnings: [] };
+    const collect = { facts: new Set(ENGINE_FACTS), factRefs: new Set(), timed: new Set(), cleared: new Set(), warnings: [] };
     const rawIds = new Set((Array.isArray(given.cast) ? given.cast : []).map(record => record?.id).filter(id => typeof id === 'string'));
     const crossed = worldCast ? crossCast(content.cast, rawIds, { ...base, powers, scores }, warn, person => `content.cast[${given.cast.findIndex(record => record?.id === person.id)}]`, collect) : { cast: content.cast ?? [], refused: new Set() };
     const cast = crossed.cast;
