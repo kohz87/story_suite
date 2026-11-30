@@ -40,7 +40,8 @@ function rumourStep(geo, reach, origin, here) {
 /** `'fact'`, `'rumour'` or `null` (not heard) for news of `reach` from `origin` at `here` (place infos; `minor`: a minor happening). An unknown place is not held back. */
 export function reachTag(geo, reach, origin, here, minor = false) {
     if (!withinReach(reach, origin, here)) return rumourStep(geo, reach, origin, here) ? 'rumour' : null;
-    if (minor && origin.region && here.region && !same(origin.region, here.region)) return 'rumour';
+    // A place nobody knows, on either side, does not make the news a rumour.
+    if (minor && origin?.region && here?.region && !same(origin.region, here.region)) return 'rumour';
     return 'fact';
 }
 

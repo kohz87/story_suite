@@ -12,6 +12,8 @@
 // * A happening the story reported in a world line (not locked by an event) is heard at once: fact at its own place, rumour elsewhere until the courier time
 //   (spec §4: "fact follows at courier time"). The World pulse's rumours are rumours. An entry with no place or start time is heard at once.
 //   One still waiting for the Director's verdict (`judge: 'pending'`) is rumour everywhere; one the Director refused is not heard.
+// * A place with no usable map position (an unknown name, a region the map does not have, none at all) hears as the pack place last written
+//   on the map (news-place.js). While there has been none, the daily step's happenings and a pack's events are not heard at all.
 
 import { nowFrom } from './known-parts/clock.js';
 import { queryOf, tryQuery } from './known-parts/query.js';
@@ -20,6 +22,7 @@ import { DAY, newsDelay } from './news-delay.js';
 import { courierSpeed, worldEventsOn } from './news-switch.js';
 import { hearAt, placeInfo, shownPlace, withinReach } from './news-reach.js';
 import { minorIds, reachTag } from './news-rumour.js';
+import { newsPlace } from './news-place.js';
 import { routeFactors } from './news-routes.js';
 import { buildGeo } from '../daily/geo.js';
 import { readWorld } from '../chronicle/world-daily/read-world.js';
@@ -42,6 +45,13 @@ function envOf(state, tools, now) {
     return { tools, geo, routes: world.routes, routeKinds: world.routeKinds, pace: courierSpeed(tools), factorOf, minor: minorIds(world), cache: new Map(), table, declared, masks, byTime: new Map() };
 }
 
+// The place the news is heard at for the asked place, else the scene's (news-place.js); marks the env when travelling news is held.
+function earAt(env, state, tools, asked) {
+    const { place, held } = newsPlace(env.geo, tools, hearAt(tools, text(asked) || sceneName(state, tools)));
+    env.held = held;
+    return place;
+}
+
 // The question's env as the roads stood when the news left (`since`): only the conditions that held then slow it, so a road closed
 // after the courier set out never takes back news that has come (nothing is stored: the table's own `since` and `fadesAt` say so).
 function envAt(env, since) {
@@ -56,6 +66,9 @@ function envAt(env, since) {
 
 // The news of one entry at `place` by `clock`: null when it never comes (beyond its reach), else its arrival and how it is heard.
 function arrival(env, event, place, clock) {
+    // Held: news an event wrote, which travels from where it happened by itself (the daily step's, a pack's; not the story's own lines).
+    // `locked` marks both: the query gives `by` for the daily step's alone.
+    if (env.held && event.locked === true) return null;
     const world = WORLD_BY.test(text(event.by));
     const origin = text(event.place) ? placeInfo(env.geo, env.tools, event.place) : null;
     const minor = env.minor.has(text(event.by).replace(WORLD_BY, ''));
@@ -87,22 +100,24 @@ function arrival(env, event, place, clock) {
 /** The entries whose news has reached `place` by `now`: `[{ ...event, arrivesAt, via, tag, news, km?, days?, endsAt? }]`, or null with the switch off. */
 export function heardHere(state, { place = null, now = null } = {}, tools) {
     if (!worldEventsOn(tools)) return null;
-    const here = hearAt(tools, text(place) || sceneName(state, tools));
     const clock = isInt(now) ? now : nowFrom(queryOf(tools), state);
     const events = tryQuery(queryOf(tools), 'chronicle.events', {}, []);
     const env = envOf(state, tools, clock);
+    const here = earAt(env, state, tools, place);
     return (Array.isArray(events) ? events : []).filter(isRecord)
         .map(event => ({ event, news: arrival(env, event, here, clock) }))
         .filter(({ news }) => news && news.heard !== false && (!isInt(clock) || !isInt(news.arrivesAt) || news.arrivesAt <= clock || news.tag === 'rumour'))
         .map(({ event, news }) => ({ ...event, ...news }));
 }
 
-/** `{ arrivesAt, via, km?, days?, endsAt? }` for the entry `entryId` at `place`, or null: the switch is off, no such entry, or beyond its reach. */
+/** `{ arrivesAt, via, km?, days?, endsAt? }` for the entry `entryId` at `place`, or null: the switch is off, no such entry, beyond its reach, or held. */
 export function newsAt(state, { entryId = null, place = null } = {}, tools) {
     if (!worldEventsOn(tools)) return null;
     const event = tryQuery(queryOf(tools), 'chronicle.event', { id: entryId }, null);
     if (!isRecord(event)) return null;
-    const out = arrival(envOf(state, tools, null), event, hearAt(tools, text(place) || sceneName(state, tools)), null);
+    const env = envOf(state, tools, null);
+    const here = earAt(env, state, tools, place);
+    const out = arrival(env, event, here, null);
     if (!out) return null;
     return { arrivesAt: out.arrivesAt, via: out.via, ...(out.km ? { km: out.km } : {}), ...(typeof out.days === 'number' ? { days: out.days } : {}), ...(isInt(out.endsAt) ? { endsAt: out.endsAt } : {}) };
 }
