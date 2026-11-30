@@ -41,7 +41,8 @@ export function itemPatch(item, values, rpg = false) {
   if (note !== (item.note ?? '').trim()) patch.note = note;
   if (values.kind && ownKind(item) && values.kind !== ownKind(item)) patch.kind = values.kind;
   // (the kind the item will have: Slot and Soak go only with gear)
-  const staysGear = !patch.kind || patch.kind === 'equipment';
+  // (what the item will be after this Save: a goods item whose Kind went to Gear and back sends no hidden Slot)
+  const staysGear = patch.kind ? patch.kind === 'equipment' : item.kind === 'gear';
   if (rpg && hasWeight(item)) {
     const weight = Number(values.weight);
     if (values.weight !== '' && values.weight !== undefined && Number.isInteger(weight) && weight >= 0 && weight !== item.weight) patch.weight = weight;

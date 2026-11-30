@@ -223,3 +223,10 @@ test('with RPG off, and without kindEdit, Kind never offers Gear', () => {
   const [plain] = open({ ...find('Rope, 50 ft'), kindEdit: undefined }, true);
   assert.deepEqual(plain.querySelectorAll('.iedit select[data-field="kind"] option').map(o => o.textContent), ['Goods', 'Supplies']);
 });
+
+test('a story goods piece whose Kind went to Gear and back sends no hidden Slot', () => {
+  const rope = { ...find('Rope, 50 ft'), kindEdit: true };
+  const patch = itemPatch(rope, { name: rope.name, qty: String(rope.qty ?? 1), note: 'x', slot: 'body' }, true);
+  assert.equal(patch.slot, undefined, JSON.stringify(patch));
+  assert.equal(patch.note, 'x');
+});
