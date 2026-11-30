@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { buildGeo } from '../../../../modules/world/daily/geo.js';
+import { newsHeld } from '../../../../modules/world/world/news-held.js';
 import { knownNews } from '../../../../modules/world/world/known.js';
 import { agrees, newHost, reply } from '../daily/daily-host.helpers.js';
 
@@ -65,4 +67,15 @@ test('a map place reached before the courier: the news waits its courier time', 
         assert.equal(word(host)[0]?.arrivesAt, due);
         await agrees(host, 'courier after the hold');
     } finally { host.done(); }
+});
+
+test('no place at all is held even when the atlas has a map place; an off-map place is not, once one was visited', () => {
+    const geo = buildGeo({ places: [{ name: 'Highmark', region: 'The March' }] });
+    const tools = visited => ({ query: name => (name === 'atlas.places' ? visited : null) });
+    const been = tools([{ name: 'Highmark' }]);
+    assert.equal(newsHeld(geo, been, ''), true);
+    assert.equal(newsHeld(geo, been, 'Highmark'), false);
+    assert.equal(newsHeld(geo, been, 'A Roadside Camp'), false);
+    assert.equal(newsHeld(geo, tools([]), 'A Roadside Camp'), true);
+    assert.equal(newsHeld(buildGeo({}), tools([]), ''), false, 'a pack with no map holds nothing');
 });
