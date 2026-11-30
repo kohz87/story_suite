@@ -46,6 +46,8 @@ export function rollCandidates(view, { all = false, settings = null } = {}) {
     const rows = dry?.daily?.events;
     if (!rows) return null;
     // No verdict can change a beat that waits for the party that day, one forced on its window's last day (waits_for), or one a ×0 blocks.
+    // The edge: the ×0 is read from the dry run. If it holds only because an earlier event fired in that same run, and the Director then
+    // vetoes the earlier one, the blocked event rolls that day without having been judged.
     const decided = entry => entry.kind === 'waits' || entry.forced || entry.result === 'blocked (×0)';
     const settled = new Set((dry.report.log ?? []).filter(entry => entry.day === day && decided(entry)).map(entry => entry.key));
     const geo = buildGeo(world);

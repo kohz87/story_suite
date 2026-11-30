@@ -4,16 +4,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildGeo } from '../../../../modules/world/daily/geo.js';
-import { newsHeld } from '../../../../modules/world/world/news-held.js';
+import { newsPlace } from '../../../../modules/world/world/news-place.js';
+import { heardHere, newsAt } from '../../../../modules/world/world/news.js';
 import { knownNews } from '../../../../modules/world/world/known.js';
 import { agrees, newHost, reply } from '../daily/daily-host.helpers.js';
+import { hostFor } from './helpers.js';
+import { clockAt, makeState, sceneAt } from '../chronicle/helpers/fake-ctx.js';
+
+const DAY = 1440;
 
 // The helper's pack has two places in one region, no route and no start place. A minor happening (heard everywhere), on the first day.
 const SPEC = {
     realms: [{ name: 'March Realm', regions: ['The March'] }],
     events: [{ id: 'word', kind: 'one-off', certainty: 'set-in-motion', severity: 'minor', reach: 'world', where: ['Bluewatch'], window: { after: 'start', within: '1 day' }, ends_when: { for: '90 days' }, summary: 'Word runs from Bluewatch.' }],
 };
-const DAY = 1440;
 const WORD = 'event:world.word';
 const say = (host, lines) => host.send('Go on.', reply('The day passes.', lines));
 const heard = (host, args = {}) => host.sdk.query('world.heardHere', args);
@@ -69,13 +73,33 @@ test('a map place reached before the courier: the news waits its courier time', 
     } finally { host.done(); }
 });
 
-test('no place at all is held even when the atlas has a map place; an off-map place is not, once one was visited', () => {
+test('a pack\'s legacy event is held with no map place, and comes by courier once there is one', () => {
+    const at = (place, day) => {
+        const state = structuredClone(sceneAt(clockAt(makeState({ minutes: DAY }), day * DAY), place));
+        state.domains.chronicle.events.ev_p0000001 = { id: 'ev_p0000001', name: 'The board', summary: 'A notice goes up.', state: 'ongoing', since: DAY, updated: DAY, place: 'Bluewatch', factions: [], aka: [], rev: 1, by: 'event:pack.demo/board' };
+        return { state, tools: hostFor(state) };
+    };
+    for (const place of ['', 'A Roadside Camp']) {
+        const { state, tools } = at(place, 90);
+        assert.deepEqual(heardHere(state, {}, tools), [], `held at "${place}"`);
+        assert.equal(newsAt(state, { entryId: 'ev_p0000001' }, tools), null);
+    }
+    const early = at('Hollin', 1);
+    assert.deepEqual(heardHere(early.state, {}, early.tools), [], 'the courier is still on the road');
+    assert.ok(newsAt(early.state, { entryId: 'ev_p0000001' }, early.tools).arrivesAt > DAY, 'not held at a map place: on its way');
+    const late = at('Hollin', 90);
+    assert.deepEqual(heardHere(late.state, {}, late.tools).map(news => news.tag), ['fact']);
+});
+
+test('with no usable map position, news is heard as at the last map place; held with none; a pack with no map holds nothing', () => {
     const geo = buildGeo({ places: [{ name: 'Highmark', region: 'The March' }] });
-    const tools = visited => ({ query: name => (name === 'atlas.places' ? visited : null) });
-    const been = tools([{ name: 'Highmark' }]);
-    assert.equal(newsHeld(geo, been, ''), true);
-    assert.equal(newsHeld(geo, been, 'Highmark'), false);
-    assert.equal(newsHeld(geo, been, 'A Roadside Camp'), false);
-    assert.equal(newsHeld(geo, tools([]), 'A Roadside Camp'), true);
-    assert.equal(newsHeld(buildGeo({}), tools([]), ''), false, 'a pack with no map holds nothing');
+    const tools = last => ({ query: name => (name === 'atlas.lastMapPlace' ? last : null) });
+    const been = tools({ name: 'Highmark', region: 'The March' });
+    for (const here of ['', 'A Roadside Camp', 'Unknown Wastes']) {
+        assert.deepEqual(newsPlace(geo, been, here), { place: 'Highmark', held: false }, here);
+        assert.deepEqual(newsPlace(geo, tools(null), here), { place: here, held: true }, here);
+    }
+    // A map place and a map region are usable as they are.
+    for (const here of ['Highmark', 'The March']) assert.deepEqual(newsPlace(geo, tools(null), here), { place: here, held: false }, here);
+    assert.deepEqual(newsPlace(buildGeo({}), tools(null), ''), { place: '', held: false }, 'a pack with no map holds nothing');
 });
