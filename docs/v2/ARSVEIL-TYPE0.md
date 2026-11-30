@@ -1,6 +1,6 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.1). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.2). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven portraits and the game pack. Importing `pack.json` alone brings no pictures.
 
@@ -17,6 +17,17 @@ To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`
 - **Nasai starts at Bluewatch Village.**
 
 A new story begins as in Arsveil: the Adventurer Guild office in Bluewatch Village, 1 October CY 611.
+
+## Two ways to start
+
+The pack carries two greetings for a character card. To make the card, open the pack in the Pack Studio and choose **Export card**. The card holds the greetings, not the pack, so install the pack too.
+
+- **Main** (the first message): the pack's own start, the Adventurer Guild office in Bluewatch Village, 1 October CY 611 at 07:00.
+- **Prologue** (the other greeting): Hulkrow, in Thousand Sails, 1 October CY 599 at 07:00. To pick it, swipe the greeting before you send your first message. After that, the start is fixed.
+
+Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message, so until then the screens show the pack's own start.
+
+Nobody in the cast is unborn in 599, so the prologue holds none of them back. The cast's notes and much of the lore are still written with CY 611 in mind. Twelve years is farther than one time jump can go at the usual settings: raise **Longest time jump** (it goes up to 3650 days) and skip at least twice.
 
 ## The Open Muster
 

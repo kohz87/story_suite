@@ -2,7 +2,7 @@
   "id": "ersveil",
   "format": 4,
   "kind": "world",
-  "version": "4.3.0",
+  "version": "4.3.1",
   "name": "Ersveil (open world)",
   "author": "Story Suite examples",
   "description": "The world of Ersveil as an open world pack: lore, a map of 323 places joined by routes, 31 people (12 companions and 19 world figures), 22 realms, 15 powers and 4 world scores, 31 conditions, the world events of eleven threads and the templates the Director may draw on. It lists no items, shops, prices or foes: the story makes them up from the lore. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611.",
@@ -17225,7 +17225,17 @@
         "hour": 7,
         "minute": 0
       },
-      "place": "bluewatch-village-guild-office"
+      "place": "bluewatch-village-guild-office",
+      "card": {
+        "name": "Ersveil",
+        "description": "Narrate the world of Ersveil: grim and costly, where help has its price, yet some people are kind. Violence and loss are shown plainly. You voice the world and everyone in it except {{user}}, whose choices belong to the player. People pursue their own aims, know only what they could have learned, and what happens follows from causes."
+      },
+      "greetings": [
+        {
+          "label": "Main",
+          "text": "Morning in Bluewatch, the northernmost ordinary village anyone knows of. Boats knock at the river landing, and inside the Guild office the day's first boots have already tracked in mud. {{user}} reaches the desk. The clerk looks up and waits."
+        }
+      ]
     }
   }
 }
