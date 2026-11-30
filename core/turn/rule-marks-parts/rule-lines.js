@@ -131,4 +131,6 @@ export const RULE_LINES = Object.freeze({
     // `+ npc … | knows: A, B, C` gives the new person those abilities, "known when met" (NPC State meters/npc-lines-parts/knows.js). A reply with no mark reads the part
     // as before, as words of the look. Any `+ npc` line counts, so an old reply with one never gains it on Continue or Re-read.
     stubKnows: line => line?.kind === 'npc' && line.op === '+',
+    // `~ npc Old name | name: New name` renames a person; the old name stays as another name (NPC State meters/npc-lines-parts/rename.js). A reply with no mark keeps the label unused, as an unknown one.
+    npcRename: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'name'),
 });

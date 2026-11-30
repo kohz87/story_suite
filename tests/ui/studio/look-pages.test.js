@@ -71,7 +71,8 @@ test('the busy graph at 1280: whole columns, no box cut at an edge, no line thro
     await show(page, 'events');
     await page.click('[data-view="graph"]');
     await page.evaluate(() => [...document.querySelectorAll('.spage button')].find(b => /at-war/.test(b.textContent)).click());
-    await page.waitForTimeout(200);
+    // The graph sets its opening scroll in the next animation frame, which on a loaded machine can come late: wait for frames, not for a time.
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     const seen = await page.evaluate(() => {
         const view = document.querySelector('.st-gscroll').getBoundingClientRect();
         const cut = [...document.querySelectorAll('.st-gcanvas > .st-gnode, .st-gcanvas > .st-gmore')].map(el => el.getBoundingClientRect())

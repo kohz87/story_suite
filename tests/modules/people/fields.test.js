@@ -21,7 +21,7 @@ test('only a module\'s command may write story fields; the fields are listed one
     assert.deepEqual([ann().goal, ann().location, ann().appearance], ['find the courier', 'the dock', 'a red coat']);
     assert.equal((await host.sdk.command('x.set', { id: 'npc_ann', fields: { goal: null } })).ok, true);
     assert.equal(Object.hasOwn(ann(), 'goal'), false);
-    assert.notEqual((await host.sdk.command('x.set', { id: 'npc_ann', fields: { name: 'Bo' } })).ok, true, 'name is not a story field');
+    assert.notEqual((await host.sdk.command('x.set', { id: 'npc_ann', fields: { role: 'a baker' } })).ok, true, 'role is not a story field');
     assert.notEqual((await host.sdk.command('x.set', { id: 'npc_nobody', fields: { goal: 'x' } })).ok, true);
     const record = readRecord(host.ctx.chat[host.store.headIndex()]);
     assert.equal(record.receipts.some(receipt => receipt.data?.edit === true), false);

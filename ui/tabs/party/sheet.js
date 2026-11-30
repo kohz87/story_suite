@@ -31,7 +31,7 @@ export function statSheet(member, ctx = {}) {
   const base = member.stats;
   const staged = { ...base };
   let left = member.points;
-  const sheet = openSheet(ctx, { title: `${member.name} · Stats` });
+  const sheet = openSheet(ctx, { title: `${member.shownName ?? member.name} · Stats` });
   const save = async () => {
     const answer = await ctx.port?.command('rpg.stats.spend', { member: member.id, stats: { ...staged } });
     if (answer?.ok === false) { sheet.subtitle(answer.message || 'Not saved.'); return; }
@@ -69,14 +69,14 @@ export function statSheet(member, ctx = {}) {
 
 /** Opens the ⋯ menu for a companion: Bench, Export, leaves the party (each sends one command). */
 export function moreSheet(member, ctx = {}) {
-  const sheet = openSheet(ctx, { title: member.name, subtitle: 'Party member' });
+  const sheet = openSheet(ctx, { title: member.shownName ?? member.name, subtitle: 'Party member' });
   const item = (label, type, danger) => h('button', {
     type: 'button',
     class: ['ps-b', danger ? 'bad' : null],
     dataset: { act: type },
     onClick: async () => { if (type === 'party.export') { sheet.close(); await exportSheet(member, ctx); return; } await ctx.port?.command(type, { member: member.id }); sheet.close(); },
   }, label);
-  const items = [['party.bench', `Bench ${member.name}`], ['party.export', `Export ${member.name}`], ['party.leave', `${member.name} leaves the party`, true]]
+  const items = [['party.bench', `Bench ${member.shownName ?? member.name}`], ['party.export', `Export ${member.shownName ?? member.name}`], ['party.leave', `${member.shownName ?? member.name} leaves the party`, true]]
     .filter(([type]) => can(ctx, type)).map(([type, label, danger]) => item(label, type, danger));
   sheet.body.replaceChildren(h('div', { class: 'ps-menu' }, ...items));
   return sheet;
@@ -89,8 +89,8 @@ function head(member, ctx) {
   return h(
     'div',
     { class: 'shead' },
-    h('div', { class: 'shtop' }, h('div', { class: 'nm' }, member.name),
-      MORE.some(type => can(ctx, type)) ? h('button', { type: 'button', class: 'ibtn', dataset: { more: '1' }, 'aria-label': `More for ${member.name}`, 'aria-haspopup': 'dialog', onClick: () => moreSheet(member, ctx) }, '⋯') : null),
+    h('div', { class: 'shtop' }, h('div', { class: 'nm' }, member.shownName ?? member.name),
+      MORE.some(type => can(ctx, type)) ? h('button', { type: 'button', class: 'ibtn', dataset: { more: '1' }, 'aria-label': `More for ${member.shownName ?? member.name}`, 'aria-haspopup': 'dialog', onClick: () => moreSheet(member, ctx) }, '⋯') : null),
     h('div', { class: 'chips' }, h('span', { class: 'lvl2' }, member.line),
       member.carrying ? h('span', { class: 'chip2', dataset: { carrying: member.id } }, `Carrying ${member.carrying.load} / ${member.carrying.capacity}`) : null,
       Number.isFinite(member.soakPct) ? h('span', { class: 'chip2', title: `VIT ${member.stats?.VIT ?? 0}% + gear points` }, glyph('offhand'), `${member.soakPct}%`) : null),

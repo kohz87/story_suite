@@ -51,7 +51,7 @@ test('the rule table: a key line with a death word is diedAny; other lines and k
     assert.deepEqual(ruleMarksFor([line('+ party Mara')]), ['partyFields', 'partyFour', 'partyRoom']);
     assert.deepEqual(ruleMarksFor([line('- party Mara')]), ['partyLeft'], 'a leaving line changes no room, and carries only partyLeft');
     assert.deepEqual(RULE_LINES.partyRoom({ kind: 'dm', op: '+', raw: '+ party Mara' }), true, 'conservative: the raw words count, however it parsed');
-    assert.deepEqual(Object.keys(RULE_LINES), ['checks', 'diceInOrder', 'clockFace', 'placeFromMap', 'partyRoom', 'partyFour', 'diedAny', 'factionTags', 'xpKept', 'oneCoin', 'partyFields', 'partyLeft', 'caretWords', 'foesFresh', 'foesClear', 'clockMonth', 'youRank', 'youLook', 'skillPractice', 'assistPlace', 'assistFaction', 'assistFactionFresh', 'assistPresent', 'gearOrder', 'gearFinesse', 'itemIds', 'consumableRecovery', 'placeInside', 'carryRoster', 'restCurrent', 'xpCountsDown', 'xpAimedFirst', 'hitWear', 'companionKnownLevel', 'revealNext', 'npcToward', 'mountRiders', 'supplyKind', 'packPlaceIds', 'foeBandsFine', 'downtimeXp', 'companionGear', 'companionMatch', 'ageAnchor', 'prologueStart', 'youBody', 'foeSteps', 'greetingStart', 'twinBirthdays', 'stubKnows']);
+    assert.deepEqual(Object.keys(RULE_LINES), ['checks', 'diceInOrder', 'clockFace', 'placeFromMap', 'partyRoom', 'partyFour', 'diedAny', 'factionTags', 'xpKept', 'oneCoin', 'partyFields', 'partyLeft', 'caretWords', 'foesFresh', 'foesClear', 'clockMonth', 'youRank', 'youLook', 'skillPractice', 'assistPlace', 'assistFaction', 'assistFactionFresh', 'assistPresent', 'gearOrder', 'gearFinesse', 'itemIds', 'consumableRecovery', 'placeInside', 'carryRoster', 'restCurrent', 'xpCountsDown', 'xpAimedFirst', 'hitWear', 'companionKnownLevel', 'revealNext', 'npcToward', 'mountRiders', 'supplyKind', 'packPlaceIds', 'foeBandsFine', 'downtimeXp', 'companionGear', 'companionMatch', 'ageAnchor', 'prologueStart', 'youBody', 'foeSteps', 'greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename']);
     assert.ok(ruleMarksFor([line('~ you body: tall')]).includes('youBody'), 'any you line');
     assert.ok(!ruleMarksFor([line('~ you body: tall')]).includes('prologueStart'), 'static per chat');
     assert.ok(ruleMarksFor([line('+ companion Nasai')]).includes('companionGear'), 'any companion line');
@@ -70,6 +70,7 @@ test('the rule table: a key line with a death word is diedAny; other lines and k
     assert.deepEqual(ruleMarksFor([line('~ reveal Oren | opened: rite | quote: "said it all"')]), ['revealNext']);
     assert.deepEqual(ruleMarksFor([line('~ npc Mira | Toward: A friend.')]), ['npcToward']);
     assert.deepEqual(ruleMarksFor([line('~ npc Mira | goal: rest')]), [], 'a npc line with no toward label');
+    assert.deepEqual(ruleMarksFor([line('~ npc frost-dragon girl | Name: Rime')]), ['npcRename']);
     assert.deepEqual(['+ mount Grey', '~ mount Grey | condition: lame', '- mount Grey'].map(raw => ruleMarksFor([line(raw)]).includes('mountRiders')), [true, false, false]);
     assert.deepEqual(ruleMarksOf(ALL), ALL, 'every current rule fits when the new mark is added');
     assert.deepEqual(ruleMarksFor([line('+ world Harbour Fight | factions: Quay Watch')]), ['factionTags'], 'any world line');

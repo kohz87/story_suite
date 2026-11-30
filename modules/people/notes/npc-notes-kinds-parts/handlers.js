@@ -40,7 +40,7 @@ function tasteKind(current, line, ctx) {
 function tieKind(current, line, ctx) {
     const base = current ? readTies(current) : {};
     if (base === null) return { text: current, problem: 'The stored ties are not valid.' };
-    const out = applyTags(base, { self: ctx.name, with: line.with, tags: line.tags });
+    const out = applyTags(base, { self: ctx.name, with: line.with, tags: line.tags, sameAs: ctx.sameAs?.(line.with) });
     if (out.refused) return { text: current, problem: `The tie is refused (${out.refused}).` };
     if (out.ignored.length) return { text: current, problem: `Unknown tie tag: ${out.ignored.join(', ')}.` };
     return { text: tiesText(out.ties), problem: '' };

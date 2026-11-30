@@ -65,7 +65,7 @@ function skillFormOf(raw) {
 }
 
 // One member: what party.actors, party.levels and gear.view give; every sheet field is a gap unless `sheet` (the member's `rpg.sheet` row) carries it; a row's own `bonus` ({ STR: 2 }) replaces the Bag's gear bonus.
-function memberOf(actor, level, gearView, sheet, portrait = null, labels = null, keepsakes = null) {
+function memberOf(actor, level, gearView, sheet, portrait = null, labels = null, keepsakes = null, shownName = null) {
   const known = Number.isSafeInteger(level) ? level : null;
   const own = isRecord(sheet) ? sheet : {};
   const commands = commandsOf(own.commands);
@@ -73,7 +73,7 @@ function memberOf(actor, level, gearView, sheet, portrait = null, labels = null,
   // A companion who holds things or a bag of their own has their own load against their own limit (gear.view's carry.people; the main character's is the shared bag).
   const carrying = (Array.isArray(gearView?.carry?.people) ? gearView.carry.people : []).find(row => row?.id === actor.id);
   return {
-    id: String(actor.id), name: String(actor.name), portrait: own.portrait ?? portrait ?? null,
+    id: String(actor.id), name: String(actor.name), ...(shownName ? { shownName } : {}), portrait: own.portrait ?? portrait ?? null,
     line: own.line ?? (known === null ? '' : `Lv ${known}`),
     level: known ?? (Number.isSafeInteger(own.level) ? own.level : null), xpPct: own.xpPct ?? null, xpLabel: typeof own.xpLabel === 'string' ? own.xpLabel : null, points: own.points ?? null, away: own.away ?? null, soakPct: own.soakPct ?? null,
     bars: Array.isArray(own.bars) ? own.bars : [], effects: Array.isArray(own.effects) ? own.effects : [],
@@ -89,16 +89,16 @@ function memberOf(actor, level, gearView, sheet, portrait = null, labels = null,
 export const screenOf = answer => (typeof answer === 'string' && answer.length <= 80 ? answer : '');
 
 /**
- * Party view-model from { actors: party.actors, pc: party.pc, levels: party.levels, gear: { [id]: gear.view }, sheet?: rpg.sheet rows [{ id, ... }], newCharacter?: the party.newCharacter answer (a screen id or null), portraits?: { [id]: url } (gather.js partyPortraits), keepsakes?: { [id]: [{ name, note }] } (party-keepsakes.js) };
+ * Party view-model from { actors: party.actors, pc: party.pc, levels: party.levels, gear: { [id]: gear.view }, sheet?: rpg.sheet rows [{ id, ... }], newCharacter?: the party.newCharacter answer (a screen id or null), portraits?: { [id]: url } (gather.js partyPortraits), renamed?: { [id]: new name } (party-renamed.js), keepsakes?: { [id]: [{ name, note }] } (party-keepsakes.js) };
  * null while the RPG is off (party.actors answers null).
  */
-export function selectParty({ actors, pc, levels, gear, sheet, portraits, keepsakes, newCharacter, labels = null } = {}) {
+export function selectParty({ actors, pc, levels, gear, sheet, portraits, keepsakes, newCharacter, labels = null, renamed } = {}) {
   if (!Array.isArray(actors) || actors.length === 0) return null;
   const levelOf = new Map((Array.isArray(levels) ? levels : []).map(row => [row?.id, row?.level]));
   const sheets = new Map((Array.isArray(sheet) ? sheet : []).filter(isRecord).map(row => [row.id, row]));
   const shown = labelsOf(labels);
   const members = actors.filter(isRecord).slice(0, PARTY_LISTED)
-    .map(actor => memberOf(actor, levelOf.get(actor.id), gear?.[actor.id], sheets.get(actor.id), isRecord(portraits) && typeof portraits[actor.id] === 'string' ? portraits[actor.id] : null, shown, keepsakes?.[actor.id]));
+    .map(actor => memberOf(actor, levelOf.get(actor.id), gear?.[actor.id], sheets.get(actor.id), isRecord(portraits) && typeof portraits[actor.id] === 'string' ? portraits[actor.id] : null, shown, keepsakes?.[actor.id], renamed?.[actor.id]));
   // A plug-in sheet names its own Create character screen through the plain `party.newCharacter` answer (a screen id, else null).
   const screen = screenOf(newCharacter);
   return {

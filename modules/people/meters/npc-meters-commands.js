@@ -15,6 +15,7 @@ import { mergeRefreshTastes } from '../notes/npc-notes-tastes.js';
 import { noted, noteWord } from './npc-lines-parts/noted.js';
 import { runKind, noteLine, noteRule, markNote, isNoteKind, noteField, driveScale, seedNotes, lookStamp, readLookStamp, CAUGHT_TIER, CAUGHT_DROP } from '../notes/npc-notes-kinds.js';
 import { applyEvents, applyWord, moodFromWord, moodNumbers, restMood, restingMood } from './npc-mood.js';
+import { tieKeysOf } from '../domain/ties.js';
 import { CAST_QUERY, observeCast, meterValue, sentence, asStored, writeMood } from './npc-meters-slice.js';
 import { seedCastBond } from './npc-meters-parts/cast-bond.js';
 import { ownersOf } from './npc-meters-parts/owners.js';
@@ -52,7 +53,8 @@ export function createNpcCommands({
         const cues = [];
         const notes = { run: change => changes.push(...change.changes), flag: (text, cue) => (cue ? (problems.push(text), cues.push(cue)) : cues.push(text)) };
         const rule = noteRule(line.kind, ctx, who.key, reply, labels);
-        const out = runKind(line.kind, current, noteLine(line.kind, labels, { current, r: reply, day }), { name: who.name, day, r: reply, userText: ctx.chat?.lastUser ?? '', tier: CAUGHT_TIER, drop: CAUGHT_DROP, notes, tasteRule: rule, knowRule: rule });
+        const sameAs = ctx.carrier?.rules?.includes('npcRename') === true ? other => tieKeysOf(ctx.read('people')?.npcs, other) : undefined;
+        const out = runKind(line.kind, current, noteLine(line.kind, labels, { current, r: reply, day }), { sameAs, name: who.name, day, r: reply, userText: ctx.chat?.lastUser ?? '', tier: CAUGHT_TIER, drop: CAUGHT_DROP, notes, tasteRule: rule, knowRule: rule });
         // A refused know line is a Problem on that line (each line is its own command, so the reply's other know lines are kept); the leaf stays as it was, and someone with no record yet is refused as before.
         if (out.problem && line.kind === 'know' && isObject(slice.npcs) && Object.hasOwn(slice.npcs, who.key)) return run(ctx, { label, changes: [], problems: [`Know line not used: ${out.problem}.`], limit: false, reply: null, allowEmpty: true });
         if (out.problem) ctx.fail('REFUSED', out.problem);
@@ -73,7 +75,7 @@ export function createNpcCommands({
         const settings = normalized(ctx.settings(), ctx);
         const defs = defsFrom(settings);
         const byLabel = new Map(defs.flatMap(def => [[def.id, def], [slug(def.label), def]]));
-        const read = readLabels(line.labels, { byLabel, defs, gateOn: featureOn(FEATURE_GATE, ctx), levelOn: line.linesOn === true && call(hooks.levelOn, false) === true, linesOn: line.linesOn === true, towardOn: line.linesOn === true && ctx.carrier?.rules?.includes('npcToward') === true });
+        const read = readLabels(line.labels, { byLabel, defs, gateOn: featureOn(FEATURE_GATE, ctx), levelOn: line.linesOn === true && call(hooks.levelOn, false) === true, linesOn: line.linesOn === true, towardOn: line.linesOn === true && ctx.carrier?.rules?.includes('npcToward') === true, renameOn: line.linesOn === true && ctx.carrier?.rules?.includes('npcRename') === true });
         const { problems, tier, via, reason, disposition, fields } = read;
         const changes = [...read.changes, ...wordChanges(read.words, tier, tierCaps())];
         // F44 (lines mode): a person who has died feels nothing new; a line of feelings alone is refused, one with dossier labels keeps them (guard.js decides those).
@@ -90,7 +92,7 @@ export function createNpcCommands({
         const known = Boolean(who && (Object.hasOwn(ctx.read(NPC_DOMAIN)?.npcs ?? {}, who.key) || ctx.read('people')?.npcs?.[who.key]));
         if (labelled && !changes.length && !known && line.op !== '+') problems.push(`${clean(line.name, 40)} has no record yet; ${[...Object.keys(fields), ...(read.memory ? ['memory'] : [])].join(', ')} not stored.`);
         const out = run(ctx, { label: line.personId ?? line.name, changes, problems, limit: true, reply, at, disposition, via, allowEmpty: line.op === '+' || (labelled && known), impact: tierCaps() ? { tier, caps: tierCaps() } : null, story: true, reason, key: line.stubKey });
-        return labelled ? labelFields(ctx, out, fields, { at, reply, clockMinutes, timeMinutes, clockDay, startDate: day => call(hooks.startDate, '', day), moodOn: featureOn(FEATURE_MOOD_PULL, ctx), note, lines: line.linesOn === true }) : out;
+        return labelled ? labelFields(ctx, out, fields, { at, reply, clockMinutes, timeMinutes, clockDay, startDate: day => call(hooks.startDate, '', day), moodOn: featureOn(FEATURE_MOOD_PULL, ctx), note, lines: line.linesOn === true, players: () => call(hooks.playerNames, []) }) : out;
     }
 
     // ---- commands (cause ui from Delta itself; capture is the story's) ----
@@ -360,7 +362,9 @@ export function createNpcCommands({
             const castNames = [];
             for (const person of castSeen.fresh) {
                 castNames.push(person.name);
-                const who = identifyIn(ctx, slice.npcs, person.name);
+                // Their dossier is found by the pack key first: the reply's own lines may have made and renamed it, and the pack name then no longer finds it.
+                const made = Object.entries(ctx.read('people')?.npcs ?? {}).filter(([, record]) => record?.castFrom?.key === person.key).map(([id]) => id).sort()[0];
+                const who = identifyIn(ctx, slice.npcs, made ?? person.name);
                 if (!who || Object.hasOwn(slice.npcs, who.key)) continue;
                 seedCastBond(ctx, slice, who, person, { defs, ensure, note, moodPull, minutes, notesOn: featureOn(FEATURE_NOTES, ctx) });
             }

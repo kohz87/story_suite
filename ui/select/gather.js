@@ -15,7 +15,7 @@ const SCENE = ['director.time', 'director.status', 'scene.place', 'scene.weather
 const goalOf = dossier => (typeof dossier?.goal === 'string' && dossier.goal.trim()) || null;
 const hereOf = (list, place, present, read) => (Array.isArray(list)
   ? list.filter(row => row && isHere(row, place, present)).map(row => ({
-    id: row.id, name: row.name, meters: row.meters, followed: row.followed === true, portrait: row.portrait ?? null,
+    id: row.id, name: row.name, aliases: Array.isArray(row.aliases) ? row.aliases : [], meters: row.meters, followed: row.followed === true, portrait: row.portrait ?? null,
     status: row.status ?? null, goal: goalOf(read('people.dossier', { id: row.id })),
   }))
   : null);
