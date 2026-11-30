@@ -32,7 +32,7 @@ const open = host => {
     return openLore(written.content.lore, { anchors, place: host.sdk.query('scene.place').name, places: written.content.places })
         .map(entry => entry.id).filter(id => ENTRIES.includes(id)).sort();
 };
-const rumourNews = (host, place) => host.sdk.query('world.heardHere', { place }).filter(news => news.by === `event:world.${RUMOUR}`);
+const rumourNews = (host, place, now) => host.sdk.query('world.heardHere', { place, now }).filter(news => news.by === `event:world.${RUMOUR}`);
 const cards = host => dailyReceipts(host).map(entry => entry.receipt.summary ?? '').join('\n');
 const fact = host => dailyOf(host)?.facts?.['open-muster-rumoured'] ?? null;
 
@@ -53,14 +53,18 @@ test('a chat a year early: the rumour comes in early CY 611, is news far from Bl
         await say(host, ['! time +1d']);
         assert.equal(fact(host)?.day, startDay + 123, 'on 1 February');
         assert.deepEqual(open(host), ['muster-rumour']);
-        await say(host, ['! time +90d']);
-        const heard = rumourNews(host, FAR);
+        // What places will have heard is asked now, before the clock moves. The world's seed is drawn at random and the chronicle
+        // keeps only its newest resolved entries: a long skip can write enough newer ones to drop the rumour.
+        const now = host.sdk.query('director.time').minutes;
+        const heard = rumourNews(host, FAR, now + 90 * 1440);
         assert.equal(heard.length, 1, 'heard far from Bluewatch');
         assert.equal(heard[0].tag, 'rumour', 'a minor happening far away is heard as rumour');
         assert.match(heard[0].summary, /Word runs down the rivers/);
-        // From every region of the map.
+        // From every region of the map before the autumn it speaks of. Not within 90 days: a drawn plague that slows a road does not fit in that.
+        const autumn = now + 240 * 1440;
         const regions = new Map(written.content.places.map(place => [place.region, place.name]));
-        assert.deepEqual([...regions.values()].filter(place => !rumourNews(host, place).length), []);
+        assert.deepEqual([...regions.values()].filter(place => !rumourNews(host, place, autumn).length), []);
+        await say(host, ['! time +90d']);
         assert.equal(host.sdk.query('chronicle.events').filter(event => event.by === 'event:world.bw-thinning-opens').length, 0);
         await say(host, ['! time +90d']);
         await say(host, ['! time +90d']);
