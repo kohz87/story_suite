@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHost } from '../../../testkit/index.js';
 import { active } from '../src/module-parts/active.js';
 import { textRpgModule } from '../src/module.js';
-import { BUY, astraOf, drawn, newHost, reply, sent, slice, tries, withAstra } from './helpers/host.js';
+import { BUY, astraOf, drawn, newHost, pinDie, reply, sent, slice, tries, withAstra } from './helpers/host.js';
 
 const STATIC = 'story_suite_static';
 const TAIL = 'story_suite_tail_1';
@@ -84,23 +84,28 @@ test('the RPG on turns Text RPG off, even with its own feature on', async t => {
     }
 });
 
-test('a reply\'s lines run end to end: the roll, its cost, practice and the xp, with no Problem', async t => {
-    t.mock.method(console, 'warn', () => {});
-    const host = await withAstra();
-    try {
-        await host.send('We sneak.', reply('The gate looms.', TRY));
-        const me = astraOf(host);
-        assert.equal(me.pools.sp.now, me.pools.sp.max - 2);
-        assert.equal(Object.values(me.practice).some(n => n > 0), true);
-        assert.equal(me.xp, 10);
-        assert.deepEqual(host.turn.problems(), []);
-        const [rolled] = tries(host);
-        assert.equal(rolled.data.die, drawn(host).list[0], 'the first die of the reply');
-        assert.equal(rolled.narrate, true);
-    } finally {
-        host.close();
-    }
-});
+// The standing Guards set the difficulty (15 here, whatever word the line says) and a Novice adds nothing: 20 is a success, 13 a success at a cost, which with no hit takes the skill's 2 stamina again.
+for (const [die, band, paid, stamina] of [[20, 'success', 'none', 2], [13, 'cost', 'skill', 4]]) {
+    test(`a reply's lines run end to end (${band}): the roll, its cost, practice and the xp, with no Problem`, async t => {
+        t.mock.method(console, 'warn', () => {});
+        pinDie(t, die);
+        const host = await withAstra();
+        try {
+            await host.send('We sneak.', reply('The gate looms.', TRY));
+            const [rolled] = tries(host);
+            assert.deepEqual([rolled.data.die, rolled.data.band, rolled.data.paid], [die, band, paid]);
+            const me = astraOf(host);
+            assert.equal(me.pools.sp.now, me.pools.sp.max - stamina);
+            assert.equal(Object.values(me.practice).some(n => n > 0), true);
+            assert.equal(me.xp, 10);
+            assert.deepEqual(host.turn.problems(), []);
+            assert.equal(rolled.data.die, drawn(host).list[0], 'the first die of the reply');
+            assert.equal(rolled.narrate, true);
+        } finally {
+            host.close();
+        }
+    });
+}
 
 test('a reply with no dice of its own to read (a continue) draws none and the old ones are not used again', async t => {
     t.mock.method(console, 'warn', () => {});

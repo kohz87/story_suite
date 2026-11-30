@@ -1,4 +1,6 @@
 {
+  "modules/people/meters/npc-lines-parts/knows.js": "Reads the knows: part of a + npc stub as at most three abilities, each known when met.",
+  "tests/people/npc-lines-knows.test.js": "Tests the knows: part of a + npc stub: parsing, new people only, the rule mark, replay, and a companion's roll.",
   "modules/people/meters/npc-meters-config-parts/reply-window.js": "What a meter record's reply window is: the one check the replay maker, the people validator and the meter check share, and the empty window a remade record gets.",
   "tests/people/dossier-refill-clears.test.js": "Tests that the pack-profile fill never brings back a field the story wrote or cleared since the person was remade.",
   "modules/people/dossier/cast-dossier-parts/refill.js": "Says which dossier is a remade pack person still without a profile, and which empty fields the pack's record may fill.",

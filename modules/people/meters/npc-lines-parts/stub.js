@@ -1,4 +1,4 @@
-// The `+ npc Name | role | look` stub (NSD6): a new person from one line. Code makes the person first, from the stub alone; a line that names someone already
+// The `+ npc Name | role | look` stub (NSD6; with the `stubKnows` mark, `| knows: A, B, C` too: ./knows.js): a new person from one line. Code makes the person first, from the stub alone; a line that names someone already
 // listed, the player or the character you play makes nobody. In lines mode a line about a person with no record (`~ npc`, `+ milestone`, the note kinds `~ lie|know|taste|tie`) is refused as well (it makes nobody),
 // and so is one about a person who has died; a tie's `with:` must name someone with a record. A first name, surname or role finds the one person it fits (./names.js).
 // All of it only while lines mode is on (the hook `linesMode`; off, the line goes the old way, byte for byte).
@@ -7,6 +7,7 @@ import { NAME_MAX, NPC_DOMAIN, clean, isObject } from '../npc-meters-config.js';
 import { makeNpcId } from '../../core/core-identity.js';
 import { isNoteKind } from '../../notes/npc-notes-kinds.js';
 import { stubRecord } from './derived.js';
+import { takeKnows } from './knows.js';
 import { personNamed } from './names.js';
 import { ownersOf } from '../npc-meters-parts/owners.js';
 import { namesakes, whichRefusal } from '../npc-meters-parts/namesakes.js';
@@ -19,18 +20,21 @@ const PEOPLE_ID = /^npc_[\p{L}\p{N}_-]{1,100}$/u;
 const MEMORY_SLOT = /^memory\s*:\s*/i;
 
 /** → { name, role, look, memory?, problems } from a `+ npc` line (read from the line as written: its parts are the role and the look, whatever they hold, and a
- *  `memory:` part after the role, which is the person's first memory and never part of the look: ./memory.js saves it). */
-export function readStub(line) {
+ *  `memory:` part after the role, which is the person's first memory and never part of the look: ./memory.js saves it). `marked` (the reply has the `stubKnows` mark):
+ *  a `knows:` part is the person's abilities (`knows`, only when it names any) and no part of the role or look; without it, the part reads as it did. */
+export function readStub(line, { marked = false } = {}) {
     // The first slot is the role even when empty (`+ npc Ilse || eyes: grey` has a look and no role); only empty slots after it are dropped.
     const slots = (line?.raw === undefined ? String(line?.text ?? '').split(';') : String(line.raw).split('|').slice(1)).map(part => part.trim());
-    const [role = '', ...parts] = slots;
+    const taken = marked ? takeKnows(slots) : { slots, knows: [], over: false };
+    const [role = '', ...parts] = taken.slots;
     const memory = clean(parts.find(part => MEMORY_SLOT.test(part))?.replace(MEMORY_SLOT, '') ?? '', 300);
     const rest = parts.filter(part => !MEMORY_SLOT.test(part));
     const looks = rest.filter(Boolean);
     const written = clean(looks.join('; '), 10000);
     const look = clean(written, STUB_LOOK_MAX);
     const problems = written.length > look.length ? [`${clean(line.name, 40)}: the look was cut to ${STUB_LOOK_MAX} characters.`] : [];
-    return { name: clean(line?.name, NAME_MAX), role: clean(role, ROLE_MAX), look, ...(memory ? { memory } : {}), problems };
+    if (taken.over) problems.push(`${clean(line.name, 40)}: knows: takes at most three abilities; the first three were kept.`);
+    return { name: clean(line?.name, NAME_MAX), role: clean(role, ROLE_MAX), look, ...(memory ? { memory } : {}), ...(taken.knows.length ? { knows: taken.knows } : {}), problems };
 }
 
 const isToken = (name, key) => new RegExp(`^\\{\\{\\s*${key}\\s*\\}\\}$`, 'i').test(String(name ?? '').trim());
@@ -106,7 +110,7 @@ export function withStubs(handler, { hooks, linesMode, baseline, note, castFirst
         const aboutPerson = line.kind === 'npc' || line.kind === 'milestone' || isNoteKind(line.kind);
         if (!aboutPerson) return handler(ctx, on);
         if (line.kind === 'npc' && line.op === '+') {
-            const stub = readStub(line);
+            const stub = readStub(line, { marked: ctx.carrier?.rules?.includes('stubKnows') === true });
             const refused = refusalOf(ctx, stub.name, hooks);
             if (refused) ctx.fail('REFUSED', refused);
             // F41: "Who gets a dossier: Manual only" (admissionMode manual_only): every dossier needs the reader's + Add, so the story's line makes nobody.
