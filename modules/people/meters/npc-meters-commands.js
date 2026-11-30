@@ -362,7 +362,9 @@ export function createNpcCommands({
             const castNames = [];
             for (const person of castSeen.fresh) {
                 castNames.push(person.name);
-                const who = identifyIn(ctx, slice.npcs, person.name);
+                // Their dossier is found by the pack key first: the reply's own lines may have made and renamed it, and the pack name then no longer finds it.
+                const made = Object.entries(ctx.read('people')?.npcs ?? {}).filter(([, record]) => record?.castFrom?.key === person.key).map(([id]) => id).sort()[0];
+                const who = identifyIn(ctx, slice.npcs, made ?? person.name);
                 if (!who || Object.hasOwn(slice.npcs, who.key)) continue;
                 seedCastBond(ctx, slice, who, person, { defs, ensure, note, moodPull, minutes, notesOn: featureOn(FEATURE_NOTES, ctx) });
             }

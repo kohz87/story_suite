@@ -1071,6 +1071,7 @@
   "ui/select/party-renamed.js": "Finds the Party members a story line has renamed, so their Party card and sheet show the dossier's new name.",
   "tests/people/npc-lines-rename.test.js": "Tests the name: label of a ~ npc line: rename, refusals, lookup by either name, ties, replay, the cache, the cast link, the People and Party views and the sent rule.",
   "tests/people/npc-lines-rename-after.test.js": "Tests what follows an NPC State rename: ties under an old name, the scene's list and where:, the Party tab, the reader's Character and locked other names.",
+  "tests/people/npc-lines-rename-cast.test.js": "Tests that a pack person renamed before or in the reply that meets them keeps one NPC State meter entry.",
   "tests/ui/chat-renamed-thought.test.js": "Tests that the chatter drawer finds a thought written under any of a person's names.",
   "modules/people/meters/npc-lines-parts/toward.js": "Reads the toward: label of a ~ npc line (who the reader is to this person now, one sentence) and gives it, clipped, as the dossier's relationshipSummary; a value that says nothing is refused.",
   "tests/people/npc-lines-toward.test.js": "Tests the toward: label: it writes Who you are to them, a hand-edited or dead person's summary stays, an unmarked Re-read never writes it, replay equals live, and the rule is sent.",
