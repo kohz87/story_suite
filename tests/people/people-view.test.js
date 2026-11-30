@@ -7,7 +7,7 @@ import { PEOPLE_KEYS, peopleState, peopleView, stripVolatile } from '../../modul
 const rec = (id, extra = {}) => ({ id, name: id.toUpperCase(), ...extra });
 
 test('people view: the kept keys are exact', () => {
-    assert.deepEqual([...PEOPLE_KEYS], ['npcs', 'candidates', 'dismissed', 'userDismissedGroups', 'socialGraph', 'portraitAssets', 'turn']);
+    assert.deepEqual([...PEOPLE_KEYS], ['npcs', 'candidates', 'dismissed', 'userDismissedGroups', 'socialGraph', 'portraitAssets', 'turn', 'refreshMarks']);
     const state = {
         npcs: [rec('a')], candidates: [], dismissed: [], userDismissedGroups: [], socialGraph: {}, portraitAssets: {}, turn: 3,
         checkpoints: [1], lineage: [1], branchParent: 'x', branchLineageVersion: 2, rollbackJournal: [1], rollbackJournalVersion: 1,
@@ -15,7 +15,7 @@ test('people view: the kept keys are exact', () => {
         inlineCards: [1], timeline: { np_1: {} }, npc: { meters: {} },
     };
     const view = peopleView(state);
-    assert.deepEqual(Object.keys(view).sort(), ['v', 'order', ...PEOPLE_KEYS].sort());
+    assert.deepEqual(Object.keys(view).sort(), ['v', 'order', ...PEOPLE_KEYS.filter(key => key !== 'refreshMarks')].sort(), 'no counts, no key');
     const back = peopleState(view);
     assert.deepEqual(Object.keys(back).sort(), [...PEOPLE_KEYS].sort());
     assert.equal(back.turn, 3);
@@ -85,7 +85,7 @@ test('people view: a malformed view gives null', () => {
 
 test('people view: state round-trips through the view in order', () => {
     const state = { npcs: [rec('b'), rec('a', { aliases: ['x'] })], candidates: [{ name: 'c' }], dismissed: ['d'], userDismissedGroups: [['g']], socialGraph: { edges: [1] }, portraitAssets: { a: { path: '/user/files/f.png', type: 'image/png', hash: 'f' } }, turn: 7 };
-    assert.deepEqual(peopleState(peopleView(state)), state);
+    assert.deepEqual(peopleState(peopleView(state)), { ...state, refreshMarks: null });
 });
 
 test('image bytes never reach the view: dataUrl keys, data URLs and portraits that are not file references are dropped; file references stay', () => {

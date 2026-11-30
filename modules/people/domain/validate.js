@@ -78,6 +78,7 @@ export function validatePeople(slice) {
     for (const key of MAPS) if (slice[key] !== undefined && !isObject(slice[key])) errors.push(`The people ${key} is not a map.`);
     for (const key of LISTS) if (slice[key] !== undefined && !Array.isArray(slice[key])) errors.push(`The people ${key} is not a list.`);
     if (slice.turn !== undefined && !Number.isInteger(slice.turn)) errors.push('The people turn is not a whole number.');
+    if (slice.refreshMarks !== undefined && typeof slice.refreshMarks !== 'string') errors.push('The people refresh counts are not one string.');
     if (isObject(slice.portraitAssets) && Object.keys(slice.portraitAssets).some(id => !isPeopleId(id))) errors.push('A portrait is keyed by something that is not an NPC id.');
     if (isObject(slice.portraitAssets) && Object.values(slice.portraitAssets).some(record => !fileRef(record))) errors.push('A portrait is not a file reference ({ path, type, hash }); image bytes are never stored.');
     if (hasImageBytes(slice)) errors.push('The people domain holds image bytes (a data URL); portraits are kept as files.');

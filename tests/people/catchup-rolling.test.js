@@ -16,38 +16,51 @@ function rig({ every = 4, people = 1 } = {}) {
     useReplySids(at => chat[at]?.sid ?? null);
     const deps = {
         readSettings: () => ({ narrationCaptureCatchUp: every, narrationCaptureCatchUpPeople: people }), getChatKey: () => 'chat', getChatState: () => state,
-        isHostSwipeActive: () => false, isScanBusy: () => false, persist: () => {}, processPendingBackfills: async () => {}, refreshNpcFromChat: async () => true,
+        isHostSwipeActive: () => false, isScanBusy: () => false, persist: () => {}, processPendingBackfills: async () => {}, refreshNpcFromChat: async (id, options) => { options.onCall(); return true; },
     };
     const part = createCatchUpPart({}, deps);
     let n = 0;
     // (a record per person, and the turn the reply handler counts)
     const known = ids => { for (const id of ids) if (!state.npcs.some(npc => npc.id === id)) state.npcs.push({ id }); };
-    const next = present => { const at = chat.length; chat.push({ name: 'Narrator', mes: `reply ${n += 1}`, is_user: false, sid: `s${n}` }); known(present); state.turn += 1; return part.noteCaptureCatchUp('chat', present, at); };
+    // (the picked Refreshes run after the reply, as live: a take is the story's once its call is sent)
+    const next = async present => {
+        const at = chat.length;
+        chat.push({ name: 'Narrator', mes: `reply ${n += 1}`, is_user: false, sid: `s${n}` });
+        known(present);
+        state.turn += 1;
+        const due = part.noteCaptureCatchUp('chat', present, at);
+        await part.runCaptureCatchUp('chat', due, 0, at);
+        return due;
+    };
     return { state, chat, part, next, manual: id => noteManualRefresh(state, chat, id) };
 }
-const run = (r, present, count) => Array.from({ length: count }, () => r.next(present));
+async function run(r, present, count) {
+    const got = [];
+    for (let n = 0; n < count; n += 1) got.push(await r.next(present));
+    return got;
+}
 
-test('pick: nobody is due before they have waited N replies, then one person per reply, 3 of every 4 replies (N=4, K=1)', () => {
+test('pick: nobody is due before they have waited N replies, then one person per reply, 3 of every 4 replies (N=4, K=1)', async () => {
     const r = rig();
-    assert.deepEqual(run(r, ['a', 'b', 'c', 'd', 'e'], 9), [[], [], [], ['a'], ['b'], ['c'], [], ['d'], ['e']]);
+    assert.deepEqual(await run(r, ['a', 'b', 'c', 'd', 'e'], 9), [[], [], [], ['a'], ['b'], ['c'], [], ['d'], ['e']]);
 });
 
-test('pick: N=5, K=1 allows 4 per 5 replies; K=2, N=4 allows 6 per 4 and 2 per reply', () => {
+test('pick: N=5, K=1 allows 4 per 5 replies; K=2, N=4 allows 6 per 4 and 2 per reply', async () => {
     const five = rig({ every: 5 });
-    const taken = run(five, 'abcdefgh'.split(''), 14).map(list => list.length);
+    const taken = (await run(five, 'abcdefgh'.split(''), 14)).map(list => list.length);
     for (let from = 0; from + 5 <= taken.length; from += 1) assert.ok(taken.slice(from, from + 5).reduce((a, b) => a + b, 0) <= 4, `window at ${from}`);
     assert.ok(taken.some(count => count === 1) && taken.every(count => count <= 1));
     const two = rig({ people: 2 });
-    const counts = run(two, 'abcdefghij'.split(''), 14).map(list => list.length);
+    const counts = (await run(two, 'abcdefghij'.split(''), 14)).map(list => list.length);
     assert.ok(counts.every(count => count <= 2));
     for (let from = 0; from + 4 <= counts.length; from += 1) assert.ok(counts.slice(from, from + 4).reduce((a, b) => a + b, 0) <= 6);
     assert.ok(counts.includes(2));
 });
 
-test('pick: a person not seen in the last N replies is never taken, and one seen only in the current reply can be', () => {
+test('pick: a person not seen in the last N replies is never taken, and one seen only in the current reply can be', async () => {
     const r = rig({ every: 2 });
-    run(r, ['gone'], 2);   // seen early, then away
-    const later = run(r, ['a'], 4);
+    await run(r, ['gone'], 2);   // seen early, then away
+    const later = await run(r, ['a'], 4);
     assert.ok(!later.flat().includes('gone'));
     assert.ok(later.flat().includes('a'));
 });
@@ -80,19 +93,19 @@ test('pick: otherwise the most seen in the last N replies; ties go to the one re
     assert.deepEqual(pickRolling(tie, 4, 2), ['a', 'c'], 'b is not due yet');
 });
 
-test('pick: the people left over keep their place and lead next time', () => {
+test('pick: the people left over keep their place and lead next time', async () => {
     const r = rig({ every: 4, people: 1 });
-    const first = run(r, ['a', 'b', 'c'], 4);   // reply 4: a goes; b, c wait
+    const first = await run(r, ['a', 'b', 'c'], 4);   // reply 4: a goes; b, c wait
     assert.deepEqual(first[3], ['a']);
-    assert.deepEqual(r.next(['a', 'b', 'c']), ['b'], 'the next reply: b (leads over c by id, and nobody was pushed back)');
-    assert.deepEqual(r.next(['a', 'b', 'c']), ['c'], 'c was skipped twice and still goes next');
+    assert.deepEqual(await r.next(['a', 'b', 'c']), ['b'], 'the next reply: b (leads over c by id, and nobody was pushed back)');
+    assert.deepEqual(await r.next(['a', 'b', 'c']), ['c'], 'c was skipped twice and still goes next');
 });
 
-test('manual Refresh: A refreshed at reply 1 is next eligible at reply 5 (N=4), others can go meanwhile', () => {
+test('manual Refresh: A refreshed at reply 1 is next eligible at reply 5 (N=4), others can go meanwhile', async () => {
     const r = rig();
-    run(r, ['d', 'e', 'a'], 1);
+    await run(r, ['d', 'e', 'a'], 1);
     r.manual('a');   // after reply 1
-    const rest = run(r, ['a', 'd', 'e'], 8);   // replies 2..9
+    const rest = await run(r, ['a', 'd', 'e'], 8);   // replies 2..9
     const flat = rest.flat();
     assert.ok(rest[0].length === 0 && rest[1].length === 0, 'replies 2 and 3: still inside the first wait');
     assert.ok(!rest.slice(0, 3).flat().includes('a'), 'A is not taken before reply 5');
@@ -101,44 +114,45 @@ test('manual Refresh: A refreshed at reply 1 is next eligible at reply 5 (N=4), 
 });
 
 // The store gives back an earlier reply's records and turn (a swipe, a rewind); a reload gives back the records and turn alone, with no journal.
-const stored = state => structuredClone({ npcs: state.npcs, turn: state.turn });
+const stored = state => structuredClone({ npcs: state.npcs, turn: state.turn, refreshMarks: state.refreshMarks ?? null });
 
-test('a swipe, a swipe back and a rewind pick from the records of the reply before, as live did', () => {
+test('a swipe, a swipe back and a rewind pick from the records of the reply before, as live did', async () => {
     const r = rig();
-    run(r, ['a', 'b', 'c'], 4);
+    await run(r, ['a', 'b', 'c'], 4);
     const before = stored(r.state);
-    const first = r.next(['a', 'b', 'c']);
+    const first = await r.next(['a', 'b', 'c']);
     const after = stored(r.state);
     Object.assign(r.state, structuredClone(before));
     r.chat.pop();
-    assert.deepEqual(r.next(['a', 'b', 'c']), first, 'the new swipe decides what the old one did');
+    assert.deepEqual(await r.next(['a', 'b', 'c']), first, 'the new swipe decides what the old one did');
     Object.assign(r.state, structuredClone(after));
     assert.deepEqual(r.part.noteCaptureCatchUp('chat', ['a', 'b', 'c'], r.chat.length - 1), first, 'asked again on the same reply: the same answer');
 });
 
-test('a reload loses the journal and nothing else: the counts go on, also with a reload after every second reply', () => {
+test('a reload loses the journal and nothing else: the counts go on, also with a reload after every second reply', async () => {
     const steady = rig();
-    const live = run(steady, ['a', 'b', 'c'], 12);
+    const live = await run(steady, ['a', 'b', 'c'], 12);
     const r = rig();
     const got = [];
     for (let n = 0; n < 12; n += 1) {
         if (n && n % 2 === 0) { const kept = stored(r.state); Object.assign(r.state, kept, { captureJournal: [] }); }
-        got.push(r.next(['a', 'b', 'c']));
+        got.push(await r.next(['a', 'b', 'c']));
     }
     assert.deepEqual(got, live);
 });
 
-test('hiding every earlier reply changes no pick', () => {
+test('hiding every earlier reply changes no pick', async () => {
     const steady = rig();
-    const live = run(steady, ['a', 'b', 'c'], 9);
+    const live = await run(steady, ['a', 'b', 'c'], 9);
     const r = rig();
-    const got = Array.from({ length: 9 }, () => { const due = r.next(['a', 'b', 'c']); for (const message of r.chat) message.is_system = true; return due; });
+    const got = [];
+    for (let n = 0; n < 9; n += 1) { got.push(await r.next(['a', 'b', 'c'])); for (const message of r.chat) message.is_system = true; }
     assert.deepEqual(got, live);
 });
 
-test('an edited Re-read keeps the reply\'s journal marks', () => {
+test('an edited Re-read keeps the reply\'s journal marks', async () => {
     const r = rig();
-    run(r, ['a', 'b', 'c'], 4);
+    await run(r, ['a', 'b', 'c'], 4);
     const last = r.chat.length - 1;
     const original = r.chat[last].mes;
     for (const text of ['grown '.repeat(40), 'x']) {

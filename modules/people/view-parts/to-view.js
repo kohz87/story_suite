@@ -2,6 +2,7 @@
 
 import { isPlain, list, stripVolatile } from './volatile.js';
 import { fileRefs, noBytes } from './bytes.js';
+import { marksText } from '../calls/refresh-marks-store.js';
 
 // A name or id in `socialGraph.unresolved[].ownerId` becomes the person's npc_ id (found by id, name or alias) or '' (the store refuses anything else for the whole write).
 const PEOPLE_ID = /^npc_[\p{L}\p{N}_-]{1,100}$/u;
@@ -37,8 +38,10 @@ export function peopleView(state, { warn = () => {} } = {}) {
         order.push(id);
         npcs[id] = noBytes(stripVolatile(record));
     }
+    const refreshMarks = marksText(state.refreshMarks, order);
     return {
         v: 1,
+        ...(refreshMarks === undefined ? {} : { refreshMarks }),
         order,
         npcs,
         candidates: noBytes(stripVolatile(list(state.candidates))),

@@ -5,6 +5,8 @@ globalThis.__npcMock = { extensionSettings: {}, context: { chat: [], name1: 'Kaz
 const { createCatchUpPart } = await import('../../modules/people/calls/runtime-catchup.js');
 const { FILL_LATER_REPLIES, markFillLater, noteFillPresence, pickFillLater } = await import('../../modules/people/calls/fill-later.js');
 const { emptyProfileFields, narrowToProfileFields } = await import('../../modules/people/calls/fill-later-scope.js');
+const { noteReply } = await import('../../modules/people/calls/refresh-marks.js');
+const { marksFor } = await import('../../modules/people/calls/refresh-marks-store.js');
 const { useReplySids } = await import('../../modules/people/runtime/runtime-narration-parts/journal-keys.js');
 const chat = () => globalThis.__npcMock.context.chat;
 useReplySids(at => chat()[at]?.sid ?? null);
@@ -18,7 +20,8 @@ function step(state, here, mes) {
     state.turn += 1;
     const counted = noteFillPresence(state, chat(), at, here);
     const due = pickFillLater(state, counted, 'Kazuma');
-    if (due) markFillLater(state, chat(), at, due.id, due.fields);
+    // (the call is sent: the fields are asked)
+    if (due) { markFillLater(state, chat(), at, due.id, due.fields); noteReply(state, { fill: { [due.id]: due.fields } }); }
     return due;
 }
 
@@ -28,7 +31,7 @@ test('due on the 3rd reply after the meeting, for the empty fields only, and ask
     assert.deepEqual([1, 2, 3].map(() => step(state, ['a'])), [null, null, null]);
     assert.deepEqual(step(state, ['a']), { id: 'a', fields: ['background'] });
     for (let at = 0; at < 120; at += 1) assert.equal(step(state, ['a']), null);
-    assert.deepEqual(state.npcs[0].refreshMarks.asked, ['background'], 'kept on the record');
+    assert.deepEqual(marksFor(state, 'a').asked, ['background'], 'kept with the people');
 });
 
 test('replies without them do not count, and an NPC State line that names them does', () => {
@@ -63,7 +66,8 @@ test('replies hidden afterwards stay counted, and what was asked stays asked', (
 });
 
 test('marks from a later turn than the story has (a dossier from a longer chat) count nothing', () => {
-    const state = fresh(person('a', { refreshMarks: { here: 9, last: 400, took: 400, seen: [399], since: 399 } }));
+    const state = fresh(person('a'));
+    state.refreshMarks = { a: { here: 9, last: 400, took: [400], seen: [399], since: 399 } };
     assert.deepEqual([1, 2, 3].map(() => step(state, ['a'])), [null, null, null]);
     assert.ok(step(state, ['a']));
 });
@@ -80,11 +84,11 @@ test('nobody dead, archived, minor, the reader\'s own character, locked or waiti
     assert.ok(step(state, ['a']));
 });
 
-function part(state, settings, refresh = async () => true, traces = []) {
+function part(state, settings, refresh = async () => true, traces = [], deps = {}) {
     const made = createCatchUpPart({}, {
         diagnosticStore: { record: (key, row) => traces.push(row) },
-        readSettings: () => ({ fillEmptyProfileLater: true, narrationCaptureCatchUp: 50, narrationCaptureCatchUpPeople: 1, ...settings }),
-        getChatKey: () => 'chat', getChatState: () => state, isHostSwipeActive: () => false, isScanBusy: () => false, persist: () => {}, processPendingBackfills: async () => 0, refreshNpcFromChat: refresh,
+        readSettings: () => ({ autoScan: true, fillEmptyProfileLater: true, narrationCaptureCatchUp: 50, narrationCaptureCatchUpPeople: 1, ...settings }),
+        getChatKey: () => 'chat', getChatState: () => state, isHostSwipeActive: () => false, isScanBusy: () => false, persist: () => {}, processPendingBackfills: async () => 0, refreshNpcFromChat: refresh, ...deps,
     });
     // (the reply handler counts the turn, then asks the catch-up)
     return { ...made, noteCaptureCatchUp: (key, ids, at, options) => { if (options?.sameReply !== true) state.turn += 1; return made.noteCaptureCatchUp(key, ids, at, options); } };
@@ -108,7 +112,7 @@ test('with the fill off, or Refresh every at 0, nothing is asked; at 0 nothing i
         const { noteCaptureCatchUp } = part(state, settings);
         for (let n = 0; n < 6; n += 1) assert.deepEqual(noteCaptureCatchUp('chat', ['a'], reply(), options), [], JSON.stringify(settings));
         assert.equal(state.captureJournal, undefined);
-        assert.equal(state.npcs[0].refreshMarks, undefined);
+        assert.equal(state.refreshMarks, undefined);
     }
 });
 
@@ -119,7 +123,7 @@ test('with background scans, a person the scan already took on this reply gets n
     const at = reply();
     assert.deepEqual(noteCaptureCatchUp('chat', ['a'], at), [], 'the scan\'s rolling look: seen for one reply only');
     roll(state, at).took = ['a'];
-    state.npcs[0].refreshMarks.took = state.turn;
+    state.refreshMarks = { a: { ...marksFor(state, 'a'), took: [state.turn] } };
     assert.deepEqual(noteCaptureCatchUp('chat', ['a'], at, { fill: true, rolling: false, sameReply: true }), []);
     assert.equal(roll(state, at).fill, undefined);
 });
@@ -148,8 +152,8 @@ test('a fill whose call was sent stays asked, failed or discarded; only one that
         const { state, at } = await ran(how);
         assert.equal(Boolean(roll(state, at).fill.a), kept, how);
         assert.equal(roll(state, at).took.includes('a'), kept, how);
-        assert.deepEqual(state.npcs[0].refreshMarks.asked, kept ? ['background', 'personality'] : [], how);
-        assert.equal(Boolean(state.npcs[0].refreshMarks.took), kept, how);
+        assert.deepEqual(marksFor(state, 'a').asked, kept ? ['background', 'personality'] : undefined, how);
+        assert.equal(Boolean(marksFor(state, 'a').took), kept, how);
     }
 });
 
@@ -167,6 +171,52 @@ test('a skipped, failed, discarded or empty automatic Refresh leaves a Diagnosti
         assert.deepEqual([traces[0].npcIds, traces[0].sourceMessageId], [['a'], at]);
     }
     assert.deepEqual((await ran('wrote')).traces, []);
+});
+
+test('with background scans and Auto scan off the fill makes no call and counts nothing; the rolling Refresh\'s own replies still fill', () => {
+    const off = fresh(person('a'));
+    const { noteCaptureCatchUp } = part(off, { autoScan: false });
+    for (let n = 0; n < 8; n += 1) assert.deepEqual(noteCaptureCatchUp('chat', ['a'], reply(), { fill: true, rolling: false }), []);
+    assert.equal(off.captureJournal, undefined);
+    assert.equal(off.refreshMarks, undefined);
+    const onePass = fresh(person('a'));
+    const hosted = part(onePass, { autoScan: false });
+    const due = Array.from({ length: 4 }, () => hosted.noteCaptureCatchUp('chat', ['a'], reply(), { fill: true }));
+    assert.deepEqual(due.at(-1), ['a']);
+});
+
+// One person due a fill, picked and not yet run. `chatNow` is the open chat; the Refresh sends its call unless `sends` is false.
+function waiting(state, chatNow = { key: 'chat' }) {
+    const stored = [];
+    const made = part(state, {}, async (id, options) => { options.onCall(); return true; }, [], { getChatKey: () => chatNow.key, persist: () => stored.push(structuredClone(state.refreshMarks ?? null)) });
+    let at = 0;
+    let due = [];
+    for (let n = 0; n < 4; n += 1) { at = reply(); due = made.noteCaptureCatchUp('chat', ['a'], at, { fill: true }); }
+    assert.deepEqual(due, ['a']);
+    return { ...made, at, due, stored, chatNow };
+}
+
+test('a pick stores nothing until its call is sent, and the next reply still counts it as taken and asked', async () => {
+    const state = fresh(person('a'));
+    const one = waiting(state);
+    assert.deepEqual([marksFor(state, 'a').took, marksFor(state, 'a').asked], [undefined, undefined]);
+    assert.deepEqual(roll(state, one.at).fill, { a: ['background', 'personality'] }, 'the running Refresh reads this');
+    assert.deepEqual(one.noteCaptureCatchUp('chat', ['a'], reply(), { fill: true }), [], 'not picked twice while it waits');
+    await one.runCaptureCatchUp('chat', one.due, 0, one.at);
+    assert.deepEqual([marksFor(state, 'a').took, marksFor(state, 'a').asked], [[state.turn - 1], ['background', 'personality']]);
+    assert.deepEqual(one.stored.at(-1).a.asked, ['background', 'personality'], 'and saved');
+});
+
+test('a chat switch before the call leaves no mark and gives the slot back: the field is asked for on return', async () => {
+    const state = fresh(person('a'));
+    const one = waiting(state);
+    one.chatNow.key = 'another';
+    await one.runCaptureCatchUp('chat', one.due, 0, one.at);
+    assert.deepEqual([marksFor(state, 'a').took, marksFor(state, 'a').asked], [undefined, undefined]);
+    assert.deepEqual([roll(state, one.at).took, roll(state, one.at).fill], [[], {}], 'a replay finds none either');
+    assert.ok(one.stored.every(map => !map?.a?.asked && !map?.a?.took), 'nothing was ever saved');
+    one.chatNow.key = 'chat';
+    assert.deepEqual(one.noteCaptureCatchUp('chat', ['a'], reply(), { fill: true }), ['a']);
 });
 
 test('the answer is cut to the asked fields, with their quotes only', () => {

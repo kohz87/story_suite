@@ -55,13 +55,14 @@ const SCENE = async ({ reply, settings, mockState }) => {
         counts.push(prompts.length);
     }
     const npc = yun();
-    const skip = new Set(['refreshMarks', 'background', 'personality', 'personalityDevelopment', 'profileEvidence', 'fieldChanges', 'fieldChangeDays', 'fieldChangeMessages', 'updatedAt', 'seenCount', 'lastSeenTurn']);
+    const skip = new Set(['background', 'personality', 'personalityDevelopment', 'profileEvidence', 'fieldChanges', 'fieldChangeDays', 'fieldChangeMessages', 'updatedAt', 'seenCount', 'lastSeenTurn']);
     const others = before ? Object.keys({ ...before, ...npc }).filter(key => !skip.has(key) && JSON.stringify(before[key]) !== JSON.stringify(npc[key])) : [];
-    const asked = yun().refreshMarks?.asked || [];
+    const marks = () => api().getState().refreshMarks?.[yun().id];
+    const asked = marks()?.asked || [];
     const traces = (api().diagnosticsRecords?.({ limit: 40 }) || []).map(row => row.type).filter(type => /^(later fill|auto refresh)/.test(type));
     // The marks are bookkeeping: no model request and no narrator text ever holds them.
-    const leaked = [mockState.rawCalls, api().injectionPreview()].some(sent => JSON.stringify(sent).includes('refreshMarks'));
-    const marked = Boolean(yun().refreshMarks);
+    const leaked = [mockState.rawCalls, api().injectionPreview()].some(sent => /refreshMarks|"(asked|took|seen|since)\\?":\[?\d?/.test(JSON.stringify(sent)));
+    const marked = Boolean(marks());
     const out = { leaked, marked, injected: JSON.stringify(api().injectionPreview()).includes('Yunyun'), counts, asked, traces, start, kinds: kinds(), background: npc.background, personality: npc.personality, others, marks: (api().getState().captureJournal || []).filter(entry => Object.keys(entry.roll?.fill || {}).length).length, prompt: prompts[0] || '' };
     if (replay) {
         const copy = api().replay.empty();

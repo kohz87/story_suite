@@ -140,9 +140,7 @@ const SCENE = async ({ reply, settings, mockState, sleep, kinds }) => {
     await sleep(800);
     const api = globalThis.NPCStateDelta;
     const live = api.getState();
-    const strip = npc => npc && Object.fromEntries(Object.entries(npc).filter(([key]) => !/At$|^updated|^seen|^last|^first|^memor|^fieldChange/i.test(key))
-        // (the automatic Refresh's marks hold turn numbers, which a replay of fewer replies counts lower, as lastSeenTurn: their kind and number are compared)
-        .map(([key, value]) => [key, key === 'refreshMarks' ? Object.entries(value).map(([mark, at]) => `${mark}:${[at].flat().length}`).sort() : value]));
+    const strip = npc => npc && Object.fromEntries(Object.entries(npc).filter(([key]) => !/At$|^updated|^seen|^last|^first|^memor|^fieldChange/i.test(key)));
     const liveOrsen = strip(live.npcs.find(n => n.name === 'Orsen'));
     const chat = mockState.context.chat;
     if (deleteFirst) chat.splice(0, 2);   // a middle delete: the first exchange goes, the index moves, the sid stays

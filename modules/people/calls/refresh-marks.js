@@ -1,41 +1,39 @@
-/* NPC State automatic Refresh counts (role: refresh-marks). Each person's record keeps `refreshMarks`, stored with the people like any field, so a reload, a
-   swipe and a rewind give back what the story stands on. Its clock is the people slice's `turn` (one per reply received). Rolling Refresh: `seen` (the turns of
-   the last wait they were here), `since` (the first), `took` and `manual` (the last automatic and the reader's own Refresh). Later fill: `here` (replies counted),
-   `last` (the last counted turn) and `asked` (fields asked for once). A /hide changes no count. No key may be a clock name the store drops (`at`, ...). */
+/* NPC State automatic Refresh counts (role: refresh-marks). Per person, kept with the people but off their records (refresh-marks-store.js), so a reload, a
+   swipe and a rewind give back what the story stands on. Their clock is the people slice's `turn` (one per reply received). Rolling Refresh: `seen` (the turns
+   of the last wait they were here), `since` (the first), `took` (the automatic Refreshes of the last wait, and the newest before it) and `manual` (the reader's
+   own). Later fill: `here` (replies counted), `last` (the last counted turn) and `asked` (fields asked for once). A /hide changes no count. */
 
 import { emptyProfileFields } from './fill-later-scope.js';
+import { marksFor, writeMarks } from './refresh-marks-store.js';
 
 const LOOKBACK_WAITS = 20;   // waits the picker reads back: a person unseen by a Refresh for 3 waits is overdue, the rest of the reach only orders them
 const turnOf = state => Math.max(0, Math.round(Number(state?.turn) || 0));
+const has = (state, id) => (state?.npcs || []).some(item => item?.id === id);
 
-// A person's marks as of `turn`: a turn from the future (a dossier brought from a longer chat) is not a mark of this story.
-function marksOf(npc, turn) {
-    const marks = { ...(npc?.refreshMarks || {}) };
-    for (const key of ['since', 'took', 'manual', 'last']) if (!(Number.isInteger(marks[key]) && marks[key] <= turn)) delete marks[key];
-    if (marks.last === undefined) delete marks.here;
-    marks.seen = (Array.isArray(marks.seen) ? marks.seen : []).filter(at => Number.isInteger(at) && at <= turn);
-    if (!marks.seen.length) delete marks.seen;
-    return marks;
+// The takes with `turn` added: those of the last `every` turns, as `seen` keeps, and the newest before them (the person's wait is measured from their last take).
+function takes(list, turn, every) {
+    const all = [...new Set([...(list || []), turn])].sort((a, b) => a - b);
+    const from = all.at(-1) - every;
+    return [...all.filter(at => at <= from).slice(-1), ...all.filter(at => at > from)];
 }
 
-function write(npc, marks) {
-    if (Object.keys(marks).length) npc.refreshMarks = marks;
-    else delete npc.refreshMarks;
+/** Marks an automatic Refresh ('took') or the reader's own ('manual') at `turn` (the state's when left out). `every`: the wait, for the takes kept.
+ *  False when there is no such person. */
+export function markRefresh(state, id, kind, { turn = turnOf(state), every = 0 } = {}) {
+    if (!has(state, id)) return false;
+    if (!turn) return true;
+    const marks = marksFor(state, id);
+    writeMarks(state, id, { ...marks, [kind]: kind === 'took' ? takes(marks.took, turn, every) : turn });
+    return true;
 }
 
-/** Sets the person's `kind` mark ('took' or 'manual') to `value` (this turn when left out; null takes it off). Returns the mark before (null: none), or
- *  undefined when there is no such person. */
-export function markRefresh(state, id, kind, value = turnOf(state)) {
-    const npc = (state?.npcs || []).find(item => item?.id === id);
-    if (!npc) return undefined;
-    const marks = marksOf(npc, turnOf(state));
-    const before = marks[kind] ?? null;
-    if (value) marks[kind] = value; else delete marks[kind];
-    write(npc, marks);
-    return before;
+/** Takes back what one Refresh marked and no more: the take at `turn`, and the `fields` it was marked as asking for. */
+export function returnRefresh(state, id, { turn = null, fields = [] } = {}) {
+    const marks = marksFor(state, id);
+    writeMarks(state, id, { ...marks, took: (marks.took || []).filter(at => at !== turn), asked: (marks.asked || []).filter(field => !(fields || []).includes(field)) });
 }
 
-/** Counts one reply on the records, from what the reply's journal entry holds (`roll`): `seen` for the rolling Refresh (kept for `every` turns) and `here` for
+/** Counts one reply, from what the reply's journal entry holds (`roll`): `seen` for the rolling Refresh (kept for `every` turns) and `here` for
  *  the later fill (only while an empty field has not been asked for). A replay hands the whole entry in, and its `took`, `manual` and `fill` marks follow. */
 export function noteReply(state, roll, every = 0) {
     const turn = turnOf(state);
@@ -44,7 +42,7 @@ export function noteReply(state, roll, every = 0) {
     const here = new Set(roll?.here || []);
     for (const npc of state.npcs || []) {
         if (!npc?.id || !(seen.has(npc.id) || here.has(npc.id))) continue;
-        const marks = marksOf(npc, turn);
+        const marks = marksFor(state, npc.id);
         if (seen.has(npc.id)) {
             marks.seen = [...(marks.seen || []).filter(at => at > turn - every && at !== turn), turn];
             marks.since ??= turn;
@@ -53,16 +51,17 @@ export function noteReply(state, roll, every = 0) {
             marks.here = (marks.here || 0) + 1;
             marks.last = turn;
         }
-        write(npc, marks);
+        writeMarks(state, npc.id, marks);
     }
-    for (const kind of ['took', 'manual']) for (const id of roll?.[kind] || []) markRefresh(state, id, kind);
+    for (const kind of ['took', 'manual']) for (const id of roll?.[kind] || []) markRefresh(state, id, kind, { every });
     for (const [id, fields] of Object.entries(roll?.fill || {})) {
-        const npc = (state.npcs || []).find(item => item?.id === id);
-        if (npc) write(npc, { ...marksOf(npc, turn), asked: [...new Set([...(npc.refreshMarks?.asked || []), ...fields])] });
+        if (!has(state, id)) continue;
+        const marks = marksFor(state, id);
+        writeMarks(state, id, { ...marks, asked: [...new Set([...(marks.asked || []), ...fields])] });
     }
 }
 
-/** The records' marks as the replies pickRolling reads (catchup-pick.js), oldest first, the newest being this turn: [{ seen, took, manual }]. */
+/** The marks as the replies pickRolling reads (catchup-pick.js), oldest first, the newest being this turn: [{ seen, took, manual }]. */
 export function rollHistory(state, every) {
     const turn = turnOf(state);
     const length = Math.min(turn, LOOKBACK_WAITS * every);
@@ -71,10 +70,11 @@ export function rollHistory(state, every) {
     const put = (at, field, id) => { if (at >= first && !history[at - first][field].includes(id)) history[at - first][field].push(id); };
     for (const npc of length ? state.npcs || [] : []) {
         if (!npc?.id || npc.archived) continue;
-        const marks = marksOf(npc, turn);
+        const marks = marksFor(state, npc.id);
         for (const at of marks.seen || []) put(at, 'seen', npc.id);
         if (marks.since !== undefined) put(Math.max(first, marks.since), 'seen', npc.id);
-        for (const field of ['took', 'manual']) if (marks[field] !== undefined) put(marks[field], field, npc.id);
+        for (const at of marks.took || []) put(at, 'took', npc.id);
+        if (marks.manual !== undefined) put(marks.manual, 'manual', npc.id);
     }
     return history;
 }
