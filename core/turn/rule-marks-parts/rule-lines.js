@@ -125,4 +125,7 @@ export const RULE_LINES = Object.freeze({
     // A greeting's start line (`~ start …`, core/start-line.js) sets the chat's first clock and place (turn/chat-start.js). Static per chat, read with `view.rule` (persist chatMarked):
     // a chat whose first reply lacks the mark never reads a line.
     greetingStart: () => false,
+    // People a record names as twins of each other share one birthday, day, month and year (NPC State twins/share.js): in the reply's own step after its
+    // lines, and on what NPC State writes for the reply. Static per chat: only a reply's first live capture is marked, so an older reply stores what it did.
+    twinBirthdays: () => false,
 });

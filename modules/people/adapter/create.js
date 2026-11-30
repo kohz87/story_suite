@@ -39,6 +39,7 @@ import { escapeHtml } from '../util/html.js';
 import { pageHandles } from '../runtime/handles.js';
 import { createQueriesPart } from './queries.js';
 import { createPeopleSync } from './people-sync.js';
+import { replyMarks, shareTwinsInView } from '../twins/reply.js';
 import { peopleView, peopleState, peopleCarry } from '../view.js';
 import { hashJson } from './hash.js';
 import { queueNewStubFills } from './stub-fills.js';
@@ -149,6 +150,7 @@ export function createPeopleAdapter({
         keep: (built, slice) => (linesMode() ? keepStampContainers(built, slice) : built),   // lines mode only: with the switch off the view is written as it is
         mark: (index, since) => queriesPart.runtime()?.setScanMarker?.(index, since),
         setRecord: record => queriesPart.runtime()?.setPeopleRecord?.(record) === true,
+        twins: (built, index) => shareTwinsInView(built, replyMarks(queriesPart.runtime()?.replyMessage?.(index)), timelinePartRef?.storyClockAt?.(index) ?? null),
     });
     deps.peopleSync = peopleSync;
     // A death the host confirmed: stored as a people write for the head's reply (see src/adapter/native-death.js).

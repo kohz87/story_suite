@@ -12,6 +12,7 @@ import { folded, foldedCommands } from './fold.js';
 import { withStubs } from '../npc-lines-parts/stub.js';
 import { createCastFirst } from '../npc-lines-parts/cast-first.js';
 import { ARRIVE_COMMAND, createArrivals } from '../npc-lines-parts/present.js';
+import { TWINS_COMMAND, withTwinSteps } from '../npc-lines-parts/twins.js';
 import { seedCastBond } from './cast-bond.js';
 import { withMemories, memoryLine } from '../npc-lines-parts/memory.js';
 import { secretLine } from '../npc-lines-parts/secret.js';
@@ -78,6 +79,7 @@ export function createNpcPart(hooks = {}) {
     const castFirst = createCastFirst({ baseline, bond });
     // NPCPRESENT: a person this reply's `+ present` (or a hook's giver:) brings in with no record yet gets one in the reply's step, after its lines.
     const arrive = createArrivals({ hooks, linesMode, baseline, castFirst });
+    const twins = withTwinSteps(arrive, linesMode);   // (named twins share one birthday after the reply's lines)
     const captureLine = folded(withMemories(withStubs(built.captureLine, { hooks, linesMode, baseline, note, castFirst }), { linesMode, date, note }));
     // `~ memory` and `~ reveal` (NSD8, NSD12): only in lines mode; untaught until N7 (grammar '', heads only). Off, a line of either is refused and changes nothing.
     const onlyLines = (name, apply) => folded((ctx, line = {}) => (linesMode(ctx) ? apply(ctx, line) : ctx.fail('REFUSED', `${name} lines are not on.`)));
@@ -91,8 +93,8 @@ export function createNpcPart(hooks = {}) {
     const { staticText, tail, redact } = createNpcPrompt(shared, { sliceOf, presentKeys });
 
     return {
-        commands: { ...commands, [ARRIVE_COMMAND]: folded(arrive.command) },
-        afterCapture: arrive.afterCapture,
+        commands: { ...commands, [ARRIVE_COMMAND]: folded(twins.arrive), [TWINS_COMMAND]: twins.command },
+        afterCapture: twins.afterCapture,
         queries,
         kinds: {
             [NPC_KIND]: { grammar: '', heads: ['~ npc', '+ npc'], apply: toNamesake(dispatch), after: ['time', 'present', 'place'] },

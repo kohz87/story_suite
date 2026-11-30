@@ -1,5 +1,5 @@
 // A chat with no usable start line, and a chat an earlier build saved, come out as the build before the start line (646fa9262) made them: requests, extension
-// prompts, state, message texts, records and Problems (the new rule mark's own name and the state hashes aside). The fixture was recorded by running
+// prompts, state, message texts, records and Problems (the names of rule marks added since and the state hashes aside). The fixture was recorded by running
 // identity.helpers.js on that build.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
