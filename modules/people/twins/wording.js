@@ -2,6 +2,7 @@
 // clause "twin sister of X" / "X's twin", and the pair sentences "X and Y are twins", "X's twin Y" and "Y, X's twin sister". Every one is read whole,
 // so a relative's twin ("wife of Ana's twin brother"), a parent's "twin son", "twin blades" or a title never counts. When in doubt: no.
 import { labelKey } from '../dossier/cast-dossier-parts/shared-text.js';
+import { TITLE_DOT } from './titles.js';
 
 const ADJECTIVES = '(?:(?:older|younger|elder|identical|fraternal|big|little) )*';
 const TWIN = `${ADJECTIVES}twin(?: (?:sister|brother|sibling))?`;
@@ -11,8 +12,15 @@ const POSSESSIVE = new RegExp(`^(.+?)(?:['’]s|(?<=s)['’]) ${TWIN}$`, 'iu');
 const ARE_TWINS = /^(.+?) and (.+?) are (?:(?:identical|fraternal) )?twins(?: (?:sisters|brothers|siblings))?$/iu;
 const APPOSITION = new RegExp(`^(.+?), (.+?)(?:['’]s|(?<=s)['’]) ${TWIN}(?:,.*)?$`, 'iu');
 const LEADS = new RegExp(`^(.+?)(?:['’]s|(?<=s)['’]) ${TWIN},? (.+)$`, 'iu');
-// Words that turn a statement into a denial, a rumour, a wish or a past one.
-const HEDGE = /(?<![\p{L}])(?:not|no|never|if|whether|rumou?r\w*|pretend\w*|claim\w*|think\w*|thought|believe\w*|mistaken|former|formerly|fake|false|supposed\w*|might|may|could|would|like|as|wish\w*|dream\w*|late|half|say|says|saying|said|song\w*|story|stories|legend\w*|reput\w*|appearance|spirit\w*|figurative\w*|oath\w*|swor[en]\w*|adopt\w*|foster\w*|alleged\w*|apparent\w*|perhaps|maybe|nominal\w*|honorary|metaphoric\w*|impost[eo]r\w*|lies|name only|in looks|all but blood|according to gossip)(?![\p{L}])|n['’]t(?![\p{L}])|\?/iu;
+// Words that turn a statement into a denial, a rumour, a wish or a past one. DOUBTS are also read in the segment after the statement; LOOSE only
+// beside it, since a plain next sentence uses them too ("Works as a smith", "A former soldier").
+const DOUBTS = 'not|no|never|rumou?r\\w*|pretend\\w*|claim\\w*|believe\\w*|mistaken|fake|false|supposed\\w*|presum\\w*|deceased|by marriage|say|says|saying|said|adopt\\w*|foster\\w*|alleged\\w*|apparent\\w*|perhaps|maybe|nominal\\w*|honorary|metaphoric\\w*|figurative\\w*|impost[eo]r\\w*|lies|name only|in looks|all but blood|according to gossip|or so|in (?:appearance|spirit)|by (?:oath|reputation)|in (?:\\w+ )?dreams';
+const LOOSE = 'if|whether|think\\w*|thought|former|formerly|might|may|could|would|like|as|wish\\w*|dream\\w*|late|half|song\\w*|story|stories|legend\\w*|reput\\w*|appearance|spirit\\w*|oath\\w*|swor[en]\\w*';
+const doubt = words => new RegExp(`(?<![\\p{L}])(?:${words})(?![\\p{L}])|n['’]t(?![\\p{L}])|\\?`, 'iu');
+const HEDGE = doubt(`${DOUBTS}|${LOOSE}`);
+const NEXT_HEDGE = doubt(DOUBTS);
+// A next segment with one of these speaks of a tie of its own.
+const KIN_NOUN = /(?<![\p{L}])(?:wife|husband|spouse|widow\w*|partner|consort|lover|bride\w*|groom|fianc\p{L}*|mother|father|parent|mum|mom|dad|son|daughter|child|children|brother|sister|sibling|aunt|uncle|niece|nephew|cousin|grand\w+|heir|guardian|ward)s?(?![\p{L}])|in[- ]law/iu;
 
 const wordIn = (text, label) => new RegExp(`(?<![\\p{L}\\p{N}])${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);
 // The hedge words are looked for with the people's own names taken out (a person called May is no rumour).
@@ -23,7 +31,11 @@ function hedged(text, labels) {
 }
 
 // A full stop or "..." ends a segment as a semicolon does: before a space, before a capital after a small letter, and (dots) before anything.
-const STOP = String.raw`(?<=[.!?…])\s+|(?<=\.\.|…)(?![.…?!\s])|(?<=\p{Ll}\.)(?=\p{Lu})`;
+// The one full stop of a title or an initial (titles.js) ends nothing.
+const NO_TITLE = `(?<!${TITLE_DOT})`;
+// A background stored cut at such a stop ("Dr.; Bren"): that ";" is taken out again.
+const STORED_CUT = new RegExp(`(?<=${TITLE_DOT});(?=\\s)`, 'gu');
+const STOP = String.raw`(?<=[.!?…])${NO_TITLE}\s+|(?<=\.\.|…)(?![.…?!\s])|(?<=\p{Ll}\.)${NO_TITLE}(?=\p{Lu})`;
 const ROLE_BREAK = new RegExp(`[;|]|${STOP}`, 'u');
 const SENTENCE_BREAK = new RegExp(`(?<=[;|])\\s+|[;|\n]|${STOP}`, 'u');
 
@@ -62,12 +74,17 @@ function describesAnother(before, labels, first) {
     return /^\p{Lu}/u.test(last) && !(first && words.length === 1);
 }
 
+const segmentsOf = (text, pattern) => String(text ?? '').split(pattern).map(segment => segment.trim()).filter(segment => /\p{L}/u.test(segment));
+// Whether the next segment takes the statement back ("twin. Presumed.", "twins... not really"): one that names nobody held and no relation.
+const takenBack = (next = '', labels) => !labels.some(label => wordIn(next, label)) && !KIN_NOUN.test(next) && NEXT_HEDGE.test(next);
+
 /** The names a role (or an unlabelled relationship entry) says this person is the twin of. */
 export function ownTwinClauses(text, labels = []) {
     const out = [];
-    for (const segment of String(text ?? '').split(ROLE_BREAK)) {
-        if (segment.trim().endsWith('?')) continue;
-        const clauses = segment.trim().replace(/[.…]+$/u, '').split(/,|\s[—–-]\s|[—–]/u).map(clause => clause.trim()).filter(Boolean);
+    const segments = segmentsOf(text, ROLE_BREAK);
+    for (const [index, segment] of segments.entries()) {
+        if (segment.endsWith('?') || takenBack(segments[index + 1], labels)) continue;
+        const clauses = segment.replace(/[.…]+$/u, '').split(/,|\s[—–-]\s|[—–]/u).map(clause => clause.trim()).filter(Boolean);
         clauses.forEach((clause, at) => {
             const name = clauseName(clause);
             if (!name || hedged(clause, labels)) return;
@@ -90,10 +107,11 @@ function leadingName(text, labels) {
 /** The `[nameA, nameB]` pairs the sentences of `text` state outright. */
 export function twinSentences(text, labels = []) {
     const out = [];
-    for (const raw of String(text ?? '').split(SENTENCE_BREAK)) {
-        if (raw.trim().endsWith('?')) continue;
-        const sentence = raw.trim().replace(/[.!;|…]+$/u, '').trim();
-        if (!/twin/iu.test(sentence) || hedged(sentence, labels)) continue;
+    const segments = segmentsOf(String(text ?? '').replace(STORED_CUT, ''), SENTENCE_BREAK);
+    for (const [index, raw] of segments.entries()) {
+        if (raw.endsWith('?')) continue;
+        const sentence = raw.replace(/[.!;|…]+$/u, '').trim();
+        if (!/twin/iu.test(sentence) || hedged(sentence, labels) || takenBack(segments[index + 1], labels)) continue;
         const both = ARE_TWINS.exec(sentence) ?? APPOSITION.exec(sentence);
         if (both) { out.push([both[1].trim(), both[2].trim()]); continue; }
         const leads = LEADS.exec(sentence);

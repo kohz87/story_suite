@@ -1111,6 +1111,7 @@
   "tests/modules/scene/domains/you-body-fix.test.js": "Tests the body's effect on the item lines and the age line's edge cases: a repeat after a delete, 29 February and ways of writing an age.",
   "modules/people/twins/wording.js": "Reads the few wordings that name two people as twins of each other: a twin-only relation, a role clause naming whose twin, and three pair sentences.",
   "modules/people/twins/pairs.js": "Finds which held people their own records name as twins, leaving out a pair either side's entry contradicts and anyone with two partners.",
+  "modules/people/twins/titles.js": "Name the titles and initials whose full stop ends no sentence for the twin wordings, and keep a background sentence about a twin whole across them.",
   "modules/people/twins/share.js": "Works out the one birthday named twins hold: only a twin with no birthday year, age or look takes the other's date; every other date stays.",
   "modules/people/twins/reply.js": "Runs the twin birthday pass dated by one reply, on its step's records or on the view NPC State writes for a reply with the twinBirthdays mark.",
   "modules/people/domain/twins.js": "The people.twins command: stores the twins' shared birthday inside a reply's own transaction.",

@@ -1,10 +1,11 @@
 // Which wordings name two held people as twins of each other. The refused ones are the cases the three earlier reviews blocked, named after them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNpcRecord, normalizeNpcRecord } from '../../modules/people/core/core.js';
+import { createNpcRecord, mergeScanResult, normalizeNpcRecord } from '../../modules/people/core/core.js';
 import { reconcileSocialState } from '../../modules/people/social/social.js';
 import { namedTwins } from '../../modules/people/twins/pairs.js';
 import { twinRelation } from '../../modules/people/twins/wording.js';
+import { twinBirthdays } from '../../modules/people/twins/share.js';
 
 const person = (name, extra = {}) => normalizeNpcRecord({ ...createNpcRecord(name, []), id: `npc_${name.toLowerCase().replaceAll(' ', '_')}`, ...extra });
 // Ana, Bren and Zed (who carries the words), in that order.
@@ -133,4 +134,81 @@ test('a full stop or "..." ends a segment as a semicolon does, in a role, in bac
         }
         assert.ok(cases.some(([one, two]) => read(`${one}; ${two}`).length), `${kind}: some case links`);
     }
+});
+
+// Ana and Zed held, with and without Bren; Zed carries the words.
+const casts = extra => [withZed(extra), namedTwins([person('Ana'), person('Zed', extra)])];
+
+test('REV-DROP9C3-A 1: the full stop of a common title or a capital initial ends nothing, so a twin\'s relative is not linked', () => {
+    for (const role of ["Wife of Dr. Ana's twin", "Married to Mr. Ana's twin brother", "Son of St. Ana's twin"]) {
+        for (const extra of [{ role }, { keyRelationships: [role] }, { background: `${role}.` }]) assert.deepEqual(casts(extra), [[], []], role);
+    }
+    assert.deepEqual(casts({ background: 'The wife of Dr. Bren and Ana are twins.' }), [[], []]);
+    const titles = ['Dr', 'Mr', 'Mrs', 'Ms', 'St', 'Sr', 'Jr', 'Lt', 'Capt', 'Col', 'Gen', 'Rev', 'Prof', 'Fr', 'Sgt', 'Mt', 'Maj', 'Cmdr', 'Adm', 'Hon', 'Gov', 'Sen', 'Pres', 'Cpl', 'Pvt', 'Det', 'Insp', 'Supt', 'Mme', 'Mlle', 'J', 'dr', 'DR', 'capt'];
+    for (const title of titles) {
+        for (const gap of [' ', '']) {
+            linksNobody([`Wife of ${title}.${gap}Ana's twin`, `Married to ${title}.${gap}Ana's twin brother`], role => withZed({ role }));
+            linksNobody([`The wife of ${title}.${gap}Bren and Ana are twins.`], background => withZed({ background }));
+        }
+    }
+    // A name written with its title still reads as before in a sentence about it, and an ordinary last word still ends the sentence.
+    links(['Dr. Bren sews. Zed and Ana are twins.', 'Zed lives by the arms. Zed and Ana are twins.'], background => withZed({ background }), [0, 2]);
+});
+
+test('REV-DROP9C3-A 1: no birthday is written onto the wife of "Dr. Ana\'s twin"', () => {
+    const today = { era: '', year: 611, month: '05', day: 1 };
+    const ana = person('Ana', { age: '30', birthDate: { era: '', year: 581, month: '02', day: 3 }, birthDatePrecision: 'full', birthDateSource: 'generated', birthDateYearSource: 'derived' });
+    for (const role of ["Wife of Dr. Ana's twin", "Married to Mr. Ana's twin brother"]) {
+        assert.deepEqual(twinBirthdays([ana, person('Zed', { role })], { today }), {}, role);
+    }
+    assert.deepEqual(Object.keys(twinBirthdays([ana, person('Zed', { role: "Ana's twin" })], { today })), ['npc_zed'], 'control: a real twin takes the date');
+});
+
+test('REV-DROP9C3-B 4: a hedge in the next segment is read when it names nobody held and no relation', () => {
+    const tails = ['not really', 'presumed', 'Deceased.', 'by marriage', 'maybe', 'allegedly', 'or so she says', 'or so the rumour goes', 'in her dreams', 'supposedly', 'Not.', 'Really?'];
+    for (const stop of ['; ', '. ', '... ', '...', '…']) {
+        linksNobody(tails.map(tail => `Ana's twin${stop}${tail}`), role => withZed({ role }));
+        linksNobody(tails.map(tail => `Zed and Ana are twins${stop}${tail}`), background => withZed({ background }));
+        linksNobody(tails.map(tail => `twin${stop}${tail}`), tie);
+        linksNobody([`twin sister${stop}Deceased.`], tie);
+    }
+    linksNobody(['twin, presumed', 'twin (by marriage)', 'twin sister, deceased'], tie);
+    linksNobody(["Ana's twin, presumed", "Ana's twin, by marriage", "Ana's twin, deceased"], role => withZed({ role }));
+    linksNobody(["Ana's twin.Presumed", "Ana's twin. . . not really"], role => withZed({ role }));
+});
+
+test('REV-DROP9C3-B 4: a plain next segment, or one with a held name or a relation noun, takes nothing back', () => {
+    links(["Ana's twin. Runs the forge.", "Ana's twin. Works as a smith.", "Ana's twin. A former soldier who would like to rest.", "Ana's twin. Not Bren's friend.", "Ana's twin. Has no children.",
+        "Ana's twin. Runs the forge. Never sleeps."], role => withZed({ role }), [0, 2]);
+    links(['Zed and Ana are twins. They sing.', 'Zed and Ana are twins. Bren never saw it.'], background => withZed({ background }), [0, 2]);
+});
+
+test('REV-DROP9C3-A 1: NPC State\'s cut of a long background cannot drop the words before a title and keep the twin sentence', () => {
+    const filler = ['He sews cloth daily.', 'She walks the north road.', 'They keep a small garden.', 'The roof leaks in spring.', 'A grey cat sleeps nearby.', 'Bread is baked at dawn.',
+        'The well is very deep.', 'Rain falls on the hills.', 'Candles burn low at night.', 'The market opens early.', 'Wool is dyed in vats.', 'Boats leave at noon.'];
+    for (const lead of ['The wife of Dr. Bren and Ana are twins.', 'The wife of Dr. J. Bren and Ana are twins.', 'Zed married Lt. Bren and Ana are twins.', "Wife of Dr. Ana's twin."]) {
+        for (let count = 1; count <= filler.length; count += 1) {
+            for (let at = 0; at <= count; at += 1) {
+                const words = filler.slice(0, count);
+                words.splice(at, 0, lead);
+                assert.deepEqual(withZed({ background: words.join(' ') }), [], `${lead} at ${at} of ${count}`);
+            }
+        }
+    }
+});
+
+test('REV-DROP9C3-A 1, through a scan: the role, relationship entry and background with "Dr." link nobody', () => {
+    for (const words of ["Wife of Dr. Ana's twin", 'The wife of Dr. Bren and Ana are twins.']) {
+        const held = { npcs: [person('Ana'), person('Bren'), person('Zed')], candidates: [], turn: 0 };
+        const row = { id: 'npc_zed', name: 'Zed', present: true, role: words, background: words, keyRelationships: [words] };
+        const { state } = mergeScanResult(held, { npcs: [row] }, { turn: 1, maxNpcs: 20, archiveAfter: 50 });
+        assert.match(state.npcs.find(npc => npc.name === 'Zed').background, /Dr\./, 'the scan stored the words');
+        assert.deepEqual(namedTwins(state.npcs), [], words);
+    }
+});
+
+test('only a cut at a title next to the word "twin" is closed; other text is cut as before', () => {
+    const stored = background => person('Zed', { background }).background;
+    assert.equal(stored('Zed met Dr. Bren at the mill. The roof leaks.'), 'Zed met Dr.; Bren at the mill.; The roof leaks.');
+    assert.equal(stored('The wife of Dr. Bren and Ana are twins.'), 'The wife of Dr. Bren and Ana are twins.');
 });
