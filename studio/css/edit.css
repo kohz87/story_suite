@@ -142,3 +142,23 @@
 /* A culture's cell in the Names table: its id, and its regions on the line under it (mock MK-7 "names"). */
 .st-root .st-cult b { display: block; font: 800 13.5px var(--su-font); }
 .st-root .st-cult small { display: block; font-size: 12px; color: var(--su-muted); overflow-wrap: anywhere; }
+/* The greetings of the character card (edit/start-greetings.js): each card's head with its move and remove buttons, and the read-only start
+   line, which wraps wherever it must. */
+.st-root .st-ghd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0 4px; }
+.st-root .st-ghd b { font: 800 14px var(--su-font); }
+.st-root .st-ghd small { flex: 1 1 0; min-width: 0; font-size: 12px; color: var(--su-muted); }
+.st-root .st-ghd .ctl { display: flex; gap: 4px; }
+.st-root .st-ghd .btn2 { min-width: 36px; padding: 7px 9px; }
+@container (max-width: 900px) { .st-root .st-ghd .btn2 { min-width: 44px; min-height: 44px; } }
+.st-root .st-gline code { display: block; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--su-line2); font: 12.5px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The Export card sheet (card-sheet.js). */
+.sh-panel .st-card-form .srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 10px 0; }
+.sh-panel .st-card-form .srow .lb small { display: block; font-size: 12px; color: var(--su-muted, inherit); overflow-wrap: anywhere; }
+.sh-panel .st-card-form .st-card-picrow { grid-template-columns: minmax(0, 1fr); }
+.sh-panel .st-card-picrow .ctl { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; }
+.sh-panel .st-card-picrow .sel2 { flex: 1 1 0; min-width: 0; width: 100%; }
+.sh-panel .st-card-form .btn2 { flex: none; min-height: 44px; }
+.sh-panel .st-card-link { width: 22px; height: 22px; margin: 11px; }
+.sh-panel .st-card-thumb { display: block; max-width: 100%; max-height: 160px; margin: 8px auto 0; border-radius: 10px; }
+.sh-panel .st-card-thumb[hidden], .sh-panel .st-card-uploaded[hidden] { display: none; }
+.sh-panel .st-problem { color: var(--su-bad-t, var(--su-bad)); font-size: 12px; line-height: 1.35; }

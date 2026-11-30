@@ -122,7 +122,7 @@ const ROWS = [
     ...under('content.templates[]', [['template', 'id', '=template'], ['needs[]', 'needs', '~entry'], ['requires[]', 'requires', '~entry'], ['requires_any[]', 'requires', '~entry'], ...ODDS, ['sets[]', 'set', '~cond'], ['clears[]', 'clear', '~cond'],
         ['fallback.sets[]', 'set', '~cond'], ['fallback.clears[]', 'clear', '~cond'], ['open.menu.powers.of[]', 'menu', 'power'], ['open.menu.scores.of[]', 'menu', 'score'], ['open.menu.set.of[]', 'menu', 'condition'],
         ['open.menu.clear.of[]', 'menu', 'condition'], ['open.menu.ladder.of[]', 'menu', 'condition'], ['open.menu.cast.of[]', 'menu', 'cast'], ['open.menu.cast.move', 'menu', 'any'], ['open.writes_facts[]', 'id', '=fact']]),
-    ...[['world.set[]', 'set', '~cond'], ['world.facts[]', 'id', '=fact'], ['place', 'start', 'place'], ['scene.place.region', 'region', 'region']].flatMap(([path, ...rest]) => [[`content.start.${path}`, ...rest], [`start.${path}`, ...rest]]),
+    ...[['world.set[]', 'set', '~cond'], ['world.facts[]', 'id', '=fact'], ['place', 'start', 'place'], ['greetings[].place', 'start', 'place'], ['scene.place.region', 'region', 'region']].flatMap(([path, ...rest]) => [[`content.start.${path}`, ...rest], [`start.${path}`, ...rest]]),
     ['content.names.*.regions[]', 'names', 'region'],
 ];
 const OTHER_ROWS = [['content.names.*.regions[]', 'names', 'region']];
