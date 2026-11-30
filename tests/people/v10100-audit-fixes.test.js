@@ -33,6 +33,8 @@ test('2/3: no unused imports or uncalled functions remain in shipped modules', (
         'applyEvents', 'applyWord', 'nextMoodLog', 'moodWord', 'storedMoodWord', 'moodBars', 'stepPull', 'restingMood', 'restMood', 'emptyCastHtml', 'dossierRowNodes', 'unionMarks' /* memory-fact-marks: its caller, the participant's restoredState, was removed in P7; tests drive it, a later step may remove it */,
         // Called from the root index.js (through startIsolated), which the shipped-module list does not hold.
         'startPeople',
+        // Called from domain/cast-fill.js (the people domain, which the shipped-module list does not hold).
+        'fillsOnlyEmpty',
         // Unwired on purpose until NPC State Batch 2 N7 switches the reply to lines (NSD2-BUILD-PLAN N0); its golden test drives it.
         'buildLinesParts', 'linesMeterText']);
     const problems = [];

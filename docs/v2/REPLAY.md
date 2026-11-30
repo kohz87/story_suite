@@ -492,6 +492,18 @@ what a `+ npc` line with only a name makes. When the chat's cast (the `cast` dom
 has exactly one person of that name, the dossier also takes their other names and `castFrom: { key, pack, id }`, so a later meeting
 finds this dossier and makes no second one. Nobody is remade when another stored person answers to the name, or the reader removed them.
 
+**The refill** (`modules/people/meters/npc-lines-parts/cast-refill.js`). A remade pack person is known by a `castFrom` with no `met`.
+The first captured reply (new, or Re-read) that has them met or in its scene, or whose own line applied to them, runs an `npc.refill`
+step after its lines: a live command, stored on that reply, so replay reads only its ops. It takes from the first meeting's record
+(`applyCastEntry`) the fields that are empty and not locked by the reader, completes `castFrom`, and gives the pack's starting
+numbers to meters that never moved. Without the pack's entry nothing is sent. The portrait comes by the cast portrait path. The step's
+receipt starts "Name: …", so it names the person for the maker above, as a story line does. Limits: a reply with no change lines
+runs no step, and neither does a chat with change lines off and nothing captured; a meter that moved away and back to exactly its
+remade number, with no kept event of it, reads as never moved; when the filling reply is deleted after a later line added to a list
+(abilities, keepsakes), the list holds only that addition, and since it is not empty the pack's rows are not filled again; the other way round, when a later line removed a list's only row and
+the filling reply is then deleted, the list is empty, so the next fill brings the removed row back. No rule mark: every other writer of
+`castFrom` has written `met` since the first one, so only a dossier remade under rule `j` can be waiting.
+
 **The meter record** (`modules/people/domain/bond-holder.js`) is what a first change makes, read from the dossier (remade first when
 it is gone too, `after`): the dossier's name, its relationship numbers as the built-in meters, empty stages, ladder and milestones.
 NPC State's own count of a reply (`npc.tick`) writes under every person's record in one block: with no dossier to remake one from,
@@ -499,10 +511,10 @@ its writes for that person are passed over and everyone else's count stands.
 
 Limits as built:
 
-- **A pack person's profile is not remade** (role, look, voice, history, abilities, secrets, level, stage ladder, starting meters; only
-  what later replies wrote is there). The pack's entry is not saved in the chat, and a replay never reads the
-  installed packs: updating or switching off a pack would then change what a reload shows. With no cast in the chat before the block
-  (it was saved only on the deleted reply), the person comes back without `castFrom`.
+- **Replay does not remake a pack person's profile** (role, look, voice, history, abilities, secrets, level, stage ladder, starting
+  meters; only what later replies wrote is there). The pack's entry is not saved in the chat, and a replay never reads the installed
+  packs: updating or switching off a pack would then change what a reload shows. With no cast in the chat before the block (it was
+  saved only on the deleted reply), the person comes back without `castFrom`. A new reply fills the profile ("The refill", below).
 - A line that applied only through a scan or the editor (`people.write` names nobody) remakes nobody, and neither does a reply whose
   blocks name them in no NPC State receipt: such a block fails as before, with its Problem. A scan's write that changes several people
   is one block, so it is still skipped whole when it comes before the person is remade.

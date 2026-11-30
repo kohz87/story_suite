@@ -1,4 +1,8 @@
 {
+  "modules/people/dossier/cast-dossier-parts/refill.js": "Says which dossier is a remade pack person still without a profile, and which empty fields the pack's record may fill.",
+  "modules/people/domain/cast-fill.js": "The people.fill command: stores a remade pack person's profile, into empty fields only, inside a reply's own transaction.",
+  "modules/people/meters/npc-lines-parts/cast-refill.js": "The npc.refill step: fills a remade pack person's profile and unmoved meters from the pack on the reply that sees them.",
+  "tests/people/dossier-refill.test.js": "Tests that a remade pack person gets the pack profile back on a later reply, across swipe, Re-read, delete, pack removal and reload.",
   "core/ops/holder-lists.js": "Fits replayed writes of a keyed holder's index list to the entries replay keeps or remade (replay rule i).",
   "modules/people/domain/dossier-holder.js": "Remakes a person's dossier on replay, from the chat alone, when the reply that made it was deleted and a later story line writes under it.",
   "tests/people/dossier-middle-delete.test.js": "Tests that deleting a person's first-meeting reply remakes them for the later replies' lines, live, on rebuild and after a reload.",

@@ -3,7 +3,7 @@
 //   it keeps `bonds`. `people.bonds` (called by a module's own command inside the reply's transaction: NPC State's change lines, its scan's meter moves,
 //   the reader's meter edits): the per-person meters, stages and notes keyed by the same npc_ ids; it keeps everything else. Neither can overwrite the other.
 // `people.hash` hashes the stored slice; with { dossiers: true } it leaves out `bonds` and `scan` (what NPC State's cache holds), null when no dossier is stored.
-// The story line's new person (people.stub) is in ./stub.js and its memories (people.memory) in ./memory.js, its death (people.died) in ./died.js. The reader's narrow edits (people.edit, people.follow, people.portrait.set) are in ./edits.js; the read queries (people.list, .dossier, .ties, .secretOwners) in ./queries.js.
+// The story line's new person (people.stub) is in ./stub.js and its memories (people.memory) in ./memory.js, its death (people.died) in ./died.js, the pack profile of a remade person (people.fill) in ./cast-fill.js. The reader's narrow edits (people.edit, people.follow, people.portrait.set) are in ./edits.js; the read queries (people.list, .dossier, .ties, .secretOwners) in ./queries.js.
 
 import { hashJson } from '../../../core/replay.js';
 import { isPeopleView, validatePeople } from './validate.js';
@@ -16,6 +16,7 @@ import { remakeBond } from './bond-holder.js';
 import { remakeDossier } from './dossier-holder.js';
 import { peopleStamp } from './change-stamp.js';
 import { peopleTwins } from './twins.js';
+import { peopleFill } from './cast-fill.js';
 
 export const PEOPLE_DOMAIN = 'people';
 
@@ -92,6 +93,7 @@ export function createPeoplePart() {
             ...peopleMemory(PEOPLE_DOMAIN),
             ...peopleStamp(PEOPLE_DOMAIN),
             ...peopleTwins(PEOPLE_DOMAIN),
+            ...peopleFill(PEOPLE_DOMAIN, { validate: validatePeople }),
         },
         queries: {
             ...peopleQueries(PEOPLE_DOMAIN),

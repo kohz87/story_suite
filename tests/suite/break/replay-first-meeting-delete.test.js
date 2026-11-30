@@ -1,6 +1,6 @@
 // A middle delete of the reply where a pack person was first met, on the real suite (Story Block host, Story Director's cast, NPC State
 // with change lines on, the shipped Ersveil pair): the later replies' lines keep the person, remade from the chat's own cast list
-// (replay rule i), and a later meeting finds that dossier.
+// (replay rule i), and a later meeting finds that dossier and fills its pack profile again.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSuite, suiteHost } from './helpers/suite.js';
@@ -38,5 +38,11 @@ test('the first-meeting reply of a pack person is deleted: later lines stay, no 
     await say([`+ present ${person.name}`, `~ npc ${person.name} | goal: rest`]);
     assert.deepEqual(mine().map(record => record.id), [id], 'no second dossier');
     assert.equal(domains().people.npcs[id].goal, 'rest');
+    // The pack profile is back (the shipped pack's own words are not named here).
+    const filled = domains().people.npcs[id];
+    assert.ok(filled.role && filled.castFrom.met, 'the pack profile is filled');
     assert.deepEqual(host.store.problems(), []);
+    const after = JSON.stringify(domains());
+    host.store.rebuild();
+    assert.equal(JSON.stringify(domains()), after, 'rebuild == live after the fill');
 });

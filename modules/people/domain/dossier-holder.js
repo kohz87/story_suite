@@ -2,8 +2,9 @@
 // reply that made it was deleted and a later story line still writes under it. Read from the chat alone, never the settings or the
 // installed packs, so a reload makes what the delete made: the name is the one a saved receipt of the block's own story line starts
 // with (a receipt's summary is never trimmed, its data is) and must give the person's id; a pack person is known by the chat's cast
-// (the `cast` domain: name, aliases, which entry). The pack's profile is in neither, so it is not remade. The record is what a
-// `+ npc` line with only a name makes.
+// (the `cast` domain: name, aliases, which entry). The pack's profile is in neither, so it is not remade: the record is what a
+// `+ npc` line with only a name makes, and a later reply's `npc.refill` step fills a pack person's from the pack
+// (meters/npc-lines-parts/cast-refill.js). That step's receipt starts with the name too, so it names them as a story line does.
 import { slugify } from '../core/core-identity-parts/ids.js';
 import { labelKey } from '../dossier/cast-dossier-parts/shared-text.js';
 import { stubRecord } from '../meters/npc-lines-parts/derived.js';
@@ -19,7 +20,8 @@ const slugsOf = key => { const slug = key.replace(/^npc_/, ''); return [slug, sl
 function namedBy(key, receipts) {
     const slugs = slugsOf(key);
     for (const receipt of list(receipts)) {
-        if (receipt?.module !== 'npc-state-delta' || !String(receipt.type).startsWith('capture.') || typeof receipt.summary !== 'string') continue;
+        const names = String(receipt?.type).startsWith('capture.') || receipt?.type === 'npc.refill';
+        if (receipt?.module !== 'npc-state-delta' || !names || typeof receipt.summary !== 'string') continue;
         const text = receipt.summary;
         const ends = [...text.matchAll(/:| died\.$/g)].map(match => match.index);
         const name = ends.map(end => text.slice(0, end).trim()).find(part => part && slugs.includes(slugify(part)));
