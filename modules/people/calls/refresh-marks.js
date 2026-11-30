@@ -1,12 +1,13 @@
 /* NPC State automatic Refresh counts (role: refresh-marks). Per person, kept with the people but off their records (refresh-marks-store.js), so a reload, a
    swipe and a rewind give back what the story stands on. Their clock is the people slice's `turn` (one per reply received). Rolling Refresh: `seen` (the turns
-   of the last wait they were here), `since` (the first), `took` (the automatic Refreshes of the last wait, and the newest before it) and `manual` (the reader's
-   own). Later fill: `here` (replies counted), `last` (the last counted turn) and `asked` (fields asked for once). A /hide changes no count. */
+   of the last wait they were here, and the newest before it), `since` (the first), `took` (the automatic Refreshes of the last wait, and the newest before it) and `manual` (the reader's
+   own). Later fill: `here` (replies counted), `last` (the last counted turn) and `asked` (fields asked for once). A /hide changes no count. Each counted
+   reply drops what can no longer be read (refresh-marks-trim.js). */
 
 import { emptyProfileFields } from './fill-later-scope.js';
 import { marksFor, writeMarks } from './refresh-marks-store.js';
+import { LOOKBACK_WAITS, trimmedMarks } from './refresh-marks-trim.js';
 
-const LOOKBACK_WAITS = 20;   // waits the picker reads back: a person unseen by a Refresh for 3 waits is overdue, the rest of the reach only orders them
 const turnOf = state => Math.max(0, Math.round(Number(state?.turn) || 0));
 const has = (state, id) => (state?.npcs || []).some(item => item?.id === id);
 
@@ -59,6 +60,7 @@ export function noteReply(state, roll, every = 0) {
         const marks = marksFor(state, id);
         writeMarks(state, id, { ...marks, asked: [...new Set([...(marks.asked || []), ...fields])] });
     }
+    if (state.refreshMarks) state.refreshMarks = trimmedMarks(state, every);
 }
 
 /** The marks as the replies pickRolling reads (catchup-pick.js), oldest first, the newest being this turn: [{ seen, took, manual }]. */

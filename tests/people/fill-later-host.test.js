@@ -64,6 +64,11 @@ const SCENE = async ({ reply, settings, mockState }) => {
     const leaked = [mockState.rawCalls, api().injectionPreview()].some(sent => /refreshMarks|"(asked|took|seen|since)\\?":\[?\d?/.test(JSON.stringify(sent)));
     const marked = Boolean(marks());
     const out = { leaked, marked, injected: JSON.stringify(api().injectionPreview()).includes('Yunyun'), counts, asked, traces, start, kinds: kinds(), background: npc.background, personality: npc.personality, others, marks: (api().getState().captureJournal || []).filter(entry => Object.keys(entry.roll?.fill || {}).length).length, prompt: prompts[0] || '' };
+    if (MODE.death) {   // (the reader marks them dead: the cache is read at once, before any further reply)
+        const { id } = yun();
+        const done = await api().updateLifeState(id, 'deceased', { chatKey: api().uiStatus().chatKey });
+        out.death = [done, Boolean(api().getState().refreshMarks?.[id])];
+    }
     if (replay) {
         const copy = api().replay.empty();
         const made = prompts.length;
@@ -132,6 +137,11 @@ test('a call that fails was still asked: it is not asked again, and Diagnostics 
     const r = run('fill-later-fail', { fail: true });
     assert.deepEqual([r.counts.at(-1), r.marks, r.background], [1, 1, '']);
     assert.deepEqual(r.traces, ['later fill failed: the call ended in an error']);
+});
+
+test('marking someone dead takes their counts out of the cache at once, as the store has them', () => {
+    const r = run('fill-later-death', { death: true });
+    assert.deepEqual([r.marked, r.death], [true, [true, false]]);
 });
 
 test('Refresh every at 0: no call and no mark, though the fill is on', () => {

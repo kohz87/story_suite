@@ -10,6 +10,7 @@ import { normalizeUserDismissedGroups } from '../core/dismissed-groups.js';
 import { normalizeSocialGraph, reconcileSocialState } from '../social/social.js';
 import { undurableNpcStateSnapshot } from '../storage/storage.js';
 import { portraitHasImage } from '../portrait/portrait-file.js';
+import { trimmedMarks } from '../calls/refresh-marks-trim.js';
 import { getSettings } from '../settings/runtime-settings.js';
 
 // What the removed branch journal kept in a chat's state (checkpoints, the rollback journal, the branch's parent and root snapshot, inline cards).
@@ -177,6 +178,9 @@ export function installHydrationState(api, rt, deps) {
 
     function markStateDirty(key = getChatKey()) {
         if (!key || key === 'no-chat') return;
+        // The cache keeps what the store will (an archived or dead person's Refresh counts go now), so undoing that brings nothing back that a reload would not.
+        const state = chatStateCache.get(key);
+        if (state?.refreshMarks) state.refreshMarks = trimmedMarks(state);
         stateVersions.set(key, Number(stateVersions.get(key) || 0) + 1);
         announceNativeChange(key);
     }
