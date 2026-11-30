@@ -54,5 +54,9 @@ test('a bare line goes only from message 0, and only when that is the story\'s; 
     }
     assert.equal(hideStartLines(`Narrator: <!-- ${BARE}\nMorning.\ngate --> well`, [first]), 'Narrator: \nMorning.\ngate --> well');
     assert.equal(hideStartLines(`${BARE}\nProse.`, [own]), `${BARE}\nProse.`);
-    assert.equal(stripStartLine('~ Start of Chapter One ~\nProse.', { first: true }), '~ Start of Chapter One ~\nProse.');
+    for (const header of ['~ Start of Chapter One ~', '~ Start of Chapter 1 ~', '~ start of the 2nd act']) {
+        const own = narrator(`${header}\nProse.`);
+        assert.equal(startlessText(own, [own]), own.mes, header);
+        assert.equal(hideStartLines(`Narrator: ${own.mes}`, [own]), `Narrator: ${own.mes}`, header);
+    }
 });

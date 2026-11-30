@@ -16,9 +16,9 @@ function untouched(place, query) {
     return Boolean(start) && KEYS.every(key => place[key] === (start[key] ?? ''));
 }
 
-/** `{ name, kind, region }` (cause `system`, from the chatStart hook only): the place the story starts at. */
+/** `{ name, kind, region }` (from the chatStart step only: ctx.chatStart): the place the story starts at. */
 function startPlaceCommand(ctx, payload = {}) {
-    if (ctx.cause !== 'system' || ctx.caller !== null) ctx.fail('REFUSED', 'The place a story starts at is set by Story Block from the greeting, before the first reply.');
+    if (ctx.chatStart !== true) ctx.fail('REFUSED', 'The place a story starts at is set by Story Block from the greeting, before the first reply.');
     if (KEYS.some(key => typeof payload?.[key] !== 'string' || payload[key].length > MAX_NAME) || !payload.name.trim()) ctx.fail('INVALID', `A start place is { name, kind, region }, each text of at most ${MAX_NAME} characters.`);
     const scene = ctx.draft('scene');
     if (!untouched(scene.place, (name, args) => ctx.query(name, args))) ctx.fail('REFUSED', 'The scene already has a place of its own.');

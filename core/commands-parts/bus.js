@@ -132,10 +132,10 @@ export function createCommandBus({ store, registry, settings = () => ({}), onCom
     return {
         /** Host-only guard for edits that would change an in-flight reply's inputs. */
         setCommitGuard(fn) { commitGuard = typeof fn === 'function' ? fn : null; },
-        /** command(type, payload, { cause = 'ui' }) → { ok: true, receipt } | { ok: false, code, message } */
-        command(type, payload, { cause = 'ui' } = {}) {
+        /** command(type, payload, { cause = 'ui', chatStart }) → { ok: true, receipt } | { ok: false, code, message }. `chatStart` is runChatStart's alone (ctx.chatStart). */
+        command(type, payload, { cause = 'ui', chatStart = false } = {}) {
             return guarded(() => {
-                const result = transact(store.head(), type, payload, fresh(cause));
+                const result = transact(store.head(), type, payload, { ...fresh(cause), chatStart: chatStart === true && cause === 'system' });
                 return result.ok ? storeResult(result.ops, result.receipt, result.block) : result;
             });
         },

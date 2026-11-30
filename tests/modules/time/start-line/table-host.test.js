@@ -11,6 +11,7 @@ import { LINE, LINE_START, OTHER, PACK_START, PROSE, anHourOn, codes, date, gree
 const GREETINGS = [lined(LINE), lined(OTHER)];
 const OTHER_START = [600, 3, 2, 570];
 const seeds = h => receipts(h, 'director.seed');
+const prompt = h => h.st.requests.at(-1).chat.map(message => message.content).join('\n');
 const nothingStored = (h, label) => {
     assert.equal(date(h), null, label);
     assert.equal(seeds(h).length + receipts(h, 'scene.startPlace').length, 0, label);
@@ -117,9 +118,9 @@ test('greeting regeneration seeds nothing, from the line or the pack; the next s
 
 test('a bare line in a lone greeting is rewritten to the comment form in the shown text and every swipe, and the record survives', async () => {
     const bare = line => line.replace(/^<!-- | -->$/g, '');
-    const h = await startHost({ greetings: [lined(bare(LINE)), `${PROSE}\n${bare(OTHER)}\nA gull cries.`, '~ Start of Chapter One ~\nProse.'] });
+    const h = await startHost({ greetings: [lined(bare(LINE)), `${PROSE}\n${bare(OTHER)}\nA gull cries.`, '~ Start of Chapter One ~\nProse.', '~ Start of Chapter 1 ~\nProse.'] });
     const greeting = h.ctx.chat[0];
-    assert.deepEqual(greeting.swipes, [lined(LINE), `${PROSE}\n${OTHER}\nA gull cries.`, '~ Start of Chapter One ~\nProse.'], 'a decorative header stays plain text');
+    assert.deepEqual(greeting.swipes, [lined(LINE), `${PROSE}\n${OTHER}\nA gull cries.`, '~ Start of Chapter One ~\nProse.', '~ Start of Chapter 1 ~\nProse.'], 'a decorative header stays plain text');
     assert.equal(greeting.mes, lined(LINE));
     assert.ok(h.st.saves.length, 'saved');
     assert.ok(h.st.rendered.includes(0), 'redrawn');
@@ -153,9 +154,11 @@ test('a bare line added to a lone greeting is rewritten on the next swipe back; 
 });
 
 test('a decorative bare header and a greeting with no line change nothing and report nothing', async () => {
-    for (const greeting of ['~ Start of Chapter One ~\nProse.', PROSE]) {
+    for (const greeting of ['~ Start of Chapter One ~\nProse.', '~ Start of Chapter 1 ~\nProse.', '~ start of the 2nd act\nProse.', PROSE]) {
         const h = await startHost({ greetings: [greeting] });
+        assert.deepEqual([h.ctx.chat[0].mes, h.st.saves.length], [greeting, 0], 'not rewritten or saved at chat open');
         await say(h);
+        assert.ok(prompt(h).includes(greeting), `sent whole: ${greeting}`);
         assert.deepEqual(date(h), anHourOn(PACK_START));
         assert.equal(place(h), 'Bluewatch');
         assert.deepEqual(codes(h), []);

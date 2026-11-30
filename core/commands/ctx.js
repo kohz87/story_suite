@@ -50,6 +50,8 @@ export function createCtxTools({
                 return queryTools(tx, null).receipts();   // (the tools' state is not needed here, so none is made)
             },
             cause: tx.cause,
+            // True only for a command the chatStart step itself sends (turn/chat-start.js), never for a command it calls.
+            chatStart: tx.chatStart && caller === null,
             module: moduleId,
             caller,
             rev: tx.rev,

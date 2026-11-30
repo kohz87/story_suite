@@ -58,9 +58,9 @@ function seedFor(director, settings, query, yearsBefore = 0) {
     return minutes === null ? null : { minutes, calendar, pack, from: worldIdOf(query) ?? pack.pack ?? null };
 }
 
-// `director.seed { greeting: { year, month (from 1), day, hour, minute } }`: the clock set to a greeting's start line, from the chatStart hook only.
+// `director.seed { greeting: { year, month (from 1), day, hour, minute } }`: the clock set to a greeting's start line, from the chatStart step only (ctx.chatStart).
 function seedFromGreeting(ctx, director, greeting) {
-    if (ctx.cause !== 'system' || ctx.caller !== null) fail(ctx, 'REFUSED', 'The clock a greeting starts on is set by Story Block before the first reply.');
+    if (ctx.chatStart !== true) fail(ctx, 'REFUSED', 'The clock a greeting starts on is set by Story Block before the first reply.');
     const calendar = calendarOf(settingsOf(ctx.settings), packCalendarOf(ctx.query));
     const month = Number.isInteger(greeting?.month) ? calendar.config.months[greeting.month - 1]?.name : undefined;
     const minutes = month === undefined ? null : startMinutes(calendar, { ...greeting, month });

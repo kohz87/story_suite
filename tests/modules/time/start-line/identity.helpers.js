@@ -18,8 +18,8 @@ const PACK = JSON.stringify({
         cast: [person('officer', 'Brenna', 'Bluewatch'), person('docker', 'Odo', 'Hulkrow')],
     },
 });
-/** The greetings with no usable line: plain prose, and a decorative bare header. */
-export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: '~ Start of Chapter One ~\nMorning comes with tar on the air.' };
+/** The greetings with no usable line: plain prose, and decorative bare headers, with a number and without. */
+export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: '~ Start of Chapter One ~\nMorning comes with tar on the air.', numbered: '~ Start of Chapter 1 ~\nMorning comes with tar on the air.' };
 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 

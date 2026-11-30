@@ -25,6 +25,7 @@ test('the first turn plans on the line: only its place is visited and met, the u
     assert.equal(partyRegionOf((name, args) => h.sdk.query(name, args), h.head()), 'sails', 'news is heard from the line\'s region');
     const order = h.sdk.receipts().map(entry => entry.receipt.type);
     const early = [order.indexOf('director.seed'), order.indexOf('scene.startPlace')];
+    assert.ok(early[0] >= 0 && early[0] < early[1], 'the clock before the place');
     for (const type of ['packs.frame', 'atlas.visit', 'cast.sync', 'cast.meet']) assert.ok(Math.max(...early) < order.indexOf(type), `committed before ${type}`);
     await sound(h, 'first turn');
     h.done();

@@ -3,8 +3,9 @@
 import { closedPairs } from '../capture/blocks-parts/pairs.js';
 
 const START = /^\s*~\s*start(?![\p{L}\p{N}_-])/iu;
-// A bare line (no comment) counts only with a date to read: whitespace after `~ start`, then a digit before any `|`. A header like "~ Start of Chapter One ~" is story text.
-const DATED = /^\s*~\s*start\s[^|]*\d/iu;
+// A bare line (no comment) counts only when what follows `~ start` opens as a start does: at most one era word, then a date (`599-10-01`, `599-Goldwane-12`
+// or `Goldwane 12, 599`, as parse.js reads them). Headers like "~ Start of Chapter 1 ~" are story text. What stands after the date is parse.js's to judge.
+const DATED = /^\s*~\s*start\s+(?:[^\s|]+\s+)?(?:\d{1,6}-(?:\d{1,3}|\p{L}[^|\d-]*?)-\d{1,3}|\p{L}[^\s|,]*\s+\d{1,3}\s*,\s*\d{1,6})(?=\s|\||$)/iu;
 const OPEN = /<!--/g;
 const CLOSE = /-->/g;
 
@@ -29,7 +30,7 @@ const blankBetween = (text, from, to) => !text.slice(from, to).trim();
 /**
  * Every start line in `text`, in order: `[{ form: 'comment' | 'bare' | 'open', start, end, body, alone }]`. `body` is the line from its `~` on, trimmed; `start` and
  * `end` bound what writes it (the whole comment, or the bare line without its line break); `alone`: nothing else stands on its line or lines. A comment counts
- * when its text begins with `~ start`; a bare line also needs a digit after it (a date). Other comments, and lines inside them, are never one. `open`: such a comment that is never closed (it runs to its line's end here).
+ * when its text begins with `~ start`; a bare line also needs a date there (DATED). Other comments, and lines inside them, are never one. `open`: such a comment that is never closed (it runs to its line's end here).
  */
 export function findStartLines(text) {
     const value = String(text ?? '');
@@ -47,7 +48,7 @@ export function findStartLines(text) {
         const start = at;
         at += line.length + 1;
         const unclosed = /^\s*<!--/.test(line);
-        if (!(unclosed ? isStartText(line.replace(/^\s*<!--/, '')) : isStartText(line) && DATED.test(line.split('\u0001')[0]))) continue;
+        if (!(unclosed ? isStartText(line.replace(/^\s*<!--/, '')) : DATED.test(line.split('\u0001')[0]))) continue;
         // (a comment later on the same line is not part of the bare line)
         const cut = line.indexOf('\u0001');
         const length = (cut < 0 ? line : line.slice(0, cut)).trimEnd().length;

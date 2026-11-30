@@ -31,13 +31,22 @@ test('found: the comment form and a bare line, each on a line of its own; lines 
     assert.deepEqual(findStartLines(null), []);
 });
 
-test('a bare line counts only with whitespace and a digit after `~ start`: a decorative header is story text; the comment form keeps the loose test', () => {
-    for (const text of ['~ Start of Chapter One ~\nProse.', '~ Start ~', '~ start here, {{user}} ~', '~ start: 599-1-1', '~ start never | place: Ward 3']) {
+test('a bare line counts only when a date follows `~ start`, after at most one era word: a header is story text; the comment form keeps the loose test', () => {
+    const headers = ['~ Start of Chapter One ~\nProse.', '~ Start of Chapter 1 ~\nProse.', '~ start of the 2nd act', '~ Start of Day 3 ~', '~ Start, Part 2, 599 ~', '~ Start ~',
+        '~ start here, {{user}} ~', '~ start: 599-1-1', '~ start never | place: Ward 3', '~ start 1 never', '~ start | 599-10-01', '~ start at last, 599-10-01', '~ start 599-10-012345'];
+    for (const text of headers) {
         assert.deepEqual(findStartLines(text), [], text);
         assert.deepEqual(resolveStartLine(text, ARSVEIL), { greeting: null, place: null, problems: [] }, text);
     }
-    for (const text of ['~ start CY 599-10-01', '~start 599-1-1', '~ start Goldwane 12, 599', '~ start 1 never']) assert.deepEqual(findStartLines(text).map(found => found.form), ['bare'], text);
-    assert.deepEqual(findStartLines('<!-- ~ Start ~ -->').map(found => found.form), ['comment']);
+    const dated = ['~ start CY 599-10-01', '~start 599-1-1', '~ start 599-10-01 07:00', '~ start AR 599-10-01', '~ start 599-10-01 25:00', '~ start 599-10-01|place: Hulkrow', '~ start 599-Goldwane-12',
+        '~ start Goldwane 12, 599', '~ start CY Goldwane 12, 599 07:00', '~ start 99-Frost Moon-4', '~ start 599-10-01 at dawn'];
+    for (const text of dated) {
+        assert.deepEqual(findStartLines(text).map(found => found.form), ['bare'], text);
+        // A counted line's date is one the parser reads: it refuses it for the date only when something else follows the date.
+        const read = parseStartLine(text, { eras: ['CY'] });
+        if (!/at dawn/.test(text)) assert.notEqual(read.code, 'START_UNREADABLE', `${text}: ${read.message}`);
+    }
+    assert.deepEqual(findStartLines('<!-- ~ Start of Chapter 1 ~ -->').map(found => found.form), ['comment']);
 });
 
 test('date forms: year-month-day with the month as a number or a name, and `month day, year`, with an era and a time or not', () => {
@@ -134,7 +143,7 @@ test('no line: nothing and no problem; only the first line on its own counts, an
     const two = resolveStartLine('<!-- ~ start 599-10-01 -->\n~ start 598-10-01\n~ start 597-10-01', ARSVEIL);
     assert.equal(two.greeting.year, 599);
     assert.deepEqual(two.problems.map(problem => problem.code), ['START_SECOND']);
-    const bad = resolveStartLine('~ start never 5\n~ start 598-10-01', ARSVEIL);
+    const bad = resolveStartLine('<!-- ~ start never 5 -->\n~ start 598-10-01', ARSVEIL);
     assert.equal(bad.greeting, null, 'a bad first line is not replaced by the second');
     assert.deepEqual(bad.problems.map(problem => problem.code), ['START_UNREADABLE', 'START_SECOND']);
 });

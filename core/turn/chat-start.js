@@ -1,7 +1,9 @@
 // Story Suite v2: the `chatStart` step, before any `beforeGenerate` hook: what the chat's first reply has to start from (the greeting's start line: the
 // clock and the scene's place), so every beforeGenerate hook plans on it. Every `chatStart(view, info)` is asked on the same view and answers
-// `{ commands?, problems? }`; their commands are then committed as `system` receipts.
+// `{ commands?, problems? }`; their commands are then committed as `system` receipts that the bus marks `ctx.chatStart`, the clock's before the others:
+// when a clock command is refused, the rest of the answers are dropped, so a start is never half applied. With no clock command asked, the rest go.
 
+import { CLOCK_COMMANDS } from '../timeline/boundary.js';
 import { TIMED_OUT, within } from './text.js';
 
 // A swipe of a reply written before the rule: while the new swipe is empty, view.rule finds no record of the reply and takes the chat for a new one
@@ -38,8 +40,13 @@ export async function runChatStart({ registry, view, bus, events, problem, hookT
         for (const command of Array.isArray(out?.commands) ? out.commands : []) asked.push({ moduleId, command });
     }
     let committed = false;
-    for (const { moduleId, command } of asked) {
-        const result = await bus.command(command?.type, command?.payload ?? {}, { cause: 'system' });
+    let clockRefused = false;
+    const isClock = ({ command }) => CLOCK_COMMANDS.includes(command?.type);
+    for (const entry of [...asked.filter(isClock), ...asked.filter(other => !isClock(other))]) {
+        if (clockRefused && !isClock(entry)) break;
+        const { moduleId, command } = entry;
+        const result = await bus.command(command?.type, command?.payload ?? {}, { cause: 'system', chatStart: true });
+        if (!result?.ok && isClock(entry)) clockRefused = true;
         if (result?.ok) {
             committed = true;
             events?.emit('committed', { receipt: result.receipt });
