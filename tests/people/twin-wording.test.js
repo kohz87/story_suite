@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createNpcRecord, normalizeNpcRecord } from '../../modules/people/core/core.js';
 import { reconcileSocialState } from '../../modules/people/social/social.js';
 import { namedTwins } from '../../modules/people/twins/pairs.js';
+import { twinRelation } from '../../modules/people/twins/wording.js';
 
 const person = (name, extra = {}) => normalizeNpcRecord({ ...createNpcRecord(name, []), id: `npc_${name.toLowerCase().replaceAll(' ', '_')}`, ...extra });
 // Ana, Bren and Zed (who carries the words), in that order.
@@ -109,4 +110,27 @@ test('REV-DROP9C-A 2: a hedge, a bare name or "is ..." in a later clause links n
 test('REV-DROP9C-B 3: a figurative or rumoured tail links nobody, nor does "twin / sister-in-law"', () => {
     linksNobody(["Ana's twin, in spirit", "Ana's twin, so the songs say"], role => withZed({ role }));
     linksNobody(['twin, they say', 'twin sister (by oath)', 'twin / sister-in-law', 'twin, sister in law', 'twin; sworn', 'twin, in spirit', 'twin sister (adoptive)'], tie);
+});
+
+test('REV-DROP9C2-A 3: "allegedly", "in name only", "he lies" and the rest of that list link nobody, as a role, a tie or background', () => {
+    const words = ['allegedly', 'apparently', 'perhaps', 'maybe', 'in name only', 'nominally', 'honorary', 'in looks', 'in all but blood', 'metaphorically', 'according to gossip', 'impostor', 'an impostor', 'he lies'];
+    linksNobody(words.map(word => `Ana's twin, ${word}`), role => withZed({ role }));
+    linksNobody(words.flatMap(word => [`twin, ${word}`, `twin (${word})`]), tie);
+    linksNobody(words.flatMap(word => [`Zed, Ana's twin, ${word}.`, `Ana's twin Zed, ${word}.`]), background => withZed({ background }));
+});
+
+test('a full stop or "..." ends a segment as a semicolon does, in a role, in background and in a tie\'s tail', () => {
+    const kinds = {
+        role: [role => withZed({ role }), [["Wife of the baker", "Ana's twin"], ["Ana's twin", 'runs the forge'], ["Ana's twin", 'or so she says']]],
+        background: [background => withZed({ background }), [['Zed lives north', 'Zed and Ana are twins'], ['Zed and Ana are twins', 'They sing'], ["Ana's twin Zed", 'perhaps']]],
+        // (the relation's own words: NPC State's store rewrites some "; ..." ties as "relation | dynamic" before the pass reads them)
+        tie: [relation => (twinRelation(relation, ['Ana', 'Bren']) ? [relation.slice(0, 4)] : []), [['twin', 'in the north'], ['twin', 'maybe'], ['twin', 'to Bren'], ['twin sister', 'a smith']]],
+    };
+    for (const [kind, [read, cases]] of Object.entries(kinds)) {
+        for (const [one, two] of cases) {
+            const want = read(`${one}; ${two}`);
+            for (const stop of ['. ', '... ', '...', '… ', '…']) assert.deepEqual(read(`${one}${stop}${two}`), want, `${kind}: ${one}${stop}${two}`);
+        }
+        assert.ok(cases.some(([one, two]) => read(`${one}; ${two}`).length), `${kind}: some case links`);
+    }
 });

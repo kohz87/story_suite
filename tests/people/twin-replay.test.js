@@ -169,7 +169,7 @@ async function datedScan(s, cache, turn) {
     return cache.sync.commit(cache.state);
 }
 
-test('a middle delete after a later dated write: both birthdays come back at once, and the next scan can restore the tie and the shared date', async t => {
+test('a middle delete after a later dated write: both birthdays come back at once, and the next scan can restore the tie, moving neither counted date', async t => {
     quiet(t);
     const s = await begun();
     try {
@@ -189,14 +189,13 @@ test('a middle delete after a later dated write: both birthdays come back at onc
         assert.deepEqual(s.person('Mara').keyRelationships ?? [], []);
         same(s, 'rebuild after the middle delete');
         // The limit's second half: the later reply also stored the other side of the tie and NPC State's social graph, so (as with any tie) the next
-        // scan puts the tie back, and the twins then share again.
+        // scan puts the tie back.
         await s.say('On.', []);
         await datedScan(s, cache, 11);
         assert.deepEqual([s.person('Mara').keyRelationships, ...ages(s)], [['Lia — twin sister'], '20', '20']);
-        // (Mara's year, counted again on her own day, is the earlier of the two, so this time the shared date is hers and Lia's moves)
-        const earlier = `592-${before[1].slice(2)}`;
-        assert.notEqual(earlier, before[0]);
-        assert.deepEqual([day(s, 'Lia'), day(s, 'Mara')], [earlier, earlier]);
+        // (both years are counted from a stored age now, Mara's on her own day, so neither date moves)
+        assert.deepEqual([day(s, 'Lia'), day(s, 'Mara')], [before[0], `592-${before[1].slice(2)}`]);
+        assert.notEqual(day(s, 'Mara'), before[0]);
         same(s, 'rebuild after the next scan');
     } finally { setStoryClockSource(null); s.close(); }
 });
