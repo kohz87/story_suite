@@ -1,4 +1,8 @@
 {
+  "core/ops/holder-lists.js": "Fits replayed writes of a keyed holder's index list to the entries replay keeps or remade (replay rule i).",
+  "modules/people/domain/dossier-holder.js": "Remakes a person's dossier on replay, from the chat alone, when the reply that made it was deleted and a later story line writes under it.",
+  "tests/people/dossier-middle-delete.test.js": "Tests that deleting a person's first-meeting reply remakes them for the later replies' lines, live, on rebuild and after a reload.",
+  "tests/suite/break/replay-first-meeting-delete.test.js": "Tests the first-meeting delete of a pack person with Story Director's real cast: later lines stay and the next meeting finds the dossier.",
   "ui/tabs/bag/pile-sheet.js": "Builds the sheet of an item the Bag shows as one tile though it is kept as several piles: the total and a row per pile that opens its own item sheet.",
   "tests/modules/inventory/mount-riders.test.js": "Tests that mounts naming party members travel with the party, the carry limit's old reading on Re-read, the roll guard and the mount grammar.",
   "modules/inventory/gear/carry-parts/party-names.js": "Gives the names a mount's `where` can call the party by: the current members and, for display, the reader's persona.",

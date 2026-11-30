@@ -22,6 +22,12 @@ const FOLD_ID = /^[a-z0-9][a-z0-9_-]*$/;
 // Screen ids are namespaced like `story-director/world` (§13.1); widget names like `story-director.world-card`.
 const SCREEN_ID = /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/;
 const WIDGET_NAME = /^[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9][a-z0-9_-]*)+$/;
+const KEYS_PATH = /^[A-Za-z_][A-Za-z0-9_-]*(\/[A-Za-z_][A-Za-z0-9_-]*)*$/;
+// A keyed holder: the maker, or { make, list?, after? } with `after` naming another holder of the domain declared before it.
+const holderSound = (value, holders) => typeof value === 'function' || (isObject(value) && typeof value.make === 'function'
+    && (value.list === undefined || (typeof value.list === 'string' && KEYS_PATH.test(value.list)))
+    && (value.after === undefined || (typeof value.after === 'string' && Object.keys(holders).indexOf(value.after) >= 0
+        && Object.keys(holders).indexOf(value.after) < Object.values(holders).indexOf(value))));
 
 /**
  * Checks a module definition (§6). Returns the list of problems, each a plain sentence part;
@@ -76,8 +82,8 @@ export function definitionProblems(def) {
             if (domain.scratch !== undefined && (!Array.isArray(domain.scratch) || domain.scratch.some(key => typeof key !== 'string' || !/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key)))) {
                 problems.push(`domain "${name}" scratch must be a list of field names in the domain, like "perReply"`);
             }
-            if (domain.holders !== undefined && (!isObject(domain.holders) || Object.entries(domain.holders).some(([path, make]) => !/^[A-Za-z_][A-Za-z0-9_-]*(\/[A-Za-z_][A-Za-z0-9_-]*)*$/.test(path) || typeof make !== 'function'))) {
-                problems.push(`domain "${name}" holders must map paths of keyed maps in the domain, like "bonds/npcs", to a function (key, slice) that makes an entry`);
+            if (domain.holders !== undefined && (!isObject(domain.holders) || Object.entries(domain.holders).some(([path, value]) => !KEYS_PATH.test(path) || !holderSound(value, domain.holders)))) {
+                problems.push(`domain "${name}" holders must map paths of keyed maps in the domain, like "bonds/npcs", to a function (key, slice, info) that makes an entry, or to { make, list?, after? }`);
             }
             if (typeof domain.initial === 'function') {
                 let slice;

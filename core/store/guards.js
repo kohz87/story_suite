@@ -94,7 +94,7 @@ export function createGuards(s, deps) {
         if (clock) throw prerequisite(clock);
         if (ops.some(op => op && typeof op === 'object' && touchesProof(op))) throw prerequisite('it changes the record of proof pins (or the state around it), and a block with no proof of its own cannot');
         if (ops.some(touchesHostDomain)) throw prerequisite('it writes the host\'s savepoints, and only the host\'s own blocks do');
-        return step(state, ops, { replayed: true });
+        return step(state, ops, { replayed: true, receipts });
     }
 
     // A guarded block is stored only if its guard holds on the state before it when replayed (the context a replay asks in:
@@ -140,7 +140,7 @@ export function createGuards(s, deps) {
         if (proof) throw prerequisite(`the proof it saved is not the proof its changes pin: ${proof}`);
     }
 
-    function replayGuarded(state, record, ops, span, message = null, receipt = null) {
+    function replayGuarded(state, record, ops, span, message = null, receipt = null, receipts = () => []) {
         blockIntact(record, ops, span, receipt);
         // Some setup choices must retract even when deletion of the earliest replies carries their
         // other state forward (carriedTo replays the formerly known prefix). Never carry this choice.
@@ -161,7 +161,7 @@ export function createGuards(s, deps) {
             const answer = askGuard(state, span, message);
             if (!answer.ok) throw prerequisite(`its guard no longer holds: ${answer.reason}`);
         }
-        const next = step(state, span.evidence.length ? pinOps(state, ops) : ops, { replayed: true, strict: true });
+        const next = step(state, span.evidence.length ? pinOps(state, ops) : ops, { replayed: true, strict: true, receipts });
         if (s.applying && span.evidence.length) for (const each of span.evidence) s.applying.list.push(Object.freeze({ proof: each, block: span.id, index: s.applying.index }));
         return next;
     }

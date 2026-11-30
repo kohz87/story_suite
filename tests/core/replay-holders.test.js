@@ -57,3 +57,52 @@ test('a domain declares holders as paths to makers; they key the replay rules', 
     assert.match(registry.rulesSignature(), /good@good@::::bonds\/npcs;/);
     assert.notEqual(registry.rulesSignature(), before);
 });
+
+// A domain whose entries have an index list, and a second holder made from the first (`after`).
+const listed = name => (name === 'p' ? {
+    npcs: { make: (key, slice, { receipts }) => (receipts.includes(key) ? { name: key, stamps: {} } : null), list: 'order' },
+    'bonds/npcs': { make: (key, slice, { receipts }) => (slice.npcs[key] ? { of: slice.npcs[key].name } : (receipts.includes('count') ? false : null)), after: 'npcs' },
+} : null);
+const world = (npcs = {}) => ({ meta: { rev: 1 }, domains: { p: { order: Object.keys(npcs), npcs, bonds: { npcs: {} } } } });
+const run = (state, ops, receipts = []) => apply(state, rebaseOps(state, ops, { replayed: true, holders: listed, receipts: () => receipts }).ops);
+
+test('an entry brings the one it is made from and its place in the list', () => {
+    const next = run(world(), [{ op: 'replace', path: '/domains/p/bonds/npcs/a/meters/trust', value: 2 }], ['a']);
+    assert.deepEqual(next.domains.p, { order: ['a'], npcs: { a: { name: 'a', stamps: {} } }, bonds: { npcs: { a: { of: 'a', meters: { trust: 2 } } } } });
+});
+
+test('`false` passes the block\'s writes under that entry over and keeps the rest', () => {
+    const state = world();
+    state.domains.p.bonds.npcs.b = { day: 1 };
+    const ops = [{ op: 'replace', path: '/domains/p/bonds/npcs/a/day', value: 5 }, { op: 'replace', path: '/domains/p/bonds/npcs/b/day', value: 5 }];
+    assert.deepEqual(run(state, ops, ['count']).domains.p.bonds.npcs, { b: { day: 5 } });
+    assert.throws(() => run(state, ops, []), 'with no such answer the block fails as before');
+});
+
+test('the list: a later append of a remade key is passed over, a whole new list keeps the entries the block does not remove', () => {
+    const state = world({ a: { name: 'a' } });
+    const again = [{ op: 'add', path: '/domains/p/npcs/a', value: { name: 'whole' } }, { op: 'add', path: '/domains/p/order/-', value: 'a' }];
+    assert.deepEqual(run(state, again).domains.p.order, ['a']);
+    const swapped = [{ op: 'add', path: '/domains/p/npcs/b', value: {} }, { op: 'replace', path: '/domains/p/order', value: ['b'] }];
+    assert.deepEqual(run(state, swapped).domains.p.order, ['b', 'a']);
+    const removed = [{ op: 'remove', path: '/domains/p/npcs/a' }, { op: 'replace', path: '/domains/p/order', value: [] }];
+    assert.deepEqual(run(state, removed).domains.p.order, []);
+    assert.deepEqual(rebaseOps(state, again, { replayed: false, holders: listed }).ops, again, 'a live command is never fitted');
+});
+
+test('an op marked `within` a thing is followed: a later write or remove of what it made is fitted to it', () => {
+    const state = base();
+    state.domains.d.bonds.npcs.npc_a = { name: 'Ana', meters: {} };
+    const within = '/domains/d/bonds/npcs/npc_a';
+    const added = { op: 'add', path: `${within}/meters/x`, value: 5, within };
+    assert.equal(replay(state, [added, { op: 'replace', path: `${within}/meters/x`, value: 7, was: 5 }]).domains.d.bonds.npcs.npc_a.meters.x, 7);
+    assert.deepEqual(replay(state, [added, { op: 'remove', path: `${within}/meters/x` }]).domains.d.bonds.npcs.npc_a.meters, {});
+});
+
+test('a holder as { make, list, after }: `after` must name a holder declared before it', () => {
+    const registry = createRegistry({ warn() {} });
+    const domain = holdersOf => ({ domains: { e: { initial: () => ({}), holders: holdersOf } } });
+    assert.throws(() => registry.register({ id: 'bad3', ...domain({ 'bonds/npcs': { make, after: 'npcs' }, npcs: { make } }) }), /holders must map paths/);
+    assert.throws(() => registry.register({ id: 'bad4', ...domain({ npcs: { make, list: '/order' } }) }), /holders must map paths/);
+    registry.register({ id: 'fine', ...domain({ npcs: { make, list: 'order' }, 'bonds/npcs': { make, after: 'npcs' } }) });
+});

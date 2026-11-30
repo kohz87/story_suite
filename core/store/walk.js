@@ -243,12 +243,12 @@ export function createWalk(s, deps) {
     // so a chat stored before a validator grew stricter still replays. Also with `replayed`, a write under a deferred domain that is
     // not there finds it as its initial slice (`seed`, rule g: ops.js rebaseOps), and a write under a keyed holder's entry that is not
     // there finds the entry remade (`holders`, rule i: ops/holders.js).
-    function step(state, ops, { replayed = false, strict = false } = {}) {
+    function step(state, ops, { replayed = false, strict = false, receipts = [] } = {}) {
         if (!ops.length) return state;
         // Every change is looked at before any is rebased or passed over: a block with a change that is not one applies nothing.
         const shape = opShapeProblem(ops);
         if (shape) throw new Error(shape);
-        const { ops: rebased, rebased: moved } = rebaseOps(state, ops, { scratch, replayed, seed, holders });
+        const { ops: rebased, rebased: moved } = rebaseOps(state, ops, { scratch, replayed, seed, holders, receipts });
         const next = deepFreeze(apply(state, structuredClone(rebased)));
         if (typeof validate !== 'function') return next;
         const names = new Set(moved);

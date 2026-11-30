@@ -144,11 +144,11 @@ const UNIQUE_BEFORE_MARK = '/domains/scene/present';
  * `holders` map, or null) a write under a keyed holder's entry that is not there finds the entry remade (ops/holders.js).
  * Ops are not changed in place.
  */
-export function rebaseOps(state, ops, { scratch = null, replayed = false, seed = null, holders = null } = {}) {
+export function rebaseOps(state, ops, { scratch = null, replayed = false, seed = null, holders = null, receipts = [] } = {}) {
     // Rule (g) goes first, so the scratch fitting and rules (a)-(e) see the slice the block is laid on; rule (i) next, on that slice.
     const seeded = typeof seed === 'function' ? seedDeferred(state, ops, seed) : [];
     if (seeded.length) state = apply(state, seeded);
-    const remade = replayed && typeof holders === 'function' ? remakeHolders(state, ops, holders) : { made: [], ops };
+    const remade = replayed && typeof holders === 'function' ? remakeHolders(state, ops, holders, receipts) : { made: [], ops };
     if (remade.made.length) state = apply(state, remade.made);
     const rebased = new Set();
     const moved = path => {

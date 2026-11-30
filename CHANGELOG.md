@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: deleting the reply where someone was first met no longer drops their later goals, memories and feelings. A world pack person comes back without their pack profile.
 - Prologue: a greeting's hidden “~ start” line sets a new chat's date and place (Pack Studio's Export card writes it). It replaces the “years before the start date” setting: use a prologue greeting.
 - Arsveil, Arsveil-Type0 and Ersveil: a card from Pack Studio’s Export card now has a greeting ready; Type0 adds a CY 599 prologue in Thousand Sails (swipe to it before your first message).
 - Arsveil 0.1.3 (also in Arsveil-Type0): the eleven cast people have shorter looks and personalities, without ages and with less backstory, and plainer habits.
