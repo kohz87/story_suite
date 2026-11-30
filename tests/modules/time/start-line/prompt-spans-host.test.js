@@ -47,6 +47,15 @@ for (const mainApi of ['openai', 'textgenerationwebui']) {
             });
         }
     }
+    test(`${api} completion: a comment with "<!--" and "-->" on lines of their own is used and is not sent`, async () => {
+        for (const line of ['<!--\n~ start 599-10-01 07:00 | place: Hulkrow\n-->', '<!-- ~ start 599-10-01 07:00 | place: Hulkrow\r\n-->']) {
+            const result = await sent(mainApi, line);
+            whole(result);
+            assert.doesNotMatch(result.text, /599-10-01|<!--|-->/);
+            assert.deepEqual(result.codes.filter(code => code.startsWith('START_')), []);
+            assert.equal(result.stored, result.greeting);
+        }
+    });
     test(`${api} completion: a stray "<!--" earlier in the prompt does not let an intact line through`, async () => {
         const result = await sent(mainApi, LINE, { stray: 'Card: write <!-- to hide a note.' });
         assert.ok(result.text.includes('to hide a note'), 'the stray text is in the prompt');
