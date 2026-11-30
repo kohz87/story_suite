@@ -47,7 +47,12 @@ test('a bare line goes only from message 0, and only when that is the story\'s; 
     const own = reader(`${BARE}\nMine.`);
     assert.equal(startlessText(own, [own]), own.mes);
     assert.equal(hideStartLines(`System text\nNarrator: ${BARE}\nMorning.\nYou: hi`, [first]), 'System text\nNarrator: Morning.\nYou: hi');
-    assert.equal(hideStartLines(`You: ${BARE} is what I typed`, [first]), `You: ${BARE} is what I typed`);
+    // The line's words go wherever they stand: an instruct suffix or a comment may follow them on the same line.
+    assert.equal(hideStartLines(`You: ${BARE} is what I typed`, [first]), 'You: is what I typed');
+    for (const suffix of ['<|im_end|>', '</s>', '[/INST]', ' <!-- x -->']) {
+        assert.equal(hideStartLines(`Narrator: ${BARE}${suffix}\nYou: hi`, [first]), `Narrator: ${suffix.trimStart()}\nYou: hi`, suffix);
+    }
+    assert.equal(hideStartLines(`Narrator: <!-- ${BARE}\nMorning.\ngate --> well`, [first]), 'Narrator: \nMorning.\ngate --> well');
     assert.equal(hideStartLines(`${BARE}\nProse.`, [own]), `${BARE}\nProse.`);
     assert.equal(stripStartLine('~ Start of Chapter One ~\nProse.', { first: true }), '~ Start of Chapter One ~\nProse.');
 });

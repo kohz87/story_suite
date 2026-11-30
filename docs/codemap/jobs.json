@@ -1133,6 +1133,7 @@
   "tests/modules/time/start-line/start.helpers.js": "Gives the start line host tests a small world, greetings with lines and the reading helpers.",
   "tests/modules/time/start-line/table-host.test.js": "Tests each row of how a greeting's start line is read and kept: swipes, edits, deletes, Re-read, reload and old chats.",
   "tests/modules/time/start-line/first-turn-host.test.js": "Tests that the first turn's map, cast, prompt, held start state and news begin from the greeting's date and place.",
+  "tests/modules/time/start-line/prompt-spans-host.test.js": "Tests that a mistyped or surrounded start comment is left out of a prompt without taking any other story text with it.",
   "tests/modules/time/start-line/prompts-host.test.js": "Tests that no prompt of either API kind, nor any helper's, holds a greeting's start line.",
   "tests/modules/time/start-line/readers.test.js": "Tests that every Story Suite reader of chat text leaves a greeting's start line out.",
   "tests/modules/time/start-line/identity.helpers.js": "Plays scripted chats with no usable start line and digests what they send and keep.",

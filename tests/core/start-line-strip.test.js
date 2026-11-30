@@ -34,13 +34,37 @@ test('other comments and other lines stay byte for byte', () => {
         '<!-- STORY_SUITE_V2\n~ start 1-1-1\n-->',
         '<!-- the ~ start of it -->',
         '~ started to rain.\n~ quest Start | step: go\nShe wrote ~ start on the wall.\n- ~ start of a list',
-        '<!-- ~ start never closed\nHi',
         '\n\n  Spaced out.  \n\n',
         '',
     ]) assert.equal(stripStartLine(text, { first: true }), text, JSON.stringify(text));
     assert.equal(stripStartLine('\n\nHi\n<!-- keep -->\n'), '\n\nHi\n<!-- keep -->\n');
     assert.equal(stripStartLine('<!-- ~ start 1-1-1 -->\n<!-- keep -->\n  indented'), '<!-- keep -->\n  indented');
     assert.equal(stripStartLine(null, { first: true }), '');
+});
+
+test('a start comment that is never closed loses its own line only, in the reader strip and the prompt strip', () => {
+    for (const byLine of [false, true]) {
+        for (const [text, left] of [
+            ['<!-- ~ start never closed\nHi', 'Hi'],
+            ['<!-- ~ start 1-1-1 ->\r\n\r\nHi', 'Hi'],
+            ['Hi\n  <!--~start 1-1-1\nBye', 'Hi\nBye'],
+            ['Hi\n<!-- ~ start 1-1-1', 'Hi'],
+            ['Narrator: <!-- ~ start 1-1-1\nHi', 'Narrator: \nHi'],
+            ['<|im_start|>assistant\n[INST] <!-- ~ start 1-1-1<|im_end|>\nHi', '<|im_start|>assistant\n[INST] \nHi'],
+            ['<!-- ~ start 1-1-1 <!-- ~ start 2-2-2\nHi', 'Hi'],
+            ['<!-- ~ started\nHi', '<!-- ~ started\nHi'],
+        ]) assert.equal(stripStartLine(text, { byLine }), left, JSON.stringify([byLine, text]));
+        assert.equal(stripStartLine('<!--~start-->\nHi', { byLine }), 'Hi');
+    }
+});
+
+test('the prompt strip never matches a start comment past its line', () => {
+    for (const [text, left] of [
+        ['<!-- ~ start 1-1-1\nProse.\nThe gate --> the well.', 'Prose.\nThe gate --> the well.'],
+        ['<!-- ~ start 1-1-1\nProse.\n<!-- image -->', 'Prose.\n<!-- image -->'],
+        ['Card: <!-- hidden\n<!-- ~ start 1-1-1 -->\nProse.', 'Card: <!-- hidden\nProse.'],
+        ['x <!-- never closed <!-- ~ start 1-1-1 --> y', 'x <!-- never closed  y'],
+    ]) assert.equal(stripStartLine(text, { byLine: true }), left, JSON.stringify(text));
 });
 
 test('stripBlock does not strip start lines yet: the prompt paths are as they were', () => {
