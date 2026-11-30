@@ -59,7 +59,7 @@ export function skillForm(member, skill, { port, command, done, cancel }) {
     const n = Number(amount.value);
     // (the command turns a cost it cannot read into no cost, so it is checked here)
     if (pool.value && !(Number.isInteger(n) && n >= 1 && n <= costMax)) return refuse(`The cost is a whole number from 1 to ${costMax}.`);
-    return send({ member: member.id, name: called, about: about.value.trim(), stat: stat.value, type: type.value, cost: pool.value ? { pool: pool.value, n } : null });
+    return send({ member: member.id, name: called, about: clean(about.value), stat: stat.value, type: type.value, cost: pool.value ? { pool: pool.value, n } : null });
   }
 
   let sure = false;
