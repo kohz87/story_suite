@@ -2,7 +2,7 @@
 // read as the social graph's edges and as dossier tie lines (SOAKPEOPLE F10: they were stored but the map and the dossier read only the scan's graph).
 // Pure over the stored slice, derived at read time and never stored, so a swipe, a delete, a rewind or a reload answers what the head holds.
 import { npcKey } from '../meters/npc-meters-config.js';
-import { readTies } from '../notes/npc-notes-ties.js';
+import { readTies, TIE_TAGS } from '../notes/npc-notes-ties.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
@@ -13,15 +13,30 @@ function personOf(people, ids, key) {
     return hits.length === 1 ? hits[0] : null;
 }
 
-/** [{ aId, bId, tags }] for every stored tie between two active people (`ids`), in id order. */
+const labelKeys = record => [...(Array.isArray(record?.aliases) ? record.aliases : []), record?.name].map(npcKey).filter(Boolean);
+
+/**
+ * The tie keys that mean the same person as `name` does among `people` ({ [id]: record }): when exactly one person goes by it, the keys of their other names
+ * (oldest first) and then of their name, leaving out any someone else goes by too. So `~ tie` finds a tie stored under a name they went by before.
+ */
+export function tieKeysOf(people, name) {
+    const asked = npcKey(name);
+    const rows = Object.values(isObject(people) ? people : {}).map(record => labelKeys(record));
+    const hits = rows.filter(keys => keys.includes(asked));
+    return hits.length === 1 ? [...new Set(hits[0])].filter(key => rows.filter(keys => keys.includes(key)).length === 1) : [];
+}
+
+/** [{ aId, bId, tags }] for every stored tie between two active people (`ids`), in id order; keys of one person's several names are one tie. */
 export function storedTies(people, ids) {
     const out = [];
     for (const id of ids) {
         const ties = readTies(people.bonds?.npcs?.[id]?.ties);
+        const mine = new Map();
         for (const [key, tags] of Object.entries(isObject(ties) ? ties : {})) {
             const other = personOf(people, ids, key);
-            if (other && other !== id && tags.length) out.push({ aId: id, bId: other, tags });
+            if (other && other !== id && tags.length) mine.set(other, [...(mine.get(other) ?? []), ...tags]);
         }
+        for (const [other, tags] of mine) out.push({ aId: id, bId: other, tags: TIE_TAGS.filter(tag => tags.includes(tag)) });
     }
     return out;
 }
@@ -41,6 +56,6 @@ export function edgesWithTies(edges, people, ids) {
 /** A person's stored ties as dossier tie lines ("Name — friend, ally"), leaving out anyone `have` (key relationship lines) already names. */
 export function tieLines(people, ids, id, have = []) {
     const named = new Set(have.map(line => npcKey(String(line ?? '').split(/\s+[—-]\s+/, 1)[0])).filter(Boolean));
-    return storedTies(people, ids).filter(tie => tie.aId === id && !named.has(npcKey(people.npcs[tie.bId].name)))
+    return storedTies(people, ids).filter(tie => tie.aId === id && !labelKeys(people.npcs[tie.bId]).some(key => named.has(key)))
         .map(tie => `${people.npcs[tie.bId].name} — ${tie.tags.join(', ')}`);
 }

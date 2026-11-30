@@ -1,21 +1,24 @@
-// After a rename (./rename.js), the meter side follows in the same step: the person's entry takes the new name, and the ties other entries keep under the old
-// name's key move to the new one, so a later `~ tie … with: <new name>` adds to and takes from the same tie. Where a namesake still has the old name, ties stay.
-import { NPC_DOMAIN, isObject, npcKey } from '../npc-meters-config.js';
-import { readTies, tiesText } from '../../notes/npc-notes-ties.js';
+// After a rename (./rename.js), what else holds the old name follows in the same step: the person's meter entry takes the new name, and a scene that lists them
+// under another of their names lists the new one, once. Ties other entries keep under an old name are left as stored: they are read as the same person's
+// (../../domain/ties.js), so a deleted rename reply loses none.
+import { labelKey } from '../../dossier/cast-dossier-parts/shared-text.js';
+import { NPC_DOMAIN, isObject } from '../npc-meters-config.js';
 
-/** `key`: the renamed person's id; `old`, `name`: what they were and are called. Writes the transaction's meter draft. */
-export function renameRecords(ctx, { key, name, old }) {
+const namesOf = record => [record?.name, ...(Array.isArray(record?.aliases) ? record.aliases : [])].map(labelKey).filter(Boolean);
+
+// The scene's entries that are this person's: a name of theirs that no one else goes by. Replaced through the scene's own command, in the reply's step.
+function renameInScene(ctx, { key, name, dossier }) {
+    try {
+        const others = new Set(Object.entries(ctx.read('people')?.npcs ?? {}).filter(([id]) => id !== key).flatMap(([, record]) => namesOf(record)));
+        const mine = new Set(namesOf(dossier).filter(label => !others.has(label)));
+        const listed = (ctx.query('scene.present', {}) ?? []).filter(entry => mine.has(labelKey(entry)));
+        if (listed.length) ctx.call('scene.present', { remove: listed, add: [name] });
+    } catch { /* no scene to write: the rename stands */ }
+}
+
+/** `key`: the person's id and meter entry; `name`: their new name; `dossier`: their record as it was before the rename. */
+export function renameRecords(ctx, { key, name, dossier }) {
     const bonds = ctx.draft(NPC_DOMAIN).npcs;
-    if (isObject(bonds?.[key])) bonds[key].name = name;
-    const from = npcKey(old);
-    const to = npcKey(name);
-    const kept = ctx.read('people')?.npcs?.[key]?.aliases;
-    if (!from || !to || from === to || !(Array.isArray(kept) ? kept : []).some(alias => npcKey(alias) === from)) return;
-    for (const [id, record] of Object.entries(isObject(bonds) ? bonds : {})) {
-        const ties = id === key ? null : readTies(record?.ties);
-        if (!ties?.[from]) continue;
-        const tags = [...new Set([...(ties[to] ?? []), ...ties[from]])];
-        const { [from]: _moved, [to]: _had, ...rest } = ties;
-        record.ties = tiesText({ ...rest, [to]: tags });
-    }
+    if (isObject(bonds[key])) bonds[key].name = name;
+    renameInScene(ctx, { key, name, dossier });
 }

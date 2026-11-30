@@ -43,7 +43,9 @@ export function selectDrawer(answers = {}, opts = {}) {
     const name = text(entry?.name);
     if (!name) continue;
     const found = cast.find(row => row?.name === name);
-    const said = chatter.find(row => row?.name === name);
+    // A thought is found under any of the person's names (a story rename keeps the old one as another name), their shown name first.
+    const said = chatter.find(row => row?.name === name)
+      ?? chatter.find(row => list(entry?.aliases).some(alias => text(alias) && text(row?.name).toLowerCase() === text(alias).toLowerCase()));
     rows.push({
       personId: text(entry?.id) || text(found?.key) || name,
       name,

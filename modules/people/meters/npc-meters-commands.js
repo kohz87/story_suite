@@ -15,6 +15,7 @@ import { mergeRefreshTastes } from '../notes/npc-notes-tastes.js';
 import { noted, noteWord } from './npc-lines-parts/noted.js';
 import { runKind, noteLine, noteRule, markNote, isNoteKind, noteField, driveScale, seedNotes, lookStamp, readLookStamp, CAUGHT_TIER, CAUGHT_DROP } from '../notes/npc-notes-kinds.js';
 import { applyEvents, applyWord, moodFromWord, moodNumbers, restMood, restingMood } from './npc-mood.js';
+import { tieKeysOf } from '../domain/ties.js';
 import { CAST_QUERY, observeCast, meterValue, sentence, asStored, writeMood } from './npc-meters-slice.js';
 import { seedCastBond } from './npc-meters-parts/cast-bond.js';
 import { ownersOf } from './npc-meters-parts/owners.js';
@@ -52,7 +53,8 @@ export function createNpcCommands({
         const cues = [];
         const notes = { run: change => changes.push(...change.changes), flag: (text, cue) => (cue ? (problems.push(text), cues.push(cue)) : cues.push(text)) };
         const rule = noteRule(line.kind, ctx, who.key, reply, labels);
-        const out = runKind(line.kind, current, noteLine(line.kind, labels, { current, r: reply, day }), { name: who.name, day, r: reply, userText: ctx.chat?.lastUser ?? '', tier: CAUGHT_TIER, drop: CAUGHT_DROP, notes, tasteRule: rule, knowRule: rule });
+        const sameAs = ctx.carrier?.rules?.includes('npcRename') === true ? other => tieKeysOf(ctx.read('people')?.npcs, other) : undefined;
+        const out = runKind(line.kind, current, noteLine(line.kind, labels, { current, r: reply, day }), { sameAs, name: who.name, day, r: reply, userText: ctx.chat?.lastUser ?? '', tier: CAUGHT_TIER, drop: CAUGHT_DROP, notes, tasteRule: rule, knowRule: rule });
         // A refused know line is a Problem on that line (each line is its own command, so the reply's other know lines are kept); the leaf stays as it was, and someone with no record yet is refused as before.
         if (out.problem && line.kind === 'know' && isObject(slice.npcs) && Object.hasOwn(slice.npcs, who.key)) return run(ctx, { label, changes: [], problems: [`Know line not used: ${out.problem}.`], limit: false, reply: null, allowEmpty: true });
         if (out.problem) ctx.fail('REFUSED', out.problem);

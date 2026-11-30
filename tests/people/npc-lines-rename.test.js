@@ -92,7 +92,7 @@ test('a name that is already one of her other names becomes the name; with aka o
     same(s, 'replay equals live');
 });
 
-test('another person\'s tie to the old name moves to the new one, so it can be added to and taken away by the new name', async () => {
+test('another person\'s tie to the old name is hers under the new one too, so it can be added to and taken away by the new name', async () => {
     const s = await make();
     await s.say([`~ tie Oren | with: ${OLD} | tag: +friend`]);
     await s.say([line()]);

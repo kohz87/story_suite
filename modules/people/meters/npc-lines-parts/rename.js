@@ -33,5 +33,8 @@ export function renameField(fields, { key, people, players = [], aka = '' }) {
     const next = renamedNames(own, text, { key, people }).aliases.map(labelKey);
     const more = labelKey(aka) && labelKey(aka) !== asked && !next.includes(labelKey(aka)) ? 1 : 0;
     if (next.length + more > ALIASES_MAX) return no(`they have ${ALIASES_MAX} other names already, so the old name could not be kept`);
+    // A locked list of other names is not written: the rename goes through only when the old name is already kept there as the list stands.
+    const locked = (Array.isArray(own?.manualProfileFields) ? own.manualProfileFields : []).includes('aliases');
+    if (locked && JSON.stringify(renamedNames(own, text, { key, people }).aliases) !== JSON.stringify(aliasesOf(own))) return { set: {}, problems: ['name is locked by you; not changed.'] };
     return { set: { name: text }, problems: [] };
 }

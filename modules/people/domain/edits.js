@@ -91,6 +91,9 @@ export function peopleEdits(domain) {
                         else delete record.relationshipSummarySource;
                     }
                 }
+                // (a rename always makes the stamps container: the Party tab tells a story rename by its `name` stamp; a replay without this reply makes the
+                // object again under a later reply's own stamp, replay rule i)
+                if (names.includes('name') && !isObject(record.fieldChangeMessages)) record.fieldChangeMessages = {};
                 if (ctx.carrier?.rules?.includes('ageAnchor')) anchorLineAge(record, names, (query, args) => ctx.query?.(query, args));
                 stampChanged(ctx, { domain, id: payload.id, record, before }, names.includes('name') ? [...names, 'aliases'] : names);   // (the dossier's last change is this reply)
                 return { summary: `${nameOf(record)}: ${names.join(', ')}.`, data: { id: payload.id, fields: names }, narrate: false };

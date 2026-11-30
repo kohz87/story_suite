@@ -2,9 +2,9 @@
 // index of the reply the change is stored on (the capture's carrier, else the reply the command's changes go on). A scan's merge stamps these already;
 // without this a line's goal, mood or memory left the dossier's last change on an older reply until a Refresh (owner, 21 Nov). Replay applies the same ops;
 // they are marked inside the stamps (ctx.ifThere): when the reply that made the stamps container was deleted, a later reply's stamp is passed over
-// and the rest of its changes still apply (a stamp is display only). A line never makes the container (NPC State's merge does, with a scan's first change,
-// and a `+ npc` stub makes the person with an empty one, ../meters/npc-lines-parts/derived.js stubRecord, so it lives and dies with them): a later scan's own
-// stamps are plain changes inside it, which a middle delete of the line's reply would otherwise leave with nowhere to go.
+// and the rest of its changes still apply (a stamp is display only). A stamp never makes the container. NPC State's merge does, with a scan's first change;
+// a `+ npc` stub makes the person with an empty one (../meters/npc-lines-parts/derived.js stubRecord); and a rename's write does (./edits.js: after a delete
+// of that reply, a later scan's plain stamp makes the object again, replay rule i).
 // Stamped: the tracked fields and the ones only a line stamps (gender, level, abilities, keepsakes, aliases, knows: DOSSFIX2 N2), each line label under the
 // record key it writes (learns → abilities, keepsake → keepsakes, aka → aliases). `people.stamp` stamps what a line wrote elsewhere (a `~ know` line's `knows`).
 import { CHANGE_TRACKED_FIELDS } from '../fields/registry.js';
