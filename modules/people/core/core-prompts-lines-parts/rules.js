@@ -2,7 +2,7 @@
    The approved NSD4 (goal and status), NSD5 (where, never presence) and NSD9 (what is not written; look, gender, age, birthday) texts;
    The approved NSD8 (memories come from the lines; ~ memory only for a moment no line covers) text;
    The approved NSD6 (a new person is a one-line stub) and NSD7 (changed fields only; the identity sentence kept) texts.
-   The approved NSD13 (death is a line) text. The aka sentence (SOAKPEOPLE F3, the lead's wording, recorded in NSD-WORDING.md) follows it.
+   The approved NSD13 (death is a line) text. The aka sentence (SOAKPEOPLE F3, the lead's wording, recorded in NSD-WORDING.md) follows it; its rename sentence (`name:`, owner-approved 30 Nov) closes that paragraph.
    The Level sentence follows NSD9 while the RPG is on (`levelOn`); the abilities and keepsakes sentence (pack format 4, N3) follows it, always.
    `moodWord` (default off, A/B-gated) adds the held NSD3 mood text; the memory: sentence (owner-approved 21 Nov) follows it, always. The owner-approved `toward:` sentence (who the reader is to a person, 26 Nov, recorded in NSD-WORDING.md) closes the rules.
    The relationships paragraph (NSD2) is not here: see src/npc-meters-prompt-parts/lines-text.js. */
@@ -16,7 +16,7 @@ const MEMORIES = 'Memories: the words of a line you write (why:, a lie, a milest
 const DEATH = 'Death: when the story shows that a named person died (not "almost", not a rumour, not a wound), write ~ npc Name | died | how: one sentence. This is final: never write that person as alive, present or speaking afterwards. Never write died for someone whose death you are unsure of.';
 const LEVEL = 'level: write it only when the story states a person\'s level outright, as a number (e.g. ~ npc Mira | level: 5); code keeps it and a line never lowers it.';
 const STORY_FACTS = 'abilities and keepsakes: when this reply shows a named person learn something new, write ~ npc Name | learns: <ability> — <one line> (e.g. ~ npc Mira | learns: Shield wall — drilled with the guard). When this reply shows them gain or lose something they keep, write ~ npc Name | keepsake: + <name> — <one line> or ~ npc Name | keepsake: - <name>. Write one only when it happens in this reply; code ignores one the person already has.';
-const AKA = 'Other names: when the story calls a listed person by another name (a nickname, a title they go by), write ~ npc Name | aka: the other name, once; after that either name finds them.';
+const AKA = 'Other names: when the story calls a listed person by another name (a nickname, a title they go by), write ~ npc Name | aka: the other name, once; after that either name finds them. When a person takes or is given a new name to go by (named, renamed, a true name revealed), write ~ npc Old name | name: New name once instead: the new name becomes their name and the old one stays as another name.';
 // (owner-approved 20 Nov, MOOD: moods were set once at creation and never updated; sent on every one-pass reply after GOAL_STATUS)
 const MOOD_WORD = 'mood is one plain word for how someone feels now (~ npc Pella Breck | mood: alarmed). Write it when it changed in this reply, for someone who appears in it. Never restate an unchanged mood and never write numbers.';
 // (owner-approved 21 Nov, DOSSFRESH: a person with no meter line remembered nothing from the replies until a Refresh; sent on every one-pass reply after the mood sentence)

@@ -128,4 +128,6 @@ export const RULE_LINES = Object.freeze({
     // People a record names as twins of each other share one birthday, day, month and year (NPC State twins/share.js): in the reply's own step after its
     // lines, and on what NPC State writes for the reply. Static per chat: only a reply's first live capture is marked, so an older reply stores what it did.
     twinBirthdays: () => false,
+    // `~ npc Old name | name: New name` renames a person; the old name stays as another name (NPC State meters/npc-lines-parts/rename.js). A reply with no mark keeps the label unused, as an unknown one.
+    npcRename: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'name'),
 });

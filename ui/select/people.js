@@ -15,11 +15,12 @@ const labelsOf = row => [row.name, ...(Array.isArray(row.aliases) ? row.aliases 
 
 const metersOf = found => Object.fromEntries(AXES.map(axis => [axis, Number.isFinite(Number(found?.[axis])) ? Number(found[axis]) : 0]));
 
+// In the party by the name or another of their names (a renamed companion's Character block keeps the old one).
 function cardOf(row, partyKeys) {
   return {
     personId: row.id, name: row.name, portrait: row.portrait ?? null, role: row.role ?? null,
     aliases: (Array.isArray(row.aliases) ? row.aliases : []).filter(alias => typeof alias === 'string' && alias.trim()),
-    followed: row.followed === true, inParty: partyKeys.has(keyOf(row.name)),
+    followed: row.followed === true, inParty: labelsOf(row).some(label => partyKeys.has(label)),
     mood: row.mood ?? null, meters: metersOf(row.meters), where: cut(row.location ?? null, WHERE_MAX),
   };
 }

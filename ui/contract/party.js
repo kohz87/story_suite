@@ -71,6 +71,8 @@ const MEMBER = {
   skillForm: { $optional: { $nullable: { slots: T.NUMBER, types: [T.STRING], nameMax: T.NUMBER, aboutMax: T.NUMBER, costMax: T.NUMBER } } },
   slots: [SLOT],
   skills: [SKILL],
+  // The name shown instead of `name` for a companion a story line renamed (commands keep `name`).
+  shownName: { $optional: T.STRING },
   // A companion's keepsakes from their NPC State profile: a read-only list, never gear.
   keepsakes: { $optional: [{ name: T.STRING, note: T.STRING }] },
   // A companion's own load against their own limit, while they hold things or a bag of their own.

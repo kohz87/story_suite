@@ -9,6 +9,8 @@ import { storedLevel } from '../core/core-record-parts/stored-level.js';
 import { DURABLE_PROFILE_LIMITS } from '../core/core-relationship-model-parts/profile-defaults.js';
 import { stampChanged } from './change-stamp.js';
 import { anchorLineAge } from './age-anchor.js';
+import { inferNpcIdentityKind } from '../core/core-identity.js';
+import { renamedNames } from '../meters/npc-lines-parts/rename.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -27,7 +29,7 @@ const edited = (summary, data) => ({ summary, data: { ...data, edit: true }, nar
 
 // people.fields { id, fields }: the dossier fields a story change line states (NPC State's `~ npc` labels); only a module's own command may send it, and only
 // these fields, as short text (null removes one). It is a story change, not a reader edit: the reply card does not list it as one.
-const LINE_FIELDS = new Set(['goal', 'status', 'location', 'appearance', 'gender', 'age', 'birthday', 'level', 'learns', 'keepsake', 'aka', 'mood', 'relationshipSummary']);
+const LINE_FIELDS = new Set(['goal', 'status', 'location', 'appearance', 'gender', 'age', 'birthday', 'level', 'learns', 'keepsake', 'aka', 'mood', 'relationshipSummary', 'name']);
 const ALIASES_MAX = 8;   // (npc-lines-parts/aka.js has already refused a name that is someone else's)
 const LINE_TEXT_MAX = 300;
 // (who the reader is to them keeps the dossier's own longer limit; counted in characters, as npc-lines-parts/toward.js clips it)
@@ -68,10 +70,15 @@ export function peopleEdits(domain) {
                 if (typeof ctx.caller !== 'string' || !ctx.caller || ctx.caller.startsWith('event:')) return ctx.fail('REFUSED', 'Only a module\'s own command may write a person\'s story fields.');
                 const fields = payload?.fields;
                 const names = isObject(fields) ? Object.keys(fields) : [];
-                if (!names.length || names.some(name => !LINE_FIELDS.has(name) || !(fields[name] === null || (typeof fields[name] === 'string' && fits(name, fields[name]))))) return ctx.fail('INVALID', 'people.fields takes { id, fields } of goal, status, location, mood, appearance, gender, age, birthday, level, learns, keepsake, aka or relationshipSummary as short text (or null).');
+                if (!names.length || names.some(name => !LINE_FIELDS.has(name) || !(fields[name] === null || (typeof fields[name] === 'string' && fits(name, fields[name]))))) return ctx.fail('INVALID', 'people.fields takes { id, fields } of goal, status, location, mood, appearance, gender, age, birthday, level, learns, keepsake, aka, relationshipSummary or name as short text (or null).');
                 const record = recordOf(ctx, domain, payload.id);
                 const before = clone(record);
-                for (const name of names) {
+                // `name` renames (npc-lines-parts/rename.js has refused a bad one); last, so an `aka` of the same write is among the other names it keeps.
+                for (const name of [...names].sort((a, b) => (a === 'name') - (b === 'name'))) {
+                    if (name === 'name') {
+                        if (fields.name) Object.assign(record, renamedNames(record, fields.name, { key: payload.id, people: ctx.read(domain).npcs }), { identityKind: inferNpcIdentityKind(fields.name) });
+                        continue;
+                    }
                     if (name === 'level') { if (/^\d+$/.test(fields.level ?? '')) writeLevel(record, fields.level); continue; }
                     if (name === 'learns') { if (fields.learns) writeList(record, 'abilities', BUILT_IN_LIMITS.abilities, [fields.learns]); continue; }
                     if (name === 'keepsake') { if (fields.keepsake) writeKeepsake(record, fields.keepsake); continue; }
@@ -85,7 +92,7 @@ export function peopleEdits(domain) {
                     }
                 }
                 if (ctx.carrier?.rules?.includes('ageAnchor')) anchorLineAge(record, names, (query, args) => ctx.query?.(query, args));
-                stampChanged(ctx, { domain, id: payload.id, record, before }, names);   // (the dossier's last change is this reply)
+                stampChanged(ctx, { domain, id: payload.id, record, before }, names.includes('name') ? [...names, 'aliases'] : names);   // (the dossier's last change is this reply)
                 return { summary: `${nameOf(record)}: ${names.join(', ')}.`, data: { id: payload.id, fields: names }, narrate: false };
             },
         },

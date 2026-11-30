@@ -24,7 +24,7 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'npcRename'];
 const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
 // An old chat's greeting that holds a start line: the earlier build sent it, this one hides it. Both builds' sends are compared without it.

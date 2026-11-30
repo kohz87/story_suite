@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: when the story names or renames someone, their dossier now takes the new name. The old name still finds them, and everything else about them stays.
 - Bag: with Gear on, Edit can now turn an item the story gave from goods into gear and back. It becomes Common with no bonus; gear made goods loses slot and bonus. Pack items keep their kind.
 - NPC State: fixed a case where, after you deleted an earlier reply, feelings stopped changing and new people stopped being saved for the rest of that chat.
 - NPC State: deleting the reply where someone was first met no longer drops their later goals, memories and feelings. A world pack person gets their pack profile back when a later reply brings them in.

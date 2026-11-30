@@ -1,4 +1,4 @@
-// Applies the dossier labels of a `~ npc` line to the person: goal, status and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js)
+// Applies the dossier labels of a `~ npc` line to the person: goal, status and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js)
 // as one `people.fields` write on the people domain, and mood (one word → the fixed list's V/A/D numbers) on the meter record. Each refusal is a problem;
 // the line's other labels still apply.
 import { NPC_DOMAIN, clean, isInt, isReplyId, readLeaf } from '../npc-meters-config.js';
@@ -13,6 +13,8 @@ import { guardFields } from './guard.js';
 import { noted, fieldWords } from './noted.js';
 import { akaField } from './aka.js';
 import { towardField } from './toward.js';
+import { renameField } from './rename.js';
+import { renameRecords } from './rename-records.js';
 
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
 const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
@@ -33,13 +35,14 @@ function liveOf(name, raw, { clearable, here }) {
 
 // The receipt's words for a Level, an ability or a keepsake a line stored, with its value (SFF4 #9): "keepsake Guild licence added", "learns Snare craft", "Level 12".
 // Any other field is only named (F2, ./noted.js: "place, goal stored").
-const VALUED = new Set(['level', 'learns', 'keepsake']);
+const VALUED = new Set(['level', 'learns', 'keepsake', 'name']);
 const nameOf = text => String(text ?? '').replace(/^[+-]\s*/, '').split(' — ')[0].trim();
 function valuedWords(set) {
     const words = [];
     for (const [field, value] of Object.entries(set)) {
         if (field === 'level') words.push(`Level ${value}`);
         else if (field === 'learns') words.push(`learns ${nameOf(value)}`);
+        else if (field === 'name') words.push(`now called ${value}`);
         else if (field === 'keepsake') words.push(`keepsake ${nameOf(value)} ${String(value).startsWith('-') ? 'removed' : 'added'}`);
     }
     return words;
@@ -71,7 +74,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     }
     const aged = ctx.carrier?.rules?.includes('ageAnchor') === true;
     const storyCalendar = aged && fields.birthday !== undefined ? storyCalendarOf(ctx) : null;
-    for (const part of [lookField(fields), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields)]) { Object.assign(set, part.set); problems.push(...part.problems); }
+    for (const part of [lookField(fields), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields), renameField(fields, { key, people: ctx.read('people')?.npcs, players: world.players, aka: fields.aka })]) { Object.assign(set, part.set); problems.push(...part.problems); }
     const guarded = guardFields(set, dossier, name);
     problems.push(...guarded.problems);
     for (const key of Object.keys(set)) { if (key in guarded.set) set[key] = guarded.set[key]; else delete set[key]; }
@@ -94,18 +97,21 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         }
     }
     if (Object.keys(set).length && !dossier) problems.push(`${name} has no dossier yet; ${Object.keys(set).join(', ')} not stored.`);
-    else if (Object.keys(set).length) { ctx.call('people.fields', { id: key, fields: set }); wrote = true; stored.push(...Object.keys(set)); }
+    else if (Object.keys(set).length) {
+        ctx.call('people.fields', { id: key, fields: set }); wrote = true; stored.push(...Object.keys(set));
+        if (set.name) renameRecords(ctx, { key, name: set.name, old: dossier.name });
+    }
     return { problems, wrote, stored, set: dossier ? set : {} };
 }
 
 /** The line's dossier labels applied after its meters (`out`: the meters' receipt); their problems join the card's and the receipt's. */
-export function labelFields(ctx, out, fields, { at, reply, clockMinutes, timeMinutes, clockDay, startDate, moodOn, note, lines = false }) {
+export function labelFields(ctx, out, fields, { at, reply, clockMinutes, timeMinutes, clockDay, startDate, moodOn, note, lines = false, players = () => [] }) {
     const key = out.data.key;
     const here = ctx.query?.('scene.present', {});
     // Only this reply's own scene decides who is here (no fallback to NPC State's live flags: a Re-read or swipe must decide the same way).
     const present = new Set((Array.isArray(here) ? here : []).map(item => labelKey(typeof item === 'string' ? item : item?.name)).filter(Boolean));
     const minutes = clockMinutes(at) ?? timeMinutes(ctx);
-    const world = { present, at, reply, minutes, moodOn, date: clockDay(at) === null ? '' : startDate(at) };
+    const world = { present, at, reply, minutes, moodOn, players: fields.name === undefined ? [] : players(), date: clockDay(at) === null ? '' : startDate(at) };
     const slice = ctx.draft(NPC_DOMAIN);
     const done = applyLive(ctx, { key, name: out.data.name, record: slice.npcs[key], fields, dossier: ctx.read('people')?.npcs?.[key] ?? null, world, lines });
     const told = toldOf(out, done);

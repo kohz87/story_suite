@@ -32,7 +32,7 @@ export function normalizeFieldChangeDays(value) {
 
 // The fields only a story line stamps (DOSSFIX2 N2: domain/change-stamp.js): a reply index in fieldChangeMessages, so the dossier's last change moves, and
 // no turn count or story day (fieldChanges and fieldChangeDays, which Refresh reads, stay as they were).
-export const LINE_STAMPED_FIELDS = Object.freeze(['gender', 'level', 'abilities', 'keepsakes', 'aliases', 'knows']);
+export const LINE_STAMPED_FIELDS = Object.freeze(['gender', 'level', 'abilities', 'keepsakes', 'aliases', 'knows', 'name']);
 
 // Display-only counterpart of fieldChanges (1.2.3): the chat message index of the reply a change
 // was recorded at, the numbering Story Block shows as "reply #N". fieldChanges keeps Delta's own

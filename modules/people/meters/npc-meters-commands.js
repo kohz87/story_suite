@@ -73,7 +73,7 @@ export function createNpcCommands({
         const settings = normalized(ctx.settings(), ctx);
         const defs = defsFrom(settings);
         const byLabel = new Map(defs.flatMap(def => [[def.id, def], [slug(def.label), def]]));
-        const read = readLabels(line.labels, { byLabel, defs, gateOn: featureOn(FEATURE_GATE, ctx), levelOn: line.linesOn === true && call(hooks.levelOn, false) === true, linesOn: line.linesOn === true, towardOn: line.linesOn === true && ctx.carrier?.rules?.includes('npcToward') === true });
+        const read = readLabels(line.labels, { byLabel, defs, gateOn: featureOn(FEATURE_GATE, ctx), levelOn: line.linesOn === true && call(hooks.levelOn, false) === true, linesOn: line.linesOn === true, towardOn: line.linesOn === true && ctx.carrier?.rules?.includes('npcToward') === true, renameOn: line.linesOn === true && ctx.carrier?.rules?.includes('npcRename') === true });
         const { problems, tier, via, reason, disposition, fields } = read;
         const changes = [...read.changes, ...wordChanges(read.words, tier, tierCaps())];
         // F44 (lines mode): a person who has died feels nothing new; a line of feelings alone is refused, one with dossier labels keeps them (guard.js decides those).
@@ -90,7 +90,7 @@ export function createNpcCommands({
         const known = Boolean(who && (Object.hasOwn(ctx.read(NPC_DOMAIN)?.npcs ?? {}, who.key) || ctx.read('people')?.npcs?.[who.key]));
         if (labelled && !changes.length && !known && line.op !== '+') problems.push(`${clean(line.name, 40)} has no record yet; ${[...Object.keys(fields), ...(read.memory ? ['memory'] : [])].join(', ')} not stored.`);
         const out = run(ctx, { label: line.personId ?? line.name, changes, problems, limit: true, reply, at, disposition, via, allowEmpty: line.op === '+' || (labelled && known), impact: tierCaps() ? { tier, caps: tierCaps() } : null, story: true, reason, key: line.stubKey });
-        return labelled ? labelFields(ctx, out, fields, { at, reply, clockMinutes, timeMinutes, clockDay, startDate: day => call(hooks.startDate, '', day), moodOn: featureOn(FEATURE_MOOD_PULL, ctx), note, lines: line.linesOn === true }) : out;
+        return labelled ? labelFields(ctx, out, fields, { at, reply, clockMinutes, timeMinutes, clockDay, startDate: day => call(hooks.startDate, '', day), moodOn: featureOn(FEATURE_MOOD_PULL, ctx), note, lines: line.linesOn === true, players: () => call(hooks.playerNames, []) }) : out;
     }
 
     // ---- commands (cause ui from Delta itself; capture is the story's) ----

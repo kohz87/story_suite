@@ -208,12 +208,13 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
   if (!isRecord(dossier)) return null;
   const key = keyOf(dossier.name);
   const away = (isRecord(awayView) && Array.isArray(awayView.people) ? awayView.people : []).find(row => isRecord(row) && keyOf(row.name) === key);
+  const keys = new Set([key, ...(Array.isArray(dossier.aliases) ? dossier.aliases.map(keyOf) : [])].filter(Boolean));   // (a renamed companion's Character block keeps the old name)
   const dead = dossier.lifeState === 'deceased';
   const presumed = dead && dossier.lifeStateCertainty === 'inferred';
   const gender = text(dossier.gender)?.toLocaleLowerCase();
   const genderUnknown = gender !== 'male' && gender !== 'female';
   const isHere = isHereIn(dossier, place, present);   // (the one rule, ./people.js)
-  const inParty = (Array.isArray(party) ? party : []).some(row => isRecord(row) && keyOf(row.name) === key);
+  const inParty = (Array.isArray(party) ? party : []).some(row => isRecord(row) && keys.has(keyOf(row.name)));
   const listed = (Array.isArray(people) ? people : []).find(row => isRecord(row) && row.id === dossier.id);
   return {
     id: text(dossier.id) ?? key,

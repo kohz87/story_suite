@@ -15,7 +15,7 @@ const CARRIER = { mount: item => (item.pace ? `${item.pace} km/day` : ''), bag: 
 export function portraitEl(member, className) {
   const src = member.portrait;
   const style = isSafePortraitUrl(src) ? { 'background-image': `url("${src}")` } : null;
-  return h('span', { class: className, style, dataset: { portrait: src ?? null }, 'aria-hidden': 'true' }, style ? null : member.name.slice(0, 1));
+  return h('span', { class: className, style, dataset: { portrait: src ?? null }, 'aria-hidden': 'true' }, style ? null : (member.shownName ?? member.name).slice(0, 1));
 }
 
 function slotButton(member, key, ctx) {
