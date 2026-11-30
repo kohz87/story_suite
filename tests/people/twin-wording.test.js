@@ -67,7 +67,7 @@ test('"twin blades", "the Twin" as a title or a place, and a twin NPC State does
 
 test('a denial, a question, a rumour or half a sentence links nobody', () => {
     linksNobody(['Zed and Ana are not twins.', 'Are Zed and Ana twins?', 'Zed and Ana are twins?', 'Everyone says Zed and Ana are twins.', 'If Zed and Ana are twins.', 'Zed and Ana are twins, or so he claims.',
-        "Ana's twin Zed's wife.", "Married to Bren, Ana's twin brother.", 'Mother of twins Zed and Ana.', "Ana's twin Zed Marsh.", "Ana's twin and Zed left.", "Ana's twin brother."], background => withZed({ background }));
+        "Ana's twin Zed's wife.", "Married to Bren, Ana's twin brother.", 'Mother of twins Zed and Ana.', "Ana's twin Zed Marsh.", "Ana's twin, Zed learned, had fled.", "Ana's twin and Zed left.", "Ana's twin brother."], background => withZed({ background }));
 });
 
 test('two partners, a shared name, or a first name two people have: nobody', () => {
@@ -78,9 +78,35 @@ test('two partners, a shared name, or a first name two people have: nobody', () 
 test('the positive forms: a tie, a role, "X and Y are twins", "X\'s twin Y", "Y, X\'s twin sister" and a field "twin of X"', () => {
     links(['twin', 'twin sister', 'twin brother', 'her twin', 'his twin brother', 'older twin brother', 'identical twin', 'twin; rival', 'twin (estranged)', 'twin, older by minutes'], tie, [0, 1]);
     links(['Twin sister of Ana', "Ana's twin", "Ana's twin sister", "Blacksmith; Ana's twin brother", "Blacksmith, Ana's twin brother", 'The twin of Ana', "Ana's twin, who runs the forge",
-        "Ana's Twin Brother", "Widow of Bren; Ana's twin", "Bren's wife, Ana's twin", 'twin of Ana', 'Zed and Ana are twins'], role => withZed({ role }), [0, 2]);
+        "Ana's Twin Brother", "Widow of Bren; Ana's twin", 'twin of Ana', 'Zed and Ana are twins'], role => withZed({ role }), [0, 2]);
     links(['Zed and Ana are twins.', 'Grew up inland. Ana and Zed are identical twins.', "Ana's twin Zed.", "Ana's twin Zed runs the forge.", "Zed, Ana's twin sister.", "Ana's twin sister, Zed."], background => withZed({ background }), [0, 2]);
     assert.deepEqual(namedTwins([person('Ana'), person('Bea', { keyRelationships: ['twin of Ana'] })]), [[0, 1]], 'a field "twin of X" on Y');
     assert.deepEqual(namedTwins([person('May'), person('June', { background: 'May and June are twins.' })]), [[0, 1]], 'a name that is also a hedge word');
     assert.deepEqual(namedTwins([person('Ana Vell'), person('Zed', { role: 'Twin brother of Ana' })]), [[0, 1]], 'one person with that first name');
+});
+
+test('REV-DROP9C-A 1: a relative of a twin described by a lower-case noun or a held name with a tail links nobody, as a role and as an unlabelled entry', () => {
+    const roles = ["Married to the smith, Ana's twin", "Wife of the baker, Ana's twin brother", "Widow of the old captain — Ana's twin", "Husband to the innkeeper, Ana's twin",
+        "Betrothed to a fisherman, Ana's twin", 'Mother of a daughter, the twin of Ana', "Guardian to an orphan, Ana's twin sister", "Cares for a sick man, Ana's twin brother",
+        "Wife of Bren the smith, Ana's twin", "Wife of Bren (the smith), Ana's twin", "Wife of Bren Vell the younger, Ana's twin", "Married to Bren of the north, Ana's twin",
+        "Daughter-in-law to the miller; wife to his heir, the twin of Ana", "Bren's wife, Ana's twin",
+        // (the same class: an earlier clause further back, no preposition, a possessive)
+        "Wife of the baker, a quiet woman, Ana's twin", "Serves the lord, Ana's twin brother", "Looks after a sick man, Ana's twin", "The smith's widow, Ana's twin", "Nurse, Ana's twin",
+        "Loves a sailor — Ana's twin", "Employed by old tom, Ana's twin"];
+    linksNobody(roles, role => withZed({ role }));
+    linksNobody(["married to the smith, Ana's twin", "nurse to a sick man, twin of Ana"], entry => withZed({ keyRelationships: [entry] }));
+});
+
+test('REV-DROP9C-A 2: a hedge, a bare name or "is ..." in a later clause links nobody', () => {
+    const roles = ["Ana's twin — or so she says", "Ana's twin, in appearance only", "Ana's twin, by reputation", "Ana's twin, adopted", "Ana's twin, in spirit", "Ana's twin, so the songs say",
+        "Ana's twin, they say", "Ana's twin, by oath", "Ana's twin, sworn", "Ana's twin, a smith, or so he said", "Ana's twin, Corin", "Ana's twin, Corin Vell", "Ana's twin, is his master", "Ana's twin, the smith, is his master"];
+    linksNobody(roles, role => withZed({ role }));
+    linksNobody(["Serves Ana; Ana's twin, Corin, is his master"], role => withZed({ role }));
+    // With Corin held, the words say Corin is the twin, and nothing links Zed.
+    assert.deepEqual(namedTwins([person('Ana'), person('Corin'), person('Zed', { role: "Serves Ana; Ana's twin, Corin, is his master" })]), [[0, 1]]);
+});
+
+test('REV-DROP9C-B 3: a figurative or rumoured tail links nobody, nor does "twin / sister-in-law"', () => {
+    linksNobody(["Ana's twin, in spirit", "Ana's twin, so the songs say"], role => withZed({ role }));
+    linksNobody(['twin, they say', 'twin sister (by oath)', 'twin / sister-in-law', 'twin, sister in law', 'twin; sworn', 'twin, in spirit', 'twin sister (adoptive)'], tie);
 });

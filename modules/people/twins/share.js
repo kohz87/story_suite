@@ -1,7 +1,7 @@
 // The one birthday (day, month and year) named twins hold. A pack or stated date beats a made-up one, else the one stored first; a year from only a
 // look gives way. No age is written: it follows from the date. A share that would change an age the story gave a twin changes nothing.
 import { calendarFingerprint, deriveAgeFromBirthDate, getActiveCalendarConfig } from '../calendar/calendar.js';
-import { deriveBirthDateFromAge, normalizeBirthDate, normalizeNpcBirthday } from '../birthday/birthday.js';
+import { deriveBirthDateFromAge, deterministicBirthday, normalizeBirthDate, normalizeNpcBirthday } from '../birthday/birthday.js';
 import { namedTwins } from './pairs.js';
 
 const BIRTH_FIELDS = ['birthDate', 'birthDateSource', 'birthDatePrecision', 'birthDateYearSource', 'birthDateCalendarFingerprint', 'birthDateReason', 'birthDateSourceMessageId', 'birthDateDisplay', 'calendarAge'];
@@ -12,6 +12,12 @@ const sameDate = (a, b) => monthDay(a) === monthDay(b) && a.year === b.year && S
 const firmYear = record => record.birthDate.year !== null && record.birthDateYearSource !== 'apparent';
 const stated = record => record.birthDateSource === 'established';
 const lookOnly = record => record.birthDate.year !== null && !firmYear(record);
+// A year counted from an exact age. The normal age step puts it on the latest date that age allows, so a later one would contradict the age.
+const counted = record => record.birthDate.year !== null && record.birthDateYearSource === 'derived';
+const notLater = (date, than, config) => deriveAgeFromBirthDate(date, than, config) !== null;
+// A counted year on the person's own made-up day: how an age as of the world's start is kept (a pack's). That day is not the day the age was given,
+// so nothing says how far the date may move.
+const keptDay = (record, config) => counted(record) && record.birthDateSource === 'generated' && monthDay(record.birthDate) === monthDay(deterministicBirthday(record.id, config) ?? {});
 // Two birth dates less than a year apart (so one age counted on one day can belong to both).
 const withinAYear = (a, b, config) => deriveAgeFromBirthDate(a, b, config) === 0 || deriveAgeFromBirthDate(b, a, config) === 0;
 
@@ -21,7 +27,9 @@ function sharedDate(first, second, config) {
         const [a, b] = [first.birthDate, second.birthDate];
         if (monthDay(a) !== monthDay(b) || (a.year !== null && b.year !== null && !sameDate(a, b))) return null;
     }
-    const swap = stated(second) !== stated(first) ? stated(second) : lookOnly(first) && !lookOnly(second);
+    // Two counted years with no stated day between them: the earlier date.
+    const secondEarlier = () => counted(first) && counted(second) && !notLater(first.birthDate, second.birthDate, config);
+    const swap = stated(second) !== stated(first) ? stated(second) : (lookOnly(first) && !lookOnly(second)) || (!stated(first) && secondEarlier());
     const [lead, other] = swap ? [second, first] : [first, second];
     const from = [lead, other].find(firmYear) ?? [lead, other].find(record => record.birthDate.year !== null) ?? lead;
     let date = { ...lead.birthDate };
@@ -34,12 +42,15 @@ function sharedDate(first, second, config) {
 }
 
 // May `record` take `date` without an age the story gave them changing, on this reply's date (`today`, or null) or ever by a year or more?
+// A counted year never moves later; a kept day moves only to another kept day. With no date, a dated exact age waits for one.
 function keepsAge(record, date, other, today, config) {
     const age = exactAge(record);
     if (firmYear(record) && !(date.year !== null && withinAYear(record.birthDate, date, config))) return false;
+    if (counted(record) && !notLater(date, record.birthDate, config)) return false;
+    if (keptDay(record, config) && !(keptDay(other, config) && sameDate(date, other.birthDate))) return false;
     if (age === null || date.year === null) return true;
     if (today) return deriveAgeFromBirthDate(date, today, config) === age;
-    return firmYear(record) || exactAge(other) === age;
+    return record.birthDate.year === null && exactAge(other) === age;
 }
 
 // The two records with the shared date, only those that change.

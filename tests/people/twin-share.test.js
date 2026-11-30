@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNpcRecord, mergeScanResult, normalizeNpcRecord, refreshCalendarAges } from '../../modules/people/core/core.js';
 import { PACK_BIRTHDAY_REASON, anchorRecordedAge, applyNpcBirthdayUpdate, normalizeNpcBirthday } from '../../modules/people/birthday/birthday.js';
-import { setActiveCalendarConfig, setStoryClockSource } from '../../modules/people/calendar/calendar.js';
+import { deriveAgeFromBirthDate, getActiveCalendarConfig, setActiveCalendarConfig, setStoryClockSource } from '../../modules/people/calendar/calendar.js';
 import { anchorCastAge } from '../../modules/people/dossier/cast-dossier-parts/entry-age.js';
 import { twinBirthdays } from '../../modules/people/twins/share.js';
 import { shareTwinsInView, TWIN_MARK } from '../../modules/people/twins/reply.js';
@@ -151,14 +151,94 @@ test('two pack twins aged from the world\'s start, with made-up days, share one 
     }
 });
 
+// Twins whose ages the story gives on two days (19 on 611-08-16, 20 on 611-10-01), beside the same run with a plain brother.
+function givenApart(ids, role, order, tieFrom) {
+    const steps = [[[611, 8, 16], [[0, '19']]], [[611, 10, 1], [[0], [1, '20']]], ...[[612, 3, 2], [612, 8, 17], [612, 9, 1], [612, 10, 2], [613, 3, 2], [613, 8, 17], [614, 1, 5]].map(date => [date, [[0], [1]]])];
+    const names = ['Arin', 'Brin'];
+    const records = names.map((name, n) => normalizeNpcRecord({ ...createNpcRecord(name, []), id: ids[n] }));
+    let state = { npcs: order === 'AB' ? records : [records[1], records[0]], candidates: [], turn: 0 };
+    return steps.map(([date, rows], turn) => {
+        if (turn === tieFrom) state.npcs = state.npcs.map(npc => (npc.name === 'Brin' ? { ...npc, role } : npc));
+        clockAt(...date);
+        state = mergeScanResult(state, { npcs: rows.map(([n, age]) => ({ id: ids[n], name: names[n], present: true, ...(age ? { age } : {}) })) }, { turn: turn + 1, maxNpcs: 20, archiveAfter: 50 }).state;
+        const view = { order: state.npcs.map(npc => npc.id), npcs: Object.fromEntries(state.npcs.map(npc => [npc.id, npc])) };
+        shareTwinsInView(view, [TWIN_MARK], clock(...date));
+        state.npcs = view.order.map(id => view.npcs[id]);
+        const by = names.map(name => state.npcs.find(npc => npc.name === name));
+        return { ages: by.map(npc => Number(npc.age) || null), dates: dates(by) };
+    });
+}
+
+test('REV-DROP9C-B 1: ages the story gave on different days: a stored age never falls below the plain-brother run, nor rises more than one above it', () => {
+    for (const order of ['AB', 'BA']) {
+        for (const tieFrom of [0, 2]) {
+            let shared = 0;
+            for (let n = 0; n < 30; n += 1) {
+                const ids = [`npc_a${n}`, `npc_c${(n * 7) % 30}`];
+                const twin = givenApart(ids, 'Twin brother of Arin', order, tieFrom);
+                const plain = givenApart(ids, 'Brother of Arin', order, tieFrom);
+                twin.forEach((row, step) => row.ages.forEach((age, who) => {
+                    const least = plain[step].ages[who];
+                    if (age !== null && least !== null) assert.ok(age >= least && age <= least + 1, `${order} ${tieFrom} ${ids} step ${step}: ${age}, plain ${least}`);
+                }));
+                if (twin.at(-1).dates[0] === twin.at(-1).dates[1]) shared += 1;
+            }
+            assert.equal(shared, 30, `${order} ${tieFrom}: they still share`);
+        }
+    }
+});
+
+// A pack twin aged 18 from the world's start: the year is counted for a made-up day, which is not the day the age was stated.
+const packAged = (name, extra = {}, today = at(611, 10, 1)) => anchorCastAge(normalizeNpcBirthday(person(name, { age: '18', ...extra })), { worldStart: at(611, 10, 1), today });
+
+test('a pack twin\'s kept day is never moved onto a twin\'s date counted another way: their age at the world\'s start stands', () => {
+    for (const today of [null, at(611, 10, 1), at(612, 3, 20)]) {
+        for (let n = 0; n < 40; n += 1) {
+            clockAt(611, 10, 1);
+            const bea = packAged(`Bea${n}`, { role: `Twin sister of Ana${n}` }, today);
+            const held = packAged(`Bea${n}`, {}, today);
+            clockAt(...(today ? [today.year, Number(today.month), today.day] : [611, 10, 1]));
+            for (const [month, day] of [['04', 10], ['09', 30], ['12', 2]]) {
+                const out = share([made(`Ana${n}`, month, day), bea], today);
+                assert.equal(deriveAgeFromBirthDate(out[1].birthDate, at(611, 10, 1), getActiveCalendarConfig()), 18, `${n} ${month}`);
+            }
+            // Stored first, the pack twin's date is the one the other takes.
+            const first = share([held, made(`Ana${n}`, '04', 10, { role: `Twin sister of Bea${n}` })], today);
+            assert.deepEqual([dates(first)[1], dates(first)[0]], [dates([bea])[0], dates([bea])[0]]);
+        }
+    }
+});
+
 test('REV-twins2 2: a live read never runs the pass; the pass gives the same dates at any later clock', () => {
     const records = [made('Ana', '04', 5), made('Bea', '09', 9, TWIN)];
     clockAt(611, 10, 1);
     assert.deepEqual(dates(refreshCalendarAges(structuredClone(records))), ['?-04-5', '?-09-9']);
     const dated = () => [anchorRecordedAge(person('Ana', { age: '19' }), undefined, at(611, 3, 1)), anchorRecordedAge(person('Bea', { ...TWIN, age: '19' }), undefined, at(611, 10, 1))];
     const first = dates(share(dated(), at(611, 10, 1)));
+    assert.equal(first[0], first[1]);
     clockAt(612, 2, 1);
-    assert.deepEqual(dates(share(dated(), null)), first, 'no date of its own in the result');
+    assert.deepEqual(dates(share(dated(), at(611, 10, 1))), first, 'only the reply\'s own date counts');
+});
+
+test('REV-DROP9C-B 2: with no story date, a twin with an exact age and a dated year is not moved; the pair shares on the first dated reply', () => {
+    clockAt(611, 10, 1);
+    const aged = (name, month, extra) => anchorRecordedAge(person(name, { age: '19', ...extra }), undefined, at(611, month, 1));
+    const two = [aged('Ana', 3), aged('Bea', 10, TWIN)];
+    const withAgeless = [made('Ana', '12', 2), aged('Bea', 10, TWIN)];
+    for (const records of [two, withAgeless, [two[1], { ...two[0], role: TWIN.role.replace('Ana', 'Bea') }]]) assert.deepEqual(twinBirthdays(records, { today: null }), {});
+    for (const records of [two, withAgeless]) {
+        const out = share(records, at(611, 10, 1));
+        assert.equal(dates(out)[0], dates(out)[1]);
+    }
+});
+
+test('two counted years: the earlier date is shared, in either stored order, and a counted year never moves to a later date', () => {
+    clockAt(611, 10, 1);
+    const early = anchorRecordedAge(person('Ana', { age: '19' }), undefined, at(611, 3, 1));
+    const late = anchorRecordedAge(person('Bea', { ...TWIN, age: '19' }), undefined, at(611, 10, 1));
+    for (const records of [[early, late], [late, early]]) assert.deepEqual(dates(share(records, at(611, 10, 1))), ['592-03-1', '592-03-1']);
+    // A full stated birthday after the other's counted one: that one's age said they were born by then.
+    assert.deepEqual(twinBirthdays([told('Ana', '12', 5, 592), late], { today: at(611, 12, 20) }), {});
 });
 
 test('a stated birthday for one twin is followed by the made-up one; two stated apart stay apart', () => {

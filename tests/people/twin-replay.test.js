@@ -161,7 +161,15 @@ test('NPC State\'s own write for a reply without the mark stores the tie and lea
 
 const ages = s => ['Lia', 'Mara'].map(name => s.person(name)?.age ?? '');
 
-test('a middle delete: after a later dated write a year on, deleting the reply that said they are twins brings both birthdays back', async t => {
+// A dated scan that sees both people, merged and written as NPC State writes it.
+async function datedScan(s, cache, turn) {
+    await cache.sync.sync();
+    const rows = cache.state.npcs.map(npc => ({ id: npc.id, name: npc.name, present: true }));
+    cache.state = mergeScanResult(cache.state, { npcs: rows }, { turn, maxNpcs: 20, archiveAfter: 50 }).state;
+    return cache.sync.commit(cache.state);
+}
+
+test('a middle delete after a later dated write: both birthdays come back at once, and the next scan can restore the tie and the shared date', async t => {
     quiet(t);
     const s = await begun();
     try {
@@ -171,17 +179,50 @@ test('a middle delete: after a later dated write a year on, deleting the reply t
         await cache.read();
         await s.say('A year goes by.', []);
         assert.equal((await s.host.sdk.command('director.clock', { year: 612, month: 11, day: 1, minutes: 420 })).ok, true);
-        await cache.sync.sync();
-        const rows = cache.state.npcs.map(npc => ({ id: npc.id, name: npc.name, present: true }));
-        cache.state = mergeScanResult(cache.state, { npcs: rows }, { turn: 9, maxNpcs: 20, archiveAfter: 50 }).state;
-        assert.equal((await cache.sync.commit(cache.state)).sent, true);
+        assert.equal((await datedScan(s, cache, 9)).sent, true);
         assert.deepEqual([day(s, 'Mara'), ...ages(s)], [day(s, 'Lia'), '20', '20'], 'the normal age step, from the shared date');
         await s.host.st.deleteMessage(at);
         await s.adapter.ticked();
         assert.deepEqual([day(s, 'Lia'), day(s, 'Mara')], before, 'both dates go back');
         // A limit, pinned: the later reply's own age step stored 20 for Mara, who had no age before, and that reply keeps it.
         assert.deepEqual(ages(s), ['20', '20']);
+        assert.deepEqual(s.person('Mara').keyRelationships ?? [], []);
         same(s, 'rebuild after the middle delete');
+        // The limit's second half: the later reply also stored the other side of the tie and NPC State's social graph, so (as with any tie) the next
+        // scan puts the tie back, and the twins then share again.
+        await s.say('On.', []);
+        await datedScan(s, cache, 11);
+        assert.deepEqual([s.person('Mara').keyRelationships, ...ages(s)], [['Lia — twin sister'], '20', '20']);
+        // (Mara's year, counted again on her own day, is the earlier of the two, so this time the shared date is hers and Lia's moves)
+        const earlier = `592-${before[1].slice(2)}`;
+        assert.notEqual(earlier, before[0]);
+        assert.deepEqual([day(s, 'Lia'), day(s, 'Mara')], [earlier, earlier]);
+        same(s, 'rebuild after the next scan');
+    } finally { setStoryClockSource(null); s.close(); }
+});
+
+test('REV-twins3, an old reply: a Re-read of a reply dated before a later scan keeps both ages and both birthdays', async t => {
+    quiet(t);
+    const s = await begun();
+    try {
+        await s.say('Lia waits.', LIA);
+        setStoryClockSource(() => clockOf(s));
+        const tie = await s.say('Mara comes.', [...MARA, '~ npc Mara | age: 19']);
+        const between = await s.say('Between.', ['+ item Rope']);
+        const cache = cacheOf(s);
+        await cache.sync.hydrate();
+        await s.say('A year goes by.', []);
+        assert.equal((await s.host.sdk.command('director.clock', { year: 612, month: 11, day: 1, minutes: 420 })).ok, true);
+        await datedScan(s, cache, 5);
+        const held = () => ['Lia', 'Mara'].map(name => [s.person(name).age, s.person(name).calendarAge, day(s, name)]);
+        const live = held();
+        assert.deepEqual([live[0], live[0][0]], [live[1], '20']);
+        for (const at of [tie, between]) {
+            assert.equal((await s.host.sdk.reread(at)).ok, true);
+            await s.adapter.ticked();
+            assert.deepEqual(held(), live, `Re-read of ${at}`);
+            same(s, 'rebuild after the Re-read');
+        }
     } finally { setStoryClockSource(null); s.close(); }
 });
 

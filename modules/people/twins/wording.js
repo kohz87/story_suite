@@ -12,7 +12,7 @@ const ARE_TWINS = /^(.+?) and (.+?) are (?:(?:identical|fraternal) )?twins(?: (?
 const APPOSITION = new RegExp(`^(.+?), (.+?)(?:['’]s|(?<=s)['’]) ${TWIN}(?:,.*)?$`, 'iu');
 const LEADS = new RegExp(`^(.+?)(?:['’]s|(?<=s)['’]) ${TWIN},? (.+)$`, 'iu');
 // Words that turn a statement into a denial, a rumour, a wish or a past one.
-const HEDGE = /(?<![\p{L}])(?:not|no|never|if|whether|rumou?r\w*|pretend\w*|claim\w*|think\w*|thought|believe\w*|mistaken|former|formerly|fake|false|supposed\w*|might|may|could|would|like|as|wish\w*|dream\w*|late|half)(?![\p{L}])|n['’]t(?![\p{L}])|\?/iu;
+const HEDGE = /(?<![\p{L}])(?:not|no|never|if|whether|rumou?r\w*|pretend\w*|claim\w*|think\w*|thought|believe\w*|mistaken|former|formerly|fake|false|supposed\w*|might|may|could|would|like|as|wish\w*|dream\w*|late|half|say|says|saying|said|song\w*|story|stories|legend\w*|reput\w*|appearance|spirit\w*|figurative\w*|oath\w*|swor[en]\w*|adopt\w*|foster\w*)(?![\p{L}])|n['’]t(?![\p{L}])|\?/iu;
 
 const wordIn = (text, label) => new RegExp(`(?<![\\p{L}\\p{N}])${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);
 // The hedge words are looked for with the people's own names taken out (a person called May is no rumour).
@@ -21,6 +21,9 @@ function hedged(text, labels) {
     for (const label of labels) if (wordIn(rest, label)) rest = rest.split(new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu')).join(' ');
     return HEDGE.test(rest);
 }
+
+// A tail naming another tie ("twin / sister-in-law").
+const TAIL_KIN = /in[- ]law|(?<![\p{L}])(?:wife|husband|spouse|widow\w*|mother|father|son|daughter)(?![\p{L}])/iu;
 
 /**
  * Whether a relationship entry's relation (the words after the name) says only that the named one is this person's twin. A tail after
@@ -31,13 +34,22 @@ export function twinRelation(relation, labels = []) {
     const cut = text.search(/[;,(/]/u);
     if (!RELATION.test((cut < 0 ? text : text.slice(0, cut)).trim())) return false;
     const tail = cut < 0 ? '' : text.slice(cut + 1);
-    return !(/['’]s(?![\p{L}])|(?<![\p{L}])(?:of|to)(?![\p{L}])/iu.test(tail) || hedged(tail, []) || labels.some(label => wordIn(tail, label)));
+    return !(/['’]s(?![\p{L}])|(?<![\p{L}])(?:of|to)(?![\p{L}])/iu.test(tail) || TAIL_KIN.test(tail) || hedged(tail, []) || labels.some(label => wordIn(tail, label)));
 }
 
 // The name a clause that is only "twin of X" or "X's twin" speaks of, or ''.
 const clauseName = clause => (OF.exec(clause) ?? POSSESSIVE.exec(clause))?.[1].trim() ?? '';
 
-// A clause after a comma or a dash may describe the person named just before it ("Married to Bren, Ana's twin"), not the one the text is about.
+// A word by which an earlier clause points at someone else: a preposition or determiner before a person, a kin or carer word, or a possessive.
+const ELSEWHERE = new RegExp(`(?<![\\p{L}])(?:${[
+    'of|to|for|with|by|after|under|a|an|the|his|her|their|my',
+    'wife|husband|widow\\w*|spouse|partner|consort|lover|loves?|loved|married|marry|marries|wed\\w*|betrothed|bride\\w*|groom|fianc\\p{L}*',
+    'mother|father|parent|mum|mom|dad|son|daughter|child|brother|sister|sibling|aunt|uncle|niece|nephew|cousin|grand\\w+|heir|in-law',
+    'guardian|guard\\w*|ward|nurs\\w*|care[sdr]?|caring|caretaker|keeper|keeps|tend\\w*|rais\\w*|serv\\w*|squire|page|apprentice|master|mistress|maid|valet|steward',
+    'tutor|teacher|mentor|pupil|student|friend|companion|ally|rival',
+].join('|')})(?![\\p{L}])|['’]s(?![\\p{L}])|s['’](?![\\p{L}])`, 'iu');
+
+// A clause after a comma or a dash may describe someone named earlier ("Married to the smith, Ana's twin"), not the one the text is about.
 function describesAnother(before, labels, first) {
     const words = before.trim().split(/\s+/u);
     const last = words.at(-1) ?? '';
@@ -53,9 +65,11 @@ export function ownTwinClauses(text, labels = []) {
         const clauses = segment.trim().replace(/\.$/u, '').split(/,|\s[—–-]\s|[—–]/u).map(clause => clause.trim()).filter(Boolean);
         clauses.forEach((clause, at) => {
             const name = clauseName(clause);
-            if (!name || hedged(clause, labels) || (at > 0 && describesAnother(clauses[at - 1], labels, at === 1))) return;
-            // (what follows must not be the twin's own relative: "Ana's twin, whose wife she is")
-            if (clauses.slice(at + 1).some(next => /^(?:whose|wife|husband|widow\w*|mother|father|son|daughter)(?![\p{L}])/iu.test(next))) return;
+            if (!name || hedged(clause, labels)) return;
+            if (at > 0 && (clauses.slice(0, at).some(before => ELSEWHERE.test(before)) || describesAnother(clauses[at - 1], labels, at === 1))) return;
+            // What follows may not give the twin to someone else ("Ana's twin, Corin, is his master"; "…, whose wife she is") or take it back.
+            if (/^\p{Lu}/u.test(clauses[at + 1] ?? '')) return;
+            if (clauses.slice(at + 1).some(next => hedged(next, labels) || /^(?:is|whose|wife|husband|widow\w*|mother|father|son|daughter)(?![\p{L}])/iu.test(next))) return;
             out.push(name);
         });
     }
@@ -78,7 +92,9 @@ export function twinSentences(text, labels = []) {
         const both = ARE_TWINS.exec(sentence) ?? APPOSITION.exec(sentence);
         if (both) { out.push([both[1].trim(), both[2].trim()]); continue; }
         const leads = LEADS.exec(sentence);
-        const second = leads ? leadingName(leads[2].trim(), labels) : '';
+        let second = leads ? leadingName(leads[2].trim(), labels) : '';
+        // After a comma the name must be set off: "Ana's twin, Zed learned, had fled" is about someone else.
+        if (second && /twin(?: (?:sister|brother|sibling))?,/iu.test(sentence) && !/^(?:$|\s*[,:(—–])/u.test(leads[2].trim().slice(second.length))) second = '';
         if (second) out.push([leads[1].trim(), second]);
     }
     return out;
