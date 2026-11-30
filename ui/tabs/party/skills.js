@@ -1,8 +1,9 @@
-// Builds the Skills list (glyph, kind line, rank pill, seven-step mastery bar, practice to the next rank) and the one-skill sheet.
+// Builds the Skills list (glyph, kind line, rank pill, seven-step mastery bar, practice to the next rank), the one-skill sheet and the Add skill sheet.
 import { h } from '../../kit/dom.js';
 import { glyph } from '../../kit/glyphs.js';
 import { openSheet } from './slot-picker.js';
 import { can } from '../../runtime/can.js';
+import { skillForm } from './skill-form.js';
 
 const KIND_LABEL = { attack: 'Attack', area: 'Area attack', magic: 'Magic attack', heal: 'Heal', stance: 'Stance' };
 const KIND_GLYPH = { attack: 'atk', area: 'area', magic: 'bolt', heal: 'heal', stance: 'stance' };
@@ -11,6 +12,8 @@ const RESOURCE = { stamina: 'Stamina', mana: 'Mana' };
 const glyphOf = skill => (glyph(skill.glyph) ? skill.glyph : KIND_GLYPH[skill.kind] ?? 'atk');
 const editName = member => (typeof member?.commands?.skillEdit === 'string' ? member.commands.skillEdit : 'rpg.skill.edit');
 const text = v => (typeof v === 'string' ? v.trim() : '');
+// A sheet that sends `skillForm: null` says this member's skills cannot be edited (a Text RPG companion).
+const editable = (member, ctx) => member?.skillForm !== null && can(ctx, editName(member));
 // The cost, or nothing when the view has none: 0 means a story-only skill; a cost or resource the view left out is never printed.
 function costText(s) {
   if (!Number.isFinite(s.cost)) return '';
@@ -40,9 +43,14 @@ export function skillSheet(member, skill, ctx = {}) {
   const edit = h('button', {
     type: 'button',
     class: 'ps-b',
-    onClick: async () => { await ctx.port?.command(editName(member), { member: member.id, skill: skill.name }); sheet.close(); },
+    onClick: async () => {
+      // A sheet that describes its skill form is edited here; any other command takes the member and the skill and does the rest itself.
+      if (!member.skillForm) { await ctx.port?.command(editName(member), { member: member.id, skill: skill.name }); sheet.close(); return; }
+      sheet.body.replaceChildren(skillForm(member, skill, { port: ctx.port, command: editName(member), done: sheet.close, cancel: () => { draw(); edit.focus(); } }));
+      sheet.body.querySelector('[data-field="about"]').focus();
+    },
   }, 'Edit skill');
-  sheet.body.replaceChildren(...[
+  const draw = () => sheet.body.replaceChildren(...[
     h('div', { class: 'ps-i' },
       h('span', { class: 'ti' }, glyph(glyphOf(skill))),
       h('div', null, h('div', { class: 'ps-n ps-n2' }, kindText(skill)), h('div', { class: 'ps-s' }, factsText(skill)))),
@@ -51,8 +59,25 @@ export function skillSheet(member, skill, ctx = {}) {
       ? h('dl', { class: 'ps-kv' }, h('dt', null, 'Rank'), h('dd', null, `${skill.rank}, mastery ${skill.mastery} of 7 `, masteryBar(skill.mastery, 'inline')),
         Number.isFinite(skill.practice) ? [h('dt', null, 'Practice'), h('dd', null, nextLine(skill))] : null)
       : null,
-    can(ctx, editName(member)) ? h('div', { class: 'ps-row' }, edit) : null,
+    editable(member, ctx) ? h('div', { class: 'ps-row' }, edit) : null,
   ].filter(Boolean));
+  draw();
+  return sheet;
+}
+
+// The heading's Edit for a sheet with a skill form: the Add skill form while a slot is free, else why there is none.
+function addSkillSheet(member, ctx) {
+  const sheet = openSheet(ctx, { title: 'Add skill', subtitle: member.name });
+  const used = (member.skills ?? []).length;
+  const { slots } = member.skillForm;
+  if (used >= slots) {
+    sheet.body.replaceChildren(h('p', { class: 'ps-p', dataset: { note: 'no-slot' } },
+      `No free skill slot: ${member.name} has ${used} skills and ${slots} slots. To change or remove one, tap it in the list, then Edit skill.`));
+    return sheet;
+  }
+  sheet.subtitle(`${member.name} · ${used} of ${slots} slots used. To change a skill, tap it in the list.`);
+  sheet.body.replaceChildren(skillForm(member, null, { port: ctx.port, command: editName(member), done: sheet.close, cancel: sheet.close }));
+  sheet.body.querySelector('[data-field="name"]').focus();
   return sheet;
 }
 
@@ -66,19 +91,19 @@ function skillRow(member, skill, ctx) {
   );
 }
 
-/** Builds the Skills block for a member (heading with count and Edit, then the rows), or null when there are none. */
+/** Builds the Skills block for a member (heading with count and Edit, then the rows), or null when there are none and none can be added. */
 export function skillsCard(member, ctx = {}) {
   const skills = member.skills ?? [];
-  if (!skills.length) return null;
+  if (!skills.length && !(member.skillForm && editable(member, ctx))) return null;
   const edit = h('button', {
     type: 'button',
     class: 'edit',
-    onClick: () => ctx.port?.command(editName(member), { member: member.id }),
+    onClick: () => (member.skillForm ? addSkillSheet(member, ctx) : ctx.port?.command(editName(member), { member: member.id })),
   }, 'Edit');
   return h(
     'div',
     { class: 'skills-col' },
-    h('div', { class: 'secl' }, `Skills · ${skills.length}`, can(ctx, editName(member)) ? edit : null),
+    h('div', { class: 'secl' }, `Skills · ${skills.length}`, editable(member, ctx) ? edit : null),
     h('div', { class: 'skl' }, skills.map(s => skillRow(member, s, ctx))),
   );
 }

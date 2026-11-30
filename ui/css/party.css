@@ -120,6 +120,16 @@
 .ps-pv i{display:block;height:6px;border-radius:3px;background:var(--su-tint);overflow:hidden;margin-top:4px}
 .ps-menu{display:flex;flex-direction:column;gap:8px}.ps-menu .ps-b{text-align:left}
 .ps-p{margin:0;font:600 13px/1.4 var(--su-font);color:var(--su-soft)}
+/* The skill form of a plug-in sheet (skill-form.js): labelled fields like the Scene sheet's, two to a row. */
+.ps-form{display:flex;flex-direction:column;gap:12px}
+.ps-form label{display:flex;flex-direction:column;gap:4px;min-width:0;font:800 12px var(--su-font);letter-spacing:.08em;text-transform:uppercase;color:var(--su-muted)}
+.ps-form label[hidden]{display:none}
+.su-root .ps-form :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:9px 10px;font:600 14px var(--su-font);letter-spacing:0;text-transform:none;color:var(--su-text);background:var(--su-tint);border:1px solid var(--su-line2);border-radius:10px}
+.su-root .ps-form textarea{resize:vertical}
+.su-root .ps-form option{color:var(--su-text);background:var(--su-panel2)}
+.ps-form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ps-p.ps-err{color:var(--su-bad-t)}.ps-p.ps-err:empty{display:none}
+.ps-form .ps-row .bad{margin-right:auto}
 /* The Export sheet's choices (export-sheet.js): one row each, like the slot sheet's Bag rows: the tick in the first column, the name over its help. */
 .ps-opt{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;min-height:44px;padding:6px 0;border-top:1px solid var(--su-line2)}
 label.ps-opt{cursor:pointer}

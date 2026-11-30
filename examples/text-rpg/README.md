@@ -171,7 +171,9 @@ tests/                   node --test with the testkit host, plus hand-made ctx f
    `textRpg.dice` (the latest dice step's `{ list, floor }`), `textRpg.rules` (the level cap and XP rate the settings say now: the
    wizard's starting level is held to the cap) and `textRpg.export` (one member's saved character file, which the Party tab's
    Export asks for). All answer the shapes the Party tab reads while Text RPG is active and `null` otherwise. A sheet row may
-   carry `commands: { spend, skillEdit, export }` (`export` names the query).
+   carry `commands: { spend, skillEdit, export }` (`export` names the query) and `skillForm` (slots, types and limits;
+   null for a companion or the fallen), with which the Party tab's **Edit skill** and the Skills **Edit** open a form that
+   adds, changes and removes skills through `textRpg.skillEdit`.
 
 **Replay == live.** Three choices keep swipes, Re-reads, middle deletes and reloads exact:
 

@@ -1,11 +1,15 @@
 // One party member as the Party tab's row: what `ui/select/party.js` memberOf reads (id, name, line, level, xpPct, points, bars, effects, stats, skills); health is a bar of 5 stages.
+import { LIMITS } from '../domain/shape.js';
+import { RULES } from '../wizard/rules.js';
 import { LEVEL, xpOfLevel } from '../rules/levels.js';
 import { levelFor } from '../rules/growth.js';
 import { HEALTH_STAGES, stageOf } from '../words/pools.js';
 import { STAT_KEYS } from '../words/stats.js';
+import { SKILL_TYPES } from '../words/skill-types.js';
 import { liveConditions } from './conditions.js';
 import { effectiveStats } from './effective.js';
 import { bonusOf, poolWith } from './gear-sizes.js';
+import { skillSlots } from './members.js';
 import { skillRows } from './sheet-skills.js';
 import { levelOf, pointsOf, woundsOf } from './standing.js';
 
@@ -29,7 +33,7 @@ function xpLabel(member) {
     return next === null ? null : `${Math.max(0, Math.round(member.xp - xpOfLevel(levelOf(member))))}/${LEVEL.xpPerLevel}`;
 }
 
-/** The sheet row of one member (`cap` is the gear cap from gear.js, for the pool sizes and the bonus); `commands` names the commands the Party tab calls for a spend and a skill edit, and the query it asks for an Export. */
+/** The sheet row of one member (`cap` is the gear cap from gear.js, for the pool sizes and the bonus); `commands` names the commands the Party tab calls for a spend and a skill edit, and the query it asks for an Export; `skillForm` is what the Party tab's skill form offers (null where the skill edit refuses: a companion or the fallen). */
 export function rowOf(member, now = null, cap = {}) {
     const companion = Boolean(member.companion);
     const level = levelOf(member);
@@ -46,5 +50,6 @@ export function rowOf(member, now = null, cap = {}) {
         bonus: companion ? {} : bonusOf(member, cap), // the gear bonus the rolls use (capped by rarity), which the Party sheet shows in place of the Bag's
         skills: skillRows(member),
         commands: { spend: 'textRpg.spend', skillEdit: 'textRpg.skillEdit', export: 'textRpg.export' },
+        skillForm: companion || member.fallen ? null : { slots: skillSlots(level), types: [...SKILL_TYPES], nameMax: LIMITS.name, aboutMax: LIMITS.about, costMax: RULES.costMax },
     };
 }
