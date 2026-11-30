@@ -10,8 +10,6 @@
 //
 // A prologue: with the setting `prologueYears` (0..30) a new chat (the reader has written one message at most) begins on the same month and day that many years earlier. The
 // setting is read once, by the hook, into the seed's payload (`yearsBefore`): the stored seed carries it, so a later change of the setting moves no chat.
-// Under the rule mark `prologueStart` the payload also carries `leaveStart`: such a chat does not keep the pack's start place (`scene.leaveStart`). A stored seed
-// without it (an older chat's) keeps the place.
 
 import { SEED_CLAIM, calendarOf, packCalendarOf, settingsFrom, startMinutes } from './time.js';
 import { MAX_PROLOGUE_YEARS } from './time-parts/limits.js';
@@ -59,12 +57,7 @@ export function seedFor(director, settings, query, yearsBefore = 0) {
     return minutes === null ? null : { minutes, calendar, pack, from: worldIdOf(query) ?? pack.pack ?? null };
 }
 
-// The pack's start place as a new chat was given it, or null (no pack start place, or no scene part).
-function startPlaceOf(query) {
-    try { return (typeof query === 'function' ? query('packs.start', {})?.scene?.place : null) ?? null; } catch { return null; }
-}
-
-/** `director.seed` (cause `system`, from the hook; payload `{}`, or `{ yearsBefore, leaveStart? }` for a prologue): the clock set to the pack's start, or that many years before it. */
+/** `director.seed` (cause `system`, from the hook; payload `{}`, or `{ yearsBefore }` for a prologue): the clock set to the pack's start, or that many years before it. */
 export function seedCommand(ctx, payload = {}) {
     const director = ctx.draft('director');
     if (Number.isInteger(director.time?.minutes)) fail(ctx, 'REFUSED', 'The story time is already set.');
@@ -74,8 +67,6 @@ export function seedCommand(ctx, payload = {}) {
     if (!seed) fail(ctx, 'REFUSED', 'No world gives a start date on this calendar.');
     if (!ctx.claim(SEED_CLAIM)) fail(ctx, 'CLAIMED', 'The story clock was already set from the start date.');
     director.time.minutes = seed.minutes;
-    const place = years && payload.leaveStart === true ? startPlaceOf(ctx.query) : null;
-    if (place) ctx.call('scene.leaveStart', { place });
     return {
         summary: `Story time: ${seed.calendar.format(seed.minutes)} (${years ? `${years} year${years === 1 ? '' : 's'} before ` : ''}the start of ${seed.from ?? 'the pack'}).`,
         // The Director note gives the time every reply; nothing to narrate.
@@ -94,6 +85,5 @@ export function seedHook(view) {
     if (!seedFor(director, settings, view.query)) return undefined;
     // Only a chat that is just beginning goes back: one the reader has written more in began without it.
     const years = (view.chat?.readers ?? 0) <= 1 && yearsOk(settings.prologueYears) ? settings.prologueYears : 0;
-    const leave = years && view.rule?.('prologueStart') === true;
-    return { lines: [], commands: [{ type: SEED, payload: years ? { yearsBefore: years, ...(leave ? { leaveStart: true } : {}) } : {} }] };
+    return { lines: [], commands: [{ type: SEED, payload: years ? { yearsBefore: years } : {} }] };
 }

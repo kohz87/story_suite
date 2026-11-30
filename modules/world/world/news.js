@@ -12,6 +12,7 @@
 // * A happening the story reported in a world line (not locked by an event) is heard at once: fact at its own place, rumour elsewhere until the courier time
 //   (spec §4: "fact follows at courier time"). The World pulse's rumours are rumours. An entry with no place or start time is heard at once.
 //   One still waiting for the Director's verdict (`judge: 'pending'`) is rumour everywhere; one the Director refused is not heard.
+// * While the chat is nowhere on the map yet (news-held.js), the daily step's happenings and a pack's events are not heard at all.
 
 import { nowFrom } from './known-parts/clock.js';
 import { queryOf, tryQuery } from './known-parts/query.js';
@@ -20,12 +21,16 @@ import { DAY, newsDelay } from './news-delay.js';
 import { courierSpeed, worldEventsOn } from './news-switch.js';
 import { hearAt, placeInfo, shownPlace, withinReach } from './news-reach.js';
 import { minorIds, reachTag } from './news-rumour.js';
+import { newsHeld } from './news-held.js';
 import { routeFactors } from './news-routes.js';
 import { buildGeo } from '../daily/geo.js';
 import { readWorld } from '../chronicle/world-daily/read-world.js';
 import { WORLD_BY } from '../chronicle/world-daily/news-entries.js';
 import { slotValue } from '../../rpg/slot.js';
 import { liveTable } from '../chronicle/conditions/live-holds.js';
+
+// News that travels from where it happened by itself: the daily step's happenings and a pack's events (not the story's own lines).
+const TRAVELS = /^event:(?:world|pack)\./;
 
 const sceneName = (state, tools) => text(tryQuery(queryOf(tools), 'scene.place', {}, null)?.name) || text(state?.domains?.scene?.place?.name);
 
@@ -56,6 +61,7 @@ function envAt(env, since) {
 
 // The news of one entry at `place` by `clock`: null when it never comes (beyond its reach), else its arrival and how it is heard.
 function arrival(env, event, place, clock) {
+    if (env.held && TRAVELS.test(text(event.by))) return null;
     const world = WORLD_BY.test(text(event.by));
     const origin = text(event.place) ? placeInfo(env.geo, env.tools, event.place) : null;
     const minor = env.minor.has(text(event.by).replace(WORLD_BY, ''));
@@ -91,18 +97,22 @@ export function heardHere(state, { place = null, now = null } = {}, tools) {
     const clock = isInt(now) ? now : nowFrom(queryOf(tools), state);
     const events = tryQuery(queryOf(tools), 'chronicle.events', {}, []);
     const env = envOf(state, tools, clock);
+    env.held = newsHeld(env.geo, tools, here);
     return (Array.isArray(events) ? events : []).filter(isRecord)
         .map(event => ({ event, news: arrival(env, event, here, clock) }))
         .filter(({ news }) => news && news.heard !== false && (!isInt(clock) || !isInt(news.arrivesAt) || news.arrivesAt <= clock || news.tag === 'rumour'))
         .map(({ event, news }) => ({ ...event, ...news }));
 }
 
-/** `{ arrivesAt, via, km?, days?, endsAt? }` for the entry `entryId` at `place`, or null: the switch is off, no such entry, or beyond its reach. */
+/** `{ arrivesAt, via, km?, days?, endsAt? }` for the entry `entryId` at `place`, or null: the switch is off, no such entry, beyond its reach, or held. */
 export function newsAt(state, { entryId = null, place = null } = {}, tools) {
     if (!worldEventsOn(tools)) return null;
     const event = tryQuery(queryOf(tools), 'chronicle.event', { id: entryId }, null);
     if (!isRecord(event)) return null;
-    const out = arrival(envOf(state, tools, null), event, hearAt(tools, text(place) || sceneName(state, tools)), null);
+    const env = envOf(state, tools, null);
+    const here = hearAt(tools, text(place) || sceneName(state, tools));
+    env.held = newsHeld(env.geo, tools, here);
+    const out = arrival(env, event, here, null);
     if (!out) return null;
     return { arrivesAt: out.arrivesAt, via: out.via, ...(out.km ? { km: out.km } : {}), ...(typeof out.days === 'number' ? { days: out.days } : {}), ...(isInt(out.endsAt) ? { endsAt: out.endsAt } : {}) };
 }

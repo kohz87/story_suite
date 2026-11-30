@@ -16,6 +16,7 @@ const written = JSON.parse(WORLD);
 const RUMOUR = 't0-muster-rumour';
 const ENTRIES = ['open-muster', 'muster-rumour'];
 const FAR = 'Highmark Capital';
+const OFFICE = 'Bluewatch Village / Guild Office';
 
 async function chat(years) {
     const host = await newHost(true, {}, { modules: { 'story-director': { 'tracker.maxJump': 90, 'tracker.prologueYears': years } } }, WORLD);
@@ -38,9 +39,8 @@ const fact = host => dailyOf(host)?.facts?.['open-muster-rumoured'] ?? null;
 test('a chat a year early: the rumour comes in early CY 611, is news far from Bluewatch, and each hidden entry opens at its gate', async () => {
     const host = await chat(1);
     try {
-        // Before the first reply names a place, a prologue chat has none; the news can still be asked for.
         await say(host);
-        assert.equal(host.sdk.query('scene.place').name, '');
+        assert.equal(host.sdk.query('scene.place').name, OFFICE, 'a prologue chat is given the start place too');
         await say(host, [`~ place ${FAR}`]);
         const startDay = today(host);
         assert.equal(fact(host), null);
@@ -62,7 +62,6 @@ test('a chat a year early: the rumour comes in early CY 611, is news far from Bl
         const regions = new Map(written.content.places.map(place => [place.region, place.name]));
         assert.deepEqual([...regions.values()].filter(place => !rumourNews(host, place).length), []);
         assert.equal(host.sdk.query('chronicle.events').filter(event => event.by === 'event:world.bw-thinning-opens').length, 0);
-        assert.ok(host.sdk.query('world.heardHere', { place: '' }).some(news => news.by === `event:world.${RUMOUR}`));
         await say(host, ['! time +90d']);
         await say(host, ['! time +90d']);
         assert.deepEqual(open(host), [...ENTRIES].sort(), 'after the start date the Muster is open too');
@@ -85,5 +84,14 @@ test('a chat on the start date: no rumour fires, shows on a card or reaches anyo
         assert.deepEqual(rumourNews(host, 'Bluewatch Village'), []);
         assert.doesNotMatch(cards(host), /Word (runs|has run)|draw runaways/);
         assert.deepEqual(open(host), ['open-muster']);
+        // At a place no pack names, the news is still heard as at the last map place.
+        const heard = () => host.sdk.query('world.heardHere', {}).map(news => `${news.id} ${news.tag} ${news.via} ${news.arrivesAt}`);
+        const atOffice = heard();
+        assert.ok(atOffice.length > 0);
+        await say(host, ['~ place A Roadside Camp']);
+        assert.equal(host.sdk.query('scene.place').name, 'Roadside Camp');
+        assert.equal(host.sdk.query('atlas.anchor', {}).via, 'last');
+        assert.deepEqual(heard(), atOffice);
+        await agrees(host, 'start date, off the map');
     } finally { host.done(); }
 });
