@@ -176,3 +176,16 @@ test('a record with no stamps container (as a scan makes it) is told as renamed 
     rig.host.store.rebuild();
     assert.equal(JSON.stringify(rig.host.head().domains.people), live);
 });
+
+test('the tie rows beside a person\'s relationship lines (also what a Refresh reads) keep the tag, whichever of her names the line uses', async () => {
+    for (const written of [OLD, NEW]) {
+        const records = { ...dossiers(), npc_girl: girl() };
+        records.npc_oren.keyRelationships = [`${written} — a stray`];
+        const s = await suite({ lines: true, records });
+        await s.say([tie(OLD, '+rival'), '~ npc Oren | trust: up']);
+        await s.say([line()]);
+        const people = Object.values(s.host.head().domains.people.npcs);
+        const rows = s.adapter.dossierMeters(people).npc_oren.notes.ties;
+        assert.deepEqual(rows.map(row => [row.name, row.tags]), [[written, ['rival']]], written);
+    }
+});
