@@ -18,7 +18,8 @@ export const MESSAGE_STRINGS = {
         importLate: '{name} came in as a Common piece: a saved character\'s gear is kept as written only before your first message.',
         // Re-pointing a piece's stat points (edit.js repoint): the points move between stats, the total stays.
         repointTotal: "Keep this piece's {max} {points} in total: these add up to {total}.", repointNone: 'This piece gives no points to move.',
-        kitPack: 'Kind, slot and rarity come from the pack.', kitStory: 'Kind, slot and rarity come from the story.',
+        kitPack: 'Kind, slot and rarity come from the pack.', kitStory: 'Rarity and bonus come from the story. Here you may change the slot, or the kind between goods and equipment.',
+        kindCount: 'Save the new kind first, then change the count.',
         kitMany: 'Equipment is one piece each; at most {max} pieces.',
         itemKind: 'The kind of an item is one of {kinds}.', itemRarity: 'The rarity of an item is one of {rarities}.',
         itemAdded: 'You added {item}.', itemCount: '{name} to {qty}', itemNote: "{name}'s note",

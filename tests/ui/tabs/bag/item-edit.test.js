@@ -178,3 +178,48 @@ test('RPG on: a story piece with slotEdit shows Slot and no Rarity, and Save sen
   assert.equal(itemPatch(item, { ...note, slot: 'off-hand' }, true), null, 'an unchanged slot is not sent');
   assert.equal(itemPatch(item, { ...note, slot: 'weapon' }, false), null, 'RPG off: not sent');
 });
+
+test('a story piece with kindEdit: goods offers Gear and shows Slot only then; Save sends the kind and the slot', async () => {
+  installFakeDom();
+  const [el, ctx] = open(find('Rope, 50 ft'), true, () => Promise.resolve({ ok: true }));
+  const kind = el.querySelector('.iedit select[data-field="kind"]');
+  const slot = el.querySelector('.iedit select[data-field="slot"]');
+  assert.deepEqual(kind.querySelectorAll('option').map(o => o.textContent), ['Goods', 'Supplies', 'Gear']);
+  assert.equal(slot.parentNode.hidden, true, 'no Slot while it stays goods');
+  assert.match(el.querySelector('.iedit [data-why="kind"]').textContent, /Common with no bonus/);
+  kind.value = 'equipment';
+  kind.dispatchEvent({ type: 'change' });
+  assert.equal(slot.parentNode.hidden, false);
+  assert.equal(slot.querySelector('option').textContent, 'From its name', 'left empty, the engine reads the slot from the name');
+  slot.value = 'accessory';
+  el.querySelector('.btn2.save').click();
+  await tick();
+  assert.deepEqual(ctx.sent[0], ['inventory.edit', { stack: find('Rope, 50 ft').stack, kind: 'equipment', slot: 'accessory' }]);
+});
+
+test('a story gear piece with kindEdit: Goods hides Slot and Soak, and Save sends the kind alone', async () => {
+  installFakeDom();
+  const item = find('Steel helm');
+  const [el, ctx] = open(item, true, () => Promise.resolve({ ok: true }));
+  const kind = el.querySelector('.iedit select[data-field="kind"]');
+  const slot = el.querySelector('.iedit select[data-field="slot"]');
+  assert.deepEqual(kind.querySelectorAll('option').map(o => o.textContent), ['Gear', 'Goods']);
+  const soak = el.querySelectorAll('.iedit input[type="number"]')[2];
+  soak.value = '0';
+  slot.value = 'weapon';
+  kind.value = 'goods';
+  kind.dispatchEvent({ type: 'change' });
+  assert.deepEqual([slot.parentNode.hidden, soak.parentNode.hidden], [true, true]);
+  el.querySelector('.btn2.save').click();
+  await tick();
+  assert.deepEqual(ctx.sent[0], ['inventory.edit', { stack: item.stack, kind: 'goods' }]);
+});
+
+test('with RPG off, and without kindEdit, Kind never offers Gear', () => {
+  installFakeDom();
+  const rope = { ...find('Rope, 50 ft', false), kindEdit: true };
+  const [off] = open(rope, false);
+  assert.deepEqual(off.querySelectorAll('.iedit select[data-field="kind"] option').map(o => o.textContent), ['Goods', 'Supplies']);
+  const [plain] = open({ ...find('Rope, 50 ft'), kindEdit: undefined }, true);
+  assert.deepEqual(plain.querySelectorAll('.iedit select[data-field="kind"] option').map(o => o.textContent), ['Goods', 'Supplies']);
+});

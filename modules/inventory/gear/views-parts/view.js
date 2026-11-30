@@ -46,6 +46,9 @@ export function gearView(state, args, { condOf, carryOf, penalty, mounts, roster
         owner = args.own === true ? 'party' : list.find(entry => entry.label.toLowerCase() === key)?.value ?? null;
     }
     if (!owner && !(typeof args?.who === 'string' && args.who.trim())) owner = 'party';
+    // No piece of this definition is bound to a cast member, one set aside while they are away included.
+    const freeDef = id => !stacks.some(other => other.def === id && typeof other.bound === 'string' && other.bound)
+        && !Object.values(inventory?.kept ?? {}).some(list => Array.isArray(list) && list.some(entry => entry?.def === id));
     const rows = {};
     for (const stack of stacks) {
         const def = defs[stack.def];
@@ -67,8 +70,9 @@ export function gearView(state, args, { condOf, carryOf, penalty, mounts, roster
             // A piece the reader added by hand (its Edit offers Kind, Slot, Rarity and Bonus): its own slot and stat points.
             ...(handDef(inventory, def) ? { hand: true, defSlot: def.kind === 'equipment' ? placeOf(slotWordOf(def.slot) ?? '') : '', stats: statsFor(def, stack) } : {}),
             // The reader may choose the slot of any equipment none of whose pieces is a cast member's (their own, the story's or a pack's: edit-parts/slot-edit.js).
-            ...(def.kind === 'equipment' && !stacks.some(other => other.def === stack.def && typeof other.bound === 'string' && other.bound)
-                && !Object.values(inventory?.kept ?? {}).some(list => Array.isArray(list) && list.some(entry => entry?.def === stack.def)) ? { slotEdit: true } : {}),
+            ...(def.kind === 'equipment' && freeDef(stack.def) ? { slotEdit: true } : {}),
+            // The story's goods or equipment, none a cast member's: the reader may correct its kind to the other (edit-parts/kind-edit.js).
+            ...((def.kind === 'goods' || def.kind === 'equipment') && def.id.startsWith('story/') && !handDef(inventory, def) && freeDef(stack.def) ? { kindEdit: true } : {}),
             // Any unbound equipment piece with points to give: its Edit lets the reader move them between stats (edit.js repoint); `budget` is the total that stays.
             ...(def.kind === 'equipment' && def.slot && gearBudget(def) > 0 && typeof stack.bound !== 'string' ? { repoint: { budget: gearBudget(def), stats: statsFor(def, stack) } } : {}),
             // A cast member's signature piece: whose it is, for the chip ("Bound to Mara").

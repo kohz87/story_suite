@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: with Gear on, Edit can now turn an item the story gave from goods into gear and back. It becomes Common with no bonus; gear made goods loses slot and bonus. Pack items keep their kind.
 - Text RPG: Edit on a skill now opens a form to change or remove it, and the Skills heading's Edit adds one while a slot is free. Before, pressing either did nothing.
 - Settings › Packs: “Make a card from this pack” creates a SillyTavern character from a world pack with greetings, with its lorebook linked; a taken name is asked about, never overwritten.
 - Prologue: a greeting's hidden “~ start” line sets a new chat's date and place (Pack Studio's Export card writes it). It replaces the “years before the start date” setting: use a prologue greeting.

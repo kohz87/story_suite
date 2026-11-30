@@ -7,10 +7,12 @@ import { gearOn, KINDS, RARITIES, MAX_UNSTACKED } from '../state.js';
 import { E, refuseBound, addStack } from '../stacks.js';
 import { kitOpen, holdBudget, handSlot, handStats } from './kit.js';
 import { fitSlot, slotEdit } from './slot-edit.js';
+import { kindCorrection, correctKind } from './kind-edit.js';
 
 // The reader's Edit of a piece they added by hand (gear on): `kind`, `slot` (a place, or '' for none), `rarity` and `stats`. Only a def with `hand: true` and no
 // story-given stack; a pack's or the story's keeps its words. Rarity and Bonus are the starting kit's: changing them is refused once the reader has sent a message.
-// A piece made Equipment later is Common; one made something else gives up its slot (and is taken off). On any other equipment a payload with `slot` alone is slotEdit's.
+// A piece made Equipment later is Common; one made something else gives up its slot (and is taken off). On any other equipment a payload with `slot` alone (the kind it has
+// aside) is slotEdit's; the story's goods and equipment may be turned into each other (correctKind).
 export function handEdit(ctx, env, inv, stack, payload) {
     const wornAt = stack.equipped;
     gearEdit(ctx, env, inv, stack, payload);
@@ -24,7 +26,8 @@ function gearEdit(ctx, env, inv, stack, payload) {
     if (!gearOn(ctx)) ctx.fail('REFUSED', E.gearOff);
     const def = inv.defs[stack.def];
     refuseBound(ctx, inv, stack);
-    const slotAlone = payload.slot !== undefined && ['kind', 'rarity', 'stats'].every(key => payload[key] === undefined);
+    if (kindCorrection(inv, def, payload)) return correctKind(ctx, inv, def, payload);
+    const slotAlone = payload.slot !== undefined && (payload.kind === undefined || payload.kind === def.kind) && ['rarity', 'stats'].every(key => payload[key] === undefined);
     if (slotAlone && def.kind === 'equipment' && !handDef(inv, def)) return slotEdit(ctx, inv, def, payload);
     if (def.id.startsWith('pack.')) ctx.fail('REFUSED', E.kitPack);
     if (!handDef(inv, def)) ctx.fail('REFUSED', E.kitStory);

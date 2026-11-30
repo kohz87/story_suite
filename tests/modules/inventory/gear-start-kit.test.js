@@ -200,10 +200,10 @@ test('a pack item\'s and the story\'s items refuse the hand-set words with their
     await host.send('Hello.', reply('+ item Cane Sword | rarity: rare | equipped: weapon'));
     const hood = rowOf(host, 'Rain-Veil Hood').stack, sword = rowOf(host, 'Cane Sword').stack;
     await refused(host.sdk.command('inventory.edit', { stack: hood, group: true, kind: 'goods' }), /^Kind, slot and rarity come from the pack\.$/);
-    await refused(host.sdk.command('inventory.edit', { stack: sword, group: true, rarity: 'common' }), /^Kind, slot and rarity come from the story\.$/);
+    await refused(host.sdk.command('inventory.edit', { stack: sword, group: true, rarity: 'common' }), /^Rarity and bonus come from the story\. /);
     // adding what the story gave does not make it the reader's
     await add(host, { name: 'Cane Sword' });
-    await refused(host.sdk.command('inventory.edit', { stack: rowOf(host, 'Cane Sword').stack, group: true, kind: 'goods' }), /from the story/);
+    await refused(host.sdk.command('inventory.edit', { stack: rowOf(host, 'Cane Sword').stack, group: true, rarity: 'common' }), /from the story/);
     assert.notEqual(defOf(host, 'Cane Sword').hand, true);
 });
 
