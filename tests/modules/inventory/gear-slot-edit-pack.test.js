@@ -143,3 +143,15 @@ test('a signature piece set aside while its member is away still blocks the slot
     await host.send('Mara returns.', reply('+ party Mara'));
     assert.deepEqual(host.store.problems(), []);
 });
+
+test('a pack item keeps its kind: a later grant by its ID takes the chat\'s copy of the definition', { skip }, async t => {
+    const host = await world(t);
+    await host.send('Loot.', reply('+ item Rusty Spear'));
+    const stack = row(host, 'Rusty Spear').stack;
+    const before = JSON.stringify(inv(host));
+    const out = await host.sdk.command('inventory.edit', { stack, kind: 'goods' });
+    assert.equal(out.ok, false);
+    assert.match(out.message, /come from the pack/);
+    assert.equal(host.sdk.query('gear.view', {}).rows[stack].kindEdit, undefined);
+    assert.equal(JSON.stringify(inv(host)), before);
+});

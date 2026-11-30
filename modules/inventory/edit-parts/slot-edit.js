@@ -29,15 +29,20 @@ function keepBonus(def) {
     else def.noBonus = true;
 }
 
+/** An edit of the definition changes every piece of it: refused when any is a cast member's (one set aside while they are away too). */
+export function refuseAnyBound(ctx, inv, def) {
+    for (const item of Object.values(inv.stacks)) if (item.def === def.id && boundId(ctx, item)) refuseBound(ctx, inv, item);
+    // (and a piece set aside for a member who is away: it is worn again in its old place when they come back)
+    for (const [owner, list] of Object.entries(inv.kept && typeof inv.kept === 'object' ? inv.kept : {})) if (Array.isArray(list) && list.some(entry => entry?.def === def.id)) refuseBound(ctx, inv, { def: def.id, bound: owner });
+}
+
 /**
  * `inventory.edit { stack, slot }` on equipment that is not the reader's to remake (the story's or a pack's): the slot only ('' for none). Rarity, stats
  * and kind stay as given. It goes on the definition, as the Edit's weight does, so every piece of that item changes: refused when any of them is a cast member's (one set aside while they are away too).
  */
 export function slotEdit(ctx, inv, def, payload) {
     const pieces = Object.values(inv.stacks).filter(item => item.def === def.id);
-    for (const item of pieces) if (boundId(ctx, item)) refuseBound(ctx, inv, item);
-    // (and a piece set aside for a member who is away: it is worn again in its old place when they come back)
-    for (const [owner, list] of Object.entries(inv.kept && typeof inv.kept === 'object' ? inv.kept : {})) if (Array.isArray(list) && list.some(entry => entry?.def === def.id)) refuseBound(ctx, inv, { def: def.id, bound: owner });
+    refuseAnyBound(ctx, inv, def);
     const slot = handSlot(ctx, payload.slot);
     if ((slot ? baseSlot(slot) : null) !== (def.slot ? baseSlot(def.slot) : null)) keepBonus(def);
     fitSlot(def, pieces, def.kind, slot);

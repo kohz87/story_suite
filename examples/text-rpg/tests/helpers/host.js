@@ -1,5 +1,7 @@
 // A whole Story Block host (the testkit) with the Text RPG module registered through the public sdk shapes only.
 import { createHost } from '../../../../testkit/index.js';
+import { rng } from '../../../../core/commands/rng.js';
+import { replyDice } from '../../src/dice/roll.js';
 import { textRpgModule } from '../../src/module.js';
 
 export const BUY = { str: 7, vit: 6, agi: 7, dex: 7, int: 6, wis: 6, cha: 6 };
@@ -35,3 +37,19 @@ export const tries = host => host.store.receipts().map(entry => entry.receipt).f
 
 /** The `{ list, floor }` of the latest dice step (what the next reply's lines and tail use). */
 export const drawn = host => host.store.receipts().map(entry => entry.receipt).filter(receipt => receipt.type === 'textRpg.dice').at(-1)?.data ?? null;
+
+/**
+ * For the test `t`, makes the first die of each reply drawn from here on `face`. Command seeds are otherwise random, so a roll's band is too.
+ * Every seed handed out is a different one: a repeated seed would repeat the ids a command makes from it.
+ */
+export function pinDie(t, face) {
+    const real = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+    let next = 0;
+    t.mock.method(globalThis.crypto, 'getRandomValues', array => {
+        if (!(array instanceof Uint32Array) || array.length !== 1) return real(array);
+        // (the dice step draws its own seed from its command seed's first number: commands/dice.js)
+        while (replyDice(Math.floor(rng(next)() * 4294967296) >>> 0)[0] !== face) next += 1;
+        array[0] = next++;
+        return array;
+    });
+}

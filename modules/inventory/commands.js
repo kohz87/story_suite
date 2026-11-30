@@ -15,7 +15,7 @@ import { wear, repair, gearWear, itemEquip, stow, restore, release } from './wea
 import { lootTake } from './loot.js';
 import {
     byReader, handStats, handSlot, kitOpen, holdBudget, remakeAsEquipment, guardReaderEdit, addDecision,
-    handPlace, handEdit, supplyEdit, numberEdit, wantsRepoint, repoint, renameDecision, editStack, editPieces, setCarry,
+    handPlace, handEdit, supplyEdit, numberEdit, wantsRepoint, repoint, renameDecision, editStack, editPieces, setCarry, kindCorrection, kindState,
 } from './edit.js';
 import { readerCarry } from './lines.js';
 import { TOLD, createWalletCommands } from './commands/wallet.js';
@@ -174,9 +174,9 @@ export function createInventoryCommands(env) {
                 const group = payload.group === true && !original.stack ? Object.values(inv.stacks).filter(item => item.def === stack.def && item.owner === stack.owner).length : stack.qty;
                 if ((typeof payload.name === 'string' && cleanName(payload.name) !== original.name) || (payload.qty !== undefined && payload.qty !== group)) refuseBound(ctx, inv, stack);
             }
-            const oldName = original.name, before = editPieces(inv, stack), slotWitness = payload.slot === undefined ? null : editPieces(inv, stack, true);
+            const oldName = original.name, before = editPieces(inv, stack), wide = { slotPieces: payload.slot === undefined ? null : editPieces(inv, stack, true), kindPieces: kindCorrection(inv, original, payload) ? kindState(inv, original.id) : null };
             const decision = typeof payload.name === 'string' ? { witness: renameDecision(inv, stack, payload, true), story: 1 } : null;
-            // Gear fields: the reader's own piece, any equipment's slot alone, or the Supply kind. The replay guard's witness is read above, before a slot change takes pieces off.
+            // Gear fields: the reader's own piece, any equipment's slot alone, the story's goods or equipment, or the Supply kind. The replay guard's witness is read above, before a slot change takes pieces off.
             if (['kind', 'slot', 'rarity', 'stats'].some(key => payload[key] !== undefined)) {
                 if (wantsRepoint(env, inv, stack, payload)) repoint(ctx, inv, stack, payload);
                 else if (!supplyEdit(ctx, inv, stack, payload)) handEdit(ctx, env, inv, stack, payload);
@@ -189,7 +189,7 @@ export function createInventoryCommands(env) {
                 if (qty > MAX_UNSTACKED) ctx.fail('INVALID', fill(E.itemGroupLimit, { max: MAX_UNSTACKED }));
                 const editPiece = payload.name !== undefined || payload.note !== undefined;
                 const pieces = Object.values(inv.stacks).filter(item => item.def === stack.def && item.owner === stack.owner);
-                guardReaderEdit(ctx, 'inventory.edit', editStack(stack), before, decision, slotWitness);
+                guardReaderEdit(ctx, 'inventory.edit', editStack(stack), before, decision, wide);
                 // The selected piece is never the one removed (the equip that follows in the same Save names it): other loose pieces go, the last added first.
                 const spare = pieces.filter(item => item.equipped === null && !boundId(ctx, item));
                 const loose = spare.filter(item => item.id !== stack.id).reverse();
@@ -208,7 +208,7 @@ export function createInventoryCommands(env) {
                 }
                 groupQty = qty;
             }
-            if (groupQty === undefined) guardReaderEdit(ctx, 'inventory.edit', editStack(stack), null, decision, slotWitness);
+            if (groupQty === undefined) guardReaderEdit(ctx, 'inventory.edit', editStack(stack), null, decision, wide);
             if (payload.qty !== undefined && groupQty === undefined) {
                 const qty = count(ctx, payload.qty, undefined);
                 // A non-stacking item is one stack per piece (the domain's invariant).

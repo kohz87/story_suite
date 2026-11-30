@@ -40,6 +40,8 @@ const ITEMS = [
 ];
 const SACK = ['Sack of grain', 'goods', 'goods', '', 1, '', 1, 0, 8, '5 silver', 0, 'A sack of grain for the road.', 'Bought at the east quay · this turn'];
 const ANVIL = ['Smith’s anvil', 'goods', 'goods', '', 1, '', 1, 0, 50, '8 silver', 0, 'A small travelling anvil, far too heavy.', 'Taken from the guild smith · this turn'];
+// Pieces the story gave: their Edit may turn goods into gear and back.
+const STORY = new Set(['Steel helm', 'Rope, 50 ft']);
 const FILTERS = ['all', 'worn', 'gear', 'use', 'supply', 'goods', 'material', 'quest'];
 const ASSETS = {
   transport: [
@@ -72,7 +74,8 @@ function makeItem(row, rpg) {
     wear: rpg && kind === 'gear' ? (torn ? 'torn' : 'good') : null,
     weight: rpg ? weight : 0, worth, soak: rpg ? soak : 0, desc, from,
     ...(rpg && kind === 'gear' ? { soakMax: { armor: 2, offhand: 2, head: 1 }[glyph] ?? 0 } : {}),
-    note: '', hand: rpg && name === 'Spare dagger', slot: kind === 'gear' && glyph === 'weapon' ? 'weapon' : null,
+    ...(rpg && STORY.has(name) ? { kindEdit: true, ...(kind === 'gear' ? { slotEdit: true } : {}) } : {}),
+    note: '', hand: rpg && name === 'Spare dagger', slot: kind === 'gear' && glyph === 'weapon' ? 'weapon' : kind === 'gear' && STORY.has(name) ? glyph : null,
     ...(rpg && (kind !== 'gear' || CARRY[name]) ? { carry: CARRY[name] ?? 0, carryWhy: name === 'Bolt of blue wool' ? PACK_WHY : '', ...(CARRY[name] ? { bagLike: true, isBag: Boolean(wornBy) } : {}) } : {}),
   };
 }

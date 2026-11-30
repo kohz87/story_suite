@@ -52,10 +52,10 @@ test('slot alone moves a story piece: taken off, soak held to the new cap, rarit
     await same(t, host, 'no slot');
 });
 
-test('rarity, stats and kind of a story piece are still refused, alone or beside the slot', async t => {
+test('rarity, stats and another kind of a story piece are still refused, alone or beside the slot', async t => {
     const host = await story(t);
     const before = record(host);
-    for (const payload of [{ rarity: 'epic' }, { kind: 'goods' }, { slot: 'weapon', rarity: 'epic' }, { slot: 'weapon', kind: 'equipment' }, { slot: 'weapon', stats: { STR: 3 } }]) {
+    for (const payload of [{ rarity: 'epic' }, { kind: 'quest' }, { kind: 'goods', rarity: 'common' }, { slot: 'weapon', rarity: 'epic' }, { slot: 'weapon', kind: 'equipment', stats: {} }, { slot: 'weapon', stats: { STR: 3 } }]) {
         const out = await edit(host, DAGGER, payload);
         assert.equal(out.ok, false, JSON.stringify(payload));
         assert.equal(out.message, STRINGS.editMessages.kitStory, JSON.stringify(payload));

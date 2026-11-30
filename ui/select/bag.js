@@ -39,6 +39,7 @@ function itemOf(row, ctx) {
     weight: whole(info?.weight), bonus: typeof info?.bonus === 'string' ? relabel(info.bonus, ctx.labels) : '', worth: money(row.value, ctx.currency), soak: whole(info?.soakOwn), ...(whole(info?.soakMax) !== null ? { soakMax: info.soakMax } : {}), desc: typeof row.note === 'string' && row.note.trim() ? row.note.trim() : null, from: originOf(row.from),
     note: typeof row.note === 'string' ? row.note : '', hand: row.hand === true, slot: typeof row.slot === 'string' ? row.slot : null,
     ...(kind === 'gear' ? gearOf(info, ctx.labels) : {}),
+    ...(info?.kindEdit === true ? { kindEdit: true } : {}),
     ...(kind === 'supply' ? { wasKind: KIND_OF[row.wasKind] ?? 'goods' } : {}),
     // One tile for same-named things kept as several stacks (each story line brings its own note): an unworn non-gear stack's pile key (name, kind, owner, who left with it).
     ...(kind !== 'gear' && !worn ? { pile: [kind, String(row.name).trim().toLowerCase(), String(row.owner ?? ''), typeof info?.gone === 'string' ? info.gone : ''].join('|') } : {}),
