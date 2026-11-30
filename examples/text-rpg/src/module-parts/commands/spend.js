@@ -5,14 +5,13 @@ import { effectiveStats } from '../effective.js';
 import { gearOf, totalStats } from '../gear.js';
 import { purchasesOf } from '../purchases.js';
 import { STAT_KEYS } from '../../words/stats.js';
+import { SKILL_TYPES } from '../../words/skill-types.js';
 import { requireActive } from '../active.js';
 import { nextLearned } from '../learned.js';
 import { memberNamed, skillIndex, skillSlots } from '../members.js';
 import { statKey } from '../line-read.js';
 import { practiceKey } from '../practice.js';
 import { levelOf, pointsOf } from '../standing.js';
-
-const TYPES = ['attack', 'defence', 'movement', 'magic', 'social', 'craft', 'utility'];
 
 function sheetOf(ctx, payload) {
     requireActive(ctx);
@@ -60,7 +59,7 @@ function applySkillFields(ctx, skill, given) {
         if (!statKey(given.stat)) ctx.fail('INVALID', 'A skill needs one of the seven stats.');
         skill.stat = statKey(given.stat);
     }
-    if (given.type !== undefined) skill.type = TYPES.includes(given.type) ? given.type : 'utility';
+    if (given.type !== undefined) skill.type = SKILL_TYPES.includes(given.type) ? given.type : 'utility';
     if (given.cost !== undefined) {
         const cost = given.cost;
         skill.cost = cost && (cost.pool === 'mp' || cost.pool === 'sp') && Number.isInteger(cost.n) && cost.n >= 1 ? { pool: cost.pool, n: cost.n } : null;

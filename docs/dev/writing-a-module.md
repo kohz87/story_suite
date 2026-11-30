@@ -405,6 +405,11 @@ queries: {
 A sheet row may carry its own **row commands**: `commands: { spend: 'my.spend', skillEdit: 'my.skillEdit', export: 'my.export' }`. The Party tab then sends your commands
 for spending points and editing skills, not the RPG's (`examples/text-rpg/src/module-parts/sheet-row.js`); `export` names a *query* `{ id, inventory?, money? }` → `{ ok, name, fileName, text, own, level, points, items, money }` that the Export sheet asks instead of the RPG's `rpg.characterFile` (a file in the RPG's character file shape, so the New character wizards read each other's). Names are short strings of letters, digits, `.` and `-`.
 
+To have the Party tab edit skills itself, a row also sends `skillForm: { slots, types, nameMax, aboutMax, costMax }` and a `type` on each skill. **Edit skill** then opens a form
+whose Save sends your `skillEdit` `{ member, name, about, stat, type, cost: { pool: 'sp' | 'mp', n } | null }` (`stat` is one of the seven, in lower case) and whose Remove sends `{ member, name, remove: true }`;
+the heading's **Edit** opens the same form for a new name while the member holds fewer than `slots` skills. A refusal's `message` is shown in the form. `skillForm: null` hides both buttons
+for that member. A row without `skillForm` gets no form: your command is sent `{ member, skill? }`.
+
 ## 8. Opening a screen in the view's sheet
 
 The view draws one kind of module screen: a plug-in's own screen, in the bottom sheet. Declare a widget and a screen whose template names it:

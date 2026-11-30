@@ -56,11 +56,20 @@ function commandsOf(raw) {
   return Object.keys(out).length ? out : null;
 }
 
+// A plug-in sheet's skill form ({ slots, types, nameMax, aboutMax, costMax }); null when the row says this member's skills cannot be edited; undefined when it says nothing.
+function skillFormOf(raw) {
+  if (raw === null) return null;
+  const types = (Array.isArray(raw?.types) ? raw.types : []).filter(type => typeof type === 'string' && type);
+  if (!types.length || !['slots', 'nameMax', 'aboutMax', 'costMax'].every(key => whole(raw[key]) > 0)) return undefined;
+  return { slots: raw.slots, types, nameMax: raw.nameMax, aboutMax: raw.aboutMax, costMax: raw.costMax };
+}
+
 // One member: what party.actors, party.levels and gear.view give; every sheet field is a gap unless `sheet` (the member's `rpg.sheet` row) carries it; a row's own `bonus` ({ STR: 2 }) replaces the Bag's gear bonus.
 function memberOf(actor, level, gearView, sheet, portrait = null, labels = null, keepsakes = null) {
   const known = Number.isSafeInteger(level) ? level : null;
   const own = isRecord(sheet) ? sheet : {};
   const commands = commandsOf(own.commands);
+  const skillForm = skillFormOf(own.skillForm);
   // A companion who holds things or a bag of their own has their own load against their own limit (gear.view's carry.people; the main character's is the shared bag).
   const carrying = (Array.isArray(gearView?.carry?.people) ? gearView.carry.people : []).find(row => row?.id === actor.id);
   return {
@@ -72,6 +81,7 @@ function memberOf(actor, level, gearView, sheet, portrait = null, labels = null,
     keepsakes: Array.isArray(keepsakes) ? keepsakes : [],
     ...(carrying ? { carrying: { load: whole(carrying.load), capacity: whole(carrying.capacity) } } : {}),
     ...(commands ? { commands } : {}),
+    ...(skillForm !== undefined ? { skillForm } : {}),
   };
 }
 

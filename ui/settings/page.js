@@ -26,6 +26,7 @@ export function createPages(settings, ctx) {
   let keptFor = '';    // the world whose suggested game the reader kept their own over (Keep mine); asked again for another world
   let status = null;
   let lorebook = { confirming: '', use: {}, busy: '', result: null };   // a world pack's lorebook rows: the Update question, the ticks changed, the one being made, its result line
+  let card = { asking: null, busy: '', result: null };   // "Make a card from this pack": the name question, the pack being made, its result line
   let developer = settings.developer === true;
   const redraw = () => ctx.repaint();
   const helpBody = createHelpPage(ctx);
@@ -98,6 +99,19 @@ export function createPages(settings, ctx) {
     return typeof answer?.then === 'function' ? answer.then(done, error => done({ ok: false, message: String(error?.message ?? error) })) : done(answer);
   };
 
+  // "Make a card from this pack" (`packs.card.make`): the result line goes under its row; a name that is taken opens the question.
+  const makeCard = value => {
+    card = { asking: null, busy: value.id, result: null };
+    redraw();
+    const done = answer => {
+      card = { busy: '', asking: answer?.confirm ? { id: value.id, taken: answer.taken, other: answer.other } : null, result: answer?.confirm ? null : { id: value.id, text: String(answer?.text ?? answer?.message ?? 'That did not work.') } };
+      readPacks();
+      redraw();
+    };
+    const answer = ctx.onAction?.('packs.card.make', value);
+    return typeof answer?.then === 'function' ? answer.then(done, error => done({ ok: false, message: String(error?.message ?? error) })) : done(answer);
+  };
+
   function special(section) {
     if (section.special === 'start') return renderStart(cardState());
     if (section.special === 'models') {
@@ -105,7 +119,7 @@ export function createPages(settings, ctx) {
     }
     if (section.special === 'packs') {
       const kept = Boolean(packs.v4?.world.value) && keptFor === packs.v4.world.value;
-      return renderPacks({ packs, offers: ctx.view?.('now')?.offers ?? [], status, confirming, setConfirm(on) { confirming = on; redraw(); }, change: packChange, act: packAct, kept, setKept(on) { keptFor = on ? packs.v4.world.value : ''; redraw(); }, removing, setRemoving(id) { removing = id; redraw(); }, lorebook, setLorebook(patch) { lorebook = { ...lorebook, ...patch }; redraw(); }, makeLorebook });
+      return renderPacks({ packs, offers: ctx.view?.('now')?.offers ?? [], status, confirming, setConfirm(on) { confirming = on; redraw(); }, change: packChange, act: packAct, kept, setKept(on) { keptFor = on ? packs.v4.world.value : ''; redraw(); }, removing, setRemoving(id) { removing = id; redraw(); }, lorebook, setLorebook(patch) { lorebook = { ...lorebook, ...patch }; redraw(); }, makeLorebook, card, setCard(patch) { card = { ...card, ...patch }; redraw(); }, makeCard });
     }
     if (section.special === 'tools') return toolsBody();
     if (section.special === 'help') return helpBody();

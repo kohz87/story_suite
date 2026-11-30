@@ -400,7 +400,7 @@ Story Suite's files in the extension itself; take everything from `sdk`. The def
 (Fishing 20, Text RPG 600). Render compact text, never JSON.
 
 **Party tab.** `party.actors` → `[{ id, name, pc? }]` and `party.newCharacter` → a screen id or `null` and `party.pc` → `{ id }` of the reader's character or `null` are plain queries; `rpg.sheet` (rows) and `party.levels`
-(`[{ id, name, level, left }]`) are `fallback: true` because the built-in RPG owns them. A sheet row may carry `commands: { spend, skillEdit, export }` (command names; `export` is the query the Export sheet asks). All answer `null`
+(`[{ id, name, level, left }]`) are `fallback: true` because the built-in RPG owns them. A sheet row may carry `commands: { spend, skillEdit, export }` (command names; `export` is the query the Export sheet asks) and `skillForm` (the Party tab's skill form: writing-a-module.md). All answer `null`
 while the module is off. Replacing the RPG: a feature with `replaces: ['story-block.rpg']`; active = own feature on **and** the replaced one off (`examples/text-rpg/src/module-parts/active.js#active`).
 
 **Tests.** Use the testkit (`createHost({ modules: [def], settings: { features: { 'mod.on': true } } })`). Required: `definitionProblems(def)` is `[]` (`core/registry.js#definitionProblems`);

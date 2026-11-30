@@ -45,6 +45,8 @@ const SKILL = {
   line: { $optional: { $nullable: T.STRING } },
   // A stance skill's stance (Defence, Speed or Focus): the kind line reads "Speed stance".
   stance: { $optional: T.STRING },
+  // A plug-in sheet's own skill type, which its skill form shows and sends back.
+  type: { $optional: T.STRING },
 };
 
 const MEMBER = {
@@ -65,6 +67,8 @@ const MEMBER = {
   bonus: { $optional: T.ANY },
   // A plug-in sheet's own command names ({ spend?, skillEdit? }), sent instead of the RPG's.
   commands: { $optional: T.ANY },
+  // A plug-in sheet's skill form (the Party tab then adds, edits and removes skills itself with `commands.skillEdit`); null: this member's skills cannot be edited.
+  skillForm: { $optional: { $nullable: { slots: T.NUMBER, types: [T.STRING], nameMax: T.NUMBER, aboutMax: T.NUMBER, costMax: T.NUMBER } } },
   slots: [SLOT],
   skills: [SKILL],
   // A companion's keepsakes from their NPC State profile: a read-only list, never gear.
