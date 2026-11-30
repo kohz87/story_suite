@@ -2,7 +2,6 @@
 import { cleanText } from '../core-text.js';
 import { durableRefinementTokens } from './tokens.js';
 import { semanticDedupeItems } from './similarity.js';
-import { joinTwinTitles } from '../../twins/titles.js';
 
 // A quoted line stays whole: the sentence break inside "Back room. Pay me tomorrow." is not a clause break (the break char is swapped for a private one and back).
 const HOLD = '\u0001';
@@ -13,9 +12,9 @@ function splitDurableClauses(value) {
         .replace(/\r/g, '\n')
         .replace(/[•●▪◦]+/g, ';')
         .replace(/\s+[·]\s+/g, '; '));
-    return joinTwinTitles(source.split(/\n+|\s*;\s*|(?<=[.!?])\s+(?=[A-Z0-9])/)
+    return source.split(/\n+|\s*;\s*|(?<=[.!?])\s+(?=[A-Z0-9])/)
         .map(part => cleanText(part.replaceAll(HOLD, ' '), 520))
-        .filter(Boolean));
+        .filter(Boolean);
 }
 
 export function splitDurableClaimUnits(value) {

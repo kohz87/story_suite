@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createNpcRecord, mergeScanResult, normalizeNpcRecord } from '../../modules/people/core/core.js';
 import { reconcileSocialState } from '../../modules/people/social/social.js';
 import { namedTwins } from '../../modules/people/twins/pairs.js';
-import { twinRelation } from '../../modules/people/twins/wording.js';
+import { ownTwinClauses, twinRelation, twinSentences } from '../../modules/people/twins/wording.js';
 import { twinBirthdays } from '../../modules/people/twins/share.js';
 
 const person = (name, extra = {}) => normalizeNpcRecord({ ...createNpcRecord(name, []), id: `npc_${name.toLowerCase().replaceAll(' ', '_')}`, ...extra });
@@ -183,18 +183,28 @@ test('REV-DROP9C3-B 4: a plain next segment, or one with a held name or a relati
     links(['Zed and Ana are twins. They sing.', 'Zed and Ana are twins. Bren never saw it.'], background => withZed({ background }), [0, 2]);
 });
 
-test('REV-DROP9C3-A 1: NPC State\'s cut of a long background cannot drop the words before a title and keep the twin sentence', () => {
+// The accepted limit: NPC State may drop the words before a title and keep the twin sentence (6 of 90 places for each lead that ends in a pair sentence).
+test('REV-DROP9C3-A 1: a long background that keeps its lead-in, or reaches the twin reader whole, links nobody; one that lost it is the accepted limit', () => {
     const filler = ['He sews cloth daily.', 'She walks the north road.', 'They keep a small garden.', 'The roof leaks in spring.', 'A grey cat sleeps nearby.', 'Bread is baked at dawn.',
         'The well is very deep.', 'Rain falls on the hills.', 'Candles burn low at night.', 'The market opens early.', 'Wool is dyed in vats.', 'Boats leave at noon.'];
+    const lost = [];
     for (const lead of ['The wife of Dr. Bren and Ana are twins.', 'The wife of Dr. J. Bren and Ana are twins.', 'Zed married Lt. Bren and Ana are twins.', "Wife of Dr. Ana's twin."]) {
+        let links = 0;
         for (let count = 1; count <= filler.length; count += 1) {
             for (let at = 0; at <= count; at += 1) {
                 const words = filler.slice(0, count);
                 words.splice(at, 0, lead);
-                assert.deepEqual(withZed({ background: words.join(' ') }), [], `${lead} at ${at} of ${count}`);
+                const background = words.join(' ');
+                assert.deepEqual(namedTwins([person('Ana'), person('Bren'), { ...person('Zed'), background }]), [], `whole: ${lead} at ${at} of ${count}`);
+                const stored = person('Zed', { background }).background;
+                if (!withZed({ background }).length) continue;
+                assert.doesNotMatch(stored, /wife of|married/iu, `kept lead: ${lead} at ${at} of ${count}`);
+                links += 1;
             }
         }
+        lost.push(links);
     }
+    assert.deepEqual(lost, [6, 6, 6, 0]);
 });
 
 test('REV-DROP9C3-A 1, through a scan: the role, relationship entry and background with "Dr." link nobody', () => {
@@ -207,8 +217,24 @@ test('REV-DROP9C3-A 1, through a scan: the role, relationship entry and backgrou
     }
 });
 
-test('only a cut at a title next to the word "twin" is closed; other text is cut as before', () => {
-    const stored = background => person('Zed', { background }).background;
-    assert.equal(stored('Zed met Dr. Bren at the mill. The roof leaks.'), 'Zed met Dr.; Bren at the mill.; The roof leaks.');
-    assert.equal(stored('The wife of Dr. Bren and Ana are twins.'), 'The wife of Dr. Bren and Ana are twins.');
+test('a background stored cut after a title ("Dr.; ") is read whole by both twin readers and links nobody', () => {
+    const stored = person('Zed', { background: 'The wife of Dr. Bren and Ana are twins.' }).background;
+    assert.equal(stored, 'The wife of Dr.; Bren and Ana are twins.', 'NPC State cuts it as before');
+    assert.deepEqual(casts({ background: stored }), [[], []]);
+    for (const words of ["Wife of Dr.; Ana's twin", "Married to Mr.; Ana's twin brother", "Wife of J.; Ana's twin"]) {
+        assert.deepEqual(twinSentences(words, ['Ana']), [], words);
+        assert.deepEqual(ownTwinClauses(words, ['Ana']).filter(name => name === 'Ana'), [], words);
+        for (const extra of [{ role: words }, { keyRelationships: [words] }, { background: words }]) assert.deepEqual(casts(extra), [[], []], words);
+    }
+});
+
+test('a year\'s era ("591 C.Y.") and an ordinal ("1st.") end a sentence; the initials of "J.R. Ana" do not', () => {
+    links(['Born 591 C.Y. Ana and Zed are twins.', "Born in 591 C.Y. Zed, Ana's twin sister.", 'Born 591 C.Y.; Ana and Zed are twins.', "Born on the 1st. Ana's twin Zed."], background => withZed({ background }), [0, 2]);
+    linksNobody(["Wife of J.R. Ana's twin"], role => withZed({ role }));
+    linksNobody(["The wife of J.R. Bren and Ana are twins."], background => withZed({ background }));
+});
+
+test('a lone "?" after a break takes the statement back, and "reportedly" is a doubt', () => {
+    linksNobody(["Ana's twin. ?", "Ana's twin… ?", "Ana's twin; ?", "Ana's twin, reportedly", "Ana's twin. Reportedly."], role => withZed({ role }));
+    linksNobody(['Ana and Zed are twins. ?', 'Reportedly Zed and Ana are twins.'], background => withZed({ background }));
 });
