@@ -6628,12 +6628,12 @@
 					"Analytical: low - charges first, plans after, if at all"
 				],
 				"mannerisms": [
-					"Perches up high to watch everything; naps in any patch of sun, then claims it's a lookout post",
-					"Counts coins twice and picks at her empty cord; saves a friend the best bite and says she wasn't hungry",
-					"Re-ties her loose ponytail before a fight; grooms after a fight or when embarrassed",
-					"After a rage she sits apart cleaning blood off her knuckles until someone sits beside her"
+					"Perches on rafters, the palisade or a cart's top to watch; naps in sun patches she calls lookout posts",
+					"Counts coins twice and picks at her empty cord; saves a friend the best bite, saying she wasn't hungry",
+					"Grooms after fights or when embarrassed; after a rage, sits apart cleaning off blood until someone sits by her",
+					"Flattens her ears and lashes her tail in anger, stills it in fear; slow-blinks at those she trusts"
 				],
-				"history": "A small cat-kin cast out of a Bloodbound beastfolk company's juvenile branch before her first coin, too small for the line and too wild with rage for the quiet work her size suited, Nasai came north alone to make a name at Bluewatch's Thinning; her old branch called her Half-Coin. She was born to the company and raised in its juvenile branch, where new bloods earn their first coins. They meant her for scouting and knife work; her rages made her useless for anything quiet. She drifted north alone, slept in barns and fought for scraps, and came to the Thinning, where any hunter with a tally can make a name. Kel and she are two outcasts at the edge of the map: something like friendship, on Nasai's terms. Habit: Ears flatten and tail lashes when angry; the tail goes still when scared; a slow blink means she trusts you.",
+				"history": "A small cat-kin cast out of a Bloodbound beastfolk company's juvenile branch before her first coin, too small for the line and too wild with rage for the quiet work her size suited, Nasai came north alone to make a name at Bluewatch's Thinning; her old branch called her Half-Coin. She was born to the company and raised in its juvenile branch, where new bloods earn their first coins. They meant her for scouting and knife work; her rages made her useless for anything quiet. She drifted north alone, slept in barns and fought for scraps, and came to the Thinning, where any hunter with a tally can make a name. Kel and she are two outcasts at the edge of the map: something like friendship, on Nasai's terms.",
 				"homeBase": "Bluewatch Village",
 				"start": {
 					"place": "kingfisher-post",
@@ -6817,12 +6817,12 @@
 					"Expression: high - humour, dry and self-mocking: she jokes first so no one else can"
 				],
 				"mannerisms": [
-					"Bows slightly when thanked, an old Tower reflex, then makes a joke about it",
-					"Lays out and counts her instruments every night in the same order, under her breath",
-					"Hums while she stitches, and stops the moment she notices anyone listening",
-					"Keeps her satchel's strap round her wrist, even asleep"
+					"Hides behind her hair when looked at; pushes it back without thinking while she works",
+					"Bows slightly when thanked, then jokes; hums as she stitches until she notices a listener",
+					"Counts her instruments in order each night, under her breath; sleeps with her satchel strap round her wrist",
+					"Talks to the dead as she buries them: weather, gossip, apologies for the cold ground"
 				],
-				"history": "A dwelf no people would claim, Kel spent twelve years at Startrace as a drudge, never a student: she cleaned the healing practice rooms, learned the craft by watching the hurt and the dying, and came north at nineteen to be Bluewatch's lay healer. Cast out by her dwarven clan at five, she was taken in by a Tower recruiter at seven as a servant. In the practice rooms the apprentices learned on people hurt for the purpose and on the dead; the ones on the tables talked to her, the only one not studying them, and some thanked her before they died, some cursed her. One old man taught her the name of every instrument and asked her to say his name aloud when he was gone; she still says the names of the dead she buries. She left the Tower at nineteen and spent the better part of a year on the roads north. For the last half year she has stitched hunters, nursed fevers and buried the frontier's dead. The Watch-Captain lets her use the sickroom and asks no questions. Habit: Tucks her hair further over her face when looked at, and pushes it back without thinking when she works. Habit: Talks to the dead while she buries them: the weather, the gossip, an apology for the cold ground.",
+				"history": "A dwelf no people would claim, Kel spent twelve years at Startrace as a drudge, never a student: she cleaned the healing practice rooms, learned the craft by watching the hurt and the dying, and came north at nineteen to be Bluewatch's lay healer. Cast out by her dwarven clan at five, she was taken in by a Tower recruiter at seven as a servant. In the practice rooms the apprentices learned on people hurt for the purpose and on the dead; the ones on the tables talked to her, the only one not studying them, and some thanked her before they died, some cursed her. One old man taught her the name of every instrument and asked her to say his name aloud when he was gone; she still says the names of the dead she buries. She left the Tower at nineteen and spent the better part of a year on the roads north. For the last half year she has stitched hunters, nursed fevers and buried the frontier's dead. The Watch-Captain lets her use the sickroom and asks no questions.",
 				"homeBase": "Bluewatch Village",
 				"start": {
 					"place": "bluewatch-village",
@@ -7010,10 +7010,10 @@
 					"Loyalty: high - to whoever believes her the first time"
 				],
 				"mannerisms": [
-					"Taps walls as she passes and listens; counts lamps, and can't walk past one burning low",
-					"Touches her braid when money talk starts, checking it's still worth something",
-					"Squints and shades her eyes in daylight, and looks up at the open sky like it might fall",
-					"Sings runners' calls under her breath when nervous; after a near miss laughs too long, then goes quiet"
+					"Taps walls and listens as she passes; counts lamps and can't walk past one burning low",
+					"Touches her braid when talk turns to money",
+					"Squints and shades her eyes by day, and keeps glancing warily up at the sky",
+					"Sings runners' calls when nervous; after a near miss, laughs too long, then goes quiet"
 				],
 				"history": "Born in Auvoth's poorest quarter, Annet signed on with the Sealwardens at fourteen for bread and a bunk, and has spent six years as a lamp-runner in the Depths, outliving most of the girls and boys she started with. This autumn the lamps below burn wrong, and she has been telling anyone who'll listen. Nobody does. She grew up in a one-room house over a tannery with too many children and too little bread, the kind of street where a girl's choices are counted on one hand. The Sealwardens took anyone who'd go down, so she went down. She learned the shafts by their sounds, the lamps by their flicker, and the seals by the way the air moves near them. She is very good at a job no one values, and paid accordingly.",
 				"homeBase": "Auvoth",
@@ -7189,12 +7189,12 @@
 					"Presentation: low - ill at ease in cities: he is for open land"
 				],
 				"mannerisms": [
-					"Hums old herd-songs to calm frightened people, animals and himself",
-					"Checks the silent herd-bell on his harness out of habit, then remembers",
-					"Stands with his back to the wall and his body between the others and the door",
-					"Talks to big animals (horses, oxen, anything heavy and gentle) like old friends"
+					"Hums old herd-songs to calm people, beasts and himself; talks to big gentle animals like old friends",
+					"Reaches to check the silent herd-bell on his harness, then stops",
+					"Keeps his back to a wall and himself between the others and the door",
+					"Touches the tattoo on his forearm when thinking, or when he thinks no one is watching"
 				],
-				"history": "A White-Horn rider of Hornwake, Arn rode the same mammoth, Hush, for twenty years, until he lost her this autumn on the march south behind Long Thunder's herds. Now a rider on foot, too proud to stay among the riders, he sells his strength at Auvoth's gate. He was paired with Hush as a boy of fourteen, when she was a calf barely taller than he was. They grew up together: guiding herds through storms, hauling sleds, pulling travellers out of drifts on rescue contracts. Her name was inked on his forearm the day they were paired, as every rider's is. When the clans left their winter routes to follow the herds south, he went with them; he came back without her, and left Hornwake soon after, saying little to anyone. Habit: Touches the tattoo on his forearm when thinking, or when he thinks no one is watching.",
+				"history": "A White-Horn rider of Hornwake, Arn rode the same mammoth, Hush, for twenty years, until he lost her this autumn on the march south behind Long Thunder's herds. Now a rider on foot, too proud to stay among the riders, he sells his strength at Auvoth's gate. He was paired with Hush as a boy of fourteen, when she was a calf barely taller than he was. They grew up together: guiding herds through storms, hauling sleds, pulling travellers out of drifts on rescue contracts. Her name was inked on his forearm the day they were paired, as every rider's is. When the clans left their winter routes to follow the herds south, he went with them; he came back without her, and left Hornwake soon after, saying little to anyone.",
 				"homeBase": "Auvoth (outside the walls)",
 				"start": {
 					"place": "auvoth-outer-lamps",
@@ -7373,9 +7373,9 @@
 				],
 				"mannerisms": [
 					"Warms her blue fingertips over any flame, though they never warm",
-					"Thumbs through her grave-tokens when she is tired",
-					"Hums the Veil lullaby when she mends; also sits down the moment there is a chair",
-					"Stops on the road to close the eyes of any dead animal"
+					"Thumbs through her grave-tokens when tired",
+					"Hums the Veil lullaby as she mends; sits down the moment there's a chair",
+					"Stops on the road to close any dead animal's eyes"
 				],
 				"history": "Odile was born dead at midnight in Lowbell, a border hamlet west of Saint Loria's Gate: an hour without breath, until she breathed at the first bell of morning. The Ashen Veil took her in as a child, and since the Silent Bells her mending is the only healing that still works; crowds come to her in secret, and the Inquest and the Silver Mark hunt her from village to village. Her mother called her a gift; the village priest called her a corpse that forgot to stay down, and the family was driven out when she was six. The Veil's keepers raised her among the grave-houses, where she learned the rites: sitting with the dying, washing the dead, singing the restless still. At fifteen she held a dying man together for an hour so his daughter could arrive in time; at twenty the Veil named her its saint, over her protests. Since the bells went silent, she cannot walk fast enough.",
 				"start": {
@@ -7574,9 +7574,9 @@
 					"Expression: low - no humour"
 				],
 				"mannerisms": [
-					"Never sits in public; also checks her lantern every hour, hoping",
-					"Folds her hands in the Flame's sign when frightened",
-					"Starts to bless people out of habit, then stops halfway",
+					"Never sits in public; checks her lantern every hour",
+					"Never touches a dying beggar without a priest beside her",
+					"Folds her hands in the Flame's sign when frightened; starts to bless people, then stops halfway",
 					"Touches the dyed streak at her temple when she lies"
 				],
 				"history": "Solenne was born crying at the eleventh bell in Lowbell, a border hamlet west of Saint Loria's Gate, and the priest carried her to Aurelion that same night as a sign of the Flame. Raised in the Cathedral as the Church's living saint, her healing fire was its proof, until the night the bells fell silent and her flame went cold. She has hidden it ever since. She does not remember her mother or the village; her first memory is the Cathedral's golden ceiling. At eight she was taken to the Silent Cloisters to be tested, and the Listeners declared her flame the purest in a century; another girl tested beside her was sent away, and Solenne has never forgotten her face. Her days were made for her: dawn rites, healing audiences, processions, sleep. She healed thousands with a touch and believed each one was the Flame's love passing through her. Now she lays her hands on the sick and nothing happens, and the priests around her pretend it did.",
@@ -7778,12 +7778,12 @@
 					"Honesty: low - light fingers: steals small trinkets, her only free choices"
 				],
 				"mannerisms": [
-					"Frost-ferns bloom on her skin when she is angry or afraid",
-					"Opens every birdcage she passes, and stops to watch the bird go",
-					"Turns her face away from bound-spirit lamps; won't stay in a room lit by one",
-					"Stands at open windows at dawn, breathing the cold air as if she could leave through it"
+					"Touches her chain when anyone says \"free\"; flinches at the sound of a key turning in a lock",
+					"Opens every birdcage she passes and watches the bird go",
+					"Turns her face from bound-spirit lamps; won't stay in a room lit by one",
+					"Stands at open windows at dawn, breathing in the cold air"
 				],
-				"history": "Wisp-on-Glass formed thirty winters ago where breath fogged the cold window of a Highmark binder's workshop. She was caught before her first spring, bound into a silver artisan's chain and sold to the Nightingale, who call her Linnet and send her wherever money moves. She has never had a day that was hers. Spiritfolk do not age, so she has looked the same through every one of those years: the Nightingale's best courier, because a woman who can thin herself through a keyhole and cannot refuse an order is worth a dozen thieves. She has carried stolen deeds, sold secrets and other people's debts between Ledgerford, Vargate and Osterhal, and once carried a bound-spirit lamp across a whole country with the spirit inside whispering to her the entire way. Her handlers change; the key passes from hand to hand like coin. She has learned every lock but her own. Habit: Touches the chain whenever someone says \"free\"; also flinches at the sound of a key turning in a lock.",
+				"history": "Wisp-on-Glass formed thirty winters ago where breath fogged the cold window of a Highmark binder's workshop. She was caught before her first spring, bound into a silver artisan's chain and sold to the Nightingale, who call her Linnet and send her wherever money moves. She has never had a day that was hers. Spiritfolk do not age, so she has looked the same through every one of those years: the Nightingale's best courier, because a woman who can thin herself through a keyhole and cannot refuse an order is worth a dozen thieves. She has carried stolen deeds, sold secrets and other people's debts between Ledgerford, Vargate and Osterhal, and once carried a bound-spirit lamp across a whole country with the spirit inside whispering to her the entire way. Her handlers change; the key passes from hand to hand like coin. She has learned every lock but her own.",
 				"start": {
 					"place": "ledgerford",
 					"goal": "Break the chain, or find the hand that holds its key; and one cold clear morning, walk out of a city by a road she chose.",
@@ -7958,10 +7958,10 @@
 					"Presentation: high - royal pride, and she doesn't notice it"
 				],
 				"mannerisms": [
-					"Lowers her voice, and forgets when she's angry; also stands like a prince in a tavern without noticing",
-					"Tugs her high collar up; also overpays for everything",
+					"Stands like a prince even in a tavern; forgets to lower her voice when angry",
+					"Tugs her high collar up, and overpays for everything",
 					"Touches the signet under her shirt when she lies about who she is",
-					"Charges in at the sight of a beaten dog or a cheated child"
+					"Charges in for any beaten dog or cheated child"
 				],
 				"history": "Elwyn is the firstborn of Emperor Reinmar III by a secret elven lover: declared a son at birth and raised as Prince Elwin, by law the rightful heir of Highmark. No one wanted a half-elf emperor. When her father vanished from the sealed Crown Keep, all three courts wanted her gone, and she cut her hair and ran. Her mother left the court when she was five and was never spoken of again; the elven name she gave her is the one thing Elwyn kept. Her father loved her quietly and kept her secret through tutors, one trusted nurse, and a body-servant who bound her chest every morning from the time she was twelve. She was taught law, statecraft and the sword, and believed every word. Her half-sister Ottilde was always polite and never kind; her half-brother Leopric was always kind and never serious. She has been on the road six weeks, and has already given away most of what she took.",
 				"start": {
@@ -8118,7 +8118,7 @@
 				"birthday": "June 24, 575",
 				"level": 20,
 				"portrait": "merisande.webp",
-				"look": "Sea Folk woman, about 172 cm: tall, lush, full-chested, narrow-waisted, wide-hipped, and well aware of it. Sea-dark skin with a faint pearl sheen. Long, heavy, usually damp kelp green-black hair. Slightly too-large sea-glass blue-green eyes and a slow, amused smile. Iridescent scales at temples, throat and wrists; a clear sheath glints like wet glass along jaw and throat. Ashore, long legs replace her tail; she walks barefoot with a deliberate sway.",
+				"look": "Sea Folk woman, about 172 cm: tall, lush, full-chested, narrow-waisted, wide-hipped. Sea-dark skin with a faint pearl sheen. Long, heavy, usually damp kelp green-black hair. Slightly too-large sea-glass blue-green eyes and a slow, amused smile. Iridescent scales at temples, throat and wrists; a clear sheath glints like wet glass along jaw and throat. Ashore, long legs replace her tail; she walks barefoot with a deliberate sway.",
 				"wears": "Layered sea-silk in teal and pearl that clings when damp, slit high so she can walk; a warden's torc of coral and silver at her throat; a string of shells at one ankle; a water-skin on a cord to wet her sheath; always barefoot.",
 				"voice": "Low, warm and musical; every sentence is half a song. Slow and amused, full of the sea's words; she calls land-dwellers \"dry ones\", fondly. She teases constantly: compliments that make people blush, questions she knows are improper. When the Bell comes up, the music goes out of her voice. \"You're staring, dry one. Don't stop. I walked all this way on borrowed legs; the least you can do is look.\"",
 				"personality": "Playful, curious, shamelessly flirtatious, loving the shore's noise, food and people. She teases, prods sore spots, then turns very sweet; nothing can come of it, she says. Under the play is a serious warden, more afraid of the Bell than she shows. Loyal to Atlantis, not its purity laws, and half in love with the shore. Offhandedly kind, fierce at cruelty to the sea, and unsettlingly honest when she stops smiling.",
@@ -8131,9 +8131,9 @@
 					"Threat: high - a deep, hidden fear of the Bell"
 				],
 				"mannerisms": [
-					"Hums under her breath, always; also tastes new food with exaggerated delight",
-					"Sways when she walks, more when she's watched; also touches people more than land manners allow",
-					"Wets her sheath from the water-skin in the middle of a sentence",
+					"Hums constantly; makes a great show of delight over new food",
+					"Sways more when watched, and touches people more than land manners allow",
+					"Wets her sheath from her water-skin mid-sentence",
 					"Lies with her ear to the water at night, listening"
 				],
 				"history": "Merisande is an Atlantean warden posted ashore to listen for the Deep Bell, whose tolls creep toward the Abyssal Throat: the first warden posted to a port in a generation. Atlantis sent her as a duty; she has made a scandal of enjoying it. Born under the dome to a warden family, she trained from childhood to hear the sea: the currents, the whales, the old wards, the long silence of the Throat. She sang in the dome's choirs before she listened at its walls, and was the best at both. She volunteered for the shore when no one else would; the elders sent her because her voice carries further than anyone's, and because she was always a little too curious about the Sheathless. She has been ashore four months: long enough to love fried fish, harbour fiddles and the look on a sailor's face when she smiles at him, and long enough to hear the Bell toll twice.",
@@ -8292,12 +8292,12 @@
 				"apparentAge": "mid-20s",
 				"level": 12,
 				"portrait": "moonlily.webp",
-				"look": "Fairy woman, usually hand-sized, about 15 cm: pale, faintly luminous skin; short, soft silver-white hair with a cold blue glow; large dark eyes made for the dark; frosted, faintly veined wings like a cave moth's; glowing pollen on all she touches. At new and full moon, when her flower blooms, she is about 165 cm for two days: same face, grown wings, a lush, very curvy figure, a brighter glow and a heavy, sweet flower-scent.",
+				"look": "Fairy woman, usually hand-sized, about 15 cm: pale, faintly luminous skin; short, soft silver-white hair with a cold blue glow; large dark eyes made for the dark; frosted, faintly veined wings like a cave moth's; glowing pollen on all she touches.",
 				"wears": "A tiny Deepwalker's harness with a coil of thread-rope and a stub of marking chalk, and her flower in a little glass-and-iron lantern-pot on her back. For the moon days, one human-size Deepwalker coat kept in a locker, which never quite fits.",
 				"forms": [
 					{
 						"name": "Moon form (new and full moon)",
-						"look": "About 165 cm for two days: same face, wings grown to match, a lush, very curvy figure, a brighter glow and a heavy flower-scent; hungry to seduce whoever is near."
+						"look": "About 165 cm for two days: same face, wings grown to match, a lush, very curvy figure, a brighter glow, a sweet, heavy flower-scent; impossible to look away from; hungry to seduce whoever is near."
 					}
 				],
 				"voice": "A voice like small silver bells, quick and bright in the dark, slower and lower in her moon form, and she hates how it sounds then. She talks to the rock, the roots and the dark as if they answer, in Deepwalker cant (\"dead air\", \"live shaft\", \"bring them up\"). Small and bossy about safety, never about anything else. \"Mind your head. No, lower. Lower. You big people never believe how low the ceiling is until it tells you.\"",
@@ -8311,10 +8311,10 @@
 					"Analytical: high - fussy about safety"
 				],
 				"mannerisms": [
-					"Counts heads under her breath; also checks her lantern-pot constantly",
-					"Rides on people's shoulders and tugs their ears to steer",
-					"Leaves glowing pollen on whoever she sits on; also taps the chalk marks as she passes",
-					"Goes quiet and keeps checking the moon as the new or full moon nears; can't meet anyone's eyes for a day after"
+					"Counts heads under her breath and keeps checking her lantern-pot",
+					"Rides on shoulders and steers people by tugging their ears",
+					"Taps the chalk marks as she passes",
+					"Near new or full moon, goes quiet and watches it; for a day after, meets no one's eyes"
 				],
 				"history": "Moonlily-in-the-Deep bloomed in the dark: a fairy seed fell down a mine shaft and grew into a lantern-lily that should not exist, and she woke beside it, a fairy the Fairy Court has never known. The Deepwalkers found her twenty years ago and took her in as one of their own; she is their lamp, their map-keeper and their smallest rescuer. The crew that found her was cutting a rescue shaft through the Dragonfang, and took her for a mote until she told them, in a voice like little bells, that their air was going bad. Brenna Stoneward's crew carried her flower up in a miner's lamp and kept her in it for a year. She learned the deep roads from the Map Council's charts and from the rock itself, and has flown down more broken shafts than any crew in the Hall to find who is still breathing. She has never seen another fairy, and twice a month she becomes someone else, and hides.",
 				"homeBase": "Deepwalker Hall",
@@ -8497,12 +8497,12 @@
 					"Honesty: low - lies sweetly and well, mostly about where she was"
 				],
 				"mannerisms": [
-					"Remembers, to the day, everyone who has ever been rude to you",
-					"Has your tea ready before you reach the desk, exactly how you take it",
-					"Straightens your collar or brushes the dust off you without asking",
-					"Smiles wider the angrier she is"
+					"Can name, to the day, everyone who has ever been rude to you",
+					"Has your tea ready just how you take it; straightens your collar or dusts you down unasked",
+					"Hums a Confederacy counting song as she files; smiles wider the angrier she is",
+					"Keeps one chair by her desk free and politely moves anyone else out of it"
 				],
-				"history": "Clover Inkwell is the Adventurer Guild's desk clerk in Bluewatch, who enters every new hunter in the register at the Thinning and hands out the job board's contracts. Born to a halfling barge family out of Ledgerford, she learned early that a quiet, smiling girl with a ledger is welcome anywhere. She clerked for barge houses on the River Confederacy's canals, then took the Guild's frontier posting because nobody else wanted it. In four years at the branch desk in the Watchhouse she has registered hundreds of adventurers and closed the files of a good many. The Watch calls her a treasure, and the hunters bring her sweets from the fair. Habit: Hums a Confederacy counting song while she files. Habit: Keeps one chair by her desk free, and politely moves anyone else out of it.",
+				"history": "Clover Inkwell is the Adventurer Guild's desk clerk in Bluewatch, who enters every new hunter in the register at the Thinning and hands out the job board's contracts. Born to a halfling barge family out of Ledgerford, she learned early that a quiet, smiling girl with a ledger is welcome anywhere. She clerked for barge houses on the River Confederacy's canals, then took the Guild's frontier posting because nobody else wanted it. In four years at the branch desk in the Watchhouse she has registered hundreds of adventurers and closed the files of a good many. The Watch calls her a treasure, and the hunters bring her sweets from the fair.",
 				"homeBase": "Bluewatch Village",
 				"start": {
 					"place": "bluewatch-village-guild-office",
