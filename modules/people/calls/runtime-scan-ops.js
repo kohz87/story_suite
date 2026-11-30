@@ -50,7 +50,8 @@ export function createScanOpsPart(rt, deps) {
     // person's record, as a string (null when gone), is what it compares.
     function targetFingerprint(key, npcId) {
         const npc = rt.chatStateCache.get(key)?.npcs?.find(item => item?.id === npcId);
-        return npc ? JSON.stringify(npc) : null;
+        // (`refreshMarks` is the automatic Refresh's own count, written on every reply: it alone must not discard a running pass)
+        return npc ? JSON.stringify({ ...npc, refreshMarks: undefined }) : null;
     }
     /** True when the pass is still the live operation, the chat's line is intact, and only its target changed (the case worth one automatic retry). */
     function targetMoved(key, operation) {

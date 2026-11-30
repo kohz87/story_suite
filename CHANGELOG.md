@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: the automatic Refresh no longer starts its count again each time you reload SillyTavern, and replies you hid still count.
 - NPC State: someone met with no background or personality yet gets them filled in a few replies later, from the story (one quiet Refresh). Settings › People turns it off.
 - NPC State: a new person with a trained role can start with up to three abilities. The narrator is also asked to record what someone learned over a time skip of years.
 - Bag: with Gear on, Edit can now turn an item the story gave from goods into gear and back. It becomes Common with no bonus; gear made goods loses slot and bonus. Pack items keep their kind.

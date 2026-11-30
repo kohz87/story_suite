@@ -113,6 +113,7 @@ export function createTargetedPart(rt, deps) {
         try {
             const journaled = replayScope() && captureJournalEntry(replayScope(), ctx.chat || [], job.captureMessageId);
             const replayFill = journaled?.[job.captureKind || 'fills']?.[id];
+            if (!replayFill) job.onCall?.();   // from here on the model has been asked
             const { parsed, raw, retried } = replayFill ? { parsed: structuredClone(replayFill), raw: '', retried: false } : await generateParsedNpcJson(ctx, {
                 systemPrompt, prompt, responseLength: BACKFILL_RESPONSE_LENGTH, label, requestScope: operation.requestScope,
             });

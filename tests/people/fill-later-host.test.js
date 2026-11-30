@@ -5,7 +5,7 @@ import { runCalls } from './onepass-host-run.mjs';
 
 /* global ZERO, MODE */
 const SCENE = async ({ reply, settings, mockState }) => {
-    const { rolling = 0, off = false, given = {}, lock = [], fail = false, scans = false, replay = false } = MODE;
+    const { rolling = 20, off = false, given = {}, lock = [], fail = false, scans = false, replay = false } = MODE;
     settings.narrationCaptureCatchUp = rolling;
     if (off) settings.fillEmptyProfileLater = false;
     if (scans) settings.narrationCapture = false;
@@ -38,15 +38,31 @@ const SCENE = async ({ reply, settings, mockState }) => {
     const start = { background: yun().background, personality: yun().personality };
     const counts = [];
     let before = null;
+    // A reload the hosted way: only the people slice's keys come back, into a state with no journal (hydratePeople).
+    const reload = async () => {
+        const { peopleState, peopleView } = await import(MODE.view);
+        const keys = JSON.parse(JSON.stringify(peopleState(peopleView(api().getState()))));
+        const blank = api().replay.empty();
+        delete blank.captureJournal;
+        await api().replay.install(blank);
+        if (api().getState().npcs.length || api().getState().captureJournal?.length) throw new Error('the reload kept the old state');
+        if (!api().hydratePeople(keys)) throw new Error('hydratePeople refused');
+    };
     for (let at = 0; at < 8; at += 1) {
+        if (MODE.reload && at % MODE.reload === 0) await reload();
         if (at === 2) before = structuredClone(yun());
         await reply('Yunyun, who grew up on the salt flats, teases everyone and never sits still.\n\n<Changes>\n~ npc Yunyun | mood: bright\n</Changes>', scans ? { npcs: [{ name: 'Yunyun', present: true, relationshipImpact: 'none', relationshipDelta: ZERO }] } : null);
         counts.push(prompts.length);
     }
     const npc = yun();
-    const skip = new Set(['background', 'personality', 'personalityDevelopment', 'profileEvidence', 'fieldChanges', 'fieldChangeDays', 'fieldChangeMessages', 'updatedAt', 'seenCount', 'lastSeenTurn']);
+    const skip = new Set(['refreshMarks', 'background', 'personality', 'personalityDevelopment', 'profileEvidence', 'fieldChanges', 'fieldChangeDays', 'fieldChangeMessages', 'updatedAt', 'seenCount', 'lastSeenTurn']);
     const others = before ? Object.keys({ ...before, ...npc }).filter(key => !skip.has(key) && JSON.stringify(before[key]) !== JSON.stringify(npc[key])) : [];
-    const out = { counts, start, kinds: kinds(), background: npc.background, personality: npc.personality, others, marks: (api().getState().captureJournal || []).filter(entry => Object.keys(entry.roll?.fill || {}).length).length, prompt: prompts[0] || '' };
+    const asked = yun().refreshMarks?.asked || [];
+    const traces = (api().diagnosticsRecords?.({ limit: 40 }) || []).map(row => row.type).filter(type => /^(later fill|auto refresh)/.test(type));
+    // The marks are bookkeeping: no model request and no narrator text ever holds them.
+    const leaked = [mockState.rawCalls, api().injectionPreview()].some(sent => JSON.stringify(sent).includes('refreshMarks'));
+    const marked = Boolean(yun().refreshMarks);
+    const out = { leaked, marked, injected: JSON.stringify(api().injectionPreview()).includes('Yunyun'), counts, asked, traces, start, kinds: kinds(), background: npc.background, personality: npc.personality, others, marks: (api().getState().captureJournal || []).filter(entry => Object.keys(entry.roll?.fill || {}).length).length, prompt: prompts[0] || '' };
     if (replay) {
         const copy = api().replay.empty();
         const made = prompts.length;
@@ -58,7 +74,8 @@ const SCENE = async ({ reply, settings, mockState }) => {
     }
     return out;
 };
-const run = (name, mode = {}) => runCalls(name, true, new Function('return ' + SCENE.toString().replace(/\bMODE\b/g, `(${JSON.stringify(mode)})`))());
+const VIEW = new URL('../../modules/people/view.js', import.meta.url).href;
+const run = (name, mode = {}) => runCalls(name, true, new Function('return ' + SCENE.toString().replace(/\bMODE\b/g, `(${JSON.stringify({ view: VIEW, ...mode })})`))());
 
 test('an empty background and personality are filled by one Refresh after 3 replies, once, and nothing else changes; a replay repeats it with no call', () => {
     const r = run('fill-later-plain', { replay: true });
@@ -74,6 +91,7 @@ test('an empty background and personality are filled by one Refresh after 3 repl
 
 test('with background scans (one-pass off) it still runs, and a replay repeats it', () => {
     const r = run('fill-later-scans', { scans: true, replay: true });
+    assert.deepEqual([r.marked, r.injected, r.leaked], [true, true, false], 'scans, the Refresh and the narrator text leave the marks out');
     assert.equal(r.counts.at(-1), 1);
     assert.equal(r.background, 'Raised on the salt flats.');
     assert.deepEqual([r.replay.calls, r.replay.background, r.replay.personality], [0, r.background, r.personality]);
@@ -109,7 +127,30 @@ test('the setting off: no call and no mark', () => {
     assert.deepEqual([r.counts.at(-1), r.marks, r.background, r.personality], [0, 0, '', '']);
 });
 
-test('a call that fails was still asked: it is not asked again', () => {
+test('a call that fails was still asked: it is not asked again, and Diagnostics says it failed', () => {
     const r = run('fill-later-fail', { fail: true });
     assert.deepEqual([r.counts.at(-1), r.marks, r.background], [1, 1, '']);
+    assert.deepEqual(r.traces, ['later fill failed: the call ended in an error']);
+});
+
+test('Refresh every at 0: no call and no mark, though the fill is on', () => {
+    const r = run('fill-later-zero', { rolling: 0 });
+    assert.deepEqual([r.counts.at(-1), r.marks, r.asked, r.background], [0, 0, [], '']);
+});
+
+test('a reload after every second reply (hosted: fresh state, then hydratePeople) keeps the fill\'s count and what it asked', () => {
+    const r = run('fill-later-reload', { reload: 2 });
+    assert.deepEqual(r.counts, [0, 0, 1, 1, 1, 1, 1, 1]);
+    assert.equal(r.personality, 'Bright, teasing, never still.');
+    // The call fails and the fields stay empty: still asked once, however many reloads follow.
+    const failed = run('fill-later-reload-fail', { reload: 2, fail: true });
+    assert.deepEqual([failed.counts, failed.asked, failed.background], [[0, 0, 1, 1, 1, 1, 1, 1], ['background', 'personality'], '']);
+});
+
+test('a reload after every second reply: the rolling Refresh (every 4) still runs, on the same replies as without reloads', () => {
+    const mode = { rolling: 4, off: true, given: { background: 'A miller\'s child.', personality: 'Quiet.' } };
+    const steady = run('rolling-steady', mode);
+    const reloaded = run('rolling-reload', { ...mode, reload: 2 });
+    assert.deepEqual(steady.counts, [0, 0, 1, 1, 1, 1, 2, 2]);
+    assert.deepEqual(reloaded.counts, steady.counts);
 });

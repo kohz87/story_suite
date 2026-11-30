@@ -10,7 +10,7 @@ const { recordReadMark } = await import('../../modules/people/runtime/runtime-na
 
 // A chat of replies with a journal. `every` = N, `people` = K. Each reply names who is in it and has its own ID (hosted; without a host there is no journal).
 function rig({ every = 4, people = 1 } = {}) {
-    const state = { npcs: [], pendingBackfills: [], captureJournal: [] };
+    const state = { npcs: [], pendingBackfills: [], captureJournal: [], turn: 0 };
     const chat = [];
     globalThis.__npcMock.context = { chat };
     useReplySids(at => chat[at]?.sid ?? null);
@@ -20,7 +20,9 @@ function rig({ every = 4, people = 1 } = {}) {
     };
     const part = createCatchUpPart({}, deps);
     let n = 0;
-    const next = present => { const at = chat.length; chat.push({ name: 'Narrator', mes: `reply ${n += 1}`, is_user: false, sid: `s${n}` }); return part.noteCaptureCatchUp('chat', present, at); };
+    // (a record per person, and the turn the reply handler counts)
+    const known = ids => { for (const id of ids) if (!state.npcs.some(npc => npc.id === id)) state.npcs.push({ id }); };
+    const next = present => { const at = chat.length; chat.push({ name: 'Narrator', mes: `reply ${n += 1}`, is_user: false, sid: `s${n}` }); known(present); state.turn += 1; return part.noteCaptureCatchUp('chat', present, at); };
     return { state, chat, part, next, manual: id => noteManualRefresh(state, chat, id) };
 }
 const run = (r, present, count) => Array.from({ length: count }, () => r.next(present));
@@ -98,45 +100,53 @@ test('manual Refresh: A refreshed at reply 1 is next eligible at reply 5 (N=4), 
     assert.ok(flat.includes('d') && flat.includes('e'));
 });
 
-test('replay == live: a swipe, a swipe back, an edit, a middle delete and a reload read the same marks (hosted sids)', () => {
+// The store gives back an earlier reply's records and turn (a swipe, a rewind); a reload gives back the records and turn alone, with no journal.
+const stored = state => structuredClone({ npcs: state.npcs, turn: state.turn });
+
+test('a swipe, a swipe back and a rewind pick from the records of the reply before, as live did', () => {
     const r = rig();
-    run(r, ['a', 'b', 'c'], 5);   // the 4th reply took a, the 5th took b
+    run(r, ['a', 'b', 'c'], 4);
+    const before = stored(r.state);
+    const first = r.next(['a', 'b', 'c']);
+    const after = stored(r.state);
+    Object.assign(r.state, structuredClone(before));
+    r.chat.pop();
+    assert.deepEqual(r.next(['a', 'b', 'c']), first, 'the new swipe decides what the old one did');
+    Object.assign(r.state, structuredClone(after));
+    assert.deepEqual(r.part.noteCaptureCatchUp('chat', ['a', 'b', 'c'], r.chat.length - 1), first, 'asked again on the same reply: the same answer');
+});
+
+test('a reload loses the journal and nothing else: the counts go on, also with a reload after every second reply', () => {
+    const steady = rig();
+    const live = run(steady, ['a', 'b', 'c'], 12);
+    const r = rig();
+    const got = [];
+    for (let n = 0; n < 12; n += 1) {
+        if (n && n % 2 === 0) { const kept = stored(r.state); Object.assign(r.state, kept, { captureJournal: [] }); }
+        got.push(r.next(['a', 'b', 'c']));
+    }
+    assert.deepEqual(got, live);
+});
+
+test('hiding every earlier reply changes no pick', () => {
+    const steady = rig();
+    const live = run(steady, ['a', 'b', 'c'], 9);
+    const r = rig();
+    const got = Array.from({ length: 9 }, () => { const due = r.next(['a', 'b', 'c']); for (const message of r.chat) message.is_system = true; return due; });
+    assert.deepEqual(got, live);
+});
+
+test('an edited Re-read keeps the reply\'s journal marks', () => {
+    const r = rig();
+    run(r, ['a', 'b', 'c'], 4);
     const last = r.chat.length - 1;
-    const asked = present => r.part.noteCaptureCatchUp('chat', present, r.chat.length - 1);
-    const before = asked(['a', 'b', 'c']);
-    // swipe: new text, same message id: the new swipe is a new reply to the journal and decides from the chat before it
     const original = r.chat[last].mes;
-    r.chat[last].mes = 'a different swipe';
-    assert.deepEqual(asked(['a', 'b', 'c']), before, 'a swipe decides the same way (the picks of the replies before it are unchanged)');
-    r.chat[last].mes = original;   // swipe back: finds its own entry again
-    assert.deepEqual(r.state.captureJournal.find(item => item.key === `sid:s${last + 1}`)?.roll.took, before, 'the reply\'s own entry holds what it took');
-    assert.deepEqual(asked(['a', 'b', 'c']), before, 'swipe back repeats it');
-    // reload: the journal makes a round trip through JSON and a new part decides the same
-    const copy = JSON.parse(JSON.stringify(r.state));
-    Object.assign(r.state, copy);
-    assert.deepEqual(asked(['a', 'b', 'c']), before, 'reload');
-    // edited Re-read: the reply's text changes (grown, shrunk): the marks of the reply stay
     for (const text of ['grown '.repeat(40), 'x']) {
         r.chat[last].mes = text;
-        const entry = recordReadMark(r.state, r.chat, last);
-        assert.ok(entry.roll?.took, 'the edited reply keeps its marks');
+        assert.ok(recordReadMark(r.state, r.chat, last).roll?.took, 'the edited reply keeps its marks');
         r.chat[last].mes = original;
         recordReadMark(r.state, r.chat, last);
     }
-    // a middle delete: the replies after it still count in order
-    r.chat.splice(1, 1);
-    const afterDelete = asked(['a', 'b', 'c']);
-    assert.ok(afterDelete.length <= 1 && afterDelete.every(id => ['a', 'b', 'c'].includes(id)));
-    assert.deepEqual(asked(['a', 'b', 'c']), afterDelete, 'asking twice gives the same answer');
-});
-
-test('rewind: replies cut from the end are forgotten, so the picks after them are the picks as if they never came', () => {
-    const r = rig();
-    const first = run(r, ['a', 'b', 'c'], 7);
-    const cut = r.chat.splice(5);   // back to 5 replies
-    assert.equal(cut.length, 2);
-    const again = r.next(['a', 'b', 'c']);
-    assert.deepEqual(again, first[5], 'the new 6th reply decides what the old 6th did');
 });
 
 test('a newcomer in a long chat waits N replies from their first reply, not overdue and not ahead of the others (N=4, K=1)', () => {

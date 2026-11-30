@@ -230,6 +230,7 @@ test('catch-up: every due NPC is held from the reply backfill; a newly met NPC k
     (await import('../../modules/people/runtime/runtime-narration-parts/journal-keys.js')).useReplySids(at => (at === 0 ? 'sid-0' : null));   // hosted: the reply's own ID
     const key = 'chat-x';
     const state = {
+        turn: 1,   // the reply handler's count: the rolling history is read by it
         npcs: [{ id: 'new1', overallAppearance: 'Young human woman' }, { id: 'old1' }],
         pendingBackfills: [
             { npcId: 'new1', reason: 'new-admission', attempts: 0 },

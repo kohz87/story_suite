@@ -10,7 +10,7 @@ export const PERSON_FIELDS = new Set([
     'lifeStateCertainty', 'lifeStateReason', 'location', 'lookGuess', 'mannerisms', 'manualMemories', 'manualProfileFields', 'manualProfileLocksExplicit',
     'memories', 'memoryFacts', 'memoryStamps', 'meterSetup', 'minor', 'mood', 'name', 'overallAppearance', 'personality',
     'personalityDevelopment', 'portrait', 'portraitPromptNegative', 'portraitPromptPositive', 'portraitPromptReplace', 'portraitSeed',
-    'present', 'profileEvidence', 'relationship', 'relationshipEventHistory', 'relationshipMilestones', 'relationshipProgress',
+    'present', 'profileEvidence', 'refreshMarks', 'relationship', 'relationshipEventHistory', 'relationshipMilestones', 'relationshipProgress',
     'relationshipSummary', 'relationshipSummarySource', 'role', 'secrets', 'seenCount', 'species', 'speech', 'speechDevelopment', 'status', 'tieSeen',
     'unclassifiedAppearance', 'updatedAt', 'worldActive',
 ]);

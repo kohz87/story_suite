@@ -16,7 +16,7 @@ function part(state, calls = { refresh: [], backfills: [] }, { refreshed = true 
     };
     return { ...createCatchUpPart(rt, deps), calls };
 }
-const people = (...ids) => ({ npcs: ids.map(id => ({ id, archived: false })), pendingBackfills: [] });
+const people = (...ids) => ({ npcs: ids.map(id => ({ id, archived: false })), pendingBackfills: [], turn: 1 });
 
 test('the Refresh is bound to the reply that counted it, not to whatever reply is newest when it runs', async () => {
     const { noteCaptureCatchUp, runCaptureCatchUp, calls } = part(people('a'));
