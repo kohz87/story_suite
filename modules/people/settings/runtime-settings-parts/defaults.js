@@ -20,6 +20,8 @@ export const DEFAULTS = Object.freeze({
     narrationCaptureCatchUp: 4,
     // How many people one captured reply may Refresh (1-3), each waiting N replies between Refreshes (rolling catch-up).
     narrationCaptureCatchUpPeople: 1,
+    // One narrow Refresh for a background or personality still empty a few replies after the first meeting (calls/fill-later.js).
+    fillEmptyProfileLater: true,
     portraitGenerationEnabled: true,
     portraitThemePreset: 'fantasy_anime',
     portraitCustomPresetId: DEFAULT_CUSTOM_PORTRAIT_PRESET_ID,

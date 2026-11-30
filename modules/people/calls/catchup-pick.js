@@ -5,8 +5,9 @@
    - order: (1) not refreshed for 3N replies, longest-waiting first; (2) the most seen in the last N replies; (3) ties: last refreshed, oldest first, then id.
    A person the picker leaves keeps their place: nothing is remembered, so they lead next time. */
 
-/** `history`: the replies oldest to newest, the newest being this one: [{ seen: [ids], took: [ids], manual: [ids] }]. Returns the ids to Refresh now. */
-export function pickRolling(history, every, people) {
+/** `history`: the replies oldest to newest, the newest being this one: [{ seen: [ids], took: [ids], manual: [ids] }]. Returns the ids to Refresh now.
+ *  `first`: ids that take this reply's slots before anyone (a later fill, fill-later.js); the window's limits hold for them too. */
+export function pickRolling(history, every, people, first = []) {
     const waits = Math.max(0, Math.round(Number(every) || 0));
     const per = Math.max(1, Math.min(3, Math.round(Number(people) || 1)));
     const list = Array.isArray(history) ? history : [];
@@ -31,5 +32,5 @@ export function pickRolling(history, every, people) {
     rows.sort((a, b) => (overdue(b) - overdue(a))
         || (overdue(a) && overdue(b) ? b.waited - a.waited || b.count - a.count : b.count - a.count || b.waited - a.waited)
         || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    return rows.slice(0, slots).map(row => row.id);
+    return [...new Set([...first, ...rows.map(row => row.id)])].slice(0, slots);
 }

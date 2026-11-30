@@ -8,6 +8,8 @@ import { getSettings } from '../settings/runtime-settings.js';
 import { chatContext, latestMessageId } from './runtime-scan-helpers.js';
 import { pickRolling } from './catchup-pick.js';
 import { dropTook, replyRolls, setRoll } from './catchup-history.js';
+import { captureJournalEntry } from '../runtime/runtime-narration.js';
+import { markFillLater, noteFillPresence, pickFillLater } from './fill-later.js';
 
 export function createCatchUpPart(rt, deps) {
     const { getChatKey, getChatState, isHostSwipeActive, isScanBusy, persist, processPendingBackfills, refreshNpcFromChat, readSettings = getSettings } = deps;
@@ -28,28 +30,49 @@ export function createCatchUpPart(rt, deps) {
     const newlyMet = (chatKey, id) => { const entry = queueEntry(chatKey, id); return entry?.reason === 'new-admission' && !(Number(entry.attempts) > 0); };
 
     /** Rolling catch-up: notes who is in this captured reply and returns the NPC ids it Refreshes now, or []. After each reply at most K people go; each one
-     *  waits N replies between Refreshes (catchup-pick.js). The marks live on the reply's journal entry (catchup-history.js), so a replay reads the same ones. */
-    function noteCaptureCatchUp(chatKey, npcIds = [], messageId = null) {
-        const every = Math.max(0, Math.round(Number(readSettings().narrationCaptureCatchUp) || 0));
+     *  waits N replies between Refreshes (catchup-pick.js). The marks live on the reply's journal entry (catchup-history.js), so a replay reads the same ones.
+     *  `fill` (the reply handler's call): one person due a later fill (fill-later.js) takes a slot first; with the rolling Refresh off, or not run on this
+     *  reply (`rolling: false`), it is the only one. */
+    function noteCaptureCatchUp(chatKey, npcIds = [], messageId = null, { fill = false, rolling = true } = {}) {
+        const settings = readSettings();
+        const every = rolling ? Math.max(0, Math.round(Number(settings.narrationCaptureCatchUp) || 0)) : 0;
+        const filling = fill && settings.fillEmptyProfileLater === true;
         const state = getChatState(chatKey);
         const chat = chatContext().chat || [];
-        if (!every || !state || !Number.isInteger(messageId)) return [];
-        if (!setRoll(state, chat, messageId, 'seen', npcIds.filter(Boolean))) return [];
-        const history = replyRolls(state, chat, messageId, CATCH_UP_LOOKBACK * every);
-        const due = pickRolling(history, every, readSettings().narrationCaptureCatchUpPeople);
-        setRoll(state, chat, messageId, 'took', due);
+        if ((!every && !filling) || !state || !Number.isInteger(messageId)) return [];
+        if (every && !setRoll(state, chat, messageId, 'seen', npcIds.filter(Boolean))) return [];
+        if (filling && !noteFillPresence(state, chat, messageId, npcIds)) return [];
+        const later = filling ? pickFillLater(state, chat, messageId, chatContext().name1) : null;
+        const history = every ? replyRolls(state, chat, messageId, CATCH_UP_LOOKBACK * every) : [];
+        let due = every ? pickRolling(history, every, settings.narrationCaptureCatchUpPeople) : [];
+        // (With the rolling Refresh not run here, a scan may already have taken people on this reply: they keep their marks.)
+        const already = every ? [] : captureJournalEntry(state, chat, messageId)?.roll?.took || [];
+        // Someone due their full Refresh gets that (it reads the empty fields too); otherwise the fill takes one of the reply's slots, if one is left.
+        const wanted = later && !due.includes(later.id) && !already.includes(later.id) ? (every ? pickRolling(history, every, settings.narrationCaptureCatchUpPeople, [later.id]) : [later.id]) : [];
+        if (wanted.includes(later?.id)) { due = wanted; markFillLater(state, chat, messageId, later.id, later.fields); }
+        if (every || due.length) setRoll(state, chat, messageId, 'took', [...already, ...due]);
         persist();
         // Every due NPC is held from the reply's own backfill start (it would race the Refresh for the chat and could win it, leaving a
         // newly met NPC without the Refresh); a newly met NPC's backfill runs right after the Refresh instead (runCaptureCatchUp).
-        if (due.length) taken.set(chatKey, new Set(due));
+        if (due.length) taken.set(chatKey, new Set([...already, ...due]));
         return due;
+    }
+
+    // A Refresh that did not run leaves the person where they were: not taken, and a later fill not asked for.
+    function giveBack(chatKey, at, id) {
+        if (!Number.isInteger(at) || getChatKey() !== chatKey) return;
+        const state = getChatState(chatKey);
+        const chat = chatContext().chat || [];
+        dropTook(state, chat, at, id);
+        markFillLater(state, chat, at, id, null);
+        persist();
     }
 
     async function runCaptureCatchUp(chatKey, ids, tries = 0, at = null) {
         if (!ids.length || getChatKey() !== chatKey) { taken.delete(chatKey); return; }
         if (isScanBusy(chatKey) || isHostSwipeActive()) {
             if (tries < CATCH_UP_RETRIES) setTimeout(() => void runCaptureCatchUp(chatKey, ids, tries + 1, at), CATCH_UP_RETRY_MS);
-            else taken.delete(chatKey);
+            else { taken.delete(chatKey); for (const id of ids) giveBack(chatKey, at, id); }
             return;
         }
         const established = [];
@@ -59,8 +82,9 @@ export function createCatchUpPart(rt, deps) {
                 if (!getChatState(chatKey).npcs.some(npc => npc.id === id && !npc.archived)) continue;
                 const fresh = newlyMet(chatKey, id);
                 if (!fresh) established.push(id);
-                const refreshed = await refreshNpcFromChat(id, { automatic: true, fillLooks: false, ...(Number.isInteger(at) ? { at } : {}) }); // (ONEPASSCAPR2-3) the admission backfill owns the single fill
-                if (!refreshed && Number.isInteger(at) && getChatKey() === chatKey) { dropTook(getChatState(chatKey), chatContext().chat || [], at, id); persist(); }   // not Refreshed: still waiting, so they lead next time
+                let failed = false;   // a later fill whose call failed was still asked for: it is not asked again
+                const refreshed = await refreshNpcFromChat(id, { automatic: true, fillLooks: false, ...(Number.isInteger(at) ? { at, onFillFailed: () => { failed = true; } } : {}) }); // (ONEPASSCAPR2-3) the admission backfill owns the single fill
+                if (!refreshed && !failed) giveBack(chatKey, at, id);   // not Refreshed: still waiting, so they lead next time
                 // A Refresh that worked has covered an established person; the queued repair would only repeat it. A newly met one keeps its backfill.
                 if (refreshed && !fresh && getChatKey() === chatKey) {
                     const latest = getChatState(chatKey);

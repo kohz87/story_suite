@@ -1196,5 +1196,9 @@
   "tests/people/twin-wording.test.js": "Tests which wordings name two people as twins, with every phrase the earlier reviews blocked.",
   "tests/people/twin-share.test.js": "Tests the twins' shared birthday: which date gives way, which dates are kept, and the age cases the earlier reviews blocked.",
   "tests/people/twin-ages.test.js": "Tests over forward and random stories that a reply stating an age stores that age for a twin as for a plain sibling.",
-  "tests/people/twin-replay.test.js": "Tests the twins' birthday on a real store: later arrival, delete, swipe, Re-read, Continue, rebuild and unmarked replies."
+  "tests/people/twin-replay.test.js": "Tests the twins' birthday on a real store: later arrival, delete, swipe, Re-read, Continue, rebuild and unmarked replies.",
+  "modules/people/calls/fill-later.js": "Picks who gets the one later Refresh of an empty background or personality, and keeps each reply's marks of who it counts and what was asked.",
+  "modules/people/calls/fill-later-scope.js": "Says which of background and personality a person lacks, and cuts a Refresh answer to those fields.",
+  "tests/people/fill-later.test.js": "Tests the later fill's rules: when someone is due, swipe and delete, the shared Refresh budget and the cut answer.",
+  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay."
 }

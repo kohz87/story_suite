@@ -66,6 +66,7 @@ export function createSettingsBindPart(rt, deps) {
         bindCustomFieldSettings();
         bindSettingsCheckbox('#people_reactivate_archived', 'autoReactivateArchived');
         bindSettingsCheckbox('#people_layered_secrets', 'layeredSecrets');
+        bindSettingsCheckbox('#people_fill_empty_later', 'fillEmptyProfileLater');
         $(document).on('change.ppl', '#people_portrait_theme_preset', function () {
             const settings = getSettings();
             const saved = portraitSettingsSnapshot(settings);

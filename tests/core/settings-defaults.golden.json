@@ -30,6 +30,7 @@
       "demoteAfter": 3,
       "dossierStyle": "neutral",
       "enabled": true,
+      "fillEmptyProfileLater": true,
       "fullScanEveryTurn": false,
       "gateDays": 3,
       "gateStrength": "normal",

@@ -5,13 +5,15 @@ import { chatContext as getContext } from './runtime-scan-helpers.js';
 import { recentTranscript, recentUserDevelopmentContext, currentExclusions, storyDayAt, storyDaysForTranscript, refreshMessageGate } from '../transcript/transcript.js';
 import { copiesLineSummary, takeSummarySource } from '../core/relationship-summary-source.js';
 import { DEFAULT_RELATIONSHIP, relationshipSummaryConsistent, calibrateRelationshipSummary, npcMatchesLabel, buildProfileRefreshPrompt, extractExplicitKeyRelationshipEdges, normalizeCustomFields } from '../core/core.js';
-import { setNpcChatRefreshIndicator, relationshipNumber, latestMessageId } from './runtime-scan-helpers.js';
+import { setNpcChatRefreshIndicator, relationshipNumber, latestMessageId, replayScope } from './runtime-scan-helpers.js';
 import { getSettings, effectiveCustomFieldNames } from '../settings/runtime-settings.js';
 import { createTargetedScopePart } from './runtime-targeted-scope.js';
 import { fillFailureNote } from '../meters/npc-lines-parts/fill-in.js';
 import { fillAllowed, FILL_MERGE_OPTION } from '../appearance/appearance-fill.js';
 import { noteManualRefresh } from './catchup-history.js';
 import { applyBackgroundRule } from './refresh-background.js';
+import { emptyProfileFields, narrowToProfileFields } from './fill-later-scope.js';
+import { captureJournalEntry } from '../runtime/runtime-narration.js';
 
 const { profileRowBindsToTarget, rowContradictsTarget, soleRowMayBeTarget, edgeTouchesResolvedTarget } = createTargetedScopePart();
 
@@ -58,7 +60,8 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
 
     // (1.2.11) `automatic`: a one-pass catch-up, not the reader's click. It stays quiet unless it
     // changed something, and never touches a dossier open in the editor.
-    async function refreshNpcFromChat(npcId, { automatic = false, fillLooks = false, retried = false, at = null } = {}) {
+    // An automatic one whose reply is marked as this person's later fill (fill-later.js) writes only the marked fields that are still empty and unlocked.
+    async function refreshNpcFromChat(npcId, { automatic = false, fillLooks = false, retried = false, at = null, onFillFailed = null } = {}) {
         const notify = automatic ? () => {} : (level, text) => globalThis.toastr?.[level]?.(text);
         const id = String(npcId || '').trim();
         const ctx = getContext();
@@ -86,6 +89,10 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
         const state = getChatState(chatKey);
         const existing = state.npcs.find(npc => npc.id === id);
         if (!existing) return false;
+        // The mark is read from the reply's entry, never passed in, so a replay of the kept answer is cut the same way.
+        const marked = automatic ? captureJournalEntry(replayScope() || state, getContext().chat || [], Number.isInteger(at) ? at : latestMessageId(true))?.roll?.fill?.[id] : null;
+        const stillEmpty = npc => emptyProfileFields(npc).filter(field => marked.includes(field));
+        if (marked && !stillEmpty(existing).length) return true;
         const transcript = recentTranscript(settings.scanDepth, { messageIds: true, hidden: true });
         const developmentSourceMessageIds = [...transcript.matchAll(/^\[m(\d+)\]/gm)]
             .map(match => Number(match[1])).filter(Number.isInteger);
@@ -98,7 +105,7 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
         // Never the reader's own character, never a dead/archived record (appearance-fill.js). Nothing else changes in this call.
         const fillBlankLooks = (fillLooks || !automatic) && fillAllowed(existing, ctx.name1);
         // (v2 hidden notes) A Refresh looks for this person's story events (never writes layers: the dossier is not new).
-        const notes = hostedTargetNotes(existing, { tastes: true });
+        const notes = marked ? null : hostedTargetNotes(existing, { tastes: true });
         const prompt = buildProfileRefreshPrompt({
             transcript,
             targetNpc: hostedMeterView([existing])[0],   // hosted: its currentRelationship is the slice's
@@ -119,7 +126,7 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
             indicator: 'refresh',
             // (REFRESHCANCEL) Only this person's record changed while it ran: read again once on the new record, then report.
             retry: () => retried ? (notify('info', 'NPC State: this dossier kept changing during the refresh; stale result was discarded.'), false)
-                : refreshNpcFromChat(id, { automatic, fillLooks, retried: true, at }),
+                : refreshNpcFromChat(id, { automatic, fillLooks, retried: true, at, onFillFailed }),
             staleLabel: 'dossier refresh',
             checkpoint: 'chat-refresh',
             metricsLabel: 'targeted-refresh',
@@ -157,6 +164,11 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
                 const localEdges = extractExplicitKeyRelationshipEdges(transcript, roster, currentExclusions()).filter(edgeTouchesTarget);
                 const modelEdges = (Array.isArray(parsed.keyRelationshipEdges) ? parsed.keyRelationshipEdges : []).filter(edgeTouchesTarget);
                 parsed.keyRelationshipEdges = [...modelEdges, ...localEdges];
+                if (marked) {
+                    const fields = liveBefore ? stillEmpty(liveBefore) : [];
+                    const said = narrowToProfileFields(parsed, fields);
+                    if (!said) return { ok: false, noChange: true, result: true, localEdges: [] };
+                }
                 if (!parsed.npcs.length && !(parsed.profileUpdates || []).length && !parsed.keyRelationshipEdges.length) {
                     notify('info', `NPC State: no grounded dossier changes found for ${existing.name} in the last ${settings.scanDepth} messages.`);
                     // The reader's own Refresh counts as the last Refresh whether or not it changed anything.
@@ -192,7 +204,7 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
                 // a proposal the merge rejected (for example an unsupported obligation) is not restored here.
                 // Hosted, that gate and the wording read the slice's numbers and milestones (a read-time view; the record keeps its own).
                 const shown = hostedMeterView([refreshed])[0];
-                if (proposedSummary && !(liveBefore.manualProfileFields || []).includes('relationshipSummary')
+                if (!marked && proposedSummary && !(liveBefore.manualProfileFields || []).includes('relationshipSummary')
                     && !copiesLineSummary(proposedSummary, liveBefore)
                     && relationshipSummaryConsistent(proposedSummary, shown.relationship, transcript, shown.relationshipMilestones)) {
                     refreshed.relationshipSummary = calibrateRelationshipSummary(proposedSummary, shown.relationship);
@@ -215,6 +227,7 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
             },
             onError: error => {
                 console.error('[NPC State] targeted chat refresh failed', error);
+                if (marked && error?.code !== 'NPC_SCANNER_ROUTE_CANCELLED') onFillFailed?.();
                 // (NSD11) A failed catch-up shows the same note as a failed fill-in; nothing was written (the call failed before the merge).
                 // A cancelled or discarded call (chat change, cancel, scope no longer current) failed nothing, so it stays silent; an error or a timeout shows the note.
                 if (automatic) { if (error?.code !== 'NPC_SCANNER_ROUTE_CANCELLED') globalThis.toastr?.warning?.(fillFailureNote(existing.name)); }
