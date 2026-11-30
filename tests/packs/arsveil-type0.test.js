@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkPairing, validatePack } from '../../packs/validate.js';
 import { readDefs } from '../../modules/world/daily/defs.js';
+import { ENGINE_FACTS } from '../../modules/world/chronicle/world-daily/holding-facts.js';
 
 const read = folder => readFileSync(new URL(`../../examples/packs/${folder}/pack.json`, import.meta.url), 'utf8');
 const written = JSON.parse(read('arsveil-type0'));
@@ -12,8 +13,7 @@ const written = JSON.parse(read('arsveil-type0'));
 test('the pack check passes, and the pairing check with Frontier rules finds nothing', () => {
     const world = validatePack(read('arsveil-type0'));
     assert.equal(world.ok, true, JSON.stringify(world.errors));
-    // The only warnings: hidden lore whose event openers went with the dated plot.
-    assert.deepEqual((world.warnings ?? []).filter(warning => warning.code !== 'UNWRITTEN_FACT'), []);
+    assert.deepEqual(world.warnings ?? [], []);
     const paired = checkPairing(world.pack, validatePack(read('ersveil-game')).pack);
     assert.deepEqual([paired.errors, paired.warnings], [[], []]);
     assert.equal(written.recommends.game.id, 'ersveil-game');
@@ -86,7 +86,7 @@ test('no event or template names a removed event or fact, or keeps wording that 
     const source = JSON.parse(read('arsveil')).content;
     const kept = new Set(written.content.worldEvents.map(event => event.id));
     // The holding facts are written by the engine; the start's by the start.
-    const facts = writtenFacts(written.content, new Set([...(written.content.start.world.facts ?? []), 'pc-holding-founded', 'pc-seat-claimed']));
+    const facts = writtenFacts(written.content, new Set([...(written.content.start.world.facts ?? []), ...ENGINE_FACTS]));
     const gone = [...source.worldEvents.map(event => event.id).filter(id => !kept.has(id)), ...[...writtenFacts(source)].filter(id => !facts.has(id))];
     assert.ok(gone.length > 100);
     const named = new RegExp(`(?<![\\w-])(${gone.join('|')})(?![\\w-])`);

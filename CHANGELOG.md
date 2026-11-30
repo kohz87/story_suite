@@ -5,6 +5,8 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Prologue: a greeting's hidden “~ start” line sets a new chat's date and place (Pack Studio's Export card writes it). It replaces the “years before the start date” setting: use a prologue greeting.
+- Arsveil 0.1.3 (also in Arsveil-Type0): the eleven cast people have shorter looks and personalities, without ages and with less backstory, and plainer habits.
+- Prologue: before a new chat, set Settings › World and time › “Start the story N years before the world's start date”; the world's opening troubles wait for that date, and people appear once born (raise Longest time jump to skip years at once).
 - You: new chats keep your character's lasting body, and your age once the story states it; the age moves with the story clock.
 - Text RPG: with Gear on, a companion from a world pack now joins already wearing their own signature gear.
 - Text RPG: a companion's roll now counts a shared word with a strength or ability (not only the exact phrase), plus 1 for every 10 levels.
