@@ -23,7 +23,7 @@ export function hitPerson(domain) {
         const record = ctx.read(domain)?.npcs?.[payload.id];
         if (!record) ctx.fail('NOT_FOUND', 'No such person.');
         if (!ctx.claim(`people:hit:${payload.key}`)) return quiet(`people.hit:${payload.key}`);
-        const prev = readPersonCondition(record);
+        const prev = readPersonCondition(ctx.read(domain), payload.id);
         const fight = isKey(payload.fight) ? payload.fight : String(ctx.reply?.sid ?? payload.key).slice(0, 80);
         const { cond, applied, blocked } = runHit(prev, { steps: payload.steps, fight, armour: armourOf(ctx, payload.id) });
         writePersonCondition(ctx, domain, payload.id, prev, cond);
@@ -43,7 +43,7 @@ export function strainPerson(domain) {
         const row = (Array.isArray(record?.abilities) ? record.abilities : []).find(item => same(item?.name, payload.skill));
         const cost = row?.cost ?? 'free';
         if (!row || cost === 'free' || !ctx.claim(`people:strain:${payload.check}`)) return quiet(`people.strain:${payload.check}`);
-        const prev = readPersonCondition(record);
+        const prev = readPersonCondition(ctx.read(domain), payload.id);
         const { cond, effects } = applyTry({ cond: prev, cost, band: payload.band, numbers: checkNumbers(ctx) });
         writePersonCondition(ctx, domain, payload.id, prev, cond);
         return { summary: '', narrate: false, data: { v2: { key: `people.strain:${payload.check}`, result: { strain: cond.strain, wounds: cond.wounds, edge: effects.edge } } } };

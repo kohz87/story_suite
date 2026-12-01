@@ -1,11 +1,12 @@
 // Checks the shape of the people domain's slice and of the view a mirror sends: version, order equals the keys, plain JSON, no positional records,
 // record keys that follow NPC State's own id rule (`npc_` + a name slug, as makeNpcId makes them), safe as JSON-pointer segments,
 // portraits that are file references only ({ path, type, hash }, never image bytes) and a socialGraph whose keys are pointer-safe and whose edge ids are people ids.
-// Also the two keys the dossier writer does not own: `bonds` (the meters, keyed by the same npc_ ids; their inner shape is NPC State's to check, but for the reply window, which a replay can build) and the
+// Also the keys the dossier writer does not own: `condition` (validate-condition.js), `bonds` (the meters, keyed by the same npc_ ids; their inner shape is NPC State's to check, but for the reply window, which a replay can build) and the
 // scan marker `scan` ([lastSid, swipeKey, since]: the last reply NPC State read and the replies since).
 
 import { PERSON_FIELDS } from './person-fields.js';
 import { soundWindow } from '../meters/npc-meters-config-parts/reply-window.js';
+import { conditionStoreProblems } from './validate-condition.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const LISTS = ['candidates', 'dismissed', 'userDismissedGroups'];
@@ -84,6 +85,7 @@ export function validatePeople(slice) {
     if (hasImageBytes(slice)) errors.push('The people domain holds image bytes (a data URL); portraits are kept as files.');
     errors.push(...graphProblems(slice.socialGraph));
     errors.push(...ownProblems(slice));
+    errors.push(...conditionStoreProblems(slice.condition));
     if (isObject(slice.npcs) && Object.keys(slice.npcs).some(id => !isPeopleId(id))) errors.push('A people record is keyed by something that is not an NPC id (npc_ and a name).');
     if (isObject(slice.npcs) && Array.isArray(slice.order)) {
         const keys = Object.keys(slice.npcs);

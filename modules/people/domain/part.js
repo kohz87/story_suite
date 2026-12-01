@@ -18,17 +18,19 @@ import { peopleStamp } from './change-stamp.js';
 import { peopleTwins } from './twins.js';
 import { peopleFill } from './cast-fill.js';
 import { peopleSkill } from './skill.js';
+import { peopleCondition } from '../condition-commands.js';
 
 export const PEOPLE_DOMAIN = 'people';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-// The keys of the slice the dossier writer does not own: `bonds` (people.bonds) and `scan` (people.write's own `scan` field, never its view).
-const OWN_KEYS = ['bonds', 'scan'];
+// The keys of the slice the dossier writer does not own: `bonds` (people.bonds), `scan` (people.write's own `scan` field, never its view) and
+// `condition` (companions' wounds and strain, ../condition-people.js).
+const OWN_KEYS = ['bonds', 'scan', 'condition'];
 // The slice a chat's first people write starts from, and what an absent people domain replays as (REPLAY.md "Deferred domains"): every
 // container a later reply's leaf writes go into is here, so deleting the reply that made the slice keeps the later meter moves. (`scan`
 // is stored as an array [lastSid, swipeKey, since], so every marker write is one whole replace and survives such a delete.)
-const initialPeople = () => ({ v: 1, order: [], npcs: {}, bonds: { npcs: {}, problems: [] } });
+const initialPeople = () => ({ v: 1, order: [], npcs: {}, bonds: { npcs: {}, problems: [] }, condition: { wounds: {}, strain: {}, shields: {} } });
 const withoutOwn = slice => Object.fromEntries(Object.entries(slice).filter(([key]) => !OWN_KEYS.includes(key)));
 const EMPTY = hashJson(withoutOwn(initialPeople()));
 
@@ -41,10 +43,11 @@ function dossierHash(slice) {
 
 export function createPeoplePart() {
     const skill = peopleSkill(PEOPLE_DOMAIN);
+    const condition = peopleCondition(PEOPLE_DOMAIN);
     return {
         // `holders`: a person's dossier or meter record a deleted first reply made is remade when a later reply writes under it (replay rule i,
         // ./dossier-holder.js, ./bond-holder.js). The dossier goes first: the meter record is made from it.
-        domains: { [PEOPLE_DOMAIN]: { initial: initialPeople, deferred: true, snapshot: 'when-present', validate: validatePeople, holders: { npcs: { make: remakeDossier, list: 'order' }, 'bonds/npcs': { make: remakeBond, after: 'npcs' } } } },
+        domains: { [PEOPLE_DOMAIN]: { initial: initialPeople, deferred: true, snapshot: 'when-present', validate: validatePeople, counters: ['condition/wounds/*/wounds', 'condition/strain/*/strain'], holders: { npcs: { make: remakeDossier, list: 'order' }, 'bonds/npcs': { make: remakeBond, after: 'npcs' } } } },
         commands: {
             // Replaces the dossier keys of the people draft with the view, for the reply the view belongs to (`source`: { sid, swipeKey }); the store diffs it
             // into leaf ops. `bonds` stays as stored. `scan` ({ lastSid, swipeKey, since }), when given, replaces the stored scan marker; absent, it stays.
@@ -97,10 +100,12 @@ export function createPeoplePart() {
             ...peopleTwins(PEOPLE_DOMAIN),
             ...peopleFill(PEOPLE_DOMAIN, { validate: validatePeople }),
             ...skill.commands,
+            ...condition.commands,
         },
         queries: {
             ...peopleQueries(PEOPLE_DOMAIN),
             ...skill.queries,
+            ...condition.queries,
             // The hash of the stored people slice, to compare with a view's; { dossiers: true }: without `bonds` and `scan`, null when no dossier is stored.
             'people.hash': (state, args) => (args?.dossiers === true ? dossierHash(state?.domains?.[PEOPLE_DOMAIN]) : (state?.domains?.[PEOPLE_DOMAIN] === undefined ? null : hashJson(state.domains[PEOPLE_DOMAIN]))),
         },

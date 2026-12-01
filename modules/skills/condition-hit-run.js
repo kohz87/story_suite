@@ -1,5 +1,5 @@
-// Runs a hit and records a condition's change for a replay: the armour and shield of the one hit a person takes (`armourOf` asks Bag, 'party' for the
-// reader, the dossier's id for a companion), and `markChanged`, which marks each part that moved so a deleted reply takes its own change away.
+// Runs a hit and stores a condition's change: the armour and shield of the one hit a person takes (`armourOf` asks Bag, 'party' for the reader, the
+// dossier's id for a companion), and `writeCondition`, which writes only the parts that moved, so a replay counts only a reply's own change.
 
 import { ask } from './ask.js';
 import { applyHit } from './condition-hit.js';
@@ -20,9 +20,8 @@ export function runHit(cond, { steps, fight, armour = NONE }) {
     return { cond: hit.cond, applied: hit.applied, blocked: Math.max(0, steps - soak.steps) };
 }
 
-/** Marks the parts of a condition that changed under `base` (ctx.ifThere on `domain`), so a replay takes only its own change away. */
-export function markChanged(ctx, domain, base, prev, next) {
-    if (prev.wounds !== next.wounds) ctx.ifThere?.(domain, `${base}/wounds`);
-    if (prev.strain !== next.strain) ctx.ifThere?.(domain, `${base}/strain`);
-    if (JSON.stringify(prev.shield) !== JSON.stringify(next.shield)) ctx.ifThere?.(domain, `${base}/shield`);
+/** Writes on `held` (a drafted condition) the parts of `next` that differ from `prev`; a part that did not move is left as stored. */
+export function writeCondition(held, prev, next) {
+    for (const part of ['wounds', 'strain']) if (prev[part] !== next[part]) held[part] = next[part];
+    if (JSON.stringify(prev.shield) !== JSON.stringify(next.shield)) held.shield = next.shield;
 }

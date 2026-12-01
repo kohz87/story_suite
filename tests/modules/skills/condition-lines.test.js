@@ -43,12 +43,13 @@ test('a name nobody has fails NOT_FOUND', () => {
     assert.throws(() => routeOf(ctx, 'Nobody'), error => error.code === 'NOT_FOUND');
 });
 
-test('a hit line goes to skills.hit for the reader, with a key from its place in the reply and the fight it names', () => {
+test('a hit line goes to skills.hit for the reader, with a key from its reply and the fight it names', () => {
     const { ctx, calls } = lineCtx({ ...READER, ...SAI });
-    applyHitLine(ctx, { kind: 'hit', name: 'you', labels: { steps: '2', why: 'a blade', fight: 'the gate' } }, 3);
+    applyHitLine(ctx, { kind: 'hit', name: 'you', labels: { steps: '2', why: 'a blade', fight: 'the gate' } });
     assert.equal(calls[0].name, 'skills.hit');
-    assert.deepEqual(calls[0].args, { steps: 2, key: 'rp_00000001:3:hit:a blade', fight: 'the gate' });
-    applyHitLine(ctx, { kind: 'hit', name: 'Sai', labels: { steps: '1' } }, 4);
+    assert.match(calls[0].args.key, /^rp_00000001:[0-9a-f]{16}$/);
+    assert.deepEqual([calls[0].args.steps, calls[0].args.fight], [2, 'the gate']);
+    applyHitLine(ctx, { kind: 'hit', name: 'Sai', labels: { steps: '1' } });
     assert.equal(calls[1].name, 'people.hit');
     assert.equal(calls[1].args.id, 'npc_00000001');
     // (no fight label: the shield's fight is the reply, so one hit a reply)
@@ -70,5 +71,8 @@ test('steps are whole numbers from 1 to 5; the key of a line is stable for the s
     assert.equal(stepsOf(ctx, '5'), 5);
     assert.throws(() => stepsOf(ctx, '6'), error => error.code === 'INVALID');
     assert.throws(() => stepsOf(ctx, undefined), error => error.code === 'INVALID');
-    assert.equal(lineKey(ctx, { kind: 'rest', labels: {} }, 0), 'rp_00000001:0:rest:');
+    const blow = why => lineKey(ctx, { kind: 'hit', labels: { steps: '1', why } }, { reader: true });
+    assert.equal(blow('a wolf'), blow('A wolf'));
+    assert.notEqual(blow('a wolf'), blow('a spear'));
+    assert.notEqual(blow('a wolf'), lineKey(ctx, { kind: 'hit', labels: { steps: '1', why: 'a wolf' } }, { reader: false, key: 'npc_00000001' }));
 });

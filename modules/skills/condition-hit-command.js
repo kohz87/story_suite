@@ -2,9 +2,9 @@
 // counted. Once per line key (the reply's line), so a retry is the same hit. Story-written only (not a button).
 
 import { isRecord } from './shape.js';
-import { draftSkills } from './draft.js';
+import { draftCondition } from './condition-draft.js';
 import { conditionOf } from './condition-state.js';
-import { armourOf, markChanged, runHit } from './condition-hit-run.js';
+import { armourOf, runHit, writeCondition } from './condition-hit-run.js';
 
 const FIELDS = ['steps', 'key', 'fight'];
 
@@ -17,12 +17,11 @@ export function hitReader(ctx, payload) {
     if (!Number.isSafeInteger(payload.steps) || payload.steps < 1 || payload.steps > 5) ctx.fail('INVALID', 'steps is a whole number from 1 to 5.');
     if (typeof payload.key !== 'string' || !payload.key) ctx.fail('INVALID', 'A hit needs the key of its line.');
     if (!ctx.claim(`skills:hit:${payload.key}`)) return { summary: '', narrate: false, data: { v2: { key: `skills.hit:${payload.key}`, result: { applied: 0, blocked: 0 } } } };
-    const slice = draftSkills(ctx);
-    const prev = conditionOf(slice.condition);
+    const held = draftCondition(ctx);
+    const prev = conditionOf(held);
     const fight = typeof payload.fight === 'string' && payload.fight ? payload.fight : String(ctx.reply?.sid ?? payload.key).slice(0, 80);
     const { cond, applied, blocked } = runHit(prev, { steps: payload.steps, fight, armour: armourOf(ctx, 'party') });
-    slice.condition = cond;
-    markChanged(ctx, 'skills', '/condition', prev, cond);
+    writeCondition(held, prev, cond);
     const summary = applied > 0 ? `You take ${applied} wound step${applied === 1 ? '' : 's'}${blocked ? ` (${blocked} turned)` : ''}.` : 'The blow is turned.';
     return { summary, narrate: true, data: { v2: { key: `skills.hit:${payload.key}`, result: { applied, blocked, wounds: cond.wounds } } } };
 }

@@ -48,9 +48,9 @@ test('the capture dispatch refuses a line of another kind', () => {
     assert.throws(() => applySkillsLine(ctx, { kind: 'check', name: 'x', labels: {} }), error => error.code === 'INVALID');
 });
 
-test('the kinds: the three heads, grammars for skill and train (lesson is not taught), each under the Skills feature', () => {
+test('the kinds: their heads, grammars for skill and train (lesson is not taught), each under the Skills feature', () => {
     const kinds = part.kinds;
-    assert.deepEqual(Object.keys(kinds).sort(), ['lesson', 'skill', 'train']);
+    assert.deepEqual(Object.keys(kinds).sort(), ['heal', 'hit', 'lesson', 'rest', 'skill', 'train']);
     assert.deepEqual(kinds.skill.heads, ['+ skill']);
     assert.deepEqual(kinds.train.heads, ['~ train']);
     assert.equal(kinds.lesson.grammar, LESSON_GRAMMAR);
@@ -65,11 +65,11 @@ test('the module: id skills, hidden, one capture handler, its domain, commands, 
     assert.equal(SKILLS_MODULE_ID, 'skills');
     assert.equal(skillsModule.id, 'skills');
     assert.equal(skillsModule.hidden, true);
-    assert.deepEqual(Object.keys(skillsModule.capture.kinds).sort(), ['lesson', 'skill', 'train']);
+    assert.deepEqual(Object.keys(skillsModule.capture.kinds).sort(), ['heal', 'hit', 'lesson', 'rest', 'skill', 'train']);
     assert.equal(typeof skillsModule.capture.apply, 'function');
     assert.deepEqual(Object.keys(skillsModule.domains), ['skills']);
-    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.create', 'skills.edit', 'skills.learn', 'skills.lesson', 'skills.practice', 'skills.train']);
-    assert.deepEqual(Object.keys(skillsModule.queries).sort(), ['skills.list', 'skills.reader', 'skills.skill']);
+    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.create', 'skills.edit', 'skills.heal', 'skills.hit', 'skills.learn', 'skills.lesson', 'skills.practice', 'skills.rest', 'skills.strain', 'skills.timeHeal', 'skills.train']);
+    assert.deepEqual(Object.keys(skillsModule.queries).sort(), ['skills.condition', 'skills.list', 'skills.reader', 'skills.skill']);
     assert.equal(skillsModule.features[0].id, 'skills.enabled');
     assert.equal(skillsModule.features[0].default, true);
 });

@@ -3,10 +3,10 @@
 import { labelOf } from './line-labels.js';
 import { lineKey, routeOf, stepsOf } from './condition-route.js';
 
-/** Applies one `~ heal` line; `at` is the line's place in its reply. */
-export function applyHealLine(ctx, line, at = 0) {
+/** Applies one `~ heal` line. */
+export function applyHealLine(ctx, line) {
     const target = routeOf(ctx, line?.name);
-    const payload = { steps: stepsOf(ctx, labelOf(line, 'steps')), key: lineKey(ctx, line, at) };
+    const payload = { steps: stepsOf(ctx, labelOf(line, 'steps')), key: lineKey(ctx, line, target) };
     if (target.reader) return { ...ctx.call('skills.heal', payload), narrate: true };
     return { ...ctx.call('people.heal', { id: target.key, ...payload }), narrate: true };
 }

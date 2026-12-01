@@ -1,9 +1,11 @@
 // The words that lead the Condition line: the wound word and the strain word, lower case, each only when it is not the first stage ("wounded,
 // tired"). The free text (other states, gear) follows after a semicolon: "wounded, tired; left boot soaked". Pure.
 
-import { woundWord, WOUND_MAX } from './condition-wounds.js';
-import { strainWord, STRAIN_MAX } from './condition-strain.js';
+import { woundWord, WOUND_MAX, WOUND_STAGES } from './condition-wounds.js';
+import { strainWord, STRAIN_MAX, STRAIN_STAGES } from './condition-strain.js';
 
+const STAGE_WORDS = new Set([...WOUND_STAGES, ...STRAIN_STAGES].map(word => word.toLowerCase()));
+const parts = text => text.split(',').map(part => part.trim().toLowerCase()).filter(Boolean);
 const tidy = text => String(text ?? '').normalize('NFC').replace(/\s+/gu, ' ').trim();
 
 /** The lead words of a condition ({ wounds, strain }): [] for a healthy, rested person. */
@@ -15,15 +17,16 @@ export function leadWords({ wounds = 0, strain = 0 } = {}) {
 }
 
 /**
- * The free text without a lead the text already starts with: "wounded, tired; left boot soaked" is "left boot soaked" when the lead words are
- * wounded and tired (the narrator may copy the lead into its own Condition text). Any other text is kept whole.
+ * The free text without a lead the text starts with (the narrator may copy the lead into its own Condition text, and the lead may have moved
+ * since). Before a semicolon, any list of stage words is a lead: "wounded, tired; left boot soaked" is "left boot soaked". With no semicolon
+ * the text goes only when it says nothing but the lead's own words now. Any other text is kept whole.
  */
 export function stripLead(text, words) {
     const clean = tidy(text);
     const cut = clean.indexOf(';');
-    if (cut < 0) return clean;
-    const head = clean.slice(0, cut).split(',').map(part => part.trim().toLowerCase()).filter(Boolean);
-    return head.length && head.every(part => words.includes(part)) ? clean.slice(cut + 1).trim() : clean;
+    const head = parts(cut < 0 ? clean : clean.slice(0, cut));
+    const isLead = head.length > 0 && head.every(part => (cut < 0 ? words.includes(part) : STAGE_WORDS.has(part)));
+    return isLead ? (cut < 0 ? '' : clean.slice(cut + 1).trim()) : clean;
 }
 
 /** The whole Condition line's text: the lead words, a semicolon, then the free text (its own lead stripped); either part alone when the other is empty. */

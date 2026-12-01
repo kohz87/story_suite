@@ -46,7 +46,8 @@
       "weightExpert": 60,
       "weightGrandmaster": 20,
       "weightMaster": 40,
-      "weightNovice": 100
+      "weightNovice": 100,
+      "woundHealDays": 3
     },
     "npc-state-delta": {
       "admissionMode": "conservative",

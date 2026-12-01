@@ -5,9 +5,10 @@
 import { isRecord } from './shape.js';
 import { SKILL_ID } from './ids.js';
 import { draftSkills } from './draft.js';
+import { draftCondition } from './condition-draft.js';
 import { conditionOf } from './condition-state.js';
 import { applyTry } from './condition-try.js';
-import { markChanged } from './condition-hit-run.js';
+import { writeCondition } from './condition-hit-run.js';
 import { checkNumbers } from './numbers.js';
 
 const FIELDS = ['skill', 'check', 'band'];
@@ -23,12 +24,11 @@ export function strainFromTry(ctx, payload) {
     if (!SKILL_ID.test(payload.skill ?? '')) ctx.fail('INVALID', 'A skill id looks like sk_k3f9a2qz.');
     if (!CHECK_ID.test(payload.check ?? '')) ctx.fail('INVALID', 'A check id looks like ck_k3f9a2qz.');
     if (!BANDS.includes(payload.band)) ctx.fail('INVALID', 'A band is great, success, at a cost or failure.');
-    const slice = draftSkills(ctx);
-    const row = slice.skills?.[payload.skill];
+    const row = draftSkills(ctx).skills?.[payload.skill];
     if (!row || row.cost === 'free' || !ctx.claim(`skills:strain:${payload.check}`)) return { summary: '', narrate: false, data: { v2: { key: `skills.strain:${payload.check}`, result: null } } };
-    const prev = conditionOf(slice.condition);
+    const held = draftCondition(ctx);
+    const prev = conditionOf(held);
     const { cond, effects } = applyTry({ cond: prev, cost: row.cost, band: payload.band, numbers: checkNumbers(ctx) });
-    slice.condition = cond;
-    markChanged(ctx, 'skills', '/condition', prev, cond);
+    writeCondition(held, prev, cond);
     return { summary: '', narrate: false, data: { v2: { key: `skills.strain:${payload.check}`, result: { strain: cond.strain, wounds: cond.wounds, edge: effects.edge } } } };
 }

@@ -1,5 +1,5 @@
-// The whole story days the clock moved in this reply (for downtime training and for healing by time): the Director's clock at the reply's start
-// (`director.replyClock`) against the clock now (`ctx.time()`), in minutes. 0 with no clock. Moved here from train-command.js (step b).
+// The whole story days the clock moved in this reply (for downtime training): the Director's clock at the reply's start
+// (`director.replyClock`) against the clock now (`ctx.time()`), in minutes. 0 with no clock.
 
 import { ask } from './ask.js';
 

@@ -19,6 +19,9 @@ test('a lead the stored text already starts with is not said twice; other text i
     assert.equal(stripLead('wounded; left boot soaked', ['wounded', 'tired']), 'left boot soaked');
     assert.equal(stripLead('soaked, wet; left alone', ['wounded', 'tired']), 'soaked, wet; left alone');
     assert.equal(stripLead('damp; cold', []), 'damp; cold');
+    assert.equal(stripLead('hurt, spent; wet through', []), 'wet through', 'a lead that has since healed is not repeated');
+    assert.equal(stripLead('Wounded, tired', ['wounded', 'tired']), '');
+    assert.equal(stripLead('tired', []), 'tired');
     assert.equal(conditionLead({ wounds: 3, strain: 1, text: 'wounded, tired; left boot soaked' }), 'wounded, tired; left boot soaked');
 });
 

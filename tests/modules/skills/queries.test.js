@@ -31,7 +31,7 @@ test('skills.list is empty with no skills, and skills.skill finds a row by id or
 });
 
 test('the initial state is empty and validates', () => {
-    assert.deepEqual(part.domains.skills.initial(), { name: '', skills: {}, writes: {} });
+    assert.deepEqual(part.domains.skills.initial(), { name: '', skills: {}, writes: {}, condition: { wounds: 0, strain: 0, shield: [] } });
     assert.deepEqual(part.domains.skills.validate(part.domains.skills.initial()), []);
     assert.equal(part.queries['skills.reader'](state).name, '');
 });

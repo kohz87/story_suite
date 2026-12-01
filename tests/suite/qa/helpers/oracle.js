@@ -62,7 +62,7 @@ const record = value => value !== null && typeof value === 'object' && !Array.is
 // The validators of the domains the QA chats hold (Story Block's core two and the probe's), by domain name.
 const VALIDATORS = Object.freeze({ inventory: validateInventory, scene: validateScene, people: validatePeople, frame: validateFrame, probe: probeModule().domains.probe.validate });
 // The deferred domains the QA chats write and the slice an absent one replays as (rule g; Story Block's `people`, and the chat frame once a format 4 world or game is selected).
-const DEFERRED = Object.freeze({ people: () => ({ v: 1, order: [], npcs: {}, bonds: { npcs: {}, problems: [] } }), dataModules: () => structuredClone(dmInitial()), frame: initialFrame });
+const DEFERRED = Object.freeze({ people: () => ({ v: 1, order: [], npcs: {}, bonds: { npcs: {}, problems: [] }, condition: { wounds: {}, strain: {}, shields: {} } }), dataModules: () => structuredClone(dmInitial()), frame: initialFrame });
 // Rule (g): `root` with each deferred domain the block writes under, while it is not there, set to its initial slice.
 function seedDeferred(root, ops) {
     const whole = new Set();

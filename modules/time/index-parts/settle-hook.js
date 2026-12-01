@@ -4,6 +4,7 @@ import { needsSettle, settle, settleSummary } from '../settle.js';
 import { calendarOf, timeSettings } from '../records.js';
 import { ownedKind, threadsOn } from '../tracker/threads.js';
 import { isInt } from './shared-int.js';
+import { healSettled } from './settle-heal.js';
 
 export const SETTLE = 'time.settle';
 
@@ -52,6 +53,7 @@ export function settleCommand(ctx, payload = {}) {
     // made the thread is deleted, replay passes over that closing and keeps the rest of the settle.
     const within = id => { if (typeof ctx.ifThere === 'function') ctx.ifThere('director', `/threads/${id}`); };
     const done = settle(director, { calendar, settings, rev, at, claim: key => ctx.claim(key), within, fights: ctx.fights !== false });
+    healSettled(ctx, done);
     // The receipt's words (told to the next reply) name only quests and hooks while the feature `story-director.threads` is off; the
     // closing itself is the same, so the state does not depend on the switch.
     const told = settleSummary(threadsOn(ctx) ? done.closed : done.closed.filter(entry => !ownedKind(entry.kind)), { calendar, now: done.now });

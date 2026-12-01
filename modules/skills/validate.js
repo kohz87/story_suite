@@ -1,5 +1,5 @@
 // The skills validator: each row's shape (id, name, description, cost and practice points in range), the list's size, the writes ledger, and
-// no unknown field. Pure. Returns the problems (at most ten); an empty list is a valid state.
+// the reader's condition, and no unknown field. Pure. Returns the problems (at most ten); an empty list is a valid state.
 
 import { ledgerProblems } from '../world/writes.js';
 import { SKILL_ID, MAX_DESC, MAX_NAME, MAX_SKILLS } from './ids.js';
@@ -9,6 +9,16 @@ import { COSTS } from './strain.js';
 const ROW_FIELDS = ['id', 'name', 'description', 'cost', 'points'];
 // (Legend starts at 600; a replay after a deleted lowering of a skill may count a little past it, which reads as Legend)
 const MAX_POINTS = 100000;
+// (the same holds for a counted wound or strain step: a replay after a deleted reply may pass the track's ends, which reads as the end)
+const MAX_RAW_STEP = 1000;
+
+function conditionProblems(condition) {
+    if (condition === undefined) return [];
+    const step = value => Number.isSafeInteger(value) && Math.abs(value) <= MAX_RAW_STEP;
+    const sound = isRecord(condition) && step(condition.wounds) && step(condition.strain) && Array.isArray(condition.shield)
+        && condition.shield.every(fight => typeof fight === 'string') && Object.keys(condition).every(key => ['wounds', 'strain', 'shield'].includes(key));
+    return sound ? [] : ['skills.condition is not { wounds, strain, shield }.'];
+}
 
 function rowProblems(id, row) {
     const at = `skills.skills.${id}`;
@@ -33,6 +43,7 @@ export function validateSkills(slice) {
     const names = ids.map(id => String(slice.skills[id]?.name ?? '').toLowerCase());
     if (new Set(names).size !== names.length) errors.push('skills.skills names a skill twice.');
     errors.push(...ledgerProblems(slice.writes, 'skills.writes'));
-    for (const key of Object.keys(slice)) if (!['name', 'skills', 'writes'].includes(key)) errors.push(`skills has an unknown field "${key}".`);
+    errors.push(...conditionProblems(slice.condition));
+    for (const key of Object.keys(slice)) if (!['name', 'skills', 'writes', 'condition'].includes(key)) errors.push(`skills has an unknown field "${key}".`);
     return errors.slice(0, 10);
 }

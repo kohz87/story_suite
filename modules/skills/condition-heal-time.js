@@ -1,8 +1,11 @@
-// Healing by time: a wound step heals every `perStep` whole days (the Check numbers' woundHealDays). Pure.
+// Healing by time: a wound step heals each time the story clock passes another `perDays` whole days. The days are counted from the clock's zero, not
+// from the span's start, so a day passed in many short spans heals as one long span does. Pure.
 
-/** The whole wound steps `days` heal at `perStep` days a step (a step below 1 counts as 1; no days, no steps). */
-export function healSteps(days, perStep) {
-    const span = Math.max(1, Math.trunc(Number(perStep)) || 1);
-    const whole = Math.max(0, Math.trunc(Number(days)) || 0);
-    return Math.floor(whole / span);
+const DAY = 1440;
+
+/** The wound steps a clock moving from `from` to `now` (story minutes) heals at `perDays` days a step (below 1 counts as 1); a clock set back heals none. */
+export function healSteps(from, now, perDays) {
+    const period = Math.max(1, Math.trunc(Number(perDays)) || 1) * DAY;
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(now) || now <= from) return 0;
+    return Math.floor(now / period) - Math.floor(from / period);
 }

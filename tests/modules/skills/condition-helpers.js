@@ -47,7 +47,7 @@ export function run(state, type, payload, options = {}) {
         draft: domain => { drafts[domain] ??= structuredClone(state.domains[domain]); return drafts[domain]; },
         call: (name, args) => {
             const handler = conditionCommands[name];
-            if (!handler) throw new TypeError(`no command ${name}`);
+            if (!handler) throw Object.assign(new Error(`no command ${name}`), { code: 'UNKNOWN_COMMAND' });
             return handler({ ...ctx, caller: 'skills' }, deepFreeze(structuredClone(args)));
         },
         claim: key => { if (Object.hasOwn(claims, key)) return false; claims[key] = true; return true; },

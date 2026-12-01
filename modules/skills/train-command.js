@@ -9,18 +9,9 @@ import { trainPoints, MAX_SESSIONS } from './gain.js';
 import { checkNumbers } from './numbers.js';
 import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
-import { ask } from './ask.js';
+import { daysMoved } from './condition-days.js';
 
 const FIELDS = ['skill', 'sessions'];
-const DAY = 1440;
-
-/** The whole story days the clock moved since the reply began; 0 with no clock. */
-function daysMoved(ctx) {
-    const sid = ctx.reply?.sid ?? null;
-    const start = ask(ctx, 'director.replyClock', { sid }).value?.minutes;
-    const now = typeof ctx.time === 'function' ? ctx.time() : null;
-    return Number.isInteger(start) && Number.isInteger(now) ? Math.max(0, Math.floor((now - start) / DAY)) : 0;
-}
 
 /** `skills.train` as a command handler: → { summary, narrate, data }. */
 export function trainSkill(ctx, payload) {

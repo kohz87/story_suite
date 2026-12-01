@@ -4,8 +4,10 @@
 
 import { skillsOf, findSkill } from './state.js';
 import { skillView, standingOf } from './row.js';
+import { conditionQueries } from './condition-queries.js';
 
 export const queries = Object.freeze({
+    ...conditionQueries,
     /** `skills.list({}) -> [view]`: the reader's skills, in the order learned. */
     'skills.list': state => skillsOf(state?.domains?.skills).map(skillView),
     /** `skills.skill({ id? | name? }) -> row | null`: one of the reader's skills. */

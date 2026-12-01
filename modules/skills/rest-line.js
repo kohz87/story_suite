@@ -6,12 +6,12 @@ import { lineKey, routeOf } from './condition-route.js';
 
 const KINDS = ['night', 'short'];
 
-/** Applies one `~ rest` line; `at` is the line's place in its reply. */
-export function applyRestLine(ctx, line, at = 0) {
+/** Applies one `~ rest` line. */
+export function applyRestLine(ctx, line) {
     const target = routeOf(ctx, line?.name);
     const kind = String(labelOf(line, 'kind') ?? '').trim().toLowerCase();
     if (!KINDS.includes(kind)) ctx.fail('INVALID', 'kind is night or short.');
-    const payload = { kind, key: lineKey(ctx, line, at) };
+    const payload = { kind, key: lineKey(ctx, line, target) };
     if (target.reader) return { ...ctx.call('skills.rest', payload), narrate: true };
     return { ...ctx.call('people.rest', { id: target.key, ...payload }), narrate: true };
 }

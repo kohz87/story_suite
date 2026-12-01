@@ -1,5 +1,5 @@
 // Every number a check uses, as settings (Pulse and checks › Check numbers): the default difficulty, the difficulty words, the rank bonus,
-// the gear bonus by rarity, the practice per result, the practice weight by rank, and the Strain effects. Flat keys, so each is one int setting.
+// the gear bonus by rarity, the practice per result, the practice weight by rank, the Strain effects and how fast wounds heal. Flat keys, so each is one int setting.
 // NPC State's social strength and most a check moves are NOT here (they are NPC State's settings; the social part arrives already scaled and capped).
 // Pure: the defaults and the schema only; reading them is numbers-read.js.
 
@@ -35,6 +35,7 @@ export const NUMBER_DEFAULTS = Object.freeze({
     weightGrandmaster: 20,
     strainSpentSteps: 2,
     strainBadWounds: 1,
+    woundHealDays: 3,
 });
 
 /** The settings schema: key → { type, label, min, max }. Labels are what the Settings screen shows, in plain words. */
@@ -69,4 +70,5 @@ export const NUMBER_SCHEMA = Object.freeze({
     weightGrandmaster: { type: 'int', label: 'Practice weight: Grandmaster (%)', min: 0, max: 100 },
     strainSpentSteps: { type: 'int', label: 'Strain spent: steps harder', min: 0, max: 5 },
     strainBadWounds: { type: 'int', label: 'Strain: wound steps for a bad result', min: 0, max: 5 },
+    woundHealDays: { type: 'int', label: 'Wounds: story days to heal one step', min: 1, max: 60 },
 });

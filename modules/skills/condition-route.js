@@ -1,6 +1,7 @@
 // Who a wounds or strain line is for: the reader ("you", or the name given at character creation) or a person NPC State knows (by name). Also the
-// steps a line names and the key that makes its change once (a retry of the same reply is the same change). Pure apart from the asks.
+// steps a line names and the key that makes its change once (the same line again in the same reply is the same change). Pure apart from the asks.
 
+import { hashJson } from '../../core/replay.js';
 import { ask } from './ask.js';
 import { isRecord } from './shape.js';
 import { labelOf } from './line-labels.js';
@@ -32,7 +33,8 @@ export function replyKeyOf(ctx) {
     return String(ctx.reply?.sid ?? ctx.source?.evidence ?? 'none');
 }
 
-/** The key of a line: the reply it stands on and its place in the reply, so the same line twice in one reply makes its change once. */
-export function lineKey(ctx, line, at = 0) {
-    return `${replyKeyOf(ctx)}:${at}:${line?.kind ?? ''}:${labelOf(line, 'why') ?? ''}`;
+/** The key of a line: the reply it stands on, who it is for (`target`, as routeOf answers) and what it says, so two different blows both count. */
+export function lineKey(ctx, line, target) {
+    const said = [line?.kind ?? '', target.reader ? 'you' : target.key, labelOf(line, 'steps') ?? '', (labelOf(line, 'kind') ?? '').toLowerCase(), (labelOf(line, 'why') ?? '').toLowerCase()];
+    return `${replyKeyOf(ctx).slice(0, 40)}:${hashJson(said).slice(0, 16)}`;
 }

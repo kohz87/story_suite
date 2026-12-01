@@ -62,6 +62,10 @@ test('a hit lands one step lighter with armour; a shield turns the first hit in 
     assert.deepEqual(applyHit({ steps: 0, armour: true, fight: 'a' }), { steps: 0, shield: [] });
 });
 
-test('healing by time: one wound step per whole span of days, nothing for less than a span', () => {
-    assert.deepEqual([healSteps(7, 3), healSteps(2, 3), healSteps(-1, 3), healSteps(5, 0)], [2, 0, 0, 5]);
+test('healing by time: a wound step each time the story clock passes another span of days, however the time is cut', () => {
+    const DAY = 1440;
+    assert.deepEqual([healSteps(0, 7 * DAY, 3), healSteps(0, 2 * DAY, 3), healSteps(DAY, 0, 3), healSteps(0, 5 * DAY, 0)], [2, 0, 0, 5]);
+    // (twelve six-hour spans pass one three-day mark and heal one step, as one three-day span does)
+    const slices = Array.from({ length: 12 }, (_, at) => healSteps(at * 360, (at + 1) * 360, 3));
+    assert.equal(slices.reduce((sum, steps) => sum + steps, 0), 1);
 });

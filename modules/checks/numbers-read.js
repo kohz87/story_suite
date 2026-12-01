@@ -19,7 +19,7 @@ function intOf(source, key) {
  * The check numbers from the settings (`settings` may be null or any object). → {
  *   defaultDc, words: { easy, fair, hard, 'very hard', 'near impossible' }, ranks: [7 bonuses, Novice first],
  *   gear: { common, uncommon, rare, epic, legendary }, practice: { trivial, failure, success, hardSuccess },
- *   weights: [7 percentages, Novice first; Legend is 0: no practice counts toward it], strain: { spentSteps, badWounds } }.
+ *   weights: [7 percentages, Novice first; Legend is 0: no practice counts toward it], strain: { spentSteps, badWounds }, woundHealDays }.
  */
 export function numbersOf(settings) {
     const source = settings && typeof settings === 'object' ? settings : {};
@@ -32,5 +32,6 @@ export function numbersOf(settings) {
         practice: { trivial: read('practiceTrivial'), failure: read('practiceFailure'), success: read('practiceSuccess'), hardSuccess: read('practiceHardSuccess') },
         weights: [...WEIGHT_KEYS.map(read), 0],
         strain: { spentSteps: read('strainSpentSteps'), badWounds: read('strainBadWounds') },
+        woundHealDays: read('woundHealDays'),
     };
 }

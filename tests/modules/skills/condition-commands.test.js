@@ -64,7 +64,7 @@ test('a check\'s try costs its Strain cost in steps, and at Spent a bad result c
 test('a free skill costs no strain, a check is the only caller, and one check counts once', () => {
     const state = makeCondState([row(SKILL, 'Archery', 'free')]);
     const free = run(state, 'skills.strain', { skill: SKILL, check: CHECK, band: 'failure' }, { caller: 'checks' });
-    assert.equal(free.state.domains.skills.condition, undefined);
+    assert.deepEqual(free.state.domains.skills.condition, { wounds: 0, strain: 0, shield: [] });
     assert.equal(run(state, 'skills.strain', { skill: SKILL, check: CHECK, band: 'failure' }, { caller: 'story' }).code, 'REFUSED');
     const straining = makeCondState([row(SKILL, 'Archery', 'straining')]);
     const once = run(straining, 'skills.strain', { skill: SKILL, check: CHECK, band: 'success' }, { caller: 'checks' });
@@ -72,15 +72,17 @@ test('a free skill costs no strain, a check is the only caller, and one check co
     assert.deepEqual([once.state.domains.skills.condition.strain, twice.state.domains.skills.condition.strain], [1, 1]);
 });
 
-test('healing by time is the story clock\'s: the time module asks once per settled span; any other caller is refused', () => {
+test('healing by time is the story clock\'s: one step each time another three days pass; any other caller is refused', () => {
     const state = makeCondState([], { wounds: 2, strain: 0, shield: [] });
-    assert.equal(run(state, 'skills.timeHeal', { days: 3, key: '0:4320' }, { caller: 'skills' }).code, 'REFUSED');
-    assert.equal(run(state, 'skills.timeHeal', { days: 1, key: 'later' }, { caller: 'time' }).code, 'INVALID');
-    const none = run(state, 'skills.timeHeal', { days: 0, key: '0:100' }, { caller: 'time' });
+    const span = { from: 0, now: 3 * 1440 };
+    assert.equal(run(state, 'skills.timeHeal', span, { caller: 'skills' }).code, 'REFUSED');
+    assert.equal(run(state, 'skills.timeHeal', { from: 0 }, { caller: 'story-director' }).code, 'INVALID');
+    const none = run(state, 'skills.timeHeal', { from: 0, now: 100 }, { caller: 'story-director' });
     assert.equal(none.ok, true, none.message);
     assert.equal(none.state.domains.skills.condition.wounds, 2);
-    const once = run(state, 'skills.timeHeal', { days: 0, key: '0:100' }, { caller: 'time' });
-    assert.equal(run(once.state, 'skills.timeHeal', { days: 0, key: '0:100' }, { caller: 'time' }).result.data.v2.result.applied, 0);
+    const once = run(state, 'skills.timeHeal', span, { caller: 'story-director' });
+    assert.deepEqual([once.state.domains.skills.condition.wounds, once.result.data.v2.result.applied], [1, 1]);
+    assert.equal(run(once.state, 'skills.timeHeal', span, { caller: 'story-director' }).result.data.v2.result.applied, 0);
 });
 
 test('two hits in one reply with a shield held and no fight label: the shield turns the first, the second lands', () => {
