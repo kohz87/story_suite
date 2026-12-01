@@ -1,0 +1,101 @@
+// The `checks.roll` command: one d20 for a check, the modifier parts (the actor's standalone bonuses, NPC State's social answer), against the
+// difficulty, banded, and recorded as one result row for the reply it stands on. Only the story's capture, the pre-roll and the system may ask
+// for one. Replay == live: the die comes from the host's seeded roll and the row lives in the checks log. No skill ranks, gear or Strain here (layer 2).
+
+import { STATS, statForCheck } from './stat-words.js';
+import { ask } from './ask.js';
+import { bandOf } from './band.js';
+import { ACTOR_ID } from './ids.js';
+import { MAX_LOG } from './limits.js';
+import { draftChecks } from './draft.js';
+import { combine, socialParts, standaloneParts } from './roll.js';
+import { numbersOf } from './numbers-read.js';
+import { policyOf } from './state.js';
+import { resultRow } from './record.js';
+import { rowsFor } from './results.js';
+import { isRecord } from './is-record.js';
+import { hashJson } from '../world/hash.js';
+import { idFrom } from '../world/writes.js';
+
+const text = value => String(value ?? '').normalize('NFC').replace(/\p{Cf}+/gu, '').replace(/\s+/gu, ' ').trim();
+const BAND_WORDS = { great: 'a great success', success: 'success', 'at a cost': 'success at a cost', failure: 'a failure' };
+
+/** The evidence a check stands on: the block's own, or a proof the story still shows. */
+function knownEvidence(ctx, id) {
+    if (ctx.source?.evidence === id) return true;
+    const proofs = ask(ctx, 'story.evidence', { ids: [id] }).value;
+    return Array.isArray(proofs) && proofs.some(proof => isRecord(proof) && (proof.id === id || proof.source?.evidence === id));
+}
+
+/** Checks the payload's shape and returns the skill words. */
+function checkPayload(ctx, payload) {
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'dc', 'evidence'];
+    if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
+    const extra = Object.keys(payload).find(key => !keys.includes(key));
+    if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
+    if (!Object.hasOwn(payload, 'skill') || !Object.hasOwn(payload, 'evidence')) ctx.fail('INVALID', 'checks.roll needs skill and evidence.');
+    const skill = text(payload.skill);
+    if (!skill || skill.length > 80) ctx.fail('INVALID', 'A check has a skill of at most 80 characters.');
+    if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
+    if (payload.dc !== undefined && !(Number.isSafeInteger(payload.dc) && payload.dc >= 1 && payload.dc <= 40)) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
+    if (payload.actor !== undefined && !ACTOR_ID.test(payload.actor)) ctx.fail('INVALID', 'An actor id looks like ca_k3f9a2qz.');
+    if (payload.targetNpc !== undefined && !/^np_[0-9a-z]{8}$/.test(payload.targetNpc)) ctx.fail('INVALID', 'targetNpc is an NPC identity like np_k3f9a2qz.');
+    if (!/^[a-z]{2}_[0-9a-z]{8}$/.test(payload.evidence ?? '')) ctx.fail('INVALID', 'evidence names the proof or the reply the check stands on.');
+    return skill;
+}
+
+/** `checks.roll` as a command handler: → { summary, narrate, data }. */
+export function checksRoll(ctx, payload) {
+    const skill = checkPayload(ctx, payload);
+    if (ctx.cause === 'ui' || (ctx.caller && ctx.caller !== 'story-block' && ctx.caller !== 'story-director')) {
+        ctx.fail('REFUSED', 'A check is rolled by the story\'s capture, not asked for.');
+    }
+    const settings = ctx.settings() ?? {};
+    const numbers = numbersOf(settings);
+    const policy = policyOf(ctx.read('checks'));
+    const actorId = payload.actor ?? policy.defaultActor;
+    // With no actor set up, a check is the player's with no bonuses.
+    const actor = actorId === null || actorId === undefined ? null : policy.actors[actorId] ?? null;
+    if (actorId !== null && actorId !== undefined && !actor) ctx.fail('NOT_FOUND', 'That actor is not there.');
+    if (!knownEvidence(ctx, payload.evidence)) ctx.fail('NOT_FOUND', 'No such evidence for this check.');
+    const stat = statForCheck(skill, payload.stat);
+    const dc = payload.dc ?? numbers.defaultDc;
+    // One use per evidence and meaning: the same request twice is the same check, not a second die.
+    const request = hashJson({ actor: actorId ?? null, stat, skill: skill.toLowerCase(), targetNpc: payload.targetNpc ?? null, dc });
+    // Assist previews the seed for the prompt and commits on the generated reply; a swipe retracts the claim and rolls once on the new source.
+    const scope = ctx.cause === 'system' ? `:r${ctx.rev}` : '';
+    if (!ctx.claim(`checks:check:${payload.evidence}:${request.slice(0, 16)}${scope}`)) ctx.fail('REFUSED', 'That evidence already made this check.');
+
+    // The target person: unknown is NOT_FOUND; NPC State absent or off adds nothing.
+    let target = null;
+    if (payload.targetNpc !== undefined) {
+        const identity = ask(ctx, 'npc.identity', { id: payload.targetNpc });
+        if (identity.ok && identity.value === null) ctx.fail('NOT_FOUND', 'No such person.');
+        target = identity.ok && isRecord(identity.value) && typeof identity.value.name === 'string' ? identity.value.name : null;
+    }
+    let parts = standaloneParts(actor, stat, skill);
+    if (target !== null && settings.social !== false) {
+        const social = ask(ctx, 'npc.socialModifier', { name: target, skill });
+        parts = [...parts, ...(social.ok ? socialParts(social.value) : [])];
+    }
+    const { parts: modifiers, mod } = combine(parts);
+    const die = ctx.roll('1d20').total;
+    const total = die + mod;
+    const band = bandOf({ die, total, dc });
+
+    const draft = draftChecks(ctx);
+    const log = draft.log;
+    const id = idFrom(ctx, 'ck', log);
+    const seq = rowsFor(log, payload.evidence).length + 1;
+    const who = actor ? actor.name : 'You';
+    log[id] = resultRow({ id, evidence: payload.evidence, seq, actor: actorId ?? null, who, skill, stat, dc, die, parts: modifiers, mod, total, band });
+    for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
+
+    const sign = mod >= 0 ? `+${mod}` : String(mod);
+    const result = { check: id, actor: actorId ?? null, die, modifiers, mod, total, dc, band };
+    return {
+        summary: `${who} ${actor ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.`,
+        narrate: true,
+        data: { v2: { key: `check:${id}`, result } },
+    };
+}

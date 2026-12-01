@@ -1,0 +1,36 @@
+// Reads the check numbers from the settings tree: each int clamped to its schema range, a missing or wrong one taking its default.
+// Pure. The shape is what the rules read (difficulty words, rank and gear bonus, practice, weight by rank, Strain), not the flat keys.
+
+import { NUMBER_DEFAULTS, NUMBER_SCHEMA } from './numbers.js';
+
+/** The rank ladder, lowest first; the rank bonus and the practice weight are read by position. */
+export const RANK_NAMES = Object.freeze(['Novice', 'Apprentice', 'Adept', 'Expert', 'Master', 'Grandmaster', 'Legend']);
+
+const RANK_KEYS = Object.freeze(['rankNovice', 'rankApprentice', 'rankAdept', 'rankExpert', 'rankMaster', 'rankGrandmaster', 'rankLegend']);
+const WEIGHT_KEYS = Object.freeze(['weightNovice', 'weightApprentice', 'weightAdept', 'weightExpert', 'weightMaster', 'weightGrandmaster']);
+
+function intOf(source, key) {
+    const { min, max } = NUMBER_SCHEMA[key];
+    const value = source[key];
+    return Number.isSafeInteger(value) ? Math.min(max, Math.max(min, value)) : NUMBER_DEFAULTS[key];
+}
+
+/**
+ * The check numbers from the settings (`settings` may be null or any object). → {
+ *   defaultDc, words: { easy, fair, hard, 'very hard', 'near impossible' }, ranks: [7 bonuses, Novice first],
+ *   gear: { common, uncommon, rare, epic, legendary }, practice: { trivial, failure, success, hardSuccess },
+ *   weights: [7 percentages, Novice first; Legend is 0: no practice counts toward it], strain: { spentSteps, badWounds } }.
+ */
+export function numbersOf(settings) {
+    const source = settings && typeof settings === 'object' ? settings : {};
+    const read = key => intOf(source, key);
+    return {
+        defaultDc: read('defaultDc'),
+        words: { easy: read('dcEasy'), fair: read('dcFair'), hard: read('dcHard'), 'very hard': read('dcVeryHard'), 'near impossible': read('dcNearImpossible') },
+        ranks: RANK_KEYS.map(read),
+        gear: { common: read('gearCommon'), uncommon: read('gearUncommon'), rare: read('gearRare'), epic: read('gearEpic'), legendary: read('gearLegendary') },
+        practice: { trivial: read('practiceTrivial'), failure: read('practiceFailure'), success: read('practiceSuccess'), hardSuccess: read('practiceHardSuccess') },
+        weights: [...WEIGHT_KEYS.map(read), 0],
+        strain: { spentSteps: read('strainSpentSteps'), badWounds: read('strainBadWounds') },
+    };
+}
