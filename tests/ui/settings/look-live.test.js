@@ -64,7 +64,10 @@ test('Panel style: Follow SillyTavern takes its colours at once and after a relo
   assert.equal(host.sdk.settings().panelStyle, 'sillytavern', 'stored');
   assert.equal(panel(suite), 'rgba(23,23,23,1)', 'shown at once');
   assert.equal(suite.root.style.getPropertyValue('--su-text'), '#dcdcd2');
-  assert.equal(panel(mount().suite), 'rgba(23,23,23,1)', 'after a reload');
+  assert.equal(suite.root.getAttribute('data-panelstyle'), 'sillytavern', 'the Setup pages keep the theme’s colours (game-screen.css)');
+  const reloaded = mount().suite;
+  assert.equal(panel(reloaded), 'rgba(23,23,23,1)', 'after a reload');
+  assert.equal(reloaded.root.getAttribute('data-panelstyle'), 'sillytavern');
   await press(await lookRow(doc, suite, 'panelStyle'), 'Glass');
   assert.equal(panel(suite), GLASS_DARK['--su-panel']);
 });

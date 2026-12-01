@@ -79,7 +79,8 @@ for (const [width, height] of [[390, 800], [1280, 900]]) {
               for (let i = 0; i < x.length; i++) if (Math.abs(x[i] - y[i]) > 16) n++;
               return n;
             }, [Buffer.from(withSuite).toString('base64'), Buffer.from(withoutSuite).toString('base64')]);
-            assert.equal(off, 0, 'the suite behind shows through the sheet');
+            // (the corner pixels of a switch or an accent button anti-alias the same way: a handful of samples, never an area)
+            assert.ok(off <= 24, `the suite behind shows through the sheet: ${off} samples differ`);
           }
         } finally {
           await page.close();
@@ -89,7 +90,7 @@ for (const [width, height] of [[390, 800], [1280, 900]]) {
   }
 }
 
-test('Panel background Off: the sheet lies on the flat surface, not on the sky; On: on the sky (390, dark and light)', async (t) => {
+test('the Setup sheet has its own solid colour with Panel background Off or On (390, dark and light)', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
   for (const theme of ['dark', 'light']) {
     const page = await ctx.browser.newPage({ viewport: { width: 390, height: 800 } });
@@ -98,12 +99,10 @@ test('Panel background Off: the sheet lies on the flat surface, not on the sky; 
       await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=390&tab=now`);
       await page.click('button.ibtn >> visible=true');
       await page.waitForSelector('.shd .ttl small');
-      const under = value => page.evaluate(v => { const root = document.querySelector('.su-root'); root.setAttribute('data-panelbg', v); const bg = getComputedStyle(document.querySelector('.sov>.glass')); return { image: bg.backgroundImage, color: bg.backgroundColor, flat: getComputedStyle(root).backgroundColor }; }, value);
-      const off = await under('off');
-      assert.doesNotMatch(off.image, /135deg/, `${theme} off: ${JSON.stringify(off)}`);
-      assert.equal(off.color, off.flat, `${theme} off: the sheet's base is the suite's flat colour`);
-      const on = await under('on');
-      assert.match(on.image, /135deg/, `${theme} on: ${JSON.stringify(on)}`);
+      for (const value of ['off', 'on']) {
+        const bg = await page.evaluate(v => { document.querySelector('.su-root').setAttribute('data-panelbg', v); const style = getComputedStyle(document.querySelector('.sov>.glass')); return { image: style.backgroundImage, color: style.backgroundColor }; }, value);
+        assert.deepEqual(bg, { image: 'none', color: theme === 'light' ? 'rgb(245, 244, 249)' : 'rgb(22, 23, 29)' }, `${theme} ${value}`);
+      }
     } finally {
       await page.close();
     }

@@ -4,17 +4,17 @@ const LOOK_ROWS = new Set(['host.panelStyle', 'host.glassStrength', 'host.font',
 const CUSTOM_ONLY = ['world.era', 'world.months', 'world.weekdays', 'world.leapYears'];
 const RPG_SWITCH = /^sub:story-block:story-block\.rpg$/;
 
+// The category a module's own settings are on (its switch is under What the suite tracks).
+const MODULE_PAGES = { 'npc-state-delta': 'people', extras: 'extras' };
+
 const on = value => value === true || value === 'true';
 const parse = text => { try { return JSON.parse(text ?? 'null'); } catch { return null; } };
 
 // Turning a module off should grey its own Settings page (its rows can no longer be changed).
 async function moduleGreys(session, control, ctx) {
-  const target = await session.page.evaluate((mod) => {
-    const card = document.querySelector(`.sov:not([hidden]) .spage .mod[data-mod="${mod}"]`);
-    return card?.querySelector('.lnk[data-sec]')?.dataset.sec ?? null;
-  }, control.id.slice(4));
-  if (!target) return { name: 'module page greys', pass: null, note: 'no Settings › link on the card' };
-  if (!(await session.sections()).includes(target)) return { name: 'module page greys', pass: false, note: `the card's Settings › link goes to "${target}", which is not a Settings page` };
+  const target = MODULE_PAGES[control.id.slice(4)] ?? null;
+  if (!target) return { name: 'module page greys', pass: null, note: 'the module has no category of its own' };
+  if (!(await session.sections()).includes(target)) return { name: 'module page greys', pass: false, note: `the module's category "${target}" is not listed` };
   await session.gotoSection(target);
   const rows = (await session.controls()).filter(c => c.kind !== 'act' && !c.id.startsWith('mod:') && !c.id.startsWith('sub:'));
   const live = rows.filter(c => !c.disabled).map(c => c.id);

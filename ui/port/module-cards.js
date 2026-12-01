@@ -1,4 +1,4 @@
-// The Settings module cards' commands for the port: a card's module switch, its feature switches and "Reset to Standard" (Story Block, Story Director and NPC State), and a preset (Lean, Standard, Full).
+// The Settings module cards' commands for the port: a card's module switch, its feature switches and "Reset to Standard" (Story Block, Story Director and NPC State), and a preset (Lean, Standard, Everything).
 
 import { presetSwitches, PRESET_NAMES } from '../../core/features.js';
 import { EXTRAS_FEATURES, EXTRAS_MODULE } from '../select/extras-keys.js';

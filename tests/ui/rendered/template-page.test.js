@@ -39,10 +39,11 @@ test.after(async () => {
   if (ctx?.server) await new Promise(done => ctx.server.close(done));
 });
 
-async function openTools(page, width) {
+async function openAddons(page, width) {
   await page.click('button.ibtn >> visible=true');
   await page.waitForSelector('.shd .ttl small');
-  await page.click(width < 600 ? '.phonelist [data-sec=tools]' : '.si3[data-sec=tools]');
+  if (width < 600) await page.click('.ghome [data-top="settings"]');
+  await page.click('[data-category="addons"] >> visible=true');
   await page.waitForSelector('[data-key="dev.tools"] .sw');
 }
 
@@ -55,7 +56,7 @@ for (const width of [390, 1143, 1280, 1920]) {
       try {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=now`);
         await page.evaluate(() => document.fonts.ready);
-        await openTools(page, width);
+        await openAddons(page, width);
         assert.equal(await page.locator('[data-card="template"]').count(), 0, 'hidden until the switch is on');
         await page.click('[data-key="dev.tools"] .sw');
         await page.waitForSelector('[data-card="template"] .scene-tab');
@@ -86,8 +87,7 @@ for (const width of [390, 1143, 1280, 1920]) {
           assert.equal(m.display, 'grid');
         }
         await page.click('button.ibtn.x');
-        await page.click('button.ibtn >> visible=true');
-        await page.click(width < 600 ? '.phonelist [data-sec=tools]' : '.si3[data-sec=tools]');
+        await openAddons(page, width);
         await page.waitForSelector('[data-card="template"] .scene-tab');
         assert.equal((await read()).sets, 0);
       } finally {

@@ -1,9 +1,10 @@
-/* The game screen's Setup pages: the frame and left column, Settings' category boxes, Diagnostics and Packs, in the mock's colours (play-strip/admin.html); the light colours are the same roles. */
+/* The game screen's Setup pages: the frame and left column, Settings' category boxes, Diagnostics and Packs, in the mock's colours (play-strip/admin.html); the light colours are the same roles. Under Follow SillyTavern the same roles take the theme's own tokens. */
 .su-root .sov{--gs-bg:#16171d;--gs-nav:#13141a;--gs-edge:#2a2b33;--gs-box:#1e2028;--gs-line:#2c2e38;--gs-rule:#26283a;--gs-ctl:#3a3c48;--gs-btn:#22242e;--gs-accent:#8f7bff;--gs-on:#0f1014;--gs-title:#c8b6ff;--gs-sub:#a99bff;--gs-ok:#7df0b8;--gs-up:#ffc266;--gs-bad:#ff8a80;
  --su-text:#ecebf3;--su-soft:#b9bbcc;--su-muted:#8f92ad;--su-tint:var(--gs-box);--su-line2:var(--gs-rule);--su-panel2:#16171d;--su-accent:var(--gs-accent);--su-on-accent:var(--gs-on);color:var(--su-text)}
 .su-root[data-scheme="light"] .sov,[data-scheme="light"] .su-root .sov{--gs-bg:#f5f4f9;--gs-nav:#eceaf3;--gs-edge:#dcd9e6;--gs-box:#fff;--gs-line:#dedbe8;--gs-rule:#e8e6f0;--gs-ctl:#cbc7d9;--gs-btn:#f1eff8;--gs-accent:#6a4fe0;--gs-on:#fff;--gs-title:#4b32b8;--gs-sub:#5a3cd8;--gs-ok:#0b7a4a;--gs-up:#8a5300;--gs-bad:#a3232a;
  --su-text:#1d1b29;--su-soft:#46435a;--su-muted:#625f79;--su-panel2:#f1eff8}
-.su-root .sov>.glass{background:var(--gs-bg);border:1px solid var(--gs-edge);border-radius:16px}
+.su-root .sov>.glass,.su-root[data-panelbg] .sov>.glass{background:var(--gs-bg);border:1px solid var(--gs-edge);border-radius:16px}
+.su-root[data-panelstyle="sillytavern"][data-scheme] .sov{--gs-bg:var(--su-panel2);--gs-nav:var(--su-panel2);--gs-edge:var(--su-line);--gs-box:var(--su-tint);--gs-line:var(--su-line);--gs-rule:var(--su-line2);--gs-ctl:var(--su-line2);--gs-btn:var(--su-tint);--gs-accent:var(--su-accent);--gs-on:var(--su-on-accent);--gs-title:var(--su-text);--gs-sub:var(--su-text);--gs-ok:var(--su-ok-t);--gs-up:var(--su-warn-t);--gs-bad:var(--su-bad-t);--su-text:inherit;--su-soft:inherit;--su-muted:inherit;--su-tint:inherit;--su-line2:inherit;--su-panel2:inherit;--su-accent:inherit;--su-on-accent:inherit}
 /* Header */
 .shd{gap:10px;padding:10px 14px;border-bottom:1px solid var(--gs-edge)}
 .shd .ttl b{display:inline;font:900 14.5px var(--su-font)}.shd .ttl small{display:inline;font:700 12.5px var(--su-font);color:var(--su-muted)}
@@ -93,9 +94,9 @@
 /* Diagnostics and Packs */
 .gsh{font:900 13px var(--su-font);color:var(--gs-title);border-left:3px solid var(--gs-accent);padding-left:9px}.gsh small{font:700 11.5px var(--su-font);color:var(--su-muted)}
 .dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
-.dcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dgrid>.dcol{display:flex;flex-direction:column;gap:8px;min-width:0}
 .su-root .sov .dcol>.tool+.tool{margin-top:8px}
-.dcol>[data-card="needs"]{display:flex;flex-direction:column;gap:8px}
+.dgrid [data-card="needs"]{display:flex;flex-direction:column;gap:8px}
 .evl{background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:4px 12px}
 .evr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--gs-rule);font:700 13.5px/1.5 var(--su-font)}.evr:last-child{border-bottom:0}
 .evr>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.evv{flex:none;max-width:55%;text-align:right;color:var(--su-muted)}

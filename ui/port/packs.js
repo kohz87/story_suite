@@ -1,4 +1,4 @@
-// The Packs and trackers page's commands for the port: switch a pack on or off, import a pack file or the lorebook's packs, remove a pack, and use a data module in this chat.
+// The Packs page's commands for the port: switch a pack on or off, import a pack file or the lorebook's packs, remove a pack, and use a data module in this chat.
 
 import { importPicked, importFromLorebook } from '../../packs/import-run.js';
 import { makeLorebook } from '../../packs/lorebook-make/run.js';

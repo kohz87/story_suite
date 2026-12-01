@@ -45,8 +45,8 @@ async function openAt(section) {
   await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
   await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=dark&width=1280&tab=now`);
   await page.click('button.ibtn >> visible=true');
-  await page.waitForSelector('.sov:not([hidden]) .snav');
-  await page.click(`.sov:not([hidden]) .snav [data-sec="${section}"]`);
+  await page.waitForSelector('.sov:not([hidden]) .gnav .scats');
+  await page.click(`.sov:not([hidden]) .gnav [data-category="${section}"]`);
   await page.waitForSelector('.sov:not([hidden]) .spage h2');
   return page;
 }
@@ -84,14 +84,11 @@ test('readValues follows a click: a switch reads its new state and a choice its 
   await page.close();
 });
 
-test('module cards on Start are listed by module and feature, with their links as actions', async (t) => {
+test('the module boxes under What the suite tracks are listed by module and feature', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
-  const page = await openAt('start');
-  const more = page.locator('.sov:not([hidden]) .spage button.lnk', { hasText: /^Features/ });
-  for (let i = 0; i < 8 && await more.count(); i += 1) await more.first().click();
+  const page = await openAt('suite');
   const list = await page.evaluate(listControls);
   assert.ok(list.some(c => c.id.startsWith('mod:') && c.kind === 'sw'), 'a module switch');
   assert.ok(list.some(c => /^sub:[^:]+:.+/.test(c.id) && c.kind === 'sw'), 'a feature switch');
-  assert.ok(list.some(c => c.kind === 'act' && /^Settings ›/.test(c.label)), 'the card link is an action');
   await page.close();
 });

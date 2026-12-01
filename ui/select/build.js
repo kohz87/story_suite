@@ -162,7 +162,8 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
       if (!tools) return null;
       const problems = selectProblems(problemsNow());
       const newest = tools.replies()?.[0]?.index ?? null;
-      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: selectReplyFacts(read, newest, newest !== null && repairedAt(ctx()?.chat ?? [], newest)) });
+      const repaired = newest !== null && repairedAt(ctx()?.chat ?? [], newest);
+      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: selectReplyFacts(read, newest, repaired, tools.problems() ?? []) });
     },
     worldlog: read => selectWorldLog({ world: read('director.world', {}), problems: tools ? selectProblems(problemsNow()).items : [], calls: read('chronicle.directorCalls', {})?.count }),
     savepoints: () => (tools ? selectSavePoints(tools.savePoints()) : null),

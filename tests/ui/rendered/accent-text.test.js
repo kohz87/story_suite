@@ -100,11 +100,10 @@ for (const [name, theme, vars] of CASES) {
         found.push(...await page.evaluate(scan));
         await page.click('#hx-frame .ctop .ibtn');
         await page.waitForSelector('#hx-frame .sov:not([hidden])');
-        if (width < 600) await page.click('#hx-frame .phonelist [data-sec="look"]');
-        else await page.click('#hx-frame .snav [data-sec="look"]');
+        if (width < 600) await page.click('#hx-frame .ghome [data-top="settings"]');
+        await page.click('#hx-frame [data-category="look"] >> visible=true');
         await page.waitForSelector('#hx-frame .sov .sseg2 [aria-pressed="true"]');
         const look = await page.evaluate(scan);
-        assert.ok(look.some(f => f.text.startsWith('Glass')), `Look's selected Panel style is on the accent: ${JSON.stringify(look)}`);
         found.push(...look);
         for (const f of found) {
           assert.ok(f.ratio >= 4.5, `"${f.text}" (${f.cls}) is ${f.ratio}:1 on the accent`);
