@@ -50,7 +50,7 @@ test('readCard keeps a clean card; a card without a title, or a button with neit
   const card = readCard({ tone: 'end', title: 'T', actions: [{ label: 'x' }, { label: 'Open', open: 'story-block/new-character', payload: { name: 'Pell' } }, { label: 'Bad', command: 'not a command' }] });
   assert.equal(card.tone, 'info', 'an unknown tone reads as info');
   assert.deepEqual(card.actions, [{ id: 'action-1', label: 'Open', primary: false, command: '', open: 'story-block/new-character', payload: { name: 'Pell' } }]);
-  assert.deepEqual(readCard({ title: 'T', actions: [{ label: 'Both', open: 'story-block/new-character', command: 'rpg.joinNo' }] }).actions.map(a => [a.open, a.command]), [['story-block/new-character', '']], 'a button with both opens the window');
+  assert.deepEqual(readCard({ title: 'T', actions: [{ label: 'Both', open: 'story-block/new-character', command: 'card.decline' }] }).actions.map(a => [a.open, a.command]), [['story-block/new-character', '']], 'a button with both opens the window');
   assert.equal(replyCardsOf({ index: 3, cards: [{ key: 'k', card: { text: 'untitled' } }] }), null, 'nothing reads: no cards');
   assert.equal(replyCardsOf(null), null);
 });
@@ -85,9 +85,9 @@ test('the strip sits under the reply it was asked about, below its card, and goe
 test('a button goes through the port: a command as the reader\'s action, a window (Edit first) with its draft; a refusal is said on the card', async () => {
   const calls = [];
   const port = { command: async (type, payload) => { calls.push(['command', type, payload]); return { ok: false, message: 'Not now.' }; }, open: async (id, payload) => { calls.push(['open', id, payload]); return { ok: true }; } };
-  assert.deepEqual(await runCardAction(port, { command: 'rpg.joinNo', payload: { name: 'Pell' } }), { ok: false, message: 'Not now.' });
+  assert.deepEqual(await runCardAction(port, { command: 'card.decline', payload: { name: 'Pell' } }), { ok: false, message: 'Not now.' });
   assert.deepEqual(await runCardAction(port, { open: 'story-block/new-character', payload: { name: 'Pell' } }), { ok: true });
-  assert.deepEqual(calls, [['command', 'rpg.joinNo', { name: 'Pell' }], ['open', 'story-block/new-character', { name: 'Pell' }]]);
+  assert.deepEqual(calls, [['command', 'card.decline', { name: 'Pell' }], ['open', 'story-block/new-character', { name: 'Pell' }]]);
   installFakeDom();
   const strip = replyCardStrip([{ key: 'k', card: readCard(PROBE) }], action => runCardAction(port, action));
   strip.querySelector('button').click();

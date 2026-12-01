@@ -113,8 +113,8 @@ test('mood easing core: proportional, integer, never overshooting, per-axis spee
 test('pull: closure from an open thread that names them, after the days it waited; belonging when benched', async () => {
     const s = await moodSuite();
     await s.setDay(1);
-    await world(s, { party: [{ id: 'a', name: 'Oren' }], threads: [{ id: 'th_aaaaaaaa', key: 'The stolen letter', status: 'active', fields: { people: 'Oren, Astra' } }] });
-    await s.say(['~ npc Oren | trust: +1']);
+    await world(s, { threads: [{ id: 'th_aaaaaaaa', key: 'The stolen letter', status: 'active', fields: { people: 'Oren, Astra' } }] });
+    await s.say(['~ npc Oren | trust: +1 | with-you: yes']);
     assert.equal(recordOf(s).pull, undefined, 'a thread seen today has waited no days');
     await s.setDay(4);
     await s.say([]);
@@ -255,7 +255,7 @@ test('run-3 shape, tailBudget 550, 1/2/3 present people with a Pull: the cue and
 
 test('pull: a failing or missing query is no signal', async () => {
     // A query that throws is no signal: the tick still runs and the record is clean.
-    const broken = await suite({ allowance: null, features: MOOD_ON, modules: [{ id: 'zz-broken', name: 'Broken', queries: { 'party.actors': () => { throw new Error('down'); }, 'director.threads': () => { throw new Error('down'); } } }] });
+    const broken = await suite({ allowance: null, features: MOOD_ON, modules: [{ id: 'zz-broken', name: 'Broken', queries: { 'director.threads': () => { throw new Error('down'); } } }] });
     await broken.setDay(3);
     await broken.say(['~ npc Oren | trust: -3 | impact: major']);
     await broken.setDay(6);

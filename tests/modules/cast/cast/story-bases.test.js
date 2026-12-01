@@ -33,7 +33,7 @@ test('the first sight is only noted; a where: change later is a story base there
 test('a companion who leaves the party gets a stays record at the party\'s place; rejoining clears it; leaving elsewhere writes a new one (tests 114-115)', () => {
     const slice = { people: { 'ersveil:temiwa': person('temiwa') }, notes: {} };
     const npcs = { n1: npc('ersveil:temiwa', '') };
-    const at = (left, place) => storyBases(slice, { npcs, party: [{ id: 'm1', name: 'Temiwa', level: 3, left }], place });
+    const at = (left, place) => storyBases(slice, { npcs, party: left ? [] : [{ id: 'npc_temiwa', name: 'Temiwa' }], place });
     story(ctxFor(slice), at(false, 'Ledgerford'));
     const leave = at(true, 'Ledgerford');
     assert.deepEqual(leave.set, [{ key: 'ersveil:temiwa', at: 'Ledgerford', by: 'stays', routine: 'waits for You at Ledgerford' }]);

@@ -109,17 +109,16 @@ test('a line cut short by a budget is still hidden, and the lines after it stay'
     assert.equal(hideJoinLines(`${line.slice(0, line.indexOf('lighthouse') + 5)}…\n- Orrin: y`), '- Fenna: x\n- Orrin: y');
 });
 
-test('the sent dossier asks `party.levels` who is in the party: a member goes without the line, one who left keeps it', () => {
+test('the sent dossier asks `people.travelling` who travels with the reader: a traveller goes without the line, anyone else keeps it', () => {
     const settings = { injectLimit: 3, injectBudgetTokens: 1800 };
     const liveText = levels => createInjectionPart({}, {
         awayReturnNotes: () => null, scenePresenceView: npcs => npcs, hostedMeterView: npcs => npcs,
-        adapterMeters: () => (levels === undefined ? null : { partyLevelsAnswer: () => levels }),
+        adapterMeters: () => (levels === undefined ? null : { travellingAnswer: () => levels }),
     }).liveInjectionText({ npcs: [present()], turn: 1 }, settings, { namedNpcIds: [], transcript: 'Fenna ties up the ferry.' });
     assert.ok(liveText(undefined).includes('would join'), 'no host');
     assert.ok(liveText(null).includes('would join'), 'the RPG off');
-    assert.ok(liveText([{ name: 'Orrin', left: false }]).includes('would join'));
-    assert.ok(liveText([{ name: 'Fenna', left: true }]).includes('would join'));
-    assert.ok(!liveText([{ name: 'fenna', left: false }]).includes('would join'));
+    assert.ok(liveText([{ name: 'Orrin' }]).includes('would join'));
+    assert.ok(!liveText([{ name: 'fenna' }]).includes('would join'));
     // The diagnostics dialog reads the last sent text through `injectionPreview`.
     const preview = createInjectionPart({ lastInjection: { text: liveText(null) } }, { getChatKey: () => 'no-chat' }).injectionPreview();
     assert.ok(preview.sending && !preview.text.includes('lighthouse'), preview.text);
@@ -132,7 +131,7 @@ test('while the reply where they joined is rerolled, the party is read as of the
     try {
         let asOf = null;
         const adapter = {
-            partyLevelsAnswer: () => (asOf === null ? [{ name: 'Fenna', left: false }] : []),
+            travellingAnswer: () => (asOf === null ? [{ name: 'Fenna' }] : []),
             at: (index, read) => { asOf = index; try { return read(); } finally { asOf = null; } },
         };
         const send = replacingReply => createInjectionPart({ replacingReply }, {
@@ -158,7 +157,7 @@ test('a rerolled first message has an empty party, and no dossier with join word
     globalThis.__npcMock.context = { chat };
     try {
         let asked = 0;
-        const adapter = { partyLevelsAnswer: () => { asked += 1; return [{ name: 'Fenna', left: false }]; }, at: () => assert.fail('nothing precedes the first message') };
+        const adapter = { travellingAnswer: () => { asked += 1; return [{ name: 'Fenna' }]; }, at: () => assert.fail('nothing precedes the first message') };
         const send = (npc, replacingReply) => createInjectionPart({ replacingReply }, {
             awayReturnNotes: () => null, scenePresenceView: npcs => npcs, hostedMeterView: npcs => npcs, adapterMeters: () => adapter, getChatKey: () => 'chat-1',
         }).liveInjectionText({ npcs: [npc], turn: 1 }, { injectLimit: 3, injectBudgetTokens: 1800 }, { namedNpcIds: [], transcript: 'Fenna ties up the ferry.' });

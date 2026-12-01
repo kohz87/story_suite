@@ -50,9 +50,9 @@ test('swipe, swipe back, an edited Re-read (grown and shrunk) and a middle delet
     assert.equal(snap(s), after, 'a middle delete, then a rebuild');
 });
 
-test('followPlace: a party member, the dead and an unknown name are not followed; without the people store nothing is written', () => {
+test('followPlace: a travelling companion, the dead and an unknown name are not followed; without the people store nothing is written', () => {
     const calls = [];
-    const ctx = rows => ({ query: name => (name === 'people.list' ? rows : name === 'party.actors' ? [{ name: 'Brann' }] : null), call: (type, payload) => calls.push([type, payload]) });
+    const ctx = rows => ({ query: name => (name === 'people.list' ? rows : name === 'people.travelling' ? [{ name: 'Brann' }] : null), call: (type, payload) => calls.push([type, payload]) });
     const rows = [{ id: 'npc_brann', name: 'Brann', aliases: [], location: 'A' }, { id: 'npc_x', name: 'X', aliases: [], location: 'A', lifeState: 'deceased' }, { id: 'npc_y', name: 'Y', aliases: ['Why'], location: 'A' }];
     followPlace(ctx(rows), ['Brann', 'X', 'Nobody', 'why'], 'B');
     assert.deepEqual(calls, [['people.fields', { id: 'npc_y', fields: { location: 'B' } }]]);

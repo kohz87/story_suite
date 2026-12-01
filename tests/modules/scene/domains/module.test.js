@@ -200,7 +200,7 @@ test('tail: place, present, equipped, wallet and carried items with notes trimme
     inv.stacks.it_dagg0001.owner = 'ac_ren00001';
     inv.stacks.it_dagg0001.equipped = 'hand';
     inv.stacks.it_rope0001.note = 'tarred hemp, sixty feet, knotted every yard for climbing the well';
-    state.domains.party = { actors: { ac_ren00001: { name: 'Ren' } } };
+    state.domains.people = { order: ['ac_ren00001'], npcs: { ac_ren00001: { id: 'ac_ren00001', name: 'Ren' } } };
     const tail = module.context.tail(view(state));
     assert.deepEqual(tail, {
         lines: [

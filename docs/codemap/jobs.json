@@ -173,7 +173,6 @@
   "packs/game-export.js": "Builds a format 4 game pack from the sections the owners hold (checked by the game validator) and hands a game pack's sections back to their owners.",
   "packs/import-run.js": "Installs the picked pack files or the character's lorebook packs and says what happened in words; shared by the old Packs panel and the new Settings page.",
   "packs/limits-parts/game-calendar.js": "Pack format 4: the fields and limits of a game pack's calendar (leap years, week, seasons).",
-  "packs/limits-parts/game-rpg.js": "Pack format 4: the fields of a game pack's rpg section and the pull tuning limits.",
   "packs/limits-parts/game-start.js": "Pack format 4: the fields and limits of a game pack's start (money, items) and pacing (tempo).",
   "packs/limits-parts/game-weather.js": "Pack format 4: the weather styles, table fields and limits of a game pack.",
   "packs/lorebook-make/convert.js": "Turns a world pack's lore into a SillyTavern World Info book in the shape SillyTavern's editor saves: hidden entries left out, protected titles tagged, stable uids and a disabled marker entry.",
@@ -184,7 +183,6 @@
   "packs/st-adapter-parts/lorebook-write.js": "SillyTavern's side of a pack lorebook: the World Info book names, reading and saving a book through SillyTavern's own save (checked by reading it back), and linking it to the chat's character or adding it to the character's Additional lorebooks through SillyTavern's own character World Info functions.",
   "packs/validate-parts/pairing.js": "Checks a world pack against a game pack's calendar, seasons and names (the pairing check) and names each part to switch off.",
   "packs/validate/game-parts/calendar.js": "Checks a game pack's calendar: the format 3 months, era and holidays check, plus leap years, week and seasons.",
-  "packs/validate/game-parts/rpg.js": "Checks a game pack's rpg section: the format 3 checks, the pull tuning and the player rank's module inside the pack.",
   "packs/validate/game-parts/run.js": "Runs the game pack's own section checks in order and collects what they keep.",
   "packs/validate/game-parts/seasons.js": "Checks a game pack's calendar seasons against the calendar's own months.",
   "packs/validate/game-parts/start.js": "Checks a game pack's start (money and items) and pacing (tempo).",
@@ -1467,6 +1465,7 @@
   "tests/packs/rpg-retired.test.js": "Tests that an old content.rpg of any shape gives one note and no refusal, and that a game pack with one still installs with the rest of its content.",
   "tests/modules/skills/companion-dossier-strain.test.js": "Tests that a companion ability with a Strain cost and no practice carries its cost through people.dossier abilitySkills and people.skill.",
   "tests/ui/select/dossier-strain-skill.test.js": "Tests that the dossier selector shows a Strain-tagged companion ability with no rank or practice as a Novice, 0 / 100 skill row, and a plain ability as a plain row.",
-  "tests/ui/tabs/bag/gear-left.test.js": "Replay tests for what a travelling companion holds in the Bag: Put down, the hand-over back, a refused hand-over to someone not travelling, and Someone who left.",
-  "tests/core/interaction/start-no-kind.test.js": "Tests that no interaction kind may start before a send (START_KINDS is empty): each offer is dropped with one quiet Problem and the send goes on."
+  "tests/ui/tabs/bag/gear-left.test.js": "Replay tests for what a travelling companion holds: the Gear view names who holds the satchel, Put down gives it back, a hand-over to someone not travelling is refused, and Someone who left.",
+  "tests/core/interaction/start-no-kind.test.js": "Tests that no interaction kind may start before a send (START_KINDS is empty): each offer is dropped with one quiet Problem and the send goes on.",
+  "tests/modules/inventory/helpers/travelling.js": "Test helper that writes people travelling with the reader (NPC State rows with withYou) onto the head message of a test host."
 }

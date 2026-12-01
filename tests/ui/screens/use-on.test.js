@@ -12,7 +12,7 @@ const MIRA = 'ac_mira0001';
 
 function partyState(module) {
     const state = stocked(module);
-    state.domains.party = { pc: REN, order: [REN, MIRA], actors: { [REN]: { id: REN, name: 'Ren' }, [MIRA]: { id: MIRA, name: 'Mira' } } };
+    state.domains.people = { order: [REN, MIRA], npcs: { [REN]: { id: REN, name: 'Ren', withYou: true }, [MIRA]: { id: MIRA, name: 'Mira', withYou: true } } };
     return state;
 }
 
