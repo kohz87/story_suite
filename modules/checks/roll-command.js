@@ -79,7 +79,7 @@ export function checksRoll(ctx, payload) {
     const request = hashJson({ actor: actorId ?? null, stat, skill: skill.toLowerCase(), targetNpc: payload.targetNpc ?? null, dc, ...(person ? { who: payload.who } : {}) });
     // Assist previews the seed for the prompt and commits on the generated reply; a swipe retracts the claim and rolls once on the new source.
     // A Re-read keeps the skill shape its first play had (skill-standing.js); a refusal makes the bus run it again with the features it had then.
-    const shape = skillShape(ctx, request.slice(0, 16));
+    const shape = skillShape(ctx, request.slice(0, 16), ctx.receiptId);
     if (shape.refuse) ctx.fail('FEATURE_OFF', 'Skills was on when this check was played.');
     const scope = ctx.cause === 'system' ? `:r${ctx.rev}` : '';
     if (!ctx.claim(`checks:check:${payload.evidence}:${request.slice(0, 16)}${scope}`)) ctx.fail('REFUSED', 'That evidence already made this check.');

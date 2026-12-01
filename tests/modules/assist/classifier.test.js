@@ -53,7 +53,7 @@ test('reading the answer: one check line, none, or nothing usable', () => {
     assert.equal(parseClassifierAnswer(`<Changes>\n${CHECK}\n</Changes>`).line.labels.dc, 'hard');
     assert.equal(parseClassifierAnswer(`Here it is:\n? check lockpicking — the chest | dc: 15`).line.labels.dc, '15');
     assert.equal(parseClassifierAnswer(`? check Persuasion — the guard | dc: Normal | who: Lyra | stat: CHA | note: x`).line.raw,
-        '? check Persuasion — the guard | dc: normal | stat: CHA | who: Lyra');
+        '? check Persuasion — the guard | stat: CHA | who: Lyra');
     // Two lines: the first one only (at most one check).
     assert.equal(parseClassifierAnswer(`${CHECK}\n? check athletics — the wall | dc: easy`).line.name, 'stealth');
     for (const none of ['none', 'None.', '**none**', 'none (just talk)', 'No check']) assert.deepEqual(parseClassifierAnswer(none), { none: true }, none);

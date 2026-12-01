@@ -36,3 +36,19 @@ test('a check first played with Skills off gains no skill part in a Re-read with
     assert.equal(after.total, before.total);
     live('re-read with Skills on');
 });
+
+test('a Re-read of an edited check line follows today\'s switch, as a fresh play does', async t => {
+    const { host, live } = await begin(t);
+    await host.send('Shoot.', reply('Shoot.', '? check Archery — the target'));
+    const at = host.ctx.chat.length - 1;
+    host.features.set('skills.enabled', false);
+    await host.st.editMessage(at, reply('Shoot.', '? check Archery — the far target'));
+    await host.turn.reread(at);
+    const once = checks(host);
+    assert.equal(once.length, 1, 'the check is still there');
+    assert.deepEqual(added(once[0]).filter(([reason]) => /^Archery/.test(reason)), []);
+    assert.deepEqual(host.turn.problems().filter(problem => problem.code === 'FEATURE_OFF'), []);
+    await host.turn.reread(at);
+    assert.equal(checks(host)[0].total, once[0].total);
+    live('edited line, Skills off');
+});

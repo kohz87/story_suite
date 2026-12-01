@@ -53,7 +53,7 @@ export function timePerson(domain) {
         if (!isRecord(payload) || !Number.isSafeInteger(payload.steps) || payload.steps < 0) ctx.fail('INVALID', 'people.timeHeal takes { steps }.');
         for (const id of Object.keys(ctx.read(domain)?.condition?.wounds ?? {})) {
             const prev = readPersonCondition(ctx.read(domain), id);
-            if (prev.wounds === 0 || payload.steps === 0) continue;
+            if (payload.steps === 0) continue;
             writePersonCondition(ctx, domain, id, prev, addWounds(prev, -payload.steps).cond);
             stepPerson(ctx, domain, id, 'wounds', -payload.steps);
         }

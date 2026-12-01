@@ -28,12 +28,13 @@ export function checkLine(line) {
     const dc = normalizeDc(line.labels?.dc);
     if (!dc) return null;
     const text = clip(line.text ?? '', 160);
-    const labels = { dc };
+    // The ordinary word leaves dc out: the check then uses the default difficulty, the same as the narrator's.
+    const labels = dc === 'normal' ? {} : { dc };
     for (const key of ['stat', 'who']) {
         const value = clip(line.labels?.[key] ?? '', 40);
         if (value) labels[key] = value;
     }
     const extra = Object.entries(labels).filter(([key]) => key !== 'dc').map(([key, value]) => ` | ${key}: ${value}`).join('');
-    const raw = `? ${CHECK_KIND} ${name}${text ? ` — ${text}` : ''} | dc: ${dc}${extra}`;
+    const raw = `? ${CHECK_KIND} ${name}${text ? ` — ${text}` : ''}${dc === 'normal' ? '' : ` | dc: ${dc}`}${extra}`;
     return { op: '?', kind: CHECK_KIND, name, text, labels, raw };
 }
