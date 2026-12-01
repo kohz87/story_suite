@@ -15,7 +15,7 @@ const CHECK = '? check stealth — slipping past the gate guard | dc: hard';
 const DC = { easy: 8, normal: 12, hard: 15 };
 
 // A stand-in for Story Director's checks (contract P09): the `check` kind is one `checks.roll`, one die, resolved at once
-// (`data.v2.result` = the check, its die and outcome). `legacy: true` also has the older `check.roll`, which must never be called.
+// (`data.v2.result` = the check, its die and band). `legacy: true` also has the older `check.roll`, which must never be called.
 function checksModule({ refuse = false, legacy = false } = {}) {
     return {
         id: 'story-director',
@@ -30,10 +30,10 @@ function checksModule({ refuse = false, legacy = false } = {}) {
                 const dc = DC[line.labels.dc] ?? Number(line.labels.dc);
                 party.made += 1;
                 const die = ctx.roll('1d20').total;
-                const outcome = die >= dc ? 'success' : 'failure';
+                const band = die >= dc ? 'success' : 'failure';
                 const id = `ck_${String(party.made).padStart(8, '0')}`;
-                party.checks[id] = { skill: line.name, what: line.text, dc, status: 'rolled', die, outcome };
-                return { summary: `You try ${line.name} (${line.text}): d20 ${die} against ${dc}, ${outcome}.`, data: { v2: { key: `check:${id}`, result: { check: id, die, dc, outcome } } }, narrate: false };
+                party.checks[id] = { skill: line.name, what: line.text, dc, status: 'rolled', die, band };
+                return { summary: `You try ${line.name} (${line.text}): d20 ${die} against ${dc}, ${band}.`, data: { v2: { key: `check:${id}`, result: { check: id, die, dc, band } } }, narrate: false };
             },
         },
     };
@@ -80,9 +80,9 @@ test('a risky message: the check is made and rolled before the reply, and the re
     assert.equal(receipt.cause, 'system');
     assert.equal(receipt.narrate, true);
     assert.match(receipt.summary, /^You try stealth \(slipping past the gate guard\): d20 \d+ against 15, (success|failure)\.$/);
-    assert.deepEqual(Object.keys(receipt.data).sort(), ['check', 'dc', 'key', 'outcome', 'rolled', 'skill']);
+    assert.deepEqual(Object.keys(receipt.data).sort(), ['band', 'check', 'dc', 'key', 'rolled', 'skill']);
     assert.equal(receipt.data.rolled, true);
-    assert.equal(receipt.data.outcome, checks[0].outcome);
+    assert.equal(receipt.data.band, checks[0].band);
     assert.equal(receipt.data.check, Object.keys(party(host).checks)[0]);
 
     const tail = tailOf(request);

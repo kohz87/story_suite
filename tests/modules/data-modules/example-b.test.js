@@ -33,7 +33,8 @@ async function camp(t, { attachLater = false } = {}) {
     const SD = await import(pathToFileURL((await import('../../suite/break/helpers/suite.js')).sdModuleAt(SD_DIR)).href);
     let sdk = null;
     const sd = SD.createModule({ host: { settings: id => sdk?.settings(id) ?? null, substitute: text => sdk?.substitute(text) } });
-    const host = await createHost({ modules: [sd] });
+    const { checksModule } = await import('../../../modules/checks/module.js');
+    const host = await createHost({ modules: [sd, checksModule] });
     sdk = host.sdk; t.after(() => host.close());
     success(await host.packs.packs.install(fixture('survival')));
     success(await host.sdk.command('checks.actor', { write: 'wr_wessel01', name: 'Wessel', expectedHash: host.sdk.query('checks.policy').hash }));

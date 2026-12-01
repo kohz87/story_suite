@@ -122,7 +122,7 @@ test('a switch outside the presets (RPG) redraws the three tiles’ figures: Sta
   assert.equal(host.sdk.features().find(f => f.id === 'story-block.rpg').on, true);
   const list = host.sdk.features();
   const want = ['lean', 'standard', 'full'].map(name => `≈ ${tokens(host, presetSwitches(list, name)).toLocaleString('en-US')} tokens of rules each reply`);
-  assert.notDeepEqual(want, before, 'RPG adds rules to every preset');
+  assert.deepEqual(want, before, 'the RPG adds no standing rules of its own');
   assert.deepEqual(em(), want);
   assert.equal(want[1], `≈ ${tokens(host).toLocaleString('en-US')} tokens of rules each reply`);
 });

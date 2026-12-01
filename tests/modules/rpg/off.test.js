@@ -28,10 +28,8 @@ test('the RPG off: the prompts, the draws of randomness and the receipts are tho
 test('the RPG on but no Character block in the chat: the same, and no model call', { skip }, async () => {
     const on = await fingerprint(createHost, host => host.features.set(LEAN_RPG_FEATURE, true));
     assert.equal(on.calls, 0);
-    // (the story-check grammar line, constant text, is the one thing the RPG adds to the static prompt without a party: the prompt hashes differ, nothing else does,
-    // and the prompt is the same from reply to reply)
-    assert.deepEqual({ ...on, prompts: null }, { ...baseline, prompts: null });
-    assert.notDeepEqual(on.prompts, baseline.prompts);
+    // (without a party the RPG adds nothing to the prompt, and it is the same from reply to reply)
+    assert.deepEqual(on, baseline);
     assert.equal(new Set(on.prompts.slice(1)).size, 1, 'the same prompt reply after reply');
 });
 

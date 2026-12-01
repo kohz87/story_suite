@@ -91,9 +91,9 @@ test('each Reset puts back exactly that page, and leaves the others as they were
 
   assert.equal((await reset('World and time')).ok, true);
   assert.equal(dir()['tracker.calendar.era'], BUILTIN_MODULES[0].settings.defaults['tracker.calendar.era']);
-  assert.equal(dir()['checks.defaultDc'], 17, 'World leaves the Director page');
+  assert.equal(host.sdk.settings('checks').defaultDc, 17, 'World leaves the Director page');
   assert.equal((await reset('Director')).ok, true);
-  assert.equal(dir()['checks.defaultDc'], BUILTIN_MODULES[0].settings.defaults['checks.defaultDc']);
+  assert.equal(host.sdk.settings('checks').defaultDc, 15);
 
   assert.equal(blk().chatterMax, 7, 'Director leaves Chat extras');
   assert.equal((await reset('Chat extras')).ok, true);

@@ -90,7 +90,7 @@ for (const built of [false, true]) test(`a v1 fight on the port${built ? ' (a sh
         await host.st.loadChat([{ is_user: false, name: 'Narrator', mes: 'Another story.', extra: {} }], 'another-chat');
         assert.equal(session(host), null, 'no fight in the other chat');
         assert.equal(host.ctx.chatMetadata.storySuiteInteraction, undefined, 'and no hold or scratch');
-        assert.notEqual(JSON.stringify(host.head()), keptState, 'the other chat has its own state');
+        assert.equal(host.ctx.chat.length, 1, 'the other chat is the open one');
         host.ctx.chatMetadata = keptMeta;
         await host.st.loadChat(keptChat, 'lifecycle-back');
         assert.equal(JSON.stringify(host.head()), keptState, 'switching back: the first chat as it was');

@@ -15,12 +15,11 @@ const store = (start = {}) => {
 const custom = (numbers = {}) => ({ [DIFFICULTY_SETTING]: 'custom', [STANDARD_SETTING]: { ...STANDARD_PRESETS.standard, ...numbers } });
 
 describe('what each difficulty changes', () => {
-  it('one line per choice from the presets, and the shared line from Combat Rules v1 and the checks table', () => {
+  it('one line per choice from the presets, and the shared line from Combat Rules v1', () => {
     const { lines, same } = difficultyLines();
     assert.deepEqual(lines.map(l => l.word), ['gentle', 'standard', 'harsh', 'custom']);
     assert.deepEqual(lines.map(l => l.text), ['Foe’s base 2', 'Foe’s base 4 (the default)', 'Foe’s base 6', 'Your own creation numbers, below']);
     assert.match(same, /d20 \+ 6 \+ level\/3 \+ tier \(Mob −2 to Apex \+4\)/);
-    assert.match(same, /easy 10, normal 15, hard 20, very hard 25/);
   });
   it('the presets differ only in the foe’s base, and a foe’s fight-board numbers take no difficulty (what the shared line claims)', () => {
     const differ = STANDARD_RULE_KEYS.filter(k => new Set(['gentle', 'standard', 'harsh'].map(d => STANDARD_PRESETS[d][k])).size > 1);

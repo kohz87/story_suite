@@ -12,6 +12,8 @@
 // Patched by script (not re-recorded) the same way for the new rule mark `ageAnchor` in each record's sorted rule list.
 // And for the new rule mark `twinBirthdays`.
 // And for the new rule mark `stubKnows`.
+// Checks out of the RPG (C1): both re-recorded for the removed v1 story checks only: the rule marks `checks` and `diceInOrder` leave each record's rule list; with the RPG
+// on also the `? roll` grammar line, the three-dice note and its `rpg.dice` prelude (and the ids and spans that follow from its absence).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

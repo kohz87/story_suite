@@ -5,6 +5,7 @@
 // Patched by script (not re-recorded) the same way for the new rule mark `ageAnchor` in each record's sorted rule list.
 // And for the new rule mark `twinBirthdays`.
 // And for the new rule mark `stubKnows`.
+// C1 patched it for the two removed v1 rule marks (`checks`, `diceInOrder`) only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

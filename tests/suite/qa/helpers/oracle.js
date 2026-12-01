@@ -41,7 +41,6 @@ import { aliasKey, resolveDef } from '../../../../modules/scene/names.js';
 import { validateScene } from '../../../../modules/scene/index.js';
 import { validatePeople } from '../../../../modules/people/domain/validate.js';
 import { hashJson } from '../../../../core/replay.js';
-import { checkGuard } from '../../../../modules/rpg/practice.js';
 import { inventoryEditGuard } from '../../../../modules/inventory/edit.js';
 import { probeModule } from './probe-module.js';
 import { replayFailure } from './replay-diagnostics.js';
@@ -261,9 +260,8 @@ export function blocksOf(record) {
  * data-modules / RPG block (the host writes those ops; this oracle checks the patch replay, not the guard's input hash). */
 export function guardHolds(state, guard, span = null) {
     const predicate = guard?.predicate;
-    // A story check's results stand while the party's sheet is what they were worked on, and an add's name decision while the name resolves as it did:
-    // both are witnesses of the real state the oracle has no second copy of, so the owner's own guard function is asked (the oracle rebuilds the state itself).
-    if (predicate?.kind === 'rpg.check') return checkGuard({ state, hash: hashJson }, { guard, source: span?.source, recorded: span?.recorded ?? null }).ok === true;
+    // An add's name decision stands while the name resolves as it did:
+    // it is a witness of the real state the oracle has no second copy of, so the owner's own guard function is asked (the oracle rebuilds the state itself).
     if (predicate?.kind === 'inventory.reader-edit' && predicate.action === 'inventory.add' && predicate.decision !== undefined) {
         return inventoryEditGuard({ state, hash: hashJson }, { guard, source: span?.source, operation: span?.operation }).ok === true;
     }

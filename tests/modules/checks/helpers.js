@@ -39,7 +39,7 @@ function execute(state, { cause = 'ui', caller = null, settings = {}, queries = 
         rev, cause, caller, source,
         read: domain => deepFreeze(structuredClone(drafts[domain] ?? state.domains[domain])),
         draft: domain => { drafts[domain] ??= structuredClone(state.domains[domain]); return drafts[domain]; },
-        call: (name, args) => part.commands[name]({ ...ctx, caller: 'story-director' }, deepFreeze(structuredClone(args))),
+        call: (name, args) => part.commands[name]({ ...ctx, caller: 'checks' }, deepFreeze(structuredClone(args))),
         claim: key => { if (Object.hasOwn(claims, key)) return false; claims[key] = true; return true; },
         rng: () => { counter = (counter * 16807) % 2147483647; return counter / 2147483647; },
         roll: () => ({ total: die, dice: [die] }),

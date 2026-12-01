@@ -142,7 +142,7 @@ test('a page with no format 4 pack is the format 3 page: no pickers, the old Pac
 
 test('Start: "You and your start" comes after Reset to Standard and before Gone (decided); Rank label is found by search; no group without a format 4 pack', async () => {
     const { page, settings } = mountPacks(await store(world(), ERS));
-    assert.deepEqual(searchRows(settings.sections, 'rank').map(hit => [hit.section.id, hit.row.label]), [['start', 'Rank label']]);
+    assert.deepEqual(searchRows(settings.sections, 'rank').filter(hit => hit.section.id === 'start').map(hit => hit.row.label), ['Rank label']);
     assert.deepEqual(searchRows(settings.sections, 'starting money').map(hit => hit.row.label), ['Starting money']);
     const el = page('start');
     const gs = groups(el).filter(Boolean);

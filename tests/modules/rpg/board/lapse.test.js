@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { characterV1 } from '../../../../modules/rpg/templates-parts/v1-character.js';
 import { foesV1 } from '../../../../modules/rpg/templates-parts/v1-foes.js';
 import { rulesV1 } from '../../../../modules/rpg/templates-parts/v1-rules.js';
-import { BOARD_LAPSE, CHECKS_SETTING, LEAN_RPG_FEATURE } from '../../../../modules/rpg/index.js';
+import { BOARD_LAPSE, LEAN_RPG_FEATURE } from '../../../../modules/rpg/index.js';
 import { reload, success } from '../../data-modules/helpers.js';
 import { lapseOffer } from '../../../../modules/rpg/board/lapse.js';
 import { readSheet } from '../../../../modules/rpg/read.js';
@@ -108,7 +108,7 @@ test('NB-1: a middle delete of the reply that set the foes: the stored lapse is 
     // (the replay plans the stored step again on the state there now, the quiet REPLANNED note; it clears nothing and fails nothing)
     const codes = (host.turn?.problems?.() ?? []).map(problem => problem.code);
     assert.ok(codes.includes('REPLANNED'), codes.join(','));
-    assert.deepEqual(codes.filter(code => !['REPLANNED', 'DICE_SKIPPED'].includes(code)), [], 'no step failed');
+    assert.deepEqual(codes.filter(code => !['REPLANNED'].includes(code)), [], 'no step failed');
 });
 
 test('NB-1: a typed attack on the standing foes is held by the fight pause, and the lapse never takes it; nor a fight open on the board', async t => {
@@ -131,14 +131,4 @@ test('NB-1: foes the reader set by hand are never lapsed, even after a group the
     await host.send(T7, said('The market.'));
     assert.deepEqual(lapses(host), []);
     assert.equal(foes(host).foe1, 'Rats');
-});
-
-test('NB-1: with Story checks off (no dice prelude) the second message that does not play the fight still lapses it', async t => {
-    const host = await road(t, { [CHECKS_SETTING]: false });
-    await host.send(T6, said('Astra walks on.'));
-    const { request, index } = await host.send(T7, said('The market.'));
-    assert.ok(!textOf(request).includes('Dice for this reply'), 'no dice offered');
-    assert.ok(textOf(request).includes(LAPSED));
-    assert.deepEqual(lapses(host), [index]);
-    assert.equal(standing(host), false);
 });

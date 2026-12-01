@@ -44,10 +44,8 @@ async function hostWithModel() {
 {
     test('a risky message in an open fight makes no model call', { skip }, async () => {
         const { host, model } = await hostWithModel();
-        const sent = await host.send('I attack the sluice rats', 'The rats scatter.');
+        await host.send('I attack the sluice rats', 'The rats scatter.');
         assert.equal(model.calls.length, 0, 'no planner, no other model call');
-        const rolls = host.ctx.chat.flatMap(message => message.extra?.storySuite?.receipts ?? []).filter(receipt => receipt.type === 'rpg.dice');
-        assert.deepEqual(rolls, [], 'and no roll was made before the reply');
         host.close();
     });
 }

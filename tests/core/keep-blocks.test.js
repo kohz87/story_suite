@@ -17,6 +17,7 @@
 // And for the new rule mark `foeSteps` (state hashes only).
 // And for the new rule mark `twinBirthdays` (state hashes only).
 // And for the new rule mark `stubKnows` (state hashes only).
+// C1 patched the state hashes for the two removed v1 rule marks (`checks`, `diceInOrder`) only (with the marks put back, the old hashes matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

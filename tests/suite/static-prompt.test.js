@@ -228,6 +228,8 @@ test('every non-default scenario changes the static prompt', { skip }, () => {
         assert.ok(got, `${scenario.id}: scenario did not run`);
         // N7 (G2): the impact caps add no text (code enforces them), so this scenario now reads as the default; it stays to pin exactly that.
         if (scenario.id === 'npc_caps_on') { assert.deepEqual(got, base, 'npc_caps_on: caps add no text'); continue; }
+        // The RPG has no static text of its own while the chat has no blocks (the `? check` line is the Checks module's, taught always).
+        if (scenario.id === 'lean_rpg_on') { assert.deepEqual(got, base, 'lean_rpg_on: the RPG adds no text without blocks'); continue; }
         assert.notDeepEqual(got, base, `${scenario.id}: static text identical to default`);
     }
 });

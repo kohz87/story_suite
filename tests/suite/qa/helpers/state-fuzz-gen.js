@@ -23,8 +23,8 @@ export function changeLine(r) {
         case 7: return `${r.pick(['+', '-'])} present ${r.pick(PEOPLE)}`;
         case 8: return `! probe ${r.pick(WORDS)}`;
         case 9: return r.pick(['+ dragon Smaug', 'not a change line', '* - item', '~ wound Ren — a scratch']);
-        // A story check line (`? roll`, checks/line.js): a die the reply was not offered, a name nobody has, a skill the sheet lacks, or a stat of Astra's: read, refused or worked, never skipped silently.
-        case 10: { const line = `? roll ${r.pick(['Astra', 'Astra', 'Nobody', 'Fenna'])} | ${r.pick(['str', 'cha', 'Cut', 'juggling'])} | ${r.pick(['easy', 'normal', 'hard', 'very hard', 'bogus'])} | ${r.int(1, 20)}`; return process.env.QA_NO_CHECKLINE ? '! probe quiet' : line; }
+        // A check line (modules/checks): a stat, a skill word or nonsense, a difficulty word or a wrong one: rolled or refused, never skipped silently. (Four draws, so the seeds draw the same chats.)
+        case 10: { const line = `? check ${r.pick(['str', 'cha', 'persuasion', 'juggling'])} — ${r.pick(['Cut', 'climb', 'talk', 'wait'])} | dc: ${r.pick(['easy', 'normal', 'hard', 'very hard', 'bogus'])}${r.int(1, 20) > 15 ? ' | by: Nobody' : ''}`; return process.env.QA_NO_CHECKLINE ? '! probe quiet' : line; }
         // A consumable the story says was used (the RPG's `rpg.useItem` behind a used line): on the reader's hero, a stranger, or nobody named; a thing that is no consumable falls back to being lost.
         case 11: return `- item ${r.pick(['Torch', 'Rope', 'Lucky Bone', ...ITEMS])} | used: yes${r.pick(['', ' | on: Astra', ' | on: Nobody'])}`;
         // Loot to pick from (story-block.loot): laid out by the reply, taken by a ui burst below.
