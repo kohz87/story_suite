@@ -11,7 +11,7 @@ export function wrapFragment(html) {
 export async function shootMockView(page, { html, heading, out, colorScheme, steps = [] }) {
   await page.emulateMedia({ colorScheme });
   await page.setContent(wrapFragment(html), { waitUntil: 'load' });
-  for (const step of steps) await page.locator(step.css, { hasText: step.text }).first.click();
+  for (const step of steps) await page.locator(step.css, { hasText: step.text }).first().click();
   const box = await page.evaluate(text => {
     // Headings are h1-h4 and the mock's .gh group headings; an empty one (a spacer) is skipped.
     const headings = [...document.querySelectorAll('h1, h2, h3, h4, .gh')].filter(h => h.textContent.trim() !== '');
@@ -24,7 +24,9 @@ export async function shootMockView(page, { html, heading, out, colorScheme, ste
       const r = h.getBoundingClientRect();
       return r.top > rect.top + 2 && Math.abs(r.left - rect.left) < 40;
     });
-    const bottom = next ? next.getBoundingClientRect().top + window.scrollY : document.documentElement.scrollHeight;
+    const end = next ? next.getBoundingClientRect().top + window.scrollY : document.documentElement.scrollHeight;
+    // A section can run far below the first screen (a settings category runs to the next one); keep its first 1400px.
+    const bottom = Math.min(end, top + 1400);
     return { x: 0, y: top, width: document.documentElement.clientWidth, height: bottom - top };
   }, heading);
   if (!box) return { ok: false, error: `no heading "${heading}" in the mock` };
@@ -34,17 +36,29 @@ export async function shootMockView(page, { html, heading, out, colorScheme, ste
   return { ok: true, path: out, box };
 }
 
-/** Shoots a built view in the replica: opens `url`, clicks each step's text in turn, then shoots the whole page. */
-export async function shootBuiltView(page, { url, steps, out, size, colorScheme }) {
+/** Opens the replica and its seeded chat: waits for the recent-chats list (SillyTavern keeps polling, so the page never goes idle), opens the first chat and waits for the status card. */
+export async function openReplicaChat(page, url) {
+  await page.goto(url, { waitUntil: 'load' });
+  await page.waitForSelector('.recentChat', { timeout: 60000 });
+  await page.locator('.recentChat').first().click();
+  await page.waitForSelector('.ccard', { timeout: 30000 });
+  await page.waitForTimeout(800);
+}
+
+/** Shoots a built view in the replica: opens the seeded chat at `url`, clicks each step in turn (by its exact text, else its exact aria-label), then shoots the page (or the `crop` element). */
+export async function shootBuiltView(page, { url, steps, out, size, colorScheme, crop = '' }) {
   await page.setViewportSize({ width: size.w, height: size.h });
   await page.emulateMedia({ colorScheme });
-  await page.goto(url, { waitUntil: 'networkidle' });
+  await openReplicaChat(page, url);
   for (const label of steps) {
-    const target = page.getByText(label, { exact: true }).first;
-    const found = await target.count();
-    if (!found) return { ok: false, error: `no "${label}" on the built page` };
+    let target = page.getByText(label, { exact: true }).first();
+    if (!(await target.count())) target = page.getByLabel(label, { exact: true }).first();
+    if (!(await target.count())) return { ok: false, error: `no "${label}" on the built page` };
     await target.click();
+    await page.waitForTimeout(500);
   }
-  await page.screenshot({ path: out, fullPage: true });
+  // `crop` (a css selector) shoots just that element (the last reply, for the card views); without it, the whole page.
+  if (crop) await page.locator(crop).last().screenshot({ path: out });
+  else await page.screenshot({ path: out, fullPage: true });
   return { ok: true, path: out };
 }

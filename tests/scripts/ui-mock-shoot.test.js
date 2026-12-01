@@ -13,15 +13,23 @@ function fakePage({ box = { x: 0, y: 10, width: 390, height: 500 }, found = 1 } 
     goto: async (url, o) => calls.push(['goto', url, o.waitUntil]),
     evaluate: async () => box,
     locator: (css, opts) => ({
-      first: {
-        click: async () => calls.push(['locator-click', css, opts.hasText]),
-      },
+      first: () => ({
+        click: async () => calls.push(['locator-click', css, opts?.hasText]),
+      }),
     }),
     getByText: label => ({
-      first: {
+      first: () => ({
         count: async () => { calls.push(['count', label]); return found; },
         click: async () => calls.push(['click', label]),
-      },
+      }),
+    }),
+    waitForSelector: async css => calls.push(['wait', css]),
+    waitForTimeout: async () => {},
+    getByLabel: label => ({
+      first: () => ({
+        count: async () => { calls.push(['count-label', label]); return found; },
+        click: async () => calls.push(['click', label]),
+      }),
     }),
     screenshot: async o => calls.push(['shot', o.path, o.clip ? 'clip' : 'full']),
   };
@@ -68,6 +76,7 @@ test('shootBuiltView: opens the replica, clicks each step in turn, then shoots t
   const page = fakePage();
   const r = await shootBuiltView(page, { url: 'http://127.0.0.1:8001', steps: ['Admin', 'People'], out: '/o/b.png', size: { w: 1280, h: 900 }, colorScheme: 'light' });
   assert.equal(r.ok, true);
+  assert.deepEqual(page.calls.filter(c => c[0] === 'locator-click').map(c => c[1]), ['.recentChat']);
   assert.deepEqual(page.calls.filter(c => c[0] === 'click').map(c => c[1]), ['Admin', 'People']);
   assert.deepEqual(page.calls.at(-1), ['shot', '/o/b.png', 'full']);
 });

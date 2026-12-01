@@ -10,6 +10,7 @@ body.swipeAllMessages .mes:not(.last_mes) .rframe:last-child{margin-bottom:34px}
 .rframe .ccard:focus-visible{outline:2px solid #8f7bff;outline-offset:2px}
 .rframe .cc-art{position:absolute;inset:-20px;background:center 22%/cover no-repeat;filter:blur(14px) saturate(1.5);transform:scale(1.1)}
 .rframe .cc-glass{position:relative;margin:8px;border-radius:14px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);color:#2a2c3a;padding:10px 12px 12px}
+.rframe,.rframe *{text-shadow:none} /* SillyTavern gives every element a glow in its shadow colour, which smears the reply card's small dark labels and its tab panels */
 .rframe .cc-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:4px 16px;font-size:13px;color:#5b5f74;font-weight:700}
 .rframe .cc-when{white-space:nowrap;flex:none}
 .rframe .cc-place{white-space:nowrap;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}

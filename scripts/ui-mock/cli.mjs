@@ -10,7 +10,9 @@ import { shootMockView, shootBuiltView } from './shoot.mjs';
 import { sideBySideHtml, reportMarkdown } from './compose.mjs';
 
 async function loadPlaywright(spec) {
-  const target = path.isAbsolute(spec) ? pathToFileURL(spec).href : spec;
+  // A folder (the package's own) is loaded by its index.mjs: node cannot import a bare folder.
+  const file = path.isAbsolute(spec) && fs.existsSync(spec) && fs.statSync(spec).isDirectory() ? path.join(spec, 'index.mjs') : spec;
+  const target = path.isAbsolute(file) ? pathToFileURL(file).href : file;
   const mod = await import(target);
   return mod.chromium ?? mod.default.chromium;
 }
@@ -37,7 +39,7 @@ export async function runMockMatch(argv) {
       const html = fs.readFileSync(path.join(opts.mocks, view.mock.file), 'utf8');
       await page.setViewportSize({ width: size.w, height: size.h });
       const mock = await shootMockView(page, { html, heading: view.mock.heading, out: mockPath, colorScheme: theme, steps: view.mock.steps ?? [] });
-      const built = await shootBuiltView(page, { url: replica.origin, steps: view.built.steps, out: builtPath, size, colorScheme: theme });
+      const built = await shootBuiltView(page, { url: replica.origin, steps: view.built.steps, out: builtPath, size, colorScheme: theme, crop: view.built.crop });
       const result = mock.ok && built.ok ? 'shot' : [mock.error, built.error].filter(Boolean).join('; ');
       if (mock.ok && built.ok) {
         const pairFile = path.join(out.path, `${view.id}-${size.name}-${theme}-pair.html`);
