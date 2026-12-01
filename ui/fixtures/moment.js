@@ -126,14 +126,14 @@ export const MOMENT = Object.freeze({
   ]),
   changes: Object.freeze([
     Object.freeze({
-      glyph: 'heart',
+      glyph: 'people',
       line: 'Sister Temiwa: Trust +2',
       detail: 'you handed back the offering coin she dropped',
       applied: true,
       heldBack: null,
     }),
     Object.freeze({
-      glyph: 'heart',
+      glyph: 'people',
       line: 'Torka: Affection +1',
       detail: 'asked +8 · held back: an ordinary moment moves a feeling at most 1',
       applied: true,
@@ -143,14 +143,14 @@ export const MOMENT = Object.freeze({
       }),
     }),
     Object.freeze({
-      glyph: 'heart',
+      glyph: 'people',
       line: 'Torka: Tension +1',
       detail: 'you sided with the clerk on the pay',
       applied: true,
       heldBack: null,
     }),
     Object.freeze({
-      glyph: 'heart',
+      glyph: 'people',
       line: 'Oyla: Tension +1',
       detail: 'Torka slammed the counter',
       applied: true,
@@ -179,7 +179,7 @@ export const MOMENT = Object.freeze({
       heldBack: null,
     }),
     Object.freeze({
-      glyph: 'news',
+      glyph: 'note',
       line: 'Heard: Bandit tolls on the Auvoth road',
       detail: 'from a carter at the guild',
       applied: true,
@@ -196,7 +196,7 @@ export const MOMENT = Object.freeze({
     }),
     Object.freeze({
       glyph: 'clock',
-      line: '+20 minutes',
+      line: '09:10 → 09:30 (+20 min)',
       detail: 'now 9:30 am',
       fightDetail: 'now 2:10 pm',
       applied: true,
@@ -224,9 +224,9 @@ export const MOMENT = Object.freeze({
   priorReplyMenu: Object.freeze({
     at: 'Goldwane 13, 9:10 am',
     lines: Object.freeze([
-      Object.freeze({ glyph: 'heart', line: 'Sister Temiwa: Trust +1', detail: 'you came back to the office', applied: true, assist: false }),
+      Object.freeze({ glyph: 'people', line: 'Sister Temiwa: Trust +1', detail: 'you came back to the office', applied: true, assist: false }),
       Object.freeze({ glyph: 'coin', line: '8 copper paid', detail: 'room at the Gull', applied: true, assist: false }),
-      Object.freeze({ glyph: 'clock', line: 'Time 8:40 → 9:10 am', detail: '+30 minutes', applied: true, assist: false }),
+      Object.freeze({ glyph: 'clock', line: '08:40 → 09:10 (+30 min)', detail: null, applied: true, assist: false }),
     ]),
     repaired: false,
     counts: Object.freeze({ changes: 3, heldBack: 0, notApplied: 0 }),

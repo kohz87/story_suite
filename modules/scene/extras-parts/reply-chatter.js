@@ -19,7 +19,7 @@ function eachReply(chat, faded, display, take) {
 }
 
 /**
- * Every reply's own Inner chatter (query `chatter.replies`, for the Chatter tab of each reply's card): [{ index, lines: [{ name, text }] }] for the
+ * Every reply's own Inner chatter (query `chatter.replies`, for the Here tab under the newest reply): [{ index, lines: [{ name, text }] }] for the
  * replies that have any, in chat order, each read from its own text, so a swipe shows its own and a delete leaves each remaining reply with its own.
  */
 export function replyChatter(chat, faded, display) {
@@ -29,7 +29,7 @@ export function replyChatter(chat, faded, display) {
     });
 }
 
-/** Every reply's own Choices (query `choices.replies`, for the Choices tab of each reply's card): [{ index, choices: [text] }], the same rules as replyChatter. */
+/** Every reply's own Choices (query `choices.replies`, for the newest reply's What next): [{ index, choices: [text] }], the same rules as replyChatter. */
 export function replyChoices(chat, faded, display) {
     return eachReply(chat, faded, display, (read, index) => {
         const choices = (Array.isArray(read.choice) ? read.choice : []).map(item => String(item?.text ?? '').trim()).filter(Boolean);

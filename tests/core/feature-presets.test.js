@@ -196,7 +196,7 @@ test('Story Block\'s own presets: lean turns the extras off, full turns Choices,
     const table = Object.fromEntries(host.features.list().map(feature => [feature.id, PRESET_NAMES.map(name => presetValue(feature, name))]));
     const OUT = [null, null, null];
     assert.deepEqual(table, {
-        [CORE_FEATURE.hud]: OUT, [CORE_FEATURE.cards]: OUT, [CORE_FEATURE.extractor]: OUT, [CORE_FEATURE.inspector]: OUT, [CORE_FEATURE.savepoints]: OUT, [CORE_FEATURE.leanRpg]: OUT,
+        [CORE_FEATURE.cards]: OUT, [CORE_FEATURE.extractor]: OUT, [CORE_FEATURE.inspector]: OUT, [CORE_FEATURE.savepoints]: OUT, [CORE_FEATURE.leanRpg]: OUT,
         'story-block.encumbrance': OUT, 'story-block.gear': OUT,
         [CORE_FEATURE.weather]: [false, true, true], [CORE_FEATURE.you]: [false, true, true], [CORE_FEATURE.mounts]: [false, true, true], 'story-block.loot': [false, true, true],
         [CORE_FEATURE.choices]: [false, false, true], [CORE_FEATURE.chatter]: [false, false, true], [CORE_FEATURE.preroll]: [false, false, true],
@@ -206,8 +206,8 @@ test('Story Block\'s own presets: lean turns the extras off, full turns Choices,
 });
 
 test('Story Block\'s own presets through the real store: Lean, Full, Standard and Custom; the outside switches and the story are untouched', async () => {
-    const host = await createHost({ settings: { features: { [CORE_FEATURE.extractor]: true, [CORE_FEATURE.hud]: false } } });
-    const outside = () => Object.fromEntries([CORE_FEATURE.hud, CORE_FEATURE.cards, CORE_FEATURE.extractor, CORE_FEATURE.inspector, CORE_FEATURE.savepoints, CORE_FEATURE.leanRpg, 'story-block.encumbrance'].map(id => [id, host.sdk.feature(id)]));
+    const host = await createHost({ settings: { features: { [CORE_FEATURE.extractor]: true, [CORE_FEATURE.cards]: false } } });
+    const outside = () => Object.fromEntries([CORE_FEATURE.cards, CORE_FEATURE.extractor, CORE_FEATURE.inspector, CORE_FEATURE.savepoints, CORE_FEATURE.leanRpg, 'story-block.encumbrance'].map(id => [id, host.sdk.feature(id)]));
     const outsideBefore = outside();
     const storedBefore = { ...host.ctx.extensionSettings.storySuite.features };
     await host.send('Hello.', 'Hi.\n<Changes>\n+ item Rope | qty: 1\n</Changes>');

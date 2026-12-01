@@ -16,7 +16,7 @@ test('the mounted card takes the ticked loot through the engine, and then has no
   mes.setAttribute('mesid', String(host.store.headIndex()));
   host.events.emit('head', { index: host.store.headIndex(), reason: 'test' });
   for (let n = 0; n < 4; n += 1) await settle();
-  const row = () => doc.querySelector('#chat .mes .ssrc');
+  const row = () => doc.querySelector('#chat .mes .rframe');
   assert.ok(row()?.querySelector('.ssrc-acts button[data-loot]'), 'Pick up is on the newest reply\'s action line');
   row().querySelector('button[data-loot]').click();
   row().querySelector('.lpchip[data-at="0"]').click();

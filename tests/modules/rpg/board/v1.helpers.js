@@ -34,7 +34,7 @@ export async function v1Host({ domains, commands, ...options } = {}) {
 }
 
 export const headSid = host => host.store.carrierSid(host.store.headIndex());
-export const api = host => boardApi(host.ctx.chatMetadata, () => host.head(), headSid(host));
+export const api = host => boardApi(host.ctx.chatMetadata, () => host.head(), headSid(host), (name, args) => host.sdk.query(name, args));
 /** One exchange: Astra's action (`normal` attack on the first standing foe unless told otherwise). */
 export const step = (choice = 'normal', args = { target: '1.1' }) => ({ inputs: [{ actor: HERO_ID, choice, args }] });
 export const openFight = (host, args = {}) => api(host).open(FIGHT_KIND, { rules: {}, ...args });

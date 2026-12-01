@@ -44,10 +44,10 @@ test('stage is refused once the interaction has stopped', () => {
     assert.equal(again.code, 'ENDED');
 });
 
-test("choosers 'party' lets the reader choose for any party member", () => {
+test('a recorded travelling name lets the reader choose for them in that kind only', () => {
     const actors = markPlayer(PROBE_KIND.actors(), 'Astra');
-    assert.equal(policyProblem({ choosers: 'party', partyKinds: [] }, 't/k', actors, { actor: 'mate' }), null);
-    assert.equal(policyProblem({ choosers: 'own', partyKinds: [] }, 't/k', actors, { actor: 'mate' }).code, 'NOT_YOURS');
+    assert.equal(policyProblem({ choosers: 'own', travellingKinds: ['t/k'], travelling: ['ren'] }, 't/k', actors, { actor: 'mate' }), null);
+    assert.equal(policyProblem({ choosers: 'own', travellingKinds: [], travelling: ['ren'] }, 't/k', actors, { actor: 'mate' }).code, 'NOT_YOURS');
 });
 
 test('a kind without actors still has a player when the persona is empty', () => {
@@ -70,7 +70,7 @@ function ctxOf(extra = {}) {
 const segment = () => {
     const id = 'reply-1:0:test/probe';
     return { v: 1, kindId: PROBE_ID, version: 1, key: `i:${encodeURIComponent(id)}:reply-1:0`, id, anchor: 'reply-1', seed: 5, offset: 0, setup: { room: 1 },
-        steps: [go], witness: { offset: 0, hash: hashJson(PROBE_KIND.witness({ room: 1 }, { room: 1 })) }, player: 'hero', policy: { choosers: 'own', party: false } };
+        steps: [go], witness: { offset: 0, hash: hashJson(PROBE_KIND.witness({ room: 1 }, { room: 1 })) }, player: 'hero', policy: { choosers: 'own', travellingKinds: [], travelling: [] } };
 };
 
 test('settle refuses a nested or non-system caller', () => {

@@ -4,8 +4,7 @@ import { CORE_FEATURE } from '../../../../../core/features.js';
 import { FEATURE_TEXT } from '../../../../assist/index.js';
 import { STRINGS } from '../../../../../core/strings.js';
 
-// Story Block's own optional pieces as features (MODULES §F100): the status strip and the cards under
-// replies (on), the two assist helpers (off; each makes an extra model call), the state inspector (off)
+// Story Block's own optional pieces as features (MODULES §F100): the cards under replies (on), the two assist helpers (off; each makes an extra model call), the state inspector (off)
 // and save points (on). None of them changes the
 // static prompt part. The host reads them where the piece is drawn or run (the view, runtime.js).
 // `presets` (features.js, "How much to track"): { lean?, full? } says the switch in those presets (Standard is `default`);
@@ -15,7 +14,6 @@ const OUT_OF_PRESETS = false;
 const LEAN_OFF = Object.freeze({ lean: false });
 const LEAN_OFF_FULL_ON = Object.freeze({ lean: false, full: true });
 export const CORE_FEATURES = Object.freeze([
-    Object.freeze({ id: CORE_FEATURE.hud, label: STRINGS.features.hud, describe: STRINGS.features.hudDescribe, default: true, presets: OUT_OF_PRESETS }),
     Object.freeze({ id: CORE_FEATURE.cards, label: STRINGS.features.cards, describe: STRINGS.features.cardsDescribe, default: true, presets: OUT_OF_PRESETS }),
     // The pre-roll only works with a module that keeps `? check` lines.
     Object.freeze({ id: CORE_FEATURE.preroll, label: FEATURE_TEXT.classifier.label, describe: FEATURE_TEXT.classifier.describe, default: false, presets: LEAN_OFF_FULL_ON, needs: Object.freeze({ kinds: Object.freeze(['check']), why: FEATURE_TEXT.classifier.needs }) }),

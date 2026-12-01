@@ -30,7 +30,7 @@ test('fixture("rpgOff") hides RPG-only card fields, points-to-spend, and torn ge
   assert.equal(vm.now.needsYou.length, 1);
   assert.deepEqual(vm.now.today.torn, []);
   assert.equal(vm.chat.head.actions.points, null);
-  assert.deepEqual(vm.chat.replies.at(-1).top.pools, []);
+  assert.equal(vm.chat.replies.at(-1).closed.you.rank, null);
 });
 
 test('fixture("fightOpen") switches to 2:10 pm Auvoth bridge with party only', () => {

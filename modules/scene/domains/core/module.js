@@ -4,7 +4,7 @@
 import { createAssistPart } from '../../../assist/index.js';
 import { INVENTORY_FEATURES, INVENTORY_EDIT_GUARD, LOOT_KINDS, inventoryEditGuard, lootTakeGuard } from '../../../inventory/index.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
-import { chatterCap, chatterGrammar, headChatter, replyChatter, replyChoices, sceneChatter } from '../../extras.js';
+import { CHATTER_BLOCKS, CHOICE_BLOCKS, chatterCap, chatterGrammar, choiceGrammar, headChatter, replyChatter, replyChoices, sceneChatter } from '../../extras.js';
 import { createEvidenceQuery } from '../../../../core/evidence.js';
 import { createEventsPart } from '../../../world/events/index.js';
 import { standardWidgets } from '../../../../packs/widgets/index.js';
@@ -27,6 +27,8 @@ import { createCorePart } from './part.js';
 import { mergeParts } from './merge.js';
 import { chatterBack, headMoved } from './extra.js';
 import { replyChanges } from './reply-changes.js';
+import { cardPromptText } from '../../../../core/prompt-blocks/card-prompt.js';
+import { replyRolls } from './reply-rolls.js';
 
 // The packs part bound to SillyTavern (src/v2/packs/index.js), in createPacksPart()'s shape.
 const livePacks = Object.freeze({ part: livePart, packs: liveInstalled, resolveItem: liveResolve, startState: liveStart });
@@ -81,6 +83,8 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
         name: 'Story Block',
         version,
         features: [...CORE_FEATURES, ...INVENTORY_FEATURES].map(feature => ({ ...feature })),
+        // The prompt blocks the narrator's Choices and Inner chatter lines are made of (Settings: Prompts and card).
+        promptBlocks: [...CHOICE_BLOCKS, ...CHATTER_BLOCKS],
         domains: merged.domains,
         commands: { ...merged.commands, ...interactionCommands },
         // The fight board's kind (lean-rpg/board/interaction.js, handed over by the lazy stand-in once the RPG's library is loaded).
@@ -94,9 +98,9 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
         queries: {
             ...merged.queries,
             'chatter.head': Object.assign(() => headChatter(extras?.headChat?.(), extras?.display), { feature: CORE_FEATURE.chatter }),
-            // Every reply's own chatter, [{ index, lines }], for the block drawn inside each reply (null while Inner chatter is off).
+            // Every reply's own chatter, [{ index, lines }], for the Here tab of the newest reply (null while Inner chatter is off).
             'chatter.replies': Object.assign(() => { const read = extras?.repliesChat?.(); return replyChatter(read?.chat, read?.faded, extras?.display); }, { feature: CORE_FEATURE.chatter }),
-            // Every reply's own choices, [{ index, choices }], for the Choices tab of each reply's card (null while Choices is off).
+            // Every reply's own choices, [{ index, choices }], for the newest reply's What next (null while Choices is off).
             'choices.replies': Object.assign(() => { const read = extras?.repliesChat?.(); return replyChoices(read?.chat, read?.faded, extras?.display); }, { feature: CORE_FEATURE.choices }),
             'scene.chatter': Object.assign(state => {
                 let world = false;
@@ -110,6 +114,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
             'scene.moved': (_state, _args, tools) => headMoved(tools, extras?.headIndex),
             // One reply's changes from its receipts, for the reply menu and the inline row (null when it has none).
             'reply.changes': (state, args, tools) => replyChanges(state, args, tools, extras?.headIndex),
+            'reply.rolls': (state, args, tools) => replyRolls(state, args, tools, extras?.problems),
             // The open interaction as the sdk's current() reads it: null until the host passes an interaction api (`extras.interaction`).
             [INTERACTION_VIEW]: createInteractionView(() => extras?.interaction?.()?.current?.() ?? null),
             // The active, visible, code-validated proof (contract §6, docs/v2/EVIDENCE.md); the stored proof comes from the store.
@@ -117,7 +122,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
         },
         capture: {
             // `you`'s grammar line is the part's function: it names a Rank only while an enabled pack gives one (youGrammar).
-            kinds: { ...CORE_KINDS, chatter: { ...CORE_KINDS.chatter, grammar: () => chatterGrammar(chatterCapNow()), display: Object.freeze({ noun: CORE_KINDS.chatter.display.noun, read: CORE_KINDS.chatter.display.read, get perReply() { return chatterCapNow(); } }) }, item: { ...CORE_KINDS.item, grammar: merged.kinds.item.grammar }, you: { ...CORE_KINDS.you, grammar: merged.kinds.you.grammar }, dm: merged.kinds.dm, party: merged.kinds.party, roll: merged.kinds.roll },
+            kinds: { ...CORE_KINDS, choice: { ...CORE_KINDS.choice, grammar: () => choiceGrammar() }, chatter: { ...CORE_KINDS.chatter, grammar: () => chatterGrammar(chatterCapNow()), display: Object.freeze({ noun: CORE_KINDS.chatter.display.noun, read: CORE_KINDS.chatter.display.read, get perReply() { return chatterCapNow(); } }) }, item: { ...CORE_KINDS.item, grammar: merged.kinds.item.grammar }, you: { ...CORE_KINDS.you, grammar: merged.kinds.you.grammar }, dm: merged.kinds.dm, party: merged.kinds.party, roll: merged.kinds.roll },
             apply(ctx, line) {
                 const kind = merged.kinds[line?.kind];
                 if (!kind) return ctx.fail('INVALID', `Story Block does not handle "${line?.kind}" lines.`);
@@ -125,7 +130,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
             },
         },
         context: {
-            static: hint => merged.statics.map(fn => fn(hint)).filter(text => typeof text === 'string' && text.trim()).join('\n'),
+            static: hint => [...merged.statics.map(fn => fn(hint)), cardPromptText()].filter(text => typeof text === 'string' && text.trim()).join('\n'),
             tail(view) {
                 const lines = [];
                 const optional = [];

@@ -220,6 +220,7 @@ export function createEditorPart(rt, deps) {
           <label class="ppl-editor-lock"><input id="people_edit_portrait_replace" type="checkbox" ${npc.portraitPromptReplace ? 'checked' : ''}> Replace the automatic positive prompt entirely <small>Use only when this NPC needs a hand-authored model-specific prompt. The global negative prompt still applies.</small></label>
         </div>
       </details>
+      <label class="ppl-editor-lock"><input id="people_edit_with_you" type="checkbox" ${npc.withYou ? 'checked' : ''}> Travelling with you <small>They fight on your side and you choose for them. The story sets and clears this too; Follow is only your own marker.</small></label>
       <label class="ppl-editor-lock"><input id="people_edit_lock_profile" type="checkbox" ${locked.size ? 'checked' : ''}> Protect edited stable profile fields from future scanner rewrites <small>Leave off to use manual edits as an organic baseline. Existing locks stay protected until you uncheck and save. Also covers Player Dynamic, Mood, Location, Goal, Condition and Important memories. Memories you type are never pushed out by later scans, protected or not.</small></label>
       ${locked.size ? `<p class="ppl-muted">Currently protected: ${editorValue([...locked].join(', '))}</p>` : ''}
       <label class="ppl-editor-lock"><input id="people_edit_minor" type="checkbox" ${npc.minor ? 'checked' : ''}> Hide present-NPC card <small>The dossier still scans, updates, stores memories/relationships, and injects when present; only the present cast card is hidden.</small></label>

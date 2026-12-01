@@ -234,8 +234,7 @@ test('the feature off: no call, commands refused, query null, no tail, panel hid
     const defs = host.registry.settingsDefs().find(entry => entry.moduleId === 'story-director');
     assert.equal(defs.schema['arc.profile'], undefined, 'the planner connection is the Models page\'s Background');
     assert.equal(defs.schema['arc.trigger'].feature, FEATURE);
-    assert.equal(typeof defs.section, 'function');
-    assert.equal(defs.section.feature, FEATURE);
+    assert.equal(defs.section ?? null, null, 'the planner prompt is edited on Prompts and card');
     host.features.set(FEATURE, true);
     assert.equal(host.sdk.query('director.arc').current.key, 'The Drowned Bell');
     await host.send('And?', said('Sun.'));

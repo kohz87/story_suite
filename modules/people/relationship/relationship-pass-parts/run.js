@@ -9,6 +9,7 @@ import {
 import { isScannerRoutingError } from '../../calls/scanner-routing.js';
 import { RELATIONSHIP_RESPONSE_LENGTH, generateParsedNpcJson } from '../../calls/scanner-request.js';
 import { currentExchangeRelationshipRelevant, rawScanMatchesExisting, hasCompletePrimaryRelationshipDecision } from './targets.js';
+import { peoplePrompts } from '../../prompt-texts.js';
 
 export async function runFocusedRelationshipPass(ctx, parsed, existingNpcs, transcript, settings, options = {}) {
     const returned = Array.isArray(parsed?.npcs) ? parsed.npcs : [];
@@ -45,8 +46,8 @@ export async function runFocusedRelationshipPass(ctx, parsed, existingNpcs, tran
                 transcript: prose || transcript,
                 targets: batch,
                 userName: ctx.name1 || 'User',
-                relationshipCriteria: settings.relationshipCriteria,
-                impactCriteria: settings.relationshipImpactCriteria,
+                relationshipCriteria: peoplePrompts(settings).relationshipCriteria,
+                impactCriteria: peoplePrompts(settings).impactCriteria,
                 relationshipCaps: settings.relationshipCaps,
                 window: options.window === true,
             });

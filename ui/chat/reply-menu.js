@@ -1,5 +1,5 @@
 // Builds the "Story Suite: this reply" button for a message's action row and its sheet: Re-read, Discard repair (the undo) and Open Suite.
-// The reply's change list is its card's Changes tab.
+// The reply's change list is its Changes section.
 import { h } from '../kit/dom.js';
 
 /** Builds the ✦ button for a reply's action row, one of SillyTavern's own message buttons (a `.mes_button` div, its size and fade: owner, 20 Nov: a bigger
@@ -23,7 +23,7 @@ export function replySheet(menu, handlers = {}) {
     'div',
     { class: 'trsheet', role: 'dialog', 'aria-label': 'Story Suite: this reply' },
     h('b', `This reply${vm.at ? ` · ${vm.at}` : ''}`),
-    h('p', { class: 'fine' }, 'Its changes are on the Changes tab under it.'),
+    h('p', { class: 'fine' }, 'Its changes are under Changes below it.'),
     h(
       'span',
       { class: 'tra' },

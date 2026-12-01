@@ -21,7 +21,7 @@ test('a v1 sheet opens a v1 setup: the filled groups fight, no seed or dice is s
         assert.equal(setup.offset, 0);
         assert.equal(Object.hasOwn(setup, 'seed'), false, 'the port owns the dice');
         assert.doesNotThrow(() => structuredClone(setup));
-        assert.deepEqual(fightKind.actors(host.head()), [{ id: HERO_ID, name: 'Astra', party: true }]);
+        assert.deepEqual(fightKind.actors(host.head()), [{ id: HERO_ID, name: 'Astra' }]);
         const empty = (await v1Host({ count: 0 })).host;
         assert.match(open(empty).error, /no fight/i);
         empty.close();

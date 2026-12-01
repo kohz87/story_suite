@@ -1,10 +1,17 @@
-// Keeps one card under every story reply (its own state, tabs and, on the newest, the corner button and action line) and the modules' cards under
-// the head reply: draws, moves and removes them as the chat changes, and keeps which tab is open per reply across redraws.
-import { replyBox } from './reply-box.js';
+// Keeps one block under every story reply (the folding sections; on the newest also the closed card, its tabs and the action line) and the modules'
+// cards under the head reply: draws, moves and removes them as the chat changes, keeps the open tab across redraws and the folds per user.
+import { replyFrame } from './reply-frame.js';
+import { replyBoxActions } from './reply-box-actions.js';
+import { touchedTabOf } from './card-tabs.js';
+import { createCardPanels } from './card-panels.js';
 import { replyCardStrip } from './reply-cards.js';
+import { foldStore } from '../select/fold-prefs.js';
 
 const isUser = el => el.classList.contains('user') || el.getAttribute('is_user') === 'true';
 const boxOf = host => host.querySelector('.bx') || host.querySelector('.mes_block') || host;
+const SHUT = Object.freeze({ open: false, tab: null });
+// The controls a redraw gives the keyboard back to.
+const FOCUS_KEYS = ['[data-fold]', '[data-tab]', '[data-closed]'];
 
 /** Returns the newest message element that is not the user's, or null. */
 export function latestReplyOf(messagesEl) {
@@ -13,23 +20,37 @@ export function latestReplyOf(messagesEl) {
   return all.length ? all[all.length - 1] : null;
 }
 
-/** The indexes (`mesid`) of the reply messages drawn in `messagesEl`, in page order: the ones a card can go under. */
+/** The indexes (`mesid`) of the reply messages drawn in `messagesEl`, in page order: the ones a block can go under. */
 export function drawnReplies(messagesEl) {
   if (!messagesEl) return [];
   return [...messagesEl.querySelectorAll('.mes')].filter(el => !isUser(el)).map(el => Number(el.getAttribute('mesid'))).filter(Number.isInteger);
 }
 
-/** The tab a reply's card rests with: the newest reply's Choices when it shows them, else none (shut). */
-export function restingTab(card, { newest = false, order = [] } = {}) {
-  const shown = (Array.isArray(order) ? order : []).some(row => row?.id === 'choices' && row.on !== false);
-  return newest && shown && card?.choices?.length ? 'choices' : null;
+// The focused control of `el` as a selector, or null when the focus is elsewhere.
+function focusIn(el) {
+  const active = el?.ownerDocument?.activeElement;
+  if (!active || !el.contains?.(active)) return null;
+  for (const key of FOCUS_KEYS) {
+    const name = key.slice(6, -1);
+    if (active.dataset?.[name] !== undefined) return `[data-${name}="${active.dataset[name]}"]`;
+  }
+  return null;
 }
 
-/** Creates the controller: refresh(chatVm) redraws. Options: messagesEl (SillyTavern's #chat), handlers (the cards' and the modules' cards' buttons: onCardAction(action) and the reply card's). */
-export function createChatSurfaces({ messagesEl, handlers = {} } = {}) {
+/**
+ * Creates the controller: refresh(chatVm) redraws. Options: messagesEl (SillyTavern's #chat); `prefs` (ui/runtime/prefs.js: the folds' store);
+ * `panels` (card-panels.js: the tabs' contents); handlers: onOpenSuite(tab), onEdit(index), onRereadAt(index), onChoice(text), onCardAction(action)
+ * and the action line's.
+ */
+export function createChatSurfaces({ messagesEl, handlers = {}, prefs = null, panels = null } = {}) {
   const on = handlers || {};
-  const drawn = new Map(); // index → { el, sig } (a card whose view did not change is left as it is: its strip keeps its scroll)
-  const picked = new Map(); // index → the tab the reader opened or shut (null), until a new reply comes
+  const folds = foldStore(prefs);
+  const content = panels ?? createCardPanels({ onOpenPerson: (id, name) => on.onOpenPerson?.(id, name) });
+  const drawn = new Map(); // index → { el, sig } (a block whose view did not change is left as it is: its tab keeps its scroll)
+  let tabs = SHUT;         // the newest reply's tab row, until a new reply comes
+  let face = null;         // the person whose face was tapped, until Here has shown them
+  let faceTaps = 0;        // (so a second tap on the same face draws Here again)
+  const takeFace = () => { const id = face; face = null; return id; };
   let head = null;
   let cardsEl = null;
   let vm = null;
@@ -39,22 +60,34 @@ export function createChatSurfaces({ messagesEl, handlers = {} } = {}) {
   function drawCard(card) {
     const host = hostOf(card.index);
     if (!host || isUser(host)) return;
-    const newest = vm?.head?.index === card.index;
-    const order = vm?.tabs ?? [];
-    const open = picked.has(card.index) ? picked.get(card.index) : restingTab(card, { newest, order });
-    const actions = newest ? vm.head.actions : null;
-    const sig = JSON.stringify([card, newest, actions, order, open]);
+    const newest = vm?.head?.index === card.index && Boolean(card.closed);
+    const actions = vm?.head?.index === card.index ? vm.head.actions : null;
+    const prefsNow = folds.read();
+    const row = newest ? tabs : SHUT;
+    const sig = JSON.stringify([card, newest, actions, prefsNow, row, row.open && row.tab ? content.sig(row.tab) : null]);
     const old = drawn.get(card.index);
     const box = boxOf(host);
     if (old && old.sig === sig && old.el.parentNode === box) return;
-    const el = replyBox(card, { newest, actions, order, open, on, onTab: id => { picked.set(card.index, id); drawCard(card); } });
+    const setTabs = next => { tabs = next; drawCard(card); };
+    const el = replyFrame(card, {
+      newest,
+      closed: card.closed,
+      // (a tap on the card opens the part this reply touched, until the reader picks a tab; a second tap shuts the row)
+      tabs: { ...row, onOpen: open => setTabs({ open, tab: open ? row.tab ?? touchedTabOf(card.changes) : row.tab }), onTab: tab => setTabs({ open: true, tab }) },
+      tabPanel: tab => content.node(tab, takeFace),
+      folds: { prefs: prefsNow, onFold: next => { folds.write(next); for (const each of vm?.replies ?? []) drawCard(each); } },
+      actions: actions ? replyBoxActions(actions, on) : null,
+      handlers: { onFace: id => { face = id; faceTaps += 1; setTabs({ open: true, tab: 'here', faceTaps }); }, onOpenSuite: () => on.onOpenSuite?.('now'), onChoice: text => on.onChoice?.(text), onEdit: index => on.onEdit?.(index), onReread: index => on.onRereadAt?.(index) },
+    });
     if (!el.children.length) { old?.el.remove(); drawn.delete(card.index); return; }
+    const focus = old ? focusIn(old.el) : null;
     if (old?.el.parentNode === box) { box.insertBefore(el, old.el); old.el.remove(); }
     else { old?.el.remove(); box.appendChild(el); }
     drawn.set(card.index, { el, sig });
+    if (focus) el.querySelector(focus)?.focus?.({ preventScroll: true });
   }
 
-  // The modules' cards go under the head reply (by its index), below its card.
+  // The modules' cards go under the head reply (by its index), below its block.
   function drawCards() {
     cardsEl?.remove();
     cardsEl = null;
@@ -68,16 +101,16 @@ export function createChatSurfaces({ messagesEl, handlers = {} } = {}) {
   return {
     refresh(next) {
       vm = next || null;
-      // a new reply: every older one rests again (shut; the newest with its choices open)
+      // a new reply: its tab row rests shut
       const index = vm?.head?.index ?? null;
-      if (index !== head) { picked.clear(); head = index; }
+      if (index !== head) { tabs = SHUT; face = null; head = index; }
       const cards = Array.isArray(vm?.replies) ? vm.replies : [];
       const keep = new Set(cards.map(card => card.index));
       for (const [at, item] of [...drawn]) if (!keep.has(at)) { item.el.remove(); drawn.delete(at); }
       for (const card of cards) drawCard(card);
       drawCards();
     },
-    /** Takes every card away (the view turned off). */
+    /** Takes every block away (the view turned off). */
     clear() { for (const item of drawn.values()) item.el.remove(); drawn.clear(); cardsEl?.remove(); cardsEl = null; },
   };
 }

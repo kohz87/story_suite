@@ -9,7 +9,7 @@ const payload = {
     v: 1, kindId: 'test/probe', version: 1, key: 'i:reply-1%3A0%3Atest%2Fprobe:reply-1:0',
     id: 'reply-1:0:test/probe', anchor: 'reply-1', seed: 11, offset: 0, setup: { room: 1 },
     steps: [{ inputs: [{ actor: 'hero', choice: 'go' }] }], witness: { offset: 0, hash: 'b'.repeat(64) },
-    player: 'hero', policy: { choosers: 'own', party: false },
+    player: 'hero', policy: { choosers: 'own', travellingKinds: [], travelling: [] },
 };
 const kind = { carry: true, next: (setup, result) => ({ room: setup.room + 1, opened: result.door }) };
 

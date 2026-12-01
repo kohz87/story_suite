@@ -34,9 +34,6 @@
 /* on a dark ground the design's white dots; its one theme is dark, so a light ground keeps the theme's dots (white would vanish) */
 .su-root[data-scheme="dark"] .here-dots span{background:rgba(255,255,255,.3);opacity:1}
 .su-root[data-scheme="dark"] .here-dots span.on{background:#fff}
-.here-faces{display:flex;gap:4px}
-.su-root .here-face{width:30px;height:30px;padding:0;border-radius:15px;border:0;overflow:hidden;cursor:pointer;background:var(--su-panel2)}
-.here-fp{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:center/cover no-repeat;font:800 12px var(--su-font);color:var(--su-muted)}
 @container (min-width:600px){
   .here-slot{flex-basis:calc(25% - 8px)}
   .here-ph{height:230px}
@@ -44,6 +41,8 @@
   .here-ov>b{font-size:16px}
   .here-thought{padding:8px 12px 10px;font-size:14px}
   .su-root .here-arr{display:grid;place-items:center}
+  /* room for the arrows to stand half past the cards without anything round the tab cutting them (SillyTavern's message block clips) */
+  .here-carousel[data-paged="true"]{margin-inline:12px}
 }
 /* nothing to page to: no arrows and no dots */
 .su-root .here-carousel[data-paged="false"] :is(.here-arr,.here-dots){display:none}

@@ -7,7 +7,6 @@ export const GEAR_FEATURE = 'story-block.gear';
 
 // Story Block's own features (src/v2/domains/index.js declares them).
 export const CORE_FEATURE = Object.freeze({
-    hud: 'story-block.hud',
     cards: 'story-block.cards',
     preroll: 'story-block.preroll',
     extractor: 'story-block.extractor',
@@ -29,7 +28,6 @@ export const CORE_FEATURE = Object.freeze({
 // Where Story Block kept these switches before they were features: a reader who set one keeps that
 // choice until they touch the feature itself. `storySuite` → true | false | undefined.
 export const CORE_LEGACY = Object.freeze({
-    [CORE_FEATURE.hud]: suite => (suite?.hud === false ? false : undefined),
     [CORE_FEATURE.preroll]: suite => (typeof suite?.modules?.['story-block']?.assistClassifier === 'boolean' ? suite.modules['story-block'].assistClassifier : undefined),
     [CORE_FEATURE.extractor]: suite => (typeof suite?.modules?.['story-block']?.assistExtractor === 'boolean' ? suite.modules['story-block'].assistExtractor : undefined),
 });

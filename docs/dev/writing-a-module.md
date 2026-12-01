@@ -308,12 +308,12 @@ this to work), `presets` (`{ lean, full }`: the value for the "How much to track
 ```js
 settings: {
   section: 'Text RPG',                              // the title of your Rules page
-  defaults: { tone: 'standard', rules: '' },
+  defaults: { tone: 'standard', style: '' },
   schema: {
     tone: { type: 'choice', label: 'Text RPG: Tone', feature: 'text-rpg.on', options: [{ value: 'gritty', label: 'Gritty' }, …] },
     survival: { type: 'bool', label: 'Text RPG: Survival', feature: 'text-rpg.on' },
     statNames: { type: 'text', label: 'Text RPG: Stat names', max: 80, feature: 'text-rpg.on' },
-    rules: { type: 'text', form: 'prompt', label: 'Text RPG: Narrator rules', max: 2000, builtin: DEFAULT_RULES, feature: 'text-rpg.on' },
+    style: { type: 'text', form: 'prompt', label: 'Text RPG: House style', max: 2000, builtin: DEFAULT_STYLE, feature: 'text-rpg.on' },
   },
 }
 ```
@@ -328,6 +328,22 @@ Keep a text setting short; the host limits its length. Own panel: `section(el, a
 
 `cards: { id: { for(state, message, ctx) } }` draws a card under a reply. A button on a card goes through the interaction port, not a
 story action of its own.
+
+### `promptBlocks`
+
+Narrator text the reader may edit on Settings: Prompts and card. One entry for each named block:
+
+```js
+promptBlocks: [
+  { id: 'camp.rules', module: 'camp', title: 'How the camp is told', kind: 'wording', text: CAMP_RULES },
+]
+```
+
+`kind` is `'wording'` (editable) or `'format'` (a line shape your code reads; shown, never editable; a wording block names it with
+`formatId` to show it underneath). Ask for the text where you build your prompt: `sdk.promptText?.('camp.rules') ?? CAMP_RULES`. It is the
+reader's text for this chat, else for all chats, else yours; an edit applies from the next reply. `[[name]]` in a text is filled from the
+block's `values()`. A grammar line must stay one line. Prompt text is not replayed state. A built-in module asks
+`promptText(id, fallback)` from `core/prompt-blocks/bound.js`.
 
 ## 4. Rules that keep replay == live
 

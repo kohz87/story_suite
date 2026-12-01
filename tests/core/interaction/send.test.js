@@ -9,7 +9,7 @@ import { interactionPayload } from '../../../core/interaction/session.js';
 const session = {
     v: 1, id: 'reply-1:0:test/probe', kindId: 'test/probe', version: 1, origin: 'reply-1', anchor: 'reply-1', attempt: 0,
     seed: 7, offset: 0, setup: { room: 1 }, steps: [{ inputs: [{ actor: 'hero', choice: 'go' }] }],
-    witness: { offset: 0, hash: 'a'.repeat(64) }, player: 'hero', policy: { choosers: 'own', party: false },
+    witness: { offset: 0, hash: 'a'.repeat(64) }, player: 'hero', policy: { choosers: 'own', travellingKinds: [], travelling: [] },
 };
 const anchorMessage = {
     is_user: false,

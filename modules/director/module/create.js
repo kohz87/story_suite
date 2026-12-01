@@ -26,6 +26,7 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
     const features = [];
     const capabilities = [];
     const screenList = [];
+    const promptBlocks = [];
     const widgets = {};
     const headerControls = [];
     const readsByPart = {};
@@ -135,6 +136,7 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
             if (typeof fn !== 'function') continue;
             (hooks[name] ??= []).push([ns, fn]);
         }
+        promptBlocks.push(...(part.promptBlocks ?? []));
         if (part.settings) {
             const named = namespaced(ns, part.settings);
             Object.assign(defaults, named.defaults);
@@ -187,6 +189,7 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
         // before 2.0.0-alpha.2 compares without the pre-release tag, so it reads this as ">=2.0.0" and
         // still loads the module.
         requires: { storyBlock: STORY_BLOCK_RANGE },
+        promptBlocks,
         domains,
         commands,
         queries,

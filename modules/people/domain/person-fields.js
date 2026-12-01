@@ -12,5 +12,5 @@ export const PERSON_FIELDS = new Set([
     'personalityDevelopment', 'portrait', 'portraitPromptNegative', 'portraitPromptPositive', 'portraitPromptReplace', 'portraitSeed',
     'present', 'profileEvidence', 'relationship', 'relationshipEventHistory', 'relationshipMilestones', 'relationshipProgress',
     'relationshipSummary', 'relationshipSummarySource', 'role', 'secrets', 'seenCount', 'species', 'speech', 'speechDevelopment', 'status', 'tieSeen',
-    'unclassifiedAppearance', 'updatedAt', 'worldActive',
+    'unclassifiedAppearance', 'updatedAt', 'withYou', 'worldActive',
 ]);

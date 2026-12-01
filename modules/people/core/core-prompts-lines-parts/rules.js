@@ -6,7 +6,10 @@
    The approved NSD13 (death is a line) text. The aka sentence (SOAKPEOPLE F3, the lead's wording, recorded in NSD-WORDING.md) follows it. Its rename sentence (`name:`, owner-approved 30 Nov) closes that paragraph.
    The Level sentence follows NSD9 while the RPG is on (`levelOn`); the abilities and keepsakes sentence (pack format 4, N3) follows it, always.
    `moodWord` (default off, A/B-gated) adds the held NSD3 mood text; the memory: sentence (owner-approved 21 Nov) follows it, always. The owner-approved `toward:` sentence (who the reader is to a person, 26 Nov, recorded in NSD-WORDING.md) closes the rules.
+   The travelling sentence (`with you:`, ../../travel/travel-teach.js) closes the rules.
    The relationships paragraph (NSD2) is not here: see src/npc-meters-prompt-parts/lines-text.js. */
+import { TRAVEL_TEXT } from '../../travel/travel-teach.js';
+
 const HEADER = 'NPC CHANGES. Write your complete in-character reply first, exactly as you otherwise would; nothing below changes the story, its length or its voice. Then put every change to a named person in your <Changes> block, one line each, as described below. There is no other block; never write JSON, and never mention these lines in the story. Write a line only for something that happened in this reply. A line that is wrong is refused by itself and shown on the changes card; the others still count.';
 const GOAL_STATUS = 'goal and status describe what someone is after and what they are doing now. Write them only when they changed in this reply, or for a person who is away from the scene. Never restate an unchanged one. When one has ended, write it as "clear" (goal: clear). Never write "Unknown".';
 const WHERE = 'Do not write who is present; the scene says. Write where: only for a named person who is somewhere other than the scene, and only when the reply tells you where (~ npc Name | where: the harbour office). Never write where for someone in the scene, and never "Unknown".';
@@ -27,5 +30,5 @@ const TOWARD = 'How they see {{user}}: when this reply changes what a person thi
 
 // `levelOn`: the RPG feature is on (the Level sentence is sent only then). The abilities and keepsakes sentence is always sent.
 export function buildLinesRules({ moodWord = false, levelOn = false } = {}) {
-    return [HEADER, GOAL_STATUS, ...(moodWord ? [MOOD_WORD] : []), MEMORY_FIELD, WHERE, NOT_WRITTEN, ...(levelOn ? [LEVEL] : []), STORY_FACTS, NEW_PEOPLE, CHANGED_ONLY, MEMORIES, DEATH, AKA, TOWARD].join('\n');
+    return [HEADER, GOAL_STATUS, ...(moodWord ? [MOOD_WORD] : []), MEMORY_FIELD, WHERE, NOT_WRITTEN, ...(levelOn ? [LEVEL] : []), STORY_FACTS, NEW_PEOPLE, CHANGED_ONLY, MEMORIES, DEATH, AKA, TOWARD, TRAVEL_TEXT].join('\n');
 }

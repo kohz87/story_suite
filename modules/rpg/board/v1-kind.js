@@ -141,5 +141,5 @@ export const V1 = Object.freeze({
     witness: (state, setup) => ({ ...witnessOf(rollSheet(state, setup, readSheet(real(state)))), soak: soakOf(state, readSheet(real(state))), groups: setup.groups }),
     validate: (state, setup, steps, step) => (step.inputs.every(input => plain(input.args) && typeof input.choice === 'string' && KINDS.includes(input.choice)
         && (input.args.target === undefined || typeof input.args.target === 'string')) ? null : 'Choose an action for each standing member.'),
-    actors: state => readSheet(real(state)).characters.filter(standingHero).map(character => ({ id: actorIdOf(character.module), name: character.who, party: true })),
+    actors: state => readSheet(real(state)).characters.filter(standingHero).map(character => ({ id: actorIdOf(character.module), name: character.who })),
 });

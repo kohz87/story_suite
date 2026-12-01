@@ -12,30 +12,22 @@ test('there is no in-chat display choice: the present cards live in the Cast and
     assert.doesNotMatch(css, /ppl-present-chips/);
 });
 
-test('relationship tuning exposes baseline, caps, editable rubrics, and delta audit UI', () => {
+test('relationship tuning exposes baseline and caps; the rubrics are edited on Prompts and card', () => {
     for (const id of ['people_base_trust', 'people_base_affection', 'people_base_desire', 'people_base_tension']) assert.match(index, new RegExp(id));
     for (const id of ['people_cap_ordinary', 'people_cap_meaningful', 'people_cap_major', 'people_cap_extreme']) assert.match(index, new RegExp(id));
-    assert.match(index, /people_relationship_criteria/);
-    assert.match(index, /people_impact_criteria/);
+    assert.doesNotMatch(index, /people_relationship_criteria|people_impact_criteria|people_memory_criteria|people_behavior_criteria/);
+    assert.match(index, /Prompts and card/);
     assert.match(index, /Reset relationship rules/);
     assert.match(css, /ppl-rubric-textarea/);
 });
 
-test('important memory criteria are editable and resettable from settings', () => {
-    assert.match(index, /<h4>Important memories<\/h4>/);
-    assert.match(index, /Important memory criteria/);
-    assert.match(index, /people_memory_criteria/);
-    assert.match(index, /people_reset_memory_rules/);
-    assert.match(index, /Reset memory criteria/);
-    assert.match(index, /Existing memories are shown to the scanner/i);
+test('the memory limits stay in the dossier editor', () => {
     assert.match(index, /Important memories <small>Max 5/i);
     assert.match(index, /editorList\('memories', IMPORTANT_MEMORY_LIMIT\)/);
 });
 
 test('present-only behavior injection and manual dossier editor controls are exposed', () => {
     assert.match(index, /Inject present NPC state/);
-    assert.match(index, /people_behavior_criteria/);
-    assert.match(index, /Relationship-to-behavior rubric/);
     assert.match(index, /ppl-roster-edit/);
     assert.doesNotMatch(index, /protected from stale lifecycle|retentionProtected/);
     assert.match(index, /Save dossier/);

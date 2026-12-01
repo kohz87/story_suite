@@ -15,8 +15,8 @@ const kind = {
 };
 
 const actors = [
-    { id: 'hero', name: 'Astra', party: true, player: true },
-    { id: 'mate', name: 'Ren', party: true },
+    { id: 'hero', name: 'Astra', player: true },
+    { id: 'mate', name: 'Ren' },
 ];
 const step = { inputs: [{ actor: 'hero', choice: 'go', args: { through: 'north' } }] };
 
@@ -31,13 +31,13 @@ test('create, name and stage one segment without storing derived fields in the p
     assert.deepEqual(staged.session.steps, [step]);
     assert.deepEqual(staged.preview.result, { steps: 1 });
     assert.equal(staged.session.player, 'hero');
-    assert.deepEqual(staged.session.policy, { choosers: 'own', party: false });
+    assert.deepEqual(staged.session.policy, { choosers: 'own', travellingKinds: [], travelling: [] });
     assert.deepEqual(staged.session.witness, { offset: 0, hash: hashJson({ room: 1 }) });
     const payload = interactionPayload(staged.session);
     assert.equal(payload.key, 'i:reply-1%3A2%3Atest%2Fprobe:reply-1:0');
     assert.equal(payload.witness.hash, hashJson({ room: 1 }));
     assert.equal(payload.player, 'hero');
-    assert.deepEqual(payload.policy, { choosers: 'own', party: false });
+    assert.deepEqual(payload.policy, { choosers: 'own', travellingKinds: [], travelling: [] });
     assert.equal(Object.hasOwn(payload, 'base'), false);
 });
 
@@ -55,7 +55,7 @@ test('a changed witness refuses the next stage, and the recorded policy still go
         kindId: 'test/probe',
         state: { room: 1 },
         actors,
-        policy: { choosers: 'party', partyKinds: ['test/probe'] },
+        policy: { choosers: 'own', travellingKinds: ['test/probe'], travelling: ['ren'] },
     });
     assert.equal(companion.error.code, 'NOT_YOURS');
     assert.equal(first.session.steps.length, 1, 'a refusal changes nothing');
@@ -70,4 +70,16 @@ test('a step that would take the preview\'s result past the result limit is refu
     const three = stageInteraction({ session: two.session, step, kind: grows, kindId: 'test/probe', state: { room: 1 }, actors });
     assert.deepEqual(three.error, { code: 'TOO_BIG', message: 'The Probe holds all one reply can save. Send to go on.' });
     assert.equal(two.session.steps.length, 2);
+});
+
+test('the first stage records who is travelling, and the recorded names govern the later steps', () => {
+    const session = createSession({ origin: 'r', anchor: 'r', kindId: 'test/probe', seed: 9, setup: { room: 1 } });
+    const both = { inputs: [{ actor: 'hero', choice: 'go' }, { actor: 'mate', choice: 'go' }] };
+    const first = stageInteraction({ session, step: both, kind: { ...kind, limits: { steps: 5, stepInputs: 2 }, validate: () => null }, kindId: 'test/probe', state: { room: 1 }, actors,
+        policy: { choosers: 'own', travellingKinds: ['test/probe'], travelling: ['ren'] } });
+    assert.equal(first.error, undefined, first.error?.message);
+    assert.deepEqual(first.session.policy, { choosers: 'own', travellingKinds: ['test/probe'], travelling: ['ren'] });
+    const later = stageInteraction({ session: first.session, step: both, kind: { ...kind, limits: { steps: 5, stepInputs: 2 }, validate: () => null }, kindId: 'test/probe', state: { room: 1 }, actors,
+        policy: { choosers: 'own', travellingKinds: ['test/probe'], travelling: [] } });
+    assert.equal(later.error, undefined, 'Ren leaving after the first stage changes nothing in this segment');
 });

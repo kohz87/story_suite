@@ -1,4 +1,4 @@
-// Builds the Tools page: what is sent, Inspector and Problems (with the rebuild entry), save points, Prompts, Chat data, the Game pack export, Diagnostics and the developer cards. Reads the live engine each time it draws.
+// Builds the Tools page: what is sent, Inspector and Problems (with the rebuild entry), save points, Prompts and card, Chat data, the Game pack export, Diagnostics and the developer cards. Reads the live engine each time it draws.
 import { renderSent } from './sent.js';
 import { renderProblems } from './problems.js';
 import { renderDiagnostics } from './diagnostics.js';
@@ -6,7 +6,7 @@ import { renderDeveloper } from './developer.js';
 import { openInspector } from './inspector.js';
 import { renderSavePoints } from './savepoints.js';
 import { renderHistory } from './history.js';
-import { renderPrompts } from './prompts.js';
+import { createPromptBlocksSection } from './prompt-blocks/section.js';
 import { renderChatData, saveFile } from './chat-data.js';
 import { renderGameExport, saveGamePack } from './game-export.js';
 import { renderNpcData } from './npc-data.js';
@@ -16,7 +16,7 @@ import { renderNpcData } from './npc-data.js';
  * `developer` = { on, own } for the Developer cards. Returns `() => nodes`. The sent card, problems and the Inspector come from `ctx.view` (live); with none, from the snapshot.
  */
 export function createToolsPage(settings, ctx, developer) {
-  const prompt = { open: null, draft: {}, busy: false, notes: {} };
+  const promptBlocks = createPromptBlocksSection(ctx);
   const people = { note: '', busy: false };
   const local = { force: false, confirming: false, rebuilding: null, error: '', note: '', naming: false, busy: false, spNote: '', packNote: '', dataNote: '', historyNote: '', historyBusy: false };
   const redraw = () => ctx.repaint?.();
@@ -59,24 +59,6 @@ export function createToolsPage(settings, ctx, developer) {
     }, error => { local.note = String(error?.message ?? error); }).finally(redraw);
   }
 
-  // A prompt's Save or Reset: the answer's words on its row; a saved prompt closes its box, and the row is drawn again from the stored text.
-  function promptWrite(key, id, value, done) {
-    Object.assign(prompt, { busy: true, notes: { ...prompt.notes, [id]: '' } });
-    redraw();
-    ask(key, value).then(answer => {
-      if (answer?.ok === false) { prompt.notes[id] = `Not saved: ${answer.message ?? '?'}`; return; }
-      prompt.notes[id] = done;
-      delete prompt.draft[id];
-      if (prompt.open === id) prompt.open = null;
-    }, error => { prompt.notes[id] = `Not saved: ${error?.message ?? error}`; }).finally(() => { prompt.busy = false; redraw(); });
-  }
-  const prompts = {
-    setOpen: id => { if (prompt.open) delete prompt.draft[prompt.open]; prompt.open = id; redraw(); },
-    type: (id, text) => { prompt.draft[id] = text; },
-    save: id => promptWrite('tools.prompt.save', id, { id, text: prompt.draft[id] }, 'Saved.'),
-    reset: id => promptWrite('tools.prompt.reset', id, { id }, 'The built-in text is back.'),
-  };
-
   function exportPeople() {
     Object.assign(people, { busy: true, note: '' });
     redraw();
@@ -117,7 +99,7 @@ export function createToolsPage(settings, ctx, developer) {
       renderProblems(problems, state),
       points,
       renderHistory(ctx.view?.('history') ?? null, { busy: local.historyBusy, note: local.historyNote, toggle: historyOn }),
-      renderPrompts(ctx.view?.('prompts') ?? null, { ...prompt, ...prompts }),
+      promptBlocks(),
       renderChatData({ ...people, exportPeople }),
       renderGameExport({ note: local.packNote, run: exportPack }),
       renderDiagnostics({ note: local.note, copy }),

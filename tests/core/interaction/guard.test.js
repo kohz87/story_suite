@@ -9,7 +9,7 @@ import { settleInteraction } from '../../../core/interaction/settle.js';
 const state = { room: 1 };
 const setup = { room: 1, foes: [{ name: 'Goblin' }] };
 const step = { inputs: [{ actor: 'hero', choice: 'go' }] };
-const actors = [{ id: 'hero', name: 'Astra', party: true }];
+const actors = [{ id: 'hero', name: 'Astra' }];
 
 function probe(overrides = {}) {
     return {
@@ -31,7 +31,7 @@ function payloadFor(kind) {
         v: 1, kindId: 'test/probe', version: 1,
         key: `i:${encodeURIComponent(id)}:${encodeURIComponent(anchor)}:${offset}`,
         id, anchor, seed: 7, offset, setup, steps: [step],
-        witness: { offset, hash: hashJson(kind.witness(state, setup)) }, player: 'hero', policy: { choosers: 'own', party: false },
+        witness: { offset, hash: hashJson(kind.witness(state, setup)) }, player: 'hero', policy: { choosers: 'own', travellingKinds: [], travelling: [] },
     };
 }
 
