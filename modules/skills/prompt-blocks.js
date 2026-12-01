@@ -1,6 +1,6 @@
 // The skills module's prompt blocks: the change-line grammars (format blocks the code reads) for skill, train, hit, heal and rest, and the two
 // teaching paragraphs (wording): skills, and wounds and strain. The `~ lesson` line has no grammar and no block (it is not taught). Pure data.
-// Step (b) joins the two teaching paragraphs with a line break, as the module's static text does now.
+// The static prompt joins the two teaching paragraphs with a line break.
 
 const block = (id, title, kind, text) => Object.freeze({ id, module: 'skills', title, kind, text });
 

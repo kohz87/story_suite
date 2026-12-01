@@ -30,6 +30,13 @@ test('an edited checks block and an edited skills block are the text the static 
     assert.ok(sent(host).includes('MY WOUND RULE.'));
 });
 
+test('a line break in an edited item teaching block still sends one item line', async t => {
+    const host = await live(t);
+    override(host, 'inventory.teach.containers', 'Line one.\nLine two.');
+    assert.match(sent(host), /\+ item [^\n]*Line one\. Line two\./);
+    assert.ok(host.registry.contexts().some(context => context.kind === 'item') || sent(host).includes('+ item'));
+});
+
 test('an edited item teaching block and an edited money block are the text the static prompt sends', async t => {
     const host = await live(t);
     override(host, 'inventory.teach.desc', 'MY DESC RULE.');

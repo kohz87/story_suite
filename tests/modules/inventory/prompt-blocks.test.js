@@ -35,7 +35,7 @@ test('a named currency with a plural and a short form fills from the same senten
 test('a currency with coins that are not the name fills the introduction, then the coin line', () => {
     const crown = { name: 'crown', plural: 'crowns', coins: [{ name: 'shilling', plural: 'shillings', value: 12 }, { name: 'penny', plural: 'pence', value: 1 }] };
     const intro = fill('inventory.money.intro', { name: 'crown', plural_note: ' (plural: crowns)' });
-    assert.equal(moneyLine(crown), intro + coinLine(crown));
+    assert.equal(moneyLine(crown), `${intro} ${coinLine(crown)}`);
 });
 
 test('the coin line with coins worth more than one fills from the worth sentence', () => {

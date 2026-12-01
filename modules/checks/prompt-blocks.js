@@ -1,6 +1,6 @@
 // The checks module's prompt blocks: the `? check` line's shape (a format block the code reads) and the narrator's four teaching paragraphs
-// (wording the reader may edit). The static prompt sends the teaching paragraphs one per line, in this order, as checks/prompt-text.js does now.
-// Text is the default; step (b) makes the static prompt read these blocks. Pure data.
+// (wording the reader may edit). The static prompt sends the teaching paragraphs one per line, in this order.
+// The static prompt reads these blocks. Pure data.
 
 const block = (id, title, kind, text) => Object.freeze({ id, module: 'checks', title, kind, text });
 

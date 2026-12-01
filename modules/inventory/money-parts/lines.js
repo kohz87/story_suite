@@ -46,7 +46,7 @@ export function moneyLine(currency = DEFAULT_CURRENCY, oneCoin = false) {
     if (coins.length) {
         const known = coins.some(coin => [coin.name, coin.plural].some(word => word.toLowerCase() === name.toLowerCase() || word.toLowerCase() === plural.toLowerCase()));
         const intro = known ? '' : words('inventory.money.intro', { name, plural_note: plural.toLowerCase() === name.toLowerCase() ? '' : ` (plural: ${plural})` });
-        return `${intro}${coinLine(currency)}`;
+        return [intro.trim(), coinLine(currency)].filter(Boolean).join(' ');
     }
     const forms = [plural.toLowerCase() === name.toLowerCase() ? '' : `plural: ${plural}`, short && short !== ownShort ? `short: ${short}` : ''].filter(Boolean).join(', ');
     return words('inventory.money.single-unit', { article: plural.toLowerCase() === name.toLowerCase() ? '' : 'the ', name, forms: forms ? ` (${forms})` : '', plural });

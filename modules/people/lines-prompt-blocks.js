@@ -1,5 +1,5 @@
 // NPC State's one-pass rules (the "NPC CHANGES" paragraphs of the static prompt, core/core-prompts-lines-parts/rules.js) and the travelling
-// sentence, as prompt blocks in the order the rules are sent. Two are sent only with a feature on (see NPC_LINES_FLAGS). The default text is
+// sentence, as prompt blocks in the order the rules are sent. One is sent only with a feature on (see NPC_LINES_FLAGS). The default text is
 // byte for byte the rules' text. Pure data.
 
 const block = (id, title, text) => Object.freeze({ id, module: 'npc-state', title, kind: 'wording', text });
@@ -17,8 +17,6 @@ export const NPC_LINES_PROMPT_BLOCKS = Object.freeze([
         'Do not write who is present; the scene says. Write where: only for a named person who is somewhere other than the scene, and only when the reply tells you where (~ npc Name | where: the harbour office). Never write where for someone in the scene, and never "Unknown".'),
     block('npc-state.lines.not-written', 'NPC State: what is not written',
         'Do not write habits, tics, personality, speech style or how someone decides. They are written later from several scenes. The one exception is a change you can see in this reply: write ~ npc Name | look: what changed (clothes, a wound, a new form) as the full current look in one sentence. If the story states a person\'s gender, age or birthday outright, write it (gender: female) once.'),
-    block('npc-state.lines.level', 'NPC State: level (when the RPG is on)',
-        'level: write it only when the story states a person\'s level outright, as a number (e.g. ~ npc Mira | level: 5); code keeps it and a line never lowers it.'),
     block('npc-state.lines.abilities-keepsakes', 'NPC State: abilities and keepsakes',
         'abilities and keepsakes: when this reply shows a named person learn something new, or a time skip in this reply covers years in which they learned it, write ~ npc Name | learns: <ability> — <one line> (e.g. ~ npc Mira | learns: Shield wall — drilled with the guard). When this reply shows them gain or lose something they keep, write ~ npc Name | keepsake: + <name> — <one line> or ~ npc Name | keepsake: - <name>. Write one only when it happens in this reply; code ignores one the person already has.'),
     block('npc-state.lines.new-people', 'NPC State: new people',
@@ -37,5 +35,5 @@ export const NPC_LINES_PROMPT_BLOCKS = Object.freeze([
         'Travelling with {{user}}: when someone sets out to travel with {{user}}, write ~ npc Name | with you: yes, and when they stay behind or part ways, ~ npc Name | with you: no. Until then they travel with {{user}} and fight on {{user}}\'s side. Being in the same scene is not travelling.'),
 ]);
 
-/** The blocks sent only while a feature is on: block id → the flag that turns it on (buildLinesRules' `moodWord` and `levelOn`). */
-export const NPC_LINES_FLAGS = Object.freeze({ 'npc-state.lines.mood': 'moodWord', 'npc-state.lines.level': 'levelOn' });
+/** The blocks sent only while a feature is on: block id → the flag that turns it on (buildLinesRules' `moodWord`). */
+export const NPC_LINES_FLAGS = Object.freeze({ 'npc-state.lines.mood': 'moodWord' });

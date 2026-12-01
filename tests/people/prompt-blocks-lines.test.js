@@ -24,12 +24,12 @@ test('every block registers, and no id is repeated across the NPC State lists', 
     assert.equal(new Set(ids).size, ids.length);
 });
 
-test('the one-pass rules, in the order they are sent, are the rules the builder sends (the two flagged ones on and off)', () => {
+test('the one-pass rules, in the order they are sent, are the rules the builder sends (the flagged one on and off)', () => {
     const flagged = Object.keys(NPC_LINES_FLAGS);
     const text = on => NPC_LINES_PROMPT_BLOCKS.filter(block => on || !flagged.includes(block.id)).map(block => block.text).join('\n');
     assert.equal(text(false), buildLinesRules());
-    assert.equal(text(true), buildLinesRules({ moodWord: true, levelOn: true }));
-    assert.deepEqual(Object.values(NPC_LINES_FLAGS).sort(), ['levelOn', 'moodWord']);
+    assert.equal(text(true), buildLinesRules({ moodWord: true }));
+    assert.deepEqual(Object.values(NPC_LINES_FLAGS), ['moodWord']);
 });
 
 test('the relationships paragraph fills to the paragraph the meter text sends, with and without the approach and the rules', () => {

@@ -11,7 +11,7 @@ export const MONEY_PROMPT_BLOCKS = Object.freeze([
     block('inventory.money.coins-none', 'Money: counted in the smallest unit',
         'Money is counted in [[base]]. A coin line names [[base]] (+ coin 35).'),
     block('inventory.money.intro', 'Money: the currency\'s name',
-        'Money in this story is the [[name]][[plural_note]]. '),
+        'Money in this story is the [[name]][[plural_note]].'),
     block('inventory.money.single-unit', 'Money: a single currency with no coins',
         'Money in this story is [[article]][[name]][[forms]]. Name amounts in [[plural]] in narration and in coin lines (+ coin 35); no other coins exist.'),
 ]);
