@@ -1,5 +1,5 @@
 // The opening of a pre-check fight on a Combat Rules v1 sheet: the foes the pre-check found are put into free slots of the v1 Foes block (each with its tier; no tier reads as standard).
-// The old opening also rolled approach checks and an ambush on the old rules; v1 has neither (story checks are the v1 roll's, and the fight rolls its own initiative), so the record has none.
+// The old opening also rolled approach checks and an ambush on the old rules; v1 has neither (the fight rolls its own initiative), so the record has none.
 // Pure: it reads the state and the dice it is given; the block is written by the `rpg.board.openFoes` call it names.
 import { BOARD_OPEN_FOES as OPEN_FOES } from '../names.js';
 import { V1 } from '../combat/numbers.js';

@@ -4,7 +4,6 @@
 // `runPreludes` fills the caller's `cues` and `prechecks`; it never imports turn.js.
 
 import { estimateTokens, KEPT_TAIL_TOKENS } from '../prompt.js';
-import { DICE as CHECK_DICE } from '../../modules/rpg/names.js';
 import { receiptCue } from '../../modules/rpg/cue.js';
 import { noteLong } from '../interaction/note.js';
 import { kindName } from '../interaction/kind-name.js';
@@ -28,8 +27,6 @@ let keptPrelude = 0;
             // How the carried fight ended (won / fled / lost / open): the tail reads it to allow a new foe group only after an ended fight (an opening's own stop is not it).
             if (preludeType === SETTLE && payload?.opening !== true) interactionStop = result.receipt?.data?.interaction?.stop ?? null;
             prechecks.push({ type: preludeType, payload, seed: result.receipt.seed });
-            // The reply's story-check dice: told as the tail note itself (kept whole, no [Happened] marker), drawn from the receipt's recorded dice.
-            if (preludeType === CHECK_DICE) { cues[moduleId] = [...(cues[moduleId] ?? []), { text: receiptCue(result.receipt), keep: true }]; continue; }
             // A prelude that says it is not for the narrator (`narrate: false`, the RPG's no-rolls note) is stored with the reply and told to no one.
             if (result.receipt.narrate === false) continue;
             const told = `[Happened]\n${preludeType === SETTLE ? String(result.receipt.summary ?? '') : receiptCue(result.receipt)}`;

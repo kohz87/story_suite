@@ -1,15 +1,14 @@
 // The RPG: an optional part of Story Block's core module, behind the feature `story-block.rpg` (off by default; off means fully off, features.js).
 // It reads the chat's RPG blocks (custom blocks whose definition has a `role`, see ROLES) and adds:
 // - the fight board: code plays every fight on Combat Rules v1 (combat/*, played by the interaction port's fight kind, board/*); the narrator is told the settled result;
-// - story checks (checks/*) and the pre-call that offers them (precall.js), practice and XP by code, companions who join;
+// - the pre-call before a reply (precall.js), practice and XP by code, companions who join;
 // - the Party tab, the stat distribution view and the battle log (view/, loaded only when the feature is on);
-// - "Changed this reply" lines for fights, checks and automatic level-ups.
+// - "Changed this reply" lines for fights and automatic level-ups.
 //
 // This file holds the shared interfaces the pieces build against and the part itself. The names live in
 // names.js, the sheet reader in read.js, the pre-call in precall.js, the fight record readers in rolls-read.js and the cue text in cue.js.
 // Public face: re-exports its parts.
 
-export { parseCheckLine } from './checks/line.js';
 export * from './names.js';
 export { DIFFICULTIES, DIFFICULTY_SETTING, EARLIER_RULES, STANDARD, STANDARD_FORMULA, STANDARD_PRESETS, STANDARD_RANGES, STANDARD_RULE_KEYS, STANDARD_SETTING, difficultyOf, isStandard, normalizeRules, packInForce, packRulesOf, normalizeStandard, presetOf, rulesFromSettings, sameRules } from './rules.js';
 export { classTerm, divisorOf, hasLevels, levelCapFor } from './rules.js';

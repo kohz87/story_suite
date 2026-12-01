@@ -17,6 +17,8 @@ import { isRecord } from './is-record.js';
 import { hashJson } from '../world/hash.js';
 import { idFrom } from '../world/writes.js';
 
+// The modules whose commands may ask for a roll: this one (the `? check` line) and Story Block's (the pre-roll runs `capture.check`).
+const CALLERS = ['checks', 'story-block'];
 const text = value => String(value ?? '').normalize('NFC').replace(/\p{Cf}+/gu, '').replace(/\s+/gu, ' ').trim();
 const BAND_WORDS = { great: 'a great success', success: 'success', 'at a cost': 'success at a cost', failure: 'a failure' };
 
@@ -47,7 +49,7 @@ function checkPayload(ctx, payload) {
 /** `checks.roll` as a command handler: → { summary, narrate, data }. */
 export function checksRoll(ctx, payload) {
     const skill = checkPayload(ctx, payload);
-    if (ctx.cause === 'ui' || (ctx.caller && ctx.caller !== 'story-block' && ctx.caller !== 'story-director')) {
+    if (ctx.cause === 'ui' || (ctx.caller && !CALLERS.includes(ctx.caller))) {
         ctx.fail('REFUSED', 'A check is rolled by the story\'s capture, not asked for.');
     }
     const settings = ctx.settings() ?? {};
@@ -83,12 +85,14 @@ export function checksRoll(ctx, payload) {
     const total = die + mod;
     const band = bandOf({ die, total, dc });
 
+    // The difficulty's word, when the number is one of the Check numbers words (a default or a bare number may match none).
+    const difficulty = Object.keys(numbers.words).find(word => numbers.words[word] === dc) ?? null;
     const draft = draftChecks(ctx);
     const log = draft.log;
     const id = idFrom(ctx, 'ck', log);
     const seq = rowsFor(log, payload.evidence).length + 1;
     const who = actor ? actor.name : 'You';
-    log[id] = resultRow({ id, evidence: payload.evidence, seq, actor: actorId ?? null, who, skill, stat, dc, die, parts: modifiers, mod, total, band });
+    log[id] = resultRow({ id, evidence: payload.evidence, seq, actor: actorId ?? null, who, skill, stat, difficulty, dc, die, parts: modifiers, mod, total, band });
     for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
 
     const sign = mod >= 0 ? `+${mod}` : String(mod);

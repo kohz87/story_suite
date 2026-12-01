@@ -1,15 +1,20 @@
 // The Director settings page's rows (mock v7, Settings › Director): which real setting each row is, in what group, with the mock's words.
 // A row is { key (the view key), module, field (the key in that module's settings), group, label, hint?, unit?, tags?, labels? ({ stored value: shown label }) }.
 
-const G = { checks: 'Checks', spoilers: 'Spoilers', pulse: 'World pulse', planner: 'Planner (arcs and the cast)', cast: 'The cast', names: 'Names and initiative' };
+import { NUMBER_SCHEMA } from '../../modules/checks/numbers.js';
+
+const G = { checks: 'Checks', numbers: 'Check numbers', spoilers: 'Spoilers', pulse: 'World pulse', planner: 'Planner (arcs and the cast)', cast: 'The cast', names: 'Names and initiative' };
 const D = 'story-director';
 const N = 'npc-state-delta';
+const C = 'checks';
 const row = (group, key, module, field, label, extra = {}) => ({ group, key: `director.${key}`, module, field, label, ...extra });
 
 export const DIRECTOR_ROWS = Object.freeze([
-  row(G.checks, 'defaultDc', D, 'checks.defaultDc', 'Difficulty when none is written'),
+  row(G.checks, 'defaultDc', C, 'defaultDc', 'Difficulty when none is written'),
+  row(G.checks, 'social', C, 'social', 'Add how a person feels about you (NPC State)'),
   row(G.checks, 'socialScale', N, 'socialScale', 'Feelings in social checks: strength', { unit: '%', tags: ['merged:D6'] }),
   row(G.checks, 'socialCap', N, 'socialCap', 'Feelings in social checks: most a check moves'),
+  ...Object.entries(NUMBER_SCHEMA).filter(([field]) => field !== 'defaultDc').map(([field, def]) => row(G.numbers, `check.${field}`, C, field, def.label)),
   row(G.spoilers, 'hideBehind', D, 'screens.hideBehind', 'Plan spoilers hidden by default', { hint: 'Agendas, planned beats, clocks and secrets stay hidden on Story › Director until you show them', tags: ['merged:D12'] }),
   row(G.pulse, 'pulse', D, 'pulse.mode', 'Pulse', { labels: { off: 'Off', quiet: 'Quiet', lively: 'Lively' } }),
   row(G.pulse, 'pulseInvents', D, 'pulse.invents', 'The pulse may invent events', { hint: 'The narrator invents them inside the reply; no extra call', tags: ['cost:tokens'] }),

@@ -1,4 +1,6 @@
 {
+  "modules/checks/module.js": "The Checks module as the host registers it (id checks): the checks part's domain, commands, queries, check line kind, teaching and Check numbers settings.",
+  "modules/director/contract.js": "Story Director's director.contract query: the capabilities it offers other modules, each asked of the query that gives it.",
   "modules/time/tracker/time-parts/stretch-clock.js": "Reads a stretch and a bare clock time written as one time line (+453d 6:15 am) as the two lines.",
   "modules/time/tracker/capture-parts/time-split.js": "The time kind's split: under the timeJoin mark, a stretch and a clock time on one line run as two lines.",
   "core/turn/capture-split.js": "Puts the lines a capture kind's split gives in place of the written line, before a reply's lines run.",
@@ -1247,6 +1249,7 @@
   "tests/modules/checks/band.test.js": "Tests the result bands: the total against the difficulty, a natural 20 as great, and a natural 1 as a failure.",
   "tests/modules/checks/capture.test.js": "Tests the `? check` line: its one checks.roll, the difficulty words and default, the refusals, the vs person, and the taught kind.",
   "tests/modules/checks/difficulty.test.js": "Tests the difficulty words, normal, and whole numbers from 1 to 40 against the settings.",
+  "tests/modules/checks/host.test.js": "The checks module on a live host: a ? check line is rolled once and replays through a swipe, a middle delete and a rebuild.",
   "tests/modules/checks/helpers.js": "A command context for the checks tests: runs a command or the check line on a state and gives the drafts, claims and queries.",
   "tests/modules/checks/index.test.js": "Tests the checks part's shape and settings, that every check number has its default, and that no file reads the built-in RPG or passes 450 lines.",
   "tests/modules/checks/numbers.test.js": "Tests the check number defaults against the agreed tables, the schema, and clamping of the settings read.",

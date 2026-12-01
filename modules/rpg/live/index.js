@@ -15,8 +15,8 @@ import { attachHoldBridge, claimScreen } from '../board/hold-bridge.js';
 /** The screen the RPG asks the page to show for a fight: the new view shows it as its Fight tab (ui/port/hold.js). */
 export const FIGHT_SCREEN = 'story-block/fight';
 const STYLE_ATTR = 'data-ss-rpg';
-// The battle log's look (lean-rpg.css), its Status bars (bars.css) and the Check card it draws in its place (check-card.css).
-const STYLE_FILES = ['../view/lean-rpg.css', '../view/bars.css', '../view/check-card.css'];
+// The battle log's look (lean-rpg.css), its Status bars (bars.css).
+const STYLE_FILES = ['../view/lean-rpg.css', '../view/bars.css'];
 // The fight offer is drawn by the new view (Fight tab, Needs you): nothing is drawn under the reply.
 const NO_LINE = Object.freeze({ render() {}, update() {}, clear() {}, destroy() {} });
 

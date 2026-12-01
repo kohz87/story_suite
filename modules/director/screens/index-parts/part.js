@@ -3,6 +3,7 @@
 import { PULSE_FEATURE, SPOILER_WIDGET, directorScreen, pulseQuiet, pulseView, spoilerSwitchWidget } from '../director.js';
 import { questsScreen } from '../quests.js';
 import { screenQueries } from '../queries.js';
+import { queries as contractQueries } from '../../contract.js';
 import { statusCardScreen } from '../status-card.js';
 import { BEHIND_WIDGET, PLAN_WIDGET, RIPPLES_WIDGET, behindWidget, planWidget, createRipplesWidget, ripplesWidget } from '../behind.js';
 import { QUESTS_WIDGET, questsWidget } from '../quest-cards.js';
@@ -31,7 +32,7 @@ export function createScreensPart({ settings = hostSettings } = {}) {
         domains: {},
         commands: {},
         // `pulse.view`: the World pulse card and the status card's roll row; `pulse.quiet`: the header switch's state (feature `story-director.pulse`).
-        queries: { ...screenQueries({ settings }), 'pulse.view': Object.assign((state, args, tools) => pulseView(state, args, tools, settings), { feature: PULSE_FEATURE }),
+        queries: { ...screenQueries({ settings }), ...contractQueries, 'pulse.view': Object.assign((state, args, tools) => pulseView(state, args, tools, settings), { feature: PULSE_FEATURE }),
             'pulse.quiet': Object.assign((state, args, tools) => pulseQuiet(state, args, tools, settings), { feature: PULSE_FEATURE }) },
         // The Quiet scene switch in Story Block's game view header (a host that has `headerControls`; the Director tab keeps its own switch otherwise).
         headerControls: [{ id: 'quiet', label: 'Quiet scene', icon: '🌙', query: 'pulse.quiet', command: 'director.pulse.quiet', feature: PULSE_FEATURE }],

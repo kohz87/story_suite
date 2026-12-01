@@ -1,7 +1,6 @@
 // Says what each RPG difficulty changes, from the engine's own numbers, and builds the Custom difficulty's rows (the creation numbers new characters are made with).
 
 import { DIFFICULTIES, STANDARD_PRESETS, STANDARD_RANGES, difficultyOf } from '../../modules/rpg/rules.js';
-import { LIMITS } from '../../modules/rpg/names.js';
 import { TIERS, V1 } from '../../modules/rpg/combat/numbers.js';
 import { customOf } from '../../modules/rpg/view/settings-data.js';
 
@@ -23,16 +22,15 @@ const creationLine = n => `stats start at ${n.startStat}, ${n.createPoints} poin
 
 /**
  * What each choice changes (one short line per choice, in DIFFICULTIES order), then what is the same at every difficulty.
- * → { lines: [{ word, text }], same }. The words are the stored values; the numbers are the presets', Combat Rules v1's and the checks' tables.
+ * → { lines: [{ word, text }], same }. The words are the stored values; the numbers are the presets' and Combat Rules v1's.
  */
 export function difficultyLines() {
   const base = name => STANDARD_PRESETS[name].foeBase;
   const text = { gentle: `Foe’s base ${base('gentle')}`, standard: `Foe’s base ${base('standard')} (the default)`, harsh: `Foe’s base ${base('harsh')}`, custom: 'Your own creation numbers, below' };
-  const dc = Object.entries(LIMITS.dc).map(([word, n]) => `${word} ${n}`).join(', ');
   return {
     lines: DIFFICULTIES.map(word => ({ word, text: text[word] })),
-    same: `Gentle, Standard and Harsh differ only in the foe’s base, which the fight board does not use, so fights and checks play the same at all three: `
-      + `the fight board rolls foes at d20 + ${V1.foe.rollBase} + level/${V1.foe.rollLevelDiv} + tier (${tierWords()}), story checks are against ${dc}, and XP follows the XP rate.`,
+    same: `Gentle, Standard and Harsh differ only in the foe’s base, which the fight board does not use, so fights play the same at all three: `
+      + `the fight board rolls foes at d20 + ${V1.foe.rollBase} + level/${V1.foe.rollLevelDiv} + tier (${tierWords()}), and XP follows the XP rate.`,
   };
 }
 

@@ -1,6 +1,6 @@
 // Builds the RPG and fights page's rows from Story Block's settings bucket, the same keys and the same readers the old view's page uses.
 
-import { AUTO_CAP, LEVEL, PRACTICE, autoCapFrom, checksOn, levelCapOf, practiceOf, precheckOn } from '../../modules/rpg/names.js';
+import { AUTO_CAP, LEVEL, PRACTICE, autoCapFrom, levelCapOf, practiceOf, precheckOn } from '../../modules/rpg/names.js';
 import { JOIN_SETTING, JOINS } from '../../modules/rpg/names.js';
 import { DIFFICULTIES, difficultyOf } from '../../modules/rpg/rules.js';
 import { XP_RATE, xpRateOf } from '../../modules/rpg/levels.js';
@@ -29,6 +29,5 @@ export function selectRpgRows(values) {
     row('Fights', 'rpg.setUpAFightFromMyAttack', 'sw', 'Set up a fight from my attack', precheckOn(v), true),
     row('Fights', 'rpg.autoExchanges', 'num', 'Most exchanges Auto plays', autoCapFrom(v), AUTO_CAP.default, { hint: 'On the fight board; 9 plays until the end' }),
     row('Fights', 'rpg.overLoad', 'info', 'Over the load limit', 'Built in', 'Built in', { hint: 'The narrator is told: −2 to AGI and DEX checks; items have their own weights' }),
-    row('Fights', 'rpg.storyChecksUseYourStats', 'sw', 'Story checks use your stats', checksOn(v), true, { hint: 'Out-of-fight checks use your stats; their numbers are in Director › Checks' }),
   ];
 }

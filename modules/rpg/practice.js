@@ -14,17 +14,8 @@
 // it adds the code's practice, and one Problems line says so. A narrator's practice line for a skill the rolls did not use is untouched.
 //
 // The record (the step's receipt `data.v2.result.practice`): { skills: [{ who, skill, slot, amount, held? }] }.
-//
-// Story checks (checks/): the same file holds the reply's check step. `checksHook` (afterCapture) reads the reply's `? roll` lines (their `capture.roll`
-// receipts) and its recorded dice (the `rpg.dice` receipt, which also holds the rules and the practice per use the reply was offered under: never today's settings)
-// and asks for one guarded `rpg.check` step. It works the lines and gives their skills practice together, so a replan cannot leave practice attached to an old
-// result. The lines it refused are one Problems line. No XP. `checksOf(receipts)` reads the results back for the card.
 // Public face: re-exports its parts.
 export { usesOf, rollOf } from './practice-parts/uses.js';
 export { practiceHook } from './practice-parts/hook.js';
 export { PRACTICE_HELD } from './practice-parts/give.js';
 export { practiceStep, practiceGuard } from './practice-parts/step.js';
-export { membersOf } from './practice-parts/members.js';
-export { checksHook } from './practice-parts/checks-hook.js';
-export { checksOf } from './practice-parts/checks-record.js';
-export { checkStep, checkGuard } from './practice-parts/check-step.js';

@@ -1,0 +1,26 @@
+// The checks module as the host registers it (core/modules-list.js): the checks part as one module of its own, id `checks`, so a check works with
+// or without skills, RPG or not. `hidden` keeps it out of the Add-ons installed list (it is part of the suite, not an add-on).
+
+import { part } from './index.js';
+import { applyCheck } from './capture.js';
+
+export const CHECKS_MODULE_ID = 'checks';
+
+const { grammar, heads } = part.kinds.check;
+
+/** The module, built once. */
+export const checksModule = Object.freeze({
+    id: CHECKS_MODULE_ID,
+    name: 'Checks',
+    version: '1.0.0',
+    hidden: true,
+    domains: part.domains,
+    commands: part.commands,
+    queries: part.queries,
+    context: part.context,
+    capture: Object.freeze({
+        kinds: Object.freeze({ check: Object.freeze({ grammar, heads: [...heads] }) }),
+        apply: applyCheck,
+    }),
+    settings: part.settings,
+});
