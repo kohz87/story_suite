@@ -1,26 +1,27 @@
-// The Tools page's Prompts commands for the port: a prompt's new text, or its built-in one again, stored in the setting the engine reads.
-import { PROMPTS } from '../select/prompts.js';
+// The Prompts and card page's commands for the port: a block's text saved, reset or kept, and the play card's fields, through the prompt actions.
 
 const FAILED = { ok: false, code: 'FAILED' };
-const KEYS = ['tools.prompt.save', 'tools.prompt.reset'];
 
-// What is stored for `text`: cut at the prompt's limit; the planner stores '' for its default (blank or the default itself), as its old editor did.
-function storedFor(spec, text) {
-  const value = String(text ?? '').slice(0, spec.max);
-  if (spec.blank === '' && (!value.trim() || value === spec.fallback)) return '';
-  return value;
-}
+// Each key under `settings.action` → the prompt action it calls with its value.
+const ACTIONS = Object.freeze({
+  'tools.prompt.save': (a, v) => a.set(v.id, v.text, v.scope),
+  'tools.prompt.reset': (a, v) => a.reset(v.id, v.scope),
+  'tools.prompt.keep': (a, v) => a.keep(v.id, v.scope),
+  'tools.card.toggle': (a, v) => a.cardToggle(v.id, v.on),
+  'tools.card.move': (a, v) => a.cardMove(v.id, v.to),
+  'tools.card.add': (a, v) => a.cardAdd({ name: v.name, keep: v.keep }),
+  'tools.card.edit': (a, v) => a.cardEdit(v.id, { name: v.name, keep: v.keep }),
+  'tools.card.remove': (a, v) => a.cardRemove(v.id),
+});
 
 /**
- * `settings.action` with key `tools.prompt.save` and value { id, text } stores that prompt's text; `tools.prompt.reset` with value { id } stores its
- * built-in text (People) or '' (the planner). → { ok: true, value } (what was stored) or a failure. Any other command is not ours: null.
+ * `settings.action` with a key above runs it on `writes.prompts`. → { ok: true } or a failure with the words the page shows. Any other command is not
+ * ours: null.
  */
 export function promptsCommand(type, payload, writes) {
   const key = String(payload?.key ?? '');
-  if (type !== 'settings.action' || !KEYS.includes(key)) return null;
-  const spec = PROMPTS.find(p => p.id === payload?.value?.id);
-  if (!spec) return { ...FAILED, message: 'That prompt is not on this page.' };
-  const value = key === 'tools.prompt.reset' ? spec.blank : storedFor(spec, payload.value.text);
-  const done = writes?.settings?.set?.(spec.module, spec.field, value);
-  return done === undefined ? { ...FAILED, message: 'The prompt was not saved.' } : { ok: true, value: done };
+  if (type !== 'settings.action' || !Object.hasOwn(ACTIONS, key)) return null;
+  if (!writes?.prompts) return { ...FAILED, message: 'The prompts cannot be changed here.' };
+  const answer = ACTIONS[key](writes.prompts, payload.value ?? {});
+  return answer?.ok === false ? { ...FAILED, message: answer.message } : { ok: true };
 }

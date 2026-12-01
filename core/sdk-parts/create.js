@@ -34,7 +34,7 @@ const checkModule = await import('../registry/check.js').catch(() => null);
  * Returns { sdk, events, markReady, bindPanels }: `bindPanels(scheduler)` is the host's (sdk.panels' scheduler, or null to let go).
  * `sdk.ready` resolves to the sdk once the host calls markReady().
  */
-export function createSdk({ store, bus, registry, settings, events = createEvents(), chat = () => [], check = checkModule, onRegister = null, rewind = null, substitute = text => String(text ?? ''), dialog = null, dialogCurrent = null, reread = null, callModel = null, timeline = null, seed = null, cardSettings = createCardSettings(), publicPaths = createPublicPaths(), flag = () => false, interactionDeps = null }) {
+export function createSdk({ prompts = null, store, bus, registry, settings, events = createEvents(), chat = () => [], check = checkModule, onRegister = null, rewind = null, substitute = text => String(text ?? ''), dialog = null, dialogCurrent = null, reread = null, callModel = null, timeline = null, seed = null, cardSettings = createCardSettings(), publicPaths = createPublicPaths(), flag = () => false, interactionDeps = null }) {
     let markReady;
     const panelHub = createPanels({ on: () => flag('suite.redrawScheduler') === true });
     const ready = new Promise(resolve => { markReady = () => resolve(sdk); });
@@ -223,6 +223,10 @@ export function createSdk({ store, bus, registry, settings, events = createEvent
          */
         registerCardSettings: spec => cardSettings.register(spec),
         check: check ? Object.freeze({ ...check }) : null,
+        /** The text prompt block `id` sends now (the reader's own or the built-in one), or null when no such block is registered (core/prompt-blocks/). */
+        promptText: id => { try { return prompts?.text(id) ?? null; } catch { return null; } },
+        /** What the Prompts and card page shows is built from this: { registry, chat, global, valuesFor, cardSetting } (read-only; `writes.prompts` changes them). */
+        promptBlocks: () => (prompts ? { registry: prompts.registry(), chat: prompts.overrides('chat'), global: prompts.overrides('global'), valuesFor: prompts.valuesFor, cardSetting: prompts.card() } : null),
         /** `settings(id)` reads a module's (no id: the host's) settings; `settings.defaults` and `settings.schema` are the host's frozen defaults and schema (the Settings page draws its rows from them). */
         settings: Object.assign(id => settings(id), { defaults: HOST_SETTINGS_DEFAULTS, schema: HOST_SETTINGS_SCHEMA }),
         /** Whether the internal rollout flag `name` (e.g. `suite.isolatedApply`) is on; read at each call, false for anything unknown. Read-only, for Story Director and Delta. */

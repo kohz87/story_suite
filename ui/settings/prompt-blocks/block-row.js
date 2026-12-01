@@ -1,38 +1,50 @@
-// One prompt block's row: its title, size in tokens, a changed dot when the reader wrote it, Edit (a box, Save, Reset to default, Show default, This chat only).
-// A format line is greyed, with "the code reads this", and has no Edit.
+// One prompt block's box: a header (module · title, "default" or "edited", its size in tokens), the stale notice, the text, the fixed line the code reads
+// under it, and the buttons. A changed block is open for editing; another opens with Edit. A format line alone is greyed and has no Edit.
 import { h } from '../../kit/dom.js';
 import { renderStaleNotice } from './stale-notice.js';
 
-const meta = row => [
-  `${row.tokens} tokens`,
-  row.readOnly ? 'the code reads this' : null,
-  row.overridden ? (row.source === 'chat' ? 'this chat only' : 'your own text') : null,
-].filter(Boolean).join(' · ');
+// "How feelings are judged" reads "NPC State · how feelings are judged"; the card's own fields keep their names.
+const heading = (group, row) => `${group.title} · ${group.module === 'card' ? row.title.replace(/^Card: /, '') : row.title.charAt(0).toLowerCase() + row.title.slice(1)}`;
 
-/** The row's elements (an array: the row, then its open editor and stale notice). */
-export function renderBlockRow(row, state) {
-  const open = !row.readOnly && state.open === row.id;
-  const head = h('div', { class: ['srow', 'pb-row', row.readOnly && 'pb-format'], dataset: { key: `prompt.${row.id}` } },
-    h('span', { class: 'lb' }, h('b', row.title), h('small', meta(row))),
-    h('span', { class: 'ctl' },
-      row.overridden && h('span', { class: 'pb-dot', title: 'Changed from the built-in text', 'aria-label': 'Changed' }),
-      row.readOnly
-        ? h('span', { class: 'pb-fixed' }, 'Fixed')
-        : h('button', { type: 'button', class: 'btn2', 'aria-expanded': open ? 'true' : 'false', onClick: () => state.setOpen(open ? null : row.id) }, open ? 'Close' : 'Edit')));
-  if (row.readOnly) return [head, h('div', { class: 'pb-fixed-text' }, row.text)];
-  if (!open) return [head, row.stale ? renderStaleNotice(row, state) : null];
-  const scope = state.scope?.[row.id] ?? row.source;
-  const draft = Object.hasOwn(state.draft ?? {}, row.id) ? state.draft[row.id] : row.text;
-  const box = h('textarea', { class: 'txt2 pb-box', rows: '8', spellcheck: 'false', 'aria-label': row.title, value: draft });
+const stateWords = row => (row.readOnly ? 'the code reads this' : row.overridden ? (row.source === 'chat' ? 'edited · this chat only' : 'edited') : 'default');
+
+const fixedLine = (label, text) => h('div', { class: 'pb-fmt' }, h('small', label), h('code', text));
+
+const button = (label, onClick, extra = {}) => h('button', { type: 'button', ...extra, class: ['btn2', extra.class], onClick }, label);
+
+function editorParts(row, state, title) {
+  const scope = state.scope?.[row.id] ?? (row.source === 'chat' ? 'chat' : 'global');
+  const draft = Object.hasOwn(state.draft ?? {}, row.id) ? state.draft[row.id] : row.raw;
+  const box = h('textarea', { class: 'pb-ta', rows: String(Math.min(12, Math.max(2, Math.ceil(draft.length / 95)))), spellcheck: 'false', 'aria-label': title, value: draft });
   box.addEventListener('input', () => state.type(row.id, box.value));
-  const chatOnly = h('input', { type: 'checkbox', checked: scope === 'chat' ? 'checked' : null, 'aria-label': 'This chat only' });
+  const chatOnly = h('input', { type: 'checkbox', checked: scope === 'chat', 'aria-label': 'This chat only' });
   chatOnly.addEventListener('change', () => state.setScope(row.id, chatOnly.checked ? 'chat' : 'global'));
-  const edit = h('div', { class: 'srow pb-edit', dataset: { key: `prompt.${row.id}.edit` } },
-    h('span', { class: 'lb' }, box, state.showing?.[row.id] ? h('div', { class: 'pb-default' }, h('small', 'Built-in text'), h('div', null, row.defaultText)) : null),
-    h('span', { class: 'ctl' },
-      h('button', { type: 'button', class: 'btn2', onClick: () => state.save(row.id, scope) }, 'Save'),
-      h('button', { type: 'button', class: 'btn2', disabled: !row.overridden, title: 'Put the built-in text back', onClick: () => state.reset(row.id, scope) }, 'Reset to default'),
-      h('button', { type: 'button', class: 'btn2', onClick: () => state.toggleDefault(row.id) }, 'Show default'),
-      h('label', { class: 'pb-scope' }, chatOnly, ' This chat only')));
-  return [head, row.stale ? renderStaleNotice(row, state) : null, edit];
+  const acts = h('div', { class: 'pb-acts' },
+    button('Save', () => { state.type(row.id, box.value); state.save(row.id, scope); }, { class: 'pri', disabled: state.busy }),
+    button('Reset to default', () => state.reset(row.id, scope), { disabled: state.busy || !row.overridden, title: 'Put the built-in text back' }),
+    button('Show default', () => state.toggleDefault(row.id), { 'aria-expanded': state.showing?.[row.id] ? 'true' : 'false' }),
+    !row.overridden && button('Close', () => state.setOpen(null), { dataset: { dismiss: 'editor' } }),
+    h('label', { class: 'pb-scope' }, chatOnly, h('span', 'This chat only')));
+  return { box, acts };
+}
+
+/** The box of `row` in `group` ({ module, title }). */
+export function renderBlockRow(row, state, group) {
+  const title = heading(group, row);
+  const editing = !row.readOnly && (row.overridden || state.open === row.id);
+  const editor = editing ? editorParts(row, state, title) : null;
+  const values = editing && row.tokenNames.length ? `${row.tokenNames.map(name => `[[${name}]]`).join(' and ')}: filled in by the code.` : '';
+  const note = state.notes?.[row.id];
+  return h('div', { class: ['pb-blk', row.readOnly && 'pb-format'], dataset: { block: row.id, key: `prompt.${row.id}` } },
+    h('div', { class: 'pb-bh' },
+      h('span', title),
+      h('small', { class: row.overridden ? 'pb-ed' : null }, row.overridden && h('i', { class: 'pb-dot', title: 'Changed from the built-in text' }), `${stateWords(row)} · ${row.tokens} tokens`)),
+    h('div', { class: 'pb-body' },
+      row.stale ? renderStaleNotice(row, state) : null,
+      row.readOnly ? fixedLine('Format the code reads (fixed)', row.text) : editor?.box ?? h('div', { class: 'pb-ta pb-read' }, row.text),
+      values ? h('small', { class: 'pb-values' }, values) : null,
+      editing && state.showing?.[row.id] ? h('div', { class: 'pb-default' }, h('small', 'Built-in text'), h('div', null, row.defaultRaw)) : null,
+      row.format ? fixedLine('Format the code reads (fixed)', row.format) : null,
+      note ? h('p', { class: 'pb-said', role: 'status' }, note) : null,
+      row.readOnly ? null : editor?.acts ?? h('div', { class: 'pb-acts' }, button('Edit', () => state.setOpen(row.id), { 'aria-expanded': 'false' }))));
 }

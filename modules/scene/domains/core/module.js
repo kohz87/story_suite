@@ -4,7 +4,7 @@
 import { createAssistPart } from '../../../assist/index.js';
 import { INVENTORY_FEATURES, INVENTORY_EDIT_GUARD, LOOT_KINDS, inventoryEditGuard, lootTakeGuard } from '../../../inventory/index.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
-import { chatterCap, chatterGrammar, headChatter, replyChatter, replyChoices, sceneChatter } from '../../extras.js';
+import { CHATTER_BLOCKS, CHOICE_BLOCKS, chatterCap, chatterGrammar, choiceGrammar, headChatter, replyChatter, replyChoices, sceneChatter } from '../../extras.js';
 import { createEvidenceQuery } from '../../../../core/evidence.js';
 import { createEventsPart } from '../../../world/events/index.js';
 import { standardWidgets } from '../../../../packs/widgets/index.js';
@@ -27,6 +27,7 @@ import { createCorePart } from './part.js';
 import { mergeParts } from './merge.js';
 import { chatterBack, headMoved } from './extra.js';
 import { replyChanges } from './reply-changes.js';
+import { cardPromptText } from '../../../../core/prompt-blocks/card-prompt.js';
 
 // The packs part bound to SillyTavern (src/v2/packs/index.js), in createPacksPart()'s shape.
 const livePacks = Object.freeze({ part: livePart, packs: liveInstalled, resolveItem: liveResolve, startState: liveStart });
@@ -81,6 +82,8 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
         name: 'Story Block',
         version,
         features: [...CORE_FEATURES, ...INVENTORY_FEATURES].map(feature => ({ ...feature })),
+        // The prompt blocks the narrator's Choices and Inner chatter lines are made of (Settings: Prompts and card).
+        promptBlocks: [...CHOICE_BLOCKS, ...CHATTER_BLOCKS],
         domains: merged.domains,
         commands: { ...merged.commands, ...interactionCommands },
         // The fight board's kind (lean-rpg/board/interaction.js, handed over by the lazy stand-in once the RPG's library is loaded).
@@ -117,7 +120,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
         },
         capture: {
             // `you`'s grammar line is the part's function: it names a Rank only while an enabled pack gives one (youGrammar).
-            kinds: { ...CORE_KINDS, chatter: { ...CORE_KINDS.chatter, grammar: () => chatterGrammar(chatterCapNow()), display: Object.freeze({ noun: CORE_KINDS.chatter.display.noun, read: CORE_KINDS.chatter.display.read, get perReply() { return chatterCapNow(); } }) }, item: { ...CORE_KINDS.item, grammar: merged.kinds.item.grammar }, you: { ...CORE_KINDS.you, grammar: merged.kinds.you.grammar }, dm: merged.kinds.dm, party: merged.kinds.party, roll: merged.kinds.roll },
+            kinds: { ...CORE_KINDS, choice: { ...CORE_KINDS.choice, grammar: () => choiceGrammar() }, chatter: { ...CORE_KINDS.chatter, grammar: () => chatterGrammar(chatterCapNow()), display: Object.freeze({ noun: CORE_KINDS.chatter.display.noun, read: CORE_KINDS.chatter.display.read, get perReply() { return chatterCapNow(); } }) }, item: { ...CORE_KINDS.item, grammar: merged.kinds.item.grammar }, you: { ...CORE_KINDS.you, grammar: merged.kinds.you.grammar }, dm: merged.kinds.dm, party: merged.kinds.party, roll: merged.kinds.roll },
             apply(ctx, line) {
                 const kind = merged.kinds[line?.kind];
                 if (!kind) return ctx.fail('INVALID', `Story Block does not handle "${line?.kind}" lines.`);
@@ -125,7 +128,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
             },
         },
         context: {
-            static: hint => merged.statics.map(fn => fn(hint)).filter(text => typeof text === 'string' && text.trim()).join('\n'),
+            static: hint => [...merged.statics.map(fn => fn(hint)), cardPromptText()].filter(text => typeof text === 'string' && text.trim()).join('\n'),
             tail(view) {
                 const lines = [];
                 const optional = [];

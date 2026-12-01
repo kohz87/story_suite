@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
 import { createBackStack } from '../../../ui/runtime/back-stack.js';
-import { renderPrompts } from '../../../ui/settings/prompts.js';
+import { renderPromptBlocksSection } from '../../../ui/settings/prompt-blocks/page.js';
 import { buildSettings } from '../../../ui/fixtures/settings.js';
 
 function setup(extra = {}) {
@@ -59,9 +59,10 @@ test('Escape through the back-stack closes Settings and the focus returns to the
 test('Escape with a Prompts editor open closes the editor first and keeps Settings; the next Escapes go back to the page list and then close Settings', () => {
   const backStack = createBackStack();
   let open = 'feelings';
-  const view = { rows: [{ id: 'feelings', key: 'tools.prompt.feelings', label: 'Feelings', hint: 'h', text: 'T', own: false, max: 100 }] };
+  const row = { id: 'feelings', title: 'Feelings', kind: 'wording', readOnly: false, text: 'T', raw: 'T', defaultText: 'T', defaultRaw: 'T', source: 'default', stale: false, overridden: false, tokens: 1, tokenNames: [], format: null };
+  const view = { groups: [{ module: 'npc-state', title: 'NPC State', rows: [row] }], card: null };
   const state = { get open() { return open; }, draft: {}, busy: false, notes: {}, setOpen: id => { open = id; ov.show('tools'); }, type() {}, save() {}, reset() {} };
-  const { ov } = setup({ backStack, renderSection: section => (section.id === 'tools' ? [renderPrompts(view, state)] : null) });
+  const { ov } = setup({ backStack, renderSection: section => (section.id === 'tools' ? [renderPromptBlocksSection(view, state)] : null) });
   ov.open('tools');
   assert.ok(ov.el.querySelector('textarea'), 'the editor is open');
   backStack.pop();

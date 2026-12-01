@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBlockRegistry } from '../../../core/prompt-blocks/registry.js';
 import { createPromptStore } from '../../../core/prompt-blocks/store.js';
-import { adoptLegacy } from '../../../core/prompt-blocks/legacy.js';
+import { adoptOldPrompts } from '../../../core/prompt-blocks/legacy.js';
 import { baseOf } from '../../../core/prompt-blocks/base.js';
 
 function fixture() {
@@ -52,24 +52,27 @@ test('a format block refuses an edit, and an unknown block or scope is an error'
   assert.throws(() => store.set('alpha.one', 'x', 'elsewhere'), /Unknown prompt override scope/);
 });
 
-test('legacy values become overrides once: blank and default texts are not adopted, the adoption flag stops a second read', () => {
-  const legacy = { 'npc-state-delta': { mine: 'My own rubric.' }, 'story-director': { arc: 'x' } };
-  const blocks = [
-    { id: 'npc.mine', module: 'npc-state', title: 'Mine', kind: 'wording', text: 'Built-in rubric.', legacy: { module: 'npc-state-delta', field: 'mine' } },
-    { id: 'npc.blank', module: 'npc-state', title: 'Blank', kind: 'wording', text: 'Built-in rubric.', legacy: { module: 'npc-state-delta', field: 'blank' } },
-    { id: 'npc.same', module: 'npc-state', title: 'Same', kind: 'wording', text: 'Same.', legacy: { module: 'npc-state-delta', field: 'same' } },
-  ];
-  const first = adoptLegacy({ blocks, legacyValues: { ...legacy, 'npc-state-delta': { ...legacy['npc-state-delta'], same: 'Same.' } } });
+test('legacy values become overrides once per block: blank and default texts are not adopted, and a block that registers later is still read', () => {
+  const block = (id, field, text = 'Built-in rubric.') => ({ id, module: 'npc-state', title: id, kind: 'wording', text, legacy: { module: 'm', field } });
+  const blocks = [block('npc.mine', 'mine'), block('npc.blank', 'blank'), block('npc.same', 'same', 'Same.')];
+  const legacyValues = { m: { mine: 'My own rubric.', same: 'Same.', late: 'Late text.' } };
+  const first = adoptOldPrompts({ blocks, legacyValues });
   assert.deepEqual(Object.keys(first.global), ['npc.mine']);
   assert.equal(first.global['npc.mine'].text, 'My own rubric.');
-  assert.equal(first.adopted, true);
-  const second = adoptLegacy({ global: {}, adopted: true, blocks, legacyValues: legacy });
-  assert.deepEqual(second.global, {});
+  assert.deepEqual(first.adopted, ['npc.mine', 'npc.blank', 'npc.same']);
+  // Reset, then a second read: the old setting is not read again.
+  const second = adoptOldPrompts({ global: {}, adopted: first.adopted, blocks: [...blocks, block('npc.late', 'late')], legacyValues });
+  assert.deepEqual(Object.keys(second.global), ['npc.late']);
+});
+
+test('a legacy `skip` leaves an old default alone', () => {
+  const blocks = [{ id: 'npc.mine', module: 'npc-state', title: 'Mine', kind: 'wording', text: 'New.', legacy: { module: 'm', field: 'f', skip: stored => stored === 'Old default.' } }];
+  assert.deepEqual(adoptOldPrompts({ blocks, legacyValues: { m: { f: 'Old default.' } } }).global, {});
 });
 
 test('legacy adoption never replaces an override already stored', () => {
   const blocks = [{ id: 'npc.mine', module: 'npc-state', title: 'Mine', kind: 'wording', text: 'Built-in.', legacy: { module: 'm', field: 'f' } }];
   const stored = { 'npc.mine': { text: 'Already mine.', base: 'abc' } };
-  const got = adoptLegacy({ global: stored, legacyValues: { m: { f: 'Old.' } }, blocks });
+  const got = adoptOldPrompts({ global: stored, legacyValues: { m: { f: 'Old.' } }, blocks });
   assert.equal(got.global['npc.mine'].text, 'Already mine.');
 });

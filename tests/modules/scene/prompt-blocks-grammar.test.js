@@ -1,7 +1,8 @@
 // The Choices and Inner chatter blocks compose to exactly the grammar lines kinds.js sends today (the static golden depends on it).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EXTRA_KINDS, chatterGrammar } from '../../../modules/scene/extras-parts/kinds.js';
+import { EXTRA_KINDS } from '../../../modules/scene/extras-parts/kinds.js';
+import { chatterGrammar } from '../../../modules/scene/extras-parts/grammar-lines.js';
 import { CHOICE_BLOCKS, CHATTER_BLOCKS } from '../../../modules/scene/extras-parts/prompt-blocks.js';
 import { choiceValues, chatterValues, composeGrammar } from '../../../modules/scene/extras-parts/prompt-grammar.js';
 import { CHATTER_MAX } from '../../../modules/scene/extras-parts/limits.js';

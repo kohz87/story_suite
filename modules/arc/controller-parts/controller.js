@@ -6,6 +6,8 @@ import { ACCEPT, END, UPDATE } from '../commands.js';
 import { FEATURE, arcQuery, currentArc, threadsWithArc } from '../domain.js';
 import { REASON_TEXT, autoPlanReason, noteMark, planText, plannerRequest, readPlan, refuseResolving, trackerSummary, worldBriefText } from '../plan.js';
 import { arcSettings } from '../settings.js';
+import { ARC_PLANNER_BLOCK } from '../plan/prompt-block.js';
+import { promptText } from '../../../core/prompt-blocks/bound.js';
 import { judgePlan } from '../judge/run.js';
 import { eventWorld } from '../plan/event-world.js';
 import { fightsAmong } from '../../rpg/fights.js';
@@ -175,7 +177,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
             const previous = seen.current ?? null;
             const brief = worldBrief(api);
             const request = plannerRequest({
-                template: settings.prompt,
+                template: promptText(ARC_PLANNER_BLOCK.id, settings.prompt),
                 genre: settings.genre,
                 now: seen.nowText,
                 place: seen.place,

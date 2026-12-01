@@ -6,9 +6,9 @@ export function renderStaleNotice(row, state) {
   return h('div', { class: 'pb-stale', role: 'status', dataset: { stale: row.id } },
     h('b', 'The built-in text changed in this release'),
     h('div', { class: 'pb-two' },
-      h('div', null, h('small', 'Your text'), h('div', { class: 'pb-text' }, row.text)),
-      h('div', null, h('small', 'New built-in text'), h('div', { class: 'pb-text' }, row.defaultText))),
-    h('span', { class: 'ctl' },
-      h('button', { type: 'button', class: 'btn2', onClick: () => state.keep(row.id, row.source) }, 'Keep mine'),
-      h('button', { type: 'button', class: 'btn2', onClick: () => state.reset(row.id, row.source) }, 'Use new')));
+      h('div', null, h('small', 'Your text'), h('div', { class: 'pb-text' }, row.raw)),
+      h('div', null, h('small', 'New built-in text'), h('div', { class: 'pb-text' }, row.defaultRaw))),
+    h('div', { class: 'pb-acts' },
+      h('button', { type: 'button', class: 'btn2', disabled: state.busy, onClick: () => state.keep(row.id, row.source) }, 'Keep mine'),
+      h('button', { type: 'button', class: 'btn2', disabled: state.busy, onClick: () => state.reset(row.id, row.source) }, 'Use new')));
 }

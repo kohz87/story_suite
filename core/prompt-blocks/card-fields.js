@@ -1,5 +1,6 @@
 // Story Suite v2: What the play card shows: the eight built-in fields as a checklist, stored under the host setting `cardFields`
-// ({ checked: { [field id]: boolean }, custom: [...] }) that the card reads. Pure: the caller stores what these return.
+// ({ checked: { [field id]: boolean }, custom: [...], order: [field id] }) that the card reads
+// (card-order.js gives the whole list in the reader's order). Pure: the caller stores what these return.
 
 export const CARD_KEY = 'cardFields';
 
@@ -24,8 +25,9 @@ export function readCardFields(raw) {
     return CARD_FIELDS.map(field => ({ id: field.id, label: field.label, on: typeof checked[field.id] === 'boolean' ? checked[field.id] : field.on }));
 }
 
-/** The setting with one built-in field switched on or off. An unknown id throws. Other stored parts (the custom fields) are kept. */
+/** The setting with one field (built-in, or one of the reader's own) switched on or off. An unknown id throws. Other stored parts are kept. */
 export function setCardField(raw, id, on) {
-    if (!CARD_FIELDS.some(field => field.id === id)) throw new Error(`Unknown card field ${id}`);
+    const own = Array.isArray(raw?.custom) && raw.custom.some(item => item?.id === id);
+    if (!own && !CARD_FIELDS.some(field => field.id === id)) throw new Error(`Unknown card field ${id}`);
     return { ...(raw && typeof raw === 'object' ? raw : {}), checked: { ...checkedOf(raw), [id]: Boolean(on) } };
 }

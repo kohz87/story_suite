@@ -14,6 +14,7 @@ import { noteManualRefresh } from './catchup-history.js';
 import { applyBackgroundRule } from './refresh-background.js';
 import { emptyProfileFields, narrowToProfileFields } from './fill-later-scope.js';
 import { captureJournalEntry } from '../runtime/runtime-narration.js';
+import { peoplePrompts } from '../prompt-texts.js';
 
 const { profileRowBindsToTarget, rowContradictsTarget, soleRowMayBeTarget, edgeTouchesResolvedTarget } = createTargetedScopePart();
 
@@ -111,7 +112,7 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
             targetNpc: hostedMeterView([existing])[0],   // hosted: its currentRelationship is the slice's
             userName: ctx.name1 || 'User',
             charName: ctx.name2 || 'Character',
-            memoryCriteria: settings.memoryCriteria,
+            memoryCriteria: peoplePrompts(settings).memoryCriteria,
             turn: Number.isInteger(state.turn) ? state.turn : null,
             storyDay: storyDayAt(latestMessageId(true)),
             customFieldNames: effectiveCustomFieldNames(settings),

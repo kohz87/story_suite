@@ -13,6 +13,7 @@ import { createIdentity } from './identity.js';
 import { hideJoinLines } from '../core/core-injection-parts-parts/join-line.js';
 import { hideSecretWatch } from '../core/core-prompts-capture-parts/secret-watch.js';
 import { pageHandles } from '../runtime/handles.js';
+import { PEOPLE_PROMPT_BLOCKS } from '../prompt-blocks.js';
 
 const EVENTS = Object.freeze({
     settingsMounted: 'people:settings-mounted',
@@ -197,6 +198,7 @@ export function createTimelinePart(session, deps) {
         id: MODULE_ID,
         name: MODULE_NAME,
         version: String(version),
+        promptBlocks: PEOPLE_PROMPT_BLOCKS,
         // Story Block 2.31.1 or later: its feature `presets` key, the folds, the one "This reply" card and the kept tail lines
         // ({ text, keep: true }) the Changes cue is sent as; Story Block 2.25-2.31.0 keeps only text lines and would drop the cue.
         // An older Story Block 2 refuses the hosted module and Delta keeps working on its own.

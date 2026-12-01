@@ -15,6 +15,7 @@ import { namesakes } from '../meters/npc-meters-parts/namesakes.js';
 import { hideJoinLines } from '../core/core-injection-parts-parts/join-line.js';
 import { injectDepthOf, getSettings, effectiveCustomFieldNames, rpgIsOn } from '../settings/runtime-settings.js';
 import { narrationCaptureEnabled, replayScope } from '../calls/runtime-scan-helpers.js';
+import { peoplePrompts } from '../prompt-texts.js';
 
 export function createInjectionPart(rt, deps) {
     const { CAPTURE_PROMPT_DEPTH, CAPTURE_PROMPT_KEY, CAPTURE_RULES_KEY, chatHydrationStatus, getChatKey, getChatState, hostedMeterView, hostedNotePromptOptions, awayReturnNotes, grownSinceNote, LEGACY_PROMPT_KEYS, PROMPT_KEY, scenePresenceView, adapterMeters } = deps;
@@ -96,7 +97,7 @@ export function createInjectionPart(rt, deps) {
     function liveInjectionText(state, settings, { namedNpcIds = namedByPlayerNpcIds(state), transcript = recentTranscript(4), saidBeside = '' } = {}) {
         const gearLines = castGearLines(state);
         const awayNotes = awayReturnNotes(state);
-        const dossiers = buildInjection(scenePresenceView(hostedMeterView(withCastLinks(state.npcs))), transcript, state.turn, settings.injectLimit, settings.behaviorCriteria, settings.injectBudgetTokens, state.socialGraph, { namedNpcIds, customFieldNames: effectiveCustomFieldNames(settings), ...(awayNotes ? { awayNotes } : {}), ...(gearLines ? { gearLines } : {}), storyDay: tieDayAt(), partyIds: partyDossierIds(state.npcs), saidBeside, levelOn: rpgIsOn() });
+        const dossiers = buildInjection(scenePresenceView(hostedMeterView(withCastLinks(state.npcs))), transcript, state.turn, settings.injectLimit, peoplePrompts(settings).behaviorCriteria, settings.injectBudgetTokens, state.socialGraph, { namedNpcIds, customFieldNames: effectiveCustomFieldNames(settings), ...(awayNotes ? { awayNotes } : {}), ...(gearLines ? { gearLines } : {}), storyDay: tieDayAt(), partyIds: partyDossierIds(state.npcs), saidBeside, levelOn: rpgIsOn() });
         // Once, after a time jump: who grew into another life stage (its own line; it also goes out when no dossier does).
         return [dossiers, grownSinceNote?.() ?? ''].filter(Boolean).join('\n');
     }
@@ -228,6 +229,7 @@ export function createInjectionPart(rt, deps) {
 
     function scannerPromptOptions(state, settings, transcript, extra = {}) {
         const ctx = getContext();
+        const prompts = peoplePrompts(settings);
         return {
             transcript,
             customFieldNames: effectiveCustomFieldNames(settings),
@@ -238,9 +240,9 @@ export function createInjectionPart(rt, deps) {
             maxNpcs: settings.maxNpcs,
             relationshipBaseline: settings.relationshipBaseline,
             relationshipCaps: settings.relationshipCaps,
-            relationshipCriteria: settings.relationshipCriteria,
-            impactCriteria: settings.relationshipImpactCriteria,
-            memoryCriteria: settings.memoryCriteria,
+            relationshipCriteria: prompts.relationshipCriteria,
+            impactCriteria: prompts.impactCriteria,
+            memoryCriteria: prompts.memoryCriteria,
             admissionMode: settings.admissionMode,
             ...extra,
         };

@@ -1,14 +1,12 @@
 // The module's settings: tone preset, the survival switch and the stat names, and the tone's step.
 import { MODULE_ID } from './constants.js';
-import { STATIC_TEXT } from './static-text.js';
-
-const RULES_MAX = 2500;
 
 const TONES = Object.freeze({ gritty: 1, standard: 0, heroic: -1 });
 
 /** The settings block for registerModule. */
 export const SETTINGS = Object.freeze({
     section: 'Text RPG',
+    // (`rules` is only read as the legacy narrator rules: they are a prompt block now, prompt-blocks.js)
     defaults: { tone: 'standard', survival: false, statNames: 'STR, VIT, AGI, DEX, INT, WIS, CHA', levelCap: 99, xpRate: '100', rules: '' },
     schema: {
         tone: {
@@ -29,11 +27,6 @@ export const SETTINGS = Object.freeze({
             type: 'choice', label: 'Text RPG: XP rate', feature: 'text-rpg.on',
             options: Array.from({ length: 11 }, (_, at) => ({ value: String(50 + at * 25), label: `${50 + at * 25}%` })),
             help: 'Every xp gain is multiplied by it: 50 to 300 %, in steps of 25, default 100. A reply uses the rate it was written under.',
-        },
-        // Empty: the built-in rules. The Rules page draws it with the prompt editor, prefilled with `builtin`.
-        rules: {
-            type: 'text', form: 'prompt', label: 'Text RPG: Narrator rules', max: RULES_MAX, builtin: STATIC_TEXT, feature: 'text-rpg.on',
-            help: 'The dice and the ? try line are the code\'s: if the rules stop asking for ? try, rolls stop changing the sheet.',
         },
     },
 });

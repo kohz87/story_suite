@@ -1,22 +1,35 @@
-// What the play card shows: the eight built-in fields as a checklist, then the reader's own fields, then "+ Add your own field". Each own field's narrator
-// line is a prompt block (listed above under The play card).
+// "The play card shows": one list of the card's fields in the reader's order, each with its switch and a grip to drag it; their own fields have Edit; the
+// last row adds one. Each own field's narrator line is a prompt block (under The play card above).
 import { h } from '../../kit/dom.js';
 import { renderNewField } from './new-field.js';
+import { dragToReorder } from './drag.js';
 
-/** The section for `card` ({ fields: [{ id, label, on }], custom: [{ id, name, keep }] }, or null). `state.card` = { toggle, add, remove }; `state.error`. */
-export function renderCardFields(card, state) {
-  if (!card) return null;
-  const fields = card.fields.map(field => h('div', { class: 'pb-field', dataset: { field: field.id } },
-    h('button', { type: 'button', class: field.on ? 'pb-ck on' : 'pb-ck', role: 'checkbox', 'aria-checked': field.on ? 'true' : 'false',
-      'aria-label': field.label, onClick: () => state.card.toggle(field.id, !field.on) }, field.on ? '✓' : ''),
-    h('span', null, field.label)));
-  const own = card.custom.map(item => h('div', { class: 'pb-field pb-own', dataset: { field: item.id } },
-    h('span', { class: 'pb-ck on', 'aria-hidden': 'true' }, '✓'),
-    h('span', null, item.name),
-    h('span', { class: 'pb-you' }, 'your field'),
-    h('button', { type: 'button', class: 'btn2', onClick: () => state.card.remove(item.id) }, 'Remove')));
-  return h('div', { class: 'sgrp', dataset: { card: 'play-card' } },
-    h('div', { class: 'gt' }, 'What the play card shows'),
-    h('div', { class: 'pb-fields' }, fields, own),
-    renderNewField(state));
+const check = (field, state) => h('button', {
+  type: 'button', class: field.on ? 'pb-ck on' : 'pb-ck', role: 'checkbox', 'aria-checked': field.on ? 'true' : 'false', 'aria-label': field.label,
+  disabled: state.busy, onClick: () => state.card.toggle(field.id, !field.on),
+}, field.on ? '✓' : '');
+
+/** The box for `fields` ([{ id, label, on, own, keep }] from promptBlocksView, or null: none). `state.card` = { toggle, move, add, edit, remove, openForm }; `state.form` (null, or the open form). */
+export function renderCardFields(fields, state) {
+  if (!fields) return null;
+  let list = null;
+  const grip = (el, field) => dragToReorder(el, { id: field.id, list: () => list, move: state.card.move });
+  const rows = fields.map(field => {
+    const name = h('span', { class: field.own ? 'pb-name pb-grab' : 'pb-name', tabindex: field.own ? '0' : null, title: field.own ? 'Drag to reorder (or the arrow keys)' : null },
+      field.label, field.own ? h('small', ' (your field)') : null);
+    const end = field.own
+      ? h('button', { type: 'button', class: 'pb-link', 'aria-label': `Edit ${field.label}`, onClick: () => state.card.openForm(field) }, 'Edit')
+      : h('button', { type: 'button', class: 'pb-grip', 'aria-label': `Move ${field.label} (drag, or the arrow keys)` }, '⋮⋮');
+    grip(field.own ? name : end, field);
+    const row = h('div', { class: 'pb-field', dataset: { field: field.id } }, check(field, state), name, end);
+    return state.form?.id === field.id ? [row, renderNewField(state)] : row;
+  });
+  list = h('div', { class: 'pb-fields' }, rows,
+    h('div', { class: 'pb-adder' }, h('span', { class: 'pb-ck', 'aria-hidden': 'true' }),
+      h('button', { type: 'button', class: 'pb-link pb-add', dataset: { act: 'own-field' }, 'aria-expanded': state.form && !state.form.id ? 'true' : 'false', onClick: () => state.card.openForm(null) }, '+ Add your own field')),
+    state.form && !state.form.id ? renderNewField(state) : null);
+  return h('div', { class: 'pb-blk', dataset: { card: 'play-card' } },
+    h('div', { class: 'pb-bh' }, h('span', 'The play card shows'), h('small', 'drag to reorder')),
+    list,
+    state.error && !state.form ? h('p', { class: 'pb-error', role: 'alert' }, state.error) : null);
 }

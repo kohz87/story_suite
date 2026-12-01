@@ -3282,7 +3282,6 @@ packages/story-director/src/v2/arc/plan/shared-parts/points.js
 packages/story-director/src/v2/arc/plan/shared-parts/schema.js
 packages/story-director/src/v2/arc/plan/shared-parts/text.js
 packages/story-director/src/v2/arc/plan/shared.js
-packages/story-director/src/v2/arc/settings-parts/prompt-section.js
 packages/story-director/src/v2/arc/settings-parts/read.js
 packages/story-director/src/v2/arc/settings-parts/schema.js
 packages/story-director/src/v2/arc/settings.js

@@ -26,7 +26,8 @@ function state(over = {}) {
     open: null, draft: {}, scope: {}, showing: {}, error: '',
     setOpen: record('setOpen'), type: record('type'), save: record('save'), reset: record('reset'), keep: record('keep'),
     setScope: record('setScope'), toggleDefault: record('toggleDefault'),
-    card: { toggle: record('toggle'), add: record('add'), remove: record('remove') },
+    notes: {}, form: null,
+    card: { toggle: record('toggle'), move: record('move'), openForm: record('openForm'), closeForm: record('closeForm'), add: record('add'), edit: record('edit'), remove: record('remove') },
     ...over,
   };
 }
@@ -35,14 +36,14 @@ test('the view groups blocks by module and tells what each sends now', () => {
   const r = registry();
   const global = setOverride({}, wording, 'My rubric.');
   const view = promptBlocksView({ registry: r, global, values: {}, cardSetting: addCustomField(undefined, { name: 'Hunger', keep: 'Hunger.' }).setting });
-  assert.deepEqual(view.groups.map(group => group.title), ['NPC State', 'Scene']);
-  const [row] = view.groups[0].rows;
+  assert.deepEqual(view.groups.map(group => group.title), ['Scene', 'NPC State']);
+  const [row] = view.groups[1].rows;
   assert.equal(row.text, 'My rubric.');
   assert.equal(row.source, 'global');
   assert.equal(row.overridden, true);
-  assert.equal(view.groups[1].rows[0].readOnly, true);
-  assert.equal(view.card.fields.length, 8);
-  assert.deepEqual(view.card.custom.map(item => item.name), ['Hunger']);
+  assert.equal(view.groups[0].rows[0].readOnly, true);
+  assert.equal(view.card.length, 9);
+  assert.deepEqual(view.card.filter(field => field.own).map(field => field.label), ['Hunger']);
 });
 
 test('the section renders every block; a format line has no Edit; an edited one shows the changed dot', () => {
@@ -77,10 +78,24 @@ test('Edit opens the box, and the box and its buttons report to the page state',
   assert.ok(scope);
 });
 
+test('a wording block shows the fixed line it is paired with, which is not a row of its own', () => {
+  const doc = installFakeDom();
+  const r = registry();
+  r.register({ id: 'scene.choice.wording', module: 'scene', title: 'Choices: what kind', kind: 'wording', text: '(up to [[max]])', formatId: 'scene.choice.format', values: () => ({ max: 4 }) });
+  const view = promptBlocksView({ registry: r, valuesFor: block => block.values?.() ?? {} });
+  assert.deepEqual(view.groups.find(group => group.module === 'scene').rows.map(row => row.id), ['scene.choice.wording']);
+  const root = renderPromptBlocksSection(view, state({ open: 'scene.choice.wording' }));
+  doc.body.append(root);
+  const box = root.querySelector('[data-block="scene.choice.wording"]');
+  assert.match(box.textContent, /Format the code reads \(fixed\)\? choice Climb the wall/);
+  assert.equal(box.querySelector('textarea').value, '(up to [[max]])', 'the box edits the text as written, tokens and all');
+});
+
 test('a stale block shows both texts with Keep mine and Use new', () => {
   const doc = installFakeDom();
   const r = registry();
-  const stale = { ...promptBlocksView({ registry: r, values: {} }).groups[0].rows[0], text: 'Mine.', source: 'global', stale: true, overridden: true };
+  const base = promptBlocksView({ registry: r }).groups[1].rows[0];
+  const stale = { ...base, text: 'Mine.', raw: 'Mine.', source: 'global', stale: true, overridden: true };
   const view = { groups: [{ module: 'npc-state', title: 'NPC State', rows: [stale] }], card: null };
   const s = state();
   const root = renderPromptBlocksSection(view, s);
@@ -89,6 +104,8 @@ test('a stale block shows both texts with Keep mine and Use new', () => {
   assert.ok(notice);
   const labels = [...notice.querySelectorAll('button')].map(b => b.textContent);
   assert.deepEqual(labels, ['Keep mine', 'Use new']);
+  assert.match(notice.textContent, /Mine\./);
+  assert.match(notice.textContent, /Built-in rubric\./);
   [...notice.querySelectorAll('button')][0].dispatchEvent({ type: 'click', target: null });
   assert.deepEqual(s.calls.find(call => call[0] === 'keep'), ['keep', 'npc-state.feelings', 'global']);
 });

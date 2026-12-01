@@ -20,7 +20,9 @@
 // as text only (the old view's extras, textContent). Pure: no DOM, no SillyTavern.
 // Public face: re-exports its parts.
 
-export { CHOICES_FEATURE, CHATTER_FEATURE, chatterGrammar, EXTRA_KINDS } from './extras-parts/kinds.js';
+export { CHOICES_FEATURE, CHATTER_FEATURE, EXTRA_KINDS } from './extras-parts/kinds.js';
+export { chatterGrammar, choiceGrammar } from './extras-parts/grammar-lines.js';
+export { CHOICE_BLOCKS, CHATTER_BLOCKS } from './extras-parts/prompt-blocks.js';
 export { CHOICE_MAX, CHOICE_CHARS, CHOICE_KEEP, CHATTER_MAX } from './extras-parts/limits.js';
 export { CHATTER_LIMIT, chatterCap, CHATTER_CHARS, NAME_CHARS } from './extras-parts/chatter-limits.js';
 export { flatten, cutPoints } from './extras-parts/text.js';
