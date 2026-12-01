@@ -6,7 +6,8 @@ import { travellingQuery, TRAVELLING_QUERY } from '../../modules/people/travel/t
 import { parseWithYou } from '../../modules/people/travel/travel-field.js';
 import { writeWithYou } from '../../modules/people/travel/travel-write.js';
 import { buildLinesRules } from '../../modules/people/core/core-prompts-lines-parts/rules.js';
-import { TRAVEL_TEXT } from '../../modules/people/travel/travel-teach.js';
+import { NPC_LINES_PROMPT_BLOCKS } from '../../modules/people/lines-prompt-blocks.js';
+const TRAVEL_TEXT = NPC_LINES_PROMPT_BLOCKS.find(block => block.id === 'npc-state.lines.travelling').text;
 
 const row = (name, extra = {}) => ({ id: `npc_${name.toLowerCase()}`, name, aliases: [], present: false, followed: false, withYou: false, lifeState: 'alive', ...extra });
 

@@ -71,7 +71,7 @@ test('relation text maps as before: partner, kin and mentor words give ally or n
 });
 
 test('the model-visible `~ tie` grammar line is the owner-approved nine-tag line (16 Nov, shipped in N7)', () => {
-    assert.equal(noteKinds(null).tie.grammar, '~ tie Name | with: Other | tag: +kin, +partner, +friend, +ally, +mentor, +serves, +rival, +enemy or +owes (-tag drops it; write it when a bond between two people starts or ends; mentor, serves and owes read Name to Other; e.g. ~ tie Person A | with: Person B | tag: +serves)');
+    assert.equal(noteKinds(null).tie.grammar(), '~ tie Name | with: Other | tag: +kin, +partner, +friend, +ally, +mentor, +serves, +rival, +enemy or +owes (-tag drops it; write it when a bond between two people starts or ends; mentor, serves and owes read Name to Other; e.g. ~ tie Person A | with: Person B | tag: +serves)');
 });
 
 test('host: new tags apply once and replay equals live (swipe, Re-read, edited Re-read, middle delete, reload)', async () => {

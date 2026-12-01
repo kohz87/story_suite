@@ -3,8 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { INVENTORY_PROMPT_BLOCKS } from '../../../modules/inventory/prompt-blocks.js';
 import { MONEY_PROMPT_BLOCKS } from '../../../modules/inventory/money-prompt-blocks.js';
-import { DESC_TEACH } from '../../../modules/inventory/desc-teach.js';
-import { BAG_TEACH } from '../../../modules/inventory/bag-teach.js';
 import { DEFAULT_CURRENCY, moneyLine, coinLine } from '../../../modules/inventory/money.js';
 import { fillTokens } from '../../../core/prompt-blocks/fill.js';
 import { createBlockRegistry } from '../../../core/prompt-blocks/registry.js';
@@ -21,8 +19,8 @@ test('every inventory block registers, and no id is repeated', () => {
 });
 
 test('the item teaching is the text the item grammar teaches now', () => {
-    assert.equal(byId('inventory.teach.desc').text, DESC_TEACH);
-    assert.equal(byId('inventory.teach.containers').text, BAG_TEACH);
+    assert.match(byId('inventory.teach.desc').text, /^An item line may end with "\| desc: a few words on what the item is", at most 120 characters; /);
+    assert.match(byId('inventory.teach.containers').text, /^An item put in a carried pack, quiver or pouch takes "\| in: Pack"\. .*takes it back\.$/);
 });
 
 test('the money line for the default currency fills from the single-unit sentence', () => {

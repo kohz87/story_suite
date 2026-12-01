@@ -37,11 +37,12 @@ test('all five blocks register together with unique ids', () => {
   assert.deepEqual(registry.modules(), ['npc-state', 'story-director']);
 });
 
-test('the definition NPC State registers lists the four blocks', () => {
+test('the definition NPC State registers lists the four blocks, then its lines, relationship, grammar and away blocks', () => {
   const kind = { grammar: '', heads: [], after: [], apply: () => {} };
   const part = { features: {}, commands: { 'npc.milestone': () => {} }, kinds: { [NPC_KIND]: kind, [MILESTONE_KIND]: kind }, context: {}, settings: { defaults: {}, schema: {} }, defs: () => [], redact: text => text };
   const deps = { runtime: () => null, queries: {}, enabled: () => true, version: '1', settleMs: 1, settlePollMs: 1, warn() {}, notifyChange() {}, part };
   const { definition } = createTimelinePart({ hosted: true, sdkRef: null }, deps);
-  assert.equal(definition.promptBlocks, PEOPLE_PROMPT_BLOCKS);
-  assert.deepEqual(definition.promptBlocks.map(block => block.id), ['npc-state.feelings', 'npc-state.moments', 'npc-state.memories', 'npc-state.behaviour']);
+  assert.deepEqual(definition.promptBlocks.slice(0, 4), PEOPLE_PROMPT_BLOCKS);
+  assert.deepEqual(definition.promptBlocks.slice(0, 4).map(block => block.id), ['npc-state.feelings', 'npc-state.moments', 'npc-state.memories', 'npc-state.behaviour']);
+  assert.ok(definition.promptBlocks.length > 4 && definition.promptBlocks.some(block => block.id === 'npc-state.lines.header'));
 });

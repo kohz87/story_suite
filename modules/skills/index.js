@@ -9,26 +9,30 @@ import { validateSkills } from './validate.js';
 import { commands } from './commands.js';
 import { queries } from './queries.js';
 import { skillsTail } from './prompt-tail.js';
-import { HIT_GRAMMAR, HEAL_GRAMMAR, REST_GRAMMAR, CONDITION_TEACHING } from './condition-prompt-text.js';
-import { SKILL_GRAMMAR, SKILL_TEACHING, TRAIN_GRAMMAR, LESSON_GRAMMAR } from './prompt-text.js';
+import { blockText } from '../../core/prompt-blocks/block-text.js';
+import { SKILLS_PROMPT_BLOCKS } from './prompt-blocks.js';
+
+const line = id => () => blockText(SKILLS_PROMPT_BLOCKS, id);
 
 const KINDS = Object.freeze({
-    skill: Object.freeze({ grammar: SKILL_GRAMMAR, heads: Object.freeze(['+ skill']), feature: SKILLS_FEATURE }),
+    skill: Object.freeze({ grammar: line('skills.line.skill'), heads: Object.freeze(['+ skill']), feature: SKILLS_FEATURE }),
     // (training counts the days the reply's time lines moved the clock, so it runs after the reply's other lines)
-    train: Object.freeze({ grammar: TRAIN_GRAMMAR, heads: Object.freeze(['~ train']), feature: SKILLS_FEATURE, runsLast: true }),
-    lesson: Object.freeze({ grammar: LESSON_GRAMMAR, heads: Object.freeze(['~ lesson']), feature: SKILLS_FEATURE }),
-    hit: Object.freeze({ grammar: HIT_GRAMMAR, heads: Object.freeze(['~ hit']), feature: SKILLS_FEATURE }),
-    heal: Object.freeze({ grammar: HEAL_GRAMMAR, heads: Object.freeze(['~ heal']), feature: SKILLS_FEATURE }),
-    rest: Object.freeze({ grammar: REST_GRAMMAR, heads: Object.freeze(['~ rest']), feature: SKILLS_FEATURE }),
+    train: Object.freeze({ grammar: line('skills.line.train'), heads: Object.freeze(['~ train']), feature: SKILLS_FEATURE, runsLast: true }),
+    // (the lesson line is not taught: its grammar is empty)
+    lesson: Object.freeze({ grammar: () => '', heads: Object.freeze(['~ lesson']), feature: SKILLS_FEATURE }),
+    hit: Object.freeze({ grammar: line('skills.line.hit'), heads: Object.freeze(['~ hit']), feature: SKILLS_FEATURE }),
+    heal: Object.freeze({ grammar: line('skills.line.heal'), heads: Object.freeze(['~ heal']), feature: SKILLS_FEATURE }),
+    rest: Object.freeze({ grammar: line('skills.line.rest'), heads: Object.freeze(['~ rest']), feature: SKILLS_FEATURE }),
 });
 
 export const part = {
+    promptBlocks: SKILLS_PROMPT_BLOCKS,
     domains: {
         skills: { initial: initialSkills, validate: slice => validateSkills(slice), counters: ['skills/*/points', 'condition/wounds', 'condition/strain'] },
     },
     context: {
         feature: SKILLS_FEATURE,
-        static: () => `${SKILL_TEACHING}\n${CONDITION_TEACHING}`,
+        static: () => ['skills.teach.skills', 'skills.teach.wounds'].map(id => blockText(SKILLS_PROMPT_BLOCKS, id)).join('\n'),
         tail: skillsTail,
         budget: 160,
     },

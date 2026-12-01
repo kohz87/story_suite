@@ -4,7 +4,11 @@ import { leadWords, conditionLead, stripLead } from '../../../modules/skills/con
 import { conditionTags } from '../../../modules/skills/condition-tags.js';
 import { conditionView } from '../../../modules/skills/condition-view.js';
 import { conditionTail } from '../../../modules/skills/condition-tail.js';
-import { HIT_GRAMMAR, HEAL_GRAMMAR, REST_GRAMMAR, CONDITION_TEACHING } from '../../../modules/skills/condition-prompt-text.js';
+import { SKILLS_PROMPT_BLOCKS } from '../../../modules/skills/prompt-blocks.js';
+const text = id => SKILLS_PROMPT_BLOCKS.find(block => block.id === id).text;
+const [HIT_GRAMMAR, HEAL_GRAMMAR, REST_GRAMMAR, SKILL_GRAMMAR, TRAIN_GRAMMAR] = ['hit', 'heal', 'rest', 'skill', 'train'].map(name => text(`skills.line.${name}`));
+const SKILL_TEACHING = text('skills.teach.skills');
+const CONDITION_TEACHING = text('skills.teach.wounds');
 
 test('the Condition line is led by the wound and strain words, then the free text', () => {
     assert.deepEqual(leadWords({ wounds: 3, strain: 1 }), ['wounded', 'tired']);

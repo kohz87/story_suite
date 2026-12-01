@@ -2,10 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SKILLS_PROMPT_BLOCKS } from '../../../modules/skills/prompt-blocks.js';
-import { SKILL_GRAMMAR, TRAIN_GRAMMAR, SKILL_TEACHING } from '../../../modules/skills/prompt-text.js';
-import { HIT_GRAMMAR, HEAL_GRAMMAR, REST_GRAMMAR, CONDITION_TEACHING } from '../../../modules/skills/condition-prompt-text.js';
+import { part } from '../../../modules/skills/index.js';
 import { createBlockRegistry } from '../../../core/prompt-blocks/registry.js';
 
+function byIdText(id) { return SKILLS_PROMPT_BLOCKS.find(block => block.id === id).text; }
+const SKILL_GRAMMAR = part.kinds.skill.grammar();
+const TRAIN_GRAMMAR = part.kinds.train.grammar();
+const HIT_GRAMMAR = part.kinds.hit.grammar();
+const HEAL_GRAMMAR = part.kinds.heal.grammar();
+const REST_GRAMMAR = part.kinds.rest.grammar();
+const SKILL_TEACHING = byIdText('skills.teach.skills');
+const CONDITION_TEACHING = byIdText('skills.teach.wounds');
 const byId = id => SKILLS_PROMPT_BLOCKS.find(block => block.id === id);
 
 test('every skills block registers, and no id is repeated', () => {
@@ -28,4 +35,8 @@ test('the two teaching paragraphs are wording and are the teaching the static pr
     assert.equal(byId('skills.teach.wounds').kind, 'wording');
     assert.equal(byId('skills.teach.skills').text, SKILL_TEACHING);
     assert.equal(byId('skills.teach.wounds').text, CONDITION_TEACHING);
+});
+
+test('the static part joins the two teaching blocks, and the kinds read their grammar from the blocks', () => {
+    assert.equal(part.context.static(), `${SKILL_TEACHING}\n${CONDITION_TEACHING}`);
 });

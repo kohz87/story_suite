@@ -5,6 +5,10 @@ import { tidy, MAX_NAME, MAX_SHORT, coinList } from './shared-tidy.js';
 import { pluralOf } from './names.js';
 import { baseUnit } from './coins.js';
 import { coinValue } from './value.js';
+import { blockText } from '../../../core/prompt-blocks/block-text.js';
+import { MONEY_PROMPT_BLOCKS } from '../money-prompt-blocks.js';
+
+const words = (id, tokens) => blockText(MONEY_PROMPT_BLOCKS, id, tokens);
 
 /**
  * The static prompt's coin line (one short line), or '' for a currency without coins: the coins and
@@ -17,8 +21,8 @@ export function coinLine(currency) {
     const base = baseUnit(currency);
     const larger = coins.filter(coin => coin.value > 1).slice(0, 6);
     const worth = larger.map(coin => `1 ${coin.name} = ${coin.value} ${base.plural}`).join(', ');
-    if (!larger.length) return `Money is counted in ${base.plural}. A coin line names ${base.plural} (+ coin 35).`;
-    return `Money is counted in ${base.plural}: ${worth}. A coin line names the coins as the story says them (+ coin 4 ${larger[0].plural} 5 ${base.plural}) or ${base.plural} (+ coin 35); code adds them up.`;
+    if (!larger.length) return words('inventory.money.coins-none', { base: base.plural });
+    return words('inventory.money.coins-worth', { base: base.plural, worth, coin: larger[0].plural });
 }
 
 /**
@@ -41,8 +45,9 @@ export function moneyLine(currency = DEFAULT_CURRENCY, oneCoin = false) {
     const coins = asUnit ? [] : coinList(currency);
     if (coins.length) {
         const known = coins.some(coin => [coin.name, coin.plural].some(word => word.toLowerCase() === name.toLowerCase() || word.toLowerCase() === plural.toLowerCase()));
-        return `${known ? '' : `Money in this story is the ${name}${plural.toLowerCase() === name.toLowerCase() ? '' : ` (plural: ${plural})`}. `}${coinLine(currency)}`;
+        const intro = known ? '' : words('inventory.money.intro', { name, plural_note: plural.toLowerCase() === name.toLowerCase() ? '' : ` (plural: ${plural})` });
+        return `${intro}${coinLine(currency)}`;
     }
     const forms = [plural.toLowerCase() === name.toLowerCase() ? '' : `plural: ${plural}`, short && short !== ownShort ? `short: ${short}` : ''].filter(Boolean).join(', ');
-    return `Money in this story is ${plural.toLowerCase() === name.toLowerCase() ? '' : 'the '}${name}${forms ? ` (${forms})` : ''}. Name amounts in ${plural} in narration and in coin lines (+ coin 35); no other coins exist.`;
+    return words('inventory.money.single-unit', { article: plural.toLowerCase() === name.toLowerCase() ? '' : 'the ', name, forms: forms ? ` (${forms})` : '', plural });
 }

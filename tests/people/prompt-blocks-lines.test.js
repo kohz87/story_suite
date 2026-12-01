@@ -49,7 +49,7 @@ test('the change-line grammars are format blocks and are the grammar lines the n
     const kinds = noteKinds(() => {});
     for (const kind of ['lie', 'know', 'taste', 'tie']) {
         assert.equal(byId(`npc-state.line.${kind}`).kind, 'format');
-        assert.equal(byId(`npc-state.line.${kind}`).text, kinds[kind].grammar, kind);
+        assert.equal(byId(`npc-state.line.${kind}`).text, kinds[kind].grammar(), kind);
     }
     assert.equal(byId('npc-state.line.away').text, AWAY_TEXT.grammar);
 });
