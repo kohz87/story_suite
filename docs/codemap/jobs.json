@@ -1639,5 +1639,13 @@
   "modules/inventory/edit-parts/remake.js": "Remakes a definition as equipment for + Add, and picks the place an accessory goes.",
   "modules/inventory/gear/carry-parts/load.js": "The encumbered test and the load bands of the Carry card.",
   "tests/modules/inventory/gear-gone-owners.test.js": "Tests that only a holder the roster and the party domain do not hold is marked as having left, and that with no roster nobody has.",
-  "tests/modules/inventory/helpers/weights.js": "Reads what each stack weighs in load from gear.view's rows and the held counts, for the load tests."
+  "tests/modules/inventory/helpers/weights.js": "Reads what each stack weighs in load from gear.view's rows and the held counts, for the load tests.",
+  "core/slot.js": "Slot bookkeeping for replayed state: a slot holds one record as a one-entry list, so a change is always written whole (no RPG content).",
+  "tests/core/slot.test.js": "Tests the slot helpers: a bare record reads as a slot, slotIn makes an older record a slot before a change, an empty slot stays null.",
+  "core/prompt-parts/receipt-cue.js": "The narrator cue a receipt tells under [Happened]: the receipt's own summary, or nothing.",
+  "tests/core/prompt-parts/receipt-cue.test.js": "Tests the receipt cue: a receipt tells its summary, and a receipt without one tells nothing.",
+  "modules/director/rare-kinds.js": "Which rare kinds the story uses (chronicle, map, routes), read from the state and the packs; a quiet story uses none. Pure, nothing written.",
+  "tests/modules/director/rare-kinds.test.js": "Tests the rare-kind reading: a kept event or faction, a route or a landmark turns on its kind, a failing query throws nothing.",
+  "ui/wizard/play-world.js": "What the New character window reads from the engine and SillyTavern: a query, the persona name and the chat id; a failed read answers its fallback.",
+  "tests/ui/wizard/play-world.test.js": "Tests the New character window's reads: the query, the persona name, the chat id, and the fallbacks when the engine or context is missing."
 }
