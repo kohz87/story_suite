@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectYou } from '../../../ui/select/you.js';
+import { checkShape } from '../../../ui/contract/shapes.js';
+import { YOU_SHAPE } from '../../../ui/contract/you.js';
+import { youAnswers } from '../../../ui/fixtures/you-tab.js';
 
 test('selectYou joins the reader, the condition and the skill meters', () => {
   const vm = selectYou({
@@ -18,4 +21,9 @@ test('selectYou joins the reader, the condition and the skill meters', () => {
 test('with Skills off there are no meters and no tags, and no reader name', () => {
   const vm = selectYou({});
   assert.deepEqual(vm, { name: '', condition: { sentence: '', tags: [] }, skills: [] });
+});
+
+test('the view-model matches YOU_SHAPE for the fixture answers, and for Skills off', () => {
+  assert.deepEqual(checkShape(selectYou(youAnswers()), YOU_SHAPE), []);
+  assert.deepEqual(checkShape(selectYou({}), YOU_SHAPE), []);
 });

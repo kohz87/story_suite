@@ -17,6 +17,13 @@ test('an item row shows name, quantity and description, with Edit and Drop', () 
   assert.deepEqual(actions, [['edit', 'oat'], ['drop', 'oat']]);
 });
 
+test('a stack the head reply changed carries the new edge', () => {
+  installFakeDom();
+  const el = bagLine({ stack: 'oat', name: 'Oats', qty: 1, desc: '', isNew: true }, {});
+  assert.equal(el.classList.contains('bag-new'), true);
+  assert.equal(bagLine({ stack: 'x', name: 'X', qty: 1, desc: '', isNew: false }, {}).classList.contains('bag-new'), false);
+});
+
 test('an item with no description keeps the cell, empty', () => {
   installFakeDom();
   const el = bagLine({ stack: 'w', name: 'Wire', qty: 3, desc: '' }, {});

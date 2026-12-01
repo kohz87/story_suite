@@ -22,6 +22,7 @@
 .you-meter i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7b5cff,#5a3fd6)}
 .you-sk-foot{display:flex;justify-content:space-between;gap:8px}
 .you-sk-foot small{color:#7a7e94;font-size:12px}
+.you-sk-num{white-space:nowrap}
 .you-sk-what{min-width:0;overflow-wrap:anywhere}
 .you-strain{font-style:normal;font-weight:800;color:#a8650c}
 .you-edit-row{padding:10px 0;border-bottom:1px solid #ececf2;display:flex;flex-direction:column;gap:6px}

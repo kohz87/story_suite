@@ -13,9 +13,10 @@ export const MAX_FOLD_LEVEL = 3;
  * (count 0) are the caller's to leave out.
  */
 export function bagGroup(node, depth = 1, ctx = {}) {
+  // ("Left at" folds start closed, as the mock's do; the others start open)
   const fold = foldBlock({
     title: node.title, count: node.count, key: `bag.${node.key}`, body: bodyOf(node, depth, ctx),
-    ...savedFold(ctx.prefs, `bag.fold.${node.key}`, true),
+    ...savedFold(ctx.prefs, `bag.fold.${node.key}`, node.type !== 'place'),
   });
   fold.classList.add(`bag-l${depth}`);
   return fold;
@@ -25,7 +26,7 @@ export function bagGroup(node, depth = 1, ctx = {}) {
 // keepsakes as their lines.
 function bodyOf(node, depth, ctx) {
   if (node.type === 'top') return childrenOf(node.groups, depth, ctx);
-  if (node.type === 'box') return [bagLine(node.line, ctx), childrenOf(node.groups, depth, ctx)];
+  if (node.type === 'box') return [bagLine(node.line, ctx), node.rows.map(row => bagLine(row, ctx)), childrenOf(node.groups, depth, ctx)];
   if (node.type === 'kind' || node.type === 'worn' || node.type === 'place') return node.rows.map(row => bagLine(row, ctx));
   if (node.type === 'people') return node.keepsakes.map(entry => keepsakeLine(entry, node.person, ctx));
   return [];
@@ -38,9 +39,9 @@ function childrenOf(groups, depth, ctx) {
     .flatMap(group => (depth + 1 <= MAX_FOLD_LEVEL ? bagGroup(group, depth + 1, ctx) : flatRows(group, ctx)));
 }
 
-// A group's rows with no folds: a container's own line, then everything it holds.
+// A group's rows with no folds: a container's own line, its items, then everything in the containers it holds.
 function flatRows(node, ctx) {
-  if (node.type === 'box') return [bagLine(node.line, ctx), ...node.groups.flatMap(group => flatRows(group, ctx))];
+  if (node.type === 'box') return [bagLine(node.line, ctx), ...node.rows.map(row => bagLine(row, ctx)), ...node.groups.flatMap(group => flatRows(group, ctx))];
   if (Array.isArray(node.rows)) return node.rows.map(row => bagLine(row, ctx));
   return [];
 }

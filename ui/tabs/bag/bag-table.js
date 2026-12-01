@@ -13,7 +13,8 @@ export function bagTable(vm = {}, ctx = {}) {
     h('div', { class: 'bag-head', role: 'row' },
       h('span', { role: 'columnheader' }, 'Item'),
       h('span', { role: 'columnheader' }, 'Qty'),
-      h('span', { role: 'columnheader' }, 'Description')),
+      h('span', { role: 'columnheader' }, 'Description'),
+      h('span', { 'aria-hidden': 'true' })),
     tops,
     left);
 }

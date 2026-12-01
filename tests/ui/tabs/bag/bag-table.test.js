@@ -24,7 +24,7 @@ test('the table has a header of Item, Qty and Description, then the folding cate
   installFakeDom();
   const el = bagTable(bagView(sample), makeCtx());
   assert.equal(el.dataset.tab, 'bag');
-  assert.deepEqual(el.querySelectorAll('.bag-head span').map(cell => cell.textContent), ['Item', 'Qty', 'Description']);
+  assert.deepEqual(el.querySelectorAll('.bag-head span').map(cell => cell.textContent), ['Item', 'Qty', 'Description', '']);
   const tops = el.querySelectorAll('details.bag-l1').map(fold => fold.querySelector('.su-fold-title').textContent);
   assert.deepEqual(tops, ['Carried', 'Equipment', 'Left at Stray Oar']);
 });

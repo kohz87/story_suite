@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bagView } from '../../../ui/select/bag-groups.js';
+import { checkShape } from '../../../ui/contract/shapes.js';
+import { BAG_GROUPS_SHAPE } from '../../../ui/contract/bag-groups.js';
+import { bagGroupsAnswer } from '../../../ui/fixtures/bag-groups.js';
 
 const bagRow = (stack, name, qty = 1, desc = '') => ({ stack, name, qty, desc });
 
@@ -28,10 +31,12 @@ test('Carried holds the containers (with what is inside, nested) and the loose i
   assert.equal(pack.type, 'box');
   assert.equal(pack.title, 'Pack');
   assert.equal(pack.count, 2);
-  assert.deepEqual(pack.line, { stack: 'pack', name: 'Pack', qty: 1, desc: 'a trapper pack' });
-  assert.equal(pack.groups[0].type, 'box');
-  assert.equal(pack.groups[0].groups[0].title, 'Use');
-  assert.equal(pack.groups[1].title, 'Gear');
+  assert.deepEqual(pack.line, { stack: 'pack', name: 'Pack', qty: 1, desc: 'a trapper pack', isNew: false });
+  // the container's own items are rows (no kind folds); only the container inside it folds again
+  assert.deepEqual(pack.rows.map(row => row.name), ['Skinning knife']);
+  assert.equal(pack.groups[0].title, 'Food sack');
+  assert.deepEqual(pack.groups[0].rows.map(row => row.name), ['Oatcake rations']);
+  assert.equal(pack.groups[0].groups.length, 0);
   assert.equal(supply.title, 'Supplies');
   assert.equal(supply.count, 1);
 });
@@ -51,8 +56,20 @@ test('Left at a place: one group per place, titled with the place', () => {
   assert.equal(view.left[0].rows[0].qty, 2);
 });
 
+test('a stack the head reply changed is marked new', () => {
+  const view = bagView(sample, { newStacks: ['oat', 'nope'] });
+  assert.equal(view.carried.groups[0].groups[0].rows[0].isNew, true);
+  assert.equal(view.carried.groups[0].rows[0].isNew, false);
+  assert.equal(bagView(sample).carried.groups[0].rows[0].isNew, false);
+});
+
 test('missing answers give empty groups, and rows keep a number quantity', () => {
   assert.deepEqual(bagView(null), { carried: { title: 'Carried', count: 0, groups: [] }, equipment: { title: 'Equipment', count: 0, groups: [] }, left: [] });
   const odd = bagView({ carried: [{ type: 'kind', kind: 'goods', rows: [{ stack: 's', name: 'Rope', qty: 'many' }] }] });
-  assert.deepEqual(odd.carried.groups[0].rows, [{ stack: 's', name: 'Rope', qty: 1, desc: '' }]);
+  assert.deepEqual(odd.carried.groups[0].rows, [{ stack: 's', name: 'Rope', qty: 1, desc: '', isNew: false }]);
+});
+
+test('the view-model matches BAG_GROUPS_SHAPE for the fixture answer and for no answer', () => {
+  assert.deepEqual(checkShape(bagView(bagGroupsAnswer()), BAG_GROUPS_SHAPE), []);
+  assert.deepEqual(checkShape(bagView(null), BAG_GROUPS_SHAPE), []);
 });

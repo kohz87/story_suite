@@ -5,7 +5,8 @@ import { button } from '../../kit/controls.js';
 
 /** → the row for `row` (ui/select/bag-groups.js: stack, name, qty, desc). */
 export function bagLine(row, ctx = {}) {
-  return h('div', { class: 'bag-row', role: 'row', dataset: { stack: row.stack } },
+  // (a stack the head reply changed has a green edge, as the mock's new rows do)
+  return h('div', { class: row.isNew ? 'bag-row bag-new' : 'bag-row', role: 'row', dataset: { stack: row.stack } },
     h('span', { class: 'bag-name', role: 'cell' }, row.name),
     h('span', { class: 'bag-qty', role: 'cell' }, String(row.qty)),
     h('span', { class: 'bag-desc', role: 'cell' }, row.desc),

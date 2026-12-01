@@ -1670,5 +1670,7 @@
   "tests/ui/tabs/bag/bag-group.test.js": "Tests the Bag's folding groups: container order and the three-level limit, remembered open state, and a person's keepsakes.",
   "tests/ui/tabs/bag/bag-table.test.js": "Tests the Bag table: header, category order, folds to three levels, Equipment order, empty categories left out, and Drop.",
   "ui/fixtures/you-tab.js": "Fixture answers for the You tab (condition, skills and the reader's name) for the harness and tests, as the queries give them.",
-  "ui/fixtures/bag-groups.js": "Fixture answer for the Bag tab as inventory.bagGroups gives it: a pack with a food sack, loose supplies, worn gear, a keepsake and a place."
+  "ui/fixtures/bag-groups.js": "Fixture answer for the Bag tab as inventory.bagGroups gives it: a pack with a food sack, loose supplies, worn gear, a keepsake and a place.",
+  "ui/contract/you.js": "Defines the You tab's view-model shape (name, condition sentence and tags, skill meters) that selectYou must give.",
+  "ui/contract/bag-groups.js": "Defines the Bag tab's group view-model shape (Carried, Equipment and Left at rows, with the new mark) that bagView must give."
 }
