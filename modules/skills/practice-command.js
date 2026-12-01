@@ -1,0 +1,41 @@
+// The `skills.practice` command: the practice of one check's skill, made in the same transaction as the check (checks.roll calls it under the
+// Skills feature). The gain is the check's points (its band and difficulty) weighted by the rank the skill is at. It is claimed by the check's
+// id, so one check teaches once. Only the checks module may ask; an id that is not the reader's skill teaches nothing (no change).
+
+import { SKILL_ID } from './ids.js';
+import { isRecord } from './shape.js';
+import { progressStep } from './progress.js';
+import { practiceGain } from './gain.js';
+import { checkNumbers } from './numbers.js';
+import { draftSkills } from './draft.js';
+
+const FIELDS = ['skill', 'check', 'band', 'dc'];
+const CALLERS = ['checks'];
+const BANDS = ['great', 'success', 'at a cost', 'failure'];
+const CHECK_ID = /^ck_[0-9a-z]{8}$/;
+
+/** `skills.practice` as a command handler: → { summary, narrate, data }. */
+export function practiceSkill(ctx, payload) {
+    if (!isRecord(payload)) ctx.fail('INVALID', 'skills.practice takes an object.');
+    const extra = Object.keys(payload).find(key => !FIELDS.includes(key));
+    if (extra) ctx.fail('INVALID', `skills.practice does not take "${extra}".`);
+    if (!CALLERS.includes(ctx.caller)) ctx.fail('REFUSED', 'Practice comes from a check.');
+    if (!SKILL_ID.test(payload.skill ?? '')) ctx.fail('INVALID', 'A skill id looks like sk_k3f9a2qz.');
+    if (!CHECK_ID.test(payload.check ?? '')) ctx.fail('INVALID', 'A check id looks like ck_k3f9a2qz.');
+    if (!BANDS.includes(payload.band)) ctx.fail('INVALID', 'A band is great, success, at a cost or failure.');
+    if (!Number.isSafeInteger(payload.dc) || payload.dc < 1 || payload.dc > 40) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
+    const slice = draftSkills(ctx);
+    const row = slice.skills[payload.skill];
+    const key = `skills:practice:${payload.check}`;
+    if (!row) return done(payload, { skill: payload.skill, gained: 0, rank: null, progress: null, rankUp: null });
+    if (!ctx.claim(key)) ctx.fail('REFUSED', 'That check already taught its skill.');
+    const numbers = checkNumbers(ctx);
+    const step = progressStep(row, practiceGain({ band: payload.band, dc: payload.dc }, numbers), numbers);
+    slice.skills[row.id] = { ...row, rank: step.rank, progress: step.progress };
+    const result = { skill: row.id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
+    return { summary: `${row.name} +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: false, data: { v2: { key: `skills.practice:${payload.check}`, result } } };
+}
+
+function done(payload, result) {
+    return { summary: '', narrate: false, data: { v2: { key: `skills.practice:${payload.check}`, result } } };
+}

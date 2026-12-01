@@ -1,0 +1,38 @@
+// The skills validator: each row's shape (id, name, description, cost, rank and progress in range), the list's size, the writes ledger, and
+// no unknown field. Pure. Returns the problems (at most ten); an empty list is a valid state.
+
+import { ledgerProblems } from '../world/writes.js';
+import { SKILL_ID, MAX_DESC, MAX_NAME, MAX_SKILLS } from './ids.js';
+import { isRecord } from './shape.js';
+import { COSTS } from './strain.js';
+import { RANK_NAMES } from './ranks.js';
+import { NEXT } from './progress.js';
+
+const ROW_FIELDS = ['id', 'name', 'description', 'cost', 'rank', 'progress'];
+
+function rowProblems(id, row) {
+    const at = `skills.skills.${id}`;
+    if (!SKILL_ID.test(id) || !isRecord(row) || row.id !== id) return [`${at} is not a skill.`];
+    const errors = [];
+    if (typeof row.name !== 'string' || !row.name.trim() || row.name.length > MAX_NAME) errors.push(`${at} needs a name of at most ${MAX_NAME} characters.`);
+    if (typeof row.description !== 'string' || row.description.length > MAX_DESC) errors.push(`${at}.description is text of at most ${MAX_DESC} characters.`);
+    if (!COSTS.includes(row.cost)) errors.push(`${at}.cost is free, straining or very straining.`);
+    if (!Number.isSafeInteger(row.rank) || row.rank < 0 || row.rank >= RANK_NAMES.length) errors.push(`${at}.rank is a rank from 0 to ${RANK_NAMES.length - 1}.`);
+    if (!Number.isSafeInteger(row.progress) || row.progress < 0 || row.progress >= NEXT) errors.push(`${at}.progress is a whole number from 0 to ${NEXT - 1}.`);
+    for (const key of Object.keys(row)) if (!ROW_FIELDS.includes(key)) errors.push(`${at} has an unknown field "${key}".`);
+    return errors;
+}
+
+/** The validator of the skills domain: `slice` is the skills state. */
+export function validateSkills(slice) {
+    if (!isRecord(slice) || !isRecord(slice.skills)) return ['skills is not { skills, writes }.'];
+    const errors = [];
+    const ids = Object.keys(slice.skills);
+    if (ids.length > MAX_SKILLS) return [`skills.skills holds at most ${MAX_SKILLS} skills.`];
+    for (const id of ids) errors.push(...rowProblems(id, slice.skills[id]));
+    const names = ids.map(id => String(slice.skills[id]?.name ?? '').toLowerCase());
+    if (new Set(names).size !== names.length) errors.push('skills.skills names a skill twice.');
+    errors.push(...ledgerProblems(slice.writes, 'skills.writes'));
+    for (const key of Object.keys(slice)) if (!['skills', 'writes'].includes(key)) errors.push(`skills has an unknown field "${key}".`);
+    return errors.slice(0, 10);
+}
