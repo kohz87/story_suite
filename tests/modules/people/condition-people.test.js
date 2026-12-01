@@ -119,3 +119,15 @@ test('the people condition query gives the reader\'s view of a companion, or nul
     assert.deepEqual([view.wounds.word, view.strain.word, view.lead], ['Badly wounded', 'Tired', ['badly wounded', 'tired']]);
     assert.equal(query(state(), { id: 'npc_00000009' }), null);
 });
+
+test('a companion keeps the shield turns of their last ten fights only', () => {
+    const current = state();
+    let slice = current;
+    for (let at = 0; at < 12; at += 1) {
+        const { ctx, drafts } = ctxOf(slice, { queries: { 'inventory.armour': { armour: false, shield: true } } });
+        handlers['people.hit'](ctx, { id: ID, steps: 1, key: `k${at}`, fight: `f${at}` });
+        slice = { domains: { [DOMAIN]: drafts[DOMAIN] } };
+    }
+    const fights = readPersonCondition(slice.domains[DOMAIN], ID).shield;
+    assert.deepEqual([fights.length, fights[0], fights.at(-1)], [10, 'f2', 'f11']);
+});

@@ -5,6 +5,8 @@
 
 import { conditionOf } from '../skills/condition-state.js';
 
+const MAX_FIGHTS = 10;
+
 /** The condition of person `id` in a people slice (unhurt and fresh when it holds none). */
 export function readPersonCondition(slice, id) {
     const kept = slice?.condition;
@@ -23,6 +25,9 @@ export function writePersonCondition(ctx, domain, id, prev, next) {
         else kept[part][id] = { [part]: next[part] };
     }
     for (const fight of next.shield) if (!prev.shield.includes(fight)) kept.shields[`${id} ${fight}`] = true;
+    // (as the reader's list, a person keeps their last ten fights)
+    const old = Object.keys(kept.shields).filter(key => key.startsWith(`${id} `)).slice(0, -MAX_FIGHTS);
+    for (const key of old) delete kept.shields[key];
 }
 
 /** Sets person `id` to Fresh after a night: a set, so it stays Fresh on replay whatever came before it (skipped when their strain count is gone). */
