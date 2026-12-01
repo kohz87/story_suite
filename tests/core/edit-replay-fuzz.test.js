@@ -1,7 +1,7 @@
 // Perf PB8 (docs/dev/edit-prose-only.md): a seeded fuzz of edits on twin hosts. Each seed tells the same chat twice, on a
 // host with the guarded test module (clock lines, guarded story lines, and system steps that are planned again):
-// `skip` is sent the edited message's index (a prose-only edit skips the reconcile), `full` is sent none (the full path,
-// as main runs every edit). The steps: sends (with steps planned again after them), prose-only edits and block edits of
+// `skip` is sent the edited message's index (a prose-only edit skips the reconcile, a block edit is read again at once),
+// `full` is sent none (the full path; after a block edit it presses Re-read itself, so the automatic one equals the button). The steps: sends (with steps planned again after them), prose-only edits and block edits of
 // any reply, swipes and swipes back, middle and last deletes, grown and shrunk edited Re-reads, rewinds, reloads and a
 // chat change and back. After every step the two heads and their Problems are equal, and the skip host's head equals a
 // fresh host that loads its chat (replay == live). Once both hosts have reconciled (a swipe, a delete or a Re-read after
@@ -103,6 +103,7 @@ async function tell(t, seed, steps, { index }) {
                     const at = r.chance(0.7) ? r.pick(replies) : replies.at(-1);
                     entry.at = at;
                     await edit(at, (action === 'prose' ? proseEdit : blockEdit)(r, ctx.chat[at].mes, step));
+                    if (action === 'block' && !index) await host.sdk.reread(at);
                     break;
                 }
                 case 'swipe': await host.swipe(replyText(r, step)); break;

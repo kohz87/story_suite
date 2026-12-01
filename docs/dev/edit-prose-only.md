@@ -5,7 +5,8 @@ Before PB8 every edit ran the full path: `rebuild`, then `reconcileNow`, which p
 step again from the first one in the chat to the head. At 201 messages, an early edit blocked for 0.9–1.0 s,
 and 92–95 % of that was this reconcile (perf PB6). After PB8 such an edit still rebuilds, but skips the
 reconcile. Every other change runs the full path as before: a block edit, a user message edit, a delete, a
-swipe, a Re-read and a chat change.
+swipe, a Re-read and a chat change. A block edit now also re-reads its reply, after the full path
+([edit-reread.md](edit-reread.md)).
 
 Code: `core/turn/events.js` (`onTimelineChanged`) and `core/turn/edit-prose.js` (the detection).
 Tests: `tests/core/edit-prose-only.test.js` (the skip and the full path) and `tests/core/edit-replay-fuzz.test.js`
@@ -13,9 +14,9 @@ Tests: `tests/core/edit-prose-only.test.js` (the skip and the full path) and `te
 
 ## What the reconcile did for a prose edit
 
-- **An edit never captures.** REPLAY.md ("Source map and ids"): an edit changes the payload hash, "that does not
-  by itself take a block back: Re-read is how an edit reaches the story". `state-fuzz-run.js` asserts it for every
-  edit, including a block edit.
+- **A prose edit never captures.** REPLAY.md ("Source map and ids"): an edit changes the payload hash, "that does not
+  by itself take a block back: Re-read is how an edit reaches the story". `state-fuzz-run.js` asserts it for story
+  text edits; a block edit captures through the automatic Re-read.
 - **`reconcileNow` plans every guarded `replan` step again** from `store.replansFrom()` to the head
   (`replay-blocks.js` `replanned` → `rerunBlock` → `planAgain`). It does this whatever the boundaries say:
   `blockIntact` does not read `prefixHash`. An early edit costs more because the edited reply's text is part of
@@ -55,9 +56,10 @@ Tests: `tests/core/edit-prose-only.test.js` (the skip and the full path) and `te
 3. The message is a carrier holding a record. A user message edit runs the full path. A Re-read of the next
    reply reads the user text (`ctx.chat.lastUser`).
 4. Capture-relevant text is unchanged, by exact string equality:
-   - **The block region:** the text from the first `<Changes` or `<!-- STORY_SUITE_V2` (the same cut as
-     `payloadText`) to the end, trailing space ignored. SillyTavern trims a message on save when
-     `trim_spaces` is on.
+   - **The change blocks:** each hidden `<!-- STORY_SUITE_V2 … -->` comment and each bare `<Changes>` block (one
+     left open runs to the end), trailing space ignored (`edit-block.js`). SillyTavern trims a message on save when
+     `trim_spaces` is on. Story text after a block is story text: `payloadText` (the reply up to its first marker) does
+     not hold it either.
    - **The stray change lines** in the prose (`capture/stray.js` `strayLines` with the turn's change heads):
      both the lines taken and the lines kept.
    - **No word a capture reads is added or removed** (`core/turn/edit-words.js`, names from `edit-names.js`). The words of the two

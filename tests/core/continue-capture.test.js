@@ -55,15 +55,15 @@ test('two Continues in a row on a cleaned-up reply each read only their own bloc
     assert.equal(coin(host), 14);
 });
 
-test('a block edited in by hand before the Continue is left for Re-read, not read by the Continue', async t => {
+test('a block edited in by hand before the Continue is read by the edit, and the Continue does not read it again', async t => {
     const host = await fresh(t);
     const last = host.ctx.chat.length - 1;
     await host.st.editMessage(last, `${host.ctx.chat[last].mes}   \n<Changes>\n+ coin 500\n</Changes>   `);
+    assert.equal(coin(host), 505, 'the edit\'s Re-read: the reply\'s 5 and the typed 500');
     await host.cont(' More.\n<Changes>\n+ coin 7\n</Changes>');
-    assert.equal(coin(host), 12, 'only the continuation\'s 7 gold');
-    const shown = host.ctx.chat[last].mes.replace(HIDDEN, '');
-    assert.match(shown, /\+ coin 500/, 'the hand-edited block stays where the reader put it');
-    assert.doesNotMatch(shown, /\+ coin 7/, 'the continuation\'s block is hidden');
+    assert.equal(coin(host), 512, 'the continuation adds its 7 gold alone');
+    assert.equal(bare(host.ctx.chat[last].mes), false, host.ctx.chat[last].mes);
+    assert.deepEqual(names(extractBlock(host.ctx.chat[last].mes)), ['5', '500', '7']);
 });
 
 test('continuation(): the added text found past whitespace the clean-up dropped; bare blocks only', () => {

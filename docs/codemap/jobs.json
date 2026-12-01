@@ -1298,5 +1298,10 @@
   "tests/modules/time/tracker/not-used-host.test.js": "Tests a time line's not-used and moved notices on a whole host: receipts, the reply's Changes, swipe, delete, rebuild and reload.",
   "tests/core/notused/not-used.test.js": "Tests the shared not-used record: the sentence and the clipping.",
   "tests/modules/time/tracker/moved-days.test.js": "Tests the moved-days entry: whole days across a day boundary, the plain text, and no entry without a forward move.",
-  "tests/modules/time/tracker/not-used-time.test.js": "Tests the receipt data a time line adds: the not-used reason and the words that were passed over."
+  "tests/modules/time/tracker/not-used-time.test.js": "Tests the receipt data a time line adds: the not-used reason and the words that were passed over.",
+  "core/turn/edit-block.js": "Gives a reply's change blocks (hidden and bare, story text left out) and says whether an edit changed them, by exact text.",
+  "core/turn/edit-reread.js": "Decides whether an edited reply's change block calls for an automatic Re-read, and runs those Re-reads one after another.",
+  "tests/core/edit-block.test.js": "Tests the change-block region and the block-edited check: a text-only edit, a block line or a block removal, whitespace and prose change lines.",
+  "tests/core/edit-reread.test.js": "Tests the automatic Re-read verdict (block edit wanted, text-only, sealed, no record) and its queue, refusals and throws, with fakes.",
+  "tests/core/edit-reread-auto.test.js": "Tests on a whole host that a change block edit re-reads its reply at once, a text-only edit does not, and replay and reload match live."
 }

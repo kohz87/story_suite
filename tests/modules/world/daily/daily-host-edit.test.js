@@ -25,8 +25,8 @@ test('E21: a shrunk edited Re-read that drops the feast warns on that reply; the
     assert.deepEqual(dailyReceipts(host).find(entry => entry.index === crossing).receipt.data.fired, ['feast']);
     assert.equal(dailyOf(host).events.riot.state, 'ended', 'the riot fired (and ended) on a later reply');
     const later = JSON.stringify(dailyOf(host));
+    // (the edit reads the reply itself, docs/dev/edit-reread.md: one Re-read, so one warning)
     await host.st.editMessage(crossing, reply('Dawn.', ['! time +1h']));
-    assert.equal((await host.sdk.reread(crossing)).ok, true);
     assert.equal(lostOn(host, crossing).length, 1, 'Problems: the feast no longer fired on this reply');
     assert.match(dailyReceipts(host).find(entry => entry.index === crossing).receipt.summary, /"feast" no longer fired/, 'and its card');
     assert.equal(JSON.stringify(dailyOf(host)), later, 'the later reply keeps what it recorded');

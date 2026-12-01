@@ -9,7 +9,7 @@ export function renderChatData(state) {
       h('span', { class: 'lb' }, h('b', 'Export this chat’s people'), h('small', state.note || 'Their dossiers and portraits, as an NPC State file')),
       h('span', { class: 'ctl' }, h('button', { type: 'button', class: 'btn2', disabled: state.busy, onClick: () => state.exportPeople() }, 'Export'))),
     fact('tools.chat.middleDelete', 'Deleting a message in the middle', 'Its changes are taken back and the story is rebuilt from the replies that are left; there is nothing to switch on'),
-    fact('tools.chat.edited', 'Swiped and edited replies', 'A swipe brings back that swipe’s own changes. An edited reply keeps its changes until you choose Re-read this reply in its message menu'));
+    fact('tools.chat.edited', 'Swiped and edited replies', 'A swipe brings back that swipe’s own changes. Editing a reply’s change block reads that reply again; editing only its story text changes nothing'));
 }
 
 /** Saves `bytes` as a file called `name` through the page's browser (a link the page clicks once). */

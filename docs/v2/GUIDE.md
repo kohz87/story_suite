@@ -8,7 +8,7 @@ In **Settings → Tabs & Packs**, import a pack file. Start a fresh chat for its
 
 ## Playing
 
-The narrator writes a hidden `<Changes>` block. Each module checks its lines and records accepted changes alongside the reply. Swipe or delete a reply that is not the oldest remaining one to take back its changes; deleting the oldest remaining replies carries their state forward. After editing a reply, press **Re-read**. **Problems** explains refused lines.
+The narrator writes a hidden `<Changes>` block. Each module checks its lines and records accepted changes alongside the reply. Swipe or delete a reply that is not the oldest remaining one to take back its changes; deleting the oldest remaining replies carries their state forward. When you edit a reply's change block, the reply is read again on its own; editing only the story text changes nothing, and **Re-read** is still there. **Problems** explains refused lines.
 
 On Home and in Inventory, tap the pencil beside a value, change it, then choose **Save** or **Cancel**.
 Each inventory item's pencil opens its name, count and note together. Inventory also has **Add item**
