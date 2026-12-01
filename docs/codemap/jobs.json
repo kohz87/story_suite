@@ -1303,5 +1303,14 @@
   "core/turn/edit-reread.js": "Decides whether an edited reply's change block calls for an automatic Re-read, and runs those Re-reads one after another.",
   "tests/core/edit-block.test.js": "Tests the change-block region and the block-edited check: a text-only edit, a block line or a block removal, whitespace and prose change lines.",
   "tests/core/edit-reread.test.js": "Tests the automatic Re-read verdict (block edit wanted, text-only, sealed, no record) and its queue, refusals and throws, with fakes.",
-  "tests/core/edit-reread-auto.test.js": "Tests on a whole host that a change block edit re-reads its reply at once, a text-only edit does not, and replay and reload match live."
+  "tests/core/edit-reread-auto.test.js": "Tests on a whole host that a change block edit re-reads its reply at once, a text-only edit does not, and replay and reload match live.",
+  "core/prompt-blocks/core-blocks.js": "The core's own prompt blocks: the static header line and the <Changes> block instructions that core/prompt-parts/static.js sends first.",
+  "modules/scene/domains/core/prompt-blocks.js": "Scene core's prompt blocks: the core's fixed narrator line and the change-line grammar of its kinds (item, coin, place, present, weather, look, mount, loot), with the gear and supply clauses.",
+  "modules/time/tracker/prompt-blocks.js": "Story Director's tracker prompt blocks: the Director rules, the breathing rule, the threads Pacing paragraph, the Initiative line and the agenda, hook and time kinds.",
+  "modules/world/prompt-blocks.js": "Story Director's world prompt blocks: the schedule pacing and cues, the While-away cues, the v1 change instruction, the World pulse sentence, the Chronicle's world and faction lines and paragraphs, and the Earlier days sentence.",
+  "modules/atlas/atlas/prompt-blocks.js": "Story Director's atlas prompt blocks: the route and landmark line and the trip line, as read-only format blocks.",
+  "modules/cast/cast/prompt-blocks.js": "Story Director's cast prompt blocks: the People here tag (read by code) and the instruction sentence that follows it.",
+  "tests/core/prompt-blocks/static-blocks.test.js": "Tests the static prompt blocks: unique ids, registration, one-line formats, a value for every token, and the default sent text being in the golden.",
+  "core/prompt-blocks/block-text.js": "The text a module's static block sends for code that builds its prompt: the bound host's text, else the block's default with its values filled.",
+  "tests/core/prompt-blocks/block-text.test.js": "Tests blockText: the default with values filled when no host is bound, the host text when one is, and an unknown id as an error."
 }
