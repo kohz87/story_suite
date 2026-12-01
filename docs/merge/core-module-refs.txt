@@ -1,10 +1,4 @@
 # The core-module gate's allow-list (scripts/checks/core-module-refs.mjs): lines in the core's turn, prompt, sdk, registry, commands, interaction code
 # that still name an RPG or fight-board word. One entry per line: "<path> :: <the line's code, comment cut, trimmed>". The list may only shrink: a line that
 # is gone or reworded must leave it, and no entry may be added (CI compares it with the base's list).
-# Reasons for what is left (INTERACTION-PLAN I9):
-#   * travellingKinds / START_KINDS / the board seed line (interaction/policy.js, start.js, dice.js): owner Q1 and the board-only chooser until I8 / C6;
-core/interaction/dice.js :: const BOARD_KIND = 'story-block/fight';
-core/interaction/dice.js :: const text = kindId === BOARD_KIND ? `fight:${sid}:${tries}` : `interaction:${String(kindId ?? '')}:${sid}:${tries}`;
-core/interaction/policy.js :: const own = Object.freeze(['story-block/fight']);
-core/interaction/start.js :: export const START_KINDS = ['story-block/fight'];
-core/sdk/constants-parts/host-settings.js :: help: 'Shows a small note above the message box when a Send could not go yet (the story is still finishing, or a fight start is holding it), and sends your text once by itself when the story is free. It never changes what you typed.',
+# Nothing is left: the list is empty and stays empty.

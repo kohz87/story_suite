@@ -71,6 +71,6 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
     // The "Send pending" note above the message box: read only by the old view's note (removed at B4-4), so the row has no effect now.
     sendPending: Object.freeze({
         type: 'bool', label: 'Send pending note',
-        help: 'Shows a small note above the message box when a Send could not go yet (the story is still finishing, or a fight start is holding it), and sends your text once by itself when the story is free. It never changes what you typed.',
+        help: 'Shows a small note above the message box when a Send could not go yet (the story is still finishing, or a start is holding it), and sends your text once by itself when the story is free. It never changes what you typed.',
     }),
 });

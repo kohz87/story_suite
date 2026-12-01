@@ -198,10 +198,10 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
                     enabled: isOn(entry, pack),
                     // (a format 4 pack that no longer checks keeps its stored kind, so it is listed as a world or game that cannot be used, not as a format 3 pack)
                     ...(!pack && (entry.kind === 'world' || entry.kind === 'game') ? { kind: entry.kind, addOn: false } : {}),
-                    ...(pack?.kind ? { kind: pack.kind, addOn: isAddOn(pack), has: { rank: Boolean(pack.content?.you?.rank?.label), rpg: Array.isArray(pack.content?.rpg) && pack.content.rpg.length > 0, months: pack.calendar?.months?.length ?? 0, realMonths: realMonths(pack.calendar), modules: (pack.content?.dataModules ?? []).map(module => String(module?.name || module?.slug || '')).filter(Boolean), ...greetingCount(pack) } } : {}),
+                    ...(pack?.kind ? { kind: pack.kind, addOn: isAddOn(pack), has: { rank: Boolean(pack.content?.you?.rank?.label), months: pack.calendar?.months?.length ?? 0, realMonths: realMonths(pack.calendar), modules: (pack.content?.dataModules ?? []).map(module => String(module?.name || module?.slug || '')).filter(Boolean), ...greetingCount(pack) } } : {}),
                     source: SOURCES.includes(entry.source) ? entry.source : 'file',
                     origin: String(entry.origin ?? ''),
-                    counts: pack ? Object.fromEntries(Object.entries(pack.content).map(([kind, list]) => [kind, kind === 'names' ? Object.keys(list).filter(id => id !== 'banned').length : kind === 'rpg' ? list.filter(record => !['formula', 'ranks', 'pull'].includes(record?.slug)).length : list.length])) : {},
+                    counts: pack ? Object.fromEntries(Object.entries(pack.content).map(([kind, list]) => [kind, kind === 'names' ? Object.keys(list).filter(id => id !== 'banned').length : list.length])) : {},
                     hasStart: Boolean(pack?.start),
                     // What else it adds, beside its content lists: its coins, a money scale, a calendar, weather tables, screens, a theme.
                     extras: pack ? extrasOf(pack) : [],

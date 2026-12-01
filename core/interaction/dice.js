@@ -1,9 +1,8 @@
-// Builds the interaction seed and independent positional dice streams, keeping the board's numbers byte-identical.
+// Builds the interaction seed and independent positional dice streams.
 
 import { hash } from '../persist.js';
 import { rng } from '../commands/rng.js';
 
-const BOARD_KIND = 'story-block/fight';
 const UINT32 = 0xFFFFFFFF;
 
 const whole = (value, fallback = 0) => (Number.isSafeInteger(value) && value >= 0 ? value : fallback);
@@ -25,7 +24,7 @@ function positional(base) {
 export function interactionSeed(originSid, attempt = 0, kindId = '') {
     const sid = String(originSid ?? '');
     const tries = whole(attempt);
-    const text = kindId === BOARD_KIND ? `fight:${sid}:${tries}` : `interaction:${String(kindId ?? '')}:${sid}:${tries}`;
+    const text = `interaction:${String(kindId ?? '')}:${sid}:${tries}`;
     return Number.parseInt(hash(text), 16) >>> 0;
 }
 

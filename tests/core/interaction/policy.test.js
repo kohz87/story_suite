@@ -1,4 +1,4 @@
-// The policy lets the reader choose for their own actor, and, in fights only, for everyone travelling with them.
+// The policy lets the reader choose for their own actor, and, in a kind that names it, for everyone travelling with them.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ const travelling = { ...STORY_ACTION_POLICY, travelling: ['ren'] };
 test('the owner rule is the one recorded constant', () => {
     assert.deepEqual(STORY_ACTION_POLICY, {
         choosers: 'own',
-        travellingKinds: ['story-block/fight'],
+        travellingKinds: [],
         othersBy: 'code-or-model',
     });
     assert.equal(Object.isFrozen(STORY_ACTION_POLICY), true);
@@ -23,11 +23,12 @@ test('the owner rule is the one recorded constant', () => {
 test('own, travelling, recorded and missing-player cases all use NOT_YOURS', () => {
     assert.equal(policyProblem(travelling, 'test/probe', actors, { actor: 'hero' }), null);
     assert.equal(policyProblem(travelling, 'test/probe', actors, { actor: 'mate' }).code, 'NOT_YOURS', 'travelling counts in fights only');
-    assert.equal(policyProblem(travelling, 'story-block/fight', actors, { actor: 'mate' }), null);
-    assert.match(policyProblem(travelling, 'story-block/fight', actors, { actor: 'npc' }).message, /everyone travelling with you in the Fight/);
-    assert.equal(policyProblem(STORY_ACTION_POLICY, 'story-block/fight', actors, { actor: 'mate' }).code, 'NOT_YOURS', 'nobody recorded as travelling');
+    const shared = { ...travelling, travellingKinds: ['test/probe'] };
+    assert.equal(policyProblem(shared, 'test/probe', actors, { actor: 'mate' }), null);
+    assert.match(policyProblem(shared, 'test/probe', actors, { actor: 'npc' }).message, /everyone travelling with you in the Probe/);
+    assert.equal(policyProblem(STORY_ACTION_POLICY, 'test/probe', actors, { actor: 'mate' }).code, 'NOT_YOURS', 'nobody recorded as travelling');
     assert.equal(policyProblem({ choosers: 'own', travellingKinds: ['test/probe'], travelling: ['ren'] }, 'test/probe', actors, { actor: 'mate' }), null);
-    assert.equal(policyProblem({ choosers: 'own', travellingKinds: [], travelling: ['ren'] }, 'story-block/fight', actors, { actor: 'mate' }).code, 'NOT_YOURS');
+    assert.equal(policyProblem({ choosers: 'own', travellingKinds: [], travelling: ['ren'] }, 'test/probe', actors, { actor: 'mate' }).code, 'NOT_YOURS');
     assert.equal(policyProblem(travelling, 'test/probe', actors, { actor: 'missing' }).code, 'NOT_YOURS');
     assert.match(policyProblem(travelling, 'test/probe', actors.filter(actor => !actor.player), { actor: 'mate' }).message,
         /Your own character is not on the Probe/);

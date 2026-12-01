@@ -1,4 +1,4 @@
-// Pack words pinned to Combat Rules v1, the suite version, the foe bestiary in a world pack and the game pack's rpg formula word (the format 3 cases whose subject stayed in format 4).
+// Pack words pinned to Combat Rules v1, the suite version, the foe bestiary in a world pack  (the format 3 cases whose subject stayed in format 4).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,17 +22,6 @@ test('requires.suite is checked against the suite version', () => {
     refused(pack({ requires: { suite: '^2' } }), 'HOST_VERSION', 'the older host number is not the suite version');
     assert.equal(validatePack(pack(), { suiteVersion: '0.1.7' }).ok, true);
     assert.equal(validatePack(pack(), { suiteVersion: '0.2.0' }).ok, false);
-});
-
-test('the game pack rpg formula is "v1" ("standard" is the older word, "classic" is refused); rpg.numbers is said and left out', () => {
-    const formula = word => ok(game({ rpg: { formula: word } })).pack.content.rpg.find(record => record.slug === 'formula').formula;
-    assert.deepEqual([formula('v1'), formula('standard')], ['v1', 'v1']);
-    refused(game({ rpg: { formula: 'classic' } }), 'BAD_CONTENT');
-    refused(game({ rpg: { formula: 'other' } }), 'BAD_CONTENT');
-    const tuned = validatePack(game({ rpg: { formula: 'v1', numbers: { foeBase: 99, nonsense: 'x' } } }));
-    assert.equal(tuned.ok, true, 'a pack that tunes numbers still loads');
-    assert.deepEqual(tuned.warnings.map(warning => [warning.code, warning.path]), [['IGNORED_FIELD', 'content.rpg.numbers']]);
-    assert.deepEqual(tuned.pack.content.rpg, [{ id: 'mini-game/formula', slug: 'formula', pack: 'mini-game', formula: 'v1' }], 'no numbers kept');
 });
 
 test('content.foes: name, aliases, tier, level, about, tags; the tier is needed and one of the six', () => {
