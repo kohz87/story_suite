@@ -15,10 +15,10 @@ test('fixture variants match the Bag shape', () => {
   for (const o of [{}, { rpg: false }, { over: true }]) assert.deepEqual(checkShape(bagFixture(o), BAG_SHAPE), []);
 });
 
-test('worn gear: Take off and Give to, Worn by, Wear, bonus and weight rows', () => {
+test('worn gear: Take off and Take back, Worn by, Wear, bonus and weight rows', () => {
   installFakeDom();
   const [el] = sheet(find('Oak round shield'));
-  assert.deepEqual(labels(el), ['Take off', 'Give to…', 'Drop']);
+  assert.deepEqual(labels(el), ['Take off', 'Take back', 'Drop']);
   const kv = el.querySelector('.kv').textContent;
   assert.match(kv, /Worn byAstra/);
   assert.match(kv, /Bonus\+1 soak/);
@@ -41,17 +41,16 @@ test('unworn gear offers Wear on; picking a member sends item.equip and closes',
   assert.deepEqual(ctx.sent, [['item.equip', { stack: 'spare-dagger', owner: 'brann', transfer: true }], ['close']]);
 });
 
-test('Take off, Give to and Drop send the unequip, transfer and drop commands', () => {
+test('Take off, Take back and Drop send the unequip, transfer and drop commands', () => {
   installFakeDom();
   const [el, ctx] = sheet(find('Chain shirt'));
   el.querySelector('.btn2.pri').click();
   el.querySelector('.btn2.dng').click();
   el.querySelectorAll('.brow .btn2')[1].click();
-  el.querySelectorAll('.pick .mb')[2].click();
   assert.deepEqual(ctx.sent, [
     ['inventory.unequip', { stack: 'chain-shirt' }], ['close'],
     ['inventory.drop', { stack: 'chain-shirt' }], ['close'],
-    ['inventory.transfer', { stack: 'chain-shirt', to: 'rika' }], ['close'],
+    ['inventory.transfer', { stack: 'chain-shirt', to: 'party' }], ['close'],
   ]);
 });
 
@@ -84,7 +83,7 @@ test('bag-slot items label the slot Bag; no port or close is tolerated', () => {
   assert.equal(el.querySelector('.pick-wrap').children.length, 0);
 });
 
-test('the main character is the inventory\'s `party`: Wear on and Give to name that owner for them', () => {
+test('the main character is the inventory\'s `party`: Wear on names that owner for them, and their own piece has no Take back', () => {
   installFakeDom();
   const ctx = { ...makeCtx(), rpg: true, pcId: 'astra' };
   const el = itemSheet(find('Spare dagger'), ctx);
@@ -92,9 +91,8 @@ test('the main character is the inventory\'s `party`: Wear on and Give to name t
   el.querySelector('.pick .mb').click();
   assert.deepEqual(ctx.sent[0], ['item.equip', { stack: 'spare-dagger', owner: 'party', transfer: true }]);
   const worn = itemSheet(find('Chain shirt'), ctx);
-  worn.querySelectorAll('.brow .btn2')[1].click();
-  worn.querySelector('.pick .mb').click();
-  assert.deepEqual(ctx.sent.find(([t]) => t === 'inventory.transfer'), ['inventory.transfer', { stack: 'chain-shirt', to: 'party' }]);
+  assert.equal(labels(itemSheet({ ...find('Chain shirt'), wornBy: 'astra' }, ctx)).includes('Take back'), false);
+  assert.equal(labels(worn).includes('Take back'), true);
 });
 
 test('a piece with a stat bonus shows it on the sheet', () => {

@@ -9,8 +9,8 @@ import { asker } from './shared-ask.js';
  * What the Inventory screen's Equipped section and pickers need (MODULES §F99), from the state:
  * { members: [{ id, name }], worn: [{ id, name, items: [item] }] (each wearer's pieces, by slot key),
  *   wearers: { [stack]: [{ id, name }] } (who may put on each piece of equipment, not its wearer),
- *   givers: { [stack]: [{ id, name }] } (where Give may hand each stack: the party's bag and members,
- *   not its owner), users: { [stack]: [{ id, name }] } (whom Use on… offers for a consumable: usersOf),
+ *   givers: { [stack]: [{ id, name }] } (where Give may hand each stack: the party's bag, for a stack
+ *   a member holds), users: { [stack]: [{ id, name }] } (whom Use on… offers for a consumable: usersOf),
  *   limits: { accessory, worn } }.
  */
 export function equipmentView(state, tools) {
@@ -38,7 +38,7 @@ export function equipmentView(state, tools) {
             wearers[item.stack] = members.filter(member => !(item.equipped !== null && wearer(item) === member.id)
                 && canWear(query, def, member.id, limits, member.name).ok);
         }
-        givers[item.stack] = [bag, ...members].filter(target => target.id !== item.owner);
+        givers[item.stack] = item.owner === 'party' ? [] : [bag];
     }
     return { members, worn, wearers, givers, users: usersOf(query, inventory, items, members), limits };
 }

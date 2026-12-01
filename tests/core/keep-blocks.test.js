@@ -19,6 +19,8 @@
 // And for the new rule mark `stubKnows` (state hashes only).
 // B1 (bag drop 1) patched the fixture by script (not re-recorded) for its intended changes only: the `? loot` grammar line is gone, the item grammar
 // line ends with the description sentence, and the new rule mark `itemLenient` moves the state hashes.
+// B2 (bag drop 2) patched it by script the same way for one intended change only: the item grammar line ends with the containers,
+// left-at-a-place and keepsake sentence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

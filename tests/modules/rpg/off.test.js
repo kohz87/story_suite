@@ -7,7 +7,8 @@
 // the 2.11.0 hashes were made again when a chat whose look is empty began to ask for it in the tail, you-first.test.js; both fixtures' prompt hashes were made again when the coin line stopped saying "one coin" and dropped its worked sum (Batch 1 B1.2: only the hashes moved);
 // and again when the item line gained its supplies sentence, and when that sentence named the supply kind or its examples changed (only the prompt hashes moved);
 // and when a new chat's `~ you` line gained its body and age clauses (rule mark `youBody`; the 2.11.0 prompt hashes only);
-// and when the `? loot` line went and the item line gained its `| desc:` sentence (both fixtures' prompt hashes only).
+// and when the `? loot` line went and the item line gained its `| desc:` sentence (both fixtures' prompt hashes only);
+// and when the item line gained its containers, left-at-a-place and keepsake sentence (prompt hashes only).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -9,6 +9,7 @@ import { CHOOSER_TEMPLATES as STANDARD_TEMPLATES } from '../../../modules/rpg/te
 import { pack } from '../../packs/helpers/fixtures.js';
 import { writeKeepsakes } from './gear-keepsakes.helpers.js';
 import { createHarness } from './helpers/fake-ctx.js';
+import { HAND } from './helpers/hand-over.js';
 import { core, stocked } from './fixtures.js';
 
 const available = await hostAvailable();
@@ -30,7 +31,7 @@ async function world(t, { gear = true } = {}) {
     const built = validatePack(raw);
     assert.equal(built.ok, true, JSON.stringify(built.errors));
     const host = await createHost({
-        modules: [ACTORS],
+        modules: [ACTORS, HAND],
         settings: { features: gear ? { 'story-block.gear': true, 'story-block.rpg': true } : { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
             packs: [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], selected: { [raw.kind]: raw.id } },
     });
@@ -97,7 +98,7 @@ test('putting something else in a bound piece\'s slot does not put the piece awa
     await joined(host);
     await host.send('A spear.', reply('+ item Rusty Spear | kind: weapon'));
     const spear = row(host, 'Rusty Spear');
-    assert.equal((await host.sdk.command('inventory.transfer', { stack: spear.stack, to: 'ac_mara0001' })).ok, true, 'an unbound piece moves as ever');
+    assert.equal((await host.sdk.command('zz.hand', { stack: spear.stack, to: 'ac_mara0001' })).ok, true, 'an unbound piece moves as ever');
     await refusedWith(host, 'item.equip', { stack: spear.stack, owner: 'ac_mara0001', slot: 'weapon' });
     assert.equal(row(host, 'Cane Sword').equipped, 'weapon');
 });

@@ -1,4 +1,4 @@
-// Builds the item sheet body: tile, rarity and kind chips, details, and the Wear on / Take off / Give to / Carry as bag / Put down / Take back / Use on / Drop actions.
+// Builds the item sheet body: tile, rarity and kind chips, details, and the Wear on / Take off / Carry as bag / Put down / Take back / Use on / Drop actions.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
 import { itemTile, memberName, KIND_LABEL } from './item-grid.js';
@@ -66,7 +66,6 @@ export function itemSheet(item, ctx = {}) {
   const body = (type, id) => {
     const owner = ownerOf(id, ctx.pcId);
     if (type === 'item.equip') return { stack: item.stack, owner, transfer: true };
-    if (type === 'inventory.transfer') return { stack: item.stack, to: owner };
     if (type === 'inventory.bag') return { owner, stack: item.stack };
     return { stack: item.stack, member: id };
   };
@@ -82,17 +81,19 @@ export function itemSheet(item, ctx = {}) {
   };
   const gear = item.kind === 'gear';
   const actions = [];
+  // The reader hands nothing to a companion from here (their things are NPC State keepsakes); what one holds can come back.
+  const takeBack = tone => button({ label: 'Take back', tone, onClick: () => send('inventory.transfer', { stack: item.stack, to: 'party' }) });
+  const theirs = !item.bound && Boolean(item.wornBy) && ownerOf(item.wornBy, ctx.pcId) !== 'party';
   // A carried bag is put down (inventory.bag with no stack: a companion's goes back to the party's bag); a gear piece worn in a slot is taken off.
   if (item.isBag && item.wornBy) {
     actions.push(button({ label: 'Put down', tone: 'primary', onClick: () => send('inventory.bag', { owner: ownerOf(item.wornBy, ctx.pcId), stack: null }) }));
-    if (gear) actions.push(button({ label: 'Give to…', onClick: () => pick('Give to', 'inventory.transfer') }));
+    if (gear && theirs && !item.gone) actions.push(takeBack());
   } else if (item.gone && !item.bound) {
     // Someone who left still holds it: back to the party's bag (a bound piece stays theirs).
-    actions.push(button({ label: 'Take back', tone: 'primary', onClick: () => send('inventory.transfer', { stack: item.stack, to: 'party' }) }));
-    if (gear) actions.push(button({ label: 'Give to…', onClick: () => pick('Give to', 'inventory.transfer') }));
+    actions.push(takeBack('primary'));
   } else if (gear && item.wornBy) {
     actions.push(button({ label: 'Take off', tone: 'primary', onClick: () => send('inventory.unequip', { stack: item.stack }) }));
-    actions.push(button({ label: 'Give to…', onClick: () => pick('Give to', 'inventory.transfer') }));
+    if (theirs) actions.push(takeBack());
   } else if (gear) {
     actions.push(button({ label: 'Wear on…', tone: 'primary', onClick: () => pick('Wear on', 'item.equip') }));
   }

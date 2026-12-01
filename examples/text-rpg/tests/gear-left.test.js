@@ -38,7 +38,7 @@ async function torkaLoaded(host) {
     const torka = idOf(host, 'Torka');
     await ok(host, 'inventory.carry', { stack: stackOf(host, 'Leather Satchel'), carry: 12 });
     await ok(host, 'inventory.bag', { owner: torka, stack: stackOf(host, 'Leather Satchel') });
-    await ok(host, 'inventory.transfer', { stack: stackOf(host, 'Anvil'), to: torka });
+    await ok(host, 'zz.hand', { stack: stackOf(host, 'Anvil'), to: torka });
     return torka;
 }
 

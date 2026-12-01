@@ -17,6 +17,7 @@ import { pack } from '../../packs/helpers/fixtures.js';
 import { writeKeepsakes } from './gear-keepsakes.helpers.js';
 import { character, sheetDomain } from '../rpg/helpers.js';
 import { seedCrypto } from '../../suite/qa/helpers/seeded.js';
+import { HAND } from './helpers/hand-over.js';
 
 const available = await hostAvailable();
 const skip = available.ok ? false : available.reason;
@@ -121,7 +122,7 @@ async function joinWorld(t, { list = [person({ gear: ['Cane Sword', 'Oak Buckler
     const built = validatePack(raw);
     assert.equal(built.ok, true, JSON.stringify(built.errors));
     const host = await createHost({
-        modules: actors === 'other' ? [{ id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_wessel01', name: 'Wessel' }] } }] : actors ? [ACTORS] : [],
+        modules: actors === 'other' ? [{ id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_wessel01', name: 'Wessel' }] } }] : actors ? [ACTORS, HAND] : [],
         settings: { features: { 'story-block.gear': true, 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
             packs: [{ id: built.pack.id, version: built.pack.version, enabled, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], ...(enabled ? { selected: { [raw.kind]: raw.id } } : {}) },
     });
@@ -166,7 +167,7 @@ test('R3: a taken slot does not fail the join: the piece is carried, not worn, a
     const host = await joinWorld(t);
     await host.send('An old blade.', reply('+ item Old Blade | kind: weapon | equipped: weapon'));
     const blade = rows(host).find(row => row.name === 'Old Blade');
-    assert.equal((await host.sdk.command('inventory.transfer', { stack: blade.stack, to: 'ac_mara0001' })).ok, true);
+    assert.equal((await host.sdk.command('zz.hand', { stack: blade.stack, to: 'ac_mara0001' })).ok, true);
     assert.equal((await host.sdk.command('item.equip', { stack: blade.stack, owner: 'ac_mara0001', slot: 'weapon' })).ok, true);
     await host.send('Mara walks in.', reply('+ party Mara'));
     assert.equal(joined(host)?.summary.startsWith('Mara joined the party.'), true, 'the join stands');

@@ -113,7 +113,7 @@ test('split keeps the condition; stacks in different condition never merge or pi
     delete two.domains.inventory.stacks.it_rope0002.cond;
     const g = createHarness([module], { state: two });
     assert.equal(g.run('inventory.merge', { stack: 'it_rope0001', into: 'it_rope0002' }).code, 'REFUSED');
-    const moved = g.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 1 });
+    const moved = g.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 1 }, { cause: 'system' });
     assert.equal(moved.ok, true, moved.message);
     const lots = Object.values(g.state.domains.inventory.stacks).filter(s => s.def === 'story/rope' && s.owner === 'ac_ren00001');
     assert.deepEqual(lots.map(s => [s.qty, condOf(s, g.state.domains.inventory)]).sort(), [[1, 100], [1, 40]]);

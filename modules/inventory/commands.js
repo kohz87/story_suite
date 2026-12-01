@@ -304,6 +304,8 @@ export function createInventoryCommands(env) {
             if (payload.to === undefined || payload.to === null) ctx.fail('INVALID', 'Say who should get it.');
             const to = receiverArg(ctx, payload.to);
             const from = stack.owner;
+            // The reader hands nothing to a party member any more: a person's things are their keepsakes (`inventory.give`).
+            if (to !== 'party' && ctx.cause === 'ui' && !ctx.caller) ctx.fail('REFUSED', 'Give it to them as a keepsake instead.');
             if (to === from) ctx.fail('REFUSED', `${def.name} is already with ${ownerSaid(ctx, to)}.`);
             const qty = count(ctx, payload.qty, stack.qty);
             if (qty > stack.qty) ctx.fail('NOT_ENOUGH', shortOf(def.name, stack.qty));

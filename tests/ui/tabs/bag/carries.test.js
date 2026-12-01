@@ -141,7 +141,7 @@ test('a carried bag: Put down frees it (inventory.bag with no stack); Carries sh
   installFakeDom();
   const ctx = { ...makeCtx(), pcId: 'astra', rpg: true };
   const el = itemSheet(find('Quiver bag'), ctx);
-  assert.deepEqual(el.querySelectorAll('.brow .btn2').map(b => b.textContent), ['Put down', 'Give to…', 'Carry as bag…', 'Drop']);
+  assert.deepEqual(el.querySelectorAll('.brow .btn2').map(b => b.textContent), ['Put down', 'Take back', 'Carry as bag…', 'Drop']);
   assert.match(el.querySelector('.kv').textContent, /Carries\+5 load/);
   el.querySelector('.btn2.pri').click();
   await flush();
