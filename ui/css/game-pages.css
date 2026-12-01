@@ -74,7 +74,6 @@
 .gframe .pill2.g { color: var(--g-good); border-color: var(--g-good); }
 .gframe .garcs, .gframe .goff { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .gframe .garc { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--g-box); border: 1px solid var(--g-boxline); border-left: 3px solid var(--g-accent); border-radius: 11px; padding: 9px 12px; font-size: 13.5px; }
-.gframe .garc.over { border-left-color: var(--g-out); }
 .gframe .garc b, .gframe .gaway b { display: block; font-size: 14px; font-weight: 800; }
 .gframe .garc small, .gframe .gaway small { display: block; color: var(--g-muted); font-size: 12px; }
 .gframe .garc-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -104,7 +103,6 @@
 .gframe .gnumbers-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; }
 .gframe .gnumbers-line small { flex: 1 1 200px; color: var(--g-muted); font-size: 12.5px; }
 .gframe .gfieldset { padding: 4px 0 0 10px; }
-.gframe .gline.skip { opacity: 0.75; }
 .gframe .gcheck { align-items: center; }
 .gframe .gband { flex: none; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 7px; border: 1px solid var(--g-fieldline); color: var(--g-soft); white-space: nowrap; }
 .gframe .band-good .gband, .gframe .band-great .gband { color: var(--g-good); border-color: var(--g-good); }

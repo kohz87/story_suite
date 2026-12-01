@@ -2,7 +2,10 @@
 // without them the page shows the difficulty words the built-in checks use (fixed) and the social cap, the numbers this build has.
 import { gameRows } from './game-rows.js';
 
-const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+// Small counts in words, as the mock writes them.
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const harder = n => `${WORDS[n] ?? n} step${n === 1 ? '' : 's'} harder`;
+const wounds = n => (n === 1 ? 'a wound step' : `${WORDS[n] ?? n} wound steps`);
 const signed = n => `${n < 0 ? '' : '+'}${n}`;
 // The checks module's own defaults, for Reset all to default.
 const DEFAULTS = {
@@ -16,7 +19,7 @@ const GROUPS = [
   { id: 'gear', label: 'Gear bonus by rarity', keys: [['gearCommon', 'common'], ['gearUncommon', 'uncommon'], ['gearRare', 'rare'], ['gearEpic', 'epic'], ['gearLegendary', 'legendary']], say: (word, n) => `${word} ${signed(n)}` },
   { id: 'practice', label: 'Practice per result', keys: [['practiceTrivial', 'trivial'], ['practiceFailure', 'failure'], ['practiceSuccess', 'success'], ['practiceHardSuccess', 'hard success']], say: (word, n) => `${word} ${n}` },
   { id: 'weight', label: 'Practice weight by rank', keys: [['weightNovice', 'Novice'], ['weightApprentice', 'Apprentice'], ['weightAdept', 'Adept'], ['weightExpert', 'Expert'], ['weightMaster', 'Master'], ['weightGrandmaster', 'Grandmaster']], say: (_word, n) => String(n), tail: '%' },
-  { id: 'strain', label: 'Strain and wounds', keys: [['strainSpentSteps', 'steps harder when Spent'], ['strainBadWounds', 'wound steps on a bad result']], say: (word, n) => (word === 'steps harder when Spent' ? `Spent: ${count(n, 'step')} harder` : `a bad result costs ${count(n, 'wound step')}`) },
+  { id: 'strain', label: 'Strain and wounds', keys: [['strainSpentSteps', 'steps harder when Spent'], ['strainBadWounds', 'wound steps on a bad result']], say: (word, n) => (word === 'steps harder when Spent' ? `Spent: ${harder(n)}` : `a bad result costs ${wounds(n)}`) },
 ];
 // The words the built-in checks read today (they are fixed in the code).
 const BUILT_IN_WORDS = 'trivial 5 · easy 10 · normal 15 · hard 20 · very hard 25 · near impossible 30';

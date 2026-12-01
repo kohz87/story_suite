@@ -37,24 +37,17 @@ describe('selectStory', () => {
 
   it('hides what a roll was and caused while the plan is hidden', () => {
     const { pulse } = selectStory(recorded());
-    assert.deepEqual(pulse.latest, { roll: 14, kind: null, cause: null });
-    assert.deepEqual(pulse.recent[0], { skipped: false, at: 8, roll: '9', kind: 'Rolled', text: '', effect: null });
-    assert.deepEqual(pulse.recent[1], { skipped: true, at: 7, roll: null, kind: 'Skipped', text: 'resting', effect: null });
+    assert.deepEqual(pulse.recent[0], { skipped: false, at: 8, kind: 'Rolled', text: '', effect: null });
+    assert.deepEqual(pulse.recent[1], { skipped: true, at: 7, kind: 'Skipped', text: 'resting', effect: null });
   });
 
-  it('shows the roll, its kind and its effect with the plan', () => {
+  it('shows its kind and its effect with the plan', () => {
     const { pulse } = selectStory(recorded(), { planShown: true });
-    assert.deepEqual(pulse.latest, { roll: 14, kind: 'Rumour', cause: 'rumour recorded' });
-    assert.deepEqual(pulse.recent[0], { skipped: false, at: 8, roll: '9', kind: 'Calm', text: 'nothing happened', effect: null });
-  });
-
-  it('reports a quiet scene with no latest roll', () => {
-    const { pulse } = selectStory(recorded({ 'pulse.view': { ...PULSE, quiet: true } }));
-    assert.deepEqual([pulse.quiet, pulse.latest], [true, null]);
+    assert.deepEqual(pulse.recent[0], { skipped: false, at: 8, kind: 'Calm', text: 'nothing happened', effect: null });
   });
 
   it('reads the pulse as off while pulse.view is absent', () => {
-    assert.deepEqual(selectStory(recorded({ 'pulse.view': null })).pulse, { mode: 'off', quiet: false, latest: null, recent: [] });
+    assert.deepEqual(selectStory(recorded({ 'pulse.view': null })).pulse, { mode: 'off', recent: [] });
   });
 
   it('reads the pinned definition (state, label, show) and says which fields Edit may change and whether Remove applies', () => {

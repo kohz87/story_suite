@@ -82,3 +82,10 @@ test('the Pulse page lays out its boxes and the wording line', () => {
   for (const card of ['world-pulse', 'recent-pulses', 'checks', 'check-numbers', 'recent-checks']) assert.ok(page.querySelector(`[data-card="${card}"]`), card);
   assert.match(page.textContent, /Prompts and card › Checks/);
 });
+
+test('the Strain and wounds line is worded as the mock writes it', async () => {
+  const { checkNumbers } = await import('../../../ui/select/game-numbers.js');
+  const strain = values => checkNumbers({ dcEasy: 10, ...values }, null).groups.find(g => g.id === 'strain').summary;
+  assert.equal(strain({ strainSpentSteps: 2, strainBadWounds: 1 }), 'Spent: two steps harder · a bad result costs a wound step');
+  assert.equal(strain({ strainSpentSteps: 1, strainBadWounds: 3 }), 'Spent: one step harder · a bad result costs three wound steps');
+});

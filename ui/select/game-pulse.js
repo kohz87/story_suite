@@ -34,7 +34,7 @@ export function selectGamePulse(read, ctx = {}) {
   const pulse = selectStory(read, { planShown: shown }).pulse;
   return {
     shown,
-    pulse: { mode: pulse.mode, quiet: pulse.quiet },
+    pulse: { mode: pulse.mode },
     pulseRows: gameRows(ctx.answers, PULSE),
     recentPulses: pulse.recent.slice(0, RECENT_SHOWN),
     checkRows: checkSettings(ctx.answers, ctx.checkValues),

@@ -1,7 +1,8 @@
 // Builds the Calendar page's two boxed lists: Coming up (dated lines after today) and one day's record (its own lines, or a plain "nothing yet").
 import { h } from '../../kit/dom.js';
 
-const row = (text, side) => h('div', { class: 'gline' }, h('span', null, text), h('span', { class: 'gside-note' }, side ?? ''));
+// A line with nothing for its right-hand side (the journal keeps no clock times) draws no empty column.
+const row = (text, side) => h('div', { class: 'gline' }, h('span', null, text), side ? h('span', { class: 'gside-note' }, side) : null);
 
 /** Builds the Coming up box from rows ({ date, text }); an empty list says so. */
 export function comingUpList(rows = []) {

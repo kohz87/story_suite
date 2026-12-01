@@ -21,11 +21,9 @@ test('a day\'s News row reads the story\'s own words, not "Heard of World: …"'
 test('a pulse row says its kind once: the line after the kind, its strength after a dot', () => {
   const read = name => (name === 'pulse.view' ? {
     mode: 'lively', quiet: false, card: true,
-    now: { at: 9, die: '14', skipped: false, label: 'Mundane interruption', text: 'mundane interruption (noticed): the narrator invents it', effect: '' },
-    recent: [{ at: 8, die: '9', skipped: false, label: 'Rumour', text: 'A carter talks.', effect: '' }],
+    recent: [{ at: 9, die: '14', skipped: false, label: 'Mundane interruption', text: 'mundane interruption (noticed): the narrator invents it', effect: '' }, { at: 8, die: '9', skipped: false, label: 'Rumour', text: 'A carter talks.', effect: '' }],
   } : null);
   const { pulse } = selectStory(read, { planShown: true });
-  assert.equal(pulse.latest.kind, 'Mundane interruption');
-  assert.equal(pulse.latest.cause, 'the narrator invents it · noticed');
-  assert.equal(pulse.recent[0].text, 'A carter talks.', 'a line that does not repeat the kind is as it was');
+  assert.deepEqual([pulse.recent[0].kind, pulse.recent[0].text], ['Mundane interruption', 'the narrator invents it · noticed']);
+  assert.equal(pulse.recent[1].text, 'A carter talks.', 'a line that does not repeat the kind is as it was');
 });

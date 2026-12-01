@@ -1,12 +1,12 @@
 // Builds the `story` fixture (plan switch, pulse, trackers) from the shared moment.
 
 const RECENT = [
-  [false, '14', 'Rumour', 'A carter talks about men in grey at the Auvoth bridge.', 'rumour recorded'],
-  [false, '9', 'Calm', 'nothing happened', null],
-  [true, null, 'Skipped', 'quiet scene', null],
-  [true, null, 'Skipped', 'resting', null],
-  [false, '17', 'Arrival', 'Riders reach the coast road.', 'arrival set'],
-].map(([skipped, roll, kind, text, effect]) => ({ skipped, roll, kind, text, effect }));
+  [false, 'Rumour', 'A carter talks about men in grey at the Auvoth bridge.', 'rumour recorded'],
+  [false, 'Calm', 'nothing happened', null],
+  [true, 'Skipped', 'quiet scene', null],
+  [true, 'Skipped', 'resting', null],
+  [false, 'Arrival', 'Riders reach the coast road.', 'arrival set'],
+].map(([skipped, kind, text, effect]) => ({ skipped, kind, text, effect }));
 const TEMPLATES = [
   { id: 'quest-log', name: 'Quest log', about: 'A list of quests the story adds to.' },
   { id: 'reputation', name: 'Reputation by place', about: 'A number for each faction or town, drawn as bars.' },
@@ -36,7 +36,7 @@ export function buildStory(opts = {}) {
   if (opts.empty) {
     return {
       plan: { shown, off: false },
-      pulse: { mode: 'lively', quiet: false, latest: null, recent: [] },
+      pulse: { mode: 'lively', recent: [] },
       trackers: [], trackersHidden: 0, trackerTemplates: TEMPLATES,
     };
   }
@@ -44,9 +44,7 @@ export function buildStory(opts = {}) {
     plan: { shown, off: false },
     pulse: {
       mode: 'lively',
-      quiet: Boolean(opts.quiet),
-      // What a roll was and caused is plan-gated; the skip reasons are not spoilers.
-      latest: opts.quiet ? null : { roll: 14, kind: shown ? 'Rumour' : null, cause: shown ? 'A carter at the guild talks about men in grey at the Auvoth bridge. It became the news “Bandit tolls on the Auvoth road”.' : null },
+      // What a pulse was and caused is plan-gated; the skip reasons are not spoilers.
       recent: RECENT.map(r => ({ ...r, kind: shown || r.skipped ? r.kind : 'Rolled', text: shown || r.skipped ? r.text : '', effect: shown ? r.effect : null })),
     },
     trackers: TRACKERS.map(t => ({ ...t, fields: t.fields.map(f => ({ ...f })) })),

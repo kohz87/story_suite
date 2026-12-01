@@ -1,14 +1,9 @@
 /* Styles for the cast map (the dossier's Map view) and the pieces other windows draw with it; tokens, plus the mock's fixed disc and legend colours. */
-.people-tab{--pk-disc:#3a3c52}
-[data-scheme="light"] .people-tab{--pk-disc:#4a4d68}
-.people-tab .card{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .psrch{width:100%;min-height:44px;font:600 14px var(--su-font);color:var(--su-text);background:var(--su-tint);border:1px solid var(--su-line2);border-radius:12px;padding:8px 12px;outline:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font:700 12px var(--su-font);color:var(--su-muted)}
 .legend i{display:inline-block;width:10px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .legend .f0 i{background:#5aa0ff}.legend .f1 i{background:#ff7aa8}.legend .f2 i{background:#c08aff}.legend .f3 i{background:#f0b84a}
-.people-body{display:flex;flex-direction:column;gap:12px}
 .secl2{font:800 12px var(--su-font);letter-spacing:.12em;text-transform:uppercase;color:var(--su-muted);margin:4px 0 -2px}
-.people-tab .fine{margin:0;font:400 12px/1.5 var(--su-font);color:var(--su-muted)}
 /* Map */
 .castmap{display:flex;flex-direction:column;gap:12px}
 .mapctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -28,7 +23,7 @@
 .cmw .hm{position:absolute;right:-3px;top:-2px;width:13px;height:13px;border-radius:50%;border:2px solid var(--su-panel2)}
 .cmw .hm.here{background:var(--su-ok)}
 [data-scheme="light"] .cmw .hm.here{background:#0b6e49}
-.people-tab .ring-arc.f0,.dossier .ring-arc.f0{stroke:#5aa0ff}.people-tab .ring-arc.f3,.dossier .ring-arc.f3{stroke:#f0b84a}
+.dossier .ring-arc.f0{stroke:#5aa0ff}.dossier .ring-arc.f3{stroke:#f0b84a}
 .dossier .ring-tick{stroke:var(--su-muted)}
 .cmw .hm.away{background:var(--su-panel2);box-shadow:inset 0 0 0 2px var(--su-muted)}
 .cmw[aria-pressed="true"] .cm{box-shadow:0 0 0 3px var(--su-accent)}

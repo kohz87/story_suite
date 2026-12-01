@@ -17,7 +17,6 @@ export function buildPulsePage(vm = {}, ctx = {}) {
     h('div', { class: 'gcols' },
       h('div', { class: 'gcol' },
         sectionLabel('World pulse'), buildWorldPulse(vm.pulseRows ?? [], ctx),
-        vm.pulse?.quiet ? h('p', { class: 'ghint', role: 'status' }, 'Quiet scene: no pulse until the scene changes.') : null,
         sectionLabel('Recent pulses'), buildRecentPulses(vm.recentPulses ?? [], { shown: vm.shown === true })),
       h('div', { class: 'gcol' },
         sectionLabel('Checks'), buildChecksCard(vm.checkRows ?? [], ctx),

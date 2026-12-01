@@ -4,7 +4,6 @@ import { commands } from '../commands.js';
 import { ARC_TAIL_BUDGET, FEATURE, arcQuery, arcTail, initialArc, validateArc } from '../domain.js';
 import { ARC_NEEDS_STORY_BLOCK, NEEDS_TEXT } from '../controller.js';
 import { DEFAULTS, SCHEMA, promptSection } from '../settings.js';
-import { ARC_WIDGET, arcWidget } from '../widget.js';
 import { createLoreDigestPart, WORLD_EVENTS_FEATURE } from '../lore-digest/part.js';
 import { judgeAfterReceive, judgeBeforeGenerate, rollHook } from '../judge/world-hooks.js';
 import { arcsQuery } from '../domain-parts/list-query.js';
@@ -55,6 +54,6 @@ export const part = {
     context: { static: () => '', tail, budget: ARC_TAIL_BUDGET },
     hooks: { ...lore.hooks, beforeGenerate, afterReceive },
     settings: { defaults: { ...DEFAULTS }, schema: { ...SCHEMA }, section, reads: { worldTempo: 'chronicle.tempo', worldJudge: 'chronicle.judge' } },
-    widgets: { [ARC_WIDGET]: arcWidget },
+    widgets: {},
     tabs: [],
 };

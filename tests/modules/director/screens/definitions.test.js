@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CSS_LIMIT, resolveData, validateScreen, liveScreens } from './helpers/runtime.js';
 import { headState, makeQueries, makeRunner } from './helpers/fixtures.js';
-import { DIRECTOR_ID, QUESTS_ID, STATUS_CARD_ID, createScreensPart, part, screens } from '../../../../modules/director/screens/index.js';
+import { QUESTS_ID, STATUS_CARD_ID, createScreensPart, part, screens } from '../../../../modules/director/screens/index.js';
 import { worldScreen } from '../../../../modules/world/world/screen.js';
 import { mapScreen } from '../../../../modules/atlas/atlas/screen.js';
 
@@ -13,7 +13,7 @@ const byId = Object.fromEntries(screens.map(screen => [screen.id, screen]));
 const utf8 = new TextEncoder();
 
 test('the part exports the four screens and the view queries, nothing else of its own', () => {
-    assert.deepEqual(part.screens.map(screen => screen.id), [QUESTS_ID, DIRECTOR_ID, STATUS_CARD_ID]);
+    assert.deepEqual(part.screens.map(screen => screen.id), [QUESTS_ID, STATUS_CARD_ID]);
     assert.deepEqual(Object.keys(part.queries).sort(), ['director.behind', 'director.goal', 'director.next', 'director.plan', 'director.problems', 'director.status', 'director.threads.on', 'pulse.quiet', 'pulse.view', 'quest.board']);
     assert.deepEqual([part.domains, part.commands, part.kinds, part.hooks, part.tabs], [{}, {}, {}, {}, []]);
     assert.equal(part.context, undefined, 'no prompt text: the static prompt is unchanged');
@@ -28,7 +28,6 @@ test('every screen passes validateScreen', () => {
 
 test('each screen mounts where it is meant to', () => {
     assert.deepEqual(byId[QUESTS_ID].mounts, ['tab', 'screen']);
-    assert.deepEqual(byId[DIRECTOR_ID].mounts, ['screen'], 'the game view only: never a tab in the Story panel');
     assert.deepEqual(byId[STATUS_CARD_ID].mounts, ['card']);
     for (const screen of screens) {
         assert.ok(screen.id.startsWith('story-director/'), screen.id);
@@ -42,20 +41,18 @@ test('the screens register in Story Block\'s screen registry and list by mount',
     registry.addModule('story-director', part.screens);
     assert.deepEqual(registry.problems(), []);
     // Story Block sorts the navigation by screen `order` (SB #75): an id ending in /quests takes the
-    // usual quests place (20); the Director screen gives no order, so it comes after the usual ones.
-    assert.deepEqual(registry.list('tab').map(entry => entry.id), [QUESTS_ID], 'the Story panel\'s strip has no Director');
-    assert.ok(registry.list('screen').some(entry => entry.id === DIRECTOR_ID), 'the game view has it');
+    // usual quests place (20).
+    assert.deepEqual(registry.list('tab').map(entry => entry.id), [QUESTS_ID], 'only Quests has a tab');
     assert.deepEqual(registry.list('card').map(entry => entry.id), [STATUS_CARD_ID]);
     assert.deepEqual(registry.list('hud'), [], 'no HUD strip: the time and place are in the Status fold');
     assert.deepEqual(registry.list('dialog'), []);
 });
 
-test('Quests, World and Map say `bar: true` (in the bar by default); the Director is in the game view bar too (no tab), the card is not', () => {
+test('Quests, World and Map say `bar: true` (in the bar by default); the card does not', () => {
     for (const screen of [byId[QUESTS_ID], worldScreen, mapScreen]) {
         assert.equal(screen.bar, true, screen.id);
         assert.deepEqual(validateScreen(screen, { id: screen.id }), [], screen.id);
     }
-    assert.equal(byId[DIRECTOR_ID].bar, true);
     assert.equal(byId[STATUS_CARD_ID].bar, undefined);
     // A Story Block that knows the key (2.12.0) reads it back from the registry; an older one ignores it and the screens still register.
     const registry = liveScreens({ reader: () => ({}), saveReader() {} });
@@ -63,7 +60,6 @@ test('Quests, World and Map say `bar: true` (in the bar by default); the Directo
     assert.deepEqual(registry.problems(), []);
     if (typeof registry.declaredBar === 'function') {
         assert.deepEqual([QUESTS_ID, worldScreen.id, mapScreen.id].map(id => registry.declaredBar(id)), [true, true, true]);
-        assert.equal(registry.declaredBar(DIRECTOR_ID), true);
     }
 });
 
@@ -82,9 +78,6 @@ test('every data binding names a query the module (or a module it reads) answers
 test('the bindings use the Director\'s queries: time, threads by kind and status, progress of the goal', () => {
     assert.equal(byId[STATUS_CARD_ID].data.progress, undefined);
     assert.equal(byId[STATUS_CARD_ID].data.time.query, 'director.time');
-    const director = byId[DIRECTOR_ID].data;
-    // The Director draws the arc, the plan cards and the Ripples card only: no Quests list, no World list, no clock line (no time, no thread kinds).
-    assert.deepEqual(director, { arc: { query: 'director.arc' }, plan: { query: 'director.plan' }, ripples: { query: 'ripples.sway' }, pulse: { query: 'pulse.view' } });
     const { time } = byId[STATUS_CARD_ID].data;
     // The reply's card shows no next beat (a spoiler); it adds the map coordinates and the weather.
     assert.equal(byId[STATUS_CARD_ID].data.next, undefined);

@@ -7,7 +7,6 @@ import { BLOCK_STARTERS } from '../../modules/data-modules/block-starters.js';
 const MODES = ['off', 'quiet', 'lively'];
 const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 const text = value => (typeof value === 'string' ? value.trim() : '');
-const number = value => (Number.isFinite(value) ? value : 0);
 
 // A pulse line begins with its own kind ("mundane interruption (noticed): the narrator invents it") that the row's title already says:
 // shown once, "the narrator invents it · noticed".
@@ -20,21 +19,15 @@ function afterKind(kind, line) {
 }
 
 function pulseOf(view, shown) {
-  if (!view || typeof view !== 'object') return { mode: 'off', quiet: false, latest: null, recent: [] };
-  const now = view.now && typeof view.now === 'object' ? view.now : null;
-  const quiet = view.quiet === true;
-  const roll = now && !now.skipped && Number.isFinite(Number(now.die)) ? Number(now.die) : null;
+  if (!view || typeof view !== 'object') return { mode: 'off', recent: [] };
   return {
     mode: MODES.includes(view.mode) ? view.mode : 'lively',
-    quiet,
-    latest: now && !quiet ? { roll, kind: shown ? text(now.label) || null : null, cause: shown ? text(now.effect) || afterKind(now.label, now.text) || null : null } : null,
     recent: list(view.recent).map(row => {
       const skipped = row.skipped === true;
       const open = shown || skipped;
       return {
         skipped,
         at: Number.isInteger(row.at) && row.at >= 0 ? row.at : null,
-        roll: skipped || row.die === undefined || row.die === null ? null : String(row.die),
         kind: open ? text(row.label) : 'Rolled',
         text: open ? afterKind(row.label, row.text) : '',
         effect: shown ? text(row.effect) || null : null,

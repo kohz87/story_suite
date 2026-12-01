@@ -6,7 +6,7 @@ import { buildStory } from '../../../ui/fixtures/story.js';
 
 describe('STORY_SHAPE', () => {
   it('accepts every fixture variant, plan shown or hidden', () => {
-    const variants = [{}, { planShown: true }, { quiet: true }, { quiet: true, planShown: true }, { empty: true }, { empty: true, planShown: true }];
+    const variants = [{}, { planShown: true }, { empty: true }, { empty: true, planShown: true }];
     for (const opts of variants) {
       assert.deepEqual(checkShape(buildStory(opts), STORY_SHAPE), [], JSON.stringify(opts));
     }

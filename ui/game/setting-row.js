@@ -8,7 +8,8 @@ const pairsOf = row => (Array.isArray(row.choices) ? row.choices : (row.options 
 
 /** Builds the row; the label and hint sit on the left, the control on the right (a text box sits under its label). */
 export function buildSettingRow(row = {}, ctx = {}) {
-  const set = value => ctx.setSetting?.(row.key, value);
+  // (the row remembers what was just written: a Reset pressed before the held redraw must still see the change)
+  const set = value => { row.value = value; return ctx.setSetting?.(row.key, value); };
   const name = row.label ?? row.key;
   const label = row.bare ? null : h('span', { class: 'grow-label' }, h('b', null, name), row.hint ? h('small', null, row.hint) : null);
   let control;

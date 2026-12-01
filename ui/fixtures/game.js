@@ -19,11 +19,12 @@ const PEOPLE = {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
   .map((name, i) => ({ name, length: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][i], firstWeekday: i === 9 ? 3 : (i * 3) % 7 }));
-const event = (day, date, text, month = 9) => ({ month, day, date, text });
+const event = (day, date, text, month = 9) => ({ year: 611, month, day, date, text });
 const CALENDAR = {
   months: MONTHS, weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], year: 611, era: 'CY', today: { month: 9, day: 1 },
   events: [event(2, '2 Oct', 'Escort leaves for Kingfisher Post'), event(12, '12 Oct', 'Healer looks at Bernd’s rib'), event(20, '20 Oct', 'Muster closes'), event(31, '31 Oct', 'Ys and Sai’s hatch day (3)')],
-  records: { '9-1': [{ time: '11:40', text: 'Registered at the Guild: three F-rank tags' }, { time: '16:20', text: 'Passed Bernd’s yard test' }, { time: '18:05', text: 'Took the Kingfisher escort contract' }] },
+  // (the journal keeps no clock times, so a record's lines have none)
+  records: { '9-1': [{ time: '', text: 'Registered at the Guild: three F-rank tags' }, { time: '', text: 'Passed Bernd’s yard test' }, { time: '', text: 'Took the Kingfisher escort contract' }] },
   now: { year: 611, month: 10, day: 1, minutes: 18 * 60 + 10 },
 };
 
@@ -53,20 +54,20 @@ function story(shown) {
       beats: ['Bramwick waves a famous company through the gate with a nod', 'They take the Split-Creek contract out from under you', 'Their captain offers Sai a place, and she is tempted', 'Something on the Kingfisher road forces the two companies to work together', 'Rivals, allies, or a debt owed'],
       people: ['Clover', 'Bramwick', 'Sai', 'a new captain'], threads: ['the Kingfisher road', 'the overdue trappers'], text: 'ARC: A rival at the Muster — a seasoned company signs up\nBEAT: Bramwick waves them through',
     } : { tag: 'new · from your note' },
-    arcs: [arc('arc_a', 'The Thinning', 2, 5, 'the escort meets what killed the mules'), arc('arc_b', 'The third shell', 1, 4, 'waiting for a lead in Bluewatch', false), arc('arc_c', 'Hollin’s Reach witch-hunt', 3, 3, '', false)],
+    arcs: [arc('arc_a', 'The Thinning', 2, 5, 'the escort meets what killed the mules'), arc('arc_b', 'The third shell', 1, 4, '', false), arc('arc_c', 'Hollin’s Reach witch-hunt', 3, 3, '', false)],
     threads: gate([{ title: 'Something heavier than wolves on the Kingfisher road', status: 'open' }, { title: 'Glassdock trappers six days overdue', status: 'open' }, { title: 'The village whispers witchery about the girls', status: 'open' }]),
     offscreen: gate([{ name: 'Bernd', doing: 'nursing his rib; telling the Watch about the three newcomers', distance: 0 }, { name: 'Clover Inkwell', doing: 'filing the day’s registrations at the Guild desk', distance: 0 }, { name: 'The Reach', doing: 'broods out of season pushing toward the north road', distance: 3 }]),
     settings: STEER,
   };
 }
 
-const pulseRow = (text, at, skipped = false) => ({ text, kind: 'Event', at, roll: null, skipped, effect: null });
+const pulseRow = (text, at, skipped = false) => ({ text, kind: 'Event', at, skipped, effect: null });
 const check = (who, what, working, band, tone) => ({ who, what, working, band, tone });
 const group = (id, label, summary, rows) => ({ id, label, summary, rows });
 const number = (key, label, value) => row(`game.checks.${key}`, label, 'num', value);
 const PULSE = {
   shown: true,
-  pulse: { mode: 'quiet', quiet: false },
+  pulse: { mode: 'quiet' },
   pulseRows: [
     row('director.pulse', 'World pulse', 'seg', 'Quiet', { choices: [['Off', 'Off'], ['Quiet', 'Quiet'], ['Lively', 'Lively']] }),
     row('director.pulseInvents', 'Pulse invents small events', 'sw', true, { hint: 'from the people and places around you' }),
@@ -87,7 +88,7 @@ const PULSE = {
       group('gear', 'Gear bonus by rarity', 'common +0 · uncommon +1 · rare +2 · epic +2 · legendary +3', [number('gearCommon', 'common', 0)]),
       group('practice', 'Practice per result', 'trivial 1 · failure 3 · success 5 · hard success 10', [number('practiceTrivial', 'trivial', 1)]),
       group('weight', 'Practice weight by rank', '100 · 100 · 80 · 60 · 40 · 20%', [number('weightNovice', 'Novice', 100)]),
-      group('strain', 'Strain and wounds', 'Spent: 2 steps harder · a bad result costs 1 wound step', [number('strainSpentSteps', 'steps harder when Spent', 2)]),
+      group('strain', 'Strain and wounds', 'Spent: two steps harder · a bad result costs a wound step', [number('strainSpentSteps', 'steps harder when Spent', 2)]),
     ],
   },
   recentChecks: [check('Rav', 'Archery', 'hard · 17 + 3', 'success', 'good'), check('Sai', 'Brawling', 'fair · 9 + 1', 'at a cost', 'cost'), check('Rav', 'Persuade Bernd', 'fair · 6 + 0', 'failure', 'bad'), check('Ys', 'Herbal lore', 'easy · 14 + 2', 'great', 'great')],

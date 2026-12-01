@@ -43,9 +43,17 @@ test('the sheet opens once: a redraw of the Trackers view does not reopen it', a
   const { doc, suite, press } = openPacks();
   press('Add from a template')[0].click();
   await flush();
-  for (const sheet of doc.body.querySelectorAll('.sh-ov')) sheet.remove();
-  suite.open('story');
+  const byLabel = label => doc.body.querySelectorAll('.sh-ov').filter(sheet => sheet.querySelector(`[aria-label="${label}"]`));
+  doc.body.querySelector('.sh-ov .trksheet .cancel').click();
   await flush();
-  assert.equal(Boolean(doc.body.querySelector('.sh-ov')), false);
+  assert.equal(doc.body.querySelector('.sh-ov [data-template]'), null, 'the template sheet closed');
+  // Edit then Cancel makes the trackers sheet draw its view again (its own refresh).
+  const view = doc.body.querySelector('[data-view="trackers"]');
+  view.querySelector('[data-act="edit"]').click();
+  doc.body.querySelector('.sh-ov .trksheet .cancel').click();
+  await flush();
+  assert.notEqual(doc.body.querySelector('[data-view="trackers"]'), view, 'the view was drawn again');
+  assert.equal(doc.body.querySelector('.sh-ov [data-template]'), null, 'and the template sheet did not come back');
+  assert.equal(byLabel('Add a tracker from a template').length, 0);
   suite.destroy();
 });

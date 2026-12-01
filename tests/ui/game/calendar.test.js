@@ -92,7 +92,7 @@ test('the calendar model comes from the journal and the clock, and is null witho
   };
   const model = calendarModel(journal, { parts: { year: 611, month: 1, day: 5, minutes: 600 } });
   assert.deepEqual(model.records['0-5'].map(l => l.text), ['Signed on', 'Took: The escort']);
-  assert.deepEqual(model.events, [{ month: 0, day: 9, date: 'Goldwane 9', text: 'Muster' }]);
+  assert.deepEqual(model.events, [{ year: 611, month: 0, day: 9, date: 'Goldwane 9', text: 'Muster' }]);
   assert.deepEqual(model.now, { year: 611, month: 1, day: 5, minutes: 600 });
   assert.equal(calendarModel({}, null), null);
 });
@@ -118,4 +118,52 @@ test('the Calendar page: month heading, grid, Coming up and today\'s record; ‹
 test('with no calendar the page says when it opens', () => {
   installFakeDom();
   assert.match(buildCalendarPage(null).textContent, /when the story has a date/);
+});
+
+const YEARS = {
+  calendar: { months: [{ name: 'October', length: 31, firstWeekday: 2, year: 611 }, { name: 'November', length: 30, firstWeekday: 5, year: 611 }, { name: 'December', length: 31, firstWeekday: 0, year: 611 }], weekdays: [], era: '', today: { month: 0, day: 1 } },
+  // (the Journal's days run newest first)
+  days: [
+    { month: 0, day: 1, date: 'October 1, 611', happened: ['611: Signed on'] },
+    { month: 0, day: 1, date: 'CY 610, October 1', happened: ['610: Left home'] },
+    { month: 1, day: 3, date: 'November 3, 610', happened: ['610: First snow'] },
+  ],
+  upcoming: [
+    { month: 1, day: 14, date: 'November 14, 612', name: 'Hatch day', group: 'later' },
+    { month: 1, day: 20, date: 'November 20, 611', name: 'Muster', group: 'later' },
+  ],
+};
+
+test('another year\'s record never stands in for this year\'s: records and marks are the shown year\'s', () => {
+  installFakeDom();
+  const model = calendarModel(YEARS, { parts: { year: 611, month: 1, day: 1, minutes: 0 } });
+  assert.deepEqual(model.records, { '0-1': [{ time: '', text: '611: Signed on' }] });
+  assert.deepEqual(model.events.map(e => e.year), [612, 611]);
+  const page = buildCalendarPage(model, { memo: {} });
+  assert.match(page.querySelector('[data-record="day"]').textContent, /611: Signed on/);
+  assert.equal(page.querySelector('[data-record="day"] .gside-note'), null, 'no empty time column');
+  page.querySelector('[data-step="1"]').click();
+  assert.deepEqual(page.querySelectorAll('.gcal-day.event').map(d => d.dataset.day), ['20'], 'next year\'s hatch day is not marked on this November');
+  assert.equal(page.querySelector('[data-list="coming-up"]').querySelectorAll('.gline').length, 2, 'Coming up still lists both');
+});
+
+test('the month arrows stop at the ends of the year shown', () => {
+  installFakeDom();
+  const memo = {};
+  const page = buildCalendarPage(calendarModel(YEARS, { parts: { year: 611, month: 1, day: 1, minutes: 0 } }), { memo });
+  const arrow = by => page.querySelector(`[data-step="${by}"]`);
+  assert.equal(arrow(-1).hasAttribute('disabled'), true);
+  arrow(1).click();
+  arrow(1).click();
+  assert.equal(page.querySelector('.gh').textContent, 'December 611');
+  assert.equal(arrow(1).hasAttribute('disabled'), true);
+  arrow(1).click();
+  assert.equal(memo.month, 2);
+});
+
+test('a coming date that names no year is next year\'s when it is behind today', () => {
+  const journal = { ...YEARS, calendar: { ...YEARS.calendar, today: { month: 1, day: 10 } }, days: [], upcoming: [
+    { month: 0, day: 4, date: 'October 4', name: 'a', group: 'later' }, { month: 2, day: 4, date: 'December 4', name: 'b', group: 'later' }, { month: 1, day: 2, date: 'November 2', name: 'c', group: 'late' },
+  ] };
+  assert.deepEqual(calendarModel(journal, { parts: { year: 611, month: 2, day: 10, minutes: 0 } }).events.map(e => e.year), [612, 611, 611]);
 });

@@ -22,17 +22,19 @@ export function buildCalendarPage(model = null, ctx = {}) {
   memo.view ??= 'month';
   const setDate = buildSetDate({ months, now: model.now, command: ctx.command, memo: (memo.set ??= {}) });
 
+  // The page holds one year (its weekday columns, records and marks are that year's), so the arrows stop at its ends.
+  const inYear = model.events.filter(e => (e.year ?? model.year) === model.year);
   function step(by) {
-    memo.month = (memo.month + by + months.length) % months.length;
+    memo.month = Math.max(0, Math.min(months.length - 1, memo.month + by));
     memo.day = null;
     draw();
   }
   const mode = (id, words) => button({ label: words, pressed: memo.view === id, dataset: { view: id }, onClick: () => { memo.view = id; draw(); } });
-  const arrow = (by, mark, words) => button({ label: mark, ariaLabel: words, dataset: { step: String(by) }, onClick: () => step(by) });
+  const arrow = (by, mark, words) => button({ label: mark, ariaLabel: words, disabled: !months[memo.month + by], dataset: { step: String(by) }, onClick: () => step(by) });
 
   function yearGrid() {
     return h('div', { class: 'gbox gyear', role: 'group', 'aria-label': 'Year' }, months.map((m, i) => button({
-      label: m.name, className: ['gyear-month', i === today.month ? 'today' : null, model.events.some(e => e.month === i) ? 'event' : null].filter(Boolean).join(' '),
+      label: m.name, className: ['gyear-month', i === today.month ? 'today' : null, inYear.some(e => e.month === i) ? 'event' : null].filter(Boolean).join(' '),
       onClick: () => { memo.month = i; memo.day = null; memo.view = 'month'; draw(); },
     })));
   }
@@ -44,9 +46,9 @@ export function buildCalendarPage(model = null, ctx = {}) {
     const day = memo.day ?? (isNow ? today.day : null);
     const grid = memo.view === 'year' ? yearGrid() : buildMonthGrid({
       weekdays: model.weekdays, firstWeekday: month.firstWeekday, days: month.length, daysBefore: index > 0 ? months[index - 1].length : months.at(-1).length,
-      today: isNow ? today.day : null, picked: memo.day ?? null, marks: model.events.filter(e => e.month === index).map(e => e.day),
+      today: isNow ? today.day : null, picked: memo.day ?? null, marks: inYear.filter(e => e.month === index).map(e => e.day),
     }, { onPick: d => { memo.day = d; draw(); } });
-    const dayEvents = day === null ? [] : model.events.filter(e => e.month === index && e.day === day).map(e => ({ time: '', text: e.text }));
+    const dayEvents = day === null ? [] : inYear.filter(e => e.month === index && e.day === day).map(e => ({ time: '', text: e.text }));
     const lines = day === null ? [] : [...(model.records[`${index}-${day}`] ?? []), ...(isNow && day === today.day ? [] : dayEvents)];
     root.replaceChildren(
       h('div', { class: 'gcal-top' },

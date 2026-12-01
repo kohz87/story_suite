@@ -1,5 +1,6 @@
 // Holds the game screen over the suite: opens and closes it, draws its pages from the port's `game` view, sends what they ask for, and redraws after each answer.
 import { createGameScreen } from './game-screen.js';
+import { createPressHold } from './press-hold.js';
 import { buildPeoplePage } from './people/people-page.js';
 import { buildCalendarPage } from './calendar/calendar-page.js';
 import { buildStoryPage } from './story/story-page.js';
@@ -23,11 +24,12 @@ export function createGameHost(options = {}) {
   let release = null;
   let opener = null;
   let stilled = [];
+  let hold = null;
 
   function changed() {
     if (!screen) return;
     vm = port.view('game') ?? vm;
-    screen.refresh();
+    hold.redraw();
     onChanged?.();
   }
   const send = async (name, payload) => {
@@ -58,6 +60,7 @@ export function createGameHost(options = {}) {
     if (!screen) return false;
     const active = doc?.activeElement ?? null;
     const mine = !active || active === doc.body || screen.el.contains?.(active) === true;
+    hold.stop();
     screen.el.remove();
     screen = null;
     for (const node of stilled) node.removeAttribute('inert');
@@ -86,6 +89,7 @@ export function createGameHost(options = {}) {
       pages, links, homeSub: () => vm.home, head: () => vm.head,
       initial: page ?? (narrow() ? 'home' : 'people'), onClose: () => close(),
     });
+    hold = createPressHold(screen.el, doc, () => screen?.refresh());
     screen.el.addEventListener('keydown', tabTrap(screen.el, { doc, isOn: () => Boolean(screen) }));
     stilled = behind().filter(node => node && !node.hasAttribute?.('inert'));
     for (const node of stilled) node.setAttribute('inert', '');
@@ -106,7 +110,7 @@ export function createGameHost(options = {}) {
       vm = next;
       const active = doc?.activeElement ?? null;
       if (active && TYPING.has(String(active.tagName).toUpperCase()) && screen.el.contains?.(active)) return;
-      screen.refresh();
+      hold.redraw();
     },
   };
 }

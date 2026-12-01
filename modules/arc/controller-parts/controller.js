@@ -215,7 +215,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
             keep(id, { draft });
             // Accept planned arcs automatically: the same strict reading and the same commands as Accept.
             if (settings.autoAccept && chatId() === id) return await accept(draft.text, { auto: true });
-            if (reason !== 'manual') notify('info', `A new arc plan is ready in the Director tab (${REASON_TEXT[reason] ?? reason}).`);
+            if (reason !== 'manual') notify('info', `A new arc plan is ready on the game screen’s Story page (${REASON_TEXT[reason] ?? reason}).`);
             return { ok: true, draft };
         } catch (thrown) {
             return fail(id, `Planning failed: ${thrown?.message ?? thrown}`);
@@ -227,7 +227,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
 
     /**
      * Accepts the waiting plan (or `text`, the reader's edit of it): the arc and its threads, as commands.
-     * `auto`: accepted by itself (setting `arc.autoAccept`): the Director screen notes quietly that an arc
+     * `auto`: accepted by itself (setting `arc.autoAccept`): the controller notes that an arc
      * began (the arc's id, kept per chat in this browser), and the toast names nothing of the plan.
      * `fresh`: `text` is a new arc of the reader's own, not an edit of the waiting plan.
      */
@@ -251,7 +251,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
         error = skipped.length ? `The arc is tracked, but ${skipped.length === 1 ? 'one change' : `${skipped.length} changes`} could not be made: ${skipped.join(' ')}` : '';
         errorChat = id;
         emit();
-        notify(auto ? 'info' : 'success', auto ? 'A new arc began (accepted without review). See the Director tab.' : 'The new arc is being tracked.');
+        notify(auto ? 'info' : 'success', auto ? 'A new arc began (accepted without review). See the Story page on the game screen.' : 'The new arc is being tracked.');
         return result;
     }
 

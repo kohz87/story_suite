@@ -6,18 +6,9 @@ export const STORY_SHAPE = {
   plan: { shown: T.BOOLEAN, off: T.BOOLEAN },
   pulse: {
     mode: { $enum: ['off', 'quiet', 'lively'] },
-    quiet: T.BOOLEAN,
-    latest: {
-      $nullable: {
-        roll: { $nullable: T.NUMBER },
-        kind: { $nullable: T.STRING },
-        cause: { $nullable: T.STRING },
-      },
-    },
     recent: [
       {
         skipped: T.BOOLEAN,
-        roll: { $nullable: T.STRING },
         kind: T.STRING,
         text: T.STRING,
         effect: { $nullable: T.STRING },

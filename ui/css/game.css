@@ -80,6 +80,8 @@
   .gframe { grid-template-columns: minmax(0, 1fr); }
   .gframe .gside { display: none; }
   .gframe .gtitle-wide { display: none; }
+  /* (the mock's phone top bar wraps to a second line) */
+  .gframe .gnames { white-space: normal; overflow: visible; }
   .gframe .gtitle-narrow { display: inline; }
   .gframe:not([data-page='home']) .gback { display: grid; }
   .gframe .gbody { grid-row: 2; }
