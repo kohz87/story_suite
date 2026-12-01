@@ -61,7 +61,8 @@ export async function suiteHost(loaded, { seed = 1, settings = null, nsdNpcs = [
     probe.close();
     // The Checks module (the `? check` line and its teaching) is a built-in of its own, beside Story Director.
     const { checksModule } = await loaded.at('modules/checks/module.js');
-    const host = await loaded.createHost({ settings: storySuite, modules: [sd, checksModule] });
+    const { skillsModule } = await loaded.at('modules/skills/module.js');
+    const host = await loaded.createHost({ settings: storySuite, modules: [sd, checksModule, skillsModule] });
     sdk = host.sdk;
     const savedSB = globalThis.StoryBlock;
     globalThis.StoryBlock = { apiVersion: 2, ready: Promise.resolve(sdk), sdk };

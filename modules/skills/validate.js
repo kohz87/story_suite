@@ -25,14 +25,15 @@ function rowProblems(id, row) {
 
 /** The validator of the skills domain: `slice` is the skills state. */
 export function validateSkills(slice) {
-    if (!isRecord(slice) || !isRecord(slice.skills)) return ['skills is not { skills, writes }.'];
+    if (!isRecord(slice) || !isRecord(slice.skills)) return ['skills is not { name, skills, writes }.'];
     const errors = [];
+    if (slice.name !== undefined && (typeof slice.name !== 'string' || slice.name.length > MAX_NAME)) errors.push(`skills.name is text of at most ${MAX_NAME} characters.`);
     const ids = Object.keys(slice.skills);
     if (ids.length > MAX_SKILLS) return [`skills.skills holds at most ${MAX_SKILLS} skills.`];
     for (const id of ids) errors.push(...rowProblems(id, slice.skills[id]));
     const names = ids.map(id => String(slice.skills[id]?.name ?? '').toLowerCase());
     if (new Set(names).size !== names.length) errors.push('skills.skills names a skill twice.');
     errors.push(...ledgerProblems(slice.writes, 'skills.writes'));
-    for (const key of Object.keys(slice)) if (!['skills', 'writes'].includes(key)) errors.push(`skills has an unknown field "${key}".`);
+    for (const key of Object.keys(slice)) if (!['name', 'skills', 'writes'].includes(key)) errors.push(`skills has an unknown field "${key}".`);
     return errors.slice(0, 10);
 }

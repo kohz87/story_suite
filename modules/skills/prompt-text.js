@@ -11,8 +11,5 @@ export const TRAIN_GRAMMAR = '~ train <skill> | sessions: <n>';
 /** The `~ lesson` line is not taught (grammar ''): the host leaves the kind out of the prompt. */
 export const LESSON_GRAMMAR = '';
 
-/** The narrator's teaching for skills (short; the lead's wording, adjusted to the grammar above). */
-export const SKILL_TEACHING = [
-    'Skills grow only from use. Name the skill on every check. A new skill appears when the story teaches it: write it with its strain cost (free, straining or very straining).',
-    `Downtime practice: ${TRAIN_GRAMMAR}, at most the days that passed.`,
-].join('\n');
+/** The narrator's teaching for skills (short; the lead's wording). The two grammar lines above are taught beside it. */
+export const SKILL_TEACHING = 'Skills grow only from use. Name the skill on every check. A new skill appears when the story teaches it: write it with its strain cost (free, straining or very straining).';

@@ -1,15 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { numbersOf } from '../../../modules/checks/numbers-read.js';
 import { skillRow, skillView } from '../../../modules/skills/row.js';
-import { skillParts } from '../../../modules/skills/roll-parts.js';
 import { findSkill, initialSkills, skillsOf } from '../../../modules/skills/state.js';
 import { validateSkills } from '../../../modules/skills/validate.js';
 import { startingSkills } from '../../../modules/skills/start-skills.js';
 import { skillFields } from '../../../modules/skills/fields.js';
 import { skillsOn, SKILLS_FEATURE } from '../../../modules/skills/feature.js';
 
-const numbers = numbersOf(null);
 const archery = { id: 'sk_00000001', name: 'Archery', description: 'Bows and slings', cost: 'straining', rank: 2, progress: 40 };
 
 test('a row keeps every field in range: a missing cost is free, a long name is cut, the progress and rank clamp', () => {
@@ -18,18 +15,9 @@ test('a row keeps every field in range: a missing cost is free, a long name is c
     assert.equal(skillRow({ id: 'sk_00000003', name: 'x'.repeat(60) }).name.length, 40);
 });
 
-test('the view shows the rank name and word, progress as x / 100 and the rank bonus', () => {
-    const view = skillView(archery, numbers);
-    assert.deepEqual([view.rankName, view.rankWord, view.label, view.bonus, view.cost], ['Adept', 'skilled', '40 / 100', 2, 'straining']);
-});
-
-test('the skill parts: the rank bonus and the gear bonus, zero parts left out, no skill no parts', () => {
-    assert.deepEqual(skillParts(archery, { rarity: 'rare', numbers }), [
-        { source: 'skill', ref: 'sk_00000001', reason: 'Archery (Adept)', amount: 2 },
-        { source: 'gear', ref: 'sk_00000001', reason: 'rare gear', amount: 2 },
-    ]);
-    assert.deepEqual(skillParts({ ...archery, rank: 0 }, { rarity: null, numbers }), []);
-    assert.deepEqual(skillParts(null, { rarity: 'legendary', numbers }), []);
+test('the view shows the rank name and word, progress as x / 100', () => {
+    const view = skillView(archery);
+    assert.deepEqual([view.rankName, view.rankWord, view.label, view.cost], ['Adept', 'skilled', '40 / 100', 'straining']);
 });
 
 test('the state: learned order, a lookup by id or by name in any case, and nothing for a missing name', () => {

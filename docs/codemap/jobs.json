@@ -1263,13 +1263,11 @@
   "modules/skills/ids.js": "The skills id pattern (sk_ and eight base-36 characters) and the size limits of a skill's name, its short description and the reader's list.",
   "modules/skills/shape.js": "Shared skills helpers: a plain-record test and the cleaner every skill word goes through (plain text, one line, cut to a length).",
   "modules/skills/ranks.js": "The seven skill ranks (Novice to Legend), their plain words, and the position a rank name or a clamped position stands for.",
-  "modules/skills/bonus.js": "The rank bonus and the gear bonus a skill adds to a check, read from the check numbers; no item or an unknown rarity is +0.",
   "modules/skills/threat.js": "Threat by rank: a foe kind's base less the rank's offset, kept within 0..5, and the lesson factor of a threat.",
   "modules/skills/gain.js": "What one use teaches before the rank weight: a check's points by band and difficulty, a lesson's points by threat, and a training line's points by sessions and days.",
   "modules/skills/progress.js": "Practice toward the next rank: the rank weight, rounding, progress carried into rank ups over several ranks, and Legend at 0.",
   "modules/skills/strain.js": "The Strain cost tag of a skill (free, straining or very straining) and the Strain steps each is worth; it reads and names the tag only.",
   "modules/skills/row.js": "One reader's skill as the state keeps it (name, description, cost, rank, progress) and as the You tab shows it, with progress as x / 100.",
-  "modules/skills/roll-parts.js": "The modifier parts a skill adds to one check: its rank bonus and the gear bonus for the item's rarity, zero parts left out.",
   "modules/skills/state.js": "The skills state (the reader's skills and the writes ledger): the empty state, the skills in learned order, and a lookup by id or name.",
   "modules/skills/validate.js": "The skills validator: each row's shape and ranges, the list's size, unique names, the writes ledger and no unknown field.",
   "modules/skills/fields.js": "Reads the words of a skills.learn or skills.edit payload (name, cost, rank, description), refusing a word that does not read.",
@@ -1300,5 +1298,8 @@
   "tests/modules/skills/learn-edit.test.js": "Tests of learning a skill from a story line or the reader's write, and of the reader's rename, cost, rank and removal.",
   "tests/modules/skills/practice-train-lesson.test.js": "Tests of practice from the checks caller, training by the clock and the reply, and lessons by threat, each once per check or reply.",
   "tests/modules/skills/lines-module.test.js": "Tests of the + skill, ~ train and ~ lesson lines, the capture dispatch, the taught grammar and the module's shape.",
-  "tests/modules/skills/queries.test.js": "Tests of the skills.list and skills.skill queries and the initial state of the skills domain."
+  "tests/modules/skills/queries.test.js": "Tests of the skills.list and skills.skill queries and the initial state of the skills domain.",
+  "modules/skills/create-command.js": "skills.create: character creation, the name and starting skills in one reader write.",
+  "modules/skills/prompt-tail.js": "The tail line that names the reader's highest skills to the narrator.",
+  "tests/modules/skills/create.test.js": "Tests skills.create: one write, all or none, reader only."
 }

@@ -7,6 +7,7 @@ import { initialSkills } from './state.js';
 import { validateSkills } from './validate.js';
 import { commands } from './commands.js';
 import { queries } from './queries.js';
+import { skillsTail } from './prompt-tail.js';
 import { SKILL_GRAMMAR, SKILL_TEACHING, TRAIN_GRAMMAR, LESSON_GRAMMAR } from './prompt-text.js';
 
 const KINDS = Object.freeze({
@@ -22,7 +23,7 @@ export const part = {
     context: {
         feature: SKILLS_FEATURE,
         static: () => SKILL_TEACHING,
-        tail: () => ({ lines: [], optional: [] }),
+        tail: skillsTail,
         budget: 1,
     },
     commands,

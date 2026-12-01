@@ -1,6 +1,6 @@
 // The checks module (core, always on, RPG or not): one d20 for a check against a difficulty, with the actor's standalone bonuses and NPC State's
 // social modifier. Its numbers are settings (Check numbers), its wording is the narrator's teaching (prompt-text.js), and its results are
-// recorded per reply. Layer 2 (skills, ranks, gear, Strain) reads these numbers; it is not here. Public face: the part and the `? check` kind.
+// recorded per reply. Skills (modules/skills, a switch of its own) add the rank and gear bonus and grow from use (skill-use.js). Public face: the part and the `? check` kind.
 
 import { CHECK_TEACHING } from './prompt-text.js';
 import { NUMBER_DEFAULTS, NUMBER_SCHEMA } from './numbers.js';

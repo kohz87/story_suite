@@ -1,12 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { numbersOf } from '../../../modules/checks/numbers-read.js';
 import { RANK_NAMES, RANK_WORDS, clampRank, rankIndexOf } from '../../../modules/skills/ranks.js';
-import { RARITIES, gearBonus, rankBonus } from '../../../modules/skills/bonus.js';
 import { KINDS, threatFactor, threatOf } from '../../../modules/skills/threat.js';
 import { costOf, costSteps } from '../../../modules/skills/strain.js';
-
-const numbers = numbersOf(null);
 
 test('the ladder is seven ranks, each with a word, and a name or position reads back', () => {
     assert.deepEqual(RANK_NAMES, ['Novice', 'Apprentice', 'Adept', 'Expert', 'Master', 'Grandmaster', 'Legend']);
@@ -14,13 +10,6 @@ test('the ladder is seven ranks, each with a word, and a name or position reads 
     assert.equal(rankIndexOf(' grandmaster '), 5);
     assert.equal(rankIndexOf('Champion'), null);
     assert.deepEqual([clampRank(-3), clampRank(9), clampRank(2.5), clampRank(undefined)], [0, 6, 0, 0]);
-});
-
-test('rank and gear bonuses come from the check numbers, and no item or an unknown rarity is +0', () => {
-    assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(rank => rankBonus(rank, numbers)), [0, 1, 2, 3, 4, 5, 6]);
-    assert.deepEqual(RARITIES.map(rarity => gearBonus(rarity, numbers)), [0, 1, 2, 2, 3]);
-    assert.equal(gearBonus(null, numbers), 0);
-    assert.equal(gearBonus('mythic', numbers), 0);
 });
 
 test('threat by rank: the kind base less the rank offset, kept within 0..5, an unknown kind is common', () => {

@@ -1,13 +1,12 @@
-// Character creation's skills (the data side; the wizard screen is step b's): the skills the reader wrote or the narrator offered, each
+// Character creation's skills (the data side of the wizard's Create, create-command.js): the skills the reader wrote or the narrator offered, each
 // with a starting rank (Novice when none) and a strain cost (free when none). Names are unique and the list is at most MAX_SKILLS long.
 // Pure: `newId` gives each row its id (from the command's seed). → { skills: [row], problems: [text] }.
 
-import { MAX_SKILLS } from './ids.js';
+import { MAX_NAME, MAX_SKILLS } from './ids.js';
 import { rankIndexOf } from './ranks.js';
 import { cleanText } from './shape.js';
 import { costOf } from './strain.js';
 import { skillRow } from './row.js';
-import { MAX_NAME } from './ids.js';
 
 /** The starting skills from `entries` ([{ name, rank?, cost?, description? }]): rows, and a note for each entry that is left out. */
 export function startingSkills(entries, newId) {

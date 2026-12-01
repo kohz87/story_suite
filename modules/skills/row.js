@@ -1,12 +1,11 @@
 // One reader's skill as the state keeps it (skillRow) and as the You tab shows it (skillView): its name, short description, Strain cost,
-// rank and progress; the view adds the rank's name and word, the progress as "x / 100", and the rank bonus. Pure.
+// rank and progress; the view adds the rank's name and word and the progress as "x / 100". Pure.
 
 import { MAX_DESC, MAX_NAME } from './ids.js';
 import { RANK_NAMES, RANK_WORDS, clampRank } from './ranks.js';
 import { cleanText } from './shape.js';
 import { costOf } from './strain.js';
 import { NEXT, progressOf } from './progress.js';
-import { rankBonus } from './bonus.js';
 
 /** The stored row of a skill, with every field kept in range (a missing cost is free). */
 export function skillRow({ id, name, description = '', cost = 'free', rank = 0, progress = 0 }) {
@@ -20,8 +19,8 @@ export function skillRow({ id, name, description = '', cost = 'free', rank = 0, 
     };
 }
 
-/** The row as the You tab shows it, with the numbers from `numbers` (numbersOf(settings) from checks). */
-export function skillView(row, numbers) {
+/** The row as the You tab shows it. */
+export function skillView(row) {
     const rank = clampRank(row.rank);
     return {
         id: row.id,
@@ -34,6 +33,5 @@ export function skillView(row, numbers) {
         progress: progressOf(row.progress),
         next: NEXT,
         label: `${progressOf(row.progress)} / ${NEXT}`,
-        bonus: rankBonus(rank, numbers),
     };
 }

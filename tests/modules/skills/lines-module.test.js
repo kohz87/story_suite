@@ -57,7 +57,6 @@ test('the kinds: the three heads, grammars for skill and train (lesson is not ta
     assert.ok(SKILL_GRAMMAR.startsWith('+ skill <name>') && SKILL_GRAMMAR.includes('very straining'));
     assert.equal(TRAIN_GRAMMAR, '~ train <skill> | sessions: <n>');
     assert.ok(SKILL_TEACHING.includes('strain cost (free, straining or very straining)'));
-    assert.ok(SKILL_TEACHING.includes(TRAIN_GRAMMAR));
     for (const kind of Object.values(kinds)) assert.equal(kind.feature, 'skills.enabled');
 });
 
@@ -68,8 +67,8 @@ test('the module: id skills, hidden, one capture handler, its domain, commands, 
     assert.deepEqual(Object.keys(skillsModule.capture.kinds).sort(), ['lesson', 'skill', 'train']);
     assert.equal(typeof skillsModule.capture.apply, 'function');
     assert.deepEqual(Object.keys(skillsModule.domains), ['skills']);
-    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.edit', 'skills.learn', 'skills.lesson', 'skills.practice', 'skills.train']);
-    assert.deepEqual(Object.keys(skillsModule.queries).sort(), ['skills.list', 'skills.skill']);
+    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.create', 'skills.edit', 'skills.learn', 'skills.lesson', 'skills.practice', 'skills.train']);
+    assert.deepEqual(Object.keys(skillsModule.queries).sort(), ['skills.list', 'skills.reader', 'skills.skill']);
     assert.equal(skillsModule.features[0].id, 'skills.enabled');
     assert.equal(skillsModule.features[0].default, true);
 });

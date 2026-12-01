@@ -3,7 +3,8 @@
 
 import { storyDirectorModule } from '../modules/director/module.js';
 import { checksModule } from '../modules/checks/module.js';
+import { skillsModule } from '../modules/skills/module.js';
 import { peopleModule } from '../modules/people/module.js';
 
 /** The ordered list of built-in modules boot registers with registerIsolated. */
-export const BUILTIN_MODULES = Object.freeze([storyDirectorModule, checksModule, peopleModule]);
+export const BUILTIN_MODULES = Object.freeze([storyDirectorModule, checksModule, skillsModule, peopleModule]);

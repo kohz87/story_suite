@@ -1,11 +1,11 @@
-// The skills state: { skills: { [id]: row }, writes }. The reader's skills only (companions' skills are in their NPC State dossiers). The
+// The skills state: { name, skills: { [id]: row }, writes } (`name` is the one given at character creation). The reader's skills only (companions' skills are in their NPC State dossiers). The
 // writes ledger keeps the reader's own writes so a retry is the same write. Missing parts read as empty. Pure.
 
 import { isRecord } from './shape.js';
 
 /** The empty skills state. */
 export function initialSkills() {
-    return { skills: {}, writes: {} };
+    return { name: '', skills: {}, writes: {} };
 }
 
 /** The reader's rows, in the order they were learned (the stored object's order). */
