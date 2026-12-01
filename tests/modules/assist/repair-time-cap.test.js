@@ -20,6 +20,12 @@ test('a stretch over a day is cut to +24h when the reply does not say a day or m
     assert.equal(capStretch(['! time +24h', '! time +90m', '! time +1d'], T6).cut.length, 0, 'up to a day stands');
 });
 
+test('a stretch over a day with a clock time is cut as the stretch alone is; up to a day it stands', () => {
+    for (const line of ['! time +10d 7 pm', '! time +1d 4h at dusk']) assert.deepEqual(capStretch([line], T6).lines, ['! time +24h'], line);
+    for (const line of ['! time +8h 11 pm', '! time +1d, noon', '! time tomorrow evening']) assert.deepEqual(capStretch([line], T6).lines, [line], line);
+    assert.deepEqual(capStretch(['! time +10d 7 pm'], 'Ten days later the gate came in sight.').cut, []);
+});
+
 test('a reply that says a day or more passed keeps its long stretch', () => {
     for (const said of ['The next morning you woke stiff.', 'Two days later the gates came in sight.', 'You slept in the barn.', 'It rained overnight.']) {
         assert.deepEqual(capStretch(['! time +41h'], said), { lines: ['! time +41h'], cut: [] }, said);

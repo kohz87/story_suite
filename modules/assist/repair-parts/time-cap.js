@@ -1,9 +1,13 @@
 // A repaired time stretch capped: more than a day needs the reply to say a day or more passed. Pure.
 
 import { parseChanges } from '../../../core/capture.js';
+import { PRESETS, makeCalendar } from '../../time/calendar.js';
+import { durationMinutes, splitTimeLine } from '../../time/tracker/time.js';
 
 export const MAX_STRETCH_MINUTES = 24 * 60;
 const UNIT = { m: 1, h: 60, d: 1440 };
+// Only to tell a clock time from other words, in a stretch with a clock time ("+10d 7 pm").
+const CALENDAR = makeCalendar(PRESETS.gregorian);
 // What a reply says when more than a day went by: "the next morning", "by the next evening", "two days later", "after three days of hard riding", "for a week",
 // "after a fortnight", "on the third day", "overnight", "slept". An ordinal below the third ("the second day") or a distance ("two full days of road still lay ahead") says nothing passed.
 const COUNT = '(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|few|many|\\d+)(?:\\s+(?:full|whole|long|hard|more|solid|good))?';
@@ -28,10 +32,13 @@ export function statesLongStretch(story) {
     return false;
 }
 
-/** The minutes of a repaired `! time +N<m|h|d>` line, or null for any other line. */
+/** The minutes of a repaired `! time +N<m|h|d>` line, or of the stretch in a stretch with a clock time, or null for any other line. */
 function stretch(raw) {
     const line = parseChanges(`<Changes>\n${raw}\n</Changes>`).lines[0];
-    const match = line && line.op === '!' && line.kind === 'time' ? /^\+(\d{1,6})\s*([mhd])$/i.exec(String(line.name).trim()) : null;
+    if (line?.op !== '!' || line.kind !== 'time') return null;
+    const [first, clock] = splitTimeLine(line, { calendar: CALENDAR });
+    if (clock?.op === '~') return durationMinutes(first.name);
+    const match = /^\+(\d{1,6})\s*([mhd])$/i.exec(String(line.name).trim());
     return match ? Number(match[1]) * UNIT[match[2].toLowerCase()] : null;
 }
 

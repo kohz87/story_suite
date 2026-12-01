@@ -63,7 +63,7 @@ test('a reply written now lands the stretch and the clock time, with no Problem;
     assert.ok(record(host).rules.includes('timeJoin'));
     assert.equal(clock(host), LANDED);
     assert.deepEqual(problems(host), []);
-    assert.equal(receipt(host).data.kind, 'set');
+    assert.equal(receipt(host).data.kind, 'day');
     const two = await told(t, ['! time +453d', '~ time 6:15 am']);
     assert.equal(minutes(host), minutes(two));
 });
@@ -132,3 +132,24 @@ test('rewind, and the delete of an earlier reply, replay the same after a reload
     await host.st.loadChat(structuredClone(host.ctx.chat));
     assert.equal(JSON.stringify(host.head()), rebuilt);
 });
+
+// The history without the earlier reply, and a host that was never told it: the same clock, also after a rebuild and a reload.
+async function followsDelete(t, joined, kind) {
+    const host = await told(t, ['! time +3d'], [joined]);
+    assert.equal(receipt(host).data.kind, kind);
+    await host.st.deleteMessage(host.ctx.chat.findIndex(message => message.mes.includes('! time +3d\n')));
+    await host.turn.onChatChanged();
+    const fresh = await told(t, [joined]);
+    const two = await told(t, joined.replace(/^(! time \+\S+) (.*)$/, '$1\n~ time $2').split('\n'));
+    assert.equal(minutes(host), minutes(fresh), 'as a fresh telling');
+    assert.equal(minutes(host), minutes(two), 'as the two lines');
+    const live = JSON.stringify(host.head());
+    host.store.rebuild();
+    assert.equal(JSON.stringify(host.head()), live, 'rebuild');
+    await host.st.loadChat(structuredClone(host.ctx.chat));
+    assert.equal(JSON.stringify(host.head()), live, 'reload');
+}
+
+test('deleting an earlier reply moves a later clock time with the day, as a fresh telling does', t => followsDelete(t, JUMP, 'day'));
+
+test('so does a clock time later in the day than the one the stretch lands on', t => followsDelete(t, '! time +10d 7:00 pm', 'same'));
