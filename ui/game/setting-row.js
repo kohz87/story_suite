@@ -21,7 +21,7 @@ export function buildSettingRow(row = {}, ctx = {}) {
       placeholder: row.default === null || row.default === undefined ? '' : String(row.default),
       onChange: event => { const raw = String(event.target?.value ?? '').trim(); const n = Number(raw); if (raw !== '' && Number.isFinite(n)) set(n); },
     });
-    control = h('label', { class: 'gpill-in' }, input, row.unit ? h('span', null, row.unit) : null);
+    control = h('label', { class: row.unit === '%' ? 'gpill-in gpercent' : 'gpill-in' }, input, row.unit ? h('span', null, row.unit) : null);
   } else if (row.type === 'txt') {
     control = h('textarea', { class: 'gtxt', 'aria-label': name, rows: String(row.rows ?? 2), onChange: event => set(String(event.target?.value ?? '')) }, String(row.value ?? ''));
   } else {

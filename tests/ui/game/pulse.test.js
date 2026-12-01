@@ -52,11 +52,11 @@ test('Edit opens one group\'s fields, and Reset all to default sends every edita
 
 test('a pulse is named only while the plan is shown; a skipped one always says why', () => {
   installFakeDom();
-  const recent = [{ roll: '9', kind: 'Mundane', text: 'A cart broke an axle', effect: 'Delay', skipped: false }, { skipped: true, text: 'resting' }];
+  const recent = [{ at: 9, roll: '9', kind: 'Mundane', text: 'A cart broke an axle', effect: 'Delay', skipped: false }, { skipped: true, text: 'resting' }];
   const hidden = buildRecentPulses(recent, { shown: false });
   assert.doesNotMatch(hidden.textContent, /cart broke/);
   assert.match(hidden.textContent, /resting.*quiet/);
-  assert.match(buildRecentPulses(recent, { shown: true }).textContent, /A cart broke an axle · rolled 9 · Delay.*happened/);
+  assert.match(buildRecentPulses(recent, { shown: true }).textContent, /A cart broke an axle · reply 9 · Delay.*happened/);
   assert.match(buildRecentPulses([]).textContent, /Nothing has moved yet/);
 });
 

@@ -53,7 +53,7 @@ async function openPeople(width) {
     port.view = (name, args) => { const v = view(name, args); if (name === 'settings' && v) for (const r of v.sections.find(x => x.id === 'people').rows) if (r.list && globalThis.kept[r.key]) r.list = { ...r.list, items: globalThis.kept[r.key] }; return v; };
     port.command = (type, payload) => (type === 'settings.set' && /^people\./.test(payload?.key) && Array.isArray(payload.value) ? Promise.resolve((globalThis.kept[payload.key] = payload.value, { ok: true })) : command(type, payload));
   });
-  await page.click('button.ibtn >> visible=true');
+  await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
   await page.click('[data-sec=people] >> visible=true');
   await page.waitForSelector('.srow[data-key="people.customMeters"]');
   return page;

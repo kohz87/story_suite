@@ -104,7 +104,7 @@ test('the Calendar page: month heading, grid, Coming up and today\'s record; ‹
   assert.equal(page.querySelector('.gh').textContent, 'October 611');
   assert.equal(page.querySelectorAll('.gcal-day').length, 31);
   assert.equal(page.querySelector('[data-list="coming-up"]').querySelectorAll('.gline').length, 4);
-  assert.match(page.textContent, /1 October, today/);
+  assert.match(page.textContent, /1 Oct, today/);
   assert.ok(page.querySelector('[data-control="set-date"]'));
   page.querySelector('[data-step="1"]').click();
   assert.equal(page.querySelector('.gh').textContent, 'November 611');

@@ -3,12 +3,13 @@ import { bandTone } from '../game/pulse/band-tone.js';
 
 const num = value => (Number.isFinite(value) ? value : null);
 
-// "hard · 17 + 3": the difficulty, then the die and what was added to it.
+// "hard · 17 + 3": the difficulty's word (else "vs" its number), then the die and what was added to it.
 function workingOf(row) {
-  const dc = num(row.difficulty ?? row.dc);
+  const word = typeof row.difficulty === 'string' ? row.difficulty.trim() : '';
+  const dc = num(row.dc) ?? num(row.difficulty);
   const die = num(row.die);
   const mod = num(row.mod) ?? (die !== null && num(row.total) !== null ? row.total - die : null);
-  return [dc !== null ? `vs ${dc}` : '', die !== null ? `${die}${mod !== null ? ` ${mod < 0 ? '−' : '+'} ${Math.abs(mod)}` : ''}` : ''].filter(Boolean).join(' · ');
+  return [word || (dc !== null ? `vs ${dc}` : ''), die !== null ? `${die}${mod !== null ? ` ${mod < 0 ? '−' : '+'} ${Math.abs(mod)}` : ''}` : ''].filter(Boolean).join(' · ');
 }
 
 /** Returns the rows in the order given; a row without a who or a band keeps its place with empty words. */

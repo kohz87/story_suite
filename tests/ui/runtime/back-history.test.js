@@ -1,9 +1,9 @@
 // The browser's (and a phone's) Back walks the suite's back-stack (soak #12): the dossier first, then the suite, and only then the page.
+import { createFakePort } from '../../../ui/port/fake-port.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { mountSuite } from '../../../ui/mount.js';
-import { gamePort } from '../../helpers/ui-game-port.js';
 import { createBackStack } from '../../../ui/runtime/back-stack.js';
 import { bindBackHistory } from '../../../ui/runtime/back-history.js';
 
@@ -37,7 +37,7 @@ function boot() {
   const doc = installFakeDom();
   const win = fakeWindow();
   doc.defaultView = win;
-  const suite = mountSuite({ port: gamePort(), doc });
+  const suite = mountSuite({ port: createFakePort(), doc });
   return { doc, win, suite };
 }
 

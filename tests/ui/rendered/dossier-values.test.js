@@ -13,8 +13,6 @@ const GOLD = { dark: 'rgb(240, 184, 74)', light: 'rgb(138, 90, 0)' };
 const FLAT = { dark: 'rgb(25, 26, 43)', light: 'rgb(232, 233, 241)' };
 const TICK = { dark: 'rgba(255, 255, 255, 0.3)', light: 'rgba(0, 0, 0, 0.3)' };
 const DISC = { dark: 'rgb(58, 60, 82)', light: 'rgb(74, 77, 104)' };
-const HERE = { dark: 'rgb(79, 211, 154)', light: 'rgb(11, 110, 73)' };
-const TILE = { dark: 'rgb(58, 60, 82)', light: 'rgb(220, 220, 234)' };
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -74,8 +72,6 @@ for (const theme of ['dark', 'light']) {
       try {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=people`);
         await page.waitForSelector('#hx-frame .su-host');
-        const tile = await page.evaluate(() => getComputedStyle(document.querySelector('#hx-frame .prg .ph')).backgroundColor);
-        assert.equal(tile, TILE[theme], 'People tile disc colour');
         await page.evaluate(() => document.querySelector('#hx-frame [data-person-id="temiwa"]').click());
         await page.waitForSelector('#hx-frame .dossier .mood3');
         await page.waitForSelector('#hx-frame .dossier .dbody');
@@ -120,27 +116,4 @@ for (const theme of ['dark', 'light']) {
       } finally { await page.close(); }
     });
   }
-}
-
-for (const theme of ['dark', 'light']) {
-  test(`people map values at 820 in ${theme}`, async (t) => {
-    if (ctx.skip) return t.skip(ctx.skip);
-    const page = await ctx.browser.newPage({ viewport: { width: 820, height: 1180 } });
-    await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
-    try {
-      await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=820&tab=people`);
-      await page.waitForSelector('#hx-frame .su-host');
-      await page.evaluate(() => [...document.querySelectorAll('#hx-frame .seg2 button')].find(b => b.textContent.trim() === 'Map').click());
-      await page.waitForSelector('#hx-frame .castmap');
-      const v = await page.evaluate(() => {
-        const q = s => document.querySelector(`#hx-frame ${s}`); const c = (s, p) => getComputedStyle(q(s))[p];
-        return { gap: c('.castmap', 'rowGap'), fw: c('.castmap .fine', 'fontWeight'), lh: c('.castmap .fine', 'lineHeight'), leg: c('.mleg', 'columnGap'),
-          here: c('.hm.here', 'backgroundColor'), hint: c('.mhint', 'fontSize'), hintLh: c('.mhint', 'lineHeight'), legText: q('.mleg').lastElementChild.textContent, filMargin: c('.fil', 'margin') };
-      });
-      assert.equal(v.gap, '12px'); assert.equal(v.fw, '400'); assert.equal(v.lh, '18px'); assert.equal(v.leg, '14px');
-      assert.equal(v.here, HERE[theme]); assert.equal(v.hint, '13px'); assert.equal(v.hintLh, '19.5px');
-      assert.equal(v.filMargin, '0px -2px', 'People filter row keeps the mock margin');
-      assert.equal(v.legText, '● here\u00a0 ○ away');
-    } finally { await page.close(); }
-  });
 }

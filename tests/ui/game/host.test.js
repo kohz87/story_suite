@@ -17,7 +17,10 @@ test('the card button opens the game screen on People; a tap on a person opens t
   const frame = doc.body.querySelector('.gframe');
   assert.equal(frame.dataset.page, 'people');
   frame.querySelector('.pc').click();
-  assert.equal(doc.body.querySelector('.dossier'), null, 'the fixture dossier ids differ from the game people');
+  assert.ok(doc.body.querySelector('.dossier'), 'the person opened');
+  suite.backStack.handleKeydown({ key: 'Escape', preventDefault() {} });
+  assert.equal(doc.body.querySelector('.dossier'), null);
+  assert.ok(doc.body.querySelector('.gframe'), 'the game screen is still open');
   suite.close();
   assert.equal(doc.body.querySelector('.gframe'), null, 'closing the suite closes the screen');
   suite.destroy();
@@ -57,7 +60,7 @@ test('game settings writes: the switches are features, the daily pass and the ch
   assert.equal(send('game.socialDossier', true).ok, true);
   assert.equal(send('game.dailyPass', true).ok, true);
   assert.equal(send('game.checks.dcEasy', 9).ok, true);
-  assert.deepEqual(writes, [['story-block.preroll', true], ['npc-state-delta.social', true], ['story-director', 'checks.social', true], ['story-director', 'arc.dailyPass', true], ['checks', 'dcEasy', 9]]);
+  assert.deepEqual(writes, [['story-block.preroll', true], ['npc-state-delta.social', true], ['checks', 'social', true], ['story-director', 'arc.dailyPass', true], ['checks', 'dcEasy', 9]]);
   assert.equal(send('game.checks.dcEasy', 9, () => null).ok, false);
   assert.equal(send('game.checks.dcEasy', 'nine').ok, false);
   assert.equal(gameCommand('settings.set', { key: 'director.note' }, store), null);

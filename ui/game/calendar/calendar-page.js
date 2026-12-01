@@ -5,6 +5,7 @@ import { sectionLabel } from '../page-head.js';
 import { buildMonthGrid } from './month-grid.js';
 import { comingUpList, dayRecord } from './agenda.js';
 import { buildSetDate } from './set-date.js';
+import { shortMonth } from '../../select/game-calendar.js';
 
 const COMING = 6;
 
@@ -55,7 +56,7 @@ export function buildCalendarPage(model = null, ctx = {}) {
         h('div', { class: 'gcol' }, grid),
         h('div', { class: 'gcol' },
           sectionLabel('Coming up'), comingUpList(model.events.slice(0, COMING)),
-          day === null ? null : sectionLabel(`${day} ${month.name}${isNow && day === today.day ? ', today' : ''}`),
+          day === null ? null : sectionLabel(`${day} ${shortMonth(month.name)}${isNow && day === today.day ? ', today' : ''}`),
           day === null ? null : dayRecord(lines))));
   }
   draw();

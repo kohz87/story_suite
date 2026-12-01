@@ -33,6 +33,7 @@ function pulseOf(view, shown) {
       const open = shown || skipped;
       return {
         skipped,
+        at: Number.isInteger(row.at) && row.at >= 0 ? row.at : null,
         roll: skipped || row.die === undefined || row.die === null ? null : String(row.die),
         kind: open ? text(row.label) : 'Rolled',
         text: open ? afterKind(row.label, row.text) : '',

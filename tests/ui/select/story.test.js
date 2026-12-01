@@ -38,14 +38,14 @@ describe('selectStory', () => {
   it('hides what a roll was and caused while the plan is hidden', () => {
     const { pulse } = selectStory(recorded());
     assert.deepEqual(pulse.latest, { roll: 14, kind: null, cause: null });
-    assert.deepEqual(pulse.recent[0], { skipped: false, roll: '9', kind: 'Rolled', text: '', effect: null });
-    assert.deepEqual(pulse.recent[1], { skipped: true, roll: null, kind: 'Skipped', text: 'resting', effect: null });
+    assert.deepEqual(pulse.recent[0], { skipped: false, at: 8, roll: '9', kind: 'Rolled', text: '', effect: null });
+    assert.deepEqual(pulse.recent[1], { skipped: true, at: 7, roll: null, kind: 'Skipped', text: 'resting', effect: null });
   });
 
   it('shows the roll, its kind and its effect with the plan', () => {
     const { pulse } = selectStory(recorded(), { planShown: true });
     assert.deepEqual(pulse.latest, { roll: 14, kind: 'Rumour', cause: 'rumour recorded' });
-    assert.deepEqual(pulse.recent[0], { skipped: false, roll: '9', kind: 'Calm', text: 'nothing happened', effect: null });
+    assert.deepEqual(pulse.recent[0], { skipped: false, at: 8, roll: '9', kind: 'Calm', text: 'nothing happened', effect: null });
   });
 
   it('reports a quiet scene with no latest roll', () => {

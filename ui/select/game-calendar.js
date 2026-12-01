@@ -3,6 +3,10 @@
 const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 const whole = (value, fallback) => (Number.isInteger(value) ? value : fallback);
 
+// The mock's short month ("1 Oct"); a story calendar's own month names are written whole.
+const GREGORIAN = /^(January|February|March|April|May|June|July|August|September|October|November|December)$/;
+export const shortMonth = name => (GREGORIAN.test(name) ? name.slice(0, 3) : String(name ?? ''));
+
 const dayKey = (month, day) => `${month}-${day}`;
 
 // A recorded day's own lines: what happened, then the quests taken and done (the journal keeps no clock times).

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../helpers/ui-fake-dom.js';
 import { mountSuite } from '../../ui/mount.js';
 import { createFakePort } from '../../ui/port/fake-port.js';
-import { gamePort } from '../helpers/ui-game-port.js';
 
 const manual = () => { const q = []; return { schedule: fn => q.push(fn), run: () => { while (q.length) q.shift()(); } }; };
 
@@ -167,7 +166,7 @@ test('Settings › Tools › Developer tools has no "Use the old view" switch; t
 test('open(tab) closes a person\'s page left open over the tabs and reads the flags first (a fight that just began has its tab)', () => {
   const doc = installFakeDom();
   let fight = null;
-  const base = gamePort();
+  const base = createFakePort();
   const port = { ...base, view: (tab, args) => (tab === 'fight' ? fight : base.view(tab, args)) };
   const suite = mountSuite({ port, doc });
   suite.open('people');

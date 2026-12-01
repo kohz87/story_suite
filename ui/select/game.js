@@ -4,7 +4,7 @@ import { peopleParts } from './people-parts.js';
 import { selectJournal } from './journal.js';
 import { selectGameStory } from './game-story.js';
 import { selectGamePulse } from './game-pulse.js';
-import { calendarModel } from './game-calendar.js';
+import { calendarModel, shortMonth } from './game-calendar.js';
 
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -18,7 +18,7 @@ function packLine(packs) {
 
 function homeSubs({ people, calendar, story, pulse, pack, problems }) {
   const met = [people.here, people.elsewhere, people.deceased, people.dormant].reduce((sum, rows) => sum + (rows?.length ?? 0), 0);
-  const date = calendar?.now ? `${calendar.now.day} ${calendar.months[calendar.now.month - 1]?.name ?? ''} ${calendar.now.year}`.trim() : '';
+  const date = calendar?.now ? `${calendar.now.day} ${shortMonth(calendar.months[calendar.now.month - 1]?.name)} ${calendar.now.year}`.trim() : '';
   return {
     people: `${met} met`,
     calendar: date,

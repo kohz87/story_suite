@@ -44,7 +44,7 @@ async function openSettings(theme, width) {
   await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
   await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=now`);
   await page.evaluate(() => document.fonts.ready);
-  await page.click('button.ibtn >> visible=true');
+  await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
   await page.waitForSelector('.shd .ttl small');
   return page;
 }

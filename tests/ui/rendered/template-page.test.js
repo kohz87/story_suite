@@ -40,7 +40,7 @@ test.after(async () => {
 });
 
 async function openTools(page, width) {
-  await page.click('button.ibtn >> visible=true');
+  await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
   await page.waitForSelector('.shd .ttl small');
   await page.click(width < 600 ? '.phonelist [data-sec=tools]' : '.si3[data-sec=tools]');
   await page.waitForSelector('[data-key="dev.tools"] .sw');
@@ -86,7 +86,7 @@ for (const width of [390, 1143, 1280, 1920]) {
           assert.equal(m.display, 'grid');
         }
         await page.click('button.ibtn.x');
-        await page.click('button.ibtn >> visible=true');
+        await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
         await page.click(width < 600 ? '.phonelist [data-sec=tools]' : '.si3[data-sec=tools]');
         await page.waitForSelector('[data-card="template"] .scene-tab');
         assert.equal((await read()).sets, 0);

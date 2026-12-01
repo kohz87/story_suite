@@ -1,4 +1,4 @@
-// Defines the view-model shape for the People tab (here, elsewhere, deceased, ties for the map).
+// Defines the view-model shape for the People page (here, elsewhere, deceased, ties for the map).
 
 import { SHAPE_TYPES as T } from './shapes.js';
 

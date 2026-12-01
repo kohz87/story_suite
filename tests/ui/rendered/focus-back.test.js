@@ -81,7 +81,7 @@ for (const width of [390, 1280]) {
     await page.close();
   });
 
-  test(`at ${width}: the dossier keeps 20 Tabs inside, Escape returns the focus to the card, two Backs close it and the suite (soak #3, #12)`, async (t) => {
+  test(`at ${width}: the dossier keeps 20 Tabs inside, Escape returns the focus to the card, Backs close it, the game screen and the suite (soak #3, #12)`, async (t) => {
     if (ctx.skip) return t.skip(ctx.skip);
     const page = await stPage(width);
     const start = await page.evaluate(() => history.length);
@@ -101,6 +101,12 @@ for (const width of [390, 1280]) {
     await page.waitForFunction(() => !document.querySelector('.dossier'));
     assert.equal(await page.evaluate(() => document.querySelector('.su-layer').dataset.state), 'open', 'Back closed only the dossier');
     await page.waitForFunction(() => history.state?.storySuiteBack === true);
+    // (on a phone Back goes from a game screen page to its home list first, then closes the screen)
+    for (let n = 0; n < (width < 720 ? 2 : 1); n += 1) {
+      await page.goBack({ waitUntil: 'commit' }).catch(() => null);
+      await page.waitForFunction(count => (count ? document.querySelector('.gframe')?.dataset.page === 'home' : !document.querySelector('.gframe')), width < 720 && n === 0);
+      await page.waitForFunction(() => history.state?.storySuiteBack === true);
+    }
     await page.goBack({ waitUntil: 'commit' }).catch(() => null);
     await page.waitForFunction(() => document.querySelector('.su-layer').dataset.state === 'closed');
     assert.ok(page.url().includes('harness.html'), 'still on the page');
@@ -124,9 +130,10 @@ test('a Party sheet keeps 20 Tabs inside it (soak #2)', async (t) => {
 test('a sheet with no close button (the tracker editor) keeps 14 Tabs and Shift+Tabs inside it', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
   const page = await stPage(1280);
-  await page.evaluate(() => globalThis.suite.open('story'));
-  await page.click('body > .su-layer .wseg [data-value="trackers"]');
-  await page.click('body > .su-layer .trk [data-act="edit"]');
+  // (Settings › Packs and trackers › Edit fields opens the trackers sheet and that tracker's editor)
+  await page.evaluate(() => globalThis.suite.settings());
+  await page.click('body > .su-layer .si3[data-sec="packs"]');
+  await page.click('body > .su-layer .btn2:text-is("Edit fields") >> nth=1');
   await page.waitForSelector('.sh-ov[data-sheet="tracker-editor"]');
   assert.equal((await where(page)).sheet, true, 'the sheet has the focus on open');
   let out = 0;

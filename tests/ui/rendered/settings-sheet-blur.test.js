@@ -50,7 +50,7 @@ for (const [width, height] of [[390, 800], [1280, 900]]) {
         await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
         try {
           await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=now`);
-          await page.click('button.ibtn >> visible=true');
+          await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
           await page.waitForSelector('.shd .ttl small');
           if (noBlur) await page.evaluate(() => { document.body.classList.add('no-blur'); const s = document.createElement('style'); s.textContent = 'body.no-blur * { backdrop-filter: unset !important; -webkit-backdrop-filter: unset !important; }'; document.head.append(s); });
           await page.waitForTimeout(300);
@@ -96,7 +96,7 @@ test('Panel background Off: the sheet lies on the flat surface, not on the sky; 
     await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
     try {
       await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=390&tab=now`);
-      await page.click('button.ibtn >> visible=true');
+      await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
       await page.waitForSelector('.shd .ttl small');
       const under = value => page.evaluate(v => { const root = document.querySelector('.su-root'); root.setAttribute('data-panelbg', v); const bg = getComputedStyle(document.querySelector('.sov>.glass')); return { image: bg.backgroundImage, color: bg.backgroundColor, flat: getComputedStyle(root).backgroundColor }; }, value);
       const off = await under('off');

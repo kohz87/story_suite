@@ -1,4 +1,4 @@
-// Reads the People tab's parts and the per-person dossier map from Story Block queries: the people come from the store (people.*). Still asked of
+// Reads the People page's parts and the per-person dossier map from Story Block queries: the people come from the store (people.*). Still asked of
 // NPC State for now (P7 moves them): npc.next (the ladder: its rungs are NPC State settings, not in the store), npc.cast (the notes' rules: the store's secrets lose `at`; the mood numbers),
 // npc.meters ({ name }) (Recent changes: derived from the bonds' lastEvent, no store reader yet); and of the Director: the place and news of people away (director.away.view).
 

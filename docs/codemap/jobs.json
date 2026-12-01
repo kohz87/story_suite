@@ -1266,5 +1266,5 @@
   "modules/arc/domain-parts/list-query.js": "The director.arcs query: every kept arc, newest first, with its beat progress and next beat.",
   "tests/ui/game/host.test.js": "Tests that the game screen opens, closes, draws its pages and sends their commands.",
   "tests/ui/select/game-story.test.js": "Tests the Story page’s view-model, including that hidden plan content never leaves it.",
-  "tests/helpers/ui-game-port.js": "A fake port whose game screen lists the same people as the dossier fixtures, for dossier tests."
+  "tests/modules/arc/arc-list.test.js": "Tests the director.arcs query and that a hand-written arc leaves a waiting plan waiting."
 }

@@ -42,7 +42,7 @@ export const MODULE_DEFS = [
       {"key": "choices", "label": "Choices", "hint": "Suggested next actions under the reply", "on": true},
       {"key": "innerChatter", "label": "Inner chatter", "hint": "Thoughts of the people present", "on": true},
       {"key": "yourLook", "label": "Your look", "hint": "The story keeps your outfit and what you carry", "on": true},
-      {"key": "trackers", "label": "Trackers", "hint": "Your custom blocks (Story › Trackers)", "on": true},
+      {"key": "trackers", "label": "Trackers", "hint": "Your custom blocks (Settings › Packs and trackers)", "on": true},
     ] },
 ];
 

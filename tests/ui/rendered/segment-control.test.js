@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const TABS = [['world', '.world-tab .wseg'], ['journal', '.journal-tab .wseg'], ['story', '.story-tab .wseg']];
+const TABS = [['world', '.world-tab .wseg'], ['journal', '.journal-tab .wseg']];
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -53,7 +53,7 @@ for (const theme of ['dark', 'light']) {
         await page.evaluate(() => {
           for (const sheet of document.styleSheets) {
             let rules; try { rules = sheet.cssRules; } catch { continue; }
-            for (let i = rules.length - 1; i >= 0; i--) if (/\.(world|journal|story)-tab \.wseg/.test(rules[i].selectorText ?? '')) sheet.deleteRule(i);
+            for (let i = rules.length - 1; i >= 0; i--) if (/\.(world|journal)-tab \.wseg/.test(rules[i].selectorText ?? '')) sheet.deleteRule(i);
           }
         });
         const got = await page.evaluate((s) => {

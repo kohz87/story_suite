@@ -228,7 +228,8 @@ export function fixture(variant = 'default') {
     world: opts.worldEvents && !opts.empty ? withWorldEvents(worldFor(opts.fightOpen ? 'fightOpen' : 'default')) : worldFor(opts.empty ? 'empty' : opts.fightOpen ? 'fightOpen' : 'default'),
     journal: buildJournal({ rpg: opts.rpg, empty: opts.empty }),
     story: buildStory({ empty: opts.empty, planShown: opts.planShown }),
-    game: buildGame({ empty: opts.empty, planShown: opts.planShown }),
+    // (People lists the cast, so a card opens its dossier; buildGame alone keeps the mock's sample for the page's own tests and screenshots)
+    game: { ...buildGame({ empty: opts.empty, planShown: opts.planShown }), people: buildPeople(opts, hereList) },
     settings: buildSettings({ rpg: opts.rpg, worldEvents: opts.worldEvents }),
     // (no join card with the RPG off: rpg.partyAdd is not answered then)
     dossier: Object.fromEntries(Object.keys(DOSSIERS).map(id => [id, opts.rpg ? dossierFor(id) : { ...dossierFor(id), partyAdd: null }])),

@@ -46,7 +46,7 @@ for (const theme of ['dark', 'light']) {
     await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
     try {
       await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=390&tab=now`);
-      await page.click('button.ibtn >> visible=true');
+      await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
       await page.waitForSelector('.phonelist .slist button');
       await page.evaluate(() => document.fonts.ready);
       const measure = async (sec) => {

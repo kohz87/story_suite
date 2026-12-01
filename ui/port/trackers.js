@@ -1,4 +1,4 @@
-// The Story › Trackers commands for the port: Show on Now, a value changed by hand, remove, and adding a tracker from a template.
+// The trackers sheet's commands for the port: Show on Now, a value changed by hand, remove, and adding a tracker from a template.
 
 import { BLOCK_STARTERS } from '../../modules/data-modules/block-starters.js';
 import { buildBlock } from '../../modules/data-modules/block-builder.js';

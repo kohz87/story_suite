@@ -21,7 +21,7 @@
 
 .gframe .gtop { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--g-line); }
 .gframe .gface { flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--g-box) center 18% / cover; display: grid; place-items: center; font-weight: 800; color: var(--g-muted); }
-.gframe .gnames { flex: 1 1 auto; }
+.gframe .gnames { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gframe .gtitle { font-size: 14.5px; font-weight: 800; }
 .gframe .gtitle-narrow { display: none; }
 .gframe .gsub { margin-left: 5px; color: var(--g-muted); font-size: 12.5px; }
@@ -31,11 +31,11 @@
 .gframe .gside { background: var(--g-side); border-right: 1px solid var(--g-line); padding: 12px 8px; overflow-y: auto; }
 .gframe .gnav { display: grid; align-content: start; gap: 2px; }
 .gframe .gnav-group { display: grid; gap: 2px; }
-.gframe .gnav-group small { display: block; font-size: 11px; font-weight: 800; color: var(--g-faint); margin: 10px 10px 2px; letter-spacing: 0.04em; }
+.gframe .gnav-group small { display: block; font-size: 12px; font-weight: 800; color: var(--g-faint); margin: 10px 10px 2px; letter-spacing: 0.04em; }
 .gframe .gnav-item { text-align: left; background: none; border: 1px solid transparent; color: var(--g-soft); font-size: 14px; font-weight: 800; min-height: 39px; padding: 8px 12px; border-radius: 9px; }
 .gframe .gnav-item.on { background: var(--g-box); color: var(--g-ink); border-color: var(--g-boxline); box-shadow: inset 3px 0 0 var(--g-accent); }
 
-.gframe .gbody { overflow-y: auto; min-height: 0; padding: 16px 18px 28px; }
+.gframe .gbody { overflow-x: hidden; overflow-y: auto; min-height: 0; padding: 16px 18px 28px; }
 .gframe .gbody:focus { outline: none; }
 .gframe .gpage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .gframe .ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -44,7 +44,7 @@
 .gframe .gerr { color: var(--g-bad); }
 .gframe .gerr:empty { display: none; }
 .gframe .gsh { font-weight: 800; font-size: 13px; color: var(--g-head); border-left: 3px solid var(--g-accent); padding-left: 9px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
-.gframe .gsh-note { color: var(--g-muted); font-weight: 700; font-size: 11.5px; }
+.gframe .gsh-note { color: var(--g-muted); font-weight: 700; font-size: 12px; }
 .gframe .gcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .gframe .gcol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .gframe .gbox { background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 12px; padding: 8px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -58,11 +58,16 @@
 .gframe .gseg button { flex: none; min-height: 27px; font-size: 12.5px; line-height: 1.5; font-weight: 800; padding: 4px 11px; border-radius: 7px; border: 0; background: none; color: var(--g-soft); box-shadow: none; }
 .gframe .gseg button[aria-pressed='true'] { background: var(--g-on); color: var(--g-ink); }
 
-.gframe .gsw { flex: none; position: relative; width: 36px; height: 20px; min-width: 36px; min-height: 20px; padding: 0; border: 0; border-radius: 10px; background: var(--g-fieldline); box-shadow: none; }
-.gframe .gsw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border: 0; border-radius: 50%; background: #cfd0dc; transform: none; box-shadow: none; }
-.gframe .gsw[aria-checked='true'] { background: var(--g-accent); }
-.gframe .gsw[aria-checked='true']::after { left: auto; right: 3px; background: #fff; }
-.gframe .gsw::before { content: ''; position: absolute; inset: -12px -4px; }
+/* (the kit's .sw rules are overridden: here the button is the track, ::before the knob and ::after the hit area) */
+.gframe .sw.gsw { flex: none; position: relative; width: 36px; height: 20px; min-width: 36px; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--g-fieldline); box-shadow: none; }
+.gframe .sw.gsw::before { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border: 0; border-radius: 50%; background: #cfd0dc; transform: none; box-shadow: none; }
+.gframe .sw.gsw[aria-checked='true'] { background: var(--g-accent); }
+.gframe .sw.gsw[aria-checked='true']::before { left: auto; right: 3px; background: #fff; }
+/* The controls draw at the mock's small sizes; each owns an invisible 44 px hit area. */
+.gframe .gbtn, .gframe .gseg button, .gframe .gback, .gframe .gx, .gframe .gsw, .gframe .gnav-item { position: relative; }
+.gframe .gbtn::after, .gframe .gseg button::after, .gframe .gback::after, .gframe .gx::after, .gframe .sw.gsw::after, .gframe .sw.gsw[aria-checked='true']::after, .gframe .gnav-item::after {
+  content: ''; position: absolute; left: 50%; top: 50%; right: auto; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); background: none; border: 0; border-radius: 0; box-shadow: none;
+}
 
 /* Phone home: one row a page, filling the screen. */
 .gframe .ghome { list-style: none; margin: 0; padding: 0; min-height: 100%; display: flex; flex-direction: column; gap: 6px; }

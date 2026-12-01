@@ -74,7 +74,7 @@ for (const width of [390, 1143, 1280, 1920]) {
         await page.waitForSelector('#hx-frame .scene-tab .scene-choice-list button');
         await page.waitForFunction(c => getComputedStyle(document.querySelector('#hx-frame .scene-pill')).color === c, PILL[theme]);
         const m = await page.evaluate(measure);
-        assert.deepEqual(m.tabs.slice(-2), ['story', 'scene']);
+        assert.deepEqual(m.tabs.slice(-2), ['journal', 'scene']);
         assert.equal(m.headPad, '12px 14px');
         assert.equal(m.headFont, '16px 800');
         assert.equal(m.pillFont, '12px');

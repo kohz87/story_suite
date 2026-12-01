@@ -60,7 +60,7 @@ function story(shown) {
   };
 }
 
-const pulseRow = (text, roll, skipped = false) => ({ text, kind: 'Event', roll, skipped, effect: null });
+const pulseRow = (text, at, skipped = false) => ({ text, kind: 'Event', at, roll: null, skipped, effect: null });
 const check = (who, what, working, band, tone) => ({ who, what, working, band, tone });
 const group = (id, label, summary, rows) => ({ id, label, summary, rows });
 const number = (key, label, value) => row(`game.checks.${key}`, label, 'num', value);
@@ -72,7 +72,7 @@ const PULSE = {
     row('director.pulseInvents', 'Pulse invents small events', 'sw', true, { hint: 'from the people and places around you' }),
     row('director.showUnderReply', 'Show the roll under replies', 'sw', false, { hint: '(spoilers)' }),
   ],
-  recentPulses: [pulseRow('A tinker’s cart broke an axle at the river-gate', '14'), pulseRow('Rain swells the Kingfisher ford', '11'), pulseRow('Nothing stirred', null, true), pulseRow('A Watch patrol returns a man short', '17')],
+  recentPulses: [pulseRow('A tinker’s cart broke an axle at the river-gate', 72), pulseRow('Rain swells the Kingfisher ford', 70), pulseRow('Nothing stirred', 68, true), pulseRow('A Watch patrol returns a man short', 66)],
   checkRows: [
     row('game.preroll', 'Roll checks before the reply', 'sw', true),
     row('game.socialDossier', 'Social checks use the dossier', 'sw', true, { hint: 'trust and tension shift persuade, charm, intimidate' }),
@@ -90,10 +90,10 @@ const PULSE = {
       group('strain', 'Strain and wounds', '2 steps harder when Spent · 1 wound steps on a bad result', [number('strainSpentSteps', 'steps harder when Spent', 2)]),
     ],
   },
-  recentChecks: [check('Rav', 'Archery', 'vs 14 · 17 + 3', 'success', 'good'), check('Sai', 'Brawling', 'vs 12 · 9 + 1', 'at a cost', 'cost'), check('Rav', 'Persuade Bernd', 'vs 12 · 6 + 0', 'failure', 'bad'), check('Ys', 'Herbal lore', 'vs 10 · 14 + 2', 'great', 'great')],
+  recentChecks: [check('Rav', 'Archery', 'hard · 17 + 3', 'success', 'good'), check('Sai', 'Brawling', 'fair · 9 + 1', 'at a cost', 'cost'), check('Rav', 'Persuade Bernd', 'fair · 6 + 0', 'failure', 'bad'), check('Ys', 'Herbal lore', 'easy · 14 + 2', 'great', 'great')],
 };
 
-const HOME = { people: '8 met', calendar: '1 October 611', story: 'a plan waiting', pulse: 'quiet · 4 recent', settings: 'prompts, card, rules', diagnostics: '2 notes', packs: 'Arsveil-Type0 0.1.4' };
+const HOME = { people: '8 met', calendar: '1 Oct 611', story: 'a plan waiting', pulse: 'quiet · 4 recent', settings: 'prompts, card, rules', diagnostics: '2 notes', packs: 'Arsveil-Type0 0.1.4' };
 
 /** The game view-model. `empty`: a chat with nobody met and no clock; `planShown`: the director's plan is on screen. */
 export function buildGame({ empty = false, planShown = false } = {}) {
