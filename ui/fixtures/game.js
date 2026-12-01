@@ -87,7 +87,7 @@ const PULSE = {
       group('gear', 'Gear bonus by rarity', 'common +0 · uncommon +1 · rare +2 · epic +2 · legendary +3', [number('gearCommon', 'common', 0)]),
       group('practice', 'Practice per result', 'trivial 1 · failure 3 · success 5 · hard success 10', [number('practiceTrivial', 'trivial', 1)]),
       group('weight', 'Practice weight by rank', '100 · 100 · 80 · 60 · 40 · 20%', [number('weightNovice', 'Novice', 100)]),
-      group('strain', 'Strain and wounds', '2 steps harder when Spent · 1 wound steps on a bad result', [number('strainSpentSteps', 'steps harder when Spent', 2)]),
+      group('strain', 'Strain and wounds', 'Spent: 2 steps harder · a bad result costs 1 wound step', [number('strainSpentSteps', 'steps harder when Spent', 2)]),
     ],
   },
   recentChecks: [check('Rav', 'Archery', 'hard · 17 + 3', 'success', 'good'), check('Sai', 'Brawling', 'fair · 9 + 1', 'at a cost', 'cost'), check('Rav', 'Persuade Bernd', 'fair · 6 + 0', 'failure', 'bad'), check('Ys', 'Herbal lore', 'easy · 14 + 2', 'great', 'great')],

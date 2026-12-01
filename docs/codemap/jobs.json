@@ -1266,5 +1266,6 @@
   "modules/arc/domain-parts/list-query.js": "The director.arcs query: every kept arc, newest first, with its beat progress and next beat.",
   "tests/ui/game/host.test.js": "Tests that the game screen opens, closes, draws its pages and sends their commands.",
   "tests/ui/select/game-story.test.js": "Tests the Story page’s view-model, including that hidden plan content never leaves it.",
-  "tests/modules/arc/arc-list.test.js": "Tests the director.arcs query and that a hand-written arc leaves a waiting plan waiting."
+  "tests/modules/arc/arc-list.test.js": "Tests the director.arcs query and that a hand-written arc leaves a waiting plan waiting.",
+  "tests/ui/game/set-date-live.test.js": "Tests Set date and time through the live port on a real engine: the story clock moves and a rebuild keeps it."
 }
