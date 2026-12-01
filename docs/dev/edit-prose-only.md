@@ -5,7 +5,8 @@ Before PB8 every edit ran the full path: `rebuild`, then `reconcileNow`, which p
 step again from the first one in the chat to the head. At 201 messages, an early edit blocked for 0.9–1.0 s,
 and 92–95 % of that was this reconcile (perf PB6). After PB8 such an edit still rebuilds, but skips the
 reconcile. Every other change runs the full path as before: a block edit, a user message edit, a delete, a
-swipe, a Re-read and a chat change.
+swipe, a Re-read and a chat change. A block edit now also re-reads its reply, after the full path
+([edit-reread.md](edit-reread.md)).
 
 Code: `core/turn/events.js` (`onTimelineChanged`) and `core/turn/edit-prose.js` (the detection).
 Tests: `tests/core/edit-prose-only.test.js` (the skip and the full path) and `tests/core/edit-replay-fuzz.test.js`
@@ -13,9 +14,9 @@ Tests: `tests/core/edit-prose-only.test.js` (the skip and the full path) and `te
 
 ## What the reconcile did for a prose edit
 
-- **An edit never captures.** REPLAY.md ("Source map and ids"): an edit changes the payload hash, "that does not
-  by itself take a block back: Re-read is how an edit reaches the story". `state-fuzz-run.js` asserts it for every
-  edit, including a block edit.
+- **A prose edit never captures.** REPLAY.md ("Source map and ids"): an edit changes the payload hash, "that does not
+  by itself take a block back: Re-read is how an edit reaches the story". `state-fuzz-run.js` asserts it for story
+  text edits; a block edit captures through the automatic Re-read.
 - **`reconcileNow` plans every guarded `replan` step again** from `store.replansFrom()` to the head
   (`replay-blocks.js` `replanned` → `rerunBlock` → `planAgain`). It does this whatever the boundaries say:
   `blockIntact` does not read `prefixHash`. An early edit costs more because the edited reply's text is part of

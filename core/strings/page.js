@@ -103,7 +103,7 @@ export const PAGE_STRINGS = {
     // The small notes under a reply (MODULES §F40).
     notes: {
         missing: 'No change lines came with this reply, so nothing in it changed the story.',
-        missingTitle: 'If something did change, edit the reply to add its <Changes> block, then press Re-read.',
+        missingTitle: 'If something did change, edit the reply to add its <Changes> block; saving the edit reads it.',
         edited: 'This reply was edited. The story keeps its changes as they were until you Re-read it.',
         reread: 'Re-read',
         rereadTitle: 'Read this reply\'s <Changes> block again and replace what it changed',

@@ -1,6 +1,7 @@
 // The scripted chat of tests/core/keep-blocks.test.js: sends, a miss, swipe and swipe back, an edited Re-read (grown, then shrunk),
 // a middle delete, a rewind, a reload and a chat change, with the host setting `keepRecentBlocks` on or off. The flag-off fixture
 // (fixtures/keep-blocks-main.json) was recorded by running this same script on origin/main 08822ad2f, before the setting existed.
+// There each edit was followed by a pressed Re-read; now the edit reads the reply itself, and the fixture's hashes still hold.
 import { createHash } from 'node:crypto';
 import { createHost } from '../../testkit/index.js';
 
@@ -30,11 +31,9 @@ export async function runScript(keep) {
         await send('four', 'I take it.', said('You take it.', ['+ item Coin']));
         const at = host.ctx.chat.length - 1;
         await host.st.editMessage(at, said('You take it and a cup.', ['+ item Coin', '+ item Cup']));
-        await host.turn.reread(at);
         await send('grown', 'I go on.', said('You go on.', ['+ item Stick']));
         const back = host.ctx.chat.length - 1;
         await host.st.editMessage(back, said('You go on, empty-handed.', []));
-        await host.turn.reread(back);
         await send('shrunk', 'I stop.', said('You stop.', ['+ item Stone']));
         await host.st.deleteMessage(4);
         await send('middle delete', 'I rest.', said('You rest.', ['+ item Blanket']));

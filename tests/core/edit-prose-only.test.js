@@ -1,6 +1,6 @@
 // Perf PB8 (docs/dev/edit-prose-only.md): a prose-only edit of a reply (its change block and stray change lines as they
 // were, every block of it applied after the rebuild) skips the reconcile; every other edit still plans the guarded steps
-// again. The work is counted (store.reconcile calls), not only the state: the state is the same either way.
+// again (a block edit is then read again at once: docs/dev/edit-reread.md). The work is counted (store.reconcile calls), not only the state: the state is the same either way.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../testkit/index.js';
@@ -56,14 +56,18 @@ test('the full path still runs for a block edit, a user message edit, a stray ch
     const { host, replies, reconciles } = await chat(t);
     let calls = reconciles();
     const ran = async (label, fn) => { await fn(); assert.equal(reconciles(), calls + 1, `${label}: the reconcile runs`); calls = reconciles(); };
+    const rereads = [];
+    host.sdk.on('head', info => { if (info?.reason === 'reread') rereads.push(true); });
     await ran('a new block in the reply', () => host.st.editMessage(replies[1], `${host.ctx.chat[replies[1]].mes}\n<Changes>\n! tick 5\n</Changes>`));
     await ran('the hidden block changed', () => host.st.editMessage(replies[2], host.ctx.chat[replies[2]].mes.replace('! tick 60', '! tick 61')));
+    assert.equal(rereads.length, 2, 'each block edit read its reply again');
     await ran('a user message', () => host.st.editMessage(replies[2] - 1, 'Go somewhere else.'));
     await ran('a stray change line in the story', () => host.st.editMessage(replies[3], prose(host, replies[3], 'Story 3 goes on.', 'Story 3 goes on.\n! tick 7\n')));
     await ran('no index', async () => {
         host.ctx.chat[replies[4]].mes = prose(host, replies[4], 'Story 4', 'Story four');
         await host.ctx.eventSource.emit(host.ctx.eventTypes.MESSAGE_EDITED);
     });
+    assert.equal(rereads.length, 2, 'a user message, a stray line and an edit with no index read nothing again');
 });
 
 test('the index may come as text (SillyTavern passes a number; a string is read as one)', async t => {
@@ -99,8 +103,11 @@ test('another extension\'s edit listener that runs first and publishes a head do
     host.turn.uninstall({ globalName: null });
     host.ctx.eventSource.on(host.ctx.eventTypes.MESSAGE_EDITED, () => host.events.emit('head', { index: host.store.headIndex() }));
     host.turn.install({ globalName: null });
+    let rereads = 0;
+    host.sdk.on('head', info => { if (info?.reason === 'reread') rereads += 1; });
     await host.st.editMessage(replies[1], host.ctx.chat[replies[1]].mes.replace('! tick 30', '! tick 31'));
     assert.equal(reconciles(), 1, 'the block edit still plans the steps again');
+    assert.equal(rereads, 1, 'and the reply is read again: the verdict was taken before the other listener');
     await host.st.editMessage(replies[2], prose(host, replies[2], 'Story 2 goes on.', 'Story 2, retold.'));
     assert.equal(reconciles(), 1, 'a prose edit still skips');
 });

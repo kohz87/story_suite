@@ -18,16 +18,25 @@ import { createReplyHooks } from './events-hooks.js';
 import { keptProblems } from './problem-keep.js';
 import { createProseEdits } from './edit-prose.js';
 import { castNames } from './edit-names.js';
+import { createEditReread } from './edit-reread.js';
 import { HISTORY_STRINGS } from '../strings/history.js';
 import { fill } from '../strings-parts/text.js';
 export function createEvents(s, deps) {
-    const { ia, markIdle, clearPrompts, ctx, metadata = () => ctx?.chatMetadata, isCarrier, store, ensureInitial, problem, notify, stopChangedInputs, interactionError, reconcileScratch = () => {}, changeHeads, readBlock, strayProblems, legacyProblem, lateLines, captureLines, withCaps, timeline, trySave, saveText, redraw, events, registry, view, prepare, PREPARE_WAIT_MS, rebuild, bus, hasCarrier, reconcileNow, REBUILD_REASONS, INTERCEPTOR_NAME, V1_KEYS, setPrompt, interceptor, onGenerationStarted, onPromptReady, onTextPromptReady, getApi, isolated = () => false, sealIdle = null } = deps;
+    const { ia, markIdle, clearPrompts, ctx, metadata = () => ctx?.chatMetadata, isCarrier, store, ensureInitial, problem, notify, stopChangedInputs, interactionError, reconcileScratch = () => {}, changeHeads, readBlock, strayProblems, legacyProblem, lateLines, captureLines, withCaps, timeline, trySave, saveText, redraw, events, registry, view, prepare, PREPARE_WAIT_MS, rebuild, bus, hasCarrier, reconcileNow, REBUILD_REASONS, INTERCEPTOR_NAME, V1_KEYS, setPrompt, interceptor, onGenerationStarted, onPromptReady, onTextPromptReady, getApi, reread, isolated = () => false, sealIdle = null } = deps;
     const { resumeHeldReply, restoreHeldReply } = createHeldEvents(s, { ctx, metadata, store, problem, interactionError, getOnMessageReceived: () => onMessageReceived });
     const { captureLate } = createLateEvents(s, { ctx, isCarrier, store, problem, changeHeads, readBlock, lateLines, captureLines, withCaps, trySave, saveText, redraw, events, registry, bus });
     const { afterReply, receivedHooks } = createReplyHooks(s, { ia, store, problem, events, registry, view, captureLate, keepLog: () => s.keepLog?.() });
     s.afterReply = afterReply;   // (Re-read asks it for a repair of a reply that still has no block: reread.js)
     // The text each message had, for telling a prose-only edit (docs/dev/edit-prose-only.md).
     const proseEdits = createProseEdits({ ctx, isCarrier, changeHeads, names: () => castNames(view()) });
+    // A change block edited by hand is read again at once (docs/dev/edit-reread.md).
+    const editReread = createEditReread({ ctx, isCarrier, store, reread, notify });
+    // What an edit of message `index` is, told from the text it had: `prose` (the reconcile can be skipped) and `reread` (the message to read again, or null).
+    function editVerdict(index) {
+        // (an edit told with no index is of no known message: Number(null) would name message 0)
+        const at = typeof index === 'string' && index.trim() !== '' ? Number(index) : index;
+        return { index, prose: proseEdits.proseOnly(index), reread: editReread.wanted(at, proseEdits.previous(at)) ? at : null };
+    }
 
     /** MESSAGE_RECEIVED: (messageId, type). */
     async function onMessageReceived(messageId) {
@@ -72,7 +81,7 @@ export function createEvents(s, deps) {
             const problems = [...parsed.problems, ...strayProblems(id, text, heads, { from: at?.from ?? 0, tail: at?.tail === true, stopped }, parsed.lines.map(line => line.raw))];
             if (text !== read) problems.push(problem({ index: id, code: 'DRAFT_DROPPED', message: 'The model wrote a draft of the reply in front of the reply itself; the draft was cut and the reply kept.' }));
             const cut = block === null ? null : cutLine(text, 'Changes', at);
-            if (cut) problems.push(problem({ index: id, line: cut, code: 'CUT_OFF', message: `The reply ended in the middle of the change line "${cutAt(cut, 80)}" (nothing after it on its line, and the block was not closed), so it was not used. Continue finishes it; or end the line and close the block by hand, then Re-read.` }));
+            if (cut) problems.push(problem({ index: id, line: cut, code: 'CUT_OFF', message: `The reply ended in the middle of the change line "${cutAt(cut, 80)}" (nothing after it on its line, and the block was not closed), so it was not used. Continue finishes it; or edit the reply to end the line and close the block (saving the edit reads it again).` }));
             // The previous reply's safety-net lines that came after the reader sent (not for a Continue).
             const late = current.type === 'continue' ? [] : lateLines(id, parsed.lines.map(line => line.raw));
             const result = await captureLines(id, parsed.lines, at ? current.base : null, current.type, { late, prechecks: current.prechecks });
@@ -217,13 +226,6 @@ export function createEvents(s, deps) {
         return store.renamed?.(from, to) ?? false;
     }
 
-    /**
-     * Deleted messages, swipes, a greeting picked, an edit: the state is rebuilt from what is stored. `reason` ('delete', 'swipe',
-     * 'edit'; anything else is none) rides on the head event for the public API's `story:rebuilt`. `index`: the message an
-     * edit changed (MESSAGE_EDITED). A prose-only edit (its change block and stray change lines as they were, and every block
-     * of the reply applied after the rebuild) skips the reconcile: an edit plans nothing again by itself, Re-read is how it
-     * reaches the story (docs/dev/edit-prose-only.md). Without an index, or any other edit, the full path runs.
-     */
     // The rewritten greeting is drawn again and saved with the chat.
     async function keepGreeting() {
         store.restampHashes?.(0);
@@ -241,11 +243,19 @@ export function createEvents(s, deps) {
         else if (reason === 'edit' && Number.isInteger(index) && index < history.from && isCarrier(ctx?.chat?.[index])) notify(fill(HISTORY_STRINGS.sealedEdited, { window: history.window }));
     }
 
+    /**
+     * Deleted messages, swipes, a greeting picked, an edit: the state is rebuilt from what is stored. `reason` ('delete', 'swipe',
+     * 'edit'; anything else is none) rides on the head event for the public API's `story:rebuilt`. `index`: the message an
+     * edit changed (MESSAGE_EDITED). A prose-only edit (its change block and stray change lines as they were, and every block
+     * of the reply applied after the rebuild) skips the reconcile (docs/dev/edit-prose-only.md). Without an index, or any other
+     * edit, the full path runs; an edit that changed a reply's change block then reads that reply again (docs/dev/edit-reread.md).
+     */
     async function onTimelineChanged(reason, index = null) {
         // (told from the text first, best by the edit's first listener: a listener before this one may publish a head, which remembers the new text)
-        const told = s.proseVerdict;
-        s.proseVerdict = null;
-        const prose = reason !== 'edit' ? null : told && told.index === index ? told.prose : proseEdits.proseOnly(index);
+        const told = s.editVerdict;
+        s.editVerdict = null;
+        const verdict = reason !== 'edit' ? null : told && told.index === index ? told : editVerdict(index);
+        const prose = verdict?.prose ?? null;
         if (typeof prepare === 'function') { try { await within(prepare({ scan: false }), PREPARE_WAIT_MS); } catch { /* the loader reports its own failure */ } }
         const rewritten = reason === 'swipe' && rewriteGreeting(ctx?.chat);
         rebuild({ publish: false });
@@ -262,6 +272,8 @@ export function createEvents(s, deps) {
         if (timeline?.needsRecovery()) await timeline.recover();
         // one head, after the steps that follow the change are planned again
         events?.emit('head', { index: store.headIndex(), ...(REBUILD_REASONS.has(reason) ? { reason } : {}) });
+        // (after the full path, as the Re-read button pressed now would run; a refused one leaves the edit as it was before)
+        if (verdict && verdict.reread !== null) await editReread.run(verdict.reread);
     }
 
     /**
@@ -335,8 +347,8 @@ export function createEvents(s, deps) {
         for (const [event, reason] of [[names.MESSAGE_DELETED, 'delete'], [names.MESSAGE_SWIPED, 'swipe'], [names.CHARACTER_FIRST_MESSAGE_SELECTED, 'swipe']]) on(event, () => onTimelineChanged(reason));
         // (the edited message's index goes with it: a prose-only edit skips the reconcile)
         on(names.MESSAGE_EDITED, index => onTimelineChanged('edit', index));
-        // Whether an edit is prose-only is told before any other listener of the edit runs (SillyTavern's makeFirst).
-        const tell = index => { s.proseVerdict = { index, prose: proseEdits.proseOnly(index) }; };
+        // What an edit is gets told before any other listener of the edit runs (SillyTavern's makeFirst).
+        const tell = (index = null) => { s.editVerdict = editVerdict(index); };
         if (names.MESSAGE_EDITED && typeof source?.makeFirst === 'function') {
             source.makeFirst(names.MESSAGE_EDITED, tell);
             s.listeners.push([names.MESSAGE_EDITED, tell]);

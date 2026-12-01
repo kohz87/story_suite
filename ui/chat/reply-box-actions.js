@@ -44,7 +44,7 @@ export function replyBoxActions(actions, on = {}) {
     a.offers > 0 ? act(plural(a.offers, 'pack offer', 'pack offers'), () => on.onOffers?.()) : null,
   ].filter(Boolean);
   if (a.unrecorded === true) {
-    const title = 'The reply came with no change block, so nothing in it was kept. Add its lines to the reply, then Re-read.';
+    const title = 'The reply came with no change block, so nothing in it was kept. Edit the reply to add them; saving the edit reads them.';
     const inside = [h('span', { class: 'bang', 'aria-hidden': 'true' }, '!'), h('span', { class: 'lb' }, `No changes recorded${on.onReread ? ' — Re-read' : ''}`)];
     items.push(on.onReread
       ? h('button', { type: 'button', class: 'ab need', title, dataset: { unrecorded: '1' }, onClick: () => on.onReread() }, inside)

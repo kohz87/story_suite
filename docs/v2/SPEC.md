@@ -541,7 +541,8 @@ to the last reply, §2.2). A query gets the same as `tools.reply` (for `sdk.quer
 per-reply bookkeeping can be kept and read for a click after the reply as well (RX-E-2).
 
 A swipe of that reply is a new carrier swipe: it gets its own capture; the receipts it told are told again
-because the new swipe's `narrated` starts empty. Editing a reply's text does not re-capture; a **Re-read**
+because the new swipe's `narrated` starts empty. Editing a reply's story text does not re-capture; an edit of its change block
+re-reads it at once (docs/dev/edit-reread.md). A **Re-read**
 action in Story Block (`sdk.reread`, §3.1) replaces that carrier's `story` receipts with a fresh capture
 (its `ui` and `system` receipts stay after them; a system step marked `replan`, §3, runs again on them;
 the afterCapture steps are asked for again right after the new story lines, step 3). A Re-read keeps each line's and

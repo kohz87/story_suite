@@ -242,7 +242,8 @@ out from the record's stored `sid` and saved with it:
   status panel or reasoning tags, is part of it; stray change lines that hiding moves out of the prose are too, so a
   reply that had some reads as changed once it is hidden. An edit or a Continue changes the hash and not the pair;
   the hash a block recorded in `boundaries[0].payloadHash` then no longer matches (the owner's hook is given both).
-  That does not by itself take a block back: Re-read is how an edit reaches the story, and it plans the blocks again.
+  That does not by itself take a block back: Re-read is how an edit reaches the story, and it plans the blocks again (an edit that
+  changes the reply's change block runs that Re-read on its own: docs/dev/edit-reread.md).
 * Deleted mappings are archived (see "The archive of deleted ids"); saves and snapshots (a later package) keep their own copy too.
 
 The ids a record may not take (another record's swipe key or evidence id, another message's canonical sid, a block
