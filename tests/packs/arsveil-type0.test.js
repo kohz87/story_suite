@@ -96,3 +96,8 @@ test('no event or template names a removed event or fact, or keeps wording that 
     });
     assert.deepEqual(bad, []);
 });
+
+test('Bluewatch cannot fall before the Thinning has run a month (a fall in the run-up from the prologue moved its cast away before the start)', () => {
+    const fall = written.content.worldEvents.find(event => event.id === 'bw-bluewatch-falls');
+    assert.ok(fall.requires.includes('fired:bw-thinning-opens + 30 days'), JSON.stringify(fall.requires));
+});

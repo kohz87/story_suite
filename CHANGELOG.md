@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.3: Bluewatch can no longer fall before the Thinning opens. A long time skip from the prologue could ruin it early and move its people (Clover) away before the start.
 - NPC State: the automatic Refresh no longer starts its count again each time you reload SillyTavern, and replies you hid still count.
 - NPC State: someone met with no background or personality yet gets them filled in a few replies later, from the story (one quiet Refresh). Settings › People turns it off.
 - NPC State: when the story names or renames someone, their dossier now takes the new name. The old name still finds them, and everything else about them stays.
