@@ -1,0 +1,93 @@
+/* Styles for the dossier sheet (ui/tabs/people/dossier-view): the portrait column and the right column of sections. Sized from the suite window (container su-root,
+   as dossier.css): a phone below 600 px is one fixed-height column that scrolls, portrait on top; a desktop from 1,080 px is two columns, the portrait fixed on the left
+   and the details scrolling on the right. Every rule sits under .dsheet, which is inside .dossier (its colours come from dossier.css). */
+.dsheet{display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;overflow-y:auto;padding:12px 14px 20px;scrollbar-width:none;color:var(--su-text);font:400 14px/1.5 var(--su-font)}
+.dsheet::-webkit-scrollbar{display:none}
+.dsheet .dcol-port{display:flex;flex-direction:column;gap:10px;flex:none}
+.dsheet .dpic{display:block;width:100%;aspect-ratio:1/1;max-height:360px;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--d-on);cursor:zoom-in}
+.dsheet .dpic img{display:block;width:100%;height:100%;object-fit:cover}
+.dsheet .dpic .ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:800 64px var(--su-font);color:var(--su-soft);background-size:cover;background-position:center}
+.dsheet .dwho{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dsheet .dname{font:800 24px/1.15 var(--su-font);color:var(--su-text);overflow-wrap:anywhere}
+.dsheet .drole{font:600 13px var(--su-font);color:var(--su-muted)}
+.dsheet .dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.dsheet .chip{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:999px;border:1px solid var(--su-line2);background:var(--su-tint);font:700 12px var(--su-font);color:var(--su-soft)}
+.dsheet .chip.pres{color:var(--su-ok-t)}
+.dsheet .chip.fol{color:var(--pk-gold);border-color:var(--pk-gold)}
+.dsheet .dacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dsheet .dbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--su-line2);border-radius:12px;background:var(--su-panel2);color:var(--su-text);font:800 13px var(--su-font);white-space:nowrap;cursor:pointer}
+.dsheet .dcol-right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dsheet .dsec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dsheet .dsh{font:800 13px var(--su-font);letter-spacing:.02em;color:var(--m2);display:flex;align-items:baseline;gap:10px}
+.dsheet .dsh small{font:600 12px var(--su-font);color:var(--su-muted);letter-spacing:0}
+.dsheet .db1{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px 12px;border:1px solid var(--su-line);border-radius:14px;background:var(--su-panel)}
+.dsheet .db1 .bl{font:800 11px var(--su-font);letter-spacing:.08em;text-transform:uppercase;color:var(--su-muted)}
+.dsheet .db1 p{margin:0;overflow-wrap:anywhere}
+.dsheet .dgrid{display:grid;grid-template-columns:1fr;gap:8px}
+.dsheet .dgrid .wide{grid-column:1/-1}
+.dsheet .dmood .mw{font:800 18px var(--su-font);color:var(--m3)}
+.dsheet .dbars{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.dsheet .dax{display:grid;grid-template-columns:70px 1fr 36px;align-items:center;gap:8px;font:700 12px var(--su-font)}
+.dsheet .dax span{color:var(--su-soft)}
+.dsheet .dax i{position:relative;height:6px;border-radius:3px;background:var(--su-line2)}
+.dsheet .dax em{position:absolute;top:0;bottom:0;border-radius:3px;background:currentColor}
+.dsheet .dax u{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--su-muted)}
+.dsheet .dax b{text-align:right;font-weight:800}
+.dsheet .dax[data-axis="feeling"]{color:var(--m3)}
+.dsheet .dax[data-axis="energy"]{color:var(--d-energy)}
+.dsheet .dax[data-axis="control"]{color:var(--d-control)}
+.dsheet .dmets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dsheet .dmt{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--su-line);border-radius:14px;background:var(--su-panel);color:var(--su-text)}
+.dsheet .dmt span{font:800 11px var(--su-font);letter-spacing:.08em;text-transform:uppercase;color:currentColor}
+.dsheet .dmt b{font:800 20px var(--su-font);color:var(--su-text)}
+.dsheet .dmt b em{margin-left:6px;font:700 12px var(--su-font);color:var(--su-ok-t);font-style:normal}
+.dsheet .dmt i{position:relative;height:5px;border-radius:3px;background:var(--su-line2);overflow:hidden}
+.dsheet .dmt u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:currentColor}
+.dsheet .dmt.f0{color:var(--m0)}.dsheet .dmt.f1{color:var(--m1)}.dsheet .dmt.f2{color:var(--m2)}.dsheet .dmt.f3{color:var(--m3)}
+.dsheet .dbtw{margin-top:2px}
+.dsheet .dstage{margin:0;font:700 13px var(--su-font);color:var(--su-ok-t)}
+.dsheet .dstage span{color:var(--su-muted);font-weight:600}
+.dsheet .dab{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 12px;border:1px solid var(--su-line);border-radius:14px;background:var(--su-panel)}
+.dsheet .dabn{font:800 14px var(--su-font)}
+.dsheet .dabr{font:700 12px var(--su-font);color:var(--m2);justify-self:end}
+.dsheet .dabb{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:var(--su-line2);overflow:hidden}
+.dsheet .dabb em{display:block;height:100%;background:var(--m2)}
+.dsheet .dabv{grid-column:1/-1;font:600 11px var(--su-font);color:var(--su-muted)}
+.dsheet .dabs{display:flex;flex-direction:column;gap:8px}
+.dsheet .dtie{align-items:center;text-align:left;cursor:default;flex-direction:row}
+.dsheet button.dtie{cursor:pointer;color:inherit;font:inherit}
+.dsheet .dtie .a{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--pk-disc);background-size:cover;font:800 15px var(--su-font);color:var(--su-text)}
+.dsheet .dtx{display:flex;flex-direction:column;min-width:0}
+.dsheet .dtx b{font:800 14px var(--su-font)}
+.dsheet .dtx p{margin:0;font:400 12.5px var(--su-font);color:var(--su-soft)}
+.dsheet .dstory{display:flex;flex-direction:column;border:1px solid var(--su-line);border-radius:14px;background:var(--su-panel);overflow:hidden}
+.dsheet .dst{display:grid;grid-template-columns:96px 12px 44px minmax(0,1fr) auto;align-items:baseline;gap:6px;padding:9px 12px;border-top:1px solid var(--su-line)}
+.dsheet .dst:first-child{border-top:0}
+.dsheet .sd{font:700 12.5px var(--su-font);color:var(--su-soft);white-space:nowrap}
+.dsheet .sx{font-style:normal;color:var(--su-muted)}
+.dsheet .sn{font:800 12.5px var(--su-font);color:var(--m2);white-space:nowrap}
+.dsheet .sr{margin:0;min-width:0;overflow-wrap:anywhere}
+.dsheet .sv{display:inline-flex;gap:6px;white-space:nowrap;font:700 12.5px var(--su-font);color:var(--su-ok-t)}
+.dsheet .sv i{font-style:normal;color:var(--su-muted)}
+.dsheet .sv em{font-style:normal}
+.dsheet .dsecs{display:flex;flex-direction:column;gap:8px}
+.dsheet .dsc{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--su-line);border-radius:14px;background:var(--su-panel)}
+.dsheet .dsc.open b{font:800 14px var(--su-font);color:var(--pk-gold)}
+.dsheet .dsc-op{font:700 12px var(--su-font);color:var(--su-ok-t)}
+.dsheet .dsc.lock{background:transparent;border-style:dashed;color:var(--su-muted)}
+.dsheet .dsc.lock p{margin:0;color:var(--su-muted)}
+.dsheet .dsc-lk{font:800 11px var(--su-font);letter-spacing:.08em;text-transform:uppercase;color:var(--su-muted)}
+.dsheet .dadd{justify-self:start;margin-top:4px}
+.dsheet .fine{margin:0;font:400 12px/1.4 var(--su-font);color:var(--su-muted)}
+
+/* desktop: two columns, the portrait fixed on the left and the details scrolling on the right */
+@container su-root (min-width:1080px){
+  .dsheet{flex-direction:row;align-items:flex-start;gap:28px;padding:22px 28px 28px;overflow:hidden}
+  .dsheet .dcol-port{width:300px;flex:none;position:sticky;top:0}
+  .dsheet .dcol-right{flex:1;min-width:0;height:100%;overflow-y:auto;padding-right:6px;scrollbar-width:none}
+  .dsheet .dcol-right::-webkit-scrollbar{display:none}
+  .dsheet .dsh{font-size:14px}
+  .dsheet .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dsheet .dpic{max-height:none}
+  .dsheet .dst{grid-template-columns:110px 12px 48px minmax(0,1fr) auto}
+}
