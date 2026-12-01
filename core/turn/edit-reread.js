@@ -20,7 +20,8 @@ import { blockEdited } from './edit-block.js';
  */
 export function createEditReread({ ctx, isCarrier, store, reread, notify = () => {}, recordOf = readRecord }) {
     let queue = Promise.resolve();
-    const unread = new WeakMap();    // message → { swipe, text }: the text whose block was last read, while a later block waits
+    const unread = new WeakMap();    // message → Map(swipe → the text whose block was last read), while a later block of that swipe waits
+    const forget = message => unread.get(message)?.delete(message.swipe_id);
 
     function sealed(index) {
         let history = null;
@@ -34,19 +35,19 @@ export function createEditReread({ ctx, isCarrier, store, reread, notify = () =>
         const message = chat[index];
         if (!message || typeof message !== 'object' || !isCarrier(message) || !recordOf(message)) return false;
         if (sealed(index)) return false;
-        const held = unread.get(message);
-        const read = held && held.swipe === message.swipe_id ? held.text : before;
+        const read = unread.get(message)?.get(message.swipe_id) ?? before;
         if (!blockEdited(read, message.mes)) {
-            unread.delete(message);
+            forget(message);
             return false;
         }
-        unread.set(message, { swipe: message.swipe_id, text: read });
+        if (!unread.has(message)) unread.set(message, new Map());
+        unread.get(message).set(message.swipe_id, read);
         return true;
     }
 
     function settle(index) {
         const message = ctx?.chat?.[index];
-        if (message && typeof message === 'object') unread.delete(message);
+        if (message && typeof message === 'object') forget(message);
     }
 
     function run(index) {

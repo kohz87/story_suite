@@ -138,3 +138,18 @@ test('a read told through settle (the button) ends the unread block', () => {
     api.settle(1);
     assert.equal(api.wanted(1, message.mes), false);
 });
+
+test('an unread block of one swipe outlives edits and reads of another swipe', () => {
+    const original = `Story.\n\n${BLOCK}`;
+    const changed = `Story.\n\n<Changes>\n! tick 31\n</Changes>`;
+    const message = { ...reply('Story.'), mes: changed, swipe_id: 0 };
+    const { api } = setup({ chat: [user('Go.'), message] });
+    assert.equal(api.wanted(1, original), true);
+    Object.assign(message, { swipe_id: 1, mes: 'Other, retold.' });
+    assert.equal(api.wanted(1, 'Other.'), false);
+    message.mes = `Other.\n\n${BLOCK}`;
+    assert.equal(api.wanted(1, 'Other, retold.'), true);
+    api.settle(1);
+    Object.assign(message, { swipe_id: 0, mes: `Retold.\n\n<Changes>\n! tick 31\n</Changes>` });
+    assert.equal(api.wanted(1, changed), true);
+});
