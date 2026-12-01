@@ -56,13 +56,6 @@ const SCENARIOS = [
         },
     },
     {
-        id: 'gear_on',
-        title: 'Lean RPG on: the item line teaches the gear words and when to use them (gear is always on)',
-        configure: host => {
-            host.features.set('story-block.rpg', true);
-        },
-    },
-    {
         id: 'v1_blocks_on',
         title: 'Lean RPG on with the four Combat Rules v1 blocks pinned (their prompts are pinned)',
         configure: async host => {

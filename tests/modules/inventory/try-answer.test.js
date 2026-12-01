@@ -33,7 +33,7 @@ test('the reader\'s try answers from what they wear', () => {
 });
 
 test('a try with no worn piece for it is not made', () => {
-    assert.deepEqual(tryGearAnswer(state, { words: ['archery'] }, { condOf }), { owner: 'party', made: false, rarity: null, item: null });
+    assert.deepEqual(tryGearAnswer(state, { words: ['fishing'] }, { condOf }), { owner: 'party', made: false, rarity: null, item: null });
 });
 
 test('a companion\'s try answers from their keepsakes, not the reader\'s stacks', () => {

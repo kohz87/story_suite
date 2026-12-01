@@ -19,11 +19,13 @@ export function keepsakeOf(def, cond = COND_MAX) {
     return { name: cut(def?.name, NAME_MAX), description: cut(words.filter(Boolean).join(', '), DESC_MAX) };
 }
 
-/** The condition a keepsake's description says (its worn, torn or broken word), at that word's lowest value; Good (100) when it says none. */
+const partsOf = keepsake => String(keepsake?.description ?? '').split(',').map(part => part.trim().toLowerCase());
+
+/** The condition a keepsake's description says: its last comma part when that part is only a worn, torn or broken word (prose that merely
+ * uses the word, "a worn satchel", says nothing), at that word's lowest value; Good (100) when it says none. */
 export function keepsakeCond(keepsake) {
-    const text = String(keepsake?.description ?? '').toLowerCase();
-    const word = WEAR_WORDS.find(one => new RegExp(`\\b${one}\\b`).test(text));
-    return word ? CONDITION[word].min : COND_MAX;
+    const word = partsOf(keepsake).at(-1);
+    return WEAR_WORDS.includes(word) ? CONDITION[word].min : COND_MAX;
 }
 
 /** Whether one more keepsake fits a person's list (at most KEEPSAKE_MAX). */

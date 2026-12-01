@@ -362,6 +362,9 @@ commands: {
   inside it (`INVALID`).
 * `ctx.whileSame(domain, path)`: all of this command's changes are replayed only while the value at `path` is the one it found there
   (§2.2 rule k); any domain's, `path` a pointer inside it (`INVALID`). Nested calls share the block, so the condition covers them.
+* `ctx.whileListed(domain, path, item)`: this command takes `item` out of the list at `path` (any domain's): its changes are replayed only while that list holds
+  `item` (§2.2 rule k, a condition `{ path, has }`), and its write of the list (`replace`, or `remove` when it empties) carries `drop`: on replay the list is
+  written as it is then, less `item`, so a deleted reply between a gift and its take-back neither lapses nor undoes the take-back (`INVALID` for a bad path).
 * `ctx.anchored(domain, path, { period, roll, to? })`: this command's write of the number at `path` is a set that depends on the value before it (§2.2 rule h);
   `period` a whole number of 1 or more, `roll` `'same'`, `'after'` or `'day'`, `to` (optional) a whole number, the face before a `same` clamp; owner only (`NOT_OWNER`), `INVALID` for a bad path, period or roll, `CONFLICT` with `ctx.absolute` on the same path.
 * `ctx.query(name, args)` runs a registered query against the transaction's current state (drafts included).

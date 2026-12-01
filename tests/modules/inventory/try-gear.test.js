@@ -10,7 +10,7 @@ const pieces = [
 ];
 
 test('tryWordsOf reads the words of a text or a list, singular and lower case, once each', () => {
-    assert.deepEqual(tryWordsOf('Bows, Archery'), ['bow', 'archery']);
+    assert.deepEqual(tryWordsOf('Bows, Archery'), ['bow', 'archery', 'crossbow', 'longbow', 'arrow', 'quiver']);
     assert.deepEqual(tryWordsOf(['Longbow', 'bow', 'Bows']), ['longbow', 'bow']);
     assert.deepEqual(tryWordsOf(undefined), []);
 });
@@ -33,7 +33,14 @@ test('a piece with no rarity reads as common', () => {
 });
 
 test('no piece for the try, or no pieces at all: not made, no rarity', () => {
-    assert.deepEqual(tryGearOf(pieces, ['archery']), { made: false, rarity: null, item: null });
+    assert.deepEqual(tryGearOf(pieces, ['fishing']), { made: false, rarity: null, item: null });
     assert.deepEqual(tryGearOf([], ['bow']), { made: false, rarity: null, item: null });
     assert.deepEqual(tryGearOf(undefined, ['bow']), { made: false, rarity: null, item: null });
+});
+
+test('function words in a try never make a piece, and a skill brings its things', () => {
+    const worn = [{ stack: 'a', name: 'Cloak of the Night', rarity: 'epic', cond: 100 }, { stack: 'b', name: 'Yew Longbow', rarity: 'rare', cond: 100 }];
+    assert.equal(tryGearOf(worn, ['Athletics', 'climb the wall']).made, false);
+    assert.equal(tryGearOf(worn, ['Persuasion', 'talk the guard out of it']).made, false);
+    assert.equal(tryGearOf(worn, ['Archery', 'shoot the guard']).item.name, 'Yew Longbow');
 });

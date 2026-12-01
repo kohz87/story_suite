@@ -32,3 +32,12 @@ test('a keepsake with no name is left out, and a missing list is empty', () => {
     assert.deepEqual(piecesOfKeepsakes([{ description: 'rare' }, null]), []);
     assert.deepEqual(piecesOfKeepsakes(undefined), []);
 });
+
+test('only a last part that is just the wear word is a condition; prose with the word is not', () => {
+    const [bow, shield, worn] = piecesOfKeepsakes([
+        { name: 'Longbow', description: 'mends the broken string herself, rare' },
+        { name: 'Iron shield', description: 'never broken in battle' },
+        { name: 'Yew bow', description: 'rare, worn' },
+    ]);
+    assert.deepEqual([bow.cond, shield.cond, worn.cond], [100, 100, 40]);
+});

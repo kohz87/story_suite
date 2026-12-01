@@ -6,6 +6,7 @@ import { grantInto, addStack, looseMatch } from '../stacks-parts/granting.js';
 import { take } from '../stacks-parts/taking.js';
 import { defineByName } from '../stacks-parts/def-create.js';
 import { keepsakeOf, keepsakeCond, keepsakeRoom } from '../keepsake-give.js';
+import { keepsakeProse } from '../keepsake-prose.js';
 import { keepsakeNamed } from '../keepsake-people.js';
 import { cleanDesc } from '../desc.js';
 import { condOf, condWrite, COND_MAX } from '../state.js';
@@ -39,10 +40,10 @@ export function giveAway(ctx, inv, stack, person) {
  */
 export function takeBack(ctx, inv, person, kept, env, { story = false, before = null } = {}) {
     const { def, created } = defineByName(ctx, inv, kept.name, env, { note: '', owner: 'party' });
-    if (created && !def.desc && cleanDesc(kept.description) !== null) def.desc = cleanDesc(kept.description);
+    if (created && !def.desc && cleanDesc(keepsakeProse(kept)) !== null) def.desc = cleanDesc(keepsakeProse(kept));
     before?.(def);
-    // (with the reply that gave it deleted, or their list otherwise changed, the whole take-back is left off: the item is never yours twice)
-    ctx.whileSame?.('people', `/npcs/${person.id}/keepsakes`);
+    // (with the reply that gave it deleted the whole take-back is left off, the item is never yours twice; their other keepsakes may change: only this one is taken out)
+    ctx.whileListed?.('people', `/npcs/${person.id}/keepsakes`, kept);
     ctx.call('people.fields', { id: person.id, fields: { keepsake: `- ${kept.name}` } });
     const cond = keepsakeCond(kept);
     if (cond === COND_MAX) return { def, stack: grantInto(ctx, inv, def, 1, 'party', '', false, story)[0] };
