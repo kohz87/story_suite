@@ -56,9 +56,10 @@ Tests: `tests/core/edit-prose-only.test.js` (the skip and the full path) and `te
 3. The message is a carrier holding a record. A user message edit runs the full path. A Re-read of the next
    reply reads the user text (`ctx.chat.lastUser`).
 4. Capture-relevant text is unchanged, by exact string equality:
-   - **The block region:** the text from the first `<Changes` or `<!-- STORY_SUITE_V2` (the same cut as
-     `payloadText`) to the end, trailing space ignored. SillyTavern trims a message on save when
-     `trim_spaces` is on.
+   - **The change blocks:** each hidden `<!-- STORY_SUITE_V2 … -->` comment and each bare `<Changes>` block (one
+     left open runs to the end), trailing space ignored (`edit-block.js`). SillyTavern trims a message on save when
+     `trim_spaces` is on. Story text after a block is story text: `payloadText` (the reply up to its first marker) does
+     not hold it either.
    - **The stray change lines** in the prose (`capture/stray.js` `strayLines` with the turn's change heads):
      both the lines taken and the lines kept.
    - **No word a capture reads is added or removed** (`core/turn/edit-words.js`, names from `edit-names.js`). The words of the two

@@ -1,15 +1,19 @@
 // Story Suite v2: did an edit change a reply's change block? (F1; docs/dev/edit-prose-only.md, docs/dev/edit-reread.md).
-// The block is the text from the first `<Changes` (or the hidden `<!-- STORY_SUITE_V2` comment that holds it once read) to the
-// end, trailing space ignored: the same cut `payloadText` makes. Story text around the block, and change-looking lines in the
-// prose, are not part of it: an edit that leaves the block as it was does not read the reply again.
+// The block is what a read takes for it: each hidden `<!-- STORY_SUITE_V2 … -->` comment, and each bare <Changes>…</Changes>
+// block outside them (one left open runs to the end; trailing space ignored). Story text before, between and after them, a
+// mention of the tag in the story, and change-looking lines in the prose are not part of it: an edit that leaves the blocks as
+// they were does not read the reply again. SillyTavern's edit box shows the hidden comment last, so a sentence added at the
+// end of a reply lands after its `-->`.
 
-const MARKER = /<Changes\b|<!--\s*STORY_SUITE_V2\b/i;
+import { bareBlocks, hiddenPairs } from '../capture/blocks.js';
 
-/** The change block of a reply text (from its first marker to the end, trailing space ignored); '' when it holds none. */
+/** The change blocks of a reply text, in order, one after another (story text left out); '' when it holds none. */
 export function blockRegion(text) {
     const source = String(text ?? '');
-    const at = source.search(MARKER);
-    return at < 0 ? '' : source.slice(at).trimEnd();
+    return [...hiddenPairs(source), ...bareBlocks(source, 'Changes')]
+        .sort((a, b) => a.start - b.start)
+        .map(span => source.slice(span.start, span.end).trimEnd())
+        .join('\n');
 }
 
 /**

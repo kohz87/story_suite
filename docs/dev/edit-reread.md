@@ -11,13 +11,14 @@ and `edit-replay-fuzz.test.js` (the automatic Re-read equals the button).
 
 ## What counts as a change
 
-The **block** is the text from the first `<Changes` or `<!-- STORY_SUITE_V2` (the hidden comment that holds a read
-block, which SillyTavern's edit box shows) to the end of the reply, trailing space ignored, compared by exact text.
-It is compared with the text the message had before the edit.
+The **block** is each hidden `<!-- STORY_SUITE_V2 … -->` comment (it holds a read block, and SillyTavern's edit box
+shows it) and each bare `<Changes>…</Changes>` block outside them (one left open runs to the end), trailing space
+ignored, compared by exact text. It is compared with the block last read: the one the message had before the edit, or,
+while an earlier edit of it is still unread (below), the one from before that edit.
 
 - A block line added, changed or removed, a new block typed after the story, or the whole block deleted: read again.
-  So is any text typed after the block, since it is part of that stretch.
-- Story text in front of the block: nothing. This includes a change-looking line typed into the story, and a day,
+- Story text before, between or after the blocks: nothing. A sentence added at the end of the reply lands after the
+  hidden comment's `-->`. This includes a change-looking line typed into the story, and a day,
   month, cast name or `#N` added there. **Re-read** still reads such lines when it is pressed.
 
 ## When it does not run
@@ -27,6 +28,9 @@ It is compared with the text the message had before the edit.
 - A sealed reply: its changes are in the chat's base, and the sealed notice says so.
 - A Re-read that is refused (a reply is being written, an interaction holds the reply, a module it needs is not
   ready): the reason is shown as a notice, the edit stands as any edit did before, and **Re-read** can be pressed later.
+  The block stays unread: any later edit of that reply, of its story text too, reads it, unless the edit puts the block
+  last read back. A successful Re-read (the button's too) ends this. It is kept for the session only, so after a reload
+  or a chat change that brings new message objects, **Re-read** is how the block reaches the story.
 
 ## Order
 

@@ -3,8 +3,7 @@
 // MESSAGE_EDITED SillyTavern has already written the new text, so `proseOnly(index)` compares it with what was remembered.
 // It is prose-only, so the turn may skip the reconcile, only when all of these hold, by exact equality: the index is a whole
 // message of the chat, the message and its swipe and the chat's length are the ones remembered, the message is a carrier
-// holding a record, and its capture-relevant text is the same (the block region from the first `<Changes` or hidden-comment
-// marker to the end, the stray change lines in the story, and no v1 envelope either side) and the edit adds or removes no word a capture reads (edit-words.js: a day or month name, a cast name or alias, a "#N"). Anything else: null (the full path).
+// holding a record, and its capture-relevant text is the same (the change blocks, hidden or bare: edit-block.js; the stray change lines in the story, and no v1 envelope either side) and the edit adds or removes no word a capture reads (edit-words.js: a day or month name, a cast name or alias, a "#N"). Anything else: null (the full path).
 
 import { readRecord } from '../persist.js';
 import { strayLines } from '../capture.js';

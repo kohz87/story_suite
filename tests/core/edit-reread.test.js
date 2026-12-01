@@ -111,3 +111,30 @@ test('a later run still goes through after an earlier one threw', async () => {
     await api.run(1);
     assert.equal((await api.run(1)).ok, true);
 });
+
+test('an unread block is still wanted after an edit of the story text alone, until it is read or put back', async () => {
+    const original = `Story.\n\n${BLOCK}`;
+    const message = reply('Story.', '<Changes>\n! tick 31\n</Changes>');
+    const answers = [{ ok: false, code: 'REFUSED', message: 'Not now.' }, { ok: true }];
+    const { api } = setup({ chat: [user('Go.'), message], rereadResult: () => answers.shift() });
+    assert.equal(api.wanted(1, original), true);
+    await api.run(1);
+    const edited = message.mes;
+    message.mes = `Retold. ${edited}`;
+    assert.equal(api.wanted(1, edited), true, 'refused: the block is still unread');
+    await api.run(1);
+    assert.equal(api.wanted(1, message.mes), false, 'read: nothing is unread');
+
+    message.mes = original;
+    assert.equal(api.wanted(1, edited), true);
+    message.mes = edited;
+    assert.equal(api.wanted(1, original), false, 'the block last read was put back');
+});
+
+test('a read told through settle (the button) ends the unread block', () => {
+    const message = reply('Story.', '<Changes>\n! tick 31\n</Changes>');
+    const { api } = setup({ chat: [user('Go.'), message] });
+    assert.equal(api.wanted(1, `Story.\n\n${BLOCK}`), true);
+    api.settle(1);
+    assert.equal(api.wanted(1, message.mes), false);
+});

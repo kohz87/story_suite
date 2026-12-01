@@ -60,6 +60,18 @@ test('a story text edit that leaves the change block alone does not read the rep
     assert.deepEqual(names(host), ['Torch']);
 });
 
+test('story text typed after the hidden comment does not read the reply again', async t => {
+    const { host, earlier } = await chat(t);
+    let rereads = 0;
+    host.sdk.on('head', info => { if (info?.reason === 'reread') rereads += 1; });
+    assert.match(host.ctx.chat[earlier].mes, /-->$/);
+    await host.st.editMessage(earlier, `${host.ctx.chat[earlier].mes}\nOne more line of story.`);
+    await host.st.editMessage(earlier, `${host.ctx.chat[earlier].mes} And another.`);
+    assert.equal(rereads, 0);
+    assert.deepEqual(names(host), ['Torch']);
+    await replays(t, host);
+});
+
 test('after an automatic Re-read, a manual Re-read leaves the state as it was', async t => {
     const { host, earlier } = await chat(t);
     await addRope(host, earlier);
@@ -112,4 +124,38 @@ test('an edit while a reply is being written is not read, and the reader is told
     await addRope(host, first);
     assert.deepEqual(names(host), ['Torch']);
     assert.ok(host.st.notices.some(notice => /Re-read once it is done/.test(notice.reason)), JSON.stringify(host.st.notices));
+});
+
+// A host whose first reply's block was edited while a reply was being written (the Re-read refused), that reply then done.
+async function refused(t) {
+    const host = await createHost(); t.after(() => host.close());
+    await host.send('Find.', FOUND);
+    const first = host.store.headIndex();
+    await host.turn.interceptor([], 100000, null, 'normal');
+    await addRope(host, first);
+    await host.turn.onGenerationEnded();
+    await host.send('Act.', 'The road.');
+    let rereads = 0;
+    host.sdk.on('head', info => { if (info?.reason === 'reread') rereads += 1; });
+    assert.deepEqual(names(host), ['Torch']);
+    return { host, first, rereads: () => rereads };
+}
+
+test('a block whose Re-read was refused is read by a later edit of the story text', async t => {
+    const { host, first, rereads } = await refused(t);
+    await edit(host, first, 'Found.', 'Found it.');
+    assert.equal(rereads(), 1);
+    assert.deepEqual(names(host), ['Rope', 'Torch']);
+    await edit(host, first, 'Found it.', 'Found it at dawn.');
+    assert.equal(rereads(), 1, 'once read, a story edit reads nothing');
+    await replays(t, host);
+});
+
+test('after the Re-read button, a story text edit of a once-refused block reads nothing', async t => {
+    const { host, first, rereads } = await refused(t);
+    const result = await host.sdk.reread(first);
+    assert.equal(result.ok, true, result.message);
+    await edit(host, first, 'Found.', 'Found it.');
+    assert.equal(rereads(), 1, 'the button\'s own');
+    await replays(t, host);
 });

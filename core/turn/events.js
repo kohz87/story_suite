@@ -325,7 +325,10 @@ export function createEvents(s, deps) {
         if (offScratch) s.offWatch.push(offScratch);
         // The text each message has after every change Story Suite or the reader makes (a prose-only edit is told against it).
         for (const off of s.offProse ?? []) off();
-        s.offProse = ['head', 'turn', 'committed'].map(name => events?.on?.(name, proseEdits.remember)).filter(Boolean);
+        s.offProse = [
+            ...['head', 'turn', 'committed'].map(name => events?.on?.(name, proseEdits.remember)),
+            events?.on?.('turn', info => { if (info?.type === 'reread') editReread.settle(info.index); }),
+        ].filter(Boolean);
         proseEdits.remember();
         const source = ctx?.eventSource;
         const names = ctx?.eventTypes ?? ctx?.event_types ?? {};
