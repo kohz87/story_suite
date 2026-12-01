@@ -6,7 +6,8 @@
 @container (min-width:620px){.mapbox{height:560px}}
 /* on the World tab the map is a wide band inside the tab's own frame */
 .world-tab .mapbox{height:220px;border:0;border-radius:0}
-@container (min-width:600px){.world-tab .mapbox{height:210px}}
+/* the design's wide band: 210 px at its 668 px width, in proportion up to 260 px (flatter, a trip's far end would fall off the top) */
+@container (min-width:600px){.world-tab .mapbox{height:clamp(210px,31.4cqw,260px)}}
 .mapbox svg.mp{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 .mp .land{fill:#24304a}
 .mp .sea{fill:#1d3553}

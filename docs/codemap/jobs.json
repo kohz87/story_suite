@@ -637,6 +637,7 @@
   "tests/ui/tabs/journal/needs-helpers.js": "Builds a ctx with real prefs and a recorded go() for the Needs you list tests.",
   "tests/ui/tabs/journal/needs-list.test.js": "Tests the Needs you list on the Journal, its rows, and the red count on the Journal tab (shown, hidden at 0).",
   "tests/ui/shell/news-edit.test.js": "Tests that the Journal's news Edit opens the World editor with the item's current words and place.",
+  "tests/ui/rendered/here-world-journal.test.js": "Rendered check that the Here, World and Journal tabs keep the mock's fixed values at 390 and 1280, dark and light.",
   "tests/ui/tabs/journal/journal-sections.test.js": "Tests the Journal folds: four blocks in order with counts, Done folded by default, a saved open state and its toggle, empty blocks left out, and News rows.",
   "tests/ui/tabs/party/gear-portrait.test.js": "Tests the Party slot sheet's Stats row and Change, and the paper-doll portrait: the people row or persona avatar, the initial as the fallback.",
   "tests/ui/tabs/party/skill-sheet-no-null.test.js": "Tests that the Party skill sheet prints no \"null\" where the Edit skill button is left out.",
