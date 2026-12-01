@@ -43,6 +43,7 @@
 .cath{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.cath .cnt{font:700 12.5px var(--su-font);color:var(--su-muted);margin-left:6px}
 .gcols{columns:2 420px;column-gap:14px}
 .gcols>*{break-inside:avoid;margin:0 0 12px}
+.setw2[data-category="prompts"] .gcols{columns:1} /* the mock draws the prompt boxes one to a row, full width */
 .gcols>.custom,.gcols>.conn,.gcols>.fine,.gcols>.hbar,.gcols>.helplist{column-span:all}
 .gcols>.mods{display:contents}.gcols>.mods>.mod{break-inside:avoid;margin:0 0 12px}
 .su-root .sov .sgrp,.su-root .sov .mod{background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:8px 12px 6px;gap:0}

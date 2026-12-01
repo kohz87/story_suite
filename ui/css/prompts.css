@@ -1,7 +1,6 @@
 /* Settings: Prompts and card. One box per prompt block and one for the play card's fields (the mock's .blk, .ta, .cf), in the view's own tokens. */
 /* Flat solid boxes as in the mock, mixed from the theme's tokens: the box, its header, and the darker (light: paler) well the texts sit in. */
 .su-root .pb-page{--pb-box:var(--su-tile);--pb-head:color-mix(in srgb,var(--su-text) 3%,var(--su-tile));--pb-well:color-mix(in srgb,var(--su-pilltext) 55%,var(--su-tile));--pb-edge:color-mix(in srgb,var(--su-text) 11%,transparent);--pb-outline:color-mix(in srgb,var(--su-text) 24%,transparent);display:flex;flex-direction:column;gap:12px;min-width:0}
-.su-root .pb-title{margin:0;font:900 18px var(--su-font)}
 .su-root .pb-group{display:flex;flex-direction:column;gap:12px}
 .su-root .pb-blk{flex:none;background:var(--pb-box);border:1px solid var(--pb-edge);border-radius:12px;overflow:hidden}
 .su-root .pb-bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--pb-head);border-bottom:1px solid var(--pb-edge);font:900 13.5px var(--su-font)}

@@ -29,7 +29,7 @@ test('the overlay renders every category through the hook, with What the suite t
   const categories = settingsCategories(settings.sections);
   for (const category of categories) {
     assert.equal(ov.show(category.id), true, category.id);
-    assert.equal(ov.el.querySelector('.spage h2').textContent, category.name);
+    assert.equal(ov.el.querySelector('.spage h2').textContent, category.id === 'prompts' ? `Settings › ${category.name}` : category.name);
     assert.equal(ov.el.querySelectorAll('.spage h2').length, 1, category.id);
   }
   ov.show('addons');

@@ -66,7 +66,7 @@ for (const [width, height] of [[390, 844], [1280, 900]]) {
         await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
         await page.waitForSelector('.shd .ttl small');
         if (phone) {
-          assert.equal(await page.locator('.ghome .phrow >> visible=true').count(), 3, 'the phone opens on Settings, Diagnostics and Packs');
+          assert.equal(await page.locator('.ghome .phrow >> visible=true').count(), 7, 'the phone opens on the four Play pages, then Settings, Diagnostics and Packs');
           await page.click('.ghome [data-top="settings"]');
           const rows = await page.locator('.phonelist .si3 >> visible=true').evaluateAll(list => list.map(e => e.getBoundingClientRect().height));
           assert.equal(rows.length, 13);
