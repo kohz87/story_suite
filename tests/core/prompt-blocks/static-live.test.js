@@ -13,13 +13,16 @@ import { staticParts } from '../../../core/prompt-parts/static.js';
 
 const ALL = [...CORE_PROMPT_BLOCKS, ...SCENE_BLOCKS, ...TRACKER_PROMPT_BLOCKS, ...WORLD_PROMPT_BLOCKS, ...ATLAS_PROMPT_BLOCKS, ...CAST_PROMPT_BLOCKS];
 
-test('every static block is listed once on the Prompts page', async t => {
+test('every block id is unique across the core and every module, and each is listed on the Prompts page', async t => {
     t.mock.method(console, 'warn', () => {});
     const host = await createHost({ core: true, modules: BUILTIN_MODULES });
     t.after(() => host.close());
+    // Collected before registration: the host skips a block whose id is taken, so the registry's own list cannot show a clash.
+    const declared = [...CORE_PROMPT_BLOCKS, ...host.registry.modules().flatMap(def => def.promptBlocks ?? [])].map(block => block.id);
+    assert.equal(new Set(declared).size, declared.length, `an id is declared twice: ${declared.filter((id, at) => declared.indexOf(id) !== at)}`);
     const listed = host.sdk.promptBlocks().registry.list().map(block => block.id);
-    assert.equal(new Set(listed).size, listed.length, 'no id twice');
-    for (const block of ALL) assert.ok(listed.includes(block.id), block.id);
+    for (const id of declared) assert.ok(listed.includes(id), id);
+    for (const block of ALL) assert.ok(declared.includes(block.id), block.id);
 });
 
 test('a chat\'s own text for a header block is the one sent', async t => {

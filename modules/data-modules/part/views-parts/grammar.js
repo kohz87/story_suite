@@ -2,6 +2,8 @@
 import { activeDefinition } from '../../adapters.js';
 import { moduleGrammar, referenceOf } from '../../grammar.js';
 import { oneLine } from '../../../../core/text.js';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { DATA_MODULES_PROMPT_BLOCKS } from '../../prompt-blocks.js';
 import { boardGrammar, boardXpGuide } from '../../board-static.js';
 import { isMarkedCharacter, restLine } from '../../recovery.js';
 import { quietRole } from '../replaced.js';
@@ -39,5 +41,5 @@ export function grammarFor(state, quiet = null, { rolled = false, board = false,
         const recovery = own && isMarkedCharacter(definition) ? restLine(definition) : '';
         return recovery ? `${own}\n${recovery}` : own;
     }).filter(Boolean);
-    return lines.length ? `Data modules in this story (write these lines exactly; a refused line changes nothing):\n${lines.join('\n')}` : '';
+    return lines.length ? `${blockText(DATA_MODULES_PROMPT_BLOCKS, 'data-modules.heading')}\n${lines.join('\n')}` : '';
 }

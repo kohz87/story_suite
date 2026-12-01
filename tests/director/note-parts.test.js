@@ -1,18 +1,9 @@
 // Tests for src/note.js: noteParts, noteTokens, trimming, quest checks, while away, weekdays and caching.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { awayArrival, awayCue, awayDeadline, awayRecord, changeInstruction, DIRECTOR_OUTPUT_TOKENS, NOTE_PART_WORDS, npcPlansOnly, pacing, pacingNoChanges, STATIC_LABELS, buildNote, notePart, noteParts, noteTokens, staticNote, tailNote } from '../../modules/world/note.js';
+import { AWAY_ARRIVAL, AWAY_CUE, AWAY_DEADLINE, AWAY_RECORD, CHANGE_INSTRUCTION, DIRECTOR_OUTPUT_TOKENS, NOTE_PART_WORDS, NPC_PLANS_ONLY, PACING, PACING_NO_CHANGES, STATIC_LABELS, buildNote, notePart, noteParts, noteTokens, staticNote, tailNote } from '../../modules/world/note.js';
 import { estimateTokens } from '../../modules/atlas/relevance.js';
 import { at, brant, calendar, council, fires, geva, graves, joined, lines, record, selection, stranger } from './note.helpers.js';
-
-const AWAY_ARRIVAL = awayArrival();
-const AWAY_CUE = awayCue();
-const AWAY_DEADLINE = awayDeadline();
-const AWAY_RECORD = awayRecord();
-const CHANGE_INSTRUCTION = changeInstruction();
-const NPC_PLANS_ONLY = npcPlansOnly();
-const PACING = pacing();
-const PACING_NO_CHANGES = pacingNoChanges();
 
 test('noteParts: the note in labelled sections that join back into buildNote exactly', () => {
     const ambush = record({ key: 'Ambush at the weir', kind: 'beat', fields: { on: 'Goldwane 16', encounter: '3 bandit' } });

@@ -1,7 +1,7 @@
 // Story Director: due, pay-waiting and While-away recap item formatting for the note.
 
 import { waitsForPay } from '../../time/tracker/tracker.js';
-import { awayArrival, awayCue, awayDeadline, awayRecord } from '../note-text.js';
+import { AWAY_ARRIVAL, AWAY_CUE, AWAY_DEADLINE, AWAY_RECORD } from '../note-text.js';
 import { ITEM_SEPARATOR } from '../note-format.js';
 import { noteFields } from './shared-fields.js';
 import { withAwayFight, withReach } from './encounters.js';
@@ -32,11 +32,11 @@ export function awayPart(away, calendar, clock, instruction) {
     if (!items.length) return '';
     const span = `${calendar.format(away.from, { era: false })} → ${calendar.format(away.to, { era: false })}`;
     const record = instruction
-        ? [awayRecord(), away.arriving?.length ? awayArrival() : '', (away.due ?? []).some(entry => entry.kind === 'quest' && !waitsForPay(entry)) ? awayDeadline() : '']
+        ? [AWAY_RECORD, away.arriving?.length ? AWAY_ARRIVAL : '', (away.due ?? []).some(entry => entry.kind === 'quest' && !waitsForPay(entry)) ? AWAY_DEADLINE : '']
         : [];
     const list = items.join(ITEM_SEPARATOR);
     // A list ending in a trimmed part ("…") needs no full stop after it.
-    return [`While away (${span}): ${list}${/[.…]$/u.test(list) ? '' : '.'}`, awayCue(), ...record].filter(Boolean).join(' ');
+    return [`While away (${span}): ${list}${/[.…]$/u.test(list) ? '' : '.'}`, AWAY_CUE, ...record].filter(Boolean).join(' ');
 }
 
 // A due item as it reads in the past: a quest's deadline "passed", not "reached".

@@ -1,7 +1,7 @@
-// Story Director's tracker prompt blocks: the Director's rules, the breathing rule, the Pacing paragraph of the threads feature, the Initiative line,
+// Story Director's tracker prompt blocks: the Director's rules, the breathing rule, the Pacing paragraph of the threads feature, the Initiative line, the custom-calendar rule,
 // and the change-line grammar of the agenda, hook and time kinds (the family lines of note-parts/grammar.js). Format blocks are read-only.
 
-const block = (id, title, kind, text) => Object.freeze({ id, module: 'story-director', title, kind, text });
+const block = (id, title, kind, text, values) => Object.freeze({ id, module: 'story-director', title, kind, text, ...(values ? { values } : {}) });
 
 export const TRACKER_PROMPT_BLOCKS = Object.freeze([
     block('story-director.rules', 'Director lines: the rules', 'wording',
@@ -10,6 +10,8 @@ export const TRACKER_PROMPT_BLOCKS = Object.freeze([
         'Let the story breathe: a chain of events builds to a resolution and then closes; after a few beats, bring it to an end rather than escalating again. When a chain of events or an arc is resolved, give the next replies to aftermath, rest, travel or quiet time with people, or skip ahead, unless {{user}} starts something. While a chain is running, a new beat grows out of what is already on screen; not every reply needs a new beat, clock or deadline, and deadlines are days, not minutes, unless the danger is already in the scene.'),
     block('story-director.pacing.threads', 'Pacing: due items', 'wording',
         'Pacing: a due item comes in only where it fits (on-screen if {{user}} is there, else later as news, signs or aftermath); never cut into or bend the scene for a beat. What cannot fit yet happens off-screen (!) or waits.'),
+    block('story-director.calendar-rule', 'Dates in a calendar with no weekdays', 'wording',
+        "Dates use this world's calendar only: months [[months]]; no weekdays. Never use Monday–Sunday[[real]], in narration or speech; say 'three days ago', 'yesterday' or the date ([[example]]).", () => ({ months: 'Goldwane, Frostmoot', real: ' or January–December', example: 'Goldwane 14' })),
     block('story-director.initiative', 'Initiative', 'wording',
         "Initiative: whoever the note names under Initiative takes the first step (approach, interrupt or ask) where the scene allows; {{user}}'s part stays theirs."),
     block('story-director.kind.agenda', 'Agenda, event, clock, beat and secret lines', 'format',

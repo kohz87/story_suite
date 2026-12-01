@@ -1,6 +1,6 @@
 // Building the While away recap for a jump of the story clock.
 
-import { awayCue, noteParts } from '../../world/note.js';
+import { AWAY_CUE, noteParts } from '../../world/note.js';
 import { AWAY_GAP_MINUTES, awayIn, classify, estimateTokens } from '../../atlas/relevance.js';
 import { trackerOf } from '../records.js';
 import { v2Asks } from './asks.js';
@@ -22,7 +22,7 @@ function awayText({ calendar, from, to, due, arriving, more = 0 }) {
     const head = `While away (${span(calendar, back, to)}): `;
     if (!part.text.startsWith(head)) return '';
     let body = part.text.slice(head.length);
-    if (more > 0) body = body.replace(` ${awayCue()}`, ` And ${more} more. ${awayCue()}`);
+    if (more > 0) body = body.replace(` ${AWAY_CUE}`, ` And ${more} more. ${AWAY_CUE}`);
     return `${RECAP_TAG} ${span(calendar, from, to)}: ${v2Asks(body)}`;
 }
 

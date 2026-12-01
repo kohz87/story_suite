@@ -7,6 +7,8 @@ import { activeDefinition, actorsOf, inputsOf, instanceOf, publicView } from '..
 import { rpgLib } from '../../rpg/rpg-lazy.js';
 import { CHECK_GRAMMAR, LEAN_RPG_FEATURE, checksOn } from '../../rpg/names.js';
 import { readSheet } from '../../rpg/read.js';
+import { blockText } from '../../../core/prompt-blocks/block-text.js';
+import { DATA_MODULES_PROMPT_BLOCKS } from '../prompt-blocks.js';
 import { createCore } from './core.js';
 import { createSkills } from './skills.js';
 import { createParty } from './party.js';
@@ -38,8 +40,9 @@ export function createDataModulesPart(opts = {}) {
     // The `! dm` kind stays enabled while any block is pinned (a Re-read of a kept line must reach act.js); its grammar line is taught while some pinned block is not quiet.
     const loud = () => Object.keys(state()?.domains?.dataModules?.active ?? {}).some(id => !quietRole(activeDefinition(state(), id), replaced()));
     const kind = { get enabled() { return Object.keys(state()?.domains?.dataModules?.active ?? {}).length > 0; },
-        grammar: () => loud() ? '! dm Module — reason | kind: name | label: value (only the lines listed under Data modules; each has its own op)' : '', apply: wrap((ctx, line, call) => act(ctx, {}, line, call)) };
+        grammar: () => loud() ? blockText(DATA_MODULES_PROMPT_BLOCKS, 'data-modules.kind.dm') : '', apply: wrap((ctx, line, call) => act(ctx, {}, line, call)) };
     return {
+        promptBlocks: DATA_MODULES_PROMPT_BLOCKS,
         domains: { dataModules: { initial, deferred: true, snapshot: 'when-present', scratch: ['perReply', 'boardFlags'], validate: validateDomain } },
         commands: { 'dm.pin': wrap((ctx, payload, call) => d.target(ctx, payload, false, call)), 'dm.migrate': wrap((ctx, payload, call) => d.target(ctx, payload, true, call)),
             'dm.define': wrap((ctx, payload, call) => d.changeBlock(ctx, payload, 'define', call)),

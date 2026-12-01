@@ -1,5 +1,8 @@
 // Story Director v2, tracker part: the rule line and the check for real-world day and month names in a custom calendar's story.
 
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { TRACKER_PROMPT_BLOCKS } from '../prompt-blocks.js';
+
 // ---- The real world's names in a custom calendar's story (13 Nov: "the ditch boy from Tuesday", January..December) ----
 //
 // `calendarRule(calendar)`: one static line, only for a custom calendar without weekdays (a pack's): its months, in order, and
@@ -18,7 +21,7 @@ export function calendarRule(calendar) {
     const own = new Set(months.map(month => month.name.toLowerCase()));
     const banned = REAL_MONTHS.filter(name => !own.has(name.toLowerCase()));
     const real = banned.length === REAL_MONTHS.length ? ' or January–December' : banned.length ? ` or ${banned.join(', ')}` : '';
-    return `Dates use this world's calendar only: months ${months.map(month => month.name).join(', ')}; no weekdays. Never use Monday–Sunday${real}, in narration or speech; say 'three days ago', 'yesterday' or the date (${example}).`;
+    return blockText(TRACKER_PROMPT_BLOCKS, 'story-director.calendar-rule', { months: months.map(month => month.name).join(', '), real, example });
 }
 
 const REAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

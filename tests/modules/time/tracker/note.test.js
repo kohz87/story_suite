@@ -4,14 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { changeInstruction, pacing } from '../../../../modules/world/note.js';
+import { CHANGE_INSTRUCTION, PACING } from '../../../../modules/world/note.js';
 import { estimateTokens } from '../../../../modules/atlas/relevance.js';
 import { part } from '../../../../modules/time/tracker/index.js';
 import { GRAMMAR, pacingText, TAIL_BUDGET, staticText } from '../../../../modules/time/tracker/note.js';
 import { makeState, story } from './helpers/fake-ctx.js';
-
-const CHANGE_INSTRUCTION = changeInstruction();
-const PACING = pacing();
 
 const tail = (state, lastUser = '', settings = {}) => part.context.tail({ state, settings, chat: { length: 9, lastUser } });
 

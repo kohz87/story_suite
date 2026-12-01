@@ -10,7 +10,7 @@
 // helpers moved to small note-*.js files.
 // Public face: re-exports its parts.
 
-export { changeInstruction, pacing, pacingNoChanges, encounterCue, npcPlansOnly, awayCue, awayRecord, awayArrival, awayDeadline } from './note-text.js';
+export { CHANGE_INSTRUCTION, PACING, PACING_NO_CHANGES, ENCOUNTER_CUE, NPC_PLANS_ONLY, AWAY_CUE, AWAY_RECORD, AWAY_ARRIVAL, AWAY_DEADLINE } from './note-text.js';
 export { NOTE_PART_WORDS, notePart } from './note-format.js';
 export { DISTANCES_OFF, NO_WEEKDAYS, noteHeader } from './note-extra.js';
 export { DIRECTOR_OUTPUT_TOKENS, noteTokens } from './note-parts/tokens.js';

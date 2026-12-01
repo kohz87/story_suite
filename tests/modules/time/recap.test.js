@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { makeCalendar } from '../../../modules/time/calendar.js';
 import { parseChanges } from '../../../modules/world/changes.js';
 import { lapsedOffers, slippedBeats } from '../../../modules/time/lapses.js';
-import { awayArrival, awayCue, awayDeadline, awayRecord, noteParts } from '../../../modules/world/note.js';
+import { AWAY_ARRIVAL, AWAY_CUE, AWAY_DEADLINE, AWAY_RECORD, noteParts } from '../../../modules/world/note.js';
 import { classify, estimateTokens } from '../../../modules/atlas/relevance.js';
 import { applyOps, emptyTracker } from '../../../modules/time/tracker/tracker.js';
 import { part } from '../../../modules/time/index.js';
@@ -16,11 +16,6 @@ import { AWAY_ARRIVAL_V2, AWAY_DEADLINE_V2, AWAY_RECORD_V2, RECAP_BUDGET, buildR
 import { standing } from '../../../modules/time/settle.js';
 import { CALENDAR, Chat, SETTINGS, thread } from './helpers/fake-ctx.js';
 import { slotValue } from '../../../modules/rpg/slot.js';
-
-const AWAY_ARRIVAL = awayArrival();
-const AWAY_CUE = awayCue();
-const AWAY_DEADLINE = awayDeadline();
-const AWAY_RECORD = awayRecord();
 
 const calendar = makeCalendar(CALENDAR);
 const at = text => calendar.parse(text).abs;

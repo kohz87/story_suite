@@ -20,5 +20,7 @@ export const CORE_PROMPT_BLOCKS = Object.freeze([
         'op: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: [[empty]].',
         () => ({ empty: EMPTY_BLOCK })),
     block('core.changes.only-block', 'Changes: no other blocks', 'wording', 'This is the only block you write: no state, inventory or party blocks.'),
+    block('core.card.heading', 'The reader\'s own card fields', 'wording',
+        'The reader also wants these kept up to date; keep each true as the story goes:'),
     block('core.changes.kinds-head', 'Changes: the list of kinds', 'wording', 'Kinds:'),
 ]);
