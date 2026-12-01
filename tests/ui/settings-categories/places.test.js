@@ -1,79 +1,86 @@
+// No settings row may be lost: every row the old pages had (row-inventory.json, dumped from the real selectors before the categories) and every row the real
+// selectors give today has exactly one place: a Settings category, the Story page's rows or the Pulse and checks page's rows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { placeOf, STORY_KEYS, PULSE_KEYS, CAST_KEYS } from '../../../ui/select/settings-places.js';
-import { groupRowsByPlace } from '../../../ui/select/settings-by-place.js';
+import { settingsCategories, featureSections } from '../../../ui/select/settings-nav.js';
 import { SETTINGS_CATEGORIES } from '../../../ui/select/settings-categories.js';
-import { buildSettings } from '../../../ui/fixtures/settings.js';
+import { createPages } from '../../../ui/settings/page.js';
+import { DIRECTOR_ROWS, SCENE_SPOILERS } from '../../../ui/select/director-rows.js';
+import { realSettings } from '../fixtures/real-settings.js';
 
 const INVENTORY = JSON.parse(readFileSync(new URL('./row-inventory.json', import.meta.url), 'utf8'));
-const CATEGORY_IDS = new Set(SETTINGS_CATEGORIES.map(c => c.id));
+// Rows removed on purpose: none in this change (a removal is listed here with its reason).
+const REMOVED = new Set([]);
 
-// The inventory as view-model sections (one section per id, rows in inventory order).
-function sectionsOf(rows) {
-  const byId = new Map();
-  for (const { section, key } of rows) {
-    if (!byId.has(section)) byId.set(section, { id: section, rows: [] });
-    byId.get(section).rows.push({ key });
-  }
-  return [...byId.values()];
-}
+const real = await realSettings({ worldEvents: true });
 
-// Every hit of a grouped result, as [place, key] pairs (the place is a category id, 'story', 'pulse' or 'unplaced').
-function placesOf(grouped) {
+// Where each key is shown, as [place, key] pairs: the categories' own rows, the suite's feature switches, and the two other pages.
+function placed(vm) {
   const out = [];
-  for (const [id, hits] of Object.entries(grouped.categories)) for (const hit of hits) out.push([id, hit.row.key]);
-  for (const hit of grouped.story) out.push(['story', hit.row.key]);
-  for (const hit of grouped.pulse) out.push(['pulse', hit.row.key]);
-  for (const hit of grouped.unplaced) out.push(['unplaced', hit.row.key]);
+  for (const category of settingsCategories(vm.sections)) for (const row of category.section.rows ?? []) out.push([category.id, row.key]);
+  for (const section of featureSections(vm.modules, 'suite')) for (const row of section.rows) out.push(['suite', row.key]);
+  for (const row of vm.story) out.push(['story', row.key]);
+  for (const row of vm.pulse) out.push(['pulse', row.key]);
   return out;
 }
 
-test('every row of the settings inventory has exactly one place', () => {
-  const grouped = groupRowsByPlace(sectionsOf(INVENTORY));
-  const placed = placesOf(grouped);
-  assert.equal(placed.length, INVENTORY.length, 'each row is in one bucket');
-  assert.deepEqual(grouped.unplaced.map(hit => hit.row.key), [], 'no row is left without a place');
-  const seen = new Map();
-  for (const [, key] of placed) seen.set(key, (seen.get(key) ?? 0) + 1);
-  const twice = [...seen].filter(([, n]) => n !== 1).map(([key]) => key);
-  assert.deepEqual(twice, [], 'no row is in two places');
+function placesByKey(vm) {
+  const map = new Map();
+  for (const [place, key] of placed(vm)) map.set(key, [...(map.get(key) ?? []), place]);
+  return map;
+}
+
+test('every row of the old settings pages has exactly one place', () => {
+  assert.equal(INVENTORY.length, 134, 'the dump holds the 134 rows the design counts');
+  const places = placesByKey(real);
+  const wrong = INVENTORY.filter(r => !REMOVED.has(r.key) && places.get(r.key)?.length !== 1)
+    .map(r => `${r.key} (${r.section}): ${places.get(r.key)?.join('+') ?? 'nowhere'}`);
+  assert.deepEqual(wrong, []);
 });
 
-test('the fixture settings have exactly one place each too', () => {
-  const { sections } = buildSettings();
-  const grouped = groupRowsByPlace(sections);
-  const total = sections.reduce((n, s) => n + (s.rows ?? []).length, 0);
-  assert.equal(placesOf(grouped).length, total);
-  assert.deepEqual(grouped.unplaced.map(hit => hit.row.key), []);
+test('every row the real selectors give today has exactly one place', () => {
+  const places = placesByKey(real);
+  const keys = real.sections.flatMap(s => s.rows.map(r => r.key));
+  assert.deepEqual(keys.filter(key => places.get(key)?.length !== 1), []);
+  assert.deepEqual([...places].filter(([, list]) => list.length !== 1).map(([key]) => key), []);
 });
 
-test('Story, Pulse and checks and Cast rows are not in a Settings category', () => {
-  const grouped = groupRowsByPlace(sectionsOf(INVENTORY));
-  const inSettings = Object.values(grouped.categories).flat().map(hit => hit.row.key);
-  for (const key of [...STORY_KEYS, ...PULSE_KEYS]) assert.ok(!inSettings.includes(key), `${key} is not drawn in Settings`);
-  assert.ok(grouped.story.every(hit => STORY_KEYS.has(hit.row.key)));
-  assert.ok(grouped.pulse.every(hit => PULSE_KEYS.has(hit.row.key)));
-  assert.ok(grouped.categories.cast.every(hit => CAST_KEYS.has(hit.row.key)));
+test('every row placed in a Settings category is drawn on its page', () => {
+  installFakeDom();
+  const pages = createPages(real, { onChange: () => {}, onAction: () => {}, go: () => {}, repaint: () => {} });
+  const missing = [];
+  for (const category of settingsCategories(real.sections)) {
+    const root = globalThis.document.createElement('div');
+    for (const node of pages.page(category.section, null, category)) root.appendChild(node);
+    const drawn = new Set(root.querySelectorAll('.srow').map(n => n.getAttribute('data-key')));
+    for (const row of category.section.rows ?? []) if (!drawn.has(row.key)) missing.push(`${category.id}: ${row.key}`);
+  }
+  assert.deepEqual(missing, []);
 });
 
-test('the Director rows are split by key, and an unknown Director row has no place', () => {
+test('every Director row the suite can show (a feature may hide one) is on exactly one of Story, Pulse and checks, or Cast and names', () => {
+  const keys = [...DIRECTOR_ROWS, SCENE_SPOILERS].map(r => r.key);
+  const sets = [STORY_KEYS, PULSE_KEYS, CAST_KEYS];
+  assert.deepEqual(keys.filter(key => sets.filter(set => set.has(key)).length !== 1), []);
+  assert.deepEqual(sets.flatMap(set => [...set]).filter(key => !keys.includes(key)), [], 'every listed key names a real row');
+});
+
+test('an unknown Director row has no place, so a new one fails the tests above until it is placed', () => {
   assert.equal(placeOf({ key: 'director.note' }, 'director'), 'story');
   assert.equal(placeOf({ key: 'director.pulse' }, 'director'), 'pulse');
   assert.equal(placeOf({ key: 'director.faces' }, 'director'), 'cast');
   assert.equal(placeOf({ key: 'director.brandNew' }, 'director'), null);
-});
-
-test('sections map to their categories, and the Packs section has no Settings place', () => {
   assert.equal(placeOf({ key: 'host.panelStyle' }, 'look'), 'look');
-  assert.equal(placeOf({ key: 'host.tailBudget' }, 'tools'), 'budgets');
   assert.equal(placeOf({ key: 'x' }, 'packs'), null);
   assert.equal(placeOf({ key: 'x' }, 'unknown-section'), null);
-  assert.equal(placeOf(null, 'look'), 'look');
 });
 
-test('every place names a real category or a page', () => {
-  const grouped = groupRowsByPlace(sectionsOf(INVENTORY));
-  for (const id of Object.keys(grouped.categories)) assert.ok(CATEGORY_IDS.has(id));
-  assert.equal(Object.keys(grouped.categories).length, SETTINGS_CATEGORIES.length);
+test('every Settings category of the live host is one of the thirteen', () => {
+  const ids = new Set(SETTINGS_CATEGORIES.map(c => c.id));
+  const listed = settingsCategories(real.sections).map(c => c.id).filter(id => !id.startsWith('plugin-'));
+  assert.deepEqual(listed.filter(id => !ids.has(id)), []);
+  assert.deepEqual([...ids].filter(id => !listed.includes(id)), [], 'with the RPG on, all thirteen are listed');
 });

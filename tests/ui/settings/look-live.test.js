@@ -41,7 +41,7 @@ async function lookRow(doc, suite, name) {
   if (!doc.querySelector('.srow[data-key="host.panelStyle"]')) {
     suite.settings();
     await tick();
-    doc.querySelector('.si3[data-sec="look"]').click();
+    doc.querySelector('.gnav [data-category="look"]').click();
     await tick();
   }
   return doc.querySelector(`.srow[data-key="host.${name}"]`);

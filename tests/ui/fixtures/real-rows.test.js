@@ -8,9 +8,9 @@ import { MODULE_DEFS } from '../../../ui/fixtures/settings-extra.js';
 import { realSettings, renderRealFixture } from './real-settings.js';
 
 const FILE = new URL('../../../ui/fixtures/settings-real.js', import.meta.url);
-const PAGES = ['look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'addons'];
+const PAGES = ['look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'addons', 'budgets'];
 const SAMPLE = ['world.tempo', 'world.directorCalls'];
-const MOCK = new Map([['tools', 'SA-TOOLS'], ['addons', 'a pack-supplied sample view']]);
+const MOCK = new Map([['addons', 'a pack-supplied sample view']]);
 const rowsOf = (vm, id) => vm.sections.find(s => s.id === id).rows;
 const mockKeys = id => (MOCK_ONLY[id] ? MOCK_ONLY[id]((_group, key) => ({ key })) : []).map(r => r.key);
 
@@ -28,7 +28,6 @@ for (const worldEvents of [false, true]) {
     const sample = r => (worldEvents && SAMPLE.includes(r.key) ? { ...r, value: null, default: r.default } : r);
     for (const id of PAGES) assert.deepEqual(dropMock(id, rowsOf(fixture, id)).map(sample), rowsOf(real, id).map(sample), `${id}: the fixture page differs from the real one (run the generator)`);
     if (worldEvents) assert.equal(rowsOf(fixture, 'world').find(r => r.key === 'world.worldEvents').value, true);
-    assert.deepEqual(fixture.sent.limits, rowsOf(real, 'tools'), 'tools: the budget rows');
   });
 }
 
@@ -39,7 +38,6 @@ test('a mock-only row has no real row, so the list empties itself as the jobs la
     assert.ok(MOCK.has(id), `${id}: say why its rows are mock-only`);
     for (const key of mockKeys(id)) assert.equal(realKeys.has(key), false, `${key} now has a real row (${MOCK.get(id)}): remove it from settings-rows.js`);
   }
-  assert.deepEqual(rowsOf(buildSettings(), 'tools').map(r => r.key), mockKeys('tools'), 'the Tools page rows are all mock-only today');
 });
 
 test('known gap (SA-CARDS): the fixture module cards are the mock\'s, not the real ones; when they match, drop this test', async () => {

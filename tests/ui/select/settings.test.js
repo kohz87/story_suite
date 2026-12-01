@@ -43,8 +43,8 @@ describe('selectSettings', () => {
     const glass = rowOf(vm, 'look', 'host.glassStrength');
     assert.deepEqual([glass.type, glass.value, glass.default, glass.unit, glass.label], ['num', 70, 50, '%', 'Glass strength']);
     assert.equal(rowOf(vm, 'look', 'host.sendPending').type, 'sw');
-    assert.equal(rowOf(vm, 'tools', 'host.tailBudget').unit, 'tokens');
-    assert.equal(vm.sections.find(s => s.id === 'tools').rows.some(r => r.key === 'host.callQueue'), false, 'the queue switch moved to the Models page');
+    assert.equal(rowOf(vm, 'budgets', 'host.tailBudget').unit, 'tokens');
+    assert.equal(vm.sections.find(s => s.id === 'budgets').rows.some(r => r.key === 'host.callQueue'), false, 'the queue switch moved to the Models page');
   });
 
   it('shows choices by label, drops Solid, and falls back to the default when the stored value is not offered', () => {
@@ -78,8 +78,8 @@ describe('selectSettings', () => {
     const vm = selectSettings(answers({ subtitle: 'this chat' }));
     assert.equal(vm.sent, null);
     assert.equal(vm.subtitle, 'this chat');
-    assert.deepEqual([vm.modules.newChats, vm.packs.packs], [{}, []]);
-    assert.deepEqual(vm.modules.presets.map(p => [p.id, p.name, p.tokens]), [['lean', 'Lean', null], ['standard', 'Standard', null], ['full', 'Full', null]]);
+    assert.deepEqual([vm.modules.newChats, vm.packs.rows], [{}, []]);
+    assert.deepEqual(vm.modules.presets.map(p => [p.id, p.name, p.tokens]), [['lean', 'Lean', null], ['standard', 'Standard', null], ['full', 'Everything', null]]);
     assert.deepEqual(checkShape(vm, SETTINGS_SHAPE), []);
     assert.equal(selectSettings(answers({ features: undefined })).modules.defs.length, 0);
   });

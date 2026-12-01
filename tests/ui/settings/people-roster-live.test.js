@@ -30,7 +30,7 @@ function openPeople(roster) {
   const suite = mountSuite({ port, doc });
   suite.open('now');
   suite.settings();
-  doc.body.querySelector('.si3[data-sec="people"]').click();
+  doc.body.querySelector('.gnav [data-category="people"]').click();
   return { doc, suite, port };
 }
 const rows = doc => doc.body.querySelectorAll('[data-card="roster"] [data-person]');
@@ -52,7 +52,7 @@ test('Open closes Settings and shows that person\'s dossier on People', async ()
   const { doc, suite } = openPeople({ people: [{ id: 'temiwa', name: 'Sister Temiwa', present: true, dormant: false, followed: false, deceased: false }] });
   rows(doc)[0].querySelector('[data-act="open"]').click();
   await flush();
-  assert.ok(doc.body.querySelector('.si3[data-sec="people"]').closest('[hidden]'), 'Settings is closed');
+  assert.ok(doc.body.querySelector('.gnav [data-category="people"]').closest('[hidden]'), 'Settings is closed');
   assert.ok(doc.body.querySelector('[data-act="menu"]'), 'the dossier page is up');
   suite.destroy();
 });

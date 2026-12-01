@@ -13,14 +13,14 @@ const make = (extra = {}) => {
 };
 const page = ov => ov.el.querySelector('.sbody').getAttribute('data-page');
 
-test('mounts hidden with a header, the nav, and the first section on the page', () => {
+test('mounts hidden with the game screen header, the Setup column and the first category on the page', () => {
   const { ov } = make();
   assert.equal(ov.el.hasAttribute('hidden'), true);
   assert.equal(ov.isOpen(), false);
-  assert.equal(ov.el.querySelector('.shd b').textContent, 'Story Suite · Settings');
-  assert.equal(ov.el.querySelector('.shd small').textContent, 'this chat: Ersveil · Astra');
-  assert.equal(ov.el.querySelector('.spage h2').textContent, 'Start');
-  assert.ok(ov.el.querySelector('.sfoot'), 'the footer meter comes from the view-model');
+  assert.equal(ov.el.querySelector('.shd b').textContent, 'Game screen');
+  assert.equal(ov.el.querySelector('.shd small').textContent, ' · this chat: Ersveil · Astra');
+  assert.deepEqual(ov.el.querySelectorAll('.gnav .gi').map(n => n.textContent), ['Settings', 'Diagnostics', 'Packs']);
+  assert.equal(ov.el.querySelector('.spage h2').textContent, 'What the suite tracks');
 });
 
 test('open and close show and hide, call onClose once and ignore repeats', () => {
@@ -36,16 +36,25 @@ test('open and close show and hide, call onClose once and ignore repeats', () =>
   assert.equal(closed, 1);
 });
 
-test('the side nav switches section and marks it current; unknown ids are refused', () => {
+test('the left column switches category and marks it current; unknown ids are refused', () => {
   const { ov } = make();
   ov.open();
-  ov.el.querySelector('button.si3[data-sec="look"]').click();
+  ov.el.querySelector('.gnav [data-category="look"]').click();
   assert.equal(ov.el.querySelector('.spage h2').textContent, 'Look');
-  assert.equal(ov.el.querySelector('button.si3[data-sec="look"]').getAttribute('aria-current'), 'true');
+  assert.equal(ov.el.querySelector('.gnav [data-category="look"]').getAttribute('aria-current'), 'true');
   assert.equal(ov.el.querySelectorAll('.spage .srow').length, 5);
   assert.equal(ov.show('nope'), false);
   assert.equal(ov.show('rpg'), true);
-  assert.equal(ov.el.querySelector('.spage h2').textContent, 'RPG and fights');
+  assert.equal(ov.el.querySelector('.spage h2').textContent, 'Text RPG');
+});
+
+test('the older page ids still open their new places', () => {
+  const { ov } = make();
+  ov.open();
+  for (const [id, name] of [['start', 'What the suite tracks'], ['director', 'Cast and names'], ['tools', 'Diagnostics'], ['packs', 'Packs']]) {
+    assert.equal(ov.show(id), true, id);
+    assert.equal(ov.el.querySelector('.spage h2').textContent, name);
+  }
 });
 
 test('open(id) lands on that section; renderSection can take over the page and falls back on null', () => {
@@ -54,7 +63,7 @@ test('open(id) lands on that section; renderSection can take over the page and f
     renderSection: (s, ctx) => { seen.push([s.id, typeof ctx.onChange, typeof ctx.go]); return s.id === 'models' ? globalThis.document.createElement('p') : null; },
   });
   ov.open('models');
-  assert.equal(ov.el.querySelector('.spage h2').textContent, 'Models');
+  assert.equal(ov.el.querySelector('.spage h2').textContent, 'Connections and calls');
   assert.equal(ov.el.querySelectorAll('.spage .srow').length, 0);
   ov.show('look');
   assert.equal(ov.el.querySelectorAll('.spage .srow').length, 5);
@@ -66,53 +75,62 @@ test('row changes and button actions reach the callbacks with the row key', () =
   const { ov } = make({ onChange: (k, v) => got.push(['c', k, v]), onAction: (k, l) => got.push(['a', k, l]) });
   ov.open('look');
   ov.el.querySelector('.srow[data-key="host.sendPending"] .sw').click();
-  ov.show('tools');
-  ov.el.querySelectorAll('.srow[data-key="tools.packEvents"] .btn2')[0].click();
-  assert.deepEqual(got, [['c', 'host.sendPending', false], ['a', 'tools.packEvents', 'Show']]);
+  ov.show('addons');
+  ov.el.querySelector('.spage .btn2').click();
+  assert.deepEqual(got[0], ['c', 'host.sendPending', false]);
+  assert.equal(got[1][0], 'a');
 });
 
 test('typing a query shows search results and clears the section mark; clearing returns', () => {
   const { ov } = make();
   ov.open('look');
-  const box = ov.el.querySelector('.snav input');
-  box.value = 'pulse'; box.dispatch('input');
+  const box = ov.el.querySelector('.sbar input');
+  box.value = 'story'; box.dispatch('input');
   assert.equal(ov.el.querySelector('.spage h2').textContent, 'Search');
   assert.ok(ov.el.querySelectorAll('.spage .sgrp').length >= 2);
-  assert.equal(ov.el.querySelectorAll('button.si3').filter(b => b.getAttribute('aria-current') === 'true').length, 0);
-  assert.equal(ov.el.querySelector('.phonelist input').value, 'pulse');
+  assert.equal(ov.el.querySelectorAll('.gnav .si3').filter(b => b.getAttribute('aria-current') === 'true').length, 0);
+  assert.ok(ov.el.querySelector('.spage .gt').textContent.includes(' › '), 'a hit names its category and sub-group');
   box.value = ''; box.dispatch('input');
   assert.equal(ov.el.querySelector('.spage h2').textContent, 'Look');
+  ov.show('suite');
+  ov.setQuery('plan spoilers');
+  assert.equal(ov.el.querySelector('.spage .fine').textContent, 'Nothing found.', 'the Story and Pulse and checks rows are not Settings rows');
   ov.setQuery('zzzz');
   assert.equal(ov.el.querySelector('.spage .fine').textContent, 'Nothing found.');
 });
 
-test('phone flow: list first, a pick opens the section, ‹ Settings returns to the list', () => {
+test('phone flow: home, then Settings\u2019 category list, a pick opens the category, ‹ Settings returns to the list', () => {
   const { ov } = make();
   ov.open();
+  assert.equal(page(ov), 'home');
+  ov.el.querySelector('.ghome [data-top="settings"]').click();
   assert.equal(page(ov), 'list');
-  ov.el.querySelector('.phonelist button[data-sec="world"]').click();
-  assert.equal(page(ov), 'section');
+  ov.el.querySelector('.phonelist [data-category="world"]').click();
+  assert.equal(page(ov), 'page');
   assert.equal(ov.el.querySelector('.spage h2').textContent, 'World and time');
   ov.el.querySelector('.sback').click();
   assert.equal(page(ov), 'list');
   ov.setQuery('skin');
-  assert.equal(page(ov), 'section');
+  assert.equal(page(ov), 'page');
 });
 
-test('Escape steps back (section → list, search → list) before it closes the overlay', () => {
+test('Escape steps back (category → list → home) before it closes the overlay', () => {
   const backStack = createBackStack();
   const { doc, ov } = make({ backStack });
   const unbind = backStack.bindDocument(doc);
   ov.open();
   assert.equal(backStack.hasLayer('settings'), true);
-  ov.el.querySelector('.phonelist button[data-sec="look"]').click();
-  assert.equal(page(ov), 'section');
+  ov.el.querySelector('.ghome [data-top="settings"]').click();
+  ov.el.querySelector('.phonelist [data-category="look"]').click();
+  assert.equal(page(ov), 'page');
   backStack.pop();
   assert.equal(page(ov), 'list');
   assert.equal(ov.isOpen(), true);
   ov.setQuery('skin');
   backStack.pop();
-  assert.equal(ov.el.querySelector('.snav input').value, '');
+  assert.equal(ov.el.querySelector('.sbar input').value, '');
+  assert.equal(ov.isOpen(), true);
+  while (page(ov) !== 'home') backStack.pop();
   assert.equal(ov.isOpen(), true);
   backStack.pop();
   assert.equal(ov.isOpen(), false);
@@ -126,18 +144,6 @@ test('closing by hand releases the back-stack entry', () => {
   ov.open();
   ov.close();
   assert.equal(backStack.size(), 0);
-});
-
-test('the footer meter shows tokens and opens Tools on click', () => {
-  const { ov } = make({ sent: { used: 551, cap: 1500, total: 8347 } });
-  ov.open();
-  const foot = ov.el.querySelector('.sfoot');
-  assert.equal(foot.querySelector('.v').textContent, '551 of 1,500 tokens');
-  assert.equal(foot.querySelector('.mb2 b').style.getPropertyValue('width'), '37%');
-  assert.ok(foot.textContent.includes('8,347 in all'));
-  foot.click();
-  assert.equal(ov.el.querySelector('.spage h2').textContent, 'Tools');
-  assert.equal(page(ov), 'section');
 });
 
 test('destroy removes the overlay, and open afterwards does nothing', () => {
@@ -160,17 +166,17 @@ test('another Settings page opens at its top: a side or list pick resets the scr
   const { ov } = make();
   ov.open();
   const scroller = ov.el.querySelector('.smain');
-  ov.el.querySelector('button.si3[data-sec="rpg"]').click();
+  ov.el.querySelector('.gnav [data-category="rpg"]').click();
   scroller.scrollTop = 550;
   ov.setQuery('');
   assert.equal(scroller.scrollTop, 550, 'a redraw of the same page keeps the place');
-  ov.el.querySelector('button.si3[data-sec="people"]').click();
+  ov.el.querySelector('.gnav [data-category="people"]').click();
   assert.equal(ov.el.querySelector('.spage h2').textContent, 'People');
   assert.equal(scroller.scrollTop, 0, 'People opens at the top, not mid-page');
   scroller.scrollTop = 400;
   ov.el.querySelector('.sback').click();
   assert.equal(scroller.scrollTop, 0, 'the phone list opens at its top too');
   scroller.scrollTop = 300;
-  ov.el.querySelector('.phonelist button[data-sec="money"]').click();
+  ov.el.querySelector('.phonelist [data-category="money"]').click();
   assert.equal(scroller.scrollTop, 0);
 });

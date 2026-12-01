@@ -44,11 +44,12 @@ test('packs: one row per pack with kind, size and up to date or update ready', (
     null,
   ]);
   assert.equal(rows.length, 3);
-  assert.deepEqual(rows[0], { id: 'arsveil', name: 'Arsveil', version: '0.1.4', kind: 'World', size: '48 KB', status: 'up to date', on: true, problem: null, updateVersion: null });
+  assert.deepEqual(rows[0], { id: 'arsveil', name: 'Arsveil', version: '0.1.4', kind: 'world', size: '48 KB', status: 'up to date', on: true, problem: null, updateVersion: null });
+  assert.equal(rows[1].kind, 'game rules');
   assert.equal(rows[1].status, 'update ready');
   assert.equal(rows[1].updateVersion, '1.0.1');
   assert.equal(rows[1].size, '—');
-  assert.equal(rows[2].kind, 'Add-on');
+  assert.equal(rows[2].kind, 'add-on');
   assert.equal(rows[2].problem, 'Needs a newer host');
   assert.deepEqual(selectPackRows(undefined), []);
 });
@@ -59,16 +60,18 @@ test('sizes read for a person', () => {
   assert.equal(sizeText(NaN), '—');
 });
 
-test('custom data: switches per chat, Migrate only for a pack that updated, Edit only for your own, the cap', () => {
+test('custom data: a tracker in use is locked, Migrate only for a pack that updated, Edit only for your own, the cap', () => {
   const view = selectCustomData([
     { id: 'mood', name: 'Mood', desc: 'the day’s mood', on: true, source: 'own' },
-    { id: 'ledger', name: 'Ledger', on: false, source: 'pack', packId: 'arsveil', packUpdated: true },
-    { id: 'rep', name: 'Reputation', on: true, source: 'pack', packUpdated: false },
+    { id: 'ledger', name: 'Ledger', on: true, source: 'pack', from: 'from Arsveil', packUpdated: true, migrateTo: '3' },
+    { id: 'rep', name: 'Reputation', on: false, source: 'pack', packUpdated: true },
   ], 2);
-  assert.equal(view.count, 3);
+  assert.equal(view.count, 2);
   assert.equal(view.cap, 2);
   assert.equal(view.canAdd, false);
-  assert.deepEqual(view.rows.map(r => [r.id, r.canEdit, r.canMigrate]), [['mood', true, false], ['ledger', false, true], ['rep', false, false]]);
+  assert.deepEqual(view.rows.map(r => [r.id, r.locked, r.canEdit, r.canMigrate]), [['mood', true, true, false], ['ledger', true, false, true], ['rep', false, false, false]]);
+  assert.equal(view.rows[0].from, 'your own');
+  assert.equal(view.rows[1].migrateTo, '3');
   const empty = selectCustomData(undefined, 28);
   assert.equal(empty.canAdd, true);
   assert.deepEqual(empty.rows, []);

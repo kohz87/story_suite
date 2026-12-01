@@ -35,7 +35,7 @@ export function selectProblems(answers) {
 const BAR = { notes: '#f0b84a', fixed: '#5aa0ff', own: '#c08aff' };
 
 /** The "what is sent" card and the footer meter from the handle's `sent()` answer (null with no chat) and the problems view: `{ used, cap, total, budget, text, tools }`, or null. */
-export function selectSent(read, problems, limits = []) {
+export function selectSent(read, problems) {
   if (!read?.size) return null;
   const { size, budget } = read;
   const own = size.own.reduce((n, o) => n + o.tokens, 0);
@@ -47,7 +47,7 @@ export function selectSent(read, problems, limits = []) {
   // The "planned again" note is information, not something to look at: it stays in the list but is not counted.
   const count = problems.items.filter(item => item.code !== 'REPLANNED').length + (problems.rebuild ? 1 : 0);
   return {
-    used: size.tail, cap: budget, total: size.total, budget: bars, text: read.text, limits,
+    used: size.tail, cap: budget, total: size.total, budget: bars, text: read.text,
     tools: [
       { label: 'Inspector', hint: INSPECTOR_HINT, button: 'Open' },
       { label: 'Problems', hint: count ? plural(count, 'problem to look at', 'problems to look at') : 'none right now', button: 'Show' },

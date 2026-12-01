@@ -51,7 +51,6 @@ export const SETTINGS_SHAPE = {
       budget: [{ name: T.STRING, used: T.NUMBER, cap: { $nullable: T.NUMBER }, color: T.STRING }],
       text: T.STRING,
       tools: [{ label: T.STRING, hint: T.STRING, button: T.STRING }],
-      limits: [ROW],
     },
   },
   removed: [T.STRING],

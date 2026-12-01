@@ -1,4 +1,4 @@
-// Settings › Tools › Prompts on a live host (owner 18 Nov: "cannot edit prompt"): each People prompt and the arc planner prompt can be read, changed
+// Settings › Prompts and card on a live host (owner 18 Nov: "cannot edit prompt"): each People prompt and the arc planner prompt can be read, changed
 // and put back, through the real selectors and port; the text is stored where the engine reads it, the prompt the engine builds carries it, and it reads back after a reload.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +31,7 @@ async function live(t) {
       doc, host: doc.body, settings: port.view('settings'), renderSection: renderSettingsSection,
       onChange: (key, value) => port.command('settings.set', { key, value }), onAction: (key, value) => port.command('settings.action', { key, value }), onView: (name, args) => port.view(name, args),
     });
-    overlay.open('tools');
+    overlay.open('prompts');
     const row = id => overlay.el.querySelector(`.srow[data-key="tools.prompt.${id}"]`);
     const button = (el, label) => el.querySelectorAll('button').find(b => b.textContent === label);
     const box = id => overlay.el.querySelector(`.srow[data-key="tools.prompt.${id}.edit"] textarea`);
@@ -53,7 +53,7 @@ test('the Prompts card lists the four People prompts and the arc planner prompt,
   const { open } = await live(t);
   const { overlay, row, box, button } = open();
   const card = overlay.el.querySelector('[data-card="prompts"]');
-  assert.ok(card, 'the Prompts card is drawn on the live Tools page');
+  assert.ok(card, 'the Prompts card is drawn on the live Prompts and card page');
   assert.deepEqual(card.querySelectorAll('.srow b').map(b => b.textContent),
     ['People: how feelings are judged', 'People: how big a moment is', 'People: what is worth remembering', 'People: feelings into behaviour', 'Arc planner prompt']);
   for (const id of ['feelings', 'moments', 'memories', 'behaviour', 'arc']) assert.ok(button(row(id), 'Reset to default').hasAttribute('disabled'), `${id}: nothing to reset yet`);

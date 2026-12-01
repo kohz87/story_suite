@@ -11,12 +11,12 @@ const onView = name => (name === 'problems' ? { items: [], rebuild: null } : nul
 
 test('the Game pack card asks the engine and says why when nothing can be exported', async () => {
   const sent = [];
-  const { page } = mountSettings({}, { onView, onAction: (k, v) => { sent.push([k, v]); return { ok: false, message: 'Nothing differs from the built-in game.' }; } });
-  assert.ok(page('tools').querySelector('[data-card="game-export"]'));
-  press(page('tools'), 'Export as a game pack');
+  const { tool } = mountSettings({}, { onView, onAction: (k, v) => { sent.push([k, v]); return { ok: false, message: 'Nothing differs from the built-in game.' }; } });
+  assert.ok(tool('chatdata').querySelector('[data-card="game-export"]'));
+  press(tool('chatdata'), 'Export as a game pack');
   await tick(); await tick();
   assert.deepEqual(sent, [['tools.gamepack.export', { name: 'My settings' }]]);
-  assert.ok(page('tools').textContent.includes('Nothing differs from the built-in game.'));
+  assert.ok(tool('chatdata').textContent.includes('Nothing differs from the built-in game.'));
 });
 
 test('tools.gamepack.export builds the pack from the live registry each time (a changed setting changes the pack)', async () => {

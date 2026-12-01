@@ -18,7 +18,7 @@ export function storyTab(story = {}, ctx = {}) {
     if (story.plan?.off === true) {
       return [h('section', { class: 'card glass dc wide', dataset: { card: 'director-off' } },
         h('div', { class: 'ch' }, h('h3', null, 'Story Director is off')),
-        h('p', { class: 'fine', role: 'status' }, 'Nothing plans arcs or rolls the world pulse, so there is nothing to show here. Turn it on in Settings › Director.'))];
+        h('p', { class: 'fine', role: 'status' }, 'Nothing plans arcs or rolls the world pulse, so there is nothing to show here. Turn it on in Settings › What the suite tracks.'))];
     }
     const [pulse, cast, arc, beats, clocks, hooks, news] = directorCards(story, ctx);
     const grid = [pulse, cast, arc, beats, clocks, agendasCard(story.agendas, shown, ctx), hooks, news,

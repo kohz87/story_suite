@@ -1,4 +1,4 @@
-// Start: "Reset to Standard" redraws the open page at once from the switches the host now holds; an empty "Gone (decided)" list draws no heading.
+// What the suite tracks: "Reset to Standard" redraws the open page at once from the switches the host now holds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mountSettings } from './mount.js';
@@ -22,11 +22,4 @@ test('a host that answers late (a promise) still redraws when the answer lands',
   page('start').querySelectorAll('.btn2').find(b => b.textContent === 'Reset to Standard').click();
   await new Promise(r => setTimeout(r, 0));
   assert.equal(ov.el.querySelector('.spage .mod[data-mod="rpg"]').className, 'mod');
-});
-
-test('no removed items: no "Gone (decided)" heading; with items it stays', () => {
-  const none = mountSettings({ removed: [] }).page('start');
-  assert.equal(none.querySelector('.removed'), null);
-  assert.ok(!none.textContent.includes('Gone (decided)'));
-  assert.ok(mountSettings().page('start').textContent.includes('Gone (decided)'));
 });

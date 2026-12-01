@@ -101,7 +101,7 @@ test('Install leaves a data module that starts off for the reader, and the notic
     await world.offer.install(world.notices()[0].id);
     await settle();
     assert.deepEqual(world.runtime.sdk.query('dataModules.setup').map(row => [row.definition.name, row.pinned]), [[first.name, true], ['Later Ledger', false]]);
-    assert.equal(world.notices()[0].result, 'Installed Sealcrown Blocks 1.0.0. 1 data module turned on in this chat. Later Ledger is off: turn it on when your story needs it (Settings › Packs and trackers, Data modules in this chat).');
+    assert.equal(world.notices()[0].result, 'Installed Sealcrown Blocks 1.0.0. 1 data module turned on in this chat. Later Ledger is off: turn it on when your story needs it (Packs, Custom data).');
     assert.deepEqual(problems(world), []);
 });
 

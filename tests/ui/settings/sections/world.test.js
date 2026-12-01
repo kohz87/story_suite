@@ -2,18 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mountSettings } from './mount.js';
 
-test('World opens with one module block, then every fixture row, and one note and one Reset', () => {
+test('World shows only its own rows in boxes, with one Reset and no module block', () => {
   const { page, sec } = mountSettings();
   const el = page('world');
-  assert.equal(el.querySelectorAll('.mods .mod[data-mod="world"] .msubs').length, 1);
+  assert.equal(el.querySelector('.mod'), null, 'the switches are under What the suite tracks');
   assert.equal(el.querySelectorAll('.sgrp .srow').length, sec('world').rows.length);
-  assert.equal(el.querySelectorAll('.applies').length, 1);
   assert.equal(el.querySelectorAll('.btn2').filter(b => /^Reset .* to defaults$/.test(b.textContent)).length, 1);
 });
 
-test('World page switch changes the chat module set and reaches onChange', () => {
-  const { page, calls } = mountSettings();
-  page('world').querySelector('.mh .sw').click();
-  assert.deepEqual(calls.at(-1), ['c', 'modules.chat.world', false]);
-  assert.equal(page('world').querySelector('.mod').className, 'mod off');
+test('World with its module switched off greys every row and says where the switch is', () => {
+  const modules = structuredClone(mountSettings().settings.modules);
+  modules[modules.scope].world.on = false;
+  const el = mountSettings({ modules }).page('world');
+  assert.ok(el.querySelectorAll('.sgrp .srow').every(row => row.className.includes('dis')));
+  assert.match(el.querySelector('.offnote').textContent, /under What the suite tracks/);
 });

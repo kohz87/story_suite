@@ -95,7 +95,7 @@ test('mount: the look gets the Panel background switch, and flipping it draws th
   assert.equal(suite.root.getAttribute('data-panelbg'), 'off');
   assert.equal(panel(), 'rgba(46,49,68,.98)', 'Off by default: the lifted card');
   suite.settings();
-  doc.body.querySelector('.si3[data-sec="look"]').click();
+  doc.body.querySelector('.gnav [data-category="look"]').click();
   doc.body.querySelector(`[data-key="${PANELBG_KEY}"] .sw`).click();
   assert.equal(suite.root.getAttribute('data-panelbg'), 'on');
   assert.equal(panel(), 'rgba(28,30,44,.98)', 'On: the strength alone');

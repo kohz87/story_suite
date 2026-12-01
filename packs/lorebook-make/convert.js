@@ -66,7 +66,7 @@ function markerEntry(pack, name) {
         pack: String(pack.id ?? ''),
         version: String(pack.version ?? ''),
         format: LOREBOOK_FORMAT,
-        note: `Made by Story Suite from the world pack ${name} ${pack.version ?? ''}. Settings › Packs › Update the lorebook replaces this whole book; edits made here are lost then. This entry is off: it is never sent.`.replace(/\s+\./, '.'),
+        note: `Made by Story Suite from the world pack ${name} ${pack.version ?? ''}. Packs › Update the lorebook replaces this whole book; edits made here are lost then. This entry is off: it is never sent.`.replace(/\s+\./, '.'),
     }, null, 2);
     return { uid: 0, ...structuredClone(TEMPLATE), comment: `${LOREBOOK_TAG} ${name}`, content, selective: false, addMemo: true, disable: true, displayIndex: 0 };
 }

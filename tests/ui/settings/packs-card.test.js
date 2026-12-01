@@ -31,43 +31,43 @@ const button = (el, label) => el.querySelectorAll('button').find(b => b.textCont
 const settled = async () => { for (let i = 0; i < 5; i += 1) await tick(); };
 
 test('a world with greetings has the button; pressing it makes the card and says so; a game pack has no row', async () => {
-    const { page, sent, cards } = mountCard(await store(greeted(), game('ersveil-game', 'Ersveil rules')));
-    const el = page('packs');
+    const { packsPage: page, sent, cards } = mountCard(await store(greeted(), game('ersveil-game', 'Ersveil rules')));
+    const el = page();
     assert.equal(el.querySelectorAll('.pkcard').length, 1);
     assert.equal(button(row(el), MAKE).hasAttribute('disabled'), false);
     button(row(el), MAKE).click();
     await settled();
     assert.deepEqual(sent, [['packs.card.make', { id: 'ersveil', another: false }]]);
     assert.equal(cards.length, 1);
-    assert.ok(page('packs').textContent.includes('Made the character Ersveil with 1 greeting.'));
+    assert.ok(page().textContent.includes('Made the character Ersveil with 1 greeting.'));
 });
 
 test('without greetings the button is off and the row says why', async () => {
-    const { page } = mountCard(await store(world()));
-    const el = page('packs');
+    const { packsPage: page } = mountCard(await store(world()));
+    const el = page();
     assert.equal(button(row(el), MAKE).hasAttribute('disabled'), true);
     assert.ok(row(el).textContent.includes('Off: this pack has no greetings'));
 });
 
 test('a stored pack with errors keeps its row, off with that reason', () => {
     const view = selectPacks({ list: [{ id: 'bad', kind: 'world', name: 'Bad', version: '1.0.0', problem: 'content.start is wrong' }], setup: [], pairing: {}, own: {} });
-    assert.deepEqual(view.v4.installed[0].card, { id: 'bad', on: false, note: 'Off: this pack has errors, so no card is made from it.' });
+    assert.deepEqual(view.rows[0].card, { id: 'bad', on: false, note: 'Off: this pack has errors, so no card is made from it.' });
 });
 
 test('a taken name asks: Cancel makes nothing; "Make Ersveil (2)" makes another', async () => {
-    const { page, sent, cards } = mountCard(await store(greeted()), { taken: ['Ersveil'] });
-    button(row(page('packs')), MAKE).click();
+    const { packsPage: page, sent, cards } = mountCard(await store(greeted()), { taken: ['Ersveil'] });
+    button(row(page()), MAKE).click();
     await settled();
-    assert.ok(page('packs').textContent.includes('A character named Ersveil is already there'));
+    assert.ok(page().textContent.includes('A character named Ersveil is already there'));
     assert.equal(cards.length, 0);
-    button(page('packs'), 'Cancel').click();
-    assert.equal(page('packs').textContent.includes('is already there'), false);
+    button(page(), 'Cancel').click();
+    assert.equal(page().textContent.includes('is already there'), false);
     assert.equal(sent.length, 1);
-    button(row(page('packs')), MAKE).click();
+    button(row(page()), MAKE).click();
     await settled();
-    button(page('packs'), 'Make Ersveil (2)').click();
+    button(page(), 'Make Ersveil (2)').click();
     await settled();
     assert.deepEqual(sent.at(-1), ['packs.card.make', { id: 'ersveil', another: true }]);
     assert.deepEqual(cards.map(card => card.data.name), ['Ersveil (2)']);
-    assert.ok(page('packs').textContent.includes('Made the character Ersveil (2)'));
+    assert.ok(page().textContent.includes('Made the character Ersveil (2)'));
 });

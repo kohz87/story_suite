@@ -68,7 +68,7 @@ test('the three presets show what each turns on and the fixed prompt each would 
   const { host, page } = await live(t);
   const el = page();
   const tiles = el.querySelectorAll('.pre');
-  assert.deepEqual(tiles.map(b => b.querySelector('b').textContent), ['Lean', 'Standard', 'Full']);
+  assert.deepEqual(tiles.map(b => b.querySelector('b').textContent), ['Lean', 'Standard', 'Everything']);
   const list = host.sdk.features();
   const n = ['lean', 'standard', 'full'].map(name => tokens(host, presetSwitches(list, name)));
   assert.ok(n[0] < n[1] && n[1] < n[2], String(n));
@@ -94,14 +94,13 @@ test('picking Lean writes the Lean switches through the port, and the page redra
   el.querySelector('.pre[data-pre="full"]').click();
   await settle();
   assert.equal(host.sdk.features().find(f => f.id === 'story-block.choices').on, true);
-  assert.equal(page().querySelector('.pre[aria-pressed="true"] b').textContent, 'Full');
+  assert.equal(page().querySelector('.pre[aria-pressed="true"] b').textContent, 'Everything');
 });
 
 test('one card switch changes the card’s token figure at once', async t => {
   const { host, port, page } = await live(t);
   const figure = () => card(page(), 'story-director').querySelector('.mc').textContent;
   const before = figure();
-  card(page(), 'story-director').querySelector('.lnk').click();
   page().querySelector('[data-sub="story-director:story-director.threads"]').click();
   await settle();
   assert.equal(host.sdk.features().find(f => f.id === 'story-director.threads').on, false);
@@ -116,7 +115,6 @@ test('a switch outside the presets (RPG) redraws the three tiles’ figures: Sta
   const { host, page } = await live(t);
   const em = () => page().querySelectorAll('.pre em').map(e => e.textContent);
   const before = em();
-  card(page(), 'story-block').querySelector('.lnk').click();
   page().querySelector('[data-sub="story-block:story-block.rpg"]').click();
   await settle();
   assert.equal(host.sdk.features().find(f => f.id === 'story-block.rpg').on, true);

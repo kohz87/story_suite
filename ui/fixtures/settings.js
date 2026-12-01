@@ -81,7 +81,6 @@ export function buildSettings(opts = {}) {
     packs: structuredClone(PANELS.packs),
     sent: {
       ...PANELS.sent, used: 551, cap: 1500, total: 8447,
-      limits: [],
     },
     connections: CONNECTIONS.map(c => ({ ...c, usedFor: [...c.usedFor] })),
   };

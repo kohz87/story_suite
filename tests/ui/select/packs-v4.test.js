@@ -1,4 +1,4 @@
-// Pack format 4, job S1: the Packs view-model (when the format 4 page appears, what the pickers hold, the pair's problems in words) and the Start rows' hints.
+// Pack format 4: the Packs view-model (one row per pack, how each is put in use, the pair's problems in words) and the You and your start rows' hints.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectPacks } from '../../../ui/select/packs.js';
@@ -40,49 +40,50 @@ test('several of a kind are one line with the count; a day the month lacks says 
     assert.equal(pairLines(view([err('PAIR_START_DATE', 'x', {})], [], { game: null }))[0].text.startsWith('Start date: Built-in has no month 10'), true);
 });
 
-test('the format 4 page appears only when a format 4 pack is installed; the older packs keep their lines', async () => {
-    const none = selectPacks({ list: [{ id: 'old', name: 'Old', version: '1.0.0', enabled: true, counts: {}, extras: [], missing: [], problem: '' }], setup: [] });
-    assert.equal('v4' in none, false);
-    assert.equal(none.packs.length, 1);
+const OLD = { id: 'old', name: 'Old', version: '1.0.0', enabled: true, counts: {}, extras: [], missing: [], problem: '' };
+
+test('the pairing appears only when a format 4 pack is installed; an older pack keeps its on/off switch', async () => {
+    const none = selectPacks({ list: [OLD], setup: [] });
+    assert.equal('pairing' in none, false);
+    assert.deepEqual(none.rows.map(p => [p.id, p.kind, p.use]), [['old', 'pack', 'switch']]);
     const installed = await store(world(), game('g1', 'Game one'));
-    const both = selectPacks({ list: [...installed.list(), { id: 'old', name: 'Old', version: '1.0.0', enabled: true, counts: {}, extras: [], missing: [], problem: '' }], setup: [] });
-    assert.deepEqual(both.packs.map(p => p.id), ['old'], 'the worlds and games are the page\'s own rows');
-    assert.deepEqual(both.v4.installed.map(p => [p.id, p.tag]), [['ersveil', 'world'], ['g1', 'game']]);
+    const both = selectPacks({ list: [...installed.list(), OLD], setup: [], pairing: {} });
+    assert.ok(both.pairing);
+    assert.deepEqual(both.rows.map(p => [p.id, p.kind, p.use]), [['ersveil', 'world', 'pick'], ['g1', 'game rules', 'pick'], ['old', 'pack', 'switch']]);
 });
 
-test('pickers: add-ons are not game choices; the one in use is the value; a pack that cannot be used is not offered', async () => {
+test('the one in use is marked; an add-on has no Use button and is named by its data module', async () => {
     const addon = { id: 'standing', format: 4, kind: 'game', version: '3.0.0', name: 'Faction standing', requires: { suite: '^0.1', capabilities: ['data-modules-v1'] }, content: { dataModules: [{ slug: 's', name: 'S', schema: 1, stateVersion: 1, scope: 'chat', kinds: {}, state: { a: { type: 'int', min: 0, max: 5, default: 0 } } }] } };
     const installed = await store(world(), game('g1', 'Game one'), addon, game('g2', 'Game two'));
     await installed.select('game', 'g2');
-    const { v4 } = packsView(installed);
-    assert.deepEqual(v4.game.options.map(o => o.value), ['', 'g1', 'g2']);
-    assert.equal(v4.game.value, 'g2');
-    assert.equal(v4.world.value, 'ersveil');
-    assert.deepEqual(v4.addOns.map(a => [a.id, a.tag]), [['standing', 'add-on']]);
-    assert.equal(v4.addOns[0].desc, 'S data module; offered in every chat, beside any game', 'the module by its name (the mock)');
-    await installed.select('world', null);
-    assert.equal(packsView(installed).v4.world.value, '');
+    const rows = packsView(installed).rows;
+    assert.deepEqual(rows.map(r => [r.id, r.inUse, r.use]), [['ersveil', true, 'pick'], ['g1', false, 'pick'], ['standing', false, null], ['g2', true, 'pick']]);
+    const add = rows.find(r => r.id === 'standing');
+    assert.equal(add.kind, 'add-on');
+    assert.equal(add.detail, 'offered in every chat · S data module', 'the module by its name (the mock)');
+    assert.ok(Number.isFinite(Number.parseFloat(add.size)), 'the stored size is shown');
 });
 
 test('what a world and a game hold, in the mock\'s words', async () => {
     const installed = await store(world({}, { date: { year: 1, month: 1, day: 1 } }), game('g1', 'Game one', { you: { rank: { label: 'Rank' } }, currency: { name: 'copper', coins: [{ name: 'copper', value: 1 }, { name: 'silver', value: 10 }] }, start: { money: 4 }, calendar: { months: months(12) } }));
-    const { v4 } = packsView(installed);
-    assert.match(v4.installed[0].desc, /^1 place$/);
-    assert.equal(v4.installed[1].desc, 'a 12-month calendar · 2 coins · rank · your start', 'months of its own: their count (the mock)');
+    const { rows } = packsView(installed);
+    assert.match(rows[0].detail, /^1 place$/);
+    assert.equal(rows[1].detail, 'a 12-month calendar · 2 coins · rank · your start', 'months of its own: their count (the mock)');
     const eight = await store(world(), game('g8', 'Eight', { calendar: { months: months(8) } }));
-    assert.equal(packsView(eight).v4.installed[1].desc, 'an 8-month calendar');
+    assert.equal(packsView(eight).rows[1].detail, 'an 8-month calendar');
     const real = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map(name => ({ name, days: 30 }));
     const plain = await store(world(), game('gr', 'Real months', { calendar: { months: real } }));
-    assert.equal(packsView(plain).v4.installed[1].desc, 'a calendar', 'the twelve real months: just a calendar (the mock\'s Ersveil rules line)');
-    assert.ok(!packsView(plain).v4.installed.some(row => / by /.test(row.desc)), 'no "by <author>" (the mock has none)');
+    assert.equal(packsView(plain).rows[1].detail, 'a calendar', 'the twelve real months: just a calendar (the mock\'s Ersveil rules line)');
+    assert.ok(!packsView(plain).rows.some(row => / by /.test(row.detail)), 'no "by <author>" (the mock has none)');
 });
 
-test('data modules name the pack they come from, by its name on the format 4 page and by its id otherwise', async () => {
+test('data modules name the pack they come from, by its name when it is installed and by its id otherwise', async () => {
     const installed = await store(world(), game('g1', 'Game one'));
     const setup = [{ module: 'm', packId: 'g1', definition: { name: 'Standing' }, pinned: false, available: true, status: 'Ready' }];
-    assert.equal(selectPacks({ list: installed.list(), setup }).modules[0].desc, 'from Game one', 'the mock\'s line: the switch says whether it is in use');
-    assert.equal(selectPacks({ list: installed.list(), setup: [{ ...setup[0], available: false, reason: 'Needs the RPG.' }] }).modules[0].desc, 'from Game one · Needs the RPG.', 'why it cannot be used is kept');
-    assert.equal(selectPacks({ list: [], setup }).modules[0].desc, 'from g1 · Ready');
+    const rows = answers => selectPacks(answers).trackers.rows;
+    assert.deepEqual(rows({ list: installed.list(), setup }).map(r => [r.from, r.on, r.locked]), [['from Game one', false, false]]);
+    assert.deepEqual(rows({ list: installed.list(), setup: [{ ...setup[0], available: false, reason: 'Needs the RPG.' }] }).map(r => [r.desc, r.locked]), [['Needs the RPG.', true]], 'why it cannot be used is kept');
+    assert.equal(rows({ list: [], setup })[0].from, 'from g1');
 });
 
 test('the Start rows say what blank means for the game in use, and for the built-in game', async () => {
@@ -102,50 +103,40 @@ test('the Start rows say what blank means for the game in use, and for the built
     assert.deepEqual(selectYouStartRows(null).map(r => r.value), ['', null, '']);
 });
 
-test('Settings carries the format 4 page and the Start rows to the contract shape, and without a format 4 pack has neither', async () => {
+test('Settings carries the Packs view-model and the Start rows to the contract shape, and without a format 4 pack has no rows or pairing', async () => {
     const installed = await store(suggesting('g2'), game('g1', 'Game one'));
     const { pairingView, ownView } = await import('../../../packs/index-parts/page-queries.js');
     const on = selectSettings({ features: [], packsAnswers: { list: installed.list(), setup: [], pairing: pairingView(installed), own: ownView(installed) } });
     assert.deepEqual(checkShape(on, SETTINGS_SHAPE), []);
     assert.equal(on.sections.find(s => s.id === 'start').rows.length, 3);
-    assert.equal(on.sections.find(s => s.id === 'packs').desc, 'Your world and game, add-on packs, data modules and your trackers.');
     const off = selectSettings({ features: [], packsAnswers: { list: [], setup: [] } });
-    assert.deepEqual([off.sections.find(s => s.id === 'start').rows, off.sections.find(s => s.id === 'packs').desc], [[], 'Content packs, data modules and your trackers.']);
+    assert.deepEqual([off.sections.find(s => s.id === 'start').rows, off.packs.rows, off.packs.pairing], [[], [], undefined]);
 });
 
-test('a world that cannot be used is listed under worlds and games with its problem, not as an older pack and not as a choice', () => {
-    const rows = [{ id: 'bad', name: 'bad', version: '1.0.0', kind: 'world', addOn: false, enabled: true, counts: {}, extras: [], missing: [], problem: 'a route needs a kind' }, { id: 'old', name: 'Old', version: '1', enabled: true, counts: {}, extras: [], missing: [], problem: '' }];
+test('a world that cannot be used keeps its row with its problem and has no Use button', () => {
+    const rows = [{ id: 'bad', name: 'bad', version: '1.0.0', kind: 'world', addOn: false, enabled: true, counts: {}, extras: [], missing: [], problem: 'a route needs a kind' }, { ...OLD, version: '1' }];
     const vm = selectPacks({ list: rows, setup: [] });
-    assert.deepEqual(vm.packs.map(p => p.id), ['old']);
-    assert.deepEqual(vm.v4.installed.map(p => [p.id, p.problem]), [['bad', 'Not usable: a route needs a kind']]);
-    assert.deepEqual(vm.v4.world.options.map(o => o.value), ['']);
-    assert.equal(vm.v4.world.value, '');
+    assert.deepEqual(vm.rows.map(p => [p.id, p.problem, p.use]), [['bad', 'Not usable: a route needs a kind', null], ['old', null, 'switch']]);
 });
 
-test('a format 3 entry stored before X1: the one kind-less row, under Packs alone or under Older packs beside a world, marked Not usable with the converter named', async () => {
+test('a format 3 entry stored before X1: its row says Old format, has no Use switch and names the converter', async () => {
     const { createPacksPart } = await import('../../../packs/index-parts/build.js');
     const { fakeSettings } = await import('../../packs/helpers/fake-settings.js');
     const { sample } = await import('../../packs/helpers/fixtures.js');   // (the frozen format 3 copy)
     const made = createPacksPart({ settings: fakeSettings({ packs: [{ id: 'riverside-starter', version: '3.0.0', enabled: true, source: 'file', pack: sample() }] }) });
     await made.packs.ready({ force: true });
     const alone = selectPacks({ list: made.packs.list(), setup: [] });
-    assert.equal(alone.v4, undefined, 'no world or game: the page without pickers');
-    assert.deepEqual(alone.packs.map(row => row.id), ['riverside-starter']);
-    assert.match(alone.packs[0].problem, /format 3; this suite reads format 4 only.*scripts\/packs\/convert-3to4\.mjs/);
-    assert.equal(alone.packs[0].desc, 'Old format: remove it or convert it', 'the design\'s line (pack-format-4.md §7)');
-    // (REVPF4 17) drawn with its Remove and the converter's words, and no switch that would do nothing
+    assert.equal(alone.pairing, undefined, 'no world or game');
+    assert.deepEqual(alone.rows.map(row => [row.id, row.detail, row.use]), [['riverside-starter', 'Old format: remove it or convert it', null]], 'the design\'s line (pack-format-4.md §7)');
+    assert.match(alone.rows[0].problem, /format 3; this suite reads format 4 only.*scripts\/packs\/convert-3to4\.mjs/);
+    // (REVPF4 17) drawn with the converter's words, and when opened only Remove
     const { installFakeDom } = await import('../../helpers/ui-fake-dom.js');
     installFakeDom();
-    const { renderPacks } = await import('../../../ui/settings/packs.js');
-    const nodes = renderPacks({ packs: alone, status: null, confirming: false, setConfirm() {}, change() {}, act() {} }).filter(Boolean);
-    const row = nodes[0].querySelectorAll('.srow').find(node => node.textContent.includes('Old format'));
-    assert.ok(row, 'the old-format row');
-    assert.equal(row.querySelectorAll('input, [role="switch"], .sw').length, 0, 'no switch');
-    assert.deepEqual(row.querySelectorAll('button').map(button => button.textContent), ['Remove']);
-    assert.match(row.textContent, /convert-3to4\.mjs/);
-    assert.equal((await made.packs.install({ id: 'w1', format: 4, kind: 'world', version: '1.0.0', requires: { suite: '^0.1' }, content: {} })).ok, true);
-    const beside = selectPacks({ list: made.packs.list(), setup: [] });
-    assert.deepEqual(beside.v4.installed.map(row => row.id), ['w1']);
-    assert.deepEqual(beside.packs.map(row => row.id), ['riverside-starter'], 'the Older packs (format 3) group');
-    assert.ok(beside.packs[0].problem);
+    const { renderPackList } = await import('../../../ui/settings/packs-list.js');
+    const root = globalThis.document.createElement('div');
+    for (const node of renderPackList({ packs: alone.rows }, { opened: new Set(['riverside-starter']) })) root.appendChild(node);
+    const box = root.querySelector('[data-pack="riverside-starter"]');
+    assert.match(box.textContent, /convert-3to4\.mjs/);
+    assert.deepEqual(box.querySelectorAll('button').filter(button => !button.classList.contains('pkhead')).map(button => button.textContent), ['Remove']);
+    assert.equal(box.querySelectorAll('[role="switch"]').length, 0);
 });

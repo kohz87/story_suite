@@ -26,7 +26,7 @@ export const packsView = (installed, setup = []) => selectPacks({ list: installe
 /** Opens Settings over a live store: every `packs.*` change goes to `store`, and the page reads the view again from it. */
 export function mountPacks(installed, { setup = [] } = {}) {
     const startRows = () => selectYouStartRows(ownView(installed));
-    const view = () => ({ packs: packsView(installed, setup), sections: [{ id: 'start', rows: packsView(installed).v4 ? startRows() : [] }] });
+    const view = () => ({ packs: packsView(installed, setup), sections: [{ id: 'start', rows: packsView(installed).pairing ? startRows() : [] }] });
     const sent = [];
     const mounted = mountSettings({ packs: view().packs }, {
         onView: name => (name === 'settings' ? view() : null),

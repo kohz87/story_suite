@@ -49,7 +49,7 @@ export const MODULE_DEFS = [
 export const PRESETS = [
   { id: 'lean', name: 'Lean', desc: 'Inventory, money, place, people, quests and time. No world-building threads or travel.', tokens: 2460 },
   { id: 'standard', name: 'Standard', desc: 'Today’s defaults.', tokens: 3550 },
-  { id: 'full', name: 'Full', desc: 'Standard plus choices, inner chatter and a check roll before each reply.', tokens: 3650 },
+  { id: 'full', name: 'Everything', desc: 'Standard plus choices, inner chatter and a check roll before each reply.', tokens: 3650 },
 ];
 
 export const REMOVED = ["Return in time (restart from a message instead)", "Pick what you take (the story writes what you find)", "Key people (the ★ Follow star in People)", "Mounts list (riding animals in Mount slots, carts and boats in Bag › Transport)", "Tab placement (the tabs are fixed)", "Status strip above the message box (the inline row under the reply)", "People’s floating launcher buttons", "Auto scan, Full scan every turn, Scan every (Refresh every N)", "The People calendar (one calendar)", "Source of truth switches (one store)"];
@@ -71,7 +71,7 @@ const PACKS = {
       tracker('fame', 'Fame', 'from Ersveil frontier rules', 'how widely you are known', { canMigrate: true, migrateTo: '2.7.1' }),
       tracker('guild', 'Adventurer Guild membership', 'from Ersveil frontier rules', 'rank and dues'),
       tracker('holding', 'Your Holding', 'from Ersveil frontier rules', 'a seat, loyalty and officers', { on: false, locked: false }),
-      tracker('wind-egg', 'Wind egg ledger', 'your own', 'who wants the third shell, and what they offered', { own: true, canEdit: true }),
+      tracker('ships-stores', 'Wind egg ledger', 'your own', 'who wants the third shell, and what they offered', { own: true, canEdit: true }),
     ],
   },
 };

@@ -196,7 +196,7 @@ export function createCardOffer({ readLorebook, packs, cardSettings, remember, s
                     line('CARD_REFUSED', `Card data modules of ${offer.name} were not turned on: the chat changed during the install.`, { always: true });
                     try { notify(`${offer.name} is installed. Turn its modules on in Settings → Data modules for that chat.`); } catch { /* a missing toast is not an error */ }
                 }
-                if (modules.off?.length) done.push(`${joinWords(modules.off)} ${modules.off.length === 1 ? 'is' : 'are'} off: turn ${modules.off.length === 1 ? 'it' : 'them'} on when your story needs ${modules.off.length === 1 ? 'it' : 'them'} (Settings › Packs and trackers, Data modules in this chat).`);
+                if (modules.off?.length) done.push(`${joinWords(modules.off)} ${modules.off.length === 1 ? 'is' : 'are'} off: turn ${modules.off.length === 1 ? 'it' : 'them'} on when your story needs ${modules.off.length === 1 ? 'it' : 'them'} (Packs, Custom data).`);
                 if (modules.failed.length) {
                     done.push(`${plural(modules.failed.length, 'data module')} could not be turned on (Settings, Tabs & Packs, Data modules).`);
                     for (const text of modules.failed) line('CARD_REFUSED', `Card data module not turned on: ${text}`, { always: true });

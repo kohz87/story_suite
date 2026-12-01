@@ -75,15 +75,21 @@
 .msubs{margin:0;border:0;padding:0}
 .su-root .sov .msubs .srow .lb b{font:700 13px var(--su-font)}
 .su-root .sov:not([data-explain]) .setw2 :is(.mt small,.mc,.pre small,.pre em,.scope small){display:none}
-/* The preset and the "this chat / new chats" boxes */
-.su-root .sov .setw2 .presets{display:flex;flex-wrap:wrap;gap:3px;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:8px 12px 10px}
+/* The preset (a label and one segmented control, the mock's box) and the "this chat / new chats" box */
+.su-root .sov .setw2 .presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:8px 12px 10px}
 .setw2 .presets::before,.setw2 .scope::before{flex-basis:100%;font:900 11.5px var(--su-font);color:var(--gs-sub)}
 .setw2 .presets::before{content:'Preset'}.setw2 .scope::before{content:'General'}
-.su-root .sov .setw2 .pre{flex:0 1 auto;background:var(--gs-bg);border:1px solid var(--gs-line);border-radius:8px;padding:4px 11px}
-.su-root .sov .setw2 .pre b{font:800 12.5px var(--su-font)}
-.su-root .sov .setw2 .pre[aria-pressed="true"]{background:var(--gs-line);border-color:var(--gs-accent)}
-.su-root .sov[data-explain] .setw2 .pre{flex:1 1 180px}
+.presets .plbl{font:700 13px var(--su-font);margin-right:auto;padding-right:12px}
+.su-root .sov .setw2 .pre{flex:0 0 auto;flex-direction:column;align-self:center;background:var(--gs-bg);border:solid var(--gs-line);border-width:1px 0;border-radius:0;padding:5px 10px;min-height:28px}
+.su-root .sov .setw2 .plbl+.pre{border-left-width:1px;border-radius:9px 0 0 9px;padding-left:12px}
+.su-root .sov .setw2 .pre:last-child{border-right-width:1px;border-radius:0 9px 9px 0;padding-right:12px}
+.su-root .sov .setw2 .pre b{font:800 11.5px var(--su-font);color:var(--su-muted)}
+.su-root .sov .setw2 .pre[aria-pressed="true"]{background:var(--gs-line)}
+.su-root .sov .setw2 .pre[aria-pressed="true"] b{color:var(--su-text)}
+.su-root .sov[data-explain] .setw2 .pre{flex:1 1 180px;align-self:stretch;border-width:1px;border-radius:8px;margin:3px 3px 0 0}
+.su-root .sov:not([data-explain]) .setw2 .stnote{display:none}
 .su-root .sov .scope,.su-root .sov .cn,.su-root .sov .hq{background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px}
+@media (pointer:coarse){.su-root .sov .setw2 .pre{min-height:44px}}
 /* Diagnostics and Packs */
 .gsh{font:900 13px var(--su-font);color:var(--gs-title);border-left:3px solid var(--gs-accent);padding-left:9px}.gsh small{font:700 11.5px var(--su-font);color:var(--su-muted)}
 .dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -130,6 +136,7 @@
  .su-root .sov .phonelist .si3[aria-current="true"]{background:var(--gs-box)}
  .phonelist .scats{gap:6px}.phonelist .si3 .go{display:inline;color:var(--su-muted)}
  .sbar .psrch{flex:1 1 0}
+ .presets .plbl{flex-basis:100%}
  .gcols{columns:1}
  .dgrid{grid-template-columns:minmax(0,1fr)}
 }

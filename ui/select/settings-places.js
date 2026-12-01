@@ -20,7 +20,7 @@ export const CAST_KEYS = new Set([
 
 // The view-model section (ui/select/settings.js `section(id, …)`) → the Settings category its rows draw in. `null`: the section's rows are
 // placed by key (director) or not in Settings at all (packs: the Packs page).
-export const CATEGORY_OF_SECTION = {
+const CATEGORY_OF_SECTION = {
   start: 'suite',
   look: 'look',
   people: 'people',

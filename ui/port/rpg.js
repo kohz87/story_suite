@@ -34,7 +34,7 @@ const DEFAULTS = { 'rpg.difficulty': 'standard', 'rpg.levelCap': LEVEL.max, 'rpg
 /**
  * `settings.set` with a key `rpg.<row>` stores that row (a value outside its range is held to it and the answer carries the row's `range`; a word
  * that is not one of the row's, or a number row's non-number, is refused with the reason);
- * `settings.action` `settings.reset` with the label "Reset RPG and fights to defaults" stores every row's default. `values()` reads the bucket
+ * `settings.action` `settings.reset` with the label "Reset Text RPG to defaults" stores every row's default. `values()` reads the bucket
  * (a first switch to Custom starts from the numbers in force, as the old page does); a key `rpg.custom.<field>` is a Custom editor (rpg-custom.js).
  * Any other command is not this page's: returns null.
  */
@@ -55,7 +55,7 @@ export function rpgCommand(type, payload, writes = null, values = () => null) {
     const stored = set(setting, value);
     return stored === undefined ? FAILED : { ok: true, value: stored, ...(clean.range ? { range: clean.range } : {}) };
   }
-  if (type === 'settings.action' && key === 'settings.reset' && payload?.value === 'Reset RPG and fights to defaults') {
+  if (type === 'settings.action' && key === 'settings.reset' && payload?.value === 'Reset Text RPG to defaults') {
     const done = Object.keys(ROWS).map(k => set(ROWS[k][0], DEFAULTS[k]));
     return done.includes(undefined) ? FAILED : { ok: true };
   }

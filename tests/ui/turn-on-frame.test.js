@@ -91,7 +91,7 @@ test('a Settings change redraws the chat in the next frame: the Tabs order reach
   run();
   const start = cardReads;
   [...doc.querySelectorAll('#extensions_settings2 button')].find(b => /Settings/u.test(b.textContent)).click();
-  doc.body.querySelector('.si3[data-sec="extras"]').click();
+  doc.body.querySelector('.gnav [data-category="extras"]').click();
   doc.body.querySelector('[data-reply-tabs] .stab[data-tab="here"] .sw').click();
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(stored.replyTabs, 'changes chatter -here choices', 'stored on Story Block');

@@ -57,7 +57,6 @@ test('the Start page draws the RPG switch (in the Story Block card) and a switch
     const overlay = createSettingsOverlay({ doc, host: doc.body, settings: port.view('settings'), renderSection: renderSettingsSection, onChange: () => ({ ok: true }), onAction: () => ({ ok: true }), onView: (name, args) => port.view(name, args) });
     overlay.open();
     overlay.show('start');
-    for (const b of overlay.el.querySelectorAll('.mf button.lnk')) if (/Features/.test(b.textContent)) b.click();
     const keys = [...overlay.el.querySelectorAll('[data-sub]')].map(e => e.getAttribute('data-sub'));
     assert.ok(keys.includes('story-block:story-block.rpg'));
     assert.ok(keys.includes('text-rpg:text-rpg.on'));
@@ -68,7 +67,7 @@ test('the Start page draws the RPG switch (in the Story Block card) and a switch
 
 test('a host without the plug-in has no extra page', async t => {
     const { port } = await live(t, false);
-    assert.deepEqual(ids(port), ['start', 'look', 'people', 'world', 'director', 'money', 'extras', 'models', 'packs', 'addons', 'tools', 'help']);
+    assert.deepEqual(ids(port), ['start', 'look', 'people', 'world', 'director', 'money', 'extras', 'models', 'addons', 'prompts', 'budgets', 'help']);
 });
 
 const typed = {
@@ -92,7 +91,7 @@ test('a plug-in page write is checked by the field type', async t => {
     assert.equal(set('note', 'x'.repeat(200)).ok, true);
 });
 
-test('a plug-in page id is plugin-<module id>, and the Start card links to it', async t => {
+test('a plug-in page id is plugin-<module id>, and Settings lists it as a category of its own', async t => {
     const { host, port } = await live(t, true);
     host.features.set('text-rpg.on', true);
     assert.ok(ids(port).includes('plugin-text-rpg') && !ids(port).includes('text-rpg'));
@@ -103,7 +102,8 @@ test('a plug-in page id is plugin-<module id>, and the Start card links to it', 
     const doc = globalThis.document;
     const overlay = createSettingsOverlay({ doc, host: doc.body, settings: port.view('settings'), renderSection: renderSettingsSection, onChange: () => ({ ok: true }), onAction: () => ({ ok: true }), onView: (name, args) => port.view(name, args) });
     overlay.open();
-    overlay.show('start');
-    const links = [...overlay.el.querySelectorAll('.mf button.lnk[data-sec]')].map(b => b.getAttribute('data-sec'));
-    assert.ok(links.includes('plugin-text-rpg') && !links.includes('text-rpg'), links.join());
+    const listed = [...overlay.el.querySelectorAll('.gnav [data-category]')].map(b => b.getAttribute('data-category'));
+    assert.ok(listed.includes('plugin-text-rpg') && !listed.includes('text-rpg'), listed.join());
+    assert.equal(overlay.show('plugin-text-rpg'), true);
+    assert.ok(overlay.el.querySelector('.spage .mod'), 'its own switch is on its page');
 });

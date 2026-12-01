@@ -65,13 +65,13 @@ export function renderStart(state) {
       h('small', chatScope
         ? 'Only this chat changes. New chats start from the New chats set; a branched chat keeps its parent’s set.'
         : 'The starting set for every new chat; existing chats keep their own (an existing chat with no set of its own keeps today’s switches).'));
-  const presets = h('div', { class: 'presets' }, modules.presets.map(p => h('button', { type: 'button', class: 'pre', dataset: { pre: p.id }, 'aria-pressed': String(preset === p.id), onClick: () => setPreset(p.id) },
+  const presets = h('div', { class: 'presets' }, h('b', { class: 'plbl' }, 'How much the suite tracks'), modules.presets.map(p => h('button', { type: 'button', class: 'pre', dataset: { pre: p.id }, 'aria-pressed': String(preset === p.id), onClick: () => setPreset(p.id) },
     h('b', p.name), h('small', p.desc), Number.isFinite(p.tokens) ? h('em', `≈ ${p.tokens.toLocaleString('en-US')} tokens of rules each reply`) : null)));
   return [
     presets,
     preset ? null : h('div', { class: 'custom' }, 'Custom · your switches differ from the presets'),
     scopeCard,
-    h('p', { class: 'fine', style: { margin: '-6px 0 0' } }, 'Change any switch below and this shows Custom. Turning something off never deletes your story.'),
+    h('p', { class: 'fine stnote' }, 'Change any switch below and this shows Custom. Turning something off never deletes your story.'),
     // One small box per module, its features always shown (the mock's boxes; there is nothing to open).
     h('div', { class: 'mods' }, modules.defs.map(def => moduleCard(def, state, true, false))),
   ];

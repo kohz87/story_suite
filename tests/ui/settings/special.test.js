@@ -22,50 +22,53 @@ test('Test on a connection reports models.test and shows the answer; no connecti
   assert.equal(none.page('models').querySelectorAll('.cn').length, 0);
 });
 
-test('Packs draws the pack, data module and tracker cards; Remove asks first and Keep it cancels', () => {
-  const { page, calls } = mountSettings();
-  const el = page('packs');
-  assert.deepEqual(el.querySelectorAll('.sgrp .gt').slice(0, 3).map(g => g.textContent.replace(/ ·.*/, '')), ['Packs', 'Data modules in this chat', 'Trackers in this chat']);
+test('Packs draws one box per pack and the Custom data trackers; Remove asks first and Keep it cancels', () => {
+  const { packsPage, calls, settings } = mountSettings();
+  let el = packsPage();
+  assert.deepEqual(el.querySelectorAll('.gsh').map(g => g.textContent), ['World and rules packs', 'Custom data (trackers this chat keeps)']);
+  assert.equal(el.querySelectorAll('.pkbox[data-pack]').length, settings.packs.rows.length);
+  assert.equal(el.querySelectorAll('.pkbox[data-tracker]').length, settings.packs.trackers.rows.length);
   assert.equal(el.querySelectorAll('.cfm').length, 0);
   press(el, 'Remove');
-  assert.equal(page('packs').querySelectorAll('.cfm').length, 1);
-  press(page('packs').querySelector('.cfm'), 'Keep it');
-  assert.equal(page('packs').querySelectorAll('.cfm').length, 0);
-  press(page('packs'), 'Remove');
-  press(page('packs').querySelector('.cfm'), 'Remove');
+  assert.equal(packsPage().querySelectorAll('.cfm').length, 1);
+  press(packsPage().querySelector('.cfm'), 'Keep it');
+  assert.equal(packsPage().querySelectorAll('.cfm').length, 0);
+  press(packsPage(), 'Remove');
+  press(packsPage().querySelector('.cfm'), 'Remove');
   assert.equal(calls.at(-1)[1], 'packs.remove');
 });
 
-test('pack switches, import buttons and tracker buttons emit their keys', () => {
-  const { page, calls } = mountSettings();
-  const el = page('packs');
-  el.querySelector('.sgrp .sw').click();
-  assert.match(calls.at(-1)[1], /^packs\./);
-  const file = page('packs').querySelectorAll('input').find(i => i.getAttribute('type') === 'file');
-  assert.ok(file && file.getAttribute('multiple') !== null, 'Import opens the same picker the old panel has: pack.json with images, or a .zip');
-  press(page('packs'), 'Read from the character’s lorebook'); assert.equal(calls.at(-1)[1], 'packs.lorebook');
-  press(page('packs'), 'Add from a template'); assert.deepEqual(calls.at(-1).slice(1), ['trackers.open', { template: true }]);
-  press(page('packs'), 'Edit fields'); assert.equal(calls.at(-1)[1], 'trackers.open');
-  assert.ok(calls.at(-1)[2].edit, 'Edit fields names the tracker it opens');
+test('the tracker switch, Migrate, Edit, + New tracker and the import line emit their keys', () => {
+  const { packsPage, calls } = mountSettings();
+  packsPage().querySelector('[data-tracker="holding"] .sw').click();
+  assert.deepEqual(calls.at(-1), ['c', 'packs.module.holding', true]);
+  packsPage().querySelector('[data-migrate="fame"]').click();
+  assert.deepEqual(calls.at(-1).slice(1), ['packs.migrate', 'fame']);
+  packsPage().querySelector('[data-edit="ships-stores"]').click();
+  assert.deepEqual(calls.at(-1).slice(1), ['trackers.open', { edit: 'ships-stores' }]);
+  packsPage().querySelector('.pknew').click();
+  assert.deepEqual(calls.at(-1).slice(1), ['trackers.open', { template: true }]);
+  const file = packsPage().querySelectorAll('input').find(i => i.getAttribute('type') === 'file');
+  assert.ok(file && file.getAttribute('multiple') !== null, 'Import opens the same picker: pack.json with images, or a .zip');
+  packsPage().querySelectorAll('.lnk').find(b => b.textContent === 'Read from the character’s lorebook').click();
+  assert.equal(calls.at(-1)[1], 'packs.lorebook');
 });
 
-test('Tools shows the sent bars and text, then Problems opens its card and Inspector opens the sheet', () => {
-  const { page, calls } = mountSettings();
-  const el = page('tools');
+test('Show what’s sent draws the budget bars and the text, and has nothing to reset', () => {
+  const { tool } = mountSettings();
+  const el = tool('sent');
   assert.equal(el.querySelectorAll('.brow2').length, 5);
   assert.ok(el.querySelector('pre.sent').textContent.includes('Quest in focus'));
-  assert.equal(el.querySelectorAll('[data-card="problems"]').length, 0);
-  press(el, 'Show');
-  assert.equal(page('tools').querySelectorAll('[data-card="problems"]').length, 1);
-  assert.equal(calls.some(c => c[1] === 'tools.problems'), false, 'the page opens its own card; it does not ask the host');
-  assert.equal(page('tools').querySelectorAll('.btn2').some(b => b.textContent === 'Reset Tools to defaults'), false, 'Tools has no setting to reset (its switches became facts)');
+  assert.equal(el.querySelectorAll('.btn2').some(b => /^Reset /.test(b.textContent)), false);
 });
 
-test('without sent or pack data the cards are not drawn and no empty Reset is shown', () => {
-  const { page } = mountSettings({ sent: null, packs: { packs: [], modules: [], trackers: { cap: 8, items: [] } } });
-  assert.equal(page('tools').querySelector('.brow2'), null);
-  assert.equal(page('tools').querySelector('pre.sent'), null);
+test('with no chat or pack data the cards are not drawn', () => {
+  const { tool, page } = mountSettings({ sent: null, packs: { rows: [], trackers: { rows: [], count: 0, cap: 8, canAdd: true } } });
+  const el = tool('sent');
+  assert.equal(el.querySelector('.brow2'), null);
+  assert.match(el.textContent, /There is no chat open/);
   assert.equal(page('packs').querySelector('.cfm'), null);
+  assert.match(page('packs').textContent, /No packs yet/);
 });
 
 test('Models: each card\'s select holds its profiles with the stored one chosen; a pick is sent as models.<id> and kept; the note shows', () => {

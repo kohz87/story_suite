@@ -24,7 +24,7 @@ test('diagnostics: three cards, the numbers, and each tool opens its view', () =
   assert.ok(text.includes('8,940 tokens'));
   assert.ok(text.includes('23 of 23'));
   assert.ok(text.includes('NPC State refresh'));
-  const tools = nodes[3];
+  const tools = nodes[1].querySelector('[data-card="tools"]');
   const buttons = tools.querySelectorAll('button');
   assert.equal(buttons.length, 4);
   buttons[3].click();
@@ -40,41 +40,50 @@ test('diagnostics: an empty list says nothing needs you', () => {
   assert.ok(text.includes('—'));
 });
 
-test('packs: a row per pack, a Remove question that asks before it removes, and Import', () => {
+test('packs: one box per pack; opened, it asks before it removes', () => {
   installFakeDom();
-  const view = { packs: selectPackRows([{ id: 'arsveil', name: 'Arsveil', version: '0.1.4', kind: 'world', bytes: 2048 }]), status: 'Installed.' };
-  const removed = [];
+  const [row] = selectPackRows([{ id: 'arsveil', name: 'Arsveil', version: '0.1.4', kind: 'world', bytes: 2048 }]);
+  const sent = [];
+  const opened = new Set();
   let asking = '';
-  const draw = () => renderPackList(view, { act: (key, value) => removed.push([key, value]), asking, setAsking: id => { asking = id; } });
-  const first = draw();
-  const card = first[0];
-  assert.ok(card.textContent.includes('Arsveil 0.1.4'));
-  assert.ok(card.textContent.includes('World · 2 KB · up to date'));
-  assert.ok(first.some(n => n.textContent === 'Installed.'));
-  card.querySelector('.btn2.dng').click();
+  const draw = () => {
+    const root = globalThis.document.createElement('div');
+    const nodes = renderPackList({ packs: [{ ...row, detail: '3 places', inUse: true, use: 'pick' }], status: { text: 'Installed.', errors: [] } },
+      { act: (key, value) => sent.push([key, value]), opened, toggleOpen: id => { opened.add(id); }, asking, setAsking: id => { asking = id; }, change: (key, on) => sent.push([key, on]) });
+    for (const node of nodes) root.appendChild(node);
+    return root;
+  };
+  const closed = draw();
+  assert.ok(closed.textContent.includes('Arsveil 0.1.4'));
+  assert.ok(closed.textContent.includes('world · in use in this chat · 3 places · 2 KB'));
+  assert.ok(closed.textContent.includes('up to date'));
+  assert.ok(closed.textContent.includes('Installed.'));
+  assert.equal(closed.querySelector('.dng'), null, 'actions show only when the box is opened');
+  closed.querySelector('.pkhead').click();
+  draw().querySelector('[data-use="arsveil"]').click();
+  assert.deepEqual(sent, [['packs.on.arsveil', false]]);
+  draw().querySelector('.dng').click();
   assert.equal(asking, 'arsveil', 'the question opens first');
-  assert.deepEqual(removed, []);
-  const second = draw();
-  const question = second[0].querySelector('.cfm');
-  assert.ok(question);
-  question.querySelector('.btn2.dng').click();
-  assert.deepEqual(removed, [['packs.remove', 'arsveil']]);
+  assert.equal(sent.length, 1);
+  draw().querySelector('.cfm .dng').click();
+  assert.deepEqual(sent.at(-1), ['packs.remove', 'arsveil']);
   assert.equal(asking, '');
 });
 
-test('custom data: switch, Migrate, Edit and + New tracker, and no + New at the cap', () => {
+test('custom data: switch, Migrate, Edit and + New tracker, and + New is off at the cap', () => {
   installFakeDom();
   const sent = [];
   const act = (key, value) => sent.push([key, value]);
   const card = renderTrackerCard(selectCustomData([
     { id: 'mood', name: 'Mood', on: true, source: 'own' },
-    { id: 'ledger', name: 'Ledger', on: false, source: 'pack', packUpdated: true },
+    { id: 'ledger', name: 'Ledger', on: true, source: 'pack', packUpdated: true },
+    { id: 'rep', name: 'Reputation', on: false, source: 'pack' },
   ], 28), { act });
-  assert.ok(card.textContent.includes('2 of 28'));
   card.querySelector('[data-migrate="ledger"]').click();
   card.querySelector('[data-edit="mood"]').click();
-  card.querySelector('.btn2.pri').click();
-  assert.deepEqual(sent, [['trackers.migrate', 'ledger'], ['trackers.open', { edit: 'mood' }], ['trackers.new', undefined]]);
-  const full = renderTrackerCard(selectCustomData([{ id: 'a', name: 'A', source: 'own' }], 1), { act });
-  assert.equal(full.querySelector('.btn2.pri'), null);
+  card.querySelector('[data-tracker="rep"] .sw').click();
+  card.querySelector('.pknew').click();
+  assert.deepEqual(sent, [['trackers.migrate', 'ledger'], ['trackers.open', { edit: 'mood' }], ['trackers.toggle', { id: 'rep', on: true }], ['trackers.new', undefined]]);
+  const full = renderTrackerCard(selectCustomData([{ id: 'a', name: 'A', source: 'own', on: true }], 1), { act });
+  assert.equal(full.querySelector('.pknew').hasAttribute('disabled'), true);
 });

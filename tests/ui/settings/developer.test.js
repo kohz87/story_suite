@@ -23,11 +23,11 @@ test('with it on the Template page shows the generic renderer on a sample, with 
   assert.equal(out[1].querySelectorAll('.scene-choice-list button').length, 3);
 });
 
-test('on the Tools page the switch tells the host and repaints with the Template; Scene is not a word on it', () => {
+test('on the Add-ons page the switch tells the host and repaints with the Template; Scene is not a word on it', () => {
   installFakeDom();
   const changes = [];
   let paints = 0;
-  const section = { id: 'tools', group: 'Tools', name: 'Tools', desc: 'd', special: 'tools', rows: [] };
+  const section = { id: 'addons', name: 'Add-ons', desc: 'd', special: null, rows: [] };
   const settings = { sections: [section], modules: { scope: 'chat', chat: {}, newChats: {}, preset: null, presets: [], defs: [] }, connections: [] };
   const pages = createPages(settings, { onChange: (k, v) => changes.push([k, v]), repaint: () => { paints += 1; } });
   const top = () => { const box = globalThis.document.createElement('div'); pages.page(section, null).forEach(n => box.appendChild(n)); return box; };
