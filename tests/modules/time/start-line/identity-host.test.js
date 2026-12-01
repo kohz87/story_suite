@@ -2,7 +2,8 @@
 // prompts, state, message texts, records and Problems (the names of rule marks added since and the state hashes aside). The fixture was recorded by running
 // identity.helpers.js on that build. The prompt, request and record hashes were made again when the `? loot` line went and the item line gained its
 // `| desc:` sentence, and when it gained the containers, left-at-a-place and keepsake sentence (checked each time: with the old text
-// put back, every hash matched).
+// put back, every hash matched). Again when the item line's gear words lost their stat words and the `~ you` line asked for outfit and look (bag drop 3;
+// checked the same way, with a record's `mv` and `reply: true` left out of the hash).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

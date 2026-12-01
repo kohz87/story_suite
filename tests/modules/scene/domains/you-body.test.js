@@ -43,12 +43,10 @@ test('the pure parts: ages by the calendar day, the stages, what a stated age co
     assert.match(bornFrom('12', undefined, only).problem, /no date yet/u, 'a clock that is only a time of day anchors nothing');
     assert.equal(RULE_LINES.youBody({ kind: 'you' }), true);
     assert.equal(RULE_LINES.youBody({ kind: 'place' }), false);
-    for (const gear of [false, true]) {
-        assert.equal(youGrammar('', gear).includes('~ you body'), false, 'without the mark the grammar is as it was');
-        const told = youGrammar('', gear, true);
-        assert.ok(told.startsWith(youGrammar('', gear)) && !told.includes('\n'), 'one line: the old one, then the two additions');
-        assert.match(told, /; ~ you body: .*at most 300 characters\); ~ you age: /u);
-    }
+    assert.equal(youGrammar('').includes('~ you body'), false, 'without the mark the grammar is as it was');
+    const told = youGrammar('', true);
+    assert.ok(told.startsWith(youGrammar('')) && !told.includes('\n'), 'one line: the old one, then the two additions');
+    assert.match(told, /; ~ you body: .*at most 300 characters\); ~ you age: /u);
 });
 
 test('body and age are set, told on the You line, and the age moves with the clock', { skip }, async t => {
@@ -62,7 +60,7 @@ test('body and age are set, told on the You line, and the age moves with the clo
     assert.deepEqual(ageNow(host), { born: { year: 1188, month: 6, day: 3 }, age: 12, stage: 'child' });
     await host.send('On.', 'Quiet.');
     assert.match(youLine(host), new RegExp(`^You: age 12; body ${BODY}; condition tired`, 'u'));
-    assert.match(staticText(host), /~ you wearing: .*; ~ you body: .*; ~ you age: /u);
+    assert.match(staticText(host), /~ you outfit: .*; ~ you body: .*; ~ you age: /u);
     await clockTo(host, 1204, 6, 2);
     assert.equal(ageNow(host).age, 15);
     await clockTo(host, 1204, 6, 3);

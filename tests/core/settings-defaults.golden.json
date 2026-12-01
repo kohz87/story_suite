@@ -121,6 +121,7 @@
       "currencyPlural": "",
       "currencyShort": "",
       "economyScale": "0",
+      "loadLimit": 30,
       "replyTabs": "changes chatter here choices",
       "rpgAutoCap": 3,
       "rpgAwayWait": false,

@@ -5,7 +5,7 @@ import { inventoryScreen } from '../../../packs/screens/defaults/index.js';
 import { core, foldButtons, foldOf, openFold, queries, renderSkip, settle, show, stocked, text } from './helpers.js';
 import { stackOf } from '../../../packs/widgets/modal-stack.js';
 import { gearHost } from '../../core/helpers/gear-ui-state.js';
-import { createInventoryGridWidget, createInventoryViewWidget, INVENTORY_GRID_WIDGET, INVENTORY_VIEW_WIDGET } from '../../../packs/screens/defaults/inventory-add.js';
+import { createInventoryGridWidget, createInventoryViewWidget, INVENTORY_GRID_WIDGET, INVENTORY_VIEW_WIDGET, WORN_FOLD_WIDGET } from '../../../packs/screens/defaults/inventory-add.js';
 
 const skip = renderSkip;
 function world() {
@@ -19,10 +19,10 @@ const trigger = (el, stack, kind) => foldButtons(el, stack).find(node => node.ge
 test('equipment can be managed alone and no battle widget or member picker is mounted', { skip }, () => {
     const { el, view } = world();
     assert.deepEqual(view.warnings, []);
-    const item = el.querySelectorAll('.item').find(row => row.querySelector('.name').textContent === 'Iron Sword');
-    assert.ok(item.querySelector('[data-command="inventory.equip"]'));
+    const item = el.querySelectorAll('li.item').filter(row => row.querySelector('.name')).find(row => row.querySelector('.name').textContent === 'Iron Sword');
+    assert.ok(item, 'the row is drawn (its Equip needs a slot: the gear layout)');
     assert.equal(item.querySelector('[value="equipOn"]'), null);
-    assert.deepEqual(el.querySelectorAll('ss-widget').map(node => node.getAttribute('name')), [INVENTORY_VIEW_WIDGET], 'only the List | Grid switch is mounted');
+    assert.deepEqual(el.querySelectorAll('ss-widget').map(node => node.getAttribute('name')), [INVENTORY_VIEW_WIDGET, WORN_FOLD_WIDGET], 'the List | Grid switch and the Worn fold are mounted, no battle widget');
     assert.ok(el.querySelector('option[value="equipment"]'));
 });
 
@@ -44,7 +44,7 @@ test('the Drop disclosure opens, closes on Escape and restores focus', { skip },
 test('Cancel closes the Drop disclosure and leaves actions in reading order', { skip }, () => {
     const { el, doc } = world();
     openFold(el, 'it_sword001', 'drop');
-    const item = el.querySelectorAll('.item').find(row => row.querySelector('.name').textContent === 'Iron Sword');
+    const item = el.querySelectorAll('li.item').filter(row => row.querySelector('.name')).find(row => row.querySelector('.name').textContent === 'Iron Sword');
     const buttons = item.querySelectorAll('button');
     assert.ok(buttons.some(node => /Drop/.test(text(node))));
     for (const node of buttons) assert.equal(node.getAttribute('tabindex'), null);
@@ -244,17 +244,6 @@ test('Inventory Grid: closing the sheet after a redraw puts the focus on the red
     await settle2();
     assert.notEqual(tiles(el).find(node => node.getAttribute('data-stack') === stack), now, 'drawn again');
     assert.equal(doc.activeElement.getAttribute('data-stack'), stack, 'a redraw keeps the focus on the tile of the same stack');
-});
-
-test('Inventory Grid, gear off: Equip from the sheet sends inventory.equip, as the row does', { skip }, async () => {
-    const module = core();
-    const state = stocked(module);
-    const { el, calls, doc } = show(inventoryScreen, { state, query: queries(module, state), draft: {}, widgets: gridWidgets(memory()) });
-    await settle2();
-    tileOf(el, 'Iron Sword').click();
-    doc.body.querySelectorAll('.sheet-act > button').find(node => text(node) === 'Equip').click();
-    await settle2();
-    assert.deepEqual(calls[0].slice(0, 2), ['inventory.equip', { stack: 'it_sword001' }]);
 });
 
 test('Inventory Grid: a storage that throws on every call still draws the folds', { skip }, async t => {

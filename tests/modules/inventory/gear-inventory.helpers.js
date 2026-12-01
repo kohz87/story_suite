@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { createCoreModule } from '../../../modules/scene/domains/index.js';
 
-export const ON = { extra: { feature: id => id === 'story-block.gear' || id === 'story-block.rpg' } };
+export const ON = { extra: { feature: id => id === 'story-block.rpg' } };
 export const OFF = { extra: { feature: () => false } };
 export const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 export const tail = host => host.st.promptLog.filter(entry => entry.key === 'story_suite_tail_1' && entry.value).at(-1)?.value ?? '';
@@ -23,7 +23,7 @@ export const FIGHT = {
 
 export async function fresh(t, { gear = true, modules = [FIGHT] } = {}) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules, settings: gear ? { features: { 'story-block.gear': true, 'story-block.rpg': true } } : {} });
+    const host = await createHost({ modules, settings: gear ? { features: { 'story-block.rpg': true } } : {} });
     t.after(() => host.close());
     await host.send('Hello.', 'The road.');
     return host;
@@ -35,7 +35,7 @@ export const equip = async (host, name) => {
     assert.equal(out.ok, true, out.message);
 };
 
-export const gearCore = () => createCoreModule({ hooks: () => [], settings: () => ({}), extras: { gearOn: () => true } });
+export const gearCore = () => createCoreModule({ hooks: () => [], settings: () => ({}) });
 
 export const staticOf = host => host.st.promptLog.filter(entry => entry.key === 'story_suite_static' && entry.value).at(-1)?.value ?? '';
 export const ITEM_LINE = '+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes)';

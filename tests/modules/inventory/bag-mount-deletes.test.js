@@ -21,7 +21,7 @@ const ok = async (host, name, payload) => { const out = await host.sdk.command(n
 
 async function fresh(t) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } });
+    const host = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.rpg': true } } });
     t.after(() => host.close());
     await host.send('Hello.', reply('The road.', ['~ place Stray Oar | kind: inn', '+ item Rope']));
     return host;
@@ -87,7 +87,6 @@ test('deleting the reply that added the mount ridden, or the one ridden before: 
 test('the real path: gear.view through gearOf and selectParty fills the Mount and Bag slots and the pickers', async t => {
     const host = await fresh(t);
     await host.send('Kit.', reply('Kit.', ['+ item Leather Satchel', '+ mount Grey Mare | kind: horse | pace: 35']));
-    await ok(host, 'inventory.carry', { stack: stackOf(host, 'Leather Satchel'), carry: 12 });
     await ok(host, 'inventory.bag', { owner: MARA, stack: stackOf(host, 'Leather Satchel') });
     await ok(host, 'mounts.ride', { who: 'Mara', mount: 'Grey Mare' });
     const read = (name, args) => host.sdk.query(name, args);
@@ -96,7 +95,7 @@ test('the real path: gear.view through gearOf and selectParty fills the Mount an
     const mara = vm.members.find(member => member.id === MARA);
     const slot = key => mara.slots.find(entry => entry.key === key).item;
     assert.deepEqual([slot('mount').name, slot('mount').pace, slot('mount').stack], ['Grey Mare', 35, 'grey-mare']);
-    assert.deepEqual([slot('bag').name, slot('bag').carry], ['Leather Satchel', 12]);
+    assert.equal(slot('bag').name, 'Leather Satchel');
     assert.deepEqual(vm.carriers.mounts.map(row => [row.name, row.riders]), [['Grey Mare', ['Mara']]]);
     assert.deepEqual(vm.carriers.packs.map(row => [row.name, row.bag, row.by]), [['Leather Satchel', true, 'Mara']]);
 });

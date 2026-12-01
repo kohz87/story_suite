@@ -1424,10 +1424,8 @@ packages/story-block/src/v2/domains/core/part.js
 packages/story-block/src/v2/domains/digest.js
 packages/story-block/src/v2/domains/gear-parts/carry-load.js
 packages/story-block/src/v2/domains/gear-parts/carry-mounts.js
-packages/story-block/src/v2/domains/gear-parts/carry-picture.js
 packages/story-block/src/v2/domains/gear-parts/conditions-steps.js
 packages/story-block/src/v2/domains/gear-parts/conditions-words.js
-packages/story-block/src/v2/domains/gear-parts/stats-defs.js
 packages/story-block/src/v2/domains/gear-parts/stats-rarity.js
 packages/story-block/src/v2/domains/gear-parts/stats-slots.js
 packages/story-block/src/v2/domains/gear-parts/views-answers.js
@@ -1437,12 +1435,10 @@ packages/story-block/src/v2/domains/gear.js
 packages/story-block/src/v2/domains/gear/carry-parts/load.js
 packages/story-block/src/v2/domains/gear/carry-parts/mount-kinds.js
 packages/story-block/src/v2/domains/gear/carry-parts/mount-travel.js
-packages/story-block/src/v2/domains/gear/carry-parts/picture.js
 packages/story-block/src/v2/domains/gear/carry.js
 packages/story-block/src/v2/domains/gear/conditions-parts/steps.js
 packages/story-block/src/v2/domains/gear/conditions-parts/words.js
 packages/story-block/src/v2/domains/gear/conditions.js
-packages/story-block/src/v2/domains/gear/stats-parts/budget.js
 packages/story-block/src/v2/domains/gear/stats-parts/constants.js
 packages/story-block/src/v2/domains/gear/stats-parts/define.js
 packages/story-block/src/v2/domains/gear/stats-parts/hand.js
@@ -1451,11 +1447,9 @@ packages/story-block/src/v2/domains/gear/stats-parts/shared-words.js
 packages/story-block/src/v2/domains/gear/stats-parts/slots.js
 packages/story-block/src/v2/domains/gear/stats-parts/soak-total.js
 packages/story-block/src/v2/domains/gear/stats-parts/soak.js
-packages/story-block/src/v2/domains/gear/stats-parts/stat-choice.js
 packages/story-block/src/v2/domains/gear/stats-parts/weight.js
 packages/story-block/src/v2/domains/gear/stats.js
 packages/story-block/src/v2/domains/gear/views-parts/answers.js
-packages/story-block/src/v2/domains/gear/views-parts/bonus-text.js
 packages/story-block/src/v2/domains/gear/views-parts/queries.js
 packages/story-block/src/v2/domains/gear/views-parts/soak.js
 packages/story-block/src/v2/domains/gear/views-parts/view.js
@@ -2655,7 +2649,6 @@ packages/story-block/tests/v2/finish-selection-fallback.test.js
 packages/story-block/tests/v2/fixtures/ersveil-2.0.0-pack.json
 packages/story-block/tests/v2/fixtures/fixture-2.6.1-pinned-ersveil.jsonl
 packages/story-block/tests/v2/fixtures/fixture-2.6.1-rules-hash.json
-packages/story-block/tests/v2/fixtures/inventory-gear-off.html
 packages/story-block/tests/v2/fixtures/key-item-chat.json
 packages/story-block/tests/v2/fixtures/no-kind-identity.json
 packages/story-block/tests/v2/fixtures/old-cap-capped-chat.json
@@ -2665,7 +2658,6 @@ packages/story-block/tests/v2/followups.test.js
 packages/story-block/tests/v2/gather.test.js
 packages/story-block/tests/v2/gear-add-kind.test.js
 packages/story-block/tests/v2/gear-bind.test.js
-packages/story-block/tests/v2/gear-carry-field.test.js
 packages/story-block/tests/v2/gear-cast.test.js
 packages/story-block/tests/v2/gear-fix.test.js
 packages/story-block/tests/v2/gear-int.test.js
@@ -2676,7 +2668,6 @@ packages/story-block/tests/v2/gear-inventory.helpers.js
 packages/story-block/tests/v2/gear-soak-replay.test.js
 packages/story-block/tests/v2/gear-soak.test.js
 packages/story-block/tests/v2/gear-start-kit.test.js
-packages/story-block/tests/v2/gear-start-repoint.test.js
 packages/story-block/tests/v2/gear-start-ui.test.js
 packages/story-block/tests/v2/gear-start.helpers.js
 packages/story-block/tests/v2/gear-ui-inventory.test.js

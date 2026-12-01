@@ -1,5 +1,5 @@
 // inventory.js was split into parts (see src/v2/inventory/); this file keeps its old path and every export it had.
-// The list is the file's export list from before the split (59 names): each must still be there, of the same kind.
+// The list is the file's export list from before the split (59 names; carryBonuses and gearOn went with bag drop 3): each must still be there, of the same kind.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as facade from '../../../modules/inventory/index.js';
@@ -29,7 +29,6 @@ const EXPORTS = {
     canWear: 'function',
     captureCoin: 'function',
     captureItem: 'function',
-    carryBonuses: 'function',
     condEvents: 'function',
     condOf: 'function',
     createInventoryCommands: 'function',
@@ -42,7 +41,6 @@ const EXPORTS = {
     encumbranceTail: 'function',
     equipmentView: 'function',
     featureOn: 'function',
-    gearOn: 'function',
     initialInventory: 'function',
     inventoryEditGuard: 'function',
     inventoryTail: 'function',

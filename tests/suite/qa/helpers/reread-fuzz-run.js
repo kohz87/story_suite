@@ -29,8 +29,8 @@ export const READERS = ['inventory.items', 'inventory.wallet', 'inventory.counts
 
 const plain = value => (value === null || value === undefined ? value : JSON.parse(JSON.stringify(value)));
 
-/** The fuzz's host: the core module, the probe module and gear on (the RPG is off: its rolls would differ in a new telling). */
-export const defaultHost = () => createHost({ modules: [probeModule()], settings: { features: { 'story-block.gear': true } } });
+/** The fuzz's host: the core module and the probe module (the RPG is off: its rolls would differ in a new telling). */
+export const defaultHost = () => createHost({ modules: [probeModule()] });
 
 /**
  * One run of `steps` steps for `seed`. Options:

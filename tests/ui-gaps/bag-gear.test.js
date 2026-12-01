@@ -9,7 +9,7 @@ import { checkShape } from '../../ui/contract/shapes.js';
 import { selectBag } from '../../ui/select/bag.js';
 
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
-const settings = { features: { 'story-block.gear': true, 'story-block.rpg': true, 'story-block.mounts': true }, modules: { 'story-block': { currency: 'penny', currencyPlural: 'pennies', coins: [{ name: 'penny', plural: 'pennies', value: 1 }, { name: 'silver', plural: 'silver', value: 10 }] } } };
+const settings = { features: { 'story-block.rpg': true, 'story-block.mounts': true }, modules: { 'story-block': { currency: 'penny', currencyPlural: 'pennies', coins: [{ name: 'penny', plural: 'pennies', value: 1 }, { name: 'silver', plural: 'silver', value: 10 }] } } };
 const bagOf = host => createSbPort({ sdk: host.sdk, selectors: buildSelectors(() => null, host.sdk) }).view('bag');
 
 async function fresh(t) {

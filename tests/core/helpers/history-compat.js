@@ -14,6 +14,7 @@ export async function historyCompat(guarded) {
         await host.swipe('Elsewhere.\n<Changes>\n+ coin 2\n</Changes>');
         await host.st.swipeTo(host.ctx.chat.length - 1, 0);
         await host.store.flush();
-        return clone({ chat: host.ctx.chat, metadata: host.ctx.chatMetadata, head: host.head() });
+        // (a record's own `mv` and `reply: true`, written since gear is always on, are left out)
+        return JSON.parse(JSON.stringify(clone({ chat: host.ctx.chat, metadata: host.ctx.chatMetadata, head: host.head() }), (key, item) => (key === 'mv' || (key === 'reply' && item === true) ? undefined : item)));
     } finally { host.close(); undo(); }
 }

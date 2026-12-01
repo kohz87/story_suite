@@ -12,7 +12,7 @@ const MARA = 'ac_mara0001';
 
 async function fresh(t, extra = {}) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } }, ...extra });
+    const host = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.rpg': true } }, ...extra });
     t.after(() => host.close());
     await host.send('Hello.', reply('The road.', ['+ item Leather Satchel', '+ item Bag', '+ item Iron Sword', '+ item Rope']));
     return host;
@@ -24,24 +24,18 @@ const run = async (host, name, payload) => {
     return out;
 };
 const bagState = host => host.sdk.query('inventory.items').filter(item => item.equipped === 'bag').map(item => [item.name, item.owner]).sort();
-// (the shared bag's own capacity: the party's total less the room of the members counted by themselves)
-const shared = host => { const all = host.sdk.query('gear.carry', {}); return { capacity: all.capacity - all.people.reduce((sum, person) => sum + person.capacity, 0) }; };
 
-test('a companion carries a bag: it is handed to them, the shared capacity follows, a swap and None put the old one back', async t => {
+test('a companion carries a bag: it is handed to them, a swap and None put the old one back', async t => {
     const host = await fresh(t);
-    await run(host, 'inventory.carry', { stack: stackOf(host, 'Leather Satchel'), carry: 12 });
-    const before = shared(host);
     const out = await run(host, 'inventory.bag', { owner: MARA, stack: stackOf(host, 'Leather Satchel') });
-    assert.match(out.receipt.summary, /carries Leather Satchel as a bag \(\+12 load\)/);
+    assert.match(out.receipt.summary, /carries Leather Satchel as a bag/);
     assert.deepEqual(bagState(host), [['Leather Satchel', MARA]]);
     const view = host.sdk.query('gear.view', { owner: MARA });
-    assert.deepEqual(view.bagSlot, { stack: stackOf(host, 'Leather Satchel'), name: 'Leather Satchel', carry: 12 });
-    assert.ok(shared(host).capacity < before.capacity, 'the party\'s bag lost the satchel\'s room');
+    assert.deepEqual(view.bagSlot, { stack: stackOf(host, 'Leather Satchel'), name: 'Leather Satchel', carry: 0 });
     // A swap: the Bag (no carry, a bag by its name) for Mara; the satchel goes back to the party.
     await run(host, 'inventory.bag', { owner: MARA, stack: stackOf(host, 'Bag') });
     assert.deepEqual(bagState(host), [['Bag', MARA]]);
     assert.equal(host.sdk.query('inventory.items').find(item => item.name === 'Leather Satchel').owner, 'party');
-    assert.deepEqual(shared(host).capacity, before.capacity);
     // None: the Bag back in the party's bag.
     await run(host, 'inventory.bag', { owner: MARA, stack: null });
     assert.deepEqual(bagState(host), []);
@@ -81,10 +75,9 @@ test('the refusals: not a bag, a piece with its own slot, already the bag, no ba
 
 test('the Bag picker list: every bag-like item with whose it is and whether it is someone\'s bag', async t => {
     const host = await fresh(t);
-    await run(host, 'inventory.carry', { stack: stackOf(host, 'Leather Satchel'), carry: 12 });
     await run(host, 'inventory.bag', { owner: 'ac_wessel01', stack: stackOf(host, 'Leather Satchel') });
     const packs = host.sdk.query('gear.view', { owner: MARA }).carriers.packs.map(({ name, carry, by, bag }) => [name, carry, by, bag]);
-    assert.deepEqual(packs.map(([name, carry, , bag]) => [name, carry, bag]).sort(), [['Bag', 0, false], ['Leather Satchel', 12, true]]);
+    assert.deepEqual(packs.map(([name, carry, , bag]) => [name, carry, bag]).sort(), [['Bag', 0, false], ['Leather Satchel', 0, true]]);
     assert.equal(packs.find(row => row[0] === 'Leather Satchel')[2], 'Wessel', 'whose bag it is');
     assert.equal(packs.some(row => row[0] === 'Rope' || row[0] === 'Iron Sword'), false, 'only bags are listed');
 });
@@ -96,7 +89,7 @@ test('replay equals live: a swipe, an edited Re-read, a middle delete and a relo
     await host.send('Go.', reply('The hill.', ['+ coin 2']));
     await run(host, 'inventory.bag', { owner: MARA, stack: stackOf(host, 'Leather Satchel') });
     await run(host, 'inventory.bag', { owner: 'party', stack: stackOf(host, 'Bag') });
-    const stable = () => JSON.stringify([bagState(host), host.sdk.query('gear.view', { owner: MARA }).bagSlot?.name, shared(host)]);
+    const stable = () => JSON.stringify([bagState(host), host.sdk.query('gear.view', { owner: MARA }).bagSlot?.name]);
     const live = stable();
     host.store.rebuild();
     assert.equal(stable(), live, 'a rebuild equals live');

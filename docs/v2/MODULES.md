@@ -90,7 +90,7 @@ comes back if the host goes away. NSD's own storage, capture and prompt keys are
   entry tagged `[storysuite:pack]`, installed list in `extension_settings.storySuite.packs`; pack item defs
   resolve before story defs (`pack.<id>/<slug>`); a pack's `start` merges into the initial state; queries
   `packs.list`, `packs.content({ kind })`.
-* **party roster** (2.18.1, `lean-rpg/roster.js`): with the RPG and Gear in fights on, Story Block answers `party.actors` (`[{ id, name, pc? }]`, one per Character
+* **party roster** (2.18.1, `lean-rpg/roster.js`): with the RPG on, Story Block answers `party.actors` (`[{ id, name, pc? }]`, one per Character
   block) and `party.pc` as **`{ id }` only** (no `level`, `name` or pools: `query('party.pc').level` is undefined unless a party module answers it). Both are registry fallbacks (`fallback: true` on
   the query): a module that owns the name is asked first, and the fallback answers when that module is held back, its feature is off, or it answers null or an empty list.
   **`party.levels`** (same file, read only, owned by Story Block, with the RPG's feature): `[{ id, name, level, left }]` for every Character block, a companion who left too (`left: true`; `party.actors` leaves them out), sorted by block id, with the same `id` as `party.actors`. `level` is the sheet's whole number (1–99), `null` when the block states none; `null` when the RPG is off, `[]` when there is no Character (a consumer treats `null` as "no answer"). Every Character the Party card shows is listed (a blank Name uses the block's name; `level` is clamped 1–99 as the card clamps it). It does not need Gear in fights. Asked at the state it is given, so a reply's own state gives that reply's levels.
@@ -347,7 +347,7 @@ These settle questions agents raised; the host changes they need are made at int
 
 (F108 came with live test #4's terms2 work. F109–F114 are not used: the next decision is F115.)
 
-106. **Carry capacity.** A pack item may add capacity; a module can answer `items.carry` for capacity checks and the Inventory display.
+106. **Carry capacity.** Story Block answers `items.carry` (the reader's own load against the load limit and the mounts and carts with them) as a fallback; a module can answer it instead.
 
 107. **Markets.** Packs can provide market data through the generic `packs.markets` query.
 

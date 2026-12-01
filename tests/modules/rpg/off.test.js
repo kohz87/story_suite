@@ -8,7 +8,8 @@
 // and again when the item line gained its supplies sentence, and when that sentence named the supply kind or its examples changed (only the prompt hashes moved);
 // and when a new chat's `~ you` line gained its body and age clauses (rule mark `youBody`; the 2.11.0 prompt hashes only);
 // and when the `? loot` line went and the item line gained its `| desc:` sentence (both fixtures' prompt hashes only);
-// and when the item line gained its containers, left-at-a-place and keepsake sentence (prompt hashes only).
+// and when the item line gained its containers, left-at-a-place and keepsake sentence (prompt hashes only);
+// and when gear became always on: the item line's gear words and the `~ you` line's outfit and look (prompt hashes only, checked with the old text put back).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

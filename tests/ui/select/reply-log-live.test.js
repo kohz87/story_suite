@@ -15,7 +15,7 @@ import { CHAT_SHAPE } from '../../../ui/contract/chat.js';
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 const HIT = '~ dm character — a rat bite | kind: set-health | to: 1';
 
-async function story(t, { gear = false } = {}) {
+async function story(t) {
   t.mock.method(console, 'warn', () => {});
   const host = await createHost({ modules: [createModule()] });
   t.after(() => host.close());
@@ -26,8 +26,6 @@ async function story(t, { gear = false } = {}) {
   // (a real roster: the reader's character, as tests/ui/helpers/live-page.js makes it, so the pools come from party.pc)
   assert.equal((await host.sdk.command('dm.set', { module: 'pack.chat/character', fields: { who: 'Astra' } })).ok, true);
   host.ctx.name1 = 'Astra';
-  // (Gear in fights on: the roster answers party.pc; off, the sheet row named as the reader)
-  if (gear) host.features.set('story-block.gear', true);
   await host.send('Into the store.', reply('The rats come.', ['~ time June 3, 1200, 10:40 am', '~ place Grain Storehouse', HIT, '~ you condition: rat bites on both shins', '? choice Run', '? choice Fight on']));
   await host.send('Out.', reply('The gate.', ['~ place Old Gate']));
   return host;
@@ -37,11 +35,11 @@ const cards = host => selectReplyLog(makeReader(host.sdk), { chat: host.ctx.chat
 const cachedOf = host => { const cache = new Map(); return () => selectReplyLog(makeReader(host.sdk), { chat: host.ctx.chat, persona: host.ctx.name1, cache, env: 'test' }); };
 const brief = list => list.map(card => ({ index: card.index, place: card.top.place, time: card.top.time, hp: card.top.pools.find(p => p.kind === 'hp') ?? null, condition: card.top.condition, choices: card.choices }));
 
-for (const gear of [false, true]) test(`two replies keep their own HP, place, time and condition; the one that moved HP shows the value before it (${gear ? 'party.pc' : 'the reader\'s sheet row'})`, async t => {
-  const host = await story(t, { gear });
+test('two replies keep their own HP, place, time and condition; the one that moved HP shows the value before it', async t => {
+  const host = await story(t);
   const list = cards(host);
   assert.deepEqual(checkShape(list, CHAT_SHAPE.replies), []);
-  assert.equal(Boolean(host.sdk.query('party.pc')?.id), gear, 'party.pc answers only with Gear in fights on');
+  assert.equal(Boolean(host.sdk.query('party.pc')?.id), true, 'the roster answers party.pc while the RPG is on');
   const [road, store, gate] = brief(list);
   assert.deepEqual([road.place, road.time, road.hp, road.condition], ['Highmark', '08:00 am', { kind: 'hp', value: 7, max: 7, before: null }, 'rested']);
   assert.deepEqual([store.place, store.time, store.hp, store.condition], ['Grain Storehouse', '10:40 am', { kind: 'hp', value: 1, max: 7, before: 7 }, 'rat bites on both shins']);

@@ -38,7 +38,7 @@ async function world(t, { gear = true, actors = true, list = [person({ gear: GEA
     assert.equal(built.ok, true, JSON.stringify(built.errors));
     const host = await createHost({
         modules: actors ? [ACTORS] : [],
-        settings: { features: gear ? { 'story-block.gear': true, 'story-block.rpg': true } : { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
+        settings: { features: gear ? { 'story-block.rpg': true } : { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
             packs: [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], selected: { [raw.kind]: raw.id } },
     });
     t.after(() => host.close());
@@ -69,19 +69,6 @@ test('gear on: the join adds the signature gear to the person, put on in its slo
     assert.deepEqual(joined.data.gear, { owner: 'ac_mara0001', items: GEAR });
     assert.deepEqual(receipts(host).map(entry => entry.type).filter(type => type !== 'dm.settle' && type !== 'rpg.dice'), ['capture.party'], 'no receipt of its own');
     assert.deepEqual(host.turn.problems().filter(item => !['ROLLS_SKIPPED', 'DICE_SKIPPED', 'NO_CHANGES'].includes(item.code)), []);
-});
-
-test('gear off: the same join is as it was without the field (same receipts, same state)', { skip }, async t => {
-    const off = await world(t, { gear: false });
-    const bare = await world(t, { gear: false, list: [person()] });
-    await off.send('Mara walks in.', reply('+ party Mara | about: a ferrywoman'));
-    await bare.send('Mara walks in.', reply('+ party Mara | about: a ferrywoman'));
-    assert.deepEqual(rows(off), []);
-    assert.equal(receipt(off).summary, 'Mara joined the party.');
-    assert.equal('gear' in receipt(off).data, false);
-    const strip = host => JSON.stringify(receipts(host).map(({ type, module, cause, summary, narrate, data, rev, guarded, line }) => ({ type, module, cause, summary, narrate, join: data.join, keys: Object.keys(data), rev, guarded, line })));
-    assert.equal(strip(off), strip(bare), 'byte-identical receipts');
-    assert.equal(bytes(off), bytes(bare));
 });
 
 test('a person whose record names no gear, or who has no record, joins exactly as before even with gear on', { skip }, async t => {

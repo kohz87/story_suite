@@ -82,11 +82,6 @@ describe('selectBag', () => {
     assert.deepEqual(made.items.map(i => i.glyph), ['armor', 'offhand', 'accessory', 'gear', 'head']);
   });
 
-  it('carries the stat bonus words of gear.view\'s row, and \'\' when it has none', () => {
-    const made = selectBag({ ...BASE, gear: { ...GEAR, rows: { ...GEAR.rows, dg: { word: 'good', bonus: '+1 STR +1 DEX' } } } });
-    assert.deepEqual([made.items.find(i => i.stack === 'dg').bonus, made.items.find(i => i.stack === 'hd').bonus], ['+1 STR +1 DEX', '']);
-  });
-
   it('an item\'s description is the sheet\'s paragraph and its note stays its own; no description gives null', () => {
     const made = selectBag({ ...BASE, items: [row({ stack: 'n1', desc: 'A worn brass compass.', note: 'from Mira' }), row({ stack: 'n2', desc: '' })] });
     assert.deepEqual(made.items.map(i => [i.desc, i.note]), [['A worn brass compass.', 'from Mira'], [null, '']]);

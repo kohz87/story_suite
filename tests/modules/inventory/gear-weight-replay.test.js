@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
+import { weightsOf } from './helpers/weights.js';
 import { fresh, reply, FIGHT } from './gear-inventory.helpers.js';
 import { reload, clone } from '../../core/helpers/timeline.js';
 
-const SETTINGS = { settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } };
+const SETTINGS = { settings: { features: { 'story-block.rpg': true } } };
 const stackOf = (host, name) => host.sdk.query('inventory.items').find(item => item.name === name)?.stack;
 const edit = async (host, name, payload) => {
     const out = await host.sdk.command('inventory.edit', { stack: stackOf(host, name), ...payload });
@@ -14,8 +15,8 @@ const edit = async (host, name, payload) => {
 // Weights, load, the Edit form's rows (weight, own soak, cap) and the soak record.
 const record = host => {
     const view = host.sdk.query('gear.view', {});
-    const carry = host.sdk.query('gear.carry', {});
-    return JSON.stringify([carry.weights, carry.load, Object.entries(view.rows).map(([id, row]) => [id, row.weight, row.soakOwn, row.soakMax]), view.soak, host.head().domains.inventory.defs]);
+    const carry = host.sdk.query('items.carry', {});
+    return JSON.stringify([weightsOf(view, host.head().domains.inventory.stacks), carry.load, Object.entries(view.rows).map(([id, row]) => [id, row.weight, row.soakOwn, row.soakMax]), view.soak, host.head().domains.inventory.defs]);
 };
 const indexOf = (host, text) => host.ctx.chat.findIndex(message => message.mes.includes(text));
 
@@ -40,7 +41,7 @@ async function same(t, host, label, problems = []) {
     assert.deepEqual(host.store.problems().map(problem => problem.code), problems, label);
     return live;
 }
-const loadOf = host => host.sdk.query('gear.carry', {}).load;
+const loadOf = host => host.sdk.query('items.carry', {}).load;
 
 test('the reader\'s weights and soak count in load, and a rebuild and a reload say the same', async t => {
     const host = await story(t);

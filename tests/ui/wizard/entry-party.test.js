@@ -3,7 +3,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostAvailable } from '../../../testkit/index.js';
-import { GEAR_FEATURE } from '../../../core/features.js';
 import { wizardPage, settleLong, click, party } from './page.js';
 
 const available = await hostAvailable();
@@ -27,7 +26,6 @@ async function createFromSheet(p) {
 
 test('the Party tab shows with the RPG on and nobody yet; "Create your character" opens the new wizard, and once You exist the button goes', { skip }, async t => {
   const p = await wizardPage(t);
-  p.host.features.set(GEAR_FEATURE, true);
   const tab = await partyTab(p);
   assert.ok(tabs(p.doc).includes('party'), 'the tab shows for a story with no character (owner 17 Nov 10:30)');
   assert.equal(tab.querySelector('.mem-empty').textContent, 'No characters yet.');
@@ -41,17 +39,6 @@ test('the Party tab shows with the RPG on and nobody yet; "Create your character
   const after = p.doc.querySelector('.su-panel .party-tab');
   assert.equal(after.querySelector('[data-act="new-character"]'), null, 'the story has You: no New character');
   assert.ok(after.querySelector('.mb[data-member]'), 'Wessel in the portrait row');
-});
-
-test('with Gear in fights off the roster lists nobody: once You exist the tab goes, as on main; before, it is there for the button', { skip }, async t => {
-  const p = await wizardPage(t);
-  await partyTab(p);
-  assert.ok(tabs(p.doc).includes('party'));
-  p.doc.querySelector('.su-panel [data-act="new-character"]').click();
-  await settleLong();
-  await createFromSheet(p);
-  assert.deepEqual(party(p.host), ['Wessel', 'Wessel']);
-  assert.equal(tabs(p.doc).includes('party'), false, 'no Party tab showing "not built yet"');
 });
 
 test('with the RPG off there is no Party tab and no button', { skip }, async t => {

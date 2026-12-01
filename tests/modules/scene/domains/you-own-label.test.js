@@ -25,8 +25,8 @@ async function ownHost(t, label = 'Standing') {
 test('with no game rank, the reader\'s label gives the story a Rank: the label is asked for, and the rank line is kept', async t => {
     const host = await ownHost(t);
     assert.deepEqual(host.sdk.query('packs.youRank'), { pack: null, label: 'Standing' });
-    await host.send('We walk.', block('Rain.', ['~ you rank: Veteran | wearing: a coat']));
-    assert.deepEqual(look(host), { rank: 'Veteran', wearing: 'a coat', condition: '' });
+    await host.send('We walk.', block('Rain.', ['~ you rank: Veteran | outfit: a coat']));
+    assert.deepEqual(look(host), { rank: 'Veteran', wearing: '', outfit: 'a coat', condition: '' });
     assert.equal(host.sdk.query('scene.you').rankLabel, 'Standing');
     await host.send('On.', block('Fog.', ['~ you condition: chilled']));
     assert.match(tailText(host), /Standing/);
@@ -34,14 +34,14 @@ test('with no game rank, the reader\'s label gives the story a Rank: the label i
 
 test('swipe, swipe back, an edited Re-read (grown and shrunk) and a reload keep the rank line', async t => {
     const host = await ownHost(t);
-    await host.send('We walk.', block('Rain.', ['~ you rank: Veteran | wearing: a coat']));
+    await host.send('We walk.', block('Rain.', ['~ you rank: Veteran | outfit: a coat']));
     const first = host.ctx.chat.length - 1;
     await host.swipe(block('Rain again.', ['~ you rank: Recruit']));
     assert.equal(look(host).rank, 'Recruit');
     await host.st.swipeTo(first, 0);
     assert.equal(look(host).rank, 'Veteran');
-    await reread(host, first, block('A longer reply that goes on and on.', ['~ you rank: Captain | wearing: a long coat | condition: wet']));
-    assert.deepEqual(look(host), { rank: 'Captain', wearing: 'a long coat', condition: 'wet' });
+    await reread(host, first, block('A longer reply that goes on and on.', ['~ you rank: Captain | outfit: a long coat | condition: wet']));
+    assert.deepEqual(look(host), { rank: 'Captain', wearing: '', outfit: 'a long coat', condition: 'wet' });
     await reread(host, first, block('Short.', ['~ you rank: Veteran']));
     assert.equal(look(host).rank, 'Veteran');
     const live = look(host);

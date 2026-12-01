@@ -15,7 +15,7 @@ test('Start shows scope, three presets (Full pressed, as in the mock), five coll
   assert.equal(el.querySelectorAll('.removed li').length, 10);
   assert.equal(el.querySelectorAll('.btn2').filter(b => b.textContent === 'Reset to Standard').length, 1);
   assert.equal(el.querySelectorAll('.applies').length, 0);
-  assert.match(el.querySelector('.mod[data-mod="rpg"] .mc').textContent, /^3 of 3 on · ≈ 520 tokens$/);
+  assert.match(el.querySelector('.mod[data-mod="rpg"] .mc').textContent, /^2 of 2 on · ≈ 520 tokens$/);
 });
 
 test('Features opens the switches, a switch change marks Custom and emits the path', () => {

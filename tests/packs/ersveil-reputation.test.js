@@ -55,9 +55,9 @@ test('a ~ you rank line that contradicts the Guild module is refused with a Prob
     const host = await pinned(t);
     await host.send('Begin.', 'Opening.');
     for (const claim of ['Registered', 'F']) {
-        await host.send('Go on.', block([`~ you rank: ${claim} | wearing: a grey coat`]));
+        await host.send('Go on.', block([`~ you rank: ${claim} | outfit: a grey coat`]));
         const you = host.sdk.query('scene.you');
-        assert.equal(you.wearing, 'a grey coat', `${claim}: the other part is kept`);
+        assert.equal(you.outfit, 'a grey coat', `${claim}: the other part is kept`);
         assert.equal(you.rank, '', `${claim}: the contradicting rank is not stored`);
         const told = host.turn.problems().filter(item => item.index === host.ctx.chat.length - 1);
         assert.ok(told.some(item => /The Guild record says you are not registered, so "rank" was not used/.test(item.message)), `${claim}: one plain Problem`);
@@ -70,9 +70,9 @@ test('once the module says registered, the letter must match it', async t => {
     const host = await pinned(t);
     await host.send('Begin.', 'Opening.');
     success(await host.sdk.command('dm.set', { module: 'pack.ersveil-game/guild-membership', field: 'registered', value: true }));
-    await host.send('Pay.', block(['~ you rank: E-rank | wearing: coat']));
+    await host.send('Pay.', block(['~ you rank: E-rank | outfit: coat']));
     assert.equal(host.sdk.query('scene.you').rank, '', 'a different letter is refused');
-    assert.equal(host.sdk.query('scene.you').wearing, 'coat');
+    assert.equal(host.sdk.query('scene.you').outfit, 'coat');
     await host.send('Meek.', block(['~ you rank: Aspirant']));
     assert.equal(host.sdk.query('scene.you').rank, 'Aspirant', 'neutral text names no other letter');
     await host.send('Sign.', block(['~ you rank: F-rank, Adventurer Guild']));

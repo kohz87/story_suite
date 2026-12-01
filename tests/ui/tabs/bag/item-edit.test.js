@@ -141,7 +141,7 @@ test('RPG on: every item shows Weight each and armour shows Soak (up to its slot
   const [sword] = open(find('Steel longsword'), true);
   assert.equal(sword.querySelectorAll('.iedit .ef').length, 5, 'a weapon has a weight and no soak');
   const [draught] = open(find('Healing draught'), true);
-  assert.equal(draught.querySelectorAll('.iedit .ef').length, 7, 'a potion has Kind, a weight, no soak, and Carries (any item but a slotted piece can carry)');
+  assert.equal(draught.querySelectorAll('.iedit .ef').length, 6, 'a potion has Kind and a weight, and no soak');
   const [off] = open(find('Tower shield', false), false);
   assert.equal(off.querySelectorAll('.iedit .ef').length, 4, 'RPG off, gear: Name, Count, Description, Your note only');
 });
@@ -194,7 +194,7 @@ test('a story piece with kindEdit: goods offers Gear and shows Slot only then; S
   const slot = el.querySelector('.iedit select[data-field="slot"]');
   assert.deepEqual(kind.querySelectorAll('option').map(o => o.textContent), ['Goods', 'Supplies', 'Gear']);
   assert.equal(slot.parentNode.hidden, true, 'no Slot while it stays goods');
-  assert.match(el.querySelector('.iedit [data-why="kind"]').textContent, /Common with no bonus/);
+  assert.match(el.querySelector('.iedit [data-why="kind"]').textContent, /Made gear, it is Common\./);
   kind.value = 'equipment';
   kind.dispatchEvent({ type: 'change' });
   assert.equal(slot.parentNode.hidden, false);

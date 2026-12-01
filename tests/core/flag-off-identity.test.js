@@ -12,6 +12,7 @@
 // Patched by script (not re-recorded) the same way for the new rule mark `ageAnchor` in each record's sorted rule list.
 // And for the new rule mark `twinBirthdays`.
 // And for the new rule mark `stubKnows`.
+// B3 (bag drop 3) patched them by script for its intended changes only: the item line's gear words (no stat words) and the `~ you` line's outfit and look.
 // B1 (bag drop 1) patched the fixture by script (not re-recorded) for its intended changes only: the `? loot` grammar line is gone, the item grammar
 // line ends with the description sentence, and the new rule mark `itemLenient` is in each record's sorted rule list.
 // B2 (bag drop 2) patched it by script the same way for one intended change only: the item grammar line ends with the containers,
@@ -24,12 +25,13 @@ import { CHOOSER_TEMPLATES } from '../../modules/rpg/templates.js';
 import { seedCrypto } from '../suite/qa/helpers/seeded.js';
 
 const fixture = name => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
-const strip = value => JSON.parse(JSON.stringify(value).replace(/;kinds:[^"]*/g, ''));
+// (a record's own `mv` and `reply: true`, written since gear is always on, are left out)
+const strip = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'mv' || (key === 'reply' && item === true) ? undefined : item)).replace(/;kinds:[^"]*/g, ''));
 
 // (the Problems list kept with the chat, storySuiteProblems, is no part of what C11 left unchanged: the problems are compared below)
 async function run(rpg) {
     const restore = seedCrypto(42);
-    const host = await createHost({ callModel: createFakeModel(Array(12).fill('')), settings: { features: { 'story-block.gear': true } } });
+    const host = await createHost({ callModel: createFakeModel(Array(12).fill('')) });
     try {
         host.features.set('story-block.rpg', rpg);
         const sends = [];
@@ -48,7 +50,7 @@ async function run(rpg) {
 
 for (const [name, rpg] of [['flag-off-v1-rpg-off', false], ['flag-off-v1-rpg-on', true]]) {
     test(`${name}: prompts, metadata, records and text equal the build before C11's`, async () => {
-        const got = await run(rpg), want = fixture(name);
+        const got = await run(rpg), want = strip(fixture(name));
         for (const key of ['sends', 'meta', 'records', 'text', 'problems']) assert.deepEqual(got[key], want[key], key);
     });
 }

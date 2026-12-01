@@ -15,7 +15,7 @@ const QUESTS = ['Lost Road', 'Old Debt', 'Red Fox'];
 export async function makeDirectorHost() {
     let host = null;
     const director = withD1(createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } }));
-    host = await createHost({ modules: [probeModule(), director], settings: { features: { 'story-block.gear': true, 'story-director.pulse': false } } });
+    host = await createHost({ modules: [probeModule(), director], settings: { features: { 'story-director.pulse': false } } });
     await installBluewatch(host.packs.packs);
     return host;
 }

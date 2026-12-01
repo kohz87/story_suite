@@ -14,7 +14,7 @@ const skip = available.ok ? false : available.reason;
 const recordOf = (host, index = lastIndex(host)) => host.ctx.chat[index].extra.storySuite;
 const problems = host => host.turn.problems().map(problem => problem.message).join(' ');
 const youOf = host => host.head().domains.scene.you;
-const GEAR = { 'story-block.gear': true, 'story-block.rpg': true };
+const GEAR = { 'story-block.rpg': true };
 
 async function world(t, features = GEAR) {
     t.mock.method(console, 'warn', () => {});
@@ -36,8 +36,7 @@ test('the rule: a you line is marked; the pure parts cut, drop and clear', () =>
     assert.deepEqual(clearLook({ rank: '', look: 'muddy' }), { rank: '', look: '' });
     const same = { look: '' };
     assert.equal(clearLook(same), same, 'nothing to clear: the same object');
-    assert.match(youGrammar('', true), /outfit: .*60 characters.*look: .*60 characters/u);
-    assert.match(youGrammar('Guild rank'), /^~ you rank: Guild rank \| wearing: what \{\{user\}\} has on \| condition/u, 'gear off: the grammar is as it was');
+    assert.match(youGrammar(''), /outfit: .*60 characters.*look: .*60 characters/u);
 });
 
 test('a reply written now carries the mark; outfit and look are kept, wearing is left out with a Problem', { skip }, async t => {
@@ -89,16 +88,6 @@ test('R0: a reply whose record lacks the mark keeps reading a you line as before
     assert.equal(youOf(host).look, undefined, 'look is not used');
     assert.equal((await host.turn.reread(index)).ok, true);
     assert.equal(JSON.stringify(host.head()), first);
-});
-
-test('gear off: today\'s behaviour (wearing kept; outfit is wearing; no look), the tail as before', { skip }, async t => {
-    const host = await world(t, {});
-    await host.send('Dress.', block('Coat.', ['~ you wearing: oilskin coat | look: muddy | condition: tired']));
-    assert.equal(youOf(host).wearing, 'oilskin coat');
-    assert.equal(youOf(host).look, undefined);
-    await host.send('On.', 'Quiet.');
-    assert.match(tailText(host), /You: wears oilskin coat; condition tired/u);
-    assert.match(staticText(host), /wearing: what/u);
 });
 
 async function marked(t) {

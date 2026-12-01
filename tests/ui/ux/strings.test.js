@@ -78,12 +78,12 @@ test('inventory: the name filter narrows the list, ignoring case, with the other
     const module = core();
     const state = stocked(module);
     const names = draft => show(inventoryScreen, { state, query: queries(module, state), draft }).el
-        .querySelectorAll('.item').map(item => item.querySelector('.name').textContent);
+        .querySelectorAll('li.item').filter(item => item.querySelector('.name')).map(item => item.querySelector('.name').textContent);
     assert.deepEqual(names({ find: 'RO' }), ['Iron Sword', 'Rope']);
     assert.deepEqual(names({ find: 'ro', kind: 'goods' }), ['Rope']);
     assert.deepEqual(names({ find: '   ' }).length, 6, 'blank text filters nothing');
     const none = show(inventoryScreen, { state, query: queries(module, state), draft: { find: 'dragon' } });
-    assert.equal(none.el.querySelectorAll('.item').length, 0);
+    assert.equal(none.el.querySelectorAll('li.item').filter(item => item.querySelector('.name')).length, 0);
     assert.equal(text(none.el.querySelector('.nomatch')), 'Nothing matches the filter.');
 });
 

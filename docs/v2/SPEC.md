@@ -1100,11 +1100,10 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
 * **Encumbered** (`story-block.encumbrance`). A story `+ item`, or a `~ item | qty:` raise, past the carry
   limit (`items.carry … → { ok: false }`) is kept, and its receipt says the party is encumbered
   (`data.encumbered: true`). The condition is derived from the load, never stored: `inventory.encumbrance`
-  → `{ on, encumbered, party, who: [{ id, name, load, capacity }], load, capacity, penalty, stats }` reads
-  `items.carry` without `add` (`who`: members over their own capacity, named through the party module;
-  `party`: the whole load over the whole capacity). While encumbered `penalty` is −2 on checks of `stats`
+→ `{ on, encumbered, load, capacity, penalty, stats }` reads `items.carry` without `add`: the reader's own
+  load, encumbered at or over the capacity. While encumbered `penalty` is −2 on checks of `stats`
   (AGI, DEX), for the checks module to add; the tail carries one line ("Encumbered (carrying more than they
-  can): Mira (9/8); AGI and DEX checks -2 until something is put down."). The reader's own takes, buys and
+  can): {{user}} (32/30); AGI and DEX checks -2 until something is put down."). The reader's own takes, buys and
   hand-overs past the limit are still refused. With the feature off, the story's line past the limit is
   refused with the carry module's reason (MODULES §F39).
 * **Tolerant names.** When a name's exact alias, def name and singular/plural all miss, the lookup tries
@@ -1116,19 +1115,12 @@ Story-introduced items: `+ item Name` resolves an existing def by alias, else cr
 defaults (`goods`, `common`, value 0), then calls the `item.define` hooks (`(def, { note, owner, scale })`,
 `scale` the money scale of `inventory.economy`) so a module can supply its own numbers. A later rename
 changes `name` and adds an alias; it never changes value, rarity or effects.
-* **Carry capacity** (MODULES §F106). A def may hold `carry` (whole, 1–1000): the capacity it adds while
-  owned (equipment: while worn), which the carry module (`items.carry`) adds and the Inventory shows as
-  "+N carry" (`inventory.items` rows' `carry`, the carry module's `bonuses` when it answers). Only a `pack.`
-  def keeps `carry` (from its pack's item); a story-made def never has one, whatever a hook or the story
-  writes, and the validator holds it to 1–1000.
-* **Gear in fights** (`story-block.gear`, off by default, switched in Settings → RPG; docs/v2/GEAR.md). An equipped item gives
-  +N to the seven stats and nothing else, in every slot (weapon, body, off-hand, head, cloak, feet, accessory-1, accessory-2; a bag
-  is no slot, it adds its carry while owned). The budget is by rarity (common 1 … legendary 5) or a pack item's `bonus` (0–6,
-  a `pack.` def only, like `carry`); a pack item's `soak` (0–2, held to its slot's cap: body 2, off-hand 2, head 1, the rest 0) and `weight`
-  (0–99 load a unit; default by slot or kind) are kept the same way, and the reader's Bag Edit can set both on any piece; the stats are the def's `stats`, held to the budget, else picked by name or slot. While
-  the feature is on, a story-made item gets its slot, rarity and stats from the line's words (`kind:`, `slot:`, `rarity:`,
-  `DEX: +2`; held to epic and to the budget) and `equipped: <slot>` puts it on. `inventory.gear { owner }` and `inventory.statBonus`
-  read what is worn; `gear.wear` and `item.equip` are the commands. With the feature off nothing above exists.
+* **Gear** (always on; docs/v2/GEAR.md). An item has a slot, a rarity, a soak, a load weight and a condition; it gives no stat points. A pack item's `soak` (0–2,
+  held to its slot's cap: body 2, off-hand 2, head 1, the rest 0) and `weight` (0–99 load a unit; default by slot or kind) are kept for a `pack.` def only,
+  and the reader's Bag Edit can set both on any piece. A story-made item gets its slot and rarity from the line's words (`kind:`, `slot:`, `rarity:`; held to
+  epic) and `equipped: <slot>` puts it on. `inventory.gear { owner }` reads what is worn; `inventory.tryGear` and `inventory.armour` are for the checks module.
+* **Load limit.** The reader's capacity is Story Block's `loadLimit` setting (default 30, 1–500) plus the mounts and carts travelling with the party; only the
+  reader's own things count (`items.carry`, a fallback query a carry module may answer instead). A def's `carry` adds no load room.
 
 ## 8. Module domains (phase 2, outline)
 

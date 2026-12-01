@@ -70,7 +70,7 @@ export async function fuzz(t, seed, steps, { people = false } = {}) {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     t.mock.method(console, 'warn', () => {});
     const r = prng(seed);
-    const host = await createHost({ modules: [probeModule({ cues: true })], settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } });
+    const host = await createHost({ modules: [probeModule({ cues: true })], settings: { features: { 'story-block.rpg': true } } });
     // A pack that gives Your look a Rank, so the fuzz's `~ you rank:` lines are read (without one they are refused).
     await host.packs.packs.install({ id: 'guild', version: '1.0.0', requires: { storyBlock: '^2' }, content: { you: { rank: { label: 'Guild rank' } } } });
     t.after(() => host.close());

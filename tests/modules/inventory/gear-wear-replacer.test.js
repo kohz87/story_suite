@@ -18,7 +18,7 @@ const LOOT = ['+ item Iron Sword | slot: weapon'];
 
 async function play(t, modules, features) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules, settings: { features: { 'story-block.gear': true, ...features } } });
+    const host = await createHost({ modules, settings: { features: { ...features } } });
     t.after(() => host.close());
     await host.send('Hello.', 'The road.');
     await host.send('Loot.', reply('A sword.', LOOT));

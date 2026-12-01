@@ -39,7 +39,7 @@ const definitionOf = (name, slug = null, who = null) => {
 const define = async (host, definition) => success(await host.sdk.command('dm.define', { definition }));
 
 
-async function world(t, { user, gear = true, rpg = true, modules = [], withPack = true, model = null } = {}) {
+async function world(t, { user, rpg = true, modules = [], withPack = true, model = null } = {}) {
     t.mock.method(console, 'warn', () => {});
     const raw = pack({ content: { items: ITEMS } });
     const built = validatePack(raw);
@@ -48,7 +48,7 @@ async function world(t, { user, gear = true, rpg = true, modules = [], withPack 
     let host = null;
     host = await createHost({
         modules, ...(user ? { st: { user } } : {}), ...(fake ? { callModel: fake } : {}),
-        settings: { features: { ...(gear ? { 'story-block.gear': true } : {}), 'story-block.rpg': rpg }, modules: { 'story-block': { rpgJoin: 'auto' } },
+        settings: { features: { 'story-block.rpg': rpg }, modules: { 'story-block': { rpgJoin: 'auto' } },
             ...(withPack ? { packs: [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], selected: { [raw.kind]: raw.id } } : {}) },
     });
     t.after(() => host.close());
@@ -104,14 +104,10 @@ test('a companion who left the party is no longer on the roster', { skip }, asyn
     assert.deepEqual(host.sdk.query('party.actors').map(actor => actor.id), [actorIdOf('pack.chat/wessel')]);
 });
 
-test('nothing answers party.actors or party.pc with the RPG off, or with Gear in fights off', { skip }, async t => {
+test('nothing answers party.actors or party.pc with the RPG off', { skip }, async t => {
     const host = await world(t, { user: 'Wessel', withPack: false });
     await define(host, definitionOf('Character', 'wessel', 'Wessel'));
-    assert.deepEqual(host.sdk.query('party.actors').map(actor => actor.name), ['Wessel'], 'RPG on, gear on: answered');
-    host.features.set('story-block.gear', false);
-    assert.equal(host.sdk.query('party.actors'), null, 'gear off');
-    assert.equal(host.sdk.query('party.pc'), null);
-    host.features.set('story-block.gear', true);
+    assert.deepEqual(host.sdk.query('party.actors').map(actor => actor.name), ['Wessel'], 'RPG on: answered');
     host.features.set('story-block.rpg', false);
     assert.equal(host.sdk.query('party.actors'), null);
     assert.equal(host.sdk.query('party.pc'), null);
@@ -201,21 +197,6 @@ test('the Edit form: "Equipped by" lists the members; a piece moves to a member 
     success(await host.sdk.command('item.equip', { stack: spear.stack, owner: actorIdOf('pack.chat/mara'), slot: 'head', transfer: true }));
     assert.equal(host.sdk.query('gear.view', {}).rows[spear.stack].by, 'Mara', '"Equipped · Mara"');
 });
-
-test('gear off: a join is as in 2.17.0 (no gear, no bound, no kept)', { skip }, async t => {
-    const host = await world(t, { user: 'Wessel', gear: false });
-    await define(host, definitionOf('Character', 'wessel', 'Wessel'));
-    await host.send('Mara walks in.', reply('+ party Mara'));
-    assert.deepEqual(rows(host), []);
-    assert.doesNotMatch(JSON.stringify(host.head().domains.inventory), /bound|kept/);
-    assert.doesNotMatch(host.ctx.chat.at(-1).extra.storySuite.receipts.find(entry => entry.type === 'capture.party').summary, /Gear/);
-    await host.send('She goes.', reply('- party Mara'));
-    assert.deepEqual(rows(host), []);
-});
-
-// ---- a companion owns and wears their own gear; the bonus goes to their rolls --------------------------------------------------------------
-
-// ---- a Character who is removed leaves nothing filed under their actor ---------------------------------------------------------------------------
 
 test('dm.remove of a Character: their pieces (worn, bound, set aside) go to the party bag, plain; a block made again under the same name inherits nothing; it replays', { skip }, async t => {
     const host = await world(t, { user: 'Wessel' });

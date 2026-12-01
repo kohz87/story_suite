@@ -47,7 +47,7 @@ async function makeHost(director) {
     if (!director) return createHost({ modules: [probeModule({ cues: true })], storeOptions: STORE });
     let host = null;
     const module = withD1(createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } }));
-    host = await createHost({ modules: [probeModule(), module], storeOptions: STORE, settings: { features: { 'story-block.gear': true, 'story-director.pulse': false } } });
+    host = await createHost({ modules: [probeModule(), module], storeOptions: STORE, settings: { features: { 'story-director.pulse': false } } });
     await installBluewatch(host.packs.packs);
     return host;
 }

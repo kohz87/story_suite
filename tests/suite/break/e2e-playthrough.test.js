@@ -111,7 +111,7 @@ test('E2E: a 30-reply Ersveil playthrough keeps live, rebuild, reload, Re-read, 
     t.mock.method(console, 'error', (...args) => { errors.push(args.map(String).join(' ')); });
     const host = await suiteHost(loaded, { seed: 7, pair: true });
     t.after(() => host.close());
-    for (const id of ['story-block.rpg', 'story-block.gear', 'story-director.names', 'story-director.pulse']) host.features.set(id, true);
+    for (const id of ['story-block.rpg', 'story-director.names', 'story-director.pulse']) host.features.set(id, true);
     const seen = [], known = new Set(), meters = {}, track = {};
     // Every failed check is kept and the run goes on, so one run lists everything that is wrong; the test fails at the end if any.
     const failures = [];

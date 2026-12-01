@@ -57,10 +57,9 @@ const SCENARIOS = [
     },
     {
         id: 'gear_on',
-        title: 'Gear in fights on (story-block.gear = true, with Lean RPG): the item line teaches the gear words and when to use them',
+        title: 'Lean RPG on: the item line teaches the gear words and when to use them (gear is always on)',
         configure: host => {
             host.features.set('story-block.rpg', true);
-            host.features.set('story-block.gear', true);
         },
     },
     {

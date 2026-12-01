@@ -12,7 +12,6 @@ import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { textRpgModule } from '../../../examples/text-rpg/src/module.js';
 import { fishingModule } from '../../../examples/fishing/src/module-parts/definition.js';
 import { selectPluginPages } from '../../../ui/select/plugin-pages.js';
-import { gearOn } from '../../../modules/inventory/state.js';
 import { definitionProblems } from '../../../core/registry/registry-checks-parts/problems.js';
 
 async function live(t) {
@@ -39,36 +38,15 @@ test('A: the tab strip flags the Party tab when party.newCharacter names a scree
     assert.equal(flags(read).rpg, true);
 });
 
-test('B: gear stays on with the RPG off while a feature that replaces the RPG is on', async t => {
-    const { host } = await live(t);
-    host.features.set('story-block.gear', true);
-    assert.equal(host.sdk.query('gear.view', { id: 'you' }), null);
-    host.features.set('text-rpg.on', true);
-    assert.equal(host.sdk.feature('story-block.rpg'), false);
-    assert.equal(host.sdk.query('gear.view', { id: 'you' }).on, true);
-    host.features.set('text-rpg.on', false);
-    assert.equal(host.sdk.query('gear.view', { id: 'you' }), null);
-});
-
-test('B: gearOn counts the RPG or its stand-in, and the gear switch itself', () => {
-    const ctx = (on, stands) => ({ feature: id => on.includes(id), featureOrReplacement: id => stands.includes(id) });
-    assert.equal(gearOn(ctx(['story-block.gear', 'story-block.rpg'], [])), true);
-    assert.equal(gearOn(ctx(['story-block.gear'], ['story-block.rpg'])), true);
-    assert.equal(gearOn(ctx(['story-block.gear'], [])), false);
-    assert.equal(gearOn(ctx([], ['story-block.rpg'])), false);
-    assert.equal(gearOn({ feature: id => id === 'story-block.gear' }), false);
-});
-
-test('C: the Text RPG page carries the two bag switches under Bag and gear, and a switch writes the same feature', async t => {
+test('C: the Text RPG page carries the bag switch under Bag and gear, and a switch writes the same feature', async t => {
     const { host, port } = await live(t);
     host.features.set('text-rpg.on', true);
     const page = port.view('settings').sections.find(s => s.id === 'plugin-text-rpg');
     const bag = page.rows.filter(r => r.group === 'Bag and gear');
-    assert.deepEqual(bag.map(r => r.key), ['rpg.encumbered', 'rpg.gearInFights']);
-    assert.equal(bag.find(r => r.key === 'rpg.gearInFights').label, 'Gear');
-    const before = host.features.on('story-block.gear');
-    assert.equal((await port.command('settings.set', { key: 'rpg.gearInFights', value: !before })).ok, true);
-    assert.equal(host.features.on('story-block.gear'), !before);
+    assert.deepEqual(bag.map(r => r.key), ['rpg.encumbered']);
+    const before = host.features.on('story-block.encumbrance');
+    assert.equal((await port.command('settings.set', { key: 'rpg.encumbered', value: !before })).ok, true);
+    assert.equal(host.features.on('story-block.encumbrance'), !before);
     const own = selectPluginPages([{ id: 'p', settingsPage: { section: 'P', schema: { a: { type: 'bool' } }, defaults: {} } }], [{ moduleId: 'p', on: true }], {})[0];
     assert.ok(!own.rows.some(r => r.group === 'Bag and gear'), 'no replaces, no bag rows');
 });

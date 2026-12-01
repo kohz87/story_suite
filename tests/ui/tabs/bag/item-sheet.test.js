@@ -94,10 +94,3 @@ test('the main character is the inventory\'s `party`: Wear on names that owner f
   assert.equal(labels(itemSheet({ ...find('Chain shirt'), wornBy: 'astra' }, ctx)).includes('Take back'), false);
   assert.equal(labels(worn).includes('Take back'), true);
 });
-
-test('a piece with a stat bonus shows it on the sheet', () => {
-  installFakeDom();
-  const [el] = sheet({ ...find('Spare dagger'), bonus: '+1 STR +1 DEX' });
-  assert.match(el.querySelector('.kv').textContent, /Stats\+1 STR \+1 DEX/);
-  assert.match(sheet(find('Spare dagger'))[0].querySelector('.kv').textContent, /StatsNoneChange/, 'a gear piece with no points still has the row and its Change');
-});

@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: gear wear is always on (worn, torn, broken, mend); the “Gear in fights” switch is gone. Gear no longer adds stat points; its rarity, soak, weight and condition stay.
+- Bag: your load limit is now a fixed 30 (change it with “Carry limit” in Settings › RPG and fights) plus mounts and carts with you. Only your own things count; bags add no room.
 - Bag: the story can pack items into a pack or pouch, leave them at a place and pick them up again, and give one to a person as their keepsake, then take it back.
 - Bag: an item’s Edit has a Container choice, and Give to… now makes the item a keepsake of someone present. Keepsakes and things left at a place get their own view later.
 - Bag: there is no loot picking any more. What the story gives goes straight into the Bag; drop or sell what you do not want there. The “Pick what you take” switch is gone.

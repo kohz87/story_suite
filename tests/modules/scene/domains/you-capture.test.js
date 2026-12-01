@@ -19,14 +19,14 @@ test('a part of the look is one plain line: markup, markdown and invisible chara
     assert.ok(Array.from(long).slice(0, -1).every(point => point === '𐐷'), 'no character split in half');
     assert.equal(youText('x'.repeat(120)), 'x'.repeat(120), 'exactly the cap is kept whole');
     for (const empty of ['', '   ', '...', '—', '<i></i>', undefined, null]) assert.equal(youText(empty), '', `${String(empty)}: no words`);
-    assert.deepEqual(youParts('~ you wearing: oilskin coat, boots | condition: tired and cold'), { wearing: 'oilskin coat, boots', condition: 'tired and cold' });
-    assert.deepEqual(youParts('~ you rank: F-rank, Adventurer Guild (provisional) | wearing: a coat | condition: tired'), { rank: 'F-rank, Adventurer Guild (provisional)', wearing: 'a coat', condition: 'tired' });
+    assert.deepEqual(youParts('~ you outfit: oilskin coat, boots | condition: tired and cold'), { wearing: 'oilskin coat, boots', condition: 'tired and cold' });
+    assert.deepEqual(youParts('~ you rank: F-rank, Adventurer Guild (provisional) | outfit: a coat | condition: tired'), { rank: 'F-rank, Adventurer Guild (provisional)', wearing: 'a coat', condition: 'tired' });
     assert.deepEqual(youParts('~ you Standing: novice'), { rank: 'novice' });
     assert.deepEqual(youParts('~ you condition: tired'), { condition: 'tired' });
     assert.deepEqual(youParts('+ you **Wearing**: a grey coat'), { wearing: 'a grey coat' });
-    assert.deepEqual(youParts('~ you rank: | wearing: | condition: '), { rank: '', wearing: '', condition: '' }, 'empty parts clear');
+    assert.deepEqual(youParts('~ you rank: | outfit: | condition: '), { rank: '', wearing: '', condition: '' }, 'empty parts clear');
     assert.deepEqual(youParts('~ you worn: a hat | state: dizzy | mood: glad'), { wearing: 'a hat', condition: 'dizzy' }, 'a few other words for the parts; an unknown label is not used');
-    assert.deepEqual(youParts('~ you wearing: a coat | boots | condition: cold'), { wearing: 'a coat, boots', condition: 'cold' }, 'a part with no label goes on the one before');
+    assert.deepEqual(youParts('~ you outfit: a coat | boots | condition: cold'), { wearing: 'a coat, boots', condition: 'cold' }, 'a part with no label goes on the one before');
     assert.deepEqual(youParts('~ you hat: x'), {});
     assert.deepEqual(youParts('~ you'), {});
     assert.deepEqual(youParts(undefined), {});
@@ -52,30 +52,30 @@ test('~ you keeps the parts in the scene; scene.you answers { wearing, condition
     const host = await fresh(t);
     assert.deepEqual(look(host), NONE, 'empty until a reply writes one');
     assert.equal(host.head().domains.scene.you, undefined);
-    await host.send('We walk.', block('Rain sets in.', ['~ you rank: F-rank, Adventurer Guild | wearing: oilskin coat, river-soaked boots | condition: tired, <b>cold</b>']));
+    await host.send('We walk.', block('Rain sets in.', ['~ you rank: F-rank, Adventurer Guild | outfit: oilskin coat, river-soaked boots | condition: tired, <b>cold</b>']));
     const receipt = host.store.receipts().at(-1)?.receipt ?? host.store.receipts().at(-1);
-    assert.deepEqual(look(host), { rank: 'F-rank, Adventurer Guild', wearing: 'oilskin coat, river-soaked boots', condition: 'tired, cold' });
-    assert.deepEqual(host.head().domains.scene.you, { rank: 'F-rank, Adventurer Guild', wearing: 'oilskin coat, river-soaked boots', condition: 'tired, cold' });
+    assert.deepEqual(look(host), { rank: 'F-rank, Adventurer Guild', wearing: '', outfit: 'oilskin coat, river-soaked boots', condition: 'tired, cold' });
+    assert.deepEqual(host.head().domains.scene.you, { rank: 'F-rank, Adventurer Guild', wearing: '', outfit: 'oilskin coat, river-soaked boots', condition: 'tired, cold' });
     assert.equal(receipt.narrate, false, 'never re-narrated');
     assert.deepEqual(host.turn.problems().filter(item => item.index === lastIndex(host)), []);
     // One part alone: the other stays.
     await host.send('On.', block('The coat dries.', ['~ you condition: warm again']));
-    assert.deepEqual(look(host), { rank: 'F-rank, Adventurer Guild', wearing: 'oilskin coat, river-soaked boots', condition: 'warm again' });
-    await host.send('On.', block('A new cloak.', ['+ you wearing: a borrowed cloak']));
-    assert.deepEqual(look(host), { rank: 'F-rank, Adventurer Guild', wearing: 'a borrowed cloak', condition: 'warm again' });
+    assert.deepEqual(look(host), { rank: 'F-rank, Adventurer Guild', wearing: '', outfit: 'oilskin coat, river-soaked boots', condition: 'warm again' });
+    await host.send('On.', block('A new cloak.', ['+ you outfit: a borrowed cloak']));
+    assert.deepEqual(look(host), { rank: 'F-rank, Adventurer Guild', wearing: '', outfit: 'a borrowed cloak', condition: 'warm again' });
     await host.send('On.', block('Promoted.', ['~ you rank: E-rank']));
-    assert.deepEqual(look(host), { rank: 'E-rank', wearing: 'a borrowed cloak', condition: 'warm again' });
+    assert.deepEqual(look(host), { rank: 'E-rank', wearing: '', outfit: 'a borrowed cloak', condition: 'warm again' });
     // The same again changes nothing.
     const was = structuredClone(host.head().domains.scene.you);
-    await host.send('On.', block('Same.', ['~ you rank: E-rank | wearing: a borrowed cloak | condition: warm again']));
+    await host.send('On.', block('Same.', ['~ you rank: E-rank | outfit: a borrowed cloak | condition: warm again']));
     assert.deepEqual(host.head().domains.scene.you, was);
     // An empty value clears its part only.
-    await host.send('On.', block('Bare.', ['~ you wearing:']));
+    await host.send('On.', block('Bare.', ['~ you outfit:']));
     assert.deepEqual(look(host), { rank: 'E-rank', wearing: '', condition: 'warm again' });
-    await host.send('On.', block('Fine.', ['~ you condition: ', '~ you wearing: a shirt']));
-    assert.deepEqual(look(host), { rank: 'E-rank', wearing: 'a shirt', condition: '' });
+    await host.send('On.', block('Fine.', ['~ you condition: ', '~ you outfit: a shirt']));
+    assert.deepEqual(look(host), { rank: 'E-rank', wearing: '', outfit: 'a shirt', condition: '' });
     await host.send('On.', block('Unranked.', ['~ you rank:']));
-    assert.deepEqual(look(host), { rank: '', wearing: 'a shirt', condition: '' });
+    assert.deepEqual(look(host), { rank: '', wearing: '', outfit: 'a shirt', condition: '' });
     // The place, the weather and the people are not touched; the line is hidden like any change line.
     assert.equal(host.sdk.query('scene.place').name, 'Vell Harbour');
     assert.doesNotMatch(host.ctx.chat[lastIndex(host)].mes.replace(/<!--[\s\S]*?-->/g, ''), /\byou\b.*wearing/);
@@ -84,18 +84,18 @@ test('~ you keeps the parts in the scene; scene.you answers { wearing, condition
 
 test('over-long text is cut at 120 code points, not refused', async t => {
     const host = await fresh(t);
-    await host.send('We walk.', block('Rain.', [`~ you rank: ${'r'.repeat(300)} | wearing: ${'a long coat with many buttons, '.repeat(10)} | condition: ${'𐐷'.repeat(200)}`]));
-    const { rank, wearing, condition } = look(host);
+    await host.send('We walk.', block('Rain.', [`~ you rank: ${'r'.repeat(300)} | outfit: ${'a long coat with many buttons, '.repeat(10)} | condition: ${'𐐷'.repeat(200)}`]));
+    const { rank, outfit, condition } = look(host);
     assert.equal(Array.from(rank).length, YOU_CHARS);
-    assert.equal(Array.from(wearing).length, YOU_CHARS);
-    assert.ok(wearing.endsWith('…'));
+    assert.equal(Array.from(outfit).length, 60, 'the outfit is a short part');
+    assert.ok(outfit.endsWith('…'));
     assert.equal(Array.from(condition).length, YOU_CHARS);
-    assert.deepEqual(host.turn.problems().filter(item => item.index === lastIndex(host)), [], 'cut, not a Problem');
+    assert.deepEqual(host.turn.problems().filter(item => item.index === lastIndex(host)).map(item => item.message), ['Your outfit was cut to 60 characters.'], 'cut, with one plain note for the short outfit');
 });
 
 test('refused: a wrong op or no part named; nothing is saved', async t => {
     const host = await fresh(t);
-    await host.send('We walk.', block('Rain.', ['~ you wearing: a coat']));
+    await host.send('We walk.', block('Rain.', ['~ you outfit: a coat']));
     const before = JSON.stringify(host.head().domains.scene);
     await host.send('On.', block('Nothing.', ['- you wearing: a coat', '~ you hat: red', '~ you']));
     const told = host.turn.problems().filter(item => item.index === lastIndex(host));
@@ -118,19 +118,19 @@ test('the feature: on by default with its grammar line in a byte-identical stati
     assert.equal(host.features.list().find(feature => feature.id === YOU_FEATURE).label, 'Your look');
     const on = staticText(host);
     const line = on.split('\n').find(item => item.startsWith('~ you '));
-    assert.match(line, /^~ you rank: Guild rank \| wearing: what You has on \| condition: how You is \(only when one changes; each at most 120 characters\); ~ you body: You's lasting build, .*; ~ you age: .*$/, '{{user}} is the persona\'s name');
-    await host.send('We walk.', block('Rain.', ['~ you wearing: a coat']));
+    assert.match(line, /^~ you rank: Guild rank \| outfit: clothes You has on that are not gear \(at most 60 characters; armour and weapons come from Equipped\) \| look: how You looks right now, gone at the next move \(at most 60 characters\) \| condition: how You is \(only when one changes; at most 120 characters\); ~ you body: You's lasting build, .*; ~ you age: .*$/, '{{user}} is the persona\'s name');
+    await host.send('We walk.', block('Rain.', ['~ you outfit: a coat']));
     await host.send('On.', block('Fog.', ['~ you condition: damp']));
     assert.equal(staticText(host), on, 'the same bytes reply to reply, whatever the look');
     host.features.set(YOU_FEATURE, false);
-    await host.send('On.', block('Snow.', ['~ you wearing: a hat | rank: Z']));
+    await host.send('On.', block('Snow.', ['~ you outfit: a hat | rank: Z']));
     const off = staticText(host);
     assert.notEqual(off, on, 'changed once');
     assert.doesNotMatch(off, /~ you /);
     const told = host.turn.problems().filter(item => item.index === lastIndex(host));
     assert.deepEqual(told.map(item => [item.code, item.quiet]), [['FEATURE_OFF', true]]);
     assert.equal(host.sdk.query('scene.you'), null, 'the query is off with it');
-    assert.deepEqual(host.head().domains.scene.you, { rank: '', wearing: 'a coat', condition: 'damp' }, 'the line written while off changed nothing');
+    assert.deepEqual(host.head().domains.scene.you, { rank: '', wearing: '', outfit: 'a coat', condition: 'damp' }, 'the line written while off changed nothing');
     assert.equal(look(host), null);
     assert.equal((await host.sdk.command('scene.you', { wearing: 'x' })).ok, false, 'the command is off with it');
     await host.send('On.', 'More snow.');
@@ -139,20 +139,20 @@ test('the feature: on by default with its grammar line in a byte-identical stati
     host.features.set(YOU_FEATURE, true);
     await host.send('On.', 'Thaw.');
     assert.equal(staticText(host), on, 'back on: the old bytes');
-    assert.deepEqual(look(host), { rank: '', wearing: 'a coat', condition: 'damp' });
+    assert.deepEqual(look(host), { rank: '', wearing: '', outfit: 'a coat', condition: 'damp' });
 });
 
 test('the tail: one line for the narrator, rank first, only the parts that are set, only while the feature is on', async t => {
     const host = await fresh(t);
     await host.send('We walk.', 'We walk on.');
     assert.doesNotMatch(tailText(host), /^You:|wears/m, 'nothing set: no look line (the tail asks for one instead, you-first.test.js)');
-    await host.send('On.', block('Rain.', ['~ you rank: F-rank | wearing: oilskin coat | condition: tired']));
+    await host.send('On.', block('Rain.', ['~ you rank: F-rank | outfit: oilskin coat | condition: tired']));
     await host.send('On.', 'On.');
     assert.match(tailText(host), /^You: Guild rank F-rank; wears oilskin coat; condition tired$/m, '{{user}} becomes the persona\'s name');
-    await host.send('On.', block('Bare.', ['~ you wearing:']));
+    await host.send('On.', block('Bare.', ['~ you outfit:']));
     await host.send('On.', 'On.');
     assert.match(tailText(host), /^You: Guild rank F-rank; condition tired$/m);
-    await host.send('On.', block('Bare.', ['~ you rank: | wearing: a shirt | condition:']));
+    await host.send('On.', block('Bare.', ['~ you rank: | outfit: a shirt | condition:']));
     await host.send('On.', 'On.');
     assert.match(tailText(host), /^You: wears a shirt$/m);
     host.features.set(YOU_FEATURE, false);

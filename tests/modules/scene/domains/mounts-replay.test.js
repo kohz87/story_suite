@@ -198,7 +198,6 @@ test('mounts.edit saves only what changed: a pace past the limit is held, and Ca
     assert.deepEqual(host.sdk.query('mounts.list')[1], { name: 'Burr', kind: 'mule', count: 1, pace: 200, condition: 'lame', where: 'stabled at the Stray Oar' }, 'a pace past the limit is held');
     assert.equal(host.ctx.chat.at(-1).extra.storySuite.receipts.at(-1).type, 'mounts.edit');
     host.features.set(CORE_FEATURE.leanRpg, true);
-    host.features.set('story-block.gear', true);
     const carry = await host.sdk.command('mounts.edit', { mount: 'Burr', carry: 40 });
     assert.equal(carry.ok, true, carry.message);
     assert.equal(host.sdk.query('mounts.list')[1].carry, 40);
