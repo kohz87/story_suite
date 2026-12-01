@@ -1462,5 +1462,17 @@
   "tests/modules/director/rare-kinds.test.js": "Tests the rare-kind reading: a kept event or faction, a route or a landmark turns on its kind, a failing query throws nothing.",
   "ui/wizard/play-world.js": "What the New character window reads from the engine and SillyTavern: a query, the persona name and the chat id; a failed read answers its fallback.",
   "tests/ui/wizard/play-world.test.js": "Tests the New character window's reads: the query, the persona name, the chat id, and the fallbacks when the engine or context is missing.",
-  "ui/tabs/bag/sheet-frame.js": "Draws the Bag sheets' frame (grab bar, close button and body) that the item, asset, money and prices sheets open inside."
+  "ui/tabs/bag/sheet-frame.js": "Draws the Bag sheets' frame (grab bar, close button and body) that the item, asset, money and prices sheets open inside.",
+  "modules/checks/prompt-blocks.js": "The checks module's prompt blocks: the `? check` line's shape as a format block and the four teaching paragraphs as wording blocks.",
+  "modules/skills/prompt-blocks.js": "The skills module's prompt blocks: the skill, train, hit, heal and rest line grammars as format blocks and the two teaching paragraphs as wording blocks.",
+  "modules/inventory/prompt-blocks.js": "The inventory's prompt blocks for the item teaching: the description label sentence and the containers, left things and keepsakes paragraph.",
+  "modules/inventory/money-prompt-blocks.js": "The inventory's money sentences as prompt blocks (the coin line and the money line variants) with the tokens each one fills.",
+  "modules/people/lines-prompt-blocks.js": "NPC State's one-pass NPC CHANGES rules and the travelling sentence as prompt blocks in the order they are sent, with the two flags that turn a rule on.",
+  "modules/people/relationship-prompt-blocks.js": "NPC State's relationships paragraph, approach sentence and meter rules sentence as prompt blocks with their tokens.",
+  "modules/people/grammar-prompt-blocks.js": "NPC State's change-line grammars (milestone, away, lie, know, taste, tie) as format prompt blocks.",
+  "modules/people/away/away-prompt-blocks.js": "The away paragraph of NPC State's prompt as a wording prompt block.",
+  "tests/modules/checks/prompt-blocks.test.js": "Tests that the checks prompt blocks register once each and carry the check line and teaching the module sends.",
+  "tests/modules/skills/prompt-blocks.test.js": "Tests that the skills prompt blocks register once each and carry the line grammars and teaching the module sends.",
+  "tests/modules/inventory/prompt-blocks.test.js": "Tests that the inventory prompt blocks register once each and fill to the item teaching and the money lines the module writes.",
+  "tests/people/prompt-blocks-lines.test.js": "Tests that NPC State's new prompt blocks register once each and fill to the rules, paragraph, grammars and away teaching the module sends."
 }
