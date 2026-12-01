@@ -24,7 +24,7 @@ export function createPromptActions(host) {
         }
     };
     const dropChat = id => { if (host.overrides('chat')[id]) host.store.reset(id, 'chat'); };
-    // A change to an own field also drops the texts written over its line: the field's id may be used again.
+    // Removing an own field, or changing what to keep, drops the texts written over its line (a removed field's id may be used again); a rename keeps them.
     const drop = id => { dropChat(`card.${id}`); host.store.reset(`card.${id}`, 'global'); };
     const card = (made, then) => {
         if (made.error) return made;
