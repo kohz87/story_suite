@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
 - Wounds and strain now stay right when an earlier reply is deleted or swiped, and a Re-read keeps a check's skill bonus even if Skills was turned off. A companion's practice is taken back with its reply.
 - You tab: your condition, then every skill as a meter toward its next rank, one Edit for all, and New character. Bag is now a table: Item, Qty, Description, in folding Carried, Equipment and Left at boxes.
 - New Here, World and Journal tabs: who is here and their thoughts (tap a face on the reply card), a map with routes and nearby places, folding Quests, Leads, News and Done. Factions view removed.
