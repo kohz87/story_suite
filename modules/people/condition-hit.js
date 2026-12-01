@@ -24,7 +24,7 @@ export function hitPerson(domain) {
         if (!record) ctx.fail('NOT_FOUND', 'No such person.');
         if (!ctx.claim(`people:hit:${payload.key}`)) return quiet(`people.hit:${payload.key}`);
         const prev = readPersonCondition(record);
-        const fight = isKey(payload.fight) ? payload.fight : payload.key;
+        const fight = isKey(payload.fight) ? payload.fight : String(ctx.reply?.sid ?? payload.key).slice(0, 80);
         const { cond, applied, blocked } = runHit(prev, { steps: payload.steps, fight, armour: armourOf(ctx, payload.id) });
         writePersonCondition(ctx, domain, payload.id, prev, cond);
         const summary = applied > 0 ? `${record.name} takes ${applied} wound step${applied === 1 ? '' : 's'}.` : `${record.name}'s blow is turned.`;

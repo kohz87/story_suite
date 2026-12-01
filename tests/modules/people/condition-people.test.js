@@ -16,7 +16,7 @@ function state(condition = undefined, extra = {}) {
 }
 
 /** A fake ctx: the draft is a copy the handler may change; `marks` records ifThere and absolute. */
-function ctxOf(current, { caller = 'skills', queries = {}, checks = {} } = {}) {
+function ctxOf(current, { caller = 'skills', queries = {}, checks = {}, reply = null } = {}) {
     const drafts = {};
     const marks = [];
     const claims = new Set();
@@ -27,6 +27,7 @@ function ctxOf(current, { caller = 'skills', queries = {}, checks = {} } = {}) {
         claim: key => { if (claims.has(key)) return false; claims.add(key); return true; },
         ifThere: (domain, path) => marks.push(`ifThere ${domain}${path}`),
         absolute: (domain, path) => marks.push(`absolute ${domain}${path}`),
+        reply,
         settings: id => (id === 'checks' ? checks : {}),
         query: name => {
             if (!Object.hasOwn(queries, name)) throw new Error(`no ${name}`);
@@ -51,6 +52,16 @@ test('a blow is a line\'s: other callers are refused, an unknown person is NOT_F
     const current = state();
     assert.throws(() => handlers['people.hit'](ctxOf(current, { caller: 'story' }).ctx, { id: ID, steps: 1, key: 'k' }), error => error.code === 'REFUSED');
     assert.throws(() => handlers['people.hit'](ctxOf(current).ctx, { id: 'npc_00000009', steps: 1, key: 'k' }), error => error.code === 'NOT_FOUND');
+});
+
+test('two hits on a companion in one reply with a shield held: the shield turns the first, the second lands', () => {
+    const shielded = { 'inventory.armour': { armour: false, shield: true } };
+    const first = ctxOf(state(), { queries: shielded, reply: { sid: 'rp_1' } });
+    handlers['people.hit'](first.ctx, { id: ID, steps: 2, key: 'rp_1:0:hit:a' });
+    assert.equal(npcOf(first.drafts).condition.wounds, 0);
+    const second = ctxOf(state({ wounds: 0, strain: 0, shield: ['rp_1'] }), { queries: shielded, reply: { sid: 'rp_1' } });
+    handlers['people.hit'](second.ctx, { id: ID, steps: 2, key: 'rp_1:1:hit:b' });
+    assert.equal(npcOf(second.drafts).condition.wounds, 2);
 });
 
 test('a check\'s try by a companion costs their ability\'s strain; a free ability costs none', () => {

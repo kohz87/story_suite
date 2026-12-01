@@ -51,6 +51,8 @@ test('a hit line goes to skills.hit for the reader, with a key from its place in
     applyHitLine(ctx, { kind: 'hit', name: 'Sai', labels: { steps: '1' } }, 4);
     assert.equal(calls[1].name, 'people.hit');
     assert.equal(calls[1].args.id, 'npc_00000001');
+    // (no fight label: the shield's fight is the reply, so one hit a reply)
+    assert.equal(calls[1].args.fight, 'rp_00000001');
 });
 
 test('a heal line goes to skills.heal or people.heal; a rest line needs night or short', () => {

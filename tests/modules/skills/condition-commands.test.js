@@ -72,12 +72,21 @@ test('a free skill costs no strain, a check is the only caller, and one check co
     assert.deepEqual([once.state.domains.skills.condition.strain, twice.state.domains.skills.condition.strain], [1, 1]);
 });
 
-test('healing by time happens once per reply, and nothing moves when no day passed', () => {
+test('healing by time is the story clock\'s: the time module asks once per settled span; any other caller is refused', () => {
     const state = makeCondState([], { wounds: 2, strain: 0, shield: [] });
-    const none = run(state, 'skills.timeHeal', {}, { reply: { sid: 'rp_1' }, time: 0, queries: CLOCK });
+    assert.equal(run(state, 'skills.timeHeal', { days: 3, key: '0:4320' }, { caller: 'skills' }).code, 'REFUSED');
+    assert.equal(run(state, 'skills.timeHeal', { days: 1, key: 'later' }, { caller: 'time' }).code, 'INVALID');
+    const none = run(state, 'skills.timeHeal', { days: 0, key: '0:100' }, { caller: 'time' });
     assert.equal(none.ok, true, none.message);
     assert.equal(none.state.domains.skills.condition.wounds, 2);
-    assert.equal(run(state, 'skills.timeHeal', {}, { cause: 'ui', reply: { sid: 'rp_1' } }).code, 'REFUSED');
-    const once = run(state, 'skills.timeHeal', {}, { reply: { sid: 'rp_2' }, time: 0, queries: CLOCK });
-    assert.equal(run(once.state, 'skills.timeHeal', {}, { reply: { sid: 'rp_2' }, time: 0, queries: CLOCK }).result.data.v2.result.applied, 0);
+    const once = run(state, 'skills.timeHeal', { days: 0, key: '0:100' }, { caller: 'time' });
+    assert.equal(run(once.state, 'skills.timeHeal', { days: 0, key: '0:100' }, { caller: 'time' }).result.data.v2.result.applied, 0);
+});
+
+test('two hits in one reply with a shield held and no fight label: the shield turns the first, the second lands', () => {
+    const state = makeCondState([]);
+    const first = run(state, 'skills.hit', { steps: 2, key: 'rp_1:0:hit:a' }, { queries: SHIELD, reply: { sid: 'rp_1' } });
+    const second = run(first.state, 'skills.hit', { steps: 2, key: 'rp_1:1:hit:b' }, { queries: SHIELD, reply: { sid: 'rp_1' } });
+    assert.deepEqual([first.result.data.v2.result.applied, second.result.data.v2.result.applied], [0, 2]);
+    assert.deepEqual(second.state.domains.skills.condition.shield, ['rp_1']);
 });

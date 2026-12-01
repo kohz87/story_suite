@@ -14,8 +14,20 @@ export function leadWords({ wounds = 0, strain = 0 } = {}) {
     return words;
 }
 
-/** The whole Condition line's text: the lead words, a semicolon, then the free text; either part alone when the other is empty. */
+/**
+ * The free text without a lead the text already starts with: "wounded, tired; left boot soaked" is "left boot soaked" when the lead words are
+ * wounded and tired (the narrator may copy the lead into its own Condition text). Any other text is kept whole.
+ */
+export function stripLead(text, words) {
+    const clean = tidy(text);
+    const cut = clean.indexOf(';');
+    if (cut < 0) return clean;
+    const head = clean.slice(0, cut).split(',').map(part => part.trim().toLowerCase()).filter(Boolean);
+    return head.length && head.every(part => words.includes(part)) ? clean.slice(cut + 1).trim() : clean;
+}
+
+/** The whole Condition line's text: the lead words, a semicolon, then the free text (its own lead stripped); either part alone when the other is empty. */
 export function conditionLead({ wounds = 0, strain = 0, text = '' } = {}) {
-    const lead = leadWords({ wounds, strain }).join(', ');
-    return [lead, tidy(text)].filter(Boolean).join('; ');
+    const words = leadWords({ wounds, strain });
+    return [words.join(', '), stripLead(text, words)].filter(Boolean).join('; ');
 }

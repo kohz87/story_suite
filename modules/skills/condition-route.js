@@ -27,7 +27,12 @@ export function stepsOf(ctx, text) {
     return Number(String(text).trim());
 }
 
+/** The reply a line stands on (its sid, or the evidence it is read on): the same for every line of one reply. */
+export function replyKeyOf(ctx) {
+    return String(ctx.reply?.sid ?? ctx.source?.evidence ?? 'none');
+}
+
 /** The key of a line: the reply it stands on and its place in the reply, so the same line twice in one reply makes its change once. */
 export function lineKey(ctx, line, at = 0) {
-    return `${ctx.reply?.sid ?? ctx.source?.evidence ?? 'none'}:${at}:${line?.kind ?? ''}:${labelOf(line, 'why') ?? ''}`;
+    return `${replyKeyOf(ctx)}:${at}:${line?.kind ?? ''}:${labelOf(line, 'why') ?? ''}`;
 }

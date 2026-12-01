@@ -19,7 +19,7 @@ export function hitReader(ctx, payload) {
     if (!ctx.claim(`skills:hit:${payload.key}`)) return { summary: '', narrate: false, data: { v2: { key: `skills.hit:${payload.key}`, result: { applied: 0, blocked: 0 } } } };
     const slice = draftSkills(ctx);
     const prev = conditionOf(slice.condition);
-    const fight = typeof payload.fight === 'string' && payload.fight ? payload.fight : payload.key;
+    const fight = typeof payload.fight === 'string' && payload.fight ? payload.fight : String(ctx.reply?.sid ?? payload.key).slice(0, 80);
     const { cond, applied, blocked } = runHit(prev, { steps: payload.steps, fight, armour: armourOf(ctx, 'party') });
     slice.condition = cond;
     markChanged(ctx, 'skills', '/condition', prev, cond);
