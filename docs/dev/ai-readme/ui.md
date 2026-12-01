@@ -10,8 +10,8 @@ port answers. The layers, from the engine out:
    nothing throws. `ui/port/fake-port.js#createFakePort` is the same surface over fixtures, for view tests. A story action
    goes through the interaction port, never a plain command (rule 9).
 2. **Selectors** (`ui/select/`). A selector turns the recorded answers of queries into a plain **view-model** (for example
-   `ui/select/party.js#selectParty`, `ui/select/bag.js`), leaving a gap `null` instead of guessing.
-3. **Contracts** (`ui/contract/`). Each view-model has a shape spec (`ui/contract/party.js#PARTY_SHAPE`, the others beside it);
+   `ui/select/bag.js`), leaving a gap `null` instead of guessing.
+3. **Contracts** (`ui/contract/`). Each view-model has a shape spec (`ui/contract/bag.js`, the others beside it);
    `ui/contract/shapes.js#checkShape` lists the mismatches by path. A selector's output is checked against its shape in
    tests, so a tab can trust what it draws.
 4. **Tabs and sheets** (`ui/tabs/<tab>/`, `ui/sheets/`, `ui/card/`, `ui/settings/`, `ui/shell/`). A tab asks `port.view('party')`

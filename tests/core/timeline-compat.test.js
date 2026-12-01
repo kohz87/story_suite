@@ -34,7 +34,7 @@ test('a chat that never uses the timeline has no savepoints domain, no archive a
     for (const message of host.ctx.chat) {
         const record = message.extra?.storySuite;
         if (!record) continue;
-        assert.equal(Object.keys(record).every(key => [...KEYS, 'foeCap', 'rules', 'mv', 'reply', 'checkpoint', 'covers', 'coverHash', 'guardEnv'].includes(key)), true, Object.keys(record).join());
+        assert.equal(Object.keys(record).every(key => [...KEYS, 'rules', 'mv', 'reply', 'checkpoint', 'covers', 'coverHash', 'guardEnv'].includes(key)), true, Object.keys(record).join());
         for (const span of record.spans) assert.equal(Object.hasOwn(span, 'guard') && span.guard?.owner === 'story-block', false);
     }
 });
@@ -103,8 +103,6 @@ test('a guarded chat that never uses the timeline keeps its checkpoint metadata:
     for (let n = 0; n < 105; n += 1) await host.send('Go.', reply(`Reply ${n}.`, ['+ coin 1']));
     const marks = host.ctx.chat.map(message => message.extra?.storySuite).filter(record => record?.checkpoint).map(record => record.guardEnv).filter(mark => mark !== undefined);
     assert.equal(marks.length >= 1, true, 'the chat has a checkpoint over a guarded block');
-    const FIGHT = /;kinds:story-block\/fight@[^;,]+:[01]$/u;   // (the fight kind's identity rides on the mark; its version moves on every bump)
-    assert.ok(marks.every(mark => FIGHT.test(mark)), 'every mark carries the fight kind');
-    assert.deepEqual([...new Set(marks.map(mark => mark.replace(FIGHT, '')))], ['tl-rules@0.0.1'], 'only the module that guards is an owner');
+    assert.deepEqual([...new Set(marks)], ['tl-rules@0.0.1'], 'only the module that guards is an owner');
     assert.deepEqual(host.store.problems(), []);
 });

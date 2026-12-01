@@ -62,5 +62,5 @@ test('the bundled FAQ is docs/FAQ.md and every Settings link names a real page',
   const pages = [...FAQ_MARKDOWN.matchAll(/\(settings:([a-z]+)\)/g)].map(m => m[1]);
   assert.ok(pages.length >= 5);
   for (const id of pages) assert.ok(ids.includes(placeId(id)), `${id} is a Settings page`);
-  for (const topic of ['fight board', 'XP', 'mood', 'portrait', 'lorebook', 'cache']) assert.ok(new RegExp(topic, 'i').test(FAQ_MARKDOWN), `the FAQ covers ${topic}`);
+  for (const topic of ['mood', 'portrait', 'lorebook', 'cache']) assert.ok(new RegExp(topic, 'i').test(FAQ_MARKDOWN), `the FAQ covers ${topic}`);
 });

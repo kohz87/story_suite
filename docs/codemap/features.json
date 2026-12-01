@@ -1,27 +1,117 @@
 [
-  { "name": "Runtime start-up", "entry": "core/runtime.js", "about": "Builds the host, registers modules and hooks chat events." },
-  { "name": "Prompt building", "entry": "core/prompt.js", "about": "Assembles the static text and tail Story Block adds to each reply's prompt." },
-  { "name": "Reply capture", "entry": "core/capture.js", "about": "Reads state changes out of a finished reply." },
-  { "name": "Saving and persistence", "entry": "core/persist.js", "about": "Stores story state in the chat and its files." },
-  { "name": "Replay and rewind", "entry": "core/replay.js", "about": "Rebuilds state from the chat after a swipe, edit or delete." },
-  { "name": "Commands", "entry": "core/commands.js", "about": "The command registry every screen and module changes state through." },
-  { "name": "Module registry", "entry": "core/registry.js", "about": "registerModule: how modules add parts, screens, widgets and queries." },
-  { "name": "Public API", "entry": "core/public-api.js", "about": "The frozen read-only StoryBlock.api other extensions use." },
-  { "name": "Model calls", "entry": "core/model-call.js", "about": "Helper model calls and their connection profile." },
-  { "name": "Pack events", "entry": "modules/world/events/condition.js", "about": "Parses and safely evaluates pack-event conditions." },
-  { "name": "Module registration", "entry": "modules/director/module.js", "about": "Registers Story Director's parts, screens and queries with Story Block." },
-  { "name": "Writes to story state", "entry": "modules/world/writes.js", "about": "The commands that change what Story Director tracks." },
-  { "name": "Story arcs", "entry": "modules/arc/controller.js", "about": "Browser-side arc planner and its draft, auto-accept and turn triggers." },
-  { "name": "Threads", "entry": "modules/time/tracker/threads.js", "about": "Tracked story threads and their outcomes." },
-  { "name": "Map and places", "entry": "modules/atlas/atlas/map.js", "about": "Builds the map widget props: places, routes, layers and discovery." },
-  { "name": "Cast", "entry": "modules/cast/cast/apply.js", "about": "Applies cast sync, advance, meet, withdraw and rumor steps." },
-  { "name": "Chronicle", "entry": "modules/world/chronicle/index.js", "about": "The running record of story days and what happened." },
-  { "name": "Time", "entry": "modules/time/index.js", "about": "Story clock, days advancing and recaps." },
-  { "name": "Layouts and screens", "entry": "packs/layout/validate.js", "about": "Screen layout definitions and their validation (the layout renderer went with the old view)." },
-  { "name": "Packs", "entry": "packs/index.js", "about": "Loads story packs and their events, items and rules." },
-  { "name": "Lean RPG (rolls, fights, gear)", "entry": "modules/rpg/index.js", "about": "The optional RPG module: the fight board, gear and levels." },
-  { "name": "Fight board", "entry": "modules/rpg/board/interaction.js", "about": "The fight kind on the interaction port: code plays every fight on Combat Rules v1 and settles it as the reply's one guarded step." },
-  { "name": "Checks", "entry": "modules/checks/index.js", "about": "A d20 against a difficulty with the actor's bonuses and NPC State's social modifier; results per reply." },
-  { "name": "Data modules and block editor", "entry": "modules/data-modules/block-builder.js", "about": "Builds and edits data-module definitions in the in-chat editor." },
-  { "name": "Extension entry", "entry": "core/boot/boot.js", "about": "What SillyTavern loads: wires the v2 runtime, packs and diagnostics." }
+  {
+    "name": "Runtime start-up",
+    "entry": "core/runtime.js",
+    "about": "Builds the host, registers modules and hooks chat events."
+  },
+  {
+    "name": "Prompt building",
+    "entry": "core/prompt.js",
+    "about": "Assembles the static text and tail Story Block adds to each reply's prompt."
+  },
+  {
+    "name": "Reply capture",
+    "entry": "core/capture.js",
+    "about": "Reads state changes out of a finished reply."
+  },
+  {
+    "name": "Saving and persistence",
+    "entry": "core/persist.js",
+    "about": "Stores story state in the chat and its files."
+  },
+  {
+    "name": "Replay and rewind",
+    "entry": "core/replay.js",
+    "about": "Rebuilds state from the chat after a swipe, edit or delete."
+  },
+  {
+    "name": "Commands",
+    "entry": "core/commands.js",
+    "about": "The command registry every screen and module changes state through."
+  },
+  {
+    "name": "Module registry",
+    "entry": "core/registry.js",
+    "about": "registerModule: how modules add parts, screens, widgets and queries."
+  },
+  {
+    "name": "Public API",
+    "entry": "core/public-api.js",
+    "about": "The frozen read-only StoryBlock.api other extensions use."
+  },
+  {
+    "name": "Model calls",
+    "entry": "core/model-call.js",
+    "about": "Helper model calls and their connection profile."
+  },
+  {
+    "name": "Pack events",
+    "entry": "modules/world/events/condition.js",
+    "about": "Parses and safely evaluates pack-event conditions."
+  },
+  {
+    "name": "Module registration",
+    "entry": "modules/director/module.js",
+    "about": "Registers Story Director's parts, screens and queries with Story Block."
+  },
+  {
+    "name": "Writes to story state",
+    "entry": "modules/world/writes.js",
+    "about": "The commands that change what Story Director tracks."
+  },
+  {
+    "name": "Story arcs",
+    "entry": "modules/arc/controller.js",
+    "about": "Browser-side arc planner and its draft, auto-accept and turn triggers."
+  },
+  {
+    "name": "Threads",
+    "entry": "modules/time/tracker/threads.js",
+    "about": "Tracked story threads and their outcomes."
+  },
+  {
+    "name": "Map and places",
+    "entry": "modules/atlas/atlas/map.js",
+    "about": "Builds the map widget props: places, routes, layers and discovery."
+  },
+  {
+    "name": "Cast",
+    "entry": "modules/cast/cast/apply.js",
+    "about": "Applies cast sync, advance, meet, withdraw and rumor steps."
+  },
+  {
+    "name": "Chronicle",
+    "entry": "modules/world/chronicle/index.js",
+    "about": "The running record of story days and what happened."
+  },
+  {
+    "name": "Time",
+    "entry": "modules/time/index.js",
+    "about": "Story clock, days advancing and recaps."
+  },
+  {
+    "name": "Layouts and screens",
+    "entry": "packs/layout/validate.js",
+    "about": "Screen layout definitions and their validation (the layout renderer went with the old view)."
+  },
+  {
+    "name": "Packs",
+    "entry": "packs/index.js",
+    "about": "Loads story packs and their events, items and rules."
+  },
+  {
+    "name": "Checks",
+    "entry": "modules/checks/index.js",
+    "about": "A d20 against a difficulty with the actor's bonuses and NPC State's social modifier; results per reply."
+  },
+  {
+    "name": "Data modules and block editor",
+    "entry": "modules/data-modules/block-builder.js",
+    "about": "Builds and edits data-module definitions in the in-chat editor."
+  },
+  {
+    "name": "Extension entry",
+    "entry": "core/boot/boot.js",
+    "about": "What SillyTavern loads: wires the v2 runtime, packs and diagnostics."
+  }
 ]

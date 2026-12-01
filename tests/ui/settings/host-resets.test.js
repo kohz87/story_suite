@@ -16,7 +16,6 @@ async function live(t) {
   const host = await createHost({ core: true, modules: BUILTIN_MODULES });
   t.after(() => host.close());
   const writes = { settings: host.settings, features: host.features };
-  host.features.set('story-block.rpg', true); // the RPG and fights page is listed only while the RPG is on (UIFIX5)
   const port = createSbPort({ sdk: host.sdk, writes, selectors: buildSelectors(() => null, host.sdk), prefs: { device: { get: () => ({}), set() {} }, chat: chatPrefs(() => ({ chatMetadata: {} })) }, rpgValues: () => host.sdk.settings('story-block') });
   return { host, port, sections: () => port.view('settings').sections };
 }
@@ -40,7 +39,7 @@ test('a page that has settable rows answers its Reset; the Add-ons page (nothing
   // The pages are the Settings categories: each Reset button carries its category's name.
   for (const category of settingsCategories(sections())) {
     if (category.id === 'suite' || !settable(category.section).length) continue;
-    const answer = await port.command('settings.action', { key: category.id === 'rpg' ? 'rpg.reset' : 'settings.reset', value: `Reset ${category.name} to defaults` });
+    const answer = await port.command('settings.action', { key: category.id === 'bag' ? 'bag.reset' : 'settings.reset', value: `Reset ${category.name} to defaults` });
     if (!answer?.ok) bad.push(`${category.id}: ${answer?.message ?? JSON.stringify(answer)}`);
   }
   assert.deepEqual(bad, []);
@@ -120,8 +119,8 @@ test('the Director page is drawn with its defaults when the host holds no Direct
   }
 });
 
-test('the RPG page reads the same sdk bucket the Money and Chat extras pages do', async t => {
+test('the Bag and gear page reads the same sdk bucket the Money and Chat extras pages do', async t => {
   const { host, port } = await live(t);
-  host.settings.set('story-block', 'rpgLevelCap', 12);
-  assert.equal(rowOf(port, 'rpg', 'rpg.levelCap').value, 12);
+  host.settings.set('story-block', 'loadLimit', 42);
+  assert.equal(rowOf(port, 'bag', 'bag.loadLimit').value, 42);
 });

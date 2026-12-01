@@ -203,7 +203,7 @@ test('ripples: each signal (quest done/great/failed/abandoned, world direction, 
     assert.deepEqual(t({ events: [levy] }), { wendhild: 36, corvin: 43, hasse: 35 }, 'a resolved event: the favoured +8, a touched faction -4');
     assert.equal(t({ events: [{ ...levy, open: true }] }).corvin, 35, 'an open event counts nothing');
     assert.equal(t({ chat: { wen: 6 } }).wendhild, 46, 'standing: its key\'s value');
-    assert.equal(t({ receipts: [fight('two Lothar guards')] }).wendhild, 36, 'a won fight against its people: -2 x weight 2');
+    assert.equal(t({ receipts: [fight('two Lothar guards')] }).wendhild, 40, 'a fight receipt moves nothing: no module runs fights');
     assert.equal(t({ receipts: [{ receipt: { type: 'rpg.fight', data: {} } }] }).wendhild, 40, 'a receipt with no fight record: nothing');
 });
 
@@ -211,7 +211,7 @@ test('ripples: caps (per signal, then per power), ties by pack order, determinis
     const many = Array.from({ length: 6 }, (_, n) => thread(`Job ${n}`, 'Sir Lothar', 'done', 'hard'));
     assert.equal(sway(DIRECTOR, toolsOf({ threads: many })).wendhild, 52, 'quests stop at the signal cap 12');
     const all = toolsOf({ threads: many, chat: { wen: 50 }, receipts: Array.from({ length: 9 }, () => fight('Lothar')) });
-    assert.equal(sway(DIRECTOR, all).wendhild, 56, '12 + 10 - 6 = 16, within the power cap 20');
+    assert.equal(sway(DIRECTOR, all).wendhild, 60, '12 + 10 = 22, held at the power cap 20; fight receipts count for nothing');
     const tools = toolsOf();
     assert.equal(leaderQuery(DIRECTOR, { among: ['corvin', 'hasse'], pick: 'top' }, tools), 'corvin', 'a tie: pack order, top');
     assert.equal(leaderQuery(DIRECTOR, { among: ['corvin', 'hasse'], pick: 'bottom' }, tools), 'corvin', 'a tie: pack order, bottom');
@@ -284,5 +284,5 @@ test('ripples: a quest scores for the one power it served; fights lower; whole w
     assert.ok(problemsQueryOf(bad).length > 0 && problemsQueryOf(TABLE).length === 0, 'the table\'s Problems are reported');
     const late = [{ index: 1, receipt: fight('Lothar').receipt }, { index: 5, receipt: fight('Lothar').receipt }];
     const bounded = { ...toolsOf({ receipts: late }), reply: { index: 3 } };
-    assert.equal(sway(DIRECTOR, bounded).wendhild, 36, 'only the fight up to the queried reply');
+    assert.equal(sway(DIRECTOR, bounded).wendhild, 40, 'fight receipts count for nothing');
 });

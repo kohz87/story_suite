@@ -1,5 +1,5 @@
 // Builds the renderer for every built tab (Bag, Here, Activity, World, Journal) from a view-model and a shared context.
-import { openSheet } from '../kit/sheet.js';
+import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTab } from '../tabs/bag/bag.js';
 import { sceneTab } from '../tabs/scene/host.js';
 import { hereTab } from '../tabs/here/here-tab.js';

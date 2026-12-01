@@ -111,16 +111,16 @@ test('one card switch changes the card’s token figure at once', async t => {
   assert.equal(page().querySelector('.pre[aria-pressed="true"]'), null, 'Custom');
 });
 
-test('a switch outside the presets (RPG) redraws the three tiles’ figures: Standard stays today’s', async t => {
+test('a switch outside the presets (Inspector) redraws the three tiles’ figures: Standard stays today’s', async t => {
   const { host, page } = await live(t);
   const em = () => page().querySelectorAll('.pre em').map(e => e.textContent);
   const before = em();
-  page().querySelector('[data-sub="story-block:story-block.rpg"]').click();
+  page().querySelector('[data-sub="story-block:story-block.inspector"]').click();
   await settle();
-  assert.equal(host.sdk.features().find(f => f.id === 'story-block.rpg').on, true);
+  assert.equal(host.sdk.features().find(f => f.id === 'story-block.inspector').on, true);
   const list = host.sdk.features();
   const want = ['lean', 'standard', 'full'].map(name => `≈ ${tokens(host, presetSwitches(list, name)).toLocaleString('en-US')} tokens of rules each reply`);
-  assert.deepEqual(want, before, 'the RPG adds no standing rules of its own');
+  assert.deepEqual(want, before, 'the Inspector adds no standing rules of its own');
   assert.deepEqual(em(), want);
   assert.equal(want[1], `≈ ${tokens(host).toLocaleString('en-US')} tokens of rules each reply`);
 });
