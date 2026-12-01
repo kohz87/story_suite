@@ -56,7 +56,7 @@ test('a look is stored exactly as written up to 100 characters (never the 30-cha
     // The scan's whole-view write (people.write) round-trips the stub's look.
     const view = structuredClone(people(s));
     const source = s.host.store.sourceAt(s.host.store.headIndex());
-    const out = await s.host.sdk.command('people.write', { v: 1, source: { sid: source.sid, swipeKey: source.swipeKey }, view: Object.fromEntries(Object.entries(view).filter(([key]) => !['bonds', 'scan', 'condition'].includes(key))) });
+    const out = await s.host.sdk.command('people.write', { v: 1, source: { sid: source.sid, swipeKey: source.swipeKey }, view: Object.fromEntries(Object.entries(view).filter(([key]) => !['bonds', 'scan', 'condition', 'skillGain'].includes(key))) });
     assert.equal(out.ok, true);
     assert.equal(marta(s).appearance, LOOK);
     same(s, 'rebuild keeps the look');

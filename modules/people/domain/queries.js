@@ -6,6 +6,7 @@
 // A portrait is the file path of its file reference, when that is a safe URL (a path on the page's own server, or https); never image bytes.
 
 import { castLinksNamed, metCastNames } from '../dossier/cast-dossier-parts/cast-links.js';
+import { skillRowsOf } from './skill.js';
 import { edgesWithTies, tieLines } from './ties.js';
 import { TRAVELLING_QUERY, travellingQuery } from '../travel/travelling-query.js';
 
@@ -128,6 +129,8 @@ export function peopleQueries(domain) {
                 ...(isObject(bond?.meters) ? { meters: bond.meters } : {}), ...(isObject(bond?.stages) ? { stages: clone(bond.stages) } : {}),
                 ...(Array.isArray(bond?.unlocked) ? { unlocked: clone(bond.unlocked) } : {}), ...(Array.isArray(bond?.recent) ? { recent: clone(bond.recent) } : {}),
                 portrait: portraitOf(people, id, people.npcs[id]),
+                // What practice added, apart from `abilities` (the editor saves those rows back as the base): each ability's rank and progress as a roll reads them.
+                ...(skillRowsOf(people, id, people.npcs[id]).length ? { abilitySkills: skillRowsOf(people, id, people.npcs[id]) } : {}),
             };
         },
         // [{ aId, bId, aToB, bToA }] of the social graph's edges whose two ends are stored, active people, with the story's `~ tie` lines joined in (./ties.js).

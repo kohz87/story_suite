@@ -5,6 +5,7 @@ import { isRecord } from '../skills/shape.js';
 import { armourOf, runHit } from '../skills/condition-hit-run.js';
 import { applyTry } from '../skills/condition-try.js';
 import { checkNumbers } from '../skills/numbers.js';
+import { stepPerson } from './condition-step.js';
 import { readPersonCondition, writePersonCondition } from './condition-people.js';
 
 const BANDS = ['great', 'success', 'at a cost', 'failure'];
@@ -25,8 +26,9 @@ export function hitPerson(domain) {
         if (!ctx.claim(`people:hit:${payload.key}`)) return quiet(`people.hit:${payload.key}`);
         const prev = readPersonCondition(ctx.read(domain), payload.id);
         const fight = isKey(payload.fight) ? payload.fight : String(ctx.reply?.sid ?? payload.key).slice(0, 80);
-        const { cond, applied, blocked } = runHit(prev, { steps: payload.steps, fight, armour: armourOf(ctx, payload.id) });
+        const { cond, applied, blocked, requested } = runHit(prev, { steps: payload.steps, fight, armour: armourOf(ctx, payload.id) });
         writePersonCondition(ctx, domain, payload.id, prev, cond);
+        stepPerson(ctx, domain, payload.id, 'wounds', requested);
         const summary = applied > 0 ? `${record.name} takes ${applied} wound step${applied === 1 ? '' : 's'}.` : `${record.name}'s blow is turned.`;
         return { summary, narrate: true, data: { v2: { key: `people.hit:${payload.key}`, result: { applied, blocked, wounds: cond.wounds } } } };
     };
@@ -46,6 +48,8 @@ export function strainPerson(domain) {
         const prev = readPersonCondition(ctx.read(domain), payload.id);
         const { cond, effects } = applyTry({ cond: prev, cost, band: payload.band, numbers: checkNumbers(ctx) });
         writePersonCondition(ctx, domain, payload.id, prev, cond);
+        stepPerson(ctx, domain, payload.id, 'strain', effects.strainSteps);
+        stepPerson(ctx, domain, payload.id, 'wounds', effects.badWoundSteps);
         return { summary: '', narrate: false, data: { v2: { key: `people.strain:${payload.check}`, result: { strain: cond.strain, wounds: cond.wounds, edge: effects.edge } } } };
     };
 }

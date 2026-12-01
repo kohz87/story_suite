@@ -10,7 +10,7 @@ import { RANK_NAMES } from './numbers-read.js';
 import { isRecord } from './is-record.js';
 import { strainPart, tryEffects } from '../skills/condition-try.js';
 
-const NONE = Object.freeze({ parts: Object.freeze([]), practise: () => {} });
+const NONE = Object.freeze({ on: false, parts: Object.freeze([]), practise: () => {} });
 
 /** The bonus parts of a skill row: the rank's and the gear's, a zero one left out. */
 function partsOf(row, rarity, numbers) {
@@ -23,11 +23,11 @@ function partsOf(row, rarity, numbers) {
 }
 
 /**
- * → { parts, practise({ check, band, dc }) } for `skill` as rolled by `roller`: { reader: true } for the reader, { person: { key, name } } for a
+ * → { on, parts, practise({ check, band, dc }) } for `skill` (`enabled`: skill-standing.js says whether this check gets a skill part) as rolled by `roller`: { reader: true } for the reader, { person: { key, name } } for a
  * person NPC State knows (`key`: the dossier's id), or neither (a standalone actor who is not the reader: no skill).
  */
-export function skillUse(ctx, { skill, tried = '', roller, numbers }) {
-    if (typeof ctx.feature !== 'function' || ctx.feature('skills.enabled') !== true) return NONE;
+export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers }) {
+    if (enabled !== true) return NONE;
     const person = roller.person ?? null;
     if (!person && !roller.reader) return NONE;
     const found = person ? ask(ctx, 'people.skill', { id: person.key, name: skill }) : ask(ctx, 'skills.skill', { name: skill });
@@ -36,6 +36,7 @@ export function skillUse(ctx, { skill, tried = '', roller, numbers }) {
     const gear = ask(ctx, 'inventory.tryGear', { owner: person?.key ?? 'party', words: [row.name, tried] }).value;
     const strained = row.cost && row.cost !== 'free';
     return {
+        on: true,
         parts: [...partsOf(row, gear?.made === true ? gear.rarity : null, numbers), ...(strained ? spentParts(ctx, person, row.cost, numbers) : [])],
         practise: ({ check, band, dc }) => {
             if (person) ctx.call('people.practice', { id: person.key, skill: row.name, check, band, dc });

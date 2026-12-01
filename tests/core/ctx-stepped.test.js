@@ -1,0 +1,42 @@
+// ctx.stepped's mark (core/commands/ctx-stepped.js): the owner, the path, the bounds, and one step per count per command.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { markStepped } from '../../core/commands/ctx-stepped.js';
+
+const registry = { domainOwner: domain => (domain === 'skills' ? 'skills' : 'other') };
+const fresh = () => ({ absolute: new Set(), anchored: new Map(), stepped: new Map() });
+const code = fn => { try { fn(); return null; } catch (error) { return error.code; } };
+
+test('a step is marked on the count, with its bounds, under the domain path', () => {
+    const tx = fresh();
+    markStepped(tx, { registry, moduleId: 'skills', domain: 'skills', path: '/condition/wounds', by: -5, bounds: { min: 0, max: 5 } });
+    assert.deepEqual([...tx.stepped], [['/domains/skills/condition/wounds', { by: -5, min: 0, max: 5 }]]);
+});
+
+test('missing bounds are none, and only the owner may step a count', () => {
+    const tx = fresh();
+    markStepped(tx, { registry, moduleId: 'skills', domain: 'skills', path: '/x', by: 1 });
+    assert.deepEqual(tx.stepped.get('/domains/skills/x'), { by: 1, min: null, max: null });
+    assert.equal(code(() => markStepped(fresh(), { registry, moduleId: 'people', domain: 'skills', path: '/x', by: 1 })), 'NOT_OWNER');
+});
+
+test('bad input is refused: a path, a step that is not whole, bounds that are not whole or cross', () => {
+    const base = { registry, moduleId: 'skills', domain: 'skills' };
+    assert.equal(code(() => markStepped(fresh(), { ...base, path: 'wounds', by: 1 })), 'INVALID');
+    assert.equal(code(() => markStepped(fresh(), { ...base, path: '/x', by: 0.5 })), 'INVALID');
+    assert.equal(code(() => markStepped(fresh(), { ...base, path: '/x', by: 1, bounds: { min: 2, max: 1 } })), 'INVALID');
+    assert.equal(code(() => markStepped(fresh(), { ...base, path: '/x', by: 1, bounds: { max: 'five' } })), 'INVALID');
+});
+
+test('a count already set or anchored, or already stepped by this command, is refused', () => {
+    const base = { registry, moduleId: 'skills', domain: 'skills', path: '/x', by: 1 };
+    const set = fresh();
+    set.absolute.add('/domains/skills/x');
+    assert.equal(code(() => markStepped(set, base)), 'CONFLICT');
+    const anchored = fresh();
+    anchored.anchored.set('/domains/skills/x', { period: 1, roll: 'same' });
+    assert.equal(code(() => markStepped(anchored, base)), 'CONFLICT');
+    const twice = fresh();
+    markStepped(twice, base);
+    assert.equal(code(() => markStepped(twice, base)), 'CONFLICT');
+});

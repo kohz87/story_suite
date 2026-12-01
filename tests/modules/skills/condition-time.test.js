@@ -70,3 +70,21 @@ test('with Skills off the settle runs and nothing heals', async t => {
     assert.deepEqual(host.turn.problems().filter(problem => !problem.quiet), []);
     live('skills off');
 });
+
+test('a time heal that came after a full heal still takes a step once that heal is deleted, for the reader and a companion', async t => {
+    const { host, live } = await begin(t);
+    const head = await host.sdk.timeline.head({});
+    const stored = await host.sdk.command('people.write', { v: 1, source: { sid: head.source.sid, swipeKey: head.source.swipeKey }, view: { v: 1, order: ['npc_sai'], npcs: { npc_sai: { id: 'npc_sai', name: 'Sai' } } } }, { cause: 'ui' });
+    assert.equal(stored.ok, true, stored.message);
+    const theirs = () => host.sdk.query('people.condition', { id: 'npc_sai' }).wounds.stage;
+    await host.send('Fight.', reply('Blows.', '~ hit you | steps: 2', '~ hit Sai | steps: 2'));
+    await host.send('Rest.', reply('Mending.', '~ heal you | steps: 2', '~ heal Sai | steps: 2'));
+    const mend = host.ctx.chat.length - 1;
+    await host.send('Walk.', reply('Days pass.', '~ time +3 days'));
+    await host.send('Look.', 'Quiet.');
+    assert.deepEqual([wounds(host), theirs()], [0, 0]);
+    await host.st.deleteMessage(mend);
+    await host.st.deleteMessage(mend);
+    assert.deepEqual([wounds(host), theirs()], [1, 1]);
+    live('delete the heal before a time heal');
+});

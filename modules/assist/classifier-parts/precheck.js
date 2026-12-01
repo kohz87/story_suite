@@ -19,7 +19,7 @@ export function precheck(ctx, payload = {}) {
     const key = String(payload?.key ?? '');
     if (!KEY.test(key)) ctx.fail('INVALID', 'A pre-rolled check needs the key of the message it was made for.');
     const line = checkLine(payload?.line);
-    if (!line) ctx.fail('INVALID', 'A pre-rolled check needs one check line with a skill and a difficulty.');
+    if (!line) ctx.fail('INVALID', 'A pre-rolled check needs one check line with a skill.');
     if (!ctx.claim(claimKey(key))) ctx.fail('CLAIMED', 'This message has already been turned into a check.');
     const made = ctx.call(`capture.${CHECK_KIND}`, { ...line, index: 0, word: CHECK_KIND }) ?? {};
     const result = made.data?.v2?.result ?? made.data ?? {};
@@ -31,7 +31,7 @@ export function precheck(ctx, payload = {}) {
         data: {
             key,
             skill: line.name,
-            dc: line.labels.dc,
+            dc: line.labels.dc ?? null,
             check: typeof result.check === 'string' ? result.check : null,
             rolled: band !== null,
             band,
