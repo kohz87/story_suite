@@ -54,4 +54,3 @@ test('the witness holds the geared stats for a marked fight only', async t => {
     assert.notEqual(hashJson(fightKind.witness(host.head(), marked, [])), bare[0], 'worn: another fight');
     assert.equal(hashJson(fightKind.witness(host.head(), old, [])), bare[1], 'an old fight reads no gear stats');
 });
-
