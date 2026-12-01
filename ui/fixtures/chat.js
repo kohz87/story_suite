@@ -3,19 +3,17 @@ import { MOMENT } from './moment.js';
 import { rollsOf } from '../select/rolls.js';
 
 const ROLLS = [{ who: 'Astra', skill: 'Archery', difficulty: 'hard (14)', die: 13, parts: [{ label: 'rank', amount: 3 }, { label: 'fine bow', amount: 1 }], total: 17, band: 'success', note: 'practice +3 · Archery 65 / 100' }];
-const CHATTER = [{ name: 'Torka', text: 'Two gold out of the box before noon. Rorke will ask.' }, { name: 'Brann', text: 'She has the letter. Good.' }];
 
 /** The chat view-model for fixture `opts` (empty, fightOpen, rpg, notApplied), from the shared moment's here list and change lines. */
 export function buildChat(opts, hereList, changes) {
   const scene = opts.fightOpen ? MOMENT.fightScene : MOMENT.scene;
   const notAppliedCount = changes.filter(c => !c.applied).length;
-  const here = hereList.map(p => ({ personId: p.personId, name: p.name, portrait: p.portrait, meters: { ...p.meters } }));
+  const here = hereList.map(p => ({ personId: p.personId, name: p.name, portrait: p.portrait }));
   const lines = changes.map(c => ({ glyph: c.glyph, line: c.line, detail: c.detail, applied: c.applied, assist: false }));
   const older = {
     index: 1,
     rolls: rollsOf([{ who: 'Astra', skill: 'Persuade', difficulty: 'fair (10)', die: 12, parts: [], total: 12, band: 'success' }]),
     changes: MOMENT.priorReplyMenu.lines.map(l => ({ ...l })),
-    chatter: CHATTER.slice(0, 1),
     here: here.slice(0, 2),
     choices: [],
   };
@@ -23,7 +21,6 @@ export function buildChat(opts, hereList, changes) {
     index: 3,
     rolls: opts.empty ? [] : rollsOf(ROLLS),
     changes: lines,
-    chatter: opts.empty ? [] : CHATTER.map(row => ({ ...row })),
     here,
     choices: opts.empty ? [] : [...(opts.fightOpen ? MOMENT.fightChoices : MOMENT.choices)],
     closed: {

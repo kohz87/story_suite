@@ -1,4 +1,4 @@
-// Builds each story reply's view-model from Story Block's state at that reply (sdk query `{ asOf }`): its rolls, changes, who was here, chatter
+// Builds each story reply's view-model from Story Block's state at that reply (sdk query `{ asOf }`): its rolls, changes, who was here
 // and choices, and the newest reply's closed card. Replay == live: the state at a reply is the store's own.
 
 import { newestTopOf } from './newest-top.js';
@@ -9,7 +9,6 @@ import { isCarrier, readRecord } from '../../core/persist.js';
 import { prefixKeys } from './reply-keys.js';
 
 const STATE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'party.pc', 'party.actors', 'inventory.currency', 'inventory.wallet', 'people.list', 'scene.present'];
-const METERS = ['trust', 'affection', 'desire', 'tension'];
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const list = value => (Array.isArray(value) ? value : []);
 
@@ -40,7 +39,6 @@ function hereOf(answers) {
     personId: text(row.id) || text(row.name),
     name: text(row.name),
     portrait: text(row.portrait) || null,
-    meters: Object.fromEntries(METERS.map(key => [key, Number.isFinite(row.meters?.[key]) ? row.meters[key] : 0])),
   }));
 }
 
@@ -84,10 +82,10 @@ function stateCard(read, cache, key, index, persona) {
 }
 
 /**
- * The cards of replies `indexes` (default: every reply of `chat` that gets one) → [{ index, rolls, changes, here, chatter, choices, closed? }] in chat
+ * The cards of replies `indexes` (default: every reply of `chat` that gets one) → [{ index, rolls, changes, here, choices, closed? }] in chat
  * order; only the newest story reply has `closed` (newestTopOf's shape). `read(name, args)` asks the sdk (a gap is null); `persona` is the reader's
  * name and `portrait` their picture on the newest reply's card; `cache` (a Map, kept by the caller) keeps each card's state part by its prefix key and
- * `env` (the switches and settings it was read with). A greeting card is kept only when it has something (rolls, changes, chatter or choices).
+ * `env` (the switches and settings it was read with). A greeting card is kept only when it has something (rolls, changes or choices).
  */
 export function selectReplyLog(read, { chat = [], indexes = null, persona = '', portrait = null, cache = null, env = '' } = {}) {
   const list0 = Array.isArray(chat) ? chat : [];
@@ -95,17 +93,16 @@ export function selectReplyLog(read, { chat = [], indexes = null, persona = '', 
   const all = replyIndexes(list0);
   const own = all.filter(index => wanted.has(index));
   if (!own.length) return [];
-  const chatter = new Map(list(read('chatter.replies', {})).filter(item => Number.isInteger(item?.index)).map(item => [item.index, list(item.lines).filter(row => text(row?.name) && text(row?.text)).map(row => ({ name: text(row.name), text: text(row.text) }))]));
   const choices = new Map(list(read('choices.replies', {})).filter(item => Number.isInteger(item?.index)).map(item => [item.index, list(item.choices).map(text).filter(Boolean)]));
   const firstUser = list0.findIndex(message => message?.is_user);
   const keys = prefixKeys(list0).map(key => `${env}|${persona}|${key}`);
   const out = [];
   for (const index of own) {
     const { closed, ...base } = stateCard(read, cache, keys[index], index, persona);
-    const card = { ...base, chatter: chatter.get(index) ?? [], choices: choices.get(index) ?? [] };
+    const card = { ...base, choices: choices.get(index) ?? [] };
     if (index === all.at(-1)) card.closed = { ...closed, you: { ...closed.you, portrait: portrait ?? closed.you.portrait } };
     const greeting = (firstUser < 0 || index < firstUser) && index !== all.at(-1);
-    if (greeting && !card.rolls.length && !card.changes.length && !card.chatter.length && !card.choices.length) continue;
+    if (greeting && !card.rolls.length && !card.changes.length && !card.choices.length) continue;
     out.push(card);
   }
   return out;

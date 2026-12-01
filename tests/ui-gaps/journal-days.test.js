@@ -1,11 +1,10 @@
-// Journal data (G9): a day's places, quests, fights and money, and a planned trip, reach the Journal; the Journal reads them from the day digest, so a swipe, rewind, reload and Re-read agree with live; without the digest or a trip the rows are as before.
+// Journal data (G9): a day's places, quests, fights and money, and a planned trip, reach the Journal selector; it reads them from the day digest, so a swipe, rewind, reload and Re-read agree with live; without the digest or a trip the rows are as before.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../testkit/index.js';
 import { createModule } from '../../modules/director/module.js';
 import { withD1 } from '../helpers/director/d1.js';
 import { createSbPort } from '../../ui/port/sb-port.js';
-import { buildSelectors } from '../../ui/select/build.js';
 import { selectJournal } from '../../ui/select/journal.js';
 import { JOURNAL_SHAPE } from '../../ui/contract/journal.js';
 import { checkShape } from '../../ui/contract/shapes.js';
@@ -27,7 +26,8 @@ async function told(t, lists = TOLD) {
   for (const [i, lines] of lists.entries()) await host.send(`Go ${i}.`, said(`Reply ${i}.`, lines));
   return host;
 }
-const journalOf = host => createSbPort({ sdk: host.sdk, selectors: buildSelectors(() => host.ctx, host.sdk) }).view('journal');
+// (the whole selector, as the game screen's calendar reads it: the Journal tab's own view leaves the days out)
+const journalOf = host => createSbPort({ sdk: host.sdk, selectors: { calendar: read => selectJournal(read) } }).view('calendar');
 const daysOf = host => journalOf(host).days.map(d => ({ date: d.date, places: d.places, money: d.money, fights: d.fights, quests: d.quests }));
 
 test('a day\'s places and money reach the Journal in the currency\'s words, and the shape holds', async t => {

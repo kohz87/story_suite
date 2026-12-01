@@ -20,15 +20,15 @@ test('reads theme, variant, width and tab from the query', () => {
   assert.equal(h.suite().tabHost.current(), 'bag');
 });
 
-test('?events=1 turns World events on: the World tab draws Conditions here and the settings page has the World events rows', () => {
+test('?events=1 turns World events on: the World tab draws Here and now and the settings page has the World events rows', () => {
   const { h, frame } = setup('?events=1&tab=world');
   assert.equal(h.state.events, true);
   assert.deepEqual(h.port.view('world').conditions.rows.map(c => c.name), ['unrest', 'grain-dear']);
-  assert.ok(frame.querySelector('[data-card="conditions"]'));
+  assert.ok(frame.querySelector('.world-now'));
   assert.deepEqual(h.port.view('settings').sections.find(s => s.id === 'world').rows.slice(-3).map(r => r.key), ['world.worldEvents', 'world.tempo', 'world.directorCalls']);
   const off = setup('?tab=world');
   assert.equal('conditions' in off.h.port.view('world'), false);
-  assert.equal(off.frame.querySelector('[data-card="conditions"]'), null);
+  assert.equal(off.frame.querySelector('.world-now'), null);
 });
 
 test('falls back on unknown query values', () => {

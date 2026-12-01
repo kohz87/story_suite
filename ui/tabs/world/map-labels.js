@@ -8,7 +8,7 @@ const REGION_PX = 15;
 
 /** Returns the sizes of one place's dot and label in map units at u map units per px: radius r, font size fs. */
 export function labelGeom(p, u) {
-  return { r: (isBig(p) ? 16 : 15) * u, fs: 13 * u * (isBig(p) ? 1.1 : 1) };
+  return { r: (p.here ? 6 : isBig(p) ? 5 : 4) * u, fs: 13 * u * (isBig(p) ? 1.1 : 1) };
 }
 
 /**

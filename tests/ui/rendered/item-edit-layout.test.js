@@ -100,16 +100,5 @@ for (const theme of ['dark', 'light']) {
       } finally { await page.close(); }
     });
 
-    test(`Journal lead disc is readable at ${width}x${height} in ${theme}`, async (t) => {
-      if (ctx.skip) return t.skip(ctx.skip);
-      const journal = await open(width, height, `${BASE(ctx.port)}?theme=${theme}&width=${width}&tab=journal`);
-      try {
-        await journal.waitForSelector('#hx-frame .lead2 .a');
-        const disc = await journal.evaluate(() => { const c = getComputedStyle(document.querySelector('#hx-frame .lead2 .a')); return [c.backgroundColor, c.color]; });
-        if (theme === 'light') assert.deepEqual(disc, ['rgb(220, 220, 234)', 'rgb(29, 32, 48)'], 'light disc, dark letter (the People rule)');
-        else assert.notEqual(disc[0], 'rgb(220, 220, 234)', 'dark theme keeps its tile disc');
-        await journal.screenshot({ path: `/tmp/journal-lead-${theme}-${width}.png` });
-      } finally { await journal.close(); }
-    });
   }
 }

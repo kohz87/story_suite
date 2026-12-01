@@ -12,6 +12,8 @@ const STAGE_MOVE = { who: T.STRING, meter: T.STRING, from: T.STRING, to: T.STRIN
 
 export const JOURNAL_SHAPE = {
   rpg: T.BOOLEAN,
+  // The world's news the reader has heard (WORLD_SHAPE.news), for the Journal's News block.
+  news: { $optional: [{ id: T.STRING, title: T.STRING, state: T.STRING }] },
   quests: [
     {
       id: T.STRING,
@@ -30,7 +32,7 @@ export const JOURNAL_SHAPE = {
     },
   ],
   focusId: { $nullable: T.STRING },
-  leads: [{ title: T.STRING, from: T.STRING, summary: { $optional: T.STRING }, where: T.STRING, lapses: T.STRING }],
+  leads: [{ title: T.STRING, from: T.STRING, summary: { $optional: T.STRING }, where: T.STRING, lapses: T.STRING, reward: { $optional: T.STRING } }],
   closed: [
     {
       title: T.STRING,

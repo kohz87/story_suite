@@ -45,7 +45,7 @@ newest.closed.faces = ['torka', 'brann', 'rika'].map(name => ({ personId: name, 
 newest.here = newest.here.map(person => ({ ...person, portrait: picture(person.portrait) || null }));
 newest.closed.place = 'Bluewatch Village · Guild Office, by the notice board';
 newest.closed.tags = [{ tone: 'amber', text: 'tired' }, { tone: 'red', text: 'hound bite' }, { tone: 'blue', text: 'bandaged hound bite on the left forearm, rat bites on both shins' }];
-if (v === 'empty') { chat.replies = [{ index: 3, rolls: [], changes: [], chatter: [], here: [], choices: [], closed: { date: '', time: '6:00 am', place: '', weather: null, faces: [], you: { name: 'Astra', portrait: null, rank: null }, purse: null, tags: [] } }]; chat.head.actions = { fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false }; }
+if (v === 'empty') { chat.replies = [{ index: 3, rolls: [], changes: [], here: [], choices: [], closed: { date: '', time: '6:00 am', place: '', weather: null, faces: [], you: { name: 'Astra', portrait: null, rank: null }, purse: null, tags: [] } }]; chat.head.actions = { fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false }; }
 if (v === 'loot' || v === 'fight') chat.head.actions.loot = [{ sid: 'shot-1', where: 'in the spilled barley', taken: false, items: [{ at: 0, label: 'rat tails ×12' }, { at: 1, label: 'torn grain sack' }, { at: 2, label: 'a brass ring' }] }];
 if (v === 'badge') chat.head.actions = { ...chat.head.actions, unrecorded: true, joins: ['Mara'], offers: 1 };
 // (the folds as a reader keeps them: every section open with &folds=open)

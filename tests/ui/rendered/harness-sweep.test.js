@@ -11,7 +11,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const THEMES = ['dark', 'light', 'follow'];
 const FIXED = [[360, 740], [390, 844], [820, 1180]];
 // (people, calendar, story and pulse are the game screen's pages)
-const TABS = ['party', 'bag', 'world', 'journal', 'people', 'calendar', 'story', 'pulse'];
+const TABS = ['party', 'bag', 'here', 'world', 'journal', 'people', 'calendar', 'story', 'pulse'];
 const MIN_FONT = 12;
 
 function serve() {
@@ -126,13 +126,13 @@ for (const theme of THEMES) {
   }
 }
 
-test('the 5-tab bar fits at 360 px and the fight tab shows with 48 px taps', async (t) => {
+test('the 6-tab bar fits at 360 px and the fight tab shows with 48 px taps', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
   const { page } = await open(360, 740, 'variant=fightOpen&width=360&tab=fight');
   try {
     await settle(page);
     const count = await page.evaluate(() => document.querySelectorAll('#hx-frame .su-bar-btn').length);
-    assert.equal(count, 5);
+    assert.equal(count, 6);
     const problems = await page.evaluate(audit, { minTap: 44, fightTap: 48 });
     assert.deepEqual(problems, []);
     const fitsBar = await page.evaluate(() => { const b = document.querySelector('#hx-frame .su-bar'); return b.scrollWidth <= b.clientWidth + 1; });

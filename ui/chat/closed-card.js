@@ -14,14 +14,22 @@ function portrait(name, url, cls) {
   return el;
 }
 
-function faceRow(faces, where) {
+// The faces of the people here; a tap on one opens Here on that person (it does not also count as a tap on the card).
+function faceRow(faces, where, onFace) {
   if (!faces.length) return null;
   const shown = faces.slice(0, FACES_MAX);
   const more = faces.length - shown.length;
   return h(
     'span',
-    { class: ['cc-faces', where], role: 'img', 'aria-label': `Here: ${faces.map(face => face.name).join(', ')}`, title: faces.map(face => face.name).join(', ') },
-    shown.map(face => portrait(face.name, face.portrait, 'ph')),
+    { class: ['cc-faces', where], role: 'group', 'aria-label': `Here: ${faces.map(face => face.name).join(', ')}` },
+    shown.map(face => h(
+      'button',
+      {
+        type: 'button', class: 'cc-face', title: face.name, 'aria-label': `Show ${face.name} in Here`, dataset: { face: face.personId },
+        onClick: event => { event.stopPropagation?.(); onFace(face.personId); },
+      },
+      portrait(face.name, face.portrait, 'ph'),
+    )),
     more > 0 ? h('span', { class: 'cc-more' }, `+${more}`) : null,
   );
 }
@@ -35,10 +43,11 @@ function gridIcon() {
 const kv = (label, value, cls) => (value ? h('span', { class: 'cc-kv' }, h('small', label), h('b', { class: cls, title: value }, value)) : null);
 
 /**
- * `top` is newestTopOf's view-model; `open` whether the tab row is open; `{ onOpenSuite(), onTap() }` the game-screen button and a tap on the card.
+ * `top` is newestTopOf's view-model; `open` whether the tab row is open; `{ onOpenSuite(), onTap(), onFace(personId) }` the game-screen button, a tap
+ * on the card and a tap on a face.
  * → the card element.
  */
-export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onTap = () => {} } = {}) {
+export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onTap = () => {}, onFace = () => {} } = {}) {
   const when = [top.date, top.time].filter(Boolean).join(' · ');
   const you = top.you ?? {};
   const faces = Array.isArray(top.faces) ? top.faces : [];
@@ -57,7 +66,7 @@ export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onT
     {
       class: 'ccard', dataset: { closed: '1' }, tabindex: '0', 'aria-label': 'Your status. Enter opens your tabs', 'aria-expanded': String(open === true),
       onClick: () => onTap(),
-      // (only the card's own key: Enter on the game-screen button inside it is the button's)
+      // (only the card's own key: Enter on a button inside it is that button's)
       onKeydown: event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault?.(); onTap(); } },
     },
     art,
@@ -69,7 +78,7 @@ export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onT
         { class: 'cc-meta' },
         when ? h('span', { class: 'cc-when' }, when) : null,
         top.place ? h('span', { class: 'cc-place', title: top.place }, top.place) : null,
-        faceRow(faces, 'top'),
+        faceRow(faces, 'top', onFace),
         launch,
       ),
       h(
@@ -77,7 +86,7 @@ export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onT
         { class: 'cc-mid' },
         portrait(you.name, you.portrait, 'cc-pic'),
         h('div', { class: 'cc-you' }, h('b', { class: 'cc-name' }, you.name || ''), you.rank ? h('span', { class: 'cc-rank' }, you.rank) : null),
-        h('div', { class: 'cc-side' }, kv('Purse', top.purse, 'cc-purse'), kv('Weather', top.weather, 'cc-wx'), faceRow(faces, 'low')),
+        h('div', { class: 'cc-side' }, kv('Purse', top.purse, 'cc-purse'), kv('Weather', top.weather, 'cc-wx'), faceRow(faces, 'low', onFace)),
       ),
       tags.length ? h('div', { class: 'cc-tags' }, h('span', { class: 'cc-lbl' }, 'Condition'), tags.map(tag => h('span', { class: ['cc-tag', tag.tone], dataset: { tone: tag.tone } }, tag.text))) : null,
     ),

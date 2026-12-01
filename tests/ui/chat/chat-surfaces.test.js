@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../helpers/dom.js';
 import { latestReplyOf, drawnReplies, createChatSurfaces } from '../../../ui/chat/chat-surfaces.js';
 import { fixture } from '../../../ui/fixtures/index.js';
+import { createCardPanels } from '../../../ui/chat/card-panels.js';
 
 // SillyTavern's chat: one .mes per message (mesid its index), the reply column .mes_block inside.
 function chat(doc, kinds = ['reply', 'user', 'reply', 'user', 'reply']) {
@@ -93,18 +94,47 @@ test('a tab\'s panel is drawn again when what it shows changes', () => {
   assert.equal(cardIn(msgs[4]).querySelector('.tp').textContent, 'two');
 });
 
-test('without a suite port the Here tab shows the people and their thoughts', () => {
+// A suite port with two people here, as the Here selector answers.
+const herePort = () => ({
+  view: tab => (tab === 'here' ? { people: [{ personId: 'np_rorke', name: 'Rorke', thought: 'Rorke will ask.' }, { personId: 'np_pella', name: 'Pella', travelling: true }], arrived: [] } : tab === 'party' ? { members: [] } : null),
+  command: () => ({ ok: true }),
+});
+
+test('the card\'s Here tab is the suite\'s Here view: portrait cards, travelling first, and a tap opens the person', () => {
   const doc = installFakeDom();
   const { messages, msgs } = chat(doc);
   const opened = [];
-  createChatSurfaces({ messagesEl: messages, handlers: { onOpenPerson: (id, name) => opened.push(name) } }).refresh(vmOf());
+  const panels = createCardPanels({ port: herePort(), doc, onOpenPerson: id => opened.push(id) });
+  createChatSurfaces({ messagesEl: messages, panels }).refresh(vmOf());
   cardIn(msgs[4]).querySelector('.cc-you').click();
   if (!tabOn(cardIn(msgs[4])).includes('here')) cardIn(msgs[4]).querySelector('.tb[data-tab="here"]').click();
-  const panel = cardIn(msgs[4]).querySelector('.tp');
-  assert.ok(panel.querySelectorAll('.pc2').length > 0);
-  assert.match(panel.textContent, /Rorke will ask/u);
-  panel.querySelector('.pc2').click();
-  assert.equal(opened.length, 1);
+  const cards = cardIn(msgs[4]).querySelector('.tp').querySelectorAll('.here-card');
+  assert.deepEqual(cards.map(card => card.dataset.personId), ['np_pella', 'np_rorke']);
+  assert.match(cardIn(msgs[4]).querySelector('.tp').textContent, /Rorke will ask/u);
+  cards[1].click();
+  assert.deepEqual(opened, ['np_rorke']);
+});
+
+test('a tap on a face in the card\'s top row opens Here on that person, once for each tap', () => {
+  const doc = installFakeDom();
+  const { messages, msgs } = chat(doc);
+  const asked = [];
+  const panels = { sig: () => '', node: (tab, takeFace) => `${tab}:${takeFace?.() ?? '-'}` };
+  const surfaces = createChatSurfaces({ messagesEl: messages, panels });
+  const vm = vmOf();
+  vm.replies[1].closed.faces = [{ personId: 'np_pella', name: 'Pella', portrait: null }];
+  surfaces.refresh(vm);
+  const tap = () => { cardIn(msgs[4]).querySelector('.cc-face').click(); asked.push(cardIn(msgs[4]).querySelector('.tp').textContent); };
+  tap();
+  assert.deepEqual(tabOn(cardIn(msgs[4])), ['here']);
+  tap();
+  assert.deepEqual(asked, ['here:np_pella', 'here:np_pella']);
+  // a redraw for new data does not jump back to the face
+  const next = vmOf();
+  next.replies[1].closed.faces = [{ personId: 'np_pella', name: 'Pella', portrait: null }];
+  next.replies[1].choices = ['Wait'];
+  surfaces.refresh(next);
+  assert.equal(cardIn(msgs[4]).querySelector('.tp').textContent, 'here:-');
 });
 
 test('a fold is kept per user: a tap changes every reply\'s section and the store, and a new view opens the same way', () => {

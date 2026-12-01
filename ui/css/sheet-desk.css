@@ -200,9 +200,9 @@
     grid-column: 1 / -1;
   }
 
-  /* place: Kind · Region (its 2nd and 3rd fields); news: State · Place, faction: Area · Stance (the 3rd and 4th, after the long text) */
+  /* place: Kind · Region (its 2nd and 3rd fields); news: State · Place (the 3rd and 4th, after the long text) */
   .su-root .sh-ov:not(.wz) .qsheet.wsheet[data-edit="place"] > label.ef:nth-of-type(n + 2),
-  .su-root .sh-ov:not(.wz) .qsheet.wsheet:is([data-edit="news"], [data-edit="faction"]) > label.ef:nth-of-type(n + 3) {
+  .su-root .sh-ov:not(.wz) .qsheet.wsheet[data-edit="news"] > label.ef:nth-of-type(n + 3) {
     grid-column: auto;
   }
 

@@ -7,7 +7,7 @@ import { WORLD_SHAPE } from '../../../../ui/contract/world.js';
 import { mapCard, placeGlyph, fitBox, markSelected } from '../../../../ui/tabs/world/map.js';
 import { fitView, zoomLimits } from '../../../../ui/tabs/world/map-view.js';
 
-const make = (variant, state = { selected: null, center: null }, ctx = {}) => {
+const make = (variant, state = { selected: null }, ctx = {}) => {
   const opened = [];
   const card = mapCard(worldFor(variant), state, { openPlace: id => opened.push(id) }, ctx);
   return { card, opened, state };
@@ -53,13 +53,12 @@ test('map card draws every place, roads, tracks, the trip line and your marker',
   assert.equal(card.querySelectorAll('path.trip').length, 1);
   assert.equal(card.querySelectorAll('.you').length, 1);
   assert.equal(card.querySelectorAll('.pl.far').length, 5);
-  assert.equal(card.querySelectorAll('.news').length, 4);
+  assert.equal(card.querySelectorAll('.news').length, 0, 'news lives in the Journal');
+  assert.equal(card.querySelectorAll('.pl svg').length, 0, 'plain dots, no glyphs');
+  assert.equal(card.querySelectorAll('.pl.at').length, 1);
+  assert.ok(card.querySelectorAll('.pl.ontrip').length >= 1);
   assert.ok(card.querySelectorAll('.rgn').length >= 1, 'region names that fit are drawn');
-  assert.equal(card.querySelector('[data-trip="summary"]') !== null, true);
-  assert.equal(card.querySelector('[data-card="trip"]') !== null, true);
   assert.equal(card.querySelector('[data-pl="bluewatch"]').getAttribute('aria-label'), 'Bluewatch');
-  card.querySelector('[data-fit]').click();
-  assert.deepEqual(card.querySelectorAll('.rgn').map(t => t.textContent), ['AUVOTH VALE', 'THE SALT COAST', 'the Grey Sound']);
 });
 
 test('tapping or pressing Enter on a place opens it; other keys do not', () => {
@@ -81,82 +80,38 @@ test('the map opens centred on where you are, never wider than a fit of every pl
   }
 });
 
-test('empty world gives no map card; no trip hides the summary and trip card', () => {
+test('empty world gives no map; no trip draws no line, and setTrip draws and takes away one', () => {
   installFakeDom();
   assert.equal(make('empty').card, null);
   assert.equal(mapCard({}, {}, {}), null);
-  const noTrip = { ...worldFor(), trip: null };
-  const card = mapCard(noTrip, { selected: null }, { openPlace() {} });
-  assert.equal(card.querySelector('[data-card="trip"]'), null);
-  assert.equal(card.querySelector('[data-trip="summary"]'), null);
+  const card = mapCard({ ...worldFor(), trip: null }, { selected: null }, { openPlace() {} });
+  assert.equal(card.querySelectorAll('path.trip').length, 0);
+  card.setTrip(['bluewatch', 'oldweir']);
+  assert.equal(card.querySelectorAll('path.trip').length, 1);
+  card.setTrip([]);
   assert.equal(card.querySelectorAll('path.trip').length, 0);
 });
 
-test('zoom, fit, centre on you and region change the view box', () => {
+test('zoom in and out change the view box within the limits, and reset brings the opening view back', () => {
   installFakeDom();
   const { card } = make('default', undefined, { width: 820 });
   const start = viewBox(card);
-  card.querySelector('[data-z="1"]').click();
-  const zin = viewBox(card);
-  assert.ok(zin[2] < start[2]);
-  card.querySelector('[data-z="-1"]').click();
-  card.querySelector('[data-z="-1"]').click();
-  assert.ok(viewBox(card)[2] > start[2]);
-  card.querySelector('[data-me]').click();
-  const me = viewBox(card);
-  assert.equal(Math.round(me[0] + me[2] / 2), 600);
-  card.querySelector('[data-fit]').click();
-  const fit = viewBox(card);
-  for (const p of worldFor('default').places) assert.ok(p.x > fit[0] && p.x < fit[0] + fit[2] && p.y > fit[1] && p.y < fit[1] + fit[3], `${p.id} in the fit`);
-  const sel = card.querySelector('select');
-  sel.value = 'Harrow Coast';
-  sel.dispatch('change');
+  card.zoom(1);
   assert.ok(viewBox(card)[2] < start[2]);
-  assert.equal(sel.querySelectorAll('option').length, 4);
+  card.reset();
+  assert.deepEqual(viewBox(card), start);
+  const limits = zoomLimits(worldFor('default').places);
+  for (let i = 0; i < 30; i += 1) card.zoom(1);
+  assert.equal(viewBox(card)[2], limits.min);
+  for (let i = 0; i < 60; i += 1) card.zoom(-1);
+  assert.equal(viewBox(card)[2], limits.max);
 });
 
-test('zoom is clamped; centre on you is disabled when you are on no place', () => {
+test('with no place of yours there is no marker', () => {
   installFakeDom();
-  const { card } = make('default');
-  const limits = zoomLimits(worldFor('default').places);
-  for (let i = 0; i < 30; i += 1) card.querySelector('[data-z="1"]').click();
-  assert.equal(viewBox(card)[2], limits.min);
-  for (let i = 0; i < 60; i += 1) card.querySelector('[data-z="-1"]').click();
-  assert.equal(viewBox(card)[2], limits.max);
   const world = worldFor();
   world.places = world.places.map(p => ({ ...p, here: false }));
-  const lost = mapCard(world, {}, { openPlace() {} });
-  assert.equal(lost.querySelector('[data-me]').hasAttribute('disabled'), true);
-  assert.equal(lost.querySelectorAll('.you').length, 0);
-});
-
-test('find selects and centres the first matching place; no match changes nothing', () => {
-  installFakeDom();
-  const { card, state } = make('default');
-  const input = card.querySelector('.psrch');
-  const before = viewBox(card).join();
-  input.value = 'zzz';
-  input.dispatch('input');
-  assert.equal(viewBox(card).join(), before);
-  input.value = 'wolf';
-  input.dispatch('input');
-  assert.equal(state.selected, 'wolfmere');
-  assert.ok(card.querySelector('[data-pl="wolfmere"]').classList.contains('sel'));
-  const vb = viewBox(card);
-  assert.equal(Math.round(vb[0] + vb[2] / 2), 170);
-});
-
-test('tidy toggles label hiding; state.center centres once on that place', () => {
-  installFakeDom();
-  const { card, state } = make('default', { selected: null, center: 'auvoth' });
-  const box = card.querySelector('.mapbox');
-  card.querySelector('[data-tidy]').click();
-  assert.ok(box.classList.contains('tidy'));
-  card.querySelector('[data-tidy]').click();
-  assert.equal(box.classList.contains('tidy'), false);
-  assert.equal(state.center, null);
-  const vb = viewBox(card);
-  assert.equal(Math.round(vb[0] + vb[2] / 2), 300);
+  assert.equal(mapCard(world, {}, { openPlace() {} }).querySelectorAll('.you').length, 0);
 });
 
 test('dragging pans the view and a drag that starts on a place does not', () => {
@@ -204,5 +159,5 @@ test('the fight-open map shows the bridge as where you are', () => {
   installFakeDom();
   const { card } = make('fightOpen');
   assert.ok(card.querySelector('[data-pl="auvoth-bridge"]'));
-  assert.equal(card.querySelector('[data-trip="summary"] b').textContent, 'Trip to Auvoth · on the road');
+  assert.equal(card.querySelectorAll('path.trip').length, 1);
 });

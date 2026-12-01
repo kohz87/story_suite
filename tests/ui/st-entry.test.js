@@ -5,7 +5,7 @@ import { installFakeDom } from './helpers/dom.js';
 import { startView } from '../../ui/entry/start.js';
 import { buildSelectors } from '../../ui/select/build.js';
 
-const TABS = ['card', 'now', 'chat', 'party', 'bag', 'people', 'dossier', 'world', 'journal', 'story', 'scene', 'fight', 'flags', 'game', 'settings'];
+const TABS = ['card', 'now', 'chat', 'party', 'bag', 'people', 'dossier', 'world', 'here', 'journal', 'story', 'scene', 'fight', 'flags', 'game', 'settings'];
 
 function page() {
   const doc = installFakeDom();
@@ -82,7 +82,7 @@ test('the view mounts: styles, the "Story Suite" menu entry, no body class, no o
   assert.equal(api.isOn(), true);
   assert.ok(doc.querySelector('.su-root'));
   assert.equal(doc.querySelector('#story-suite-ui-menu').textContent, 'Story Suite');
-  assert.equal(doc.head.querySelectorAll('link').length, 29, 'one stylesheet per area (the reply card and its folds are two), loot.css, prompts.css, game-screen.css (the Setup pages), game.css and game-pages.css (the game screen), the desktop sheet frame (sheet-desk.css), gear-stats.css, the dossier sheet (dossier-sheet.css, dossier-story.css) and the dossier library and map (dossier-map.css) included');
+  assert.equal(doc.head.querySelectorAll('link').length, 32, 'one stylesheet per area (the reply card and its folds are two; here.css, fold.css and world-view.css among them), loot.css, prompts.css, game-screen.css (the Setup pages), game.css and game-pages.css (the game screen), the desktop sheet frame (sheet-desk.css), gear-stats.css, the dossier sheet (dossier-sheet.css, dossier-story.css) and the dossier library and map (dossier-map.css) included');
   assert.equal(doc.body.classList.contains('ss-ui-next'), false, 'no class: there is no old furniture to hide');
   assert.equal(doc.querySelector('#story-suite-old-view'), null);
   assert.equal(/preview|old view/i.test(doc.body.textContent), false);

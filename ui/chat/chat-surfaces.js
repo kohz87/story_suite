@@ -48,6 +48,9 @@ export function createChatSurfaces({ messagesEl, handlers = {}, prefs = null, pa
   const content = panels ?? createCardPanels({ onOpenPerson: (id, name) => on.onOpenPerson?.(id, name) });
   const drawn = new Map(); // index → { el, sig } (a block whose view did not change is left as it is: its tab keeps its scroll)
   let tabs = SHUT;         // the newest reply's tab row, until a new reply comes
+  let face = null;         // the person whose face was tapped, until Here has shown them
+  let faceTaps = 0;        // (so a second tap on the same face draws Here again)
+  const takeFace = () => { const id = face; face = null; return id; };
   let head = null;
   let cardsEl = null;
   let vm = null;
@@ -61,7 +64,7 @@ export function createChatSurfaces({ messagesEl, handlers = {}, prefs = null, pa
     const actions = vm?.head?.index === card.index ? vm.head.actions : null;
     const prefsNow = folds.read();
     const row = newest ? tabs : SHUT;
-    const sig = JSON.stringify([card, newest, actions, prefsNow, row, row.open && row.tab ? content.sig(row.tab, card) : null]);
+    const sig = JSON.stringify([card, newest, actions, prefsNow, row, row.open && row.tab ? content.sig(row.tab) : null]);
     const old = drawn.get(card.index);
     const box = boxOf(host);
     if (old && old.sig === sig && old.el.parentNode === box) return;
@@ -71,10 +74,10 @@ export function createChatSurfaces({ messagesEl, handlers = {}, prefs = null, pa
       closed: card.closed,
       // (a tap on the card opens the part this reply touched, until the reader picks a tab; a second tap shuts the row)
       tabs: { ...row, onOpen: open => setTabs({ open, tab: open ? row.tab ?? touchedTabOf(card.changes) : row.tab }), onTab: tab => setTabs({ open: true, tab }) },
-      tabPanel: tab => content.node(tab, card),
+      tabPanel: tab => content.node(tab, takeFace),
       folds: { prefs: prefsNow, onFold: next => { folds.write(next); for (const each of vm?.replies ?? []) drawCard(each); } },
       actions: actions ? replyBoxActions(actions, on) : null,
-      handlers: { onOpenSuite: () => on.onOpenSuite?.('now'), onChoice: text => on.onChoice?.(text), onEdit: index => on.onEdit?.(index), onReread: index => on.onRereadAt?.(index) },
+      handlers: { onFace: id => { face = id; faceTaps += 1; setTabs({ open: true, tab: 'here', faceTaps }); }, onOpenSuite: () => on.onOpenSuite?.('now'), onChoice: text => on.onChoice?.(text), onEdit: index => on.onEdit?.(index), onReread: index => on.onRereadAt?.(index) },
     });
     if (!el.children.length) { old?.el.remove(); drawn.delete(card.index); return; }
     const focus = old ? focusIn(old.el) : null;
@@ -100,7 +103,7 @@ export function createChatSurfaces({ messagesEl, handlers = {}, prefs = null, pa
       vm = next || null;
       // a new reply: its tab row rests shut
       const index = vm?.head?.index ?? null;
-      if (index !== head) { tabs = SHUT; head = index; }
+      if (index !== head) { tabs = SHUT; face = null; head = index; }
       const cards = Array.isArray(vm?.replies) ? vm.replies : [];
       const keep = new Set(cards.map(card => card.index));
       for (const [at, item] of [...drawn]) if (!keep.has(at)) { item.el.remove(); drawn.delete(at); }

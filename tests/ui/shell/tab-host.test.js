@@ -6,9 +6,9 @@ import { createTabHost, visibleTabs, tabLabel } from '../../../ui/shell/tab-host
 const ids = (host) => host.el.querySelectorAll('.su-tab').map((n) => n.getAttribute('data-tab'));
 
 test('visibleTabs applies the Party and Fight show rules', () => {
-  assert.deepEqual(visibleTabs(), ['party', 'bag', 'world', 'journal']);
-  assert.deepEqual(visibleTabs({ rpg: false }), ['bag', 'world', 'journal']);
-  assert.equal(visibleTabs({ rpg: true, fightOpen: true }).length, 5);
+  assert.deepEqual(visibleTabs(), ['party', 'bag', 'here', 'world', 'journal']);
+  assert.deepEqual(visibleTabs({ rpg: false }), ['bag', 'here', 'world', 'journal']);
+  assert.equal(visibleTabs({ rpg: true, fightOpen: true }).length, 6);
   assert.deepEqual(visibleTabs({ rpg: false, fightOpen: true }).slice(-1), ['fight']);
 });
 
@@ -27,7 +27,7 @@ test('renders strip and phone bar with labels, one current tab', () => {
   assert.equal(tabs[0].getAttribute('role'), 'tab');
   assert.equal(host.el.querySelector('.su-strip').getAttribute('role'), 'tablist');
   const bar = host.el.querySelectorAll('.su-bar-btn');
-  assert.equal(bar.length, 4);
+  assert.equal(bar.length, 5);
   assert.equal(bar[0].querySelector('.su-bar-label').textContent, 'Party');
   assert.equal(bar[0].getAttribute('aria-current'), 'true');
   assert.ok(tabs[0].querySelector('svg'));
@@ -58,7 +58,7 @@ test('select refuses a hidden tab', () => {
 test('setFlags adds Fight, and falls back to the first tab (Party) when the current tab disappears', () => {
   installFakeDom();
   const host = createTabHost();
-  assert.equal(host.setFlags({ fightOpen: true }).length, 5);
+  assert.equal(host.setFlags({ fightOpen: true }).length, 6);
   host.select('fight');
   assert.equal(host.current(), 'fight');
   host.setFlags({ fightOpen: false });

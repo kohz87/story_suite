@@ -13,30 +13,15 @@ function setup(variant = 'default', extra = {}) {
   const tab = worldTab(worldFor(variant), ctx);
   return { tab, went, edits, back };
 }
-const view = tab => tab.dataset.view;
-const pressed = tab => tab.querySelectorAll('.wseg button').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent);
 
-test('World opens on the Map with a Map / News switch', () => {
+test('World is the map over the Route, Nearby and no view switch', () => {
   installFakeDom();
   const { tab } = setup();
   assert.equal(tab.dataset.tab, 'world');
-  assert.equal(view(tab), 'map');
-  assert.deepEqual(tab.querySelectorAll('.wseg button').map(b => b.textContent), ['Map', 'News 6']);
-  assert.deepEqual(pressed(tab), ['Map']);
+  assert.equal(tab.querySelector('.seg.wseg'), null);
   assert.ok(tab.querySelector('[data-card="map"]'));
-  assert.equal(tab.querySelector('[data-card="news"]'), null);
-});
-
-test('the switch swaps the body and keeps one card at a time', () => {
-  installFakeDom();
-  const { tab } = setup();
-  tab.querySelector('.wseg [data-value="news"]').click();
-  assert.equal(view(tab), 'news');
-  assert.ok(tab.querySelector('[data-card="news"]'));
-  assert.equal(tab.querySelector('[data-card="map"]'), null);
-  assert.deepEqual(pressed(tab), ['News 6']);
-  tab.querySelector('.wseg [data-value="map"]').click();
-  assert.ok(tab.querySelector('[data-card="map"]'));
+  assert.deepEqual(tab.querySelectorAll('.su-fold').map(box => box.dataset.fold), ['route', 'nearby']);
+  assert.equal(tab.querySelector('.world-you').textContent, 'You are here · Bluewatch');
 });
 
 test('tapping a place opens its sheet, marks it selected, and closing clears both', () => {
@@ -73,35 +58,43 @@ test('the scrim closes the sheet; the sheet works without a back-stack', () => {
   assert.equal(tab.querySelector('[data-sheet="place"]'), null);
 });
 
-test('a place link in News jumps to the map, centres on that place and opens its sheet', () => {
-  installFakeDom();
-  const { tab } = setup();
-  tab.querySelector('.wseg [data-value="news"]').click();
-  tab.querySelector('[data-goto="wolfmere"]').click();
-  assert.equal(view(tab), 'map');
-  assert.equal(tab.querySelector('.wsheet .dn').textContent, 'Wolfmere Outpost');
-  assert.deepEqual(tab.querySelectorAll('.pl.sel').map(g => g.dataset.pl), ['wolfmere']);
-  const vb = tab.querySelector('svg.mp').getAttribute('viewBox').split(' ').map(Number);
-  assert.equal(Math.round(vb[0] + vb[2] / 2), 170);
-});
-
-test('switching the view closes an open sheet', () => {
-  installFakeDom();
-  const { tab, back } = setup();
-  tab.querySelector('[data-pl="auvoth"]').click();
-  tab.querySelector('.wseg [data-value="news"]').click();
-  assert.equal(tab.querySelector('[data-sheet="place"]'), null);
-  assert.equal(back.top(), null);
-});
-
-test('People links and Edit buttons go through ctx', () => {
+test('People links and Edit buttons go through ctx; a Nearby row opens its place sheet', () => {
   installFakeDom();
   const { tab, went, edits } = setup();
   tab.querySelector('[data-pl="bluewatch"]').click();
   tab.querySelector('.plink').click();
   assert.deepEqual(went, [['people', { personId: 'temiwa' }]]);
   tab.querySelector('.wsheet .ed').click();
-  assert.deepEqual(edits.map(e => [e.kind, e.id]), [['place', 'bluewatch']]);
+  assert.deepEqual(edits.map(e => [e.kind, e.id, e.current.name]), [['place', 'bluewatch', 'Bluewatch']]);
+  tab.querySelector('.world-nr[data-place="oldweir"]').click();
+  assert.equal(tab.querySelector('.wsheet .dn').textContent, 'Old Weir');
+});
+
+test('opening a place aims the Route box and the map line at it, from a read of the world view; the destination and travel type are kept for the next build', () => {
+  installFakeDom();
+  const asked = [];
+  const routeTo = to => ({ fromId: 'bluewatch', toId: to, from: 'Bluewatch', to: to === 'wolfmere' ? 'Wolfmere Outpost' : to, path: ['bluewatch', to], modes: { 'On foot': { time: '3 days', via: '' }, Horse: { time: '2 days', via: '' } } });
+  const port = { view: (tabId, args) => { asked.push([tabId, args]); return { route: routeTo(args.to) }; }, command: () => assert.fail('the World tab sends no command here') };
+  const tab = worldTab(worldFor(), { port });
+  tab.querySelector('[data-pl="wolfmere"]').click();
+  assert.deepEqual(asked, [['world', { to: 'wolfmere' }]]);
+  assert.equal(tab.querySelectorAll('.world-end')[1].querySelector('button, b').textContent, 'Wolfmere Outpost');
+  tab.querySelector('.world-travel [data-value="Horse"]').click();
+  assert.equal(tab.querySelector('.world-mid b').textContent, '2 days');
+  const again = worldTab(worldFor(), { port });
+  assert.equal(again.querySelectorAll('.world-end')[1].querySelector('button, b').textContent, 'Wolfmere Outpost');
+  assert.equal(again.querySelector('.world-mid b').textContent, '2 days');
+});
+
+test('the zoom buttons change the map view and reset brings the opening view back', () => {
+  installFakeDom();
+  const { tab } = setup();
+  const box = () => tab.querySelector('svg.mp').getAttribute('viewBox');
+  const start = box();
+  tab.querySelector('.world-zoom [aria-label="Zoom in"]').click();
+  assert.notEqual(box(), start);
+  tab.querySelector('.world-zoom [aria-label="Reset view"]').click();
+  assert.equal(box(), start);
 });
 
 test('Story-only chats hide danger words in the sheet', () => {
@@ -111,37 +104,20 @@ test('Story-only chats hide danger words in the sheet', () => {
   assert.equal(tab.querySelector('.wsheet .dz'), null);
 });
 
-test('ctx.view picks the first view; an unavailable view falls back to the first available one', () => {
-  installFakeDom();
-  assert.equal(view(worldTab(worldFor(), { view: 'news' })), 'news');
-  assert.equal(view(worldTab({ ...worldFor(), places: [] }, { view: 'map' })), 'news');
-});
-
-test('views with nothing in them are left out; one view gives no switch', () => {
-  installFakeDom();
-  const onlyNews = worldTab({ ...worldFor(), places: [] });
-  assert.equal(onlyNews.querySelector('.wseg'), null);
-  assert.ok(onlyNews.querySelector('[data-card="news"]'));
-  const noNews = worldTab({ ...worldFor(), news: [] });
-  assert.equal(noNews.querySelector('.wseg'), null);
-});
-
 test('an empty world, or no world at all, shows a note and no cards', () => {
   installFakeDom();
   for (const w of [worldFor('empty'), undefined, {}, { places: null }]) {
     const tab = worldTab(w);
     assert.equal(tab.querySelectorAll('[data-card]').length, 0);
-    assert.equal(tab.querySelector('.wseg'), null);
-    assert.equal(view(tab), 'none');
     assert.match(tab.textContent, /Nothing is known about the world yet/);
   }
 });
 
-test('the fight-open variant opens on a map with the bridge and the road trip', () => {
+test('the fight-open variant opens on a map with the bridge and the road trip line', () => {
   installFakeDom();
   const { tab } = setup('fightOpen');
   assert.ok(tab.querySelector('[data-pl="auvoth-bridge"]'));
-  assert.equal(tab.querySelector('[data-card="trip"] .th small').textContent, 'on the road · leg 3 of 3');
+  assert.equal(tab.querySelectorAll('path.trip').length, 1);
 });
 
 test('World is built without innerHTML', () => {
@@ -150,12 +126,17 @@ test('World is built without innerHTML', () => {
   assert.equal(tab.innerHTML.includes('<'), false);
 });
 
-const PORT = {};
-test('B18: the view the reader chose stays chosen when the tab is built again (after an Edit is saved)', () => {
+test('an unmapped place in Nearby or on the Route has a sheet, and the Route moves to it with the travel type kept', () => {
   installFakeDom();
-  const first = worldTab(worldFor(), { port: PORT });
-  first.querySelector('.wseg [data-value="news"]').click();
-  assert.equal(view(worldTab(worldFor(), { port: PORT })), 'news');
-  first.querySelector('.wseg [data-value="map"]').click();
-  assert.equal(view(worldTab(worldFor(), { port: PORT })), 'map');
+  const shrine = { id: 'shrine', name: 'Hill shrine', kind: 'shrine', region: null, visited: false, here: false };
+  const routeTo = to => ({ fromId: 'bluewatch', toId: to, from: 'Bluewatch', to: to === 'shrine' ? 'Hill shrine' : to, path: ['bluewatch', to], modes: { 'On foot': { time: '1 day', via: '' }, Horse: { time: '½ day', via: '' } } });
+  const port = { view: (_tab, args) => ({ route: routeTo(args.to) }), command: () => assert.fail('no command') };
+  const world = { ...worldFor(), unmapped: [shrine], route: routeTo('oldweir'), nearby: [{ id: 'shrine', name: 'Hill shrine' }] };
+  const tab = worldTab(world, { port });
+  tab.querySelector('.world-travel [data-value="Horse"]').click();
+  tab.querySelector('.world-nr[data-place="shrine"]').click();
+  assert.equal(tab.querySelector('.wsheet .dn').textContent, 'Hill shrine');
+  assert.equal(tab.querySelectorAll('.world-end')[1].querySelector('button, b').textContent, 'Hill shrine');
+  assert.equal(tab.querySelector('.world-mid b').textContent, '½ day');
+  assert.equal(tab.querySelector('.world-travel [data-value="Horse"]').getAttribute('aria-pressed'), 'true');
 });

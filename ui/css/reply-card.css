@@ -18,7 +18,12 @@ body.swipeAllMessages .mes:not(.last_mes) .rframe:last-child{margin-bottom:34px}
 .rframe .cc-faces{display:flex;align-items:center;flex:none;margin-left:auto}
 .rframe .cc-faces.top + .cnr{margin-left:-6px}
 .rframe .cc-faces .ph{width:26px;height:26px;border-radius:7px;border:2px solid #fff;margin-left:-6px;background:#8a7f9c center 18%/cover no-repeat;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
-.rframe .cc-faces .ph:first-child{margin-left:0}
+.rframe .cc-face{position:relative;display:block;flex:none;margin:0 0 0 -6px;padding:0;min-height:0;border:0;border-radius:7px;background:none;line-height:0;cursor:pointer}
+.rframe .cc-face .ph{margin-left:0;line-height:1.5}
+.rframe .cc-face:first-child{margin-left:0}
+.rframe .cc-face:focus-visible{outline:2px solid #8f7bff;outline-offset:1px;z-index:1}
+/* the faces keep the design's size; the hit area is taller than they are */
+.rframe .cc-face::after{content:'';position:absolute;left:0;right:0;top:-9px;bottom:-9px}
 .rframe .cc-more{margin-left:4px;font-size:12px;font-weight:800;color:#5b5f74}
 .rframe .cc-faces.low{display:none}
 .rframe .cc-mid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:8px}
@@ -66,10 +71,14 @@ body.swipeAllMessages .mes:not(.last_mes) .rframe:last-child{margin-bottom:34px}
 .rframe .ctabs .tp{margin-top:8px;background:rgba(255,255,255,.93);color:#2a2c3a;border-radius:14px;padding:8px 12px 10px;max-height:min(70vh,760px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
  --SmartThemeBodyColor:#2a2c3a;--SmartThemeEmColor:#6a6e86;--SmartThemeBorderColor:#e3e5ec;--SmartThemeBlurTintColor:#fff}
 .rframe .ctabs .tp::-webkit-scrollbar{display:none}
-.rframe .tp .here{display:flex;flex-wrap:wrap;gap:6px}
-.rframe .tp .ch{margin:6px 0 0;line-height:1.4}
-.rframe .tp .ch q{font-style:italic;color:#6a6e86}
 .rframe .tp .cp-none{margin:2px 0;color:#6a6e86}
+
+/* Here, World and Journal bring their own white cards and sheets, which sit on the chat as in the design: the panel steps aside (an empty tab keeps it).
+   Here's dots then take the chat's text colour (white on a dark chat), and its arrows may stand past the cards. */
+.rframe .ctabs .tp:has(.here-carousel,.world-view,.journal-boxes){background:none;padding:0;--SmartThemeBodyColor:inherit;--SmartThemeEmColor:inherit;--SmartThemeBorderColor:inherit;--SmartThemeBlurTintColor:inherit}
+.rframe .ctabs .tp:has(.here-carousel){overflow:visible;max-height:none}
+.rframe .tp .su-embed .here-dots span{background:color-mix(in srgb,var(--SmartThemeBodyColor,#ddd) 30%,transparent);opacity:1}
+.rframe .tp .su-embed .here-dots span.on{background:var(--SmartThemeBodyColor,#ddd)}
 
 /* A suite tab drawn in that panel wears the suite's root class for its styles; here the root is only a block in the panel, never the window. */
 .rframe .su-root.su-embed{position:static;width:auto;height:auto;overflow:visible;transform:none;transition:none;opacity:1;background:none;box-shadow:none;outline:0;border-radius:0;--su-font:Nunito,system-ui,sans-serif}

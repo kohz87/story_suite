@@ -1,8 +1,5 @@
-// Builds the map card: find, region, zoom, fit, centre and tidy tools over a pan-and-pinch SVG of places, roads and the trip line; labels that would overlap wait for a closer zoom.
+// Builds the map: a pan-and-pinch SVG of plain place dots, roads and the route line, with zoom, reset and line controls on the element; labels that would overlap wait for a closer zoom.
 import { h, svgEl } from '../../kit/dom.js';
-import { glyph } from '../../kit/glyphs.js';
-import { button } from '../../kit/controls.js';
-import { tripCard, tripSummary } from './trip.js';
 import { labelGeom, planLabels, planRegions } from './map-labels.js';
 import { fitView, openBox, zoomLimits } from './map-view.js';
 import { placePulse, pulseRing } from './pulse.js';
@@ -36,19 +33,13 @@ function nameText(p, u, lab, act) {
     ...(lab ? { class: ['pn', isBig(p) ? 'big' : null], 'aria-hidden': 'true', onClick: () => act.openPlace(p.id) } : { class: 'nm' }) }, p.name);
 }
 
-// A place: its dot, glyph, news mark and a thin selection ring a few px out; a name that waits (no lab) rides inside, shown on hover, focus or select.
-function placeNode(p, u, newsIds, sel, act, lab) {
+// A place: a plain dot and a thin selection ring a few px out (where you are and the route's places are coloured); a name that waits (no lab) rides inside,
+// shown on hover, focus or select.
+function placeNode(p, u, onTrip, sel, act, lab) {
   const big = isBig(p);
   const { r } = labelGeom(p, u);
-  const nr = 9 * u;
-  const stroked = /port|harbou?r|ford|bridge|mill/i.test(p.kind);
-  const badge = newsIds.has(p.id)
-    ? svgEl('g', { class: 'news' },
-      svgEl('circle', { cx: p.x + r * 0.8, cy: p.y - r * 0.8, r: nr }),
-      svgEl('text', { x: p.x + r * 0.8, y: p.y - r * 0.8 + nr * 0.45, 'text-anchor': 'middle', style: { 'font-size': `${nr * 1.5}px`, stroke: 'none' } }, '!'))
-    : null;
   return svgEl('g', {
-    class: ['pl', big ? 'big' : null, sel === p.id ? 'sel' : null, p.visited ? null : 'far', lab ? null : 'lh', p.has ? 'grp' : null],
+    class: ['pl', big ? 'big' : null, p.here ? 'at' : onTrip.has(p.id) ? 'ontrip' : null, sel === p.id ? 'sel' : null, p.visited ? null : 'far', lab ? null : 'lh', p.has ? 'grp' : null],
     dataset: { pl: p.id, ...(p.has ? { has: p.has.join(' ') } : {}) },
     role: 'button',
     tabindex: 0,
@@ -59,10 +50,7 @@ function placeNode(p, u, newsIds, sel, act, lab) {
   svgEl('circle', { class: 'hit', cx: p.x, cy: p.y, r: Math.max(r, 24 * u), fill: 'transparent' }),
   svgEl('circle', { class: 'ring', cx: p.x, cy: p.y, r: r + 4 * u }),
   svgEl('circle', { class: 'b', cx: p.x, cy: p.y, r }),
-  svgEl('svg', { class: 'g', x: p.x - r * 0.6, y: p.y - r * 0.6, width: r * 1.2, height: r * 1.2, viewBox: '0 0 24 24', fill: 'currentColor', ...(stroked ? { stroke: 'currentColor', 'stroke-width': 2 } : {}) },
-    ...(glyph(placeGlyph(p.kind))?.childNodes ?? [])),
-  lab ? null : nameText(p, u, null, act),
-  badge);
+  lab ? null : nameText(p, u, null, act));
 }
 
 // The land and its grid: the old 0-1000 sheet, grown to hold every place (north up makes y negative).
@@ -73,13 +61,13 @@ function landBox(places) {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
-// pick = { keep: ids whose labels must show, region: the chosen region }; lay = layoutGroups' answer (folded or fanned towns).
+// pick = { keep: ids whose labels must show }; lay = layoutGroups' answer (folded or fanned towns).
 function drawSvg(world, vb, scale, state, act, pick, lay) {
   const u = 1 / scale;
   const byId = lay.pos;
   const to = id => lay.alias.get(id) ?? id;
-  const newsIds = new Set(world.news.map(n => n.placeId).filter(Boolean).map(to));
   const tripPts = (world.trip?.placeIds ?? []).map(id => byId.get(id)).filter(Boolean);
+  const onTrip = new Set((world.trip?.placeIds ?? []).map(to));
   const terrain = world.terrain ?? {};
   // A fanned town and its sub-places must show their names (they were spread out to be read), with the trip and the selected place.
   const keep = new Set([...[...(pick.keep ?? [])].map(to), ...lay.fans.flatMap(f => [f.hub.id, ...f.subs.map(s => s.id)])]);
@@ -107,28 +95,10 @@ function drawSvg(world, vb, scale, state, act, pick, lay) {
       ? svgEl('path', { class: ['trip', world.trip.state === 'arrived' ? 'done' : null], d: `M${tripPts.map(p => `${p.x} ${p.y}`).join('L')}`, style: { 'stroke-width': 4 } })
       : null,
     lay.fans.map(f => f.subs.map(s => svgEl('path', { class: 'spoke', d: `M${f.hub.x} ${f.hub.y}L${s.x} ${s.y}` }))),
-    lay.shown.map(p => placeNode(p, u, newsIds, to(state.selected), act, labels.get(p.id))),
+    lay.shown.map(p => placeNode(p, u, onTrip, to(state.selected), act, labels.get(p.id))),
     svgEl('g', { class: 'names' }, lay.shown.filter(p => labels.has(p.id)).map(p => nameText(p, u, labels.get(p.id), act))));
 }
 
-function tools(world, regions, on) {
-  const select = h('select', { 'aria-label': 'Region', onChange: e => on.region(e.target.value) },
-    h('option', { value: '' }, 'All regions'), regions.map(r => h('option', { value: r }, r)));
-  const icon = (name, label, fn, extra) => button({ tone: 'icon', label, icon: name, onClick: fn, ...extra });
-  return h('div', { class: 'mtools' },
-    h('input', { class: 'psrch', placeholder: 'Find a place', 'aria-label': 'Find a place', onInput: e => on.find(e.target.value), onKeydown: e => { if (e.key === 'Enter') on.found(e.target.value); } }),
-    select,
-    icon('plus', 'Zoom in', () => on.zoom(0.75), { dataset: { z: 1 } }),
-    icon('minus', 'Zoom out', () => on.zoom(1.33), { dataset: { z: -1 } }),
-    icon('fit', 'Fit all places', on.fit, { dataset: { fit: 1 } }),
-    icon('me', 'Centre on you', on.me, { disabled: !world.places.some(p => p.here), dataset: { me: 1 } }),
-    icon('tidy', 'Tidy the labels', on.tidy, { dataset: { tidy: 1 } }));
-}
-
-
-const legendItem = (cls, text) => h('span', null, h('i', { class: cls }), text);
-// With no trip card beside it, the map takes the whole width.
-const mapWrap = (box, side) => h('div', { class: ['mapwrap', side ? null : 'solo'] }, box, side);
 const ARROWS = { n: '↑', s: '↓', w: '←', e: '→' };
 
 // Counts of the places a fit left out that are off the map now, one per edge; a tap fits every place.
@@ -142,12 +112,14 @@ function offMap(far, vb, all) {
     `${n} ${n === 1 ? 'place' : 'places'} off the map ${ARROWS[side]}`));
 }
 
-/** Builds the map card from a world view-model; state = { selected, center }; act = { openPlace(id) }; ctx.width is the map's width before it is measured. */
+/**
+ * Builds the map from a world view-model; state = { selected }; act = { openPlace(id) }; ctx.width is the map's width before it is measured. The element
+ * has zoom(dir: 1 in, -1 out), reset() (the opening view) and setTrip(place ids) (the route line). Null without places.
+ */
 export function mapCard(world, state, act, ctx = {}) {
   const places = world.places ?? [];
   if (!places.length) return null;
-  const data = { places, routes: world.routes ?? [], trip: world.trip ?? null, news: world.news ?? [], terrain: world.terrain ?? null };
-  const regions = [...new Set(places.map(p => p.region).filter(Boolean))];
+  const data = { places, routes: world.routes ?? [], trip: world.trip ?? null, terrain: world.terrain ?? null };
   const box = h('div', { class: 'mapbox', dataset: { map: 'box' } });
   const ratio = () => (box.clientWidth && box.clientHeight ? box.clientHeight / box.clientWidth : 0.7);
   const scale = vb => {
@@ -155,25 +127,13 @@ export function mapCard(world, state, act, ctx = {}) {
     return w ? w / vb.w : 0.7;
   };
   const px = () => box.clientWidth || (typeof ctx.width === 'function' ? ctx.width() : ctx.width) || 0;
-  const tripIds = data.trip?.placeIds ?? [];
+  const tripIds = () => data.trip?.placeIds ?? [];
   const limits = zoomLimits(places);
   const groups = groupPlaces(places);
   let lay = null;
-  const view = { region: '', far: [] };   // the chosen region; places a fit left off the map (shown as counts at the edges)
-  const opening = () => openBox(places, { ratio: ratio(), px: px(), limits, tripIds });
+  const view = { far: [] };   // places a fit left off the map (shown as counts at the edges)
+  const opening = () => openBox(places, { ratio: ratio(), px: px(), limits, tripIds: tripIds() });
   let vb = opening();
-  // A sub-place is shown on its town at the closest zoom, where the town's places fan out.
-  const centreOn = (place) => {
-    const town = places.find(q => q.id === groups.parent.get(place.id));
-    const p = town ?? place;
-    const near = openBox(places, { ratio: ratio(), px: px(), limits, at: p });
-    const w = town ? limits.min : Math.min(vb.w, near.w);
-    vb = { x: p.x - w / 2, y: p.y - (w * ratio()) / 2, w, h: w * ratio() };
-    view.far = [];
-  };
-  const focus = places.find(p => p.id === state.center);
-  if (focus) centreOn(focus);
-  state.center = null;
   const fitTo = (pts, all) => {
     const fit = fitView(pts, { ratio: ratio(), px: px(), min: limits.min, all });
     vb = fit.box;
@@ -183,11 +143,11 @@ export function mapCard(world, state, act, ctx = {}) {
     vb.h = vb.w * ratio();
     lay = layoutGroups(places, groups, vb, scale(vb), limits.min);
     const here = lay.pos.get(places.find(p => p.here)?.id);
-    const chips = offMap(view.far, vb, on.all);
+    const chips = offMap(view.far, vb, () => { fitTo(places, true); redraw(); });
     const W = vb.w * scale(vb);
     const H = vb.h * scale(vb);
     const avoid = chips.map(c => ({ n: { x: W / 2 - 110, y: 0, w: 220, h: 48 }, s: { x: W / 2 - 110, y: H - 48, w: 220, h: 48 }, w: { x: 0, y: H / 2 - 24, w: 200, h: 48 }, e: { x: W - 200, y: H / 2 - 24, w: 200, h: 48 } })[c.dataset.side]);
-    const pick = { keep: new Set([...tripIds, state.selected].filter(Boolean)), region: view.region, avoid };
+    const pick = { keep: new Set([...tripIds(), state.selected].filter(Boolean)), avoid };
     box.replaceChildren(drawSvg(data, vb, scale(vb), state, act, pick, lay), ...(here ? [pulseRing(here, vb, scale(vb))] : []), ...chips);
   };
   // Called when a place sheet opens over the map (sheet = its panel): the map pans so the place stays in view above it.
@@ -199,25 +159,12 @@ export function mapCard(world, state, act, ctx = {}) {
     const next = panAbove(vb, p, scale(vb), { top: cover.top - at.top, bottom: cover.bottom - at.top, left: cover.left - at.left, right: cover.right - at.left }, at.height);
     if (next) { vb = next; redraw(); }
   };
-  const on = {
-    zoom(f) {
-      const cx = vb.x + vb.w / 2;
-      const cy = vb.y + vb.h / 2;
-      const w = clamp(vb.w * f, limits.min, limits.max);
-      vb = { x: cx - w / 2, y: cy - (w * ratio()) / 2, w, h: w * ratio() };
-      redraw();
-    },
-    fit() { fitTo(places.filter(p => !view.region || p.region === view.region), Boolean(view.region)); redraw(); },
-    all() { fitTo(places, true); redraw(); },
-    me() { const p = places.find(q => q.here); if (p) { centreOn(p); redraw(); } },
-    tidy() { box.classList.toggle('tidy'); },
-    region(name) { view.region = name || ''; on.fit(); },
-    find(text) {
-      const q = String(text).trim().toLowerCase();
-      const hit = q && places.find(p => p.name.toLowerCase().includes(q));
-      if (hit) { state.selected = hit.id; centreOn(hit); redraw(); }
-      return hit ?? null;
-    },
+  const zoom = (f) => {
+    const cx = vb.x + vb.w / 2;
+    const cy = vb.y + vb.h / 2;
+    const w = clamp(vb.w * f, limits.min, limits.max);
+    vb = { x: cx - w / 2, y: cy - (w * ratio()) / 2, w, h: w * ratio() };
+    redraw();
   };
   const pointers = new Map();
   let drag = null;
@@ -264,29 +211,16 @@ export function mapCard(world, state, act, ctx = {}) {
   if (typeof globalThis.ResizeObserver === 'function') {
     new globalThis.ResizeObserver(() => {
       if (!box.clientWidth) return;
-      if (!fitted && !focus) {
+      if (!fitted) {
         fitted = true;
         vb = opening();
       }
       redraw();
     }).observe(box);
   }
-  // Enter in Find: says what it found (and opens the place) or that nothing matched.
-  const note = h('p', { class: 'fine find-note', role: 'status' });
-  on.found = (text) => {
-    const hit = on.find(text);
-    note.textContent = !String(text).trim() ? '' : hit ? `Found ${hit.name}.` : `No place matches "${String(text).trim()}".`;
-    if (hit) act.openPlace?.(hit.id);
-  };
-  return h('section', { class: 'card glass map-card', dataset: { card: 'map' } },
-    tripSummary(data.trip),
-    tools(data, regions, on),
-    note,
-    mapWrap(box, tripCard(data.trip, { side: true, rpg: ctx.rpg !== false })),
-    h('div', { class: 'legend2' },
-      legendItem('', 'road'), legendItem('t', 'track'),
-      data.terrain?.rivers?.length ? legendItem('r', 'river') : null,
-      legendItem('p', 'your trip'),
-      data.news.some(n => n.placeId) ? h('span', null, h('b', { class: 'newsmark' }, '!'), ' news there') : null,
-      legendItem('f', 'faded: not visited yet')));
+  const card = h('section', { class: 'map-card', dataset: { card: 'map' } }, box);
+  card.zoom = dir => zoom(dir > 0 ? 0.75 : 1.33);
+  card.reset = () => { vb = opening(); view.far = []; redraw(); };
+  card.setTrip = ids => { data.trip = ids?.length ? { state: 'planned', placeIds: ids } : null; redraw(); };
+  return card;
 }

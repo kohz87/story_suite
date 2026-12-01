@@ -11,7 +11,7 @@ import { foldOpenOf, foldPrefsWith } from '../select/fold-prefs.js';
 /**
  * `card`: { index, rolls (rollsOf rows), changes (replyLines), choices }. `opts`: newest (bool); closed (newestTopOf's view-model, newest only);
  * tabs ({ open (bool), tab (id|null), onOpen(bool), onTab(id|null) }, newest only); tabPanel(id) → the open tab's node; folds ({ prefs, onFold(prefs) });
- * actions (the newest reply's action line element or null); handlers ({ onOpenSuite(), onChoice(text), onEdit(index), onReread(index) }).
+ * actions (the newest reply's action line element or null); handlers ({ onOpenSuite(), onFace(personId), onChoice(text), onEdit(index), onReread(index) }).
  * → the reply's element.
  */
 export function replyFrame(card = {}, opts = {}) {
@@ -26,7 +26,7 @@ export function replyFrame(card = {}, opts = {}) {
   return h(
     'div',
     { class: ['rframe', newest ? 'newest' : null], dataset: { reply: String(index), newest: newest ? '1' : '0' } },
-    newest ? closedCard(opts.closed ?? {}, { open: tabs.open === true, onOpenSuite: () => on.onOpenSuite?.(), onTap: () => tabs.onOpen?.(tabs.open !== true) }) : null,
+    newest ? closedCard(opts.closed ?? {}, { open: tabs.open === true, onOpenSuite: () => on.onOpenSuite?.(), onTap: () => tabs.onOpen?.(tabs.open !== true), onFace: id => on.onFace?.(id) }) : null,
     newest && tabs.open === true ? cardTabs({ open: tabs.tab ?? null, onTab: id => tabs.onTab?.(id), panel: tabs.tab ? opts.tabPanel?.(tabs.tab) ?? null : null }) : null,
     rollsSection({ rolls: card.rolls ?? [], open: foldOpenOf(prefs, 'rolls'), onToggle: toggle }),
     changesSection({
