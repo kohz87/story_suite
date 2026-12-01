@@ -52,6 +52,11 @@ describe('selectBag', () => {
     assert.equal(by.hd, null);
   });
 
+  it('shows the reader\'s own worn piece as worn by the reader (owner party, no roster)', () => {
+    const own = selectBag({ ...BASE, pcId: undefined, items: [row({ stack: 'sw', name: 'Sword', owner: 'party', equipped: 'weapon' })] });
+    assert.equal(own.items[0].wornBy, 'party');
+  });
+
   it('keeps no From text for a record id, and keeps the words a story gave', () => {
     const made = selectBag({ ...BASE, items: [row({ stack: 'a', name: 'A', from: 'rc_3ek5oxik' }), row({ stack: 'b', name: 'B', from: 'the Guild Hall' })] });
     assert.deepEqual(made.items.map(i => i.from), ['', 'the Guild Hall']);

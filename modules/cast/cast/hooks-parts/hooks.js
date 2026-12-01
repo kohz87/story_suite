@@ -5,7 +5,7 @@ import { sha256 } from '../../../world/hash.js';
 import { personaName } from '../../../time/tracker/initiative.js';
 import { cueLines, hereLine, pinned } from '../note.js';
 import { cutPoints, isInt, slotOf } from '../domain.js';
-import { ask, fightOn, foesLeftover, linksOf, packName, partyPlace, pulseResults, presentKeys, roadsOf, seenKeys } from '../entries.js';
+import { ask, fightOn, linksOf, packName, partyPlace, presentKeys, roadsOf, seenKeys } from '../entries.js';
 import { MAX_PEOPLE_ASKED, MAX_SOUGHT, MAX_TOKENS, castRequest, readCast, touches } from '../plan.js';
 import { kindWords } from '../sought.js';
 import { CALL_MS, FEATURE, castOn } from '../settings.js';
@@ -283,9 +283,8 @@ export function createCastHooks({ plans }) {
 
         // 3. Paths cross.
         if (at !== null) {
-            // A Foes slot that has not moved over the last replies (the pulse's records) is a leftover, not a fight (the pulse's own rule).
-            const leanOn = !foesLeftover(view?.state, pulseResults(view?.state, at));
-            const fight = fightOn(frame.query, view?.state, { leanOn });
+            // No module runs fights now (it was the RPG's), so a Foes block never holds back meetings and rumours.
+            const fight = fightOn(frame.query, view?.state, { leanOn: false });
             const sought = soughtFor(view, print, normalizeType(info?.type), at);
             // A goal pulls only with a real link and only from within reach; from far it is a journey (landing after the real trip), not an arrival.
             const roads = roadsOf(frame.query);

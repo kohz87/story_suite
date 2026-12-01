@@ -28,9 +28,10 @@ export function createTabViews(ctx) {
       doc,
       backStack,
       back: backStack,
-      members: {},
+      // The reader is the one member (their things belong to `party`).
+      members: { party: 'You' },
       portraits: {},
-      pcId: null,
+      pcId: 'party',
       refresh: () => ctx.refresh?.(),
       command: (type, payload) => port.command(type, payload),
       openSheet: (el, label) => { sheet?.close(); sheet = openSheet({ ...ctx, doc, backStack }, { title: label }); sheet.body.appendChild(el); },

@@ -5,8 +5,8 @@ import { copy, atPath, conditionHolds } from '../../interpreter.js';
 import { activeDefinition, actorsOf, instanceOf, publicView, projectImport } from '../../adapters.js';
 import { hashJson } from '../../../../core/replay.js';
 import { postsOf } from '../../holding/posts.js';
-import { isDead, isKnown } from '../../holding/person.js';
-import { hashOf, activeCount, blockCount, checkedTarget } from '../shared.js';
+import { isDead } from '../../holding/person.js';
+import { hashOf, blockCount, checkedTarget } from '../shared.js';
 
 // Witnesses contain only relevant local paths. A guard never interprets effects or asks live
 // services: it verifies the recorded decision against the prefix and allows the host's saved ops.
@@ -15,8 +15,8 @@ export function replayInputs(state, { module, subject = 'chat', reads = [], impo
     const definition = activeDefinition(state, module), instance = instanceOf(state, module, subject);
     return { active: active ? { hash: active.hash, generation: active.generation, attached: active.subjects.includes(subject) } : null,
         ...(clock ? { clock: state?.domains?.director?.time?.minutes ?? null } : {}),
-        // (a post of the holding, given or freed: whether each person has died, and the posts they hold)
-        ...(posted ? { posted: posted.map(name => ({ known: isKnown(state, name), dead: isDead(state, name), posts: postsOf(instance?.fields, name) })) } : {}),
+        // (a post of the holding, given or freed: whether each person has died, and the posts they hold; `travels` is kept, always false, so a post recorded before the party went still passes the guard)
+        ...(posted ? { posted: posted.map(name => ({ travels: false, dead: isDead(state, name), posts: postsOf(instance?.fields, name) })) } : {}),
         reads: reads.map(path => ({ path, value: copy(atPath(instance, path)) })),
         imports: Object.fromEntries(imports.map(alias => [alias, (adapters ?? definition?.imports)?.[alias] ? projectImport(state, (adapters ?? definition.imports)[alias]) : null])),
         actor: actor ? actorsOf(state)[subject] ?? null : null,

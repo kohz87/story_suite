@@ -200,14 +200,14 @@ test('a different person who shares the holder\'s first name does not free the p
     await rebuilt(host, 'another Mara');
 });
 
-test('deleting the reply where they stayed behind takes the post with it, and rebuild and reload agree', { skip }, async t => {
+test('deleting the reply where they were introduced leaves a post made before as it was, and rebuild and reload agree', { skip }, async t => {
     const host = await chat(t);
     await stays(host, 'Mara');
     const left = host.ctx.chat.length - 1;
     await say(host, post('Mara', 'steward'));
     await host.st.deleteMessage(left);
-    assert.equal(holding(host).steward, '', 'they never stayed, so the post line is not applied');
-    assert.ok(host.store.problems().length > 0, 'and the story says so');
+    // (the post's witness keeps the old shape, so a post recorded before the party went still replays: it does not depend on who is known)
+    assert.equal(holding(host).steward, 'Mara');
     const live = JSON.stringify(host.head());
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head()), live);

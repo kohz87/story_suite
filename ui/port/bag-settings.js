@@ -7,8 +7,7 @@ const FAILED = { ok: false, code: 'FAILED', message: 'That setting was not saved
 const LIMIT_WHY = `It takes a whole number, ${LOAD_LIMIT.min}-${LOAD_LIMIT.max}.`;
 
 /**
- * `settings.set` for `bag.loadLimit` (held to its range, the answer carries it) and `bag.encumbered` (the feature switch); `settings.action` `bag.reset`
- * stores the default carry limit. Any other command is not this page's: returns null.
+ * `settings.set` for `bag.loadLimit` (held to its range, the answer carries it) and `bag.encumbered` (the feature switch); the page's Reset is in resets.js. Any other command is not this page's: returns null.
  */
 export function bagCommand(type, payload, writes = null) {
   const key = String(payload?.key ?? '');
@@ -22,9 +21,6 @@ export function bagCommand(type, payload, writes = null) {
     const value = Math.min(LOAD_LIMIT.max, Math.max(LOAD_LIMIT.min, Math.round(n)));
     const stored = writes?.settings?.set?.(BUCKET, 'loadLimit', value);
     return stored === undefined ? FAILED : { ok: true, value: stored, range: { min: LOAD_LIMIT.min, max: LOAD_LIMIT.max } };
-  }
-  if (type === 'settings.action' && key === 'bag.reset') {
-    return writes?.settings?.set?.(BUCKET, 'loadLimit', LOAD_LIMIT.default) === undefined ? FAILED : { ok: true };
   }
   return null;
 }

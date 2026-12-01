@@ -97,12 +97,11 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       return { replies: selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
     },
     bag: read => {
-      // Gear is always on (Bag drop 3): the main character's gear is the party's (`party`); a roster that names the main character gives its id.
-      const pc = read('party.pc', {});
+      // Gear is always on (Bag drop 3): the reader's gear is the party's (`party`).
       const view = read('gear.view', {});
       const bag = selectBag({
         rpg: true, items: read('inventory.items', {}), counts: read('inventory.counts', {}), gear: view, carriers: view?.carriers,
-        wallet: read('inventory.wallet', {}), currency: read('inventory.currency', {}), mounts: read('mounts.list', {}), pace: read('mounts.pace', {}), changes: read('reply.changes', {}), encumbrance: read('inventory.encumbrance', {}), people: read('people.list', {}), pcId: pc?.id ?? null,
+        wallet: read('inventory.wallet', {}), currency: read('inventory.currency', {}), mounts: read('mounts.list', {}), pace: read('mounts.pace', {}), changes: read('reply.changes', {}), encumbrance: read('inventory.encumbrance', {}), people: read('people.list', {}), pcId: 'party',
       });
       return bag;
     },
@@ -120,7 +119,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       planShown: planShownOf(ctx), directorOn: directorOn(sdk), arcStatus: arcStatus(), answers: directorAnswers(sdk, ctx),
       checkValues: checkValuesOf(id => sdk?.settings?.(id))?.values ?? null,
     }); },
-    // The open interaction: `interaction.view`, null when none is open. 
+    // The open interaction: `interaction.view`, null when none is open.
     scene: read => openScene(read('interaction.view', {})),
     // The tab strip's flags, read on every port event: an interaction is open and its title. No scene gather, no `npc.cast`.
     flags: read => {

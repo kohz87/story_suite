@@ -10,6 +10,8 @@ import { CAST_KEYS, PULSE_KEYS, STORY_KEYS } from '../select/settings-places.js'
 import { EXTRAS_FEATURES, EXTRAS_MODULE, EXTRAS_SETTINGS } from '../select/extras-keys.js';
 import { BUDGETS, LOOK } from '../select/host-keys.js';
 import { WORLD_IDS, WORLD_KEYS } from './world-keys.js';
+import { LOAD_LIMIT } from '../../modules/inventory/load-limit.js';
+import { BAG_FEATURE_ROWS } from '../select/bag-settings.js';
 
 const D = 'story-director';
 const defaultsOfModule = id => BUILTIN_MODULES.find(m => m.id === id)?.settings?.defaults ?? {};
@@ -29,6 +31,7 @@ const PAGES = {
     settings: Object.values(WORLD_KEYS).filter(d => d.key).map(d => [D, d.key, MODULE_DEFAULTS[D][d.key]]),
     features: [WORLD_IDS.weather, WORLD_IDS.events],
   }),
+  [resetLabel('Bag and gear')]: () => ({ settings: [['story-block', 'loadLimit', LOAD_LIMIT.default]], features: Object.values(BAG_FEATURE_ROWS) }),
   [resetLabel('Cast and names')]: directorPage(CAST_KEYS),
   // The Story page's and the Pulse and checks page's rows (this chat's Scene spoilers pref is not a setting and is left as it is).
   [resetLabel('Story')]: directorPage(STORY_KEYS),

@@ -39,7 +39,7 @@ test('a page that has settable rows answers its Reset; the Add-ons page (nothing
   // The pages are the Settings categories: each Reset button carries its category's name.
   for (const category of settingsCategories(sections())) {
     if (category.id === 'suite' || !settable(category.section).length) continue;
-    const answer = await port.command('settings.action', { key: category.id === 'bag' ? 'bag.reset' : 'settings.reset', value: `Reset ${category.name} to defaults` });
+    const answer = await port.command('settings.action', { key: 'settings.reset', value: `Reset ${category.name} to defaults` });
     if (!answer?.ok) bad.push(`${category.id}: ${answer?.message ?? JSON.stringify(answer)}`);
   }
   assert.deepEqual(bad, []);

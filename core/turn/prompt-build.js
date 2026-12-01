@@ -377,8 +377,7 @@ export function createPromptBuild(s, deps) {
         }
         return out;
     }
-    // Only while the RPG is on: with it off a reply's text goes into the prompt as it always did.
-    // The marker words dropped from the history: `[battle]` while the RPG is on (the board's own gate), then each registered interaction kind's word whose marker feature is on.
+    // The marker words dropped from the history: each registered interaction kind's word whose marker feature is on.
     const markers = () => [...(registry.markerWords?.() ?? [])];
     function stripHistory(chat) {
         const words = markers();

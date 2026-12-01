@@ -91,7 +91,7 @@ test('every Settings row, module-card switch and Reset on the live port is answe
   for (const row of [...view.story, ...view.pulse]) if (!['info', 'btn'].includes(row.type) && row.value !== null) await send('settings.set', { key: row.key, value: row.value });
   for (const { section, name } of settingsCategories(view.sections)) {
     for (const row of section.rows) if (!['info', 'btn'].includes(row.type) && row.value !== null) await send('settings.set', { key: row.key, value: row.value });
-    if (section.rows.some(r => r.type !== 'info' && r.type !== 'btn')) await send('settings.action', { key: section.id === 'bag' ? 'bag.reset' : 'settings.reset', value: `Reset ${name} to defaults` });
+    if (section.rows.some(r => r.type !== 'info' && r.type !== 'btn')) await send('settings.action', { key: 'settings.reset', value: `Reset ${name} to defaults` });
   }
   assert.ok(sent.length > 30, 'the sweep sent the page keys');
 });
