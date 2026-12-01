@@ -113,7 +113,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
             'persona.portrait': () => { try { return extras?.portrait?.() ?? null; } catch { return null; } },
             'scene.moved': (_state, _args, tools) => headMoved(tools, extras?.headIndex),
             // One reply's changes from its receipts, for the reply menu and the inline row (null when it has none).
-            'reply.changes': (state, args, tools) => replyChanges(state, args, tools, extras?.headIndex),
+            'reply.changes': (state, args, tools) => replyChanges(state, args, tools, extras?.headIndex, extras?.stateBefore),
             'reply.rolls': (state, args, tools) => replyRolls(state, args, tools, extras?.problems),
             // The open interaction as the sdk's current() reads it: null until the host passes an interaction api (`extras.interaction`).
             [INTERACTION_VIEW]: createInteractionView(() => extras?.interaction?.()?.current?.() ?? null),

@@ -51,6 +51,7 @@ test('a quest moved and finished, and a time line the story could not use, read 
   assert.deepEqual(areas(moved), { Journal: ['Quest updated: Rats in the cellar'] });
   assert.equal(changeAreasOf(moved)[0].lines[0].detail, 'find the nest');
   assert.deepEqual(changeChipsOf(moved), [{ tone: 'warn', text: 'Quest updated: Rats in the cellar ›' }]);
+  assert.equal(notUsedOf(moved).length, 1, 'the time line and its card do not both list it');
   const [unused] = notUsedOf(moved);
   assert.equal(unused.line, '~ time June 2, 1200, 09:00 am');
   assert.match(unused.reason, /earlier than|before the story time/u);
@@ -94,6 +95,20 @@ test('a set clock time starts from the replayed clock: after a middle delete it 
   const view = createSbPort({ sdk: host.sdk, selectors: buildSelectors(() => host.ctx, host.sdk) }).view('chat');
   assert.equal(view.replyMenu.lines[0].line, '08:00 → 12:00 (+4 h)');
   assert.equal(view.replies.at(-1).changes[0].line, '08:00 → 12:00 (+4 h)');
+});
+
+test('a skip over days is filed with the time; a clock face that replay now uses is not listed as unused', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const host = await createHost({ modules: [createModule()] });
+  t.after(() => host.close());
+  for (const line of ['~ time June 30, 1200, 01:30 pm', '~ time 3:00 pm', '~ time 2:00 pm']) await host.send('Go.', said([line]));
+  assert.equal(notUsedOf(rowsOf(host, 6)).length, 1);
+  await host.st.deleteMessage(4);
+  await host.st.deleteMessage(3);
+  assert.deepEqual(notUsedOf(rowsOf(host, 4)), []);
+  assert.equal(timeOf(host, 4), '13:30 → 14:00 (+30 min)');
+  await host.send('Go.', said(['! time +2d']));
+  assert.deepEqual(areas(rowsOf(host, 6)), { Time: ['14:00 → 14:00 (+2 d)', 'moved 2 days: June 30, 1200, 2:00 pm → July 2, 1200, 2:00 pm'] });
 });
 
 test('the world\'s own hour for a reply that told no time says why', async t => {

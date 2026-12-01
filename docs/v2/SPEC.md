@@ -288,6 +288,19 @@ Receipt = {
 }
 ```
 
+Two `data` fields are shared by every module that uses them. All are display only (nothing replays from them):
+
+* `data.notUsed: { line, reason }`: the receipt's line was not used, or only part of it was; `reason` is one plain
+  sentence, as the line was read. Write it with `notUsedData(line, reason)` (`core/notused/record.js`).
+* `data.card: { line, detail?, refused? }`: a line for the reply's Changes (`reply.changes`, below).
+
+A `capture.time` receipt stores no card: after a delete of an earlier reply the days, the dates and whether a
+clock face was used can differ. `reply.changes` asks `director.timeCards({ clock, receipts })` with the clock as
+replayed before the reply (`store.before`) and that reply's receipts (`modules/time/tracker/time-card.js`): a
+"moved N days: <old date> → <new date>" line when a known date moved forward across a day, with the reason beside
+it, else the line and its reason. The receipt keeps `lineRefused: true` (none of the line was used) and
+`undated: true` (no date was known yet). The receipt's `notUsed` is the record of the first reading.
+
 ### 2.5 Validation
 
 Each domain registers `validate(slice, state) → string[]` (empty when fine). After a command's changes are
@@ -956,7 +969,7 @@ named in `with:` are present. Exception: an Assist place on a reply with the `as
 people present, and explicit departures take precedence over its `with:` names (MODULES §F123). On a reply with the `placeFromMap`
 mark a move's `with:` companions who have a dossier (not party members, not the dead) get the new place as their dossier `location` (`people.fields`),
 unless its stored place already is that place or a place inside it (or the place it is inside; read from the store, since `people.list` hides the old place of someone the scene has here), so a companion left behind later keeps where they were left (modules/scene/place-follow.js). Queries `scene.place`, `scene.present` and `scene.moved` (true while the head
-reply's receipts moved the place; MODULES §F119). Query `reply.changes({ index? })` answers `{ lines: [{ glyph, line, detail, applied }], refused, stateThen: { place, weather } }` for one reply (the head by default; `{ asOf, index }` for an earlier one), built from that reply's receipts only (items, net coin, a move, who arrived or left, the time the reply passed and its quests and leads (queries `time.replyLines` and `quest.replyLines`, each `({ index })` → `[{ glyph, line, detail, applied, receipts }]`, with the time or quest lines it did not use as `applied: false`; clocks, beats, agendas and secrets are never named; pass `since: { index, minutes }`, `director.time` as of the message before, for the time line's start: without it a reply that set the clock shows only the end), and any receipt whose `data.card` is `{ line, detail?, refused? }`: that line is shown, as not applied with `detail` behind Why when `refused`; the reader's own `ui` edits are left out), or null when it has none. Query `reply.rolls({ index })` answers the reply's checks: its latest `rpg.check` step (as the Check card reads it) and its `? check` results, without any in a block replay skipped. `refused` is always `[]`: a line the turn refuses without a receipt is told by the turn and is not stored (a module that wants a refusal on the card returns a receipt that changes nothing, with `data.card.refused`, as Text RPG's `~ rest` does).
+reply's receipts moved the place; MODULES §F119). Query `reply.changes({ index? })` answers `{ lines: [{ glyph, line, detail, applied }], refused, stateThen: { place, weather } }` for one reply (the head by default; `{ asOf, index }` for an earlier one), built from that reply's receipts only (items, net coin, a move, who arrived or left, the time the reply passed and its quests and leads (queries `time.replyLines` and `quest.replyLines`, each `({ index })` → `[{ glyph, line, detail, applied, receipts }]`, with the quest lines it did not use as `applied: false`. A time line's notices come from its card alone (`director.timeCards`, above), with glyph `clock`, or `warn` when refused, so the Changes list files them with the time and lists a refused one once; clocks, beats, agendas and secrets are never named; pass `since: { index, minutes }`, `director.time` as of the message before, for the time line's start: without it a reply that set the clock shows only the end), and any receipt whose `data.card` is `{ line, detail?, refused? }`: that line is shown, as not applied with `detail` behind Why when `refused`; the reader's own `ui` edits are left out), or null when it has none. Query `reply.rolls({ index })` answers the reply's checks: its latest `rpg.check` step (as the Check card reads it) and its `? check` results, without any in a block replay skipped. `refused` is always `[]`: a line the turn refuses without a receipt is told by the turn and is not stored (a module that wants a refusal on the card returns a receipt that changes nothing, with `data.card.refused`, as Text RPG's `~ rest` does).
 Capture kind `weather` (`~ weather cold drizzle, low fog`, feature `story-block.weather`, on; MODULES §F120):
 the text flattened, without markup, cut at 60 code points; `rev` the `meta.rev` of the receipt that wrote it;
 the same text again changes nothing. Descriptive only: no mechanic reads it. `weather` is a `scratch` field

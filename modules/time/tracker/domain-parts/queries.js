@@ -1,4 +1,4 @@
-// Story Director v2, tracker part (domain): answers the `director` domain's queries (hash, time, reply clock, calendar, threads, thread).
+// Story Director v2, tracker part (domain): answers the `director` domain's queries (hash, time, reply clock, time cards, calendar, threads, thread).
 
 import { threadProjection } from '../thread-writes.js';
 import { partsOf } from '../clock-set.js';
@@ -9,6 +9,7 @@ import { calendarConfig, calendarOf, packCalendarOf, settingsFrom } from '../tim
 import { quietThreads } from '../quiet.js';
 import { weekdaysAt } from '../time-parts/weekdays.js';
 import { replyTurn } from './turn.js';
+import { timeCards } from '../time-card.js';
 
 // Plain copies: nothing a caller changes reaches the state.
 const copy = value => structuredClone(value);
@@ -57,6 +58,14 @@ export const queries = {
         const turn = replyTurn(state?.domains?.director);
         const minutes = sid && turn.reply === sid ? turn.from : state?.domains?.director?.time?.minutes;
         return { minutes: Number.isInteger(minutes) ? minutes : null };
+    },
+    /**
+     * `{ clock: { minutes, fromDefault }, receipts }` (the clock as replayed before one reply, and that reply's receipts in order): for each
+     * receipt the line it shows in the reply's Changes (`{ line, detail?, refused? }`, time-card.js), or null. For `reply.changes`.
+     */
+    'director.timeCards': (_state, { clock, receipts } = {}, tools) => {
+        const { settings, pack } = queryCalendar(tools);
+        return timeCards({ calendar: calendarOf(settings, pack), clock, receipts: Array.isArray(receipts) ? receipts : [] });
     },
     /**
      * The calendar the chat runs on, as plain data (calendar.js normalizeCalendar's shape: `preset`,

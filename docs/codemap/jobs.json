@@ -1270,7 +1270,7 @@
   "ui/port/user-folds.js": "Keeps the reply sections' open or shut choice with the user's SillyTavern settings, as the port's device prefs store.",
   "ui/select/newest-top.js": "Reads the closed card on the newest reply (date, time, place, weather, faces, the reader’s name and rank, purse, condition tags) from the state at that reply.",
   "ui/select/rolls.js": "Reads one reply’s rolls from the check result rows into the Rolls section: who, what for, difficulty, die, parts, total and band; names the rolls query.",
-  "modules/time/index-parts/reply-time.js": "Answers time.replyLines: the story time one reply passed as a change line, and the time lines it did not use.",
+  "modules/time/index-parts/reply-time.js": "Answers time.replyLines: the story time one reply passed as a change line (a time line's own notices are its card, time-card.js).",
   "modules/time/tracker/tracker-queries-parts/reply-quests.js": "Answers quest.replyLines: the quests and leads one reply opened, moved or closed, never a hidden thread, and the ones it did not use.",
   "modules/time/tracker/tracker-queries-parts/reply-refused.js": "Reads a time or quest receipt marked not used into a change line with the reason from the Director’s problem list.",
   "ui/select/change-areas.js": "Groups a reply’s change lines by area for the Changes section, with the folded chips and the Not used lines and their reasons.",
@@ -1288,5 +1288,15 @@
   "tests/ui/select/newest-top.test.js": "Tests the closed card’s view-model: date and time, place, faces, the reader’s rank tag, purse and condition tags.",
   "tests/ui/select/fold-prefs.test.js": "Tests the folding sections’ open state: the defaults, a stored map, and a change that leaves the other sections alone.",
   "tests/ui/chat/fold-sections.test.js": "Tests the Rolls, Changes and What next sections: folded summaries, open bodies, taps and the empty cases.",
-  "tests/ui/chat/reply-frame.test.js": "Tests the new reply frame: the closed card and tab row on the newest reply only, section order, the corner button, and the fold map."
+  "tests/ui/chat/reply-frame.test.js": "Tests the new reply frame: the closed card and tab row on the newest reply only, section order, the corner button, and the fold map.",
+  "core/notused/record.js": "The shared not-used record a receipt carries: notUsedData(line, reason) gives data.notUsed as one plain sentence.",
+  "modules/time/tracker/moved-days.js": "The Changes-list entry for a time change that moved the story date across a day boundary: moved N days, old date to new date.",
+  "modules/time/tracker/not-used-time.js": "The receipt data a time line adds when it was not used, cut or read in part, with the words that were passed over.",
+  "modules/time/tracker/time-card.js": "The reply Changes line of each time receipt, worked out when asked from the clock before the reply as replayed: moved days, and why a line was not used.",
+  "tests/modules/time/tracker/time-card-delete.test.js": "Tests that after a middle delete a reply's time notices match a fresh telling, on the head and per reply, after rebuild and reload.",
+  "tests/modules/time/tracker/clock-set-dated.test.js": "Tests that the reader's set date ends a default-start clock, and that this follows the edit through a swipe, deletes and a reload.",
+  "tests/modules/time/tracker/not-used-host.test.js": "Tests a time line's not-used and moved notices on a whole host: receipts, the reply's Changes, swipe, delete, rebuild and reload.",
+  "tests/core/notused/not-used.test.js": "Tests the shared not-used record: the sentence and the clipping.",
+  "tests/modules/time/tracker/moved-days.test.js": "Tests the moved-days entry: whole days across a day boundary, the plain text, and no entry without a forward move.",
+  "tests/modules/time/tracker/not-used-time.test.js": "Tests the receipt data a time line adds: the not-used reason and the words that were passed over."
 }
