@@ -225,7 +225,7 @@ These settle questions agents raised; the host changes they need are made at int
 
 **Screens and UI**
 53. Full-screen game view: a button in Story Block's bar and Alt+G.
-54. Status strip above the message box: on by default.
+54. Status strip above the message box: removed with the reply redesign (the card on the newest reply shows it).
 55. Phones: cards under replies collapsed, as on desktop.
 56. English for now; all UI text kept in one place per repo for later translation.
 57. Subtle animations; none when the system asks for reduced motion.
@@ -319,7 +319,7 @@ These settle questions agents raised; the host changes they need are made at int
     no capture kind, context, command (`FEATURE_OFF`), screen or widget (after the freeze). Built as SPEC §6
     "Features": `feature: '<id>'` on kinds, commands, queries, hooks, the context or `context.parts`,
     screens, tabs and widgets; `ctx.feature` / `view.feature` / `sdk.feature`; the reader's choice in
-    `extension_settings.storySuite.features`; Story Block's own `story-block.hud`, `.cards`, `.preroll`,
+    `extension_settings.storySuite.features`; Story Block's own `story-block.cards`, `.preroll`,
     `.extractor`.
 101. All TRS ideas 1–24 are accepted: 1–12 before beta, 13–24 after it.
 102. **Crafting with stats** (after the freeze): companions craft too; story-driven `! craft X | with: …`

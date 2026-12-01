@@ -1,0 +1,78 @@
+/* The closed card on the newest reply and the tab row under it (ui/chat/closed-card.js, card-tabs.js, card-panels.js; mock "Top panel card"):
+   a white frosted panel over the reader's own portrait, the same in a dark and a light SillyTavern theme. Everything is scoped under .rframe. */
+.rframe{container:rframe / inline-size;margin:10px 0 4px;font:400 14px/1.5 Nunito,system-ui,sans-serif;text-align:left}
+.rframe *{box-sizing:border-box;min-width:0}
+/* The last reply carries SillyTavern's swipe arrows and counter (‹ 2/3 ›) in a band at its bottom: the block ends above that band, so nothing covers them at any width. */
+.mes.last_mes .rframe:last-child{margin-bottom:calc(var(--swipeCounterHeight,15px) + var(--swipeCounterMargin,5px) + 30px)}
+body.swipeAllMessages .mes:not(.last_mes) .rframe:last-child{margin-bottom:34px}
+
+.rframe .ccard{container:ccard / inline-size;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.4);cursor:pointer;background:linear-gradient(160deg,#6b5a78,#3a3048)}
+.rframe .ccard:focus-visible{outline:2px solid #8f7bff;outline-offset:2px}
+.rframe .cc-art{position:absolute;inset:-20px;background:center 22%/cover no-repeat;filter:blur(14px) saturate(1.5);transform:scale(1.1)}
+.rframe .cc-glass{position:relative;margin:8px;border-radius:14px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);color:#2a2c3a;padding:10px 12px 12px}
+.rframe .cc-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:4px 16px;font-size:13px;color:#5b5f74;font-weight:700}
+.rframe .cc-when{white-space:nowrap;flex:none}
+.rframe .cc-place{white-space:nowrap;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.rframe .cnr{display:grid;place-items:center;flex:none;width:30px;height:30px;min-height:0;margin:0 0 0 auto;padding:0;border-radius:9px;background:#fff;border:1px solid rgba(42,44,58,.12);color:#3a3d52;box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer}
+.rframe .cnr:hover{border-color:#8f7bff}
+.rframe .cc-faces{display:flex;align-items:center;flex:none;margin-left:auto}
+.rframe .cc-faces.top + .cnr{margin-left:-6px}
+.rframe .cc-faces .ph{width:26px;height:26px;border-radius:7px;border:2px solid #fff;margin-left:-6px;background:#8a7f9c center 18%/cover no-repeat;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.rframe .cc-faces .ph:first-child{margin-left:0}
+.rframe .cc-more{margin-left:4px;font-size:12px;font-weight:800;color:#5b5f74}
+.rframe .cc-faces.low{display:none}
+.rframe .cc-mid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:8px}
+.rframe .cc-pic{width:64px;height:64px;border-radius:10px;background:#8a7f9c center 18%/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.25);display:grid;place-items:center;color:#fff;font-size:26px;font-weight:800}
+.rframe .cc-name{display:block;font:700 32px/1 "Cormorant Garamond",Garamond,"Times New Roman",serif;color:#22243a;overflow-wrap:anywhere}
+.rframe .cc-rank{display:inline-block;margin-top:6px;background:#4a4c56;color:#f4f4f8;border-radius:10px;padding:2px 10px;font-size:12.5px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rframe .cc-side{display:grid;gap:4px;text-align:right;max-width:220px}
+.rframe .cc-kv small{display:block;font-size:11px;font-weight:800;color:#6f738a;letter-spacing:.02em}
+.rframe .cc-kv b{font-size:14px;overflow-wrap:anywhere}
+.rframe .cc-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.rframe .cc-lbl{font-size:11px;font-weight:800;color:#6f738a;margin-right:2px}
+.rframe .cc-tag{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:9px;border:1.5px solid;overflow-wrap:anywhere}
+.rframe .cc-tag.amber{color:#a8650c;border-color:#f0b44f;background:#fff8ea}
+.rframe .cc-tag.red{color:#c4322b;border-color:#f0a8a2;background:#fff1f0}
+.rframe .cc-tag.blue{color:#2f5fa8;border-color:#93b4e6;background:#eef4ff}
+.rframe .cc-tag.grey{color:#4a4c56;border-color:#c9cad6;background:#f1f1f5}
+/* A wide reply column: the card is roomier and the name larger. */
+@container ccard (min-width:600px){
+ .rframe .cc-glass{padding:12px 16px 14px}
+ .rframe .cc-mid{gap:18px}
+ .rframe .cc-pic{width:76px;height:76px}
+ .rframe .cc-name{font-size:38px}
+}
+/* A phone's reply column: purse and weather move under the name, over a hairline, with the faces at the row's end. */
+@container ccard (max-width:430px){
+ .rframe .cc-faces.top{display:none}
+ .rframe .cc-faces.top + .cnr{margin-left:auto}
+ .rframe .cc-faces.low{display:flex}
+ .rframe .cc-mid{grid-template-columns:auto minmax(0,1fr)}
+ .rframe .cc-side{grid-column:1/-1;display:flex;flex-wrap:nowrap;align-items:center;gap:4px 8px;max-width:none;text-align:left;margin-top:2px;padding-top:8px;border-top:1px solid rgba(42,44,58,.1)}
+ .rframe .cc-kv{display:flex;align-items:baseline;gap:5px;flex:0 1 auto}
+ /* One row: the faces keep their place at its end and the purse stays whole (up to half the row); the weather gives way. */
+ .rframe .cc-kv:first-child{flex:0 0 auto;max-width:48%}
+ .rframe .cc-kv small{flex:none}
+ .rframe .cc-kv b{font-size:13.5px}
+ .rframe .cc-kv b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rframe .cc-rank{white-space:normal}
+}
+
+/* The tab row and the open tab's light panel. */
+.rframe .ctabs .tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0 0;padding:4px;background:color-mix(in srgb,var(--SmartThemeBodyColor,#ddd) 9%,transparent);border-radius:14px}
+.rframe .ctabs .tb{display:block;margin:0;padding:7px 0;min-height:34px;border:0;border-radius:10px;background:none;text-align:center;font:800 13px/1.5 Nunito,system-ui,sans-serif;color:color-mix(in srgb,var(--SmartThemeBodyColor,#ddd) 88%,transparent);cursor:pointer;overflow:hidden;white-space:nowrap}
+.rframe .ctabs .tb.on{background:#fff;color:#22243a;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.rframe .ctabs .tb:focus-visible{outline:2px solid #8f7bff;outline-offset:-2px}
+.rframe .ctabs .tp{margin-top:8px;background:rgba(255,255,255,.93);color:#2a2c3a;border-radius:14px;padding:8px 12px 10px;max-height:min(70vh,760px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+ --SmartThemeBodyColor:#2a2c3a;--SmartThemeEmColor:#6a6e86;--SmartThemeBorderColor:#e3e5ec;--SmartThemeBlurTintColor:#fff}
+.rframe .ctabs .tp::-webkit-scrollbar{display:none}
+.rframe .tp .here{display:flex;flex-wrap:wrap;gap:6px}
+.rframe .tp .ch{margin:6px 0 0;line-height:1.4}
+.rframe .tp .ch q{font-style:italic;color:#6a6e86}
+.rframe .tp .cp-none{margin:2px 0;color:#6a6e86}
+
+/* A suite tab drawn in that panel wears the suite's root class for its styles; here the root is only a block in the panel, never the window. */
+.rframe .su-root.su-embed{position:static;width:auto;height:auto;overflow:visible;transform:none;transition:none;opacity:1;background:none;box-shadow:none;outline:0;border-radius:0;--su-font:Nunito,system-ui,sans-serif}
+/* A sheet a tab opens sits in the panel under its tab, not over the whole window. */
+.rframe .su-embed :is(.pty-ov,.sh-ov){position:static;display:block;background:none;margin-top:8px}
+.rframe .su-embed :is(.pty-ov > .pty-sheet,.sh-ov > .sh-panel){position:static;transform:none;width:auto;max-height:none}

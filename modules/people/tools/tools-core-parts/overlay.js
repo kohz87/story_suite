@@ -34,7 +34,7 @@ export function closeOverlay({ reason = 'closed', restore = true, session: expec
 }
 // The dialog sits on <body>, outside the Story Suite view that holds the theme: it takes the view's --su-* values so it is glass in the same look (dark or light).
 function carryTheme(overlay) {
-    const style = document.querySelector?.('.su-root')?.style;
+    const style = (document.querySelector?.('.su-layer .su-root') ?? document.querySelector?.('.su-root'))?.style;
     for (let i = 0; style && i < style.length; i += 1) if (style[i].startsWith('--su-')) overlay.style.setProperty(style[i], style.getPropertyValue(style[i]));
 }
 export function mountOverlay(html, session) {

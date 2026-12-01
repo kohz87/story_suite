@@ -69,7 +69,7 @@ test('buildSelectors builds the card and chat view-models from sdk queries', () 
   const chat = [{ is_user: true, mes: 'Hi.' }, { mes: 'The inn.' }];
   const ctxSelectors = buildSelectors(() => ({ name1: 'Reader', chat }), null);
   const vm = ctxSelectors.chat((name, args) => (args?.asOf === 1 ? read(name) : null));
-  assert.equal(vm.replies[0].top.place, 'Inn');
+  assert.equal(vm.replies[0].closed.place, 'Inn');
   assert.equal(vm.head.index, 1);
   assert.equal(ctxSelectors.chat(() => null).head.actions.fight, false);
 });
@@ -82,7 +82,7 @@ test('the view mounts: styles, the "Story Suite" menu entry, no body class, no o
   assert.equal(api.isOn(), true);
   assert.ok(doc.querySelector('.su-root'));
   assert.equal(doc.querySelector('#story-suite-ui-menu').textContent, 'Story Suite');
-  assert.equal(doc.head.querySelectorAll('link').length, 22, 'one stylesheet per area, loot.css, the desktop sheet frame (sheet-desk.css), gear-stats.css and the dossier map and library (dossier-map.css) included');
+  assert.equal(doc.head.querySelectorAll('link').length, 24, 'one stylesheet per area (the reply card and its folds are two), loot.css, prompts.css, the desktop sheet frame (sheet-desk.css), gear-stats.css and the dossier map and library (dossier-map.css) included');
   assert.equal(doc.body.classList.contains('ss-ui-next'), false, 'no class: there is no old furniture to hide');
   assert.equal(doc.querySelector('#story-suite-old-view'), null);
   assert.equal(/preview|old view/i.test(doc.body.textContent), false);

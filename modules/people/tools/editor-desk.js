@@ -69,7 +69,7 @@ function fill(state, content, column, plan) {
 
 // The dialog takes the suite's colours and font while the suite is on the page (its tokens live on .su-root); without it the editor keeps SillyTavern's.
 function borrowSuiteLook(dialog, add) {
-    const suite = dialog.ownerDocument.querySelector('.su-root');
+    const suite = dialog.ownerDocument.querySelector('.su-layer .su-root') ?? dialog.ownerDocument.querySelector('.su-root');
     if (!add || !suite) {
         for (const name of [...dialog.style]) if (name.startsWith('--su-')) dialog.style.removeProperty(name);
         dialog.removeAttribute('data-scheme');

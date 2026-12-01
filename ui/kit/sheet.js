@@ -23,7 +23,7 @@ export function openSheet(ctx = {}, { title = '', label = null, id = 'sheet', on
     body,
   );
   const el = h('div', { class: 'sh-ov', dataset: { sheet: id } }, panel);
-  const host = ctx.sheetHost ?? doc.querySelector?.('.su-root') ?? doc.body;
+  const host = ctx.sheetHost ?? doc.querySelector?.('.su-layer .su-root') ?? doc.querySelector?.('.su-root') ?? doc.body; // (the window's root first: a tab drawn in the chat wears the class too)
   let release = null;
   let open = true;
 

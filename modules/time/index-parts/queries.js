@@ -1,5 +1,7 @@
 // The time part's queries: `time.now`, `time.lastLine`, `time.overdue`, `time.recap` and `time.jumpMinutes`.
 
+import { replyTimeLines } from './reply-time.js';
+import { replyQuestLines } from '../tracker/tracker-queries-parts/reply-quests.js';
 import { makeCalendar } from '../calendar.js';
 import { calendarOf, timeSettings } from '../records.js';
 import { slotValue } from '../../rpg/slot.js';
@@ -64,6 +66,8 @@ export function lastLineQuery(_state, _args, tools) {
 }
 
 export const queries = {
+    'time.replyLines': replyTimeLines,
+    'quest.replyLines': replyQuestLines,
     'time.lastLine': lastLineQuery,
     'time.now': nowQuery,
     /**

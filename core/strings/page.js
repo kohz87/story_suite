@@ -28,8 +28,6 @@ export const PAGE_STRINGS = {
         status: 'Story Suite {version} · {modules}',
         settings: 'Story Suite settings',
         panel: 'Story panel',
-        hud: 'Status strip above the message box',
-        hudTitle: 'Show the status strip (health, place…) above the message box',
     },
     menu: {
         suite: 'Story Suite',
@@ -37,8 +35,6 @@ export const PAGE_STRINGS = {
 
     // Story Block's own features (MODULES §F100), in Settings → Features.
     features: {
-        hud: 'Status strip',
-        hudDescribe: 'The strip above the message box with the story at a glance (health, place…).',
         cards: 'Cards under replies',
         cardsDescribe: 'The modules\' cards under the newest reply: a companion who may join, the death notice and a block\'s own cards.',
         inspector: 'State inspector',
