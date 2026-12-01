@@ -2,16 +2,23 @@
 
 import { DAY_MINUTES, MAX_JUMP_DAYS, MAX_YEAR } from './limits.js';
 import { durationMinutes } from './duration.js';
+import { stretchAndClock } from './stretch-clock.js';
 
 // "~ time <date> · ! time +2h" on one line (the narrator copies the grammar's joined forms): [date line, advance line].
 const JOINED = /^(.*?)\s+[·|]\s+([!+~])\s*time\s+(\S.*)$/is;
 const unbracket = text => text.trim().replace(/^<\s*([\s\S]*?)\s*>$/, '$1').trim();
 
-/** A `time` line written as two joined forms is read as the two lines; any other line comes back as it is. */
-export function splitTimeLine(line) {
+/**
+ * A `time` line written as two joined forms is read as the two lines; any other line comes back as it is. With `calendar` (a reply marked `timeJoin`),
+ * "! time +453d 6:15 am" is two lines too, as the rules teach them: "! time +453d", then "~ time 6:15 am".
+ */
+export function splitTimeLine(line, { calendar = null } = {}) {
     const words = [line?.name, line?.text].map(part => String(part ?? '').trim()).filter(Boolean).join(' ');
     const joined = JOINED.exec(words);
-    if (!joined || !unbracket(joined[1]) || !unbracket(joined[3])) return [line];
+    if (!joined || !unbracket(joined[1]) || !unbracket(joined[3])) {
+        const both = calendar && line?.op === '!' ? stretchAndClock(unbracket(words), calendar) : null;
+        return both ? [{ ...line, name: both[0], text: '' }, { ...line, op: '~', name: both[1], text: '' }] : [line];
+    }
     return [{ ...line, name: unbracket(joined[1]), text: '' }, { ...line, op: joined[2], name: unbracket(joined[3]), text: '' }];
 }
 

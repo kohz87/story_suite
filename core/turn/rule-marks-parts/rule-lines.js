@@ -133,4 +133,7 @@ export const RULE_LINES = Object.freeze({
     stubKnows: line => line?.kind === 'npc' && line.op === '+',
     // `~ npc Old name | name: New name` renames a person; the old name stays as another name (NPC State meters/npc-lines-parts/rename.js). A reply with no mark keeps the label unused, as an unknown one.
     npcRename: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'name'),
+    // `! time +453d 6:15 am` (a stretch, then a bare clock time or part of the day) is read as `! time +453d` then `~ time 6:15 am` (Story Director tracker/time-parts/stretch-clock.js).
+    // A reply with no mark reads the whole as a clock time, as before. Any time line counts, as for `clockFace`, so an old reply with one never gains it on Continue or Re-read.
+    timeJoin: line => line?.kind === 'time',
 });

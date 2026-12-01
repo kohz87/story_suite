@@ -45,13 +45,13 @@ test('the rule table: a key line with a death word is diedAny; other lines and k
     assert.deepEqual(ruleMarksOf(['zzz', 'diedAny', 'diedAny', 7, 'constructor', null]), ['diedAny']);
     assert.deepEqual(ruleMarksOf('diedAny'), []);
     assert.deepEqual(ruleMarksFor([line('? roll Astra | cha | normal | 9')]), ['checks', 'diceInOrder']);
-    assert.deepEqual(ruleMarksFor([line('~ time 4:45 pm')]), ['clockFace'], 'any time line');
+    assert.deepEqual(ruleMarksFor([line('~ time 4:45 pm')]), ['clockFace', 'timeJoin'], 'any time line');
     assert.deepEqual(ruleMarksFor([line('? check lockpick — the lock | dc: normal')]), [], '`check` is Story Director\'s word: no mark');
     assert.deepEqual(ruleMarksFor([line('+ party Mara | class: II')]), ['partyFields', 'partyFour', 'partyRoom'], 'any + party line');
     assert.deepEqual(ruleMarksFor([line('+ party Mara')]), ['partyFields', 'partyFour', 'partyRoom']);
     assert.deepEqual(ruleMarksFor([line('- party Mara')]), ['partyLeft'], 'a leaving line changes no room, and carries only partyLeft');
     assert.deepEqual(RULE_LINES.partyRoom({ kind: 'dm', op: '+', raw: '+ party Mara' }), true, 'conservative: the raw words count, however it parsed');
-    assert.deepEqual(Object.keys(RULE_LINES), ['checks', 'diceInOrder', 'clockFace', 'placeFromMap', 'partyRoom', 'partyFour', 'diedAny', 'factionTags', 'xpKept', 'oneCoin', 'partyFields', 'partyLeft', 'caretWords', 'foesFresh', 'foesClear', 'clockMonth', 'youRank', 'youLook', 'skillPractice', 'assistPlace', 'assistFaction', 'assistFactionFresh', 'assistPresent', 'gearOrder', 'gearFinesse', 'itemIds', 'consumableRecovery', 'placeInside', 'carryRoster', 'restCurrent', 'xpCountsDown', 'xpAimedFirst', 'hitWear', 'companionKnownLevel', 'revealNext', 'npcToward', 'mountRiders', 'supplyKind', 'packPlaceIds', 'foeBandsFine', 'downtimeXp', 'companionGear', 'companionMatch', 'ageAnchor', 'prologueStart', 'youBody', 'foeSteps', 'greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename']);
+    assert.deepEqual(Object.keys(RULE_LINES), ['checks', 'diceInOrder', 'clockFace', 'placeFromMap', 'partyRoom', 'partyFour', 'diedAny', 'factionTags', 'xpKept', 'oneCoin', 'partyFields', 'partyLeft', 'caretWords', 'foesFresh', 'foesClear', 'clockMonth', 'youRank', 'youLook', 'skillPractice', 'assistPlace', 'assistFaction', 'assistFactionFresh', 'assistPresent', 'gearOrder', 'gearFinesse', 'itemIds', 'consumableRecovery', 'placeInside', 'carryRoster', 'restCurrent', 'xpCountsDown', 'xpAimedFirst', 'hitWear', 'companionKnownLevel', 'revealNext', 'npcToward', 'mountRiders', 'supplyKind', 'packPlaceIds', 'foeBandsFine', 'downtimeXp', 'companionGear', 'companionMatch', 'ageAnchor', 'prologueStart', 'youBody', 'foeSteps', 'greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin']);
     assert.ok(ruleMarksFor([line('~ you body: tall')]).includes('youBody'), 'any you line');
     assert.ok(!ruleMarksFor([line('~ you body: tall')]).includes('prologueStart'), 'static per chat');
     assert.ok(ruleMarksFor([line('+ companion Nasai')]).includes('companionGear'), 'any companion line');

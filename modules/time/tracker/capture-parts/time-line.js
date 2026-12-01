@@ -15,7 +15,8 @@ export function applyTimeLine(ctx, line) {
     // "~ time <date> · ! time +2h" on one line is the two lines (the same stretch counts once: timeLine). One command writes one clock op, so
     // its receipt says that op: `from` the clock before the command (the first part that read one), `kind` 'set' if any part set it.
     // A joined line writes one op through plain sets only (a set and an anchored set on one path are a conflict in Story Block).
-    const pieces = splitTimeLine(line);
+    // "! time +453d 6:15 am" (a reply marked `timeJoin`) is also two: the stretch, then that clock time on the day it lands.
+    const pieces = splitTimeLine(line, hasRule(ctx, 'timeJoin') ? { calendar: calendarFor(ctx).calendar } : {});
     const parts = pieces.map((part, n) => timeLine(ctx, part, n > 0, pieces.length === 1));
     const last = parts.at(-1);
     if (parts.length < 2) return last;
@@ -26,6 +27,13 @@ export function applyTimeLine(ctx, line) {
     return { ...last, data: { ...last.data, kind, ...(Number.isSafeInteger(from) ? { from } : {}) }, ...(problem ? { problem } : {}) };
 }
 
+const hasRule = (ctx, name) => Array.isArray(ctx.carrier?.rules) && ctx.carrier.rules.includes(name);
+
+function calendarFor(ctx) {
+    const settings = settingsFrom(typeof ctx.settings === 'function' ? ctx.settings() : ctx.settings);
+    return { settings, calendar: calendarOf(settings, packCalendarOf(ctx.query)) };
+}
+
 // `again`: the second half of a joined line, which is the same line (the same place in the reply), not a new reply.
 function timeLine(ctx, line, again = false, anchorable = true) {
     const director = ctx.draft('director');
@@ -33,10 +41,9 @@ function timeLine(ctx, line, again = false, anchorable = true) {
     // reply, so a reply that repeats "! time +30d" moves the clock 30 days in all (C2-5).
     const turn = (again && replyDraft(director)) || beginTurn(director, ctx, line);
     const { from } = turn;
-    const settings = settingsFrom(typeof ctx.settings === 'function' ? ctx.settings() : ctx.settings);
-    const calendar = calendarOf(settings, packCalendarOf(ctx.query));
+    const { settings, calendar } = calendarFor(ctx);
     // A reply marked `clockFace` (Story Block's rule marks) reads its time lines by the clock-face rules: a clock face is today's time, nothing moves back.
-    const faced = Array.isArray(ctx.carrier?.rules) && ctx.carrier.rules.includes('clockFace');
+    const faced = hasRule(ctx, 'clockFace');
     const read = faced ? clockFaceAfter : timeAfter;
     // `openDay`: the day a jump landed on (stored, so a replay reads the same); the next time line on it may set any clock time there.
     // `soft`: the fallback minutes the clock still stands on (world events); a clock face may go back over them.
