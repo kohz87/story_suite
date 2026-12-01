@@ -1,12 +1,13 @@
 // The game screen's frame around Settings, Diagnostics and Packs: the header, the left column on the desktop, the phone's home list, and the settings search bar.
 import { h } from '../kit/dom.js';
 import { renderCategoryNav } from './category-nav.js';
+import { GAME_NAV_GROUPS } from '../game/nav-items.js';
 
 /** The pages under Setup, in the left column's order. */
 export const SETUP = Object.freeze([{ id: 'settings', name: 'Settings' }, { id: 'diagnostics', name: 'Diagnostics' }, { id: 'packs', name: 'Packs' }]);
 
 /**
- * `on` = { top(id) (a Setup page picked), category(id), query(text), explain(bool), back(), close() }; `subtitle` goes beside the title.
+ * `on` = { play(id) (a Play page picked: the game screen opens on it), top(id) (a Setup page picked), category(id), query(text), explain(bool), back(), close() }; `subtitle` goes beside the title.
  * Returns `{ parts, main, scroller, closeBtn, search, draw(state) }`; `draw` = { top, page: 'home' | 'list' | 'page', current, categories, hints: { [id]: text }, explain, query }
  * marks the open page and redraws the lists. `main` is where the page's nodes go.
  */
@@ -41,10 +42,13 @@ export function createGameFrame(subtitle, on) {
     if (search.value !== state.query) search.value = state.query;
     const pick = id => on.category(id);
     const entry = item => h('button', { type: 'button', class: 'gi', dataset: { top: item.id }, 'aria-current': String(state.top === item.id), onClick: () => on.top(item.id) }, item.name);
-    side.replaceChildren(h('small', 'SETUP'), ...SETUP.flatMap(item => (item.id === 'settings' && state.top === 'settings'
+    // The mock has one frame: the Play pages stay in the left column here (and on the phone's home list); each one hands the screen back to the game screen.
+    const plays = GAME_NAV_GROUPS[0].items;
+    const playEntry = item => h('button', { type: 'button', class: 'gi', dataset: { play: item.id }, onClick: () => on.play?.(item.id) }, item.label);
+    side.replaceChildren(h('small', 'PLAY'), ...plays.map(playEntry), h('small', { class: 'gsetup' }, 'SETUP'), ...SETUP.flatMap(item => (item.id === 'settings' && state.top === 'settings'
       ? [entry(item), h('div', { class: 'subnav' }, renderCategoryNav(state.categories, { current: state.query ? null : state.current, onPick: pick }))]
       : [entry(item)])));
-    home.replaceChildren(...SETUP.map(item => h('button', { type: 'button', class: 'phrow', dataset: { top: item.id }, onClick: () => on.top(item.id) },
+    home.replaceChildren(...plays.map(item => h('button', { type: 'button', class: 'phrow', dataset: { play: item.id }, onClick: () => on.play?.(item.id) }, h('b', item.label), h('small', '›'))), ...SETUP.map(item => h('button', { type: 'button', class: 'phrow', dataset: { top: item.id }, onClick: () => on.top(item.id) },
       h('b', item.name), h('small', `${state.hints?.[item.id] ?? ''} ›`.trim()))));
     list.replaceChildren(renderCategoryNav(state.categories, { current: state.current, onPick: pick }));
   }

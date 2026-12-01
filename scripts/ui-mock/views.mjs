@@ -11,6 +11,8 @@ const ADMIN = 'admin.html';
 // The replica's own words: the closed card opens the tabs (its aria-label); its grid button opens the game screen.
 const CARD = 'Your status. Enter opens your tabs';
 const GAME = 'Open the game screen';
+// The settings categories sit in the left column (desktop) or the phone's list; a few share a name with a Play page.
+const SETTINGS_NAV = '.sov .subnav, .sov .phonelist';
 const REPLY = '#chat .mes.last_mes';
 
 export const VIEWS = [
@@ -28,13 +30,13 @@ export const VIEWS = [
   { id: 'game-story', mock: { file: ADMIN, heading: 'Story' }, built: { steps: [GAME, 'Game screen', 'Story'] } },
   { id: 'game-pulse', mock: { file: ADMIN, heading: 'Pulse and checks' }, built: { steps: [GAME, 'Game screen', 'Pulse and checks'] } },
   { id: 'game-settings', mock: { file: ADMIN, heading: 'Settings' }, built: { steps: [GAME, 'Game screen', 'Settings'] } },
-  { id: 'game-settings-prompts', mock: { file: ADMIN, heading: 'Settings › Prompts and card' }, built: { steps: [GAME, 'Game screen', 'Settings', 'Prompts and card'] } },
+  { id: 'game-settings-prompts', mock: { file: ADMIN, heading: 'Settings › Prompts and card' }, built: { steps: [GAME, 'Game screen', 'Settings', { label: 'Prompts and card', within: SETTINGS_NAV }] } },
   { id: 'game-diagnostics', mock: { file: ADMIN, heading: 'Diagnostics' }, built: { steps: [GAME, 'Game screen', 'Diagnostics'] } },
   { id: 'game-packs', mock: { file: ADMIN, heading: 'Packs' }, built: { steps: [GAME, 'Game screen', 'Packs'] } },
   // One view per settings category: the mock marks each category's page heading with the .gh class (Help has no page in the mock).
   ...['World and time', 'What the suite tracks', 'People', 'Money', 'Look', 'Connections and calls', 'Chat extras', 'Cast and names', 'Budgets', 'Add-ons'].map(name => ({
     id: `game-settings-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
     mock: { file: ADMIN, heading: name },
-    built: { steps: [GAME, 'Game screen', 'Settings', name] },
+    built: { steps: [GAME, 'Game screen', 'Settings', { label: name, within: SETTINGS_NAV }] },
   })),
 ];

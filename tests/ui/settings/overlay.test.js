@@ -19,8 +19,16 @@ test('mounts hidden with the game screen header, the Setup column and the first 
   assert.equal(ov.isOpen(), false);
   assert.equal(ov.el.querySelector('.shd b').textContent, 'Game screen');
   assert.equal(ov.el.querySelector('.shd small').textContent, ' · this chat: Ersveil · Astra');
-  assert.deepEqual(ov.el.querySelectorAll('.gnav .gi').map(n => n.textContent), ['Settings', 'Diagnostics', 'Packs']);
+  assert.deepEqual(ov.el.querySelectorAll('.gnav .gi').map(n => n.textContent), ['People', 'Calendar', 'Story', 'Pulse and checks', 'Settings', 'Diagnostics', 'Packs']);
   assert.equal(ov.el.querySelector('.spage h2').textContent, 'What the suite tracks');
+});
+
+test('a Play page in the left column hands the screen to the game screen (onPlay with its id)', () => {
+  const picked = [];
+  const { ov } = make({ onPlay: id => picked.push(id) });
+  ov.open();
+  ov.el.querySelector('.gnav [data-play="calendar"]').click();
+  assert.deepEqual(picked, ['calendar']);
 });
 
 test('open and close show and hide, call onClose once and ignore repeats', () => {

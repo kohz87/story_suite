@@ -50,11 +50,15 @@ export async function shootBuiltView(page, { url, steps, out, size, colorScheme,
   await page.setViewportSize({ width: size.w, height: size.h });
   await page.emulateMedia({ colorScheme });
   await openReplicaChat(page, url);
-  for (const label of steps) {
-    let target = page.getByText(label, { exact: true }).filter({ visible: true }).first();
-    if (!(await target.count())) target = page.getByLabel(label, { exact: true }).filter({ visible: true }).first();
+  for (const step of steps) {
+    // A step is a label, or { label, within } (the label inside the part of the page `within` selects: "People" is a Play page and a Settings category).
+    const label = typeof step === 'string' ? step : step.label;
+    const root = typeof step === 'string' ? page : page.locator(step.within);
+    let target = root.getByText(label, { exact: true }).filter({ visible: true }).first();
+    if (!(await target.count())) target = root.getByLabel(label, { exact: true }).filter({ visible: true }).first();
     if (!(await target.count())) return { ok: false, error: `no "${label}" on the built page` };
-    await target.click();
+    // A click that cannot land (covered, or slow) is a problem for this pair, not a crash of the whole pass.
+    try { await target.click({ timeout: 8000 }); } catch (err) { return { ok: false, error: `click on "${label}" failed: ${String(err.message).split('\n')[0]}` }; }
     await page.waitForTimeout(500);
   }
   // `crop` (a css selector) shoots just that element (the last reply, for the card views); without it, the whole page.

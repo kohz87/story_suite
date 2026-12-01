@@ -13,6 +13,7 @@ function fakePage({ box = { x: 0, y: 10, width: 390, height: 500 }, found = 1 } 
     goto: async (url, o) => calls.push(['goto', url, o.waitUntil]),
     evaluate: async () => box,
     locator: (css, opts) => ({
+      getByText: label => ({ filter() { return this; }, first: () => ({ count: async () => found, click: async () => calls.push(['scoped-click', css, label]) }) }),
       first: () => ({
         click: async () => calls.push(['locator-click', css, opts?.hasText]),
       }),
@@ -88,4 +89,11 @@ test('shootBuiltView: a step that is not on the page stops the shot with the lab
   const r = await shootBuiltView(page, { url: 'http://127.0.0.1:8001', steps: ['Missing'], out: '/o/b.png', size: { w: 390, h: 844 }, colorScheme: 'dark' });
   assert.deepEqual(r, { ok: false, error: 'no "Missing" on the built page' });
   assert.equal(page.calls.some(c => c[0] === 'shot'), false);
+});
+
+test('shootBuiltView: a step with `within` is found inside that part of the page', async () => {
+  const page = fakePage();
+  const r = await shootBuiltView(page, { url: 'http://127.0.0.1:8001', steps: [{ label: 'People', within: '.subnav' }], out: '/o/b.png', size: { w: 1280, h: 900 }, colorScheme: 'dark' });
+  assert.equal(r.ok, true);
+  assert.deepEqual(page.calls.filter(c => c[0] === 'scoped-click'), [['scoped-click', '.subnav', 'People']]);
 });

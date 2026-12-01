@@ -13,7 +13,7 @@ const EXPLAIN_KEY = 'settings.explain';
 /**
  * Creates the Settings overlay over a `settings` view-model.
  * Options: `doc`, `host`, `settings`, `backStack`, `subtitle`,
- * `renderSection(section, ctx)` (returns the body nodes, or null for the default rows; `ctx.body(section)` gives the default body, the page adds heading and resets), `onChange(key, value, row)`,
+ * `onPlay(id)` (a Play page picked in the left column: the host shows the game screen on it), `renderSection(section, ctx)` (returns the body nodes, or null for the default rows; `ctx.body(section)` gives the default body, the page adds heading and resets), `onChange(key, value, row)`,
  * `onAction(key, label, row)`, `onView(name, args)`, `onClose`, `prefs` (the Explain switch is kept per device: getFold/setFold). Returns `{ el, open(id?), close(), show(id), setQuery(text), isOpen, destroy }`;
  * an id is a category ('suite', 'people', …), 'diagnostics' or 'packs' (the older 'start', 'director' and 'tools' still open their new places).
  */
@@ -52,6 +52,7 @@ export function createSettingsOverlay(options = {}) {
 
   const toTop = () => { frame.scroller.scrollTop = 0; };
   const frame = createGameFrame(subtitle, {
+    play: id => options.onPlay?.(id),
     top: id => { top = id; query = ''; diagnostics.close(); page = id === 'settings' ? 'list' : 'page'; paint(); toTop(); },
     category: id => { page = 'page'; show(id); },
     query: text => { query = text.trim(); if (query) top = 'settings'; paint(); },
