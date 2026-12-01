@@ -288,6 +288,16 @@ Receipt = {
 }
 ```
 
+Three `data` fields are shared by every module that uses them. All are display only (nothing replays from them):
+
+* `data.notUsed: { line, reason }`: the receipt's line was not used, or only part of it was; `reason` is one plain
+  sentence. Write it with `notUsedData(line, reason)` (`core/notused/record.js`); `notUsedOf(receipts)`
+  (`core/notused/read.js`) lists one reply's as `[{ module, line, reason }]`.
+* `data.moved: { days, text }`: a time line moved the date forward by whole days; `text` is
+  "moved N days: <old date> → <new date>". The dates are those of the day the line was read.
+* `data.card: { line, detail?, refused? }`: a line for the reply's Changes (`reply.changes`, below). A time line
+  writes it from the two fields above.
+
 ### 2.5 Validation
 
 Each domain registers `validate(slice, state) → string[]` (empty when fine). After a command's changes are

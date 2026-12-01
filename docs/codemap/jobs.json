@@ -1223,7 +1223,8 @@
   "core/notused/record.js": "The shared not-used record a receipt carries: notUsedData(line, reason) gives data.notUsed as one plain sentence.",
   "core/notused/read.js": "Reads the not-used lines of one reply from its receipts (notUsedOf) for the reply card and the Inspector.",
   "modules/time/tracker/moved-days.js": "The Changes-list entry for a time change that moved the story date across a day boundary: moved N days, old date to new date.",
-  "modules/time/tracker/not-used-time.js": "The receipt data a time line adds when it was not used or cut, and the moved-days entry when a stretch moved the date.",
+  "modules/time/tracker/not-used-time.js": "The receipt data a time line adds when it was not used, cut or read in part (and which words were passed over), the moved-days entry, and the reply's Changes line.",
+  "tests/modules/time/tracker/not-used-host.test.js": "Tests a time line's not-used and moved notices on a whole host: receipts, the reply's Changes, swipe, delete, rebuild and reload.",
   "tests/core/notused/not-used.test.js": "Tests the shared not-used record: the sentence, the clipping, and which receipts of a reply it reads.",
   "tests/modules/time/tracker/moved-days.test.js": "Tests the moved-days entry: whole days across a day boundary, the plain text, and no entry without a forward move.",
   "tests/modules/time/tracker/not-used-time.test.js": "Tests the receipt data a time line adds: the not-used reason and the moved entry."
