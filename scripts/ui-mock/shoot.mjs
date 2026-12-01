@@ -51,8 +51,8 @@ export async function shootBuiltView(page, { url, steps, out, size, colorScheme,
   await page.emulateMedia({ colorScheme });
   await openReplicaChat(page, url);
   for (const label of steps) {
-    let target = page.getByText(label, { exact: true }).first();
-    if (!(await target.count())) target = page.getByLabel(label, { exact: true }).first();
+    let target = page.getByText(label, { exact: true }).filter({ visible: true }).first();
+    if (!(await target.count())) target = page.getByLabel(label, { exact: true }).filter({ visible: true }).first();
     if (!(await target.count())) return { ok: false, error: `no "${label}" on the built page` };
     await target.click();
     await page.waitForTimeout(500);

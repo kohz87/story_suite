@@ -18,6 +18,7 @@ function fakePage({ box = { x: 0, y: 10, width: 390, height: 500 }, found = 1 } 
       }),
     }),
     getByText: label => ({
+      filter() { return this; },
       first: () => ({
         count: async () => { calls.push(['count', label]); return found; },
         click: async () => calls.push(['click', label]),
@@ -26,6 +27,7 @@ function fakePage({ box = { x: 0, y: 10, width: 390, height: 500 }, found = 1 } 
     waitForSelector: async css => calls.push(['wait', css]),
     waitForTimeout: async () => {},
     getByLabel: label => ({
+      filter() { return this; },
       first: () => ({
         count: async () => { calls.push(['count-label', label]); return found; },
         click: async () => calls.push(['click', label]),
