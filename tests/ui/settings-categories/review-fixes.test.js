@@ -18,6 +18,9 @@ import { resetCommand, resetLabel } from '../../../ui/port/resets.js';
 import { textRpgModule } from '../../../examples/text-rpg/src/module.js';
 import { realSettings } from '../fixtures/real-settings.js';
 
+// Text RPG teaches skill lines of its own, so it loads without the built-in Skills (which takes its place).
+const BESIDE_TEXT_RPG = BUILTIN_MODULES.filter(mod => mod.id !== 'skills');
+
 const quiet = { onChange() {}, onAction() {}, go() {}, repaint() {} };
 const drawPage = (vm, id) => {
   const category = settingsCategories(vm.sections).find(c => c.id === id);
@@ -31,7 +34,7 @@ async function withPlugin(t) {
   const warn = console.warn;
   console.warn = () => {};
   let host = null;
-  host = await createHost({ core: true, modules: [...BUILTIN_MODULES, textRpgModule({ feature: id => host.sdk.feature(id) })] });
+  host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, textRpgModule({ feature: id => host.sdk.feature(id) })] });
   console.warn = warn;
   t.after(() => host.close());
   const writes = { settings: host.settings, features: host.features };

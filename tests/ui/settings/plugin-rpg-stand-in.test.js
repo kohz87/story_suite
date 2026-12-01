@@ -15,10 +15,13 @@ import { selectPluginPages } from '../../../ui/select/plugin-pages.js';
 import { gearOn } from '../../../modules/inventory/state.js';
 import { definitionProblems } from '../../../core/registry/registry-checks-parts/problems.js';
 
+// Text RPG teaches skill lines of its own, so it loads without the built-in Skills (which takes its place).
+const BESIDE_TEXT_RPG = BUILTIN_MODULES.filter(mod => mod.id !== 'skills');
+
 async function live(t) {
     t.mock.method(console, 'warn', () => {});
     let host = null;
-    host = await createHost({ core: true, modules: [...BUILTIN_MODULES, textRpgModule({ feature: id => host.sdk.feature(id) })] });
+    host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, textRpgModule({ feature: id => host.sdk.feature(id) })] });
     t.after(() => host.close());
     const tools = createToolsHandle({ runtime: host });
     const selectors = buildSelectors(() => null, host.sdk, tools);
@@ -96,7 +99,7 @@ test('D: a module icon is kept in sdk.modules(), shown on its Start card, and ch
 
 test('E: the number input of a plug-in page sends a number', async t => {
     const typed = { id: 'typed', name: 'Typed', version: '0.0.1', features: [{ id: 'typed.on', label: 'Typed', default: true }], settings: { section: 'Typed', defaults: { count: 3 }, schema: { count: { type: 'int', label: 'Count', min: 1, max: 9 } } } };
-    const host = await createHost({ core: true, modules: [...BUILTIN_MODULES, typed] });
+    const host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, typed] });
     t.after(() => host.close());
     const tools = createToolsHandle({ runtime: host });
     const port = createSbPort({ sdk: host.sdk, writes: { settings: host.settings, features: host.features }, tools, selectors: buildSelectors(() => null, host.sdk, tools), rpgValues: () => host.sdk.settings('story-block') });

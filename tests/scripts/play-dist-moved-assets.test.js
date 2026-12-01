@@ -19,7 +19,7 @@ const at = (...parts) => path.join(out, 'x', ...parts);
 
 test('the play build copies the stylesheets and fonts to the same path they have in the source tree', () => {
   for (const file of [
-    'manifest.json', 'suite.css', 'modules/rpg/view/lean-rpg.css', 'modules/rpg/view/bars.css', 'modules/rpg/view/check-card.css', 'assets/fonts/nunito/nunito-latin-400.woff2', 'ui/css/fonts.css', 'ui/css/tokens.css', 'ui/css/drawer.css',
+    'manifest.json', 'suite.css', 'modules/rpg/view/lean-rpg.css', 'modules/rpg/view/bars.css', 'assets/fonts/nunito/nunito-latin-400.woff2', 'ui/css/fonts.css', 'ui/css/tokens.css', 'ui/css/drawer.css',
   ]) assert.ok(fs.existsSync(at(file)), `${file} is in the build`);
 });
 
@@ -28,7 +28,7 @@ test('the bundle names a module by its path from the extension folder, so a styl
   const code = fs.readFileSync(at(live), 'utf8');
   assert.match(code, /new URL\("modules\/rpg\/live\/index\.js", import\.meta\.url\)/);
   const base = at('modules/rpg/live/');
-  for (const sheet of ['../view/lean-rpg.css', '../view/bars.css', '../view/check-card.css']) {
+  for (const sheet of ['../view/lean-rpg.css', '../view/bars.css']) {
     assert.ok(fs.existsSync(path.resolve(base, sheet)), `${sheet} resolves`);
   }
 });

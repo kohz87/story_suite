@@ -7,11 +7,6 @@ import { dice } from '../../../../core/interaction/dice.js';
 import { hashJson } from '../../../../core/replay.js';
 import { COMBAT_V1_TEMPLATES } from '../../../../modules/rpg/templates-combat.js';
 import { logOfV1 } from '../../../../modules/rpg/board/fight-view-v1-log.js';
-import { readSheet } from '../../../../modules/rpg/read.js';
-import { gearQuery } from '../../../../modules/rpg/board/gear-query.js';
-import { sheetWithGear } from '../../../../modules/rpg/gear.js';
-import { bonusTable } from '../../../../modules/rpg/checks/result.js';
-import { STATS } from '../../../../modules/rpg/names.js';
 import { equip, reply } from '../../inventory/gear-inventory.helpers.js';
 
 const set = (host, slug, fields) => host.sdk.command('dm.set', { module: `pack.chat/${slug}`, fields });
@@ -58,14 +53,4 @@ test('the witness holds the geared stats for a marked fight only', async t => {
     await equip(host, 'Swift Boots');
     assert.notEqual(hashJson(fightKind.witness(host.head(), marked, [])), bare[0], 'worn: another fight');
     assert.equal(hashJson(fightKind.witness(host.head(), old, [])), bare[1], 'an old fight reads no gear stats');
-});
-
-test('a story check\'s table uses the stat with gear; the sheet without it gives the base', async t => {
-    const host = await world(t), query = (name, args) => gearQuery(host.head())(name, args);
-    const bonusOf = sheet => bonusTable([{ name: 'Ren', level: 8, stats: sheet.characters[0].stats, skills: [] }])[0].stats[STATS.indexOf('agi')];
-    const sheet = readSheet(host.head());
-    assert.equal(bonusOf(sheetWithGear(sheet, query)), bonusOf(sheet), 'nothing worn');
-    await equip(host, 'Swift Boots');
-    const base = readSheet(host.head());
-    assert.equal(bonusOf(sheetWithGear(base, query)) - bonusOf(base), Math.floor(15 / 2) - Math.floor(11 / 2));
 });

@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { checksModule } from '../../../../modules/checks/module.js';
 import { OPENING, castHost, castSource, entry, people, said, settle, withRoads } from './helpers.js';
 
 const FENNA = entry('fenna', { start: { place: 'Bluewatch docks', goal: 'keep the night ferry running', routine: 'works the night ferry' } });
@@ -30,7 +31,7 @@ for (const profile of ['', 'Quick']) {
                 });
             });
         };
-        const host = await castHost({ source: withRoads(castSource([FENNA])), model: call, hostSettings: { quickConnection: profile } });
+        const host = await castHost({ source: withRoads(castSource([FENNA])), model: call, hostSettings: { quickConnection: profile }, extra: [checksModule] });
         try {
             host.settings.set('story-block', 'assistClassifier', true);
             await host.send('Hello.', said('Dawn.', OPENING));

@@ -90,7 +90,8 @@ for (const built of [false, true]) test(`a v1 fight on the port${built ? ' (a sh
         await host.st.loadChat([{ is_user: false, name: 'Narrator', mes: 'Another story.', extra: {} }], 'another-chat');
         assert.equal(session(host), null, 'no fight in the other chat');
         assert.equal(host.ctx.chatMetadata.storySuiteInteraction, undefined, 'and no hold or scratch');
-        assert.notEqual(JSON.stringify(host.head()), keptState, 'the other chat has its own state');
+        // (the whole state is not compared: the two chats' states may differ only by the dice record, which a reply with no change line no longer stores)
+        assert.deepEqual(host.ctx.chat.map(message => message.mes), ['Another story.'], 'the other chat is the open one, with only its own message');
         host.ctx.chatMetadata = keptMeta;
         await host.st.loadChat(keptChat, 'lifecycle-back');
         assert.equal(JSON.stringify(host.head()), keptState, 'switching back: the first chat as it was');

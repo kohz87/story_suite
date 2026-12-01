@@ -1,59 +1,21 @@
-// The RPG's beforeGenerate hook on the real host (testkit createHost: registry, command bus, store, turn): Assist's pre-roll stepping aside,
-// merged hook limits, and the "send without the RPG" flag. The roll planner is gone: the hook offers the story-check dice and the fight kind, and asks no model for a plan.
+// The RPG's beforeGenerate hook on the real host (testkit createHost: registry, command bus, store, turn): merged hook limits and the
+// "send without the RPG" flag. The roll planner is gone: the hook offers the fight kind and asks no model for a plan.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostAvailable } from '../../../testkit/index.js';
 import { createLeanRpgPart, createPrecall } from '../../../modules/rpg/index.js';
-import { setup, sheetDomain, tailOf } from './helpers.js';
+import { setup } from './helpers.js';
 import { v1Blocks } from './board/v1.helpers.js';
 import { discardBoard } from '../../core/helpers/board-port.js';
 
 const available = await hostAvailable();
 const skip = available.ok ? false : available.reason;
 const MESSAGE = 'I hit the lead rat with Iron Breath, Ren covers me with Spark.';
-const rolled = host => host.ctx.chat.flatMap(message => message.extra?.storySuite?.receipts ?? []).filter(receipt => receipt.type === 'rpg.dice');
 
-test('Assist\'s pre-roll steps aside while the RPG is on and the chat has a Character block, and not otherwise', async () => {
-    const { createClassifier } = await import('../../../modules/assist/classifier.js');
-    const { SETTING } = await import('../../../modules/assist/common.js');
-    const { fakeModel } = await import('../assist/helpers/fakes.js');
-    const sheetState = blocks => ({ v: 2, meta: { rev: 0, claims: {} }, domains: { dataModules: sheetDomain(blocks) } });
-    const ask = async ({ feature, blocks }) => {
-        const callModel = fakeModel('none');
-        const classifier = createClassifier({
-            callModel, settings: () => ({ [SETTING.classifier]: true, [SETTING.profile]: '' }), chat: () => [{ is_user: false, mes: 'Hello.' }, { is_user: true, mes: 'I sneak past the guard.' }],
-            chatId: () => 'c', hasKind: () => true, log: { add: entry => entry }, warn: () => {},
-        });
-        await classifier.beforeGenerate({ state: sheetState(blocks), feature: id => feature && id === 'story-block.rpg', chat: { length: 2, lastUser: '' } }, { type: 'normal' });
-        return callModel.calls.length;
-    };
-    assert.equal(await ask({ feature: true, blocks: v1Blocks() }), 0, 'on, with a Character block: no call');
-    assert.equal(await ask({ feature: false, blocks: v1Blocks() }), 1, 'feature off: Assist as before');
-    assert.equal(await ask({ feature: true, blocks: { foes: v1Blocks().foes } }), 1, 'on, but no Character block: Assist as before');
-});
-
-test('with the feature off none of the RPG settings is read: no note, no numbers', async () => {
+test('with the feature off none of the RPG settings is read: nothing is offered', async () => {
     const boom = () => { throw new Error('read'); };
     const precall = createPrecall({ chat: boom, metadata: boom });
-    const view = { feature: () => false, settings: boom, state: {} };
-    const out = await precall.beforeGenerate(view, { type: 'normal' });
-    assert.deepEqual(out.problems.map(problem => [problem.code, problem.quiet]), [['DICE_SKIPPED', true]]);
-    assert.match(out.problems[0].message, /RPG is off/u);
-});
-
-test('skipped dice reasons survive merged hooks quietly on normal sends', async () => {
-    const { mergeParts } = await import('../../../modules/scene/domains/index.js');
-    const messages = [{ is_user: false, mes: 'Before.' }, { is_user: true, mes: 'I wait.' }];
-    const state = { meta: { claims: {} }, domains: { dataModules: sheetDomain({}) } };
-    const view = { state, feature: id => id === 'story-block.rpg', settings: () => ({}) };
-    const precall = createPrecall({ chat: () => messages, metadata: () => ({}) });
-    const merged = mergeParts([{ hooks: { beforeGenerate: precall.beforeGenerate } }, { hooks: { beforeGenerate: () => ['another note'] } }]);
-    const out = await merged.hooks.beforeGenerate(view, { type: 'normal', commit: true });
-    assert.deepEqual(out.lines, ['another note']);
-    assert.deepEqual(out.problems.map(p => [p.code, p.quiet]), [['DICE_SKIPPED', true]]);
-    assert.match(out.problems[0].message, /no active character/u);
-    assert.equal(await precall.beforeGenerate(view, { type: 'normal', commit: false }), null);
-    assert.equal(await precall.beforeGenerate(view, { type: 'swipe', commit: true }), null);
+    assert.equal(await precall.beforeGenerate({ feature: () => false, settings: boom, state: {} }, { type: 'normal' }), null);
 });
 
 test('discarding a fight clears even an older unsent copy', () => {
@@ -90,17 +52,14 @@ test('B3: merged beforeGenerate hooks each keep their own limit: a slow part is 
     assert.ok(merged.hooks.beforeGenerate.timeoutMs > 4 * 2500);
 });
 
-test('"Send without the RPG for now": the next reply is sent with no dice, then the flag goes and the one after is offered its dice as usual', { skip }, async () => {
+test('"Send without the RPG for now": the next reply is sent with no fight set-up, then the flag goes and the one after is as usual', { skip }, async () => {
     const { host, callModel } = await setup({ blocks: v1Blocks(), board: true });
     host.ctx.chatMetadata = { storySuite: { rpgStart: { asked: true, skip: true } } };
     await host.send(MESSAGE, 'The rats scatter.');
     assert.equal(callModel.calls.length, 0, 'no model call');
-    assert.deepEqual(rolled(host), [], 'no dice');
     assert.deepEqual(host.ctx.chatMetadata.storySuite, { rpgStart: { asked: true } }, 'the flag is let go once the reply is captured; the choice stays');
-    assert.ok(host.turn.problems().some(p => p.code === 'DICE_SKIPPED' && p.quiet && /chose to send without/u.test(p.message)));
     await host.send(MESSAGE, 'The rats scatter again.');
     assert.equal(callModel.calls.length, 0, 'no model is ever asked for a plan');
-    assert.equal(rolled(host).length, 1, 'the next send has its story-check dice');
     host.close();
 });
 
@@ -119,9 +78,7 @@ test('the no-dice flag is only for a normal send, and a chat that never used it 
     const { host, callModel } = await setup({ blocks: v1Blocks(), board: true });
     await host.send(MESSAGE, 'The rats scatter.');
     host.ctx.chatMetadata = { storySuite: { rpgStart: { skip: true } } };
-    const dice = rolled(host).length;
     await host.swipe('Swiped.');
-    assert.equal(rolled(host).length > dice - 1, true, 'a swipe is offered its dice');
     assert.equal(callModel.calls.length, 0, 'no model call');
     host.close();
 });

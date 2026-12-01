@@ -23,7 +23,7 @@ export function precheck(ctx, payload = {}) {
     if (!ctx.claim(claimKey(key))) ctx.fail('CLAIMED', 'This message has already been turned into a check.');
     const made = ctx.call(`capture.${CHECK_KIND}`, { ...line, index: 0, word: CHECK_KIND }) ?? {};
     const result = made.data?.v2?.result ?? made.data ?? {};
-    const outcome = result.outcome;
+    const band = typeof result.band === 'string' ? result.band : null;
     return {
         summary: String(made.summary ?? '').trim() || `A ${line.name} check is made.`,
         narrate: true,
@@ -33,8 +33,8 @@ export function precheck(ctx, payload = {}) {
             skill: line.name,
             dc: line.labels.dc,
             check: typeof result.check === 'string' ? result.check : null,
-            rolled: typeof outcome === 'string',
-            outcome: typeof outcome === 'string' ? outcome : null,
+            rolled: band !== null,
+            band,
         },
     };
 }

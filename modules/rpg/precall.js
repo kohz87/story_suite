@@ -1,13 +1,10 @@
 // The roll hook (SPEC_RPG §2R A3). Rolls are made by the fight board; the optional pre-check reads new foes without planning dice.
-// The fight board is an interaction (board/interaction.js): the core settles a staged fight as the reply's prelude, so here beforeGenerate only offers separate dice for story
-// checks beside it; with no fight to carry it offers the fight kind (the pre-check's groups as an opening) or tells the narrator how to open one (noFight). canGenerate holds a send
-// for the reader's choice when a typed attack meets a known foe. Nothing here asks a model for a plan.
+// The fight board is an interaction (board/interaction.js): the core settles a staged fight as the reply's prelude. With no fight to carry, beforeGenerate offers the fight kind
+// (the pre-check's groups as an opening) or tells the narrator how to open one (noFight). canGenerate holds a send for the reader's choice when a typed attack meets a known foe.
+// Nothing here asks a model for a plan.
 import { hashText, normalizeType } from '../assist/common.js';
-import { DICE, LEAN_RPG_FEATURE, PRACTICE, PRACTICE_SETTING, checksOn, practiceOf } from './names.js';
+import { LEAN_RPG_FEATURE, PRACTICE, PRACTICE_SETTING, practiceOf } from './names.js';
 import { readSheet } from './read.js';
-import { dicePayload } from './checks/dice.js';
-import { membersOf } from './practice.js';
-import { sheetWithGear } from './gear-parts/stat-bonus.js';
 import { knownFoeAction } from './board/action-gate.js';
 import { readRecord } from '../../core/persist.js';
 import { priorPayload } from '../../core/interaction/send.js';
@@ -119,55 +116,34 @@ export function createPrecall({ chat, metadata = () => null, moduleId = 'story-b
 
     async function offerFor(view, info = {}) {
         const type = normalizeType(info?.type);
-        const skipped = (reason, answer = null) => type === 'normal' && info?.commit !== false
-            ? { ...(answer ?? {}), problems: [{ code: 'DICE_SKIPPED', quiet: true, message: `Story-check dice were not offered: ${reason}.` }] } : answer;
-        if (view?.feature?.(LEAN_RPG_FEATURE) !== true) return skipped('the RPG is off');
-        if (info?.commit === false) return null;
+        if (view?.feature?.(LEAN_RPG_FEATURE) !== true || info?.commit === false) return null;
         if (!['normal', 'regenerate', 'swipe'].includes(type)) return null;
         // The reader's message: the last one for a send or a regenerate, the one before the reply for a swipe.
         const messages = chat() ?? [];
-        if (!messages.some(message => message && !message.is_user)) return skipped('there is no earlier story reply');
+        if (!messages.some(message => message && !message.is_user)) return null;
         const index = type === 'swipe' ? messages.length - 2 : messages.length - 1;
         const last = messages[index];
-        if (!last?.is_user) return skipped('there is no reader message to roll for');
+        if (!last?.is_user) return null;
         const text = String(last.mes ?? '').trim();
-        if (!text) return skipped('the reader message is empty');
+        if (!text) return null;
         const { sheet, stale } = currentFoes(view, messages, readSheet(view.state), text, index);
         const key = `${index}-${hashText(text)}`;
         const startAnchor = readRecord(messages[index - 1])?.sid;
-        const values = readSettings(view, moduleId);
-        const diceReason = () => type === 'normal' && noDice.peek() ? 'the reader chose to send without the RPG'
-            : !sheet.characters.length ? 'there is no active character' : !checksOn(values) ? 'Story checks are off' : null;
-        const makeDice = () => ({ type: DICE, payload: dicePayload(membersOf(view, sheetWithGear(sheet, (name, args) => view.query?.(name, args))), values) });
         let meta = null;
         try { meta = metadata(); } catch { /* no fight without chat metadata */ }
-        // A fight the reader staged and sent, or one an earlier try of this reply carried (a regenerate, a swipe): the core settles it as the reply's preludes (interaction/hooks.js);
-        // here it only tells the narrator the fight already rolled and offers the separate story-check dice.
-        if (carried(meta, messages, type, last, startAnchor, index)?.kindId === FIGHT_KIND) {
-            const reason = diceReason();
-            const answer = { ...(reason ? {} : { lines: [{ text: 'Use story-check dice only for separate non-combat attempts; the fight board already rolled every exchange, so do not roll those again.', keep: true }] }), ...(reason ? {} : { commands: [makeDice()] }) };
-            return reason ? skipped(reason, answer) : answer;
-        }
-        if (type === 'normal' && info.commit !== false && !(info.again && checked.get(last) === key) && !waiting(pendingStart(meta, messages))) {
+        // A fight the reader staged and sent, or one an earlier try of this reply carried (a regenerate, a swipe): the core settles it as the reply's preludes (interaction/hooks.js).
+        if (carried(meta, messages, type, last, startAnchor, index)?.kindId === FIGHT_KIND) return null;
+        if (type === 'normal' && !(info.again && checked.get(last) === key) && !waiting(pendingStart(meta, messages))) {
             const offer = await precheck(view, sheet, messages, key, text, startAnchor, stale);
-            if (offer) {
-                const reason = diceReason();
-                const answer = { ...offer, ...(noFight(sheet, stale) ?? {}), ...(reason ? {} : { commands: [makeDice()] }) };
-                return reason ? skipped(reason, answer) : answer;
-            }
+            if (offer) return { ...offer, ...(noFight(sheet, stale) ?? {}) };
         }
-        const reason = diceReason();
-        if (reason && (type === 'normal' && noDice.peek() || !sheet.characters.length)) return skipped(reason);
-        // Story checks (checks/dice.js): this reply, which carries no fight, is offered three dice, rolled from its own seed and recorded with it, together with the
-        // rules, difficulty numbers and practice in force now and each member's bonuses (a Re-read and a replay use these, never the settings of the day). The switch is
-        // Story checks alone, as the grammar line is: Rolls (the fights' setting) does not matter, so the static prompt does not move with it.
-        const dice = reason ? null : makeDice();
-        // Foes a reply set that the reader keeps typing past lapse (board/lapse.js): a prelude after the dice (their seed stays as it was) clears them with a receipt.
+        // "Send without the RPG for now", or no character: nothing more is offered.
+        if (type === 'normal' && noDice.peek() || !sheet.characters.length) return null;
+        // Foes a reply set that the reader keeps typing past lapse (board/lapse.js): a prelude clears them with a receipt.
         const lapse = lapseOffer(view, { sheet: readSheet(view.state), messages, index, text, meta });
         // No model is asked for a plan: with no fight to carry the reply goes out as one the planner once answered "none" to.
-        const first = lapse ? null : noFight(sheet, stale), commands = [dice, lapse].filter(Boolean);
-        const answer = commands.length ? { ...(first ?? {}), commands } : first;
-        return reason ? skipped(reason, answer) : answer;
+        const first = lapse ? null : noFight(sheet, stale);
+        return lapse ? { ...(first ?? {}), commands: [lapse] } : first;
     }
 
     function beforeGenerate(view, info = {}) {

@@ -12,6 +12,7 @@ import { createHost } from '../../../../testkit/index.js';
 import { featureProblems } from '../../../../core/features.js';
 import { allowedGrammar, allowedKinds } from '../../../../modules/assist/index.js';
 import { createModule, storyDirectorModule } from '../../../../modules/director/module.js';
+import { checksModule } from '../../../../modules/checks/module.js';
 import { GRAMMAR, TAIL_HEADER } from '../../../../modules/world/chronicle/note.js';
 import { PACING_TEXT, staticText } from '../../../../modules/time/tracker/note.js';
 import { STATIC_TEXT as WORLD_PARAGRAPHS } from '../../../../modules/world/chronicle/note.js';
@@ -28,7 +29,7 @@ async function newHost({ features = {}, modules = [] } = {}) {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.sdk.feature(id) } });
     // The World pulse is left off: the fixtures hold the prompt of the thread features alone.
-    host = await createHost({ modules: [...modules, module], settings: { features: { 'story-director.pulse': false, ...features } } });
+    host = await createHost({ modules: [...modules, module, checksModule], settings: { features: { 'story-director.pulse': false, ...features } } });
     return host;
 }
 const tailOf = host => sent(host, TAIL_KEY).at(-1) ?? '';
@@ -58,7 +59,7 @@ test('the feature: declared, on by default, out of the Lean preset; initiative a
     assert.deepEqual(featureProblems(def), [], 'the feature tags all name declared features');
     const tagged = Object.entries(def.capture.kinds).filter(([, spec]) => spec.feature === THREADS_FEATURE).map(([kind]) => kind).sort();
     assert.deepEqual(tagged, [...OWNED_KINDS].sort());
-    for (const kind of ['quest', 'hook', 'time', 'check']) assert.equal(def.capture.kinds[kind].feature, undefined, kind);
+    for (const kind of ['quest', 'hook', 'time']) assert.equal(def.capture.kinds[kind].feature, undefined, kind);
     assert.deepEqual([...THREAD_KINDS_OWNED].sort(), ['agenda', 'beat', 'clock', 'event', 'secret']);
     assert.deepEqual(['agenda', 'quest', 'hook'].map(ownedKind), [true, false, false]);
     // The tail's and the queries' reading of the feature: on unless the host says it is off.
@@ -88,9 +89,9 @@ test('on: the static part and the kinds are what the fixtures hold, byte for byt
         assert.match(gone.static, /Only on, due and arrive take a date, as <date, clock time>/);
         assert.ok(!gone.static.includes(PACING_TEXT));
         for (const paragraph of WORLD_PARAGRAPHS.split('\n')) assert.ok(!got.static.includes(paragraph) && !gone.static.includes(paragraph));
-        // The thread kinds ride on the `agenda` line; a fresh story has no route, landmark or world entry, and the check line is the RPG-off one.
+        // The thread kinds ride on the `agenda` line; a fresh story has no route, landmark or world entry (the check line is the Checks module's).
         // (Story Block 2.19.0 lists a kind that has only `heads` too: quest and trip carry heads, no grammar line.)
-        assert.deepEqual(gone.kinds.filter(entry => entry.grammar).map(entry => entry.kind), ['check', 'hook', 'time']);
+        assert.deepEqual(gone.kinds.filter(entry => entry.grammar).map(entry => entry.kind), ['hook', 'time']);
         assert.deepEqual(got.kinds.filter(entry => entry.grammar).map(entry => entry.kind).filter(kind => !gone.kinds.some(entry => entry.kind === kind && entry.grammar)).sort(), ['agenda', 'faction', 'world']);
         // What stays: the Director lines and the hook, quest and time line (the fields are in the grammar lines).
         assert.ok(gone.static.startsWith(staticText({ threads: false }).split('\n')[0]));

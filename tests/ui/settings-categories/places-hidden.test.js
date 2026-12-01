@@ -9,6 +9,9 @@ import { buildSelectors } from '../../../ui/select/build.js';
 import { settingsCategories } from '../../../ui/select/settings-nav.js';
 import { textRpgModule } from '../../../examples/text-rpg/src/module.js';
 
+// Text RPG teaches skill lines of its own, so it loads without the built-in Skills (which takes its place).
+const BESIDE_TEXT_RPG = BUILTIN_MODULES.filter(mod => mod.id !== 'skills');
+
 function placesOf(vm) {
   const map = new Map();
   const add = (place, rows) => { for (const row of rows) map.set(row.key, [...(map.get(row.key) ?? []), place]); };
@@ -22,7 +25,7 @@ async function viewWith(t, features) {
   const warn = console.warn;
   console.warn = () => {};
   let host = null;
-  host = await createHost({ core: true, modules: [...BUILTIN_MODULES, textRpgModule({ feature: id => host.sdk.feature(id) })] });
+  host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, textRpgModule({ feature: id => host.sdk.feature(id) })] });
   console.warn = warn;
   t.after(() => host.close());
   for (const id of features) host.features.set(id, true);

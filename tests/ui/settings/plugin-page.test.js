@@ -13,11 +13,14 @@ import { textRpgModule } from '../../../examples/text-rpg/src/module.js';
 import { pluginCommand } from '../../../ui/port/plugin-settings.js';
 import { selectPluginPages } from '../../../ui/select/plugin-pages.js';
 
+// Text RPG teaches skill lines of its own, so it loads without the built-in Skills (which takes its place).
+const BESIDE_TEXT_RPG = BUILTIN_MODULES.filter(mod => mod.id !== 'skills');
+
 async function live(t, withPlugin) {
     t.mock.method(console, 'warn', () => {});
     let host = null;
     const extra = withPlugin ? [textRpgModule({ feature: id => host.sdk.feature(id) })] : [];
-    host = await createHost({ core: true, modules: [...BUILTIN_MODULES, ...extra] });
+    host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, ...extra] });
     t.after(() => host.close());
     const writes = { settings: host.settings, features: host.features };
     const tools = createToolsHandle({ runtime: host });
@@ -76,7 +79,7 @@ const typed = {
 };
 
 test('a plug-in page write is checked by the field type', async t => {
-    const host = await createHost({ core: true, modules: [...BUILTIN_MODULES, typed] });
+    const host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, typed] });
     t.after(() => host.close());
     const modules = () => host.sdk.modules();
     const set = (key, value) => pluginCommand('settings.set', { key: `plugin.typed.${key}`, value }, { settings: host.settings }, modules);

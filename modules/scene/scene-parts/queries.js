@@ -4,6 +4,7 @@ import { WEATHER_FEATURE, YOU_FEATURE } from '../constants.js';
 import { rankLabelIn, wornWords } from '../you.js';
 import { initialScene } from './state.js';
 import { ageOn, stageOf, storyDate } from '../you-parts/age.js';
+import { leadCondition, leadOf } from '../you-parts/lead.js';
 
 export const sceneQueries = {
     'scene.place': state => ({ ...(state?.domains?.scene?.place ?? initialScene().place) }),
@@ -14,7 +15,7 @@ export const sceneQueries = {
         return typeof text === 'string' && text ? { text } : null;
     }, { feature: WEATHER_FEATURE }),
     // What {{user}} wears and their condition, `{ wearing, condition, position }` ('' for a wearing or condition no reply said, no `position` key until one is set; null while `story-block.you` is off).
-    // `body` (the lasting body) once set.
+    // `body` (the lasting body) once set. `condition` leads with the wounds and strain the Skills module keeps (you-parts/lead.js).
     // With a pack that gives a Rank (`packs.youRank`), also `rank` and `rankLabel` (the pack's word for it); without one the stored rank is
     // kept but not answered.
     'scene.you': Object.assign((state, _args, tools) => {
@@ -23,7 +24,7 @@ export const sceneQueries = {
         const label = typeof tools?.query === 'function' ? rankLabelIn(tools.query) : '';
         // With gear on (B1.4) also `outfit` and `look` once set, and `gear`: the words for what is equipped.
         const extra = Object.fromEntries([['outfit', text('outfit')], ['look', text('look')], ['gear', wornWords(state)], ['body', text('body')]].filter(([, words]) => words));
-        return { ...(label ? { rank: text('rank'), rankLabel: label } : {}), wearing: text('wearing'), condition: text('condition'), ...extra, ...(text('position') ? { position: text('position') } : {}) };
+        return { ...(label ? { rank: text('rank'), rankLabel: label } : {}), wearing: text('wearing'), condition: leadCondition(leadOf(tools), text('condition')), ...extra, ...(text('position') ? { position: text('position') } : {}) };
     }, { feature: YOU_FEATURE }),
     // {{user}}'s age, `{ born: { year, month, day }, age, stage }` (stage: child, young teen, teen, adult, elder), on the story clock now or at `{ minutes }`; null
     // until the story has stated an age, while the date is unknown, and on a date before the birth.

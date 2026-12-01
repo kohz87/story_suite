@@ -13,13 +13,6 @@
       ]
     },
     {
-      "kind": "check",
-      "grammar": "? check <skill or stat> — what is tried | dc: easy|normal|hard|very hard | who: Name | vs: Name (no result: code rolls once, tell its outcome from the tail; one under [Happened] is not rolled again)",
-      "heads": [
-        "? check"
-      ]
-    },
-    {
       "kind": "clock",
       "grammar": "",
       "heads": [

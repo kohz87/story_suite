@@ -8,7 +8,7 @@ import { rpgCommand } from '../../../ui/port/rpg.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
-import { AUTO_CAP_SETTING, CHECKS_SETTING, JOIN_SETTING, LEVEL_CAP_SETTING, PRACTICE_SETTING, PRECHECK_SETTING } from '../../../modules/rpg/names.js';
+import { AUTO_CAP_SETTING, JOIN_SETTING, LEVEL_CAP_SETTING, PRACTICE_SETTING, PRECHECK_SETTING } from '../../../modules/rpg/names.js';
 import { DIFFICULTY_SETTING, STANDARD_SETTING } from '../../../modules/rpg/rules.js';
 import { XP_RATE_SETTING } from '../../../modules/rpg/levels.js';
 
@@ -19,11 +19,11 @@ const set = (writes, key, value, values) => rpgCommand('settings.set', { key, va
 describe('RPG page rows', () => {
   it('show the defaults when nothing is stored', () => {
     const rows = selectRpgRows(undefined);
-    assert.deepEqual(['Standard', 99, 100, 3, 'Ask', true, 3, true], ['rpg.difficulty', 'rpg.levelCap', 'rpg.xpRate', 'rpg.practicePerSkillUse', 'rpg.companions', 'rpg.setUpAFightFromMyAttack', 'rpg.autoExchanges', 'rpg.storyChecksUseYourStats'].map(k => valueOf(rows, k)));
+    assert.deepEqual(['Standard', 99, 100, 3, 'Ask', true, 3], ['rpg.difficulty', 'rpg.levelCap', 'rpg.xpRate', 'rpg.practicePerSkillUse', 'rpg.companions', 'rpg.setUpAFightFromMyAttack', 'rpg.autoExchanges'].map(k => valueOf(rows, k)));
   });
   it('read the stored values through the old page’s keys', () => {
-    const rows = selectRpgRows({ [DIFFICULTY_SETTING]: 'harsh', [LEVEL_CAP_SETTING]: 20, [XP_RATE_SETTING]: 150, [PRACTICE_SETTING]: 5, [JOIN_SETTING]: 'auto', [PRECHECK_SETTING]: false, [AUTO_CAP_SETTING]: 9, [CHECKS_SETTING]: false });
-    assert.deepEqual(['Harsh', 20, 150, 5, 'Automatically', false, 9, false], ['rpg.difficulty', 'rpg.levelCap', 'rpg.xpRate', 'rpg.practicePerSkillUse', 'rpg.companions', 'rpg.setUpAFightFromMyAttack', 'rpg.autoExchanges', 'rpg.storyChecksUseYourStats'].map(k => valueOf(rows, k)));
+    const rows = selectRpgRows({ [DIFFICULTY_SETTING]: 'harsh', [LEVEL_CAP_SETTING]: 20, [XP_RATE_SETTING]: 150, [PRACTICE_SETTING]: 5, [JOIN_SETTING]: 'auto', [PRECHECK_SETTING]: false, [AUTO_CAP_SETTING]: 9 });
+    assert.deepEqual(['Harsh', 20, 150, 5, 'Automatically', false, 9], ['rpg.difficulty', 'rpg.levelCap', 'rpg.xpRate', 'rpg.practicePerSkillUse', 'rpg.companions', 'rpg.setUpAFightFromMyAttack', 'rpg.autoExchanges'].map(k => valueOf(rows, k)));
   });
   it('sit in the settings view-model as the RPG section, within the contract, and the page draws', () => {
     const vm = selectSettings({ host: {}, schema: {}, defaults: {}, features: [], rpg: { [JOIN_SETTING]: 'off' } });
@@ -39,8 +39,8 @@ describe('RPG page commands write the old page’s keys', () => {
   it('every row stores under its setting, with the old clamps', () => {
     const { bucket, writes } = store();
     set(writes, 'rpg.difficulty', 'Harsh'); set(writes, 'rpg.levelCap', 500); set(writes, 'rpg.xpRate', 137); set(writes, 'rpg.practicePerSkillUse', 0);
-    set(writes, 'rpg.companions', 'Automatically'); set(writes, 'rpg.setUpAFightFromMyAttack', false); set(writes, 'rpg.autoExchanges', 9); set(writes, 'rpg.storyChecksUseYourStats', false);
-    assert.deepEqual(bucket, { [DIFFICULTY_SETTING]: 'harsh', [LEVEL_CAP_SETTING]: 99, [XP_RATE_SETTING]: 125, [PRACTICE_SETTING]: 1, [JOIN_SETTING]: 'auto', [PRECHECK_SETTING]: false, [AUTO_CAP_SETTING]: 9, [CHECKS_SETTING]: false });
+    set(writes, 'rpg.companions', 'Automatically'); set(writes, 'rpg.setUpAFightFromMyAttack', false); set(writes, 'rpg.autoExchanges', 9);
+    assert.deepEqual(bucket, { [DIFFICULTY_SETTING]: 'harsh', [LEVEL_CAP_SETTING]: 99, [XP_RATE_SETTING]: 125, [PRACTICE_SETTING]: 1, [JOIN_SETTING]: 'auto', [PRECHECK_SETTING]: false, [AUTO_CAP_SETTING]: 9 });
   });
   it('refuse a word or number the row does not take, and leave the store alone', () => {
     const { bucket, writes } = store();

@@ -93,11 +93,11 @@ test('each Reset puts back exactly that page, and leaves the others as they were
 
   assert.equal((await reset('World and time')).ok, true);
   assert.equal(dir()['tracker.calendar.era'], BUILTIN_MODULES[0].settings.defaults['tracker.calendar.era']);
-  assert.equal(dir()['checks.defaultDc'], 17, 'World leaves the Director page');
+  assert.equal(host.sdk.settings('checks').defaultDc, 17, 'World leaves the Director page');
   await set('director.cooldown', 9);
   assert.equal((await reset('Cast and names')).ok, true);
   assert.equal(dir()['tracker.initiativeCooldown'], BUILTIN_MODULES[0].settings.defaults['tracker.initiativeCooldown']);
-  assert.equal(dir()['checks.defaultDc'], 17, 'the Pulse and checks rows are not on Cast and names');
+  assert.equal(host.sdk.settings('checks').defaultDc, 17, 'the Pulse and checks rows are not on Cast and names');
 
   assert.equal(blk().chatterMax, 7, 'Cast and names leaves Chat extras');
   assert.equal((await reset('Chat extras')).ok, true);

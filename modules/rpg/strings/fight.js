@@ -74,8 +74,6 @@ export const FIGHT_STRINGS = Object.freeze({
         gear: 'Gear in fights',
         gearOn: 'On',
         gearHelp: 'On: worn gear adds stat points by rarity (common +0 up to legendary +4); gear wears down after a decisive hit taken, a bag raises what a character can carry, and a heavy load lowers AGI and DEX. Off: fights run as before; items, rarity and slots are kept.',
-        checks: 'Story checks',
-        checksHelp: 'Rolls for attempts outside a fight, before the reply. Off: the narrator decides them, as now.',
         off: 'Off',
         formula: 'Stat formula',
         formulaStandardHelp: 'A main stat plus half a second one, stats start at 5 and grow, and the bars grow with VIT, AGI and INT.',

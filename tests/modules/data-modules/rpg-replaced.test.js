@@ -8,10 +8,13 @@ import { textRpgModule } from '../../../examples/text-rpg/src/module.js';
 import { COMBAT_V1_TEMPLATES } from '../../../modules/rpg/templates-combat.js';
 import { definition as filler, pack, reply } from './helpers.js';
 
+// Text RPG teaches skill lines of its own, so it loads without the built-in Skills (which takes its place).
+const BESIDE_TEXT_RPG = BUILTIN_MODULES.filter(mod => mod.id !== 'skills');
+
 async function world(t, withFiller = true) {
     t.mock.method(console, 'warn', () => {});
     let host = null;
-    host = await createHost({ core: true, modules: [...BUILTIN_MODULES, textRpgModule({ feature: id => host.sdk.feature(id) })] });
+    host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, textRpgModule({ feature: id => host.sdk.feature(id) })] });
     t.after(() => host.close());
     const defs = COMBAT_V1_TEMPLATES.map(({ name, definition }, n) => { const copy = structuredClone(definition); delete copy.id; delete copy.pack; return Object.assign(copy, { slug: `t${n}-${definition.role}`, name }); });
     assert.equal((await host.packs.packs.install(pack(withFiller ? [...defs, filler()] : defs))).ok, true);

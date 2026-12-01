@@ -13,7 +13,8 @@ import { realSettings } from '../fixtures/real-settings.js';
 
 const INVENTORY = JSON.parse(readFileSync(new URL('./row-inventory.json', import.meta.url), 'utf8'));
 // Rows removed on purpose (each with its reason).
-const REMOVED = new Set(['modules.chat.story-block.story-block.hud']);   // the Status strip feature: removed with the reply tabs (lane U1)
+// The Status strip feature: removed with the reply tabs (lane U1). "Story checks use your stats": the v1 story checks are gone (lane C).
+const REMOVED = new Set(['modules.chat.story-block.story-block.hud', 'rpg.storyChecksUseYourStats']);
 
 const real = await realSettings({ worldEvents: true });
 

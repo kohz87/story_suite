@@ -112,7 +112,7 @@ test('holdsRpg: stored rolls, fight XP, practice, a joined companion or a start 
     const record = (receipts = [], spans = []) => ({ extra: { storySuite: { receipts, spans } } });
     assert.equal(holdsRpg([]), false);
     assert.equal(holdsRpg([record([{ type: 'inventory.add' }], [{ guard: { predicate: { kind: 'loot.take' } } }])]), false);
-    for (const type of ['rpg.dice', 'rpg.fight', 'rpg.practice', 'dm.join', 'capture.party']) assert.equal(holdsRpg([record([{ type }])]), true, type);
+    for (const type of ['rpg.fight', 'rpg.practice', 'dm.join', 'capture.party']) assert.equal(holdsRpg([record([{ type }])]), true, type);
     assert.equal(holdsRpg([record([], [{ guard: { predicate: { kind: 'rpg.fight' } } }])]), true, 'a guarded span');
     assert.equal(holdsRpg([{ swipe_info: [{ extra: { storySuite: { receipts: [{ type: 'rpg.fight' }] } } }] }]), true, 'another swipe\'s record');
     assert.equal(holdsRpg([], { storySuite: { rpgStart: { hidden: true } } }), true);

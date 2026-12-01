@@ -18,14 +18,30 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
     assert.deepEqual(Object.keys(module.domains), ['scene', 'inventory', 'frame', 'dataModules', 'people']);
     assert.equal(module.domains.dataModules.deferred, true);
     assert.deepEqual(Object.keys(module.commands).sort(), [
-        'assist.precheck', 'dm.act', 'dm.attach', 'dm.bench', 'dm.capture', 'dm.define', 'dm.join', 'dm.migrate', 'dm.pin', 'dm.redefine', 'dm.remove', 'dm.set', 'dm.settle', 'dm.tick', 'dm.vacate', 'events.fire', 'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag', 'inventory.carry', 'inventory.consume', 'inventory.drop', 'inventory.edit', 'inventory.equip', 'inventory.grant', 'inventory.lootTake',
-        'inventory.merge', 'inventory.release', 'inventory.repair', 'inventory.restore', 'inventory.split', 'inventory.stow', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip', 'mounts.add', 'mounts.edit', 'mounts.remove', 'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse', 'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow', 'people.memory', 'people.portrait.set', 'people.stamp', 'people.stub', 'people.twins', 'people.withYou', 'people.write', 'rpg.board.award', 'rpg.board.clearFoes', 'rpg.board.hurts', 'rpg.board.lapse', 'rpg.board.openFoes', 'rpg.boardSkill', 'rpg.boardSkillCarry', 'rpg.check', 'rpg.dice', 'rpg.fight', 'rpg.joinNo', 'rpg.practice', 'rpg.useItem', 'savepoint.make', 'savepoint.restore', 'scene.place', 'scene.present', 'scene.startPlace', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive', 'wallet.set',
+        'assist.precheck', 'dm.act', 'dm.attach', 'dm.bench', 'dm.capture', 'dm.define', 'dm.join', 'dm.migrate', 'dm.pin', 'dm.redefine',
+        'dm.remove', 'dm.set', 'dm.settle', 'dm.tick', 'dm.vacate', 'events.fire', 'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag',
+        'inventory.carry', 'inventory.consume', 'inventory.drop', 'inventory.edit', 'inventory.equip', 'inventory.grant', 'inventory.lootTake', 'inventory.merge', 'inventory.release', 'inventory.repair',
+        'inventory.restore', 'inventory.split', 'inventory.stow', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip', 'mounts.add', 'mounts.edit', 'mounts.remove',
+        'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse', 'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow',
+        'people.heal', 'people.hit', 'people.memory', 'people.portrait.set', 'people.practice', 'people.rest', 'people.stamp', 'people.strain', 'people.stub', 'people.timeHeal',
+        'people.twins', 'people.withYou', 'people.write', 'rpg.board.award', 'rpg.board.clearFoes', 'rpg.board.hurts', 'rpg.board.lapse', 'rpg.board.openFoes', 'rpg.boardSkill', 'rpg.boardSkillCarry',
+        'rpg.fight', 'rpg.joinNo', 'rpg.practice', 'rpg.useItem', 'savepoint.make', 'savepoint.restore', 'scene.place', 'scene.present', 'scene.startPlace', 'scene.weather',
+        'scene.you', 'wallet.pay', 'wallet.receive', 'wallet.set',
     ]);
-    assert.deepEqual(Object.keys(module.queries).sort(), ['assist.status', 'chatter.head', 'choices.replies', 'dataModules.actors', 'dataModules.holding', 'dataModules.offers', 'dataModules.presentation', 'dataModules.public', 'dataModules.replayInputs', 'dataModules.setup', 'dataModules.view', 'events.replayState', 'events.status', 'gear.carry', 'gear.statLabels', 'gear.view', 'interaction.view', 'inventory.condition', 'inventory.counts', 'inventory.currency', 'inventory.definitions', 'inventory.economy', 'inventory.encumbrance', 'inventory.equipment', 'inventory.find', 'inventory.gear', 'inventory.items', 'inventory.legendEarned', 'inventory.loot', 'inventory.statBonus', 'inventory.storyBudget', 'inventory.wallet', 'items.useOn', 'mounts.list', 'mounts.pace', 'packs.calendar',
-        'packs.content', 'packs.crafts', 'packs.economy', 'packs.frame', 'packs.item', 'packs.itemDefs', 'packs.list', 'packs.markets', 'packs.own', 'packs.pairing', 'packs.portrait', 'packs.rippleChoice', 'packs.ripples', 'packs.selected', 'packs.start', 'packs.weather', 'packs.worldStart', 'packs.youRank', 'party.actors', 'party.levels', 'party.pc', 'party.terms', 'people.dossier', 'people.hash', 'people.list', 'people.secretOwners', 'people.ties', 'people.travelling', 'persona.name', 'persona.portrait', 'reply.changes', 'reply.rolls', 'rpg.characterFile', 'rpg.foesTouched', 'rpg.joins', 'rpg.joinsOpen', 'rpg.partyAdd', 'rpg.rank', 'rpg.rolls', 'rpg.sheet', 'savepoint.contract', 'savepoint.list', 'scene.age', 'scene.chatter', 'scene.moved', 'scene.place', 'scene.present', 'scene.weather', 'scene.you', 'story.evidence', 'timeline.referenced']);
+    assert.deepEqual(Object.keys(module.queries).sort(), [
+        'assist.status', 'chatter.head', 'choices.replies', 'dataModules.actors', 'dataModules.holding', 'dataModules.offers', 'dataModules.presentation', 'dataModules.public', 'dataModules.replayInputs', 'dataModules.setup',
+        'dataModules.view', 'events.replayState', 'events.status', 'gear.carry', 'gear.statLabels', 'gear.view', 'interaction.view', 'inventory.condition', 'inventory.counts', 'inventory.currency',
+        'inventory.definitions', 'inventory.economy', 'inventory.encumbrance', 'inventory.equipment', 'inventory.find', 'inventory.gear', 'inventory.items', 'inventory.legendEarned', 'inventory.loot', 'inventory.statBonus',
+        'inventory.storyBudget', 'inventory.wallet', 'items.useOn', 'mounts.list', 'mounts.pace', 'packs.calendar', 'packs.content', 'packs.crafts', 'packs.economy', 'packs.frame',
+        'packs.item', 'packs.itemDefs', 'packs.list', 'packs.markets', 'packs.own', 'packs.pairing', 'packs.portrait', 'packs.rippleChoice', 'packs.ripples', 'packs.selected',
+        'packs.start', 'packs.weather', 'packs.worldStart', 'packs.youRank', 'party.actors', 'party.levels', 'party.pc', 'party.terms', 'people.condition', 'people.dossier',
+        'people.hash', 'people.list', 'people.secretOwners', 'people.skill', 'people.ties', 'people.travelling', 'persona.name', 'persona.portrait', 'reply.changes', 'reply.rolls',
+        'rpg.characterFile', 'rpg.foesTouched', 'rpg.joins', 'rpg.joinsOpen', 'rpg.partyAdd', 'rpg.rank', 'rpg.rolls', 'rpg.sheet', 'savepoint.contract', 'savepoint.list',
+        'scene.age', 'scene.chatter', 'scene.moved', 'scene.place', 'scene.present', 'scene.weather', 'scene.you', 'story.evidence', 'timeline.referenced',
+    ]);
     assert.deepEqual(Object.keys(module.hooks).sort(), ['afterCapture', 'afterReceive', 'afterReply', 'beforeGenerate', 'canGenerate', 'chatStart', 'item.resolve', 'replayGuard', 'start']);
     assert.equal(typeof module.settings.render, 'function', 'the Packs and Events panels');
-    assert.deepEqual(Object.keys(module.capture.kinds), ['item', 'coin', 'place', 'present', 'weather', 'you', 'mount', 'loot', 'choice', 'chatter', 'dm', 'party', 'roll']);
+    assert.deepEqual(Object.keys(module.capture.kinds), ['item', 'coin', 'place', 'present', 'weather', 'you', 'mount', 'loot', 'choice', 'chatter', 'dm', 'party']);
     // Choices and Inner chatter are display kinds under their features (MODULES §F115): no command runs for them.
     assert.deepEqual(['choice', 'chatter'].map(kind => [module.capture.kinds[kind].feature, Boolean(module.capture.kinds[kind].display)]), [['story-block.choices', true], ['story-block.chatter', true]]);
     assert.equal(module.capture.kinds.loot.feature, 'story-block.loot');
@@ -49,8 +65,8 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
     assert.equal(module.context.budget, CORE_BUDGET);
     assert.deepEqual(module.tabs.map(tab => tab.id), [], 'the default screens replace the code tabs');
     assert.deepEqual(module.screens.map(screen => screen.id), ['story-block/home', 'story-block/inventory', 'story-block/scene', 'story-block/changes-card', 'story-block/inspector']);
-    assert.deepEqual(module.settings.defaults, { currency: 'gold', currencyPlural: '', currencyShort: '', economyScale: '0', coins: [], coinDisplay: 'mixed', chatterInPrompt: false, chatterMax: 3, assistClassifier: false, assistExtractor: false, assistExtractorKinds: '! time, ~ time, ~ place, + present, - present, ~ weather, ~ quest, - quest, ~ wound, - item', assistRepair: true, rpgPracticePerUse: 3, rpgXpRate: 100, rpgLevelCap: 99, rpgAutoCap: 3, rpgChecks: true, rpgPrecheck: true, rpgAwayWait: false, rpgAwayXp: 0 });
-    assert.deepEqual(Object.keys(module.settings.schema), ['currency', 'currencyPlural', 'currencyShort', 'economyScale', 'coins', 'coinDisplay', 'chatterInPrompt', 'chatterMax', 'assistExtractorKinds', 'rpgLevelCap', 'rpgAutoCap', 'rpgPrecheck', 'rpgChecks', 'rpgAwayWait', 'rpgAwayXp']);
+    assert.deepEqual(module.settings.defaults, { currency: 'gold', currencyPlural: '', currencyShort: '', economyScale: '0', coins: [], coinDisplay: 'mixed', chatterInPrompt: false, chatterMax: 3, assistClassifier: false, assistExtractor: false, assistExtractorKinds: '! time, ~ time, ~ place, + present, - present, ~ weather, ~ quest, - quest, ~ wound, - item', assistRepair: true, rpgPracticePerUse: 3, rpgXpRate: 100, rpgLevelCap: 99, rpgAutoCap: 3, rpgPrecheck: true, rpgAwayWait: false, rpgAwayXp: 0 });
+    assert.deepEqual(Object.keys(module.settings.schema), ['currency', 'currencyPlural', 'currencyShort', 'economyScale', 'coins', 'coinDisplay', 'chatterInPrompt', 'chatterMax', 'assistExtractorKinds', 'rpgLevelCap', 'rpgAutoCap', 'rpgPrecheck', 'rpgAwayWait', 'rpgAwayXp']);
     assert.deepEqual(module.features.map(feature => [feature.id, feature.default]), [
         ['story-block.cards', true], ['story-block.preroll', false], ['story-block.extractor', false],
         ['story-block.inspector', false], ['story-block.savepoints', true], ['story-block.choices', false], ['story-block.chatter', false],
@@ -151,7 +167,7 @@ test('createCorePart gives the same pieces in the MODULES.md part shape', () => 
     const part = createCorePart({ hooks: () => [] });
     const module = createCoreModule();
     // (The display kinds, Choices and Inner chatter, run no command, so the part has no handler for them.)
-    assert.deepEqual(Object.keys(part.kinds), Object.keys(module.capture.kinds).filter(kind => kind !== 'dm' && kind !== 'party' && kind !== 'roll' && !module.capture.kinds[kind].display));
+    assert.deepEqual(Object.keys(part.kinds), Object.keys(module.capture.kinds).filter(kind => kind !== 'dm' && kind !== 'party' && !module.capture.kinds[kind].display));
     for (const [name, kind] of Object.entries(part.kinds)) {
         // `you`'s line is a function: no pack here gives it a Rank, so it is the base line.
         const said = typeof kind.grammar === 'function' ? kind.grammar() : kind.grammar;

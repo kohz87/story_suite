@@ -12,7 +12,7 @@ export const FOE_SLOTS = 6;
 /**
  * What bounds a reply's rolls (SPEC_RPG_v1 §4.5.3): at most `roundCap` rounds whatever the pace says, a round that
  * holds a natural 1 or 20 or a margin of `decisiveMargin` either way is the last, and the cue stays within
- * `cueTokens` (about four characters each). `dc` is the number a check's difficulty word stands for.
+ * `cueTokens` (about four characters each).
  */
 export const LIMITS = Object.freeze({
     // The cap of a roll made before the flow of stage 49 (`flow` absent in its payload): such a roll, and one recorded with no numbers at all, keeps it.
@@ -21,8 +21,6 @@ export const LIMITS = Object.freeze({
     roundCapDefault: 8,
     decisiveMargin: 8,
     cueTokens: 600,
-    dc: Object.freeze({ easy: 10, normal: 15, hard: 20, 'very hard': 25 }),
     acts: 6,
     foes: FOE_SLOTS,
-    checks: 4,
 });

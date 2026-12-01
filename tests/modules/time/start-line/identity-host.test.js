@@ -1,6 +1,8 @@
 // A chat with no usable start line, and a chat an earlier build saved, come out as the build before the start line (646fa9262) made them: requests, extension
 // prompts, state, message texts, records and Problems (the names of rule marks added since and the state hashes aside). The fixture was recorded by running
 // identity.helpers.js on that build.
+// Re-recorded when checks became their own module (C1): with the two removed v1 rule marks, the director's `checks` state slice and its `? check` grammar line
+// taken out of both builds' outputs, the two gave the same digests. The Problems digests were re-recorded when the "no change block" problem's text changed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -15,7 +15,6 @@ import { chronicleScreen } from '../../../../modules/world/chronicle/screen.js';
 import { worldScreen } from '../../../../modules/world/world/index.js';
 import { STATIC_TEXT as CHRONICLE_STATIC, TAIL_BUDGET as CHRONICLE_BUDGET } from '../../../../modules/world/chronicle/note.js';
 import { BACKLOG_BUDGET, DIGEST_TAIL_BUDGET } from '../../../../modules/world/chronicle/digest.js';
-import { part as checksPart } from '../../../../modules/rpg/checks/index.js';
 import { part as chroniclePart } from '../../../../modules/world/chronicle/index.js';
 import { ARC_TAIL_BUDGET } from '../../../../modules/arc/domain.js';
 import { TAIL_BUDGET as CAST_BUDGET } from '../../../../modules/cast/cast/settings.js';
@@ -36,21 +35,20 @@ test('statics in part order, budgets summed, kinds dispatched to their part', ()
     assert.equal(ATLAS_STATIC, '');
     // The Pacing and the two World paragraphs are the world-building threads feature's: context parts, in the place they always had.
     const plain = id => id !== 'story-director.initiative' && id !== 'story-director.pulse' && id !== 'story-director.world-events';
-    // The lean diet: the World paragraphs are taught only while the story keeps a world event or a faction (env.chronicle); the check rule is
-    // the `? check` grammar line's, not a paragraph.
+    // The lean diet: the World paragraphs are taught only while the story keeps a world event or a faction (env.chronicle). The check
+    // rule is the Checks module's own (modules/checks), not a part of this one.
     // (The module reads that from the state itself, so a module that has seen none sends the paragraph-free static; the chronicle part's own
     // static, given the flag, is CHRONICLE_STATIC, in tests/v2/chronicle/context.test.js.)
     assert.equal(hostStatic(def, plain), STATIC_TEXT);
     assert.equal(chroniclePart.context.static({ chronicle: true }), CHRONICLE_STATIC);
-    assert.equal(checksPart.context.static(), '');
     // People away (people/away): the paragraph is taught only while someone is followed or away, so the static above (nobody) has none.
     assert.equal(awayPart.context.static({ away: true }), AWAY_TEXT.static);
     assert.equal(awayPart.context.static({ away: false }), '');
     assert.equal(awayPart.context.budget, 300);
     assert.equal(hostStatic(def, id => plain(id) && id !== 'story-director.threads'), staticText({ threads: false }));
     assert.equal(hostStatic(def, () => true, {}), `${STATIC_TEXT}\n${def.context.parts.find(part => part.feature === 'story-director.initiative').static()}\n${def.context.parts.find(part => part.feature === 'story-director.world-events').static()}\n${PULSE_STATIC}`);
-    assert.equal(def.context.budget, 500 + RECAP_BUDGET + ATLAS_BUDGET + PLACES_TAIL_BUDGET + TRIP_TAIL_BUDGET + CHRONICLE_BUDGET + DIGEST_TAIL_BUDGET + BACKLOG_BUDGET + awayPart.context.budget + CAST_BUDGET + ARC_TAIL_BUDGET + checksPart.context.budget);
-    assert.deepEqual(PARTS.map(([id]) => id), ['tracker', 'time', 'atlas', 'chronicle', 'world', 'away', 'cast', 'names', 'pulse', 'encounters', 'arc', 'checks', 'ripples', 'screens']);
+    assert.equal(def.context.budget, 500 + RECAP_BUDGET + ATLAS_BUDGET + PLACES_TAIL_BUDGET + TRIP_TAIL_BUDGET + CHRONICLE_BUDGET + DIGEST_TAIL_BUDGET + BACKLOG_BUDGET + awayPart.context.budget + CAST_BUDGET + ARC_TAIL_BUDGET);
+    assert.deepEqual(PARTS.map(([id]) => id), ['tracker', 'time', 'atlas', 'chronicle', 'world', 'away', 'cast', 'names', 'pulse', 'encounters', 'arc', 'ripples', 'screens']);
     assert.match(def.capture.kinds.hook.grammar, /a quest is a job/);
     assert.equal(def.capture.kinds.quest.grammar(), '', 'the quest rides on the hook line');
     assert.equal(def.capture.kinds.time.apply, undefined, 'the kinds table holds only grammar');

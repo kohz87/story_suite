@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
+import { checksModule } from '../../../modules/checks/module.js';
 import { COMBAT_V1_TEMPLATES } from '../../../modules/rpg/templates-combat.js';
 import { CORE_FEATURE } from '../../../core/features.js';
 import { makeReader } from '../../../ui/port/sb-port.js';
@@ -17,7 +18,7 @@ const HIT = '~ dm character — a rat bite | kind: set-health | to: 1';
 
 async function story(t, { gear = false } = {}) {
   t.mock.method(console, 'warn', () => {});
-  const host = await createHost({ modules: [createModule()] });
+  const host = await createHost({ modules: [checksModule, createModule()] });
   t.after(() => host.close());
   host.features.set(CORE_FEATURE.leanRpg, true);
   host.features.set(CORE_FEATURE.choices, true);
@@ -28,7 +29,7 @@ async function story(t, { gear = false } = {}) {
   host.ctx.name1 = 'Astra';
   // (Gear in fights on: the roster answers party.pc; off, the sheet row named as the reader)
   if (gear) host.features.set('story-block.gear', true);
-  await host.send('Into the store.', reply('The rats come.', ['~ time June 3, 1200, 10:40 am', '~ place Grain Storehouse', HIT, '~ you condition: rat bites on both shins', '? roll Astra | str | normal', '? choice Run', '? choice Fight on']));
+  await host.send('Into the store.', reply('The rats come.', ['~ time June 3, 1200, 10:40 am', '~ place Grain Storehouse', HIT, '~ you condition: rat bites on both shins', '? check STR — shove the door | dc: normal', '? choice Run', '? choice Fight on']));
   await host.send('Out.', reply('The gate.', ['~ place Old Gate']));
   return host;
 }
@@ -48,16 +49,16 @@ for (const gear of [false, true]) test(`each reply keeps its own changes, rolls 
   assert.deepEqual(store.choices, ['Run', 'Fight on']);
   assert.deepEqual([road.rolls, gate.rolls], [[], []], 'only the reply that rolled has a roll');
   assert.equal(store.rolls.length, 1);
-  assert.match(store.rolls[0], /^STR \d+ · (great|success|failure)$/u);
+  assert.match(store.rolls[0], /^STR \d+ · (great|success|at a cost|failure)$/u);
   const rolled = list[1].rolls[0];
-  assert.deepEqual([rolled.who, rolled.what, rolled.total], ['Astra', 'STR', rolled.die + rolled.parts.reduce((sum, part) => sum + part.amount, 0)]);
+  assert.deepEqual([rolled.who, rolled.what, rolled.total], ['You', 'STR', rolled.die + rolled.parts.reduce((sum, part) => sum + part.amount, 0)]);
   const recorded = host.ctx.chat.find(message => !message.is_user);
   assert.deepEqual(replyIndexes([recorded]), [0], 'a greeting with a record gets a view');
   assert.deepEqual(replyIndexes([{ ...recorded, extra: {} }, { is_user: true, mes: 'Hi.' }, { mes: 'The road.' }]), [2], 'one without, none');
   assert.deepEqual(replyIndexes([{ ...recorded, extra: {} }]), [0], 'the newest story message always has one (its card and action line)');
   host.store.rebuild();
   assert.deepEqual(brief(cards(host)), [road, store, gate], 'a rebuild gives the same views');
-  const loaded = await createHost({ modules: [createModule()], st: { chat: structuredClone(host.ctx.chat), extensionSettings: structuredClone(host.ctx.extensionSettings) } });
+  const loaded = await createHost({ modules: [checksModule, createModule()], st: { chat: structuredClone(host.ctx.chat), extensionSettings: structuredClone(host.ctx.extensionSettings) } });
   t.after(() => loaded.close());
   assert.deepEqual(brief(cards(loaded)), [road, store, gate], 'a reload gives the same views');
 });

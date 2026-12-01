@@ -1,6 +1,6 @@
 // The RPG and fights page's commands for the port: each row writes the key the old view's page writes, in Story Block's bucket.
 
-import { AUTO_CAP, AUTO_CAP_SETTING, CHECKS_SETTING, JOIN_SETTING, LEVEL, LEVEL_CAP_SETTING, PRACTICE, PRACTICE_SETTING, PRECHECK_SETTING } from '../../modules/rpg/names.js';
+import { AUTO_CAP, AUTO_CAP_SETTING, JOIN_SETTING, LEVEL, LEVEL_CAP_SETTING, PRACTICE, PRACTICE_SETTING, PRECHECK_SETTING } from '../../modules/rpg/names.js';
 import { DIFFICULTY_SETTING, STANDARD_SETTING } from '../../modules/rpg/rules.js';
 import { XP_RATE, XP_RATE_SETTING } from '../../modules/rpg/levels.js';
 import { customOf } from '../../modules/rpg/view/settings-data.js';
@@ -27,9 +27,8 @@ const ROWS = {
   'rpg.companions': [JOIN_SETTING, words(JOIN_WORDS)],
   'rpg.setUpAFightFromMyAttack': [PRECHECK_SETTING, v => v === true],
   'rpg.autoExchanges': [AUTO_CAP_SETTING, whole(AUTO_CAP.min, AUTO_CAP.max)],
-  'rpg.storyChecksUseYourStats': [CHECKS_SETTING, v => v === true],
 };
-const DEFAULTS = { 'rpg.difficulty': 'standard', 'rpg.levelCap': LEVEL.max, 'rpg.xpRate': XP_RATE.default, 'rpg.practicePerSkillUse': PRACTICE.perUse, 'rpg.companions': 'ask', 'rpg.setUpAFightFromMyAttack': true, 'rpg.autoExchanges': AUTO_CAP.default, 'rpg.storyChecksUseYourStats': true };
+const DEFAULTS = { 'rpg.difficulty': 'standard', 'rpg.levelCap': LEVEL.max, 'rpg.xpRate': XP_RATE.default, 'rpg.practicePerSkillUse': PRACTICE.perUse, 'rpg.companions': 'ask', 'rpg.setUpAFightFromMyAttack': true, 'rpg.autoExchanges': AUTO_CAP.default };
 
 /**
  * `settings.set` with a key `rpg.<row>` stores that row (a value outside its range is held to it and the answer carries the row's `range`; a word

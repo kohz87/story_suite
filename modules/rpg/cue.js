@@ -3,7 +3,6 @@
 // Model-facing text, kept to the cue budget (names.js LIMITS.cueTokens).
 // Public face: re-exports its parts.
 
-export { offerLine } from './cue-parts/offer.js';
 export { wearLine, OUTCOME_WORD, cueTokens, recoveryWords } from './cue-parts/words.js';
 export { itemLineText } from './cue-parts/items.js';
 export { shortNames } from './cue-parts/short-names.js';

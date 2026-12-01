@@ -9,7 +9,7 @@ import { buildDefinitions, newDraft, readDraft, pointsLeft } from '../../../modu
 import { joinDefinitions } from '../../../modules/rpg/join.js';
 import { validateDataModules } from '../../../modules/data-modules/check.js';
 import { reply, success, view, rebuilt, reload } from '../data-modules/helpers.js';
-const problems = host => host.turn.problems().filter(item => !['ROLLS_SKIPPED', 'DICE_SKIPPED'].includes(item.code)).map(item => item.message);
+const problems = host => host.turn.problems().filter(item => !['ROLLS_SKIPPED'].includes(item.code)).map(item => item.message);
 
 const CHECK = { packId: 'chat', capabilities: ['data-modules-v1', 'story-director'] };
 const sheet = (host, slug) => view(host, `pack.chat/${slug}`).chat;
@@ -73,7 +73,7 @@ test('a learn line with no type is an attack skill under v1 (the default learn t
     assert.equal(sheet(host, skills.slug).type4, 'attack');
 });
 
-test('the prompt of a v1 chat made by the wizard never says LUK, Health blocks, undefined or NaN, tells WIS, and a check on WIS is worked', async t => {
+test('the prompt of a v1 chat made by the wizard never says LUK, Health blocks, undefined or NaN, and tells WIS', async t => {
     const host = await createHost({ settings: { modules: { 'story-block': { rpgFormula: 'standard' } } } });
     t.after(() => host.close());
     host.features.set('story-block.rpg', true);
@@ -89,11 +89,6 @@ test('the prompt of a v1 chat made by the wizard never says LUK, Health blocks, 
     const first = prompts(quiet.request);
     assert.match(first, /WIS/, 'the stat list the narrator is told has WIS');
     assert.doesNotMatch(first, /LUK|\bluk\b|undefined|NaN|Health \d+ blocks/, 'no leftover of the earlier rules');
-    const rolled = await host.send('I read the room.', reply('? roll Wessel | WIS | normal', '? roll Wessel | Cleave | normal'));
-    const checks = host.ctx.chat.at(-1).extra.storySuite.receipts.filter(receipt => receipt.type === 'rpg.check');
-    assert.equal(checks.length, 1, 'the check step ran (a v1 sheet has no Soul Class: the witness it hashes must not hold an undefined)');
-    assert.equal(checks[0].data.v2.result.practice.skills[0].skill, 'Cleave', 'and the Cleave check gave its skill its practice');
-    assert.doesNotMatch(prompts(rolled.request), /LUK|undefined|NaN/);
     const fight = await host.send('Wolves!', reply('+ dm foes — they come | kind: set-slot-1 | name: Wolves | count: 2 | level: 3 | tier: standard'));
     assert.doesNotMatch(prompts(fight.request), /LUK|undefined|NaN/);
     const next = await host.send('I strike.', 'Steel rings.');

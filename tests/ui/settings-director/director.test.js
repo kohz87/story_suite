@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { storyDirectorModule } from '../../../modules/director/module.js';
+import { checksModule } from '../../../modules/checks/module.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { selectDirector } from '../../../ui/select/settings-director.js';
@@ -13,7 +14,7 @@ import { SETTINGS_SHAPE } from '../../../ui/contract/settings.js';
 const D = 'story-director';
 async function live(t) {
   t.mock.method(console, 'warn', () => {});
-  const host = await createHost({ modules: [storyDirectorModule] });
+  const host = await createHost({ modules: [storyDirectorModule, checksModule] });
   t.after(() => host.close());
   const writes = { settings: { set: (id, key, value) => host.settings.set(id, key, value) } };
   const port = createSbPort({ sdk: host.sdk, writes, selectors: buildSelectors(() => null, host.sdk) });
@@ -26,9 +27,10 @@ test('the Director section has the rows of the mock that a real setting backs, w
   const vm = port.view('settings');
   assert.deepEqual(checkShape(vm, SETTINGS_SHAPE), []);
   const rows = vm.sections.find(s => s.id === 'director').rows;
-  assert.deepEqual(rows.map(r => r.key).filter(k => k !== 'director.sceneSpoilers'), DIRECTOR_ROWS.filter(r => r.module === D).map(r => r.key));
+  assert.deepEqual(rows.map(r => r.key).filter(k => k !== 'director.sceneSpoilers'), DIRECTOR_ROWS.filter(r => r.module === D || r.module === 'checks').map(r => r.key));
   const stored = host.sdk.settings(D);
-  assert.equal(rowOf(port, 'director.defaultDc').value, stored['checks.defaultDc']);
+  assert.equal(rowOf(port, 'director.defaultDc').value, host.sdk.settings('checks').defaultDc);
+  assert.equal(rowOf(port, 'director.check.dcHard').value, 14);
   assert.equal(rowOf(port, 'director.pulse').value, 'Lively');
   assert.equal(rowOf(port, 'director.when').value, 'When I ask');
   assert.equal(rowOf(port, 'director.faces').value, '1 a day');
@@ -37,7 +39,7 @@ test('the Director section has the rows of the mock that a real setting backs, w
 
 test('a change writes the same stored value as the old view (settings.set(moduleId, key, value)) and the row then reads it', async t => {
   const { host, port } = await live(t);
-  const cases = [['director.defaultDc', 12, 'checks.defaultDc', 12], ['director.pulse', 'Quiet', 'pulse.mode', 'quiet'], ['director.when', 'Automatically', 'arc.trigger', 'auto'],
+  const cases = [['director.pulse', 'Quiet', 'pulse.mode', 'quiet'], ['director.when', 'Automatically', 'arc.trigger', 'auto'],
     ['director.faces', '1 a week', 'cast.faces', 'week1'], ['director.autoAccept', true, 'arc.autoAccept', true], ['director.genre', 'noir', 'arc.genre', 'noir'],
     ['director.stallDays', 9, 'arc.stallDays', 9], ['director.cooldown', 3, 'tracker.initiativeCooldown', 3], ['director.banned', 'Bob, Al', 'names.banned', 'Bob, Al']];
   for (const [key, value, field, stored] of cases) {
@@ -50,6 +52,15 @@ test('a change writes the same stored value as the old view (settings.set(module
   // the old view's own call stores the same thing
   host.settings.set(D, 'arc.stallDays', 4);
   assert.equal(rowOf(port, 'director.stallDays').value, 4);
+});
+
+test('the check numbers write the checks module\'s own settings', async t => {
+  const { host, port } = await live(t);
+  for (const [key, field, value] of [['director.defaultDc', 'defaultDc', 12], ['director.check.gearRare', 'gearRare', 4], ['director.social', 'social', false]]) {
+    assert.equal((await port.command('settings.set', { key, value })).ok, true, key);
+    assert.equal(host.sdk.settings('checks')[field], value);
+    assert.equal(rowOf(port, key).value, value);
+  }
 });
 
 test('a value the setting cannot take is refused, not shown as saved; an unknown choice label does nothing', async t => {

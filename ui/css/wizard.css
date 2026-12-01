@@ -44,6 +44,9 @@
 .su-root .wz-x{width:44px;padding:0;font-size:18px}
 .su-root .wz-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .su-root .wz-trio select{padding-left:8px;padding-right:4px}
+/* name-and-skills creation: a skill's starting rank and strain cost side by side */
+.su-root .wz-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+.su-root .wz-pair select{padding-left:8px;padding-right:2px}
 .su-root .wz-add{display:flex;flex-direction:column;gap:6px}.su-root .wz-add .btn2{align-self:flex-start}
 .su-root .wz-list{margin:0;padding-left:18px}
 .su-root .wz-status:empty{display:none}

@@ -1,0 +1,19 @@
+// The `~ train` change line: `~ train Skill | sessions: N` (N from 1, default 1), downtime practice for a skill the reader has. The name is
+// found in the reader's skills (any case); `skills.train` counts the sessions up to the days the clock moved.
+
+import { MAX_NAME } from './ids.js';
+import { cleanText } from './shape.js';
+import { labelOf } from './line-labels.js';
+import { findSkill } from './state.js';
+
+/** Applies one `~ train` line. */
+export function applyTrainLine(ctx, line) {
+    const name = cleanText(line?.name, MAX_NAME + 1);
+    if (!name) ctx.fail('INVALID', 'A training line names the skill.');
+    const text = labelOf(line, 'sessions');
+    const sessions = text === undefined || text === '' ? 1 : /^\d+$/u.test(text) ? Number(text) : NaN;
+    if (!Number.isSafeInteger(sessions) || sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
+    const row = findSkill(ctx.read('skills'), { name });
+    if (!row) ctx.fail('NOT_FOUND', `The reader has no skill called ${name.slice(0, 40)}.`);
+    return { ...ctx.call('skills.train', { skill: row.id, sessions }), narrate: false };
+}

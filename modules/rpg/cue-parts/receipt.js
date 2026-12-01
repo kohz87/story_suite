@@ -1,7 +1,5 @@
 // Builds the cue a fight record tells, and the cue a receipt tells.
 
-import { DICE } from '../names.js';
-import { offerLine } from './offer.js';
 import { cueText } from './text.js';
 
 /**
@@ -27,8 +25,7 @@ export function cueOfResult(result, shape = 0) {
     } catch { return ''; }
 }
 
-/** The cue a receipt tells: its own `summary`, else (the story-check dice) the offer its recorded dice give back. */
+/** The cue a receipt tells: its own `summary`. */
 export function receiptCue(receipt) {
-    if (typeof receipt?.summary === 'string' && receipt.summary) return receipt.summary;
-    return receipt?.type === DICE ? offerLine(receipt.data?.v2?.dice) : (receipt?.summary ?? '');
+    return typeof receipt?.summary === 'string' ? receipt.summary : '';
 }

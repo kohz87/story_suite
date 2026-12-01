@@ -4,7 +4,7 @@
    "text": "Begin.",
    "aborted": false,
    "chat": [
-    "system:Write the next reply in this story.\n[Story Suite: how this story is kept]\nCode keeps this story's facts and numbers; you narrate. A note starting [Happened] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.\nAt the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):\n<Changes>\nop kind Name — what happened | label: value\n</Changes>\nop: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.\nThis is the only block you write: no state, inventory or party blocks.\nKinds:\n+ coin 30 | from: who (- coin 5 | to: who when paid; whenever You is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.\n+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes); gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | DEX: +1 (at most 2 stats, held to rarity) | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic and DEX: +2 (or two stats); ordinary gear needs none. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. \"4 days of food\"), and write the change when days pass or the party eats, camps, treats wounds or burns light.\n? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)\n+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)\n~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement\n+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)\n? roll Who | skill or stat | easy, normal, hard or very hard (Who rolls: You or a party member, by name, never the action; an attempt that can fail; each check takes this reply's next die; at most 3; e.g. ? roll You | Obscure | normal)\n~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most 60 characters)\n~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters); ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)\n\nCode keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.\nMoney in this story is gold. Name amounts in gold in narration and in coin lines (+ coin 35); no other coins exist.",
+    "system:Write the next reply in this story.\n[Story Suite: how this story is kept]\nCode keeps this story's facts and numbers; you narrate. A note starting [Happened] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.\nAt the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):\n<Changes>\nop kind Name — what happened | label: value\n</Changes>\nop: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.\nThis is the only block you write: no state, inventory or party blocks.\nKinds:\n+ coin 30 | from: who (- coin 5 | to: who when paid; whenever You is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.\n+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes); gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | DEX: +1 (at most 2 stats, held to rarity) | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic and DEX: +2 (or two stats); ordinary gear needs none. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. \"4 days of food\"), and write the change when days pass or the party eats, camps, treats wounds or burns light.\n? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)\n+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)\n~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement\n+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)\n~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most 60 characters)\n~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters); ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)\n\nCode keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.\nMoney in this story is gold. Name amounts in gold in narration and in coin lines (+ coin 35); no other coins exist.",
     "assistant:The story begins.",
     "user:Begin.",
     "system:Your look is not set yet: on this reply write ~ you outfit: … | condition: … for You, from the persona and what they carry.\nWallet (before this reply): 0 gold\nCarried: nothing\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
@@ -14,12 +14,12 @@
    "text": "Set.",
    "aborted": false,
    "chat": [
-    "system:Write the next reply in this story.\n[Story Suite: how this story is kept]\nCode keeps this story's facts and numbers; you narrate. A note starting [Happened] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.\nAt the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):\n<Changes>\nop kind Name — what happened | label: value\n</Changes>\nop: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.\nThis is the only block you write: no state, inventory or party blocks.\nKinds:\n+ coin 30 | from: who (- coin 5 | to: who when paid; whenever You is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.\n! dm Module — reason | kind: name | label: value (only the lines listed under Data modules; each has its own op)\n+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes); gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | DEX: +1 (at most 2 stats, held to rarity) | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic and DEX: +2 (or two stats); ordinary gear needs none. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. \"4 days of food\"), and write the change when days pass or the party eats, camps, treats wounds or burns light.\n? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)\n+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)\n+ party Mara | class: I | best: int (when someone joins the party for good: class I to IX, best one of str, vit, agi, dex, int, wis, cha), - party Mara when they leave\n~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement\n+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)\n? roll Who | skill or stat | easy, normal, hard or very hard (Who rolls: You or a party member, by name, never the action; an attempt that can fail; each check takes this reply's next die; at most 3; e.g. ? roll You | Obscure | normal)\n~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most 60 characters)\n~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters); ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)\n\nCode keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.\nMoney in this story is gold. Name amounts in gold in narration and in coin lines (+ coin 35); no other coins exist.\nData modules in this story (write these lines exactly; a refused line changes nothing):\nOne character: seven stats 1 to 30 (STR VIT AGI DEX INT WIS CHA), HP, MP and SP (numbers; the narrator never writes a number: it lowers one with a health, mana or stamina stage word and a rest, full-rest or heal raises it), points, Level 1 to 99 and XP. They die only when Down before a reply and still Down at its end. The reader sets stats and spends points; every Level gives one point.\n~ dm character — reason | kind: set-health | to: Down|Badly wounded|Wounded|Hurt|Scratched|Unhurt (0..5)\n~ dm character — reason | kind: set-mana | to: Empty|Drained|Low|Steady|Fresh (0..4)\n~ dm character — reason | kind: set-stamina | to: Empty|Spent|Tired|Winded|Fresh (0..4)\n! dm character — reason | kind: button-rest\n~ dm character — reason | kind: rest\n~ dm character — reason | kind: full-rest\n~ dm character — reason | kind: heal | amount: A quarter|Half|Three quarters (1..3)\n+ dm foes — reason | kind: set-slot-N | name: text | count: 1..6 | level: 1..99 | tier: mob|minion|standard|elite|boss|apex\n+ dm foes — reason | kind: horde | waves: 2..8 | hold: 0..20 (0=none) | leader: text\nN = 1..6 for set-slot-N.",
+    "system:Write the next reply in this story.\n[Story Suite: how this story is kept]\nCode keeps this story's facts and numbers; you narrate. A note starting [Happened] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.\nAt the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):\n<Changes>\nop kind Name — what happened | label: value\n</Changes>\nop: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.\nThis is the only block you write: no state, inventory or party blocks.\nKinds:\n+ coin 30 | from: who (- coin 5 | to: who when paid; whenever You is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.\n! dm Module — reason | kind: name | label: value (only the lines listed under Data modules; each has its own op)\n+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes); gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | DEX: +1 (at most 2 stats, held to rarity) | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic and DEX: +2 (or two stats); ordinary gear needs none. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. \"4 days of food\"), and write the change when days pass or the party eats, camps, treats wounds or burns light.\n? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)\n+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)\n+ party Mara | class: I | best: int (when someone joins the party for good: class I to IX, best one of str, vit, agi, dex, int, wis, cha), - party Mara when they leave\n~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement\n+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)\n~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most 60 characters)\n~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters); ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)\n\nCode keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.\nMoney in this story is gold. Name amounts in gold in narration and in coin lines (+ coin 35); no other coins exist.\nData modules in this story (write these lines exactly; a refused line changes nothing):\nOne character: seven stats 1 to 30 (STR VIT AGI DEX INT WIS CHA), HP, MP and SP (numbers; the narrator never writes a number: it lowers one with a health, mana or stamina stage word and a rest, full-rest or heal raises it), points, Level 1 to 99 and XP. They die only when Down before a reply and still Down at its end. The reader sets stats and spends points; every Level gives one point.\n~ dm character — reason | kind: set-health | to: Down|Badly wounded|Wounded|Hurt|Scratched|Unhurt (0..5)\n~ dm character — reason | kind: set-mana | to: Empty|Drained|Low|Steady|Fresh (0..4)\n~ dm character — reason | kind: set-stamina | to: Empty|Spent|Tired|Winded|Fresh (0..4)\n! dm character — reason | kind: button-rest\n~ dm character — reason | kind: rest\n~ dm character — reason | kind: full-rest\n~ dm character — reason | kind: heal | amount: A quarter|Half|Three quarters (1..3)\n+ dm foes — reason | kind: set-slot-N | name: text | count: 1..6 | level: 1..99 | tier: mob|minion|standard|elite|boss|apex\n+ dm foes — reason | kind: horde | waves: 2..8 | hold: 0..20 (0=none) | leader: text\nN = 1..6 for set-slot-N.",
     "assistant:The story begins.",
     "user:Begin.",
     "assistant:Opening.",
     "user:Set.",
-    "system:No foes are set. If a fight begins, set the Foes line and tell the approach only. The fight has not started: end at the moment of engagement.\nDice for this reply, in order: 12, 19, 11. Use one for each attempt that can fail (yours or a party member's): total = die + bonus, against easy 10 (routine for a trained person), normal 15 (a real chance to fail), hard 20 (a skilled person often fails), very hard 25 (rarely done). Total at the number or over: success; less: fail; a natural 1 always fails. Bonus by stat or skill (level included): Astra: STR+1 VIT+5 AGI+5 DEX+2 INT+5 WIS+2 CHA+2. The checks take the dice in the order given. The story must follow each result strictly. Tell only what happens: dice, bonuses, totals and difficulty numbers never go in the story text. Report each: ? roll Who | skill or stat | difficulty, where Who is the person rolling (the reader's character or a party member, by name), never the action; for example ? roll Astra | Obscure | normal.\nWallet (before this reply): 0 gold\nCarried: nothing\nAstra — hp 8; mp 11; sp 11; STR 3 VIT 10 AGI 10 DEX 5 INT 10 WIS 5 CHA 5; level 1.\nA fight starts when you set a foe slot; the reader plays it on the board, so tell no blows yourself. For foes that keep coming (a horde, waves at a gate), also write the horde line after the slot lines: waves = group-fulls in all, the slots you set being the first; hold = exchanges the party must hold (0 = none); leader = the leader whose fall breaks them, or none.\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
+    "system:No foes are set. If a fight begins, set the Foes line and tell the approach only. The fight has not started: end at the moment of engagement.\nWallet (before this reply): 0 gold\nCarried: nothing\nAstra — hp 8; mp 11; sp 11; STR 3 VIT 10 AGI 10 DEX 5 INT 10 WIS 5 CHA 5; level 1.\nA fight starts when you set a foe slot; the reader plays it on the board, so tell no blows yourself. For foes that keep coming (a horde, waves at a gate), also write the horde line after the slot lines: waves = group-fulls in all, the slots you set being the first; hold = exchanges the party must hold (0 = none); leader = the leader whose fall breaks them, or none.\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
    ]
   },
   {
@@ -31,7 +31,7 @@
    "text": "I look around.",
    "aborted": false,
    "chat": [
-    "system:Write the next reply in this story.\n[Story Suite: how this story is kept]\nCode keeps this story's facts and numbers; you narrate. A note starting [Happened] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.\nAt the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):\n<Changes>\nop kind Name — what happened | label: value\n</Changes>\nop: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.\nThis is the only block you write: no state, inventory or party blocks.\nKinds:\n+ coin 30 | from: who (- coin 5 | to: who when paid; whenever You is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.\n! dm Module — reason | kind: name | label: value (only the lines listed under Data modules; each has its own op)\n+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes); gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | DEX: +1 (at most 2 stats, held to rarity) | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic and DEX: +2 (or two stats); ordinary gear needs none. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. \"4 days of food\"), and write the change when days pass or the party eats, camps, treats wounds or burns light.\n? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)\n+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)\n+ party Mara | class: I | best: int (when someone joins the party for good: class I to IX, best one of str, vit, agi, dex, int, wis, cha), - party Mara when they leave\n~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement\n+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)\n? roll Who | skill or stat | easy, normal, hard or very hard (Who rolls: You or a party member, by name, never the action; an attempt that can fail; each check takes this reply's next die; at most 3; e.g. ? roll You | Obscure | normal)\n~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most 60 characters)\n~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters); ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)\n\nCode keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.\nMoney in this story is gold. Name amounts in gold in narration and in coin lines (+ coin 35); no other coins exist.\nData modules in this story (write these lines exactly; a refused line changes nothing):\nOne character: seven stats 1 to 30 (STR VIT AGI DEX INT WIS CHA), HP, MP and SP (numbers; the narrator never writes a number: it lowers one with a health, mana or stamina stage word and a rest, full-rest or heal raises it), points, Level 1 to 99 and XP. They die only when Down before a reply and still Down at its end. The reader sets stats and spends points; every Level gives one point.\n~ dm character — reason | kind: set-health | to: Down|Badly wounded|Wounded|Hurt|Scratched|Unhurt (0..5)\n~ dm character — reason | kind: set-mana | to: Empty|Drained|Low|Steady|Fresh (0..4)\n~ dm character — reason | kind: set-stamina | to: Empty|Spent|Tired|Winded|Fresh (0..4)\n! dm character — reason | kind: button-rest\n~ dm character — reason | kind: rest\n~ dm character — reason | kind: full-rest\n~ dm character — reason | kind: heal | amount: A quarter|Half|Three quarters (1..3)\n+ dm foes — reason | kind: set-slot-N | name: text | count: 1..6 | level: 1..99 | tier: mob|minion|standard|elite|boss|apex\n+ dm foes — reason | kind: horde | waves: 2..8 | hold: 0..20 (0=none) | leader: text\nN = 1..6 for set-slot-N.",
+    "system:Write the next reply in this story.\n[Story Suite: how this story is kept]\nCode keeps this story's facts and numbers; you narrate. A note starting [Happened] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.\nAt the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):\n<Changes>\nop kind Name — what happened | label: value\n</Changes>\nop: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.\nThis is the only block you write: no state, inventory or party blocks.\nKinds:\n+ coin 30 | from: who (- coin 5 | to: who when paid; whenever You is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.\n! dm Module — reason | kind: name | label: value (only the lines listed under Data modules; each has its own op)\n+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes); gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | DEX: +1 (at most 2 stats, held to rarity) | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic and DEX: +2 (or two stats); ordinary gear needs none. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. \"4 days of food\"), and write the change when days pass or the party eats, camps, treats wounds or burns light.\n? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)\n+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)\n+ party Mara | class: I | best: int (when someone joins the party for good: class I to IX, best one of str, vit, agi, dex, int, wis, cha), - party Mara when they leave\n~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement\n+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)\n~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most 60 characters)\n~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters); ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)\n\nCode keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.\nMoney in this story is gold. Name amounts in gold in narration and in coin lines (+ coin 35); no other coins exist.\nData modules in this story (write these lines exactly; a refused line changes nothing):\nOne character: seven stats 1 to 30 (STR VIT AGI DEX INT WIS CHA), HP, MP and SP (numbers; the narrator never writes a number: it lowers one with a health, mana or stamina stage word and a rest, full-rest or heal raises it), points, Level 1 to 99 and XP. They die only when Down before a reply and still Down at its end. The reader sets stats and spends points; every Level gives one point.\n~ dm character — reason | kind: set-health | to: Down|Badly wounded|Wounded|Hurt|Scratched|Unhurt (0..5)\n~ dm character — reason | kind: set-mana | to: Empty|Drained|Low|Steady|Fresh (0..4)\n~ dm character — reason | kind: set-stamina | to: Empty|Spent|Tired|Winded|Fresh (0..4)\n! dm character — reason | kind: button-rest\n~ dm character — reason | kind: rest\n~ dm character — reason | kind: full-rest\n~ dm character — reason | kind: heal | amount: A quarter|Half|Three quarters (1..3)\n+ dm foes — reason | kind: set-slot-N | name: text | count: 1..6 | level: 1..99 | tier: mob|minion|standard|elite|boss|apex\n+ dm foes — reason | kind: horde | waves: 2..8 | hold: 0..20 (0=none) | leader: text\nN = 1..6 for set-slot-N.",
     "assistant:The story begins.",
     "user:Begin.",
     "assistant:Opening.",
@@ -39,14 +39,14 @@
     "assistant:Fight.",
     "user:I attack the rats.",
     "user:I look around.",
-    "system:Dice for this reply, in order: 9, 14, 14. Use one for each attempt that can fail (yours or a party member's): total = die + bonus, against easy 10 (routine for a trained person), normal 15 (a real chance to fail), hard 20 (a skilled person often fails), very hard 25 (rarely done). Total at the number or over: success; less: fail; a natural 1 always fails. Bonus by stat or skill (level included): Astra: STR+1 VIT+5 AGI+5 DEX+2 INT+5 WIS+2 CHA+2. The checks take the dice in the order given. The story must follow each result strictly. Tell only what happens: dice, bonuses, totals and difficulty numbers never go in the story text. Report each: ? roll Who | skill or stat | difficulty, where Who is the person rolling (the reader's character or a party member, by name), never the action; for example ? roll Astra | Obscure | normal.\nWallet (before this reply): 0 gold\nCarried: Healing Draught ×3\nAstra — hp 8; mp 11; sp 11; STR 3 VIT 10 AGI 10 DEX 5 INT 10 WIS 5 CHA 5; level 1.\nFoes: Rats ×3 (Lv 10).\nUp to six foe groups in the fight, one slot each: name, count (0 = empty slot, 1 to 6), level 1 to 99 and tier (mob, minion, standard, elite, boss or apex). The narrator sets a slot when a group arrives and clears it when the group is down, fled, gone or captured. It never writes how hurt a foe is: the fight settles that.\n- dm foes — reason | kind: clear-N | why: down|fled|gone|captured\nN = 1..6 for clear-N.\nA fight starts when you set a foe slot; the reader plays it on the board, so tell no blows yourself. For foes that keep coming (a horde, waves at a gate), also write the horde line after the slot lines: waves = group-fulls in all, the slots you set being the first; hold = exchanges the party must hold (0 = none); leader = the leader whose fall breaks them, or none.\nThe foes set stand, but this reply plays no fight: a message that is not played on the board moves the story on. The foes may press, block or follow; resolve no exchange, roll no check for a blow, and tell no wound, HP or other change of state.\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
+    "system:Wallet (before this reply): 0 gold\nCarried: Healing Draught ×3\nAstra — hp 8; mp 11; sp 11; STR 3 VIT 10 AGI 10 DEX 5 INT 10 WIS 5 CHA 5; level 1.\nFoes: Rats ×3 (Lv 10).\nUp to six foe groups in the fight, one slot each: name, count (0 = empty slot, 1 to 6), level 1 to 99 and tier (mob, minion, standard, elite, boss or apex). The narrator sets a slot when a group arrives and clears it when the group is down, fled, gone or captured. It never writes how hurt a foe is: the fight settles that.\n- dm foes — reason | kind: clear-N | why: down|fled|gone|captured\nN = 1..6 for clear-N.\nA fight starts when you set a foe slot; the reader plays it on the board, so tell no blows yourself. For foes that keep coming (a horde, waves at a gate), also write the horde line after the slot lines: waves = group-fulls in all, the slots you set being the first; hold = exchanges the party must hold (0 = none); leader = the leader whose fall breaks them, or none.\nThe foes set stand, but this reply plays no fight: a message that is not played on the board moves the story on. The foes may press, block or follow; resolve no exchange, roll no check for a blow, and tell no wound, HP or other change of state.\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
    ]
   },
   {
    "text": "I rest.",
    "aborted": false,
    "chat": [
-    "system:Write the next reply in this story.\n[Story Suite: how this story is kept]\nCode keeps this story's facts and numbers; you narrate. A note starting [Happened] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.\nAt the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):\n<Changes>\nop kind Name — what happened | label: value\n</Changes>\nop: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.\nThis is the only block you write: no state, inventory or party blocks.\nKinds:\n+ coin 30 | from: who (- coin 5 | to: who when paid; whenever You is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.\n! dm Module — reason | kind: name | label: value (only the lines listed under Data modules; each has its own op)\n+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes); gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | DEX: +1 (at most 2 stats, held to rarity) | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic and DEX: +2 (or two stats); ordinary gear needs none. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. \"4 days of food\"), and write the change when days pass or the party eats, camps, treats wounds or burns light.\n? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)\n+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)\n+ party Mara | class: I | best: int (when someone joins the party for good: class I to IX, best one of str, vit, agi, dex, int, wis, cha), - party Mara when they leave\n~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement\n+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)\n? roll Who | skill or stat | easy, normal, hard or very hard (Who rolls: You or a party member, by name, never the action; an attempt that can fail; each check takes this reply's next die; at most 3; e.g. ? roll You | Obscure | normal)\n~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most 60 characters)\n~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters); ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)\n\nCode keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.\nMoney in this story is gold. Name amounts in gold in narration and in coin lines (+ coin 35); no other coins exist.\nData modules in this story (write these lines exactly; a refused line changes nothing):\nOne character: seven stats 1 to 30 (STR VIT AGI DEX INT WIS CHA), HP, MP and SP (numbers; the narrator never writes a number: it lowers one with a health, mana or stamina stage word and a rest, full-rest or heal raises it), points, Level 1 to 99 and XP. They die only when Down before a reply and still Down at its end. The reader sets stats and spends points; every Level gives one point.\n~ dm character — reason | kind: set-health | to: Down|Badly wounded|Wounded|Hurt|Scratched|Unhurt (0..5)\n~ dm character — reason | kind: set-mana | to: Empty|Drained|Low|Steady|Fresh (0..4)\n~ dm character — reason | kind: set-stamina | to: Empty|Spent|Tired|Winded|Fresh (0..4)\n! dm character — reason | kind: button-rest\n~ dm character — reason | kind: rest\n~ dm character — reason | kind: full-rest\n~ dm character — reason | kind: heal | amount: A quarter|Half|Three quarters (1..3)\n+ dm foes — reason | kind: set-slot-N | name: text | count: 1..6 | level: 1..99 | tier: mob|minion|standard|elite|boss|apex\n+ dm foes — reason | kind: horde | waves: 2..8 | hold: 0..20 (0=none) | leader: text\nN = 1..6 for set-slot-N.",
+    "system:Write the next reply in this story.\n[Story Suite: how this story is kept]\nCode keeps this story's facts and numbers; you narrate. A note starting [Happened] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.\nAt the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):\n<Changes>\nop kind Name — what happened | label: value\n</Changes>\nop: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.\nThis is the only block you write: no state, inventory or party blocks.\nKinds:\n+ coin 30 | from: who (- coin 5 | to: who when paid; whenever You is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.\n! dm Module — reason | kind: name | label: value (only the lines listed under Data modules; each has its own op)\n+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes); gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | DEX: +1 (at most 2 stats, held to rarity) | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic and DEX: +2 (or two stats); ordinary gear needs none. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. \"4 days of food\"), and write the change when days pass or the party eats, camps, treats wounds or burns light.\n? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)\n+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)\n+ party Mara | class: I | best: int (when someone joins the party for good: class I to IX, best one of str, vit, agi, dex, int, wis, cha), - party Mara when they leave\n~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement\n+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)\n~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most 60 characters)\n~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters); ~ you body: You's lasting build, height, face, scars (when first described or changed; at most 300 characters); ~ you age: You's age in years (when the story first states it)\n\nCode keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.\nMoney in this story is gold. Name amounts in gold in narration and in coin lines (+ coin 35); no other coins exist.\nData modules in this story (write these lines exactly; a refused line changes nothing):\nOne character: seven stats 1 to 30 (STR VIT AGI DEX INT WIS CHA), HP, MP and SP (numbers; the narrator never writes a number: it lowers one with a health, mana or stamina stage word and a rest, full-rest or heal raises it), points, Level 1 to 99 and XP. They die only when Down before a reply and still Down at its end. The reader sets stats and spends points; every Level gives one point.\n~ dm character — reason | kind: set-health | to: Down|Badly wounded|Wounded|Hurt|Scratched|Unhurt (0..5)\n~ dm character — reason | kind: set-mana | to: Empty|Drained|Low|Steady|Fresh (0..4)\n~ dm character — reason | kind: set-stamina | to: Empty|Spent|Tired|Winded|Fresh (0..4)\n! dm character — reason | kind: button-rest\n~ dm character — reason | kind: rest\n~ dm character — reason | kind: full-rest\n~ dm character — reason | kind: heal | amount: A quarter|Half|Three quarters (1..3)\n+ dm foes — reason | kind: set-slot-N | name: text | count: 1..6 | level: 1..99 | tier: mob|minion|standard|elite|boss|apex\n+ dm foes — reason | kind: horde | waves: 2..8 | hold: 0..20 (0=none) | leader: text\nN = 1..6 for set-slot-N.",
     "assistant:The story begins.",
     "user:Begin.",
     "assistant:Opening.",
@@ -56,7 +56,7 @@
     "user:I look around.",
     "assistant:Another telling of the quiet.",
     "user:I rest.",
-    "system:Dice for this reply, in order: 17, 15, 4. Use one for each attempt that can fail (yours or a party member's): total = die + bonus, against easy 10 (routine for a trained person), normal 15 (a real chance to fail), hard 20 (a skilled person often fails), very hard 25 (rarely done). Total at the number or over: success; less: fail; a natural 1 always fails. Bonus by stat or skill (level included): Astra: STR+1 VIT+5 AGI+5 DEX+2 INT+5 WIS+2 CHA+2. The checks take the dice in the order given. The story must follow each result strictly. Tell only what happens: dice, bonuses, totals and difficulty numbers never go in the story text. Report each: ? roll Who | skill or stat | difficulty, where Who is the person rolling (the reader's character or a party member, by name), never the action; for example ? roll Astra | Obscure | normal.\n[Happened]\nThe fight with Rats ×3 was left unplayed on the board, so it lapsed: they withdrew or were left behind.\nWallet (before this reply): 0 gold\nCarried: Healing Draught ×3\nAstra — hp 8; mp 11; sp 11; STR 3 VIT 10 AGI 10 DEX 5 INT 10 WIS 5 CHA 5; level 1.\nA fight starts when you set a foe slot; the reader plays it on the board, so tell no blows yourself. For foes that keep coming (a horde, waves at a gate), also write the horde line after the slot lines: waves = group-fulls in all, the slots you set being the first; hold = exchanges the party must hold (0 = none); leader = the leader whose fall breaks them, or none.\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
+    "system:[Happened]\nThe fight with Rats ×3 was left unplayed on the board, so it lapsed: they withdrew or were left behind.\nWallet (before this reply): 0 gold\nCarried: Healing Draught ×3\nAstra — hp 8; mp 11; sp 11; STR 3 VIT 10 AGI 10 DEX 5 INT 10 WIS 5 CHA 5; level 1.\nA fight starts when you set a foe slot; the reader plays it on the board, so tell no blows yourself. For foes that keep coming (a horde, waves at a gate), also write the horde line after the slot lines: waves = group-fulls in all, the slots you set being the first; hold = exchanges the party must hold (0 = none); leader = the leader whose fall breaks them, or none.\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
    ]
   }
  ],
@@ -9193,14 +9193,12 @@
     "assistPresent",
     "caretWords",
     "carryRoster",
-    "checks",
     "clockFace",
     "clockMonth",
     "companionGear",
     "companionKnownLevel",
     "companionMatch",
     "consumableRecovery",
-    "diceInOrder",
     "diedAny",
     "downtimeXp",
     "factionTags",
@@ -9244,13 +9242,8 @@
   null,
   {
    "v": 2,
-   "sid": "sw_432289f275f5",
+   "sid": "sw_bad6e8718b82",
    "ops": [
-    {
-     "op": "replace",
-     "path": "/meta/rev",
-     "value": 4
-    },
     {
      "op": "replace",
      "path": "/domains/dataModules/instances/pack.chat~1foes/chat/fields/count1",
@@ -9268,12 +9261,12 @@
     },
     {
      "op": "add",
-     "path": "/domains/dataModules/perReply/sr_a4jzw8ps~1sw_6ezr8n76",
+     "path": "/domains/dataModules/perReply/sr_9i72ynz9~1sw_6zgcqeol",
      "value": {
       "roots": 1,
       "visits": 11,
       "actions": {
-       "bl_47npte3s": {
+       "bl_dyw90n3t": {
         "visits": 11,
         "click": false
        }
@@ -9286,13 +9279,13 @@
     },
     {
      "op": "add",
-     "path": "/meta/claims/dm:sr_a4jzw8ps~1sw_6ezr8n76:pack.chat~1foes:set-slot-1:chat:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "path": "/meta/claims/dm:sr_9i72ynz9~1sw_6zgcqeol:pack.chat~1foes:set-slot-1:chat:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
      "value": true
     },
     {
      "op": "replace",
      "path": "/meta/rev",
-     "value": 5
+     "value": 4
     },
     {
      "op": "add",
@@ -9318,26 +9311,26 @@
     },
     {
      "op": "add",
-     "path": "/domains/inventory/stacks/it_o2edo6ri",
+     "path": "/domains/inventory/stacks/it_v8vuk3e6",
      "value": {
-      "id": "it_o2edo6ri",
+      "id": "it_v8vuk3e6",
       "def": "story/healing-draught",
       "qty": 3,
       "owner": "party",
       "equipped": null,
       "note": "",
-      "from": "rc_gwjeyp2q",
+      "from": "rc_ptwjhke2",
       "story": true
      }
     },
     {
      "op": "replace",
      "path": "/meta/rev",
-     "value": 6
+     "value": 5
     },
     {
      "op": "add",
-     "path": "/domains/dataModules/perReply/sr_a4jzw8ps~1sw_6ezr8n76/actions/bl_aknlhz3b",
+     "path": "/domains/dataModules/perReply/sr_9i72ynz9~1sw_6zgcqeol/actions/bl_95dndxa2",
      "value": {
       "visits": 117,
       "click": false
@@ -9345,107 +9338,27 @@
     },
     {
      "op": "replace",
-     "path": "/domains/dataModules/perReply/sr_a4jzw8ps~1sw_6ezr8n76/roots",
+     "path": "/domains/dataModules/perReply/sr_9i72ynz9~1sw_6zgcqeol/roots",
      "value": 2
     },
     {
      "op": "replace",
-     "path": "/domains/dataModules/perReply/sr_a4jzw8ps~1sw_6ezr8n76/visits",
+     "path": "/domains/dataModules/perReply/sr_9i72ynz9~1sw_6zgcqeol/visits",
      "value": 128
     },
     {
      "op": "replace",
      "path": "/meta/rev",
-     "value": 7
+     "value": 6
     }
    ],
    "receipts": [
     {
-     "id": "rc_apj2ptwj",
-     "type": "rpg.dice",
-     "module": "story-block",
-     "cause": "system",
-     "seed": 1658760374,
-     "summary": "",
-     "narrate": false,
-     "data": {
-      "v2": {
-       "dice": {
-        "v": 1,
-        "list": [
-         12,
-         19,
-         11
-        ],
-        "rules": {
-         "roll": 1,
-         "decisiveMargin": 8
-        },
-        "dc": {
-         "easy": 10,
-         "normal": 15,
-         "hard": 20,
-         "very hard": 25
-        },
-        "perUse": 3,
-        "table": [
-         {
-          "who": "Astra",
-          "stats": [
-           1,
-           5,
-           5,
-           2,
-           5,
-           2,
-           2
-          ],
-          "skills": []
-         }
-        ]
-       }
-      }
-     },
-     "rev": 4,
-     "replan": {
-      "payload": {
-       "rules": {
-        "roll": 1,
-        "decisiveMargin": 8
-       },
-       "dc": {
-        "easy": 10,
-        "normal": 15,
-        "hard": 20,
-        "very hard": 25
-       },
-       "perUse": 3,
-       "table": [
-        {
-         "who": "Astra",
-         "stats": [
-          1,
-          5,
-          5,
-          2,
-          5,
-          2,
-          2
-         ],
-         "skills": []
-        }
-       ]
-      }
-     },
-     "afterCapture": true,
-     "beforeGenerate": true
-    },
-    {
-     "id": "rc_06kiifn9",
+     "id": "rc_6uz4cxkl",
      "type": "capture.dm",
      "module": "story-block",
      "cause": "story",
-     "seed": 281830065,
+     "seed": 644942424,
      "summary": "Foes: set-slot-1.",
      "narrate": false,
      "data": {
@@ -9460,9 +9373,9 @@
        "epoch": "ep_00000000",
        "rulesHash": null,
        "source": {
-        "sid": "sr_a4jzw8ps",
-        "swipeKey": "sw_6ezr8n76",
-        "evidence": "ev_747aef6j",
+        "sid": "sr_9i72ynz9",
+        "swipeKey": "sw_6zgcqeol",
+        "evidence": "ev_4gkdr23r",
         "ordinal": 0
        },
        "guard": {
@@ -9477,20 +9390,20 @@
          "generation": 2,
          "subject": "chat"
         },
-        "inputHash": "559fbd186d0e6a27867f260ac2fc5b6dff986eb9f747eb4ef61f7c518c4f3492"
+        "inputHash": "fb3a71aac6e5407a2acc4f750cfb3854d6f8a43e2da28e4e45032cc50989b4b2"
        }
       }
      },
-     "rev": 5,
+     "rev": 4,
      "guarded": true,
      "line": "fff5061b"
     },
     {
-     "id": "rc_gwjeyp2q",
+     "id": "rc_ptwjhke2",
      "type": "capture.item",
      "module": "story-block",
      "cause": "story",
-     "seed": 4192993607,
+     "seed": 3059432858,
      "summary": "The party gains Healing Draught ×3.",
      "narrate": false,
      "data": {
@@ -9498,20 +9411,20 @@
       "qty": 3,
       "owner": "party",
       "stacks": [
-       "it_o2edo6ri"
+       "it_v8vuk3e6"
       ],
       "created": true,
       "from": ""
      },
-     "rev": 6,
+     "rev": 5,
      "line": "fa267721"
     },
     {
-     "id": "rc_yuwk294b",
+     "id": "rc_ifn90rcg",
      "type": "dm.settle",
      "module": "story-block",
      "cause": "system",
-     "seed": 1193430135,
+     "seed": 1525426868,
      "summary": "Character: settled at the end of the reply.",
      "narrate": false,
      "data": {
@@ -9524,9 +9437,9 @@
        "epoch": "ep_00000000",
        "rulesHash": null,
        "source": {
-        "sid": "sr_a4jzw8ps",
-        "swipeKey": "sw_6ezr8n76",
-        "evidence": "ev_747aef6j",
+        "sid": "sr_9i72ynz9",
+        "swipeKey": "sw_6zgcqeol",
+        "evidence": "ev_4gkdr23r",
         "ordinal": 1
        },
        "guard": {
@@ -9541,11 +9454,11 @@
          "generation": 1,
          "subject": "chat"
         },
-        "inputHash": "418c3bc50d5c898475c0c36bed1bd205e9968ce03b7296f17b5cd72c366b9b78"
+        "inputHash": "3743da00d33bbba0d39b1ef681d70c1b011f7f751418aa9ac4869184a6fe228f"
        }
       }
      },
-     "rev": 7,
+     "rev": 6,
      "replan": {
       "payload": {
        "module": "pack.chat/character",
@@ -9556,23 +9469,17 @@
      "afterCapture": true
     }
    ],
-   "narrated": [
-    "rc_apj2ptwj"
-   ],
+   "narrated": [],
    "spans": [
-    {
-     "n": 1,
-     "story": false
-    },
     {
      "n": 7,
      "story": true,
-     "id": "bl_47npte3s",
+     "id": "bl_dyw90n3t",
      "module": "story-block",
      "source": {
-      "sid": "sr_a4jzw8ps",
-      "swipeKey": "sw_6ezr8n76",
-      "evidence": "ev_747aef6j",
+      "sid": "sr_9i72ynz9",
+      "swipeKey": "sw_6zgcqeol",
+      "evidence": "ev_4gkdr23r",
       "ordinal": 0
      },
      "guard": {
@@ -9587,23 +9494,23 @@
        "generation": 2,
        "subject": "chat"
       },
-      "inputHash": "559fbd186d0e6a27867f260ac2fc5b6dff986eb9f747eb4ef61f7c518c4f3492"
+      "inputHash": "fb3a71aac6e5407a2acc4f750cfb3854d6f8a43e2da28e4e45032cc50989b4b2"
      },
      "claims": [
-      "dm:sr_a4jzw8ps/sw_6ezr8n76:pack.chat/foes:set-slot-1:chat:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      "dm:sr_9i72ynz9/sw_6zgcqeol:pack.chat/foes:set-slot-1:chat:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
      ],
      "evidence": [],
      "occurrence": 0,
      "boundaries": [
       {
        "cursor": {
-        "sid": "sr_a4jzw8ps",
-        "swipeKey": "sw_6ezr8n76",
-        "block": "bl_47npte3s",
-        "op": 1,
-        "rev": 4
+        "sid": "sr_9i72ynz9",
+        "swipeKey": "sw_6zgcqeol",
+        "block": "bl_dyw90n3t",
+        "op": 0,
+        "rev": 3
        },
-       "prefixHash": "a625122d566c03a52bc80bd8c17494213b1404ed9b270acc1933123feff95496",
+       "prefixHash": "1f8314e0f2f7241dafd7ad685f6e733d38bfc100c4ec8b519d4fb17debba421c",
        "payloadHash": "6048fbf43f3fdd785a628431c0010ba4104a045e214211788329377c0abde437"
       }
      ],
@@ -9627,9 +9534,9 @@
      },
      "recorded": {
       "source": {
-       "sid": "sr_a4jzw8ps",
-       "swipeKey": "sw_6ezr8n76",
-       "evidence": "ev_747aef6j",
+       "sid": "sr_9i72ynz9",
+       "swipeKey": "sw_6zgcqeol",
+       "evidence": "ev_4gkdr23r",
        "ordinal": 0
       },
       "selector": {
@@ -9700,12 +9607,12 @@
     {
      "n": 4,
      "story": false,
-     "id": "bl_aknlhz3b",
+     "id": "bl_95dndxa2",
      "module": "story-block",
      "source": {
-      "sid": "sr_a4jzw8ps",
-      "swipeKey": "sw_6ezr8n76",
-      "evidence": "ev_747aef6j",
+      "sid": "sr_9i72ynz9",
+      "swipeKey": "sw_6zgcqeol",
+      "evidence": "ev_4gkdr23r",
       "ordinal": 1
      },
      "guard": {
@@ -9720,7 +9627,7 @@
        "generation": 1,
        "subject": "chat"
       },
-      "inputHash": "418c3bc50d5c898475c0c36bed1bd205e9968ce03b7296f17b5cd72c366b9b78"
+      "inputHash": "3743da00d33bbba0d39b1ef681d70c1b011f7f751418aa9ac4869184a6fe228f"
      },
      "claims": [],
      "evidence": [],
@@ -9728,13 +9635,13 @@
      "boundaries": [
       {
        "cursor": {
-        "sid": "sr_a4jzw8ps",
-        "swipeKey": "sw_6ezr8n76",
-        "block": "bl_aknlhz3b",
-        "op": 12,
-        "rev": 6
+        "sid": "sr_9i72ynz9",
+        "swipeKey": "sw_6zgcqeol",
+        "block": "bl_95dndxa2",
+        "op": 11,
+        "rev": 5
        },
-       "prefixHash": "ef814701c3ccaea6fccaf51bb915c447b946daeb5ad21431c57482e3e3280202",
+       "prefixHash": "7a92ecad91794f2d542e19c25bce4ad3d08c8cfb7ddfee38d58bedd50ddafe83",
        "payloadHash": "6048fbf43f3fdd785a628431c0010ba4104a045e214211788329377c0abde437"
       }
      ],
@@ -9747,9 +9654,9 @@
      },
      "recorded": {
       "source": {
-       "sid": "sr_a4jzw8ps",
-       "swipeKey": "sw_6ezr8n76",
-       "evidence": "ev_747aef6j",
+       "sid": "sr_9i72ynz9",
+       "swipeKey": "sw_6zgcqeol",
+       "evidence": "ev_4gkdr23r",
        "ordinal": 1
       },
       "selector": {
@@ -9865,14 +9772,14 @@
        "module": "pack.chat/character",
        "subject": "chat"
       },
-      "seed": 1193430135
+      "seed": 1525426868
      }
     }
    ],
    "source": {
-    "logical": "sr_a4jzw8ps",
-    "swipeKey": "sw_6ezr8n76",
-    "evidence": "ev_747aef6j",
+    "logical": "sr_9i72ynz9",
+    "swipeKey": "sw_6zgcqeol",
+    "evidence": "ev_4gkdr23r",
     "next": 2,
     "taken": {
      "01507b157efba525": 1,
@@ -9880,13 +9787,13 @@
     }
    },
    "mv": 1,
-   "rev": 7,
+   "foeCap": 20,
+   "rev": 6,
    "swipe": 0,
    "mark": {
     "t": "242ec2c5:6",
     "d": ""
    },
-   "foeCap": 20,
    "rules": [
     "ageAnchor",
     "assistFaction",
@@ -9895,14 +9802,12 @@
     "assistPresent",
     "caretWords",
     "carryRoster",
-    "checks",
     "clockFace",
     "clockMonth",
     "companionGear",
     "companionKnownLevel",
     "companionMatch",
     "consumableRecovery",
-    "diceInOrder",
     "diedAny",
     "downtimeXp",
     "factionTags",
@@ -9947,365 +9852,25 @@
   null,
   {
    "v": 2,
-   "sid": "sw_926869fecab1",
-   "ops": [
-    {
-     "op": "replace",
-     "path": "/meta/rev",
-     "value": 8
-    },
-    {
-     "op": "add",
-     "path": "/domains/dataModules/perReply/sr_9s477s0h~1sw_akdtwy97",
-     "value": {
-      "roots": 1,
-      "visits": 117,
-      "actions": {
-       "bl_d1e018y4": {
-        "visits": 117,
-        "click": false
-       }
-      }
-     }
-    },
-    {
-     "op": "remove",
-     "path": "/domains/dataModules/perReply/sr_a4jzw8ps~1sw_6ezr8n76"
-    },
-    {
-     "op": "replace",
-     "path": "/meta/rev",
-     "value": 9
-    }
-   ],
-   "receipts": [
-    {
-     "id": "rc_wc51etwv",
-     "type": "rpg.dice",
-     "module": "story-block",
-     "cause": "system",
-     "seed": 4240441828,
-     "summary": "",
-     "narrate": false,
-     "data": {
-      "v2": {
-       "dice": {
-        "v": 1,
-        "list": [
-         7,
-         11,
-         19
-        ],
-        "rules": {
-         "roll": 1,
-         "decisiveMargin": 8
-        },
-        "dc": {
-         "easy": 10,
-         "normal": 15,
-         "hard": 20,
-         "very hard": 25
-        },
-        "perUse": 3,
-        "table": [
-         {
-          "who": "Astra",
-          "stats": [
-           1,
-           5,
-           5,
-           2,
-           5,
-           2,
-           2
-          ],
-          "skills": []
-         }
-        ]
-       }
-      }
-     },
-     "rev": 8,
-     "replan": {
-      "payload": {
-       "rules": {
-        "roll": 1,
-        "decisiveMargin": 8
-       },
-       "dc": {
-        "easy": 10,
-        "normal": 15,
-        "hard": 20,
-        "very hard": 25
-       },
-       "perUse": 3,
-       "table": [
-        {
-         "who": "Astra",
-         "stats": [
-          1,
-          5,
-          5,
-          2,
-          5,
-          2,
-          2
-         ],
-         "skills": []
-        }
-       ]
-      }
-     },
-     "afterCapture": true,
-     "beforeGenerate": true
-    },
-    {
-     "id": "rc_gce1c23f",
-     "type": "dm.settle",
-     "module": "story-block",
-     "cause": "system",
-     "seed": 148110706,
-     "summary": "Character: settled at the end of the reply.",
-     "narrate": false,
-     "data": {
-      "v2": {
-       "schema": 2,
-       "result": {
-        "subject": "chat",
-        "notes": []
-       },
-       "epoch": "ep_00000000",
-       "rulesHash": null,
-       "source": {
-        "sid": "sr_9s477s0h",
-        "swipeKey": "sw_akdtwy97",
-        "evidence": "ev_4nvk7h2w",
-        "ordinal": 0
-       },
-       "guard": {
-        "owner": "story-block",
-        "version": 2,
-        "epoch": "ep_00000000",
-        "rulesHash": null,
-        "predicate": {
-         "kind": "dm.settle",
-         "module": "pack.chat/character",
-         "hash": "6e03b3881e2358aee44afa68d042adb05324db911d4d1a37d8e125e0711ff84c",
-         "generation": 1,
-         "subject": "chat"
-        },
-        "inputHash": "290ba6e8f94bb2b0aa54fdc55c4f1c6f1a26f5624bef42b84d2c84b2eb1b293e"
-       }
-      }
-     },
-     "rev": 9,
-     "replan": {
-      "payload": {
-       "module": "pack.chat/character",
-       "subject": "chat"
-      }
-     },
-     "guarded": true,
-     "afterCapture": true
-    }
-   ],
-   "narrated": [
-    "rc_wc51etwv"
-   ],
-   "spans": [
-    {
-     "n": 1,
-     "story": false
-    },
-    {
-     "n": 3,
-     "story": false,
-     "id": "bl_d1e018y4",
-     "module": "story-block",
-     "source": {
-      "sid": "sr_9s477s0h",
-      "swipeKey": "sw_akdtwy97",
-      "evidence": "ev_4nvk7h2w",
-      "ordinal": 0
-     },
-     "guard": {
-      "owner": "story-block",
-      "version": 2,
-      "epoch": "ep_00000000",
-      "rulesHash": null,
-      "predicate": {
-       "kind": "dm.settle",
-       "module": "pack.chat/character",
-       "hash": "6e03b3881e2358aee44afa68d042adb05324db911d4d1a37d8e125e0711ff84c",
-       "generation": 1,
-       "subject": "chat"
-      },
-      "inputHash": "290ba6e8f94bb2b0aa54fdc55c4f1c6f1a26f5624bef42b84d2c84b2eb1b293e"
-     },
-     "claims": [],
-     "evidence": [],
-     "occurrence": 0,
-     "boundaries": [
-      {
-       "cursor": {
-        "sid": "sr_9s477s0h",
-        "swipeKey": "sw_akdtwy97",
-        "block": "bl_d1e018y4",
-        "op": 1,
-        "rev": 8
-       },
-       "prefixHash": "9b3a1be89fadf71cc43ccbe59812140b07e11b6cc86333f2bc4e45f85cff54d7",
-       "payloadHash": "42c15804c25a6ead2da7bb3635cf266469486ddd04671b3b9d2a5b38f92bba4d"
-      }
-     ],
-     "operation": {
-      "type": "dm.settle",
-      "payload": {
-       "module": "pack.chat/character",
-       "subject": "chat"
-      }
-     },
-     "recorded": {
-      "source": {
-       "sid": "sr_9s477s0h",
-       "swipeKey": "sw_akdtwy97",
-       "evidence": "ev_4nvk7h2w",
-       "ordinal": 0
-      },
-      "selector": {
-       "module": "pack.chat/character",
-       "subject": "chat",
-       "reads": [
-        [
-         "fields",
-         "hp"
-        ],
-        [
-         "fields",
-         "down"
-        ]
-       ],
-       "imports": [],
-       "actor": false
-      },
-      "decision": {
-       "inputs": {},
-       "conds": [
-        {
-         "ref": [
-          "reply-end",
-          0
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        },
-        {
-         "ref": [
-          "rule",
-          "level-up"
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        },
-        {
-         "ref": [
-          "rule",
-          "xp-cap"
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        },
-        {
-         "ref": [
-          "rule",
-          "hp-grow"
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        },
-        {
-         "ref": [
-          "rule",
-          "hp-size"
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        },
-        {
-         "ref": [
-          "rule",
-          "mp-grow"
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        },
-        {
-         "ref": [
-          "rule",
-          "mp-size"
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        },
-        {
-         "ref": [
-          "rule",
-          "sp-grow"
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        },
-        {
-         "ref": [
-          "rule",
-          "sp-size"
-         ],
-         "env": {},
-         "outcome": false,
-         "internal": {}
-        }
-       ]
-      }
-     },
-     "result": {
-      "subject": "chat",
-      "notes": []
-     },
-     "replan": {
-      "type": "dm.settle",
-      "payload": {
-       "module": "pack.chat/character",
-       "subject": "chat"
-      },
-      "seed": 148110706
-     }
-    }
-   ],
+   "sid": "sw_a108193b4af8",
+   "ops": [],
+   "receipts": [],
+   "narrated": [],
+   "spans": [],
    "source": {
-    "logical": "sr_9s477s0h",
-    "swipeKey": "sw_akdtwy97",
-    "evidence": "ev_4nvk7h2w",
-    "next": 1,
-    "taken": {
-     "4dddd998a08914a6": 1
-    }
+    "logical": "sr_86ll0yxl",
+    "swipeKey": "sw_dfcqsps5",
+    "evidence": "ev_0giko4tg",
+    "next": 0
    },
    "mv": 1,
-   "rev": 9,
+   "foeCap": 20,
+   "rev": 6,
    "swipe": 1,
    "mark": {
     "t": "6705eb7d:29",
     "d": ""
    },
-   "foeCap": 20,
    "rules": [
     "ageAnchor",
     "assistFaction",
@@ -10314,14 +9879,12 @@
     "assistPresent",
     "caretWords",
     "carryRoster",
-    "checks",
     "clockFace",
     "clockMonth",
     "companionGear",
     "companionKnownLevel",
     "companionMatch",
     "consumableRecovery",
-    "diceInOrder",
     "diedAny",
     "downtimeXp",
     "factionTags",
@@ -10365,13 +9928,8 @@
   null,
   {
    "v": 2,
-   "sid": "sw_9ee525a602a3",
+   "sid": "sw_265faa8e399b",
    "ops": [
-    {
-     "op": "replace",
-     "path": "/meta/rev",
-     "value": 10
-    },
     {
      "op": "replace",
      "path": "/domains/dataModules/instances/pack.chat~1foes/chat/fields/count1",
@@ -10385,16 +9943,16 @@
     {
      "op": "replace",
      "path": "/meta/rev",
-     "value": 11
+     "value": 7
     },
     {
      "op": "add",
-     "path": "/domains/dataModules/perReply/sr_6t9u1o7l~1sw_22qu0wzf",
+     "path": "/domains/dataModules/perReply/sr_8au1fz3s~1sw_0ndjnc38",
      "value": {
       "roots": 1,
       "visits": 117,
       "actions": {
-       "bl_6f226qzy": {
+       "bl_7jnp2rb5": {
         "visits": 117,
         "click": false
        }
@@ -10403,101 +9961,21 @@
     },
     {
      "op": "remove",
-     "path": "/domains/dataModules/perReply/sr_9s477s0h~1sw_akdtwy97"
+     "path": "/domains/dataModules/perReply/sr_9i72ynz9~1sw_6zgcqeol"
     },
     {
      "op": "replace",
      "path": "/meta/rev",
-     "value": 12
+     "value": 8
     }
    ],
    "receipts": [
     {
-     "id": "rc_4p11v8ic",
-     "type": "rpg.dice",
-     "module": "story-block",
-     "cause": "system",
-     "seed": 2278903656,
-     "summary": "",
-     "narrate": false,
-     "data": {
-      "v2": {
-       "dice": {
-        "v": 1,
-        "list": [
-         17,
-         15,
-         4
-        ],
-        "rules": {
-         "roll": 1,
-         "decisiveMargin": 8
-        },
-        "dc": {
-         "easy": 10,
-         "normal": 15,
-         "hard": 20,
-         "very hard": 25
-        },
-        "perUse": 3,
-        "table": [
-         {
-          "who": "Astra",
-          "stats": [
-           1,
-           5,
-           5,
-           2,
-           5,
-           2,
-           2
-          ],
-          "skills": []
-         }
-        ]
-       }
-      }
-     },
-     "rev": 10,
-     "replan": {
-      "payload": {
-       "rules": {
-        "roll": 1,
-        "decisiveMargin": 8
-       },
-       "dc": {
-        "easy": 10,
-        "normal": 15,
-        "hard": 20,
-        "very hard": 25
-       },
-       "perUse": 3,
-       "table": [
-        {
-         "who": "Astra",
-         "stats": [
-          1,
-          5,
-          5,
-          2,
-          5,
-          2,
-          2
-         ],
-         "skills": []
-        }
-       ]
-      }
-     },
-     "afterCapture": true,
-     "beforeGenerate": true
-    },
-    {
-     "id": "rc_vmlujbma",
+     "id": "rc_rmtm53k1",
      "type": "rpg.board.lapse",
      "module": "story-block",
      "cause": "system",
-     "seed": 3140617469,
+     "seed": 4076183427,
      "summary": "The fight with Rats ×3 was left unplayed on the board, so it lapsed: they withdrew or were left behind.",
      "narrate": true,
      "data": {
@@ -10507,7 +9985,7 @@
       "keep": true,
       "chain": true
      },
-     "rev": 11,
+     "rev": 7,
      "afterCapture": true,
      "beforeGenerate": true,
      "replan": {
@@ -10526,11 +10004,11 @@
      }
     },
     {
-     "id": "rc_yx80mhde",
+     "id": "rc_kf9ylait",
      "type": "dm.settle",
      "module": "story-block",
      "cause": "system",
-     "seed": 1718221612,
+     "seed": 364356545,
      "summary": "Character: settled at the end of the reply.",
      "narrate": false,
      "data": {
@@ -10543,9 +10021,9 @@
        "epoch": "ep_00000000",
        "rulesHash": null,
        "source": {
-        "sid": "sr_6t9u1o7l",
-        "swipeKey": "sw_22qu0wzf",
-        "evidence": "ev_9wtgjikb",
+        "sid": "sr_8au1fz3s",
+        "swipeKey": "sw_0ndjnc38",
+        "evidence": "ev_df5ji4va",
         "ordinal": 0
        },
        "guard": {
@@ -10560,11 +10038,11 @@
          "generation": 1,
          "subject": "chat"
         },
-        "inputHash": "27df2dc32693e74d14358ac738ee536e71a9cf45647db9daea126dea586f9b25"
+        "inputHash": "c9741ff9937381fd37bd277a66530a06fa60b58f6b3bfcfe779531f9ecb84845"
        }
       }
      },
-     "rev": 12,
+     "rev": 8,
      "replan": {
       "payload": {
        "module": "pack.chat/character",
@@ -10576,14 +10054,9 @@
     }
    ],
    "narrated": [
-    "rc_4p11v8ic",
-    "rc_vmlujbma"
+    "rc_rmtm53k1"
    ],
    "spans": [
-    {
-     "n": 1,
-     "story": false
-    },
     {
      "n": 3,
      "story": false
@@ -10591,12 +10064,12 @@
     {
      "n": 3,
      "story": false,
-     "id": "bl_6f226qzy",
+     "id": "bl_7jnp2rb5",
      "module": "story-block",
      "source": {
-      "sid": "sr_6t9u1o7l",
-      "swipeKey": "sw_22qu0wzf",
-      "evidence": "ev_9wtgjikb",
+      "sid": "sr_8au1fz3s",
+      "swipeKey": "sw_0ndjnc38",
+      "evidence": "ev_df5ji4va",
       "ordinal": 0
      },
      "guard": {
@@ -10611,7 +10084,7 @@
        "generation": 1,
        "subject": "chat"
       },
-      "inputHash": "27df2dc32693e74d14358ac738ee536e71a9cf45647db9daea126dea586f9b25"
+      "inputHash": "c9741ff9937381fd37bd277a66530a06fa60b58f6b3bfcfe779531f9ecb84845"
      },
      "claims": [],
      "evidence": [],
@@ -10619,13 +10092,13 @@
      "boundaries": [
       {
        "cursor": {
-        "sid": "sr_6t9u1o7l",
-        "swipeKey": "sw_22qu0wzf",
-        "block": "bl_6f226qzy",
-        "op": 4,
-        "rev": 11
+        "sid": "sr_8au1fz3s",
+        "swipeKey": "sw_0ndjnc38",
+        "block": "bl_7jnp2rb5",
+        "op": 3,
+        "rev": 7
        },
-       "prefixHash": "7870c1778cc7dd4b345bb7a68f5d8abbd6a475377fbeff6e139b63db629a42b8",
+       "prefixHash": "ab23b5c07d4490888a6fb47fd501805145713d0b88535b8d75bc557ad49f8082",
        "payloadHash": "5156d3ecdcd4f878eb48815ac292cf90ace0114e279608cc4957e8e31c5748df"
       }
      ],
@@ -10638,9 +10111,9 @@
      },
      "recorded": {
       "source": {
-       "sid": "sr_6t9u1o7l",
-       "swipeKey": "sw_22qu0wzf",
-       "evidence": "ev_9wtgjikb",
+       "sid": "sr_8au1fz3s",
+       "swipeKey": "sw_0ndjnc38",
+       "evidence": "ev_df5ji4va",
        "ordinal": 0
       },
       "selector": {
@@ -10756,21 +10229,21 @@
        "module": "pack.chat/character",
        "subject": "chat"
       },
-      "seed": 1718221612
+      "seed": 364356545
      }
     }
    ],
    "source": {
-    "logical": "sr_6t9u1o7l",
-    "swipeKey": "sw_22qu0wzf",
-    "evidence": "ev_9wtgjikb",
+    "logical": "sr_8au1fz3s",
+    "swipeKey": "sw_0ndjnc38",
+    "evidence": "ev_df5ji4va",
     "next": 1,
     "taken": {
      "4dddd998a08914a6": 1
     }
    },
    "mv": 1,
-   "rev": 12,
+   "rev": 8,
    "swipe": 0,
    "mark": {
     "t": "40f093b4:9",
@@ -10785,14 +10258,12 @@
     "assistPresent",
     "caretWords",
     "carryRoster",
-    "checks",
     "clockFace",
     "clockMonth",
     "companionGear",
     "companionKnownLevel",
     "companionMatch",
     "consumableRecovery",
-    "diceInOrder",
     "diedAny",
     "downtimeXp",
     "factionTags",
@@ -10846,12 +10317,5 @@
   "I rest.",
   "You rest."
  ],
- "problems": [
-  {
-   "module": "story-block",
-   "code": "DICE_SKIPPED",
-   "message": "Story-check dice were not offered: there is no active character.",
-   "quiet": true
-  }
- ]
+ "problems": []
 }

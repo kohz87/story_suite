@@ -1,0 +1,37 @@
+// Practice toward the next rank. A skill's progress is 0 to 99 and shows as x / 100. Points are weighted by the rank the skill is at
+// (the numbers' practice weights: Novice 100%, Apprentice 100%, Adept 80%, Expert 60%, Master 40%, Grandmaster 20%, Legend 0: nothing more
+// to learn). A weighted gain rounds to whole points and is at least 1 while the weight is above 0. Progress past 100 carries into the next
+// rank, and several ranks can be passed by one gain; at Legend the progress stays 0. Pure.
+
+import { RANK_NAMES, clampRank } from './ranks.js';
+
+/** The progress a rank takes to reach the next one. */
+export const NEXT = 100;
+
+/** A progress value kept within 0..99 (anything that is not a whole number is 0). */
+export function progressOf(value) {
+    return Number.isSafeInteger(value) ? Math.min(NEXT - 1, Math.max(0, value)) : 0;
+}
+
+/** The weight (a percentage) of the rank at `rank`, from the numbers. */
+export function weightOf(rank, numbers) {
+    return numbers.weights[clampRank(rank)] ?? 0;
+}
+
+/**
+ * One gain of `points` on a skill row ({ rank, progress }) → { rank, progress, gained, rankUp }: `rankUp` is the new rank's name when the
+ * gain passed at least one rank, else null. `gained` is the weighted points added (0 when the weight is 0 or the points are not above 0).
+ */
+export function progressStep(row, points, numbers) {
+    const start = clampRank(row.rank);
+    const weight = weightOf(start, numbers);
+    const gained = points > 0 && weight > 0 ? Math.max(1, Math.round(points * weight / 100)) : 0;
+    let rank = start;
+    let progress = progressOf(row.progress) + gained;
+    while (progress >= NEXT && rank < RANK_NAMES.length - 1) {
+        progress -= NEXT;
+        rank += 1;
+    }
+    if (rank === RANK_NAMES.length - 1) progress = 0;
+    return { rank, progress, gained, rankUp: rank > start ? RANK_NAMES[rank] : null };
+}

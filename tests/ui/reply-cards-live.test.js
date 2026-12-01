@@ -140,7 +140,8 @@ test('the death card: a Character left Down at the end of a reply dies, and "The
   const page = await livePage(t, { seed: 5104 });
   const { doc, host } = page;
   await host.send('The blade falls.', reply('~ dm character — cut down | kind: set-health | to: Down'));
-  await host.send('Silence.', 'The dark closes in.');
+  // (reply-end rules settle on a reply that has change lines)
+  await host.send('Silence.', reply('~ weather cold drizzle'));
   await redraw(page);
   assert.equal(host.sdk.query('dataModules.view', { module: 'pack.chat/character' })?.chat?.alive, false, 'the Character died');
   assert.ok(titles(doc).includes('The story ends here'), `the death card (cards: ${JSON.stringify(titles(doc))})`);

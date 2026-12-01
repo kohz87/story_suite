@@ -12,7 +12,8 @@ import { BUDGETS, LOOK } from '../select/host-keys.js';
 import { WORLD_IDS, WORLD_KEYS } from './world-keys.js';
 
 const D = 'story-director';
-const MODULE_DEFAULTS = { [D]: BUILTIN_MODULES.find(m => m.id === D)?.settings?.defaults ?? {}, 'npc-state-delta': NPC_DEFAULTS, [EXTRAS_MODULE]: { ...CORE_SETTINGS.defaults, assistExtractorKinds: DEFAULT_KINDS } };
+const defaultsOfModule = id => BUILTIN_MODULES.find(m => m.id === id)?.settings?.defaults ?? {};
+const MODULE_DEFAULTS = { [D]: defaultsOfModule(D), checks: defaultsOfModule('checks'), 'npc-state-delta': NPC_DEFAULTS, [EXTRAS_MODULE]: { ...CORE_SETTINGS.defaults, assistExtractorKinds: DEFAULT_KINDS } };
 const FALLBACK = 'story-block.extractor';
 
 /** The label each page's Reset button carries (ui/settings/page.js). */

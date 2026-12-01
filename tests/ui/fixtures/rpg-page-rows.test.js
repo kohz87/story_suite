@@ -1,10 +1,10 @@
-// SA-RPGMOCK: the RPG and fights page shows only rows that have a real setting. The mock's Combat rules button, Odds on the fight board and Rolls had none (Combat Rules v1 is fixed, the fight board always shows its odds, and Rolls was the Story checks switch), so they are not on the page.
+// SA-RPGMOCK: the RPG and fights page shows only rows that have a real setting. The mock's Combat rules button, Odds on the fight board and Rolls had none (Combat Rules v1 is fixed, the fight board always shows its odds,, and Rolls had none), so they are not on the page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSettings } from '../../../ui/fixtures/settings.js';
 import { realSettings } from './real-settings.js';
 
-const KEYS = ['rpg.difficulty', 'rpg.levelCap', 'rpg.xpRate', 'rpg.practicePerSkillUse', 'rpg.companions', 'rpg.setUpAFightFromMyAttack', 'rpg.autoExchanges', 'rpg.overLoad', 'rpg.storyChecksUseYourStats', 'rpg.pickWhatYouTake', 'rpg.encumbered', 'rpg.gearInFights'];
+const KEYS = ['rpg.difficulty', 'rpg.levelCap', 'rpg.xpRate', 'rpg.practicePerSkillUse', 'rpg.companions', 'rpg.setUpAFightFromMyAttack', 'rpg.autoExchanges', 'rpg.overLoad', 'rpg.pickWhatYouTake', 'rpg.encumbered', 'rpg.gearInFights'];
 const DROPPED = /combat rules|odds|^rolls$/i;
 const rowsOf = (vm, id) => vm.sections.find(s => s.id === id).rows;
 

@@ -1,5 +1,5 @@
 // The payload a send carries and its opening: the staged session (with its Send copy), else the Send copy, else (regenerate) the last payload the reader's message is linked to.
-// Shared by the core's hooks and by a module that needs to know whether a send carries an interaction (the RPG's story-check line).
+// Shared by the core's hooks and by a module that needs to know whether a send carries an interaction (a module's own cue).
 
 import { readSend } from './send.js';
 import { interactionPayload } from './session.js';

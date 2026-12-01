@@ -116,7 +116,7 @@ test('Remove asks first, for the one pack: the question names it, Keep it closes
 
 test('"You and your start" is on What the suite tracks, after the boxes; Rank label is found by search; no group without a format 4 pack', async () => {
     const { page, settings } = mountPacks(await store(world(), ERS));
-    assert.deepEqual(searchRows(settings.sections, 'rank').map(hit => [hit.section.id, hit.row.label]), [['start', 'Rank label']]);
+    assert.deepEqual(searchRows(settings.sections, 'rank').filter(hit => hit.section.id === 'start').map(hit => hit.row.label), ['Rank label']);
     assert.deepEqual(searchRows(settings.sections, 'starting money').map(hit => hit.row.label), ['Starting money']);
     const el = page('start');
     const gs = groups(el).filter(Boolean);
