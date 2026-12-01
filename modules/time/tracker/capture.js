@@ -7,3 +7,4 @@ export { bareName, lineText, capKey, capSummary } from './capture-parts/text.js'
 export { withoutDroppedLabels, toV1Op } from './capture-parts/reading.js';
 export { addProblem, applyThreadLine } from './capture-parts/thread-line.js';
 export { applyTimeLine } from './capture-parts/time-line.js';
+export { splitTimeCapture } from './capture-parts/time-split.js';

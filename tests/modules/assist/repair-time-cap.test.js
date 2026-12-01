@@ -21,7 +21,8 @@ test('a stretch over a day is cut to +24h when the reply does not say a day or m
 });
 
 test('a stretch over a day with a clock time is cut as the stretch alone is; up to a day it stands', () => {
-    for (const line of ['! time +10d 7 pm', '! time +1d 4h at dusk']) assert.deepEqual(capStretch([line], T6).lines, ['! time +24h'], line);
+    const cut = { '! time +10d 7 pm': '! time +24h 7 pm', '! time +1d 4h at dusk': '! time +24h dusk', '! time +10d · ~ time 7:00 pm': '! time +24h · ~ time 7:00 pm' };
+    for (const [line, kept] of Object.entries(cut)) assert.deepEqual(capStretch([line], T6).lines, [kept], line);
     for (const line of ['! time +8h 11 pm', '! time +1d, noon', '! time tomorrow evening']) assert.deepEqual(capStretch([line], T6).lines, [line], line);
     assert.deepEqual(capStretch(['! time +10d 7 pm'], 'Ten days later the gate came in sight.').cut, []);
 });

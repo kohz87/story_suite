@@ -13,6 +13,7 @@ import { allRuleNames, foeLine, ruleMarksFor, ruleMarksOf } from './rule-marks.j
 import { earlierReceipts, moneyWarning, openRewards } from './money-guard.js';
 import { currencyOf } from '../../modules/inventory/money-parts/coins.js';
 import { lineMark, occurrenceFor } from './capture-seeds.js';
+import { splitLines } from './capture-split.js';
 
 // The Assist safety net's marks on its receipts and Problems (MODULES §F123).
 export const NOW = 'now';
@@ -78,7 +79,7 @@ export function createCaptureEach(s, deps) {
         const marks = ruleMarksOf(readRecord(message)?.rules), fresh = base === null ? (blocked.first ? allRuleNames() : ruleMarksFor(lines)).filter(name => !marks.includes(name) && !blocked.rules.includes(name)) : [];
         if (fresh.length && typeof store.setRuleMarks === 'function') { try { store.setRuleMarks(index, fresh); marks.push(...fresh); } catch { /* an unmarked reply keeps the old rule */ } }
         if (marks.length) carrier.rules = marks;
-        lines = linesInOrder(lines, marks);
+        lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
         const own = carrier.assist ? readBlock(index, extractBlock(String(message?.mes ?? ''), 'Changes', null, { heads: changeHeads() }) ?? '').lines : [];

@@ -2,7 +2,7 @@
 
 import { parseChanges } from '../../../core/capture.js';
 import { PRESETS, makeCalendar } from '../../time/calendar.js';
-import { durationMinutes, splitTimeLine } from '../../time/tracker/time.js';
+import { durationMinutes, splitStretchClock, splitTimeLine } from '../../time/tracker/time.js';
 
 export const MAX_STRETCH_MINUTES = 24 * 60;
 const UNIT = { m: 1, h: 60, d: 1440 };
@@ -32,28 +32,32 @@ export function statesLongStretch(story) {
     return false;
 }
 
-/** The minutes of a repaired `! time +N<m|h|d>` line, or of the stretch in a stretch with a clock time, or null for any other line. */
+// A repaired `! time +N<m|h|d>` line, or a stretch with a clock time ("+10d 7 pm", or joined by "·"): { minutes, cut: the line cut to a day,
+// the clock time kept }; null for any other line.
 function stretch(raw) {
     const line = parseChanges(`<Changes>\n${raw}\n</Changes>`).lines[0];
     if (line?.op !== '!' || line.kind !== 'time') return null;
-    const [first, clock] = splitTimeLine(line, { calendar: CALENDAR });
-    if (clock?.op === '~') return durationMinutes(first.name);
+    const cut = `! time +${MAX_STRETCH_MINUTES / 60}h`;
+    const together = splitStretchClock(line, CALENDAR);
+    if (together) return { minutes: durationMinutes(together[0].name), cut: `${cut} ${together[1].name}` };
+    const [first, second] = splitTimeLine(line);
+    if (second?.op === '~') return { minutes: durationMinutes(first.name), cut: `${cut} · ~ time ${second.name}` };
     const match = /^\+(\d{1,6})\s*([mhd])$/i.exec(String(line.name).trim());
-    return match ? Number(match[1]) * UNIT[match[2].toLowerCase()] : null;
+    return match ? { minutes: Number(match[1]) * UNIT[match[2].toLowerCase()], cut } : null;
 }
 
 /**
- * `lines` (the repair's raw change lines) with each `! time` stretch over a day cut to `! time +24h` unless `story` names a stretch longer than a day;
+ * `lines` (the repair's raw change lines) with each `! time` stretch over a day cut to `+24h` unless `story` names a stretch longer than a day;
  * { lines, cut: [{ line, why }] } where `cut` holds what was cut, for a Problems note on the reply.
  */
 export function capStretch(lines, story) {
     const said = statesLongStretch(story);
     const cut = [];
     const kept = lines.map(raw => {
-        const minutes = stretch(raw);
-        if (said || minutes === null || minutes <= MAX_STRETCH_MINUTES) return raw;
+        const found = stretch(raw);
+        if (said || !(found?.minutes > MAX_STRETCH_MINUTES)) return raw;
         cut.push({ line: raw, why: 'the reply does not say a day or more passed, so the time was cut to ! time +24h' });
-        return '! time +24h';
+        return found.cut;
     });
     return { lines: kept, cut };
 }

@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { PRESETS, makeCalendar } from '../../../../modules/time/calendar.js';
-import { splitTimeLine } from '../../../../modules/time/tracker/time.js';
+import { splitStretchClock, splitTimeLine } from '../../../../modules/time/tracker/time.js';
 
 const calendar = makeCalendar(PRESETS.gregorian);
 const line = (op, name) => ({ op, kind: 'time', name, text: '' });
-const read = (op, name, options = { calendar }) => splitTimeLine(line(op, name), options).map(piece => `${piece.op} ${piece.name}`);
+const read = (op, name) => (splitStretchClock(line(op, name), calendar) ?? [line(op, name)]).map(piece => `${piece.op} ${piece.name}`);
 
 test('a stretch and a clock time on one line are the two lines', () => {
     const forms = {
@@ -20,7 +20,7 @@ test('a stretch and a clock time on one line are the two lines', () => {
     };
     for (const [words, expected] of Object.entries(forms)) {
         assert.deepEqual(read('!', words), expected, words);
-        assert.deepEqual(read('!', words, {}), [`! ${words}`], `no calendar (no mark): ${words}`);
+        assert.deepEqual(splitTimeLine(line('!', words)), [line('!', words)], `the handler's own split leaves it whole: ${words}`);
     }
 });
 
@@ -30,7 +30,8 @@ test('any other line is left whole', () => {
         assert.deepEqual(read('!', words), [`! ${words}`], words);
     }
     assert.deepEqual(read('~', '+2d 6:15 am'), ['~ +2d 6:15 am']);
-    assert.deepEqual(read('~', 'March 3, 1200 · ! time +2h'), ['~ March 3, 1200', '! +2h'], 'the date form is as it was');
+    // The joined date form stays one command (applyTimeLine reads it).
+    for (const words of ['March 3, 1200 · ! time +2h', '+2d · ~ time 6 pm']) assert.equal(splitStretchClock(line(words[0] === '+' ? '!' : '~', words), calendar), null, words);
 });
 
 const reply = lines => `Story.\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
@@ -58,14 +59,20 @@ async function told(t, ...replies) {
     return host;
 }
 
-test('a reply written now lands the stretch and the clock time, with no Problem; both forms give the same clock', async t => {
+test('a reply written now lands the stretch and the clock time, with no Problem, as two receipts', async t => {
     const host = await told(t, [JUMP]);
     assert.ok(record(host).rules.includes('timeJoin'));
     assert.equal(clock(host), LANDED);
     assert.deepEqual(problems(host), []);
-    assert.equal(receipt(host).data.kind, 'day');
-    const two = await told(t, ['! time +453d', '~ time 6:15 am']);
-    assert.equal(minutes(host), minutes(two));
+    assert.deepEqual(record(host).receipts.filter(entry => entry.type === 'capture.time').map(entry => entry.summary).length, 2);
+});
+
+test('the split reads the chat\'s own calendar: a part of day the reader added', async t => {
+    const host = await newHost(t);
+    host.settings.set('story-director', 'tracker.calendar.preset', 'custom');
+    host.settings.set('story-director', 'tracker.calendar.partsOfDay', { gloaming: '20:00' });
+    for (const lines of [[START], ['! time +2d at gloaming']]) await host.send('Go.', reply(lines));
+    assert.match(clock(host), /July 2, 1200, 08:00 pm/);
 });
 
 test('a reply without the mark reads the line as before, the same on every Re-read', async t => {
@@ -132,24 +139,3 @@ test('rewind, and the delete of an earlier reply, replay the same after a reload
     await host.st.loadChat(structuredClone(host.ctx.chat));
     assert.equal(JSON.stringify(host.head()), rebuilt);
 });
-
-// The history without the earlier reply, and a host that was never told it: the same clock, also after a rebuild and a reload.
-async function followsDelete(t, joined, kind) {
-    const host = await told(t, ['! time +3d'], [joined]);
-    assert.equal(receipt(host).data.kind, kind);
-    await host.st.deleteMessage(host.ctx.chat.findIndex(message => message.mes.includes('! time +3d\n')));
-    await host.turn.onChatChanged();
-    const fresh = await told(t, [joined]);
-    const two = await told(t, joined.replace(/^(! time \+\S+) (.*)$/, '$1\n~ time $2').split('\n'));
-    assert.equal(minutes(host), minutes(fresh), 'as a fresh telling');
-    assert.equal(minutes(host), minutes(two), 'as the two lines');
-    const live = JSON.stringify(host.head());
-    host.store.rebuild();
-    assert.equal(JSON.stringify(host.head()), live, 'rebuild');
-    await host.st.loadChat(structuredClone(host.ctx.chat));
-    assert.equal(JSON.stringify(host.head()), live, 'reload');
-}
-
-test('deleting an earlier reply moves a later clock time with the day, as a fresh telling does', t => followsDelete(t, JUMP, 'day'));
-
-test('so does a clock time later in the day than the one the stretch lands on', t => followsDelete(t, '! time +10d 7:00 pm', 'same'));
