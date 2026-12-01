@@ -2,39 +2,7 @@
 // same on their dossier, the story teaches and trains skills, and all of it is the same after a swipe, a Re-read, a reload and a delete.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHost } from '../../../testkit/index.js';
-import { checksModule } from '../../../modules/checks/module.js';
-import { skillsModule } from '../../../modules/skills/module.js';
-
-const SAI = 'np_sai00001';
-// NPC State's identity query, as its adapter answers it on the page (not started in Node).
-const identity = {
-    id: 'fake-identity', name: 'Fake identity', version: '1.0.0',
-    queries: { 'npc.identity': (_state, args) => (args?.id === SAI || String(args?.name ?? '').toLowerCase() === 'sai' ? { id: SAI, nativeKey: 'npc_sai', name: 'Sai' } : null) },
-};
-
-const reply = (text, ...lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
-const skills = host => Object.fromEntries(host.sdk.query('skills.list', {}).map(row => [row.name, [row.rankName, row.progress]]));
-const sai = host => host.sdk.query('people.skill', { id: 'npc_sai', name: 'lightning' });
-const checks = host => host.sdk.query('checks.recent', {}).slice().reverse();
-const added = row => row.parts.map(part => [part.reason, part.amount]);
-
-async function begin(t) {
-    const host = await createHost({ modules: [identity, checksModule, skillsModule] });
-    t.after(() => host.close());
-    await host.send('Hello.', 'The road is quiet.');
-    const made = await host.sdk.command('skills.create', { write: 'wr_create01', name: 'Wessel', skills: [{ name: 'Archery', rank: 'Adept', cost: 'straining' }] }, { cause: 'ui' });
-    assert.equal(made.ok, true, made.message);
-    const head = await host.sdk.timeline.head({});
-    const stored = await host.sdk.command('people.write', { v: 1, source: { sid: head.source.sid, swipeKey: head.source.swipeKey }, view: { v: 1, order: ['npc_sai'], npcs: { npc_sai: { id: 'npc_sai', name: 'Sai', abilities: [{ name: 'Lightning', description: 'calls it down', rank: 1 }] } } } }, { cause: 'ui' });
-    assert.equal(stored.ok, true, stored.message);
-    const live = label => {
-        const before = JSON.stringify(host.head());
-        host.store.rebuild();
-        assert.equal(JSON.stringify(host.head()), before, `${label}: rebuild == live`);
-    };
-    return { host, live };
-}
+import { added, begin, checks, reply, sai, skills } from './host-setup.js';
 
 test("a reader's and a companion's checks add the rank and grow the skill, and replay == live", async t => {
     const { host, live } = await begin(t);

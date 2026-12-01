@@ -1,14 +1,14 @@
-// The skills validator: each row's shape (id, name, description, cost, rank and progress in range), the list's size, the writes ledger, and
+// The skills validator: each row's shape (id, name, description, cost and practice points in range), the list's size, the writes ledger, and
 // no unknown field. Pure. Returns the problems (at most ten); an empty list is a valid state.
 
 import { ledgerProblems } from '../world/writes.js';
 import { SKILL_ID, MAX_DESC, MAX_NAME, MAX_SKILLS } from './ids.js';
 import { isRecord } from './shape.js';
 import { COSTS } from './strain.js';
-import { RANK_NAMES } from './ranks.js';
-import { NEXT } from './progress.js';
 
-const ROW_FIELDS = ['id', 'name', 'description', 'cost', 'rank', 'progress'];
+const ROW_FIELDS = ['id', 'name', 'description', 'cost', 'points'];
+// (Legend starts at 600; a replay after a deleted lowering of a skill may count a little past it, which reads as Legend)
+const MAX_POINTS = 100000;
 
 function rowProblems(id, row) {
     const at = `skills.skills.${id}`;
@@ -17,8 +17,7 @@ function rowProblems(id, row) {
     if (typeof row.name !== 'string' || !row.name.trim() || row.name.length > MAX_NAME) errors.push(`${at} needs a name of at most ${MAX_NAME} characters.`);
     if (typeof row.description !== 'string' || row.description.length > MAX_DESC) errors.push(`${at}.description is text of at most ${MAX_DESC} characters.`);
     if (!COSTS.includes(row.cost)) errors.push(`${at}.cost is free, straining or very straining.`);
-    if (!Number.isSafeInteger(row.rank) || row.rank < 0 || row.rank >= RANK_NAMES.length) errors.push(`${at}.rank is a rank from 0 to ${RANK_NAMES.length - 1}.`);
-    if (!Number.isSafeInteger(row.progress) || row.progress < 0 || row.progress >= NEXT) errors.push(`${at}.progress is a whole number from 0 to ${NEXT - 1}.`);
+    if (!Number.isSafeInteger(row.points) || row.points < 0 || row.points > MAX_POINTS) errors.push(`${at}.points is a whole number from 0 to ${MAX_POINTS}.`);
     for (const key of Object.keys(row)) if (!ROW_FIELDS.includes(key)) errors.push(`${at} has an unknown field "${key}".`);
     return errors;
 }

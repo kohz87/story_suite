@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { normalizeStoryList, parsePairLines } from '../../../modules/people/core/core-record-parts/built-in-fields.js';
 import { editorShownValue } from '../../../modules/people/dossier/dossier-edit-parts/fields.js';
 import { applyCheck } from '../../../modules/checks/capture.js';
+import { skillUse } from '../../../modules/checks/skill-use.js';
+import { numbersOf } from '../../../modules/checks/numbers-read.js';
 
 test('an ability keeps a skill rank, practice and cost only when they differ from Novice, 0 and free', () => {
     assert.deepEqual(normalizeStoryList([{ name: 'Mending', description: 'wounds', rank: 0, progress: 0, cost: 'free' }, 'Singing — well'], 16),
@@ -39,4 +41,19 @@ test('who: is the reader (you, or the created name), a standalone actor, or a pe
     assert.equal(rollFor('hired hand').actor, 'ca_00000001');
     assert.equal(rollFor('Sai', { identity: { id: 'np_sai00001', nativeKey: 'npc_sai', name: 'Sai' } }).who, 'np_sai00001');
     assert.throws(() => rollFor('Nobody'), error => error.code === 'NOT_FOUND');
+});
+
+test("the gear adds its rarity's bonus only for a piece the Bag says is made for the try", () => {
+    const asked = [];
+    const partsWith = answer => skillUse({
+        feature: () => true,
+        query: (name, args) => {
+            if (name === 'skills.skill') return { id: 'sk_00000001', name: 'Archery', rank: 2 };
+            asked.push(args);
+            return answer;
+        },
+    }, { skill: 'Archery', tried: 'loose with the longbow', roller: { reader: true }, numbers: numbersOf(null) }).parts.map(part => [part.reason, part.amount]);
+    assert.deepEqual(partsWith({ made: true, rarity: 'rare' }), [['Archery (Adept)', 2], ['rare gear', 2]]);
+    assert.deepEqual(partsWith({ made: false, rarity: null }), [['Archery (Adept)', 2]]);
+    assert.deepEqual(asked[0], { owner: 'party', words: ['Archery', 'loose with the longbow'] });
 });

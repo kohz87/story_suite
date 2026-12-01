@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EVIDENCE, makeState, run, write } from './helpers.js';
+import { standingOf } from '../../../modules/skills/row.js';
 
 const CAPTURE = { cause: 'capture', source: { evidence: EVIDENCE } };
 
@@ -8,7 +9,7 @@ test('a story line teaches a skill with its strain cost, once per reply and name
     const out = run(makeState(), 'skills.learn', { name: 'Archery', cost: 'straining', evidence: EVIDENCE }, CAPTURE);
     assert.equal(out.ok, true, out.message);
     const [row] = Object.values(out.state.domains.skills.skills);
-    assert.deepEqual([row.name, row.rank, row.progress, row.cost], ['Archery', 0, 0, 'straining']);
+    assert.deepEqual([row.name, standingOf(row).rank, standingOf(row).progress, row.cost], ['Archery', 0, 0, 'straining']);
     assert.match(row.id, /^sk_[0-9a-z]{8}$/);
     assert.equal(run(out.state, 'skills.learn', { name: 'archery', cost: 'free', evidence: EVIDENCE }, CAPTURE).code, 'REFUSED');
 });
@@ -23,7 +24,7 @@ test('the reader adds a skill with a write id: a retry is the same write, a reus
     const id = write();
     const first = run(makeState(), 'skills.learn', { name: 'Sailing', rank: 'Apprentice', write: id }, { cause: 'ui' });
     assert.equal(first.ok, true, first.message);
-    assert.equal(first.state.domains.skills.skills[first.result.data.v2.result.skill].rank, 1);
+    assert.equal(standingOf(first.state.domains.skills.skills[first.result.data.v2.result.skill]).rank, 1);
     const again = run(first.state, 'skills.learn', { name: 'Sailing', rank: 'Apprentice', write: id }, { cause: 'ui' });
     assert.equal(again.ok, true, again.message);
     assert.equal(again.result.data.v2.result.skill, first.result.data.v2.result.skill);
@@ -42,7 +43,7 @@ test('the reader edits a skill: rename, cost, rank and description; removal; a s
     const id = made.result.data.v2.result.skill;
     const edited = run(made.state, 'skills.edit', { write: write(), id, name: 'Bows', cost: 'very straining', rank: 'Adept', description: 'Bows and slings' }, { cause: 'ui' });
     assert.equal(edited.ok, true, edited.message);
-    assert.deepEqual(['Bows', 'very straining', 2], [edited.state.domains.skills.skills[id].name, edited.state.domains.skills.skills[id].cost, edited.state.domains.skills.skills[id].rank]);
+    assert.deepEqual(['Bows', 'very straining', 2], [edited.state.domains.skills.skills[id].name, edited.state.domains.skills.skills[id].cost, standingOf(edited.state.domains.skills.skills[id]).rank]);
     const gone = run(edited.state, 'skills.edit', { write: write(), id, remove: true }, { cause: 'ui' });
     assert.equal(gone.state.domains.skills.skills[id], undefined);
     assert.equal(run(made.state, 'skills.edit', { write: write(), id, name: 'Bows' }, { cause: 'capture', source: { evidence: EVIDENCE } }).code, 'REFUSED');

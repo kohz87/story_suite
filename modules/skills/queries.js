@@ -3,13 +3,16 @@
 // has no settings, so the rank's bonus is checks' to work out).
 
 import { skillsOf, findSkill } from './state.js';
-import { skillView } from './row.js';
+import { skillView, standingOf } from './row.js';
 
 export const queries = Object.freeze({
     /** `skills.list({}) -> [view]`: the reader's skills, in the order learned. */
     'skills.list': state => skillsOf(state?.domains?.skills).map(skillView),
     /** `skills.skill({ id? | name? }) -> row | null`: one of the reader's skills. */
-    'skills.skill': (state, args) => findSkill(state?.domains?.skills, { id: typeof args?.id === 'string' ? args.id : null, name: args?.name ?? null }) ?? null,
+    'skills.skill': (state, args) => {
+        const row = findSkill(state?.domains?.skills, { id: typeof args?.id === 'string' ? args.id : null, name: args?.name ?? null });
+        return row ? { id: row.id, name: row.name, description: row.description, cost: row.cost, ...standingOf(row) } : null;
+    },
     /** `skills.reader({}) -> { name }`: the name given at character creation ('' before it). */
     'skills.reader': state => ({ name: typeof state?.domains?.skills?.name === 'string' ? state.domains.skills.name : '' }),
 });

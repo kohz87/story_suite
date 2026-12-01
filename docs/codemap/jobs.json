@@ -1309,5 +1309,8 @@
   "ui/wizard/play-draft.js": "Character creation with the RPG off: the name-and-skills draft, what stops Create, and the skills.create payload.",
   "ui/wizard/play-steps.js": "Draws the Who, Skills and Review steps of name-and-skills character creation.",
   "ui/wizard/play-wizard.js": "The New character sheet with the RPG off: Who, Skills, Review, and Create as one skills.create.",
-  "tests/ui/wizard/play.test.js": "Tests the name-and-skills draft rules and that the engine accepts its Create."
+  "tests/ui/wizard/play.test.js": "Tests the name-and-skills draft rules and that the engine accepts its Create.",
+  "tests/modules/skills/delete.test.js": "Tests middle deletes: practice taken back exactly, a later check after its teaching reply goes, a companion's list.",
+  "tests/modules/skills/preroll.test.js": "Tests that a pre-rolled check practises its skill once through a swipe, a Re-read and a rebuild.",
+  "tests/modules/skills/host-setup.js": "The real host the skills tests run on: checks, skills, one reader skill and one companion."
 }

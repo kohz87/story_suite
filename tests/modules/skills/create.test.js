@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeState, replay, run, write } from './helpers.js';
+import { standingOf } from '../../../modules/skills/row.js';
 
 const entries = [{ name: 'Archery', rank: 'Adept', cost: 'straining', description: 'Bows' }, { name: 'Lockpicking' }];
 
@@ -11,7 +12,7 @@ test('skills.create names the character and adds the starting skills in one writ
     assert.equal(first.ok, true, first.message);
     const slice = first.state.domains.skills;
     assert.equal(slice.name, 'Wessel');
-    assert.deepEqual(Object.values(slice.skills).map(row => [row.name, row.rank, row.cost, row.progress]), [['Archery', 2, 'straining', 0], ['Lockpicking', 0, 'free', 0]]);
+    assert.deepEqual(Object.values(slice.skills).map(row => [row.name, standingOf(row).rank, row.cost, standingOf(row).progress]), [['Archery', 2, 'straining', 0], ['Lockpicking', 0, 'free', 0]]);
     const again = run(first.state, 'skills.create', payload);
     assert.deepEqual(again.state.domains.skills, slice);
     assert.deepEqual(replay(makeState(), [first]).domains, first.state.domains);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EVIDENCE, makeState, run, write } from './helpers.js';
+import { standingOf } from '../../../modules/skills/row.js';
 
 const CHECK = 'ck_00000001';
 const CHECKS = { defaultDc: 15 };
@@ -9,7 +10,7 @@ const CHECKS = { defaultDc: 15 };
 function withSkill(rank = 0, progress = 0) {
     const made = run(makeState(), 'skills.learn', { name: 'Archery', write: write() }, { cause: 'ui' });
     const id = made.result.data.v2.result.skill;
-    const state = { ...made.state, domains: { ...made.state.domains, skills: { ...made.state.domains.skills, skills: { [id]: { ...made.state.domains.skills.skills[id], rank, progress } } } } };
+    const state = { ...made.state, domains: { ...made.state.domains, skills: { ...made.state.domains.skills, skills: { [id]: { ...made.state.domains.skills.skills[id], points: rank * 100 + progress } } } } };
     return { state, id };
 }
 
@@ -18,8 +19,10 @@ test('a check teaches its skill from the checks caller only: weighted by rank, a
     const out = run(state, 'skills.practice', { skill: id, check: CHECK, band: 'success', dc: 12 }, { cause: 'capture', caller: 'checks', checks: CHECKS });
     assert.equal(out.ok, true, out.message);
     assert.deepEqual(out.result.data.v2.result, { skill: id, gained: 5, rank: 1, progress: 15, rankUp: null });
-    assert.equal(out.state.domains.skills.skills[id].progress, 15);
-    assert.equal(run(out.state, 'skills.practice', { skill: id, check: CHECK, band: 'success', dc: 12 }, { cause: 'capture', caller: 'checks', checks: CHECKS }).code, 'REFUSED');
+    assert.equal(standingOf(out.state.domains.skills.skills[id]).progress, 15);
+    // (quiet the second time: a refusal here would take the whole check with it)
+    const again = run(out.state, 'skills.practice', { skill: id, check: CHECK, band: 'success', dc: 12 }, { cause: 'capture', caller: 'checks', checks: CHECKS });
+    assert.deepEqual([again.ok, again.result.data.v2.result.gained, again.state.domains.skills], [true, 0, out.state.domains.skills]);
 });
 
 test('practice from another module is refused, and a skill that is not the reader\'s changes nothing', () => {
@@ -34,7 +37,7 @@ test('practice from another module is refused, and a skill that is not the reade
 test('practice carries a rank up with the result naming it', () => {
     const { state, id } = withSkill(0, 97);
     const out = run(state, 'skills.practice', { skill: id, check: CHECK, band: 'great', dc: 14 }, { cause: 'capture', caller: 'checks', checks: CHECKS });
-    assert.deepEqual([out.state.domains.skills.skills[id].rank, out.state.domains.skills.skills[id].progress, out.result.data.v2.result.rankUp], [1, 7, 'Apprentice']);
+    assert.deepEqual([standingOf(out.state.domains.skills.skills[id]).rank, standingOf(out.state.domains.skills.skills[id]).progress, out.result.data.v2.result.rankUp], [1, 7, 'Apprentice']);
 });
 
 test('training counts sessions up to the days the clock moved in this reply, once per skill per reply', () => {

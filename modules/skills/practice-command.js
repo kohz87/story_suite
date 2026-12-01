@@ -4,9 +4,10 @@
 
 import { SKILL_ID } from './ids.js';
 import { isRecord } from './shape.js';
-import { progressStep } from './progress.js';
+import { NEXT, progressStep } from './progress.js';
 import { practiceGain } from './gain.js';
 import { checkNumbers } from './numbers.js';
+import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 
 const FIELDS = ['skill', 'check', 'band', 'dc'];
@@ -28,10 +29,13 @@ export function practiceSkill(ctx, payload) {
     const row = slice.skills[payload.skill];
     const key = `skills:practice:${payload.check}`;
     if (!row) return done(payload, { skill: payload.skill, gained: 0, rank: null, progress: null, rankUp: null });
-    if (!ctx.claim(key)) ctx.fail('REFUSED', 'That check already taught its skill.');
+    // (quiet, never a refusal: a refused call would take the whole check with it)
+    if (!ctx.claim(key)) return done(payload, { skill: row.id, gained: 0, rank: null, progress: null, rankUp: null });
     const numbers = checkNumbers(ctx);
-    const step = progressStep(row, practiceGain({ band: payload.band, dc: payload.dc }, numbers), numbers);
-    slice.skills[row.id] = { ...row, rank: step.rank, progress: step.progress };
+    const step = progressStep(standingOf(row), practiceGain({ band: payload.band, dc: payload.dc }, numbers), numbers);
+    // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
+    ctx.ifThere('skills', `/skills/${row.id}`);
+    slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };
     const result = { skill: row.id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
     return { summary: `${row.name} +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: false, data: { v2: { key: `skills.practice:${payload.check}`, result } } };
 }

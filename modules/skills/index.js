@@ -12,13 +12,14 @@ import { SKILL_GRAMMAR, SKILL_TEACHING, TRAIN_GRAMMAR, LESSON_GRAMMAR } from './
 
 const KINDS = Object.freeze({
     skill: Object.freeze({ grammar: SKILL_GRAMMAR, heads: Object.freeze(['+ skill']), feature: SKILLS_FEATURE }),
-    train: Object.freeze({ grammar: TRAIN_GRAMMAR, heads: Object.freeze(['~ train']), feature: SKILLS_FEATURE }),
+    // (training counts the days the reply's time lines moved the clock, so it runs after the reply's other lines)
+    train: Object.freeze({ grammar: TRAIN_GRAMMAR, heads: Object.freeze(['~ train']), feature: SKILLS_FEATURE, runsLast: true }),
     lesson: Object.freeze({ grammar: LESSON_GRAMMAR, heads: Object.freeze(['~ lesson']), feature: SKILLS_FEATURE }),
 });
 
 export const part = {
     domains: {
-        skills: { initial: initialSkills, validate: slice => validateSkills(slice) },
+        skills: { initial: initialSkills, validate: slice => validateSkills(slice), counters: ['skills/*/points'] },
     },
     context: {
         feature: SKILLS_FEATURE,

@@ -4,10 +4,11 @@
 
 import { SKILL_ID } from './ids.js';
 import { isRecord } from './shape.js';
-import { progressStep } from './progress.js';
+import { NEXT, progressStep } from './progress.js';
 import { lessonPoints } from './gain.js';
 import { KINDS, threatOf } from './threat.js';
 import { checkNumbers } from './numbers.js';
+import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 
 const FIELDS = ['skill', 'from'];
@@ -25,11 +26,13 @@ export function lessonSkill(ctx, payload) {
     if (!row) ctx.fail('NOT_FOUND', 'That skill is not there.');
     const sid = ctx.reply?.sid ?? null;
     if (!sid || !ctx.claim(`skills:lesson:${sid}:${row.id}`)) ctx.fail('LIMITED', `${row.name} already learned a lesson in this reply.`);
-    const points = lessonPoints(threatOf(payload.from, row.rank));
+    const points = lessonPoints(threatOf(payload.from, standingOf(row).rank));
     if (points <= 0) ctx.fail('REFUSED', `Foes that far beneath ${row.name} teach nothing.`);
     const numbers = checkNumbers(ctx);
-    const step = progressStep(row, points, numbers);
-    slice.skills[row.id] = { ...row, rank: step.rank, progress: step.progress };
+    const step = progressStep(standingOf(row), points, numbers);
+    // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
+    ctx.ifThere('skills', `/skills/${row.id}`);
+    slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };
     const result = { skill: row.id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
     return { summary: `${row.name} lesson: +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: true, data: { v2: { key: `skills.lesson:${row.id}`, result } } };
 }

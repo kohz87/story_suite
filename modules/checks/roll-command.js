@@ -33,13 +33,14 @@ function knownEvidence(ctx, id) {
 
 /** Checks the payload's shape and returns the skill words. */
 function checkPayload(ctx, payload) {
-    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'dc', 'evidence'];
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence'];
     if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
     const extra = Object.keys(payload).find(key => !keys.includes(key));
     if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
     if (!Object.hasOwn(payload, 'skill') || !Object.hasOwn(payload, 'evidence')) ctx.fail('INVALID', 'checks.roll needs skill and evidence.');
     const skill = text(payload.skill);
     if (!skill || skill.length > 80) ctx.fail('INVALID', 'A check has a skill of at most 80 characters.');
+    if (payload.tried !== undefined && (typeof payload.tried !== 'string' || payload.tried.length > 200)) ctx.fail('INVALID', 'tried is at most 200 characters.');
     if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
     if (payload.dc !== undefined && !(Number.isSafeInteger(payload.dc) && payload.dc >= 1 && payload.dc <= 40)) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
     if (payload.actor !== undefined && !ACTOR_ID.test(payload.actor)) ctx.fail('INVALID', 'An actor id looks like ca_k3f9a2qz.');
@@ -87,7 +88,7 @@ export function checksRoll(ctx, payload) {
         target = identity.ok && isRecord(identity.value) && typeof identity.value.name === 'string' ? identity.value.name : null;
     }
     // The reader rolls when nobody else is named (the default actor is the reader's own set-up).
-    const use = skillUse(ctx, { skill, numbers, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
+    const use = skillUse(ctx, { skill, tried: payload.tried ?? '', numbers, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
     let parts = [...standaloneParts(actor, stat, skill), ...use.parts];
     // (the social answer is how a person feels about the reader, so it is not added to another person's roll)
     if (!person && target !== null && settings.social !== false) {

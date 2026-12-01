@@ -5,6 +5,7 @@ import { part } from '../../../modules/skills/index.js';
 import { skillsModule, SKILLS_MODULE_ID } from '../../../modules/skills/module.js';
 import { SKILL_GRAMMAR, SKILL_TEACHING, TRAIN_GRAMMAR, LESSON_GRAMMAR } from '../../../modules/skills/prompt-text.js';
 import { applySkillsLine } from '../../../modules/skills/line-dispatch.js';
+import { standingOf } from '../../../modules/skills/row.js';
 
 const CAPTURE = { cause: 'capture', source: { evidence: EVIDENCE } };
 const line = (kind, name, labels = {}) => ({ kind, name, labels });
@@ -13,7 +14,7 @@ test('a + skill line teaches the skill with its cost, rank and words; cost defau
     const out = run(makeState(), 'line:skill', line('skill', 'Lockpicking', { cost: 'straining', rank: 'Adept', desc: 'Locks and pins' }), CAPTURE);
     assert.equal(out.ok, true, out.message);
     const [row] = Object.values(out.state.domains.skills.skills);
-    assert.deepEqual([row.name, row.rank, row.cost, row.description], ['Lockpicking', 2, 'straining', 'Locks and pins']);
+    assert.deepEqual([row.name, standingOf(row).rank, row.cost, row.description], ['Lockpicking', 2, 'straining', 'Locks and pins']);
     const plain = run(makeState(), 'line:skill', line('skill', 'Sailing'), { ...CAPTURE, source: { evidence: 'rp_00000002' } });
     assert.equal(Object.values(plain.state.domains.skills.skills)[0].cost, 'free');
 });

@@ -1,15 +1,15 @@
-// The `skills.edit` command: the reader's own change to a skill (its name, description, cost, rank, or its removal). Only the reader can make
+// The `skills.edit` command: the reader's own change to a skill (its name, description, cost, rank, practice, or its removal). Only the reader can make
 // it (a story's line cannot), with a write id so a retry is the same write. A rename may not take another skill's name.
 
 import { isRecord } from './shape.js';
 import { skillFields } from './fields.js';
 import { findSkill } from './state.js';
-import { skillRow } from './row.js';
+import { skillRow, standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { SKILL_ID } from './ids.js';
 import { WRITE_ID, fingerprintOf, remember, retryOf } from '../world/writes.js';
 
-const FIELDS = ['write', 'id', 'name', 'cost', 'rank', 'description', 'remove'];
+const FIELDS = ['write', 'id', 'name', 'cost', 'rank', 'progress', 'description', 'remove'];
 
 /** `skills.edit` as a command handler: → { summary, narrate, data }. */
 export function editSkill(ctx, payload) {
@@ -42,7 +42,9 @@ function changeRow(ctx, slice, row, payload) {
     if (fields.name !== undefined && fields.name.toLowerCase() !== row.name.toLowerCase() && findSkill(slice, { name: fields.name })) {
         ctx.fail('REFUSED', `The reader already has ${fields.name}.`);
     }
-    const next = skillRow({ ...row, ...fields });
+    const next = skillRow({ ...row, ...standingOf(row), ...fields });
+    // (a rank or practice the reader sets is what it says, whatever replies before it are deleted)
+    if (fields.rank !== undefined || fields.progress !== undefined) ctx.absolute('skills', `/skills/${row.id}/points`);
     slice.skills[row.id] = next;
-    return { skill: row.id, name: next.name, rank: next.rank, cost: next.cost, removed: false };
+    return { skill: row.id, name: next.name, ...standingOf(next), cost: next.cost, removed: false };
 }

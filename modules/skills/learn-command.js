@@ -39,10 +39,10 @@ export function learnSkill(ctx, payload) {
     if (!SKILL_ID.test(id)) ctx.fail('FAILED', 'No skill id.');
     const row = skillRow({ id, name: fields.name, description: fields.description ?? '', cost: fields.cost ?? 'free', rank: fields.rank ?? 0 });
     slice.skills[id] = row;
-    const result = { skill: id, name: row.name, rank: row.rank, cost: row.cost };
+    const result = { skill: id, name: row.name, rank: fields.rank ?? 0, cost: row.cost };
     if (isReader) remember(slice.writes, payload.write, fingerprint, result);
     return {
-        summary: `${row.name} learned: ${RANK_NAMES[row.rank]}, ${row.cost}.`,
+        summary: `${row.name} learned: ${RANK_NAMES[result.rank]}, ${row.cost}.`,
         narrate: !isReader,
         data: { v2: { key: `skills.learn:${id}`, result } },
     };

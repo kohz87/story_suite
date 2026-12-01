@@ -47,6 +47,8 @@ function execute(state, { cause = 'ui', caller = null, checks = {}, queries = {}
         settings: id => structuredClone(id === 'checks' ? checks : {}),
         time: () => time,
         feature: () => true,
+        ifThere: () => {},
+        absolute: () => {},
         fail: (code, message) => { throw new Rejected(code, message); },
         query: (name, args) => {
             if (!Object.hasOwn(queries, name)) throw new Rejected('NOT_FOUND', `There is no query called "${name}".`);

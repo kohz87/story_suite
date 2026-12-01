@@ -35,6 +35,9 @@ export function applyCheck(ctx, line) {
     if (dc === null) ctx.fail('INVALID', 'The difficulty is easy, fair, normal, hard, very hard, near impossible or a number from 1 to 40.');
     if (!ctx.source?.evidence) ctx.fail('REFUSED', 'A check is rolled on a reply, and there is none yet: send a message first.');
     const payload = { skill: skill || statWord, evidence: ctx.source.evidence };
+    // (what is tried: the gear a try is made for is found by its words)
+    const tried = String(line?.text ?? '').replace(/\s+/gu, ' ').trim().slice(0, 200);
+    if (tried) payload.tried = tried;
     if (statWord) payload.stat = statWord;
     if (dc !== undefined) payload.dc = dc;
     if (labels.who) Object.assign(payload, rollerOf(ctx, labels.who));

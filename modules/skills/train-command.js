@@ -4,9 +4,10 @@
 
 import { SKILL_ID } from './ids.js';
 import { isRecord } from './shape.js';
-import { progressStep } from './progress.js';
+import { NEXT, progressStep } from './progress.js';
 import { trainPoints, MAX_SESSIONS } from './gain.js';
 import { checkNumbers } from './numbers.js';
+import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { ask } from './ask.js';
 
@@ -35,8 +36,10 @@ export function trainSkill(ctx, payload) {
     const sid = ctx.reply?.sid ?? null;
     if (!sid || !ctx.claim(`skills:train:${sid}:${row.id}`)) ctx.fail('LIMITED', `${row.name} was already trained in this reply.`);
     const numbers = checkNumbers(ctx);
-    const step = progressStep(row, trainPoints(payload.sessions, daysMoved(ctx)), numbers);
-    slice.skills[row.id] = { ...row, rank: step.rank, progress: step.progress };
+    const step = progressStep(standingOf(row), trainPoints(payload.sessions, daysMoved(ctx)), numbers);
+    // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
+    ctx.ifThere('skills', `/skills/${row.id}`);
+    slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };
     const result = { skill: row.id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
     return { summary: `${row.name} trained: +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: true, data: { v2: { key: `skills.train:${row.id}`, result } } };
 }
