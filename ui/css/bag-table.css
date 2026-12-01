@@ -1,6 +1,7 @@
 /* Styles for the Bag tab as a table: a header (Item, Qty, Description), folding top categories (▶ closed, ▼ open) nested up to three levels with
    indented headers, rows on thin lines, and Edit and Drop on each row. The design's paper and fixed tints. */
-.bag-table{display:flex;flex-direction:column;gap:10px;min-width:0;container-type:inline-size;font:400 14px/1.45 var(--su-font);color:#2a2c3a;background:#fff;border-radius:12px;padding:8px}
+.bag-table{display:flex;flex-direction:column;gap:10px;min-width:0;container-type:inline-size;font:400 14px/1.45 var(--su-font);color:#2a2c3a}
+.su-root:not(.su-embed) .bag-table{background:#fff;border-radius:12px;padding:8px}
 .bag-head{display:grid;grid-template-columns:minmax(0,1.2fr) 40px minmax(0,1fr) 96px;gap:8px;padding:0 8px;font:900 12px var(--su-font);color:#8a8ea4}
 .bag-head span:nth-child(2){text-align:right}
 .bag-table details{border:1px solid #e3e5ec;border-radius:10px;overflow:hidden;background:#fff;min-width:0}
@@ -24,12 +25,15 @@
 .bag-qty{grid-area:qty;text-align:right;font-weight:800;color:#4a4c66;font-variant-numeric:tabular-nums}
 .bag-desc{grid-area:desc;min-width:0;font-size:12.5px;color:#6a6e86;overflow-wrap:anywhere}
 .bag-acts{grid-area:acts;display:flex;gap:4px;justify-content:flex-end}
-/* a narrow card keeps the row to one line of Item | Qty, the actions at its end, and the description under the name */
+/* a narrow card gives the name the whole first line (Item, Qty); the description and the actions share the line under it */
 @container (max-width: 559px){
-.bag-row{grid-template-columns:minmax(0,1fr) 40px 96px;grid-template-areas:'name qty acts' 'desc desc desc'}
-.bag-head{grid-template-columns:minmax(0,1fr) 40px 96px}
-.bag-head span:nth-child(3){display:none}
+.bag-row{grid-template-columns:minmax(0,1fr) 96px;grid-template-areas:'name qty' 'desc acts'}
+.bag-head{grid-template-columns:minmax(0,1fr) 96px}
+.bag-head span:nth-child(3),.bag-head span:nth-child(4){display:none}
 .bag-desc:empty{display:none}
+.bag-table details.bag-l2>.su-fold-body,.bag-table details.bag-l3>.su-fold-body{padding-left:10px}
+.bag-table details.bag-l2>summary{padding-left:14px}
+.bag-table details.bag-l3>summary{padding-left:22px}
 }
 .bag-table .bag-acts button{min-width:44px;min-height:44px;padding:0 8px;font:800 12px var(--su-font);color:#4a4c56;border:1px solid #dcdde6;border-radius:7px;background:#fff;cursor:pointer}
 .bag-table .bag-acts .bag-drop{color:#c4322b;border-color:#f0a8a2;background:#fff1f0}
