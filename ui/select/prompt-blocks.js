@@ -6,7 +6,7 @@ import { tokenNames } from '../../core/prompt-blocks/fill.js';
 import { estimateTokens } from '../../core/prompt-parts/shared-helpers.js';
 
 /** The reader's words for a module group, in the page's order; a module without one shows its id, after these. */
-export const MODULE_TITLES = Object.freeze({ scene: 'Scene', 'npc-state': 'NPC State', 'story-director': 'Story Director', 'text-rpg': 'Text RPG', card: 'The play card' });
+export const MODULE_TITLES = Object.freeze({ core: 'Story Suite', scene: 'Scene', 'npc-state': 'NPC State', 'story-director': 'Story Director', 'text-rpg': 'Text RPG', card: 'The play card' });
 
 const rank = module => { const at = Object.keys(MODULE_TITLES).indexOf(module); return at < 0 ? Object.keys(MODULE_TITLES).length : at; };
 

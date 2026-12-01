@@ -22,6 +22,7 @@ import { advance, journey, meet, rumor, story, sync, withdraw } from './capture.
 import { FEATURE, initialCast, validateCast } from './domain.js';
 import { createCastHooks } from './hooks.js';
 import { createPlans } from './plan.js';
+import { CAST_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { queries } from './queries.js';
 import { DEFAULTS, HOOK_MS, SCHEMA, TAIL_BUDGET } from './settings.js';
 
@@ -35,6 +36,7 @@ export const castPlans = createPlans();
 const hooks = createCastHooks({ plans: castPlans });
 
 export const part = {
+    promptBlocks: CAST_PROMPT_BLOCKS,
     // No `presets`: Lean keeps it (the reader's own switch is the only one).
     features: [{
         id: FEATURE,

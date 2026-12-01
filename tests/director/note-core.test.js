@@ -1,9 +1,15 @@
 // Tests for src/note.js: the note's format, its budget and the change-line instruction.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHANGE_INSTRUCTION, ENCOUNTER_CUE, NOTE_PART_WORDS, NPC_PLANS_ONLY, PACING, PACING_NO_CHANGES, buildNote, noteParts } from '../../modules/world/note.js';
+import { changeInstruction, encounterCue, NOTE_PART_WORDS, npcPlansOnly, pacing, pacingNoChanges, buildNote, noteParts } from '../../modules/world/note.js';
 import { estimateTokens } from '../../modules/atlas/relevance.js';
 import { brant, calendar, council, courier, debt, fires, geva, graves, lines, record, sale, selection, stranger, weir } from './note.helpers.js';
+
+const CHANGE_INSTRUCTION = changeInstruction();
+const ENCOUNTER_CUE = encounterCue();
+const NPC_PLANS_ONLY = npcPlansOnly();
+const PACING = pacing();
+const PACING_NO_CHANGES = pacingNoChanges();
 
 test('the header carries the formatted time and the place', () => {
     const note = buildNote(selection({ relevant: [fires] }), { calendar });

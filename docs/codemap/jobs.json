@@ -1312,5 +1312,7 @@
   "modules/cast/cast/prompt-blocks.js": "Story Director's cast prompt blocks: the People here tag (read by code) and the instruction sentence that follows it.",
   "tests/core/prompt-blocks/static-blocks.test.js": "Tests the static prompt blocks: unique ids, registration, one-line formats, a value for every token, and the default sent text being in the golden.",
   "core/prompt-blocks/block-text.js": "The text a module's static block sends for code that builds its prompt: the bound host's text, else the block's default with its values filled.",
-  "tests/core/prompt-blocks/block-text.test.js": "Tests blockText: the default with values filled when no host is bound, the host text when one is, and an unknown id as an error."
+  "tests/core/prompt-blocks/block-text.test.js": "Tests blockText: the default with values filled when no host is bound, the host text when one is, and an unknown id as an error.",
+  "tests/core/prompt-blocks/static-live.test.js": "Tests that every static prompt block of the core, scene and Story Director is listed once on a live host's Prompts page and that a chat's own text for one is the text sent.",
+  "core/prompt-parts/static.js": "Builds the static prompt's header and Changes lead-in from the core's prompt blocks, then the kind grammar lines and each module's static text."
 }

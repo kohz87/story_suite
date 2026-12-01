@@ -2,13 +2,14 @@
 // The marker line and the envelope are code-read: their blocks are read-only formats. The prose around them is wording the reader may edit.
 // The default texts are the static prompt's current bytes; `[[name]]` values (see fill.js) are passed by the code that sends them.
 
-const HAPPENED = '[Happened]';
+import { STATIC_MARKER, HAPPENED } from '../prompt-parts/markers.js';
+
 const EMPTY_BLOCK = '<Changes></Changes>';
 
 const block = (id, title, kind, text, values) => Object.freeze({ id, module: 'core', title, kind, text, ...(values ? { values } : {}) });
 
 export const CORE_PROMPT_BLOCKS = Object.freeze([
-    block('core.header.marker', 'Header line (read by code)', 'format', '[Story Suite: how this story is kept]'),
+    block('core.header.marker', 'Header line (read by code)', 'format', STATIC_MARKER),
     block('core.header.facts', 'Facts, numbers and notes', 'wording',
         "Code keeps this story's facts and numbers; you narrate. A note starting [[happened]] has just happened: tell it in the scene, keep its numbers, do not write it again as a change.",
         () => ({ happened: HAPPENED })),

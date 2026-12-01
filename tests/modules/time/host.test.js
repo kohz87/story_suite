@@ -9,9 +9,9 @@ import { createHost } from '../../../testkit/index.js';
 import { PARTS, createModule } from '../../../modules/director/module.js';
 import { part as time } from '../../../modules/time/index.js';
 import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
-import { BACKLOG_STATIC } from '../../../modules/world/chronicle/digest.js';
+import { backlogStatic } from '../../../modules/world/chronicle/digest.js';
 // The static part without the one sentence that explains [Earlier days] (taught once a past day is told, module/create.js `backlog`).
-const bare = text => String(text).split('\n').filter(line => line !== BACKLOG_STATIC).join('\n');
+const bare = text => String(text).split('\n').filter(line => line !== backlogStatic()).join('\n');
 
 const STATIC_KEY = 'story_suite_static';
 const TAIL_KEY = 'story_suite_tail_1';

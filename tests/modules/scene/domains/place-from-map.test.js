@@ -21,7 +21,7 @@ const place = h => h.state.domains.scene.place;
 
 test('SB12: the place grammar asks for kind and region only for a new place', async () => {
     const { CORE_KINDS } = await import('../../../../modules/scene/domains/core/kinds.js');
-    assert.match(CORE_KINDS.place.grammar, /kind and region only for a place not yet on the map/);
+    assert.match(CORE_KINDS.place.grammar(), /kind and region only for a place not yet on the map/);
 });
 
 test('an atlas place by name or alias gets its kind and region, and the summary says so', () => {

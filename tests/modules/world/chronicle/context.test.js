@@ -6,11 +6,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { GRAMMAR, STATIC_TEXT, TAIL_BUDGET, TAIL_HEADER, chronicleTail } from '../../../../modules/world/chronicle/note.js';
+import { GRAMMAR, chronicleStatic, TAIL_BUDGET, TAIL_HEADER, chronicleTail } from '../../../../modules/world/chronicle/note.js';
 import { SURFACE, TAIL_EVENTS, beforeGenerate, hashUnit, nearness, pickEvents, pickFresh, tailPick } from '../../../../modules/world/chronicle/pick.js';
 import { agoText } from '../../../../modules/world/chronicle/queries.js';
 import { part } from '../../../../modules/world/chronicle/index.js';
-import { BACKLOG_BUDGET, BACKLOG_STATIC, DIGEST_TAIL_BUDGET, backlogCue, backlogLines } from '../../../../modules/world/chronicle/digest.js';
+import { BACKLOG_BUDGET, backlogStatic, DIGEST_TAIL_BUDGET, backlogCue, backlogLines } from '../../../../modules/world/chronicle/digest.js';
 import { BACKLOG_CHARS, BACKLOG_LINES, BACKLOG_TAG, agoWords, backlogBlock } from '../../../../modules/world/chronicle/backlog.js';
 import { clockAt, command, eventNamed, lines, makeState, replay, runCommand, sceneAt, viewOf } from './helpers/fake-ctx.js';
 import { seenOf, surfacedOf } from '../../../../modules/world/chronicle/domain.js';
@@ -32,12 +32,12 @@ test('the static part is the same bytes whatever the state; it names no event, c
     const empty = part.context.static({ chronicle: true });
     const busy = (() => { const state = sixEvents(); chronicleTail(viewOf(state)); return part.context.static({ chronicle: true }); })();
     assert.equal(empty, busy);
-    assert.equal(empty, STATIC_TEXT);
+    assert.equal(empty, chronicleStatic());
     assert.equal(part.context.static({ chronicle: false }), '');
-    assert.equal(part.kinds.world.grammar, GRAMMAR.world, 'the world line is always taught');
-    assert.equal(part.kinds.faction.grammar, GRAMMAR.faction, 'the faction line is always taught');
-    assert.equal(STATIC_TEXT.split('\n').length, 2);
-    assert.doesNotMatch(STATIC_TEXT, /\d/);
+    assert.equal(part.kinds.world.grammar(), GRAMMAR.world, 'the world line is always taught');
+    assert.equal(part.kinds.faction.grammar(), GRAMMAR.faction, 'the faction line is always taught');
+    assert.equal(chronicleStatic().split('\n').length, 2);
+    assert.doesNotMatch(chronicleStatic(), /\d/);
     assert.match(GRAMMAR.world, /^\+ world Name — /);
     assert.match(GRAMMAR.world, /Write \+ world when anyone reports or shows news from beyond the scene/);
     for (const example of ['war', 'raids', 'monsters moving', 'trade cut off', 'disaster', 'law or price change']) assert.ok(GRAMMAR.world.includes(example), example);
@@ -247,7 +247,7 @@ test('9: the sentence and the block are one pinned cue (never a static line), un
     assert.equal(more.length, 0);
     assert.equal(cue.keep, true, 'pinned: kept whatever the tail budget says');
     const all = backlogLines(view);
-    assert.equal(cue.text, `${BACKLOG_STATIC}\n${all.slice(0, 2).join('\n')}`, 'the sentence, the tag and the newest day only');
+    assert.equal(cue.text, `${backlogStatic()}\n${all.slice(0, 2).join('\n')}`, 'the sentence, the tag and the newest day only');
     assert.ok(cue.text.length <= 320, 'about 80 tokens');
     assert.deepEqual(part.context.tail(view).optional, all.slice(2), 'the older day lines are optional tail lines');
     assert.equal(part.hooks.beforeGenerate(view).lines[0].text, cue.text, 'the hook hands it to the host');
@@ -257,7 +257,7 @@ test('9: the sentence and the block are one pinned cue (never a static line), un
     assert.equal(part.hooks.beforeGenerate({ ...view, query: () => null, feature: id => id !== 'story-director.world-events' }), undefined);
     assert.equal(part.context.tail(view).optional.some(line => line.includes(BACKLOG_TAG)), false, 'the tag rides only in the pinned cue');
     assert.equal(part.context.inline, undefined, 'and no static sentence: the cached prefix never changes mid-chat');
-    assert.doesNotMatch(BACKLOG_STATIC, /\d/);
+    assert.doesNotMatch(backlogStatic(), /\d/);
     assert.equal(part.context.static({ chronicle: false }), '', 'the world paragraph\'s own gate is untouched');
 });
 

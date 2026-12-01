@@ -13,7 +13,9 @@ import { renderInventoryTab } from './inventory-tab.js';
 import { renderSceneTab } from './scene-tab.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
 import { rpgLib } from '../../../rpg/rpg-lazy.js';
-import { CORE_BUDGET, CORE_SETTINGS, CORE_STATIC, GEAR_ITEM_GRAMMAR } from './constants.js';
+import { CORE_BUDGET, CORE_SETTINGS } from './constants.js';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { CORE_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
 import { unbornAmong } from '../../unborn.js';
 import { startPlaceCommands, startPlaceHook } from '../../start-place.js';
@@ -27,9 +29,6 @@ function youRankLabel(view) {
 function youAge(view) {
     try { return view.query('scene.age')?.age ?? null; } catch { return null; }
 }
-
-// After the item line (and its gear words): supplies are used up as the story goes.
-const SUPPLY_GRAMMAR = '. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. "4 days of food"), and write the change when days pass or the party eats, camps, treats wounds or burns light.';
 
 // Whether this reply answers the reader's first message of the chat (the greeting is the narrator's): the one reply that asks for the look.
 // Read from the chat itself, so a swipe, a regenerate or a rebuilt state gives the same answer.
@@ -73,6 +72,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
     };
     // The chat's currency comes from the reader's settings or the pack.
     const currency = () => resolveCurrency(env.settings());
+    const text = id => blockText(CORE_PROMPT_BLOCKS, id);
     const kind = (grammar, apply) => ({ grammar, apply });
     return {
         domains: {
@@ -88,7 +88,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         // The party's riders for `mounts.pace`: the RPG's characters who have not left, else the one reader.
         queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: state => (rpgOn() ? Math.max(1, (rpgLib()?.partyOf(state) ?? []).filter(person => !person.left).length) : 1) }) },
         kinds: {
-            item: kind(() => CORE_KINDS.item.grammar + (env.gearOn() ? GEAR_ITEM_GRAMMAR : '') + SUPPLY_GRAMMAR, (ctx, line) => captureItem(ctx, line, env)),
+            item: kind(() => text('scene.item.line') + (env.gearOn() ? text('scene.item.gear') : '') + text('scene.item.supply'), (ctx, line) => captureItem(ctx, line, env)),
             coin: kind(CORE_KINDS.coin.grammar, (ctx, line) => captureCoin(ctx, line, env)),
             place: kind(CORE_KINDS.place.grammar, (ctx, line) => capturePlace(ctx, line)),
             present: kind(CORE_KINDS.present.grammar, (ctx, line) => capturePresent(ctx, line)),
@@ -99,7 +99,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         },
         context: {
             // The money line (money.js moneyLine) always names the chat's currency (and its coins): it changes with the currency setting only.
-            static: hint => [CORE_STATIC, moneyLine(currency(), hint?.view?.rule?.('oneCoin') ?? true)].join('\n'),
+            static: hint => [text('scene.core.statics'), moneyLine(currency(), hint?.view?.rule?.('oneCoin') ?? true)].join('\n'),
             // Half the budget for the lines that always go, half for the optional overflow.
             tail(view) {
                 const chars = CORE_BUDGET * 4;

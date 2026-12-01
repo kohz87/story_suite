@@ -1,7 +1,7 @@
 // Story Director: note section assembly, budget trimming and tail extraction.
 
 import { awayIn, estimateTokens } from '../../atlas/relevance.js';
-import { CHANGE_INSTRUCTION, NPC_PLANS_ONLY } from '../note-text.js';
+import { changeInstruction, npcPlansOnly as npcPlansLine } from '../note-text.js';
 import { part } from '../note-format.js';
 import { compose, joinParts } from './compose.js';
 import { STATIC_LABELS } from './static.js';
@@ -38,7 +38,7 @@ export function noteParts(selection, {
     calendar,
     budgetTokens = 1000,
     corrections = [],
-    instruction = CHANGE_INSTRUCTION,
+    instruction = changeInstruction(),
     npcPlansOnly = false,
     offscreenInBlock = false,
     givenUp = [],
@@ -56,7 +56,7 @@ export function noteParts(selection, {
     // Only where the model writes change lines: with none asked for, there is nothing to steer.
     const asks = [];
     if (instruction) asks.push(part('Change instruction', instruction));
-    if (npcPlansOnly && instruction) asks.push(part('NPC plans only', NPC_PLANS_ONLY));
+    if (npcPlansOnly && instruction) asks.push(part('NPC plans only', npcPlansLine()));
     const due = selection?.due ?? [];
     const arriving = selection?.arriving ?? [];
     const relevant = (selection?.relevant ?? []).filter(entry => !(offscreenInBlock && entry?.record?.kind === 'agenda'));

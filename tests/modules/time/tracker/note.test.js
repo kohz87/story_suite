@@ -4,11 +4,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CHANGE_INSTRUCTION, PACING } from '../../../../modules/world/note.js';
+import { changeInstruction, pacing } from '../../../../modules/world/note.js';
 import { estimateTokens } from '../../../../modules/atlas/relevance.js';
 import { part } from '../../../../modules/time/tracker/index.js';
-import { GRAMMAR, PACING_TEXT, STATIC_TEXT, TAIL_BUDGET, staticText } from '../../../../modules/time/tracker/note.js';
+import { GRAMMAR, pacingText, TAIL_BUDGET, staticText } from '../../../../modules/time/tracker/note.js';
 import { makeState, story } from './helpers/fake-ctx.js';
+
+const CHANGE_INSTRUCTION = changeInstruction();
+const PACING = pacing();
 
 const tail = (state, lastUser = '', settings = {}) => part.context.tail({ state, settings, chat: { length: 9, lastUser } });
 
@@ -32,13 +35,13 @@ test('the static part is byte-identical whatever the tracker holds, and names no
     assert.doesNotMatch(empty, /encounter/);
     // The Pacing paragraph is the world-building threads feature's (the module sends it as a context part under it, right after).
     assert.equal(empty, staticText({ threads: false }));
-    assert.equal(`${empty}\n${PACING_TEXT}`, STATIC_TEXT);
-    assert.deepEqual(part.context.inline.map(item => [item.feature, item.static()]), [['story-director.threads', PACING_TEXT]]);
+    assert.equal(`${empty}\n${pacingText()}`, staticText());
+    assert.deepEqual(part.context.inline.map(item => [item.feature, item.static()]), [['story-director.threads', pacingText()]]);
     for (const word of ['Geva', 'Wolf', 'March', 'Bluewatch', '2026']) assert.ok(!empty.includes(word), word);
     // v1's rules, merged (the lean diet, 3 Nov), every one still there: the ops, write only changes, never act for {{user}}, the Pacing rules.
     for (const rule of [/~ only what changed, never the whole list/, /- closes it \(— reason\)/, /! fires a due item \(— what happened\)/, /Never write or decide what \{\{user\}\} does/]) assert.match(empty, rule);
-    for (const rule of [/only where it fits/, /on-screen if \{\{user\}\} is there/, /later as news, signs or aftermath/, /never cut into or bend the scene for a beat/, /off-screen \(!\) or waits/]) assert.match(PACING_TEXT, rule);
-    assert.ok(STATIC_TEXT.length < CHANGE_INSTRUCTION.length + PACING.length, 'shorter than v1\'s instruction and Pacing');
+    for (const rule of [/only where it fits/, /on-screen if \{\{user\}\} is there/, /later as news, signs or aftermath/, /never cut into or bend the scene for a beat/, /off-screen \(!\) or waits/]) assert.match(pacingText(), rule);
+    assert.ok(staticText().length < CHANGE_INSTRUCTION.length + PACING.length, 'shorter than v1\'s instruction and Pacing');
     assert.doesNotMatch(empty, /offer/);
     // v1's Fields: every field is still named, now in the grammar lines (agenda carries the five thread kinds, hook the hook and quest).
     const lines = [GRAMMAR.agenda, GRAMMAR.hook].join('\n');
@@ -56,7 +59,7 @@ test('every thread kind has one concrete example line in the static grammar, and
         assert.match(text, /Write one when the story sets something new moving \(not every reply does\), e\.g\./);
         for (const kind of ['agenda', 'event', 'clock', 'beat']) assert.match(text, new RegExp(`\\+ ${kind} [A-Z][^;]* — `), kind);
     }
-    const hook = part.kinds.hook.grammar;
+    const hook = part.kinds.hook.grammar();
     assert.match(hook, /Write a hook when someone mentions a job, rumour or trouble \{\{user\}\} could follow, e\.g\. \+ hook Missing boatman — /);
     assert.match(hook, /once \{\{user\}\} agrees: \+ quest Missing boatman \| reward: 20 copper/);
     assert.match(hook, /\+ hook Missing boatman — Person A says he vanished near Place X \| giver: Person A \| goal: ask at the docks; once/);
@@ -89,7 +92,7 @@ test('each kind has one grammar line for the change instruction, a family on its
     }
     assert.match(part.kinds.agenda.grammar({ fights: true }), /encounter \(the foes, for a fight\)/);
     // A hook is an open thread, no job offer with a giver and a reward; + quest is written once {{user}} accepts.
-    assert.match(part.kinds.hook.grammar, /a hook is an open thread or lead \(a job only offered stays in the story; once \{\{user\}\} accepts it, \+ quest with the hook's name alone: code keeps its summary and labels, add only new ones\); a quest is a job \{\{user\}\} accepted, not an errand\. When a job or lead is finished, paid, failed, given up or no longer matters, close it in the same reply: - quest Name — outcome \(or - hook Name\)/);
+    assert.match(part.kinds.hook.grammar(), /a hook is an open thread or lead \(a job only offered stays in the story; once \{\{user\}\} accepts it, \+ quest with the hook's name alone: code keeps its summary and labels, add only new ones\); a quest is a job \{\{user\}\} accepted, not an errand\. When a job or lead is finished, paid, failed, given up or no longer matters, close it in the same reply: - quest Name — outcome \(or - hook Name\)/);
     assert.doesNotMatch(part.kinds.agenda.grammar({ fights: false }), /encounter|fight|foe/);
 });
 

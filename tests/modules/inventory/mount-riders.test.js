@@ -168,7 +168,7 @@ test('the roll guard takes a record made with a rider\'s mount counted, and stil
 });
 
 test('the grammar asks for one line per animal or vehicle, count only for a string never split', () => {
-    const { grammar } = CORE_KINDS.mount;
+    const grammar = CORE_KINDS.mount.grammar();
     assert.match(grammar, /^\+ mount Name \| kind: horse\|mule\|cart\|… \| pace: km\/day \| where: /);
     assert.match(grammar, /one line for each animal or vehicle, named for what tells it apart/);
     assert.match(grammar, /count: only for a string of pack animals that is never split/);

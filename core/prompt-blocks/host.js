@@ -9,6 +9,7 @@ import { adoptOldPrompts } from './legacy.js';
 import { cardFieldBlocks } from './card-blocks.js';
 import { CARD_KEY } from './card-fields.js';
 import { readOverrides } from './overrides.js';
+import { CORE_PROMPT_BLOCKS } from './core-blocks.js';
 
 const KEY = 'promptOverrides';
 const ADOPTED = 'promptsAdopted';
@@ -47,6 +48,9 @@ export function createPromptHost({ moduleDefs = () => [], core = () => ({}), wri
     };
     /** The registry, up to date with the modules registered now and the card's own fields. */
     function registry() {
+        for (const block of CORE_PROMPT_BLOCKS) {
+            if (!blocks.get(block.id)) blocks.register(block);
+        }
         for (const def of moduleDefs()) {
             for (const block of def?.promptBlocks ?? []) {
                 if (blocks.get(block?.id)) continue;

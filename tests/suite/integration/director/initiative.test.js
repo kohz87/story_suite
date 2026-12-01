@@ -8,7 +8,11 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { FEATURE, INITIATIVE_STATIC } from '../../../../modules/time/tracker/initiative.js';
+import { FEATURE } from '../../../../modules/time/tracker/initiative.js';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { TRACKER_PROMPT_BLOCKS } from '../../../../modules/time/tracker/prompt-blocks.js';
+
+const INITIATIVE_STATIC = blockText(TRACKER_PROMPT_BLOCKS, 'story-director.initiative');
 
 const STATIC_KEY = 'story_suite_static';
 const TAIL_KEY = 'story_suite_tail_1';

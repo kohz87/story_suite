@@ -8,6 +8,8 @@
 // cue (cue.js), and anyone met is known to the story, so only the unmet are here. Pure: the line is read from the state and the packs each reply,
 // so a swipe, a rewind or a reload sends the same line.
 
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { CAST_PROMPT_BLOCKS } from '../prompt-blocks.js';
 import { isMet } from '../domain.js';
 import { faceOf } from './face.js';
 import { isPersona } from '../../../time/tracker/initiative.js';
@@ -20,8 +22,7 @@ export const HERE_MAX = 4;
 export const HERE_FULL = 2;
 const KINDS = new Set(['figure', 'companion']);
 
-// One instruction, worded for any persona name (no verb agrees with {{user}}); the list follows it.
-const HEAD = '[People here] The world\'s own people at this place or nearby, not necessarily in the scene. When the story needs someone of their role, use that person by this name rather than making up someone new; the narration uses a name only after someone in the story says it:';
+// One instruction, worded for any persona name (no verb agrees with {{user}}); the list follows it. Its words are the prompt block `story-director.cast.here-head`.
 
 // The settlement the party is in (owner, 21 Nov: "if it's a village, limit it to the village, town to town, city to city"; a district, a ward or a
 // guild office is a spot inside one, not one itself; the kinds are scene/place-inside.js isSettlementKind): the place itself or the nearest place it sits in (the atlas's parents, or the "Town / Spot" a name writes
@@ -78,5 +79,6 @@ export function hereLine(slice, frame, { persona = '' } = {}) {
     if (!people.length) return '';
     let full = 0;
     const said = people.map(({ entry, rank }) => faceOf(entry, { full: rank === 0 && full++ < HERE_FULL }));
-    return `${HEAD} ${said.join('; ')}.`;
+    const head = `${blockText(CAST_PROMPT_BLOCKS, 'story-director.cast.here-tag')} ${blockText(CAST_PROMPT_BLOCKS, 'story-director.cast.here-head')}`;
+    return `${head} ${said.join('; ')}.`;
 }

@@ -1,22 +1,12 @@
 // Story Suite v2: the static text (header, kind grammar, module statics) built from the registry alone.
 
-import { STATIC_MARKER, HAPPENED } from './markers.js';
+import { CORE_PROMPT_BLOCKS } from '../prompt-blocks/core-blocks.js';
+import { blockText } from '../prompt-blocks/block-text.js';
 import { attempt } from './shared-helpers.js';
 
-const HEADER = [
-    STATIC_MARKER,
-    `Code keeps this story's facts and numbers; you narrate. A note starting ${HAPPENED} has just happened: tell it in the scene, keep its numbers, do not write it again as a change.`,
-].join('\n');
-
-const CHANGES_HEADER = [
-    'At the very end of your reply, after the story, list what changed in one block (outside any thinking, once; it counts toward no length limit):',
-    '<Changes>',
-    'op kind Name — what happened | label: value',
-    '</Changes>',
-    'op: + new or gained, - gone or lost, ~ changed, ! happened, ? asks code to decide (a check, a roll). One change per line, only the kinds below; leave out what did not change; when nothing changed, still write the block, empty: <Changes></Changes>.',
-    'This is the only block you write: no state, inventory or party blocks.',
-    'Kinds:',
-].join('\n');
+const coreText = id => blockText(CORE_PROMPT_BLOCKS, id);
+const header = () => [coreText('core.header.marker'), coreText('core.header.facts')].join('\n');
+const changesHeader = () => ['intro', 'envelope', 'ops', 'only-block', 'kinds-head'].map(name => coreText(`core.changes.${name}`)).join('\n');
 
 /**
  * The static text alone (header + kind grammar + module statics), built from the registry only.
@@ -26,8 +16,8 @@ const CHANGES_HEADER = [
 export function staticParts(registry, problems = [], hint = undefined) {
     const contexts = registry.contexts(hint);
     const kinds = contexts.flatMap(context => context.kinds.map(kind => kind.grammar)).filter(Boolean);
-    const header = kinds.length ? `${HEADER}\n${CHANGES_HEADER}\n${kinds.join('\n')}` : HEADER;
-    const parts = [{ module: 'story-suite', label: 'Story Suite: instructions', place: 'static', text: header }];
+    const head = kinds.length ? `${header()}\n${changesHeader()}\n${kinds.join('\n')}` : header();
+    const parts = [{ module: 'story-suite', label: 'Story Suite: instructions', place: 'static', text: head }];
     for (const context of contexts) {
         if (typeof context.static !== 'function') continue;
         const text = attempt(() => context.static(hint), '', problems, `${context.name}: instructions`);

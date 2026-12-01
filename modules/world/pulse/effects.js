@@ -35,4 +35,4 @@ export { pulseOn, pulseActive, modeOf } from './effects-parts/settings.js';
 export { RESULTS_MAX, resultsOf } from './effects-parts/results.js';
 export { weatherFrom } from './effects-parts/roll.js';
 export { pulseCommand, quietCommand } from './effects-parts/command.js';
-export { PULSE_STATIC, pulseHook, part } from './effects-parts/part.js';
+export { pulseStatic, pulseHook, part } from './effects-parts/part.js';

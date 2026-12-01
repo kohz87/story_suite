@@ -1,6 +1,6 @@
 // Story Director: cache-friendly static note prefix and prompt message injection.
 
-import { CHANGE_INSTRUCTION, NPC_PLANS_ONLY, PACING, PACING_NO_CHANGES } from '../note-text.js';
+import { changeInstruction, npcPlansOnly as npcPlansLine, pacing, pacingNoChanges } from '../note-text.js';
 
 // (0.9.38) Cache-friendly: the parts that never change from reply to reply (the change
 // instruction, the NPC plans line, Pacing) go early in the prompt, byte-identical every reply,
@@ -12,11 +12,11 @@ export const STATIC_LABELS = Object.freeze(['Change instruction', 'NPC plans onl
  * plans line (while NPC State keeps the NPCs), and Pacing, always (it used to come only
  * when something was scheduled; a part that comes and goes would break the cached prefix).
  */
-export function staticNote({ instruction = CHANGE_INSTRUCTION, npcPlansOnly = false } = {}) {
+export function staticNote({ instruction = changeInstruction(), npcPlansOnly = false } = {}) {
     return [
         instruction,
-        npcPlansOnly && instruction ? NPC_PLANS_ONLY : '',
-        instruction ? PACING : PACING_NO_CHANGES,
+        npcPlansOnly && instruction ? npcPlansLine() : '',
+        instruction ? pacing() : pacingNoChanges(),
     ].filter(Boolean).join('\n');
 }
 

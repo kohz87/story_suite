@@ -1,5 +1,7 @@
 // The pulse part definition: its static sentence, before-reply hook, feature, commands and settings.
 
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { WORLD_PROMPT_BLOCKS } from '../../prompt-blocks.js';
 import { personaName } from '../../../time/tracker/initiative.js';
 import { FEATURE, PULSE, QUIET } from './ids.js';
 import { isInt } from './shared-guards.js';
@@ -7,7 +9,7 @@ import { pulseOn, modeOf, settingsOf } from './settings.js';
 import { pulseCommand, quietCommand } from './command.js';
 
 /** The one static sentence, taught while the feature is on: the same bytes every reply. */
-export const PULSE_STATIC = 'World pulse: "World this reply" in the note is a small thing that happens around {{user}}; weave it in lightly, never resolve it for {{user}}.';
+export const pulseStatic = () => blockText(WORLD_PROMPT_BLOCKS, 'story-director.pulse.static');
 
 /** `beforeGenerate(view, info)`: one `director.pulse` step per reply written (a normal reply, a swipe or a regenerate; a Continue commits nothing). */
 export function pulseHook(view, info = {}) {
@@ -30,7 +32,7 @@ export const part = {
         default: true,
     }],
     commands: { [PULSE]: tagged((ctx, payload) => pulseCommand(ctx, payload), { prelude: true }), [QUIET]: tagged((ctx, payload) => quietCommand(ctx, payload)) },
-    context: { parts: [{ feature: FEATURE, static: () => PULSE_STATIC }] },
+    context: { parts: [{ feature: FEATURE, static: pulseStatic }] },
     hooks: { beforeGenerate: pulseHook },
     settings: {
         defaults: { mode: 'lively', showUnderReply: false, invents: true },

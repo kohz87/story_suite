@@ -1,5 +1,7 @@
 // Story Director v2, chronicle part: the [Earlier days] block's lines for the next reply, from the Journal. Pure.
 
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { WORLD_PROMPT_BLOCKS } from '../../prompt-blocks.js';
 import { backlogBlock } from '../backlog.js';
 import { nowFrom } from '../queries.js';
 import { ask, digestOn, isInt } from './shared-ask.js';
@@ -7,7 +9,7 @@ import { ask, digestOn, isInt } from './shared-ask.js';
 /** About 200 tokens: the day lines of the block are optional tail lines (all but the newest day's), which Story Block drops before anything else. */
 export const BACKLOG_BUDGET = 200;
 /** The one sentence that explains the block: the first line of its cue (backlogCue), never part of the static prompt. */
-export const BACKLOG_STATIC = 'Lines under [Earlier days] are what happened on past days, each with how long ago it was (counted by code): let people remember them as dated, and never invent other days.';
+export const backlogStatic = () => blockText(WORLD_PROMPT_BLOCKS, 'story-director.backlog.cue');
 
 const namesOf = value => (Array.isArray(value) ? value : []).map(entry => (typeof entry === 'string' ? entry : entry?.name)).filter(name => typeof name === 'string' && name.trim());
 
