@@ -1219,5 +1219,22 @@
   "modules/people/calls/fill-later-scope.js": "Says which of background and personality a person lacks, and cuts a Refresh answer to those fields.",
   "tests/people/refresh-marks.test.js": "Tests that the automatic Refresh counts make one string in the people slice and come back whole, stay out of the dossier query, and keep the take window's limit.",
   "tests/people/fill-later.test.js": "Tests the later fill's rules: when someone is due, swipe and delete, the shared Refresh budget and the cut answer.",
-  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay."
+  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay.",
+  "ui/select/newest-top.js": "Reads the closed card on the newest reply (date, time, place, weather, faces, the reader’s name and rank, purse, condition tags) from the state at that reply.",
+  "ui/select/rolls.js": "Reads one reply’s rolls from the check result rows into the Rolls section: who, what for, difficulty, die, parts, total and band; names the rolls query.",
+  "ui/select/change-areas.js": "Groups a reply’s change lines by area for the Changes section, with the folded chips and the Not used lines and their reasons.",
+  "ui/select/fold-prefs.js": "Reads and sets which folding section of a reply is open (Rolls, Changes, What next), kept per user with the defaults.",
+  "ui/chat/fold-section.js": "Builds one folding section under a reply: a header with its title and one-line summary, and its body while open.",
+  "ui/chat/fold-rolls.js": "Builds the Rolls section under a reply: coloured result chips folded, each roll’s working open; nothing when there are no rolls.",
+  "ui/chat/fold-changes.js": "Builds the Changes section under a reply: change chips folded, the full list by area with Not used and Edit / Re-read open.",
+  "ui/chat/fold-next.js": "Builds the What next section on the newest reply: the choice count folded, numbered choice buttons open that put their words in the message box.",
+  "ui/chat/card-tabs.js": "Builds the tab row (You, Bag, Here, World, Journal) that opens under the newest reply’s card, with the open tab’s panel.",
+  "ui/chat/closed-card.js": "Builds the closed card on the newest reply: the frosted panel with its faces, the reader’s portrait and name, purse, weather and tags, and the game-screen button.",
+  "ui/chat/reply-frame.js": "Assembles one reply’s block in the new frame: the closed card and tab row on the newest reply, then the Rolls, Changes and What next sections.",
+  "tests/ui/select/rolls.test.js": "Tests the rolls view-model: band words and tones, the working line, parts, dropped rows and the limits.",
+  "tests/ui/select/change-areas.test.js": "Tests the change areas: applied lines by area in order, Not used lines with reasons, and the folded chips.",
+  "tests/ui/select/newest-top.test.js": "Tests the closed card’s view-model: date and time, place, faces, the reader’s rank tag, purse and condition tags.",
+  "tests/ui/select/fold-prefs.test.js": "Tests the folding sections’ open state: the defaults, a stored map, and a change that leaves the other sections alone.",
+  "tests/ui/chat/fold-sections.test.js": "Tests the Rolls, Changes and What next sections: folded summaries, open bodies, taps and the empty cases.",
+  "tests/ui/chat/reply-frame.test.js": "Tests the new reply frame: the closed card and tab row on the newest reply only, section order, the corner button, and the fold map."
 }
