@@ -1,0 +1,32 @@
+// Giving a companion one of your items (B2, bag-engine item 3). The item becomes their NPC State keepsake, `{ name, description }` (name
+// 60 characters, description 200), and taking it back turns it into your stack again. The description carries the item's own words, its
+// rarity when it is not common, and its condition word when it is not good (a keepsake "Yew bow" as "rare, scuffed"). Pure.
+
+import { cleanDesc } from './desc.js';
+import { CONDITION, condWord } from './gear/conditions-parts/words.js';
+import { COND_MAX } from './state.js';
+
+export const KEEPSAKE_MAX = 12;
+const NAME_MAX = 60;
+const DESC_MAX = 200;
+const WEAR_WORDS = ['broken', 'torn', 'worn'];
+
+const cut = (text, max) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+
+/** The keepsake an item becomes when given: `{ name, description }`, its condition `cond` (0…100, as condOf reads it). */
+export function keepsakeOf(def, cond = COND_MAX) {
+    const words = [cleanDesc(def?.desc), def?.rarity && def.rarity !== 'common' ? def.rarity : null, condWord(cond) !== 'good' ? condWord(cond) : null];
+    return { name: cut(def?.name, NAME_MAX), description: cut(words.filter(Boolean).join(', '), DESC_MAX) };
+}
+
+/** The condition a keepsake's description says (its worn, torn or broken word), at that word's lowest value; Good (100) when it says none. */
+export function keepsakeCond(keepsake) {
+    const text = String(keepsake?.description ?? '').toLowerCase();
+    const word = WEAR_WORDS.find(one => new RegExp(`\\b${one}\\b`).test(text));
+    return word ? CONDITION[word].min : COND_MAX;
+}
+
+/** Whether one more keepsake fits a person's list (at most KEEPSAKE_MAX). */
+export function keepsakeRoom(keepsakes) {
+    return Array.isArray(keepsakes) && keepsakes.length < KEEPSAKE_MAX;
+}
