@@ -61,7 +61,7 @@ export const NUMBER_SCHEMA = Object.freeze({
     practiceTrivial: { type: 'int', label: 'Practice for a trivial success', min: 0, max: 100 },
     practiceFailure: { type: 'int', label: 'Practice for a failure', min: 0, max: 100 },
     practiceSuccess: { type: 'int', label: 'Practice for a success', min: 0, max: 100 },
-    practiceHardSuccess: { type: 'int', label: 'Practice for a success above the default difficulty', min: 0, max: 100 },
+    practiceHardSuccess: { type: 'int', label: 'Practice for a hard success', min: 0, max: 100 },
     weightNovice: { type: 'int', label: 'Practice weight: Novice (%)', min: 0, max: 100 },
     weightApprentice: { type: 'int', label: 'Practice weight: Apprentice (%)', min: 0, max: 100 },
     weightAdept: { type: 'int', label: 'Practice weight: Adept (%)', min: 0, max: 100 },

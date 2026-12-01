@@ -177,10 +177,13 @@ function customOf(dossier) {
   return Object.entries(fields).filter(([label]) => !['likes', 'level'].includes(keyOf(label))).map(([label, value]) => [label, text(String(value ?? ''))]).filter(([label, value]) => text(label) && value);
 }
 
+// The rank word of an ability row: a stored word, or the word of a skill row's whole-number rank (what a roll reads).
+const skillRank = row => (Number.isInteger(row.rank) ? (row.rank > 0 || row.progress > 0 ? RANK_NAMES[clampRank(row.rank)] : null) : text(row.rank));
+
 // NPC State's ability rows ({ name, description }) as the sheet's ability rows: a rank word and the practice (out of 100) are carried when a row stores them.
 function abilityRowsOf(list) {
   return (Array.isArray(list) ? list : []).filter(row => isRecord(row) && text(row.name)).map(row => ({
-    name: text(row.name), ...(text(row.rank) ? { rank: text(row.rank) } : {}), ...(Number.isFinite(row.practice) ? { value: row.practice, max: 100 } : {}),
+    name: text(row.name), ...(skillRank(row) ? { rank: skillRank(row) } : {}), ...(Number.isFinite(row.practice) ? { value: row.practice, max: 100 } : Number.isInteger(row.rank) && Number.isFinite(row.progress) ? { value: row.progress, max: 100 } : {}),
     ...(text(row.description) ? { line: text(row.description) } : {}),
   }));
 }
@@ -225,7 +228,7 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
   const inParty = (Array.isArray(party) ? party : []).some(row => isRecord(row) && keys.has(keyOf(row.name)));
   const listed = (Array.isArray(people) ? people : []).find(row => isRecord(row) && row.id === dossier.id);
   const extraMeters = extraMetersOf(dossier, cast);
-  const abilities = abilityRowsOf(dossier.abilities);
+  const abilities = abilityRowsOf(withSkills(dossier));
   return {
     id: text(dossier.id) ?? key,
     name: String(dossier.name ?? ''),

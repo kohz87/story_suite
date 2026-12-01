@@ -3,7 +3,7 @@
 import { extractBlock, parseChanges } from '../../../core/capture.js';
 import { clip } from '../common.js';
 import { CHECK_KIND } from './names.js';
-import { checkLine } from './check-line.js';
+import { checkLine, leaveOrdinary, normalizeDc } from './check-line.js';
 
 // `none`, `None.`, `none (just talk)`: the first word decides.
 const NONE = /^\W*(?:none|no check)\b/i;
@@ -19,7 +19,7 @@ export function parseClassifierAnswer(answer) {
     const { lines } = parseChanges(body);
     for (const parsed of lines) {
         if (parsed.op !== '?' || parsed.kind !== CHECK_KIND) continue;
-        const line = checkLine(parsed);
+        const line = normalizeDc(parsed.labels?.dc) ? leaveOrdinary(checkLine(parsed)) : null;   // (the answer must give a difficulty)
         if (line) return { line };
         return { error: `"${parsed.raw}" is not a usable check line (a skill word and dc: easy, normal, hard or a number)` };
     }

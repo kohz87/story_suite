@@ -14,4 +14,8 @@ test('practice moves the sheet\'s skill row, and the stored ability rows stay th
     assert.equal(JSON.stringify(dossier.abilities), base);
     const shown = selectDossier({ dossier }).profile.abilities.find(([name]) => /^Lightning/.test(name))[0];
     assert.match(shown, new RegExp(`, ${skill.progress} / 100$`));
+    const row = selectDossier({ dossier }).abilities.find(r => r.name === 'Lightning');
+    assert.equal(row.rank, 'Apprentice');
+    assert.equal(row.value, skill.progress);
+    assert.equal(row.max, 100);
 });
