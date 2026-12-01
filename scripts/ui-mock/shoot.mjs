@@ -11,7 +11,10 @@ export function wrapFragment(html) {
 export async function shootMockView(page, { html, heading, out, colorScheme, steps = [], frame = '' }) {
   await page.emulateMedia({ colorScheme });
   await page.setContent(wrapFragment(html), { waitUntil: 'load' });
-  for (const step of steps) await page.locator(step.css, { hasText: step.text }).first().click();
+  for (const step of steps) {
+    // (a step whose element is not shown at this size, like the desktop frame's category list on a phone, is a problem for this pair)
+    try { await page.locator(step.css, { hasText: step.text }).first().click({ timeout: 3000 }); } catch { return { ok: false, error: `the mock's "${step.text}" is not shown at this size` }; }
+  }
   // `frame` (a css selector): shoot the first visible element it selects (a game-screen frame of the mock: the desktop one on a wide page, the phone one on a narrow page).
   if (frame) {
     const el = page.locator(frame).filter({ visible: true }).first();

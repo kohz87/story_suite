@@ -67,6 +67,9 @@
 .su-root .sov .setw2 .sseg2 button{font:800 11.5px var(--su-font);padding:3px 9px;border-radius:7px;min-height:0}
 .su-root .sov .sseg2 button[aria-pressed="true"]{background:var(--gs-line);color:var(--su-text)}
 .su-root .sov .num input,.su-root .sov .multi input,.su-root .sov .sel2,.su-root .sov .txt2{background:var(--su-panel2);border:1px solid var(--gs-ctl);border-radius:8px;padding:3px 9px;font:700 12.5px var(--su-font);min-height:0}
+/* The mock shows a number and a choice as plain bold text; the box comes back on hover and focus */
+.su-root .sov .num input,.su-root .sov .sel2{background:transparent;border-color:transparent;font-weight:800}
+.su-root .sov .num input:hover,.su-root .sov .num input:focus,.su-root .sov .sel2:hover,.su-root .sov .sel2:focus{background:var(--su-panel2);border-color:var(--gs-ctl)}
 .su-root .sov .num input{width:60px}
 .su-root .sov .chips3 button{font:800 11px var(--su-font);border:1px solid var(--gs-ctl);border-radius:7px;padding:2px 8px;min-height:0}
 .su-root .sov .sw{width:44px;margin:-11px 0}

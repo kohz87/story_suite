@@ -27,7 +27,7 @@ export const VIEWS = [
   { id: 'tab-here', mock: { file: TABS, heading: 'Here' }, built: { steps: [CARD, 'Here'], crop: REPLY } },
   { id: 'tab-world', mock: { file: TABS, heading: 'World' }, built: { steps: [CARD, 'World'], crop: REPLY } },
   { id: 'tab-journal', mock: { file: TABS, heading: 'Journal' }, built: { steps: [CARD, 'Journal'], crop: REPLY } },
-  { id: 'dossier', mock: { file: DOSSIER, heading: 'Phone and desktop' }, built: { steps: [], crop: REPLY } },
+  { id: 'dossier', mock: { file: DOSSIER, heading: 'Phone and desktop' }, built: { steps: [GAME, 'Game screen', 'People', { label: 'Clover Inkwell', within: '.gbody' }] } },
   { id: 'game-home', mock: { file: ADMIN, heading: 'Phone · home' }, built: { steps: [GAME, 'Game screen'] } },
   { id: 'game-people', mock: { file: ADMIN, heading: 'People', frame: frameOf('People') }, built: { steps: [GAME, 'Game screen', 'People'] } },
   { id: 'game-calendar', mock: { file: ADMIN, heading: 'Calendar', frame: frameOf('Calendar') }, built: { steps: [GAME, 'Game screen', 'Calendar'] } },
