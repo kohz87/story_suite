@@ -211,7 +211,7 @@ test('ripples: caps (per signal, then per power), ties by pack order, determinis
     const many = Array.from({ length: 6 }, (_, n) => thread(`Job ${n}`, 'Sir Lothar', 'done', 'hard'));
     assert.equal(sway(DIRECTOR, toolsOf({ threads: many })).wendhild, 52, 'quests stop at the signal cap 12');
     const all = toolsOf({ threads: many, chat: { wen: 50 }, receipts: Array.from({ length: 9 }, () => fight('Lothar')) });
-    assert.equal(sway(DIRECTOR, all).wendhild, 60, '12 + 10 = 22, held at the power cap 20; fight receipts count for nothing');
+    assert.equal(sway(DIRECTOR, all).wendhild, 60, 'quest signals only: fight receipts count for nothing');
     const tools = toolsOf();
     assert.equal(leaderQuery(DIRECTOR, { among: ['corvin', 'hasse'], pick: 'top' }, tools), 'corvin', 'a tie: pack order, top');
     assert.equal(leaderQuery(DIRECTOR, { among: ['corvin', 'hasse'], pick: 'bottom' }, tools), 'corvin', 'a tie: pack order, bottom');

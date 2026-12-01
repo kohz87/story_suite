@@ -50,10 +50,10 @@ function buildSections(worldEvents = false) {
   ];
 }
 
-function buildModuleSet() {
+function buildModuleSet(off = null) {
   const set = {};
   for (const m of MODULE_DEFS) {
-    set[m.id] = { on: true, subs: Object.fromEntries(m.subs.map(x => [x.key, x.on])) };
+    set[m.id] = { on: m.id !== off, subs: Object.fromEntries(m.subs.map(x => [x.key, x.on])) };
   }
   return set;
 }
@@ -70,7 +70,7 @@ export function buildSettings(opts = {}) {
     sections: buildSections(opts.worldEvents === true),
     modules: {
       scope: 'chat',
-      chat: buildModuleSet(),
+      chat: buildModuleSet(opts.off ?? null),
       newChats: buildModuleSet(),
       preset: 'full',
       defs: MODULE_DEFS.map(m => ({ ...m, subs: m.subs.map(x => ({ ...x })) })),
