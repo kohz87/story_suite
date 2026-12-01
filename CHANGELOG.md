@@ -29,6 +29,7 @@ What changed in each release, in short. The full record of every change is in [t
 - NPC State: after a time jump, the narrator is also told when your own character grew into a new life stage, if the story had stated your age before the jump.
 - NPC State: ages now follow the story clock when a game's calendar has January to December without leap years.
 - NPC State: a story line can correct a counted age, and a birthday it gives in month names is read; one it cannot read is reported as not used.
+- Arsveil-Type0 0.1.3: Bluewatch can no longer fall until 30 days after the first Thinning, so a chat that starts years early still finds it standing. Import the pack again.
 - Arsveil-Type0: from CY 611 anyone may register at Bluewatch's autumn Open Muster; a prologue chat hears the rumour earlier that year.
 - New example world, Arsveil-Type0: Arsveil as a sandbox, with no dated plot, so its troubles come from what you and the world do, and a Thinning every autumn. Turn World events on.
 - Arsveil-Type0: your fame, base and enemies can bring visitors and trouble, the wild grows or is culled, and local troubles wait for you. Import its zip to get the portraits.

@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -12715,7 +12715,8 @@
 					"date:611-2-1"
 				],
 				"less_if": {
-					"fact:thinning-open": "×0"
+					"fact:thinning-open": "×0",
+					"fact:bluewatch-fallen": "×0"
 				},
 				"effects": {
 					"facts": [
@@ -12736,6 +12737,9 @@
 				"severity": "minor",
 				"where": [
 					"bluewatch-village"
+				],
+				"pre_empted_by": [
+					"fact:bluewatch-fallen"
 				],
 				"window": {
 					"after": "start",
@@ -12772,6 +12776,9 @@
 					"within": "8 days"
 				},
 				"waits_for": "near",
+				"pre_empted_by": [
+					"fact:bluewatch-fallen"
+				],
 				"effects": {
 					"powers": {
 						"bluewatch-guild": 5,
@@ -12793,7 +12800,8 @@
 				"requires": [
 					"in:bluewatch-reach",
 					"festival@bluewatch-village",
-					"autumn"
+					"autumn",
+					"fired:bw-thinning-opens"
 				],
 				"effects": {
 					"powers": {
@@ -13191,7 +13199,8 @@
 				"requires": [
 					"score:wild-swarm >= 60",
 					"wildzone-pushing@bluewatch-reach",
-					"fired:bw-northern-families + 30 days"
+					"fired:bw-northern-families + 30 days",
+					"fired:bw-thinning-opens + 30 days"
 				],
 				"chance": "80% over the window"
 			},
