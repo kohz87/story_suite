@@ -1,4 +1,9 @@
 {
+  "modules/time/tracker/time-parts/stretch-clock.js": "Reads a stretch and a bare clock time written as one time line (+453d 6:15 am) as the two lines.",
+  "modules/time/tracker/capture-parts/time-split.js": "The time kind's split: under the timeJoin mark, a stretch and a clock time on one line run as two lines.",
+  "core/turn/capture-split.js": "Puts the lines a capture kind's split gives in place of the written line, before a reply's lines run.",
+  "tests/modules/time/tracker/time-join-equal.test.js": "Tests that a stretch and a clock time on one line equal the two lines, live and after every kind of replay.",
+  "tests/modules/time/tracker/time-join.test.js": "Tests a stretch and a clock time on one time line: the forms, the timeJoin rule mark, the longest jump and replay.",
   "modules/people/meters/npc-lines-parts/knows.js": "Reads the knows: part of a + npc stub as at most three abilities, each known when met.",
   "tests/people/npc-lines-knows.test.js": "Tests the knows: part of a + npc stub: parsing, new people only, the rule mark, replay, and a companion's roll.",
   "modules/people/meters/npc-meters-config-parts/reply-window.js": "What a meter record's reply window is: the one check the replay maker, the people validator and the meter check share, and the empty window a remade record gets.",

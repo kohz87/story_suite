@@ -4,7 +4,7 @@
 // The module merges this part with the others. Quests are story-told threads; this part
 // retains older quest data read-only and records ordinary thread progress and closure.
 
-import { applyThreadLine, applyTimeLine } from './capture.js';
+import { applyThreadLine, applyTimeLine, splitTimeCapture } from './capture.js';
 import { THREAD_KINDS } from './convert.js';
 import { initialDirector, queries, validateDirector } from './domain.js';
 import { GRAMMAR, GRAMMAR_ALONE, PACING_TEXT, TAIL_BUDGET, directorTail, grammarOf, staticText } from './note.js';
@@ -29,7 +29,7 @@ const kinds = Object.fromEntries(THREAD_KINDS.map(kind => [kind, {
     apply: applyThreadLine,
     ...(ownedKind(kind) ? { feature: THREADS_FEATURE } : {}),
 }]));
-kinds.time = { grammar: GRAMMAR.time, apply: applyTimeLine };
+kinds.time = { grammar: GRAMMAR.time, apply: applyTimeLine, split: splitTimeCapture };
 
 function beforeGenerate(view, info) {
     const outs = [seedHook(view, info), initiativeHook(view)].filter(Boolean);

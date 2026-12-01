@@ -16,3 +16,4 @@ export { settingsDefaults, maxJumpMinutes, settingsFrom } from './time-parts/set
 export { packCalendarOf, calendarConfig, calendarOf, startMinutes } from './time-parts/calendar.js';
 export { durationMinutes, lineStretch, sameStretch } from './time-parts/duration.js';
 export { splitTimeLine, timeAfter } from './time-parts/timeline.js';
+export { splitStretchClock } from './time-parts/stretch-clock.js';

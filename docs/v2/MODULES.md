@@ -662,6 +662,10 @@ These settle questions agents raised; the host changes they need are made at int
     A kind with `runsLast: true` runs its lines behind all the reply's other lines (`after` keeps only a moved line's written place, so it cannot say
     "after a line that itself moved"). A kind with `ruleMark: '<name>'` (a rule mark, `core/turn/rule-marks-parts/rule-lines.js`) exists only for a reply
     that carries the mark: in any other, its line is neither moved nor run, and is told as an unknown kind, as before the kind was declared.
+    A kind with `split(line, { rules, query, settings })` may run one written line as several: it answers the parsed lines (two or more), or null to
+    run the line as written. It is asked for every line of the kind, live and on a Re-read, after the reply's rule marks are set (`rules`; gate a new
+    reading on one) and before any line runs; `query` reads the state the reply's lines start from. Each line it answers runs as a written one, with
+    its own command and receipt. The reply's line cap counts the written line once, and the reply's text is not changed.
 129. **The fight board is the written exception to F95/F96's no story-action buttons** (wording superseded by F132 where it says the reader chooses only their own character; feature
     `story-block.fight-board`, on by default; the RPG Feature and Fight tab still gate it; with the board off, no dice are rolled before a reply: the roll planner and the Classic formula are gone). The Fight tab may offer a board button while a foe stands; a reply that opens foes offers **Fight on the board** and **Auto-fight**,
     and a typed attack on a standing foe is held with only those two choices. **Auto** plays up to `rpgAutoCap` exchanges of ordinary attacks and never flees. On the board the reader chooses their own

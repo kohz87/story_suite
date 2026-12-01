@@ -117,6 +117,8 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
                 ...(typeof spec.feature === 'string' ? { feature: spec.feature } : {}),
                 // Kinds whose lines of a reply this kind's lines run behind (Story Block 2.11.1; an older host reads the lines as written).
                 ...(Array.isArray(spec.after) ? { after: [...spec.after] } : {}),
+                // One written line run as several (Story Block's `split`), read with the part's own settings.
+                ...(typeof spec.split === 'function' ? { split: (line, env) => spec.split(line, partView(ns, env, shared)) } : {}),
             };
             appliers[kind] = (ctx, line) => spec.apply(partCtx(ns, ctx, shared), line);
             for (const alias of spec.aliases ?? []) appliers[alias] = appliers[kind];
