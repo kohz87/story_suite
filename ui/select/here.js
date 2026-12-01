@@ -23,20 +23,23 @@ function thoughtOf(card, chatter) {
 
 /**
  * { people, arrived } for the Here tab. `chat` is the chat's messages: `arrived` lists who is here now and was not at the story reply before the newest
- * (nobody while there is no earlier reply), so a swipe, a rewind or a reload answers the same. `tags` and `travelling` come from the stored row when it
- * has them; without a travelling mark the tab counts followed and party people as travelling.
+ * (nobody while there is no earlier reply), so a swipe, a rewind or a reload answers the same. `tags` come from the stored row when it has them;
+ * `travelling` from the people.travelling query (without it the tab counts followed and party people as travelling).
  */
 export function selectHere(read, chat = []) {
   const parts = peopleParts(read);
   const rows = new Map(list(parts.list).map(row => [row?.id, row]));
   const chatter = read('chatter.head', {});
+  // NPC State's "travelling with you" answer; a build without the query leaves the mark unset (followed and party people then count).
+  const travelling = read('people.travelling', {});
+  const withYou = Array.isArray(travelling) ? new Set(travelling.map(row => row?.id)) : null;
   const people = selectPeople(parts).here.map(card => {
     const row = rows.get(card.personId) ?? {};
     return {
       ...card,
       thought: thoughtOf(card, chatter),
       tags: list(row.tags),
-      ...(typeof row.travelling === 'boolean' ? { travelling: row.travelling } : {}),
+      ...(withYou ? { travelling: withYou.has(card.personId) } : {}),
     };
   });
   const previous = replyIndexes(chat).at(-2);
