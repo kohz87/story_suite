@@ -1,45 +1,57 @@
-// Giving an item to a companion and taking it back (B2 item 3). Giving takes the stack out of the inventory and returns the keepsake for the
-// caller to write to NPC State; taking back adds a stack from the keepsake (its condition read from its worn word) and returns the list the
-// person keeps without it. Inventory never holds a link to a person: the person's list is passed in and handed back.
+// Giving an item to a companion and taking it back (B2 item 3). Giving takes one item out of the inventory and writes it as the person's
+// NPC State keepsake; taking back removes that keepsake and adds the item to your Bag again, with the condition its description says. The
+// inventory keeps no link to the person: both writes are NPC State's own `people.fields`, in the same transaction.
 
-import { addStack, looseMatch } from '../stacks-parts/granting.js';
+import { grantInto, addStack, looseMatch } from '../stacks-parts/granting.js';
 import { take } from '../stacks-parts/taking.js';
+import { defineByName } from '../stacks-parts/def-create.js';
 import { keepsakeOf, keepsakeCond, keepsakeRoom } from '../keepsake-give.js';
-import { condOf, COND_MAX, defaultDef } from '../state.js';
-import { freeId } from '../stacks-parts/lookup.js';
+import { keepsakeNamed } from '../keepsake-people.js';
+import { cleanDesc } from '../desc.js';
+import { condOf, condWrite, COND_MAX } from '../state.js';
 
-/**
- * Gives a carried stack of one item to `person`: returns `{ keepsake }` (the NPC State keepsake to add to their list). Refused when the
- * stack holds more than one (a keepsake is one item) or when the person's list is full. The stack leaves the inventory.
- */
-export function giveAway(ctx, inv, stack, keepsakes) {
-    if (stack.qty !== 1) ctx.fail('REFUSED', 'A keepsake is one item: give one at a time.');
-    if (!keepsakeRoom(keepsakes)) ctx.fail('REFUSED', 'They already keep as many keepsakes as they can.');
-    const def = inv.defs[stack.def];
-    const keepsake = keepsakeOf(def, condOf(stack, inv));
-    take(inv, stack, 1);
-    return { keepsake };
+/** Why `person` cannot take one more keepsake called `name`, or null. */
+export function giveRefusal(person, name) {
+    if (keepsakeNamed(person, name)) return `${person.name} already has a keepsake called ${name}.`;
+    if (!keepsakeRoom(person.keepsakes)) return `${person.name} already keeps as many keepsakes as they can.`;
+    return null;
 }
 
 /**
- * Takes a keepsake back into the inventory as a stack of its name (the def of that name when one is held, else a new one) with the
- * condition its description says. Returns `{ stack, keepsakes }`: the stack's ID and the person's list without the keepsake.
+ * Gives one item of a carried stack to `person` (keepsake-people.js): the stack loses it and the person gains the keepsake, which is
+ * returned. Refused when their list is full or already holds one of that name. A Re-read or a deleted reply that takes the stack away
+ * leaves the whole change off, so the item is never in two places.
  */
-export function takeBack(ctx, inv, keepsake, keepsakes, owner = 'party') {
-    const index = (keepsakes ?? []).findIndex(entry => entry.name === keepsake.name);
-    if (index < 0) ctx.fail('NOT_FOUND', `${keepsake.name} is not among their keepsakes.`);
-    let def = Object.values(inv.defs).find(one => one.name === keepsake.name);
-    if (!def) {
-        def = defaultDef(freeId(inv, `story/${keepsake.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'keepsake'}`), keepsake.name);
-        inv.defs[def.id] = def;
+export function giveAway(ctx, inv, stack, person) {
+    const keepsake = keepsakeOf(inv.defs[stack.def], condOf(stack, inv));
+    const why = giveRefusal(person, keepsake.name);
+    if (why) ctx.fail('REFUSED', why);
+    ctx.whileSame?.('inventory', `/stacks/${stack.id}/def`);
+    take(inv, stack, 1);
+    ctx.call('people.fields', { id: person.id, fields: { keepsake: keepsake.description ? `+ ${keepsake.name} — ${keepsake.description}` : `+ ${keepsake.name}` } });
+    return keepsake;
+}
+
+/**
+ * Takes `kept` (one of `person`'s keepsakes) back as your item of its name: the def of that name, else a new one carrying the keepsake's
+ * description. `story`: a story line did it. `before(def)` runs before your things change (the carry limit asks what is on top of the
+ * load now). Returns `{ def, stack }`.
+ */
+export function takeBack(ctx, inv, person, kept, env, { story = false, before = null } = {}) {
+    const { def, created } = defineByName(ctx, inv, kept.name, env, { note: '', owner: 'party' });
+    if (created && !def.desc && cleanDesc(kept.description) !== null) def.desc = cleanDesc(kept.description);
+    before?.(def);
+    // (with the reply that gave it deleted, or their list otherwise changed, the whole take-back is left off: the item is never yours twice)
+    ctx.whileSame?.('people', `/npcs/${person.id}/keepsakes`);
+    ctx.call('people.fields', { id: person.id, fields: { keepsake: `- ${kept.name}` } });
+    const cond = keepsakeCond(kept);
+    if (cond === COND_MAX) return { def, stack: grantInto(ctx, inv, def, 1, 'party', '', false, story)[0] };
+    const found = def.stack ? looseMatch(inv, def.id, 'party', '', null, cond) : null;
+    if (found) {
+        found.qty += 1;
+        return { def, stack: found.id };
     }
-    const cond = keepsakeCond(keepsake);
-    const loose = looseMatch(inv, def.id, owner, '', null, cond);
-    if (loose && def.stack) {
-        loose.qty += 1;
-        return { stack: loose.id, keepsakes: keepsakes.filter((_, i) => i !== index) };
-    }
-    const id = addStack(ctx, inv, def.id, 1, owner, '');
-    if (cond < COND_MAX) inv.stacks[id].cond = cond;
-    return { stack: id, keepsakes: keepsakes.filter((_, i) => i !== index) };
+    const id = addStack(ctx, inv, def.id, 1, 'party', '', false, story);
+    condWrite(ctx, inv, inv.stacks[id], cond - COND_MAX);
+    return { def, stack: id };
 }

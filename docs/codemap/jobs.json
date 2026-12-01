@@ -1249,5 +1249,17 @@
   "modules/inventory/edit-parts/container-edit.js": "The reader’s Edit of where an item sits: puts a carried stack into a carried container within the two-level limit, or takes it out when the container is blank.",
   "modules/inventory/edit-parts/keepsake-edit.js": "Gives a companion one item as a keepsake (one item, room on their list) and takes a keepsake back into the inventory with its worn condition, returning the list without it.",
   "tests/modules/inventory/container-edit.test.js": "Tests the Bag Edit of a stack’s container: into a container, out of one when blank, a third level refused, and no change without the key.",
-  "tests/modules/inventory/keepsake-edit.test.js": "Tests giving an item away (one item, a full list refused) and taking a keepsake back (its condition, merging into a loose stack, the unknown name, the refusal)."
+  "tests/modules/inventory/keepsake-edit.test.js": "Tests giving an item away (one item, a full list refused) and taking a keepsake back (its condition, merging into a loose stack, the unknown name, the refusal).",
+  "modules/inventory/container-holder.js": "Says which container a stack is really in (a gone, moved or looping one reads as loose) and what a container holds at any depth.",
+  "modules/inventory/keepsake-people.js": "Reads NPC State's people and their keepsakes: the list for the Bag, one person by name, and the keepsake an item name means.",
+  "modules/inventory/place-resolve.js": "Turns a change line's place into the stored name: a place already used, else the map's or a pack's, else as written.",
+  "modules/inventory/bag-teach.js": "The narrator teaching of containers, things left at a place and keepsakes.",
+  "modules/inventory/story-parts/item-container.js": "Finds the container an item line names for a gain, and moves an item into one for a change line.",
+  "modules/inventory/story-parts/item-keepsake.js": "Runs the story lines that give an item to a person as their keepsake and take it back.",
+  "modules/inventory/story-parts/item-place.js": "Runs the story lines that put things down at a place and pick them up again.",
+  "modules/inventory/commands/keepsake.js": "The reader's inventory.give and inventory.takeBack commands: an item to a person's keepsakes and back.",
+  "modules/inventory/commands/split-merge.js": "The inventory.split and inventory.merge commands: part of a stack set apart, and two alike stacks put together.",
+  "tests/modules/inventory/bag-flow.helpers.js": "Test helper: a real-pipeline Bag story, the Bag's shape in names, and the replay-equals-live check.",
+  "tests/modules/inventory/bag-places-flow.test.js": "Tests containers and things left at a place through the real pipeline, with swipe, delete, rewind, Re-read and reload.",
+  "tests/modules/inventory/bag-keepsake-flow.test.js": "Tests giving an item as a person's keepsake and taking it back, by line and by command, with replay equal to live."
 }

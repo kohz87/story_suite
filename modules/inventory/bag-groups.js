@@ -14,15 +14,18 @@ function shaped(tree) {
 }
 
 /**
- * `{ carried, equipment, left }`: `carried` holds the items carried (not worn, not left at a place); `equipment` is `equipmentGroups` over
- * the worn items and `people`; `left` is `leftGroups` over the items left at a place.
+ * `{ carried, equipment, left }`: `carried` holds your items carried (not worn, not left at a place; a worn bag that holds something is there
+ * too, with what is in it); `equipment` is `equipmentGroups` over your worn items and `people`; `left` is `leftGroups` over the items left at a
+ * place. A row another owner holds (a party member's) is in none of them.
  */
 export function bagGroups(rows, people = []) {
-    const carried = rows.filter(row => row.equipped === null && !row.place);
-    const worn = rows.filter(row => row.equipped !== null);
+    const yours = rows.filter(row => (row.owner ?? 'party') === 'party');
+    const holds = row => yours.some(other => !other.place && other.in === row.stack);
+    const carried = yours.filter(row => !row.place && (row.equipped === null || holds(row)));
+    const worn = yours.filter(row => row.equipped !== null && !row.place);
     return {
         carried: shaped(carriedTree(carried)),
         equipment: equipmentGroups(worn, people, bagRow),
-        left: leftGroups(rows.filter(row => row.place), bagRow),
+        left: leftGroups(yours.filter(row => row.place), bagRow),
     };
 }

@@ -1,0 +1,30 @@
+// The story lines that put things down at a place and pick them up again (B2 item 2): `- item Wool blanket | qty: 2 | left at: the Stray Oar`
+// and `+ item Wool blanket | from: the Stray Oar`.
+
+import { placeOfLine } from '../left-place.js';
+import { leftAt, leftStacks, pickUpAt } from '../left-move.js';
+import { storedPlace } from '../place-resolve.js';
+
+/** The stored name of the place a line puts things down at or picks them up from, or null. */
+export function linePlace(ctx, inv, line) {
+    const written = placeOfLine(line);
+    return written === null ? null : storedPlace(ctx, inv, written);
+}
+
+/** Puts `qty` of these carried stacks (in this order) down at `place`. */
+export function putDown(ctx, inv, held, qty, place) {
+    let left = qty;
+    for (const stack of held) {
+        if (!left) break;
+        const n = Math.min(left, stack.qty);
+        leftAt(ctx, inv, stack, n, place);
+        left -= n;
+    }
+}
+
+/** For a gain of `def`: what was left at the line's `from:` place is picked up first ({ taken, stacks, place }), else null. */
+export function pickUpLine(ctx, inv, line, def, qty, holder) {
+    const place = linePlace(ctx, inv, line);
+    if (place === null || !leftStacks(inv, place, def.id).length) return null;
+    return { ...pickUpAt(ctx, inv, place, def.id, qty, holder), place };
+}

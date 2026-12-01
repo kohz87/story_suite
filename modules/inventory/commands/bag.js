@@ -4,7 +4,7 @@
 // so their bag stays where it is and is only marked. A bound piece is not handed to anyone else. Someone who left can still have theirs put down.
 import { capitalize } from '../../scene/domains/common.js';
 import { BAG_PLACE } from '../state.js';
-import { ownerArg, receiverArg, stackIn, refuseBound, told } from '../stacks.js';
+import { ownerArg, receiverArg, stackIn, refuseBound, refuseLeft, told } from '../stacks.js';
 import { ownerSaid } from '../validate.js';
 import { defCarry } from '../queries-parts/carry.js';
 import { notABag } from '../gear/carry-parts/bag-like.js';
@@ -40,6 +40,7 @@ export function createBagCommands() {
                 return { summary: `${name} puts down ${gone}${owner === 'party' ? '' : ' (back in the party\'s bag)'}.`, data: { owner, stack: current.id, off: true }, narrate: told(ctx) };
             }
             const stack = stackIn(ctx, inv, payload.stack);
+            refuseLeft(ctx, inv, stack);
             const def = inv.defs[stack.def];
             const why = notABag(def, defCarry(def) ?? 0);
             if (why) ctx.fail('REFUSED', why);
@@ -54,6 +55,7 @@ export function createBagCommands() {
             id = single(ctx, id);
             inv = ctx.draft('inventory');
             inv.stacks[id].equipped = BAG_PLACE;
+            delete inv.stacks[id].in;
             const carry = defCarry(def) ?? 0;
             return {
                 summary: `${name} carries ${def.name} as a bag${carry ? ` (+${carry} load)` : ''}${current ? `, putting down ${inv.defs[current.def].name}` : ''}.`,

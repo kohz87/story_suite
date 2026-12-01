@@ -20,7 +20,7 @@ test('depthOf counts the containers a stack sits inside', () => {
 
 test('depthOf stops at a loop in the in chain', () => {
     const state = inv(stack('a', { in: 'b' }), stack('b', { in: 'a' }));
-    assert.equal(depthOf(state, 'a'), 1);
+    assert.equal(depthOf(state, 'a'), 0, 'a chain that comes back round is no container: both are loose');
 });
 
 test('containedIn lists the stacks held directly, sorted', () => {

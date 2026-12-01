@@ -97,7 +97,7 @@ const FUNCTIONS = {
         }
         let total = 0;
         for (const stack of Object.values(stacks)) {
-            if (isRecord(stack) && ids.has(stack.def) && Number.isInteger(stack.qty) && stack.qty > 0) total += stack.qty;
+            if (isRecord(stack) && stack.place === undefined && ids.has(stack.def) && Number.isInteger(stack.qty) && stack.qty > 0) total += stack.qty;
         }
         return total >= qty;
     },

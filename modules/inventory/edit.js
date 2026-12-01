@@ -10,4 +10,6 @@ export { supplyEdit } from './edit-parts/supply-edit.js';
 export { numberEdit } from './edit-parts/number-edit.js';
 export { byReader, setCarry } from './edit-parts/carry.js';
 export { editStack, editPieces, addDecision, renameDecision } from './edit-parts/witness.js';
+export { descEdit } from './edit-parts/desc-edit.js';
+export { containerEdit } from './edit-parts/container-edit.js';
 export { INVENTORY_EDIT_GUARD, guardReaderEdit, inventoryEditGuard } from './edit-parts/guard.js';

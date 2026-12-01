@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: the story can pack items into a pack or pouch, leave them at a place and pick them up again, and give one to a person as their keepsake, then take it back. The new Bag view comes later.
 - Bag: there is no loot picking any more. What the story gives goes straight into the Bag; drop or sell what you do not want there. The “Pick what you take” switch is gone.
 - Bag: items can now have a short description, from the world pack or written by the story when the item first appears. You can change it with Edit on the item.
 - Bag: a slightly wrong item line such as “Rope x3” is now understood. A line that still cannot be used is listed in Problems with a plain reason, not dropped silently.

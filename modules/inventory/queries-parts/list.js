@@ -4,6 +4,7 @@ import { valueByCond, handDef, statsFor } from '../gear.js';
 import { KIND_ORDER, condOf, COND_MAX, packCarry } from '../state.js';
 import { defCarry } from './carry.js';
 import { rowDesc } from '../desc.js';
+import { holderOf } from '../container-holder.js';
 
 // One collator for the list's name order (what `a.localeCompare(b, 'en', { numeric: true })` gives, without building one per comparison).
 const byName = new Intl.Collator('en', { numeric: true });
@@ -11,12 +12,11 @@ const byName = new Intl.Collator('en', { numeric: true });
 const ownerRank = owner => (owner === 'party' ? 0 : 1);
 const kindRank = kind => (KIND_ORDER.includes(kind) ? KIND_ORDER.indexOf(kind) : KIND_ORDER.length);
 
-/** Stacks joined with their defs, the party's first, then by kind, name and ID. */
-
-export function listItems(inventory, owner = null, carry = null, gear = false, nameOf = null) {
+/** The carried stacks joined with their defs, the party's first, then by kind, name and ID. `left`: those left at a place too. */
+export function listItems(inventory, owner = null, carry = null, gear = false, nameOf = null, left = false) {
     const defs = inventory?.defs ?? {};
     return Object.values(inventory?.stacks ?? {})
-        .filter(stack => defs[stack.def] && (owner === null || stack.owner === owner))
+        .filter(stack => defs[stack.def] && (owner === null || stack.owner === owner) && (left || stack.place === undefined))
         .map(stack => {
             const def = defs[stack.def];
             return {
@@ -24,6 +24,7 @@ export function listItems(inventory, owner = null, carry = null, gear = false, n
                 // With gear on a price is the value by condition (gear.js valueByCond); `baseValue` is the def's own.
                 value: gear ? valueByCond(def.value, condOf(stack, inventory)) : def.value, ...(gear ? { baseValue: def.value } : {}),
                 desc: rowDesc(def),
+                ...(holderOf(inventory, stack) ? { in: holderOf(inventory, stack) } : {}), ...(stack.place !== undefined ? { place: stack.place } : {}),
                 slot: def.slot, qty: stack.qty, owner: stack.owner, equipped: stack.equipped, ...(gear && stack.equipped !== null ? { equippedBy: stack.owner } : {}), note: stack.note, from: stack.from,
                 ...(condOf(stack, inventory) < COND_MAX ? { cond: condOf(stack, inventory) } : {}),
                 ...(stack.key === true ? { key: true } : {}),

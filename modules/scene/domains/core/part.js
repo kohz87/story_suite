@@ -13,6 +13,7 @@ import { renderInventoryTab } from './inventory-tab.js';
 import { renderSceneTab } from './scene-tab.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
 import { DESC_TEACH } from '../../../inventory/desc-teach.js';
+import { BAG_TEACH } from '../../../inventory/bag-teach.js';
 import { rpgLib } from '../../../rpg/rpg-lazy.js';
 import { CORE_BUDGET, CORE_SETTINGS, CORE_STATIC, GEAR_ITEM_GRAMMAR } from './constants.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
@@ -89,7 +90,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         // The party's riders for `mounts.pace`: the RPG's characters who have not left, else the one reader.
         queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: state => (rpgOn() ? Math.max(1, (rpgLib()?.partyOf(state) ?? []).filter(person => !person.left).length) : 1) }) },
         kinds: {
-            item: kind(() => `${CORE_KINDS.item.grammar}${env.gearOn() ? GEAR_ITEM_GRAMMAR : ''}${SUPPLY_GRAMMAR} ${DESC_TEACH}`, (ctx, line) => captureItem(ctx, line, env)),
+            item: kind(() => `${CORE_KINDS.item.grammar}${env.gearOn() ? GEAR_ITEM_GRAMMAR : ''}${SUPPLY_GRAMMAR} ${DESC_TEACH} ${BAG_TEACH}`, (ctx, line) => captureItem(ctx, line, env)),
             coin: kind(CORE_KINDS.coin.grammar, (ctx, line) => captureCoin(ctx, line, env)),
             place: kind(CORE_KINDS.place.grammar, (ctx, line) => capturePlace(ctx, line)),
             present: kind(CORE_KINDS.present.grammar, (ctx, line) => capturePresent(ctx, line)),

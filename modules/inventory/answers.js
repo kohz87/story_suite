@@ -14,6 +14,8 @@ import {
 import { economyOf } from './stacks.js';
 import { kitOpen } from './edit.js';
 import { storedTally, clicksOf, tallied } from './lines.js';
+import { bagGroups } from './bag-groups.js';
+import { keepsakePeople } from './keepsake-people.js';
 
 /**
  * The inventory queries; `env.settings()` gives the currency for `inventory.currency` and the reader's
@@ -40,11 +42,11 @@ export const createInventoryQueries = env => ({
     'inventory.counts': state => {
         const inventory = state?.domains?.inventory, stacks = Object.values(inventory?.stacks ?? {}), totals = new Map();
         for (const stack of stacks) {
-            const key = JSON.stringify([stack.def, stack.owner]);
+            const key = JSON.stringify([stack.def, stack.owner, stack.place ?? null]);
             totals.set(key, (totals.get(key) ?? 0) + stack.qty);
         }
         return Object.fromEntries(stacks.map(stack => [stack.id, inventory.defs?.[stack.def]?.stack === false
-            ? totals.get(JSON.stringify([stack.def, stack.owner])) : stack.qty]));
+            ? totals.get(JSON.stringify([stack.def, stack.owner, stack.place ?? null])) : stack.qty]));
     },
     // { budget, paid, left, vouched }: the story money (`+ coin` lines and modules' `wallet.receive { story:
     // true }`) the current reply has given (RX-E-2); `vouched` is the part of `paid` that modules' vouched
@@ -60,6 +62,8 @@ export const createInventoryQueries = env => ({
         return { budget: null, paid, left: null, vouched: Math.min(paid, tallied(stored?.vouched) + clicks) };
     },
     'inventory.wallet': (state, args = {}) => ({ ...(state?.domains?.inventory?.wallets?.[args?.owner ?? 'party'] ?? {}) }),
+    // The Bag's three groups (bag-groups.js): { carried, equipment, left }, equipment with each NPC State person's keepsakes.
+    'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', carryBonuses(tools), gearIsOn(env), boundNames(state, tools, env), true), keepsakePeople(state)),
     // { status: 'found' | 'ambiguous' | 'none', defs: [def copies], stacks: [items of the found def] }
     'inventory.find': (state, args = {}, tools) => {
         const inventory = state?.domains?.inventory;

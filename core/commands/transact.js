@@ -23,11 +23,13 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         // `problem`: the command was done, but not all of what was asked (a clamp); a capture's
         // problem goes to the Problems list (turn.js). Not stored in the receipt.
         const problem = typeof result.problem === 'string' && result.problem.trim() ? result.problem.trim() : null;
+        // `notUsed`: a capture line used only in part; the reason for the rest joins the reply's not-used lines (turn/not-used.js).
+        const notUsed = typeof result.notUsed === 'string' && result.notUsed.trim() ? result.notUsed.trim() : null;
         // `replan: true` (a system step only, B-a1-13): what it did is planned from the story state it ran
         // on (an example module's story-time heal), so a Re-read of the reply it is kept on runs it again on the
         // new story changes instead of applying what it did before (store.replaceStory).
         const replan = cause === 'system' && result.replan === true;
-        return { summary, narrate, data: clone(data), problem, replan };
+        return { summary, narrate, data: clone(data), problem, notUsed, replan };
     }
 
     function opsOf(tx) {
@@ -149,7 +151,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 if (!Number.isSafeInteger(end) || end < last || end >= last + 1440) fail('INVALID', 'Every crossed midnight needs its own logical marker.');
             }
             const done = resultOf(type, out, cause);
-            const { summary, narrate, problem, replan } = done;
+            const { summary, narrate, problem, notUsed, replan } = done;
             let { data } = done;
             tx.closed = true;
             // A guarded transaction: the receipt's data.v2 carries the host's Source and the guard (the owner's
@@ -229,7 +231,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 // The host's own mark that this was a guarded block (a module cannot set it; data.v2 is the module's to fill).
                 ...(block ? { guarded: true } : {}),
             });
-            return { ok: true, ops: deepFreeze(ops), receipt, state: next, ...(block ? { block: deepFreeze(block) } : {}), ...(problem ? { problem } : {}) };
+            return { ok: true, ops: deepFreeze(ops), receipt, state: next, ...(block ? { block: deepFreeze(block) } : {}), ...(problem ? { problem } : {}), ...(notUsed ? { notUsed } : {}) };
         } catch (error) {
             const reason = asCommandError(type, tx?.failure ?? error);
             return { ok: false, code: reason.code, message: reason.message };

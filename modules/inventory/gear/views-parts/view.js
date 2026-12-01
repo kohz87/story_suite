@@ -87,7 +87,7 @@ export function gearView(state, args, { condOf, carryOf, penalty, mounts, roster
     };
     const slots = Object.fromEntries(PLACES.map(place => [place, worn[place] ? slotOf(worn[place], place) : null]));
     // The bag (the slot card's "Equip from bag"): equipment nobody wears and that is not a cast member's signature piece, with the slot word it fits.
-    const bag = stacks.filter(stack => typeof stack.equipped !== 'string' && !(typeof stack.bound === 'string' && stack.bound) && defs[stack.def].kind === 'equipment' && slotWordOf(defs[stack.def].slot))
+    const bag = stacks.filter(stack => typeof stack.equipped !== 'string' && stack.place === undefined && !(typeof stack.bound === 'string' && stack.bound) && defs[stack.def].kind === 'equipment' && slotWordOf(defs[stack.def].slot))
         .map(stack => ({ stack: stack.id, name: defs[stack.def].name, rarity: defs[stack.def].rarity, bonus: bonusText(statsFor(defs[stack.def], stack)), soak: soakFor(defs[stack.def], condOf(stack, inventory)), fits: slotWordOf(defs[stack.def].slot) }));
     // Who wears something, for the Inventory's Worn list: the main character first, then by name (a member who left still counts: their pieces are listed).
     const wearers = [...new Set(stacks.filter(stack => typeof stack.equipped === 'string').map(stack => stack.owner))].map(value => ({ value, label: names(value) || value }))
@@ -96,7 +96,7 @@ export function gearView(state, args, { condOf, carryOf, penalty, mounts, roster
     const place = state?.domains?.scene?.place?.name ?? '';
     const memberCount = picture.shared.members;
     // The members with room of their own. While any is listed, a shared bag with one member of its own names them too ("Wessel carries 30"): the sheet's name, else the roster's main character's.
-    const theirs = memberLoads(picture, stacks);
+    const theirs = memberLoads(picture, stacks.filter(stack => stack.place === undefined));
     // What someone who left still holds is marked with their name, so the Bag can offer to take it back.
     for (const gone of picture.left) for (const stack of stacks) if (stack.owner === gone.id) rows[stack.id].gone = gone.name;
     const pcName = roster?.members.find(member => member.id === roster.pc)?.name ?? null;

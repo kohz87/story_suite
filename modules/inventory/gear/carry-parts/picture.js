@@ -22,7 +22,7 @@ import { partyCarriers, domainActors } from './members.js';
 export function carryPicture(state, { carryOf, mounts = [], nameOf = null, roster = null, legacy = false, crew = [] }) {
     const inventory = state?.domains?.inventory;
     const defs = isPlainObject(inventory?.defs) ? inventory.defs : {};
-    const stacks = Object.values(isPlainObject(inventory?.stacks) ? inventory.stacks : {}).filter(stack => isPlainObject(stack) && isPlainObject(defs[stack.def]));
+    const stacks = Object.values(isPlainObject(inventory?.stacks) ? inventory.stacks : {}).filter(stack => isPlainObject(stack) && isPlainObject(defs[stack.def]) && stack.place === undefined);
     const load = {}, bags = {}, bonuses = [];
     for (const stack of stacks) {
         const def = defs[stack.def];

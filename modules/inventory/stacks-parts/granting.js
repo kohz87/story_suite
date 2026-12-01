@@ -2,6 +2,7 @@
 
 import { newId } from '../../scene/domains/common.js';
 import { MAX_UNSTACKED, COND_MAX, condOf } from '../state.js';
+import { holderOf } from '../container-holder.js';
 import { byId } from './shared-order.js';
 
 // A key item (`key: true` on its stack): a stack kept apart from the rest of that item (an older chat's
@@ -34,31 +35,39 @@ export function addStack(ctx, inv, def, qty, owner, note, key = false, story = f
     return id;
 }
 
-// A loose stack to add to: the same def, owner and note, not worn, in the same condition (`cond`).
-export function looseMatch(inv, def, owner, note, except = null, cond = COND_MAX) {
+// A loose stack to add to: the same def, owner and note, not worn, in the same condition (`cond`), in the same container (`holder`, null:
+// loose) and the same place (`place`, null: carried).
+export function looseMatch(inv, def, owner, note, except = null, cond = COND_MAX, holder = null, place = null) {
     return Object.values(inv.stacks).sort(byId)
-        .find(stack => stack.id !== except && stack.def === def && stack.owner === owner && stack.equipped === null && stack.note === note && condOf(stack, inv) === cond && stack.key !== true && stack.bound === undefined) ?? null;
+        .find(stack => stack.id !== except && stack.def === def && stack.owner === owner && stack.equipped === null && stack.note === note && condOf(stack, inv) === cond && stack.key !== true && stack.bound === undefined
+            && (stack.place ?? null) === place && holderOf(inv, stack) === holder) ?? null;
 }
 
 /**
  * Puts `qty` of a def with an owner: onto a matching loose stack when it stacks, else new stacks (a key
  * item always its own). `story`: a story line gave it (addStack), and a stack it joins is the story's.
+ * `holder`: the container stack the gain goes into (it joins what is there already).
  */
-export function grantInto(ctx, inv, def, qty, owner, note, key = false, story = false) {
+export function grantInto(ctx, inv, def, qty, owner, note, key = false, story = false, holder = null) {
+    const add = (count, keyed) => {
+        const id = addStack(ctx, inv, def.id, count, owner, note, keyed, story);
+        if (holder !== null) inv.stacks[id].in = holder;
+        return id;
+    };
     if (key) {
-        if (def.stack) return [addStack(ctx, inv, def.id, qty, owner, note, true, story)];
+        if (def.stack) return [add(qty, true)];
         if (qty > MAX_UNSTACKED) ctx.fail('INVALID', `${def.name} does not stack; at most ${MAX_UNSTACKED} can be given at once.`);
-        return Array.from({ length: qty }, () => addStack(ctx, inv, def.id, 1, owner, note, true, story));
+        return Array.from({ length: qty }, () => add(1, true));
     }
     if (def.stack) {
-        const same = looseMatch(inv, def.id, owner, note);
+        const same = looseMatch(inv, def.id, owner, note, null, COND_MAX, holder);
         if (same) {
             same.qty += qty;
             if (story) same.story = true;
             return [same.id];
         }
-        return [addStack(ctx, inv, def.id, qty, owner, note, false, story)];
+        return [add(qty, false)];
     }
     if (qty > MAX_UNSTACKED) ctx.fail('INVALID', `${def.name} does not stack; at most ${MAX_UNSTACKED} can be given at once.`);
-    return Array.from({ length: qty }, () => addStack(ctx, inv, def.id, 1, owner, note, false, story));
+    return Array.from({ length: qty }, () => add(1, false));
 }

@@ -7,7 +7,8 @@ const kindRank = kind => (KIND_ORDER.includes(kind) ? KIND_ORDER.indexOf(kind) :
 
 // The rows held directly by `holder` (null: carried loose), as groups: the containers first (in list order), then the loose ones by kind.
 function groupsWithin(rows, holder) {
-    const held = rows.filter(row => (typeof row.in === 'string' ? row.in : null) === holder);
+    // (a row whose container is not among these rows is loose, so nothing drops out of the list)
+    const held = rows.filter(row => (rows.some(other => other.stack === row.in) ? row.in : null) === holder);
     const containers = [];
     const loose = [];
     for (const row of held) {

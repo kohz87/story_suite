@@ -8,6 +8,11 @@ import { condText, itemPhrase, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply, upkeepCue } from './supply.js';
 
+// "Wool blanket ×2 (at Stray Oar)" for each stack left at a place, the places in name order.
+const leftLines = (inventory, gear) => listItems(inventory, null, null, false, null, true).filter(item => item.place !== undefined)
+    .sort((a, b) => (a.place < b.place ? -1 : a.place > b.place ? 1 : 0))
+    .map(item => `${itemText(item.name, item.qty)}${condText(item, gear)} (at ${item.place})`);
+
 // Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed: "Wolf-Meat ×4 (two lean haunches; two more)".
 // Only stacks of one kind, key items apart from the rest, never equipment (each piece is its own); with gear on, a different condition stays apart. The notes that
 // are told (promptNote) and differ are all kept for the phrase (`notes`). Only what is told changes; the stacks stay as they are. `list` is one owner's.
@@ -54,9 +59,11 @@ export function inventoryTail(state, { currency, chars, optionalChars, gear = fa
     }
     lines.push(`Wallet (${WALLET_NOTE}): ${purse.join('; ')}`);
     const carried = items.filter(item => item.equipped === null);
+    // What was left somewhere is told while there is room, so the story can have it picked up again.
+    const away = leftLines(inventory, gear);
     if (!carried.length) {
         lines.push('Carried: nothing');
-        return { lines, optional };
+        return { lines, optional: [...optional, ...pack('Left behind', away, Math.max(0, optionalChars)).lines] };
     }
     let room = chars - lines.reduce((sum, line) => sum + line.length + 1, 0);
     let spare = optionalChars - (cue ? cue.length + 1 : 0);
@@ -80,5 +87,6 @@ export function inventoryTail(state, { currency, chars, optionalChars, gear = fa
         }
     }
     if (left) optional.push(`…and ${left} more item${left === 1 ? '' : 's'}.`);
+    if (away.length) optional.push(...pack('Left behind', away, Math.max(0, spare)).lines);
     return { lines, optional };
 }

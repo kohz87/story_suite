@@ -42,6 +42,10 @@ export function validateInventory(slice) {
         if (stack.cond !== undefined && !(Number.isSafeInteger(stack.cond) && stack.cond >= 0 && stack.cond <= COND_MAX)) {
             errors.push(`${label} has a condition of ${stack.cond}; it is a whole number from 0 to ${COND_MAX}.`);
         }
+        // (`in` may outlive its container, a reply deleted before this one: readers then take the stack as loose, container-holder.js)
+        if (stack.in !== undefined && !isId(stack.in, 'it')) errors.push(`${label} is inside something that is not an item stack ID.`);
+        if (stack.place !== undefined && !nonBlank(stack.place)) errors.push(`${label} is left at a place with no name.`);
+        if (stack.place !== undefined && stack.equipped !== null) errors.push(`${label} is both worn and left at a place.`);
         if (stack.key !== undefined && stack.key !== true) errors.push(`${label} is marked as a key item with something other than true.`);
         if (stack.story !== undefined && stack.story !== true) errors.push(`${label} is marked as the story's with something other than true.`);
         if (stack.bound !== undefined && !(typeof stack.bound === 'string' && stack.bound !== 'party' && OWNER_RE.test(stack.bound))) errors.push(`${label} is bound to something that is not a party member's ID.`);

@@ -9,18 +9,20 @@ import { itemText, baseSlot, ownerSaid } from './validate.js';
 import {
     count, receiverArg, textArg, defineGiven, defineByName, addStack, grantInto, told, E, ownerArg, peekPackDef,
     stackIn, boundId, refuseBound, ambiguous, stacksOf, freeId, storeDef, unbound, shortOf, takeAcross,
-    looseMatch, take,
+    looseMatch, take, refuseLeft,
 } from './stacks.js';
 import { wear, repair, gearWear, itemEquip, stow, restore, release } from './wear.js';
 import {
     byReader, handStats, handSlot, kitOpen, holdBudget, remakeAsEquipment, guardReaderEdit, addDecision,
     handPlace, handEdit, supplyEdit, numberEdit, wantsRepoint, repoint, renameDecision, editStack, editPieces, setCarry, kindCorrection, kindState,
+    descEdit, containerEdit,
 } from './edit.js';
-import { descEdit } from './edit-parts/desc-edit.js';
 import { readerCarry } from './lines.js';
 import { TOLD, createWalletCommands } from './commands/wallet.js';
 export { TOLD } from './commands/wallet.js';
 import { createBagCommands } from './commands/bag.js';
+import { createKeepsakeCommands } from './commands/keepsake.js';
+import { createSplitMergeCommands } from './commands/split-merge.js';
 
 // Commands that make something out of nothing (items, money) run for the story, the host, or another
 // module's command (ctx.caller); a 'ui' command at the top is refused with `why`.
@@ -171,7 +173,7 @@ export function createInventoryCommands(env) {
             const original = inv.defs[stack.def];
             // A bound piece keeps its name and count (the reader's own note on it is fine).
             if (boundId(ctx, stack)) {
-                const group = payload.group === true && !original.stack ? Object.values(inv.stacks).filter(item => item.def === stack.def && item.owner === stack.owner).length : stack.qty;
+                const group = payload.group === true && !original.stack ? Object.values(inv.stacks).filter(item => item.def === stack.def && item.owner === stack.owner && item.place === stack.place).length : stack.qty;
                 if ((typeof payload.name === 'string' && cleanName(payload.name) !== original.name) || (payload.qty !== undefined && payload.qty !== group)) refuseBound(ctx, inv, stack);
             }
             const oldName = original.name, before = editPieces(inv, stack), wide = { slotPieces: payload.slot === undefined ? null : editPieces(inv, stack, true), kindPieces: kindCorrection(inv, original, payload) ? kindState(inv, original.id) : null };
@@ -188,7 +190,7 @@ export function createInventoryCommands(env) {
                 const qty = count(ctx, payload.qty, undefined);
                 if (qty > MAX_UNSTACKED) ctx.fail('INVALID', fill(E.itemGroupLimit, { max: MAX_UNSTACKED }));
                 const editPiece = payload.name !== undefined || payload.note !== undefined || payload.desc !== undefined;
-                const pieces = Object.values(inv.stacks).filter(item => item.def === stack.def && item.owner === stack.owner);
+                const pieces = Object.values(inv.stacks).filter(item => item.def === stack.def && item.owner === stack.owner && item.place === stack.place);
                 guardReaderEdit(ctx, 'inventory.edit', editStack(stack), before, decision, wide);
                 // The selected piece is never the one removed (the equip that follows in the same Save names it): other loose pieces go, the last added first.
                 const spare = pieces.filter(item => item.equipped === null && !boundId(ctx, item));
@@ -198,11 +200,11 @@ export function createInventoryCommands(env) {
                 if (remove > 0) for (const item of loose.slice(0, remove)) delete inv.stacks[item.id];
                 if (remove < 0) {
                     readerCarry(ctx, [{ defId: original.id, qty: -remove }], stack.owner);
-                    grantInto(ctx, inv, original, -remove, stack.owner, stack.note);
+                    for (const id of grantInto(ctx, inv, original, -remove, stack.owner, stack.note)) if (stack.place !== undefined) inv.stacks[id].place = stack.place;
                 }
                 if (!editPiece) {
                     if (numbers) numberEdit(ctx, inv, stack, payload);
-                    const remaining = inv.stacks[stack.id] ?? Object.values(inv.stacks).find(item => item.def === original.id && item.owner === stack.owner);
+                    const remaining = inv.stacks[stack.id] ?? Object.values(inv.stacks).find(item => item.def === original.id && item.owner === stack.owner && item.place === stack.place);
                     return { summary: fill(E.itemSet, { detail: fill(E.itemCount, { name: original.name, qty }) }),
                         data: { edit: true, stack: remaining.id, told: TOLD.editKit }, narrate: true };
                 }
@@ -254,6 +256,7 @@ export function createInventoryCommands(env) {
             const current = inv.stacks[resultStack];
             if (numbers) numberEdit(ctx, inv, current, payload);
             if (payload.desc !== undefined) descEdit(ctx, inv, current, payload);
+            if (payload.container !== undefined) containerEdit(ctx, inv, current, payload);
             const detail = groupQty !== undefined && name !== oldName
                 ? fill(E.itemGroupRenamed, { name: oldName, qty: groupQty, renamed: name })
                 : payload.qty !== undefined ? fill(E.itemCount, { name, qty: groupQty ?? current.qty }) : payload.note !== undefined ? fill(E.itemNote, { name }) : name;
@@ -274,6 +277,7 @@ export function createInventoryCommands(env) {
             if (payload.stack !== undefined) {
                 const stack = stackIn(ctx, inv, payload.stack);
                 refuseBound(ctx, inv, stack);
+                refuseLeft(ctx, inv, stack);
                 def = inv.defs[stack.def];
                 stacks = [stack];
             } else if (payload.def !== undefined) {
@@ -295,6 +299,7 @@ export function createInventoryCommands(env) {
             const inv = ctx.draft('inventory');
             const stack = stackIn(ctx, inv, payload.stack);
             refuseBound(ctx, inv, stack);
+            refuseLeft(ctx, inv, stack);
             const def = inv.defs[stack.def];
             if (payload.to === undefined || payload.to === null) ctx.fail('INVALID', 'Say who should get it.');
             const to = receiverArg(ctx, payload.to);
@@ -311,6 +316,7 @@ export function createInventoryCommands(env) {
             if (qty === stack.qty && !target) {
                 stack.owner = to;
                 stack.equipped = null;
+                delete stack.in;
                 moved = stack.id;
             } else {
                 take(inv, stack, qty);
@@ -350,6 +356,7 @@ export function createInventoryCommands(env) {
         'inventory.equip'(ctx, payload = {}) {
             const inv = ctx.draft('inventory');
             const stack = stackIn(ctx, inv, payload.stack);
+            refuseLeft(ctx, inv, stack);
             const def = inv.defs[stack.def];
             if (def.kind !== 'equipment') ctx.fail('REFUSED', `${def.name} is not equipment; it cannot be worn or wielded.`);
             const slot = payload.slot ?? def.slot;
@@ -362,6 +369,7 @@ export function createInventoryCommands(env) {
             if (occupant) refuseBound(ctx, inv, occupant);
             if (occupant) occupant.equipped = null;
             stack.equipped = where;
+            delete stack.in;   // (worn, it is no longer in a container)
             const away = occupant ? `, putting away ${inv.defs[occupant.def].name}` : '';
             return {
                 summary: `${capitalize(ownerSaid(ctx, stack.owner))} equips ${def.name} (${where})${away}.`,
@@ -385,52 +393,10 @@ export function createInventoryCommands(env) {
             };
         },
 
-        'inventory.split'(ctx, payload = {}) {
-            const inv = ctx.draft('inventory');
-            const stack = stackIn(ctx, inv, payload.stack);
-            refuseBound(ctx, inv, stack);
-            const def = inv.defs[stack.def];
-            if (stack.qty < 2) ctx.fail('REFUSED', `There is only one ${def.name}; it cannot be split.`);
-            const qty = payload.qty;
-            if (!isCount(qty, 1) || qty >= stack.qty) ctx.fail('INVALID', `Split off between 1 and ${stack.qty - 1} ${def.name}.`);
-            stack.qty -= qty;
-            const made = addStack(ctx, inv, def.id, qty, stack.owner, stack.note, stack.key === true, stack.story === true);
-            const cond = condOf(stack, inv);
-            if (cond < COND_MAX) condWrite(ctx, inv, inv.stacks[made], cond - COND_MAX);
-            return {
-                summary: `${itemText(def.name, qty)} set apart from the rest.`,
-                data: { stack: stack.id, made, qty },
-                narrate: false,
-            };
-        },
-
-        // Only alike stacks join: the same def, owner, equipped slot and note.
-        'inventory.merge'(ctx, payload = {}) {
-            const inv = ctx.draft('inventory');
-            const stack = stackIn(ctx, inv, payload.stack);
-            const into = stackIn(ctx, inv, payload.into);
-            refuseBound(ctx, inv, stack);
-            refuseBound(ctx, inv, into);
-            const def = inv.defs[stack.def];
-            if (stack.id === into.id) ctx.fail('INVALID', 'A stack cannot be put together with itself.');
-            if (stack.def !== into.def) ctx.fail('REFUSED', `${def.name} and ${inv.defs[into.def].name} are different items.`);
-            if (!def.stack) ctx.fail('REFUSED', `${def.name} does not stack.`);
-            if (stack.owner !== into.owner) ctx.fail('REFUSED', `These ${def.name} are held by different owners.`);
-            if (stack.equipped !== into.equipped) ctx.fail('REFUSED', `One ${def.name} is worn and the other is not.`);
-            if (stack.note !== into.note) ctx.fail('REFUSED', `These ${def.name} have different notes.`);
-            if (condOf(stack, inv) !== condOf(into, inv)) ctx.fail('REFUSED', `These ${def.name} are in different condition.`);
-            if ((stack.key === true) !== (into.key === true)) ctx.fail('REFUSED', `One ${def.name} is a key item, kept apart from the rest.`);
-            into.qty += stack.qty;
-            if (stack.story === true) into.story = true;
-            delete inv.stacks[stack.id];
-            return {
-                summary: `${def.name} put together (${into.qty}).`,
-                data: { stack: stack.id, into: into.id, qty: into.qty },
-                narrate: false,
-            };
-        },
         ...createWalletCommands(env, byModule),
         ...createBagCommands(),
+        ...createKeepsakeCommands(env),
+        ...createSplitMergeCommands(),
 
         // { stack, amount }: gear condition down / up, for another module's rules only (ctx.caller).
         'inventory.wear': (ctx, payload = {}) => wear(ctx, payload),
