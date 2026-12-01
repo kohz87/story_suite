@@ -421,7 +421,7 @@ The page shows only while the RPG is on.
 - **Stat formula.** The roll table of the Standard formula (see [The stat formulas](#the-stat-formulas)) and four numbers: where stats start, the points at creation, the stat points each level-up gives (the earlier Character: 1 every 3 levels; the Combat Rules v1 Character: 1 every level) and the foe's base (`+ floor(level ÷ 5)`; Health `4 + floor(level ÷ 30)` blocks). On a Foes block of the harder-foes rule the foe adds `floor(level ÷ 4)` whatever the divisor says, and its Health is `12 + floor(level ÷ 30)` blocks, 12 to 15 (see [Harder foes](#harder-foes-new-chats)).
   Rolls already made keep the numbers they were made with.
 - **Fight board.** The board is on whenever the RPG is: there is no switch for it. This card holds **Auto-fight cap** (`rpgAutoCap`, a slider from 1 to 8 or **Until the end**, default 3): the most exchanges **Auto** plays in one press.
-- **Rolls.** Only **Story checks** (the switch for rolls outside a fight); there is no Rolls setting.
+- **Rolls.** There is no Rolls setting. Checks outside a fight are the Checks module's `? check`, not the RPG's.
 - **Difficulty.** **Gentle**, **Standard**, **Harsh** or **Custom**. The presets move only the foe's base (2, 4 and 6) and how far short
   a roll may fall and still be "success at a cost"; **Custom** shows its thirteen numbers: **Foe's base** (0 to 15), **Level divisor** (3 to 8, 5 unset),
   **Stat adds** (half the stat, a third of the stat, or full above 10), **"At a cost" when short by** (0 to 5; 0 turns it off), **Decisive at a margin
@@ -429,8 +429,7 @@ The page shows only while the RPG is on.
   it, and a roll already made keeps its own.
 - **Difficulty in the new view** (Settings › RPG and fights). The Difficulty row says what each choice changes (Gentle, Standard and Harsh: the foe's
   base 2, 4 and 6; Custom: your own creation numbers) and its hint shows the chosen one's numbers. It also says what is the same at every difficulty: the
-  fight board (Combat Rules v1) rolls foes at d20 + 6 + level/3 + tier (Mob −2 to Apex +4) and does not read the foe's base, story checks are against easy 10,
-  normal 15, hard 20 and very hard 25, and XP follows the XP rate. So Gentle, Standard and Harsh play the same today. **Custom** shows four editors, the only
+  fight board (Combat Rules v1) rolls foes at d20 + 6 + level/3 + tier (Mob −2 to Apex +4) and does not read the foe's base, and XP follows the XP rate. So Gentle, Standard and Harsh play the same today. **Custom** shows four editors, the only
   Custom numbers play reads (character creation): **Stats start at** (1 to 10), **Points to spend at creation** (0 to 30), **Lowest stat at creation**
   (1 to 10) and **Highest stat at creation** (3 to 20). They are stored in the Custom set (`rpgStandard`); a number that breaks lowest ≤ start ≤ highest ≤
   the highest a stat can be is refused, and the page says why. A Difficulty change draws the page again; a Custom number updates its field and the hint in place. Characters already made keep their stats,

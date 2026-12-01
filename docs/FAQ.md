@@ -6,11 +6,7 @@ Tell the narrator in your next message, out of character, for example: "(OOC: th
 
 ## Where did my skill practice go?
 
-Practice comes only from a skill's rolled use, in a fight or in a check. It shows on the reply card as "Astra's Shadow Cut +6 practice (rolled)". The narrator no longer writes practice lines (with Rolls turned off in [Settings → RPG and fights](settings:rpg) it still can). Fight XP comes from code when a fight is won and shows as "+N XP" (see "How much XP does a fight pay?").
-
-## Can I get an ambush or a first strike?
-
-Yes. When you use a skill before a fight to get the drop on the foes (hide, sneak, lure, slip behind them), it becomes a check with that skill, in the same reply as your attack or in the reply just before it. If it succeeds, your first attack gets +2 that round (with the Standard rules the party also strikes first). If it only succeeds at a cost, or fails, there is no surprise. A drop you win in one reply is used once, on the very next reply that attacks, and is gone after that. The battle log says which in one line.
+Practice comes only from a skill's rolled use in a fight. It shows on the reply card as "Astra's Shadow Cut +6 practice (rolled)". The narrator no longer writes practice lines (with Rolls turned off in [Settings → RPG and fights](settings:rpg) it still can). Fight XP comes from code when a fight is won and shows as "+N XP" (see "How much XP does a fight pay?").
 
 ## My character has no Mana left. What happens to a planned spell?
 
@@ -52,7 +48,7 @@ There are three. Defence makes you harder to hurt. Speed adds your full skill ma
 
 ## Does my gear matter in a fight?
 
-Yes. The stat bonuses on what you wear count in fight rolls and in story checks, so AGI 11 with +5 from boots rolls as 16, and the fight log shows the AGI used. Gear also wears: in a board fight a decisive hit taken wears your body armour (or your shield if you have no armour), and a decisive miss wears your weapon, one step each time. The narrator is told, so it can mention a chipped blade.
+Yes. The stat bonuses on what you wear count in fight rolls, so AGI 11 with +5 from boots rolls as 16, and the fight log shows the AGI used. Gear also wears: in a board fight a decisive hit taken wears your body armour (or your shield if you have no armour), and a decisive miss wears your weapon, one step each time. The narrator is told, so it can mention a chipped blade.
 
 ## Why did a person's mood change, or not change?
 

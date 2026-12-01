@@ -11,10 +11,12 @@ What Story Block provides today:
 - Core domains: scene (place, time of day, weather, who is here, mounts, Your look) and inventory with money, gear and signature items,
   shown as a grid or a list.
 - Data modules ("blocks"): pack-defined or reader-made blocks with fields, rules and screens; the pack checker, templates, Enable all.
-- The optional Lean RPG: characters, skills and levels, story checks (three dice a reply), and the fight board, where the reader chooses
+- The optional Lean RPG: characters, skills and levels, and the fight board, where the reader chooses
   their character's actions and code rolls them (Standard rules; the narrated fight and the Classic rules phase out). Fights give XP per foe.
 - Packs: places, routes, calendar, weather, events (including `decision` groups and Ripples), cast, name lists, coins, start state, layouts
   and screens, with the checks in `docs/v2/PACKS.md`; a lorebook import; portraits.
+- Checks (its own module, `modules/checks`, RPG or not): the `? check` line, one d20 against a difficulty with NPC State's social modifier,
+  every number a setting (Check numbers), results recorded per reply.
 - Assist (two optional helper calls) and the timeline.
 
 Story Director adds the clock, calendar, map, trips, quests, threads, World, Chronicle and arc planning. NPC State Delta adds a dossier
