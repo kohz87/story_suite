@@ -73,9 +73,8 @@ const toldHere = (entry, at) => {
 
 // {{user}} / {{char}} in a planner prompt are filled with the names, as the arc planner's are (the chat's host does it; none given: the text as it is).
 const filled = (model, text) => (typeof model?.substitute === 'function' ? model.substitute(text) : text);
-// A planner call runs in the background and makes way for a call the reply waits on (`yields`); one cut off that way is asked again later.
+// A planner call runs in the background (`yields`): a call the reply waits on does not queue behind it, and it still runs to its end.
 const planCall = (model, request) => ({ role: 'quick', system: filled(model, request.system), prompt: filled(model, request.prompt), maxTokens: MAX_TOKENS, feature: FEATURE, timeoutMs: CALL_MS, yields: true });
-const failedCall = result => (result?.yielded ? { dropped: true } : { ok: false });
 
 // The meeting cue and rumor, then the world's own unmet people at the scene's place (LA-2: named, so the story uses them and invents no double).
 const withHere = (lines, slice, frame) => {
@@ -104,7 +103,7 @@ export function createCastHooks({ plans }) {
         });
         const entry = plans.start(key, async () => {
             const result = await callOnce(model, planCall(model, request));
-            if (!result?.ok) return failedCall(result);
+            if (!result?.ok) return { ok: false };
             const read = readCast(result.text, { refs, allow });
             return mode === 'judge' ? { ok: true, moves: [], comes: read.comes, died: [] } : { ok: true, ...read };
         });
@@ -126,7 +125,7 @@ export function createCastHooks({ plans }) {
         const allow = { seek: new Set(asked.map(item => item.key)), kind: new Map(asked.map(item => [item.key, item.entry])) };
         return plans.start(key, async () => {
             const result = await callOnce(model, planCall(model, request));
-            if (!result?.ok) return failedCall(result);
+            if (!result?.ok) return { ok: false };
             // The cited words must stand in the reader's message or the reply as they were when the planner read them (readCast refuses others).
             return { ok: true, moves: [], comes: [], died: [], sought: readCast(result.text, { refs, allow, texts: [texts.reader, texts.reply] }).sought ?? [] };
         });
@@ -171,8 +170,10 @@ export function createCastHooks({ plans }) {
         if (due && !due.reset) {
             const list = batchPeople(slice, frame, due);
             const key = batchKey(print, due);
-            // An answer about a later minute than the clock now says (the reply that moved it was redone) is asked again.
-            if (plans.peek(key)?.to > due.to) plans.drop(key);
+            // An answer about a later minute than the clock now says (the reply that moved it was redone) is asked again, once it
+            // is in: a call still out is left to finish (it is used if the clock gets that far again).
+            const held = plans.peek(key);
+            if (held?.to > due.to && plans.drop(key)) console.info('[Story Suite] cast: a planner answer about a later time than the story now says is not used; asking again');
             if (list.length) askPlanner(view, frame, key, 'batch', list, due);
             return undefined;
         }

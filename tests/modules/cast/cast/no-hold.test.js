@@ -72,3 +72,27 @@ test('replies that move the clock while the planner is out neither lose its answ
         host.close();
     }
 });
+
+test('a redone reply with an earlier clock does not replace a planner call still out; once it is in, the earlier time is asked', async t => {
+    quiet(t);
+    const told = t.mock.method(console, 'info', () => {});
+    const gate = deferred();
+    const model = createFakeModel([() => gate.promise, ANSWER]);
+    const host = await castHost({ source: withRoads(castSource([FENNA])), model });
+    try {
+        await host.send('Hello.', said('Dawn.', OPENING));
+        await host.send('Sleep.', said('Days pass.', ['~ time June 6, 1200, 08:00 am']));
+        await host.swipe(said('One night.', DAY2));
+        assert.deepEqual([model.calls.length, model.pending()], [1, 1], 'the call still out is left to finish');
+        gate.resolve(ANSWER);
+        await settle();
+        await host.send('Look.', said('Smoke.'));
+        await settle();
+        assert.equal(model.calls.length, 2, 'finished, about a later time: asked again');
+        assert.ok(told.mock.calls.some(item => String(item.arguments[0]).includes('is not used; asking again')), 'and said so');
+        await host.send('Again.', said('Still here.'));
+        assert.equal(people(host)['ersveil:fenna'].where, 'Ashford');
+    } finally {
+        host.close();
+    }
+});

@@ -195,6 +195,8 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
                 feature: FEATURE,
                 // A plan reads a long stretch of the story: more time than a short call.
                 timeoutMs: PLANNER_TIMEOUT_MS,
+                // No reply waits on a plan: a call the reply does wait on does not queue behind it.
+                yields: true,
             });
             if (controller?.signal?.aborted) return fail(id, 'Planning was cancelled.');
             if (!answer?.ok) return fail(id, `Planning failed: ${String(answer?.message || answer?.error || 'no answer came back')}`);

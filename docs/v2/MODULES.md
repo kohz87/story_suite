@@ -593,9 +593,11 @@ These settle questions agents raised; the host changes they need are made at int
     Diagnostics → "Model calls" shows how many wait now and how long calls waited (counts and times only).
     **Since the cast planner stopped holding replies:** the host's calls a reply waits on (pre-roll, fight
     set-up, rolls) go ahead of every waiting call. A request with `yields: true` (nothing waits on it: the
-    cast planner) never makes one of them wait: when it is running and one arrives, a named connection's
-    request is cut off (the answer is `ABORTED` with `yielded: true`; ask again later) and the chat's, which
-    cannot be stopped, gives up its turn and goes on. Its time limit counts from its turn.
+    cast planner, the Director's judges and arc planner, the open world events) never makes one of them wait:
+    when it is running and one arrives, it gives up its turn and goes on beside it, on a named connection as
+    on the chat's. It is never cut off for it. Its time limit counts from its turn. Assist's safety net and
+    repair give up their turn the same way; their time limit still counts from when they ask. A server that
+    answers one request at a time still takes the two in turn.
 
 ### User decision from the beta live test (2026-10-22, F125)
 

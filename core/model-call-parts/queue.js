@@ -12,14 +12,14 @@ class QueueLeft extends Error {
 
 /**
  * The per-connection queue. `deps`: { enabled() → bool (the host's `callQueue` setting; default on),
- * clock() → ms (for the waits' report only, never state) }. Returns { run(key, fn, { signal, urgent, onGiveWay }) → fn()'s
+ * clock() → ms (for the waits' report only, never state) }. Returns { run(key, fn, { signal, urgent, yields }) → fn()'s
  * result, stats() → { on, waiting, running, waited, waitedMs, longestMs, lanes: { [key]: waiting } } }.
  * `key` is the profile's stored name ('' the chat's). A call waits while another of its key runs; one
  * whose `signal` aborts while it waits leaves the queue and rejects (code QUEUE_LEFT) without running.
  * A running call frees its key when it settles or when its signal aborts (a timed-out chat call cannot be
  * stopped; the next one does not wait for its late answer). An `urgent` call (one the reply waits on) waits
- * ahead of every call that is not. A running call that has `onGiveWay` frees its key for an urgent one at
- * once: `onGiveWay()` is then called, and the call may stop or go on beside it.
+ * ahead of every call that is not. A running call marked `yields` frees its key for an urgent one at once
+ * and is never stopped for it: it goes on beside the urgent call and settles as it would have.
  */
 export function createCallQueue({ enabled = () => true, clock = now } = {}) {
     const lanes = new Map();
@@ -48,7 +48,7 @@ export function createCallQueue({ enabled = () => true, clock = now } = {}) {
         item.running = true;
         first.start();
     }
-    async function run(key, fn, { signal = null, urgent = false, onGiveWay = null } = {}) {
+    async function run(key, fn, { signal = null, urgent = false, yields = false } = {}) {
         if (!isOn()) return fn();
         const name = String(key ?? '');
         const item = lane(name);
@@ -90,10 +90,9 @@ export function createCallQueue({ enabled = () => true, clock = now } = {}) {
             next(name);
         };
         signal?.addEventListener?.('abort', free, { once: true });
-        item.giveWay = onGiveWay ? () => {
-            free();
-            onGiveWay();
-        } : null;
+        item.giveWay = yields ? free : null;
+        // An urgent call that came in the moment between this call's turn and this line does not wait either.
+        if (yields && item.waiting[0]?.urgent) free();
         try {
             return await fn();
         } finally {

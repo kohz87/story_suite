@@ -44,10 +44,25 @@ test('a failed plan is settled too (the reply is told of the failure, not left w
 
 test('a dropped plan is none again, and only the most recent plans are kept', async () => {
     const plans = createPlans({ size: 2 });
-    for (const key of ['k1', 'k2', 'k3']) plans.start(key, () => ({ ok: true }));
-    await plans.idle();
+    for (const key of ['k1', 'k2', 'k3']) {
+        plans.start(key, () => ({ ok: true }));
+        await plans.idle();
+    }
     assert.equal(planState(plans, 'k1'), 'none', 'the oldest is dropped past the size');
     assert.equal(planState(plans, 'k3'), 'settled');
     plans.clear();
     assert.equal(planState(plans, 'k3'), 'none');
+});
+
+test('only finished plans are let go past the size: one still pending is paid for and stays', async () => {
+    const plans = createPlans({ size: 1 });
+    const gate = deferred();
+    plans.start('out', () => gate.promise);
+    plans.start('queued', () => ({ ok: true }));
+    assert.deepEqual([planState(plans, 'out'), planState(plans, 'queued')], ['pending', 'pending']);
+    gate.resolve({ ok: true });
+    await plans.idle();
+    plans.start('next', () => ({ ok: true }));
+    await plans.idle();
+    assert.deepEqual(['out', 'queued', 'next'].map(key => planState(plans, key)), ['none', 'none', 'settled']);
 });

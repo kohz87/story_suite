@@ -1,5 +1,5 @@
-// A call nothing waits on (`yields`) gives up its turn to one the reply waits on (urgent): cut off on a named connection, left running on
-// the chat's own; an urgent call also goes ahead of the ones waiting, and a yielding call's time limit counts from its turn.
+// A call nothing waits on (`yields`) gives up its turn to one the reply waits on (urgent) and goes on beside it, never cut off; an
+// urgent call also goes ahead of the ones waiting, and a yielding call's time limit counts from its turn.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MODEL_CALL_ERRORS, createCallQueue, createModelCalls } from '../../core/model-call.js';
@@ -18,34 +18,37 @@ function held() {
     return model;
 }
 
-test('an urgent call does not wait for a running call that yields: on a named connection that one is cut off and says so', async () => {
+for (const profile of ['', 'Quick']) {
+    test(`an urgent call does not wait for a running call that yields: that one goes on beside it and keeps its answer (${profile || 'the chat\'s connection'})`, async () => {
+        const model = held();
+        const calls = createModelCalls({ call: model.call, queue: createCallQueue(), log: () => {} });
+        const background = calls.callModel({ prompt: 'plan', profile, module: 'a', yields: true });
+        await tick();
+        const roll = calls.callModel({ prompt: 'roll', profile, module: 'b' }, { idle: false, urgent: true });
+        await tick();
+        assert.deepEqual(model.made, ['plan', 'roll'], 'the urgent call is made at once');
+        assert.equal(model.signals[0].aborted, false, 'never cut off');
+        model.open[1]('rolled');
+        assert.equal((await roll).text, 'rolled');
+        model.open[0]('planned');
+        assert.equal((await background).text, 'planned');
+    });
+}
+
+test('a helper that gives way frees its turn too, and its time limit still counts from the ask', async () => {
     const model = held();
-    const calls = createModelCalls({ call: model.call, queue: createCallQueue(), log: () => {} });
-    const background = calls.callModel({ prompt: 'plan', profile: 'Quick', module: 'a', yields: true });
+    const timer = handTimer();
+    const calls = createModelCalls({ call: model.call, queue: createCallQueue(), timer, log: () => {} });
+    const repair = calls.callModel({ prompt: 'repair', profile: 'Quick', module: 'a' }, { idle: false, givesWay: true });
+    assert.ok(timer.last > 0, 'the clock runs from the ask');
     await tick();
     const roll = calls.callModel({ prompt: 'roll', profile: 'Quick', module: 'b' }, { idle: false, urgent: true });
     await tick();
-    assert.deepEqual(model.made, ['plan', 'roll'], 'the urgent call is made at once');
-    assert.equal(model.signals[0].aborted, true);
-    const cut = await background;
-    assert.deepEqual([cut.ok, cut.error, cut.yielded], [false, MODEL_CALL_ERRORS.ABORTED, true]);
-    model.open[1]('rolled');
-    assert.equal((await roll).text, 'rolled');
-});
-
-test('on the chat\'s connection the yielding call goes on beside the urgent one and keeps its answer', async () => {
-    const model = held();
-    const calls = createModelCalls({ call: model.call, queue: createCallQueue(), log: () => {} });
-    const background = calls.callModel({ prompt: 'plan', module: 'a', yields: true });
-    await tick();
-    const roll = calls.callModel({ prompt: 'roll', module: 'b' }, { idle: false, urgent: true });
-    await tick();
-    assert.deepEqual(model.made, ['plan', 'roll']);
+    assert.deepEqual(model.made, ['repair', 'roll']);
     assert.equal(model.signals[0].aborted, false);
-    model.open[0]('planned');
+    model.open[0]('repaired');
     model.open[1]('rolled');
-    assert.equal((await background).text, 'planned');
-    assert.equal((await roll).text, 'rolled');
+    assert.deepEqual([(await repair).text, (await roll).text], ['repaired', 'rolled']);
 });
 
 test('an urgent call goes ahead of the calls waiting; a call that does not yield is still waited for', async () => {

@@ -1,5 +1,5 @@
-// The pre-roll never waits for the planner: with both on one connection and a planner call that never answers, the next send's check
-// is still rolled at once. On a named connection the planner's call is cut off and asked again after the reply; no failure is told.
+// The pre-roll never waits for the planner, and the planner is never cut off for it: with both on one connection the next send's check
+// is rolled at once while the planner's call runs on, and its answer lands, however often the reader sends meanwhile. No failure is told.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -10,19 +10,24 @@ const DAY2 = ['~ time June 4, 1200, 08:00 am'];
 const ANSWER = '~ cast fenna | Ashford | took the ferry upriver to Ashford for the guild';
 
 for (const profile of ['', 'Quick']) {
-    test(`a planner call that never answers does not hold the pre-roll (${profile || 'the chat\'s connection'})`, async t => {
+    test(`a planner call still out holds no pre-roll and is not cut off by sends (${profile || 'the chat\'s connection'})`, async t => {
         t.mock.method(console, 'warn', () => {});
-        const asked = [];
+        const planner = [];
+        let preRolls = 0;
         let answerPlan = null;
-        let answerHung = null;
+        let aborted = false;
         const call = async (prompt, options) => {
-            const planner = !prompt.startsWith('You sort one message');
-            asked.push(planner ? 'cast' : 'pre-roll');
-            if (!planner) return 'none';
-            if (answerPlan) return answerPlan;
+            if (prompt.startsWith('You sort one message')) {
+                preRolls += 1;
+                return 'none';
+            }
+            planner.push(prompt);
             return new Promise((resolve, reject) => {
-                answerHung = resolve;
-                options?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+                answerPlan = resolve;
+                options?.signal?.addEventListener('abort', () => {
+                    aborted = true;
+                    reject(new Error('aborted'));
+                });
             });
         };
         const host = await castHost({ source: withRoads(castSource([FENNA])), model: call, hostSettings: { quickConnection: profile } });
@@ -31,18 +36,15 @@ for (const profile of ['', 'Quick']) {
             await host.send('Hello.', said('Dawn.', OPENING));
             await host.send('Sleep.', said('Morning.', DAY2));
             await new Promise(resolve => setImmediate(resolve));
-            assert.equal(asked.at(-1), 'cast', 'the planner is out');
-            const before = asked.length;
-            // The first call is still out and never answers; any planner call made from here on answers.
-            answerPlan = ANSWER;
+            assert.equal(planner.length, 1, 'the planner is out');
+            const before = preRolls;
             const started = Date.now();
-            await host.send('I try to climb the wall.', said('Up you go.'));
-            assert.ok(Date.now() - started < 5000, 'the send did not wait for the planner');
-            assert.equal(asked.slice(before).filter(kind => kind === 'pre-roll').length, 1, 'the pre-roll was asked');
-            assert.equal(host.turn.problems().some(item => item.code === 'CAST_PLAN_FAILED'), false);
-            // Named: cut off to make way, so forgotten and asked again after that reply. The chat's own cannot be stopped: it is still the one out.
-            assert.equal(asked.slice(before).filter(kind => kind === 'cast').length, profile ? 1 : 0);
-            if (!profile) answerHung(ANSWER);
+            // A reader who sends again and again before the planner answers: each send's check is rolled at once.
+            for (let n = 0; n < 5; n += 1) await host.send(`I try to climb the wall ${n}.`, said('Up you go.'));
+            assert.ok(Date.now() - started < 5000, 'no send waited for the planner');
+            assert.equal(preRolls - before, 5, 'each pre-roll was asked');
+            assert.deepEqual([aborted, planner.length], [false, 1], 'the one call runs on: not cut off, not asked again');
+            answerPlan(ANSWER);
             await settle();
             await host.send('Wait.', said('Quiet.'));
             assert.equal(people(host)['ersveil:fenna'].where, 'Ashford');

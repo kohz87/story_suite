@@ -24,8 +24,7 @@ const intIn = (value, min, max, fallback) => (Number.isFinite(value) && value > 
  * (a MODEL_CALL_ERRORS code), message }>, never rejecting. The module is `module`, else the owner of
  * `feature`, else '' (callers that name neither share one slot). `yields: true` marks a call no reply waits on:
  * its time limit counts from its turn in the queue (not while it waits), and a call the reply waits on does not
- * wait for it. On a named connection it is then cut off ({ error: ABORTED, yielded: true }: ask again later); on
- * the chat's connection, which cannot be stopped, it leaves the queue's turn and goes on.
+ * wait for it: it gives up its turn in the queue and goes on beside that call. It is never cut off for it.
  */
 export function createModelCalls({ call = stModelCall, featureOn = () => true, featureModule = () => null, timeoutMs = MODEL_CALL_TIMEOUT_MS, log = line => console.info(line), timer = globalThis, gate = null, queue = createCallQueue(), roleProfile = () => '' } = {}) {
     const inFlight = new Set();
@@ -38,7 +37,9 @@ export function createModelCalls({ call = stModelCall, featureOn = () => true, f
     };
 
     // `internal` (the host's own calls, never the sdk's): { idle: false } skips the whenIdle wait (the
-    // pre-roll asks while the reply is being prepared); { urgent: true } goes first in the queue (the reply waits).
+    // pre-roll asks while the reply is being prepared); { urgent: true } goes first in the queue (the reply waits);
+    // { givesWay: true } gives up its turn as a `yields` call does, with its time limit still counted from the ask
+    // (a helper whose caller runs its own clock from the ask).
     async function callModel(request = {}, internal = {}) {
         const started = now();
         const req = request && typeof request === 'object' ? request : {};
@@ -71,10 +72,8 @@ export function createModelCalls({ call = stModelCall, featureOn = () => true, f
         try {
             const yields = req.yields === true;
             let startClock = null;
-            let cutOff = null;
             const stop = new Promise(resolve => {
                 startClock = () => { handle ??= timer.setTimeout(() => resolve(fail(MODEL_CALL_ERRORS.TIMEOUT, fill(MODEL_CALL_TEXT.timeout, { seconds: Math.round(limit / 100) / 10 }))), limit); };
-                cutOff = () => resolve({ ...fail(MODEL_CALL_ERRORS.ABORTED, MODEL_CALL_TEXT.aborted), yielded: true });
                 if (!yields) startClock();
                 if (signal && typeof signal.addEventListener === 'function') {
                     onAbort = () => resolve(fail(MODEL_CALL_ERRORS.ABORTED, MODEL_CALL_TEXT.aborted));
@@ -93,7 +92,7 @@ export function createModelCalls({ call = stModelCall, featureOn = () => true, f
                     const text = await queue.run(profile, () => {
                         startClock();
                         return call(req.prompt, { maxTokens, profile, system: typeof req.system === 'string' ? req.system : '', signal: inner.signal });
-                    }, { signal: inner.signal, urgent: internal?.urgent === true, onGiveWay: yields ? (profile ? cutOff : () => {}) : null });
+                    }, { signal: inner.signal, urgent: internal?.urgent === true, yields: yields || internal?.givesWay === true });
                     const out = typeof text === 'string' ? text : answerText(text);
                     return out.trim() ? { ok: true, text: out, error: null } : fail(MODEL_CALL_ERRORS.EMPTY, MODEL_CALL_TEXT.empty);
                 } catch (error) {

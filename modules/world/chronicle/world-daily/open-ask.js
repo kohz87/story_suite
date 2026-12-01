@@ -34,7 +34,7 @@ async function runBatch({ view, input, slots }) {
         calls += 1;
         const arcSlots = list.filter(slot => ws.templates.get(slot.template)?.open.arc).length;
         const arcs = arcSlots > 0;
-        const request = { role: 'quick', module: MODULE, feature: OPEN_FEATURE, system: arcs ? `${OPEN_SYSTEM}\n${ARC_SYSTEM}` : OPEN_SYSTEM, prompt: openPrompt({ blocks: list.map(slot => blocks.get(slot.key)), lore, errors }), maxTokens: arcs ? MAX_TOKENS + ARC_TOKENS * arcSlots : MAX_TOKENS, timeoutMs: CALL_MS };
+        const request = { role: 'quick', module: MODULE, feature: OPEN_FEATURE, system: arcs ? `${OPEN_SYSTEM}\n${ARC_SYSTEM}` : OPEN_SYSTEM, prompt: openPrompt({ blocks: list.map(slot => blocks.get(slot.key)), lore, errors }), maxTokens: arcs ? MAX_TOKENS + ARC_TOKENS * arcSlots : MAX_TOKENS, timeoutMs: CALL_MS, yields: true };
         const out = await view.model.callModel(request);
         return out?.ok ? { answers: readOpenAnswer(out.text) } : { error: out?.error ?? 'FAILED' };
     };

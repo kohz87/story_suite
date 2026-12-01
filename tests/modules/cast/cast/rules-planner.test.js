@@ -88,18 +88,21 @@ test('plans in flight: a plan is asked for once per key, run in turn, kept for a
     assert.equal(planState(plans, 'never'), 'none');
 });
 
-test('the plans run one call at a time, and a call that made way for the reply is forgotten', async () => {
+test('the plans run one call at a time, and a plan still pending is not forgotten', async () => {
     const plans = createPlans();
     const order = [];
     let open = null;
     plans.start('first', () => new Promise(resolve => { order.push('first'); open = resolve; }));
-    plans.start('second', async () => { order.push('second'); return { dropped: true }; });
+    plans.start('second', async () => { order.push('second'); return { ok: true }; });
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(order, ['first'], 'the second waits for the first');
+    assert.equal(plans.drop('first'), false);
+    assert.equal(plans.drop('second'), false, 'waiting its turn: pending too');
     open({ ok: true });
     await plans.idle();
     assert.deepEqual(order, ['first', 'second']);
-    assert.equal(planState(plans, 'second'), 'none', 'as if never asked');
+    assert.equal(plans.drop('second'), true, 'a finished one can be replaced');
+    assert.equal(planState(plans, 'second'), 'none');
 });
 
 test('the state\'s validator: a person, a note, the slots and nothing else', () => {

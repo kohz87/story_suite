@@ -25,6 +25,6 @@ export function renderConnections(state) {
   return [
     h('div', { class: 'conn' }, connections.map(c => card(c, tested.has(c.id), failed.get(c.id), test, pick))),
     h('div', { class: 'scope' }, h('span', 'Who goes first'),
-      h('small', 'Calls the reply waits on (the check roll before the reply, fight set-up) go ahead of planner work on the same connection; cast moves run in the background and never hold them, and arc plans never start while a reply is being sent. Otherwise one call at a time per connection holds.')),
+      h('small', 'Calls the reply waits on (the check roll before the reply, fight set-up) go ahead of other calls on the same connection and never queue behind background ones (cast moves, plans, judges), which run on beside them. Arc plans never start while a reply is being sent. Otherwise one call at a time per connection holds.')),
   ];
 }
