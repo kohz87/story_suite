@@ -7,12 +7,12 @@
 .dsheet .dframe{position:relative;flex:none;height:360px;overflow:hidden;background:linear-gradient(160deg,#4a3f33,#24201c)}
 .dsheet .dpic{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .dsheet .dpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-.dsheet .dinit{position:absolute;inset:0;display:grid;place-items:center;font:700 96px Cormorant Garamond,Georgia,serif;color:rgba(255,240,220,.3)}
+.dsheet .dinit{position:absolute;inset:0;display:grid;place-items:center;font:700 96px "Cormorant Garamond",Garamond,"Times New Roman",serif;color:rgba(255,240,220,.3)}
 .dsheet .dcol-port.dead .dpic img{filter:grayscale(1) brightness(.75)}
 .dsheet .dzoom{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(10,10,20,.45);color:#fff;font-size:16px}
 /* the name, role and chips over the portrait: always light words on a dark fade, in both schemes */
 .dsheet .dwho{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 14px;background:linear-gradient(transparent,rgba(12,12,14,.92));pointer-events:none}
-.dsheet .dname{font:700 44px/1 Cormorant Garamond,Georgia,serif;color:#fff;overflow-wrap:anywhere}
+.dsheet .dname{font:700 44px/1 "Cormorant Garamond",Garamond,"Times New Roman",serif;color:#fff;overflow-wrap:anywhere}
 .dsheet .drole{margin:4px 0 8px;font:400 13px var(--su-font);color:#d4d1c9}
 .dsheet .drole::first-letter{text-transform:uppercase}
 .dsheet .gflag{color:#ffc266;font-weight:800}

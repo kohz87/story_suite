@@ -11,11 +11,11 @@
 .dlib .hd .lhd{flex:1;width:auto;min-width:0}
 .su-root .dov .dlib .lsearch{flex:0 1 280px;min-width:0;min-height:44px;margin:0;padding:0 10px;border-radius:9px;border:1px solid var(--ds-line);background:transparent;font:600 13px var(--su-font);color:var(--ds-ink)}
 .dlib .lr{display:flex;gap:8px;align-items:stretch;padding-bottom:12px;min-width:0}
-.dlib .lst{width:44px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--ds-line);border-radius:10px;background:none;font:800 16px/1 var(--su-font);color:var(--ds-ink);cursor:pointer}
+.dlib .lst{width:44px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--ds-line);border-radius:10px;background:none;font:600 16px/1 var(--su-font);color:var(--ds-ink);cursor:pointer}
 .dlib .lst:disabled{opacity:.4;cursor:default}
 .dlib .lrow{flex:1;min-width:0;display:flex;gap:8px;padding:2px;overflow-x:auto;scrollbar-width:none}.dlib .lrow::-webkit-scrollbar{display:none}
 .dlib .lp{position:relative;flex:0 0 108px;height:140px;padding:0;overflow:hidden;border:1px solid var(--ds-line);border-radius:10px;background:linear-gradient(160deg,#3a3226,#1e1c1a);cursor:pointer;text-align:left}
-.dlib .lp .pf{position:absolute;inset:0;display:grid;place-items:center;background:center 18%/cover;font:700 48px Cormorant Garamond,Georgia,serif;color:rgba(255,240,220,.3);padding-bottom:26px}
+.dlib .lp .pf{position:absolute;inset:0;display:grid;place-items:center;background:center 18%/cover;font:700 48px "Cormorant Garamond",Garamond,"Times New Roman",serif;color:rgba(255,240,220,.3);padding-bottom:26px}
 .dlib .lp.on{border-color:#a897ff;box-shadow:0 0 0 1px #a897ff}
 .dlib .lp.dead .pf{filter:grayscale(1) brightness(.75)}
 .dlib .lo{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;padding:20px 8px 6px;background:linear-gradient(transparent,rgba(8,8,16,.9));color:#fff}

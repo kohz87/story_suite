@@ -22,7 +22,10 @@ const ALLOWED_FILLS = Object.freeze([
   ['shell.css', '.su-dim', 'outside the suite root (its sibling in .su-layer), so the look\'s tokens do not reach it; the root covers it once open'],
   ['shell.css', '.su-back::after', 'shading of the sky picture (the backdrop), not a glass surface'],
   ['shell.css', '.su-root[data-scheme="light"] .su-back::after', 'shading of the sky picture (the backdrop), not a glass surface'],
-  ['dossier.css', '.bigring .prof', 'the Profile label on the portrait photo: a solid pill for legibility over a picture'],
+  ['dossier-sheet.css', '.dsheet .dzoom', 'the full-size mark over the dossier portrait: shading over a picture'],
+  ['dossier-sheet.css', '.dsheet .dwho', 'the dark fade under the name on the dossier portrait: shading over a picture'],
+  ['dossier-sheet.css', '.dsheet .chip', 'the chips over the dossier portrait: solid pills for legibility over a picture'],
+  ['dossier-map.css', '.dlib .lo', 'the dark fade under the name on a library portrait card: shading over a picture'],
   ['dossier-map.css', '.rring .prof', 'the Profile label on the Map tab\'s portrait photo: a solid pill for legibility over a picture'],
 ]);
 

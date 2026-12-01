@@ -264,7 +264,7 @@ export function createNpcQueries({
             const cast = sliceOf(state).cast;
             return isObject(cast) ? JSON.parse(JSON.stringify(cast)) : {};
         },
-        /** npc.next({ name }) → the NPC's ladder from here ({ rank, next, risk, text }), or null. With `id`, as npc.meters: that person's own entry. */
+        /** npc.next({ name }) → the NPC's ladder from here ({ rank, step, next, risk, text }), or null. With `id`, as npc.meters: that person's own entry. */
         'npc.next'(state, args = {}) {
             const { npcs } = sliceOf(state);
             const owners = ownersIn(state);

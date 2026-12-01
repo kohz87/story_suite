@@ -14,7 +14,7 @@ const statusOf = p => (p.life !== 'alive' ? ['gone', p.life === 'presumed' ? 'Pr
 export function dossierLibrary(people = [], { currentId = null, open = false, query = '', onToggle, onQuery, onStep, onPick } = {}) {
   const lone = stepPerson(people, people, currentId, 1) === null;
   const head = h('button', { type: 'button', class: 'lhd', 'aria-expanded': String(open), dataset: { act: 'library' }, onClick: () => onToggle?.() },
-    h('span', { class: 'lt' }, h('span', { class: 'lcap' }, 'Dossier library'), ' · ', h('span', { class: 'ln' }, String(people.length)), h('span', { class: 'lw' }, people.length === 1 ? ' person' : ' people'), open ? ' ▼' : ' ▲'),
+    h('span', { class: 'lt' }, h('span', { class: 'lcap' }, 'Dossier library'), ' · ', h('span', { class: 'ln' }, String(people.length)), h('span', { class: 'lw' }, people.length === 1 ? ' person' : ' people'), open ? null : ' ▲'),
     open ? null : h('span', { class: 'faces', 'aria-hidden': 'true' }, people.slice(0, FACES).map(p => portraitDisc(p, 'face'))));
   const onKeydown = (event) => {
     const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
