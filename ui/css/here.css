@@ -1,0 +1,38 @@
+/* Styles for the Here tab: portrait cards in a snap carousel (about two and a half on a phone), condition tags over a strong fade, the violet edge for people travelling with you, the just-arrived tag, desktop arrows and no scroll bar. Tokens only, plus fixed tints for the tags and the fade. */
+.here-tab{display:flex;flex-direction:column;min-width:0}
+.here-fine{font:400 12px/1.5 var(--su-font);color:var(--su-muted);margin:0}
+.here-carousel{position:relative;min-width:0}
+.here-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:4px}
+.here-track::-webkit-scrollbar{display:none}
+.here-slot{flex:0 0 40%;scroll-snap-align:start;min-width:0}
+.here-card{position:relative;display:flex;flex-direction:column;gap:6px;border-radius:16px;cursor:pointer;outline:none}
+.here-card:focus-visible{box-shadow:0 0 0 2px var(--su-accent,#7c5cff)}
+.here-ph{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--su-panel2)}
+.here-card.travel .here-ph{box-shadow:inset 0 0 0 3px #7c5cff,0 0 0 1px #7c5cff}
+.here-pic{position:absolute;inset:0;background:var(--su-panel2) center/cover no-repeat;font:800 40px var(--su-font);color:var(--su-muted);display:flex;align-items:center;justify-content:center}
+.here-new{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:10px;font:800 11px var(--su-font);background:#7c5cff;color:#fff}
+.here-ov{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;background:linear-gradient(to top,rgba(8,9,14,.92) 0%,rgba(8,9,14,.7) 55%,rgba(8,9,14,0) 100%);color:#fff;display:flex;flex-direction:column;gap:4px}
+.here-ov b{font:800 15px/1.2 var(--su-font);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.here-tags{display:flex;flex-wrap:wrap;gap:4px}
+.here-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:9px;font:700 11px var(--su-font);color:#fff;background:#6b7280;border:0}
+.here-tag.tone-red{background:#c8463f}
+.here-tag.tone-amber{background:#c9861c}
+.here-tag.tone-blue{background:#3b74c9}
+.here-tag.tone-grey{background:#6b7280}
+button.here-tag{cursor:pointer}
+.here-thought{font:italic 400 13px/1.35 var(--su-font);color:var(--su-soft);padding:0 2px}
+.here-arr{display:none;position:absolute;top:40%;z-index:2;width:34px;height:34px;border-radius:17px;border:0;background:rgba(8,9,14,.6);color:#fff;font:800 20px var(--su-font);cursor:pointer}
+.here-arr.l{left:-6px}
+.here-arr.r{right:-6px}
+.here-dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.here-dots span{width:6px;height:6px;border-radius:3px;background:var(--su-muted);opacity:.4}
+.here-dots span.on{opacity:1;background:var(--su-text)}
+.here-faces{display:flex;gap:4px}
+.here-face{width:30px;height:30px;padding:0;border-radius:15px;border:0;overflow:hidden;cursor:pointer;background:var(--su-panel2)}
+.here-fp{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:center/cover no-repeat;font:800 12px var(--su-font);color:var(--su-muted)}
+@media (min-width:700px){
+  .here-slot{flex-basis:200px}
+  .here-carousel:hover .here-arr{display:block}
+  .here-arr{display:block;opacity:.85}
+  .here-dots{display:none}
+}

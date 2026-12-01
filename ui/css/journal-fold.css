@@ -1,0 +1,16 @@
+/* Styles for the Journal's folding blocks (Quests, Leads, News, Done): a boxed details with its title and count, the body's own header hidden under the summary, and News rows. Tokens only. */
+.journal-sections{display:flex;flex-direction:column;gap:10px;min-width:0}
+.jnl-fold{border:1px solid var(--su-border,rgba(128,128,128,.25));border-radius:14px;background:var(--su-panel2);overflow:hidden}
+.jnl-fold>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font:800 15px var(--su-font);color:var(--su-text)}
+.jnl-fold>summary::-webkit-details-marker{display:none}
+.jnl-fold>summary::before{content:'▼';font-size:11px;color:var(--su-muted);transition:transform .15s}
+.jnl-fold:not([open])>summary::before{content:'▶'}
+.jnl-fold-title{flex:1}
+.jnl-fold-count{font:700 12px var(--su-font);color:var(--su-muted)}
+.jnl-fold-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px}
+.jnl-fold-body .ch{display:none}
+.jnl-news{display:flex;flex-direction:column}
+.jnl-nrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--su-border,rgba(128,128,128,.2));font:400 13.5px/1.35 var(--su-font);color:var(--su-soft)}
+.jnl-ntitle{flex:1;min-width:0}
+.jnl-nwhen{font:700 12px var(--su-font);color:var(--su-muted);white-space:nowrap}
+.journal-sections .fine{font:400 12px/1.5 var(--su-font);color:var(--su-muted);margin:0}

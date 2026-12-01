@@ -1,0 +1,29 @@
+/* Styles for the World tab body: the full-width map frame with zoom buttons and the you-are-here label, the Route box (From | time | To, travel chips, centred via line), Here and now lines without highlights, and the Nearby rows. Tokens only. */
+.world-view{display:flex;flex-direction:column;gap:12px;min-width:0}
+.world-map{position:relative;width:100%;border-radius:16px;overflow:hidden;background:var(--su-panel2)}
+.world-map-body{position:relative;width:100%;min-height:260px}
+.world-map-body>svg{display:block;width:100%;height:auto}
+.world-map-empty{padding:24px;font:400 13px var(--su-font);color:var(--su-muted)}
+.world-zoom{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px}
+.world-zoom button{width:36px;height:36px;border-radius:10px;border:0;background:rgba(20,22,30,.72);color:#fff;font:800 18px var(--su-font);cursor:pointer}
+.world-you{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:12px;background:rgba(20,22,30,.78);color:#fff;font:800 12px var(--su-font)}
+.world-route .world-rt{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.world-end{display:flex;flex-direction:column;gap:2px;min-width:0}
+.world-end small{font:800 11px var(--su-font);letter-spacing:.1em;text-transform:uppercase;color:var(--su-muted)}
+.world-end b,.world-place{font:800 15px var(--su-font);color:var(--su-text);background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.world-mid{display:flex;flex-direction:column;align-items:center;font:700 13px var(--su-font);color:var(--su-soft)}
+.world-mid span{font-size:18px;color:var(--su-muted)}
+.world-travel{margin-top:8px}
+.world-via{margin:6px 0 0;text-align:center;font:400 13px var(--su-font);color:var(--su-muted)}
+.world-lines{display:flex;flex-direction:column;gap:8px}
+.world-line{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--su-border,rgba(128,128,128,.2))}
+.world-line b{font:800 13px var(--su-font);color:var(--su-text)}
+.world-line span{font:400 13px/1.4 var(--su-font);color:var(--su-soft)}
+.world-near{display:flex;flex-direction:column}
+.world-nr{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border:0;border-bottom:1px solid var(--su-border,rgba(128,128,128,.2));background:none;color:var(--su-text);font:700 14px var(--su-font);text-align:left;cursor:pointer}
+.world-nr small{font:400 12px var(--su-font);color:var(--su-muted)}
+.world-view .ch{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.world-view .ch h3{margin:0;font:700 17px var(--su-font);color:var(--su-text);flex:1}
+@media (min-width:900px){
+  .world-map-body{min-height:420px}
+}
