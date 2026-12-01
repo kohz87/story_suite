@@ -39,20 +39,18 @@ function resolveTheme(theme, doc) {
   return { tokens: GLASS_DARK, scheme: 'dark' };
 }
 
-// The tab strip's flags: the port's light `flags` view (no scene gather, no cast); a port without one (or whose view failed) is read the old way, from the card, fight and scene views.
+// The tab strip's flags: the port's light `flags` view (no scene gather, no cast); a port without one (or whose view failed) is read the old way, from the scene view.
 function readFlags(port, override) {
   const light = port.view('flags');
   const scene = light ? null : port.view('scene');
   return {
-    rpg: override?.rpg ?? (light ? light.rpg !== false : port.view('card')?.rpg !== false),
-    fightOpen: override?.fightOpen ?? (light ? Boolean(light.fightOpen) : Boolean(port.view('fight'))),
     sceneOpen: override?.sceneOpen ?? (light ? Boolean(light.sceneOpen) : Boolean(scene)),
     sceneTitle: override?.sceneTitle ?? (light ? light.sceneTitle ?? '' : scene?.title ?? ''),
   };
 }
 
 /**
- * Mounts the suite. Options: `port` (required), `doc`, `host`, `flags` ({ rpg, fightOpen } overrides),
+ * Mounts the suite. Options: `port` (required), `doc`, `host`, `flags` ({ sceneOpen, sceneTitle } overrides),
  * `theme` ('dark' | 'light' | 'follow'), `tabs` (id → (view, ctx) => node), `card` ((view, ctx) => node),
  * `schedule` (frame scheduler for tests), `initial` (first tab),
  * `storage` (a localStorage-like store: device preferences survive a reload), `look` (() → the host settings: Settings › Look's Panel style, Glass strength, Font and Text size decide the theme in place of `theme`, read again
@@ -60,7 +58,7 @@ function readFlags(port, override) {
  */
 export function mountSuite(options = {}) {
   const { port, doc = globalThis.document, host = doc?.body, flags: override = null, theme = 'dark' } = options;
-  const { tabs = {}, card = null, schedule, initial = 'party', look = null } = options;
+  const { tabs = {}, card = null, schedule, initial = 'bag', look = null } = options;
   const verdict = checkPort(port);
   if (!verdict.ok) throw new TypeError(`mountSuite needs a working port: ${verdict.errors.join('; ')}`);
 
@@ -170,7 +168,7 @@ export function mountSuite(options = {}) {
     redraw.flush();
   }
 
-  // Port events mark the flags dirty with every section: they are read once a frame, before the card and the tab, so a fight's tab is there in the frame that draws it.
+  // Port events mark the flags dirty with every section: they are read once a frame, before the card and the tab, so an activity's tab is there in the frame that draws it.
   redraw.register('flags', { tab: 'always', whileClosed: true, first: true, read: () => readFlags(port, override), draw: next => applyFlags(next) });
   redraw.register('card', {
     tab: 'always',
@@ -219,7 +217,7 @@ export function mountSuite(options = {}) {
     tabHost,
     backStack,
     redraw,
-    // Opening on a tab the strip does not list reads the flags first (a fight that just began has its tab); opening on a tab closes a person's page left open over the tabs.
+    // Opening on a tab the strip does not list reads the flags first (an activity that just began has its tab); opening on a tab closes a person's page left open over the tabs.
     open(tab) {
       if (destroyed) return false;
       if (tab === 'now') { refreshFlags(); tab = tabHost.tabs()[0]; }   // (the Now tab is gone: callers that still ask for it get the first tab listed: Party, or Bag with the RPG off)

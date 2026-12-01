@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createHost, hostAvailable } from '../../testkit/index.js';
 import { LEGACY_PATHS, MACRO_MAX, MACRO_NAME, macroText, registerSbMacro } from '../../core/runtime/sb-macro.js';
 import { defuseMacros } from '../../core/turn.js';
-import { character, sheetDomain } from '../modules/rpg/helpers.js';
+import { sheetDomain } from './helpers/sheet-domain.js';
 
 const available = await hostAvailable();
 const skip = available.ok ? false : available.reason;
@@ -27,12 +27,12 @@ function fakeEngine({ experimental = true, taken = false } = {}) {
     return ctx;
 }
 
-// A host with no core module whose data-module domain holds a Character 'Ren' (RPG blocks) and a plain block `tracker`.
+// A host with no core module whose data-module domain holds a plain block `tracker`.
 const block = (fields, state = {}) => ({
     id: 'story-block', name: 'Test', version: '0.0.1',
     features: [{ id: 'story-block.rpg', label: 'RPG', describe: 'Test.', default: false }],
     domains: { dataModules: { initial: () => {
-        const domain = sheetDomain({ tracker: { fields }, ren: { role: 'character', fields: character('Ren', { level: 3 }) } });
+        const domain = sheetDomain({ tracker: { fields } });
         domain.pins.h0.definition.state = state;
         domain.pins.h0.definition.show = { tab: true, card: false };
         delete domain.pins.h0.definition.role;

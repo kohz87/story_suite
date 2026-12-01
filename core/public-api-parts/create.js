@@ -16,10 +16,10 @@ const frozenCopy = value => (value === undefined ? undefined : deepFreeze(struct
 /**
  * createPublicApi(deps) → the frozen `StoryBlock.api`.
  * deps: { version, hostReady (a promise: the host is up), state() (the head state), before(index) (the state before reply `index`), ask(state, name, args),
- * rpgOn(), persona(), events (the internal createEvents), chatId(), saved() (a promise: what the store holds is written; never rejects), log? }.
+ * persona(), events (the internal createEvents), chatId(), saved() (a promise: what the store holds is written; never rejects), log? }.
  */
-export function createPublicApi({ version, hostReady = Promise.resolve(), state, before = () => null, ask, rpgOn, persona, events, chatId = () => '', saved = async () => {}, log = console.warn, publicPaths = null, latestIndex = () => 0 }) {
-    const readers = createReaders({ ask, rpgOn, persona });
+export function createPublicApi({ version, hostReady = Promise.resolve(), state, before = () => null, ask, persona, events, chatId = () => '', saved = async () => {}, log = console.warn, publicPaths = null, latestIndex = () => 0 }) {
+    const readers = createReaders({ ask });
     // Paths from modules (public-paths.js): read through the same guards as our own; their snapshot (`moduleSnap`) is what the last announcement saw.
     const fromModules = {
         get: path => (publicPaths && publicPaths.owns(path) ? publicPaths.get(path) : undefined),

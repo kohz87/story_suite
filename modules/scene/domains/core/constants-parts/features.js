@@ -30,5 +30,4 @@ export const CORE_FEATURES = Object.freeze([
     Object.freeze({ id: CORE_FEATURE.you, label: STRINGS.features.you, describe: STRINGS.features.youDescribe, default: true, presets: LEAN_OFF }),
     // The mounts: on; the grammar line and the narrator's line are there only while it is on.
     Object.freeze({ id: CORE_FEATURE.mounts, label: STRINGS.features.mounts, describe: STRINGS.features.mountsDescribe, default: true, presets: LEAN_OFF }),
-    Object.freeze({ id: CORE_FEATURE.leanRpg, label: STRINGS.features.leanRpg, describe: STRINGS.features.leanRpgDescribe, default: false, presets: OUT_OF_PRESETS }),
 ]);

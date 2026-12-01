@@ -6,14 +6,12 @@
 // Every value comes from the CURRENT head state through readers and queries that already exist (no state of its
 // own): scene.* (the scene's `scene.place`, `scene.weather`, `scene.present` queries; the clock from Story
 // Director's `director.time` when it answers), money (`inventory.wallet`, `inventory.currency`), items
-// (`inventory.items`, the party's), party (the RPG's Character blocks, read.js, only while the RPG is on) and
+// (`inventory.items`) and
 // blocks (the pinned data-module blocks). Each value is a frozen plain copy.
 //
 // Hidden values are never returned, a hidden path reads as `undefined`:
-//   * a data-module field the pack marks `prompt: false` (hidden from the story): in `blocks.*` and in `party.*`
-//     (a hidden level, xp, bar or stat is left out of the member; a hidden Who is the block's name);
-//   * a block shown nowhere (`show: { tab: false, card: false }`) and not an RPG role block: no `blocks.*` path;
-//   * RPG role blocks while the RPG is off (off means fully off): no `party`, no `blocks.<role block>`.
+//   * a data-module field the pack marks `prompt: false` (hidden from the story): in `blocks.*`;
+//   * a block shown nowhere (`show: { tab: false, card: false }`): no `blocks.*` path.
 //   Items, money and the scene have no hidden marks.
 //
 // Events (`story:changed`, `story:reply`, `story:rebuilt`, `story:chat`) are built on the internal `turn` and

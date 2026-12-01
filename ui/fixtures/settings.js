@@ -29,7 +29,7 @@ function worldRowsOf(rows, on) {
   return rows.filter(r => r.key !== 'world.eventsOff').map(r => (r.key === 'world.worldEvents' ? { ...r, value: true } : r)).concat(sample.filter(r => !rows.some(w => w.key === r.key)));
 }
 
-function buildSections(worldEvents = false, rpg = true) {
+function buildSections(worldEvents = false) {
   const R = (...args) => row(...args);
   // The real selectors' rows (settings-real.js), then the mock-only ones (settings-rows.js).
   const rows = id => [...(REAL_ROWS[id] ?? []).map(r => structuredClone(r)), ...(MOCK_ONLY[id] ? MOCK_ONLY[id](R) : [])];
@@ -37,7 +37,7 @@ function buildSections(worldEvents = false, rpg = true) {
     sec('start', 'Play', 'Start', 'How much the suite tracks, and the modules with their features.', [], 'start'),
     sec('look', 'Play', 'Look', 'Skin and text.', rows('look')),
     sec('people', 'Rules', 'People', 'Feelings and their pacing, stages, who gets a dossier, Refresh, portraits and the map.', rows('people')),
-    ...(rpg ? [sec('rpg', 'Rules', 'Text RPG', 'Combat Rules v1, progression and fights. The checks’ numbers are in Director.', rows('rpg'))] : []), // the page only while the RPG is on
+    sec('bag', 'Rules', 'Bag and gear', 'The load you carry and what happens past it.', rows('bag')),
     sec('world', 'Rules', 'World and time', 'One calendar, one weather, the map and time rules.', worldRowsOf(rows('world'), worldEvents)),
     sec('director', 'Rules', 'Director', 'Checks, spoilers, the pulse, one planner for arcs and the cast, names.', rows('director')),
     sec('money', 'Rules', 'Money', 'Coins and prices.', rows('money')),
@@ -50,10 +50,10 @@ function buildSections(worldEvents = false, rpg = true) {
   ];
 }
 
-function buildModuleSet(rpg) {
+function buildModuleSet() {
   const set = {};
   for (const m of MODULE_DEFS) {
-    set[m.id] = { on: m.id === 'rpg' ? rpg : true, subs: Object.fromEntries(m.subs.map(x => [x.key, x.on])) };
+    set[m.id] = { on: true, subs: Object.fromEntries(m.subs.map(x => [x.key, x.on])) };
   }
   return set;
 }
@@ -65,14 +65,13 @@ const CONNECTIONS = [
 ];
 
 export function buildSettings(opts = {}) {
-  const rpg = opts.rpg !== false;
   return {
     subtitle: 'this chat: Ersveil · Astra',
-    sections: buildSections(opts.worldEvents === true, rpg),
+    sections: buildSections(opts.worldEvents === true),
     modules: {
       scope: 'chat',
-      chat: buildModuleSet(rpg),
-      newChats: buildModuleSet(true),
+      chat: buildModuleSet(),
+      newChats: buildModuleSet(),
       preset: 'full',
       defs: MODULE_DEFS.map(m => ({ ...m, subs: m.subs.map(x => ({ ...x })) })),
       presets: PRESETS.map(p => ({ ...p })),

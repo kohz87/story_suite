@@ -5,7 +5,7 @@
 // `base` slot { at, since, routine, by: "event:<id>" }, `since` = now, and clears `coming` and `known` (E1); a release clears a base
 // it set; an unmet death sets `alive` false. People are matched by their pack id (`eid`); a cast key is `<pack>:<id>` (E10).
 
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { MAX_DOING, MAX_PLACE, cutPoints, cutWords } from '../../../cast/cast/domain.js';
 
 const low = text => String(text ?? '').trim().toLowerCase();

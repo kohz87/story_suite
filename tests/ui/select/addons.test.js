@@ -47,7 +47,7 @@ describe('Add-ons in the live settings view-model', () => {
   const vm = selectSettings({ host: {}, schema: {}, defaults: {}, features: [], modules: MODULES });
 
   it('sits after Connections and calls in the view-model (Director rows, split over the pages, after World and time) and matches the contract shape', () => {
-    assert.deepEqual(vm.sections.map(s => s.id), ['start', 'look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'addons', 'prompts', 'budgets', 'help']);
+    assert.deepEqual(vm.sections.map(s => s.id), ['start', 'look', 'people', 'bag', 'world', 'director', 'money', 'extras', 'models', 'addons', 'prompts', 'budgets', 'help']);
     assert.deepEqual(checkShape(vm, SETTINGS_SHAPE), []);
   });
 

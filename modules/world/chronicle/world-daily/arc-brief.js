@@ -9,7 +9,7 @@ import { ownersOf } from '../../../people/meters/npc-meters-parts/owners.js';
 import { setup } from '../queries-parts/env.js';
 import { toolsQuery } from '../queries-parts/shared-ask.js';
 import { scenePlaceOf } from '../pick.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { WORLD_EVENTS_FEATURE } from '../conditions/feature.js';
 import { readDefs } from '../../daily/defs.js';
 import { buildGeo, resolveRef } from '../../daily/geo.js';

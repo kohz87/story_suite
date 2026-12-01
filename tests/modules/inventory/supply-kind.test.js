@@ -14,14 +14,14 @@ const RATIONS = '+ item Trail Rations | qty: 6 | kind: supply | note: 6 days of 
 
 async function start(t, gear = false) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ settings: gear ? { features: { 'story-block.rpg': true } } : {} });
+    const host = await createHost();
     t.after(() => host.close());
     await host.send('Hello.', 'The road.');
     return host;
 }
 const defNamed = (host, name) => Object.values(host.head().domains.inventory.defs).find(def => def.name === name);
 const stackNamed = (host, name) => host.sdk.query('inventory.items').find(item => item.name === name);
-const bagOf = host => buildSelectors(() => null, null).bag((type, args) => host.sdk.query(type, args));
+const bagOf = host => buildSelectors(() => null, null).bag((type, args) => { try { return host.sdk.query(type, args); } catch { return null; } });
 const sentTail = host => host.st.promptLog.filter(entry => entry.key === TAIL_KEY && entry.value).at(-1)?.value ?? '';
 
 for (const gear of [false, true]) {
@@ -65,7 +65,7 @@ for (const gear of [false, true]) {
 
         const key = bag.items.find(item => item.name === 'Brass Key');
         const select = itemEditForm(key, { rpg: gear }).querySelector('[data-field="kind"]');
-        assert.deepEqual(select.querySelectorAll('option').map(option => option.textContent), ['Goods', 'Supplies']);
+        assert.deepEqual(select.querySelectorAll('option').map(option => option.textContent), gear ? ['Goods', 'Supplies', 'Gear'] : ['Goods', 'Supplies']);
         const values = { name: key.name, qty: '1', note: key.note };
         assert.equal(itemPatch(key, { ...values, kind: 'goods' }), null, 'unchanged');
         const patch = itemPatch(key, { ...values, kind: 'supply' });
@@ -120,7 +120,7 @@ test('the reader\'s + Add takes Supplies; equipment has no Kind in Edit and cann
     await host.send('Arm.', reply('Armed.', ['+ item Iron Sword']));
     const sword = bagOf(host).items.find(item => item.name === 'Iron Sword');
     assert.equal(sword.kind, 'gear');
-    assert.equal(itemEditForm(sword, { rpg: true }).querySelector('[data-field="kind"]'), null);
+    assert.deepEqual(itemEditForm(sword, { rpg: true }).querySelector('[data-field="kind"]').querySelectorAll('option').map(option => option.textContent), ['Gear', 'Goods'], 'a story piece may be corrected to goods, never to a supply');
     const refused = await host.sdk.command('inventory.edit', { stack: sword.stack, kind: 'supply' });
     assert.equal(refused.ok, false);
     assert.equal(defNamed(host, 'Iron Sword').kind, 'equipment');

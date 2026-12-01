@@ -10,7 +10,7 @@ const row = (key, group, label) => ({ key, group, label, type: 'sw', value: true
 
 test('the category list has the thirteen categories in order, each with a name and a line', () => {
   assert.deepEqual(SETTINGS_CATEGORIES.map(c => c.name), [
-    'Prompts and card', 'What the suite tracks', 'People', 'Cast and names', 'World and time', 'Text RPG', 'Money',
+    'Prompts and card', 'What the suite tracks', 'People', 'Cast and names', 'World and time', 'Bag and gear', 'Money',
     'Chat extras', 'Connections and calls', 'Budgets', 'Look', 'Add-ons', 'Help',
   ]);
   assert.ok(SETTINGS_CATEGORIES.every(c => c.desc));

@@ -83,10 +83,9 @@ test('pulse: only the last 6 results are kept; a result for the same reply (a re
     assert.equal(part.domains.director.validate({ ...state.domains.director, pulse: null }).length, 0);
 });
 
-test('pulse: skipped (and the reason recorded) in a fight, in a quiet scene, with no clock, after a rest and after a 6-hour jump; mode off does nothing', () => {
+test('pulse: skipped (and the reason recorded) in a quiet scene, with no clock, after a rest and after a 6-hour jump; mode off does nothing', () => {
     const state = clocked();
     const reason = result => resultsOf(result.state.domains.director).at(-1).skipped;
-    assert.equal(reason(pulseAt(state, 3, { queries: { 'combat.session': () => ({ status: 'active' }) } })), 'fight');
     const quiet = runCommand(state, quietCommand, { on: true }).state;
     assert.equal(reason(pulseAt(quiet, 3)), 'quiet');
     assert.equal(runCommand(state, quietCommand, { on: 'yes' }).code, 'INVALID');

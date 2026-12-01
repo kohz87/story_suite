@@ -284,7 +284,7 @@ export function createCastHooks({ plans }) {
         // 3. Paths cross.
         if (at !== null) {
             // A Foes slot that has not moved over the last replies (the pulse's records) is a leftover, not a fight (the pulse's own rule).
-            const leanOn = (typeof view?.feature !== 'function' || view.feature('story-block.rpg') !== false) && !foesLeftover(view?.state, pulseResults(view?.state, at));
+            const leanOn = !foesLeftover(view?.state, pulseResults(view?.state, at));
             const fight = fightOn(frame.query, view?.state, { leanOn });
             const sought = soughtFor(view, print, normalizeType(info?.type), at);
             // A goal pulls only with a real link and only from within reach; from far it is a journey (landing after the real trip), not an arrival.

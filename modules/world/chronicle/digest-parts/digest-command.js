@@ -2,7 +2,7 @@
 
 import { DIGEST, FOLLOW_MAX, capDays, dayOf, daysOf, digestSettings, entriesByDay, factsOf, makeDigest, notedOf, orderedDays, rangeDays, writtenOf } from '../days.js';
 import { calendarFrom } from '../queries.js';
-import { toSlot } from '../../../rpg/slot.js';
+import { toSlot } from '../../../../core/slot.js';
 import { ask, digestOn, isInt, minutesFrom } from './shared-ask.js';
 import { daysToWrite, needsDigest } from './write-days.js';
 

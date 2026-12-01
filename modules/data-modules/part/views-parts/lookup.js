@@ -24,8 +24,7 @@ export function moduleView(state, { module } = {}) {
     return { characters: subjectsOf(state, module).map(id => ({ id, name: actors[id]?.name ?? id, ...copy(instanceOf(state, module, id)?.fields ?? {}) })) };
 }
 
-// `noTab`: block roles whose block gets no tab of its own (the RPG's Party tab draws them while its feature is on).
-export function pinnedPresentation(state, kind = 'screens', noTab = []) {
+export function pinnedPresentation(state, kind = 'screens') {
     return Object.keys(state?.domains?.dataModules?.active ?? {}).flatMap(id => {
         const definition = activeDefinition(state, id);
         const screens = (definition?.[kind] ?? []).map(entry => {
@@ -37,7 +36,7 @@ export function pinnedPresentation(state, kind = 'screens', noTab = []) {
             if (!screens.some(screen => screen.id === layoutId)) screens.push({ id: layoutId, title, ...(icon ? { icon } : {}), mounts: ['tab'], layout: editableLayout(copy(layout), definition), pack: `dm:${id}` });
         }
         if (kind === 'screens') {
-            const block = noTab.includes(definition?.role) ? null : blockTabScreen(definition);
+            const block = blockTabScreen(definition);
             if (block) screens.push(block);
         }
         return screens;

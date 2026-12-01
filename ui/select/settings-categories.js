@@ -7,7 +7,7 @@ export const SETTINGS_CATEGORIES = [
   { id: 'people', name: 'People', desc: 'feelings, pacing, stages, dossiers, refresh, portraits' },
   { id: 'cast', name: 'Cast and names', desc: 'new faces, unmet cast, banned names, initiative' },
   { id: 'world', name: 'World and time', desc: 'calendar, weather, map, time skips, world events' },
-  { id: 'rpg', name: 'Text RPG', desc: 'combat rules, progression, fights, what you carry' },
+  { id: 'bag', name: 'Bag and gear', desc: 'carry limit, encumbrance' },
   { id: 'money', name: 'Money', desc: 'coins, money word, price scale' },
   { id: 'extras', name: 'Chat extras', desc: 'choices, your look, inner chatter' },
   { id: 'models', name: 'Connections and calls', desc: 'the three connections and the fallback call' },

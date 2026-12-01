@@ -3,7 +3,7 @@
 // such event eligible tomorrow (the optional daily pass). Never judged: set-in-motion events, a waits_for beat on a day
 // it waits or is forced, and an event a ×0 blocks that day. Pure on the view.
 
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { ledgerOf } from '../conditions/ledger.js';
 import { runDays } from '../../daily/step.js';
 import { readDefs } from '../../daily/defs.js';

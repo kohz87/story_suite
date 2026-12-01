@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRegistry } from '../../../core/registry.js';
 import { stripMarkers } from '../../../core/interaction/markers.js';
-import { stripBattleMarker } from '../../../core/turn/text.js';
 import { PROBE_KIND } from './helpers/probe-kind.js';
 
 const LEGACY = /^[ \t]*\[battle\][ \t]*(?:\r?\n|$)(?:[ \t]*\r?\n)?/gim;
@@ -12,10 +11,8 @@ const TEXTS = ['The fight.\n[battle]\n\nAfter it.', '[battle]', 'a\r\n[BATTLE]  
 test('the battle word strips exactly what the old marker regex stripped', () => {
     for (const text of TEXTS) {
         const old = /\[battle\]/i.test(text) ? text.replace(LEGACY, '') : text;
-        assert.equal(stripBattleMarker(text), old, JSON.stringify(text));
         assert.equal(stripMarkers(text, ['battle']), old);
     }
-    assert.equal(stripBattleMarker(7), 7);
 });
 
 test('several words are stripped together, none strips nothing, a word is not a pattern', () => {

@@ -56,23 +56,11 @@ export const MOMENT = Object.freeze({
     short: '2g 14s 6c',
   }),
   needs: Object.freeze({
-    fight: Object.freeze({
-      kind: 'fight',
-      title: 'Fight open at the Auvoth bridge',
-      detail: '4 foes · choose on the board or auto-fight',
-      go: 'fight',
-    }),
     overdue: Object.freeze({
       kind: 'overdue',
       title: 'Overdue: Brann’s smith bill',
       detail: 'Goldwane 12 · 1 day late',
       go: 'journal',
-    }),
-    points: Object.freeze({
-      kind: 'points',
-      title: '1 point to spend',
-      detail: 'Astra · level 14',
-      go: 'party',
     }),
   }),
   focuses: Object.freeze({

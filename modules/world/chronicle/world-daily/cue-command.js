@@ -6,7 +6,7 @@
 // from the recorded replies. An unmet person's death is mirrored into the cast store (never a dossier).
 
 import { revOf } from '../domain-parts/lookup.js';
-import { slotValue, toSlot } from '../../../rpg/slot.js';
+import { slotValue, toSlot } from '../../../../core/slot.js';
 import { worldEventsOn } from '../capture/world-parts/switch.js';
 import { WORLD_EVENTS_FEATURE } from '../conditions/feature.js';
 import { settleCues } from '../../daily/cues.js';

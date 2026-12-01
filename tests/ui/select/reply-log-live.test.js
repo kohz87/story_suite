@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
 import { checksModule } from '../../../modules/checks/module.js';
-import { COMBAT_V1_TEMPLATES } from '../../../modules/rpg/templates-combat.js';
 import { CORE_FEATURE } from '../../../core/features.js';
 import { makeReader } from '../../../ui/port/sb-port.js';
 import { buildSelectors } from '../../../ui/select/build.js';
@@ -20,12 +19,8 @@ async function story(t) {
   t.mock.method(console, 'warn', () => {});
   const host = await createHost({ modules: [checksModule, createModule()] });
   t.after(() => host.close());
-  host.features.set(CORE_FEATURE.leanRpg, true);
   host.features.set(CORE_FEATURE.choices, true);
   await host.send('Begin.', reply('The road.', ['~ time June 3, 1200, 08:00 am', '~ place Highmark', '~ you condition: rested']));
-  for (const { definition } of COMBAT_V1_TEMPLATES) assert.equal((await host.sdk.command('dm.define', { definition: structuredClone(definition) })).ok, true);
-  // (a real roster: the reader's character, as tests/ui/helpers/live-page.js makes it, so the pools come from party.pc)
-  assert.equal((await host.sdk.command('dm.set', { module: 'pack.chat/character', fields: { who: 'Astra' } })).ok, true);
   host.ctx.name1 = 'Astra';
   await host.send('Into the store.', reply('The rats come.', ['~ time June 3, 1200, 10:40 am', '~ place Grain Storehouse', HIT, '~ you condition: rat bites on both shins', '? check STR — shove the door | dc: normal', '? choice Run', '? choice Fight on']));
   await host.send('Out.', reply('The gate.', ['~ place Old Gate']));

@@ -11,7 +11,7 @@ import { nowFrom } from '../queries.js';
 import { scenePlaceOf } from '../pick.js';
 import { hereConditions } from './here.js';
 import { WORLD_NOTE_BUDGET, worldEventsOn } from './feature.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { pendingCues } from '../../daily/cues.js';
 
 export const WORLD_NOTE_HEADER = '[World now]';

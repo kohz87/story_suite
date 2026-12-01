@@ -4,7 +4,7 @@
 // `runPreludes` fills the caller's `cues` and `prechecks`; it never imports turn.js.
 
 import { estimateTokens, KEPT_TAIL_TOKENS } from '../prompt.js';
-import { receiptCue } from '../../modules/rpg/cue.js';
+import { receiptCue } from '../prompt-parts/receipt-cue.js';
 import { noteLong } from '../interaction/note.js';
 import { kindName } from '../interaction/kind-name.js';
 

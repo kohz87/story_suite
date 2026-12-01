@@ -53,19 +53,16 @@ describe('replyLines', () => {
 
 describe('selectReplyActions', () => {
   it('builds the newest reply\'s action line and matches the contract', () => {
-    const answers = { ...ANSWERS, 'rpg.sheet': [{ name: 'Astra', points: 2 }, { name: 'Ren', points: 0 }], 'rpg.joinsOpen': [{ name: 'Mara' }] };
-    const actions = selectReplyActions(answers, { fightOpen: true, offers: [{ state: 'offer' }, { state: 'done' }], unrecorded: true });
+    const answers = { ...ANSWERS };
+    const actions = selectReplyActions(answers, { offers: [{ state: 'offer' }, { state: 'done' }], unrecorded: true });
     assert.deepEqual(checkShape(actions, CHAT_SHAPE.head.$nullable.actions), []);
     assert.deepEqual(actions.overdue.n, 1);
-    assert.deepEqual(actions.points, { n: 2, who: ['Astra'] });
-    assert.deepEqual(actions.joins, ['Mara']);
     assert.equal(actions.offers, 1);
-    assert.equal(actions.fight, true);
     assert.equal(actions.unrecorded, true);
   });
 
   it('has nothing to do when those answers are missing', () => {
-    assert.deepEqual(selectReplyActions({}), { fight: false, points: null, overdue: null, joins: [], offers: 0, unrecorded: false });
+    assert.deepEqual(selectReplyActions({}), { overdue: null, offers: 0, unrecorded: false });
   });
 });
 

@@ -46,10 +46,7 @@ export function buildChat(opts, hereList, changes) {
     head: {
       index: 3,
       actions: {
-        fight: opts.fightOpen === true,
-        points: opts.rpg && !opts.empty ? { n: 1, who: ['Astra'] } : null,
         overdue: opts.empty ? null : { n: 1, names: ['Brann’s smith bill'] },
-        joins: [],
         offers: 0,
         unrecorded: false,
       },

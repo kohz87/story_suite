@@ -20,7 +20,7 @@ import { ARC_TAIL_BUDGET } from '../../../../modules/arc/domain.js';
 import { TAIL_BUDGET as CAST_BUDGET } from '../../../../modules/cast/cast/settings.js';
 import { PULSE_STATIC, STALE_REPLIES, pulseCommand, pulseHook } from '../../../../modules/world/pulse/effects.js';
 import { foesLeftover, foesSignature, leanFight, pulseResults } from '../../../../modules/cast/cast/entries.js';
-import { slotValue } from '../../../../modules/rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { createHost } from '../../../../testkit/index.js';
 import { part as namesPart } from '../../../../modules/cast/names/index.js';
 

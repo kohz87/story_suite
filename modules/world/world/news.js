@@ -27,7 +27,7 @@ import { routeFactors } from './news-routes.js';
 import { buildGeo } from '../daily/geo.js';
 import { readWorld } from '../chronicle/world-daily/read-world.js';
 import { WORLD_BY } from '../chronicle/world-daily/news-entries.js';
-import { slotValue } from '../../rpg/slot.js';
+import { slotValue } from '../../../core/slot.js';
 import { liveTable } from '../chronicle/conditions/live-holds.js';
 
 const sceneName = (state, tools) => text(tryQuery(queryOf(tools), 'scene.place', {}, null)?.name) || text(state?.domains?.scene?.place?.name);

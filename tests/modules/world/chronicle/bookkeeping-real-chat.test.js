@@ -29,25 +29,22 @@ const CHAT = [
     make('chronicle.note', '', 'system', 'story-director'),
     make('capture.item', 'The party gains Bone-Knit Salve.'),
     make('capture.coin', 'The party receives 3 silver 6 copper — from Marrit (now 1 gold 6 copper).'),
-    make('rpg.practice', 'Practice: Astra\'s Shadow Cut +9, Astra\'s Shadow Step +18.', 'system'),
 ];
 
 test('the rule drops the chat\'s bookkeeping receipts and keeps its story events', () => {
-    // (quiet() drops system steps first; practice is the one it lets through, see shared.js)
+    // (quiet() drops system steps first)
     const left = CHAT.filter(receipt => !isBookkeeping(receipt)).map(receipt => receipt.summary);
     for (const text of left) assert.ok(!/set-health|set-mana|set-stamina|settled|Initiative|Tell the settled fight/.test(text), text);
     for (const kept of ['Adventurer Guild membership: register.', 'The party gains Bone-Knit Salve.', 'Astra: add-xp.', 'Fame by region: deed.']) {
         assert.ok(left.includes(kept), kept);
     }
-    assert.ok(left.some(text => text.startsWith('Practice: ')));
     assert.ok(left.some(text => text.includes('3 silver 6 copper')));
 });
 
-test('"What happened" (eventsOf) keeps the practice, register and item lines and none of the bookkeeping', () => {
+test('"What happened" (eventsOf) keeps the register and item lines and none of the bookkeeping', () => {
     const events = eventsOf(CHAT);
     assert.ok(events.includes('Adventurer Guild membership: register.'));
     assert.ok(events.includes('The party gains Bone-Knit Salve.'));
-    assert.ok(events.some(text => text.startsWith('Practice: ')));
     assert.ok(!events.some(text => /set-health|set-mana|set-stamina|clear-|settled|Initiative|Tell the settled fight/.test(text)));
 });
 

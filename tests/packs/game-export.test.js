@@ -5,18 +5,17 @@ import { createCardSettings } from '../../packs/card-settings.js';
 import { buildGamePack, applyGamePack } from '../../packs/game-export.js';
 import { validatePack } from '../../packs/validate.js';
 import { moneySections } from '../../modules/scene/domains/core/game-sections.js';
-import { rpgSections } from '../../modules/rpg/game-sections.js';
 
 /** A registry whose one owner keeps its settings in a plain object, like Story Block's own bucket. */
 function rig(stored = {}) {
     const bucket = { ...stored };
     const io = { read: key => bucket[key], write: (key, value) => { bucket[key] = value; } };
     const registry = createCardSettings();
-    registry.registerOwn({ owner: 'story-block', label: 'Story Block', read: () => undefined, apply: async () => ({ applied: [] }), keys: { rpg: { label: 'RPG', valueText: String, valid: () => true } },
-        sections: { ...moneySections(io), ...rpgSections(io) } });
+    registry.registerOwn({ owner: 'story-block', label: 'Story Block', read: () => undefined, apply: async () => ({ applied: [] }), keys: {},
+        sections: moneySections(io) });
     return { bucket, registry };
 }
-const own = { currency: 'mark', currencyPlural: 'marks', currencyShort: 'm', economyScale: '100', rpgLevelCap: 20,
+const own = { currency: 'mark', currencyPlural: 'marks', currencyShort: 'm', economyScale: '100',
     coins: [{ name: 'ore/oren', value: 1 }, { name: 'silver', value: 10 }] };
 
 test('export gives a valid game pack holding what the reader changed', () => {
@@ -24,8 +23,7 @@ test('export gives a valid game pack holding what the reader changed', () => {
     assert.equal(made.ok, true, made.message);
     assert.equal(made.pack.kind, 'game');
     assert.equal(made.pack.id, 'marks-and-pennies');
-    assert.deepEqual(made.sections.map(item => item.section).sort(), ['currency', 'economy', 'rpg']);
-    assert.deepEqual(made.pack.content.rpg, { formula: 'v1', levelCap: 20 });
+    assert.deepEqual(made.sections.map(item => item.section).sort(), ['currency', 'economy']);
     assert.deepEqual(made.pack.content.economy, { scale: 100 });
     assert.equal(made.pack.content.currency.name, 'mark');
     assert.deepEqual(made.pack.content.currency.coins.map(coin => [coin.name, coin.plural, coin.value]), [['ore', 'oren', 1], ['silver', 'silver', 10]]);
@@ -36,8 +34,7 @@ test('export, validate, re-import into fresh settings, export again: the same pa
     const first = buildGamePack(rig(own).registry, { name: 'Same' });
     const fresh = rig();
     const back = await applyGamePack(fresh.registry, first.text);
-    assert.deepEqual(back, { ok: true, applied: ['currency', 'economy', 'rpg'], skipped: [], failed: [] });
-    assert.equal(fresh.bucket.rpgLevelCap, 20);
+    assert.deepEqual(back, { ok: true, applied: ['currency', 'economy'], skipped: [], failed: [] });
     assert.equal(fresh.bucket.economyScale, '100');
     assert.deepEqual(fresh.bucket.coins.map(coin => coin.name), ['ore/oren', 'silver']);
     const second = buildGamePack(fresh.registry, { name: 'Same' });
@@ -45,11 +42,11 @@ test('export, validate, re-import into fresh settings, export again: the same pa
 });
 
 test('settings left alone export nothing; a section the pack lacks is not touched on import', async () => {
-    assert.equal(buildGamePack(rig({ currency: 'gold', economyScale: '0', rpgLevelCap: 99 }).registry).ok, false);
-    const target = rig({ currency: 'crown', rpgLevelCap: 50 });
+    assert.equal(buildGamePack(rig({ currency: 'gold', economyScale: '0', }).registry).ok, false);
+    const target = rig({ currency: 'crown' });
     const pack = { id: 'tiny', format: 4, kind: 'game', version: '1.0.0', requires: { suite: '^0.1' }, content: { economy: { scale: 2 } } };
     assert.equal((await applyGamePack(target.registry, pack)).ok, true);
-    assert.deepEqual([target.bucket.currency, target.bucket.rpgLevelCap, target.bucket.economyScale], ['crown', 50, '2']);
+    assert.deepEqual([target.bucket.currency, target.bucket.economyScale], ['crown', '2']);
 });
 
 test('import refuses a world pack, an invalid pack and a section nobody holds', async () => {

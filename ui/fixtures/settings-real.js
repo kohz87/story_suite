@@ -44,17 +44,9 @@ export const REAL_ROWS = {
     {"group":"Portraits","key":"people.useTheCurrentPlace","type":"sw","label":"Use the current place","hint":null,"unit":null,"tags":[],"wide":false,"options":null,"value":false,"default":null},
     {"group":"Portraits","key":"people.alsoSaveToSillytavernSGa","type":"sw","label":"Also save to SillyTavern’s gallery","hint":null,"unit":null,"tags":[],"wide":false,"options":null,"value":false,"default":null},
   ],
-  rpg: [
-    {"key":"rpg.difficulty","group":"Rules","type":"seg","label":"Difficulty","hint":"Foe’s base 4; new characters: stats start at 5, 10 points to spend, each stat 5 to 10","value":"Standard","default":"Standard","options":["Gentle","Standard","Harsh","Custom"],"unit":null,"tags":[],"wide":false},
-    {"key":"rpg.levelCap","group":"Progression","type":"num","label":"Level cap","hint":"A story or pack can set its own","value":99,"default":99,"options":null,"unit":null,"tags":[],"wide":false},
-    {"key":"rpg.xpRate","group":"Progression","type":"num","label":"XP rate","hint":"50 to 300, in steps of 25","value":100,"default":100,"options":null,"unit":"%","tags":[],"wide":false},
-    {"key":"rpg.practicePerSkillUse","group":"Progression","type":"num","label":"Practice per skill use","hint":"1 to 5","value":3,"default":3,"options":null,"unit":null,"tags":[],"wide":false},
-    {"key":"rpg.companions","group":"Fights","type":"seg","label":"Companions who join","hint":null,"value":"Ask","default":"Ask","options":["Ask","Automatically","Off"],"unit":null,"tags":[],"wide":false},
-    {"key":"rpg.setUpAFightFromMyAttack","group":"Fights","type":"sw","label":"Set up a fight from my attack","hint":null,"value":true,"default":true,"options":null,"unit":null,"tags":[],"wide":false},
-    {"key":"rpg.autoExchanges","group":"Fights","type":"num","label":"Most exchanges Auto plays","hint":"On the fight board; 9 plays until the end","value":3,"default":3,"options":null,"unit":null,"tags":[],"wide":false},
-    {"key":"rpg.overLoad","group":"Fights","type":"info","label":"Over the load limit","hint":"The narrator is told: −2 to AGI and DEX checks; items have their own weights","value":"Built in","default":"Built in","options":null,"unit":null,"tags":[],"wide":false},
-    {"key":"rpg.loadLimit","group":"Bag and gear","type":"num","label":"Carry limit","hint":"The load you carry yourself, 1 to 500; mounts and carts with you add to it","value":30,"default":30,"options":null,"unit":null,"tags":[],"wide":false},
-    {"key":"rpg.encumbered","group":"Bag and gear","type":"sw","label":"Encumbered","hint":"What the story gives past your carry limit is kept, and you are encumbered (a check penalty) until something is put down. Your own buys and takes are still refused.","value":true,"default":true,"options":null,"unit":null,"tags":[],"wide":false},
+  bag: [
+    {"key":"bag.loadLimit","group":"Bag and gear","type":"num","label":"Carry limit","hint":"The load you carry yourself, 1 to 500; mounts and carts with you add to it","value":30,"default":30,"options":null,"unit":null,"tags":[],"wide":false},
+    {"key":"bag.encumbered","group":"Bag and gear","type":"sw","label":"Encumbered","hint":"What the story gives past your carry limit is kept, and you are encumbered (a check penalty) until something is put down. Your own buys and takes are still refused.","value":true,"default":true,"options":null,"unit":null,"tags":[],"wide":false},
   ],
   world: [
     {"key":"world.calendar","group":"Calendar","type":"seg","label":"Calendar","hint":"From the pack, or a preset","value":"From the game pack","default":null,"options":["From the game pack","Gregorian","Custom"],"unit":null,"tags":["merged:D4"],"wide":false},

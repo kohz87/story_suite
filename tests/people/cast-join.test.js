@@ -12,7 +12,6 @@ import { dossierFields } from '../../modules/people/adapter/queries-dossier.js';
 import { redactSentOf, sentText } from '../../core/sent/sent.js';
 import { suite } from './helpers/pacing-suite.js';
 import { CORE_FEATURE } from '../../core/features.js';
-import { make } from '../modules/rpg/join.helpers.js';
 
 // The runtime reads the host's stubs when it loads.
 globalThis.__npcMock ??= { extensionSettings: {}, context: {}, saveSettingsCalls: 0 };
@@ -151,45 +150,6 @@ test('ordinary text that only looks like the join line is shown as it is', () =>
         '- A: IDENTITY x; memories: would join the party: if asked; location: the quay',
         '- A: IDENTITY x; background: She would join the party: that sails…\n- B: z',
     ]) assert.equal(hideJoinLines(text), text);
-});
-
-// The real store, the real RPG's `party.levels` and the production adapter's own `at` and `partyLevelsAnswer`. Fenna joins as a Character
-// made by `dm.define`, which is stored on the latest reply.
-async function rerolled(arrange) {
-    const s = await suite({ records: {} });
-    const was = globalThis.__npcMock.context;
-    try {
-        s.host.features.set(CORE_FEATURE.leanRpg, true);
-        await arrange(s);
-        const chat = s.host.ctx.chat;
-        globalThis.__npcMock.context = { chat };
-        const send = replacingReply => createInjectionPart({ replacingReply }, {
-            awayReturnNotes: () => null, scenePresenceView: npcs => npcs, hostedMeterView: npcs => npcs, adapterMeters: () => s.adapter, getChatKey: () => 'chat-1',
-        }).liveInjectionText({ npcs: [present()], turn: 1 }, { injectLimit: 3, injectBudgetTokens: 1800 }, { namedNpcIds: [], transcript: 'Fenna ties up the ferry.' });
-        return { chat, head: send(null).includes('would join'), reroll: send({ key: 'chat-1', message: chat.at(-1) }).includes('would join') };
-    } finally { globalThis.__npcMock.context = was; s.host.close(); }
-}
-
-test('real store: a join in a hidden reply before the rerolled one still counts', async () => {
-    const result = await rerolled(async s => {
-        await s.say([]);
-        await make(s.host, 'Fenna');
-        s.host.ctx.chat.at(-1).is_system = true;
-        await s.say([]);
-    });
-    assert.equal(result.head, false, 'the head lists Fenna');
-    assert.equal(result.reroll, false, 'so does the reroll');
-});
-
-test('real store: with no earlier reply, the rerolled reply\'s own join does not count', async () => {
-    const result = await rerolled(async s => {
-        s.host.ctx.chat.length = 0;
-        await s.say([]);
-        await make(s.host, 'Fenna');
-    });
-    assert.deepEqual(result.chat.map(message => Boolean(message.is_user)), [true, false]);
-    assert.equal(result.head, false, 'the head lists Fenna');
-    assert.equal(result.reroll, true);
 });
 
 test('a rerolled first message has an empty party, and no dossier with join words means no party query', () => {

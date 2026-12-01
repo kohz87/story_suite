@@ -51,15 +51,15 @@ describe('CHAT_SHAPE', () => {
     assert.deepEqual(checkShape(vm, CHAT_SHAPE), []);
   });
 
-  it('rejects a bad roll band, a non-boolean fight and a missing sheet place', () => {
+  it('rejects a bad roll band, a non-numeric overdue count and a missing sheet place', () => {
     const vm = makeChatVm();
     vm.replies[0].rolls[0].band = 'lucky';
-    vm.head.actions.fight = 'no';
+    vm.head.actions.unrecorded = 'no';
     delete vm.replyMenu.stateThen.place;
     const errors = checkShape(vm, CHAT_SHAPE);
     assert.equal(errors.length, 3);
     assert.match(errors.join('\n'), /replies\[0\]\.rolls\[0\]\.band/u);
-    assert.match(errors.join('\n'), /head\.actions\.fight: expected boolean, got string/u);
+    assert.match(errors.join('\n'), /head\.actions\.unrecorded: expected boolean, got string/u);
     assert.match(errors.join('\n'), /replyMenu\.stateThen\.place: expected string, got undefined/u);
   });
 });

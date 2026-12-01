@@ -10,7 +10,7 @@ import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { stepTally } from '../../../../modules/world/daily/step.js';
-import { slotValue } from '../../../../modules/rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { FEATURE, newHost, reply } from './daily-host.helpers.js';
 import { WORLD } from '../open/open-host.helpers.js';
 

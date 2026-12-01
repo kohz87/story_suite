@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { applyAdvance, applyMeet, applySync, planSync, syncEmpty, syncPayload, whyNarrator, whyText } from '../../../../modules/cast/cast/apply.js';
 import { initialCast, timeOfDay, validateCast } from '../../../../modules/cast/cast/domain.js';
-import { atParty, castOf, fightOn, readEntry, routineHolds, samePlace } from '../../../../modules/cast/cast/entries.js';
+import { atParty, castOf, readEntry, routineHolds, samePlace } from '../../../../modules/cast/cast/entries.js';
 import { chooseMeetings, dueMove, metInTheStory, movable, paceOf, roomLeft } from '../../../../modules/cast/cast/world.js';
 import { entry } from './helpers.js';
 import { DAY, HOUR, SYNC_NOW, castFor, crowd, synced } from './rules.helpers.js';
@@ -48,17 +48,6 @@ test('routine: a routine that names a time of day has someone at their place onl
     assert.ok(routineHolds('works the night ferry', null), 'the clock is not set');
     assert.deepEqual([0, 6, 9, 12, 15, 19, 23].map(hour => timeOfDay(hour * HOUR)), ['night', 'dawn', 'morning', 'midday', 'afternoon', 'evening', 'night']);
     assert.equal(timeOfDay(null), '');
-});
-
-test('a fight: a session that has not ended; none, or an ended one, is no fight', () => {
-    const fight = session => fightOn(name => (name === 'combat.session' ? session : null));
-    assert.equal(fight({ status: 'active', round: 2 }), true);
-    assert.equal(fight({ id: 'cb_1' }), true);
-    assert.equal(fight({ status: 'ended' }), false);
-    assert.equal(fight({ status: 'Victory' }), false);
-    assert.equal(fight(null), false);
-    assert.equal(fightOn(() => { throw new Error('no fights here'); }), false);
-    assert.equal(fightOn(null), false);
 });
 
 test('when the cast moves: the day changes or six hours pass; a clock that went back only follows; not before the cast\'s day is started', () => {

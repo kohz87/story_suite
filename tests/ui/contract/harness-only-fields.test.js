@@ -1,11 +1,9 @@
-// Contract: the three fields only the harness fixtures fill (ties[].portrait, skills[].line, profile.likes) are optional keys of the shared shapes, type-checked when present.
+// Contract: the fields only the harness fixtures fill (ties[].portrait, profile.likes) are optional keys of the shared shapes, type-checked when present.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkShape } from '../../../ui/contract/shapes.js';
 import { DOSSIER_SHAPE } from '../../../ui/contract/dossier.js';
-import { PARTY_SHAPE } from '../../../ui/contract/party.js';
 import { dossierFor } from '../../../ui/fixtures/dossier.js';
-import { partyFixture } from '../../../ui/fixtures/party.js';
 
 const errs = (vm, shape, prefix) => checkShape(vm, shape).filter(e => e.startsWith(prefix));
 
@@ -30,15 +28,4 @@ test('profile.likes: absent or a list of strings; a string or a list of numbers 
     d.profile.likes = bad;
     assert.equal(errs(d, DOSSIER_SHAPE, 'profile.likes').length, 1, JSON.stringify(bad));
   }
-});
-
-test('skills[].line: absent, null or a line; a number is rejected', () => {
-  const p = partyFixture();
-  const sk = p.members.find(m => m.skills.length).skills[0];
-  for (const ok of [undefined, null, 'Melee · DEX · 2 Stamina']) {
-    if (ok === undefined) delete sk.line; else sk.line = ok;
-    assert.deepEqual(errs(p, PARTY_SHAPE, 'members'), [], String(ok));
-  }
-  sk.line = 5;
-  assert.equal(checkShape(p, PARTY_SHAPE).some(e => /skills\[0\]\.line/.test(e)), true);
 });

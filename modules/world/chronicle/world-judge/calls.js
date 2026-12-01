@@ -4,7 +4,7 @@
 // swipe or delete of a later reply never loses it. Pure.
 
 import { isInt, isRecord } from '../domain-parts/shared-basics.js';
-import { slotValue, toSlot } from '../../../rpg/slot.js';
+import { slotValue, toSlot } from '../../../../core/slot.js';
 
 export const MAX_MARKS = 64;
 const MARK_KEY = /^[^|]{1,120}\|\d{1,7}$/;

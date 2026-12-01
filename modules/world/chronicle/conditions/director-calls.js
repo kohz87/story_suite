@@ -3,7 +3,7 @@
 // began in). 0 when none is kept. Pure on the state and the calendar.
 
 import { isInt } from '../domain-parts/shared-basics.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { WORLD_EVENTS_FEATURE } from './feature.js';
 import { setup } from '../queries-parts/env.js';
 import { judgedCalls } from '../world-judge/calls.js';

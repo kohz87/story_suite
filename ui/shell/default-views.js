@@ -5,7 +5,7 @@ import { openSceneSheet } from '../sheets/scene-sheet.js';
 import { createTabViews } from './tab-views.js';
 import { dossierPage } from '../tabs/people/dossier/dossier.js';
 
-const TITLES = { party: 'Party', bag: 'Bag', here: 'Here', world: 'World', journal: 'Journal', scene: 'Activity', fight: 'Fight' };
+const TITLES = { bag: 'Bag', here: 'Here', world: 'World', journal: 'Journal', scene: 'Activity' };
 // The pages that are the game screen's own, not tabs.
 const GAME_PAGES = new Set(['people', 'story', 'calendar', 'pulse']);
 

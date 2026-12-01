@@ -12,14 +12,14 @@ test('rejects a port that breaks the contract', () => {
   assert.throws(() => mountSuite({ doc }), TypeError);
 });
 
-test('mounts closed; open draws card and Party; close and Escape work', () => {
+test('mounts closed; open draws card and Bag; close and Escape work', () => {
   const doc = installFakeDom();
   const suite = mountSuite({ port: createFakePort(), doc });
   const layer = doc.body.querySelector('.su-layer');
   assert.equal(layer.getAttribute('data-state'), 'closed');
   assert.equal(suite.open(), true);
   assert.equal(layer.getAttribute('data-state'), 'open');
-  assert.ok(doc.body.querySelector('[data-tab="party"]'));
+  assert.ok(doc.body.querySelector('[data-tab="bag"]'));
   assert.ok(doc.body.querySelector('[data-card="character"]'));
   assert.equal(suite.close(), true);
   assert.equal(layer.getAttribute('data-state'), 'closed');
@@ -39,9 +39,9 @@ test('open(tab) switches tab and shows the pending card for an unfed tab', () =>
   suite.open('journal');
   assert.ok(doc.body.querySelector('[data-pending="journal"]'));
   assert.equal(doc.body.querySelector('[data-pending="world"]'), null);
-  suite.open('now');   // (the retired Now tab: asks for the first tab, Party)
+  suite.open('now');   // (the retired Now tab: asks for the first tab, Bag)
   assert.equal(doc.body.querySelector('[data-pending="journal"]'), null);
-  assert.equal(suite.tabHost.current(), 'party');
+  assert.equal(suite.tabHost.current(), 'bag');
   suite.destroy();
 });
 
@@ -50,7 +50,7 @@ test('tab and card renderers receive the view-models', () => {
   const seen = [];
   const suite = mountSuite({
     port: createFakePort(), doc,
-    tabs: { party: (vm) => { seen.push(Object.keys(vm)[0]); return doc.createElement('i'); } },
+    tabs: { bag: (vm) => { seen.push(Object.keys(vm)[0]); return doc.createElement('i'); } },
     card: () => doc.createElement('b'),
   });
   suite.open();
@@ -60,31 +60,10 @@ test('tab and card renderers receive the view-models', () => {
   suite.destroy();
 });
 
-test('flags come from the port: rpg off hides Party, fight open shows Fight', () => {
+test('the tab strip has no Party or Fight tab', () => {
   const doc = installFakeDom();
-  const off = mountSuite({ port: createFakePort({ variant: 'rpgOff' }), doc });
-  assert.equal(off.tabHost.tabs().includes('party'), false);
-  off.destroy();
-  const fight = mountSuite({ port: createFakePort({ variant: 'fightOpen' }), doc });
-  assert.equal(fight.tabHost.tabs().includes('fight'), true);
-  fight.destroy();
-  const forced = mountSuite({ port: createFakePort(), doc, flags: { rpg: false, fightOpen: true } });
-  assert.deepEqual([forced.tabHost.tabs().includes('party'), forced.tabHost.tabs().includes('fight')], [false, true]);
-  forced.destroy();
-});
-
-test('a port event updates flags and redraws through one coalesced frame', () => {
-  const doc = installFakeDom();
-  const f = manual();
-  const port = createFakePort();
-  const suite = mountSuite({ port, doc, schedule: f.schedule });
-  suite.open();
-  assert.equal(suite.tabHost.tabs().includes('fight'), false);
-  port.setVariant('fightOpen', { notify: true });
-  assert.equal(suite.tabHost.tabs().includes('fight'), false, 'not before the frame');
-  port.emit('head'); port.emit('committed');
-  f.run();
-  assert.equal(suite.tabHost.tabs().includes('fight'), true);
+  const suite = mountSuite({ port: createFakePort(), doc });
+  assert.deepEqual([suite.tabHost.tabs().includes('party'), suite.tabHost.tabs().includes('fight')], [false, false]);
   suite.destroy();
 });
 
@@ -163,21 +142,17 @@ test('Settings › Add-ons › Developer tools has no "Use the old view" switch;
   assert.equal(suite.settings(), null, 'nothing opens after destroy');
 });
 
-test('open(tab) closes a person\'s page left open over the tabs and reads the flags first (a fight that just began has its tab)', () => {
+test('open(tab) closes a person\'s page left open over the tabs', () => {
   const doc = installFakeDom();
-  let fight = null;
-  const base = createFakePort();
-  const port = { ...base, view: (tab, args) => (tab === 'fight' ? fight : base.view(tab, args)) };
-  const suite = mountSuite({ port, doc });
+  const suite = mountSuite({ port: createFakePort(), doc });
   suite.open('people');
   const card = doc.body.querySelector('.gframe .pc');
   assert.ok(card, 'a person card');
   card.click();
   assert.ok(doc.body.querySelector('.dossier'), 'the person page is open');
   suite.close();
-  fight = { id: 'f', kindId: 'story-block/fight', title: 'Fight', state: 'open', steps: 0, canSend: false, canDiscard: false, view: null };
-  suite.open('fight');
+  suite.open('bag');
   assert.equal(doc.body.querySelector('.dossier'), null, 'the page closed');
-  assert.equal(doc.body.querySelector('.su-panel').getAttribute('data-tab'), 'fight', 'on the Fight tab, though no port event told of the fight yet');
+  assert.equal(doc.body.querySelector('.su-panel').getAttribute('data-tab'), 'bag');
   suite.destroy();
 });

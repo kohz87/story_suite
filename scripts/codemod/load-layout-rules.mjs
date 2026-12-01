@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadRules } from './rules.mjs';
 
-export const AREAS = ['core', 'director', 'legacy-ui', 'packs', 'people', 'rpg', 'scene-inventory', 'shared'];
+export const AREAS = ['core', 'director', 'legacy-ui', 'packs', 'people', 'scene-inventory', 'shared'];
 export const DEFAULT_RULES_DIR = path.join(import.meta.dirname, 'layout');
 
-/** Reads every `*.rules.json` in `rulesDir`, sorted by area, and refuses a folder that lacks one of the eight areas. */
+/** Reads every `*.rules.json` in `rulesDir`, sorted by area, and refuses a folder that lacks one of its areas. */
 export function loadLayoutRules(rulesDir = DEFAULT_RULES_DIR) {
   const sets = fs.readdirSync(rulesDir)
     .filter(name => name.endsWith('.rules.json'))

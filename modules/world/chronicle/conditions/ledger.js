@@ -6,7 +6,7 @@
 //            Same-day order, "clear beats set"), whoever clears and whoever sets (world line or daily step). Pure.
 
 import { isInt, isRecord } from '../domain-parts/shared-basics.js';
-import { slotValue, toSlot } from '../../../rpg/slot.js';
+import { slotValue, toSlot } from '../../../../core/slot.js';
 import { recordAnchor } from '../../daily/anchors.js';
 import { judgedErrors } from '../world-judge/calls.js';
 

@@ -14,7 +14,6 @@ import { renderSceneTab } from './scene-tab.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
 import { DESC_TEACH } from '../../../inventory/desc-teach.js';
 import { BAG_TEACH } from '../../../inventory/bag-teach.js';
-import { rpgLib } from '../../../rpg/rpg-lazy.js';
 import { CORE_BUDGET, CORE_SETTINGS, CORE_STATIC, GEAR_ITEM_GRAMMAR } from './constants.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
 import { unbornAmong } from '../../unborn.js';
@@ -43,7 +42,7 @@ const firstReader = view => (Number.isInteger(view?.chat?.readers) ? view.chat.r
  * tabs }), for a host that merges parts. `hooks(name) → fn[]` in module-id order (the registry's
  * `hooks`); `settings()` → this module's settings. Without them no hooks run and the currency is gold.
  */
-export function createCorePart({ hooks = () => [], settings = () => ({}), hookEntries = null, problem = null, economy = () => null, youRank = () => null, query = null, rpgOn = () => false, persona = () => '', readers = () => null, greetingOnly = () => null, chatEmpty = () => false } = {}) {
+export function createCorePart({ hooks = () => [], settings = () => ({}), hookEntries = null, problem = null, economy = () => null, youRank = () => null, query = null, persona = () => '', readers = () => null, greetingOnly = () => null, chatEmpty = () => false } = {}) {
     const hookList = name => {
         const fns = hooks(name);
         return Array.isArray(fns) ? fns.filter(fn => typeof fn === 'function') : [];
@@ -86,8 +85,8 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...mountsCommands },
         // The greeting's start line names the place the story starts at (start-place.js).
         hooks: { chatStart: startPlaceHook },
-        // The party's riders for `mounts.pace`: the RPG's characters who have not left, else the one reader.
-        queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: state => (rpgOn() ? Math.max(1, (rpgLib()?.partyOf(state) ?? []).filter(person => !person.left).length) : 1) }) },
+        // `mounts.pace` counts the one reader as the rider.
+        queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: () => 1 }) },
         kinds: {
             item: kind(`${CORE_KINDS.item.grammar}${GEAR_ITEM_GRAMMAR}${SUPPLY_GRAMMAR} ${DESC_TEACH} ${BAG_TEACH}`, (ctx, line) => captureItem(ctx, line, env)),
             coin: kind(CORE_KINDS.coin.grammar, (ctx, line) => captureCoin(ctx, line, env)),

@@ -3,7 +3,7 @@
 // kinds and its size, so a damaged save is caught without re-deriving the step. Pure.
 
 import { isInt, isRecord } from '../domain-parts/shared-basics.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 
 const RECORDS = ['events', 'anchors', 'lastMajor', 'cast', 'standings', 'facts', 'masks', 'cooldowns'];
 const MAX_JSON = 256 * 1024;

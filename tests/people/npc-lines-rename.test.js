@@ -4,8 +4,6 @@ import { suite, dossiers } from './helpers/pacing-suite.js';
 import { peopleRig, record as rigRecord } from './helpers/people-rig.js';
 import { selectDossier } from '../../ui/select/dossier.js';
 import { selectPeople } from '../../ui/select/people.js';
-import { selectParty } from '../../ui/select/party.js';
-import { partyRenamed } from '../../ui/select/party-renamed.js';
 import { readRecord } from '../../core/persist.js';
 import { buildLinesRules } from '../../modules/people/core/core-prompts-lines-parts/rules.js';
 import { castLinkTargets, normalizeCast } from '../../modules/people/dossier/cast-dossier.js';
@@ -171,7 +169,7 @@ test('the cast sync neither remakes nor relinks a renamed pack person', () => {
     assert.deepEqual(castLinkTargets([dossier, other], met), []);
 });
 
-test('the People and Party views show the new name; a companion whose Character block keeps the old one stays in the party', async () => {
+test('the People view shows the new name; a companion whose Character block keeps the old one stays in the party', async () => {
     const s = await make();
     await s.say([line()]);
     const list = s.host.sdk.query('people.list', {});
@@ -180,12 +178,6 @@ test('the People and Party views show the new name; a companion whose Character 
     assert.equal(card.name, NEW);
     assert.equal(card.inParty, true);
     assert.equal(selectDossier({ dossier: her(s), party }).inParty, true);
-    const read = (name, args) => s.host.sdk.query(name, args);
-    assert.deepEqual(partyRenamed(read, party), { ac_girl: NEW });
-    const member = selectParty({ actors: party, renamed: partyRenamed(read, party) }).members[0];
-    assert.deepEqual([member.name, member.shownName], [OLD, NEW]);
-    const nicknamed = await make({ aliases: ['Frosty'] });
-    assert.deepEqual(partyRenamed((name, args) => nicknamed.host.sdk.query(name, args), [{ id: 'ac_x', name: 'Frosty' }]), {}, 'a nickname is no rename');
 });
 
 test('the owner-approved sentence closes the other-names rule', () => {

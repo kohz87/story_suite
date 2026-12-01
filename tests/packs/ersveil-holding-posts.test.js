@@ -3,10 +3,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { success, reply } from '../modules/data-modules/helpers.js';
-import { rebuilt, skip, world } from '../modules/rpg/join.helpers.js';
+import { createHost, hostAvailable } from '../../testkit/index.js';
 import { grammarFor, summaryOf } from '../../modules/data-modules/part.js';
 import { TAIL_KEY } from '../../core/turn.js';
 import { selectStory } from '../../ui/select/story.js';
+
+const available = await hostAvailable();
+const skip = available.ok ? false : available.reason;
+// A stand-in for NPC State's line: `+ npc Name` makes the dossier `{ id, name, location }` (Dov's is unknown) through the people domain's own `people.stub`.
+const PEOPLE = { id: 'people-standin', name: 'people stand-in', version: '0.0.0', capture: { kinds: { npc: { grammar: '+ npc <name>' } },
+    apply(ctx, line) { const name = String(line.name ?? '').trim(), id = `npc_${name.toLowerCase().replace(/\W+/g, '_')}`; ctx.call('people.stub', { id, record: { id, name, location: name === 'Dov' ? '' : 'Ravenhold' } }); return { summary: `${name} is new.`, narrate: false }; } } };
+const world = () => createHost({ modules: [PEOPLE] });
+async function rebuilt(host, label) {
+    const live = JSON.stringify(host.head());
+    host.store.rebuild();
+    assert.equal(JSON.stringify(host.head()), live, `${label}: a rebuild gives the live story`);
+    await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)));
+    assert.equal(JSON.stringify(host.head()), live, `${label}: a reload gives the live story`);
+    assert.deepEqual(host.store.problems(), [], `${label}: nothing left inactive`);
+}
 
 const ID = 'pack.ersveil-game/holding';
 const GAME = readFileSync(new URL('../../examples/packs/ersveil-game/pack.json', import.meta.url), 'utf8');
@@ -15,9 +30,9 @@ const SEAT = '~ dm holding — the palisade is up | kind: seat | at: Ravenhold';
 const post = (name, as) => `~ dm holding — ${name} takes it | kind: post | post: ${as} | who: ${name}`;
 const unpost = as => `~ dm holding | kind: unpost | post: ${as}`;
 
-// A founded holding with its seat at Ravenhold, where the party is.
+// A founded holding with its seat at Ravenhold, where You are.
 async function chat(t, { seat = true } = {}) {
-    const host = await world({ mode: 'auto' });
+    const host = await world();
     t.after(() => host.close());
     t.mock.method(console, 'warn', () => {});
     host.ctx.name1 = 'Wessel';
@@ -33,14 +48,13 @@ const pick = (host, ...keys) => keys.map(key => holding(host)[key]);
 const said = (host, text) => host.turn.problems().some(problem => problem.message.includes(`Your Holding: ${text}`));
 const problemsText = host => host.turn.problems().map(problem => problem.message).join('\n');
 const refused = (host, text) => assert.ok(said(host, text), `${text}\n--\n${problemsText(host)}`);
-// A companion joins, then stays behind where the party is now: in the scene there.
+// Someone the story shows at the seat: in the scene there.
 async function stays(host, name) {
-    await say(host, `+ present ${name}`, `+ party ${name}`);
-    await say(host, `- party ${name}`);
+    await say(host, `+ npc ${name}`, `+ present ${name}`);
 }
 const sentTail = host => host.st.promptLog.filter(entry => entry.key === TAIL_KEY && entry.value).at(-1)?.value ?? '';
 
-test('a companion who stays at the seat takes a post under their own name; the line lists it', { skip }, async t => {
+test('someone who stays at the seat takes a post under their own name; the line lists it', { skip }, async t => {
     const host = await chat(t);
     await stays(host, 'Mara');
     await say(host, '~ dm holding — Mara takes the stewardship | kind: post | post: steward | who: mara');
@@ -54,21 +68,19 @@ test('a companion who stays at the seat takes a post under their own name; the l
     await rebuilt(host, 'posted and freed');
 });
 
-test('a post is refused with its reason: no seat, a stranger, You, a companion who travels, someone elsewhere or nowhere known', { skip }, async t => {
+test('a post is refused with its reason: no seat, a stranger, You, someone elsewhere or nowhere known', { skip }, async t => {
     const host = await chat(t, { seat: false });
-    await say(host, '+ present Mara', '+ party Mara', '+ present Ilse', '+ party Ilse', '+ present Dov', '+ party Dov');
-    await say(host, '- party Ilse', post('Ilse', 'steward'));
+    await say(host, '+ npc Ilse', '+ present Ilse', '+ npc Dov', '+ npc Wessel');
+    await say(host, post('Ilse', 'steward'));
     refused(host, 'the holding has no seat yet');
     await say(host, SEAT, post('Zed', 'steward'));
     refused(host, 'Zed is nobody the story knows');
     await say(host, post('Wessel', 'steward'));
     refused(host, 'Wessel is You; a post is for someone who stays behind');
-    await say(host, post('Mara', 'steward'));
-    refused(host, 'Mara travels with You; only someone who stays at the seat can hold a post');
     await say(host, '~ place Highmark | kind: town', '+ present Ilse', post('Ilse', 'steward'));
     refused(host, 'Ilse is with You at Highmark, not at the seat (Ravenhold)');
-    await say(host, '- present Ilse', '- present Dov');
-    await say(host, '- party Dov', post('Dov', 'envoy'));
+    await say(host, '- present Ilse');
+    await say(host, post('Dov', 'envoy'));
     refused(host, 'nothing says Dov is staying at the seat (Ravenhold)');
     assert.deepEqual(pick(host, 'steward', 'envoy'), ['', '']);
     await rebuilt(host, 'refusals');
@@ -147,10 +159,9 @@ test('the post lines are taught in the tail once there is a seat and someone sta
     await say(host, 'x');
     assert.equal(sentTail(host).includes('kind: post'), false, 'no seat, nothing to stay at');
     await say(host, SEAT);
-    await say(host, '+ present Mara', '+ party Mara');
     await say(host, 'x');
     assert.equal(sentTail(host).includes('kind: post'), false, 'nobody has stayed behind');
-    await say(host, '- party Mara');
+    await say(host, '+ npc Mara', '+ present Mara');
     await say(host, 'x');
     assert.ok(sentTail(host).includes('~ dm holding — reason | kind: post | post: steward|marshal|spymaster|healer|quartermaster|envoy | who: Name'), sentTail(host));
     assert.ok(sentTail(host).includes('~ dm holding | kind: unpost'));
@@ -164,7 +175,7 @@ test('the post lines are taught in the tail once there is a seat and someone sta
 
 test('all six posts under long names fit the holding\'s line, and the editor cannot type a holder', { skip }, async t => {
     const host = await chat(t);
-    // (seven character sheets: at the default 8,192 the tail has no room for any module's line)
+    // (long names: at the default 8,192 the tail has no room for any module's line)
     host.st.contextSize = 65536;
     const names = ['Mara', 'Ilse', 'Dov', 'Pip', 'Kit', 'Lou'].map(name => `${name} of the Very Long Northern March`.slice(0, 40));
     for (const name of names) await stays(host, name);
@@ -178,53 +189,15 @@ test('all six posts under long names fit the holding\'s line, and the editor can
     assert.equal(typed.ok, false);
 });
 
-test('a posted companion who rejoins leaves the post on that reply; swipe, Re-read, delete, rebuild and reload agree', { skip }, async t => {
-    const host = await chat(t);
-    await stays(host, 'Mara');
-    await say(host, post('Mara', 'steward'));
-    await say(host, '+ party Mara', '+ dm holding — toll | kind: income | gold: 10');
-    assert.equal(holding(host).steward, '');
-    assert.ok(host.sdk.receipts().some(entry => entry.receipt.summary === 'Your Holding: Mara travels with You again and leaves the steward post.'));
-    await rebuilt(host, 'rejoined');
-    await host.swipe(reply('~ place Ravenhold'));
-    assert.equal(holding(host).steward, 'Mara', 'the swipe takes the rejoin back');
-    await rebuilt(host, 'swiped back');
-    await host.swipe(reply('+ party Mara'));
-    assert.equal(holding(host).steward, '');
-    const last = host.ctx.chat.length - 1;
-    assert.equal((await host.turn.reread(last)).ok, true);
-    assert.equal(holding(host).steward, '');
-    await rebuilt(host, 'Re-read');
-    await host.st.editMessage(last, reply('~ place Ravenhold'));
-    assert.equal((await host.turn.reread(last)).ok, true);
-    assert.equal(holding(host).steward, 'Mara', 'the edit takes the rejoin back');
-    await rebuilt(host, 'edited');
-    await say(host, '+ party Mara');
-    await host.st.deleteMessage(host.ctx.chat.length - 1);
-    assert.equal(holding(host).steward, 'Mara', 'a deleted rejoin leaves the post');
-    await rebuilt(host, 'deleted');
-});
-
 test('a different person who shares the holder\'s first name does not free the post', { skip }, async t => {
     const host = await chat(t);
     await stays(host, 'Mara Vell');
     await say(host, post('Mara Vell', 'steward'));
-    await say(host, '+ present Mara', '+ party Mara');
+    await say(host, '+ npc Mara', '+ present Mara');
     await say(host, 'x');
     assert.equal(holding(host).steward, 'Mara Vell');
     assert.equal(host.sdk.receipts().some(entry => entry.receipt.type === 'dm.vacate'), false);
     await rebuilt(host, 'another Mara');
-});
-
-test('the reader\'s own return of a companion frees the post before the next reply is asked', { skip }, async t => {
-    const host = await chat(t);
-    await stays(host, 'Mara');
-    await say(host, post('Mara', 'envoy'));
-    success(await host.sdk.command('dm.set', { module: 'pack.chat/mara', field: 'left', value: false }));
-    await say(host, 'x');
-    assert.equal(holding(host).envoy, '');
-    assert.equal(sentTail(host).includes('envoy Mara'), false);
-    await rebuilt(host, 'returned by hand');
 });
 
 test('deleting the reply where they stayed behind takes the post with it, and rebuild and reload agree', { skip }, async t => {

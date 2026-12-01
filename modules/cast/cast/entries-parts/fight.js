@@ -1,17 +1,11 @@
-// Story Director v2, part **cast**: checking whether any combat session or live Lean RPG fight is active.
+// Story Director v2, part **cast**: whether a live foe stands on a Foes block (a module that runs fights is not part of the suite).
 
-import { isRecord } from '../domain.js';
 import { leanFight } from './foes.js';
-import { ask } from './query.js';
-
-const ENDED = /^(?:ended|over|done|finished|won|lost|fled|resolved|closed|victory|defeat|escaped|surrendered)$/i;
 
 /**
- * Whether a fight is on now: a module that runs fights answers `combat.session` with a session that has not ended, or the Lean RPG has a
- * live foe on its Foes block (`state`, and `leanOn`: its feature is on).
+ * Whether a fight is on now: a live foe on a Foes block of `state` (`leanOn`: that reading is on). `query` stays in the signature
+ * of the callers; nothing answers a fight query any more.
  */
-export function fightOn(query, state = null, { leanOn = true } = {}) {
-    const session = ask(query, 'combat.session', {}, null);
-    if (isRecord(session) && !ENDED.test(typeof session.status === 'string' ? session.status.trim() : '')) return true;
+export function fightOn(_query, state = null, { leanOn = true } = {}) {
     return leanOn && leanFight(state);
 }
