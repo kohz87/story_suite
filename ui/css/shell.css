@@ -1,4 +1,6 @@
 /* Shell styles: root (edge slide on phone and tablet, fade in place on desktop), dimmed chat, sky backdrop, tab strip, phone bar and mini bar. Layout follows the container, never the viewport. */
+/* SillyTavern gives every element a glow in its shadow colour, which smears the suite's small text on a light theme; an element that wants a shadow sets its own (later rules of the same weight win). */
+.su-root, .su-root * { text-shadow: none; }
 .su-layer {
   position: fixed;
   inset: 0;

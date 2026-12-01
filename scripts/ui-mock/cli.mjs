@@ -17,6 +17,9 @@ async function loadPlaywright(spec) {
   return mod.chromium ?? mod.default.chromium;
 }
 
+// The replica's own light test theme (scratch build-root script writes it): the suite is light only when SillyTavern's theme is.
+const ST_THEMES = { light: 'V1 Light' };
+
 /** Runs the whole pass. Returns the report rows; throws on a bad option. */
 export async function runMockMatch(argv) {
   const opts = parseArgs(argv);
@@ -39,7 +42,7 @@ export async function runMockMatch(argv) {
       const html = fs.readFileSync(path.join(opts.mocks, view.mock.file), 'utf8');
       await page.setViewportSize({ width: size.w, height: size.h });
       const mock = await shootMockView(page, { html, heading: view.mock.heading, out: mockPath, colorScheme: theme, steps: view.mock.steps ?? [], frame: view.mock.frame ?? '' });
-      const built = await shootBuiltView(page, { url: replica.origin, steps: view.built.steps, out: builtPath, size, colorScheme: theme, crop: view.built.crop });
+      const built = await shootBuiltView(page, { url: replica.origin, steps: view.built.steps, out: builtPath, size, colorScheme: theme, crop: view.built.crop, stTheme: ST_THEMES[theme] ?? '' });
       const result = mock.ok && built.ok ? 'shot' : [mock.error, built.error].filter(Boolean).join('; ');
       if (mock.ok && built.ok) {
         const pairFile = path.join(out.path, `${view.id}-${size.name}-${theme}-pair.html`);
