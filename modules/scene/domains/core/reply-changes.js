@@ -23,10 +23,23 @@ const cardOf = receipt => (isRec(receipt.data?.card) && text(receipt.data.card.l
 
 const ownLines = receipts => receipts.map(cardOf).filter(Boolean).map(card => ({ glyph: 'note', line: text(card.line).slice(0, 240), detail: text(card.detail).slice(0, 240) || null, applied: card.refused !== true }));
 
-function receiptsAt(tools, index, state) {
+// A time line's card is not stored: Story Director words it (`director.timeCards`) from the clock before the reply as it is replayed now
+// (`stateBefore`), so a delete of an earlier reply changes it with the story.
+function withTimeCards(all, tools, index, stateBefore) {
+    if (!all.some(receipt => receipt.type === 'capture.time') || !tools?.hasQuery?.('director.timeCards')) return all;
+    try {
+        const state = typeof stateBefore === 'function' ? stateBefore(index) : null;
+        if (!state) return all;
+        const time = state.domains?.director?.time;
+        const cards = tools.query('director.timeCards', { clock: { minutes: time?.minutes ?? null, fromDefault: time?.fromDefault === true }, receipts: all });
+        return all.map((receipt, at) => (cards?.[at] ? { ...receipt, data: { ...receipt.data, card: cards[at] } } : receipt));
+    } catch { return all; }
+}
+
+function receiptsAt(tools, index, state, stateBefore) {
     let list = [];
     try { list = typeof tools?.receipts === 'function' ? tools.receipts() ?? [] : []; } catch { list = []; }
-    const all = list.filter(entry => entry?.index === index && isRec(entry.receipt)).map(entry => entry.receipt);
+    const all = withTimeCards(list.filter(entry => entry?.index === index && isRec(entry.receipt)).map(entry => entry.receipt), tools, index, stateBefore);
     // The reader's own edits are not the reply's changes (a `ui` receipt); every other cause is. The join card's answers are (Add to party, a bench choice, Edit first's
     // Character: readerJoins): the reply offered the companion, so their joining is the reply's.
     const joins = new Set(readerJoins(all, state));
@@ -108,10 +121,10 @@ function personLines(receipts) {
  * are told by the turn once and kept nowhere a reload can read. `stateThen` is the place and weather of the state the query is asked on
  * (`{ asOf: index }` gives that reply's own).
  */
-export function replyChanges(state, args, tools, headIndex) {
+export function replyChanges(state, args, tools, headIndex, stateBefore) {
   const wanted = isRec(args) && Number.isInteger(args.index) ? args.index : headOf(headIndex);
   if (!Number.isInteger(wanted) || wanted < 0) return null;
-  const receipts = receiptsAt(tools, wanted, state);
+  const receipts = receiptsAt(tools, wanted, state, stateBefore);
   if (!receipts.length) return null;
   let weather = null;
   try { weather = tools?.hasQuery?.('scene.weather') ? text(tools.query('scene.weather')?.text) || null : null; } catch { weather = null; }

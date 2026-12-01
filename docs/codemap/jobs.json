@@ -1221,11 +1221,13 @@
   "tests/people/fill-later.test.js": "Tests the later fill's rules: when someone is due, swipe and delete, the shared Refresh budget and the cut answer.",
   "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay.",
   "core/notused/record.js": "The shared not-used record a receipt carries: notUsedData(line, reason) gives data.notUsed as one plain sentence.",
-  "core/notused/read.js": "Reads the not-used lines of one reply from its receipts (notUsedOf) for the reply card and the Inspector.",
   "modules/time/tracker/moved-days.js": "The Changes-list entry for a time change that moved the story date across a day boundary: moved N days, old date to new date.",
-  "modules/time/tracker/not-used-time.js": "The receipt data a time line adds when it was not used, cut or read in part (and which words were passed over), the moved-days entry, and the reply's Changes line.",
+  "modules/time/tracker/not-used-time.js": "The receipt data a time line adds when it was not used, cut or read in part, with the words that were passed over.",
+  "modules/time/tracker/time-card.js": "The reply Changes line of each time receipt, worked out when asked from the clock before the reply as replayed: moved days, and why a line was not used.",
+  "tests/modules/time/tracker/time-card-delete.test.js": "Tests that after a middle delete a reply's time notices match a fresh telling, on the head and per reply, after rebuild and reload.",
+  "tests/modules/time/tracker/clock-set-dated.test.js": "Tests that the reader's set date ends a default-start clock, and that this follows the edit through a swipe, deletes and a reload.",
   "tests/modules/time/tracker/not-used-host.test.js": "Tests a time line's not-used and moved notices on a whole host: receipts, the reply's Changes, swipe, delete, rebuild and reload.",
-  "tests/core/notused/not-used.test.js": "Tests the shared not-used record: the sentence, the clipping, and which receipts of a reply it reads.",
+  "tests/core/notused/not-used.test.js": "Tests the shared not-used record: the sentence and the clipping.",
   "tests/modules/time/tracker/moved-days.test.js": "Tests the moved-days entry: whole days across a day boundary, the plain text, and no entry without a forward move.",
-  "tests/modules/time/tracker/not-used-time.test.js": "Tests the receipt data a time line adds: the not-used reason and the moved entry."
+  "tests/modules/time/tracker/not-used-time.test.js": "Tests the receipt data a time line adds: the not-used reason and the words that were passed over."
 }

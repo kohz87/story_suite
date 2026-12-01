@@ -288,15 +288,18 @@ Receipt = {
 }
 ```
 
-Three `data` fields are shared by every module that uses them. All are display only (nothing replays from them):
+Two `data` fields are shared by every module that uses them. All are display only (nothing replays from them):
 
 * `data.notUsed: { line, reason }`: the receipt's line was not used, or only part of it was; `reason` is one plain
-  sentence. Write it with `notUsedData(line, reason)` (`core/notused/record.js`); `notUsedOf(receipts)`
-  (`core/notused/read.js`) lists one reply's as `[{ module, line, reason }]`.
-* `data.moved: { days, text }`: a time line moved the date forward by whole days; `text` is
-  "moved N days: <old date> → <new date>". The dates are those of the day the line was read.
-* `data.card: { line, detail?, refused? }`: a line for the reply's Changes (`reply.changes`, below). A time line
-  writes it from the two fields above.
+  sentence, as the line was read. Write it with `notUsedData(line, reason)` (`core/notused/record.js`).
+* `data.card: { line, detail?, refused? }`: a line for the reply's Changes (`reply.changes`, below).
+
+A `capture.time` receipt stores no card: after a delete of an earlier reply the days, the dates and whether a
+clock face was used can differ. `reply.changes` asks `director.timeCards({ clock, receipts })` with the clock as
+replayed before the reply (`store.before`) and that reply's receipts (`modules/time/tracker/time-card.js`): a
+"moved N days: <old date> → <new date>" line when a known date moved forward across a day, with the reason beside
+it, else the line and its reason. The receipt keeps `lineRefused: true` (none of the line was used) and
+`undated: true` (no date was known yet). The receipt's `notUsed` is the record of the first reading.
 
 ### 2.5 Validation
 

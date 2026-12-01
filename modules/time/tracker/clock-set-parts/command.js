@@ -26,6 +26,8 @@ export function clockCommand(ctx, payload) {
     // A set, not a move (Story Block's ctx.absolute, SPEC §2.2): kept exact when an earlier reply that moved the clock is
     // deleted, and later moves add on top. An older Story Block without it stores the set as a move.
     if (typeof ctx.absolute === 'function') ctx.absolute('director', '/time/minutes');
+    // The reader's date is a known date: a clock that began at the calendar's default start is no longer one (on the same edit, so it comes and goes with it).
+    if (director.time.fromDefault === true) director.time.fromDefault = false;
 
     // The short form leaves out the year (and era) while the year did not change, as the Director's own note does.
     const sameYear = before !== null && partsOf(calendar, before)?.year === year;

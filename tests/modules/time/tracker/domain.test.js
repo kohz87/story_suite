@@ -13,7 +13,7 @@ test('the part has the shape MODULES §A names', () => {
     assert.deepEqual(Object.keys(part).sort(), ['commands', 'context', 'domains', 'features', 'hooks', 'kinds', 'queries', 'settings', 'tabs']);
     assert.deepEqual(part.features.map(feature => [feature.id, feature.default]), [['story-director.initiative', true], ['story-director.threads', true]]);
     assert.deepEqual(Object.keys(part.domains), ['director']);
-    assert.deepEqual(Object.keys(part.queries), ['threads.hash', 'director.time', 'director.replyClock', 'director.calendar', 'director.threads', 'director.thread']);
+    assert.deepEqual(Object.keys(part.queries), ['threads.hash', 'director.time', 'director.replyClock', 'director.timeCards', 'director.calendar', 'director.threads', 'director.thread']);
     assert.deepEqual(Object.keys(part.commands), ['director.seed', 'director.clock', 'director.calendarNames', 'threads.offer', 'threads.accept', 'quest.edit', 'quest.giveup', 'quest.delete', 'threads.intent', 'director.initiative']);
     assert.equal(part.commands['director.initiative'].feature, 'story-director.initiative');
     assert.deepEqual(Object.keys(part.hooks), ['chatStart', 'beforeGenerate', 'afterCapture', 'replayGuard']);

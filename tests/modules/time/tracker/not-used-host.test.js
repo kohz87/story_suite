@@ -7,14 +7,15 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { notUsedOf } from '../../../../core/notused/read.js';
 
 const START = '~ time June 30, 1200, 01:30 pm';
 const reply = lines => `Story.\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 const clock = host => host.sdk.query('director.time').text;
 const receipts = (host, index = host.ctx.chat.length - 1) => (host.ctx.chat[index]?.extra?.storySuite?.receipts ?? []).filter(entry => entry.type === 'capture.time');
-const unused = host => notUsedOf(receipts(host)).map(row => row.reason);
-const moved = host => receipts(host).map(entry => entry.data.moved).filter(Boolean);
+const unused = host => receipts(host).map(entry => entry.data.notUsed?.reason).filter(Boolean);
+// The moved entries the reply's Changes shows.
+const moved = host => cards(host).map(card => card.line).filter(line => line.startsWith('moved '));
+const days = host => moved(host).map(line => Number(line.split(' ')[1]));
 const cards = (host, index = host.ctx.chat.length - 1) => (host.sdk.query('reply.changes', { index })?.lines ?? []).map(({ line, detail, applied }) => ({ line, detail, applied }));
 
 async function newHost(t) {
@@ -52,9 +53,9 @@ test('a jump cut to the longest jump says why, and how far the date moved', asyn
     assert.equal(clock(host), 'July 30, 1200, 01:30 pm');
     assert.equal(unused(host).length, 1);
     assert.match(unused(host)[0], /"\+453d" moves the story time more than 30 days at once; it moved 30 days/);
-    assert.deepEqual(moved(host), [{ days: 30, text: 'moved 30 days: June 30, 1200, 1:30 pm → July 30, 1200, 1:30 pm' }]);
+    assert.deepEqual(moved(host), ['moved 30 days: June 30, 1200, 1:30 pm → July 30, 1200, 1:30 pm']);
     const card = cards(host).at(-1);
-    assert.deepEqual([card.line, card.applied], [moved(host)[0].text, true], 'the reply\'s Changes show the move');
+    assert.deepEqual([card.line, card.applied], [moved(host)[0], true], 'the reply\'s Changes show the move');
     assert.match(card.detail, /30 days at once/);
     await sameEverywhere(t, host);
 });
@@ -83,8 +84,8 @@ test('a line read in part names the words it passed over', async t => {
 test('a skip to the next day is a move; a clean line says nothing', async t => {
     const host = await told(t, ['! time next morning']);
     assert.deepEqual(unused(host), []);
-    assert.equal(moved(host)[0].days, 1);
-    assert.match(moved(host)[0].text, /^moved 1 day: June 30, 1200, 1:30 pm → July 1, 1200, /);
+    assert.deepEqual(days(host), [1]);
+    assert.match(moved(host)[0], /^moved 1 day: June 30, 1200, 1:30 pm → July 1, 1200, /);
     await host.send('Go.', reply(['! time +5m']));
     assert.deepEqual([unused(host), moved(host), cards(host)], [[], [], []]);
     await sameEverywhere(t, host);
@@ -93,13 +94,13 @@ test('a skip to the next day is a move; a clean line says nothing', async t => {
 test('a stretch the reply\'s own date already covers is told as counted once', async t => {
     const host = await told(t, ['~ time July 2, 1200, 01:30 pm', '! time +2d']);
     assert.deepEqual(unused(host), ['This reply\'s date already covers the same stretch of time, so it was counted once.']);
-    assert.deepEqual(moved(host).map(entry => entry.days), [2]);
+    assert.deepEqual(days(host), [2]);
 });
 
 test('the joined form is one receipt with both reasons, and one move over the whole line', async t => {
     const host = await told(t, ['~ time July 2, 1200, 01:30 pm · ! time +90d']);
     assert.equal(receipts(host).length, 1);
-    assert.equal(moved(host)[0].days, 30);
+    assert.deepEqual(days(host), [30]);
     assert.match(unused(host)[0], /past where this reply began/);
 });
 
@@ -119,6 +120,6 @@ test('a swipe and a delete take the notices with their reply', async t => {
     assert.deepEqual([unused(host), moved(host)], [[], []]);
     await host.st.deleteMessage(host.ctx.chat.length - 1);
     await host.st.deleteMessage(host.ctx.chat.length - 1);
-    assert.deepEqual([unused(host), moved(host).map(entry => entry.days)], [[], [1]]);
+    assert.deepEqual([unused(host), days(host)], [[], [1]]);
     await sameEverywhere(t, host);
 });

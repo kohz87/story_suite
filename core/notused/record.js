@@ -1,6 +1,6 @@
 // Story Suite v2, core: the shared "not used" record a receipt carries. A receipt says what it left out of a line it read, and
 // why, in one plain sentence: `data.notUsed = { line, reason }`. Any module writes it on its own receipt (notUsedData, spread into
-// the receipt's `data`), and the reply's list reads it back (core/notused/read.js). Plain words only: no ids, paths or model names.
+// the receipt's `data`). Plain words only: no ids, paths or model names.
 
 /** The key a receipt's `data` uses for its "not used" record. */
 export const NOT_USED = 'notUsed';
