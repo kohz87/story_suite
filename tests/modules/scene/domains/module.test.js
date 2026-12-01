@@ -4,8 +4,9 @@ import { DESC_TEACH } from '../../../../modules/inventory/desc-teach.js';
 import { BAG_TEACH } from '../../../../modules/inventory/bag-teach.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CORE_BUDGET, CORE_KINDS, CORE_MODULE_ID, CORE_STATIC, createCoreModule, createCorePart, youGrammar } from '../../../../modules/scene/domains/index.js';
-import { GEAR_ITEM_GRAMMAR } from '../../../../modules/scene/domains/core/constants-parts/identity.js';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { CORE_PROMPT_BLOCKS } from '../../../../modules/scene/domains/core/prompt-blocks.js';
+import { CORE_BUDGET, CORE_KINDS, CORE_MODULE_ID, createCoreModule, createCorePart, youGrammar } from '../../../../modules/scene/domains/index.js';
 import { currencyOf, moneyLine } from '../../../../modules/inventory/money.js';
 import { youNote } from '../../../../modules/scene/index.js';
 import { createHarness, initialState, line } from '../../inventory/helpers/fake-ctx.js';
@@ -62,7 +63,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
     assert.equal(module.capture.kinds.mount.feature, 'story-block.mounts');
     for (const name of ['mounts.list', 'mounts.pace']) assert.equal(module.queries[name].feature, 'story-block.mounts', name);
     for (const name of ['mounts.edit', 'mounts.ride', 'mounts.add', 'mounts.remove']) assert.equal(module.commands[name].feature, 'story-block.mounts', name);
-    for (const kind of Object.values(CORE_KINDS)) assert.ok(kind.grammar && !kind.grammar.includes('\n'));
+    for (const kind of Object.values(CORE_KINDS)) { const said = typeof kind.grammar === 'function' ? kind.grammar() : kind.grammar; assert.ok(said && !said.includes('\n')); }
     assert.equal(module.context.budget, CORE_BUDGET);
     assert.deepEqual(module.tabs.map(tab => tab.id), [], 'the default screens replace the code tabs');
     assert.deepEqual(module.screens.map(screen => screen.id), ['story-block/home', 'story-block/inventory', 'story-block/scene', 'story-block/changes-card', 'story-block/inspector']);
@@ -76,6 +77,8 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
     assert.doesNotThrow(() => JSON.stringify(initialState([module])));
     assert.doesNotThrow(() => createCoreModule({ hooks: () => 'not a list' }).context.tail(view(initialState([module]))));
 });
+
+const CORE_STATIC = blockText(CORE_PROMPT_BLOCKS, 'scene.core.statics');
 
 test('static() is byte-identical whatever the state', () => {
     const module = core({}, CROWNS);
@@ -174,7 +177,7 @@ test('createCorePart gives the same pieces in the MODULES.md part shape', () => 
         const said = typeof kind.grammar === 'function' ? kind.grammar() : kind.grammar;
         // The item line ends with the supplies, description and Bag sentences.
         // (With no chat to ask, `you` also teaches the body and age of rule mark `youBody`.)
-        assert.equal(said, name === 'item' ? `${CORE_KINDS.item.grammar}${GEAR_ITEM_GRAMMAR}${SUPPLY_WORDS} ${DESC_TEACH} ${BAG_TEACH}` : name === 'you' ? youGrammar('', true) : CORE_KINDS[name].grammar);
+        assert.equal(said, name === 'item' ? CORE_KINDS.item.grammar() + blockText(CORE_PROMPT_BLOCKS, 'scene.item.gear') + SUPPLY_WORDS + ` ${DESC_TEACH} ${BAG_TEACH}` : name === 'you' ? youGrammar('', true) : CORE_KINDS[name].grammar());
         assert.equal(typeof kind.apply, 'function');
     }
     assert.deepEqual(Object.keys(part.commands), Object.keys(module.commands).filter(name => !/^(events|assist|savepoint|dm|rpg|people|interaction|packs)\./.test(name)));

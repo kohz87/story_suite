@@ -6,19 +6,19 @@ import { TEXT as AWAY_TEXT } from '../../../../modules/people/away/away-prompt.j
 import assert from 'node:assert/strict';
 
 import { createModule, namespaced, partSettings, PARTS, storyDirectorModule } from '../../../../modules/director/module.js';
-import { STATIC_TEXT, staticText } from '../../../../modules/time/tracker/note.js';
+import { staticText } from '../../../../modules/time/tracker/note.js';
 import { PLACES_TAIL_BUDGET, STATIC_TEXT as ATLAS_STATIC, TAIL_BUDGET as ATLAS_BUDGET, TRIP_TAIL_BUDGET } from '../../../../modules/atlas/atlas/note.js';
 import { RECAP_BUDGET } from '../../../../modules/time/recap.js';
 import { screens as SCREENS } from '../../../../modules/director/screens/index.js';
 import { mapScreen } from '../../../../modules/atlas/atlas/screen.js';
 import { chronicleScreen } from '../../../../modules/world/chronicle/screen.js';
 import { worldScreen } from '../../../../modules/world/world/index.js';
-import { STATIC_TEXT as CHRONICLE_STATIC, TAIL_BUDGET as CHRONICLE_BUDGET } from '../../../../modules/world/chronicle/note.js';
+import { chronicleStatic, TAIL_BUDGET as CHRONICLE_BUDGET } from '../../../../modules/world/chronicle/note.js';
 import { BACKLOG_BUDGET, DIGEST_TAIL_BUDGET } from '../../../../modules/world/chronicle/digest.js';
 import { part as chroniclePart } from '../../../../modules/world/chronicle/index.js';
 import { ARC_TAIL_BUDGET } from '../../../../modules/arc/domain.js';
 import { TAIL_BUDGET as CAST_BUDGET } from '../../../../modules/cast/cast/settings.js';
-import { PULSE_STATIC, STALE_REPLIES, pulseCommand, pulseHook } from '../../../../modules/world/pulse/effects.js';
+import { pulseStatic, STALE_REPLIES, pulseCommand, pulseHook } from '../../../../modules/world/pulse/effects.js';
 import { foesLeftover, foesSignature, leanFight, pulseResults } from '../../../../modules/cast/cast/entries.js';
 import { slotValue } from '../../../../modules/rpg/slot.js';
 import { createHost } from '../../../../testkit/index.js';
@@ -38,15 +38,15 @@ test('statics in part order, budgets summed, kinds dispatched to their part', ()
     // The lean diet: the World paragraphs are taught only while the story keeps a world event or a faction (env.chronicle). The check
     // rule is the Checks module's own (modules/checks), not a part of this one.
     // (The module reads that from the state itself, so a module that has seen none sends the paragraph-free static; the chronicle part's own
-    // static, given the flag, is CHRONICLE_STATIC, in tests/v2/chronicle/context.test.js.)
-    assert.equal(hostStatic(def, plain), STATIC_TEXT);
-    assert.equal(chroniclePart.context.static({ chronicle: true }), CHRONICLE_STATIC);
+    // static, given the flag, is chronicleStatic(), in tests/v2/chronicle/context.test.js.)
+    assert.equal(hostStatic(def, plain), staticText());
+    assert.equal(chroniclePart.context.static({ chronicle: true }), chronicleStatic());
     // People away (people/away): the paragraph is taught only while someone is followed or away, so the static above (nobody) has none.
     assert.equal(awayPart.context.static({ away: true }), AWAY_TEXT.static);
     assert.equal(awayPart.context.static({ away: false }), '');
     assert.equal(awayPart.context.budget, 300);
     assert.equal(hostStatic(def, id => plain(id) && id !== 'story-director.threads'), staticText({ threads: false }));
-    assert.equal(hostStatic(def, () => true, {}), `${STATIC_TEXT}\n${def.context.parts.find(part => part.feature === 'story-director.initiative').static()}\n${def.context.parts.find(part => part.feature === 'story-director.world-events').static()}\n${PULSE_STATIC}`);
+    assert.equal(hostStatic(def, () => true, {}), `${staticText()}\n${def.context.parts.find(part => part.feature === 'story-director.initiative').static()}\n${def.context.parts.find(part => part.feature === 'story-director.world-events').static()}\n${pulseStatic()}`);
     assert.equal(def.context.budget, 500 + RECAP_BUDGET + ATLAS_BUDGET + PLACES_TAIL_BUDGET + TRIP_TAIL_BUDGET + CHRONICLE_BUDGET + DIGEST_TAIL_BUDGET + BACKLOG_BUDGET + awayPart.context.budget + CAST_BUDGET + ARC_TAIL_BUDGET);
     assert.deepEqual(PARTS.map(([id]) => id), ['tracker', 'time', 'atlas', 'chronicle', 'world', 'away', 'cast', 'names', 'pulse', 'encounters', 'arc', 'ripples', 'screens']);
     assert.match(def.capture.kinds.hook.grammar, /a quest is a job/);

@@ -19,5 +19,5 @@ export { daysToWrite, needsDigest } from './digest-parts/write-days.js';
 export { NOTE, noteCommand, noteCommands } from './digest-parts/note.js';
 export { digestCommand, digestCommands } from './digest-parts/digest-command.js';
 export { YESTERDAY_TAG, LAST_DAY_TAG, DIGEST_TAIL_BUDGET, digestTailLine } from './digest-parts/tail.js';
-export { BACKLOG_BUDGET, BACKLOG_STATIC, backlogLines } from './digest-parts/backlog-lines.js';
+export { BACKLOG_BUDGET, backlogLines, backlogStatic } from './digest-parts/backlog-lines.js';
 export { BACKLOG_PIN_CHARS, backlogCue, backlogOlder } from './digest-parts/backlog-cue.js';

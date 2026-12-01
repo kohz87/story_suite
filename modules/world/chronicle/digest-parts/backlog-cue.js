@@ -1,7 +1,7 @@
 // Story Director v2, chronicle part: the pinned [Earlier days] cue and the older day lines. Pure.
 
 import { cut } from '../days.js';
-import { BACKLOG_STATIC, backlogLines } from './backlog-lines.js';
+import { backlogLines, backlogStatic } from './backlog-lines.js';
 
 /** The pinned cue is the sentence plus the newest day's line, about 80 tokens (Story Block counts four characters a token). */
 export const BACKLOG_PIN_CHARS = 320;
@@ -15,7 +15,7 @@ export const BACKLOG_PIN_CHARS = 320;
 export function backlogCue(view) {
     const lines = backlogLines(view);
     if (lines.length < 2) return [];
-    const head = `${BACKLOG_STATIC}\n${lines[0]}\n`;
+    const head = `${backlogStatic()}\n${lines[0]}\n`;
     return [{ text: `${head}${cut(lines[1], Math.max(0, BACKLOG_PIN_CHARS - head.length))}`, keep: true }];
 }
 

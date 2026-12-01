@@ -12,9 +12,9 @@ import { createHost } from '../../../../testkit/index.js';
 import { MODULE_ID, createModule } from '../../../../modules/director/module.js';
 import { fakeFightRunner } from './helpers/fake-fight-runner.js';
 import { problemList } from '../../../../modules/time/tracker/domain.js';
-import { BACKLOG_STATIC } from '../../../../modules/world/chronicle/digest.js';
+import { backlogStatic } from '../../../../modules/world/chronicle/digest.js';
 // The static part without the one sentence that explains [Earlier days] (taught once a past day is told, module/create.js `backlog`).
-const bare = text => String(text).split('\n').filter(line => line !== BACKLOG_STATIC).join('\n');
+const bare = text => String(text).split('\n').filter(line => line !== backlogStatic()).join('\n');
 import { leaderQuery, problemsQuery, swayQuery, validateRipples } from '../../../../modules/world/ripples/index.js';
 import { installBluewatch } from '../../../fixtures/director/bluewatch.js';
 

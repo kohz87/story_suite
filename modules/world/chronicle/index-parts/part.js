@@ -24,12 +24,14 @@ import { startReplayGuard } from '../world-daily/prologue.js';
 import { OPEN, openCommand } from '../world-daily/open-store.js';
 import { JUDGED, judgedCommand } from '../world-judge/judged.js';
 import { initialChronicle, validateChronicle } from '../domain.js';
-import { GRAMMAR, STATIC_TEXT, TAIL_BUDGET } from '../note.js';
+import { GRAMMAR, TAIL_BUDGET, chronicleStatic } from '../note.js';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { WORLD_PROMPT_BLOCKS } from '../../prompt-blocks.js';
 import { SURFACE, surface } from '../pick.js';
 import { queries } from '../queries.js';
 import { chronicleScreen } from '../screen.js';
 import { THREADS_FEATURE } from '../../../time/tracker/threads.js';
-import { WORLD_EVENTS, WORLD_TEACHING } from '../capture/world-parts/switch.js';
+import { WORLD_EVENTS } from '../capture/world-parts/switch.js';
 import { beforeGenerate, tail } from './hooks.js';
 
 /** The chronicle's optional mechanics (MODULES §F100). */
@@ -54,6 +56,7 @@ const surfaceHandler = Object.assign((ctx, payload) => surface(ctx, payload), { 
 export const capabilities = Object.freeze(['chronicle-lasting']);
 
 export const part = {
+    promptBlocks: WORLD_PROMPT_BLOCKS,
     features,
     capabilities,
     domains: {
@@ -85,15 +88,15 @@ export const part = {
     queries: { ...queries, ...conditionQueries, 'chronicle.directorCalls': directorCallsQuery, 'chronicle.conditionsHere': conditionsHereQuery, 'chronicle.world.brief': worldBriefQuery, 'chronicle.world.anchors': anchorsQuery },
     // The world and faction lines are the threads feature's (src/v2/threads.js); `chronicle.lasting` (a pack event's step) is code's and stays.
     kinds: {
-        world: { grammar: GRAMMAR.world, apply: applyWorldLine, feature: THREADS_FEATURE },
-        faction: { grammar: GRAMMAR.faction, heads: ['+ faction', '~ faction', '- faction'], apply: applyFactionLine, feature: THREADS_FEATURE },
+        world: { grammar: () => GRAMMAR.world, apply: applyWorldLine, feature: THREADS_FEATURE },
+        faction: { grammar: () => GRAMMAR.faction, heads: ['+ faction', '~ faction', '- faction'], apply: applyFactionLine, feature: THREADS_FEATURE },
     },
     context: {
         // Both paragraphs (World lines, Under [World]) are the threads feature's: the module sends them as a context part under it.
-        static: env => (env?.chronicle ? STATIC_TEXT : ''),
+        static: env => (env?.chronicle ? chronicleStatic() : ''),
         staticFeature: THREADS_FEATURE,
         // The conditions field and the one-line rule (new text, the owner's approval pending): only with the world-events switch on.
-        parts: [{ feature: WORLD_EVENTS, static: () => WORLD_TEACHING }],
+        parts: [{ feature: WORLD_EVENTS, static: () => blockText(WORLD_PROMPT_BLOCKS, 'story-director.chronicle.world-teaching') }],
         tail: view => tail(view),
         budget: TAIL_BUDGET + DIGEST_TAIL_BUDGET + BACKLOG_BUDGET,
     },

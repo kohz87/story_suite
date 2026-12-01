@@ -8,5 +8,5 @@
 // the world on. Within about 120 tokens; nothing when no event is open.
 // Public face: re-exports its parts.
 
-export { GRAMMAR, STATIC_TEXT, TAIL_BUDGET } from './note-parts/static-prompt.js';
+export { GRAMMAR, TAIL_BUDGET, chronicleStatic } from './note-parts/static-prompt.js';
 export { TAIL_HEADER, chronicleTail } from './note-parts/tail.js';

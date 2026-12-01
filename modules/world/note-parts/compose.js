@@ -1,7 +1,7 @@
 // Story Director: internal section composer and part-joining helpers for the note.
 
 import { looksFinished } from '../../time/tracker/tracker.js';
-import { ENCOUNTER_CUE, PACING, PACING_NO_CHANGES } from '../note-text.js';
+import { encounterCue, PACING, PACING_NO_CHANGES } from '../note-text.js';
 import { notePart, part } from '../note-format.js';
 import { addBeats, addLine, arrivalItem, awayPart, dueItem, encounterOf, recordItem, withFight, withReach } from '../note-items.js';
 import { distancesLine, header, noWeekLine } from '../note-extra.js';
@@ -95,7 +95,7 @@ export function compose({ selection, calendar, due, arriving, relevant, secrets,
     if (scheduled(selection, due, arriving, relevant)) {
         parts.push(part('Pacing', instruction ? PACING : PACING_NO_CHANGES));
         // A fight on the While away line already happened off-screen: no first blow to stop at.
-        if ([...dueNow, ...arrivingNow].some(encounterOf)) parts.push(part('Encounter cue', ENCOUNTER_CUE, ' '));
+        if ([...dueNow, ...arrivingNow].some(encounterOf)) parts.push(part('Encounter cue', encounterCue(), ' '));
     }
     // No instruction when a capture call writes the changes instead of the model.
     return [...parts, ...asks];

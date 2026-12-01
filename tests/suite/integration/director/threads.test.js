@@ -14,8 +14,8 @@ import { allowedGrammar, allowedKinds } from '../../../../modules/assist/index.j
 import { createModule, storyDirectorModule } from '../../../../modules/director/module.js';
 import { checksModule } from '../../../../modules/checks/module.js';
 import { GRAMMAR, TAIL_HEADER } from '../../../../modules/world/chronicle/note.js';
-import { PACING_TEXT, staticText } from '../../../../modules/time/tracker/note.js';
-import { STATIC_TEXT as WORLD_PARAGRAPHS } from '../../../../modules/world/chronicle/note.js';
+import { pacingText, staticText } from '../../../../modules/time/tracker/note.js';
+import { chronicleStatic } from '../../../../modules/world/chronicle/note.js';
 import { THREADS_FEATURE, THREAD_KINDS_OWNED, ownedKind, threadsOn, withoutOwnedThreads } from '../../../../modules/time/tracker/threads.js';
 import { fakeFightRunner } from './helpers/fake-fight-runner.js';
 
@@ -67,7 +67,7 @@ test('the feature: declared, on by default, out of the Lean preset; initiative a
     const stripped = withoutOwnedThreads({ time: 1, threads: { a: { kind: 'quest' }, b: { kind: 'clock' }, c: { kind: 'hook' } } });
     assert.deepEqual(Object.keys(stripped.threads), ['a', 'c']);
     // The paragraphs it owns are context parts under it, in the place they always had.
-    assert.deepEqual(def.context.parts.filter(part => part.feature === THREADS_FEATURE).map(part => part.static()), [PACING_TEXT, '']);
+    assert.deepEqual(def.context.parts.filter(part => part.feature === THREADS_FEATURE).map(part => part.static()), [pacingText(), '']);
     // The World paragraphs are taught only while the story keeps a world event or a faction (the lean diet): none in a story that has none.
 });
 
@@ -84,12 +84,12 @@ test('on: the static part and the kinds are what the fixtures hold, byte for byt
         const gone = { static: contextOf(off).static(), kinds: contextOf(off).kinds.filter(entry => entry.kind !== 'key') };
         assert.deepEqual(gone, now);
         // A fresh story keeps no world event or faction, so the World paragraphs are not taught on either side (the lean diet).
-        assert.ok(got.static.includes(PACING_TEXT));
+        assert.ok(got.static.includes(pacingText()));
         // The date rule is in the Director lines, so it is said with the threads feature off too.
         assert.match(gone.static, /Only on, due and arrive take a date, as <date, clock time>/);
-        assert.ok(!gone.static.includes(PACING_TEXT));
-        for (const paragraph of WORLD_PARAGRAPHS.split('\n')) assert.ok(!got.static.includes(paragraph) && !gone.static.includes(paragraph));
-        // The thread kinds ride on the `agenda` line; a fresh story has no route, landmark or world entry (the check line is the Checks module's).
+        assert.ok(!gone.static.includes(pacingText()));
+        for (const paragraph of chronicleStatic().split('\n')) assert.ok(!got.static.includes(paragraph) && !gone.static.includes(paragraph));
+        // The thread kinds ride on the `agenda` line; a fresh story has no route, landmark or world entry, (the check line is the Checks module's).
         // (Story Block 2.19.0 lists a kind that has only `heads` too: quest and trip carry heads, no grammar line.)
         assert.deepEqual(gone.kinds.filter(entry => entry.grammar).map(entry => entry.kind), ['hook', 'time']);
         assert.deepEqual(got.kinds.filter(entry => entry.grammar).map(entry => entry.kind).filter(kind => !gone.kinds.some(entry => entry.kind === kind && entry.grammar)).sort(), ['agenda', 'faction', 'world']);
@@ -165,9 +165,9 @@ test('off after on: all of it is kept, the notes tell nothing of it, and on agai
         host.store.rebuild();
         assert.equal(JSON.stringify(host.head()), live, 'replay equals a rebuild while off');
         // The fixed prompt answers the switch: its owned paragraphs are in the registry's context only while on.
-        assert.ok(!contextOf(host).static().includes(PACING_TEXT));
+        assert.ok(!contextOf(host).static().includes(pacingText()));
         host.features.set(THREADS_FEATURE, true);
-        assert.ok(contextOf(host).static().includes(PACING_TEXT));
+        assert.ok(contextOf(host).static().includes(pacingText()));
         await host.send('Back.', reply('Back.'));
         const backTail = tailOf(host);
         for (const label of ['Clocks:', 'Beats:', 'Do not reveal: Heir', TAIL_HEADER]) assert.ok(backTail.includes(label), label);

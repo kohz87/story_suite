@@ -7,13 +7,15 @@
 import { applyThreadLine, applyTimeLine, splitTimeCapture } from './capture.js';
 import { THREAD_KINDS } from './convert.js';
 import { initialDirector, queries, validateDirector } from './domain.js';
-import { GRAMMAR, GRAMMAR_ALONE, PACING_TEXT, TAIL_BUDGET, directorTail, grammarOf, staticText } from './note.js';
+import { GRAMMAR, TAIL_BUDGET, directorTail, grammarOf, pacingText, staticText } from './note.js';
+import { blockText } from '../../../core/prompt-blocks/block-text.js';
+import { TRACKER_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { threadCommands, threadReplayGuard } from './writers.js';
 import { questCommands } from './quest-edit.js';
 import { intentCommand } from './acceptance.js';
 import { SEED, seedCommand, seedHook, seedStartHook } from './seed.js';
 import { CALENDAR_NAMES, CLOCK, calendarNamesCommand, calendarNamesHook, clockCommand } from './clock-set.js';
-import { DEFAULT_COOLDOWN, FEATURE as INITIATIVE_FEATURE, INITIATIVE, INITIATIVE_STATIC, MAX_COOLDOWN, initiativeCommand, initiativeHook } from './initiative.js';
+import { DEFAULT_COOLDOWN, FEATURE as INITIATIVE_FEATURE, INITIATIVE, MAX_COOLDOWN, initiativeCommand, initiativeHook } from './initiative.js';
 import { DEFAULT_ELSEWHERE, MAX_ELSEWHERE } from './scene.js';
 import { PRESET_CHOICES, settingsDefaults } from './time.js';
 import { THREADS_FEATURE, ownedKind } from './threads.js';
@@ -25,11 +27,11 @@ import { THREADS_FEATURE, ownedKind } from './threads.js';
 const HEADS = { event: ['+ event'], clock: ['+ clock'], beat: ['+ beat'], secret: ['+ secret'], quest: ['+ quest'] };
 const kinds = Object.fromEntries(THREAD_KINDS.map(kind => [kind, {
     ...(HEADS[kind] ? { heads: HEADS[kind] } : {}),
-    grammar: Object.hasOwn(GRAMMAR_ALONE, kind) ? env => grammarOf(kind, env) : GRAMMAR[kind],
+    grammar: kind === 'agenda' || kind === 'hook' ? env => grammarOf(kind, env) : '',
     apply: applyThreadLine,
     ...(ownedKind(kind) ? { feature: THREADS_FEATURE } : {}),
 }]));
-kinds.time = { grammar: GRAMMAR.time, apply: applyTimeLine, split: splitTimeCapture };
+kinds.time = { grammar: () => GRAMMAR.time, apply: applyTimeLine, split: splitTimeCapture };
 
 function beforeGenerate(view, info) {
     const outs = [seedHook(view, info), initiativeHook(view)].filter(Boolean);
@@ -38,6 +40,7 @@ function beforeGenerate(view, info) {
 }
 
 export const part = {
+    promptBlocks: TRACKER_PROMPT_BLOCKS,
     domains: {
         // The story clock is a count (SPEC §2.2 "Counts move"): every move keeps the minutes it replaced
         // (`was`), so a reply deleted in the middle takes its own move back and later moves add theirs.
@@ -66,10 +69,10 @@ export const part = {
         // The Pacing paragraph is the threads feature's: the module (module.js) sends it right after this static, in the
         // same place as before, as a context part under that feature, so a prompt with the feature on is unchanged.
         static: env => staticText({ ...env, threads: false }),
-        inline: [{ feature: THREADS_FEATURE, static: () => PACING_TEXT }],
+        inline: [{ feature: THREADS_FEATURE, static: () => pacingText() }],
         tail: view => directorTail(view),
         budget: TAIL_BUDGET,
-        parts: [{ feature: INITIATIVE_FEATURE, static: () => INITIATIVE_STATIC }],
+        parts: [{ feature: INITIATIVE_FEATURE, static: () => blockText(TRACKER_PROMPT_BLOCKS, 'story-director.initiative') }],
     },
     // Seed the clock and choose optional NPC initiative before generation.
     // `chatStart`: the clock a greeting's start line gives, before anything plans the first reply.

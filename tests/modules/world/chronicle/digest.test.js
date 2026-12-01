@@ -12,12 +12,12 @@ import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { DIGEST, DIGEST_FEATURE, dayOf, orderedDays, writtenOf } from '../../../../modules/world/chronicle/days.js';
-import { BACKLOG_STATIC, LAST_DAY_TAG, YESTERDAY_TAG, digestCommands, digestTailLine } from '../../../../modules/world/chronicle/digest.js';
+import { backlogStatic, LAST_DAY_TAG, YESTERDAY_TAG, digestCommands, digestTailLine } from '../../../../modules/world/chronicle/digest.js';
 import { features, part } from '../../../../modules/world/chronicle/index.js';
 
 const STATIC_KEY = 'story_suite_static';
 // The static part without the one sentence that explains [Earlier days] (taught once a past day is told, module/create.js `backlog`).
-const bare = text => String(text).split('\n').filter(line => line !== BACKLOG_STATIC).join('\n');
+const bare = text => String(text).split('\n').filter(line => line !== backlogStatic()).join('\n');
 const TAIL_KEY = 'story_suite_tail_1';
 const sent = (host, key) => host.st.promptLog.filter(entry => entry.key === key && entry.value).map(entry => entry.value);
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
@@ -304,15 +304,15 @@ test('8/9 on the host: a first-day chat sends no [Earlier days] and no sentence;
     await host.send('Start.', reply('Evening.', ['~ time June 3, 1200, 08:00 pm', '~ place Harrow', '+ coin 40']));
     await host.send('On.', reply('Later.', ['! time +1h']));
     assert.ok(sent(host, TAIL_KEY).every(text => !text.includes('[Earlier days]')), 'a first day: nothing');
-    assert.ok(sent(host, STATIC_KEY).every(text => !text.includes(BACKLOG_STATIC)), 'and no sentence');
+    assert.ok(sent(host, STATIC_KEY).every(text => !text.includes(backlogStatic())), 'and no sentence');
     await host.send('Sleep.', reply('A long sleep.', ['! time +14h']));
     await host.send('Wake.', reply('Morning.'));
     await host.send('More.', reply('Later.'));
     const tail = sent(host, TAIL_KEY).at(-1);
     assert.match(tail, /\[Earlier days\]\nJune 3, 1200 \(yesterday\): /);
-    assert.match(tail, new RegExp(`${BACKLOG_STATIC.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n\\[Earlier days\\]`), 'the sentence rides in the tail, right before the block');
+    assert.match(tail, new RegExp(`${backlogStatic().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n\\[Earlier days\\]`), 'the sentence rides in the tail, right before the block');
     const statics = sent(host, STATIC_KEY);
-    assert.ok(statics.every(text => !text.includes(BACKLOG_STATIC)), 'the static prompt never has the sentence');
+    assert.ok(statics.every(text => !text.includes(backlogStatic())), 'the static prompt never has the sentence');
     assert.equal(new Set(statics).size, 1, 'the static prompt is the same bytes from the first reply to the last (the cached prefix never changes)');
     host.close();
 });
@@ -326,7 +326,7 @@ test('8/9 on the host: under a tail budget far too small, the [Earlier days] cue
         await host.send('More.', reply('Later.'));
         const tail = sent(host, TAIL_KEY).at(-1);
         assert.match(tail, /\[Earlier days\]\nJune 3, 1200 \(yesterday\): /);
-        assert.ok(tail.includes(BACKLOG_STATIC));
+        assert.ok(tail.includes(backlogStatic()));
     } finally {
         host.close();
     }
@@ -348,7 +348,7 @@ test('8/9 on the host: with a realistic competing tail (Story Block lines about 
     };
     const tight = await run(550);
     const roomy = await run(3000);
-    const pinned = tight.slice(tight.indexOf(BACKLOG_STATIC)).split('\n').slice(0, 3).join('\n');
+    const pinned = tight.slice(tight.indexOf(backlogStatic())).split('\n').slice(0, 3).join('\n');
     assert.ok(pinned.length <= 320, `the pinned cue is ${pinned.length} characters`);
     assert.match(tight, /\[Earlier days\]\nJune 3, 1200 \(yesterday\): /);
     // The lines of the other sections the narrator needs now are not what the cue pushed out.

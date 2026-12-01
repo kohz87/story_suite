@@ -14,7 +14,7 @@
 // Public face: re-exports its parts.
 
 export { IDLE_REPLIES, TAIL_BUDGET, TAIL_THREADS } from './note-parts/budgets.js';
-export { PACING_TEXT, STATIC_TEXT, staticText } from './note-parts/static.js';
+export { pacingText, staticText } from './note-parts/static.js';
 export { GRAMMAR, GRAMMAR_ALONE, grammarOf } from './note-parts/grammar.js';
 export { withoutEncounters } from './note-parts/encounters.js';
 export { tailThreads } from './note-parts/tail-threads.js';

@@ -26,7 +26,7 @@
 // Public face: re-exports its parts.
 
 export { DEFAULT_COOLDOWN, FEATURE, INITIATIVE, MAX_COOLDOWN } from './initiative-parts/config.js';
-export { INITIATIVE_STATIC, initiativeLine } from './initiative-parts/lines.js';
+export { initiativeLine } from './initiative-parts/lines.js';
 export { isPersona, personaName, setPersonaReader } from './initiative-parts/persona.js';
 export { cooldownOf, initiativeOn } from './initiative-parts/settings.js';
 export { cooling, pickFresh, pickOf } from './initiative-parts/pick.js';

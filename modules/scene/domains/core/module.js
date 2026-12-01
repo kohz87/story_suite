@@ -23,6 +23,7 @@ import { createPeoplePart } from '../../../people/domain/part.js';
 import { createFramePart } from '../../../../core/runtime/frame.js';
 import { CORE_BUDGET, CORE_FEATURES, CORE_MODULE_ID } from './constants.js';
 import { CORE_KINDS } from './kinds.js';
+import { CORE_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { createCorePart } from './part.js';
 import { mergeParts } from './merge.js';
 import { chatterBack, headMoved } from './extra.js';
@@ -84,7 +85,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
         version,
         features: [...CORE_FEATURES, ...INVENTORY_FEATURES].map(feature => ({ ...feature })),
         // The prompt blocks the narrator's Choices and Inner chatter lines are made of (Settings: Prompts and card).
-        promptBlocks: [...CHOICE_BLOCKS, ...CHATTER_BLOCKS],
+        promptBlocks: [...CORE_PROMPT_BLOCKS, ...CHOICE_BLOCKS, ...CHATTER_BLOCKS, ...(dataPart.promptBlocks ?? [])],
         domains: merged.domains,
         commands: { ...merged.commands, ...interactionCommands },
         // The fight board's kind (lean-rpg/board/interaction.js, handed over by the lazy stand-in once the RPG's library is loaded).
