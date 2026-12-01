@@ -36,7 +36,7 @@ test('mount riders, the mount link, load chips and a denominated purse reach the
   assert.deepEqual(cart.riders, []);
   assert.equal(vm.purse.words, '3 silver 5 pennies');
   assert.equal(vm.purse.coins, null);
-  assert.equal(vm.load, null, 'no main character: no load card (as before)');
+  assert.equal(vm.load.level, 'light', 'with no roster the reader is the one carrier: the load card shows');
   // With a main character the selector reads gear.view as asked for them: the real answer, fed in by hand.
   const q = (name, args = {}) => host.sdk.query(name, args);
   const full = selectBag({ rpg: true, items: q('inventory.items'), gear: q('gear.view', {}), wallet: q('inventory.wallet'), currency: q('inventory.currency'), mounts: q('mounts.list'), pace: q('mounts.pace'), carriers: q('gear.view', {}).carriers, pcId: 'party' });

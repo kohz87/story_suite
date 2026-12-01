@@ -115,11 +115,11 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('a Party sheet keeps 20 Tabs inside it (soak #2)', async (t) => {
+test('a Bag item sheet keeps 20 Tabs inside it (soak #2)', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
   const page = await stPage(1280);
-  await page.evaluate(() => globalThis.suite.open('party'));
-  await page.click('body > .su-layer [data-slot="weapon"]');
+  await page.evaluate(() => globalThis.suite.open('bag'));
+  await page.click('body > .su-layer .itm >> nth=0');
   await page.waitForSelector('.pty-sheet');
   let out = 0;
   for (let n = 0; n < 20; n += 1) { await page.keyboard.press('Tab'); if (!(await where(page)).sheet) out += 1; }

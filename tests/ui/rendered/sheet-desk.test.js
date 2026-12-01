@@ -78,10 +78,9 @@ function measure() {
   };
 }
 
-// Each host: the shared kit sheet (Journal's quest editor), a Party sheet (Stats), a Bag sheet (an item, its own header), World's place sheet.
+// Each host: the shared kit sheet (Journal's quest editor), a Bag sheet (an item, its own header), World's place sheet.
 const SHEETS = [
   { name: 'quest editor', tab: 'journal', clicks: ['.jnl-focus'], foot: true },
-  { name: 'Party Stats', tab: 'party', clicks: ['.sv[data-stat="STR"]'], foot: true },
   { name: 'Bag item', tab: 'bag', clicks: ['.itm[data-stack="spare-dagger"]'], foot: true },
   { name: 'World place', tab: 'world', clicks: ['g[data-pl="auvoth"]'], foot: false },
 ];
@@ -156,7 +155,7 @@ test('under 1100 px the sheets are unchanged: the quest editor is the 460 px she
 
 test('desktop: the New character wizard keeps its own frame (not the 640 sheet)', async t => {
   if (ctx.skip) return t.skip(ctx.skip);
-  const page = await open(1280, 800, 'dark', 'now', [], '&wizard=who');
+  const page = await open(1280, 800, 'dark', 'now', [], '&wizard=play-who');
   try {
     const w = await page.evaluate(() => Math.round(document.querySelector('#hx-frame .sh-ov.wz .sh-panel').getBoundingClientRect().width));
     assert.notEqual(w, 640);
