@@ -66,7 +66,7 @@ test('Changes: nothing applied and nothing unused draws nothing; folded, the chi
   installFakeDom();
   assert.equal(changesSection({ lines: [], open: false }), null);
   const folded = changesSection({ lines: LINES, open: false });
-  assert.deepEqual(folded.querySelectorAll('.chip').map(chip => chip.textContent), ['−15 silver', 'New lead: the yard test']);
+  assert.deepEqual(folded.querySelectorAll('.chip').map(chip => chip.textContent), ['−15 silver', 'New lead: the yard test ›']);
   assert.equal(folded.querySelector('.chr'), null);
   const calls = [];
   const open = changesSection({ lines: LINES, open: true, onEdit: () => calls.push('edit'), onReread: () => calls.push('reread') });

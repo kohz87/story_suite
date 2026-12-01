@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { userFolds } from '../../../ui/port/user-folds.js';
 import { createPrefs } from '../../../ui/runtime/prefs.js';
 import { foldStore } from '../../../ui/select/fold-prefs.js';
+import { createHost } from '../../../testkit/host.js';
+import { CORE_FEATURE } from '../../../core/features.js';
 
 const host = () => { const saved = []; const ctx = { extensionSettings: {}, saveSettingsDebounced: () => saved.push(1) }; return { ctx, saved }; };
 const page = (store) => createPrefs({ port: { prefs: { getDevice: () => store.get(), setDevice: (key, value) => store.set(key, value) } } });
@@ -26,4 +28,13 @@ test('only the reply sections are kept there; other folds and broken values are 
   ctx.extensionSettings.storySuite = { ui: { replyFolds: { 'reply.next': 'yes', other: true, 'reply.rolls': false } } };
   assert.deepEqual(store.get(), { 'reply.rolls': false });
   assert.deepEqual(userFolds(() => { throw new Error('no context'); }).get(), {});
+});
+
+test('the host\'s own settings load keeps the saved folds, through a boot and a settings write', async () => {
+  const host = await createHost({ settings: { ui: { replyFolds: { 'reply.rolls': false } } } });
+  assert.deepEqual(userFolds(() => host.ctx).get(), { 'reply.rolls': false });
+  userFolds(() => host.ctx).set('reply.next', true);
+  host.features.set(CORE_FEATURE.choices, true);
+  assert.deepEqual(host.ctx.extensionSettings.storySuite.ui.replyFolds, { 'reply.rolls': false, 'reply.next': true });
+  host.close();
 });

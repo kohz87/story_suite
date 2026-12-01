@@ -36,6 +36,10 @@ test('the chips: a minus is red, a held-back move neutral, the rest green; at mo
   assert.equal(chips[1].text, '−15 silver');
 });
 
+test('a quest line\'s chip is amber and points on', () => {
+  assert.deepEqual(changeChipsOf([LINES[4]]), [{ tone: 'warn', text: 'New lead: the yard test ›' }]);
+});
+
 test('no lines gives empty lists; a line with no words is skipped; non-record rows are ignored', () => {
   assert.deepEqual(changeAreasOf([]), []);
   assert.deepEqual(notUsedOf(null), []);

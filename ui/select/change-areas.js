@@ -25,8 +25,9 @@ export function notUsedOf(lines) {
 }
 
 /**
- * The folded section's chips: the applied lines (the time's only when nothing else changed: the card shows the time), at most four, each { tone, text }: a minus (money or a stat going down) red, a held-back move
- * neutral, the rest green. A reply with no applied line gives [].
+ * The folded section's chips: the applied lines (the time's only when nothing else changed: the card shows the time), at most four,
+ * each { tone, text }: a minus (money or a stat going down) red, a held-back move
+ * neutral, a quest's amber with a "›", the rest green. A reply with no applied line gives [].
  */
 export function changeChipsOf(lines) {
   const applied = list(lines).filter(row => row.applied !== false && text(row.line));
@@ -35,7 +36,9 @@ export function changeChipsOf(lines) {
     .slice(0, CHIPS_MAX)
     .map(row => {
       const word = text(row.line);
-      const tone = row.held === true ? 'plain' : /^[−-]/u.test(word) ? 'bad' : 'good';
-      return { tone, text: word };
+      if (row.held === true) return { tone: 'plain', text: word };
+      // (a quest or lead line is amber and points on: it is what comes next)
+      if (row.glyph === 'quest') return { tone: 'warn', text: `${word} ›` };
+      return { tone: /^[−-]/u.test(word) ? 'bad' : 'good', text: word };
     });
 }
