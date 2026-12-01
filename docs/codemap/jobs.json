@@ -1462,5 +1462,15 @@
   "tests/modules/director/rare-kinds.test.js": "Tests the rare-kind reading: a kept event or faction, a route or a landmark turns on its kind, a failing query throws nothing.",
   "ui/wizard/play-world.js": "What the New character window reads from the engine and SillyTavern: a query, the persona name and the chat id; a failed read answers its fallback.",
   "tests/ui/wizard/play-world.test.js": "Tests the New character window's reads: the query, the persona name, the chat id, and the fallbacks when the engine or context is missing.",
-  "ui/tabs/bag/sheet-frame.js": "Draws the Bag sheets' frame (grab bar, close button and body) that the item, asset, money and prices sheets open inside."
+  "ui/tabs/bag/sheet-frame.js": "Draws the Bag sheets' frame (grab bar, close button and body) that the item, asset, money and prices sheets open inside.",
+  "ui/theme/contrast.js": "Reads a CSS colour, lays a translucent one over another and gives the WCAG contrast ratio: the numbers the readability audit checks.",
+  "ui/game/setup-controller.js": "Holds the game screen's Setup pages (Settings, Diagnostics, Packs) as state: the open page and category, the phone's category list and back steps, the search, Explain and when a write redraws.",
+  "ui/settings/setup-actions.js": "The writes the Setup pages send: device switches to the prefs, the panel background and the look applied, every other setting and action to the port.",
+  "ui/game/setup-pages.js": "The game screen's Settings, Diagnostics and Packs page builders: each draws the Setup controller's body under its page id.",
+  "tests/ui/theme/contrast.test.js": "Tests the colour arithmetic: parsing computed colours, compositing translucent layers and the WCAG ratio.",
+  "tests/ui/game/setup-controller.test.js": "Tests the Setup controller: the page and category picks, the phone list and back steps, the search, Explain and the redraw after a write that moved a row.",
+  "tests/ui/game/setup-actions.test.js": "Tests the Setup writes: device switches to the prefs, Scene spoilers as a view pref, settings to the port, and the trackers, people and packs actions.",
+  "tests/ui/game/setup-pages.test.js": "Tests the game screen's Setup page builders: each draws its page's body tagged with the page, and a redraw keeps the chosen category.",
+  "tests/ui/rendered/light-readability.test.js": "Rendered audit of the suite's text in light and dark with SillyTavern's glow added: no text-shadow anywhere, and WCAG AA in light for the card, tabs, Bag, game screen and Setup pages.",
+  "tests/ui/rendered/game-entry.test.js": "Rendered check that the card's game-screen button opens the one game screen, with Settings, Diagnostics and Packs as its pages (right column or phone pages) and no pop-up."
 }
