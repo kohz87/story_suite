@@ -200,10 +200,9 @@ test('the mark belongs to its swipe, including the saved swipe copy', async t =>
 
 test('swiping from a loaded old reply marks only the new swipe and restores the old record byte for byte', async t => {
     const seen = [], host = await world(t, seen);
-    const setFoeCap = host.store.setFoeCap, setRuleMarks = host.store.setRuleMarks;
-    host.store.setFoeCap = host.store.setRuleMarks = () => { throw new Error('old reply'); };
+    const setRuleMarks = host.store.setRuleMarks;
+    host.store.setRuleMarks = () => { throw new Error('old reply'); };
     await host.send('Vorn falls.', reply('He falls.', ['- key Vorn | died']));
-    host.store.setFoeCap = setFoeCap;
     host.store.setRuleMarks = setRuleMarks;
     const at = host.ctx.chat.length - 1;
     await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)));

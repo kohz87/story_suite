@@ -8,12 +8,13 @@ import { inventoryScreen } from '../../../packs/screens/defaults/index.js';
 import { addFields, addPlan, editFields, editPlan } from '../../../packs/widgets/gear-form.js';
 import { validatePack } from '../../../packs/validate.js';
 import { pack } from '../../packs/helpers/fixtures.js';
+import { travelWith } from './helpers/travelling.js';
 import { show, settle, text } from '../../ui/screens/helpers.js';
 
 const available = await hostAvailable();
 const skip = available.ok ? false : available.reason;
-const ACTORS = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_astra001', name: 'Astra', pc: true }, { id: 'ac_harrak01', name: 'Harrak' }], 'party.pc': () => ({ id: 'ac_astra001' }) } };
-const OWNERS = [{ value: 'ac_astra001', label: 'Astra (you)' }, { value: 'ac_harrak01', label: 'Harrak' }];
+const PARTY = [{ id: 'npc_harrak', name: 'Harrak' }];
+const OWNERS = [{ value: 'party', label: 'Astra (you)' }, { value: 'npc_harrak', label: 'Harrak' }];
 
 async function world(t, { packs = false } = {}) {
     t.mock.method(console, 'warn', () => {});
@@ -23,8 +24,9 @@ async function world(t, { packs = false } = {}) {
         const built = validatePack(raw);
         settings.packs = [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }]; settings.selected = { [raw.kind]: raw.id };
     }
-    const host = await createHost({ modules: [ACTORS], settings });
+    const host = await createHost({ settings });
     t.after(() => host.close());
+    await travelWith(host, PARTY);
     return host;
 }
 const draw = host => show(inventoryScreen, { state: host.head(), query: host.sdk.query, draft: { wornOpen: '1' }, command: (type, payload, opts) => host.sdk.command(type, payload, opts) });
@@ -51,10 +53,10 @@ test('addFields: Item (Name, Count, Kind, Note) and Gear (Slot, Rarity, Equip on
 
 test('addPlan: one inventory.add; equipment sends slot, rarity and Equip on; the closed kit sends no rarity; other kinds send none of them', () => {
     const plan = addPlan({ kit: true });
-    const all = { name: ' Wolfskin Cap ', count: 1, kind: 'equipment', note: '', slot: 'head', rarity: 'rare', equip: 'ac_astra001' };
-    assert.deepEqual(plan({}, all).steps, [{ command: 'inventory.add', payload: { name: 'Wolfskin Cap', qty: 1, kind: 'equipment', slot: 'head', rarity: 'rare', equip: 'ac_astra001' }, keys: Object.keys(all) }]);
+    const all = { name: ' Wolfskin Cap ', count: 1, kind: 'equipment', note: '', slot: 'head', rarity: 'rare', equip: 'party' };
+    assert.deepEqual(plan({}, all).steps, [{ command: 'inventory.add', payload: { name: 'Wolfskin Cap', qty: 1, kind: 'equipment', slot: 'head', rarity: 'rare', equip: 'party' }, keys: Object.keys(all) }]);
     assert.deepEqual(plan({}, { ...all, kind: 'goods' }).steps[0].payload, { name: 'Wolfskin Cap', qty: 1, kind: 'goods' });
-    assert.deepEqual(addPlan({ kit: false })({}, all).steps[0].payload, { name: 'Wolfskin Cap', qty: 1, kind: 'equipment', slot: 'head', equip: 'ac_astra001' });
+    assert.deepEqual(addPlan({ kit: false })({}, all).steps[0].payload, { name: 'Wolfskin Cap', qty: 1, kind: 'equipment', slot: 'head', equip: 'party' });
     assert.match(plan({}, { ...all, name: ' ' }).error, /Give the item a name/);
     assert.match(plan({}, { ...all, count: 0 }).error, /whole number of at least 1/);
 });
@@ -65,11 +67,11 @@ test('editFields / editPlan: the item\'s own words, then who wears it', () => {
     assert.equal(fields.find(f => f.key === 'slot').value, 'accessory-1');
     assert.equal(fields.some(f => f.key === 'later'), false, 'the kit is open');
     const plan = editPlan(p);
-    const all = { name: 'Lucky Bone Ring', count: 1, note: 'carved', kind: 'equipment', slot: 'accessory-1', rarity: 'rare', by: 'ac_astra001' };
-    const steps = plan({ note: 'carved', by: 'ac_astra001' }, all).steps;
+    const all = { name: 'Lucky Bone Ring', count: 1, note: 'carved', kind: 'equipment', slot: 'accessory-1', rarity: 'rare', by: 'npc_harrak' };
+    const steps = plan({ note: 'carved', by: 'npc_harrak' }, all).steps;
     assert.deepEqual(steps.map(step => [step.command, step.payload]), [
         ['inventory.edit', { stack: 'it_1', group: true, note: 'carved' }],
-        ['item.equip', { stack: 'it_1', owner: 'ac_astra001', slot: 'accessory-1', transfer: true }],
+        ['item.equip', { stack: 'it_1', owner: 'npc_harrak', slot: 'accessory-1', transfer: true }],
     ]);
     assert.deepEqual(plan({ rarity: 'epic' }, { ...all, rarity: 'epic', by: '' }).steps.map(step => step.payload),
         [{ stack: 'it_1', group: true, rarity: 'epic' }]);
@@ -95,7 +97,7 @@ test('Edit of a hand-added piece: a note and a wearer in one Save finish both st
     const row = rowOf(el, 'Wolfskin Cap');
     row.querySelector('.ss-w-editable-pencil').click();
     change(labelled(row, 'Note'), 'warm');
-    change(labelled(row, 'Equipped by'), 'ac_harrak01');
+    change(labelled(row, 'Equipped by'), 'npc_harrak');
     row.querySelector('.ss-w-editable-save').click();
     await settle();
     assert.deepEqual(calls.map(([type]) => type), ['inventory.edit', 'item.equip']);
@@ -115,10 +117,10 @@ test('"+ Add item" after the first message: Rarity is Common and disabled, the h
     assert.equal(text(el.querySelector('.ss-w-editable-note')), 'Rarity comes from the story after the first message.');
     labelled(el, 'Name').value = 'Forgotten Coat';
     change(labelled(el, 'Slot'), 'body');
-    change(labelled(el, 'Equip on'), 'ac_astra001');
+    change(labelled(el, 'Equip on'), 'party');
     el.querySelector('.ss-w-editable-save').click();
     await settle();
-    assert.deepEqual(calls.map(([type, payload]) => [type, payload]), [['inventory.add', { name: 'Forgotten Coat', qty: 1, kind: 'equipment', slot: 'body', equip: 'ac_astra001' }]]);
+    assert.deepEqual(calls.map(([type, payload]) => [type, payload]), [['inventory.add', { name: 'Forgotten Coat', qty: 1, kind: 'equipment', slot: 'body', equip: 'party' }]]);
     assert.equal(host.sdk.query('inventory.items').find(item => item.name === 'Forgotten Coat').equipped, 'body');
 });
 
@@ -162,10 +164,10 @@ test('Edit after the first message: Rarity is disabled; Kind, Slot and Equipped 
     row.querySelector('.ss-w-editable-pencil').click();
     assert.equal(row.querySelector('.ss-w-editable-intro'), null);
     assert.deepEqual([labelled(row, 'Rarity').disabled, labelled(row, 'Rarity').value], [true, 'rare']);
-    change(labelled(row, 'Equipped by'), 'ac_astra001');
+    change(labelled(row, 'Equipped by'), 'party');
     row.querySelector('.ss-w-editable-save').click();
     await settle();
-    assert.deepEqual(calls.map(([type, payload]) => [type, payload.owner, payload.slot]), [['item.equip', 'ac_astra001', 'head']]);
+    assert.deepEqual(calls.map(([type, payload]) => [type, payload.owner, payload.slot]), [['item.equip', 'party', 'head']]);
     assert.equal(host.sdk.query('inventory.items').find(item => item.name === 'Wolfskin Cap').equipped, 'head');
 });
 
@@ -253,7 +255,7 @@ test('Edit: Goods made Equipment while the kit is open saves the Rarity the form
 });
 
 test('an empty chat (no greeting): the kit reads closed and "+ Add item" says in one plain sentence why', { skip }, async t => {
-    const host = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.rpg': true } }, st: { chat: [] } });
+    const host = await createHost({ settings: { features: { 'story-block.rpg': true } }, st: { chat: [] } });
     t.after(() => host.close());
     assert.deepEqual(host.sdk.query('gear.view').kit, { open: false, empty: true });
     const { el } = draw(host);

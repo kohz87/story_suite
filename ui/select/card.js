@@ -48,11 +48,10 @@ function statusesOf(answers) {
 }
 
 export function selectCard(answers = {}, opts = {}) {
-  const lead = isRec(answers['party.pc']) ? answers['party.pc'] : null;
   return {
     rpg: false,
     scene: sceneOf(answers),
-    you: { portrait: orNull(opts.portrait), name: text(lead?.name) || text(opts.persona) },
+    you: { portrait: orNull(opts.portrait), name: text(opts.persona) },
     chips: { pace: paceOf(answers['mounts.pace']) },
     statuses: statusesOf(answers),
   };

@@ -4,17 +4,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
+import { travelWith } from './helpers/travelling.js';
 import { validateInventory } from '../../../modules/inventory/index.js';
 
-const ACTORS = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_mara0001', name: 'Mara' }, { id: 'ac_wessel01', name: 'Wessel' }] } };
+const PARTY = [{ id: 'npc_mara', name: 'Mara' }, { id: 'npc_wessel', name: 'Wessel' }];
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
-const MARA = 'ac_mara0001';
+const MARA = 'npc_mara';
 
 async function fresh(t, extra = {}) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.rpg': true } }, ...extra });
+    const host = await createHost({ settings: { features: { 'story-block.rpg': true } }, ...extra });
     t.after(() => host.close());
     await host.send('Hello.', reply('The road.', ['+ item Leather Satchel', '+ item Bag', '+ item Iron Sword', '+ item Rope']));
+    await travelWith(host, PARTY);
     return host;
 }
 const stackOf = (host, name, owner = null) => host.sdk.query('inventory.items').find(item => item.name === name && (owner === null || item.owner === owner))?.stack;
@@ -75,7 +77,7 @@ test('the refusals: not a bag, a piece with its own slot, already the bag, no ba
 
 test('the Bag picker list: every bag-like item with whose it is and whether it is someone\'s bag', async t => {
     const host = await fresh(t);
-    await run(host, 'inventory.bag', { owner: 'ac_wessel01', stack: stackOf(host, 'Leather Satchel') });
+    await run(host, 'inventory.bag', { owner: 'npc_wessel', stack: stackOf(host, 'Leather Satchel') });
     const packs = host.sdk.query('gear.view', { owner: MARA }).carriers.packs.map(({ name, carry, by, bag }) => [name, carry, by, bag]);
     assert.deepEqual(packs.map(([name, carry, , bag]) => [name, carry, bag]).sort(), [['Bag', 0, false], ['Leather Satchel', 0, true]]);
     assert.equal(packs.find(row => row[0] === 'Leather Satchel')[2], 'Wessel', 'whose bag it is');
@@ -93,7 +95,7 @@ test('replay equals live: a swipe, an edited Re-read, a middle delete and a relo
     const live = stable();
     host.store.rebuild();
     assert.equal(stable(), live, 'a rebuild equals live');
-    const loaded = await createHost({ modules: [ACTORS], st: { chat: structuredClone(host.ctx.chat), extensionSettings: structuredClone(host.ctx.extensionSettings) } });
+    const loaded = await createHost({ st: { chat: structuredClone(host.ctx.chat), extensionSettings: structuredClone(host.ctx.extensionSettings) } });
     t.after(() => loaded.close());
     assert.deepEqual(loaded.head().domains.inventory, host.head().domains.inventory, 'a reload equals live');
     // An edited Re-read of the head reply keeps the bags (the reader's commands ride on it).

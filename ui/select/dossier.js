@@ -177,8 +177,9 @@ function customOf(dossier) {
   return Object.entries(fields).filter(([label]) => !['likes', 'level'].includes(keyOf(label))).map(([label, value]) => [label, text(String(value ?? ''))]).filter(([label, value]) => text(label) && value);
 }
 
+const strains = row => typeof row?.cost === 'string' && row.cost !== '' && row.cost !== 'free';
 // The rank word of an ability row: a stored word, or the word of a skill row's whole-number rank (what a roll reads).
-const skillRank = row => (Number.isInteger(row.rank) ? (row.rank > 0 || row.progress > 0 ? RANK_NAMES[clampRank(row.rank)] : null) : text(row.rank));
+const skillRank = row => (Number.isInteger(row.rank) ? (row.rank > 0 || row.progress > 0 || strains(row) ? RANK_NAMES[clampRank(row.rank)] : null) : text(row.rank));
 
 // NPC State's ability rows ({ name, description }) as the sheet's ability rows: a rank word and the practice (out of 100) are carried when a row stores them.
 function abilityRowsOf(list) {
@@ -191,21 +192,21 @@ function abilityRowsOf(list) {
 // [{ name, description }] → [[name, description]], nameless rows dropped.
 const namedRows = (value, nameOf = row => text(row.name)) => (Array.isArray(value) ? value : []).filter(isRecord).map(row => [nameOf(row), text(row.description) ?? '—']).filter(([name]) => name);
 // The ability rows with the rank and progress a roll reads (people.dossier's `abilitySkills`: the base plus practice), by name.
-// Only a skill (rank above Novice or some practice) takes the gained numbers: a plain ability stays a plain row with its description.
-const isSkillRow = row => isRecord(row) && (row.rank > 0 || row.progress > 0);
+// Only a skill (rank above Novice, some practice, or a Strain cost) takes the gained numbers: a plain ability stays a plain row with its description.
+const isSkillRow = row => isRecord(row) && (row.rank > 0 || row.progress > 0 || strains(row));
 const withSkills = dossier => {
   const gained = new Map((Array.isArray(dossier.abilitySkills) ? dossier.abilitySkills : []).filter(isRecord).map(row => [text(row.name), row]));
-  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => (isRecord(row) && isSkillRow(gained.get(text(row.name))) ? { ...row, rank: gained.get(text(row.name)).rank, progress: gained.get(text(row.name)).progress } : row));
+  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => (isRecord(row) && isSkillRow(gained.get(text(row.name))) ? { ...row, rank: gained.get(text(row.name)).rank, progress: gained.get(text(row.name)).progress, cost: gained.get(text(row.name)).cost } : row));
 };
-// An ability that is a skill (it has a rank or practice): "Name · Rank, x / 100".
+// An ability that is a skill (it has a rank, practice or a Strain cost): "Name · Rank, x / 100".
 const skillName = row => {
   const name = text(row.name);
-  return name && (row.rank > 0 || row.progress > 0) ? `${name} · ${RANK_NAMES[clampRank(row.rank ?? 0)]}, ${row.progress ?? 0} / 100` : name;
+  return name && (row.rank > 0 || row.progress > 0 || strains(row)) ? `${name} · ${RANK_NAMES[clampRank(row.rank ?? 0)]}, ${row.progress ?? 0} / 100` : name;
 };
 
 /**
  * Dossier view-model from { dossier: people.dossier, meters?: npc.meters({ name }) for its `recent` rows (no store reader for them yet), next?: npc.next, cast?: the npc.cast row, departed?: a dead person's row of npc.cast({ departed: true }), portrait?: npc.portrait,
- * away?: director.away.view (news and return date of someone away), party?: party.actors, moodTile?: NPC State's moodTile(npc), people?: people.list, place?: the scene's place name }; null when the dossier gave no answer.
+ * away?: director.away.view (news and return date of someone away), party?: people.travelling, moodTile?: NPC State's moodTile(npc), people?: people.list, place?: the scene's place name }; null when the dossier gave no answer.
  * `dossier` is people.dossier (the store's); `following` is the store's `followed` flag; ties link to stored people and bring their portrait; `likes` is left out when the dossier has none.
  * Gaps stay empty: thought, wearing, dates of memories without a stamp, secret text, death when/where/reference line.
  */
@@ -236,7 +237,6 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
     here: isHere,
     dormant: listed?.dormant === true && !dead && !isHere && !inParty,
     ...(Number.isInteger(dossier.lastSeenTurn) ? { seenTurn: dossier.lastSeenTurn } : {}),
-    partyAdd: null,
     meters: metersOf(dossier),
     stage: stageOf(next, cast?.rank),
     ...(extraMeters ? { extraMeters } : {}),

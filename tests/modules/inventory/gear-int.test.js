@@ -23,15 +23,14 @@ test('G7: Equipped by is all or nothing: if the slot is refused the item stays w
     const module = createCoreModule({ hooks: () => [], settings: () => ({}), extras: { gearOn: () => true, persona: () => 'Astra' } });
     const state = stocked(module);
     state.domains.inventory.defs['pack.fantasy/iron-sword'].slot = 'weapon';
-    state.domains.party = { actors: { ac_ren00001: { id: 'ac_ren00001', name: 'Ren' } } };
     const h = createHarness([module], { state });
     const run = payload => h.run('item.equip', payload, { cause: 'ui', extra: { feature: id => id === 'story-block.gear' || id === 'story-block.rpg' } });
     const stackOf = () => Object.values(h.state.domains.inventory.stacks).find(item => item.def === 'pack.fantasy/iron-sword');
     const before = [stackOf().owner, stackOf().equipped];
-    const refused = await run({ stack: stackOf().id, owner: 'ac_ren00001', slot: 'body', transfer: true });
+    const refused = await run({ stack: stackOf().id, owner: 'npc_ren', slot: 'body', transfer: true });
     assert.equal(refused.ok, false);
     assert.deepEqual([stackOf().owner, stackOf().equipped], before, 'nothing moved');
-    const done = await run({ stack: stackOf().id, owner: 'ac_ren00001', slot: 'weapon', transfer: true });
+    const done = await run({ stack: stackOf().id, owner: 'npc_ren', slot: 'weapon', transfer: true });
     assert.equal(done.ok, true, JSON.stringify(done));
-    assert.deepEqual([stackOf().owner, stackOf().equipped], ['ac_ren00001', 'weapon']);
+    assert.deepEqual([stackOf().owner, stackOf().equipped], ['npc_ren', 'weapon']);
 });

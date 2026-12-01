@@ -1,22 +1,22 @@
 // Owner display names (state or handler ctx) and the sentence-start capital. Pure.
 
-/** An owner's display name: "the party", an actor's name from the party domain, or the ID. */
+/** An owner's display name: "the party", a person's name from the NPC State slice (`people.npcs`), or the ID. */
 export function ownerName(state, owner) {
     if (owner === 'party') return 'the party';
-    const name = state?.domains?.party?.actors?.[owner]?.name;
+    const name = state?.domains?.people?.npcs?.[owner]?.name;
     return typeof name === 'string' && name.trim() ? name.trim() : owner;
 }
 
-/** The same, read through a handler ctx (the party domain may not exist). */
+/** The same, read through a handler ctx (the people slice may not exist). */
 export function ownerNameIn(ctx, owner) {
     if (owner === 'party') return 'the party';
-    let party = null;
+    let people = null;
     try {
-        party = ctx.read('party');
+        people = ctx.read('people');
     } catch {
-        party = null;
+        people = null;
     }
-    return ownerName({ domains: { party } }, owner);
+    return ownerName({ domains: { people } }, owner);
 }
 
 // "the party" starts a sentence as "The party"; names and IDs are left as they are.

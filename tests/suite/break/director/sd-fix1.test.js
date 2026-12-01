@@ -14,7 +14,6 @@ import { MAX_JUMP_DAYS, maxJumpMinutes, settingsDefaults, timeAfter } from '../.
 import { lastProblems, makeState, reply, thread } from '../../../modules/time/tracker/helpers/fake-ctx.js';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../integration/director/helpers/fake-fight-runner.js';
 
 const gregorian = makeCalendar('gregorian');
 const DAY = 1440;

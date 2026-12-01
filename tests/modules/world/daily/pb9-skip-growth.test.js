@@ -8,7 +8,6 @@ import { readFileSync } from 'node:fs';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { stepTally } from '../../../../modules/world/daily/step.js';
 import { slotValue } from '../../../../core/slot.js';
 import { FEATURE, newHost, reply } from './daily-host.helpers.js';
@@ -42,7 +41,7 @@ async function ersveil() {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id),
         callModel: async () => ({ ok: false, error: 'BUSY', text: '' }), canCallModel: () => true, chat: () => [] } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
+    host = await createHost({ modules: [module], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
     host.features.set(FEATURE, true);
     const installed = await host.packs.packs.install(ERSVEIL, { origin: 'pack.json' });
     await host.packs.packs.install(ERSVEIL_GAME, { origin: 'pack.json' });

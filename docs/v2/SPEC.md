@@ -1041,7 +1041,7 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   `ctx.caller`); the same command at the top with cause `ui` is `REFUSED`. A module's own command (a shop of
   its own, a reward its code decides) pays or receives through them.
 * **Owners** are the party or a member: a grant, transfer or `wallet.receive` to an `ac_` id that
-  `party.actors` (or the `party` domain) does not list is `REFUSED`.
+  `people.travelling` does not list is `REFUSED`.
 * **Money-named items.** An item named exactly the currency, singular or plural (`+ item Marks | qty: 44`,
   `- item mark`), is money: it goes to or from the party's wallet like `+ coin` / `- coin`.
 * **Story limits.** There is no per-reply cap on story money, items or goods: the story decides what it pays. (Older

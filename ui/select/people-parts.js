@@ -13,7 +13,7 @@ export function presentOf(read) {
 }
 
 export function peopleParts(read) {
-  return { list: read('people.list', {}), away: read('director.away.view', {}), party: read('party.actors', {}), ties: read('people.ties', {}), place: read('scene.place', {})?.name ?? null, present: presentOf(read) };
+  return { list: read('people.list', {}), away: read('director.away.view', {}), party: read('people.travelling', {}), ties: read('people.ties', {}), place: read('scene.place', {})?.name ?? null, present: presentOf(read) };
 }
 
 // The story lines a person was there for (the Journal's witnesses; [] with the switch off).

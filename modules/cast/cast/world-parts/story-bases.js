@@ -1,6 +1,6 @@
 // The living cast and the story's own moves (switch story-director.world-events; spec v0.14.7 §8 Latest base wins, rulings 36-37).
 // After a reply's lines, for each pack person with an NPC State dossier (`castFrom.key`): the narrator's `~ npc … | where:` changed
-// the dossier's place → a story base there; they left the party (`party.levels` marks them left) → a stays record at the party's
+// the dossier's place → a story base there; they stop travelling with You (no longer in `people.travelling`) → a stays record at the party's
 // place ("waits for You at <place>"); they rejoined → their base is cleared (they travel with You). What was last seen (the dossier
 // place, whether they had left) is kept in the `told` slot, so only a change counts; the first sight is only noted. Pure.
 
@@ -19,16 +19,19 @@ function dossiers(npcs) {
     return out;
 }
 
-/** Whether the party lists the person (by name or alias), and whether they have left: true / false, or null (not in the party). */
-function leftOf(person, party) {
+/**
+ * Whether the person travels with You now (by name or alias, `party` is `people.travelling`) and whether they have left: false while they travel; true once
+ * they no longer do, having travelled when last seen; null when they never travelled (`told` is what was last seen).
+ */
+function leftOf(person, party, told) {
     const names = new Set([person.name, ...(Array.isArray(person.aliases) ? person.aliases : [])].map(low).filter(Boolean));
-    const member = (Array.isArray(party) ? party : []).find(item => names.has(low(item?.name)));
-    return member ? member.left === true : null;
+    if ((Array.isArray(party) ? party : []).some(item => names.has(low(item?.name)))) return false;
+    return told?.left === false || told?.left === true ? true : null;
 }
 
 /**
  * The `cast.story` payload for the reply: `{ set: [{ key, at, by, routine }], clear: [key], told: [{ key, where, left }] }`, or null
- * when nothing changed. `slice` the cast store, `npcs` NPC State's dossiers, `party` `party.levels`, `place` the party's place.
+ * when nothing changed. `slice` the cast store, `npcs` NPC State's dossiers, `party` `people.travelling`, `place` the party's place.
  */
 export function storyBases(slice, { npcs = {}, party = [], place = '' } = {}) {
     const people = isRecord(slice?.people) ? slice.people : {};
@@ -38,8 +41,8 @@ export function storyBases(slice, { npcs = {}, party = [], place = '' } = {}) {
         const person = people[key];
         if (!isRecord(person) || person.alive === false || !made[key]) continue;
         const where = made[key].where;
-        const left = leftOf(person, party);
         const told = slotOf(person.told);
+        const left = leftOf(person, party, told);
         if (told && told.where === where && told.left === left) continue;
         out.told.push({ key, where, left });
         if (!told) continue;

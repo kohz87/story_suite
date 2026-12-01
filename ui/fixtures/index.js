@@ -226,7 +226,6 @@ export function fixture(variant = 'default') {
     // (People lists the cast, so a card opens its dossier; buildGame alone keeps the mock's sample for the page's own tests and screenshots)
     game: { ...buildGame({ empty: opts.empty, planShown: opts.planShown }), people: buildPeople(opts, hereList) },
     settings: buildSettings({ rpg: opts.rpg, worldEvents: opts.worldEvents }),
-    // (no join card with the RPG off: rpg.partyAdd is not answered then)
-    dossier: Object.fromEntries(Object.keys(DOSSIERS).map(id => [id, opts.rpg ? dossierFor(id) : { ...dossierFor(id), partyAdd: null }])),
+    dossier: Object.fromEntries(Object.keys(DOSSIERS).map(id => [id, dossierFor(id)])),
   };
 }

@@ -9,7 +9,6 @@ import { createModule } from '../../../modules/director/module.js';
 import { ACCEPT, END, FEATURE, UPDATE, createArcController } from '../../../modules/arc/index.js';
 import { NO_FIGHT_RULE } from '../../../modules/arc/plan.js';
 import { browserStore, createReveal } from '../../../modules/director/screens/reveal.js';
-import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
 
 const STATIC_KEY = 'story_suite_static';
 const TAIL_KEY = 'story_suite_tail_1';
@@ -42,7 +41,7 @@ async function setUp({ script = [PLAN], rpg = false, settings = {}, hostSettings
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
     host = await createHost({
         callModel: model,
-        modules: [...(rpg ? [fakeFightRunner()] : []), module],
+        modules: [module],
         settings: { ...(hostSettings ? { core: hostSettings } : {}), modules: { 'story-director': settings } },
     });
     const store = browserStore(null);

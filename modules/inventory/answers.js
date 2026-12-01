@@ -95,7 +95,7 @@ export const createInventoryQueries = env => ({
     ...createGearQueries({
         kit: () => kitOpen(env), empty: () => { try { return env?.chatEmpty?.() === true; } catch { return false; } },
         condOf, carryOf: defCarry, penalty: ENCUMBERED_PENALTY, mountsOf: mountRowsOf, loadOf: (state, tools) => readerLoad(state, tools, env),
-        names: (state, tools, id) => gearWearers(state, tools, env).names.get(id) ?? (id === 'party' ? 'The party' : holderName((name, args) => tools?.query?.(name, args), state?.domains?.party, id)),
+        names: (state, tools, id) => gearWearers(state, tools, env).names.get(id) ?? (id === 'party' ? 'The party' : holderName((name, args) => tools?.query?.(name, args), id)),
         owners: (state, tools) => gearWearers(state, tools, env).owners,
     }),
 });

@@ -83,10 +83,10 @@ test('Equip on: the reader or a party member wears it in the slot; a second acce
     assert.equal(second.ok, true, second.message);
     assert.equal(rowOf(host, 'Silver Band').equipped, 'accessory-2', 'the first place is taken');
     assert.equal(rowOf(host, 'Lucky Bone Ring').equipped, 'accessory-1', 'the first piece stays');
-    const harrak = await add(host, { name: 'Harrak\'s Cloak', kind: 'equipment', slot: 'cloak', equip: 'ac_harrak01' });
+    const harrak = await add(host, { name: 'Harrak\'s Cloak', kind: 'equipment', slot: 'cloak', equip: 'npc_harrak' });
     assert.equal(harrak.ok, true, harrak.message);
     const cloak = rowOf(host, 'Harrak\'s Cloak');
-    assert.deepEqual([cloak.owner, cloak.equipped], ['ac_harrak01', 'cloak']);
+    assert.deepEqual([cloak.owner, cloak.equipped], ['npc_harrak', 'cloak']);
 });
 
 test('Equip on needs equipment and a slot; a refusal adds nothing', { skip }, async t => {

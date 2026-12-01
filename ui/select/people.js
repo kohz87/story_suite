@@ -41,7 +41,7 @@ export const isHere = (row, _place, present = null) => row.lifeState !== 'deceas
     || (Array.isArray(present) && labelsOf(row).some(label => present.some(name => keyOf(typeof name === 'string' ? name : name?.name) === label))));
 
 /**
- * People view-model from { list: people.list (the store's rows), away?: director.away.view (news, doing and return date of those away), party?: party.actors,
+ * People view-model from { list: people.list (the store's rows), away?: director.away.view (news, doing and return date of those away), party?: people.travelling,
  * ties?: people.ties, place?: the scene's place name, filter? }; an empty view while the chat has no people yet (list null). here = isHere; elsewhere = not present, not dormant;
  * dormant (36.12: 30 replies unseen; followed, present and party people never) leaves All and is its own list; the dead are listed with their card.
  * Gaps: `said`, and the death's when and where (the store holds neither).

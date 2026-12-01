@@ -21,11 +21,11 @@ function tagsOf(you, condition) {
 
 /**
  * `answers`: the state at the reply (as selectReplyLog reads it). `opts`: { here: [{ personId, name, portrait }] (the people here at that reply),
- * rpg: bool, persona: the reader's name, portrait: the reader's portrait or null, rank: the reader's rank word; without one, the rank the story stated (`scene.you.rank`, answered only while the pack gives ranks) }.
+ * persona: the reader's name, portrait: the reader's portrait or null, rank: the reader's rank word; without one, the rank the story stated (`scene.you.rank`, answered only while the pack gives ranks) }.
  * → { date, time, place, weather, faces, you: { name, portrait, rank }, purse, tags }; the purse is the coin in words ("3 gold") or null.
  */
 export function newestTopOf(answers = {}, opts = {}) {
-  const card = selectCard(answers, { rpg: opts.rpg === true, persona: opts.persona ?? '', portrait: opts.portrait ?? null });
+  const card = selectCard(answers, { persona: opts.persona ?? '', portrait: opts.portrait ?? null });
   const wallet = isRec(answers['inventory.wallet']) ? answers['inventory.wallet'] : null;
   const coin = Number.isFinite(wallet?.coin) ? wallet.coin : null;
   const condition = text(answers['scene.you']?.condition);

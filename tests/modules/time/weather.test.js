@@ -12,7 +12,6 @@ import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
 import { makeCalendar, normalizeCalendar, PRESETS } from '../../../modules/time/calendar.js';
 import { TEMPERATE, WEATHER_FEATURE, hashOf, seasonByYear, seasonOf, tableFor, weatherFor, weatherHook, weatherKey } from '../../../modules/time/weather.js';
-import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 const weather = host => host.head().domains.scene.weather;
@@ -67,7 +66,7 @@ test('the pick is seeded by the story day and region: the same day and place, th
     assert.ok(Array.from(weatherKey(at, 'x'.repeat(200))).length <= 80, 'the key fits Story Block\'s');
 });
 
-for (const [name, modules] of [['with example fight runner', () => [fakeFightRunner(), createModule()]], ['without example fight runner', () => [createModule()]]]) {
+for (const [name, modules] of [['the host', () => [createModule()]]]) {
     test(`the weather is set each story day and region, kept on the reply (${name})`, async () => {
         const host = await createHost({ modules: modules() });
         await host.send('Morning.', reply('Bluewatch wakes.', START));

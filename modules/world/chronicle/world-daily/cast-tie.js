@@ -40,7 +40,7 @@ export function tickInputs(ctx, cast, worldCast) {
     const keys = keysOf(people);
     const names = namesOf(people, keys, worldCast);
     const withYou = new Set();
-    const party = ask(ctx, 'party.levels');
+    const party = ask(ctx, 'people.travelling');
     for (const member of Array.isArray(party) ? party : []) if (member && !member.left && names.has(low(member.name))) withYou.add(names.get(low(member.name)));
     const present = ask(ctx, 'scene.present');
     for (const item of Array.isArray(present) ? present : []) {

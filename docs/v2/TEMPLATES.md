@@ -9,7 +9,7 @@ complete screens close the page.
 {
   id: 'hero-sheet/hud', title: 'Hero', icon: 'fa-heart',
   mounts: ['hud', 'tab'],
-  data: { pc: { query: 'party.pc' } },          // → q.pc in the template
+  data: { pc: { query: 'scene.you' } },          // → q.pc in the template
   theme: { '--ss-accent': '#c9a227' },          // custom properties on the screen root
   template: '<div class="hud">…</div>',
   css: '.hud { … }',
@@ -25,7 +25,7 @@ variable, and list items are kept (and moved, not rebuilt) by their `id`.
 | Name | What it is |
 |---|---|
 | `state.<domain>.…` | The state at the mount's reply, read-only: `state.scene.place.name`, `state.inventory.stacks`, `state.meta.rev`. A `card` shows **that reply's** state; every other mount the latest. |
-| `q.<alias>` | The screen's `data` queries: `data: { pc: { query: 'party.pc' } }` gives `q.pc`. |
+| `q.<alias>` | The screen's `data` queries: `data: { pc: { query: 'scene.you' } }` gives `q.pc`. |
 | `draft.…` | A dialog's draft (forms, §6). |
 | `settings.…` | The settings of the screen's module. |
 | loop names | The names `data-each` gives its items (§3). |
@@ -44,7 +44,7 @@ Anything that is not a plain path is an expression in the **events condition lan
 
 * numbers, `'words'`, `true`, `false`, `null`;
 * `!  ==  !=  <  <=  >  >=  &&  ||` and parentheses;
-* calls: the helpers, and the language's own (`query('party.pc').level`, `quest('Granary Rats').status`,
+* calls: the helpers, and the language's own (`query('scene.you').rank`, `quest('Granary Rats').status`,
   `has('Rope', 2)`, `count(list)`, `region('Shornmarch', 'Valegard')`).
 
 The language has **no truthiness**: `&&`, `||` and `!` take `true`/`false`. Write `q.pc != null`, not
@@ -66,7 +66,7 @@ the Story Suite overlay shows.
 | `pct(a, b)` | The same as a whole percentage, 0…100. |
 | `len(x)` | Items in a list, keys in a record, characters in a word; 0 otherwise. |
 | `contains(a, b)` | Does text `a` hold `b`, ignoring case? An empty `b` matches everything; a list matches when one item does. For filter boxes: `data-if="contains(state.inventory.defs[s.def].name, draft.find)"`. |
-| `sum(list, field?)` | The numbers in a list, or a record's values, added up; with `field`, each item's field (`sum(q.rows, 'base')`, or a dotted path: `sum(state.party.actors, 'hp.cur')`). Anything that is not a number counts as 0. For a points-buy total: `sum(draft.points)`. |
+| `sum(list, field?)` | The numbers in a list, or a record's values, added up; with `field`, each item's field (`sum(q.rows, 'base')`, or a dotted path: `sum(state.scene.mounts, 'hp.cur')`). Anything that is not a number counts as 0. For a points-buy total: `sum(draft.points)`. |
 | `changed(path)` | True when **this reply's** changes touched the path: a change at it, inside it, or one that replaced something above it. Write the path bare (`changed(s.qty)`), quoted (`changed('state.scene.place')`), or as a JSON Pointer (`changed('/domains/scene')`). Loop items know where they came from, so `changed(s)` inside `data-each="state.inventory.stacks as s"` asks about that one stack. Query results (`q.…`) are copies and are never "changed". |
 | `fmt.money(n)` | Money in the smallest unit as the rules write it (`3 silver 4 copper`). |
 | `fmt.time(m)` | Story minutes on the reader's calendar. |
@@ -282,7 +282,7 @@ status badges with turns left, and the time and place. Mounts: `hud`, `tab`.
 {
   id: 'hero-sheet/hud', title: 'Hero', icon: 'fa-heart', mounts: ['hud', 'tab'],
   data: {
-    pc: { query: 'party.pc' },                               // the actor record (MODULES B1)
+    pc: { query: 'scene.you' },                               // the actor record (MODULES B1)
     xp: { query: 'party.xpToNext', args: { actor: '$pc.id' } },   // { have, need }: your rules' query
   },
   theme: { '--ss-accent': '#c9a227', '--ss-hp': '#d9534f', '--ss-xp': '#5bc0de' },

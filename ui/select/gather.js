@@ -5,7 +5,7 @@ import { personaStamp } from './persona-stamp.js';
 import { presentOf } from './people-parts.js';
 import { namesakes } from '../../modules/people/meters/npc-meters-parts/namesakes.js';
 
-const SCENE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'party.pc',
+const SCENE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'people.travelling',
   'mounts.pace', 'director.goal', 'director.next', 'atlas.trip', 'inventory.wallet', 'inventory.currency',
   'inventory.encumbrance', 'npc.cast', 'chatter.head', 'time.overdue', 'reply.changes'];
 
@@ -38,7 +38,7 @@ export function gather(read, names = SCENE) {
 }
 
 // What the selectors need beyond the answers: portraits come one name at a time.
-// The reader's own picture when no party hero names one: the people row called by the persona's name, else the persona's avatar file.
+// The reader's own picture: the people row called by the persona's name, else the persona's avatar file.
 function personaFile(c) {
   if (typeof c.user_avatar === 'string' && c.user_avatar.trim()) return c.user_avatar.trim();
   const map = c.powerUserSettings?.personas;
@@ -60,12 +60,10 @@ function personaPortrait(read, ctx) {
 export function optsOf(read, answers, ctx) {
   const portraits = {};
   for (const row of answers['npc.present'] ?? []) if (row?.name) portraits[row.name] = row.portrait ?? null;
-  const lead = answers['party.pc']?.name;
-  const leadRow = lead ? (read('people.list', {}) ?? []).find(row => row?.name === lead) : null;
   return {
     rpg: false,
     persona: ctx()?.name1 ?? '',
-    portrait: lead ? leadRow?.portrait ?? null : personaPortrait(read, ctx),
+    portrait: personaPortrait(read, ctx),
     portraits,
   };
 }

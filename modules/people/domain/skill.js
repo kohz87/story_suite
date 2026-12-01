@@ -19,9 +19,9 @@ const gainOf = (slice, id, row) => (Number.isSafeInteger(slice?.skillGain?.[gain
 const effective = (slice, id, row) => rowOfPoints(pointsOf(row) + gainOf(slice, id, row));
 const indexOf = (record, name) => (Array.isArray(record?.abilities) ? record.abilities.findIndex(row => same(row?.name, name)) : -1);
 
-/** The dossier's abilities with rank and progress as a roll reads them (base plus counted practice): [{ name, rank, progress }], kept apart from the editable rows. */
+/** The dossier's abilities with rank and progress as a roll reads them (base plus counted practice): [{ name, rank, progress, cost? }] (`cost`: the Strain tag, left out when free), kept apart from the editable rows. */
 export function skillRowsOf(slice, id, record) {
-    return (Array.isArray(record?.abilities) ? record.abilities : []).filter(row => isObject(row) && typeof row.name === 'string').map(row => ({ name: row.name, ...effective(slice, id, row) }));
+    return (Array.isArray(record?.abilities) ? record.abilities : []).filter(row => isObject(row) && typeof row.name === 'string').map(row => ({ name: row.name, ...effective(slice, id, row), ...(typeof row.cost === 'string' && row.cost && row.cost !== 'free' ? { cost: row.cost } : {}) }));
 }
 
 /** The people domain's skill command and query, for the domain named `domain`. */

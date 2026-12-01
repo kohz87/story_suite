@@ -20,7 +20,7 @@ const storedPlace = (ctx, id) => { try { const value = ctx.read('people')?.npcs?
 export function followPlace(ctx, names, place) {
     const people = ask(ctx, 'people.list', {});
     if (!Array.isArray(people) || !people.length || !place) return;
-    const party = ask(ctx, 'party.actors', {});
+    const party = ask(ctx, 'people.travelling', {});
     const inParty = new Set((Array.isArray(party) ? party : []).flatMap(namesOf));
     for (const name of names) {
         const key = foldKey(name);
@@ -37,7 +37,7 @@ export function followPlace(ctx, names, place) {
 export function leavePlace(ctx, names, place) {
     const people = ask(ctx, 'people.list', {});
     if (!Array.isArray(people) || !people.length || !place) return;
-    const party = ask(ctx, 'party.actors', {});
+    const party = ask(ctx, 'people.travelling', {});
     const inParty = new Set((Array.isArray(party) ? party : []).flatMap(namesOf));
     const at = foldKey(place);
     for (const name of names) {

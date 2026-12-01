@@ -2,14 +2,6 @@
 
 import { COND_MAX } from '../state.js';
 
-function readParty(ctx) {
-    try {
-        return ctx.read('party');
-    } catch {
-        return null;
-    }
-}
-
 // Only another module's rules wear or mend a piece (a fight, a fall, a smith's work): `ctx.caller` must
 // be set, whatever the cause. Amounts are clamped into 0…100, so a module's call never fails on a
 // number that is merely too big (its whole action would fail with it).

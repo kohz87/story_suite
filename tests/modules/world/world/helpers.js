@@ -3,7 +3,6 @@
 import { createHost } from '../../../../testkit/index.js';
 import { withD1 } from '../../../helpers/director/d1.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { FOLD_WIDGET, foldWidget, worldScreen } from '../../../../modules/world/world/index.js';
 import { compileTemplate, renderTemplate } from '../../../../packs/template/index.js';
 import { conditionEvaluator } from '../../../../packs/template/bind.js';
@@ -41,7 +40,7 @@ export async function worldHost({ rpg = false, delta = null, settings = {}, extr
     let host = null;
     const module = withD1(createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, feature: id => host?.sdk.feature(id) === true, substitute: text => host?.sdk.substitute(text) } }));
     host = await createHost({
-        modules: [...(rpg ? [fakeFightRunner()] : []), ...(delta ? [fakeDelta(delta)] : []), module, ...extra],
+        modules: [...(delta ? [fakeDelta(delta)] : []), module, ...extra],
         settings: { modules: { 'story-director': settings }, features },
     });
     return host;

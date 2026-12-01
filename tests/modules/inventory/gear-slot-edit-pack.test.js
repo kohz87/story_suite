@@ -18,7 +18,6 @@ const ITEMS = [
     { name: 'Blank Token', kind: 'equipment', rarity: 'rare' },
 ];
 const MARA = { id: 'npc_mara', name: 'Mara', aliases: [], gear: ['Cane Sword', 'Oak Buckler', 'Tin Ring'] };
-const ACTORS = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_mara0001', name: 'Mara' }, { id: 'ac_wessel01', name: 'Wessel' }] } };
 
 async function world(t, { gear = true } = {}) {
     t.mock.method(console, 'warn', () => {});
@@ -26,7 +25,6 @@ async function world(t, { gear = true } = {}) {
     const built = validatePack(raw);
     assert.equal(built.ok, true, JSON.stringify(built.errors));
     const host = await createHost({
-        modules: [ACTORS],
         settings: { features: {},
             packs: [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], selected: { [raw.kind]: raw.id } },
     });

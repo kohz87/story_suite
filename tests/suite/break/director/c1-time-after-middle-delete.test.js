@@ -8,13 +8,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../integration/director/helpers/fake-fight-runner.js';
 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 test('C1-6: deleting the reply that moved the clock takes its time back', async t => {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [fakeFightRunner(), createModule()] });
+    const host = await createHost({ modules: [createModule()] });
     t.after(() => host.close());
     await host.send('Hello.', reply('The road.', ['~ time 3 March 1200, 08:00']));
     const minutes = () => host.head().domains.director.time.minutes;

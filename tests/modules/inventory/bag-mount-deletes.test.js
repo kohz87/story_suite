@@ -4,12 +4,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
+import { travelWith } from './helpers/travelling.js';
 import { validateInventory } from '../../../modules/inventory/index.js';
 import { validateScene } from '../../../modules/scene/index.js';
 import { checkInvariants } from '../../suite/qa/helpers/oracle.js';
 
-const ACTORS = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_mara0001', name: 'Mara' }, { id: 'ac_wessel01', name: 'Wessel' }] } };
-const MARA = 'ac_mara0001';
+const PARTY = [{ id: 'npc_mara', name: 'Mara' }, { id: 'npc_wessel', name: 'Wessel' }];
+const MARA = 'npc_mara';
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 const last = host => host.ctx.chat.length - 1;
 const stackOf = (host, name) => host.sdk.query('inventory.items').find(item => item.name === name)?.stack;
@@ -19,9 +20,10 @@ const ok = async (host, name, payload) => { const out = await host.sdk.command(n
 
 async function fresh(t) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [ACTORS] });
+    const host = await createHost({});
     t.after(() => host.close());
     await host.send('Hello.', reply('The road.', ['~ place Stray Oar | kind: inn', '+ item Rope']));
+    await travelWith(host, PARTY);
     return host;
 }
 function steady(host, label) {

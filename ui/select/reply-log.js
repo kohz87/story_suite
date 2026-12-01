@@ -8,7 +8,7 @@ import { isHere } from './people.js';
 import { isCarrier, readRecord } from '../../core/persist.js';
 import { prefixKeys } from './reply-keys.js';
 
-const STATE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'party.pc', 'party.actors', 'inventory.currency', 'inventory.wallet', 'people.list', 'scene.present'];
+const STATE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'inventory.currency', 'inventory.wallet', 'people.list', 'scene.present'];
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const list = value => (Array.isArray(value) ? value : []);
 
@@ -69,13 +69,12 @@ function stateCard(read, cache, key, index, persona) {
   if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
   const answers = answersAt(read, index);
   const here = hereOf(answers);
-  const rpg = list(answers['party.actors']).length > 0;
   const made = {
     index,
     rolls: rollsOf(answers[ROLLS_QUERY]),
     changes: replyLines(answers) ?? [],
     here,
-    closed: newestTopOf(answers, { here, rpg, persona }),
+    closed: newestTopOf(answers, { here, persona }),
   };
   if (cache) { cache.set(key, made); while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value); }
   return made;

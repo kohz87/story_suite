@@ -146,7 +146,7 @@ test('receipts and untold read the same after a seal (the sealed replies\' too),
 
 test('writes onto a sealed reply are refused, a rewind past the edge is refused before branching, and at() of a sealed reply is null', () => {
     const { sealed } = twins();
-    assert.throws(() => sealed.store.setFoeCap(4), /older than the last 4 replies/);
+    assert.throws(() => sealed.store.setRuleMarks(4, []), /older than the last 4 replies/);
     assert.throws(() => sealed.store.setNarrated(4, []), /older than the last 4 replies/);
     assert.throws(() => sealed.store.truncate(4, 1, { dryRun: true, chat: sealed.ctx.chat.slice(0, 5) }), /Return in time reaches back 4 replies/);
     assert.equal(sealed.store.at(4), null);

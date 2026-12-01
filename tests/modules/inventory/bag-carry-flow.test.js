@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { validateInventory } from '../../../modules/inventory/index.js';
 import { validateScene } from '../../../modules/scene/index.js';
+import { travelWith } from './helpers/travelling.js';
 import { checkInvariants } from '../../suite/qa/helpers/oracle.js';
 
-const ACTORS = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_mara0001', name: 'Mara' }, { id: 'ac_wessel01', name: 'Wessel' }] } };
+const PARTY = [{ id: 'npc_mara', name: 'Mara' }, { id: 'npc_wessel', name: 'Wessel' }];
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 const last = host => host.ctx.chat.length - 1;
 const ok = async (host, name, payload) => { const out = await host.sdk.command(name, payload); assert.equal(out.ok, true, `${name}: ${out.message}`); return out; };
@@ -14,9 +15,10 @@ const snapshot = host => JSON.stringify([host.head().domains.inventory, host.hea
 
 async function fresh(t) {
   t.mock.method(console, 'warn', () => {});
-  const host = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.rpg': true } } });
+  const host = await createHost({ settings: { features: { 'story-block.rpg': true } } });
   t.after(() => host.close());
   await host.send('Hello.', reply('The road.', ['~ place Stray Oar | kind: inn', '+ item Rope']));
+  await travelWith(host, PARTY);
   return host;
 }
 function steady(host, label) {

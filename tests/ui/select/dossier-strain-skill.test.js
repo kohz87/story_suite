@@ -1,5 +1,5 @@
-// The dossier selector shows a companion's Strain-tagged ability with no rank or practice as a skill row (Novice, 0 / 100); a plain
-// ability keeps its description and gets no meter.
+// The dossier selector shows a companion's Strain-tagged ability with no rank or practice as a skill row (Novice, 0 / 100, with its
+// description as any skill row has); a plain ability gets no meter.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectDossier } from '../../../ui/select/dossier.js';
@@ -16,7 +16,7 @@ test('a Strain-tagged ability with no rank or practice reads as Novice, 0 / 100'
     assert.equal(row.rank, 'Novice');
     assert.equal(row.value, 0);
     assert.equal(row.max, 100);
-    assert.equal(row.line, undefined, 'a skill row shows its meter, not the description');
+    assert.equal(row.line, 'holds the gate', 'a skill row keeps its description beside the meter, as any skill row does');
     assert.ok(vm.profile.abilities.some(([label]) => label === 'Guard · Novice, 0 / 100'), JSON.stringify(vm.profile.abilities));
 });
 

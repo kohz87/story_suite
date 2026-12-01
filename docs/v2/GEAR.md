@@ -66,7 +66,7 @@ or its own `carry`, times its count) while it travels with the party. The load i
 worn or held alike. A companion's things and a pack's or bag's `carry` add nothing.
 
 A mount travels with the party when its `where` is empty, names the party's place, says it is ridden, led or pulled, or names the reader's character or a
-current party member by full name or first name (`carry-parts/party-names.js`: `party.actors` or the `party` domain, and the persona). A bare list of names
+current party member by full name or first name (`carry-parts/party-names.js`: `people.travelling` and the persona). A bare list of names
 ("Rav, Torka, Vessa") also gives the row's riders (`ridersOf`). **Re-reads (rule mark `mountRiders`):** a `+ item` or `~ item … qty` line of a reply without
 the mark is judged without the names (`items.carry { riders: false }`). A story line's names are those held in the chat's state, never the live persona name
 (`items.carry { stored: true }`). A `+ mount` line of a reply without the mark keeps the old cap of six rows. The row's own `carry` (1–1000, empty clears it)
@@ -109,10 +109,8 @@ checked when the pack is read.
 
 ## The roster (2.18.1)
 
-Members of the party own and wear their own gear, so something has to say who the members are. The built-in RPG answered two queries from its Character blocks and is gone; no module in this repository answers them now, and the Bag asks them and copes with no answer. A module may answer:
+Companions who travel with the reader can carry a bag, so something has to say who they are: NPC State answers `people.travelling` (`[{ id, name, aliases, present }]`, ids `npc_…`), and the Bag asks it and copes with no answer. The reader's own character is the party's bag (owner `party`, named by the persona). The old `party.actors` and `party.pc` queries are gone.
 
-* `party.actors` → `[{ id, name, pc? }]`: one actor per member in the party, in order; `pc: true` on the reader's own.
-* `party.pc` → `{ id }`: the reader's own character, else null (nothing guesses who the reader is). Only the id: the header keeps the persona's name.
 
 **The id is the block's, never the name's.** It is `ac_` and 8 base-36 characters worked out from the member's data-module block id (`actorIdOf`, e.g. `pack.chat/mara`),
 so a rename, a rebuild, a reload, a swipe or a Re-read give the same one. A pack's cast member that joins is a block like any other: `+ party Mara` makes `pack.chat/mara`,
@@ -122,7 +120,7 @@ and its actor is the owner of their signature gear, found by that id (`gearOwner
 `inventory.release` takes their pieces off, moves them to the party bag, clears their bound mark, and gives what was set aside for them (`kept`) to the bag the same way
 (plain items, condition kept; nothing runs when they held nothing).
 
-**Existing chats.** Nothing is moved: stacks owned by `party` stay the party bag, which is the reader's own Character's (`party.pc`, shown as "the main character first" in Equipped
+**Existing chats.** Nothing is moved: stacks owned by `party` stay the party bag, which is the reader's own ( shown as "the main character first" in Equipped
 by). A member's gear becomes theirs only when it is equipped to them from Edit (`item.equip` with `transfer: true`) or granted on join. A chat made by 2.18.0 replays byte for byte
 (the stored receipts are applied, not rerun; a join that gave nothing, "no party roster", stays as it was); the first new action runs on the new rules.
 

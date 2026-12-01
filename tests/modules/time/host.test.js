@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { PARTS, createModule } from '../../../modules/director/module.js';
 import { part as time } from '../../../modules/time/index.js';
-import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
 import { backlogStatic } from '../../../modules/world/chronicle/digest.js';
 // The static part without the one sentence that explains [Earlier days] (taught once a past day is told, module/create.js `backlog`).
 const bare = text => String(text).split('\n').filter(line => line !== backlogStatic()).join('\n');
@@ -17,7 +16,7 @@ const STATIC_KEY = 'story_suite_static';
 const TAIL_KEY = 'story_suite_tail_1';
 const sent = (host, key) => host.st.promptLog.filter(entry => entry.key === key && entry.value).map(entry => entry.value);
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
-const newHost = () => createHost({ modules: [fakeFightRunner(), createModule({ parts: [...PARTS.filter(([id]) => id !== 'time'), ['time', time]] })] });
+const newHost = () => createHost({ modules: [createModule({ parts: [...PARTS.filter(([id]) => id !== 'time'), ['time', time]] })] });
 
 test('on the host: the lapse is told once in [Happened], the recap once in the tail, both again on a swipe', async () => {
     const host = await newHost();
