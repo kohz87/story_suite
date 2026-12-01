@@ -5,13 +5,13 @@ import { numbersOf } from '../../../modules/checks/numbers-read.js';
 
 const numbers = numbersOf({});
 
-test('the difficulty words map to their settings, and normal is the default difficulty', () => {
+test('the difficulty words map to their settings, and normal is fair', () => {
     assert.equal(dcOf('easy', numbers), 10);
     assert.equal(dcOf('fair', numbers), 12);
     assert.equal(dcOf('hard', numbers), 14);
     assert.equal(dcOf('very hard', numbers), 17);
     assert.equal(dcOf('Near  Impossible', numbers), 20);
-    assert.equal(dcOf('normal', numbers), 15);
+    assert.equal(dcOf('normal', numbers), 12, 'normal is fair, not the default difficulty (15, above hard)');
 });
 
 test('a whole number from 1 to 40 is itself, with or without "dc"', () => {
@@ -26,5 +26,5 @@ test('an unknown word is null, and the words follow the settings', () => {
     assert.equal(dcOf('impossible', numbers), null);
     assert.equal(dcOf(undefined, numbers), null);
     assert.equal(dcOf('easy', numbersOf({ dcEasy: 8 })), 8);
-    assert.equal(dcOf('normal', numbersOf({ defaultDc: 18 })), 18);
+    assert.equal(dcOf('normal', numbersOf({ dcFair: 11 })), 11);
 });

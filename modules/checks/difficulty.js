@@ -1,5 +1,5 @@
 // The difficulty a check line writes: a difficulty word (easy, fair, hard, very hard, near impossible: their numbers are settings), "normal"
-// (the default difficulty setting), or a whole number from 1 to 40. Pure.
+// (the same as fair), or a whole number from 1 to 40. Pure.
 
 const WHOLE = /^\d+$/u;
 
@@ -11,6 +11,6 @@ export function dcOf(value, numbers) {
         const number = Number(text);
         return number >= 1 && number <= 40 ? number : null;
     }
-    if (text === 'normal') return numbers.defaultDc;
+    if (text === 'normal') return numbers.words.fair;
     return Object.hasOwn(numbers.words, text) ? numbers.words[text] : null;
 }

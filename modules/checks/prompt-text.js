@@ -7,7 +7,7 @@ export const CHECK_GRAMMAR = '? check <skill or stat> — what is tried | dc: ea
 /** When to call a check, how to pick its difficulty, and how to tell each result. Short plain text. */
 export const CHECK_TEACHING = [
     'Checks: for an uncertain try that matters, tell it up to the try, leave the outcome open, and write one check line.',
-    'Difficulty from the scene: easy, fair, hard, very hard or near impossible; leave dc out for the default.',
+    'Difficulty from the scene: easy (a safe try), fair, hard, very hard, near impossible (almost never works); leave dc out for the default.',
     'Code rolls; the result comes under [Happened]. Never choose it or roll the same try again.',
     'Tell it as given: great success (more than asked), success, success at a cost (it works, the price shows), failure (it fails, the world moves).',
 ].join('\n');

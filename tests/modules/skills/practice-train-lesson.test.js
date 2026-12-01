@@ -36,7 +36,7 @@ test('practice from another module is refused, and a skill that is not the reade
 
 test('practice carries a rank up with the result naming it', () => {
     const { state, id } = withSkill(0, 97);
-    const out = run(state, 'skills.practice', { skill: id, check: CHECK, band: 'great', dc: 14 }, { cause: 'capture', caller: 'checks', checks: CHECKS });
+    const out = run(state, 'skills.practice', { skill: id, check: CHECK, band: 'great', dc: 16 }, { cause: 'capture', caller: 'checks', checks: CHECKS });
     assert.deepEqual([standingOf(out.state.domains.skills.skills[id]).rank, standingOf(out.state.domains.skills.skills[id]).progress, out.result.data.v2.result.rankUp], [1, 7, 'Apprentice']);
 });
 

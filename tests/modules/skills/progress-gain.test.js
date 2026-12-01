@@ -37,8 +37,11 @@ test('reaching Legend leaves the progress at 0, and Legend takes no more practic
 
 test('the practice gain: failure 3, trivial 1, a hard success 10, any other success 5 (numbers decide)', () => {
     assert.equal(practiceGain({ band: 'failure', dc: 15 }, numbers), 3);
-    assert.equal(practiceGain({ band: 'success', dc: 10 }, numbers), 1);
-    assert.equal(practiceGain({ band: 'great', dc: 14 }, numbers), 10);
+    assert.equal(practiceGain({ band: 'success', dc: 9 }, numbers), 1);
+    assert.equal(practiceGain({ band: 'success', dc: 10 }, numbers), 5, 'easy is not trivial');
+    assert.equal(practiceGain({ band: 'success', dc: 15 }, numbers), 5, 'the default difficulty pays an ordinary success');
+    assert.equal(practiceGain({ band: 'great', dc: 14 }, numbers), 5);
+    assert.equal(practiceGain({ band: 'great', dc: 16 }, numbers), 10);
     assert.equal(practiceGain({ band: 'success', dc: 12 }, numbers), 5);
     assert.equal(practiceGain({ band: 'at a cost', dc: 17 }, numbers), 5);
 });
