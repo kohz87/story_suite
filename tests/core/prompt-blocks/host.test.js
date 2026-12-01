@@ -108,3 +108,42 @@ test('after a restart over the stored settings and chat, both texts and the card
     assert.equal(promptText('card.custom-1', ''), 'How hungry.');
     assert.notEqual(promptText('story-director.arc-planner', ''), 'Old planner.', 'the reset holds');
 });
+
+const CHOICE = 'scene.choice.wording';
+
+async function withBothTexts(t) {
+    const host = await started(t);
+    const builtIn = choiceGrammar();
+    host.writes.prompts.set(CHOICE, '(all chats, [[max]])', 'global');
+    return { host, builtIn };
+}
+
+test('over an all-chats text, this chat can be set to the built-in text: by saving it, or by Reset with nothing of its own', async t => {
+    const { host, builtIn } = await withBothTexts(t);
+    const chat = () => host.sdk.promptBlocks().chat[CHOICE];
+    const wording = host.sdk.promptBlocks().registry.get(CHOICE).text;
+    host.writes.prompts.set(CHOICE, wording, 'chat');
+    assert.equal(choiceGrammar(), builtIn, 'saved as the built-in text');
+    assert.deepEqual(chat(), { builtIn: true }, 'no copy of the text: a later release is followed');
+    host.writes.prompts.keep(CHOICE, 'chat');
+    assert.deepEqual(chat(), { builtIn: true });
+    host.writes.prompts.reset(CHOICE, 'chat');
+    assert.equal(choiceGrammar(), '? choice Climb the wall (all chats, 4)', 'and the all-chats text comes back');
+    host.writes.prompts.reset(CHOICE, 'chat');
+    assert.equal(choiceGrammar(), builtIn, 'Reset for this chat, which had no text of its own');
+    assert.equal(host.sdk.promptBlocks().global[CHOICE].text, '(all chats, [[max]])', 'other chats keep theirs');
+    host.writes.prompts.reset(CHOICE, 'global');
+    assert.equal(chat(), undefined);
+    host.writes.prompts.set(CHOICE, wording, 'chat');
+    assert.equal(chat(), undefined, 'with nothing under it, the built-in text is no override');
+});
+
+test('a changed name of an own field keeps the text written over its line; changed keep words replace it', async t => {
+    const host = await started(t);
+    host.writes.prompts.cardAdd({ name: 'Hunger', keep: 'How hungry.' });
+    host.writes.prompts.set('card.custom-1', 'Meals since noon.', 'global');
+    host.writes.prompts.cardEdit('custom-1', { name: 'Appetite', keep: 'How hungry.' });
+    assert.equal(promptText('card.custom-1', ''), 'Meals since noon.');
+    host.writes.prompts.cardEdit('custom-1', { name: 'Appetite', keep: 'How famished.' });
+    assert.equal(promptText('card.custom-1', ''), 'How famished.');
+});

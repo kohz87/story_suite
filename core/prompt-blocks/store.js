@@ -26,10 +26,11 @@ export function createPromptStore({ registry, readGlobal = () => ({}), writeGlob
     return {
         /** The overrides of one scope → { [id]: { text, base } }. */
         overrides: scope => scoped(scope).read(),
-        /** Set `text` as this scope's override of block `id` (blank or the default text removes it). */
+        /** Set `text` as this scope's override of block `id` (blank or the default text removes it; for this chat, the default over an all-chats text is kept). */
         set(id, text, scope = 'global') {
             const { read, write } = scoped(scope);
-            write(edit(read(), id, (map, block) => setOverride(map, block, text)));
+            const overOther = scope === 'chat' && Object.hasOwn(maps.global.read(), id);
+            write(edit(read(), id, (map, block) => setOverride(map, block, text, { overOther })));
         },
         /** Remove this scope's override of `id`: Reset to default, or Use new after a default changed. */
         reset(id, scope = 'global') {
