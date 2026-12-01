@@ -13,13 +13,15 @@
 .hback[hidden]{display:none}
 .su-root .sov .shd .x{width:30px;height:30px;min-width:30px;border-radius:50%;background:transparent;border:1px solid var(--gs-ctl);font:800 15px var(--su-font);position:relative}
 .su-root .sov .shd .x::after{content:'';position:absolute;inset:-7px}
+/* The game screen under Settings is hidden while Settings is open: they read as one frame */
+.su-root[data-settings] .gframe{visibility:hidden}
 /* Left column */
-.gnav{width:200px;flex:none;border-right:1px solid var(--gs-edge);background:var(--gs-nav);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
-.gnav>small{font:900 11px var(--su-font);color:var(--su-muted);margin:10px 10px 2px;letter-spacing:.04em}
+.sov .gnav{width:200px;flex:none;border-right:1px solid var(--gs-edge);background:var(--gs-nav);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.sov .gnav>small{font:900 11px var(--su-font);color:var(--su-muted);margin:10px 10px 2px;letter-spacing:.04em}
 .su-root .sov .gi{flex:none;text-align:left;background:none;border:1px solid transparent;border-radius:9px;padding:8px 12px;color:var(--su-soft);font:800 14px var(--su-font);cursor:pointer}
 .su-root .sov .gi[aria-current="true"]{background:var(--gs-box);color:var(--su-text);border-color:var(--gs-line);box-shadow:inset 3px 0 0 var(--gs-accent)}
 .scats{display:flex;flex-direction:column;gap:1px}
-.gnav .subnav{flex:none;margin:2px 0 6px 10px;padding-left:8px;border-left:1px solid var(--gs-line)}
+.sov .gnav .subnav{flex:none;margin:2px 0 6px 10px;padding-left:8px;border-left:1px solid var(--gs-line)}
 .su-root .sov .scats .si3{text-align:left;background:none;border:0;border-radius:8px;padding:5px 10px;color:var(--su-muted);font:700 13px var(--su-font);cursor:pointer}
 .su-root .sov .scats .si3[aria-current="true"]{background:rgba(143,123,255,.18);color:var(--su-text)}
 .scats .si3 .go{display:none}
@@ -129,7 +131,7 @@
 .pkmore{display:flex;gap:14px;flex-wrap:wrap}
 /* Phone: the home list, then each page; Settings goes through its category list */
 @container (max-width:600px){
- .gnav{display:none}
+ .sov .gnav{display:none}
  .shd .ttl .dk{display:none}.shd .ttl .ph{display:inline}
  .hback{display:block}
  .su-root .sov .smain{padding:12px}
