@@ -1219,5 +1219,12 @@
   "modules/people/calls/fill-later-scope.js": "Says which of background and personality a person lacks, and cuts a Refresh answer to those fields.",
   "tests/people/refresh-marks.test.js": "Tests that the automatic Refresh counts make one string in the people slice and come back whole, stay out of the dossier query, and keep the take window's limit.",
   "tests/people/fill-later.test.js": "Tests the later fill's rules: when someone is due, swipe and delete, the shared Refresh budget and the cut answer.",
-  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay."
+  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay.",
+  "core/notused/record.js": "The shared not-used record a receipt carries: notUsedData(line, reason) gives data.notUsed as one plain sentence.",
+  "core/notused/read.js": "Reads the not-used lines of one reply from its receipts (notUsedOf) for the reply card and the Inspector.",
+  "modules/time/tracker/moved-days.js": "The Changes-list entry for a time change that moved the story date across a day boundary: moved N days, old date to new date.",
+  "modules/time/tracker/not-used-time.js": "The receipt data a time line adds when it was not used or cut, and the moved-days entry when a stretch moved the date.",
+  "tests/core/notused/not-used.test.js": "Tests the shared not-used record: the sentence, the clipping, and which receipts of a reply it reads.",
+  "tests/modules/time/tracker/moved-days.test.js": "Tests the moved-days entry: whole days across a day boundary, the plain text, and no entry without a forward move.",
+  "tests/modules/time/tracker/not-used-time.test.js": "Tests the receipt data a time line adds: the not-used reason and the moved entry."
 }
