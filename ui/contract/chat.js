@@ -1,4 +1,4 @@
-// Defines the view-model shape for the chat surfaces: one card per reply, the newest reply's action line, the tab order, the modules' cards and the ✦ sheet.
+// Defines the view-model shape for the chat surfaces: one view per reply (the newest with its closed card), its action line, the modules' cards and the ✦ sheet.
 
 import { SHAPE_TYPES as T } from './shapes.js';
 import { LOOT_OFFER_SHAPE } from './loot.js';
@@ -7,23 +7,29 @@ import { LOOT_OFFER_SHAPE } from './loot.js';
 const LINE = { glyph: T.STRING, line: T.STRING, detail: { $nullable: T.STRING }, applied: T.BOOLEAN, assist: T.BOOLEAN, held: { $optional: T.BOOLEAN } };
 
 export const CHAT_SHAPE = {
-  // One card per story reply drawn (ui/select/reply-log.js), each from the state at that reply.
+  // One view per story reply drawn (ui/select/reply-log.js), each from the state at that reply.
   replies: [
     {
       index: T.NUMBER,
-      top: {
-        date: T.STRING,
-        time: T.STRING,
-        place: T.STRING,
-        weather: { $nullable: T.STRING },
-        // HP, MP and SP at that reply; `before` is the value before it when this reply moved it.
-        pools: [{ kind: { $enum: ['hp', 'mp', 'sp'] }, value: T.NUMBER, max: T.NUMBER, before: { $nullable: T.NUMBER } }],
-        condition: { $nullable: T.STRING },
-      },
+      // The Rolls section's rows (ui/select/rolls.js).
+      rolls: [{ who: T.STRING, what: T.STRING, difficulty: { $nullable: T.STRING }, die: { $nullable: T.NUMBER }, parts: [{ label: T.STRING, amount: T.NUMBER }], total: T.NUMBER, band: { $enum: ['great', 'success', 'cost', 'failure'] }, tone: { $enum: ['good', 'warn', 'bad'] }, word: T.STRING, line: T.STRING, against: { $nullable: T.STRING }, sum: T.STRING, note: { $nullable: T.STRING } }],
       changes: [LINE],
       chatter: [{ name: T.STRING, text: T.STRING }],
       here: [{ personId: T.STRING, name: T.STRING, portrait: { $nullable: T.STRING }, meters: { trust: T.NUMBER, affection: T.NUMBER, desire: T.NUMBER, tension: T.NUMBER } }],
       choices: [T.STRING],
+      // The closed card (ui/select/newest-top.js): only the newest story reply has it.
+      closed: {
+        $optional: {
+          date: T.STRING,
+          time: T.STRING,
+          place: T.STRING,
+          weather: { $nullable: T.STRING },
+          faces: [{ personId: T.STRING, name: T.STRING, portrait: { $nullable: T.STRING } }],
+          you: { name: T.STRING, portrait: { $nullable: T.STRING }, rank: { $nullable: T.STRING } },
+          purse: { $nullable: T.STRING },
+          tags: [{ tone: { $enum: ['amber', 'red', 'blue', 'grey'] }, text: T.STRING }],
+        },
+      },
     },
   ],
   // The newest reply (its index) and its action line (ui/select/reply-actions.js); null while the chat has no reply.
@@ -41,8 +47,6 @@ export const CHAT_SHAPE = {
       },
     },
   },
-  // The tabs' order and which show (Settings › Chat extras › Tabs; ui/select/reply-tabs.js).
-  tabs: [{ id: { $enum: ['changes', 'chatter', 'here', 'choices'] }, on: T.BOOLEAN }],
   // The modules' cards under the head reply (ui/select/reply-card.js); absent when none answers.
   replyCards: {
     $optional: {
@@ -61,7 +65,7 @@ export const CHAT_SHAPE = {
       ],
     },
   },
-  // The ✦ sheet's reply (null when it has nothing stored): its actions read `repaired`; its lines are the Changes tab's.
+  // The ✦ sheet's reply (null when it has nothing stored): its actions read `repaired`; its lines are the Changes section's.
   replyMenu: {
     $nullable: {
       at: T.STRING,

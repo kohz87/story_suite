@@ -9,32 +9,33 @@ const text = value => (typeof value === 'string' ? value.trim() : '');
 const list = value => (Array.isArray(value) ? value : []);
 const TONES = Object.freeze(['amber', 'red', 'blue', 'grey']);
 
-// The condition tags: `scene.you.tags` ([{ tone, text }], as the statuses lanes write them) when given, else the one condition text as a grey tag.
+// The condition tags: `scene.you.tags` ([{ tone, text }], as the statuses lanes write them) when given, else the condition text cut at each ";" and
+// "," into blue tags (grey is kept for gear damage).
 function tagsOf(you, condition) {
   const given = list(you?.tags).filter(isRec)
     .map(tag => ({ tone: TONES.includes(tag.tone) ? tag.tone : 'grey', text: text(tag.text) }))
     .filter(tag => tag.text);
   if (given.length) return given;
-  return condition ? [{ tone: 'grey', text: condition }] : [];
+  return condition.split(/[;,]/u).map(text).filter(Boolean).map(words => ({ tone: 'blue', text: words }));
 }
 
 /**
  * `answers`: the state at the reply (as selectReplyLog reads it). `opts`: { here: [{ personId, name, portrait }] (the people here at that reply),
- * rpg: bool, persona: the reader's name, portrait: the reader's portrait or null, rank: the reader's rank word once earned (null before) }.
+ * rpg: bool, persona: the reader's name, portrait: the reader's portrait or null, rank: the reader's rank word; without one, the rank the story stated (`scene.you.rank`, answered only while the pack gives ranks) }.
  * → { date, time, place, weather, faces, you: { name, portrait, rank }, purse, tags }; the purse is the coin in words ("3 gold") or null.
  */
 export function newestTopOf(answers = {}, opts = {}) {
   const card = selectCard(answers, { rpg: opts.rpg === true, persona: opts.persona ?? '', portrait: opts.portrait ?? null });
   const wallet = isRec(answers['inventory.wallet']) ? answers['inventory.wallet'] : null;
   const coin = Number.isFinite(wallet?.coin) ? wallet.coin : null;
-  const condition = text(answers['scene.you']?.condition) || null;
+  const condition = text(answers['scene.you']?.condition);
   return {
     date: card.scene.date,
     time: card.scene.time,
     place: card.scene.place,
     weather: card.scene.weather,
     faces: list(opts.here).filter(isRec).map(person => ({ personId: text(person.personId), name: text(person.name), portrait: text(person.portrait) || null })),
-    you: { name: card.you.name, portrait: card.you.portrait, rank: text(opts.rank) || null },
+    you: { name: card.you.name, portrait: card.you.portrait, rank: text(opts.rank) || text(answers['scene.you']?.rank) || null },
     purse: coin === null ? null : money(coin, answers['inventory.currency']) || null,
     tags: tagsOf(answers['scene.you'], condition),
   };

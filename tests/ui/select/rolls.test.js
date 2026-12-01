@@ -13,9 +13,8 @@ const ROW = {
   band: 'success',
 };
 
-test('the query the rolls come from is named once, for step (b) to point at lane C1’s query', () => {
-  assert.equal(typeof ROLLS_QUERY, 'string');
-  assert.ok(ROLLS_QUERY.length > 0);
+test('the query the rolls come from is named once', () => {
+  assert.equal(ROLLS_QUERY, 'reply.rolls');
 });
 
 test('a success is green and reads "success"; the chip line is what it was for, its total, and the word', () => {
@@ -30,9 +29,11 @@ test('a success is green and reads "success"; the chip line is what it was for, 
   assert.deepEqual(roll.parts, [{ label: 'Novice', amount: 0 }, { label: 'Charm', amount: 2 }]);
 });
 
-test('the open working: the die, each part with its sign, the total and the difficulty', () => {
-  const [roll] = rollsOf([ROW]);
-  assert.equal(roll.working, 'd20 12 Novice + 0 Charm + 2 = 14 vs 10');
+test('the open line: the difficulty, then the die and each part with its sign; a note is kept', () => {
+  const [roll] = rollsOf([{ ...ROW, note: 'practice +5' }]);
+  assert.equal(roll.against, 'vs 10');
+  assert.equal(roll.sum, 'd20 12 + 0 Novice + 2 Charm =');
+  assert.equal(roll.note, 'practice +5');
 });
 
 test('the bands: great and success green, at a cost amber, failure red', () => {
@@ -45,14 +46,15 @@ test('a plain check with no skill is called "Check"; a negative part reads with 
   const [roll] = rollsOf([{ ...ROW, skill: '', parts: [{ label: 'Tired', amount: -1 }], total: 9, band: 'failure' }]);
   assert.equal(roll.what, 'Check');
   assert.equal(roll.line, 'Check 9 · failure');
-  assert.equal(roll.working, 'd20 12 Tired − 1 = 9 vs 10');
+  assert.equal(roll.sum, 'd20 12 − 1 Tired =');
 });
 
 test('a roll with no die or no difficulty still reads; a text difficulty is kept as words', () => {
   const [roll] = rollsOf([{ who: 'Bernd', band: 'cost', total: 7, difficulty: 'hard', die: null, parts: [] }]);
   assert.equal(roll.die, null);
   assert.equal(roll.difficulty, 'hard');
-  assert.equal(roll.working, '= 7 vs hard');
+  assert.equal(roll.sum, '=');
+  assert.equal(roll.against, 'hard');
 });
 
 test('rows without who, a known band or a total are dropped; non-list input gives none', () => {

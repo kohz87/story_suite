@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Replies: the newest reply ends with your status card (tap it for You, Bag, Here, World, Journal), then folding Rolls, Changes and What next; older replies keep Rolls and Changes.
+- The status strip, the tabs under each reply and their setting are gone; each folding section remembers whether you keep it open.
 - Arsveil-Type0 0.1.4: before CY 611 Bluewatch now has its usual Thinning each autumn, which thins the wild, so it no longer builds up unchecked on the way to the start. Import the pack again.
 - Story time: a line such as “! time +453d 6:15 am” now moves the full stretch, then sets that time on the day it lands. Before, the stretch was lost.
 - Arsveil-Type0 0.1.3: Bluewatch can no longer fall before the Thinning opens. A long time skip from the prologue could ruin it early and move its people (Clover) away before the start.

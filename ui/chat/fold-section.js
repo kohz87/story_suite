@@ -8,14 +8,14 @@ import { h } from '../kit/dom.js';
 export function foldSection({ id, title, summary = null, open = false, onToggle = () => {}, body = null } = {}) {
   const head = h(
     'button',
-    { type: 'button', class: 'fold-h', 'aria-expanded': String(open === true), dataset: { fold: id }, onClick: () => onToggle(id, open !== true) },
-    h('span', { class: 'fold-t' }, title),
-    h('span', { class: 'fold-s' }, summary),
+    { type: 'button', class: 'rfold-h', 'aria-expanded': String(open === true), dataset: { fold: id }, onClick: () => onToggle(id, open !== true) },
+    h('span', { class: 'rfold-t' }, title),
+    h('span', { class: 'rfold-s' }, summary),
   );
   return h(
     'section',
-    { class: ['fold', open ? 'open' : 'shut'], dataset: { section: id } },
+    { class: ['rfold', open ? 'open' : 'shut'], dataset: { section: id } },
     head,
-    open ? h('div', { class: 'fold-b' }, body) : null,
+    open ? h('div', { class: 'rfold-b' }, body) : null,
   );
 }

@@ -30,12 +30,13 @@ test('the closed card: the date and time, the place, the faces, the reader’s n
   const el = closedCard(TOP, {});
   assert.equal(el.dataset.closed, '1');
   assert.equal(el.querySelector('.cc-when').textContent, 'CY 611, October 1 · 10:00 am');
-  assert.match(el.querySelector('.cc-place').textContent, /Bluewatch Village.*wet snow/su);
+  assert.equal(el.querySelector('.cc-place').textContent, 'Bluewatch Village');
+  assert.equal(el.querySelector('.cc-wx').textContent, 'wet snow');
   assert.equal(el.querySelector('.cc-faces').querySelectorAll('.ph').length, 1);
   assert.equal(el.querySelector('.cc-name').textContent, 'Rav');
   assert.equal(el.querySelector('.cc-rank').textContent, 'Expert');
   assert.equal(el.querySelector('.cc-purse').textContent, '3 marks');
-  assert.equal(el.querySelector('.cc-tag').dataset.tone, 'grey');
+  assert.equal(el.querySelector('.cc-tag').dataset.tone, 'blue');
 });
 
 test('the closed card: no rank tag while none is earned; more than five faces show a count', () => {
@@ -43,11 +44,14 @@ test('the closed card: no rank tag while none is earned; more than five faces sh
   const plain = closedCard({ ...TOP, you: { name: 'Rav', portrait: null, rank: null } }, {});
   assert.equal(plain.querySelector('.cc-rank'), null);
   const many = closedCard({ ...TOP, faces: Array.from({ length: 7 }, (_, at) => ({ personId: `p${at}`, name: `N${at}`, portrait: null })) }, {});
-  assert.equal(many.querySelectorAll('.ph').length, 5);
-  assert.equal(many.querySelector('.cc-more').textContent, '+2');
+  // (the faces are drawn at the top and again beside the weather; the stylesheet shows one of the two by the card's width)
+  const [top, low] = many.querySelectorAll('.cc-faces');
+  assert.equal(top.querySelectorAll('.ph').length, 5);
+  assert.equal(low.querySelectorAll('.ph').length, 5);
+  assert.equal(top.querySelector('.cc-more').textContent, '+2');
 });
 
-test('the ⧉ button opens the game screen and does not also count as a tap on the card', () => {
+test('the game-screen button opens the game screen and does not also count as a tap on the card', () => {
   installFakeDom();
   const taps = [];
   let suite = 0;
@@ -81,7 +85,7 @@ test('the newest reply: the closed card, then the sections Rolls, Changes, What 
   assert.equal(el.dataset.newest, '1');
   assert.ok(el.querySelector('[data-closed="1"]'));
   assert.equal(el.querySelector('.ctabs'), null, 'the tab row waits for a tap');
-  const order = el.querySelectorAll('.fold').map(section => section.dataset.section);
+  const order = el.querySelectorAll('.rfold').map(section => section.dataset.section);
   assert.deepEqual(order, ['rolls', 'changes', 'next']);
   assert.equal(el.children.at(-1), actions, 'the action line ends the reply');
 });
@@ -91,7 +95,7 @@ test('an older reply: no card, no tab row, and only Rolls and Changes', () => {
   const el = replyFrame(CARD, { newest: false, closed: TOP, folds: { prefs: null } });
   assert.equal(el.dataset.newest, '0');
   assert.equal(el.querySelector('[data-closed="1"]'), null);
-  assert.deepEqual(el.querySelectorAll('.fold').map(section => section.dataset.section), ['rolls', 'changes']);
+  assert.deepEqual(el.querySelectorAll('.rfold').map(section => section.dataset.section), ['rolls', 'changes']);
   assert.equal(el.querySelector('.chs'), null);
 });
 
@@ -133,5 +137,5 @@ test('a fold tap reports the whole map to the caller, with the other sections ke
   const stored = [];
   const el = replyFrame(CARD, { newest: false, closed: TOP, folds: { prefs: { rolls: true }, onFold: prefs => stored.push(prefs) } });
   el.querySelector('[data-fold="changes"]').click();
-  assert.deepEqual(stored, [{ rolls: true, changes: false, next: false }]);
+  assert.deepEqual(stored, [{ rolls: true, changes: true, next: true }]);
 });

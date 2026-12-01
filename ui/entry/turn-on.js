@@ -3,7 +3,10 @@
 import { mountSuite } from '../mount.js';
 import { createSbPort } from '../port/sb-port.js';
 import { addMenuEntry, chatPrefs } from '../port/st-chat.js';
+import { userFolds } from '../port/user-folds.js';
 import { createChatSurfaces, drawnReplies } from '../chat/chat-surfaces.js';
+import { createCardPanels } from '../chat/card-panels.js';
+import { createPrefs } from '../runtime/prefs.js';
 import { runCardAction } from '../chat/reply-cards.js';
 import { replyMenuButton, replySheet } from '../chat/reply-menu.js';
 import { buildSelectors } from '../select/build.js';
@@ -20,7 +23,7 @@ import { pageHandles } from '../../modules/people/runtime/handles.js';
 import { putChoice as putChoiceIn } from './put-choice.js';
 import { bumpPersonaStamp } from '../select/persona-stamp.js';
 
-const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'loot', 'party', 'bag', 'fight', 'scene', 'people', 'dossier', 'dossier-map', 'world', 'journal', 'story', 'settings', 'sheet-desk', 'wizard', 'gear-stats'];
+const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'loot', 'party', 'bag', 'fight', 'scene', 'people', 'dossier', 'dossier-map', 'world', 'journal', 'story', 'settings', 'sheet-desk', 'wizard', 'gear-stats'];
 // The Packs page's handle: the same installed-packs store and lorebook reader the old Packs panel uses, and SillyTavern's World Info for a world pack's lorebook.
 const PACKS_HANDLE = Object.freeze({ packs: livePacks, readLorebook: readCharacterLorebook, lore: { read: refreshLore }, lorebooks: { books: stLorebooks(), settings: stSettings() }, characters: stCharacters() });
 const EVENTS = ['head', 'committed', 'turn', 'feature', 'offer'];
@@ -53,10 +56,12 @@ function addStyles(doc, base) {
 // Draws the new view and returns the one function that takes it all away again.
 export function turnOn({ doc, base, ctx, StoryBlock }) {
   const links = addStyles(doc, base);
-  const prefs = { chat: chatPrefs(ctx) };
+  const prefs = { chat: chatPrefs(ctx), device: userFolds(ctx) };
   const hold = createHold(doc);
   const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, hold, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, hold, StoryBlock.cards), rpgValues: () => StoryBlock.sdk?.settings?.('story-block'), prefs, offer: liveOffer, screens: { open: (...args) => wizard?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error) });
-  const suite = mountSuite({ port, doc, host: doc.body, storage: deviceStorage(doc), theme: 'follow', look: () => StoryBlock.sdk?.settings?.() });
+  // One device store for the suite and the chat (each write keeps the whole map, so two stores would undo each other's folds).
+  const folds = createPrefs({ port, storage: deviceStorage(doc) });
+  const suite = mountSuite({ port, doc, host: doc.body, prefs: folds, theme: 'follow', look: () => StoryBlock.sdk?.settings?.() });
   // The New character wizard and the first-send hold (the port's `open` reaches it first: the old host's window never opens too).
   const wizard = attachWizard({ doc, ctx, sdk: StoryBlock.sdk, suite, screens: StoryBlock.screens });
   const entry = addMenuEntry(doc, { label: 'Story Suite', onClick: () => suite.open('now') });
@@ -64,10 +69,17 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const chatEl = () => doc.querySelector('#chat');
   const putChoice = text => putChoiceIn(doc, text); // (adds to the message box on its own line: put-choice.js)
   const openPersonOr = (id, name) => { if (!pageHandles.openPerson?.({ id, name })) suite.open('people'); }; // (the person's own page, the same opener NPC State's "open dossier" uses)
+  // A refused Re-read (a reply with no story record, one being written) is said in SillyTavern's own notice.
+  const rereadAt = async index => { const answer = await port.reread(index); if (answer?.ok === false && answer.message) doc.defaultView?.toastr?.warning?.(answer.message, 'Story Suite'); };
+  // A reply's Edit is SillyTavern's own message edit.
+  const editReply = index => chatEl()?.querySelector(`.mes[mesid="${index}"] .mes_edit`)?.click();
   const surfaces = createChatSurfaces({
     messagesEl: chatEl(),
+    prefs: folds,
+    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: tab => suite.open(tab), onOpenPerson: openPersonOr }),
     handlers: {
-      onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) port.reread(at); },
+      onEdit: editReply, onRereadAt: rereadAt,
+      onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) rereadAt(at); },
       onOpenSuite: tab => suite.open(tab), onFight: () => suite.open('fight'), onPoints: () => suite.open('party'), onOverdue: () => suite.open('journal'), onOffers: () => { suite.open('now'); suite.settings(); }, // (the pack offers live in Settings › Packs and trackers now)
       onJoin: name => (name ? openPersonOr('', name) : suite.open('people')), onLootTake: (sid, pick) => port.command('inventory.lootTake', { sid, pick }), onOpenPerson: openPersonOr, onChoice: putChoice,
     },
@@ -101,9 +113,9 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
           onDiscard: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); close(); if (at >= 0) port.reread(at, { discardRepair: true }); },
           onClose: close,
         });
-        // (in the message body, above the reply card, at full width: inside SillyTavern's button row it was squeezed beside the icons, owner 20 Nov)
+        // (in the message body, above the reply's block, at full width: inside SillyTavern's button row it was squeezed beside the icons, owner 20 Nov)
         const block = bar.closest?.('.mes')?.querySelector?.('.mes_block');
-        const card = block?.querySelector?.('.ssrc');
+        const card = block?.querySelector?.('.rframe');
         if (card) card.parentNode.insertBefore(sheet, card); else (block ?? bar.parentNode)?.appendChild(sheet);
       },
     });
@@ -111,7 +123,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   };
   // A burst of port and SillyTavern events redraws the chat surfaces once, in the next frame (always: their DOM may change with an equal view).
   const frame = frameCoalesced(refresh);
-  // A settings change sends no engine event, but the reply cards read some (the Tabs order and switches): the chat redraws after each one.
+  // A settings change sends no engine event, but the reply cards read some (the switches): the chat redraws after each one.
   const command = port.command.bind(port);
   port.command = async (type, ...rest) => { const answer = await command(type, ...rest); if (type === 'settings.set' || type === 'settings.action') frame.request(); return answer; };
   const offs = EVENTS.map(event => port.on(event, frame.request));

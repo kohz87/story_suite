@@ -71,14 +71,14 @@ test('the strip sits under the reply it was asked about, below its card, and goe
   const acted = [];
   const surfaces = createChatSurfaces({ messagesEl: messages, handlers: { onCardAction: action => { acted.push(action); return { ok: true }; } } });
   const replyCards = replyCardsOf(engine().handle.head());
-  const card = { index: 2, top: { date: '', time: '9:00 am', place: 'Mill', weather: null, pools: [], condition: null }, changes: [], chatter: [], here: [], choices: [] };
-  surfaces.refresh({ replies: [card], head: { index: 2, actions: { fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false } }, tabs: [], replyCards });
+  const card = { index: 2, rolls: [], changes: [], chatter: [], here: [], choices: [], closed: { date: '', time: '9:00 am', place: 'Mill', weather: null, faces: [], you: { name: 'Rav', portrait: null, rank: null }, purse: null, tags: [] } };
+  surfaces.refresh({ replies: [card], head: { index: 2, actions: { fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false } }, replyCards });
   const block = messages.querySelector('.mes[mesid="2"] .mes_block');
-  assert.deepEqual([...block.children].map(el => el.className), ['ssrc newest', 'sscards'], 'the reply\'s card first, then the modules\' cards');
+  assert.deepEqual([...block.children].map(el => el.className), ['rframe newest', 'sscards'], 'the reply\'s card first, then the modules\' cards');
   assert.equal(block.querySelector('.sscd-t').textContent, 'A probe card 7');
   block.querySelector('.sscd button[data-act="go"]').click();
   assert.deepEqual(acted.map(action => [action.command, action.payload]), [['probe.go', { n: 1 }]]);
-  surfaces.refresh({ replies: [], head: null, tabs: [] });
+  surfaces.refresh({ replies: [], head: null });
   assert.equal(messages.querySelector('.sscards'), null);
 });
 

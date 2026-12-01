@@ -10,6 +10,15 @@ export const CARD_TABS = Object.freeze([
   Object.freeze({ id: 'journal', label: 'Journal' }),
 ]);
 
+// The tab a change line belongs to, by its glyph (replyLines' rows).
+const TOUCHES = Object.freeze({ item: 'bag', coin: 'bag', people: 'here', heart: 'here', road: 'world', quest: 'journal', up: 'you' });
+
+/** The tab a tap on the card opens first: the part this reply touched (its first applied change line that names one), else You. */
+export function touchedTabOf(lines) {
+  const hit = (Array.isArray(lines) ? lines : []).find(row => row?.applied !== false && TOUCHES[row?.glyph]);
+  return hit ? TOUCHES[hit.glyph] : 'you';
+}
+
 /**
  * `{ open, onTab(id|null), panel }`: `open` the open tab's id or null, `onTab` hears a tap (null when the open tab is tapped again), `panel` the
  * node the open tab shows (drawn under the row). → the element.

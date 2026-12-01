@@ -39,7 +39,7 @@ export function openSheet(ctx = {}, { title = '', subtitle = '', tone = null } =
     body,
   );
   const overlay = h('div', { class: 'pty-ov', dataset: { sheet: 'party' } }, sheet);
-  const host = ctx.sheetHost ?? doc.querySelector?.('.su-root') ?? doc.body;
+  const host = ctx.sheetHost ?? doc.querySelector?.('.su-layer .su-root') ?? doc.querySelector?.('.su-root') ?? doc.body; // (the window's root first: a tab drawn in the chat wears the class too)
   let release = null;
   let open = true;
 

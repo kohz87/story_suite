@@ -26,7 +26,7 @@ export function replyFrame(card = {}, opts = {}) {
   return h(
     'div',
     { class: ['rframe', newest ? 'newest' : null], dataset: { reply: String(index), newest: newest ? '1' : '0' } },
-    newest ? closedCard(opts.closed ?? {}, { onOpenSuite: () => on.onOpenSuite?.(), onTap: () => tabs.onOpen?.(tabs.open !== true) }) : null,
+    newest ? closedCard(opts.closed ?? {}, { open: tabs.open === true, onOpenSuite: () => on.onOpenSuite?.(), onTap: () => tabs.onOpen?.(tabs.open !== true) }) : null,
     newest && tabs.open === true ? cardTabs({ open: tabs.tab ?? null, onTab: id => tabs.onTab?.(id), panel: tabs.tab ? opts.tabPanel?.(tabs.tab) ?? null : null }) : null,
     rollsSection({ rolls: card.rolls ?? [], open: foldOpenOf(prefs, 'rolls'), onToggle: toggle }),
     changesSection({

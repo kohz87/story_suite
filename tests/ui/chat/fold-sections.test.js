@@ -24,18 +24,18 @@ test('a folded section shows its title and its summary, and no body', () => {
   const el = foldSection({ id: 'changes', title: 'Changes', summary: [], open: false, body: [] });
   assert.equal(el.dataset.section, 'changes');
   assert.ok(el.classList.contains('shut'));
-  assert.equal(el.querySelector('.fold-h').getAttribute('aria-expanded'), 'false');
-  assert.equal(el.querySelector('.fold-t').textContent, 'Changes');
-  assert.equal(el.querySelector('.fold-b'), null, 'the body is not drawn while folded');
+  assert.equal(el.querySelector('.rfold-h').getAttribute('aria-expanded'), 'false');
+  assert.equal(el.querySelector('.rfold-t').textContent, 'Changes');
+  assert.equal(el.querySelector('.rfold-b'), null, 'the body is not drawn while folded');
 });
 
 test('a tap reports the new state: open when folded, shut when open', () => {
   installFakeDom();
   const seen = [];
   const el = foldSection({ id: 'rolls', title: 'Rolls', open: false, onToggle: (id, open) => seen.push([id, open]), body: 'x' });
-  el.querySelector('.fold-h').click();
+  el.querySelector('.rfold-h').click();
   const open = foldSection({ id: 'rolls', title: 'Rolls', open: true, onToggle: (id, state) => seen.push([id, state]), body: 'x' });
-  open.querySelector('.fold-h').click();
+  open.querySelector('.rfold-h').click();
   assert.deepEqual(seen, [['rolls', true], ['rolls', false]]);
 });
 
@@ -43,7 +43,7 @@ test('an open section shows its body', () => {
   installFakeDom();
   const el = foldSection({ id: 'next', title: 'What next', open: true, body: 'the body' });
   assert.ok(el.classList.contains('open'));
-  assert.equal(el.querySelector('.fold-b').textContent, 'the body');
+  assert.equal(el.querySelector('.rfold-b').textContent, 'the body');
 });
 
 test('Rolls: no rolls draws nothing; folded, one chip per roll with its colour; open, each roll’s working', () => {
@@ -58,7 +58,7 @@ test('Rolls: no rolls draws nothing; folded, one chip per roll with its colour; 
   const open = rollsSection({ rolls: ROLLS, open: true });
   const rolls = open.querySelectorAll('.roll');
   assert.equal(rolls.length, 2);
-  assert.equal(rolls[0].querySelector('.roll-w').textContent, 'd20 12 Charm + 2 = 14 vs 10');
+  assert.equal(rolls[0].querySelector('.roll-w').textContent, 'd20 12 + 2 Charm = 14 → success');
   assert.equal(rolls[1].querySelector('.roll-r').textContent, 'failure');
 });
 
@@ -81,17 +81,17 @@ test('Changes: nothing applied and nothing unused draws nothing; folded, the chi
   assert.deepEqual(calls, ['edit', 'reread']);
 });
 
-test('What next: no choices draws nothing; folded, the count; open, numbered buttons that hand their words on', () => {
+test('What next: no choices draws nothing; folded, the count; open, buttons that hand their words on', () => {
   installFakeDom();
   assert.equal(nextSection({ choices: ['  ', null], open: false }), null);
   const folded = nextSection({ choices: ['Ask Pella', 'Sell the pelts'], open: false });
-  assert.equal(folded.querySelector('.fold-n').textContent, '2 choices');
+  assert.equal(folded.querySelector('.rfold-n').textContent, '2 choices');
   assert.equal(folded.querySelector('.chs'), null);
   const picked = [];
   const open = nextSection({ choices: ['Ask Pella', 'Sell the pelts'], open: true, onChoice: text => picked.push(text) });
   const buttons = open.querySelectorAll('.cho');
-  assert.deepEqual(buttons.map(button => button.querySelector('.k').textContent), ['1', '2']);
+  assert.deepEqual(buttons.map(button => button.textContent), ['Ask Pella', 'Sell the pelts']);
   buttons[1].click();
   assert.deepEqual(picked, ['Sell the pelts']);
-  assert.equal(nextSection({ choices: ['One'], open: false }).querySelector('.fold-n').textContent, '1 choice');
+  assert.equal(nextSection({ choices: ['One'], open: false }).querySelector('.rfold-n').textContent, '1 choice');
 });

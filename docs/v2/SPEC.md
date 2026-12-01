@@ -872,7 +872,7 @@ sdk.registerModule({
   * The settings overlay shows a "Features" subsection at the top of each module's fold (a switch, the
     label, the description) and one "Features" overview of every module's; a feature that changes the
     static part says "Changes the fixed prompt once (one slower reply)."
-  * Story Block's own: `story-block.hud` (the status strip, on), `story-block.cards` (the cards under
+  * Story Block's own: `story-block.cards` (the cards under
     replies, on; each card screen keeps its own switch), `story-block.preroll` (needs the `check` kind)
     and `story-block.extractor` (the assist helpers, off), `story-block.choices` and `story-block.chatter`
     (the display kinds `choice` and `chatter`, off; §4.4, MODULES §F115; the read-only query `chatter.head`

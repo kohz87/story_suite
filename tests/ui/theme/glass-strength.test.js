@@ -24,6 +24,8 @@ const ALLOWED_FILLS = Object.freeze([
   ['shell.css', '.su-root[data-scheme="light"] .su-back::after', 'shading of the sky picture (the backdrop), not a glass surface'],
   ['dossier.css', '.bigring .prof', 'the Profile label on the portrait photo: a solid pill for legibility over a picture'],
   ['dossier-map.css', '.rring .prof', 'the Profile label on the Map tab\'s portrait photo: a solid pill for legibility over a picture'],
+  ['reply-card.css', '.rframe .cc-glass', 'the closed card\'s white frost over the (already blurred) portrait art: the same in a dark and a light theme, in the chat, outside the suite root'],
+  ['reply-card.css', '.rframe .ctabs .tp', 'the open tab\'s light panel under that card: the same in both themes, in the chat, outside the suite root'],
 ]);
 
 function rules() {

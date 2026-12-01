@@ -1,4 +1,4 @@
-// Builds one slim person card for a reply's Here tab: the portrait inside the feelings ring, and the name; a tap opens that person's page.
+// Builds one slim person card for the Here tab: the portrait inside the feelings ring, and the name; a tap opens that person's page.
 import { h, svgEl } from '../kit/dom.js';
 
 const METERS = [['trust', '#5aa0ff', 'Trust'], ['affection', '#ff7aa8', 'Affection'], ['desire', '#c08aff', 'Desire'], ['tension', '#f0b84a', 'Tension']];
@@ -37,7 +37,7 @@ function face(person) {
   return el;
 }
 
-/** One person of a reply's Here tab ({ personId, name, portrait, meters }); `onOpen(id, name)` hears a tap (or Enter / Space). */
+/** One person of the Here tab ({ personId, name, portrait, meters }); `onOpen(id, name)` hears a tap (or Enter / Space). */
 export function hereCard(person, onOpen) {
   const go = () => onOpen?.(person.personId, person.name);
   const feelings = METERS.map(([key, , label]) => `${label} ${Number(person.meters?.[key]) || 0}`).join(', ');

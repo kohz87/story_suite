@@ -36,7 +36,6 @@ import { arcController } from '../../modules/arc/controller.js';
 import { replyCardsOf } from './reply-card.js';
 import { selectReplyLog, replyIndexes } from './reply-log.js';
 import { selectReplyActions } from './reply-actions.js';
-import { readTabOrder } from './reply-tabs.js';
 import { selectHistory } from './history.js';
 
 // The two stored values the Calls group shows that the host settings do not hold: the fallback's kinds (Story Block's bucket) and People's output limit.
@@ -45,8 +44,7 @@ const directorOn = sdk => { const own = sdk?.features?.()?.filter?.(f => f?.modu
 const callsOf = ctx => { const modules = ctx()?.extensionSettings?.storySuite?.modules; return { kinds: modules?.['story-block']?.assistExtractorKinds, repair: modules?.['story-block']?.assistRepair, maxOutput: modules?.['npc-state-delta']?.scannerMaxOutputTokens }; };
 
 // What the reply cards were read with besides the chat: the switches and the stored settings (a switch or setting change reads them again).
-// (the Tabs order is not one: it changes no card's data)
-const envOf = sdk => { try { const { replyTabs, ...block } = sdk?.settings?.('story-block') ?? {}; return JSON.stringify([(sdk?.features?.() ?? []).map(f => [f?.id, f?.on === true]), sdk?.settings?.() ?? null, block, sdk?.settings?.('npc-state-delta') ?? null]); } catch { return ''; } };
+const envOf = sdk => { try { return JSON.stringify([(sdk?.features?.() ?? []).map(f => [f?.id, f?.on === true]), sdk?.settings?.() ?? null, sdk?.settings?.('story-block') ?? null, sdk?.settings?.('npc-state-delta') ?? null]); } catch { return ''; } };
 // The cache of the reply cards, emptied when what they were read with changes (so the keys stay short).
 const cacheFor = (cache, env) => { if (cache.env !== env) { cache.map.clear(); cache.env = env; } return cache.map; };
 
@@ -85,15 +83,14 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
   return {
     card: read => { const s = scene(read); return selectCard(s.answers, s.opts); },
     now: read => { const s = scene(read); return selectNow(s.answers, { ...s.opts, pinned: pinnedFeed(read) }); },
-    // The chat surfaces: one card per story reply (`args.replies`: the indexes drawn, default every reply), the newest reply's action line, the tab order,
+    // The chat surfaces: one view per story reply (`args.replies`: the indexes drawn, default every reply), the newest reply's action line,
     // the modules' cards and the ✦ sheet. `args.index` asks for that reply's own sheet (its state, not the head's) and nothing else.
     chat: (read, args) => {
       const at = Number.isInteger(args?.index) && args.index >= 0 ? args.index : null;
       const chat = ctx()?.chat ?? [];
       const s = scene(at === null ? read : (name, a) => read(name, name === 'reply.changes' ? { asOf: at, index: at } : a));
       const replyMenu = selectReplyMenu(s.answers, { ...s.opts, repaired: repairedAt(chat, at), recorded: recordedAt(chat, at) });
-      const tabs = readTabOrder(sdk?.settings?.('story-block')?.replyTabs);
-      if (at !== null) return { replies: [], head: null, tabs, replyMenu };
+      if (at !== null) return { replies: [], head: null, replyMenu };
       // the loot the newest reply laid out (its own, taken or not), for its action line
       const loot = selectLoot(read('inventory.loot', { reply: true }));
       // (the newest story message: the reader's and system messages after it have no card)
@@ -101,7 +98,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
       const head = index >= 0 ? { index, actions: selectReplyActions(s.answers, { fightOpen: s.opts.fightOpen, loot, offers: s.opts.offers, unrecorded: unrecordedAt(chat, null) }) } : null;
       // (the modules' cards are the head reply's, left out when no card answers)
       const replyCards = replyCardsOf(cards?.head?.());
-      return { replies: selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), cache: cacheFor(replyCache, envOf(sdk)) }), head, tabs, replyMenu, ...(replyCards ? { replyCards } : {}) };
+      return { replies: selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
     },
     party: read => {
       const actors = read('party.actors', {});

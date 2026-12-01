@@ -35,6 +35,7 @@ test('the reader: the name from the persona, the rank tag only when one is given
   assert.deepEqual(earned.you, { name: 'Rav', portrait: '/img/rav.png', rank: 'Expert' });
   const green = newestTopOf(ANSWERS, { persona: 'Rav' });
   assert.equal(green.you.rank, null, 'no rank tag before one is earned');
+  assert.equal(newestTopOf({ ...ANSWERS, 'scene.you': { rank: 'F-rank', rankLabel: 'Rank' } }, {}).you.rank, 'F-rank', 'the rank the story stated');
 });
 
 test('the purse is the coin in words, from the chat’s currency; none when the wallet does not answer', () => {
@@ -42,8 +43,8 @@ test('the purse is the coin in words, from the chat’s currency; none when the 
   assert.equal(newestTopOf({ ...ANSWERS, 'inventory.wallet': null }, {}).purse, null);
 });
 
-test('the condition is one grey tag unless the state gives tags: amber, red, blue or grey, anything else grey', () => {
-  assert.deepEqual(newestTopOf(ANSWERS, {}).tags, [{ tone: 'grey', text: 'bandaged hound bite on the left forearm' }]);
+test('the condition is cut into blue tags unless the state gives tags: amber, red, blue or grey, anything else grey', () => {
+  assert.deepEqual(newestTopOf({ ...ANSWERS, 'scene.you': { condition: 'tired; left boot soaked, ' } }, {}).tags, [{ tone: 'blue', text: 'tired' }, { tone: 'blue', text: 'left boot soaked' }]);
   const given = newestTopOf({ ...ANSWERS, 'scene.you': { tags: [{ tone: 'amber', text: 'Strain 2' }, { tone: 'purple', text: 'Cold' }, { tone: 'red', text: '' }] } }, {});
   assert.deepEqual(given.tags, [{ tone: 'amber', text: 'Strain 2' }, { tone: 'grey', text: 'Cold' }]);
 });

@@ -31,8 +31,7 @@ test('a repaired reply\'s Changes tab marks its lines as Assist and the sheet\'s
   mes.setAttribute('mesid', String(turn.index));
   host.events.emit('head', { index: host.store.headIndex(), reason: 'test' });
   await settle();
-  mes.querySelector('.ssrc [data-tab="changes"]').click();
-  assert.ok(mes.querySelectorAll('.ssrc .chg .as').length >= 1, 'a repaired line is marked Assist on the Changes tab');
+  assert.ok(mes.querySelectorAll('.rframe .chl.as').length >= 1, 'a repaired line is marked Assist under Changes');
   const button = doc.querySelector('.extraMesButtons .ss-star');
   assert.ok(button, 'the ✦ button is drawn');
   button.click();

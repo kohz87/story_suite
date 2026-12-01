@@ -1,7 +1,8 @@
-// The chat view's fixture: two reply cards (an older one at rest and the newest), the newest's action line, the tab order and the ✦ sheets.
+// The chat view's fixture: two replies (an older one and the newest, with its closed card), the newest's action line and the ✦ sheets.
 import { MOMENT } from './moment.js';
+import { rollsOf } from '../select/rolls.js';
 
-const ORDER = ['changes', 'chatter', 'here', 'choices'];
+const ROLLS = [{ who: 'Astra', skill: 'Archery', difficulty: 'hard (14)', die: 13, parts: [{ label: 'rank', amount: 3 }, { label: 'fine bow', amount: 1 }], total: 17, band: 'success', note: 'practice +3 · Archery 65 / 100' }];
 const CHATTER = [{ name: 'Torka', text: 'Two gold out of the box before noon. Rorke will ask.' }, { name: 'Brann', text: 'She has the letter. Good.' }];
 
 /** The chat view-model for fixture `opts` (empty, fightOpen, rpg, notApplied), from the shared moment's here list and change lines. */
@@ -10,10 +11,9 @@ export function buildChat(opts, hereList, changes) {
   const notAppliedCount = changes.filter(c => !c.applied).length;
   const here = hereList.map(p => ({ personId: p.personId, name: p.name, portrait: p.portrait, meters: { ...p.meters } }));
   const lines = changes.map(c => ({ glyph: c.glyph, line: c.line, detail: c.detail, applied: c.applied, assist: false }));
-  const pools = opts.rpg ? MOMENT.bars.map(b => ({ kind: b.kind, value: b.value, max: b.max, before: b.kind === 'hp' ? b.max : null })) : [];
   const older = {
     index: 1,
-    top: { date: scene.date, time: '9:10 am', place: MOMENT.scene.place, weather: 'cold drizzle', pools: pools.map(p => ({ ...p, value: p.kind === 'hp' ? p.max : p.value, before: null })), condition: 'Split palms, river-damp' },
+    rolls: rollsOf([{ who: 'Astra', skill: 'Persuade', difficulty: 'fair (10)', die: 12, parts: [], total: 12, band: 'success' }]),
     changes: MOMENT.priorReplyMenu.lines.map(l => ({ ...l })),
     chatter: CHATTER.slice(0, 1),
     here: here.slice(0, 2),
@@ -21,11 +21,21 @@ export function buildChat(opts, hereList, changes) {
   };
   const newest = {
     index: 3,
-    top: { date: scene.date, time: scene.time, place: opts.fightOpen ? scene.shortPlace : scene.place, weather: opts.fightOpen ? scene.weather : 'cold drizzle', pools, condition: MOMENT.you.condition },
+    rolls: opts.empty ? [] : rollsOf(ROLLS),
     changes: lines,
     chatter: opts.empty ? [] : CHATTER.map(row => ({ ...row })),
     here,
     choices: opts.empty ? [] : [...(opts.fightOpen ? MOMENT.fightChoices : MOMENT.choices)],
+    closed: {
+      date: scene.date,
+      time: scene.time,
+      place: opts.fightOpen ? scene.shortPlace : scene.place,
+      weather: opts.fightOpen ? scene.weather : 'cold drizzle',
+      faces: here.map(p => ({ personId: p.personId, name: p.name, portrait: p.portrait })),
+      you: { name: MOMENT.you.name ?? 'Astra', portrait: MOMENT.you.portrait ?? null, rank: opts.rpg ? 'F-rank · Bluewatch Guild' : null },
+      purse: '1 gold 2 silver',
+      tags: [{ tone: 'amber', text: 'tired' }, { tone: 'blue', text: 'left boot soaked' }],
+    },
   };
   const newestMenu = {
     at: `${scene.date}, ${scene.time}`,
@@ -48,7 +58,6 @@ export function buildChat(opts, hereList, changes) {
         unrecorded: false,
       },
     },
-    tabs: ORDER.map(id => ({ id, on: true })),
     replyMenu: structuredClone(newestMenu),
     // The ✦ sheets by reply (not a view key: the sheet tests' replies): 0 an older reply, 1 one with a repair to discard, 2 the newest.
     replyMenus: {

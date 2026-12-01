@@ -10,8 +10,9 @@ export function rollsSection({ rolls = [], open = false, onToggle } = {}) {
     'div',
     { class: ['roll', roll.tone], dataset: { band: roll.band } },
     h('b', `${roll.who} · ${roll.what}`),
-    h('span', { class: 'roll-w' }, roll.working),
-    h('span', { class: 'roll-r' }, roll.word),
+    roll.against ? h('span', { class: 'roll-d' }, roll.against) : null,
+    h('span', { class: 'roll-w' }, `${roll.sum} `, h('b', String(roll.total)), ' → ', h('span', { class: 'roll-r' }, roll.word)),
+    roll.note ? h('span', { class: 'roll-n' }, roll.note) : null,
   ));
   return foldSection({ id: 'rolls', title: 'Rolls', summary: chips, open, onToggle, body });
 }
