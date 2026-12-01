@@ -45,7 +45,7 @@ const measure = () => {
   const sheet = document.querySelector('.sov>.glass').getBoundingClientRect();
   const scroller = document.querySelector('.sov .smain');
   const boxes = [...document.querySelectorAll('.sov .gcols>.sgrp, .sov .gcols>.mods>.mod')].filter(e => e.getBoundingClientRect().height > 0);
-  const named = [...document.querySelectorAll('.sov *')].flatMap(e => [...e.classList, e.id].filter(Boolean)).filter(name => /^(ad|ads)($|[-_])|^(banner|sponsor|promo)/i.test(name));
+  const named = [...document.querySelectorAll('.sov *')].flatMap(e => [...e.classList, e.id].filter(Boolean)).filter(name => /^(ad|banner|sponsor|promo)/i.test(name));
   return {
     sideways: scroller.scrollWidth - scroller.clientWidth,
     out: [...document.querySelectorAll('.sov .spage *')].filter(e => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > sheet.right + 1).length,
