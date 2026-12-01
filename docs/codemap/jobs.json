@@ -1653,5 +1653,15 @@
   "tests/core/prompt-blocks/static-live.test.js": "Tests that every static prompt block of the core, scene and Story Director is listed once on a live host's Prompts page and that a chat's own text for one is the text sent.",
   "core/prompt-parts/static.js": "Builds the static prompt's header and Changes lead-in from the core's prompt blocks, then the kind grammar lines and each module's static text.",
   "tests/modules/data-modules/blocks/heading-override.test.js": "Tests on a live host that grammarFor starts with the chat's own data-modules heading, else the built-in one.",
-  "tests/modules/world/encounter-cue-override.test.js": "Tests on a live host that a due fight's tail holds the chat's own due-fight cue, else the built-in one."
+  "tests/modules/world/encounter-cue-override.test.js": "Tests on a live host that a due fight's tail holds the chat's own due-fight cue, else the built-in one.",
+  "scripts/ui-mock/views.mjs": "The views the mock-match pass compares (each a mock section and the replica steps that reach it), and the sizes and themes it shoots at.",
+  "scripts/ui-mock/plan.mjs": "Builds the pair list for the mock-match pass from the views, sizes and themes, names each shot file, and reads the pass command line.",
+  "scripts/ui-mock/safety.mjs": "Refuses any replica URL other than a local replica on port 8001 or 8002, and any output folder inside the live folder.",
+  "scripts/ui-mock/shoot.mjs": "Shoots one mock section (from its heading to the next heading in its column, after the opening clicks) and one built view in the replica, through a page the caller makes.",
+  "scripts/ui-mock/compose.mjs": "Writes the side-by-side page of a mock shot and a built shot, and the markdown table of the pairs checked.",
+  "scripts/ui-mock/cli.mjs": "Runs the mock-match pass: shoots every planned pair in the replica and the mock, writes each side-by-side page and the report table.",
+  "tests/scripts/ui-mock-plan.test.js": "Tests the mock-match views (ids, mock files, no You or Bag tab, settings categories), the pair plan and the command line parsing.",
+  "tests/scripts/ui-mock-safety.test.js": "Tests that the mock-match pass refuses port 8000, non-replica ports, remote hosts, and output inside the live folder.",
+  "tests/scripts/ui-mock-shoot.test.js": "Tests the mock and built shooters with a fake page: opening clicks, a missing or hidden mock section, and a built step missing from the page.",
+  "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped)."
 }
