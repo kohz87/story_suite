@@ -112,7 +112,10 @@
 .bag-sheet .wbar i.on{background:var(--su-ok)}
 .bag-sheet .wbar.w2 i.on{background:var(--su-warn)}
 .bag-sheet .pick{display:flex;flex-wrap:wrap;gap:8px}
-.bag-sheet .mb{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+:is(.bag-tab,.bag-sheet) .secl{font:800 12px var(--su-font);letter-spacing:.12em;text-transform:uppercase;color:var(--su-muted);display:flex;justify-content:space-between;align-items:center}
+.bag-sheet .mb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;cursor:pointer;color:var(--su-muted);font:700 12px var(--su-font);padding:2px 6px;min-width:56px;min-height:44px}
+.bag-sheet .mb .a{width:44px;height:44px;border-radius:50%;background:var(--su-panel2) center 18%/cover;display:grid;place-items:center;font:800 18px var(--su-font);color:var(--su-text);box-shadow:0 0 0 2px var(--su-line2)}
+.bag-sheet .mb:focus-visible{outline:2px solid var(--su-accent);outline-offset:2px}
 :is(.bag-tab,.bag-sheet) .tr .rg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 /* Item Edit: the mock's Edit button sits left of the × (the sheet frame places the × over the .xgap); the form reuses the Journal editor's .ef fields. */
 .bag-sheet .dh:has(>.bhact){grid-template-columns:auto minmax(0,1fr) auto;padding-right:0}
