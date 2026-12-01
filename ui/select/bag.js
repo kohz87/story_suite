@@ -1,20 +1,14 @@
-// Turns the recorded inventory, gear, wallet and mount query answers into the Bag view-model (BAG_SHAPE), leaving gaps null.
+// Turns the recorded inventory and gear answers into the Bag item sheet's rows (BAG_SHAPE: items, givees, whether the RPG is on), leaving gaps null.
 
 import { money } from './money.js';
 import { slotWordOf } from '../../modules/inventory/gear.js';
-import { purseLines } from './purse-lines.js';
 import { boxChoices, giveTargets } from './bag-boxes.js';
 
 const KIND_OF = { equipment: 'gear', consumable: 'use', supply: 'supply', goods: 'goods', material: 'material', quest: 'quest' };
 const GLYPH_OF_SLOT = { weapon: 'weapon', body: 'armor', 'off-hand': 'offhand', head: 'head', cloak: 'cloak', feet: 'feet', 'accessory-1': 'accessory', 'accessory-2': 'accessory', accessory: 'accessory' };
 const RARITY = { common: 'common', uncommon: 'uncommon', rare: 'rare', epic: 'epic', legendary: 'epic' };
-const FILTER_KEYS = ['all', 'worn', 'gear', 'use', 'supply', 'goods', 'material', 'quest'];
-const LOAD_LEVEL = { normal: 'light', heavy: 'heavy', over: 'over' };
 
-// gear.view's carry.parts → the load chips ({ label, value, text, dim }); [] when it gave none.
-const loadParts = parts => (Array.isArray(parts) ? parts.filter(isRecord).map(p => ({ label: String(p.label), value: Number.isFinite(p.value) ? p.value : 0, text: String(p.text ?? ''), dim: p.dim === true })) : []);
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const slug = text => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // inventory.items row (queries.js:42-63) + gear.view `rows[stack]` → one contract item (desc: the item's description, shown under its name; null without one; note: the stack's note, the story's or yours); isNew is a gap; weight, soak and soakMax come from gear.view's row.
 const whole = value => (Number.isSafeInteger(value) ? value : null);
@@ -54,16 +48,6 @@ const gearOf = info => ({
   ...(info?.slotEdit === true ? { slotEdit: true } : {}),
 });
 
-// mounts.list row (domains/mounts.js:83-91) → a transport asset; `carried` is gear.view's carriers.mounts row of that name (withParty, riders from its `where`, what it adds). Seats are not recorded: null.
-const assetOf = (row, carried) => ({
-  id: slug(row.name), name: row.name, glyph: /cart|wagon|carriage|coach|barrow|sledge/i.test(row.kind) ? 'cart' : /boat|barge/i.test(row.kind) ? 'boat' : 'mount',
-  kindLabel: row.kind, riders: (Array.isArray(carried?.riders) ? carried.riders : []).map(String), seats: null, where: row.where,
-  withParty: typeof carried?.withParty === 'boolean' ? carried.withParty : row.where.trim() === '' ? true : null,
-  condition: row.condition || null, note: '', meta: [row.kind, `${row.pace} km/day`, ...(Number.isSafeInteger(carried?.carry) && carried.carry > 0 ? [`+${carried.carry} load`] : [])].filter(Boolean), tag: '',
-  // (the Edit form's starting values: the row as mounts.list gives it; `carry` the reader's own, null for the kind's usual)
-  count: Number.isSafeInteger(row.count) ? row.count : 1, pace: Number.isSafeInteger(row.pace) ? row.pace : 0, carry: Number.isSafeInteger(row.carry) ? row.carry : null,
-});
-
 // Where a stack came from, for the item sheet: a receipt id (`rc_…`, what the stack records) means nothing to a reader, so only a worded origin shows.
 const originOf = from => (typeof from === 'string' && !/^rc_/u.test(from) ? from : '');
 
@@ -71,31 +55,17 @@ const originOf = from => (typeof from === 'string' && !/^rc_/u.test(from) ? from
  * Bag view-model from { rpg, items: inventory.items, counts: inventory.counts (pieces per def+owner for unstacked items), gear: gear.view, wallet: inventory.wallet, currency: inventory.currency,
  * mounts: mounts.list, pace: mounts.pace, people: people.list (who is present: Give to…), changes: reply.changes (the head reply's lines; the purse's coin lines are the turn's), encumbrance: inventory.encumbrance (null while it is off: the narrator is told nothing), carriers: gear.view's `carriers` (mounts with the party, what each adds; `packs`: the items that can be carried as a bag), pcId }; null when inventory.items does not answer.
  */
-export function selectBag({ rpg = false, items, counts, gear, wallet, currency, mounts, pace, carriers, changes, encumbrance, people, pcId = null } = {}) {
+export function selectBag({ rpg = false, items, counts, gear, currency, carriers, people, pcId = null } = {}) {
   if (!Array.isArray(items)) return null;
   const packs = Object.fromEntries((Array.isArray(carriers?.packs) ? carriers.packs : []).filter(isRecord).map(pack => [pack.stack, pack]));
   const ctx = { rows: gear?.rows, currency, pcId, counts: isRecord(counts) ? counts : {}, packs, boxes: boxChoices(items, packs) };
   const givees = giveTargets(people);
   const list = items.filter(row => isRecord(row) && KIND_OF[row.kind]).map(row => itemOf(row, ctx));
-  // (the grid lists a worn piece under Worn only, so "In bag" and the kind chips count the unworn ones)
-  const loose = list.filter(item => item.wornBy === null);
-  // (a pile of same-named stacks is one tile, so it counts once)
-  const tiles = rows => new Set(rows.map(item => item.pile ?? item.stack)).size;
-  const countOf = { all: tiles(loose), worn: list.length - loose.length };
-  const carry = gear?.carry;
   return {
     rpg: rpg === true,
     // The gear view (it answers for a chat with a main character) and the starting kit (no message from the reader yet: Rarity goes with + Add).
     gear: { on: gear?.on === true, kit: gear?.kit?.open === true },
-    filters: FILTER_KEYS.map(key => ({ key, count: countOf[key] ?? tiles(loose.filter(item => item.kind === key)) })),
     items: list,
     ...(givees.length ? { givees } : {}),
-    // The wallet keeps one amount under `coin` (inventory/state.js WALLET_KEY): the denominations are in `words`, so `coins` stays null; `thisTurn` is the head reply's coin line; no rates yet.
-    purse: { coins: null, words: money(wallet?.coin ?? 0, currency), thisTurn: purseLines(changes, currency), rates: null },
-    load: isRecord(carry) && carry.capacity > 0
-      ? { value: carry.load, limit: carry.capacity, level: LOAD_LEVEL[carry.level] ?? 'light', breakdown: loadParts(carry.parts), ...(encumbrance === null ? { untold: true } : {}) } : null,
-    pace: isRecord(pace) ? { kmDay: pace.pace, by: String(pace.slowest ?? ''), slowed: pace.short > 0, why: '', alt: '' } : null,
-    // (`canAdd`: the mounts switch is on, so mounts.list answers and Transport offers + Add even with no mount yet)
-    assets: { transport: (Array.isArray(mounts) ? mounts.filter(isRecord) : []).map(row => assetOf(row, carriers?.mounts?.find?.(m => m?.name === row.name))), property: [], canAdd: Array.isArray(mounts) },
   };
 }

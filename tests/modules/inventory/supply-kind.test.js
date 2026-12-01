@@ -3,9 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { createHost } from '../../../testkit/index.js';
-import { itemsCard } from '../../../ui/tabs/bag/item-grid.js';
 import { itemEditForm, itemPatch } from '../../../ui/tabs/bag/item-edit.js';
-import { addPayload } from '../../../ui/tabs/bag/item-add.js';
+import { bagView } from '../../../ui/select/bag-groups.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { TAIL_KEY } from '../../../core/turn.js';
 
@@ -59,9 +58,8 @@ for (const gear of [false, true]) {
         const host = await start(t, gear);
         await host.send('Pack.', reply('Packed.', [RATIONS, '+ item Brass Key']));
         const bag = bagOf(host);
-        const card = itemsCard(bag, {});
-        card.querySelector('[data-f="supply"]').click();
-        assert.deepEqual(card.querySelectorAll('.itm').map(row => [row.querySelector('.n').textContent, row.querySelector('.k').textContent]), [['Trail Rations', 'Supplies']]);
+        const kinds = bagView(host.sdk.query('inventory.bagGroups', {})).carried.groups.filter(group => group.type === 'kind');
+        assert.deepEqual(kinds.filter(group => group.title === 'Supplies').flatMap(group => group.rows.map(row => row.name)), ['Trail Rations']);
 
         const key = bag.items.find(item => item.name === 'Brass Key');
         const select = itemEditForm(key, { rpg: gear }).querySelector('[data-field="kind"]');
@@ -111,12 +109,9 @@ test('a story consumable made a supply goes back to Use, and to nothing else; re
     assert.equal(JSON.stringify(host.head().domains.inventory), live);
 });
 
-test('the reader\'s + Add takes Supplies; equipment has no Kind in Edit and cannot be made a supply', async t => {
+test('equipment has no Kind in Edit and cannot be made a supply', async t => {
     installFakeDom();
     const host = await start(t, true);
-    const added = await host.sdk.command('inventory.add', addPayload({ name: 'Pitch', kind: 'supply', qty: '2' }));
-    assert.equal(added.ok, true, added.message);
-    assert.equal(defNamed(host, 'Pitch').kind, 'supply');
     await host.send('Arm.', reply('Armed.', ['+ item Iron Sword']));
     const sword = bagOf(host).items.find(item => item.name === 'Iron Sword');
     assert.equal(sword.kind, 'gear');

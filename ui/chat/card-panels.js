@@ -5,7 +5,7 @@ import { createTabViews } from '../shell/tab-views.js';
 import { applyTheme } from '../theme/apply.js';
 import { GLASS_LIGHT } from '../theme/tokens.js';
 
-const VIEW = Object.freeze({ you: 'party', bag: 'bag', here: 'here', world: 'world', journal: 'journal' });
+const VIEW = Object.freeze({ you: 'you', bag: 'bag', here: 'here', world: 'world', journal: 'journal' });
 const empty = () => h('p', { class: 'cp-none' }, 'Nothing here yet.');
 
 /**

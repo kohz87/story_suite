@@ -15,7 +15,6 @@ const WIDTHS = [360, 390, 820, 1100, 1280, 1920];
 const PLANS = ['off', 'on'];
 const FIGHT_STEPS = ['offer', 'choose', 'target', 'ally', 'after', 'end', 'real', 'realafter']; // fight board steps 1, 2, 3 (target), ally, 4, 5; then a captured v1 fight, choosing and after one exchange
 const SCENES = ['off', 'open', 'staged', 'sent', 'invalidated']; // the Scene tab: off, or an interaction in that state
-const BAG_LOADS = ['light', 'over', 'heavy']; // bag load variants: 0, 1 (the anvil), 2 (the sack)
 
 function pick(value, allowed, fallback) {
   return allowed.includes(value) ? value : fallback;
@@ -23,7 +22,7 @@ function pick(value, allowed, fallback) {
 
 /**
  * Builds the harness controls and mounts the suite in `frame`. Query: theme, variant, width, tab, plan (on/off),
- * fight (a board step; opens the fight), bag (a load variant), wizard (ui/dev/wizard-demo.js).
+ * fight (a board step; opens the fight), wizard (ui/dev/wizard-demo.js).
  * Returns `{ port, state, apply(patch), suite() }`; `apply` remounts with a changed theme, variant or width.
  */
 export function startHarness({ doc = globalThis.document, search = '', controls, frame, schedule } = {}) {
@@ -35,7 +34,6 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
     tab: query.get('tab') || 'party',
     plan: pick(query.get('plan'), PLANS, 'off'),
     fight: pick(query.get('fight'), FIGHT_STEPS, 'choose'),
-    bag: pick(query.get('bag'), BAG_LOADS, 'light'),
     scene: pick(query.get('scene'), SCENES, 'off'),
     long: query.get('long') === '1',
     events: query.get('events') === '1', // World events on: the World tab's Conditions here card and the World events settings rows
@@ -45,7 +43,7 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
   let suite = null;
   let stopPortraits = null;
 
-  // The variant plus the plan, fight-step and bag-load switches, in the form `fixture()` takes.
+  // The variant plus the plan and fight-step switches, in the form `fixture()` takes.
   function fixtureOptions() {
     return {
       rpg: state.variant !== 'rpgOff',
@@ -53,7 +51,6 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
       empty: state.variant === 'empty',
       planShown: state.plan === 'on',
       fightState: state.fight,
-      bagLoad: BAG_LOADS.indexOf(state.bag),
       scene: state.scene === 'off' ? null : state.scene,
       sceneLong: state.long,
       worldEvents: state.events,
@@ -101,7 +98,6 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
     }
     if (patch.scene) state.scene = pick(patch.scene, SCENES, state.scene);
     if (patch.kind) state.kind = pick(patch.kind, ['ferry', 'fight'], state.kind);
-    if (patch.bag) state.bag = pick(patch.bag, BAG_LOADS, state.bag);
     mount();
     return { ...state };
   }
@@ -110,7 +106,7 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
     type: 'button', 'data-key': key, 'data-value': String(value), onClick: () => apply({ [key]: value }),
   }, `${key}: ${value}`));
   controls?.replaceChildren(...group('theme', THEMES), ...group('variant', VARIANTS), ...group('width', WIDTHS),
-    ...group('plan', PLANS), ...group('fight', FIGHT_STEPS), ...group('scene', SCENES), ...group('kind', ['ferry', 'fight']), ...group('bag', BAG_LOADS));
+    ...group('plan', PLANS), ...group('fight', FIGHT_STEPS), ...group('scene', SCENES), ...group('kind', ['ferry', 'fight']));
 
   mount();
   return { get port() { return port; }, state, apply, suite: () => suite };

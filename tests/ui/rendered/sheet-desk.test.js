@@ -82,7 +82,7 @@ function measure() {
 const SHEETS = [
   { name: 'quest editor', tab: 'journal', clicks: ['.jnl-focus'], foot: true },
   { name: 'Party Stats', tab: 'party', clicks: ['.sv[data-stat="STR"]'], foot: true },
-  { name: 'Bag item', tab: 'bag', clicks: ['.itm[data-stack="spare-dagger"]'], foot: true },
+  { name: 'Bag item', tab: 'bag', clicks: ['.bag-row[data-stack="spare-dagger"] button'], foot: true },
   { name: 'World place', tab: 'world', clicks: ['g[data-pl="auvoth"]'], foot: false },
 ];
 

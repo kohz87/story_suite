@@ -5,6 +5,10 @@ import { selectNow } from './now.js';
 import { selectReplyMenu } from './chat.js';
 import { screenOf, selectParty } from './party.js';
 import { selectBag } from './bag.js';
+import { bagView } from './bag-groups.js';
+import { newStacksOf } from './bag-new.js';
+import { selectYou } from './you.js';
+import { freeWords } from './you-words.js';
 import { selectPeople } from './people.js';
 import { selectWorld } from './world.js';
 import { withTravel } from './world-travel.js';
@@ -120,16 +124,21 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
       // (a plug-in sheet's own empty party, `party.newCharacter` naming its screen, offers it too: the roster is empty, so the view-model above is null)
       return wizard.needsYou() || screen ? { pcId: null, max: PARTY_ACTIVE, canInvite: false, members: [], characters: wizard.characters(), ...vm, newCharacter: true, ...(screen ? { newCharacterScreen: screen } : {}) } : vm;
     },
+    // The You tab: the condition (wounds and Strain lead; the tags' other states and worn-down gear are the scene's condition words, ui/select/you-words.js), then every skill.
+    you: read => {
+      const you = read('scene.you', {});
+      const words = freeWords(you, read('skills.condition', {})?.lead);
+      return selectYou({ condition: read('skills.condition', words), sentence: you?.condition ?? '', skills: read('skills.list', {}), reader: read('skills.reader', {}), words });
+    },
+    // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit.
     bag: read => {
       const actors = read('party.actors', {});
       const pc = read('party.pc', {});
       // gear.view is the party's with no main character too: only its carriers (which mount is with the party) are taken then.
       const view = read('gear.view', pc?.id ? { id: pc.id } : {});
-      const bag = selectBag({
-        rpg: Array.isArray(actors) && actors.length > 0, items: read('inventory.items', {}), counts: read('inventory.counts', {}), gear: pc?.id ? view : null, carriers: view?.carriers,
-        wallet: read('inventory.wallet', {}), currency: read('inventory.currency', {}), mounts: read('mounts.list', {}), pace: read('mounts.pace', {}), changes: read('reply.changes', {}), encumbrance: read('inventory.encumbrance', {}), people: read('people.list', {}), pcId: pc?.id ?? null,
-      });
-      return bag;
+      const bags = read('inventory.bagGroups', {});
+      const sheet = selectBag({ rpg: Array.isArray(actors) && actors.length > 0, items: read('inventory.items', {}), counts: read('inventory.counts', {}), gear: pc?.id ? view : null, carriers: view?.carriers, currency: read('inventory.currency', {}), people: read('people.list', {}), pcId: pc?.id ?? null });
+      return { ...bagView(bags, { newStacks: newStacksOf(read('reply.changes', {}), bags) }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees: sheet?.givees ?? [] };
     },
     people: read => selectPeople(peopleParts(read)),
     dossier: read => dossierMap(read),
