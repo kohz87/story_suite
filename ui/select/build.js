@@ -135,7 +135,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
     world: (read, args) => withTravel(read, worldOf(read, { atlasView: read('atlas.view', {}), selected: read('atlas.selected', {}) }), args),
     here: read => selectHere(read, ctx()?.chat ?? []),
     // (the News block is the world's news; the map is not read for it)
-    journal: read => ({ ...selectJournal(read, { focusId: pickOf(ctx) }), news: worldOf(read).news }),
+    journal: read => ({ ...selectJournal(read, { focusId: pickOf(ctx), history: false }), news: worldOf(read).news }),
     // The plan opens from this chat's own pref (the Story tab's Show the plan writes it); the Threads switch decides whether its beats, clocks, agendas and secrets exist at all.
     story: read => selectStory(read, { arcStatus: arcStatus(), planShown: ctx()?.chatMetadata?.[PREFS_KEY]?.plan === true, threadsOn: sdk?.features?.()?.find?.(f => f?.id === 'story-director.threads')?.on !== false, directorOn: directorOn(sdk) }),
     // The open interaction: `interaction.view`, null when none is open. A fight is shown on the Fight tab, not here.

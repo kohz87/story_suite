@@ -37,6 +37,13 @@ import { createChatSurfaces } from '/ui/chat/chat-surfaces.js';
 import { createCardPanels } from '/ui/chat/card-panels.js';
 const views = fixture({ rpg: true });
 views.here.people = views.here.people.map(person => ({ ...person, portrait: person.portrait ? '/ui/dev/img/' + person.portrait.split('/').pop().replace('.webp', '') + '.webp' : null }));
+// (?light=1: a light SillyTavern theme round the card)
+if (location.search.includes('light')) {
+  const theme = { '--SmartThemeBodyColor': '#222222', '--SmartThemeEmColor': '#666666', '--SmartThemeBorderColor': '#cccccc', '--SmartThemeBlurTintColor': '#f5f5f5' };
+  for (const [name, value] of Object.entries(theme)) document.documentElement.style.setProperty(name, value);
+  document.body.style.background = '#e9e9ec';
+  document.body.style.color = '#222222';
+}
 // (&crowd=1: more people than fit, so the wide card has something to page to)
 if (location.search.includes('crowd')) views.here.people = [...views.here.people, ...views.here.people.map(person => ({ ...person, personId: person.personId + '-2' }))];
 const port = createFakePort({ views });
@@ -80,15 +87,15 @@ test.after(async () => {
   if (ctx?.server) await new Promise(done => ctx.server.close(done));
 });
 
-for (const width of [390, 1280]) {
-  test(`the card's tabs at ${width}: a face opens Here on that person; Here, World and Journal sit on the chat without the light panel`, async (t) => {
+for (const light of [false, true]) for (const width of [390, 1280]) {
+  test(`the card's tabs at ${width}${light ? ' on a light chat' : ''}: a face opens Here on that person; Here, World and Journal sit on the chat without the light panel`, async (t) => {
     if (ctx.skip) return t.skip(ctx.skip);
     const page = await ctx.browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
     try {
-      await page.goto(`http://127.0.0.1:${ctx.port}/chat.html`);
+      await page.goto(`http://127.0.0.1:${ctx.port}/chat.html${light ? '?light=1' : ''}`);
       await page.waitForSelector('body[data-ready="1"] .rframe');
       // the first face is the last person of the Here list
       const target = await page.evaluate(() => window.faces[0]);
@@ -107,12 +114,12 @@ for (const width of [390, 1280]) {
         return document.elementFromPoint(r.left + 2, r.top + r.height / 2) !== el || document.elementFromPoint(r.right - 2, r.top + r.height / 2) !== el;
       }).length);
       assert.equal(cut, 0);
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/card-here-${width}.png` });
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/card-here-${width}${light ? '-light' : ''}.png` });
       for (const [tab, ready] of [['world', '.world-view'], ['journal', '.journal-boxes']]) {
         await page.click(`.rframe .tb[data-tab="${tab}"]`);
         await page.waitForSelector(`.tp ${ready}`);
         assert.equal(await panel(), 'rgba(0, 0, 0, 0)', tab);
-        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/card-${tab}-${width}.png`, fullPage: true });
+        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/card-${tab}-${width}${light ? '-light' : ''}.png`, fullPage: true });
       }
       assert.deepEqual(errors, []);
     } finally { await page.close(); }

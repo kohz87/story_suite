@@ -203,3 +203,24 @@ describe('selectJournal: steps, difficulty, weekdays, lapse date, start', () => 
   });
   it('fits the shape', () => assert.deepEqual(checkShape(vm, JOURNAL_SHAPE), []));
 });
+
+describe('selectJournal for the Journal tab', () => {
+  it('reads no days and no planned trip, keeps the quests\' due dates, and still fits the shape', () => {
+    const asked = [];
+    const read = name => {
+      asked.push(name);
+      return ({ 'director.calendar': CALENDAR, 'director.time': TIME, 'director.world': WORLD, 'director.threads': ACTIVE })[name] ?? null;
+    };
+    const vm = selectJournal(read, { history: false });
+    for (const name of ['director.journal', 'journal.witnesses', 'inventory.currency', 'atlas.trip']) assert.ok(!asked.includes(name), name);
+    assert.deepEqual([vm.days, vm.planned], [[], []]);
+    assert.ok(vm.quests.some(quest => quest.due?.date));
+    assert.deepEqual(checkShape(vm, JOURNAL_SHAPE), []);
+  });
+
+  it('a lead carries the pay the world answers with, and none when it has none', () => {
+    const rows = [{ name: 'Guards wanted', heard: '', reward: '18 g' }, { name: 'A crate', heard: '', reward: '' }];
+    const vm = selectJournal(name => (name === 'director.world.leads' ? { rows } : null), { history: false });
+    assert.deepEqual(vm.leads.map(lead => lead.reward), ['18 g', undefined]);
+  });
+});
