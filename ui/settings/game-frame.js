@@ -24,8 +24,9 @@ export function createGameFrame(subtitle, on) {
   const explain = h('button', { type: 'button', class: 'explain', 'aria-pressed': 'false', onClick: () => on.explain(explain.getAttribute('aria-pressed') !== 'true') }, 'Explain');
   const bar = h('div', { class: 'sbar' }, search, explain);
   const list = h('div', { class: 'phonelist' });
+  const listHead = h('h2', { class: 'lhead' }, 'Settings');
   const main = h('div', { class: 'spage' });
-  const scroller = h('div', { class: 'smain' }, home, bar, list, main);
+  const scroller = h('div', { class: 'smain' }, home, listHead, bar, list, main);
   const body = h('div', { class: 'sbody', dataset: { page: 'home', top: 'settings' } }, side, scroller);
 
   function draw(state) {

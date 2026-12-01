@@ -1243,6 +1243,8 @@
   "ui/settings/world-log.js": "Draws Diagnostics › World log: the events and news, and the cast planner's calls and problems.",
   "ui/fixtures/diagnostics.js": "The Diagnostics page fixture the dev harness draws: two things that need the reader, this reply's numbers and the four tools.",
   "ui/css/game-screen.css": "Styles the game screen's Setup pages (frame, Settings category boxes, Diagnostics, Packs) in the mock's colours, or the theme's own under Follow SillyTavern.",
+  "tests/ui/settings-categories/review-fixes.test.js": "Tests the Settings page resets, the greyed Cast and names page, switches changed from search, the plug-in’s slot, the phone list’s lines, the in-use tracker line and the Edit text rows.",
+  "tests/ui/settings-categories/places-hidden.test.js": "Tests that the rows a feature hides (Inner chatter, You and your start, the Text RPG plug-in) have exactly one place.",
   "tests/ui/settings-categories/diagnostics-live.test.js": "Tests Diagnostics on a real host: This reply counts a turned-away change line, and each tool opens on live data and goes back.",
   "tests/ui/rendered/setup-pages.test.js": "Rendered test of Settings, Diagnostics and Packs at 390 and 1280, dark and light: category list and column, one or two columns of boxes, nothing wider than the window."
 }

@@ -50,7 +50,6 @@ export const SETTINGS_SHAPE = {
       total: { $nullable: T.NUMBER },
       budget: [{ name: T.STRING, used: T.NUMBER, cap: { $nullable: T.NUMBER }, color: T.STRING }],
       text: T.STRING,
-      tools: [{ label: T.STRING, hint: T.STRING, button: T.STRING }],
     },
   },
   removed: [T.STRING],
@@ -69,6 +68,7 @@ export const SETTINGS_SHAPE = {
       name: T.STRING,
       desc: T.STRING,
       icon: { $optional: T.STRING },
+      slot: { $optional: T.STRING },
       special: { $nullable: { $enum: ['start', 'models', 'prompts', 'help'] } },
       rows: [
         ROW,

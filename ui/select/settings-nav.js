@@ -14,9 +14,12 @@ export const placeId = id => ALIASES[id] ?? id;
 
 const rowsIn = (sections, place) => sections.flatMap(section => (section.rows ?? []).filter(row => placeOf(row, section.id) === place));
 
+// A plug-in that stands in for the RPG, while the RPG's own category is not listed.
+const standsIn = (page, listed) => page.section.slot === 'rpg' && !listed.some(category => category.id === 'rpg');
+
 /**
- * `sections`: the view-model's sections. → `[{ id, name, desc, section }]` in the left column's order, plug-in pages after Add-ons. `section` is the page's own
- * section object when every row of it stays in the category, else a copy with the rows placed here (`source` keeps the id its renderer knows it by).
+ * `sections`: the view-model's sections. → `[{ id, name, desc, section }]` in the left column's order, plug-in pages after Add-ons (one that stands in for the RPG takes Text RPG's place). `section` is the page's own
+ * section object when every row of it stays in the category, else a copy with the rows placed here.
  * A category with no section and no rows is left out.
  */
 export function settingsCategories(sections) {
@@ -30,7 +33,13 @@ export function settingsCategories(sections) {
   }
   const plugins = all.filter(section => String(section.id).startsWith('plugin-')).map(section => ({ id: section.id, name: section.name, desc: section.desc, section }));
   const at = out.findIndex(category => category.id === 'help');
-  out.splice(at < 0 ? out.length : at, 0, ...plugins);
+  out.splice(at < 0 ? out.length : at, 0, ...plugins.filter(page => !standsIn(page, out)));
+  const stand = plugins.find(page => standsIn(page, out));
+  if (stand) {
+    const order = SETTINGS_CATEGORIES.map(category => category.id);
+    const next = out.findIndex(category => order.indexOf(category.id) > order.indexOf('rpg'));
+    out.splice(next < 0 ? out.length : next, 0, stand);
+  }
   return out;
 }
 

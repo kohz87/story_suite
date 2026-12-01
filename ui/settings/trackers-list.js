@@ -5,7 +5,6 @@ import { toggle } from '../kit/controls.js';
 /** One tracker's box: its name, where it is from and its line, then Migrate or Edit when they apply, and the switch. */
 function trackerRow(row, act) {
   const sw = toggle({ checked: row.on, label: row.name, disabled: row.locked, onChange: value => act('trackers.toggle', { id: row.id, on: value }) });
-  if (row.on) sw.setAttribute('title', 'A tracker in use cannot be switched off.');
   const actions = [
     row.canMigrate ? h('button', { type: 'button', class: 'btn2', dataset: { migrate: row.id }, onClick: () => act('trackers.migrate', row.id) }, row.migrateTo ? `Migrate to ${row.migrateTo}` : 'Migrate') : null,
     row.canEdit ? h('button', { type: 'button', class: 'btn2', dataset: { edit: row.id }, onClick: () => act('trackers.open', { edit: row.id }) }, 'Edit') : null,
@@ -14,7 +13,8 @@ function trackerRow(row, act) {
     h('div', { class: 'pkhead' },
       h('span', { class: 'pkt' },
         h('span', { class: 'pkn' }, h('b', row.name), row.from ? h('small', ` ${row.from}`) : null),
-        row.desc ? h('span', { class: 'pkw' }, row.desc) : null),
+        row.desc ? h('span', { class: 'pkw' }, row.desc) : null,
+        row.on ? h('span', { class: 'pklock' }, 'In use: stays on in this chat.') : null),
       h('span', { class: 'pkr' }, actions, sw)));
 }
 

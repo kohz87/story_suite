@@ -263,7 +263,7 @@ test('Install saves SillyTavern\'s settings now (not after its debounce): the pa
 
 test('if an immediate settings save fails the install goes on (pin, apply, flush again) and the notice warns that settings may not be saved; it never says "nothing else was done"', async t => {
     const pack = cardPack();
-    const warn = /Settings may not have been saved; if Sealcrown Blocks is missing after a reload, import it from Settings → Tabs & Packs\.$/;
+    const warn = /Settings may not have been saved; if Sealcrown Blocks is missing after a reload, import it on the Packs page\.$/;
     const first = await cardWorld(t, { entries: [packEntry(pack), settingsEntry({ 'story-block.rpg': true })], flushSettings: async () => ({ ok: false, message: 'SillyTavern did not confirm that its settings were saved.' }) });
     await first.offer.install(first.notices()[0].id);
     await settle();
@@ -305,7 +305,7 @@ test('a chat switch during Install: nothing is pinned in the new chat, the playe
     const done = world.notices().find(node => node.packId === 'sealcrown');
     assert.equal(done.state, 'done');
     assert.match(done.result, /Installed Sealcrown Blocks 1\.0\.0\. The chat changed, so its data modules were not turned on/);
-    assert.deepEqual(toasts.map(args => args[0]), ['Sealcrown Blocks is installed. Turn its modules on in Settings → Data modules for that chat.']);
+    assert.deepEqual(toasts.map(args => args[0]), ['Sealcrown Blocks is installed. Turn its modules on under Packs, Custom data, in that chat.']);
     assert.ok(problems(world).some(item => /chat changed during the install/.test(item.message)), 'a Diagnostics line');
 });
 

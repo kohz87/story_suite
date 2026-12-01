@@ -28,7 +28,8 @@ export function createSettingsOverlay(options = {}) {
   const modulesKey = key => /^modules\.|^plugin\.[^.]+\.replaces\./.test(String(key ?? ''));
   // Any other change re-reads the open page, which redraws only when another row moved with it (a Portraits style brings its own text).
   const after = (answer, key) => {
-    const read = () => (modulesKey(key) ? refreshSections() : refreshRows(key));
+    // (a search hit's switch writes outside the pages, which hold their own copy of the switches)
+    const read = () => { if (!modulesKey(key)) return refreshRows(key); pages.reread(); return refreshSections(); };
     if (typeof answer?.then === 'function') answer.then(read, () => {}); else read();
     return answer;
   };
@@ -78,7 +79,7 @@ export function createSettingsOverlay(options = {}) {
     const sent = settings.packs?.rows?.find(row => row.inUse);
     let notes = 0;
     try { notes = onView?.('diagnostics')?.needs?.count ?? 0; } catch { notes = 0; }
-    return { settings: 'prompts, rules, look', diagnostics: notes ? `${notes} note${notes === 1 ? '' : 's'}` : '', packs: sent ? `${sent.name} ${sent.version}`.trim() : '' };
+    return { settings: 'prompts, card, rules', diagnostics: notes ? `${notes} note${notes === 1 ? '' : 's'}` : '', packs: sent ? `${sent.name} ${sent.version}`.trim() : '' };
   }
 
   function searchPage() {
@@ -114,6 +115,12 @@ export function createSettingsOverlay(options = {}) {
 
   function refreshRows(key) {
     if (top !== 'settings') return;
+    // A write from a search hit: every page's rows are read again, and drawn when the search is left (no redraw now: the box keeps the focus).
+    if (query !== '') {
+      const now = settingsCategories(onView?.('settings')?.sections ?? []);
+      for (const category of categories) category.section.rows = now.find(c => c.id === category.id)?.section.rows ?? category.section.rows;
+      return;
+    }
     const category = categories.find(c => c.id === current);
     const read = category && onView?.('settings')?.sections;
     const fresh = read && settingsCategories(read).find(c => c.id === current)?.section;

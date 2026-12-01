@@ -25,6 +25,8 @@
 .scats .si3 .go{display:none}
 .su-root .sov .smain{padding:16px 18px;gap:12px}
 .ghome,.phonelist{display:none}
+.su-root .sov .smain>.lhead{display:none}
+.scats .si3 .scd{display:none}
 /* Search */
 .sbar{display:flex;gap:8px;align-items:center}
 .sbody:not([data-top="settings"]) .sbar{display:none}
@@ -73,6 +75,8 @@
 .su-root .sov .pkr .sw:disabled[aria-checked="true"]{opacity:1;cursor:default}
 .mh{grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:0 0 4px}.mh .mi{display:none}
 .mt b{font:900 11.5px var(--su-font);color:var(--gs-sub)}
+.su-root .sov .setw2 .mh .sw{margin-right:-8px}
+.su-root .sov .setw2 .scope .sseg2{margin-left:auto}
 .msubs{margin:0;border:0;padding:0}
 .su-root .sov .msubs .srow .lb b{font:700 13px var(--su-font)}
 .su-root .sov:not([data-explain]) .setw2 :is(.mt small,.mc,.pre small,.pre em,.scope small){display:none}
@@ -104,7 +108,7 @@
 .tool .tt b{display:block;font:900 14.5px var(--su-font)}.tool .tt small{display:block;font:700 12.5px var(--su-font);color:var(--su-muted)}.tgo{color:var(--su-muted);font-weight:900}
 .pkh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .pklist,.pkcustom{display:flex;flex-direction:column;gap:20px}
-.pkcustom>.gsh{margin-bottom:-8px}
+.pkcustom{margin-top:8px}.pkcustom>.gsh{margin-bottom:-8px}
 .pkbox{background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:10px 12px}
 .su-root .sov .pkhead{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0;padding:0;border:0;background:none;text-align:left;color:var(--su-text);font:inherit;min-width:0}
 .su-root .sov button.pkhead{cursor:pointer}
@@ -116,6 +120,7 @@
 .pkacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--gs-rule)}
 .pkon{display:inline-flex;align-items:center;gap:8px;font:700 12.5px var(--su-font)}
 .pkbox .cfm{margin:8px 0 0}
+.pklock{display:block;margin-top:2px;font:700 12.5px var(--su-font);color:var(--su-muted)}
 .pkpair,.pkstatus{display:flex;flex-direction:column;gap:3px;font:700 12.5px var(--su-font);color:var(--su-soft)}
 .su-root .sov .pknew{display:block;width:100%;text-align:left;background:var(--gs-box);border:1px dashed var(--gs-ctl);border-radius:11px;padding:10px 12px;color:var(--su-text);cursor:pointer;font:inherit}
 .pknew b{display:block;font:900 14.5px var(--su-font);color:var(--gs-title)}.pknew span{display:block;font:700 13px/1.45 var(--su-font);color:var(--su-soft)}
@@ -131,6 +136,8 @@
  .sbody[data-page="home"]>.smain>:is(.sbar,.phonelist,.spage){display:none}
  .sbody[data-page="list"][data-top="settings"] .phonelist{display:block}
  .sbody[data-page="list"] .spage{display:none}
+ .su-root .sov .sbody[data-page="list"][data-top="settings"][data-searching="false"]>.smain>.lhead{display:block;margin:0}
+ .phonelist .sct{display:block;min-width:0}.phonelist .scn{display:block}.phonelist .si3 .scd{display:block;margin-top:5px;font:700 12.5px/1.5 var(--su-font);color:var(--su-muted)}
  .sbody[data-page="page"][data-searching="false"] .sbar{display:none}
  .su-root .sov .phrow,.su-root .sov .phonelist .si3{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:11px 12px;color:var(--su-text);font:800 14.5px var(--su-font);cursor:pointer}
  .phrow small{font:700 12.5px var(--su-font);color:var(--su-muted);text-align:right}

@@ -6,7 +6,7 @@ import { CORE_SETTINGS } from '../../modules/scene/domains/core/constants-parts/
 import { DEFAULT_KINDS } from '../../modules/assist/safety.js';
 import { DEFAULTS as ASSIST_DEFAULTS, SETTING as ASSIST_SETTING } from '../../modules/assist/common.js';
 import { DIRECTOR_ROWS } from '../select/director-rows.js';
-import { CAST_KEYS } from '../select/settings-places.js';
+import { CAST_KEYS, PULSE_KEYS, STORY_KEYS } from '../select/settings-places.js';
 import { EXTRAS_FEATURES, EXTRAS_MODULE, EXTRAS_SETTINGS } from '../select/extras-keys.js';
 import { BUDGETS, LOOK } from '../select/host-keys.js';
 import { WORLD_IDS, WORLD_KEYS } from './world-keys.js';
@@ -18,6 +18,7 @@ const FALLBACK = 'story-block.extractor';
 /** The label each page's Reset button carries (ui/settings/page.js). */
 export const resetLabel = name => `Reset ${name} to defaults`;
 
+const directorPage = keys => () => ({ settings: DIRECTOR_ROWS.filter(r => keys.has(r.key)).map(r => [r.module, r.field, MODULE_DEFAULTS[r.module]?.[r.field]]), features: [] });
 // A page → its writes: [module id (null: host), setting, default] and [feature id, default on] (a feature's default is read from the feature list).
 const hostPairs = names => names.map(n => [null, n, HOST_SETTINGS_DEFAULTS[n]]);
 const PAGES = {
@@ -27,7 +28,10 @@ const PAGES = {
     settings: Object.values(WORLD_KEYS).filter(d => d.key).map(d => [D, d.key, MODULE_DEFAULTS[D][d.key]]),
     features: [WORLD_IDS.weather, WORLD_IDS.events],
   }),
-  [resetLabel('Cast and names')]: () => ({ settings: DIRECTOR_ROWS.filter(r => CAST_KEYS.has(r.key)).map(r => [r.module, r.field, MODULE_DEFAULTS[r.module]?.[r.field]]), features: [] }),
+  [resetLabel('Cast and names')]: directorPage(CAST_KEYS),
+  // The Story page's and the Pulse and checks page's rows (this chat's Scene spoilers pref is not a setting and is left as it is).
+  [resetLabel('Story')]: directorPage(STORY_KEYS),
+  [resetLabel('Pulse and checks')]: directorPage(PULSE_KEYS),
   [resetLabel('Chat extras')]: () => ({ settings: Object.values(EXTRAS_SETTINGS).map(n => [EXTRAS_MODULE, n, MODULE_DEFAULTS[EXTRAS_MODULE][n]]), features: Object.values(EXTRAS_FEATURES) }),
   [resetLabel('Connections and calls')]: () => ({
     settings: [...hostPairs(['quickConnection', 'backgroundConnection', 'callQueue', 'keepRecentBlocks']), [EXTRAS_MODULE, 'assistExtractorKinds', DEFAULT_KINDS], [EXTRAS_MODULE, ASSIST_SETTING.repair, ASSIST_DEFAULTS[ASSIST_SETTING.repair]]],
@@ -36,7 +40,7 @@ const PAGES = {
 };
 
 /**
- * `settings.action` { key: 'settings.reset', value: 'Reset <page> to defaults' } for World and time, Cast and names, Chat extras, Connections and calls, Look or Budgets
+ * `settings.action` { key: 'settings.reset', value: 'Reset <page> to defaults' } for World and time, Cast and names, Story, Pulse and checks, Chat extras, Connections and calls, Look or Budgets
  * stores that page's defaults through `writes`; `features()` is the feature list (each switch goes back to its `default`, on unless it says false).
  * → { ok: true } or { ok: false, … }. Any other command is not one of these resets: returns null.
  */

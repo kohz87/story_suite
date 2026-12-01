@@ -36,18 +36,16 @@ test('diagnostics: nothing to show gives zeros and dashes, not errors', () => {
   assert.equal(view.tools, DIAGNOSTIC_TOOLS);
 });
 
-test('packs: one row per pack with kind, size and up to date or update ready', () => {
+test('packs: one row per pack with kind and size, up to date until the card brings a newer copy', () => {
   const rows = selectPackRows([
     { id: 'arsveil', name: 'Arsveil', version: '0.1.4', kind: 'world', enabled: true, bytes: 48 * 1024 },
-    { id: 'fish', name: 'Fishing', version: '1.0.0', kind: 'game', enabled: false, update: { version: '1.0.1' } },
+    { id: 'fish', name: 'Fishing', version: '1.0.0', kind: 'game', enabled: false },
     { id: 'rep', name: 'Reputation', version: '2.0.0', addOn: true, kind: 'game', problem: 'Needs a newer host' },
     null,
   ]);
   assert.equal(rows.length, 3);
   assert.deepEqual(rows[0], { id: 'arsveil', name: 'Arsveil', version: '0.1.4', kind: 'world', size: '48 KB', status: 'up to date', on: true, problem: null, updateVersion: null });
   assert.equal(rows[1].kind, 'game rules');
-  assert.equal(rows[1].status, 'update ready');
-  assert.equal(rows[1].updateVersion, '1.0.1');
   assert.equal(rows[1].size, '—');
   assert.equal(rows[2].kind, 'add-on');
   assert.equal(rows[2].problem, 'Needs a newer host');

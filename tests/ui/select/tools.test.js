@@ -14,12 +14,11 @@ test('a permanent dossier block is a Problems entry with the two ways to start a
   assert.equal(selectProblems({ problems: [], blocked: { blockedBy: { module: 'npc', code: 'TIMEOUT' } } }).rebuild, null);
 });
 
-test('sent is null with no chat; with one it carries the notes bar, the fixed part, the text and a problems count', () => {
-  assert.equal(selectSent(null, { items: [], rebuild: null }), null);
-  const sent = selectSent({ size, budget: 1500, text: 'hello' }, { items: [{}], rebuild: { } });
+test('sent is null with no chat; with one it carries the notes bar, the fixed part and the text', () => {
+  assert.equal(selectSent(null), null);
+  const sent = selectSent({ size, budget: 1500, text: 'hello' });
   assert.deepEqual([sent.used, sent.cap, sent.total, sent.text], [551, 1500, 1491, 'hello']);
   assert.deepEqual(sent.budget.map(b => b.name), ['Notes this reply', 'Fixed part', 'Modules on their own']);
-  assert.match(sent.tools[1].hint, /^2 problems/);
 });
 
 test('the three budget rows are the Budgets section\u2019s own, with or without a chat; the sent card holds none', () => {

@@ -7,6 +7,8 @@
 export function listControls() {
   const page = document.querySelector('.sov:not([hidden]) .spage');
   if (!page) return [];
+  // A long text box waits behind its Edit text (or Edit list) button: it is opened first, so the walk can type in it.
+  for (const open of page.querySelectorAll('.edit-text[aria-expanded="false"]')) open.click();
   const clean = text => String(text ?? '').trim().replace(/\s+/g, ' ');
   const labelOf = (el) => {
     const row = el.closest('.srow');

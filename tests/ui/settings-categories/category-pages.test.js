@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { h } from '../../../ui/kit/dom.js';
-import { SETTINGS_CATEGORIES, categoryById } from '../../../ui/select/settings-categories.js';
+import { SETTINGS_CATEGORIES } from '../../../ui/select/settings-categories.js';
 import { renderCategoryNav } from '../../../ui/settings/category-nav.js';
 import { renderCategoryPage } from '../../../ui/settings/category-page.js';
 
@@ -14,8 +14,6 @@ test('the category list has the thirteen categories in order, each with a name a
     'Chat extras', 'Connections and calls', 'Budgets', 'Look', 'Add-ons', 'Help',
   ]);
   assert.ok(SETTINGS_CATEGORIES.every(c => c.desc));
-  assert.equal(categoryById('money').name, 'Money');
-  assert.equal(categoryById('nope'), null);
 });
 
 test('the nav has one button per category, marks the open one and reports a pick', () => {

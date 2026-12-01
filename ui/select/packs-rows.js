@@ -1,4 +1,4 @@
-// The Packs page's rows: one row per installed pack, with its name and version, kind, size, and whether it is up to date or an update is ready.
+// The Packs page's rows: one row per installed pack, with its name and version, kind, size, and its up-to-date mark.
 
 const KIND = { world: 'world', game: 'game rules', addon: 'add-on' };
 
@@ -13,24 +13,22 @@ export function sizeText(bytes) {
 const text = value => String(value ?? '').trim();
 
 /**
- * `rows`: the installed packs (packs.list rows: id, name, version, kind, addOn, enabled, problem; optional `bytes` (the stored size) and
- * `update` ({ version } when a newer copy is ready to re-import)). → `[{ id, name, version, kind, size, status, on, problem }]` in the list's order.
- * `status` is 'update ready' or 'up to date'; `kind` is 'world', 'game rules', 'add-on' or 'pack' (an older pack).
+ * `rows`: the installed packs (packs.list rows: id, name, version, kind, addOn, enabled, problem; optional `bytes` (the stored size)). → `[{ id, name, version, kind, size, status, on, problem }]` in the list's order.
+ * `status` is 'up to date' and `updateVersion` null here: the Packs page marks a row 'update ready' when the character's card brings a newer copy (ui/settings/packs-page.js); `kind` is 'world', 'game rules', 'add-on' or 'pack' (an older pack).
  */
 export function selectPackRows(rows) {
   return (Array.isArray(rows) ? rows : []).filter(row => row && typeof row === 'object').map(row => {
     const kind = row.addOn ? 'addon' : text(row.kind);
-    const update = row.update && typeof row.update === 'object' ? row.update : null;
     return {
       id: text(row.id),
       name: text(row.name) || text(row.id),
       version: text(row.version),
       kind: KIND[kind] ?? 'pack',
       size: sizeText(row.bytes),
-      status: update ? 'update ready' : 'up to date',
+      status: 'up to date',
       on: row.enabled !== false,
       problem: row.problem ? text(row.problem) : null,
-      updateVersion: update ? text(update.version) : null,
+      updateVersion: null,
     };
   });
 }

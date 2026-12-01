@@ -10,7 +10,7 @@ function views(state) {
   const onView = (name, args) => { asked.push([name, args]); return state[name]?.(args) ?? null; };
   return { onView, asked };
 }
-const sentOf = used => ({ used, cap: 1500, total: used + 10, budget: [{ name: 'Notes this reply', used, cap: 1500, color: '#f0b84a' }], text: `sent ${used}`, tools: [{ label: 'Inspector', hint: 'h', button: 'Open' }, { label: 'Problems', hint: 'p', button: 'Show' }] });
+const sentOf = used => ({ used, cap: 1500, total: used + 10, budget: [{ name: 'Notes this reply', used, cap: 1500, color: '#f0b84a' }], text: `sent ${used}` });
 
 test('the sent card is read live on every draw, not from the snapshot taken when Settings opened', () => {
   let used = 100;

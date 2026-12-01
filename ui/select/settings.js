@@ -4,7 +4,7 @@ import { selectConnections } from './connections.js';
 import { selectCalls } from './calls.js';
 import { selectDirector } from './settings-director.js';
 import { selectMoneyRows } from './money-rows.js';
-import { selectProblems, selectSent } from './tools.js';
+import { selectSent } from './tools.js';
 import { peopleRows } from './people-settings/index.js';
 import { selectRpgRows } from './rpg-rows.js';
 import { rpgFeatureRows, withoutRpgFeatures } from './rpg-features.js';
@@ -116,7 +116,7 @@ export function selectSettings(answers) {
   const defaults = isObj(a.defaults) ? a.defaults : {};
   const budgetRows = rowsOf('Budgets', BUDGETS, host, schema, defaults);
   const t = isObj(a.tools) ? a.tools : {};
-  const sent = selectSent(t.sent ?? null, selectProblems(t));
+  const sent = selectSent(t.sent ?? null);
   const parts = withoutRpgFeatures(withExtras(moduleParts(hasFeatures ? a.features : [], a.rollsHeld === true, iconsOf(a.modules)), hasFeatures ? a.features : []));
   const costs = moduleCosts(hasFeatures ? a.features : [], parts.defList.filter(d => CARD_TEXT[d.id]), a.staticTokens);
   const defList = parts.defList.map(d => (CARD_TEXT[d.id] ? { ...d, tokens: costs.cards[d.id] } : d));

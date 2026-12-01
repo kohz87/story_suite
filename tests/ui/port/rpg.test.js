@@ -58,7 +58,8 @@ describe('RPG page commands write the old page’s keys', () => {
   });
   it('Reset stores the defaults; other commands are not this page’s', () => {
     const { bucket, writes } = store();
-    assert.equal(rpgCommand('settings.action', { key: 'settings.reset', value: 'Reset Text RPG to defaults' }, writes).ok, true);
+    assert.equal(rpgCommand('settings.action', { key: 'rpg.reset', value: 'Reset Text RPG to defaults' }, writes).ok, true);
+    assert.equal(rpgCommand('settings.action', { key: 'settings.reset', value: 'Reset Text RPG to defaults' }, writes), null, 'the label alone (a plug-in page of the same name) is not this page’s');
     assert.equal(bucket[LEVEL_CAP_SETTING], 99);
     assert.equal(bucket[JOIN_SETTING], 'ask');
     assert.equal(rpgCommand('settings.action', { key: 'settings.reset', value: 'Reset Look to defaults' }, writes), null);

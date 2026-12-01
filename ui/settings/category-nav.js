@@ -3,7 +3,7 @@ import { h } from '../kit/dom.js';
 
 /**
  * `categories` = settingsCategories() (ui/select/settings-nav.js); `state` = { current: id | null, onPick(id) }.
- * Returns one `nav` node with a button per category (data-category), the open one marked with aria-current.
+ * Returns one `nav` node with a button per category (data-category), the open one marked with aria-current; each button carries the category's line too (only the phone's list shows it).
  */
 export function renderCategoryNav(categories, state = {}) {
   const buttons = (Array.isArray(categories) ? categories : []).map(category => h('button', {
@@ -12,6 +12,6 @@ export function renderCategoryNav(categories, state = {}) {
     dataset: { category: category.id },
     'aria-current': String(state.current === category.id),
     onClick: () => state.onPick?.(category.id),
-  }, h('span', category.name), h('span', { class: 'go', 'aria-hidden': 'true' }, '›')));
+  }, h('span', { class: 'sct' }, h('span', { class: 'scn' }, category.name), category.desc ? h('small', { class: 'scd' }, category.desc) : null), h('span', { class: 'go', 'aria-hidden': 'true' }, '›')));
   return h('nav', { class: 'scats', 'aria-label': 'Settings categories' }, buttons);
 }

@@ -9,12 +9,13 @@ import { createReportCard } from './report-card.js';
 import { renderDeveloper } from './developer.js';
 import { createHelpPage } from './help.js';
 import { renderCategoryPage } from './category-page.js';
+import { placeId } from '../select/settings-nav.js';
 
 /**
  * Creates the page builder over a settings view-model. ctx = { onChange, onAction, go(id), repaint(), back?() }.
  * Keeps the local state the pages need (scope, opened module cards, tested connections, the prompt editor, the developer switch).
- * Returns `{ page(section, custom, category), body(section) }`: `custom` is the host's own body nodes for the section (or null for `body`); `category` = { id, name }
- * names the page when it differs from the section (settings-nav.js).
+ * Returns `{ page(section, custom, category), body(section), reread() }`: `custom` is the host's own body nodes for the section (or null for `body`); `category` = { id, name }
+ * names the page when it differs from the section (settings-nav.js); `reread` reads the module switches again after a write made outside the pages (a search hit).
  */
 export function createPages(settings, ctx) {
   const chat = /^this chat: (.+?) ·/.exec(settings.subtitle ?? '')?.[1] ?? null;
@@ -106,16 +107,18 @@ export function createPages(settings, ctx) {
   function page(section, custom, category = section) {
     if (lastSection !== null && section.id !== lastSection) readModules();
     lastSection = section.id;
-    const def = modules.defs.find(m => m.section === section.id);
+    // (Story Director's page is `director` in its card and Cast and names here)
+    const def = modules.defs.find(m => placeId(m.section) === section.id);
     const isStart = section.id === 'start';
     const drawn = (custom == null ? body(section) : [custom].flat()).filter(Boolean);
     const off = def && !isStart && modules[modules.scope]?.[def.id]?.on === false;
     const content = off ? greyOut(drawn, def.name, cardOf(section) ? 'above' : undefined) : drawn;
     const tail = [];
-    if (!isStart && (section.rows ?? []).some(r => r.type !== 'info' && r.type !== 'btn')) tail.push(reset(`Reset ${category.name} to defaults`, 'settings.reset'));
+    // A plug-in's page has no reset (nothing stores its defaults). The built-in RPG's has its own key: a plug-in page can carry the same name.
+    if (!isStart && !cardOf(section) && !String(section.id).startsWith('plugin-') && (section.rows ?? []).some(r => r.type !== 'info' && r.type !== 'btn')) tail.push(reset(`Reset ${category.name} to defaults`, section.id === 'rpg' ? 'rpg.reset' : 'settings.reset'));
     if (isStart) content.push(...renderGroups(section.rows, ctx), reset('Reset to Standard', 'modules.reset'));
     return [renderCategoryPage({ id: category.id, name: category.name, count: countOf(section) }, ctx, content, tail)];
   }
 
-  return { page, body };
+  return { page, body, reread: readModules };
 }

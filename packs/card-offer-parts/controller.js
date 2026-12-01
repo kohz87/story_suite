@@ -192,13 +192,13 @@ export function createCardOffer({ readLorebook, packs, cardSettings, remember, s
                 const modules = still() ? await enableModules(member.pack.id, { still }) : { pinned: 0, failed: [], total: 0, moved: true };
                 if (modules.pinned) done.push(`${plural(modules.pinned, 'data module')} turned on in this chat.`);
                 if (modules.moved) {
-                    done.push('The chat changed, so its data modules were not turned on (Settings, Tabs & Packs, Data modules).');
+                    done.push('The chat changed, so its data modules were not turned on (Packs, Custom data).');
                     line('CARD_REFUSED', `Card data modules of ${offer.name} were not turned on: the chat changed during the install.`, { always: true });
-                    try { notify(`${offer.name} is installed. Turn its modules on in Settings → Data modules for that chat.`); } catch { /* a missing toast is not an error */ }
+                    try { notify(`${offer.name} is installed. Turn its modules on under Packs, Custom data, in that chat.`); } catch { /* a missing toast is not an error */ }
                 }
                 if (modules.off?.length) done.push(`${joinWords(modules.off)} ${modules.off.length === 1 ? 'is' : 'are'} off: turn ${modules.off.length === 1 ? 'it' : 'them'} on when your story needs ${modules.off.length === 1 ? 'it' : 'them'} (Packs, Custom data).`);
                 if (modules.failed.length) {
-                    done.push(`${plural(modules.failed.length, 'data module')} could not be turned on (Settings, Tabs & Packs, Data modules).`);
+                    done.push(`${plural(modules.failed.length, 'data module')} could not be turned on (Packs, Custom data).`);
                     for (const text of modules.failed) line('CARD_REFUSED', `Card data module not turned on: ${text}`, { always: true });
                 }
             }
@@ -215,7 +215,7 @@ export function createCardOffer({ readLorebook, packs, cardSettings, remember, s
             // The applied settings go to disk too, before the notice says it is done.
             const last = await flushSettings();
             if (!last.ok) { unsaved = true; line('CARD_REFUSED', `${offer.name}: ${last.message || 'the settings could not be saved'}`, { always: true }); }
-            if (unsaved) done.push(`Settings may not have been saved; if ${offer.name} is missing after a reload, import it from Settings → Tabs & Packs.`);
+            if (unsaved) done.push(`Settings may not have been saved; if ${offer.name} is missing after a reload, import it on the Packs page.`);
             offer.state = 'done';
             offer.result = done.join(' ');
         } catch (error) {
