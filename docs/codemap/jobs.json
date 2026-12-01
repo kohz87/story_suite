@@ -1229,5 +1229,6 @@
   "modules/cast/cast/settings-parts/budgets.js": "Cast prompt tail budget and the planner call's time limit.",
   "tests/core/model-call-yield.test.js": "Tests that a call the reply waits on goes ahead of waiting calls, that a running one that gives way goes on beside it uncut, and when each one's time limit starts.",
   "tests/modules/cast/cast/pre-roll.test.js": "Tests that a cast planner call still out holds no pre-roll and is not cut off by sends, on the chat's connection or a named one, and that its answer lands.",
+  "tests/modules/cast/cast/sought-turn.test.js": "Tests that a sought question whose turn comes after the story has left it behind is never sent to the planner.",
   "tests/modules/arc/judge-yields.test.js": "Tests that the Director's roll, new-entry and arc judges mark their model calls as ones no reply waits on."
 }

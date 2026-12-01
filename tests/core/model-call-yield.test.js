@@ -35,6 +35,41 @@ for (const profile of ['', 'Quick']) {
     });
 }
 
+test('while a call that gave way is still running, only urgent calls join it: the next background one waits for its end', async () => {
+    const model = held();
+    const queue = createCallQueue();
+    const calls = createModelCalls({ call: model.call, queue, log: () => {} });
+    const ask = (prompt, module, extra = {}, internal = {}) => calls.callModel({ prompt, module, profile: 'Quick', ...extra }, internal);
+    const a = ask('a', 'a', { yields: true });
+    await tick();
+    const b = ask('b', 'b', { yields: true });
+    const roll = ask('roll', 'c', {}, { urgent: true });
+    await tick();
+    assert.deepEqual(model.made, ['a', 'roll']);
+    model.open[1]('rolled');
+    await roll;
+    await tick();
+    assert.deepEqual(model.made, ['a', 'roll'], 'b waits while a is still running');
+    const again = ask('roll again', 'd', {}, { urgent: true });
+    await tick();
+    assert.deepEqual(model.made, ['a', 'roll', 'roll again'], 'an urgent call still goes at once');
+    model.open[2]('rolled');
+    await again;
+    const late = ask('late', 'e');
+    await tick();
+    assert.equal(model.made.length, 3, 'a call that comes later waits too');
+    model.open[0]('A');
+    await a;
+    await tick();
+    assert.equal(model.made[3], 'b');
+    model.open[3]('B');
+    await b;
+    await tick();
+    model.open[4]('L');
+    assert.equal((await late).text, 'L');
+    assert.deepEqual([queue.stats().waiting, queue.stats().running], [0, 0]);
+});
+
 test('a helper that gives way frees its turn too, and its time limit still counts from the ask', async () => {
     const model = held();
     const timer = handTimer();

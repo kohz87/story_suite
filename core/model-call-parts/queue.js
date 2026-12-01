@@ -19,7 +19,8 @@ class QueueLeft extends Error {
  * A running call frees its key when it settles or when its signal aborts (a timed-out chat call cannot be
  * stopped; the next one does not wait for its late answer). An `urgent` call (one the reply waits on) waits
  * ahead of every call that is not. A running call marked `yields` frees its key for an urgent one at once
- * and is never stopped for it: it goes on beside the urgent call and settles as it would have.
+ * and is never stopped for it: it goes on beside the urgent call and settles as it would have. Until it has
+ * settled (or its signal aborts) only urgent calls start on its key, so no other call joins the two.
  */
 export function createCallQueue({ enabled = () => true, clock = now } = {}) {
     const lanes = new Map();
@@ -29,7 +30,7 @@ export function createCallQueue({ enabled = () => true, clock = now } = {}) {
     const lane = key => {
         let found = lanes.get(key);
         if (!found) {
-            found = { running: false, giveWay: null, waiting: [] };
+            found = { running: false, giveWay: null, aside: 0, waiting: [] };
             lanes.set(key, found);
         }
         return found;
@@ -40,11 +41,13 @@ export function createCallQueue({ enabled = () => true, clock = now } = {}) {
     function next(key) {
         const item = lanes.get(key);
         if (!item || item.running) return;
-        const first = item.waiting.shift();
+        const first = item.waiting[0];
         if (!first) {
-            lanes.delete(key);
+            if (!item.aside) lanes.delete(key);
             return;
         }
+        if (item.aside && !first.urgent) return;
+        item.waiting.shift();
         item.running = true;
         first.start();
     }
@@ -53,7 +56,7 @@ export function createCallQueue({ enabled = () => true, clock = now } = {}) {
         const name = String(key ?? '');
         const item = lane(name);
         if (signal?.aborted) throw new QueueLeft();
-        if (item.running || item.waiting.length) {
+        if (item.running || item.waiting.length || (item.aside && !urgent)) {
             const asked = clock();
             await new Promise((resolve, reject) => {
                 const entry = {
@@ -81,22 +84,37 @@ export function createCallQueue({ enabled = () => true, clock = now } = {}) {
             });
         } else item.running = true;
         let freed = false;
+        let aside = false;
         const free = () => {
             if (freed) return;
             freed = true;
-            signal?.removeEventListener?.('abort', free);
             item.running = false;
             item.giveWay = null;
             next(name);
         };
-        signal?.addEventListener?.('abort', free, { once: true });
-        item.giveWay = yields ? free : null;
+        // The turn is given up while the call goes on: it is `aside` until it ends.
+        const giveWay = () => {
+            if (freed) return;
+            aside = true;
+            item.aside += 1;
+            free();
+        };
+        // The call has ended (it settled, or its signal aborted).
+        const end = () => {
+            signal?.removeEventListener?.('abort', end);
+            if (!aside) return free();
+            aside = false;
+            item.aside -= 1;
+            next(name);
+        };
+        signal?.addEventListener?.('abort', end, { once: true });
+        item.giveWay = yields ? giveWay : null;
         // An urgent call that came in the moment between this call's turn and this line does not wait either.
-        if (yields && item.waiting[0]?.urgent) free();
+        if (yields && item.waiting[0]?.urgent) giveWay();
         try {
             return await fn();
         } finally {
-            free();
+            end();
         }
     }
     function stats() {

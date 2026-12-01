@@ -66,3 +66,22 @@ test('only finished plans are let go past the size: one still pending is paid fo
     await plans.idle();
     assert.deepEqual(['out', 'queued', 'next'].map(key => planState(plans, key)), ['none', 'none', 'settled']);
 });
+
+test('letting go of an answer nothing read is logged; a read one goes quietly; a run that made no call is forgotten', async t => {
+    const told = t.mock.method(console, 'info', () => {});
+    const plans = createPlans({ size: 1 });
+    const done = async key => {
+        const entry = plans.start(key, () => ({ ok: true }));
+        await plans.idle();
+        return entry;
+    };
+    (await done('read')).used = true;
+    await done('unread');
+    assert.equal(told.mock.callCount(), 0, 'the read one went quietly');
+    await done('next');
+    assert.equal(told.mock.callCount(), 1);
+    assert.match(told.mock.calls[0].arguments[0], /never read is let go/);
+    plans.start('skipped', () => ({ unasked: true }));
+    await plans.idle();
+    assert.equal(planState(plans, 'skipped'), 'none');
+});

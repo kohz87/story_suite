@@ -595,7 +595,8 @@ These settle questions agents raised; the host changes they need are made at int
     set-up, rolls) go ahead of every waiting call. A request with `yields: true` (nothing waits on it: the
     cast planner, the Director's judges and arc planner, the open world events) never makes one of them wait:
     when it is running and one arrives, it gives up its turn and goes on beside it, on a named connection as
-    on the chat's. It is never cut off for it. Its time limit counts from its turn. Assist's safety net and
+    on the chat's. It is never cut off for it, and until it ends only calls a reply waits on start beside
+    it. Its time limit counts from its turn. Assist's safety net and
     repair give up their turn the same way; their time limit still counts from when they ask. A server that
     answers one request at a time still takes the two in turn.
 

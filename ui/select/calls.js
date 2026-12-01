@@ -16,7 +16,7 @@ export function selectCalls(calls, features) {
   const fallback = (Array.isArray(features) ? features : []).find(f => f?.id === FALLBACK);
   const kinds = allowedKinds(calls?.kinds ?? undefined);
   return [
-    row('calls.queue', 'sw', 'One call at a time per connection', calls?.queue === true, { hint: 'A local server is never asked twice at once' }),
+    row('calls.queue', 'sw', 'One call at a time per connection', calls?.queue === true, { hint: 'Calls wait their turn; only a call the reply waits on can run beside a background one' }),
     row('calls.priority', 'info', 'Calls the reply waits on go first', 'always on', { hint: 'Pre-roll checks and fight set-up go first on a shared connection and never queue behind background calls (such as cast moves), which run on beside them; arc plans never start while a reply is being sent' }),
     row('calls.repair', 'sw', FEATURE_TEXT.repair.label, (calls?.repair ?? DEFAULTS[SETTING.repair]) === true, { hint: 'Runs only when a reply has no change block at all: one call on the Quick connection writes the block from the story, coin and items too. The lines are marked Assist and can be discarded per reply, in that reply’s sheet (Discard repair)', tags: ['cost:model call'] }),
     row('calls.keepBlocks', 'sw', 'Keep the last two replies’ change blocks in the prompt', calls?.keepBlocks === true, { hint: 'The two newest replies reach the model with the change block the narrator wrote for them. On by default; about 0.7-3k characters more per prompt (measured live), no extra call', tags: ['cost:tokens'] }),

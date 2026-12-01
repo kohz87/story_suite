@@ -18,7 +18,7 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
     }),
     callQueue: Object.freeze({
         type: 'bool', label: 'Run extra calls one at a time per connection',
-        help: 'Story Suite\'s own model calls (Delta\'s scan, the arc planner, Assist) wait for each other when they use the same connection profile, so a local server that answers one request at a time is never asked twice at once. Calls on different profiles still go side by side.',
+        help: 'Story Suite\'s own model calls (Delta\'s scan, the arc planner, Assist) wait for each other when they use the same connection profile. One exception: a call the reply waits on does not wait for a background call already running, so those two can run at once (a server that answers one request at a time takes them in turn). Calls on different profiles still go side by side.',
     }),
     // keep-blocks.js: the history keeps the narrator's own change blocks on its two newest replies (default on).
     keepRecentBlocks: Object.freeze({

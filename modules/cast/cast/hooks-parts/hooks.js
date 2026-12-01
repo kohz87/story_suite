@@ -42,6 +42,16 @@ const afterReply = chat => {
 
 const soughtKey = (print, texts) => `sought|${print}|${sha256(`${texts.reader}\u0000${texts.reply}`).slice(0, 12)}`;
 
+// Whether a reply still to come can read the answer under `key`: a reply reads what was asked after the last reply or the one before it.
+const soughtReadable = (chat, print, key) => {
+    if (!Array.isArray(chat)) return true;
+    const latest = afterReply(chat);
+    return [latest, afterReply(latest.slice(0, -1))].some(story => {
+        const texts = soughtTexts(story);
+        return Boolean(texts) && soughtKey(print, texts) === key;
+    });
+};
+
 function chatId() {
     try {
         const id = globalThis.SillyTavern?.getContext?.()?.getCurrentChatId?.();
@@ -113,7 +123,8 @@ export function createCastHooks({ plans }) {
     }
 
     // Asks the planner whether the reader's message (or the story's last reply) looks for the kind of person one of `list` is.
-    function askSought(view, frame, key, list, texts) {
+    function askSought(view, frame, print, list, texts) {
+        const key = soughtKey(print, texts);
         const model = view?.model;
         if (typeof model?.callModel !== 'function') return null;
         const asked = list.slice(0, MAX_SOUGHT);
@@ -124,6 +135,8 @@ export function createCastHooks({ plans }) {
         });
         const allow = { seek: new Set(asked.map(item => item.key)), kind: new Map(asked.map(item => [item.key, item.entry])) };
         return plans.start(key, async () => {
+            // The calls run one after another: a question whose turn comes after the story has left it behind is not sent.
+            if (!soughtReadable(view.model.chat?.(), print, key)) return { unasked: true };
             const result = await callOnce(model, planCall(model, request));
             if (!result?.ok) return { ok: false };
             // The cited words must stand in the reader's message or the reply as they were when the planner read them (readCast refuses others).
@@ -144,7 +157,10 @@ export function createCastHooks({ plans }) {
             const earlier = answerTo(afterReply(latest.slice(0, -1)));
             if (earlier && (earlier.readAt ?? at) === at) entry = earlier;
         }
-        if (entry) entry.readAt ??= at;
+        if (entry) {
+            entry.readAt ??= at;
+            entry.used = true;
+        }
         return entry?.status === 'done' && entry.result?.ok ? entry.result.sought : [];
     }
 
@@ -161,7 +177,7 @@ export function createCastHooks({ plans }) {
             // The reader may be looking for a kind of person: asked of the planner now, used by the next reply.
             const texts = soughtTexts(view?.model?.chat?.());
             const list = texts ? seekable(frame.slice, frame.cast, { present: frame.present, pinned: frame.pinned, text: texts.reader }) : [];
-            if (list.length) askSought(view, frame, soughtKey(fingerprint(frame.slice, chatId()), texts), list, texts);
+            if (list.length) askSought(view, frame, fingerprint(frame.slice, chatId()), list, texts);
         }
         if (!frame.cast.listed || !frame.cast.entries.length || !isInt(frame.now)) return undefined;
         const slice = frame.slice;
@@ -232,6 +248,7 @@ export function createCastHooks({ plans }) {
             // Only what the planner has answered by now: while it is still out nothing is written, and a later reply applies it.
             const entry = list.length && typeof view?.model?.callModel === 'function' ? readyPlan(plans, batchKey(print, due)) : null;
             if (entry && !(entry.to > due.to)) {
+                entry.used = true;
                 planFailed = toldHere(entry, at);
                 // The batch moves the cast up to the minute it was asked about; time that has passed since is the next batch's.
                 const to = entry.to ?? due.to;
@@ -259,6 +276,7 @@ export function createCastHooks({ plans }) {
             }
         } else if (frame.now !== null) {
             const entry = readyPlan(plans, judgeKey(print, frame.now));
+            if (entry) entry.used = true;
             if (entry?.status === 'done' && entry.result?.ok) comes = pullsFree(entry.result.comes ?? [], world.people, worldEventsOn(view));
             planFailed = toldHere(entry, at);
         }
