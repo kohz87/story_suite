@@ -1219,5 +1219,10 @@
   "modules/people/calls/fill-later-scope.js": "Says which of background and personality a person lacks, and cuts a Refresh answer to those fields.",
   "tests/people/refresh-marks.test.js": "Tests that the automatic Refresh counts make one string in the people slice and come back whole, stay out of the dossier query, and keep the take window's limit.",
   "tests/people/fill-later.test.js": "Tests the later fill's rules: when someone is due, swipe and delete, the shared Refresh budget and the cut answer.",
-  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay."
+  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay.",
+  "core/turn/edit-block.js": "Gives a reply's change block (from its first Changes marker to the end) and says whether an edit changed it, by exact text.",
+  "core/turn/edit-reread.js": "Decides whether an edited reply's change block calls for an automatic Re-read, and runs those Re-reads one after another.",
+  "tests/core/edit-block.test.js": "Tests the change-block region and the block-edited check: a text-only edit, a block line or a block removal, whitespace and prose change lines.",
+  "tests/core/edit-reread.test.js": "Tests the automatic Re-read verdict (block edit wanted, text-only, sealed, no record) and its queue, refusals and throws, with fakes.",
+  "tests/core/edit-reread-auto.test.js": "Tests on a whole host that a change block edit re-reads its reply at once, a text-only edit does not, and replay and reload match live."
 }
