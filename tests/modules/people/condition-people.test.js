@@ -1,0 +1,98 @@
+// NPC State's wounds and strain commands on a fake context (no host): a companion is hit, strained, healed, rested and healed by time, each change
+// written to the people draft and marked for replay. The handlers are the ones peopleCondition gives for the `people` domain.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { peopleCondition } from '../../../modules/people/condition-commands.js';
+
+const DOMAIN = 'people';
+const ID = 'npc_00000001';
+const CHECK = 'ck_00000001';
+const handlers = Object.fromEntries(Object.entries(peopleCondition(DOMAIN).commands).map(([name, spec]) => [name, spec.handler]));
+
+/** A people state with Sai (a companion) who has Archery at a straining cost, and the given condition. */
+function state(condition = undefined, extra = {}) {
+    const record = { name: 'Sai', abilities: [{ name: 'Archery', cost: 'straining' }], ...(condition ? { condition } : {}), ...extra };
+    return { domains: { [DOMAIN]: { npcs: { [ID]: record } } } };
+}
+
+/** A fake ctx: the draft is a copy the handler may change; `marks` records ifThere and absolute. */
+function ctxOf(current, { caller = 'skills', queries = {}, checks = {} } = {}) {
+    const drafts = {};
+    const marks = [];
+    const claims = new Set();
+    const ctx = {
+        caller,
+        read: domain => structuredClone(drafts[domain] ?? current.domains[domain]),
+        draft: domain => { drafts[domain] ??= structuredClone(current.domains[domain]); return drafts[domain]; },
+        claim: key => { if (claims.has(key)) return false; claims.add(key); return true; },
+        ifThere: (domain, path) => marks.push(`ifThere ${domain}${path}`),
+        absolute: (domain, path) => marks.push(`absolute ${domain}${path}`),
+        settings: id => (id === 'checks' ? checks : {}),
+        query: name => {
+            if (!Object.hasOwn(queries, name)) throw new Error(`no ${name}`);
+            return queries[name];
+        },
+        fail: (code, message) => { throw Object.assign(new Error(message), { code }); },
+    };
+    return { ctx, drafts, marks };
+}
+
+const npcOf = drafts => drafts[DOMAIN].npcs[ID];
+
+test('a blow lands on a companion, lightened by their armour (asked of Bag by the dossier id), and is marked for replay', () => {
+    const { ctx, drafts, marks } = ctxOf(state(), { queries: { 'inventory.armour': { armour: true, shield: false } } });
+    const out = handlers['people.hit'](ctx, { id: ID, steps: 3, key: 'rp_1:0:hit:' });
+    assert.deepEqual(npcOf(drafts).condition, { wounds: 2, strain: 0, shield: [] });
+    assert.deepEqual(out.data.v2.result, { applied: 2, blocked: 1, wounds: 2 });
+    assert.ok(marks.includes(`ifThere ${DOMAIN}/npcs/${ID}/condition/wounds`));
+});
+
+test('a blow is a line\'s: other callers are refused, an unknown person is NOT_FOUND', () => {
+    const current = state();
+    assert.throws(() => handlers['people.hit'](ctxOf(current, { caller: 'story' }).ctx, { id: ID, steps: 1, key: 'k' }), error => error.code === 'REFUSED');
+    assert.throws(() => handlers['people.hit'](ctxOf(current).ctx, { id: 'npc_00000009', steps: 1, key: 'k' }), error => error.code === 'NOT_FOUND');
+});
+
+test('a check\'s try by a companion costs their ability\'s strain; a free ability costs none', () => {
+    const { ctx, drafts } = ctxOf(state(), { caller: 'checks' });
+    handlers['people.strain'](ctx, { id: ID, skill: 'archery', check: CHECK, band: 'success' });
+    assert.equal(npcOf(drafts).condition.strain, 1);
+    const free = state(undefined, { abilities: [{ name: 'Archery', cost: 'free' }] });
+    const none = ctxOf(free, { caller: 'checks' });
+    handlers['people.strain'](none.ctx, { id: ID, skill: 'Archery', check: CHECK, band: 'failure' });
+    assert.equal(none.drafts[DOMAIN], undefined);
+});
+
+test('at Spent a companion\'s straining try that fails costs a wound step', () => {
+    const { ctx, drafts } = ctxOf(state({ wounds: 0, strain: 3, shield: [] }), { caller: 'checks' });
+    handlers['people.strain'](ctx, { id: ID, skill: 'Archery', check: CHECK, band: 'failure' });
+    assert.deepEqual(npcOf(drafts).condition, { wounds: 1, strain: 3, shield: [] });
+});
+
+test('a night\'s rest sets a companion\'s strain (absolute) and a short rest takes a step off', () => {
+    const current = state({ wounds: 2, strain: 3, shield: [] });
+    const short = ctxOf(current);
+    handlers['people.rest'](short.ctx, { id: ID, kind: 'short', key: 'rp_1:0:rest:' });
+    assert.deepEqual(npcOf(short.drafts).condition, { wounds: 2, strain: 2, shield: [] });
+    const night = ctxOf(current);
+    handlers['people.rest'](night.ctx, { id: ID, kind: 'night', key: 'rp_1:0:rest:' });
+    assert.ok(night.marks.includes(`absolute ${DOMAIN}/npcs/${ID}/condition/strain`));
+});
+
+test('a heal takes wound steps off a companion; healing by time is asked by the reader\'s clock and needs skills as caller', () => {
+    const current = state({ wounds: 2, strain: 0, shield: [] });
+    const healed = ctxOf(current);
+    handlers['people.heal'](healed.ctx, { id: ID, steps: 1, key: 'rp_1:0:heal:' });
+    assert.equal(npcOf(healed.drafts).condition.wounds, 1);
+    const none = ctxOf(current);
+    handlers['people.timeHeal'](none.ctx, { days: 0 });
+    assert.equal(none.drafts[DOMAIN], undefined);
+    assert.throws(() => handlers['people.timeHeal'](ctxOf(current, { caller: 'story' }).ctx, { days: 3 }), error => error.code === 'REFUSED');
+});
+
+test('the people condition query gives the reader\'s view of a companion, or null for nobody', () => {
+    const query = peopleCondition(DOMAIN).queries['people.condition'];
+    const view = query(state({ wounds: 4, strain: 1, shield: [] }), { id: ID });
+    assert.deepEqual([view.wounds.word, view.strain.word, view.lead], ['Badly wounded', 'Tired', ['badly wounded', 'tired']]);
+    assert.equal(query(state(), { id: 'npc_00000009' }), null);
+});

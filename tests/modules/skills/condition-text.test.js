@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { leadWords, conditionLead } from '../../../modules/skills/condition-lead.js';
+import { conditionTags } from '../../../modules/skills/condition-tags.js';
+import { conditionView } from '../../../modules/skills/condition-view.js';
+import { conditionTail } from '../../../modules/skills/condition-tail.js';
+import { HIT_GRAMMAR, HEAL_GRAMMAR, REST_GRAMMAR, CONDITION_TEACHING } from '../../../modules/skills/condition-prompt-text.js';
+
+test('the Condition line is led by the wound and strain words, then the free text', () => {
+    assert.deepEqual(leadWords({ wounds: 3, strain: 1 }), ['wounded', 'tired']);
+    assert.deepEqual(leadWords({ wounds: 0, strain: 0 }), []);
+    assert.equal(conditionLead({ wounds: 3, strain: 1, text: ' left   boot soaked ' }), 'wounded, tired; left boot soaked');
+    assert.equal(conditionLead({ wounds: 0, strain: 0, text: 'damp' }), 'damp');
+    assert.equal(conditionLead({ wounds: 4, strain: 3 }), 'badly wounded, spent');
+});
+
+test('the card tags come in order: wounds, strain, other states, gear damage; first stages give no tag', () => {
+    assert.deepEqual(conditionTags({ wounds: 0, strain: 0, other: ['cold'] }), [{ kind: 'other', text: 'cold' }]);
+    assert.deepEqual(conditionTags({ wounds: 2, strain: 2, other: ['wet'], gear: ['boot torn'] }), [
+        { kind: 'wounds', text: 'Hurt' },
+        { kind: 'strain', text: 'Strained' },
+        { kind: 'other', text: 'wet' },
+        { kind: 'gear', text: 'boot torn' },
+    ]);
+});
+
+test('the view gives each track its stage and word, the lead words and the tags', () => {
+    const view = conditionView({ wounds: 4, strain: 1, shield: [] }, { gear: ['shield cracked'] });
+    assert.deepEqual(view.wounds, { stage: 4, word: 'Badly wounded' });
+    assert.deepEqual(view.strain, { stage: 1, word: 'Tired' });
+    assert.deepEqual(view.lead, ['badly wounded', 'tired']);
+    assert.deepEqual(view.tags.map(tag => tag.kind), ['wounds', 'strain', 'gear']);
+});
+
+test('the narrator is told only the people who are not unhurt or fresh', () => {
+    assert.equal(conditionTail([{ name: 'You', cond: { wounds: 0, strain: 0 } }]), '');
+    assert.equal(conditionTail([{ name: 'You', cond: { wounds: 0, strain: 1 } }, { name: 'Sai', cond: { wounds: 2, strain: 0 } }]), 'Condition now: You: tired. Sai: hurt.');
+});
+
+test('the wording is short and in the grammar the lines use', () => {
+    assert.equal(HIT_GRAMMAR, '~ hit <who> | steps: <n> | why: <cause>');
+    assert.equal(HEAL_GRAMMAR, '~ heal <who> | steps: <n>');
+    assert.equal(REST_GRAMMAR, '~ rest <who> | kind: night or short');
+    assert.ok(CONDITION_TEACHING.length < 220, `teaching is ${CONDITION_TEACHING.length} characters`);
+});
