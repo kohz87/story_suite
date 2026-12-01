@@ -8,6 +8,8 @@ import { selectBag } from './bag.js';
 import { selectLoot } from './loot.js';
 import { selectPeople } from './people.js';
 import { selectWorld } from './world.js';
+import { withTravel } from './world-travel.js';
+import { selectHere } from './here.js';
 import { selectJournal } from './journal.js';
 import { selectStory } from './story.js';
 import { listProfiles } from '../../core/model-call.js';
@@ -71,6 +73,11 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
     return selectHold(info, { sheet: read('rpg.sheet', {}), place: read('scene.place', {})?.name ?? null });
   };
   const wizard = createWizardWorld({ sdk, ctx });
+  // The world view-model without its travel times; `map` = the atlas's answers, left out where only the news is wanted.
+  const worldOf = (read, map = {}) => {
+    const worldEvents = sdk?.features?.()?.find?.(f => f?.id === 'story-director.world-events')?.on === true;
+    return selectWorld({ ...map, worldView: read('director.world', {}), tiers: null, worldEvents, conditionsHere: worldEvents ? read('chronicle.conditionsHere', {}) : null, regionNames: read('chronicle.regionNames', {}) });
+  };
   // The reply cards' state parts, kept by each reply's prefix key (ui/select/reply-log.js): an older card is not read again while nothing before it changed.
   const replyCache = { env: null, map: new Map() };
   const problemsNow = () => ({ problems: tools?.problems?.() ?? [], blocked: tools?.blocked?.() ?? null, nameOf: tools?.nameOf });
@@ -126,11 +133,10 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
     },
     people: read => selectPeople(peopleParts(read)),
     dossier: read => dossierMap(read),
-    world: read => {
-      const worldEvents = sdk?.features?.()?.find?.(f => f?.id === 'story-director.world-events')?.on === true;
-      return selectWorld({ atlasView: read('atlas.view', {}), selected: read('atlas.selected', {}), worldView: read('director.world', {}), tiers: null, worldEvents, conditionsHere: worldEvents ? read('chronicle.conditionsHere', {}) : null, regionNames: read('chronicle.regionNames', {}) });
-    },
-    journal: read => selectJournal(read, { focusId: pickOf(ctx) }),
+    world: (read, args) => withTravel(read, worldOf(read, { atlasView: read('atlas.view', {}), selected: read('atlas.selected', {}) }), args),
+    here: read => selectHere(read, ctx()?.chat ?? []),
+    // (the News block is the world's news; the map is not read for it)
+    journal: read => ({ ...selectJournal(read, { focusId: pickOf(ctx) }), news: worldOf(read).news }),
     // The plan opens from this chat's own pref (the Story tab's Show the plan writes it); the Threads switch decides whether its beats, clocks, agendas and secrets exist at all.
     story: read => selectStory(read, { arcStatus: arcStatus(), planShown: ctx()?.chatMetadata?.[PREFS_KEY]?.plan === true, threadsOn: sdk?.features?.()?.find?.(f => f?.id === 'story-director.threads')?.on !== false, directorOn: directorOn(sdk) }),
     // The open interaction: `interaction.view`, null when none is open. A fight is shown on the Fight tab, not here.

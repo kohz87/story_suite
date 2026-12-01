@@ -8,6 +8,7 @@ import { bagFixture } from './bag.js';
 import { fightSceneAnswer, fightHoldScene } from './fight-scene.js';
 import { selectScene } from '../select/interaction.js';
 import { worldFor } from './world.js';
+import { buildHere } from './here.js';
 import { withWorldEvents } from './world-events.js';
 import { buildJournal } from './journal.js';
 import { buildStory } from './story.js';
@@ -225,7 +226,8 @@ export function fixture(variant = 'default') {
     fight: opts.fightOpen && opts.fightState === 'offer' && !opts.sceneFight ? fightHoldScene()
       : opts.fightOpen || (opts.scene && opts.sceneFight) ? selectScene(fightSceneAnswer(opts.fightState, { scene: opts.sceneFight ? opts.scene : null })) : null,
     world: opts.worldEvents && !opts.empty ? withWorldEvents(worldFor(opts.fightOpen ? 'fightOpen' : 'default')) : worldFor(opts.empty ? 'empty' : opts.fightOpen ? 'fightOpen' : 'default'),
-    journal: buildJournal({ rpg: opts.rpg, empty: opts.empty }),
+    here: buildHere(hereList),
+    journal: { ...buildJournal({ rpg: opts.rpg, empty: opts.empty }), news: worldFor(opts.empty ? 'empty' : 'default').news },
     story: buildStory({ empty: opts.empty, planShown: opts.planShown }),
     settings: buildSettings({ rpg: opts.rpg, worldEvents: opts.worldEvents }),
     // (no join card with the RPG off: rpg.partyAdd is not answered then)

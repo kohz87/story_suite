@@ -2,8 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectWorld } from '../../../ui/select/world.js';
-import { heardLine } from '../../../ui/tabs/world/news.js';
-import { conditionsCard } from '../../../ui/tabs/world/conditions.js';
+import { heardLine } from '../../../ui/select/journal-news.js';
+import { nowBlock } from '../../../ui/tabs/world/now-block.js';
+import { nowLines } from '../../../ui/select/world-now.js';
 import { installFakeDom } from '../helpers/dom.js';
 
 const worldView = { news: [{ id: 'ev_1', name: 'The lord calls a levy', state: 'ongoing', summary: 'Soldiers at the gate.', heard: [
@@ -32,13 +33,10 @@ test('heardLine says rumour or confirmed first when the stamp has `how`; without
   assert.equal(heardLine([{ where: 'in Highmark', when: 'June 4', from: 'a courier' }]), 'heard in Highmark, June 4 · from a courier');
 });
 
-test('the card: name, place, date, reason, meaning and told effects; nothing when nothing holds or the field is absent', () => {
+test('Here and now: a line per condition with its name and meaning; nothing when nothing holds or the field is absent', () => {
   installFakeDom();
-  assert.equal(conditionsCard(undefined), null);
-  assert.equal(conditionsCard({ place: 'Highmark', rows: [] }), null);
-  const card = conditionsCard(selectWorld({ worldView, worldEvents: true, conditionsHere: here }).conditions);
-  assert.equal(card.dataset.card, 'conditions');
-  assert.equal(card.querySelector('.cnt').textContent, 'Highmark');
-  assert.equal(card.querySelector('.eh b').textContent, 'unrest');
-  assert.deepEqual(card.querySelectorAll('.meta2 span').map(s => s.textContent), ['since June 4, 1200', 'because levy', 'prices and roads: all goods ×1.3, grain ×2']);
+  assert.equal(nowBlock(nowLines(undefined)), null);
+  assert.equal(nowBlock(nowLines({ place: 'Highmark', rows: [] })), null);
+  const box = nowBlock(nowLines(selectWorld({ worldView, worldEvents: true, conditionsHere: here }).conditions));
+  assert.deepEqual([box.querySelector('.world-line b').textContent, box.querySelector('.world-line span').textContent], ['unrest', 'Crowds in the streets.']);
 });

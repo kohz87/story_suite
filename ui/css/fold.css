@@ -1,0 +1,10 @@
+/* Styles for the folding boxes of the World and Journal tabs: a bordered box, a tinted title bar with its chevron and count, and the body. Tokens only. */
+.su-fold{border:1px solid var(--su-line2);border-radius:10px;overflow:hidden;background:var(--su-panel2);min-width:0;flex:none}
+.su-fold>summary{display:flex;align-items:center;gap:6px;min-height:36px;padding:7px 10px;cursor:pointer;list-style:none;font:900 13.5px var(--su-font);color:var(--su-text);background:var(--su-tint)}
+.su-fold[open]>summary{border-bottom:1px solid var(--su-line2)}
+.su-fold>summary::-webkit-details-marker{display:none}
+.su-fold>summary::before{content:'▶';width:10px;font-size:10px;color:var(--su-muted)}
+.su-fold[open]>summary::before{content:'▼'}
+.su-fold-title{flex:1;min-width:0}
+.su-fold-count{font:800 11px var(--su-font);color:var(--su-muted)}
+.su-fold-body{padding:4px 10px 6px;min-width:0}

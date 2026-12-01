@@ -30,8 +30,8 @@ export function questPatch(quest, values) {
   return patch;
 }
 
-/** Builds the form; `onSave(patch)`, `onGiveUp()`, `onDelete()` and `onClose()` are called by its buttons. Reward and difficulty show only when rpg. */
-export function questSheet(quest, { rpg = true, onSave, onGiveUp, onDelete, onClose, allow = {} } = {}) {
+/** Builds the form; `onSave(patch)`, `onGiveUp()`, `onDelete()`, `onFocus()` (Put in focus, shown when given) and `onClose()` are called by its buttons. Reward and difficulty show only when rpg. */
+export function questSheet(quest, { rpg = true, onSave, onGiveUp, onDelete, onFocus = null, onClose, allow = {} } = {}) {
   const kind = rpg ? 'quest' : 'task';
   const title = h('input', { type: 'text', value: quest.title });
   const summary = h('textarea', { rows: 3, value: quest.summary });
@@ -72,6 +72,6 @@ export function questSheet(quest, { rpg = true, onSave, onGiveUp, onDelete, onCl
     reward ? field('Reward', reward) : null,
     difficulty ? field('Difficulty', difficulty) : null,
     h('p', { class: 'fine' }, 'Changes are kept as written by you. The narrator is told the quest as it now stands.'),
-    h('div', { class: 'brow' }, allow.edit === false ? null : button({ label: 'Save', tone: 'primary', className: 'save', onClick: () => onSave?.(questPatch(quest, collect())) }), button({ label: 'Cancel', className: 'cancel', onClick: () => onClose?.() })),
+    h('div', { class: 'brow' }, allow.edit === false ? null : button({ label: 'Save', tone: 'primary', className: 'save', onClick: () => onSave?.(questPatch(quest, collect())) }), button({ label: 'Cancel', className: 'cancel', onClick: () => onClose?.() }), onFocus ? button({ label: 'Put in focus', className: 'qfocus', onClick: () => onFocus() }) : null),
   );
 }

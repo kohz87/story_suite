@@ -1,4 +1,4 @@
-// Builds the Here carousel: a snap-scrolled track with arrows on desktop, dots for the page, no scroll bar, and jumpTo(personId) for a face elsewhere.
+// Builds the Here carousel: a snap-scrolled track with arrows when wide, dots for the page, no scroll bar, and jumpTo(personId) for a face elsewhere.
 import { h } from '../../kit/dom.js';
 
 /** Builds the carousel over `cards` (elements with a dataset.personId); returns { el, jumpTo(personId) → boolean, step(dir) }. */
@@ -18,24 +18,24 @@ export function carousel(cards = [], { label = 'People here' } = {}) {
     page = Math.min(cards.length - 1, Math.max(0, Math.round((track.scrollLeft || 0) / width)));
     mark();
   };
-  const place = (index, smooth) => {
+  // Only the track scrolls (scrollIntoView would move the chat round it too).
+  const place = index => {
     const slot = slots()[index];
     if (!slot) return;
     page = index;
-    if (smooth && slot.scrollIntoView) slot.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-    else if (track.scrollTo) track.scrollTo({ left: slot.offsetLeft ?? 0, behavior: 'smooth' });
+    if (track.scrollTo) track.scrollTo({ left: slot.offsetLeft ?? 0, behavior: 'smooth' });
     else track.scrollLeft = slot.offsetLeft ?? 0;
     mark();
   };
   const step = dir => {
     const target = Math.min(cards.length - 1, Math.max(0, page + dir));
-    place(target, false);
+    place(target);
     return target;
   };
   const jumpTo = personId => {
     const index = cards.findIndex(card => card.dataset?.personId === personId);
     if (index < 0) return false;
-    place(index, true);
+    place(index);
     return true;
   };
   track.addEventListener('scroll', onScroll);

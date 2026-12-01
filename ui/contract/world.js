@@ -37,6 +37,16 @@ export const WORLD_SHAPE = {
       arriveOn: { $optional: NULL_STR },
     },
   },
+  // The Route box (a calculation, per travel type) and the nearest places with their time on foot.
+  route: {
+    $optional: {
+      $nullable: {
+        fromId: T.STRING, toId: T.STRING, from: T.STRING, to: T.STRING, path: [T.STRING],
+        modes: Object.fromEntries(['On foot', 'Horse', 'Cart', 'Boat'].map(type => [type, { time: T.STRING, via: T.STRING }])),
+      },
+    },
+  },
+  nearby: { $optional: [{ id: T.STRING, name: T.STRING, time: { $optional: T.STRING } }] },
   news: [
     {
       id: T.STRING,

@@ -1,4 +1,4 @@
-// Rendered check: the World, Journal and Story tab switches draw as the mock's glass bar (not the plain bordered .seg box).
+// Rendered check: the Story tab switch draws as the mock's glass bar (not the plain bordered .seg box).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const TABS = [['world', '.world-tab .wseg'], ['journal', '.journal-tab .wseg'], ['story', '.story-tab .wseg']];
+const TABS = [['story', '.story-tab .wseg']];
 
 function serve() {
   const server = http.createServer((req, res) => {

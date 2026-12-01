@@ -80,7 +80,7 @@ function measure() {
 
 // Each host: the shared kit sheet (Journal's quest editor), a Party sheet (Stats), a Bag sheet (an item, its own header), World's place sheet.
 const SHEETS = [
-  { name: 'quest editor', tab: 'journal', clicks: ['.qedit'], foot: true },
+  { name: 'quest editor', tab: 'journal', clicks: ['.jnl-focus'], foot: true },
   { name: 'Party Stats', tab: 'party', clicks: ['.sv[data-stat="STR"]'], foot: true },
   { name: 'Bag item', tab: 'bag', clicks: ['.itm[data-stack="spare-dagger"]'], foot: true },
   { name: 'World place', tab: 'world', clicks: ['g[data-pl="auvoth"]'], foot: false },
@@ -123,7 +123,7 @@ for (const [width, height] of [[1280, 800], [1920, 1080]]) {
 
 test('desktop sheet, short window: the middle scrolls under a pinned head and action row', async t => {
   if (ctx.skip) return t.skip(ctx.skip);
-  const page = await open(1280, 500, 'dark', 'journal', ['.qedit']);
+  const page = await open(1280, 500, 'dark', 'journal', ['.jnl-focus']);
   try {
     const top = await page.evaluate(measure);
     assert.ok(top.scroll[0] > top.scroll[1], `the quest editor scrolls at 1280×500: ${top.scroll}`);
@@ -142,7 +142,7 @@ test('desktop sheet, short window: the middle scrolls under a pinned head and ac
 test('under 1100 px the sheets are unchanged: the quest editor is the 460 px sheet over the .45 dim at 820, a bottom sheet at 390', async t => {
   if (ctx.skip) return t.skip(ctx.skip);
   for (const width of [390, 820]) {
-    const page = await open(width, 900, 'dark', 'journal', ['.qedit']);
+    const page = await open(width, 900, 'dark', 'journal', ['.jnl-focus']);
     try {
       const m = await page.evaluate(measure);
       assert.equal(m.scrim, 'rgba(6, 8, 16, 0.45)');

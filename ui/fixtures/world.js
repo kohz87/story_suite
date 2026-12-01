@@ -63,6 +63,16 @@ function buildTrip(fightOpen) {
   };
 }
 
+// The Route box to Auvoth and the three nearest places, as ui/select/world-travel.js answers them.
+const ROUTE = {
+  fromId: 'bluewatch', toId: 'auvoth', from: 'Bluewatch', to: 'Auvoth', path: ['bluewatch', 'oldweir', 'auvoth'],
+  modes: {
+    'On foot': { time: '1 day', via: 'by road, via Old Weir' }, Horse: { time: '½ day', via: 'by road, via Old Weir' },
+    Cart: { time: '1 day', via: 'by road, via Old Weir' }, Boat: { time: 'no water route', via: '' },
+  },
+};
+const NEARBY = [{ id: 'oldweir', name: 'Old Weir', time: '½ day' }, { id: 'hollin', name: 'Hollin’s Reach', time: '1 day' }, { id: 'saltmarsh', name: 'Saltmarsh ruin', time: '1½ days' }];
+
 export function worldFor(variant = 'default') {
   const key = typeof variant === 'string' ? variant.toLowerCase() : '';
   const fightOpen = key === 'fightopen' || key === 'fight-open';
@@ -78,6 +88,7 @@ export function worldFor(variant = 'default') {
     places,
     routes: ROUTES.map(([kind, a, b]) => ({ kind, a, b })),
     trip: buildTrip(fightOpen),
+    ...(fightOpen ? {} : { route: structuredClone(ROUTE), nearby: structuredClone(NEARBY) }),
     terrain: { ...TERRAIN, rivers: [...TERRAIN.rivers], labels: TERRAIN.labels.map(l => ({ ...l })) },
     news: NEWS.map(([id, title, state, summary, placeId, factionId, heard]) => ({
       id, title, state, summary, placeId, factionId,

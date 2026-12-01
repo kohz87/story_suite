@@ -1,10 +1,8 @@
-// Map views: a fit leaves far-off outliers out (and counts them at the edge), the opening view is on where you are, a region fits that region.
+// Map views: a fit leaves far-off outliers out (and counts them at the edge), the opening view is on where you are.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { installFakeDom } from '../../helpers/dom.js';
 import { fitBox, fitView, openBox, zoomLimits } from '../../../../ui/tabs/world/map-view.js';
-import { mapCard } from '../../../../ui/tabs/world/map.js';
 import { worldFor } from '../../../../ui/fixtures/world.js';
 
 const pack = JSON.parse(readFileSync(new URL('../../../../examples/packs/ersveil/pack.json', import.meta.url), 'utf8'));
@@ -52,34 +50,4 @@ test('zoom limits come from the places: close enough to part neighbours, far eno
   const { min, max } = zoomLimits(ERSVEIL);
   assert.ok(min < 150 && min >= 20);
   assert.ok(max >= fitView(ERSVEIL, { ratio: 0.68, px: 818, all: true }).box.w);
-});
-
-test('on the map card, Fit shows the far-off count at the edge and a tap on it fits every place', () => {
-  installFakeDom();
-  const world = { places: ERSVEIL, routes: [], trip: null, news: [], terrain: null };
-  const card = mapCard(world, { selected: null, center: null }, { openPlace() {} }, { width: 818 });
-  assert.equal(card.querySelector('.offmap'), null, 'no count before a fit');
-  assert.ok(card.querySelector('.mapwrap').classList.contains('solo'), 'no trip card: the map takes the width');
-  card.querySelector('[data-fit]').click();
-  const chip = card.querySelector('.offmap');
-  assert.equal(chip.textContent, '7 places off the map ↑');
-  assert.equal(chip.dataset.side, 'n');
-  chip.click();
-  const all = viewBox(card);
-  for (const p of ERSVEIL) assert.ok(within(p, { x: all[0], y: all[1], w: all[2], h: all[3] }), p.id);
-  assert.equal(card.querySelector('.offmap'), null);
-});
-
-test('a region fits that region; places whose labels wait carry the lh class', () => {
-  installFakeDom();
-  const world = { places: ERSVEIL, routes: [], trip: null, news: [], terrain: null };
-  const card = mapCard(world, { selected: null, center: null }, { openPlace() {} }, { width: 818 });
-  const sel = card.querySelector('select');
-  sel.value = 'wildzone-sites';
-  sel.dispatch('change');
-  const [x, y, w, h] = viewBox(card);
-  for (const p of ERSVEIL.filter(q => q.region === 'wildzone-sites')) assert.ok(within(p, { x, y, w, h }), p.id);
-  assert.ok(card.querySelectorAll('.pl.lh').length > 0);
-  card.querySelector('[data-me]').click();
-  assert.equal(card.querySelector('[data-pl="bluewatch-village"]').classList.contains('lh'), false, 'where you are is labelled');
 });

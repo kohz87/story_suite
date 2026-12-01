@@ -21,7 +21,7 @@ import { partyTab } from '../../ui/tabs/party/party.js';
 import { memberSheet } from '../../ui/tabs/party/sheet.js';
 import { skillsCard } from '../../ui/tabs/party/skills.js';
 import { itemSheet } from '../../ui/tabs/bag/item-sheet.js';
-import { questsCard } from '../../ui/tabs/journal/quests.js';
+import { journalSections } from '../../ui/tabs/journal/journal-sections.js';
 import { openQuestEditor } from '../../ui/tabs/journal/quest-editor.js';
 import { directorCards } from '../../ui/tabs/story/director.js';
 import { openSceneSheet } from '../../ui/sheets/scene-sheet.js';
@@ -84,16 +84,17 @@ test('Bag: Use on… needs item.use', () => {
   assert.equal(labels(itemSheet(item, ctxOf({ rpg: true }, ['item.use']))).includes('Use on…'), true);
 });
 
-test('Journal: the quest star, Edit and the editor\'s Save and ⋯ follow quest.focus, quest.edit, quest.giveup and quest.delete', () => {
+test('Journal: Remove on a done quest needs quest.delete; the quest sheet\'s Put in focus, Save and ⋯ follow quest.focus, quest.edit, quest.giveup and quest.delete', () => {
   installFakeDom();
   const journal = buildJournal();
-  const card = ctx => questsCard(journal, { ...ctx, command() {}, editQuest() {} });
-  assert.equal(has(card(ctxOf()), '.fstar'), false);
-  assert.equal(has(card(ctxOf()), '.qedit'), false);
-  assert.equal(has(card(ctxOf({}, ['quest.focus'])), '.fstar'), true);
-  assert.equal(has(card(ctxOf({}, ['quest.delete'])), '.qedit'), true);
-  const sheetOf = answers => { installFakeDom(); openQuestEditor(ctxOf({}, answers), journal.quests[0]); return globalThis.document.body; };
+  const tab = ctx => journalSections(journal, { ...ctx, command() {}, editQuest() {} });
+  assert.equal(has(tab(ctxOf()), '[data-fold="done"] .jnl-act'), false);
+  assert.equal(has(tab(ctxOf({}, ['quest.delete'])), '[data-fold="done"] .jnl-act'), journal.closed.some(quest => quest.id));
+  const sheetOf = (answers, opts) => { installFakeDom(); openQuestEditor(ctxOf({}, answers), journal.quests[0], opts); return globalThis.document.body; };
   assert.equal(has(sheetOf([]), '.qsheet .save'), false);
+  assert.equal(has(sheetOf([]), '.qsheet .qfocus'), false);
+  assert.equal(has(sheetOf(['quest.focus']), '.qsheet .qfocus'), true);
+  assert.equal(has(sheetOf(['quest.focus'], { focused: true }), '.qsheet .qfocus'), false);
   assert.equal(has(sheetOf([]), '.qsheet .qmore-btn'), false);
   assert.equal(has(sheetOf(['quest.edit']), '.qsheet .save'), true);
   assert.equal(has(sheetOf(['quest.giveup']), '.qsheet .giveup'), true);

@@ -46,9 +46,9 @@ for (const theme of ['dark', 'light']) {
       const page = await ctx.browser.newPage({ viewport: { width, height: 900 } });
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
       await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=journal`);
-      await page.waitForSelector('#hx-frame .qedit');
+      await page.waitForSelector('#hx-frame .jnl-focus');
       await page.evaluate(() => document.fonts.ready);
-      await page.click('#hx-frame .qedit');
+      await page.click('#hx-frame .jnl-focus');
       await page.waitForSelector('#hx-frame .sh-ov .sh-panel');
       const got = await page.evaluate(() => {
         const ov = document.querySelector('#hx-frame .sh-ov');

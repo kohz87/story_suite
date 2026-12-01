@@ -111,14 +111,9 @@ test('far out, a lone town stays folded however much room it has', () => {
   assert.equal(lay.alias.get('auvoth-sealcrown'), 'auvoth');
 });
 
-test('Find a sub-place: the map zooms to its town, fans it out and selects it', () => {
+test('centred on a sub-place, the map zooms to its town at the closest zoom and marks it when selected', () => {
   installFakeDom();
-  const state = { selected: null, center: null };
-  const c = card(state);
-  const input = c.querySelector('.psrch');
-  input.value = 'sealcrown';
-  input.dispatch('input');
-  assert.equal(state.selected, 'auvoth-sealcrown');
+  const c = card({ selected: 'auvoth-sealcrown', center: 'auvoth-sealcrown' });
   assert.equal(viewBox(c)[2], zoomLimits(placesNow()).min);
   assert.ok(c.querySelector('g.pl[data-pl="auvoth-sealcrown"]').classList.contains('sel'));
 });

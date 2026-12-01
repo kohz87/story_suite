@@ -1,12 +1,21 @@
-// Builds the Journal's News rows: each news item with its state and the day it was last heard; no filters, the World news card keeps those.
+// Builds the Journal's News rows: each piece of news with the day it was last heard; a tap shows what happened, how you heard it and Edit.
 import { h } from '../../kit/dom.js';
-import { newsRows } from '../../select/journal-news.js';
+import { journalRow } from './journal-row.js';
+import { newsRows, heardLine } from '../../select/journal-news.js';
 
-/** News rows for the Journal (from the world's news); null when there is none. */
-export function newsList(news = []) {
-  const rows = newsRows(news);
-  if (!rows.length) return null;
-  return h('div', { class: 'jnl-news', dataset: { count: String(rows.length) } }, rows.map(row => h('div', { class: 'jnl-nrow', dataset: { news: row.id, state: row.state ?? '' } },
-    h('span', { class: 'jnl-ntitle' }, row.title),
-    h('small', { class: 'jnl-nwhen' }, row.when))));
+/** The News rows from the world's news (stale items left out); an empty list when there is none. ctx = { editNews(item) }. */
+export function newsList(news = [], ctx = {}) {
+  const items = new Map((Array.isArray(news) ? news : []).map(item => [String(item?.id ?? item?.title), item]));
+  return newsRows(news).map(row => {
+    const item = items.get(row.id);
+    const heard = Array.isArray(item.heard) ? item.heard : [];
+    return journalRow({
+      id: row.id, title: row.title, value: row.when,
+      detail: [
+        item.summary,
+        [item.state, heardLine(heard), heard.length > 1 ? `first heard ${heard[0].when}` : ''].filter(Boolean).join(' · '),
+        ctx.editNews ? h('button', { type: 'button', class: 'jnl-act', 'aria-label': `Edit ${row.title}`, onClick: () => ctx.editNews(item) }, 'Edit') : null,
+      ],
+    });
+  });
 }

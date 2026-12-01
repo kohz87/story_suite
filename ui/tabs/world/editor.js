@@ -1,4 +1,4 @@
-// Opens the World editor sheet for a news item, a faction or a place and sends the changed fields as chronicle.edit / atlas.edit.
+// Opens the World editor sheet for a news item or a place and sends the changed fields as chronicle.edit / atlas.edit.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
 import { openSheet } from '../../kit/sheet.js';
@@ -8,7 +8,6 @@ const STATES = ['looming', 'ongoing', 'resolved'];
 // kind → the command, the id key, and the text fields (key, label, long?) the form offers.
 const KINDS = Object.freeze({
   news: { command: 'chronicle.edit', idKey: 'id', noun: 'news', fields: [['name', 'Title'], ['summary', 'What happened', true], ['state', 'State', 'state'], ['place', 'Place']] },
-  faction: { command: 'chronicle.edit', idKey: 'id', noun: 'faction', fields: [['name', 'Name'], ['summary', 'About', true], ['area', 'Area'], ['stance', 'Stance']] },
   place: { command: 'atlas.edit', idKey: 'place', noun: 'place', fields: [['name', 'Name'], ['kind', 'Kind'], ['region', 'Region']] },
 });
 
@@ -24,18 +23,8 @@ export function editPayload(kind, id, values, current) {
   return Object.keys(patch).length ? { [spec.idKey]: id, ...patch } : null;
 }
 
-// The way out of the record: a faction is removed (asked twice), an open world news item is marked ended. A dated happening (`thread`) has
-// no chronicle entry, and ended news has nothing to end.
+// The way out of an open world news item: it is marked ended. A dated happening (`thread`) has no chronicle entry, and ended news has nothing to end.
 function wayOut(target, done) {
-  if (target.kind === 'faction') {
-    let sure = false;
-    const out = button({ label: 'Remove', tone: 'danger', className: 'remove', onClick: () => {
-      if (sure) return done({ id: target.id }, 'chronicle.remove');
-      sure = true;
-      out.textContent = 'Tap again to remove';
-    } });
-    return out;
-  }
   if (target.kind !== 'news' || target.thread || target.current?.state === 'resolved') return null;
   return button({ label: 'Mark ended', className: 'ended', onClick: () => done({ id: target.id, state: 'resolved' }) });
 }
@@ -50,9 +39,9 @@ function control(key, kind, value) {
 }
 
 /**
- * Opens the editor for `target` = { kind: 'news' | 'faction' | 'place', id, current: { field: text } }; ctx = { port | command, doc, backStack, refresh }.
- * Save sends only what changed (nothing is sent when nothing did). A faction also has Remove (chronicle.remove, on the second tap) and an
- * open world news item Mark ended (not one with `target.thread`). Returns the sheet handle, or null for an unknown kind.
+ * Opens the editor for `target` = { kind: 'news' | 'place', id, current: { field: text } }; ctx = { port | command, doc, backStack, refresh }.
+ * Save sends only what changed (nothing is sent when nothing did). An
+ * open world news item also has Mark ended (not one with `target.thread`). Returns the sheet handle, or null for an unknown kind.
  */
 export function openWorldEditor(ctx = {}, target) {
   const spec = KINDS[target?.kind];

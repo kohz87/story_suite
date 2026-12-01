@@ -3,9 +3,9 @@
 import { h } from '../kit/dom.js';
 import { glyph } from '../kit/glyphs.js';
 
-const TAB_ORDER = ['party', 'bag', 'people', 'world', 'journal', 'story', 'scene', 'fight'];
+const TAB_ORDER = ['party', 'bag', 'here', 'people', 'world', 'journal', 'story', 'scene', 'fight'];
 const LABELS = {
-  party: 'Party', bag: 'Bag', people: 'People',
+  party: 'Party', bag: 'Bag', here: 'Here', people: 'People',
   world: 'World', journal: 'Journal', story: 'Story', scene: 'Activity', fight: 'Fight',
 };
 const TITLE_MAX = 16;

@@ -4,24 +4,30 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/dom.js';
 import { routeBox } from '../../../../ui/tabs/world/route-box.js';
 
-const route = { fromId: 'bw', toId: 'kp', from: 'Bluewatch', to: 'Kingfisher Post', time: '1½ days', via: 'by the north road, via Milepost Four', travel: 'On foot', state: 'planned' };
+const route = {
+  fromId: 'bw', toId: 'kp', from: 'Bluewatch', to: 'Kingfisher Post',
+  modes: { 'On foot': { time: '1½ days', via: 'by north road, via Milepost Four' }, Horse: { time: '1 day', via: 'by north road' }, Cart: { time: '2 days', via: '' }, Boat: { time: 'no water route', via: '' } },
+};
 
-test('From, the time, To and the via line', () => {
+test('From, the time, To and the via line, on foot at first', () => {
   installFakeDom();
   const box = routeBox(route, {});
   assert.equal(box.querySelector('.world-mid b').textContent, '1½ days');
   assert.deepEqual(box.querySelectorAll('.world-end').map(e => e.querySelector('small').textContent), ['From', 'To']);
-  assert.deepEqual(box.querySelectorAll('.world-end').map(e => e.querySelector('b, button').textContent), ['Bluewatch', 'Kingfisher Post']);
-  assert.equal(box.querySelector('.world-via').textContent, 'by the north road, via Milepost Four');
+  assert.deepEqual(box.querySelectorAll('.world-end').map(e => e.querySelector('b').textContent), ['Bluewatch', 'Kingfisher Post']);
+  assert.equal(box.querySelector('.world-via').textContent, 'by north road, via Milepost Four');
 });
 
-test('a travel chip calls onTravel with its type; the current one is pressed', () => {
+test('a travel chip shows that type\'s answer and calls onTravel with it; the one chosen before is pressed', () => {
   installFakeDom();
   const picked = [];
-  const box = routeBox({ ...route, travel: 'Horse' }, { travel: 'Cart', onTravel: type => picked.push(type) });
-  const chips = box.querySelectorAll('button');
+  const box = routeBox(route, { travel: 'Horse', onTravel: type => picked.push(type) });
+  assert.equal(box.querySelector('.world-mid b').textContent, '1 day');
+  const chips = box.querySelectorAll('.world-travel button');
   assert.deepEqual(chips.map(c => c.textContent), ['On foot', 'Horse', 'Cart', 'Boat']);
+  assert.equal(chips[1].getAttribute('aria-pressed'), 'true');
   chips[3].dispatch('click');
+  assert.equal(box.querySelector('.world-mid b').textContent, 'no water route');
   assert.deepEqual(picked, ['Boat']);
 });
 

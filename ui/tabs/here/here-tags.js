@@ -15,7 +15,7 @@ export function tagBadges(tags = [], { shown = 2 } = {}) {
       onClick: e => { e?.stopPropagation?.(); draw(!expanded); },
     }, expanded ? 'less' : `+${tags.length - shown}`);
     wrap.dataset.expanded = String(expanded);
-    wrap.replaceChildren(...list.map(tag => h('span', { class: `here-tag tone-${tag.tone ?? 'none'}`, dataset: { tag: tag.id } }, tag.label)), more);
+    wrap.replaceChildren(...[...list.map(tag => h('span', { class: `here-tag tone-${tag.tone ?? 'none'}`, dataset: { tag: tag.id } }, tag.label)), more].filter(Boolean));
   };
   draw(false);
   return wrap;

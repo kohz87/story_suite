@@ -23,6 +23,8 @@ const ALLOWED_FILLS = Object.freeze([
   ['shell.css', '.su-back::after', 'shading of the sky picture (the backdrop), not a glass surface'],
   ['shell.css', '.su-root[data-scheme="light"] .su-back::after', 'shading of the sky picture (the backdrop), not a glass surface'],
   ['dossier.css', '.bigring .prof', 'the Profile label on the portrait photo: a solid pill for legibility over a picture'],
+  ['here.css', '.here-ov', 'the fade under the name on a Here portrait: shading of a picture'],
+  ['world-view.css', '.world-you', 'the you-are-here label on the map: a solid pill for legibility over a picture'],
   ['dossier-map.css', '.rring .prof', 'the Profile label on the Map tab\'s portrait photo: a solid pill for legibility over a picture'],
 ]);
 

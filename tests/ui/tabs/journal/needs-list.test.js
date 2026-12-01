@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
 import { fixture } from '../../../../ui/fixtures/index.js';
 import { needsList } from '../../../../ui/tabs/journal/needs-list.js';
-import { journalTab } from '../../../../ui/tabs/journal/journal.js';
+import { journalSections } from '../../../../ui/tabs/journal/journal-sections.js';
 import { createTabHost } from '../../../../ui/shell/tab-host.js';
 import { makeCtx } from './needs-helpers.js';
 
@@ -41,10 +41,10 @@ test('nothing asks: no list; a row without a target is not a button', () => {
 test('the Journal tab opens with the Needs you list when its view carries rows, and without it when it carries none', () => {
   installFakeDom();
   const journal = fixture().journal;
-  const withRows = journalTab({ ...journal, needsYou: fixture().now.needsYou }, makeCtx());
+  const withRows = journalSections({ ...journal, needsYou: fixture().now.needsYou }, makeCtx());
   assert.ok(withRows.querySelector('[data-card="needs"]'));
   assert.equal(withRows.children[0].dataset.card, 'needs', 'it is the top of the tab');
-  assert.equal(journalTab({ ...journal, needsYou: [] }, makeCtx()).querySelector('[data-card="needs"]'), null);
+  assert.equal(journalSections({ ...journal, needsYou: [] }, makeCtx()).querySelector('[data-card="needs"]'), null);
 });
 
 test('the Journal tab shows a red count of the Needs you rows, and none at 0', () => {
