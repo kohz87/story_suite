@@ -5,6 +5,7 @@ import { JOIN_SETTING, JOINS } from '../../modules/rpg/names.js';
 import { DIFFICULTIES, difficultyOf } from '../../modules/rpg/rules.js';
 import { XP_RATE, xpRateOf } from '../../modules/rpg/levels.js';
 import { difficultyDetail, selectCustomRows } from './rpg-difficulty.js';
+import { LOAD_LIMIT, loadLimitOf } from '../../modules/inventory/load-limit.js';
 
 /** The words a choice row shows, by the stored value (the old page's chips say the same). */
 export const DIFFICULTY_WORDS = Object.freeze({ gentle: 'Gentle', standard: 'Standard', harsh: 'Harsh', custom: 'Custom' });
@@ -30,5 +31,6 @@ export function selectRpgRows(values) {
     row('Fights', 'rpg.autoExchanges', 'num', 'Most exchanges Auto plays', autoCapFrom(v), AUTO_CAP.default, { hint: 'On the fight board; 9 plays until the end' }),
     row('Fights', 'rpg.overLoad', 'info', 'Over the load limit', 'Built in', 'Built in', { hint: 'The narrator is told: −2 to AGI and DEX checks; items have their own weights' }),
     row('Fights', 'rpg.storyChecksUseYourStats', 'sw', 'Story checks use your stats', checksOn(v), true, { hint: 'Out-of-fight checks use your stats; their numbers are in Director › Checks' }),
+    row('Bag and gear', 'rpg.loadLimit', 'num', 'Carry limit', loadLimitOf(v.loadLimit), LOAD_LIMIT.default, { hint: 'The load you carry yourself, 1 to 500; mounts and carts with you add to it' }),
   ];
 }

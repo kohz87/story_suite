@@ -1,23 +1,14 @@
-// Builds the five gear queries (`inventory.statBonus`, `inventory.gear`, `gear.view`, `gear.carry`, `gear.statLabels`) over the supplied readers.
+// Builds the three gear queries (`inventory.gear`, `gear.view`, `gear.statLabels`) over the supplied readers.
 
-import { carryAnswer } from '../carry.js';
-import { statBonus, gearAnswer } from './answers.js';
+import { gearAnswer } from './answers.js';
 import { gearView } from './view.js';
 import { GEAR } from '../stats.js';
 import { membersOf, pcOf } from '../../validate-parts/party.js';
 import { partyNames } from '../carry-parts/party-names.js';
 
-/**
- * The two gear queries: `inventory.gear` and `gear.carry` (`items.carry`'s answer from Story Block's own rules, asked only when no
- * carry module answers `items.carry`; a query of that name would clash with a carry module's). Both answer null while `on()` is false.
- */
-export function createGearQueries({ on, kit = () => false, empty = () => false, condOf, carryOf, penalty, feature, names = () => '', owners = () => [] }) {
-    // (`recorded: true`, asked by a roll that carries a gear record, answers whatever the switch says now: the record decides, gear.js `wearGear`)
-    // (`inventory.gear` has no `feature`: the registry would answer null for it while the switch is off, and a roll that carries a gear record asks it then)
-    const gate = (fn, recorded = false) => Object.assign((state, args, tools) => (on() || args?.recorded === true ? fn(state, args, tools) : null), recorded ? {} : { feature });
-    // The mount rows, as the (feature-gated) `mounts.list` query gives them: none while Mounts is off.
-    const mountsOf = tools => { try { const rows = tools?.query?.('mounts.list'); return Array.isArray(rows) ? rows : []; } catch { return []; } };
-    // The party module's roster ({ members: [{ id, name }], pc }): every member it names has room of their own from the start.
+/** The gear queries. `mountsOf(tools)` reads the mount rows and `loadOf(state, tools)` the reader's load picture (queries-parts/own-load.js). */
+export function createGearQueries({ kit = () => false, empty = () => false, condOf, carryOf, penalty, mountsOf, loadOf, names = () => '', owners = () => [] }) {
+    // The party module's roster ({ members: [{ id, name }], pc }), or null when no party module answers and no party domain is held.
     const rosterOf = (state, tools) => {
         const query = (name, args) => tools?.query?.(name, args), party = state?.domains?.party ?? null;
         // (no party module answering and no party domain: there is no roster to leave, so nobody who holds things reads as gone)
@@ -28,15 +19,11 @@ export function createGearQueries({ on, kit = () => false, empty = () => false, 
         return { members: membersOf(query, party), pc: pcOf(query, party) };
     };
     // The party's names: a mount whose `where` names one of them travels with the party.
-    const crewOf = (state, tools, options) => partyNames((name, args) => tools?.query?.(name, args), state?.domains?.party ?? null, options);
+    const crewOf = (state, tools) => partyNames((name, args) => tools?.query?.(name, args), state?.domains?.party ?? null);
     return {
-        'inventory.statBonus': gate((state, args) => statBonus(state, typeof args?.owner === 'string' && args.owner ? args.owner : 'party', condOf)),
-        'inventory.gear': gate((state, args, tools) => gearAnswer(state, args, { condOf, carryOf, penalty, mounts: mountsOf(tools), roster: rosterOf(state, tools), nameOf: id => names(state, tools, id), crew: crewOf(state, tools) }), true),
-        'gear.view': gate((state, args, tools) => gearView(state, args, { kit, empty, condOf, carryOf, penalty, mounts: mountsOf(tools), roster: rosterOf(state, tools), names: id => names(state, tools, id), owners: () => owners(state, tools), crew: crewOf(state, tools) })),
-        // The seven names a reader sees for the gear's stats, in the gear's order: a fallback, so a module that runs its own stats (Text RPG) answers instead while it is on.
+        'inventory.gear': (state, args, tools) => gearAnswer(state, args, { condOf, penalty, picture: loadOf(state, tools) }),
+        'gear.view': (state, args, tools) => gearView(state, args, { kit, empty, condOf, carryOf, penalty, picture: loadOf(state, tools), mounts: mountsOf(tools), roster: rosterOf(state, tools), names: id => names(state, tools, id), owners: () => owners(state, tools), crew: crewOf(state, tools) }),
+        // The seven stat names of the built-in RPG's sheet, in order: a fallback, so a module that runs its own stats answers instead while it is on.
         'gear.statLabels': Object.assign(() => [...GEAR.stats], { fallback: true }),
-        // (`legacy: true`: an item line of a reply captured before the roster counted is judged as it was then, story-parts/item.js; `riders: false`: one captured
-        // before a mount's riders counted reads its mounts without the party's names; `stored: true`, any story line: without the live persona name)
-        'gear.carry': gate((state, args, tools) => carryAnswer(state, args, { carryOf, mounts: mountsOf(tools), roster: rosterOf(state, tools), nameOf: id => names(state, tools, id), legacy: args?.legacy === true, crew: args?.riders === false ? [] : crewOf(state, tools, { persona: args?.stored !== true }) })),
     };
 }

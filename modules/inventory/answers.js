@@ -6,9 +6,11 @@ import { resolveDef } from '../scene/names.js';
 import { resolveCurrency } from './money.js';
 import { createGearQueries } from './gear.js';
 import { FEATURE, condOf, condEvents } from './state.js';
+import { tryGearAnswer } from './try-answer.js';
+import { armourAnswer } from './armour-answer.js';
 import { legendEarned, holderName } from './validate.js';
 import {
-    definitionsOf, listItems, carryBonuses, gearIsOn, boundNames, equipmentView, encumbrance, defCarry,
+    definitionsOf, listItems, boundNames, equipmentView, encumbrance, defCarry, readerLoad, loadAnswer, mountRowsOf,
     ENCUMBERED_PENALTY, gearWearers,
 } from './queries.js';
 import { economyOf } from './stacks.js';
@@ -16,6 +18,9 @@ import { kitOpen } from './edit.js';
 import { storedTally, clicksOf, tallied } from './lines.js';
 import { bagGroups } from './bag-groups.js';
 import { keepsakePeople } from './keepsake-people.js';
+
+// A companion's NPC State keepsakes (the owner is the person's ID; `party` finds none: the reader is read from what they wear).
+const keepsakesOf = (state, args) => keepsakePeople(state).find(person => person.id === args?.owner)?.keepsakes ?? [];
 
 /**
  * The inventory queries; `env.settings()` gives the currency for `inventory.currency` and the reader's
@@ -31,14 +36,12 @@ export const createInventoryQueries = env => ({
     // { name, plural, short }: the chat's one currency (MODULES.md F1); name singular ("mark").
     // The reader's currency, the pack's, or gold.
     'inventory.currency': () => resolveCurrency(env.settings()),
-    // Each row's `carry` (the capacity the thing adds, PACKS.md "Carry capacity") is the carry module's
-    // (`items.carry` → bonuses by stack: a pack's `carry` or the reader's own) when one answers, else the def's.
     // [def copies], ID-sorted: every definition the inventory holds (default) or those of `ids` that it
     // has; unknown IDs are left out, malformed arguments give []. It reads the definitions as the asking
     // transaction has them (drafts included), makes nothing and does not depend on a pack being installed:
     // a pack's item registered by the rules module stays here after the pack is removed.
     'inventory.definitions': (state, args) => definitionsOf(state?.domains?.inventory, args),
-    'inventory.items': (state, args = {}, tools) => listItems(state?.domains?.inventory, args?.owner ?? null, carryBonuses(tools), gearIsOn(env), boundNames(state, tools, env)),
+    'inventory.items': (state, args = {}, tools) => listItems(state?.domains?.inventory, args?.owner ?? null, boundNames(state, tools, env)),
     'inventory.counts': state => {
         const inventory = state?.domains?.inventory, stacks = Object.values(inventory?.stacks ?? {}), totals = new Map();
         for (const stack of stacks) {
@@ -63,7 +66,7 @@ export const createInventoryQueries = env => ({
     },
     'inventory.wallet': (state, args = {}) => ({ ...(state?.domains?.inventory?.wallets?.[args?.owner ?? 'party'] ?? {}) }),
     // The Bag's three groups (bag-groups.js): { carried, equipment, left }, equipment with each NPC State person's keepsakes.
-    'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', carryBonuses(tools), gearIsOn(env), boundNames(state, tools, env), true), keepsakePeople(state)),
+    'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true), keepsakePeople(state)),
     // { status: 'found' | 'ambiguous' | 'none', defs: [def copies], stacks: [items of the found def] }
     'inventory.find': (state, args = {}, tools) => {
         const inventory = state?.domains?.inventory;
@@ -71,7 +74,7 @@ export const createInventoryQueries = env => ({
         return {
             status: found.status,
             defs: found.ids.map(id => clone(inventory.defs[id])),
-            stacks: found.status === 'found' ? listItems(inventory, null, null, gearIsOn(env), boundNames(state, tools, env)).filter(item => item.def === found.id) : [],
+            stacks: found.status === 'found' ? listItems(inventory, null, boundNames(state, tools, env)).filter(item => item.def === found.id) : [],
         };
     },
     'inventory.equipment': (state, args, tools) => equipmentView(state, tools),
@@ -81,13 +84,17 @@ export const createInventoryQueries = env => ({
         const stack = typeof args?.stack === 'string' && isPlainObject(inventory?.stacks?.[args.stack]) ? inventory.stacks[args.stack] : null;
         return stack ? { stack: stack.id, cond: condOf(stack, inventory), events: condEvents(inventory, stack.id) } : null;
     },
-    'inventory.legendEarned': Object.assign((_state, _args, tools) => legendEarned(tools), { feature: FEATURE.gear }),
-    'inventory.encumbrance': Object.assign((state, args, tools) => encumbrance(state, tools, gearIsOn(env)), { feature: FEATURE.encumbrance }),
-    // `story-block.gear`: { owner } → { on, owner, weapon, armour, shield: { name, bonus, cond, broken } | null, carry: { load, capacity,
-    // encumbered, penalty } } (part 2's rolls read it), and `gear.carry`, `items.carry`'s answer when no carry module gives one.
+    'inventory.legendEarned': (_state, _args, tools) => legendEarned(tools),
+    // The reader's own load against the load limit and the mounts and carts with them (queries-parts/own-load.js); a carry module's `items.carry` takes its place.
+    'items.carry': Object.assign((state, args, tools) => loadAnswer(state, args, tools, env), { fallback: true }),
+    'inventory.encumbrance': Object.assign((state, args, tools) => encumbrance(state, tools), { feature: FEATURE.encumbrance }),
+    // For the checks module: the piece a person has made for a try ({ owner, words }) with its rarity, and whether they wear armour or hold a shield ({ owner }).
+    'inventory.tryGear': (state, args) => tryGearAnswer(state, args, { condOf, keepsakes: keepsakesOf(state, args) }),
+    'inventory.armour': (state, args) => armourAnswer(state, args, { condOf, keepsakes: keepsakesOf(state, args) }),
+    // `inventory.gear { owner }` (what is worn, the soak, and for `party` the load), `gear.view` (the Bag's picture) and `gear.statLabels`.
     ...createGearQueries({
-        on: () => gearIsOn(env), kit: () => kitOpen(env), empty: () => { try { return env?.chatEmpty?.() === true; } catch { return false; } },
-        condOf, carryOf: defCarry, penalty: ENCUMBERED_PENALTY, feature: FEATURE.gear,
+        kit: () => kitOpen(env), empty: () => { try { return env?.chatEmpty?.() === true; } catch { return false; } },
+        condOf, carryOf: defCarry, penalty: ENCUMBERED_PENALTY, mountsOf: mountRowsOf, loadOf: (state, tools) => readerLoad(state, tools, env),
         names: (state, tools, id) => gearWearers(state, tools, env).names.get(id) ?? (id === 'party' ? 'The party' : holderName((name, args) => tools?.query?.(name, args), state?.domains?.party, id)),
         owners: (state, tools) => gearWearers(state, tools, env).owners,
     }),

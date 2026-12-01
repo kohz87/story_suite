@@ -1,4 +1,4 @@
-// The mount carry table: what one mount of a kind carries, and what a story item's name adds.
+// The mount carry table: what one mount or cart of a kind carries.
 
 export const KIND_CARRY = Object.freeze({
     pony: 30, horse: 40, mule: 50, donkey: 50, cart: 60, barrow: 60, sledge: 60, carriage: 80, coach: 80, boat: 100, barge: 150, wagon: 150,
@@ -18,13 +18,4 @@ export function kindCarry(kind) {
         if (Object.hasOwn(KIND_CARRY, base)) return KIND_CARRY[base];
     }
     return OTHER_CARRY;
-}
-
-/** The capacity a story item adds by its name (cart, barrow, hand-cart, sledge 60; carriage, coach 80; barge, wagon 150: the mount table), or null. */
-export function itemCarryOf(name) {
-    const words = String(name ?? '').normalize('NFKC').toLowerCase().split(/[^a-z]+/).filter(Boolean).map(word => word.replace(/^(coach)es$/, '$1').replace(/s$/, ''));
-    if (words.some(word => word === 'wagon' || word === 'barge')) return KIND_CARRY.wagon;
-    if (words.some(word => word === 'carriage' || word === 'coach')) return KIND_CARRY.carriage;
-    if (words.some(word => ['cart', 'handcart', 'sledge'].includes(word) || word.endsWith('barrow'))) return KIND_CARRY.cart;
-    return null;
 }

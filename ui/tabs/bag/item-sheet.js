@@ -6,7 +6,6 @@ import { itemEditForm } from './item-edit.js';
 import { can } from '../../runtime/can.js';
 import { ownerOf } from '../../runtime/owner-id.js';
 import { portraitEl } from '../party/slots.js';
-import { statsRow, changeView } from './stats-change.js';
 
 const RARITY_LABEL = { uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' };
 const RARITY_CLASS = { uncommon: 'rar-unc', rare: 'rar-rare', epic: 'rar-epic' };
@@ -20,7 +19,7 @@ function weightText(item) {
   return item.qty > 1 ? `${item.weight * item.qty} load · ${item.weight} each × ${item.qty}` : `${item.weight} load`;
 }
 
-function details(item, rpg, ctx, stats) {
+function details(item, rpg, ctx) {
   const wearer = item.wornBy
     ? row('Worn by', h('span', { class: 'av', dataset: { portrait: item.wornBy } }), item.gone ?? memberName(item.wornBy, ctx))
     : item.gone ? row('Held by', item.gone) : [];
@@ -34,10 +33,8 @@ function details(item, rpg, ctx, stats) {
     wearer,
     item.note?.trim() ? row('Note', item.note.trim()) : [],
     rpg && item.soak ? row('Bonus', `+${item.soak} soak`) : [],
-    stats ? stats.cells : [],
     wear,
     rpg ? row('Weight', weightText(item)) : [],
-    Number.isSafeInteger(item.carry) && (item.carry > 0 || item.bagLike) ? row('Carries', item.carry > 0 ? `+${item.carry} load` : 'Adds no load yet (Edit › Carries)') : [],
     row('Worth here', item.worth),
     item.from ? row('From', h('span', { class: 'bfrom' }, `${item.from} ›`)) : [],
   );
@@ -120,13 +117,10 @@ export function itemSheet(item, ctx = {}) {
       item.qty > 1 ? h('span', { class: 'lvl2' }, `×${item.qty}`) : null)),
     withEdit ? h('div', { class: 'bhact' }, button({ label: 'Edit', className: 'edit', onClick: edit }), h('span', { class: 'xgap' })) : null);
   const root = h('div', { class: 'bag-sheet', dataset: { sheet: 'item' } });
-  // A gear piece's Stats row: Change opens the picker on its points (the engine's repoint edit), or shows the engine's reason it cannot.
-  const stats = rpg && gear ? statsRow(item, { port: ctx.port, open: () => root.replaceChildren(head(false), changeView(item, { port: ctx.port, onDone: () => ctx.close?.(), onCancel: () => root.replaceChildren(...view) })) }) : null;
   const view = [
     head(true),
     h('p', { class: 'desc' }, item.desc),
-    details(item, rpg, ctx, stats),
-    stats ? stats.line : null,
+    details(item, rpg, ctx),
     h('div', { class: 'brow' }, actions, h('span', { class: 'grow' }),
       button({ label: 'Drop', tone: 'danger', onClick: () => send('inventory.drop', { stack: item.stack }) })),
     picker,
@@ -135,14 +129,9 @@ export function itemSheet(item, ctx = {}) {
     root.replaceChildren(head(false), itemEditForm(item, {
       rpg,
       onCancel: () => root.replaceChildren(...view),
-      // The edit first, then Carries on the stack the edit leaves (a rename of a shared piece gives it a definition of its own: the carry lands on that one).
-      onSave: async (payload, carry) => {
-        const result = payload ? await ctx.port?.command('inventory.edit', payload) : null;
+      onSave: async payload => {
+        const result = await ctx.port?.command('inventory.edit', payload);
         if (result && result.ok === false) return result;
-        if (carry !== null && carry !== undefined) {
-          const set = await ctx.port?.command('inventory.carry', { stack: result?.receipt?.data?.stack ?? item.stack, carry });
-          if (set && set.ok === false) return payload ? { ...set, message: `The other changes are saved. ${set.message ?? ''}`.trim() } : set;
-        }
         ctx.close?.();
         return result;
       },

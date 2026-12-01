@@ -59,11 +59,10 @@ function itemRow(kind, gear, test) {
           <span class="chip slot" data-if="it.kind == 'equipment' && it.slot != null" title="${html(G.slotTitle)}">{{ it.slot }}</span>` : `
           <span class="chip eq worn-by" data-if="it.equipped != null && it.owner == 'party'" title="${html(S.equippedTitle)}">${html(S.wornByParty)}</span>
           <span class="chip key" data-if="it.key" title="${html(S.keyTitle)}">${html(S.key)}</span>
-          <span class="chip carry" data-if="it.carry" title="${html(S.carryTitle)}">+{{ it.carry }} ${html(S.carry)}</span>
           <span class="rarity">{{ it.rarity }}</span>
           <span class="cond muted" data-if="it.cond != null" title="${html(S.condTitle)}">{{ it.cond }}/100</span>
           <span class="owner muted" data-if="it.owner != 'party'">{{ state.party.actors[it.owner].name }}</span>`;
-    // Gear on, line 2: who has it (Equipped · name, or the lock and Bound · name for a cast member's signature piece), the key, who carries it.
+    // Gear on, line 2: who has it (Equipped · name, or the lock and Bound · name for a cast member's signature piece), the key, who holds it.
     // The line is always there, so every row is as tall as the next.
     const line2 = `
         <div class="g-l2">
@@ -71,18 +70,15 @@ function itemRow(kind, gear, test) {
           <span class="chip eq worn-by bound" data-if="${row}.bound != null" title="${html(G.boundTitle, { name: '{{ ' + row + '.bound.who }}' })}">${LOCK}${html(G.boundBy, { name: '{{ ' + row + '.bound.who }}' })}</span>
           <span class="chip key" data-if="it.key" title="${html(S.keyTitle)}">${html(S.key)}</span>
           <span class="owner muted" data-if="it.owner != 'party'">{{ state.party.actors[it.owner].name }}</span>
-          <span class="carry-note" data-if="${row}.carry > 0">+{{ ${row}.carry }} ${html(S.carry)}</span>
         </div>`;
-    // Line 3: the stat bonus, the condition (bar and word together), then the note (muted), one line; a faint dot only between parts that are there.
+    // Line 3: the condition (bar and word together), then the note (muted), one line; a faint dot only between parts that are there.
     const detail = gear ? `
         <div class="detail gear-line g-l3">
-          <span class="bonus" data-if="${row}.bonus != ''">{{ ${row}.bonus }}</span>
-          <span class="sep" data-if="${row}.bonus != '' && it.kind == 'equipment'" aria-hidden="true">·</span>
           <span class="cpart" data-if="it.kind == 'equipment'">
           <span class="cbar" title="${html(G.condTitle)}" data-bind-var="--ss-fill: ${row}.fill" data-class="w-worn: ${row}.word == 'worn'; w-torn: ${row}.word == 'torn'; w-broken: ${row}.word == 'broken'"><i></i></span>
           <span class="cword" data-class="w-worn: ${row}.word == 'worn'; w-torn: ${row}.word == 'torn'; w-broken: ${row}.word == 'broken'">${['good', 'worn', 'torn', 'broken'].map(word => `<span data-if="${row}.word == '${word}'">${html(G.words[word])}</span>`).join('')}<span data-if="${row}.broken"> ${html(G.brokenNoBonus)}</span></span>
           </span>
-          <span class="sep" data-if="it.note != '' && (${row}.bonus != '' || it.kind == 'equipment')" aria-hidden="true">·</span>
+          <span class="sep" data-if="it.note != '' && it.kind == 'equipment'" aria-hidden="true">·</span>
           <p class="note muted" data-if="it.note">{{ it.note }}</p>
         </div>` : '';
     // Gear on: a bag piece has Equip (choose the wearer; a taken slot swaps, the old piece goes back to the bag); a worn piece has Unequip, or, a cast member's signature piece, its lock.
@@ -339,8 +335,6 @@ ${GRID_CSS}
 .carry-away { opacity: 0.75; }
 .chip.slot { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.7em; }
 .gear-line { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 0.8em; }
-.gear-line .bonus { color: var(--rarity); font-weight: 600; font-variant-numeric: tabular-nums; }
-.g-l2 .carry-note { color: var(--sb-em); font-size: 11px; }
 .cbar { --ss-fill: 1; position: relative; display: inline-block; width: 38px; height: 4px; border-radius: 2px; background: var(--ss-track, rgba(127, 127, 127, 0.3)); overflow: hidden; }
 .cbar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--ss-fill, 1) * 100%); border-radius: inherit; background: var(--ss-good, var(--sb-good)); }
 .cbar.w-worn > i { background: var(--ss-warn, #e0b04a); }

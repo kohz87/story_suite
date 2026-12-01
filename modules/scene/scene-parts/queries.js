@@ -21,7 +21,7 @@ export const sceneQueries = {
         const you = state?.domains?.scene?.you;
         const text = part => (typeof you?.[part] === 'string' ? you[part] : '');
         const label = typeof tools?.query === 'function' ? rankLabelIn(tools.query) : '';
-        // With gear on (B1.4) also `outfit` and `look` once set, and `gear`: the words for what is equipped.
+        // `outfit` and `look` once set, and `gear`: the words for what is equipped (what the story wrote as `wearing` is kept as it was).
         const extra = Object.fromEntries([['outfit', text('outfit')], ['look', text('look')], ['gear', wornWords(state)], ['body', text('body')]].filter(([, words]) => words));
         return { ...(label ? { rank: text('rank'), rankLabel: label } : {}), wearing: text('wearing'), condition: text('condition'), ...extra, ...(text('position') ? { position: text('position') } : {}) };
     }, { feature: YOU_FEATURE }),

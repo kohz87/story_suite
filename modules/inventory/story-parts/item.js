@@ -4,8 +4,8 @@
 import { labelOf } from '../../scene/domains/common.js';
 import { cleanName, trimText, aliasKey, resolveDef } from '../../scene/names.js';
 import { isCurrencyName, countedMoney } from '../money.js';
-import { GEAR, gearStatKey, slotWordOf, placeOf } from '../gear.js';
-import { featureOn, FEATURE, MAX_NOTE, gearOn, MAX_NAME } from '../state.js';
+import { slotWordOf, placeOf } from '../gear.js';
+import { featureOn, FEATURE, MAX_NOTE, MAX_NAME } from '../state.js';
 import { itemText, baseSlot } from '../validate.js';
 import {
     currencyIn, defineByName, grantInto, knownDef, unbound, stacksOf, shortOf, takeAcross, refuseBound, boundId,
@@ -26,10 +26,9 @@ import { giveLine, takeLine } from './item-keepsake.js';
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
 // off the line is refused with the module's reason, as F39 has it. No module answering: no limit.
 function storyCarry(ctx, def, qty, owner) {
-    // (a reply captured before the roster counted has no mark: a Re-read judges its lines as its first run did)
     // A mount's riders are judged by the names held in state, never the live persona name: a rename leaves a Re-read as it was.
-    const how = { stored: true, ...(marked(ctx, 'carryRoster') ? {} : { legacy: true }), ...(marked(ctx, 'mountRiders') ? {} : { riders: false }) };
-    const fits = carryFits(ctx, [{ defId: def.id, qty }], owner, false, how);
+    const how = { stored: true, ...(marked(ctx, 'mountRiders') ? {} : { riders: false }) };
+    const fits = carryFits(ctx, [{ defId: def.id, qty }], owner, how);
     if (!fits || fits.ok) return false;
     if (!featureOn(ctx, FEATURE.encumbrance)) ctx.fail('REFUSED', fits.message);
     return true;
@@ -43,24 +42,9 @@ function describe(def, line) {
     return desc !== had;
 }
 
-const ENCUMBERED_NOTE = ' The party now carries more than it can and is encumbered until something is put down.';
+const ENCUMBERED_NOTE = ' That is past what you can carry: you are encumbered until something is put down.';
 
-// The stats a line names (`| DEX: +2 | STR: 1`): { DEX: 2, STR: 1 } for the whole numbers above 0; gearDefine holds them to the rarity's budget.
-function statWords(line, written = false) {
-    const out = {};
-    // `written` (the `gearOrder` rule mark, new replies): the order the line wrote them in, so a line over the budget keeps its first-written stats.
-    // (a line that still says LUK, gear's sixth stat before it was WIS, is read as WIS)
-    const order = written ? [...new Set(Object.keys(line?.labels ?? {}).map(gearStatKey).filter(stat => GEAR.stats.includes(stat)))] : GEAR.stats;
-    const valueOf = said => (said === null ? NaN : Number(/^\s*\+?(\d{1,3})\s*$/.exec(said)?.[1]));
-    for (const stat of order) {
-        // (WIS and an old LUK on one line add up)
-        const parts = [labelOf(line, stat.toLowerCase()), stat === 'WIS' ? labelOf(line, 'luk') : null].map(valueOf).filter(n => Number.isSafeInteger(n) && n > 0);
-        if (parts.length) out[stat] = parts.reduce((sum, n) => sum + n, 0);
-    }
-    return out;
-}
-
-// With gear on, a gained item's `equipped: <slot>` puts it on: the slot is the word's (weapon, body, off-hand, head, cloak, feet, accessory),
+// A gained item's `equipped: <slot>` puts it on: the slot is the word's (weapon, body, off-hand, head, cloak, feet, accessory),
 // one item per slot per owner, so what was in it is put away. Equipment only; a word that is no slot, or one the item does not fit, is passed over.
 // (the story's gains go to the party's bag, where nothing is bound: a bound piece is a member's, so it is never the one put away here)
 function equipFromLine(inv, def, stackIds, word) {
@@ -104,7 +88,7 @@ export function captureItem(ctx, line, env) {
         const back = takeLine(ctx, inv, line, env, name, qty, def => storyCarry(ctx, def, 1, 'party'));
         if (back) return back;
         const note = trimText(labelOf(line, 'note') ?? text, MAX_NOTE);
-        const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak'), stats: statWords(line, marked(ctx, 'gearOrder')), ordered: marked(ctx, 'gearOrder'), finesse: marked(ctx, 'gearFinesse') } });
+        const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak') } });
         describe(def, line);
         const held = storyItems(def, qty);
         // Asked before the stacks change: `add` is weight on top of what is carried now.
@@ -114,7 +98,7 @@ export function captureItem(ctx, line, env) {
         const fresh = held.qty - (picked?.taken ?? 0);
         // Given by a story line: the story's own whatever its def (B-a2-2), for what it sells for.
         const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, 'party', note, false, true, box?.id ?? null) : [])];
-        const worn = gearOn(ctx) ? equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn')) : null;
+        const worn = equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn'));
         return {
             summary: `${picked && !fresh ? `The party picks up ${itemText(def.name, held.qty)} at ${picked.place}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
             data: { def: def.id, qty: held.qty, owner: 'party', stacks, created, from: labelOf(line, 'from') ?? '', ...(heavy ? { encumbered: true } : {}) },
@@ -154,8 +138,8 @@ export function captureItem(ctx, line, env) {
         if (describe(def, line)) changes.push(`${def.name} is described`);
         const worn = labelOf(line, 'wear');
         if (worn !== null) changes.push(storyWear(ctx, inv, def, worn, trimText(text, MAX_NOTE)).replace(/\.$/, ''));
-        // With gear on, the story's repair word mends a piece (one condition word up) or restores it (back to Good).
-        const mended = gearOn(ctx) ? labelOf(line, 'repair', 'repaired', 'mend') : null;
+        // The story's repair word mends a piece (one condition word up) or restores it (back to Good).
+        const mended = labelOf(line, 'repair', 'repaired', 'mend');
         if (mended !== null) changes.push(storyRepair(ctx, inv, def, mended).replace(/\.$/, ''));
         const rename = labelOf(line, 'name', 'rename');
         if (rename !== null && cleanName(rename) && cleanName(rename) !== def.name) {

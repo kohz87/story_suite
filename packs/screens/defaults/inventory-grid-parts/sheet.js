@@ -84,7 +84,6 @@ export function itemSheet(doc, { item, row = null, wearer = '', actions = [], re
         facts.append(h(doc, 'dt', '', label), h(doc, 'dd', '', String(value)));
     };
     if (row) fact(G.editSlot, slotLabel(item, row));
-    if (row) fact(G.form.bonus, row.bonus || G.noBonus);
     if (row) fact(S.condTitle, G.words[row.word] ?? '');
     if (item.qty != 1) fact(S.itemCount, item.qty);
     if (item.weight !== undefined) fact(S.weight, item.weight);

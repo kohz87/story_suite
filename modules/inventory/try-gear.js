@@ -7,7 +7,7 @@ import { GEAR } from './gear/stats.js';
 import { words, singular } from './gear/stats-parts/shared-words.js';
 import { condWord } from './gear/conditions-parts/words.js';
 
-const RARITIES = Object.keys(GEAR.budget);
+const RARITIES = GEAR.rarities;
 
 /** The words a try's gear is matched by: the words of the text (or of each text in a list), singular, lower case, without repeats. */
 export function tryWordsOf(text) {

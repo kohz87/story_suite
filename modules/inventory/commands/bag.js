@@ -56,10 +56,9 @@ export function createBagCommands() {
             inv = ctx.draft('inventory');
             inv.stacks[id].equipped = BAG_PLACE;
             delete inv.stacks[id].in;
-            const carry = defCarry(def) ?? 0;
             return {
-                summary: `${name} carries ${def.name} as a bag${carry ? ` (+${carry} load)` : ''}${current ? `, putting down ${inv.defs[current.def].name}` : ''}.`,
-                data: { owner, stack: id, def: def.id, carry, replaced: current?.id ?? null },
+                summary: `${name} carries ${def.name} as a bag${current ? `, putting down ${inv.defs[current.def].name}` : ''}.`,
+                data: { owner, stack: id, def: def.id, replaced: current?.id ?? null },
                 narrate: told(ctx),
             };
         },

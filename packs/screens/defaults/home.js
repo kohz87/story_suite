@@ -209,7 +209,7 @@ export const homeScreen = Object.freeze({
         board: Object.freeze({ query: 'quest.board' }),                               // a module that keeps quests
         mounts: Object.freeze({ query: 'mounts.list' }),
         pace: Object.freeze({ query: 'mounts.pace' }),
-        gear: Object.freeze({ query: 'inventory.gear', args: Object.freeze({ owner: 'party' }) }),   // null while gear is off: the mount pencil has no Carry field then
+        gear: Object.freeze({ query: 'inventory.gear', args: Object.freeze({ owner: 'party' }) }),   // the mount pencil's Carry field
     }),
     template: TEMPLATE,
     css: CSS,

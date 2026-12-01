@@ -7,7 +7,7 @@ import { props, cut } from './editable/props.js';
 import { createFields } from './editable/fields.js';
 import { meterRatio } from './meter.js';
 import { focusNode } from './scroll.js';
-import { editFields, editPlan, repointControls } from './gear-form.js';
+import { editFields, editPlan } from './gear-form.js';
 
 const E = STRINGS.editable;
 
@@ -37,7 +37,7 @@ function render(el, input, api) {
         root.append(shown, pencil);
         let p = resolveProps(props, input);
         let field = null;
-        let itemCount = null, itemCarry = null, itemNote = null, slotSelect = null, bySelect = null, repointer = null;
+        let itemCount = null, itemNote = null, slotSelect = null, bySelect = null;
         let entries = [];
         let editing = false, busy = false, alive = true;
         // The redraw hold of the plan running now: released when the plan ends (success or refusal) or the form goes, never kept longer.
@@ -107,7 +107,7 @@ function render(el, input, api) {
             form.removeAttribute('aria-label');
             fieldSlot.classList.remove('ss-w-editable-groups');
             entries = Array.isArray(p.value) ? p.value.map(String) : [];
-            // (a piece the reader added by hand, Gear in fights on: the grouped gear form in place of the three boxes)
+            // (a piece the reader added by hand: the grouped gear form in place of the three boxes)
             const handForm = p.kind === 'item' && p.gear?.row?.hand === true && !(typeof p.gear.bound === 'string' && p.gear.bound);
             formFields = handForm ? editFields(p) : p.kind === 'fields' ? p.fields : null;
             formPlan = handForm ? editPlan(p) : p.plan;
@@ -166,19 +166,6 @@ function render(el, input, api) {
                 if (p.gear && typeof p.gear.def === 'string' && p.gear.def.startsWith('pack.') && !(typeof p.gear.bound === 'string' && p.gear.bound)) {
                     rows.push(h(doc, 'p', 'ss-w-editable-item-hint ss-w-editable-pack-hint', STRINGS.inventory.gear.form.packHint));
                 }
-                // The reader's Carry (not money, not a pack's item, not a hand-made piece: that form has its own): set by the reader only.
-                itemCarry = null;
-                if (p.gear?.row?.carryEdit === true) {
-                    const GF = STRINGS.inventory.gear.form;
-                    itemCarry = h(doc, 'input', 'ss-input');
-                    itemCarry.setAttribute('aria-label', GF.carry);
-                    for (const [name, value] of [['type', 'number'], ['min', '0'], ['max', '500'], ['step', '1']]) itemCarry.setAttribute(name, value);
-                    itemCarry.value = String(Number.isSafeInteger(p.gear.row.carry) ? p.gear.row.carry : 0);
-                    rows.push(label(GF.carry, itemCarry), h(doc, 'p', 'ss-w-editable-item-hint', GF.carryHelp));
-                }
-                // Any unbound piece with points to give: its stat points can be moved between stats (the total stays).
-                repointer = repointControls(doc, p, h);
-                if (repointer) rows.push(...repointer.nodes);
                 fieldSlot.replaceChildren(...rows);
                 chips.hidden = true;
                 add.hidden = true;
@@ -360,14 +347,6 @@ function render(el, input, api) {
                 const edited = 'name' in payload || 'qty' in payload || 'note' in payload;
                 const worn = wearSteps();
                 const steps = [];
-                if (itemCarry) {
-                    const was = Number.isSafeInteger(p.gear.row.carry) ? p.gear.row.carry : 0, raw = String(itemCarry.value).trim(), carry = Number(raw);
-                    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(carry) || carry > 500) { error.textContent = E.carryRange.replace('{max}', '500'); return; }
-                    if (carry !== was) steps.push({ command: 'inventory.carry', payload: { stack: p.payload?.stack, carry } });
-                }
-                const moved = repointer?.read();
-                if (moved?.error) { error.textContent = moved.error; return; }
-                if (moved) steps.push({ command: p.command, payload: { stack: p.payload?.stack, group: true, stats: moved.stats } });
                 if (!edited && !worn.length && !steps.length) {
                     // (an equipment piece's Save that changes nothing says so, in the form's own line, instead of closing as if it had done something)
                     if (p.gear?.kind === 'equipment') { error.textContent = p.gear.place ? STRINGS.editMessages.nothingChanged : STRINGS.editMessages.nothingWorn; return; }

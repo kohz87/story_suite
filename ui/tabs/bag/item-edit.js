@@ -1,8 +1,7 @@
 // Builds the item sheet's Edit form (name, count, description, the container it is in, the reader's note; weight of any item and soak of armour when RPG is on; rarity of a hand-made piece; slot of gear no cast member holds;
-// Carries, what the item adds to carrying, with gear on; Kind, to mark any item but gear as a supply or take the mark off, or to turn the story's goods into gear and back) and the patch Save sends to inventory.edit (Carries goes to inventory.carry).
+// Kind, to mark any item but gear as a supply or take the mark off, or to turn the story's goods into gear and back) and the patch Save sends to inventory.edit.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
-import { carryField } from './carry-field.js';
 
 const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const SLOTS = ['weapon', 'body', 'off-hand', 'head', 'cloak', 'feet', 'accessory'];
@@ -19,7 +18,7 @@ function kindChoices(item, rpg) {
   return [KINDS[item.kind], item.kind === 'supply' ? KINDS[item.wasKind] ?? KINDS.goods : KINDS.supply, ...(correct && item.kind === 'goods' ? [GEAR_KIND] : [])];
 }
 // What a story piece's correction costs, said under the form.
-const KIND_NOTE = { gear: 'Made goods, it loses its slot and bonus. Made gear again, it is Common with no bonus.', goods: 'Made gear, it is Common with no bonus.' };
+const KIND_NOTE = { gear: 'Made goods, it loses its slot. Made gear again, it is Common.', goods: 'Made gear, it is Common.' };
 const countOf = item => (Number.isInteger(item.count) ? item.count : item.qty);
 const rarityOf = item => item.realRarity ?? item.rarity;
 const cap = text => text[0].toUpperCase() + text.slice(1);
@@ -60,9 +59,8 @@ export function itemPatch(item, values, rpg = false) {
 }
 
 /**
- * Builds the form; `onSave(payload, carry)` returns a result (`{ ok:false, message }` shows inline): `payload` the inventory.edit patch or null, `carry` the new Carries or null
- * (unchanged). `onCancel()` changes nothing. Weight shows for any item and Soak for armour, with RPG on; Rarity only for a hand-made piece, Slot for it and any gear with `slotEdit`; Carries whenever gear.view
- * gave the item's carry (read-only with `carryWhy`, the engine's reason).
+ * Builds the form; `onSave(payload)` returns a result (`{ ok:false, message }` shows inline): `payload` the inventory.edit patch (nothing changed: the form just closes).
+ * `onCancel()` changes nothing. Weight shows for any item and Soak for armour, with RPG on; Rarity only for a hand-made piece, Slot for it and any gear with `slotEdit`.
  */
 export function itemEditForm(item, { rpg = false, onSave, onCancel } = {}) {
   const name = h('input', { type: 'text', value: item.name });
@@ -92,7 +90,6 @@ export function itemEditForm(item, { rpg = false, onSave, onCancel } = {}) {
     if (soakField) soakField.hidden = !equipment;
   }
   matchKind();
-  const carries = Number.isSafeInteger(item.carry) ? carryField({ value: item.carry, why: item.carryWhy ?? '' }) : null;
   const refusal = h('p', { class: 'fine err', role: 'alert', hidden: true });
   const show = text => {
     refusal.textContent = text;
@@ -106,14 +103,12 @@ export function itemEditForm(item, { rpg = false, onSave, onCancel } = {}) {
     const payload = itemPatch(item, {
       name: name.value, qty: qty.value, desc: desc.value, note: note.value, ...(box ? { container: box.value } : {}), ...(kind ? { kind: kind.value } : {}), ...(weight ? { weight: weight.value } : {}), ...(soak ? { soak: soak.value } : {}), ...(rarity ? { rarity: rarity.value } : {}), ...(slot ? { slot: slot.value } : {}),
     }, rpg);
-    const carry = carries ? carries.read() : { carry: null };
-    if (carry.error) { show(carry.error); return; }
-    if (!payload && carry.carry === null) { onCancel?.(); return; }
+    if (!payload) { onCancel?.(); return; }
     show('');
     busy = true;
     saveBtn.disabled = true;
     try {
-      const result = await onSave?.(payload, carry.carry);
+      const result = await onSave?.(payload);
       if (result && result.ok === false) show(result.message || 'The engine could not do that.');
     } finally {
       busy = false;
@@ -133,7 +128,6 @@ export function itemEditForm(item, { rpg = false, onSave, onCancel } = {}) {
     soakField,
     rarity ? field('Rarity', rarity) : null,
     slotField,
-    carries?.el ?? null,
     correct ? h('p', { class: 'fine', dataset: { why: 'kind' } }, KIND_NOTE[item.kind] ?? '') : null,
     h('p', { class: 'fine' }, 'Changes are kept as written by you. A signature piece keeps its name and count.'),
     refusal,

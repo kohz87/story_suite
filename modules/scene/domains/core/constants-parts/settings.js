@@ -1,6 +1,7 @@
-// The core module's settings: the currency, coins, money scale, inner-chatter options and the tabs under each reply.
+// The core module's settings: the currency, coins, money scale, load limit, inner-chatter options and the tabs under each reply.
 
 import { DEFAULT_CURRENCY, MAX_COIN_VALUE } from '../../../../inventory/money.js';
+import { LOAD_LIMIT } from '../../../../inventory/load-limit.js';
 import { CORE_FEATURE } from '../../../../../core/features.js';
 import { STRINGS } from '../../../../../core/strings.js';
 import { CHATTER_LIMIT } from '../../../extras.js';
@@ -9,7 +10,7 @@ import { CHATTER_LIMIT } from '../../../extras.js';
 // never a second one.
 export const CORE_SETTINGS = Object.freeze({
     section: 'Story Block',
-    defaults: Object.freeze({ currency: DEFAULT_CURRENCY.name, currencyPlural: '', currencyShort: '', economyScale: '0', coins: Object.freeze([]), coinDisplay: 'mixed', chatterInPrompt: false, chatterMax: 3, replyTabs: 'changes chatter here choices' }),
+    defaults: Object.freeze({ currency: DEFAULT_CURRENCY.name, currencyPlural: '', currencyShort: '', economyScale: '0', coins: Object.freeze([]), coinDisplay: 'mixed', loadLimit: LOAD_LIMIT.default, chatterInPrompt: false, chatterMax: 3, replyTabs: 'changes chatter here choices' }),
     schema: Object.freeze({
         currency: Object.freeze({ type: 'text', label: 'Currency (one coin: mark, crown, gold)', max: 24 }),
         currencyPlural: Object.freeze({ type: 'text', label: 'Currency, plural (blank: the name with an s)', max: 24 }),
@@ -32,6 +33,8 @@ export const CORE_SETTINGS = Object.freeze({
             ]),
             help: 'How amounts are shown when the world has coins.',
         }),
+        // What the reader can carry before mounts and carts add to it (inventory/load-limit.js).
+        loadLimit: Object.freeze({ type: 'int', min: LOAD_LIMIT.min, max: LOAD_LIMIT.max, label: 'Carry limit', help: 'The load you can carry yourself. Mounts and carts with you add to it.' }),
         // MODULES §F115: chatter stays out of later prompts unless the reader asks (it would steer the story).
         chatterInPrompt: Object.freeze({ type: 'bool', group: 'Inner chatter', label: STRINGS.extras.inPrompt, help: STRINGS.extras.inPromptHelp, feature: CORE_FEATURE.chatter }),
         // The most `~ chatter` lines a reply may show; the grammar line asks for up to this many (one per NPC with something on their mind).

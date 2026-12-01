@@ -3,7 +3,7 @@
 import { clone } from '../../scene/domains/common.js';
 import { cleanName, resolveDef, slugify } from '../../scene/names.js';
 import { DEF_ID } from '../../../core/registry/check.js';
-import { packBonus, packSoak, packWeight } from '../gear.js';
+import { packSoak, packWeight } from '../gear.js';
 import { MAX_NAME, defaultDef, packCarry } from '../state.js';
 import { cleanDesc } from '../desc.js';
 import { ambiguous, freeId } from './lookup.js';
@@ -47,7 +47,6 @@ export function defineGiven(ctx, inv, given, env, about) {
     for (const field of ['rarity', 'value']) if (given[field] !== undefined) keep[field] = given[field];
     // A pack item's carry capacity comes with it (a pack shop's stock bought through a module).
     if (packCarry(id, given.carry) !== null) keep.carry = given.carry;
-    if (packBonus(id, given.bonus) !== null) keep.bonus = given.bonus;
     if (packSoak(id, given.soak) !== null) keep.soak = given.soak;
     if (packWeight(id, given.weight) !== null) keep.weight = given.weight;
     // (a description comes with the def handed over, whoever's it is)

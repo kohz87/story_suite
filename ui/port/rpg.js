@@ -7,6 +7,7 @@ import { customOf } from '../../modules/rpg/view/settings-data.js';
 import { DIFFICULTY_WORDS, JOIN_WORDS } from '../select/rpg-rows.js';
 import { RPG_FEATURE_ROWS } from '../select/rpg-features.js';
 import { rpgCustomCommand } from './rpg-custom.js';
+import { LOAD_LIMIT } from '../../modules/inventory/load-limit.js';
 
 const BUCKET = 'story-block';
 const FAILED = { ok: false, code: 'FAILED', message: 'That setting was not saved.' };
@@ -28,8 +29,9 @@ const ROWS = {
   'rpg.setUpAFightFromMyAttack': [PRECHECK_SETTING, v => v === true],
   'rpg.autoExchanges': [AUTO_CAP_SETTING, whole(AUTO_CAP.min, AUTO_CAP.max)],
   'rpg.storyChecksUseYourStats': [CHECKS_SETTING, v => v === true],
+  'rpg.loadLimit': ['loadLimit', whole(LOAD_LIMIT.min, LOAD_LIMIT.max)],
 };
-const DEFAULTS = { 'rpg.difficulty': 'standard', 'rpg.levelCap': LEVEL.max, 'rpg.xpRate': XP_RATE.default, 'rpg.practicePerSkillUse': PRACTICE.perUse, 'rpg.companions': 'ask', 'rpg.setUpAFightFromMyAttack': true, 'rpg.autoExchanges': AUTO_CAP.default, 'rpg.storyChecksUseYourStats': true };
+const DEFAULTS = { 'rpg.difficulty': 'standard', 'rpg.levelCap': LEVEL.max, 'rpg.xpRate': XP_RATE.default, 'rpg.practicePerSkillUse': PRACTICE.perUse, 'rpg.companions': 'ask', 'rpg.setUpAFightFromMyAttack': true, 'rpg.autoExchanges': AUTO_CAP.default, 'rpg.storyChecksUseYourStats': true, 'rpg.loadLimit': LOAD_LIMIT.default };
 
 /**
  * `settings.set` with a key `rpg.<row>` stores that row (a value outside its range is held to it and the answer carries the row's `range`; a word
@@ -41,7 +43,7 @@ const DEFAULTS = { 'rpg.difficulty': 'standard', 'rpg.levelCap': LEVEL.max, 'rpg
 export function rpgCommand(type, payload, writes = null, values = () => null) {
   const key = String(payload?.key ?? '');
   const set = (setting, value) => writes?.settings?.set?.(BUCKET, setting, value);
-  if (type === 'settings.set' && Object.hasOwn(RPG_FEATURE_ROWS, key)) { // Encumbered and Gear in fights: the same feature switches the Story Block card had
+  if (type === 'settings.set' && Object.hasOwn(RPG_FEATURE_ROWS, key)) { // Encumbered: the same feature switch the Story Block card had
     const stored = writes?.features?.set?.(RPG_FEATURE_ROWS[key], payload.value === true);
     return stored === undefined ? { ...FAILED, message: 'That switch was not saved.' } : { ok: true, value: payload.value === true };
   }

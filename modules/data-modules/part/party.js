@@ -9,7 +9,6 @@ import { oneLine } from '../../../core/text.js';
 import { fold } from '../../rpg/read.js';
 import { SKILL_SLOTS_MAX, UTILITY_SLOTS, skillFieldSlots, isTypedSkills, skillTypeOf, signatureAt, typeKey } from '../../../core/runtime/skill-slots.js';
 import { gearLine, keepsakeGearOf } from '../../../packs/cast-gear.js';
-import { gearOn } from '../../inventory/index.js';
 import { actorIdOf } from '../../rpg/roster.js';
 import { placeOf } from '../../inventory/gear.js';
 import { CLASS_NAMES, PARTY_ACTIVE } from '../../rpg/names.js';
@@ -128,14 +127,14 @@ export function createParty(deps) {
         } catch { /* no roster */ }
         return 'party';
     }
-    // A cast member's signature gear (cast.js `gear`, GEAR.md): with `story-block.gear` on, the joining person's pack items are added to the
+    // A cast member's signature gear (cast.js `gear`, GEAR.md): the joining person's pack items are added to the
     // inventory owned by them (the party's actor of that name; with none, nothing is given) and put on, through the inventory's own commands, so
     // the items are part of the join's one receipt. A command that fails inside another fails the whole receipt (the join with it), so everything that
     // could be refused is checked first here, never tried: each piece is looked up by its definition ID (a story item of the same name never gets in
     // the way), what they already own is not added again, a slot that is taken is left as it is (the piece is carried, not worn), and a piece that
     // cannot be found goes to the Problems list. The pieces are BOUND to the member (`bound: true`: GEAR.md "Signature gear"). Coming back, what left with them
-    // (inventory.stow, in `leave`) was restored before this (restoreKept), once, and counts as owned. Gear off, or no gear: nothing here runs and the answer is untouched.
-    // What a member left with (inventory.kept) comes back whenever they return, whatever the gear switch or the pack say now: found by their actor,
+    // (inventory.stow, in `leave`) was restored before this (restoreKept), once, and counts as owned. With no gear, nothing here runs and the answer is untouched.
+    // What a member left with (inventory.kept) comes back whenever they return, whatever the pack says now: found by their actor,
     // else by the block it was set aside for (a member renamed while away). → { owner, pieces } or null.
     function restoreKept(ctx, person) {
         let kept = null;
@@ -149,7 +148,6 @@ export function createParty(deps) {
         return pieces.length ? { owner, pieces } : null;
     }
     function giveGear(ctx, answer, name, module = null, back = null) {
-        if (!gearOn(ctx)) return answer;
         // (the keepsakes of their NPC State record that name pack equipment)
         const kept = rpg().personOf(peopleState(ctx), name), mine = keepsakeGearOf(packs?.packs?.() ?? [], (kept?.keepsakes ?? []).map(entry => entry?.name));
         const found = mine.length ? { name: oneLine(kept?.name || name), items: mine } : null;
@@ -280,7 +278,7 @@ export function createParty(deps) {
         }
         return makeParty(ctx, read, check.soul, call);
     }
-    // With gear on, the pieces bound to them leave with them, in this receipt (they come back once when they return: giveGear).
+    // The pieces bound to them leave with them, in this receipt (they come back once when they return: giveGear).
     function stow(ctx, answer, owner, module) {
         if (owner === 'party') return;
         const away = ctx.call('inventory.stow', { owner, module });
@@ -295,7 +293,7 @@ export function createParty(deps) {
         const definition = activeDefinition(stateOf(ctx), person.module);
         if (!person.canLeave || !definition) refuse('DM_SCHEMA', '', fill(J.noLeave, { name: person.name }));
         // (their actor is found before the field changes: a member who left is no longer on the roster)
-        const owner = left && gearOn(ctx) ? gearOwnerOf(ctx, person.name, person.module) : 'party';
+        const owner = left ? gearOwnerOf(ctx, person.name, person.module) : 'party';
         const answer = deps.setField(ctx, { module: person.module, field: 'left', value: left }, call, { story: !bench, party: !left && (four ? PARTY_ACTIVE : marked(ctx)), bench });
         answer.summary = fill(left ? J.left : J.returned, { name: person.name });
         answer.data.join = { op: left ? 'left' : 'back', name: person.name };
@@ -304,7 +302,7 @@ export function createParty(deps) {
         reseed(ctx, answer, person.name);
         const back = restoreKept(ctx, person);
         const out = giveGear(ctx, answer, person.name, person.module, back);
-        // (giveGear stops early when gear is off or the cast no longer knows them: what came back is still said)
+        // (giveGear stops early when the cast no longer knows them: what came back is still said)
         if (back && !out.data.gear) {
             const names = back.pieces.map(piece => piece.name);
             out.summary = `${out.summary} ${gearLine(names.map(name => ({ name })))}.`;
@@ -347,8 +345,8 @@ export function createParty(deps) {
         const check = rpg().checkJoin(prefix, request, undefined, Infinity);
         if (!check.ok) refuse('REFUSED', '', check.why);
         const out = check.returning ? leave(ctx, check.returning, false, call, { bench: person.module, four: true }) : makeParty(ctx, request, check.soul, call, { bench: person.module, four: true });
-        // (the member's own Left field, in this same receipt; with gear on, what is bound to them goes with them)
-        const owner = gearOn(ctx) ? gearOwnerOf(ctx, person.name, person.module) : 'party';
+        // (the member's own Left field, in this same receipt; what is bound to them goes with them)
+        const owner = gearOwnerOf(ctx, person.name, person.module);
         atPath(draftOf(ctx), instancePath(person.module, 'chat')).fields.left = true;
         out.summary = `${fill(J.benchNote, { left: person.name, name: request.name })} ${out.summary}`;
         out.data.join = { ...out.data.join, benched: person.name };

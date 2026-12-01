@@ -3,7 +3,7 @@
 import { isPlainObject, clone } from '../../scene/domains/common.js';
 import { cleanName, aliasKey } from '../../scene/names.js';
 import { DEF_ID } from '../../../core/registry/check.js';
-import { packBonus, packSoak, packWeight } from '../gear.js';
+import { packSoak, packWeight } from '../gear.js';
 import { packCarry, defaultDef } from '../state.js';
 import { descFor } from '../desc.js';
 import { registerNew } from './def-build.js';
@@ -31,8 +31,6 @@ export function packDef(ctx, inv, name, env, route = true) {
             for (const field of Object.keys(def)) if (field !== 'id' && found[field] !== undefined && found[field] !== null) def[field] = clone(found[field]);
             const carry = packCarry(def.id, found.carry);
             if (carry !== null) def.carry = carry;
-            const bonus = packBonus(def.id, found.bonus);
-            if (bonus !== null) def.bonus = bonus;
             const soak = packSoak(def.id, found.soak);
             if (soak !== null) def.soak = soak;
             const weight = packWeight(def.id, found.weight);

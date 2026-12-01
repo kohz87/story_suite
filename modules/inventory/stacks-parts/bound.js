@@ -2,11 +2,10 @@
 
 import { ownerNameIn } from '../../scene/domains/common.js';
 import { fill } from '../../../core/strings.js';
-import { gearOn } from '../state.js';
 import { E } from './common-ctx.js';
 
-/** The member a stack is bound to, or null (not bound, or the gear switch is off). */
-export const boundId = (ctx, stack) => (typeof stack?.bound === 'string' && stack.bound && gearOn(ctx) ? stack.bound : null);
+/** The member a stack is bound to, or null (not bound). */
+export const boundId = (ctx, stack) => (typeof stack?.bound === 'string' && stack.bound ? stack.bound : null);
 
 // (the name by the party module's roster, else the party domain, else the ID)
 export function boundName(ctx, id) {
