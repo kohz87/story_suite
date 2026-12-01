@@ -1219,5 +1219,20 @@
   "modules/people/calls/fill-later-scope.js": "Says which of background and personality a person lacks, and cuts a Refresh answer to those fields.",
   "tests/people/refresh-marks.test.js": "Tests that the automatic Refresh counts make one string in the people slice and come back whole, stay out of the dossier query, and keep the take window's limit.",
   "tests/people/fill-later.test.js": "Tests the later fill's rules: when someone is due, swipe and delete, the shared Refresh budget and the cut answer.",
-  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay."
+  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay.",
+  "ui/select/settings-categories.js": "The thirteen Settings categories under Setup: their order, names, icons and one-line descriptions, and a lookup by id.",
+  "ui/select/settings-places.js": "Says where each settings row is shown now: a Settings category, the Story page or the Pulse and checks page, by row key or by its section.",
+  "ui/select/settings-by-place.js": "Sorts the settings view-model rows into their places: each category, Story, Pulse and checks, and any row with no place.",
+  "ui/select/diagnostics.js": "Builds the Diagnostics view-model: what needs you in plain words, this reply’s prompt size, change lines and helpers, and the four tool rows.",
+  "ui/select/packs-rows.js": "Builds one row per installed pack for the Packs page: name, version, kind, size, and up to date or update ready.",
+  "ui/select/custom-data.js": "Builds the Custom data card view-model: this chat’s trackers with their per-chat switch, Migrate for an updated pack, Edit for the reader’s own, and the cap.",
+  "ui/settings/category-nav.js": "Draws the Settings category list (desktop column or phone list) with the ‹ Settings back row, each category’s count and the open one marked.",
+  "ui/settings/category-page.js": "Draws one Settings category page: its name and line, an optional card, and only its own rows in small boxes by sub-group.",
+  "ui/settings/diagnostics-page.js": "Draws the Diagnostics page: Needs you in plain words, This reply’s numbers, and the Tools rows that open their existing views.",
+  "ui/settings/packs-list.js": "Draws the Packs page list: one row per pack with its Remove question, the last import’s words, and the Import a pack button.",
+  "ui/settings/trackers-list.js": "Draws the Custom data card: each tracker with its per-chat switch, Migrate and Edit where they apply, and + New tracker below the cap.",
+  "tests/ui/settings-categories/places.test.js": "Tests that every settings row (inventory and fixture) has exactly one place, that Story, Pulse and Cast rows stay out of Settings, and the Director split.",
+  "tests/ui/settings-categories/category-pages.test.js": "Tests the Settings category list and category page: order, counts, the open mark, back, sub-group boxes and the empty line.",
+  "tests/ui/settings-categories/selectors.test.js": "Tests the Diagnostics, Packs and Custom data view-models: plain problem words, the planned-again note left out, pack rows and sizes, tracker switches and the cap.",
+  "tests/ui/settings-categories/page-renders.test.js": "Tests the Diagnostics page, the Packs list and the Custom data card render and their actions, including the remove question and the cap."
 }
