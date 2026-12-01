@@ -120,6 +120,8 @@ async function run(t, seed, { director = false } = {}) {
             label += ' delete last';
             await st.deleteMessage(ctx.chat.length - 1);
         }
+        // (with Story Director, a reader's Bag edit now and then: its block is guarded, so a run has guarded blocks to seal)
+        if (director && r.chance(0.2)) await host.sdk.command('inventory.add', { name: r.pick(['Chalk', 'Twine', 'Wax']), qty: 1 });
         t.mock.timers.tick(400);
         remember();
         const head = plain(store.head());

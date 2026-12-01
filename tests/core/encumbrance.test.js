@@ -51,12 +51,6 @@ test('a story + item past the limit is kept, and the party is encumbered until s
     await host.send('Onward.', reply('Heavy steps.', ['+ coin 1']));
     assert.match(tail(host), /^Encumbered \(carrying more than they can\): the party \(7\/5\); AGI and DEX checks -2 until something is put down\.$/m);
 
-    // The reader's own take is still refused while encumbered.
-    await host.send('Look.', reply('A crate.', ['? loot Feather']));
-    const sid = host.store.carrierSid(host.store.headIndex());
-    const refused = await host.sdk.command('inventory.lootTake', { sid, pick: [0] });
-    assert.deepEqual([refused.ok, refused.code], [false, 'REFUSED']);
-    assert.match(refused.message, /cannot carry that/);
 
     // Putting things down lifts it by itself.
     await host.send('Drop the bricks.', reply('Lighter.', ['- item Brick | qty: 3']));

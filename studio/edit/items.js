@@ -225,6 +225,7 @@ function itemGroups(item, { field, num, words, pairs, group, nameRow, idRow, edi
             field({ type: 'select', key: 'kind', label: 'Kind', hint: 'Equipment is worn; a consumable is used up', value: kind, options: [...ITEM_KINDS] }, null, setKind),
             field({ type: 'select', key: 'rarity', label: 'Rarity', hint: 'Without a bonus, gear gives its rarity\'s bonus', value: item.rarity ?? 'common', options: [...RARITIES] }, value => value === 'common' && item.rarity === undefined),
             num('value', 'Value', 'What it is worth, in the chat\'s currency', VALUE),
+            field({ type: 'text', key: 'desc', label: 'Description', hint: `The Bag's one short line (at most ${RECORD_LIMITS.desc} characters)`, value: item.desc ?? '' }, value => !String(value).trim()),
             field({ type: 'long', key: 'note', label: 'Note', hint: `What the story should know about it (at most ${RECORD_LIMITS.note} characters)`, value: item.note ?? '', rows: 3 }, value => !String(value).trim())),
         group('In the bag',
             equipment ? h('div', { class: 'srow', dataset: { key: 'stack' } }, h('span', { class: 'lb' }, h('b', 'Stacks'), h('small', 'Equipment never stacks: each piece is its own'))) :

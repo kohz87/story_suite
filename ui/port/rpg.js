@@ -41,7 +41,7 @@ const DEFAULTS = { 'rpg.difficulty': 'standard', 'rpg.levelCap': LEVEL.max, 'rpg
 export function rpgCommand(type, payload, writes = null, values = () => null) {
   const key = String(payload?.key ?? '');
   const set = (setting, value) => writes?.settings?.set?.(BUCKET, setting, value);
-  if (type === 'settings.set' && Object.hasOwn(RPG_FEATURE_ROWS, key)) { // Pick what you take, Encumbered, Gear in fights: the same feature switches the Story Block card had
+  if (type === 'settings.set' && Object.hasOwn(RPG_FEATURE_ROWS, key)) { // Encumbered and Gear in fights: the same feature switches the Story Block card had
     const stored = writes?.features?.set?.(RPG_FEATURE_ROWS[key], payload.value === true);
     return stored === undefined ? { ...FAILED, message: 'That switch was not saved.' } : { ok: true, value: payload.value === true };
   }

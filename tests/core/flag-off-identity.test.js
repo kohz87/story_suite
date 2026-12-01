@@ -12,6 +12,8 @@
 // Patched by script (not re-recorded) the same way for the new rule mark `ageAnchor` in each record's sorted rule list.
 // And for the new rule mark `twinBirthdays`.
 // And for the new rule mark `stubKnows`.
+// B1 (bag drop 1) patched the fixture by script (not re-recorded) for its intended changes only: the `? loot` grammar line is gone, the item grammar
+// line ends with the description sentence, and the new rule mark `itemLenient` is in each record's sorted rule list.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

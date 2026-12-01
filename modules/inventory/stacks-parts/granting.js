@@ -9,8 +9,7 @@ import { byId } from './shared-order.js';
 // that buys things back or counts what they are worth (for trade or crafting) counts it as 0.
 // It never joins another stack, nor another stack it (looseMatch, inventory.merge), and the part of it
 // that is given away or split off stays a key stack.
-// The story's own (`story: true` on its stack, B-a2-2): what a story line (`+ item`) gave, or the reader
-// took from a story's loot (`? loot`, inventory.lootTake, FB-2), whatever its def (a pack's item named in
+// The story's own (`story: true` on its stack, B-a2-2): what a story line (`+ item`) gave, whatever its def (a pack's item named in
 // the story too). inventory.grant never sets it: no story line reaches it (modules and pack events call it
 // with what their code chose) and it moves no stack. A
 // module that buys things back holds what it pays for it to its worth at the sell rate (the module's

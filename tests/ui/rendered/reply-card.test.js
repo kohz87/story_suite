@@ -27,9 +27,9 @@ body.moonlit .mes{padding:10px 0}body.moonlit .mes_block{padding:14.7px 14.7px 2
 body.moonlit .swipeRightBlock{flex-direction:row-reverse;justify-content:flex-end;right:14.7px;bottom:20px;height:25px}
 body.moonlit .swipes-counter{width:60px;margin:0 10px 2px 0;white-space:nowrap}body.moonlit .swipe_left{left:auto;right:120px;bottom:20px}
 body.moonlit.narrow .swipe_left,body.moonlit.narrow .swipeRightBlock{bottom:30px!important}`;
-const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'loot', 'party', 'bag', 'fight', 'people', 'dossier', 'world', 'journal', 'story', 'settings'];
+const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'party', 'bag', 'fight', 'people', 'dossier', 'world', 'journal', 'story', 'settings'];
 const mes = (id, text, last = false) => `<div class="mes${last ? ' last_mes' : ''}" mesid="${id}"><div class="mesAvatarWrapper"></div>${last ? '<div class="swipe_left">‹</div>' : ''}<div class="mes_block"><div class="mes_text">${text}</div></div>${last ? '<div class="swipeRightBlock"><div class="swipe_right">›</div><div class="swipes-counter">1/1</div></div>' : ''}</div>`;
-/** The page: an older reply, the reader's message and the newest reply; `?v=` full (default), empty (nothing known yet), fight, loot, badge; `&open=` a tab on the newest. */
+/** The page: an older reply, the reader's message and the newest reply; `?v=` full (default), empty (nothing known yet), fight, badge; `&open=` a tab on the newest. */
 const PAGE = `<!doctype html><meta charset="utf-8"><style>${ST}</style>${STYLES.map(n => `<link rel="stylesheet" href="/ui/css/${n}.css">`).join('')}
 <div id="chat">${mes(1, 'Two hundred paces shy of the weathered mile-marker, dark shapes moved low in the drainage ditch.')}<div class="mes user" mesid="2"><div class="mes_block"><div class="mes_text">I count the ears.</div></div></div>${mes(3, 'Pella counted the ears twice against her thumb before she unlocked the strongbox.', true)}</div>
 <script type="module">
@@ -41,15 +41,13 @@ const chat = fixture(v === 'fight' ? { fightOpen: true, rpg: true } : { rpg: tru
 const newest = chat.replies[1];
 newest.top.place = 'Bluewatch Village · Guild Office, by the notice board';
 newest.top.condition = 'bandaged hound bite on the left forearm, rat bites on both shins';
-if (v === 'empty') { chat.replies = [{ index: 3, top: { date: '', time: '6:00 am', place: '', weather: null, pools: [], condition: null }, changes: [], chatter: [], here: [], choices: [] }]; chat.head.actions = { fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false }; }
-if (v === 'loot' || v === 'fight') chat.head.actions.loot = [{ sid: 'shot-1', where: 'in the spilled barley', taken: false, items: [{ at: 0, label: 'rat tails ×12' }, { at: 1, label: 'torn grain sack' }, { at: 2, label: 'a brass ring' }] }];
+if (v === 'empty') { chat.replies = [{ index: 3, top: { date: '', time: '6:00 am', place: '', weather: null, pools: [], condition: null }, changes: [], chatter: [], here: [], choices: [] }]; chat.head.actions = { fight: false, points: null, overdue: null, joins: [], offers: 0, unrecorded: false }; }
 if (v === 'big') newest.top.pools = [{ kind: 'hp', value: 104, max: 120, before: 121 }, { kind: 'mp', value: 87, max: 95, before: 95 }, { kind: 'sp', value: 120, max: 130, before: 108 }];
 if (v === 'badge') chat.head.actions = { ...chat.head.actions, unrecorded: true, joins: ['Mara'], offers: 1 };
 const surfaces = createChatSurfaces({ messagesEl: document.getElementById('chat'), handlers: { onReread: () => {} } });
 surfaces.refresh(chat);
 const open = q.get('open');
 if (open) document.querySelector('.ssrc.newest [data-tab="' + open + '"]')?.click();
-if (v === 'loot' || v === 'fight') document.querySelector('.ssrc [data-loot]')?.click();
 document.body.dataset.ready = '1';
 </script>`;
 
@@ -145,9 +143,9 @@ for (const [width, chat] of [[390, 0], [1143, 0], [1280, 0], [1143, 50], [1280, 
   }
 }
 
-test('the newest card and its open Pick up clear SillyTavern\'s swipe arrows and counter at every width, in every layout', async t => {
+test('the newest card clears SillyTavern\'s swipe arrows and counter at every width, in every layout', async t => {
   if (ctx.skip) return t.skip(ctx.skip);
-  for (const v of ['empty', 'loot']) for (const width of [390, 1143, 1280, 1920]) {
+  for (const v of ['empty', 'badge']) for (const width of [390, 1143, 1280, 1920]) {
     const page = await open(width, `?v=${v}`);
     try {
       for (const mode of ['default', 'hideChatAvatars', 'moonlit', 'moonlit narrow']) {

@@ -1,7 +1,6 @@
 // Defines the view-model shape for the chat surfaces: one card per reply, the newest reply's action line, the tab order, the modules' cards and the ✦ sheet.
 
 import { SHAPE_TYPES as T } from './shapes.js';
-import { LOOT_OFFER_SHAPE } from './loot.js';
 
 // One reply's change line (as the ✦ sheet listed them): its glyph, words, detail, whether it was applied, and `held` for a feeling move held back (the detail is why).
 const LINE = { glyph: T.STRING, line: T.STRING, detail: { $nullable: T.STRING }, applied: T.BOOLEAN, assist: T.BOOLEAN, held: { $optional: T.BOOLEAN } };
@@ -32,7 +31,6 @@ export const CHAT_SHAPE = {
       index: T.NUMBER,
       actions: {
         fight: T.BOOLEAN,
-        loot: [LOOT_OFFER_SHAPE],
         points: { $nullable: { n: T.NUMBER, who: [T.STRING] } },
         overdue: { $nullable: { n: T.NUMBER, names: [T.STRING] } },
         joins: [T.STRING],

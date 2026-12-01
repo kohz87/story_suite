@@ -1,5 +1,5 @@
 // The inventory domain's query table (moved out of domains/inventory.js unchanged; inventory.js re-exports it): the answers other modules ask
-// for. It reads loot, the kit and the story tally, so it sits above queries.js, whose helpers it uses, and below nothing but the facade.
+// for. It reads the kit and the story tally, so it sits above queries.js, whose helpers it uses, and below nothing but the facade.
 
 import { clone, isPlainObject } from '../scene/domains/common.js';
 import { resolveDef } from '../scene/names.js';
@@ -12,7 +12,6 @@ import {
     ENCUMBERED_PENALTY, gearWearers,
 } from './queries.js';
 import { economyOf } from './stacks.js';
-import { lootItems } from './loot.js';
 import { kitOpen } from './edit.js';
 import { storedTally, clicksOf, tallied } from './lines.js';
 
@@ -72,20 +71,6 @@ export const createInventoryQueries = env => ({
         };
     },
     'inventory.equipment': (state, args, tools) => equipmentView(state, tools),
-    // The loot laid out and not taken yet, newest first: [{ sid, where, n, items: [{ name, qty }] }].
-    // `{ reply: true }`: only what the reply the state is the head of laid out (tools.reply), taken or not ([] or one offer, with `taken`).
-    'inventory.loot': Object.assign((state, args, tools) => {
-        const inventory = state?.domains?.inventory;
-        const claims = state?.meta?.claims ?? {};
-        const own = args?.reply === true;
-        const sid = own ? tools?.reply?.sid : null;
-        if (own && typeof sid !== 'string') return [];
-        const taken = offer => Object.hasOwn(claims, offer.claim || `loot:${offer.sid}`);
-        return Object.values(isPlainObject(inventory?.loot) ? inventory.loot : {})
-            .filter(offer => isPlainObject(offer) && typeof offer.sid === 'string' && (own ? offer.sid === sid : !taken(offer)) && lootItems(offer)?.length)
-            .sort((a, b) => (b.n ?? 0) - (a.n ?? 0) || (a.sid < b.sid ? -1 : 1))
-            .map(offer => ({ sid: offer.sid, where: offer.where, n: offer.n, items: clone(lootItems(offer)), ...(own ? { taken: taken(offer) } : {}) }));
-    }, { feature: FEATURE.loot }),
     // { stack } → { stack, cond, events: [{ key, d, n }] } (the events as they apply), or null.
     'inventory.condition': (state, args = {}) => {
         const inventory = state?.domains?.inventory;

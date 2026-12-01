@@ -87,9 +87,9 @@ describe('selectBag', () => {
     assert.deepEqual([made.items.find(i => i.stack === 'dg').bonus, made.items.find(i => i.stack === 'hd').bonus], ['+1 STR +1 DEX', '']);
   });
 
-  it('an item\'s note is its description on the sheet (28 Nov: it showed only under Edit); none gives null', () => {
-    const made = selectBag({ ...BASE, items: [row({ stack: 'n1', note: '  A worn brass compass. ' }), row({ stack: 'n2', note: '   ' })] });
-    assert.deepEqual(made.items.map(i => i.desc), ['A worn brass compass.', null]);
+  it('an item\'s description is the sheet\'s paragraph and its note stays its own; no description gives null', () => {
+    const made = selectBag({ ...BASE, items: [row({ stack: 'n1', desc: 'A worn brass compass.', note: 'from Mira' }), row({ stack: 'n2', desc: '' })] });
+    assert.deepEqual(made.items.map(i => [i.desc, i.note]), [['A worn brass compass.', 'from Mira'], [null, '']]);
   });
 
   it('same-named unworn non-gear stacks share a pile key and count once on the chips; gear and other owners do not (29 Nov)', () => {

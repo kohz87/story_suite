@@ -47,3 +47,23 @@ test('lines of other kinds pass through unchanged', () => {
     const coin = line('+', 'coin', 'Silver', { qty: 'lots' });
     assert.deepEqual(lenientItemLine(coin), { ok: true, line: coin, changed: false });
 });
+
+test('a name that only ends in an x and a number, or in sizes, stays a name', () => {
+    for (const name of ['Box 2', 'Wax 2', 'Onyx 1', 'timber 4 x 4', 'timber 4×4', '2 x 4 plank']) {
+        const out = lenientItemLine(line('+', 'item', name));
+        assert.deepEqual([out.ok, out.changed, out.line.name], [true, false, name]);
+    }
+});
+
+test('a count in brackets, after a comma, or on its own is read as the quantity', () => {
+    for (const name of ['Rope (x3)', 'Rope, qty: 3', 'Rope (quantity: 3)', 'Rope×3']) {
+        const out = lenientItemLine(line('+', 'item', name));
+        assert.deepEqual([out.line.name, out.line.labels.qty], ['Rope', '3'], name);
+    }
+    const alone = lenientItemLine({ ...line('+', 'item', 'Rope'), text: 'x3' });
+    assert.deepEqual([alone.line.name, alone.line.labels.qty, alone.line.text], ['Rope', '3', '']);
+});
+
+test('a label written with no | before it is refused with a reason', () => {
+    assert.deepEqual(lenientItemLine(line('+', 'item', 'Rope note: hemp')), { ok: false, reason: '"note:" needs a | before it' });
+});

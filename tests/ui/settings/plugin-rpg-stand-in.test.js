@@ -59,12 +59,12 @@ test('B: gearOn counts the RPG or its stand-in, and the gear switch itself', () 
     assert.equal(gearOn({ feature: id => id === 'story-block.gear' }), false);
 });
 
-test('C: the Text RPG page carries the three bag switches under Bag and gear, and a switch writes the same feature', async t => {
+test('C: the Text RPG page carries the two bag switches under Bag and gear, and a switch writes the same feature', async t => {
     const { host, port } = await live(t);
     host.features.set('text-rpg.on', true);
     const page = port.view('settings').sections.find(s => s.id === 'plugin-text-rpg');
     const bag = page.rows.filter(r => r.group === 'Bag and gear');
-    assert.deepEqual(bag.map(r => r.key), ['rpg.pickWhatYouTake', 'rpg.encumbered', 'rpg.gearInFights']);
+    assert.deepEqual(bag.map(r => r.key), ['rpg.encumbered', 'rpg.gearInFights']);
     assert.equal(bag.find(r => r.key === 'rpg.gearInFights').label, 'Gear');
     const before = host.features.on('story-block.gear');
     assert.equal((await port.command('settings.set', { key: 'rpg.gearInFights', value: !before })).ok, true);

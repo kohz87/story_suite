@@ -10,7 +10,6 @@ export { validateInventory } from './slice.js';
 export { createInventoryQueries } from './answers.js';
 export { TOLD, createInventoryCommands } from './commands.js';
 export { USED_WORDS, GONE_WORDS, usedByLine, captureItem, captureCoin } from './story.js';
-export { LOOT_ITEMS, LOOT_KEEP, LOOT_GUARD, LOOT_OFFER, LOOT_KINDS, captureLoot, lootTakeGuard } from './loot.js';
 export { kitOpen, INVENTORY_EDIT_GUARD, inventoryEditGuard } from './edit.js';
 export { ECONOMY_SCALE, economyOf, scaledDefault } from './stacks.js';
 export { STORY_WEAR, wearWord } from './wear.js';

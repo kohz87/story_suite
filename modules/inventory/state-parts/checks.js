@@ -4,7 +4,7 @@ import { isPlainObject, OWNER_RE } from '../../scene/domains/common.js';
 import { DEF_ID } from '../../../core/registry/check.js';
 import { GEAR } from '../gear.js';
 import { KINDS, RARITIES } from './kinds.js';
-import { MAX_NAME } from './limits.js';
+import { MAX_NAME, DESC_MAX } from './limits.js';
 import { isCount, nonBlank } from './shape.js';
 import { CARRY_MAX } from './carry.js';
 import { COND_MAX } from './shared-cond.js';
@@ -26,6 +26,7 @@ export function defErrors(key, def) {
     if (!isPlainObject(def.effect)) errors.push(`${label} has an effect that is not a record.`);
     if (!Array.isArray(def.tags) || def.tags.some(tag => typeof tag !== 'string')) errors.push(`${label} has tags that are not a list of words.`);
     if (typeof def.note !== 'string') errors.push(`${label} has a note that is not text.`);
+    if (def.desc !== undefined && !(nonBlank(def.desc) && def.desc.length <= DESC_MAX)) errors.push(`${label} has a description that is not text of 1 to ${DESC_MAX} characters.`);
     if (def.carry !== undefined && !(isCount(def.carry, 1) && def.carry <= CARRY_MAX)) errors.push(`${label} adds a carry capacity of ${def.carry}; it is a whole number from 1 to ${CARRY_MAX}.`);
     if (def.bonus !== undefined && !(isCount(def.bonus, 0) && def.bonus <= GEAR.bonusMax)) errors.push(`${label} has a gear bonus of ${def.bonus}; it is a whole number from 0 to ${GEAR.bonusMax}.`);
     if (def.soak !== undefined && !(isCount(def.soak, 0) && def.soak <= GEAR.soak.capMax)) errors.push(`${label} has a soak of ${def.soak}; it is a whole number from 0 to ${GEAR.soak.capMax}.`);

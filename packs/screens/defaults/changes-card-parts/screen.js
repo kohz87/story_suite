@@ -53,18 +53,6 @@ const TEMPLATE = `
       <span class="story" data-if="x.check.disagree != ''">{{ x.check.disagree }}</span>
     </li>
   </ul>
-  <div class="loot" data-each="state.inventory.loot as o, sid" data-if="changed(o)">
-    <p class="loot-head"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i> <b>${html(C.loot)}</b><span class="where" data-if="o.where"> — {{ o.where }}</span></p>
-    <div class="offer" data-if="state.meta.claims[o.claim] != true">
-      <div class="chips">
-        <label class="chip pick" data-each="o.items as it, i"><input type="checkbox" data-draft="pick" value="{{ i }}"> <span>{{ it.name }}</span><span class="n" data-if="it.qty != 1"> ×{{ it.qty }}</span></label>
-      </div>
-      <p class="hint muted">${html(C.lootPick)}</p>
-      <button class="btn take" data-command="inventory.lootTake" data-payload='{"sid":"{{ sid }}","pick":{{ draft.pick }}}'
-              title="${html(C.lootTakeTitle)}"><i class="fa-solid fa-hand" aria-hidden="true"></i> ${html(C.lootTake)}</button>
-    </div>
-    <p class="taken muted" data-if="state.meta.claims[o.claim] == true">${html(C.lootTaken)}</p>
-  </div>
   <p class="none muted" data-if="!changed('state.inventory') && !changed('state.scene') && len(moduleLines) == 0 && len(edits) == 0 && len(interaction) == 0">${html(C.nothing)}</p>
   <ul class="refused" data-if="len(refused) > 0">
     <li class="line" data-each="refused as r">
@@ -136,15 +124,6 @@ const CSS = `${BASE_CSS}
 .check .res { font-weight: 800; }
 .check .story { grid-column: 2; justify-self: end; font-size: 0.85em; text-align: right; }
 .none { margin: 0; }
-.loot { margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--ss-border, var(--sb-border)); display: grid; gap: 6px; }
-.loot-head { margin: 0; }
-.loot .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.loot .pick { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; padding: 1px 8px; border-radius: 999px;
-              border: 1px solid var(--sb-border); background: var(--sb-surface); }
-.loot .pick:has(input:checked) { border-color: var(--sb-accent); color: var(--sb-accent); }
-.loot .pick input { width: 1em; height: 1em; min-width: 0; margin: 0; accent-color: var(--sb-accent); }
-.loot .hint, .loot .taken { margin: 0; font-size: 0.9em; }
-.loot .take { justify-self: start; }
 /* The lines last: muted and small (the refused and the assist lines). */
 .refused, .warned, .module-failed, .interaction, .assisted { display: grid; gap: 4px; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--ss-border, var(--sb-border)); list-style: none;
                       color: var(--ss-muted, var(--sb-em)); font-size: 0.85em; }

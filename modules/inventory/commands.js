@@ -12,11 +12,11 @@ import {
     looseMatch, take,
 } from './stacks.js';
 import { wear, repair, gearWear, itemEquip, stow, restore, release } from './wear.js';
-import { lootTake } from './loot.js';
 import {
     byReader, handStats, handSlot, kitOpen, holdBudget, remakeAsEquipment, guardReaderEdit, addDecision,
     handPlace, handEdit, supplyEdit, numberEdit, wantsRepoint, repoint, renameDecision, editStack, editPieces, setCarry, kindCorrection, kindState,
 } from './edit.js';
+import { descEdit } from './edit-parts/desc-edit.js';
 import { readerCarry } from './lines.js';
 import { TOLD, createWalletCommands } from './commands/wallet.js';
 export { TOLD } from './commands/wallet.js';
@@ -187,7 +187,7 @@ export function createInventoryCommands(env) {
             if (payload.group === true && !original.stack && payload.qty !== undefined) {
                 const qty = count(ctx, payload.qty, undefined);
                 if (qty > MAX_UNSTACKED) ctx.fail('INVALID', fill(E.itemGroupLimit, { max: MAX_UNSTACKED }));
-                const editPiece = payload.name !== undefined || payload.note !== undefined;
+                const editPiece = payload.name !== undefined || payload.note !== undefined || payload.desc !== undefined;
                 const pieces = Object.values(inv.stacks).filter(item => item.def === stack.def && item.owner === stack.owner);
                 guardReaderEdit(ctx, 'inventory.edit', editStack(stack), before, decision, wide);
                 // The selected piece is never the one removed (the equip that follows in the same Save names it): other loose pieces go, the last added first.
@@ -253,6 +253,7 @@ export function createInventoryCommands(env) {
             }
             const current = inv.stacks[resultStack];
             if (numbers) numberEdit(ctx, inv, current, payload);
+            if (payload.desc !== undefined) descEdit(ctx, inv, current, payload);
             const detail = groupQty !== undefined && name !== oldName
                 ? fill(E.itemGroupRenamed, { name: oldName, qty: groupQty, renamed: name })
                 : payload.qty !== undefined ? fill(E.itemCount, { name, qty: groupQty ?? current.qty }) : payload.note !== undefined ? fill(E.itemNote, { name }) : name;
@@ -444,7 +445,5 @@ export function createInventoryCommands(env) {
         'inventory.restore': (ctx, payload = {}) => restore(ctx, payload),
         // { owner }: a removed member's things go to the party's bag, plain (no feature: whatever the switch says).
         'inventory.release': (ctx, payload = {}) => release(ctx, payload),
-        // { sid, pick: [index…] }: the reader takes what they picked of a reply's loot.
-        'inventory.lootTake': Object.assign((ctx, payload = {}) => lootTake(ctx, payload, env), { feature: FEATURE.loot }),
     };
 }

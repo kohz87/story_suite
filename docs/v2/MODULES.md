@@ -359,14 +359,14 @@ These settle questions agents raised; the host changes they need are made at int
     `display: 'base'`) when there are any. The wallet holds the smallest unit (the coin worth 1). The static
     part gets one line naming the coins and their worth and saying a coin line names the coins as the story says them
     (`+ coin 4 silver 5 copper`) or the smallest unit (`+ coin 35`), which code adds up; it changes only when the coins do. Capture reads
-    `+ coin`, `+ item <coin> | qty`, and loot money with a known coin name and converts it before the reply's
+    `+ coin` and `+ item <coin> | qty` with a known coin name and converts it before the reply's
     budget and caps (rule 1); with coins, an unknown coin word, or two numbers not each named by a known coin, is
-    refused (as strict as SB #118); `+ coin 3 silver 6 copper` (also with "," or "and") adds up to 36 (SB 2.16.5). Money words read the same on every path (beta-candidate break): an item or loot named as
-    money (`+ item Silver Coins | qty: 3`, `+ item 3 silver coins`, `+ item Silvers`, `? loot 2 gold pieces`)
+    refused (as strict as SB #118); `+ coin 3 silver 6 copper` (also with "," or "and") adds up to 36 (SB 2.16.5). Money words read the same on every path (beta-candidate break): an item named as
+    money (`+ item Silver Coins | qty: 3`, `+ item 3 silver coins`, `+ item Silvers`)
     goes to the wallet in the smallest unit, as `+ coin 3 silver coins` does. The bare money words are money
     too (final break FB-3), with coins or without: **coin**, **coins**, the currency's own name and its
     plural, each with `qty` or a number in front (`+ item Coins | qty: 5`, `+ item Coin`, `+ item 5 coins`,
-    `+ item Gold Coins | qty: 4`, `- item Coins | qty: 2`, `? loot 3 coins`); "coin" or "coins" alone is the
+    `+ item Gold Coins | qty: 4`, `- item Coins | qty: 2`); "coin" or "coins" alone is the
     smallest unit, as `+ coin 5` is (`+ coin 5 coins` too), and a name with another word (`+ item Coin
     Purse`) is an item; and with coins the currency's
     own name is not a coin unless no coin is worth 1 (`+ coin 2 gold` with copper and silver is refused, "not

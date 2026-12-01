@@ -15,7 +15,7 @@ function makeChatVm() {
         choices: ['Wait'],
       },
     ],
-    head: { index: 3, actions: { fight: false, loot: [], points: null, overdue: { n: 1, names: ['the bill'] }, joins: [], offers: 0, unrecorded: false } },
+    head: { index: 3, actions: { fight: false, points: null, overdue: { n: 1, names: ['the bill'] }, joins: [], offers: 0, unrecorded: false } },
     tabs: [{ id: 'changes', on: true }, { id: 'chatter', on: true }, { id: 'here', on: false }, { id: 'choices', on: true }],
     replyMenu: {
       at: 'Goldwane 13, 9:30 am',

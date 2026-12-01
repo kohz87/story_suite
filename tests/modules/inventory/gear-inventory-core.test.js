@@ -193,12 +193,6 @@ test('carry: 10 + 2 × STR, bags add their pack capacity; over it the party is e
     assert.deepEqual(host.sdk.query('inventory.gear', { owner: 'party' }).carry, { load: 32, capacity: 30, encumbered: true, penalty: -2, sources: [{ name: 'The reader', carry: 30 }] });
     await host.send('On.', reply('The road.', ['+ coin 1']));
     assert.match(tail(host), /^Encumbered \(carrying more than they can\): the party \(32\/30\); AGI and DEX checks -2 until something is put down\.$/m);
-    // The reader's own take past the limit is refused, as with any carry module.
-    await host.send('Look.', reply('A crate.', ['? loot Feather']));
-    const sid = host.store.carrierSid(host.store.headIndex());
-    const refused = await host.sdk.command('inventory.lootTake', { sid, pick: [0] });
-    assert.deepEqual([refused.ok, refused.code], [false, 'REFUSED']);
-    assert.match(refused.message, /party cannot carry that: 32 of 30 carried/);
     await host.send('Drop.', reply('Lighter.', ['- item Stone | qty: 3']));
     assert.equal(host.sdk.query('inventory.encumbrance').encumbered, false, '29 of 30 is under the limit (30 of 30 is encumbered)');
 });

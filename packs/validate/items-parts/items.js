@@ -30,6 +30,8 @@ export function checkItem(record, path, label, add) {
     if (!Array.isArray(aliases) || aliases.some(alias => typeof alias !== 'string' || !alias.trim() || alias.length > LIMITS.name)) say('aliases', 'aliases must be a list of other names for the item.');
     const note = record.note ?? '';
     if (typeof note !== 'string' || note.length > RECORD_LIMITS.note) say('note', 'note must be text of at most 500 characters.');
+    // The short description the Bag shows (Item | Qty | Description): one line of at most 120 characters.
+    if (record.desc !== undefined && (typeof record.desc !== 'string' || record.desc.trim().length > RECORD_LIMITS.desc)) say('desc', `desc must be text of at most ${RECORD_LIMITS.desc} characters, or left out.`);
     // The carry capacity it adds while owned (worn, for equipment): PACKS.md "Carry capacity".
     if (record.carry !== undefined && !(isInt(record.carry, ITEM_CARRY.min) && record.carry <= ITEM_CARRY.max)) say('carry', `carry must be a whole number from ${ITEM_CARRY.min} to ${ITEM_CARRY.max} (the carry capacity it adds), or left out.`);
     // The gear bonus it gives while worn instead of its rarity's: 0 to 6 (`story-block.gear`).
@@ -44,6 +46,7 @@ export function checkItem(record, path, label, add) {
         slot: slot === null ? null : slot.trim(), stats: { ...stats }, effect: { ...effect },
         tags: tags.map(tag => tag.trim()), note,
         aliases: [...new Set(aliases.map(alias => oneLine(alias, LIMITS.name)))],
+        ...(record.desc?.trim() ? { desc: oneLine(record.desc, RECORD_LIMITS.desc) } : {}),
         ...(record.carry !== undefined ? { carry: record.carry } : {}),
         ...(record.bonus !== undefined ? { bonus: record.bonus } : {}),
         ...(record.soak !== undefined ? { soak: record.soak } : {}),

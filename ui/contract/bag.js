@@ -1,7 +1,6 @@
-// Defines the view-model shape for the Bag tab (items, purse, load, pace, assets, loot to pick up).
+// Defines the view-model shape for the Bag tab (items, purse, load, pace, assets).
 
 import { SHAPE_TYPES as T } from './shapes.js';
-import { LOOT_OFFER_SHAPE } from './loot.js';
 
 const ITEM = {
   stack: T.STRING,
@@ -98,6 +97,4 @@ export const BAG_SHAPE = {
   pace: { kmDay: T.NUMBER, by: T.STRING, slowed: T.BOOLEAN, why: T.STRING, alt: T.STRING },
   // `canAdd`: the mounts switch is on (Transport's + Add).
   assets: { transport: [ASSET], property: [ASSET], canAdd: { $optional: T.BOOLEAN } },
-  // Every reply's loot not taken yet (the To pick up card); left out when none is laid out.
-  loot: { $optional: [LOOT_OFFER_SHAPE] },
 };

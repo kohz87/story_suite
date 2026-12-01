@@ -130,8 +130,8 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
 * **The greeting** (first carrier) always holds a checkpoint: the initial state (§2.6). When the first
   carrier is deleted, the new first carrier gets the state the deleted ones ended with as its checkpoint and
   keeps its own changes; a record already there is never replaced. The deleted carriers are replayed whole for it, from
-  the first one's checkpoint (past any later checkpoint among them), so a reply-bound block of theirs (REPLAY.md), such as
-  a loot offer, is not carried, and neither is what needed it (a take of that loot).
+  the first one's checkpoint (past any later checkpoint among them), so a reply-bound block of theirs (REPLAY.md)
+  is not carried, and neither is what needed it.
   The checkpoint is written when Story Block hears of the chat (CHAT_CHANGED, a deleted message or a swipe, a reply), or
   by a reader's action that comes first (sdk.command / preview, turn.seed): SillyTavern shows a new chat's greeting before
   it tells of the chat, and a message added with no event (/sendas) tells nothing. A chat with no carrier, or no chat
@@ -1007,24 +1007,23 @@ Home draws a Mounts card beside Save points while there is a mount.
 {
   defs:   { [defId]: { id, name, kind: 'goods'|'material'|'consumable'|'equipment'|'quest'|'money'|'supply',
                        rarity: 'common'|'uncommon'|'rare'|'epic'|'legendary', value: 0 /* smallest unit */,
-                       stack: true, slot: null, stats: {}, effect: {}, tags: [], note: '' } },
+                       stack: true, slot: null, stats: {}, effect: {}, tags: [], note: '', desc?: '' /* short description, 1 to 120 */ } },
   stacks: { [stackId]: { id, def, qty, owner: 'ac_…' /* actor */ | 'party', equipped: null | slot,
                          note: '', from: '' /* receipt id */, cond?: 0–100 /* older chats only: where the condition starts */ } },
   wallets:{ [owner]: { coin: 0 } },                // one currency, smallest unit (MODULES §F1)
   aliases:{ [lowercase name]: defId },
   perReply?: { [sid]: { coin, vouched?, debit? } },   // scratch: a reply's story tally (older chats also hold worth, made, items, notable: ignored)
   condLog?: { [stackId]: { ['<sid>#<n>']: { d, n } } },          // scratch: gear condition events
-  loot?:   { [sid]: { sid, n, where, claim, items: { "0": { name, qty }, … } } },   // scratch: loot on offer
 }
 ```
 Commands: `inventory.grant`, `inventory.consume`, `inventory.transfer`, `inventory.drop`, `inventory.equip`,
 `inventory.unequip`, `inventory.split`, `inventory.merge`, `inventory.wear`,
-`inventory.repair`, `inventory.lootTake`, `wallet.pay`, `wallet.receive`. Capture kinds `item`
+`inventory.repair`, `wallet.pay`, `wallet.receive`. Capture kinds `item`
 (`+ / - / ~ item`), `coin` (`+ coin 30 | from: the sealer`; the op is the only sign, so an amount
 written with one, any dash or minus sign, is refused, and so is one with other than plain digits: a
-fraction, a superscript, other scripts' digits or a decimal point in front) and `loot` (`? loot A, B x2 — where`, feature `story-block.loot`). Queries
+fraction, a superscript, other scripts' digits or a decimal point in front). Queries
 `inventory.currency`, `inventory.items`, `inventory.wallet`, `inventory.find`, `inventory.equipment`,
-`inventory.encumbrance`, `inventory.loot`, `inventory.condition`. Features (MODULES §F100): `story-block.loot` and `story-block.encumbrance`, both
+`inventory.encumbrance`, `inventory.condition`. Features (MODULES §F100): `story-block.encumbrance`, both
 on by default; a host without the Features API keeps them on. Query `inventory.economy` → `{ scale, source: 'pack' | 'settings' | 'default' }` (MODULES §F104): the money scale
 that every built-in default money number is multiplied by (rounded, at least 1). The reader's `economyScale`
 setting wins (0 or blank: the pack's), then the first enabled pack's `economy.scale`, then 1. Numbers a pack
@@ -1039,9 +1038,7 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   `- item mark`), is money: it goes to or from the party's wallet like `+ coin` / `- coin`.
 * **Story limits.** There is no per-reply cap on story money, items or goods: the story decides what it pays. (Older
   versions had a reader setting, `storyCoinPerReply`; a saved value is ignored: never an error, never a cap.) Only a thing
-  that does not stack (a stack per piece) is held to 50 per line or loot offer, with a problem that says so. A Take gives at
-  most 50 of such a thing too (an offer read while the item still stacked, or saved by an older version): the rest is
-  left, and the receipt says so. A reply captured under an older cap replays as it was written (its ops hold what it gave).
+  that does not stack (a stack per piece) is held to 50 per line, with a problem that says so. A reply captured under an older cap replays as it was written (its ops hold what it gave).
   Receipts and Problems explain refusals; per-reply bookkeeping follows swipes and deletions.
 * **Story-vouched payouts.** `wallet.receive { owner, amount, note?, story: true }`, called by a module
   (`ctx.call`) while a reply is captured, is money the story alone vouched for (a quest the story closed
@@ -1087,29 +1084,19 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   there Story Block writes nothing for the line itself: the module owns it (and write through
   `inventory.wear` / `inventory.repair`).
 * **Equipment.** `inventory.equip` and `inventory.unequip` manage the party's equipment. Optional modules may provide item use and carry queries; the screen only offers actions they support.
-* **Loot to pick from** (`story-block.loot`). `? loot Rusty Key, Lantern Oil x2, Torn Map — on the cellar
-  shelf | qty: 1` lays things out without giving them (a count per thing as `Name x2`, of any length, else `qty:`, else 1; a count is never part of a name).
-  The offer is read as a `+ item` line would be (so the chips show what can be taken); things the party already carries (tolerant
-  names) are left out with a `LIMITED` note; at most 8 things per reply. It makes no definition. Money in the
-  line ("1000 gold", "Gold x500", the chat's currency) is one coin offer in that loot (`{ name, qty: 1, coin }`),
-  counted for the reply like a `+ coin` line and paid into the party's wallet on Take; never an item.
-  One offer per reply, `inventory.loot[<sid>] = { sid, n, where, claim, items: { "0": { name, qty }, … } }`
-  (a record keyed by position, not a list, so a second loot line of the reply adds keys); `loot` is scratch
-  like `perReply`, and a reply keeps the 5 newest offers. The reply's row under it shows them as chips with **Take
-  selected** (its **Loot** chip folds them; query `inventory.loot { reply: true }` → only the offer the head reply laid out,
-  `tools.reply`, taken or not, each with `taken`; `asOf` asks it of an earlier reply), and so does the Bag tab's **To pick
-  up** card (query `inventory.loot` → the offers not taken yet, newest first, `[{ sid, where, n, items }]`):
-  `inventory.lootTake { sid, pick: [index…] }` (cause `ui`, the reader's) claims `loot:<sid>`
-  (each reply's loot is taken once; a second take is `REFUSED`), skips what is carried by then, and puts the
-  rest in the party's bag as the offer held it, making the definitions then; past the carry limit it is
-  `REFUSED` and the claim stays free. An offer no longer there is `NOT_FOUND`; an empty or bad pick `INVALID`.
-  What a reply laid out goes away with it: the take is a guarded block (REPLAY.md "Loot take guards", predicate
-  `loot.take`) that applies, with its claim, only while the offering reply's offer lays out at least what was taken
-  (names matched by the inventory's tolerant lookup: "Torches" offers the "Torch" taken; none or two matches do not).
-  Deleting that reply, or editing it and Re-reading so the offer drops a taken thing or offers fewer of it (or less
-  money) than was taken, turns the take off, items, money and claim, with a `REPLAY_PREREQUISITE` Problem; the claim is
-  free again for the offer as it reads now. An unchanged Re-read, or one that still offers what was taken, keeps it.
-  A take saved by 2.6.0 or earlier has no guard and replays as it was stored.
+* **Descriptions.** An item definition may have a short description (`desc`, at most 120 characters). A pack item's `desc`
+  wins; else the first one stands, from a `| desc:` label on a `+ item` or `~ item` line or from the reader's
+  `inventory.edit { stack, desc }` (blank clears it). A later line never writes over a stored one. `inventory.items` rows
+  carry `desc` ('' when none).
+* **Lenient item lines** (rule mark `itemLenient`). A count written in the name (`Rope x3`, `3 x Rope`, `Rope (x3)`,
+  `Rope, qty: 3`) or on its own (`Rope | x3`) is read as the quantity, unless the name as written is already an item's.
+  A quantity that is not a number, or a label with no `|` before it, refuses the line with a plain reason.
+* **Not used lines** (`core/turn/not-used.js`). A change line nothing used is a row of the reply's Problems list with
+  `kind: 'notUsed'`, `line` and the plain `reason` (beside `index`, `sid`, `module`, `code`, `message`). Any capture
+  handler that used a line only in part returns `notUsed: reason` for the same row. Read one reply's list with
+  `notUsedOf(rows, index, sid)` → `[{ line, reason, moduleId }]`, in written order. A stored Re-read lists them afresh
+  (the earlier rows stay as plain Problems); one that stores nothing leaves them. Like every Problems row they are kept
+  with the chat (its last 100 rows), not rebuilt by replay, so an old reply may have none.
 * **Encumbered** (`story-block.encumbrance`). A story `+ item`, or a `~ item | qty:` raise, past the carry
   limit (`items.carry … → { ok: false }`) is kept, and its receipt says the party is encumbered
   (`data.encumbered: true`). The condition is derived from the load, never stored: `inventory.encumbrance`
@@ -1124,7 +1111,7 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   it without portion words ("a handful of", "pieces of", "a pair of", "some", "a few", a part in
   parentheses), then a word-order key (stop and portion words out, each word singular, sorted: "alloy of
   sulfur (piece)" = "Sulfur Alloy"). A key two defs share is ambiguous. Fetch quests (`inventory.find`),
-  `- item` lines and loot use the same lookup.
+  `- item` lines use the same lookup.
 Story-introduced items: `+ item Name` resolves an existing def by alias, else creates `story/<slug>` with
 defaults (`goods`, `common`, value 0), then calls the `item.define` hooks (`(def, { note, owner, scale })`,
 `scale` the money scale of `inventory.economy`) so a module can supply its own numbers. A later rename

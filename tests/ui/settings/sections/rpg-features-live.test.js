@@ -9,18 +9,18 @@ import { CORE_FEATURES } from '../../../../modules/scene/domains/core/constants-
 // the RPG on: the RPG and fights page (and these rows on it) is listed only while it is (UIFIX5)
 const features = [...CORE_FEATURES, ...INVENTORY_FEATURES].map(f => ({ ...f, on: f.id === 'story-block.rpg' || f.default !== false, moduleId: 'story-block', moduleName: 'Story Block' }));
 const build = list => selectSettings({ host: {}, schema: {}, defaults: {}, features: list });
-const KEYS = { 'rpg.pickWhatYouTake': 'story-block.loot', 'rpg.encumbered': 'story-block.encumbrance', 'rpg.gearInFights': 'story-block.gear' };
+const KEYS = { 'rpg.encumbered': 'story-block.encumbrance', 'rpg.gearInFights': 'story-block.gear' };
 
-test('Pick what you take, Encumbered and Gear in fights are rows under RPG and fights and not on the Story Block card', () => {
+test('Encumbered and Gear in fights are rows under RPG and fights and not on the Story Block card', () => {
   const vm = build(features);
   const rows = vm.sections.find(s => s.id === 'rpg').rows;
   for (const [key, id] of Object.entries(KEYS)) assert.equal(rows.find(r => r.key === key)?.type, 'sw', key);
-  assert.deepEqual(rows.filter(r => KEYS[r.key]).map(r => r.label), ['Pick what you take', 'Encumbered', 'Gear in fights']);
+  assert.deepEqual(rows.filter(r => KEYS[r.key]).map(r => r.label), ['Encumbered', 'Gear in fights']);
   const card = vm.modules.defs.find(d => d.id === 'story-block');
   for (const id of Object.values(KEYS)) assert.equal(card.subs.some(s => s.key === id), false, id);
   assert.equal(Object.keys(vm.modules.chat['story-block'].subs).some(k => Object.values(KEYS).includes(k)), false);
   const before = build(features.filter(f => !Object.values(KEYS).includes(f.id)));
-  assert.deepEqual(card.subs, before.modules.defs.find(d => d.id === 'story-block').subs, 'the card is the old card less those three');
+  assert.deepEqual(card.subs, before.modules.defs.find(d => d.id === 'story-block').subs, 'the card is the old card less those two');
 });
 
 test('the Mounts feature reads "Transport" on the card', () => {

@@ -2,7 +2,7 @@
 import { FEATURE } from '../../modules/inventory/state-parts/features.js';
 
 /** The page's switch rows: the row key → the feature the old Features page switches (the ids and stored values are unchanged). */
-export const RPG_FEATURE_ROWS = Object.freeze({ 'rpg.pickWhatYouTake': FEATURE.loot, 'rpg.encumbered': FEATURE.encumbrance, 'rpg.gearInFights': FEATURE.gear });
+export const RPG_FEATURE_ROWS = Object.freeze({ 'rpg.encumbered': FEATURE.encumbrance, 'rpg.gearInFights': FEATURE.gear });
 const ids = new Set(Object.values(RPG_FEATURE_ROWS));
 
 /** Returns the page's rows (group "Bag and gear") for the feature list `features`: one switch each, as the list says (none without the list). */

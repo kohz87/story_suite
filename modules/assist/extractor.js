@@ -3,7 +3,7 @@
 // and the grammar of the kinds the reader allows (`assistExtractorKinds`), and proposes only the lines
 // the story clearly told but its block did not write (time passing, a new place, who came or went, the
 // weather, quest progress or a turn-in, wounds, an item handed over). Code then keeps only what the value
-// wall lets through (safety.js: never coin, new items, XP, loot or heals), drops a line the block already
+// wall lets through (safety.js: never coin, new items, XP or heals), drops a line the block already
 // has (C-1's matching, capture.js sameChangeLine, and the same op, kind and name) or a place, time or weather
 // line when the block set that kind, and hands the rest to
 // the host's capture, which checks each like a story line and marks it as the extractor's. The output is

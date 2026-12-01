@@ -65,7 +65,7 @@ describe('selectReplyActions', () => {
   });
 
   it('has nothing to do when those answers are missing', () => {
-    assert.deepEqual(selectReplyActions({}), { fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false });
+    assert.deepEqual(selectReplyActions({}), { fight: false, points: null, overdue: null, joins: [], offers: 0, unrecorded: false });
   });
 });
 

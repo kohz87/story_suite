@@ -136,4 +136,7 @@ export const RULE_LINES = Object.freeze({
     // `! time +453d 6:15 am` (a stretch, then a bare clock time or part of the day) is read as `! time +453d` then `~ time 6:15 am` (Story Director tracker/time-parts/stretch-clock.js).
     // A reply with no mark reads the whole as a clock time, as before. Any time line counts, as for `clockFace`, so an old reply with one never gains it on Continue or Re-read.
     timeJoin: line => line?.kind === 'time',
+    // A slightly wrong item line is understood: a count written in the name or on its own becomes the quantity, and a label with no | before it is
+    // refused (modules/inventory/lenient-item.js). A reply with no mark keeps the name as written. Any item line counts, so an old reply with one never gains it on Re-read.
+    itemLenient: line => line?.kind === 'item',
 });

@@ -1,7 +1,7 @@
 // The not-used receipt: a Problems row with kind 'notUsed', its plain message, and the per-reply list read back from the same rows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NOT_USED_KIND, notUsedRow, isNotUsed, notUsedOf } from '../../../modules/inventory/not-used.js';
+import { asNotUsed, notUsedRow, notUsedOf, rereadReceipts } from '../../core/turn/not-used.js';
 
 test('notUsedRow builds a Problems row for the reply with its plain reason', () => {
     const row = notUsedRow('inventory', 3, '+ item Rope | qty: a few', 'the quantity "a few" is not a number.');
@@ -14,7 +14,6 @@ test('notUsedRow builds a Problems row for the reply with its plain reason', () 
         reason: 'the quantity "a few" is not a number',
         message: '"+ item Rope | qty: a few" was not used: the quantity "a few" is not a number.',
     });
-    assert.equal(NOT_USED_KIND, 'notUsed');
 });
 
 test('a long line is cut to 300 characters and an empty reason is told plainly', () => {
@@ -24,10 +23,9 @@ test('a long line is cut to 300 characters and an empty reason is told plainly',
     assert.equal(notUsedRow('scene', 1, null, 'x').line, '');
 });
 
-test('isNotUsed tells the receipt from other Problems rows', () => {
-    assert.equal(isNotUsed(notUsedRow('inventory', 0, 'a', 'b')), true);
-    assert.equal(isNotUsed({ module: 'inventory', code: 'FAILED', index: 0 }), false);
-    assert.equal(isNotUsed(null), false);
+test('asNotUsed marks a row that words its own message, and leaves its code and message as they were', () => {
+    const row = { module: 'time', code: 'FAILED', index: 0, line: '! time soon', message: '"! time soon" was not used: the time is not read.' };
+    assert.deepEqual(asNotUsed(row, 'the time is not read.'), { ...row, kind: 'notUsed', reason: 'the time is not read' });
 });
 
 test('notUsedOf lists one reply\'s not-used lines in the order written, leaving other replies and other rows out', () => {
@@ -43,4 +41,24 @@ test('notUsedOf lists one reply\'s not-used lines in the order written, leaving 
     ]);
     assert.deepEqual(notUsedOf(rows, 9), []);
     assert.deepEqual(notUsedOf(null, 0), []);
+});
+
+test('rows of another swipe are left out, and a stored Re-read retires the earlier receipts while the rows stay', () => {
+    const rows = [{ ...notUsedRow('inventory', 1, 'a', 'b'), sid: 'sw_one' }, { ...notUsedRow('inventory', 1, 'c', 'd'), sid: 'sw_two' }];
+    assert.deepEqual(notUsedOf(rows, 1, 'sw_two').map(row => row.line), ['c']);
+    const settle = rereadReceipts(rows, 1, 'sw_two');
+    rows.push({ ...notUsedRow('inventory', 1, 'again', 'd'), sid: 'sw_two' });
+    assert.equal(settle(true), true);
+    assert.equal(settle(false), false, 'told once');
+    assert.deepEqual([notUsedOf(rows, 1, 'sw_two').map(row => row.line), notUsedOf(rows, 1, 'sw_one').map(row => row.line), rows.length], [['again'], ['a'], 3]);
+});
+
+test('a Re-read that stored nothing keeps the earlier receipts; the record ID finds a row whose stored number is stale', () => {
+    const rows = [{ ...notUsedRow('inventory', 4, 'old', 'b'), sid: 'sw_one' }];
+    // (an earlier message was deleted: the reply is now at 3, the stored row still says 4)
+    assert.deepEqual(notUsedOf(rows, 3, 'sw_one').map(row => row.line), ['old']);
+    const settle = rereadReceipts(rows, 3, 'sw_one');
+    rows.push({ ...notUsedRow('inventory', 3, 'new', 'b'), sid: 'sw_one' });
+    settle(false);
+    assert.deepEqual(notUsedOf(rows, 3, 'sw_one').map(row => row.line), ['old']);
 });

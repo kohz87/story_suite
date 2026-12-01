@@ -35,7 +35,7 @@ export function coinValue(text, currency = DEFAULT_CURRENCY) {
 
 /**
  * True when `text` names money: the currency's name or plural, or a coin's, read as coinValue reads it
- * ("Silver Coins", "Silvers", "pieces of gold"), so an item line, a loot line and a coin line agree on
+ * ("Silver Coins", "Silvers", "pieces of gold"), so an item line and a coin line agree on
  * what is money (B-a1-7): "+ item Marks" is money.
  */
 export function isCurrencyName(text, currency = DEFAULT_CURRENCY) {

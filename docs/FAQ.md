@@ -68,7 +68,7 @@ Create the lorebook in [Settings → Packs and trackers](settings:packs) makes a
 
 ## Where did the Now tab go?
 
-It is gone. The suite opens on Party. What needs you (a fight, loot, points to spend, overdue items, someone asking to join) is a red count on the Journal tab, with the list at the top of the Journal, and on the newest reply's card. Each reply has its own card with its time, place, weather and what it changed; its tabs can be ordered or hidden in [Settings → Chat extras](settings:extras).
+It is gone. The suite opens on Party. What needs you (a fight, points to spend, overdue items, someone asking to join) is a red count on the Journal tab, with the list at the top of the Journal, and on the newest reply's card. Each reply has its own card with its time, place, weather and what it changed; its tabs can be ordered or hidden in [Settings → Chat extras](settings:extras).
 
 ## I clicked a choice and my words were still there
 

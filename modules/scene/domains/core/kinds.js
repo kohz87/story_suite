@@ -3,7 +3,6 @@
 
 import { CORE_FEATURE } from '../../../../core/features.js';
 import { EXTRA_KINDS } from '../../extras.js';
-import { FEATURE } from '../../../inventory/index.js';
 import { WEATHER_CHARS, YOU_CHARS, YOU_SHORT_CHARS } from '../../index.js';
 import { YOU_BODY_CHARS } from '../../constants.js';
 
@@ -30,8 +29,6 @@ export const CORE_KINDS = Object.freeze({
     you: Object.freeze({ grammar: youGrammar(''), feature: CORE_FEATURE.you }),
     // The party's mounts (src/v2/domains/mounts.js): their grammar line only while `story-block.mounts` is on.
     mount: Object.freeze({ grammar: '+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)', feature: CORE_FEATURE.mounts }),
-    // MODULES §F100: off, the kind and its grammar line are left out (a host without Features keeps it).
-    loot: Object.freeze({ grammar: '? loot Thing, Other Thing x2 — where it lies (things the party could pick up; the reader chooses what to take)', feature: FEATURE.loot }),
     // MODULES §F115: display kinds, read for the reader alone (src/v2/extras.js); each under its feature.
     ...EXTRA_KINDS,
 });

@@ -2,7 +2,7 @@
 // code tabs in the MODULES.md A part shape. Pure apart from the tab renderers.
 
 import {
-    FEATURE, createInventoryCommands, createInventoryQueries, captureCoin, captureItem, captureLoot, encumbranceTail,
+    FEATURE, createInventoryCommands, createInventoryQueries, captureCoin, captureItem, encumbranceTail,
     featureOn, gearOn, initialInventory, inventoryTail, storyDaysPassed, validateInventory,
 } from '../../../inventory/index.js';
 import { capturePlace, capturePresent, captureWeather, captureYou, initialScene, sceneCommands, sceneQueries, sceneTail, validateScene } from '../../index.js';
@@ -12,6 +12,7 @@ import { moneyLine, resolveCurrency } from '../../../inventory/money.js';
 import { renderInventoryTab } from './inventory-tab.js';
 import { renderSceneTab } from './scene-tab.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
+import { DESC_TEACH } from '../../../inventory/desc-teach.js';
 import { rpgLib } from '../../../rpg/rpg-lazy.js';
 import { CORE_BUDGET, CORE_SETTINGS, CORE_STATIC, GEAR_ITEM_GRAMMAR } from './constants.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
@@ -80,7 +81,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             // a mount row added after the reply that first wrote the field was deleted still finds its place (mounts.js).
             scene: { initial: initialScene, validate: slice => validateScene(slice), scratch: ['weather', 'you', 'mounts'] },
             // Coin and stack sizes are counts: a replay after a deleted reply adds each change to them.
-            inventory: { initial: initialInventory, validate: slice => validateInventory(slice), counters: ['wallets/*/coin', 'stacks/*/qty'], scratch: ['perReply', 'storyClicks', 'loot', 'condLog'] },
+            inventory: { initial: initialInventory, validate: slice => validateInventory(slice), counters: ['wallets/*/coin', 'stacks/*/qty'], scratch: ['perReply', 'storyClicks', 'condLog'] },
         },
         commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...mountsCommands },
         // The greeting's start line names the place the story starts at (start-place.js).
@@ -88,14 +89,13 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         // The party's riders for `mounts.pace`: the RPG's characters who have not left, else the one reader.
         queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: state => (rpgOn() ? Math.max(1, (rpgLib()?.partyOf(state) ?? []).filter(person => !person.left).length) : 1) }) },
         kinds: {
-            item: kind(() => CORE_KINDS.item.grammar + (env.gearOn() ? GEAR_ITEM_GRAMMAR : '') + SUPPLY_GRAMMAR, (ctx, line) => captureItem(ctx, line, env)),
+            item: kind(() => `${CORE_KINDS.item.grammar}${env.gearOn() ? GEAR_ITEM_GRAMMAR : ''}${SUPPLY_GRAMMAR} ${DESC_TEACH}`, (ctx, line) => captureItem(ctx, line, env)),
             coin: kind(CORE_KINDS.coin.grammar, (ctx, line) => captureCoin(ctx, line, env)),
             place: kind(CORE_KINDS.place.grammar, (ctx, line) => capturePlace(ctx, line)),
             present: kind(CORE_KINDS.present.grammar, (ctx, line) => capturePresent(ctx, line)),
             weather: { ...kind(CORE_KINDS.weather.grammar, (ctx, line) => captureWeather(ctx, line)), feature: CORE_FEATURE.weather },
             you: { ...kind(hint => youGrammar(env.youRank()?.label ?? '', env.gearOn(), hint?.view?.rule?.('youBody') ?? true), (ctx, line) => captureYou(ctx, line)), feature: CORE_FEATURE.you },
             mount: { ...kind(CORE_KINDS.mount.grammar, (ctx, line) => captureMount(ctx, line)), feature: MOUNTS_FEATURE },
-            loot: { ...kind(CORE_KINDS.loot.grammar, (ctx, line) => captureLoot(ctx, line, env)), feature: FEATURE.loot },
         },
         context: {
             // The money line (money.js moneyLine) always names the chat's currency (and its coins): it changes with the currency setting only.

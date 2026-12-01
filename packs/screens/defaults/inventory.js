@@ -1,4 +1,4 @@
-// Inventory shows the wallet, items, loot and bag actions.
+// Inventory shows the wallet, items and bag actions.
 
 import { KIND_ORDER, RARITIES } from '../../../modules/inventory/index.js';
 import { STRINGS, html, jsonText } from '../../../core/strings.js';
@@ -206,18 +206,6 @@ ${RARITIES.map(rarity => `          <option value="${rarity}">${html(S.rarities[
       </span>
     </div>
   </header>${CARRY}
-  <section class="loot" data-if="len(q.loot) > 0">
-    <h4 class="ss-section-label"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i> ${html(S.lootTitle)}</h4>
-    <div class="offer" data-each="q.loot as o">
-      <p class="loot-head"><b>${html(S.lootWhere)}</b><span class="where" data-if="o.where"> — {{ o.where }}</span></p>
-      <div class="chips">
-        <label class="chip pick" data-each="o.items as it, i"><input type="checkbox" data-draft="loot[o.sid]" value="{{ i }}"> <span>{{ it.name }}</span><span class="n" data-if="it.qty != 1"> ×{{ it.qty }}</span></label>
-      </div>
-      <p class="hint muted">${html(S.lootPick)}</p>
-      <button class="ss-button ss-button-primary take" data-command="inventory.lootTake" data-payload='{"sid":"{{ o.sid }}","pick":{{ draft.loot[o.sid] }}}'
-              title="${html(S.lootTakeTitle)}"><i class="fa-solid fa-hand" aria-hidden="true"></i> ${html(S.lootTake)}</button>
-    </div>
-  </section>
   <p class="empty muted" data-if="len(q.items) == 0">${html(S.empty)}</p>
 
   <ss-widget name="${INVENTORY_GRID_WIDGET}" data-if="draft.view == 'grid' && len(q.items) > 0" data-props='${GRID_PROPS}'></ss-widget>
@@ -325,16 +313,6 @@ ${GRID_CSS}
 /* The danger tone is the confirm's text and ring, never a filled background (the Drop action itself is a plain button). The text is the
    theme's error text (4.5:1 on the glass); --sb-bad is a fixed #d9534f (3.3 to 4.0:1), so it stays the ring only. */
 .fold .ss-button-danger { background: transparent; color: var(--ss-bad-text, var(--sb-bad)); border-color: var(--sb-bad); }
-.loot { display: grid; gap: 6px; }
-.loot .offer { display: grid; gap: 4px; padding: 6px 8px; border-radius: 6px; background: var(--sb-raised); }
-.loot .loot-head, .loot .hint { margin: 0; }
-.loot .hint { font-size: 0.85em; }
-.loot .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.loot .pick { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; padding: 1px 8px; border-radius: 999px;
-              border: 1px solid var(--sb-border); background: var(--sb-surface); }
-.loot .pick:has(input:checked) { border-color: var(--sb-accent); color: var(--sb-accent); }
-.loot .pick input { width: 1em; height: 1em; min-width: 0; margin: 0; accent-color: var(--sb-accent); }
-.loot .take { justify-self: start; }
 .cond { font-size: 0.8em; font-variant-numeric: tabular-nums; }
 @container (max-width: 480px) { .filter { width: 100%; } }
 /* Every action is a 44px target (Equip on…, Use on…, Unequip, Drop, and the fold rows' buttons). */
@@ -427,8 +405,6 @@ export const inventoryScreen = Object.freeze({
         currency: Object.freeze({ query: 'inventory.currency' }),
         // Who wears what, who may put each piece on, where Give may hand it (MODULES §F99).
         gear: Object.freeze({ query: 'inventory.equipment' }),
-        // The loot laid out and not yet taken, so it can be taken with the cards off too.
-        loot: Object.freeze({ query: 'inventory.loot' }),
         // Gear in fights (Settings -> RPG): the Carry card, each row's bonus and condition, who can wear. Null while it is off.
         gx: Object.freeze({ query: 'gear.view' }),
     }),

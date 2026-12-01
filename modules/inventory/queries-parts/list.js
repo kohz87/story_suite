@@ -3,6 +3,7 @@
 import { valueByCond, handDef, statsFor } from '../gear.js';
 import { KIND_ORDER, condOf, COND_MAX, packCarry } from '../state.js';
 import { defCarry } from './carry.js';
+import { rowDesc } from '../desc.js';
 
 // One collator for the list's name order (what `a.localeCompare(b, 'en', { numeric: true })` gives, without building one per comparison).
 const byName = new Intl.Collator('en', { numeric: true });
@@ -22,6 +23,7 @@ export function listItems(inventory, owner = null, carry = null, gear = false, n
                 stack: stack.id, def: def.id, name: def.name, kind: def.kind, rarity: def.rarity,
                 // With gear on a price is the value by condition (gear.js valueByCond); `baseValue` is the def's own.
                 value: gear ? valueByCond(def.value, condOf(stack, inventory)) : def.value, ...(gear ? { baseValue: def.value } : {}),
+                desc: rowDesc(def),
                 slot: def.slot, qty: stack.qty, owner: stack.owner, equipped: stack.equipped, ...(gear && stack.equipped !== null ? { equippedBy: stack.owner } : {}), note: stack.note, from: stack.from,
                 ...(condOf(stack, inventory) < COND_MAX ? { cond: condOf(stack, inventory) } : {}),
                 ...(stack.key === true ? { key: true } : {}),

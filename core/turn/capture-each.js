@@ -14,6 +14,7 @@ import { earlierReceipts, moneyWarning, openRewards } from './money-guard.js';
 import { currencyOf } from '../../modules/inventory/money-parts/coins.js';
 import { lineMark, occurrenceFor } from './capture-seeds.js';
 import { splitLines } from './capture-split.js';
+import { asNotUsed, notUsedRow } from './not-used.js';
 
 // The Assist safety net's marks on its receipts and Problems (MODULES §F123).
 export const NOW = 'now';
@@ -99,8 +100,8 @@ export function createCaptureEach(s, deps) {
             if (!entry) {
                 // (a kind the reply's marks leave out is declared, but unknown to this reply: never held)
                 const held = registry.capture(line.kind) ? null : registry.captureOwner?.(line.kind); // declared but held back (dormant, restore): not an unknown kind
-                found.push(problem(held ? { module: held, index, line: line.raw, code: 'MODULE_HELD', message: `"${line.raw}" was not used: ${held} is held back right now (dormant, or a restore is in progress).` }
-                    : { index, line: line.raw, code: 'UNKNOWN_KIND', message: `No module keeps "${line.kind}", so "${line.raw}" was not used.` }));
+                found.push(problem(held ? asNotUsed({ module: held, index, line: line.raw, code: 'MODULE_HELD', message: `"${line.raw}" was not used: ${held} is held back right now (dormant, or a restore is in progress).` }, `${held} is held back right now (dormant, or a restore is in progress)`)
+                    : asNotUsed({ index, line: line.raw, code: 'UNKNOWN_KIND', message: `No module keeps "${line.kind}", so "${line.raw}" was not used.` }, `no module keeps "${line.kind}"`)));
                 continue;
             }
             const mark = lineMark(line.raw);
@@ -112,7 +113,7 @@ export function createCaptureEach(s, deps) {
             // A kind whose feature the reader turned off (MODULES §F100): not an error, just not used.
             if (entry.off && !again) {
                 const label = registry.feature?.(entry.feature)?.label ?? entry.feature;
-                found.push(problem({ module: entry.moduleId, index, line: line.raw, code: 'FEATURE_OFF', quiet: true, message: `"${line.raw}" was not used: ${label} is turned off (feature off).` }));
+                found.push(problem(asNotUsed({ module: entry.moduleId, index, line: line.raw, code: 'FEATURE_OFF', quiet: true, message: `"${line.raw}" was not used: ${label} is turned off (feature off).` }, `${label} is turned off`)));
                 // B-a1-5: a display line told as not used stays unshown when the feature is turned on
                 // later; a Re-read reads it again.
                 if (entry.display) off.add(line.kind);
@@ -123,7 +124,7 @@ export function createCaptureEach(s, deps) {
             // the same rule (readDisplayLine), so only what the rule refuses is told here.
             if (entry.display) {
                 const read = readDisplayLine(entry, line, shown);
-                if (!read.ok) found.push(problem({ module: entry.moduleId, index, line: line.raw, code: read.code, message: `"${line.raw}" was not used: ${read.message}.` }));
+                if (!read.ok) found.push(problem(asNotUsed({ module: entry.moduleId, index, line: line.raw, code: read.code, message: `"${line.raw}" was not used: ${read.message}.` }, read.message)));
                 continue;
             }
             let result;
@@ -153,7 +154,7 @@ export function createCaptureEach(s, deps) {
             if (!result?.ok) {
                 // A line refused because a feature the reader turned off answered it (another module's
                 // command it called, MODULES §F100): listed quietly, like a line of a kind that is off.
-                found.push(problem({ module: entry.moduleId, index, line: line.raw, code: result?.code ?? 'FAILED', message: result?.code === 'RECOVERY_REFUSED' ? result.message : `"${line.raw}" was not used: ${result?.message ?? 'unknown error'}`, ...(result?.code === 'FEATURE_OFF' ? { quiet: true } : {}) }));
+                found.push(problem(asNotUsed({ module: entry.moduleId, index, line: line.raw, code: result?.code ?? 'FAILED', message: result?.code === 'RECOVERY_REFUSED' ? result.message : `"${line.raw}" was not used: ${result?.message ?? 'unknown error'}`, ...(result?.code === 'FEATURE_OFF' ? { quiet: true } : {}) }, result?.message ?? 'unknown error')));
                 continue;
             }
             state = result.state ?? (base ? state : store.head());
@@ -163,6 +164,8 @@ export function createCaptureEach(s, deps) {
             receipts.push(result.receipt);
             // Used, but not all of it (a clamp): the owner says why, and that goes to the Problems list.
             if (typeof result.problem === 'string' && result.problem) found.push(problem({ module: entry.moduleId, index, line: line.raw, code: 'LIMITED', message: result.problem }));
+            // Used only in part (a handler's `notUsed`, the reason for what was left aside): listed with the reply's not-used lines.
+            if (typeof result.notUsed === 'string' && result.notUsed) found.push(problem(notUsedRow(entry.moduleId, index, line.raw, result.notUsed)));
             if (!base) events?.emit('committed', { receipt: result.receipt });
         }
         // What the safety net's lines met is marked as its in the Problems list.

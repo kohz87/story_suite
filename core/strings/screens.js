@@ -52,11 +52,6 @@ export const SCREEN_STRINGS = {
         useOnTitle: 'Choose who uses {name}',
         useOnWho: 'Use {name} on them',
         condTitle: 'Condition',
-        lootTitle: 'To pick up',
-        lootWhere: 'Loot',
-        lootPick: 'Tick what to take, then Take selected.',
-        lootTake: 'Take selected',
-        lootTakeTitle: 'Put the things you ticked in the party\'s bag',
         // Gear in fights is on (Settings -> RPG): the Carry card, the sections' order, the rows' chips and the item Edit's two choices.
         gear: {
             carry: 'Carry', carries: 'carries', someoneLeft: 'Someone who left', someoneHolding: 'A party member', withParty: '(with the party)', heavy: 'Heavy load', over: 'Encumbered: AGI and DEX \u2212{n}', carryLabel: 'Carried',

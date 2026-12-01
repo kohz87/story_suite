@@ -111,32 +111,14 @@ test('the action line: each thing to do runs its command; nothing to do, no line
   installFakeDom();
   const seen = [];
   const on = { onFight: () => seen.push('fight'), onPoints: () => seen.push('points'), onOverdue: () => seen.push('overdue'), onJoin: name => seen.push(`join ${name}`), onOffers: () => seen.push('offers'), onReread: () => seen.push('reread') };
-  const all = { fight: true, loot: [], points: { n: 2, who: ['Astra'] }, overdue: { n: 1, names: ['the rent'] }, joins: ['Mara'], offers: 1, unrecorded: true };
+  const all = { fight: true, points: { n: 2, who: ['Astra'] }, overdue: { n: 1, names: ['the rent'] }, joins: ['Mara'], offers: 1, unrecorded: true };
   const line = replyBoxActions(all, on);
   assert.deepEqual(line.querySelectorAll('button').map(b => b.textContent), ['⚔ Fight open›', '2 points to spend›', '1 overdue›', 'Mara asks to join›', '1 pack offer›', '!No changes recorded — Re-read']);
   line.querySelectorAll('button').forEach(b => b.click());
   assert.deepEqual(seen, ['fight', 'points', 'overdue', 'join Mara', 'offers', 'reread']);
-  assert.equal(replyBoxActions({ fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false }, on), null);
+  assert.equal(replyBoxActions({ fight: false, points: null, overdue: null, joins: [], offers: 0, unrecorded: false }, on), null);
   assert.equal(replyBoxActions(null, on), null);
   assert.match(replyBoxActions({ unrecorded: true }, {}).textContent, /^!No changes recorded$/u, 'no Re-read here: the badge only');
-});
-
-test('the action line\'s Pick up names the loot and folds its picker; Take sends the ticked ones', async () => {
-  installFakeDom();
-  const sent = [];
-  const loot = [{ sid: 'rc-loot-1', where: 'in the sacks', taken: false, items: [{ at: 0, label: 'rat tails ×12' }, { at: 1, label: 'torn grain sack' }] }];
-  const line = replyBoxActions({ loot }, { onLootTake: (sid, pick) => { sent.push([sid, pick]); return { ok: true }; } });
-  const pick = line.querySelector('[data-loot]');
-  assert.equal(pick.textContent, 'Pick up: rat tails ×12, torn grain sack›');
-  assert.ok(line.querySelector('.sslootp').hasAttribute('hidden'));
-  pick.click();
-  assert.equal(line.querySelector('.sslootp').hasAttribute('hidden'), false);
-  assert.equal(pick.getAttribute('aria-expanded'), 'true');
-  line.querySelectorAll('.lpchip')[0].click();
-  line.querySelector('.lptake').click();
-  await new Promise(resolve => setTimeout(resolve, 0));
-  assert.deepEqual(sent, [['rc-loot-1', [0]]]);
-  assert.equal(replyBoxActions({ loot: [{ ...loot[0], taken: true }] }, {}), null, 'taken: nothing to pick up');
 });
 
 test('a Here card: the ring and the portrait (a bad file name shows the initial); a tap opens the page', async () => {

@@ -198,7 +198,7 @@ test('Story Block\'s own presets: lean turns the extras off, full turns Choices,
     assert.deepEqual(table, {
         [CORE_FEATURE.hud]: OUT, [CORE_FEATURE.cards]: OUT, [CORE_FEATURE.extractor]: OUT, [CORE_FEATURE.inspector]: OUT, [CORE_FEATURE.savepoints]: OUT, [CORE_FEATURE.leanRpg]: OUT,
         'story-block.encumbrance': OUT, 'story-block.gear': OUT,
-        [CORE_FEATURE.weather]: [false, true, true], [CORE_FEATURE.you]: [false, true, true], [CORE_FEATURE.mounts]: [false, true, true], 'story-block.loot': [false, true, true],
+        [CORE_FEATURE.weather]: [false, true, true], [CORE_FEATURE.you]: [false, true, true], [CORE_FEATURE.mounts]: [false, true, true],
         [CORE_FEATURE.choices]: [false, false, true], [CORE_FEATURE.chatter]: [false, false, true], [CORE_FEATURE.preroll]: [false, false, true],
     });
     assert.equal(selectedPreset(host.features.list()), 'standard', 'a fresh reader is on Standard (the pre-roll needs a module that keeps checks and is skipped)');
@@ -215,11 +215,11 @@ test('Story Block\'s own presets through the real store: Lean, Full, Standard an
 
     host.features.applyPreset('lean');
     assert.equal(selectedPreset(host.features.list()), 'lean');
-    for (const id of [CORE_FEATURE.weather, CORE_FEATURE.you, CORE_FEATURE.mounts, 'story-block.loot', CORE_FEATURE.choices, CORE_FEATURE.chatter]) assert.equal(host.sdk.feature(id), false, id);
+    for (const id of [CORE_FEATURE.weather, CORE_FEATURE.you, CORE_FEATURE.mounts, CORE_FEATURE.choices, CORE_FEATURE.chatter]) assert.equal(host.sdk.feature(id), false, id);
     assert.deepEqual(outside(), outsideBefore);
     host.features.applyPreset('full');
     assert.equal(selectedPreset(host.features.list()), 'full');
-    for (const id of [CORE_FEATURE.weather, CORE_FEATURE.you, CORE_FEATURE.mounts, 'story-block.loot', CORE_FEATURE.choices, CORE_FEATURE.chatter]) assert.equal(host.sdk.feature(id), true, id);
+    for (const id of [CORE_FEATURE.weather, CORE_FEATURE.you, CORE_FEATURE.mounts, CORE_FEATURE.choices, CORE_FEATURE.chatter]) assert.equal(host.sdk.feature(id), true, id);
     assert.equal(host.sdk.feature(CORE_FEATURE.preroll), false, 'unavailable without a module that keeps checks: left as it is');
     assert.deepEqual(outside(), outsideBefore);
     host.features.applyPreset('standard');

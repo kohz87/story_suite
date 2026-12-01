@@ -2,7 +2,7 @@
 // modules and the optional Lean RPG, then adds the host's guards, capture dispatcher and queries.
 
 import { createAssistPart } from '../../../assist/index.js';
-import { INVENTORY_FEATURES, INVENTORY_EDIT_GUARD, LOOT_KINDS, inventoryEditGuard, lootTakeGuard } from '../../../inventory/index.js';
+import { INVENTORY_FEATURES, INVENTORY_EDIT_GUARD, inventoryEditGuard } from '../../../inventory/index.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
 import { chatterCap, chatterGrammar, headChatter, replyChatter, replyChoices, sceneChatter } from '../../extras.js';
 import { createEvidenceQuery } from '../../../../core/evidence.js';
@@ -62,7 +62,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
     const interactionGuard = interactionGuardFor(interaction);
     const interactionCommands = createInteractionCommands({ kindOf: interaction });
     // One host-owned hook for the host's guarded blocks, by predicate: data modules (`dm.*`), the RPG's fight XP, practice and
-    // story checks, a loot offer or take (`loot.offer`, `loot.take`, inventory.js), else the timeline's.
+    // story checks, the reader's Bag edits, else the timeline's.
     merged.hooks.replayGuard = Object.assign((view, info) => {
         const kind = String(info?.guard?.predicate?.kind ?? '');
         if (kind === 'interaction') return interactionGuard(view, info);
@@ -74,7 +74,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
             return guard.owner === 'story-block' && guard.version === 2 && guard.rulesHash === null && guard.inputHash === stateHash(view.state)
                 ? { ok: true } : { ok: false, reason: 'the story before this event decision changed' };
         }
-        return LOOT_KINDS.includes(kind) ? lootTakeGuard(view, info) : timelineGuard(view, info);
+        return timelineGuard(view, info);
     }, { hostOwned: true });
     return {
         id: CORE_MODULE_ID,

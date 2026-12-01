@@ -1,6 +1,7 @@
 // A chat with no usable start line, and a chat an earlier build saved, come out as the build before the start line (646fa9262) made them: requests, extension
 // prompts, state, message texts, records and Problems (the names of rule marks added since and the state hashes aside). The fixture was recorded by running
-// identity.helpers.js on that build.
+// identity.helpers.js on that build. The prompt, request and record hashes were made again when the `? loot` line went and the item line gained its
+// `| desc:` sentence (checked: with the old text put back, every hash matched).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

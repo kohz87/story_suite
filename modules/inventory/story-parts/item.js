@@ -1,7 +1,7 @@
 // Captures the story's `+ item` / `- item` / `~ item` lines: gains, losses, renames, notes, counts, wear and repair.
 
 import { labelOf } from '../../scene/domains/common.js';
-import { cleanName, trimText, aliasKey } from '../../scene/names.js';
+import { cleanName, trimText, aliasKey, resolveDef } from '../../scene/names.js';
 import { isCurrencyName, countedMoney } from '../money.js';
 import { GEAR, gearStatKey, slotWordOf, placeOf } from '../gear.js';
 import { featureOn, FEATURE, MAX_NOTE, gearOn, MAX_NAME } from '../state.js';
@@ -14,6 +14,8 @@ import { carryFits, lineQty, storyItems } from '../lines.js';
 import { usedByLine, useInStory } from './used.js';
 import { itemAsCoin } from './coin.js';
 import { marked } from './shared-marked.js';
+import { lenientItemLine } from '../lenient-item.js';
+import { descFor } from '../desc.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -26,6 +28,14 @@ function storyCarry(ctx, def, qty, owner) {
     if (!fits || fits.ok) return false;
     if (!featureOn(ctx, FEATURE.encumbrance)) ctx.fail('REFUSED', fits.message);
     return true;
+}
+
+// Gives `def` the description it keeps (desc.js descFor: its own, else the line's `| desc:`); true when that is new.
+function describe(def, line) {
+    const had = def.desc ?? null;
+    const desc = descFor(def, { line });
+    if (desc !== null) def.desc = desc;
+    return desc !== had;
 }
 
 const ENCUMBERED_NOTE = ' The party now carries more than it can and is encumbered until something is put down.';
@@ -70,11 +80,17 @@ function equipFromLine(inv, def, stackIds, word) {
 /** `+ item Name | qty | note`, `- item Name | qty`, `~ item Name | note | qty | name` (a rename). */
 export function captureItem(ctx, line, env) {
     const inv = ctx.draft('inventory');
+    // A slightly wrong line is read plainly first (`itemLenient`), unless its name as written is an item's already.
+    if (marked(ctx, 'itemLenient') && resolveDef(inv, cleanName(line?.name)).status === 'none') {
+        const read = lenientItemLine(line);
+        if (!read.ok) ctx.fail('INVALID', `The item line was not understood: ${read.reason}.`);
+        line = read.line;
+    }
     const name = cleanName(line?.name);
     if (!name) ctx.fail('INVALID', 'An item line needs the item\'s name.');
     const text = String(line.text ?? '').trim();
     // An "item" named as money (the currency, a coin, "Silver Coins", "3 silver coins") goes to the
-    // wallet, as the coin and loot lines read the same words (B-a1-7).
+    // wallet, as the coin lines read the same words (B-a1-7).
     const currency = currencyIn(ctx);
     if (isCurrencyName(name, currency) || countedMoney(name, currency)) return itemAsCoin(ctx, line, env, currency);
     if (line.op === '+') {
@@ -82,6 +98,7 @@ export function captureItem(ctx, line, env) {
         if (qty < 1) ctx.fail('INVALID', 'A gained item needs a quantity of at least 1.');
         const note = trimText(labelOf(line, 'note') ?? text, MAX_NOTE);
         const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak'), stats: statWords(line, marked(ctx, 'gearOrder')), ordered: marked(ctx, 'gearOrder'), finesse: marked(ctx, 'gearFinesse') } });
+        describe(def, line);
         const held = storyItems(def, qty);
         // Asked before the stacks change: `add` is weight on top of what is carried now.
         const heavy = storyCarry(ctx, def, held.qty, 'party');
@@ -117,6 +134,8 @@ export function captureItem(ctx, line, env) {
     if (line.op === '~') {
         const def = knownDef(ctx, inv, name);
         const changes = [];
+        // (the first description stands: a later line never writes over it)
+        if (describe(def, line)) changes.push(`${def.name} is described`);
         const worn = labelOf(line, 'wear');
         if (worn !== null) changes.push(storyWear(ctx, inv, def, worn, trimText(text, MAX_NOTE)).replace(/\.$/, ''));
         // With gear on, the story's repair word mends a piece (one condition word up) or restores it (back to Good).

@@ -1482,14 +1482,6 @@ packages/story-block/src/v2/domains/inventory/lines-parts/carry.js
 packages/story-block/src/v2/domains/inventory/lines-parts/quantity.js
 packages/story-block/src/v2/domains/inventory/lines-parts/tally.js
 packages/story-block/src/v2/domains/inventory/lines.js
-packages/story-block/src/v2/domains/inventory/loot-parts/capture.js
-packages/story-block/src/v2/domains/inventory/loot-parts/guard-names.js
-packages/story-block/src/v2/domains/inventory/loot-parts/guard.js
-packages/story-block/src/v2/domains/inventory/loot-parts/limits.js
-packages/story-block/src/v2/domains/inventory/loot-parts/offer-shape.js
-packages/story-block/src/v2/domains/inventory/loot-parts/shared-owned.js
-packages/story-block/src/v2/domains/inventory/loot-parts/take.js
-packages/story-block/src/v2/domains/inventory/loot.js
 packages/story-block/src/v2/domains/inventory/prompt-parts/packing.js
 packages/story-block/src/v2/domains/inventory/prompt-parts/phrases.js
 packages/story-block/src/v2/domains/inventory/prompt-parts/tail.js
@@ -2541,7 +2533,6 @@ packages/story-block/tests/v2/break/r2-b3-rebase-take-to-zero.test.js
 packages/story-block/tests/v2/break/reconcile-renumber-problems.test.js
 packages/story-block/tests/v2/break/replay-new-key.test.js
 packages/story-block/tests/v2/break/rx-capture-extractor-reasoning.test.js
-packages/story-block/tests/v2/break/rx-capture-loot-names.test.js
 packages/story-block/tests/v2/break/rx-timeline-cond-delete.test.js
 packages/story-block/tests/v2/break/rx-ui-meter-huge.test.js
 packages/story-block/tests/v2/capture.test.js
@@ -2600,8 +2591,6 @@ packages/story-block/tests/v2/domains/coins.test.js
 packages/story-block/tests/v2/domains/definitions.test.js
 packages/story-block/tests/v2/domains/digest.test.js
 packages/story-block/tests/v2/domains/fixtures.js
-packages/story-block/tests/v2/domains/fixtures/loot-2.6.0-f74bab2-chat.json
-packages/story-block/tests/v2/domains/fixtures/loot-take-2.6.0-chat.json
 packages/story-block/tests/v2/domains/fixtures/rules-seam-vectors.js
 packages/story-block/tests/v2/domains/gear-cond.test.js
 packages/story-block/tests/v2/domains/helpers/fake-ctx.js
@@ -2867,10 +2856,6 @@ packages/story-block/tests/v2/lifecycle-peers.test.js
 packages/story-block/tests/v2/lifecycle.helpers.js
 packages/story-block/tests/v2/long-chat-saves.test.js
 packages/story-block/tests/v2/long-chat.helpers.js
-packages/story-block/tests/v2/loot-undo-core.test.js
-packages/story-block/tests/v2/loot-undo-timeline.test.js
-packages/story-block/tests/v2/loot-undo.helpers.js
-packages/story-block/tests/v2/loot.test.js
 packages/story-block/tests/v2/matrix/fixtures/broken/src/v2/module.js
 packages/story-block/tests/v2/matrix/runner.test.js
 packages/story-block/tests/v2/model-call-core.test.js
@@ -3018,7 +3003,6 @@ packages/story-block/tests/v2/screens/definitions.test.js
 packages/story-block/tests/v2/screens/helpers.js
 packages/story-block/tests/v2/screens/home-layout.test.js
 packages/story-block/tests/v2/screens/inventory-folds.test.js
-packages/story-block/tests/v2/screens/loot-equip.test.js
 packages/story-block/tests/v2/screens/reply-card-lines.test.js
 packages/story-block/tests/v2/screens/show-more.test.js
 packages/story-block/tests/v2/screens/summary.test.js

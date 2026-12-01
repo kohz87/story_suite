@@ -32,6 +32,7 @@ function details(item, rpg, ctx, stats) {
     'dl',
     { class: 'kv' },
     wearer,
+    item.note?.trim() ? row('Note', item.note.trim()) : [],
     rpg && item.soak ? row('Bonus', `+${item.soak} soak`) : [],
     stats ? stats.cells : [],
     wear,

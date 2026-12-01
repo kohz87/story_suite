@@ -4,6 +4,9 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: there is no loot picking any more. What the story gives goes straight into the Bag; drop or sell what you do not want there. The “Pick what you take” switch is gone.
+- Bag: items can now have a short description, from the world pack or written by the story when the item first appears. You can change it with Edit on the item.
+- Bag: a slightly wrong item line such as “Rope x3” is now understood. A line that still cannot be used is listed in Problems with a plain reason, not dropped silently.
 - Arsveil-Type0 0.1.4: before CY 611 Bluewatch now has its usual Thinning each autumn, which thins the wild, so it no longer builds up unchecked on the way to the start. Import the pack again.
 - Story time: a line such as “! time +453d 6:15 am” now moves the full stretch, then sets that time on the day it lands. Before, the stretch was lost.
 - Arsveil-Type0 0.1.3: Bluewatch can no longer fall before the Thinning opens. A long time skip from the prologue could ruin it early and move its people (Clover) away before the start.

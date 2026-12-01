@@ -4,6 +4,7 @@
 // `createSession(s, deps)` is given the turn's state holder `s` and the few turn parts it uses; it never imports turn.js.
 
 import { stampReply } from './problem-reply.js';
+import { rereadReceipts } from './not-used.js';
 
 export function createSession(s, deps) {
     const { ctx, store, bus, events, notify, initial, position, roles, hasCarrier, refusal, reconcileScratch = () => {}, kindOf = () => null, STATIC_KEY, TAIL_KEY, REPLY_BUSY_MAX_MS, MAX_PROBLEMS, ROLE_SYSTEM, keepLog = () => {} } = deps;
@@ -26,6 +27,11 @@ export function createSession(s, deps) {
     function setPrompt(key, text, place) {
         if (typeof ctx?.setExtensionPrompt !== 'function') return;
         ctx.setExtensionPrompt(key, text, position(place), 0, false, roles().SYSTEM ?? ROLE_SYSTEM);
+    }
+    // A reply read again lists its not-used lines afresh (not-used.js).
+    function openReceipts(index) {
+        const settle = rereadReceipts(s.problemLog, index, store.carrierSid?.(index) ?? null);
+        return stored => { if (settle(stored)) keepLog(); };
     }
     function setPrompts(staticText, tailText) {
         s.slots = { staticText, tailText };
@@ -162,5 +168,5 @@ export function createSession(s, deps) {
         }
     }
 
-    return { markBusy, markIdle, setPrompt, setPrompts, clearPrompts, problem, trySave, ensureInitial, held, repairActions, repair, startOver, rebuild, planAgain, reconcileNow };
+    return { markBusy, markIdle, setPrompt, setPrompts, clearPrompts, problem, openReceipts, trySave, ensureInitial, held, repairActions, repair, startOver, rebuild, planAgain, reconcileNow };
 }

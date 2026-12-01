@@ -23,11 +23,11 @@ const wallet = host => host.sdk.query('inventory.wallet')?.coin ?? 0;
 const ropes = host => (host.sdk.query('inventory.items') ?? []).filter(item => item.name === 'Rope').reduce((sum, item) => sum + item.qty, 0);
 const noChanges = host => host.turn.problems().filter(item => item.code === 'NO_CHANGES');
 
-test('the wall: a repair may write coin and items, never XP, loot, rewards or heals; after send the strict wall stays', () => {
+test('the wall: a repair may write coin and items, never XP, rewards or heals; after send the strict wall stays', () => {
     const line = (op, kind, labels = {}) => ({ op, kind, name: 'x', labels });
     for (const item of [line('+', 'coin'), line('-', 'coin'), line('+', 'item'), line('-', 'item')]) assert.equal(refusedWhy(item, null, { repair: true }), '', `${item.op} ${item.kind}`);
     for (const item of [line('+', 'coin'), line('+', 'item')]) assert.notEqual(refusedWhy(item, null), '', 'the extractor still never writes them');
-    for (const item of [line('+', 'xp'), line('+', 'loot'), line('+', 'reward'), line('?', 'item'), line('+', 'buy')]) assert.notEqual(refusedWhy(item, null, { repair: true }), '', `${item.op} ${item.kind}`);
+    for (const item of [line('+', 'xp'), line('+', 'reward'), line('?', 'item'), line('+', 'buy')]) assert.notEqual(refusedWhy(item, null, { repair: true }), '', `${item.op} ${item.kind}`);
     assert.notEqual(refusedWhy(line('+', 'item'), null, { repair: true, late: true }), '', 'a late line keeps the strict wall');
     assert.notEqual(refusedWhy(line('+', 'item', { heal: '5' }), null, { repair: true }), '', 'a heal label');
 });

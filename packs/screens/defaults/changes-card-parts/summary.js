@@ -52,7 +52,6 @@ export function changesSummary({ state = null, before = null, changes = [], curr
     if (d.arrived.length) parts.push(fill(T.arrived, { names: people(d.arrived) }));
     if (d.left.length) parts.push(fill(T.left, { names: people(d.left) }));
     if (d.presentNow) parts.push(d.presentNow.length ? fill(T.here, { names: people(d.presentNow) }) : T.nobody);
-    if (d.loot > 0) parts.push(d.loot === 1 ? T.lootOne : fill(T.lootMany, { n: d.loot }));
     for (const line of Array.isArray(lines) ? lines : []) {
         const told = oneLine(line?.summary || line?.text || '', 80);
         if (told) parts.push(told);

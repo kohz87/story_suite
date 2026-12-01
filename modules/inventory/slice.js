@@ -1,11 +1,10 @@
-// The inventory domain's whole-slice validator (moved out of domains/inventory.js unchanged; inventory.js re-exports it). It sits above loot.js
-// (it checks the loot offers), so it cannot live in validate.js, which loot.js imports.
+// The inventory domain's whole-slice validator (moved out of domains/inventory.js unchanged; inventory.js re-exports it). It checks the
+// defs, stacks, wallets and aliases.
 
 import { isPlainObject, OWNER_RE } from '../scene/domains/common.js';
 import { WALLET_KEY } from './money.js';
 import { isId } from '../../core/registry/check.js';
 import { defErrors, isCount, nonBlank, COND_MAX, condLogErrors, keptErrors, BAG_PLACE } from './state.js';
-import { lootErrors } from './loot.js';
 
 export function validateInventory(slice) {
     if (!isPlainObject(slice)) return ['The inventory is not a record.'];
@@ -62,7 +61,6 @@ export function validateInventory(slice) {
         if (!key || key !== key.trim().toLowerCase()) errors.push(`The item name "${key}" is not written in lowercase.`);
         if (!isPlainObject(defs[id])) errors.push(`The item name "${key}" points to a definition that does not exist (${id}).`);
     }
-    if (slice.loot !== undefined) errors.push(...lootErrors(slice.loot));
     if (slice.condLog !== undefined) errors.push(...condLogErrors(slice.condLog));
     if (slice.kept !== undefined) errors.push(...keptErrors(slice.kept));
     return errors;

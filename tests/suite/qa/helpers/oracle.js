@@ -20,11 +20,6 @@
 // problem its state did not have is skipped. So `+ present Fenna`, `- present Fenna`, `+ present Fenna`
 // with the middle reply deleted keeps Fenna once: the last append would list her twice, which the
 // scene's validator refuses, and that block is skipped.
-// A reader's loot take is a guarded block (docs/v2/REPLAY.md; inventory.js lootTakeGuard): it applies, with its claim,
-// only while the reply's offer it took from is in the state before it and lays out at least what it took, and its claim
-// is free. A taken name means the one thing of the offer the inventory's own name lookup finds for it (names.js resolveDef,
-// so the oracle folds names exactly as the inventory does); none, two, or one an earlier taken name took, and it does not
-// hold. A guarded block of any other kind does not apply here (the QA chats make none).
 // Rule (g), a deferred domain that is not there: an add or replace under it (the domain not written whole earlier in the block) finds
 // it as its initial slice, written out here on its own (DEFERRED: people, dataModules and frame); a block of removes alone makes nothing.
 // A legacy (unguarded) block whose claim (an add under /meta/claims) the state before it already holds is skipped whole, ops and
@@ -37,7 +32,6 @@ import { initial as dmInitial } from '../../../../modules/data-modules/part/shar
 import { createStore } from '../../../../core/store.js';
 import { initialFrame, validateFrame } from '../../../../core/runtime/frame-parts/shape.js';
 import { validateInventory } from '../../../../modules/inventory/index.js';
-import { aliasKey, resolveDef } from '../../../../modules/scene/names.js';
 import { validateScene } from '../../../../modules/scene/index.js';
 import { validatePeople } from '../../../../modules/people/domain/validate.js';
 import { hashJson } from '../../../../core/replay.js';
@@ -53,10 +47,10 @@ export const carriers = chat => chat.map((message, index) => (isCarrier(message)
 const unescape = segment => segment.replace(/~1/g, '/').replace(/~0/g, '~');
 
 /** Strict JSON Patch on a deep copy; throws when a path does not fit. Counts with `was` move (above). */
-// The inventory's scratch fields (its domain's `scratch`): the tally, the loot on offer, the condition events;
+// The inventory's scratch fields (its domain's `scratch`): the tally, the condition events;
 // and the scene's weather (one record a later reply writes whole, MODULES §F120) and your look (each part written on its own,
 // MODULES §F126).
-const SCRATCH = ['/domains/inventory/perReply', '/domains/inventory/loot', '/domains/inventory/condLog', '/domains/scene/weather', '/domains/scene/you', '/domains/scene/mounts'];
+const SCRATCH = ['/domains/inventory/perReply', '/domains/inventory/condLog', '/domains/scene/weather', '/domains/scene/you', '/domains/scene/mounts'];
 const at = (root, keys) => keys.reduce((node, key) => (node !== null && typeof node === 'object' && Object.hasOwn(node, key) ? node[key] : undefined), root);
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -256,8 +250,7 @@ export function blocksOf(record) {
     return spannedBlocks(record).map(entry => entry.ops);
 }
 
-/** Whether a guarded block may apply on `state` (the state before it): a loot offer (reply-bound, so it stands while its reply
- * does, and the oracle reads only the replies there are), a loot take whose offer still holds what it took (above), or a
+/** Whether a guarded block may apply on `state` (the state before it): a reader's inventory edit whose pieces are as they were, or a
  * data-modules / RPG block (the host writes those ops; this oracle checks the patch replay, not the guard's input hash). */
 export function guardHolds(state, guard, span = null) {
     const predicate = guard?.predicate;
@@ -268,7 +261,6 @@ export function guardHolds(state, guard, span = null) {
         return inventoryEditGuard({ state, hash: hashJson }, { guard, source: span?.source, operation: span?.operation }).ok === true;
     }
     if (String(predicate?.kind ?? '').startsWith('dm.') || predicate?.kind === 'interaction') return true;
-    if (predicate?.kind === 'loot.offer') return guard.replyBound === true;
     if (predicate?.kind === 'inventory.reader-edit') {
         if (predicate.action === 'inventory.add') return !predicate.target && !predicate.pieces;
         if (!['inventory.edit', 'inventory.drop'].includes(predicate.action)) return false;
@@ -285,27 +277,7 @@ export function guardHolds(state, guard, span = null) {
         }
         return true;
     }
-    if (predicate?.kind !== 'loot.take') return false;
-    const offer = at(state, ['domains', 'inventory', 'loot', String(predicate.sid)]);
-    if (!record(offer) || (offer.claim || `loot:${predicate.sid}`) !== predicate.claim) return false;
-    if (Object.hasOwn(state?.meta?.claims ?? {}, predicate.claim)) return false;
-    const things = Object.values(record(offer.items) ? offer.items : {});
-    const defs = {};
-    const aliases = {};
-    things.forEach((item, n) => {
-        if (item.coin !== undefined) return;
-        defs[n] = { name: item.name };
-        aliases[aliasKey(item.name)] ??= String(n);
-    });
-    const took = new Set();
-    const items = predicate.items.every(want => {
-        const found = resolveDef({ defs, aliases }, want.name);
-        if (found.status !== 'found' || took.has(found.id)) return false;
-        took.add(found.id);
-        return things[Number(found.id)].qty >= want.qty;
-    });
-    const purse = things.find(item => item.coin !== undefined)?.coin ?? 0;
-    return items && purse >= predicate.coin;
+    return false;
 }
 
 /** The first claim key a block's ops add (`/meta/claims/<key>`, or the whole map) that the state before it holds already. */
@@ -401,7 +373,7 @@ export function checkInvariants(host, label, { trace = [], dumpDir, tolerate = n
         // With the validators the host passes (runtime.js): a replay that moves counts, or any replayed block, is checked by them.
         const validate = (state, names) => validateDomains(state, names);
         // And the inventory's per-reply tally and the scene's weather and look as the scratch they are declared to be (ops.js).
-        const scratch = name => (name === 'inventory' ? ['perReply', 'loot', 'condLog'] : name === 'scene' ? ['weather', 'you', 'mounts'] : name === tolerate?.domain ? [tolerate.field] : []);
+        const scratch = name => (name === 'inventory' ? ['perReply', 'condLog'] : name === 'scene' ? ['weather', 'you', 'mounts'] : name === tolerate?.domain ? [tolerate.field] : []);
         // (one copy, read as the same array every time, as SillyTavern's chat is: a reply-bound block is told by its message)
         const copy = structuredClone(chat);
         // And the deferred domains' initial slices (rule g), from the oracle's own table.

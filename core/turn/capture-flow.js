@@ -8,6 +8,7 @@ import {
     assistSections, grammarHeads, markCaps, parseChanges, sameChangeLine, strayLines,
 } from '../capture.js';
 import { cutAt } from '../text.js';
+import { asNotUsed } from './not-used.js';
 import { refusedWhy } from '../../modules/assist/safety.js';
 import { notWritten } from '../../modules/assist/extractor.js';
 import { CHATTER_MAX, displayLines } from '../../modules/scene/extras.js';
@@ -37,7 +38,10 @@ export function createCaptureFlow(s, deps) {
     function readBlock(index, text, { fresh = false, own = false } = {}) {
         const cap = lineCap();
         const caret = fresh || ruleMarksOf(readRecord(ctx?.chat?.[index])?.rules).includes('caretWords');
-        const parsed = parseChanges(text, { max: cap, caret }), problems = parsed.problems.map(line => problem({ index, code: 'UNREADABLE', message: line }));
+        const unread = [];
+        const parsed = parseChanges(text, { max: cap, caret, onUnread: (line, reason) => unread.push({ line, reason }) });
+        // (a line that could not be read is a not-used receipt too: not-used.js)
+        const problems = parsed.problems.map((message, at) => problem(asNotUsed({ index, line: unread[at].line, code: 'UNREADABLE', message }, unread[at].reason)));
         if (parsed.over) {
             const { count, total, first } = parsed.over;
             problems.push(problem({ index, code: 'TOO_MANY', message: `The reply has ${total} change lines; only the first ${cap} were read, so ${count} ${count === 1 ? 'line was' : 'lines were'} not used (from "${cutAt(first, 60)}").` }));
@@ -56,7 +60,7 @@ export function createCaptureFlow(s, deps) {
     function strayProblems(index, text, heads, options, read = []) {
         const used = new Set(read.map(sameChangeLine));
         return strayLines(text, heads, options).problems.filter(({ line }) => !used.has(sameChangeLine(line)))
-            .map(({ line, reason }) => problem({ index, line, code: 'STRAY', message: `"${line}" was not used: ${reason}.` }));
+            .map(({ line, reason }) => problem(asNotUsed({ index, line, code: 'STRAY', message: `"${line}" was not used: ${reason}.` }, reason)));
     }
 
     function capped(index, all, found) {

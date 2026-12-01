@@ -27,8 +27,7 @@ export function changeLine(r) {
         case 10: { const line = `? roll ${r.pick(['Astra', 'Astra', 'Nobody', 'Fenna'])} | ${r.pick(['str', 'cha', 'Cut', 'juggling'])} | ${r.pick(['easy', 'normal', 'hard', 'very hard', 'bogus'])} | ${r.int(1, 20)}`; return process.env.QA_NO_CHECKLINE ? '! probe quiet' : line; }
         // A consumable the story says was used (the RPG's `rpg.useItem` behind a used line): on the reader's hero, a stranger, or nobody named; a thing that is no consumable falls back to being lost.
         case 11: return `- item ${r.pick(['Torch', 'Rope', 'Lucky Bone', ...ITEMS])} | used: yes${r.pick(['', ' | on: Astra', ' | on: Nobody'])}`;
-        // Loot to pick from (story-block.loot): laid out by the reply, taken by a ui burst below.
-        default: return r.chance(0.5) ? `+ item ${r.pick(ITEMS)}` : `? loot ${r.pick(ITEMS)}, ${r.pick(ITEMS)} x${r.int(1, 3)} — ${r.pick(PLACES)}`;
+        default: return `+ item ${r.pick(ITEMS)}`;
     }
 }
 
@@ -101,8 +100,6 @@ export function uiCommand(r, host, { people = false } = {}) {
     const actor = readSheet(head ?? {}).characters?.find(entry => entry.skills?.length);
     const skill = actor && r.pick(actor.skills);
     choices.push(['rpg.boardSkillCarry', skill ? { module: actor.module, slot: skill.slot, from: r.pick(['Old Name', skill.name]), name: skill.name } : { module: 'fuzz-hero', slot: 1, from: 'Old Name', name: 'New Name' }]);
-    const offers = Object.keys(head?.domains?.inventory?.loot ?? {}).sort();
-    if (offers.length) choices.push(['inventory.lootTake', { sid: r.pick(offers), pick: [0, r.int(0, 1)] }]);
     if (people) {
         const source = host.store.sourceAt(host.store.headIndex());
         const own = { sid: source?.sid, swipeKey: source?.swipeKey };
