@@ -101,7 +101,7 @@ export const REAL_ROWS = {
     {"key":"director.check.practiceTrivial","group":"Check numbers","label":"Practice for a trivial success","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":1,"default":1,"options":null},
     {"key":"director.check.practiceFailure","group":"Check numbers","label":"Practice for a failure","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":3,"default":3,"options":null},
     {"key":"director.check.practiceSuccess","group":"Check numbers","label":"Practice for a success","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":5,"default":5,"options":null},
-    {"key":"director.check.practiceHardSuccess","group":"Check numbers","label":"Practice for a hard success","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":10,"default":10,"options":null},
+    {"key":"director.check.practiceHardSuccess","group":"Check numbers","label":"Practice for a hard success","hint":"a success above the default difficulty","unit":null,"tags":[],"wide":false,"type":"num","value":10,"default":10,"options":null},
     {"key":"director.check.weightNovice","group":"Check numbers","label":"Practice weight: Novice (%)","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":100,"default":100,"options":null},
     {"key":"director.check.weightApprentice","group":"Check numbers","label":"Practice weight: Apprentice (%)","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":100,"default":100,"options":null},
     {"key":"director.check.weightAdept","group":"Check numbers","label":"Practice weight: Adept (%)","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":80,"default":80,"options":null},

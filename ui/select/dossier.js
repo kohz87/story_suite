@@ -191,9 +191,11 @@ function abilityRowsOf(list) {
 // [{ name, description }] → [[name, description]], nameless rows dropped.
 const namedRows = (value, nameOf = row => text(row.name)) => (Array.isArray(value) ? value : []).filter(isRecord).map(row => [nameOf(row), text(row.description) ?? '—']).filter(([name]) => name);
 // The ability rows with the rank and progress a roll reads (people.dossier's `abilitySkills`: the base plus practice), by name.
+// Only a skill (rank above Novice or some practice) takes the gained numbers: a plain ability stays a plain row with its description.
+const isSkillRow = row => isRecord(row) && (row.rank > 0 || row.progress > 0);
 const withSkills = dossier => {
   const gained = new Map((Array.isArray(dossier.abilitySkills) ? dossier.abilitySkills : []).filter(isRecord).map(row => [text(row.name), row]));
-  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => (isRecord(row) && gained.has(text(row.name)) ? { ...row, rank: gained.get(text(row.name)).rank, progress: gained.get(text(row.name)).progress } : row));
+  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => (isRecord(row) && isSkillRow(gained.get(text(row.name))) ? { ...row, rank: gained.get(text(row.name)).rank, progress: gained.get(text(row.name)).progress } : row));
 };
 // An ability that is a skill (it has a rank or practice): "Name · Rank, x / 100".
 const skillName = row => {

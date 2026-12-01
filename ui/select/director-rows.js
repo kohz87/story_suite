@@ -14,7 +14,7 @@ export const DIRECTOR_ROWS = Object.freeze([
   row(G.checks, 'social', C, 'social', 'Add how a person feels about you (NPC State)'),
   row(G.checks, 'socialScale', N, 'socialScale', 'Feelings in social checks: strength', { unit: '%', tags: ['merged:D6'] }),
   row(G.checks, 'socialCap', N, 'socialCap', 'Feelings in social checks: most a check moves'),
-  ...Object.entries(NUMBER_SCHEMA).filter(([field]) => field !== 'defaultDc').map(([field, def]) => row(G.numbers, `check.${field}`, C, field, def.label)),
+  ...Object.entries(NUMBER_SCHEMA).filter(([field]) => field !== 'defaultDc').map(([field, def]) => row(G.numbers, `check.${field}`, C, field, def.label, def.hint ? { hint: def.hint } : undefined)),
   row(G.spoilers, 'hideBehind', D, 'screens.hideBehind', 'Plan spoilers hidden by default', { hint: 'Agendas, planned beats, clocks and secrets stay hidden on the game screen’s Story page until you show them', tags: ['merged:D12'] }),
   row(G.pulse, 'pulse', D, 'pulse.mode', 'Pulse', { labels: { off: 'Off', quiet: 'Quiet', lively: 'Lively' } }),
   row(G.pulse, 'pulseInvents', D, 'pulse.invents', 'The pulse may invent events', { hint: 'The narrator invents them inside the reply; no extra call', tags: ['cost:tokens'] }),

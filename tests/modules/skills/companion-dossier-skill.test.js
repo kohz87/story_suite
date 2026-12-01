@@ -19,3 +19,15 @@ test('practice moves the sheet\'s skill row, and the stored ability rows stay th
     assert.equal(row.value, skill.progress);
     assert.equal(row.max, 100);
 });
+
+test('a plain ability stays a plain row beside a practiced skill', async t => {
+    const { host } = await begin(t);
+    await host.send('1.', reply('Sai calls it down.', '? check Lightning — the gate | who: Sai | dc: hard'));
+    const dossier = host.sdk.query('people.dossier', { id: 'npc_sai' });
+    const withPlain = { ...dossier, abilities: [...dossier.abilities, { name: 'Charm', description: 'talks anyone round' }], abilitySkills: [...dossier.abilitySkills, { name: 'Charm', rank: 0, progress: 0 }] };
+    const rows = selectDossier({ dossier: withPlain }).abilities;
+    const charm = rows.find(r => r.name === 'Charm');
+    assert.equal(charm.line, 'talks anyone round');
+    assert.equal(charm.value, undefined);
+    assert.ok(rows.find(r => r.name === 'Lightning').value > 0);
+});
