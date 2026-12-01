@@ -11,12 +11,14 @@ export function defaultText(block, values) {
 }
 
 /** The text `block` sends given the two override maps (`chat`, `global`: { [id]: { text, base } }) and the token `values`:
- * → { id, text, source: 'chat' | 'global' | 'default', readOnly, stale }. A blank override counts as none. */
+ * → { id, text, source: 'chat' | 'global' | 'default', readOnly, stale }. A blank override counts as none. A chat entry `builtIn` sends the default with
+ * source 'chat' and adds `pinned: true`. */
 export function resolveBlock(block, { chat, global, values } = {}) {
     const fallback = defaultText(block, values);
     if (block.kind !== 'wording') return { id: block.id, text: fallback, source: 'default', readOnly: true, stale: false };
     for (const [source, map] of [['chat', chat], ['global', global]]) {
         const entry = map && Object.hasOwn(map, block.id) ? map[block.id] : undefined;
+        if (source === 'chat' && entry?.builtIn === true) return { id: block.id, text: fallback, source, readOnly: false, stale: false, pinned: true };
         if (entry && typeof entry.text === 'string' && entry.text.trim() !== '') {
             return { id: block.id, text: fillTokens(entry.text, values), source, readOnly: false, stale: isStale(entry, block) };
         }

@@ -13,16 +13,17 @@ const rank = module => { const at = Object.keys(MODULE_TITLES).indexOf(module); 
 /**
  * One block as a row: the text it sends (`text`, its values filled), the same as written (`raw`, what the box edits), the built-in one both ways
  * (`defaultText`, `defaultRaw`), where the text comes from (`source`: 'chat' | 'global' | 'default'), `stale` (written against an older default), its size
- * in tokens, whether it is read-only (a format line), the `[[name]]` values it uses and the fixed line shown under it (`format`, or null).
+ * in tokens, `pinned` (this chat is set back to the built-in text over an all-chats one), `hasGlobal` (there is an all-chats text), whether it is read-only (a format line), the `[[name]]` values it uses and the fixed line shown under it (`format`, or null).
  */
 export function promptRow(block, { chat, global, valuesFor = () => ({}), format = null } = {}) {
   const values = valuesFor(block);
   const resolved = resolveBlock(block, { chat, global, values });
-  const written = resolved.source === 'default' ? block.text : (resolved.source === 'chat' ? chat : global)[block.id].text;
+  const pinned = resolved.pinned === true;
+  const written = resolved.source === 'default' || pinned ? block.text : (resolved.source === 'chat' ? chat : global)[block.id].text;
   return {
     id: block.id, title: block.title, kind: block.kind, readOnly: resolved.readOnly,
     text: resolved.text, raw: written, defaultText: defaultText(block, values), defaultRaw: block.text, source: resolved.source, stale: resolved.stale,
-    overridden: resolved.source !== 'default', tokens: estimateTokens(resolved.text), tokenNames: tokenNames(written), format: format ? format.text : null,
+    overridden: resolved.source !== 'default' && !pinned, pinned, hasGlobal: Boolean(global && Object.hasOwn(global, block.id)), tokens: estimateTokens(resolved.text), tokenNames: tokenNames(written), format: format ? format.text : null,
   };
 }
 

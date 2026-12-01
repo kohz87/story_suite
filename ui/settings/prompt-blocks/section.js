@@ -19,13 +19,29 @@ export function createPromptBlocksSection(ctx) {
   const onBlock = (key, id, value, words) => write(key, value, () => { forget(id); local.notes[id] = words; }, text => { local.notes[id] = text; });
   const onCard = (key, value, closes = false) => write(key, value, () => { if (closes) local.form = null; }, text => { local.error = text; });
 
+  const rowOf = id => ctx.view?.('promptBlocks')?.groups?.flatMap(group => group.rows).find(row => row.id === id) ?? null;
+  // What is sent after a reset, in words (read from the row as it was before the reset).
+  const afterReset = (row, scope) => {
+    if (scope === 'chat' && row?.source === 'chat' && row.hasGlobal) return 'This chat now uses your all-chats text.';
+    if (scope === 'chat' && row?.source === 'global') return 'This chat uses the built-in text; other chats keep your all-chats text.';
+    return 'The built-in text is back.';
+  };
+  const reset = (id, scope) => onBlock('tools.prompt.reset', id, { id, scope }, afterReset(rowOf(id), scope));
+  // Use new, for a text of this chat over an all-chats one: removing it would send that one, so this chat is set to the built-in text.
+  const useNew = (id, scope) => {
+    const row = rowOf(id);
+    if (scope !== 'chat' || !row?.hasGlobal) return reset(id, scope);
+    return onBlock('tools.prompt.save', id, { id, text: row.defaultRaw, scope }, 'This chat uses the new built-in text.');
+  };
+
   const actions = {
     setOpen: id => { if (local.open) forget(local.open); local.open = id; redraw(); },
     type: (id, text) => { local.draft[id] = text; },
     setScope: (id, scope) => { local.scope[id] = scope; redraw(); },
     toggleDefault: id => { local.showing[id] = !local.showing[id]; redraw(); },
     save: (id, scope) => onBlock('tools.prompt.save', id, { id, text: local.draft[id], scope }, 'Saved. It applies from the next reply.'),
-    reset: (id, scope) => onBlock('tools.prompt.reset', id, { id, scope }, 'The built-in text is back.'),
+    reset,
+    useNew,
     keep: (id, scope) => onBlock('tools.prompt.keep', id, { id, scope }, 'Your text is kept.'),
     card: {
       toggle: (id, on) => onCard('tools.card.toggle', { id, on }),

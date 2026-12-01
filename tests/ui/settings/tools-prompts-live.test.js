@@ -108,5 +108,58 @@ test('the card list: a switch, a new field and its edit are stored and shown', a
   assert.equal(card().querySelector('.pb-new'), null, 'the form closes');
   assert.match(card().querySelector('[data-field="custom-1"]').textContent, /Hunger \(your field\)/);
   assert.deepEqual(host.settings().cardFields.custom, [{ id: 'custom-1', name: 'Hunger', keep: 'How hungry they are.' }]);
-  assert.ok(page.block('card.custom-1'), 'its narrator line is a block');
+  assert.equal(page.block('card.custom-1'), null, 'no box of its own in the list');
+  card().querySelector('[data-field="custom-1"] .pb-link').click();
+  assert.ok(page.block('card.custom-1'), 'its narrator line is a block under the field\'s Edit');
+  await page.edit('card.custom-1', 'Meals since noon.');
+  assert.equal(host.sdk.promptBlocks().global['card.custom-1'].text, 'Meals since noon.');
+  assert.ok(card().querySelector('[data-field="custom-1"] .pb-dot'), 'the field shows the changed dot');
+});
+
+test('Reset and its words follow what is sent next when an all-chats text and this chat meet', async t => {
+  const { open } = await live(t);
+  const page = open();
+  const id = 'scene.choice.wording';
+  const sent = () => promptText(id, '');
+  const builtIn = sent();
+  const said = () => page.block(id).querySelector('.pb-said').textContent;
+  const state = () => page.block(id).querySelector('.pb-bh small').textContent;
+  const thisChat = () => {
+    page.button(page.block(id), 'Edit')?.click();
+    const box = page.block(id).querySelector('.pb-scope input');
+    box.checked = true;
+    box.dispatch('change');
+  };
+  await page.edit(id, 'ALL CHATS');
+  thisChat();
+  await page.edit(id, 'CHAT ONLY');
+  assert.equal(page.button(page.block(id), 'Reset to default'), undefined);
+  await page.press(page.block(id), 'Use all-chats text');
+  assert.equal(sent(), 'ALL CHATS');
+  assert.equal(said(), 'This chat now uses your all-chats text.');
+  thisChat();
+  await page.press(page.block(id), 'Reset to default');
+  assert.equal(sent(), builtIn);
+  assert.equal(said(), 'This chat uses the built-in text; other chats keep your all-chats text.');
+  assert.match(state(), /^default · this chat only/);
+  page.button(page.block(id), 'Edit').click();
+  await page.press(page.block(id), 'Use all-chats text');
+  assert.equal(sent(), 'ALL CHATS');
+  await page.press(page.block(id), 'Reset to default');
+  assert.equal(sent(), builtIn);
+  assert.equal(said(), 'The built-in text is back.');
+});
+
+test('Use new on a stale text of this chat sends the new built-in text, over an all-chats one too', async t => {
+  const { host, open } = await live(t);
+  const id = 'scene.choice.wording';
+  const builtIn = promptText(id, '');
+  host.writes.prompts.set(id, 'ALL CHATS', 'global');
+  // a text this chat wrote against an older release's default
+  host.ctx.chatMetadata.storySuite ??= {};
+  host.ctx.chatMetadata.storySuite.promptOverrides = { [id]: { text: 'OLD CHAT', base: 'older' } };
+  const page = open();
+  await page.press(page.block(id), 'Use new');
+  assert.equal(promptText(id, ''), builtIn);
+  assert.equal(page.block(id).querySelector('.pb-said').textContent, 'This chat uses the new built-in text.');
 });
