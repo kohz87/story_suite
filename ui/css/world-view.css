@@ -14,25 +14,34 @@
 .world-now{order:2}
 .world-nearby{order:3}
 .world-rt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:4px}
-.world-end{display:flex;flex-direction:column;min-width:0;padding:4px 10px;border:1px solid var(--su-line2);border-radius:9px}
+.world-end{display:flex;flex-direction:column;min-width:0;padding:4px 10px;border:1px solid #dcdde6;border-radius:9px;background:#fff}
 .world-end small{font:800 12px var(--su-font);color:var(--su-muted)}
 .world-end b,.su-root .world-place{font:800 14px var(--su-font);color:var(--su-text);background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .world-mid{display:flex;flex-direction:column;align-items:center;max-width:96px;text-align:center;line-height:1.25;color:var(--su-info-t)}
 .world-mid b{font:800 15px/1.25 var(--su-font)}
 .world-mid span{font-weight:900}
-.su-root .world-travel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;padding:3px;border:0;border-radius:9px;background:var(--su-tint);box-shadow:none}
+.su-root .world-travel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;padding:3px;border:0;border-radius:9px;background:#f1f1f6;box-shadow:none}
 .su-root .world-travel button{min-height:30px;padding:4px 0;border:0;border-radius:7px;background:transparent;color:var(--su-muted);font:800 12.5px var(--su-font);cursor:pointer}
 .su-root .world-travel button[aria-pressed="true"]{background:var(--su-panel2);color:var(--su-text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .world-via{margin:6px 0 2px;text-align:center;font:400 12.5px var(--su-font);color:var(--su-muted)}
 .world-via:empty{display:none}
 .world-line{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;padding:6px 2px;border-bottom:1px solid var(--su-line2);font:400 14px/1.5 var(--su-font);color:var(--su-text)}
 .world-line:last-child,.su-root .world-nr:last-child{border-bottom:0}
-.world-line b{font:800 13px/1.6 var(--su-font);color:var(--su-soft)}
+.world-line b{font:800 13px/1.6 var(--su-font);color:#4a4c66}
 .su-root .world-nr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:5px 8px;border:0;border-bottom:1px solid var(--su-line2);border-radius:0;background:none;color:var(--su-text);font:400 13.5px var(--su-font);text-align:left;cursor:pointer}
 .world-nr small{font:400 12.5px var(--su-font);color:var(--su-muted);white-space:nowrap}
 /* the small controls keep the design's size and own a finger-sized hit area */
 .su-root .world-zoom button,.su-root .world-travel button,.su-root .world-place{position:relative}
 .su-root .world-zoom button::after,.su-root .world-travel button::after,.su-root .world-place::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+/* the World map is the design's light paper in every theme */
+.su-root .world-map{--su-panel2:#fff;--su-text:#2a2c3a;--su-line:#9a9fb0;--su-line2:#e3e5ec;--su-glyph:#4a4c66;--su-accent:#2f7de1;--su-warn:#f0a030;background:#eef1ea}
+.su-root .world-map .mapbox,.su-root .world-map .mp .land{background:#eef1ea;fill:#eef1ea}
+.su-root .world-map .mp .sea{fill:#c9d9e8}
+.su-root .world-map .mp .river{stroke:#c9d9e8}
+.su-root .world-map .mp .grid{stroke:rgba(0,0,0,.04)}
+.su-root .world-map .mp :is(.road,.track){stroke:#9a9fb0}
+.su-root .world-map .mp .rgn{fill:rgba(40,40,60,.16)}
+.su-root .world-map .mp :is(.pl text,.pn){stroke:#fff}
 @container (min-width:600px){
   .world-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
   .world-col{display:flex;flex-direction:column;gap:10px;min-width:0}

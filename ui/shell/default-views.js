@@ -20,7 +20,6 @@ export function pendingCard(tab) {
 export function defaultViews({ port, tabHost = () => null, prefs = null, backStack = null, doc, onChat = null, onSettings = null, width = null, refresh = null }) {
   let dossier = null;
   let openId = null;
-  let journalStart = null;
   let hereStart = null;
   const openDossier = (personId) => {
     const vm = port.view('dossier')?.[personId];
@@ -57,17 +56,13 @@ export function defaultViews({ port, tabHost = () => null, prefs = null, backSta
     if (!opening) dossier?.close();
     if (tab === 'chat') { onChat?.(); return; }
     if (opening) openDossier(args.personId);
-    // (a dossier's Day ›: the Journal opens its calendar on that day, once)
-    if (tab === 'journal' && args?.day) journalStart = { day: String(args.day) };
     if (tab) tabHost()?.select(tab);
-    // (a dossier opened over the Journal: the tab was already drawn as the dossier closed, so it is drawn again to take the day)
-    if (journalStart && tabHost()?.current() === 'journal') refresh?.();
     // (a face tapped elsewhere, `go('here', { focus: personId })`: the Here tab shows that person's card, once)
     if (tab === 'here' && args?.focus) { hereStart = String(args.focus); if (tabHost()?.current() === 'here') refresh?.(); }
     if (args) port.command('suite.go', { tab, ...args });
   };
   const ctx = { port, prefs, go };
-  const built = createTabViews({ port, prefs, go, backStack, doc, width, refresh, journalStart: () => { const s = journalStart; journalStart = null; return s; }, focusPerson: () => { const s = hereStart; hereStart = null; return s; } });
+  const built = createTabViews({ port, prefs, go, backStack, doc, width, refresh, focusPerson: () => { const s = hereStart; hereStart = null; return s; } });
   return {
     // A person's page left open: closed when the suite is opened on a tab (it would cover the tab asked for).
     closePage: () => dossier?.close(),
