@@ -591,6 +591,11 @@ These settle questions agents raised; the host changes they need are made at int
     calls now go through `sdk.callModel`'s rules and this queue too (as the host's own call, without the idle
     wait). Host setting **`callQueue`** "Run extra calls one at a time per connection" (default on);
     Diagnostics → "Model calls" shows how many wait now and how long calls waited (counts and times only).
+    **Since the cast planner stopped holding replies:** the host's calls a reply waits on (pre-roll, fight
+    set-up, rolls) go ahead of every waiting call. A request with `yields: true` (nothing waits on it: the
+    cast planner) never makes one of them wait: when it is running and one arrives, a named connection's
+    request is cut off (the answer is `ABORTED` with `yielded: true`; ask again later) and the chat's, which
+    cannot be stopped, gives up its turn and goes on. Its time limit counts from its turn.
 
 ### User decision from the beta live test (2026-10-22, F125)
 
@@ -717,7 +722,8 @@ const result = await sdk.callModel({
   model answered nothing), `UNAVAILABLE` (no SillyTavern, no generateRaw), `FAILED` (anything else; the message
   holds the first line of SillyTavern's reason, cut at 160, with key-like runs masked).
 - **One call at a time per connection** (F124): calls on the same profile from different modules wait their
-  turn in order (the wait counts toward the time limit); the host setting `callQueue` turns this off.
+  turn in order (the wait counts toward the time limit, except for a `yields: true` call, which also gives
+  way to the calls a reply waits on, F124); the host setting `callQueue` turns this off.
 - **One call in flight per module**: a second while the first is on its way is refused with `BUSY`, not
   queued (retry when the first answers). The module is `module`, else the owner of `feature`; callers that
   name neither share one slot. Modules do not hold each other up.

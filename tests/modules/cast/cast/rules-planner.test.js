@@ -5,6 +5,7 @@ import { applySync, planSync, syncEmpty, syncPayload, whyNarrator, whyText } fro
 import { cutWords, initialCast, validateCast } from '../../../../modules/cast/cast/domain.js';
 import { castOf, fightOn, leanFight, shortName } from '../../../../modules/cast/cast/entries.js';
 import { CAPS, castRequest, createPlans, readCast, touches } from '../../../../modules/cast/cast/plan.js';
+import { planState, readyPlan } from '../../../../modules/cast/cast/plan-parts/ready.js';
 import { entry } from './helpers.js';
 import { SYNC_NOW, allow, castFor, refs, synced } from './rules.helpers.js';
 test('the answer is read strictly: three labels, only for people it named, each part cut and cleaned, each person once, in caps; anything else is ignored', () => {
@@ -69,19 +70,36 @@ test('a goal touched by the story: all the telling words of a short phrase, two 
     assert.ok(touches(['a', 'the stolen ledger'], 'The ledger was stolen.'));
 });
 
-test('plans in flight: a plan is asked for once per key, waited for a little, kept for a swipe; a failure is a status, not a throw', async () => {
+test('plans in flight: a plan is asked for once per key, run in turn, kept for a swipe; a failure is a status, not a throw', async () => {
     const plans = createPlans({ size: 2 });
     let calls = 0;
     const first = plans.start('a', async () => { calls += 1; return { ok: true }; });
     assert.equal(plans.start('a', async () => { calls += 1; return 'other'; }), first);
-    assert.equal((await plans.settled('a', 50)).status, 'done');
+    await plans.idle();
+    assert.equal(planState(plans, 'a'), 'settled');
+    assert.equal(readyPlan(plans, 'a').status, 'done');
     assert.equal(calls, 1);
     plans.start('bad', async () => { throw new Error('x'); });
-    assert.equal((await plans.settled('bad', 50)).status, 'failed');
+    await plans.idle();
+    assert.equal(readyPlan(plans, 'bad').status, 'failed');
     plans.start('slow', () => new Promise(() => {}));
-    assert.equal((await plans.settled('slow', 5)).status, 'pending', 'waited for the limit only');
+    assert.equal(planState(plans, 'slow'), 'pending');
     assert.equal(plans.peek('a'), null, 'the oldest is let go past the size');
-    assert.equal(await plans.settled('never', 5), null);
+    assert.equal(planState(plans, 'never'), 'none');
+});
+
+test('the plans run one call at a time, and a call that made way for the reply is forgotten', async () => {
+    const plans = createPlans();
+    const order = [];
+    let open = null;
+    plans.start('first', () => new Promise(resolve => { order.push('first'); open = resolve; }));
+    plans.start('second', async () => { order.push('second'); return { dropped: true }; });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(order, ['first'], 'the second waits for the first');
+    open({ ok: true });
+    await plans.idle();
+    assert.deepEqual(order, ['first', 'second']);
+    assert.equal(planState(plans, 'second'), 'none', 'as if never asked');
 });
 
 test('the state\'s validator: a person, a note, the slots and nothing else', () => {

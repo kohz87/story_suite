@@ -23,7 +23,7 @@ import { FEATURE, initialCast, validateCast } from './domain.js';
 import { createCastHooks } from './hooks.js';
 import { createPlans } from './plan.js';
 import { queries } from './queries.js';
-import { DEFAULTS, HOOK_MS, SCHEMA, TAIL_BUDGET } from './settings.js';
+import { DEFAULTS, SCHEMA, TAIL_BUDGET } from './settings.js';
 
 export { FEATURE };
 
@@ -57,8 +57,8 @@ export const part = {
     // The cue and the rumor are pinned cues from `beforeGenerate` (hooks.js), so Story Block's budgets never drop them; the tail is empty (never twice).
     context: { static: () => '', tail: () => ({ lines: [], optional: [] }), budget: TAIL_BUDGET },
     hooks: {
-        // The planner's answer is waited for a little (HOOK_MS), so the turn's own limit is given the same.
-        beforeGenerate: Object.assign(tagged((view, info) => hooks.beforeGenerate(view, info)), { timeoutMs: HOOK_MS }),
+        // Reads what the planner has answered; it never waits for it (hooks.js).
+        beforeGenerate: tagged((view, info) => hooks.beforeGenerate(view, info)),
         afterReceive: tagged(view => { hooks.afterReceive(view); }),
         // After the reply's lines: a planned meeting counts only if the reply shows the person (hooks.js).
         // (`always`: it runs for a reply with no change lines too, which Story Block's afterCapture otherwise skips.)

@@ -190,7 +190,7 @@ test('a person who is in the scene, or followed (the Follow star), is not moved 
     }
 });
 
-test('a plan not asked for after the last reply (a reload): a named connection is asked now and waited for; the chat\'s own is asked now and used by the next reply, never holding this one', async t => {
+test('a plan not asked for after the last reply (a reload): the reply asks nothing and holds for nothing; the planner is asked after it and used by the next one, on either connection', async t => {
     quiet(t);
     for (const profile of ['Planner', '']) {
         const model = createFakeModel(['~ cast fenna | Elsewhere | the first answer is not used', '~ cast fenna | Ashford | upriver for the guild']);
@@ -204,8 +204,7 @@ test('a plan not asked for after the last reply (a reload): a named connection i
             await settle();
             assert.equal(model.calls.length, asked + 1, `${profile || 'chat'}: asked once`);
             assert.equal(model.calls.at(-1).profile, profile);
-            if (profile) assert.equal(people(host)['ersveil:fenna'].where, 'Ashford', 'a named connection is waited for');
-            else assert.equal(people(host)['ersveil:fenna'].where, 'Bluewatch docks', 'the chat\'s own is not waited for');
+            assert.equal(people(host)['ersveil:fenna'].where, 'Bluewatch docks', 'nothing is applied to the reply it was asked after');
             await host.send('And?', said(`Quiet. ${host.everyone()}`));
             assert.equal(people(host)['ersveil:fenna'].where, 'Ashford', 'used by the next reply');
             assert.equal(model.calls.length, asked + 1);
@@ -292,7 +291,7 @@ test('a failure is told again on a swipe of the reply it was for, not on later r
     }
 });
 
-test('an empty answer is not asked again (one call), and a failure that came back after the wait is not either', async t => {
+test('an empty answer is not asked again (one call)', async t => {
     quiet(t);
     const empty = createFakeModel(['']);
     const one = await started({ source: withRoads(castSource([FENNA, SERA])), model: empty });
@@ -302,18 +301,6 @@ test('an empty answer is not asked again (one call), and a failure that came bac
         assert.equal(empty.calls.length, 1, 'no retry of an empty answer');
     } finally {
         one.close();
-    }
-    const realNow = Date.now.bind(Date);
-    let skew = 0;
-    t.mock.method(Date, 'now', () => realNow() + skew);
-    const slow = createFakeModel([() => { skew += 20000; throw new Error('Internal Server Error'); }, 'late']);
-    const two = await started({ source: withRoads(castSource([FENNA, SERA])), model: slow });
-    try {
-        await two.send('Fight.', said('You beat the man you fought at the weir, and the weir runs red.'));
-        await settle();
-        assert.equal(slow.calls.length, 1, 'the reply\'s wait had run out: no second call');
-    } finally {
-        two.close();
     }
 });
 

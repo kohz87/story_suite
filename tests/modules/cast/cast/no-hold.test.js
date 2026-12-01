@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { OPENING, castHost, castSource, createFakeModel, entry, people, said, settle, withRoads } from './helpers.js';
+import { OPENING, castHost, castSource, createFakeModel, entry, people, said, settle, slice, validatorErrors, withRoads } from './helpers.js';
 
 const FENNA = entry('fenna', { start: { place: 'Bluewatch docks', goal: 'keep the night ferry running', routine: 'works the night ferry' } });
 const DAY2 = ['~ time June 4, 1200, 08:00 am'];
@@ -42,4 +42,33 @@ test('a planner call still in flight does not hold the reply, and its answer is 
     await host.send('Again.', said('Still here.'));
     assert.equal(people(host)['ersveil:fenna'].where, 'Ashford');
     assert.equal(model.calls.length, 1, 'used, not asked again');
+});
+
+test('replies that move the clock while the planner is out neither lose its answer nor ask again; it applies up to the minute it was asked about', async t => {
+    quiet(t);
+    const gate = deferred();
+    const model = createFakeModel([() => gate.promise]);
+    const host = await castHost({ source: withRoads(castSource([FENNA])), model });
+    try {
+        await host.send('Hello.', said('Dawn.', OPENING));
+        await host.send('Sleep.', said('Morning.', DAY2));
+        await host.send('Walk.', said('An hour on the road.', ['~ time June 4, 1200, 09:00 am']));
+        await host.send('Walk on.', said('Another hour.', ['~ time June 4, 1200, 10:00 am']));
+        assert.equal(model.calls.length, 1, 'one call, still out');
+        assert.equal(people(host)['ersveil:fenna'].where, 'Bluewatch docks');
+        gate.resolve(ANSWER);
+        await settle();
+        await host.send('Look.', said('The river.'));
+        assert.equal(people(host)['ersveil:fenna'].where, 'Ashford');
+        const day = slice(host).day.at(-1).at;
+        await settle();
+        assert.equal(model.calls.length, 1, 'the two hours since are not a new batch');
+        const live = structuredClone(slice(host));
+        host.store.rebuild();
+        assert.deepEqual(slice(host), live, 'a rebuild gives the same cast');
+        assert.equal(slice(host).day.at(-1).at, day);
+        assert.deepEqual(validatorErrors(host), []);
+    } finally {
+        host.close();
+    }
 });

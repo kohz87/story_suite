@@ -1224,5 +1224,9 @@
   "modules/cast/cast/plan-parts/call-once.js": "The cast planner's model call, asked once more only after a broken connection (no second wait: the call's own time limit is the only one).",
   "tests/modules/cast/cast/ready.test.js": "Tests the non-waiting plan read: a plan in flight is pending and gives nothing, a failed one is settled, and the store keeps only the newest plans.",
   "tests/modules/cast/cast/call-once.test.js": "Tests the planner call's one retry: only after a broken connection, two requests at most, a refusal, a time-out or an empty answer asked once.",
-  "tests/modules/cast/cast/no-hold.test.js": "Tests that a planner call still in flight does not hold the next reply or write a move, and that its answer is used from the reply after."
+  "tests/modules/cast/cast/no-hold.test.js": "Tests that a planner call still in flight does not hold a reply or write a move, that replies moving the clock meanwhile do not lose its answer, and that a later reply uses it.",
+  "modules/cast/cast/plan-parts/queue.js": "Story Director v2, part cast: keeping the planner's calls and answers by key, run one after another; one that made way for the reply is forgotten.",
+  "modules/cast/cast/settings-parts/budgets.js": "Cast prompt tail budget and the planner call's time limit.",
+  "tests/core/model-call-yield.test.js": "Tests that a call the reply waits on goes ahead of waiting calls and does not wait for a running one that yields, and that a yielding call's time limit starts at its turn.",
+  "tests/modules/cast/cast/pre-roll.test.js": "Tests that a cast planner call that never answers does not hold the pre-roll, on the chat's connection or a named one."
 }
