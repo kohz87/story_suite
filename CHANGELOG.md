@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Wounds and strain: blows, hard tries, rest and time now change how hurt and worn you and your companions are. The Condition line leads with it, and a night’s sleep clears strain.
 - Skills: your skills now grow from use (x / 100 per rank) and add their rank to checks. The story teaches new ones; companions’ skills grow too.
 - Checks now work in every game, RPG or not: one d20 against a difficulty, with NPC State’s social bonus. Every check number is a setting. The RPG’s separate story checks are gone.
 - Arsveil-Type0 0.1.4: before CY 611 Bluewatch now has its usual Thinning each autumn, which thins the wild, so it no longer builds up unchecked on the way to the start. Import the pack again.
