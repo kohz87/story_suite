@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STATIC_TEXT, narratorRules } from '../src/module-parts/static-text.js';
 import { SETTINGS } from '../src/module-parts/settings.js';
+import { RULES_BLOCK } from '../src/module-parts/prompt-blocks.js';
 import { withAstra, sent, reply } from './helpers/host.js';
 
 test('narratorRules: the built-in text unless the setting has text once trimmed', () => {
@@ -10,11 +11,11 @@ test('narratorRules: the built-in text unless the setting has text once trimmed'
     assert.equal(narratorRules({ rules: '  Be brief.\n' }), 'Be brief.');
 });
 
-test('the rules setting is a prompt-form text of at most 2,500 characters, default empty', () => {
+test('the rules are a prompt block, adopted from the old `rules` setting; the Rules page has no editor of its own', () => {
     assert.equal(SETTINGS.defaults.rules, '');
-    assert.deepEqual([SETTINGS.schema.rules.type, SETTINGS.schema.rules.form, SETTINGS.schema.rules.max], ['text', 'prompt', 2500]);
-    assert.equal(SETTINGS.schema.rules.label, 'Text RPG: Narrator rules');
-    assert.equal(SETTINGS.schema.rules.builtin, STATIC_TEXT);
+    assert.equal(SETTINGS.schema.rules, undefined);
+    assert.deepEqual([RULES_BLOCK.id, RULES_BLOCK.kind, RULES_BLOCK.text], ['text-rpg.rules', 'wording', STATIC_TEXT]);
+    assert.deepEqual(RULES_BLOCK.legacy, { module: 'text-rpg', field: 'rules' });
     assert.ok(STATIC_TEXT.length <= 2500);
 });
 
@@ -25,17 +26,16 @@ test('on the host: own rules replace only the rules paragraph; the grammar lines
         await host.send('One.', reply('A.'));
         const [builtIn] = sent(host, 'story_suite_static');
         assert.ok(builtIn.includes(STATIC_TEXT));
-        assert.equal(host.settings.set('text-rpg', 'rules', 'Narrate short.\nAlways ask for ? try when it matters.'), 'Narrate short.\nAlways ask for ? try when it matters.');
+        assert.deepEqual(host.writes.prompts.set('text-rpg.rules', 'Narrate short.\nAlways ask for ? try when it matters.', 'global'), { ok: true });
         await host.send('Two.', reply('B.'));
         const own = sent(host, 'story_suite_static').at(-1);
         assert.ok(own.includes('Narrate short.\nAlways ask for ? try when it matters.'));
         assert.ok(!own.includes('Never write numbers, dice or luck.'));
         assert.match(own, /^\? try Who \| skill or stat \| trivial\|easy\|ordinary\|hard\|very hard\|near impossible/m);
         assert.equal(own.replace('Narrate short.\nAlways ask for ? try when it matters.', STATIC_TEXT), builtIn);
-        host.settings.set('text-rpg', 'rules', '');
+        assert.deepEqual(host.writes.prompts.reset('text-rpg.rules', 'global'), { ok: true });
         await host.send('Three.', reply('C.'));
         assert.equal(sent(host, 'story_suite_static').at(-1), builtIn);
-        assert.equal(host.settings.set('text-rpg', 'rules', 'x'.repeat(3000)).length, 2500, 'a longer text is cut at 2,500 by the store');
     } finally {
         host.close();
     }

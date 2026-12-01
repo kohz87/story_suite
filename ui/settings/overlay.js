@@ -132,7 +132,7 @@ export function createSettingsOverlay(options = {}) {
   }
 
   function back() {
-    // An editor that is open on the page (Prompts › Read and edit) closes first: Escape does not take the whole window with it.
+    // An editor that is open on the page (Prompts and card, a block opened with Edit) closes first: Escape does not take the whole window with it.
     const editor = main.querySelector?.('[data-dismiss]');
     if (editor) { editor.click(); return false; }
     if (page === 'section' || query !== '') {

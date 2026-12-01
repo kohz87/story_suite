@@ -14,7 +14,7 @@ import { listProfiles } from '../../core/model-call.js';
 import { awayShown } from './party-away.js';
 import { selectSettings } from './settings.js';
 import { selectProblems, selectSent, selectInspector, selectSavePoints } from './tools.js';
-import { selectPrompts } from './prompts.js';
+import { promptBlocksView } from './prompt-blocks.js';
 import { selectScene, selectFightScene, fightNeeds as needsOf, FIGHT_KIND } from './interaction.js';
 import { selectHold } from './hold.js';
 import { gather, optsOf, gearOf, partyPortraits } from './gather.js';
@@ -156,7 +156,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
     roster: read => selectRoster(read('people.list', {})),
     savepoints: () => (tools ? selectSavePoints(tools.savePoints()) : null),
     history: () => (tools?.history ? selectHistory(tools.history()) : null),
-    prompts: () => selectPrompts(Object.fromEntries(['npc-state-delta', 'story-director'].map(id => [id, sdk?.settings?.(id) ?? null]))),
+    promptBlocks: () => { const source = sdk?.promptBlocks?.(); return source ? promptBlocksView(source) : null; },
     inspector: (_read, args) => (tools ? selectInspector({ replies: tools.replies(), reply: i => tools.reply(i) }, args?.index) : null),
   };
 }

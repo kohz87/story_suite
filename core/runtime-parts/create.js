@@ -18,6 +18,9 @@ import { stateLinesOf } from './state-lines.js';
 import { HOST_SETTINGS_DEFAULTS } from '../sdk/constants.js';
 import { loadSettings } from '../settings/load.js';
 import { createCardNotes } from '../settings/card-notes.js';
+import { createPromptHost } from '../prompt-blocks/host.js';
+import { createPromptActions } from '../prompt-blocks/actions.js';
+import { bindPromptHost } from '../prompt-blocks/bound.js';
 import { displayLines } from '../../modules/scene/extras.js';
 import { DEFAULT_HIDDEN } from '../../packs/screens/registry.js';
 import { SCENE_SCREEN_ID } from '../../packs/screens/defaults/scene.js';
@@ -245,8 +248,14 @@ export function createRuntime({
         if (result.error === MODEL_CALL_ERRORS.EMPTY) return '';
         throw Object.assign(new Error(result.message), { code: result.error });
     };
+    // The prompt blocks (Settings: Prompts and card): the registered modules' blocks and the reader's texts, bound for the modules that build prompts.
+    const prompts = createPromptHost({
+        moduleDefs: () => registry.modules(), core: () => base(), writeCore: (key, value) => base.set(undefined, key, value), moduleSettings: id => base(id), metadata: chatMetadata,
+        saveMetadata: () => { try { const c = live() ?? ctx; (c.saveMetadata ?? c.saveMetadataDebounced)?.call(c); } catch { /* saved with the next chat write */ } },
+    });
+    bindPromptHost(prompts);
     const publicPaths = createPublicPaths();   // the paths modules offer to the public API (sdk.registerPublicPaths)
-    const made = createSdk({ publicPaths, store, bus, registry, settings, events, chat: () => ctx.chat, onRegister: def => onRegister?.(def), rewind,
+    const made = createSdk({ prompts, publicPaths, store, bus, registry, settings, events, chat: () => ctx.chat, onRegister: def => onRegister?.(def), rewind,
         substitute: text => substituteNames(text, ctx), dialog: (screenId, opts) => dialogOpener?.(screenId, opts) ?? null,
         dialogCurrent: () => dialogCurrent?.() ?? null, reread: (index, options) => turn?.reread(index, options), callModel: modelCalls.callModel, timeline, seed: () => turn?.seed(), cardSettings,
         flag: name => flagOn(() => ctx.extensionSettings, name),
@@ -332,6 +341,6 @@ export function createRuntime({
     const setGuardRefresh = fn => { guardRefresh = typeof fn === 'function' ? fn : null; };
     /** `writes`: the reader's own stores for the Story Suite view (the public sdk reads settings and has no setter). */
     const notes = createCardNotes({ root: () => ctx.extensionSettings, save: () => ctx.saveSettingsDebounced?.() });
-    const writes = Object.freeze({ settings: Object.freeze({ set: (id, key, value) => settings.set(id, key, value), keep: notes.keep, kept: notes.kept }), features: Object.freeze({ set: (id, on) => features.set(id, on) }) });
+    const writes = Object.freeze({ settings: Object.freeze({ set: (id, key, value) => settings.set(id, key, value), keep: notes.keep, kept: notes.kept }), features: Object.freeze({ set: (id, on) => features.set(id, on) }), prompts: createPromptActions(prompts) });
     return { writes, registry, settings, features, store, bus, events, sdk, api, turn, rpgLoader, setGuardRefresh, markReady: made.markReady, bindPanels: made.bindPanels, initial, packs: packPart, cardSettings, setDialog, display, ownCalls, callQueue, timeline };
 }

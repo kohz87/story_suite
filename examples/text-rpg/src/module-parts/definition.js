@@ -11,6 +11,7 @@ import { spend, skillEdit } from './commands/spend.js';
 import { rest } from './commands/rest.js';
 import { dice } from './commands/dice.js';
 import { narratorRules } from './static-text.js';
+import { RULES_BLOCK } from './prompt-blocks.js';
 import { tailOf } from './tail.js';
 import { rollCards } from './roll-cards.js';
 import { beforeGenerate } from './hooks.js';
@@ -28,6 +29,7 @@ export function textRpgModule(sdk = null) {
         name: 'Text RPG',
         icon: 'fa-dice-d20',
         version: VERSION,
+        promptBlocks: [RULES_BLOCK],
         // Numbers that move are counters: a replay after a deleted reply adds each change instead of writing the number the deleted reply left.
         // (`downtime`: what each reply's `+ downtime` added, per-reply bookkeeping fitted on replay)
         domains: { textRpg: { initial: initialState, validate, counters: COUNTERS, scratch: ['downtime'] } },
@@ -42,7 +44,7 @@ export function textRpgModule(sdk = null) {
         },
         queries: queriesOf(sdk),
         cards: rollCards(),
-        context: { feature: FEATURE, static: () => (active(sdk) ? narratorRules(ownSettings(sdk)) : ''), tail: tailOf, budget: 600 },
+        context: { feature: FEATURE, static: () => (active(sdk) ? sdk?.promptText?.(RULES_BLOCK.id) ?? narratorRules(ownSettings(sdk)) : ''), tail: tailOf, budget: 600 },
         hooks: { beforeGenerate: Object.assign(beforeGenerate, { feature: FEATURE }) },
         settings: SETTINGS,
         widgets: {
