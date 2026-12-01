@@ -2,7 +2,7 @@
 
 import { readRecord } from '../../../core/persist.js';
 import { oneLine } from '../../../core/text.js';
-import { receiptCue } from '../../../modules/rpg/cue.js';
+import { receiptCue } from '../../../core/prompt-parts/receipt-cue.js';
 import { diffStates } from './diff.js';
 import { hideWords } from './hidden-words.js';
 

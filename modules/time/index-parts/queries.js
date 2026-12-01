@@ -4,7 +4,7 @@ import { replyTimeLines } from './reply-time.js';
 import { replyQuestLines } from '../tracker/tracker-queries-parts/reply-quests.js';
 import { makeCalendar } from '../calendar.js';
 import { calendarOf, timeSettings } from '../records.js';
-import { slotValue } from '../../rpg/slot.js';
+import { slotValue } from '../../../core/slot.js';
 import { isInt } from './shared-int.js';
 
 const copy = value => structuredClone(value);

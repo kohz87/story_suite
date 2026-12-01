@@ -88,7 +88,6 @@ reaches the story.
 
 ## What still runs
 
-- `prepare` (the RPG code, when the chat needs it).
 - **The whole `rebuild`.** After an edit it is needed:
   - `settleAll` stamps the swipe mark again (the mark hashes the reply's opening, `persist/marks-parts/mark.js`);
   - the checkpoint trust and the memos are worked out again over the new text;
@@ -97,7 +96,7 @@ reaches the story.
 
   A reduced rebuild was not taken: what it would save (about 106 ms at 201 messages) is not needed to meet
   the line.
-- The held fight board's resume and restore, `timeline.settle()`, the timeline's recovery, and the `head` event
+- A held interaction's resume and restore, `timeline.settle()`, the timeline's recovery, and the `head` event
   with reason `edit` (the UI and the public API see the edit as before).
 - NPC State's own `MESSAGE_EDITED` listeners. They are its own, and not the core reconcile.
 

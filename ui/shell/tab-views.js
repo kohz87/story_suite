@@ -1,6 +1,5 @@
-// Builds the renderer for every built tab (Party, Bag, Here, Fight, Activity, World, Journal); the Fight tab is the activity host with the fight renderer from a view-model and a shared context.
-import { partyTab } from '../tabs/party/party.js';
-import { openSheet } from '../tabs/party/slot-picker.js';
+// Builds the renderer for every built tab (Bag, You, Here, Activity, World, Journal) from a view-model and a shared context.
+import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTable } from '../tabs/bag/bag-table.js';
 import { itemSheet } from '../tabs/bag/item-sheet.js';
 import { youTab } from '../tabs/you/you-tab.js';
@@ -12,32 +11,30 @@ import { journalSections } from '../tabs/journal/journal-sections.js';
 import { openQuestEditor } from '../tabs/journal/quest-editor.js';
 import { openWorldEditor } from '../tabs/world/editor.js';
 
-const BUILDERS = { party: partyTab, you: youTab, bag: bagTable, here: hereTab, fight: sceneTab, scene: sceneTab, world: worldTab, journal: journalSections };
+const BUILDERS = { you: youTab, bag: bagTable, here: hereTab, scene: sceneTab, world: worldTab, journal: journalSections };
 
 /** Returns the tab ids that have a built renderer. */
 export const BUILT_TABS = Object.freeze(Object.keys(BUILDERS));
 
 /**
  * Returns `(tab, vm) => node | null`. `ctx` = { port, prefs, go, backStack, doc, width(), focusPerson?() }; null when the tab has no renderer or no view-model.
- * The Bag gets a sheet opener and the party names; the Party sheets and the Bag sheets share one bottom-sheet frame.
+ * The Bag gets a sheet opener; the Bag's sheets share one bottom-sheet frame.
  */
 export function createTabViews(ctx) {
   const { port, backStack = null, doc = globalThis.document } = ctx;
   return (tab, vm) => {
     const build = BUILDERS[tab];
     if (!build || !vm) return null;
-    const party = port.view('party');
-    const members = Object.fromEntries((party?.members ?? []).map(m => [m.id, m.name]));
-    const portraits = Object.fromEntries((party?.members ?? []).map(m => [m.id, m.portrait ?? null]));
     let sheet = null;
     const own = {
       ...ctx,
       doc,
       backStack,
       back: backStack,
-      members,
-      portraits,
-      pcId: party?.pcId ?? null,
+      // The reader is the one member (their things belong to `party`).
+      members: { party: 'You' },
+      portraits: {},
+      pcId: 'party',
       refresh: () => ctx.refresh?.(),
       command: (type, payload) => port.command(type, payload),
       openSheet: (el, label) => {
@@ -68,8 +65,7 @@ export function createTabViews(ctx) {
     }
     if (tab === 'you') {
       const command = (type, payload) => port.command(type, payload);
-      // (the plug-in sheet's own screen when the party view names one, as the old Party tab's button did)
-      own.onNewCharacter = () => port.open?.(typeof party?.newCharacterScreen === 'string' && party.newCharacterScreen ? party.newCharacterScreen : 'story-block/new-character', null);
+      own.onNewCharacter = () => port.open?.('story-block/new-character', null);
       own.onEdit = vm.skillsOn === false ? null : () => own.openSheet(skillsEditSheet(vm.skills, { command, done: () => own.close() }), 'Edit skills');
     }
     return build(vm, own);

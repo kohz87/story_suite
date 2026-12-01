@@ -6,8 +6,7 @@ import { selectDirector } from './settings-director.js';
 import { selectMoneyRows } from './money-rows.js';
 import { selectSent } from './tools.js';
 import { peopleRows } from './people-settings/index.js';
-import { selectRpgRows } from './rpg-rows.js';
-import { rpgFeatureRows, withoutRpgFeatures } from './rpg-features.js';
+import { selectBagRows, withoutBagFeatures } from './bag-settings.js';
 import { worldRows } from './settings-world.js';
 import { extrasRows, withExtras } from './settings-extras.js';
 import { selectPacks } from './packs.js';
@@ -19,7 +18,6 @@ import { CARD_TEXT, PRESET_TEXT } from './module-text.js';
 import { moduleCosts } from './module-costs.js';
 import { groupRowsByPlace } from './settings-by-place.js';
 import { CORE_FEATURE } from '../../core/features.js';
-import { LEAN_RPG_FEATURE } from '../../modules/rpg/names-parts/feature.js';
 
 // The Settings page a module's feature switches belong to, when it is not the module's own id.
 const SECTION_OF = { 'npc-state-delta': 'people', 'story-director': 'director' };
@@ -112,18 +110,16 @@ export function selectSettings(answers) {
   const budgetRows = rowsOf('Budgets', BUDGETS, host, schema, defaults);
   const t = isObj(a.tools) ? a.tools : {};
   const sent = selectSent(t.sent ?? null);
-  const parts = withoutRpgFeatures(withExtras(moduleParts(hasFeatures ? a.features : [], iconsOf(a.modules)), hasFeatures ? a.features : []));
+  const parts = withoutBagFeatures(withExtras(moduleParts(hasFeatures ? a.features : [], iconsOf(a.modules)), hasFeatures ? a.features : []));
   const costs = moduleCosts(hasFeatures ? a.features : [], parts.defList.filter(d => CARD_TEXT[d.id]), a.staticTokens);
   const defList = parts.defList.map(d => (CARD_TEXT[d.id] ? { ...d, tokens: costs.cards[d.id] } : d));
   const { set } = parts;
-  // The RPG and fights page only while the RPG is on (its stored values stay as they are); a host without the RPG feature keeps the page.
-  const rpgOff = hasFeatures && a.features.some(f => f?.id === LEAN_RPG_FEATURE && f.on !== true);
   const packs = selectPacks(a.packsAnswers);
   const sections = [
     section('start', 'Play', 'Start', 'How much the suite tracks, and the modules with their features.', packs.pairing ? selectYouStartRows(a.packsAnswers?.own, a.money) : [], 'start'),
     section('look', 'Play', 'Look', 'Skin and text.', rowsOf('Skin', LOOK, host, schema, defaults)),
     section('people', 'Rules', 'People', 'Feelings and their pacing, stages, who gets a dossier, Refresh, portraits and the map.', peopleRows(a.people, { presets: a.peoplePresets, features: a.features })),
-    ...(rpgOff ? [] : [section('rpg', 'Rules', 'Text RPG', 'Combat Rules v1, progression, fights, and what you take, carry and wear. The checks’ numbers are in Director.', [...selectRpgRows(a.rpg), ...rpgFeatureRows(hasFeatures ? a.features : [])])]),
+    section('bag', 'Rules', 'Bag and gear', 'The load you carry and what weighs you down.', selectBagRows(a.bag, hasFeatures ? a.features : [])),
     ...selectPluginPages(a.modules, hasFeatures ? a.features : [], a.pluginValues),
     section('world', 'Rules', 'World and time', 'One calendar, one weather, the map and time rules.', worldRows(a.director, hasFeatures ? a.features : [], a.directorCalls)),
     ...[selectDirector(a.directorPage)].filter(Boolean),

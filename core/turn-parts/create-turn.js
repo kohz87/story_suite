@@ -2,7 +2,6 @@
 
 import { PRECHECK } from '../../modules/assist/classifier.js';
 import { makeView } from '../sdk.js';
-import { SLOT_NUMBER } from '../runtime/skill-slots.js';
 import { FLAGS, flagOn } from '../runtime/flags.js';
 import { contentText, contextRoom } from '../turn/text.js';
 import { createSession } from '../turn/session.js';
@@ -25,7 +24,6 @@ import { REPLY_BUSY_MAX_MS, ASSIST_WAIT_MS, PREPARE_WAIT_MS } from './waits.js';
 import { createSealIdle } from '../turn/seal-idle.js';
 
 // A story line that practises a skill (`practice-N`, data-modules/part.js): the lines a reply is marked for (see captureEach).
-const PRACTICE_LINE = new RegExp(`\\|\\s*kind\\s*:\\s*practice-${SLOT_NUMBER}\\b`, 'iu');
 
 // SillyTavern's extension_prompt_types and extension_prompt_roles, when the context lacks them.
 const IN_PROMPT = 0;
@@ -149,7 +147,7 @@ export function createTurn({ ctx, live = () => ctx, store, bus, registry, settin
     const stopChangedInputs = () => watch.stopChanged();
     const interactionError = watch.errorOf;
     // The capture flow (turn/capture-flow.js): wired here, after the session's `problem` it is given and before the Re-read that calls it.
-    const { changeHeads, readBlock, strayProblems, capped, assistRoom, lateLines, nowLines, captureLines, afterCapture, stepSeeds, captureEach, storySeeds, heldInReply, withCaps, LATE, NOW } = createCaptureFlow(s, { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, PRACTICE_LINE, HOOK_TIMEOUT_MS, isolated, interactionError });
+    const { changeHeads, readBlock, strayProblems, capped, assistRoom, lateLines, nowLines, captureLines, afterCapture, stepSeeds, captureEach, storySeeds, heldInReply, withCaps, LATE, NOW } = createCaptureFlow(s, { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, HOOK_TIMEOUT_MS, isolated, interactionError });
     const { reread, saveText, redraw } = createReread(s, { ctx, metadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, problem, openReceipts, trySave });
 
     const { discardRepair } = createDiscard({ ctx, reread, refusal });

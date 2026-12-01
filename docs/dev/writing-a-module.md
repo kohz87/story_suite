@@ -4,10 +4,7 @@ A plug-in module is a SillyTavern extension of its own that adds rules, state an
 people. The short, rule-first version for AI coding assistants is the "Writing a plug-in module" part of
 [`AI-README.md`](../../AI-README.md); both say the same things.
 
-Two modules are built as demonstrations. Read them beside this page:
-
-- `examples/fishing`: a small mini-game (a domain, three commands, queries, a widget). See its README.
-- `examples/text-rpg`: a rules module that shapes the narrator's prompt, fills the Party tab and replaces a built-in feature.
+One module is built as a demonstration. Read it beside this page: `examples/fishing`, a small mini-game (a domain, three commands, queries, a widget). See its README.
 
 ## 1. What a module is
 
@@ -18,7 +15,7 @@ const host = globalThis.StoryBlock;
 host.ready.then(sdk => sdk.registerModule(myModule(sdk)));
 ```
 
-(`examples/fishing/index.js`, `examples/text-rpg/index.js`.) The global is still named `StoryBlock`, for old extensions.
+(`examples/fishing/index.js`.) The global is still named `StoryBlock`, for old extensions.
 `sdk` is the only door into Story Suite. Never import its files and never reach into SillyTavern.
 
 The definition says what the module owns: state (**domains**), writes (**commands**), reads (**queries**), the story lines the
@@ -35,7 +32,7 @@ it saves the state on the reply, replays it, shows the settings and keeps the pr
 | A mini-game or an activity with state | A module |
 | Only some extra prompt text | A data module or a pack |
 
-Write a module only when the code has to decide something. If a field and a template do it, use a data module. (A data module whose role is `character`, `skills`, `foes` or `rules` goes quiet while a feature replaces the RPG: no grammar or tail line, its story lines refused quietly, its values kept.)
+Write a module only when the code has to decide something. If a field and a template do it, use a data module.
 
 ## 2. The 10-minute walk-through: a camp
 
@@ -58,7 +55,7 @@ if (host?.ready && typeof host.ready.then === 'function') {
 }
 ```
 
-`manifest.json` (copy `examples/text-rpg/manifest.json`):
+`manifest.json` (copy `examples/fishing/manifest.json`):
 
 ```json
 {
@@ -184,7 +181,7 @@ Read the value with `sdk.settings('camp').warn` (in a handler, `ctx.settings('ca
 
 ### Step 9: try it
 
-Run the module through the testkit (section 10). The whole working file is about 45 lines. Turn it on in SillyTavern, send a reply that ends
+Run the module through the testkit (section 7). The whole working file is about 45 lines. Turn it on in SillyTavern, send a reply that ends
 with `! wood gather | amount: 2` and the Camp's tail line appears. Swipe the reply and the wood goes back.
 
 ## 3. The definition, key by key
@@ -209,7 +206,7 @@ it with a plain sentence: `registerModule` throws, and `index.js` logs it (the `
 | `features` | Switches. |
 | `settings` | Settings rows and panels. |
 | `cards` | Cards under replies. |
-| `screens`, `widgets` | Screens and widgets (section 8). |
+| `screens`, `widgets` | Screens and widgets. The view has no mount for them now (the Party tab that opened a plug-in's screen is gone), so nothing draws them yet. |
 | `interactions` | Activities the reader plays through the interaction port (`docs/dev/interaction.md`). |
 | `headerControls` | One toggle in the game view's title bar. |
 | `tabs` | Accepted, but the current view draws its own fixed tabs and none of a module's. Do not build on them. |
@@ -261,9 +258,9 @@ a spend of points). The full list is `docs/v2/SPEC.md` §3.2.
 ### `queries`
 
 A function `(state, args, tools)`. Return `null` when the module or its feature is off. A query may be a function with properties:
-`Object.assign(fn, { feature: 'camp.on', fallback: true })` (see section 7 for `fallback`).
+`Object.assign(fn, { feature: 'camp.on', fallback: true })` (a `fallback` query answers only when the plain owner of the name is held back, its feature is off, or it answers `null`; a second plain owner of a name is refused).
 
-The host answers some queries for any module. `persona.name` → the reader's persona name (a string, `''` with none), the name a New character wizard starts with. `persona.portrait` → a safe URL (`/User%20Avatars/<file>`) of the reader's persona picture, or `null` when there is none or its URL is not safe in a CSS `url("...")`; draw it with `--wz-pic` and keep a letter for `null` (`examples/text-rpg/src/wizard/summary.js`). It reads SillyTavern's live context and is stored nowhere, so a replay does not meet it.
+The host answers some queries for any module. `persona.name` → the reader's persona name (a string, `''` with none). `persona.portrait` → a safe URL (`/User%20Avatars/<file>`) of the reader's persona picture, or `null` when there is none or its URL is not safe in a CSS `url("...")`; draw it with `--wz-pic` and keep a letter for `null`. It reads SillyTavern's live context and is stored nowhere, so a replay does not meet it.
 
 ### `capture`
 
@@ -288,37 +285,37 @@ Rules of the prompt are in section 6.
 ### `hooks`
 
 A hook is a function the host calls. The ones the examples use: `beforeGenerate(view, info)` returns `{ commands: [{ type, payload }] }`
-to run system steps before a reply (Text RPG draws its dice this way, `examples/text-rpg/src/module-parts/hooks.js`).
+to run system steps before a reply (for example to draw dice before the reply).
 Others are `afterCapture`, `canGenerate` and a few named ones (`docs/v2/SPEC.md` §6). A hook asks for steps; it never writes state itself.
 
 ### `features`
 
 ```js
 features: [{
-  id: 'text-rpg.on', label: 'Text RPG', default: false, prompt: true, replaces: ['story-block.rpg'],
+  id: 'camp.on', label: 'Camp', default: false, prompt: true,
   describe: 'One sentence the reader sees under the switch.',
 }]
 ```
 
 Keys: `id`, `label`, `describe`, `default`, `prompt`, `needs` (`{ kinds, commands, queries, why }`: what another module must register for
-this to work), `presets` (`{ lean, full }`: the value for the "How much to track" presets) and `replaces` (section 9).
+this to work), `presets` (`{ lean, full }`: the value for the "How much to track" presets) and `replaces` (the ids of built-in features yours switches off).
 
 ### `settings`
 
 ```js
 settings: {
-  section: 'Text RPG',                              // the title of your Rules page
+  section: 'Camp',                                  // the title of your Rules page
   defaults: { tone: 'standard', style: '' },
   schema: {
-    tone: { type: 'choice', label: 'Text RPG: Tone', feature: 'text-rpg.on', options: [{ value: 'gritty', label: 'Gritty' }, …] },
-    survival: { type: 'bool', label: 'Text RPG: Survival', feature: 'text-rpg.on' },
-    statNames: { type: 'text', label: 'Text RPG: Stat names', max: 80, feature: 'text-rpg.on' },
-    style: { type: 'text', form: 'prompt', label: 'Text RPG: House style', max: 2000, builtin: DEFAULT_STYLE, feature: 'text-rpg.on' },
+    tone: { type: 'choice', label: 'Camp: Tone', feature: 'camp.on', options: [{ value: 'gritty', label: 'Gritty' }, …] },
+    survival: { type: 'bool', label: 'Camp: Survival', feature: 'camp.on' },
+    statNames: { type: 'text', label: 'Camp: Stat names', max: 80, feature: 'camp.on' },
+    style: { type: 'text', form: 'prompt', label: 'Camp: House style', max: 2000, builtin: DEFAULT_STYLE, feature: 'camp.on' },
   },
 }
 ```
 
-(`examples/text-rpg/src/module-parts/settings.js`.) Field types: `bool`, `int` (`min`, `max`), `choice` (`options`, `form: 'segmented'`), `text`
+Field types: `bool`, `int` (`min`, `max`), `choice` (`options`, `form: 'segmented'`), `text`
 (`max`), `list` (`of`) and `profile`. The Rules page draws `bool`, `int`, `text` and `choice`. A `text` field with `form: 'prompt'` is the
 prompt editor: it starts empty (meaning "the built-in text"), shows `builtin` prefilled and has a Reset to default. Other field keys:
 `label`, `help`, `group`, `feature` (the row shows only while that feature is on), `readOnly`, `shows`.
@@ -360,8 +357,7 @@ state from the stored changes, and the result must equal what live play gave. Br
 5. **Keyed maps, not arrays, for per-item records.** `{ [id]: {…} }`, never a list you edit by position. A change to "item 3 of a list" is
    positional and fails when an earlier item went with a deleted reply. A list that only grows at the end is fine. Per-item counts
    are a map (`practice: { lore: 4 }` with counter `members/*/practice/*`), not a list of pairs.
-6. **Derive, do not store, what follows from other state.** Text RPG stores `xp` and `bought`; level, points and active skills are computed on each read
-   (`examples/text-rpg/src/module-parts/standing.js`). A stored copy goes wrong when a middle delete takes half of it.
+6. **Derive, do not store, what follows from other state.** Store `xp` and what was bought; the level and the points left are computed on each read. A stored copy goes wrong when a middle delete takes half of it.
 7. **Per-reply bookkeeping lives under the reply's id** (`ctx.carrier.sid`) or in the receipt's `data`, never as a field of a shared object an earlier reply made.
    Name such top-level fields in `scratch`.
 8. **A middle delete** removes that reply's changes. The blocks after it replay on the new base; one that no longer applies is skipped and reported, the rest stay.
@@ -370,13 +366,12 @@ state from the stored changes, and the result must equal what live play gave. Br
 10. **Plain JSON in the domain** and in `data`. No functions, no `undefined`, no class instances.
 11. **Old receipt data goes.** `data` older than 200 replies may be dropped. Keep what you need later in your domain.
 
-Detail: `docs/v2/SPEC.md` §2.2 and `docs/v2/REPLAY.md`. Text RPG's README has a worked list of its own choices.
+Detail: `docs/v2/SPEC.md` §2.2 and `docs/v2/REPLAY.md`.
 
 ## 5. The reader's clicks and the story
 
 Story actions come from the story: the narrator writes a change line, or the reader says it in a message. There are no buttons for story
-actions except through the interaction port (`docs/dev/interaction.md`). Bag management and sheet management (spend points, edit a skill) are
-fine. A widget may send a command, as the reader's action (`api.command(type, payload)` runs with cause `ui`). Commands marked `internal`
+actions except through the interaction port (`docs/dev/interaction.md`). Bag management is fine. A widget may send a command, as the reader's action (`api.command(type, payload)` runs with cause `ui`). Commands marked `internal`
 or `prelude` are refused from the view.
 
 ## 6. The prompt and its budget
@@ -385,89 +380,20 @@ or `prelude` are refused from the view.
   only with code, settings, packs or a feature. Put a new static line behind a feature (or a setting). The whole static prompt is pinned by a
   golden test of the suite; yours is yours to pin by comparing two replies with different state.
 - **Tail** (`context.tail(view)`): the per-reply facts. Code writes them, with code's numbers. `lines` first, then `optional` lines, which go first when room is short.
-  Put the line that must survive first (Text RPG puts the dice note ahead of the per-member lines).
-- **Budget:** the tail share is about 1,500 tokens for everyone and your `budget` is what you ask for (about 4 characters a token). Fishing asks for 20,
-  Text RPG for 600. Ask for the least that works. The static part is never trimmed; too big and the reader gets a "context too small" notice.
+  Put the line that must survive first.
+- **Budget:** the tail share is about 1,500 tokens for everyone and your `budget` is what you ask for (about 4 characters a token). Fishing asks for 20. Ask for the least that works. The static part is never trimmed; too big and the reader gets a "context too small" notice.
 - The model never sees JSON. Render compact text. Numbers the reader's character needs in words ("Hurt", "very strong") are better than raw stats.
 - Names `{{user}}` and `{{char}}` are filled in for you.
 
 Detail: `docs/dev/prompt-and-context.md`.
 
-## 7. The Party tab
-
-The Party tab draws from queries. A module that keeps characters answers them:
-
-| Query | Answer | Kind |
-|---|---|---|
-| `party.actors` | `[{ id, name, pc? }]`, the people, with `pc: true` for the reader's own | plain |
-| `party.newCharacter` | a screen id to open for "Create your character" while the reader has no character, else `null` | plain |
-| `party.pc` | `{ id }` of the reader's own character, else `null` (the Bag's gear and the shared bag follow it) | plain |
-| `rpg.sheet` | one row per member: `line`, `level`, `bars`, `effects`, `stats`, `skills`, `points`, … | **fallback** |
-| `party.levels` | `[{ id, name, level, left }]` | **fallback** |
-| `party.names` | `[{ id, name }]`, everyone you ever had, those who left too (the Bag names who left and still holds things) | plain |
-
-A name has one plain owner. The built-in RPG is the plain owner of `rpg.sheet` and `party.levels`, so yours must be `fallback: true` (a second plain
-owner is refused). A fallback answers only when the plain owner is held back, its feature is off, or it answers `null`; that is
-Text RPG's case (on while the RPG is off). The built-in RPG's `party.actors` is itself a fallback, so a plain `party.actors` of yours is asked first.
-`party.newCharacter` is plain too. Gate each on your feature and answer `null` when off (`examples/text-rpg/src/module-parts/queries.js`).
-
-```js
-queries: {
-  'rpg.sheet': Object.assign(state => rows, { fallback: true, feature: 'my.on' }),
-  'party.actors': Object.assign(state => actors, { feature: 'my.on' }),
-}
-```
-
-A sheet row may carry its own **row commands**: `commands: { spend: 'my.spend', skillEdit: 'my.skillEdit', export: 'my.export' }`. The Party tab then sends your commands
-for spending points and editing skills, not the RPG's (`examples/text-rpg/src/module-parts/sheet-row.js`); `export` names a *query* `{ id, inventory?, money? }` → `{ ok, name, fileName, text, own, level, points, items, money }` that the Export sheet asks instead of the RPG's `rpg.characterFile` (a file in the RPG's character file shape, so the New character wizards read each other's). Names are short strings of letters, digits, `.` and `-`.
-
-To have the Party tab edit skills itself, a row also sends `skillForm: { slots, types, nameMax, aboutMax, costMax }` and a `type` on each skill. **Edit skill** then opens a form
-whose Save sends your `skillEdit` `{ member, name, about, stat, type, cost: { pool: 'sp' | 'mp', n } | null }` (`stat` is one of the seven, in lower case) and whose Remove sends `{ member, name, remove: true }`;
-the heading's **Edit** opens the same form for a new name while the member holds fewer than `slots` skills. A refusal's `message` is shown in the form. `skillForm: null` hides both buttons
-for that member. A row without `skillForm` gets no form: your command is sent `{ member, skill? }`.
-
-## 8. Opening a screen in the view's sheet
-
-The view draws one kind of module screen: a plug-in's own screen, in the bottom sheet. Declare a widget and a screen whose template names it:
-
-```js
-widgets: {
-  'camp.new-hand': { props: {}, feature: 'camp.on', render: (el, props, api) => { /* draw into el; return a cleanup or nothing */ } },
-},
-screens: [{
-  id: 'camp/new-hand', title: 'New hand', mounts: ['dialog'], feature: 'camp.on',
-  template: '<ss-widget name="camp.new-hand" data-props="{}"></ss-widget>',
-}],
-```
-
-Widget names start with your module id and a dot; screen ids are `module/name`. `render(el, props, api)` gets `api = { command, query, preview, commit, on, close }`;
-`api.close()` closes the sheet. The Party tab opens such a screen when `party.newCharacter` answers its id (Text RPG: `text-rpg/new-character`,
-`examples/text-rpg/src/widget/new-character.js`). Only a plug-in's screen opens this way, only while its module is not dormant and its feature is on
-(`core/boot/screen-source.js`, `ui/wizard/plugin-screen.js`). Fishing's widget, `fishing-activity.fishing`, is the other example: a self-contained
-widget that takes `props` and an `api` and never reads message text.
-
-Draw with the suite's form styles. Do not draw markup from story text. Do not build on `tabs`.
-
-## 9. Replacing a built-in feature
-
-`replaces: ['story-block.rpg']` on a feature of yours means: turning yours on turns that one off, and turning that one on turns yours off. The reader never has both.
-Your module is active only while *your feature is on **and** the replaced one is off*; check both in one helper and use it everywhere
-(`examples/text-rpg/src/module-parts/active.js`):
-
-```js
-export const active = source => source?.feature?.('text-rpg.on') === true && source?.feature?.('story-block.rpg') !== true;
-```
-
-Gate your commands, queries, context and hook on it. Answer `FEATURE_OFF` quietly from a command, `null` from a query.
-If the inventory has gear on, you can use its commands (Text RPG wears gear with `ctx.call('gear.wear', …)`, `examples/text-rpg/src/module-parts/kinds/wear.js`); a module that is not there answers `UNKNOWN_COMMAND`, which a handler may catch to treat the command as optional.
-
-## 10. Testing with the testkit
+## 7. Testing with the testkit
 
 The testkit is a fake SillyTavern and a whole Story Suite host on it (`testkit/index.js`). In this repository a test imports it by relative path
-(`examples/text-rpg/tests/helpers/host.js`). Your extension lives in its own repository, so **copy** a small helper from the examples and point it at
-a checkout of Story Suite (`import { createHost } from '<path to story_suite>/testkit/index.js'`). Start from one of two helpers:
+(`testkit/index.js`). Your extension lives in its own repository, so write a small helper and point it at
+a checkout of Story Suite (`import { createHost } from '<path to story_suite>/testkit/index.js'`). Two ways to start:
 
-- `examples/text-rpg/tests/helpers/host.js`: a real host, `createHost({ modules: [def], settings: { features: { 'camp.on': true } } })`, with `host.send(text, reply)`,
+- `createHost` (`testkit/host.js`): a real host, `createHost({ modules: [def], settings: { features: { 'camp.on': true } } })`, with `host.send(text, reply)`,
   `host.swipe(reply)`, `host.sdk`, `host.store.rebuild()`, `host.head()`, `host.close()`.
 - `examples/fishing/tests/helpers/fake-sdk.js`: a small fake sdk with a transaction `ctx` and carriers with swipes; no Story Suite needed. Faster, less true.
 
@@ -480,23 +406,23 @@ Write at least these tests (the first four every time):
 3. **Replay == live:** after two replies, `host.store.rebuild()` gives the same state; a second host built on a copy of the chat (`st: { chat, extensionSettings }`) gives the same state.
 4. **Swipe and middle delete:** `host.swipe(...)` replaces the changes; `host.st.swipeTo(i, 0)` brings them back; `host.st.deleteMessage(middle)` keeps the later replies' changes and a rebuild agrees.
 5. Feature off: the command answers `FEATURE_OFF`, the query `null`, the prompt has none of your lines.
-6. Static prompt: two replies with different state send identical bytes under your key (`host.st.promptLog`, `examples/text-rpg/tests/host.test.js`).
+6. Static prompt: two replies with different state send identical bytes under your key (`host.st.promptLog`).
 7. A Re-read: `host.turn.reread(index)` after editing `host.ctx.chat[index].mes`.
 
-`examples/text-rpg/tests/replay.test.js` is a full example. Run: `node --test "tests/*.test.js"`.
+`examples/fishing/tests/swipe.test.js` shows swipe and replay with the fake sdk. Run: `node --test "tests/*.test.js"`.
 The worked lantern example in `AI-README.md` ("A minimal module", "Testing a module") is also run as a test, so it is correct.
 
-## 11. Installing
+## 8. Installing
 
 1. Put the module in **its own git repository** with `manifest.json` at the root, so SillyTavern's **Install extension** (the extensions panel, "Install extension" with the repository's URL) can
    fetch it. A folder inside another repository cannot be installed that way. (For testing, copy the folder into
    `public/scripts/extensions/third-party/<name>/` or `data/<user>/extensions/<name>/`.)
-2. The manifest needs `"dependencies": ["third-party/story_suite"]` so SillyTavern loads Story Suite first, and `"js": "index.js"`. Copy `examples/text-rpg/manifest.json`.
+2. The manifest needs `"dependencies": ["third-party/story_suite"]` so SillyTavern loads Story Suite first, and `"js": "index.js"`. Copy `examples/fishing/manifest.json`.
    (The folder name of Story Suite there is the one SillyTavern installed it under.)
 3. Without Story Suite, `index.js` logs one line and the module stays off (see section 2, step 1).
 4. In Story Suite: Settings, the Start page, the module's card with its switch (the `name`, `icon` and `features` you gave). Its Rules page (the `settings.section`) shows while its feature is on.
 
-## 12. Checklist
+## 9. Checklist
 
 - [ ] `id` is lowercase; the domain, commands and queries are named `module.thing`.
 - [ ] `definitionProblems(def)` returns `[]`.

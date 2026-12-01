@@ -11,10 +11,10 @@ import { replayInputs } from './views.js';
 import { withPeople } from '../holding/person.js';
 import { settleReserve } from './timing.js';
 
-export function createCore({ packs, state: head = () => null, lifecycle = () => null, restore = () => ({ state: 'idle' }), settings = () => ({}), persona = () => '', boardOn = () => false, rpgReplaced = () => false } = {}) {
+export function createCore({ packs, state: head = () => null, lifecycle = () => null, restore = () => ({ state: 'idle' }), settings = () => ({}), persona = () => '' } = {}) {
     // The runtime's late-bound readers may not exist yet while the definition registers: read as "no state" until they do.
     const state = () => { try { return head(); } catch { return null; } };
-    // Whether a name is the reader's own (the persona's): the Party tab shows that character as You.
+    // Whether a name is the reader's own (the persona's): a post is not given to You.
     const isReader = name => {
         try { return isPersona(name, persona()); } catch { return false; }
     };
@@ -40,11 +40,11 @@ export function createCore({ packs, state: head = () => null, lifecycle = () => 
         if (ctx.cause !== 'ui' || ctx.caller !== null) refuse('REFUSED', '', 'Only a direct reader action in Setup may pin, attach or migrate.');
         if (restore()?.state === 'pending') refuse('RESTORE_PENDING', '', 'A restore is pending.');
     }
-    function guard(ctx, prefix, { kind, module, hash, generation, subject = 'chat', reads = [], imports = [], actor = false, decision = {}, pin = null, bound = false, localOnly = false, clock = false, party = false, bench = '', posted = null }) {
+    function guard(ctx, prefix, { kind, module, hash, generation, subject = 'chat', reads = [], imports = [], actor = false, decision = {}, pin = null, bound = false, localOnly = false, clock = false, posted = null }) {
         const predicate = { kind, module, hash, generation, subject };
         const adapters = pin?.definition.imports ?? activeDefinition(prefix, module)?.imports ?? {};
         const available = localOnly ? [] : Object.keys(adapters).filter(alias => adapters[alias].query === 'dataModules.public');
-        const selector = { module, subject, reads, imports, actor, ...(clock ? { clock: true } : {}), ...(party ? { party } : {}), ...(bench ? { bench } : {}), ...(posted ? { posted } : {}), ...(available.length ? { available } : {}),
+        const selector = { module, subject, reads, imports, actor, ...(clock ? { clock: true } : {}), ...(posted ? { posted } : {}), ...(available.length ? { available } : {}),
             ...(pin ? { adapters, subjects: decision.subjects ?? [] } : {}) };
         const source = copy(ctx.source);
         if (!source) refuse('DM_SCHEMA', '', 'A reply must hold this data module action.');
@@ -55,22 +55,15 @@ export function createCore({ packs, state: head = () => null, lifecycle = () => 
             predicate, inputHash: hashJson({ source, witness, predicate, decision }), ...(bound ? { replyBound: true } : {}) }, recorded);
         return recorded;
     }
-    function finish(ctx, prefix, draft, data, { pin = false, visits = 0, summary, notes = [], replan = false, result = null, xpFrom = null, practiceFrom = null, listsFrom = null } = {}) {
+    function finish(ctx, prefix, draft, data, { pin = false, visits = 0, summary, notes = [], replan = false, result = null, listsFrom = null } = {}) {
         const key = pairKey(ctx.source), standing = ctx.standing?.domains?.dataModules?.perReply?.[key];
         const actions = { ...(draft.perReply[key]?.actions ?? {}) };
-        // `xpFrom` (the RPG's fight XP, lean-rpg/fight.js): what a character's xp, soul and points were before the first story line of this reply that wrote
-        // XP, by block. The first line's is kept; later actions of the reply carry it on.
-        const rises = { ...(xpFrom ?? {}), ...(draft.perReply[key]?.xpFrom ?? {}) };
-        // `practiceFrom`: the practice and rank of a skill slot before the first story line of this reply that practised it, by block and slot (the RPG's practice by
-        // code puts them back, lean-rpg/practice.js). The first line's is kept.
-        const slots = {};
-        for (const module of new Set([...Object.keys(practiceFrom ?? {}), ...Object.keys(draft.perReply[key]?.practiceFrom ?? {})])) slots[module] = { ...(practiceFrom?.[module] ?? {}), ...(draft.perReply[key]?.practiceFrom?.[module] ?? {}) };
         for (const [id, action] of Object.entries(standing?.actions ?? {})) if (action.click) actions[id] ??= action;
         actions[ctx.cursor().block] = { visits, click: ctx.cause === 'ui' && !pin };
         // `listsFrom`: where each entry of a List of entries stood when this reply began, by block, subject and field ({ size, at: [original index or null] }), so that
         // a number in `at` always means the entry as the story saw it, whatever the reply's earlier lines dropped.
         const lists = listsFrom ?? draft.perReply[key]?.lists;
-        const next = { roots: Object.keys(actions).length, visits: Object.values(actions).reduce((n, action) => n + action.visits, 0), actions, ...(Object.keys(rises).length ? { xpFrom: rises } : {}), ...(Object.keys(slots).length ? { practiceFrom: slots } : {}),
+        const next = { roots: Object.keys(actions).length, visits: Object.values(actions).reduce((n, action) => n + action.visits, 0), actions,
             ...(lists && Object.keys(lists).length ? { lists } : {}) };
         if (next.roots > L.replyRoots || next.visits > L.replyVisits) refuse('DM_BUDGET', '', 'Data module reply budget exhausted.');
         // The story's lines leave room for the steps that settle the reply (what each block with reply-end functions can really cost): without it a full
@@ -98,5 +91,5 @@ export function createCore({ packs, state: head = () => null, lifecycle = () => 
             return ctx.fail(error.code, `${label}: ${reason}; nothing applied.`.slice(0, 280));
         }
     };
-    return { packs, lifecycle, restore, settings, boardOn, rpgReplaced, state, isReader, offers, dependency, reader, guard, finish, wrap };
+    return { packs, lifecycle, restore, settings, state, isReader, offers, dependency, reader, guard, finish, wrap };
 }

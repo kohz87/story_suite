@@ -115,11 +115,11 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('a Party sheet keeps 20 Tabs inside it (soak #2)', async (t) => {
+test('a Bag item sheet keeps 20 Tabs inside it (soak #2)', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
   const page = await stPage(1280);
-  await page.evaluate(() => globalThis.suite.open('party'));
-  await page.click('body > .su-layer [data-slot="weapon"]');
+  await page.evaluate(() => globalThis.suite.open('bag'));
+  await page.click('body > .su-layer .bag-row .bag-edit >> nth=0');
   await page.waitForSelector('.pty-sheet');
   let out = 0;
   for (let n = 0; n < 20; n += 1) { await page.keyboard.press('Tab'); if (!(await where(page)).sheet) out += 1; }
@@ -133,7 +133,7 @@ test('a sheet with no close button (the tracker editor) keeps 14 Tabs and Shift+
   // (Packs › Custom data › Edit opens the trackers sheet and that tracker's editor)
   await page.evaluate(() => globalThis.suite.settings());
   await page.click('body > .su-layer .gnav [data-top="packs"]');
-  await page.click('body > .su-layer .btn2:text-is("Edit") >> nth=0');
+  await page.click('body > .su-layer .sov .btn2:text-is("Edit") >> nth=0');
   await page.waitForSelector('.sh-ov[data-sheet="tracker-editor"]');
   assert.equal((await where(page)).sheet, true, 'the sheet has the focus on open');
   let out = 0;

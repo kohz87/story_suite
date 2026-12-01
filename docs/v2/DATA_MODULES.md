@@ -195,8 +195,7 @@ module is pinned, the shared renderer shows its fields and UI-kind buttons on it
 It draws a button only for a UI kind with no labels; a kind that asks for values is used from the
 pack's own screens. Only chat blocks offer Edit fields, Save as template and Remove. Every pinned chat
 block is listed on Settings → Blocks, with or without `show`. Its **Show as** choice (its own tab, a card on Home, both,
-or Hidden) redefines the block with a new `show`, keeping its tab name and icon; the RPG's role blocks are marked and
-shown by the RPG's tabs while the feature is on.
+or Hidden) redefines the block with a new `show`, keeping its tab name and icon.
 
 ### How a block draws its values
 
@@ -388,11 +387,7 @@ message indices. Subjects/offers are maps by canonical key, not positional list 
 created by inspection or an empty hook. `.view` returns `{chat: fields}` or `{characters: [...]}`
 with canonical IDs/names and flattened fields; `.public` returns only the named export's fields.
 
-`boardFlags` is also scratch and belongs only to Story Block's Fight board. Each entry is written by
-`rpg.boardSkill` on the reply whose Skill editor saved it; `flags` is `{ target, area, defence }`, and
-`key` identifies the Character block, slot and skill name ignoring case and spacing. Reads take the
-latest `rev` for each key. A newer edit may use keyed removes for older entries of that skill; replay
-never depends on a list position, and deleting the newer reply brings the older explicit choice back.
+`boardFlags` is old scratch the removed Fight board wrote; nothing writes or reads it now, and a chat that holds it keeps it.
 
 Capture order: parse/resolve → validate pin, dependencies, labels and budget → settle timers on
 a draft → check/choose template values → kind effects → rules → validate every touched domain →

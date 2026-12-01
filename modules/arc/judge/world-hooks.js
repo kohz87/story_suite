@@ -9,7 +9,7 @@ import { judgeScope, worldJudgeAsker } from './world-ask.js';
 import { rollAsker } from './roll-ask.js';
 import { rollCandidates } from '../../world/chronicle/world-judge/look-ahead.js';
 import { ledgerOf } from '../../world/chronicle/conditions/ledger.js';
-import { slotValue } from '../../rpg/slot.js';
+import { slotValue } from '../../../core/slot.js';
 
 /** The entries waiting for a verdict: [{ id, key, name, summary, place, conditions }], oldest first. */
 export function waitingEntries(state) {

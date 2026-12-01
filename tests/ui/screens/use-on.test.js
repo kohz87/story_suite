@@ -68,7 +68,7 @@ test('inventory: no Use on… without a module answering items.useOn', { skip: r
     assert.equal(el.querySelectorAll('.use-on').length, 0);
 });
 
-test('inventory: an answer that names its command (`via`, the RPG\'s own) sends that command; one that names none sends item.use; a malformed one is ignored', { skip: renderSkip }, async () => {
+test('inventory: every Use on… button sends item.use, whatever `via` an answer names; a malformed `via` is dropped', { skip: renderSkip }, async () => {
     const module = core();
     const state = partyState(module);
     const ask = extra => equipmentView(state, { query: queries(module, state, extra) });
@@ -83,10 +83,10 @@ test('inventory: an answer that names its command (`via`, the RPG\'s own) sends 
     openFold(el, 'it_pota0001', 'use');
     openFold(el, 'it_potb0001', 'use');
     const named = stack => foldOf(el, stack).querySelectorAll('button:not(.fold-cancel)');
-    assert.deepEqual(named('it_pota0001').map(button => text(button)), ['Mira', 'Ren'], 'the RPG\'s answer keeps the members\' order');
+    assert.deepEqual(named('it_pota0001').map(button => text(button)), ['Mira', 'Ren'], 'the answer keeps the members\' order');
     named('it_pota0001')[0].click();
     await settle();
     named('it_potb0001')[0].click();
     await settle();
-    assert.deepEqual(calls.map(([type, payload]) => [type, payload]), [['rpg.useItem', { stack: 'it_pota0001', target: MIRA }], ['item.use', { stack: 'it_potb0001', target: REN }]]);
+    assert.deepEqual(calls.map(([type, payload]) => [type, payload]), [['item.use', { stack: 'it_pota0001', target: MIRA }], ['item.use', { stack: 'it_potb0001', target: REN }]]);
 });

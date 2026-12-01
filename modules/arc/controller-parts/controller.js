@@ -10,7 +10,6 @@ import { ARC_PLANNER_BLOCK } from '../plan/prompt-block.js';
 import { promptText } from '../../../core/prompt-blocks/bound.js';
 import { judgePlan } from '../judge/run.js';
 import { eventWorld } from '../plan/event-world.js';
-import { fightsAmong } from '../../rpg/fights.js';
 import { MODULE_ID, NEEDS_TEXT, PLANNER_TIMEOUT_MS } from './constants.js';
 import { recentStory } from './story.js';
 import { isCarrier, liveSdk, stChat, toast } from './shared-host.js';
@@ -95,14 +94,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
         const minutes = director?.time?.minutes;
         let nowText = '';
         try { nowText = String(api.query?.('director.time', {})?.text ?? ''); } catch { nowText = ''; }
-        const fights = (() => {
-            try {
-                const modules = api.modules?.();
-                return Array.isArray(modules) ? fightsAmong(modules, MODULE_ID) : true;
-            } catch {
-                return true;
-            }
-        })();
+        const fights = false;   // no module runs fights
         return {
             state,
             threads: threadsWithArc(director, state),

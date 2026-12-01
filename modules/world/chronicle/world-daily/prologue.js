@@ -4,7 +4,7 @@
 
 import { makeCalendar } from '../../../time/calendar.js';
 import { packCalendarOf, startMinutes } from '../../../time/tracker/time.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { hashJson } from '../../hash.js';
 import { ask } from '../queries-parts/shared-ask.js';
 

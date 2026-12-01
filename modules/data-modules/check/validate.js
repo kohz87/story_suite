@@ -5,7 +5,7 @@ import { oneLine } from '../../../core/text.js';
 import { effects, rewardTypes } from './effects.js';
 import { collectOffers, imports } from './imports.js';
 import { refusalParts } from './refusal-parts.js';
-import { blockFunctions, layoutKeys, stageFields } from './layout.js';
+import { blockFunctions, layoutKeys } from './layout.js';
 import { migrations } from './migration.js';
 import { dataModuleDefaults } from './names.js';
 import { presentation } from './screens.js';
@@ -13,12 +13,10 @@ import { array, copy, defId, distinct, entries, named, normalizedKeys, scalar, s
 import { conditionType, fieldType } from '../expressions.js';
 import { fullModuleGrammar } from '../grammar.js';
 import { DATA_MODULES_CAPABILITY, DM_DESCRIPTORS as D, DM_LIMITS as L, dmInt, dmObject, dmOwn, dmSlug } from '../schema.js';
-import { ROLES } from '../../rpg/names.js';
 import { LIMITS as PACK_LIMITS, TAB_ID } from '../../../packs/limits.js';
 import { byteLength, checkPlain } from '../../../packs/safety.js';
 import { STRINGS } from '../../../core/strings.js';
 import { hasIcon } from '../../../packs/icons/index.js';
-import { isTypedSkills } from '../../../core/runtime/skill-slots.js';
 
 /** Checked definitions plus an optional catalog for imports from other packs. No state is read. */
 export function validateDataModules(value, { packId, capabilities = [], definitions = [] } = {}) {
@@ -51,8 +49,8 @@ export function validateDataModules(value, { packId, capabilities = [], definiti
         }
         // (`startsOff`: a card offer leaves the module for the reader to turn on; never filled in, so a definition without it keeps its hash)
         if (definition.startsOff !== undefined && definition.startsOff !== true) add('DM_SCHEMA', `${at}.startsOff`, 'startsOff is true or left out.');
-        if (definition.role !== undefined && !ROLES.includes(definition.role)) add('DM_SCHEMA', `${at}.role`, STRINGS.blocks.roleInvalid);
-        else if (definition.role !== undefined && definition.scope === 'character') add('DM_SCHEMA', `${at}.role`, STRINGS.blocks.roleChat);
+        // (`role` named a built-in sheet of a removed feature: it is kept as plain text and does nothing)
+        if (definition.role !== undefined && typeof definition.role !== 'string') add('DM_SCHEMA', `${at}.role`, 'role is text or left out.');
         if (definition.show !== undefined) {
             const show = definition.show;
             if (!dmObject(show) || Object.keys(show).some(key => !['tab', 'card', 'tabName', 'icon', 'into'].includes(key))
@@ -62,15 +60,11 @@ export function validateDataModules(value, { packId, capabilities = [], definiti
             else show.tabName = oneLine(show.tabName);
         }
         if (byteLength(JSON.stringify(definition)) > L.definitionBytes) add('DM_BUDGET', at, `A definition must fit ${L.definitionBytes} UTF-8 JSON bytes.`);
-        const typedSkills = definition.role === 'skills' && isTypedSkills(definition.state);
-        for (const [key, schema] of named(definition.state, definition.role === 'skills' ? (typedSkills ? L.skillsFields : L.skillsLegacyFields) : L.fields, `${at}.state`, add)) {
+        for (const [key, schema] of named(definition.state, L.fields, `${at}.state`, add)) {
             scalar(schema, `${at}.state.${key}`, add);
-            if (schema?.scale !== undefined && (definition.role !== 'character' || !['health', 'stamina', 'mana'].includes(key) || schema.blocks !== key)) add('DM_SCHEMA', `${at}.state.${key}.scale`, STRINGS.blocks.scaleKey);
+            if (schema?.scale !== undefined) add('DM_SCHEMA', `${at}.state.${key}.scale`, STRINGS.blocks.scaleKey);
         }
-        if (['health', 'stamina', 'mana'].some(key => definition.state?.[key]?.scale === 2)
-            && !['health', 'stamina', 'mana'].every(key => definition.state?.[key]?.scale === 2 && definition.state[key].blocks === key)) add('DM_SCHEMA', `${at}.state`, 'A scaled character needs all three scaled bars.');
         layoutKeys(definition, at, add);
-        if (definition.role !== undefined) stageFields(definition, at, add);
         imports(definition, at, add); // forms first, linking before expression analysis below
         migrations(definition, at, add);
         normalized.push(definition);
@@ -108,7 +102,7 @@ export function validateDataModules(value, { packId, capabilities = [], definiti
             reward.when ??= true;
             effects(reward.effects, rewardEnv, `${path}.effects`, add, { reward: true });
         }
-        for (const [name, kind] of named(definition.kinds, definition.role === 'skills' && isTypedSkills(definition.state) ? L.skillsKinds : definition.role === 'foes' ? L.foesKinds : L.kinds, `${at}.kinds`, add)) {
+        for (const [name, kind] of named(definition.kinds, L.kinds, `${at}.kinds`, add)) {
             const path = `${at}.kinds.${name}`;
             if (!shape(kind, D.kind, path, add)) continue;
             if (kind.check !== undefined) add('DM_SCHEMA', `${path}.check`, 'SD checks inside a dm root need data-modules v1.1; this definition needs data-modules v1.1.');

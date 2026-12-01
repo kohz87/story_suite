@@ -203,21 +203,13 @@ const skillName = row => {
   return name && (row.rank > 0 || row.progress > 0) ? `${name} · ${RANK_NAMES[clampRank(row.rank ?? 0)]}, ${row.progress ?? 0} / 100` : name;
 };
 
-// The engine's "Add to party" card (rpg.partyAdd: { name, soul, best, card }) → what the dossier draws: the card's title, rows and buttons, with each button's command or screen as the card gives it. Null without one.
-function partyAddOf(answer) {
-  const card = isRecord(answer) && isRecord(answer.card) ? answer.card : null;
-  if (!card || !Array.isArray(card.actions)) return null;
-  const action = item => ({ id: String(item.id), label: String(item.label), ...(item.primary ? { primary: true } : {}), ...(item.command ? { command: String(item.command) } : {}), ...(item.open ? { open: String(item.open) } : {}), payload: item.payload ?? {} });
-  return { title: String(card.title ?? ''), rows: (Array.isArray(card.rows) ? card.rows : []).map(row => ({ text: String(row?.text ?? '') })), actions: card.actions.filter(isRecord).map(action) };
-}
-
 /**
  * Dossier view-model from { dossier: people.dossier, meters?: npc.meters({ name }) for its `recent` rows (no store reader for them yet), next?: npc.next, cast?: the npc.cast row, departed?: a dead person's row of npc.cast({ departed: true }), portrait?: npc.portrait,
- * away?: director.away.view (news and return date of someone away), party?: party.actors, join?: rpg.partyAdd, moodTile?: NPC State's moodTile(npc), people?: people.list, place?: the scene's place name }; null when the dossier gave no answer.
+ * away?: director.away.view (news and return date of someone away), party?: party.actors, moodTile?: NPC State's moodTile(npc), people?: people.list, place?: the scene's place name }; null when the dossier gave no answer.
  * `dossier` is people.dossier (the store's); `following` is the store's `followed` flag; ties link to stored people and bring their portrait; `likes` is left out when the dossier has none.
  * Gaps stay empty: thought, wearing, dates of memories without a stamp, secret text, death when/where/reference line.
  */
-export function selectDossier({ dossier, meters, next, cast, departed, portrait, away: awayView, party, join, moodTile, people, place, present, witnessed } = {}) {
+export function selectDossier({ dossier, meters, next, cast, departed, portrait, away: awayView, party, moodTile, people, place, present, witnessed } = {}) {
   if (!isRecord(dossier)) return null;
   const key = keyOf(dossier.name);
   const away = (isRecord(awayView) && Array.isArray(awayView.people) ? awayView.people : []).find(row => isRecord(row) && keyOf(row.name) === key);
@@ -244,8 +236,7 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
     here: isHere,
     dormant: listed?.dormant === true && !dead && !isHere && !inParty,
     ...(Number.isInteger(dossier.lastSeenTurn) ? { seenTurn: dossier.lastSeenTurn } : {}),
-    // (the join card is offered to the living who are not in the party; the engine's answer holds the rest: RPG on, not You, room, a person the party does not know)
-    partyAdd: !dead && !inParty ? partyAddOf(join) : null,
+    partyAdd: null,
     meters: metersOf(dossier),
     stage: stageOf(next, cast?.rank),
     ...(extraMeters ? { extraMeters } : {}),

@@ -1,6 +1,5 @@
 // Joins a block's fields into tail lines: one field, all of a block's fields, and the named fields a root changed.
 import { dmHidden } from '../../schema.js';
-import { barOf } from '../../../rpg/blocks.js';
 import { valueText, entriesText, shownText } from './field-words.js';
 
 // A hidden field (`prompt: false`) is left out: the story is never told it.
@@ -14,7 +13,7 @@ const fieldsText = (definition, fields, room = Infinity) => {
     return shown.map(([key, value]) => fieldText(definition, key, value, lists ? Math.max(0, Math.floor(left)) : undefined)).join('; ');
 };
 // The named fields a root changed, for its summary: "Soul Class II → III". Empty for a block with no display names.
-const namedChanges = (definition, before, after) => Object.entries(definition.state).filter(([key, schema]) => (schema.names || barOf(schema)) && before[key] !== after[key])
-    .map(([key, schema]) => `${schema.label ?? key} ${shownText(schema, before[key], { fields: before, key })} → ${shownText(schema, after[key], { fields: after, key })}`);
+const namedChanges = (definition, before, after) => Object.entries(definition.state).filter(([key, schema]) => schema.names && before[key] !== after[key])
+    .map(([key, schema]) => `${schema.label ?? key} ${shownText(schema, before[key])} → ${shownText(schema, after[key])}`);
 
 export { fieldText, fieldsText, namedChanges };

@@ -5,7 +5,7 @@
 // and every warning. The first step of a chat starts at today with the campaign seed minted before the first reply (seed.js; drawn here only when there is none) and keeps it in its state.
 
 import { revOf } from '../domain-parts/lookup.js';
-import { slotValue, toSlot } from '../../../rpg/slot.js';
+import { slotValue, toSlot } from '../../../../core/slot.js';
 import { clockOf } from '../capture/text.js';
 import { pointerOf } from '../conditions/key.js';
 import { worldEventsOn } from '../capture/world-parts/switch.js';

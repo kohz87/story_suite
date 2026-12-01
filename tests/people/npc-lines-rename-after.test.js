@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
 import { peopleRig, record as rigRecord } from './helpers/people-rig.js';
-import { partyRenamed } from '../../ui/select/party-renamed.js';
 import { readRecord } from '../../core/persist.js';
 
 // After a story rename: ties stored under an old name, the scene's list, the Party tab, the reader's own Character and locked other names.
@@ -158,8 +157,6 @@ test('a record with no stamps container (as a scan makes it) is told as renamed 
     await rig.host.send('Name her.', `She is yours.\n\n<Changes>\n${line()}\n</Changes>`);
     const at = rig.host.store.headIndex();
     assert.equal(await rig.settle(), true);
-    const read = (name, args) => rig.host.sdk.query(name, args);
-    assert.deepEqual(partyRenamed(read, [{ id: 'ac_girl', name: OLD }]), { ac_girl: NEW });
     await rig.reply('On we go.', state => {
         const person = state.npcs.find(npc => npc.id === 'npc_girl');
         person.role = 'a foundling';
@@ -171,7 +168,6 @@ test('a record with no stamps container (as a scan makes it) is told as renamed 
     assert.equal(after().name, OLD);
     assert.equal(after().role, 'a foundling');
     assert.equal(after().fieldChangeMessages.name, undefined);
-    assert.deepEqual(partyRenamed(read, [{ id: 'ac_girl', name: OLD }]), {});
     const live = JSON.stringify(rig.host.head().domains.people);
     rig.host.store.rebuild();
     assert.equal(JSON.stringify(rig.host.head().domains.people), live);

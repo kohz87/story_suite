@@ -13,7 +13,7 @@ function openPacks() {
   suite.open('now');
   suite.settings();
   doc.body.querySelector('.gnav [data-top="packs"]').click();
-  const press = label => (label === '+ New tracker' ? doc.body.querySelectorAll('.pknew') : doc.body.querySelectorAll('.btn2').filter(b => b.textContent === label));
+  const press = label => (label === '+ New tracker' ? doc.body.querySelectorAll('.pknew') : doc.body.querySelectorAll('.sov .btn2').filter(b => b.textContent === label));
   return { doc, suite, press };
 }
 

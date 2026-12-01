@@ -4,23 +4,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validatePack, SUITE_VERSION, HOST_VERSION } from '../../packs/validate.js';
 import { contentOf } from '../../packs/content.js';
-import { FOE_TIERS, SKILL_TYPES_V1, SKILL_RANKS_V1, PACK_FORMAT, CAST_SKILL_STATS } from '../../packs/limits.js';
-import { TIERS, RANKS, V1 } from '../../modules/rpg/combat/numbers.js';
-import { STATS_V1 } from '../../modules/rpg/names-parts/stats.js';
 import { pack } from './helpers/fixtures.js';
 import { refused } from './validate.helpers.js';
 
 const game = content => ({ id: 'mini-game', format: 4, kind: 'game', version: '1.0.0', requires: { suite: '^0.1' }, content });
 const ok = input => { const result = validatePack(input); assert.equal(result.ok, true, JSON.stringify(result.errors)); return result; };
 const foes = list => pack({ content: { foes: list } });
-
-test('the words packs write are pinned to the ones Combat Rules v1 has', () => {
-    assert.deepEqual([...FOE_TIERS], Object.keys(TIERS));
-    assert.deepEqual([...SKILL_TYPES_V1], Object.keys(V1.skill.types));
-    assert.deepEqual([...SKILL_RANKS_V1], RANKS.map(rank => rank.name.toLowerCase()));
-    assert.deepEqual(CAST_SKILL_STATS.filter(stat => stat !== 'luk'), [...STATS_V1].sort((a, b) => CAST_SKILL_STATS.indexOf(a) - CAST_SKILL_STATS.indexOf(b)));
-    assert.equal(PACK_FORMAT, 4);
-});
 
 test('SUITE_VERSION is the package version, and the older host number stays as it was', () => {
     assert.equal(SUITE_VERSION, JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version);

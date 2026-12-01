@@ -176,23 +176,6 @@ test('a rumor is told again after she moves', async t => {
     }
 });
 
-test('a live fight: nobody is sought in and no rumor is told', async t => {
-    quiet(t);
-    for (const place of ['Harrow', 'Kesh']) {
-        const model = planner({ sought: () => '? cast temiwa | "a healer"' });
-        const host = await asked({ source: castSource([inPack(temiwa(place))]), model, queries: { 'combat.session': () => ({ status: 'active', round: 2 }) } });
-        try {
-            await host.send('I look around.', said(`Blades ring. ${host.everyone()}`));
-            assert.equal(soughtCalls(model).length, 1);
-            assert.equal(people(host)['ersveil:temiwa'].met, null, `${place}: no meeting`);
-            assert.equal(people(host)['ersveil:temiwa'].rumored, undefined, `${place}: no rumor`);
-            assert.deepEqual(castLines(host), []);
-        } finally {
-            host.close();
-        }
-    }
-});
-
 test('the pace: one new face a day; a second sought person waits (and, being here, is no rumor)', async t => {
     quiet(t);
     const second = entry('brandt', {

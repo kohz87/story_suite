@@ -8,7 +8,7 @@ import { MODULE_DEFS } from '../../../ui/fixtures/settings-extra.js';
 import { realSettings, renderRealFixture } from './real-settings.js';
 
 const FILE = new URL('../../../ui/fixtures/settings-real.js', import.meta.url);
-const PAGES = ['look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'addons', 'budgets'];
+const PAGES = ['look', 'people', 'bag', 'world', 'director', 'money', 'extras', 'models', 'addons', 'budgets'];
 const SAMPLE = ['world.tempo', 'world.directorCalls'];
 const MOCK = new Map([['addons', 'a pack-supplied sample view']]);
 const rowsOf = (vm, id) => vm.sections.find(s => s.id === id).rows;

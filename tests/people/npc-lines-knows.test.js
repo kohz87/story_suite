@@ -5,8 +5,6 @@ import assert from 'node:assert/strict';
 import { suite } from './helpers/pacing-suite.js';
 import { readStub } from '../../modules/people/meters/npc-lines-parts/stub.js';
 import { mergeScanResult } from '../../modules/people/core/core.js';
-import { textRpgModule } from '../../examples/text-rpg/src/module.js';
-import { BUY, SKILLS, tries } from '../../examples/text-rpg/tests/helpers/host.js';
 
 const people = s => s.host.head().domains.people;
 const marta = s => people(s).npcs.npc_marta;
@@ -114,19 +112,4 @@ test('replay equals live through a swipe, a swipe back, a Re-read, a middle dele
     });
     assert.equal(marta(s), undefined);
     same(s, 'rewind');
-});
-
-test('Text RPG: a companion the story made with knows: Tracking gets +2 on a "tracking" roll, the same after a rebuild', async () => {
-    let host = null;
-    const sdk = Object.fromEntries(['feature', 'settings', 'command', 'query'].map(name => [name, (...args) => host.sdk[name](...args)]));
-    const s = await suite({ lines: true, records: {}, modules: [textRpgModule(sdk)], features: { 'text-rpg.on': true } });
-    host = s.host;
-    assert.equal((await host.sdk.command('textRpg.create', { name: 'Astra', stats: BUY, skills: SKILLS })).ok, true);
-    await s.say(['+ npc Marta | old trapper | grey braid | knows: Tracking']);
-    await s.say(['+ companion Marta | level: 3 | strengths: cooking']);
-    await s.say(['? try Marta | tracking | ordinary', '? try Marta | juggling | ordinary']);
-    assert.deepEqual(tries(host).map(receipt => receipt.data.bonus), [2, 0]);
-    const live = JSON.stringify(host.head().domains.textRpg);
-    host.store.rebuild();
-    assert.equal(JSON.stringify(host.head().domains.textRpg), live);
 });

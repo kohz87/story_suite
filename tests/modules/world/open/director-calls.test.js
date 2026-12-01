@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { directorCallsQuery } from '../../../../modules/world/chronicle/conditions/director-calls.js';
 import { storeOpen, validateLedger } from '../../../../modules/world/chronicle/conditions/ledger.js';
 import { PRESETS, makeCalendar } from '../../../../modules/time/calendar.js';
-import { toSlot } from '../../../../modules/rpg/slot.js';
+import { toSlot } from '../../../../core/slot.js';
 import { ledgerOpen, openHost, reply, settle } from './open-host.helpers.js';
 
 const YEAR = 525600 * 1200;

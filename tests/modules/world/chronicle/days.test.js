@@ -274,13 +274,6 @@ test('3c: NPC State\'s "Away: noted" tick (people away, only the memory of an ab
     assert.deepEqual(entryOf([r('npc.tick', { module: 'npc-state-delta', summary: 'Away: noted' }), r('capture.item', { module: 'story-block', summary: 'The party gains Rope.' })], D).happened.map(item => item.text), ['The party gains Rope.']);
 });
 
-test('5: the fight board\'s "Fight won: …" counts as a fight of the day', () => {
-    const facts = factsOf([clock(D * DAY + 60), r('rpg.fight', { module: 'story-block', summary: 'Fight won: Astra +60 XP.' }), r('rpg.fight', { module: 'story-block', summary: 'Fight lost: the party flees.' })]);
-    assert.deepEqual(facts.fights, { count: 2, won: 1, lost: 1, fled: 0 });
-    assert.ok(facts.happened.includes('Fight won: Astra +60 XP.'));
-    assert.deepEqual(facts.tags[facts.happened.indexOf('Fight won: Astra +60 XP.')], 'rpg.fight');
-});
-
 test('7: a full day keeps up to 40 lines with their tags (valid); a short day keeps a compact list by kind, at most about 1 KB, valid and read by the search', () => {
     const many = Array.from({ length: 45 }, (_, i) => r('capture.item', { module: 'story-block', summary: `Lost Thing${i} x${i + 1} (0 left).` }));
     const facts = factsOf([clock(D * DAY), ...many]);
@@ -303,17 +296,6 @@ test('7: a full day keeps up to 40 lines with their tags (valid); a short day ke
     const okEntry = entryOf([clock(D * DAY), r('quest.step', { summary: 'S.', data: { thread: 'th_aaaaaaaa' } })], D);
     assert.deepEqual(validateDays({ dayFacts: { [entryKey]: okEntry } }), []);
     assert.match(validateDays({ dayFacts: { [entryKey]: { ...okEntry, happened: [{ text: 'a', told: false, type: 'has space' }] } } }).join(' '), /happened/);
-});
-
-test('F2: the fight board\'s real receipt (a system receipt, not narrated) is counted, listed as an event and kept in the digest', () => {
-    const fight = (summary, fields = {}) => r('rpg.fight', { module: 'story-block', cause: 'system', narrate: false, summary, ...fields });
-    const entry = entryOf([clock(D * DAY + 60), fight('Fight won: Astra +60 XP.')], D);
-    assert.deepEqual(entry.fights, { count: 1, won: 1, lost: 0, fled: 0 });
-    assert.deepEqual(entry.happened.map(item => [item.text, item.type]), [['Fight won: Astra +60 XP.', 'rpg.fight']]);
-    assert.equal(classify({ type: 'rpg.fight', text: 'Fight won: Astra +60 XP.' }), 'events');
-    const facts = factsOf([clock(D * DAY + 60), fight('Fight won: Astra +60 XP.')]);
-    assert.match(makeDigest(D, facts, { date: 'Day' }).line, /1 fight \(1 won\)/);
-    assert.deepEqual(bucketDay({ happened: facts.happened, tags: facts.tags }), { events: ['Fight won: Astra +60 XP.'] });
 });
 
 test('F4: real receipt types land in their kind (inventory and gear, money set, the look and the weather are not events)', () => {

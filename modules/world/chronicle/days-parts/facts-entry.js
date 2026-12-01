@@ -57,8 +57,6 @@ function moneyOf(receipt) {
 // A module can report a finished encounter in its receipt.
 function fightOf(receipt) {
     const data = receipt.data;
-    // The fight board's result line ("Fight won: Astra +60 XP."): a fight of the day all the same.
-    if (receipt.type === 'rpg.fight') return /^Fight (won|lost|fled)\b/i.exec(text(receipt.summary))?.[1].toLowerCase() ?? null;
     if (!['combat.end', 'combat.flee'].includes(receipt.type) || !isRecord(data) || typeof data.session !== 'string') return null;
     return ['won', 'lost', 'fled'].includes(data.outcome) ? data.outcome : null;
 }

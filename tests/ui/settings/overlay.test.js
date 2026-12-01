@@ -44,8 +44,9 @@ test('the left column switches category and marks it current; unknown ids are re
   assert.equal(ov.el.querySelector('.gnav [data-category="look"]').getAttribute('aria-current'), 'true');
   assert.equal(ov.el.querySelectorAll('.spage .srow').length, 5);
   assert.equal(ov.show('nope'), false);
-  assert.equal(ov.show('rpg'), true);
-  assert.equal(ov.el.querySelector('.spage h2').textContent, 'Text RPG');
+  assert.equal(ov.show('rpg'), false);
+  assert.equal(ov.show('bag'), true);
+  assert.equal(ov.el.querySelector('.spage h2').textContent, 'Bag and gear');
 });
 
 test('the older page ids still open their new places', () => {
@@ -166,7 +167,7 @@ test('another Settings page opens at its top: a side or list pick resets the scr
   const { ov } = make();
   ov.open();
   const scroller = ov.el.querySelector('.smain');
-  ov.el.querySelector('.gnav [data-category="rpg"]').click();
+  ov.el.querySelector('.gnav [data-category="bag"]').click();
   scroller.scrollTop = 550;
   ov.setQuery('');
   assert.equal(scroller.scrollTop, 550, 'a redraw of the same page keeps the place');

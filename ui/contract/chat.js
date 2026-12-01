@@ -35,10 +35,7 @@ export const CHAT_SHAPE = {
     $nullable: {
       index: T.NUMBER,
       actions: {
-        fight: T.BOOLEAN,
-        points: { $nullable: { n: T.NUMBER, who: [T.STRING] } },
         overdue: { $nullable: { n: T.NUMBER, names: [T.STRING] } },
-        joins: [T.STRING],
         offers: T.NUMBER,
         unrecorded: T.BOOLEAN,
       },

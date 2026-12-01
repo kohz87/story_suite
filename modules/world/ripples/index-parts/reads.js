@@ -39,16 +39,7 @@ export function inputsOf(state, tools, table) {
         const value = fields?.[power.standing];
         if (power.standing && Number.isSafeInteger(value)) standing.push({ key: power.standing, delta: value - power.standingBase, at: null });
     }
-    // Won board fights: the `rpg.fight` receipts (a fight that is not won writes none) with the groups they faced.
-    let entries = [];
-    try { entries = typeof tools?.receipts === 'function' ? tools.receipts() ?? [] : []; } catch { entries = []; }
+    // No module runs fights now, so none is read.
     const fights = [];
-    const upTo = Number.isSafeInteger(tools?.reply?.index) ? tools.reply.index : null;
-    for (const entry of listOf(entries)) {
-        if (upTo !== null && Number.isSafeInteger(entry?.index) && entry.index > upTo) continue;
-        const receipt = entry?.receipt ?? entry;
-        const fight = receipt?.type === 'rpg.fight' ? receipt.data?.v2?.result?.fight : null;
-        if (fight && Array.isArray(fight.groups)) fights.push({ won: true, groups: fight.groups.map(group => group?.name), at: null });
-    }
     return { quests, events, standing, fights };
 }

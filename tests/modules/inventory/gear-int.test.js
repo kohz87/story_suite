@@ -5,11 +5,6 @@ import { createCoreModule } from '../../../modules/scene/domains/index.js';
 import { createHarness } from './helpers/fake-ctx.js';
 import { stocked } from './fixtures.js';
 import { legendEarned } from '../../../modules/inventory/index.js';
-import { planGear, sameWho } from '../../../modules/rpg/gear.js';
-import { readSheet } from '../../../modules/rpg/index.js';
-import { character, sheetDomain } from '../rpg/helpers.js';
-
-const sheetOf = b => readSheet({ domains: { dataModules: sheetDomain(b) } });
 const gearAnswer = piece => ({ on: true, slots: piece ? { weapon: { name: piece, stats: { STR: 1 }, broken: false } } : {}, statBonus: piece ? { STR: 1 } : {}, carry: { encumbered: false, penalty: 0 } });
 
 test('G4: legendary lasts once an earlier roll of the record had legend: 1, or a quest ended done; a reply taken away takes it back', () => {

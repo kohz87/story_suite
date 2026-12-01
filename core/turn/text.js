@@ -6,7 +6,6 @@
 
 export { QUIET_KEEP, QUIET_MARK_MIN, QUIET_WAIT_MS, quietMark } from './text-parts/quiet-mark.js';
 export { TIMED_OUT, within } from './text-parts/timeout.js';
-export { stripBattleMarker } from './text-parts/battle-marker.js';
 export { contextRoom } from './text-parts/context-room.js';
 export { MAX_NAME, defuseMacros, flatName, substituteNames } from './text-parts/names.js';
 export { contentText, firstLine, mapContent } from './text-parts/content.js';

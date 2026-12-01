@@ -1,4 +1,4 @@
-/* Styles for the Scene tab (the open interaction): header, the generic renderer's lines and choices, Send and Discard; tokens only, sized from the container. The fight renderer takes its styles from fight.css. */
+/* Styles for the Scene tab (the open interaction): header, the generic renderer's lines and choices, Send and Discard; tokens only, sized from the container. */
 .scene-tab{display:flex;flex-direction:column;gap:12px;--fx-ok:#4fd39a;--fx-bad:#ff7a7a}
 .su-root[data-scheme="light"] .scene-tab{--fx-ok:#0b6e45;--fx-bad:#b42318}
 .scene-tab button{min-height:48px}

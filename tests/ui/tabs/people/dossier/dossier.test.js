@@ -109,10 +109,10 @@ test('a Follow the engine refuses goes back', async () => {
   assert.equal(follow().textContent, '☆ Follow');
 });
 
-test('the More menu lists Portrait, Inspector, the map, Add a memory, Add to party, Merge and Delete; it sends the chosen command and closes; Delete asks twice', async () => {
+test('the More menu lists Portrait, Inspector, the map, Add a memory, Merge and Delete; it sends the chosen command and closes; Delete asks twice', async () => {
   const { el, ctx, backStack } = build('temiwa');
   openMenu(el);
-  assert.deepEqual(el.querySelectorAll('.menu button').map(b => b.dataset.act), ['portrait', 'inspect', 'map', 'add-memory', 'party-add', 'merge', 'delete']);
+  assert.deepEqual(el.querySelectorAll('.menu button').map(b => b.dataset.act), ['portrait', 'inspect', 'map', 'add-memory', 'merge', 'delete']);
   assert.ok(el.querySelector('.dacts .anchor .menu'), 'the menu drops from the More button\'s own anchor');
   assert.equal(el.querySelector('[data-act="menu"]').getAttribute('aria-expanded'), 'true');
   el.querySelector('.menu [data-act="merge"]').click();

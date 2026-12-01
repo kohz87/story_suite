@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createFakeModel, createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
 import { ACCEPT, END, FEATURE, UPDATE, createArcController } from '../../../modules/arc/index.js';
-import { FIGHT_RULE, NO_FIGHT_RULE } from '../../../modules/arc/plan.js';
+import { NO_FIGHT_RULE } from '../../../modules/arc/plan.js';
 import { browserStore, createReveal } from '../../../modules/director/screens/reveal.js';
 import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
 
@@ -242,7 +242,7 @@ test('the feature off: no call, commands refused, query null, no tail, panel hid
     host.close();
 });
 
-test('Story Director alone vs with a fight runner: fights asked for only when a module runs them', async t => {
+test('Story Director alone: no module runs fights, so the planner is told to plan none', async t => {
     t.mock.method(console, 'warn', () => {});
     t.mock.method(console, 'info', () => {});
     const alone = await setUp({ script: [PLAN] });
@@ -253,13 +253,6 @@ test('Story Director alone vs with a fight runner: fights asked for only when a 
     assert.equal(alone.host.sdk.modules().filter(entry => entry.id !== 'story-block').length, 1);
     assert.ok(alone.host.sdk.query('director.arc').current);
     alone.host.close();
-    const both = await setUp({ script: [PLAN], rpg: true });
-    await opening(both.host);
-    await both.arc.plan();
-    assert.ok(both.model.calls[0].system.includes(FIGHT_RULE));
-    await both.arc.accept();
-    assert.equal(threads(both.host, 'beat').find(thread => thread.key === 'Wreckers').fields.encounter, '3 wrecker');
-    both.host.close();
 });
 
 test('a Story Block without sdk.callModel: arc planning says which Story Block it needs, and does nothing', async t => {

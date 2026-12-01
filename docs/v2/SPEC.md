@@ -220,8 +220,7 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
   treated as marked (2.11.2: that list never holds a name twice, so the old outcome was a skipped block).
   (f) The party room (`partyRoom` rule mark, `DM_LIMITS` 20 blocks / 28 pins; a story reply without the mark keeps `DM_OLD_ROOM`, 8 / 16, whenever it is read again).
   Every way a chat-scope Character comes in (a `+ party` join or return, Add to party, the wizard, a template, a pack's `dm.pin`) records, in its guard's selector
-  (`party: true`), the party it relied on: `[module, left]` for each Character block, read from the data modules' own state (never from the lazily loaded RPG
-  library, so a chat with the RPG off replays the same). A replay whose party differs fails the guard and the block is skipped, so a deleted earlier leave never
+  (`party: true`), the party it relied on: `[module, left]` for each Character block, read from the data modules' own state. A replay whose party differs fails the guard and the block is skipped, so a deleted earlier leave never
   leaves a ninth active member. A record without the witness (before the mark, or an old pin) replays as it was.
   (g) A deferred domain (LIFECYCLE.md "Deferred domains") is made by the first reply that writes it; every later write of it is
   a leaf change under it, the first write included: it is diffed against the domain's `initial()` slice, not stored as one whole
@@ -563,7 +562,7 @@ action in Story Block (`sdk.reread`, §3.1) replaces that carrier's `story` rece
 (its `ui` and `system` receipts stay after them; a system step marked `replan`, §3, runs again on them;
 the afterCapture steps are asked for again right after the new story lines, step 3). A Re-read keeps each line's and
 step's receipt `id` when the line (its kind and text) or the step (its type) is read again, in the order the old ones had
-them: a stack's `from`, the fight board's link to its reply and what was told stay as they were. A changed line gets a
+them: a stack's `from` and what was told stay as they were. A changed line gets a
 fresh id; a step whose result changed keeps its old id, so a step that was told is not told again with its new summary.
 
 ### 4.3 What the model is told
@@ -720,8 +719,8 @@ Story Block is the only v2 code that calls `setExtensionPrompt` for the host and
 
 * `context.tail` returns `{ lines: string[], optional: string[] }`; each module has a `budget` (tokens,
   estimated chars/4); optional lines drop first. The host's total tail budget is a setting (default 1,500).
-* **Interaction note.** A settled interaction's note is its `interaction.settle` receipt's `summary` (the kind's `note(...)` joined with ` | `), a kept prelude cue that joins the leading `[Happened]` note. It counts inside the tail total ahead of module sections and outside the 120-token kept pool. Its allowance, `INTERACTION_NOTE_TOKENS` = 1240 (the longest board note measured, plus 20 %), is what the kind is told; a longer note is never cut, only the quiet Problem `NOTE_LONG` is raised. A kind's `marker` word (one per kind; the board's `[battle]`) is dropped from the history lines of the prompt (the board's gate is the RPG feature). The static part is unchanged: an interaction adds no static text.
-* **Kept cues.** A `beforeGenerate` line may be `{ text, keep: true }`, and a prelude command (marked `prelude`) whose receipt carries `data: { keep: true }` has its `[Happened]` cue pinned the same way: kept whatever the budget says. A prelude whose receipt carries `data: { chain: true }` passes the state it leaves on, as an interaction's settle does: the later preludes and the reply's tail read it (the RPG's fight lapse, which clears foes). A module keeps at most 4 lines / 8000 characters through `beforeGenerate`, and the host pins prelude cues up to 120 tokens in all per reply (`KEPT_PRELUDE_TOKENS`); the rest are ordinary cues. A module's own `context.tail().lines` may hold `{ text, keep: true }` items too (kept whole, in the module's section): at most 4 per module (`KEPT_TAIL_LINES`) and 120 tokens in all per reply (`KEPT_TAIL_TOKENS`, counted after names are filled in), shared with the kept prelude cues and first come first served in tail order; any more are ordinary lines. Unmarked lines behave as before. The static part is not affected.
+* **Interaction note.** A settled interaction's note is its `interaction.settle` receipt's `summary` (the kind's `note(...)` joined with ` | `), a kept prelude cue that joins the leading `[Happened]` note. It counts inside the tail total ahead of module sections and outside the 120-token kept pool. Its allowance, `INTERACTION_NOTE_TOKENS` = 1260, is what the kind is told; a longer note is never cut, only the quiet Problem `NOTE_LONG` is raised. A kind's `marker` word (one per kind) is dropped from the history lines of the prompt. The static part is unchanged: an interaction adds no static text.
+* **Kept cues.** A `beforeGenerate` line may be `{ text, keep: true }`, and a prelude command (marked `prelude`) whose receipt carries `data: { keep: true }` has its `[Happened]` cue pinned the same way: kept whatever the budget says. A prelude whose receipt carries `data: { chain: true }` passes the state it leaves on, as an interaction's settle does: the later preludes and the reply's tail read it. A module keeps at most 4 lines / 8000 characters through `beforeGenerate`, and the host pins prelude cues up to 120 tokens in all per reply (`KEPT_PRELUDE_TOKENS`); the rest are ordinary cues. A module's own `context.tail().lines` may hold `{ text, keep: true }` items too (kept whole, in the module's section): at most 4 per module (`KEPT_TAIL_LINES`) and 120 tokens in all per reply (`KEPT_TAIL_TOKENS`, counted after names are filled in), shared with the kept prelude cues and first come first served in tail order; any more are ordinary lines. Unmarked lines behave as before. The static part is not affected.
 * **The context size.** SillyTavern fits the extension prompts first and drops the conversation when the
   rest no longer fits, so the static part and the tail together are held to a share of the room the prompt
   has: the interceptor's context size (SillyTavern 1.19 hands it less the reply's length; a size that still
@@ -882,7 +881,7 @@ sdk.registerModule({
     feature to its own `default` clears the stored choice instead of writing it, so a later change of the default still reaches the reader
     (except where an older Story Block setting still speaks for that feature).
     Packs do not suggest feature defaults.
-  * A feature may carry `replaces: ['story-block.rpg']` (at most four feature ids). Switching it on switches those features off in
+  * A feature may carry `replaces: [<feature id>]` (at most four feature ids). Switching it on switches those features off in
     the same action, and switching one of them on switches off every feature that replaces it (the store's `set`; the stored choices
     of both change). A module with a settings `section` title and a schema that is not a built-in gets its own page under Settings ›
     Rules, named by that title, while one of its features is on.
@@ -897,18 +896,10 @@ sdk.registerModule({
     same under each present person for the Scene screen), `story-block.weather` (the capture kind `weather`
     and the query `scene.weather`, on; §7, MODULES §F120), `story-block.you` ("Your look": the capture kind `you`, the command
     and the query `scene.you`, on; §7, MODULES §F126), `story-block.mounts` (the capture kind `mount`, the
-    queries `mounts.list` and `mounts.pace` and the command `mounts.edit`, on; §7), `story-block.fight-board` (the Fight
-    tab's exchange board, on while the RPG is on; MODULES §F129; off rolls no dice before a reply; the cap for Auto is the `rpgAutoCap` setting, 1 to 8 or 9 = until the end, default 3), and `story-block.rpg` (the
-    optional Lean RPG, off). The older switches (`storySuite.hud`, the
+    queries `mounts.list` and `mounts.pace` and the command `mounts.edit`, on; §7). The older switches (`storySuite.hud`, the
     `assistClassifier` and `assistExtractor` settings) are the choice until the reader sets the feature.
-  * The fight board is the interaction kind `story-block/fight` (since I6): its unsent exchanges, discard counts, Send copy, waiting
-    choice and last payload live in `chatMetadata.storySuiteInteraction` (`open`, `send`, `start`, `last`, `attempts`, `held`); they are
-    not game state and add no prompt text. Its committed rolls are ordinary reply-bound `interaction.settle` receipts (the old
-    `rpgFight*` keys are dropped on chat load). Explicit skill flags are reserved under the
-    `dataModules.boardFlags` scratch map, keyed by reply `sid`, block, slot and skill name (DATA_MODULES.md). A fight records
-    `bars: 2` in its setup and result (like `aoe` and `fix`) only when every sheet character is pinned `scale: 2`; only then
-    single-target skills hit 2 (3 decisive), an area skill costs 2 and Auto stops at a fifth of the bar. An unmarked fight and
-    a pre-check opening keep the old rules (RPG.md "Doubled bars"; MODULES §F130).
+  * The interaction port's unsent exchanges, discard counts, Send copy, waiting choice and last payload live in `chatMetadata.storySuiteInteraction` (`open`, `send`, `start`, `last`, `attempts`, `held`); they are
+    not game state and add no prompt text. (The fight board, the one kind built, and the `story-block.fight-board` and `story-block.rpg` features were removed; the `dataModules.boardFlags` scratch map is still declared and unused.)
   * A module without `features` behaves as before. On a host older than features, `features` and the
     `feature` keys are warned about and ignored (everything is on), and `context.parts` is ignored too:
     a module that must run there checks `sdk.feature?.(id) ?? true` and keeps its core text in
@@ -953,7 +944,7 @@ A module may add `interactions: { [kind]: KindDef }`; the full id is `<moduleId>
 - **Storage:** unsent scratch in `chatMetadata.storySuiteInteraction` (not game state); the seed, steps, setup, witness and recorded policy in the receipt's `replan.payload`. Swipe, middle delete, rewind, reload and Re-read all replay the stored payload (§2.2, §3.2).
 - **Policy:** `STORY_ACTION_POLICY` (`core/interaction/policy.js`): own character only, except kinds in `travellingKinds` (fights: also everyone travelling with you, permanently; query `people.travelling`, recorded at the first stage as `policy.travelling`). NPC State's mark: `people.withYou { id, on }`, the change line `~ npc Name | with you: yes/no`; the dead and the away are never travelling.
 - **Guard mark:** `;kinds:<kindId>@<version>:<ready>` is appended for registered kinds (nothing with none).
-- **Built:** one kind, the fight board, on the view's Fight tab (the activity host with the fight renderer). Combat Rules v1 is the only rules: nothing offers the earlier templates. The gate `scripts/checks/core-module-refs.mjs` keeps fight and RPG words out of the core except the lines in `docs/merge/core-module-refs.txt`.
+- **Built:** no kind (the fight board was removed with the RPG). The gate `scripts/checks/core-module-refs.mjs` keeps fight and RPG words out of the core except the lines in `docs/merge/core-module-refs.txt`.
 
 ## 7. Core domains (Story Block)
 
@@ -1015,7 +1006,7 @@ with the party and say no more than who rides (an empty `where`, `with the party
 Queries (read by Story Director's trip line; each null while the feature is off): `mounts.list` →
 `[{ name, kind, count, pace, condition, where }]`, copies in story order (`[]` with none); `mounts.pace` →
 `{ pace, mounts, riders, short, slowest }` or `null` with no mount: `pace` the slowest row's pace, `mounts` the sum of
-the counts, `riders` the RPG party's characters who have not left while the RPG is on (at least 1) else 1, `short` =
+the counts, `riders` 1 (the reader), `short` =
 max(0, riders − mounts) and, when `short` > 0, `pace` = 20 (they walk), `slowest` that row's name (the first of equals).
 Home draws a Mounts card beside Save points while there is a mount.
 
@@ -1071,7 +1062,7 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   always `null`; they stay in the answer for modules written when a limit could be set (Story Director's quest
   turn-ins read it with `tryQuery`, and treat a null budget as no limit).
 * **A used consumable** (`- item Draught | used: yes`, or a used-word such as drank or applied, and no
-  lost/sold/given word) goes to `item.use { name, on, qty, story: true }` when a module answers it, else (RPG on) to the RPG's `rpg.useItem` (MODULES §F96), else it is taken away.
+  lost/sold/given word) goes to `item.use { name, on, qty, story: true }` when a module answers it, else it is taken away (MODULES §F96).
 * **Gear condition**: a whole number 0 (broken) … 100 (as new), **derived, never stored as the truth**.
   Each wear or repair is an event of its own, `condLog[<stack>]['<sid>#<n>'] = { d, n }` (`d` the change
   asked for, −100…100; `n` the rev it was written at; keyed by the carrier sid, or the receipt id outside a

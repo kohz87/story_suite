@@ -7,8 +7,6 @@ import { createFakeContext } from './fake-st.js';
 import { createFakeBus, createFakeStore } from './fakes.js';
 import { createRuntime } from '../core/runtime.js';
 import { SETTINGS_SCHEMA } from '../core/settings/schema.js';
-import { setRpgLib } from '../modules/rpg/rpg-lazy.js';
-import * as leanRpg from '../modules/rpg/index.js';
 
 const RUNTIME = { store: '../core/store.js', commands: '../core/commands.js' };
 
@@ -40,9 +38,7 @@ export async function hostAvailable() {
  * (register Story Block's core module: scene, inventory, packs, events, assist), callModel?(prompt, opts)
  * (the model behind sdk.callModel and the assist helpers; createFakeModel in model.js scripts one), storeOptions?: the real store's thresholds, fakes?: false (use fakes.js), st?: options for
  * createFakeContext (plus onBlocked?), settings?: initial extension_settings.storySuite (a partial tree is taken as the current schema; its core bucket is `core`), timelineFaults?: { at(phase) } (the
- * timeline calls it at every phase; a test makes it throw to stop there), lazyRpg?: true (the RPG's code is NOT handed to the host: it is
- * imported by `rpgLoad?()` (default: lean-rpg/index.js) only when the feature is on or the chat holds the RPG's records, as in the real page; by
- * default the host has it at once, so a test may switch the feature on and use the RPG without waiting) }.
+ * timeline calls it at every phase; a test makes it throw to stop there) }.
  * `realDefaults: true` keeps the real defaults of the repair on a miss and of keeping the last two replies' change blocks in the prompt (both on); the host otherwise starts with both off.
  * Returns { st, ctx, registry, settings, features, store, bus, events, sdk, api (the public API), turn, packs, timeline (the host's side of the
  * timeline: { host, capability, … }, docs/v2/TIMELINE.md), send(text, reply, { stopped }),
@@ -51,8 +47,7 @@ export async function hostAvailable() {
  * reader's feature choices (createFeatureStore: `features.set('my-module.wear', false)`). Throws when the runtime is missing and `fakes` is not set.
  */
 export async function createHost(options = {}) {
-    const { modules = [], core = true, fakes = false, st: stOptions = {}, settings: initialSettings = null, callModel = null, storeOptions = null, lazyRpg = false, rpgLoad = undefined, realDefaults = false } = options;
-    setRpgLib(lazyRpg ? null : leanRpg);
+    const { modules = [], core = true, fakes = false, st: stOptions = {}, settings: initialSettings = null, callModel = null, storeOptions = null, realDefaults = false } = options;
     let createStore = createFakeStore;
     let createCommandBus = createFakeBus;
     if (!fakes) {
@@ -87,7 +82,7 @@ export async function createHost(options = {}) {
     // `storeOptions` (checkpointEvery, receiptKeep, …): the real store's own thresholds, for tests that need checkpoints or trimmed receipts early.
     const makeStore = storeOptions && !fakes ? base => createStore({ ...base, ...storeOptions }) : createStore;
     const runtime = createRuntime({
-        ctx, core, modules, createStore: makeStore, createCommandBus, callModel, timelineFaults: options.timelineFaults ?? null, rpgLoad,
+        ctx, core, modules, createStore: makeStore, createCommandBus, callModel, timelineFaults: options.timelineFaults ?? null,
         onBlocked: stOptions.onBlocked ?? null,
         notify: (reason, moduleId) => st.notices.push({ reason, moduleId }),
     });
@@ -98,7 +93,7 @@ export async function createHost(options = {}) {
     markReady();
 
     return {
-        st, ctx, registry, settings, features: runtime.features, store, bus, events, sdk, api, turn, packs: runtime.packs, timeline, writes: runtime.writes, setGuardRefresh: runtime.setGuardRefresh, rpgLoader: runtime.rpgLoader, cardSettings: runtime.cardSettings,
+        st, ctx, registry, settings, features: runtime.features, store, bus, events, sdk, api, turn, packs: runtime.packs, timeline, writes: runtime.writes, setGuardRefresh: runtime.setGuardRefresh, cardSettings: runtime.cardSettings,
         send: (text, reply = '', { stopped = false } = {}) => st.send(text, { reply, stopped }),
         swipe: (reply = '') => st.generate('swipe', { reply }),
         regenerate: (reply = '') => st.generate('regenerate', { reply }),

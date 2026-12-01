@@ -1,6 +1,6 @@
 // Chronicle's validator: what a saved chronicle slice must look like.
 
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { validateDays } from '../days.js';
 import { validateConditions } from '../conditions/validate.js';
 import { validateLedger } from '../conditions/ledger.js';

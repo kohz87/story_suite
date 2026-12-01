@@ -26,7 +26,7 @@
   by `tests/suite/static-prompt.golden.json`. A reply also ends with a fixed cue to write the `<Changes>` block
   (`core/turn/text-parts/closing-cue.js`).
 - **Story-driven.** The reader acts through the story. The one door for a story action from the UI is the interaction port
-  (`core/interaction.js`): a module declares an interaction kind (today only the fight board), the reader stages choices on
+  (`core/interaction.js`): a module declares an interaction kind (none is built today), the reader stages choices on
   its screen, code settles the outcome from a stored seed and those choices, and the narrator writes the next reply from a
   short settled note. The one policy of who may choose is `STORY_ACTION_POLICY` in `core/interaction/policy.js#STORY_ACTION_POLICY`:
   the reader chooses for their own character, and for everyone travelling with you in fights; anyone else is played by the kind's

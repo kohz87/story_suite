@@ -66,7 +66,7 @@ describe('nothing changes while no interaction is asked for', () => {
   it('fixtures carry no scene key, and the fixture keys are the ones without the Scene tab', async () => {
     const { fixture } = await import('../../../ui/fixtures/index.js');
     for (const variant of ['default', 'rpgOff', 'fightOpen', 'empty']) {
-      assert.deepEqual(Object.keys(fixture(variant)), ['card', 'now', 'chat', 'people', 'party', 'you', 'bag', 'fight', 'world', 'here', 'journal', 'story', 'game', 'settings', 'dossier'], variant);
+      assert.deepEqual(Object.keys(fixture(variant)), ['card', 'now', 'chat', 'people', 'you', 'bag', 'world', 'here', 'journal', 'story', 'game', 'settings', 'dossier'], variant);
     }
     assert.equal(Object.keys(fixture({ scene: 'open' }))[0], 'scene');
   });

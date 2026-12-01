@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost, hostAvailable } from '../../../testkit/index.js';
 import { validatePack } from '../../../packs/validate.js';
-import { CHOOSER_TEMPLATES as STANDARD_TEMPLATES } from '../../../modules/rpg/templates.js';
 import { pack } from '../../packs/helpers/fixtures.js';
 import { writeKeepsakes } from './gear-keepsakes.helpers.js';
 
@@ -20,7 +19,6 @@ const ITEMS = [
 ];
 const MARA = { id: 'npc_mara', name: 'Mara', aliases: [], gear: ['Cane Sword', 'Oak Buckler', 'Tin Ring'] };
 const ACTORS = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_mara0001', name: 'Mara' }, { id: 'ac_wessel01', name: 'Wessel' }] } };
-const BOUND = /^Bound to Mara: .+ stays with them\.$/;
 
 async function world(t, { gear = true } = {}) {
     t.mock.method(console, 'warn', () => {});
@@ -29,17 +27,13 @@ async function world(t, { gear = true } = {}) {
     assert.equal(built.ok, true, JSON.stringify(built.errors));
     const host = await createHost({
         modules: [ACTORS],
-        settings: { features: gear ? { 'story-block.rpg': true } : { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
+        settings: { features: {},
             packs: [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], selected: { [raw.kind]: raw.id } },
     });
     t.after(() => host.close());
     host.packId = built.pack.id;
     await host.send('Begin.', 'Opening.');
     await writeKeepsakes(host, [MARA]);
-    const defs = Object.fromEntries(STANDARD_TEMPLATES.filter(entry => ['character', 'skills'].includes(entry.definition.role)).map(entry => [entry.definition.role, structuredClone(entry.definition)]));
-    defs.character.slug = 'wessel'; defs.character.name = 'Wessel'; defs.character.state.who.default = 'Wessel';
-    defs.skills.slug = 'wessel-skills'; defs.skills.name = 'Wessel skills'; defs.skills.state.who.default = 'Wessel';
-    for (const definition of [defs.character, defs.skills]) assert.equal((await host.sdk.command('dm.define', { definition })).ok, true);
     return host;
 }
 const row = (host, name) => host.sdk.query('inventory.items').find(item => item.name === name && !item.bound);
@@ -63,22 +57,6 @@ test('a pack piece takes the reader\'s slot, keeps it past later lines, and a re
     assert.equal(JSON.stringify(inv(host)), live);
 });
 
-test('a cast member\'s piece keeps its slot, and a loose piece of that item cannot move it', { skip }, async t => {
-    const host = await world(t);
-    await host.send('Mara walks in.', reply('+ party Mara'));
-    await host.send('Loot.', reply('+ item Cane Sword'));
-    const pieces = Object.values(inv(host).stacks).filter(item => item.def === defNamed(host, 'Cane Sword').id);
-    assert.deepEqual(pieces.map(item => typeof item.bound === 'string').sort(), [false, true]);
-    const rows = host.sdk.query('gear.view', {}).rows;
-    for (const piece of pieces) {
-        assert.equal(rows[piece.id].slotEdit, undefined);
-        const out = await host.sdk.command('inventory.edit', { stack: piece.id, slot: 'head' });
-        assert.equal(out.ok, false);
-        assert.match(out.message, BOUND);
-    }
-    assert.equal(defNamed(host, 'Cane Sword').slot, 'weapon');
-});
-
 test('a pack piece saves a new slot and a new name together, the same on a rebuild and a Re-read', { skip }, async t => {
     const host = await world(t);
     await host.send('Loot.', reply('+ item Rusty Spear'));
@@ -93,23 +71,6 @@ test('a pack piece saves a new slot and a new name together, the same on a rebui
     const read = await host.turn.reread(loot);
     assert.equal(read.ok, true, read.message);
     assert.equal(JSON.stringify(inv(host)), live);
-    assert.deepEqual(host.store.problems(), []);
-});
-
-test('a signature piece set aside while its member is away still blocks the slot Edit, so she wears it where she did when she comes back', { skip }, async t => {
-    const host = await world(t);
-    await host.send('Mara walks in.', reply('+ party Mara'));
-    await host.send('Loot.', reply('+ item Cane Sword'));
-    await host.send('Mara goes.', reply('- party Mara'));
-    const sword = defNamed(host, 'Cane Sword');
-    const loose = Object.values(inv(host).stacks).find(stack => stack.def === sword.id && !stack.bound);
-    const out = await host.sdk.command('inventory.edit', { stack: loose.id, slot: 'head' });
-    assert.equal(out.ok, false);
-    assert.match(out.message, BOUND);
-    assert.equal(defNamed(host, 'Cane Sword').slot, 'weapon');
-    const view = host.sdk.query('gear.view', {});
-    assert.notEqual(view.rows[loose.id]?.slotEdit, true, 'the Edit offers no Slot while she is away');
-    await host.send('Mara returns.', reply('+ party Mara'));
     assert.deepEqual(host.store.problems(), []);
 });
 

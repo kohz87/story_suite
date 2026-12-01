@@ -21,7 +21,7 @@ import { createCaptureEach, LATE, NOW } from './capture-each.js';
 import { heldInReply as heldInReplyOf } from './capture-held.js';
 import { stepSeeds, storySeeds } from './capture-seeds.js';
 export function createCaptureFlow(s, deps) {
-    const { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, PRACTICE_LINE, HOOK_TIMEOUT_MS, interactionError = () => null } = deps;
+    const { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, HOOK_TIMEOUT_MS, interactionError = () => null } = deps;
     const markHistory = createMarkHistory();
     // A reply whose interaction settle can no longer be kept is held: restore what it read or discard, then regenerate.
     const holdInteraction = message => {
@@ -163,7 +163,7 @@ export function createCaptureFlow(s, deps) {
         const caps = keptCaps();
         return always || Object.keys(caps).length ? markCaps(mes, caps, from) : mes;
     };
-    const { captureEach } = createCaptureEach(s, { ctx, store, bus, registry, settings, events, problem, PRACTICE_LINE, readBlock, changeHeads });
+    const { captureEach } = createCaptureEach(s, { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads });
     // The held-module check of a Re-read (capture-held.js).
     const heldInReply = (message, lines, assist = []) => heldInReplyOf(registry, message, lines, assist);
 

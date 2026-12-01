@@ -14,7 +14,7 @@ import { realSettings } from '../fixtures/real-settings.js';
 const INVENTORY = JSON.parse(readFileSync(new URL('./row-inventory.json', import.meta.url), 'utf8'));
 // Rows removed on purpose (each with its reason).
 // The Status strip feature: removed with the reply tabs (lane U1). "Story checks use your stats": the v1 story checks are gone (lane C).
-const REMOVED = new Set(['modules.chat.story-block.story-block.hud', 'rpg.storyChecksUseYourStats']);
+const REMOVED = new Set(['modules.chat.story-block.story-block.hud', 'rpg.storyChecksUseYourStats', 'modules.chat.story-block.story-block.rpg']);   // the RPG switch: the RPG is gone
 
 const real = await realSettings({ worldEvents: true });
 
@@ -35,7 +35,7 @@ function placesByKey(vm) {
 }
 
 test('every row of the old settings pages has exactly one place', () => {
-  assert.equal(INVENTORY.length, 132, 'the dump holds the 132 rows the design counts');
+  assert.equal(INVENTORY.length, 124, 'the dump holds the rows the design counts, less the removed RPG page');
   const places = placesByKey(real);
   const wrong = INVENTORY.filter(r => !REMOVED.has(r.key) && places.get(r.key)?.length !== 1)
     .map(r => `${r.key} (${r.section}): ${places.get(r.key)?.join('+') ?? 'nowhere'}`);

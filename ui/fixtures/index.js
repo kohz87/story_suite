@@ -1,14 +1,11 @@
-// Builds plain-JSON story-state view-model fixtures and variants (default, rpgOff, fightOpen, empty).
+// Builds plain-JSON story-state view-model fixtures and variants (default, rpgOff, empty).
 
 import { MOMENT } from './moment.js';
 import { buildChat } from './chat.js';
 import { PEOPLE } from './people.js';
-import { partyFixture } from './party.js';
 import { bagTableFixture } from './bag-table.js';
 import { youAnswers } from './you-tab.js';
 import { selectYou } from '../select/you.js';
-import { fightSceneAnswer, fightHoldScene } from './fight-scene.js';
-import { selectScene } from '../select/interaction.js';
 import { worldFor } from './world.js';
 import { buildHere } from './here.js';
 import { withWorldEvents } from './world-events.js';
@@ -129,9 +126,7 @@ function buildChanges(opts) {
 function buildNeedsYou(opts) {
   if (opts.empty) return [];
   const items = [];
-  if (opts.fightOpen) items.push({ ...MOMENT.needs.fight });
   items.push({ ...MOMENT.needs.overdue });
-  if (opts.rpg) items.push({ ...MOMENT.needs.points });
   return items;
 }
 
@@ -216,18 +211,14 @@ export function fixture(variant = 'default') {
 
   return {
     // The open interaction (the activity tab): present only when asked for, so every other fixture is as it was.
-    ...(opts.scene && !opts.sceneFight ? { scene: sceneFixture(opts.scene, { long: opts.sceneLong }) } : {}),
+    ...(opts.scene ? { scene: sceneFixture(opts.scene, { long: opts.sceneLong }) } : {}),
     card: buildCard(opts),
     now: buildNow(opts, hereList, changes, needsYou),
     chat: buildChat(opts, hereList, changes),
     people: buildPeople(opts, hereList),
-    party: opts.rpg ? partyFixture() : null,
     you: selectYou(youAnswers()),
     // (the groups the table draws; `items` are the item sheet's rows for Edit)
     bag: bagTableFixture({ rpg: opts.rpg }),
-    // the open fight, as the activity host gets it (the Fight tab); its offer moment is the waiting fight (the pause before the message goes out)
-    fight: opts.fightOpen && opts.fightState === 'offer' && !opts.sceneFight ? fightHoldScene()
-      : opts.fightOpen || (opts.scene && opts.sceneFight) ? selectScene(fightSceneAnswer(opts.fightState, { scene: opts.sceneFight ? opts.scene : null })) : null,
     world: opts.worldEvents && !opts.empty ? withWorldEvents(worldFor(opts.fightOpen ? 'fightOpen' : 'default')) : worldFor(opts.empty ? 'empty' : opts.fightOpen ? 'fightOpen' : 'default'),
     here: buildHere(hereList),
     journal: { ...buildJournal({ rpg: opts.rpg, empty: opts.empty }), news: worldFor(opts.empty ? 'empty' : 'default').news },

@@ -1,14 +1,13 @@
-// Reads the scene answers from Story Block queries: one pass over the query names, plus the portrait and gear lookups the selectors need.
+// Reads the scene answers from Story Block queries: one pass over the query names, plus the portrait lookups the selectors need.
 
 import { isHere } from './people.js';
 import { personaStamp } from './persona-stamp.js';
-import { ownerOf } from '../runtime/owner-id.js';
 import { presentOf } from './people-parts.js';
 import { namesakes } from '../../modules/people/meters/npc-meters-parts/namesakes.js';
 
-const SCENE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'party.actors', 'party.pc', 'party.levels',
-  'party.terms', 'rpg.sheet', 'party.newCharacter', 'mounts.pace', 'director.goal', 'director.next', 'atlas.trip', 'inventory.wallet', 'inventory.currency',
-  'inventory.encumbrance', 'npc.cast', 'chatter.head', 'time.overdue', 'reply.changes', 'rpg.joinsOpen'];
+const SCENE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'party.pc',
+  'mounts.pace', 'director.goal', 'director.next', 'atlas.trip', 'inventory.wallet', 'inventory.currency',
+  'inventory.encumbrance', 'npc.cast', 'chatter.head', 'time.overdue', 'reply.changes'];
 
 // Who is here, from the store: the people of `people.list` who are here (isHere: the store's present flag or Story Block's scene list) as [{ id, name, meters, followed, portrait, status, goal }] (the old `npc.present` answer's shape, still the
 // key the selectors read); `status` is what they are doing (the same stored text the dossier's Right now shows) and `goal` what they want (people.dossier's), each null when none; null while the chat has no people slice.
@@ -38,7 +37,7 @@ export function gather(read, names = SCENE) {
   return answers;
 }
 
-// What the selectors need beyond the answers: the RPG is on when the party answers; portraits come one name at a time.
+// What the selectors need beyond the answers: portraits come one name at a time.
 // The reader's own picture when no party hero names one: the people row called by the persona's name, else the persona's avatar file.
 function personaFile(c) {
   if (typeof c.user_avatar === 'string' && c.user_avatar.trim()) return c.user_avatar.trim();
@@ -64,41 +63,9 @@ export function optsOf(read, answers, ctx) {
   const lead = answers['party.pc']?.name;
   const leadRow = lead ? (read('people.list', {}) ?? []).find(row => row?.name === lead) : null;
   return {
-    rpg: Array.isArray(answers['party.actors']) && answers['party.actors'].length > 0,
+    rpg: false,
     persona: ctx()?.name1 ?? '',
     portrait: lead ? leadRow?.portrait ?? null : personaPortrait(read, ctx),
     portraits,
-    fightOpen: false,
   };
-}
-
-export function gearOf(read, actors) {
-  const gear = {};
-  const pc = read('party.pc', {})?.id ?? null;
-  for (const actor of Array.isArray(actors) ? actors : []) {
-    if (!actor?.id) continue;
-    // (gear.view and inventory.gear both take the owner the inventory files the member under: `party` for the main character, else the member's id;
-    // gear.view has no `id` argument, and without an owner it answers the main character's slots)
-    const owner = ownerOf(actor.id, pc);
-    gear[actor.id] = read('gear.view', { owner });
-  }
-  return gear;
-}
-
-// The Party paper-doll's portraits, from the same sources as the card and Here now: You = the people row of the party's own name, else the persona's avatar;
-// a companion = their people row (NPC State, a pack's portrait) by name or alias. { [actor id]: url }; a member with none is left out (the initial shows).
-export function partyPortraits(read, ctx, actors) {
-  const rows = (read('people.list', {}) ?? []).filter(row => row && typeof row === 'object');
-  const named = name => {
-    const key = String(name ?? '').trim().toLowerCase();
-    return key ? rows.find(row => [row.name, ...(Array.isArray(row.aliases) ? row.aliases : [])].some(n => String(n ?? '').trim().toLowerCase() === key)) : null;
-  };
-  const pcId = read('party.pc', {})?.id ?? null;
-  const out = {};
-  for (const actor of Array.isArray(actors) ? actors : []) {
-    if (!actor?.id) continue;
-    const src = (actor.id === pcId ? named(actor.name)?.portrait || personaPortrait(read, ctx) : named(actor.name)?.portrait) || null;
-    if (typeof src === 'string' && src) out[actor.id] = src;
-  }
-  return out;
 }

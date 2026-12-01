@@ -6,7 +6,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../integration/director/helpers/fake-fight-runner.js';
 
 const staticOf = host => host.st.promptLog.filter(entry => entry.key === 'story_suite_static' && entry.value).at(-1)?.value ?? '';
 
@@ -33,16 +32,6 @@ test('Story Director alone: a due beat with foes does not tell the story to stop
         const tails = host.st.promptLog.filter(entry => entry.key === 'story_suite_tail_1' && entry.value).map(entry => entry.value);
         const stuck = tails.filter(text => /first blow|resolved outside the story/.test(text));
         assert.equal(stuck.length, 0, `the tail tells the story to stop at the first blow and wait for a fight nobody runs:\n${stuck.at(-1)}`);
-    } finally {
-        host.close();
-    }
-});
-
-test('with a combat module the beat keeps its encounter field (control)', async () => {
-    const host = await createHost({ modules: [fakeFightRunner(), createModule()] });
-    try {
-        await host.send('Hi.', 'Hello.\n<Changes>\n~ place Bluewatch Village | kind: settlement\n</Changes>');
-        assert.match(staticOf(host), /encounter/);
     } finally {
         host.close();
     }

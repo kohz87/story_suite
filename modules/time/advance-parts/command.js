@@ -3,7 +3,7 @@
 import { calendarOf, timeSettings } from '../records.js';
 import { advanceClaim, spanText } from './helpers.js';
 import { clockWords } from '../tracker/time-parts/default-start.js';
-import { slotValue, toSlot } from '../../rpg/slot.js';
+import { slotValue, toSlot } from '../../../core/slot.js';
 
 export const ADVANCE = 'director.advance';
 export const MAX_ADVANCE = 1440;

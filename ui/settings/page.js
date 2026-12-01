@@ -114,8 +114,8 @@ export function createPages(settings, ctx) {
     const off = def && !isStart && modules[modules.scope]?.[def.id]?.on === false;
     const content = off ? greyOut(drawn, def.name, cardOf(section) ? 'above' : undefined) : drawn;
     const tail = [];
-    // A plug-in's page has no reset (nothing stores its defaults). The built-in RPG's has its own key: a plug-in page can carry the same name.
-    if (!isStart && !cardOf(section) && !String(section.id).startsWith('plugin-') && (section.rows ?? []).some(r => r.type !== 'info' && r.type !== 'btn')) tail.push(reset(`Reset ${category.name} to defaults`, section.id === 'rpg' ? 'rpg.reset' : 'settings.reset'));
+    // A plug-in's page has no reset (nothing stores its defaults).
+    if (!isStart && !cardOf(section) && !String(section.id).startsWith('plugin-') && (section.rows ?? []).some(r => r.type !== 'info' && r.type !== 'btn')) tail.push(reset(`Reset ${category.name} to defaults`, 'settings.reset'));
     if (isStart) content.push(...renderGroups(section.rows, ctx), reset('Reset to Standard', 'modules.reset'));
     return [renderCategoryPage({ id: category.id, name: category.name, count: countOf(section) }, ctx, content, tail)];
   }

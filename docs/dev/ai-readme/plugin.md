@@ -1,8 +1,7 @@
 ## Writing a plug-in module
 
 A plug-in module is a SillyTavern extension of its own that links into Story Suite through the SDK. The long guide for people is
-`docs/dev/writing-a-module.md`; the references are `examples/fishing` (a mini-game) and `examples/text-rpg` (a rules module: prompt,
-Party tab, replaces the RPG). Copy their layout. Do not write a module for what a data module (Settings → Packs and trackers, no code) does.
+`docs/dev/writing-a-module.md`; the reference is `examples/fishing` (a mini-game). Copy its layout. Do not write a module for what a data module (Settings → Packs and trackers, no code) does.
 
 **Files.**
 
@@ -11,7 +10,7 @@ manifest.json   { display_name, loading_order, requires: [], optional: [], depen
 index.js        const host = globalThis.StoryBlock; host.ready.then(sdk => sdk.registerModule(myModule(sdk)))   (log one line if host.ready is missing)
 src/module.js   re-exports the definition; src/module-parts/*.js hold its parts (definition, commands, queries, tail, settings, constants)
 src/rules/      pure rules (no ctx, no DOM): easy to test with chosen numbers
-tests/          node --test; tests/helpers/host.js wraps createHost from the testkit (copy it from examples/text-rpg/tests/helpers/host.js)
+tests/          node --test; tests/helpers/host.js wraps createHost from the testkit (`testkit/host.js`); `examples/fishing/tests/helpers/` has a fake SDK and fake DOM
 ```
 
 The extension lives in its own git repository with `manifest.json` at its root (SillyTavern's Install extension needs that). Import nothing from
@@ -30,7 +29,7 @@ Story Suite's files in the extension itself; take everything from `sdk`. The def
 - `capture: { kinds: { kind: { grammar: 'one line', aliases?, heads?, display? } }, apply(ctx, line) }`; `line` is `{ op, kind, name, text, labels }`.
 - `context: { feature?, static(), tail(view) → { lines, optional }, budget }` (or `parts`). `view` has `state`, `query`, `feature`.
 - `hooks: { beforeGenerate(view, info) → { commands: [{ type, payload }] } | null, afterCapture, canGenerate, … }`: they ask for steps, never write.
-- `features: [{ id, label, describe, default, prompt?, needs?, presets?, replaces?: ['story-block.rpg'] }]`.
+- `features: [{ id, label, describe, default, prompt?, needs?, presets?, replaces? }]`.
 - `settings: { section: 'Page title', defaults, schema: { key: { type: 'bool'|'int'|'choice'|'text'|'list'|'profile', label: 'Section: Name', help?, feature?, max?, options?, form? } } }`.
   `form: 'prompt'` on a `text` field is the prompt editor (`builtin`: the default text, `max`: its length); empty means the built-in. Read with `sdk.settings(id)` or `ctx.settings(id)`.
 - `widgets: { 'mod.name': { props, feature?, render(el, props, api) } }` (names start with the module id and a dot) and `screens: [{ id: 'mod/name', title, mounts: ['dialog'], feature?, template: '<ss-widget name="mod.name" data-props="{}"></ss-widget>' }]`.
@@ -55,11 +54,7 @@ Story Suite's files in the extension itself; take everything from `sdk`. The def
 
 **Prompt.** `static` and each kind's `grammar` are byte-identical every reply of a chat: no names, counts, times or dice; new static text goes behind a feature.
 `tail` carries per-reply facts, the line that must survive first, `optional` lines last. `budget` is tokens (about 4 characters each); ask for the least that works
-(Fishing 20, Text RPG 600). Render compact text, never JSON.
-
-**Party tab.** `party.actors` → `[{ id, name, pc? }]` and `party.newCharacter` → a screen id or `null` and `party.pc` → `{ id }` of the reader's character or `null` are plain queries; `rpg.sheet` (rows) and `party.levels`
-(`[{ id, name, level, left }]`) are `fallback: true` because the built-in RPG owns them. A sheet row may carry `commands: { spend, skillEdit, export }` (command names; `export` is the query the Export sheet asks) and `skillForm` (the Party tab's skill form: writing-a-module.md). All answer `null`
-while the module is off. Replacing the RPG: a feature with `replaces: ['story-block.rpg']`; active = own feature on **and** the replaced one off (`examples/text-rpg/src/module-parts/active.js#active`).
+(Fishing 20). Render compact text, never JSON.
 
 **Tests.** Use the testkit (`createHost({ modules: [def], settings: { features: { 'mod.on': true } } })`). Required: `definitionProblems(def)` is `[]` (`core/registry.js#definitionProblems`);
 each command and each refusal; replay (`host.store.rebuild()`), reload (a second host on a copy of the chat), swipe and back (`host.swipe`, `host.st.swipeTo`),

@@ -27,7 +27,7 @@ const CATEGORY_OF_SECTION = {
   start: 'suite',
   look: 'look',
   people: 'people',
-  rpg: 'rpg',
+  bag: 'bag',
   world: 'world',
   director: null,
   money: 'money',

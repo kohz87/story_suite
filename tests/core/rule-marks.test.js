@@ -124,7 +124,6 @@ test('a new reply carries every rule mark from its first capture, with no death 
     await host.send('Wait.', 'They wait.');
     const at = host.ctx.chat.length - 1;
     assert.deepEqual(recordOf(host, at).rules, ALL);
-    assert.equal(recordOf(host, at).foeCap, 20);
     await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)));
     assert.deepEqual(recordOf(host, at).rules, ALL);
     await host.swipe('Again.');
@@ -216,7 +215,6 @@ test('swiping from a loaded old reply marks only the new swipe and restores the 
     assert.equal(recordOf(host, at).foeCap, undefined);
     assert.equal(recordOf(host, at).rules, undefined);
     await host.swipe(reply('Ann falls.', ['- key Ann | died']));
-    assert.equal(recordOf(host, at).foeCap, 20);
     assert.deepEqual(recordOf(host, at).rules, ALL);
     assert.deepEqual(host.head().domains.markprobe.deaths, { Ann: true });
     await host.st.swipeTo(at, 0);
@@ -229,7 +227,6 @@ test('swiping from a loaded old reply marks only the new swipe and restores the 
     await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)));
     assert.equal(JSON.stringify(host.head()), oldHead);
     await host.st.swipeTo(at, 1);
-    assert.equal(recordOf(host, at).foeCap, 20);
     assert.deepEqual(recordOf(host, at).rules, ALL);
     assert.deepEqual(host.head().domains.markprobe.deaths, { Ann: true });
 });

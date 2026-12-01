@@ -7,8 +7,6 @@ import { createHost } from '../../../testkit/index.js';
 import { validateInventory } from '../../../modules/inventory/index.js';
 import { validateScene } from '../../../modules/scene/index.js';
 import { checkInvariants } from '../../suite/qa/helpers/oracle.js';
-import { gearOf } from '../../../ui/select/gather.js';
-import { selectParty } from '../../../ui/select/party.js';
 
 const ACTORS = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_mara0001', name: 'Mara' }, { id: 'ac_wessel01', name: 'Wessel' }] } };
 const MARA = 'ac_mara0001';
@@ -21,7 +19,7 @@ const ok = async (host, name, payload) => { const out = await host.sdk.command(n
 
 async function fresh(t) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.rpg': true } } });
+    const host = await createHost({ modules: [ACTORS] });
     t.after(() => host.close());
     await host.send('Hello.', reply('The road.', ['~ place Stray Oar | kind: inn', '+ item Rope']));
     return host;
@@ -82,20 +80,4 @@ test('deleting the reply that added the mount ridden, or the one ridden before: 
     await host.st.deleteMessage(burr - 1);
     assert.deepEqual(wheres(host), [], 'the mount she rides is gone: nothing left to ride');
     steady(host, 'after deleting the mount ridden');
-});
-
-test('the real path: gear.view through gearOf and selectParty fills the Mount and Bag slots and the pickers', async t => {
-    const host = await fresh(t);
-    await host.send('Kit.', reply('Kit.', ['+ item Leather Satchel', '+ mount Grey Mare | kind: horse | pace: 35']));
-    await ok(host, 'inventory.bag', { owner: MARA, stack: stackOf(host, 'Leather Satchel') });
-    await ok(host, 'mounts.ride', { who: 'Mara', mount: 'Grey Mare' });
-    const read = (name, args) => host.sdk.query(name, args);
-    const actors = read('party.actors', {});
-    const vm = selectParty({ actors, pc: read('party.pc', {}), levels: [], gear: gearOf(read, actors) });
-    const mara = vm.members.find(member => member.id === MARA);
-    const slot = key => mara.slots.find(entry => entry.key === key).item;
-    assert.deepEqual([slot('mount').name, slot('mount').pace, slot('mount').stack], ['Grey Mare', 35, 'grey-mare']);
-    assert.equal(slot('bag').name, 'Leather Satchel');
-    assert.deepEqual(vm.carriers.mounts.map(row => [row.name, row.riders]), [['Grey Mare', ['Mara']]]);
-    assert.deepEqual(vm.carriers.packs.map(row => [row.name, row.bag, row.by]), [['Leather Satchel', true, 'Mara']]);
 });

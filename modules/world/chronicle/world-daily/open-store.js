@@ -6,7 +6,7 @@
 // The daily step reads only what is stored: an answer that is not stored when the day crosses leaves the slot waiting (settled after the
 // reply that stores it). Everything here is off with the world-events switch.
 
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { worldEventsOn, WORLD_EVENTS_FEATURE } from '../conditions/feature.js';
 import { ledgerOf, storeOpen } from '../conditions/ledger.js';
 import { yearOf } from '../conditions/director-calls.js';

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { checksModule } from '../../../../modules/checks/module.js';
-import { rareKindsUsed } from '../../../../modules/rpg/rare.js';
+import { rareKindsUsed } from '../../../../modules/director/rare-kinds.js';
 import { fakeFightRunner } from './helpers/fake-fight-runner.js';
 
 const STATIC_KEY = 'story_suite_static';

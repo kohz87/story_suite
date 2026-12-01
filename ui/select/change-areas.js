@@ -5,7 +5,7 @@ const FIXED = Object.freeze(['Time', 'Place', 'Money', 'Bag', 'People', 'Journal
 // The glyphs `reply.changes` sends. A `note` is a module's own line, filed under that module's name.
 const AREA_OF = Object.freeze({ clock: 'Time', road: 'Place', coin: 'Money', item: 'Bag', people: 'People', quest: 'Journal', 'quest-done': 'Journal', up: 'Skills' });
 // Module ids whose name is not their words capitalised; the core's own id names nothing a reader knows.
-const MODULE_NAMES = Object.freeze({ 'story-block': 'Other', people: 'NPC State', 'npc-state': 'NPC State', 'text-rpg': 'Text RPG' });
+const MODULE_NAMES = Object.freeze({ 'story-block': 'Other', people: 'NPC State', 'npc-state': 'NPC State' });
 const isRec = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const list = value => (Array.isArray(value) ? value.filter(isRec) : []);

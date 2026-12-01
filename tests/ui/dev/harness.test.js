@@ -15,7 +15,7 @@ function setup(search = '') {
 
 test('reads theme, variant, width and tab from the query', () => {
   const { h, frame } = setup('?theme=light&variant=rpgOff&width=820&tab=bag');
-  assert.deepEqual(h.state, { theme: 'light', variant: 'rpgOff', width: 820, tab: 'bag', plan: 'off', fight: 'choose', scene: 'off', long: false, events: false, kind: 'ferry' });
+  assert.deepEqual(h.state, { theme: 'light', variant: 'rpgOff', width: 820, tab: 'bag', plan: 'off', scene: 'off', long: false, events: false });
   assert.equal(frame.style.width, '820px');
   assert.equal(h.suite().tabHost.current(), 'bag');
 });
@@ -33,15 +33,14 @@ test('?events=1 turns World events on: the World tab draws Here and now and the 
 
 test('falls back on unknown query values', () => {
   const { h } = setup('?theme=neon&variant=x&width=abc');
-  assert.deepEqual(h.state, { theme: 'dark', variant: 'default', width: 390, tab: 'party', plan: 'off', fight: 'choose', scene: 'off', long: false, events: false, kind: 'ferry' });
+  assert.deepEqual(h.state, { theme: 'dark', variant: 'default', width: 390, tab: 'bag', plan: 'off', scene: 'off', long: false, events: false });
 });
 
 test('controls remount with the chosen switch', () => {
   const { h, controls, frame } = setup();
-  assert.equal(controls.querySelectorAll('button').length, 30); // (widths: 360, 390, 820, 1100, 1280, 1920)
-  controls.querySelector('[data-key="variant"][data-value="fightOpen"]').click();
-  assert.equal(h.state.variant, 'fightOpen');
-  assert.equal(h.suite().tabHost.tabs().includes('fight'), true);
+  assert.equal(controls.querySelectorAll('button').length, 19); // (widths: 360, 390, 820, 1100, 1280, 1920)
+  controls.querySelector('[data-key="variant"][data-value="rpgOff"]').click();
+  assert.equal(h.state.variant, 'rpgOff');
   h.apply({ theme: 'light', width: 360 });
   assert.equal(frame.querySelectorAll('.su-layer').length, 1);
   assert.equal(h.suite().root.getAttribute('data-scheme'), 'light');
@@ -57,36 +56,11 @@ test('the Story plan switch rebuilds the Story view-model', async () => {
   assert.ok(h.port.view('game').story.threads.items.length > 0);
 });
 
-test('the fight step switch reaches the fixtures', () => {
-  const { h } = setup('?tab=fight&fight=after&plan=on');
-  assert.equal(h.port.view('fight').view.state, 'after');
+test('the Story plan switch reaches the fixtures', () => {
+  const { h } = setup('?tab=story&plan=on');
   assert.equal(h.port.view('story').plan.shown, true);
-  h.apply({ fight: 'end' });
-  assert.equal(h.port.view('fight').view.state, 'end');
 });
 
 test('the public face exposes the mount, contract and fake port', () => {
   assert.deepEqual(Object.keys(face).sort(), ['PORT_METHODS', 'checkPort', 'createFakePort', 'mountSuite']);
-});
-
-test('the fight switch turns off: variant buttons decide again, a fight button sets the fight for that variant', () => {
-  const { h } = setup('?fight=end');
-  assert.equal(h.state.variant, 'fightOpen');
-  h.apply({ variant: 'default' });
-  assert.equal(h.suite().tabHost.tabs().includes('fight'), false);
-  h.apply({ fight: 'after' });
-  assert.equal(h.state.variant, 'fightOpen');
-  h.apply({ variant: 'rpgOff' });
-  assert.equal(h.suite().tabHost.tabs().includes('fight'), false);
-  assert.equal(setup('?fight=end&variant=empty').h.state.variant, 'empty');
-});
-
-test('kind=fight puts the open fight on the Fight tab; the kind switch moves it to the activity tab', () => {
-  const { h, frame, controls } = setup('?tab=fight&scene=open&kind=fight&fight=choose');
-  assert.equal(h.state.kind, 'fight');
-  assert.ok(frame.querySelector('[data-renderer="fight"]'));
-  assert.equal(h.suite().tabHost.tabs().includes('scene'), false);
-  controls.querySelector('[data-key="kind"][data-value="ferry"]').click();
-  h.apply({ tab: 'scene' });
-  assert.ok(frame.querySelector('[data-renderer="generic"]'));
 });

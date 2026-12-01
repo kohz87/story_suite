@@ -18,7 +18,7 @@ import { LORE_OPEN, loreOpenDue } from './lore-open.js';
 import { HOLDING, holdingDue } from './holding.js';
 import { readWorld } from './read-world.js';
 import { prologueDay } from './prologue.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { ledgerOf } from '../conditions/ledger.js';
 
 const DAY = 1440;

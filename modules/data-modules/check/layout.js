@@ -1,12 +1,12 @@
-// Data-modules checker, layout part: the block layout keys, the stage-bar fields and the block functions (cards, rules,
+// Data-modules checker, layout part: the block layout keys and the block functions (cards, rules,
 // hidden fields). Pure: no state is read. check.js keeps the public path of each export.
 
 import { oneLine } from '../../../core/text.js';
 import { effects } from './effects.js';
 import { entries, shape, sized } from './shape.js';
 import { conditionType } from '../expressions.js';
-import { DM_DESCRIPTORS as D, DM_LIMITS as L, dmInt, dmKindWritesHidden, dmObject, dmOwn, dmSlug } from '../schema.js';
-import { STRINGS, fill } from '../../../core/strings.js';
+import { DM_DESCRIPTORS as D, DM_LIMITS as L, dmKindWritesHidden, dmObject, dmOwn, dmSlug } from '../schema.js';
+import { STRINGS } from '../../../core/strings.js';
 
 // How the host draws a block: `layout` ("cards", "bars" or "fields"), the `roles` a list of cards reads from one List of entries field (`field`, and the
 // sub-fields that are its `title`, `status` and `step`), and the `tones` of the status values. Display only: none of it changes what the story can write.
@@ -36,17 +36,6 @@ export function layoutKeys(definition, at, add) {
         for (const [value, tone] of Object.entries(tones)) {
             if (!status.values.includes(value) || !D.toneNames.includes(tone)) add('DM_SCHEMA', `${at}.tones.${value}`, STRINGS.blocks.tonesInvalid);
         }
-    }
-}
-
-// The RPG draws a role block's health, mana, stamina and foe-health fields as stage bars, one cell and one choice for each stage, so
-// those fields stay small: at most ten stages counted up from empty (0), whatever else the block holds.
-const STAGE_FIELD = /^(health|mana|stamina|hurt[1-6])$/;
-export function stageFields(definition, at, add) {
-    for (const [key, schema] of entries(definition.state)) {
-        if (!STAGE_FIELD.test(key) || !dmObject(schema) || schema.type !== 'int' || !dmInt(schema.min) || !dmInt(schema.max)) continue;
-        const top = definition.role === 'character' && schema.scale === 2 && schema.blocks === key && ['health', 'stamina', 'mana'].includes(key) ? L.scaledStages : /^hurt/.test(key) && schema.blocks === 'foe' ? L.foeStages : L.stages;
-        if (schema.max - schema.min >= top || schema.max > top) add('DM_BOUNDS', `${at}.state.${key}`, fill(STRINGS.blocks.stagesLimit, { max: top }));
     }
 }
 
