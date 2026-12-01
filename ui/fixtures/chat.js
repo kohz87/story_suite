@@ -33,7 +33,7 @@ export function buildChat(opts, hereList, changes) {
       weather: opts.fightOpen ? scene.weather : 'cold drizzle',
       faces: here.map(p => ({ personId: p.personId, name: p.name, portrait: p.portrait })),
       you: { name: MOMENT.you.name ?? 'Astra', portrait: MOMENT.you.portrait ?? null, rank: opts.rpg ? 'F-rank · Bluewatch Guild' : null },
-      purse: '1 gold 2 silver',
+      purse: '1 g 2 s',
       tags: [{ tone: 'amber', text: 'tired' }, { tone: 'blue', text: 'left boot soaked' }],
     },
   };

@@ -43,6 +43,13 @@ test('the purse is the coin in words, from the chat’s currency; none when the 
   assert.equal(newestTopOf({ ...ANSWERS, 'inventory.wallet': null }, {}).purse, null);
 });
 
+test('on the card, coins whose first letters differ are said by them; else by their names', () => {
+  const coins = names => ({ coins: names.map((name, at) => ({ name, value: 100 ** at })) });
+  const purse = currency => newestTopOf({ 'inventory.wallet': { coin: 102 }, 'inventory.currency': currency }, {}).purse;
+  assert.equal(purse(coins(['silver', 'gold'])), '1 g 2 s');
+  assert.equal(purse(coins(['copper', 'crown'])), '1 crown 2 coppers');
+});
+
 test('the condition is cut into blue tags unless the state gives tags: amber, red, blue or grey, anything else grey', () => {
   assert.deepEqual(newestTopOf({ ...ANSWERS, 'scene.you': { condition: 'tired; left boot soaked, ' } }, {}).tags, [{ tone: 'blue', text: 'tired' }, { tone: 'blue', text: 'left boot soaked' }]);
   const given = newestTopOf({ ...ANSWERS, 'scene.you': { tags: [{ tone: 'amber', text: 'Strain 2' }, { tone: 'purple', text: 'Cold' }, { tone: 'red', text: '' }] } }, {});

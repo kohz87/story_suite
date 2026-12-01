@@ -50,7 +50,7 @@ function rollOf(raw) {
     // the folded chip: "Persuade 12 · success"
     line: `${what} ${total} · ${BAND[band].word}`,
     // the open roll's line, in its parts: "hard (14)", "d20 13 + 3 rank =" (the total and the word follow), then what the roll gave ("practice +5")
-    against: difficulty ? against(difficulty) : null,
+    against: [text(raw.rank, 24), difficulty ? against(difficulty) : ''].filter(Boolean).join(' · ') || null,
     sum: `${sum ? `${sum} ` : ''}=`,
     note: text(raw.note, 120) || null,
   };

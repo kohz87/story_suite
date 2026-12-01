@@ -95,3 +95,9 @@ test('What next: no choices draws nothing; folded, the count; open, buttons that
   assert.deepEqual(picked, ['Sell the pelts']);
   assert.equal(nextSection({ choices: ['One'], open: false }).querySelector('.rfold-n').textContent, '1 choice');
 });
+
+test('Changes whose lines were all left unused still says so folded', () => {
+  installFakeDom();
+  const folded = changesSection({ lines: [LINES[2]], open: false });
+  assert.deepEqual(folded.querySelectorAll('.chip').map(chip => chip.textContent), ['1 not used']);
+});

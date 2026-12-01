@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { changeAreasOf, notUsedOf, changeChipsOf } from '../../../ui/select/change-areas.js';
 
 const LINES = [
-  { glyph: 'road', line: '11:20 → 11:40 (+20 min)', detail: null, applied: true, assist: false, held: false },
+  { glyph: 'clock', line: '11:20 → 11:40 (+20 min)', detail: null, applied: true, assist: false, held: false },
   { glyph: 'coin', line: '−15 silver', detail: 'registration fee to the Guild', applied: true, assist: false, held: false },
   { glyph: 'item', line: '+3 F-rank tags', detail: 'Carried › Pouch', applied: true, assist: false, held: false },
   { glyph: 'people', line: 'Clover: trust +2', detail: 'the day’s allowance', applied: true, assist: true, held: true },
@@ -32,8 +32,8 @@ test('a not-applied line is not in any area; it is a Not used line with its reas
 test('the chips: a minus is red, a held-back move neutral, the rest green; at most four', () => {
   const chips = changeChipsOf(LINES);
   assert.equal(chips.length, 4);
-  assert.deepEqual(chips.map(chip => chip.tone), ['good', 'bad', 'good', 'plain']);
-  assert.equal(chips[1].text, '−15 silver');
+  assert.deepEqual(chips.map(chip => chip.tone), ['bad', 'good', 'plain', 'warn']);
+  assert.equal(chips[0].text, '−15 silver');
 });
 
 test('a quest line\'s chip is amber and points on', () => {
@@ -51,4 +51,16 @@ test('the time\'s line has no chip beside other changes (the card shows the time
   const time = { glyph: 'clock', line: '11:20 → 11:40', applied: true };
   assert.deepEqual(changeChipsOf([time, LINES[1]]).map(chip => chip.text), ['−15 silver']);
   assert.deepEqual(changeChipsOf([time]).map(chip => chip.text), ['11:20 → 11:40']);
+});
+
+test('a feeling going down is a red chip, one going up green', () => {
+  const move = line => changeChipsOf([{ glyph: 'people', line, applied: true }])[0].tone;
+  assert.equal(move('Torka: trust 5 → 3'), 'bad');
+  assert.equal(move('Torka: trust -2 → -4'), 'bad');
+  assert.equal(move('Torka: trust 3 → 5'), 'good');
+});
+
+test('a module\'s own line is filed under its module, the core\'s under Other, and NPC State is called that', () => {
+  const note = (from, line) => ({ glyph: 'note', line, from, applied: true });
+  assert.deepEqual(changeAreasOf([note('story-block', 'a'), note('text-rpg', 'b'), note('people', 'c'), { glyph: 'up', line: 'd' }]).map(group => group.area), ['Skills', 'Text Rpg', 'NPC State', 'Other']);
 });

@@ -114,6 +114,9 @@ function measure() {
   const acts = [...frame.querySelectorAll('.ssrc-acts .ab')].map(e => Math.round(r(e).width));
   const row = frame.querySelector('.ssrc-acts .row');
   return {
+    // (on a narrow card: the faces on the purse's row, and the purse's words whole)
+    sideMiddles: [...frame.querySelectorAll('.cc-side > *')].filter(e => r(e).width).map(e => (r(e).top + r(e).bottom) / 2),
+    purseCut: (() => { const e = frame.querySelector('.cc-purse'); return Boolean(e) && e.scrollWidth > e.clientWidth + 1; })(),
     inside, pageOverflow: document.scrollingElement.scrollWidth - innerWidth, column: box.width, card: r(frame.querySelector('.ccard')).width,
     facesTop: shown('.cc-faces.top'), facesLow: shown('.cc-faces.low'), under, choices, listW: list ? Math.round(r(list).width) : 0,
     tabs: [...frame.querySelectorAll('.tb')].map(e => Math.round(r(e).width)),
@@ -136,6 +139,10 @@ for (const [width, chat] of [[390, 0], [1143, 0], [1280, 0], [1143, 50], [1280, 
         assert.deepEqual([g.frames, g.cards], [2, 1], 'a block under each reply, one card');
         assert.deepEqual(g.sections, ['rolls changes', 'rolls changes next']);
         assert.deepEqual([g.facesTop, g.facesLow], g.card <= 430 ? [false, true] : [true, false], `the faces move by the card's width (${g.card})`);
+        if (g.card <= 430) {
+          assert.ok(Math.max(...g.sideMiddles) - Math.min(...g.sideMiddles) <= 6, `purse, weather and faces on one row: ${g.sideMiddles}`);
+          assert.equal(g.purseCut, false, 'the purse is not cut');
+        }
         assert.equal(g.under, false, 'nothing of the top row under the game-screen button');
         assert.equal(g.tabs.length, 5);
         assert.ok(Math.max(...g.tabs) - Math.min(...g.tabs) <= 1, `equal tabs: ${g.tabs}`);

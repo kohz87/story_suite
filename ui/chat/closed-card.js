@@ -32,7 +32,7 @@ function gridIcon() {
   return svgEl('svg', { viewBox: '0 0 24 24', width: 16, height: 16, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'aria-hidden': 'true' }, squares);
 }
 
-const kv = (label, value, cls) => (value ? h('span', { class: 'cc-kv' }, h('small', label), h('b', { class: cls }, value)) : null);
+const kv = (label, value, cls) => (value ? h('span', { class: 'cc-kv' }, h('small', label), h('b', { class: cls, title: value }, value)) : null);
 
 /**
  * `top` is newestTopOf's view-model; `open` whether the tab row is open; `{ onOpenSuite(), onTap() }` the game-screen button and a tap on the card.

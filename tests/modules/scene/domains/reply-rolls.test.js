@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { replyRolls } from '../../../../modules/scene/domains/core/reply-rolls.js';
 import { rollsOf } from '../../../../ui/select/rolls.js';
 
-const story = (index, rows) => ({ index, receipt: { data: { v2: { checks: { v: 1, results: rows } } } } });
+const story = (index, rows, id = `s${index}`) => ({ index, receipt: { id, type: 'rpg.check', data: { v2: { checks: { v: 1, results: rows } } } } });
 const command = (index, result) => ({ index, receipt: { data: { v2: { result } } } });
 const toolsOf = entries => ({ receipts: () => entries });
-const KEPT = { who: 'Rav', what: 'Archery', difficulty: 'hard', dc: 14, die: 13, bonus: 3, total: 16, outcome: 'success', decisive: false, practice: { skill: 'Archery', n: 1 }, practiceGained: 3 };
+const KEPT = { who: 'Rav', what: 'Archery', stat: 'dex', rank: 3, rankName: 'Expert', difficulty: 'hard', dc: 14, die: 13, bonus: 3, total: 16, outcome: 'success', decisive: false, practice: { skill: 'Archery', n: 1 }, practiceGained: 3 };
 const STATE = { domains: { checks: { log: { c1: { skill: 'Persuade' } }, policy: { actors: { a1: { name: 'Rav' } } } } } };
 const RESULT = { check: 'c1', actor: 'a1', die: 12, modifiers: [{ reason: 'social', amount: 1 }], total: 13, dc: 10, outcome: 'success' };
 
@@ -34,4 +34,23 @@ test('no receipts, a failing read or a broken record give no rows', () => {
   assert.deepEqual(replyRolls({}, { index: 1 }, {}), []);
   assert.deepEqual(replyRolls({}, { index: 1 }, { receipts: () => { throw new Error('gone'); } }), []);
   assert.deepEqual(replyRolls({}, { index: 1 }, toolsOf([{ index: 1, receipt: null }, story(1, 'x'), command(1, { check: 'c1' })])), []);
+});
+
+test('only the reply\'s latest check step counts, as the Check card reads it, and one replay skipped shows no roll', () => {
+  const entries = [story(2, [{ ...KEPT, total: 9 }], 'first'), story(2, [KEPT], 'second')];
+  assert.deepEqual(replyRolls(STATE, { index: 2 }, toolsOf(entries)).map(row => row.total), [16]);
+  const skipped = receipts => () => [{ index: 2, receipts }];
+  assert.deepEqual(replyRolls(STATE, { index: 2 }, toolsOf(entries.slice(1)), skipped(['second'])), []);
+  assert.deepEqual(replyRolls(STATE, { index: 2 }, toolsOf(entries), skipped(['second'])).map(row => row.total), [9]);
+  assert.deepEqual(replyRolls(STATE, { index: 2 }, toolsOf([{ index: 2, receipt: { ...command(2, RESULT).receipt, id: 'q' } }]), skipped(['q'])), [], 'a skipped ? check too');
+  assert.equal(replyRolls(STATE, { index: 2 }, toolsOf(entries), () => [{ index: 4, receipts: ['second'] }]).length, 1, 'another reply\'s problem is not this one\'s');
+  const other = story(2, [KEPT]);
+  assert.deepEqual(replyRolls(STATE, { index: 2 }, toolsOf([{ index: 2, receipt: { ...other.receipt, type: 'other' } }])), []);
+});
+
+test('the working names the rank; a plain stat roll names none', () => {
+  const [roll] = rollsOf(replyRolls(STATE, { index: 2 }, toolsOf([story(2, [KEPT])])));
+  assert.equal(roll.against, 'Expert · hard (14)');
+  const [plain] = rollsOf(replyRolls(STATE, { index: 2 }, toolsOf([story(2, [{ ...KEPT, what: 'DEX', rank: 0, rankName: 'Rank 0' }])])));
+  assert.equal(plain.against, 'hard (14)');
 });

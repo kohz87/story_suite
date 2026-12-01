@@ -36,7 +36,7 @@ export function newestTopOf(answers = {}, opts = {}) {
     weather: card.scene.weather,
     faces: list(opts.here).filter(isRec).map(person => ({ personId: text(person.personId), name: text(person.name), portrait: text(person.portrait) || null })),
     you: { name: card.you.name, portrait: card.you.portrait, rank: text(opts.rank) || text(answers['scene.you']?.rank) || null },
-    purse: coin === null ? null : money(coin, answers['inventory.currency']) || null,
+    purse: coin === null ? null : money(coin, answers['inventory.currency'], { short: true }) || null,
     tags: tagsOf(answers['scene.you'], condition),
   };
 }

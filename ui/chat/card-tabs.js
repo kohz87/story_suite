@@ -11,7 +11,7 @@ export const CARD_TABS = Object.freeze([
 ]);
 
 // The tab a change line belongs to, by its glyph (replyLines' rows).
-const TOUCHES = Object.freeze({ item: 'bag', coin: 'bag', people: 'here', heart: 'here', road: 'world', quest: 'journal', up: 'you' });
+const TOUCHES = Object.freeze({ item: 'bag', coin: 'bag', people: 'here', road: 'world', quest: 'journal', 'quest-done': 'journal', up: 'you' });
 
 /** The tab a tap on the card opens first: the part this reply touched (its first applied change line that names one), else You. */
 export function touchedTabOf(lines) {

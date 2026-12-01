@@ -48,8 +48,13 @@ body.swipeAllMessages .mes:not(.last_mes) .rframe:last-child{margin-bottom:34px}
  .rframe .cc-faces.top + .cnr{margin-left:auto}
  .rframe .cc-faces.low{display:flex}
  .rframe .cc-mid{grid-template-columns:auto minmax(0,1fr)}
- .rframe .cc-side{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:none;text-align:left;margin-top:2px;padding-top:8px;border-top:1px solid rgba(42,44,58,.1)}
- .rframe .cc-kv{display:flex;align-items:baseline;gap:6px}
+ .rframe .cc-side{grid-column:1/-1;display:flex;flex-wrap:nowrap;align-items:center;gap:4px 8px;max-width:none;text-align:left;margin-top:2px;padding-top:8px;border-top:1px solid rgba(42,44,58,.1)}
+ .rframe .cc-kv{display:flex;align-items:baseline;gap:5px;flex:0 1 auto}
+ /* One row: the faces keep their place at its end and the purse stays whole (up to half the row); the weather gives way. */
+ .rframe .cc-kv:first-child{flex:0 0 auto;max-width:48%}
+ .rframe .cc-kv small{flex:none}
+ .rframe .cc-kv b{font-size:13.5px}
+ .rframe .cc-kv b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .rframe .cc-rank{white-space:normal}
 }
 

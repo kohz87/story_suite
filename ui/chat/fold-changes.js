@@ -28,7 +28,9 @@ export function changesSection({ lines = [], open = false, onToggle, onEdit = ()
   const areas = changeAreasOf(lines);
   const unused = notUsedOf(lines);
   if (!areas.length && !unused.length) return null;
-  const chips = changeChipsOf(lines).map(chip => h('span', { class: ['chip', chip.tone] }, chip.text));
+  // (folded, a section whose lines were all left unused still says so)
+  const shown = changeChipsOf(lines);
+  const chips = (shown.length || !unused.length ? shown : [{ tone: 'warn', text: `${unused.length} not used` }]).map(chip => h('span', { class: ['chip', chip.tone] }, chip.text));
   const body = [
     ...areas.map(areaRow),
     unused.length ? h('div', { class: 'chr warn', dataset: { area: 'Not used' } },

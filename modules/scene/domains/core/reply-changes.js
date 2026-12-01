@@ -21,12 +21,27 @@ const headOf = headIndex => {
 // A line a module's own receipt asks the card to show: `data.card: { line, detail?, refused? }` (any module's; `refused` for a line it did not apply).
 const cardOf = receipt => (isRec(receipt.data?.card) && text(receipt.data.card.line) ? receipt.data.card : null);
 
-const ownLines = receipts => receipts.map(cardOf).filter(Boolean).map(card => ({ glyph: 'note', line: text(card.line).slice(0, 240), detail: text(card.detail).slice(0, 240) || null, applied: card.refused !== true }));
+// `from`: the module that wrote the line (the Changes list files it under that module).
+const ownLines = receipts => receipts.filter(cardOf).map(receipt => ({ glyph: 'note', line: text(cardOf(receipt).line).slice(0, 240), detail: text(cardOf(receipt).detail).slice(0, 240) || null, applied: cardOf(receipt).refused !== true, from: text(receipt.module) }));
 
-function receiptsAt(tools, index, state) {
+// The lines other parts word themselves (the time a reply passed, its quests and leads): each answers [{ glyph, line, detail, applied, receipts }].
+const PART_QUERIES = ['time.replyLines', 'quest.replyLines'];
+function partLines(tools, index, assisted) {
+  return PART_QUERIES.flatMap(name => {
+    let answer = [];
+    try { answer = tools?.hasQuery?.(name) ? tools.query(name, { index }) ?? [] : []; } catch { answer = []; }
+    return answer.map(({ receipts, ...line }) => ({ ...line, assist: receipts.length > 0 && receipts.every(id => assisted.has(id)) }));
+  });
+}
+
+function receiptsOf(tools, index) {
     let list = [];
     try { list = typeof tools?.receipts === 'function' ? tools.receipts() ?? [] : []; } catch { list = []; }
-    const all = list.filter(entry => entry?.index === index && isRec(entry.receipt)).map(entry => entry.receipt);
+    return list.filter(entry => entry?.index === index && isRec(entry.receipt)).map(entry => entry.receipt);
+}
+
+function receiptsAt(tools, index, state) {
+    const all = receiptsOf(tools, index);
     // The reader's own edits are not the reply's changes (a `ui` receipt); every other cause is. The join card's answers are (Add to party, a bench choice, Edit first's
     // Character: readerJoins): the reply offered the companion, so their joining is the reply's.
     const joins = new Set(readerJoins(all, state));
@@ -112,15 +127,18 @@ export function replyChanges(state, args, tools, headIndex) {
   const wanted = isRec(args) && Number.isInteger(args.index) ? args.index : headOf(headIndex);
   if (!Number.isInteger(wanted) || wanted < 0) return null;
   const receipts = receiptsAt(tools, wanted, state);
-  if (!receipts.length) return null;
+  const parts = partLines(tools, wanted, new Set(receiptsOf(tools, wanted).filter(fromAssist).map(receipt => receipt.id)));
+  if (!receipts.length && !parts.length) return null;
   let weather = null;
   try { weather = tools?.hasQuery?.('scene.weather') ? text(tools.query('scene.weather')?.text) || null : null; } catch { weather = null; }
   // Own lines and Assist's are worked out apart, so a total never mixes them, and each Assist line is marked.
   const linesOf = list => [...itemLines(list, state), ...coinLines(list), ...sceneLines(list), ...personLines(list), ...partyLines(list, state), ...ownLines(list)];
   const own = linesOf(receipts.filter(item => !fromAssist(item))).map(line => ({ ...line, assist: false }));
   const assist = linesOf(receipts.filter(fromAssist)).map(line => ({ ...line, assist: true }));
+  // The time leads the list; quests and leads follow the reply's other lines.
+  const timed = parts.filter(line => line.glyph === 'clock');
   return {
-    lines: [...own, ...assist],
+    lines: [...timed, ...own, ...assist, ...parts.filter(line => line.glyph !== 'clock')],
     refused: [],
     stateThen: { place: text(state?.domains?.scene?.place?.name), weather },
   };
