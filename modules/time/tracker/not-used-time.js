@@ -14,14 +14,16 @@ const SPLIT = /[\s,;.!?()[\]{}"'“”‘’–—|·/\\-]+/u;
 /**
  * Why part of a time line that was read still changed nothing: the words of `words` outside what `calendar.parse` read (`parsed.text`),
  * less filler, as one sentence ("\"+3 eons\" was not read; …"), or '' when nothing was passed over. Parts of the day are left out only when
- * what was read holds a time of day, weekday names only when it holds a date. `nextDay`: a "!" line that landed on a later day, so the
- * words for that ("next", "following", "after", "tomorrow") were read too ("after tomorrow" means a day further on, so it is not).
+ * what was read holds a time of day. Weekday names are left out when it holds a date; without one, only the name of the day the line landed
+ * on (`landed`, a story minute) is. `nextDay`: a "!" line that landed on a later day, so the words for that ("next", "following",
+ * "after", "tomorrow") were read too ("after tomorrow" means a day further on, so it is not).
  */
-export function unreadReason(calendar, words, parsed, nextDay = false) {
+export function unreadReason(calendar, words, parsed, { nextDay = false, landed = null } = {}) {
     if (!parsed?.text) return '';
     const rest = stripMarkdown(words).replace(parsed.text, ' ');
     const dated = calendar.parse(parsed.text, { reference: null }) !== null;
-    const days = dated ? (calendar.config.week ?? []).map(name => name.toLowerCase()) : [];
+    const named = dated ? calendar.config.week ?? [] : [Number.isSafeInteger(landed) ? calendar.weekday(landed) : ''].filter(Boolean);
+    const days = named.map(name => name.toLowerCase());
     const known = new Set([
         ...FILLER, ...days, ...days.map(name => name.slice(0, 3)),
         ...(nextDay && !/after\s+tomorrow/i.test(words) ? NEXT_DAY_WORDS : []),

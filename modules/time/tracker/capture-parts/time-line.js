@@ -104,7 +104,7 @@ function timeLine(ctx, line, again = false, anchorable = true) {
     // A date or a skip that was read may still have passed over words of the line (a stretch is read whole or not at all).
     const words = [line?.name, line?.text].map(part => String(part ?? '').trim()).filter(Boolean).join(' ');
     const nextDay = line?.op === '!' && Number.isSafeInteger(before) && Math.floor(next.minutes / DAY_MINUTES) > Math.floor(before / DAY_MINUTES);
-    const unread = stretch === null ? unreadReason(calendar, words, calendar.parse(words, { reference: next.minutes }), nextDay) : '';
+    const unread = stretch === null ? unreadReason(calendar, words, calendar.parse(words, { reference: next.minutes }), { nextDay, landed: next.minutes }) : '';
     if (next.minutes !== before) director.time.minutes = next.minutes;
     // A time line the story told ends the fallback's soft minutes (written only by the world's clock fallback).
     if (director.time.soft !== undefined) delete director.time.soft;

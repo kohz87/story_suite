@@ -1,4 +1,4 @@
-// Story Director v2, tracker part (domain): answers the `director` domain's queries (hash, time, reply clock, calendar, threads, thread).
+// Story Director v2, tracker part (domain): answers the `director` domain's queries (hash, time, reply clock, time cards, calendar, threads, thread).
 
 import { threadProjection } from '../thread-writes.js';
 import { partsOf } from '../clock-set.js';
