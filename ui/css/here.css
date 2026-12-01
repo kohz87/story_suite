@@ -4,7 +4,9 @@
 .here-carousel{position:relative;min-width:0}
 .here-track{position:relative;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none}
 .here-track::-webkit-scrollbar{display:none}
-.here-slot{display:flex;align-self:flex-start;flex:0 0 40%;scroll-snap-align:start;min-width:0}
+.here-slot{display:flex;flex:0 0 40%;scroll-snap-align:start;min-width:0}
+/* a card with no thought is as tall as its picture, not stretched to the others */
+.here-slot:has(> .here-card.bare){align-self:flex-start}
 .here-card{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;border-radius:14px;overflow:hidden;background:var(--su-panel2);cursor:pointer;outline:none}
 /* the edge is drawn over the picture, round the whole card */
 .here-card.travel::after,.here-card:focus-visible::after{content:'';position:absolute;inset:0;border:2.5px solid #8f7bff;border-radius:inherit;pointer-events:none;z-index:1}

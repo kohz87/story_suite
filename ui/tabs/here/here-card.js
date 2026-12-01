@@ -10,7 +10,7 @@ import { conditionTags } from '../../select/here-tags.js';
  */
 export function hereCard(person, ctx = {}) {
   const open = () => (ctx.openPerson ? ctx.openPerson(person.personId) : ctx.go?.('people', { personId: person.personId }));
-  const classes = ['here-card', person.travelling ? 'travel' : null, person.arrived ? 'arrived' : null].filter(Boolean);
+  const classes = ['here-card', person.travelling ? 'travel' : null, person.arrived ? 'arrived' : null, person.thought ? null : 'bare'].filter(Boolean);
   return h('div', {
     class: classes,
     role: 'button',

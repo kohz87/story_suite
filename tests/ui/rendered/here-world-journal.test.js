@@ -69,11 +69,16 @@ for (const theme of ['dark', 'light']) {
             arrows: getComputedStyle(arrow).display !== 'none',
             bar: getComputedStyle(track).scrollbarWidth,
             ground: getComputedStyle(f.querySelector('.here-card')).backgroundColor,
+            heights: [...f.querySelectorAll('.here-card')].map(el => [el.classList.contains('bare'), Math.round(el.getBoundingClientRect().height), Math.round(el.querySelector('.here-ph').getBoundingClientRect().height)]),
           };
         });
         assert.equal(m.edge, 'rgb(143, 123, 255)');
         assert.equal(m.ground, WHITE);
         assert.equal(m.bar, 'none');
+        // cards with a thought share one height; a card with none ends at its picture
+        const withThought = m.heights.filter(row => !row[0]).map(row => row[1]);
+        assert.equal(new Set(withThought).size, 1, `cards with a thought are one height (${withThought})`);
+        for (const [bare, height, picture] of m.heights) if (bare) assert.equal(height, picture, 'a card with no thought is as tall as its picture');
         if (width === 390) {
           assert.equal(Math.abs(m.share - 0.4) < 0.005, true, `a card is 40% of the phone track (${m.share})`);
           assert.equal(m.arrows, false);

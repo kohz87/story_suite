@@ -14,8 +14,7 @@ export const CHAT_SHAPE = {
       // The Rolls section's rows (ui/select/rolls.js).
       rolls: [{ who: T.STRING, what: T.STRING, difficulty: { $nullable: T.STRING }, die: { $nullable: T.NUMBER }, parts: [{ label: T.STRING, amount: T.NUMBER }], total: T.NUMBER, band: { $enum: ['great', 'success', 'cost', 'failure'] }, tone: { $enum: ['good', 'warn', 'bad'] }, word: T.STRING, line: T.STRING, against: { $nullable: T.STRING }, sum: T.STRING, note: { $nullable: T.STRING } }],
       changes: [LINE],
-      chatter: [{ name: T.STRING, text: T.STRING }],
-      here: [{ personId: T.STRING, name: T.STRING, portrait: { $nullable: T.STRING }, meters: { trust: T.NUMBER, affection: T.NUMBER, desire: T.NUMBER, tension: T.NUMBER } }],
+      here: [{ personId: T.STRING, name: T.STRING, portrait: { $nullable: T.STRING } }],
       choices: [T.STRING],
       // The closed card (ui/select/newest-top.js): only the newest story reply has it.
       closed: {
