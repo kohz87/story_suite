@@ -1,6 +1,7 @@
 // The `? check` change line: the one line kind a story writes to ask for a check. Its shape is fixed (prompt-text.js): the skill or stat, what
 // is tried, the difficulty (dc), and optionally who (an actor) and vs (a person NPC State knows). The line is one `checks.roll` in the same
 // transaction; the model's own result is never read, a line that cannot be rolled fails whole, and the same line on the same reply cannot roll twice.
+// `who` is the reader ("you", or the name given at character creation), a standalone actor, or a person NPC State knows.
 // The check kind is always taught (with or without skills, RPG or not). Public face: the kind and its apply.
 
 import { CHECK_GRAMMAR } from './prompt-text.js';
@@ -10,6 +11,17 @@ import { numbersOf } from './numbers-read.js';
 import { ask } from './ask.js';
 
 const keyOf = text => String(text ?? '').normalize('NFKC').replace(/\s+/gu, ' ').trim().toLowerCase();
+
+/** The payload part a `who:` stands for: {} for the reader, { actor } for a standalone actor, { who } for a person NPC State knows. */
+function rollerOf(ctx, name) {
+    const actor = Object.values(policyOf(ctx.read('checks')).actors).find(item => keyOf(item.name) === keyOf(name));
+    if (actor) return { actor: actor.id };
+    const own = ask(ctx, 'skills.reader', {}).value?.name;
+    if (keyOf(name) === 'you' || (own && keyOf(name) === keyOf(own))) return {};
+    const identity = ask(ctx, 'npc.identity', { name }).value;
+    if (!identity?.id) ctx.fail('NOT_FOUND', `No actor or person called ${name.slice(0, 40)}.`);
+    return { who: identity.id };
+}
 
 /** Applies one `? check` line: validates it, then makes one `checks.roll` for it. */
 export function applyCheck(ctx, line) {
@@ -25,12 +37,7 @@ export function applyCheck(ctx, line) {
     const payload = { skill: skill || statWord, evidence: ctx.source.evidence };
     if (statWord) payload.stat = statWord;
     if (dc !== undefined) payload.dc = dc;
-    if (labels.who) {
-        const actors = Object.values(policyOf(ctx.read('checks')).actors);
-        const found = actors.find(actor => keyOf(actor.name) === keyOf(labels.who));
-        if (!found) ctx.fail('NOT_FOUND', `No actor called ${labels.who.slice(0, 40)}.`);
-        payload.actor = found.id;
-    }
+    if (labels.who) Object.assign(payload, rollerOf(ctx, labels.who));
     if (labels.vs) {
         const identity = ask(ctx, 'npc.identity', { name: labels.vs });
         if (identity.ok && identity.value?.id) payload.targetNpc = identity.value.id;

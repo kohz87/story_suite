@@ -24,7 +24,7 @@ export const part = {
         feature: SKILLS_FEATURE,
         static: () => SKILL_TEACHING,
         tail: skillsTail,
-        budget: 1,
+        budget: 120,
     },
     commands,
     queries,

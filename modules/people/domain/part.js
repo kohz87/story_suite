@@ -17,6 +17,7 @@ import { remakeDossier } from './dossier-holder.js';
 import { peopleStamp } from './change-stamp.js';
 import { peopleTwins } from './twins.js';
 import { peopleFill } from './cast-fill.js';
+import { peopleSkill } from './skill.js';
 
 export const PEOPLE_DOMAIN = 'people';
 
@@ -39,6 +40,7 @@ function dossierHash(slice) {
 }
 
 export function createPeoplePart() {
+    const skill = peopleSkill(PEOPLE_DOMAIN);
     return {
         // `holders`: a person's dossier or meter record a deleted first reply made is remade when a later reply writes under it (replay rule i,
         // ./dossier-holder.js, ./bond-holder.js). The dossier goes first: the meter record is made from it.
@@ -94,9 +96,11 @@ export function createPeoplePart() {
             ...peopleStamp(PEOPLE_DOMAIN),
             ...peopleTwins(PEOPLE_DOMAIN),
             ...peopleFill(PEOPLE_DOMAIN, { validate: validatePeople }),
+            ...skill.commands,
         },
         queries: {
             ...peopleQueries(PEOPLE_DOMAIN),
+            ...skill.queries,
             // The hash of the stored people slice, to compare with a view's; { dossiers: true }: without `bonds` and `scan`, null when no dossier is stored.
             'people.hash': (state, args) => (args?.dossiers === true ? dossierHash(state?.domains?.[PEOPLE_DOMAIN]) : (state?.domains?.[PEOPLE_DOMAIN] === undefined ? null : hashJson(state.domains[PEOPLE_DOMAIN]))),
         },

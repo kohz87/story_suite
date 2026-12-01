@@ -68,7 +68,7 @@ export function createEditorSave(rt, deps, helpers) {
         };
         // The built-in story fields (built-in-fields.js): kept as stored while untouched, else read from the control; empty clears.
         const level = untouched.has('level') ? current.level : normalizeLevel(editorControl('level'));
-        const pairs = (key, max) => (untouched.has(key) ? structuredClone(current[key] || []) : parsePairLines(editorControl(key), max));
+        const pairs = (key, max) => (untouched.has(key) ? structuredClone(current[key] || []) : parsePairLines(editorControl(key), max, current[key]));
         const storyFields = { level, abilities: pairs('abilities', BUILT_IN_LIMITS.abilities), keepsakes: pairs('keepsakes', BUILT_IN_LIMITS.keepsakes) };
         // Only what this save ADDS is checked: a person's unchanged name never blocks it, whoever else has that name (namesakes are allowed).
         const others = state.npcs.filter((item, i) => i !== index);

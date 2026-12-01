@@ -1,0 +1,41 @@
+// The skill part of one check, when the Skills switch is on: the roller's own skill by the name the check gives (the reader's: skills.skill; a
+// person's, from their dossier: people.skill), the rank's and the gear's bonus from the Check numbers, and the practice the roll teaches.
+// Checks work without it: with the switch off, or no such skill, nothing is added and nothing is practised. The gear's rarity is asked of the
+// Bag (`inventory.checkGear({ person, skill }) -> { item, rarity } | null`, person null for the reader); with no answer the gear adds +0.
+
+import { ask } from './ask.js';
+import { RANK_NAMES } from './numbers-read.js';
+import { isRecord } from './is-record.js';
+
+const NONE = Object.freeze({ parts: Object.freeze([]), practise: () => {} });
+
+/** The bonus parts of a skill row: the rank's and the gear's, a zero one left out. */
+function partsOf(row, rarity, numbers) {
+    const parts = [];
+    const rank = numbers.ranks[row.rank] ?? 0;
+    if (rank !== 0) parts.push({ source: 'skill', ref: null, reason: `${row.name} (${RANK_NAMES[row.rank]})`, amount: rank });
+    const gear = Object.hasOwn(numbers.gear, rarity) ? numbers.gear[rarity] : 0;
+    if (gear !== 0) parts.push({ source: 'gear', ref: null, reason: `${rarity} gear`, amount: gear });
+    return parts;
+}
+
+/**
+ * → { parts, practise({ check, band, dc }) } for `skill` as rolled by `roller`: { reader: true } for the reader, { person: { key, name } } for a
+ * person NPC State knows (`key`: the dossier's id), or neither (a standalone actor who is not the reader: no skill).
+ */
+export function skillUse(ctx, { skill, roller, numbers }) {
+    if (typeof ctx.feature !== 'function' || ctx.feature('skills.enabled') !== true) return NONE;
+    const person = roller.person ?? null;
+    if (!person && !roller.reader) return NONE;
+    const found = person ? ask(ctx, 'people.skill', { id: person.key, name: skill }) : ask(ctx, 'skills.skill', { name: skill });
+    if (!isRecord(found.value)) return NONE;
+    const row = found.value;
+    const gear = ask(ctx, 'inventory.checkGear', { person: person?.name ?? null, skill: row.name }).value;
+    return {
+        parts: partsOf(row, gear?.rarity, numbers),
+        practise: ({ check, band, dc }) => {
+            if (person) ctx.call('people.practice', { id: person.key, skill: row.name, check, band, dc });
+            else ctx.call('skills.practice', { skill: row.id, check, band, dc });
+        },
+    };
+}

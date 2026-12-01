@@ -1,4 +1,5 @@
 // Turns the recorded dossier, meters, ladder and notes query answers into one person's Dossier view-model (DOSSIER_SHAPE), leaving gaps null or empty.
+import { RANK_NAMES, clampRank } from '../../modules/skills/ranks.js';
 import { showSourceTag } from '../kit/source-tag.js';
 import { isHere as isHereIn } from './people.js';
 import { normalizeName } from '../../modules/people/core/core-text-parts/clean.js';
@@ -183,12 +184,17 @@ function profileOf(dossier, notes) {
     ...(likesOf(dossier).length ? { likes: likesOf(dossier) } : {}),
     // What NPC State holds beside the profile (SFF4 #7): the Level, the goal, and the abilities and keepsakes as [name, one line] rows.
     role: text(dossier.role), ...notesOf(notes),
-    level: text(String(dossier.level ?? '')), goal: text(dossier.goal), abilities: namedRows(dossier.abilities), keepsakes: namedRows(dossier.keepsakes),
+    level: text(String(dossier.level ?? '')), goal: text(dossier.goal), abilities: namedRows(dossier.abilities, skillName), keepsakes: namedRows(dossier.keepsakes),
   };
 }
 
 // [{ name, description }] → [[name, description]], nameless rows dropped.
-const namedRows = value => (Array.isArray(value) ? value : []).filter(isRecord).map(row => [text(row.name), text(row.description) ?? '—']).filter(([name]) => name);
+const namedRows = (value, nameOf = row => text(row.name)) => (Array.isArray(value) ? value : []).filter(isRecord).map(row => [nameOf(row), text(row.description) ?? '—']).filter(([name]) => name);
+// An ability that is a skill (it has a rank or practice): "Name · Rank, x / 100".
+const skillName = row => {
+  const name = text(row.name);
+  return name && (row.rank > 0 || row.progress > 0) ? `${name} · ${RANK_NAMES[clampRank(row.rank ?? 0)]}, ${row.progress ?? 0} / 100` : name;
+};
 
 // The engine's "Add to party" card (rpg.partyAdd: { name, soul, best, card }) → what the dossier draws: the card's title, rows and buttons, with each button's command or screen as the card gives it. Null without one.
 function partyAddOf(answer) {

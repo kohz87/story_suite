@@ -1301,5 +1301,9 @@
   "tests/modules/skills/queries.test.js": "Tests of the skills.list and skills.skill queries and the initial state of the skills domain.",
   "modules/skills/create-command.js": "skills.create: character creation, the name and starting skills in one reader write.",
   "modules/skills/prompt-tail.js": "The tail line that names the reader's highest skills to the narrator.",
-  "tests/modules/skills/create.test.js": "Tests skills.create: one write, all or none, reader only."
+  "tests/modules/skills/create.test.js": "Tests skills.create: one write, all or none, reader only.",
+  "modules/people/domain/skill.js": "A companion's skill: the people.skill query for a roll and the people.practice command checks calls.",
+  "modules/checks/skill-use.js": "The skill part of a check when Skills is on: the roller's rank and gear bonus and the practice the roll teaches.",
+  "tests/modules/skills/host.test.js": "Tests skills with checks on a real host: bonus, practice for the reader and a companion, Skills off, replay equals live.",
+  "tests/modules/skills/companion.test.js": "Tests ranked ability rows, the dossier editor's [Rank] lines and who: on a check line."
 }

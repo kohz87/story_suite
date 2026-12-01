@@ -1,6 +1,7 @@
 // The `checks.roll` command: one d20 for a check, the modifier parts (the actor's standalone bonuses, NPC State's social answer), against the
 // difficulty, banded, and recorded as one result row for the reply it stands on. Only the story's capture, the pre-roll and the system may ask
-// for one. Replay == live: the die comes from the host's seeded roll and the row lives in the checks log. No skill ranks, gear or Strain here (layer 2).
+// for one. Replay == live: the die comes from the host's seeded roll and the row lives in the checks log. The roller (the reader, a standalone actor, or a person NPC State knows) adds their skill's bonus and practises it
+// (skill-use.js, the Skills switch). No Strain here.
 
 import { STATS, statForCheck } from './stat-words.js';
 import { ask } from './ask.js';
@@ -13,6 +14,7 @@ import { numbersOf } from './numbers-read.js';
 import { policyOf } from './state.js';
 import { resultRow } from './record.js';
 import { rowsFor } from './results.js';
+import { skillUse } from './skill-use.js';
 import { isRecord } from './is-record.js';
 import { hashJson } from '../world/hash.js';
 import { idFrom } from '../world/writes.js';
@@ -31,7 +33,7 @@ function knownEvidence(ctx, id) {
 
 /** Checks the payload's shape and returns the skill words. */
 function checkPayload(ctx, payload) {
-    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'dc', 'evidence'];
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'dc', 'evidence'];
     if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
     const extra = Object.keys(payload).find(key => !keys.includes(key));
     if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
@@ -41,9 +43,17 @@ function checkPayload(ctx, payload) {
     if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
     if (payload.dc !== undefined && !(Number.isSafeInteger(payload.dc) && payload.dc >= 1 && payload.dc <= 40)) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
     if (payload.actor !== undefined && !ACTOR_ID.test(payload.actor)) ctx.fail('INVALID', 'An actor id looks like ca_k3f9a2qz.');
-    if (payload.targetNpc !== undefined && !/^np_[0-9a-z]{8}$/.test(payload.targetNpc)) ctx.fail('INVALID', 'targetNpc is an NPC identity like np_k3f9a2qz.');
+    for (const key of ['targetNpc', 'who']) if (payload[key] !== undefined && !/^np_[0-9a-z]{8}$/.test(payload[key])) ctx.fail('INVALID', `${key} is an NPC identity like np_k3f9a2qz.`);
+    if (payload.who !== undefined && payload.actor !== undefined) ctx.fail('INVALID', 'A check is rolled by an actor or by a person, not both.');
     if (!/^[a-z]{2}_[0-9a-z]{8}$/.test(payload.evidence ?? '')) ctx.fail('INVALID', 'evidence names the proof or the reply the check stands on.');
     return skill;
+}
+
+/** The person a `who` names, as NPC State knows them: { key: the dossier's id, name }. */
+function personOf(ctx, id) {
+    const identity = ask(ctx, 'npc.identity', { id }).value;
+    if (!isRecord(identity) || typeof identity.nativeKey !== 'string' || typeof identity.name !== 'string') ctx.fail('NOT_FOUND', 'No such person.');
+    return { key: identity.nativeKey, name: identity.name };
 }
 
 /** `checks.roll` as a command handler: → { summary, narrate, data }. */
@@ -55,7 +65,8 @@ export function checksRoll(ctx, payload) {
     const settings = ctx.settings() ?? {};
     const numbers = numbersOf(settings);
     const policy = policyOf(ctx.read('checks'));
-    const actorId = payload.actor ?? policy.defaultActor;
+    const person = payload.who === undefined ? null : personOf(ctx, payload.who);
+    const actorId = person ? null : payload.actor ?? policy.defaultActor;
     // With no actor set up, a check is the player's with no bonuses.
     const actor = actorId === null || actorId === undefined ? null : policy.actors[actorId] ?? null;
     if (actorId !== null && actorId !== undefined && !actor) ctx.fail('NOT_FOUND', 'That actor is not there.');
@@ -63,7 +74,7 @@ export function checksRoll(ctx, payload) {
     const stat = statForCheck(skill, payload.stat);
     const dc = payload.dc ?? numbers.defaultDc;
     // One use per evidence and meaning: the same request twice is the same check, not a second die.
-    const request = hashJson({ actor: actorId ?? null, stat, skill: skill.toLowerCase(), targetNpc: payload.targetNpc ?? null, dc });
+    const request = hashJson({ actor: actorId ?? null, stat, skill: skill.toLowerCase(), targetNpc: payload.targetNpc ?? null, dc, ...(person ? { who: payload.who } : {}) });
     // Assist previews the seed for the prompt and commits on the generated reply; a swipe retracts the claim and rolls once on the new source.
     const scope = ctx.cause === 'system' ? `:r${ctx.rev}` : '';
     if (!ctx.claim(`checks:check:${payload.evidence}:${request.slice(0, 16)}${scope}`)) ctx.fail('REFUSED', 'That evidence already made this check.');
@@ -75,8 +86,11 @@ export function checksRoll(ctx, payload) {
         if (identity.ok && identity.value === null) ctx.fail('NOT_FOUND', 'No such person.');
         target = identity.ok && isRecord(identity.value) && typeof identity.value.name === 'string' ? identity.value.name : null;
     }
-    let parts = standaloneParts(actor, stat, skill);
-    if (target !== null && settings.social !== false) {
+    // The reader rolls when nobody else is named (the default actor is the reader's own set-up).
+    const use = skillUse(ctx, { skill, numbers, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
+    let parts = [...standaloneParts(actor, stat, skill), ...use.parts];
+    // (the social answer is how a person feels about the reader, so it is not added to another person's roll)
+    if (!person && target !== null && settings.social !== false) {
         const social = ask(ctx, 'npc.socialModifier', { name: target, skill });
         parts = [...parts, ...(social.ok ? socialParts(social.value) : [])];
     }
@@ -91,14 +105,15 @@ export function checksRoll(ctx, payload) {
     const log = draft.log;
     const id = idFrom(ctx, 'ck', log);
     const seq = rowsFor(log, payload.evidence).length + 1;
-    const who = actor ? actor.name : 'You';
+    const who = person?.name ?? actor?.name ?? 'You';
     log[id] = resultRow({ id, evidence: payload.evidence, seq, actor: actorId ?? null, who, skill, stat, difficulty, dc, die, parts: modifiers, mod, total, band });
     for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
+    use.practise({ check: id, band, dc });
 
     const sign = mod >= 0 ? `+${mod}` : String(mod);
     const result = { check: id, actor: actorId ?? null, die, modifiers, mod, total, dc, band };
     return {
-        summary: `${who} ${actor ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.`,
+        summary: `${who} ${actor || person ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.`,
         narrate: true,
         data: { v2: { key: `check:${id}`, result } },
     };
