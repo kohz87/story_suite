@@ -10,6 +10,9 @@ import { conditionOf } from './condition-state.js';
 import { applyTry } from './condition-try.js';
 import { writeCondition } from './condition-hit-run.js';
 import { checkNumbers } from './numbers.js';
+import { stepCondition } from './condition-stepped.js';
+import { WOUND_MAX } from './condition-wounds.js';
+import { STRAIN_MAX } from './condition-strain.js';
 
 const FIELDS = ['skill', 'check', 'band'];
 const BANDS = ['great', 'success', 'at a cost', 'failure'];
@@ -30,5 +33,7 @@ export function strainFromTry(ctx, payload) {
     const prev = conditionOf(held);
     const { cond, effects } = applyTry({ cond: prev, cost: row.cost, band: payload.band, numbers: checkNumbers(ctx) });
     writeCondition(held, prev, cond);
+    stepCondition(ctx, 'skills', '/condition/strain', effects.strainSteps, STRAIN_MAX);
+    stepCondition(ctx, 'skills', '/condition/wounds', effects.badWoundSteps, WOUND_MAX);
     return { summary: '', narrate: false, data: { v2: { key: `skills.strain:${payload.check}`, result: { strain: cond.strain, wounds: cond.wounds, edge: effects.edge } } } };
 }

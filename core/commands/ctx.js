@@ -5,6 +5,7 @@
 import { clone, deepFreeze, escapeKey, frozenCopy, valueAt } from '../ops.js';
 import { deriveId, epochOf, guardProblem, hashJson, isPlainJson } from '../replay.js';
 import { ROLLS } from '../ops/anchored.js';
+import { markStepped } from './ctx-stepped.js';
 import { roll as rollDice } from './rng.js';
 import { CLOCK_COMMANDS, markerHash } from '../timeline/boundary.js';
 import { capture as captureSnapshot } from '../timeline/manifest.js';
@@ -167,6 +168,12 @@ export function createCtxTools({
                 const at = `/domains/${escapeKey(domain)}${path}`;
                 if (tx.absolute.has(at)) fail('CONFLICT', `${path} is already marked as a set (ctx.absolute); it cannot be anchored too.`);
                 tx.anchored.set(at, to === undefined ? { period, roll } : { period, roll, to });
+            },
+            // A count this command moves by a number of steps and keeps on a track (a wound level): the step is stored as asked, and replay clamps it
+            // on the count it finds (ops/stepped.js), so a deleted reply leaves later steps as a fresh telling would. `bounds` is { min, max }.
+            stepped(domain, path, by, bounds) {
+                open();
+                markStepped(tx, { registry, moduleId, domain, path, by, bounds });
             },
             // This command's writes inside a thing (a thread, `/threads/th_x`) only make sense while it is
             // there (SPEC §2.2 rule d): marked `within` it, they are passed over on replay when the reply

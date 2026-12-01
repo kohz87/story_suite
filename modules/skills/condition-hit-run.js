@@ -13,11 +13,11 @@ export function armourOf(ctx, owner) {
     return found && typeof found === 'object' ? { armour: found.armour === true, shield: found.shield === true } : NONE;
 }
 
-/** A hit on `cond`: { cond, applied, blocked }, where blocked is the steps the armour or shield took off. `armour` is armourOf's answer. */
+/** A hit on `cond`: { cond, applied, blocked, requested }, where blocked is the steps the armour or shield took off and requested the steps left to land (before the 0..max clamp). `armour` is armourOf's answer. */
 export function runHit(cond, { steps, fight, armour = NONE }) {
     const soak = applyHit({ steps, armour: armour.armour, shieldHeld: armour.shield, shield: cond.shield, fight });
     const hit = addWounds({ ...cond, shield: soak.shield }, soak.steps);
-    return { cond: hit.cond, applied: hit.applied, blocked: Math.max(0, steps - soak.steps) };
+    return { cond: hit.cond, applied: hit.applied, blocked: Math.max(0, steps - soak.steps), requested: soak.steps };
 }
 
 /** Writes on `held` (a drafted condition) the parts of `next` that differ from `prev`; a part that did not move is left as stored. */

@@ -3,6 +3,7 @@
 
 import { isRecord } from '../skills/shape.js';
 import { addWounds, restCond } from '../skills/condition-change.js';
+import { stepPerson } from './condition-step.js';
 import { freshenPerson, readPersonCondition, writePersonCondition } from './condition-people.js';
 
 const isKey = value => typeof value === 'string' && value.length > 0 && value.length <= 80;
@@ -21,6 +22,7 @@ export function healPerson(domain) {
         const prev = readPersonCondition(ctx.read(domain), payload.id);
         const { cond, applied } = addWounds(prev, -payload.steps);
         writePersonCondition(ctx, domain, payload.id, prev, cond);
+        stepPerson(ctx, domain, payload.id, 'wounds', -payload.steps);
         return { summary: applied < 0 ? `${record.name} heals ${-applied} wound step${applied === -1 ? '' : 's'}.` : '', narrate: applied < 0, data: { v2: { key: `people.heal:${payload.key}`, result: { applied: -applied } } } };
     };
 }
@@ -36,7 +38,10 @@ export function restPerson(domain) {
         const prev = readPersonCondition(ctx.read(domain), payload.id);
         const cond = restCond(prev, payload.kind);
         if (payload.kind === 'night') freshenPerson(ctx, domain, payload.id);
-        else writePersonCondition(ctx, domain, payload.id, prev, cond);
+        else {
+            writePersonCondition(ctx, domain, payload.id, prev, cond);
+            stepPerson(ctx, domain, payload.id, 'strain', -1);
+        }
         return { summary: '', narrate: false, data: { v2: { key: `people.rest:${payload.key}`, result: { strain: cond.strain } } } };
     };
 }
@@ -50,6 +55,7 @@ export function timePerson(domain) {
             const prev = readPersonCondition(ctx.read(domain), id);
             if (prev.wounds === 0 || payload.steps === 0) continue;
             writePersonCondition(ctx, domain, id, prev, addWounds(prev, -payload.steps).cond);
+            stepPerson(ctx, domain, id, 'wounds', -payload.steps);
         }
         return quiet('people.timeHeal');
     };

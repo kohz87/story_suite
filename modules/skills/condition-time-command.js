@@ -8,6 +8,8 @@ import { conditionOf } from './condition-state.js';
 import { addWounds } from './condition-change.js';
 import { healSteps } from './condition-heal-time.js';
 import { writeCondition } from './condition-hit-run.js';
+import { stepCondition } from './condition-stepped.js';
+import { WOUND_MAX } from './condition-wounds.js';
 import { checkNumbers } from './numbers.js';
 
 // (the module that owns time.settle)
@@ -27,6 +29,7 @@ export function healByTime(ctx, payload) {
     const prev = conditionOf(held);
     const { cond, applied } = addWounds(prev, -steps);
     writeCondition(held, prev, cond);
+    stepCondition(ctx, 'skills', '/condition/wounds', -steps, WOUND_MAX);
     try {
         ctx.call('people.timeHeal', { steps });
     } catch (error) {

@@ -80,6 +80,17 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 if (found) Object.assign(found, { was, ...kept(found.value) });
                 else if (!changes.some(change => change.path === at) && valueAt(draft, at.slice(path.length)) === was) changes.push({ op: 'replace', path: at, value: was, was, ...kept(was) });
             }
+            // A stepped count (ctx.stepped) stores the step asked with its bounds, written even when the count did not move (a later replay may move it).
+            for (const [at, mark] of tx.stepped) {
+                if (!at.startsWith(`${path}/`)) continue;
+                const value = valueAt(draft, at.slice(path.length));
+                if (typeof value !== 'number') continue;
+                const was = valueAt(tx.head, at);
+                const found = changes.find(change => change.path === at && change.op === 'replace');
+                const stepped = { value, by: mark.by, min: mark.min, max: mark.max };
+                if (found) Object.assign(found, stepped);
+                else if (!changes.some(change => change.path === at || at.startsWith(`${change.path}/`))) changes.push({ op: 'replace', path: at, ...stepped, ...(typeof was === 'number' ? { was } : {}) });
+            }
             // Changes inside a thing marked with ctx.ifThere carry it (`within`, rule d).
             for (const change of changes) {
                 for (const at of tx.within) if (change.path === at || change.path.startsWith(`${at}/`)) { change.within = at; break; }
@@ -121,7 +132,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 standing: cause === 'story' && isRecord(standing) ? (isDeepFrozen(standing) ? standing : deepFreeze(clone(standing))) : null,
                 standingReceipts: cause === 'story' && Array.isArray(standingReceipts) ? deepFreeze(clone(standingReceipts)) : null,
                 receiptsBefore: cause === 'system' && Array.isArray(receiptsBefore) ? deepFreeze(clone(receiptsBefore)) : null,
-                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), within: new Set(), unique: new Set(), whileSame: new Map(),
+                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), stepped: new Map(), within: new Set(), unique: new Set(), whileSame: new Map(),
                 clockBoundaries: [], guard: null, recorded: null, source: undefined, pending: 0, ordinal: undefined, proofs: newRoot(), cursor: undefined, opsBefore: null, reusing,
                 // The proof a Re-read's earlier lines gave (planned, not stored yet), for parents and story.evidence.
                 planned: Array.isArray(planned) ? planned : [],

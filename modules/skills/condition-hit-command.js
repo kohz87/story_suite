@@ -5,6 +5,8 @@ import { isRecord } from './shape.js';
 import { draftCondition } from './condition-draft.js';
 import { conditionOf } from './condition-state.js';
 import { armourOf, runHit, writeCondition } from './condition-hit-run.js';
+import { stepCondition } from './condition-stepped.js';
+import { WOUND_MAX } from './condition-wounds.js';
 
 const FIELDS = ['steps', 'key', 'fight'];
 
@@ -20,8 +22,9 @@ export function hitReader(ctx, payload) {
     const held = draftCondition(ctx);
     const prev = conditionOf(held);
     const fight = typeof payload.fight === 'string' && payload.fight ? payload.fight : String(ctx.reply?.sid ?? payload.key).slice(0, 80);
-    const { cond, applied, blocked } = runHit(prev, { steps: payload.steps, fight, armour: armourOf(ctx, 'party') });
+    const { cond, applied, blocked, requested } = runHit(prev, { steps: payload.steps, fight, armour: armourOf(ctx, 'party') });
     writeCondition(held, prev, cond);
+    stepCondition(ctx, 'skills', '/condition/wounds', requested, WOUND_MAX);
     const summary = applied > 0 ? `You take ${applied} wound step${applied === 1 ? '' : 's'}${blocked ? ` (${blocked} turned)` : ''}.` : 'The blow is turned.';
     return { summary, narrate: true, data: { v2: { key: `skills.hit:${payload.key}`, result: { applied, blocked, wounds: cond.wounds } } } };
 }

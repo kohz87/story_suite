@@ -1579,5 +1579,19 @@
   "modules/time/index-parts/settle-heal.js": "Asks the Skills module to heal wounds over the span a time settle covered, inside the settle's own receipt.",
   "modules/scene/you-parts/lead.js": "The reader's wounds and strain put in front of the Condition text, from the skills.condition query.",
   "tests/modules/skills/condition-host.test.js": "Wounds and strain on the real host: lines, checks, the Spent edge, companions, NPC State's own writes and middle deletes.",
-  "tests/modules/skills/condition-time.test.js": "Healing by the story clock on the real host: short spans add up, a long stretch heals reader and companion, a deleted reply takes it back, Skills off heals nothing."
+  "tests/modules/skills/condition-time.test.js": "Healing by the story clock on the real host: short spans add up, a long stretch heals reader and companion, a deleted reply takes it back, Skills off heals nothing.",
+  "core/ops/stepped.js": "Replay rule for a count moved by steps and kept on a track: the step is stored and clamped where replay finds the count, never the landed number.",
+  "core/commands/ctx-stepped.js": "The ctx.stepped mark: checks the owner, path, bounds and one step per count per command, and records the step on the transaction.",
+  "modules/skills/condition-stepped.js": "Marks a wound or strain count as stepped by the steps asked on its 0-to-max track; a zero step marks nothing.",
+  "modules/checks/skill-standing.js": "Decides whether a check gets its skill part: a fresh play follows the Skills switch, a Re-read keeps the shape its first play recorded.",
+  "modules/people/domain/skill-points.js": "Turns a companion skill row into one points count (rank times 100 plus progress) and back, as the reader’s skill points are kept.",
+  "tests/core/stepped-ops.test.js": "Tests the stepped replay rule: clamped steps, a middle delete of a heal past zero, the bounds and the stored mark.",
+  "tests/core/ctx-stepped.test.js": "Tests ctx.stepped’s mark: owner, path and bounds refusals, and one step per count per command.",
+  "tests/modules/skills/condition-stepped.test.js": "Tests that a wound or strain step is marked on its track with the step as asked, and a zero step marks nothing.",
+  "tests/modules/checks/skill-standing.test.js": "Tests a check’s skill shape: a fresh play follows the switch, a Re-read keeps its first play’s skill part, and other receipts are not matched.",
+  "tests/people/skill-points.test.js": "Tests a companion skill’s points: rank times 100 plus progress, the rank and progress points stand for, and Legend.",
+  "modules/people/condition-step.js": "Marks a companion's wound or strain count as stepped by the steps asked, as the reader's is.",
+  "tests/modules/skills/condition-clamp-host.test.js": "A clamped heal then a hit on the real host: a middle delete and a swipe keep the later wound for the reader and a companion, and the rebuild agrees.",
+  "tests/modules/skills/skill-reread-host.test.js": "A Re-read keeps a check's skill shape on the real host: Skills turned off later keeps the bonus, turned on later adds none.",
+  "tests/modules/skills/companion-practice-replay.test.js": "A companion's practice on the real host: a middle delete takes back only its own reply's points, and NPC State's dossier writes keep them."
 }

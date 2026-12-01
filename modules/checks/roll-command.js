@@ -15,6 +15,7 @@ import { policyOf } from './state.js';
 import { resultRow } from './record.js';
 import { rowsFor } from './results.js';
 import { skillUse } from './skill-use.js';
+import { skillShape } from './skill-standing.js';
 import { isRecord } from './is-record.js';
 import { hashJson } from '../world/hash.js';
 import { idFrom } from '../world/writes.js';
@@ -77,6 +78,9 @@ export function checksRoll(ctx, payload) {
     // One use per evidence and meaning: the same request twice is the same check, not a second die.
     const request = hashJson({ actor: actorId ?? null, stat, skill: skill.toLowerCase(), targetNpc: payload.targetNpc ?? null, dc, ...(person ? { who: payload.who } : {}) });
     // Assist previews the seed for the prompt and commits on the generated reply; a swipe retracts the claim and rolls once on the new source.
+    // A Re-read keeps the skill shape its first play had (skill-standing.js); a refusal makes the bus run it again with the features it had then.
+    const shape = skillShape(ctx, request.slice(0, 16));
+    if (shape.refuse) ctx.fail('FEATURE_OFF', 'Skills was on when this check was played.');
     const scope = ctx.cause === 'system' ? `:r${ctx.rev}` : '';
     if (!ctx.claim(`checks:check:${payload.evidence}:${request.slice(0, 16)}${scope}`)) ctx.fail('REFUSED', 'That evidence already made this check.');
 
@@ -88,7 +92,7 @@ export function checksRoll(ctx, payload) {
         target = identity.ok && isRecord(identity.value) && typeof identity.value.name === 'string' ? identity.value.name : null;
     }
     // The reader rolls when nobody else is named (the default actor is the reader's own set-up).
-    const use = skillUse(ctx, { skill, tried: payload.tried ?? '', numbers, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
+    const use = skillUse(ctx, { enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
     let parts = [...standaloneParts(actor, stat, skill), ...use.parts];
     // (the social answer is how a person feels about the reader, so it is not added to another person's roll)
     if (!person && target !== null && settings.social !== false) {
@@ -112,7 +116,7 @@ export function checksRoll(ctx, payload) {
     use.practise({ check: id, band, dc });
 
     const sign = mod >= 0 ? `+${mod}` : String(mod);
-    const result = { check: id, actor: actorId ?? null, die, modifiers, mod, total, dc, band };
+    const result = { check: id, request: request.slice(0, 16), skill: use.on === true, actor: actorId ?? null, die, modifiers, mod, total, dc, band };
     return {
         summary: `${who} ${actor || person ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.`,
         narrate: true,

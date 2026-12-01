@@ -14,3 +14,10 @@ export function conditionStoreProblems(condition) {
         && countsSound(condition.wounds, 'wounds') && countsSound(condition.strain, 'strain') && isObject(condition.shields);
     return sound ? [] : ['The people condition is not { wounds, strain, shields }.'];
 }
+
+/** The problems with `skillGain` ("<id> <ability>" → the points practice added; none when it is not there). */
+export function skillGainProblems(gain) {
+    if (gain === undefined) return [];
+    const sound = isObject(gain) && Object.values(gain).every(points => Number.isSafeInteger(points) && points >= 0);
+    return sound ? [] : ['The people skillGain is not a map of whole points.'];
+}
