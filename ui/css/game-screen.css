@@ -75,7 +75,8 @@
 .su-root .sov .pkr .sw:disabled[aria-checked="true"]{opacity:1;cursor:default}
 .mh{grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:0 0 4px}.mh .mi{display:none}
 .mt b{font:900 11.5px var(--su-font);color:var(--gs-sub)}
-.su-root .sov .setw2 .mh .sw{margin-right:-8px}
+.su-root .sov .setw2 .mh .sw{grid-column:-2}
+.su-root .sov :is(.setw2,.sresults) .srow>.ctl:has(>textarea:not([hidden])){flex-basis:100%}
 .su-root .sov .setw2 .scope .sseg2{margin-left:auto}
 .msubs{margin:0;border:0;padding:0}
 .su-root .sov .msubs .srow .lb b{font:700 13px var(--su-font)}
