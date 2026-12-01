@@ -1,13 +1,3 @@
-// The narrator's teaching for the "travelling with you" mark (pure): the two lines are taught while NPC State holds someone alive, so a story
-// can bring a companion along from the first reply that has one. A chat with no people sends the prompt it always did.
+// The narrator's teaching for the "travelling with you" mark: one sentence of NPC State's change-line rules (core/core-prompts-lines-parts/rules.js).
 
-export const TRAVEL_TEXT = Object.freeze({
-    static: 'Who travels with you is kept in NPC State: someone travels with you until the story says they stay behind. Write ~ npc Name | with you: yes when they come along, and ~ npc Name | with you: no when they stay behind.',
-    grammar: '~ npc Name | with you: yes/no (who travels with you: they fight on your side and show first under Here)',
-});
-
-/** Whether the lines are taught: the people store holds someone who is not dead. */
-export function travelTaught(state) {
-    const npcs = state?.domains?.people?.npcs;
-    return Object.values(npcs && typeof npcs === 'object' ? npcs : {}).some(npc => npc && typeof npc === 'object' && npc.lifeState !== 'deceased');
-}
+export const TRAVEL_TEXT = 'Travelling with {{user}}: when someone sets out to travel with {{user}}, write ~ npc Name | with you: yes, and when they stay behind or part ways, ~ npc Name | with you: no. Until then they travel with {{user}} and fight on {{user}}\'s side. Being in the same scene is not travelling.';

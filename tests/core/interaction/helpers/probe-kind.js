@@ -13,8 +13,8 @@ export const PROBE_KIND = Object.freeze({
     marker: { word: 'probe' },
     carry: true,
     actors: () => [
-        { id: 'hero', name: 'Astra', party: true },
-        { id: 'mate', name: 'Ren', party: true },
+        { id: 'hero', name: 'Astra' },
+        { id: 'mate', name: 'Ren' },
     ],
     open: (state, { anchor, seed, args }) => ({ setup: { room: state?.room ?? 1, door: args?.door ?? 'north', anchor, seed } }),
     witness: (state, setup) => ({ room: state?.room ?? 1, door: setup?.door ?? null }),

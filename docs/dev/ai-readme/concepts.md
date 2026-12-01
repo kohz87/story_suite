@@ -29,7 +29,7 @@
   (`core/interaction.js`): a module declares an interaction kind (today only the fight board), the reader stages choices on
   its screen, code settles the outcome from a stored seed and those choices, and the narrator writes the next reply from a
   short settled note. The one policy of who may choose is `STORY_ACTION_POLICY` in `core/interaction/policy.js#STORY_ACTION_POLICY`:
-  the reader chooses for their own character, and for every party member in a fight; anyone else is played by the kind's
+  the reader chooses for their own character, and for everyone travelling with you in fights; anyone else is played by the kind's
   `auto` or left to the narrator. `docs/dev/interaction.md` has the lifecycle (open, stage, send, settle, carry) and what each
   turn event (swipe, regenerate, delete, rewind, reload, Re-read) does to it.
 - **Features.** A module marks parts of itself with a feature id; the reader can switch the feature off. A feature that is

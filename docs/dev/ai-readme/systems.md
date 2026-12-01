@@ -2,8 +2,8 @@
 
 The fight board is the one interaction kind built (`story-block/fight`, declared in `modules/rpg/board/interaction.js`), and
 Combat Rules v1 is the only engine (`modules/rpg/combat/`, entry `modules/rpg/combat/play.js#playBoard`). The narrator tells
-the story and starts a fight by setting a foe slot; the reader stages each exchange on the Fight tab (for every party
-member), and code plays every blow from a stored seed (`modules/rpg/combat/dice.js`, the port's `dice(seed, offset)`). The
+the story and starts a fight by setting a foe slot; the reader stages each exchange on the Fight tab (for their own
+character and everyone travelling with you), and code plays every blow from a stored seed (`modules/rpg/combat/dice.js`, the port's `dice(seed, offset)`). The
 narrator then gets a short settled note. There is no narrated fight, roll planner or rules chooser; `docs/dev/fight-board.md`
 has the design (read its C11 paragraph first: the older sections describe the removed engine).
 

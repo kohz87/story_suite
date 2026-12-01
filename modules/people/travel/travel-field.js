@@ -1,5 +1,4 @@
-// The value of a `~ npc Name | with you: yes/no` label (pure): `{ on: true | false }`, or `{ problem }` for anything else. The label sets the
-// Follow star (`people.follow`), which is the mark "travelling with you".
+// The value of a `~ npc Name | with you: yes/no` label (pure): `{ on: true | false }`, or `{ problem }` for anything else.
 
 const YES = new Set(['yes', 'y', 'true', 'on', 'with you']);
 const NO = new Set(['no', 'n', 'false', 'off', 'stays behind', 'behind']);

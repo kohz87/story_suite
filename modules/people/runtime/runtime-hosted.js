@@ -152,9 +152,9 @@ export function createHostedPart(rt, deps) {
     // Story Director's people away (runtime-hosted-parts/away.js): the "While away" note, the scan hold and their dossier ids.
     const { awayReturnNotes, awayScanOptions, awayKeepIds, headIndex } = createAwayHosted(rt, { getChatKey, latestReplyIndex, adapterMeters });
     const { grownSinceNote } = createGrownHosted({ headIndex, adapterMeters });   // after a time jump: who grew (runtime-hosted-parts/grown.js)
-    // The ids of followed dossiers (the Follow star) and of those away now: the stale pass archives, never deletes, them.
+    // The ids of followed dossiers (the Follow star), of those travelling with the reader and of those away now: the stale pass never deletes them.
     function keyKeepIds(state) {
-        return [...new Set([...(state?.npcs || []).filter(npc => npc?.followed === true).map(npc => npc.id), ...awayKeepIds(state)])];
+        return [...new Set([...(state?.npcs || []).filter(npc => npc?.followed === true || npc?.withYou === true).map(npc => npc.id), ...awayKeepIds(state)])];
     }
     // True while hosted and a read really failed: the away list (a present query that errors or answers a non-list; Story Director absent is
     // no list, not a failure) or the meter read. The stale pass then only archives.

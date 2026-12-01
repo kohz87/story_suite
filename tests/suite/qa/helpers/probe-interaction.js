@@ -14,7 +14,7 @@ const dom = state => state?.domains?.ia ?? { lamp: 0, luck: 0, bag: 0 };
 export const iaKind = (over = {}) => ({
     version: 1, title: 'Probe', feature: null, screen: `${IA_MODULE}/probe`, limits: { steps: 4, stepInputs: 2 },
     changes: ['ia.grant'], ready: () => true, marker: { word: 'probe' }, carry: true,
-    actors: () => [{ id: 'hero', name: IA_PLAYER, party: true }, { id: 'mate', name: 'Ren', party: true }],
+    actors: () => [{ id: 'hero', name: IA_PLAYER }, { id: 'mate', name: 'Ren' }],
     open: (state, { anchor, args }) => ({ setup: { door: args?.door ?? 'north', anchor, round: 0 } }),
     witness: (state, setup) => ({ lamp: dom(state).lamp, door: setup.door }),
     validate: (state, setup, steps, step) => (step.inputs.length === 1 && step.inputs[0].actor === 'hero' && ['go', 'wait'].includes(step.inputs[0].choice) ? null : 'Choose go or wait.'),

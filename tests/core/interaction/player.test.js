@@ -12,10 +12,10 @@ test('the persona rule folds case, width, spaces and hyphens', () => {
 });
 
 test('markPlayer sets one player flag without changing the roster and playerOf reads it', () => {
-    const actors = [{ id: 'a', name: 'Ren', party: true }, { id: 'b', name: 'Astra', party: true, player: true }];
+    const actors = [{ id: 'a', name: 'Ren' }, { id: 'b', name: 'Astra', player: true }];
     const marked = markPlayer(actors, 'ASTRA');
     assert.equal(playerOf(marked).id, 'b');
     assert.equal(marked.filter(actor => actor.player).length, 1);
     assert.equal(actors[0].player, undefined, 'the input roster was not changed');
-    assert.deepEqual(defaultActors('Astra'), [{ id: 'player', name: 'Astra', party: true, player: true }]);
+    assert.deepEqual(defaultActors('Astra'), [{ id: 'player', name: 'Astra', player: true }]);
 });

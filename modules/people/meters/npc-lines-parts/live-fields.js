@@ -1,4 +1,4 @@
-// Applies the dossier labels of a `~ npc` line to the person: goal, status and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js)
+// Applies the dossier labels of a `~ npc` line to the person: goal, status and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js, with you through ../../travel/travel-write.js)
 // as one `people.fields` write on the people domain, and mood (one word → the fixed list's V/A/D numbers) on the meter record. Each refusal is a problem;
 // the line's other labels still apply. On a reply marked `npcRename`, a person is here when the scene lists any of their names, and a rename takes the scene's entry along.
 import { NPC_DOMAIN, clean, isInt, isReplyId, readLeaf } from '../npc-meters-config.js';
@@ -15,6 +15,7 @@ import { akaField } from './aka.js';
 import { towardField } from './toward.js';
 import { renameField } from './rename.js';
 import { renameRecords } from './rename-records.js';
+import { writeWithYou } from '../../travel/travel-write.js';
 
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
 const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
@@ -43,7 +44,7 @@ function liveOf(name, raw, { clearable, here }) {
 
 // The receipt's words for a Level, an ability or a keepsake a line stored, with its value (SFF4 #9): "keepsake Guild licence added", "learns Snare craft", "Level 12".
 // Any other field is only named (F2, ./noted.js: "place, goal stored").
-const VALUED = new Set(['level', 'learns', 'keepsake', 'name']);
+const VALUED = new Set(['level', 'learns', 'keepsake', 'name', 'withYou']);
 const nameOf = text => String(text ?? '').replace(/^[+-]\s*/, '').split(' — ')[0].trim();
 function valuedWords(set) {
     const words = [];
@@ -51,6 +52,7 @@ function valuedWords(set) {
         if (field === 'level') words.push(`Level ${value}`);
         else if (field === 'learns') words.push(`learns ${nameOf(value)}`);
         else if (field === 'name') words.push(`now called ${value}`);
+        else if (field === 'withYou') words.push(`${value ? '' : 'no longer '}travelling with you`);
         else if (field === 'keepsake') words.push(`keepsake ${nameOf(value)} ${String(value).startsWith('-') ? 'removed' : 'added'}`);
     }
     return words;
@@ -111,7 +113,13 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         ctx.call('people.fields', { id: key, fields: set }); wrote = true; stored.push(...Object.keys(set));
         if (set.name) renameRecords(ctx, { key, name: set.name, dossier });
     }
-    return { problems, wrote, stored, set: dossier ? set : {} };
+    const told = dossier ? { ...set } : {};
+    if (fields.withYou !== undefined) {
+        const travel = writeWithYou(ctx, { key, name, dossier, raw: fields.withYou });
+        if (travel.problem) problems.push(travel.problem);
+        if (travel.on !== undefined) { wrote = true; stored.push('withYou'); told.withYou = travel.on; }
+    }
+    return { problems, wrote, stored, set: told };
 }
 
 /** The line's dossier labels applied after its meters (`out`: the meters' receipt); their problems join the card's and the receipt's. */

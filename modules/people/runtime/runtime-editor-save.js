@@ -183,6 +183,9 @@ export function createEditorSave(rt, deps, helpers) {
         }
         Object.assign(next, editorProfileLocks(current, next, { protect: Boolean(document.getElementById('people_edit_lock_profile')?.checked) }));
         next.minor = Boolean(document.getElementById('people_edit_minor')?.checked);
+        const withYou = document.getElementById('people_edit_with_you')?.checked;
+        if (withYou === true) next.withYou = true;
+        else if (withYou === false) delete next.withYou;
         next.updatedAt = Date.now();
         // A new age typed by the reader moves a derived birth year with it (counted from today).
         state.npcs[index] = normalizeNpcRecord(next.age !== current.age && next.birthDateYearSource === 'derived' ? reanchorDerivedBirthYearFromAge(next) : next);

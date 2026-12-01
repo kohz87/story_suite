@@ -13,7 +13,11 @@ const whole = value => Number.isSafeInteger(value) && value >= 0;
 const clone = value => structuredClone(value);
 const titleOf = kind => String(kind?.title ?? 'interaction').trim() || 'interaction';
 const bytes = value => new TextEncoder().encode(JSON.stringify(value)).length;
-const partyOf = (policy, kindId) => policy?.party === true || policy?.choosers === 'party' || (Array.isArray(policy?.partyKinds) && policy.partyKinds.includes(kindId));
+// The part of the policy a segment replays: whether this kind lets the reader choose for people travelling with them, and who those were at the first stage.
+function recordedPolicy(policy, kindId) {
+    const shared = Array.isArray(policy?.travellingKinds) && policy.travellingKinds.includes(kindId);
+    return { choosers: 'own', travellingKinds: shared ? [kindId] : [], travelling: shared && Array.isArray(policy.travelling) ? [...policy.travelling] : [] };
+}
 
 function cleanStep(step, limits, title) {
     if (!plain(step) || !Array.isArray(step.inputs) || step.inputs.length < 1) {
@@ -185,7 +189,7 @@ export function stageInteraction({ session, step, kind, kindId = session?.kindId
     if (!session.steps.length) {
         next.witness = witness;
         next.player = effectivePlayer;
-        next.policy = { choosers: livePolicy.choosers === 'party' ? 'party' : 'own', party: partyOf(livePolicy, kindId) };
+        next.policy = recordedPolicy(livePolicy, kindId);
     }
     try {
         if (bytes(interactionPayload(next)) > limits.payloadBytes) {

@@ -1,6 +1,7 @@
 // The reader's narrow edits of one person in the people domain, stored on the head's reply as reader edits (`data.edit`, so the reply card lists them):
 //   people.edit { id, fields: { [field]: value } }: sets dossier fields of an existing record (never its id; an undefined/null value removes the field);
-//   people.follow { id, on }: the Follow star (`followed: true`, removed when off);
+//   people.follow { id, on }: the Follow star (`followed: true`, removed when off), the reader's own attention mark;
+//   people.withYou { id, on }: whether they are travelling with the reader (`withYou: true`, removed when off): the story's mark, written by its change line too (npc-lines-parts/live-fields.js);
 //   people.portrait.set { id, portrait: { path, type, hash } | null }: the person's portrait as a file reference (never image bytes), or none.
 // The domain's validator checks the whole slice after each edit (plain JSON, no image bytes, file-ref portraits), so a bad value refuses the command.
 
@@ -122,6 +123,15 @@ export function peopleEdits(domain) {
                 if (payload.on) record.followed = true;
                 else delete record.followed;
                 return edited(`${payload.on ? 'Following' : 'No longer following'} ${nameOf(record)}.`, { id: payload.id, followed: payload.on });
+            },
+        },
+        'people.withYou': {
+            handler(ctx, payload) {
+                if (typeof payload?.on !== 'boolean') return ctx.fail('INVALID', 'people.withYou takes { id, on: true | false }.');
+                const record = recordOf(ctx, domain, payload.id);
+                if (payload.on) record.withYou = true;
+                else delete record.withYou;
+                return edited(`${nameOf(record)} is ${payload.on ? '' : 'no longer '}travelling with you.`, { id: payload.id, withYou: payload.on });
             },
         },
         'people.portrait.set': {

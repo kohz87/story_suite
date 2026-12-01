@@ -46,7 +46,7 @@ The board is on by default; Combat Rules v1 is the only rules a chat is made wit
 **Settings → RPG** and **Settings → Features**. When a reply introduces foes, a line beneath it offers **Fight on the board** or
 **Auto-fight**, and a dot marks the Fight tab while the offer is open. The board remains available in the Fight tab.
 
-When you type an attack on a standing foe, the send is held with only those two choices (titled "This is an attack on <foes>"). A count or which-one word before the foe still names it ("the two raiders", "both raiders", "the 3 wolves", "the other raider"). Nothing waits on a model call. Choose one numbered line for each standing party member: Attack with
+When you type an attack on a standing foe, the send is held with only those two choices (titled "This is an attack on <foes>"). A count or which-one word before the foe still names it ("the two raiders", "both raiders", "the 3 wolves", "the other raider"). Nothing waits on a model call. Choose one numbered line for your own character and for each standing member travelling with you (the others play on Auto): Attack with
 the equipped weapon, a skill with one target or every foe in reach, or Flee. Tap a line or press its number; when there is
 more than one foe group, choose the target next, or press Esc to go back. A line that cannot be used stays visible with its
 reason. Defence is automatic: the best usable defence skill, else the plain defence roll. Foes act by code.

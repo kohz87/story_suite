@@ -8,10 +8,10 @@ import { markSend as copyOf } from '../../../core/interaction/send.js';
 
 const registry = { interaction: id => (id === FIGHT_KIND ? fightKind : null), featureOn: () => true };
 const stateOf = state => (typeof state === 'function' ? state() : state);
-const apiOn = (meta, state, sid) => createInteractionApi({ registry, meta: () => meta, state: () => stateOf(state), head: () => (sid ? { sid } : null), persona: () => readSheet(stateOf(state)).characters[0]?.who ?? '' });
+const apiOn = (meta, state, sid, query = null) => createInteractionApi({ registry, query, meta: () => meta, state: () => stateOf(state), head: () => (sid ? { sid } : null), persona: () => readSheet(stateOf(state)).characters[0]?.who ?? '' });
 
-/** A real `sdk.interaction` over the metadata, a state (or a function giving it) and the head reply's sid: for a board view built without a host. */
-export const boardApi = (meta, state, sid) => apiOn(meta, state, sid);
+/** A real `sdk.interaction` over the metadata, a state (or a function giving it), the head reply's sid and the host's queries (who travels with the reader): for a board view built without a host. */
+export const boardApi = (meta, state, sid, query) => apiOn(meta, state, sid, query);
 
 /** The fight open on this chat's metadata (the pre-port `boardSession`): session-shaped (`id`, `anchor`, `setup`, `exchanges`, `groups`), or null. */
 export const boardSession = meta => openFight(meta);

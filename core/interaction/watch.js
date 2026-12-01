@@ -50,7 +50,7 @@ export function interactionInputError(state, payload, { kindOf, featureOn = () =
             if (!state) return `The ${title} opening could not be prepared.`;
         }
         if (hashJson(kind.witness(state, payload.setup)) !== payload.witness.hash) return interactionError('CHANGED', title).message;
-        const actors = (typeof kind.actors === 'function' ? kind.actors(state, payload.setup) : [{ id: payload.player, name: '', party: true }])
+        const actors = (typeof kind.actors === 'function' ? kind.actors(state, payload.setup) : [{ id: payload.player, name: '' }])
             .filter(plain).map(actor => ({ ...actor, player: String(actor.id ?? '') === payload.player ? true : undefined }));
         const stream = dice(payload.seed, payload.offset);
         const done = deriveSteps({ kind, kindId, state, setup: payload.setup, steps: payload.steps, actors, policy: payload.policy, dice: stream });
