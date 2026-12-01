@@ -1219,5 +1219,12 @@
   "modules/people/calls/fill-later-scope.js": "Says which of background and personality a person lacks, and cuts a Refresh answer to those fields.",
   "tests/people/refresh-marks.test.js": "Tests that the automatic Refresh counts make one string in the people slice and come back whole, stay out of the dossier query, and keep the take window's limit.",
   "tests/people/fill-later.test.js": "Tests the later fill's rules: when someone is due, swipe and delete, the shared Refresh budget and the cut answer.",
-  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay."
+  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay.",
+  "modules/inventory/desc.js": "Cleans an item description to 120 characters, reads a story line’s | desc: label, and picks the description an item keeps (pack first, then the first mention or the reader’s Edit).",
+  "modules/inventory/desc-teach.js": "The one-sentence prompt teaching of the item line’s | desc: label, with its 120-character limit.",
+  "modules/inventory/not-used.js": "Builds and reads the not-used receipt: a Problems row of kind notUsed with the plain reason a line was not used, and a reply’s list of them.",
+  "modules/inventory/lenient-item.js": "Reads a slightly wrong item line leniently (a count after or before the name, a loose quantity label) or refuses it with a plain reason.",
+  "tests/modules/inventory/desc.test.js": "Tests item descriptions: cleaning to 120 characters, the line’s desc label, the pack-first and first-mention rules, and the Bag row text.",
+  "tests/modules/inventory/not-used.test.js": "Tests the not-used receipt: the Problems row, its message and reason, the per-reply list, and the kind test.",
+  "tests/modules/inventory/lenient-item.test.js": "Tests lenient item lines: counts after or before the name, labelled quantities, and the plain refusals."
 }
