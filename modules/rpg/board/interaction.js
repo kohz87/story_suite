@@ -33,6 +33,6 @@ export const fightKind = Object.freeze({
     settle: (state, setup, steps, dice) => V1.settle(state, setup, steps, dice),
     auto: (state, setup, steps, actor, _dice, held) => V1.auto(state, setup, steps, actor, held),
     next: (setup, result, _state, steps) => V1.next(setup, result, steps),
-    view: (state, setup, steps, preview) => fightView(state, setup, steps, preview),
+    view: (state, setup, steps, preview, choosers) => fightView(state, setup, steps, preview, choosers),
     note: (result, setup, context) => (context?.opening ? openingNote(result) : settledNoteV1(result).split(' | ')),
 });

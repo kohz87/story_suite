@@ -13,7 +13,7 @@ export function isReader(name, persona) {
 
 /** The actor the core supplies when a kind does not define `actors`. */
 export function defaultActors(persona) {
-    return [{ id: 'player', name: personaOf(persona), party: true, player: true }];
+    return [{ id: 'player', name: personaOf(persona), player: true }];
 }
 
 /** Marks exactly the actor whose name matches the persona; a missing roster gets the default actor. */

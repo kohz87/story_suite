@@ -1,5 +1,5 @@
 // Reads the labels of one `~ npc` line: meter moves (+N, -N, =N or the words up / down), impact, why, the anti-lever approach, disposition, and the
-// dossier labels (goal, status, where, look, gender, age, birthday, mood, level while the RPG is on, learns and keepsake, aka and memory in lines mode, and toward and name each under its rule mark). Unknown labels become problems; the rest of the line still applies.
+// dossier labels (goal, status, where, look, gender, age, birthday, mood, level while the RPG is on, learns and keepsake, with you (../../travel/), aka and memory in lines mode, and toward and name each under its rule mark). Unknown labels become problems; the rest of the line still applies.
 import { normalizeApproachKind } from '../npc-meters-gate.js';
 import { DISPOSITION_MAX, REASON_LABELS, clean, isObject, parseMeterValue, slug, tierOf } from '../npc-meters-config.js';
 import { directionOf } from './direction.js';
@@ -28,6 +28,8 @@ export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, lin
         if (!def && key === 'toward' && towardOn) { out.fields.toward = clean(raw, 600); continue; }
         // name (a new name they go by, ./rename.js; lines mode, a reply with the npcRename mark): without it, an unknown label as before.
         if (!def && key === 'name' && renameOn) { out.fields.name = clean(raw, 120); continue; }
+        // with you (whether they travel with the reader, ../../travel/travel-field.js).
+        if (!def && key === 'with-you') { out.fields.withYou = clean(raw, 40); continue; }
         if (!def && FIELD_LABELS.includes(key)) { out.fields[key] = clean(raw, key === 'learns' || key === 'keepsake' ? 400 : 300); continue; }
         if (!def) { out.problems.push(`"${clean(label, 40)}" is not a meter (meters: ${defs.map(item => item.id).join(', ')}).`); continue; }
         const dir = directionOf(raw);

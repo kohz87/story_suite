@@ -1219,5 +1219,15 @@
   "modules/people/calls/fill-later-scope.js": "Says which of background and personality a person lacks, and cuts a Refresh answer to those fields.",
   "tests/people/refresh-marks.test.js": "Tests that the automatic Refresh counts make one string in the people slice and come back whole, stay out of the dossier query, and keep the take window's limit.",
   "tests/people/fill-later.test.js": "Tests the later fill's rules: when someone is due, swipe and delete, the shared Refresh budget and the cut answer.",
-  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay."
+  "tests/people/fill-later-host.test.js": "Tests the later fill on the synthetic host with a fake model: what it writes, the setting, locks, a failed call and replay.",
+  "modules/people/travel/travelling-rows.js": "The rows of people travelling with you: the story's own mark, alive and not away now, present first (pure).",
+  "modules/people/travel/travelling-query.js": "The people.travelling query: who is travelling with you, read from people.list and the away table.",
+  "modules/people/travel/travel-field.js": "Reads the value of a ~ npc with-you label (yes or no), or a problem.",
+  "modules/people/travel/travel-teach.js": "The narrator teaching for the travelling-with-you mark: the quoted sentence of NPC State's change-line rules.",
+  "core/interaction/travelling.js": "Core reads who is travelling with you from the people.travelling query as recorded policy keys (names and aliases).",
+  "tests/people/travel-rows.test.js": "Tests travelling with you in NPC State: the rows, the query, the with-you label and the teaching.",
+  "tests/core/interaction/travelling.test.js": "Tests core reading who is travelling with you: the query name, key normalising and the empty answers.",
+  "modules/people/travel/travel-write.js": "Applies a ~ npc line's with-you value through people.withYou inside the reply's transaction.",
+  "tests/people/travel-lines.test.js": "Tests the ~ npc with-you line on a real host: set, cleared, bad values, and swipe, Re-read, delete and rebuild equal to live.",
+  "tests/people/travel-editor.test.js": "Tests the dossier editor's Travelling with you box and that its mark reaches the people slice and survives a rebuild."
 }

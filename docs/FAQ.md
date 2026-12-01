@@ -40,7 +40,7 @@ With Gear in fights on (in [Settings → RPG and fights](settings:rpg)), "+ Add 
 
 ## How does a fight work?
 
-When the story turns to blows, or you type an attack, the fight board opens over the chat. You choose for your own character, and for every party member in turn: an attack, a skill, a stance, an item or a retreat. After each exchange you go straight back to choosing, and with only one foe left an attack goes to it without a tap. A crowd ("a dozen rats") comes in as groups of six, each group its own foe. When there are more foes than an even fight allows (past 4 standard or 3 elite foes) the extras come in a tier lower instead of being dropped. The rules and the fight options are in [Settings → RPG and fights](settings:rpg).
+When the story turns to blows, or you type an attack, the fight board opens over the chat. You choose for your own character, and in turn for everyone travelling with you: an attack, a skill, a stance, an item or a retreat. After each exchange you go straight back to choosing, and with only one foe left an attack goes to it without a tap. A crowd ("a dozen rats") comes in as groups of six, each group its own foe. When there are more foes than an even fight allows (past 4 standard or 3 elite foes) the extras come in a tier lower instead of being dropped. The rules and the fight options are in [Settings → RPG and fights](settings:rpg).
 
 ## How much XP does a fight pay?
 

@@ -88,7 +88,7 @@ What a reader of this file can build:
   (`core/interaction.js`): a module declares an interaction kind (today only the fight board), the reader stages choices on
   its screen, code settles the outcome from a stored seed and those choices, and the narrator writes the next reply from a
   short settled note. The one policy of who may choose is `STORY_ACTION_POLICY` in `core/interaction/policy.js#STORY_ACTION_POLICY`:
-  the reader chooses for their own character, and for every party member in a fight; anyone else is played by the kind's
+  the reader chooses for their own character, and for everyone travelling with you in fights; anyone else is played by the kind's
   `auto` or left to the narrator. `docs/dev/interaction.md` has the lifecycle (open, stage, send, settle, carry) and what each
   turn event (swipe, regenerate, delete, rewind, reload, Re-read) does to it.
 - **Features.** A module marks parts of itself with a feature id; the reader can switch the feature off. A feature that is
@@ -412,8 +412,8 @@ Run `node --test "tests/*.test.js"` in the extension; in this repository run `np
 
 The fight board is the one interaction kind built (`story-block/fight`, declared in `modules/rpg/board/interaction.js`), and
 Combat Rules v1 is the only engine (`modules/rpg/combat/`, entry `modules/rpg/combat/play.js#playBoard`). The narrator tells
-the story and starts a fight by setting a foe slot; the reader stages each exchange on the Fight tab (for every party
-member), and code plays every blow from a stored seed (`modules/rpg/combat/dice.js`, the port's `dice(seed, offset)`). The
+the story and starts a fight by setting a foe slot; the reader stages each exchange on the Fight tab (for their own
+character and everyone travelling with you), and code plays every blow from a stored seed (`modules/rpg/combat/dice.js`, the port's `dice(seed, offset)`). The
 narrator then gets a short settled note. There is no narrated fight, roll planner or rules chooser; `docs/dev/fight-board.md`
 has the design (read its C11 paragraph first: the older sections describe the removed engine).
 

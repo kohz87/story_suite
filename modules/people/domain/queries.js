@@ -1,12 +1,13 @@
 // The reader's questions about the people domain, answered from the stored slice alone (pure over the state, so a swipe, a delete, a rewind or a reload
 // answers what the head holds): `people.list` (one row per stored person), `people.dossier` (one person's stored fields plus their meters),
-// `people.ties` (the social graph's edges between stored people, with the story's tie lines) and `people.secretOwners` (whose dossier holds a secret of that title).
+// `people.travelling` (who is travelling with the reader, ../travel/), `people.ties` (the social graph's edges between stored people, with the story's tie lines) and `people.secretOwners` (whose dossier holds a secret of that title).
 // Definitions: here = the record's `present` flag (NPC State sets it from the reply) or the same state's scene listing them (then no old place is shown); dormant = the reader's "Dormant after" (default 30) or more replies (the slice's `turn` minus the record's
-// `lastSeenTurn`) unseen, never for someone present, followed, deceased or without a `lastSeenTurn` (decision 36.12; the party is excluded by the caller).
+// `lastSeenTurn`) unseen, never for someone present, followed, travelling with the reader, deceased or without a `lastSeenTurn` (decision 36.12; the party is excluded by the caller).
 // A portrait is the file path of its file reference, when that is a safe URL (a path on the page's own server, or https); never image bytes.
 
 import { castLinksNamed, metCastNames } from '../dossier/cast-dossier-parts/cast-links.js';
 import { edgesWithTies, tieLines } from './ties.js';
+import { TRAVELLING_QUERY, travellingQuery } from '../travel/travelling-query.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const text = value => (typeof value === 'string' && value.trim() ? value.trim() : null);
@@ -40,7 +41,7 @@ const active = (slice, id) => isObject(slice.npcs?.[id]);
 const ids = slice => (Array.isArray(slice?.order) ? slice.order.filter(id => active(slice, id)) : []);
 
 function dormantOf(slice, record, after = DORMANT_AFTER, here = record.present === true) {
-    if (here || record.followed === true || record.lifeState === 'deceased') return false;
+    if (here || record.followed === true || record.withYou === true || record.lifeState === 'deceased') return false;
     return Number.isInteger(record.lastSeenTurn) && Number.isInteger(slice.turn) && slice.turn - record.lastSeenTurn >= after;
 }
 
@@ -73,7 +74,7 @@ function rowOf(slice, id, after, names = null) {
     return {
         id, name: String(record.name ?? ''), aliases: Array.isArray(record.aliases) ? record.aliases.filter(item => typeof item === 'string') : [],
         role: text(record.role), mood: text(record.mood), location: inScene(record, names) ? null : text(record.location), status: packStatus(record) ? null : text(record.status),
-        present: here, followed: record.followed === true,
+        present: here, followed: record.followed === true, withYou: record.withYou === true,
         lifeState: text(record.lifeState), lifeStateCertainty: text(record.lifeStateCertainty), lifeStateReason: text(record.lifeStateReason),
         lastSeenTurn: Number.isInteger(record.lastSeenTurn) ? record.lastSeenTurn : null, dormant: dormantOf(slice, record, after, here),
         meters: metersOf(bond, record), portrait: portraitOf(slice, id, record),
@@ -93,7 +94,7 @@ function find(slice, args) {
 export function peopleQueries(domain) {
     const slice = state => (isObject(state?.domains?.[domain]) && isObject(state.domains[domain].npcs) ? state.domains[domain] : null);
     return {
-        // [row] in dossier order: { id, name, aliases, role, mood, location, status, present, followed, lifeState, lifeStateCertainty, lifeStateReason,
+        // [row] in dossier order: { id, name, aliases, role, mood, location, status, present, followed, withYou, lifeState, lifeStateCertainty, lifeStateReason,
         // lastSeenTurn, dormant, meters | null, portrait | null }.
         'people.list': (state, args, tools) => {
             const people = slice(state);
@@ -102,6 +103,8 @@ export function peopleQueries(domain) {
             const names = sceneNames(tools);
             return ids(people).map(id => rowOf(people, id, after, names));
         },
+        // [{ id, name, aliases, present }] of everyone travelling with the reader, those present first (../travel/travelling-rows.js).
+        [TRAVELLING_QUERY]: travellingQuery,
         // { id, ...the stored dossier fields (the portrait file is `portrait` below; `secrets` are left out as in npc.dossier; never-prompt settings too), meters?, stages?, unlocked?, recent?, portrait } of the person { id | name } names, or null.
         'people.dossier': (state, args, tools) => {
             const people = slice(state);

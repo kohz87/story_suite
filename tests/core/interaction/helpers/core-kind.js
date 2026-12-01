@@ -12,7 +12,7 @@ export function growKind(overrides = {}) {
         open: () => ({ setup: {} }),
         witness: state => ({ stacks: Object.keys(state.domains.inventory?.stacks ?? {}).length }),
         validate: () => null,
-        actors: () => [{ id: 'hero', name: 'Astra', party: true }],
+        actors: () => [{ id: 'hero', name: 'Astra' }],
         play: () => ({ view: {}, result: { stop: 'done' }, stop: 'done' }),
         settle: () => ({ result: { stop: 'done' }, changes: [{ type: 'inventory.grant', payload: { name: 'Rope', qty: 2 } }], stop: 'done' }),
         note: () => ['Probe settled.'],
@@ -29,7 +29,7 @@ export function settlePayload(host, kind, { anchor = 'a', offset = 0, seed = 7 }
     return {
         v: 1, kindId: KIND_ID, version: kind.version, key: `i:${encodeURIComponent(id)}:${encodeURIComponent(anchor)}:${offset}`,
         id, anchor, seed, offset, setup, steps: [{ inputs: [{ actor: 'hero', choice: 'go' }] }],
-        witness: { offset, hash: hashJson(kind.witness(host.head(), setup)) }, player: 'hero', policy: { choosers: 'own', party: false },
+        witness: { offset, hash: hashJson(kind.witness(host.head(), setup)) }, player: 'hero', policy: { choosers: 'own', travellingKinds: [], travelling: [] },
     };
 }
 

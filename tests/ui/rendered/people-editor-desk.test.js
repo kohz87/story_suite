@@ -26,6 +26,7 @@ const HTML = `<dialog class="popup ppl-editor-popup"><div class="popup-body"><di
   ${section('delta-editor-continuity', 'Continuity', `${field('people_edit_mannerisms', 'Mannerisms', 'textarea')}${field('people_edit_memories', 'Memories', 'textarea')}`)}
   <details class="delta-editor-advanced"><summary>Advanced</summary><div class="delta-editor-advanced-body"><div class="ppl-editor-lifecycle"><b>Lifecycle</b><span>Active</span></div>
     <div class="delta-editor-life-control"><label><span>Life state</span><select class="text_pole" data-delta-life-state><option>Unknown</option></select></label></div>
+    <label class="ppl-editor-lock"><input id="people_edit_with_you" type="checkbox"> Travelling with you</label>
     <label class="ppl-editor-lock"><input id="people_edit_lock_profile" type="checkbox"> Protect <small>note</small></label><p class="ppl-muted">Currently protected: mood</p>
     <label class="ppl-editor-lock"><input id="people_edit_minor" type="checkbox"> Hide present-NPC card</label></div></details>
 </div></div><div class="popup-controls"><div class="popup-button-ok menu_button">Save dossier</div><div class="popup-button-cancel menu_button">Cancel</div></div></div>
@@ -77,7 +78,7 @@ test('editor at 1280: 920 px, LEFT who they are, RIGHT with you and now, head an
     // (the four numbers' box reads as its first field, Trust)
     assert.deepEqual(m.right, ['ppl-ed-sec', 'people_edit_trust', 'people_edit_relationship_summary', 'people_edit_mood', 'people_edit_location', 'people_edit_status', 'people_edit_goal',
       'people_edit_personality', 'people_edit_behavior_profile', 'people_edit_speech', 'people_edit_background', 'people_edit_mannerisms', 'people_edit_memories', 'delta_editor_secrets',
-      'people_edit_lock_profile', 'ppl-muted', 'people_edit_minor']);
+      'people_edit_with_you', 'people_edit_lock_profile', 'ppl-muted', 'people_edit_minor']);
     assert.equal(m.headOut, true);
     assert.equal(m.xInHead, true);
     assert.equal(m.hidden, 5, 'the four emptied sections and the Advanced fold are hidden, not removed');

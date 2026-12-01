@@ -12,7 +12,7 @@ const LEFT = [
 const RIGHT = [
     ['stats'], ['people_edit_relationship_summary'], ['pair', 'people_edit_mood', 'people_edit_location'], ['people_edit_status'], ['people_edit_goal'],
     ['people_edit_personality'], ['people_edit_behavior_profile'], ['people_edit_speech'], ['people_edit_background'], ['people_edit_mannerisms'],
-    ['people_edit_memories'], ['hosted'], ['lock', 'people_edit_lock_profile'], ['protected'], ['lock', 'people_edit_minor'],
+    ['people_edit_memories'], ['hosted'], ['lock', 'people_edit_with_you'], ['lock', 'people_edit_lock_profile'], ['protected'], ['lock', 'people_edit_minor'],
 ];
 // The mock's box heights (rows): the long boxes are shorter in a column.
 const ROWS = {

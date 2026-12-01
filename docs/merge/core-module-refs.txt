@@ -3,7 +3,7 @@
 # is gone or reworded must leave it, and no entry may be added (CI compares it with the base's list).
 # Reasons for what is left (INTERACTION-PLAN I9):
 #   * the lazy RPG loader (rpgLib, the RPG's names) until the RPG is a plain module;
-#   * partyKinds / START_KINDS / the board seed line (interaction/policy.js, start.js, dice.js): owner Q1 and the board-only chooser until I8 / C6;
+#   * travellingKinds / START_KINDS / the board seed line (interaction/policy.js, start.js, dice.js): owner Q1 and the board-only chooser until I8 / C6;
 core/commands/guards.js :: .filter(def => typeof def?.hooks?.replayGuard === 'function' && def.hooks.replayGuard.hostOwned !== true && registry.held?.(def.id) !== true).map(def => `${def.id}@${def.version ?? ''}`).join(',')}${rpgLib() ? '' : ';rpg:missing'}${kindsMark()}`;
 core/commands/guards.js :: import { rpgLib } from '../../modules/rpg/rpg-lazy.js';
 core/interaction/dice.js :: const BOARD_KIND = 'story-block/fight';
