@@ -192,7 +192,9 @@ test('the People page reads its rows again on a repaint: picked presets stay pre
   const chip = name => s.page(ov).querySelectorAll('.srow').find(r => r.dataset.key === 'people.presets').querySelectorAll('.chips3 button').find(b => b.textContent === name);
   chip('Rival').click();
   await settle();
-  s.page(ov).querySelector('.mh .sw').click();   // the module switch repaints the page
+  ov.show('suite');
+  ov.el.querySelector('.spage .mod .mh .sw').click();   // a module switch, then back: the page is drawn again
+  ov.show('people');
   assert.equal(chip('Rival').getAttribute('aria-pressed'), 'true');
   chip('Mentor').click();
   await settle();

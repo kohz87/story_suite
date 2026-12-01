@@ -23,7 +23,7 @@ import { pageHandles } from '../../modules/people/runtime/handles.js';
 import { putChoice as putChoiceIn } from './put-choice.js';
 import { bumpPersonaStamp } from '../select/persona-stamp.js';
 
-const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'loot', 'party', 'bag', 'fight', 'scene', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-map', 'world', 'journal', 'story', 'settings', 'prompts', 'sheet-desk', 'wizard', 'gear-stats'];
+const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'loot', 'party', 'bag', 'fight', 'scene', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-map', 'world', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'wizard', 'gear-stats'];
 // The Packs page's handle: the same installed-packs store and lorebook reader the old Packs panel uses, and SillyTavern's World Info for a world pack's lorebook.
 const PACKS_HANDLE = Object.freeze({ packs: livePacks, readLorebook: readCharacterLorebook, lore: { read: refreshLore }, lorebooks: { books: stLorebooks(), settings: stSettings() }, characters: stCharacters() });
 const EVENTS = ['head', 'committed', 'turn', 'feature', 'offer'];

@@ -6,7 +6,7 @@ Tell the narrator in your next message, out of character, for example: "(OOC: th
 
 ## Where did my skill practice go?
 
-Practice comes only from a skill's rolled use, in a fight or in a check. It shows on the reply card as "Astra's Shadow Cut +6 practice (rolled)". The narrator no longer writes practice lines (with Rolls turned off in [Settings → RPG and fights](settings:rpg) it still can). Fight XP comes from code when a fight is won and shows as "+N XP" (see "How much XP does a fight pay?").
+Practice comes only from a skill's rolled use, in a fight or in a check. It shows on the reply card as "Astra's Shadow Cut +6 practice (rolled)". The narrator no longer writes practice lines (with Rolls turned off in [Settings → Text RPG](settings:rpg) it still can). Fight XP comes from code when a fight is won and shows as "+N XP" (see "How much XP does a fight pay?").
 
 ## Can I get an ambush or a first strike?
 
@@ -26,17 +26,17 @@ Yes, since 2.21.0. When you open a chat with a card that carries a pack, its por
 
 ## A pack was updated: how do I move my running chat to its new layout?
 
-A running chat keeps the old modules and keeps working. To take the new version of a module, open [Settings → Packs and trackers](settings:packs), find Data modules, choose **Migrate** on the module, read the preview and confirm. Do this for each module the pack changed (Ersveil 2.7.0 changes four: Standing, Fame, Adventurer Guild membership and Court favour). Only the drawing changes, your values stay, and the choice is saved with the latest reply. A new chat needs nothing.
+A running chat keeps the old modules and keeps working. To take the new version of a module, open [Packs](settings:packs), find Custom data and press **Migrate** on the module. Do this for each module the pack changed (Ersveil 2.7.0 changes four: Standing, Fame, Adventurer Guild membership and Court favour). Only the drawing changes, your values stay, and the choice is saved with the latest reply. A new chat needs nothing.
 
 ## How do I start my own company, fief or trading house?
 
-With the Frontier rules (Ersveil and Arsveil), turn on **Your Holding** first: it is off until you do. Open [Settings → Packs and trackers](settings:packs), find Data modules in this chat and switch on Your Holding; it then stays on for that chat. Then say it in the story, for example "we raise a palisade on the hill and call it Ravenhold". A paid month gives +2 loyalty (up to 100) and an unpaid one costs 15. If the story writes a second month line in the same story month, the upkeep is charged again.
+With the Frontier rules (Ersveil and Arsveil), turn on **Your Holding** first: it is off until you do. Open [Packs](settings:packs), find Custom data and switch on Your Holding; it then stays on for that chat. Then say it in the story, for example "we raise a palisade on the hill and call it Ravenhold". A paid month gives +2 loyalty (up to 100) and an unpaid one costs 15. If the story writes a second month line in the same story month, the upkeep is charged again.
 
 Your holding also has officer posts (steward, marshal, spymaster, healer or chaplain, quartermaster and envoy), each a small bonus. Once it has a seat, have someone stay there and say it in the story, for example "Mara stays at Ravenhold as steward". They must not be travelling with you. A holder who travels with you again, or dies, leaves the post.
 
 ## Why is my added item Common?
 
-With Gear in fights on (in [Settings → RPG and fights](settings:rpg)), "+ Add item" opens the grouped form. Rarity and Bonus can be set only in the **starting kit**: while the chat holds the opening greeting and no message from you yet (a greeting swipe keeps it open; deleting your own messages while a reply stays, a narrator or member speaking on its own, or a chat with no greeting keep it closed). After the kit, an added piece is always Common (+1), and Edit shows Rarity and Bonus read-only on pieces you added. Weight (what one unit weighs in load) and, on armour, Soak (up to the slot's cap) are not the kit's: Edit sets them on any piece that is not a cast member's, any time. A name that a story or pack piece already has never copies its rarity or bonus: you get your own Common piece ("Your Ash-grey Longsword"); adding to a piece you made yourself still stacks. A saved character's gear is kept as written only while the kit is open; afterwards it comes in Common and the Problems list says so.
+With Gear in fights on (in [Settings → Text RPG](settings:rpg)), "+ Add item" opens the grouped form. Rarity and Bonus can be set only in the **starting kit**: while the chat holds the opening greeting and no message from you yet (a greeting swipe keeps it open; deleting your own messages while a reply stays, a narrator or member speaking on its own, or a chat with no greeting keep it closed). After the kit, an added piece is always Common (+1), and Edit shows Rarity and Bonus read-only on pieces you added. Weight (what one unit weighs in load) and, on armour, Soak (up to the slot's cap) are not the kit's: Edit sets them on any piece that is not a cast member's, any time. A name that a story or pack piece already has never copies its rarity or bonus: you get your own Common piece ("Your Ash-grey Longsword"); adding to a piece you made yourself still stacks. A saved character's gear is kept as written only while the kit is open; afterwards it comes in Common and the Problems list says so.
 
 ## How does a fight work?
 
@@ -44,7 +44,7 @@ When the story turns to blows, or you type an attack, the fight board opens over
 
 ## How much XP does a fight pay?
 
-A won fight pays 15 XP for each foe, scaled by the level gap and the foe's tier (up to 100). Mobs pay half a standard foe's share and minions three quarters of it. A crowd split into several groups pays the same as one group of its full size. Fights already won keep what they paid. The "+N XP" shows on the reply card, and the XP rate row in [Settings → RPG and fights](settings:rpg) scales it.
+A won fight pays 15 XP for each foe, scaled by the level gap and the foe's tier (up to 100). Mobs pay half a standard foe's share and minions three quarters of it. A crowd split into several groups pays the same as one group of its full size. Fights already won keep what they paid. The "+N XP" shows on the reply card, and the XP rate row in [Settings → Text RPG](settings:rpg) scales it.
 
 ## What do the stances do?
 
@@ -60,11 +60,11 @@ NPC State keeps each person's mood current. The narrator writes a new mood whene
 
 ## How do I get a person's portrait?
 
-A world pack's people come with the pack's pictures, and they appear as soon as the story brings the person in, even before the world counts the meeting. Ersveil's 31 people have new portraits: import the pack again to get them (in [Settings → Packs and trackers](settings:packs)). Tap a portrait on a person's page to see it large; ✕ or another tap closes it, and Profile › opens the profile. Changing your own persona's picture in SillyTavern updates the suite at once.
+A world pack's people come with the pack's pictures, and they appear as soon as the story brings the person in, even before the world counts the meeting. Ersveil's 31 people have new portraits: import the pack again to get them (in [Packs](settings:packs)). Tap a portrait on a person's page to see it large; ✕ or another tap closes it, and Profile › opens the profile. Changing your own persona's picture in SillyTavern updates the suite at once.
 
 ## What is the world pack's lorebook, and why Update?
 
-Create the lorebook in [Settings → Packs and trackers](settings:packs) makes a SillyTavern lorebook from a world pack's lore, used with your character; lore already in the chat is left alone. A world pack's keyword lore now goes in with the newest message, so older messages stay the same from turn to turn and the model can reuse its cache. If you made a lorebook before that, press **Update** on it to remake it the new way.
+Create the lorebook in [Packs](settings:packs) makes a SillyTavern lorebook from a world pack's lore, used with your character; lore already in the chat is left alone. A world pack's keyword lore now goes in with the newest message, so older messages stay the same from turn to turn and the model can reuse its cache. If you made a lorebook before that, press **Update** on it to remake it the new way.
 
 ## Where did the Now tab go?
 

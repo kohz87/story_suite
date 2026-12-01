@@ -47,7 +47,8 @@ for (const [width, height] of [[390, 844], [1280, 900]]) {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=now`);
         await page.click('button.ibtn >> visible=true');
         await page.waitForSelector('.shd .ttl small');
-        await page.click('button[data-sec="help"] >> visible=true');
+        if (width < 600) await page.click('.ghome [data-top="settings"]');
+        await page.click('[data-category="help"] >> visible=true');
         await page.waitForSelector('.helplist');
         await page.click('.hq-t >> nth=1');
         const m = await page.evaluate(() => ({

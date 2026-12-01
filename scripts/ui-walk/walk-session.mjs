@@ -70,22 +70,18 @@ export async function createSession({ browser, url, size, theme, character = nul
     await page.waitForSelector(OPEN, { state: 'detached', timeout: 15000 });
   }
 
-  // A page of Settings, by the side list (tablet and desktop) or the phone list; Start opens every module card's features.
+  // A Settings category, by the left column (tablet and desktop) or through the phone's home list and category list.
   async function gotoSection(id) {
-    const side = page.locator(`${OPEN} .snav [data-sec="${id}"]`);
-    if (await side.isVisible()) await side.click(CLICK);
-    else {
-      const back = page.locator(`${OPEN} .sback`);
-      if (await back.isVisible()) await back.click(CLICK);
-      await page.locator(`${OPEN} .phonelist [data-sec="${id}"]`).click(CLICK);
-    }
+    const side = page.locator(`${OPEN} .gnav [data-category="${id}"]`);
+    if (!(await side.isVisible())) {
+      const listed = page.locator(`${OPEN} .phonelist [data-category="${id}"]`);
+      for (let i = 0; i < 3 && !(await listed.isVisible()); i += 1) {
+        const back = page.locator(`${OPEN} .sback:visible, ${OPEN} .hback:visible, ${OPEN} .ghome [data-top="settings"]:visible`);
+        if (await back.count()) await back.first().click(CLICK);
+      }
+      await listed.click(CLICK);
+    } else await side.click(CLICK);
     await page.waitForTimeout(250);
-    if (id !== 'start') return;
-    for (let i = 0; i < 8; i += 1) {
-      const more = page.locator(`${OPEN} .spage button.lnk`, { hasText: /^Features/ });
-      if (!(await more.count())) break;
-      await more.first().click(CLICK);
-    }
   }
 
   // Waits until no save request is open and none came for a while after the last change.
@@ -125,7 +121,7 @@ export async function createSession({ browser, url, size, theme, character = nul
     closeSettings,
     gotoSection,
     async reopenAt(id) { await closeSettings(); await openSettings(); await gotoSection(id); },
-    sections: () => page.evaluate(() => [...new Set([...document.querySelectorAll('.sov:not([hidden]) .snav [data-sec]')].map(e => e.dataset.sec))]),
+    sections: () => page.evaluate(() => [...new Set([...document.querySelectorAll('.sov:not([hidden]) .scats [data-category]')].map(e => e.dataset.category))]),
     controls: () => page.evaluate(listControls),
     values: () => page.evaluate(readValues),
     look: () => page.evaluate(lookPrint),

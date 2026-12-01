@@ -9,7 +9,6 @@ test('Look shows its five rows in one Skin card, the Panel background card, the 
   assert.equal(el.querySelectorAll('.srow').length, 6);
   assert.equal(el.querySelector('.mod'), null);
   assert.match(el.querySelector('.fine').textContent, /Follow SillyTavern/);
-  assert.equal(el.querySelectorAll('.applies').length, 1);
   assert.equal(el.querySelectorAll('.btn2').filter(b => b.textContent === 'Reset Look to defaults').length, 1);
 });
 

@@ -47,13 +47,13 @@ export function trackersView(story = {}, ctx = {}) {
   if (note?.template && templates.length) queueMicrotask(() => addTracker(templates, ctx));
   if (note?.edit) { const target = list.find(t => t.id === note.edit); if (target) queueMicrotask(() => editTracker(target, ctx)); }
   const addRow = templates.length ? h('div', { class: 'brow' }, button({ label: 'Add from a template', className: 'add-tracker', dataset: { act: 'add' }, onClick: () => addTracker(templates, ctx) })) : null;
-  if (!list.length && !hidden) return h('div', { class: 'story-trackers', dataset: { view: 'trackers' } }, h('p', { class: 'fine' }, templates.length ? 'No trackers yet.' : 'No trackers yet. New trackers are made in Settings › Trackers.'), addRow);
+  if (!list.length && !hidden) return h('div', { class: 'story-trackers', dataset: { view: 'trackers' } }, h('p', { class: 'fine' }, templates.length ? 'No trackers yet.' : 'No trackers yet. New trackers are made in Packs.'), addRow);
   return h('div', { class: 'story-trackers', dataset: { view: 'trackers' } },
     list.map(t => h('section', { class: 'card glass trk', dataset: { card: 'tracker', trackerId: t.id } },
       h('div', { class: 'th2' }, h('b', null, t.name),
         button({ label: 'Edit', dataset: { act: 'edit' }, onClick: () => editTracker(t, ctx) })),
       (t.fields ?? []).map(field))),
     hidden ? h('div', { class: 'hiddenrow' }, h('i', null, '🔒'), `${hidden} ${hidden === 1 ? 'tracker is' : 'trackers are'} hidden by the pack`) : null,
-    h('p', { class: 'fine' }, `A chat holds up to 28 blocks in all. ${list.length} here, ${hidden} hidden by the pack.${templates.length ? '' : ' New trackers and field changes are in Settings › Trackers.'}`),
+    h('p', { class: 'fine' }, `A chat holds up to 28 blocks in all. ${list.length} here, ${hidden} hidden by the pack.${templates.length ? '' : ' New trackers and field changes are in Packs.'}`),
     addRow);
 }

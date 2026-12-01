@@ -39,6 +39,13 @@ function numInput(label, value, onValue) {
   return el;
 }
 
+// A long text box behind its button (the mock's rows show only the button until it is tapped).
+function behindButton(box, words) {
+  box.hidden = true;
+  const open = h('button', { type: 'button', class: 'btn2 edit-text', 'aria-expanded': 'false', onClick: () => { box.hidden = !box.hidden; open.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) box.focus?.(); } }, words);
+  return [open, box];
+}
+
 function controlFor(row, emit, labelId) {
   const { type, label, value, options } = row;
   const list = Array.isArray(options) ? options : [];
@@ -73,7 +80,7 @@ function controlFor(row, emit, labelId) {
     const el = h('textarea', { class: 'txt2 area2', rows: 3, placeholder: '—', 'aria-label': label });
     el.value = value ?? '';
     el.addEventListener('change', () => emit(el.value));
-    return el;
+    return behindButton(el, 'Edit text');
   }
   if (type === 'prompt') return promptControl(row, emit);
   if (type === 'chips') {
@@ -91,8 +98,7 @@ function controlFor(row, emit, labelId) {
   if (type === 'lines') {
     const box = h('textarea', { class: 'lines-ed', hidden: true, rows: 4, 'aria-label': label, placeholder: 'One item a line: Rope, or Rope x3' }, value ?? '');
     box.addEventListener('change', () => emit(box.value));
-    const open = h('button', { type: 'button', class: 'btn2', 'aria-expanded': 'false', onClick: () => { box.hidden = !box.hidden; open.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) box.focus(); } }, list[0] ?? 'Edit list');
-    return [open, box];
+    return behindButton(box, list[0] ?? 'Edit list');
   }
   if (type === 'btn') {
     return list.map(o => h('button', { type: 'button', class: 'btn2', onClick: () => emit(o) }, o));
@@ -109,7 +115,7 @@ function heldText(label, held, range) {
 }
 
 function isWide(row) {
-  if (row.wide || row.type === 'txt' || row.type === 'area' || row.type === 'chips' || row.type === 'prompt') return true;
+  if (row.wide || row.type === 'txt' || row.type === 'chips' || row.type === 'prompt') return true;
   return row.type === 'seg' && Array.isArray(row.options) && row.options.join('').length > 26;
 }
 

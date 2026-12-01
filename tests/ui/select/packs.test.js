@@ -12,23 +12,23 @@ const SETUP = [
   { module: 'debt', packId: 'chat', pinned: true, definition: { name: 'Chapel debt', state: { a: {}, b: {}, c: {} }, show: { card: true } } },
 ];
 
-test('the installed packs, the pack data modules and the chat\'s trackers come from the live answers', () => {
+test('the installed packs and this chat\'s data modules come from the live answers', () => {
   const vm = selectPacks({ list: LIST, setup: SETUP });
-  assert.deepEqual(vm.packs, [{ id: 'ersveil', name: 'Ersveil (open world) 2.9.6', desc: '320 places, 12 cast members · by Raven', on: true }]);
-  assert.deepEqual(vm.modules.map(m => [m.id, m.on, m.locked]), [['favour', true, true], ['guild', false, false]]);
-  assert.deepEqual(vm.trackers.items, [{ id: 'favour', name: 'Court favour', desc: '0 fields' }, { id: 'debt', name: 'Chapel debt', desc: '3 fields · shown on Now' }]);
-  assert.equal(vm.trackers.cap, 28);
+  assert.deepEqual(vm.rows.map(p => [p.id, p.name, p.version, p.kind, p.use, p.on]), [['ersveil', 'Ersveil (open world)', '2.9.6', 'pack', 'switch', true]]);
+  assert.match(vm.rows[0].detail, /320 places.*12 cast.*by Raven/);
+  assert.deepEqual(vm.trackers.rows.map(r => [r.id, r.on, r.locked, r.own, r.canEdit]), [['favour', true, true, false, false], ['guild', false, false, false, false], ['debt', true, true, true, true]]);
+  assert.equal(vm.trackers.rows[2].desc, '3 fields · shown on Now');
+  assert.deepEqual([vm.trackers.count, vm.trackers.cap, vm.trackers.canAdd], [2, 28, true]);
 });
 
 test('a pack that cannot be used says why, and no answers give an empty page', () => {
-  assert.match(selectPacks({ list: [{ ...LIST[0], problem: 'Too new', enabled: false }] }).packs[0].desc, /Not usable: Too new/);
-  assert.deepEqual(selectPacks(null), { packs: [], modules: [], trackers: { cap: 28, items: [] } });
+  assert.match(selectPacks({ list: [{ ...LIST[0], problem: 'Too new', enabled: false }] }).rows[0].problem, /Not usable: Too new/);
+  assert.deepEqual(selectPacks(null), { rows: [], trackers: { rows: [], count: 0, cap: 28, canAdd: true } });
 });
 
-test('Settings has a Packs and trackers section under Setup and carries the page to the contract shape', () => {
+test('Settings carries the Packs view-model to the contract shape; Packs is not a Settings section', () => {
   const vm = selectSettings({ features: [], packsAnswers: { list: LIST, setup: SETUP } });
   assert.deepEqual(checkShape(vm, SETTINGS_SHAPE), []);
-  const sec = vm.sections.find(s => s.id === 'packs');
-  assert.deepEqual([sec.group, sec.name, sec.special], ['Setup', 'Packs and trackers', 'packs']);
-  assert.equal(vm.packs.packs.length, 1);
+  assert.equal(vm.sections.find(s => s.id === 'packs'), undefined);
+  assert.equal(vm.packs.rows.length, 1);
 });

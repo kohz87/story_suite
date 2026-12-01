@@ -1,4 +1,4 @@
-// Finds settings rows by words across label, hint, unit, group and section name, and renders the hits under "Section › Group".
+// Finds settings rows by words across label, hint, unit, group and category name, and renders the hits under "Category › Group".
 import { h } from '../kit/dom.js';
 import { renderRow } from './fields.js';
 

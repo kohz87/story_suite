@@ -5,11 +5,10 @@ import { buildSettings } from '../../../ui/fixtures/settings.js';
 const rowsOf = vm => vm.sections.flatMap(s => s.rows);
 
 describe('buildSettings', () => {
-  it('lists the 13 sections in the four groups, special pages marked', () => {
+  it('lists the sections the live view-model has, the special pages marked', () => {
     const vm = buildSettings();
-    assert.deepEqual(vm.sections.map(s => s.id), ['start', 'look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'packs', 'addons', 'tools', 'help']);
-    assert.deepEqual([...new Set(vm.sections.map(s => s.group))], ['Play', 'Rules', 'Setup', 'Tools']);
-    assert.deepEqual(vm.sections.filter(s => s.special).map(s => [s.id, s.special]), [['start', 'start'], ['models', 'models'], ['packs', 'packs'], ['tools', 'tools'], ['help', 'help']]);
+    assert.deepEqual(vm.sections.map(s => s.id), ['start', 'look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'addons', 'prompts', 'budgets', 'help']);
+    assert.deepEqual(vm.sections.filter(s => s.special).map(s => [s.id, s.special]), [['start', 'start'], ['models', 'models'], ['prompts', 'prompts'], ['help', 'help']]);
   });
 
   it('row keys are unique and every row carries its value and its default', () => {

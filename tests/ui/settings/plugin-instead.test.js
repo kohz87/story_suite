@@ -80,11 +80,11 @@ test('the open overlay reads the page list again after the "Instead of this plug
     const doc = installFakeDom();
     let ctx = null;
     const ov = createSettingsOverlay({ doc, settings: { sections }, onView: () => ({ sections }), onChange: () => ({ ok: true }), renderSection: (section, c) => { ctx = c; return null; } });
-    const ids = () => [...ov.el.querySelectorAll('.snav [data-sec]')].map(e => e.getAttribute('data-sec'));
+    const ids = () => [...ov.el.querySelectorAll('.gnav [data-category]')].map(e => e.getAttribute('data-category'));
     assert.ok(ids().includes('plugin-text-rpg'));
     sections = [sec('start', 'Start'), sec('rpg', 'RPG and fights')];
     ctx.onChange(KEY, true);
-    assert.deepEqual(ids().filter(i => i !== 'start'), ['rpg']);
+    assert.deepEqual(ids().filter(i => i !== 'suite'), ['rpg']);
 });
 
 test('the Settings page reads the switches again when the reader moves to another page: Start shows Text RPG off after the Instead switch', async () => {

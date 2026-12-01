@@ -1,4 +1,4 @@
-// Settings › Tools › NPC State data: Back up, Restore and Diagnostics open NPC State's own data dialogs. Page dialogs, not engine commands: nothing is recorded, so replay never sees them.
+// Diagnostics › Export or import a chat's state › NPC State data: Back up, Restore and Diagnostics open NPC State's own data dialogs. Page dialogs, not engine commands: nothing is recorded, so replay never sees them.
 
 import { pageHandles } from '../../modules/people/runtime/handles.js';
 

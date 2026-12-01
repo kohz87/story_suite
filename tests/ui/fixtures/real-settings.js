@@ -3,7 +3,7 @@ import { createHost } from '../../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 
-const KEEP = ['look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'addons', 'tools'];
+const KEEP = ['look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'addons', 'budgets'];
 
 /** The live path's own call: ui/select/build.js settings(), on a host that starts with the shipped defaults. */
 export async function realSettings({ worldEvents = false } = {}) {

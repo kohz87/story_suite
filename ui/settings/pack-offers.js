@@ -1,4 +1,4 @@
-// The card's pack offers at the top of Settings › Packs and trackers: what the card brings, the "Also apply" tick, Install or Update, and Not now.
+// The card's pack offers at the top of the Packs page: what the card brings, the "Also apply" tick, Install or Update, and Not now.
 import { h } from '../kit/dom.js';
 import { glyph } from '../kit/glyphs.js';
 import { toggle } from '../kit/controls.js';

@@ -96,6 +96,9 @@ export function mountSuite(options = {}) {
   const picked = pickTheme();
   scheme = picked.scheme;
   const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme });
+  // game-screen.css keeps SillyTavern's own colours under Follow SillyTavern.
+  const markPanelStyle = () => view.root.setAttribute('data-panelstyle', readLook().panel);
+  markPanelStyle();
   let shown = '';
   function applyLook(next = pickTheme()) {
     const key = JSON.stringify(next);
@@ -103,6 +106,7 @@ export function mountSuite(options = {}) {
     shown = key;
     scheme = next.scheme;
     view.setTheme(next.tokens, next.scheme);
+    markPanelStyle();
     if (next.zoom) view.root.setAttribute('data-text', String(Math.round(next.zoom * 100)));
     else view.root.removeAttribute('data-text');
     view.root.style.setProperty('--su-sky', skyFor(skyTime, scheme));

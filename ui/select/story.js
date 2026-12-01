@@ -160,7 +160,7 @@ function trackersOf(read) {
 // The one plain line the plan shows when it has nothing to draw: with the Threads switch off, the switch (only while the plan is shown); else, hidden
 // or shown, that the Director has not planned yet (no arc and no thread; it names no part of a plan). '' when there are cards or their counts.
 const NO_PLAN = 'The Director has no plan yet; it plans after the opening.';
-const THREADS_OFF = 'Beats, clocks, off-screen agendas and secrets are off. Turn on Story Director’s Threads switch in Settings › Director to see them.';
+const THREADS_OFF = 'Beats, clocks, off-screen agendas and secrets are off. Turn on Story Director’s Threads switch in Settings › What the suite tracks to see them.';
 const noteOf = (shown, threadsOn, parts, hasArc) => (!threadsOn ? (shown ? THREADS_OFF : '') : hasArc || parts.some(group => group.count > 0) ? '' : NO_PLAN);
 
 export function selectStory(read, opts = {}) {

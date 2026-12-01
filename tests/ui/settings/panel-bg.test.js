@@ -8,7 +8,7 @@ import { createPrefs } from '../../../ui/runtime/prefs.js';
 import { PANELBG_KEY } from '../../../ui/settings/panel-bg.js';
 
 const css = readFileSync(new URL('../../../ui/css/shell.css', import.meta.url), 'utf8');
-const openLook = doc => { doc.body.querySelector('.si3[data-sec="look"]').click(); return doc.body.querySelector(`[data-key="${PANELBG_KEY}"] .sw`); };
+const openLook = doc => { doc.body.querySelector('.gnav [data-category="look"]').click(); return doc.body.querySelector(`[data-key="${PANELBG_KEY}"] .sw`); };
 
 test('the panel background is Off by default: the root says so and the CSS hides the backdrop layer', () => {
   const doc = installFakeDom();

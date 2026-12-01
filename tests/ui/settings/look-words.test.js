@@ -40,7 +40,7 @@ async function hints(t) {
   const { doc, suite } = mount();
   suite.settings();
   await tick();
-  doc.querySelector('.si3[data-sec="look"]').click();
+  doc.querySelector('.gnav [data-category="look"]').click();
   await tick();
   const hint = key => doc.querySelector(`.srow[data-key="host.${key}"] small`)?.textContent ?? '';
   return { panelStyle: hint('panelStyle'), glassStrength: hint('glassStrength') };

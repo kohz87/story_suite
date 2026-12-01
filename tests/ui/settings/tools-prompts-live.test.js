@@ -1,4 +1,4 @@
-// Settings › Tools › Prompts and card on a live host: each prompt can be read, changed and put back, through the real selectors and port; the prompt the
+// Settings › Prompts and card on a live host: each prompt can be read, changed and put back, through the real selectors and port; the prompt the
 // engine builds carries the reader's text, it reads back after a reload, and the play card's fields are stored.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,7 +33,7 @@ async function live(t) {
       doc, host: doc.body, settings: port.view('settings'), renderSection: renderSettingsSection,
       onChange: (key, value) => port.command('settings.set', { key, value }), onAction: (key, value) => port.command('settings.action', { key, value }), onView: (name, args) => port.view(name, args),
     });
-    overlay.open('tools');
+    overlay.open('prompts');
     const block = id => overlay.el.querySelector(`.pb-blk[data-block="${id}"]`);
     const button = (el, label) => el.querySelectorAll('button').find(b => b.textContent === label);
     const press = async (el, label) => { button(el, label).click(); await settled(); await settled(); };

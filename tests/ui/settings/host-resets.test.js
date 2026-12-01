@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
+import { settingsCategories } from '../../../ui/select/settings-nav.js';
 import { selectDirector } from '../../../ui/select/settings-director.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { chatPrefs } from '../../../ui/port/st-chat.js';
@@ -36,10 +37,11 @@ test('every row of every page answers its set, and none falls through to the eng
 test('a page that has settable rows answers its Reset; the Add-ons page (nothing to set) draws none', async t => {
   const { port, sections } = await live(t);
   const bad = [];
-  for (const s of sections()) {
-    if (s.id === 'start' || !settable(s).length) continue;
-    const answer = await port.command('settings.action', { key: 'settings.reset', value: `Reset ${s.name} to defaults` });
-    if (!answer?.ok) bad.push(`${s.id}: ${answer?.message ?? JSON.stringify(answer)}`);
+  // The pages are the Settings categories: each Reset button carries its category's name.
+  for (const category of settingsCategories(sections())) {
+    if (category.id === 'suite' || !settable(category.section).length) continue;
+    const answer = await port.command('settings.action', { key: category.id === 'rpg' ? 'rpg.reset' : 'settings.reset', value: `Reset ${category.name} to defaults` });
+    if (!answer?.ok) bad.push(`${category.id}: ${answer?.message ?? JSON.stringify(answer)}`);
   }
   assert.deepEqual(bad, []);
   const addons = sections().find(s => s.id === 'addons');
@@ -51,7 +53,7 @@ test('a page that has settable rows answers its Reset; the Add-ons page (nothing
   assert.ok(![...root.querySelectorAll('button')].some(b => /^Reset /.test(b.textContent)), 'no Reset on a page with nothing to reset');
 });
 
-test('Look and Tools write the host setting (a choice by its label) and read it back', async t => {
+test('Look and Budgets write the host setting (a choice by its label) and read it back', async t => {
   const { host, port } = await live(t);
   assert.deepEqual(await port.command('settings.set', { key: 'host.font', value: "Your theme's font" }), { ok: true, value: 'theme' });
   assert.equal(host.sdk.settings().font, 'theme');
@@ -85,22 +87,24 @@ test('each Reset puts back exactly that page, and leaves the others as they were
   assert.equal((await reset('Look')).ok, true);
   assert.equal(host.sdk.settings().glassStrength, 50);
   assert.equal(host.sdk.settings().tailBudget, 3000, 'Look leaves the budgets');
-  assert.equal((await reset('Tools')).ok, true);
+  assert.equal((await reset('Budgets')).ok, true);
   assert.equal(host.sdk.settings().tailBudget, 1500);
-  assert.equal(dir()['tracker.calendar.era'], 'Age of Tests', 'Tools leaves the calendar');
+  assert.equal(dir()['tracker.calendar.era'], 'Age of Tests', 'Budgets leaves the calendar');
 
   assert.equal((await reset('World and time')).ok, true);
   assert.equal(dir()['tracker.calendar.era'], BUILTIN_MODULES[0].settings.defaults['tracker.calendar.era']);
   assert.equal(dir()['checks.defaultDc'], 17, 'World leaves the Director page');
-  assert.equal((await reset('Director')).ok, true);
-  assert.equal(dir()['checks.defaultDc'], BUILTIN_MODULES[0].settings.defaults['checks.defaultDc']);
+  await set('director.cooldown', 9);
+  assert.equal((await reset('Cast and names')).ok, true);
+  assert.equal(dir()['tracker.initiativeCooldown'], BUILTIN_MODULES[0].settings.defaults['tracker.initiativeCooldown']);
+  assert.equal(dir()['checks.defaultDc'], 17, 'the Pulse and checks rows are not on Cast and names');
 
-  assert.equal(blk().chatterMax, 7, 'Director leaves Chat extras');
+  assert.equal(blk().chatterMax, 7, 'Cast and names leaves Chat extras');
   assert.equal((await reset('Chat extras')).ok, true);
   assert.equal(blk().chatterMax, 3);
   assert.equal(feature('story-block.chatter').on, feature('story-block.chatter').default !== false);
   assert.equal(host.sdk.settings().callQueue, false, 'Chat extras leaves Models');
-  assert.equal((await reset('Models')).ok, true);
+  assert.equal((await reset('Connections and calls')).ok, true);
   assert.equal(host.sdk.settings().callQueue, true);
   assert.equal(host.sdk.settings().keepRecentBlocks, true, 'Models puts Keep blocks back on (its default)');
 });

@@ -54,7 +54,8 @@ async function openPeople(width) {
     port.command = (type, payload) => (type === 'settings.set' && /^people\./.test(payload?.key) && Array.isArray(payload.value) ? Promise.resolve((globalThis.kept[payload.key] = payload.value, { ok: true })) : command(type, payload));
   });
   await page.click('button.ibtn >> visible=true');
-  await page.click('[data-sec=people] >> visible=true');
+  if (width < 600) await page.click('.ghome [data-top="settings"]');
+  await page.click('[data-category="people"] >> visible=true');
   await page.waitForSelector('.srow[data-key="people.customMeters"]');
   return page;
 }
@@ -81,10 +82,6 @@ for (const width of [390, 1280]) {
     await page.keyboard.type('40');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement?.dataset?.f), '0.start', 'Tab moves on to the next field');
-    const title = page.locator('.sgrp > .gt', { hasText: 'Portraits' });
-    await title.focus();
-    await page.keyboard.press('Enter');
-    assert.equal(await title.getAttribute('aria-expanded'), 'false', 'Enter on a card title folds it');
     await page.close();
   });
 }

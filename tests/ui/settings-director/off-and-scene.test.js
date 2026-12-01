@@ -1,4 +1,4 @@
-// Settings › Director on the real host, real selectors and the real mount: a group whose feature is off is gone whole, and Scene spoilers is the chat's own switch.
+// The Director rows on the real host and real selectors: a group whose feature is off is gone whole (from the Story and Pulse and checks rows too), and Scene spoilers is the chat's own switch.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
@@ -7,7 +7,7 @@ import { createSbPort } from '../../../ui/port/sb-port.js';
 import { chatPrefs } from '../../../ui/port/st-chat.js';
 import { PREFS_KEY } from '../../../ui/port/prefs-key.js';
 import { buildSelectors } from '../../../ui/select/build.js';
-import { mountSuite } from '../../../ui/mount.js';
+import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 
 async function live(t, { off = [], meta = {} } = {}) {
@@ -23,36 +23,27 @@ async function live(t, { off = [], meta = {} } = {}) {
   return { host, port, chat };
 }
 const rows = port => port.view('settings').sections.find(s => s.id === 'director').rows;
-const openDirector = (port, doc) => {
-  const suite = mountSuite({ port, doc });
-  suite.open('now');
-  suite.settings();
-  doc.body.querySelector('.si3[data-sec="director"]').click();
-  return suite;
+const suiteBoxes = port => {
+  const doc = installFakeDom();
+  const ov = createSettingsOverlay({ doc, settings: port.view('settings'), onView: name => port.view(name), onChange: () => ({ ok: true }) });
+  ov.open('suite');
+  return ov.el;
 };
 
-test('a group whose feature is off is gone whole, its switch stays on the module card, and it is back with its stored values when switched on', async t => {
+test('a group whose feature is off is gone whole, its switch stays on the module box, and it is back with its stored values when switched on', async t => {
   const { host, port } = await live(t, { off: ['story-director.pulse'] });
   const list = rows(port);
   assert.equal(list.some(r => r.group === 'World pulse'), false, 'no World pulse row');
+  assert.equal(port.view('settings').pulse.some(r => r.group === 'World pulse'), false, 'nor on Pulse and checks');
   assert.equal(list.some(r => r.type === 'info'), false, 'and no line about it');
   assert.equal(list.some(r => r.group === 'Planner (arcs and the cast)'), true, 'other groups stay');
-  const doc = installFakeDom();
-  const suite = openDirector(port, doc);
-  assert.doesNotMatch(doc.body.textContent, /Turn on|The pulse may invent events|Show the roll under replies/);
-  assert.match(doc.body.textContent, /World pulseBefore each reply/, 'the switch is still on the Director module card');
-  assert.equal(doc.body.querySelector('[data-key="director.pulse"]'), null);
-  suite.destroy();
+  assert.match(suiteBoxes(port).textContent, /World pulse/, 'the switch is still on the Director box under What the suite tracks');
   await host.settings.set('story-director', 'pulse.mode', 'lively');
   const on = await live(t);
   await on.host.settings.set('story-director', 'pulse.mode', 'lively');
-  const back = rows(on.port).filter(r => r.group === 'World pulse');
-  assert.equal(back.length, 3, 'on: the group is back');
+  const back = on.port.view('settings').pulse.filter(r => r.group === 'World pulse');
+  assert.equal(back.length, 3, 'on: the group is back, on Pulse and checks');
   assert.equal(back.find(r => r.key === 'director.pulse').value, 'Lively', 'with the stored value');
-  const doc2 = installFakeDom();
-  const suite2 = openDirector(on.port, doc2);
-  assert.ok(doc2.body.querySelector('[data-key="director.pulse"]'));
-  suite2.destroy();
 });
 
 test('the Arc planning group goes the same way', async t => {
@@ -66,21 +57,17 @@ test('with every feature on there is no such line', async t => {
   assert.equal(rows(port).some(r => r.type === 'info'), false);
 });
 
-test('Scene spoilers is a real working row: it reads this chat, the page switch writes the chat prefs and the same switch as Now, and it follows a chat change', async t => {
+test('Scene spoilers reads this chat, a write through the port stores in the chat prefs, and it follows a chat change', async t => {
   const { port, chat } = await live(t);
-  assert.equal(rows(port).find(r => r.key === 'director.sceneSpoilers').value, true, 'hidden until shown');
-  const doc = installFakeDom();
-  const suite = openDirector(port, doc);
-  const sw = () => doc.body.querySelector('[data-key="director.sceneSpoilers"] .sw');
-  assert.equal(sw().getAttribute('aria-checked'), 'true');
-  sw().click();
+  const value = () => port.view('settings').story.find(r => r.key === 'director.sceneSpoilers').value;
+  assert.equal(value(), true, 'hidden until shown');
+  assert.equal((await port.command('settings.set', { key: 'director.sceneSpoilers', value: false })).ok, true);
   assert.equal(chat.chatMetadata[PREFS_KEY].scene, true, 'shown now: written to this chat');
-  assert.equal(rows(port).find(r => r.key === 'director.sceneSpoilers').value, false);
-  sw().click();
+  assert.equal(value(), false);
+  await port.command('settings.set', { key: 'director.sceneSpoilers', value: true });
   assert.equal(chat.chatMetadata[PREFS_KEY].scene, false);
-  suite.destroy();
   chat.chatMetadata = { [PREFS_KEY]: { scene: true } };
-  assert.equal(rows(port).find(r => r.key === 'director.sceneSpoilers').value, false, 'another chat reads its own choice');
+  assert.equal(value(), false, 'another chat reads its own choice');
 });
 
 test('the mock rows with no setting behind them (Cast moves read / longest) are not on the page', async t => {

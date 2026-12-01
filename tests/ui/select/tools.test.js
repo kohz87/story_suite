@@ -14,23 +14,19 @@ test('a permanent dossier block is a Problems entry with the two ways to start a
   assert.equal(selectProblems({ problems: [], blocked: { blockedBy: { module: 'npc', code: 'TIMEOUT' } } }).rebuild, null);
 });
 
-test('sent is null with no chat; with one it carries the notes bar, the fixed part, the text and a problems count', () => {
-  assert.equal(selectSent(null, { items: [], rebuild: null }), null);
-  const sent = selectSent({ size, budget: 1500, text: 'hello' }, { items: [{}], rebuild: { } });
+test('sent is null with no chat; with one it carries the notes bar, the fixed part and the text', () => {
+  assert.equal(selectSent(null), null);
+  const sent = selectSent({ size, budget: 1500, text: 'hello' });
   assert.deepEqual([sent.used, sent.cap, sent.total, sent.text], [551, 1500, 1491, 'hello']);
   assert.deepEqual(sent.budget.map(b => b.name), ['Notes this reply', 'Fixed part', 'Modules on their own']);
-  assert.match(sent.tools[1].hint, /^2 problems/);
 });
 
-test('settings holds the budget rows in sent.limits (not twice) once a chat is read, and in the section when none is', () => {
+test('the three budget rows are the Budgets section\u2019s own, with or without a chat; the sent card holds none', () => {
   const answers = { host: { tailBudget: 1500, contextShare: 40, maxChangeLines: 150 }, schema: { tailBudget: { type: 'int', label: 'Notes' }, contextShare: { type: 'int', label: 'Share' }, maxChangeLines: { type: 'int', label: 'Lines' } }, defaults: {} };
   const tools = id => ({ sent: { size, budget: 1500, text: 't' }, problems: [], blocked: null, nameOf: id });
-  const withChat = selectSettings({ ...answers, tools: tools() });
-  assert.equal(withChat.sent.limits.length, 3);
-  assert.equal(withChat.sections.find(s => s.id === 'tools').rows.length, 0);
-  const none = selectSettings(answers);
-  assert.equal(none.sent, null);
-  assert.equal(none.sections.find(s => s.id === 'tools').rows.length, 3);
+  for (const vm of [selectSettings({ ...answers, tools: tools() }), selectSettings(answers)]) assert.equal(vm.sections.find(s => s.id === 'budgets').rows.length, 3);
+  assert.equal('limits' in selectSettings({ ...answers, tools: tools() }).sent, false);
+  assert.equal(selectSettings(answers).sent, null);
 });
 
 test('the Inspector view follows the newest reply, clamps a stale index and reads the reply asked for', () => {

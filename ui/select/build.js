@@ -15,6 +15,9 @@ import { awayShown } from './party-away.js';
 import { selectSettings } from './settings.js';
 import { selectProblems, selectSent, selectInspector, selectSavePoints } from './tools.js';
 import { promptBlocksView } from './prompt-blocks.js';
+import { selectDiagnostics } from './diagnostics.js';
+import { selectReplyFacts } from './diagnostics-reply.js';
+import { selectWorldLog } from './world-log.js';
 import { selectScene, selectFightScene, fightNeeds as needsOf, FIGHT_KIND } from './interaction.js';
 import { selectHold } from './hold.js';
 import { gather, optsOf, gearOf, partyPortraits } from './gather.js';
@@ -153,6 +156,15 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
     problems: () => (tools ? selectProblems(problemsNow()) : null),
     sent: () => (tools ? selectSent(tools.sent(), selectProblems(problemsNow())) : null),
     roster: read => selectRoster(read('people.list', {})),
+    // Diagnostics and its World log are read again each time they draw.
+    diagnostics: read => {
+      if (!tools) return null;
+      const problems = selectProblems(problemsNow());
+      const newest = tools.replies()?.[0]?.index ?? null;
+      const repaired = newest !== null && repairedAt(ctx()?.chat ?? [], newest);
+      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: selectReplyFacts(read, newest, repaired, tools.problems() ?? []) });
+    },
+    worldlog: read => selectWorldLog({ world: read('director.world', {}), problems: tools ? selectProblems(problemsNow()).items : [], calls: read('chronicle.directorCalls', {})?.count }),
     savepoints: () => (tools ? selectSavePoints(tools.savePoints()) : null),
     history: () => (tools?.history ? selectHistory(tools.history()) : null),
     promptBlocks: () => { const source = sdk?.promptBlocks?.(); return source ? promptBlocksView(source) : null; },

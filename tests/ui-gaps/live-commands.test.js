@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { createHost } from '../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../core/modules-list.js';
 import { COMMAND_NAMES } from '../../modules/people/storysuite-v2.js';
+import { settingsCategories } from '../../ui/select/settings-nav.js';
 import { createSbPort } from '../../ui/port/sb-port.js';
 import { buildSelectors } from '../../ui/select/build.js';
 
@@ -84,9 +85,11 @@ test('every Settings row, module-card switch and Reset on the live port is answe
   }
   assert.ok(sent.some(k => k.includes('story-block.rpg')) && sent.some(k => k.includes('story-director')), 'the RPG switch and the Director card were sent');
   assert.equal((await send('settings.action', { key: 'modules.reset', value: 'Reset to Standard' })).ok, true);
-  for (const section of view.sections) {
+  // The pages are the Settings categories (each Reset carries its category's name); the Story and Pulse and checks rows are sent too.
+  for (const row of [...view.story, ...view.pulse]) if (!['info', 'btn'].includes(row.type) && row.value !== null) await send('settings.set', { key: row.key, value: row.value });
+  for (const { section, name } of settingsCategories(view.sections)) {
     for (const row of section.rows) if (!['info', 'btn'].includes(row.type) && row.value !== null) await send('settings.set', { key: row.key, value: row.value });
-    if (section.rows.some(r => r.type !== 'info' && r.type !== 'btn')) await send('settings.action', { key: 'settings.reset', value: `Reset ${section.name} to defaults` });
+    if (section.rows.some(r => r.type !== 'info' && r.type !== 'btn')) await send('settings.action', { key: section.id === 'rpg' ? 'rpg.reset' : 'settings.reset', value: `Reset ${name} to defaults` });
   }
   assert.ok(sent.length > 30, 'the sweep sent the page keys');
 });

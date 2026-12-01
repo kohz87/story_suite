@@ -125,7 +125,7 @@ export const REAL_ROWS = {
   addons: [
     {"key":"addons.installedModules","group":"Modules","type":"info","label":"Installed modules","hint":"Plug-in code that adds tabs or rules","value":"Story Block 2.33.0, Story Director 2.16.0","default":null,"options":null,"unit":null,"tags":[],"wide":false},
   ],
-  tools: [
+  budgets: [
     {"key":"host.tailBudget","group":"Budgets","label":"Notes per reply","hint":"The most Story Suite adds to the end of each reply's prompt, about four characters a token.","unit":"tokens","tags":[],"wide":false,"type":"num","value":1500,"default":1500,"options":null},
     {"key":"host.contextShare","group":"Budgets","label":"Share of the context","hint":"The most of SillyTavern's context size (less the reply) Story Suite's instructions and notes take together; the rest is left for the conversation. The notes are cut to fit, the instructions never are.","unit":"%","tags":[],"wide":false,"type":"num","value":40,"default":40,"options":null},
     {"key":"host.maxChangeLines","group":"Budgets","label":"Change lines per reply","hint":"The most change lines one reply may hold; any after them are not used and the Problems list says so.","unit":null,"tags":[],"wide":false,"type":"num","value":150,"default":150,"options":null},

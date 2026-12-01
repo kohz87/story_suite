@@ -6,7 +6,7 @@ const row = (module, name, role) => ({ module, name, packId: 'chat', pinned: tru
 
 test("the RPG's own blocks are not listed as trackers; they are named once as the RPG's", () => {
   const out = selectPacks({ list: [], setup: [row('fame', 'Fame by region'), row('pc', 'Character', 'character'), row('sk', 'Skills', 'skills'), row('foes', 'Foes', 'foes')] });
-  assert.deepEqual(out.trackers.items.map(t => t.name), ['Fame by region']);
+  assert.deepEqual(out.trackers.rows.map(t => t.name), ['Fame by region']);
   assert.deepEqual(out.trackers.rpgOwned, ['Character', 'Skills', 'Foes']);
 });
 

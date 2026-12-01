@@ -93,8 +93,8 @@ test('a Settings change redraws the chat in the next frame: it reaches the repli
   run();
   const start = cardReads;
   [...doc.querySelectorAll('#extensions_settings2 button')].find(b => /Settings/u.test(b.textContent)).click();
-  doc.body.querySelector('.si3[data-sec="extras"]').click();
-  doc.body.querySelector('.mod[data-mod="extras"] .msubs .sw').click();
+  doc.body.querySelector('.gnav [data-category="suite"]').click();
+  doc.body.querySelector('.srow .sw').click();
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.deepEqual(switched, [['story-block.choices', false]], 'the switch is stored');
   assert.equal(cardReads, start, 'nothing before the frame');

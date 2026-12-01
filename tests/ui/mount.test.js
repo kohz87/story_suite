@@ -148,13 +148,13 @@ test('fixed themes do not watch ST', () => {
   }
 });
 
-test('Settings › Tools › Developer tools has no "Use the old view" switch; the developer switch is this device\'s, never a host setting', () => {
+test('Settings › Add-ons › Developer tools has no "Use the old view" switch; the developer switch is this device\'s, never a host setting', () => {
   const doc = installFakeDom();
   const port = createFakePort();
   const suite = mountSuite({ port, doc });
   suite.open('now');
   suite.settings();
-  doc.body.querySelector('.si3[data-sec="tools"]').click();
+  doc.body.querySelector('.gnav [data-category="addons"]').click();
   doc.body.querySelector('[data-key="dev.tools"] .sw').click();
   assert.ok(doc.body.querySelector('[data-card="template"]'), 'developer tools are on');
   assert.equal(doc.body.querySelector('[data-key="dev.oldView"]'), null);
