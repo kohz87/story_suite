@@ -4,7 +4,9 @@ import { MOMENT } from './moment.js';
 import { buildChat } from './chat.js';
 import { PEOPLE } from './people.js';
 import { partyFixture } from './party.js';
-import { bagFixture } from './bag.js';
+import { bagTableFixture } from './bag-table.js';
+import { youAnswers } from './you-tab.js';
+import { selectYou } from '../select/you.js';
 import { fightSceneAnswer, fightHoldScene } from './fight-scene.js';
 import { selectScene } from '../select/interaction.js';
 import { worldFor } from './world.js';
@@ -28,7 +30,6 @@ function resolveOptions(variant) {
       focus: 'boat',
       planShown: false,
       fightState: 'choose',
-      bagLoad: 0,
       scene: null,
     };
   }
@@ -41,7 +42,6 @@ function resolveOptions(variant) {
     focus: opts.focus || 'boat',
     planShown: Boolean(opts.planShown),
     fightState: opts.fightState || 'choose',
-    bagLoad: Number(opts.bagLoad) || 0,
     scene: opts.scene || null,
     sceneLong: Boolean(opts.sceneLong),
     sceneFight: Boolean(opts.sceneFight),
@@ -222,7 +222,9 @@ export function fixture(variant = 'default') {
     chat: buildChat(opts, hereList, changes),
     people: buildPeople(opts, hereList),
     party: opts.rpg ? partyFixture() : null,
-    bag: bagFixture({ rpg: opts.rpg, load: opts.bagLoad }),
+    you: selectYou(youAnswers()),
+    // (the groups the table draws; `items` are the item sheet's rows for Edit)
+    bag: bagTableFixture({ rpg: opts.rpg }),
     // the open fight, as the activity host gets it (the Fight tab); its offer moment is the waiting fight (the pause before the message goes out)
     fight: opts.fightOpen && opts.fightState === 'offer' && !opts.sceneFight ? fightHoldScene()
       : opts.fightOpen || (opts.scene && opts.sceneFight) ? selectScene(fightSceneAnswer(opts.fightState, { scene: opts.sceneFight ? opts.scene : null })) : null,

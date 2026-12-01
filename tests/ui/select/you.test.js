@@ -20,7 +20,7 @@ test('selectYou joins the reader, the condition and the skill meters', () => {
 
 test('with Skills off there are no meters and no tags, and no reader name', () => {
   const vm = selectYou({});
-  assert.deepEqual(vm, { name: '', condition: { sentence: '', tags: [] }, skills: [] });
+  assert.deepEqual(vm, { skillsOn: false, name: '', condition: { sentence: '', tags: [] }, skills: [] });
 });
 
 test('the view-model matches YOU_SHAPE for the fixture answers, and for Skills off', () => {

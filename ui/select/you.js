@@ -3,9 +3,10 @@
 import { conditionBlock } from './you-condition.js';
 import { skillMeters } from './you-skills.js';
 
-/** → { name, condition: { sentence, tags }, skills: [meter] }; `condition` null while Skills is off (no tags, the sentence only). */
+/** → { skillsOn, name, condition: { sentence, tags }, skills: [meter] }; `condition` null while Skills is off (no tags, the sentence only). */
 export function selectYou({ condition = null, sentence = '', skills = [], reader = null } = {}) {
   return {
+    skillsOn: condition !== null,
     name: typeof reader?.name === 'string' ? reader.name : '',
     condition: conditionBlock(condition, sentence),
     skills: skillMeters(skills),

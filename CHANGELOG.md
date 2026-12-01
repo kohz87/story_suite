@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- You tab: your condition, then every skill as a meter toward its next rank, one Edit for all, and New character. Bag is now a table: Item, Qty, Description, in folding Carried, Equipment and Left at boxes.
 - New Here, World and Journal tabs: who is here and their thoughts (tap a face on the reply card), a map with routes and nearby places, folding Quests, Leads, News and Done. Factions view removed.
 - NPC State: someone can now be travelling with you: the story brings them along or leaves them behind, or tick it in the dossier's Edit. In fights you choose for them; the rest play on Auto.
 - Settings › Tools › Prompts and card: read and change the narrator's wording, for all chats or one chat, and reset it. The NPC State, arc planner and Text RPG rules prompts are edited there now.

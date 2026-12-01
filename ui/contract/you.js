@@ -3,6 +3,7 @@
 import { SHAPE_TYPES as T } from './shapes.js';
 
 export const YOU_SHAPE = {
+  skillsOn: T.BOOLEAN,
   name: T.STRING,
   condition: {
     sentence: T.STRING,
