@@ -70,6 +70,12 @@ test("a reader's and a companion's checks add the rank and grow the skill, and r
     assert.match(JSON.stringify((await host.send('Go on.', 'You go on.')).request.chat), /Your skills: Archery \(Adept, straining\)\./u);
     live('training');
 
+    const before = skills(host).Archery[1];
+    await host.send('I spar.', reply('You trade shots with a master.', '~ lesson Archery | from: elite'));
+    assert.deepEqual(host.turn.problems().filter(problem => !problem.quiet), []);
+    assert.equal(skills(host).Archery[1], before + 8, 'an elite is a step above an Adept: 5 x 2, weighted 80%');
+    live('lesson');
+
     await host.store.flush();
     const head = JSON.stringify(host.head()), meta = structuredClone(host.ctx.chatMetadata);
     await host.st.loadChat(structuredClone(host.ctx.chat), 'reloaded');

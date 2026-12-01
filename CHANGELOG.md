@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Skills: your skills now grow from use (x / 100 per rank) and add their rank to checks. The story teaches new ones; companions’ skills grow too. With the RPG off, New character asks name and skills.
 - Checks now work in every game, RPG or not: one d20 against a difficulty, with NPC State’s social bonus. Every check number is a setting. The RPG’s separate story checks are gone.
 - Arsveil-Type0 0.1.4: before CY 611 Bluewatch now has its usual Thinning each autumn, which thins the wild, so it no longer builds up unchecked on the way to the start. Import the pack again.
 - Story time: a line such as “! time +453d 6:15 am” now moves the full stretch, then sets that time on the day it lands. Before, the stretch was lost.
