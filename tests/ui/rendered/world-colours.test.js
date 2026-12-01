@@ -9,10 +9,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 
-const STN = {
-  dark: { friendly: ['rgb(79, 211, 154)', 'rgba(79, 211, 154, 0.13)'], warm: ['rgb(90, 160, 255)', 'rgba(127, 208, 255, 0.13)'], unfriendly: ['rgb(242, 180, 90)', 'rgba(242, 180, 90, 0.14)'], hostile: ['rgb(255, 123, 114)', 'rgba(255, 122, 122, 0.13)'] },
-  light: { friendly: ['rgb(15, 111, 73)', 'rgba(79, 211, 154, 0.13)'], warm: ['rgb(29, 90, 168)', 'rgba(127, 208, 255, 0.13)'], unfriendly: ['rgb(138, 82, 0)', 'rgba(242, 180, 90, 0.14)'], hostile: ['rgb(168, 40, 32)', 'rgba(255, 122, 122, 0.13)'] },
-};
 const ST = {
   dark: { looming: 'rgb(242, 180, 90)', ongoing: 'rgb(255, 123, 114)', rumour: 'rgb(168, 151, 255)' },
   light: { looming: 'rgb(138, 82, 0)', ongoing: 'rgb(168, 40, 32)', rumour: 'rgb(90, 61, 208)' },
@@ -49,7 +45,7 @@ async function open(theme, view) {
   await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=390&tab=world`);
   await page.waitForSelector('#hx-frame .su-host');
   await page.click(`[data-value=${view}]`);
-  await page.waitForSelector(view === 'factions' ? '.stn' : '.st');
+  await page.waitForSelector('.st');
   return page;
 }
 
@@ -61,21 +57,6 @@ const style = (page, sel) => page.evaluate(s => {
 }, sel);
 
 for (const theme of ['dark', 'light']) {
-  test(`faction stance chips take the mock colour and tint in ${theme}`, async (t) => {
-    if (ctx.skip) return t.skip(ctx.skip);
-    const page = await open(theme, 'factions');
-    try {
-      for (const [word, [color, bg]] of Object.entries(STN[theme])) {
-        const s = await style(page, `.stn.${word}`);
-        assert.ok(s, `a ${word} chip is shown`);
-        assert.equal(s.color, color, `${word} text`);
-        assert.equal(s.bg, bg, `${word} tint`);
-        assert.equal(s.size, '12px');
-        assert.equal(s.weight, '800');
-      }
-    } finally { await page.close(); }
-  });
-
   test(`news status words and filter counts take the mock colour and font in ${theme}`, async (t) => {
     if (ctx.skip) return t.skip(ctx.skip);
     const page = await open(theme, 'news');

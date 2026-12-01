@@ -98,7 +98,7 @@ for (const [name, theme, vars] of CASES) {
         await page.click(width >= 600 ? '#hx-frame .su-strip [data-tab="world"]' : '#hx-frame .su-bar [data-tab="world"]');
         await page.waitForSelector('#hx-frame .world-tab');
         found.push(...await page.evaluate(scan));
-        await page.click('#hx-frame .ctop .ibtn');
+        await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
         await page.waitForSelector('#hx-frame .sov:not([hidden])');
         if (width < 600) await page.click('#hx-frame .ghome [data-top="settings"]');
         await page.click('#hx-frame [data-category="look"] >> visible=true');

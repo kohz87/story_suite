@@ -11,6 +11,8 @@ import { peopleExportCommand } from './people-export.js';
 import { trackerCommand } from './trackers.js';
 import { worldCommand } from './world-settings.js';
 import { directorCommand } from './settings-director.js';
+import { gameCommand } from './game-settings.js';
+import { checkValuesOf } from '../select/game-check-values.js';
 import { extrasCommand } from './extras.js';
 import { packsCommand } from './packs.js';
 import { hostCommand } from './host-settings.js';
@@ -125,6 +127,8 @@ export function createSbPort({ sdk, writes = null, tools = null, selectors = {},
         answer = rpgCommand(type, payload, writes, rpgValues);
         if (answer) return answer;
         try { answer = directorCommand(type, payload, writes, prefs?.chat); } catch (error) { answer = failure(error); }
+        if (answer) return answer;
+        try { answer = gameCommand(type, payload, writes, () => checkValuesOf(id => sdk?.settings?.(id))?.module ?? null); } catch (error) { answer = failure(error); }
         if (answer) return answer;
         answer = moneyCommand(type, payload, writes);
         if (answer) return answer;

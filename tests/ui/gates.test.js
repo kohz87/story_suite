@@ -10,19 +10,17 @@ import { PEOPLE } from '../../ui/fixtures/people.js';
 import { partyFixture } from '../../ui/fixtures/party.js';
 import { bagFixture } from '../../ui/fixtures/bag.js';
 import { buildJournal } from '../../ui/fixtures/journal.js';
-import { buildStory } from '../../ui/fixtures/story.js';
 import { MOMENT } from '../../ui/fixtures/moment.js';
 import { fixture } from '../../ui/fixtures/index.js';
 import { dossierPage } from '../../ui/tabs/people/dossier/dossier.js';
 import { deathSection } from '../../ui/tabs/people/dossier/death.js';
-import { peopleTab } from '../../ui/tabs/people/people.js';
+import { buildPeoplePage } from '../../ui/game/people/people-page.js';
 import { partyTab } from '../../ui/tabs/party/party.js';
 import { memberSheet } from '../../ui/tabs/party/sheet.js';
 import { skillsCard } from '../../ui/tabs/party/skills.js';
 import { itemSheet } from '../../ui/tabs/bag/item-sheet.js';
 import { questsCard } from '../../ui/tabs/journal/quests.js';
 import { openQuestEditor } from '../../ui/tabs/journal/quest-editor.js';
-import { directorCards } from '../../ui/tabs/story/director.js';
 import { openSceneSheet } from '../../ui/sheets/scene-sheet.js';
 import { characterCard } from '../../ui/card/character-card.js';
 import { mountSuite } from '../../ui/mount.js';
@@ -51,7 +49,7 @@ test('the dossier draws Edit, Refresh and the More items only when their command
   assert.deepEqual(items(all), ['portrait', 'inspect', 'map', 'add-memory', 'party-add', 'merge', 'delete']);
 });
 
-test('+ Add a memory, Mark alive and People + Add are left out without their commands', () => {
+test('+ Add a memory and Mark alive are left out without their commands, and People + Add without its handler', () => {
   installFakeDom();
   const d = dossierFor('temiwa');
   const offers = (ctx) => { const page = dossierPage(d, ctx); page.querySelector('[data-act="menu"]').click(); return has(page, '[data-act="add-memory"]'); };
@@ -60,9 +58,8 @@ test('+ Add a memory, Mark alive and People + Add are left out without their com
   assert.equal(has(deathSection(dossierFor('marro'), ctxOf()), '[data-act="mark-alive"]'), false);
   assert.equal(has(deathSection(dossierFor('marro'), ctxOf({}, ['npc.markAlive'])), '[data-act="mark-alive"]'), true);
   const people = fixture('default').people;
-  assert.equal(peopleTab(people, ctxOf()).textContent.includes('+ Add'), false);
-  assert.equal(peopleTab(people, ctxOf({}, ['npc.add'])).textContent.includes('+ Add'), true);
-  assert.equal(peopleTab(people, { ...ctxOf(), port: createFakePort() }).textContent.includes('+ Add'), true);
+  assert.equal(buildPeoplePage(people, {}).textContent.includes('+ Add'), false);
+  assert.equal(buildPeoplePage(people, { addPerson: () => {} }).textContent.includes('+ Add a person'), true);
 });
 
 test('Party: + Invite, skill Edit and the ⋯ menu need party.invite, rpg.skill.edit and party.bench / export / leave', () => {
@@ -100,14 +97,6 @@ test('Journal: the quest star, Edit and the editor\'s Save and ⋯ follow quest.
   assert.equal(has(sheetOf(['quest.edit']), '.qsheet .save'), true);
   assert.equal(has(sheetOf(['quest.giveup']), '.qsheet .giveup'), true);
   assert.equal(has(sheetOf(['quest.giveup']), '.qsheet .delete'), false);
-});
-
-test('Story: Plan the next arc needs arc.plan; Quiet scene and End this arc stay', () => {
-  installFakeDom();
-  const arc = ctx => directorCards(buildStory({ planShown: true }), ctx).find(card => card.dataset.card === 'arc');
-  assert.equal(has(arc(ctxOf({ command() {} })), '[data-act="arc-plan"]'), false);
-  assert.equal(has(arc(ctxOf({ command() {} }, ['arc.plan'])), '[data-act="arc-plan"]'), true);
-  assert.equal(has(arc(ctxOf({ command() {} })), '[data-act="arc-end"]'), true);
 });
 
 test('the Scene sheet draws Save only with scene.correct', () => {

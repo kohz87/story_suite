@@ -1,9 +1,9 @@
 // The browser's (and a phone's) Back walks the suite's back-stack (soak #12): the dossier first, then the suite, and only then the page.
+import { createFakePort } from '../../../ui/port/fake-port.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { mountSuite } from '../../../ui/mount.js';
-import { createFakePort } from '../../../ui/port/fake-port.js';
 import { createBackStack } from '../../../ui/runtime/back-stack.js';
 import { bindBackHistory } from '../../../ui/runtime/back-history.js';
 
@@ -37,11 +37,11 @@ function boot() {
   const doc = installFakeDom();
   const win = fakeWindow();
   doc.defaultView = win;
-  const suite = mountSuite({ port: createFakePort(), doc, initial: 'people' });
+  const suite = mountSuite({ port: createFakePort(), doc });
   return { doc, win, suite };
 }
 
-test('Back closes the dossier, then the suite, and only then would leave the page (soak #12)', async () => {
+test('Back closes the dossier, then the game screen, then the suite, and only then would leave the page (soak #12)', async () => {
   const { doc, win, suite } = boot();
   await tick();
   assert.equal(win.at, 0, 'nothing is added while the suite is closed');
@@ -56,6 +56,10 @@ test('Back closes the dossier, then the suite, and only then would leave the pag
   assert.equal(doc.body.querySelector('.dossier'), null, 'Back closed the dossier');
   assert.equal(layer(doc), 'open', 'the suite is still open');
   assert.equal(win.at, 1, 'and the entry is back for the next Back');
+  win.userBack();
+  await tick();
+  assert.equal(doc.body.querySelector('.gframe'), null, 'Back closed the game screen');
+  assert.equal(layer(doc), 'open', 'the suite is still open');
   win.userBack();
   await tick();
   assert.equal(layer(doc), 'closed', 'Back closed the suite');

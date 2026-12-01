@@ -209,14 +209,13 @@ test('the While away recap leaves out the owned kinds while off, and is made aga
     } finally { only.close(); }
 });
 
-test('off: the Chronicle tab, the Behind widget, the Reveal setting and the screens\' threads queries are gone; on they are there', async () => {
+test('off: the Chronicle tab, the Reveal setting and the screens\' threads queries are gone; on they are there', async () => {
     const on = await newHost();
     const off = await newHost({ features: { [THREADS_FEATURE]: false } });
     try {
         const has = (host, id) => host.registry.screens().some(screen => screen.id === id);
         assert.deepEqual([has(on, 'story-director/chronicle'), has(off, 'story-director/chronicle')], [true, false]);
-        assert.deepEqual([has(on, 'story-director/director'), has(off, 'story-director/director'), has(off, 'story-director/world'), has(off, 'story-director/quests')], [true, true, true, true]);
-        assert.deepEqual([on.registry.widgets().some(w => w.name === 'story-director.behind'), off.registry.widgets().some(w => w.name === 'story-director.behind')], [true, false]);
+        assert.deepEqual([has(off, 'story-director/world'), has(off, 'story-director/quests')], [true, true]);
         assert.deepEqual([on.sdk.query('director.threads.on'), off.sdk.query('director.threads.on')], [{ on: true }, null]);
         await on.send('Hello.', reply('Dawn.', OPENING));
         assert.ok(on.sdk.query('director.behind').total > 0);

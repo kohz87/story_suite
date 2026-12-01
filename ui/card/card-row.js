@@ -1,4 +1,4 @@
-// Builds the card's top row: ‹ Chat, time · place · weather (opens the Scene sheet) and ⚙.
+// Builds the card's top row: ‹ Chat, time · place · weather (opens the Scene sheet) and the game screen button.
 import { h, svgEl } from '../kit/dom.js';
 
 
@@ -50,6 +50,6 @@ export function cardRow(scene = {}, handlers = {}) {
       part('town', scene.place),
       part('weather', scene.weather),
     ),
-    h('button', { type: 'button', class: 'ibtn', title: 'Settings', 'aria-label': 'Settings', onClick: onSettings }, '⚙'),
+    h('button', { type: 'button', class: 'ibtn', title: 'Game screen', 'aria-label': 'Game screen', onClick: onSettings }, '⚙'),
   );
 }

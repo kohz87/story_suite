@@ -3,10 +3,9 @@
 import { h } from '../kit/dom.js';
 import { glyph } from '../kit/glyphs.js';
 
-const TAB_ORDER = ['party', 'bag', 'people', 'world', 'journal', 'story', 'scene', 'fight'];
+const TAB_ORDER = ['party', 'bag', 'world', 'journal', 'scene', 'fight'];
 const LABELS = {
-  party: 'Party', bag: 'Bag', people: 'People',
-  world: 'World', journal: 'Journal', story: 'Story', scene: 'Activity', fight: 'Fight',
+  party: 'Party', bag: 'Bag', world: 'World', journal: 'Journal', scene: 'Activity', fight: 'Fight',
 };
 const TITLE_MAX = 16;
 
@@ -47,7 +46,7 @@ export function createTabHost(options = {}) {
     { class: 'su-mini', role: 'toolbar', 'aria-label': 'Shortcuts' },
     h('button', { type: 'button', class: 'su-mini-btn', 'data-act': 'chat', onClick: () => onChat?.() }, '‹ Chat'),
     h('button', {
-      type: 'button', class: 'su-mini-btn', 'data-act': 'settings', 'aria-label': 'Settings', onClick: () => onSettings?.(),
+      type: 'button', class: 'su-mini-btn', 'data-act': 'settings', 'aria-label': 'Game screen', onClick: () => onSettings?.(),
     }, '⚙'),
   );
   const el = h('div', { class: 'su-host' }, mini, scroll, bar);

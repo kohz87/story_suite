@@ -1,11 +1,11 @@
 // The suite's one focus model (soak #1 and #3): the suite view takes the focus on open and the page behind is inert; the dossier is modal, keeps
 // Tab inside it and gives the focus back to the card that opened it.
+import { createFakePort } from '../../../ui/port/fake-port.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { createSuiteView } from '../../../ui/shell/suite-view.js';
 import { mountSuite } from '../../../ui/mount.js';
-import { createFakePort } from '../../../ui/port/fake-port.js';
 
 const el = (doc, tag, attrs = {}) => {
   const node = doc.createElement(tag);
@@ -61,7 +61,7 @@ test('closing the suite leaves the focus alone when it is outside the suite, and
 
 test('the dossier is modal: it takes the focus, keeps Tab inside, and Escape gives the focus back to the person card (soak #3)', () => {
   const doc = installFakeDom();
-  const suite = mountSuite({ port: createFakePort(), doc, initial: 'people' });
+  const suite = mountSuite({ port: createFakePort(), doc });
   suite.open('people');
   const card = doc.body.querySelector('[data-person-id="torka"]');
   card.focus();
@@ -94,7 +94,7 @@ test('a dossier opened from People, closed back to the redrawn People: the focus
   link.focus();
   link.click();
   doc.body.querySelector('.dossier [data-act="close"]').click();
-  assert.equal(suite.tabHost.current(), 'people');
+  assert.equal(doc.body.querySelector('.gframe').dataset.page, 'people');
   const now = doc.activeElement;
   assert.ok(now && doc.body.contains(now), 'not left on a removed node');
   assert.ok(now.closest('.su-root'), 'inside the suite');

@@ -5,9 +5,9 @@ import { ARC_TAIL_BUDGET, FEATURE, arcQuery, arcTail, initialArc, validateArc } 
 import { ARC_NEEDS_STORY_BLOCK } from '../controller.js';
 import { DEFAULTS, SCHEMA } from '../settings.js';
 import { ARC_PLANNER_BLOCK } from '../plan/prompt-block.js';
-import { ARC_WIDGET, arcWidget } from '../widget.js';
 import { createLoreDigestPart, WORLD_EVENTS_FEATURE } from '../lore-digest/part.js';
 import { judgeAfterReceive, judgeBeforeGenerate, rollHook } from '../judge/world-hooks.js';
+import { arcsQuery } from '../domain-parts/list-query.js';
 
 const lore = createLoreDigestPart();
 
@@ -38,11 +38,11 @@ export const part = {
     commands,
     // The planner prompt is a prompt block (Settings: Prompts and card).
     promptBlocks: [ARC_PLANNER_BLOCK],
-    queries: { 'director.arc': Object.assign(state => arcQuery(state), { feature: FEATURE }), ...lore.queries },
+    queries: { 'director.arc': Object.assign(state => arcQuery(state), { feature: FEATURE }), 'director.arcs': Object.assign(state => arcsQuery(state), { feature: FEATURE }), ...lore.queries },
     kinds: {},
     context: { static: () => '', tail, budget: ARC_TAIL_BUDGET },
     hooks: { ...lore.hooks, beforeGenerate, afterReceive },
     settings: { defaults: { ...DEFAULTS }, schema: { ...SCHEMA }, reads: { worldTempo: 'chronicle.tempo', worldJudge: 'chronicle.judge' } },
-    widgets: { [ARC_WIDGET]: arcWidget },
+    widgets: {},
     tabs: [],
 };

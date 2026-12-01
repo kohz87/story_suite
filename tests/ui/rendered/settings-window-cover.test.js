@@ -48,7 +48,8 @@ for (const [width, height] of [[390, 800], [1143, 800], [1280, 900], [1920, 1080
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
       try {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=now`);
-        await page.click('button.ibtn >> visible=true');
+        await page.locator('button.ibtn >> visible=true').scrollIntoViewIfNeeded();
+        await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
         await page.waitForSelector('.shd .ttl small');
         const box = await page.evaluate(() => {
           // The harness frame offsets the fixed layer, so the box is measured from the layer (the window in SillyTavern).

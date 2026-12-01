@@ -3285,7 +3285,6 @@ packages/story-director/src/v2/arc/plan/shared.js
 packages/story-director/src/v2/arc/settings-parts/read.js
 packages/story-director/src/v2/arc/settings-parts/schema.js
 packages/story-director/src/v2/arc/settings.js
-packages/story-director/src/v2/arc/widget.js
 packages/story-director/src/v2/atlas/canonical-parts/candidates.js
 packages/story-director/src/v2/atlas/canonical-parts/resolve.js
 packages/story-director/src/v2/atlas/canonical.js

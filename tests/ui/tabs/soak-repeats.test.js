@@ -6,8 +6,6 @@ import { installFakeDom } from '../helpers/dom.js';
 import { buildJournal } from '../../../ui/fixtures/journal.js';
 import { dayPanel } from '../../../ui/tabs/journal/day.js';
 import { selectStory } from '../../../ui/select/story.js';
-import { agendasCard } from '../../../ui/tabs/story/agendas.js';
-import { factionsCard } from '../../../ui/tabs/world/factions.js';
 
 test('a day\'s News row reads the story\'s own words, not "Heard of World: …"', () => {
   installFakeDom();
@@ -23,29 +21,9 @@ test('a day\'s News row reads the story\'s own words, not "Heard of World: …"'
 test('a pulse row says its kind once: the line after the kind, its strength after a dot', () => {
   const read = name => (name === 'pulse.view' ? {
     mode: 'lively', quiet: false, card: true,
-    now: { at: 9, die: '14', skipped: false, label: 'Mundane interruption', text: 'mundane interruption (noticed): the narrator invents it', effect: '' },
-    recent: [{ at: 8, die: '9', skipped: false, label: 'Rumour', text: 'A carter talks.', effect: '' }],
+    recent: [{ at: 9, die: '14', skipped: false, label: 'Mundane interruption', text: 'mundane interruption (noticed): the narrator invents it', effect: '' }, { at: 8, die: '9', skipped: false, label: 'Rumour', text: 'A carter talks.', effect: '' }],
   } : null);
   const { pulse } = selectStory(read, { planShown: true });
-  assert.equal(pulse.latest.kind, 'Mundane interruption');
-  assert.equal(pulse.latest.cause, 'the narrator invents it · noticed');
-  assert.equal(pulse.recent[0].text, 'A carter talks.', 'a line that does not repeat the kind is as it was');
-});
-
-test('an agenda named for its owner shows the name once', () => {
-  installFakeDom();
-  const agenda = { title: 'Hedda Strand', who: 'Hedda Strand', whoId: null, text: 'is selling the farm', step: 1, of: 2, since: 'Oct 1', place: 'Bluewatch', next: 'sign', why: '', toldThisReply: false };
-  const card = agendasCard({ count: 1, items: [agenda] }, true, {});
-  const row = card.querySelector('.it2');
-  assert.equal(row.textContent.split('Hedda Strand').length - 1, 1);
-});
-
-test('a faction\'s "Seen in: X" is dropped while the event chip names X', () => {
-  installFakeDom();
-  const act = { placeName: () => null, gotoPlace() {}, setView() {}, openPerson() {}, edit() {} };
-  const faction = summary => ({ id: 'conf', name: 'Confederacy', stance: 'neutral', summary, members: [], areaPlaceIds: [] });
-  const news = [{ factionId: 'conf', title: 'Bridge tolls doubled' }];
-  const same = factionsCard([faction('Seen in: Bridge tolls doubled')], news, act).textContent;
-  assert.equal(same.split('Bridge tolls doubled').length - 1, 1);
-  assert.match(factionsCard([faction('Seen in: Something else')], news, act).textContent, /Seen in: Something else/);
+  assert.deepEqual([pulse.recent[0].kind, pulse.recent[0].text], ['Mundane interruption', 'the narrator invents it · noticed']);
+  assert.equal(pulse.recent[1].text, 'A carter talks.', 'a line that does not repeat the kind is as it was');
 });

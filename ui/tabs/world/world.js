@@ -1,16 +1,14 @@
-// Composes the World tab: a Map / News / Factions switch over one body, the place sheet, and links between the views.
+// Composes the World tab: a Map / Places / News switch over one body, the place sheet, and links between the views.
 import { h } from '../../kit/dom.js';
 import { segmented } from '../../kit/controls.js';
 import { mapCard, markSelected } from './map.js';
 import { placeSheet } from './place-sheet.js';
 import { newsCard } from './news.js';
-import { factionsCard } from './factions.js';
 import { conditionsCard } from './conditions.js';
 import { placesCard } from './places-list.js';
 import { groupPlaces } from './map-groups.js';
 
-const VIEW_LABELS = Object.freeze({ map: 'Map', places: 'Places', news: 'News', factions: 'Factions' });
-const DIRECTOR_NOTE = 'News that has not reached you yet lives in Story › Director, behind the plan switch.';
+const VIEW_LABELS = Object.freeze({ map: 'Map', places: 'Places', news: 'News' });
 // The view the reader chose stays chosen when the tab is built again (an Edit saved, a reply came in); a view that is gone falls back to the first.
 const chosen = new WeakMap();   // keyed by the port, so each suite keeps its own
 const keyOf = ctx => (ctx.port && typeof ctx.port === 'object' ? ctx.port : null);
@@ -22,9 +20,9 @@ export function worldTab(world = {}, ctx = {}) {
     places: list(world.places), routes: list(world.routes), trip: world.trip ?? null,
     terrain: world.terrain ?? null,
     unmapped: list(world.unmapped),
-    news: list(world.news).map(n => ({ ...n, heard: list(n.heard) })), factions: list(world.factions),
+    news: list(world.news).map(n => ({ ...n, heard: list(n.heard) })),
   };
-  const available = [data.places.length && 'map', data.unmapped.length && 'places', data.news.length && 'news', data.factions.length && 'factions'].filter(Boolean);
+  const available = [data.places.length && 'map', data.unmapped.length && 'places', data.news.length && 'news'].filter(Boolean);
   const state = { view: [ctx.view, chosen.get(keyOf(ctx) ?? chosen)].find(v => available.includes(v)) ?? available[0], selected: null, center: null, filter: 'all' };
   const body = h('div', { class: 'wbody' });
   const root = h('div', { class: 'world-tab', dataset: { tab: 'world' } });
@@ -43,13 +41,11 @@ export function worldTab(world = {}, ctx = {}) {
   }
   const act = {
     placeName: id => names(data.places, id),
-    factionName: id => names(data.factions, id),
     // The sheet shows what is there now: the item's own fields (a news item's place by name).
     edit(target) {
-      const item = { news: data.news, faction: data.factions, place: data.places }[target?.kind]?.find(x => x.id === target.id);
+      const item = { news: data.news, place: data.places }[target?.kind]?.find(x => x.id === target.id);
       const current = target?.kind === 'news' ? { name: item?.title, summary: item?.summary, state: item?.state, place: item?.placeId ? names(data.places, item.placeId) : '' }
-        : target?.kind === 'faction' ? { name: item?.name, summary: item?.summary, area: item?.areaText ?? '', stance: item?.stanceText ?? '' }
-          : { name: item?.name, kind: item?.kind, region: item?.region };
+        : { name: item?.name, kind: item?.kind, region: item?.region };
       return ctx.edit?.({ ...target, current, ...(target?.kind === 'news' && item?.kind === 'event' ? { thread: true } : {}) });
     },
     openPerson: personId => ctx.go?.('people', { personId }),
@@ -76,10 +72,9 @@ export function worldTab(world = {}, ctx = {}) {
       map: () => mapCard(data, state, act, ctx),
       places: () => placesCard(data.unmapped),
       news: () => newsCard(data.news, state, act),
-      factions: () => factionsCard(data.factions, data.news, act),
     };
     const card = state.view ? cards[state.view]() : h('p', { class: 'fine' }, 'Nothing is known about the world yet.');
-    body.replaceChildren(...[card, conditionsCard(world.conditions), state.view === 'news' ? h('p', { class: 'fine' }, DIRECTOR_NOTE) : null].filter(Boolean));
+    body.replaceChildren(...[card, conditionsCard(world.conditions)].filter(Boolean));
     root.dataset.view = state.view ?? 'none';
     for (const b of root.querySelectorAll('.wseg button')) b.setAttribute('aria-pressed', String(b.dataset.value === state.view));
   }

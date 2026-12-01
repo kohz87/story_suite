@@ -71,7 +71,7 @@ test('a second open while one is up opens nothing more, and never the old dialog
   assert.equal(p.doc.querySelectorAll('.sh-ov[data-sheet="new-character"]').length, 1);
 });
 
-// People › a person › Add to party › Edit first, on a story that has You (made with the new wizard) and two people.
+// Game screen › People › a person › Add to party › Edit first, on a story that has You (made with the new wizard) and two people.
 async function withPeople(t) {
   const p = await wizardPage(t);
   await partyTab(p);
@@ -88,9 +88,9 @@ async function withPeople(t) {
   assert.equal((await host.sdk.command('people.write', { v: 1, source: { sid: s.sid, swipeKey: s.swipeKey }, view })).ok, true);
   host.events.emit('head', { index: host.store.headIndex(), reason: 'people' });
   await settleLong();
-  p.doc.querySelector('.su-strip .su-tab[data-tab="people"]').click();
+  p.doc.querySelector('[data-card="character"] [aria-label="Game screen"]').click();
   await settleLong();
-  p.doc.querySelectorAll('.su-panel .pc').find(el => el.textContent.includes('Mara')).click();
+  p.doc.querySelectorAll('.gframe .pc').find(el => el.textContent.includes('Mara')).click();
   await settleLong();
   p.doc.querySelector('.dossier [data-act="menu"]').click();
   p.doc.querySelector('.dossier [data-act="party-add"]').click();

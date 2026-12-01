@@ -61,7 +61,11 @@ export async function createSession({ browser, url, size, theme, character = nul
   }
 
   async function openSettings() {
-    await page.locator('.su-root button[aria-label="Settings"]:visible').first().click(CLICK);
+    // (the card's top-right button opens the game screen; Settings is its sidebar item, or its phone home row)
+    // (closing Settings leaves the game screen open; on a phone its Back button returns to the home list)
+    if (!(await page.locator('.gframe').count())) await page.locator('.su-root button[aria-label="Game screen"]:visible').first().click(CLICK);
+    else if (await page.locator('.gframe .gback').isVisible()) await page.locator('.gframe .gback').click(CLICK);
+    await page.locator('.gframe [data-page="settings"]:visible').first().click(CLICK);
     await page.waitForSelector(OPEN, { timeout: 15000 });
   }
 

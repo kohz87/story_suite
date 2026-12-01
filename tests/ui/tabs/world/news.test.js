@@ -60,7 +60,7 @@ test('the chosen filter survives a rebuild through state', () => {
   assert.equal(card.querySelector('[data-nf="rumour"]').getAttribute('aria-pressed'), 'true');
 });
 
-test('each event shows its summary, heard line, place link and faction link', () => {
+test('each event shows its summary, heard line and place link, and no faction link', () => {
   installFakeDom();
   const { card } = setup();
   const raids = card.querySelectorAll('.ev')[1];
@@ -68,27 +68,23 @@ test('each event shows its summary, heard line, place link and faction link', ()
   assert.equal(raids.querySelector('p').textContent.startsWith('A caravan burned'), true);
   const meta = raids.querySelector('.meta2').textContent;
   assert.match(meta, /📍 Wolfmere Outpost/);
-  assert.match(meta, /⚑ Bluewatch Guild/);
+  assert.doesNotMatch(meta, /⚑/);
   assert.match(meta, /last news: heard in Bluewatch, this morning · from Oyla, at the guild desk/);
   assert.match(meta, /first heard Goldwane 12/);
-  const harvest = card.querySelectorAll('.ev')[3];
-  assert.equal(harvest.textContent.includes('⚑'), false);
   const keeper = card.querySelectorAll('.ev')[5];
   assert.equal(keeper.textContent.includes('📍'), false);
   assert.match(keeper.textContent, /you were there/);
 });
 
-test('place, faction and Edit links call back and keep the page from navigating', () => {
+test('place and Edit links call back and keep the page from navigating', () => {
   installFakeDom();
   const { card, log } = setup();
   const ev = card.querySelectorAll('.ev')[0];
   const place = ev.querySelector('[data-goto="auvoth"]');
   const e = place.dispatch('click');
   assert.equal(e.defaultPrevented, true);
-  ev.querySelector('[data-wf="factions"]').click();
   ev.querySelector('.ed').click();
   assert.deepEqual(log.goto, ['auvoth']);
-  assert.deepEqual(log.views, ['factions']);
   assert.deepEqual(log.edits, [{ kind: 'news', id: 'bandit-tolls' }]);
   assert.equal(ev.querySelector('.ed').getAttribute('aria-label'), 'Edit Bandit tolls on the Auvoth road');
 });

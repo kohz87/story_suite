@@ -44,7 +44,7 @@ async function openAt(section) {
   const page = await ctx.browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
   await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=dark&width=1280&tab=now`);
-  await page.click('button.ibtn >> visible=true');
+  await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
   await page.waitForSelector('.sov:not([hidden]) .gnav .scats');
   await page.click(`.sov:not([hidden]) .gnav [data-category="${section}"]`);
   await page.waitForSelector('.sov:not([hidden]) .spage h2');

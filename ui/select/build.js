@@ -10,6 +10,8 @@ import { selectPeople } from './people.js';
 import { selectWorld } from './world.js';
 import { selectJournal } from './journal.js';
 import { selectStory } from './story.js';
+import { selectGame } from './game.js';
+import { checkValuesOf } from './game-check-values.js';
 import { listProfiles } from '../../core/model-call.js';
 import { awayShown } from './party-away.js';
 import { selectSettings } from './settings.js';
@@ -50,6 +52,8 @@ const callsOf = ctx => { const modules = ctx()?.extensionSettings?.storySuite?.m
 const envOf = sdk => { try { return JSON.stringify([(sdk?.features?.() ?? []).map(f => [f?.id, f?.on === true]), sdk?.settings?.() ?? null, sdk?.settings?.('story-block') ?? null, sdk?.settings?.('npc-state-delta') ?? null]); } catch { return ''; } };
 // The cache of the reply cards, emptied when what they were read with changes (so the keys stay short).
 const cacheFor = (cache, env) => { if (cache.env !== env) { cache.map.clear(); cache.env = env; } return cache.map; };
+
+const planShownOf = ctx => ctx()?.chatMetadata?.[PREFS_KEY]?.plan === true;
 
 // The arc planner's waiting plan and state (the page's controller; none without a page).
 const arcStatus = () => { try { return arcController().status(); } catch { return null; } };
@@ -133,8 +137,14 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
       return selectWorld({ atlasView: read('atlas.view', {}), selected: read('atlas.selected', {}), worldView: read('director.world', {}), tiers: null, worldEvents, conditionsHere: worldEvents ? read('chronicle.conditionsHere', {}) : null, regionNames: read('chronicle.regionNames', {}) });
     },
     journal: read => selectJournal(read, { focusId: pickOf(ctx) }),
-    // The plan opens from this chat's own pref (the Story tab's Show the plan writes it); the Threads switch decides whether its beats, clocks, agendas and secrets exist at all.
-    story: read => selectStory(read, { arcStatus: arcStatus(), planShown: ctx()?.chatMetadata?.[PREFS_KEY]?.plan === true, threadsOn: sdk?.features?.()?.find?.(f => f?.id === 'story-director.threads')?.on !== false, directorOn: directorOn(sdk) }),
+    // The Trackers sheet and the World pulse read it; the plan opens from this chat's own pref (the game screen's Story page writes it).
+    story: read => selectStory(read, { planShown: planShownOf(ctx), directorOn: directorOn(sdk) }),
+    // The game screen: its heading, the phone home, People, Calendar, Story and Pulse and checks.
+    game: read => { const s = scene(read); return selectGame(read, {
+      card: selectCard(s.answers, s.opts), packs: ask(sdk, 'packs.list'), problems: tools?.problems?.()?.length ?? 0,
+      planShown: planShownOf(ctx), directorOn: directorOn(sdk), arcStatus: arcStatus(), answers: directorAnswers(sdk, ctx),
+      checkValues: checkValuesOf(id => sdk?.settings?.(id))?.values ?? null,
+    }); },
     // The open interaction: `interaction.view`, null when none is open. A fight is shown on the Fight tab, not here.
     scene: read => openScene(read('interaction.view', {})),
     // The open fight: the same answer, drawn by the fight renderer on the activity host (the kind's own view is the FIGHT_SHAPE), or the waiting fight's offer; null when neither.

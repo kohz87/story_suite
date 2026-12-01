@@ -17,6 +17,8 @@ What changed in each release, in short. The full record of every change is in [t
 - A reply no longer waits for off-screen cast moves: they are worked out after a reply and show from a later one, once ready. The check rolled before your reply no longer waits in line behind them or other background work.
 - Settings are grouped by what they change, with one search over all of them. Diagnostics (what needs you, this reply, tools) and Packs (version, size, update status, Custom data) have their own pages.
 - The preset called Full is now called Everything.
+- The card’s top-right button opens a new full game screen with People, Calendar (with Set date and time), Story (planned arc and steering), and Pulse and checks.
+- The People and Story tabs and the World tab’s Factions view are gone: People and Story are pages of the game screen. The map stays on the World tab.
 - Arsveil-Type0 0.1.4: before CY 611 Bluewatch now has its usual Thinning each autumn, which thins the wild, so it no longer builds up unchecked on the way to the start. Import the pack again.
 - Story time: a line such as “! time +453d 6:15 am” now moves the full stretch, then sets that time on the day it lands. Before, the stretch was lost.
 - Arsveil-Type0 0.1.3: Bluewatch can no longer fall before the Thinning opens. A long time skip from the prologue could ruin it early and move its people (Clover) away before the start.

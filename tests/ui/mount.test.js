@@ -36,11 +36,11 @@ test('open(tab) switches tab and shows the pending card for an unfed tab', () =>
   suite.open('world');
   assert.equal(suite.tabHost.current(), 'world');
   assert.ok(doc.body.querySelector('[data-pending="world"]'));
-  suite.open('people');
-  assert.ok(doc.body.querySelector('[data-pending="people"]'));
+  suite.open('journal');
+  assert.ok(doc.body.querySelector('[data-pending="journal"]'));
   assert.equal(doc.body.querySelector('[data-pending="world"]'), null);
   suite.open('now');   // (the retired Now tab: asks for the first tab, Party)
-  assert.equal(doc.body.querySelector('[data-pending="people"]'), null);
+  assert.equal(doc.body.querySelector('[data-pending="journal"]'), null);
   assert.equal(suite.tabHost.current(), 'party');
   suite.destroy();
 });
@@ -170,7 +170,7 @@ test('open(tab) closes a person\'s page left open over the tabs and reads the fl
   const port = { ...base, view: (tab, args) => (tab === 'fight' ? fight : base.view(tab, args)) };
   const suite = mountSuite({ port, doc });
   suite.open('people');
-  const card = doc.body.querySelector('.su-panel .pc');
+  const card = doc.body.querySelector('.gframe .pc');
   assert.ok(card, 'a person card');
   card.click();
   assert.ok(doc.body.querySelector('.dossier'), 'the person page is open');

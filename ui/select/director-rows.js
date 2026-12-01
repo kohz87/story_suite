@@ -10,7 +10,7 @@ export const DIRECTOR_ROWS = Object.freeze([
   row(G.checks, 'defaultDc', D, 'checks.defaultDc', 'Difficulty when none is written'),
   row(G.checks, 'socialScale', N, 'socialScale', 'Feelings in social checks: strength', { unit: '%', tags: ['merged:D6'] }),
   row(G.checks, 'socialCap', N, 'socialCap', 'Feelings in social checks: most a check moves'),
-  row(G.spoilers, 'hideBehind', D, 'screens.hideBehind', 'Plan spoilers hidden by default', { hint: 'Agendas, planned beats, clocks and secrets stay hidden on Story › Director until you show them', tags: ['merged:D12'] }),
+  row(G.spoilers, 'hideBehind', D, 'screens.hideBehind', 'Plan spoilers hidden by default', { hint: 'Agendas, planned beats, clocks and secrets stay hidden on the game screen’s Story page until you show them', tags: ['merged:D12'] }),
   row(G.pulse, 'pulse', D, 'pulse.mode', 'Pulse', { labels: { off: 'Off', quiet: 'Quiet', lively: 'Lively' } }),
   row(G.pulse, 'pulseInvents', D, 'pulse.invents', 'The pulse may invent events', { hint: 'The narrator invents them inside the reply; no extra call', tags: ['cost:tokens'] }),
   row(G.pulse, 'showUnderReply', D, 'pulse.showUnderReply', 'Show the roll under replies'),

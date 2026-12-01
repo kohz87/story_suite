@@ -29,6 +29,8 @@ const ALLOWED_FILLS = Object.freeze([
   ['dossier-map.css', '.rring .prof', 'the Profile label on the Map tab\'s portrait photo: a solid pill for legibility over a picture'],
   ['reply-card.css', '.rframe .cc-glass', 'the closed card\'s white frost over the (already blurred) portrait art: the same in a dark and a light theme, in the chat, outside the suite root'],
   ['reply-card.css', '.rframe .ctabs .tp', 'the open tab\'s light panel under that card: the same in both themes, in the chat, outside the suite root'],
+  ['game-pages.css', '.gframe .pc-star', 'the followed star on a People card\'s portrait: a solid pill for legibility over a picture'],
+  ['game-pages.css', '.gframe .pc-cap', 'the shade under a People card\'s name, over the portrait'],
 ]);
 
 function rules() {

@@ -41,7 +41,7 @@ export const part = {
                 help: 'Off: nothing. Quiet: small background touches only. Lively: rumours, meetings, arrivals and schedule shifts too.',
             },
             invents: { type: 'bool', label: 'Pulse invents events (model)', help: 'On: the note asks the narrator to invent one small event from the people and threads in play. Off: fixed lines.', feature: FEATURE },
-            showUnderReply: { type: 'bool', label: 'Show the roll under replies', help: 'Off: only the Director tab shows it (spoilers).', feature: FEATURE },
+            showUnderReply: { type: 'bool', label: 'Show the roll under replies', help: 'Off: only the game screen shows it (spoilers).', feature: FEATURE },
         },
     },
 };

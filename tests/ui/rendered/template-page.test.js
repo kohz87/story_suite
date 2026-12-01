@@ -40,7 +40,7 @@ test.after(async () => {
 });
 
 async function openAddons(page, width) {
-  await page.click('button.ibtn >> visible=true');
+  await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
   await page.waitForSelector('.shd .ttl small');
   if (width < 600) await page.click('.ghome [data-top="settings"]');
   await page.click('[data-category="addons"] >> visible=true');

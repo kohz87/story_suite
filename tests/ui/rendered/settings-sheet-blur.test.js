@@ -50,7 +50,7 @@ for (const [width, height] of [[390, 800], [1280, 900]]) {
         await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
         try {
           await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=now`);
-          await page.click('button.ibtn >> visible=true');
+          await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
           await page.waitForSelector('.shd .ttl small');
           if (noBlur) await page.evaluate(() => { document.body.classList.add('no-blur'); const s = document.createElement('style'); s.textContent = 'body.no-blur * { backdrop-filter: unset !important; -webkit-backdrop-filter: unset !important; }'; document.head.append(s); });
           await page.waitForTimeout(300);
@@ -97,7 +97,7 @@ test('the Setup sheet has its own solid colour with Panel background Off or On (
     await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
     try {
       await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=390&tab=now`);
-      await page.click('button.ibtn >> visible=true');
+      await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
       await page.waitForSelector('.shd .ttl small');
       for (const value of ['off', 'on']) {
         const bg = await page.evaluate(v => { document.querySelector('.su-root').setAttribute('data-panelbg', v); const style = getComputedStyle(document.querySelector('.sov>.glass')); return { image: style.backgroundImage, color: style.backgroundColor }; }, value);

@@ -63,7 +63,7 @@ for (const [width, height] of [[390, 844], [1280, 900]]) {
       const phone = width < 600;
       try {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=now`);
-        await page.click('button.ibtn >> visible=true');
+        await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
         await page.waitForSelector('.shd .ttl small');
         if (phone) {
           assert.equal(await page.locator('.ghome .phrow >> visible=true').count(), 3, 'the phone opens on Settings, Diagnostics and Packs');

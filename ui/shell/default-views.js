@@ -5,9 +5,9 @@ import { openSceneSheet } from '../sheets/scene-sheet.js';
 import { createTabViews } from './tab-views.js';
 import { dossierPage } from '../tabs/people/dossier/dossier.js';
 
-const TITLES = {
-  party: 'Party', bag: 'Bag', people: 'People', world: 'World', journal: 'Journal', story: 'Story', scene: 'Activity', fight: 'Fight',
-};
+const TITLES = { party: 'Party', bag: 'Bag', world: 'World', journal: 'Journal', scene: 'Activity', fight: 'Fight' };
+// The pages that are the game screen's own, not tabs.
+const GAME_PAGES = new Set(['people', 'story', 'calendar', 'pulse']);
 
 /** Builds the honest placeholder card for a tab that is not built yet. */
 export function pendingCard(tab) {
@@ -17,7 +17,7 @@ export function pendingCard(tab) {
 }
 
 /** Returns the default `{ card, tab, closePage }` renderers wired to a port, back-stack and prefs. */
-export function defaultViews({ port, tabHost = () => null, prefs = null, backStack = null, doc, onChat = null, onSettings = null, width = null, refresh = null }) {
+export function defaultViews({ port, tabHost = () => null, prefs = null, backStack = null, doc, onChat = null, onGame = null, game = null, width = null, refresh = null }) {
   let dossier = null;
   let openId = null;
   let journalStart = null;
@@ -36,7 +36,7 @@ export function defaultViews({ port, tabHost = () => null, prefs = null, backSta
         const had = !doc?.activeElement || doc.activeElement === doc.body || el.contains(doc.activeElement);
         el.remove();
         if (dossier === el) dossier = null;
-        if (from !== 'people') tabHost()?.select(from);
+        tabHost()?.select(from);
         if (had) giveBack(host, opener, openId ?? personId);
       },
     });
@@ -55,7 +55,10 @@ export function defaultViews({ port, tabHost = () => null, prefs = null, backSta
     const opening = tab === 'people' && args?.personId;
     if (!opening) dossier?.close();
     if (tab === 'chat') { onChat?.(); return; }
+    // (a dossier's ‹ See on map or Day › leaves the game screen for that tab; People and Story are the game screen's pages)
+    if (tab && !GAME_PAGES.has(tab)) game?.close();
     if (opening) openDossier(args.personId);
+    else if (GAME_PAGES.has(tab)) { onGame?.(tab); return; }
     // (a dossier's Day ›: the Journal opens its calendar on that day, once)
     if (tab === 'journal' && args?.day) journalStart = { day: String(args.day) };
     if (tab) tabHost()?.select(tab);
@@ -77,7 +80,7 @@ export function defaultViews({ port, tabHost = () => null, prefs = null, backSta
       const known = port.view('dossier') ?? {};
       return (Array.isArray(keys) ? keys : [keys]).find(item => typeof item === 'string' && item && Object.hasOwn(known, item)) ?? null;
     },
-    // Opens the first of `keys` that has a dossier, over the People tab; false when none has one.
+    // Opens the first of `keys` that has a dossier, over what is on screen; false when none has one.
     openPerson(keys) {
       const key = this.personKey(keys);
       if (!key) return false;
@@ -87,7 +90,7 @@ export function defaultViews({ port, tabHost = () => null, prefs = null, backSta
     card: vm => (vm ? characterCard(vm, {
       onBack: () => onChat?.(),
       onScene: () => openSceneSheet({ port, doc, backStack, refresh }, vm.scene, (port.view('now')?.here ?? []).map(p => p.name)),
-      onSettings: () => (onSettings ? onSettings() : port.command('suite.settings', {})),
+      onSettings: () => (onGame ? onGame() : port.command('suite.settings', {})),
       onPace: () => go('bag'),
     }) : null),
     tab: (tab, vm) => built(tab, vm) ?? pendingCard(tab),

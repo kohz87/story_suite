@@ -25,7 +25,7 @@ const field = spec => Object.freeze({ ...spec, feature: FEATURE });
 export const SCHEMA = Object.freeze({
     trigger: field({ type: 'choice', label: 'Arc planning: When to plan', options: [{ value: 'manual', label: 'When I press Plan arc' }, { value: 'auto', label: 'By itself (no arc, arc played out, stalled, running low)' }] }),
     // Off by default: a plan waits for the reader's review. On, it is accepted through the same strict reading and commands.
-    autoAccept: field({ type: 'bool', label: 'Arc planning: Accept planned arcs automatically', help: 'A planned arc (yours or one planned by itself) is accepted without review; the Director tab notes that an arc began.' }),
+    autoAccept: field({ type: 'bool', label: 'Arc planning: Accept planned arcs automatically', help: 'A planned arc (yours or one planned by itself) is accepted without review; a short notice says that an arc began.' }),
     genre: field({ type: 'text', label: 'Arc planning: Genre and tone', max: 200 }),
     note: field({ type: 'text', label: 'Arc planning: Director\'s note (used for one arc)', multiline: true, max: 1000 }),
     keepNote: field({ type: 'bool', label: 'Arc planning: Keep the note for every plan' }),

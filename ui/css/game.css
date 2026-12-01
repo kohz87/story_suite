@@ -1,0 +1,94 @@
+/* The game screen (admin.html): a top bar over a left sidebar on desktop, a home list on the phone, and one scrolling body that hides its scrollbar.
+   It covers the suite window; the dossier, Settings and sheets open over it. Layout follows the suite's container, never the viewport. */
+.gframe {
+  --g-panel: #16171d; --g-side: #13141a; --g-line: #2a2b33; --g-box: #1e2028; --g-boxline: #2c2e38; --g-rule: #26283a; --g-field: #16171d; --g-fieldline: #3a3c48;
+  --g-btn: #22242e; --g-on: #2c2e3c; --g-ink: #ecebf3; --g-text: #d8d8e2; --g-soft: #a3a6bb; --g-muted: #8f92ad; --g-faint: #7d8098; --g-out: #4a4c5c;
+  --g-accent: #8f7bff; --g-on-accent: #0f1014; --g-head: #c8b6ff; --g-good: #7df0b8; --g-cost: #ffc266; --g-bad: #ff8a80; --g-great: #9cc0ff;
+  position: absolute; inset: 0; z-index: 18; display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  background: var(--g-panel); color: var(--g-ink); border-radius: inherit; overflow: hidden; font: 700 14px/1.5 var(--su-font, Nunito, system-ui, sans-serif); text-align: left;
+}
+.su-root[data-scheme="light"] .gframe {
+  --g-panel: #f6f6fa; --g-side: #ecedf3; --g-line: #dcdde6; --g-box: #ffffff; --g-boxline: #dcdde6; --g-rule: #e8e9f0; --g-field: #ffffff; --g-fieldline: #c6c8d6;
+  --g-btn: #f0f0f6; --g-on: #e4e0fb; --g-ink: #1d2030; --g-text: #2b2f43; --g-soft: #454961; --g-muted: #565a72; --g-faint: #5e6278; --g-out: #a9acbd;
+  --g-accent: #6c4df0; --g-on-accent: #ffffff; --g-head: #5436c9; --g-good: #0b6e45; --g-cost: #7a4a00; --g-bad: #b3261e; --g-great: #1d5fb8;
+}
+.gframe * { box-sizing: border-box; min-width: 0; scrollbar-width: none; }
+.gframe *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.gframe [hidden] { display: none !important; }
+.gframe h3, .gframe p, .gframe ol { margin: 0; }
+.gframe button { font-family: inherit; cursor: pointer; }
+.gframe button:disabled { cursor: default; opacity: 0.6; }
+
+.gframe .gtop { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--g-line); }
+.gframe .gface { flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--g-box) center 18% / cover; display: grid; place-items: center; font-weight: 800; color: var(--g-muted); }
+.gframe .gnames { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gframe .gtitle { font-size: 14.5px; font-weight: 800; }
+.gframe .gtitle-narrow { display: none; }
+.gframe .gsub { margin-left: 5px; color: var(--g-muted); font-size: 12.5px; }
+.gframe .gback, .gframe .gx { flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--g-fieldline); background: none; color: var(--g-text); font-size: 14px; display: grid; place-items: center; }
+.gframe .gback { display: none; font-size: 20px; }
+
+.gframe .gside { background: var(--g-side); border-right: 1px solid var(--g-line); padding: 12px 8px; overflow-y: auto; }
+.gframe .gnav { display: grid; align-content: start; gap: 2px; }
+.gframe .gnav-group { display: grid; gap: 2px; }
+.gframe .gnav-group small { display: block; font-size: 12px; font-weight: 800; color: var(--g-faint); margin: 10px 10px 2px; letter-spacing: 0.04em; }
+.gframe .gnav-item { text-align: left; background: none; border: 1px solid transparent; color: var(--g-soft); font-size: 14px; font-weight: 800; min-height: 39px; padding: 8px 12px; border-radius: 9px; }
+.gframe .gnav-item.on { background: var(--g-box); color: var(--g-ink); border-color: var(--g-boxline); box-shadow: inset 3px 0 0 var(--g-accent); }
+
+.gframe .gbody { overflow-x: hidden; overflow-y: auto; min-height: 0; padding: 16px 18px 28px; }
+.gframe .gbody:focus { outline: none; }
+.gframe .gpage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.gframe .ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gframe .gh { font: 800 18px/1.5 var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-ink); }
+.gframe .ghint { color: var(--g-muted); font-size: 12.5px; }
+.gframe .gerr { color: var(--g-bad); }
+.gframe .gerr:empty { display: none; }
+.gframe .gsh { font-weight: 800; font-size: 13px; color: var(--g-head); border-left: 3px solid var(--g-accent); padding-left: 9px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.gframe .gsh-note { color: var(--g-muted); font-weight: 700; font-size: 12px; }
+.gframe .gcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.gframe .gcol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.gframe .gbox { background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 12px; padding: 8px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+
+.gframe .gbtn { min-height: 27px; font-size: 12.5px; line-height: 1.5; font-weight: 800; border: 1px solid var(--g-fieldline); border-radius: 8px; padding: 3px 10px; background: var(--g-btn); color: var(--g-text); box-shadow: none; }
+.gframe .gbtn.gp { background: var(--g-accent); border-color: var(--g-accent); color: var(--g-on-accent); }
+.gframe .gbtn.gdanger { color: var(--g-bad); }
+.gframe .gacts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.gframe .gseg { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; margin: 0; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 10px; width: auto; }
+.gframe .gseg button { flex: none; min-height: 27px; font-size: 12.5px; line-height: 1.5; font-weight: 800; padding: 4px 11px; border-radius: 7px; border: 0; background: none; color: var(--g-soft); box-shadow: none; }
+.gframe .gseg button[aria-pressed='true'] { background: var(--g-on); color: var(--g-ink); }
+
+/* (the kit's .sw rules are overridden: here the button is the track, ::before the knob and ::after the hit area) */
+.gframe .sw.gsw { flex: none; position: relative; width: 36px; height: 20px; min-width: 36px; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--g-fieldline); box-shadow: none; }
+.gframe .sw.gsw::before { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border: 0; border-radius: 50%; background: #cfd0dc; transform: none; box-shadow: none; }
+.gframe .sw.gsw[aria-checked='true'] { background: var(--g-accent); }
+.gframe .sw.gsw[aria-checked='true']::before { left: auto; right: 3px; background: #fff; }
+/* The controls draw at the mock's small sizes; each owns an invisible 44 px hit area. */
+.gframe .gbtn, .gframe .gseg button, .gframe .gback, .gframe .gx, .gframe .gsw, .gframe .gnav-item { position: relative; }
+.gframe .gbtn::after, .gframe .gseg button::after, .gframe .gback::after, .gframe .gx::after, .gframe .sw.gsw::after, .gframe .sw.gsw[aria-checked='true']::after, .gframe .gnav-item::after {
+  content: ''; position: absolute; left: 50%; top: 50%; right: auto; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+
+/* Phone home: one row a page, filling the screen. */
+.gframe .ghome { list-style: none; margin: 0; padding: 0; min-height: 100%; display: flex; flex-direction: column; gap: 6px; }
+.gframe .ghome li { flex: 1 1 auto; display: flex; }
+.gframe .ghome-row { flex: 1; display: flex; align-items: center; gap: 4px; min-height: 48px; text-align: left; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--g-boxline); background: var(--g-box); color: var(--g-ink); font-size: 14.5px; }
+.gframe .ghome-row b { flex: 1 1 auto; font-weight: 800; }
+.gframe .ghome-row small, .gframe .ghome-row i { color: var(--g-muted); font-size: 12.5px; font-style: normal; text-align: right; }
+
+@container su-root (max-width: 719px) {
+  .gframe { grid-template-columns: minmax(0, 1fr); }
+  .gframe .gside { display: none; }
+  .gframe .gtitle-wide { display: none; }
+  /* (the mock's phone top bar wraps to a second line) */
+  .gframe .gnames { white-space: normal; overflow: visible; }
+  .gframe .gtitle-narrow { display: inline; }
+  .gframe:not([data-page='home']) .gback { display: grid; }
+  .gframe .gbody { grid-row: 2; }
+  .gframe .gcols { grid-template-columns: minmax(0, 1fr); }
+  .gframe .gwide { display: none; }
+}
+/* The home list belongs to the phone: on a wide window it stands beside the sidebar. */
+@container su-root (min-width: 720px) {
+  .gframe .ghome { min-height: 0; max-width: 420px; }
+}

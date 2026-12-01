@@ -59,10 +59,11 @@ async function spend(sdk, payload) {
   return sdk.command('dm.set', { module: block.module, fields, ...(subject ? { who: subject } : {}) });
 }
 
-// Plan the next arc, accept the plan that waits, or discard it: the page's planner (modules/arc/controller.js), which writes only through the engine's director.arc.* commands.
+// Plan the next arc, accept the plan that waits (`text`: the reader's edit of it; `fresh`: an arc of their own), or discard it: the page's planner (modules/arc/controller.js), which writes only through the engine's director.arc.* commands.
 async function arcCommand(controller, type, payload) {
+  const text = typeof payload?.text === 'string' ? payload.text : null;
   const answer = type === 'arc.discard' ? controller.discard()
-    : type === 'arc.accept' ? await controller.accept()
+    : type === 'arc.accept' ? await controller.accept(text, payload?.fresh === true ? { fresh: true } : {})
       : await controller.plan({ reason: 'manual', note: typeof payload?.note === 'string' ? payload.note : '' });
   return answer?.ok === false ? NO(answer.message) : { ok: true };
 }

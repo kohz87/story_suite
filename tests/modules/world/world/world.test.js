@@ -65,8 +65,7 @@ test('the part: feature on by default; the World screen (and no old Days id); qu
     assert.equal(storyDirectorModule.settings.defaults['world.upcomingDays'], 30);
     assert.equal(storyDirectorModule.settings.schema['world.upcomingDays'].feature, FEATURE);
     assert.ok(storyDirectorModule.widgets[PEOPLE_WIDGET]);
-    const ids = storyDirectorModule.screens.map(screen => screen.id);
-    assert.ok(ids.includes(WORLD_ID) && ids.indexOf(WORLD_ID) < ids.indexOf('story-director/director'), 'World comes before the Director');
+    assert.ok(storyDirectorModule.screens.some(screen => screen.id === WORLD_ID));
 });
 
 test('Story Director alone: Here with plain names, known news and factions newest first, upcoming in range; nothing hidden', async () => {

@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../helpers/ui-fake-dom.js';
 import { mountSuite } from '../../ui/mount.js';
-import { createFakePort } from '../../ui/port/fake-port.js';
 import { fixture } from '../../ui/fixtures/index.js';
+import { createFakePort } from '../../ui/port/fake-port.js';
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 

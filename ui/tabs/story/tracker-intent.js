@@ -1,4 +1,4 @@
-// A one-shot note from Settings › Packs and trackers to Story › Trackers: which sheet to open when the tab appears ({ edit: id } or { template: true }).
+// A one-shot note from Settings › Packs and trackers to the trackers sheet: which sheet to open when the list appears ({ edit: id } or { template: true }).
 let pending = null;
 
 /** Leaves a note for the next Trackers view; anything that is not an edit of one tracker or the template list is dropped. */
