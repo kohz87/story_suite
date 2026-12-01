@@ -26,9 +26,9 @@ async function withPeople(t, { offer = true } = {}) {
 const open = async (doc, name) => {
   doc.querySelector('#story-suite-ui-menu')?.click();
   await settle();
-  doc.querySelector('.su-strip .su-tab[data-tab="people"]').click();
+  doc.querySelector('[data-card="character"] [aria-label="Game screen"]').click();
   await settle();
-  const card = doc.querySelectorAll('.su-panel .pc').find(el => el.textContent.includes(name));
+  const card = doc.querySelectorAll('.gframe .pc').find(el => el.textContent.includes(name));
   assert.ok(card, `${name}'s card`);
   card.click();
   await settle();
@@ -63,7 +63,7 @@ test('a person page left open is closed when the suite is opened again on a tab,
   await settle();
   assert.equal(doc.querySelector('.dossier'), null, 'the page went');
   assert.equal(doc.querySelector('.su-panel').getAttribute('data-tab'), 'bag', 'the retired Now asks for the first tab listed (RPG is off here)');
-  assert.ok(doc.querySelector('.su-card-slot button[aria-label="Settings"]'), 'the new view\'s Settings on its card');
+  assert.ok(doc.querySelector('.su-card-slot button[aria-label="Game screen"]'), 'the new view\'s game screen button on its card');
 });
 
 test('without an open companion offer from the story, a person page has no Add to party', async t => {

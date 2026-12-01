@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../helpers/ui-fake-dom.js';
 import { mountSuite } from '../../ui/mount.js';
 import { createFakePort } from '../../ui/port/fake-port.js';
-import { fixture } from '../../ui/fixtures/index.js';
+import { gameViews } from '../helpers/ui-game-port.js';
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 test('an open dossier shows the new trust after a port change, and stays open', async () => {
   const doc = installFakeDom();
-  const port = createFakePort({ views: fixture('default') });
+  const port = createFakePort({ views: gameViews() });
   const dossiers = structuredClone(port.view('dossier'));
   const id = Object.keys(dossiers).find(key => dossiers[key].life === 'alive');
   const read = port.view.bind(port);
@@ -32,7 +32,7 @@ test('an open dossier shows the new trust after a port change, and stays open', 
 
 test('a person shown in place from the library is the one drawn again after a port change', async () => {
   const doc = installFakeDom();
-  const port = createFakePort({ views: fixture('default') });
+  const port = createFakePort({ views: gameViews() });
   const dossiers = structuredClone(port.view('dossier'));
   const read = port.view.bind(port);
   port.view = (name, args) => (name === 'dossier' ? dossiers : read(name, args));

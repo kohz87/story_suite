@@ -3,44 +3,47 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { mountSuite } from '../../../ui/mount.js';
 import { createFakePort } from '../../../ui/port/fake-port.js';
+import { gamePort } from '../../helpers/ui-game-port.js';
+
+const page = doc => doc.body.querySelector('.gframe')?.dataset.page;
 
 const esc = suite => suite.backStack.handleKeydown({ key: 'Escape', preventDefault() {} });
 
-test('opening a person from the People tab shows their dossier over the suite, and Escape takes it down', () => {
+test('opening a person from the People page shows their dossier over the suite, and Escape takes it down', () => {
   const doc = installFakeDom();
-  const suite = mountSuite({ port: createFakePort(), doc, initial: 'people' });
+  const suite = mountSuite({ port: gamePort(), doc });
   suite.open('people');
   assert.equal(doc.body.querySelector('.dossier'), null);
   doc.body.querySelector('[data-person-id="torka"]').click();
   const dossier = doc.body.querySelector('.dossier');
   assert.ok(dossier);
   assert.equal(dossier.dataset.personId, 'torka');
-  assert.equal(dossier.querySelector('[data-act="close"]').textContent, '‹ People');
+  assert.equal(dossier.querySelector('[data-act="close"]').textContent, '‹ Game screen');
   esc(suite);
   assert.equal(doc.body.querySelector('.dossier'), null);
-  assert.equal(suite.tabHost.current(), 'people');
+  assert.equal(page(doc), 'people');
   suite.destroy();
 });
 
-test('opening a dossier from People stays on People when closed, labelled with its origin', () => {
+test('opening a dossier from People stays on the People page when closed, labelled with its origin', () => {
   const doc = installFakeDom();
-  const suite = mountSuite({ port: createFakePort(), doc });
+  const suite = mountSuite({ port: gamePort(), doc });
   suite.open('people');
   const link = doc.body.querySelector('[data-person-id="torka"]');
   assert.ok(link, 'People has the person');
   link.click();
   const dossier = doc.body.querySelector('.dossier');
-  assert.equal(dossier.querySelector('[data-act="close"]').textContent, '‹ People');
-  assert.equal(suite.tabHost.current(), 'people');
+  assert.equal(dossier.querySelector('[data-act="close"]').textContent, '‹ Game screen');
+  assert.equal(page(doc), 'people');
   dossier.querySelector('[data-act="close"]').click();
   assert.equal(doc.body.querySelector('.dossier'), null);
-  assert.equal(suite.tabHost.current(), 'people');
+  assert.equal(page(doc), 'people');
   suite.destroy();
 });
 
 test('a second dossier replaces the first', () => {
   const doc = installFakeDom();
-  const suite = mountSuite({ port: createFakePort(), doc, initial: 'people' });
+  const suite = mountSuite({ port: gamePort(), doc });
   suite.open('people');
   doc.body.querySelector('[data-person-id="torka"]').click();
   doc.body.querySelector('[data-person-id="rika"]').click();
@@ -55,20 +58,20 @@ test('a person with no dossier view-model, or a port with no dossier view, opens
   const doc = installFakeDom();
   const full = createFakePort();
   const { dossier, ...rest } = full.view('card') ? { dossier: null, ...Object.fromEntries(['card', 'now', 'chat', 'people'].map(k => [k, full.view(k)])) } : {};
-  const suite = mountSuite({ port: createFakePort({ views: rest }), doc, initial: 'people' });
+  const suite = mountSuite({ port: createFakePort({ views: { ...rest, game: gamePort().view('game') } }), doc });
   suite.open('people');
   doc.body.querySelector('[data-person-id="torka"]').click();
   assert.equal(doc.body.querySelector('.dossier'), null);
   suite.destroy();
-  const unknown = mountSuite({ port: createFakePort(), doc, initial: 'people' });
+  const unknown = mountSuite({ port: gamePort(), doc });
   unknown.open('people');
-  assert.equal(unknown.tabHost.current(), 'people');
+  assert.equal(page(doc), 'people');
   unknown.destroy();
 });
 
-test('the dossier\'s Map tab is the People tab\'s relationship map with this person picked; Open dossier › shows the picked person in place', () => {
+test('the dossier\'s Map tab is the relationship map with this person picked; Open dossier › shows the picked person in place', () => {
   const doc = installFakeDom();
-  const suite = mountSuite({ port: createFakePort(), doc, initial: 'people' });
+  const suite = mountSuite({ port: gamePort(), doc });
   suite.open('people');
   doc.body.querySelector('[data-person-id="temiwa"]').click();
   const dossier = doc.body.querySelector('.dossier');
@@ -83,7 +86,7 @@ test('the dossier\'s Map tab is the People tab\'s relationship map with this per
   assert.equal(doc.body.querySelector('.dossier'), dossier, 'the same dossier, shown in place');
   assert.equal(dossier.dataset.personId, 'torka');
   assert.equal(dossier.querySelector('.dname').textContent, 'Torka');
-  assert.equal(suite.tabHost.current(), 'people');
+  assert.equal(page(doc), 'people');
   esc(suite);
   assert.equal(doc.body.querySelector('.dossier'), null, 'one Escape still takes it down');
   suite.destroy();
@@ -91,8 +94,8 @@ test('the dossier\'s Map tab is the People tab\'s relationship map with this per
 
 test('the library strip lists everyone once with the open person marked; Following filters it; a tap shows that person in place', () => {
   const doc = installFakeDom();
-  const port = createFakePort();
-  const suite = mountSuite({ port, doc, initial: 'people' });
+  const port = gamePort();
+  const suite = mountSuite({ port, doc });
   suite.open('people');
   doc.body.querySelector('[data-person-id="temiwa"]').click();
   const dossier = doc.body.querySelector('.dossier');

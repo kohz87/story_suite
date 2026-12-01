@@ -229,12 +229,14 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
      * Accepts the waiting plan (or `text`, the reader's edit of it): the arc and its threads, as commands.
      * `auto`: accepted by itself (setting `arc.autoAccept`): the Director screen notes quietly that an arc
      * began (the arc's id, kept per chat in this browser), and the toast names nothing of the plan.
+     * `fresh`: `text` is a new arc of the reader's own, not an edit of the waiting plan.
      */
-    async function accept(text = null, { auto = false } = {}) {
+    async function accept(text = null, { auto = false, fresh = false } = {}) {
         const api = host();
         const id = chatId();
         if (!api) return fail(id, NEEDS_TEXT);
-        const draft = draftOf(id);
+        // `fresh`: an arc the reader wrote by hand (+ New arc): the waiting plan is not its source and stays waiting.
+        const draft = fresh ? null : draftOf(id);
         const given = typeof text === 'string' ? text : draft?.text ?? '';
         const settings = settingsOf(api);
         const result = await api.command(ACCEPT, { plan: given, reason: draft?.reason ?? 'manual', note: draft?.note ?? noteMark(settings.note), ...(Array.isArray(draft?.refused) && draft.refused.length ? { refused: draft.refused } : {}), ...(draft?.judge ? { judge: draft.judge } : {}), ...(draft?.world ? { world: draft.world } : {}) });
@@ -245,7 +247,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
             const out = await api.command(UPDATE, { arc, line });
             if (!out?.ok) skipped.push(out?.message ?? line);
         }
-        keep(id, { draft: null, began: auto && typeof arc === 'string' ? { arc } : null });
+        keep(id, { ...(fresh ? {} : { draft: null }), began: auto && typeof arc === 'string' ? { arc } : null });
         error = skipped.length ? `The arc is tracked, but ${skipped.length === 1 ? 'one change' : `${skipped.length} changes`} could not be made: ${skipped.join(' ')}` : '';
         errorChat = id;
         emit();

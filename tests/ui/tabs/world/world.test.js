@@ -16,12 +16,12 @@ function setup(variant = 'default', extra = {}) {
 const view = tab => tab.dataset.view;
 const pressed = tab => tab.querySelectorAll('.wseg button').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent);
 
-test('World opens on the Map with a Map / News / Factions switch', () => {
+test('World opens on the Map with a Map / News switch', () => {
   installFakeDom();
   const { tab } = setup();
   assert.equal(tab.dataset.tab, 'world');
   assert.equal(view(tab), 'map');
-  assert.deepEqual(tab.querySelectorAll('.wseg button').map(b => b.textContent), ['Map', 'News 6', 'Factions']);
+  assert.deepEqual(tab.querySelectorAll('.wseg button').map(b => b.textContent), ['Map', 'News 6']);
   assert.deepEqual(pressed(tab), ['Map']);
   assert.ok(tab.querySelector('[data-card="map"]'));
   assert.equal(tab.querySelector('[data-card="news"]'), null);
@@ -35,9 +35,6 @@ test('the switch swaps the body and keeps one card at a time', () => {
   assert.ok(tab.querySelector('[data-card="news"]'));
   assert.equal(tab.querySelector('[data-card="map"]'), null);
   assert.deepEqual(pressed(tab), ['News 6']);
-  tab.querySelector('.wseg [data-value="factions"]').click();
-  assert.ok(tab.querySelector('[data-card="factions"]'));
-  assert.deepEqual(pressed(tab), ['Factions']);
   tab.querySelector('.wseg [data-value="map"]').click();
   assert.ok(tab.querySelector('[data-card="map"]'));
 });
@@ -88,17 +85,13 @@ test('a place link in News jumps to the map, centres on that place and opens its
   assert.equal(Math.round(vb[0] + vb[2] / 2), 170);
 });
 
-test('faction and news links switch views and close an open sheet', () => {
+test('switching the view closes an open sheet', () => {
   installFakeDom();
   const { tab, back } = setup();
   tab.querySelector('[data-pl="auvoth"]').click();
   tab.querySelector('.wseg [data-value="news"]').click();
   assert.equal(tab.querySelector('[data-sheet="place"]'), null);
   assert.equal(back.top(), null);
-  tab.querySelector('[data-wf="factions"]').click();
-  assert.equal(view(tab), 'factions');
-  tab.querySelector('[data-wf="news"]').click();
-  assert.equal(view(tab), 'news');
 });
 
 test('People links and Edit buttons go through ctx', () => {
@@ -109,9 +102,6 @@ test('People links and Edit buttons go through ctx', () => {
   assert.deepEqual(went, [['people', { personId: 'temiwa' }]]);
   tab.querySelector('.wsheet .ed').click();
   assert.deepEqual(edits.map(e => [e.kind, e.id]), [['place', 'bluewatch']]);
-  tab.querySelector('.wseg [data-value="factions"]').click();
-  tab.querySelector('[data-person-id="brann"]').click();
-  assert.deepEqual(went[1], ['people', { personId: 'brann' }]);
 });
 
 test('Story-only chats hide danger words in the sheet', () => {
@@ -123,17 +113,17 @@ test('Story-only chats hide danger words in the sheet', () => {
 
 test('ctx.view picks the first view; an unavailable view falls back to the first available one', () => {
   installFakeDom();
-  assert.equal(view(worldTab(worldFor(), { view: 'factions' })), 'factions');
+  assert.equal(view(worldTab(worldFor(), { view: 'news' })), 'news');
   assert.equal(view(worldTab({ ...worldFor(), places: [] }, { view: 'map' })), 'news');
 });
 
 test('views with nothing in them are left out; one view gives no switch', () => {
   installFakeDom();
-  const onlyNews = worldTab({ ...worldFor(), places: [], factions: [] });
+  const onlyNews = worldTab({ ...worldFor(), places: [] });
   assert.equal(onlyNews.querySelector('.wseg'), null);
   assert.ok(onlyNews.querySelector('[data-card="news"]'));
   const noNews = worldTab({ ...worldFor(), news: [] });
-  assert.deepEqual(noNews.querySelectorAll('.wseg button').map(b => b.textContent), ['Map', 'Factions']);
+  assert.equal(noNews.querySelector('.wseg'), null);
 });
 
 test('an empty world, or no world at all, shows a note and no cards', () => {
@@ -160,19 +150,12 @@ test('World is built without innerHTML', () => {
   assert.equal(tab.innerHTML.includes('<'), false);
 });
 
-test('the News view shows the Director note under the card, outside it', () => {
-  installFakeDom();
-  const tab = worldTab(worldFor(), { view: 'news' });
-  assert.match(tab.querySelector('.wbody .fine').textContent, /Story › Director/);
-  assert.equal(tab.querySelector('[data-card="news"] .fine'), null);
-});
-
 const PORT = {};
 test('B18: the view the reader chose stays chosen when the tab is built again (after an Edit is saved)', () => {
   installFakeDom();
   const first = worldTab(worldFor(), { port: PORT });
-  first.querySelector('.wseg [data-value="factions"]').click();
-  assert.equal(view(worldTab(worldFor(), { port: PORT })), 'factions');
+  first.querySelector('.wseg [data-value="news"]').click();
+  assert.equal(view(worldTab(worldFor(), { port: PORT })), 'news');
   first.querySelector('.wseg [data-value="map"]').click();
   assert.equal(view(worldTab(worldFor(), { port: PORT })), 'map');
 });

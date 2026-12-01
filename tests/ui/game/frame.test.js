@@ -38,7 +38,7 @@ test('the phone home lists every page and opens the one tapped', () => {
   const home = buildPhoneHome([{ id: 'people', label: 'People', sub: '12 met' }, { id: 'packs', label: 'Packs' }], id => opened.push(id));
   const rows = home.querySelectorAll('.ghome-row');
   assert.equal(rows.length, 2);
-  assert.equal(rows[0].textContent, 'People12 met');
+  assert.equal(rows[0].textContent, 'People12 met›');
   assert.equal(rows[1].querySelector('small'), null);
   rows[1].click();
   assert.deepEqual(opened, ['packs']);
@@ -53,13 +53,30 @@ test('the screen opens the home by default, shows a page builder, and marks unkn
   });
   assert.equal(screen.current(), 'home');
   assert.equal(screen.el.querySelectorAll('.ghome-row').length, 7);
-  screen.open('people');
+  screen.show('people');
   assert.equal(screen.current(), 'people');
   assert.equal(built, 1);
   screen.refresh();
   assert.equal(built, 2);
-  screen.open('packs');
+  screen.show('packs');
   assert.equal(screen.el.querySelector('[data-pending="packs"]').textContent, 'This page is not built yet.');
-  screen.open('nowhere');
+  screen.show('nowhere');
   assert.equal(screen.current(), 'home');
+});
+
+test('a nav item that is a link opens its own window and leaves the page; a redraw keeps the page\'s own memo', () => {
+  installFakeDom();
+  const linked = [];
+  const memos = [];
+  const screen = createGameScreen({
+    pages: { story: memo => { memos.push(memo); return globalThis.document.createElement('p'); } },
+    links: { settings: () => linked.push('settings') }, head: () => ({ name: 'Rav', sub: 'Pack · 1 Oct' }), initial: 'story',
+  });
+  screen.el.querySelector('.gnav-item[data-page="settings"]').click();
+  screen.refresh();
+  assert.deepEqual(linked, ['settings']);
+  assert.equal(screen.current(), 'story');
+  assert.equal(memos[0], memos[1]);
+  assert.equal(screen.el.querySelector('.gsub').textContent, '· Pack · 1 Oct');
+  assert.equal(screen.el.querySelector('.gface').textContent, 'R');
 });

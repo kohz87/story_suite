@@ -1,4 +1,4 @@
-// Old news (stale) shows as "old news" under its own Older filter and last under All; the editor ends it, or removes a faction.
+// Old news (stale) shows as "old news" under its own Older filter and last under All; the editor ends it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
@@ -13,7 +13,7 @@ const NEWS = [
     { id: 'ev_2', title: 'Frost', state: 'ongoing', summary: '', heard: [] },
     { id: 'ev_3', title: 'Cleared', state: 'resolved', summary: '', heard: [] },
 ];
-const act = { placeName: () => null, factionName: () => null, gotoPlace() {}, setView() {}, edit() {} };
+const act = { placeName: () => null, gotoPlace() {}, setView() {}, edit() {} };
 const titles = card => card.querySelectorAll('.ev .eh b').map(node => node.textContent);
 
 test('the view-model carries stale and kind and leaves the state as it is', () => {
@@ -42,19 +42,6 @@ function open(target) {
     const sheet = openWorldEditor({ command: (type, payload) => { sent.push([type, payload]); return Promise.resolve({ ok: true }); } }, target);
     return { sent, form: sheet.body.querySelector('.wsheet') };
 }
-
-test('a faction is removed on the second tap', async () => {
-    const { sent, form } = open({ kind: 'faction', id: 'fa_1', current: { name: 'Red Cord' } });
-    const button = form.querySelector('.remove');
-    assert.equal(button.textContent, 'Remove');
-    button.click();
-    await flush();
-    assert.deepEqual(sent, []);
-    assert.equal(button.textContent, 'Tap again to remove');
-    button.click();
-    await flush();
-    assert.deepEqual(sent, [['chronicle.remove', { id: 'fa_1' }]]);
-});
 
 test('open world news is marked ended; ended news, a dated happening and a place have no such button', async () => {
     const { sent, form } = open({ kind: 'news', id: 'ev_1', current: { name: 'Boom', state: 'ongoing' } });

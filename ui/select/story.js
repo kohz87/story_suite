@@ -1,19 +1,13 @@
-// Turns recorded Director and data-module query answers into the Story tab view-model (gaps come back null, empty or false).
+// Turns recorded Director and data-module query answers into the `story` view-model: the World pulse and this chat's trackers (gaps come back null, empty or false).
 
-// Reads: pulse.view (SD/screens/director.js:128), director.arc (SD/arc/domain.js:88), director.plan (SD/screens/queries.js:314),
-// director.cast.counts (SD/cast/queries.js:60), ripples.sway (SD/ripples/index.js:362), dataModules.setup (SB/data-modules/part/factory.js:60),
-// dataModules.view (SB/data-modules/part/views.js:51), chronicle.events (news on the road), people.list (an agenda's owner). `read(name, args)` returns the recorded answer, or null/undefined when the query is absent.
+// Reads: pulse.view (SD/screens/director.js:128), dataModules.setup (SB/data-modules/part/factory.js:60), dataModules.view (SB/data-modules/part/views.js:51). `read(name, args)` returns the recorded answer, or null/undefined when the query is absent.
 
 import { BLOCK_STARTERS } from '../../modules/data-modules/block-starters.js';
-import { makeCalendar } from '../../modules/time/calendar.js';
 
 const MODES = ['off', 'quiet', 'lively'];
 const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const number = value => (Number.isFinite(value) ? value : 0);
-
-// Plan-gated lists carry their count always and their items only while the plan is shown (spoilers, decision 36.1).
-const gate = (rows, shown, make) => ({ count: rows.length, items: shown ? rows.map(make) : [] });
 
 // A pulse line begins with its own kind ("mundane interruption (noticed): the narrator invents it") that the row's title already says:
 // shown once, "the narrator invents it · noticed".
@@ -46,63 +40,6 @@ function pulseOf(view, shown) {
       };
     }),
   };
-}
-
-// accepted: the date the current arc was accepted ('' when its time is unknown, null when no arc is running). The plan text is the arc's own and shows only with the plan.
-// draft: the plan that waits for Accept or Discard (its text only with the plan shown); busy: the planner is being asked; error: why the last ask failed.
-function arcOf(view, shown, calendar, status) {
-  // (an arc the reader ended is over: the card shows no plan, no beats and no End button for it)
-  const current = view?.current && typeof view.current === 'object' && view.current.active !== false ? view.current : null;
-  const waiting = status?.draft && typeof status.draft === 'object' ? status.draft : null;
-  const base = {
-    accepted: current?.active ? acceptedOn(current.minutes, calendar) : null,
-    draft: waiting ? { reason: text(waiting.reason), text: shown ? text(waiting.text) : '' } : null,
-    busy: status?.busy === true, error: text(status?.error), open: Boolean(current),
-  };
-  if (!current || !shown) return { ...base, plan: null };
-  const beats = current.beats ?? {};
-  return { ...base, plan: { title: text(current.key), text: text(current.desc), summary: `${number(beats.done)} of ${number(beats.total)} beats` } };
-}
-
-function acceptedOn(minutes, config) {
-  if (!Number.isSafeInteger(minutes)) return '';
-  try { return makeCalendar(config).format(minutes); } catch { return ''; }
-}
-
-// A beat is "ready" while its row carries a `now` field; its `when` is the on/place condition (the plan row only has those fields).
-const beatOf = row => ({
-  title: text(row.key), state: text(row.fields?.now) ? 'ready' : 'wait', text: text(row.summary),
-  when: text(row.fields?.on) || text(row.fields?.place), personId: null,
-});
-const clockOf = row => ({
-  title: text(row.key), text: text(row.summary), due: text(row.fields?.due),
-  shown: ['sign', 'warning'].includes(row.fields?.shown) ? row.fields.shown : 'none', overdue: row.overdue === true,
-});
-const hookOf = row => ({ title: text(row.key), text: text(row.summary), when: text(row.fields?.on) });
-// An agenda is kept under its owner's name (the key), so `who` is the stored person of that name or alias (people.list), else '' and no id; toldThisReply is the plan row's `told`; the step line reads "step 2 of 3 · since Goldwane 12".
-const ownerOf = people => row => {
-  const key = text(row.key).toLowerCase();
-  return list(people).find(p => [p.name, ...(Array.isArray(p.aliases) ? p.aliases : [])].some(n => text(n).toLowerCase() === key)) ?? null;
-};
-const agendaOf = owner => row => ({
-  title: text(row.key), who: text(owner(row)?.name), whoId: text(owner(row)?.id) || null, text: text(row.summary), step: number(row.steps?.at), of: number(row.steps?.of),
-  since: text(String(row.steps?.line ?? '').split('· since ')[1]), place: text(row.steps?.place) || text(row.fields?.where),
-  next: text(row.fields?.then), why: '', toldThisReply: row.told === true,
-});
-// An open secret is told by its name alone (behindThread, queries.js:269); the person is whose stored dossier holds a secret of that title (people.secretOwners), else null.
-const secretOf = owners => row => {
-  const owner = owners?.[text(row.key).toLowerCase()];
-  return { title: text(row.key), text: '', state: 'held', personId: owner?.id ?? null, ...(owner?.name ? { person: owner.name } : {}) };
-};
-
-// News still on the road: the open world-pulse rumours the story has not told yet (chronicle.events rows with `rumour` and no `heard`); it reaches the event's place, "rumour since <date>".
-const onTheRoad = rows => list(rows).filter(row => typeof row.rumour === 'string' && row.heard !== true).map(row => ({
-  title: text(row.name), text: text(row.summary), reaches: text(row.place), how: ['rumour', text(row.sinceText) && `since ${text(row.sinceText)}`].filter(Boolean).join(' '),
-}));
-
-function castOf(counts) {
-  if (!counts || typeof counts !== 'object') return { total: 0, met: 0, unmet: 0, lastMoved: null };
-  return { total: number(counts.total), met: number(counts.met), unmet: number(counts.unmet), lastMoved: null };
 }
 
 // One chat-scope module's fields (dataModules.view → { chat: { name: value } }; the types are the block's `state`): an int with a max is a bar.
@@ -157,31 +94,12 @@ function trackersOf(read) {
   return { trackers, trackersHidden: hidden };
 }
 
-// The one plain line the plan shows when it has nothing to draw: with the Threads switch off, the switch (only while the plan is shown); else, hidden
-// or shown, that the Director has not planned yet (no arc and no thread; it names no part of a plan). '' when there are cards or their counts.
-const NO_PLAN = 'The Director has no plan yet; it plans after the opening.';
-const THREADS_OFF = 'Beats, clocks, off-screen agendas and secrets are off. Turn on Story Director’s Threads switch in Settings › Director to see them.';
-const noteOf = (shown, threadsOn, parts, hasArc) => (!threadsOn ? (shown ? THREADS_OFF : '') : hasArc || parts.some(group => group.count > 0) ? '' : NO_PLAN);
-
+// The plan opens from this chat's own pref (the game screen's Story page writes it); its arcs, threads and off-screen plans are ui/select/game-story.js's.
 export function selectStory(read, opts = {}) {
   const shown = opts.planShown === true;
-  const plan = read('director.plan', {}) ?? {};
-  const sway = list(read('ripples.sway', {}));
-  const beats = gate(list(plan.beats), shown, beatOf), clocks = gate(list(plan.clocks), shown, clockOf), hooks = gate(list(plan.hooks).filter(row => row.planned !== false), shown, hookOf);
-  const newsOnWay = gate(onTheRoad(read('chronicle.events', { open: true })), shown, x => x);
-  const agendas = gate(list(plan.agendas), shown, agendaOf(ownerOf(read('people.list', {}))));
-  const secrets = gate(list(plan.secrets), shown, secretOf(read('people.secretOwners', {})));
-  const arcView = read('director.arc', {});
-  // (a plan waiting for Accept is a plan: the card does not also say there is none)
-  const hasArc = Boolean(arcView?.current && typeof arcView.current === 'object') || Boolean(opts.arcStatus?.draft);
   return {
-    plan: { shown, note: noteOf(shown, opts.threadsOn !== false, [beats, clocks, hooks, newsOnWay, agendas, secrets], hasArc), off: opts.directorOn === false },
+    plan: { shown, off: opts.directorOn === false },
     pulse: pulseOf(read('pulse.view', {}), shown),
-    arc: arcOf(arcView, shown, read('director.calendar', {}), opts.arcStatus),
-    beats, clocks, hooks, newsOnWay, agendas,
-    cast: castOf(read('director.cast.counts', {})),
-    secrets,
-    ripples: gate(sway, shown, row => ({ name: text(row.name), sway: number(row.sway) })),
     ...trackersOf(read),
     trackerTemplates: BLOCK_STARTERS.map(({ id, name, about }) => ({ id, name, about })),
   };

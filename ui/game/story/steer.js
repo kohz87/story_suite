@@ -1,23 +1,18 @@
-// Builds the Steer the story section: the Director settings the Story page owns, in the mock's order, each drawn by the shared setting row.
-// rows are the Director settings rows (ui/select/settings-director.js); a row missing from them is left out, so nothing invents a control.
+// Builds the Steer the story box: the Director settings the Story page owns, in the order the view-model gives them, then Plan arc now and Reset.
 import { h } from '../../kit/dom.js';
+import { button } from '../../kit/controls.js';
 import { buildSettingRow } from '../setting-row.js';
 
-export const STEER_ORDER = Object.freeze([
-  'director.note', 'director.keepNote', 'director.genre', 'director.when', 'director.autoAccept', 'director.stallDays', 'director.lowThreads',
-  'director.hideBehind', 'director.sceneSpoilers', 'director.recent', 'director.maxTokens',
-]);
-
-/** Returns the rows the Steer section shows, in STEER_ORDER. */
-export function steerRows(rows = []) {
-  const byKey = new Map(rows.filter(row => row && typeof row.key === 'string').map(row => [row.key, row]));
-  return STEER_ORDER.map(key => byKey.get(key)).filter(Boolean);
+/** The rows that differ from their default: what Reset writes back (a row with no default is left alone). */
+export function changedRows(rows = []) {
+  return rows.filter(row => row.default !== null && row.default !== undefined && row.value !== row.default);
 }
 
-/** Builds the Steer section from the Director rows; ctx = { setSetting(key, value) }. */
+/** Builds the box; ctx = { setSetting(key, value), command(name, payload), busy }. */
 export function buildSteer(rows = [], ctx = {}) {
-  const shown = steerRows(rows);
-  return h('section', { class: 'gsteer', dataset: { card: 'steer' } },
-    h('div', { class: 'gsh' }, 'Steer the story'),
-    shown.length ? h('div', { class: 'gsteer-rows' }, shown.map(row => buildSettingRow(row, ctx))) : h('p', { class: 'fine' }, 'No story settings are on.'));
+  return h('div', { class: 'gbox grows', dataset: { card: 'steer' } },
+    rows.length ? rows.map(row => buildSettingRow(row, ctx)) : h('p', { class: 'ghint' }, 'No story settings are on.'),
+    h('div', { class: 'gacts' },
+      button({ label: ctx.busy ? 'Planning…' : 'Plan arc now', className: 'gbtn gp', disabled: ctx.busy === true, dataset: { act: 'plan-now' }, onClick: () => ctx.command?.('arc.plan', { note: '' }) }),
+      button({ label: 'Reset', className: 'gbtn', dataset: { act: 'steer-reset' }, onClick: async () => { for (const row of changedRows(rows)) await ctx.setSetting?.(row.key, row.default); } })));
 }

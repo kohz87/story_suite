@@ -11,6 +11,7 @@ import { worldFor } from './world.js';
 import { withWorldEvents } from './world-events.js';
 import { buildJournal } from './journal.js';
 import { buildStory } from './story.js';
+import { buildGame } from './game.js';
 import { buildSettings } from './settings.js';
 import { DOSSIERS, dossierFor, TIES } from './dossier.js';
 import { sceneFixture } from './interaction.js';
@@ -227,6 +228,7 @@ export function fixture(variant = 'default') {
     world: opts.worldEvents && !opts.empty ? withWorldEvents(worldFor(opts.fightOpen ? 'fightOpen' : 'default')) : worldFor(opts.empty ? 'empty' : opts.fightOpen ? 'fightOpen' : 'default'),
     journal: buildJournal({ rpg: opts.rpg, empty: opts.empty }),
     story: buildStory({ empty: opts.empty, planShown: opts.planShown }),
+    game: buildGame({ empty: opts.empty, planShown: opts.planShown }),
     settings: buildSettings({ rpg: opts.rpg, worldEvents: opts.worldEvents }),
     // (no join card with the RPG off: rpg.partyAdd is not answered then)
     dossier: Object.fromEntries(Object.keys(DOSSIERS).map(id => [id, opts.rpg ? dossierFor(id) : { ...dossierFor(id), partyAdd: null }])),

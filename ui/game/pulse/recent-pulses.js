@@ -1,17 +1,18 @@
-// Builds Recent pulses: what the world did lately, one line each with its roll. Kind, words and effect are plan content: a line shows them only while the plan is shown; a skipped pulse always says so.
+// Builds Recent pulses: what the world did lately, one line each with its die. What a pulse was is plan content: it is named only while the director's plan is shown (a skipped pulse always says why).
 // rows = [{ roll, kind, text, effect, skipped }] (the Story view's recent pulses).
 import { h } from '../../kit/dom.js';
 
-const HIDDEN = 'what it caused is part of the plan';
+function line(row, shown) {
+  const named = shown || row.skipped === true;
+  const words = named ? (row.text || row.kind || 'Nothing stirred') : 'A pulse';
+  const note = [named && !row.skipped && row.roll != null ? `rolled ${row.roll}` : '', shown && row.effect ? row.effect : '', named ? '' : 'show the director’s plan on Story to read it'].filter(Boolean).join(' · ');
+  return h('div', { class: ['gline', row.skipped ? 'skip' : null].filter(Boolean).join(' ') },
+    h('span', null, words, note ? h('small', null, ` · ${note}`) : null),
+    h('span', { class: 'gside-note' }, row.skipped ? 'quiet' : 'happened'));
+}
 
-/** Builds the list; with no rows it says nothing has moved yet. */
+/** Builds the box; with no rows it says nothing has moved yet. */
 export function buildRecentPulses(rows = [], { shown = false } = {}) {
-  if (!rows.length) return h('section', { class: 'grecent', dataset: { card: 'recent-pulses' } }, h('div', { class: 'gsh' }, 'Recent pulses'), h('p', { class: 'fine' }, 'Nothing has moved yet.'));
-  return h('section', { class: 'grecent', dataset: { card: 'recent-pulses' } }, h('div', { class: 'gsh' }, 'Recent pulses'),
-    h('div', { class: 'gevents' }, rows.map(row => {
-      const open = shown || row.skipped === true;
-      return h('div', { class: ['gevent', row.skipped ? 'skip' : null].filter(Boolean).join(' ') },
-        h('span', null, h('b', null, open ? row.kind ?? '' : 'Rolled'), h('small', null, open ? (row.text ?? '') + (shown && row.effect ? ` · ${row.effect}` : '') : HIDDEN)),
-        h('span', { class: 'gevent-date' }, row.skipped ? 'skipped' : (open || row.roll == null ? String(row.roll ?? '—') : '?')));
-    })));
+  return h('div', { class: 'gbox gevl', dataset: { card: 'recent-pulses' } },
+    rows.length ? rows.map(row => line(row, shown)) : h('p', { class: 'ghint' }, 'Nothing has moved yet.'));
 }

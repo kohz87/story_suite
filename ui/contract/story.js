@@ -1,12 +1,9 @@
-// Defines the view-model shape for the Story tab (Director screen and trackers).
+// Defines the shape of the `story` view-model: the World pulse and this chat's trackers.
 
 import { SHAPE_TYPES as T } from './shapes.js';
 
-// Plan-gated lists: counts always show, items are [] while the plan is hidden.
-const gated = item => ({ count: T.NUMBER, items: [item] });
-
 export const STORY_SHAPE = {
-  plan: { shown: T.BOOLEAN, note: T.STRING, off: T.BOOLEAN },
+  plan: { shown: T.BOOLEAN, off: T.BOOLEAN },
   pulse: {
     mode: { $enum: ['off', 'quiet', 'lively'] },
     quiet: T.BOOLEAN,
@@ -27,53 +24,6 @@ export const STORY_SHAPE = {
       },
     ],
   },
-  arc: {
-    accepted: { $nullable: T.STRING },
-    draft: { $nullable: { reason: T.STRING, text: T.STRING } },
-    busy: T.BOOLEAN,
-    error: T.STRING,
-    plan: { $nullable: { title: T.STRING, text: T.STRING, summary: T.STRING } },
-    open: { $optional: T.BOOLEAN },
-  },
-  beats: gated({
-    title: T.STRING,
-    state: { $enum: ['ready', 'wait'] },
-    text: T.STRING,
-    when: T.STRING,
-    personId: { $nullable: T.STRING },
-  }),
-  clocks: gated({
-    title: T.STRING,
-    text: T.STRING,
-    due: T.STRING,
-    shown: { $enum: ['none', 'sign', 'warning'] },
-    overdue: T.BOOLEAN,
-  }),
-  hooks: gated({ title: T.STRING, text: T.STRING, when: T.STRING }),
-  newsOnWay: gated({ title: T.STRING, text: T.STRING, reaches: T.STRING, how: T.STRING }),
-  agendas: gated({
-    title: T.STRING,
-    who: T.STRING,
-    whoId: { $nullable: T.STRING },
-    text: T.STRING,
-    step: T.NUMBER,
-    of: T.NUMBER,
-    since: T.STRING,
-    place: T.STRING,
-    next: T.STRING,
-    why: T.STRING,
-    toldThisReply: T.BOOLEAN,
-  }),
-  cast: { total: T.NUMBER, met: T.NUMBER, unmet: T.NUMBER, lastMoved: { $nullable: T.STRING } },
-  secrets: gated({
-    title: T.STRING,
-    text: T.STRING,
-    state: T.STRING,
-    personId: { $nullable: T.STRING },
-    // The person's name for "in <name>'s dossier ›"; optional, the selector leaves it out until there is a data source (owner question).
-    person: { $optional: { $nullable: T.STRING } },
-  }),
-  ripples: gated({ name: T.STRING, sway: T.NUMBER }),
   trackers: [
     {
       id: T.STRING,

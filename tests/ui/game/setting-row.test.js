@@ -26,8 +26,9 @@ test('a number row shows its unit and the default as its placeholder', () => {
   installFakeDom();
   const row = buildSettingRow({ key: 'director.defaultDc', label: 'Difficulty when none is written', type: 'num', value: 15, default: 15, unit: 'DC' }, {});
   const input = row.querySelector('input');
+  assert.equal(input.getAttribute('size'), '2');
   assert.equal(input.getAttribute('placeholder'), '15');
-  assert.equal(row.querySelector('small').textContent, 'DC');
+  assert.equal(row.querySelector('.gpill-in span').textContent, 'DC');
 });
 
 test('a text row carries its value', () => {

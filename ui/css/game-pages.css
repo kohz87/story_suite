@@ -1,0 +1,113 @@
+/* The game screen's pages (admin.html): People, Calendar, Story, Pulse and checks. The frame, boxes, buttons and switches are in game.css. */
+
+/* People */
+.gframe .gfind { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gframe .gsearch { flex: 1 1 220px; min-height: 35px; margin: 0; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 10px; padding: 6px 12px; color: var(--g-ink); font: 700 14px var(--su-font, Nunito, system-ui, sans-serif); }
+.gframe .gsearch::placeholder { color: var(--g-muted); }
+.gframe .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.gframe .pgrid > .ghint { grid-column: 1 / -1; }
+.gframe .pc { position: relative; display: block; height: 160px; width: 100%; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--g-boxline); background: linear-gradient(160deg, #4a3f33, #24201c); color: #ecebf3; text-align: left; }
+.gframe .pc-art { position: absolute; inset: 0; background-size: cover; background-position: 50% 18%; background-repeat: no-repeat; }
+.gframe .pc-ini { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 56px; font-weight: 700; color: rgba(255, 240, 220, 0.32); padding-bottom: 34px; }
+.gframe .pc-star { position: absolute; top: 6px; left: 6px; font-size: 12px; line-height: 1.3; font-weight: 800; color: #ffc266; background: rgba(0, 0, 0, 0.45); border-radius: 6px; padding: 0 5px; }
+.gframe .pc-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 8px 6px; background: linear-gradient(transparent, rgba(8, 8, 16, 0.9)); display: grid; line-height: 1.4; }
+.gframe .pc b { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gframe .pc small { font-size: 12px; color: #c9cad6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gframe .pc em { font-style: normal; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gframe .pc-good { color: #7df0b8; }
+.gframe .pc-soft { color: #a3a6bb; }
+.gframe .pc-great { color: #9cc0ff; }
+@container su-root (max-width: 719px) {
+  .gframe .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gframe .gfind .gsearch { flex-basis: 100%; }
+}
+
+/* Calendar */
+.gframe .gcal-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
+.gframe .gcal-top .gsetdate { display: contents; }
+.gframe .gcal-top .gset-open { grid-column: 2; grid-row: 1; }
+.gframe .gcal-nav { grid-column: 3; grid-row: 1; justify-self: end; }
+.gframe .gsetdate-form { grid-column: 1 / -1; grid-row: 2; }
+.gframe .gfields { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.gframe .gfield { display: grid; gap: 2px; font-size: 12px; color: var(--g-muted); }
+.gframe .gin { width: 100%; min-height: 34px; margin: 0; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--g-fieldline); background: var(--g-field); color: var(--g-ink); font: 700 14px var(--su-font, Nunito, system-ui, sans-serif); }
+.gframe .gcal-grid { display: grid; gap: 3px; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 11px; padding: 8px; }
+.gframe .gcal-wd, .gframe .gcal-gap, .gframe .gcal-day { display: block; text-align: center; font-size: 12px; line-height: 18px; padding: 5px 0; border-radius: 6px; }
+.gframe .gcal-wd { font-weight: 800; color: var(--g-faint); }
+.gframe .gcal-gap { color: var(--g-out); }
+.gframe .gcal-day { min-height: 28px; border: 0; background: none; color: var(--g-text); font-weight: 700; }
+.gframe .gcal-day.event { box-shadow: inset 0 -3px 0 var(--g-cost); }
+.gframe .gcal-day.picked { background: var(--g-on); }
+.gframe .gcal-day.today { background: var(--g-accent); color: var(--g-on-accent); font-weight: 800; }
+.gframe .gyear { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px; }
+.gframe .gyear-month { min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--g-text); font-size: 12.5px; font-weight: 800; }
+.gframe .gyear-month.event { box-shadow: inset 0 -3px 0 var(--g-cost); }
+.gframe .gyear-month.today { background: var(--g-accent); color: var(--g-on-accent); }
+@container su-root (max-width: 719px) {
+  .gframe .gcal-top { grid-template-columns: minmax(0, 1fr) auto; }
+  .gframe .gcal-nav { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .gframe .gsetdate-form { grid-row: 3; }
+}
+
+/* Boxed lines (coming up, a day's record, threads, pulses, checks) */
+.gframe .gevl { gap: 0; padding: 4px 12px; }
+.gframe .gevl > .ghint, .gframe .gevl > .ghidden { padding: 6px 0; }
+.gframe .gline { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--g-rule); font-size: 13.5px; color: var(--g-ink); }
+.gframe .gline:last-child { border-bottom: 0; }
+.gframe .gline > span:first-child { flex: 1 1 auto; overflow-wrap: anywhere; }
+.gframe .gline small { color: var(--g-muted); font-size: 12px; }
+.gframe .gside-note { flex: none; color: var(--g-muted); white-space: nowrap; }
+
+/* Story */
+.gframe .gswitch-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 11px; padding: 9px 12px; font-size: 13.5px; font-weight: 800; }
+.gframe .gswitch-row small { color: var(--g-muted); font-size: 11.5px; }
+.gframe .ghidden { display: flex; gap: 8px; align-items: center; color: var(--g-muted); font-size: 13px; }
+.gframe .ghidden i { font-style: normal; }
+.gframe .gplan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; background: var(--g-box); border: 1px solid var(--g-accent); border-radius: 12px; padding: 10px 12px; box-shadow: 0 0 0 3px rgba(143, 123, 255, 0.12); }
+.gframe .gplan-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.gframe .gplan-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.gframe .gplan-head b { font-size: 15px; font-weight: 800; }
+.gframe .gbeats { padding-left: 20px; font-size: 13.5px; color: var(--g-text); }
+.gframe .gbeats li { padding: 2px 0; }
+.gframe .gbeats li::marker { color: var(--g-accent); font-weight: 800; }
+.gframe .pill2 { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 7px; border: 1px solid var(--g-fieldline); color: var(--g-soft); white-space: nowrap; }
+.gframe .pill2.g { color: var(--g-good); border-color: var(--g-good); }
+.gframe .garcs, .gframe .goff { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.gframe .garc { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--g-box); border: 1px solid var(--g-boxline); border-left: 3px solid var(--g-accent); border-radius: 11px; padding: 9px 12px; font-size: 13.5px; }
+.gframe .garc.over { border-left-color: var(--g-out); }
+.gframe .garc b, .gframe .gaway b { display: block; font-size: 14px; font-weight: 800; }
+.gframe .garc small, .gframe .gaway small { display: block; color: var(--g-muted); font-size: 12px; }
+.gframe .garc-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.gframe .gaway { background: var(--g-box); border: 1px solid var(--g-boxline); border-left: 3px solid var(--g-faint); border-radius: 11px; padding: 8px 12px; }
+.gframe .geditor-slot:empty { display: none; }
+
+/* Setting rows, in a box with a rule between them */
+.gframe .grows { gap: 0; padding: 6px 12px 8px; }
+.gframe .grows > .gacts { padding-top: 10px; }
+.gframe .grows > .ghint { padding: 6px 0; }
+.gframe .grow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding: 7px 0; border-bottom: 1px solid var(--g-rule); font-size: 13.5px; }
+.gframe .grows > .grow:last-child, .gframe .gfieldset .grow:last-child { border-bottom: 0; }
+.gframe .grow.gstack { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.gframe .grow.gstack .gtxt { justify-self: stretch; }
+.gframe .grow-label { flex: 1 1 150px; }
+.gframe .grow-label b { font-weight: 700; }
+.gframe .grow-label small { margin-left: 6px; color: var(--g-muted); font-size: 11.5px; }
+.gframe .grow > .gsw, .gframe .grow > .gseg, .gframe .grow > .gpill-in { margin-left: auto; }
+.gframe .grow.gstack > .gseg { margin-left: 0; }
+.gframe .gtxt { width: 100%; margin: 0; resize: vertical; border: 1px solid var(--g-fieldline); border-radius: 9px; padding: 8px 10px; background: var(--g-field); color: var(--g-text); font: 700 13.5px/1.5 var(--su-font, Nunito, system-ui, sans-serif); field-sizing: content; }
+.gframe .gpill-in { display: inline-flex; align-items: center; gap: 4px; background: var(--g-field); border: 1px solid var(--g-fieldline); border-radius: 8px; padding: 2px 10px; font-size: 13px; font-weight: 800; color: var(--g-text); }
+.gframe .gpill-in .gnum { width: auto; field-sizing: content; min-width: 2ch; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; text-align: right; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); }
+
+/* Check numbers and recent checks */
+.gframe .gnumbers { padding: 7px 0; border-bottom: 1px solid var(--g-rule); font-size: 13.5px; }
+.gframe .gnumbers > b { font-weight: 700; }
+.gframe .gnumbers-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; }
+.gframe .gnumbers-line small { flex: 1 1 200px; color: var(--g-muted); font-size: 12.5px; }
+.gframe .gfieldset { padding: 4px 0 0 10px; }
+.gframe .gline.skip { opacity: 0.75; }
+.gframe .gcheck { align-items: center; }
+.gframe .gband { flex: none; font-size: 11.5px; font-weight: 800; padding: 1px 8px; border-radius: 7px; border: 1px solid var(--g-fieldline); color: var(--g-soft); white-space: nowrap; }
+.gframe .band-good .gband, .gframe .band-great .gband { color: var(--g-good); border-color: var(--g-good); }
+.gframe .band-cost .gband { color: var(--g-cost); border-color: var(--g-cost); }
+.gframe .band-bad .gband { color: var(--g-bad); border-color: var(--g-bad); }
+.gframe .glink { background: none; border: 0; padding: 4px 0; min-height: 27px; color: var(--g-head); font-size: 12.5px; font-weight: 800; text-align: left; }

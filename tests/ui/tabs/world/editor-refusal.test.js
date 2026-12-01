@@ -11,7 +11,7 @@ function open(answer) {
   const sent = [];
   let refreshed = 0;
   const ctx = { command: (type, payload) => { sent.push([type, payload]); return Promise.resolve(answer); }, refresh: () => { refreshed += 1; } };
-  const sheet = openWorldEditor(ctx, { kind: 'faction', id: 'f1', current: { name: 'Salt Guild' } });
+  const sheet = openWorldEditor(ctx, { kind: 'news', id: 'f1', current: { name: 'Salt Guild', state: 'ongoing' } });
   const form = sheet.body.querySelector('.wsheet');
   form.querySelector('input').value = 'Iron Guild';
   form.querySelector('.save').click();
@@ -19,12 +19,12 @@ function open(answer) {
 }
 
 test('a refused edit stays open and says why; nothing is redrawn', async () => {
-  const { sent, form, refreshed } = open({ ok: false, message: 'There is already a faction called Iron Guild.' });
+  const { sent, form, refreshed } = open({ ok: false, message: 'There is already news called Iron Guild.' });
   await flush();
   assert.deepEqual(sent, [['chronicle.edit', { id: 'f1', name: 'Iron Guild' }]]);
   const note = form.querySelector('.err');
   assert.equal(note.hasAttribute('hidden'), false);
-  assert.equal(note.textContent, 'There is already a faction called Iron Guild.');
+  assert.equal(note.textContent, 'There is already news called Iron Guild.');
   assert.equal(refreshed(), 0);
 });
 

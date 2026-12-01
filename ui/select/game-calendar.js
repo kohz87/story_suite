@@ -1,22 +1,42 @@
-// Turns the Calendar page's inputs into its view-model: the month model for the grid, the Coming up rows and today's record.
-// Input cal = { days, firstWeekday, today (day number), marks ({ [day]: tone }), picked (day number or null), upcoming ([{ date, text }]), record ({ label, lines: [{ time, text }] } or null), now ({ date, time }) }.
+// Turns the Journal's calendar, recorded days and coming-up rows, with the story clock, into the Calendar page's model: every month of the shown year, the events by day, each day's record and the clock to set.
 
-const TONES = new Set(['rec', 'warn', 'info', 'bad']);
-const num = (value, min, max, fallback) => (Number.isInteger(value) && value >= min && value <= max ? value : fallback);
+const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
+const whole = (value, fallback) => (Number.isInteger(value) ? value : fallback);
 
-/** Returns { grid, upcoming, record, now }: the grid model (days, firstWeekday, today, marks, picked), the rows, the record and the clock. */
-export function calendarView(cal = {}) {
-  const days = num(cal.days, 1, 31, 30);
-  const today = num(cal.today, 1, days, null);
-  const marks = {};
-  for (const [day, tone] of Object.entries(cal.marks ?? {})) {
-    const key = num(Number(day), 1, days, null);
-    if (key !== null && TONES.has(tone)) marks[key] = tone;
+const dayKey = (month, day) => `${month}-${day}`;
+
+// A recorded day's own lines: what happened, then the quests taken and done (the journal keeps no clock times).
+const linesOf = day => [
+  ...(day.happened ?? []).map(text => ({ time: '', text: String(text) })),
+  ...(day.quests?.taken ?? []).map(text => ({ time: '', text: `Took: ${text}` })),
+  ...(day.quests?.done ?? []).map(text => ({ time: '', text: `Done: ${text}` })),
+];
+
+/**
+ * `journal` is the Journal view-model; `time` the `director.time` answer. Returns null while the story has no calendar or clock, else
+ * { months: [{ name, length, firstWeekday }], weekdays: [letter], year, era, today: { month, day }, events: [{ month, day, date, text }],
+ *   records: { 'month-day': [{ time, text }] }, now: { year, month (from 1), day, minutes } | null }.
+ */
+export function calendarModel(journal, time = null) {
+  const calendar = journal?.calendar;
+  if (!calendar || !list(calendar.months).length) return null;
+  const months = calendar.months.map(m => ({ name: String(m.name ?? ''), length: whole(m.length, 30), firstWeekday: whole(m.firstWeekday, 0) }));
+  const week = list(calendar.weekdays);
+  const records = {};
+  for (const day of list(journal.days)) {
+    const lines = linesOf(day);
+    if (day.day > 0 && lines.length) records[dayKey(day.month, day.day)] = lines;
   }
+  const parts = time?.parts;
+  const now = parts && Number.isInteger(parts.year) ? { year: parts.year, month: parts.month, day: parts.day, minutes: whole(parts.minutes, 0) } : null;
   return {
-    grid: { days, firstWeekday: num(cal.firstWeekday, 0, 6, 0), today, marks, picked: num(cal.picked, 1, days, null) },
-    upcoming: (Array.isArray(cal.upcoming) ? cal.upcoming : []).filter(row => row && typeof row.text === 'string').map(row => ({ date: String(row.date ?? ''), text: row.text })),
-    record: cal.record && typeof cal.record === 'object' ? { label: String(cal.record.label ?? ''), lines: Array.isArray(cal.record.lines) ? cal.record.lines : [] } : null,
-    now: { date: String(cal.now?.date ?? ''), time: String(cal.now?.time ?? '') },
+    months,
+    weekdays: week.length ? week.map(d => String(d.short ?? '')) : ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    year: whole(calendar.months[0]?.year, now?.year ?? 0),
+    era: String(calendar.era ?? ''),
+    today: { month: whole(calendar.today?.month, 0), day: whole(calendar.today?.day, 1) },
+    events: list(journal.upcoming).filter(row => row.day > 0).map(row => ({ month: row.month, day: row.day, date: String(row.date ?? ''), text: String(row.name ?? '') })),
+    records,
+    now,
   };
 }

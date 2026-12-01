@@ -1,17 +1,29 @@
-// Builds Check numbers: the difficulty words and the other numbers the code rolls against (the reader sets them, the code rolls). From lane C1's rows when they are given;
-// otherwise the existing words (DIFFICULTY_WORDS). ctx = { setSetting(key, value), onReset() }.
+// Builds Check numbers: each group of numbers the code rolls with, told in one line, with Edit to open its fields; Reset all to default while any number can be edited.
+// numbers = { fromSettings, groups: [{ id, label, summary, rows }] } (ui/select/game-numbers.js); ctx = { setSetting(key, value), onReset(rows), memo (the open group) }.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
 import { buildSettingRow } from '../setting-row.js';
 
-export const DIFFICULTY_WORDS = Object.freeze([['easy', 10], ['fair', 12], ['hard', 14], ['very hard', 17], ['near impossible', 20]]);
+function group(item, ctx, memo) {
+  const fields = h('div', { class: 'gfieldset', hidden: memo.open === item.id ? null : true }, item.rows.map(row => buildSettingRow(row, ctx)));
+  const edit = item.rows.length ? button({
+    label: 'Edit', ariaLabel: `Edit ${item.label}`, className: 'gbtn', dataset: { act: 'numbers-edit', group: item.id },
+    onClick: () => {
+      const on = fields.hasAttribute('hidden');
+      if (on) fields.removeAttribute('hidden'); else fields.setAttribute('hidden', '');
+      memo.open = on ? item.id : null;
+    },
+  }) : null;
+  return h('div', { class: 'gnumbers', dataset: { group: item.id } },
+    h('b', null, item.label), h('div', { class: 'gnumbers-line' }, h('small', null, item.summary), edit), fields);
+}
 
-/** Builds the numbers section: one number row per difficulty word (or the given rows), and Reset all to default. */
-export function buildCheckNumbers(rows = null, ctx = {}) {
-  const shown = Array.isArray(rows) && rows.length > 0 ? rows
-    : DIFFICULTY_WORDS.map(([word, dc]) => ({ key: `checks.difficulty.${word.replace(/\s+/g, '-')}`, label: word, type: 'num', value: dc, default: dc, unit: 'DC' }));
-  return h('section', { class: 'gcard', dataset: { card: 'check-numbers' } },
-    h('div', { class: 'gsh' }, 'Check numbers', h('small', { class: 'gsh-note' }, 'the code rolls; you set the numbers')),
-    h('div', { class: 'gsteer-rows' }, shown.map(row => buildSettingRow(row, ctx))),
-    h('div', { class: 'gplan-acts' }, button({ label: 'Reset all to default', dataset: { act: 'checks-reset' }, onClick: () => ctx.onReset?.() })));
+/** Builds the box. */
+export function buildCheckNumbers(numbers = {}, ctx = {}) {
+  const groups = numbers.groups ?? [];
+  const memo = ctx.memo ?? {};
+  const editable = groups.flatMap(item => item.rows);
+  return h('div', { class: 'gbox grows', dataset: { card: 'check-numbers' } },
+    groups.map(item => group(item, ctx, memo)),
+    editable.length ? h('div', { class: 'gacts' }, button({ label: 'Reset all to default', className: 'gbtn', dataset: { act: 'checks-reset' }, onClick: () => ctx.onReset?.(editable) })) : null);
 }

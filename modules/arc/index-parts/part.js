@@ -7,6 +7,7 @@ import { DEFAULTS, SCHEMA, promptSection } from '../settings.js';
 import { ARC_WIDGET, arcWidget } from '../widget.js';
 import { createLoreDigestPart, WORLD_EVENTS_FEATURE } from '../lore-digest/part.js';
 import { judgeAfterReceive, judgeBeforeGenerate, rollHook } from '../judge/world-hooks.js';
+import { arcsQuery } from '../domain-parts/list-query.js';
 
 const lore = createLoreDigestPart();
 
@@ -49,7 +50,7 @@ export const part = {
         arc: { initial: initialArc, validate: validateArc },
     },
     commands,
-    queries: { 'director.arc': Object.assign(state => arcQuery(state), { feature: FEATURE }), ...lore.queries },
+    queries: { 'director.arc': Object.assign(state => arcQuery(state), { feature: FEATURE }), 'director.arcs': Object.assign(state => arcsQuery(state), { feature: FEATURE }), ...lore.queries },
     kinds: {},
     context: { static: () => '', tail, budget: ARC_TAIL_BUDGET },
     hooks: { ...lore.hooks, beforeGenerate, afterReceive },

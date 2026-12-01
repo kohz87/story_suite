@@ -1,4 +1,4 @@
-// Builds the News card: events the character has heard, with a state filter, heard-where-and-from lines and place and faction links.
+// Builds the News card: events the character has heard, with a state filter, heard-where-and-from lines and place links.
 import { h } from '../../kit/dom.js';
 import { chip, button } from '../../kit/controls.js';
 
@@ -27,7 +27,6 @@ function link(text, onClick, extra) {
 
 function eventRow(n, act) {
   const place = n.placeId ? act.placeName(n.placeId) : null;
-  const faction = n.factionId ? act.factionName(n.factionId) : null;
   return h('div', { class: 'ev', dataset: { event: n.id, state: n.state } },
     h('div', { class: 'eh' },
       h('b', null, n.title),
@@ -36,12 +35,11 @@ function eventRow(n, act) {
     h('p', null, n.summary),
     h('div', { class: 'meta2' },
       place ? link(`📍 ${place}`, () => act.gotoPlace(n.placeId), { dataset: { goto: n.placeId } }) : null,
-      faction ? link(`⚑ ${faction}`, () => act.setView('factions'), { dataset: { wf: 'factions' } }) : null,
       h('span', null, heardLine(n.heard)),
       n.heard.length > 1 ? h('span', null, `first heard ${n.heard[0].when}`) : null));
 }
 
-/** Builds the News card (the Director note under it is drawn by the tab); state.filter holds the chosen filter; act = { placeName, factionName, gotoPlace, setView, edit }. Null when there is no news. */
+/** Builds the News card (the Director note under it is drawn by the tab); state.filter holds the chosen filter; act = { placeName, gotoPlace, edit }. Null when there is no news. */
 export function newsCard(news, state, act) {
   const items = Array.isArray(news) ? news : [];
   if (!items.length) return null;

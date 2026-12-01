@@ -1,4 +1,4 @@
-// The colour bands a check result carries: success (green), at a cost (amber), failure (red), great (blue). A band it does not know is shown as its words, uncoloured.
+// The colour bands a check result carries: success and great (green), at a cost (amber), failure (red). A band it does not know is shown as its words, uncoloured.
 
 export const BANDS = Object.freeze({
   success: Object.freeze({ tone: 'good', label: 'success' }),

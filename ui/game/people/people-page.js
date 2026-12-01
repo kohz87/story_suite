@@ -5,31 +5,42 @@ import { pageHead } from '../page-head.js';
 import { GAME_PEOPLE_FILTERS, selectGamePeople } from './people-filter.js';
 import { portraitCard } from './portrait-card.js';
 
-/** Builds the People page from the People view-model; ctx = { openPerson(id), filter?, query? (starting values) }. */
+// NPC State's records made by hand: someone here with no record yet (Manual only makes none by itself), and anyone else by name.
+function addLines(unrecorded, add) {
+  const names = Array.isArray(unrecorded) ? unrecorded : [];
+  const button = (label, name) => h('button', { type: 'button', class: 'glink', dataset: { add: name }, onClick: () => add(name) }, label);
+  return [
+    names.length ? h('p', { class: 'ghint', dataset: { note: 'unrecorded' } }, `Here with no record yet: ${names.join(', ')}.`) : null,
+    add ? h('div', { class: 'gacts' }, names.map(name => button(`+ Add ${name}`, name)), button('+ Add a person', '')) : null,
+  ];
+}
+
+/** Builds the People page from the People view-model; ctx = { openPerson(id), addPerson(name) (null: it cannot be done), memo (keeps the filter and the search between redraws) }. */
 export function buildPeoplePage(vm = {}, ctx = {}) {
-  let filter = ctx.filter ?? 'all';
-  let query = ctx.query ?? '';
+  const memo = ctx.memo ?? {};
+  memo.filter ??= 'all';
+  memo.query ??= '';
   const grid = h('div', { class: 'pgrid', role: 'list', dataset: { grid: 'people' } });
-  const count = h('small', { class: 'fine', 'aria-live': 'polite' });
 
   function draw() {
-    const people = selectGamePeople(vm, filter, query);
-    count.textContent = `${people.length} ${people.length === 1 ? 'person' : 'people'}`;
+    const people = selectGamePeople(vm, memo.filter, memo.query);
     grid.replaceChildren(...people.map(person => h('div', { role: 'listitem' },
-      portraitCard(person, { onOpen: p => ctx.openPerson?.(p.id) }))));
-    if (!people.length) grid.replaceChildren(h('p', { class: 'fine' }, query ? 'No one met matches that search.' : 'No one here yet.'));
+      portraitCard(person, { onOpen: p => ctx.openPerson?.(p.personId) }))));
+    if (!people.length) grid.replaceChildren(h('p', { class: 'ghint', role: 'status' }, memo.query ? 'No one met matches that search.' : memo.filter === 'all' ? 'You have not met anyone yet.' : 'No one to show here.'));
   }
 
   const search = h('input', {
-    type: 'search', class: 'gsearch', placeholder: 'Search people', 'aria-label': 'Search people', value: query,
-    onInput: event => { query = event.target?.value ?? ''; draw(); },
+    type: 'search', class: 'gsearch', placeholder: 'Search name, role, place…', 'aria-label': 'Search people', value: memo.query,
+    onInput: event => { memo.query = event.target?.value ?? ''; draw(); },
   });
   const switcher = segmented({
-    items: GAME_PEOPLE_FILTERS, value: filter, label: 'Show', className: 'gseg',
-    onChange: next => { filter = next; draw(); },
+    items: GAME_PEOPLE_FILTERS, value: memo.filter, label: 'Show', className: 'gseg',
+    onChange: next => { memo.filter = next; draw(); },
   });
   draw();
   return h('section', { class: 'gpage gpeople', dataset: { page: 'people' } },
-    pageHead('People', 'Everyone you have met. A tap opens their dossier.'),
-    h('div', { class: 'grow' }, search, switcher), count, grid);
+    pageHead('People'),
+    h('div', { class: 'gfind' }, search, switcher), grid,
+    h('p', { class: 'ghint gwide' }, 'Tap anyone to open their dossier over this screen; ✕ on the dossier brings you back here.'),
+    addLines(vm.unrecorded, ctx.addPerson ?? null));
 }

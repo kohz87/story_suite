@@ -3,89 +3,82 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { BANDS, bandTone } from '../../../ui/game/pulse/band-tone.js';
 import { checkRows } from '../../../ui/select/game-checks.js';
-import { buildWorldPulse } from '../../../ui/game/pulse/world-pulse.js';
+import { checkNumbers } from '../../../ui/select/game-numbers.js';
+import { selectGamePulse } from '../../../ui/select/game-pulse.js';
 import { buildRecentPulses } from '../../../ui/game/pulse/recent-pulses.js';
-import { buildChecksCard } from '../../../ui/game/pulse/checks-card.js';
-import { DIFFICULTY_WORDS, buildCheckNumbers } from '../../../ui/game/pulse/check-numbers.js';
+import { buildCheckNumbers } from '../../../ui/game/pulse/check-numbers.js';
 import { buildRecentChecks } from '../../../ui/game/pulse/recent-checks.js';
 import { buildPulsePage } from '../../../ui/game/pulse/pulse-page.js';
+import { buildGame } from '../../../ui/fixtures/game.js';
 
 test('each band has its colour tone; an unknown band keeps its words without one', () => {
-  assert.equal(bandTone('success').tone, 'good');
-  assert.equal(bandTone('At a cost').tone, 'cost');
-  assert.equal(bandTone('failure').tone, 'bad');
-  assert.equal(bandTone('great').tone, 'great');
+  assert.deepEqual(['success', 'At a cost', 'failure', 'great'].map(b => bandTone(b).tone), ['good', 'cost', 'bad', 'great']);
   assert.deepEqual(bandTone('odd'), { tone: 'none', label: 'odd' });
   assert.equal(Object.keys(BANDS).length, 4);
 });
 
-test('checkRows turns recorded results into rows with a plain label and a band tone', () => {
-  const rows = checkRows([
-    { who: 'Sai', skill: 'Climb', difficulty: 14, die: 17, total: 19, band: 'success' },
-    { who: 'Bernd', difficulty: 12, die: 3, total: 4, band: 'failure' },
-    null,
-  ]);
-  assert.equal(rows.length, 2);
-  assert.deepEqual(rows[0], { who: 'Sai', label: 'Climb', dc: 14, die: 17, total: 19, band: 'success', tone: 'good', reply: null });
-  assert.equal(rows[1].label, 'plain check');
-  assert.equal(rows[1].tone, 'bad');
+test('checkRows turns recorded results into who, what and the working', () => {
+  const rows = checkRows([{ who: 'Sai', skill: 'Climb', dc: 14, die: 17, mod: 2, total: 19, band: 'success' }, { who: 'Bernd', difficulty: 12, die: 6, total: 4, band: 'failure' }, null]);
+  assert.deepEqual(rows[0], { who: 'Sai', what: 'Climb', working: 'vs 14 · 17 + 2', band: 'success', tone: 'good' });
+  assert.deepEqual([rows[1].what, rows[1].working], ['plain check', 'vs 12 · 6 − 2']);
   assert.deepEqual(checkRows(null), []);
 });
 
-test('the pulse hides a roll and its words until shown, and always shows a skipped pulse', () => {
+test('Check numbers: the checks module\'s settings in the mock\'s groups with their defaults, else the built-in words', () => {
+  const none = checkNumbers(null, null);
+  assert.equal(none.fromSettings, false);
+  assert.equal(none.groups[0].rows.length, 0);
+  const have = checkNumbers({ dcEasy: 11, dcFair: 12, rankNovice: 0, rankAdept: 2, weightNovice: 100 }, null);
+  assert.equal(have.groups[0].summary, 'easy 11 · fair 12');
+  assert.equal(have.groups[1].summary, 'Novice +0 · Adept +2');
+  assert.equal(have.groups[2].summary, '100%');
+  assert.deepEqual(have.groups[0].rows[0], { key: 'game.checks.dcEasy', type: 'num', label: 'easy', value: 11, default: 10 });
+});
+
+test('Edit opens one group\'s fields, and Reset all to default sends every editable row', () => {
   installFakeDom();
-  const recent = [{ roll: 9, kind: 'Mundane', text: 'A cart broke an axle', effect: 'Delay', skipped: false }, { skipped: true, text: 'missed' }];
+  const sent = [];
+  const memo = {};
+  const box = buildCheckNumbers(checkNumbers({ dcEasy: 11, rankNovice: 1 }, null), { memo, onReset: rows => sent.push(rows.map(r => r.key)) });
+  const fields = box.querySelectorAll('.gfieldset');
+  assert.equal(fields[0].hasAttribute('hidden'), true);
+  box.querySelector('[data-act="numbers-edit"]').click();
+  assert.equal(fields[0].hasAttribute('hidden'), false);
+  assert.equal(memo.open, 'words');
+  box.querySelector('[data-act="checks-reset"]').click();
+  assert.deepEqual(sent, [['game.checks.dcEasy', 'game.checks.rankNovice']]);
+  assert.equal(buildCheckNumbers(checkNumbers(null, null)).querySelector('[data-act="numbers-edit"][data-group="words"]'), null);
+});
+
+test('a pulse is named only while the plan is shown; a skipped one always says why', () => {
+  installFakeDom();
+  const recent = [{ roll: '9', kind: 'Mundane', text: 'A cart broke an axle', effect: 'Delay', skipped: false }, { skipped: true, text: 'resting' }];
   const hidden = buildRecentPulses(recent, { shown: false });
   assert.doesNotMatch(hidden.textContent, /cart broke/);
-  assert.match(hidden.textContent, /part of the plan/);
-  assert.match(hidden.textContent, /skipped/);
-  const shown = buildRecentPulses(recent, { shown: true });
-  assert.match(shown.textContent, /A cart broke an axle · Delay/);
+  assert.match(hidden.textContent, /resting.*quiet/);
+  assert.match(buildRecentPulses(recent, { shown: true }).textContent, /A cart broke an axle · rolled 9 · Delay.*happened/);
   assert.match(buildRecentPulses([]).textContent, /Nothing has moved yet/);
 });
 
-test('the world pulse card draws its setting rows and says the mode in words', () => {
-  installFakeDom();
-  const sent = [];
-  const card = buildWorldPulse([{ key: 'director.showUnderReply', label: 'Show the roll under replies', type: 'sw', value: false }],
-    { mode: 'quiet', quiet: false }, { setSetting: (k, v) => sent.push([k, v]) });
-  assert.match(card.textContent, /The pulse is quiet/);
-  assert.equal(card.querySelectorAll('.grow').length, 1);
-});
-
-test('Checks draws the rule rows given, and says so when there are none', () => {
-  installFakeDom();
-  assert.match(buildChecksCard([]).textContent, /No check settings are on/);
-  assert.equal(buildChecksCard([{ key: 'director.defaultDc', label: 'Difficulty', type: 'num', value: 15 }]).querySelectorAll('.grow').length, 1);
-});
-
-test('Check numbers use the given rows, or the existing difficulty words when none are given', () => {
-  installFakeDom();
-  assert.equal(DIFFICULTY_WORDS.length, 5);
-  const fallback = buildCheckNumbers(null, {});
-  assert.equal(fallback.querySelectorAll('.grow').length, 5);
-  let reset = 0;
-  const given = buildCheckNumbers([{ key: 'checks.x', label: 'Only one', type: 'num', value: 1 }], { onReset: () => { reset += 1; } });
-  assert.equal(given.querySelectorAll('.grow').length, 1);
-  given.querySelector('[data-act="checks-reset"]').click();
-  assert.equal(reset, 1);
+test('the Checks rows map the two switches to their features and the difficulty to the module that holds it', () => {
+  const answers = { values: {}, features: [{ id: 'story-block.preroll', on: true }, { id: 'npc-state-delta.social', on: false }] };
+  const rows = selectGamePulse(() => null, { answers }).checkRows;
+  assert.deepEqual(rows.slice(0, 2).map(r => [r.key, r.value]), [['game.preroll', true], ['game.socialDossier', false]]);
+  const own = selectGamePulse(() => null, { answers, checkValues: { dcEasy: 10, defaultDc: 13 } }).checkRows;
+  assert.deepEqual(own.filter(r => r.key === 'game.checks.defaultDc').map(r => r.value), [13]);
 });
 
 test('Recent checks colours each band, and says none have been rolled', () => {
   installFakeDom();
   assert.match(buildRecentChecks([]).textContent, /No checks rolled yet/);
-  const list = buildRecentChecks(checkRows([{ who: 'Sai', skill: 'Climb', difficulty: 14, total: 19, band: 'great' }]));
-  const row = list.querySelector('.gcheck');
+  const row = buildRecentChecks(checkRows([{ who: 'Sai', skill: 'Climb', dc: 14, total: 19, band: 'great' }])).querySelector('.gcheck');
   assert.equal(row.dataset.band, 'great');
-  assert.match(row.textContent, /vs 14/);
+  assert.match(row.textContent, /Sai · Climb · vs 14/);
 });
 
-test('the Pulse page lays out both columns from its view-model', () => {
+test('the Pulse page lays out its boxes and the wording line', () => {
   installFakeDom();
-  const page = buildPulsePage({ pulse: { mode: 'lively' }, pulseRows: [], recentPulses: [], checkRows: [], checkNumberRows: null, recentChecks: [] }, { setSetting: () => {} });
-  assert.equal(page.dataset.page, 'pulse');
-  assert.ok(page.querySelector('[data-card="world-pulse"]'));
-  assert.ok(page.querySelector('[data-card="checks"]'));
-  assert.ok(page.querySelector('[data-card="check-numbers"]'));
-  assert.ok(page.querySelector('[data-card="recent-checks"]'));
+  const page = buildPulsePage(buildGame({ planShown: true }).pulse, { setSetting: () => {} });
+  for (const card of ['world-pulse', 'recent-pulses', 'checks', 'check-numbers', 'recent-checks']) assert.ok(page.querySelector(`[data-card="${card}"]`), card);
+  assert.match(page.textContent, /Prompts and card › Checks/);
 });

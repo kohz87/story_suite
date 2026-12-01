@@ -50,11 +50,11 @@ test('controls remount with the chosen switch', () => {
 
 test('the Story plan switch rebuilds the Story view-model', async () => {
   const { h } = setup('?tab=story');
-  assert.equal(h.port.view('story').plan.shown, false);
+  assert.equal(h.port.view('game').story.plan.shown, false);
   await h.port.command('prefs.spoiler.set', { chatId: 'x', level: 'plan', value: true });
-  assert.equal(h.port.view('story').plan.shown, true);
+  assert.equal(h.port.view('game').story.plan.shown, true);
   assert.equal(h.state.plan, 'on');
-  assert.ok(h.port.view('story').beats.items.length > 0);
+  assert.ok(h.port.view('game').story.threads.items.length > 0);
 });
 
 test('the fight step and bag load switches reach the fixtures', () => {

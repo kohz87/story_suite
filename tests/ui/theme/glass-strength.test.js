@@ -24,6 +24,8 @@ const ALLOWED_FILLS = Object.freeze([
   ['shell.css', '.su-root[data-scheme="light"] .su-back::after', 'shading of the sky picture (the backdrop), not a glass surface'],
   ['dossier.css', '.bigring .prof', 'the Profile label on the portrait photo: a solid pill for legibility over a picture'],
   ['dossier-map.css', '.rring .prof', 'the Profile label on the Map tab\'s portrait photo: a solid pill for legibility over a picture'],
+  ['game-pages.css', '.gframe .pc-star', 'the followed star on a People card\'s portrait: a solid pill for legibility over a picture'],
+  ['game-pages.css', '.gframe .pc-cap', 'the shade under a People card\'s name, over the portrait'],
 ]);
 
 function rules() {

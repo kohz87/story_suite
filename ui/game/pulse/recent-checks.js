@@ -1,13 +1,12 @@
-// Builds Recent checks: each check's result in its colour band (green success, amber at a cost, red failure, blue great), with who, the skill or plain check, the difficulty and the total.
-// rows come from ui/select/game-checks.js: [{ who, label, dc, die, total, band, tone }].
+// Builds Recent checks: each check's who and what, its working, and its result in a coloured band (success and great green, at a cost amber, failure red).
+// rows come from ui/select/game-checks.js: [{ who, what, working, band, tone }].
 import { h } from '../../kit/dom.js';
 
-/** Builds the list; with no checks it says none have been rolled. */
+/** Builds the box; with no checks it says none have been rolled. */
 export function buildRecentChecks(rows = []) {
-  if (!rows.length) return h('section', { class: 'gchecks', dataset: { card: 'recent-checks' } }, h('div', { class: 'gsh' }, 'Recent checks'), h('p', { class: 'fine' }, 'No checks rolled yet.'));
-  return h('section', { class: 'gchecks', dataset: { card: 'recent-checks' } }, h('div', { class: 'gsh' }, 'Recent checks'),
-    h('div', { class: 'gevents' }, rows.map(row => h('div', { class: ['gcheck', `band-${row.tone}`].join(' '), dataset: { band: row.tone } },
-      h('span', { class: 'gcheck-band' }, row.band),
-      h('span', null, h('b', null, row.who), h('small', null, `${row.label}${row.dc !== null ? ` · vs ${row.dc}` : ''}`)),
-      h('span', { class: 'gevent-date' }, row.total !== null ? String(row.total) : '—')))));
+  return h('div', { class: 'gbox gevl', dataset: { card: 'recent-checks' } },
+    rows.length ? rows.map(row => h('div', { class: ['gline', 'gcheck', `band-${row.tone}`].join(' '), dataset: { band: row.tone } },
+      h('span', null, [row.who, row.what].filter(Boolean).join(' · '), row.working ? h('small', null, ` · ${row.working}`) : null),
+      h('span', { class: 'gband' }, row.band)))
+      : h('p', { class: 'ghint' }, 'No checks rolled yet.'));
 }

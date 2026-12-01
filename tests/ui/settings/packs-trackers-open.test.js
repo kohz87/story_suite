@@ -1,4 +1,4 @@
-// Settings › Packs and trackers: each tracker button opens its own Story › Trackers sheet (the mount, the page and the Story tab, no stubs between).
+// Settings › Packs and trackers: each tracker button opens its own trackers sheet (the mount, the page and the sheet, no stubs between).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
@@ -17,14 +17,14 @@ function openPacks() {
   return { doc, suite, press };
 }
 
-test('Edit fields on a tracker closes Settings and opens that tracker’s editor on Story › Trackers', async () => {
+test('Edit fields on a tracker closes Settings and opens that tracker’s editor in the trackers sheet', async () => {
   const { doc, suite, press } = openPacks();
   assert.equal(press('Edit fields').length, 2);
   press('Edit fields')[1].click();
   await flush();
   assert.ok(doc.body.querySelector('.si3[data-sec="packs"]').closest('[hidden]'), 'Settings is closed');
   assert.ok(doc.body.querySelector('[data-view="trackers"]'));
-  assert.match(doc.body.querySelector('.sh-ov')?.textContent ?? '', /Edit Ship/);
+  assert.match(doc.body.querySelectorAll('.sh-ov').at(-1)?.textContent ?? '', /Edit Ship/);
   suite.destroy();
 });
 
@@ -43,7 +43,7 @@ test('the sheet opens once: a redraw of the Trackers view does not reopen it', a
   const { doc, suite, press } = openPacks();
   press('Add from a template')[0].click();
   await flush();
-  doc.body.querySelector('.sh-ov').remove();
+  for (const sheet of doc.body.querySelectorAll('.sh-ov')) sheet.remove();
   suite.open('story');
   await flush();
   assert.equal(Boolean(doc.body.querySelector('.sh-ov')), false);
