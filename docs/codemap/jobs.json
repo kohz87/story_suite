@@ -1245,5 +1245,9 @@
   "tests/modules/inventory/bag-equipment.test.js": "Tests the Equipment group: You with worn gear, a person with keepsakes given a group and one without left out.",
   "tests/modules/inventory/bag-groups.test.js": "Tests the Bag query’s three groups together: which rows go to Carried, Equipment and Left at, and the empty Bag.",
   "modules/inventory/keepsake-line.js": "Reads the give and take change lines: to: on a minus line gives an item to a person, from: on a plus line takes it back when that person holds it.",
-  "tests/modules/inventory/keepsake-line.test.js": "Tests the give and take lines: to: gives, from: takes back only from a holder, and other lines are neither."
+  "tests/modules/inventory/keepsake-line.test.js": "Tests the give and take lines: to: gives, from: takes back only from a holder, and other lines are neither.",
+  "modules/inventory/edit-parts/container-edit.js": "The reader’s Edit of where an item sits: puts a carried stack into a carried container within the two-level limit, or takes it out when the container is blank.",
+  "modules/inventory/edit-parts/keepsake-edit.js": "Gives a companion one item as a keepsake (one item, room on their list) and takes a keepsake back into the inventory with its worn condition, returning the list without it.",
+  "tests/modules/inventory/container-edit.test.js": "Tests the Bag Edit of a stack’s container: into a container, out of one when blank, a third level refused, and no change without the key.",
+  "tests/modules/inventory/keepsake-edit.test.js": "Tests giving an item away (one item, a full list refused) and taking a keepsake back (its condition, merging into a loose stack, the unknown name, the refusal)."
 }

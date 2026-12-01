@@ -1,0 +1,17 @@
+// The reader's Edit of where an item sits (`inventory.edit { stack, container }`, B2 item 1): into a carried container (checked by
+// container-nest.js), or out of one when the container is blank. The stack's `in` is the only thing it writes.
+
+import { nestCheck } from '../container-nest.js';
+
+/** Sets or clears a carried stack's `in`: `payload.container` is the container stack's ID, or blank to take the stack out. */
+export function containerEdit(ctx, inv, stack, payload) {
+    const to = payload?.container;
+    if (to === undefined) return;
+    if (to === null || to === '') {
+        delete stack.in;
+        return;
+    }
+    const check = nestCheck(inv, stack.id, String(to));
+    if (!check.ok) ctx.fail('REFUSED', check.reason);
+    stack.in = String(to);
+}
