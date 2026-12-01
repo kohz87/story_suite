@@ -850,7 +850,7 @@
   "ui/tabs/bag/gear-stats.js": "The gear Stats picker: −/+ rows (the Party stat sheet's) that place a piece's points on at most two stats up to its budget, the default pick from the name or slot, and the \"+1 DEX · +1 AGI\" line.",
   "ui/tabs/bag/item-add-gear.js": "The Bag + Add form's gear fields (Slot, Rarity while the starting kit is open, Stats) and the plan of what Add sends: stats with the add in the kit, the repoint edit after it, none when untouched.",
   "ui/tabs/bag/item-grid.js": "Builds the Items card: find box, filter chips and the grid of item tiles (rarity, quantity, wearer, new and torn marks).",
-  "ui/tabs/bag/item-sheet.js": "Builds the item sheet body: tile, rarity and kind chips, details, and the Wear on / Take off / Carry as bag / Put down / Take back / Use on / Drop actions.",
+  "ui/tabs/bag/item-sheet.js": "Builds the item sheet body: tile, rarity and kind chips, details, and the Wear on / Take off / Give to / Carry as bag / Put down / Take back / Use on / Drop actions.",
   "ui/tabs/bag/mount-form.js": "The Bag › Transport mount form: + Add (mounts.add) and a mount's Edit (mounts.edit), the kind from the engine's list and the pace following it.",
   "ui/tabs/bag/purse-load.js": "Builds the Purse card (coins, this turn's changes, edit money) with the party load bar and its source chips.",
   "ui/tabs/bag/rates-sheet.js": "Builds the Prices here sheet body: the going rates for this place and the note on how they are worked out.",
@@ -1262,5 +1262,7 @@
   "tests/modules/inventory/bag-flow.helpers.js": "Test helper: a real-pipeline Bag story, the Bag's shape in names, and the replay-equals-live check.",
   "tests/modules/inventory/bag-places-flow.test.js": "Tests containers and things left at a place through the real pipeline, with swipe, delete, rewind, Re-read and reload.",
   "tests/modules/inventory/bag-keepsake-flow.test.js": "Tests giving an item as a person's keepsake and taking it back, by line and by command, with replay equal to live.",
-  "tests/modules/inventory/helpers/hand-over.js": "Test helper: a module that hands a stack to a party member, which the reader’s own Give no longer does."
+  "tests/modules/inventory/helpers/hand-over.js": "Test helper: a module that hands a stack to a party member, which the reader’s own Give no longer does.",
+  "ui/select/bag-boxes.js": "What the Bag item sheet offers an item of yours: the containers its Edit may put it in, and the people present it may be given to.",
+  "tests/ui/tabs/bag/item-sheet-give.test.js": "Tests the item sheet’s Give to… for the people present and the Edit form’s Container, from the real queries’ shapes to the commands sent."
 }

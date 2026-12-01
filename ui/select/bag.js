@@ -4,6 +4,7 @@ import { money } from './money.js';
 import { slotWordOf } from '../../modules/inventory/gear.js';
 import { purseLines } from './purse-lines.js';
 import { labelsOf, relabel } from './stat-labels.js';
+import { boxChoices, giveTargets } from './bag-boxes.js';
 
 const KIND_OF = { equipment: 'gear', consumable: 'use', supply: 'supply', goods: 'goods', material: 'material', quest: 'quest' };
 const GLYPH_OF_SLOT = { weapon: 'weapon', body: 'armor', 'off-hand': 'offhand', head: 'head', cloak: 'cloak', feet: 'feet', 'accessory-1': 'accessory', 'accessory-2': 'accessory', accessory: 'accessory' };
@@ -44,6 +45,7 @@ function itemOf(row, ctx) {
     // One tile for same-named things kept as several stacks (each story line brings its own note): an unworn non-gear stack's pile key (name, kind, owner, who left with it).
     ...(kind !== 'gear' && !worn ? { pile: [kind, String(row.name).trim().toLowerCase(), String(row.owner ?? ''), typeof info?.gone === 'string' ? info.gone : ''].join('|') } : {}),
     ...carryOf(info, ctx.packs?.[row.stack], kind === 'gear' && Boolean(slotWordOf(row.slot))),
+    ...(ctx.boxes?.[row.stack] ?? {}),
     // Held by someone who left (their name): the sheet offers Take back.
     ...(typeof info?.gone === 'string' ? { gone: info.gone, ...(isRecord(info.bound) ? { bound: true } : {}) } : {}),
   };
@@ -82,13 +84,14 @@ const originOf = from => (typeof from === 'string' && !/^rc_/u.test(from) ? from
 
 /**
  * Bag view-model from { rpg, items: inventory.items, counts: inventory.counts (pieces per def+owner for unstacked items), gear: gear.view, wallet: inventory.wallet, currency: inventory.currency,
- * mounts: mounts.list, pace: mounts.pace, changes: reply.changes (the head reply's lines; the purse's coin lines are the turn's), encumbrance: inventory.encumbrance (null while it is off: the narrator is told nothing), carriers: gear.view's `carriers` (mounts with the party, what each adds; `packs`: the items that can be carried as a bag), pcId, labels: gear.statLabels (the names the gear's stats show under) }; null when inventory.items does not answer.
+ * mounts: mounts.list, pace: mounts.pace, people: people.list (who is present: Give to…), changes: reply.changes (the head reply's lines; the purse's coin lines are the turn's), encumbrance: inventory.encumbrance (null while it is off: the narrator is told nothing), carriers: gear.view's `carriers` (mounts with the party, what each adds; `packs`: the items that can be carried as a bag), pcId, labels: gear.statLabels (the names the gear's stats show under) }; null when inventory.items does not answer.
  */
-export function selectBag({ rpg = false, items, counts, gear, wallet, currency, mounts, pace, carriers, changes, encumbrance, pcId = null, labels = null } = {}) {
+export function selectBag({ rpg = false, items, counts, gear, wallet, currency, mounts, pace, carriers, changes, encumbrance, people, pcId = null, labels = null } = {}) {
   if (!Array.isArray(items)) return null;
   const packs = Object.fromEntries((Array.isArray(carriers?.packs) ? carriers.packs : []).filter(isRecord).map(pack => [pack.stack, pack]));
   const shown = labelsOf(labels);
-  const ctx = { labels: shown, rows: gear?.rows, currency, pcId, counts: isRecord(counts) ? counts : {}, packs };
+  const ctx = { labels: shown, rows: gear?.rows, currency, pcId, counts: isRecord(counts) ? counts : {}, packs, boxes: boxChoices(items, packs) };
+  const givees = giveTargets(people);
   const list = items.filter(row => isRecord(row) && KIND_OF[row.kind]).map(row => itemOf(row, ctx));
   // (the grid lists a worn piece under Worn only, so "In bag" and the kind chips count the unworn ones)
   const loose = list.filter(item => item.wornBy === null);
@@ -102,6 +105,7 @@ export function selectBag({ rpg = false, items, counts, gear, wallet, currency, 
     gear: { on: gear?.on === true, kit: gear?.kit?.open === true, ...(shown ? { labels: shown } : {}) },
     filters: FILTER_KEYS.map(key => ({ key, count: countOf[key] ?? tiles(loose.filter(item => item.kind === key)) })),
     items: list,
+    ...(givees.length ? { givees } : {}),
     // The wallet keeps one amount under `coin` (inventory/state.js WALLET_KEY): the denominations are in `words`, so `coins` stays null; `thisTurn` is the head reply's coin line; no rates yet.
     purse: { coins: null, words: money(wallet?.coin ?? 0, currency), thisTurn: purseLines(changes, currency), rates: null },
     load: isRecord(carry) && carry.capacity > 0

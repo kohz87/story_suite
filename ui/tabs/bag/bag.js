@@ -9,7 +9,7 @@ import { itemAddForm } from './item-add.js';
 
 /** Builds the Bag tab from a `bag` view-model; ctx = { prefs, port, members, openSheet(el, label), close() }. Empty cards are left out. */
 export function bagTab(bag = {}, ctx = {}) {
-  const sheetCtx = { ...ctx, rpg: Boolean(bag.rpg) };
+  const sheetCtx = { ...ctx, rpg: Boolean(bag.rpg), givees: bag.givees ?? [] };
   const full = {
     ...sheetCtx,
     onItem: item => ctx.openSheet?.(itemSheet(item, sheetCtx), item.name),

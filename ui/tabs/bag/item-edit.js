@@ -1,4 +1,4 @@
-// Builds the item sheet's Edit form (name, count, description, the reader's note; weight of any item and soak of armour when RPG is on; rarity of a hand-made piece; slot of gear no cast member holds;
+// Builds the item sheet's Edit form (name, count, description, the container it is in, the reader's note; weight of any item and soak of armour when RPG is on; rarity of a hand-made piece; slot of gear no cast member holds;
 // Carries, what the item adds to carrying, with gear on; Kind, to mark any item but gear as a supply or take the mark off, or to turn the story's goods into gear and back) and the patch Save sends to inventory.edit (Carries goes to inventory.carry).
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
@@ -39,6 +39,7 @@ export function itemPatch(item, values, rpg = false) {
   if (values.qty !== '' && Number.isInteger(qty) && qty >= 1 && qty !== countOf(item)) Object.assign(patch, { qty, group: true });
   const desc = values.desc?.trim();
   if (desc !== undefined && desc !== (item.desc ?? '')) patch.desc = desc;
+  if (values.container !== undefined && values.container !== (item.inside ?? '')) patch.container = values.container;
   const note = (values.note ?? '').trim();
   if (note !== (item.note ?? '').trim()) patch.note = note;
   if (values.kind && ownKind(item) && values.kind !== ownKind(item)) patch.kind = values.kind;
@@ -68,6 +69,8 @@ export function itemEditForm(item, { rpg = false, onSave, onCancel } = {}) {
   const qty = h('input', { type: 'number', min: '1', step: '1', value: String(countOf(item)) });
   const desc = h('input', { type: 'text', maxlength: '120', value: item.desc ?? '', placeholder: 'What it is', dataset: { field: 'desc' } });
   const note = h('textarea', { rows: 2, value: item.note ?? '', placeholder: 'No note' });
+  const box = item.boxes ? h('select', { dataset: { field: 'container' } }, [h('option', { value: '', selected: !item.inside }, 'None'), ...item.boxes.map(b => h('option', { value: b.stack, selected: b.stack === item.inside }, b.name))]) : null;
+  if (box) box.value = item.inside ?? '';
   const kinds = kindChoices(item, rpg);
   const kind = kinds.length ? h('select', { dataset: { field: 'kind' }, onChange: () => matchKind() }, kinds.map(([value, label]) => h('option', { value, selected: value === ownKind(item) }, label))) : null;
   if (kind) kind.value = ownKind(item);
@@ -101,7 +104,7 @@ export function itemEditForm(item, { rpg = false, onSave, onCancel } = {}) {
   const save = async () => {
     if (busy) return;
     const payload = itemPatch(item, {
-      name: name.value, qty: qty.value, desc: desc.value, note: note.value, ...(kind ? { kind: kind.value } : {}), ...(weight ? { weight: weight.value } : {}), ...(soak ? { soak: soak.value } : {}), ...(rarity ? { rarity: rarity.value } : {}), ...(slot ? { slot: slot.value } : {}),
+      name: name.value, qty: qty.value, desc: desc.value, note: note.value, ...(box ? { container: box.value } : {}), ...(kind ? { kind: kind.value } : {}), ...(weight ? { weight: weight.value } : {}), ...(soak ? { soak: soak.value } : {}), ...(rarity ? { rarity: rarity.value } : {}), ...(slot ? { slot: slot.value } : {}),
     }, rpg);
     const carry = carries ? carries.read() : { carry: null };
     if (carry.error) { show(carry.error); return; }
@@ -124,6 +127,7 @@ export function itemEditForm(item, { rpg = false, onSave, onCancel } = {}) {
     kind ? field('Kind', kind) : null,
     field('Count', qty),
     field('Description', desc),
+    box ? field('Container', box) : null,
     field('Your note', note),
     weight ? field('Weight each', weight) : null,
     soakField,

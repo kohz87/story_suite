@@ -48,6 +48,9 @@ const ITEM = {
   isBag: { $optional: T.BOOLEAN },
   // Whoever holds it left the party (their name): Take back.
   gone: { $optional: T.STRING },
+  // A carried stack of yours: the container it is in ('' for none) and those the Edit form's Container offers.
+  inside: { $optional: T.STRING },
+  boxes: { $optional: [{ stack: T.STRING, name: T.STRING }] },
 };
 
 const ASSET = {
@@ -75,6 +78,8 @@ export const BAG_SHAPE = {
   gear: { $optional: { on: T.BOOLEAN, kit: T.BOOLEAN, labels: { $optional: T.ANY } } },
   filters: [{ key: { $enum: ['all', 'worn', 'gear', 'use', 'supply', 'goods', 'material', 'quest'] }, count: T.NUMBER }],
   items: [ITEM],
+  // The people present that Give to… offers (an item becomes their keepsake).
+  givees: { $optional: [{ id: T.STRING, name: T.STRING, portrait: { $nullable: T.STRING } }] },
   purse: {
     coins: { $nullable: { gold: T.NUMBER, silver: T.NUMBER, copper: T.NUMBER } },
     words: T.STRING,

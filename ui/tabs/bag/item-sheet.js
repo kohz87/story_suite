@@ -1,4 +1,4 @@
-// Builds the item sheet body: tile, rarity and kind chips, details, and the Wear on / Take off / Carry as bag / Put down / Take back / Use on / Drop actions.
+// Builds the item sheet body: tile, rarity and kind chips, details, and the Wear on / Take off / Give to / Carry as bag / Put down / Take back / Use on / Drop actions.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
 import { itemTile, memberName, KIND_LABEL } from './item-grid.js';
@@ -52,14 +52,14 @@ export function itemSheet(item, ctx = {}) {
   // the reader can set the slot there.
   const send = async (type, payload) => {
     const result = ctx.port?.command(type, payload);
-    if (type !== 'item.equip' && type !== 'inventory.bag') { ctx.close?.(); return; }
+    if (!['item.equip', 'inventory.bag', 'inventory.give'].includes(type)) { ctx.close?.(); return; }
     const answer = await result;
     if (answer && answer.ok === false) { refused(answer.message, type); return; }
     ctx.close?.();
   };
   const slotEditable = Boolean(ctx.rpg) && (item.hand === true || item.slotEdit === true) && item.kind === 'gear';
   const refused = (message, type) => picker.replaceChildren(
-    h('p', { class: 'fine err', role: 'alert' }, message || (type === 'inventory.bag' ? 'That cannot be carried as a bag.' : 'That cannot be worn.')),
+    h('p', { class: 'fine err', role: 'alert' }, message || ({ 'inventory.bag': 'That cannot be carried as a bag.', 'inventory.give': 'That cannot be given.' }[type] ?? 'That cannot be worn.')),
     slotEditable && type === 'item.equip' ? h('div', { class: 'brow' }, button({ label: 'Edit item', tone: 'primary', onClick: () => edit(true) })) : null,
   );
   // What each pick sends (the commands read `owner` / `to`, and the main character's things belong to `party`).
@@ -79,6 +79,15 @@ export function itemSheet(item, ctx = {}) {
       ))),
     );
   };
+  // Give to… (an item of yours): one of it becomes the keepsake of a person present (`inventory.give`).
+  const pickPerson = () => picker.replaceChildren(
+    h('div', { class: 'secl' }, 'Give to'),
+    h('div', { class: 'pick' }, ctx.givees.map(who => h(
+      'button',
+      { type: 'button', class: 'mb', dataset: { person: who.id }, onClick: () => send('inventory.give', { stack: item.stack, person: who.id }) },
+      portraitEl({ name: who.name, portrait: who.portrait }, 'a'), who.name,
+    ))),
+  );
   const gear = item.kind === 'gear';
   const actions = [];
   // The reader hands nothing to a companion from here (their things are NPC State keepsakes); what one holds can come back.
@@ -100,6 +109,8 @@ export function itemSheet(item, ctx = {}) {
   if (item.kind === 'use' && can(ctx, 'item.use')) actions.push(button({ label: 'Use on…', tone: 'primary', onClick: () => pick('Use on', 'item.use') }));
   // An item that can be carried as a bag (gear.view's packs): the member picker sends inventory.bag (the Party Bag slot's command).
   if (item.bagLike) actions.push(button({ label: 'Carry as bag…', tone: actions.length ? undefined : 'primary', onClick: () => pick('Carry as bag', 'inventory.bag') }));
+  const yours = !item.gone && !item.bound && (!item.wornBy || ownerOf(item.wornBy, ctx.pcId) === 'party');
+  if (yours && ctx.givees?.length) actions.push(button({ label: 'Give to…', tone: actions.length ? undefined : 'primary', onClick: pickPerson }));
   const kindLabel = KIND_LABEL[item.kind] + (gear && item.glyph ? ` · ${item.glyph === 'bagslot' ? 'Bag' : item.glyph[0].toUpperCase() + item.glyph.slice(1)}` : '');
   const head = withEdit => h('div', { class: 'dh' }, itemTile(item, rpg, 'sm'), h('div', null,
     h('div', { class: 'dn' }, item.name),
