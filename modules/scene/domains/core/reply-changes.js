@@ -26,10 +26,10 @@ const ownLines = receipts => receipts.filter(cardOf).map(receipt => ({ glyph: 'n
 
 // The lines other parts word themselves (the time a reply passed, its quests and leads): each answers [{ glyph, line, detail, applied, receipts }].
 const PART_QUERIES = ['time.replyLines', 'quest.replyLines'];
-function partLines(tools, index, assisted) {
+function partLines(tools, index, assisted, since) {
   return PART_QUERIES.flatMap(name => {
     let answer = [];
-    try { answer = tools?.hasQuery?.(name) ? tools.query(name, { index }) ?? [] : []; } catch { answer = []; }
+    try { answer = tools?.hasQuery?.(name) ? tools.query(name, { index, ...(since ? { since } : {}) }) ?? [] : []; } catch { answer = []; }
     return answer.map(({ receipts, ...line }) => ({ ...line, assist: receipts.length > 0 && receipts.every(id => assisted.has(id)) }));
   });
 }
@@ -127,7 +127,7 @@ export function replyChanges(state, args, tools, headIndex) {
   const wanted = isRec(args) && Number.isInteger(args.index) ? args.index : headOf(headIndex);
   if (!Number.isInteger(wanted) || wanted < 0) return null;
   const receipts = receiptsAt(tools, wanted, state);
-  const parts = partLines(tools, wanted, new Set(receiptsOf(tools, wanted).filter(fromAssist).map(receipt => receipt.id)));
+  const parts = partLines(tools, wanted, new Set(receiptsOf(tools, wanted).filter(fromAssist).map(receipt => receipt.id)), isRec(args) ? args.since : null);
   if (!receipts.length && !parts.length) return null;
   let weather = null;
   try { weather = tools?.hasQuery?.('scene.weather') ? text(tools.query('scene.weather')?.text) || null : null; } catch { weather = null; }

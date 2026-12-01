@@ -58,9 +58,11 @@ test('a feeling going down is a red chip, one going up green', () => {
   assert.equal(move('Torka: trust 5 → 3'), 'bad');
   assert.equal(move('Torka: trust -2 → -4'), 'bad');
   assert.equal(move('Torka: trust 3 → 5'), 'good');
+  assert.equal(move('Torka: tension 3 → 5'), 'bad', 'tension rising is for the worse');
+  assert.equal(move('Torka: tension 5 → 3'), 'good');
 });
 
 test('a module\'s own line is filed under its module, the core\'s under Other, and NPC State is called that', () => {
   const note = (from, line) => ({ glyph: 'note', line, from, applied: true });
-  assert.deepEqual(changeAreasOf([note('story-block', 'a'), note('text-rpg', 'b'), note('people', 'c'), { glyph: 'up', line: 'd' }]).map(group => group.area), ['Skills', 'Text Rpg', 'NPC State', 'Other']);
+  assert.deepEqual(changeAreasOf([note('story-block', 'a'), note('text-rpg', 'b'), note('people', 'c'), { glyph: 'up', line: 'd' }]).map(group => group.area), ['Skills', 'Text RPG', 'NPC State', 'Other']);
 });

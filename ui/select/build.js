@@ -34,7 +34,7 @@ import { selectRoster } from './roster.js';
 import { liveLorebookRows } from './packs-lorebook.js';
 import { arcController } from '../../modules/arc/controller.js';
 import { replyCardsOf } from './reply-card.js';
-import { selectReplyLog, replyIndexes } from './reply-log.js';
+import { selectReplyLog, sinceArgs, replyIndexes } from './reply-log.js';
 import { selectReplyActions } from './reply-actions.js';
 import { selectHistory } from './history.js';
 
@@ -88,7 +88,9 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
     chat: (read, args) => {
       const at = Number.isInteger(args?.index) && args.index >= 0 ? args.index : null;
       const chat = ctx()?.chat ?? [];
-      const s = scene(at === null ? read : (name, a) => read(name, name === 'reply.changes' ? { asOf: at, index: at } : a));
+      // (the sheet's reply: the one asked for, else the newest, which is told only what its clock read before it)
+      const of = at ?? replyIndexes(chat).at(-1) ?? -1;
+      const s = scene((name, a) => read(name, name !== 'reply.changes' ? a : { ...(at === null ? a : { asOf: at, index: at }), ...sinceArgs(read, of) }));
       const replyMenu = selectReplyMenu(s.answers, { ...s.opts, repaired: repairedAt(chat, at), recorded: recordedAt(chat, at) });
       if (at !== null) return { replies: [], head: null, replyMenu };
       // the loot the newest reply laid out (its own, taken or not), for its action line

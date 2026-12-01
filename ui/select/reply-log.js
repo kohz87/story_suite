@@ -16,11 +16,19 @@ const list = value => (Array.isArray(value) ? value : []);
 // A reader whose every question is asked of the state after reply `index`.
 const readerAt = (read, index) => (name, args) => read(name, { ...(args ?? {}), asOf: index });
 
+/** The arguments `reply.changes` takes about reply `index` beside it: `since`, the story clock after the message before (replayed, so it holds after a delete). */
+export function sinceArgs(read, index) {
+  if (!(index > 0)) return {};
+  const minutes = read('director.time', { asOf: index - 1 })?.minutes;
+  return { since: { index, minutes: Number.isInteger(minutes) ? minutes : null } };
+}
+
 function answersAt(read, index) {
   const ask = readerAt(read, index);
   const out = {};
   for (const name of STATE) out[name] = ask(name, {});
-  for (const name of ['reply.changes', ROLLS_QUERY]) out[name] = ask(name, { index });
+  out['reply.changes'] = ask('reply.changes', { index, ...sinceArgs(read, index) });
+  out[ROLLS_QUERY] = ask(ROLLS_QUERY, { index });
   return out;
 }
 

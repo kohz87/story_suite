@@ -5,7 +5,7 @@ const FIXED = Object.freeze(['Time', 'Place', 'Money', 'Bag', 'People', 'Journal
 // The glyphs `reply.changes` sends. A `note` is a module's own line, filed under that module's name.
 const AREA_OF = Object.freeze({ clock: 'Time', road: 'Place', coin: 'Money', item: 'Bag', people: 'People', quest: 'Journal', 'quest-done': 'Journal', up: 'Skills' });
 // Module ids whose name is not their words capitalised; the core's own id names nothing a reader knows.
-const MODULE_NAMES = Object.freeze({ 'story-block': 'Other', people: 'NPC State', 'npc-state': 'NPC State' });
+const MODULE_NAMES = Object.freeze({ 'story-block': 'Other', people: 'NPC State', 'npc-state': 'NPC State', 'text-rpg': 'Text RPG' });
 const isRec = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const list = value => (Array.isArray(value) ? value.filter(isRec) : []);
@@ -38,10 +38,12 @@ export function notUsedOf(lines) {
   return list(lines).filter(row => row.applied === false && text(row.line)).map(row => ({ line: text(row.line), reason: text(row.detail) || 'not applied' }));
 }
 
-// A feeling move reads "Name: meter before → after".
-const fell = word => {
-  const move = /\s(-?\d+) → (-?\d+)$/u.exec(word);
-  return Boolean(move) && Number(move[2]) < Number(move[1]);
+// A feeling move reads "Name: meter before → after". It is for the worse when it falls, and for tension (NPC State's warning meter) when it rises.
+const worse = word => {
+  const move = /:\s(\S.*?)\s(-?\d+) → (-?\d+)$/u.exec(word);
+  if (!move) return false;
+  const by = Number(move[3]) - Number(move[2]);
+  return move[1].toLowerCase() === 'tension' ? by > 0 : by < 0;
 };
 
 function chipOf(row) {
@@ -49,12 +51,12 @@ function chipOf(row) {
   if (row.held === true) return { tone: 'plain', text: word };
   // (an open quest or lead is amber and points on: it is what comes next)
   if (row.glyph === 'quest') return { tone: 'warn', text: `${word} ›` };
-  return { tone: /^[−-]/u.test(word) || (row.glyph === 'people' && fell(word)) ? 'bad' : 'good', text: word };
+  return { tone: /^[−-]/u.test(word) || (row.glyph === 'people' && worse(word)) ? 'bad' : 'good', text: word };
 }
 
 /**
  * The folded section's chips: at most four applied lines, one from each area (in area order) before a second from any; the time's only when nothing
- * else changed (the card shows the time). Each is { tone, text }: a minus or a feeling going down red, a held-back move neutral, an open quest's
+ * else changed (the card shows the time). Each is { tone, text }: a minus or a feeling turning for the worse red, a held-back move neutral, an open quest's
  * amber with a "›", the rest green. A reply with no applied line gives [].
  */
 export function changeChipsOf(lines) {

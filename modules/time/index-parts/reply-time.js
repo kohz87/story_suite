@@ -17,25 +17,26 @@ const span = minutes => {
     return parts.filter(([n]) => n > 0).map(([n, unit]) => `${n} ${unit}`).join(' ');
 };
 
-// The clock as the reply left it and as it began. The end is the replayed clock of the state asked on (`now`). When every write was a move, the start
-// is that end less the moves, so it follows an earlier reply that was edited or deleted; after a set, it is the clock the first receipt read.
-function clockSpan(moves, now, edited) {
-    const last = moves.at(-1).data;
-    const end = !edited && isInt(now) ? now : last.minutes;
-    const relative = moves.every(({ type, data }) => type === 'director.advance' || data.kind === 'move');
-    const read = moves.map(({ data }) => data.from);
-    if (relative && read.every(isInt)) return { start: end - moves.reduce((sum, { data }) => sum + data.minutes - data.from, 0), end };
-    return { start: isInt(read[0]) ? read[0] : null, end };
+// The clock as the reply left it and as it began. The end is the replayed clock of the state asked on (`now`). The start is `before` when the caller
+// gives it (the replayed clock after the message before; null: no clock yet). Without it, a reply of moves only starts at the end less its moves; after
+// a set, what the receipt read then may be stale (an earlier reply edited or deleted since), so no start is said.
+function clockSpan(moves, now, edited, before) {
+    const end = !edited && isInt(now) ? now : moves.at(-1).data.minutes;
+    if (before !== undefined) return { start: isInt(before) ? before : null, end };
+    const relative = moves.every(({ type, data }) => (type === 'director.advance' || data.kind === 'move') && isInt(data.from));
+    return { start: relative ? end - moves.reduce((sum, { data }) => sum + data.minutes - data.from, 0) : null, end };
 }
 
-function timeLine(moves, now, edited) {
-    const { start, end } = clockSpan(moves, now, edited);
+function timeLine(moves, now, edited, before) {
+    const { start, end } = clockSpan(moves, now, edited, before);
     if (!isInt(end) || start === end) return null;
     const line = start === null ? face(end) : `${face(start)} → ${face(end)}${end > start ? ` (+${span(end - start)})` : ''}`;
-    return { glyph: 'clock', line, detail: null, applied: true, receipts: moves.map(receipt => receipt.id) };
+    // The world's own hour for a reply that told no time says why.
+    const own = moves.every(({ data }) => data.cause === 'world-clock');
+    return { glyph: 'clock', line, detail: own ? String(moves[0].data.reason ?? '') || null : null, applied: true, receipts: moves.map(receipt => receipt.id) };
 }
 
-/** `time.replyLines({ index })` → [{ glyph, line, detail, applied, receipts }]: the time reply `index` passed (one line), then the time lines it did not use. */
+/** `time.replyLines({ index, since? })` (`since`: { index, minutes }, the clock before reply `index`; used only for that reply) → [{ glyph, line, detail, applied, receipts }]: the time reply `index` passed (one line), then the time lines it did not use. */
 export function replyTimeLines(state, args, tools) {
     let entries = [];
     try { entries = tools?.receipts?.() ?? []; } catch { entries = []; }
@@ -46,6 +47,7 @@ export function replyTimeLines(state, args, tools) {
     const moves = clock.filter(receipt => isInt(receipt.data.minutes) && !refusedLine(receipt, problems));
     // The reader set the clock on this reply afterwards: the state's clock is theirs, not the reply's.
     const edited = own.some(receipt => receipt.type === 'director.clock');
-    const passed = moves.length ? timeLine(moves, state?.domains?.director?.time?.minutes, edited) : null;
+    const before = args?.since && args.since.index === args.index ? args.since.minutes : undefined;
+    const passed = moves.length ? timeLine(moves, state?.domains?.director?.time?.minutes, edited, before) : null;
     return [...(passed ? [passed] : []), ...refused];
 }

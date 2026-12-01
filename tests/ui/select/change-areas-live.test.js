@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
 import { replyLines } from '../../../ui/select/chat.js';
+import { sinceArgs } from '../../../ui/select/reply-log.js';
+import { createSbPort } from '../../../ui/port/sb-port.js';
+import { buildSelectors } from '../../../ui/select/build.js';
 import { changeAreasOf, changeChipsOf, notUsedOf } from '../../../ui/select/change-areas.js';
 
 const said = lines => `On.\n<Changes>\n${lines.join('\n')}\n</Changes>`;
@@ -66,4 +69,37 @@ test('a reload gives the live lines, and after a middle delete the time follows 
   await host.st.deleteMessage(4);
   await host.st.deleteMessage(3);
   assert.equal(answer(host, 4).lines[0].line, '11:20 → 12:20 (+1 h)', 'the 20 minutes went with their reply');
+});
+
+const timeOf = (host, index) => host.sdk.query('reply.changes', { index, asOf: index, ...sinceArgs((name, args) => host.sdk.query(name, args), index) }).lines.find(line => line.glyph === 'clock')?.line;
+
+test('a set clock time starts from the replayed clock: after a middle delete it reads as a chat never told that reply', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const told = async replies => {
+    const host = await createHost({ modules: [createModule()] });
+    t.after(() => host.close());
+    for (const line of replies) await host.send('Go.', said([line]));
+    return host;
+  };
+  const [first, jump, set] = ['~ time June 3, 1200, 08:00 am', '! time +2h', '~ time 12:00 pm'];
+  const host = await told([first, jump, set]);
+  assert.equal(timeOf(host, 6), '10:00 → 12:00 (+2 h)');
+  await host.st.deleteMessage(4);
+  await host.st.deleteMessage(3);
+  const never = await told([first, set]);
+  assert.equal(timeOf(host, 4), timeOf(never, 4));
+  assert.equal(timeOf(host, 4), '08:00 → 12:00 (+4 h)');
+  assert.equal(answer(host, 4).lines[0].line, '12:00', 'asked without the clock before, no start a delete could have made stale');
+  // The newest reply's ✦ sheet says the same as its card.
+  const view = createSbPort({ sdk: host.sdk, selectors: buildSelectors(() => host.ctx, host.sdk) }).view('chat');
+  assert.equal(view.replyMenu.lines[0].line, '08:00 → 12:00 (+4 h)');
+  assert.equal(view.replies.at(-1).changes[0].line, '08:00 → 12:00 (+4 h)');
+});
+
+test('the world\'s own hour for a reply that told no time says why', async t => {
+  const host = await story(t);
+  host.features.set('story-director.world-events', true);
+  await host.send('Wait.', said(['+ coin 1']));
+  const [time] = answer(host, 6).lines;
+  assert.deepEqual([time.glyph, time.detail], ['clock', 'no time line in the reply']);
 });
