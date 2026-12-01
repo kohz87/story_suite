@@ -5,7 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Settings › Tools › Prompts and card: read and change the narrator's wording, for all chats or one chat, and reset it. The NPC State, arc planner and Text RPG rules prompts are edited there now.
-- Prompts and card: choose and reorder what the play card shows, and add your own fields with what the narrator should keep for each.
+- Prompts and card: add your own play card fields; the narrator is told what to keep up to date for each. Your field choices and their order are saved; the card does not follow them yet.
 - Arsveil-Type0 0.1.4: before CY 611 Bluewatch now has its usual Thinning each autumn, which thins the wild, so it no longer builds up unchecked on the way to the start. Import the pack again.
 - Story time: a line such as “! time +453d 6:15 am” now moves the full stretch, then sets that time on the day it lands. Before, the stretch was lost.
 - Arsveil-Type0 0.1.3: Bluewatch can no longer fall before the Thinning opens. A long time skip from the prologue could ruin it early and move its people (Clover) away before the start.

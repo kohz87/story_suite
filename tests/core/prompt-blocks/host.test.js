@@ -80,3 +80,31 @@ test('an own card field is told to the narrator while it is on; without one the 
     host.writes.prompts.cardAdd({ name: 'Thirst', keep: 'How thirsty.' });
     assert.equal(promptText('card.custom-1', ''), 'How thirsty.', 'a reused id starts with no old text');
 });
+
+test('after a restart over the stored settings and chat, both texts and the card are read back and old settings are not adopted again', async t => {
+    const extensionSettings = {};
+    const boot = async () => {
+        t.mock.method(console, 'warn', () => {});
+        return createHost({ core: true, modules: [...BUILTIN_MODULES], st: { extensionSettings } });
+    };
+    const first = await boot();
+    first.settings.set('story-director', 'arc.prompt', 'Old planner.');
+    assert.equal(promptText('story-director.arc-planner', ''), 'Old planner.');
+    first.writes.prompts.reset('story-director.arc-planner', 'global');
+    first.writes.prompts.set('scene.choice.wording', '(all chats)', 'global');
+    first.writes.prompts.set('scene.chatter.wording', '(this chat)', 'chat');
+    first.writes.prompts.cardAdd({ name: 'Hunger', keep: 'How hungry.' });
+    const stored = JSON.parse(JSON.stringify(extensionSettings));
+    const metadata = JSON.parse(JSON.stringify(first.ctx.chatMetadata));
+    first.close();
+    for (const key of Object.keys(extensionSettings)) delete extensionSettings[key];
+    Object.assign(extensionSettings, stored);
+
+    const second = await boot();
+    t.after(() => second.close());
+    Object.assign(second.ctx.chatMetadata, metadata);
+    assert.equal(choiceGrammar(), '? choice Climb the wall (all chats)');
+    assert.equal(chatterGrammar(), '~ chatter Name: (this chat)');
+    assert.equal(promptText('card.custom-1', ''), 'How hungry.');
+    assert.notEqual(promptText('story-director.arc-planner', ''), 'Old planner.', 'the reset holds');
+});

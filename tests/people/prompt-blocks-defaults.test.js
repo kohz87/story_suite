@@ -7,6 +7,8 @@ import { ARC_PLANNER_BLOCK } from '../../modules/arc/plan/prompt-block.js';
 import { DEFAULT_PLANNER_PROMPT } from '../../modules/arc/plan/prompt.js';
 import { tokenNames } from '../../core/prompt-blocks/fill.js';
 import { createBlockRegistry } from '../../core/prompt-blocks/registry.js';
+import { createTimelinePart } from '../../modules/people/adapter/timeline.js';
+import { NPC_KIND, MILESTONE_KIND } from '../../modules/people/meters/npc-meters.js';
 
 test('the four People blocks default to the built-in rubrics and keep their old setting names', () => {
   const byId = Object.fromEntries(PEOPLE_PROMPT_BLOCKS.map(block => [block.id, block]));
@@ -33,4 +35,13 @@ test('all five blocks register together with unique ids', () => {
   for (const block of [...PEOPLE_PROMPT_BLOCKS, ARC_PLANNER_BLOCK]) registry.register(block);
   assert.equal(registry.list().length, 5);
   assert.deepEqual(registry.modules(), ['npc-state', 'story-director']);
+});
+
+test('the definition NPC State registers lists the four blocks', () => {
+  const kind = { grammar: '', heads: [], after: [], apply: () => {} };
+  const part = { features: {}, commands: { 'npc.milestone': () => {} }, kinds: { [NPC_KIND]: kind, [MILESTONE_KIND]: kind }, context: {}, settings: { defaults: {}, schema: {} }, defs: () => [], redact: text => text };
+  const deps = { runtime: () => null, queries: {}, enabled: () => true, version: '1', settleMs: 1, settlePollMs: 1, warn() {}, notifyChange() {}, part };
+  const { definition } = createTimelinePart({ hosted: true, sdkRef: null }, deps);
+  assert.equal(definition.promptBlocks, PEOPLE_PROMPT_BLOCKS);
+  assert.deepEqual(definition.promptBlocks.map(block => block.id), ['npc-state.feelings', 'npc-state.moments', 'npc-state.memories', 'npc-state.behaviour']);
 });
