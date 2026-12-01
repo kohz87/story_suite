@@ -1264,5 +1264,19 @@
   "tests/modules/inventory/bag-keepsake-flow.test.js": "Tests giving an item as a person's keepsake and taking it back, by line and by command, with replay equal to live.",
   "tests/modules/inventory/helpers/hand-over.js": "Test helper: a module that hands a stack to a party member, which the reader’s own Give no longer does.",
   "ui/select/bag-boxes.js": "What the Bag item sheet offers an item of yours: the containers its Edit may put it in, and the people present it may be given to.",
-  "tests/ui/tabs/bag/item-sheet-give.test.js": "Tests the item sheet’s Give to… for the people present and the Edit form’s Container, from the real queries’ shapes to the commands sent."
+  "tests/ui/tabs/bag/item-sheet-give.test.js": "Tests the item sheet’s Give to… for the people present and the Edit form’s Container, from the real queries’ shapes to the commands sent.",
+  "modules/inventory/load-limit.js": "Sets the reader's fixed load limit: the default of 30, and a load setting held to its bounds.",
+  "modules/inventory/load-animals.js": "Reads the mounts and carts as load: what each adds, and whether it travels with the party.",
+  "modules/inventory/load-own.js": "Works out the reader's own load and capacity (their things against the fixed limit plus travelling mounts), Encumbered at the limit, and whether one more thing fits.",
+  "modules/inventory/try-gear.js": "Finds the piece of gear made for a skill's try (a whole word of its name matches the try's words, not broken) and that piece's rarity.",
+  "modules/inventory/try-keepsake.js": "Reads a companion's NPC State keepsakes as gear pieces: the rarity word in the description, the worn word, and the slot of the name.",
+  "modules/inventory/try-answer.js": "Answers the try-gear query: the piece a person has made for a try and its rarity, from what the reader wears or a companion's keepsakes.",
+  "modules/inventory/armour-answer.js": "Answers the armour query: whether a person wears sound armour (body) or a sound shield (off-hand), from their worn pieces or keepsakes.",
+  "tests/modules/inventory/load-limit.test.js": "Tests the fixed load limit: the default, setting text and numbers, the bounds and rounding.",
+  "tests/modules/inventory/load-animals.test.js": "Tests mounts and carts as load: kind carry times count, the own-carry override, and only travelling animals adding to the load.",
+  "tests/modules/inventory/load-own.test.js": "Tests the reader's own load: weights, left and companion stacks left out, containers counted, travelling carts, Encumbered at the limit, and fitsLoad.",
+  "tests/modules/inventory/try-gear.test.js": "Tests the gear made for a try: matching whole words, broken pieces left out, common when no rarity, and no piece.",
+  "tests/modules/inventory/try-keepsake.test.js": "Tests companion keepsakes as gear pieces: rarity words and synonyms, the last rarity part, the worn word and the slot.",
+  "tests/modules/inventory/try-answer.test.js": "Tests the try-gear query: the reader's worn pieces against a companion's keepsakes, and a try with no piece.",
+  "tests/modules/inventory/armour-answer.test.js": "Tests the armour query: sound body and off-hand pieces, torn and broken ones left out, and a companion's keepsakes read by name."
 }
