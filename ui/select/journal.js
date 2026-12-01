@@ -133,7 +133,7 @@ export function selectJournal(read, opts = {}) {
     const reason = text(t.ended?.reason);
     return outcome ? [{ id: text(t.id), title: text(t.key), outcome, detail: reason && reason.toLowerCase() !== outcome && reason.toLowerCase() !== 'given up' ? reason : '', paid: null }] : [];
   });
-  const leads = list(read('director.world.leads', {})?.rows).map(r => ({ title: text(r.name), from: text(r.giver), summary: text(r.heard), where: text(r.where), lapses: text(r.lapses) }));
+  const leads = list(read('director.world.leads', {})?.rows).map(r => ({ title: text(r.name), from: text(r.giver), summary: text(r.heard), where: text(r.where), lapses: text(r.lapses), ...(text(r.reward) ? { reward: text(r.reward) } : {}) }));
   const journal = read('director.journal', {});
   // (who was there for each line: only with the witnesses switch on)
   const witnessOn = journal?.on === true && read('journal.witnesses', {})?.on === true;

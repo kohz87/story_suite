@@ -125,3 +125,18 @@ test('World is built without innerHTML', () => {
   const { tab } = setup();
   assert.equal(tab.innerHTML.includes('<'), false);
 });
+
+test('an unmapped place in Nearby or on the Route has a sheet, and the Route moves to it with the travel type kept', () => {
+  installFakeDom();
+  const shrine = { id: 'shrine', name: 'Hill shrine', kind: 'shrine', region: null, visited: false, here: false };
+  const routeTo = to => ({ fromId: 'bluewatch', toId: to, from: 'Bluewatch', to: to === 'shrine' ? 'Hill shrine' : to, path: ['bluewatch', to], modes: { 'On foot': { time: '1 day', via: '' }, Horse: { time: '½ day', via: '' } } });
+  const port = { view: (_tab, args) => ({ route: routeTo(args.to) }), command: () => assert.fail('no command') };
+  const world = { ...worldFor(), unmapped: [shrine], route: routeTo('oldweir'), nearby: [{ id: 'shrine', name: 'Hill shrine' }] };
+  const tab = worldTab(world, { port });
+  tab.querySelector('.world-travel [data-value="Horse"]').click();
+  tab.querySelector('.world-nr[data-place="shrine"]').click();
+  assert.equal(tab.querySelector('.wsheet .dn').textContent, 'Hill shrine');
+  assert.equal(tab.querySelectorAll('.world-end')[1].querySelector('button, b').textContent, 'Hill shrine');
+  assert.equal(tab.querySelector('.world-mid b').textContent, '½ day');
+  assert.equal(tab.querySelector('.world-travel [data-value="Horse"]').getAttribute('aria-pressed'), 'true');
+});

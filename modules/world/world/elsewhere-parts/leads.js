@@ -36,6 +36,7 @@ export function leadsOf(state, tools) {
             heardAgo: ageOf(now, at),
             where: cut(thread.fields?.where ?? thread.fields?.place, 80),
             giver: cut(thread.fields?.giver, 80),
+            reward: cut(thread.fields?.reward, 80),
             ...lapseOf(thread, { calendar, now, fromDefault }),
             at,
         });

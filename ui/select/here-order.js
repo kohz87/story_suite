@@ -1,12 +1,12 @@
 // Orders the Here cards: people travelling with you first, the rest in the order the store lists them; also works out who just arrived this reply.
 
 /**
- * Whether a person is travelling with you. Until the NPC State travelling mark reaches the view-model (`travelling`, lane G1), a person
- * counts as travelling when they are followed or in the party.
+ * Whether a person is travelling with you: NPC State's travelling mark (`travelling`) when the view-model has it, else being in the party.
+ * (Follow is the reader's attention mark, not travelling with you.)
  */
 export function isTravelling(person) {
   if (typeof person?.travelling === 'boolean') return person.travelling;
-  return person?.followed === true || person?.inParty === true;
+  return person?.inParty === true;
 }
 
 /**

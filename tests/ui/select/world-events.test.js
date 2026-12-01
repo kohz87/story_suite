@@ -38,5 +38,5 @@ test('Here and now: a line per condition with its name and meaning; nothing when
   assert.equal(nowBlock(nowLines(undefined)), null);
   assert.equal(nowBlock(nowLines({ place: 'Highmark', rows: [] })), null);
   const box = nowBlock(nowLines(selectWorld({ worldView, worldEvents: true, conditionsHere: here }).conditions));
-  assert.deepEqual([box.querySelector('.world-line b').textContent, box.querySelector('.world-line span').textContent], ['unrest', 'Crowds in the streets.']);
+  assert.deepEqual([box.querySelector('.world-line b').textContent, box.querySelector('.world-line span').textContent], ['Unrest', 'Crowds in the streets.']);
 });

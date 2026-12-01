@@ -8,9 +8,6 @@ import { DOSSIER_SHAPE } from '../../../ui/contract/dossier.js';
 import { selectJournal } from '../../../ui/select/journal.js';
 import { selectDossier } from '../../../ui/select/dossier.js';
 import { normalizeName } from '../../../modules/people/core/core-text-parts/clean.js';
-import { installFakeDom } from '../helpers/dom.js';
-import { buildJournal } from '../../../ui/fixtures/journal.js';
-import { dayPanel } from '../../../ui/tabs/journal/day.js';
 
 const JOURNAL = { on: true, hasDays: true, count: 1, today: 'June 4', days: [{ day: 1, date: 'June 3, 1200', today: false, brief: false, short: '', happened: ['The gate opened.', 'Mira signed.'], happenedWho: [['Mira', 'Old Tom'], []], met: [], world: [] }] };
 const read = on => (name) => {
@@ -28,17 +25,6 @@ test('the Journal carries who was there per line only with the switch on', () =>
   const off = selectJournal(read(false));
   assert.ok(!('happenedWho' in off.days[0]));
   assert.deepEqual(checkShape(off, JOURNAL_SHAPE), []);
-});
-
-test('the day panel shows "with …" under a line that has witnesses (at most three, then +N)', () => {
-  installFakeDom();
-  const j = buildJournal();
-  const rec = j.days.find(d => d.happened?.length);
-  rec.happenedWho = rec.happened.map((_, i) => (i === 0 ? ['A', 'B', 'C', 'D', 'E'] : []));
-  const el = dayPanel(j, rec.month, rec.day);
-  const withs = el.querySelectorAll('small.with');
-  assert.equal(withs.length, 1);
-  assert.equal(withs[0].textContent, 'with A, B, C +2');
 });
 
 const DOSSIER = { id: 'np_mira', name: 'Mira', gender: 'Female', lifeState: 'alive', memories: ['Mira paid the toll.'], memoryStamps: { [normalizeName('Mira paid the toll.')]: { m: 2, d: 'June 3, 1200, 08:45' } } };

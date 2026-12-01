@@ -23,7 +23,7 @@ export function journalSections(journal = {}, ctx = {}) {
     ? foldBlock({ title, count, key: name, body: rows, ...savedFold(ctx.prefs, FOLD_KEY(name), name !== 'done') })
     : null);
   const columns = [
-    [box('quests', rpg ? 'Quests' : 'Tasks', questRows(journal, ctx), journal.quests?.length), box('leads', 'Leads', leadRows(journal.leads ?? []))],
+    [box('quests', rpg ? 'Quests' : 'Tasks', questRows(journal, ctx), journal.quests?.length), box('leads', 'Leads', leadRows(journal.leads ?? [], { rpg }))],
     [box('news', 'News', newsList(journal.news ?? [], ctx)), box('done', 'Done', doneRows(journal, ctx))],
   ].map(column => column.filter(Boolean)).filter(column => column.length);
   return h('section', { class: 'journal-tab', dataset: { tab: 'journal' } },

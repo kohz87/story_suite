@@ -13,7 +13,7 @@
 .world-route-slot:empty{display:none}
 .world-now{order:2}
 .world-nearby{order:3}
-.world-rt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:4px}
+.world-rt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%;max-width:340px;margin:4px auto 0}
 .world-end{display:flex;flex-direction:column;min-width:0;padding:4px 10px;border:1px solid #dcdde6;border-radius:9px;background:#fff}
 .world-end small{font:800 12px var(--su-font);color:var(--su-muted)}
 .world-end b,.su-root .world-place{font:800 14px var(--su-font);color:var(--su-text);background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}

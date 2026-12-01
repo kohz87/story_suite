@@ -28,6 +28,9 @@ export function worldTab(world = {}, ctx = {}) {
   let sheet = null;
   let unback = null;
 
+  // A mapped place, or one the story made up (no map position): both have a sheet.
+  const anyPlace = id => data.places.find(p => p.id === id) ?? data.unmapped.find(p => p.id === id) ?? null;
+
   function closeSheet() {
     if (!sheet) return;
     sheet.remove();
@@ -51,11 +54,11 @@ export function worldTab(world = {}, ctx = {}) {
   const act = {
     // The sheet shows what is there now: the place's own fields.
     edit(target) {
-      const item = data.places.find(x => x.id === target?.id);
+      const item = anyPlace(target?.id);
       return ctx.edit?.({ ...target, current: { name: item?.name, kind: item?.kind, region: item?.region } });
     },
     openPlace(id) {
-      const place = data.places.find(p => p.id === id);
+      const place = anyPlace(id);
       if (!place) return;
       closeSheet();
       aim(id);

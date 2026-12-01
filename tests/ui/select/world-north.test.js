@@ -31,7 +31,7 @@ test('a road is drawn between the flipped places and the land covers them all', 
   installFakeDom();
   const view = { places: [{ id: 'a', name: 'A', x: 0, y: 500 }, { id: 'b', name: 'B', x: 20, y: -500 }], routes: [{ from: 'a', to: 'b', kind: 'road' }] };
   const world = selectWorld({ atlasView: view });
-  const card = mapCard(world, { selected: null, center: null }, { openPlace() {} });
+  const card = mapCard(world, { selected: null }, { openPlace() {} });
   assert.equal(card.querySelector('path.road').getAttribute('d'), 'M0 -500L20 500');
   const land = card.querySelector('rect.land');
   assert.ok(Number(land.getAttribute('y')) <= -500 - 100, 'land reaches the north edge');

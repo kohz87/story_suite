@@ -53,6 +53,7 @@ export const WORLD_SHAPE = {
       title: T.STRING,
       state: { $enum: ['looming', 'ongoing', 'rumour', 'resolved'] },
       summary: T.STRING,
+      place: { $optional: T.STRING },
       placeId: NULL_STR,
       factionId: { $optional: NULL_STR },
       heard: [{ where: T.STRING, when: T.STRING, from: NULL_STR }],

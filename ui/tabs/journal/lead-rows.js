@@ -7,12 +7,16 @@ const OUTCOME = Object.freeze({ done: 'done', failed: 'failed', gaveup: 'given u
 const HOW_TO_TAKE = 'You take a lead by saying so in the story. An offer lapses at its deadline, or 2 days later if you spoke of it.';
 const joined = (...parts) => parts.map(part => String(part ?? '').trim()).filter(Boolean).join(' · ');
 
-/** One row for each lead: when it lapses ("open" without a date); the detail says who, where, what was heard and how to take it. */
-export function leadRows(leads = []) {
-  return leads.map((lead, i) => journalRow({
-    id: `lead-${i}`, title: lead.title, value: lead.lapses ? `lapses ${lead.lapses}` : 'open',
-    detail: [joined(lead.from, lead.where), lead.summary, HOW_TO_TAKE],
-  }));
+/** One row for each lead: its pay (RPG only), else when it lapses ("open" without a date); the detail says who, where, what was heard and how to take it. */
+export function leadRows(leads = [], { rpg = true } = {}) {
+  return leads.map((lead, i) => {
+    const pay = rpg ? lead.reward ?? '' : '';
+    const lapses = lead.lapses ? `lapses ${lead.lapses}` : '';
+    return journalRow({
+      id: `lead-${i}`, title: lead.title, value: pay || lapses || 'open',
+      detail: [joined(lead.from, lead.where, pay ? lapses : ''), lead.summary, HOW_TO_TAKE],
+    });
+  });
 }
 
 /** One row for each closed quest: how it ended; the detail has the reason, the pay (RPG only) and Remove. ctx = { command, refresh }. */

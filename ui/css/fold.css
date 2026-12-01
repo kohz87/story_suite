@@ -1,6 +1,6 @@
 /* Styles for the folding boxes of the World and Journal tabs: the design's white sheet they stand on, a bordered box, a tinted title bar with its chevron and count, and the body. Also the design's fixed paper colours, the same in every theme. */
 /* the paper: the tokens are set again here, so every text and rule drawn on a white surface follows */
-.su-root :is(.here-card,.world-boxes,.journal-boxes){--su-panel2:#fff;--su-text:#2a2c3a;--su-soft:#3a3d52;--su-muted:#6a6e86;--su-line2:#eceef3;--su-tint:#f3f2fa;--su-info-t:#2f7de1;--su-bad-t:#c4322b;color:var(--su-text)}
+.su-root :is(.here-card,.world-boxes,.journal-boxes,.su-needs:is(.journal-tab *)){--su-panel2:#fff;--su-text:#2a2c3a;--su-soft:#3a3d52;--su-muted:#6a6e86;--su-line2:#eceef3;--su-tint:#f3f2fa;--su-info-t:#2f7de1;--su-bad-t:#c4322b;color:var(--su-text)}
 .su-root :is(.world-boxes,.journal-boxes){padding:8px 12px 10px;border-radius:14px;background:#f0f0f1}
 .world-boxes:empty{display:none}
 .su-fold{border:1px solid #e3e5ec;border-radius:10px;overflow:hidden;background:var(--su-panel2);min-width:0;flex:none}

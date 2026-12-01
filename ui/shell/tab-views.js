@@ -44,7 +44,7 @@ export function createTabViews(ctx) {
       editQuest: q => openQuestEditor({ ...ctx, doc, backStack }, q, { rpg: vm.rpg !== false, focused: q.id === vm.focusId }),
       openPerson: personId => ctx.go?.('people', { personId }),
       // The Journal's news row Edit: the World editor, with what the news says now.
-      editNews: item => openWorldEditor({ ...ctx, doc, backStack }, { kind: 'news', id: item.id, current: { name: item.title, summary: item.summary, state: item.state, place: '' }, ...(item.kind === 'event' ? { thread: true } : {}) }),
+      editNews: item => openWorldEditor({ ...ctx, doc, backStack }, { kind: 'news', id: item.id, current: { name: item.title, summary: item.summary, state: item.state, place: item.place ?? '' }, ...(item.kind === 'event' ? { thread: true } : {}) }),
       edit: target => openWorldEditor({ ...ctx, doc, backStack }, target),
       get width() { return ctx.width?.() ?? 0; },
     };

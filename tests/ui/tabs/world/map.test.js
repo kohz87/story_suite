@@ -7,7 +7,7 @@ import { WORLD_SHAPE } from '../../../../ui/contract/world.js';
 import { mapCard, placeGlyph, fitBox, markSelected } from '../../../../ui/tabs/world/map.js';
 import { fitView, zoomLimits } from '../../../../ui/tabs/world/map-view.js';
 
-const make = (variant, state = { selected: null, center: null }, ctx = {}) => {
+const make = (variant, state = { selected: null }, ctx = {}) => {
   const opened = [];
   const card = mapCard(worldFor(variant), state, { openPlace: id => opened.push(id) }, ctx);
   return { card, opened, state };
@@ -53,7 +53,10 @@ test('map card draws every place, roads, tracks, the trip line and your marker',
   assert.equal(card.querySelectorAll('path.trip').length, 1);
   assert.equal(card.querySelectorAll('.you').length, 1);
   assert.equal(card.querySelectorAll('.pl.far').length, 5);
-  assert.equal(card.querySelectorAll('.news').length, 4);
+  assert.equal(card.querySelectorAll('.news').length, 0, 'news lives in the Journal');
+  assert.equal(card.querySelectorAll('.pl svg').length, 0, 'plain dots, no glyphs');
+  assert.equal(card.querySelectorAll('.pl.at').length, 1);
+  assert.ok(card.querySelectorAll('.pl.ontrip').length >= 1);
   assert.ok(card.querySelectorAll('.rgn').length >= 1, 'region names that fit are drawn');
   assert.equal(card.querySelector('[data-pl="bluewatch"]').getAttribute('aria-label'), 'Bluewatch');
 });
@@ -104,12 +107,8 @@ test('zoom in and out change the view box within the limits, and reset brings th
   assert.equal(viewBox(card)[2], limits.max);
 });
 
-test('state.center centres once on that place; with no place of yours there is no marker', () => {
+test('with no place of yours there is no marker', () => {
   installFakeDom();
-  const { card, state } = make('default', { selected: null, center: 'auvoth' });
-  assert.equal(state.center, null);
-  const vb = viewBox(card);
-  assert.equal(Math.round(vb[0] + vb[2] / 2), 300);
   const world = worldFor();
   world.places = world.places.map(p => ({ ...p, here: false }));
   assert.equal(mapCard(world, {}, { openPlace() {} }).querySelectorAll('.you').length, 0);

@@ -26,7 +26,7 @@ test('on: the box names the condition at the party\'s place and what it means; o
   const card = cardOf(host);
   assert.ok(card, 'the Here and now box is drawn');
   assert.equal(card.querySelector('.su-fold-title').textContent, 'Here and now');
-  assert.equal(card.querySelector('.world-line b').textContent, 'unrest');
+  assert.equal(card.querySelector('.world-line b').textContent, 'Unrest');
   assert.equal(card.querySelector('.world-line span').textContent, 'Crowds in the streets.');
   host.features.set(FEATURE, false);
   assert.equal(cardOf(host), null);
@@ -37,11 +37,11 @@ test('the card follows a swipe, a middle delete, a rewind, a reload and a chat c
   const host = await newHost(true, LEVY, SETTINGS);
   t.after(() => host.done());
   await play(host);
-  const rows = () => (cardOf(host)?.querySelectorAll('.world-line b') ?? []).map(b => b.textContent);
+  const rows = () => (cardOf(host)?.querySelectorAll('.world-line b') ?? []).map(b => b.textContent.toLowerCase());
   // The levy fires on a day the chat's seed picks, so the truth is read from the stored conditions, not fixed.
   const held = () => Object.values(host.head().domains.chronicle.conditions ?? {}).filter(entry => entry.ref === 'Highmark').map(entry => entry.name).sort();
   const same = label => assert.deepEqual(rows(), held(), label);
-  assert.deepEqual(rows(), ['unrest']);
+  assert.deepEqual(rows(), ['unrest']);   // (the heads are the names in sentence case)
   await host.swipe(reply('Later, but different.', ['! time +4d']));
   same('swipe');
   await host.swipe(reply('Later.', ['! time +4d']));

@@ -21,8 +21,11 @@ export function worldView(vm = {}, ctx = {}) {
     onReset: ctx.onReset,
   });
   const routeSlot = h('div', { class: 'world-route-slot' });
+  // The chip chosen last: a Route box built again for another place keeps it.
+  let travel = ctx.travel;
+  const onTravel = type => { travel = type; ctx.onTravel?.(type); };
   const setRoute = route => {
-    const box = routeBox(route, { travel: ctx.travel, onTravel: ctx.onTravel, onOpenPlace: ctx.openPlace, prefs: ctx.prefs });
+    const box = routeBox(route, { travel, onTravel, onOpenPlace: ctx.openPlace, prefs: ctx.prefs });
     routeSlot.replaceChildren(...(box ? [box] : []));
   };
   setRoute(vm.route ?? null);

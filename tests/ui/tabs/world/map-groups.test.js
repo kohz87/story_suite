@@ -59,9 +59,9 @@ test('the real Ersveil pack: every "Town / Ward" folds into its town; Bluewatch 
   assert.ok(subs.get('auvoth').length >= 7);
 });
 
-test('zoomed out, a town and its sub-places draw as ONE marker named with the count; its flags come up from them', () => {
+test('zoomed out, a town and its sub-places draw as ONE marker named with the count; its visited and here flags come up from them', () => {
   installFakeDom();
-  const c = card({ selected: null, center: null });
+  const c = card({ selected: null });
   const ids = nodes(c);
   assert.ok(ids.includes('auvoth'));
   for (const id of AUVOTH_SUBS) assert.ok(!ids.includes(id), id);
@@ -70,7 +70,6 @@ test('zoomed out, a town and its sub-places draw as ONE marker named with the co
   assert.equal(g.getAttribute('aria-label'), 'Auvoth, 7 places here');
   assert.ok(g.classList.contains('big'), 'you are in Auvoth Depths, so the town is where you are');
   assert.ok(!g.classList.contains('far'), 'a visited sub-place makes the town visited');
-  assert.ok(g.querySelector('.news'), 'news at a ward shows on the town');
   assert.ok(c.querySelectorAll('text').some(t => t.textContent === 'Auvoth · 7'));
   assert.ok(c.querySelectorAll('text').some(t => t.textContent === 'Bluewatch Village · 1'));
 });
@@ -95,7 +94,9 @@ test('at the closest zoom the sub-places fan out round the town: each one tappab
   for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) assert.ok(!hit(boxes[i], boxes[j]), 'labels overlap');
   for (const id of ['auvoth', ...AUVOTH_SUBS]) assert.ok(labels.has(id), `${id} named`);
   installFakeDom();
-  const c = card({ selected: null, center: 'auvoth-pale-market' });
+  // (the map opens on where you are, Auvoth: zooming all the way in fans its wards out)
+  const c = card({ selected: null });
+  for (let i = 0; i < 20; i += 1) c.zoom(1);
   for (const id of ['auvoth', ...AUVOTH_SUBS]) assert.ok(nodes(c).includes(id), id);
   const shown = c.querySelectorAll('g.names text').map(t => t.textContent);
   for (const name of ['Auvoth', 'Seventh Seal Terrace', 'Sealcrown', 'Outer Lamps', 'Pale Market', 'Boneglass Yard', 'Ashbell Hospice', 'Auvoth Depths']) assert.ok(shown.includes(name), `${name} labelled on the map`);
@@ -111,16 +112,9 @@ test('far out, a lone town stays folded however much room it has', () => {
   assert.equal(lay.alias.get('auvoth-sealcrown'), 'auvoth');
 });
 
-test('centred on a sub-place, the map zooms to its town at the closest zoom and marks it when selected', () => {
-  installFakeDom();
-  const c = card({ selected: 'auvoth-sealcrown', center: 'auvoth-sealcrown' });
-  assert.equal(viewBox(c)[2], zoomLimits(placesNow()).min);
-  assert.ok(c.querySelector('g.pl[data-pl="auvoth-sealcrown"]').classList.contains('sel'));
-});
-
 test('the selection mark is a thin ring a few px out from the dot, hidden until selected; no focus outline', () => {
   installFakeDom();
-  const c = card({ selected: 'shorn', center: null });
+  const c = card({ selected: 'shorn' });
   const g = c.querySelector('g.pl[data-pl="shorn"]');
   assert.ok(g.classList.contains('sel'));
   const scale = W / viewBox(c)[2];
@@ -129,7 +123,7 @@ test('the selection mark is a thin ring a few px out from the dot, hidden until 
   const css = readFileSync(new URL('../../../../ui/css/world.css', import.meta.url), 'utf8');
   assert.match(css, /\.mp \.pl \.ring\{display:none;fill:none;stroke:var\(--su-accent\);stroke-width:2\.5px;vector-effect:non-scaling-stroke\}/);
   assert.match(css, /\.mp :is\(\.pl,\.pl \*,\.pn\):focus\{outline:none\}/);
-  const folded = card({ selected: 'auvoth-depths', center: null });
+  const folded = card({ selected: 'auvoth-depths' });
   assert.ok(folded.querySelector('g.pl[data-pl="auvoth"]').classList.contains('sel'), 'a folded sub-place marks its town');
 });
 

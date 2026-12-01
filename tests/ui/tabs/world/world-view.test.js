@@ -46,7 +46,7 @@ test('the route box shows the trip, and Here and now shows lines without highlig
     conditions: { place: 'Bluewatch', rows: [{ name: 'tolls-raised', means: 'roads cost more' }] },
   }, { travel: null });
   assert.equal(root.querySelector('.world-route .world-mid b').textContent, '1 day');
-  assert.equal(root.querySelector('.world-line b').textContent, 'tolls raised');
+  assert.equal(root.querySelector('.world-line b').textContent, 'Tolls raised');
   assert.equal(root.querySelector('.world-line span').textContent, 'roads cost more');
   assert.equal(root.querySelector('.world-line').classList.contains('on'), false);
 });
@@ -68,4 +68,16 @@ test('with no places or route the boxes that have nothing are left out', () => {
   assert.equal(root.querySelector('.world-now'), null);
   assert.equal(root.querySelector('.world-you'), null);
   assert.equal(root.querySelector('.world-map-empty').textContent, 'No map yet.');
+});
+
+test('a Route box built for another place keeps the chip chosen on this tab', () => {
+  installFakeDom();
+  const two = { ...route, modes: { 'On foot': { time: '1 day', via: '' }, Horse: { time: '½ day', via: '' } } };
+  const chosen = [];
+  const root = worldView({ places, route: two }, { travel: null, onTravel: type => chosen.push(type) });
+  root.querySelectorAll('.world-travel button')[1].dispatch('click');
+  root.setRoute({ ...two, to: 'Milepost Four', toId: 'mp' });
+  assert.deepEqual(chosen, ['Horse']);
+  assert.equal(root.querySelector('.world-mid b').textContent, '½ day');
+  assert.equal(root.querySelectorAll('.world-travel button')[1].getAttribute('aria-pressed'), 'true');
 });

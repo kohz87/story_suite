@@ -77,6 +77,21 @@ test('Quests: the focused quest stands above its rows and a tap opens it; a lead
   assert.equal(lead.getAttribute('aria-expanded'), 'true');
 });
 
+test('with no quest in focus every quest is a row, and none is drawn as the focus', () => {
+  installFakeDom();
+  const root = journalSections(journal, {});
+  assert.equal(root.querySelector('.jnl-focus'), null);
+  assert.deepEqual(root.querySelectorAll('[data-fold="quests"] .jnl-ntitle').map(e => e.textContent), ['Kingfisher Post escort']);
+});
+
+test('a lead shows its pay, else when it lapses, else open; without the RPG the pay is left out', () => {
+  installFakeDom();
+  const leads = [{ title: 'A', from: '', where: '', lapses: 'June 4', reward: '18 g' }, { title: 'B', from: '', where: '', lapses: 'June 4' }, { title: 'C', from: '', where: '', lapses: '' }];
+  const values = rpg => journalSections({ rpg, quests: [], closed: [], leads }, {}).querySelectorAll('[data-fold="leads"] .jnl-nwhen').map(e => e.textContent);
+  assert.deepEqual(values(true), ['18 g', 'lapses June 4', 'open']);
+  assert.deepEqual(values(false), ['lapses June 4', 'lapses June 4', 'open']);
+});
+
 test('a news row\'s Edit hands the item on; stale news is left out', () => {
   installFakeDom();
   const asked = [];

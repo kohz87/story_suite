@@ -107,6 +107,8 @@ function newsOf(world, places, factions, worldEvents) {
     return {
       id: n.id, title: text(n.name), state, summary: text(n.summary),
       ...(n.kind ? { kind: text(n.kind) } : {}), ...(n.stale === true ? { stale: true } : {}),
+      // (the place's words, so a reader without the atlas's places, the Journal, can still show and edit it)
+      ...(place?.name || text(n.place) ? { place: place?.name || text(n.place) } : {}),
       placeId: place?.id ?? null, factionId: faction?.id ?? null, heard: heardOf(n.heard, worldEvents),
     };
   });

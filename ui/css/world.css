@@ -6,7 +6,7 @@
 @container (min-width:620px){.mapbox{height:560px}}
 /* on the World tab the map is a wide band inside the tab's own frame */
 .world-tab .mapbox{height:220px;border:0;border-radius:0}
-@container (min-width:600px){.world-tab .mapbox{height:260px}}
+@container (min-width:600px){.world-tab .mapbox{height:210px}}
 .mapbox svg.mp{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 .mp .land{fill:#24304a}
 .mp .sea{fill:#1d3553}
@@ -18,19 +18,20 @@
 .mp .trip{stroke:var(--su-accent);stroke-width:6;fill:none;stroke-linecap:round;opacity:.9}
 .mp .trip.done{opacity:1}
 .mp .pl{cursor:pointer}
-.mp .pl circle.b{fill:var(--su-panel2);stroke:var(--su-line);stroke-width:2}
+.mp .pl circle.b{fill:var(--su-line);stroke:var(--su-panel2);stroke-width:1.5}
+.mp .pl.ontrip circle.b{fill:var(--su-accent)}
+.mp .pl.at circle.b{fill:var(--su-warn);stroke-width:2}
 .mp :is(.pl text,.pn){font:700 13px var(--su-font);fill:var(--su-text);paint-order:stroke;stroke:rgba(10,14,24,.75);stroke-width:3px}
 .mp :is(.pl.big text,.pn.big){font-weight:800}
 .mp .pn{cursor:pointer}
-.mp .pl .g{color:var(--su-glyph)}
 .mp .pl.sel circle.b{stroke:var(--su-accent);stroke-width:3}
 /* the selection mark: a thin accent ring a few px out from the dot; no browser focus outline (it scales with the map into a huge pill) */
 .mp :is(.pl,.pl *,.pn):focus{outline:none}
 .mp .pl .ring{display:none;fill:none;stroke:var(--su-accent);stroke-width:2.5px;vector-effect:non-scaling-stroke}
 .mp .pl:is(.sel,:focus-visible) .ring{display:inline}
 .mp .spoke{stroke:var(--su-line);stroke-width:1.5px;stroke-dasharray:3 3;fill:none;vector-effect:non-scaling-stroke}
-.mp .pl.far circle.b,.mp .pl.far .g{opacity:.5}
-.mp .pl.far circle.b{stroke-dasharray:4 3}
+/* a place not visited yet is a fainter dot */
+.mp .pl.far:not(.ontrip) circle.b{opacity:.6}
 .mp .pl .hit{stroke:none}
 /* strokes keep their screen width at any zoom */
 .mp :is(.road,.track,.river,.trip,.grid),.mp .pl circle.b{vector-effect:non-scaling-stroke}
@@ -47,8 +48,6 @@
 /* the mock's pulse (r 14 to 30, opacity 1 to 0, 2 s, default ease) on the compositor: scale .483 to 1 (see ui/tabs/world/pulse.js), so the tab never lays out per frame */
 @keyframes wpulse{0%{transform:scale(.483);opacity:1}100%{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mapbox .pulse{animation:none;transform:scale(.483)}}
-.mp .news circle{fill:var(--su-warn)}
-.mp .news text{font:900 12px var(--su-font);fill:#2a1a05}
 .su-root[data-scheme="light"] .mapbox{background:#e8e3d6}
 .su-root[data-scheme="light"] .mp .land{fill:#ece6d6}
 .su-root[data-scheme="light"] .mp .sea{fill:#b9cfe6}

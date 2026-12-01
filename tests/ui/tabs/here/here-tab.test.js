@@ -7,7 +7,7 @@ import { hereTab } from '../../../../ui/tabs/here/here-tab.js';
 const vm = {
   people: [
     { personId: 'ys', name: 'Ys', followed: false },
-    { personId: 'sai', name: 'Sai', followed: true, thought: 'Three minutes?' },
+    { personId: 'sai', name: 'Sai', travelling: true, thought: 'Three minutes?' },
     { personId: 'clover', name: 'Clover Inkwell', followed: false },
   ],
   arrived: ['clover'],
