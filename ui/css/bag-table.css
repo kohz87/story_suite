@@ -1,0 +1,26 @@
+/* Styles for the Bag tab as a table: a header (Item, Qty, Description), folding top categories (▶ closed, ▼ open) nested up to three levels with
+   indented headers, rows on thin lines, and Edit and Drop on each row. The design's paper and fixed tints. */
+.bag-table{display:flex;flex-direction:column;gap:10px;min-width:0;font:400 14px/1.45 var(--su-font);color:#2a2c3a}
+.bag-head{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px;padding:0 10px;font:900 12px var(--su-font);color:#a9adc0}
+.bag-head span:nth-child(2){text-align:right}
+.bag-table details{border:1px solid #e3e5ec;border-radius:10px;overflow:hidden;background:#fff;min-width:0}
+.bag-table details.bag-l2,.bag-table details.bag-l3{border:0;border-radius:0;background:none;overflow:visible}
+.bag-table details>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:7px 10px;list-style:none;cursor:pointer;background:#f3f2fa;font:900 13.5px var(--su-font);color:#3a3d52;border-bottom:1px solid #e3e5ec}
+.bag-table details:not([open])>summary{border-bottom:none}
+.bag-table details>summary::-webkit-details-marker{display:none}
+.bag-table details>summary::before{content:'▶';display:inline-block;width:16px;font-size:10px;color:#6a6e86}
+.bag-table details[open]>summary::before{content:'▼'}
+.bag-table details.bag-l2>summary{padding-left:22px;background:none;border-bottom:none;font:900 12.5px var(--su-font);color:#6a6e86}
+.bag-table details.bag-l3>summary{padding-left:34px;background:none;border-bottom:none;font:900 12.5px var(--su-font);color:#6a6e86}
+.bag-table details>summary small{color:#8a8ea4;font-weight:800}
+.bag-table details>.su-fold-body{padding:4px 10px 6px}
+.bag-table details.bag-l2>.su-fold-body,.bag-table details.bag-l3>.su-fold-body{padding:0 0 0 22px}
+.bag-row{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;border-bottom:1px solid #eceef3;font-size:13.5px}
+.bag-row:last-child{border-bottom:none}
+.bag-name{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.bag-qty{text-align:right;font-weight:800;color:#4a4c66;font-variant-numeric:tabular-nums}
+.bag-desc{min-width:0;font-size:12.5px;color:#6a6e86;overflow-wrap:anywhere}
+.bag-acts{display:flex;gap:4px;justify-content:flex-end}
+.bag-acts button{min-width:44px;min-height:44px;padding:0 8px;font:800 12px var(--su-font);color:#4a4c56;border:1px solid #dcdde6;border-radius:7px;background:#fff;cursor:pointer}
+.bag-acts .bag-drop{color:#c4322b;border-color:#f0a8a2;background:#fff1f0}
+.bag-keep .bag-qty{visibility:hidden}
