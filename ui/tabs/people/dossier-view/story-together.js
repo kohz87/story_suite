@@ -5,24 +5,20 @@ import { sectionHead } from './blocks.js';
 
 const known = n => Number.isInteger(n) && n >= 0;
 
-/** One row: the date, a dash (left out with no date), "#msg" (left out when unknown), the reason, and "- value" when the memory's message moved a meter (the value text is the view-model's `value`). */
+/** One row: the date, a dash (left out with no date), "#msg" (left out when unknown), the reason, and "- value" when a meter move is saved with the memory (the value text is the view-model's `value`). */
 export function storyRow(m) {
   const value = m.value ? String(m.value) : null;
   return h('div', { class: 'dst', dataset: { reply: known(m.reply) ? String(m.reply) : '' } },
-    h('span', { class: 'dsd' }, String(m.date ?? '')),
+    h('span', { class: 'dsd', title: m.date ? String(m.date) : null }, String(m.date ?? '')),
     h('i', { class: 'dsx' }, m.date ? '-' : ''),
     h('b', { class: 'dsn' }, known(m.reply) ? `#${m.reply}` : ''),
     h('p', { class: 'dsr' }, String(m.text ?? '')),
     h('span', { class: 'dsv' }, value ? [h('i', null, '-'), h('em', null, value)] : null));
 }
 
-/**
- * Builds the section from `d.past` (newest first), or null with no memories and no way to add one. opts.onAdd(), when given, adds the "+ Add a memory" button under the rows.
- */
-export function storyTogetherSection(d, { onAdd } = {}) {
+/** Builds the section from `d.past` (newest first), or null with no memories (More › Add a memory is how the reader adds one). */
+export function storyTogetherSection(d) {
   const past = (Array.isArray(d.past) ? d.past : []).filter(m => m && m.text);
-  if (!past.length && !onAdd) return null;
-  return h('section', { class: 'dsec', dataset: { section: 'story' } }, sectionHead('Your story together'),
-    past.length ? h('div', { class: 'db1 dstory' }, past.map(storyRow)) : h('p', { class: 'fine' }, 'No memories yet.'),
-    onAdd ? h('button', { type: 'button', class: 'dbtn dmem', dataset: { act: 'add-memory' }, onClick: () => onAdd() }, '+ Add a memory') : null);
+  if (!past.length) return null;
+  return h('section', { class: 'dsec', dataset: { section: 'story' } }, sectionHead('Your story together'), h('div', { class: 'db1 dstory' }, past.map(storyRow)));
 }

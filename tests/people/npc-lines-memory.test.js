@@ -167,3 +167,40 @@ test('Continue: a third ~ memory arriving in a continuation is still refused, an
     assert.equal(memories(s).length, 1);
     same(s, 'second continue replay equals live');
 });
+
+// The story row's "- value" (owner, 1 Dec): saved on the memory's stamp when the line writes it, never worked out later.
+const valueOf = (s, text, id = 'npc_oren') => stamps(s, id)[Object.keys(stamps(s, id)).find(key => key.includes(text.toLowerCase()))]?.v;
+
+test('a why: keeps what its own line moved on its stamp, and keeps it however many replies move meters after it', async () => {
+    const s = await suite({ lines: true });
+    const first = await s.say(['~ npc Oren | trust: +2 | affection: +1 | why: He gave back the stolen ring | memory: Hums when he counts coins.']);
+    assert.deepEqual(valueOf(s, 'stolen ring'), [{ meter: 'trust', amount: 1 }, { meter: 'affection', amount: 1 }]);
+    assert.equal(valueOf(s, 'counts coins'), undefined, 'a memory: is for what moved no meter');
+    for (const meter of ['trust: +1', 'tension: +1', 'affection: +1', 'trust: -1']) await s.say([`~ npc Oren | ${meter}`]);
+    await quiet(() => s.say(['~ memory Oren | Lent his cloak to a stranger.']));
+    assert.deepEqual(valueOf(s, 'stolen ring'), [{ meter: 'trust', amount: 1 }, { meter: 'affection', amount: 1 }]);
+    assert.equal(valueOf(s, 'cloak'), undefined, 'a ~ memory line moved nothing');
+    const dossier = s.host.sdk.query('people.dossier', { id: 'npc_oren' });
+    assert.ok(Object.values(dossier.memoryStamps).some(stamp => stamp.m === first && stamp.v?.length === 2), 'the dossier answer carries it');
+    same(s, 'replay equals live');
+});
+
+test('two lines of one reply keep their own moves apart; a why: whose line moved nothing keeps none', async () => {
+    const s = await suite({ lines: true });
+    await s.say(['~ npc Oren | trust: +1 | why: He scolded nobody at the quiet gate', '~ npc Sister Temiwa | affection: +2 | why: She was handed a carved wooden flute']);
+    assert.deepEqual(valueOf(s, 'quiet gate'), [{ meter: 'trust', amount: 1 }]);
+    assert.deepEqual(valueOf(s, 'wooden flute', 'npc_temiwa'), [{ meter: 'affection', amount: 1 }], 'what was applied: an ordinary step is one, though the line asked two');
+    await s.say(['~ npc Oren | why: Watched the heron all morning']);
+    assert.equal(valueOf(s, 'heron'), undefined);
+    same(s, 'replay equals live');
+});
+
+test('a swipe takes the value with its memory and the other swipe writes its own', async () => {
+    const s = await suite({ lines: true });
+    const at = await s.say(['~ npc Oren | trust: +2 | why: He gave back the stolen ring']);
+    edit(s, at, ['~ npc Oren | tension: +1 | why: He barred the chapel door against her']);
+    await reread(s, at);
+    assert.deepEqual(memories(s), ['He barred the chapel door against her']);
+    assert.deepEqual(valueOf(s, 'chapel door'), [{ meter: 'tension', amount: 1 }]);
+    same(s, 'a re-read replays the same');
+});

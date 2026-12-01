@@ -39,13 +39,11 @@ test('a memory with no reply shows no #msg and no value when it has none', () =>
   assert.equal(row.childNodes[4].textContent, '');
 });
 
-test('the story section lists rows newest first and adds the Add button when given', () => {
+test('the story section lists rows newest first, with no button under them', () => {
   installFakeDom();
-  let added = 0;
-  const sec = storyTogetherSection({ past: [{ date: 'b', reply: 2, text: 'second' }, { date: 'a', reply: 1, text: 'first' }] }, { onAdd: () => { added += 1; } });
+  const sec = storyTogetherSection({ past: [{ date: 'b', reply: 2, text: 'second' }, { date: 'a', reply: 1, text: 'first' }] });
   assert.equal(sec.dataset.section, 'story');
   assert.match(sec.textContent, /second.*first/s);
-  sec.querySelector('[data-act="add-memory"]').click();
-  assert.equal(added, 1);
+  assert.equal(sec.querySelector('button'), null);
   assert.equal(storyTogetherSection({ past: [] }), null);
 });

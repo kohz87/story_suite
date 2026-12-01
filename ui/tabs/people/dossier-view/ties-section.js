@@ -15,5 +15,5 @@ function tieBox(t, openPerson) {
 export function tiesSection(d, { openPerson } = {}) {
   const ties = (Array.isArray(d.ties) ? d.ties : []).filter(t => t && t.name);
   if (!ties.length) return null;
-  return h('section', { class: 'dsec', dataset: { section: 'ties' } }, sectionHead('Ties', String(ties.length)), h('div', { class: 'dgrid dties' }, ties.map(t => tieBox(t, openPerson))));
+  return h('section', { class: 'dsec', dataset: { section: 'ties' } }, sectionHead('Ties'), h('div', { class: 'dgrid dties' }, ties.map(t => tieBox(t, openPerson))));
 }

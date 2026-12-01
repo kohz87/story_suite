@@ -23,7 +23,7 @@ test('a living dossier is one sheet: the portrait column, then every section in 
   assert.deepEqual(sections(el), ['now', 'with', 'who', 'looks', 'abilities', 'ties', 'story', 'secrets', 'more']);
   assert.equal(el.querySelector('.dlib').classList.contains('open'), false);
   assert.equal(el.querySelector('.dbody .dcards'), null, 'no cards or parts any more');
-  assert.equal(el.querySelector('[data-act="add-memory"]').textContent, '+ Add a memory');
+  assert.equal(el.querySelector('[data-act="add-memory"]'), null, 'Add a memory is in More');
 });
 
 test('a deceased dossier leads with Death, has no Follow, no Right now and no With you, and keeps opened secrets', () => {
@@ -42,12 +42,14 @@ test('a presumed death is badged, and an unstated gender is flagged under the na
   assert.match(el.querySelector('.drole .gflag').textContent, /gender not stated/);
 });
 
-test('+ Add a memory sends npc.memory.add, and is left out when the port does not answer it', async () => {
+test('More › Add a memory sends npc.memory.add, and is left out when the port does not answer it', async () => {
   const { el, ctx } = build('temiwa');
-  el.querySelector('[data-act="add-memory"]').click();
+  openMenu(el);
+  el.querySelector('.menu [data-act="add-memory"]').click();
   await tick();
   assert.deepEqual(ctx.sent(), [['npc.memory.add', { personId: 'temiwa' }]]);
   const none = build('temiwa', { port: { ...makeCtx().port, can: type => type !== 'npc.memory.add' } });
+  openMenu(none.el);
   assert.equal(none.el.querySelector('[data-act="add-memory"]'), null);
 });
 
@@ -107,10 +109,10 @@ test('a Follow the engine refuses goes back', async () => {
   assert.equal(follow().textContent, '☆ Follow');
 });
 
-test('the More menu lists Portrait, Inspector, the map, Merge and Delete; it sends the chosen command and closes; Delete asks twice', async () => {
+test('the More menu lists Portrait, Inspector, the map, Add a memory, Add to party, Merge and Delete; it sends the chosen command and closes; Delete asks twice', async () => {
   const { el, ctx, backStack } = build('temiwa');
   openMenu(el);
-  assert.deepEqual(el.querySelectorAll('.menu button').map(b => b.dataset.act), ['portrait', 'inspect', 'map', 'merge', 'delete']);
+  assert.deepEqual(el.querySelectorAll('.menu button').map(b => b.dataset.act), ['portrait', 'inspect', 'map', 'add-memory', 'party-add', 'merge', 'delete']);
   assert.ok(el.querySelector('.dacts .anchor .menu'), 'the menu drops from the More button\'s own anchor');
   assert.equal(el.querySelector('[data-act="menu"]').getAttribute('aria-expanded'), 'true');
   el.querySelector('.menu [data-act="merge"]').click();

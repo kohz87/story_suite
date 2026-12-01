@@ -3,24 +3,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/dom.js';
 import { dossierPage } from '../../../../../ui/tabs/people/dossier/dossier.js';
-import { partyAddButton, openJoinCard } from '../../../../../ui/tabs/people/dossier/party-add.js';
+import { openJoinCard } from '../../../../../ui/tabs/people/dossier/party-add.js';
 import { dossier, makeCtx } from './helpers.js';
 
 const sheetOf = () => globalThis.document.querySelector('[data-sheet="party-add"]');
 const act = (root, name) => root.querySelector(`[data-act="${name}"]`);
 
-test('the button shows on the page of someone who may join, and not for a member or the dead', () => {
+const offered = (id) => {
+  const page = dossierPage(dossier(id), makeCtx());
+  act(page, 'menu').click();
+  return Boolean(act(page, 'party-add'));
+};
+
+test('More offers Add to party for someone who may join, and not for a member or the dead', () => {
   installFakeDom();
-  assert.ok(act(dossierPage(dossier('temiwa'), makeCtx()), 'party-add'), 'temiwa: not in the party');
-  assert.equal(act(dossierPage(dossier('torka'), makeCtx()), 'party-add'), null, 'torka: in the party');
-  assert.equal(act(dossierPage(dossier('marro'), makeCtx()), 'party-add'), null, 'marro: dead');
-  assert.equal(partyAddButton({ partyAdd: null }, makeCtx()), null);
+  assert.equal(offered('temiwa'), true, 'temiwa: not in the party');
+  assert.equal(offered('torka'), false, 'torka: in the party');
+  assert.equal(offered('marro'), false, 'marro: dead');
 });
 
 test('Add to party opens the join card; its Add sends dm.join with the card payload as the reader (cause ui) and closes', async () => {
   installFakeDom();
   const ctx = makeCtx(), d = dossier('temiwa');
-  partyAddButton(d, ctx).click();
+  openJoinCard(d.partyAdd, ctx);
   const sheet = sheetOf();
   assert.ok(sheet);
   assert.equal(sheet.querySelector('h3').textContent, `${d.name} joins the party`);
@@ -60,13 +65,15 @@ test('a taken add redraws the page (no button, "in your party") and a double tap
   installFakeDom();
   const ctx = makeCtx();
   const root = dossierPage(dossier('temiwa'), ctx);
+  act(root, 'menu').click();
   act(root, 'party-add').click();
   const add = act(sheetOf(), 'add');
   add.click();
   add.click();
   await new Promise(r => setTimeout(r, 0));
   assert.equal(ctx.port.recorded.filter(e => e.type === 'dm.join').length, 1, 'one command for a double tap');
-  assert.equal(act(root, 'party-add'), null, 'the button is gone');
+  act(root, 'menu').click();
+  assert.equal(act(root, 'party-add'), null, 'the item is gone');
   assert.match(root.querySelector('.dchips').textContent, /In your party/);
 });
 
@@ -79,12 +86,14 @@ test('Edit first: when the window closes with the companion created the page red
     ctx.port.open = async (id, payload, options) => { end = options?.onEnd; return { ok: true }; };
     ctx.port.view = () => ({ temiwa: created ? { ...view, partyAdd: null, inParty: true } : view });
     const root = dossierPage(view, ctx);
+    act(root, 'menu').click();
     act(root, 'party-add').click();
     act(sheetOf(), 'edit').click();
     await new Promise(r => setTimeout(r, 0));
     assert.equal(typeof end, 'function', 'the port gets an onEnd');
     end(created);
-    assert.equal(act(root, 'party-add') === null, created, created ? 'the button is gone' : 'the button stays');
+    act(root, 'menu').click();
+    assert.equal(act(root, 'party-add') === null, created, created ? 'the item is gone' : 'the item stays');
     assert.equal(/In your party/.test(root.querySelector('.dchips').textContent), created);
   }
 });

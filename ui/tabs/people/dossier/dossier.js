@@ -9,7 +9,7 @@ import { dossierLibrary } from './library.js';
 import { libraryPeople, stepPerson } from './library-sets.js';
 import { dossierMapTab } from './map-tab.js';
 import { sendFollow } from './follow.js';
-import { partyAddButton } from './party-add.js';
+import { openJoinCard } from './party-add.js';
 import { deathSection } from './death.js';
 
 /**
@@ -94,9 +94,13 @@ export function dossierPage(first, ctx = {}) {
   }
   function pick(id) {
     if (id === 'delete' && !state.sure) { state.sure = true; draw(); return; }
-    if (id === 'map') state.tab = 'map'; else if (id === 'portrait') portrait(); else act(`npc.${id}`);
+    if (id === 'map') state.tab = 'map'; else if (id === 'portrait') portrait(); else if (id === 'add-memory') act('npc.memory.add'); else if (id !== 'party-add') act(`npc.${id}`);
     closeMenu();
+    // (after the menu is gone, so the card's Escape layer sits above the dossier's own)
+    if (id === 'party-add') openJoinCard(d.partyAdd, joinCtx());
   }
+  const joinCtx = () => ({ ...ctx, onAdded: () => { d.partyAdd = null; d.inParty = true; draw(); },
+    onEdited: () => { const fresh = ctx.port?.view?.('dossier')?.[d.id]; if (fresh) { d.partyAdd = fresh.partyAdd ?? null; d.inParty = fresh.inParty; } draw(); } });
   function follow() {
     const on = !state.following;
     state.following = on;
@@ -106,15 +110,12 @@ export function dossierPage(first, ctx = {}) {
 
   function drawSheet() {
     const alive = d.life === 'alive';
-    const party = { ...ctx, onAdded: () => { d.partyAdd = null; d.inParty = true; draw(); },
-      onEdited: () => { const fresh = ctx.port?.view?.('dossier')?.[d.id]; if (fresh) { d.partyAdd = fresh.partyAdd ?? null; d.inParty = fresh.inParty; } draw(); } };
     body.replaceChildren(dossierSheet(d, {
       following: state.following, canEdit: can(ctx, 'npc.edit'), canRefresh: can(ctx, 'npc.refresh'),
-      menu: state.menu ? dossierMenu({ ctx, sure: state.sure, onPick: pick }) : null,
-      partyButton: alive ? partyAddButton(d, party) : null,
+      menu: state.menu ? dossierMenu({ ctx, join: alive && Boolean(d.partyAdd), sure: state.sure, onPick: pick }) : null,
       lead: alive ? null : deathSection(d, ctx),
       onFollow: follow, onPortrait: portrait, onEdit: () => act('npc.edit'), onRefresh: refresh, onMore: toggleMenu,
-      openPerson: show, onAddMemory: can(ctx, 'npc.memory.add') ? () => act('npc.memory.add') : undefined,
+      openPerson: show,
     }));
   }
   function drawMap() {
@@ -133,7 +134,13 @@ export function dossierPage(first, ctx = {}) {
     keeping(drawLibrary);
     const row = root.querySelector?.(CARDS);
     if (row) row.scrollLeft = 0;
+    fitSearch();
     reveal();
+  }
+  // A sheet narrower than 700 px (the phone layout) has room for the short word only.
+  function fitSearch() {
+    const input = root.querySelector?.('.dlib .lsearch');
+    if (input && root.clientWidth) input.setAttribute('placeholder', root.clientWidth < 700 ? 'Search…' : 'Search name, role, place…');
   }
   function pickPerson(id) {
     if (id === d.id) return;
@@ -198,7 +205,7 @@ export function dossierPage(first, ctx = {}) {
       if (map) drawMap(); else drawSheet();
       drawLibrary();
     });
-    soon(reveal);
+    soon(() => { fitSearch(); reveal(); });
   }
   // On a first draw the dossier is not in the page yet (no layout to measure): the open person is brought into view on the next frame (UI check 26 Nov).
   function soon(fn) { const win = root.ownerDocument?.defaultView; if (win?.requestAnimationFrame) win.requestAnimationFrame(() => fn()); else setTimeout(fn, 0); }

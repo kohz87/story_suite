@@ -53,3 +53,11 @@ test('a dossier with no meters, extras or stage gets no section', () => {
   installFakeDom();
   assert.equal(withYouSection({ toward: 'x' }), null);
 });
+
+test('a built-in meter below zero sits left of a marked middle, so it never looks like zero; at or above zero the dot is at the value', () => {
+  installFakeDom();
+  const sec = withYouSection({ meters: { trust: -80, affection: 0, desire: 82, tension: -4 }, changes: [] });
+  const at = key => sec.querySelector(`[data-meter="${key}"] u`).style.getPropertyValue('left');
+  assert.deepEqual(['trust', 'affection', 'desire', 'tension'].map(at), ['10%', '0%', '82%', '48%']);
+  assert.deepEqual(['trust', 'affection', 'desire', 'tension'].map(key => sec.querySelector(`[data-meter="${key}"] i`).classList.contains('neg')), [true, false, false, true]);
+});

@@ -99,9 +99,8 @@ describe('selectDossier', () => {
     assert.deepEqual(checkShape(custom, DOSSIER_SHAPE), []);
   });
 
-  it('keeps scene null (hiding has no source) and mood from the dossier, else the cast row', () => {
+  it('takes the mood from the dossier, else the cast row', () => {
     const vm = selectDossier(ALL);
-    assert.equal(vm.scene, null);
     assert.equal(vm.mood, 'wary hope');
     assert.equal(selectDossier({ dossier: { ...DOSSIER, mood: '' }, cast: CAST }).mood, 'hopeful');
   });

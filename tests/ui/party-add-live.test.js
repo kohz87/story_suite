@@ -39,17 +39,19 @@ test('a person page on the live host has Add to party; the join card\'s Add to p
   const { doc, host } = await withPeople(t);
   assert.deepEqual(party(host), ['Astra', 'Astra'], 'only You (a Character and its Skills)');
   const page = await open(doc, 'Mara');
+  page.querySelector('[data-act="menu"]').click();
   const button = page.querySelector('[data-act="party-add"]');
   assert.ok(button, 'the button shows (the RPG is on, room in the party, Mara not in it)');
   button.click();
   await settle();
   const acts = doc.querySelectorAll('.pa-acts button').map(b => b.dataset.act);
   assert.deepEqual(acts, ['add', 'edit', 'no'], 'the join card: Add to party, Edit first, Not now');
-  assert.deepEqual(party(host), ['Astra', 'Astra'], 'the hero button only opens the card');
+  assert.deepEqual(party(host), ['Astra', 'Astra'], 'the More item only opens the card');
   doc.querySelector('.pa-acts button[data-act="add"]').click();
   for (let n = 0; n < 5; n += 1) await settle();
   assert.deepEqual(party(host), ['Astra', 'Astra', 'Mara', 'Mara'], 'the card\'s own button adds her (her Character and Skills)');
   assert.equal(host.sdk.query('rpg.partyAdd', { name: 'Mara' }), null, 'the engine offers her no more');
+  doc.querySelector('.dossier [data-act="menu"]').click();
   assert.equal(doc.querySelector('.dossier [data-act="party-add"]'), null, 'and the page no longer offers it');
 });
 
@@ -69,5 +71,6 @@ test('a person page left open is closed when the suite is opened again on a tab,
 test('without an open companion offer from the story, a person page has no Add to party', async t => {
   const { doc } = await withPeople(t, { offer: false });
   const page = await open(doc, 'Mara');
+  page.querySelector('[data-act="menu"]').click();
   assert.equal(page.querySelector('[data-act="party-add"]'), null);
 });

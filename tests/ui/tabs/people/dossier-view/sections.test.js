@@ -60,7 +60,7 @@ test('more shows also called, born, home and the custom fields with text only', 
   assert.match(sec.textContent, /Age/);
   assert.match(moreSection({ profile: { born: '14 Mar 608', age: '3' } }).textContent, /Born14 Mar 608 \(3\)/);
   assert.match(sec.textContent, /3 years/);
-  assert.match(sec.textContent, /Hunger/);
+  assert.match(sec.textContent, /Hunger \(your field\)/);
   assert.match(sec.textContent, /peckish/);
   assert.doesNotMatch(sec.textContent, /Home/);
 });

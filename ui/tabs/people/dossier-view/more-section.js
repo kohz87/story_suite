@@ -1,4 +1,4 @@
-// Builds the More section: Also called (aliases), Born (the stored birth date with the age; the age alone is labelled Age), Home, Level, then the reader's custom fields as one box each ("label" over "value").
+// Builds the More section: Also called (aliases), Born (the stored birth date with the age; the age alone is labelled Age), Home, Level, then the reader's custom fields as one box each ("label (your field)" over "value").
 import { h } from '../../../kit/dom.js';
 import { sectionHead, factBox, factGrid } from './blocks.js';
 
@@ -6,7 +6,7 @@ import { sectionHead, factBox, factGrid } from './blocks.js';
 export function customBoxes(rows) {
   return (Array.isArray(rows) ? rows : [])
     .filter(r => Array.isArray(r) && r[0] && r[1] !== null && r[1] !== undefined && r[1] !== '')
-    .map(([label, value]) => factBox(String(label), String(value)));
+    .map(([label, value]) => factBox(`${label} (your field)`, String(value)));
 }
 
 /** The section for `d`, or null when none of its boxes has text. */

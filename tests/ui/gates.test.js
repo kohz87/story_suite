@@ -36,26 +36,27 @@ function portOf(views, answers = []) {
 const ctxOf = (extra = {}, answers = []) => ({ port: portOf(extra.views, answers), prefs: createPrefs({ chatId: 'gates' }), backStack: createBackStack(), go() {}, ...extra });
 const has = (el, selector) => el.querySelector(selector) !== null;
 
-test('the dossier draws Edit, Refresh and the More items only when their command can be answered; the relationship map needs none', () => {
+test('the dossier draws Edit, Refresh and the More items only when their command can be answered; the relationship map and Add to party (a join card) need none', () => {
   installFakeDom();
   const items = el => { el.querySelector('[data-act="menu"]').click(); return el.querySelectorAll('[role="menuitem"]').map(item => item.dataset.act); };
   const none = dossierPage(dossierFor('temiwa'), ctxOf());
   assert.equal(has(none, '[data-act="edit"]'), false);
   assert.equal(has(none, '[data-act="refresh"]'), false);
-  assert.deepEqual(items(none), ['map']);
+  assert.deepEqual(items(none), ['map', 'party-add']);
   const some = dossierPage(dossierFor('temiwa'), ctxOf({}, ['npc.refresh']));
   assert.equal(has(some, '[data-act="refresh"]'), true);
-  assert.deepEqual(items(some), ['map']);
+  assert.deepEqual(items(some), ['map', 'party-add']);
   const all = dossierPage(dossierFor('temiwa'), { ...ctxOf(), port: createFakePort() });
   assert.equal(has(all, '[data-act="edit"]'), true);
-  assert.deepEqual(items(all), ['portrait', 'inspect', 'map', 'merge', 'delete']);
+  assert.deepEqual(items(all), ['portrait', 'inspect', 'map', 'add-memory', 'party-add', 'merge', 'delete']);
 });
 
 test('+ Add a memory, Mark alive and People + Add are left out without their commands', () => {
   installFakeDom();
   const d = dossierFor('temiwa');
-  assert.equal(has(dossierPage(d, ctxOf()), '[data-act="add-memory"]'), false);
-  assert.equal(has(dossierPage(d, ctxOf({}, ['npc.memory.add'])), '[data-act="add-memory"]'), true);
+  const offers = (ctx) => { const page = dossierPage(d, ctx); page.querySelector('[data-act="menu"]').click(); return has(page, '[data-act="add-memory"]'); };
+  assert.equal(offers(ctxOf()), false);
+  assert.equal(offers(ctxOf({}, ['npc.memory.add'])), true);
   assert.equal(has(deathSection(dossierFor('marro'), ctxOf()), '[data-act="mark-alive"]'), false);
   assert.equal(has(deathSection(dossierFor('marro'), ctxOf({}, ['npc.markAlive'])), '[data-act="mark-alive"]'), true);
   const people = fixture('default').people;

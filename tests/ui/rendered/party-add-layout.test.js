@@ -1,4 +1,4 @@
-// Rendered check: Add to party on a person's page (button in the hero, the join card as a sheet) fits the screen at phone and desktop width, dark and light.
+// Rendered check: Add to party on a person's page (More › Add to party, the join card as a sheet) fits the screen at phone and desktop width, dark and light.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -41,7 +41,7 @@ test.after(async () => {
 
 for (const theme of ['dark', 'light']) {
   for (const width of [390, 1280]) {
-    test(`Add to party at ${width} in ${theme}: the button sits in the portrait column and the join card's three buttons are 44px tall, inside the panel and the screen`, async (t) => {
+    test(`Add to party at ${width} in ${theme}: the More item sits in the portrait column and the join card's three buttons are 44px tall, inside the panel and the screen`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await ctx.browser.newPage({ viewport: { width, height: 900 } });
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
@@ -49,6 +49,7 @@ for (const theme of ['dark', 'light']) {
       await page.waitForSelector('#hx-frame [data-person-id="temiwa"]');
       await page.evaluate(() => document.fonts.ready);
       await page.click('#hx-frame [data-person-id="temiwa"]');
+      await page.click('#hx-frame .dossier [data-act="menu"]');
       await page.waitForSelector('#hx-frame .dossier [data-act="party-add"]');
       const hero = await page.evaluate(() => {
         const b = document.querySelector('#hx-frame [data-act="party-add"]').getBoundingClientRect();

@@ -21,11 +21,9 @@ test('dossier meters, flags and mood come from the shared cast', () => {
   }
 });
 
-test('a present person has a live now block and the Scene spoiler; an away one has last-known', () => {
+test('a present person has a live now block; an away one has last-known', () => {
   assert.equal(DOSSIERS.temiwa.now.where, 'by the notice board');
-  assert.ok(DOSSIERS.temiwa.scene.wants);
   assert.equal(DOSSIERS.rika.now.lastSeen, '8:00 am');
-  assert.equal(DOSSIERS.rika.scene, null);
 });
 
 test('only deceased and presumed people have a death card; presumed says so', () => {

@@ -16,6 +16,7 @@ test('ladder: a rung needs every meter at once plus its milestone; code promotes
     assert.deepEqual([s.npc('Mira').meters.trust, s.npc('Mira').meters.affection], [67, 45]);
     assert.equal(s.npc('Mira').rank, 'Friend', 'the numbers alone are not enough: Confidant needs its milestone');
     assert.equal(s.host.sdk.query('npc.next', { name: 'Mira' }).text, 'Next: Confidant — milestone “saved her brother”');
+    assert.deepEqual(s.host.sdk.query('npc.next', { name: 'Mira' }).step, { at: 1, of: LADDER.length }, 'the first rung is step 1');
     await s.say(['+ milestone Mira — saved her brother']);
     assert.equal(s.npc('Mira').rank, 'Confidant');
     assert.deepEqual(s.npc('Mira').milestones, { 'saved-her-brother': 'saved her brother' });
@@ -23,6 +24,13 @@ test('ladder: a rung needs every meter at once plus its milestone; code promotes
     assert.match(receipt.summary, /^Mira: now Confidant\. Mira: milestone “saved her brother”\./);
     assert.equal(receipt.narrate, true);
     assert.equal(s.host.sdk.query('npc.next', { name: 'Mira' }).next, null, 'the top of the ladder');
+    assert.deepEqual(s.host.sdk.query('npc.next', { name: 'Mira' }).step, { at: 2, of: LADDER.length });
+});
+
+test('npc.next says the step on the ladder: 0 before the first rung', async () => {
+    const s = await suite({ settings: { ladder: LADDER } });
+    await s.say(['~ npc Mira | trust: -1']);
+    assert.deepEqual(s.host.sdk.query('npc.next', { name: 'Mira' }).step, { at: 0, of: LADDER.length });
 });
 
 test('milestones: added once by key, never taken away by the story; the reader edits them; nothing in the prompt', async () => {

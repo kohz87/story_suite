@@ -1,17 +1,11 @@
-// Joins each memory to the meter changes written at the same reply, so the story rows can show their "- value" ("Trust +2 · Affection +1").
-// A memory with no reply, or a reply that moved no meter (or only a held-back move), gets no value; nothing is guessed.
+// Words a memory's stored meter moves as the story row's "- value" ("Trust +2 · Affection +1"). The moves are the ones NPC State saved on the
+// memory's stamp when it wrote the memory; a memory stored without them shows no value, and nothing is worked out here from later records.
 const cap = text => (text ? text[0].toUpperCase() + text.slice(1) : '');
 const signed = n => (n > 0 ? `+${n}` : String(n));
 
-/**
- * Returns the `past` rows with a `value` string where the reply's counted changes exist. `changes` are the dossier's changes ({ reply, meter, delta, heldBack }).
- * Rows keep their own fields; a row without a value is returned as it came.
- */
-export function memoryValues(past = [], changes = []) {
-  const counted = (Array.isArray(changes) ? changes : []).filter(c => c && Number.isInteger(c.reply) && !c.heldBack && Number.isFinite(c.delta) && c.delta !== 0);
-  return (Array.isArray(past) ? past : []).map((m) => {
-    if (!m || !Number.isInteger(m.reply)) return m;
-    const moves = counted.filter(c => c.reply === m.reply).map(c => `${cap(c.meter)} ${signed(c.delta)}`);
-    return moves.length ? { ...m, value: moves.join(' · ') } : m;
-  });
+/** The value text for a stamp's `v` ([{ meter, amount }]), or '' without a counted move. `labels` ({ meterId: label }) names the reader's own meters. */
+export function memoryValue(moves, labels = {}) {
+  return (Array.isArray(moves) ? moves : [])
+    .filter(move => typeof move?.meter === 'string' && move.meter && Number.isFinite(move.amount) && move.amount !== 0)
+    .map(move => `${Object.hasOwn(labels, move.meter) ? labels[move.meter] : cap(move.meter)} ${signed(move.amount)}`).join(' · ');
 }

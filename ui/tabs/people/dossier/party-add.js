@@ -1,4 +1,4 @@
-// Builds "Add to party" on a person's page: the button, and the join card it opens (the card a `+ party` line gives: Add to party, Edit first, Not now).
+// Builds the join card of "Add to party" on a person's page (More › Add to party): the card a `+ party` line gives: Add to party, Edit first, Not now.
 import { h } from '../../../kit/dom.js';
 import { button } from '../../../kit/controls.js';
 import { openSheet } from '../../../kit/sheet.js';
@@ -36,10 +36,4 @@ export function openJoinCard(join, ctx = {}) {
       ...[...shown.map(action => button({ label: action.label, tone: action.primary ? 'primary' : 'default', dataset: { act: action.id }, onClick: () => run(action) })),
         button({ label: 'Not now', dataset: { act: 'no' }, onClick: () => sheet.close() })].map(b => { buttons.push(b); return b; })));
   return sheet;
-}
-
-/** The hero's "Add to party" button for a dossier view-model, or null when the person may not join. */
-export function partyAddButton(d, ctx = {}) {
-  if (!d.partyAdd) return null;
-  return button({ label: 'Add to party', dataset: { act: 'party-add' }, onClick: () => openJoinCard(d.partyAdd, ctx) });
 }

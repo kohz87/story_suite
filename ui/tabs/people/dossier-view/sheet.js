@@ -13,8 +13,8 @@ import { secretsSection } from './secrets-section.js';
 import { moreSection } from './more-section.js';
 
 /**
- * Builds the sheet for `d`. opts = portraitColumn's (following, canEdit, canRefresh, menu, partyButton, onFollow(), onPortrait(), onEdit(), onRefresh(), onMore())
- * plus lead (a node shown first on the right: the Death section), openPerson(id) (a tie's dossier) and onAddMemory() (the Add a memory button; left out without it).
+ * Builds the sheet for `d`. opts = portraitColumn's (following, canEdit, canRefresh, menu, onFollow(), onPortrait(), onEdit(), onRefresh(), onMore())
+ * plus lead (a node shown first on the right: the Death section) and openPerson(id) (a tie's dossier).
  * The returned root has the class `dsheet`; its `.dcol-port` and `.dcol-right` columns are the two parts the phone stacks.
  */
 export function dossierSheet(d, opts = {}) {
@@ -27,7 +27,7 @@ export function dossierSheet(d, opts = {}) {
     looksSection(d),
     abilitiesSection(d),
     tiesSection(d, { openPerson: opts.openPerson }),
-    storyTogetherSection(d, { onAdd: opts.onAddMemory }),
+    storyTogetherSection(d),
     secretsSection(d),
     moreSection(d),
   ].filter(Boolean);

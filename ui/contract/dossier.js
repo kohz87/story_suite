@@ -41,21 +41,16 @@ export const DOSSIER_SHAPE = {
   mood: NULL_STR,
   // Mood meters on NPC State's -3..+3 scale (whole numbers); absent when it has no mood numbers.
   moodBars: { $optional: { feeling: { $enum: BAR }, energy: { $enum: BAR }, control: { $enum: BAR } } },
-  // NPC State's mood history (newest first): the reply (message index, null when unknown), the story date, each axis moved and the recorded reason ('' when none); left out when there is none.
-  moodChanges: { $optional: [{ reply: { $nullable: T.NUMBER }, date: T.STRING, moves: [{ axis: { $enum: ['feeling', 'energy', 'control'] }, delta: T.NUMBER }], why: T.STRING }] },
-  // The reply (message index) of their last recorded change or memory, for the top bar's "Reply #N"; left out when nothing recorded one.
-  lastReply: { $optional: T.NUMBER },
   now: {
     $oneOf: [
       { where: NULL_STR, doing: NULL_STR, wearing: NULL_STR, thought: NULL_STR },
       { lastPlace: NULL_STR, lastSeen: NULL_STR, said: NULL_STR },
     ],
   },
-  scene: { $nullable: { wants: T.STRING, hiding: NULL_STR } },
   // portrait: optional tie portrait URL; the selector leaves it out until there is a data source (owner question), so ties draw letters.
   ties: [{ personId: { $nullable: T.STRING }, name: T.STRING, line: T.STRING, portrait: { $optional: { $nullable: T.STRING } } }],
   // date: the memory's story date from NPC State's memory stamps ('' without one); reply: the stamp's message index, left out without one.
-  // value: the meters the memory's reply moved ("Trust +2"), left out when none is recorded.
+  // value: the meters the memory's own change moved ("Trust +2"), as saved with it; left out when none is saved.
   past: [{ date: T.STRING, text: T.STRING, dayRef: NULL_STR, reply: { $optional: T.NUMBER }, value: { $optional: T.STRING } }],
   // What they can do: a rank word and the practice out of 100 when stored, else the one-line description; left out when there is none.
   abilities: { $optional: [{ name: T.STRING, rank: { $optional: T.STRING }, value: { $optional: T.NUMBER }, max: { $optional: T.NUMBER }, line: { $optional: T.STRING } }] },

@@ -10,7 +10,7 @@
 .dlib .face{width:22px;height:22px;margin-left:-4px;flex:none;border:1px solid var(--ds-lib);border-radius:6px;display:grid;place-items:center;background:var(--pk-disc) center 18%/cover;font:800 12px var(--su-font);color:#fff}
 .dlib .hd{display:flex;align-items:center;gap:10px;min-height:52px}
 .dlib .hd .lhd{flex:1;width:auto;min-width:0}
-.su-root .dov .dlib .lsearch{flex:0 1 280px;min-width:0;min-height:44px;margin:0;padding:0 10px;border-radius:9px;border:1px solid var(--ds-line);background:transparent;font:600 13px var(--su-font);color:var(--ds-ink)}
+.su-root .dov .dlib .lsearch{flex:0 1 280px;min-width:0;min-height:44px;margin:0;padding:0 10px;border-radius:9px;border:solid transparent;border-width:4px 0;background:transparent;box-shadow:inset 0 0 0 1px var(--ds-line);font:600 13px var(--su-font);color:var(--ds-ink)}
 .dlib .lr{display:flex;gap:8px;align-items:stretch;padding-bottom:12px;min-width:0}
 .dlib .lst{width:44px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--ds-line);border-radius:10px;background:none;font:600 16px/1 var(--su-font);color:var(--ds-ink);cursor:pointer}
 .dlib .lst:disabled{opacity:.4;cursor:default}

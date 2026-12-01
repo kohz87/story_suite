@@ -23,10 +23,18 @@ export function stagePill(stage) {
   return h('span', { class: 'dstage', title: next }, `${stage.now}${place}`);
 }
 
-function tile(key, i, value, delta, pct, label = cap(key), word = null) {
+// A built-in meter runs -100..+100. At or above zero the dot sits at the value along the track (as drawn in the design). Below zero the track turns to a
+// two-sided one: zero is marked in the middle and the dot sits left of it, so -80 never looks like 0.
+function track(value) {
+  const below = Math.max(-100, value);
+  const pct = value < 0 ? 50 + below / 2 : clampPct(value);
+  return h('i', { class: value < 0 ? 'neg' : null }, value < 0 ? h('s', { style: { left: `${pct}%`, width: `${50 - pct}%` } }) : null, h('u', { style: { left: `${pct}%` } }));
+}
+
+function tile(key, i, value, delta, bar, label = cap(key), word = null) {
   return h('div', { class: ['dmt', `f${i % 4}`], dataset: { meter: key } }, h('span', null, label),
     h('b', null, String(value), delta === null ? null : h('em', null, signed(delta))),
-    h('i', null, h('u', { style: { left: `${pct}%` } })),
+    bar,
     word ? h('small', null, word) : null);
 }
 
@@ -45,13 +53,13 @@ export function withYouSection(d) {
   const meters = d.meters ?? {};
   const built = FEELING_KEYS.map((key, i) => {
     const value = Number(meters[key]) || 0;
-    return tile(key, i, value, lastChange(d.changes, key), clampPct(value), cap(key), d.axisStages?.[key] ?? null);
+    return tile(key, i, value, lastChange(d.changes, key), track(value), cap(key), d.axisStages?.[key] ?? null);
   });
   const extra = (Array.isArray(d.extraMeters) ? d.extraMeters : []).map((m, j) => {
     const low = Number(m.min) || 0;
     const span = (Number(m.max) || 0) - low;
     const pct = span > 0 ? clampPct(((Number(m.value) || 0) - low) / span * 100) : 0;
-    return tile(m.key, FEELING_KEYS.length + j, Number(m.value) || 0, null, pct, m.label ?? cap(m.key), m.stage ?? null);
+    return tile(m.key, FEELING_KEYS.length + j, Number(m.value) || 0, null, h('i', null, h('u', { style: { left: `${pct}%` } })), m.label ?? cap(m.key), m.stage ?? null);
   });
   // (a dossier with no meter record, no extra meter and no stage has nothing to say here)
   if (!d.meters && !extra.length && !d.stage) return null;
