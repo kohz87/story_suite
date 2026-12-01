@@ -42,7 +42,7 @@ test('the cast adds no fixed text and no change-line kind; the module\'s tail bu
     assert.equal(def.context.static(), base.context.static());
     assert.equal(def.context.budget, base.context.budget + TAIL_BUDGET);
     assert.deepEqual((def.context.parts ?? []).map(part => part.feature), (base.context.parts ?? []).map(part => part.feature));
-    assert.ok(def.hooks.beforeGenerate.timeoutMs >= 15000, 'the hook is given time to wait for the planner');
+    assert.equal(def.hooks.beforeGenerate.timeoutMs, undefined, 'the hook waits for nothing: the host\'s own limit');
 });
 
 test('Lean keeps it: no preset speaks for the feature; it is its own switch', () => {

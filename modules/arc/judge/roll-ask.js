@@ -46,7 +46,7 @@ export function createRollAsker() {
             mine.set(look.day, { status: 'pending' });
             const ask = (name, args) => { try { return view.query(name, args); } catch { return null; } };
             const brief = ask('chronicle.world.brief', {}) ?? {};
-            const request = { role: 'quick', module: 'story-director roll judge', feature: 'story-director.world-events', system: rollSystem(pass), maxTokens: 200, timeoutMs: CALL_MS, prompt: rollPrompt({ world: judgeContext({ brief, ask, place: String(ask('scene.place', {})?.name ?? '') }), items: look.items }) };
+            const request = { role: 'quick', module: 'story-director roll judge', feature: 'story-director.world-events', system: rollSystem(pass), maxTokens: 200, timeoutMs: CALL_MS, yields: true, prompt: rollPrompt({ world: judgeContext({ brief, ask, place: String(ask('scene.place', {})?.name ?? '') }), items: look.items }) };
             Promise.resolve().then(() => view.model.callModel(request)).then(out => {
                 // A day dropped while the call was out (expire) stays dropped.
                 if (mine.get(look.day)?.status !== 'pending') return;

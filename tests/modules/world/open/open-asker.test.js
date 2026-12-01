@@ -19,6 +19,7 @@ test('answers and calls are handed only to the chat that asked: another chat or 
     await step(host, 'Hours pass.', '! time +1h');
     openAsker.drain = real;
     assert.equal(host.model.calls, 1, 'one call, asked ahead');
+    assert.equal(host.model.requests[0].yields, true, 'no reply waits on it');
     const mine = seen.at(-1);
     assert.match(mine, /\|/, 'the scope is chat | seed');
     assert.equal(real(`${mine}-other-chat`, {}, null), null, 'another chat or seed gets nothing');

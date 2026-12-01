@@ -27,7 +27,7 @@ async function runBatch(view, items) {
     const brief = ask('chronicle.world.brief', {});
     const place = String(ask('scene.place', {})?.name ?? '');
     const request = {
-        role: 'quick', module: MODULE, feature: FEATURE, system: WORLD_JUDGE_SYSTEM, maxTokens: MAX_TOKENS, timeoutMs: CALL_MS,
+        role: 'quick', module: MODULE, feature: FEATURE, system: WORLD_JUDGE_SYSTEM, maxTokens: MAX_TOKENS, timeoutMs: CALL_MS, yields: true,
         prompt: worldJudgePrompt({ world: judgeContext({ brief: brief ?? {}, ask, place }), lines: items.map(worldItemLine) }),
     };
     let calls = 0;

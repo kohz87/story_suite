@@ -127,6 +127,8 @@ for (const seed of SEEDS) {
             let wrenMet = false;
             let quietOn = false;
             let editsMade = 0;
+            // Seen as the replies come: which replies the deletes take later depends on the story's picks, and may be the trip's own.
+            let setOut = false;
             let sought = '';
             const clock = () => host.head().domains.director.time.minutes;
             for (let n = 1; n <= REPLIES; n += 1) {
@@ -174,6 +176,7 @@ for (const seed of SEEDS) {
                     else assert.equal(quest.fields.step, 'Seal the burrow', `seed ${seed}, reply ${n}: the quest took the step`);
                     nearPicks += 1;
                 }
+                setOut ||= host.sdk.receipts().some(entry => /^On the road to /.test(entry.receipt.summary ?? ''));
                 await castPlans.idle();
                 castEdits(rc, source, n);
                 await installCast();
@@ -246,7 +249,7 @@ for (const seed of SEEDS) {
             t.diagnostic(`seed ${seed}: clock edits ${editsMade}`);
             const summaries = host.sdk.receipts().map(entry => entry.receipt.summary ?? '');
             const tripsMade = summaries.filter(text => /^On the road to /.test(text)).length;
-            assert.ok(tripsMade >= 1, `seed ${seed}: the fuzz set out on a trip`);
+            assert.ok(setOut, `seed ${seed}: the fuzz set out on a trip`);
             const castDone = summaries.filter(text => /^(The cast|Paths crossed)/.test(text));
             soughtRumors += host.sdk.receipts().filter(entry => entry.receipt.type === 'cast.rumor').length;
             t.diagnostic(`seed ${seed}: rumors ${host.sdk.receipts().filter(entry => entry.receipt.type === 'cast.rumor').length}, sought meetings seen so far ${soughtMeetings}`);

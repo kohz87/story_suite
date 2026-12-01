@@ -27,7 +27,7 @@ export async function judgePlan({ api, read, brief, ask, place = '', options = {
     const none = { read, refused: [], judge: null, world: '' };
     if (!brief || !judged.length || typeof api?.callModel !== 'function') return none;
     const request = {
-        role: 'quick', module: MODULE, feature: JUDGE_FEATURE, system: JUDGE_SYSTEM, signal, timeoutMs: JUDGE_MS, maxTokens: MAX_TOKENS,
+        role: 'quick', module: MODULE, feature: JUDGE_FEATURE, system: JUDGE_SYSTEM, signal, timeoutMs: JUDGE_MS, maxTokens: MAX_TOKENS, yields: true,
         prompt: judgePrompt({ arc: read.arc ? `${read.arc.key}${read.arc.desc ? ` — ${read.arc.desc}` : ''}` : '', lines: judged.map(itemLine), world: judgeContext({ brief, ask, place }) }),
     };
     let out = null;
