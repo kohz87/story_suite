@@ -1,4 +1,4 @@
-// Turns the recorded inventory, gear, wallet and mount query answers into the Bag view-model (BAG_SHAPE), leaving gaps null.
+// Turns the recorded inventory and gear answers into the Bag item sheet's rows (BAG_SHAPE: items, givees, whether the RPG is on), leaving gaps null.
 
 import { money } from './money.js';
 import { slotWordOf } from '../../modules/inventory/gear.js';
@@ -9,7 +9,6 @@ const GLYPH_OF_SLOT = { weapon: 'weapon', body: 'armor', 'off-hand': 'offhand', 
 const RARITY = { common: 'common', uncommon: 'uncommon', rare: 'rare', epic: 'epic', legendary: 'epic' };
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const slug = text => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // inventory.items row (queries.js:42-63) + gear.view `rows[stack]` → one contract item (desc: the item's description, shown under its name; null without one; note: the stack's note, the story's or yours); isNew is a gap; weight, soak and soakMax come from gear.view's row.
 const whole = value => (Number.isSafeInteger(value) ? value : null);

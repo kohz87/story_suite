@@ -3,7 +3,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hashJson } from '../../../core/replay.js';
-import { selectBag } from '../../../ui/select/bag.js';
 import { ridersOf } from '../../../modules/scene/mounts-parts/riders.js';
 import { mountsTail } from '../../../modules/scene/mounts.js';
 import { gearMatches, planGear } from '../../../modules/rpg/gear.js';
@@ -49,10 +48,6 @@ test('riders: "ridden by" as written; a bare list of names gives the members in 
 });
 
 const FEATURES = { 'story-block.encumbrance': false };
-const bagOf = host => {
-    const view = host.sdk.query('gear.view', {});
-    return selectBag({ rpg: true, items: host.sdk.query('inventory.items'), gear: view, mounts: host.sdk.query('mounts.list'), carriers: view.carriers });
-};
 const rocks = host => host.sdk.query('inventory.items').filter(item => item.name === 'Rock').reduce((sum, item) => sum + item.qty, 0);
 
 test('a party member\'s herd is with the party in the bag and on the Mount slot, and adds room; replay == live', async t => {
@@ -63,7 +58,6 @@ test('a party member\'s herd is with the party in the bag and on the Mount slot,
     const view = host.sdk.query('gear.view', {});
     assert.deepEqual(view.carriers.mounts.map(row => [row.name, row.withParty, row.riders]), [['Bay Geldings', true, ['Torka']], ['Old Grey', false, []]]);
     assert.deepEqual(view.carriers.rides.map(row => [row.name, row.withParty, row.riders]), [['Bay Geldings', true, ['Torka']], ['Old Grey', false, []]]);
-    assert.deepEqual(bagOf(host).assets.transport.map(row => [row.withParty, row.riders]), [[true, ['Torka']], [false, []]]);
     const herd = view.carry.parts.find(part => part.label === 'Bay Geldings');
     assert.ok(herd && !herd.dim && herd.value > 0, 'the herd adds room');
     // The Mount slot: Torka rides it already; another member can join (two animals).

@@ -1,4 +1,4 @@
-// Defines the view-model shape for the Bag tab (items, purse, load, pace, assets).
+// Defines the shape of the item rows the Bag's item sheet reads (selectBag: items, givees, whether the RPG is on).
 
 import { SHAPE_TYPES as T } from './shapes.js';
 
@@ -47,50 +47,11 @@ const ITEM = {
   boxes: { $optional: [{ stack: T.STRING, name: T.STRING }] },
 };
 
-const ASSET = {
-  id: T.STRING,
-  name: T.STRING,
-  glyph: T.STRING,
-  kindLabel: T.STRING,
-  riders: [T.STRING],
-  seats: { $nullable: T.NUMBER },
-  where: T.STRING,
-  withParty: T.BOOLEAN,
-  condition: { $nullable: T.STRING },
-  note: T.STRING,
-  meta: [T.STRING],
-  tag: T.STRING,
-  // A transport row's Edit form: how many, km a day, and the reader's own carry (null: the kind's usual).
-  count: { $optional: T.NUMBER },
-  pace: { $optional: T.NUMBER },
-  carry: { $optional: { $nullable: T.NUMBER } },
-};
-
 export const BAG_SHAPE = {
   rpg: T.BOOLEAN,
   // The gear view answers, and whether the starting kit is open (the + Add form's Rarity).
   gear: { $optional: { on: T.BOOLEAN, kit: T.BOOLEAN } },
-  filters: [{ key: { $enum: ['all', 'worn', 'gear', 'use', 'supply', 'goods', 'material', 'quest'] }, count: T.NUMBER }],
   items: [ITEM],
   // The people present that Give to… offers (an item becomes their keepsake).
   givees: { $optional: [{ id: T.STRING, name: T.STRING, portrait: { $nullable: T.STRING } }] },
-  purse: {
-    coins: { $nullable: { gold: T.NUMBER, silver: T.NUMBER, copper: T.NUMBER } },
-    words: T.STRING,
-    thisTurn: { $optional: [{ line: T.STRING, delta: T.STRING, up: T.BOOLEAN, earlier: T.BOOLEAN }] },
-    rates: { $optional: { $nullable: { place: T.STRING, rows: [{ name: T.STRING, price: T.STRING }], note: T.STRING } } },
-  },
-  load: {
-    $nullable: {
-      value: T.NUMBER,
-      limit: T.NUMBER,
-      level: { $enum: ['light', 'heavy', 'over'] },
-      breakdown: [{ label: T.STRING, value: T.NUMBER, text: T.STRING, dim: T.BOOLEAN }],
-      // Encumbered is off: the narrator is told nothing, so no note says it is.
-      untold: { $optional: T.BOOLEAN },
-    },
-  },
-  pace: { kmDay: T.NUMBER, by: T.STRING, slowed: T.BOOLEAN, why: T.STRING, alt: T.STRING },
-  // `canAdd`: the mounts switch is on (Transport's + Add).
-  assets: { transport: [ASSET], property: [ASSET], canAdd: { $optional: T.BOOLEAN } },
 };

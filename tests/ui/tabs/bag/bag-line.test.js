@@ -40,3 +40,11 @@ test('a keepsake row has no quantity and one action, Take back, for its person',
   el.querySelector('.bag-take').click();
   assert.deepEqual(taken, [['npc_sai', 'Bracer']]);
 });
+
+test('a row with no sheet item (canEdit false) has Drop but no Edit', () => {
+  installFakeDom();
+  const el = bagLine({ stack: 'oar', name: 'Wool blanket', qty: 2, desc: '' }, { canEdit: stack => stack !== 'oar' });
+  assert.equal(el.querySelector('.bag-edit'), null);
+  assert.ok(el.querySelector('.bag-drop'));
+  assert.ok(bagLine({ stack: 'rope', name: 'Rope', qty: 1, desc: '' }, { canEdit: stack => stack !== 'oar' }).querySelector('.bag-edit'));
+});

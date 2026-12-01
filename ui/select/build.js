@@ -8,6 +8,7 @@ import { selectBag } from './bag.js';
 import { bagView } from './bag-groups.js';
 import { newStacksOf } from './bag-new.js';
 import { selectYou } from './you.js';
+import { freeWords } from './you-words.js';
 import { selectPeople } from './people.js';
 import { selectWorld } from './world.js';
 import { withTravel } from './world-travel.js';
@@ -123,8 +124,12 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
       // (a plug-in sheet's own empty party, `party.newCharacter` naming its screen, offers it too: the roster is empty, so the view-model above is null)
       return wizard.needsYou() || screen ? { pcId: null, max: PARTY_ACTIVE, canInvite: false, members: [], characters: wizard.characters(), ...vm, newCharacter: true, ...(screen ? { newCharacterScreen: screen } : {}) } : vm;
     },
-    // The You tab: the condition (wounds and Strain lead; the tags' other states and worn-down gear come from the scene's condition words), then every skill.
-    you: read => selectYou({ condition: read('skills.condition', {}), sentence: read('scene.you', {})?.condition ?? '', skills: read('skills.list', {}), reader: read('skills.reader', {}) }),
+    // The You tab: the condition (wounds and Strain lead; the tags' other states and worn-down gear are the scene's condition words, ui/select/you-words.js), then every skill.
+    you: read => {
+      const you = read('scene.you', {});
+      const words = freeWords(you, read('skills.condition', {})?.lead);
+      return selectYou({ condition: read('skills.condition', words), sentence: you?.condition ?? '', skills: read('skills.list', {}), reader: read('skills.reader', {}), words });
+    },
     // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit.
     bag: read => {
       const actors = read('party.actors', {});

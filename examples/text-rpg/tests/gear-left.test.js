@@ -4,8 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { selectBag } from '../../../ui/select/bag.js';
-import { buildSelectors } from '../../../ui/select/build.js';
-import { createSbPort } from '../../../ui/port/sb-port.js';
 import { textRpgModule } from '../src/module.js';
 import { newHost, reply, sent, slice, withAstra } from './helpers/host.js';
 
@@ -60,7 +58,6 @@ test('Torka falls holding the satchel and an anvil: no room of theirs, their thi
     assert.equal(view.rows[stackOf(host, 'Anvil')].gone, 'Torka');
     assert.doesNotMatch(said(view), RAW);
     const bag = selectBag({ rpg: true, items: host.sdk.query('inventory.items'), gear: view, carriers: view.carriers, pcId: 'you' });
-    assert.deepEqual(bag.load.people, [{ id: torka, name: 'Torka', value: line.load, limit: 0, level: 'light', left: true }]);
     assert.deepEqual(bag.items.filter(item => item.gone === 'Torka').map(item => item.name).sort(), ['Anvil', 'Leather Satchel']);
     // The rules: not a person, so never named as over; a refusal speaks of the party.
     const rule = host.sdk.query('gear.carry', {});
@@ -127,13 +124,12 @@ test('a Re-read of a reply captured before the roster counted judges its item li
     assert.ok(host.turn.problems().some(problem => /cannot carry that: 29 of 30 carried/.test(problem.message)), JSON.stringify(host.turn.problems()));
 });
 
-test('through the page\'s own port the Bag knows when Encumbered is off, so it shows no note', async t => {
+test('the engine knows when Encumbered is off', async t => {
     t.mock.method(console, 'warn', () => {});
     for (const on of [true, false]) {
         const host = await withAstra({ 'story-block.gear': true, 'story-block.encumbrance': on });
         t.after(() => host.close());
         await host.send('Loot.', reply('Stones.', ['+ item Stone | qty: 20']));
-        const load = createSbPort({ sdk: host.sdk, selectors: buildSelectors(() => host.ctx, host.sdk) }).view('bag').load;
-        assert.deepEqual([host.sdk.query('inventory.encumbrance') === null, load.untold], on ? [false, undefined] : [true, true]);
+        assert.equal(host.sdk.query('inventory.encumbrance') === null, !on);
     }
 });

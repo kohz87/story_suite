@@ -23,20 +23,37 @@ test('an Edit row shows the skill as it stands, and Save sends skills.edit with 
   assert.equal(el.querySelector('[data-field="rank"]').value, 'Expert');
   assert.equal(el.querySelector('[data-field="progress"]').value, '62');
   assert.equal(el.querySelector('[data-field="cost"]').value, 'straining');
+  el.querySelector('[data-field="description"]').value = 'bow, sling and thrown spear';
   el.querySelector('.you-save').click();
   await flush();
   assert.equal(sent.length, 1);
   const [type, payload] = sent[0];
   assert.equal(type, 'skills.edit');
   assert.match(payload.write, /^wr_[0-9a-z]{8}$/);
-  assert.deepEqual({ ...payload, write: null }, { write: null, id: 'sk_aaaaaaaa', name: 'Archery', rank: 'Expert', cost: 'straining', progress: 62, description: 'bow and sling' });
+  assert.deepEqual({ ...payload, write: null }, { write: null, id: 'sk_aaaaaaaa', description: 'bow, sling and thrown spear' }, 'only what changed: rank and practice stay out, so a middle delete still takes the gain');
   assert.equal(done, 1);
+  el.querySelector('[data-field="progress"]').value = '70';
+  el.querySelector('.you-save').click();
+  await flush();
+  assert.equal(sent[1][1].progress, 70);
+  assert.equal('rank' in sent[1][1], false);
+});
+
+test('Save with nothing changed sends nothing and closes', async () => {
+  installFakeDom();
+  let sent = 0;
+  let done = 0;
+  const el = skillEditRow(skill, { command: async () => { sent += 1; return { ok: true }; }, done: () => { done += 1; } });
+  el.querySelector('.you-save').click();
+  await flush();
+  assert.deepEqual([sent, done], [0, 1]);
 });
 
 test('Remove sends remove: true; a refused save keeps the row and shows the reason', async () => {
   installFakeDom();
   const sent = [];
   const el = skillEditRow(skill, { command: async (type, payload) => { sent.push(payload); return sent.length === 1 ? { ok: false, message: 'That name is taken.' } : { ok: true }; } });
+  el.querySelector('[data-field="name"]').value = 'Bowcraft';
   el.querySelector('.you-save').click();
   await flush();
   assert.equal(el.querySelector('.you-msg').textContent, 'That name is taken.');

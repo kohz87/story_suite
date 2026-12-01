@@ -40,7 +40,13 @@ export function createTabViews(ctx) {
       pcId: party?.pcId ?? null,
       refresh: () => ctx.refresh?.(),
       command: (type, payload) => port.command(type, payload),
-      openSheet: (el, label) => { sheet?.close(); sheet = openSheet({ ...ctx, doc, backStack }, { title: label }); sheet.body.appendChild(el); },
+      openSheet: (el, label) => {
+        sheet?.close();
+        sheet = openSheet({ ...ctx, doc, backStack }, { title: label });
+        sheet.body.appendChild(el);
+        // (in the reply card the sheet opens inline in the capped panel, below the tab: bring its top into view)
+        sheet.body.closest?.('.pty-ov')?.scrollIntoView?.({ block: 'start' });
+      },
       close: () => { sheet?.close(); sheet = null; },
       editQuest: q => openQuestEditor({ ...ctx, doc, backStack }, q, { rpg: vm.rpg !== false, focused: q.id === vm.focusId }),
       openPerson: personId => ctx.go?.('people', { personId }),
@@ -53,6 +59,8 @@ export function createTabViews(ctx) {
       const items = Object.fromEntries((vm.items ?? []).map(item => [item.stack, item]));
       const sheetCtx = { ...own, rpg: Boolean(vm.rpg), givees: vm.givees ?? [] };
       Object.assign(own, {
+        // (a row with no sheet item, one left at a place or money, has no Edit)
+        canEdit: stack => Boolean(items[stack]),
         onEdit: stack => items[stack] && own.openSheet(itemSheet(items[stack], sheetCtx), items[stack].name),
         onDrop: async stack => { await port.command('inventory.drop', { stack }); own.close(); },
         onTakeBack: (person, name) => port.command('inventory.takeBack', { person, name }),
@@ -60,7 +68,8 @@ export function createTabViews(ctx) {
     }
     if (tab === 'you') {
       const command = (type, payload) => port.command(type, payload);
-      own.onNewCharacter = () => port.open?.('story-block/new-character', null);
+      // (the plug-in sheet's own screen when the party view names one, as the old Party tab's button did)
+      own.onNewCharacter = () => port.open?.(typeof party?.newCharacterScreen === 'string' && party.newCharacterScreen ? party.newCharacterScreen : 'story-block/new-character', null);
       own.onEdit = vm.skillsOn === false ? null : () => own.openSheet(skillsEditSheet(vm.skills, { command, done: () => own.close() }), 'Edit skills');
     }
     return build(vm, own);

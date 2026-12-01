@@ -1,8 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { selectBag } from '../../../ui/select/bag.js';
-import { BAG_SHAPE } from '../../../ui/contract/bag.js';
-import { checkShape } from '../../../ui/contract/shapes.js';
 
 // inventory.items rows: packages/story-block/src/v2/domains/inventory/queries.js:42-63.
 const row = (o) => ({ stack: 's', def: 'd', name: 'Thing', kind: 'goods', rarity: 'common', value: 5, slot: null, qty: 1, owner: 'party', equipped: null, note: '', from: '', ...o });

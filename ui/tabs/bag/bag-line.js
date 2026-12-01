@@ -1,5 +1,5 @@
 // One item row of the Bag table: name, quantity and description on a thin line, with Edit and Drop. Edit and Drop are the existing Bag actions:
-// the caller opens the item's sheet (Edit) or sends inventory.drop (Drop). ctx = { onEdit(stack), onDrop(stack) }.
+// the caller opens the item's sheet (Edit) or sends inventory.drop (Drop). ctx = { onEdit(stack), onDrop(stack), canEdit?(stack) (false: the row has no sheet, so no Edit) }.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
 
@@ -11,6 +11,6 @@ export function bagLine(row, ctx = {}) {
     h('span', { class: 'bag-qty', role: 'cell' }, String(row.qty)),
     h('span', { class: 'bag-desc', role: 'cell' }, row.desc),
     h('span', { class: 'bag-acts' },
-      button({ label: 'Edit', className: 'bag-edit', ariaLabel: `Edit ${row.name}`, onClick: () => ctx.onEdit?.(row.stack) }),
+      ctx.canEdit?.(row.stack) === false ? null : button({ label: 'Edit', className: 'bag-edit', ariaLabel: `Edit ${row.name}`, onClick: () => ctx.onEdit?.(row.stack) }),
       button({ label: 'Drop', tone: 'danger', className: 'bag-drop', ariaLabel: `Drop ${row.name}`, onClick: () => ctx.onDrop?.(row.stack) })));
 }
