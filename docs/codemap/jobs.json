@@ -1305,5 +1305,9 @@
   "modules/people/domain/skill.js": "A companion's skill: the people.skill query for a roll and the people.practice command checks calls.",
   "modules/checks/skill-use.js": "The skill part of a check when Skills is on: the roller's rank and gear bonus and the practice the roll teaches.",
   "tests/modules/skills/host.test.js": "Tests skills with checks on a real host: bonus, practice for the reader and a companion, Skills off, replay equals live.",
-  "tests/modules/skills/companion.test.js": "Tests ranked ability rows, the dossier editor's [Rank] lines and who: on a check line."
+  "tests/modules/skills/companion.test.js": "Tests ranked ability rows, the dossier editor's [Rank] lines and who: on a check line.",
+  "ui/wizard/play-draft.js": "Character creation with the RPG off: the name-and-skills draft, what stops Create, and the skills.create payload.",
+  "ui/wizard/play-steps.js": "Draws the Who, Skills and Review steps of name-and-skills character creation.",
+  "ui/wizard/play-wizard.js": "The New character sheet with the RPG off: Who, Skills, Review, and Create as one skills.create.",
+  "tests/ui/wizard/play.test.js": "Tests the name-and-skills draft rules and that the engine accepts its Create."
 }

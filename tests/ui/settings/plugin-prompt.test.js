@@ -10,12 +10,15 @@ import { pluginCommand } from '../../../ui/port/plugin-settings.js';
 import { textRpgModule } from '../../../examples/text-rpg/src/module.js';
 import { STATIC_TEXT } from '../../../examples/text-rpg/src/module-parts/static-text.js';
 
+// Text RPG teaches skill lines of its own, so it loads without the built-in Skills (which takes its place).
+const BESIDE_TEXT_RPG = BUILTIN_MODULES.filter(mod => mod.id !== 'skills');
+
 const base = { key: 'plugin.text-rpg.rules', group: 'Text RPG', label: 'Narrator rules', hint: 'A note.', type: 'prompt', wide: true, default: '', builtin: 'BUILT-IN RULES', max: 2000, options: null, unit: null, tags: [] };
 
 test('the page gives the rules field a prompt row with the built-in text, the stored text and the note', async t => {
     t.mock.method(console, 'warn', () => {});
     let host = null;
-    host = await createHost({ core: true, modules: [...BUILTIN_MODULES, textRpgModule({ feature: id => host.sdk.feature(id) })] });
+    host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, textRpgModule({ feature: id => host.sdk.feature(id) })] });
     t.after(() => host.close());
     host.features.set('text-rpg.on', true);
     const rowOf = values => selectPluginPages(host.sdk.modules(), host.sdk.features(), { 'text-rpg': values })[0].rows.find(r => r.key === 'plugin.text-rpg.rules');
@@ -57,7 +60,7 @@ test('a stored text shows in the box and Reset is on', () => {
 test('the port stores a prompt text up to 2,000 characters and refuses more', async t => {
     t.mock.method(console, 'warn', () => {});
     let host = null;
-    host = await createHost({ core: true, modules: [...BUILTIN_MODULES, textRpgModule({ feature: id => host.sdk.feature(id) })] });
+    host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, textRpgModule({ feature: id => host.sdk.feature(id) })] });
     t.after(() => host.close());
     const set = value => pluginCommand('settings.set', { key: 'plugin.text-rpg.rules', value }, { settings: host.settings }, () => host.sdk.modules());
     assert.equal(set('x'.repeat(2001)).ok, false);

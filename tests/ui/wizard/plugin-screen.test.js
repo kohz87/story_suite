@@ -9,12 +9,15 @@ import { attachWizard } from '../../../ui/wizard/attach.js';
 import { textRpgModule } from '../../../examples/text-rpg/src/module.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 
+// Text RPG teaches skill lines of its own, so it loads without the built-in Skills (which takes its place).
+const BESIDE_TEXT_RPG = BUILTIN_MODULES.filter(mod => mod.id !== 'skills');
+
 const SCREEN = 'text-rpg/new-character';
 
 async function live(t) {
   t.mock.method(console, 'warn', () => {});
   let host = null;
-  host = await createHost({ core: true, modules: [...BUILTIN_MODULES, textRpgModule({ feature: id => host.sdk.feature(id) })] });
+  host = await createHost({ core: true, modules: [...BESIDE_TEXT_RPG, textRpgModule({ feature: id => host.sdk.feature(id) })] });
   t.after(() => host.close());
   installFakeDom();
   const doc = globalThis.document;
