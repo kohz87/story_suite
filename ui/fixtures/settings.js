@@ -32,20 +32,20 @@ function worldRowsOf(rows, on) {
 function buildSections(worldEvents = false, rpg = true) {
   const R = (...args) => row(...args);
   // The real selectors' rows (settings-real.js), then the mock-only ones (settings-rows.js).
-  const rows = id => [...(REAL_ROWS[id] ?? []).filter(r => id !== 'tools').map(r => structuredClone(r)), ...(MOCK_ONLY[id] ? MOCK_ONLY[id](R) : [])];
+  const rows = id => [...(REAL_ROWS[id] ?? []).map(r => structuredClone(r)), ...(MOCK_ONLY[id] ? MOCK_ONLY[id](R) : [])];
   return [
     sec('start', 'Play', 'Start', 'How much the suite tracks, and the modules with their features.', [], 'start'),
     sec('look', 'Play', 'Look', 'Skin and text.', rows('look')),
     sec('people', 'Rules', 'People', 'Feelings and their pacing, stages, who gets a dossier, Refresh, portraits and the map.', rows('people')),
-    ...(rpg ? [sec('rpg', 'Rules', 'RPG and fights', 'Combat Rules v1, progression and fights. The checks’ numbers are in Director.', rows('rpg'))] : []), // the page only while the RPG is on
+    ...(rpg ? [sec('rpg', 'Rules', 'Text RPG', 'Combat Rules v1, progression and fights. The checks’ numbers are in Director.', rows('rpg'))] : []), // the page only while the RPG is on
     sec('world', 'Rules', 'World and time', 'One calendar, one weather, the map and time rules.', worldRowsOf(rows('world'), worldEvents)),
     sec('director', 'Rules', 'Director', 'Checks, spoilers, the pulse, one planner for arcs and the cast, names.', rows('director')),
     sec('money', 'Rules', 'Money', 'Coins and prices.', rows('money')),
     sec('extras', 'Rules', 'Chat extras', 'Choices, inner chatter and your look.', rows('extras')),
-    sec('models', 'Setup', 'Models', 'Three connections instead of five pickers, and the one fallback call.', rows('models'), 'models'),
-    sec('packs', 'Setup', 'Packs and trackers', 'Content packs, data modules and your trackers.', [], 'packs'),
+    sec('models', 'Setup', 'Connections and calls', 'Three connections instead of five pickers, and the one fallback call.', rows('models'), 'models'),
     sec('addons', 'Setup', 'Add-ons', 'Modules, custom views and skins from packs.', rows('addons')),
-    sec('tools', 'Tools', 'Tools', 'What is sent, the budgets, prompts, Inspector, problems, diagnostics and chat data.', rows('tools'), 'tools'),
+    sec('prompts', 'Setup', 'Prompts and card', 'Every prompt’s wording, and what the play card shows.', [], 'prompts'),
+    sec('budgets', 'Setup', 'Budgets', 'Notes per reply, the share of the context and change lines.', rows('budgets')),
     sec('help', 'Tools', 'Help', 'Questions and answers about how the suite plays.', [], 'help'),
   ];
 }
@@ -81,7 +81,7 @@ export function buildSettings(opts = {}) {
     packs: structuredClone(PANELS.packs),
     sent: {
       ...PANELS.sent, used: 551, cap: 1500, total: 8447,
-      limits: REAL_ROWS.tools.map(r => structuredClone(r)),
+      limits: [],
     },
     connections: CONNECTIONS.map(c => ({ ...c, usedFor: [...c.usedFor] })),
   };

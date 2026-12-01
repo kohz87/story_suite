@@ -8,9 +8,9 @@ export const STORY_KEYS = new Set([
   'director.stallDays', 'director.lowThreads', 'director.note', 'director.keepNote',
 ]);
 
-// The Pulse and checks page: the world pulse and the check numbers' default difficulty.
+// The Pulse and checks page: the world pulse and the checks (default difficulty, feelings in social checks).
 export const PULSE_KEYS = new Set([
-  'director.pulse', 'director.pulseInvents', 'director.showUnderReply', 'director.defaultDc',
+  'director.pulse', 'director.pulseInvents', 'director.showUnderReply', 'director.defaultDc', 'director.socialScale', 'director.socialCap',
 ]);
 
 // Settings › Cast and names: the cast's size and the names and initiative rules.
@@ -32,7 +32,7 @@ export const CATEGORY_OF_SECTION = {
   models: 'models',
   packs: null,
   addons: 'addons',
-  tools: 'budgets',
+  budgets: 'budgets',
   help: 'help',
   prompts: 'prompts',
 };
@@ -46,6 +46,8 @@ export function placeOf(row, sectionId) {
   if (STORY_KEYS.has(key)) return 'story';
   if (PULSE_KEYS.has(key)) return 'pulse';
   if (CAST_KEYS.has(key)) return 'cast';
+  // A plug-in module's own page is a category of its own (ui/select/plugin-pages.js names its id).
+  if (String(sectionId).startsWith('plugin-')) return String(sectionId);
   if (!Object.prototype.hasOwnProperty.call(CATEGORY_OF_SECTION, sectionId)) return null;
   return CATEGORY_OF_SECTION[sectionId];
 }

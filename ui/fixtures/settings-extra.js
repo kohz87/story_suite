@@ -1,4 +1,4 @@
-// Settings fixture data beyond plain rows: module definitions, presets, the removed list, packs, trackers and the "what's sent" breakdown.
+// Settings fixture data beyond plain rows: module definitions, presets, the removed list, the Packs page and the "what's sent" breakdown.
 
 export const MODULE_DEFS = [
   { id: "rpg", name: "RPG", icon: "⚔", section: "rpg", desc: "Levels, stats, skills and gear; the Party tab, the bag’s load and fights (checks live in Director)", off: "Story only: no levels, stats or fights; the Bag, Journal, checks and the clock still run.", tokens: 520,
@@ -54,14 +54,26 @@ export const PRESETS = [
 
 export const REMOVED = ["Return in time (restart from a message instead)", "Pick what you take (the story writes what you find)", "Key people (the ★ Follow star in People)", "Mounts list (riding animals in Mount slots, carts and boats in Bag › Transport)", "Tab placement (the tabs are fixed)", "Status strip above the message box (the inline row under the reply)", "People’s floating launcher buttons", "Auto scan, Full scan every turn, Scan every (Refresh every N)", "The People calendar (one calendar)", "Source of truth switches (one store)"];
 
+// (the Packs page mock's own packs and trackers, play-strip/admin.html)
+const pack = (id, name, version, kind, detail, more = {}) => ({ id, name, version, kind, size: '48 KB', status: 'up to date', updateVersion: null, on: true, problem: null, detail, inUse: false, use: 'pick', ...more });
+const tracker = (id, name, from, desc, more = {}) => ({ id, name, from, desc, on: true, locked: true, own: false, canMigrate: false, migrateTo: '', canEdit: false, ...more });
 const PACKS = {
-  packs: [{ name: 'Ersveil (open world) 2.9.6', desc: '320 places · 350 routes · 135 events · 12 cast · 4 coins · a calendar · 84 weather tables · 3 data modules', on: true }],
-  modules: [
-    { name: 'Court favour', desc: 'Highmark’s succession · no screen; shows as Ripples', on: true },
-    { name: 'Standing and fame', desc: 'by region and faction', on: true },
-    { name: 'Guild membership', desc: 'ranks and dues', on: false },
+  rows: [
+    pack('arsveil-type0', 'Arsveil-Type0', '0.1.4', 'world', '11 cast · 60 places · 74 events', { inUse: true }),
+    pack('arsveil', 'Arsveil', '0.1.4', 'world', '11 cast · 58 places'),
+    pack('ersveil', 'Ersveil', '4.3.1', 'world', '31 cast'),
+    pack('ersveil-frontier-rules', 'Ersveil frontier rules', '2.7.0', 'game rules', 'RPG, currency, calendar', { status: 'update ready', updateVersion: '2.7.1' }),
   ],
-  trackers: { cap: 8, items: [{ id: 'chapel-debt', name: 'Chapel debt', desc: '3 fields · shown on Now' }, { id: 'ships-stores', name: 'Ship’s stores', desc: '3 fields' }] },
+  trackers: {
+    cap: 16, count: 4, canAdd: true,
+    rows: [
+      tracker('standing', 'Standing', 'from Ersveil frontier rules', 'your name with each power'),
+      tracker('fame', 'Fame', 'from Ersveil frontier rules', 'how widely you are known', { canMigrate: true, migrateTo: '2.7.1' }),
+      tracker('guild', 'Adventurer Guild membership', 'from Ersveil frontier rules', 'rank and dues'),
+      tracker('holding', 'Your Holding', 'from Ersveil frontier rules', 'a seat, loyalty and officers', { on: false, locked: false }),
+      tracker('wind-egg', 'Wind egg ledger', 'your own', 'who wants the third shell, and what they offered', { own: true, canEdit: true }),
+    ],
+  },
 };
 
 const SENT = {

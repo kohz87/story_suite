@@ -1,23 +1,21 @@
-// Draws one Settings category's page: the ‹ Settings back, the name and line, then only this category's rows in small boxes by sub-group (two columns on desktop).
+// Frames one Settings category's page: the ‹ Settings back, the name with how many settings it holds, its boxes (two columns on desktop) and what comes after them.
 import { h } from '../kit/dom.js';
-import { renderGroups } from './fields.js';
+
+const plural = n => `${n} setting${n === 1 ? '' : 's'}`;
 
 /**
- * `category` = { id, name, desc } (ui/select/settings-categories.js); `rows` = the rows placed in it (ui/select/settings-by-place.js, the `row` parts);
- * `ctx` = the overlay's row context (onChange, onAction, …) plus `back()` for ‹ Settings; `extra` = nodes drawn after the line and before the boxes
- * (a category's own card, e.g. the Prompts list or the Add-ons modules). Returns one `section` node with class `setw2` (two columns on desktop).
+ * `category` = { id, name, count? }; `ctx` = { back?() for ‹ Settings }; `content` = the category's own nodes (its boxes and cards), `tail` = what follows them
+ * (the reset button). Returns one `section` node with class `setw2`.
  */
-export function renderCategoryPage(category, rows, ctx = {}, extra = []) {
+export function renderCategoryPage(category, ctx = {}, content = [], tail = []) {
   const back = ctx.back
-    ? h('button', { type: 'button', class: 'btn2 back', dataset: { back: 'settings' }, onClick: () => ctx.back() }, '‹ Settings')
+    ? h('button', { type: 'button', class: 'back sback', dataset: { back: 'settings' }, onClick: () => ctx.back() }, '‹ Settings')
     : null;
-  const list = Array.isArray(rows) ? rows : [];
-  const empty = list.length === 0 && extra.length === 0 ? h('p', { class: 'fine' }, 'Nothing to set here yet.') : null;
+  const boxes = [content].flat().filter(Boolean);
   return h('section', { class: 'setw2', dataset: { category: category.id } },
     back,
-    h('div', h('h2', category.name), h('p', { class: 'sdesc' }, category.desc)),
-    extra,
-    renderGroups(list.map(item => item.row ?? item), ctx),
-    empty,
+    h('div', { class: 'cath' }, h('h2', category.name), category.count ? h('small', { class: 'cnt' }, plural(category.count)) : null),
+    h('div', { class: 'gcols' }, boxes.length ? boxes : h('p', { class: 'fine' }, 'Nothing to set here yet.')),
+    tail,
   );
 }

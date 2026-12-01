@@ -4,7 +4,6 @@ import { renderLookSection } from './look.js';
 import { renderPeopleSection } from './people.js';
 import { renderRpgSection } from './rpg.js';
 import { renderWorldSection } from './world.js';
-import { renderDirectorSection } from './director.js';
 import { renderMoneySection, renderExtrasSection } from './money-extras.js';
 const RENDERERS = {
   start: renderStartSection,
@@ -12,7 +11,6 @@ const RENDERERS = {
   people: renderPeopleSection,
   rpg: renderRpgSection,
   world: renderWorldSection,
-  director: renderDirectorSection,
   money: renderMoneySection,
   extras: renderExtrasSection,
 };

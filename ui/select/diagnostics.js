@@ -19,14 +19,14 @@ function needOf(item) {
 /**
  * `answers`: { problems: selectProblems() output (ui/select/tools.js: { items, rebuild }), sent: selectSent() output or null (its `total` is the prompt size),
  * reply: { changeLines: { read, of } | null, helpers: [names that ran] } | null }.
- * → { needs: { count, items: [{ text, reply, module }] }, reply: { promptTokens, changeLines, helpers }, tools: DIAGNOSTIC_TOOLS }.
+ * → { needs: { count, items: [{ text, reply, module, rebuild? }] }, reply: { promptTokens, changeLines, helpers }, tools: DIAGNOSTIC_TOOLS }.
  * `needs.count` is what the "Needs you (n)" heading shows: the problems to look at, the planned-again notes not counted, and a rebuild entry.
  */
 export function selectDiagnostics(answers) {
   const a = answers ?? {};
   const problems = a.problems ?? { items: [], rebuild: null };
   const items = (Array.isArray(problems.items) ? problems.items : []).filter(item => !isReplanned(item)).map(needOf);
-  if (problems.rebuild) items.push({ text: text(problems.rebuild.title) || 'A chat part needs rebuilding', reply: null, module: text(problems.rebuild.module) });
+  if (problems.rebuild) items.push({ text: text(problems.rebuild.title) || 'A chat part needs rebuilding', reply: null, module: text(problems.rebuild.module), rebuild: true });
   const sent = a.sent ?? null;
   const lines = a.reply?.changeLines ?? null;
   return {

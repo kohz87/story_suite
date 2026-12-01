@@ -18,6 +18,7 @@ import { selectPluginPages, pluginPageId, isBuiltInModule } from './plugin-pages
 import { BUDGETS, LOOK } from './host-keys.js';
 import { CARD_TEXT, PRESET_TEXT } from './module-text.js';
 import { moduleCosts } from './module-costs.js';
+import { groupRowsByPlace } from './settings-by-place.js';
 import { CORE_FEATURE } from '../../core/features.js';
 import { LEAN_RPG_FEATURE } from '../../modules/rpg/names-parts/feature.js';
 
@@ -115,7 +116,7 @@ export function selectSettings(answers) {
   const defaults = isObj(a.defaults) ? a.defaults : {};
   const budgetRows = rowsOf('Budgets', BUDGETS, host, schema, defaults);
   const t = isObj(a.tools) ? a.tools : {};
-  const sent = selectSent(t.sent ?? null, selectProblems(t), budgetRows);
+  const sent = selectSent(t.sent ?? null, selectProblems(t));
   const parts = withoutRpgFeatures(withExtras(moduleParts(hasFeatures ? a.features : [], a.rollsHeld === true, iconsOf(a.modules)), hasFeatures ? a.features : []));
   const costs = moduleCosts(hasFeatures ? a.features : [], parts.defList.filter(d => CARD_TEXT[d.id]), a.staticTokens);
   const defList = parts.defList.map(d => (CARD_TEXT[d.id] ? { ...d, tokens: costs.cards[d.id] } : d));
@@ -127,20 +128,24 @@ export function selectSettings(answers) {
     section('start', 'Play', 'Start', 'How much the suite tracks, and the modules with their features.', packs.v4 ? selectYouStartRows(a.packsAnswers?.own, a.money) : [], 'start'),
     section('look', 'Play', 'Look', 'Skin and text.', rowsOf('Skin', LOOK, host, schema, defaults)),
     section('people', 'Rules', 'People', 'Feelings and their pacing, stages, who gets a dossier, Refresh, portraits and the map.', peopleRows(a.people, { presets: a.peoplePresets, features: a.features })),
-    ...(rpgOff ? [] : [section('rpg', 'Rules', 'RPG and fights', 'Combat Rules v1, progression, fights, and what you take, carry and wear. The checks’ numbers are in Director.', [...selectRpgRows(a.rpg), ...rpgFeatureRows(hasFeatures ? a.features : [])])]),
+    ...(rpgOff ? [] : [section('rpg', 'Rules', 'Text RPG', 'Combat Rules v1, progression, fights, and what you take, carry and wear. The checks’ numbers are in Director.', [...selectRpgRows(a.rpg), ...rpgFeatureRows(hasFeatures ? a.features : [])])]),
     ...selectPluginPages(a.modules, hasFeatures ? a.features : [], a.pluginValues),
     section('world', 'Rules', 'World and time', 'One calendar, one weather, the map and time rules.', worldRows(a.director, hasFeatures ? a.features : [], a.directorCalls)),
     ...[selectDirector(a.directorPage)].filter(Boolean),
     section('money', 'Rules', 'Money', 'Coins and prices.', selectMoneyRows(a.money)),
     section('extras', 'Rules', 'Chat extras', 'Choices, inner chatter and your look.', extrasRows(a.extras, hasFeatures ? a.features : undefined)),
-    section('models', 'Setup', 'Models', 'Three connections instead of five pickers, and the one fallback call.', selectCalls({ queue: host.callQueue, keepBlocks: host.keepRecentBlocks, ...(isObj(a.calls) ? a.calls : {}) }, a.features), 'models'),
-    section('packs', 'Setup', 'Packs and trackers', packs.v4 ? 'Your world and game, add-on packs, data modules and your trackers.' : 'Content packs, data modules and your trackers.', [], 'packs'),
+    section('models', 'Setup', 'Connections and calls', 'Three connections instead of five pickers, and the one fallback call.', selectCalls({ queue: host.callQueue, keepBlocks: host.keepRecentBlocks, ...(isObj(a.calls) ? a.calls : {}) }, a.features), 'models'),
     section('addons', 'Setup', 'Add-ons', 'The plug-in modules installed.', selectAddons(a.modules)),
-    section('tools', 'Tools', 'Tools', 'What is sent, the budgets, prompts, Inspector, problems, diagnostics and chat data.', sent ? [] : budgetRows, 'tools'),
+    section('prompts', 'Setup', 'Prompts and card', 'Every prompt’s wording, and what the play card shows.', [], 'prompts'),
+    section('budgets', 'Setup', 'Budgets', 'Notes per reply, the share of the context and change lines.', budgetRows),
     section('help', 'Tools', 'Help', 'Questions and answers about how the suite plays.', [], 'help'),
   ];
+  // The rows Settings does not draw: the Story page's and the Pulse and checks page's (ui/select/settings-places.js).
+  const placed = groupRowsByPlace(sections);
   return {
     subtitle: typeof a.subtitle === 'string' ? a.subtitle : null,
+    story: placed.story.map(hit => hit.row),
+    pulse: placed.pulse.map(hit => hit.row),
     sent,
     removed: [],
     packs,

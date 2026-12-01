@@ -191,6 +191,7 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
                 return {
                     id: String(entry.id ?? ''),
                     version: String(entry.version ?? ''),
+                    bytes: sizeOf(entry),
                     name: pack?.name ?? String(entry.id ?? ''),
                     author: pack?.author ?? '',
                     description: pack?.description ?? '',
