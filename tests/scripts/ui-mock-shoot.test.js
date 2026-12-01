@@ -13,10 +13,11 @@ function fakePage({ box = { x: 0, y: 10, width: 390, height: 500 }, found = 1 } 
     goto: async (url, o) => calls.push(['goto', url, o.waitUntil]),
     evaluate: async () => box,
     locator: (css, opts) => ({
+      filter() { return this; },
+      count: async () => found,
+      screenshot: async o => calls.push(['frame-shot', css, o.path]),
       getByText: label => ({ filter() { return this; }, first: () => ({ count: async () => found, click: async () => calls.push(['scoped-click', css, label]) }) }),
-      first: () => ({
-        click: async () => calls.push(['locator-click', css, opts?.hasText]),
-      }),
+      first() { return { count: this.count, screenshot: this.screenshot, click: async () => calls.push(['locator-click', css, opts?.hasText]) }; },
     }),
     getByText: label => ({
       filter() { return this; },
@@ -96,4 +97,18 @@ test('shootBuiltView: a step with `within` is found inside that part of the page
   const r = await shootBuiltView(page, { url: 'http://127.0.0.1:8001', steps: [{ label: 'People', within: '.subnav' }], out: '/o/b.png', size: { w: 1280, h: 900 }, colorScheme: 'dark' });
   assert.equal(r.ok, true);
   assert.deepEqual(page.calls.filter(c => c[0] === 'scoped-click'), [['scoped-click', '.subnav', 'People']]);
+});
+
+test('shootMockView: a frame shoots that element and skips the section crop', async () => {
+  const page = fakePage();
+  const r = await shootMockView(page, { html: '<h2>People</h2>', heading: 'People', out: '/o/f.png', colorScheme: 'dark', frame: '.gsw' });
+  assert.equal(r.ok, true);
+  assert.deepEqual(page.calls.at(-1), ['frame-shot', '.gsw', '/o/f.png']);
+});
+
+test('shootMockView: a frame that is not visible at this size is a problem, not a shot', async () => {
+  const page = fakePage({ found: 0 });
+  const r = await shootMockView(page, { html: '', heading: 'People', out: '/o/f.png', colorScheme: 'dark', frame: '.gsw' });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /no visible frame/);
 });

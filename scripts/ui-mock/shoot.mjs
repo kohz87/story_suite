@@ -7,11 +7,18 @@ export function wrapFragment(html) {
 }
 
 /** Shoots the mock section that starts at the heading `heading`, at the page's current size and colour scheme.
- *  `steps` (optional) are clicks that open the mock's page first: { css, text } (the element with that css and text). */
-export async function shootMockView(page, { html, heading, out, colorScheme, steps = [] }) {
+ *  `frame` (optional) shoots one frame of the mock instead of the section; `steps` (optional) are clicks that open the mock's page first: { css, text } (the element with that css and text). */
+export async function shootMockView(page, { html, heading, out, colorScheme, steps = [], frame = '' }) {
   await page.emulateMedia({ colorScheme });
   await page.setContent(wrapFragment(html), { waitUntil: 'load' });
   for (const step of steps) await page.locator(step.css, { hasText: step.text }).first().click();
+  // `frame` (a css selector): shoot the first visible element it selects (a game-screen frame of the mock: the desktop one on a wide page, the phone one on a narrow page).
+  if (frame) {
+    const el = page.locator(frame).filter({ visible: true }).first();
+    if (!(await el.count())) return { ok: false, error: `no visible frame "${frame}" in the mock at this size` };
+    await el.screenshot({ path: out });
+    return { ok: true, path: out };
+  }
   const box = await page.evaluate(text => {
     // Headings are h1-h4 and the mock's .gh group headings; an empty one (a spacer) is skipped.
     const headings = [...document.querySelectorAll('h1, h2, h3, h4, .gh')].filter(h => h.textContent.trim() !== '');

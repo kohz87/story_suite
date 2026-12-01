@@ -38,7 +38,7 @@ export async function runMockMatch(argv) {
       const builtPath = path.join(out.path, pair.builtName);
       const html = fs.readFileSync(path.join(opts.mocks, view.mock.file), 'utf8');
       await page.setViewportSize({ width: size.w, height: size.h });
-      const mock = await shootMockView(page, { html, heading: view.mock.heading, out: mockPath, colorScheme: theme, steps: view.mock.steps ?? [] });
+      const mock = await shootMockView(page, { html, heading: view.mock.heading, out: mockPath, colorScheme: theme, steps: view.mock.steps ?? [], frame: view.mock.frame ?? '' });
       const built = await shootBuiltView(page, { url: replica.origin, steps: view.built.steps, out: builtPath, size, colorScheme: theme, crop: view.built.crop });
       const result = mock.ok && built.ok ? 'shot' : [mock.error, built.error].filter(Boolean).join('; ');
       if (mock.ok && built.ok) {
