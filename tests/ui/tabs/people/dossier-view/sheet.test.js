@@ -14,9 +14,9 @@ const base = (extra = {}) => ({
   ...extra,
 });
 
-test('the sheet has the portrait column first and the sections in the design order, library last', () => {
+test('the sheet has the portrait column first and the sections in the design order', () => {
   installFakeDom();
-  const root = dossierSheet(base(), { library: null, youName: 'you' });
+  const root = dossierSheet(base(), {});
   assert.equal(root.className, 'dsheet');
   assert.equal(root.dataset.personId, 'sai');
   const [left, right] = root.childNodes;
@@ -34,12 +34,11 @@ test('a dossier with nothing for a section leaves that section out', () => {
   assert.deepEqual(order, ['with']);
 });
 
-test('the library strip is appended after the sections when given', () => {
+test('a dead person leads with the given section and shows no Right now or With you', () => {
   installFakeDom();
-  const strip = h('nav', { class: 'dlib' });
-  const root = dossierSheet(base(), { library: strip });
-  const right = root.childNodes[1];
-  assert.equal(right.childNodes[right.childNodes.length - 1], strip);
+  const lead = h('section', { dataset: { section: 'death' } });
+  const order = dossierSheet(base({ life: 'deceased' }), { lead }).childNodes[1].childNodes.map(n => n.dataset?.section).filter(Boolean);
+  assert.deepEqual(order, ['death', 'who', 'looks', 'ties', 'story', 'secrets', 'more']);
 });
 
 test('a dead person keeps the portrait column but shows no Following chip', () => {

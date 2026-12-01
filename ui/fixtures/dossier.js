@@ -69,6 +69,8 @@ const bars = (feeling, energy, control) => ({ feeling, energy, control });
 
 const temiwa = base('temiwa', {
   idLine: 'Human · female · 26 · Guild chaplain at Bluewatch',
+  toward: 'Careful of you, and warmer than she lets on',
+  abilities: [{ name: 'Healing', rank: 'Adept', value: 40, max: 100 }, { name: 'Letters', line: 'Reads the old temple hand.' }],
   moodBars: bars(1, 0, -1),
   stage: { now: 'Acquaintance', next: 'Friend', needs: 'Trust 30 and a danger faced together' },
   changes: [
@@ -89,8 +91,8 @@ const temiwa = base('temiwa', {
     { personId: null, portrait: null, name: 'the Harbour Master', line: 'owes · the chapel owes him a debt' },
   ],
   past: [
-    { date: 'Goldwane 13', text: 'Handed back the offering coin she dropped. Trust +2.', dayRef: 'Goldwane 13', reply: 14 },
-    { date: 'Goldwane 11', text: 'Gave you a silver ring for the road “so the sea knows you”.', dayRef: 'Goldwane 11', reply: 9 },
+    { date: 'Goldwane 13', text: 'Handed back the offering coin she dropped', dayRef: 'Goldwane 13', reply: 14, value: 'Trust +2' },
+    { date: 'Goldwane 11', text: 'Gave you a silver ring for the road “so the sea knows you”.', dayRef: 'Goldwane 11', reply: 9, value: 'Affection +5' },
     { date: '', text: 'Met at the Guild Office; wary of Torka’s sword.', dayRef: null },
   ],
   secrets: {

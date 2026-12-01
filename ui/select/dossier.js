@@ -2,6 +2,7 @@
 import { showSourceTag } from '../kit/source-tag.js';
 import { isHere as isHereIn } from './people.js';
 import { normalizeName } from '../../modules/people/core/core-text-parts/clean.js';
+import { memoryValues } from './dossier-values.js';
 
 const AXES = ['trust', 'affection', 'desire', 'tension'];
 
@@ -63,7 +64,8 @@ function stageOf(next, castRank) {
     ...(Array.isArray(upcoming?.needs) ? upcoming.needs : []).filter(need => isRecord(need) && need.met !== true && text(need.label)).map(need => `${need.label} ${need.at}`),
     ...(isRecord(upcoming?.milestone) && upcoming.milestone.met !== true && text(upcoming.milestone.name) ? [upcoming.milestone.name] : []),
   ];
-  return { now: text(next.rank) ?? text(castRank) ?? '', next: text(upcoming?.name), needs: lacking.length ? lacking.join(' and ') : null };
+  const place = Number.isInteger(next.step?.at) && next.step.at > 0 && Number.isInteger(next.step?.of) ? { at: next.step.at, of: next.step.of } : {};
+  return { now: text(next.rank) ?? text(castRank) ?? '', next: text(upcoming?.name), needs: lacking.length ? lacking.join(' and ') : null, ...place };
 }
 
 // npc.meters `recent` rows (eventLog, modules/people/meters/npc-meters-pacing-parts/event-log.js): { at, n?, date, mv?: {axis:n} | ask?: {axis:n}, held, note?, why? }, newest first → one change per meter moved.
@@ -184,7 +186,23 @@ function profileOf(dossier, notes) {
     // What NPC State holds beside the profile (SFF4 #7): the Level, the goal, and the abilities and keepsakes as [name, one line] rows.
     role: text(dossier.role), ...notesOf(notes),
     level: text(String(dossier.level ?? '')), goal: text(dossier.goal), abilities: namedRows(dossier.abilities), keepsakes: namedRows(dossier.keepsakes),
+    ...(text(dossier.birthDateDisplay) ? { born: text(dossier.birthDateDisplay) } : {}),
+    ...(customOf(dossier).length ? { custom: customOf(dossier) } : {}),
   };
+}
+
+// The reader's own card fields as [label, value] rows. "Likes" has its own box (likesOf), and "Level" is the built-in Level's old home.
+function customOf(dossier) {
+  const fields = isRecord(dossier.customFields) ? dossier.customFields : {};
+  return Object.entries(fields).filter(([label]) => !['likes', 'level'].includes(keyOf(label))).map(([label, value]) => [label, text(String(value ?? ''))]).filter(([label, value]) => text(label) && value);
+}
+
+// NPC State's ability rows ({ name, description }) as the sheet's ability rows: a rank word and the practice (out of 100) are carried when a row stores them.
+function abilityRowsOf(list) {
+  return (Array.isArray(list) ? list : []).filter(row => isRecord(row) && text(row.name)).map(row => ({
+    name: text(row.name), ...(text(row.rank) ? { rank: text(row.rank) } : {}), ...(Number.isFinite(row.practice) ? { value: row.practice, max: 100 } : {}),
+    ...(text(row.description) ? { line: text(row.description) } : {}),
+  }));
 }
 
 // [{ name, description }] → [[name, description]], nameless rows dropped.
@@ -216,6 +234,8 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
   const isHere = isHereIn(dossier, place, present);   // (the one rule, ./people.js)
   const inParty = (Array.isArray(party) ? party : []).some(row => isRecord(row) && keys.has(keyOf(row.name)));
   const listed = (Array.isArray(people) ? people : []).find(row => isRecord(row) && row.id === dossier.id);
+  const changes = changesOf(meters);
+  const abilities = abilityRowsOf(dossier.abilities);
   return {
     id: text(dossier.id) ?? key,
     name: String(dossier.name ?? ''),
@@ -235,7 +255,7 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
     stage: stageOf(next, cast?.rank),
     ...(extraMetersOf(dossier, cast) ? { extraMeters: extraMetersOf(dossier, cast) } : {}),
     ...(axisStagesOf(dossier, cast) ? { axisStages: axisStagesOf(dossier, cast) } : {}),
-    changes: changesOf(meters),
+    changes,
     // (who the reader is to them, in NPC State's words: the narrator's "toward the player"; owner, 20 Nov: the dossier no longer showed it)
     toward: text(dossier.relationshipSummary),
     mood: text(dossier.mood) ?? text(cast?.mood?.word),
@@ -247,7 +267,8 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
       : { lastPlace: text(dossier.location), lastSeen: text(away?.newsAgo), said: null },
     scene: isHere && text(dossier.goal) ? { wants: text(dossier.goal), hiding: null } : null,
     ties: tiesOf(dossier.keyRelationships, people),
-    past: pastOf(dossier.memories, dossier.memoryStamps, witnessed),
+    past: memoryValues(pastOf(dossier.memories, dossier.memoryStamps, witnessed), changes),
+    ...(abilities.length ? { abilities } : {}),
     secrets: secretsOf(cast ?? departed),
     profile: profileOf(dossier, cast?.notes),
     death: dead ? { how: text(dossier.lifeStateReason) ?? '', when: '', where: null, certainty: presumed ? 'presumed' : 'confirmed', referenceLine: '' } : null,

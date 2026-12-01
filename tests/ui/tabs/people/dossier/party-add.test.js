@@ -67,7 +67,7 @@ test('a taken add redraws the page (no button, "in your party") and a double tap
   await new Promise(r => setTimeout(r, 0));
   assert.equal(ctx.port.recorded.filter(e => e.type === 'dm.join').length, 1, 'one command for a double tap');
   assert.equal(act(root, 'party-add'), null, 'the button is gone');
-  assert.match(root.querySelector('.dhero').textContent, /in your party/);
+  assert.match(root.querySelector('.dchips').textContent, /In your party/);
 });
 
 test('Edit first: when the window closes with the companion created the page redraws (no button, "in your party"); closed without Create it stays as it was', async () => {
@@ -85,6 +85,6 @@ test('Edit first: when the window closes with the companion created the page red
     assert.equal(typeof end, 'function', 'the port gets an onEnd');
     end(created);
     assert.equal(act(root, 'party-add') === null, created, created ? 'the button is gone' : 'the button stays');
-    assert.equal(/in your party/.test(root.querySelector('.dhero').textContent), created);
+    assert.equal(/In your party/.test(root.querySelector('.dchips').textContent), created);
   }
 });

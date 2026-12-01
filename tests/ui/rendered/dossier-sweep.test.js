@@ -35,7 +35,7 @@ function audit() {
   if (document.documentElement.scrollWidth > innerWidth) problems.push(`x-scroll ${document.documentElement.scrollWidth} > ${innerWidth}`);
   const box = root.getBoundingClientRect();
   for (const el of root.querySelectorAll('*')) {
-    if (!seen(el) || el.closest('svg')) continue;
+    if (!seen(el) || el.closest('svg') || el.closest('.lrow')) continue;
     const r = el.getBoundingClientRect();
     if (r.right > box.right + 1 || r.left < box.left - 1) problems.push(`outside: ${label(el)} ${Math.round(r.left)}-${Math.round(r.right)}`);
   }
@@ -92,26 +92,23 @@ for (const theme of ['dark', 'light']) {
             document.querySelector(`#hx-frame [data-person-id="${x}"]`).click();
           }, id);
           await settle(page);
-          assert.deepEqual(await page.evaluate(audit), [], `${id} cards @${width} ${theme}`);
-          const pages = await page.evaluate(() => [...document.querySelectorAll('#hx-frame .dossier .dcard')].map(c => c.dataset.page));
-          for (const p of pages) {
-            await page.evaluate(x => document.querySelector(`#hx-frame .dossier .dcard[data-page="${x}"]`).click(), p);
-            await settle(page);
-            assert.deepEqual(await page.evaluate(audit), [], `${id}/${p} @${width} ${theme}`);
-            await page.evaluate(() => document.querySelector('#hx-frame .dossier .dpane [data-act="back"]').click());
-          }
-          // (the Map tab and the open library strip)
-          await page.evaluate(() => document.querySelector('#hx-frame .dossier [data-tab="map"]').click());
+          assert.deepEqual(await page.evaluate(audit), [], `${id} sheet @${width} ${theme}`);
+          // (the end of the sheet, the open library, the More menu and the relationship map behind it)
+          await page.evaluate(() => { for (const e of document.querySelectorAll('#hx-frame :is(.dsheet, .dsheet .dcol-right)')) e.scrollTop = e.scrollHeight; });
           await settle(page);
-          assert.deepEqual(await page.evaluate(audit), [], `${id} map @${width} ${theme}`);
-          await page.evaluate(() => { document.querySelector('#hx-frame .dossier [data-tab="dossier"]').click(); document.querySelector('#hx-frame .dossier [data-act="library"]').click(); });
+          assert.deepEqual(await page.evaluate(audit), [], `${id} sheet end @${width} ${theme}`);
+          const tap = sel => page.evaluate(x => document.querySelector(`#hx-frame .dossier ${x}`).click(), sel);
+          await tap('.dlib [data-act="library"]');
           await settle(page);
           assert.deepEqual(await page.evaluate(audit), [], `${id} library @${width} ${theme}`);
-          await page.evaluate(() => document.querySelector('#hx-frame .dossier [data-act="library"]').click());
-          await page.evaluate(() => document.querySelector('#hx-frame .dossier [data-act="menu"]').click());
+          await tap('.dlib [data-act="library"]');
+          await tap('[data-act="menu"]');
           await settle(page);
           assert.deepEqual(await page.evaluate(audit), [], `${id} menu @${width} ${theme}`);
-          await page.evaluate(() => document.querySelector('#hx-frame .dossier [data-act="close"]').click());
+          await tap('.menu [data-act="map"]');
+          await settle(page);
+          assert.deepEqual(await page.evaluate(audit), [], `${id} map @${width} ${theme}`);
+          await tap('.dbar [data-act="close"]');
         }
         assert.deepEqual(errors, []);
       } finally { await page.close(); }

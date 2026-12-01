@@ -1,11 +1,13 @@
-// Builds the With you section: a tile per meter (its value, its last counted change, a bar), the reader's own feelings beyond the four, the Between you sentence and the stage (Bonded, with the next step).
+// Builds the With you section: a tile per meter (its value, its last counted change, a track with a dot), the reader's own feelings beyond the four, and the Between you box:
+// NPC State's sentence on who the reader is to them, the last recorded reason, and the stage (Bonded 3/5).
 import { h } from '../../../kit/dom.js';
 import { FEELING_KEYS } from '../../../kit/ring.js';
-import { sectionHead, factBox } from './blocks.js';
+import { sectionHead } from './blocks.js';
 
 const cap = text => (text ? text[0].toUpperCase() + text.slice(1) : '');
 const signed = n => (n > 0 ? `+${n}` : String(n));
 const clampPct = n => Math.max(0, Math.min(100, Number(n) || 0));
+const sentence = text => (/[.!?…”"]$/.test(text) ? text : `${text}.`);
 
 /** The last change to `meter` that was not held back (the day's allowance), as a signed number; null when none. */
 export function lastChange(changes = [], meter) {
@@ -13,40 +15,48 @@ export function lastChange(changes = [], meter) {
   return hit ? hit.delta : null;
 }
 
-/** The stage line: its word ("Bonded"), then "next …" when the stage names a next step. Null without a stage. */
-export function stageLine(stage) {
+/** The stage pill: the stage word, "3/5" when its place on the ladder is known, with the next step as its tooltip. Null without a stage. */
+export function stagePill(stage) {
   if (!stage?.now) return null;
-  return h('p', { class: 'dstage' }, h('b', null, stage.now), stage.next ? h('span', null, ` · next ${stage.next}`) : null);
+  const place = Number.isInteger(stage.at) && Number.isInteger(stage.of) ? ` ${stage.at}/${stage.of}` : '';
+  const next = stage.next ? `Next: ${stage.next}${stage.needs ? ` (needs ${stage.needs})` : ''}` : null;
+  return h('span', { class: 'dstage', title: next }, `${stage.now}${place}`);
 }
 
-function tile(key, i, value, delta, pct, label = cap(key)) {
-  return h('div', { class: ['dmt', `f${i}`], dataset: { meter: key } }, h('span', null, label),
+function tile(key, i, value, delta, pct, label = cap(key), word = null) {
+  return h('div', { class: ['dmt', `f${i % 4}`], dataset: { meter: key } }, h('span', null, label),
     h('b', null, String(value), delta === null ? null : h('em', null, signed(delta))),
-    h('i', null, h('u', { style: { width: `${pct}%` } })));
+    h('i', null, h('u', { style: { left: `${pct}%` } })),
+    word ? h('small', null, word) : null);
+}
+
+function betweenBox(d) {
+  const last = (Array.isArray(d.changes) ? d.changes : []).find(c => c && !c.heldBack && c.why);
+  const words = [d.toward ? sentence(d.toward) : null, last ? `Last: ${sentence(last.why)}` : null].filter(Boolean).join(' ');
+  const pill = stagePill(d.stage);
+  if (!words && !pill) return null;
+  return h('div', { class: 'db1 dbtw' }, h('div', { class: 'bl' }, 'Between you'), h('p', null, words || null, words && pill ? ' ' : null, pill));
 }
 
 /**
  * Builds the section for `d` (the four built-in meters on -100..+100 and any extra meters on their own range), or null for a dossier with no meters.
- * `d.toward` (NPC State's summary of who the reader is to them) is the Between you sentence.
  */
-export function withYouSection(d, { youName = 'you' } = {}) {
+export function withYouSection(d) {
   const meters = d.meters ?? {};
   const built = FEELING_KEYS.map((key, i) => {
     const value = Number(meters[key]) || 0;
-    return tile(key, i, value, lastChange(d.changes, key), clampPct(value));
+    return tile(key, i, value, lastChange(d.changes, key), clampPct(value), cap(key), d.axisStages?.[key] ?? null);
   });
   const extra = (Array.isArray(d.extraMeters) ? d.extraMeters : []).map((m, j) => {
     const low = Number(m.min) || 0;
     const span = (Number(m.max) || 0) - low;
     const pct = span > 0 ? clampPct(((Number(m.value) || 0) - low) / span * 100) : 0;
-    return tile(m.key, FEELING_KEYS.length + j, Number(m.value) || 0, null, pct, m.label ?? cap(m.key));
+    return tile(m.key, FEELING_KEYS.length + j, Number(m.value) || 0, null, pct, m.label ?? cap(m.key), m.stage ?? null);
   });
-  const stage = stageLine(d.stage);
   // (a dossier with no meter record, no extra meter and no stage has nothing to say here)
-  if (!d.meters && !extra.length && !stage) return null;
+  if (!d.meters && !extra.length && !d.stage) return null;
   return h('section', { class: 'dsec', dataset: { section: 'with' } },
-    sectionHead(`With ${youName}`),
+    sectionHead('With you'),
     h('div', { class: 'dmets' }, built, extra),
-    factBox('Between you', d.toward ?? null, { className: 'dbtw' }),
-    stage);
+    betweenBox(d));
 }

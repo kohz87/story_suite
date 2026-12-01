@@ -41,7 +41,7 @@ test.after(async () => {
 
 for (const theme of ['dark', 'light']) {
   for (const width of [390, 1280]) {
-    test(`Add to party at ${width} in ${theme}: the button sits in the hero and the join card's three buttons are 44px tall, inside the panel and the screen`, async (t) => {
+    test(`Add to party at ${width} in ${theme}: the button sits in the portrait column and the join card's three buttons are 44px tall, inside the panel and the screen`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await ctx.browser.newPage({ viewport: { width, height: 900 } });
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
@@ -52,10 +52,10 @@ for (const theme of ['dark', 'light']) {
       await page.waitForSelector('#hx-frame .dossier [data-act="party-add"]');
       const hero = await page.evaluate(() => {
         const b = document.querySelector('#hx-frame [data-act="party-add"]').getBoundingClientRect();
-        const h = document.querySelector('#hx-frame .dhero').getBoundingClientRect();
+        const h = document.querySelector('#hx-frame .dcol-port').getBoundingClientRect();
         return { inside: b.left >= h.left && b.right <= h.right, h: b.height };
       });
-      assert.equal(hero.inside, true, 'inside the hero card');
+      assert.equal(hero.inside, true, 'inside the portrait column');
       assert.ok(hero.h >= 44, `button height ${hero.h}`);
       if (process.env.PARTYADD_SHOTS) await page.screenshot({ path: `${process.env.PARTYADD_SHOTS}/hero-${width}-${theme}.png` });
       await page.click('#hx-frame [data-act="party-add"]');

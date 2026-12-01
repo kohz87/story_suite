@@ -57,7 +57,8 @@ test('more shows also called, born, home and the custom fields with text only', 
   const sec = moreSection({ profile: { aliases: 'Storm-chick', age: '3 years', home: null, custom: [['Hunger', 'peckish']] } });
   assert.match(sec.textContent, /Also called/);
   assert.match(sec.textContent, /Storm-chick/);
-  assert.match(sec.textContent, /Born/);
+  assert.match(sec.textContent, /Age/);
+  assert.match(moreSection({ profile: { born: '14 Mar 608', age: '3' } }).textContent, /Born14 Mar 608 \(3\)/);
   assert.match(sec.textContent, /3 years/);
   assert.match(sec.textContent, /Hunger/);
   assert.match(sec.textContent, /peckish/);

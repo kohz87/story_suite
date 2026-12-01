@@ -1,4 +1,4 @@
-// Works out what the dossier library lists: everyone once in the order that matches play, the chips' sets, the search and the previous / next person.
+// Works out what the dossier library lists: everyone once in the order that matches play, the search and the previous / next person.
 
 // Party, then here, then followed, then the rest; the dead after all of them.
 const rankOf = p => (p.life !== 'alive' ? 4 : p.inParty ? 0 : p.here ? 1 : p.following ? 2 : 3);
@@ -15,20 +15,11 @@ export function libraryPeople(view) {
     .sort((a, b) => rankOf(a) - rankOf(b) || seenOf(b) - seenOf(a));
 }
 
-/** The chips' lists from the ordered people. Around: the living who are in the party, here, followed or not "not seen lately". Party, Following and All keep the dead (last). */
-export function chipSets(people = []) {
-  return {
-    around: people.filter(p => p.life === 'alive' && (p.inParty || p.here || p.following || !p.dormant)),
-    party: people.filter(p => p.inParty),
-    followed: people.filter(p => p.following),
-    all: [...people],
-  };
-}
-
-/** The people of `list` whose name or other names hold `query` (any case); the whole list for an empty one. */
+/** The people of `list` whose name, other names, role or place hold `query` (any case); the whole list for an empty one. */
 export function searchPeople(list = [], query = '') {
   const q = String(query).trim().toLocaleLowerCase();
-  return q ? list.filter(p => `${p.name} ${p.profile?.aliases ?? ''}`.toLocaleLowerCase().includes(q)) : list;
+  const words = p => [p.name, p.profile?.aliases, p.profile?.role, p.now?.where, p.now?.lastPlace].filter(Boolean).join(' ').toLocaleLowerCase();
+  return q ? list.filter(p => words(p).includes(q)) : list;
 }
 
 /**

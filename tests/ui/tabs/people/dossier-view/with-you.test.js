@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../../helpers/ui-fake-dom.js';
-import { lastChange, stageLine, withYouSection } from '../../../../../ui/tabs/people/dossier-view/with-you.js';
+import { lastChange, stagePill, withYouSection } from '../../../../../ui/tabs/people/dossier-view/with-you.js';
 
 test('the last change to a meter skips a held-back move and a zero', () => {
   const changes = [
@@ -14,11 +14,20 @@ test('the last change to a meter skips a held-back move and a zero', () => {
   assert.equal(lastChange(changes, 'desire'), null);
 });
 
-test('the stage line shows the stage word and the next step', () => {
+test('the stage pill shows the stage word with its place on the ladder, the next step as its tooltip', () => {
   installFakeDom();
-  assert.equal(stageLine(null), null);
-  assert.equal(stageLine({ now: 'Bonded', next: 'Sworn' }).textContent, 'Bonded · next Sworn');
-  assert.equal(stageLine({ now: 'Bonded' }).textContent, 'Bonded');
+  assert.equal(stagePill(null), null);
+  assert.equal(stagePill({ now: 'Bonded', at: 3, of: 5 }).textContent, 'Bonded 3/5');
+  const pill = stagePill({ now: 'Bonded', next: 'Sworn', needs: 'Trust 90' });
+  assert.equal(pill.textContent, 'Bonded');
+  assert.equal(pill.getAttribute('title'), 'Next: Sworn (needs Trust 90)');
+});
+
+test('Between you carries the sentence, the last counted reason and the stage', () => {
+  installFakeDom();
+  const sec = withYouSection({ meters: {}, toward: 'Trusting, fond', stage: { now: 'Bonded', at: 3, of: 5 },
+    changes: [{ meter: 'trust', delta: 1, why: 'held one', heldBack: true }, { meter: 'trust', delta: 2, why: 'you let them take the test', heldBack: false }] });
+  assert.equal(sec.querySelector('.dbtw p').textContent, 'Trusting, fond. Last: you let them take the test. Bonded 3/5');
 });
 
 test('the section has a tile per meter with its last change, the Between you sentence and the stage', () => {

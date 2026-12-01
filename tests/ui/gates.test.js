@@ -14,8 +14,7 @@ import { buildStory } from '../../ui/fixtures/story.js';
 import { MOMENT } from '../../ui/fixtures/moment.js';
 import { fixture } from '../../ui/fixtures/index.js';
 import { dossierPage } from '../../ui/tabs/people/dossier/dossier.js';
-import { pastPage } from '../../ui/tabs/people/dossier/past-secrets.js';
-import { deathPage } from '../../ui/tabs/people/dossier/death.js';
+import { deathSection } from '../../ui/tabs/people/dossier/death.js';
 import { peopleTab } from '../../ui/tabs/people/people.js';
 import { partyTab } from '../../ui/tabs/party/party.js';
 import { memberSheet } from '../../ui/tabs/party/sheet.js';
@@ -37,26 +36,28 @@ function portOf(views, answers = []) {
 const ctxOf = (extra = {}, answers = []) => ({ port: portOf(extra.views, answers), prefs: createPrefs({ chatId: 'gates' }), backStack: createBackStack(), go() {}, ...extra });
 const has = (el, selector) => el.querySelector(selector) !== null;
 
-test('the dossier draws ⋯ only when a command in it can be answered, and the menu (Edit first) lists only those', () => {
+test('the dossier draws Edit, Refresh and the More items only when their command can be answered; the relationship map needs none', () => {
   installFakeDom();
+  const items = el => { el.querySelector('[data-act="menu"]').click(); return el.querySelectorAll('[role="menuitem"]').map(item => item.dataset.act); };
   const none = dossierPage(dossierFor('temiwa'), ctxOf());
   assert.equal(has(none, '[data-act="edit"]'), false);
-  assert.equal(has(none, '[data-act="menu"]'), false);
+  assert.equal(has(none, '[data-act="refresh"]'), false);
+  assert.deepEqual(items(none), ['map']);
   const some = dossierPage(dossierFor('temiwa'), ctxOf({}, ['npc.refresh']));
-  some.querySelector('[data-act="menu"]').click();
-  assert.deepEqual(some.querySelectorAll('[role="menuitem"]').map(item => item.dataset.act), ['refresh']);
+  assert.equal(has(some, '[data-act="refresh"]'), true);
+  assert.deepEqual(items(some), ['map']);
   const all = dossierPage(dossierFor('temiwa'), { ...ctxOf(), port: createFakePort() });
-  all.querySelector('[data-act="menu"]').click();
-  assert.deepEqual(all.querySelectorAll('[role="menuitem"]').map(item => item.dataset.act), ['edit', 'refresh', 'portrait', 'inspect', 'merge', 'delete']);
+  assert.equal(has(all, '[data-act="edit"]'), true);
+  assert.deepEqual(items(all), ['portrait', 'inspect', 'map', 'merge', 'delete']);
 });
 
 test('+ Add a memory, Mark alive and People + Add are left out without their commands', () => {
   installFakeDom();
   const d = dossierFor('temiwa');
-  assert.equal(pastPage(d, ctxOf()).some(node => node?.textContent === '+ Add a memory'), false);
-  assert.equal(pastPage(d, ctxOf({}, ['npc.memory.add'])).some(node => node?.textContent === '+ Add a memory'), true);
-  assert.equal(deathPage(dossierFor('marro'), ctxOf()).some(node => node?.querySelector?.('[data-act="mark-alive"]')), false);
-  assert.equal(deathPage(dossierFor('marro'), ctxOf({}, ['npc.markAlive'])).some(node => node?.querySelector?.('[data-act="mark-alive"]')), true);
+  assert.equal(has(dossierPage(d, ctxOf()), '[data-act="add-memory"]'), false);
+  assert.equal(has(dossierPage(d, ctxOf({}, ['npc.memory.add'])), '[data-act="add-memory"]'), true);
+  assert.equal(has(deathSection(dossierFor('marro'), ctxOf()), '[data-act="mark-alive"]'), false);
+  assert.equal(has(deathSection(dossierFor('marro'), ctxOf({}, ['npc.markAlive'])), '[data-act="mark-alive"]'), true);
   const people = fixture('default').people;
   assert.equal(peopleTab(people, ctxOf()).textContent.includes('+ Add'), false);
   assert.equal(peopleTab(people, ctxOf({}, ['npc.add'])).textContent.includes('+ Add'), true);

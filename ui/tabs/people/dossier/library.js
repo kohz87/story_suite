@@ -1,25 +1,21 @@
-// Builds the dossier library strip at the foot of a dossier: folded to one line (the people around, "+N more"), or open with chips, a search and portraits with names (a grid on a phone); ‹ › step through the chip.
+// Builds the dossier library at the foot of a dossier: folded to a slim bar (the count and a few faces), or open with a search and portrait cards between ‹ and ›.
 import { h } from '../../../kit/dom.js';
 import { portraitDisc } from '../person-card.js';
-import { chipSets, searchPeople, stepPerson } from './library-sets.js';
+import { searchPeople, stepPerson } from './library-sets.js';
 
-const CHIPS = Object.freeze([['around', 'Around'], ['party', 'Party'], ['followed', '★ Following'], ['all', 'All']]);
-const EMPTY = Object.freeze({ around: 'Nobody around.', party: 'Nobody in the party.', followed: 'Nobody followed yet.', all: 'No one here.' });
+const FACES = 5;
+const statusOf = p => (p.life !== 'alive' ? ['gone', p.life === 'presumed' ? 'Presumed dead' : 'Deceased'] : p.here ? ['here', '● Present'] : ['away', '● Off-screen']);
 
 /**
- * Builds the strip for `people` (dossier view-models in libraryPeople's order). opts = { currentId, open, filter ('around' | 'party' | 'followed' | 'all'), query,
- * onToggle(), onFilter(id), onQuery(text), onMore(), onStep(delta), onPick(id) }.
- * The open person is highlighted; a followed person's portrait has a gold ring. Tapping a portrait calls onPick with that person's id.
- * ‹ › and the arrow keys (focus in the strip, outside the search box) call onStep. Typing redraws only the portraits, so the search box keeps the focus.
+ * Builds it for `people` (dossier view-models in libraryPeople's order). opts = { currentId, open, query, onToggle(), onQuery(text), onStep(delta), onPick(id) }.
+ * The open person's card is outlined; a followed person has a star. Tapping a card calls onPick with that person's id.
+ * ‹ › and the arrow keys (focus in the library, outside the search box) call onStep. Typing redraws only the cards, so the search box keeps the focus.
  */
-export function dossierLibrary(people = [], { currentId = null, open = false, filter = 'around', query = '', onToggle, onFilter, onQuery, onMore, onStep, onPick } = {}) {
-  const sets = chipSets(people);
-  const chosen = sets[filter] ?? sets.around;
-  const lone = stepPerson(people, chosen, currentId, 1) === null;
+export function dossierLibrary(people = [], { currentId = null, open = false, query = '', onToggle, onQuery, onStep, onPick } = {}) {
+  const lone = stepPerson(people, people, currentId, 1) === null;
   const head = h('button', { type: 'button', class: 'lhd', 'aria-expanded': String(open), dataset: { act: 'library' }, onClick: () => onToggle?.() },
-    h('span', { class: 'lt' }, `${open ? '▾' : '▸'} Dossier library · `, h('span', { class: 'ln' }, String(people.length)), h('span', { class: 'lw' }, people.length === 1 ? ' person' : ' people')));
-  const step = (delta, act, text, label) => h('button', { type: 'button', class: 'lst', 'aria-label': label, title: label, disabled: lone, dataset: { act }, onClick: () => onStep?.(delta) }, text);
-  const steps = h('span', { class: 'lsteps' }, step(-1, 'libprev', '‹', 'Previous person'), step(1, 'libnext', '›', 'Next person'));
+    h('span', { class: 'lt' }, h('span', { class: 'lcap' }, 'Dossier library'), ' · ', h('span', { class: 'ln' }, String(people.length)), h('span', { class: 'lw' }, people.length === 1 ? ' person' : ' people'), open ? ' ▼' : ' ▲'),
+    open ? null : h('span', { class: 'faces', 'aria-hidden': 'true' }, people.slice(0, FACES).map(p => portraitDisc(p, 'face'))));
   const onKeydown = (event) => {
     const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
     if (!delta || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || String(event.target?.tagName).toUpperCase() === 'INPUT') return;
@@ -29,36 +25,32 @@ export function dossierLibrary(people = [], { currentId = null, open = false, fi
     onStep?.(delta);
   };
   const nav = (cls, ...kids) => {
-    const el = h('nav', { class: cls, 'aria-label': 'Dossier library' }, ...kids);
+    const el = h('nav', { class: cls, 'aria-label': 'Dossier library' }, h('span', { class: 'grip', 'aria-hidden': 'true' }), ...kids);
     el.addEventListener('keydown', onKeydown);
     return el;
   };
-  const current = p => (p.id === currentId ? 'true' : null);
-  if (!open) {
-    const more = people.length - sets.around.length;
-    return nav('dlib', head, steps,
-      h('span', { class: 'row2' }, sets.around.map(p => h('button', {
-        type: 'button', class: ['p', p.id === currentId ? 'on' : null], 'aria-label': p.name, 'aria-current': current(p), dataset: { personId: p.id }, onClick: () => onPick?.(p.id),
-      }, portraitDisc(p, 'pf')))),
-      more > 0 ? h('button', { type: 'button', class: 'lmore', dataset: { act: 'libmore' }, onClick: () => onMore?.() }, `+${more} more`) : null);
-  }
+  if (!open) return nav('dlib', head);
   const row = h('div', { class: 'lrow' });
   let typed = query;
-  const fill = () => {
-    const shown = searchPeople(chosen, typed);
-    row.replaceChildren(...(shown.length ? shown.map(p => h('button', {
+  const card = (p) => {
+    const [tone, word] = statusOf(p);
+    return h('button', {
       type: 'button', class: ['lp', p.id === currentId ? 'on' : null, p.following ? 'fol' : null, p.life !== 'alive' ? 'dead' : null],
-      'aria-current': current(p), dataset: { personId: p.id }, onClick: () => onPick?.(p.id),
-    }, h('span', { class: 'p' }, portraitDisc(p, 'pf')), h('b', null, p.name))) : [h('p', { class: 'fine' }, typed.trim() ? 'Nobody found.' : EMPTY[filter] ?? EMPTY.around)]));
+      'aria-current': p.id === currentId ? 'true' : null, dataset: { personId: p.id }, onClick: () => onPick?.(p.id),
+    }, portraitDisc(p, 'pf'),
+    h('span', { class: 'lo' }, h('b', null, p.name), p.profile?.role ? h('small', null, p.profile.role) : null, h('em', { class: tone }, word)));
+  };
+  const fill = () => {
+    const shown = searchPeople(people, typed);
+    row.replaceChildren(...(shown.length ? shown.map(card) : [h('p', { class: 'fine' }, typed.trim() ? 'Nobody found.' : 'No one here.')]));
   };
   const search = h('input', {
-    class: 'lsearch', type: 'search', placeholder: 'Find by name', 'aria-label': 'Find in the dossier library', dataset: { act: 'libsearch' },
+    class: 'lsearch', type: 'search', placeholder: 'Search name, role, place…', 'aria-label': 'Find in the dossier library', dataset: { act: 'libsearch' },
     onInput: (event) => { typed = String(event.target.value ?? ''); onQuery?.(typed); fill(); },
   });
   search.value = query;
   fill();
-  const chips = h('span', { class: 'fchips', role: 'group', 'aria-label': 'Show' }, CHIPS.map(([id, label]) => h('button', {
-    type: 'button', class: 'fchip', 'aria-pressed': String(filter === id), dataset: { filter: id }, onClick: () => onFilter?.(id),
-  }, label, h('small', null, String(sets[id].length)))));
-  return nav('dlib open', h('div', { class: 'hd' }, head, steps, h('span', { class: 'sp' }), search, chips), row);
+  const step = (delta, act, text, label) => h('button', { type: 'button', class: 'lst', 'aria-label': label, title: label, disabled: lone, dataset: { act }, onClick: () => onStep?.(delta) }, text);
+  return nav('dlib open', h('div', { class: 'hd' }, head, search),
+    h('div', { class: 'lr' }, step(-1, 'libprev', '‹', 'Previous person'), row, step(1, 'libnext', '›', 'Next person')));
 }

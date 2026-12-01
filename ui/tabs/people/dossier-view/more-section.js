@@ -1,4 +1,4 @@
-// Builds the More section: Also called (aliases), Born (the profile's age line), Home, then the reader's custom fields as one box each ("label" over "value").
+// Builds the More section: Also called (aliases), Born (the stored birth date with the age; the age alone is labelled Age), Home, Level, then the reader's custom fields as one box each ("label" over "value").
 import { h } from '../../../kit/dom.js';
 import { sectionHead, factBox, factGrid } from './blocks.js';
 
@@ -14,8 +14,9 @@ export function moreSection(d) {
   const p = d.profile ?? {};
   const grid = factGrid([
     factBox('Also called', p.aliases ?? null),
-    factBox('Born', p.age ?? null),
+    p.born ? factBox('Born', p.age ? `${p.born} (${p.age})` : p.born) : factBox('Age', p.age ?? null),
     factBox('Home', p.home ?? null),
+    factBox('Level', p.level ?? null),
     ...customBoxes(p.custom),
   ]);
   return grid ? h('section', { class: 'dsec', dataset: { section: 'more' } }, sectionHead('More'), grid) : null;

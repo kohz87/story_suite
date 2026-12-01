@@ -7,7 +7,7 @@ import { storyRow, storyTogetherSection } from '../../../../../ui/tabs/people/do
 test('a locked secret shows only its rule, never its title or text', () => {
   installFakeDom();
   const sec = secretsSection({ secrets: { opened: 0, total: 1, items: [{ open: false, title: 'Hidden name', rule: 'Trust 90', text: 'The real secret.' }] } });
-  assert.match(sec.textContent, /Locked/);
+  assert.equal(sec.querySelector('.dsc-bar').getAttribute('aria-label'), 'Locked');
   assert.match(sec.textContent, /Trust 90/);
   assert.doesNotMatch(sec.textContent, /Hidden name/);
   assert.doesNotMatch(sec.textContent, /real secret/);
@@ -25,7 +25,7 @@ test('a story row keeps the columns date, dash, #msg, reason, dash and value', (
   installFakeDom();
   const row = storyRow({ date: '1 Oct 611', reply: 66, text: 'Put the ash stick in the mud', value: 'Trust +2' });
   const kids = row.childNodes.map(c => c.className);
-  assert.deepEqual(kids, ['sd', 'sx', 'sn', 'sr', 'sv']);
+  assert.deepEqual(kids, ['dsd', 'dsx', 'dsn', 'dsr', 'dsv']);
   assert.equal(row.childNodes[0].textContent, '1 Oct 611');
   assert.equal(row.childNodes[2].textContent, '#66');
   assert.equal(row.childNodes[3].textContent, 'Put the ash stick in the mud');

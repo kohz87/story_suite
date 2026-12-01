@@ -42,6 +42,7 @@ export function rightNowSection(d) {
   const mood = d.mood || bars.length
     ? h('div', { class: 'db1 dmood' }, h('div', { class: 'bl' }, 'Mood'), d.mood ? h('p', { class: 'mw' }, cap(d.mood)) : null, bars.length ? h('div', { class: 'dbars' }, bars) : null)
     : null;
-  const grid = factGrid([mood, factBox('Where', where), factBox('Doing', doing ? lower(doing) : null)], { className: 'dnow' });
+  const facts = factGrid([factBox('Where', where), factBox('Doing', doing ? lower(doing) : null), factBox('Thinking', d.now?.thought ?? null), factBox('Said', d.now?.said ?? null)], { className: 'dfacts' });
+  const grid = factGrid([mood, facts], { className: mood ? 'dnow' : 'dnow nomood' });
   return grid ? h('section', { class: 'dsec', dataset: { section: 'now' } }, sectionHead('Right now'), grid) : null;
 }

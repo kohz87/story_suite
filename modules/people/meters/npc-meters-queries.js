@@ -66,8 +66,9 @@ export function createNpcQueries({
     });
 
     /**
-     * What the NPC's ladder looks like from here: { rank, next, risk, text } (null without a ladder).
+     * What the NPC's ladder looks like from here: { rank, step, next, risk, text } (null without a ladder).
      *   rank  the rung reached (its name) or null
+     *   step  { at, of }: the reached rung's place (0 before the first) and the number of rungs
      *   next  { name, needs: [{ meter, label, value, at, below, met }], milestone: { name, met } | null,
      *         held } for the rung after it, or null at the top
      *   risk  { name, needs, replies, of } while the reached rung's needs fail (it falls back after
@@ -104,7 +105,7 @@ export function createNpcQueries({
             else if (lacking.length) parts.push(`Next: ${next.name} — ${lacking.join(', ')}`);
         }
         if (risk) parts.push(`${risk.name} slipping — ${missing(risk.needs).join(', ') || 'milestone'} (${risk.replies}/${risk.of} replies)`);
-        return { rank: current?.name ?? null, next, risk, text: parts.join('; ') };
+        return { rank: current?.name ?? null, step: { at: at + 1, of: rungs.length }, next, risk, text: parts.join('; ') };
     }
 
     // The notes of a dossier for screens. A locked one shows only its rule ("Opens at Trust 60", "Opens with the
