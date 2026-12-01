@@ -1462,5 +1462,11 @@
   "tests/modules/director/rare-kinds.test.js": "Tests the rare-kind reading: a kept event or faction, a route or a landmark turns on its kind, a failing query throws nothing.",
   "ui/wizard/play-world.js": "What the New character window reads from the engine and SillyTavern: a query, the persona name and the chat id; a failed read answers its fallback.",
   "tests/ui/wizard/play-world.test.js": "Tests the New character window's reads: the query, the persona name, the chat id, and the fallbacks when the engine or context is missing.",
-  "ui/tabs/bag/sheet-frame.js": "Draws the Bag sheets' frame (grab bar, close button and body) that the item, asset, money and prices sheets open inside."
+  "ui/tabs/bag/sheet-frame.js": "Draws the Bag sheets' frame (grab bar, close button and body) that the item, asset, money and prices sheets open inside.",
+  "packs/validate/game-parts/rpg-retired.js": "Takes an old game pack's content.rpg (retired RPG rules): never checked, never kept, one plain IGNORED_FIELD note; the pack still installs.",
+  "tests/packs/rpg-retired.test.js": "Tests that an old content.rpg of any shape gives one note and no refusal, and that a game pack with one still installs with the rest of its content.",
+  "tests/modules/skills/companion-dossier-strain.test.js": "Tests that a companion ability with a Strain cost and no practice carries its cost through people.dossier abilitySkills and people.skill.",
+  "tests/ui/select/dossier-strain-skill.test.js": "Tests that the dossier selector shows a Strain-tagged companion ability with no rank or practice as a Novice, 0 / 100 skill row, and a plain ability as a plain row.",
+  "tests/ui/tabs/bag/gear-left.test.js": "Replay tests for what a travelling companion holds in the Bag: Put down, the hand-over back, a refused hand-over to someone not travelling, and Someone who left.",
+  "tests/core/interaction/start-no-kind.test.js": "Tests that no interaction kind may start before a send (START_KINDS is empty): each offer is dropped with one quiet Problem and the send goes on."
 }
