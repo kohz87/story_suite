@@ -55,7 +55,6 @@ function base(id, extra) {
     now: here
       ? { where: p.where, doing: p.doing, wearing: p.wearing, thought: p.thought || null }
       : { lastPlace: p.lastPlace, lastSeen: p.lastSeen, said: p.said },
-    scene: p.scene ? { ...p.scene } : null,
     ties: [],
     past: [],
     secrets: { opened: 0, total: 0, items: [] },
@@ -69,8 +68,10 @@ const bars = (feeling, energy, control) => ({ feeling, energy, control });
 
 const temiwa = base('temiwa', {
   idLine: 'Human · female · 26 · Guild chaplain at Bluewatch',
+  toward: 'Careful of you, and warmer than she lets on',
+  abilities: [{ name: 'Healing', rank: 'Adept', value: 40, max: 100 }, { name: 'Letters', line: 'Reads the old temple hand.' }],
   moodBars: bars(1, 0, -1),
-  stage: { now: 'Acquaintance', next: 'Friend', needs: 'Trust 30 and a danger faced together' },
+  stage: { now: 'Acquaintance', next: 'Friend', needs: 'Trust 30 and a danger faced together', at: 3, of: 5 },
   changes: [
     { date: 'Goldwane 13', meter: 'trust', delta: 2, why: 'you handed back the offering coin she dropped', heldBack: false, reply: 14 },
     { date: 'Goldwane 11', meter: 'affection', delta: 5, why: 'she liked that you wore her ring', heldBack: false, reply: 9 },
@@ -78,19 +79,14 @@ const temiwa = base('temiwa', {
     { date: 'Goldwane 9', meter: 'trust', delta: 5, why: 'you kept Torka from drawing on the guard', heldBack: false, reply: 4 },
     { date: 'Goldwane 9', meter: 'tension', delta: -4, why: 'you spoke to her before the clerk', heldBack: false, reply: 4 },
   ],
-  moodChanges: [
-    { reply: 12, date: 'Goldwane 12', moves: [{ axis: 'feeling', delta: 1 }], why: 'the chapel roof was mended before the rain' },
-    { reply: 4, date: 'Goldwane 9', moves: [{ axis: 'control', delta: -1 }], why: 'Torka nearly drew on the guard in her hall' },
-  ],
-  lastReply: 14,
   ties: [
     { personId: 'torka', portrait: 'torka', name: 'Torka', line: 'friend · childhood · Tem to her' },
     { personId: null, portrait: null, name: 'Oyla', line: 'owes · works beside her, uneasy' },
     { personId: null, portrait: null, name: 'the Harbour Master', line: 'owes · the chapel owes him a debt' },
   ],
   past: [
-    { date: 'Goldwane 13', text: 'Handed back the offering coin she dropped. Trust +2.', dayRef: 'Goldwane 13', reply: 14 },
-    { date: 'Goldwane 11', text: 'Gave you a silver ring for the road “so the sea knows you”.', dayRef: 'Goldwane 11', reply: 9 },
+    { date: 'Goldwane 13', text: 'Handed back the offering coin she dropped', dayRef: 'Goldwane 13', reply: 14, value: 'Trust +2' },
+    { date: 'Goldwane 11', text: 'Gave you a silver ring for the road “so the sea knows you”.', dayRef: 'Goldwane 11', reply: 9, value: 'Affection +5' },
     { date: '', text: 'Met at the Guild Office; wary of Torka’s sword.', dayRef: null },
   ],
   secrets: {

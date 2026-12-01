@@ -1,5 +1,5 @@
 // The dossier's dates read through the real host: NPC State's stored memory stamps and the meter rows reach the UI's dossier (memory date and reply,
-// the change's reply, the top bar's last reply), and a swipe gives the same dossier as a fresh run of the same replies (replay == live).
+// the change's reply), and a swipe gives the same dossier as a fresh run of the same replies (replay == live).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
@@ -31,7 +31,6 @@ test('memory stamps and the meter rows reach the dossier through the host\'s que
   const change = d.changes.find(c => c.meter === 'trust');
   assert.ok(change, `the trust change is listed: ${JSON.stringify(d.changes)}`);
   assert.equal(change.reply, reply, 'the change carries the reply it came in');
-  assert.ok(d.lastReply >= reply, `the top bar's reply is the last recorded change (${d.lastReply} for reply ${reply})`);
 });
 
 test('a swipe gives the same dossier dates as replaying the kept reply', async () => {
@@ -40,6 +39,6 @@ test('a swipe gives the same dossier dates as replaying the kept reply', async (
   await live.swipe(['~ npc Oren | trust: +1 | why: you paid late']);
   const fresh = await suite({ records: records() });
   await fresh.say(['~ npc Oren | trust: +1 | why: you paid late']);
-  const pick = d => ({ past: d.past, changes: d.changes, lastReply: d.lastReply, moodChanges: d.moodChanges });
+  const pick = d => ({ past: d.past, changes: d.changes });
   assert.deepEqual(pick(dossierOf(live)), pick(dossierOf(fresh)));
 });

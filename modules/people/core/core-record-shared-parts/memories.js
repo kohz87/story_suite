@@ -16,8 +16,13 @@ export function normalizeStoredMemories(value) {
     return cleaned.slice(-IMPORTANT_MEMORY_LIMIT);
 }
 
-// (memory dates) `memoryStamps`: a parallel map { normalized memory text: { m: reply index, d: story date text } } beside the memories list,
+// (memory dates) `memoryStamps`: a parallel map { normalized memory text: { m: reply index, d: story date text, v: the meter moves } } beside the memories list,
 // whose own shape never changes. Only memories that are stored have an entry; one stored before this had none shows no date (never guessed).
+// `v` ([{ meter: id, amount }]) is what the memory's own change line moved, written with the memory; left out when it moved nothing.
+const STAMP_MOVES_MAX = 8;
+const stampMoves = value => (Array.isArray(value) ? value : [])
+    .filter(move => typeof move?.meter === 'string' && move.meter && move.meter.length <= 60 && Number.isInteger(move.amount) && move.amount !== 0)
+    .slice(0, STAMP_MOVES_MAX).map(move => ({ meter: move.meter, amount: move.amount }));
 export function normalizeMemoryStamps(value, memories) {
     const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     const out = {};
@@ -30,7 +35,8 @@ export function normalizeMemoryStamps(value, memories) {
         const sid = typeof stamp.s === 'string' && stamp.s ? stamp.s : '';   // a `~ memory` line's reply marker (the per-reply cap) survives a rewrite of the record
         const label = typeof stamp.l === 'string' && stamp.l ? stamp.l : '';   // and a memory: label's (one a person a reply)
         const reply = typeof stamp.r === 'string' && stamp.r ? stamp.r : '';   // and any other line memory's reply (a retelling in the same reply is one memory)
-        out[key] = { m: message, ...(date ? { d: date } : {}), ...(sid ? { s: sid } : {}), ...(label ? { l: label } : {}), ...(reply ? { r: reply } : {}) };
+        const moves = stampMoves(stamp.v);
+        out[key] = { m: message, ...(date ? { d: date } : {}), ...(moves.length ? { v: moves } : {}), ...(sid ? { s: sid } : {}), ...(label ? { l: label } : {}), ...(reply ? { r: reply } : {}) };
     }
     return Object.keys(out).length ? out : undefined;
 }

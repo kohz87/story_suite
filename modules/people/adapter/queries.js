@@ -293,7 +293,7 @@ export function createQueriesPart(session, deps) {
         'npc.meters': (state, args) => part.queries['npc.meters'](state, args ?? {}),
         /** npc.cast() → the slice's NPCs with their bars, ladder line and locked-note teasers, present first (the NPC card). */
         'npc.cast': (state, args) => castFor(state, args),
-        /** npc.next({ name }) → the NPC's ladder from here: { rank, next, risk, text } ("what's missing"), or null. */
+        /** npc.next({ name }) → the NPC's ladder from here: { rank, step, next, risk, text } ("what's missing"), or null. */
         'npc.next': (state, args) => part.queries['npc.next'](state, args ?? {}),
         /** npc.awayMemory() → the memory of the last absences (the slice's `keyAway`: { [name key]: { name, aliases, away, returnedAt, presentReplies } }), {} when none. */
         'npc.awayMemory': (state, args) => part.queries['npc.awayMemory'](state, args ?? {}),

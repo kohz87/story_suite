@@ -13,6 +13,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Story time: when a time line is not used, cut to the longest jump or only partly read, the reply’s Changes now says why. A jump to another day shows “moved N days: old date → new date”.
 - Story time: setting the date by hand in a story that had given only clock times now counts as its date, so later skips show dates and an earlier date no longer replaces yours.
 - Editing a reply's change block now reads that reply again on its own, so the story picks it up without pressing Re-read. Editing only the story text changes nothing.
+- NPC State: the dossier is now one page: the whole portrait beside the details on a desktop, one scrolling sheet on a phone, with memories shown by date, message number and what they changed.
 - Arsveil-Type0 0.1.4: before CY 611 Bluewatch now has its usual Thinning each autumn, which thins the wild, so it no longer builds up unchecked on the way to the start. Import the pack again.
 - Story time: a line such as “! time +453d 6:15 am” now moves the full stretch, then sets that time on the day it lands. Before, the stretch was lost.
 - Arsveil-Type0 0.1.3: Bluewatch can no longer fall before the Thinning opens. A long time skip from the prologue could ruin it early and move its people (Clover) away before the start.

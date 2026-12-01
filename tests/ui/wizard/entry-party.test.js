@@ -92,6 +92,7 @@ async function withPeople(t) {
   await settleLong();
   p.doc.querySelectorAll('.su-panel .pc').find(el => el.textContent.includes('Mara')).click();
   await settleLong();
+  p.doc.querySelector('.dossier [data-act="menu"]').click();
   p.doc.querySelector('.dossier [data-act="party-add"]').click();
   await settleLong();
   return p;

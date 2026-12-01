@@ -25,8 +25,9 @@ const LABEL_PER_REPLY_TEXT = 'only one memory: line per person a reply';
 const LINE_RETELLING_SHARED = 4;
 
 /** Saves `text` as `key`'s memory on this reply → '' when saved, else why not. `tag`: true marks it as a `~ memory` line's (counted against the cap). `label`: true marks
- *  it as a memory: label's (`l`: the reply's sid; one a person a reply); any other keeps the sid as `r`, so every line memory knows its reply. `date`: the story day text ('' when none). */
-function saveMemory(ctx, { key, text, date = '', tag = false, label = false }) {
+ *  it as a memory: label's (`l`: the reply's sid; one a person a reply); any other keeps the sid as `r`, so every line memory knows its reply. `date`: the story day text ('' when none).
+ *  `moves`: the meters this memory's own line moved ([{ meter, amount }]), kept on the stamp as `v`. */
+function saveMemory(ctx, { key, text, date = '', tag = false, label = false, moves = [] }) {
     const record = ctx.read('people')?.npcs?.[key];
     const said = clean(text, MEMORY_MAX);
     if (!record) return 'no dossier';
@@ -47,7 +48,7 @@ function saveMemory(ctx, { key, text, date = '', tag = false, label = false }) {
     if (mine.length && sameReplyRetelling(said, mine, Object.fromEntries(mine.map(item => [normalizeName(item), { m: 0 }])), 0, record.manualMemories, { minShared: LINE_RETELLING_SHARED })) return 'already stored';
     // At most one memory: a person a reply (REV-dossa F4): six lines of memory: would otherwise push every earlier memory out of the five the dossier keeps.
     if (label && sid && Object.values(record.memoryStamps ?? {}).some(stamp => stamp?.l === sid)) return LABEL_PER_REPLY_TEXT;
-    const stamp = { m: at ?? 0, ...(date ? { d: String(date).slice(0, 40) } : {}), ...(tag && sid ? { s: sid } : {}), ...(label && sid ? { l: sid } : {}), ...(sid && !tag && !label ? { r: sid } : {}) };
+    const stamp = { m: at ?? 0, ...(date ? { d: String(date).slice(0, 40) } : {}), ...(moves.length ? { v: moves } : {}), ...(tag && sid ? { s: sid } : {}), ...(label && sid ? { l: sid } : {}), ...(sid && !tag && !label ? { r: sid } : {}) };
     const stamps = { ...(record.memoryStamps ?? {}), [normalizeName(said)]: stamp };
     const memories = [...before, said];
     ctx.call('people.memory', { id: key, memories, stamps });
@@ -71,7 +72,7 @@ export function memoryLine(ctx, line, deps) {
 
 // The words a line leaves as memories, exactly as written: a `~ npc` line's why: and its memory: (owner-approved 21 Nov: something they will remember that moved
 // no meter), a `+ npc` stub's memory: part (REV-dossa F5; ./stub.js readStub keeps it out of the look), a told lie's said:, a milestone. `memory` marks the
-// memory: label's words (never kept for someone who has died; one a person a reply).
+// memory: label's words (never kept for someone who has died; one a person a reply). `why` marks a why:'s words: the reason of the line's meter moves.
 function wordsOf(line) {
     if (line.kind === 'npc' && line.op === '+') {
         const { memory } = readStub(line);
@@ -81,11 +82,14 @@ function wordsOf(line) {
         const labelled = test => Object.entries(line.labels ?? {}).find(([label, raw]) => test(slug(label)) && String(raw ?? '').trim());
         const why = labelled(key => REASON_LABELS.has(key));
         const memory = labelled(key => key === 'memory');
-        return [...(why ? [{ text: why[1] }] : []), ...(memory ? [{ text: memory[1], memory: true }] : [])];
+        return [...(why ? [{ text: why[1], why: true }] : []), ...(memory ? [{ text: memory[1], memory: true }] : [])];
     }
     if (line.kind === 'lie' && !/^(yes|true)$/i.test(String(line.labels?.caught ?? '').trim()) && line.labels?.said) return [{ text: line.labels.said }];
     return line.kind === 'milestone' && line.op === '+' && line.text ? [{ text: line.text }] : [];
 }
+
+// What the applied line moved ([{ meter, amount }], as applied: after pacing, caps and limits).
+const movesOf = changes => (Array.isArray(changes) ? changes : []).map(item => ({ meter: item.meter, amount: item.after - item.before })).filter(item => Number.isInteger(item.amount) && item.amount !== 0);
 
 /** `handler` with the memories its line's words make, saved after the line applied (lines mode only; a repeat or a missing record saves nothing and never refuses the line;
  *  a second memory: for the person in this reply is a problem on the line: `note(slice, rev, problems)` keeps it with NPC State's problems). */
@@ -101,9 +105,10 @@ export function withMemories(handler, { linesMode, date, note = null }) {
         if (!found) return out;
         const day = date(isInt(ctx.carrier?.index) ? ctx.carrier.index : null);
         const problems = [];
-        for (const { text, memory } of words) {
+        for (const { text, memory, why: reason } of words) {
             if (memory && ctx.read('people')?.npcs?.[found.key]?.lifeState === 'deceased') continue;
-            const why = saveMemory(ctx, { key: found.key, text, date: day, label: memory === true });
+            // Only the why: takes the line's moves: a memory: is for what moved no meter, and a lie's or milestone's words are no reason for a move.
+            const why = saveMemory(ctx, { key: found.key, text, date: day, label: memory === true, moves: reason ? movesOf(out.data?.changes) : [] });
             if (why === LABEL_PER_REPLY_TEXT) problems.push(`${clean(found.record?.name ?? line.name, 40)}: ${LABEL_PER_REPLY_TEXT}; this one was not stored.`);
         }
         if (!problems.length) return out;

@@ -19,8 +19,8 @@ function picked(p, people, ties, { allBondsOn, onOpen, onFocus, focus }) {
   });
   const m = p.meters ?? {};
   return h('div', { class: 'rsel', dataset: { picked: p.personId } },
-    h('button', { type: 'button', class: 'rring', 'aria-label': `${p.name}: Profile`, dataset: { act: 'profile' }, onClick: () => onOpen(p.personId, 'profile') },
-      feelingsRing(m, { width: 2.6, pad: 4 }), portraitDisc(p, 'disc'), h('span', { class: 'prof' }, 'Profile ›')),
+    h('button', { type: 'button', class: 'rring', 'aria-label': `${p.name}: open the dossier`, dataset: { act: 'profile' }, onClick: () => onOpen(p.personId) },
+      feelingsRing(m, { width: 2.6, pad: 4 }), portraitDisc(p, 'disc'), h('span', { class: 'prof' }, 'Open ›')),
     h('div', { class: 'rbox' },
       h('div', { class: 'dname' }, p.name),
       h('div', { class: 'chips' }, p.followed ? h('span', { class: 'chip pres' }, '★ Following') : null, p.mood ? h('span', { class: 'chip' }, p.mood) : null),
@@ -32,8 +32,8 @@ function picked(p, people, ties, { allBondsOn, onOpen, onFocus, focus }) {
 }
 
 /**
- * Builds the tab for dossier `d`. opts = { people (the People view's here and elsewhere cards), ties, you, map ({ lens, sel, focus, allBonds }), onMap(next state), onOpen(personId, page?) }.
- * The picked person starts as the dossier's own; Open dossier › and Profile › call onOpen.
+ * Builds the tab for dossier `d`. opts = { people (the People view's here and elsewhere cards), ties, you, map ({ lens, sel, focus, allBonds }), onMap(next state), onOpen(personId) }.
+ * The picked person starts as the dossier's own; Open dossier › and the portrait call onOpen.
  */
 export function dossierMapTab(d, { people = [], ties = [], you = { name: 'You' }, map = {}, onMap, onOpen } = {}) {
   const state = { lens: map.lens ?? 'warmth', sel: map.sel ?? d.id, focus: map.focus ?? null };
@@ -47,5 +47,5 @@ export function dossierMapTab(d, { people = [], ties = [], you = { name: 'You' }
   const sel = people.find(p => p.personId === state.sel) ?? null;
   return h('div', { class: 'dmapv' },
     h('div', { class: 'rmain' }, view),
-    h('aside', { class: 'rpanel' }, picked(sel, people, ties, { allBondsOn: allBonds, focus: state.focus, onOpen: (id, page) => onOpen?.(id, page), onFocus: id => set({ focus: id, ...(id ? { sel: id } : {}) }) })));
+    h('aside', { class: 'rpanel' }, picked(sel, people, ties, { allBondsOn: allBonds, focus: state.focus, onOpen: id => onOpen?.(id), onFocus: id => set({ focus: id, ...(id ? { sel: id } : {}) }) })));
 }

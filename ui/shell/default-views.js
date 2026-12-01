@@ -29,7 +29,7 @@ export function defaultViews({ port, tabHost = () => null, prefs = null, backSta
     const from = tabHost().current();
     const opener = doc?.activeElement ?? null;
     const el = dossierPage(vm, {
-      port, prefs, backStack, go, youName: port.view('card')?.you?.name, origin: `‹ ${TITLES[from] ?? 'Party'}`,
+      port, prefs, backStack, go, youName: port.view('card')?.you?.name,
       // (the library, a tie or the map showed another person in place: a redraw after a reply reads that one)
       onPerson: (id) => { if (dossier === el) openId = id; },
       onClose: () => {

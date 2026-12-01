@@ -15,14 +15,14 @@ test('opening a person from the People tab shows their dossier over the suite, a
   const dossier = doc.body.querySelector('.dossier');
   assert.ok(dossier);
   assert.equal(dossier.dataset.personId, 'torka');
-  assert.equal(dossier.querySelector('[data-act="close"]').textContent, '‹ People');
+  assert.equal(dossier.querySelector('[data-act="close"]').getAttribute('aria-label'), 'Close');
   esc(suite);
   assert.equal(doc.body.querySelector('.dossier'), null);
   assert.equal(suite.tabHost.current(), 'people');
   suite.destroy();
 });
 
-test('opening a dossier from People stays on People when closed, labelled with its origin', () => {
+test('opening a dossier from People stays on People when closed', () => {
   const doc = installFakeDom();
   const suite = mountSuite({ port: createFakePort(), doc });
   suite.open('people');
@@ -30,7 +30,6 @@ test('opening a dossier from People stays on People when closed, labelled with i
   assert.ok(link, 'People has the person');
   link.click();
   const dossier = doc.body.querySelector('.dossier');
-  assert.equal(dossier.querySelector('[data-act="close"]').textContent, '‹ People');
   assert.equal(suite.tabHost.current(), 'people');
   dossier.querySelector('[data-act="close"]').click();
   assert.equal(doc.body.querySelector('.dossier'), null);
@@ -66,13 +65,14 @@ test('a person with no dossier view-model, or a port with no dossier view, opens
   unknown.destroy();
 });
 
-test('the dossier\'s Map tab is the People tab\'s relationship map with this person picked; Open dossier › shows the picked person in place', () => {
+test('the dossier\'s relationship map (More) is the People tab\'s relationship map with this person picked; Open dossier › shows the picked person in place', () => {
   const doc = installFakeDom();
   const suite = mountSuite({ port: createFakePort(), doc, initial: 'people' });
   suite.open('people');
   doc.body.querySelector('[data-person-id="temiwa"]').click();
   const dossier = doc.body.querySelector('.dossier');
-  dossier.querySelector('[data-tab="map"]').click();
+  dossier.querySelector('[data-act="menu"]').click();
+  dossier.querySelector('.menu [data-act="map"]').click();
   assert.ok(dossier.querySelector('.castmap'), 'the relationship map');
   assert.equal(dossier.querySelector('.mcard'), null, 'no People-tab picked card: the dossier draws its own');
   assert.equal(dossier.querySelector('.rsel').dataset.picked, 'temiwa');
@@ -89,7 +89,7 @@ test('the dossier\'s Map tab is the People tab\'s relationship map with this per
   suite.destroy();
 });
 
-test('the library strip lists everyone once with the open person marked; Following filters it; a tap shows that person in place', () => {
+test('the library lists everyone once with the open person marked; a tap shows that person in place and it stays open', () => {
   const doc = installFakeDom();
   const port = createFakePort();
   const suite = mountSuite({ port, doc, initial: 'people' });
@@ -97,16 +97,14 @@ test('the library strip lists everyone once with the open person marked; Followi
   doc.body.querySelector('[data-person-id="temiwa"]').click();
   const dossier = doc.body.querySelector('.dossier');
   const strip = () => dossier.querySelector('.dlib');
-  const ids = strip().querySelectorAll('[data-person-id]').map(b => b.dataset.personId);
-  assert.equal(new Set(ids).size, ids.length, 'each person once (the view holds them by id and by name)');
-  assert.deepEqual(strip().querySelectorAll('[aria-current="true"]').map(b => b.dataset.personId), ['temiwa']);
+  assert.equal(strip().querySelector('.lp'), null, 'folded by default');
   strip().querySelector('[data-act="library"]').click();
   assert.ok(strip().classList.contains('open'));
-  strip().querySelector('[data-filter="followed"]').click();
-  assert.ok(strip().querySelectorAll('.lp').every(b => b.classList.contains('fol')), 'Following shows only the followed');
-  strip().querySelector('[data-filter="all"]').click();
+  const ids = strip().querySelectorAll('.lp').map(b => b.dataset.personId);
+  assert.equal(new Set(ids).size, ids.length, 'each person once (the view holds them by id and by name)');
+  assert.deepEqual(strip().querySelectorAll('[aria-current="true"]').map(b => b.dataset.personId), ['temiwa']);
   strip().querySelector('.lp[data-person-id="rika"]').click();
   assert.equal(dossier.dataset.personId, 'rika');
-  assert.ok(strip().classList.contains('open'), 'the strip stays open');
+  assert.ok(strip().classList.contains('open'), 'the library stays open');
   suite.destroy();
 });

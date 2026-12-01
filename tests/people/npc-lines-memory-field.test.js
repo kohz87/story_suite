@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
 import { normalizeName } from '../../modules/people/core/core-text.js';
-import { selectDossier } from '../../ui/select/dossier.js';
+import { lastStamped } from './helpers/last-stamped.js';
 
 const people = s => s.host.head().domains.people;
 const record = (s, id = 'npc_oren') => people(s).npcs[id] ?? {};
@@ -50,8 +50,8 @@ test('a goal or mood line stamps its reply as the dossier\'s last change (the do
     const at = await s.say(['~ npc Oren | goal: find the missing oil cart']);
     assert.equal(record(s).goal, 'find the missing oil cart');
     assert.equal(record(s).fieldChangeMessages?.goal, at);
-    const vm = selectDossier({ dossier: s.host.sdk.query('people.dossier', { id: 'npc_oren' }), meters: s.npc('Oren') });
-    assert.equal(vm.lastReply, at, 'the dossier\'s last change is this reply');
+    const last = lastStamped(s.host.sdk.query('people.dossier', { id: 'npc_oren' }), s.npc('Oren'));
+    assert.equal(last, at, 'the dossier\'s last change is this reply');
     const again = await s.say(['~ npc Oren | goal: find the missing oil cart']);
     assert.equal(record(s).fieldChangeMessages.goal, at, 'the same goal again changes nothing, so no new stamp');
     assert.ok(again > at);
