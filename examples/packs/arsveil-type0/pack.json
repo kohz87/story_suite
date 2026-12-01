@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.3",
+	"version": "0.1.4",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -16541,6 +16541,39 @@
 				},
 				"ends_when": "instant",
 				"summary": "The first hard frost comes early to the river country, and carters and farmers begin counting what is already in the barns."
+			},
+			{
+				"id": "t0-thinning-autumn",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"bluewatch-village"
+				],
+				"requires": [
+					"autumn"
+				],
+				"chance": "100% per season",
+				"cooldown": "1 season per place",
+				"less_if": {
+					"date:611-1-1": "×0",
+					"fired:bw-thinning-opens": "×0",
+					"fallen@bluewatch-village": "×0"
+				},
+				"effects": {
+					"scores": {
+						"wild-swarm": -10
+					},
+					"set": [
+						"festival@bluewatch-village: 40 days"
+					],
+					"clear": [
+						"wildzone-pushing@bluewatch-reach"
+					]
+				},
+				"summary": "The autumn Thinning opens at Bluewatch as it does every year: free citizens register at the Guild desk, the quay crowds, and the hunters cull the Reach."
 			},
 			{
 				"id": "bg-thinning-autumn",

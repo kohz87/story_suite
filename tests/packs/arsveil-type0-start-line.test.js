@@ -39,7 +39,8 @@ test('a CY 599 Hulkrow greeting on the shipped pack, from the first reply to the
         assert.doesNotMatch(sent, /~ start/);
         const startWorld = () => written.start.world.facts.filter(id => dailyOf(host).facts[id]);
         assert.deepEqual(startWorld(), [], 'the start world waits');
-        assert.equal(Object.keys(chronicle(host).conditions ?? {}).includes('festival@Bluewatch Village'), false);
+        // Only the start world sets this one (a festival may already be there: the usual autumn Thinning).
+        assert.equal(Object.keys(chronicle(host).conditions ?? {}).includes('guild-stretched@bluewatch-reach'), false);
         const startDay = dailyOf(host).held;
         const today = () => Math.floor(host.sdk.query('director.time').minutes / 1440);
         while (startDay - today() > 0) await say(host, [`! time +${Math.min(3650, startDay - today())}d`]);
