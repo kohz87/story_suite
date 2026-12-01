@@ -6,7 +6,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 - NPC State: someone can now be travelling with you: the story brings them along or leaves them behind, or tick it in the dossier's Edit. In fights you choose for them; the rest play on Auto.
 - Settings › Tools › Prompts and card: read and change the narrator's wording, for all chats or one chat, and reset it. The NPC State, arc planner and Text RPG rules prompts are edited there now.
-- Prompts: the narrator's fixed instructions for the scene, items, Story Director, data modules and the Changes block are now all on the Prompts page; the wording ones you can change, the line formats you can read.
+- Prompts: the narrator's fixed instructions for the scene, items, Story Director, data modules and the Changes block are on the Prompts page; you can change the wording ones and read the line formats. Fixed While-away cues are not there.
 - Prompts and card: add your own play card fields; the narrator is told what to keep up to date for each. Your field choices and their order are saved; the card does not follow them yet.
 - Replies: the newest reply ends with your status card (tap it for You, Bag, Here, World, Journal), then folding Rolls, Changes and What next; older replies keep Rolls and Changes.
 - A reply's Changes now shows the time that passed, quests and leads, and where you moved, and files each change under its own heading.
