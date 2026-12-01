@@ -55,7 +55,7 @@
 .dsheet .dmt b{font:800 13px var(--su-font);color:var(--ds-ink);white-space:nowrap}
 .dsheet .dmt b em{margin-left:4px;font:800 12px var(--su-font);color:var(--ds-good)}
 .dsheet .dmt i{position:relative;grid-column:1/-1;height:3px;margin:11px 5px 0;border-radius:2px;background:var(--ds-stripe2)}
-.dsheet .dmt i.neg::before{content:"";position:absolute;left:50%;top:-7px;bottom:-7px;width:1px;background:var(--ds-tick)}
+.dsheet .dmt i.two::before{content:"";position:absolute;left:50%;top:-7px;bottom:-7px;width:1px;background:var(--ds-tick)}
 .dsheet .dmt s{position:absolute;top:0;bottom:0;border-radius:2px;background:currentColor;opacity:.55}
 .dsheet .dmt u{position:absolute;top:-3px;width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:currentColor;text-decoration:none}
 .dsheet .dmt small{grid-column:1/-1;margin-top:6px;font:600 12px var(--su-font);color:var(--ds-muted)}

@@ -190,7 +190,8 @@ test('two lines of one reply keep their own moves apart; a why: whose line moved
     await s.say(['~ npc Oren | trust: +1 | why: He scolded nobody at the quiet gate', '~ npc Sister Temiwa | affection: +2 | why: She was handed a carved wooden flute']);
     assert.deepEqual(valueOf(s, 'quiet gate'), [{ meter: 'trust', amount: 1 }]);
     assert.deepEqual(valueOf(s, 'wooden flute', 'npc_temiwa'), [{ meter: 'affection', amount: 1 }], 'what was applied: an ordinary step is one, though the line asked two');
-    await s.say(['~ npc Oren | why: Watched the heron all morning']);
+    await s.say(['~ npc Oren | goal: count the herons | why: Watched the heron all morning']);
+    assert.ok(memories(s).includes('Watched the heron all morning'), 'the memory is stored');
     assert.equal(valueOf(s, 'heron'), undefined);
     same(s, 'replay equals live');
 });

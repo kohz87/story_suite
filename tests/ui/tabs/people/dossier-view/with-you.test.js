@@ -54,10 +54,11 @@ test('a dossier with no meters, extras or stage gets no section', () => {
   assert.equal(withYouSection({ toward: 'x' }), null);
 });
 
-test('a built-in meter below zero sits left of a marked middle, so it never looks like zero; at or above zero the dot is at the value', () => {
+test('the four built-in meters share one track with zero in the middle, so the dots stand in the order of their numbers', () => {
   installFakeDom();
   const sec = withYouSection({ meters: { trust: -80, affection: 0, desire: 82, tension: -4 }, changes: [] });
-  const at = key => sec.querySelector(`[data-meter="${key}"] u`).style.getPropertyValue('left');
-  assert.deepEqual(['trust', 'affection', 'desire', 'tension'].map(at), ['10%', '0%', '82%', '48%']);
-  assert.deepEqual(['trust', 'affection', 'desire', 'tension'].map(key => sec.querySelector(`[data-meter="${key}"] i`).classList.contains('neg')), [true, false, false, true]);
+  const keys = ['trust', 'affection', 'desire', 'tension'];
+  const style = (key, tag, prop) => sec.querySelector(`[data-meter="${key}"] ${tag}`).style.getPropertyValue(prop);
+  assert.deepEqual(keys.map(key => style(key, 'u', 'left')), ['10%', '50%', '91%', '48%']);
+  assert.deepEqual(keys.map(key => [style(key, 's', 'left'), style(key, 's', 'width')]), [['10%', '40%'], ['50%', '0%'], ['50%', '41%'], ['48%', '2%']]);
 });

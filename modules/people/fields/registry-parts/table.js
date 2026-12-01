@@ -38,7 +38,7 @@ export const FIELDS = Object.freeze({
     memories: { kind: 'list', tracked: 17, editorLock: 20, lock: [21, ['memories', 'manualMemories', 'memoryFacts']], revertList: 0, refreshChanged: 20, snapshot: [20, 'list'], v2: 18 },
     // The memories the reader entered by hand: a later scan never evicts them (core-mechanics mergeImportantMemories).
     manualMemories: { kind: 'part', userMeta: 6 },
-    // Where and when each memory was recorded: { normalized text: { m: reply, d: story date } }, beside the list (core-record-shared.js stampMemories).
+    // Where and when each memory was recorded: { normalized text: { m: reply, d: story date, v?: [{ meter, amount }] its own line moved } }, beside the list (core-record-shared.js stampMemories).
     memoryStamps: { kind: 'part' },
     // Code-derived memory facts (src/memory-fact-*.js): entries aligned to the memories above and a bounded suppression ledger. Absent on a dossier without facts.
     memoryFacts: { kind: 'part' },

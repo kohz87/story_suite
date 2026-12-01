@@ -23,12 +23,11 @@ export function stagePill(stage) {
   return h('span', { class: 'dstage', title: next }, `${stage.now}${place}`);
 }
 
-// A built-in meter runs -100..+100. At or above zero the dot sits at the value along the track (as drawn in the design). Below zero the track turns to a
-// two-sided one: zero is marked in the middle and the dot sits left of it, so -80 never looks like 0.
+// A built-in meter runs -100..+100, so all four share one two-sided track: zero is marked in the middle, the fill runs from there to the dot,
+// and the dots of the four tiles compare in their numbers' order.
 function track(value) {
-  const below = Math.max(-100, value);
-  const pct = value < 0 ? 50 + below / 2 : clampPct(value);
-  return h('i', { class: value < 0 ? 'neg' : null }, value < 0 ? h('s', { style: { left: `${pct}%`, width: `${50 - pct}%` } }) : null, h('u', { style: { left: `${pct}%` } }));
+  const pct = clampPct((value + 100) / 2);
+  return h('i', { class: 'two' }, h('s', { style: { left: `${Math.min(50, pct)}%`, width: `${Math.abs(pct - 50)}%` } }), h('u', { style: { left: `${pct}%` } }));
 }
 
 function tile(key, i, value, delta, bar, label = cap(key), word = null) {
