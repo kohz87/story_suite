@@ -25,12 +25,13 @@ export function notUsedOf(lines) {
 }
 
 /**
- * The folded section's chips: the applied lines, at most four, each { tone, text }: a minus (money or a stat going down) red, a held-back move
+ * The folded section's chips: the applied lines (the time's only when nothing else changed: the card shows the time), at most four, each { tone, text }: a minus (money or a stat going down) red, a held-back move
  * neutral, the rest green. A reply with no applied line gives [].
  */
 export function changeChipsOf(lines) {
-  return list(lines)
-    .filter(row => row.applied !== false && text(row.line))
+  const applied = list(lines).filter(row => row.applied !== false && text(row.line));
+  const other = applied.filter(row => row.glyph !== 'clock');
+  return (other.length ? other : applied)
     .slice(0, CHIPS_MAX)
     .map(row => {
       const word = text(row.line);

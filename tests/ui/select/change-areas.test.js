@@ -42,3 +42,9 @@ test('no lines gives empty lists; a line with no words is skipped; non-record ro
   assert.deepEqual(changeChipsOf(undefined), []);
   assert.deepEqual(changeAreasOf([{ glyph: 'coin', line: '   ' }, 'nope', null]), []);
 });
+
+test('the time\'s line has no chip beside other changes (the card shows the time), and keeps one when it is the only change', () => {
+  const time = { glyph: 'clock', line: '11:20 → 11:40', applied: true };
+  assert.deepEqual(changeChipsOf([time, LINES[1]]).map(chip => chip.text), ['−15 silver']);
+  assert.deepEqual(changeChipsOf([time]).map(chip => chip.text), ['11:20 → 11:40']);
+});
