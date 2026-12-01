@@ -155,6 +155,7 @@
       "currencyPlural": "",
       "currencyShort": "",
       "economyScale": "0",
+      "loadLimit": 30,
       "rpgAutoCap": 3,
       "rpgAwayWait": false,
       "rpgAwayXp": 0,

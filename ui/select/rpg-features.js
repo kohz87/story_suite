@@ -1,8 +1,8 @@
-// The three bag switches that live on Settings › RPG and fights (not on the Story Block card): their rows, their feature ids and the card without them.
+// The bag switch that lives on Settings › RPG and fights (not on the Story Block card): their rows, their feature ids and the card without them.
 import { FEATURE } from '../../modules/inventory/state-parts/features.js';
 
 /** The page's switch rows: the row key → the feature the old Features page switches (the ids and stored values are unchanged). */
-export const RPG_FEATURE_ROWS = Object.freeze({ 'rpg.pickWhatYouTake': FEATURE.loot, 'rpg.encumbered': FEATURE.encumbrance, 'rpg.gearInFights': FEATURE.gear });
+export const RPG_FEATURE_ROWS = Object.freeze({ 'rpg.encumbered': FEATURE.encumbrance });
 const ids = new Set(Object.values(RPG_FEATURE_ROWS));
 
 /** Returns the page's rows (group "Bag and gear") for the feature list `features`: one switch each, as the list says (none without the list). */
@@ -14,7 +14,7 @@ export function rpgFeatureRows(features) {
   });
 }
 
-/** Takes the three switches off the Story Block card: `parts` = { defList, set } (moduleParts). The card's count follows. */
+/** Takes the switch off the Story Block card: `parts` = { defList, set } (moduleParts). The card's count follows. */
 export function withoutRpgFeatures(parts) {
   const defList = parts.defList.map(d => ({ ...d, subs: d.subs.filter(s => !ids.has(s.key)) })).filter(d => d.subs.length);
   const set = { ...parts.set };
@@ -26,5 +26,5 @@ export function withoutRpgFeatures(parts) {
   return { defList, set };
 }
 
-/** Whether `id` is one of the three. */
+/** Whether `id` is one of the page's switches. */
 export const isRpgFeature = id => ids.has(id);

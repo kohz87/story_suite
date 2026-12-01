@@ -16,7 +16,7 @@ import { CHAT_SHAPE } from '../../../ui/contract/chat.js';
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 const HIT = '~ dm character — a rat bite | kind: set-health | to: 1';
 
-async function story(t, { gear = false } = {}) {
+async function story(t) {
   t.mock.method(console, 'warn', () => {});
   const host = await createHost({ modules: [checksModule, createModule()] });
   t.after(() => host.close());
@@ -27,8 +27,6 @@ async function story(t, { gear = false } = {}) {
   // (a real roster: the reader's character, as tests/ui/helpers/live-page.js makes it, so the pools come from party.pc)
   assert.equal((await host.sdk.command('dm.set', { module: 'pack.chat/character', fields: { who: 'Astra' } })).ok, true);
   host.ctx.name1 = 'Astra';
-  // (Gear in fights on: the roster answers party.pc; off, the sheet row named as the reader)
-  if (gear) host.features.set('story-block.gear', true);
   await host.send('Into the store.', reply('The rats come.', ['~ time June 3, 1200, 10:40 am', '~ place Grain Storehouse', HIT, '~ you condition: rat bites on both shins', '? check STR — shove the door | dc: normal', '? choice Run', '? choice Fight on']));
   await host.send('Out.', reply('The gate.', ['~ place Old Gate']));
   return host;
@@ -39,8 +37,8 @@ const cachedOf = host => { const cache = new Map(); return () => selectReplyLog(
 const brief = list => list.map(card => ({ index: card.index, rolls: card.rolls.map(roll => roll.line), changes: card.changes.map(line => line.line), choices: card.choices, closed: card.closed ? [card.closed.place, card.closed.time] : null }));
 const places = card => card.changes.filter(line => line.startsWith('To '));
 
-for (const gear of [false, true]) test(`each reply keeps its own changes, rolls and choices, and only the newest has the closed card (${gear ? 'party.pc' : 'the reader\'s sheet row'})`, async t => {
-  const host = await story(t, { gear });
+test('each reply keeps its own changes, rolls and choices, and only the newest has the closed card', async t => {
+  const host = await story(t);
   const list = cards(host);
   assert.deepEqual(checkShape(list, CHAT_SHAPE.replies), []);
   const [road, store, gate] = brief(list);

@@ -87,7 +87,7 @@ for (const theme of ['dark', 'light']) {
       } finally { await page.close(); }
     });
 
-    test(`item Edit with RPG off at ${width}x${height} in ${theme}: name, count and note only`, async (t) => {
+    test(`item Edit with RPG off at ${width}x${height} in ${theme}: name, count, description and note only`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await open(width, height, `${BASE(ctx.port)}?theme=${theme}&variant=rpgOff&width=${width}&tab=bag`);
       try {
@@ -96,7 +96,7 @@ for (const theme of ['dark', 'light']) {
         await page.waitForSelector('.bag-sheet .bhact .edit');
         await page.click('.bhact .edit');
         await page.waitForSelector('.iedit');
-        assert.equal(await page.evaluate(() => [document.querySelectorAll('.iedit .ef').length, document.querySelectorAll('.iedit select').length]).then(String), '3,0');
+        assert.equal(await page.evaluate(() => [document.querySelectorAll('.iedit .ef').length, document.querySelectorAll('.iedit select').length]).then(String), '4,0');
       } finally { await page.close(); }
     });
 

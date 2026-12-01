@@ -47,7 +47,7 @@ async function makeHost(director) {
     if (!director) return createHost({ modules: [probeModule({ cues: true })], storeOptions: STORE });
     let host = null;
     const module = withD1(createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } }));
-    host = await createHost({ modules: [probeModule(), module], storeOptions: STORE, settings: { features: { 'story-block.gear': true, 'story-director.pulse': false } } });
+    host = await createHost({ modules: [probeModule(), module], storeOptions: STORE, settings: { features: { 'story-director.pulse': false } } });
     await installBluewatch(host.packs.packs);
     return host;
 }
@@ -120,6 +120,8 @@ async function run(t, seed, { director = false } = {}) {
             label += ' delete last';
             await st.deleteMessage(ctx.chat.length - 1);
         }
+        // (with Story Director, a reader's Bag edit now and then: its block is guarded, so a run has guarded blocks to seal)
+        if (director && r.chance(0.2)) await host.sdk.command('inventory.add', { name: r.pick(['Chalk', 'Twine', 'Wax']), qty: 1 });
         t.mock.timers.tick(400);
         remember();
         const head = plain(store.head());

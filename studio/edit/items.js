@@ -1,13 +1,13 @@
 // The items and foes editor (views/route.js EDITORS: items, foes). Each list gets a search, filters and a "New" button, and one record
 // gets its page (mock MK-1). An item has name, id, other names, kind, rarity, value and note; how it stacks, weighs and adds to carry;
-// what it gives worn (slot, bonus, soak, stats); its effect and tags; and the price effects that name its tags. A foe has name, id,
+// what it gives worn (slot, soak, stats); its effect and tags; and the price effects that name its tags. A foe has name, id,
 // other names, tier, level, a line about it and tags. Both end with the JSON row. A record opens with Go to (focus "items.<n>" or "foes.<n>"),
 // so the redraw and the back button keep working. While a record is open the other list is not drawn. A world pack that has only one
 // of the two lists can start the other from the first one's page.
 
 import { h } from '../../ui/kit/dom.js';
 import { recordPanes } from '../form/panes.js';
-import { ITEM_FIELDS, ITEM_KINDS, RARITIES, STAT_NAME, ITEM_CARRY, ITEM_BONUS, ITEM_SOAK, ITEM_WEIGHT, FOE_FIELDS, FOE_TIERS, FOE_LIMITS, LIMITS, RECORD_LIMITS } from '../../packs/limits.js';
+import { ITEM_FIELDS, ITEM_KINDS, RARITIES, STAT_NAME, ITEM_CARRY, ITEM_SOAK, ITEM_WEIGHT, FOE_FIELDS, FOE_TIERS, FOE_LIMITS, LIMITS, RECORD_LIMITS } from '../../packs/limits.js';
 import { slugify } from '../../packs/validate/core-parts/record-ids.js';
 import { fieldRow, setProblem } from '../form/fields.js';
 import { chipList } from '../form/list.js';
@@ -215,7 +215,7 @@ function recordView(spec, list, index, bad, ctx) {
 function itemGroups(item, { field, num, words, pairs, group, nameRow, idRow, edit }, ctx) {
     const kind = item.kind ?? 'goods';
     const equipment = kind === 'equipment';
-    const worn = equipment || ['slot', 'bonus', 'soak', 'stats'].some(key => item[key] !== undefined);
+    const worn = equipment || ['slot', 'soak', 'stats'].some(key => item[key] !== undefined);
     // Equipment never stacks, so a change to equipment takes a written `stack` out with it.
     const setKind = (_, value) => (value === kind ? null : edit([{ op: 'set', path: ['kind'], value }, ...(value === 'equipment' && Object.hasOwn(item, 'stack') ? [{ op: 'remove', path: ['stack'] }] : [])]));
     const uses = priceUses(item, ctx);
@@ -223,17 +223,17 @@ function itemGroups(item, { field, num, words, pairs, group, nameRow, idRow, edi
         group('Item', nameRow, idRow,
             words('aliases', 'Other names', 'What the story may call it instead', 'Add a name…', { longest: LIMITS.name }),
             field({ type: 'select', key: 'kind', label: 'Kind', hint: 'Equipment is worn; a consumable is used up', value: kind, options: [...ITEM_KINDS] }, null, setKind),
-            field({ type: 'select', key: 'rarity', label: 'Rarity', hint: 'Without a bonus, gear gives its rarity\'s bonus', value: item.rarity ?? 'common', options: [...RARITIES] }, value => value === 'common' && item.rarity === undefined),
+            field({ type: 'select', key: 'rarity', label: 'Rarity', hint: 'A better piece counts for more in a check made with it', value: item.rarity ?? 'common', options: [...RARITIES] }, value => value === 'common' && item.rarity === undefined),
             num('value', 'Value', 'What it is worth, in the chat\'s currency', VALUE),
+            field({ type: 'text', key: 'desc', label: 'Description', hint: `The Bag's one short line (at most ${RECORD_LIMITS.desc} characters)`, value: item.desc ?? '' }, value => !String(value).trim()),
             field({ type: 'long', key: 'note', label: 'Note', hint: `What the story should know about it (at most ${RECORD_LIMITS.note} characters)`, value: item.note ?? '', rows: 3 }, value => !String(value).trim())),
         group('In the bag',
             equipment ? h('div', { class: 'srow', dataset: { key: 'stack' } }, h('span', { class: 'lb' }, h('b', 'Stacks'), h('small', 'Equipment never stacks: each piece is its own'))) :
                 field({ type: 'toggle', key: 'stack', label: 'Stacks', hint: 'Off: each one is kept apart', value: item.stack !== false }, value => value === true),
             num('weight', 'Weight', `What one weighs in load (${ITEM_WEIGHT.min}–${ITEM_WEIGHT.max}). Blank: the default for its slot or kind`, ITEM_WEIGHT),
-            num('carry', 'Adds carry', `Carry capacity it adds while owned${equipment ? ' (worn)' : ''} (${ITEM_CARRY.min}–${ITEM_CARRY.max}). Blank: none`, ITEM_CARRY)),
+            num('carry', 'Adds carry', `Marks it as a bag (${ITEM_CARRY.min}–${ITEM_CARRY.max}); it adds no load room. Blank: none`, ITEM_CARRY)),
         worn ? group('Worn',
             field({ type: 'text', key: 'slot', label: 'Slot', hint: 'weapon, body, off-hand, head, cloak, feet or accessory', value: item.slot ?? '' }, value => !String(value).trim()),
-            num('bonus', 'Bonus', `The gear bonus while worn (${ITEM_BONUS.min}–${ITEM_BONUS.max}). Blank: its rarity's`, ITEM_BONUS),
             num('soak', 'Soak', `Soak while worn (${ITEM_SOAK.min}–${ITEM_SOAK.max}); the slot may hold it lower`, ITEM_SOAK),
             pairs('stats', 'Stats', 'A stat and a whole number, like "STR +2"', 'STR +2', statChip, readStat, 'is not a stat: write a name in capitals and a whole number, like "STR +2".')) : null,
         group('Use',

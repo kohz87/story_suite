@@ -52,10 +52,10 @@ export function selectPluginPages(modules, features, values) {
       if (isObj(field) && field.feature && list.find(f => f?.id === field.feature)?.on !== true) return [];
       return [rowFor(page.section, m.id, name, field, stored[name], page.defaults?.[name])].filter(Boolean);
     });
-    // The features a module's feature replaces get a switch at the top ("Instead of this plug-in"). A module whose feature replaces the RPG also keeps the RPG page's three bag switches on its own page (the RPG and fights page is hidden while the RPG is off).
+    // The features a module's feature replaces get a switch at the top ("Instead of this plug-in"). A module whose feature replaces the RPG also keeps the RPG page's bag switch on its own page (the RPG and fights page is hidden while the RPG is off).
     const instead = replacedRows(list, m.id);
     const forRpg = mine.some(f => Array.isArray(f.replaces) && f.replaces.includes(LEAN_RPG_FEATURE));
-    const rows = forRpg ? [...instead, ...own, ...rpgFeatureRows(list).map(row => (row.key === 'rpg.gearInFights' ? { ...row, label: 'Gear' } : row))] : [...instead, ...own];
+    const rows = forRpg ? [...instead, ...own, ...rpgFeatureRows(list)] : [...instead, ...own];
     // (`slot`: a plug-in that stands in for the RPG takes the RPG page's place in the category list)
     return rows.length ? [{ id: pluginPageId(m.id), ...(forRpg ? { slot: 'rpg' } : {}), group: 'Rules', name: page.section, desc: `The ${String(m.name ?? m.id)} plug-in.`, ...(typeof m.icon === 'string' && /^fa-[a-z0-9-]+$/.test(m.icon) ? { icon: m.icon } : {}), special: null, rows }] : [];
   });

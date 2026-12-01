@@ -32,20 +32,19 @@ test('a pack of data modules alone is described by the modules it adds', async t
 
 test('the settings line lists only the settings that differ; a missing NPC State drops its keys with a muted note, Install still works', async t => {
     const pack = cardPack();
-    const entries = [packEntry(pack), settingsEntry({ 'story-block.rpg': true, 'story-block.gear': true, 'story-block.rpgXpRate': 100, 'npc-state-delta.portraitPromptFormat': 'natural' })];
+    const entries = [packEntry(pack), settingsEntry({ 'story-block.rpg': true, 'story-block.rpgXpRate': 100, 'npc-state-delta.portraitPromptFormat': 'natural' })];
     const world = await cardWorld(t, { entries });
     const [notice] = world.notices();
-    assert.equal(also(notice), 'RPG on · Gear on', 'the XP rate is already 100');
+    assert.equal(also(notice), 'RPG on', 'the XP rate is already 100');
     assert.deepEqual(notice.notes, ['Needs NPC State for portraits and dossiers']);
     assert.equal(notice.blocked, false);
     world.runtime.sdk.registerCardSettings(nsd());
     await settle();
     const again = world.notices()[0];
-    assert.equal(also(again), 'RPG on · Gear on · NPC State portraits Natural', 'NPC State registered after the chat opened: the offer follows');
+    assert.equal(also(again), 'RPG on · NPC State portraits Natural', 'NPC State registered after the chat opened: the offer follows');
     assert.deepEqual(again.notes, []);
     // with nothing different the line is left out
     world.runtime.features.set('story-block.rpg', true);
-    world.runtime.features.set('story-block.gear', true);
     world.runtime.sdk.registerCardSettings(nsd({ portraitPromptFormat: 'natural' }));
     await settle();
     assert.deepEqual(world.notices()[0].settings, [], 'nothing differs: no settings line');
@@ -68,7 +67,7 @@ test('a pack that needs a capability nobody provides: a muted note, Install bloc
 test('Install: the pack is installed from the lorebook, the portraits stored, the data modules turned on in this chat at once, the settings applied, and the notice says what was done', async t => {
     const pack = cardPack({ portraits: ['fenna.webp'] });
     const rules = { ...cardPack({ id: 'sealcrown-blocks' }), name: 'Sealcrown rules' };
-    const world = await cardWorld(t, { entries: [packEntry(pack), { ...packEntry(rules), uid: 4 }, portraitsEntry(pack, goodPortrait()), settingsEntry({ 'story-block.rpg': true, 'story-block.gear': true })] });
+    const world = await cardWorld(t, { entries: [packEntry(pack), { ...packEntry(rules), uid: 4 }, portraitsEntry(pack, goodPortrait()), settingsEntry({ 'story-block.rpg': true })] });
     let saved = 0;
     const real = world.runtime.store.saveSoon.bind(world.runtime.store);
     world.runtime.store.saveSoon = async (...args) => { saved += 1; return real(...args); };
@@ -85,10 +84,9 @@ test('Install: the pack is installed from the lorebook, the portraits stored, th
     assert.ok(saved >= 1, 'the chat was saved at once, not left to the idle save');
     assert.equal(world.runtime.store.dirty(), false);
     assert.equal(world.runtime.registry.featureOn('story-block.rpg'), true);
-    assert.equal(world.runtime.registry.featureOn('story-block.gear'), true);
     const done = world.notices()[0];
     assert.equal(done.state, 'done');
-    assert.equal(done.result, 'Installed Sealcrown Blocks 1.0.0 with 1 portrait. Installed Sealcrown rules 1.0.0. Sealcrown Blocks is the world now. 1 data module turned on in this chat. RPG and Gear are on.');
+    assert.equal(done.result, 'Installed Sealcrown Blocks 1.0.0 with 1 portrait. Installed Sealcrown rules 1.0.0. Sealcrown Blocks is the world now. 1 data module turned on in this chat. RPG is on.');
     assert.equal(world.waiting(), false, 'the dot goes when the offer is answered');
 });
 

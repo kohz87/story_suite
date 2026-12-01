@@ -94,7 +94,7 @@ test('stacks that share a pile key are one tile with their count summed; it open
   installFakeDom();
   const { pileSheet } = await import('../../../../ui/tabs/bag/pile-sheet.js');
   const bag = bagFixture();
-  const meat = (stack, qty, desc) => ({ ...bag.items.find(i => !i.wornBy && i.kind === 'goods'), stack, name: 'Wolf-Meat', qty, desc, pile: 'goods|wolf-meat|party|' });
+  const meat = (stack, qty, desc) => ({ ...bag.items.find(i => !i.wornBy && i.kind === 'goods'), stack, name: 'Wolf-Meat', qty, note: desc, pile: 'goods|wolf-meat|party|' });
   const items = [...bag.items, meat('m1', 2, 'two lean haunches'), meat('m2', 2, 'two more haunches')];
   const got = [];
   const card = itemsCard({ ...bag, items }, { ...makeCtx(), onPile: piles => got.push(piles.map(p => p.stack)), onItem: it => got.push(it.stack) });

@@ -1,3 +1,3 @@
-// Re-exports the rarity, stat and budget reads (gear/stats.js).
+// Re-exports the rarity read (gear/stats.js).
 
-export { gearRarityOf, statsOf, withinBudget, defaultStat } from '../gear/stats.js';
+export { gearRarityOf } from '../gear/stats.js';

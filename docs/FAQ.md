@@ -32,7 +32,11 @@ Your holding also has officer posts (steward, marshal, spymaster, healer or chap
 
 ## Why is my added item Common?
 
-With Gear in fights on (in [Settings → Text RPG](settings:rpg)), "+ Add item" opens the grouped form. Rarity and Bonus can be set only in the **starting kit**: while the chat holds the opening greeting and no message from you yet (a greeting swipe keeps it open; deleting your own messages while a reply stays, a narrator or member speaking on its own, or a chat with no greeting keep it closed). After the kit, an added piece is always Common (+1), and Edit shows Rarity and Bonus read-only on pieces you added. Weight (what one unit weighs in load) and, on armour, Soak (up to the slot's cap) are not the kit's: Edit sets them on any piece that is not a cast member's, any time. A name that a story or pack piece already has never copies its rarity or bonus: you get your own Common piece ("Your Ash-grey Longsword"); adding to a piece you made yourself still stacks. A saved character's gear is kept as written only while the kit is open; afterwards it comes in Common and the Problems list says so.
+Rarity can be chosen only in the **starting kit**: while the chat holds the opening greeting and no message from you yet (a greeting swipe keeps it open; deleting your own messages while a reply stays, a narrator or member speaking on its own, or a chat with no greeting keep it closed). After the kit, an added piece is always Common, and Edit shows Rarity read-only on pieces you added. Weight (what one unit weighs in load) and, on armour, Soak (up to the slot's cap) are not the kit's: Edit sets them on any piece that is not a cast member's, any time. A name that a story or pack piece already has never copies its rarity: you get your own Common piece ("Your Ash-grey Longsword"); adding to a piece you made yourself still stacks. A saved character's gear is kept as written only while the kit is open; afterwards it comes in Common and the Problems list says so.
+
+## How much can I carry?
+
+Your load limit is 30 unless you change it ([Settings → RPG and fights](settings:rpg), Carry limit), and each mount or cart travelling with you adds to it. Only your own things count: what companions hold and what you left at a place do not. At or over the limit you are **Encumbered**: the narrator is told to take 2 off AGI and DEX checks until you put something down.
 
 ## How does a fight work?
 
@@ -48,7 +52,7 @@ There are three. Defence makes you harder to hurt. Speed adds your full skill ma
 
 ## Does my gear matter in a fight?
 
-Yes. The stat bonuses on what you wear count in fight rolls, so AGI 11 with +5 from boots rolls as 16, and the fight log shows the AGI used. Gear also wears: in a board fight a decisive hit taken wears your body armour (or your shield if you have no armour), and a decisive miss wears your weapon, one step each time. The narrator is told, so it can mention a chipped blade.
+Gear gives no stat points. What it does: armour's soak counts in fights, and gear wears: in a board fight a decisive hit taken wears your body armour (or your shield if you have no armour), and a decisive miss wears your weapon, one step each time. The narrator is told, so it can mention a chipped blade.
 
 ## Why did a person's mood change, or not change?
 
@@ -64,7 +68,7 @@ Create the lorebook in [Packs](settings:packs) makes a SillyTavern lorebook from
 
 ## Where did the Now tab go?
 
-It is gone. The suite opens on Party. What needs you (a fight, loot, points to spend, overdue items, someone asking to join) is a red count on the Journal tab, with the list at the top of the Journal, and on the newest reply's card. Each reply has its own card with its time, place, weather and what it changed; its tabs can be ordered or hidden in [Settings → Chat extras](settings:extras).
+It is gone. The suite opens on Party. What needs you (a fight, points to spend, overdue items, someone asking to join) is a red count on the Journal tab, with the list at the top of the Journal, and on the newest reply's card. Each reply has its own card with its time, place, weather and what it changed; its tabs can be ordered or hidden in [Settings → Chat extras](settings:extras).
 
 ## I clicked a choice and my words were still there
 

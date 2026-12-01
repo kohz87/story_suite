@@ -114,7 +114,7 @@ test('E2E: a 30-reply Ersveil playthrough keeps live, rebuild, reload, Re-read, 
     // standing text was 6 tokens under Story Suite's share before the Skills teaching (about 74 tokens), so it runs at 9,216.
     host.st.contextSize = 9216;
     t.after(() => host.close());
-    for (const id of ['story-block.rpg', 'story-block.gear', 'story-director.names', 'story-director.pulse']) host.features.set(id, true);
+    for (const id of ['story-block.rpg', 'story-director.names', 'story-director.pulse']) host.features.set(id, true);
     const seen = [], known = new Set(), meters = {}, track = {};
     // Every failed check is kept and the run goes on, so one run lists everything that is wrong; the test fails at the end if any.
     const failures = [];

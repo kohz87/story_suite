@@ -1,9 +1,6 @@
-// Features: the FEATURE_OFF code, the gear switch, Story Block's own feature ids and their legacy switches.
+// Features: the FEATURE_OFF code, Story Block's own feature ids and their legacy switches.
 
 export const FEATURE_OFF = 'FEATURE_OFF';
-
-// The gear switch (inventory.js FEATURE.gear): shown with the RPG settings, not in the Features list.
-export const GEAR_FEATURE = 'story-block.gear';
 
 // Story Block's own features (src/v2/domains/index.js declares them).
 export const CORE_FEATURE = Object.freeze({

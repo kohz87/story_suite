@@ -35,7 +35,7 @@ function placesByKey(vm) {
 }
 
 test('every row of the old settings pages has exactly one place', () => {
-  assert.equal(INVENTORY.length, 134, 'the dump holds the 134 rows the design counts');
+  assert.equal(INVENTORY.length, 132, 'the dump holds the 132 rows the design counts');
   const places = placesByKey(real);
   const wrong = INVENTORY.filter(r => !REMOVED.has(r.key) && places.get(r.key)?.length !== 1)
     .map(r => `${r.key} (${r.section}): ${places.get(r.key)?.join('+') ?? 'nowhere'}`);

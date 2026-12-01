@@ -10,9 +10,15 @@ import { heldForMessage as heldInteraction } from '../interaction/held.js';
 import { logSceneReread, sceneBeforeReread } from './reread-scene.js';
 
 export function createReread(s, deps) {
-    const { ctx, metadata = () => ctx?.chatMetadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, problem, trySave } = deps;
+    const { ctx, metadata = () => ctx?.chatMetadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, problem, openReceipts, trySave } = deps;
 
+    // (a Re-read that stored nothing leaves the reply's not-used receipts as they were)
     async function reread(index) {
+        const held = { settle: null };
+        try { return await readAgain(index, held); } finally { held.settle?.(false); }
+    }
+
+    async function readAgain(index, held) {
         const chat = ctx?.chat ?? [];
         const message = Number.isInteger(index) ? chat[index] : undefined;
         if (!message) return refusal('NOT_FOUND', `There is no message ${index} in this chat.`);
@@ -27,6 +33,7 @@ export function createReread(s, deps) {
         const stored = String(message.mes ?? '');
         const mes = stored;
         const heads = changeHeads();
+        held.settle = openReceipts(index);
         const block = extractBlock(mes, 'Changes', null, { heads });
         const parsed = block === null ? { lines: [], problems: [] } : readBlock(index, block, { own: true });
         const problems = [...parsed.problems, ...strayProblems(index, mes, heads, {}, parsed.lines.map(line => line.raw))];
@@ -63,6 +70,8 @@ export function createReread(s, deps) {
             let settled = false;
             for (let pass = 0; pass <= bound; pass += 1) {
                 receipts.length = 0;
+                // (an earlier pass's rows stay in the Problems list but are receipts no more, so each not-used line is listed once)
+                for (const row of problems.slice(problemsFrom)) delete row.kind;
                 problems.length = problemsFrom;
                 steps = [];
                 const seeds = storySeeds(readRecord(message));
@@ -114,6 +123,7 @@ export function createReread(s, deps) {
         } catch (error) {
             return refusal('CONFLICT', `${error?.message ?? error}`);
         }
+        held.settle(true);
         // The lines it left in the story are listed in the hidden comment (capture.js), and every comment's
         // display lines are marked as this read found their features (markOff).
         const hidden = withCaps(markOff(hideBlock(mes, 'Changes', { heads }), off, 0), 0, true);

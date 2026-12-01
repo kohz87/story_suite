@@ -72,7 +72,7 @@ test('the strip sits under the reply it was asked about, below its card, and goe
   const surfaces = createChatSurfaces({ messagesEl: messages, handlers: { onCardAction: action => { acted.push(action); return { ok: true }; } } });
   const replyCards = replyCardsOf(engine().handle.head());
   const card = { index: 2, rolls: [], changes: [], here: [], choices: [], closed: { date: '', time: '9:00 am', place: 'Mill', weather: null, faces: [], you: { name: 'Rav', portrait: null, rank: null }, purse: null, tags: [] } };
-  surfaces.refresh({ replies: [card], head: { index: 2, actions: { fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false } }, replyCards });
+  surfaces.refresh({ replies: [card], head: { index: 2, actions: { fight: false, points: null, overdue: null, joins: [], offers: 0, unrecorded: false } }, replyCards });
   const block = messages.querySelector('.mes[mesid="2"] .mes_block');
   assert.deepEqual([...block.children].map(el => el.className), ['rframe newest', 'sscards'], 'the reply\'s card first, then the modules\' cards');
   assert.equal(block.querySelector('.sscd-t').textContent, 'A probe card 7');

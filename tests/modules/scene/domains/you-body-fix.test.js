@@ -25,7 +25,7 @@ test('a 300-character body takes no room from the guaranteed Carried lines', { s
     const carried = async extra => {
         const host = await world(t);
         const items = Array.from({ length: 25 }, (_, n) => `+ item Trinket number ${n} of the long road`);
-        await host.send('Pack.', block('You pack.', [...items, '~ weather a cold drizzle blowing in off the sea', '+ present Ada, Bram, Cole', '~ you wearing: a patched grey coat and boots | condition: tired', ...extra]));
+        await host.send('Pack.', block('You pack.', [...items, '~ weather a cold drizzle blowing in off the sea', '+ present Ada, Bram, Cole', '~ you outfit: a patched grey coat and boots | condition: tired', ...extra]));
         await host.send('On.', 'Quiet.');
         return tailText(host).split('\n').filter(line => line.startsWith('Carried'));
     };

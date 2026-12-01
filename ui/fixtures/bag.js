@@ -76,12 +76,10 @@ function makeItem(row, rpg) {
     ...(rpg && kind === 'gear' ? { soakMax: { armor: 2, offhand: 2, head: 1 }[glyph] ?? 0 } : {}),
     ...(rpg && STORY.has(name) ? { kindEdit: true, ...(kind === 'gear' ? { slotEdit: true } : {}) } : {}),
     note: '', hand: rpg && name === 'Spare dagger', slot: kind === 'gear' && glyph === 'weapon' ? 'weapon' : kind === 'gear' && STORY.has(name) ? glyph : null,
-    ...(rpg && (kind !== 'gear' || CARRY[name]) ? { carry: CARRY[name] ?? 0, carryWhy: name === 'Bolt of blue wool' ? PACK_WHY : '', ...(CARRY[name] ? { bagLike: true, isBag: Boolean(wornBy) } : {}) } : {}),
+    ...(rpg && BAGS.has(name) ? { bagLike: true, isBag: Boolean(wornBy) } : {}),
   };
 }
-// What the bags add (the Edit form's Carries, offered on every item but a slotted piece); the wool is a pack's item, so its Carries is read-only with the engine's reason.
-const CARRY = { 'Leather satchel': 10, 'Quiver bag': 5 };
-const PACK_WHY = 'This item comes from a pack, which sets its own carry capacity.';
+const BAGS = new Set(['Leather satchel', 'Quiver bag']);
 
 function makeAsset(a, rpg) {
   const [id, name, glyph, kindLabel, riders, seats, where, withParty, condition, note, meta, tag] = a;
@@ -95,9 +93,9 @@ function makeLoad(items, limit) {
   const level = value >= limit ? 'over' : value >= Math.ceil(limit * 0.8) ? 'heavy' : 'light';
   const part = (label, v, text, dim = false) => ({ label, value: v, text, dim });
   const breakdown = [
-    part('Members', 112, 'Members 10 + 2×STR each = 112'), part('Bags', 10, 'Bags +10'),
-    part('Dappled mare', 40, 'Dappled mare +40'), part('Grey pony', 30, 'Grey pony +30'),
-    part('Covered cart', 0, 'Covered cart +0 (parked)', true),
+    part('You', limit - 70, `Carries ${limit - 70}`),
+    part('Dappled mare', 40, 'Dappled mare +40 (with the party)'), part('Grey pony', 30, 'Grey pony +30 (with the party)'),
+    part('Covered cart', 0, 'Covered cart +60 · Parked at the Bluewatch stables, not with you', true),
   ];
   return { value, limit, level, breakdown };
 }

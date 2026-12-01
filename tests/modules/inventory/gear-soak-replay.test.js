@@ -2,11 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
+import { weightsOf } from './helpers/weights.js';
 import { fresh, reply, equip, FIGHT, ON } from './gear-inventory.helpers.js';
 import { reload, clone } from '../../core/helpers/timeline.js';
 
-const SETTINGS = { settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } };
-const record = host => JSON.stringify([host.sdk.query('gear.view', {}).soak, host.sdk.query('inventory.gear', { owner: 'party' }).soak, host.sdk.query('gear.carry', {}).weights, host.sdk.query('gear.carry', {}).load, host.sdk.query('gear.view', {}).bag.map(entry => [entry.name, entry.soak])]);
+const SETTINGS = { settings: { features: { 'story-block.rpg': true } } };
+const record = host => JSON.stringify([host.sdk.query('gear.view', {}).soak, host.sdk.query('inventory.gear', { owner: 'party' }).soak, host.sdk.query('items.carry', {}).weights, host.sdk.query('items.carry', {}).load, host.sdk.query('gear.view', {}).bag.map(entry => [entry.name, entry.soak])]);
 const soakTotal = host => host.sdk.query('inventory.gear', { owner: 'party' }).soak.total;
 const indexOf = (host, text) => host.ctx.chat.findIndex(message => message.mes.includes(text));
 
@@ -36,8 +37,8 @@ async function same(t, host, label) {
 test('the torn plate gives none while the cap does; load is the sum of the weights', async t => {
     const { host } = await story(t);
     assert.equal(soakTotal(host), 1);
-    const carry = host.sdk.query('gear.carry', {});
-    assert.equal(carry.load, Object.values(carry.weights).reduce((sum, n) => sum + n, 0), 'load is the sum of the weights');
+    const weights = weightsOf(host.sdk.query('gear.view', {}), host.head().domains.inventory.stacks);
+    assert.equal(host.sdk.query('items.carry', {}).load, Object.values(weights).reduce((sum, n) => sum + n, 0), 'load is the sum of the weights');
 });
 
 test('swipe, swipe back, middle delete and rewind keep the soak record equal to a rebuild and a reload', async t => {
@@ -78,14 +79,4 @@ test('Re-read, plain, edited up, grown and shrunk, of a reply whose pieces are i
         await same(t, host, label);
     }
     assert.deepEqual(JSON.parse(record(host))[4].map(([name, soak]) => [name, soak]).filter(([name]) => name === 'Steel Helm'), [['Steel Helm', 0]]);
-});
-
-test('with Gear off the soak answers are as before: no soak in gear queries', async t => {
-    t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [FIGHT], settings: {} });
-    t.after(() => host.close());
-    await host.send('Loot.', reply('Gear one.', ['+ item Iron Plate | slot: body | soak: 2']));
-    assert.equal(Object.values(host.head().domains.inventory.defs).some(item => item.soak !== undefined), false);
-    assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }) ?? null, null);
-    assert.equal(ON.extra.feature('story-block.gear'), true);
 });

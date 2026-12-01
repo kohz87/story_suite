@@ -40,7 +40,7 @@ test('with Inner chatter and the Text RPG plug-in on, every row has exactly one 
   onePlaceEach(vm, places);
   assert.deepEqual(['extras.sendBack', 'extras.chatterLines'].map(key => places.get(key)), [['extras'], ['extras']]);
   const own = vm.sections.find(s => s.id === 'plugin-text-rpg').rows;
-  assert.ok(own.length >= 8);
+  assert.ok(own.length >= 7);
   assert.deepEqual([...new Set(own.flatMap(row => places.get(row.key)))], ['plugin-text-rpg']);
 });
 

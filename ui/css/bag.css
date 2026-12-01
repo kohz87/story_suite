@@ -29,12 +29,6 @@
 :is(.bag-tab,.bag-sheet) .load.over .lbar b{background:var(--su-bad)}
 :is(.bag-tab,.bag-sheet) .hvy,:is(.bag-tab,.bag-sheet) .ovr{font:700 12.5px/1.35 var(--su-font);color:var(--su-warn-t);margin-bottom:8px}
 :is(.bag-tab,.bag-sheet) .ovr{background:rgba(242,180,90,.1);border:1px solid rgba(242,180,90,.35);border-radius:12px;padding:7px 10px}
-:is(.bag-tab,.bag-sheet) .mloads{margin-bottom:8px}
-:is(.bag-tab,.bag-sheet) .mload{display:flex;gap:4px 10px;justify-content:space-between;align-items:baseline;font:700 12.5px var(--su-font);color:var(--su-muted);padding:2px 0}
-:is(.bag-tab,.bag-sheet) .mload b{color:var(--su-text);white-space:nowrap}
-:is(.bag-tab,.bag-sheet) .mload.heavy,:is(.bag-tab,.bag-sheet) .mload.heavy b{color:var(--su-warn-t)}
-:is(.bag-tab,.bag-sheet) .mload.over,:is(.bag-tab,.bag-sheet) .mload.over b{color:var(--su-bad)}
-[data-scheme="light"] :is(.bag-tab,.bag-sheet) .mload.over,[data-scheme="light"] :is(.bag-tab,.bag-sheet) .mload.over b{color:#b3261e}
 :is(.bag-tab,.bag-sheet) .srcs{display:flex;flex-wrap:wrap;gap:6px}
 :is(.bag-tab,.bag-sheet) .src.dim{opacity:.75}
 :is(.bag-tab,.bag-sheet) .rates{display:flex;flex-direction:column}
@@ -125,7 +119,7 @@
 .bag-sheet .bhact{display:flex;gap:6px;align-items:center}
 .bag-sheet .bhact .btn2{min-height:44px}
 .bag-sheet .bhact .xgap{width:44px;height:44px;flex:none}
-.bag-sheet .iedit{display:flex;flex-direction:column;gap:12px}
+.bag-sheet .iedit{display:flex;flex-direction:column;gap:10px}
 .bag-sheet .iedit .fine{margin:0;font-size:12.5px;color:var(--su-muted)}
 .bag-sheet .iedit .fine.err{color:var(--su-bad-t)}
 .bag-sheet .iedit .fine[hidden]{display:none}
@@ -140,3 +134,8 @@
 .bag-sheet .pile b{min-width:36px;font-weight:800}
 .bag-sheet .pile span{flex:1;min-width:0;overflow-wrap:anywhere}
 .bag-sheet .pile i{font-style:normal;color:var(--su-muted)}
+/* + Add's gear fields (Kind = Equipment): Slot and Rarity. */
+.gadd{display:flex;flex-direction:column;gap:12px}
+.gadd[hidden]{display:none}
+.gadd .gadd-fixed{font:600 14px var(--su-font);letter-spacing:0;text-transform:none;color:var(--su-text);padding:10px 12px;min-height:44px;box-sizing:border-box;border:1px dashed var(--su-line2);border-radius:12px}
+.gadd .fine{margin:0;font-size:12.5px;color:var(--su-muted)}

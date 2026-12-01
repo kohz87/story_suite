@@ -5,7 +5,6 @@ import { FORM_KINDS, NAME_MAX, NOTE_MAX, SHOWN } from './shared-limits.js';
 import { short } from './shared-short.js';
 import { kindOptions, rarityOptions, slotOptions } from './shared-options.js';
 import { wearerOptions } from './shared-wearer.js';
-import { bonusFields, statsOf } from './bonus.js';
 
 const F = STRINGS.inventory.gear.form;
 const G = STRINGS.inventory.gear;
@@ -21,7 +20,6 @@ export function addFields({ kit = false, owners = [] } = {}) {
         { key: 'note', label: F.note, type: 'text', value: '', maxLength: NOTE_MAX, group: F.groupItem },
         { key: 'slot', label: F.slot, type: 'choice', options: slotOptions(), value: '', group: F.groupGear, row: 'sr', showWhen: SHOWN },
         { key: 'rarity', label: F.rarity, tone: true, type: 'choice', options: rarityOptions(), value: 'common', group: F.groupGear, row: 'sr', showWhen: SHOWN, ...(kit ? {} : { disabled: true, title: F.laterTitle }) },
-        ...(kit ? bonusFields({}, false) : []),
         { key: 'equip', label: F.equipOn, type: 'choice', options: wearerOptions(owners), value: '', group: F.groupGear, showWhen: SHOWN },
         ...(kit ? [] : [{ key: 'later', type: 'note', text: F.laterHint, group: F.groupGear, showWhen: SHOWN }, { key: 'copy', type: 'note', text: F.copyHint, group: F.groupGear, showWhen: SHOWN }]),
     ];
@@ -39,12 +37,7 @@ export function addPlan({ kit = false } = {}) {
         if (note) payload.note = note;
         if (all.kind === 'equipment') {
             if (all.slot) payload.slot = all.slot;
-            if (kit) {
-                const read = statsOf(all);
-                if (read.error) return { error: read.error };
-                if (all.rarity && all.rarity !== 'common') payload.rarity = all.rarity;
-                if (Object.keys(read.stats).length) payload.stats = read.stats;
-            }
+            if (kit && all.rarity && all.rarity !== 'common') payload.rarity = all.rarity;
             if (all.equip) payload.equip = all.equip;
         }
         return { steps: [{ command: 'inventory.add', payload, keys: Object.keys(all) }] };

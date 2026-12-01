@@ -66,7 +66,8 @@ test('Story Block\'s own screens keep their checkboxes and search box after DOMP
     for (const screen of [inventoryScreen, changesCardScreen]) {
         const plain = controls(screen.template, null).list.map(typeOf);
         const purified = controls(screen.template).list.map(typeOf);
-        assert.ok(plain.some(type => type === 'checkbox'), screen.id);
+        // (the Changes card has no checkbox of its own; the Inventory screen keeps its "Equipped only")
+        if (screen === inventoryScreen) assert.ok(plain.some(type => type === 'checkbox'), screen.id);
         assert.deepEqual(purified, plain, screen.id);
     }
 });

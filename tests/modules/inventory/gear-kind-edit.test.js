@@ -7,7 +7,7 @@ import { reload, clone } from '../../core/helpers/timeline.js';
 import { STRINGS, fill } from '../../../core/strings.js';
 
 const E = STRINGS.editMessages;
-const SETTINGS = { settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } };
+const SETTINGS = { settings: { features: { 'story-block.rpg': true } } };
 const COAT = "Dead Man's Coat";
 const SWORD = 'Captain Sword';
 const inv = host => host.head().domains.inventory;
@@ -18,7 +18,7 @@ const row = (host, name) => host.sdk.query('gear.view', {}).rows[stackOf(host, n
 const edit = (host, name, payload) => host.sdk.command('inventory.edit', { stack: stackOf(host, name), ...payload });
 const record = host => {
     const view = host.sdk.query('gear.view', {});
-    return JSON.stringify([inv(host), view.rows, view.slots, host.sdk.query('gear.carry', {}).load]);
+    return JSON.stringify([inv(host), view.rows, view.slots, host.sdk.query('items.carry', {}).load]);
 };
 
 async function story(t, lines = [`+ item ${COAT} | rarity: rare`, `+ item ${SWORD} | rarity: rare | STR: 3 | equipped: weapon`]) {
@@ -37,15 +37,15 @@ async function same(t, host, label, problems = []) {
     assert.deepEqual(host.store.problems().map(problem => problem.code), problems, label);
 }
 
-test('story goods made equipment: Common with no bonus, in the chosen slot, wearable, soak held to its cap', async t => {
+test('story goods made equipment: Common, in the chosen slot, wearable, soak held to its cap', async t => {
     const host = await story(t);
     assert.equal(defOf(host, COAT).kind, 'goods');
     assert.equal(row(host, COAT).kindEdit, true);
     const out = await edit(host, COAT, { kind: 'equipment', slot: 'body' });
     assert.equal(out.ok, true, out.message);
     const def = defOf(host, COAT);
-    assert.deepEqual([def.kind, def.rarity, def.slot, def.stats, def.stack, def.soak], ['equipment', 'common', 'body', {}, false, undefined]);
-    assert.deepEqual([row(host, COAT).bonus, row(host, COAT).repoint, row(host, COAT).kindEdit], ['', undefined, true]);
+    assert.deepEqual([def.kind, def.rarity, def.slot, def.stack, def.soak], ['equipment', 'common', 'body', false, undefined]);
+    assert.equal(row(host, COAT).kindEdit, true);
     const worn = await host.sdk.command('item.equip', { stack: stackOf(host, COAT), owner: 'party' });
     assert.equal(worn.ok, true, worn.message);
     assert.equal(piecesOf(host, COAT)[0].equipped, 'body');
@@ -66,18 +66,18 @@ test('with no slot sent the name\'s own is taken; a name that says none asks for
     await same(t, host, 'refused');
 });
 
-test('story equipment made goods gives up its slot and is taken off; made equipment again it is Common with no bonus', async t => {
+test('story equipment made goods gives up its slot and is taken off; made equipment again it is Common', async t => {
     const host = await story(t);
     assert.equal(piecesOf(host, SWORD)[0].equipped, 'weapon');
     const out = await edit(host, SWORD, { kind: 'goods' });
     assert.equal(out.ok, true, out.message);
     let def = defOf(host, SWORD);
-    assert.deepEqual([def.kind, def.slot, def.stats, def.stack, def.soak, def.rarity], ['goods', null, {}, true, undefined, 'rare']);
+    assert.deepEqual([def.kind, def.slot, def.stack, def.soak, def.rarity], ['goods', null, true, undefined, 'rare']);
     assert.equal(piecesOf(host, SWORD)[0].equipped, null);
     await same(t, host, 'made goods');
     assert.equal((await edit(host, SWORD, { kind: 'equipment' })).ok, true, 'the name says weapon');
     def = defOf(host, SWORD);
-    assert.deepEqual([def.slot, def.rarity, row(host, SWORD).bonus], ['weapon', 'common', '']);
+    assert.deepEqual([def.slot, def.rarity], ['weapon', 'common']);
     await same(t, host, 'and back');
 });
 
@@ -101,10 +101,10 @@ test('a counted stack becomes one piece each, keeping the story mark, note, orig
     await same(t, host, 'split');
 });
 
-test('rarity, bonus, a new count and other kinds are still refused, and nothing changes', async t => {
+test('rarity, a new count and other kinds are still refused, and nothing changes', async t => {
     const host = await story(t, [`+ item ${COAT}`, '+ item Trail Bread | kind: food']);
     const before = record(host);
-    for (const payload of [{ kind: 'equipment', slot: 'body', rarity: 'common' }, { kind: 'equipment', slot: 'body', stats: { VIT: 1 } }, { kind: 'quest' }, { kind: 'material' }]) {
+    for (const payload of [{ kind: 'equipment', slot: 'body', rarity: 'common' }, { kind: 'quest' }, { kind: 'material' }]) {
         assert.equal((await edit(host, COAT, payload)).message, E.kitStory, JSON.stringify(payload));
     }
     assert.equal((await edit(host, COAT, { kind: 'equipment', slot: 'body', qty: 2, group: true })).message, E.kindCount);

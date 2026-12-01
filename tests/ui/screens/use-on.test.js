@@ -44,7 +44,7 @@ test('inventory: a consumable row has Use on… with the members it would help; 
         command: async () => ({ ok: true, receipt: { summary: 'done' } }),
     });
     assert.deepEqual(view.warnings, []);
-    const rows = el.querySelectorAll('.item').filter(item => item.querySelector('.name').textContent === 'Minor Healing Draught');
+    const rows = el.querySelectorAll('li.item').filter(item => item.querySelector('.name')).filter(item => item.querySelector('.name').textContent === 'Minor Healing Draught');
     assert.equal(rows.length, 2);
     // Use on… is an action in the row; its members are a fold row under the actions, open once Use on… is chosen.
     const folded = stack => (foldOf(el, stack)?.querySelectorAll('button:not(.fold-cancel)') ?? []).map(button => text(button));
@@ -53,7 +53,7 @@ test('inventory: a consumable row has Use on… with the members it would help; 
     openFold(el, 'it_potb0001', 'use');
     assert.deepEqual(['it_pota0001', 'it_potb0001'].map(folded), [['Mira'], ['Ren', 'Mira']]);
     assert.equal(text(rows[0].querySelector('.act')), 'Use on…');
-    const rope = el.querySelectorAll('.item').find(item => item.querySelector('.name').textContent === 'Rope');
+    const rope = el.querySelectorAll('li.item').filter(item => item.querySelector('.name')).find(item => item.querySelector('.name').textContent === 'Rope');
     assert.equal(rope.querySelector('button[value="use"]'), null, 'not a consumable');
     foldOf(el, 'it_potb0001').querySelectorAll('button')[1].click();
     await settle();

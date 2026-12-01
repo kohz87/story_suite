@@ -6,7 +6,6 @@ const STACK = /^\/domains\/inventory\/stacks\/([^/]+)/;
 const WALLETS = /^\/domains\/inventory\/wallets(\/|$)/;
 const PLACE = /^\/domains\/scene\/place(\/|$)|^\/domains\/scene$/;
 const PRESENT = /^\/domains\/scene\/present(\/|$)|^\/domains\/scene$/;
-const LOOT = /^\/domains\/inventory\/loot(?:\/([^/]+))?$/;
 
 const inventoryOf = state => (isRecord(state?.domains?.inventory) ? state.domains.inventory : {});
 const sceneOf = state => (isRecord(state?.domains?.scene) ? state.domains.scene : {});
@@ -48,7 +47,7 @@ function defName(def, ...states) {
  */
 export function changesDigest({ state = null, before = null, changes = [] } = {}) {
     const paths = (Array.isArray(changes) ? changes : [...(changes ?? [])]).filter(path => typeof path === 'string');
-    const digest = { gained: [], lost: [], held: [], coin: null, coinNow: null, place: null, arrived: [], left: [], presentNow: null, other: false, loot: 0 };
+    const digest = { gained: [], lost: [], held: [], coin: null, coinNow: null, place: null, arrived: [], left: [], presentNow: null, other: false };
     const touched = test => paths.some(path => test.test(path));
     const known = isRecord(before);
 
@@ -74,16 +73,6 @@ export function changesDigest({ state = null, before = null, changes = [] } = {}
             if (touched(WALLETS)) digest.coinNow = coinOf(state);
         }
     }
-    // Loot laid out by this reply (`? loot`): how many things its offer holds.
-    const offers = isRecord(inventoryOf(state).loot) ? inventoryOf(state).loot : {};
-    const laid = new Set();
-    for (const path of paths) {
-        const m = LOOT.exec(path);
-        if (!m) continue;
-        if (m[1]) laid.add(m[1].replace(/~1/g, '/').replace(/~0/g, '~'));
-        else Object.keys(offers).forEach(key => laid.add(key));
-    }
-    for (const key of laid) if (isRecord(offers[key]?.items)) digest.loot += Object.keys(offers[key].items).length;
     if (touched(PLACE)) {
         const name = placeName(state);
         if (!known || name !== placeName(before)) digest.place = name;

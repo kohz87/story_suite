@@ -2,8 +2,8 @@
 
 import { isPlainObject, clone } from '../../scene/domains/common.js';
 import { aliasKey } from '../../scene/names.js';
-import { gearDefine, packBonus, packWeight, soakCap, itemCarryOf } from '../gear.js';
-import { gearOn, RARITIES, STORY_KIND, packCarry } from '../state.js';
+import { gearDefine, packWeight, soakCap } from '../gear.js';
+import { RARITIES, STORY_KIND, packCarry } from '../state.js';
 import { legendaryEarned } from '../validate.js';
 import { economyOf } from './economy.js';
 
@@ -36,21 +36,21 @@ function hookScale(env) {
 
 function buildDef(def, env, about, keep = {}) {
     const id = def.id;
-    // While gear is on, the kind word of a story line (`+ item Healing Draught | kind: consumable`): a new plain item takes the inventory kind it names (consumable, material, quest);
+    // The kind word of a story line (`+ item Healing Draught | kind: consumable`): a new plain item takes the inventory kind it names (consumable, material, quest);
     // a gear word (weapon, cloak, ...) is not one and is read by the gear step below.
     const kindWords = String(about.words?.kind ?? '').normalize('NFKC').toLowerCase().trim().split(/[^a-z]+/);
     const saidKind = STORY_KIND[kindWords.find(word => Object.hasOwn(STORY_KIND, word))];
     // `kind: supply` counts with gear on or off, for a line under the `supplyKind` rule mark.
     if (about.supplyKind === true && def.kind === 'goods' && kindWords.some(word => word === 'supply' || word === 'supplies')) def.kind = 'supply';
-    if (about.gear === true && saidKind && def.kind === 'goods') def.kind = saidKind;   // (only with gear on: gear off builds the def exactly as 2.17.0 did)
-    // Gear (`story-block.gear`): the slot and rarity the line's words and the name give, before the modules' hooks.
-    if (about.gear === true) {
+    if (about.story === true && saidKind && def.kind === 'goods') def.kind = saidKind;
+    // Gear: the slot and rarity the line's words and the name give, before the modules' hooks.
+    if (about.story === true) {
         gearDefine(def, about.words ?? {}, {
-            allowLegendary: about.legendary === true, ceiling: about.ceiling ?? null,
-            onHeld: (wanted, given) => env.problem?.({ module: 'story-block', code: 'HELD', message: `${def.name} was written ${wanted}; the story's items reach ${given} here${about.legendary === true ? '' : ' (legendary needs a quest completed or a hard fight won in the same reply)'}.` }),
+            allowLegendary: about.legendary, ceiling: about.ceiling,
+            onHeld: (wanted, given) => env.problem?.({ module: 'story-block', code: 'HELD', message: `${def.name} was written ${wanted}; the story's items reach ${given} here${about.legendary?.() === true ? '' : ' (legendary needs a quest completed or a hard fight won in the same reply)'}.` }),
         });
-        // A supply is never worn: a slot noun in its name gives it no slot, bonus or soak.
-        if (def.kind === 'supply') { def.slot = null; def.stats = {}; delete def.soak; }
+        // A supply is never worn: a slot noun in its name gives it no slot or soak.
+        if (def.kind === 'supply') { def.slot = null; delete def.soak; }
     }
     const hooks = env.hookEntries?.('item.define') ?? env.hooks('item.define').map(fn => ({ moduleId: null, fn }));
     for (const { moduleId, fn } of hooks) {
@@ -69,10 +69,6 @@ function buildDef(def, env, about, keep = {}) {
     const carry = packCarry(id, def.carry);
     if (carry === null) delete def.carry;
     else def.carry = carry;
-    // A gear bonus only a pack's def keeps, as for carry: the story never sets one.
-    const bonus = packBonus(id, def.bonus);
-    if (bonus === null) delete def.bonus;
-    else def.bonus = bonus;
     // A load weight only a pack's def keeps (whatever a hook or a line wrote); the reader's Edit sets it afterwards.
     const weight = packWeight(id, def.weight);
     if (weight === null) delete def.weight;
@@ -81,8 +77,6 @@ function buildDef(def, env, about, keep = {}) {
     const soak = Number.isSafeInteger(def.soak) ? Math.min(def.soak, soakCap(def.slot)) : 0;
     if (soak > 0) def.soak = soak;
     else delete def.soak;
-    // With gear on, a cart, barrow, sledge, carriage, coach, barge or wagon the story names adds the capacity of its kind (gear.js KIND_CARRY) while it is owned.
-    if (about.gear === true && itemCarryOf(def.name)) def.carry = itemCarryOf(def.name);
     if (def.kind === 'equipment') def.stack = false;   // MODULES.md F6
     return def;
 }
@@ -96,7 +90,7 @@ function addDef(inv, def, env, about, keep = {}) {
 
 // Store a new definition, with generic item hooks when appropriate.
 export function registerNew(ctx, inv, def, env, about, { keep = {}, hooks = true } = {}) {
-    return hooks ? addDef(inv, def, env, gearOn(ctx) ? { ...about, gear: true, legendary: legendaryEarned(ctx), ceiling: placeCeiling(ctx) } : about, keep) : storeDef(inv, def);
+    return hooks ? addDef(inv, def, env, { ...about, story: true, legendary: () => legendaryEarned(ctx), ceiling: () => placeCeiling(ctx) }, keep) : storeDef(inv, def);
 }
 
 // A def stored as it is (its hooks, if any, have run).

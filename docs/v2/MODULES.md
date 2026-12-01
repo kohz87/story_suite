@@ -90,7 +90,7 @@ comes back if the host goes away. NSD's own storage, capture and prompt keys are
   entry tagged `[storysuite:pack]`, installed list in `extension_settings.storySuite.packs`; pack item defs
   resolve before story defs (`pack.<id>/<slug>`); a pack's `start` merges into the initial state; queries
   `packs.list`, `packs.content({ kind })`.
-* **party roster** (2.18.1, `lean-rpg/roster.js`): with the RPG and Gear in fights on, Story Block answers `party.actors` (`[{ id, name, pc? }]`, one per Character
+* **party roster** (2.18.1, `lean-rpg/roster.js`): with the RPG on, Story Block answers `party.actors` (`[{ id, name, pc? }]`, one per Character
   block) and `party.pc` as **`{ id }` only** (no `level`, `name` or pools: `query('party.pc').level` is undefined unless a party module answers it). Both are registry fallbacks (`fallback: true` on
   the query): a module that owns the name is asked first, and the fallback answers when that module is held back, its feature is off, or it answers null or an empty list.
   **`party.levels`** (same file, read only, owned by Story Block, with the RPG's feature): `[{ id, name, level, left }]` for every Character block, a companion who left too (`left: true`; `party.actors` leaves them out), sorted by block id, with the same `id` as `party.actors`. `level` is the sheet's whole number (1–99), `null` when the block states none; `null` when the RPG is off, `[]` when there is no Character (a consumer treats `null` as "no answer"). Every Character the Party card shows is listed (a blank Name uses the block's name; `level` is clamped 1–99 as the card clamps it). It does not need Gear in fights. Asked at the state it is given, so a reply's own state gives that reply's levels.
@@ -348,7 +348,7 @@ These settle questions agents raised; the host changes they need are made at int
 
 (F108 came with live test #4's terms2 work. F109–F114 are not used: the next decision is F115.)
 
-106. **Carry capacity.** A pack item may add capacity; a module can answer `items.carry` for capacity checks and the Inventory display.
+106. **Carry capacity.** Story Block answers `items.carry` (the reader's own load against the load limit and the mounts and carts with them) as a fallback; a module can answer it instead.
 
 107. **Markets.** Packs can provide market data through the generic `packs.markets` query.
 
@@ -360,14 +360,14 @@ These settle questions agents raised; the host changes they need are made at int
     `display: 'base'`) when there are any. The wallet holds the smallest unit (the coin worth 1). The static
     part gets one line naming the coins and their worth and saying a coin line names the coins as the story says them
     (`+ coin 4 silver 5 copper`) or the smallest unit (`+ coin 35`), which code adds up; it changes only when the coins do. Capture reads
-    `+ coin`, `+ item <coin> | qty`, and loot money with a known coin name and converts it before the reply's
+    `+ coin` and `+ item <coin> | qty` with a known coin name and converts it before the reply's
     budget and caps (rule 1); with coins, an unknown coin word, or two numbers not each named by a known coin, is
-    refused (as strict as SB #118); `+ coin 3 silver 6 copper` (also with "," or "and") adds up to 36 (SB 2.16.5). Money words read the same on every path (beta-candidate break): an item or loot named as
-    money (`+ item Silver Coins | qty: 3`, `+ item 3 silver coins`, `+ item Silvers`, `? loot 2 gold pieces`)
+    refused (as strict as SB #118); `+ coin 3 silver 6 copper` (also with "," or "and") adds up to 36 (SB 2.16.5). Money words read the same on every path (beta-candidate break): an item named as
+    money (`+ item Silver Coins | qty: 3`, `+ item 3 silver coins`, `+ item Silvers`)
     goes to the wallet in the smallest unit, as `+ coin 3 silver coins` does. The bare money words are money
     too (final break FB-3), with coins or without: **coin**, **coins**, the currency's own name and its
     plural, each with `qty` or a number in front (`+ item Coins | qty: 5`, `+ item Coin`, `+ item 5 coins`,
-    `+ item Gold Coins | qty: 4`, `- item Coins | qty: 2`, `? loot 3 coins`); "coin" or "coins" alone is the
+    `+ item Gold Coins | qty: 4`, `- item Coins | qty: 2`); "coin" or "coins" alone is the
     smallest unit, as `+ coin 5` is (`+ coin 5 coins` too), and a name with another word (`+ item Coin
     Purse`) is an item; and with coins the currency's
     own name is not a coin unless no coin is worth 1 (`+ coin 2 gold` with copper and silver is refused, "not

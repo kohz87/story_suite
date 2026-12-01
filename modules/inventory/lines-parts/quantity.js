@@ -5,13 +5,13 @@ import { MAX_UNSTACKED } from '../state.js';
 import { itemText } from '../validate.js';
 
 // `qty` of a def a story line gives: all of it, except a thing that does not stack, which is held to what one
-// line can give (each piece is a stack of its own, grantInto), so a loot offer is always one its Take can
-// give: { qty, problem }. `more`: a raised count (`~ item … | qty:`); `verb`: how the Problems list says it.
-export function storyItems(def, qty, more = false, verb = 'given') {
+// line can give (each piece is a stack of its own, grantInto): { qty, problem }. `more`: a raised count
+// (`~ item … | qty:`).
+export function storyItems(def, qty, more = false) {
     const given = def.stack ? qty : Math.min(qty, MAX_UNSTACKED);
     return {
         qty: given,
-        problem: given < qty ? `${itemText(def.name, qty)}${more ? ' more' : ''} was written, but ${def.name} does not stack and at most ${MAX_UNSTACKED} can be given at once; ${given} were ${verb}.` : null,
+        problem: given < qty ? `${itemText(def.name, qty)}${more ? ' more' : ''} was written, but ${def.name} does not stack and at most ${MAX_UNSTACKED} can be given at once; ${given} were given.` : null,
     };
 }
 

@@ -114,10 +114,6 @@ test('capture: + coin 3 silver pays 30, + item Silver | qty: 3 too, loot in coin
     assert.equal(coin(host), 285, 'two bare numbers are refused, not guessed');
     await host.send('Pay.', 'You pay.\n<Changes>\n- coin 1 silver | to: the inn\n</Changes>');
     assert.equal(coin(host), 275);
-    await host.send('Loot.', 'A chest.\n<Changes>\n? loot 4 silver, Rope — in the chest\n</Changes>');
-    const purse = host.sdk.query('inventory.loot')?.[0]?.items?.find(item => item.coin !== undefined);
-    assert.equal(purse?.coin, 40, JSON.stringify(host.sdk.query('inventory.loot')));
-    assert.equal(purse.name, '4 silver');
 });
 
 test('the static prompt names the coins in one line, byte-identical reply to reply; none without coins', async t => {

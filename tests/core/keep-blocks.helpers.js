@@ -53,5 +53,6 @@ export async function runScript(keep) {
 
 // What the fixture keeps of a run: each step's prompt and texts in full, its records and state as one hash.
 export const compact = steps => steps.map(({ name, prompt, text, records, state }) => ({
-    name, prompt, text, stateHash: createHash('sha256').update(JSON.stringify({ records, state })).digest('hex'),
+    name, prompt, text, // (a record's own `mv` and `reply: true`, written since gear is always on, are left out)
+    stateHash: createHash('sha256').update(JSON.stringify({ records, state }, (key, item) => (key === 'mv' || (key === 'reply' && item === true) ? undefined : item))).digest('hex'),
 }));

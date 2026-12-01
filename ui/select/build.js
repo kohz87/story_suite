@@ -5,7 +5,6 @@ import { selectNow } from './now.js';
 import { selectReplyMenu } from './chat.js';
 import { screenOf, selectParty } from './party.js';
 import { selectBag } from './bag.js';
-import { selectLoot } from './loot.js';
 import { selectPeople } from './people.js';
 import { selectWorld } from './world.js';
 import { withTravel } from './world-travel.js';
@@ -106,11 +105,9 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
       const s = scene((name, a) => read(name, name !== 'reply.changes' ? a : { ...(at === null ? a : { asOf: at, index: at }), ...sinceArgs(read, of) }));
       const replyMenu = selectReplyMenu(s.answers, { ...s.opts, repaired: repairedAt(chat, at), recorded: recordedAt(chat, at) });
       if (at !== null) return { replies: [], head: null, replyMenu };
-      // the loot the newest reply laid out (its own, taken or not), for its action line
-      const loot = selectLoot(read('inventory.loot', { reply: true }));
       // (the newest story message: the reader's and system messages after it have no card)
       const index = replyIndexes(chat).at(-1) ?? -1;
-      const head = index >= 0 ? { index, actions: selectReplyActions(s.answers, { fightOpen: s.opts.fightOpen, loot, offers: s.opts.offers, unrecorded: unrecordedAt(chat, null) }) } : null;
+      const head = index >= 0 ? { index, actions: selectReplyActions(s.answers, { fightOpen: s.opts.fightOpen, offers: s.opts.offers, unrecorded: unrecordedAt(chat, null) }) } : null;
       // (the modules' cards are the head reply's, left out when no card answers)
       const replyCards = replyCardsOf(cards?.head?.());
       return { replies: selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
@@ -128,13 +125,11 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, hold 
       const pc = read('party.pc', {});
       // gear.view is the party's with no main character too: only its carriers (which mount is with the party) are taken then.
       const view = read('gear.view', pc?.id ? { id: pc.id } : {});
-      const loot = selectLoot(read('inventory.loot', {}));
       const bag = selectBag({
         rpg: Array.isArray(actors) && actors.length > 0, items: read('inventory.items', {}), counts: read('inventory.counts', {}), gear: pc?.id ? view : null, carriers: view?.carriers,
-        wallet: read('inventory.wallet', {}), currency: read('inventory.currency', {}), mounts: read('mounts.list', {}), pace: read('mounts.pace', {}), changes: read('reply.changes', {}), encumbrance: read('inventory.encumbrance', {}), pcId: pc?.id ?? null, labels: read('gear.statLabels', {}),
+        wallet: read('inventory.wallet', {}), currency: read('inventory.currency', {}), mounts: read('mounts.list', {}), pace: read('mounts.pace', {}), changes: read('reply.changes', {}), encumbrance: read('inventory.encumbrance', {}), people: read('people.list', {}), pcId: pc?.id ?? null,
       });
-      // every reply's loot not taken yet (the Bag's To pick up)
-      return bag && loot.length ? { ...bag, loot } : bag;
+      return bag;
     },
     people: read => selectPeople(peopleParts(read)),
     dossier: read => dossierMap(read),

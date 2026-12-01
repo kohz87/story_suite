@@ -12,7 +12,7 @@
 import { carriers } from './oracle.js';
 
 const ID = /^[a-z]{2}_[0-9a-z]{8,12}$/;
-// An ID inside a longer string or key (a claim `loot:sw_…`).
+// An ID inside a longer string or key (a claim key).
 const IDS = /\b[a-z]{2}_[0-9a-z]{8,12}\b/g;
 const noIds = text => text.replace(IDS, '#id');
 const REV_KEY = /^\d+(?:\.\d+)?$/;
@@ -23,9 +23,7 @@ const byRev = (a, b) => { const [x, y] = [revOrder(a), revOrder(b)]; return x[0]
 export function canon(value) {
     if (Array.isArray(value)) return value.map(canon);
     if (value === null || typeof value !== 'object') return typeof value === 'string' ? noIds(value) : value;
-    // (a loot offer's `n` is the rev its reply was stored at, loot-parts/capture.js: a rev like the others)
-    const isLoot = typeof value.sid === 'string' && typeof value.claim === 'string' && 'n' in value;
-    const keys = Object.keys(value).filter(key => key !== 'rev' && !(isLoot && key === 'n'));
+    const keys = Object.keys(value).filter(key => key !== 'rev');
     if (keys.length && keys.every(key => REV_KEY.test(key))) return { '#byRev': keys.sort(byRev).map(key => canon(value[key])) };
     if (keys.length && keys.every(key => ID.test(key))) return { '#byId': keys.map(key => canon(value[key])).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)) };
     // (two keys that differ only by an ID would collapse into one entry and lose a value: such a map is a sorted list of its values)

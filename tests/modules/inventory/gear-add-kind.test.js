@@ -15,7 +15,7 @@ const READER = 'ac_astra001';
 
 async function world(t, { packs = false } = {}) {
     t.mock.method(console, 'warn', () => {});
-    const settings = { features: { 'story-block.gear': true, 'story-block.rpg': true } };
+    const settings = { features: { 'story-block.rpg': true } };
     if (packs) {
         const raw = pack({ content: { items: [{ name: 'Pack Rope', kind: 'goods' }] } });
         const built = validatePack(raw);
@@ -35,16 +35,6 @@ const formAdd = (host, fields) => {
 const rowOf = (host, name) => host.sdk.query('inventory.items').find(item => item.name === name);
 const defOf = (host, name) => Object.values(host.head().domains.inventory.defs).find(item => item.name === name);
 const refused = (out, pattern) => { assert.equal(out.ok, false, 'should be refused'); assert.match(out.message ?? out.error?.message ?? JSON.stringify(out), pattern); };
-// A reader's piece from before hand-made defs were marked (`hand`): added with gear off, as goods.
-async function legacyGoods(host, name) {
-    host.features.set('story-block.gear', false);
-    const out = await host.sdk.command('inventory.add', { name, qty: 1, kind: 'goods' });
-    assert.equal(out.ok, true);
-    host.features.set('story-block.gear', true);
-    assert.equal(defOf(host, name).hand, undefined);
-    assert.equal(defOf(host, name).kind, 'goods');
-}
-
 test('a fresh add as Equipment is equipment, at the start and after the first message', { skip }, async t => {
     const host = await world(t);
     for (const name of ['Cane Sword', 'Traveling Robe']) assert.equal((await formAdd(host, { name })).ok, true);
@@ -68,17 +58,6 @@ test('a name with no slot word and no Slot chosen is refused with what to do; wi
     refused(await formAdd(host, { name: 'Linen Clothes', equip: READER }), /Choose a slot for Linen Clothes/);
     assert.equal((await formAdd(host, { name: 'Linen Clothes', slot: 'body', equip: READER })).ok, true);
     assert.equal(rowOf(host, 'Linen Clothes').equipped, 'body');
-});
-
-test('the USER\'s sequence: saved as goods → delete → add again as Equipment with Equip on → worn', { skip }, async t => {
-    const host = await world(t);
-    await legacyGoods(host, 'Cane Sword');
-    refused(await formAdd(host, { name: 'Cane Sword', equip: READER }), /Remove it first/);
-    assert.equal(defOf(host, 'Cane Sword').kind, 'goods', 'a refusal changes nothing');
-    assert.equal((await host.sdk.command('inventory.drop', { stack: rowOf(host, 'Cane Sword').stack })).ok, true);
-    assert.equal((await formAdd(host, { name: 'Cane Sword', equip: READER })).ok, true);
-    assert.deepEqual([defOf(host, 'Cane Sword').kind, defOf(host, 'Cane Sword').stack, defOf(host, 'Cane Sword').hand], ['equipment', false, true]);
-    assert.equal(rowOf(host, 'Cane Sword').equipped, 'weapon');
 });
 
 test('a def the reader made by hand, with only the reader\'s stacks, is remade as equipment', { skip }, async t => {
@@ -120,7 +99,7 @@ async function agrees(host, label) {
     const live = stable(host.head().domains.inventory);
     host.store.rebuild();
     assert.equal(stable(host.head().domains.inventory), live, `${label}: a rebuild gives the live state`);
-    const loaded = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } },
+    const loaded = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.rpg': true } },
         st: { chat: structuredClone(host.ctx.chat), extensionSettings: structuredClone(host.ctx.extensionSettings) } });
     try { assert.equal(stable(loaded.head().domains.inventory), live, `${label}: a reload gives the live state`); } finally { loaded.close(); }
     assert.deepEqual(host.store.problems(), [], `${label}: no problems`);

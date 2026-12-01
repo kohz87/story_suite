@@ -11,7 +11,7 @@ export const ITEMS = [{ name: 'Rain-Veil Hood', kind: 'equipment', slot: 'head',
 
 export async function world(t, { gear = true, packs = false, items = ITEMS } = {}) {
     t.mock.method(console, 'warn', () => {});
-    const settings = { features: gear ? { 'story-block.gear': true, 'story-block.rpg': true } : {} };
+    const settings = { features: gear ? { 'story-block.rpg': true } : {} };
     if (packs) {
         const raw = pack({ content: { items } });
         const built = validatePack(raw);

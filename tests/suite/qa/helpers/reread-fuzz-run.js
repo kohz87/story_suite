@@ -24,13 +24,13 @@ import { compareTold, rereadAll } from './retell.js';
 import { keyClashes } from './key-clash.js';
 
 /** The readers compared with the story told again (Story Block's core queries and the probe's). */
-export const READERS = ['inventory.items', 'inventory.wallet', 'inventory.loot', 'inventory.counts', 'inventory.equipment',
+export const READERS = ['inventory.items', 'inventory.wallet', 'inventory.counts', 'inventory.equipment',
     'scene.place', 'scene.present', 'scene.weather', 'scene.you', 'mounts.list', 'probe.n'];
 
 const plain = value => (value === null || value === undefined ? value : JSON.parse(JSON.stringify(value)));
 
-/** The fuzz's host: the core module, the probe module and gear on (the RPG is off: its rolls would differ in a new telling). */
-export const defaultHost = () => createHost({ modules: [probeModule()], settings: { features: { 'story-block.gear': true } } });
+/** The fuzz's host: the core module and the probe module (the RPG is off: its rolls would differ in a new telling). */
+export const defaultHost = () => createHost({ modules: [probeModule()] });
 
 /**
  * One run of `steps` steps for `seed`. Options:

@@ -9,6 +9,7 @@ import { CHOOSER_TEMPLATES as STANDARD_TEMPLATES } from '../../../modules/rpg/te
 import { pack } from '../../packs/helpers/fixtures.js';
 import { writeKeepsakes } from './gear-keepsakes.helpers.js';
 import { createHarness } from './helpers/fake-ctx.js';
+import { HAND } from './helpers/hand-over.js';
 import { core, stocked } from './fixtures.js';
 
 const available = await hostAvailable();
@@ -30,8 +31,8 @@ async function world(t, { gear = true } = {}) {
     const built = validatePack(raw);
     assert.equal(built.ok, true, JSON.stringify(built.errors));
     const host = await createHost({
-        modules: [ACTORS],
-        settings: { features: gear ? { 'story-block.gear': true, 'story-block.rpg': true } : { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
+        modules: [ACTORS, HAND],
+        settings: { features: gear ? { 'story-block.rpg': true } : { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
             packs: [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], selected: { [raw.kind]: raw.id } },
     });
     t.after(() => host.close());
@@ -87,9 +88,6 @@ test('every command that would move, unequip, drop, use up, edit, split or merge
     await refusedWith(host, 'inventory.equip', { stack: ring, slot: 'accessory-2' });
     // the Edit form's own command: another owner, another slot, or nothing
     await refusedWith(host, 'inventory.edit', { stack: buckler, name: 'My Buckler' });
-    // the Bag Edit's Carries (inventory.carry): refused, and gear.view gives the same sentence as the field's read-only reason
-    await refusedWith(host, 'inventory.carry', { stack: sword, carry: 10 });
-    assert.match(host.sdk.query('gear.view', { owner: 'ac_mara0001' }).rows[sword].carryWhy, BOUND);
 });
 
 test('putting something else in a bound piece\'s slot does not put the piece away', { skip }, async t => {
@@ -97,7 +95,7 @@ test('putting something else in a bound piece\'s slot does not put the piece awa
     await joined(host);
     await host.send('A spear.', reply('+ item Rusty Spear | kind: weapon'));
     const spear = row(host, 'Rusty Spear');
-    assert.equal((await host.sdk.command('inventory.transfer', { stack: spear.stack, to: 'ac_mara0001' })).ok, true, 'an unbound piece moves as ever');
+    assert.equal((await host.sdk.command('zz.hand', { stack: spear.stack, to: 'ac_mara0001' })).ok, true, 'an unbound piece moves as ever');
     await refusedWith(host, 'item.equip', { stack: spear.stack, owner: 'ac_mara0001', slot: 'weapon' });
     assert.equal(row(host, 'Cane Sword').equipped, 'weapon');
 });
@@ -172,20 +170,6 @@ test('replay equals live: rebuild, reload, Re-read, swipe and a middle delete', 
     assert.equal(bytes(host), after);
 });
 
-test('gear off: no bound mark anywhere, no kept record, and the commands act as in 2.17.0', { skip }, async t => {
-    const host = await world(t, { gear: false });
-    await joined(host);
-    await host.send('She goes.', reply('- party Mara'));
-    assert.deepEqual(rows(host), []);
-    assert.doesNotMatch(JSON.stringify(host.head().domains.inventory), /bound|kept/);
-    await host.send('A sword.', reply('+ item Cane Sword | kind: weapon'));
-    assert.equal(rows(host).some(item => 'bound' in item), false);
-    const out = await host.sdk.command('inventory.drop', { stack: row(host, 'Cane Sword').stack });
-    assert.equal(out.ok, true);
-});
-
-// ---- review fixes: who may bind, stow and restore; nothing stuck in kept; the Edit form's note --------------------------------------------------
-
 test('B1: inventory.grant { bound }, inventory.stow and inventory.restore are Story Block\'s own: an event, another module and a top-level call are refused', () => {
     const ON = { feature: () => true };
     const make = () => createHarness([core()], { state: stocked(core()) });
@@ -206,11 +190,10 @@ test('B1: inventory.grant { bound }, inventory.stow and inventory.restore are St
     assert.notEqual(make().run('inventory.stow', { owner: 'ac_mara0001' }, { cause: 'story', caller: 'story-block', extra: ON }).code, 'REFUSED');
 });
 
-test('B2: what a member left with comes back when the gear switch is off at their return', { skip }, async t => {
+test('B2: what a member left with comes back at their return', { skip }, async t => {
     const host = await world(t);
     await joined(host);
     await host.send('She goes.', reply('- party Mara'));
-    host.features.set('story-block.gear', false);
     await host.send('She is back.', reply('+ party Mara'));
     assert.equal(rows(host).length, 3);
     assert.equal(host.head().domains.inventory.kept, undefined, 'nothing stuck');

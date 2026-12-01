@@ -11,6 +11,7 @@ import { fresh, reply, equip, defNamed, wear } from './gear-inventory.helpers.js
 import { world, defOf } from './gear-start.helpers.js';
 import { validatePack } from '../../../packs/validate.js';
 import { pack } from '../../packs/helpers/fixtures.js';
+import { weightsOf } from './helpers/weights.js';
 
 // The mock's Bag rows (design/redo/bag.html I, load = Σ weight × qty at :485): [name, kind, slot, qty, weight]. A gear row whose weight is its slot's default carries no weight of its own.
 const SLOT_OF = { weapon: 'weapon', offhand: 'off-hand', armor: 'body', accessory: 'accessory', cloak: 'cloak', feet: 'feet', head: 'head', bagslot: null };
@@ -43,10 +44,10 @@ function mockState() {
 
 test('the mock\'s Bag rows are the table: every row weighs weight × count, the load is 149, and the defaults give the rows that carry no weight of their own', () => {
     const { module, state } = mockState();
-    const carry = createHarness([module], { state }).query('gear.carry', {});
-    ROWS.forEach(([name, , , qty, weight], n) => assert.equal(carry.weights[`it_mock${String(n).padStart(4, '0')}`], weight * qty, name));
-    assert.equal(carry.load, MOCK_LOAD);
-    assert.equal(carry.load, Object.values(carry.weights).reduce((sum, n) => sum + n, 0), 'load is the sum of the weights');
+    const h = createHarness([module], { state });
+    const weights = weightsOf(h.query('gear.view', {}), state.domains.inventory.stacks);
+    ROWS.forEach(([name, , , qty, weight], n) => assert.equal(weights[`it_mock${String(n).padStart(4, '0')}`], weight * qty, name));
+    assert.equal(h.query('items.carry', {}).load, MOCK_LOAD);
     const own = Object.values(state.domains.inventory.defs).filter(item => item.weight !== undefined).length;
     assert.ok(own > 0 && own < ROWS.length, 'some rows lean on the default by slot or kind and some carry a weight of their own');
     assert.deepEqual(ROWS.filter(([, kind, glyph, , weight]) => kind === 'gear' && defaultWeight({ kind: 'equipment', slot: SLOT_OF[glyph] }) === weight).map(row => row[0]).length, 15);
@@ -69,30 +70,30 @@ test('a pack item\'s weight is checked (0 to 99), kept on its def, and counted i
     const host = await world(t, { packs: true, items: [{ name: 'Anvil', kind: 'goods', weight: 50 }, { name: 'Feather', kind: 'goods', weight: 0 }, { name: 'Pack Plate', kind: 'equipment', slot: 'body', weight: 7 }] });
     await host.send('Go.', reply('Loot.', ['+ item Anvil', '+ item Feather | qty: 3', '+ item Pack Plate']));
     assert.deepEqual(['Anvil', 'Feather', 'Pack Plate'].map(name => defOf(host, name).weight), [50, 0, 7]);
-    const carry = host.sdk.query('gear.carry', {});
-    assert.deepEqual(['Anvil', 'Feather', 'Pack Plate'].map(name => carry.weights[wear(host, name).stack]), [50, 0, 7]);
-    assert.equal(carry.load, 57);
+    const weights = weightsOf(host.sdk.query('gear.view', {}), host.head().domains.inventory.stacks);
+    assert.deepEqual(['Anvil', 'Feather', 'Pack Plate'].map(name => weights[wear(host, name).stack]), [50, 0, 7]);
+    assert.equal(host.sdk.query('items.carry', {}).load, 57);
 });
 
 test('story lines and hooks cannot raise a weight or a soak: a line\'s `weight:` and `soak:` words give the slot default and the cap, a hook\'s written weight is dropped', async t => {
     t.mock.method(console, 'warn', () => {});
     const hook = { id: 'zz-hook', name: 'zz hook', version: '0.0.0', hooks: { 'item.define': item => (item.name === 'Hooked Plate' ? { weight: 0, soak: 9 } : null) } };
     const host = await createHost({ modules: [hook],
-        settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } });
+        settings: { features: { 'story-block.rpg': true } } });
     t.after(() => host.close());
     await host.send('Hello.', 'The road.');
     await host.send('Loot.', reply('Gear.', ['+ item Iron Plate | slot: body | weight: 0 | soak: 9', '+ item Light Sack | weight: 0', '+ item Hooked Plate | slot: body']));
     assert.deepEqual(['Iron Plate', 'Light Sack', 'Hooked Plate'].map(name => defNamed(host, name).weight), [undefined, undefined, undefined]);
     assert.deepEqual(['Iron Plate', 'Hooked Plate'].map(name => defNamed(host, name).soak), [2, 2], 'soak only to the cap');
-    const carry = host.sdk.query('gear.carry', {});
-    assert.deepEqual(['Iron Plate', 'Light Sack', 'Hooked Plate'].map(name => carry.weights[wear(host, name).stack]), [5, 1, 5]);
+    const weights = weightsOf(host.sdk.query('gear.view', {}), host.head().domains.inventory.stacks);
+    assert.deepEqual(['Iron Plate', 'Light Sack', 'Hooked Plate'].map(name => weights[wear(host, name).stack]), [5, 1, 5]);
 });
 
 test('the Bag Edit sets a weight on any unbound piece, any time: a story\'s, a pack\'s and a hand-made one; the load follows and every piece of the item changes', async t => {
     const host = await world(t, { packs: true, items: [{ name: 'Pack Plate', kind: 'equipment', slot: 'body', weight: 7 }] });
     await host.send('Go.', reply('Loot.', ['+ item Story Rope | qty: 4', '+ item Pack Plate', '+ item Iron Axe | slot: weapon']));
     const added = await host.sdk.command('inventory.add', { name: 'Home Rock', qty: 2, kind: 'goods' });
-    const load = () => host.sdk.query('gear.carry', {}).load;
+    const load = () => host.sdk.query('items.carry', {}).load;
     assert.equal(load(), 4 + 7 + 3 + 2);
     for (const [name, weight, expected] of [['Story Rope', 3, 3 * 4 + 7 + 3 + 2], ['Pack Plate', 2, 12 + 2 + 3 + 2], ['Iron Axe', 0, 12 + 2 + 0 + 2], ['Home Rock', 6, 12 + 2 + 0 + 12]]) {
         const out = await host.sdk.command('inventory.edit', { stack: wear(host, name).stack, weight });
@@ -132,19 +133,4 @@ test('the Bag Edit sets soak on a story-given armour piece after the first messa
     await equip(host, 'Iron Plate');
     assert.equal((await host.sdk.command('inventory.edit', { stack: plate, soak: 1 })).ok, true, 'a worn piece too');
     assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }).soak.total, 1);
-});
-
-test('the Bag Edit refuses weight and soak with gear off; coins cannot be given a weight; and it changes nothing else of the item', async t => {
-    const off = await world(t, { gear: false });
-    await off.send('Go.', reply('Loot.', ['+ item Story Rope']));
-    const refused = await off.sdk.command('inventory.edit', { stack: wear(off, 'Story Rope').stack, weight: 3 });
-    assert.equal(refused.ok, false);
-    assert.equal(defOf(off, 'Story Rope').weight, undefined);
-    const host = await world(t);
-    await host.send('Go.', reply('Loot.', ['+ item Story Rope | qty: 2']));
-    const before = { ...defOf(host, 'Story Rope') };
-    assert.equal((await host.sdk.command('inventory.edit', { stack: wear(host, 'Story Rope').stack, weight: 0 })).ok, true);
-    assert.deepEqual(defOf(host, 'Story Rope'), { ...before, weight: 0 }, 'only the weight moved');
-    const money = Object.values(host.head().domains.inventory.stacks).find(item => host.head().domains.inventory.defs[item.def].kind === 'money');
-    assert.equal(money, undefined, 'coins are the money domain\'s, not a stack of the bag');
 });

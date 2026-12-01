@@ -13,7 +13,7 @@ test('Reset to Standard: the open page shows the reset switches and count withou
   el.querySelectorAll('.btn2').find(b => b.textContent === 'Reset to Standard').click();
   const after = page('start');
   assert.equal(after.querySelector('.mod[data-mod="rpg"]').className, 'mod');
-  assert.match(after.querySelector('.mod[data-mod="rpg"] .mc').textContent, /^3 of 3 on/);
+  assert.match(after.querySelector('.mod[data-mod="rpg"] .mc').textContent, /^2 of 2 on/);
 });
 
 test('a host that answers late (a promise) still redraws when the answer lands', async () => {

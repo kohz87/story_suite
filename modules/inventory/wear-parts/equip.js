@@ -2,14 +2,12 @@
 
 import { ownerNameIn } from '../../scene/domains/common.js';
 import { slotWordOf, GEAR, placeOf } from '../gear.js';
-import { gearOn } from '../state.js';
 import { baseSlot } from '../validate.js';
 import { stackIn, refuseBound } from '../stacks.js';
 
-// `item.equip { stack, owner?, slot }` (`story-block.gear`): one item per slot per owner. The reader's Edit and the gear UI use it; the item
+// `item.equip { stack, owner?, slot }`: one item per slot per owner. The reader's Edit and the gear UI use it; the item
 // must be equipment that fits the slot (its own slot, or an accessory in either accessory place), and belong to `owner`.
 export function itemEquip(ctx, payload) {
-    if (!gearOn(ctx)) ctx.fail('REFUSED', 'Gear is not switched on.');
     let inv = ctx.draft('inventory');
     let stack = stackIn(ctx, inv, payload.stack);
     const def = inv.defs[stack.def];

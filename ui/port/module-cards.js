@@ -13,7 +13,7 @@ const memoryKey = module => `cardSwitches.${module}`;
 /**
  * `settings.set` with key `modules.chat.<module>` switches the module's features (off: all off; on: the ones that start on, or all when none does), `modules.chat.<module>.<feature id>`
  * one feature, both through `writes.features.set` (the store the old view's switches write); `settings.action` `modules.reset` answers with the Standard preset's own switches and `modules.preset` (value 'lean' | 'standard' | 'full') with that preset's
- * (a feature outside the presets keeps its value). A module switch acts only on the card's own drawn switches (Story Block's Choices, Inner chatter and Your look belong to the Chat extras card, and Pick what you take, Encumbered and Gear in fights to Settings › RPG and fights; they are left as they are); off keeps
+ * (a feature outside the presets keeps its value). A module switch acts only on the card's own drawn switches (Story Block's Choices, Inner chatter and Your look belong to the Chat extras card, and Encumbered and Gear in fights to Settings › RPG and fights; they are left as they are); off keeps
  * what was on (`writes.settings.keep`) and on puts that back, or the ones that start on when nothing was kept.
  * Switches apply to every chat (per-chat sets are not built), so another scope is refused. `features()` is the feature list. Any other command: returns null.
  */

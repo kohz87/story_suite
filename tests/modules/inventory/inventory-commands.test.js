@@ -159,7 +159,7 @@ test('consume rejections', () => {
 test('transfer: whole stack keeps its ID and is taken off', () => {
     const h = setup();
     h.run('inventory.equip', { stack: 'it_sword001' });
-    const result = h.run('inventory.transfer', { stack: 'it_sword001', to: 'ac_ren00001' });
+    const result = h.run('inventory.transfer', { stack: 'it_sword001', to: 'ac_ren00001' }, { cause: 'system' });
     assert.equal(result.ok, true, result.message);
     assert.equal(inv(h).stacks.it_sword001.owner, 'ac_ren00001');
     assert.equal(inv(h).stacks.it_sword001.equipped, null);
@@ -171,12 +171,12 @@ test('transfer: part of a stack, then onto the matching stack', () => {
     const state = stocked(module);
     state.domains.party = { actors: { ac_ren00001: { name: 'Ren' } } };
     const h = createHarness([module, { id: 'rpg-battle', domains: { party: { initial: () => ({}), validate: () => [] } } }], { state });
-    const first = h.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 1 });
+    const first = h.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 1 }, { cause: 'system' });
     assert.equal(first.ok, true, first.message);
     assert.equal(first.result.summary, 'The party gives Rope to Ren.');
     const made = first.result.data.stack;
     assert.notEqual(made, 'it_rope0001');
-    const second = h.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 2 });
+    const second = h.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 2 }, { cause: 'system' });
     assert.equal(second.result.data.stack, made);
     assert.equal(inv(h).stacks[made].qty, 3);
     assert.equal(inv(h).stacks.it_rope0001, undefined);
@@ -186,7 +186,8 @@ test('transfer rejections', () => {
     const h = setup();
     rejects(h, 'inventory.transfer', { stack: 'it_rope0001' }, 'INVALID', /who should get it/);
     rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'party' }, 'REFUSED', /already with the party/);
-    rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 4 }, 'NOT_ENOUGH');
+    rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 4 }, 'NOT_ENOUGH', undefined, { cause: 'system' });
+    rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001' }, 'REFUSED', /as a keepsake instead/);
     rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'someone' }, 'INVALID');
     rejects(h, 'inventory.transfer', { stack: 'it_none0001', to: 'ac_ren00001' }, 'NOT_FOUND');
 });
@@ -279,7 +280,7 @@ test('merge: only alike stacks join', () => {
     rejects(h, 'inventory.merge', { stack: 'it_rope0001', into: 'it_nope0001' }, 'NOT_FOUND');
 
     const away = h.run('inventory.split', { stack: 'it_rope0001', qty: 1 }).result.data.made;
-    h.run('inventory.transfer', { stack: away, to: 'ac_ren00001' });
+    h.run('inventory.transfer', { stack: away, to: 'ac_ren00001' }, { cause: 'system' });
     rejects(h, 'inventory.merge', { stack: away, into: 'it_rope0001' }, 'REFUSED', /different owners/);
 
     const lamp = h.run('inventory.grant', { def: 'story/lantern' }, { cause: 'story' }).result.data.stacks[0];

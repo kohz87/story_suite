@@ -1,6 +1,6 @@
 // The reader's choice of slot: fitting a piece's definition to a new slot, and the slot-only Edit of gear the story or a pack gave.
 
-import { soakCap, statsOf, statsFor } from '../gear.js';
+import { soakCap } from '../gear.js';
 import { BAG_PLACE } from '../state.js';
 import { baseSlot } from '../validate.js';
 import { refuseBound, boundId } from '../stacks.js';
@@ -21,14 +21,6 @@ export function fitSlot(def, pieces, kind, slot) {
     else delete def.soak;
 }
 
-// A definition that lists no stats takes its bonus from its name or slot: write down what it gives now (`noBonus` for none), so the new slot cannot change it.
-function keepBonus(def) {
-    if (def.noBonus === true || Object.keys(statsOf(def.stats)).length) return;
-    const given = statsFor(def);
-    if (Object.keys(given).length) def.stats = given;
-    else def.noBonus = true;
-}
-
 /** An edit of the definition changes every piece of it: refused when any is a cast member's (one set aside while they are away too). */
 export function refuseAnyBound(ctx, inv, def) {
     for (const item of Object.values(inv.stacks)) if (item.def === def.id && boundId(ctx, item)) refuseBound(ctx, inv, item);
@@ -37,13 +29,12 @@ export function refuseAnyBound(ctx, inv, def) {
 }
 
 /**
- * `inventory.edit { stack, slot }` on equipment that is not the reader's to remake (the story's or a pack's): the slot only ('' for none). Rarity, stats
+ * `inventory.edit { stack, slot }` on equipment that is not the reader's to remake (the story's or a pack's): the slot only ('' for none). Rarity
  * and kind stay as given. It goes on the definition, as the Edit's weight does, so every piece of that item changes: refused when any of them is a cast member's (one set aside while they are away too).
  */
 export function slotEdit(ctx, inv, def, payload) {
     const pieces = Object.values(inv.stacks).filter(item => item.def === def.id);
     refuseAnyBound(ctx, inv, def);
     const slot = handSlot(ctx, payload.slot);
-    if ((slot ? baseSlot(slot) : null) !== (def.slot ? baseSlot(def.slot) : null)) keepBonus(def);
     fitSlot(def, pieces, def.kind, slot);
 }

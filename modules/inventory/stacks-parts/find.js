@@ -13,6 +13,11 @@ export function shortOf(name, have) {
     return have === 0 ? `There is no ${name} left.` : `There is only ${itemText(name, have)} left.`;
 }
 
+// The carried stacks of a def: what was left at a place is not there to be used, lost, worn or merged.
 export function stacksOf(inv, defId, owner = null) {
-    return Object.values(inv.stacks).filter(stack => stack.def === defId && (owner === null || stack.owner === owner)).sort(takeOrder);
+    return Object.values(inv.stacks).filter(stack => stack.def === defId && stack.place === undefined && (owner === null || stack.owner === owner)).sort(takeOrder);
+}
+
+export function refuseLeft(ctx, inv, stack) {
+    if (stack.place !== undefined) ctx.fail('REFUSED', `${inv.defs[stack.def]?.name ?? 'That item'} was left at ${stack.place}; pick it up first.`);
 }

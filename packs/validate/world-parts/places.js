@@ -22,7 +22,7 @@ export function checkPlace(record, path, label, add, v4 = false) {
     if (record.market !== undefined && !(typeof record.market === 'string' && MARKET_WORD.test(record.market))) say('market', 'market must be a settlement type, a lowercase word like "village" or "city".');
     const placeTags = record.tags ?? [];
     if (!Array.isArray(placeTags) || placeTags.length > MARKET_LIMITS.tags || placeTags.some(tag => typeof tag !== 'string' || !MARKET_WORD.test(tag))) say('tags', `tags must be a list of at most ${MARKET_LIMITS.tags} lowercase words like "river" or "port".`);
-    // The most the story's items may be here (`story-block.gear`): { maxRarity }, one of the five; absent = no extra limit.
+    // The most the story's items may be here { maxRarity }, one of the five; absent = no extra limit.
     if (record.loot !== undefined && !(isObject(record.loot) && Object.keys(record.loot).every(key => key === 'maxRarity') && RARITIES.includes(record.loot.maxRarity))) say('loot', `loot must be { "maxRarity": ${RARITIES.map(word => `"${word}"`).join(' | ')} }.`);
     if (!ok) return null;
     return {

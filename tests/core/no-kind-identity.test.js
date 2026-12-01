@@ -6,6 +6,11 @@
 // And for the new rule mark `twinBirthdays`.
 // And for the new rule mark `stubKnows`.
 // C1 patched it for the two removed v1 rule marks (`checks`, `diceInOrder`) only.
+// B3 (bag drop 3) patched it by script for its intended changes only: the item line's gear words and the `~ you` line's outfit and look.
+// B1 (bag drop 1) patched the fixture by script (not re-recorded) for its intended changes only: the `? loot` grammar line is gone, the item grammar
+// line ends with the description sentence, and the new rule mark `itemLenient` is in each record's sorted rule list.
+// B2 (bag drop 2) patched it by script the same way for one intended change only: the item grammar line ends with the containers,
+// left-at-a-place and keepsake sentence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -46,7 +51,8 @@ async function scenario() {
         // The checkpoint trust mark (what main computes for this host): no `;kinds:` suffix while no module registers a kind.
         out.guardMark = createGuards({ registry: host.registry, findQuery: () => null }).guardMark();
     } finally { host.close(); }
-    return JSON.parse(JSON.stringify(out));
+    // (a record's own `mv` and `reply: true`, written since gear is always on, are left out)
+    return JSON.parse(JSON.stringify(out, (key, item) => (key === 'mv' || (key === 'reply' && item === true) ? undefined : item)));
 }
 
 test('no kind registered: prompt, chat metadata, receipts and guard mark equal main\'s recorded output', async t => {

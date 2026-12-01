@@ -3,7 +3,6 @@ import { h } from '../../kit/dom.js';
 import { glyph } from '../../kit/glyphs.js';
 import { ownerOf } from '../../runtime/owner-id.js';
 import { tabTrap } from '../../kit/trap.js';
-import { statsRow, changeView } from '../bag/stats-change.js';
 
 /** Slot key → [glyph name, long label, short label]. */
 export const SLOT_META = Object.freeze({
@@ -64,9 +63,9 @@ const tile = (item, glyphName) => h('span', {
   class: ['ti', item?.rarity && item.rarity !== 'common' ? `r-${item.rarity}` : null],
 }, glyph(glyphName));
 
-// Soak is armour wording: a weapon or offhand piece says what it adds (its stat bonus) or just what it is.
+// Soak is armour wording: a weapon or offhand piece just says what it is.
 const NO_SOAK = new Set(['weapon', 'offhand']);
-const soakText = (item, slotKey) => (item.soak ? `Soak +${item.soak}` : NO_SOAK.has(slotKey) ? (item.bonus || SLOT_META[slotKey][1]) : 'No soak points');
+const soakText = (item, slotKey) => (item.soak ? `Soak +${item.soak}` : NO_SOAK.has(slotKey) ? SLOT_META[slotKey][1] : 'No soak points');
 
 function wearBar(torn) {
   return h('span', { class: ['ps-w', torn ? 't' : null] }, [1, 2, 3, 4].map(n => h('i', { class: n <= (torn ? 2 : 4) ? 'on' : null })));
@@ -75,12 +74,6 @@ function wearBar(torn) {
 function wornBlock(member, slot, meta, sheet, ctx, redraw) {
   const item = slot?.item;
   if (!item) return null;
-  // The piece's Stats row (the Bag's own item: its points and whether they can move); Change swaps the sheet's body for the picker.
-  const held = (ctx.port?.view?.('bag')?.items ?? []).find(it => it.stack === item.stack) ?? { ...item, kind: 'gear' };
-  const stats = statsRow({ ...held, name: item.name }, {
-    port: ctx.port,
-    open: () => sheet.body.replaceChildren(changeView({ ...held, name: item.name }, { port: ctx.port, onDone: () => sheet.close(), onCancel: redraw })),
-  });
   const owner = `worn by ${member.name}`;
   const unequip = h('button', {
     type: 'button',
@@ -93,10 +86,8 @@ function wornBlock(member, slot, meta, sheet, ctx, redraw) {
       h('div', null, h('div', { class: 'ps-n ps-n2' }, item.name),
         h('div', { class: 'ps-s' }, [RARITY_LABEL[item.rarity], owner].filter(Boolean).join(' · ')))),
     h('dl', { class: 'ps-kv' },
-      h('dt', null, NO_SOAK.has(slot.key) && !item.soak ? 'Gives' : 'Soak'), h('dd', null, soakText(item, slot.key)),
-      h('dt', null, 'Condition'), h('dd', null, wearBar(item.torn), item.torn ? 'Torn' : 'Fine'),
-      stats.cells),
-    stats.line,
+      h('dt', null, NO_SOAK.has(slot.key) && !item.soak ? 'Slot' : 'Soak'), h('dd', null, soakText(item, slot.key)),
+      h('dt', null, 'Condition'), h('dd', null, wearBar(item.torn), item.torn ? 'Torn' : 'Fine')),
     h('div', { class: 'ps-row' }, unequip),
   ];
 }

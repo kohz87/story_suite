@@ -48,7 +48,7 @@ test('riders: "ridden by" as written; a bare list of names gives the members in 
     assert.deepEqual(ridersOf('', CREW), []);
 });
 
-const FEATURES = { 'story-block.gear': true, 'story-block.encumbrance': false };
+const FEATURES = { 'story-block.encumbrance': false };
 const bagOf = host => {
     const view = host.sdk.query('gear.view', {});
     return selectBag({ rpg: true, items: host.sdk.query('inventory.items'), gear: view, mounts: host.sdk.query('mounts.list'), carriers: view.carriers });
@@ -78,8 +78,8 @@ test('the carry limit: a new reply counts the riders\' mount; a Re-read of a rep
     const host = await newHost(FEATURES);
     t.after(() => host.close());
     await host.send('Hello.', reply('Torka joins.', ['+ companion Torka | level: 3 | strengths: maul', '~ place Sealcrown', '+ mount Bay Gelding | kind: horse | where: Torka']));
-    const limit = host.sdk.query('gear.carry', {}).capacity;
-    const without = host.sdk.query('gear.carry', { riders: false }).capacity;
+    const limit = host.sdk.query('items.carry', {}).capacity;
+    const without = host.sdk.query('items.carry', { riders: false }).capacity;
     assert.ok(limit > without, 'the horse adds room once its rider counts');
     await host.send('Stones.', reply('Stones.', [`+ item Stone | qty: ${without}`]));
     await host.send('More.', 'A quiet find.');
@@ -109,7 +109,7 @@ test('a persona rename between capture and Re-read changes nothing: story lines 
         await host.send('Hello.', reply('Torka joins.', ['+ companion Torka | level: 3 | strengths: maul', '~ place Sealcrown', `+ mount Bay Gelding | kind: horse | where: ${rider === 'persona' ? persona : rider}`]));
         // The display keeps the live persona name: the bag counts its horse.
         assert.deepEqual(host.sdk.query('gear.view', {}).carriers.mounts.map(row => row.withParty), [true], rider);
-        const without = host.sdk.query('gear.carry', { riders: false }).capacity;
+        const without = host.sdk.query('items.carry', { riders: false }).capacity;
         await host.send('Stones.', reply('Stones.', [`+ item Stone | qty: ${without}`]));
         await host.send('More.', reply('A quiet find.', ['+ item Rock | qty: 2']));
         assert.equal(rocks(host), kept, `${rider}: captured`);
@@ -137,8 +137,8 @@ test('the stored player character counts as a rider for a story line, before and
     const host = await withAstra(FEATURES);
     t.after(() => host.close());
     await host.send('Hello.', reply('Saddle up.', ['~ place Sealcrown', '+ mount Bay Gelding | kind: horse | where: Astra']));
-    const limit = host.sdk.query('gear.carry', { stored: true }).capacity;
-    const without = host.sdk.query('gear.carry', { riders: false }).capacity;
+    const limit = host.sdk.query('items.carry', { stored: true }).capacity;
+    const without = host.sdk.query('items.carry', { riders: false }).capacity;
     assert.ok(limit > without, 'the stored character\'s horse adds room without the persona');
     await host.send('Stones.', reply('Stones.', [`+ item Stone | qty: ${without}`]));
     await host.send('More.', reply('A quiet find.', ['+ item Rock | qty: 2']));
@@ -146,25 +146,6 @@ test('the stored player character counts as a rider for a story line, before and
     host.ctx.name1 = 'Another Name';
     assert.equal((await host.sdk.reread(host.ctx.chat.length - 1)).ok, true);
     assert.equal(rocks(host), 2, 'after the rename');
-});
-
-test('the roll guard takes a record made with a rider\'s mount counted, and still takes one made before riders counted', () => {
-    const state = { domains: {
-        dataModules: sheetDomain({ wessel: { role: 'character', fields: character('Wessel', { str: 14, 'hp-max': 10, wis: 10 }) } }),
-        inventory: { defs: { 'story/rope': def('story/rope', 'Rope', { kind: 'goods', stack: true, weight: 1 }) }, stacks: { it_rope0001: stack('it_rope0001', 'story/rope', 40, { owner: 'party' }) } },
-        scene: { place: { name: 'Mill Road' }, mounts: { 'm:grey': { name: 'Grey Mare', kind: 'horse', count: 1, pace: 35, condition: '', where: 'Wessel' } } },
-    } };
-    const queries = {
-        ...rosterQueries({ persona: () => 'Wessel' }),
-        ...createGearQueries({ on: () => true, condOf, carryOf: defCarry, penalty: ENCUMBERED_PENALTY, names: () => '', owners: () => [] }),
-        'mounts.list': () => Object.values(state.domains.scene.mounts),
-    };
-    const tools = { query: (name, args = {}) => queries[name]?.(state, args, tools) ?? null };
-    const made = planGear(readSheet(state), tools.query, 'Wessel');
-    assert.equal(made.who.wessel.enc, undefined, '40 is under 38 plus the horse');
-    assert.equal(gearMatches(state, made, hashJson), true);
-    const owner = made.who.wessel.own;
-    assert.equal(gearMatches(state, { v: 1, rule: 2, who: { wessel: { own: owner, enc: -2 } } }, hashJson), true, 'made while the horse did not count');
 });
 
 test('the grammar asks for one line per animal or vehicle, count only for a string never split', () => {

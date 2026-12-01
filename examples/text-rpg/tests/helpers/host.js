@@ -3,6 +3,7 @@ import { createHost } from '../../../../testkit/index.js';
 import { rng } from '../../../../core/commands/rng.js';
 import { replyDice } from '../../src/dice/roll.js';
 import { textRpgModule } from '../../src/module.js';
+import { HAND } from '../../../../tests/modules/inventory/helpers/hand-over.js';
 
 export const BUY = { str: 7, vit: 6, agi: 7, dex: 7, int: 6, wis: 6, cha: 6 };
 export const SKILLS = [
@@ -18,7 +19,7 @@ export const sent = (host, key) => host.st.promptLog.filter(entry => entry.key =
 export async function newHost(features = {}, settings = {}) {
     let host = null;
     const sdk = { feature: id => host.sdk.feature(id), settings: id => host.sdk.settings(id), promptText: id => host.sdk.promptText(id), command: (...args) => host.sdk.command(...args), query: (...args) => host.sdk.query(...args) };
-    host = await createHost({ modules: [textRpgModule(sdk)], settings: { ...settings, features: { 'text-rpg.on': true, ...features } } });
+    host = await createHost({ modules: [textRpgModule(sdk), HAND], settings: { ...settings, features: { 'text-rpg.on': true, ...features } } });
     return host;
 }
 

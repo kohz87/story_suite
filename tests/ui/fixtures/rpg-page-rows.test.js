@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { buildSettings } from '../../../ui/fixtures/settings.js';
 import { realSettings } from './real-settings.js';
 
-const KEYS = ['rpg.difficulty', 'rpg.levelCap', 'rpg.xpRate', 'rpg.practicePerSkillUse', 'rpg.companions', 'rpg.setUpAFightFromMyAttack', 'rpg.autoExchanges', 'rpg.overLoad', 'rpg.pickWhatYouTake', 'rpg.encumbered', 'rpg.gearInFights'];
+const KEYS = ['rpg.difficulty', 'rpg.levelCap', 'rpg.xpRate', 'rpg.practicePerSkillUse', 'rpg.companions', 'rpg.setUpAFightFromMyAttack', 'rpg.autoExchanges', 'rpg.overLoad', 'rpg.loadLimit', 'rpg.encumbered'];
 const DROPPED = /combat rules|odds|^rolls$/i;
 const rowsOf = (vm, id) => vm.sections.find(s => s.id === id).rows;
 

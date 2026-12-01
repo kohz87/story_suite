@@ -8,6 +8,6 @@ export const CARD_LIMITS = Object.freeze({
 
 /** The settings a card may recommend. The list grows only with a release. */
 export const CARD_SETTING_KEYS = Object.freeze([
-    'story-block.rpg', 'story-block.gear', 'story-block.rpgXpRate',
+    'story-block.rpg', 'story-block.rpgXpRate',
     'npc-state-delta.portraitPromptFormat', 'npc-state-delta.scanEvery',
 ]);

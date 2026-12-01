@@ -14,7 +14,7 @@ test('What the suite tracks shows scope, three presets (Everything pressed, as i
   assert.equal(el.querySelectorAll('.msubs').length, 5);
   assert.equal(el.querySelectorAll('.btn2').filter(b => b.textContent === 'Reset to Standard').length, 1);
   assert.equal(el.querySelectorAll('.applies').length, 0);
-  assert.match(el.querySelector('.mod[data-mod="rpg"] .mc').textContent, /^3 of 3 on · ≈ 520 tokens$/);
+  assert.match(el.querySelector('.mod[data-mod="rpg"] .mc').textContent, /^2 of 2 on · ≈ 520 tokens$/);
 });
 
 test('a feature switch change marks Custom and emits the path', () => {

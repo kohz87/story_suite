@@ -79,7 +79,7 @@ test('every name must be a portrait the pack\'s cast names, and every file a rea
 });
 
 test('the settings entry keeps the allow-listed keys and skips the rest with a line; a bad entry is refused', () => {
-    assert.deepEqual(CARD_SETTING_KEYS, ['story-block.rpg', 'story-block.gear', 'story-block.rpgXpRate', 'npc-state-delta.portraitPromptFormat', 'npc-state-delta.scanEvery']);
+    assert.deepEqual(CARD_SETTING_KEYS, ['story-block.rpg', 'story-block.rpgXpRate', 'npc-state-delta.portraitPromptFormat', 'npc-state-delta.scanEvery']);
     const got = readSettingsEntry(JSON.stringify({ v: 1, settings: { 'story-block.rpg': true, 'story-block.tailBudget': 9999, 'other.thing': 1, 'npc-state-delta.scanEvery': 5 } }));
     assert.equal(got.ok, true);
     assert.deepEqual(got.values, { 'story-block.rpg': true, 'npc-state-delta.scanEvery': 5 });

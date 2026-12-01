@@ -4,7 +4,7 @@ import { createCommandBus as realBus } from '../commands.js';
 import { personaPortrait } from '../persona-portrait.js';
 import { CORE_MODULE_ID, createCoreModule } from '../../modules/scene/domains/index.js';
 import { SETTING as ASSIST_SETTING, TIMEOUT_MS as ASSIST_TIMEOUT_MS, createAssistPart } from '../../modules/assist/index.js';
-import { CORE_FEATURE, GEAR_FEATURE, createFeatureStore } from '../features.js';
+import { CORE_FEATURE, createFeatureStore } from '../features.js';
 import { createCardSettings } from '../../packs/card-settings.js';
 import { currencyOffer } from '../../modules/inventory/money.js';
 import { skipOf } from '../../modules/rpg/start-notes.js';
@@ -129,7 +129,7 @@ export function createRuntime({
             // The chatter the reader may send back to the story (its setting): the replies and how to read one.
             // The head reply's index too, for `scene.moved` (the store is made below; asked only later).
             // Whether Story Director's World screen is there (it shows the chatter; else Scene does: `scene.chatter`).
-            extras: { chatId: () => (typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : ctx.chatId) ?? '', interaction: () => sdk?.interaction ?? null, promptChat: () => chatterReaders.prompt.messages(ctx.chat), headChat: () => chatterReaders.head.messages(ctx.chat), repliesChat: () => ({ chat: ctx.chat, faded: chatterReaders.head.faded() }), sceneChat: () => chatterReaders.scene.messages(ctx.chat), display, headIndex: () => store.headIndex(), stateBefore: index => store.before(index), proofs: () => store.proofs(), receipts: () => store.receipts?.() ?? [], problems: () => store.problems?.() ?? [], readers: () => readersOf(), greetingOnly: () => greetingOnlyOf(), chatEmpty: () => Array.isArray(ctx.chat) && ctx.chat.length === 0, rpgOn: () => registry.featureOn(CORE_FEATURE.leanRpg), gearOn: () => registry.featureOn('story-block.gear') && registry.featureOrReplacementOn(CORE_FEATURE.leanRpg), persona: () => { try { return (live() ?? ctx)?.name1 ?? ''; } catch { return ctx?.name1 ?? ''; } }, portrait: () => personaPortrait(live() ?? ctx), worldShown: () => registry.screens().some(screen => screen.id === DEFAULT_HIDDEN[SCENE_SCREEN_ID]) },
+            extras: { chatId: () => (typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : ctx.chatId) ?? '', interaction: () => sdk?.interaction ?? null, promptChat: () => chatterReaders.prompt.messages(ctx.chat), headChat: () => chatterReaders.head.messages(ctx.chat), repliesChat: () => ({ chat: ctx.chat, faded: chatterReaders.head.faded() }), sceneChat: () => chatterReaders.scene.messages(ctx.chat), display, headIndex: () => store.headIndex(), stateBefore: index => store.before(index), proofs: () => store.proofs(), receipts: () => store.receipts?.() ?? [], problems: () => store.problems?.() ?? [], readers: () => readersOf(), greetingOnly: () => greetingOnlyOf(), chatEmpty: () => Array.isArray(ctx.chat) && ctx.chat.length === 0, rpgOn: () => registry.featureOn(CORE_FEATURE.leanRpg), persona: () => { try { return (live() ?? ctx)?.name1 ?? ''; } catch { return ctx?.name1 ?? ''; } }, portrait: () => personaPortrait(live() ?? ctx), worldShown: () => registry.screens().some(screen => screen.id === DEFAULT_HIDDEN[SCENE_SCREEN_ID]) },
             version: HOST_VERSION,
             interaction: kindId => registry.interaction(kindId),
             flagOn: name => flagOn(() => ctx.extensionSettings, name),
@@ -203,7 +203,7 @@ export function createRuntime({
         }
     });
     const saving = storeSaving({ ctx, live, fetch, onSaveError, storage: pageStorage(page) });
-    const store = createStore({ ...saving, validate, scratch: name => registry.scratch(name), seed: name => registry.deferredInitial(name), holders: name => registry.holders(name), replayEnv: () => registry.features().map(feature => `${feature.id}${registry.featureOn(feature.id) ? '+' : '-'}`).join(',') + '|' + registry.rulesSignature(), marked: () => { try { return registry.featureOn('story-block.gear') && registry.featureOrReplacementOn(CORE_FEATURE.leanRpg); } catch { return false; } } });
+    const store = createStore({ ...saving, validate, scratch: name => registry.scratch(name), seed: name => registry.deferredInitial(name), holders: name => registry.holders(name), replayEnv: () => registry.features().map(feature => `${feature.id}${registry.featureOn(feature.id) ? '+' : '-'}`).join(',') + '|' + registry.rulesSignature(), marked: () => true });
     saveOnUnload(store, page, { fits: saving.keepaliveFits });
     bus = createCommandBus({ store, registry, settings });
     // `turn` is built after the events: a module listener's failure is reported through it when it is called.
@@ -262,7 +262,7 @@ export function createRuntime({
             persona: () => { let name = ''; try { name = String((live() ?? ctx)?.name1 ?? ''); } catch { name = String(ctx?.name1 ?? ''); } try { const actors = rpgLib()?.rosterOf(store.head(), name)?.actors ?? []; return (actors.find(actor => actor.pc) ?? actors[0])?.name ?? name; } catch { return name; } } } });
     sdk = made.sdk;
     registerOwnCardSettings();
-    // Story Block's own owner of card settings: the RPG, Gear in fights and the XP rate. Applying persists exactly as Settings → RPG does
+    // Story Block's own owner of card settings: the RPG and the XP rate. Applying persists exactly as Settings → RPG does
     // (the feature store's set, the settings' set).
     function registerOwnCardSettings() {
         const onOff = value => (value ? 'on' : 'off');
@@ -278,17 +278,15 @@ export function createRuntime({
             },
             keys: {
                 rpg: { label: 'RPG', valueText: onOff, valid: value => typeof value === 'boolean' },
-                gear: { label: 'Gear', valueText: onOff, valid: value => typeof value === 'boolean' },
                 rpgXpRate: { label: 'XP rate', valueText: value => `${value}%`, valid: value => xpRateOf(value) !== null },
             },
             read: key => (key === 'rpg' ? registry.featureOn(CORE_FEATURE.leanRpg) === true
-                : key === 'gear' ? registry.featureOn(GEAR_FEATURE) === true
-                    : xpRateFrom(settings(CORE_MODULE_ID) ?? {})),
+                : xpRateFrom(settings(CORE_MODULE_ID) ?? {})),
             apply: async values => {
                 const applied = [];
                 for (const [key, value] of Object.entries(values)) {
-                    if (key === 'rpg' || key === 'gear') {
-                        if (features.set(key === 'rpg' ? CORE_FEATURE.leanRpg : GEAR_FEATURE, value) !== undefined) applied.push(key);
+                    if (key === 'rpg') {
+                        if (features.set(CORE_FEATURE.leanRpg, value) !== undefined) applied.push(key);
                     } else if (key === 'rpgXpRate' && xpRateOf(value) !== null) {
                         if (settings.set(CORE_MODULE_ID, XP_RATE_SETTING, value) !== undefined) applied.push(key);
                     }

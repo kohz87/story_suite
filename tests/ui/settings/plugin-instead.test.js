@@ -70,7 +70,7 @@ test('the plug-in Start card has no "RPG (built-in)" sub, its card follows its o
 test('a key that is not a replaced feature, or a non-boolean value, is refused; a module that replaces nothing gets no group', async t => {
     const { host, port } = await live(t);
     host.features.set('text-rpg.on', true);
-    assert.equal((await port.command('settings.set', { key: 'plugin.text-rpg.replaces.story-block.gear', value: true })).ok, false);
+    assert.equal((await port.command('settings.set', { key: 'plugin.text-rpg.replaces.story-block.encumbrance', value: true })).ok, false);
     assert.equal((await port.command('settings.set', { key: KEY, value: 'yes' })).ok, false);
     assert.equal(host.features.on('story-block.rpg'), false);
     const own = selectPluginPages([{ id: 'p', settingsPage: { section: 'P', schema: { a: { type: 'bool' } }, defaults: {} } }], [{ moduleId: 'p', on: true }], {})[0];

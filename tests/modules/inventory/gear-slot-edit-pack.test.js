@@ -29,7 +29,7 @@ async function world(t, { gear = true } = {}) {
     assert.equal(built.ok, true, JSON.stringify(built.errors));
     const host = await createHost({
         modules: [ACTORS],
-        settings: { features: gear ? { 'story-block.gear': true, 'story-block.rpg': true } : { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
+        settings: { features: gear ? { 'story-block.rpg': true } : { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
             packs: [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], selected: { [raw.kind]: raw.id } },
     });
     t.after(() => host.close());
@@ -94,37 +94,6 @@ test('a pack piece saves a new slot and a new name together, the same on a rebui
     assert.equal(read.ok, true, read.message);
     assert.equal(JSON.stringify(inv(host)), live);
     assert.deepEqual(host.store.problems(), []);
-});
-
-test('a pack piece that lists no stats keeps its bonus through another slot, none and back', { skip }, async t => {
-    const host = await world(t);
-    await host.send('Loot.', reply('+ item Iron Guild Tag'));
-    const stack = row(host, 'Iron Guild Tag').stack;
-    const shown = () => host.sdk.query('gear.view', {}).rows[stack].bonus;
-    assert.equal(shown(), '+3 CHA');
-    for (const slot of ['head', '', 'feet', 'accessory']) {
-        const out = await host.sdk.command('inventory.edit', { stack, slot });
-        assert.equal(out.ok, true, out.message);
-        assert.equal(shown(), slot ? '+3 CHA' : '', slot);
-    }
-    const live = JSON.stringify(inv(host));
-    host.store.rebuild();
-    assert.equal(JSON.stringify(inv(host)), live);
-});
-
-test('a pack piece with no slot and no bonus takes a slot and still gives none, with no points to place', { skip }, async t => {
-    const host = await world(t);
-    await host.send('Loot.', reply('+ item Blank Token'));
-    const stack = row(host, 'Blank Token').stack;
-    assert.equal(defNamed(host, 'Blank Token').slot, null);
-    const out = await host.sdk.command('inventory.edit', { stack, slot: 'accessory' });
-    assert.equal(out.ok, true, out.message);
-    const shown = host.sdk.query('gear.view', {}).rows[stack];
-    assert.deepEqual([shown.bonus, shown.repoint], ['', undefined]);
-    assert.equal((await host.sdk.command('inventory.edit', { stack, group: true, stats: { STR: 3 } })).ok, false);
-    const live = JSON.stringify(inv(host));
-    host.store.rebuild();
-    assert.equal(JSON.stringify(inv(host)), live);
 });
 
 test('a signature piece set aside while its member is away still blocks the slot Edit, so she wears it where she did when she comes back', { skip }, async t => {

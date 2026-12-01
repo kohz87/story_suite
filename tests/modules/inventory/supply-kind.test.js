@@ -14,7 +14,7 @@ const RATIONS = '+ item Trail Rations | qty: 6 | kind: supply | note: 6 days of 
 
 async function start(t, gear = false) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ settings: gear ? { features: { 'story-block.gear': true, 'story-block.rpg': true } } : {} });
+    const host = await createHost({ settings: gear ? { features: { 'story-block.rpg': true } } : {} });
     t.after(() => host.close());
     await host.send('Hello.', 'The road.');
     return host;

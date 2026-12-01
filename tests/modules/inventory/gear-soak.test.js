@@ -10,6 +10,7 @@ import { fresh, reply, equip, defNamed } from './gear-inventory.helpers.js';
 import { world, defOf } from './gear-start.helpers.js';
 import { validatePack } from '../../../packs/validate.js';
 import { pack } from '../../packs/helpers/fixtures.js';
+import { weightsOf } from './helpers/weights.js';
 
 const piece = (slot, soak = 2, rarity = 'rare') => ({ id: 'x', kind: 'equipment', slot, rarity, soak });
 
@@ -132,19 +133,14 @@ test('carry: weights in load, the table, and animals add only when they travel w
         'm:d': { name: 'Skiff', kind: 'boat', count: 1, where: 'moored at Eel Wharf' },
     };
     const h = createHarness([module], { state });
-    const base = createHarness([gear0()], { state: crewBare() }).query('gear.carry', {});
-    const carry = h.query('gear.carry', {});
-    assert.equal(carry.unit, 'load');
+    const carry = h.query('items.carry', {});
     assert.deepEqual(carry.animals.map(row => [row.name, row.carry, row.withParty]), [['Dapple', 40, true], ['Nib', 60, true], ['Wain', 60, true], ['Skiff', 100, false]]);
-    assert.equal(carry.capacity - base.capacity, 40 + 60 + 60, 'the boat left at the wharf adds nothing');
-    assert.deepEqual([carry.weights.it_rope0001, carry.weights.it_sword001], [3, 3], 'the rope 3 × 1; the sword the weapon default, 3');
-    assert.equal(h.query('inventory.gear', { owner: 'party' }).carry.capacity, 30 + 160 + 30, 'the whole party\'s: the reader\'s 30, the animals and Ren\'s own 30');
-    assert.equal(h.query('gear.view', {}).carry.capacity, 30 + 160 + 30, 'the Bag\'s load is the whole party\'s');
+    assert.equal(carry.capacity, 30 + 40 + 60 + 60, 'the boat left at the wharf adds nothing');
+    const weights = weightsOf(h.query('gear.view', {}), state.domains.inventory.stacks);
+    assert.deepEqual([weights.it_rope0001, weights.it_sword001], [3, 3], 'the rope 3 × 1; the sword the weapon default, 3');
+    assert.equal(h.query('inventory.gear', { owner: 'party' }).carry.capacity, carry.capacity);
+    assert.equal(h.query('gear.view', {}).carry.capacity, carry.capacity);
 });
-
-function gear0() { return crewState().module; }
-function crewBare() { const { state } = crewState(); state.domains.scene.mounts = {}; return state; }
-
 
 test('a pack item\'s own soak (0…2) is kept and still held to its slot\'s cap; a value over 2 is refused by the pack check', async t => {
     const host = await world(t, { packs: true, items: [
@@ -164,9 +160,9 @@ test('coins weigh nothing: load, weights and the add check agree when the party 
     inv.defs['story/coin'] = def('story/coin', 'Silver', { kind: 'money', stack: true });
     inv.stacks.it_coin0001 = stack('it_coin0001', 'story/coin', 500, {});
     const h = createHarness([module], { state });
-    const carry = h.query('gear.carry', {});
-    assert.equal(carry.weights.it_coin0001, 0);
-    assert.equal(carry.load, Object.values(carry.weights).reduce((sum, n) => sum + n, 0), 'load = the sum of the weights');
-    assert.equal(carry.load, h.query('gear.carry', {}).bag + Object.entries(carry.weights).filter(([id]) => inv.stacks[id].owner !== 'party').reduce((sum, [, n]) => sum + n, 0));
+    const carry = h.query('items.carry', {});
+    const weights = weightsOf(h.query('gear.view', {}), inv.stacks);
+    assert.equal(weights.it_coin0001, 0);
+    assert.equal(carry.load, Object.entries(weights).filter(([id]) => inv.stacks[id].owner === 'party').reduce((sum, [, n]) => sum + n, 0), 'your load: your own stacks\' weights');
     assert.equal(h.query('gear.view', {}).carry.load, h.query('inventory.gear', { owner: 'party' }).carry.load);
 });

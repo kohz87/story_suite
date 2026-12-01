@@ -21,14 +21,13 @@ export const props = {
     currency: { type: 'object', default: Object.freeze({}) },
     itemCount: { type: 'number', default: 1 },
     itemNote: { type: 'string', default: '' },
-    // kind 'item' while Gear in fights is on, for a piece of equipment: `{ kind: 'equipment', stack, owner, by, place, slot, owners: [{ value, label }] }` adds the two choices
+    // kind 'item' with the gear view, for a piece of equipment: `{ kind: 'equipment', stack, owner, by, place, slot, owners: [{ value, label }] }` adds the two choices
     // Slot (the eight places, or none) and Equipped by (a member, or none); a changed choice goes through inventory.transfer / item.equip / inventory.unequip.
     gear: { type: 'object', default: Object.freeze({}) },
     // kind 'fields': one input per entry, `{ key, label, type: 'text' | 'number' | 'choice' | 'time', value, min?, max?, maxLength?, options?, soft?, group?, row? }`;
     // only the changed ones go in the payload. `choice` is a select over `options` (strings or `{ value, label }`); `time` is a time of day ("13:30", '' for none);
     // a `text` field with `options` suggests them. A field may also carry `disabled` (read-only, dimmed; `title` says why) and `showWhen: { key, in: [values] }` (drawn only while
-    // that box holds one of them; a hidden box is not read). Two more kinds of entry have no box: `note` (`text`, a muted line) and `points` (a live line: `rarity` the box that
-    // names the rarity, `lines` the [stat box, points box] pairs, `budget` the points a rarity allows, `words`, `text` with {n} {max} {a} {rarity}, `none` for a budget of 0).
+    // that box holds one of them; a hidden box is not read). One more kind of entry has no box: `note` (`text`, a muted line).
     // `soft` keeps `min`/`max` as hints on the box and clamps nothing. A `group` is a heading the fields under it sit
     // beneath (one fieldset per group, in order of first use); fields with the same `row` sit side by side. A blank number that was blank stays unchanged.
     fields: { type: 'array', default: Object.freeze([]) },

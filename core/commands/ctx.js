@@ -187,6 +187,13 @@ export function createCtxTools({
                 const found = valueAt(tx.head, at);
                 tx.whileSame.set(at, found === undefined ? undefined : structuredClone(found));
             },
+            // The command takes `item` out of the list at `path` (any domain's; it is read, not written): it only makes sense while the list holds that
+            // item (SPEC §2.2 rule k, `has`), and on replay the list is written as it is then, less that item, not as the stored whole list was.
+            whileListed(domain, path, item) {
+                open();
+                if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A list to hold the changes to is a path inside the domain, like "/npcs/x/keepsakes", not "${path}".`);
+                tx.listed.set(`/domains/${escapeKey(domain)}${path}`, structuredClone(item));
+            },
             // This command's appends to the list at `path` (`add <path>/-`) are a set's: whoever is added is there
             // once. Marked `unique`, they are passed over on replay when the list holds that item already
             // (the reply that dropped it was deleted), instead of listing it twice (SPEC §2.2 rule e).

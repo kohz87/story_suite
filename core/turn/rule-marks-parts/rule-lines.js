@@ -50,9 +50,9 @@ export const RULE_LINES = Object.freeze({
     assistFactionFresh: () => false,
     // Judge the safety net's arrivals against the end of a reply only when it carries this mark.
     assistPresent: () => false,
-    // A story `+ item` line over its rarity's budget keeps the stats in the order the line wrote them (domains/inventory/story.js statWords). Static per chat: only a reply's first live capture is marked.
+    // (No longer read: a story `+ item` line's stat words were dropped with the gear stat points, bag drop 3. The mark stays for the recorded rule tables.)
     gearOrder: () => false,
-    // Quick weapons (cane, rapier, katana, sabre, whip, estoc, scimitar) raise AGI in an item the reply defines (domains/gear/stats.js defaultStat). Static per chat: only a reply's first live capture is marked.
+    // (No longer read: quick weapons raising AGI went with the gear stat points, bag drop 3. The mark stays for the recorded rule tables.)
     gearFinesse: () => false,
     // A new item stack's id comes from the receipt's id stream, not the roll stream (domains/inventory/stacks.js newStackId), so a Re-read that adds an earlier `+ item` line keeps the ids of later ones. Static per chat: only a reply's first live capture is marked; an older reply keeps its ids.
     itemIds: () => false,
@@ -60,8 +60,7 @@ export const RULE_LINES = Object.freeze({
     consumableRecovery: () => false,
     // A new `~ place` the story names while the party is in a settlement, with no travel, is filed inside it ("Town / Spot") and is no settlement itself (domains/scene/place-inside.js). Static per chat: only a reply's first live capture is marked; an older reply keeps the place as written.
     placeInside: () => false,
-    // `+ item` and `~ item … qty` are held to the carry limit counted with every member's own room and without that of anyone who left (domains/inventory/story-parts/item.js
-    // storyCarry). A reply with no mark is judged by the count from before (`gear.carry { legacy }`). A `- item` line adds nothing.
+    // (No longer read: the carry limit counts the reader's own load only, bag drop 3, so no member's room or a leaver's matters. The mark stays for the recorded rule tables.)
     carryRoster: line => line?.kind === 'item' && line.op !== '-',
     // `~ rest` is refused only while a fight is still on (foes this reply touched, or touched within 60 story minutes; with no clock, this reply or the one before), not for any foes
     // left standing (Text RPG module-parts/kinds/rest.js); a `? try` `against:` a named group is such a touch. A reply with no mark is refused while any group stands, with no receipt.
@@ -84,7 +83,7 @@ export const RULE_LINES = Object.freeze({
     // `~ npc Name | toward:` writes who the reader is to them (the dossier's "Who you are to them"). A reply with no mark keeps the label unused, as an unknown one.
     npcToward: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'toward'),
     // `+ item` and `~ item … qty` are held to a carry limit that counts a mount whose `where` names the reader's character or a party member ("Rav, Torka") as with the party
-    // (domains/inventory/gear/carry-parts/mount-travel.js; for a story line the names are those held in state, never the live persona name). A reply with no mark reads mounts without those names (`gear.carry { riders: false }`). Same item lines as `carryRoster`.
+    // (inventory/gear/carry-parts/mount-travel.js; for a story line the names are those held in state, never the live persona name). A reply with no mark reads mounts without those names (`items.carry { riders: false }`). Same item lines as `carryRoster`.
     // Also `+ mount`: the party keeps up to 12 mount rows (scene/mounts-parts/apply.js). A reply with no mark still refuses a seventh.
     mountRiders: line => (line?.kind === 'item' && line.op !== '-') || (line?.kind === 'mount' && line.op === '+'),
     // `+ item … | kind: supply` makes a new item of the inventory kind `supply`, with Gear on or off (inventory stacks-parts/def-build.js). A reply with no mark builds the item as it did.
@@ -132,4 +131,7 @@ export const RULE_LINES = Object.freeze({
     // `! time +453d 6:15 am` (a stretch, then a bare clock time or part of the day) is read as `! time +453d` then `~ time 6:15 am` (Story Director tracker/time-parts/stretch-clock.js).
     // A reply with no mark reads the whole as a clock time, as before. Any time line counts, as for `clockFace`, so an old reply with one never gains it on Continue or Re-read.
     timeJoin: line => line?.kind === 'time',
+    // A slightly wrong item line is understood: a count written in the name or on its own becomes the quantity, and a label with no | before it is
+    // refused (modules/inventory/lenient-item.js). A reply with no mark keeps the name as written. Any item line counts, so an old reply with one never gains it on Re-read.
+    itemLenient: line => line?.kind === 'item',
 });

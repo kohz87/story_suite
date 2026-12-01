@@ -64,7 +64,7 @@ test('a person page left open is closed when the suite is opened again on a tab,
   doc.querySelector('#story-suite-ui-menu').click();
   await settle();
   assert.equal(doc.querySelector('.dossier'), null, 'the page went');
-  assert.equal(doc.querySelector('.su-panel').getAttribute('data-tab'), 'bag', 'the retired Now asks for the first tab listed (RPG is off here)');
+  assert.equal(doc.querySelector('.su-panel').getAttribute('data-tab'), 'party', 'the retired Now asks for the first tab listed (the roster answers, since the Bag always has gear)');
   assert.ok(doc.querySelector('.su-card-slot button[aria-label="Game screen"]'), 'the new view\'s game screen button on its card');
 });
 

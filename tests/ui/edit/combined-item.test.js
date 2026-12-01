@@ -10,7 +10,7 @@ import { queries, show, settle, text } from '../screens/helpers.js';
 test('the single item form validates, cancels and saves only changed fields', async () => {
     const module = core(), state = stocked(module);
     const { el, doc, calls } = show(inventoryScreen, { state, query: queries(module, state) });
-    const rope = el.querySelectorAll('.item').find(row => row.querySelector('.name').textContent === 'Rope');
+    const rope = el.querySelectorAll('li.item').filter(row => row.querySelector('.name')).find(row => row.querySelector('.name').textContent === 'Rope');
     const pencil = rope.querySelector('.ss-w-editable-pencil');
     pencil.click();
     let inputs = rope.querySelectorAll('.ss-w-editable-form input');

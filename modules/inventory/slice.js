@@ -1,11 +1,10 @@
-// The inventory domain's whole-slice validator (moved out of domains/inventory.js unchanged; inventory.js re-exports it). It sits above loot.js
-// (it checks the loot offers), so it cannot live in validate.js, which loot.js imports.
+// The inventory domain's whole-slice validator (moved out of domains/inventory.js unchanged; inventory.js re-exports it). It checks the
+// defs, stacks, wallets and aliases.
 
 import { isPlainObject, OWNER_RE } from '../scene/domains/common.js';
 import { WALLET_KEY } from './money.js';
 import { isId } from '../../core/registry/check.js';
 import { defErrors, isCount, nonBlank, COND_MAX, condLogErrors, keptErrors, BAG_PLACE } from './state.js';
-import { lootErrors } from './loot.js';
 
 export function validateInventory(slice) {
     if (!isPlainObject(slice)) return ['The inventory is not a record.'];
@@ -43,6 +42,10 @@ export function validateInventory(slice) {
         if (stack.cond !== undefined && !(Number.isSafeInteger(stack.cond) && stack.cond >= 0 && stack.cond <= COND_MAX)) {
             errors.push(`${label} has a condition of ${stack.cond}; it is a whole number from 0 to ${COND_MAX}.`);
         }
+        // (`in` may outlive its container, a reply deleted before this one: readers then take the stack as loose, container-holder.js)
+        if (stack.in !== undefined && !isId(stack.in, 'it')) errors.push(`${label} is inside something that is not an item stack ID.`);
+        if (stack.place !== undefined && !nonBlank(stack.place)) errors.push(`${label} is left at a place with no name.`);
+        if (stack.place !== undefined && stack.equipped !== null) errors.push(`${label} is both worn and left at a place.`);
         if (stack.key !== undefined && stack.key !== true) errors.push(`${label} is marked as a key item with something other than true.`);
         if (stack.story !== undefined && stack.story !== true) errors.push(`${label} is marked as the story's with something other than true.`);
         if (stack.bound !== undefined && !(typeof stack.bound === 'string' && stack.bound !== 'party' && OWNER_RE.test(stack.bound))) errors.push(`${label} is bound to something that is not a party member's ID.`);
@@ -62,7 +65,6 @@ export function validateInventory(slice) {
         if (!key || key !== key.trim().toLowerCase()) errors.push(`The item name "${key}" is not written in lowercase.`);
         if (!isPlainObject(defs[id])) errors.push(`The item name "${key}" points to a definition that does not exist (${id}).`);
     }
-    if (slice.loot !== undefined) errors.push(...lootErrors(slice.loot));
     if (slice.condLog !== undefined) errors.push(...condLogErrors(slice.condLog));
     if (slice.kept !== undefined) errors.push(...keptErrors(slice.kept));
     return errors;

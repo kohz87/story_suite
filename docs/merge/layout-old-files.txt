@@ -1424,10 +1424,8 @@ packages/story-block/src/v2/domains/core/part.js
 packages/story-block/src/v2/domains/digest.js
 packages/story-block/src/v2/domains/gear-parts/carry-load.js
 packages/story-block/src/v2/domains/gear-parts/carry-mounts.js
-packages/story-block/src/v2/domains/gear-parts/carry-picture.js
 packages/story-block/src/v2/domains/gear-parts/conditions-steps.js
 packages/story-block/src/v2/domains/gear-parts/conditions-words.js
-packages/story-block/src/v2/domains/gear-parts/stats-defs.js
 packages/story-block/src/v2/domains/gear-parts/stats-rarity.js
 packages/story-block/src/v2/domains/gear-parts/stats-slots.js
 packages/story-block/src/v2/domains/gear-parts/views-answers.js
@@ -1437,12 +1435,10 @@ packages/story-block/src/v2/domains/gear.js
 packages/story-block/src/v2/domains/gear/carry-parts/load.js
 packages/story-block/src/v2/domains/gear/carry-parts/mount-kinds.js
 packages/story-block/src/v2/domains/gear/carry-parts/mount-travel.js
-packages/story-block/src/v2/domains/gear/carry-parts/picture.js
 packages/story-block/src/v2/domains/gear/carry.js
 packages/story-block/src/v2/domains/gear/conditions-parts/steps.js
 packages/story-block/src/v2/domains/gear/conditions-parts/words.js
 packages/story-block/src/v2/domains/gear/conditions.js
-packages/story-block/src/v2/domains/gear/stats-parts/budget.js
 packages/story-block/src/v2/domains/gear/stats-parts/constants.js
 packages/story-block/src/v2/domains/gear/stats-parts/define.js
 packages/story-block/src/v2/domains/gear/stats-parts/hand.js
@@ -1451,11 +1447,9 @@ packages/story-block/src/v2/domains/gear/stats-parts/shared-words.js
 packages/story-block/src/v2/domains/gear/stats-parts/slots.js
 packages/story-block/src/v2/domains/gear/stats-parts/soak-total.js
 packages/story-block/src/v2/domains/gear/stats-parts/soak.js
-packages/story-block/src/v2/domains/gear/stats-parts/stat-choice.js
 packages/story-block/src/v2/domains/gear/stats-parts/weight.js
 packages/story-block/src/v2/domains/gear/stats.js
 packages/story-block/src/v2/domains/gear/views-parts/answers.js
-packages/story-block/src/v2/domains/gear/views-parts/bonus-text.js
 packages/story-block/src/v2/domains/gear/views-parts/queries.js
 packages/story-block/src/v2/domains/gear/views-parts/soak.js
 packages/story-block/src/v2/domains/gear/views-parts/view.js
@@ -1482,14 +1476,6 @@ packages/story-block/src/v2/domains/inventory/lines-parts/carry.js
 packages/story-block/src/v2/domains/inventory/lines-parts/quantity.js
 packages/story-block/src/v2/domains/inventory/lines-parts/tally.js
 packages/story-block/src/v2/domains/inventory/lines.js
-packages/story-block/src/v2/domains/inventory/loot-parts/capture.js
-packages/story-block/src/v2/domains/inventory/loot-parts/guard-names.js
-packages/story-block/src/v2/domains/inventory/loot-parts/guard.js
-packages/story-block/src/v2/domains/inventory/loot-parts/limits.js
-packages/story-block/src/v2/domains/inventory/loot-parts/offer-shape.js
-packages/story-block/src/v2/domains/inventory/loot-parts/shared-owned.js
-packages/story-block/src/v2/domains/inventory/loot-parts/take.js
-packages/story-block/src/v2/domains/inventory/loot.js
 packages/story-block/src/v2/domains/inventory/prompt-parts/packing.js
 packages/story-block/src/v2/domains/inventory/prompt-parts/phrases.js
 packages/story-block/src/v2/domains/inventory/prompt-parts/tail.js
@@ -2524,7 +2510,6 @@ packages/story-block/tests/v2/break/r2-b3-rebase-take-to-zero.test.js
 packages/story-block/tests/v2/break/reconcile-renumber-problems.test.js
 packages/story-block/tests/v2/break/replay-new-key.test.js
 packages/story-block/tests/v2/break/rx-capture-extractor-reasoning.test.js
-packages/story-block/tests/v2/break/rx-capture-loot-names.test.js
 packages/story-block/tests/v2/break/rx-timeline-cond-delete.test.js
 packages/story-block/tests/v2/break/rx-ui-meter-huge.test.js
 packages/story-block/tests/v2/capture.test.js
@@ -2583,8 +2568,6 @@ packages/story-block/tests/v2/domains/coins.test.js
 packages/story-block/tests/v2/domains/definitions.test.js
 packages/story-block/tests/v2/domains/digest.test.js
 packages/story-block/tests/v2/domains/fixtures.js
-packages/story-block/tests/v2/domains/fixtures/loot-2.6.0-f74bab2-chat.json
-packages/story-block/tests/v2/domains/fixtures/loot-take-2.6.0-chat.json
 packages/story-block/tests/v2/domains/fixtures/rules-seam-vectors.js
 packages/story-block/tests/v2/domains/gear-cond.test.js
 packages/story-block/tests/v2/domains/helpers/fake-ctx.js
@@ -2649,7 +2632,6 @@ packages/story-block/tests/v2/finish-selection-fallback.test.js
 packages/story-block/tests/v2/fixtures/ersveil-2.0.0-pack.json
 packages/story-block/tests/v2/fixtures/fixture-2.6.1-pinned-ersveil.jsonl
 packages/story-block/tests/v2/fixtures/fixture-2.6.1-rules-hash.json
-packages/story-block/tests/v2/fixtures/inventory-gear-off.html
 packages/story-block/tests/v2/fixtures/key-item-chat.json
 packages/story-block/tests/v2/fixtures/no-kind-identity.json
 packages/story-block/tests/v2/fixtures/old-cap-capped-chat.json
@@ -2659,7 +2641,6 @@ packages/story-block/tests/v2/followups.test.js
 packages/story-block/tests/v2/gather.test.js
 packages/story-block/tests/v2/gear-add-kind.test.js
 packages/story-block/tests/v2/gear-bind.test.js
-packages/story-block/tests/v2/gear-carry-field.test.js
 packages/story-block/tests/v2/gear-cast.test.js
 packages/story-block/tests/v2/gear-fix.test.js
 packages/story-block/tests/v2/gear-int.test.js
@@ -2670,7 +2651,6 @@ packages/story-block/tests/v2/gear-inventory.helpers.js
 packages/story-block/tests/v2/gear-soak-replay.test.js
 packages/story-block/tests/v2/gear-soak.test.js
 packages/story-block/tests/v2/gear-start-kit.test.js
-packages/story-block/tests/v2/gear-start-repoint.test.js
 packages/story-block/tests/v2/gear-start-ui.test.js
 packages/story-block/tests/v2/gear-start.helpers.js
 packages/story-block/tests/v2/gear-ui-inventory.test.js
@@ -2841,10 +2821,6 @@ packages/story-block/tests/v2/lifecycle-peers.test.js
 packages/story-block/tests/v2/lifecycle.helpers.js
 packages/story-block/tests/v2/long-chat-saves.test.js
 packages/story-block/tests/v2/long-chat.helpers.js
-packages/story-block/tests/v2/loot-undo-core.test.js
-packages/story-block/tests/v2/loot-undo-timeline.test.js
-packages/story-block/tests/v2/loot-undo.helpers.js
-packages/story-block/tests/v2/loot.test.js
 packages/story-block/tests/v2/matrix/fixtures/broken/src/v2/module.js
 packages/story-block/tests/v2/matrix/runner.test.js
 packages/story-block/tests/v2/model-call-core.test.js
@@ -2992,7 +2968,6 @@ packages/story-block/tests/v2/screens/definitions.test.js
 packages/story-block/tests/v2/screens/helpers.js
 packages/story-block/tests/v2/screens/home-layout.test.js
 packages/story-block/tests/v2/screens/inventory-folds.test.js
-packages/story-block/tests/v2/screens/loot-equip.test.js
 packages/story-block/tests/v2/screens/reply-card-lines.test.js
 packages/story-block/tests/v2/screens/show-more.test.js
 packages/story-block/tests/v2/screens/summary.test.js

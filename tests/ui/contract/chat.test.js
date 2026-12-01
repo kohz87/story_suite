@@ -15,7 +15,7 @@ function makeChatVm() {
         closed: { date: 'Goldwane 13', time: '9:30 am', place: 'Guild Office, Bluewatch', weather: 'cold drizzle', faces: [{ personId: 'temiwa', name: 'Sister Temiwa', portrait: null }], you: { name: 'Rav', portrait: null, rank: null }, purse: '3 gold', tags: [{ tone: 'blue', text: 'tired' }] },
       },
     ],
-    head: { index: 3, actions: { fight: false, loot: [], points: null, overdue: { n: 1, names: ['the bill'] }, joins: [], offers: 0, unrecorded: false } },
+    head: { index: 3, actions: { fight: false, points: null, overdue: { n: 1, names: ['the bill'] }, joins: [], offers: 0, unrecorded: false } },
     replyMenu: {
       at: 'Goldwane 13, 9:30 am',
       lines: [

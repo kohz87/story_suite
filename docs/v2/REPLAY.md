@@ -165,7 +165,7 @@ Story Block's data modules (DATA_MODULES.md) use this API as an owner: `owner: '
 `dm.pin`, `dm.attach`, `dm.migrate`, `dm.act`, `dm.set`, `dm.tick`, `dm.define`, `dm.redefine` and `dm.remove`.
 Pin, attach, migrate and the three block-definition commands are reply-bound. Its replay guard is the host-owned dispatcher in
 `domains/index.js` (`hostOwned`, so no owner readiness enters a checkpoint's `guardEnv`): `dm.*` goes to
-`dataModuleGuard`, `inventory.reader-edit` to the inventory edit guard, loot predicates to the loot guard, and other
+`dataModuleGuard`, `inventory.reader-edit` to the inventory edit guard, and other
 predicates to the timeline guard. An unknown `dm.*` predicate fails closed.
 The guard reads the state before the block, `recorded`, the Source and its one declared replay query, `dataModules.replayInputs`
 (the pin, the generation, the attached subject, the paths the action read, the prefix projections of the clock and the actors);
@@ -199,28 +199,6 @@ off with a Problem. Removing a block drops its active instance but retains its h
 ## Event decisions
 
 An `events.fire` of a `decision` group stores a guard whose input is a hash of the whole state before it. A Re-read or a reconcile asks the guard first, on the state before the block: while it holds the stored block is replayed as it is and the decision is not run again; only when it fails (an earlier reply changed) the due alternative is worked out again. So a scoring change (Director update, `ripples.packSway`, table order) never rewrites a throne already told. Code: `replanned` in `store/replay-blocks.js`, the kept-block path in `store/write/replace.js`.
-
-## Loot take guards
-
-A reader's loot take (`inventory.lootTake`, SPEC §7) is a guarded block of Story Block's own: `owner: 'story-block'`,
-predicate `{ kind: 'loot.take', sid, claim, items: [{ name, qty }], coin }` (the offering reply's record ID, the offer's
-claim, the offer's names and how many of each were taken, the coin taken), `inputHash` the hash of the predicate, no
-`recorded`, `rulesHash: null`. The host-owned dispatcher in `domains/index.js` sends it to `lootTakeGuard`
-(`domains/inventory.js`), which reads only the state before the block: the take applies while `inventory.loot[sid]` is
-there under the same claim and lays out at least as many of each taken thing as were taken, and at least the coin taken.
-A taken name means the one thing of the offer the inventory's own lookup finds for it (`names.js` `resolveDef` over the
-offer's things: the exact name first, then singular and plural, the name without portion words, then the word-order key),
-so a Re-read that writes "Torches" for the "Torch" taken keeps the take; a name that means none of the offer's things, or
-two of them, or the thing another taken name means, does not hold. Everything else the take did (which definitions, which stacks, the 50 cap of a thing that does
-not stack) was decided when the reader took and is replayed as stored. So a take on the offering reply or on a later
-one is off after that reply is deleted, or edited and Re-read without what was taken; an unchanged or still-authorizing
-Re-read keeps it; putting the offer back brings it back while its claim is free. A take stored before 2.6.1 is a legacy
-block and replays as before. Tests: `tests/v2/loot-undo.test.js`.
-
-The offer itself (`? loot`, `captureLoot`) is a reply-bound guarded block of Story Block's own (predicate
-`{ kind: 'loot.offer', sid }`, `replyBound: true`; its guard checks only its shape), so it goes with its reply in every
-case, also when deleting the earliest replies carries the rest of what they did forward (below). A take of it, on that reply
-or a later one, then finds no offer and is off. Offers stored before 2.6.1 are legacy blocks and are carried as before.
 
 ## Source map and ids
 

@@ -24,10 +24,10 @@ test('Story Block registers its own owner (RPG, Gear, XP rate) and the sdk lets 
     const state = { portraitPromptFormat: 'hybrid', scanEvery: 4 };
     const off = host.sdk.registerCardSettings(nsd(state));
     assert.equal(typeof off, 'function');
-    const card = { 'story-block.rpg': true, 'story-block.gear': true, 'story-block.rpgXpRate': 150, 'npc-state-delta.portraitPromptFormat': 'natural' };
-    assert.deepEqual(cs.plan(card).items.map(item => item.text), ['RPG on', 'Gear on', 'XP rate 150%', 'NPC State portraits Natural']);
+    const card = { 'story-block.rpg': true, 'story-block.rpgXpRate': 150, 'npc-state-delta.portraitPromptFormat': 'natural' };
+    assert.deepEqual(cs.plan(card).items.map(item => item.text), ['RPG on', 'XP rate 150%', 'NPC State portraits Natural']);
     host.features.set('story-block.rpg', true);
-    assert.deepEqual(cs.plan(card).items.map(item => item.text), ['Gear on', 'XP rate 150%', 'NPC State portraits Natural'], 'the RPG is on already');
+    assert.deepEqual(cs.plan(card).items.map(item => item.text), ['XP rate 150%', 'NPC State portraits Natural'], 'the RPG is on already');
     assert.deepEqual(cs.plan({ 'story-block.rpgXpRate': 100, 'story-block.rpg': 'yes' }).items, [], '100 is the current rate; "yes" is not a boolean');
     off();
     assert.deepEqual(cs.plan(card).missing, ['npc-state-delta'], 'an owner that is not registered is a missing extension');
@@ -38,14 +38,13 @@ test('applying Story Block\'s own settings persists them exactly as the settings
     t.after(() => host.close());
     const cs = host.cardSettings;
     const before = host.st.settingsSaves;
-    const { items } = cs.plan({ 'story-block.rpg': true, 'story-block.gear': true, 'story-block.rpgXpRate': 150 });
+    const { items } = cs.plan({ 'story-block.rpg': true, 'story-block.rpgXpRate': 150 });
     const done = await cs.apply(items);
-    assert.deepEqual(done.applied.map(item => item.key), ['rpg', 'gear', 'rpgXpRate']);
+    assert.deepEqual(done.applied.map(item => item.key), ['rpg', 'rpgXpRate']);
     assert.deepEqual(done.failed, []);
     assert.ok(host.st.settingsSaves > before, 'saveSettingsDebounced ran');
     const stored = host.ctx.extensionSettings.storySuite;
     assert.equal(stored.features['story-block.rpg'], true);
-    assert.equal(stored.features['story-block.gear'], true);
     assert.equal(stored.modules['story-block'].rpgXpRate, 150);
     assert.equal(host.registry.featureOn('story-block.rpg'), true);
     assert.equal(host.settings('story-block').rpgXpRate, 150);
@@ -53,12 +52,11 @@ test('applying Story Block\'s own settings persists them exactly as the settings
     const other = await createHost({ core: true, lazyRpg: false });
     t.after(() => other.close());
     other.features.set('story-block.rpg', true);
-    other.features.set('story-block.gear', true);
     other.settings.set('story-block', 'rpgXpRate', 150);
     assert.deepEqual(JSON.stringify(other.ctx.extensionSettings.storySuite.features), JSON.stringify(stored.features));
     assert.deepEqual(other.ctx.extensionSettings.storySuite.modules['story-block'], stored.modules['story-block']);
     // and a card that now matches lists nothing
-    assert.deepEqual(cs.plan({ 'story-block.rpg': true, 'story-block.gear': true, 'story-block.rpgXpRate': 150 }).items, []);
+    assert.deepEqual(cs.plan({ 'story-block.rpg': true, 'story-block.rpgXpRate': 150 }).items, []);
 });
 
 test('the public api does not carry registerCardSettings; the internal sdk does', async t => {

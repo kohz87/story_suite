@@ -2,7 +2,7 @@
 // modules and the optional Lean RPG, then adds the host's guards, capture dispatcher and queries.
 
 import { createAssistPart } from '../../../assist/index.js';
-import { INVENTORY_FEATURES, INVENTORY_EDIT_GUARD, LOOT_KINDS, inventoryEditGuard, lootTakeGuard } from '../../../inventory/index.js';
+import { INVENTORY_FEATURES, INVENTORY_EDIT_GUARD, inventoryEditGuard } from '../../../inventory/index.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
 import { CHATTER_BLOCKS, CHOICE_BLOCKS, chatterCap, chatterGrammar, choiceGrammar, headChatter, replyChoices, sceneChatter } from '../../extras.js';
 import { createEvidenceQuery } from '../../../../core/evidence.js';
@@ -48,7 +48,7 @@ const SCREEN_TABS = Object.freeze(['inventory', 'scene']);
  * `assist`: the assist part (pre-roll classifier, after-reply extractor; both off by default).
  */
 export function createCoreModule({ hooks = () => [], settings = () => ({}), version = '2.0.0-alpha.1', packs = livePacks, command, query, assist = null, hookEntries = null, problem = null, extras = null, timeline = () => null, dataModules = {}, leanRpg = {}, flagOn = () => false, interaction = () => null } = {}) {
-    const core = createCorePart({ hooks, settings, hookEntries, problem, query, rpgOn: () => { try { return extras?.rpgOn?.() === true; } catch { return false; } }, gearOn: () => { try { return extras?.gearOn?.() === true; } catch { return false; } }, persona: () => extras?.persona?.() ?? '', readers: () => extras?.readers?.() ?? null, greetingOnly: () => extras?.greetingOnly?.() ?? null, chatEmpty: () => extras?.chatEmpty?.() === true, economy: () => (typeof packs.economy === 'function' ? packs.economy() : null), youRank: () => youRankOf(typeof packs.packs?.packs === 'function' ? packs.packs.packs() : [], packs.packs?.own?.read?.().rankLabel) });
+    const core = createCorePart({ hooks, settings, hookEntries, problem, query, rpgOn: () => { try { return extras?.rpgOn?.() === true; } catch { return false; } }, persona: () => extras?.persona?.() ?? '', readers: () => extras?.readers?.() ?? null, greetingOnly: () => extras?.greetingOnly?.() ?? null, chatEmpty: () => extras?.chatEmpty?.() === true, economy: () => (typeof packs.economy === 'function' ? packs.economy() : null), youRank: () => youRankOf(typeof packs.packs?.packs === 'function' ? packs.packs.packs() : [], packs.packs?.own?.read?.().rankLabel) });
     // The reader's cap on Inner chatter lines a reply (1 to 10; 3 unless set).
     const chatterCapNow = () => { try { return chatterCap(settings()?.chatterMax); } catch { return chatterCap(); } };
     const events = createEventsPart({
@@ -57,14 +57,14 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
     });
     const dataPart = createDataModulesPart({ packs: packs.packs, settings: () => settings(), ...dataModules });
     // The RPG's pre-call and rolls (`leanRpg`: the runtime's queued model call, the chat and its metadata; src/v2/lean-rpg/).
-    const rpg = createLazyRpgPart({ ...leanRpg, persona: () => extras?.persona?.() ?? '', rosterOn: () => { try { return extras?.rpgOn?.() === true && extras?.gearOn?.() === true; } catch { return false; } } });
+    const rpg = createLazyRpgPart({ ...leanRpg, persona: () => extras?.persona?.() ?? '', rosterOn: () => { try { return extras?.rpgOn?.() === true; } catch { return false; } } });
     const merged = mergeParts([core, packs.part, createFramePart({ installed: packs.packs, chatId: () => { try { return extras?.chatId?.() ?? ''; } catch { return ''; } } }), events, assist ?? createAssistPart({ settings: () => settings() }), createTimelinePart({ timeline }), dataPart, rpg, createPeoplePart()], { flagOn: name => { try { return flagOn(name) === true; } catch { return false; } } });
     const timelineGuard = merged.hooks.replayGuard;
     // The interaction kinds modules register (`interaction(kindId)`: the kind or null) and the settle that plays them (interaction/settle.js).
     const interactionGuard = interactionGuardFor(interaction);
     const interactionCommands = createInteractionCommands({ kindOf: interaction });
-    // One host-owned hook for the host's guarded blocks, by predicate: data modules (`dm.*`), the RPG's fight XP and practice,
-    // a loot offer or take (`loot.offer`, `loot.take`, inventory.js), else the timeline's.
+    // One host-owned hook for the host's guarded blocks, by predicate: data modules (`dm.*`), the RPG's fight XP, practice and
+    // story checks, a loot offer or take (`loot.offer`, `loot.take`, inventory.js), the reader's Bag edits, else the timeline's.
     merged.hooks.replayGuard = Object.assign((view, info) => {
         const kind = String(info?.guard?.predicate?.kind ?? '');
         if (kind === 'interaction') return interactionGuard(view, info);
@@ -76,7 +76,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
             return guard.owner === 'story-block' && guard.version === 2 && guard.rulesHash === null && guard.inputHash === stateHash(view.state)
                 ? { ok: true } : { ok: false, reason: 'the story before this event decision changed' };
         }
-        return LOOT_KINDS.includes(kind) ? lootTakeGuard(view, info) : timelineGuard(view, info);
+        return timelineGuard(view, info);
     }, { hostOwned: true });
     return {
         id: CORE_MODULE_ID,

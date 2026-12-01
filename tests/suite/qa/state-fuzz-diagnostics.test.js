@@ -11,7 +11,7 @@ import { fuzz } from './helpers/state-fuzz-run.js';
 import { tempDir } from '../../../scripts/temp-dir.mjs';
 
 test('refused rare shield then story-given Iron Key equipment leaves every replay unchanged', async t => {
-    const host = await createHost({ settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } });
+    const host = await createHost({ settings: { features: { 'story-block.rpg': true } } });
     t.after(() => host.close());
     await host.send('Search.', 'A key.\n<Changes>\n+ item Iron Key\n</Changes>');
     const index = host.store.headIndex();
@@ -31,7 +31,7 @@ test('refused rare shield then story-given Iron Key equipment leaves every repla
     for (const [i, payload] of actions.entries()) {
         const result = await host.sdk.command('inventory.add', payload);
         assert.equal(result.code, 'REFUSED', result.message);
-        assert.match(result.message, i === 0 ? /Rarity and bonuses/ : /already in your things/);
+        assert.match(result.message, i === 0 ? /Rarity comes from the story/ : /already in your things/);
         assert.deepEqual(host.ctx.chat, chat, 'the refused command stores nothing');
         assert.deepEqual(host.head(), state, 'the live state and item definition are unchanged');
         assert.deepEqual(host.store.at(index), state, 'the carrier state is unchanged');

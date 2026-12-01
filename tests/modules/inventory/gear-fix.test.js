@@ -17,6 +17,7 @@ import { pack } from '../../packs/helpers/fixtures.js';
 import { writeKeepsakes } from './gear-keepsakes.helpers.js';
 import { character, sheetDomain } from '../rpg/helpers.js';
 import { seedCrypto } from '../../suite/qa/helpers/seeded.js';
+import { HAND } from './helpers/hand-over.js';
 
 const available = await hostAvailable();
 const skip = available.ok ? false : available.reason;
@@ -58,26 +59,7 @@ async function agrees(host) {
     assert.deepEqual(host.store.problems(), []);
 }
 
-test('R1: the guard asks the state before the roll for the pieces and the load: an empty bag matches a record of no gear; pieces gone or pieces not in the record do not', () => {
-    const inventory = (extra = {}) => ({
-        defs: { 'story/cane-sword': { id: 'story/cane-sword', name: 'Cane Sword', kind: 'equipment', slot: 'weapon', rarity: 'rare', stack: false, stats: { DEX: 2 } } },
-        stacks: { it_1: { id: 'it_1', def: 'story/cane-sword', qty: 1, owner: 'party', equipped: 'weapon', note: '', from: '' }, ...extra },
-    });
-    const state = inv => ({ domains: { inventory: inv, dataModules: sheetDomain({}) } });
-    const bare = { v: 1, who: { astra: { own: ['party'] } } };
-    assert.equal(gearMatches(state({ defs: {}, stacks: {} }), bare, hashJson), true, 'a record of no gear matches an empty bag');
-    assert.equal(gearMatches(state({ defs: {}, stacks: {} }), { v: 1, who: { astra: { own: ['party'], add: { dex: 2 }, items: [{ name: 'Cane Sword', stats: { dex: 2 } }] } } }, hashJson), false, 'the pieces are gone');
-    assert.equal(gearMatches(state(inventory()), bare, hashJson), false, 'pieces worn that the record does not have');
-    const record = { v: 1, who: { astra: { own: ['party'], add: { dex: 2 }, items: [{ name: 'Cane Sword', stats: { dex: 2 } }] } } };
-    assert.equal(gearMatches(state(inventory()), record, hashJson), true, 'the same pieces');
-    assert.equal(gearMatches(state(inventory({ it_2: { id: 'it_2', def: 'story/cane-sword', qty: 1, owner: 'party', equipped: 'weapon', note: '', from: '' } })), record, hashJson), true, 'the first worn piece of a slot is the one that counts');
-    assert.equal(gearMatches(state(inventory()), { ...record, who: { astra: { ...record.who.astra, add: { dex: 3 } } } }, hashJson), false, 'a different bonus');
-});
-
-// ---- R2: `recorded` only from the RPG's own call ----------------------------------------------------------------------------------------------
-
-test('R2: gear.wear { recorded: true } is refused for an event step and a top-level call, gear off or on; the RPG\'s own nested call may', () => {
-    const OFF = { feature: () => false };
+test('R2: gear.wear { recorded: true } is refused for an event step and a top-level call; the RPG\'s own nested call may', () => {
     const ON = { feature: id => id === 'story-block.gear' || id === 'story-block.rpg' };
     const make = () => {
         const module = core();
@@ -86,8 +68,8 @@ test('R2: gear.wear { recorded: true } is refused for an event step and a top-le
         state.domains.inventory.stacks.it_sword001.equipped = 'weapon';
         return createHarness([module], { state });
     };
-    for (const extra of [OFF, ON]) {
-        const h = make();
+    {
+        const h = make(), extra = ON;
         for (const caller of ['event:ambush', null, 'dm']) {
             const rec = h.run('gear.wear', { owner: 'party', slot: 'weapon', steps: 3, recorded: true }, { cause: 'system', caller, extra });
             assert.equal(rec.ok, false, `caller ${caller}`);
@@ -96,13 +78,7 @@ test('R2: gear.wear { recorded: true } is refused for an event step and a top-le
         const ui = h.run('gear.wear', { owner: 'party', slot: 'weapon', steps: 1, recorded: true }, { cause: 'ui', caller: 'story-block', extra });
         assert.equal(ui.ok, false, 'not by a button');
     }
-    // with gear off a pack event's plain gear.wear is refused as it was
-    const off = make().run('gear.wear', { owner: 'party', slot: 'weapon', steps: 1 }, { cause: 'system', caller: 'event:ambush', extra: OFF });
-    assert.equal(off.code, 'REFUSED');
-    // the RPG's own call wears by its record even with the switch off
-    const own = make().run('gear.wear', { owner: 'party', slot: 'weapon', steps: 1, recorded: true }, { cause: 'system', caller: 'story-block', extra: OFF });
-    assert.equal(own.ok, true, JSON.stringify(own));
-    // and an event's plain call wears with gear on
+    // an event's plain call wears
     assert.equal(make().run('gear.wear', { owner: 'party', slot: 'weapon', steps: 1 }, { cause: 'system', caller: 'event:ambush', extra: ON }).ok, true);
 });
 
@@ -121,8 +97,8 @@ async function joinWorld(t, { list = [person({ gear: ['Cane Sword', 'Oak Buckler
     const built = validatePack(raw);
     assert.equal(built.ok, true, JSON.stringify(built.errors));
     const host = await createHost({
-        modules: actors === 'other' ? [{ id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_wessel01', name: 'Wessel' }] } }] : actors ? [ACTORS] : [],
-        settings: { features: { 'story-block.gear': true, 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
+        modules: actors === 'other' ? [{ id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_wessel01', name: 'Wessel' }] } }] : actors ? [ACTORS, HAND] : [],
+        settings: { features: { 'story-block.rpg': true }, modules: { 'story-block': { rpgJoin: 'auto', rpgFormula: 'classic' } },
             packs: [{ id: built.pack.id, version: built.pack.version, enabled, kind: raw.kind, source: 'file', origin: 'test', pack: raw }], ...(enabled ? { selected: { [raw.kind]: raw.id } } : {}) },
     });
     t.after(() => host.close());
@@ -166,7 +142,7 @@ test('R3: a taken slot does not fail the join: the piece is carried, not worn, a
     const host = await joinWorld(t);
     await host.send('An old blade.', reply('+ item Old Blade | kind: weapon | equipped: weapon'));
     const blade = rows(host).find(row => row.name === 'Old Blade');
-    assert.equal((await host.sdk.command('inventory.transfer', { stack: blade.stack, to: 'ac_mara0001' })).ok, true);
+    assert.equal((await host.sdk.command('zz.hand', { stack: blade.stack, to: 'ac_mara0001' })).ok, true);
     assert.equal((await host.sdk.command('item.equip', { stack: blade.stack, owner: 'ac_mara0001', slot: 'weapon' })).ok, true);
     await host.send('Mara walks in.', reply('+ party Mara'));
     assert.equal(joined(host)?.summary.startsWith('Mara joined the party.'), true, 'the join stands');
@@ -186,21 +162,19 @@ test('a roster that does not list the joiner: nothing is given to the party bag 
     assert.deepEqual(rows(host), []);
     assert.equal(joined(host)?.summary, 'Mara joined the party.');
     assert.equal('gear' in joined(host).data, false);
-    assert.deepEqual(host.sdk.query('inventory.gear', { owner: 'party' }).statBonus, { STR: 0, VIT: 0, AGI: 0, DEX: 0, INT: 0, WIS: 0, CHA: 0 }, 'the reader gains nothing');
+    assert.deepEqual(Object.values(host.sdk.query('inventory.gear', { owner: 'party' }).slots).filter(Boolean), [], 'the reader gains nothing');
     assert.equal(host.turn.problems().filter(problem => /Mara's gear stays with Mara \(no party roster\)/.test(JSON.stringify(problem))).length, 1);
     host.store.rebuild();
     assert.deepEqual(rows(host), []);
 });
 
-test('with gear on an item line\'s kind word names the inventory kind (gear off: goods, as 2.17.0): consumable (potion, draught, food), material, quest; a plain item stays goods', { skip }, async t => {
-    for (const gear of [false, true]) {
-        const host = await createHost({ settings: { features: gear ? { 'story-block.gear': true, 'story-block.rpg': true } : {} } });
-        t.after(() => host.close());
-        await host.send('Begin.', 'Opening.');
-        await host.send('Loot.', reply('+ item Healing Draught | kind: consumable', '+ item Red Potion | kind: potion', '+ item Pine Resin | kind: material', '+ item Brass Key | kind: quest', '+ item Odd Stone'));
-        const kind = name => host.sdk.query('inventory.definitions').find(def => def.name === name).kind;
-        assert.deepEqual(['Healing Draught', 'Red Potion', 'Pine Resin', 'Brass Key', 'Odd Stone'].map(kind), gear ? ['consumable', 'consumable', 'material', 'quest', 'goods'] : Array(5).fill('goods'), `gear ${gear}: off builds the def as 2.17.0 did`);
-        host.store.rebuild();
-        assert.deepEqual(host.sdk.query('inventory.definitions').find(def => def.name === 'Healing Draught').kind, gear ? 'consumable' : 'goods');
-    }
+test('an item line\'s kind word names the inventory kind: consumable (potion, draught, food), material, quest; a plain item stays goods', { skip }, async t => {
+    const host = await createHost({ settings: { features: { 'story-block.rpg': true } } });
+    t.after(() => host.close());
+    await host.send('Begin.', 'Opening.');
+    await host.send('Loot.', reply('+ item Healing Draught | kind: consumable', '+ item Red Potion | kind: potion', '+ item Pine Resin | kind: material', '+ item Brass Key | kind: quest', '+ item Odd Stone'));
+    const kind = name => host.sdk.query('inventory.definitions').find(def => def.name === name).kind;
+    assert.deepEqual(['Healing Draught', 'Red Potion', 'Pine Resin', 'Brass Key', 'Odd Stone'].map(kind), ['consumable', 'consumable', 'material', 'quest', 'goods']);
+    host.store.rebuild();
+    assert.equal(kind('Healing Draught'), 'consumable');
 });

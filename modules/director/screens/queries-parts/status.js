@@ -87,7 +87,7 @@ export function statusExtras(state, _args, tools, { settings = null } = {}) {
         // The Rank only where a pack gives the game one: Story Block answers `rankLabel` (its word for it) then, and no `rank` without it.
         rankLabel: isRecord(you) ? cut(text(you.rankLabel), RANK_LABEL_CHARS) : '',
         rank: isRecord(you) && text(you.rankLabel) ? cut(text(you.rank), YOU_CHARS) : '',
-        wearing: isRecord(you) ? cut(text(you.wearing), YOU_CHARS) : '',
+        wearing: isRecord(you) ? cut([you.gear, you.outfit, you.wearing].map(text).filter(Boolean).join(', '), YOU_CHARS) : '',
         condition: isRecord(you) ? cut(text(you.condition), YOU_CHARS) : '',
     };
 }

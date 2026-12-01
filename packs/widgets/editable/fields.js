@@ -1,4 +1,4 @@
-// The editable widget's `fields` form: builds each box, lays grouped fields into rows, keeps live show/points state,
+// The editable widget's `fields` form: builds each box, lays grouped fields into rows, keeps live show state,
 // and reads the boxes back as changed/all values. The returned object keeps the input list mutable so editable.js's
 // open, plan and submit paths share the same entries the user sees.
 import { h } from '../dom.js';
@@ -17,10 +17,9 @@ export function createFields(doc, fieldSlot, nextId) {
     });
 
     function fieldEntry(spec) {
-        if (spec.type === 'note' || spec.type === 'points') {
-            const line = h(doc, 'p', spec.type === 'note' ? 'ss-w-editable-item-hint ss-w-editable-note' : 'ss-w-editable-points');
-            if (spec.type === 'note') line.textContent = String(spec.text ?? '');
-            else line.setAttribute('role', 'status');
+        if (spec.type === 'note') {
+            const line = h(doc, 'p', 'ss-w-editable-item-hint ss-w-editable-note');
+            line.textContent = String(spec.text ?? '');
             return { spec, input: null, node: line, type: spec.type, label: '', options: [] };
         }
         const type = ['number', 'choice', 'time'].includes(spec.type) ? spec.type : 'text';
@@ -99,8 +98,7 @@ export function createFields(doc, fieldSlot, nextId) {
 
     const fields = { inputs: [] };
 
-    // The live parts of a grouped form: a box with `showWhen` is drawn only while the box it names holds one of its values (a group with nothing drawn goes too),
-    // and a `points` line counts the points of the Bonus boxes against what the rarity allows.
+    // The live parts of a grouped form: a box with `showWhen` is drawn only while the box it names holds one of its values (a group with nothing drawn goes too).
     const valueOf = key => fields.inputs.find(entry => entry.input && String(entry.spec.key) === key)?.input?.value ?? '';
     function refresh() {
         for (const entry of fields.inputs) {
@@ -114,21 +112,6 @@ export function createFields(doc, fieldSlot, nextId) {
             const value = String(entry.input.value);
             entry.tone.setAttribute('data-word', entry.options.find(item => String(item.value) === value)?.label ?? '');
             entry.tone.setAttribute('data-tone', value);
-        }
-        for (const entry of fields.inputs) {
-            if (entry.type !== 'points' || entry.hidden) continue;
-            const spec = entry.spec;
-            const rarity = valueOf(String(spec.rarity));
-            const max = Number(spec.budget?.[rarity] ?? 0);
-            let total = 0;
-            for (const [stat, points] of Array.isArray(spec.lines) ? spec.lines : []) {
-                const n = Number(valueOf(String(points)));
-                if (valueOf(String(stat)) && Number.isFinite(n) && n > 0) total += n;
-            }
-            const word = String(spec.words?.[rarity] ?? rarity).toLowerCase();
-            const text = total === 0 && max === 0 ? String(spec.none ?? '') : fill(String(spec.text ?? ''), { n: total, max, a: /^[aeiou]/i.test(word) ? 'an' : 'a', rarity: word });
-            entry.node.textContent = text;
-            entry.node.classList.toggle('ss-w-editable-over', total > max);
         }
     }
 

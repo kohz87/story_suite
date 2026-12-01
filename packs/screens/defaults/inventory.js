@@ -1,4 +1,4 @@
-// Inventory shows the wallet, items, loot and bag actions.
+// Inventory shows the wallet, items and bag actions.
 
 import { KIND_ORDER, RARITIES } from '../../../modules/inventory/index.js';
 import { STRINGS, html, jsonText } from '../../../core/strings.js';
@@ -59,11 +59,10 @@ function itemRow(kind, gear, test) {
           <span class="chip slot" data-if="it.kind == 'equipment' && it.slot != null" title="${html(G.slotTitle)}">{{ it.slot }}</span>` : `
           <span class="chip eq worn-by" data-if="it.equipped != null && it.owner == 'party'" title="${html(S.equippedTitle)}">${html(S.wornByParty)}</span>
           <span class="chip key" data-if="it.key" title="${html(S.keyTitle)}">${html(S.key)}</span>
-          <span class="chip carry" data-if="it.carry" title="${html(S.carryTitle)}">+{{ it.carry }} ${html(S.carry)}</span>
           <span class="rarity">{{ it.rarity }}</span>
           <span class="cond muted" data-if="it.cond != null" title="${html(S.condTitle)}">{{ it.cond }}/100</span>
           <span class="owner muted" data-if="it.owner != 'party'">{{ state.party.actors[it.owner].name }}</span>`;
-    // Gear on, line 2: who has it (Equipped · name, or the lock and Bound · name for a cast member's signature piece), the key, who carries it.
+    // Gear on, line 2: who has it (Equipped · name, or the lock and Bound · name for a cast member's signature piece), the key, who holds it.
     // The line is always there, so every row is as tall as the next.
     const line2 = `
         <div class="g-l2">
@@ -71,18 +70,15 @@ function itemRow(kind, gear, test) {
           <span class="chip eq worn-by bound" data-if="${row}.bound != null" title="${html(G.boundTitle, { name: '{{ ' + row + '.bound.who }}' })}">${LOCK}${html(G.boundBy, { name: '{{ ' + row + '.bound.who }}' })}</span>
           <span class="chip key" data-if="it.key" title="${html(S.keyTitle)}">${html(S.key)}</span>
           <span class="owner muted" data-if="it.owner != 'party'">{{ state.party.actors[it.owner].name }}</span>
-          <span class="carry-note" data-if="${row}.carry > 0">+{{ ${row}.carry }} ${html(S.carry)}</span>
         </div>`;
-    // Line 3: the stat bonus, the condition (bar and word together), then the note (muted), one line; a faint dot only between parts that are there.
+    // Line 3: the condition (bar and word together), then the note (muted), one line; a faint dot only between parts that are there.
     const detail = gear ? `
         <div class="detail gear-line g-l3">
-          <span class="bonus" data-if="${row}.bonus != ''">{{ ${row}.bonus }}</span>
-          <span class="sep" data-if="${row}.bonus != '' && it.kind == 'equipment'" aria-hidden="true">·</span>
           <span class="cpart" data-if="it.kind == 'equipment'">
           <span class="cbar" title="${html(G.condTitle)}" data-bind-var="--ss-fill: ${row}.fill" data-class="w-worn: ${row}.word == 'worn'; w-torn: ${row}.word == 'torn'; w-broken: ${row}.word == 'broken'"><i></i></span>
           <span class="cword" data-class="w-worn: ${row}.word == 'worn'; w-torn: ${row}.word == 'torn'; w-broken: ${row}.word == 'broken'">${['good', 'worn', 'torn', 'broken'].map(word => `<span data-if="${row}.word == '${word}'">${html(G.words[word])}</span>`).join('')}<span data-if="${row}.broken"> ${html(G.brokenNoBonus)}</span></span>
           </span>
-          <span class="sep" data-if="it.note != '' && (${row}.bonus != '' || it.kind == 'equipment')" aria-hidden="true">·</span>
+          <span class="sep" data-if="it.note != '' && it.kind == 'equipment'" aria-hidden="true">·</span>
           <p class="note muted" data-if="it.note">{{ it.note }}</p>
         </div>` : '';
     // Gear on: a bag piece has Equip (choose the wearer; a taken slot swaps, the old piece goes back to the bag); a worn piece has Unequip, or, a cast member's signature piece, its lock.
@@ -206,18 +202,6 @@ ${RARITIES.map(rarity => `          <option value="${rarity}">${html(S.rarities[
       </span>
     </div>
   </header>${CARRY}
-  <section class="loot" data-if="len(q.loot) > 0">
-    <h4 class="ss-section-label"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i> ${html(S.lootTitle)}</h4>
-    <div class="offer" data-each="q.loot as o">
-      <p class="loot-head"><b>${html(S.lootWhere)}</b><span class="where" data-if="o.where"> — {{ o.where }}</span></p>
-      <div class="chips">
-        <label class="chip pick" data-each="o.items as it, i"><input type="checkbox" data-draft="loot[o.sid]" value="{{ i }}"> <span>{{ it.name }}</span><span class="n" data-if="it.qty != 1"> ×{{ it.qty }}</span></label>
-      </div>
-      <p class="hint muted">${html(S.lootPick)}</p>
-      <button class="ss-button ss-button-primary take" data-command="inventory.lootTake" data-payload='{"sid":"{{ o.sid }}","pick":{{ draft.loot[o.sid] }}}'
-              title="${html(S.lootTakeTitle)}"><i class="fa-solid fa-hand" aria-hidden="true"></i> ${html(S.lootTake)}</button>
-    </div>
-  </section>
   <p class="empty muted" data-if="len(q.items) == 0">${html(S.empty)}</p>
 
   <ss-widget name="${INVENTORY_GRID_WIDGET}" data-if="draft.view == 'grid' && len(q.items) > 0" data-props='${GRID_PROPS}'></ss-widget>
@@ -325,16 +309,6 @@ ${GRID_CSS}
 /* The danger tone is the confirm's text and ring, never a filled background (the Drop action itself is a plain button). The text is the
    theme's error text (4.5:1 on the glass); --sb-bad is a fixed #d9534f (3.3 to 4.0:1), so it stays the ring only. */
 .fold .ss-button-danger { background: transparent; color: var(--ss-bad-text, var(--sb-bad)); border-color: var(--sb-bad); }
-.loot { display: grid; gap: 6px; }
-.loot .offer { display: grid; gap: 4px; padding: 6px 8px; border-radius: 6px; background: var(--sb-raised); }
-.loot .loot-head, .loot .hint { margin: 0; }
-.loot .hint { font-size: 0.85em; }
-.loot .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.loot .pick { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; padding: 1px 8px; border-radius: 999px;
-              border: 1px solid var(--sb-border); background: var(--sb-surface); }
-.loot .pick:has(input:checked) { border-color: var(--sb-accent); color: var(--sb-accent); }
-.loot .pick input { width: 1em; height: 1em; min-width: 0; margin: 0; accent-color: var(--sb-accent); }
-.loot .take { justify-self: start; }
 .cond { font-size: 0.8em; font-variant-numeric: tabular-nums; }
 @container (max-width: 480px) { .filter { width: 100%; } }
 /* Every action is a 44px target (Equip on…, Use on…, Unequip, Drop, and the fold rows' buttons). */
@@ -361,8 +335,6 @@ ${GRID_CSS}
 .carry-away { opacity: 0.75; }
 .chip.slot { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.7em; }
 .gear-line { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 0.8em; }
-.gear-line .bonus { color: var(--rarity); font-weight: 600; font-variant-numeric: tabular-nums; }
-.g-l2 .carry-note { color: var(--sb-em); font-size: 11px; }
 .cbar { --ss-fill: 1; position: relative; display: inline-block; width: 38px; height: 4px; border-radius: 2px; background: var(--ss-track, rgba(127, 127, 127, 0.3)); overflow: hidden; }
 .cbar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--ss-fill, 1) * 100%); border-radius: inherit; background: var(--ss-good, var(--sb-good)); }
 .cbar.w-worn > i { background: var(--ss-warn, #e0b04a); }
@@ -427,8 +399,6 @@ export const inventoryScreen = Object.freeze({
         currency: Object.freeze({ query: 'inventory.currency' }),
         // Who wears what, who may put each piece on, where Give may hand it (MODULES §F99).
         gear: Object.freeze({ query: 'inventory.equipment' }),
-        // The loot laid out and not yet taken, so it can be taken with the cards off too.
-        loot: Object.freeze({ query: 'inventory.loot' }),
         // Gear in fights (Settings -> RPG): the Carry card, each row's bonus and condition, who can wear. Null while it is off.
         gx: Object.freeze({ query: 'gear.view' }),
     }),

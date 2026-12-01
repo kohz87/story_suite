@@ -6,7 +6,7 @@ import { fresh, reply, FIGHT } from './gear-inventory.helpers.js';
 import { reload, clone } from '../../core/helpers/timeline.js';
 import { STRINGS } from '../../../core/strings.js';
 
-const SETTINGS = { settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } };
+const SETTINGS = { settings: { features: { 'story-block.rpg': true } } };
 const DAGGER = 'Oak Stick Dagger';
 const stackOf = (host, name) => host.sdk.query('inventory.items').find(item => item.name === name)?.stack;
 const defOf = (host, name) => Object.values(host.head().domains.inventory.defs).find(def => def.name === name);
@@ -14,7 +14,7 @@ const pieceOf = (host, name) => host.head().domains.inventory.stacks[stackOf(hos
 const edit = (host, name, payload) => host.sdk.command('inventory.edit', { stack: stackOf(host, name), ...payload });
 const record = host => {
     const view = host.sdk.query('gear.view', {});
-    return JSON.stringify([host.head().domains.inventory, view.rows, view.slots, host.sdk.query('gear.carry', {}).load]);
+    return JSON.stringify([host.head().domains.inventory, view.rows, view.slots, host.sdk.query('items.carry', {}).load]);
 };
 const indexOf = (host, text) => host.ctx.chat.findIndex(message => message.mes.includes(text));
 
@@ -34,7 +34,7 @@ async function same(t, host, label, problems = []) {
     assert.deepEqual(host.store.problems().map(problem => problem.code), problems, label);
 }
 
-test('slot alone moves a story piece: taken off, soak held to the new cap, rarity and bonus as given', async t => {
+test('slot alone moves a story piece: taken off, soak held to the new cap, rarity as given', async t => {
     const host = await story(t);
     assert.equal(pieceOf(host, DAGGER).equipped, 'off-hand');
     assert.equal(host.sdk.query('gear.view', {}).rows[stackOf(host, DAGGER)].slotEdit, true);
@@ -52,10 +52,10 @@ test('slot alone moves a story piece: taken off, soak held to the new cap, rarit
     await same(t, host, 'no slot');
 });
 
-test('rarity, stats and another kind of a story piece are still refused, alone or beside the slot', async t => {
+test('rarity and another kind of a story piece are still refused, alone or beside the slot', async t => {
     const host = await story(t);
     const before = record(host);
-    for (const payload of [{ rarity: 'epic' }, { kind: 'quest' }, { kind: 'goods', rarity: 'common' }, { slot: 'weapon', rarity: 'epic' }, { slot: 'weapon', kind: 'equipment', stats: {} }, { slot: 'weapon', stats: { STR: 3 } }]) {
+    for (const payload of [{ rarity: 'epic' }, { kind: 'quest' }, { kind: 'goods', rarity: 'common' }, { slot: 'weapon', rarity: 'epic' }]) {
         const out = await edit(host, DAGGER, payload);
         assert.equal(out.ok, false, JSON.stringify(payload));
         assert.equal(out.message, STRINGS.editMessages.kitStory, JSON.stringify(payload));
@@ -120,17 +120,4 @@ test('a middle delete: of an unrelated reply the slot Edit stays; of the reply t
     await host.st.deleteMessage(indexOf(host, 'Gear one.'));
     assert.equal(stackOf(host, DAGGER), undefined);
     await same(t, host, 'delete of the giving reply', ['REPLAY_PREREQUISITE']);
-});
-
-test('a story piece keeps its bonus through no slot and another slot', async t => {
-    const host = await fresh(t);
-    await host.send('Loot.', reply('Gear one.', ['+ item Iron Guild Tag | kind: accessory | rarity: rare']));
-    const tag = () => host.sdk.query('gear.view', {}).rows[stackOf(host, 'Iron Guild Tag')];
-    const bonus = tag().bonus;
-    assert.notEqual(bonus, '');
-    for (const slot of ['', 'head', 'weapon']) {
-        assert.equal((await edit(host, 'Iron Guild Tag', { slot })).ok, true);
-        assert.equal(tag().bonus, slot ? bonus : '', slot);
-    }
-    await same(t, host, 'bonus kept');
 });

@@ -1,7 +1,6 @@
 // The commands that write {{user}}'s look: `scene.you` (the reader or a module) and the `~ you` capture kind. Pure.
 
 import { YOU_BODY_CHARS, YOU_PARTS } from '../constants.js';
-import { gearOn } from '../../inventory/state.js';
 import { lookOf } from '../you-look.js';
 import { changeYou } from './change.js';
 import { bornFrom } from './age.js';
@@ -38,9 +37,9 @@ export function captureYou(ctx, line) {
         ctx.fail('INVALID', `"${line?.op} you" is not a change the scene understands; use ~ you rank: … | wearing: … | condition: ….`);
     }
     const fallback = `~ you ${[`${line?.name ?? ''}${line?.text ? ` - ${line.text}` : ''}`, ...Object.entries(line?.labels ?? {}).map(([label, value]) => `${label}: ${value}`)].join(' | ')}`;
-    // Gear on and a reply marked `youLook` (turn/rule-marks.js): clothes that are not gear are a lasting `outfit`, the passing `look` is kept, and
+    // A reply marked `youLook` (turn/rule-marks.js): clothes that are not gear are a lasting `outfit`, the passing `look` is kept, and
     // `wearing` (what is equipped) is the gear's, not the story's. A reply captured before the mark keeps reading the line as it did.
-    const lasting = gearOn(ctx) && ctx.carrier?.rules?.includes('youLook') === true;
+    const lasting = ctx.carrier?.rules?.includes('youLook') === true;
     const { age, ...said } = youParts(line?.raw ?? fallback, { lasting, keeps: ctx.carrier?.rules?.includes('youBody') === true });
     const read = lasting ? lookOf(said, { story: true }) : { parts: said, problems: [] };
     const aged = age === undefined ? null : bornFrom(age, ctx.read('scene')?.you?.born, (name, args) => ctx.query(name, args));

@@ -1,10 +1,8 @@
-// selectBag's carry fields from a real host: each item's Carries and the engine's reason it is read-only (gear.view rows' carry / carryWhy),
-// which items can be carried as a bag and which one is (carriers.packs), and Transport's + Add switch and the Edit form's mount values.
+// selectBag's carry fields from a real host: your load against the limit, which items can be carried as a bag and which one is (carriers.packs), and Transport's + Add switch and the Edit form's mount values.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { selectBag } from '../../../ui/select/bag.js';
-import { selectParty } from '../../../ui/select/party.js';
 import { checkShape } from '../../../ui/contract/shapes.js';
 import { BAG_SHAPE } from '../../../ui/contract/bag.js';
 
@@ -16,52 +14,35 @@ const read = host => {
   return selectBag({ rpg: true, items: host.sdk.query('inventory.items'), gear: view, carriers: view?.carriers, mounts: host.sdk.query('mounts.list'), pace: host.sdk.query('mounts.pace'), pcId: 'you' });
 };
 
-test('Carries, its reason, bag-like and carried-as-bag; a slotted piece has no Carries; the mounts\' Edit values and + Add', async t => {
+test('your load against the limit and the mount with you; bag-like and carried-as-bag; the mounts\' Edit values and + Add', async t => {
   t.mock.method(console, 'warn', () => {});
-  const host = await createHost({ settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } });
+  const host = await createHost({ settings: { features: { 'story-block.rpg': true } } });
   t.after(() => host.close());
   await host.send('Hello.', reply('The road.', ['+ item Old Sack', '+ item Rope', '+ item Iron Sword | kind: equipment | slot: weapon', '+ mount Burr | kind: mule']));
   const sack = host.sdk.query('inventory.items').find(item => item.name === 'Old Sack').stack;
-  assert.equal((await host.sdk.command('inventory.carry', { stack: sack, carry: 12 })).ok, true);
   assert.equal((await host.sdk.command('mounts.edit', { mount: 'Burr', carry: 55 })).ok, true);
   assert.equal((await host.sdk.command('inventory.bag', { owner: 'party', stack: sack })).ok, true);
   const bag = read(host);
   assert.deepEqual(shapeErrors(bag), []);
+  assert.deepEqual([bag.load.value, bag.load.limit], [5, 85], 'sack 1, rope 1, sword 3; 30 and the mule');
+  assert.deepEqual(bag.load.breakdown.map(part => part.text), ['Carries 30', 'Burr +55 (with the party)']);
   const item = name => bag.items.find(entry => entry.name === name);
-  assert.deepEqual([item('Old Sack').carry, item('Old Sack').carryWhy, item('Old Sack').bagLike, item('Old Sack').isBag], [12, '', true, true]);
-  assert.deepEqual([item('Rope').carry, item('Rope').carryWhy, item('Rope').bagLike], [0, '', undefined], 'any loose item may be given Carries; Rope is no bag yet');
-  assert.equal(item('Iron Sword').carry, undefined, 'a slotted piece is never a bag');
+  assert.deepEqual([item('Old Sack').bagLike, item('Old Sack').isBag], [true, true]);
+  assert.equal(item('Rope').bagLike, undefined);
+  assert.equal(item('Iron Sword').bagLike, undefined, 'a slotted piece is never a bag');
   assert.equal(bag.assets.canAdd, true);
   assert.deepEqual(['count', 'pace', 'carry'].map(key => bag.assets.transport[0][key]), [1, 25, 55]);
 });
 
-test('gear off: no Carries; the mounts switch off: no + Add', async t => {
+test('the mounts switch off: no + Add, and the load limit is yours alone', async t => {
   t.mock.method(console, 'warn', () => {});
   const host = await createHost({ settings: { features: { 'story-block.mounts': false } } });
   t.after(() => host.close());
   await host.send('Hello.', reply('The road.', ['+ item Old Sack']));
   const bag = read(host);
-  assert.equal(bag.items[0].carry, undefined);
   assert.equal(bag.assets.canAdd, false);
+  assert.equal(bag.load.limit, 30);
   assert.deepEqual(shapeErrors(bag), []);
-});
-
-test('a companion\'s own load reaches the Bag (load.people) and their Party row (carrying), in the contract\'s shape', async t => {
-  t.mock.method(console, 'warn', () => {});
-  const mara = 'ac_mara0001';
-  const actors = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: mara, name: 'Mara' }] } };
-  const host = await createHost({ modules: [actors], settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } });
-  t.after(() => host.close());
-  await host.send('Hello.', reply('The road.', ['+ item Old Sack']));
-  assert.equal('people' in read(host).load, false);
-  const stack = host.sdk.query('inventory.items')[0].stack;
-  assert.equal((await host.sdk.command('inventory.bag', { owner: mara, stack })).ok, true);
-  const bag = read(host);
-  assert.deepEqual(shapeErrors(bag), []);
-  const [row] = bag.load.people;
-  assert.deepEqual([row.id, row.name, row.level], [mara, 'Mara', 'light']);
-  const party = selectParty({ actors: [{ id: mara, name: 'Mara' }], gear: { [mara]: host.sdk.query('gear.view', { owner: mara }) } });
-  assert.deepEqual(party.members[0].carrying, { load: row.value, capacity: row.limit });
 });
 
 test('Encumbered off (inventory.encumbrance answers null) marks the load untold; on, or not asked, it does not', () => {

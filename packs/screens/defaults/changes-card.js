@@ -1,8 +1,7 @@
 // `story-block/changes-card` (SPEC §13.1, §13.4): the inline card under a reply, "Changed this reply".
 // The card mount gives it **that reply's** state and the JSON Pointers that reply's ops touched, so the
 // template lists only what `changed()` says moved: the stacks touched (with what is held now), the
-// wallet, the place and who is present, and the loot the reply laid out (`? loot`) as chips to tick
-// with a "Take selected" button (`inventory.lootTake`; once taken, "Taken.").
+// wallet, the place and who is present.
 //
 // The card's collapsed header is one line from the mount's `summary` hook. `changesSummary` (below)
 // writes it from the reply's state and the state before it, so it can say what was gained and lost:

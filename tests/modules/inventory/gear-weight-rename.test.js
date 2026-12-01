@@ -6,7 +6,7 @@ import { world } from './gear-start.helpers.js';
 import { reload, clone } from '../../core/helpers/timeline.js';
 import { createHost } from '../../../testkit/index.js';
 
-const SETTINGS = { settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } };
+const SETTINGS = { settings: { features: { 'story-block.rpg': true } } };
 const edit = (host, name, payload) => host.sdk.command('inventory.edit', { stack: wear(host, name).stack, ...payload });
 const defs = host => JSON.stringify(host.head().domains.inventory.defs);
 

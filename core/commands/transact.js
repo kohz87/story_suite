@@ -23,11 +23,13 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         // `problem`: the command was done, but not all of what was asked (a clamp); a capture's
         // problem goes to the Problems list (turn.js). Not stored in the receipt.
         const problem = typeof result.problem === 'string' && result.problem.trim() ? result.problem.trim() : null;
+        // `notUsed`: a capture line used only in part; the reason for the rest joins the reply's not-used lines (turn/not-used.js).
+        const notUsed = typeof result.notUsed === 'string' && result.notUsed.trim() ? result.notUsed.trim() : null;
         // `replan: true` (a system step only, B-a1-13): what it did is planned from the story state it ran
         // on (an example module's story-time heal), so a Re-read of the reply it is kept on runs it again on the
         // new story changes instead of applying what it did before (store.replaceStory).
         const replan = cause === 'system' && result.replan === true;
-        return { summary, narrate, data: clone(data), problem, replan };
+        return { summary, narrate, data: clone(data), problem, notUsed, replan };
     }
 
     function opsOf(tx) {
@@ -90,7 +92,12 @@ export function createTransact({ store, registry, resolve, internal, internalMes
             ops.push(...changes);
         }
         // The command's conditions (ctx.whileSame, rule k) go on its first change: replay asks them for the whole block.
-        if (tx.whileSame.size && ops.length) ops[0] = { ...ops[0], while: [...tx.whileSame].map(([path, is]) => (is === undefined ? { path } : { path, is })) };
+        if ((tx.whileSame.size || tx.listed.size) && ops.length) {
+            const held = [...tx.whileSame].map(([path, is]) => (is === undefined ? { path } : { path, is }));
+            ops[0] = { ...ops[0], while: [...held, ...[...tx.listed].map(([path, has]) => ({ path, has }))] };
+        }
+        // A list the command took an item out of (ctx.whileListed) is written on replay as the list then, less that item (`drop`, rule k).
+        for (const op of ops) if ((op.op === 'replace' || op.op === 'remove') && tx.listed.has(op.path)) op.drop = tx.listed.get(op.path);
         if (tx.meta) ops.push(...diff(tx.head.meta ?? {}, tx.meta, '/meta'));
         const meta = tx.head.meta;
         const rev = (Number.isInteger(meta?.rev) ? meta.rev : 0) + 1;
@@ -121,7 +128,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 standing: cause === 'story' && isRecord(standing) ? (isDeepFrozen(standing) ? standing : deepFreeze(clone(standing))) : null,
                 standingReceipts: cause === 'story' && Array.isArray(standingReceipts) ? deepFreeze(clone(standingReceipts)) : null,
                 receiptsBefore: cause === 'system' && Array.isArray(receiptsBefore) ? deepFreeze(clone(receiptsBefore)) : null,
-                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), within: new Set(), unique: new Set(), whileSame: new Map(),
+                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), within: new Set(), unique: new Set(), whileSame: new Map(), listed: new Map(),
                 clockBoundaries: [], guard: null, recorded: null, source: undefined, pending: 0, ordinal: undefined, proofs: newRoot(), cursor: undefined, opsBefore: null, reusing,
                 // The proof a Re-read's earlier lines gave (planned, not stored yet), for parents and story.evidence.
                 planned: Array.isArray(planned) ? planned : [],
@@ -149,7 +156,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 if (!Number.isSafeInteger(end) || end < last || end >= last + 1440) fail('INVALID', 'Every crossed midnight needs its own logical marker.');
             }
             const done = resultOf(type, out, cause);
-            const { summary, narrate, problem, replan } = done;
+            const { summary, narrate, problem, notUsed, replan } = done;
             let { data } = done;
             tx.closed = true;
             // A guarded transaction: the receipt's data.v2 carries the host's Source and the guard (the owner's
@@ -229,7 +236,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 // The host's own mark that this was a guarded block (a module cannot set it; data.v2 is the module's to fill).
                 ...(block ? { guarded: true } : {}),
             });
-            return { ok: true, ops: deepFreeze(ops), receipt, state: next, ...(block ? { block: deepFreeze(block) } : {}), ...(problem ? { problem } : {}) };
+            return { ok: true, ops: deepFreeze(ops), receipt, state: next, ...(block ? { block: deepFreeze(block) } : {}), ...(problem ? { problem } : {}), ...(notUsed ? { notUsed } : {}) };
         } catch (error) {
             const reason = asCommandError(type, tx?.failure ?? error);
             return { ok: false, code: reason.code, message: reason.message };
