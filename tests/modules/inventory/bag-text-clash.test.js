@@ -1,6 +1,6 @@
 // The Bag text where lines could be taken for one another (H20 review): a delete and an add in different groups stay a delete and an add, a
-// rename onto another item's name is refused, two bags of one name are told apart, a traveller who shares your name keeps their group, and a
-// line renamed under a header renamed in the same Save stays that line.
+// rename onto another item's name is refused, two bags of one name are told apart, a traveller who shares your name keeps their group, a
+// line renamed under a header renamed in the same Save stays that line, and a header pairing that would be a guess stays a delete and an add.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
@@ -72,4 +72,37 @@ test('a line renamed under a header renamed in the same Save is still that line 
   // (a whole group deleted and a group of the same root written somewhere else are not one header edited)
   const elsewhere = plan(text => `${text.replace('[Carried > Supplies]\nCrock of salt and spices | 1 |\nFresh boar meat | 1 | wrapped in dock leaves\n\n', '')}\n\n[Carried > Food]\nApple | 4 | red`);
   assert.deepEqual(elsewhere.payload.table, { add: [{ ref: 'r1', name: 'Apple', qty: 4, desc: 'red', path: ['Food'] }], edit: [], delete: ['salt', 'meat'] });
+});
+
+const SUPPLIES = '[Carried > Supplies]\nCrock of salt and spices | 1 |\nFresh boar meat | 1 | wrapped in dock leaves';
+const GOODS = '[In Leather pack > Goods]\nBrass shears and sewing roll | 1 |';
+
+test('a renamed header is not guessed when a new group of the same kind is written beside it: a delete and adds, in either order', () => {
+  const food = '[Carried > Food]\nSalt crock | 1 |\nBoar meat | 1 | wrapped in dock leaves';
+  const tools = '[Carried > Tools]\nRope | 1 |';
+  const salt = { name: 'Salt crock', qty: 1, desc: '', path: ['Food'] };
+  const meat = { name: 'Boar meat', qty: 1, desc: 'wrapped in dock leaves', path: ['Food'] };
+  const rope = { name: 'Rope', qty: 1, desc: '', path: ['Tools'] };
+  const before = plan(text => text.replace(SUPPLIES, `${tools}\n\n${food}`));
+  assert.deepEqual(before.payload.table, { add: [{ ref: 'r1', ...rope }, { ref: 'r2', ...salt }, { ref: 'r3', ...meat }], edit: [], delete: ['salt', 'meat'] });
+  const after = plan(text => text.replace(SUPPLIES, `${food}\n\n${tools}`));
+  assert.deepEqual(after.payload.table, { add: [{ ref: 'r1', ...salt }, { ref: 'r2', ...meat }, { ref: 'r3', ...rope }], edit: [], delete: ['salt', 'meat'] });
+  const spare = '[In Leather pack > Spare]\nNeedle | 1 |';
+  const kit = '[In Leather pack > Tools]\nSewing kit | 1 |';
+  const needle = { name: 'Needle', qty: 1, desc: '', path: ['Spare'] };
+  const sewing = { name: 'Sewing kit', qty: 1, desc: '', path: ['Tools'] };
+  const into = [{ stack: 'new:r1', to: 'carried', container: 'pack' }, { stack: 'new:r2', to: 'carried', container: 'pack' }];
+  const above = plan(text => text.replace(GOODS, `${spare}\n\n${kit}`));
+  assert.deepEqual([above.payload.table, above.payload.moves], [{ add: [{ ref: 'r1', ...needle }, { ref: 'r2', ...sewing }], edit: [], delete: ['shears'] }, into]);
+  const below = plan(text => text.replace(GOODS, `${kit}\n\n${spare}`));
+  assert.deepEqual([below.payload.table, below.payload.moves], [{ add: [{ ref: 'r1', ...sewing }, { ref: 'r2', ...needle }], edit: [], delete: ['shears'] }, into]);
+});
+
+test('a line given to a traveller does not join its old Carried header to theirs: the item deleted beside it stays deleted', () => {
+  const model = mockModel();
+  model.people.push({ id: 'npc_sai', name: 'Sai', keepsakes: [] });
+  const { errors, payload } = plan(text => text.replace(SUPPLIES, '[Equipment > Sai]\nRope | 1 |\nFresh boar meat | 1 | wrapped in dock leaves'), model);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(payload.table, { add: [{ ref: 'r1', name: 'Rope', qty: 1, desc: '', path: [] }], edit: [], delete: ['salt'] });
+  assert.deepEqual(payload.moves, [{ stack: 'meat', to: 'give', person: 'npc_sai' }, { stack: 'new:r1', to: 'give', person: 'npc_sai' }]);
 });

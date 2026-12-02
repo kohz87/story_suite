@@ -38,30 +38,34 @@ function stretch(used, length) {
 const unique = list => [...new Set(list)];
 
 // Which header of the edited text each header of the start text became → Map(start key → edited key). A key in both is itself; a start
-// header gone from the text and a new one are the same header edited in place when a line that reads the same (`kept`, the first pass) went
-// from one to the other, or else when they stand between the same two kept headers, in order, with the same kind of root (Carried, In a bag
-// or Left at: never someone's Equipment, where a new name is a give). A group deleted and another kind written stay apart.
+// header gone from the text and a new one are the same header edited in place only when the pairing is not a guess: either a line that reads
+// the same (`kept`, the first pass) went from one Carried header to one other Carried header, and no other went to that one (never into or out
+// of someone's Equipment, a bag or a place left at: that line is a give, a pack or a leave), or else, between the same two kept headers, they
+// are the only gone and the only new header of their kind of root (Carried, In a bag or Left at: never someone's Equipment, where a new name
+// is a give). Anything else stays apart: a delete and an add, so the new thing never takes the old one's kind, slot or stats.
 function headerMap(start, edited, kept) {
   const keysA = unique(start.map(item => item.key));
   const keysB = unique(edited.map(item => item.key));
   const kinds = new Map([...start, ...edited].map(item => [item.key, item.root.kind]));
   const map = new Map(keysA.filter(key => keysB.includes(key)).map(key => [key, key]));
-  let goneA = keysA.filter(key => !map.has(key));
-  let newB = keysB.filter(key => !keysA.includes(key));
-  const join = (a, b) => {
-    map.set(a, b);
-    goneA = goneA.filter(key => key !== a);
-    newB = newB.filter(key => key !== b);
-  };
-  for (const [i, j] of kept) if (goneA.includes(start[i].key) && newB.includes(edited[j].key)) join(start[i].key, edited[j].key);
+  const goneA = keysA.filter(key => !map.has(key));
+  const newB = keysB.filter(key => !keysA.includes(key));
+  const moved = kept.map(([i, j]) => [start[i].key, edited[j].key]).filter(([a, b]) => goneA.includes(a) && newB.includes(b));
+  const joined = new Set();
+  for (const [a, b] of moved) {
+    if (kinds.get(a) !== 'carried' || kinds.get(b) !== 'carried') continue;
+    if (moved.every(([x, y]) => (x === a) === (y === b))) { map.set(a, b); joined.add(b); }
+  }
   const same = common(keysA, keysB);
   const hunkA = stretch(new Set(same.map(([i]) => i)), keysA.length);
   const hunkB = stretch(new Set(same.map(([, j]) => j)), keysB.length);
-  for (const a of [...goneA]) {
+  for (const a of goneA) {
     const kind = kinds.get(a);
-    if (kind === 'keep' || kind === 'worn') continue;
-    const b = newB.find(key => kinds.get(key) === kind && hunkB[keysB.indexOf(key)] === hunkA[keysA.indexOf(a)]);
-    if (b !== undefined) join(a, b);
+    if (map.has(a) || kind === 'keep' || kind === 'worn') continue;
+    const hunk = hunkA[keysA.indexOf(a)];
+    const rivals = goneA.filter(key => kinds.get(key) === kind && hunkA[keysA.indexOf(key)] === hunk);
+    const options = newB.filter(key => kinds.get(key) === kind && hunkB[keysB.indexOf(key)] === hunk);
+    if (rivals.length === 1 && options.length === 1 && !joined.has(options[0])) map.set(a, options[0]);
   }
   return map;
 }
