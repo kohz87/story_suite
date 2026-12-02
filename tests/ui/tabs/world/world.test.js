@@ -97,6 +97,26 @@ test('the zoom buttons change the map view and reset brings the opening view bac
   assert.equal(box(), start);
 });
 
+test('the expand button opens the map in a window; Escape closes it with the same view', () => {
+  const doc = installFakeDom();
+  const root = doc.createElement('div');
+  root.className = 'su-root';
+  doc.body.appendChild(root);
+  const { tab, back } = setup();
+  root.appendChild(tab);
+  const box = () => root.querySelector('svg.mp').getAttribute('viewBox');
+  tab.querySelector('.world-zoom [aria-label="Zoom in"]').click();
+  const zoomed = box();
+  tab.querySelector('.world-zoom [data-act="expand"]').click();
+  const win = root.querySelector('.map-window');
+  assert.ok(win);
+  assert.equal(box(), zoomed);
+  back.pop?.();
+  assert.ok(!root.querySelector('.map-window'));
+  assert.equal(box(), zoomed);
+  assert.ok(tab.querySelector('.world-zoom [data-act="expand"]'));
+});
+
 test('Story-only chats hide danger words in the sheet', () => {
   installFakeDom();
   const { tab } = setup('default', { rpg: false });

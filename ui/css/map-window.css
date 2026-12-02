@@ -22,6 +22,13 @@
   flex: 1 1 auto;
   min-height: 0;
 }
+.gframe.map-window .world-map-body > .map-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
 .gframe.map-window .mapbox {
   flex: 1 1 auto;
   height: min(62vh, 560px);
