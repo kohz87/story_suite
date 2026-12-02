@@ -7,10 +7,12 @@ import { RECENT_CHARS, SOUGHT_CHARS, SOUGHT_SYSTEM, SYSTEM } from './prompts.js'
 const FORMAT = `Answer with only lines, one per change, in this form:
 ~ cast ref | place | what they are doing now
 > cast ref | what in the story pulls them to {{user}}
-! cast ref | how they died   (only for a person marked "may die")`;
+! cast ref | how they died   (only for a person marked "may die")
+If nothing changed for anyone, answer: none`;
 
-const JUDGE_FORMAT = `Answer with only lines, in this form, for the people whose drawn-to phrase the recent story touches (none at all is fine):
-> cast ref | what in the story pulls them to {{user}}`;
+const JUDGE_FORMAT = `Answer with only lines, in this form, for the people whose drawn-to phrase the recent story touches:
+> cast ref | what in the story pulls them to {{user}}
+If the story touches no one's, answer: none`;
 
 const soughtFormat = ref => `Answer with only one line, in this form, or nothing at all (the ref is the first word of the person's line above, for example ${ref}):
 ? cast ref | "the words that ask for them, copied from the message or the reply"`;
