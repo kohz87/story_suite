@@ -76,19 +76,19 @@ test('Inventory rows, gear on: rarity colour and word, slot chip, Equipped · ow
 
 test('gear.view: the persona is the main wearer, members follow; the breakdown, a mount left elsewhere, and a member\'s slots by name', () => {
     const { module, state } = crewState();
-    state.domains.inventory.stacks.it_dagg0001.owner = 'ac_ren00001';
+    state.domains.inventory.stacks.it_dagg0001.owner = 'npc_ren';
     state.domains.inventory.stacks.it_dagg0001.equipped = 'weapon';
     state.domains.inventory.defs['pack.fantasy/dagger'].slot = 'weapon';
     state.domains.inventory.defs['pack.fantasy/dagger'].rarity = 'rare';
     const h = createHarness([module], { state });
     const view = h.query('gear.view', {});
-    assert.deepEqual(view.owners, [{ value: 'party', label: 'Astra' }, { value: 'ac_ren00001', label: 'Ren' }]);
+    assert.deepEqual(view.owners, [{ value: 'party', label: 'Astra' }, { value: 'npc_ren', label: 'Ren' }]);
     assert.equal(view.carry.breakdown, 'Carries 30');
     assert.deepEqual(view.carry.away, ['Skiff +100 \u00b7 moored at Eel Wharf, not with you']);
     assert.equal(view.rows.it_dagg0001.by, 'Ren');
     assert.equal(view.rows.it_sword001.by, '');
     const ren = h.query('gear.view', { who: 'Ren' });
-    assert.deepEqual([ren.owner, ren.slots.weapon.name, ren.slots.weapon.rarity, ren.slots.head], ['ac_ren00001', 'Dagger', 'rare', null]);
+    assert.deepEqual([ren.owner, ren.slots.weapon.name, ren.slots.weapon.rarity, ren.slots.head], ['npc_ren', 'Dagger', 'rare', null]);
     const own = h.query('gear.view', { who: 'Whoever', own: true });
     assert.equal(own.owner, 'party', 'the reader\'s own card is the party\'s bag');
     assert.deepEqual(Object.values(h.query('gear.view', { who: 'Nobody' }).slots).filter(Boolean), [], 'an unknown name wears nothing');

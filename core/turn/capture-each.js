@@ -49,7 +49,7 @@ export function createCaptureEach(s, deps) {
     // { ops } for store.replaceStory, nothing stored.
     // `plan` ({ blocks: [], pending: 0 }, a Re-read's, shared by its calls): the guarded blocks planned so far
     // (REPLAY.md), so each line's block gets the next ordinal and replaceStory stores each as a block of its own.
-    async function captureEach(index, lines, receipts, found, base = null, seeds = null, shown = new Map(), assist = null, plan = null, blocked = { foe: false, rules: [] }) {
+    async function captureEach(index, lines, receipts, found, base = null, seeds = null, shown = new Map(), assist = null, plan = null, blocked = { rules: [] }) {
         const collected = [];
         const firstProblem = found.length;
         // Display kinds (written words) whose lines were read while their feature was off (capture.js markOff).

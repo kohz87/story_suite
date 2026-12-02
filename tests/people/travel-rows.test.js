@@ -23,6 +23,15 @@ test('someone away (by name, alias or table key) is not travelling', () => {
     assert.deepEqual(travellingRows(rows, { x: { name: 'the scout' } }).map(entry => entry.name), ['Sai']);
 });
 
+test('withAway keeps someone away, marked away: true, so a caller can tell away from left', () => {
+    const rows = [row('Ren', { withYou: true }), row('Sai', { withYou: true })];
+    assert.deepEqual(travellingRows(rows, { ren: { name: 'Ren' } }, { withAway: true }).map(entry => [entry.name, entry.away === true]), [['Ren', true], ['Sai', false]]);
+    const state = { domains: { away: { away: { aw_aaaaaaaa: { name: 'Ren', doing: 'scouting', since: 0, back: null, steps: [], rev: 1 } } } } };
+    const tools = { query: () => rows };
+    assert.deepEqual(travellingQuery(state, { withAway: true }, tools).map(entry => [entry.name, entry.away === true]), [['Ren', true], ['Sai', false]]);
+    assert.deepEqual(travellingQuery(state, {}, tools).map(entry => entry.name), ['Sai'], 'without withAway: Ren is not travelling');
+});
+
 test('bad input gives an empty list', () => {
     assert.deepEqual(travellingRows(null, null), []);
     assert.deepEqual(travellingRows([null, { withYou: true }], undefined), []);

@@ -16,12 +16,6 @@ test('no party hero and no row: the persona avatar file, encoded; none at all st
   assert.equal(optsOf(readOf([]), {}, () => ({ name1: 'Mira' })).portrait, null);
 });
 
-test('a party hero keeps naming the portrait; the persona fallback is not used', () => {
-  const read = readOf([{ name: 'Astra', portrait: '/img/a.png' }, { name: 'Mira', portrait: '/img/m.png' }]);
-  const opts = optsOf(read, { 'party.pc': { name: 'Astra' } }, () => ({ name1: 'Mira' }));
-  assert.equal(opts.portrait, '/img/a.png');
-});
-
 test('real ST context has no user_avatar: the file is found by name in powerUserSettings.personas', () => {
   const c = { name1: 'Astra', powerUserSettings: { personas: { 'a b.png': 'Astra', 'z.png': 'Other' } } };
   assert.equal(optsOf(readOf([]), {}, () => c).portrait, '/User%20Avatars/a%20b.png');

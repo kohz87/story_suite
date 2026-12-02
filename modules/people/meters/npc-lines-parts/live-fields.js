@@ -25,14 +25,6 @@ const LIVE = Object.freeze({ goal: 300, status: 300, where: 120 });
 // Story Director's calendar, for a birthday in its month names; null without one.
 const storyCalendarOf = ctx => { try { return ctx.query?.('director.calendar', {}) ?? null; } catch { return null; } };
 
-// The name of the Character the reader plays in the RPG or Text RPG, as this reply sees the party (asked as recorded: also with gear off); none without one.
-function ownCharacter(ctx) {
-    try {
-        const pc = ctx.query('party.pc', { recorded: true })?.id;
-        return (ctx.query('party.actors', { recorded: true }) ?? []).filter(actor => actor?.pc === true || (pc && actor?.id === pc)).map(actor => String(actor.name ?? ''));
-    } catch { return []; }
-}
-
 // The goal / status / where text as { value } (null = cleared), or a problem.
 function liveOf(name, raw, { clearable, here }) {
     const text = clean(raw, LIVE[name]);
@@ -129,7 +121,7 @@ export function labelFields(ctx, out, fields, { at, reply, clockMinutes, timeMin
     // Only this reply's own scene decides who is here (no fallback to NPC State's live flags: a Re-read or swipe must decide the same way).
     const present = new Set((Array.isArray(here) ? here : []).map(item => labelKey(typeof item === 'string' ? item : item?.name)).filter(Boolean));
     const minutes = clockMinutes(at) ?? timeMinutes(ctx);
-    const world = { present, at, reply, minutes, moodOn, players: fields.name === undefined ? [] : [...players(), ...ownCharacter(ctx)], date: clockDay(at) === null ? '' : startDate(at) };
+    const world = { present, at, reply, minutes, moodOn, players: fields.name === undefined ? [] : [...players()], date: clockDay(at) === null ? '' : startDate(at) };
     const slice = ctx.draft(NPC_DOMAIN);
     const done = applyLive(ctx, { key, name: out.data.name, record: slice.npcs[key], fields, dossier: ctx.read('people')?.npcs?.[key] ?? null, world, lines });
     const told = toldOf(out, done);

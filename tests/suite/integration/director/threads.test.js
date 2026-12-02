@@ -17,7 +17,6 @@ import { GRAMMAR, TAIL_HEADER } from '../../../../modules/world/chronicle/note.j
 import { pacingText, staticText } from '../../../../modules/time/tracker/note.js';
 import { chronicleStatic } from '../../../../modules/world/chronicle/note.js';
 import { THREADS_FEATURE, THREAD_KINDS_OWNED, ownedKind, threadsOn, withoutOwnedThreads } from '../../../../modules/time/tracker/threads.js';
-import { fakeFightRunner } from './helpers/fake-fight-runner.js';
 
 const TAIL_KEY = 'story_suite_tail_1';
 const sent = (host, key) => host.st.promptLog.filter(entry => entry.key === key && entry.value).map(entry => entry.value);

@@ -109,13 +109,13 @@ test('split keeps the condition; stacks in different condition never merge or pi
     // A worn lot handed to someone who holds a fresh lot stays its own stack.
     const two = stocked(module);
     two.domains.inventory.stacks.it_rope0001.cond = 40;
-    two.domains.inventory.stacks.it_rope0002 = { ...two.domains.inventory.stacks.it_rope0001, id: 'it_rope0002', owner: 'ac_ren00001', qty: 1 };
+    two.domains.inventory.stacks.it_rope0002 = { ...two.domains.inventory.stacks.it_rope0001, id: 'it_rope0002', owner: 'npc_ren', qty: 1 };
     delete two.domains.inventory.stacks.it_rope0002.cond;
     const g = createHarness([module], { state: two });
     assert.equal(g.run('inventory.merge', { stack: 'it_rope0001', into: 'it_rope0002' }).code, 'REFUSED');
-    const moved = g.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 1 }, { cause: 'system' });
+    const moved = g.run('inventory.transfer', { stack: 'it_rope0001', to: 'npc_ren', qty: 1 }, { cause: 'system' });
     assert.equal(moved.ok, true, moved.message);
-    const lots = Object.values(g.state.domains.inventory.stacks).filter(s => s.def === 'story/rope' && s.owner === 'ac_ren00001');
+    const lots = Object.values(g.state.domains.inventory.stacks).filter(s => s.def === 'story/rope' && s.owner === 'npc_ren');
     assert.deepEqual(lots.map(s => [s.qty, condOf(s, g.state.domains.inventory)]).sort(), [[1, 100], [1, 40]]);
 });
 

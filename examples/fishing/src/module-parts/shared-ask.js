@@ -13,10 +13,9 @@ export function maybeQuery(ctx, name, args) {
     }
 }
 
-// Who is fishing: a main character supplied by another module, else "The party".
+// Who is fishing: the reader's persona, else "The party".
 export function anglerName(ctx) {
-    let pc = maybeQuery(ctx, 'party.pc');
-    if (typeof pc === 'string') pc = maybeQuery(ctx, 'party.actor', { id: pc });
-    const name = typeof pc?.name === 'string' ? pc.name.trim() : '';
+    const persona = maybeQuery(ctx, 'persona.name');
+    const name = typeof persona === 'string' ? persona.trim() : '';
     return name || 'The party';
 }

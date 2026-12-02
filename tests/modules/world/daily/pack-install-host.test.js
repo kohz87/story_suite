@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { sample } from '../../../packs/helpers/world-pack-sample.js';
 import { chronicle, dailyReceipts, FEATURE, reply } from './daily-host.helpers.js';
 
@@ -31,7 +30,7 @@ const SMALL = {
 async function newHost(pack, on) {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings: SETTINGS });
+    host = await createHost({ modules: [module], settings: SETTINGS });
     if (on) host.features.set(FEATURE, true);
     const installed = await host.packs.packs.install(JSON.stringify(pack), { origin: 'pack.json' });
     assert.equal(installed.ok, true, JSON.stringify(installed.errors));

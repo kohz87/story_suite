@@ -6,7 +6,6 @@ import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { overrideWorld } from '../../../../modules/world/chronicle/world-daily/read-world.js';
 import { openAsker } from '../../../../modules/world/chronicle/world-daily/open-ask.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { FEATURE } from '../daily/daily-host.helpers.js';
 
 export { FEATURE };
@@ -69,7 +68,7 @@ export async function openHost(model = fakeModel(), world = WORLD) {
     openAsker.clear();
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id), callModel: request => model.callModel(request), canCallModel: () => true, chat: () => [] } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
+    host = await createHost({ modules: [module], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
     host.features.set(FEATURE, true);
     const installed = await host.packs.packs.install(PACK, { origin: 'pack.json' });
     assert.equal(installed.ok, true, JSON.stringify(installed.errors));
@@ -91,7 +90,7 @@ export async function agrees(host, label) {
     const live = JSON.stringify(host.head().domains);
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head().domains), live, `${label}: rebuild equals live`);
-    const again = await createHost({ modules: [fakeFightRunner(), createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
+    const again = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
     try {
         again.features.set(FEATURE, true);
         await again.st.loadChat(structuredClone(host.ctx.chat));

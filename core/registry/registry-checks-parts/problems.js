@@ -106,7 +106,7 @@ export function definitionProblems(def) {
     }
     if (map(def.queries, 'queries')) {
         for (const [name, query] of Object.entries(def.queries)) {
-            if (!COMMAND.test(name)) problems.push(`the query name "${name}" must be words joined by dots (like "party.actors")`);
+            if (!COMMAND.test(name)) problems.push(`the query name "${name}" must be words joined by dots (like "people.list")`);
             fn(query, `query "${name}"`);
         }
     }

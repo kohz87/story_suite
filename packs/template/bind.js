@@ -7,7 +7,7 @@
 // layout renderer's `{ item, index, query }` scope has the same shape).
 //
 // * `state.<domain>.…` is the State at the mount's carrier (read-only). The scope holds a flat view of the
-//   document (`{ v, meta, ...domains }`), so `state.party.actors` reads `domains.party.actors` and
+//   document (`{ v, meta, ...domains }`), so `state.people.npcs` reads `domains.people.npcs` and
 //   `state.meta.rev` reads `meta.rev`.
 // * `q.<alias>` the screen's `data` queries, `draft.…` the dialog's draft, `settings.…` the module's
 //   settings, and the names `data-each` gives its items.

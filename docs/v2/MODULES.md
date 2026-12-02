@@ -90,7 +90,7 @@ comes back if the host goes away. NSD's own storage, capture and prompt keys are
   entry tagged `[storysuite:pack]`, installed list in `extension_settings.storySuite.packs`; pack item defs
   resolve before story defs (`pack.<id>/<slug>`); a pack's `start` merges into the initial state; queries
   `packs.list`, `packs.content({ kind })`.
-* **party roster** (removed): the RPG's `party.actors`, `party.pc`, `party.levels`, `rpg.sheet`, `rpg.characterFile` and `party.terms` went with the RPG. A module may still answer `party.actors`, `party.pc` or `party.names` (the Bag and NPC State ask them and cope with no answer); the host answers none of them.
+* **party roster** (removed): the RPG's `party.actors`, `party.pc`, `party.levels`, `rpg.sheet`, `rpg.characterFile` and `party.terms` went with the RPG. The Bag, NPC State, the cast and the world read who travels with the reader from NPC State's `people.travelling`, and the reader from the persona (`scene.you`); nothing reads the old queries any more.
 * **events** (agent SB-events): condition language (numbers, strings, `== != < <= > >= && || !`, calls to
   queries: `quest('Granary Rats').status == 'resolved'`; `region('Shornmarch', 'Valegard')` is true when the scene's place is in any of the 1 to 16 named regions), event defs
   `{ id, when, cue, once, then: [{ command, payload }] }` from packs, evaluated in `beforeGenerate`; a met

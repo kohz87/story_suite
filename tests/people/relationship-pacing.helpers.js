@@ -72,12 +72,22 @@ export const worldModule = {
     domains: { world: { initial: () => ({ data: '{}' }) } },
     commands: { 'zz.world': (ctx, patch) => { const slice = ctx.draft('world'); slice.data = JSON.stringify({ ...JSON.parse(slice.data), ...patch }); return { summary: 'the world moves' }; } },
     queries: {
-        'party.actors': state => JSON.parse(state?.domains?.world?.data ?? '{}').party ?? null,
         'director.threads': state => JSON.parse(state?.domains?.world?.data ?? '{}').threads ?? [],
     },
 };
 export const moodSuite = (extra = {}) => suite({ allowance: null, features: MOOD_ON, modules: [worldModule], ...extra });
-export const world = async (s, patch) => { const out = await s.host.sdk.command('zz.world', patch); assert.equal(out.ok, true, JSON.stringify(out)); };
+// `party` (names) is who travels with the reader: written onto the dossiers that exist (`people.withYou`), as NPC State's own `people.travelling` reads it.
+export const world = async (s, { party, ...patch }) => {
+    const out = await s.host.sdk.command('zz.world', patch);
+    assert.equal(out.ok, true, JSON.stringify(out));
+    if (party === undefined) return;
+    const names = party.map(member => member.name);
+    for (const row of s.host.sdk.query('people.list', {}) ?? []) {
+        if ((row.withYou === true) === names.includes(row.name)) continue;
+        const done = await s.host.sdk.command('people.withYou', { id: row.id, on: names.includes(row.name) });
+        assert.equal(done.ok, true, JSON.stringify(done));
+    }
+};
 // The record as stored, with its text leaves (mood, inst, pull, track) read back as objects.
 export const recordOf = (s, key = 'oren') => { const raw = s.host.head().domains.people.bonds.npcs[`npc_${key}`]; return raw && Object.fromEntries(Object.entries(raw).map(([field, value]) => [field, ['mood', 'inst', 'pull', 'track'].includes(field) ? readLeaf(value) : value])); };
 export const plain = ({ v, a, d, day, cause }) => ({ v, a, d, day, cause });

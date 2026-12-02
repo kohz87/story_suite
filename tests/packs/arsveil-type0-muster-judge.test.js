@@ -11,7 +11,6 @@ import { rollAsker } from '../../modules/arc/judge/roll-ask.js';
 import { rollCandidates } from '../../modules/world/chronicle/world-judge/look-ahead.js';
 import { FEATURE, reply, settle } from '../modules/world/judge/judge-host.helpers.js';
 import { rollModel } from '../modules/world/judge/roll-judge.helpers.js';
-import { fakeFightRunner } from '../suite/integration/director/helpers/fake-fight-runner.js';
 
 const read = folder => readFileSync(new URL(`../../examples/packs/${folder}/pack.json`, import.meta.url), 'utf8');
 
@@ -20,7 +19,7 @@ test('daily pass, a chat on the start date: the rumour is never a candidate and 
     const model = rollModel(['1: accept']);
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id), callModel: request => model.callModel(request), canCallModel: () => true, chat: () => [] } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings: { modules: { 'story-director': { 'tracker.maxJump': 90, 'arc.dailyPass': true } } } });
+    host = await createHost({ modules: [module], settings: { modules: { 'story-director': { 'tracker.maxJump': 90, 'arc.dailyPass': true } } } });
     try {
         host.features.set(FEATURE, true);
         for (const folder of ['arsveil-type0', 'ersveil-game']) assert.equal((await host.packs.packs.install(read(folder), { origin: `${folder}.json` })).ok, true);

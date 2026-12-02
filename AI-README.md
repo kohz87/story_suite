@@ -585,7 +585,7 @@ open `/studio/`; Settings › Packs has an Open Studio link. These are its parts
 | Money | Game | Coins and the price scale |
 | Weather | Game | How the weather is drawn |
 | Names | Game | Name cultures |
-| Rules | Game | Rank, levels and the pace |
+| Rules | Game | Your rank label and the pace |
 | Trackers | Game | Meter presets and data modules |
 | Start | Game | What the player starts with |
 | Other | Pack | Anything else the pack holds, as written |

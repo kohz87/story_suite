@@ -103,7 +103,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             // Half the budget for the lines that always go, half for the optional overflow.
             tail(view) {
                 const chars = CORE_BUDGET * 4;
-                const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args), view?.state?.domains?.party ?? null)) : null;
+                const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args))) : null;
                 const hidden = unbornAmong((name, args) => view.query(name, args), view?.state?.domains?.scene?.present ?? []);
                 const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null, lead: leadOf(view) }), ...(mounts ? [mounts] : [])];
                 // The encumbered condition, when the carry module reports it (one short line).

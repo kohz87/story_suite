@@ -18,7 +18,6 @@ export function crewState() {
     const state = stocked(module);
     const inv = state.domains.inventory;
     inv.defs['pack.fantasy/iron-sword'].slot = 'weapon';
-    state.domains.party = { actors: { ac_ren00001: { id: 'ac_ren00001', name: 'Ren' } } };
     state.domains.scene.place = { name: 'Mill Road', kind: '', region: '' };
     state.domains.scene.mounts = { 'm:left': { name: 'Skiff', kind: 'boat', count: 1, pace: 30, condition: '', where: 'moored at Eel Wharf' } };
     return { module, state };

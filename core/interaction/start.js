@@ -1,13 +1,13 @@
 // Offers an interaction before the reader's message goes out (`interactionStart`): the opening preview and the hold (interaction/start-hold.js keeps the record).
-// Until the old view can choose for any kind, only the allowed kinds may ask.
+// Only the allowed kinds may ask.
 
 import { interactionSeed } from './dice.js';
 import { holdStart, waitingOf } from './start-hold.js';
 
 const KEY = 'storySuiteInteraction';
 const SETTLE = 'interaction.settle';
-// The old view has a chooser for the fight board only (until the scene host, I8): any other kind's answer is dropped with a quiet Problem.
-export const START_KINDS = ['story-block/fight'];
+// No kind may start until a module has a chooser for it: every kind's answer is dropped with a quiet Problem.
+export const START_KINDS = [];
 const plain = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /**

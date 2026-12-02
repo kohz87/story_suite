@@ -2,17 +2,16 @@
 
 import { assistSections, extractBlock, parseChanges } from '../../capture.js';
 import { RULE_LINES } from './rule-lines.js';
-import { foeLine } from './foe-line.js';
 import { ruleMarksFor } from './mark-lists.js';
 
 /** Rules that cannot be newly marked on an existing reply without changing its earlier lines on Re-read. */
 export function previousMarks(before, heads, late = []) {
-    if (before === undefined) return { foe: false, rules: [], first: true }; // A new reply or swipe: its first capture marks it with every rule.
-    if (typeof before !== 'string') return { foe: true, rules: Object.keys(RULE_LINES) }; // Unknown previous text: stay conservative.
+    if (before === undefined) return { rules: [], first: true }; // A new reply or swipe: its first capture marks it with every rule.
+    if (typeof before !== 'string') return { rules: Object.keys(RULE_LINES) }; // Unknown previous text: stay conservative.
     const text = before;
     const block = extractBlock(text, 'Changes', null, { heads });
     const lines = [...parseChanges(block ?? '').lines, ...parseChanges(assistSections(text).now.join('\n')).lines, ...late];
-    return { foe: lines.some(line => foeLine(line)), rules: ruleMarksFor(lines) };
+    return { rules: ruleMarksFor(lines) };
 }
 
 /** Only replies seen being created here may gain their first mark after their initial capture. */
@@ -28,7 +27,7 @@ export function createMarkHistory() {
             }
             return previousMarks(undefined, heads);
         }
-        if (!valid || !fresh.get(message)?.has(sid)) return { foe: true, rules: Object.keys(RULE_LINES) };
+        if (!valid || !fresh.get(message)?.has(sid)) return { rules: Object.keys(RULE_LINES) };
         return previousMarks(before, heads, late);
     };
 }

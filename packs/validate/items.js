@@ -4,5 +4,5 @@
 
 export { checkItem, itemRefs } from './items-parts/items.js';
 export { checkFoe } from './items-parts/foes.js';
-export { checkYou, checkRpg } from './items-parts/character.js';
+export { checkYou } from './items-parts/character.js';
 export { checkMeterPreset } from './items-parts/skill-sets.js';

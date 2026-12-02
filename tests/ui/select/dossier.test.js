@@ -196,13 +196,6 @@ describe('evidence message tags', () => {
   });
 });
 
-describe('selectDossier: no Add to party card', () => {
-  it('is always null (the party is gone)', () => {
-    assert.equal(selectDossier(ALL).partyAdd, null);
-    assert.equal(selectDossier({ ...ALL, join: { name: 'x' } }).partyAdd, null);
-  });
-});
-
 describe('selectDossier: what the dossier library orders by', () => {
   const rows = dormant => [{ id: 'np_1', name: 'Sister Temiwa', dormant }];
   const away = { ...DOSSIER, present: false, followed: false, lastSeenTurn: 7 };

@@ -24,7 +24,7 @@ export function contains(a, b) {
 /**
  * sum(list, field?): the numbers in a list or the values of a record added up (a points-buy total:
  * `sum(draft.points)`); with `field`, each item's field (`sum(q.rows, 'base')`, or a dotted path
- * `sum(state.party.actors, 'hp.cur')`). Anything that is not a finite number counts as 0. Own
+ * `sum(state.scene.mounts, 'count')`). Anything that is not a finite number counts as 0. Own
  * properties only: a field naming `__proto__`, `constructor` or `prototype` reads nothing.
  */
 export function sum(list, field) {

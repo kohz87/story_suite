@@ -16,7 +16,7 @@ export function stateView(state) {
 /**
  * Build a scope. `state` is the State document; `changed` is a Set (or array) of the JSON Pointers this
  * carrier's ops touched (the mounts' `changes`), or pass the carrier's `ops`; `formatters` overrides `fmt.money` / `fmt.time`; `query` (optional) is the host's
- * `query(name, args)`, for expressions such as `query('party.pc').level >= 3`. A missing draft is one
+ * `query(name, args)`, for expressions such as `query('scene.you').rank == 'F'`. A missing draft is one
  * shared empty record, so building the scope again does not look like a new draft to the renderer.
  */
 export function makeScope({ state = null, q = EMPTY, draft = EMPTY, settings = EMPTY, query = null, changed = null, ops = null, formatters = {} } = {}) {

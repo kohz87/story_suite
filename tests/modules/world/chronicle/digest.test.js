@@ -10,7 +10,6 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { DIGEST, DIGEST_FEATURE, dayOf, orderedDays, writtenOf } from '../../../../modules/world/chronicle/days.js';
 import { backlogStatic, LAST_DAY_TAG, YESTERDAY_TAG, digestCommands, digestTailLine } from '../../../../modules/world/chronicle/digest.js';
 import { features, part } from '../../../../modules/world/chronicle/index.js';
@@ -28,7 +27,7 @@ const lineOf = (host, date) => host.sdk.query('chronicle.days').find(day => day.
 async function newHost(settings = {}, extra = {}) {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings: { modules: { 'story-director': settings }, ...extra } });
+    host = await createHost({ modules: [module], settings: { modules: { 'story-director': settings }, ...extra } });
     return host;
 }
 

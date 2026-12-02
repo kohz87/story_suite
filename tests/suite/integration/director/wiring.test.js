@@ -10,7 +10,6 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { MODULE_ID, createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from './helpers/fake-fight-runner.js';
 import { problemList } from '../../../../modules/time/tracker/domain.js';
 import { backlogStatic } from '../../../../modules/world/chronicle/digest.js';
 // The static part without the one sentence that explains [Earlier days] (taught once a past day is told, module/create.js `backlog`).
@@ -30,7 +29,7 @@ const receipts = host => host.sdk.receipts().map(entry => entry.receipt);
 async function newHost(options = {}) {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module], ...options });
+    host = await createHost({ modules: [module], ...options });
     return host;
 }
 
@@ -244,7 +243,7 @@ test('ripples on the real host: registered, and with no pack table (format 4 has
     t.mock.method(console, 'warn', () => {});
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module] });
+    host = await createHost({ modules: [module] });
     t.after(() => host.close());
     const rows = () => host.sdk.query('ripples.sway', {});
     const choice = () => host.sdk.query('packs.rippleChoice', { pack: 'fake-pack', ids: 'wendhild,corvin,hasse', pick: 'bottom', fallback: 'corvin' });

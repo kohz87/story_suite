@@ -1,4 +1,4 @@
-// Pack format 4, the game validator (job P3): calendar and seasons, weather style and climate tables, start, pacing, rpg.pull, playerRank inside the pack.
+// Pack format 4, the game validator (job P3): calendar and seasons, weather style and climate tables, start, pacing; an old `rpg` section is noted and left out (rpg-retired.test.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validatePack } from '../../packs/validate.js';
@@ -59,18 +59,6 @@ test('pacing: tempo 0.25 to 4', () => {
     assert.deepEqual(ok({ pacing: { tempo: 2 } }).pack.pacing, { tempo: 2 });
     for (const tempo of [0.2, 5, '1']) refused(game({ pacing: { tempo } }), 'BAD_CONTENT');
     refused(game({ pacing: { speed: 1 } }), 'UNKNOWN_FIELD');
-});
-
-test('rpg.pull: abilities 1 to 6 and stance; kept as a record; playerRank.module must be a data module of this pack', () => {
-    const mod = { slug: 'guild', name: 'Guild', schema: 1, stateVersion: 1, scope: 'chat', fields: [] };
-    const { pack } = ok({ rpg: { formula: 'v1', pull: { abilities: 3, stance: false } } });
-    assert.deepEqual(pack.content.rpg.find(record => record.slug === 'pull'), { id: 'g/pull', slug: 'pull', pack: 'g', abilities: 3, stance: false });
-    for (const pull of [{ abilities: 0 }, { abilities: 7 }, { abilities: 1.5 }, { stance: 'yes' }, 'x']) refused(game({ rpg: { pull } }), 'BAD_CONTENT');
-    refused(game({ rpg: { pull: { more: 1 } } }), 'UNKNOWN_FIELD');
-    const rank = module => game({ rpg: { playerRank: { module, field: 'letter', label: 'Guild' } }, dataModules: [mod] });
-    assert.ok(pathsOf(refused(rank('other'), 'UNKNOWN_REF')).includes('content.rpg.playerRank.module'));
-    assert.ok(!(validatePack(rank('guild')).errors ?? []).some(error => error.code === 'UNKNOWN_REF'));
-    refused(game({ rpg: { playerRank: { module: 'guild', field: 'letter', label: 'Guild' } } }), 'UNKNOWN_REF');
 });
 
 test('format 3 still refuses `pull` (it is a format 4 field)', () => {

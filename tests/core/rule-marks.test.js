@@ -47,11 +47,7 @@ test('the rule table: a key line with a death word is diedAny; other lines and k
     assert.deepEqual(ruleMarksOf('diedAny'), []);
     assert.deepEqual(ruleMarksFor([line('~ time 4:45 pm')]), ['clockFace', 'timeJoin'], 'any time line');
     assert.deepEqual(ruleMarksFor([line('? check lockpick — the lock | dc: normal')]), [], 'a check line carries no mark');
-    assert.deepEqual(ruleMarksFor([line('+ party Mara | class: II')]), ['partyFields', 'partyFour', 'partyRoom'], 'any + party line');
-    assert.deepEqual(ruleMarksFor([line('+ party Mara')]), ['partyFields', 'partyFour', 'partyRoom']);
-    assert.deepEqual(ruleMarksFor([line('- party Mara')]), ['partyLeft'], 'a leaving line changes no room, and carries only partyLeft');
-    assert.deepEqual(RULE_LINES.partyRoom({ kind: 'dm', op: '+', raw: '+ party Mara' }), true, 'conservative: the raw words count, however it parsed');
-    assert.deepEqual(Object.keys(RULE_LINES), ['clockFace', 'placeFromMap', 'partyRoom', 'partyFour', 'diedAny', 'factionTags', 'xpKept', 'oneCoin', 'partyFields', 'partyLeft', 'caretWords', 'foesFresh', 'foesClear', 'clockMonth', 'youRank', 'youLook', 'skillPractice', 'assistPlace', 'assistFaction', 'assistFactionFresh', 'assistPresent', 'gearOrder', 'gearFinesse', 'itemIds', 'consumableRecovery', 'placeInside', 'carryRoster', 'restCurrent', 'xpCountsDown', 'xpAimedFirst', 'hitWear', 'companionKnownLevel', 'revealNext', 'npcToward', 'mountRiders', 'supplyKind', 'packPlaceIds', 'foeBandsFine', 'downtimeXp', 'companionGear', 'companionMatch', 'ageAnchor', 'prologueStart', 'youBody', 'foeSteps', 'greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient']);
+    assert.deepEqual(Object.keys(RULE_LINES), ['clockFace', 'placeFromMap', 'diedAny', 'factionTags', 'xpKept', 'oneCoin', 'caretWords', 'foesFresh', 'foesClear', 'clockMonth', 'youRank', 'youLook', 'skillPractice', 'assistPlace', 'assistFaction', 'assistFactionFresh', 'assistPresent', 'gearOrder', 'gearFinesse', 'itemIds', 'consumableRecovery', 'placeInside', 'carryRoster', 'restCurrent', 'xpCountsDown', 'xpAimedFirst', 'hitWear', 'companionKnownLevel', 'revealNext', 'npcToward', 'mountRiders', 'supplyKind', 'packPlaceIds', 'foeBandsFine', 'downtimeXp', 'companionGear', 'companionMatch', 'ageAnchor', 'prologueStart', 'youBody', 'foeSteps', 'greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient']);
     assert.ok(ruleMarksFor([line('~ you body: tall')]).includes('youBody'), 'any you line');
     assert.ok(!ruleMarksFor([line('~ you body: tall')]).includes('prologueStart'), 'static per chat');
     assert.ok(ruleMarksFor([line('+ companion Nasai')]).includes('companionGear'), 'any companion line');
@@ -204,10 +200,9 @@ test('the mark belongs to its swipe, including the saved swipe copy', async t =>
 
 test('swiping from a loaded old reply marks only the new swipe and restores the old record byte for byte', async t => {
     const seen = [], host = await world(t, seen);
-    const setFoeCap = host.store.setFoeCap, setRuleMarks = host.store.setRuleMarks;
-    host.store.setFoeCap = host.store.setRuleMarks = () => { throw new Error('old reply'); };
+    const setRuleMarks = host.store.setRuleMarks;
+    host.store.setRuleMarks = () => { throw new Error('old reply'); };
     await host.send('Vorn falls.', reply('He falls.', ['- key Vorn | died']));
-    host.store.setFoeCap = setFoeCap;
     host.store.setRuleMarks = setRuleMarks;
     const at = host.ctx.chat.length - 1;
     await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)));

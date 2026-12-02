@@ -9,9 +9,6 @@ export const ANSWERS = {
   'scene.place': { name: 'Guild Office', region: 'Bluewatch', kind: 'office' },
   'scene.weather': { text: 'cold drizzle' },
   'scene.you': { wearing: 'a grey travel coat', condition: 'tired' },
-  // SB/lean-rpg/roster.js:57-58
-  'party.actors': [{ id: 'a1', name: 'Astra', pc: true }, { id: 'a2', name: 'Wessel' }],
-  'party.pc': { id: 'a1', level: 14, className: 'Sellsword', hp: { cur: 42, max: 48 }, mp: { cur: 12, max: 18 }, sp: { cur: 9, max: 9 } },
   'party.terms': { levelName: 'Level' },
   // SB/domains/mounts.js:98 mountsPace
   'mounts.pace': { pace: 25, mounts: 2, riders: 3, short: 1, slowest: 'Burr' },

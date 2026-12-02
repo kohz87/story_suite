@@ -99,11 +99,11 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             return null;
         }
     }
-    // Story Block's `party.levels` ([{ id, name, level, left }], left members too), or null: not hosted, no host query, or the RPG off.
-    function partyLevelsAnswer() {
+    // `people.travelling` ([{ id, name, aliases, present }], everyone travelling with the reader), or null: not hosted, no host query, or no people slice.
+    function travellingAnswer() {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function') return null;
         try {
-            const answer = session.sdkRef.query('party.levels', {});
+            const answer = session.sdkRef.query('people.travelling', {});
             return Array.isArray(answer) ? answer : null;
         } catch {
             return null;
@@ -166,5 +166,5 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             return null;
         }
     }
-    return { timeJump, castAgeDates: ageDates, worldShown, partyLevelsAnswer, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
+    return { timeJump, castAgeDates: ageDates, worldShown, travellingAnswer, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
 }

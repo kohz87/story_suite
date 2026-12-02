@@ -1,5 +1,5 @@
 // World events, the daily step on the host: the step and the cast store (spec v0.14.9 §8; seam audit E1, E5, E9, E10). Before the
-// step: who is with You at the tick (the party's members who have not left, by `party.levels`, and the scene's present people, by
+// step: who is with You at the tick (the people travelling with You, by `people.travelling`, and the scene's present people, by
 // `scene.present`), each pack person's place and latest base (`cast.people[key].where` and `.base`), and who has been met. After it:
 // the step's moves, releases and deaths are written into the cast store (never the dossier, E9): a move sets `where`, `doing`, the
 // `base` slot { at, since, routine, by: "event:<id>" }, `since` = now, and clears `coming` and `known` (E1); a release clears a base
@@ -40,8 +40,8 @@ export function tickInputs(ctx, cast, worldCast) {
     const keys = keysOf(people);
     const names = namesOf(people, keys, worldCast);
     const withYou = new Set();
-    const party = ask(ctx, 'party.levels');
-    for (const member of Array.isArray(party) ? party : []) if (member && !member.left && names.has(low(member.name))) withYou.add(names.get(low(member.name)));
+    const party = ask(ctx, 'people.travelling');
+    for (const member of Array.isArray(party) ? party : []) if (member && names.has(low(member.name))) withYou.add(names.get(low(member.name)));
     const present = ask(ctx, 'scene.present');
     for (const item of Array.isArray(present) ? present : []) {
         const name = typeof item === 'string' ? item : item?.name;

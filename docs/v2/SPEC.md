@@ -218,7 +218,7 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
   and no earlier op of the block wrote the list, the append is passed over, so deleting the reply in
   between does not list someone twice. Ops stored without the mark replay as written, except appends to the scene's present list, which are
   treated as marked (2.11.2: that list never holds a name twice, so the old outcome was a skipped block).
-  (f) The party room (`partyRoom` rule mark, `DM_LIMITS` 20 blocks / 28 pins; a story reply without the mark keeps `DM_OLD_ROOM`, 8 / 16, whenever it is read again).
+  (f) The room for blocks (`DM_LIMITS` 20 blocks / 28 pins, the same for every reply).
   Every way a chat-scope Character comes in (a `+ party` join or return, Add to party, the wizard, a template, a pack's `dm.pin`) records, in its guard's selector
   (`party: true`), the party it relied on: `[module, left]` for each Character block, read from the data modules' own state. A replay whose party differs fails the guard and the block is skipped, so a deleted earlier leave never
   leaves a ninth active member. A record without the witness (before the mark, or an old pin) replays as it was.
@@ -759,10 +759,10 @@ Story Block is the only v2 code that calls `setExtensionPrompt` for the host and
 sdk.registerModule({
   id: 'example-module', name: 'Example Module', version: '2.0.0-alpha.1',
   domains: {
-    party: { initial: () => ({ actors: {}, order: [] }), validate: (slice, state) => [] },
+    example: { initial: () => ({ items: {} }), validate: (slice, state) => [] },
   },
   commands: { 'item.use': handler, /* … */ },
-  queries:  { 'party.actors': (state, args) => [...] },          // read-only, plain copies
+  queries:  { 'example.items': (state, args) => [...] },                // read-only, plain copies
   capture:  { kinds: { wound: { grammar: '~ wound Name — how | harm: scratch|wound|grave' }, check: {…} },
               apply(ctx, line) { /* runs as a story command */ } },
   context:  { static: () => '…', tail: view => ({ lines: [], optional: [] }), budget: 400 },
@@ -1041,7 +1041,7 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   `ctx.caller`); the same command at the top with cause `ui` is `REFUSED`. A module's own command (a shop of
   its own, a reward its code decides) pays or receives through them.
 * **Owners** are the party or a member: a grant, transfer or `wallet.receive` to an `ac_` id that
-  `party.actors` (or the `party` domain) does not list is `REFUSED`.
+  `people.travelling` does not list is `REFUSED`.
 * **Money-named items.** An item named exactly the currency, singular or plural (`+ item Marks | qty: 44`,
   `- item mark`), is money: it goes to or from the party's wallet like `+ coin` / `- coin`.
 * **Story limits.** There is no per-reply cap on story money, items or goods: the story decides what it pays. (Older
@@ -1260,7 +1260,7 @@ Screen = {
   layout: { root: Node },                                  // JSON tree (Studio's format, src/v2/layout/)
   css: '.sheet { … }',                                     // scoped (§13.3)
   theme: { '--ss-accent': '#7c5cff', … },                  // CSS custom properties
-  data: { pc: { query: 'party.pc' }, gear: { query: 'items.gear', args: { actor: '$pc.id' } } },
+  data: { you: { query: 'scene.you' }, gear: { query: 'inventory.gear', args: { owner: 'party' } } },
   steps: [ { id, title, template } ],                      // dialog wizards only (§13.6)
   width: 'wide',                                           // optional; a dialog on a wide screen opens at 960px instead of 640px
 }

@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
-import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
 import { fakeCraft } from './helpers/fake-craft.js';
 import { ADVANCE, MAX_ADVANCE, advanceClaim, spanText } from '../../../modules/time/advance.js';
 import { DIGEST } from '../../../modules/world/chronicle/days.js';
@@ -21,7 +20,7 @@ const clock = host => host.sdk.query('time.now').minutes;
 async function newHost() {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module, fakeCraft()] });
+    host = await createHost({ modules: [module, fakeCraft()] });
     return host;
 }
 

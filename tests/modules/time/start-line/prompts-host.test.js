@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import { castPlans } from '../../../../modules/cast/cast/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { createHost } from '../../../../testkit/index.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { LINE, PROSE, greetingOf, lined, pack, reply } from './start.helpers.js';
 
 const LINE_WORDS = /~\s*start|599-10-01 07:00/i;
@@ -18,7 +17,7 @@ async function played(mainApi, greeting, { typed = false } = {}) {
     let h = null;
     const module = createModule({ host: { settings: id => h?.sdk.settings(id) ?? null, substitute: text => h?.sdk.substitute(text), callModel: request => h.sdk.callModel(request), canCallModel: () => true, chat: () => h?.ctx.chat ?? [], query: (name, args) => h?.sdk.query(name, args) } });
     h = await createHost({
-        modules: [fakeFightRunner(), module], realDefaults: true, st: { mainApi },
+        modules: [module], realDefaults: true, st: { mainApi },
         callModel: (...args) => { asked.push(JSON.stringify(args)); return 'none'; },
         settings: { modules: { 'story-block': { assistClassifier: true, assistExtractor: true, assistRepair: true }, 'story-director': { 'tracker.maxJump': 60 } } },
     });

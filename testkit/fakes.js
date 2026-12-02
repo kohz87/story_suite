@@ -91,16 +91,6 @@ export function createFakeStore({ chat, save = async () => {} }) {
             sync(index);
             dirty = true;
         },
-        setPracticeRule(index) {
-            data(index).practiceRule = 'rolls';
-            sync(index);
-            dirty = true;
-        },
-        setFoeCap(index) {
-            data(index).foeCap = 20;
-            sync(index);
-            dirty = true;
-        },
         setRuleMarks(index, names) {
             data(index).rules = [...new Set([...(data(index).rules ?? []), ...(names ?? [])])].sort();
             sync(index);

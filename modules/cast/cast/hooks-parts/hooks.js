@@ -340,10 +340,10 @@ export function createCastHooks({ plans }) {
         return commands.length ? { commands } : undefined;
     }
 
-    // The `cast.story` step for this reply ([] when nothing changed): dossier places from NPC State, the party from `party.levels`.
+    // The `cast.story` step for this reply ([] when nothing changed): dossier places from NPC State, the people travelling with the reader from `people.travelling`.
     function storyStep(view, slice) {
         const query = queryOf(view);
-        const party = ask(query, 'party.levels', {}, null);
+        const party = ask(query, 'people.travelling', { withAway: true }, null);
         const payload = storyBases(slice, { npcs: view?.state?.domains?.people?.npcs, party: Array.isArray(party) ? party : [], place: partyPlace(query, view?.state)?.place ?? '' });
         return payload ? [{ type: 'cast.story', payload }] : [];
     }

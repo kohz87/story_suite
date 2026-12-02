@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import { castPlans } from '../../../../modules/cast/cast/index.js';
 import { aiMessage, createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { seedCrypto } from '../../../suite/qa/helpers/seeded.js';
 
 const person = (id, name, place) => ({ id, name, kind: 'companion', birthday: '4 5, 570', history: `${name} lives here.`, look: 'plain', start: { place, goal: `${name} wants quiet` } });
@@ -32,7 +31,7 @@ export const digest = value => createHash('sha256').update(JSON.stringify(plain(
 const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, ''));
 
 async function host() {
-    const h = await createHost({ modules: [fakeFightRunner(), createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
+    const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
     h.features.set('story-director.world-events', true);
     const installed = await h.packs.packs.install(PACK, { origin: 'pack.json' });
     if (!installed.ok) throw new Error(JSON.stringify(installed.errors));

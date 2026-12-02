@@ -11,7 +11,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../integration/director/helpers/fake-fight-runner.js';
 import { fakeCraft } from '../../../modules/time/helpers/fake-craft.js';
 import { LASTING_NAMES, LASTING_PACK, lastingEdit, lastingLines } from '../../../modules/world/chronicle/helpers/lasting-pack.js';
 import { DIGEST, dayOf, entriesByDay, orderedDays, writtenOf } from '../../../../modules/world/chronicle/days.js';
@@ -153,7 +152,7 @@ for (const seed of SEEDS) {
         const settings = settingsOf(caps);
         let gone = 0;
         let insideDeletes = 0;
-        const host = await createHost({ modules: [fakeFightRunner(), createModule(), fakeCraft()], settings });
+        const host = await createHost({ modules: [createModule(), fakeCraft()], settings });
         try {
             host.features.set('story-director.world-events', true);
             { const done = await host.packs.packs.install(LASTING_PACK, { origin: 'pack.json' }); assert.equal(done.ok, true, JSON.stringify(done.errors)); }
@@ -216,7 +215,7 @@ for (const seed of SEEDS) {
             assert.deepEqual(validatorErrors(host), [], `seed ${seed}: the head state`);
             undatedLapsed += host.sdk.receipts().filter(entry => entry.receipt.type === 'time.settle')
                 .flatMap(entry => entry.receipt.data?.lapsed ?? []).filter(entry => BASE_OFFERS.includes(entry.key) || /^Haul \d+$/.test(entry.key)).length;
-            const again = await createHost({ modules: [fakeFightRunner(), createModule(), fakeCraft()], settings });
+            const again = await createHost({ modules: [createModule(), fakeCraft()], settings });
             try {
                 await again.st.loadChat(structuredClone(host.ctx.chat));
                 assert.deepEqual(again.store.problems(), [], `seed ${seed}: a fresh load skips nothing`);

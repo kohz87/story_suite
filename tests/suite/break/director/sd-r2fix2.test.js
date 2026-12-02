@@ -20,7 +20,6 @@ import { IDLE_REPLIES, tailThreads } from '../../../../modules/time/tracker/note
 import { REPLY_KEY } from '../../../../modules/world/reply-keys.js';
 import { seenOf } from '../../../../modules/world/chronicle/domain.js';
 import { slotValue } from '../../../../core/slot.js';
-import { fakeFightRunner } from '../../integration/director/helpers/fake-fight-runner.js';
 import { makeState, reply as trackerReply } from '../../../modules/time/tracker/helpers/fake-ctx.js';
 
 const said = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
@@ -29,7 +28,7 @@ const keys = host => Object.values(director(host).threads).map(entry => entry.ke
 
 async function fresh(t, first = []) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [fakeFightRunner(), createModule()] });
+    const host = await createHost({ modules: [createModule()] });
     t.after(() => host.close());
     await host.send('Hello.', said('The road.', first));
     return host;
@@ -69,7 +68,7 @@ test('deleting an early reply keeps every later reply\'s threads, problems, sett
     const live = JSON.stringify(host.head());
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head()), live);
-    const again = await createHost({ modules: [fakeFightRunner(), createModule()] });
+    const again = await createHost({ modules: [createModule()] });
     t.after(() => again.close());
     await again.st.loadChat(structuredClone(host.ctx.chat));
     assert.equal(JSON.stringify(again.head().domains), JSON.stringify(host.head().domains));

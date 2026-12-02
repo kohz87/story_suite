@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
-import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
 import { TAIL_KEY } from '../../../core/turn.js';
 import { inventoryTail } from '../../../modules/inventory/index.js';
 import { isSupply, upkeepCue } from '../../../modules/inventory/prompt-parts/supply.js';
@@ -74,7 +73,7 @@ test('the upkeep line is the first optional one, counts equipped supplies, and i
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 async function start(t, first = ['~ time March 3, 1200, 06:00 pm', '+ item Smoked Eel | qty: 6']) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [fakeFightRunner(), createModule()] });   // (the Director owns the story clock)
+    const host = await createHost({ modules: [createModule()] });   // (the Director owns the story clock)
     t.after(() => host.close());
     await host.send('Hello.', reply('The road.', first));
     return host;

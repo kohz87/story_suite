@@ -14,8 +14,6 @@ const partyModule = () => ({
             ctx.draft('party').actors[id] = { id, name: 'Lyra' };
             return { summary: 'Lyra joins.' };
         },
-        // (the reader's own Give no longer hands a member anything; a party module's rules still do)
-        'b3.hand': (ctx, payload) => ctx.call('inventory.transfer', payload),
     },
 });
 
@@ -24,12 +22,8 @@ test('module.init.<id> cannot be run from a click', async () => {
     try {
         await host.send('We camp.', reply('A fire.', ['+ item Torch | qty: 3', '+ coin 20']));
         assert.equal((await host.sdk.command('b3.join', { id: 'ac_lyra0001' })).ok, true);
-        const torch = host.sdk.query('inventory.items', {}).find(item => item.name === 'Torch');
-        assert.equal((await host.sdk.command('b3.hand', { stack: torch.stack, to: 'ac_lyra0001', qty: 3 })).ok, true);
         const wiped = await host.sdk.command('module.init.b3-party', {});
         assert.equal(wiped.ok, false, `a click reset the party: ${wiped.receipt?.summary}`);
-        const actors = host.head().domains.party.actors;
-        const orphans = Object.values(host.head().domains.inventory.stacks).filter(stack => stack.owner !== 'party' && !actors[stack.owner]);
-        assert.deepEqual(orphans, [], 'no stack is held by someone who is not there');
+        assert.deepEqual(Object.keys(host.head().domains.party.actors), ['ac_lyra0001'], 'the module kept its actors');
     } finally { host.close(); }
 });
