@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { WORLD, worldFor } from '../../../ui/fixtures/world.js';
 import { PEOPLE } from '../../../ui/fixtures/people.js';
 
-test('default world: Bluewatch is here, the trip is planned, 9 places, 6 news, 5 factions', () => {
+test('default world: Bluewatch is here, the trip is planned, 9 places, 18 news (6 and 12 past), 5 factions', () => {
   const w = worldFor();
   assert.equal(w.places.length, 9);
   assert.deepEqual(w.places.filter(p => p.here).map(p => p.id), ['bluewatch']);
   assert.equal(w.trip.state, 'planned');
-  assert.equal(w.news.length, 6);
+  assert.equal(w.news.length, 18);
   assert.equal(w.factions.length, 5);
 });
 

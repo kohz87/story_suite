@@ -1,8 +1,12 @@
 /* Styles for the Journal tab: the compact rows of its folding boxes, two columns when wide, and the quest edit form; tokens, plus the mock's fixed tints and text colours in both themes. */
 .journal-tab{display:flex;flex-direction:column;gap:10px;min-width:0;container-type:inline-size}
 .journal-boxes,.journal-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* narrow: one column, the columns' boxes put in reading order: Quests, Leads, News, Past news, Done */
+.journal-boxes>.journal-col{display:contents}
+.journal-col>[data-fold=quests]{order:1}.journal-col>[data-fold=leads]{order:2}.journal-col>[data-fold=news]{order:3}.journal-col>[data-fold=news-ended]{order:4}.journal-col>[data-fold=done]{order:5}
 @container (min-width:600px){
   .journal-boxes.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .journal-boxes.two>.journal-col{display:flex}
 }
 .journal-tab .card{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .journal-tab .ch{display:flex;align-items:center;gap:10px}
@@ -29,6 +33,8 @@
 .jnl-more[hidden]{display:none}
 .jnl-more p{margin:0;font:400 12.5px/1.45 var(--su-font);color:var(--su-muted)}
 .su-root .jnl-act{min-height:36px;padding:0 14px;font:800 12.5px var(--su-font);color:var(--su-text);background:var(--su-tint);border:1px solid var(--su-line2);border-radius:10px;cursor:pointer}
+/* the link at the end of Past news */
+.su-root .jnl-older{min-height:44px;padding:6px 4px;border:0;border-top:1px solid var(--su-line2);background:none;color:var(--su-muted);font:400 12.5px var(--su-font);text-align:left;cursor:pointer}
 /* edit form */
 .qsheet{display:flex;flex-direction:column;gap:12px}
 .qeh{display:flex;align-items:center;gap:8px}.qeh .dn{flex:1;font:800 20px/1.15 var(--su-font)}

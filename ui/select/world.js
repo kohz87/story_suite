@@ -106,6 +106,7 @@ function newsOf(world, places, factions, worldEvents) {
     const state = ['looming', 'ongoing', 'resolved'].includes(n.state) ? n.state : n.open === false ? 'resolved' : 'ongoing';
     return {
       id: n.id, title: text(n.name), state, summary: text(n.summary),
+      ...(text(n.when) ? { updatedText: text(n.when) } : {}),
       ...(n.kind ? { kind: text(n.kind) } : {}), ...(n.stale === true ? { stale: true } : {}),
       // (the place's words, so a reader without the atlas's places, the Journal, can still show and edit it)
       ...(place?.name || text(n.place) ? { place: place?.name || text(n.place) } : {}),
