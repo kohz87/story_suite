@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
+import { activeEditWindow, assertInEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { renderRow } from '../../../ui/settings/fields.js';
 import { selectPluginPages } from '../../../ui/select/plugin-pages.js';
 import { pluginCommand } from '../../../ui/port/plugin-settings.js';
@@ -32,18 +33,23 @@ test('the prompt row draws a box prefilled with the built-in text, Save writes, 
     installFakeDom();
     const got = [];
     const el = renderRow(base, { onChange: (key, value) => { got.push([key, value]); return { ok: true }; } });
-    const box = el.querySelector('textarea');
+    el.querySelector('.edit-text').click();
+    const box = activeEditWindow().querySelector('textarea');
+    assertInEditWindow(box);
     assert.equal(box.value, 'BUILT-IN RULES');
     assert.equal(box.getAttribute('maxlength'), '2000');
-    const save = el.querySelector('[data-act="save"]');
-    const reset = el.querySelector('[data-act="reset"]');
+    const reset = activeEditWindow().querySelector('[data-act="reset"]');
+    const save = { click: () => editWindowButton('save').click() };
     assert.equal(reset.disabled, true, 'nothing to reset while the built-in text shows');
     save.click();
     assert.deepEqual(got.pop(), ['plugin.tales.rules', ''], 'unchanged built-in text stays "use the built-in"');
-    box.value = 'My own rules.';
+    assert.equal(activeEditWindow(), null, 'Save closes the window');
+    el.querySelector('.edit-text').click();
+    activeEditWindow().querySelector('textarea').value = 'My own rules.';
     save.click();
     assert.deepEqual(got.pop(), ['plugin.tales.rules', 'My own rules.']);
     assert.equal(reset.disabled, false);
+    el.querySelector('.edit-text').click();
     reset.click();
     assert.deepEqual(got.pop(), ['plugin.tales.rules', '']);
     assert.equal(box.value, 'BUILT-IN RULES');
@@ -53,8 +59,9 @@ test('the prompt row draws a box prefilled with the built-in text, Save writes, 
 test('a stored text shows in the box and Reset is on', () => {
     installFakeDom();
     const el = renderRow({ ...base, value: 'Stored.' }, {});
-    assert.equal(el.querySelector('textarea').value, 'Stored.');
-    assert.equal(el.querySelector('[data-act="reset"]').disabled, false);
+    el.querySelector('.edit-text').click();
+    assert.equal(activeEditWindow().querySelector('textarea').value, 'Stored.');
+    assert.equal(activeEditWindow().querySelector('[data-act="reset"]').disabled, false);
 });
 
 test('the port stores a prompt text up to 2,000 characters and refuses more', async t => {
