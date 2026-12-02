@@ -168,23 +168,24 @@
 @container su-root (min-width:720px){.sback{display:none}}
 @container (max-width:600px){.sbody[data-page="list"] .spage{display:none}.sbody[data-page="section"] .phonelist{display:none}}
 .smain{gap:14px}
-/* Overrides so the game screen's Setup pages keep the mock's look over the shared kit rules (same selectors plus .gframe). */
-.su-root .gframe .sseg2{border:0;border-radius:10px;overflow:visible}
-.su-root .gframe .sseg2 button{min-width:0;padding:5px 10px;border-radius:8px;font:700 12.5px var(--su-font);color:var(--su-soft)}
-.su-root .gframe .sseg2 button[aria-pressed="true"]{background:var(--su-accent);color:var(--su-on-accent, #14102a);text-shadow:none} /* text-shadow: SillyTavern gives every element a glow in its shadow colour, which smears dark text on the accent */
-.su-root .gframe .lnk{font:800 12.5px var(--su-font);color:var(--su-accent)}
-[data-scheme="light"] .gframe .lnk{color:#5a3cd8}
-.su-root .gframe .sw{width:62px}
-.su-root .gframe .sw::before{left:4px;top:9px;width:54px;height:26px}
-.su-root .gframe .sw::after{left:7px;top:12px;width:20px;height:20px;background:var(--su-soft)}
-.su-root .gframe .sw[aria-checked="true"]::after{transform:translateX(28px);background:#fff}
-.su-root .gframe .sw{margin:-9px -4px}
-.su-root .gframe .num input,.su-root .gframe .multi input{text-align:right;padding:5px 8px}
-.su-root .gframe .sfoot{font:700 12.5px var(--su-font);color:var(--su-soft)}
-.su-root .gframe .sfoot b.v{color:var(--su-text)}
-
-.su-root .gframe input[type="number"]{-moz-appearance:textfield;appearance:textfield}
-.su-root .gframe input[type="number"]::-webkit-inner-spin-button,.su-root .gframe input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* Overrides so the Setup controls keep the mock's look over the shared kit rules (same selectors plus .sov, the Studio sheet's frame, and .gframe, the game screen's). */
+.su-root :is(.sov,.gframe) .sseg2{border:0;border-radius:10px;overflow:visible}
+.su-root :is(.sov,.gframe) .sseg2 button{min-width:0;padding:5px 10px;border-radius:8px;font:700 12.5px var(--su-font);color:var(--su-soft)}
+.su-root :is(.sov,.gframe) .sseg2 button[aria-pressed="true"]{background:var(--su-accent);color:var(--su-on-accent, #14102a);text-shadow:none} /* text-shadow: SillyTavern gives every element a glow in its shadow colour, which smears dark text on the accent */
+.su-root :is(.sov,.gframe) .lnk{font:800 12.5px var(--su-font);color:var(--su-accent)}
+[data-scheme="light"] :is(.sov,.gframe) .lnk{color:#5a3cd8}
+.su-root :is(.sov,.gframe) .sw{width:62px}
+.su-root :is(.sov,.gframe) .sw::before{left:4px;top:9px;width:54px;height:26px}
+.su-root :is(.sov,.gframe) .sw::after{left:7px;top:12px;width:20px;height:20px;background:var(--su-soft)}
+.su-root :is(.sov,.gframe) .sw[aria-checked="true"]::after{transform:translateX(28px);background:#fff}
+.su-root :is(.sov,.gframe) .shd .x{background:var(--su-tint);border-color:transparent;font:800 16px var(--su-font);border-radius:10px;color:var(--su-text)}
+.su-root :is(.sov,.gframe) .sw{margin:-9px -4px}
+.su-root :is(.sov,.gframe) .num input,.su-root :is(.sov,.gframe) .multi input{text-align:right;padding:5px 8px}
+.su-root :is(.sov,.gframe) .sfoot{font:700 12.5px var(--su-font);color:var(--su-soft)}
+.su-root :is(.sov,.gframe) .sfoot b.v{color:var(--su-text)}
+@container (min-width:601px){.su-root :is(.sov,.gframe) .sback{display:none}}
+.su-root :is(.sov,.gframe) input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+.su-root :is(.sov,.gframe) input[type="number"]::-webkit-inner-spin-button,.su-root :is(.sov,.gframe) input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .insp-nav{display:flex;align-items:center;gap:10px}.insp-nav .lb{flex:1;min-width:0;text-align:center}.insp-nav .lb b{font:700 14px var(--su-font);display:block}.insp-nav .lb small{display:block;font-size:12px;color:var(--su-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.insp-nav .btn2{min-width:44px;min-height:44px}
 [data-sheet="inspector"] .x{width:44px;height:44px;flex:none;background:var(--su-tint);border:0;color:var(--su-text);font:800 16px var(--su-font);border-radius:10px;cursor:pointer}
 .srow .lb small.diff-line{margin-top:3px}.srow .lb small.diff-line .dn{font-weight:700;color:var(--su-soft)}.srow .lb small.diff-line.on,.srow .lb small.diff-line.on .dn{color:var(--su-text)}.sgrp .rpg-notes{display:flex;flex-direction:column;gap:6px;padding:2px 0 12px}
