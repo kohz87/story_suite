@@ -27,6 +27,7 @@ export function bagGroup(node, depth = 1, ctx = {}) {
 function bodyOf(node, depth, ctx) {
   if (node.type === 'top') return childrenOf(node.groups, depth, ctx);
   if (node.type === 'box') return [bagLine(node.line, ctx), node.rows.map(row => bagLine(row, ctx)), childrenOf(node.groups, depth, ctx)];
+  if (node.type === 'path') return [node.rows.map(row => bagLine(row, ctx)), childrenOf(node.groups, depth, ctx)];
   if (node.type === 'kind' || node.type === 'worn' || node.type === 'place') return node.rows.map(row => bagLine(row, ctx));
   if (node.type === 'people') return node.keepsakes.map(entry => keepsakeLine(entry, node.person, ctx));
   return [];
@@ -42,6 +43,7 @@ function childrenOf(groups, depth, ctx) {
 // A group's rows with no folds: a container's own line, its items, then everything in the containers it holds.
 function flatRows(node, ctx) {
   if (node.type === 'box') return [bagLine(node.line, ctx), ...node.rows.map(row => bagLine(row, ctx)), ...node.groups.flatMap(group => flatRows(group, ctx))];
+  if (node.type === 'path') return [...node.rows.map(row => bagLine(row, ctx)), ...node.groups.flatMap(group => flatRows(group, ctx))];
   if (Array.isArray(node.rows)) return node.rows.map(row => bagLine(row, ctx));
   return [];
 }

@@ -1,5 +1,5 @@
 // Where an item goes in the Bag Edit window (H10): the choices an item is offered, the one it is in now, and the move each choice means for the
-// engine's inventory.bagEdit. Pure over the window's model (bagEditModel) and draft extras (containers made in this Save).
+// engine's inventory.bagEdit. Pure over the window's model (bagEditModel).
 
 const LOOSE = 'loose';
 
@@ -23,9 +23,9 @@ export const whereOf = item => {
  * made in this Save), worn (gear only), given to a person travelling with you (one item only, not worn, not holding anything), and left at a
  * place (each place already used, the ones the reader named in this Save, and the one it is left at now).
  */
-export function choicesOf(model, item, extraBoxes = [], extraPlaces = []) {
+export function choicesOf(model, item) {
   const out = [{ key: LOOSE, label: 'Carried, loose' }];
-  for (const box of [...item.boxes, ...extraBoxes]) {
+  for (const box of item.boxes) {
     if (box.stack === item.stack) continue;
     out.push({ key: `in:${box.stack}`, label: `Carried in ${box.name}` });
   }
@@ -33,7 +33,7 @@ export function choicesOf(model, item, extraBoxes = [], extraPlaces = []) {
   if (item.qty === 1 && item.holds === 0 && item.worn === null) {
     for (const person of model.people) out.push({ key: `give:${person.id}`, label: `Give to ${person.name}` });
   }
-  const places = new Set([...model.places, ...extraPlaces]);
+  const places = new Set(model.places);
   if (item.place !== null) places.add(item.place);
   for (const place of [...places].sort()) out.push({ key: `left:${place}`, label: `Left at ${place}` });
   return out;

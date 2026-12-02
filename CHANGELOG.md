@@ -12,7 +12,7 @@ What changed in each release, in short. The full record of every change is in [t
 - The game screen's People page groups everyone into With you, Here, Met elsewhere, Away and Dead (folded), with a sort by last seen, name or closeness, a search across all, and dead cards greyed.
 - Journal: News shows what is going on first; the last 10 ended items are in a folded Past news box, older news is on its day in the Calendar. On a wide screen the Journal has two columns.
 - No more New character window: your character is your persona plus skills. Skills Edit is now a big window like the game screen, and it can Export your skills to a file or text and Import them into a new chat.
-- The Bag has an Edit button: make, rename and remove containers, rename and reorder categories, and move items between containers, categories, Equipment, someone travelling with you and a place, saved all at once.
+- The Bag's Edit is one table: change names, amounts and descriptions in place, type any category (up to three levels), add or delete rows, and drag or Move to… containers, worn, someone travelling with you or a place.
 - Game screen: Settings now sits in the same frame as People, Calendar, Story and Pulse (they stay in the left column); numbers and choices read as plain text, and small text no longer glows on a light theme.
 - The story card no longer shows under SillyTavern's welcome greeting, or in a temporary chat without Story Suite state; it appears on a real story chat's newest reply.
 - The narrator now sees each person's keepsakes with their rarity and condition, such as Yew bow (rare, worn), as long as they fit the space it has for them.

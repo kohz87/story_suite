@@ -1,0 +1,18 @@
+// Adds an item from the free-form table (H17): a new carried item of the name (one stack of `qty`, loose), with its description and category
+// path on its definition. A name another item already has is refused (the reader edits that row instead). Refusals are ctx.fail.
+
+import { cleanDesc } from './desc.js';
+import { defineByName, addStack } from './stacks.js';
+import { resolveDef } from '../scene/names.js';
+
+/** Makes the row `{ name, qty, desc, path }` as a new carried item; returns its stack ID. */
+export function addTableRow(ctx, inv, env, row) {
+    const found = resolveDef(inv, row.name);
+    if (found.status !== 'none') ctx.fail('REFUSED', `You already have an item called ${row.name}.`);
+    const { def, created } = defineByName(ctx, inv, row.name, env, { note: '', owner: 'party' }, true, {});
+    if (!created) ctx.fail('REFUSED', `You already have an item called ${row.name}.`);
+    const desc = cleanDesc(row.desc);
+    if (desc !== null) def.desc = desc;
+    if (row.path?.length) def.path = [...row.path];
+    return addStack(ctx, inv, def.id, row.qty ?? 1, 'party', '', false, false);
+}
