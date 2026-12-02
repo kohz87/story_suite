@@ -1,5 +1,5 @@
 // Builds the Pulse and checks page: World pulse and Recent pulses on the left; Checks, Check numbers and Recent checks on the right (one column on a phone).
-// vm = the view-model of ui/select/game-pulse.js; ctx = { setSetting(key, value), onReset(rows), memo }.
+// vm = the view-model of ui/select/game-pulse.js; ctx = { setSetting(key, value), onReset(rows), window ({ doc, backStack }) }.
 import { h } from '../../kit/dom.js';
 import { pageHead, sectionLabel } from '../page-head.js';
 import { buildWorldPulse } from './world-pulse.js';
@@ -20,7 +20,7 @@ export function buildPulsePage(vm = {}, ctx = {}) {
         sectionLabel('Recent pulses'), buildRecentPulses(vm.recentPulses ?? [], { shown: vm.shown === true })),
       h('div', { class: 'gcol' },
         sectionLabel('Checks'), buildChecksCard(vm.checkRows ?? [], ctx),
-        sectionLabel('Check numbers', 'the code rolls; you set the numbers'), buildCheckNumbers(vm.numbers ?? {}, { ...ctx, memo: ctx.memo ?? {} }),
+        sectionLabel('Check numbers', 'the code rolls; you set the numbers'), buildCheckNumbers(vm.numbers ?? {}, ctx),
         h('p', { class: 'ghint' }, WORDING),
         sectionLabel('Recent checks'), buildRecentChecks(vm.recentChecks ?? []))));
 }

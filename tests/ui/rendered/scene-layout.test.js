@@ -61,11 +61,12 @@ function measure() {
   };
 }
 
-const PILL = { dark: 'rgb(79, 211, 154)', light: 'rgb(11, 110, 69)' };
+// The panel is always dark, so the pill is the dark green in both themes.
+const PILL = { dark: 'rgb(79, 211, 154)', light: 'rgb(79, 211, 154)' };
 
 for (const width of [390, 1143, 1280, 1920]) {
   for (const theme of ['dark', 'light']) {
-    test(`scene tab at ${width} in ${theme}: Fight-header frame, tap-size choices, nothing sideways`, async (t) => {
+    test(`scene tab at ${width} in ${theme}: scene header frame, tap-size choices, nothing sideways`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await ctx.browser.newPage({ viewport: { width, height: 900 } });
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));

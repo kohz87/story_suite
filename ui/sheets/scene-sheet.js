@@ -1,7 +1,7 @@
-// Builds the Scene sheet (date, time, place, weather, who is here) as one hand correction, and opens it in a sheet.
+// Builds the Scene sheet (date, time, place, weather, who is here) as one hand correction, and opens it in the shared edit window.
 import { h } from '../kit/dom.js';
-import { button } from '../kit/controls.js';
-import { openSheet } from '../kit/sheet.js';
+import { openEditWindow } from '../kit/edit-window.js';
+import { editField, editInput } from '../kit/edit-field.js';
 import { can } from '../runtime/can.js';
 
 const FIELDS = ['date', 'time', 'place', 'weather'];
@@ -27,17 +27,13 @@ export function scenePatch(scene = {}, values = {}, here = []) {
   return patch;
 }
 
-function field(label, control) {
-  return h('label', null, label, control);
-}
-
-/** Builds the form; `here` is the list of names; `onSave(patch)` and `onClose()` are called by its buttons. */
-export function sceneSheet(scene = {}, here = [], { onSave, onClose, canSave = true } = {}) {
+/** Builds the form's fields; `here` is the list of names. → the fields' root with `patch()` (the changed fields, for the edit window's Save). */
+export function sceneSheet(scene = {}, here = []) {
   const inputs = {
-    date: h('input', { type: 'text', value: dateLine(scene) }),
-    time: h('input', { type: 'text', value: scene.time ?? '' }),
-    place: h('input', { type: 'text', value: scene.place ?? '' }),
-    weather: h('input', { type: 'text', value: scene.weather ?? '' }),
+    date: editInput({ value: dateLine(scene) }),
+    time: editInput({ value: scene.time ?? '' }),
+    place: editInput({ value: scene.place ?? '' }),
+    weather: editInput({ value: scene.weather ?? '' }),
   };
   let who = [...here];
   const list = h('span', { class: 'who' });
@@ -66,35 +62,33 @@ export function sceneSheet(scene = {}, here = [], { onSave, onClose, canSave = t
   draw();
 
   const collect = () => ({ ...Object.fromEntries(FIELDS.map(k => [k, inputs[k].value])), who });
-  return h(
+  const root = h(
     'div',
-    { class: 'scsheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Scene' },
-    h('div', { class: 'sch' }, h('h3', null, 'Scene'), h('button', { type: 'button', class: 'x', 'aria-label': 'Close', onClick: () => onClose?.() }, '×')),
-    h('div', { class: 'row2' }, field('Date', inputs.date), field('Time', inputs.time)),
-    field('Place', inputs.place),
-    field('Weather', inputs.weather),
-    field('Who is here', list),
-    h('p', { class: 'fine' }, 'A correction by hand applies from this reply on and shows in This reply as yours.'),
-    h('div', { class: 'brow' }, h('span', { class: 'grow' }),
-      button({ label: 'Cancel', className: 'cancel', onClick: () => onClose?.() }),
-      canSave ? button({ label: 'Save', tone: 'primary', className: 'save', onClick: () => onSave?.(scenePatch(scene, collect(), here)) }) : null),
+    { class: 'scsheet' },
+    h('div', { class: 'row2' }, editField('Date', inputs.date), editField('Time', inputs.time)),
+    editField('Place', inputs.place),
+    editField('Weather', inputs.weather),
+    editField('Who is here', list),
+    h('p', { class: 'ew-hint' }, 'A correction by hand applies from this reply on and shows in This reply as yours.'),
   );
+  root.patch = () => scenePatch(scene, collect(), here);
+  return root;
 }
 
-/** Opens the Scene sheet; Save sends `scene.correct` with the changed fields (nothing when unchanged) through ctx.command or ctx.port. */
+/** Opens the Scene editor in the edit window; Save sends `scene.correct` with the changed fields (nothing when unchanged) through ctx.command or ctx.port. */
 export function openSceneSheet(ctx = {}, scene = {}, here = []) {
   const send = ctx.command ?? (ctx.port ? ctx.port.command.bind(ctx.port) : () => {});
-  const sheet = openSheet(ctx, { id: 'scene-sheet', label: 'Scene' });
-  sheet.el.classList.add('sh-scene');
-  sheet.body.appendChild(sceneSheet(scene, here, {
-    onSave: async patch => {
+  const form = sceneSheet(scene, here);
+  return openEditWindow(ctx, {
+    id: 'scene-sheet',
+    title: 'Scene',
+    content: form,
+    save: can(ctx, 'scene.correct') ? 'Save' : null,
+    onSave: async () => {
+      const patch = form.patch();
       if (Object.keys(patch).length) await send('scene.correct', patch);
-      sheet.close();
       ctx.refresh?.();
+      return true;
     },
-    onClose: () => sheet.close(),
-    canSave: can(ctx, 'scene.correct'),
-  }));
-  sheet.body.querySelector('input')?.focus?.();
-  return sheet;
+  });
 }

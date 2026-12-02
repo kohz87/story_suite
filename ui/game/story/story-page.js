@@ -1,5 +1,5 @@
 // Builds the Story page: + New arc, the spoiler switch and the plan waiting for the reader; then Arcs and Threads beside Steer the story and Off-screen (one column on a phone).
-// story = the view-model of ui/select/game-story.js; ctx = { command(name, payload), setSpoiler(on), setSetting(key, value), memo (the open editor, kept between redraws) }.
+// story = the view-model of ui/select/game-story.js; ctx = { command(name, payload), setSpoiler(on), setSetting(key, value), window ({ doc, backStack } for the edit window) }.
 import { h } from '../../kit/dom.js';
 import { button, toggle } from '../../kit/controls.js';
 import { pageHead, sectionLabel } from '../page-head.js';
@@ -9,6 +9,7 @@ import { buildThreads } from './threads-list.js';
 import { buildOffscreen } from './offscreen.js';
 import { buildSteer } from './steer.js';
 import { planEditor } from './plan-editor.js';
+import { openEditWindow } from '../../kit/edit-window.js';
 
 const NEW_ARC = 'ARC: name — what it is about\nBEAT: name — what happens';
 
@@ -25,23 +26,23 @@ export function buildStoryPage(story = {}, ctx = {}) {
     return h('section', { class: 'gpage gstory', dataset: { page: 'story' } }, pageHead('Story'),
       h('p', { class: 'ghint', role: 'status' }, 'The Story Director is off: nothing plans arcs or rolls the world pulse. Turn it on in Settings.'));
   }
-  const memo = ctx.memo ?? {};
   const shown = story.plan?.shown === true;
   const command = async (name, payload) => ctx.command?.(name, payload);
-  const slot = h('div', { class: 'geditor-slot' });
-  const open = (kind, text, arcId = null) => { memo.editor = { kind, text, arcId }; drawEditor(); };
-
-  function drawEditor() {
-    const state = memo.editor;
-    if (!state) { slot.replaceChildren(); return; }
-    const spec = EDITORS[state.kind];
-    const close = () => { memo.editor = null; drawEditor(); };
-    const end = state.kind === 'arc' ? button({ label: 'End this arc', className: 'gbtn gdanger', dataset: { act: 'arc-end' }, onClick: async () => { const answer = await command('arc.end', {}); if (answer?.ok !== false) close(); } }) : null;
-    slot.replaceChildren(planEditor({ ...spec, text: state.text, extra: end }, {
-      onSave: text => spec.send(command, text, state.arcId), onText: text => { state.text = text; }, onClose: close,
-    }));
+  // Each editor opens in the edit window; Save sends the plan, and a refusal stays in the window with its reason.
+  function open(kind, text, arcId = null) {
+    const spec = EDITORS[kind];
+    let win = null;
+    const end = kind === 'arc' ? button({ label: 'End this arc', className: 'gbtn gdanger', dataset: { act: 'arc-end' }, onClick: async () => { const answer = await command('arc.end', {}); if (answer?.ok !== false) win.close(); } }) : null;
+    const editor = planEditor({ ...spec, text, extra: end });
+    win = openEditWindow(ctx.window ?? {}, {
+      id: 'plan-editor', title: spec.title, save: spec.saveWords, content: editor,
+      onSave: async ({ setError }) => {
+        const answer = await spec.send(command, editor.text(), arcId);
+        if (answer?.ok === false) { setError(answer.message || 'That was not saved.'); return false; }
+        return true;
+      },
+    });
   }
-  drawEditor();
 
   const spoiler = h('div', { class: 'gswitch-row' },
     h('span', null, 'Show the director’s plan ', h('small', null, '(spoilers)')),
@@ -53,7 +54,7 @@ export function buildStoryPage(story = {}, ctx = {}) {
     spoiler,
     story.busy ? h('p', { class: 'ghint', role: 'status' }, 'Planning the next arc…') : null,
     story.error ? h('p', { class: 'ghint gerr', role: 'status' }, story.error) : null,
-    slot, waiting,
+    waiting,
     h('div', { class: 'gcols' },
       h('div', { class: 'gcol' },
         sectionLabel('Arcs'), buildArcsList(story.arcs ?? [], { shown, onEdit: arc => open('arc', '', arc.id) }),

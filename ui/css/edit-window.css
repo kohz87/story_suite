@@ -1,0 +1,98 @@
+/* The edit window (ui/kit/edit-window.js): one floating frame for every edit the suite opens. It takes the game screen's frame look (its panel colour, rules, ✕ and buttons) and its size: the game screen box on a desktop (same inset and corners), the full phone screen on a phone, scrolling inside without a scrollbar. Its colours are the game screen's dark tokens, copied here so the window also works outside the game screen (the Bag, the dossier, World). */
+.su-root .ew-ov {
+  --g-panel: #16171d; --g-line: #2a2b33; --g-box: #1e2028; --g-boxline: #2c2e38; --g-field: #16171d; --g-fieldline: #3a3c48;
+  --g-btn: #22242e; --g-on: #2c2e3c; --g-rule: #26283a; --g-ink: #ecebf3; --g-text: #d8d8e2; --g-soft: #a3a6bb; --g-muted: #8f92ad; --g-accent: #8f7bff; --g-on-accent: #0f1014; --g-bad: #ff8a80;
+  position: absolute; inset: 0; z-index: 40; background: var(--su-scrim-desk); color: var(--g-ink); text-align: left;
+  font: 700 14px/1.5 var(--su-font, Nunito, system-ui, sans-serif);
+}
+.su-root[data-scheme="light"] .ew-ov {
+  --g-panel: #f6f6fa; --g-line: #dcdde6; --g-box: #ffffff; --g-boxline: #dcdde6; --g-field: #ffffff; --g-fieldline: #c6c8d6;
+  --g-btn: #f0f0f6; --g-on: #e4e4ee; --g-rule: #e6e6ee; --g-ink: #1d2030; --g-text: #2b2f43; --g-soft: #454961; --g-muted: #565a72; --g-accent: #6c4df0; --g-on-accent: #ffffff; --g-bad: #b3261e;
+}
+.su-root .ew-ov *, .su-root .ew-ov *::before, .su-root .ew-ov *::after { box-sizing: border-box; min-width: 0; scrollbar-width: none; }
+.su-root .ew-ov *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.su-root .ew-ov [hidden] { display: none !important; }
+
+/* The frame: the whole window on a phone; on a desktop a near-full-screen panel with round corners */
+.su-root .ew-frame {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--g-panel); overflow: hidden;
+}
+.su-root .ew-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--g-line); }
+.su-root .ew-title { flex: 1 1 auto; margin: 0; font: 800 14.5px/1.4 var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-ink); overflow-wrap: anywhere; }
+.su-root .ew-x {
+  flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--g-fieldline); background: none; color: var(--g-text); font-size: 14px; display: grid; place-items: center; cursor: pointer;
+}
+.su-root .ew-x:focus-visible, .su-root .ew-btn:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
+
+/* The body scrolls; the Save / Cancel row stays at the bottom */
+.su-root .ew-body { overflow-y: auto; min-height: 0; padding: 16px; display: grid; gap: 16px; align-content: start; }
+.su-root .ew-body:focus { outline: none; }
+/* An editor's fields come in one box: they keep the body's gap */
+.su-root .ew-body > div, .su-root .ew-body > form { display: grid; gap: 16px; align-content: start; min-width: 0; }
+
+/* Roomy fields: a caption over a tall control */
+.su-root .ew-field { display: grid; gap: 6px; color: var(--g-text); min-width: 0; }
+.su-root .ew-label { font: 800 13.5px/1.4 var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-soft); }
+.su-root .ew-hint { color: var(--g-muted); font: 700 12.5px/1.45 var(--su-font, Nunito, system-ui, sans-serif); }
+.su-root .ew-input {
+  width: 100%; min-height: 44px; margin: 0; padding: 10px 12px; border: 1px solid var(--g-fieldline); border-radius: 10px; background: var(--g-field); color: var(--g-ink);
+  font: 700 15px/1.4 var(--su-font, Nunito, system-ui, sans-serif);
+}
+.su-root .ew-input:focus { outline: 2px solid var(--g-accent); outline-offset: 1px; }
+.su-root .ew-input:disabled { opacity: 0.6; }
+.su-root .ew-area { min-height: 96px; resize: vertical; }
+.su-root .ew-select { appearance: auto; }
+
+/* A row of buttons and choices inside the body, and a quiet read-only note (a built-in text, a fixed format line) */
+.su-root .ew-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.su-root .ew-note { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--g-line); border-radius: 10px; background: var(--g-box); color: var(--g-soft); font: 600 13px/1.5 var(--su-font, Nunito, system-ui, sans-serif); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14em; overflow: auto; }
+.su-root .ew-note small { color: var(--g-muted); font-weight: 800; font-size: 12px; }
+.su-root .ew-check { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-height: 44px; color: var(--g-soft); font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); cursor: pointer; }
+.su-root .ew-check input { accent-color: var(--g-accent); width: 18px; height: 18px; margin: 0; }
+
+/* A list editor's items (Settings: feelings, stages, the ladder): each item a bordered group of fields */
+.su-root .ew-ov .erow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; padding: 14px; border: 1px solid var(--g-line); border-radius: 12px; background: var(--g-box); }
+.su-root .ew-ov .erow.unused { border-color: rgba(240, 184, 74, 0.55); }
+.su-root .ew-ov .erow .ew-field.wide { grid-column: 1 / -1; }
+.su-root .ew-ov .erow > .ew-btn { justify-self: start; }
+.su-root .ew-ov .erow .eun { grid-column: 1 / -1; color: #ffc266; font-size: 12.5px; }
+.su-root .ew-ov .eadd { justify-self: start; }
+.su-root .ew-ov .eerr { margin: 0; color: var(--g-bad); }
+.su-root[data-scheme="light"] .ew-ov .erow .eun { color: #8a5300; }
+
+/* The footer: the error line over Cancel and Save */
+.su-root .ew-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--g-line); background: var(--g-panel);
+}
+.su-root .ew-err { flex: 1 1 100%; margin: 0; color: var(--g-bad); font: 700 13px/1.45 var(--su-font, Nunito, system-ui, sans-serif); }
+.su-root .ew-btn {
+  min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--g-fieldline); background: var(--g-btn); color: var(--g-text);
+  font: 800 14px var(--su-font, Nunito, system-ui, sans-serif); cursor: pointer;
+}
+.su-root .ew-btn.ew-save { background: var(--g-accent); border-color: var(--g-accent); color: var(--g-on-accent); }
+.su-root .ew-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* Phone: the window is the phone screen. Desktop: the game screen's own box (the same inset and corners as `.gframe`, in the centred suite window). */
+@container su-root (max-width: 719px) {
+  .su-root .ew-body { padding: 14px 16px; }
+  .su-root .ew-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
+@container su-root (min-width: 720px) {
+  .su-root .ew-frame { inset: 0; border-radius: inherit; }
+  .su-root .ew-body { padding: 20px 24px; max-width: 760px; width: 100%; justify-self: center; }
+  .su-root .ew-foot { padding: 14px 24px; }
+}
+/* Touch: every control is at least 44px */
+@media (pointer: coarse) {
+  .su-root .ew-x { position: relative; }
+  .su-root .ew-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+}
+/* Settings rows inside the window (Check numbers): roomy fields, as the other windows have */
+.su-root .ew-ov .gpill-in { min-height: 44px; padding: 4px 14px; border-radius: 10px; font-size: 15px; }
+.su-root .ew-ov .gpill-in .gnum { min-height: 32px; min-width: 4ch; font-size: 15px; }
+.su-root .ew-ov .grow { font-size: 14px; }
+/* The Bag item's spacer inside its button row is not a setting row: no rule line, no padding; the ✕ is in the window's header, so the item head's gap for it goes too */
+.su-root .ew-ov .brow > .grow { display: block; flex: 1 1 auto; padding: 0; border: 0; font-size: inherit; }
+.su-root .ew-ov .bhact .xgap { display: none; }
+/* The World editor form sits straight on the window panel, not as the old place-sheet card */
+.su-root .ew-ov .wsheet { max-width: none; max-height: none; overflow: visible; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }

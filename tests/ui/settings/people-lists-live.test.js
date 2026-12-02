@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
+import { activeEditWindow, assertInEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { createSettings } from '../../../core/sdk/settings.js';
 import { SETTINGS_SCHEMA, SETTINGS_DEFAULTS } from '../../../modules/people/meters/npc-meters-schema.js';
 import { selectSettings } from '../../../ui/select/settings.js';
@@ -34,6 +35,8 @@ function live(stored = {}, { stagesOn = true } = {}) {
 }
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const button = (root, text) => root.querySelectorAll('button').find(b => b.textContent === text);
+// A list editor opens in the edit window from its row's button; `box` is the list inside the window.
+const openList = (page, key) => { page.querySelectorAll('.srow').find(r => r.dataset.key === key).querySelector('button').click(); return activeEditWindow().querySelector(`[data-edit="${key}"]`); };
 const field = (root, f) => root.querySelector(`[data-f="${f}"]`);
 async function type(root, f, value) {
   const el = field(root, f);
@@ -57,19 +60,25 @@ test('Custom feelings: Add a meter stores one, a rename and new limits are store
   const s = live({ stages: [{ meter: 'trust', at: 40, name: 'Warm' }] });
   const ov = s.open();
   const page = s.page(ov);
-  button(page, 'Add a meter').click();
+  const box = openList(page, 'people.customMeters');
+  assertInEditWindow(box);
+  assert.equal(activeEditWindow().querySelector('.ew-title').textContent, 'Custom feelings');
+  assert.equal(page.querySelector('[data-edit="people.customMeters"]'), null, 'the list is not drawn in the page');
+  button(box, 'Add a meter').click();
   await settle();
   assert.deepEqual(s.stored().customMeters.map(m => [m.name, m.min, m.max, m.start, m.show, m.tone]), [['New meter', 0, 100, 0, 'bar', 'neutral']]);
-  const box = page.querySelector('[data-edit="people.customMeters"]');
   await type(box, '0.name', 'Fear');
   await type(box, '0.max', 50);
   await type(box, '0.min', -50);
   await type(box, '0.describe', 'rises with threats');
   assert.deepEqual(s.stored().customMeters.map(m => [m.name, m.min, m.max, m.describe]), [['Fear', -50, 50, 'rises with threats']]);
-  assert.equal(field(page.querySelector('[data-edit="people.customMeters"]'), '0.name').value, 'Fear', 'the editor shows the stored name');
+  assert.equal(field(box, '0.name').value, 'Fear', 'the editor shows the stored name');
+  editWindowButton('cancel').click();
+  assert.equal(activeEditWindow(), null);
   const again = s.page(s.open());
-  assert.equal(field(again.querySelector('[data-edit="people.customMeters"]'), '0.min').value, '-50', 'a new overlay reads it back');
-  button(again.querySelector('[data-edit="people.customMeters"]'), 'Remove').click();
+  const box2 = openList(again, 'people.customMeters');
+  assert.equal(field(box2, '0.min').value, '-50', 'a new overlay reads it back');
+  button(box2, 'Remove').click();
   await settle();
   assert.deepEqual(s.stored().customMeters, []);
   assert.deepEqual(s.stored().stages, [{ meter: 'trust', at: 40, name: 'Warm' }], 'the stages are untouched');
@@ -78,12 +87,12 @@ test('Custom feelings: Add a meter stores one, a rename and new limits are store
 test('Custom feelings: a meter the engine does not use is marked; renaming one moves the stages that name it', async () => {
   const s = live({ customMeters: [{ name: 'Fear', min: 0, max: 100 }, { name: 'Trust', min: 0, max: 100 }], stages: [{ meter: 'fear', at: 30, name: 'Uneasy' }] });
   const page = s.page(s.open());
-  const box = page.querySelector('[data-edit="people.customMeters"]');
+  const box = openList(page, 'people.customMeters');
   assert.deepEqual(box.querySelectorAll('.erow').map(r => r.className.includes('unused')), [false, true]);
   assert.match(box.querySelector('.erow.unused .eun').textContent, /^Not used/);
   await type(box, '0.name', 'Dread');
   assert.deepEqual(s.stored().stages, [{ meter: 'Dread', at: 30, name: 'Uneasy' }]);
-  button(page, 'Add a meter').click();
+  button(box, 'Add a meter').click();
   await settle();
   assert.equal(s.stored().customMeters.length, 3);
 });
@@ -107,10 +116,9 @@ test('Per-feeling stages: Edit opens the editor (aria-expanded); a stage is adde
   const s = live({ customMeters: [{ name: 'Fear', min: 0, max: 100 }] });
   const page = s.page(s.open());
   const edit = page.querySelectorAll('.srow').find(r => r.dataset.key === 'people.perMeterStages').querySelector('button');
-  const box = page.querySelector('[data-edit="people.perMeterStages"]');
   assert.equal(edit.getAttribute('aria-expanded'), 'false');
-  assert.equal(box.hasAttribute('hidden'), true);
-  edit.click();
+  assert.equal(activeEditWindow(), null);
+  const box = openList(page, 'people.perMeterStages');
   assert.equal(edit.getAttribute('aria-expanded'), 'true');
   button(box, 'Add a stage').click();
   await settle();
@@ -125,17 +133,18 @@ test('Per-feeling stages: Edit opens the editor (aria-expanded); a stage is adde
   await type(box, '1.meter', 'Fear');
   await type(box, '1.at', 60);
   assert.deepEqual(box.querySelectorAll('.erow').map(r => r.className.includes('unused')), [false, true]);
-  edit.click();
-  assert.equal(box.hasAttribute('hidden'), true);
+  editWindowButton('cancel').click();
+  assert.equal(activeEditWindow(), null);
+  assert.equal(edit.getAttribute('aria-expanded'), 'false');
 });
 
 test('Stage ladder: a rung is added with what it needs, edited and removed; with stage ladders off the editor says it is kept but not used', async () => {
   const s = live({}, { stagesOn: false });
   const page = s.page(s.open());
   const edit = page.querySelectorAll('.srow').find(r => r.dataset.key === 'people.stageLadder').querySelector('button');
-  edit.click();
-  const box = page.querySelector('[data-edit="people.stageLadder"]');
-  assert.match(box.querySelector('.fine').textContent, /is off .*kept but not used/);
+  void edit;
+  const box = openList(page, 'people.stageLadder');
+  assert.match(box.querySelector('.ew-hint').textContent, /is off .*kept but not used/);
   button(box, 'Add a stage').click();
   await settle();
   assert.deepEqual(s.stored().ladder, [{ name: 'New stage', needs: 'trust 20', milestone: '', track: '' }]);
@@ -158,9 +167,10 @@ test('a refused save is said under the editor, and Reset People leaves the four 
   const ov = createSettingsOverlay({ doc, settings: s.view(), renderSection: renderSettingsSection, onChange: async (key, value) => peopleCommand('settings.set', { key, value }, writes, s.bucket), onAction: () => {} });
   ov.open('people');
   const page = ov.el.querySelector('.spage');
-  button(page, 'Add a meter').click();
+  const box = openList(page, 'people.customMeters');
+  button(box, 'Add a meter').click();
   await settle();
-  assert.equal(page.querySelector('[data-edit="people.customMeters"] .eerr').textContent, 'That setting was not saved.');
+  assert.equal(box.querySelector('.eerr').textContent, 'That setting was not saved.');
   const store = {};
   peopleCommand('settings.action', { key: 'settings.reset', value: 'Reset People to defaults' }, { settings: { set: (_id, key, value) => { store[key] = value; return value; } } }, () => ({}));
   for (const key of ['customMeters', 'stages', 'ladder', 'presets']) assert.equal(Object.hasOwn(store, key), false, key);
@@ -170,20 +180,20 @@ test('a refused save is said under the editor, and Reset People leaves the four 
 test('a field edit changes the editor in place: the Remove button and the next field are the same nodes, and two quick edits both land', async () => {
   const s = live({ customMeters: [{ name: 'Fear', min: 0, max: 100 }, { name: 'Debt', min: 0, max: 100 }] });
   const page = s.page(s.open());
-  const box = page.querySelector('[data-edit="people.customMeters"]');
-  const remove = box.querySelectorAll('.erow')[1].querySelector('.btn2');
+  const box = openList(page, 'people.customMeters');
+  const remove = box.querySelectorAll('.erow')[1].querySelector('.ew-btn');
   const min = field(box, '0.min');
   field(box, '0.name').value = 'Dread';
   field(box, '0.name').dispatch('change');
   min.value = '7';
   min.dispatch('change');
   await settle();
-  assert.equal(box.querySelectorAll('.erow')[1].querySelector('.btn2'), remove, 'the Remove button was not drawn again');
+  assert.equal(box.querySelectorAll('.erow')[1].querySelector('.ew-btn'), remove, 'the Remove button was not drawn again');
   assert.equal(field(box, '0.min'), min, 'the next field was not drawn again');
   assert.deepEqual(s.stored().customMeters.map(m => [m.name, m.min]), [['Dread', 7], ['Debt', 0]]);
   await type(box, '1.name', 'Dread');
   assert.equal(box.querySelectorAll('.erow')[1].className.includes('unused'), true, 'the mark is set in place');
-  assert.equal(box.querySelectorAll('.erow')[1].querySelector('.btn2'), remove);
+  assert.equal(box.querySelectorAll('.erow')[1].querySelector('.ew-btn'), remove);
 });
 
 test('the People page reads its rows again on a repaint: picked presets stay pressed after a module switch, and the next pick keeps them', async () => {

@@ -1,4 +1,4 @@
-// Rendered check: the Bag tab at 390 and 820, dark and light, keeps the approved mock's fixed values (tile text, purse units, filter chips, pace, item sheet).
+// Rendered check: a Bag item opens in the shared edit window at 390 and 820, dark and light (its Edit button, the form inside the window, Save and Cancel pinned under it).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -55,34 +55,34 @@ for (const theme of ['dark', 'light']) {
       try {
         await page.waitForSelector('#hx-frame .bag-table .bag-row');
         await page.evaluate(() => [...document.querySelectorAll('#hx-frame .bag-row')].find(i => i.textContent.includes('Spare dagger')).querySelector('button').click());
-        await page.waitForSelector('.bag-sheet .bhact .edit');
+        await page.waitForSelector('.ew-ov .bag-sheet .bhact .edit');
         const head = await page.evaluate(() => {
           const r = s => document.querySelector(s).getBoundingClientRect();
-          const e = r('.bhact .edit'); const x = r('.ps-x'); const dh = r('.bag-sheet .dh'); const dn = r('.bag-sheet .dn');
-          const c = getComputedStyle(document.querySelector('.bhact .edit'));
-          return { eh: e.height, ew: e.width, gap: x.left - e.right, mid: e.top + e.height / 2 - (x.top + x.height / 2), nameGap: e.left - dn.right, inside: e.right <= dh.right + 0.5, font: [c.fontSize, c.fontWeight], radius: c.borderTopLeftRadius };
+          const e = r('.bhact .edit'); const frame = r('.ew-frame'); const dh = r('.bag-sheet .dh');
+          return { eh: e.height, inside: e.right <= dh.right + 0.5, framed: frame.width > 0 && frame.right <= window.innerWidth + 0.5, title: document.querySelector('.ew-title').textContent, save: getComputedStyle(document.querySelector('.ew-save')).display };
         });
         assert.equal(head.eh, 44, 'Edit is a 44px target');
-        assert.equal(Math.abs(head.mid) < 0.6, true, `Edit centred with the × (${head.mid})`);
-        assert.equal(head.gap, 6, 'the mock 6px gap between Edit and ×');
-        assert.equal(head.nameGap >= 0, true, 'the name does not run under Edit');
-        assert.deepEqual([head.font, head.radius], [['12.5px', '800'], '12px'], 'mock .btn2');
+        assert.equal(head.inside, true);
+        assert.equal(head.framed, true, 'the window fits the screen');
+        assert.equal(head.title, 'Spare dagger');
+        assert.equal(head.save, 'none', 'no Save until Edit is pressed');
         await page.screenshot({ path: `/tmp/item-sheet-${theme}-${width}.png` });
         await page.click('.bhact .edit');
-        await page.waitForSelector('.iedit');
+        await page.waitForSelector('.ew-ov .iedit');
         const form = await page.evaluate(() => {
-          const lab = document.querySelector('.iedit .ef'); const inp = document.querySelector('.iedit .ef input'); const c = getComputedStyle(lab); const i = getComputedStyle(inp);
-          const sh = document.querySelector('.pty-sheet').getBoundingClientRect(); const f = document.querySelector('.iedit').getBoundingClientRect();
-          return { label: [c.fontSize, c.fontWeight, c.textTransform], input: [i.fontSize, i.minHeight, i.borderTopLeftRadius], selects: document.querySelectorAll('.iedit select').length, fits: f.right <= sh.right && f.bottom <= sh.bottom + 1, edit: !!document.querySelector('.bhact .edit') };
+          const inp = document.querySelector('.iedit .ew-field input'); const i = getComputedStyle(inp);
+          const fr = document.querySelector('.ew-frame').getBoundingClientRect(); const f = document.querySelector('.iedit').getBoundingClientRect();
+          const save = document.querySelector('.ew-save').getBoundingClientRect();
+          return { input: i.minHeight, selects: document.querySelectorAll('.iedit select').length, fits: f.right <= fr.right + 1, saveShown: save.width > 0, saveInside: save.bottom <= fr.bottom + 1, edit: !!document.querySelector('.bhact .edit') };
         });
-        assert.deepEqual(form.label, ['12px', '800', 'uppercase'], 'field label');
-        assert.deepEqual(form.input, ['14px', '44px', '12px'], 'field input');
+        assert.equal(parseFloat(form.input) >= 44, true, 'roomy field input');
         assert.equal(form.selects, 2, 'a hand-made piece with RPG on: Rarity and Slot');
         assert.equal(form.fits, true);
+        assert.equal(form.saveShown && form.saveInside, true, 'Save is pinned inside the window');
         assert.equal(form.edit, false, 'no Edit button while editing');
         await page.screenshot({ path: `/tmp/item-edit-${theme}-${width}.png` });
-        await page.click('.iedit .cancel');
-        assert.equal(await page.evaluate(() => !!document.querySelector('.bhact .edit') && !document.querySelector('.iedit')), true, 'Cancel returns to the item view');
+        await page.click('.ew-ov [data-act="cancel"]');
+        assert.equal(await page.evaluate(() => !document.querySelector('.ew-ov')), true, 'Cancel closes the window');
         assert.deepEqual(errors, []);
       } finally { await page.close(); }
     });
@@ -93,10 +93,10 @@ for (const theme of ['dark', 'light']) {
       try {
         await page.waitForSelector('#hx-frame .bag-table .bag-row');
         await page.evaluate(() => document.querySelector('#hx-frame .bag-row button').click());
-        await page.waitForSelector('.bag-sheet .bhact .edit');
+        await page.waitForSelector('.ew-ov .bag-sheet .bhact .edit');
         await page.click('.bhact .edit');
-        await page.waitForSelector('.iedit');
-        assert.equal(await page.evaluate(() => [document.querySelectorAll('.iedit .ef').length, document.querySelectorAll('.iedit select').length]).then(String), '4,0');
+        await page.waitForSelector('.ew-ov .iedit');
+        assert.equal(await page.evaluate(() => [document.querySelectorAll('.iedit .ew-field').length, document.querySelectorAll('.iedit select').length]).then(String), '4,0');
       } finally { await page.close(); }
     });
 

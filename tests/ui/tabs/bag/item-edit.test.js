@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
 import { bagFixture } from '../../../../ui/fixtures/bag.js';
-import { itemSheet } from '../../../../ui/tabs/bag/item-sheet.js';
+import { openItemWindow } from '../../../../ui/tabs/bag/item-window.js';
 import { itemPatch } from '../../../../ui/tabs/bag/item-edit.js';
 import { createSbPort } from '../../../../ui/port/sb-port.js';
 import { makeCtx } from './helpers.js';
 
+// (the item opens in the edit window: `el` is the window, with the choices or the form inside it)
+const itemSheet = (item, ctx) => openItemWindow(ctx, item).el;
 const find = (name, rpg = true) => bagFixture({ rpg }).items.find(i => i.name === name);
 const open = (item, rpg, command) => {
   const ctx = { ...makeCtx(), rpg };
@@ -23,8 +25,8 @@ test('Edit is in the header and opens a form for name, count, description and no
   const el = itemSheet(find('Salted fish', false), { ...makeCtx(), rpg: false });
   assert.equal(el.querySelector('.dh .bhact .btn2.edit').textContent, 'Edit');
   el.querySelector('.btn2.edit').click();
-  const labels = el.querySelectorAll('.iedit .ef').map(l => l.childNodes[0].textContent ?? l.textContent.slice(0, 5));
-  assert.equal(el.querySelectorAll('.iedit .ef').length, 5, `Name, Kind, Count, Description, Your note only (${labels})`);
+  const labels = el.querySelectorAll('.iedit .ew-field').map(l => l.childNodes[0].textContent ?? l.textContent.slice(0, 5));
+  assert.equal(el.querySelectorAll('.iedit .ew-field').length, 5, `Name, Kind, Count, Description, Your note only (${labels})`);
   assert.deepEqual(el.querySelectorAll('.iedit select').map(select => select.dataset.field), ['kind'], 'Kind (to mark a supply), no gear fields');
 });
 
@@ -43,9 +45,10 @@ test('Save sends inventory.edit with only the changed fields, through the port, 
   inputs[0].value = ' Strong draught ';
   inputs[1].value = '5';
   set(el, '.iedit textarea', 'Kept for Astra');
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
-  assert.deepEqual(ctx.sent, [['inventory.edit', { stack: 'healing-draught', name: 'Strong draught', qty: 5, group: true, note: 'Kept for Astra' }], ['close']]);
+  assert.deepEqual(ctx.sent, [['inventory.edit', { stack: 'healing-draught', name: 'Strong draught', qty: 5, group: true, note: 'Kept for Astra' }]]);
+  assert.equal(globalThis.document.body.querySelector('.ew-ov'), null, 'the window closed');
 });
 
 test('RPG on: Save sends rarity and slot of a hand-made piece', async () => {
@@ -54,7 +57,7 @@ test('RPG on: Save sends rarity and slot of a hand-made piece', async () => {
   const [rarity, slot] = el.querySelectorAll('.iedit select');
   rarity.value = 'rare';
   slot.value = 'off-hand';
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
   assert.deepEqual(ctx.sent[0], ['inventory.edit', { stack: 'spare-dagger', rarity: 'rare', slot: 'off-hand' }]);
 });
@@ -66,23 +69,22 @@ test('a refusal from the command shows inline and the form stays open', async ()
   const el = itemSheet(find('Healing draught'), ctx);
   el.querySelector('.btn2.edit').click();
   el.querySelector('.iedit input').value = 'Cheap draught';
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
-  const err = el.querySelector('.iedit .err');
+  const err = el.querySelector('.ew-err');
   assert.equal(err.textContent, 'Brann’s Hob boots keep their name and count.');
   assert.equal(err.hasAttribute('hidden'), false);
   assert.ok(el.querySelector('.iedit'), 'still editing');
   assert.deepEqual(ctx.sent, [], 'nothing was closed');
 });
 
-test('Cancel changes nothing: no command, and the item view comes back', () => {
+test('Cancel changes nothing: no command, and the window closes', () => {
   installFakeDom();
   const [el, ctx] = open(find('Healing draught'), true);
   el.querySelector('.iedit input').value = 'Changed';
-  el.querySelector('.btn2.cancel').click();
+  el.querySelector('[data-act="cancel"]').click();
   assert.deepEqual(ctx.sent, []);
-  assert.equal(el.querySelector('.iedit'), null);
-  assert.equal(el.querySelector('.dn').textContent, 'Healing draught');
+  assert.equal(globalThis.document.body.querySelector('.ew-ov'), null, 'Cancel closes the window');
 });
 
 test('Save with nothing changed sends nothing; patch drops blank names and bad counts', () => {
@@ -108,7 +110,7 @@ test('Rarity prefills the real rarity and Slot keeps an unusual stored slot, so 
   assert.equal(rarity.value, 'legendary');
   assert.equal(slot.value, 'shield');
   set(el, '.iedit textarea', 'a note');
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
   assert.deepEqual(ctx.sent[0], ['inventory.edit', { stack: item.stack, note: 'a note' }]);
 });
@@ -118,7 +120,7 @@ test('Save is disabled while the command is in flight and sends once', async () 
   let release;
   const [el, ctx] = open(find('Healing draught'), true, () => new Promise(resolve => { release = resolve; }));
   set(el, '.iedit textarea', 'x');
-  const save = el.querySelector('.btn2.save');
+  const save = el.querySelector('[data-act="save"]');
   save.click();
   await tick();
   assert.equal(save.disabled, true);
@@ -130,20 +132,20 @@ test('Save is disabled while the command is in flight and sends once', async () 
   assert.equal(save.disabled, false);
 });
 
-const labels = el => el.querySelectorAll('.iedit .ef').map(l => l.textContent.slice(0, 20));
+const labels = el => el.querySelectorAll('.iedit .ew-field').map(l => l.textContent.slice(0, 20));
 
 test('RPG on: every item shows Weight each and armour shows Soak (up to its slot\'s cap); RPG off shows neither', () => {
   installFakeDom();
   const [shield] = open(find('Tower shield'), true);
-  assert.equal(shield.querySelectorAll('.iedit .ef').length, 6, `Name, Count, Description, Your note, Weight each, Soak: ${labels(shield)}`);
+  assert.equal(shield.querySelectorAll('.iedit .ew-field').length, 6, `Name, Count, Description, Your note, Weight each, Soak: ${labels(shield)}`);
   const [weight, soak] = shield.querySelectorAll('.iedit input[type="number"]').slice(1);
   assert.deepEqual([weight.value, soak.value, soak.getAttribute('max')], ['6', '2', '2']);
   const [sword] = open(find('Steel longsword'), true);
-  assert.equal(sword.querySelectorAll('.iedit .ef').length, 5, 'a weapon has a weight and no soak');
+  assert.equal(sword.querySelectorAll('.iedit .ew-field').length, 5, 'a weapon has a weight and no soak');
   const [draught] = open(find('Healing draught'), true);
-  assert.equal(draught.querySelectorAll('.iedit .ef').length, 6, 'a potion has Kind and a weight, and no soak');
+  assert.equal(draught.querySelectorAll('.iedit .ew-field').length, 6, 'a potion has Kind and a weight, and no soak');
   const [off] = open(find('Tower shield', false), false);
-  assert.equal(off.querySelectorAll('.iedit .ef').length, 4, 'RPG off, gear: Name, Count, Description, Your note only');
+  assert.equal(off.querySelectorAll('.iedit .ew-field').length, 4, 'RPG off, gear: Name, Count, Description, Your note only');
 });
 
 test('Save sends the changed weight and soak, the way the command takes them, with nothing else; the same values send nothing', async () => {
@@ -152,7 +154,7 @@ test('Save sends the changed weight and soak, the way the command takes them, wi
   const [, weight, soak] = el.querySelectorAll('.iedit input[type="number"]');
   weight.value = '9';
   soak.value = '1';
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
   assert.deepEqual(ctx.sent[0], ['inventory.edit', { stack: 'tower-shield', weight: 9, soak: 1 }]);
   const item = find('Tower shield');
@@ -166,9 +168,9 @@ test('the engine\'s refusal of a soak above the cap shows inline', async () => {
   installFakeDom();
   const [el] = open(find('Tower shield'), true, () => Promise.resolve({ ok: false, message: 'Tower shield can soak at most 2 here.' }));
   el.querySelectorAll('.iedit input[type="number"]')[2].value = '5';
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
-  assert.equal(el.querySelector('.iedit .err').textContent, 'Tower shield can soak at most 2 here.');
+  assert.equal(el.querySelector('.ew-err').textContent, 'Tower shield can soak at most 2 here.');
 });
 
 test('RPG on: a story piece with slotEdit shows Slot and no Rarity, and Save sends the slot alone (None as \'\')', async () => {
@@ -179,7 +181,7 @@ test('RPG on: a story piece with slotEdit shows Slot and no Rarity, and Save sen
   const slot = el.querySelector('.iedit select[data-field="slot"]');
   assert.equal(slot.value, 'off-hand');
   slot.value = '';
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
   assert.deepEqual(ctx.sent[0], ['inventory.edit', { stack: item.stack, slot: '' }]);
   const note = { name: item.name, qty: '1', note: item.note ?? '' };
@@ -200,7 +202,7 @@ test('a story piece with kindEdit: goods offers Gear and shows Slot only then; S
   assert.equal(slot.parentNode.hidden, false);
   assert.equal(slot.querySelector('option').textContent, 'From its name', 'left empty, the engine reads the slot from the name');
   slot.value = 'accessory';
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
   assert.deepEqual(ctx.sent[0], ['inventory.edit', { stack: find('Rope, 50 ft').stack, kind: 'equipment', slot: 'accessory' }]);
 });
@@ -218,7 +220,7 @@ test('a story gear piece with kindEdit: Goods hides Slot and Soak, and Save send
   kind.value = 'goods';
   kind.dispatchEvent({ type: 'change' });
   assert.deepEqual([slot.parentNode.hidden, soak.parentNode.hidden], [true, true]);
-  el.querySelector('.btn2.save').click();
+  el.querySelector('[data-act="save"]').click();
   await tick();
   assert.deepEqual(ctx.sent[0], ['inventory.edit', { stack: item.stack, kind: 'goods' }]);
 });

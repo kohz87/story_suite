@@ -73,12 +73,12 @@ test('Journal: Remove on a done quest needs quest.delete; the quest sheet\'s Put
   assert.equal(has(tab(ctxOf()), '[data-fold="done"] .jnl-act'), false);
   assert.equal(has(tab(ctxOf({}, ['quest.delete'])), '[data-fold="done"] .jnl-act'), journal.closed.some(quest => quest.id));
   const sheetOf = (answers, opts) => { installFakeDom(); openQuestEditor(ctxOf({}, answers), journal.quests[0], opts); return globalThis.document.body; };
-  assert.equal(has(sheetOf([]), '.qsheet .save'), false);
+  const saveShown = body => !body.querySelector('.ew-ov [data-act="save"]').hasAttribute('hidden');
+  assert.equal(saveShown(sheetOf([])), false);
   assert.equal(has(sheetOf([]), '.qsheet .qfocus'), false);
   assert.equal(has(sheetOf(['quest.focus']), '.qsheet .qfocus'), true);
   assert.equal(has(sheetOf(['quest.focus'], { focused: true }), '.qsheet .qfocus'), false);
-  assert.equal(has(sheetOf([]), '.qsheet .qmore-btn'), false);
-  assert.equal(has(sheetOf(['quest.edit']), '.qsheet .save'), true);
+  assert.equal(saveShown(sheetOf(['quest.edit'])), true);
   assert.equal(has(sheetOf(['quest.giveup']), '.qsheet .giveup'), true);
   assert.equal(has(sheetOf(['quest.giveup']), '.qsheet .delete'), false);
 });
@@ -86,8 +86,9 @@ test('Journal: Remove on a done quest needs quest.delete; the quest sheet\'s Put
 test('the Scene sheet draws Save only with scene.correct', () => {
   installFakeDom();
   const save = answers => { installFakeDom(); openSceneSheet(ctxOf({}, answers), MOMENT.scene, []); return globalThis.document.body; };
-  assert.equal(has(save([]), '.scsheet .save'), false);
-  assert.equal(has(save(['scene.correct']), '.scsheet .save'), true);
+  const shown = body => !body.querySelector('.ew-ov [data-act="save"]').hasAttribute('hidden');
+  assert.equal(shown(save([])), false);
+  assert.equal(shown(save(['scene.correct'])), true);
 });
 
 test('the card\'s ‹ Chat calls the same close the mini bar uses, and sends no command', () => {

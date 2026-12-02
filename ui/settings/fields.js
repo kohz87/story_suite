@@ -2,6 +2,7 @@
 import { h } from '../kit/dom.js';
 import { toggle, segmented } from '../kit/controls.js';
 import { promptControl } from './prompt-row.js';
+import { openTextWindow } from './text-window.js';
 
 const TAGS = {
   merged: ['merged', 'Was set in several places before'],
@@ -39,10 +40,13 @@ function numInput(label, value, onValue) {
   return el;
 }
 
-// A long text box behind its button (the mock's rows show only the button until it is tapped).
-function behindButton(box, words) {
+// A long text box behind its button (the mock's rows show only the button): the button opens the box in the edit window; the text is written as it changes, and when the window closes.
+function behindButton(box, words, { title, emit }) {
   box.hidden = true;
-  const open = h('button', { type: 'button', class: 'btn2 edit-text', 'aria-expanded': 'false', onClick: () => { box.hidden = !box.hidden; open.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) box.focus?.(); } }, words);
+  let sent = box.value;
+  const send = () => { if (box.value !== sent) { sent = box.value; emit(box.value); } };
+  box.addEventListener('change', send);
+  const open = h('button', { type: 'button', class: 'btn2 edit-text', 'aria-haspopup': 'dialog', onClick: () => openTextWindow({ title, box, onClose: send }) }, words);
   return [open, box];
 }
 
@@ -79,8 +83,7 @@ function controlFor(row, emit, labelId) {
   if (type === 'area') {
     const el = h('textarea', { class: 'txt2 area2', rows: 3, placeholder: '—', 'aria-label': label });
     el.value = value ?? '';
-    el.addEventListener('change', () => emit(el.value));
-    return behindButton(el, 'Edit text');
+    return behindButton(el, 'Edit text', { title: label, emit });
   }
   if (type === 'prompt') return promptControl(row, emit);
   if (type === 'chips') {
@@ -97,8 +100,7 @@ function controlFor(row, emit, labelId) {
   }
   if (type === 'lines') {
     const box = h('textarea', { class: 'lines-ed', hidden: true, rows: 4, 'aria-label': label, placeholder: 'One item a line: Rope, or Rope x3' }, value ?? '');
-    box.addEventListener('change', () => emit(box.value));
-    return behindButton(box, list[0] ?? 'Edit list');
+    return behindButton(box, list[0] ?? 'Edit list', { title: label, emit });
   }
   if (type === 'btn') {
     return list.map(o => h('button', { type: 'button', class: 'btn2', onClick: () => emit(o) }, o));

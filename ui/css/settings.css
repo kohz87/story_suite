@@ -69,19 +69,6 @@
 .sgrp>button.gt{position:relative}.sgrp>button.gt::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .sgrp.folded>:not(.gt){display:none}
 .sgrp.folded{padding-bottom:6px}
-/* The People page's list editors (custom meters, per-meter stages, the stage ladder) under their rows; the fields are the Journal editor's .ef. */
-.sedit{display:flex;flex-direction:column;gap:8px;padding:0 0 12px}
-.sedit:empty,.sedit[hidden]{display:none}
-.sedit .erow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--su-line2)}
-.sedit .erow.unused{border-color:rgba(240,184,74,.45)}
-.sedit .erow .ef{flex:0 1 104px;min-width:0}.sedit .erow .ef.grow{flex:1 1 160px}.sedit .erow .ef.wide{flex:1 1 100%}
-.sedit .erow>.btn2{min-height:44px}
-/* One row height for a choice, a number and a text box: SillyTavern's own select rule adds a 5px bottom margin, which lifts that field's label and box above the others. */
-.sedit .ef select,.sedit .ef input{margin:0;height:44px;box-sizing:border-box}
-.sedit .eun{flex-basis:100%;font-size:12px;color:var(--su-warn)}
-.sedit .eadd{align-self:flex-start}
-.sedit .fine{margin:0}
-[data-scheme="light"] .sedit .eun{color:#8a5300}
 .hitrow{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--su-tint);border:0;border-radius:12px;padding:9px 12px;color:var(--su-text);cursor:pointer;font:inherit}
 .hitrow b{font:800 13.5px var(--su-font)}.hitrow small{font-size:12px;color:var(--su-muted)}
 .slist{display:flex;flex-direction:column;gap:6px}

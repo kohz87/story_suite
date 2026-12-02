@@ -23,7 +23,7 @@ export function createEditorPart(rt, deps) {
         return Boolean(document.querySelector?.('.popup.ppl-editor-popup'));
     }
 
-    async function openNpcEditorSafely(npcId) {
+    async function openNpcEditorSafely(npcId, options = {}) {
         const id = String(npcId || '').trim();
         if (!id) return false;
         const chatKey = getChatKey();
@@ -31,7 +31,7 @@ export function createEditorPart(rt, deps) {
         try {
             const npc = currentNpcById(id);
             if (!npc) throw new Error(`NPC id ${id} is not in the active chat state.`);
-            const editor = openNpcEditor(id);
+            const editor = openNpcEditor(id, options);
             if (!editor) throw new Error('SillyTavern editor popup could not be created.');
             return true;
         } catch (error) {
@@ -163,7 +163,30 @@ export function createEditorPart(rt, deps) {
         try { const html = String(adapter.editorHtml(npc) || ''); return html ? `<div class="ppl-editor-hosted">${html}</div>` : ''; } catch { return ''; }
     }
 
-    function openNpcEditor(npcId) {
+    // The dossier editor opens in a SillyTavern popup, or, when the caller gives `mount` (the Story Suite's edit window), in the window it mounts:
+    // `mount({ title, content, onSave, onCancel, onClose })` returns { el, close }; `onSave()` answers true (saved: the window closes) or false (it stays open; the reason is a toast).
+    function mountedEditor(mount, npc, content, ctx) {
+        const handle = { result: undefined, dlg: null, completeCancelled: () => win?.close() };
+        const affirmative = ctx.POPUP_RESULT?.AFFIRMATIVE;
+        let win = null;
+        win = mount({
+            title: `Edit ${npc.name}`,
+            content,
+            onSave: async () => {
+                handle.result = affirmative;
+                const saved = await saveNpcEditor(npc.id, { close: false, popup: handle });
+                if (!saved) handle.result = undefined;
+                return saved === true;
+            },
+            onCancel: () => { handle.result = undefined; },
+            onClose: () => { if (rt.activeEditorPopup === handle) rt.activeEditorPopup = null; },
+        });
+        handle.dlg = win?.el ?? null;
+        rt.activeEditorPopup = handle;
+        return handle;
+    }
+
+    function openNpcEditor(npcId, { mount = null } = {}) {
         const originChatKey = getChatKey();
         if (!requireReadyChatMutation('edit a dossier', originChatKey)) return null;
         const npc = currentNpcById(npcId);
@@ -175,7 +198,7 @@ export function createEditorPart(rt, deps) {
         const Popup = ctx.Popup;
         const POPUP_TYPE = ctx.POPUP_TYPE;
         const POPUP_RESULT = ctx.POPUP_RESULT;
-        if (typeof Popup !== 'function' || !POPUP_TYPE?.TEXT || !POPUP_RESULT) {
+        if (!mount && (typeof Popup !== 'function' || !POPUP_TYPE?.TEXT || !POPUP_RESULT)) {
             throw new Error('SillyTavern Popup API is unavailable. NPC State requires SillyTavern 1.18+ for dossier editing.');
         }
         // While hosted the numbers shown (and edited) are the v2 slice's; without a host, the dossier's.
@@ -239,6 +262,7 @@ export function createEditorPart(rt, deps) {
         <label>Tension<input id="people_edit_tension" class="text_pole" type="number" min="-100" max="100" value="${relationshipNumber(rel.tension)}"></label>
       </div>${hostedSecretsEditorHtml(npc)}`;
 
+        if (typeof mount === 'function') return mountedEditor(mount, npc, content, ctx);
         let popup;
         popup = new Popup(content, POPUP_TYPE.TEXT, '', {
             okButton: 'Save dossier',

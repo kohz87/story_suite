@@ -13,5 +13,20 @@ export function bagTableFixture({ rpg } = {}) {
   const old = bagFixture({ rpg });
   const spare = old.items[0];
   const items = rowsOf(answer).map(r => old.items.find(item => item.stack === r.stack) ?? { ...spare, stack: r.stack, name: r.name, qty: r.qty, pile: undefined });
-  return { ...bagView(answer, { newStacks: ['oat'] }), items, rpg: old.rpg, givees: old.givees ?? [] };
+  return { ...bagView(answer, { newStacks: ['oat'] }), items, rpg: old.rpg, givees: old.givees ?? [], edit: editModel(items) };
+}
+
+// The Edit window's model for the harness (the shape of inventory.bagEdit): every sample item, carried, in the Bag's default categories.
+function editModel(items) {
+  const kinds = ['quest', 'equipment', 'consumable', 'supply', 'material', 'goods'];
+  const names = { quest: 'Quest', equipment: 'Gear', consumable: 'Food', supply: 'Supplies', material: 'Materials', goods: 'Goods' };
+  const rows = items.map((item, n) => ({
+    stack: item.stack, def: `sample/${item.stack}`, name: item.name, qty: item.qty ?? 1, kind: kinds[n % kinds.length], group: kinds[n % kinds.length],
+    inside: null, worn: null, place: null, slot: null, holds: item.stack === 'pack' ? 2 : 0,
+    boxes: items.filter(box => box.stack === 'pack' && box.stack !== item.stack).map(box => ({ stack: box.stack, name: box.name })),
+  }));
+  return {
+    items: rows, containers: rows.filter(row => row.holds > 0).map(row => ({ stack: row.stack, name: row.name, holds: row.holds })),
+    categories: kinds.map(id => ({ id, name: names[id], custom: false })), places: ['Stray Oar'], people: [{ id: 'npc_sai', name: 'Sai' }],
+  };
 }

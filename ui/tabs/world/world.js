@@ -2,11 +2,13 @@
 import { h } from '../../kit/dom.js';
 import { mapCard, markSelected } from './map.js';
 import { placeSheet } from './place-sheet.js';
+import { openMapWindow } from './map-window.js';
 import { worldView } from './world-view.js';
 import { groupPlaces } from './map-groups.js';
 
 // The destination and travel type stay chosen when the tab is built again (a reply came in); nothing of it is stored with the story.
 const chosen = new WeakMap();   // keyed by the port, so each suite keeps its own
+const windows = new WeakMap();   // the open map window per port: a World tab built again closes it first
 const list = value => (Array.isArray(value) ? value : []);
 
 /** Builds the World tab from a `world` view-model; ctx = { rpg, width, port, prefs, go(tab, args), edit(target), back }. */
@@ -27,6 +29,8 @@ export function worldTab(world = {}, ctx = {}) {
   const root = h('div', { class: 'world-tab', dataset: { tab: 'world' } });
   let sheet = null;
   let unback = null;
+  let mapWin = null;
+  if (port) windows.get(port)?.close();
 
   // A mapped place, or one the story made up (no map position): both have a sheet.
   const anyPlace = id => data.places.find(p => p.id === id) ?? data.unmapped.find(p => p.id === id) ?? null;
@@ -51,6 +55,16 @@ export function worldTab(world = {}, ctx = {}) {
     view.setRoute(route);
     map?.setTrip(route.path);
   }
+  function openWindow() {
+    if (mapWin?.isOpen()) return;
+    const saved = map?.saveView();
+    mapWin = openMapWindow([view.mapFrame, view.routeSlot], {
+      backStack: ctx.back,
+      onClose: () => { mapWin = null; if (port) windows.delete(port); closeSheet(); map?.restoreView(saved); },
+    });
+    map?.reset();   // the bigger box gets a fitted view
+    if (port) windows.set(port, mapWin);
+  }
   const act = {
     // The sheet shows what is there now: the place's own fields.
     edit(target) {
@@ -68,7 +82,7 @@ export function worldTab(world = {}, ctx = {}) {
       const groups = groupPlaces(data.places);
       const town = data.places.find(p => p.id === groups.parent.get(id)) ?? null;
       sheet = placeSheet(place, data, { ...ctx, edit: act.edit, town, subs: groups.subs.get(id) ?? [], open: act.openPlace }, closeSheet);
-      root.appendChild(sheet);
+      (mapWin?.el ?? root).appendChild(sheet);
       unback = ctx.back?.push({ layer: 'sheet', close: closeSheet }) ?? null;
       state.reveal?.(id, sheet.querySelector('.wsheet'));
     },
@@ -82,6 +96,7 @@ export function worldTab(world = {}, ctx = {}) {
     onTravel: type => { pick.travel = type; keep(); },
     onZoom: dir => map?.zoom(dir),
     onReset: () => map?.reset(),
+    onExpand: openWindow,
   });
   root.appendChild(known ? view : h('p', { class: 'fine' }, 'Nothing is known about the world yet.'));
   return root;

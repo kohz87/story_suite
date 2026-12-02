@@ -193,6 +193,9 @@ export function mapCard(world, state, act, ctx = {}) {
   const card = h('section', { class: 'map-card', dataset: { card: 'map' } }, box);
   card.zoom = dir => gestures.zoomBy(dir > 0 ? 0.75 : 1.33);
   card.reset = () => { vb = opening(); view.far = []; redraw(); };
+  // The view as it is now, and back to it (the map window: opened re-fitted, closed back on the tab's own view).
+  card.saveView = () => ({ vb: { ...vb }, far: view.far });
+  card.restoreView = saved => { if (!saved) return; vb = { ...saved.vb }; view.far = saved.far; redraw(); };
   card.setTrip = ids => { data.trip = ids?.length ? { state: 'planned', placeIds: ids } : null; redraw(); };
   return card;
 }

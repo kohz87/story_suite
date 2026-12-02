@@ -19,6 +19,7 @@ import { PANELBG_KEY, applyPanelBg } from './settings/panel-bg.js';
 import { DEVELOPER_KEY } from './settings/developer.js';
 import { createGameHost } from './game/game-host.js';
 import { openEditWindow } from './tabs/you/edit-window.js';
+import { closeEditWindows } from './kit/edit-window-registry.js';
 import { openTrackersSheet } from './game/trackers-sheet.js';
 import { scheduleWarm, warmPortraits } from './shell/warm-up.js';
 
@@ -102,7 +103,7 @@ export function mountSuite(options = {}) {
   const setPanelBg = value => { const on = applyPanelBg(view.root, prefs.setFold(PANELBG_KEY, value)); if (look && !destroyed) applyLook(); return on; };
   const picked = pickTheme();
   scheme = picked.scheme;
-  const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => { editWindow?.close(); gameHost.close(); } });
+  const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => { editWindow?.close(); closeEditWindows(view.root); gameHost.close(); } });
   // game-screen.css keeps SillyTavern's own colours under Follow SillyTavern.
   const markPanelStyle = () => view.root.setAttribute('data-panelstyle', readLook().panel);
   markPanelStyle();
