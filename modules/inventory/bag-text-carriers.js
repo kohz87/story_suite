@@ -2,9 +2,10 @@
 // header in the same place is the same carrier (its number may change); a header of the same name somewhere else is that carrier moved, with
 // its load; the only gone and the only new header under one owner and one parent are a rename; a new header makes a new carrier; a header
 // that is gone deletes its carrier, unless the lines it held are still written under the header above where it was ("move what is in it
-// first"); a new header named as one of your item lines turns that thing into the carrier (bag-text-turn.js). Pure over parseBagText's answers.
+// first"); a new header named as one of your item lines whose line is deleted turns that thing into the carrier (bag-text-turn.js; its line
+// kept, or the header a rename too, is a line error). Pure over parseBagText's answers.
 
-import { turnedLines } from './bag-text-turn.js';
+import { turnedLines, keptTurns } from './bag-text-turn.js';
 import { lineDest } from './bag-text-ops.js';
 
 const low = text => String(text ?? '').toLowerCase();
@@ -18,9 +19,11 @@ function destOf(carrier, idOf) {
 }
 const destKey = dest => `${dest.to}|${dest.container ?? ''}|${low(dest.place ?? '')}|${dest.owner ?? ''}`;
 
-// Pairs the start carriers (with their stacks) to the edited ones → Map edited key → start carrier.
+// Pairs the start carriers (with their stacks) to the edited ones → `{ pairs, guesses }`: Map edited key → start carrier, and for a turned
+// header the start carrier it would be a rename of (not taken: keptTurns decides).
 function pairUp(start, edited, turned) {
   const pairs = new Map();
+  const guesses = new Map();
   const used = new Set();
   const take = (e, s) => { pairs.set(e.key, s); used.add(s.key); };
   for (const e of edited) { const s = start.find(row => row.key === e.key); if (s) take(e, s); }
@@ -29,12 +32,15 @@ function pairUp(start, edited, turned) {
     if (named.length === 1) take(e, named[0]);
   }
   const parentOf = e => (e.parent ? pairs.get(e.parent)?.key ?? `new:${e.parent}` : null);
-  for (const e of edited.filter(row => !pairs.has(row.key) && !turned.has(row.key))) {
+  for (const e of edited.filter(row => !pairs.has(row.key))) {
     const options = start.filter(s => !used.has(s.key) && s.owner === e.owner && s.parent === parentOf(e));
     const rivals = edited.filter(other => !pairs.has(other.key) && other.owner === e.owner && parentOf(other) === parentOf(e));
-    if (options.length === 1 && rivals.length === 1) take(e, options[0]);
+    if (options.length === 1 && rivals.length === 1) {
+      if (turned.has(e.key)) guesses.set(e.key, options[0]);
+      else take(e, options[0]);
+    }
   }
-  return pairs;
+  return { pairs, guesses };
 }
 
 /**
@@ -50,9 +56,9 @@ export function carrierOps(before, parsed, refOf, pairs = []) {
   const startIds = new Map(start.map(row => [row.key, row.stack]));
   const edited = [...parsed.carriers.values()];
   const turns = turnedLines(start, edited, before.items);
-  const matched = pairUp(start, edited, turns.turned);
+  const { pairs: matched, guesses } = pairUp(start, edited, turns.turned);
   const ids = new Map();
-  const out = { adds: [], sets: [], renames: [], moves: [], deletes: [], errors: [...turns.errors] };
+  const out = { adds: [], sets: [], renames: [], moves: [], deletes: [], errors: [...turns.errors, ...keptTurns(turns.turned, guesses, pairs, edited)] };
   let made = 0;
   for (const e of edited) ids.set(e.key, matched.get(e.key)?.stack ?? turns.turned.get(e.key)?.ref.stack ?? `new:c${made += 1}`);
   for (const e of edited) {

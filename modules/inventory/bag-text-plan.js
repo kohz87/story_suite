@@ -30,11 +30,12 @@ export function readStart(model, start, ctx = {}) {
 /**
  * `model` the Bag Edit model; `start` = `{ text, refs }` (bagText); `text` the edited text; `ctx` = `{ reader, people }` (parseBagText's).
  * → `{ payload, errors, parsed, fresh }`: `payload` is null when nothing changed or a line is wrong; `errors` `[{ line, message }]` in line
- * order; `parsed` the edited text read; `fresh` the keys of its groups the start text did not have.
+ * order; `parsed` the edited text read (without a line a header turned into its carrier, which is shown as that header); `fresh` the keys
+ * of its groups the start text did not have.
  */
 export function planBagText(model, start, text, ctx = {}) {
   const { before, known } = readStart(model, start, ctx);
-  const parsed = parseBagText(text, { ...ctx, known });
+  let parsed = parseBagText(text, { ...ctx, known });
   const had = new Set(before.groups.map(group => group.key));
   const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
   const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh });
@@ -42,7 +43,11 @@ export function planBagText(model, start, text, ctx = {}) {
   const matched = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
   const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs);
-  // (a line a header turned into its carrier is that header now: its line, kept or deleted, changes nothing more)
+  // (a line a header turned into its carrier is that header now: deleted, it changes nothing more; still written, it is a line error and the
+  // preview and the loads count the thing once, as its header)
+  const twice = new Set(matched.pairs.filter(([start]) => carriers.turned.has(start)).map(([, now]) => now));
+  const once = list => list.filter(item => !twice.has(item));
+  if (twice.size) parsed = { ...parsed, items: once(parsed.items), groups: parsed.groups.map(group => ({ ...group, items: once(group.items) })) };
   const pairs = matched.pairs.filter(([start]) => !carriers.turned.has(start));
   const removed = matched.removed.filter(start => !carriers.turned.has(start));
   const { added } = matched;

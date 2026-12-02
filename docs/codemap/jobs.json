@@ -1696,7 +1696,7 @@
   "tests/modules/inventory/carriers.test.js": "Tests carrier names and defaults, which stacks are carriers, each person's load and limit, caps, the state checks, and place reach.",
   "tests/modules/inventory/tail-v4.test.js": "Tests the narrator's inventory tail in the Bag v4 shape: Carried with load and carriers, a companion's line, places, Overloaded.",
   "tests/modules/inventory/bag-v4-flow.test.js": "Tests Bag v4 through the real pipeline: a typical text edit, the story's mount, '| on:' and stabling lines, reach, and replay equal to live.",
-  "tests/modules/inventory/bag-v4-turn.test.js": "Tests turning a bag or mount you already have into a carrier from the Bag text, and its replay.",
+  "tests/modules/inventory/bag-v4-turn.test.js": "Tests turning a bag or mount you already have into a carrier from the Bag text, the line errors for a kept line or a rename onto its name, and its replay.",
   "tests/ui/tabs/bag/bag-tree-table.test.js": "Tests the Bag tab's Bag v4 tree: owners with tags, carrier and category bars at their level, indented rows and load chips.",
   "tests/packs/item-carrier.test.js": "Tests a pack item's carry number and carrier kind (bag or mount) and their defs, and a bad kind refused."
 }
