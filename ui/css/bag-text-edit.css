@@ -29,8 +29,10 @@
 .su-root .bt-ln i { font-style: normal; color: #4b4e60; text-align: right; padding-right: 12px; user-select: none; }
 .su-root .bt-ln span { white-space: pre-wrap; overflow-wrap: anywhere; }
 .su-root .bt-ln.bad { background: rgba(255, 92, 92, 0.10); box-shadow: inset 3px 0 #ff6b6b; }
+/* (max-height: none: SillyTavern caps every textarea at 90vh; a longer Bag then scrolled inside the box while the copy did not, and a tap
+   landed on the wrong line, owner 2 Dec, tablet width) */
 .su-root .bt-box {
-  position: absolute; top: 0; left: 38px; right: 12px; bottom: 0; width: calc(100% - 50px); height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; resize: none; overflow: hidden;
+  position: absolute; top: 0; left: 38px; right: 12px; bottom: 0; width: calc(100% - 50px); height: 100%; min-height: 0; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; resize: none; overflow: hidden;
   background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: #b9a6ff; font: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: none;
 }
 .su-root .bt-box::selection { background: rgba(139, 108, 255, 0.35); }
