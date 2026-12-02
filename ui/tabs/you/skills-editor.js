@@ -1,6 +1,6 @@
 // The Skills Edit window's body: Export and Import on top, one box per skill (name, rank, practice of 100, what it does, strain cost, Remove),
 // Add a skill, and Save / Cancel. Save is one skills.apply (all or none); with no skills yet a blank box is ready, so Edit adds a first skill.
-// ctx = { command(type, payload) → result, done() after a save, cancel(), doc, save, copy, readFile }.
+// ctx = { persona, reader (the live persona's name; the name already stored), command(type, payload) → result, done() after a save, cancel(), doc, save, copy, readFile }.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
 import { skillDraftRow, savedChanges } from './skill-draft-row.js';
@@ -16,10 +16,14 @@ export function skillsEditor(skills = [], ctx = {}) {
   const rows = () => [...list.querySelectorAll('.you-edit-row')];
   const addBlank = () => list.appendChild(skillDraftRow(null, { onRemove: () => { if (!rows().length) addBlank(); } }));
   if (!saved.length) addBlank();
+  // (the persona's name goes in with a save, so a line naming the reader finds them: skills.apply stores it)
+  const named = () => (ctx.persona && ctx.persona !== ctx.reader ? { reader: ctx.persona } : {});
+  const blocked = () => { const c = savedChanges(rows(), saved); return c.skills.length || c.remove.length ? 'Save or cancel the changes above first, then import.' : ''; };
   const save = async () => {
     const change = savedChanges(rows(), saved);
-    if (!change.skills.length && !change.remove.length) { ctx.cancel?.(); return; }
-    const result = await ctx.command?.('skills.apply', { write: writeId(), ...change });
+    const reader = named();
+    if (!change.skills.length && !change.remove.length && !reader.reader) { ctx.cancel?.(); return; }
+    const result = await ctx.command?.('skills.apply', { write: writeId(), ...change, ...reader });
     if (result?.ok === false) { msg.textContent = result.message ?? 'That did not save.'; return; }
     ctx.done?.();
   };
@@ -32,5 +36,5 @@ export function skillsEditor(skills = [], ctx = {}) {
     h('div', { class: 'you-acts you-foot' },
       button({ label: 'Cancel', className: 'you-cancel', onClick: () => ctx.cancel?.() }),
       button({ label: 'Save', tone: 'primary', className: 'you-save', onClick: save })),
-    skillsImport(saved, ctx));
+    skillsImport(saved, { ...ctx, blocked, named }));
 }

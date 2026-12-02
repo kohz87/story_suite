@@ -69,7 +69,7 @@ export function createTabViews(ctx) {
       // (the Skills Edit is a window of the game screen's size and place, not a sheet: ui/tabs/you/edit-window.js)
       // (in the chat card `ctx.openWindow` opens the suite's window first, so the Edit window has the game screen's box over the dimmed page)
       const openWindow = ctx.openWindow ?? (({ title, fill }) => fill(openEditWindow({ ...ctx, doc, backStack }, { title })));
-      own.onEdit = vm.skillsOn === false ? null : () => openWindow({ title: 'Edit skills', fill: win => win.body.appendChild(skillsEditor(vm.skills, { command, doc, cancel: win.close, done: () => { win.close(); own.refresh(); } })) });
+      own.onEdit = vm.skillsOn === false ? null : () => openWindow({ title: 'Edit skills', fill: win => win.body.appendChild(skillsEditor(vm.skills, { command, doc, persona: vm.persona ?? '', reader: vm.name ?? '', cancel: win.close, done: () => { win.close(); own.refresh(); } })) });
     }
     return build(vm, own);
   };

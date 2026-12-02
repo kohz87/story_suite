@@ -170,7 +170,7 @@ export function createSbPort({ sdk, writes = null, tools = null, selectors = {},
       }
       return guarded(sdk, 'command', type, payload, options);
     },
-    // Opens a window (the New character window, filled in from `payload`): the view's own opener first, else the `story-suite:open` page event; no engine command, nothing recorded.
+    // Opens a window (a plug-in screen, filled in from `payload`): the view's own opener first, else the `story-suite:open` page event; no engine command, nothing recorded.
     async open(id, payload, { onEnd } = {}) {
       let own = false;
       try { own = screens?.open?.(id, payload ?? null, { onEnd: typeof onEnd === 'function' ? onEnd : null }) ?? false; } catch (error) { own = failure(error); }

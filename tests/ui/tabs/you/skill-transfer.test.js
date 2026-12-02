@@ -51,3 +51,25 @@ test('Import: a chosen file is read into the box; bad text shows what is wrong a
   assert.match(el.querySelector('.you-msg').textContent, /not a rank/);
   assert.equal(el.querySelector('.you-iapply').disabled, true);
 });
+
+test('changing the pasted text after Preview turns Apply off; Import is held while the rows above have unsaved changes', async () => {
+  installFakeDom();
+  const sent = [];
+  let held = '';
+  const el = skillsImport([archery], { command: async (type, payload) => { sent.push([type, payload]); return { ok: true }; }, blocked: () => held });
+  const text = el.querySelector('.you-paste');
+  const apply = el.querySelector('.you-iapply');
+  text.value = 'Sailing — Novice';
+  el.querySelector('.you-ipreview').click();
+  assert.equal(apply.disabled, false);
+  text.value = 'Diving — Novice';
+  text.dispatchEvent({ type: 'input' });
+  assert.equal(apply.disabled, true);
+  assert.equal(el.querySelectorAll('.you-preview li').length, 0);
+  el.querySelector('.you-ipreview').click();
+  held = 'Save or cancel the changes above first, then import.';
+  apply.click();
+  await flush();
+  assert.equal(sent.length, 0);
+  assert.equal(el.querySelector('.you-msg').textContent, held);
+});

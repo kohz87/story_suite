@@ -70,6 +70,7 @@ export function mountSuite(options = {}) {
   let flags = readFlags(port, override);
   let scheme = 'dark';
   let destroyed = false;
+  let editWindow = null;
   let backToChat = false;   // the game screen opened the suite window itself: closing it closes the window too
 
   const prefs = options.prefs ?? createPrefs({ port, storage: options.storage ?? null });
@@ -239,13 +240,14 @@ export function mountSuite(options = {}) {
       if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); } else if (tab) { backToChat = false; gameHost.close(); }
       return opened;
     },
-    close: () => view.close(),
+    close: () => { editWindow?.close(); return view.close(); },
     // A window of the game screen's size and place (the Skills Edit) over the suite's dim: the suite opens for it (and closes with it when it was shut).
     window({ title, fill }) {
       if (destroyed) return false;
       const wasOpen = view.isOpen();
       view.open();
-      fill(openEditWindow({ doc, backStack, sheetHost: view.root, onClose: () => { if (!wasOpen) view.close(); } }, { title }));
+      editWindow = openEditWindow({ doc, backStack, sheetHost: view.root, onClose: () => { editWindow = null; if (!wasOpen) view.close(); } }, { title });
+      fill(editWindow);
       return true;
     },
     // Opens the suite with one person's dossier (`keys`: their store id and/or lower-case name); false when nobody matches.

@@ -1,6 +1,8 @@
 // The `skills.apply` command: the reader's whole skills change in one write, all or none. It is what the Edit window's Save and Import send:
 // `skills` are rows to set (with an id: that skill, which may be renamed; without one: the skill of that name, or a new one when there is none)
-// and `remove` are ids to take away. Only the fields given change (a rank or practice that is not given is left, so a middle delete still takes
+// (`fresh: true` is an add that is refused when the name is taken) and `remove` are ids to take away. `reader` is the reader's own name (the persona's), which a
+// wounds, strain or check line may name; it is stored here so replay does not depend on the live persona.
+//  Only the fields given change (a rank or practice that is not given is left, so a middle delete still takes
 // its gain). Only the reader; a write id makes a retry the same write.
 
 import { MAX_SKILLS, SKILL_ID } from './ids.js';
@@ -11,8 +13,8 @@ import { skillRow, standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { WRITE_ID, fingerprintOf, idFrom, remember, retryOf } from '../world/writes.js';
 
-const FIELDS = ['write', 'skills', 'remove'];
-const ENTRY = ['id', 'name', 'cost', 'rank', 'progress', 'description'];
+const FIELDS = ['write', 'skills', 'remove', 'reader'];
+const ENTRY = ['id', 'name', 'cost', 'rank', 'progress', 'description', 'fresh'];
 
 /** `skills.apply` as a command handler: → { summary, narrate, data }. */
 export function applySkills(ctx, payload) {
@@ -30,7 +32,9 @@ export function applySkills(ctx, payload) {
     const retry = retryOf(slice.writes, payload.write, fingerprint);
     if (retry?.conflict) ctx.fail('CONFLICT', 'That write was already made with another meaning.');
     if (retry?.result) return { summary: '', narrate: false, data: { v2: { key: `skills.apply:${payload.write}`, result: retry.result } } };
+    if (payload.reader !== undefined && (typeof payload.reader !== 'string' || payload.reader.length > 80)) ctx.fail('INVALID', 'reader is a name of at most 80 characters.');
     const result = { added: [], changed: [], removed: [] };
+    if (typeof payload.reader === 'string' && payload.reader.trim()) slice.name = payload.reader.trim();
     for (const id of gone) {
         if (!findSkill(slice, { id })) ctx.fail('NOT_FOUND', 'A skill to remove is not there.');
         delete slice.skills[id];
@@ -51,6 +55,7 @@ function setOne(ctx, slice, entry, result) {
     const fields = skillFields(ctx, entry);
     const row = entry.id !== undefined ? findSkill(slice, { id: entry.id }) : findSkill(slice, { name: fields.name });
     if (entry.id !== undefined && !row) ctx.fail('NOT_FOUND', 'That skill is not there.');
+    if (row && entry.fresh === true) ctx.fail('REFUSED', `The reader already has ${row.name}.`);
     if (!row) {
         if (fields.name === undefined) ctx.fail('INVALID', 'A new skill needs a name.');
         const id = idFrom(ctx, 'sk', slice.skills);

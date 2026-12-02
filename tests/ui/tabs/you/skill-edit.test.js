@@ -37,7 +37,7 @@ test('Remove marks an old row (Undo brings it back); a new row is dropped; a new
   const blank = skillDraftRow(null);
   set(fresh, 'name', ' Swimming ');
   set(fresh, 'cost', 'free');
-  assert.deepEqual(savedChanges([fresh, blank], []), { skills: [{ name: 'Swimming', rank: 'Novice', cost: 'free', progress: 0, description: '' }], remove: [] });
+  assert.deepEqual(savedChanges([fresh, blank], []), { skills: [{ name: 'Swimming', rank: 'Novice', cost: 'free', progress: 0, description: '', fresh: true }], remove: [] });
 });
 
 test('the Edit window has one box per skill, export and import, Add a skill, and Save / Cancel', () => {
@@ -63,7 +63,7 @@ test('with no skills a blank box is ready, so Edit can add the first skill with 
   await flush();
   assert.equal(sent[0][0], 'skills.apply');
   assert.match(sent[0][1].write, /^wr_[0-9a-z]{8}$/);
-  assert.deepEqual(sent[0][1].skills, [{ name: 'Swimming', rank: 'Novice', cost: 'free', progress: 0, description: '' }]);
+  assert.deepEqual(sent[0][1].skills, [{ name: 'Swimming', rank: 'Novice', cost: 'free', progress: 0, description: '', fresh: true }]);
   assert.equal(done, 1);
 });
 
@@ -79,4 +79,18 @@ test('Cancel sends nothing; a refused Save keeps the window and shows the reason
   await flush();
   assert.equal(el.querySelector('.you-msg').textContent, 'That name is taken.');
   assert.equal(cancelled, 1);
+});
+
+test('Save sends the persona name along (once) so a line naming the reader finds them, and a new row never overwrites a held name', async () => {
+  installFakeDom();
+  const sent = [];
+  const el = skillsEditor([skill], { persona: 'Astra', reader: '', command: async (type, payload) => { sent.push(payload); return { ok: true }; } });
+  el.querySelector('.you-save').click();
+  await flush();
+  assert.equal(sent[0].reader, 'Astra');
+  assert.deepEqual([sent[0].skills, sent[0].remove], [[], []]);
+  const named = skillsEditor([skill], { persona: 'Astra', reader: 'Astra', command: async () => { sent.push('no'); return { ok: true }; } });
+  named.querySelector('.you-save').click();
+  await flush();
+  assert.equal(sent.length, 1, 'already stored: a save with no change asks for nothing');
 });

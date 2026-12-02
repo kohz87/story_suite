@@ -72,7 +72,7 @@ test('the module: id skills, hidden, one capture handler, its domain, commands, 
     assert.deepEqual(Object.keys(skillsModule.capture.kinds).sort(), ['heal', 'hit', 'lesson', 'rest', 'skill', 'train']);
     assert.equal(typeof skillsModule.capture.apply, 'function');
     assert.deepEqual(Object.keys(skillsModule.domains), ['skills']);
-    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.apply', 'skills.edit', 'skills.heal', 'skills.hit', 'skills.learn', 'skills.lesson', 'skills.practice', 'skills.rest', 'skills.strain', 'skills.timeHeal', 'skills.train']);
+    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.apply', 'skills.heal', 'skills.hit', 'skills.learn', 'skills.lesson', 'skills.practice', 'skills.rest', 'skills.strain', 'skills.timeHeal', 'skills.train']);
     assert.deepEqual(Object.keys(skillsModule.queries).sort(), ['skills.condition', 'skills.list', 'skills.reader', 'skills.skill']);
     assert.equal(skillsModule.features[0].id, 'skills.enabled');
     assert.equal(skillsModule.features[0].default, true);

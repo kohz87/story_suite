@@ -36,8 +36,11 @@ export function skillsImport(skills, ctx = {}) {
     show(lines(merge), problems);
     if (!entries.length && !problems.length && merge.same.length) msg.textContent = 'Nothing would change.';
   }
+  text.addEventListener('input', () => { entries = []; apply.disabled = true; preview.replaceChildren(); msg.textContent = ''; });
   async function send() {
-    const result = await ctx.command?.('skills.apply', { write: writeId(), skills: entries });
+    const held = ctx.blocked?.() ?? '';
+    if (held) { msg.textContent = held; return; }
+    const result = await ctx.command?.('skills.apply', { write: writeId(), skills: entries, ...(ctx.named?.() ?? {}) });
     if (result?.ok === false) { msg.textContent = result.message ?? 'That did not import.'; return; }
     ctx.done?.();
   }

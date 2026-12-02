@@ -1,4 +1,4 @@
-// The words a `skills.learn` or `skills.edit` payload carries, read and checked: a name (required to learn), a strain cost word, a rank name
+// The words a `skills.learn` or `skills.apply` entry carries, read and checked: a name (required to learn), a strain cost word, a rank name
 // and a short description. A refused word is a command failure with the reason. Pure apart from the refusal, which goes through ctx.fail.
 
 import { MAX_DESC, MAX_NAME } from './ids.js';

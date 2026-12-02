@@ -23,6 +23,7 @@
 .gedit .you-xrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .gedit .you-import { display: grid; gap: 10px; padding: 12px; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 12px; }
 .gedit .you-import input[type="file"] { color: var(--g-soft); font: 700 13px var(--su-font, Nunito, system-ui, sans-serif); }
+.gedit .you-import input[type="file"]::file-selector-button { min-height: 44px; margin-right: 10px; padding: 0 16px; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); border: 1px solid var(--g-fieldline); border-radius: 10px; background: var(--g-btn); color: var(--g-text); cursor: pointer; }
 .gedit .you-preview { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font: 700 13px var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-text); }
 .gedit .you-preview:empty { display: none; }
 .gedit .you-msg { margin: 0; font: 800 12.5px var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-bad); }

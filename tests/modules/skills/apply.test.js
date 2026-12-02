@@ -40,3 +40,19 @@ test('skills.apply is all or none, and only the reader applies', () => {
     const many = Array.from({ length: 41 }, (_, at) => ({ name: `Skill ${at}` }));
     assert.equal(run(makeState(), 'skills.apply', { write: write(), skills: many }).code, 'LIMITED');
 });
+
+test('a fresh entry is refused when the name is taken (no silent overwrite); an entry that is not fresh updates', () => {
+    const first = run(makeState(), 'skills.apply', { write: write(), skills: entries });
+    const clash = run(first.state, 'skills.apply', { write: write(), skills: [{ name: 'archery', fresh: true }] });
+    assert.equal(clash.code, 'REFUSED');
+    assert.equal(run(first.state, 'skills.apply', { write: write(), skills: [{ name: 'Sailing', fresh: true }, { name: 'sailing', fresh: true }] }).code, 'REFUSED');
+    assert.equal(run(first.state, 'skills.apply', { write: write(), skills: [{ name: 'Sailing', fresh: true }] }).ok, true);
+});
+
+test('reader stores the persona name, so a line naming the reader finds them; replay gives the same state', () => {
+    const made = run(makeState(), 'skills.apply', { write: write(), reader: ' Astra ' });
+    assert.equal(made.ok, true, made.message);
+    assert.equal(made.state.domains.skills.name, 'Astra');
+    assert.equal(run(makeState(), 'skills.apply', { write: write(), reader: 5 }).code, 'INVALID');
+    assert.deepEqual(replay(makeState(), [made]).domains, made.state.domains);
+});

@@ -25,14 +25,14 @@ export function skillDraftRow(skill = null, { onRemove = null } = {}) {
 
 /**
  * What Save asks for: `rows` the row elements, `skills` the saved ones. → { skills: [entry], remove: [id] } for skills.apply: an old row sends only the fields the
- * reader changed (a rank or practice left alone is not pinned), a removed one is in `remove`, a new row with a name is added, a new row with no name is ignored.
+ * reader changed (a rank or practice left alone is not pinned), a removed one is in `remove`, a new row with a name is added (`fresh`: refused when the name is taken, never an overwrite), a new row with no name is ignored.
  */
 export function savedChanges(rows, skills) {
   const out = { skills: [], remove: [] };
   for (const el of rows) {
     const now = { name: valueOf(el, 'name').trim(), rank: valueOf(el, 'rank'), cost: valueOf(el, 'cost'), progress: Number(valueOf(el, 'progress')), description: valueOf(el, 'description').trim() };
     const was = skills.find(skill => skill.id === el.dataset.skill);
-    if (!was) { if (now.name) out.skills.push(now); continue; }
+    if (!was) { if (now.name) out.skills.push({ ...now, fresh: true }); continue; }
     if (el.dataset.removed === '1') { out.remove.push(was.id); continue; }
     const before = { name: was.name ?? '', rank: was.rank, cost: was.cost, progress: was.progress, description: was.description ?? '' };
     const changed = Object.fromEntries(Object.entries(now).filter(([field, value]) => value !== before[field]));
