@@ -23,6 +23,14 @@ function checkRow(result, state) {
   };
 }
 
+// A check rolled before the reply (the pre-roll's receipt names its entry in the roll history, `data.check`, with no result of its own): the entry is the result.
+function fromLog(id, state) {
+  const entry = typeof id === 'string' ? state?.domains?.checks?.log?.[id] : null;
+  if (!isRec(entry) || !Number.isFinite(entry.die)) return null;
+  const band = Object.entries(BANDS).find(([, value]) => value === entry.band)?.[0] ?? entry.band;
+  return { check: id, actor: entry.actor ?? null, dc: entry.dc, die: entry.die, total: entry.total, band, modifiers: (Array.isArray(entry.parts) ? entry.parts : []).filter(isRec).map(part => ({ reason: part.reason ?? part.label, amount: part.amount })) };
+}
+
 // Reply `index`'s receipts in order, without those of blocks replay skipped (`problems()`: the store's, each naming its skipped receipts).
 function standingReceipts(index, tools, problems) {
   let entries = [], found = [];
@@ -39,7 +47,7 @@ export function replyRolls(state, args, tools, problems) {
   const seen = new Set();
   const rows = [];
   for (const receipt of receipts) {
-    const result = receipt.data?.v2?.result;
+    const result = receipt.data?.v2?.result ?? fromLog(receipt.data?.check, state);
     if (!isRec(result) || typeof result.check !== 'string' || !Number.isFinite(result.die) || seen.has(result.check)) continue;
     seen.add(result.check);
     rows.push(checkRow(result, state));

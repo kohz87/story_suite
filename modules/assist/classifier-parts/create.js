@@ -67,7 +67,10 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
         const prepared = line => ({ lines: [ROLLED_LINE], commands: [{ type: PRECHECK, payload: { key, line } }] });
         if (asked.has(memo)) return asked.get(memo) ? prepared(asked.get(memo)) : null;
         asked.set(memo, null);
-        const prompt = classifierPrompt(text);
+        // The reader's own skills, so a check names one when it fits (its rank, gear and practice then count).
+        let skills = [];
+        try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 20); } catch { skills = []; }
+        const prompt = classifierPrompt(text, skills);
         let answer;
         try {
             answer = await withTimeout(() => callModel(prompt, { maxTokens: ANSWER_TOKENS, role: 'quick' }), timeoutMs, timer);

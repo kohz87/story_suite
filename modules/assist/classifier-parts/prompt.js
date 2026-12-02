@@ -20,7 +20,9 @@ export const CLASSIFIER_HEAD = [
     'The message:',
 ].join('\n');
 
-/** The classifier's prompt for the reader's `message`: the static head, then the message. */
-export function classifierPrompt(message) {
-    return `${CLASSIFIER_HEAD}\n"""\n${clip(message, MESSAGE_LIMIT)}\n"""`;
+/** The classifier's prompt for the reader's `message`: the static head, the reader's own skills (when any), then the message. */
+export function classifierPrompt(message, skills = []) {
+    const own = (Array.isArray(skills) ? skills : []).map(name => clip(String(name), 40)).filter(Boolean);
+    const mine = own.length ? `The reader's own skills (name one of these as <skill> when it is what the action uses): ${own.join(', ')}\n` : '';
+    return `${CLASSIFIER_HEAD}\n${mine}"""\n${clip(message, MESSAGE_LIMIT)}\n"""`;
 }
