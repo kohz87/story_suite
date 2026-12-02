@@ -75,6 +75,7 @@ export function mountSuite(options = {}) {
   let destroyed = false;
   let editWindow = null;
   let backToChat = false;   // the game screen opened the suite window itself: closing it closes the window too
+  let alone = false;        // a dossier opened from the reply card with the suite shut: it stands on its own (no game screen, no tabs drawn), and closing it closes the suite
 
   const prefs = options.prefs ?? createPrefs({ port, storage: options.storage ?? null });
   // Settings, Diagnostics and Packs are pages of the game screen (ui/game/setup-controller.js, made fresh each time the screen opens).
@@ -96,6 +97,7 @@ export function mountSuite(options = {}) {
   const views = defaultViews({
     port, prefs, backStack, doc, tabHost: () => tabHost, onGame: openGame, game: { isOpen: () => gameHost.isOpen(), close: () => gameHost.close() },
     onChat: () => view.close(), refresh: () => showTab(tabHost.current()), width: () => tabHost.panel.clientWidth,
+    onPageGone: ({ why, to }) => { if (alone && why !== 'swap') leaveAlone(why === 'closed' ? null : to); },
   });
   // Settings › Look (theme/look.js) when the mount reads it: its theme, and its Text size as the root's `data-text` (the zoom in shell.css).
   const readLook = () => { try { return lookOf(look()); } catch { return lookOf(null); } };
@@ -103,14 +105,15 @@ export function mountSuite(options = {}) {
   const setPanelBg = value => { const on = applyPanelBg(view.root, prefs.setFold(PANELBG_KEY, value)); if (look && !destroyed) applyLook(); return on; };
   const picked = pickTheme();
   scheme = picked.scheme;
-  const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => { editWindow?.close(); closeEditWindows(view.root); gameHost.close(); } });
+  const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => { editWindow?.close(); closeEditWindows(view.root); gameHost.close(); if (alone) { alone = false; tabHost.el.hidden = false; views.closePage(); } } });
   const gameHost = createGameHost({
     doc, host: view.content, port, prefs, backStack, behind: () => [tabHost.el],
     narrow: phone, makeSetup,
     openPerson: personId => views.openPerson([String(personId)]),
     // The tab host (the "‹ Chat" header and the old tabs) is out of sight while the screen is up; closing a screen that opened from the closed card leaves the reader on the chat.
     onOpen: () => { tabHost.el.hidden = true; },
-    onClose: () => { tabHost.el.hidden = false; if (backToChat) { backToChat = false; view.close(); } },
+    // (the card and the tabs are not drawn while the screen covers them: they are drawn when it goes and the suite stays)
+    onClose: () => { tabHost.el.hidden = false; if (backToChat) { backToChat = false; view.close(); } else if (!alone) refreshTabs(); },
     onChanged: () => redraw.markDirty(),
   });
   const setupActions = createSetupActions({ port, prefs, relook: answer => relook(answer), setPanelBg, openTrackers, openPerson });
@@ -132,7 +135,8 @@ export function mountSuite(options = {}) {
   }
   applyPanelBg(view.root, prefs.getFold(PANELBG_KEY, false));
   // While the suite is closed its card and tabs are not read; open() draws what changed meanwhile (the tab strip's flags stay live).
-  const redraw = createRedraw({ port, initialTab: initial, isOpen: () => view.isOpen(), ...(schedule ? { schedule } : {}) });
+  // (a dossier standing alone and the game screen hide the card and the tabs: they are not read until those go)
+  const redraw = createRedraw({ port, initialTab: initial, isOpen: () => view.isOpen() && !alone && !gameHost.isOpen(), ...(schedule ? { schedule } : {}) });
   const tabHost = createTabHost({
     doc,
     flags,
@@ -182,10 +186,10 @@ export function mountSuite(options = {}) {
     render: vm => (card ? card(vm, { port, backStack }) : views.card(vm)),
   });
   // A person's page left open over the tabs follows the story: it is read again with every change.
-  redraw.register('dossier', { tab: 'always', isVisible: () => views.hasDossier(), read: () => views.openDossier(), draw: vm => views.updateDossier(vm) });
+  redraw.register('dossier', { tab: 'always', whileClosed: true, isVisible: () => view.isOpen() && views.hasDossier(), read: () => views.openDossier(), draw: vm => views.updateDossier(vm) });
   register(tabHost.current());
   // The game screen left open follows the story the same way.
-  redraw.register('game', { tab: 'always', isVisible: () => gameHost.isOpen(), read: () => gameHost.view(), draw: vm => gameHost.update(vm) });
+  redraw.register('game', { tab: 'always', whileClosed: true, isVisible: () => gameHost.isOpen(), read: () => gameHost.view(), draw: vm => gameHost.update(vm) });
   // The red count on the Journal tab: the rows of Needs you (select/now.js), read on every redraw while the suite is open.
   redraw.register('needs', { tab: 'always', read: () => ({ needsCount: port.view('now')?.needsYou?.length ?? 0 }), draw: next => tabHost.setFlags(next) });
 
@@ -214,6 +218,16 @@ export function mountSuite(options = {}) {
   }
 
   let inPerson = false;   // person() opens the game screen itself: that open is timed as the dossier's
+  const afterFrame = fn => { const raf = doc?.defaultView?.requestAnimationFrame ?? globalThis.requestAnimationFrame; if (typeof raf === 'function') raf.call(doc?.defaultView ?? globalThis, () => setTimeout(fn, 0)); else setTimeout(fn, 0); };
+  const refreshTabs = () => { if (destroyed) return; redraw.reveal(); redraw.flush(); };
+  // The dossier standing alone went: closed (`to` null) back to the chat, or one of its links went on to a tab or a game page in the suite (closing that screen returns to the chat).
+  function leaveAlone(to) {
+    alone = false;
+    tabHost.el.hidden = false;
+    if (!to) { view.close(); return; }
+    if (GAME_PAGES.has(to)) backToChat = true;
+    afterFrame(refreshTabs);
+  }
   return {
     root: view.root,
     tabHost,
@@ -224,6 +238,9 @@ export function mountSuite(options = {}) {
       if (destroyed) return false;
       // 'game' is the game screen (its first page); a game page, Settings, Diagnostics and Packs open it on that page. 'now' and the tab ids are the card's own tabs.
       const wantGame = tab === 'game' || GAME_PAGES.has(tab);
+      // (a dossier standing alone gives way: the suite behind it counts as shut, so what opens now closes back to the chat)
+      const wasAlone = alone;
+      if (alone) { alone = false; tabHost.el.hidden = false; }
       const timing = wantGame && !inPerson && !view.isOpen() ? startOpen('game screen', doc?.defaultView ?? globalThis) : null;
       const page = GAME_PAGES.has(tab) ? tab : null;
       if (wantGame) tab = undefined;
@@ -232,14 +249,12 @@ export function mountSuite(options = {}) {
       if (tab) views.closePage?.();
       if (tab && tab !== tabHost.current()) tabHost.select(tab);
       if (look) applyLook();
-      const wasOpen = view.isOpen();
+      const wasOpen = view.isOpen() && !wasAlone;
       const opened = view.open();
       redraw.setVisibleTab(tabHost.current());
-      // The game screen covers the card's tabs, so they are drawn again after its first frame (not before it: reading them costs as much as the screen itself).
-      const afterFrame = fn => { const raf = doc?.defaultView?.requestAnimationFrame ?? globalThis.requestAnimationFrame; if (typeof raf === 'function') raf.call(doc?.defaultView ?? globalThis, () => setTimeout(fn, 0)); else setTimeout(fn, 0); };
-      const refreshTabs = () => { if (destroyed) return; redraw.reveal(); redraw.flush(); };
+      // The game screen covers the card's tabs, so they are not drawn under it (reading them costs as much as the screen itself): its close draws them.
       if (!wantGame) refreshTabs();
-      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); afterFrame(refreshTabs); } else if (tab) { backToChat = false; gameHost.close(); }
+      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); } else if (tab) { backToChat = false; gameHost.close(); }
       if (timing) { timing.mark('game screen'); timing.paint(); }
       return opened;
     },
@@ -261,12 +276,25 @@ export function mountSuite(options = {}) {
       view.open();
       return { host: view.root, done: () => { if (!wasOpen && view.isOpen()) view.close(); } };
     },
-    // Opens the suite with one person's dossier (`keys`: their store id and/or lower-case name); false when nobody matches.
+    // Opens one person's dossier (`keys`: their store id and/or lower-case name); false when nobody matches. With the suite shut (a tap in the reply card) the dossier
+    // stands alone in the suite's window: no game screen is built, nothing behind it is drawn, and ✕ or Escape go straight back to the chat. With the suite open it opens over the game screen.
     person(keys) {
       if (destroyed) return false;
       const timing = startOpen('dossier', doc?.defaultView ?? globalThis);
       if (!views.personKey(keys)) return false;
       timing.mark('find');
+      if (!view.isOpen() || alone) {
+        alone = true;
+        tabHost.el.hidden = true;
+        if (look) applyLook();
+        view.open();
+        timing.mark('suite');
+        const shown = views.openPerson(keys);
+        timing.mark('dossier');
+        if (!shown) { alone = false; tabHost.el.hidden = false; view.close(); }
+        timing.paint();
+        return shown;
+      }
       inPerson = true;
       try { this.open('game'); } finally { inPerson = false; }
       timing.mark('game screen');
