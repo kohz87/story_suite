@@ -12,9 +12,9 @@ const ADMIN = 'admin.html';
 const CARD = 'Your status. Enter opens your tabs';
 const GAME = 'Open the game screen';
 // The settings categories sit in the left column (desktop) or the phone's list; a few share a name with a Play page.
-const SETTINGS_NAV = '.sov .subnav, .sov .phonelist';
-// On a phone the Settings click opens the overlay's home list, where Settings is picked again; on a desktop it is already on a category.
-const SETTINGS_OPEN = [GAME, 'Game screen', 'Settings', { label: 'Settings', within: '.sov' }];
+const SETTINGS_NAV = '.gnav .subnav, .setup-body';
+// Settings is a page of the game screen: the click opens its category list on a phone and its first category on a desktop.
+const SETTINGS_OPEN = [GAME, 'Game screen', 'Settings'];
 // A game-screen frame of the admin mock: the first visible frame in the section whose h2 is `h2` (desktop on a wide page, phone on a narrow one).
 const frameOf = (h2, inner = '.gsw') => `section.gsec:has(> h2:text-is("${h2}")) ${inner}`;
 const REPLY = '#chat .mes.last_mes';
