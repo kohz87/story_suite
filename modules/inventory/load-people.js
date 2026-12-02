@@ -9,7 +9,7 @@ import { atLimit } from './gear/carry-parts/load.js';
 import { weightFor } from './gear/stats-parts/weight.js';
 import { loadLimitOf } from './load-limit.js';
 import { CARRY_MAX } from './state.js';
-import { carrierOf } from './carrier-of.js';
+import { carrierOf, holdersOf } from './carrier-of.js';
 
 /** A companion's base limit when nothing sets it. */
 export const PERSON_BASE = 30;
@@ -32,9 +32,10 @@ export function personLoad(inv, owner, { fixed, keepsakes = 0 } = {}) {
   const stacks = Object.values(isPlainObject(inv?.stacks) ? inv.stacks : {}).filter(stack => isPlainObject(stack) && stack.owner === owner && stack.place === undefined && isPlainObject(defs[stack.def]));
   let load = Number.isSafeInteger(keepsakes) && keepsakes > 0 ? keepsakes : 0;
   const carriers = [];
+  const holders = holdersOf(inv);
   for (const stack of stacks.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     load += weightFor(defs[stack.def]) * (Number.isSafeInteger(stack.qty) ? stack.qty : 0);
-    const carrier = carrierOf(inv, stack);
+    const carrier = carrierOf(inv, stack, holders);
     if (carrier) carriers.push({ stack: stack.id, name: defs[stack.def].name, kind: carrier.kind, carry: carrier.carry });
   }
   const base = baseOf(inv, owner, fixed);

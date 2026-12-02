@@ -55,8 +55,10 @@
 .bag-table details.bag-sub>summary .bag-sub-count{margin-left:auto;color:#8f92ad;font-weight:700;font-size:12px}
 .bag-row{--lv:0}
 .bag-row .bag-name{padding-left:calc(var(--lv) * 18px)}
-.bag-tag{border-radius:6px;padding:0 6px;font-size:11px;font-weight:800;white-space:nowrap}
+.bag-tag{border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;white-space:nowrap}
+.su-root .bag-table .bt-who small,.bag-table .bt-who small{font-size:12px}
 .bag-tag.car{background:#2b2350;color:#cfc2ff}
+.bag-table details.bag-sub>summary .bag-tag.car{background:none;padding:0;font-weight:700}
 .bag-tag.base{background:#1f2a1f;color:#9fe3b8}
 .bag-tag.away{background:#262836;color:#b9bccf}
 .bag-tag.here{background:#123326;color:#7fe0b0}

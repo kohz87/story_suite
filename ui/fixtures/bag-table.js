@@ -15,7 +15,7 @@ export function bagTableFixture({ rpg } = {}) {
   const answer = bagGroupsAnswer();
   answer.carried.push({ type: 'kind', kind: 'equipment', rows: [{ stack: 'spare-dagger', name: 'Spare dagger', qty: 1, desc: '' }] });
   const old = bagFixture({ rpg });
-  const spare = old.items[0];
+  const spare = old.items.find(item => item.name === 'Spare dagger') ?? old.items[0];
   const edit = editModel();
   const items = [...rowsOf(answer), ...edit.items].map(r => old.items.find(item => item.stack === r.stack) ?? { ...spare, stack: r.stack, name: r.name, qty: r.qty, pile: undefined });
   const tree = bagTabTree(edit, { reader: 'Rav', newStacks: ['oat'] });

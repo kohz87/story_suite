@@ -341,7 +341,7 @@ These settle questions agents raised; the host changes they need are made at int
 
 (F108 came with live test #4's terms2 work. F109–F114 are not used: the next decision is F115.)
 
-106. **Carry capacity.** Story Block answers `items.carry` (the reader's own load against the load limit and the mounts and carts with them) as a fallback; a module can answer it instead.
+106. **Carry capacity.** Story Block answers `items.carry` (the reader's own load against their limit: their base, the load setting unless the Bag sets one, plus every carrier they have: a bag, a mount or a cart; Bag v4) as a fallback; a module can answer it instead. `inventory.loads` gives the same for everyone travelling with you (a companion's base is 30), and the narrator is told who is overloaded.
 
 107. **Markets.** Packs can provide market data through the generic `packs.markets` query.
 

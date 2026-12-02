@@ -5,7 +5,7 @@
 import { holderOf, contentsOf } from './container-holder.js';
 import { nestCheck } from './container-nest.js';
 import { BAG_PLACE } from './state.js';
-import { carrierOf } from './carrier-of.js';
+import { carrierOf, holdersOf } from './carrier-of.js';
 import { weightFor } from './gear/stats-parts/weight.js';
 
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.stack < b.stack ? -1 : a.stack > b.stack ? 1 : 0);
@@ -23,6 +23,7 @@ export function bagEditModel(inv, { people = [] } = {}) {
     // (what an item may go inside is the item sheet's rule: any carried item, a worn bag included, that the nesting check allows)
     const loose = stack => stack.place === undefined && (stack.equipped === null || stack.equipped === BAG_PLACE);
     const carried = mine.filter(stack => loose(stack) && (stack.owner ?? 'party') === 'party');
+    const holders = holdersOf(inv);
     const items = mine.map(stack => {
         const def = inv.defs[stack.def];
         const boxes = loose(stack) && (stack.owner ?? 'party') === 'party'
@@ -31,7 +32,7 @@ export function bagEditModel(inv, { people = [] } = {}) {
         return {
             stack: stack.id, def: def.id, name: def.name, qty: stack.qty, kind: def.kind, owner: stack.owner ?? 'party',
             inside: holderOf(inv, stack), worn: stack.equipped ?? null, place: stack.place ?? null, slot: def.slot ?? null,
-            holds: contentsOf(inv, stack.id).length, boxes, carrier: carrierOf(inv, stack), weight: weightFor(def),
+            holds: contentsOf(inv, stack.id).length, boxes, carrier: carrierOf(inv, stack, holders), weight: weightFor(def),
         };
     }).sort(byName);
     const containers = items.filter(item => item.owner === 'party' && item.place === null && item.carrier).map(item => ({ stack: item.stack, name: item.name, holds: item.holds }));

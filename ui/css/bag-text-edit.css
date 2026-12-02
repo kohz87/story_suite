@@ -78,6 +78,7 @@
 .su-root .bt-sh b { font-size: 11px; color: #8f92ad; width: 10px; }
 .su-root .bt-sh em { margin-left: auto; font-style: normal; color: #8f92ad; font-size: 12px; }
 .su-root .bt-sh small { margin-left: 2px; }
+.su-root .bt-sh small.bt-car { background: none; padding: 0; font-weight: 700; }
 .su-root .bt-sh:focus-visible { outline: 2px solid #8b6cff; outline-offset: -2px; }
 .su-root .bt-rw { --lv: 0; display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 0.9fr); gap: 10px; padding: 7px 12px; border-top: 1px solid #202129; font-size: 13.5px; overflow-wrap: anywhere; }
 .su-root .bt-rw .bt-nm { padding-left: calc(var(--lv) * 18px); }

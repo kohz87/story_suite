@@ -207,10 +207,11 @@ test('tail: place, present, equipped, wallet and carried items with notes trimme
             'Place: Bluewatch Village (settlement, Lakeshire)',
             'Present: Fenna, Old Tam',
             '{{user}}: wears Iron Sword, a grey cloak; condition rested',
+            // (H22: Carried first, then Equipped and the wallet)
+            'Carried: Minor Healing Draught ×3 (cloudy), Lantern, Rope ×3 (tarred hemp, sixty feet, knotted every…)',
             'Equipped: Iron Sword [hand]',
             'Equipped (Ren): Dagger [hand]',
             `Wallet (${WALLET_NOTE}): 38 crowns; Ren 5 crowns`,
-            'Carried: Minor Healing Draught ×3 (cloudy), Lantern, Rope ×3 (tarred hemp, sixty feet, knotted every…)',
         ],
         optional: [],
     });
@@ -219,10 +220,10 @@ test('tail: place, present, equipped, wallet and carried items with notes trimme
 test('tail: an empty start says so', () => {
     const module = core();
     // A new chat has no look yet, so the tail also asks the narrator to set it (the note comes before the inventory lines).
-    assert.deepEqual(module.context.tail(view(initialState([module]))), { lines: [youNote(undefined), `Wallet (${WALLET_NOTE}): 0 gold`, 'Carried: nothing'], optional: [] });
+    assert.deepEqual(module.context.tail(view(initialState([module]))), { lines: [youNote(undefined), 'Carried: nothing', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [] });
     const set = initialState([module]);
     set.domains.scene.you = { rank: '', wearing: 'a coat', condition: 'tired' };
-    assert.deepEqual(module.context.tail(view(set)), { lines: ['{{user}}: wears a coat; condition tired', `Wallet (${WALLET_NOTE}): 0 gold`, 'Carried: nothing'], optional: [] });
+    assert.deepEqual(module.context.tail(view(set)), { lines: ['{{user}}: wears a coat; condition tired', 'Carried: nothing', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [] });
 });
 
 test('tail: a long inventory overflows into optional, then into a count, within the budget', () => {
@@ -241,7 +242,7 @@ test('tail: a long inventory overflows into optional, then into a count, within 
     assert.ok(size(tail.lines) <= CORE_BUDGET * 2, `required part ${size(tail.lines)} chars`);
     assert.ok(size(tail.optional) <= CORE_BUDGET * 2 + 40, `optional part ${size(tail.optional)} chars`);
     assert.ok(tail.lines.every(item => item.length <= 200) && tail.optional.every(item => item.length <= 200));
-    assert.match(tail.lines[2], /^Carried: Trinket 000, Trinket 001 ×2 \(a little chipped/);
+    assert.match(tail.lines[1], /^Carried: Trinket 000, Trinket 001 ×2 \(a little chipped/);
     assert.match(tail.optional[0], /^Also carried: /);
     assert.match(tail.optional.at(-1), /^…and \d+ more items\.$/);
     // Every trinket is either listed once or counted.

@@ -5,7 +5,6 @@
 // mount's. Pure.
 
 import { isPlainObject } from '../scene/domains/common.js';
-import { holderOf } from './container-holder.js';
 import { defCarry } from './queries-parts/carry.js';
 import { bagLike } from './gear/carry-parts/bag-like.js';
 import { knownCarrier, mountCarry } from './carrier-names.js';
@@ -14,11 +13,22 @@ import { CARRY_MAX } from './state.js';
 /** A carrier's own number as stored: a whole number from 0 to CARRY_MAX. */
 export const isCarry = value => Number.isSafeInteger(value) && value >= 0 && value <= CARRY_MAX;
 
-/** Whether `stack` holds anything directly. */
-const holds = (inv, stack) => Object.values(inv?.stacks ?? {}).some(other => other !== stack && holderOf(inv, other) === stack.id);
+/**
+ * The IDs of the stacks something names as its container, at the same place (one quick pass over the inventory; pass it to carrierOf when
+ * asking about many stacks).
+ */
+export function holdersOf(inv) {
+  const stacks = inv?.stacks ?? {};
+  const out = new Set();
+  for (const other of Object.values(stacks)) {
+    const at = typeof other?.in === 'string' ? stacks[other.in] : null;
+    if (at && at.place === other.place) out.add(at.id);
+  }
+  return out;
+}
 
-/** `{ kind: 'bag' | 'mount', carry }` for a carrier stack, else null. */
-export function carrierOf(inv, stack) {
+/** `{ kind: 'bag' | 'mount', carry }` for a carrier stack, else null. `holders` (holdersOf) saves walking the inventory for each stack. */
+export function carrierOf(inv, stack, holders = null) {
   const def = isPlainObject(stack) ? inv?.defs?.[stack.def] : null;
   if (!isPlainObject(def) || def.kind === 'money') return null;
   const own = isCarry(stack.carry) ? stack.carry : null;
@@ -27,7 +37,8 @@ export function carrierOf(inv, stack) {
   // (a piece worn in a gear slot of its own, a belt pouch say, is a piece of gear unless it was made a carrier)
   const single = stack.qty === 1 && !(def.kind === 'equipment' && def.slot);
   const mount = stack.mount === true || def.mount === true || (single && mountCarry(def.name) !== null);
-  const is = own !== null || def.box === true || pack !== null || mount || holds(inv, stack) || (single && (known !== null || bagLike(def, 0)));
+  const holds = () => (holders ?? holdersOf(inv)).has(stack.id);
+  const is = own !== null || def.box === true || pack !== null || mount || (single && (known !== null || bagLike(def, 0))) || holds();
   if (!is) return null;
   return { kind: mount ? 'mount' : 'bag', carry: own ?? pack ?? known?.carry ?? 0 };
 }
