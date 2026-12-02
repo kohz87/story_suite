@@ -2,6 +2,7 @@
 // They become one `people.fields` write (`learns`, `keepsake` as short text; the people domain applies the list rules). Reads the dossier the reply sees, so a swipe,
 // a Re-read and a replay agree. A name is cut at 60 characters and a description at 200; a full list refuses the new entry with a note.
 import { clean } from '../npc-meters-config.js';
+import { stripKeepsakeMarks } from '../../core/core-injection-parts-parts/keepsake-marks.js';
 import { BUILT_IN_LIMITS, normalizeStoryList } from '../../core/core-record-parts/built-in-fields.js';
 
 const pairOf = text => normalizeStoryList([clean(text, 400)], 1)[0] ?? null;
@@ -21,7 +22,9 @@ export function abilityFields(fields, held) {
     if (fields.keepsake !== undefined) {
         const text = clean(fields.keepsake, 400);
         const sign = text[0];
-        const pair = sign === '+' || sign === '-' ? pairOf(text.slice(1).trim()) : null;
+        const raw = sign === '+' || sign === '-' ? pairOf(text.slice(1).trim()) : null;
+        // The dossier shows "Name (rare, worn)"; the marks are not part of the name.
+        const pair = raw && { ...raw, name: stripKeepsakeMarks(raw.name) || raw.name };
         if (!pair) problems.push(`keepsake: "${clean(fields.keepsake, 40)}" is not "+ name — one line" or "- name"; not used.`);
         else if (sign === '+') {
             if (has(held?.keepsakes, pair.name)) problems.push(`${pair.name} is already one of their keepsakes; not added again.`);

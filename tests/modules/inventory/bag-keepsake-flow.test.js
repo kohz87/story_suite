@@ -2,6 +2,8 @@
 // refusals, and replay equal to live.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assemble } from '../../../core/prompt.js';
+import { createRegistry } from '../../../core/registry.js';
 import { fresh, reply, shape, same, indexOf, notUsed, kept, bag, stacksNamed, writePeople } from './bag-flow.helpers.js';
 
 const SAI = { id: 'npc_sai00001', name: 'Sai' };
@@ -92,4 +94,16 @@ test('swipe, swipe back, Re-read and middle delete keep the Bag and the keepsake
     const entry = host.sdk.receipts().at(-1);
     await host.sdk.rewind({ index: entry.index, beforeRev: entry.receipt.rev });
     await same(t, host, 'rewound');
+});
+
+test('a reader hand-over is a receipt the next reply is told under [Happened]', async t => {
+    const host = await story(t);
+    const give = await host.sdk.command('inventory.give', { stack: stacksNamed(host, 'Yew bow')[0].id, person: SAI.id });
+    assert.equal(give.ok, true, give.message);
+    const receipt = host.store.untold().find(row => /^You give Yew bow/.test(row.summary));
+    assert.equal(receipt?.narrate, true);
+    assert.equal(receipt.summary, 'You give Yew bow to Sai.');
+    const registry = createRegistry();
+    const out = assemble({ registry, view: { chat: [], state: registry.initialState?.() ?? {} }, untold: [receipt] });
+    assert.match(JSON.stringify(out), /\[Happened\][^"]*You give Yew bow to Sai\./i);
 });
