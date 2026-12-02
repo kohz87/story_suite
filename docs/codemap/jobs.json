@@ -1504,5 +1504,13 @@
   "tests/scripts/ui-mock-plan.test.js": "Tests the mock-match views (ids, mock files, no You or Bag tab, settings categories), the pair plan and the command line parsing.",
   "tests/scripts/ui-mock-safety.test.js": "Tests that the mock-match pass refuses port 8000, non-replica ports, remote hosts, and output inside the live folder.",
   "tests/scripts/ui-mock-shoot.test.js": "Tests the mock and built shooters with a fake page: opening clicks, a missing or hidden mock section, and a built step missing from the page.",
-  "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped)."
+  "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped).",
+  "ui/select/journal-news-split.js": "Splits the Journal News rows into the current news and the most recently ended news (at most ten), counting the older ended ones.",
+  "ui/tabs/journal/news-row.js": "Builds one Journal News row: its title, last heard day, and the detail a tap shows with Edit.",
+  "ui/tabs/journal/news-ended.js": "Builds the News box's folded Ended list with its rows and the link that opens the Calendar for older ended news.",
+  "ui/select/calendar-news.js": "Gives the Calendar day records their news lines: ended news by the day its last update names, and a day's own world lines.",
+  "tests/ui/select/journal-news-split.test.js": "Tests the Journal news split: current first, ended news capped at ten, the older count, stale and empty lists.",
+  "tests/ui/select/calendar-news.test.js": "Tests the Calendar news lines: ended news on its day, other years left out, stale and undated news left out, and world lines.",
+  "tests/ui/tabs/journal/news-row.test.js": "Tests one Journal News row: title, last heard day, the detail a tap shows, and Edit.",
+  "tests/ui/tabs/journal/news-ended.test.js": "Tests the News box's folded Ended list: folded by default, its count, and the Calendar link only when older news exists."
 }
