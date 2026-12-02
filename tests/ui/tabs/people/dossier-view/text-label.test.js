@@ -18,12 +18,17 @@ test('a time, a link, a lower-case word or a clause without a colon is not a lab
 });
 
 test('a long phrase before a colon is prose, not a label', () => {
-  assert.equal(clauseLabel('Threat Sensitivity Plus Extra: high'), null, 'more than two words');
-  assert.equal(clauseLabel('Extraordinarily Whatever Longlabel: text'), null, 'longer than the label limit');
+  assert.equal(clauseLabel('Threat sensitivity plus extra: high'), null, 'more than two words');
+  assert.equal(clauseLabel('Extraordinarily Whatever Longlabeled Something: text'), null, 'longer than the label limit');
 });
 
 test('no label on an empty or missing clause', () => {
   assert.equal(clauseLabel(''), null);
   assert.equal(clauseLabel(null), null);
   assert.equal(clauseLabel('Loyalty: '), null, 'the text after the colon must not be empty');
+});
+
+test('a three- or four-word capitalised name is a label; a lower-case phrase is not', () => {
+  assert.equal(clauseLabel('The Small Ledger: old').label, 'The Small Ledger');
+  assert.equal(clauseLabel('She whispers to him: hush'), null);
 });

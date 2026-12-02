@@ -22,6 +22,11 @@ function sentenceStarts(text) {
   return starts;
 }
 
+/** True when `text` has a sentence end before its last character (so it is prose, not a short clause). */
+export function hasInnerSentenceEnd(text) {
+  return sentenceStarts(String(text ?? '').replace(/\s+/g, ' ').trim()).length > 0;
+}
+
 /** The paragraphs of a prose text: the text whole when it is short, else its sentences grouped into paragraphs of at most PARAGRAPH_CHARS. */
 export function proseParagraphs(text) {
   const body = String(text ?? '').replace(/\s+/g, ' ').trim();
