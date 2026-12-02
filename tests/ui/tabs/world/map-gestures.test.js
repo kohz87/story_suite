@@ -58,10 +58,10 @@ test('a wheel zooms about the pointer, prevents the page scroll, and settles aft
 
 test('a drag pans only a zoomed-in map, and a drag that starts on a place does not', () => {
   const r = rig();
-  press(r.box, 1, 200, 100);
+  press(r.box, 1, 200, 100, { pointerType: 'touch' });
   move(r.box, 1, 150, 100);
-  release(r.box, 1, 150, 100);
-  assert.deepEqual(r.view, BASE, 'the opening zoom does not pan');
+  release(r.box, 1, 150, 100, { pointerType: 'touch' });
+  assert.deepEqual(r.view, BASE, 'the opening zoom does not pan under a finger');
   r.gestures.zoomBy(0.5);
   const zoomed = { ...r.view };
   press(r.box, 2, 200, 100);
@@ -122,4 +122,32 @@ test('zoomBy clamps to the zoom limits and to the map bounds', () => {
   r.gestures.zoomBy(100, 0, 0);
   assert.equal(r.view.w, 800);
   assert.ok(r.view.x >= BOUNDS.x && r.view.x + r.view.w <= BOUNDS.x + BOUNDS.w);
+});
+
+test('a mouse drag pans at the opening zoom, where a one-finger touch drag does not', () => {
+  const r = rig();
+  press(r.box, 1, 200, 100);
+  move(r.box, 1, 150, 100);
+  release(r.box, 1, 150, 100);
+  assert.equal(r.view.x, 50, 'the mouse pans');
+  const t = rig();
+  press(t.box, 1, 200, 100, { pointerType: 'touch' });
+  move(t.box, 1, 150, 100);
+  release(t.box, 1, 150, 100, { pointerType: 'touch' });
+  assert.deepEqual(t.view, BASE);
+});
+
+test('a pinch whose second finger is lost off the box leaves no ghost: the next one-finger drag pans', () => {
+  const r = rig();
+  press(r.box, 1, 150, 100, { pointerType: 'touch' });
+  press(r.box, 2, 250, 100, { pointerType: 'touch' });
+  move(r.box, 2, 350, 100);
+  release(r.box, 1, 150, 100, { pointerType: 'touch' });
+  r.box.dispatch('lostpointercapture', { pointerId: 2, pointerType: 'touch' });   // its pointerup never reached the box
+  const zoomed = { ...r.view };
+  assert.ok(zoomed.w < BASE.w);
+  press(r.box, 3, 200, 100, { pointerType: 'touch' });
+  move(r.box, 3, 150, 100);
+  assert.equal(r.view.w, zoomed.w, 'panned, not pinched');
+  assert.equal(r.view.x, zoomed.x + 50 * (zoomed.w / 400));
 });

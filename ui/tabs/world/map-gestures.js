@@ -1,4 +1,4 @@
-// Attaches the map's gestures to its box: wheel and trackpad zoom about the pointer, a two-finger pinch, drag to pan when zoomed in, and double click or double tap to zoom in one step.
+// Attaches the map's gestures to its box: wheel and trackpad zoom about the pointer, a two-finger pinch, drag to pan (a finger only when zoomed in), and double click or double tap to zoom in one step.
 import { clampPan, dragView, isZoomed } from './map-pan.js';
 import { wheelFactor, zoomView } from './map-zoom.js';
 import { pinchReading, pinchView } from './map-pinch.js';
@@ -51,6 +51,7 @@ export function attachMapGestures(box, api) {
       const [a, b] = [...pointers.values()];
       drag = null;
       pinch = { vb: api.view(), ...pinchReading(a, b, rect()) };
+      for (const id of pointers.keys()) box.setPointerCapture?.(id);   // both fingers end on the box, so a redraw cannot orphan one
       return;
     }
     if (pointers.size !== 1 || e.target?.closest?.(NO_GESTURE)) { drag = null; return; }
@@ -69,7 +70,7 @@ export function attachMapGestures(box, api) {
     }
     if (!drag || drag.id !== e.pointerId) return;
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_PX) drag.moved = true;
-    if (!isZoomed(drag.start, api.base())) return;   // the opening zoom has no pan: a one-finger swipe scrolls the page
+    if (drag.touch && !isZoomed(drag.start, api.base())) return;   // a finger at the opening zoom scrolls the page; a mouse has no page scroll to protect
     api.apply(dragView(drag.start, e.clientX - drag.x, e.clientY - drag.y, rect().width, api.bounds()), false);
     sync();
   });
@@ -101,6 +102,7 @@ export function attachMapGestures(box, api) {
   };
   box.addEventListener('pointerup', release);
   box.addEventListener('pointercancel', release);
+  box.addEventListener('lostpointercapture', e => { if (pointers.has(e.pointerId)) release(e); });   // a finger lost off the box must not stay as a ghost
   box.addEventListener('dblclick', e => {
     if (e.target?.closest?.(NO_GESTURE) || lastType === 'touch') return;
     const { fx, fy } = anchorOf(e);
