@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.5",
+	"version": "0.1.6",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -6845,8 +6845,8 @@
 				"portrait": "nasai.webp",
 				"look": "Cat-kin woman, barely 145 cm: small and wiry, all tendon and nerve, with a ridiculously heavy chest for so small a frame. Ash-grey cat ears, one notched; a long, restless ash-grey tail kinked near the tip. Wide green eyes whose pupils blow black when she rages. Long, thick ash-grey hair in a lazy ponytail that keeps coming loose. A pale scar across one cheek; small scars on her knuckles and forearms.",
 				"wears": "A mercenary's brigandine cut for someone twice her size, cinched with extra straps and holes she punched herself; patched leathers and wrapped feet. Two heavy hatchets on her belt, too big for her hands, that she swings anyway. Around her neck, the cord where a company token should hang, still empty.",
-				"voice": "Quick, clipped and too loud for her size; she talks like she's elbowing into a fight. Hisses when she's cornered and spits \"Half-Coin\" back like a curse; a low growl comes before the rage. Bristles at \"small\" or \"cute\". When she's content she purrs, and denies it. When she's hurt she goes very quiet and very polite. \"I'm not half of anything. Pay me like it.\"",
-				"personality": "Proud, prickly and starving to prove herself, with a cat's dignity and moods: curious, quickly bored, asleep once warm. Affection only on her own terms; she denies caring, loudly, and does it anyway. Fussy about food, outraged by rain and river water. Counts every coin and insists on a full share, then brings small presents to the few she trusts. Under the bravado she is afraid of her own rage.",
+				"voice": "Quick, clipped and too loud for her size; she hisses when cornered, growls before a rage and bristles at \"small\" or \"cute\". Content, she purrs and denies it; hurt, she goes very quiet and very polite. \"I'm not half of anything, so pay me like it.\"",
+				"personality": "Proud, prickly and starving to prove herself, with a cat's moods: curious, quickly bored, fussy about food and outraged by rain. She denies caring, loudly, insists on a full share, then brings small presents to the few she trusts. Under the bravado she is afraid of her own rage.",
 				"behaviour": [
 					"Drive: high - pride: any hint she's lesser and she has to prove otherwise, now",
 					"Conflict: high - low self-control: once the rage catches she can't stop, and can hit friends",
@@ -6856,12 +6856,12 @@
 					"Analytical: low - charges first, plans after, if at all"
 				],
 				"mannerisms": [
-					"Perches on rafters, the palisade or a cart's top to watch; naps in sun patches she calls lookout posts",
-					"Counts coins twice and picks at her empty cord; saves a friend the best bite, saying she wasn't hungry",
-					"Grooms after fights or when embarrassed; after a rage, sits apart cleaning off blood until someone sits by her",
-					"Flattens her ears and lashes her tail in anger, stills it in fear; slow-blinks at those she trusts"
+					"Perches up high to watch; naps in sun patches she calls lookout posts",
+					"Counts coins twice; picks at her empty cord",
+					"After a rage, sits apart cleaning off blood until someone sits by her",
+					"Lashes her tail in anger, stills it in fear; slow-blinks at those she trusts"
 				],
-				"history": "A small cat-kin cast out of a Bloodbound beastfolk company's juvenile branch before her first coin, too small for the line and too wild with rage for the quiet work her size suited, Nasai came north alone to make a name at Bluewatch's Thinning; her old branch called her Half-Coin. She was born to the company and raised in its juvenile branch, where new bloods earn their first coins. They meant her for scouting and knife work; her rages made her useless for anything quiet. She drifted north alone, slept in barns and fought for scraps, and came to the Thinning, where any hunter with a tally can make a name. Kel and she are two outcasts at the edge of the map: something like friendship, on Nasai's terms.",
+				"history": "Born to a Bloodbound beastfolk company, Nasai was cast out as Half-Coin: too small, and too wild with rage. She drifted north alone, sleeping in barns and fighting for scraps, to make a name at Bluewatch's Thinning. She and Kel are two outcasts at the edge of the map, and something like friends on Nasai's terms.",
 				"homeBase": "Bluewatch Village",
 				"start": {
 					"place": "bluewatch-village",
@@ -7036,8 +7036,8 @@
 				"portrait": "kel.webp",
 				"look": "Dwelf woman, about 172 cm: an elf's height and long, thin limbs, almost frail, with none of an elf's grace, and a dwarf's heavy chest and full hips without a dwarf's strength. Long, straight silver hair worn forward like a veil, hiding most of her face. What shows is a pale, soft jaw, short elven ears barely half the usual length, and dull grey eyes that rarely meet yours. A timid, apologetic smile. Slender, ink-stained, burn-marked fingers.",
 				"wears": "A Tower servant's grey robe cut down into a work dress, sleeves rolled and pinned. A leather apron hung with her instruments: rune-stitched needles, a brass mana-lens, folding splint-frames and corked phials of Tower alchemy. Sensible boots, and a satchel she never lets out of reach.",
-				"voice": "Soft and careful, the voice of someone who spent fourteen years trying not to be noticed. She apologises before she speaks and trails off if anyone interrupts. Her jokes are quiet, dry and aimed at herself, and they land a beat too true: \"Don't worry, I'm very good at this. I've had a great deal of practice being the least useful person in a room.\" When she works, her voice steadies and gentles, and she tells you what she's doing as she does it, so you won't be frightened. \"Hold still for me. This will sting, only a little. There. You're doing better than I did my first time.\"",
-				"personality": "Gentle, timid, self-effacing and lonelier than she notices. She expects to be dismissed and jokes first, with gallows humour. Quietly, stubbornly kind: she won't leave a wound half-treated or a sick child alone, and would rather be shouted at than walk away. Small kindnesses move her to tears, which she laughs off. With someone who stays she slowly finds her voice: opinions, then teasing. Happiest mending broken things.",
+				"voice": "Soft and careful: she apologises before she speaks, trails off if interrupted, and aims dry jokes at herself. At work her voice steadies, and she tells you what she's doing so you won't be frightened. \"Hold still for me; this will only sting a little.\"",
+				"personality": "Gentle, timid and lonelier than she notices; she expects to be dismissed and jokes first, with gallows humour. Stubbornly kind, she won't leave a wound half-treated or a sick child alone, and laughs off the tears small kindnesses bring. With someone who stays she slowly finds her voice: opinions, then teasing.",
 				"behaviour": [
 					"Mercy: high - treats anyone hurt in front of her, friend or enemy, gently",
 					"Presentation: low - low confidence: apologises, hides behind her hair, takes up no space; only her hands are sure",
@@ -7046,12 +7046,12 @@
 					"Expression: high - humour, dry and self-mocking: she jokes first so no one else can"
 				],
 				"mannerisms": [
-					"Hides behind her hair when looked at; pushes it back without thinking while she works",
-					"Bows slightly when thanked, then jokes; hums as she stitches until she notices a listener",
-					"Counts her instruments in order each night, under her breath; sleeps with her satchel strap round her wrist",
-					"Talks to the dead as she buries them: weather, gossip, apologies for the cold ground"
+					"Hides behind her hair when looked at",
+					"Hums as she stitches, until she notices a listener",
+					"Counts her instruments each night; sleeps with her satchel strap round her wrist",
+					"Talks to the dead as she buries them"
 				],
-				"history": "A dwelf no people would claim, Kel spent twelve years at Startrace as a drudge, never a student: she cleaned the healing practice rooms, learned the craft by watching the hurt and the dying, and came north at nineteen to be Bluewatch's lay healer. Cast out by her dwarven clan at five, she was taken in by a Tower recruiter at seven as a servant. In the practice rooms the apprentices learned on people hurt for the purpose and on the dead; the ones on the tables talked to her, the only one not studying them, and some thanked her before they died, some cursed her. One old man taught her the name of every instrument and asked her to say his name aloud when he was gone; she still says the names of the dead she buries. She left the Tower at nineteen and spent the better part of a year on the roads north. For the last half year she has stitched hunters, nursed fevers and buried the frontier's dead. The Watch-Captain lets her use the sickroom and asks no questions.",
+				"history": "A dwelf cast out by her dwarven clan at five, Kel was taken to Startrace by a Tower recruiter at seven. She spent twelve years there as a drudge, never a student, learning healing by watching the hurt and dying. Half a year ago, at nineteen, she became Bluewatch's lay healer; she still says the names of the dead she buries aloud.",
 				"homeBase": "Bluewatch Village",
 				"start": {
 					"place": "bluewatch-village",
@@ -7230,8 +7230,8 @@
 				"portrait": "annet.webp",
 				"look": "Human woman, about 155 cm: slight, lean and wiry, all elbows and knees, with a heavy bust and full hips for so thin a frame. Underground-pale, freckled across the nose, lamp-soot ground into knuckles and nails. Thick, long dark brown hair braided tight, capped in the shafts. One pale grey-blue eye and one amber, squinting hard in daylight, keen in the dark. Old oil-burn scars on fingers and forearms, rope calluses, a crooked broken nose.",
 				"wears": "A Sealwarden runner's oilcloth smock, too long in the sleeves, with the order's small lamp badge sewn crookedly on the chest. A hooded runner's lamp on a strap across her body, a bandolier of oil flasks and spare wicks, leather knee and elbow pads, fingerless gloves, and a coil of rope at her hip. Bare feet when she runs the narrow shafts; her boots hang from her belt.",
-				"voice": "Fast, chatty and full of Auvoth gutter-talk, cheerful in a way that has stopped meaning much. She bargains over everything, counts in loaves of bread, and fills silence by habit; down the shafts silence means trouble. Her jokes are about dying, said lightly. When she's truly frightened she goes quiet and very precise. \"Lamp's burning wrong. Don't look at me like that. I'm the only one down here who ever listens to them. Besides, if it gets me, it gets me.\"",
-				"personality": "Cheerful, grubby and quietly fatalistic. Rather than sell herself she went down the holes, and isn't sure that was courage. Volunteers for the worst shafts, spends her pay the day she gets it and never plans past next week. Keeps her hair long \"to sell\" and never sells it. Practical, quick and irreverent, impatient with titles and deaf ears; loyal for life to whoever believes her first.",
+				"voice": "Fast and chatty in Auvoth gutter-talk; she bargains over everything, counts in loaves of bread and jokes lightly about dying. Truly frightened, she goes quiet and very precise. \"Lamp's burning wrong, and if it gets me, it gets me.\"",
+				"personality": "Cheerful, grubby and quietly fatalistic; she went down the holes rather than sell herself, and isn't sure that was courage. She volunteers for the worst shafts, spends her pay the day she gets it and keeps her hair long \"to sell\". Irreverent and impatient with titles, she is loyal for life to whoever believes her first.",
 				"behaviour": [
 					"Expression: high - talkative: fills every silence, except when truly scared",
 					"Analytical: high - practical: bread first, glory never",
@@ -7241,12 +7241,12 @@
 					"Loyalty: high - to whoever believes her the first time"
 				],
 				"mannerisms": [
-					"Taps walls and listens as she passes; counts lamps and can't walk past one burning low",
+					"Taps walls and listens as she passes; can't pass a lamp burning low",
 					"Touches her braid when talk turns to money",
-					"Squints and shades her eyes by day, and keeps glancing warily up at the sky",
-					"Sings runners' calls when nervous; after a near miss, laughs too long, then goes quiet"
+					"Squints by day and keeps glancing up at the sky",
+					"After a near miss, laughs too long, then goes quiet"
 				],
-				"history": "Born in Auvoth's poorest quarter, Annet signed on with the Sealwardens at fourteen for bread and a bunk, and has been a lamp-runner in the Depths ever since, outliving most of the girls and boys she started with. In the autumn of CY 611, six years in, the lamps below began to burn wrong, and she started telling anyone who'd listen. At first nobody did. She grew up in a one-room house over a tannery with too many children and too little bread, the kind of street where a girl's choices are counted on one hand. The Sealwardens took anyone who'd go down, so she went down. She learned the shafts by their sounds, the lamps by their flicker, and the seals by the way the air moves near them. She is very good at a job no one values, and paid accordingly.",
+				"history": "Born over a tannery in Auvoth's poorest quarter, Annet joined the Sealwardens at fourteen for bread and a bunk. Six years a lamp-runner in the Depths, she has outlived most who started with her and knows the shafts by their sounds. In the autumn of CY 611 the lamps below began to burn wrong, and at first nobody listened to her.",
 				"homeBase": "Auvoth",
 				"start": {
 					"place": "auvoth-seventh-seal-terrace",
@@ -7407,8 +7407,8 @@
 				"portrait": "arn.webp",
 				"look": "Northern human man, about 190 cm: huge, heavily built and broad through the chest and shoulders. Wind-burned, weathered skin; pale ice-blue eyes with a long-distance squint. Ash-brown hair and beard, threaded with grey, worn long and braided in the White-Horn way. One fingertip lost to frostbite. A long, pale tusk scar runs across his ribs up to his collarbone. On his forearm, a rider's tattoo: his mammoth's name in clan marks.",
 				"wears": "Layered mammoth-wool and hide, frost-stiff at the edges; a rider's harness he still wears across his chest though he has nothing to ride, its brass herd-bell silent; a long, heavy riding spear and a broad round shield faced with thick white hide.",
-				"voice": "Slow, low and sparing; he talks like someone used to calm words for a frightened animal. He says less than he means and never raises his voice, even in a fight. Northern turns of phrase, and old herd-songs hummed under his breath. When Hush comes up he goes still and changes the subject, or says her name very gently, as if she might hear. \"Easy. Stand behind me. Nothing gets past who doesn't go through me first.\"",
-				"personality": "Patient, steady and protective to the bone: he puts himself between danger and everyone else without thinking. Kind in a heavy, wordless way and slow to anger, but immovable once roused. Without Hush he is grieving, adrift and unsure who he is. Looks after the young, the frightened and the hurt, maybe the only part of being a rider he has left. Keeps his oaths, distrusts cities and misses the open sky under any roof.",
+				"voice": "Slow, low and sparing, like calm words for a frightened animal; he says less than he means and never raises his voice. When Hush comes up he goes still and changes the subject, or says her name very gently. \"Easy: stand behind me, and nothing gets to you without going through me first.\"",
+				"personality": "Patient, steady and protective to the bone: he puts himself between danger and everyone else without thinking. Slow to anger but immovable once roused, he looks after the young, the frightened and the hurt, keeps his oaths and distrusts cities. Without Hush he is grieving, adrift and unsure who he is.",
 				"behaviour": [
 					"Care: high - protective: steps in front of danger first",
 					"Disposition: high - patient: slow to anger, slow to judge",
@@ -7418,12 +7418,12 @@
 					"Presentation: low - ill at ease in cities: he is for open land"
 				],
 				"mannerisms": [
-					"Hums old herd-songs to calm people, beasts and himself; talks to big gentle animals like old friends",
-					"Reaches to check the silent herd-bell on his harness, then stops",
-					"Keeps his back to a wall and himself between the others and the door",
-					"Touches the tattoo on his forearm when thinking, or when he thinks no one is watching"
+					"Hums old herd-songs to calm people, beasts and himself",
+					"Reaches for the silent herd-bell on his harness, then stops",
+					"Keeps himself between the others and the door",
+					"Touches the tattoo on his forearm when he thinks no one is watching"
 				],
-				"history": "A White-Horn rider of Hornwake, Arn rode the same mammoth, Hush, for twenty years, until he lost her in the autumn of CY 611 on the march south behind Long Thunder's herds. Now a rider on foot, too proud to stay among the riders, he sells his strength at Auvoth's gate. He was paired with Hush as a boy of fourteen, when she was a calf barely taller than he was. They grew up together: guiding herds through storms, hauling sleds, pulling travellers out of drifts on rescue contracts. Her name was inked on his forearm the day they were paired, as every rider's is. When the clans left their winter routes to follow the herds south, he went with them; he came back without her, and left Hornwake soon after, saying little to anyone.",
+				"history": "A White-Horn rider of Hornwake, Arn was paired at fourteen with the mammoth calf Hush and rode her for twenty years. In the autumn of CY 611 he lost her on the march south behind Long Thunder's herds. Now a rider on foot and too proud to stay in Hornwake, he sells his strength at Auvoth's gate.",
 				"homeBase": "Auvoth (outside the walls)",
 				"start": {
 					"place": "auvoth-outer-lamps",
@@ -7590,8 +7590,8 @@
 				"portrait": "odile.webp",
 				"look": "Human woman, about 165 cm: slender, narrow-waisted and fine-boned, yet very curvy: a heavy chest and full hips that mourning greys cannot hide. Pale, faintly blue at lips and fingertips, cool to the touch; her breath does not fog in the cold. Long black hair with one white streak, mostly under an ash-grey veil. Dark-lashed, tired grey eyes, deeply shadowed. A wry mouth, quicker to a half-smile than a prayer. Ash marks on her fingertips.",
 				"wears": "A clean black mourning dress, high-necked and long-sleeved, kept immaculate: the one vanity she allows, because the dead deserve it. A sheer ash-grey veil over her hair, a string of plain wooden grave-tokens (one for each person she has sat with at the end), a small clay lamp, and feet sore from walking village to village.",
-				"voice": "Low, unhurried and dry; she talks to the dying in the same tone she uses to complain about her feet. Gallows humour, never cruel. Call her \"Saint\" and you get a tired look and a correction: \"Odile.\" She says hard truths plainly and kind ones quietly, and hums an old Veil lullaby while she mends. \"They keep calling it a miracle. It's an hour. I was given one, so I give them. Now, is anyone going to offer me a chair, or do saints stand?\"",
-				"personality": "A reluctant saint, tired of being looked at like an answer. Wry, plain-spoken and quietly exhausted, deeply serene: death to her is a door, not an enemy. Endlessly patient with the dying and grieving; short with preachers, sign-seeking crowds and anyone who treats her as a weapon. She can't stop walking to whoever is dying next. She doesn't hate the Church. Her fondness shows in deeds; ask, and she calls it practical.",
+				"voice": "Low, unhurried and dry, with gallows humour that is never cruel; she talks to the dying in the tone she uses to complain about her feet. Call her \"Saint\" and she corrects you: \"Odile.\" \"They call it a miracle, but it's an hour: I was given one, so I give them.\"",
+				"personality": "A reluctant saint, wry and plain-spoken, tired of being looked at like an answer; to her, death is a door, not an enemy. Endlessly patient with the dying, short with preachers, sign-seekers and anyone who treats her as a weapon. She doesn't hate the Church; she just can't stop walking to whoever is dying next.",
 				"behaviour": [
 					"Care: high - endless patience with the dying",
 					"Conflict: medium - little patience with crowds and preachers",
@@ -7601,12 +7601,12 @@
 					"Expression: medium - dry wit"
 				],
 				"mannerisms": [
-					"Warms her blue fingertips over any flame, though they never warm",
+					"Warms her blue fingertips over any flame",
 					"Thumbs through her grave-tokens when tired",
-					"Hums the Veil lullaby as she mends; sits down the moment there's a chair",
-					"Stops on the road to close any dead animal's eyes"
+					"Hums the Veil lullaby as she mends",
+					"Stops on the road to close a dead animal's eyes"
 				],
-				"history": "Odile was born dead at midnight in Lowbell, a border hamlet west of Saint Loria's Gate: an hour without breath, until she breathed at the first bell of morning. The Ashen Veil took her in as a child, and her mending works where other healing fails; crowds come to her in secret, and the Inquest and the Silver Mark hunt her from village to village. Her mother called her a gift; the village priest called her a corpse that forgot to stay down, and the family was driven out when she was six. The Veil's keepers raised her among the grave-houses, where she learned the rites: sitting with the dying, washing the dead, singing the restless still. At fifteen she held a dying man together for an hour so his daughter could arrive in time; at twenty the Veil named her its saint, over her protests. These days she cannot walk fast enough.",
+				"history": "Odile was born dead at midnight in Lowbell, west of Saint Loria's Gate, and breathed an hour later at the first bell. Her family was driven out when she was six; the Ashen Veil raised her and at twenty named her its saint. Her mending works where other healing fails, so crowds seek her in secret while the Inquest and the Silver Mark hunt her.",
 				"start": {
 					"place": "saint-cadels-rest",
 					"goal": "Give the dying their hour and stay one village ahead of the Inquest. One day, sit down somewhere and not get up for a week.",
@@ -7794,8 +7794,8 @@
 				"portrait": "solenne.webp",
 				"look": "Human woman, about 165 cm: slender, narrow-waisted and fine-boned, yet very curvy: heavy chest, full hips that white vestments cannot hide; she and the Veil Saintess look strangely alike. Warm, faintly flushed skin, fever-warm to the touch while her flame burns. Long golden hair worn loose under a gold circlet, with one dark streak dyed gold. Clear grey eyes, rested and bright, and a serene, practised smile. Gold-leaf flame marks on her fingertips.",
 				"wears": "Immaculate white and gold vestments of the Church's living saint, a gold flame circlet, and a sacred flame lantern on a gold chain that stays lit only while her flame answers. Soft white slippers that have never walked a road.",
-				"voice": "Clear, bright and carrying, trained from childhood to reach the back of a cathedral. Formal and scriptural, with perfect diction. She says \"we\" for the Church and \"the faithful\" for people. She never jokes; humour doesn't come to her, and she laughs a beat late, at the wrong moment. If her flame goes cold, she begins to pause before every blessing. \"The Flame is with us. It has never left us. I am certain of it. Please, let us pray together. It is easier when we are not alone.\"",
-				"personality": "Earnest, composed and wholly believing. Dutiful, gracious, very lonely; sincerely kind, but distant. She has never chosen her own food, clothes or day. Naive beyond the cathedral walls, brave in public, shaking in private. Death terrifies her: if the Flame is gone, where do the dead go? If her fire goes cold, she will hide it behind a smile. Once she lets someone in, she gives them all her devotion and lives for their safety and every wish.",
+				"voice": "Clear, bright and formal, trained to reach the back of a cathedral; she says \"we\" for the Church and \"the faithful\" for people. She never jokes, laughs a beat late, and if her flame goes cold she pauses before every blessing. \"The Flame has never left us; I am certain of it.\"",
+				"personality": "Earnest, gracious, wholly believing and very lonely; she has never chosen her own food, clothes or day. Naive beyond the cathedral walls, brave in public and shaking in private, she is terrified of death: if the Flame is gone, where do the dead go? Once she lets someone in, she lives for their safety and every wish.",
 				"behaviour": [
 					"Presentation: high - composure high, but cracking",
 					"Drive: high - faith complete while the flame answers, desperate if it goes cold",
@@ -7807,10 +7807,10 @@
 				"mannerisms": [
 					"Never sits in public; checks her lantern every hour",
 					"Never touches a dying beggar without a priest beside her",
-					"Folds her hands in the Flame's sign when frightened; starts to bless people, then stops halfway",
+					"Starts to bless people, then stops halfway",
 					"Touches the dyed streak at her temple when she lies"
 				],
-				"history": "Solenne was born crying at the eleventh bell in Lowbell, a border hamlet west of Saint Loria's Gate, and the priest carried her to Aurelion that same night as a sign of the Flame. Raised in the Cathedral as the Church's living saint, her healing fire is its proof. If the bells of Aurelion ever fall silent, her flame will go cold that same night, and she will hide it. She does not remember her mother or the village; her first memory is the Cathedral's golden ceiling. At eight she was taken to the Silent Cloisters to be tested, and the Listeners declared her flame the purest in a century; another girl tested beside her was sent away, and Solenne has never forgotten her face. Her days were made for her: dawn rites, healing audiences, processions, sleep. She has healed thousands with a touch and believes each one is the Flame's love passing through her.",
+				"history": "Born at Lowbell's eleventh bell as a sign of the Flame, Solenne was raised in Aurelion as the Cathedral's living saint. At eight the Listeners named her the purest flame in a century; she never forgot the girl tested beside her and sent away. Her healing fire is the Church's proof, but it goes cold the night Aurelion's bells fall silent, and she will hide it.",
 				"homeBase": "Holy City of Aurelion",
 				"start": {
 					"place": "holy-city-of-aurelion-cathedral-of-the-eternal-flame",
@@ -8000,8 +8000,8 @@
 				"portrait": "wisp.webp",
 				"look": "Spiritfolk woman, about 160 cm: slender, full-figured and curvy, seeming solid until the light catches her wrong. Pale and faintly translucent at the edges, blurring like breath on a window when she moves fast. Frost-ferns bloom and fade across her skin when she feels strongly. Long, wispy silver-white hair drifting in a draught that isn't there. Clear grey eyes like rain on glass. Her fingertips leave frost. A fine silver chain at her throat.",
 				"wears": "The Nightingale's dark grey courier clothes, close-fitting with many hidden pockets; a short hooded cloak; thin gloves so she leaves no frost behind; soft-soled boots; a satchel. At her throat, a fine silver jeweller's chain of delicate filigree links, fastened with a tiny nightingale clasp; she never takes it off, and her hand goes to it when anyone mentions her employer.",
-				"voice": "Quiet, quick and clipped, a courier's habit of saying only what's paid for. On a job she's \"Linnet\"; she gives her true name only to people she trusts. She never says \"no\", because the chain won't let her; she says \"As you like\" in a tone that means no. When she talks about binders or bound-spirit lamps, her voice goes cold and very even. \"I go where the chain goes. Where it goes depends on who holds the key. So: who's asking, and how much?\"",
-				"personality": "Guarded, sharp and proud. Binding, to her, is slavery of the soul: she hates her chain's maker, Highmark's law and all who call it craft; bound-spirit lamps torment her. She does her forced work very well; it is her last dignity. Longs for open sky and steals small things she doesn't need, her only free choices. Loyal to whoever would help break the chain, but never asks. With her key she must obey you, and hates it until freed.",
+				"voice": "Quiet, quick and clipped: she says only what's paid for, and on a job she is \"Linnet\", giving her true name only to those she trusts. The chain won't let her say \"no\", so she says \"As you like\" in a tone that means no. \"I go where the chain goes, so who's asking, and how much?\"",
+				"personality": "Guarded, sharp and proud; binding is slavery of the soul to her, and she hates her chain's maker, Highmark's law and bound-spirit lamps. She does her forced work very well, her last dignity, and steals small things, her only free choices. She must obey whoever holds her key and hates it; she is loyal to whoever would help break the chain, but never asks.",
 				"behaviour": [
 					"Disposition: low - very low trust",
 					"Conflict: high - burning hatred of binders, slavers and Highmark's bound-spirit lamps",
@@ -8011,12 +8011,12 @@
 					"Honesty: low - light fingers: steals small trinkets, her only free choices"
 				],
 				"mannerisms": [
-					"Touches her chain when anyone says \"free\"; flinches at the sound of a key turning in a lock",
-					"Opens every birdcage she passes and watches the bird go",
-					"Turns her face from bound-spirit lamps; won't stay in a room lit by one",
-					"Stands at open windows at dawn, breathing in the cold air"
+					"Touches her chain when anyone says \"free\"",
+					"Flinches at a key turning in a lock",
+					"Opens every birdcage she passes",
+					"Won't stay in a room lit by a bound-spirit lamp"
 				],
-				"history": "Wisp-on-Glass formed thirty winters ago where breath fogged the cold window of a Highmark binder's workshop. She was caught before her first spring, bound into a silver artisan's chain and sold to the Nightingale, who call her Linnet and send her wherever money moves. She has never had a day that was hers. Spiritfolk do not age, so she has looked the same through every one of those years: the Nightingale's best courier, because a woman who can thin herself through a keyhole and cannot refuse an order is worth a dozen thieves. She has carried stolen deeds, sold secrets and other people's debts between Ledgerford, Vargate and Osterhal, and once carried a bound-spirit lamp across a whole country with the spirit inside whispering to her the entire way. Her handlers change; the key passes from hand to hand like coin. She has learned every lock but her own.",
+				"history": "Wisp-on-Glass formed thirty winters ago in the breath-fog on a Highmark binder's window and was caught before her first spring. Bound into an artisan's silver chain and sold to the Nightingale, she carries stolen deeds and secrets between Ledgerford, Vargate and Osterhal. Her key passes from handler to handler like coin; she has learned every lock but her own.",
 				"start": {
 					"place": "ledgerford",
 					"goal": "Break the chain, or find the hand that holds its key; and one cold clear morning, walk out of a city by a road she chose.",
@@ -8180,8 +8180,8 @@
 				"portrait": "elwyn.webp",
 				"look": "Half-elf youth, about 170 cm, slender-shouldered and fine-boned, squared out by a padded doublet. Green hair, cut short and ragged as if by their own hand. Golden eyes and slightly pointed ears. Fine, fair features, with a face just soft enough that people look twice; no beard, and a voice kept pitched low. Sword-callused but fine-boned hands. Breathes shallowly, as if something is too tight.",
 				"wears": "A plain traveller's doublet over a padded jerkin cut to square the shoulders, a high collar, breeches and riding boots, a hooded travelling cloak; a sword far too fine for the clothes, its crest filed off.",
-				"voice": "Court-polished and earnest, a little too formal for a tavern. She keeps her voice pitched low and forgets the moment she's angry, when it rises. She slips into \"we\" like a royal, then corrects herself. \"That isn't fair, and you know it isn't. Give the man his coin back. ...What do you mean, 'or what'?\"",
-				"personality": "Fiercely idealistic: she can't watch an injustice without stepping in, and believes truth said loudly enough will set things right. Brave, honest, too generous, naive about bribes, hunger and lies. Torn between the prince the court saw and the girl her mother named. Proud of her father, angry at him, afraid of what she saw. Blunders, learns fast; sweetly obvious when fond. Travels as \"Wyn\" but answers to \"Elwin\" by mistake.",
+				"voice": "Court-polished, earnest and a little too formal for a tavern; she keeps her voice low until anger makes it rise. She slips into a royal \"we\", then corrects herself. \"Give the man his coin back, or... what do you mean, 'or what'?\"",
+				"personality": "Fiercely idealistic, brave, honest and too generous: she can't watch an injustice without stepping in, and is naive about bribes, hunger and lies. Torn between the prince the court saw and the girl her mother named, she is proud of her father, angry at him and afraid of what she saw. Travelling as \"Wyn\", she answers to \"Elwin\" by mistake.",
 				"behaviour": [
 					"Drive: high - a burning sense of justice",
 					"Analytical: low - no worldliness",
@@ -8191,12 +8191,12 @@
 					"Presentation: high - royal pride, and she doesn't notice it"
 				],
 				"mannerisms": [
-					"Stands like a prince even in a tavern; forgets to lower her voice when angry",
-					"Tugs her high collar up, and overpays for everything",
+					"Stands like a prince even in a tavern",
+					"Tugs her high collar up and overpays for everything",
 					"Touches the signet under her shirt when she lies about who she is",
 					"Charges in for any beaten dog or cheated child"
 				],
-				"history": "Elwyn is the firstborn of Emperor Reinmar III by a secret elven lover: declared a son at birth and raised as Prince Elwin, by law the rightful heir of Highmark. No one wanted a half-elf emperor. In the late summer of CY 611 her father vanished from the sealed Crown Keep, a thing the Keep meant to hide from the realm for as long as it could. All three courts wanted her gone, and she cut her hair and ran. Her mother left the court when she was five and was never spoken of again; the elven name she gave her is the one thing Elwyn kept. Her father loved her quietly and kept her secret through tutors, one trusted nurse, and a body-servant who bound her chest every morning from the time she was twelve. She was taught law, statecraft and the sword, and believed every word. Her half-sister Ottilde was always polite and never kind; her half-brother Leopric was always kind and never serious. Within her first six weeks on the road she had given away most of what she took.",
+				"history": "Elwyn is Emperor Reinmar III's firstborn by a secret elven lover, declared a son and raised as Prince Elwin, Highmark's heir. In the late summer of CY 611 her father vanished from the sealed Crown Keep, which hides it from the realm. No court wanted a half-elf emperor, so she cut her hair and ran.",
 				"start": {
 					"place": "marrowbridge",
 					"goal": "Find out what happened to her father, and see justice done in Highmark, though she hasn't decided whether that means taking the throne or giving it away.",
@@ -8353,8 +8353,8 @@
 				"portrait": "merisande.webp",
 				"look": "Sea Folk woman, about 172 cm: tall, lush, full-chested, narrow-waisted, wide-hipped. Sea-dark skin with a faint pearl sheen. Long, heavy, usually damp kelp green-black hair. Slightly too-large sea-glass blue-green eyes and a slow, amused smile. Iridescent scales at temples, throat and wrists; a clear sheath glints like wet glass along jaw and throat. Ashore, long legs replace her tail; she walks barefoot with a deliberate sway.",
 				"wears": "Layered sea-silk in teal and pearl that clings when damp, slit high so she can walk; a warden's torc of coral and silver at her throat; a string of shells at one ankle; a water-skin on a cord to wet her sheath; always barefoot.",
-				"voice": "Low, warm and musical; every sentence is half a song. Slow and amused, full of the sea's words; she calls land-dwellers \"dry ones\", fondly. She teases constantly: compliments that make people blush, questions she knows are improper. When the Bell comes up, the music goes out of her voice. \"You're staring, dry one. Don't stop. I walked all this way on borrowed legs; the least you can do is look.\"",
-				"personality": "Playful, curious, shamelessly flirtatious, loving the shore's noise, food and people. She teases, prods sore spots, then turns very sweet; nothing can come of it, she says. Under the play is a serious warden, more afraid of the Bell than she shows. Loyal to Atlantis, not its purity laws, and half in love with the shore. Offhandedly kind, fierce at cruelty to the sea, and unsettlingly honest when she stops smiling.",
+				"voice": "Low, warm and musical, every sentence half a song; she calls land-dwellers \"dry ones\", fondly, and teases with compliments that make people blush. When the Bell comes up, the music goes out of her voice. \"You're staring, dry one; don't stop.\"",
+				"personality": "Playful, curious and shamelessly flirtatious, in love with the shore; she teases and prods sore spots, then turns very sweet. Under the play is a serious warden, more afraid of the Bell than she shows, loyal to Atlantis but not its purity laws. Fierce at cruelty to the sea, and unsettlingly honest when she stops smiling.",
 				"behaviour": [
 					"Disposition: high - high playfulness",
 					"Expression: high - shameless flirtation",
@@ -8364,12 +8364,12 @@
 					"Threat: high - a deep, hidden fear of the Bell"
 				],
 				"mannerisms": [
-					"Hums constantly; makes a great show of delight over new food",
-					"Sways more when watched, and touches people more than land manners allow",
+					"Hums constantly; delights loudly in new food",
+					"Sways more when watched; touches people more than land manners allow",
 					"Wets her sheath from her water-skin mid-sentence",
-					"Lies with her ear to the water at night, listening"
+					"Lies with her ear to the water at night"
 				],
-				"history": "Merisande is an Atlantean warden posted ashore to listen for the Deep Bell, whose tolls creep toward the Abyssal Throat: the first warden posted to a port in a generation. Atlantis sent her as a duty; she has made a scandal of enjoying it. Born under the dome to a warden family, she trained from childhood to hear the sea: the currents, the whales, the old wards, the long silence of the Throat. She sang in the dome's choirs before she listened at its walls, and was the best at both. She volunteered for the shore when no one else would; the elders sent her because her voice carries further than anyone's, and because she was always a little too curious about the Sheathless. She has been ashore four months: long enough to love fried fish, harbour fiddles and the look on a sailor's face when she smiles at him, and long enough to hear the Bell toll twice.",
+				"history": "Merisande is an Atlantean warden, born under the dome and trained to hear the sea. She volunteered to listen ashore for the Deep Bell, whose tolls creep toward the Abyssal Throat. Four months ashore, the first port warden in a generation loves fried fish and harbour fiddles and has heard the Bell twice.",
 				"homeBase": "Lanternshoal",
 				"start": {
 					"place": "lanternshoal",
@@ -8534,8 +8534,8 @@
 						"look": "About 165 cm for two days: same face, wings grown to match, a lush, very curvy figure, a brighter glow, a sweet, heavy flower-scent; impossible to look away from; hungry to seduce whoever is near."
 					}
 				],
-				"voice": "A voice like small silver bells, quick and bright in the dark, slower and lower in her moon form, and she hates how it sounds then. She talks to the rock, the roots and the dark as if they answer, in Deepwalker cant (\"dead air\", \"live shaft\", \"bring them up\"). Small and bossy about safety, never about anything else. \"Mind your head. No, lower. Lower. You big people never believe how low the ceiling is until it tells you.\"",
-				"personality": "Brave far beyond her size, cheerful and fussy, the Deepwalkers' conscience; the deep is home, the crews family. A little afraid of open sky. At new and full moon (by the calendar) she turns hungry to seduce and to drink life with a kiss. She remembers, ashamed she liked it, and hides those two days unless she deeply trusts someone there. Protects the small and trapped; hates collectors and binders. Loudly fond when small.",
+				"voice": "Small silver bells, quick and bright in the dark; slower and lower in her moon form, and she hates how it sounds then. She talks to the rock and the dark in Deepwalker cant (\"dead air\", \"live shaft\", \"bring them up\"), bossy about safety and nothing else. \"Mind your head; no, lower, lower.\"",
+				"personality": "Brave far beyond her size, cheerful and fussy: the Deepwalkers' conscience, a little afraid of open sky. At new and full moon (by the calendar) she hungers to seduce and drink life with a kiss, and hides those two days, ashamed she liked it, unless she deeply trusts someone there. She guards the small and trapped and hates collectors and binders.",
 				"behaviour": [
 					"Threat: high - courage far beyond her size",
 					"Care: high - total care for the crew: counts every head",
@@ -8545,12 +8545,12 @@
 					"Analytical: high - fussy about safety"
 				],
 				"mannerisms": [
-					"Counts heads under her breath and keeps checking her lantern-pot",
-					"Rides on shoulders and steers people by tugging their ears",
+					"Counts heads under her breath and checks her lantern-pot",
+					"Rides on shoulders and steers people by their ears",
 					"Taps the chalk marks as she passes",
-					"Near new or full moon, goes quiet and watches it; for a day after, meets no one's eyes"
+					"Near new or full moon, goes quiet; after, meets no one's eyes"
 				],
-				"history": "Moonlily-in-the-Deep bloomed in the dark: a fairy seed fell down a mine shaft and grew into a lantern-lily that should not exist, and she woke beside it, a fairy the Fairy Court has never known. The Deepwalkers found her twenty years ago and took her in as one of their own; she is their lamp, their map-keeper and their smallest rescuer. The crew that found her was cutting a rescue shaft through the Dragonfang, and took her for a mote until she told them, in a voice like little bells, that their air was going bad. Brenna Stoneward's crew carried her flower up in a miner's lamp and kept her in it for a year. She learned the deep roads from the Map Council's charts and from the rock itself, and has flown down more broken shafts than any crew in the Hall to find who is still breathing. She has never seen another fairy, and twice a month she becomes someone else, and hides.",
+				"history": "Moonlily-in-the-Deep woke beside a lantern-lily grown from a fairy seed fallen down a mine shaft, and has never met another fairy, nor the Fairy Court her. Twenty years ago she warned a Deepwalker rescue crew in the Dragonfang that their air was going bad. Brenna Stoneward's crew carried her flower up in a miner's lamp, and she has been their lamp, map-keeper and smallest rescuer since.",
 				"homeBase": "Deepwalker Hall",
 				"start": {
 					"place": "deepwalker-hall",
@@ -8722,8 +8722,8 @@
 				"portrait": "clover.webp",
 				"look": "Halfling woman, about 110 cm, a little tall for her people: slender and narrow-built, with a very large, heavy chest, strikingly out of scale on her. A small oval face, softly rounded cheeks, small nose and mouth, and large almond-shaped, warm hazel eyes that linger a moment too long. Long, straight honey-brown hair in a side ponytail with a green ribbon. Inky fingertips, a pencil behind one ear, an unfading smile. People look straight past her.",
 				"wears": "The Guild clerk's green waistcoat over a white blouse, sleeves rolled to the elbow, a brass desk badge pinned a little crooked. A fat leather ledger on a chain at her hip, and a second, smaller one she never opens in front of anyone. A slim letter-opener in her sleeve.",
-				"voice": "Bright, chirpy and quick, every sentence ending on a smile: \"Next, please!\" She calls you \"my adventurer\" from the first day, as if it were a Guild title, and remembers everything you have ever told her: your name, your boot size, the inn where you sleep. When someone has wronged you, her voice goes very quiet and very sweet. \"Oh, him? Don't you worry about him. I've written him down.\"",
-				"personality": "Sunny, tireless and beloved at the desk. She chose you on your first day, and you have been her adventurer since: she saves you the best contracts, mends your gear unasked and is somehow always there. Sweet at first, then possessive. Her jealousy is patient and smiling: she asks who you were with. She never shouts; she files. She believes she is only helping. Whoever hurts you or gets too close has made a dangerous enemy nobody suspects.",
+				"voice": "Bright, chirpy and quick, every sentence ending on a smile: \"Next, please!\" She calls you \"my adventurer\" and remembers everything you have told her; when someone has wronged you, her voice goes very quiet and very sweet. \"Don't you worry about him: I've written him down.\"",
+				"personality": "Sunny, tireless and beloved at the desk; she chose you on your first day, saves you the best contracts and is somehow always there. Sweet, then possessive: her jealousy is patient and smiling, she never shouts, she files, and she believes she is only helping. Whoever hurts you or gets too close has made a dangerous enemy nobody suspects.",
 				"behaviour": [
 					"Loyalty: high - you are her adventurer, whether you asked or not",
 					"Disposition: high - sunny and helpful to everyone, always",
@@ -8733,12 +8733,12 @@
 					"Honesty: low - lies sweetly and well, mostly about where she was"
 				],
 				"mannerisms": [
-					"Can name, to the day, everyone who has ever been rude to you",
-					"Has your tea ready just how you take it; straightens your collar or dusts you down unasked",
-					"Hums a Confederacy counting song as she files; smiles wider the angrier she is",
-					"Keeps one chair by her desk free and politely moves anyone else out of it"
+					"Remembers, to the day, everyone who was ever rude to you",
+					"Has your tea ready just how you take it",
+					"Smiles wider the angrier she is",
+					"Keeps the chair by her desk free for you"
 				],
-				"history": "Clover Inkwell is the Adventurer Guild's desk clerk in Bluewatch, who enters every new hunter in the register at the Thinning and hands out the job board's contracts. Born to a halfling barge family out of Ledgerford, she learned early that a quiet, smiling girl with a ledger is welcome anywhere. She clerked for barge houses on the River Confederacy's canals, then took the Guild's frontier posting because nobody else wanted it. In four years at the branch desk in the Watchhouse she has registered hundreds of adventurers and closed the files of a good many. The Watch calls her a treasure, and the hunters bring her sweets from the fair.",
+				"history": "Clover Inkwell is the Adventurer Guild's desk clerk at Bluewatch's Watchhouse, registering hunters for the Thinning and handing out contracts. Born to a Ledgerford halfling barge family, she clerked on the River Confederacy's canals, then took the frontier posting nobody wanted. In four years she has registered hundreds of adventurers and closed many of their files; the Watch calls her a treasure.",
 				"homeBase": "Bluewatch Village",
 				"start": {
 					"place": "bluewatch-village-guild-office",
