@@ -1,4 +1,4 @@
-// Settings › Look: the hints of Panel style and Glass strength, read from the live page's real rows, do not mention the dropped Solid skin.
+// Settings › Look: the live page has no Panel style or Glass strength row, and the font hint does not mention the dropped Solid skin.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
@@ -43,18 +43,13 @@ async function hints(t) {
   doc.querySelector('.gnav [data-category="look"]').click();
   await tick();
   const hint = key => doc.querySelector(`.srow[data-key="host.${key}"] small`)?.textContent ?? '';
-  return { panelStyle: hint('panelStyle'), glassStrength: hint('glassStrength') };
+  return { panelStyle: hint('panelStyle'), glassStrength: hint('glassStrength'), font: hint('font') };
 }
 
-test('Panel style hint describes only Glass and Follow SillyTavern', async t => {
-  const { panelStyle } = await hints(t);
-  assert.match(panelStyle, /Glass: see-through panels/);
-  assert.match(panelStyle, /Follow SillyTavern: its own colours and blur only/);
-  assert.doesNotMatch(panelStyle, /solid|reduce transparency/i);
-});
-
-test('Glass strength hint says Follow SillyTavern ignores it, not Solid', async t => {
-  const { glassStrength } = await hints(t);
-  assert.match(glassStrength, /Follow SillyTavern ignores it/);
-  assert.doesNotMatch(glassStrength, /solid/i);
+test('Look has no Panel style or Glass strength row; the font row keeps its hint', async t => {
+  const { panelStyle, glassStrength, font } = await hints(t);
+  assert.equal(panelStyle, '');
+  assert.equal(glassStrength, '');
+  assert.match(font, /Nunito comes with Story Block/);
+  assert.doesNotMatch(font, /solid/i);
 });

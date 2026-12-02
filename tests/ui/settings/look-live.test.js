@@ -38,7 +38,7 @@ async function live(t, vars = ST) {
 
 // Opens Settings › Look and returns its row for `name` (`host.<name>`).
 async function lookRow(doc, suite, name) {
-  if (!doc.querySelector('.srow[data-key="host.panelStyle"]')) {
+  if (!doc.querySelector('.srow[data-key="host.font"]')) {
     suite.settings();
     await tick();
     doc.querySelector('.gnav [data-category="look"]').click();
@@ -57,33 +57,12 @@ test('the defaults draw the mock\'s Glass (dark here: SillyTavern\'s theme is da
   assert.equal(suite.root.hasAttribute('data-text'), false);
 });
 
-test('Panel style: Follow SillyTavern takes its colours at once and after a reload; Glass gives them back', async t => {
+test('values stored for the removed Panel style and Glass strength change nothing, at once or after a reload', async t => {
   const { host, mount } = await live(t);
-  const { doc, suite } = mount();
-  await press(await lookRow(doc, suite, 'panelStyle'), 'Follow SillyTavern');
-  assert.equal(host.sdk.settings().panelStyle, 'sillytavern', 'stored');
-  assert.equal(panel(suite), 'rgba(23,23,23,1)', 'shown at once');
-  assert.equal(suite.root.style.getPropertyValue('--su-text'), '#dcdcd2');
-  assert.equal(suite.root.getAttribute('data-panelstyle'), 'sillytavern', 'the Setup pages keep the theme’s colours (game-screen.css)');
-  const reloaded = mount().suite;
-  assert.equal(panel(reloaded), 'rgba(23,23,23,1)', 'after a reload');
-  assert.equal(reloaded.root.getAttribute('data-panelstyle'), 'sillytavern');
-  await press(await lookRow(doc, suite, 'panelStyle'), 'Glass');
-  assert.equal(panel(suite), GLASS_DARK['--su-panel']);
-});
-
-test('Glass strength: the panels\' alpha follows the number at once and after a reload', async t => {
-  const { host, mount } = await live(t);
-  const { doc, suite } = mount();
-  const input = (await lookRow(doc, suite, 'glassStrength')).querySelector('input');
-  input.value = '80';
-  input.dispatchEvent(new globalThis.Event('change'));
-  await tick();
-  assert.equal(host.sdk.settings().glassStrength, 80);
-  // Panel background is Off (the device default), so above 50% the panels are also lifted off the flat colour (glass-flat.test.js).
-  assert.equal(panel(suite), 'rgba(42,44,62,.92)');
-  assert.equal(suite.root.style.getPropertyValue('--su-panel2'), 'rgba(46,49,68,.96)');
-  assert.equal(panel(mount().suite), 'rgba(42,44,62,.92)', 'after a reload');
+  for (const [key, value] of [['panelStyle', 'sillytavern'], ['glassStrength', 90]]) host.settings.set(null, key, value);
+  const { suite } = mount();
+  for (const name of ['--su-panel', '--su-panel2', '--su-text', '--su-blur']) assert.equal(suite.root.style.getPropertyValue(name), GLASS_DARK[name], name);
+  assert.equal(suite.root.hasAttribute('data-panelstyle'), false);
 });
 
 test('Font: the theme\'s font, then Nunito again, at once; after a reload', async t => {
@@ -118,30 +97,29 @@ test('Send pending note: the switch stores settings().sendPending (nothing reads
   assert.equal(host.sdk.settings().sendPending, false);
 });
 
-test('a SillyTavern theme change re-reads the look: the panel stays dark in a light theme, the reader\'s strength kept', async t => {
+test('a SillyTavern theme change re-reads the look: the panel stays dark in a light theme', async t => {
   const vars = { ...ST };
   const { host, mount } = await live(t, vars);
-  host.settings.set(null, 'glassStrength', 30);
   const { suite, themeChanged } = mount();
-  assert.equal(panel(suite), 'rgba(28,30,44,.52)');
+  assert.equal(panel(suite), 'rgba(28,30,44,.72)');
   Object.assign(vars, { '--SmartThemeBodyColor': '#222222', '--SmartThemeBlurTintColor': 'rgba(245,245,245,1)' });
   themeChanged();
   assert.equal(suite.root.getAttribute('data-scheme'), 'dark');
-  assert.equal(panel(suite), 'rgba(28,30,44,.52)');
+  assert.equal(panel(suite), 'rgba(28,30,44,.72)');
   assert.equal(suite.root.style.getPropertyValue('--su-text'), GLASS_DARK['--su-text']);
 });
 
 test('Reset Look puts the mock\'s Glass back at once', async t => {
   const { host, mount } = await live(t);
-  for (const [key, value] of [['panelStyle', 'sillytavern'], ['textSize', '120'], ['font', 'theme']]) host.settings.set(null, key, value);
+  for (const [key, value] of [['textSize', '120'], ['font', 'theme']]) host.settings.set(null, key, value);
   const { doc, suite } = mount();
   assert.equal(suite.root.getAttribute('data-text'), '120');
-  await lookRow(doc, suite, 'panelStyle');
+  await lookRow(doc, suite, 'font');
   const reset = [...doc.querySelectorAll('button')].find(b => b.textContent === 'Reset Look to defaults');
   assert.ok(reset, 'the page\'s Reset Look to defaults');
   reset.click();
   await tick();
-  assert.equal(host.sdk.settings().panelStyle, 'glass');
+  assert.equal(host.sdk.settings().font, 'nunito');
   assert.equal(panel(suite), GLASS_DARK['--su-panel']);
   assert.equal(suite.root.hasAttribute('data-text'), false);
 });

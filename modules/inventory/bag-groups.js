@@ -1,4 +1,4 @@
-// The Bag query's three groups (B2, bag-engine item 4): Carried (folding containers and the loose items by kind), Equipment (You, then the
+// The Bag query's three groups (B2, bag-engine item 4): Carried (folding containers and the loose items by category path), Equipment (You, then the
 // travelling people with keepsakes) and Left at <place>. Every group's rows carry name, qty and description. Pure over the listItems rows.
 
 import { bagRow } from './bag-row.js';
@@ -10,7 +10,7 @@ import { leftGroups } from './bag-left.js';
 function shaped(tree) {
     return tree.map(node => (node.type === 'container'
         ? { type: 'container', row: bagRow(node.row), groups: shaped(node.groups) }
-        : { type: 'kind', kind: node.kind, ...(node.name ? { name: node.name } : {}), rows: node.rows.map(bagRow) }));
+        : { type: 'path', name: node.name, key: node.key, rows: node.rows.map(bagRow), groups: shaped(node.groups) }));
 }
 
 /**

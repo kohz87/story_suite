@@ -27,11 +27,13 @@ describe('buildSettings', () => {
     assert.equal(byKey['world.daysAll'].value, 120);
   });
 
-  it('the plan-spoiler row keeps its merged tag; the skin has no Solid option', () => {
+  it('the plan-spoiler row keeps its merged tag; the Look has no Panel style or Glass strength', () => {
     const rows = rowsOf(buildSettings());
     const byKey = Object.fromEntries(rows.map(r => [r.key, r]));
     assert.ok(byKey['director.hideBehind'].tags.includes('merged:D12'));
-    assert.deepEqual(byKey['host.panelStyle'].options, ['Glass', 'Follow SillyTavern']);
+    assert.equal(byKey['host.panelStyle'], undefined);
+    assert.equal(byKey['host.glassStrength'], undefined);
+    assert.ok(byKey['host.font']);
   });
 
   it('modules: four modules in each set, all on by default, new chats start on', () => {

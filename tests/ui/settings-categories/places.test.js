@@ -35,7 +35,7 @@ function placesByKey(vm) {
 }
 
 test('every row of the old settings pages has exactly one place', () => {
-  assert.equal(INVENTORY.length, 124, 'the dump holds the rows the design counts, less the removed RPG page');
+  assert.equal(INVENTORY.length, 122, 'the dump holds the rows the design counts, less the removed RPG page');
   const places = placesByKey(real);
   const wrong = INVENTORY.filter(r => !REMOVED.has(r.key) && places.get(r.key)?.length !== 1)
     .map(r => `${r.key} (${r.section}): ${places.get(r.key)?.join('+') ?? 'nowhere'}`);
@@ -74,7 +74,7 @@ test('an unknown Director row has no place, so a new one fails the tests above u
   assert.equal(placeOf({ key: 'director.pulse' }, 'director'), 'pulse');
   assert.equal(placeOf({ key: 'director.faces' }, 'director'), 'cast');
   assert.equal(placeOf({ key: 'director.brandNew' }, 'director'), null);
-  assert.equal(placeOf({ key: 'host.panelStyle' }, 'look'), 'look');
+  assert.equal(placeOf({ key: 'host.font' }, 'look'), 'look');
   assert.equal(placeOf({ key: 'x' }, 'packs'), null);
   assert.equal(placeOf({ key: 'x' }, 'unknown-section'), null);
 });

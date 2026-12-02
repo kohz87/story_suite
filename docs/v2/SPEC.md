@@ -1296,8 +1296,7 @@ A screen's `css` is scoped by prefixing every selector with `[data-ss-screen="<i
 `position: fixed` are dropped; `url()` only `data:`/`https:`; `@font-face` allowed with those URLs; 64 KB
 limit. `theme` sets custom properties on the screen root. Story Block's default theme is Story Suite's look
 (view/theme.js): design tokens (`--ss-glass`, `--ss-text`, `--ss-accent`, `--ss-radius-*`, …) on every Story
-Suite root, light or dark from SillyTavern's own colours, and the reader's Panel style (Glass, Solid, Follow
-SillyTavern only) and Font; the building blocks (`.ss-glass`, `.ss-label`, `.ss-pill`, `.ss-bar`, `.ss-tile`,
+Suite root (always the dark glass) and the reader's Font and Text size; the building blocks (`.ss-glass`, `.ss-label`, `.ss-pill`, `.ss-bar`, `.ss-tile`,
 `.ss-status`) are classes any template may use (docs/dev/ui-and-screens.md "The look").
 
 ### 13.4 Mounts

@@ -1,5 +1,6 @@
 // The Diagnostics page's view-model: what needs you (in plain words), this reply's numbers and the tools to look under the hood.
 
+
 // The tools rows, in the page's order: `key` is the action the page sends (ui/settings/diagnostics-page.js), `label`/`hint` the words.
 export const DIAGNOSTIC_TOOLS = [
   { key: 'sent', label: 'Show what’s sent', hint: 'the full prompt for the next reply' },

@@ -61,7 +61,7 @@ test('Look and Budgets write the host setting (a choice by its label) and read i
   assert.equal(host.sdk.settings().textSize, '120');
   assert.equal((await port.command('settings.set', { key: 'host.sendPending', value: false })).ok, true);
   assert.equal(host.sdk.settings().sendPending, false);
-  assert.equal((await port.command('settings.set', { key: 'host.glassStrength', value: 70 })).ok, true);
+  assert.equal((await port.command('settings.set', { key: 'host.glassStrength', value: 70 })).ok, false, 'Glass strength is no longer a setting');
   assert.equal((await port.command('settings.set', { key: 'host.tailBudget', value: 2500 })).ok, true);
   assert.equal(host.sdk.settings().tailBudget, 2500);
   const refused = await port.command('settings.set', { key: 'host.font', value: 'Comic' });
@@ -78,13 +78,13 @@ test('each Reset puts back exactly that page, and leaves the others as they were
   const set = (key, value) => port.command('settings.set', { key, value });
   const reset = name => port.command('settings.action', { key: 'settings.reset', value: `Reset ${name} to defaults` });
 
-  await set('host.glassStrength', 80); await set('host.tailBudget', 3000); await set('world.era', 'Age of Tests'); await set('director.defaultDc', 17);
+  await set('host.textSize', '120%'); await set('host.tailBudget', 3000); await set('world.era', 'Age of Tests'); await set('director.defaultDc', 17);
   await set('extras.chatterLines', 7); await set('calls.queue', false); await set('calls.keepBlocks', false);
   const wasOn = feature('story-block.chatter').on;
   await port.command('settings.set', { key: 'modules.chat.extras.chatter', value: !wasOn });
 
   assert.equal((await reset('Look')).ok, true);
-  assert.equal(host.sdk.settings().glassStrength, 50);
+  assert.equal(host.sdk.settings().textSize, '100');
   assert.equal(host.sdk.settings().tailBudget, 3000, 'Look leaves the budgets');
   assert.equal((await reset('Budgets')).ok, true);
   assert.equal(host.sdk.settings().tailBudget, 1500);

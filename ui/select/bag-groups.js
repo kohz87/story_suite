@@ -10,7 +10,7 @@ const rowOf = (row, news) => ({
   desc: typeof row.desc === 'string' ? row.desc : '', isNew: news.has(String(row.stack)),
 });
 
-// A Carried node: a container (type 'box': its items as `rows`, the containers inside it as `groups`) or a kind of loose items (type 'kind').
+// A Carried node: a container (type 'box': its items as `rows`, the containers inside it as `groups`), a category of loose items (type 'path': its rows, its deeper levels as `groups`) or a kind (type 'kind').
 function carriedNode(node, news) {
   if (node.type === 'container') {
     const rows = [];
@@ -21,8 +21,13 @@ function carriedNode(node, news) {
     }
     return { type: 'box', key: `c-${node.row.stack}`, title: String(node.row.name), count: rows.length + countNodes(groups), line: rowOf(node.row, news), rows, groups };
   }
+  if (node.type === 'path') {
+    const rows = (isArray(node.rows) ? node.rows : []).map(row => rowOf(row, news));
+    const groups = (isArray(node.groups) ? node.groups : []).map(child => carriedNode(child, news));
+    return { type: 'path', key: `k-${node.key}`, title: String(node.name ?? ''), count: rows.length + countNodes(groups), rows, groups };
+  }
   const rows = (isArray(node.rows) ? node.rows : []).map(row => rowOf(row, news));
-  return { type: 'kind', key: `k-${node.kind}`, title: (typeof node.name === 'string' && node.name) || (KIND_NAME[node.kind] ?? String(node.kind)), count: rows.length, rows };
+  return { type: 'kind', key: `k-${node.kind}`, title: KIND_NAME[node.kind] ?? String(node.kind), count: rows.length, rows };
 }
 
 // How many items the Carried groups hold, all the way down (a container's own line is its title, not counted).

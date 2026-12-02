@@ -24,7 +24,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
     assert.deepEqual(Object.keys(module.commands).sort(), [
         'assist.precheck', 'dm.act', 'dm.attach', 'dm.capture', 'dm.define', 'dm.migrate', 'dm.pin',
         'dm.redefine', 'dm.remove', 'dm.set', 'dm.settle', 'dm.tick', 'dm.vacate', 'events.fire',
-        'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag', 'inventory.consume', 'inventory.drop', 'inventory.edit',
+        'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag', 'inventory.bagEdit', 'inventory.consume', 'inventory.drop', 'inventory.edit',
         'inventory.equip', 'inventory.give', 'inventory.grant', 'inventory.merge', 'inventory.release', 'inventory.repair', 'inventory.restore',
         'inventory.split', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
         'mounts.add', 'mounts.edit', 'mounts.remove', 'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse',
@@ -37,7 +37,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
     assert.deepEqual(Object.keys(module.queries).sort(), [
         'assist.status', 'chatter.head', 'choices.replies', 'dataModules.actors', 'dataModules.holding', 'dataModules.offers', 'dataModules.presentation',
         'dataModules.public', 'dataModules.replayInputs', 'dataModules.setup', 'dataModules.view', 'events.replayState', 'events.status', 'gear.statLabels',
-        'gear.view', 'interaction.view', 'inventory.armour', 'inventory.bagGroups', 'inventory.condition', 'inventory.counts', 'inventory.currency',
+        'gear.view', 'interaction.view', 'inventory.armour', 'inventory.bagEdit', 'inventory.bagGroups', 'inventory.condition', 'inventory.counts', 'inventory.currency',
         'inventory.definitions', 'inventory.economy', 'inventory.encumbrance', 'inventory.equipment', 'inventory.find', 'inventory.gear', 'inventory.items',
         'inventory.legendEarned', 'inventory.storyBudget', 'inventory.tryGear', 'inventory.wallet', 'items.carry', 'mounts.list', 'mounts.pace',
         'packs.calendar', 'packs.content', 'packs.crafts', 'packs.economy', 'packs.frame', 'packs.item', 'packs.itemDefs',

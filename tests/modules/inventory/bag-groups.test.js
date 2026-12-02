@@ -17,8 +17,8 @@ test('bagGroups splits the items into Carried, Equipment and Left at', () => {
     assert.equal(groups.carried[0].type, 'container');
     assert.equal(groups.carried[0].row.stack, 'pack');
     assert.deepEqual(groups.carried[0].groups[0].rows.map(entry => [entry.name, entry.qty]), [['arrows', 12]]);
-    assert.deepEqual(groups.carried.filter(group => group.type === 'kind').map(group => group.kind), ['goods']);
-    assert.deepEqual(groups.carried.find(group => group.kind === 'goods').rows, [{ stack: 'rope', name: 'rope', qty: 1, desc: 'hemp rope' }]);
+    assert.deepEqual(groups.carried.filter(group => group.type === 'path').map(group => group.name), ['Goods']);
+    assert.deepEqual(groups.carried.find(group => group.name === 'Goods').rows, [{ stack: 'rope', name: 'rope', qty: 1, desc: 'hemp rope' }]);
     assert.deepEqual(groups.equipment.map(group => group.id), ['you', 'sai']);
     assert.deepEqual(groups.equipment[0].items, [{ stack: 'sword', name: 'sword', qty: 1, desc: '' }]);
     assert.deepEqual(groups.left, [{ place: 'the Stray Oar', items: [{ stack: 'blanket', name: 'blanket', qty: 2, desc: '' }] }]);

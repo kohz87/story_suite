@@ -35,6 +35,7 @@ export function createGameHost(options = {}) {
   function changed() {
     if (!screen) return;
     vm = port.view('game') ?? vm;
+    screen.refreshBar();
     if (!onSetup()) hold.redraw();
     onChanged?.();
   }
@@ -97,7 +98,7 @@ export function createGameHost(options = {}) {
     opener = doc?.activeElement ?? null;
     setup = makeSetup ? makeSetup(() => screen?.refresh()) : null;
     screen = createGameScreen({
-      pages: setup ? { ...pages, ...setupPageBuilders(setup, { repaint: () => screen?.refresh() }) } : pages, setup, homeSub: () => vm.home, head: () => vm.head,
+      pages: setup ? { ...pages, ...setupPageBuilders(setup, { repaint: () => screen?.refresh() }) } : pages, setup, homeSub: () => vm.home, budget: () => port.view('budgetBar'), head: () => vm.head,
       initial: page ?? (!fresh ? 'settings' : narrow() ? 'home' : 'people'), onClose: () => close(),
     });
     hold = createPressHold(screen.el, doc, () => screen?.refresh());
@@ -131,6 +132,7 @@ export function createGameHost(options = {}) {
     update(next) {
       if (!screen || !next) return;
       vm = next;
+      screen.refreshBar();
       if (onSetup()) return;
       const active = doc?.activeElement ?? null;
       if (active && TYPING.has(String(active.tagName).toUpperCase()) && screen.el.contains?.(active)) return;

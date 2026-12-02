@@ -2,7 +2,7 @@
 
 import { MAX_CHANGE_LINES } from './limits.js';
 
-export const HOST_SETTINGS_DEFAULTS = Object.freeze({ tailBudget: 1500, contextShare: 40, maxChangeLines: MAX_CHANGE_LINES, callQueue: true, keepRecentBlocks: true, panelStyle: 'glass', glassStrength: 50, font: 'nunito', textSize: '100', sendPending: true, quickConnection: '', backgroundConnection: '', sealHistory: true });
+export const HOST_SETTINGS_DEFAULTS = Object.freeze({ tailBudget: 1500, contextShare: 40, maxChangeLines: MAX_CHANGE_LINES, callQueue: true, keepRecentBlocks: true, font: 'nunito', textSize: '100', sendPending: true, quickConnection: '', backgroundConnection: '', sealHistory: true });
 export const HOST_SETTINGS_SCHEMA = Object.freeze({
     tailBudget: Object.freeze({
         type: 'int', min: 100, max: 20000, label: 'Notes per reply (tokens)',
@@ -39,19 +39,7 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
         type: 'profile', label: 'Background connection',
         help: 'The connection for work no reply waits on: arc plans and the NPC State scan. Same as chat: the chat\'s connection.',
     }),
-    // Story Suite's look (src/v2/view/theme.js): the panels and the font, for every Story Suite screen.
-    panelStyle: Object.freeze({
-        type: 'choice', label: 'Panel style', options: Object.freeze([
-            Object.freeze({ value: 'glass', label: 'Glass' }),
-            Object.freeze({ value: 'solid', label: 'Solid' }),
-            Object.freeze({ value: 'sillytavern', label: 'Follow SillyTavern' }),
-        ]),
-        help: 'How Story Suite\'s panels look. Glass: see-through panels over your background. Follow SillyTavern: its own colours and blur only. Light or dark follows your SillyTavern theme either way.',
-    }),
-    glassStrength: Object.freeze({
-        type: 'int', min: 30, max: 90, form: 'slider', label: 'Glass strength (%)',
-        help: 'How dense the Glass panels are. With Panel background On, low shows more of the picture through them and high is easier to read on a busy one; with it Off, high lifts the cards further off the plain colour. Follow SillyTavern ignores it.',
-    }),
+    // Story Suite's look: the font and the text size, for every Story Suite screen.
     font: Object.freeze({
         type: 'choice', label: 'Font', options: Object.freeze([
             Object.freeze({ value: 'nunito', label: 'Nunito (soft and round)' }),

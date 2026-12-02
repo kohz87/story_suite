@@ -32,7 +32,7 @@ export function selectProblems(answers) {
 
 const BAR = { notes: '#f0b84a', fixed: '#5aa0ff', own: '#c08aff' };
 
-/** The "what is sent" card and the footer meter from the handle's `sent()` answer (null with no chat): `{ used, cap, total, budget, text }`, or null. */
+/** The "what is sent" card and the footer meter from the handle's `sent()` answer (null with no chat): `{ used, cap, total, room, people, budget, text }`, or null. */
 export function selectSent(read) {
   if (!read?.size) return null;
   const { size, budget } = read;
@@ -42,7 +42,8 @@ export function selectSent(read) {
     { name: 'Fixed part', used: size.static, cap: null, color: BAR.fixed },
     ...(own > 0 ? [{ name: 'Modules on their own', used: own, cap: null, color: BAR.own }] : []),
   ];
-  return { used: size.tail, cap: budget, total: size.total, budget: bars, text: read.text };
+  const people = Number.isFinite(read.dossier) ? read.dossier : 0;
+  return { used: size.tail, cap: budget, total: size.total, room: Number.isFinite(read.room) ? read.room : null, people, budget: bars, text: read.text };
 }
 
 const lineOf = e => ({ kind: e.kind, path: e.path || '/', before: e.before === undefined ? null : preview(e.before), after: e.after === undefined ? null : preview(e.after) });

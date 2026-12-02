@@ -58,7 +58,7 @@ for (const gear of [false, true]) {
         const host = await start(t, gear);
         await host.send('Pack.', reply('Packed.', [RATIONS, '+ item Brass Key']));
         const bag = bagOf(host);
-        const kinds = bagView(host.sdk.query('inventory.bagGroups', {})).carried.groups.filter(group => group.type === 'kind');
+        const kinds = bagView(host.sdk.query('inventory.bagGroups', {})).carried.groups.filter(group => group.type === 'path');
         assert.deepEqual(kinds.filter(group => group.title === 'Supplies').flatMap(group => group.rows.map(row => row.name)), ['Trail Rations']);
 
         const key = bag.items.find(item => item.name === 'Brass Key');

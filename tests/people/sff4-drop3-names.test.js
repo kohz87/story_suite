@@ -8,7 +8,7 @@ import { suite } from './helpers/pacing-suite.js';
 
 const ENTRY = {
     id: 'torka', name: 'Torka Vell', aliases: [], kind: 'person', role: 'frontier berserker', about: 'frontier berserker', look: 'Broad, scarred.', personality: 'Loud and loyal.',
-    level: 5, abilities: [{ name: 'Blood Rage', description: 'hits harder when hurt' }], keepsakes: [{ name: 'Bone token', description: 'her father\'s' }],
+    abilities: [{ name: 'Blood Rage', description: 'hits harder when hurt' }], keepsakes: [{ name: 'Bone token', description: 'her father\'s' }],
     start: { goal: 'Clear the orc camps.' }, meters: { trust: 10 },
 };
 // A stand-in for Story Director's cast: Torka Vell, met after zz.meet; with { present: true } also while the reply's scene names her in full.
@@ -88,7 +88,8 @@ test('the reply after the meeting: the step already made her meter entry, the do
     same(s, 'grown Re-read');
     edit(s, at, ['~ npc Torka | learns: Rope work']);
     await reread(s, at);
-    assert.equal(String(torka(s).level), '5', 'shrunk: the pack\'s Level');
+    assert.equal(torka(s).level, undefined, 'no pack Level');
+    assert.equal(torka(s).abilities[0]?.name, 'Blood Rage', 'from the pack, on this step');
     assert.deepEqual(Object.keys(people(s).bonds.npcs), entries);
     same(s, 'shrunk Re-read');
     await s.host.turn.onChatChanged();
@@ -181,7 +182,8 @@ test('replay == live: swipe, swipe back, an edited Re-read grown and shrunk, a m
     same(s, 'grown Re-read');
     edit(s, first, ['~ npc Torka | learns: Rope work']);
     await reread(s, first);
-    assert.equal(String(torka(s).level), '5', 'shrunk: the pack\'s Level');
+    assert.equal(torka(s).level, undefined, 'no pack Level');
+    assert.equal(torka(s).abilities[0]?.name, 'Blood Rage', 'from the pack, on this step');
     assert.deepEqual(torka(s).keepsakes.map(row => row.name), ['Bone token']);
     same(s, 'shrunk Re-read');
     const second = await s.say(['~ npc Torka | goal: rest']);

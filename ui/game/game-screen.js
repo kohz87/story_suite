@@ -3,17 +3,19 @@ import { h } from '../kit/dom.js';
 import { createGameFrame } from './frame.js';
 import { buildPhoneHome } from './phone-home.js';
 import { gameNavItems, gamePageLabel } from './nav-items.js';
+import { createBudgetBar } from './budget-bar.js';
+import { showsBudgetBar } from './budget-bar-pages.js';
 
 const SETUP_PAGES = new Set(['settings', 'diagnostics', 'packs']);
 
 /**
  * Creates the game screen. Options: `title`, `pages` ({ [pageId]: (memo) => node }; `memo` is that page's own object, kept between redraws),
- * `setup` (the Setup controller, ui/game/setup-controller.js, or null: the Settings, Diagnostics and Packs pages and Settings' categories in the left column), `homeSub` (() => { [pageId]: short line }),
+ * `setup` (the Setup controller, ui/game/setup-controller.js, or null: the Settings, Diagnostics and Packs pages and Settings' categories in the left column), `budget` (() => the budgetBar view, read only while the bar shows; the bar under Settings and Diagnostics, tap opens Diagnostics › This reply), `homeSub` (() => { [pageId]: short line }),
  * `head` (() => { portrait, name, sub }), `initial` (the page drawn at once; the phone home by default, the caller passes 'people' on a desktop), `onClose()`.
- * Returns { el, body, show(id), refresh(), current(), stepBack() }; `stepBack()` takes one step back inside a Setup page (an open editor, the search, a category) and is true when it did; show('home') shows the phone home, and a page id without a builder shows a plain "not built yet" line.
+ * Returns { el, body, show(id), refresh(), refreshBar(), barShown(), current(), stepBack() }; `stepBack()` takes one step back inside a Setup page (an open editor, the search, a category) and is true when it did; show('home') shows the phone home, and a page id without a builder shows a plain "not built yet" line.
  */
 export function createGameScreen(options = {}) {
-  const { title = 'Game screen', pages = {}, setup = null, homeSub = () => ({}), head = () => ({}), initial = 'home', onClose = null } = options;
+  const { title = 'Game screen', pages = {}, setup = null, homeSub = () => ({}), budget = () => null, head = () => ({}), initial = 'home', onClose = null } = options;
   let current = 'home';
   const memos = new Map();
   const memoOf = id => { if (!memos.has(id)) memos.set(id, {}); return memos.get(id); };
@@ -22,6 +24,21 @@ export function createGameScreen(options = {}) {
     onPick: id => (id === 'home' && stepBack() ? refresh() : show(id)),
     onCategory: id => { setup.pick(id); refresh(); },
   });
+
+  const bar = createBudgetBar({ onOpen: () => openReply() });
+  frame.el.appendChild(bar.el);
+  // The bar is on for Settings and Diagnostics, off while an editor or a tool page is open (its own back button is on the page).
+  const barOn = () => showsBudgetBar(current) && !frame.body.querySelector('[data-dismiss]');
+  const barShown = () => barOn();
+  function refreshBar() {
+    bar.show(barOn());
+    if (barOn()) bar.set(budget());
+  }
+  // A tap on the bar: Diagnostics, scrolled to This reply (after show, which puts the page at the top).
+  function openReply() {
+    show('diagnostics');
+    frame.body.querySelector('[data-card="reply"]')?.scrollIntoView?.({ block: 'start' });
+  }
 
   function homeNode() {
     const subs = homeSub() ?? {};
@@ -38,7 +55,9 @@ export function createGameScreen(options = {}) {
   function draw(page) {
     current = page;
     frame.setHead(head() ?? {});
-    return frame.show(page, pageNode(page), gamePageLabel(page));
+    const body = frame.show(page, pageNode(page), gamePageLabel(page));
+    refreshBar();
+    return body;
   }
 
   // A page asked for by name (the nav, the phone home, a caller): a Setup page is opened on the controller first, so a later redraw keeps the category the reader chose.
@@ -63,5 +82,5 @@ export function createGameScreen(options = {}) {
 
   show(initial);
 
-  return { el: frame.el, body: frame.body, show, refresh, current: () => current, stepBack: () => (stepBack() ? (refresh(), true) : false) };
+  return { el: frame.el, body: frame.body, show, refresh, refreshBar, barShown, current: () => current, stepBack: () => (stepBack() ? (refresh(), true) : false) };
 }

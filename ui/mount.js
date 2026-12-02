@@ -33,7 +33,7 @@ const stVar = doc => name => {
   try { return String(doc?.defaultView?.getComputedStyle?.(doc.documentElement)?.getPropertyValue?.(name) ?? ''); } catch { return ''; }
 };
 
-// The suite is always dark (owner, 2 Dec): the card, the tabs and the game screen keep the dark panel whatever SillyTavern's theme is. Follow SillyTavern still takes its colours when its theme is dark.
+// The suite is always dark (owner, 2 Dec): the card, the tabs and the game screen keep the dark panel whatever SillyTavern's theme is. A caller that passes theme 'follow' still takes SillyTavern's colours when its theme is dark.
 function resolveTheme(theme, doc) {
   if (theme === 'follow') {
     const tokens = followSt({ doc });
@@ -56,7 +56,7 @@ function readFlags(port, override) {
  * Mounts the suite. Options: `port` (required), `doc`, `host`, `flags` ({ sceneOpen, sceneTitle } overrides),
  * `theme` ('dark' | 'light' | 'follow'), `tabs` (id → (view, ctx) => node), `card` ((view, ctx) => node),
  * `schedule` (frame scheduler for tests), `initial` (first tab),
- * `storage` (a localStorage-like store: device preferences survive a reload), `look` (() → the host settings: Settings › Look's Panel style, Glass strength, Font and Text size decide the theme in place of `theme`, read again
+ * `storage` (a localStorage-like store: device preferences survive a reload), `look` (() → the host settings: Settings › Look's Font and Text size decide the theme in place of `theme`, read again
  * on open, after every Settings change and when SillyTavern's theme changes). Returns `{ open(tab or game page), close(), person(keys), warm(), settings(), destroy(), ... }`.
  */
 export function mountSuite(options = {}) {
@@ -98,15 +98,11 @@ export function mountSuite(options = {}) {
   });
   // Settings › Look (theme/look.js) when the mount reads it: its theme, and its Text size as the root's `data-text` (the zoom in shell.css).
   const readLook = () => { try { return lookOf(look()); } catch { return lookOf(null); } };
-  // Panel background (a device setting) goes in too: with it Off, Glass strength also lifts the cards off the flat colour (theme/look.js).
-  const pickTheme = () => (look ? lookTheme({ ...readLook(), panelBg: prefs.getFold(PANELBG_KEY, false) }, stVar(doc), { scheme: 'dark' }) : { ...resolveTheme(theme, doc), zoom: null });
+  const pickTheme = () => (look ? lookTheme(readLook(), stVar(doc), { scheme: 'dark' }) : { ...resolveTheme(theme, doc), zoom: null });
   const setPanelBg = value => { const on = applyPanelBg(view.root, prefs.setFold(PANELBG_KEY, value)); if (look && !destroyed) applyLook(); return on; };
   const picked = pickTheme();
   scheme = picked.scheme;
   const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => { editWindow?.close(); closeEditWindows(view.root); gameHost.close(); } });
-  // game-screen.css keeps SillyTavern's own colours under Follow SillyTavern.
-  const markPanelStyle = () => view.root.setAttribute('data-panelstyle', readLook().panel);
-  markPanelStyle();
   const gameHost = createGameHost({
     doc, host: view.content, port, prefs, backStack, behind: () => [tabHost.el],
     narrow: phone, makeSetup,
@@ -124,7 +120,6 @@ export function mountSuite(options = {}) {
     shown = key;
     scheme = next.scheme;
     view.setTheme(next.tokens, next.scheme);
-    markPanelStyle();
     if (next.zoom) view.root.setAttribute('data-text', String(Math.round(next.zoom * 100)));
     else view.root.removeAttribute('data-text');
     view.root.style.setProperty('--su-sky', skyFor(skyTime, scheme));

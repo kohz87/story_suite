@@ -303,8 +303,8 @@ moved) start the count again from them.
 ## The look's building blocks: `ss.tile`, `ss.bar`, `ss.status`, `ss.pill`
 
 These draw the classes of `view/glass.css` (docs/dev/ui-and-screens.md "The look"), not `ss-w-*` ones:
-they take the theme tokens (`--ss-glass`, `--ss-accent`, …), so they follow the reader's Panel style and
-light or dark. Every root also has `ss-w ss-w-<name>`. Ring colours (`tone`) come from a fixed list:
+they take the theme tokens (`--ss-glass`, `--ss-accent`, …), so they follow the reader's Font and Text size and
+the dark glass. Every root also has `ss-w ss-w-<name>`. Ring colours (`tone`) come from a fixed list:
 `neutral`, `accent`, `good`, `warn`, `bad`, `info` and the rarities `uncommon`, `rare`, `epic`,
 `legendary` (class `ss-tone-<tone>`; anything else: no ring class, or the default named below).
 
