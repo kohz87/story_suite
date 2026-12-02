@@ -65,7 +65,7 @@ export const SCREEN_STRINGS = {
             unequipTitle: 'Take {name} off: back to the bag',
             // The hand-set gear form (view/gear-form.js): "+ Add item" and the Edit of a piece the reader added.
             form: {
-                groupItem: 'Item', groupGear: 'Gear', name: 'Name', count: 'Count', note: 'Note', kind: 'Kind', slot: 'Slot', rarity: 'Rarity',
+                groupItem: 'Item', groupGear: 'Gear', name: 'Name', count: 'Count', note: 'Note', kind: 'Kind', rarity: 'Rarity',
                 equipOn: 'Equip on', you: '(you)', equippedBy: 'Equipped by', choose: 'Choose\u2026',
                 kitHint: 'Starting kit: rarity can be set until your first message.',
                 copyHint: 'A piece named like one from the story or a pack is added as your own Common piece.',

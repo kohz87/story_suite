@@ -71,3 +71,11 @@ test('armour words count only for the thing itself: polish, a dinner plate and a
         assert.equal(gearRoleOf(name), null, name);
     }
 });
+
+test('words after the thing describe it: a bracket, a comma or "with" after armour or a shield keeps it one; plate alone is armour', () => {
+    for (const name of ['Leather armour (patched)', 'Chain mail (dented)', 'Mail shirt - rusted', 'Plate', 'Boiled leather armour with the river-clan sigil']) {
+        assert.equal(gearRoleOf(name), 'armour', name);
+    }
+    for (const name of ['Shield (dented)', 'Old shield, cracked', 'Shield with a boss']) assert.equal(gearRoleOf(name), 'shield', name);
+    for (const name of ['Cloak (of the night)', 'Armour polish (half a tin)', 'Pewter plate, chipped']) assert.equal(gearRoleOf(name), null, name);
+});

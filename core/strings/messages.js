@@ -13,7 +13,7 @@ export const MESSAGE_STRINGS = {
         kitSlot: 'The slot is one of {slots}.', kitNotEquipment: '{name} is not equipment, so it cannot be put on.',
         kitExisting: '{name} is already in your things as {kind}, from the story or a pack or with items of yours still held. Remove it first and add it again, or give this one another name.',
         importLate: '{name} came in as a Common piece: a saved character\'s gear is kept as written only before your first message.',
-        kitPack: 'Kind, slot and rarity come from the pack.', kitStory: 'Rarity comes from the story. Here you may change the slot, or the kind between goods and equipment.',
+        kitPack: 'Kind and rarity come from the pack.', kitStory: 'Rarity comes from the story. Here you may change the kind between goods and equipment.',
         kindCount: 'Save the new kind first, then change the count.',
         kitMany: 'Equipment is one piece each; at most {max} pieces.',
         itemKind: 'The kind of an item is one of {kinds}.', itemRarity: 'The rarity of an item is one of {rarities}.',

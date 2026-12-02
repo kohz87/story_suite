@@ -1567,6 +1567,7 @@
   "ui/tabs/you/skills-import.js": "Import in the Skills Edit window: choose a file or paste lines, see a preview of what is added or changed, and apply as one skills.apply.",
   "ui/tabs/you/skill-files.js": "The browser side of Export and Import: save a download, copy to the clipboard, read a chosen file.",
   "tests/ui/tabs/you/skill-transfer.test.js": "Tests the window's Export (file and text) and Import (preview first, apply writes once, a file is read, bad text is refused).",
+  "tests/ui/rendered/item-details-short.test.js": "Rendered check that an item's details card keeps its Edit the Bag button in view and tappable on short screens, its body scrolling.",
   "tests/ui/rendered/skills-edit-window.test.js": "Rendered check that the Skills Edit window covers the suite window like the game screen, at 1280 and 390, dark and light.",
   "tests/ui/select/dossier-fixtures.js": "Shared fixture for the per-person dossier selector tests: a four-person chat and a counting fake of the sdk's query.",
   "tests/ui/select/dossier-one.test.js": "Tests that one person's dossier view-model matches DOSSIER_SHAPE, asks only that person's own records, and reads the shared answers once.",
