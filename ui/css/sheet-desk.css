@@ -47,7 +47,7 @@
     display: none;
   }
 
-  /* The middle: one 12 px rhythm, as the mock's body. World's editor draws a .wsheet inside the kit panel: here it is only the form. */
+  /* The middle: one 12 px rhythm, as the mock's body. */
   .su-root :is(.sh-ov, .pty-ov) :is(.sh-body, .ps-body, .qsheet, .scsheet, .bag-sheet, .iedit),
   .su-root .wov.wov > .wsheet {
     gap: 12px;
@@ -56,22 +56,6 @@
   /* An empty slot after the Bag item's buttons (Wear on… fills it) takes no row. */
   .su-root .pty-ov .bag-sheet > .pick-wrap:empty {
     display: none;
-  }
-
-  /* The place sheet waits under World's editor (opened from its Edit): one sheet and one dim on screen. */
-  .su-root:has(> .sh-ov[data-sheet="world-editor"]) .wov {
-    display: none;
-  }
-
-  .su-root .sh-ov .sh-body > .qsheet.wsheet {
-    max-width: none;
-    max-height: none;
-    overflow: visible;
-    padding: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
   }
 
   /* The head: the title row (or the item's own header) from edge to edge, sticky at the top. */
