@@ -7,6 +7,7 @@ import { renderWorldLog } from './world-log.js';
 import { createChatState } from './chat-state.js';
 import { openInspector } from './inspector.js';
 import { selectDiagnostics } from '../select/diagnostics.js';
+import { openTimes } from '../runtime/open-timing.js';
 
 /**
  * `settings` = the view-model, `ctx` = the overlay's { onAction, view(name), doc, backStack, repaint() }.
@@ -55,7 +56,11 @@ export function createDiagnosticsPage(settings, ctx) {
     const block = problems.rebuild
       ? renderProblems({ items: [], rebuild: problems.rebuild }, { ...rebuild, setConfirm: on => { rebuild.confirming = on; redraw(); }, start: read => start(problems.rebuild.module, read) })
       : null;
-    return renderDiagnosticsPage(view, { act, rebuild: block });
+    const times = openTimes();
+    const line = times.length
+      ? h('div', { class: 'fine', dataset: { openTimes: '' } }, [h('b', 'Last opens from the card: '), ...times.slice(0, 5).map(t => h('div', `${t.when} · ${t.kind} ${t.total} ms (${[t.before ? `click ${t.before}` : '', ...t.steps.map(([s, ms]) => `${s} ${ms}`)].filter(Boolean).join(' · ')})`))])
+      : h('p', { class: 'fine', dataset: { openTimes: '' } }, 'Last opens from the card: none yet. Tap a person in the card\'s Here tab, close it, then come back here.');
+    return [line, ...[].concat(renderDiagnosticsPage(view, { act, rebuild: block }))];
   }
 
   return { body, close };

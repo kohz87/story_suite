@@ -4,6 +4,7 @@ import { checkPort } from './port/contract.js';
 import { createBackStack } from './runtime/back-stack.js';
 import { bindBackHistory } from './runtime/back-history.js';
 import { createRedraw } from './runtime/redraw.js';
+import { startOpen } from './runtime/open-timing.js';
 import { createSuiteView } from './shell/suite-view.js';
 import { createTabHost } from './shell/tab-host.js';
 import { GLASS_DARK, GLASS_LIGHT } from './theme/tokens.js';
@@ -212,6 +213,7 @@ export function mountSuite(options = {}) {
     }));
   }
 
+  let inPerson = false;   // person() opens the game screen itself: that open is timed as the dossier's
   return {
     root: view.root,
     tabHost,
@@ -222,6 +224,7 @@ export function mountSuite(options = {}) {
       if (destroyed) return false;
       // 'game' is the game screen (its first page); a game page, Settings, Diagnostics and Packs open it on that page. 'now' and the tab ids are the card's own tabs.
       const wantGame = tab === 'game' || GAME_PAGES.has(tab);
+      const timing = wantGame && !inPerson && !view.isOpen() ? startOpen('game screen', doc?.defaultView ?? globalThis) : null;
       const page = GAME_PAGES.has(tab) ? tab : null;
       if (wantGame) tab = undefined;
       else if (tab === 'now') { refreshFlags(); tab = tabHost.tabs()[0]; }   // (the Now tab is gone: callers that still ask for it get the first tab listed: Party, or Bag with the RPG off)
@@ -237,6 +240,7 @@ export function mountSuite(options = {}) {
       const refreshTabs = () => { if (destroyed) return; redraw.reveal(); redraw.flush(); };
       if (!wantGame) refreshTabs();
       if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); afterFrame(refreshTabs); } else if (tab) { backToChat = false; gameHost.close(); }
+      if (timing) { timing.mark('game screen'); timing.paint(); }
       return opened;
     },
     close: () => view.close(),
@@ -260,9 +264,16 @@ export function mountSuite(options = {}) {
     // Opens the suite with one person's dossier (`keys`: their store id and/or lower-case name); false when nobody matches.
     person(keys) {
       if (destroyed) return false;
+      const timing = startOpen('dossier', doc?.defaultView ?? globalThis);
       if (!views.personKey(keys)) return false;
-      this.open('game');
-      return views.openPerson(keys);
+      timing.mark('find');
+      inPerson = true;
+      try { this.open('game'); } finally { inPerson = false; }
+      timing.mark('game screen');
+      const shown = views.openPerson(keys);
+      timing.mark('dossier');
+      timing.paint();
+      return shown;
     },
     // Gets the first open ready while the page is idle: the views read once, the game screen and a dossier built off the page, the portraits decoding. Returns a stop function.
     warm() {

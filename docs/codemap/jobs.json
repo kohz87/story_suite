@@ -1660,5 +1660,6 @@
   "tests/modules/inventory/bag-text-plan.test.js": "Tests each Bag text change and the Bag Edit payload part it makes, the line matching, and the checks that stop a Save.",
   "tests/modules/inventory/bag-text-flow.test.js": "Tests a typical Bag text edit as one Save through the real pipeline, equal to a rebuild and a reload after swipes, Re-read, deletes and rewind; and a rename back.",
   "tests/ui/tabs/bag/bag-text-window.test.js": "Tests the Bag text window: title, help, chips, numbered coloured text, preview, status, Save waiting on errors, one Save, refusals, Paste asking, the lifted layer.",
-  "tests/ui/chat/card-panels-lift.test.js": "Tests that the reply card's tabs open their Edit windows in the suite's layer, not inside the card."
+  "tests/ui/chat/card-panels-lift.test.js": "Tests that the reply card's tabs open their Edit windows in the suite's layer, not inside the card.",
+  "ui/runtime/open-timing.js": "Times opens from the reply card (game screen, dossier) in the reader's browser, step by step to the first paint, for the Diagnostics line."
 }
