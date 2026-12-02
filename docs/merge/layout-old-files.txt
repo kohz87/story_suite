@@ -1734,9 +1734,6 @@ packages/story-block/src/v2/packs/limits-parts/recipes.js
 packages/story-block/src/v2/packs/limits-parts/refs.js
 packages/story-block/src/v2/packs/limits-parts/ripples-limits.js
 packages/story-block/src/v2/packs/limits-parts/ripples.js
-packages/story-block/src/v2/packs/limits-parts/rpg-ranks.js
-packages/story-block/src/v2/packs/limits-parts/rpg-rules.js
-packages/story-block/src/v2/packs/limits-parts/rpg-skill-sets.js
 packages/story-block/src/v2/packs/limits-parts/screens.js
 packages/story-block/src/v2/packs/limits-parts/skills.js
 packages/story-block/src/v2/packs/limits-parts/term-separators.js
@@ -2013,7 +2010,6 @@ packages/story-block/src/v2/turn/prompt-build.js
 packages/story-block/src/v2/turn/prompt-hooks.js
 packages/story-block/src/v2/turn/reread-scene.js
 packages/story-block/src/v2/turn/reread.js
-packages/story-block/src/v2/turn/rule-marks-parts/foe-line.js
 packages/story-block/src/v2/turn/rule-marks-parts/mark-history.js
 packages/story-block/src/v2/turn/rule-marks-parts/mark-lists.js
 packages/story-block/src/v2/turn/rule-marks-parts/rule-lines.js
@@ -3414,7 +3410,6 @@ packages/story-director/tests/v2/hash.test.js
 packages/story-director/tests/v2/helpers/d1.js
 packages/story-director/tests/v2/integration/alone.test.js
 packages/story-director/tests/v2/integration/assist-time.test.js
-packages/story-director/tests/v2/integration/helpers/fake-fight-runner.js
 packages/story-director/tests/v2/integration/host.test.js
 packages/story-director/tests/v2/integration/initiative.test.js
 packages/story-director/tests/v2/integration/lean-prompt.test.js
