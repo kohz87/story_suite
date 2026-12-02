@@ -165,7 +165,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     // The bar under Settings and Diagnostics: its own key, so the costly `sent()` is read only while the bar shows.
     budgetBar: read => {
       const limits = { tailBudget: sdk?.settings?.()?.tailBudget, contextShare: sdk?.settings?.()?.contextShare, maxChangeLines: sdk?.settings?.()?.maxChangeLines, peopleBlockBudget: sdk?.settings?.('npc-state-delta')?.injectBudgetTokens };
-      return budgetBar({ sent: tools ? tools.sent() : null, reply: tools ? replyNow(read) : null, limits });
+      return budgetBar({ sent: tools ? selectSent(tools.sent()) : null, reply: tools ? replyNow(read) : null, limits });
     },
     worldlog: read => selectWorldLog({ world: read('director.world', {}), problems: tools ? selectProblems(problemsNow()).items : [], calls: read('chronicle.directorCalls', {})?.count }),
     savepoints: () => (tools ? selectSavePoints(tools.savePoints()) : null),
