@@ -6,7 +6,8 @@ import { classifierPrompt } from './prompt.js';
 import { parseClassifierAnswer } from './answer.js';
 import { claimed } from './precheck.js';
 
-export const ANSWER_TOKENS = 60;
+// (the answer is a line or two, but a thinking model spends its budget on thinking first: with 60 it "ended after thinking without content")
+export const ANSWER_TOKENS = 1024;
 
 // The tail line that goes with a pre-roll: the static instruction asks for a check line on every
 // uncertain action (F16), so the reply is told this one is done. Worded so it holds even when the
