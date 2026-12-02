@@ -91,7 +91,8 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
     // The head reply's own action bar (the reply the sheet is about), not the last message's: that may be the reader's.
     const at = (ctx()?.chat ?? []).findLastIndex(isCarrier);
     const bar = (at >= 0 ? doc.querySelector(`#chat .mes[mesid="${at}"] .extraMesButtons`) : null) ?? [...doc.querySelectorAll('#chat .mes .extraMesButtons')].pop() ?? null;
-    if (!bar || !vm?.replyMenu) return;
+    if (!vm?.replyMenu) { button?.remove(); sheet?.remove(); button = null; sheet = null; return; }
+    if (!bar) return;
     if (button && button.parentNode === bar) return;
     button?.remove();
     sheet?.remove();
