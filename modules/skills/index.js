@@ -18,6 +18,8 @@ const KINDS = Object.freeze({
     skill: Object.freeze({ grammar: line('skills.line.skill'), heads: Object.freeze(['+ skill']), feature: SKILLS_FEATURE }),
     // (training counts the days the reply's time lines moved the clock, so it runs after the reply's other lines)
     train: Object.freeze({ grammar: line('skills.line.train'), heads: Object.freeze(['~ train']), feature: SKILLS_FEATURE, runsLast: true }),
+    // (practice from use runs after the reply's checks: a skill a check already practised grows no more in this reply)
+    practice: Object.freeze({ grammar: line('skills.line.practice'), heads: Object.freeze(['~ practice']), feature: SKILLS_FEATURE, runsLast: true }),
     // (the lesson line is not taught: its grammar is empty)
     lesson: Object.freeze({ grammar: () => '', heads: Object.freeze(['~ lesson']), feature: SKILLS_FEATURE }),
     hit: Object.freeze({ grammar: line('skills.line.hit'), heads: Object.freeze(['~ hit']), feature: SKILLS_FEATURE }),
@@ -32,7 +34,7 @@ export const part = {
     },
     context: {
         feature: SKILLS_FEATURE,
-        static: () => ['skills.teach.skills', 'skills.teach.wounds'].map(id => blockText(SKILLS_PROMPT_BLOCKS, id)).join('\n'),
+        static: () => ['skills.teach.skills', 'skills.teach.practice', 'skills.teach.wounds'].map(id => blockText(SKILLS_PROMPT_BLOCKS, id)).join('\n'),
         tail: skillsTail,
         budget: 160,
     },

@@ -37,6 +37,6 @@ test('the two teaching paragraphs are wording and are the teaching the static pr
     assert.equal(byId('skills.teach.wounds').text, CONDITION_TEACHING);
 });
 
-test('the static part joins the two teaching blocks, and the kinds read their grammar from the blocks', () => {
-    assert.equal(part.context.static(), `${SKILL_TEACHING}\n${CONDITION_TEACHING}`);
+test('the static part joins the teaching blocks (skills, practice from use, wounds), and the kinds read their grammar from the blocks', () => {
+    assert.equal(part.context.static(), `${SKILL_TEACHING}\n${byIdText('skills.teach.practice')}\n${CONDITION_TEACHING}`);
 });

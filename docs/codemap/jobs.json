@@ -1706,5 +1706,7 @@
   "modules/inventory/bag-text-purse.js": "The Bag text's purse line: writes the purse as the card shows it and reads it back in the card's units, the coins' names or a plain number.",
   "tests/modules/inventory/bag-text-purse.test.js": "Tests the Bag text's purse line: card words, reading units in any order, line errors, the line first, and the purse in the Save's payload.",
   "tests/modules/inventory/bag-purse-flow.test.js": "Tests the Bag text's purse line through the real pipeline: starting purse before the first reply, a correction after, one Save, replay equal to live.",
-  "tests/ui/tabs/bag/bag-text-purse.test.js": "Tests the Bag Edit window's purse line: the first line coloured, the purse first in the preview, the one Save, a line error waiting Save."
+  "tests/ui/tabs/bag/bag-text-purse.test.js": "Tests the Bag Edit window's purse line: the first line coloured, the purse first in the preview, the one Save, a line error waiting Save.",
+  "modules/skills/practice-line.js": "Applies a `~ practice` line: practice from use without a roll for a skill the reader has, gain 1 to 3.",
+  "modules/skills/use-command.js": "The skills.use command: practice from use weighed by rank, once per skill per reply and not after a check of that reply."
 }

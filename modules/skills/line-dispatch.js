@@ -1,8 +1,9 @@
 // The one capture handler the skills module gives the host (a module has one apply for its kinds): it runs a skills line by its kind (`skill`,
-// `train`, `lesson`, `hit`, `heal` or `rest`), and refuses any other kind. Public face: applySkillsLine.
+// `train`, `practice`, `lesson`, `hit`, `heal` or `rest`), and refuses any other kind. Public face: applySkillsLine.
 
 import { applySkillLine } from './skill-line.js';
 import { applyTrainLine } from './train-line.js';
+import { applyPracticeLine } from './practice-line.js';
 import { applyLessonLine } from './lesson-line.js';
 import { applyHitLine } from './hit-line.js';
 import { applyHealLine } from './heal-line.js';
@@ -12,6 +13,7 @@ import { applyRestLine } from './rest-line.js';
 export function applySkillsLine(ctx, line) {
     if (line?.kind === 'skill') return applySkillLine(ctx, line);
     if (line?.kind === 'train') return applyTrainLine(ctx, line);
+    if (line?.kind === 'practice') return applyPracticeLine(ctx, line);
     if (line?.kind === 'lesson') return applyLessonLine(ctx, line);
     if (line?.kind === 'hit') return applyHitLine(ctx, line);
     if (line?.kind === 'heal') return applyHealLine(ctx, line);

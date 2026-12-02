@@ -9,6 +9,7 @@ import { practiceGain } from './gain.js';
 import { checkNumbers } from './numbers.js';
 import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
+import { usedKey } from './use-command.js';
 
 const FIELDS = ['skill', 'check', 'band', 'dc'];
 const CALLERS = ['checks'];
@@ -31,6 +32,8 @@ export function practiceSkill(ctx, payload) {
     if (!row) return done(payload, { skill: payload.skill, gained: 0, rank: null, progress: null, rankUp: null });
     // (quiet, never a refusal: a refused call would take the whole check with it)
     if (!ctx.claim(key)) return done(payload, { skill: row.id, gained: 0, rank: null, progress: null, rankUp: null });
+    // (a practice line of the same reply then adds nothing more for this skill)
+    if (ctx.reply?.sid) ctx.claim(usedKey(ctx.reply.sid, row.id));
     const numbers = checkNumbers(ctx);
     const step = progressStep(standingOf(row), practiceGain({ band: payload.band, dc: payload.dc }, numbers), numbers);
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)

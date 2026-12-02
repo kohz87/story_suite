@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Skills now grow from real use without a roll: the story notes a practice step when you put a skill to work under pressure, and rolls before the reply show in the Rolls fold.
 - Equipment has no slots: anything under Equipment is simply worn or held, any number. Armour and shields are read from their names, and the narrator's Equipped line has no slot tags.
 - Write an item's rarity in the Bag's Edit as "Bow (uncommon)"; the Bag shows rarity, armour and shield tags. Tapping an item shows its details, with Edit the Bag the one place to change it.
 - The Bag's Edit starts with your purse ("Purse: 1 g 2 s"): change it and Save to correct it; before the story begins it is your starting purse. The preview shows it at the top.
