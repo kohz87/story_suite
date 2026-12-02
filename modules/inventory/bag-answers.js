@@ -9,6 +9,8 @@ import { personLoad } from './load-people.js';
 import { loadLimitOf } from './load-limit.js';
 import { limitLevel } from './bag-tree-loads.js';
 import { readerLoad } from './queries-parts/own-load.js';
+import { WALLET_KEY, resolveCurrency } from './money.js';
+import { kitOpen } from './edit-parts/kit.js';
 
 const settingsOf = env => { try { return env?.settings?.() ?? {}; } catch { return {}; } };
 const keepsakesOf = (state, id) => keepsakePeople(state).find(person => person.id === id)?.keepsakes ?? [];
@@ -20,7 +22,8 @@ const sceneMounts = picture => picture.animals.filter(row => row.withParty).map(
  * `inventory.bagEdit { people }` (`people`: who travels with you, `[{ id, name }]`): the Bag Edit model (bag-table-model.js), each person with
  * the keepsakes NPC State holds for them (H20), and (H22) `limits` and `caps` as the chat holds them, `here` (the scene's place) and
  * `loadLimit` (the load setting: your base when the chat has none of its own) and `mounts` (the scene's mounts and carts with you, `[{ name,
- * carry }]`: they add to your limit).
+ * carry }]`: they add to your limit); (H25) `purse` (your wallet in the smallest unit), `currency` (inventory.currency's) and `starting` (true
+ * while the story has not begun: a purse set then is the starting purse).
  */
 export function bagEditAnswer(state, args, env, tools = null) {
     const inv = state?.domains?.inventory;
@@ -31,6 +34,8 @@ export function bagEditAnswer(state, args, env, tools = null) {
         limits: copy(inv?.limits), caps: copy(inv?.caps), here: String(state?.domains?.scene?.place?.name ?? ''),
         loadLimit: loadLimitOf(settingsOf(env).loadLimit),
         mounts: sceneMounts(readerLoad(state, tools, env)).map(({ name, carry }) => ({ name, carry })),
+        purse: Number.isSafeInteger(inv?.wallets?.party?.[WALLET_KEY]) ? inv.wallets.party[WALLET_KEY] : 0,
+        currency: resolveCurrency(settingsOf(env)), starting: kitOpen(env),
     };
 }
 

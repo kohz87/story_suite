@@ -1,7 +1,7 @@
 // Opens the Bag's Edit (H20; H22 Bag v4): the whole Bag as Inventory Block text in the shared edit window ("Edit the Bag"), the format's
 // help line with Copy / Paste / Undo all, the text on the left (bag-text-editor.js) and the Bag as it will look on the right, each person's
 // load first (bag-text-preview.js); on a phone Text | Preview switch between them. Save sends the whole edit as one inventory.bagEdit
-// (planBagText) and waits while a line cannot be read; Cancel drops it. Styles: ui/css/bag-text-edit.css.
+// (planBagText; the purse line's change too, H25) and waits while a line cannot be read; Cancel drops it. Styles: ui/css/bag-text-edit.css.
 
 import { h } from '../../kit/dom.js';
 import { openEditWindow } from '../../kit/edit-window.js';
@@ -12,6 +12,7 @@ import { bagTextPreview } from './bag-text-preview.js';
 import { bagTextChips } from './bag-text-chips.js';
 import { bagTextStatus } from './bag-text-status.js';
 import { textLoads } from '../../../modules/inventory/bag-tree-loads.js';
+import { purseWords } from '../../../modules/inventory/bag-text-purse.js';
 
 const code = text => h('code', null, text);
 
@@ -50,7 +51,7 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
     plan = planBagText(model, start, editor.box.value, people);
     editor.paint(editor.box.value, plan.errors);
     const loads = textLoads(plan.parsed, model, reader);
-    preview.draw(plan.parsed, plan.fresh, loads);
+    preview.draw(plan.parsed, plan.fresh, loads, Number.isFinite(plan.purse) ? purseWords(plan.purse, model?.currency) : '');
     const next = bagTextStatus(plan, loads);
     status.replaceChildren(next.el);
     win?.setError('');

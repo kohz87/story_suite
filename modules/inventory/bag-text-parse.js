@@ -3,6 +3,7 @@
 // carrier is what it adds to its owner's limit, a number on a person is their base limit and on a place its cap. Pure.
 
 import { readBagLine } from './bag-text-line.js';
+import { purseLineOf } from './bag-text-purse.js';
 import { rootOf, rootKey, ownerKey } from './bag-text-roots.js';
 import { levelsOf, pathError, kindOfNew } from './bag-text-levels.js';
 import { pathKey } from './bag-path-ops.js';
@@ -34,14 +35,15 @@ function declared(lines, ctx, known, fail) {
 }
 
 /**
- * `text` → `{ groups, items, errors, carriers, limits, caps }`. A group: `{ line, root, owner, chain, carrier, path, key, number, items }`
+ * `text` → `{ groups, items, errors, carriers, limits, caps, purse }`. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
+ * null when none is written; a second one is an error. A group: `{ line, root, owner, chain, carrier, path, key, number, items }`
  * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, root, owner,
  * carrier, path, key }`. `carriers`: Map key → `{ key, name, owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
  * `{ value, line }` (a person's base); `caps`: Map place key → `{ place, value, line }`. An error: `{ line, message }`. `ctx` = `{ reader,
  * people, known }`: `known` is a Map key → `{ carry, kind }` of the carriers the Bag has (the start text's).
  */
 export function parseBagText(text, ctx = {}) {
-  const lines = String(text ?? '').split(/\r?\n/).map(raw => readBagLine(raw));
+  const lines = String(text ?? '').split(/\r?\n/).map(raw => (purseLineOf(raw) === null ? readBagLine(raw) : { kind: 'purse', text: purseLineOf(raw) }));
   const known = ctx.known instanceof Map ? ctx.known : new Map();
   const errors = [];
   const fail = (index, message) => errors.push({ line: index + 1, message: `Line ${index + 1}: ${message}` });
@@ -59,8 +61,14 @@ export function parseBagText(text, ctx = {}) {
   };
   let group = null;
   let broken = false;
+  let purse = null;
   lines.forEach((line, index) => {
     if (line.kind === 'blank') return;
+    if (line.kind === 'purse') {
+      if (purse) fail(index, `Purse: the purse is on line ${purse.line} already.`);
+      else purse = { line: index + 1, text: line.text };
+      return;
+    }
     if (line.kind === 'bad') { fail(index, line.message); return; }
     if (line.kind === 'header') {
       const read = rootOf(line.levels, ctx, line.number);
@@ -103,5 +111,5 @@ export function parseBagText(text, ctx = {}) {
     group.items.push(item);
     items.push(item);
   });
-  return { groups, items, errors: errors.sort((a, b) => a.line - b.line), carriers, limits, caps };
+  return { groups, items, errors: errors.sort((a, b) => a.line - b.line), carriers, limits, caps, purse };
 }

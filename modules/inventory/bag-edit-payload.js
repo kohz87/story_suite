@@ -7,6 +7,7 @@
 //   (H22) containers.add rows may carry `carry` (what the carrier adds) and `mount`; carriers: { set: [{ stack, carry, mount? }] }; limits: [{ owner,
 //   value }] and caps: [{ place, value }] (value null: back to the default); a move may name `owner` (a carrier loose with a companion) and a
 //   `container` at a place.
+//   (H25) purse: { amount, starting? }   (the purse line: wallet.set for the reader in the same Save; `starting` before the story began)
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.
 
 import { parseTable } from './bag-table-payload.js';
@@ -46,7 +47,15 @@ function takeBackArg(ctx, row) {
     return { ref: text(ctx, back.ref, 'A ref'), person: text(ctx, back.person, 'Who has it'), name: text(ctx, back.name, 'The keepsake'), alone: back.alone === true, remove: back.remove === true };
 }
 
-/** The Save's changes in the shape above, every list present (empty when the Save does not change it). Refuses a shape it cannot read, and an item moved twice. */
+// The purse the Save sets (H25), or null: a whole amount from 0 (wallet.set checks it again) and whether it is the starting purse.
+function purseArg(ctx, value) {
+    if (value === undefined || value === null) return null;
+    const purse = record(ctx, value, 'The purse');
+    if (purse.starting !== undefined && typeof purse.starting !== 'boolean') ctx.fail('INVALID', 'starting must be true or false.');
+    return { amount: purse.amount, starting: purse.starting === true };
+}
+
+/** The Save's changes in the shape above, every list present (empty when the Save does not change it), `purse` null when it does not set one. Refuses a shape it cannot read, and an item moved twice. */
 export function parseBagEdit(ctx, payload) {
     const edit = record(ctx, payload ?? {}, 'The Bag Edit');
     const cats = record(ctx, edit.categories ?? {}, 'categories');
@@ -69,5 +78,6 @@ export function parseBagEdit(ctx, payload) {
         table: parseTable(ctx, edit.table),
         takeBack: list(ctx, edit.takeBack, 'takeBack').map(row => takeBackArg(ctx, row)),
         ...parseCarriers(ctx, edit, list),
+        purse: purseArg(ctx, edit.purse),
     };
 }
