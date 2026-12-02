@@ -10,7 +10,7 @@ import { RANK_NAMES } from './numbers-read.js';
 import { isRecord } from './is-record.js';
 import { strainPart, tryEffects } from '../skills/condition-try.js';
 
-const NONE = Object.freeze({ on: false, parts: Object.freeze([]), practise: () => {} });
+const NONE = Object.freeze({ on: false, parts: Object.freeze([]), practise: () => null });
 
 /** The bonus parts of a skill row: the rank's and the gear's (named for the piece, "Horn-nocked yew bow (uncommon)"), a zero one left out. */
 function partsOf(row, rarity, numbers, item = null) {
@@ -40,12 +40,16 @@ export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers }) {
         on: true,
         parts: [...partsOf(row, gear?.made === true ? gear.rarity : null, numbers, gear?.item), ...(strained ? spentParts(ctx, person, row.cost, numbers) : [])],
         practise: ({ check, band, dc }) => {
-            if (person) ctx.call('people.practice', { id: person.key, skill: row.name, check, band, dc });
-            else ctx.call('skills.practice', { skill: row.id, check, band, dc });
+            const out = person ? ctx.call('people.practice', { id: person.key, skill: row.name, check, band, dc }) : ctx.call('skills.practice', { skill: row.id, check, band, dc });
+            const taught = out?.data?.v2?.result;
+            const gained = Number.isSafeInteger(taught?.gained) ? taught.gained : 0;
+            const shown = gained > 0 ? { gained, ...(typeof taught.rankUp === 'string' && taught.rankUp ? { rankUp: taught.rankUp } : {}) } : null;
             // (after the die: the try's Strain, and a bad result's wound at Spent, count from the next try on)
-            if (!strained) return;
-            if (person) ctx.call('people.strain', { id: person.key, skill: row.name, check, band });
-            else ctx.call('skills.strain', { skill: row.id, check, band });
+            if (strained) {
+                if (person) ctx.call('people.strain', { id: person.key, skill: row.name, check, band });
+                else ctx.call('skills.strain', { skill: row.id, check, band });
+            }
+            return shown;
         },
     };
 }

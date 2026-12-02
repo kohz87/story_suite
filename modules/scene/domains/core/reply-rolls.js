@@ -19,7 +19,7 @@ function checkRow(result, state) {
     parts: (Array.isArray(result.modifiers) ? result.modifiers : []).filter(isRec).map(part => ({ label: text(part.reason), amount: part.amount })),
     total: result.total,
     band: BANDS[result.band] ?? null,
-    note: '',
+    note: Number.isSafeInteger(entry?.practice?.gained) && entry.practice.gained > 0 ? `practice +${entry.practice.gained}${entry.practice.rankUp ? `, reaches ${String(entry.practice.rankUp).slice(0, 24)}` : ''}` : '',
   };
 }
 

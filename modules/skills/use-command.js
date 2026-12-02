@@ -34,5 +34,5 @@ export function useSkill(ctx, payload) {
     ctx.ifThere('skills', `/skills/${row.id}`);
     slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };
     const result = { skill: row.id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
-    return { summary: `${row.name} practised: +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: true, data: { v2: { key: `skills.use:${row.id}`, result } } };
+    return { summary: `${row.name} practised: +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: true, data: { v2: { key: `skills.use:${row.id}`, result }, card: { line: `${row.name} +${step.gained} practice${step.rankUp ? `, reaches ${step.rankUp}` : ''}` } } };
 }

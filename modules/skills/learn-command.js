@@ -44,6 +44,6 @@ export function learnSkill(ctx, payload) {
     return {
         summary: `${row.name} learned: ${RANK_NAMES[result.rank]}, ${row.cost}.`,
         narrate: !isReader,
-        data: { v2: { key: `skills.learn:${id}`, result } },
+        data: { v2: { key: `skills.learn:${id}`, result }, card: { line: `New skill: ${row.name} (${RANK_NAMES[result.rank]})` } },
     };
 }

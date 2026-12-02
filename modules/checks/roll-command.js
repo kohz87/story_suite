@@ -113,7 +113,9 @@ export function checksRoll(ctx, payload) {
     const who = person?.name ?? actor?.name ?? 'You';
     log[id] = resultRow({ id, evidence: payload.evidence, seq, actor: actorId ?? null, who, skill, stat, difficulty, dc, die, parts: modifiers, mod, total, band });
     for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
-    use.practise({ check: id, band, dc });
+    // (what the roll taught, for the reply's Rolls: "practice +5"; kept on the row only when it taught something)
+    const taught = use.practise({ check: id, band, dc });
+    if (taught) log[id].practice = taught;
 
     const sign = mod >= 0 ? `+${mod}` : String(mod);
     const result = { check: id, request: request.slice(0, 16), skill: use.on === true, actor: actorId ?? null, die, modifiers, mod, total, dc, band };
