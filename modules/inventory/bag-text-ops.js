@@ -61,7 +61,8 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     if (start.ref?.keep) {
       const { person, name } = start.ref.keep;
       if (keeps(edited, person)) {
-        if (edited.name !== start.name || edited.qty !== start.qty || edited.note !== start.note) fail(edited.line, `${start.root.person.name} keeps this as it is; move it out of their Equipment to change it.`);
+        const rerated = edited.rarity && edited.rarity !== (start.rarity ?? 'common');
+        if (edited.name !== start.name || edited.qty !== start.qty || edited.note !== start.note || rerated) fail(edited.line, `${start.root.person.name} keeps this as it is; move it out of their Equipment to change it.`);
         continue;
       }
       const change = changes({ ...start, qty: 1 }, edited, []);

@@ -52,6 +52,7 @@ function gearEdit(ctx, env, inv, stack, payload) {
     def.kind = kind;
     def.rarity = rarity;
     def.stack = kind !== 'equipment';
-    // (the Edit's own soak is numberEdit's)
-    fitSlot(def, pieces, kind, slot);
+    // (the Edit's own soak is numberEdit's; H26: equipment with no slot keeps what is worn on)
+    if (kind !== 'equipment' || slot) fitSlot(def, pieces, kind, slot);
+    else { def.slot = null; delete def.soak; }
 }

@@ -46,8 +46,8 @@ function onePieceEach(ctx, inv, def) {
 }
 
 /**
- * Makes the story's goods equipment, or its equipment goods (the definition, so every piece of that item). Equipment needs a slot (the one chosen, else the
- * name's) and comes out Common: rarity is the story's to give, so one that was rarer does not get it back. Goods give up the slot and are taken off.
+ * Makes the story's goods equipment, or its equipment goods (the definition, so every piece of that item). Equipment takes the slot chosen, else the
+ * name's, else none (H26: no slot is needed), and comes out Common: rarity is the story's to give, so one that was rarer does not get it back. Goods give up the slot and are taken off.
  * Refused while a cast member holds any piece, and with a new count in the same Save.
  */
 export function correctKind(ctx, inv, def, payload) {
@@ -59,10 +59,11 @@ export function correctKind(ctx, inv, def, payload) {
         Object.assign(def, { kind: 'goods', stack: true });
     } else {
         const slot = payload.slot === undefined ? gearSlotOf(null, def.name) : handSlot(ctx, payload.slot);
-        if (!slot) ctx.fail('REFUSED', fill(E.kitNoSlot, { name: def.name }));
         onePieceEach(ctx, inv, def);
         Object.assign(def, { kind: 'equipment', rarity: 'common', stack: false });
         delete def.wasKind;
-        fitSlot(def, piecesOf(inv, def.id), 'equipment', slot);
+        // (H26: no slot is needed; with none, what is worn stays worn)
+        if (slot) fitSlot(def, piecesOf(inv, def.id), 'equipment', slot);
+        else { def.slot = null; delete def.soak; }
     }
 }

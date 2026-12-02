@@ -25,9 +25,12 @@
 .bag-name{grid-area:name;min-width:0;overflow-wrap:anywhere;color:#ecebf3}
 .bag-qty{grid-area:qty;text-align:right;font-weight:800;color:#f6d38a;font-variant-numeric:tabular-nums}
 .bag-desc{grid-area:desc;min-width:0;color:#9a9db3;overflow-wrap:anywhere}
-/* the name is the row's button: its tap area is the whole row, 44px high at least (a one-line row is the mock's 33px) */
+/* the name is the row's button: its tap area is the whole row (::before, on top), reaching to 44px high (::after) only where no other row or
+   header is, so a tap low on a row never opens its neighbour (a one-line row is the mock's 33px) */
 .bag-table .bag-open{all:unset;cursor:pointer;color:inherit;font:inherit}
-.bag-table .bag-open::after{content:'';position:absolute;left:0;right:0;top:50%;height:max(44px,100%);transform:translateY(-50%)}
+.bag-table .bag-open::before{content:'';position:absolute;inset:0;z-index:1}
+.bag-table .bag-open::after{content:'';position:absolute;left:0;right:0;top:50%;height:max(44px,100%);transform:translateY(-50%);z-index:0}
+.bag-table details>summary{position:relative;z-index:1}
 .bag-table .bag-open:focus-visible{outline:none}
 .bag-table .bag-row:has(.bag-open:focus-visible){outline:2px solid #8b6cff;outline-offset:-2px;border-radius:6px}
 .bag-table .bag-row:hover{background:rgba(139,108,255,.06)}
@@ -73,3 +76,10 @@
 .bag-info-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
 .bag-info-kv dt{font:800 12.5px/1.6 var(--su-font);color:#a3a6bb}
 .bag-info-kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+/* The details window is the mock's compact floating card (sized to what it shows), not the game screen's full box: centred, 480px at most */
+.su-root .ew-ov[data-edit-window="item-details"] .ew-frame{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);grid-template-rows:auto minmax(0,auto) auto;background:#171717;border:1px solid #2a2b33;border-radius:16px}
+.su-root .ew-ov[data-edit-window="item-details"] .ew-top{padding:10px 14px;border-bottom-color:#24252e}
+.su-root .ew-ov[data-edit-window="item-details"] .ew-body{padding:12px 14px;gap:10px;max-width:none}
+.su-root .ew-ov[data-edit-window="item-details"] .ew-foot{padding:10px 14px;border-top-color:#24252e;background:none}
+/* (an owner's fold is the mock's group box) */
+.bag-table details.bag-tree{background:#1a1b21;border-color:#24252e}

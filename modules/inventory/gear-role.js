@@ -1,27 +1,41 @@
-// What a piece of Equipment is by its name (H26, no slots): armour, a shield, or neither. Armour is a name with one of ARMOUR's words
-// ("Boiled leather armour", "Mail shirt", "Gambeson") or one of PAIRED's words before a garment word ("Chain shirt", "Scale coat",
-// "Leather jerkin"); a shield is a name with "shield" or "buckler". A shield is never armour. Whole words only, a plural s allowed. Pure.
+// What a piece of Equipment is by its name (H26, no slots): armour, a shield, or neither. Whole words only, a plural s allowed. Armour is a name
+// with one of ARMOUR's words anywhere ("Gambeson", "Steel breastplate"); or "armour", "armor" or "mail" as the thing itself: the last word, or
+// before a garment word or "of" ("Boiled leather armour", "Mail shirt", not "Armour polish"); or plate as armour ("Full plate", "Half plate",
+// "Plate harness", "Coat of plates", not "Pewter plate"); or chain, scale, leather, studded, padded, quilted or armoured before a garment word
+// ("Chain shirt", "Leather jerkin", not "Iron chain"); or leather worked into armour as the last words ("Studded leather", "Boiled leather").
+// A shield is a name with "shield" or "buckler" as the thing itself (the last word, or before "of"), and is never armour. Pure.
 
 import { words, singular } from './gear/stats-parts/shared-words.js';
 
 /** The words that make a name armour wherever they stand. */
-export const ARMOUR = Object.freeze(['armour', 'armor', 'mail', 'chainmail', 'ringmail', 'platemail', 'scalemail', 'brigandine', 'gambeson',
-    'aketon', 'cuirass', 'hauberk', 'haubergeon', 'breastplate', 'byrnie', 'lamellar', 'plate']);
-/** The words that make a name armour only before a garment word (GARMENT): "Chain shirt", not "Iron chain". */
-export const PAIRED = Object.freeze(['chain', 'scale', 'leather', 'studded', 'padded', 'quilted']);
-const GARMENT = new Set(['shirt', 'coat', 'jerkin', 'harness', 'vest']);
-/** The words that make a name a shield. */
+export const ARMOUR = Object.freeze(['chainmail', 'ringmail', 'platemail', 'scalemail', 'brigandine', 'gambeson', 'aketon', 'cuirass',
+    'hauberk', 'haubergeon', 'breastplate', 'byrnie', 'lamellar']);
+/** The words that make a name a shield when they name the thing itself. */
 export const SHIELD = Object.freeze(['shield', 'buckler']);
 
-const armourWords = new Set(ARMOUR);
-const pairedWords = new Set(PAIRED);
-const shieldWords = new Set(SHIELD);
+const strong = new Set(ARMOUR);
+const shields = new Set(SHIELD);
+const heads = new Set(['armour', 'armor', 'mail']);
+const paired = new Set(['chain', 'scale', 'leather', 'studded', 'padded', 'quilted', 'armoured', 'armored', 'plate']);
+const garments = new Set(['shirt', 'coat', 'jerkin', 'harness', 'vest']);
+const plateKinds = new Set(['full', 'half']);
+const worked = new Set(['studded', 'boiled', 'hardened']);
+
+// (the word names the thing itself: it is the last word, or "of" follows it, "Shield of the north")
+const isThing = (said, at) => at === said.length - 1 || said[at + 1] === 'of';
+const before = (said, at) => said[at - 1];
+
+function isArmour(said) {
+    return said.some((word, at) => strong.has(word)
+        || (heads.has(word) && (isThing(said, at) || garments.has(said[at + 1])))
+        || (paired.has(word) && garments.has(said[at + 1]))
+        || (word === 'plate' && (plateKinds.has(before(said, at)) || (before(said, at) === 'of' && (garments.has(said[at - 2]) || said[at - 2] === 'suit'))))
+        || (word === 'leather' && at === said.length - 1 && worked.has(before(said, at))));
+}
 
 /** `'shield'`, `'armour'` or null for a piece's name. */
 export function gearRoleOf(name) {
     const said = words(name).map(singular);
-    if (said.some(word => shieldWords.has(word))) return 'shield';
-    if (said.some(word => armourWords.has(word))) return 'armour';
-    if (said.some((word, at) => pairedWords.has(word) && GARMENT.has(said[at + 1]))) return 'armour';
-    return null;
+    if (said.some((word, at) => shields.has(word) && isThing(said, at))) return 'shield';
+    return isArmour(said) ? 'armour' : null;
 }

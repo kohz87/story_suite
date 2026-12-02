@@ -2,13 +2,13 @@
 
 import { SCREEN_STRINGS } from '../../../../core/strings/screens.js';
 import { h } from '../../../widgets/dom.js';
-import { COMMON, slotLabel } from './shared-gear.js';
+import { COMMON } from './shared-gear.js';
 
 const S = SCREEN_STRINGS.inventory;
 const G = S.gear;
 const NOT_GOOD = Object.freeze(['worn', 'torn', 'broken']);
 
-/** One item as a square tile (a button). Gear shows its slot; a stack its count; a piece not in good condition an amber dot
+/** One item as a square tile (a button). A stack shows its count (H26: no slot is shown); a piece not in good condition an amber dot
  *  (its word is the title); a bound piece a lock. `row` is the item's `q.gx.rows[stack]` (null when the screen has no gear view). */
 export function itemTile(doc, item, row = null, { onOpen } = {}) {
     const rarity = item.rarity || COMMON;
@@ -18,8 +18,6 @@ export function itemTile(doc, item, row = null, { onOpen } = {}) {
     tile.setAttribute('type', 'button');
     tile.setAttribute('data-stack', String(item.stack));
     tile.setAttribute('aria-label', [item.name, S.rarities[rarity], item.qty != 1 ? `×${item.qty}` : ''].filter(Boolean).join(' · '));
-    const slot = slotLabel(item, row);
-    if (slot) tile.append(h(doc, 'span', 'sl', slot));
     if (item.qty != 1) tile.append(h(doc, 'span', 'q', `×${item.qty}`));
     if (NOT_GOOD.includes(word)) {
         const dot = h(doc, 'span', `dot cond-${word}`);

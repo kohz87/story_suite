@@ -42,11 +42,8 @@ function itemOf(row, ctx) {
 // Whether it can be carried as a bag (gear.view's carriers.packs: `bag` while it is someone's bag).
 const bagOf = pack => (isRecord(pack) ? { bagLike: true, isBag: pack.bag === true } : {});
 
-// Whether a gear piece is a cast member's, and whether the reader may change its slot.
-const gearOf = info => ({
-  ...(isRecord(info?.bound) ? { bound: true } : {}),
-  ...(info?.slotEdit === true ? { slotEdit: true } : {}),
-});
+// Whether a gear piece is a cast member's (H26: no slot to change).
+const gearOf = info => (isRecord(info?.bound) ? { bound: true } : {});
 
 // Where a stack came from, for the item sheet: a receipt id (`rc_…`, what the stack records) means nothing to a reader, so only a worded origin shows.
 const originOf = from => (typeof from === 'string' && !/^rc_/u.test(from) ? from : '');

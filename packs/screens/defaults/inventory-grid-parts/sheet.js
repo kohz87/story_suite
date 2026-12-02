@@ -4,7 +4,7 @@ import { SCREEN_STRINGS } from '../../../../core/strings/screens.js';
 import { fill } from '../../../../core/strings.js';
 import { h } from '../../../widgets/dom.js';
 import { stackOf } from '../../../widgets/modal-stack.js';
-import { COMMON, slotLabel } from './shared-gear.js';
+import { COMMON } from './shared-gear.js';
 
 const S = SCREEN_STRINGS.inventory;
 const G = S.gear;
@@ -83,7 +83,6 @@ export function itemSheet(doc, { item, row = null, wearer = '', actions = [], re
         if (value === '' || value === null || value === undefined) return;
         facts.append(h(doc, 'dt', '', label), h(doc, 'dd', '', String(value)));
     };
-    if (row) fact(G.editSlot, slotLabel(item, row));
     if (row) fact(S.condTitle, G.words[row.word] ?? '');
     if (item.qty != 1) fact(S.itemCount, item.qty);
     if (item.weight !== undefined) fact(S.weight, item.weight);

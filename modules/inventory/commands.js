@@ -139,8 +139,6 @@ export function createInventoryCommands(env) {
             const { def, created } = defineByName(ctx, inv, written, env, { note, owner }, true, keep);
             // The reader's explicit Kind = Equipment wins over a definition of the reader's own that this name already reached (see `remakeAsEquipment`).
             if (payload.starting !== true && !created && keep.kind === 'equipment' && written === name) remakeAsEquipment(ctx, inv, def, keep, slot);
-            // Equipment with no place to be worn is refused here (the reader's Slot, else a slot word in the name, else the definition's own).
-            if (payload.starting !== true && keep.kind === 'equipment' && def.kind === 'equipment' && !def.slot) ctx.fail('REFUSED', fill(E.kitNoSlot, { name: def.name }));
             // (slot and putting on are for equipment: judged on the def the name means, which may be a pack's or the story's own)
             if (payload.starting !== true && slot && def.kind !== 'equipment') ctx.fail('INVALID', E.gearNeedsEquipment);
             if (created && def.id.startsWith('story/')) inv.defs[def.id].hand = true;
@@ -150,9 +148,9 @@ export function createInventoryCommands(env) {
             let worn = null;
             if (equipOn) {
                 if (def.kind !== 'equipment') ctx.fail('REFUSED', fill(E.kitNotEquipment, { name: def.name }));
+                // (H26: no slot is needed; an older slot word still files it where it always was)
                 const place = slot ?? slotWordOf(def.slot);
-                if (!place) ctx.fail('REFUSED', E.kitNeedSlot);
-                worn = ctx.call('item.equip', { stack: stacks[0], owner, slot: handPlace(inv, owner, stacks[0], place) });
+                worn = ctx.call('item.equip', { stack: stacks[0], owner, ...(place ? { slot: handPlace(inv, owner, stacks[0], place) } : {}) });
             }
             return { summary: fill(E.itemAdded, { item: itemText(def.name, qty) }),
                 data: { edit: true, def: def.id, qty, owner, stacks, created, ...(worn ? { place: worn.data?.place } : {}), told: payload.starting === true ? TOLD.startKit : TOLD.editKit }, narrate: true };

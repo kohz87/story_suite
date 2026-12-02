@@ -50,21 +50,20 @@ test('Equip on works in the same add as Equipment', { skip }, async t => {
     assert.equal(rowOf(host, 'Traveling Robe').equipped, 'body');
 });
 
-test('a name with no slot word and no Slot chosen is refused with what to do; with a Slot it works', { skip }, async t => {
+test('a name with no slot word is added and put on with no slot needed (H26)', { skip }, async t => {
     const host = await world(t);
-    refused(await formAdd(host, { name: 'Linen Clothes' }), /Choose a slot for Linen Clothes/);
-    assert.equal(defOf(host, 'Linen Clothes'), undefined, 'nothing is left half made');
-    refused(await formAdd(host, { name: 'Linen Clothes', equip: READER }), /Choose a slot for Linen Clothes/);
-    assert.equal((await formAdd(host, { name: 'Linen Clothes', slot: 'body', equip: READER })).ok, true);
-    assert.equal(rowOf(host, 'Linen Clothes').equipped, 'body');
+    assert.equal((await formAdd(host, { name: 'Linen Clothes' })).ok, true);
+    assert.deepEqual([defOf(host, 'Linen Clothes').kind, defOf(host, 'Linen Clothes').slot], ['equipment', null]);
+    assert.equal((await formAdd(host, { name: 'Worn Linen Clothes', equip: READER })).ok, true);
+    assert.equal(rowOf(host, 'Worn Linen Clothes').equipped, 'worn');
 });
 
 test('a def the reader made by hand, with only the reader\'s stacks, is remade as equipment', { skip }, async t => {
     const host = await world(t);
     assert.equal((await host.sdk.command('inventory.add', { name: 'Linen Clothes', qty: 1, kind: 'goods' })).ok, true);
     assert.equal(defOf(host, 'Linen Clothes').hand, true);
-    assert.equal((await formAdd(host, { name: 'Linen Clothes', slot: 'body', equip: READER })).ok, true);
-    assert.deepEqual([defOf(host, 'Linen Clothes').kind, defOf(host, 'Linen Clothes').slot], ['equipment', 'body']);
+    assert.equal((await formAdd(host, { name: 'Linen Clothes', equip: READER })).ok, true);
+    assert.deepEqual([defOf(host, 'Linen Clothes').kind, defOf(host, 'Linen Clothes').slot], ['equipment', null]);
     assert.equal(host.sdk.query('inventory.items').filter(row => row.name === 'Linen Clothes').length, 2);
 });
 
@@ -79,7 +78,7 @@ test('a pack item of the same name is never changed', { skip }, async t => {
     const host = await world(t, { packs: true });
     assert.equal((await host.sdk.command('inventory.add', { name: 'Pack Rope', qty: 1 })).ok, true);
     const before = JSON.stringify(defOf(host, 'Pack Rope'));
-    refused(await formAdd(host, { name: 'Pack Rope', slot: 'weapon' }), /Remove it first/);
+    refused(await formAdd(host, { name: 'Pack Rope' }), /Remove it first/);
     assert.equal(JSON.stringify(defOf(host, 'Pack Rope')), before);
 });
 
@@ -88,7 +87,7 @@ test('a def the story made that is in use is never changed', { skip }, async t =
     await host.send('Hello.', reply('+ item Tin Whistle | kind: goods'));
     const before = JSON.stringify(defOf(host, 'Tin Whistle'));
     assert.equal(defOf(host, 'Tin Whistle').kind, 'goods');
-    refused(await formAdd(host, { name: 'Tin Whistle', slot: 'accessory-1' }), /Remove it first/);
+    refused(await formAdd(host, { name: 'Tin Whistle' }), /Remove it first/);
     assert.equal(JSON.stringify(defOf(host, 'Tin Whistle')), before);
 });
 
@@ -109,7 +108,7 @@ test('the remake replays: rebuild, reload, Re-read (also of a reply that adds th
     const host = await world(t);
     assert.equal((await host.sdk.command('inventory.add', { name: 'Linen Clothes', qty: 1, kind: 'goods' })).ok, true);
     await host.send('One.', text('A.', '+ coin 1'));
-    assert.equal((await formAdd(host, { name: 'Linen Clothes', slot: 'body', equip: READER })).ok, true);
+    assert.equal((await formAdd(host, { name: 'Linen Clothes', equip: READER })).ok, true);
     await host.send('Two.', text('B.', '+ item Rope'));
     await host.send('Three.', text('C.', '+ item Torch'));
     assert.equal(defOf(host, 'Linen Clothes').kind, 'equipment');
@@ -131,7 +130,7 @@ test('the remake of a story def with no stack left replays, also when its reply 
     const host = await world(t);
     await host.send('One.', text('A.', '+ item Tin Whistle | kind: goods'));
     assert.equal((await host.sdk.command('inventory.drop', { stack: rowOf(host, 'Tin Whistle').stack })).ok, true);
-    assert.equal((await formAdd(host, { name: 'Tin Whistle', slot: 'accessory-1' })).ok, true);
+    assert.equal((await formAdd(host, { name: 'Tin Whistle' })).ok, true);
     assert.equal(defOf(host, 'Tin Whistle').kind, 'equipment');
     await agrees(host, 'live');
     assert.equal((await host.turn.reread(host.ctx.chat.findIndex(message => message.mes.startsWith('A.')))).ok, true);

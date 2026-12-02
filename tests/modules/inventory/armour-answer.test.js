@@ -62,3 +62,12 @@ test('the armour words: whole words, a garment after chain, scale or leather; a 
     for (const name of ['Iron chain', 'Leather pack', 'Worn Linen Clothes', 'Skinning knife', 'Mailbag strap', 'Scale weights']) assert.equal(gearRoleOf(name), null, name);
     for (const name of ['Oak Shield', 'Iron buckler', 'Shield of mail']) assert.equal(gearRoleOf(name), 'shield', name);
 });
+
+test('armour words count only for the thing itself: polish, a dinner plate and a shield strap are not armour; studded leather is', () => {
+    for (const name of ['Studded leather', 'Hardened leather', 'Half plate', 'Plate harness', 'Coat of plates', 'Suit of plate', 'Armour of the dawn', 'Chain mail', 'Armoured coat']) {
+        assert.equal(gearRoleOf(name), 'armour', name);
+    }
+    for (const name of ['Armour polish', 'Pewter plate', 'Plate of stew', 'Mail pouch', 'Leather', 'Tanned leather', 'Shield strap', 'Armor oil']) {
+        assert.equal(gearRoleOf(name), null, name);
+    }
+});

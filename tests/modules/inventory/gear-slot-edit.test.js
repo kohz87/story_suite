@@ -37,7 +37,7 @@ async function same(t, host, label, problems = []) {
 test('slot alone moves a story piece: taken off, soak held to the new cap, rarity as given', async t => {
     const host = await story(t);
     assert.equal(pieceOf(host, DAGGER).equipped, 'off-hand');
-    assert.equal(host.sdk.query('gear.view', {}).rows[stackOf(host, DAGGER)].slotEdit, true);
+    assert.equal(host.sdk.query('gear.view', {}).rows[stackOf(host, DAGGER)].slotEdit, undefined, 'H26: the gear view offers no slot choice');
     const before = clone(defOf(host, DAGGER));
     const same_ = await edit(host, DAGGER, { slot: 'off-hand' });
     assert.equal(same_.ok, true, same_.message);

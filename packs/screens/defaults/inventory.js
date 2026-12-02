@@ -55,8 +55,7 @@ function itemRow(kind, gear, test) {
         ? `,"gear":{"kind":"{{ it.kind }}","stack":"{{ it.stack }}","owner":"{{ it.owner }}","by":"{{ ${row}.byId }}","place":"{{ ${row}.place }}","slot":"{{ ${row}.slotKey }}","bound":"{{ ${row}.bound.who }}","def":"{{ it.def }}","rarity":"{{ it.rarity }}","row":{{ ${row} }},"kit":{{ q.gx.kit.open }},"owners":{{ q.gx.owners }}}` : ''}}`;
     // The chips and the condition of a row: today's, or (gear on) the slot, who wears it and the condition bar with its word.
     const chips = gear ? `
-          <span class="rarity">{{ it.rarity }}</span>
-          <span class="chip slot" data-if="it.kind == 'equipment' && it.slot != null" title="${html(G.slotTitle)}">{{ it.slot }}</span>` : `
+          <span class="rarity">{{ it.rarity }}</span>` : `
           <span class="chip eq worn-by" data-if="it.equipped != null && it.owner == 'party'" title="${html(S.equippedTitle)}">${html(S.wornByParty)}</span>
           <span class="chip key" data-if="it.key" title="${html(S.keyTitle)}">${html(S.key)}</span>
           <span class="rarity">{{ it.rarity }}</span>

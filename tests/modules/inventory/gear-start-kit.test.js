@@ -89,13 +89,14 @@ test('Equip on: the reader or a party member wears it in the slot; a second acce
     assert.deepEqual([cloak.owner, cloak.equipped], ['npc_harrak', 'cloak']);
 });
 
-test('Equip on needs equipment and a slot; a refusal adds nothing', { skip }, async t => {
+test('Equip on needs equipment, not a slot (H26); a refusal adds nothing', { skip }, async t => {
     const host = await world(t);
     await refused(add(host, { name: 'Bread', kind: 'goods', equip: READER }), /equipment/);
-    await refused(add(host, { name: 'Shapeless Thing', kind: 'equipment', equip: READER }), /Choose a slot/);
     await refused(add(host, { name: 'Odd Hat', kind: 'equipment', slot: 'crown', equip: READER }), /The slot is one of/);
     await refused(add(host, { name: 'Ghost Hat', kind: 'equipment', slot: 'head', equip: 'ac_nobody01' }), /not in the party/);
-    for (const name of ['Bread', 'Shapeless Thing', 'Odd Hat', 'Ghost Hat']) assert.equal(defOf(host, name), undefined, name);
+    for (const name of ['Bread', 'Odd Hat', 'Ghost Hat']) assert.equal(defOf(host, name), undefined, name);
+    assert.equal((await add(host, { name: 'Shapeless Thing', kind: 'equipment', equip: READER })).ok, true, 'no slot is needed');
+    assert.equal(rowOf(host, 'Shapeless Thing').equipped, 'worn');
 });
 
 test('Kind other than Equipment carries no slot, whatever the name says (a "Ring" chosen as Goods is goods)', { skip }, async t => {

@@ -44,13 +44,13 @@ test('the Carry card\'s colour bands: normal under 80 %, yellow Heavy load from 
     assert.deepEqual(await at(31), { numbers: '31 / 30', classes: ['over'], state: 'Encumbered: AGI and DEX −2' }, 'over the limit');
 });
 
-test('Inventory rows, gear on: rarity colour and word, slot chip, Equipped · owner, condition bar and word; broken says it gives nothing', async t => {
+test('Inventory rows, gear on: rarity colour and word, no slot chip, Equipped · owner, condition bar and word; broken says it gives nothing', async t => {
     const host = await gearHost(t);
     const { el } = draw(host);
     const cane = rowOf(el, 'Cane Sword');
     assert.ok(cane.classList.contains('r-rare'), 'the rarity colour is on the row');
     assert.equal(text(cane.querySelector('.rarity')), 'rare');
-    assert.equal(text(cane.querySelector('.chip.slot')), 'weapon');
+    assert.equal(cane.querySelector('.chip.slot'), null, 'H26: no slot chip');
     assert.equal(text(cane.querySelector('.chip.worn-by')), 'Equipped · You');
     assert.equal(text(cane.querySelector('.cword')), 'Worn', 'one step down: worn');
     assert.ok(cane.querySelector('.cbar.w-worn'));

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { fresh, reply, FIGHT } from './gear-inventory.helpers.js';
 import { reload, clone } from '../../core/helpers/timeline.js';
-import { STRINGS, fill } from '../../../core/strings.js';
+import { STRINGS } from '../../../core/strings.js';
 
 const E = STRINGS.editMessages;
 const SETTINGS = { settings: { features: { 'story-block.rpg': true } } };
@@ -56,14 +56,13 @@ test('story goods made equipment: Common, in the chosen slot, wearable, soak hel
     await same(t, host, 'made equipment');
 });
 
-test('with no slot sent the name\'s own is taken; a name that says none asks for one', async t => {
+test('with no slot sent the name\'s own is taken; a name that says none needs none (H26)', async t => {
     // (an older definition: the story's boots written while gear was off stay goods)
     const host = await story(t, [`+ item ${COAT}`]);
-    const refused = await edit(host, COAT, { kind: 'equipment' });
-    assert.equal(refused.message, fill(E.kitNoSlot, { name: COAT }));
-    assert.equal((await edit(host, COAT, { kind: 'equipment', slot: '' })).message, fill(E.kitNoSlot, { name: COAT }));
-    assert.equal(defOf(host, COAT).kind, 'goods');
-    await same(t, host, 'refused');
+    const out = await edit(host, COAT, { kind: 'equipment' });
+    assert.equal(out.ok, true, out.message);
+    assert.deepEqual([defOf(host, COAT).kind, defOf(host, COAT).slot, defOf(host, COAT).rarity], ['equipment', null, 'common']);
+    await same(t, host, 'made equipment with no slot');
 });
 
 test('story equipment made goods gives up its slot and is taken off; made equipment again it is Common', async t => {
