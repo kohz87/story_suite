@@ -7,7 +7,7 @@ import { createInspectorSource } from '../../../packs/screens/inspect.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { createToolsHandle } from '../../../ui/port/tools-handle.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 
 async function live(t) {

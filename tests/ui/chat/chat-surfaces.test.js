@@ -163,7 +163,7 @@ test('the buttons reach their handlers with their reply: the game screen, Edit a
   cardIn(msgs[2]).querySelector('[data-act="reread"]').click();
   const choice = cardIn(msgs[4]).querySelector('.cho');
   choice.click();
-  assert.deepEqual(calls, [['suite', 'now'], ['edit', 2], ['reread', 2], ['choice', choice.textContent]]);
+  assert.deepEqual(calls, [['suite', 'game'], ['edit', 2], ['reread', 2], ['choice', choice.textContent]]);
 });
 
 test('a swipe redraws that reply\'s block with its new data; a delete takes its block away; an unchanged one is left as it is', () => {

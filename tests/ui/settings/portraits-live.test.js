@@ -8,7 +8,7 @@ import { buildSelectors } from '../../../ui/select/build.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { checkShape } from '../../../ui/contract/shapes.js';
 import { SETTINGS_SHAPE } from '../../../ui/contract/settings.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { PORTRAIT_THEME_PRESETS } from '../../../modules/people/settings/runtime-settings-parts/portrait-preset-constants.js';

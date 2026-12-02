@@ -7,7 +7,7 @@ import { createHost } from '../../../testkit/index.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { mountSuite } from '../../../ui/mount.js';
-import { GLASS_DARK, GLASS_LIGHT } from '../../../ui/theme/tokens.js';
+import { GLASS_DARK } from '../../../ui/theme/tokens.js';
 
 const tick = async () => { for (let n = 0; n < 6; n += 1) await new Promise(resolve => setImmediate(resolve)); };
 const ST = { '--SmartThemeBodyColor': '#dcdcd2', '--SmartThemeBlurTintColor': 'rgba(23,23,23,1)', '--mainFontFamily': '"Noto Sans", sans-serif' };
@@ -118,7 +118,7 @@ test('Send pending note: the switch stores settings().sendPending (nothing reads
   assert.equal(host.sdk.settings().sendPending, false);
 });
 
-test('a SillyTavern theme change re-reads the look: light Glass for a light theme, the reader\'s strength kept', async t => {
+test('a SillyTavern theme change re-reads the look: the panel stays dark in a light theme, the reader\'s strength kept', async t => {
   const vars = { ...ST };
   const { host, mount } = await live(t, vars);
   host.settings.set(null, 'glassStrength', 30);
@@ -126,9 +126,9 @@ test('a SillyTavern theme change re-reads the look: light Glass for a light them
   assert.equal(panel(suite), 'rgba(28,30,44,.52)');
   Object.assign(vars, { '--SmartThemeBodyColor': '#222222', '--SmartThemeBlurTintColor': 'rgba(245,245,245,1)' });
   themeChanged();
-  assert.equal(suite.root.getAttribute('data-scheme'), 'light');
-  assert.equal(panel(suite), 'rgba(255,255,255,.52)');
-  assert.equal(suite.root.style.getPropertyValue('--su-text'), GLASS_LIGHT['--su-text']);
+  assert.equal(suite.root.getAttribute('data-scheme'), 'dark');
+  assert.equal(panel(suite), 'rgba(28,30,44,.52)');
+  assert.equal(suite.root.style.getPropertyValue('--su-text'), GLASS_DARK['--su-text']);
 });
 
 test('Reset Look puts the mock\'s Glass back at once', async t => {

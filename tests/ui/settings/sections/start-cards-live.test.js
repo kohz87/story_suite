@@ -14,7 +14,7 @@ import { staticTextWith, estimateTokens } from '../../../../core/prompt.js';
 import { presetSwitches } from '../../../../core/features.js';
 import { FEATURES as NPC_FEATURES } from '../../../../modules/people/meters/npc-meters-config-parts/features.js';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
-import { createSettingsOverlay } from '../../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../../ui/settings/sections/index.js';
 
 async function live(t, { withTools = true } = {}) {

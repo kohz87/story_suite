@@ -6,7 +6,7 @@ import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { createToolsHandle } from '../../../ui/port/tools-handle.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { settingsCategories } from '../../../ui/select/settings-nav.js';

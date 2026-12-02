@@ -7,7 +7,7 @@ const THEMES = { dark: ['#e6e6ee', 'rgba(22, 22, 30, 0.92)'], light: ['#1c1c24',
 const MODEL_CALLS = /\/api\/(backends\/[^/]+\/(generate|status)|openai\/|novelai\/|horde\/|sd\/|tts\/|translate\/|extra\/)/;
 const SAVES = /\/api\/(settings\/save|chats\/save|chats\/group\/save)/;
 const CLICK = { timeout: 20000 };
-const OPEN = '.sov:not([hidden])';
+const OPEN = '.gframe .setup-body';   // (Settings, Diagnostics and Packs are pages of the game screen: its right column, or the whole screen on a phone)
 
 /**
  * Opens a page at `size` ({ w, h }) in `theme` ('dark' | 'light'). `character` names the character whose last chat is opened
@@ -69,18 +69,21 @@ export async function createSession({ browser, url, size, theme, character = nul
     await page.waitForSelector(OPEN, { timeout: 15000 });
   }
 
+  // Leaving Settings means going to another page of the game screen (People on a desktop, the home list on a phone).
   async function closeSettings() {
-    await page.locator(`${OPEN} button.x`).click(CLICK);
+    const people = page.locator('.gframe .gnav-item[data-page="people"]:visible');
+    if (await people.count()) await people.first().click(CLICK);
+    else for (let i = 0; i < 3 && await page.locator('.gframe .setup-body').count(); i += 1) await page.locator('.gframe .gback:visible, .gframe .sback:visible').first().click(CLICK);
     await page.waitForSelector(OPEN, { state: 'detached', timeout: 15000 });
   }
 
   // A Settings category, by the left column (tablet and desktop) or through the phone's home list and category list.
   async function gotoSection(id) {
-    const side = page.locator(`${OPEN} .gnav [data-category="${id}"]`);
+    const side = page.locator(`.gframe .gnav [data-category="${id}"]`);
     if (!(await side.isVisible())) {
-      const listed = page.locator(`${OPEN} .phonelist [data-category="${id}"]`);
+      const listed = page.locator(`${OPEN} [data-category="${id}"]`);
       for (let i = 0; i < 3 && !(await listed.isVisible()); i += 1) {
-        const back = page.locator(`${OPEN} .sback:visible, ${OPEN} .hback:visible, ${OPEN} .ghome [data-top="settings"]:visible`);
+        const back = page.locator(`.gframe .sback:visible, .gframe .gback:visible, .gframe .ghome-row[data-page="settings"]:visible`);
         if (await back.count()) await back.first().click(CLICK);
       }
       await listed.click(CLICK);
@@ -125,7 +128,7 @@ export async function createSession({ browser, url, size, theme, character = nul
     closeSettings,
     gotoSection,
     async reopenAt(id) { await closeSettings(); await openSettings(); await gotoSection(id); },
-    sections: () => page.evaluate(() => [...new Set([...document.querySelectorAll('.sov:not([hidden]) .scats [data-category]')].map(e => e.dataset.category))]),
+    sections: () => page.evaluate(() => [...new Set([...document.querySelectorAll('.gframe .scats [data-category]')].map(e => e.dataset.category))]),
     controls: () => page.evaluate(listControls),
     values: () => page.evaluate(readValues),
     look: () => page.evaluate(lookPrint),

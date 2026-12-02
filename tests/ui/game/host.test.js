@@ -26,15 +26,16 @@ test('the card button opens the game screen on People; a tap on a person opens t
   suite.destroy();
 });
 
-test('open("story") opens the screen on Story; Settings in the sidebar opens Settings over it', () => {
+test('open("story") opens the screen on Story; Settings in the sidebar is a page of it, not a second window', () => {
   const doc = installFakeDom();
   const suite = mountSuite({ port: createFakePort(), doc });
   suite.open('story');
   const frame = doc.body.querySelector('.gframe');
   assert.equal(frame.dataset.page, 'story');
   frame.querySelector('.gnav-item[data-page="settings"]').click();
-  assert.ok(doc.body.querySelector('.sov'));
-  assert.equal(frame.dataset.page, 'story');
+  assert.equal(frame.dataset.page, 'settings');
+  assert.ok(frame.querySelector('.setup-body'), 'Settings is drawn in the right column');
+  assert.equal(doc.body.querySelectorAll('.gframe').length, 1);
   suite.destroy();
 });
 
@@ -70,4 +71,33 @@ test('the check numbers come from the first module that holds them', () => {
   const settings = id => (id === 'story-director' ? { dcEasy: 10 } : id === 'checks' ? {} : null);
   assert.deepEqual(checkValuesOf(settings), { module: 'story-director', values: { dcEasy: 10 } });
   assert.equal(checkValuesOf(() => null), null);
+});
+
+test('Settings page: a write from the screen\'s story redraw does not rebuild it, and Escape leaves the screen', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  suite.open('settings');
+  const body = doc.body.querySelector('.gframe .setup-body');
+  assert.ok(body, 'Settings is drawn');
+  suite.redraw.markDirty();
+  suite.redraw.flush();
+  assert.equal(doc.body.querySelector('.gframe .setup-body'), body, 'the page is the same node after a redraw of the story');
+  suite.backStack.handleKeydown({ key: 'Escape', preventDefault() {} });
+  assert.equal(doc.body.querySelector('.gframe'), null, 'Escape closed the screen');
+  suite.destroy();
+});
+
+test('a screen opened from the closed card closes the suite window with it; one opened from an open card leaves it open', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  const layer = () => doc.body.querySelector('.su-layer').getAttribute('data-state');
+  suite.open('game');
+  assert.equal(layer(), 'open');
+  doc.body.querySelector('.gframe [data-act="close"]').click();
+  assert.equal(layer(), 'closed');
+  suite.open();
+  doc.body.querySelector('[data-card="character"] [aria-label="Game screen"]').click();
+  doc.body.querySelector('.gframe [data-act="close"]').click();
+  assert.equal(layer(), 'open');
+  suite.destroy();
 });

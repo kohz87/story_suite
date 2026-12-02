@@ -43,7 +43,7 @@ test('controls remount with the chosen switch', () => {
   assert.equal(h.state.variant, 'rpgOff');
   h.apply({ theme: 'light', width: 360 });
   assert.equal(frame.querySelectorAll('.su-layer').length, 1);
-  assert.equal(h.suite().root.getAttribute('data-scheme'), 'light');
+  assert.equal(h.suite().root.getAttribute('data-scheme'), 'dark', 'the panel is always dark');
   assert.equal(frame.style.width, '360px');
 });
 

@@ -4,8 +4,8 @@
 .world-map-body{position:relative;width:100%}
 .world-map-empty{padding:24px;font:400 13px var(--su-font);color:var(--su-muted)}
 .world-zoom{position:absolute;top:8px;right:8px;z-index:2;display:grid;gap:4px}
-.su-root .world-zoom button{width:30px;height:30px;padding:0;border-radius:8px;border:0;background:#fff;color:#2a2c3a;font:900 15px/1 var(--su-font);box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer}
-.world-you{position:absolute;left:8px;bottom:8px;z-index:2;max-width:calc(100% - 16px);padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.92);color:#2a2c3a;font:800 12.5px var(--su-font);pointer-events:none}
+.su-root .world-zoom button{width:30px;height:30px;padding:0;border-radius:8px;border:0;background:#171717;color:#d6d8e1;font:900 15px/1 var(--su-font);box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer}
+.world-you{position:absolute;left:8px;bottom:8px;z-index:2;max-width:calc(100% - 16px);padding:3px 9px;border-radius:8px;background:rgba(23,23,23,.92);color:#d6d8e1;font:800 12.5px var(--su-font);pointer-events:none}
 .world-boxes{display:flex;flex-direction:column;gap:10px;min-width:0}
 /* a phone has one column: Route, Here and now, Nearby */
 .world-col{display:contents}
@@ -14,20 +14,20 @@
 .world-now{order:2}
 .world-nearby{order:3}
 .world-rt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%;max-width:340px;margin:4px auto 0}
-.world-end{display:flex;flex-direction:column;min-width:0;padding:4px 10px;border:1px solid #dcdde6;border-radius:9px;background:#fff}
+.world-end{display:flex;flex-direction:column;min-width:0;padding:4px 10px;border:1px solid #222330;border-radius:9px;background:#171717}
 .world-end small{font:800 12px var(--su-font);color:var(--su-muted)}
 .world-end b,.su-root .world-place{font:800 14px var(--su-font);color:var(--su-text);background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .world-mid{display:flex;flex-direction:column;align-items:center;max-width:96px;text-align:center;line-height:1.25;color:var(--su-info-t)}
 .world-mid b{font:800 15px/1.25 var(--su-font)}
 .world-mid span{font-weight:900}
-.su-root .world-travel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;padding:3px;border:0;border-radius:9px;background:#f1f1f6;box-shadow:none}
+.su-root .world-travel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;padding:3px;border:0;border-radius:9px;background:#191923;box-shadow:none}
 .su-root .world-travel button{min-height:30px;padding:4px 0;border:0;border-radius:7px;background:transparent;color:var(--su-muted);font:800 12.5px var(--su-font);cursor:pointer}
 .su-root .world-travel button[aria-pressed="true"]{background:var(--su-panel2);color:var(--su-text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .world-via{margin:6px 0 2px;text-align:center;font:400 12.5px var(--su-font);color:var(--su-muted)}
 .world-via:empty{display:none}
 .world-line{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;padding:6px 2px;border-bottom:1px solid var(--su-line2);font:400 14px/1.5 var(--su-font);color:var(--su-text)}
 .world-line:last-child,.su-root .world-nr:last-child{border-bottom:0}
-.world-line b{font:800 13px/1.6 var(--su-font);color:#4a4c66}
+.world-line b{font:800 13px/1.6 var(--su-font);color:#bebfd0}
 .su-root .world-nr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:5px 8px;border:0;border-bottom:1px solid var(--su-line2);border-radius:0;background:none;color:var(--su-text);font:400 13.5px var(--su-font);text-align:left;cursor:pointer}
 .world-nr small{font:400 12.5px var(--su-font);color:var(--su-muted);white-space:nowrap}
 /* the small controls keep the design's size and own a finger-sized hit area */

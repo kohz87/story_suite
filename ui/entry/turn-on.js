@@ -60,7 +60,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const suite = mountSuite({ port, doc, host: doc.body, prefs: folds, theme: 'follow', look: () => StoryBlock.sdk?.settings?.() });
   // The New character window (the port's `open` reaches it first: the old host's window never opens too).
   const wizard = attachWizard({ doc, ctx, sdk: StoryBlock.sdk, suite, screens: StoryBlock.screens });
-  const entry = addMenuEntry(doc, { label: 'Story Suite', onClick: () => suite.open('now') });
+  const entry = addMenuEntry(doc, { label: 'Story Suite', onClick: () => suite.open('game') });
   const chatEl = () => doc.querySelector('#chat');
   const putChoice = text => putChoiceIn(doc, text); // (adds to the message box on its own line: put-choice.js)
   const openPersonOr = (id, name) => { if (!pageHandles.openPerson?.({ id, name })) suite.open('people'); }; // (the person's own page, the same opener NPC State's "open dossier" uses)
@@ -71,11 +71,11 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const surfaces = createChatSurfaces({
     messagesEl: chatEl(),
     prefs: folds,
-    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: tab => suite.open(tab), onOpenPerson: openPersonOr }),
+    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: page => suite.open(page), onOpenPerson: openPersonOr }),
     handlers: {
       onEdit: editReply, onRereadAt: rereadAt,
       onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) rereadAt(at); },
-      onOpenSuite: tab => suite.open(tab), onOverdue: () => suite.open('journal'), onOffers: () => { suite.open('now'); suite.settings(); }, // (the pack offers live in Settings › Packs and trackers now)
+      onOpenSuite: () => suite.open('game'), onOverdue: () => suite.open('story'), onOffers: () => suite.settings(), // (the pack offers live in Settings › Packs and trackers now)
       onOpenPerson: openPersonOr, onChoice: putChoice,
     },
   });
@@ -85,7 +85,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   let button = null;
   let sheet = null;
   const refresh = () => {
-    addDrawerButtons(doc, { onSettings: () => { suite.open('now'); suite.settings(); }, onOpen: () => suite.open('now'), title: `Story Suite ${SUITE_VERSION}`, status: drawerStatus(StoryBlock.sdk) });
+    addDrawerButtons(doc, { onSettings: () => suite.settings(), onOpen: () => suite.open('game'), title: `Story Suite ${SUITE_VERSION}`, status: drawerStatus(StoryBlock.sdk) });
     const vm = port.view('chat', { replies: drawnReplies(chatEl()) });
     surfaces.refresh(vm);
     // The head reply's own action bar (the reply the sheet is about), not the last message's: that may be the reader's.
@@ -101,7 +101,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
         if (sheet) { sheet.remove(); sheet = null; return; }
         const close = () => { sheet?.remove(); sheet = null; };
         sheet = replySheet(port.view('chat', { replies: [] })?.replyMenu, {
-          onOpenSuite: tab => suite.open(tab),
+          onOpenSuite: () => suite.open('game'),
           // The sheet is the head reply's: Re-read reads its (possibly edited) text again.
           onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); close(); if (at >= 0) port.reread(at); },
           // The sheet is the head reply's: its repaired lines are taken out and the reply is read again (the repair is not asked again).

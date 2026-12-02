@@ -132,8 +132,8 @@ test('a sheet with no close button (the tracker editor) keeps 14 Tabs and Shift+
   const page = await stPage(1280);
   // (Packs › Custom data › Edit opens the trackers sheet and that tracker's editor)
   await page.evaluate(() => globalThis.suite.settings());
-  await page.click('body > .su-layer .gnav [data-top="packs"]');
-  await page.click('body > .su-layer .sov .btn2:text-is("Edit") >> nth=0');
+  await page.click('body > .su-layer .gnav-item[data-page="packs"]');
+  await page.click('body > .su-layer .gframe .btn2:text-is("Edit") >> nth=0');
   await page.waitForSelector('.sh-ov[data-sheet="tracker-editor"]');
   assert.equal((await where(page)).sheet, true, 'the sheet has the focus on open');
   let out = 0;

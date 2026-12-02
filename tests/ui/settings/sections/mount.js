@@ -2,7 +2,7 @@
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
 import { buildSettings } from '../../../../ui/fixtures/settings.js';
 import { renderSettingsSection } from '../../../../ui/settings/sections/index.js';
-import { createSettingsOverlay } from '../../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../../helpers/settings-shell.js';
 
 /** Returns { el, ov, calls, settings, sec, page(id) } over `buildSettings()` merged with `extra`; `hooks.onAction` replaces the recording one. */
 export function mountSettings(extra = {}, hooks = {}) {

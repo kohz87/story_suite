@@ -12,16 +12,16 @@ import { skyFor } from './theme/sky.js';
 import { lookOf, lookTheme } from './theme/look.js';
 import { createPrefs } from './runtime/prefs.js';
 import { defaultViews } from './shell/default-views.js';
-import { createSettingsOverlay } from './settings/overlay.js';
+import { createSetupController } from './game/setup-controller.js';
+import { createSetupActions } from './settings/setup-actions.js';
 import { renderSettingsSection } from './settings/sections/index.js';
-import { SCENE_SPOILERS } from './select/director-rows.js';
 import { PANELBG_KEY, applyPanelBg } from './settings/panel-bg.js';
 import { DEVELOPER_KEY } from './settings/developer.js';
 import { createGameHost } from './game/game-host.js';
 import { openTrackersSheet } from './game/trackers-sheet.js';
 
 // The game screen's pages a caller may ask the suite to open by name (they were tabs once).
-const GAME_PAGES = new Set(['people', 'story', 'calendar', 'pulse']);
+const GAME_PAGES = new Set(['people', 'story', 'calendar', 'pulse', 'settings', 'diagnostics', 'packs']);
 // A window under this width draws the phone layout (ui/css/game.css).
 const PHONE_WIDTH = 720;
 
@@ -30,11 +30,11 @@ const stVar = doc => name => {
   try { return String(doc?.defaultView?.getComputedStyle?.(doc.documentElement)?.getPropertyValue?.(name) ?? ''); } catch { return ''; }
 };
 
+// The suite is always dark (owner, 2 Dec): the card, the tabs and the game screen keep the dark panel whatever SillyTavern's theme is. Follow SillyTavern still takes its colours when its theme is dark.
 function resolveTheme(theme, doc) {
-  if (theme === 'light') return { tokens: GLASS_LIGHT, scheme: 'light' };
   if (theme === 'follow') {
     const tokens = followSt({ doc });
-    return { tokens, scheme: tokens['--su-hp'] === GLASS_LIGHT['--su-hp'] ? 'light' : 'dark' };
+    if (tokens['--su-hp'] !== GLASS_LIGHT['--su-hp']) return { tokens, scheme: 'dark' };
   }
   return { tokens: GLASS_DARK, scheme: 'dark' };
 }
@@ -69,27 +69,25 @@ export function mountSuite(options = {}) {
   let flags = readFlags(port, override);
   let scheme = 'dark';
   let destroyed = false;
+  let backToChat = false;   // the game screen opened the suite window itself: closing it closes the window too
 
   const prefs = options.prefs ?? createPrefs({ port, storage: options.storage ?? null });
-  let settingsOverlay = null;
-  const openSettings = (page) => {
-    const settings = port.view('settings');
-    if (!settings || destroyed) return port.command('suite.settings', {});
-    settingsOverlay?.destroy();
-    settingsOverlay = createSettingsOverlay({
-      doc, host: view.root, settings: { ...settings, developer: prefs.getFold(DEVELOPER_KEY, false), panelBg: prefs.getFold(PANELBG_KEY, false) }, backStack, subtitle: 'this chat', renderSection: renderSettingsSection, prefs,
-      onChange: (key, value) => (key === DEVELOPER_KEY ? prefs.setFold(key, value) : key === PANELBG_KEY ? setPanelBg(value) : key === SCENE_SPOILERS.key ? ({ ok: true, value: !prefs.setSpoiler('scene', value !== true) }) : relook(port.command('settings.set', { key, value }))),
-      onAction: (key, value) => (key === 'trackers.open' ? openTrackers(value) : key === 'people.open' ? openPerson(value) : key === 'people.reread' ? port.command('npc.refresh', value) : key === 'packs.offer' ? port.command('packs.offer', value) : relook(port.command('settings.action', { key, value }))), onView: (name, args) => port.view(name, args),
-    });
-    settingsOverlay.open(typeof page === 'string' ? page : undefined);
-    return port.command('suite.settings', {});
+  // Settings, Diagnostics and Packs are pages of the game screen (ui/game/setup-controller.js, made fresh each time the screen opens).
+  const makeSetup = repaint => createSetupController({
+    snapshot: () => { const settings = port.view('settings'); return settings ? { ...settings, developer: prefs.getFold(DEVELOPER_KEY, false), panelBg: prefs.getFold(PANELBG_KEY, false) } : {}; },
+    view: (name, args) => port.view(name, args), actions: setupActions, prefs, narrow: () => phone(), repaint, renderSection: renderSettingsSection, doc, backStack,
+  });
+  // Settings › Packs and trackers: a tracker is added from a template and edited in the trackers sheet, opened over the game screen.
+  const openTrackers = where => { openTrackersSheet(where, { port, doc, backStack, sheetHost: view.root }); return { ok: true }; };
+  // Settings › People › People in this chat: Open shows the person's dossier over the screen.
+  const openPerson = ({ id, name } = {}) => ({ ok: views.openPerson([String(id ?? ''), String(name ?? '').trim().toLocaleLowerCase()]) });
+  const phone = () => { const wide = view.root.clientWidth; return wide > 0 && wide < PHONE_WIDTH; };
+  // The game screen (the card's top-right button, the drawer's Settings) is the one full screen; a port with no game view says so through its own command.
+  const openGame = page => {
+    if (gameHost.open(typeof page === 'string' ? page : null)) return true;
+    port.command('suite.settings', {});
+    return false;
   };
-  // Settings › Packs and trackers: a tracker is added from a template and edited in the trackers sheet, so each button there closes Settings and opens it.
-  const openTrackers = (where) => { settingsOverlay?.close(); openTrackersSheet(where, { port, doc, backStack, sheetHost: view.root }); return { ok: true }; };
-  // Settings › People › People in this chat: Open closes Settings and shows the person's dossier.
-  const openPerson = ({ id, name } = {}) => { settingsOverlay?.close(); return { ok: views.openPerson([String(id ?? ''), String(name ?? '').trim().toLocaleLowerCase()]) }; };
-  // The game screen (the card's top-right button) over the tabs; a port with no game view opens Settings instead.
-  const openGame = page => (gameHost.open(typeof page === 'string' ? page : null) ? true : openSettings());
   const views = defaultViews({
     port, prefs, backStack, doc, tabHost: () => tabHost, onGame: openGame, game: { isOpen: () => gameHost.isOpen(), close: () => gameHost.close() },
     onChat: () => view.close(), refresh: () => showTab(tabHost.current()), width: () => tabHost.panel.clientWidth,
@@ -97,7 +95,7 @@ export function mountSuite(options = {}) {
   // Settings › Look (theme/look.js) when the mount reads it: its theme, and its Text size as the root's `data-text` (the zoom in shell.css).
   const readLook = () => { try { return lookOf(look()); } catch { return lookOf(null); } };
   // Panel background (a device setting) goes in too: with it Off, Glass strength also lifts the cards off the flat colour (theme/look.js).
-  const pickTheme = () => (look ? lookTheme({ ...readLook(), panelBg: prefs.getFold(PANELBG_KEY, false) }, stVar(doc)) : { ...resolveTheme(theme, doc), zoom: null });
+  const pickTheme = () => (look ? lookTheme({ ...readLook(), panelBg: prefs.getFold(PANELBG_KEY, false) }, stVar(doc), { scheme: 'dark' }) : { ...resolveTheme(theme, doc), zoom: null });
   const setPanelBg = value => { const on = applyPanelBg(view.root, prefs.setFold(PANELBG_KEY, value)); if (look && !destroyed) applyLook(); return on; };
   const picked = pickTheme();
   scheme = picked.scheme;
@@ -107,11 +105,14 @@ export function mountSuite(options = {}) {
   markPanelStyle();
   const gameHost = createGameHost({
     doc, host: view.content, port, prefs, backStack, behind: () => [tabHost.el],
-    narrow: () => { const wide = view.root.clientWidth; return wide > 0 && wide < PHONE_WIDTH; },
+    narrow: phone, makeSetup,
     openPerson: personId => views.openPerson([String(personId)]),
-    links: { settings: () => openSettings(), diagnostics: () => openSettings('diagnostics'), packs: () => openSettings('packs') },
+    // The tab host (the "‹ Chat" header and the old tabs) is out of sight while the screen is up; closing a screen that opened from the closed card leaves the reader on the chat.
+    onOpen: () => { tabHost.el.hidden = true; },
+    onClose: () => { tabHost.el.hidden = false; if (backToChat) { backToChat = false; view.close(); } },
     onChanged: () => redraw.markDirty(),
   });
+  const setupActions = createSetupActions({ port, prefs, relook: answer => relook(answer), setPanelBg, openTrackers, openPerson });
   let shown = '';
   function applyLook(next = pickTheme()) {
     const key = JSON.stringify(next);
@@ -220,18 +221,21 @@ export function mountSuite(options = {}) {
     // Opening on a tab the strip does not list reads the flags first (an activity that just began has its tab); opening on a tab closes a person's page left open over the tabs.
     open(tab) {
       if (destroyed) return false;
-      if (tab === 'now') { refreshFlags(); tab = tabHost.tabs()[0]; }   // (the Now tab is gone: callers that still ask for it get the first tab listed: Party, or Bag with the RPG off)
-      const page = GAME_PAGES.has(tab) ? tab : null;   // (People and Story are the game screen's pages)
-      if (page) tab = undefined;
+      // 'game' is the game screen (its first page); a game page, Settings, Diagnostics and Packs open it on that page. 'now' and the tab ids are the card's own tabs.
+      const wantGame = tab === 'game' || GAME_PAGES.has(tab);
+      const page = GAME_PAGES.has(tab) ? tab : null;
+      if (wantGame) tab = undefined;
+      else if (tab === 'now') { refreshFlags(); tab = tabHost.tabs()[0]; }   // (the Now tab is gone: callers that still ask for it get the first tab listed: Party, or Bag with the RPG off)
       if (tab && !tabHost.tabs().includes(tab)) refreshFlags();
       if (tab) views.closePage?.();
       if (tab && tab !== tabHost.current()) tabHost.select(tab);
       if (look) applyLook();
+      const wasOpen = view.isOpen();
       const opened = view.open();
       redraw.setVisibleTab(tabHost.current());
       redraw.reveal();
       redraw.flush();
-      if (page) { views.closePage?.(); openGame(page); } else if (tab) gameHost.close();
+      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); } else if (tab) { backToChat = false; gameHost.close(); }
       return opened;
     },
     close: () => view.close(),
@@ -239,10 +243,10 @@ export function mountSuite(options = {}) {
     person(keys) {
       if (destroyed) return false;
       if (!views.personKey(keys)) return false;
-      this.open();
+      this.open('game');
       return views.openPerson(keys);
     },
-    settings: () => (destroyed ? null : openSettings()),
+    settings() { if (destroyed) return null; this.open('settings'); return port.command('suite.settings', {}); },
     destroy() {
       if (destroyed) return;
       destroyed = true;
@@ -251,7 +255,6 @@ export function mountSuite(options = {}) {
       unbindKeys();
       unbindBack();
       redraw.destroy();
-      settingsOverlay?.destroy();
       view.destroy();
     },
   };

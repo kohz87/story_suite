@@ -1,5 +1,6 @@
 // Holds the game screen over the suite: opens and closes it, draws its pages from the port's `game` view, sends what they ask for, and redraws after each answer.
 import { createGameScreen } from './game-screen.js';
+import { setupPageBuilders } from './setup-pages.js';
 import { createPressHold } from './press-hold.js';
 import { buildPeoplePage } from './people/people-page.js';
 import { buildCalendarPage } from './calendar/calendar-page.js';
@@ -14,22 +15,26 @@ const TYPING = new Set(['TEXTAREA', 'INPUT', 'SELECT']);
 
 /**
  * Options: `doc`, `host` (where the screen is drawn), `port`, `prefs`, `backStack`, `narrow()` (the phone layout is on), `behind()` (elements made inert while the screen is open),
- * `openPerson(personId)` (the dossier opens over the screen), `links` ({ settings, diagnostics, packs }: the windows those pages open), `onChanged()` (something was written: the suite redraws).
+ * `openPerson(personId)` (the dossier opens over the screen), `makeSetup(repaint)` (a fresh Setup controller, ui/game/setup-controller.js, made each time the screen opens: Settings, Diagnostics and Packs are its pages),
+ * `onOpen()` / `onClose()` (the screen came up / went away), `onChanged()` (something was written: the suite redraws).
  * Returns { open(page?), close(), isOpen(), update(vm), view() }.
  */
 export function createGameHost(options = {}) {
-  const { doc = globalThis.document, host, port, prefs = null, backStack = null, narrow = () => false, behind = () => [], openPerson = null, links = {}, onChanged = null } = options;
+  const { doc = globalThis.document, host, port, prefs = null, backStack = null, narrow = () => false, behind = () => [], openPerson = null, makeSetup = null, onOpen = null, onClose = null, onChanged = null } = options;
   let vm = null;
   let screen = null;
   let release = null;
   let opener = null;
   let stilled = [];
   let hold = null;
+  let setup = null;
+  // (Setup pages draw themselves after a write, so a typed field keeps its focus: only Story and Pulse writes redraw the screen)
+  const onSetup = () => Boolean(setup) && ['settings', 'diagnostics', 'packs'].includes(screen?.current());
 
   function changed() {
     if (!screen) return;
     vm = port.view('game') ?? vm;
-    hold.redraw();
+    if (!onSetup()) hold.redraw();
     onChanged?.();
   }
   const send = async (name, payload) => {
@@ -63,17 +68,20 @@ export function createGameHost(options = {}) {
     hold.stop();
     screen.el.remove();
     screen = null;
+    setup = null;
     for (const node of stilled) node.removeAttribute('inert');
     stilled = [];
     if (release && !fromStack) release();
     release = null;
     if (mine) opener?.focus?.({ preventScroll: true });
     opener = null;
+    onClose?.();
     return true;
   }
 
-  // Escape and the browser's Back: on a phone a page goes back to the home list first, then the screen closes.
+  // Escape and the browser's Back: a Setup page steps back first (an open editor, the search, a category), then on a phone a page goes back to the home list, then the screen closes.
   function back() {
+    if (screen?.stepBack()) return false;
     if (screen && narrow() && screen.current() !== 'home') { screen.show('home'); return false; }
     close(true);
     return true;
@@ -85,8 +93,9 @@ export function createGameHost(options = {}) {
     vm = fresh;
     if (screen) { screen.show(page ?? screen.current()); return true; }
     opener = doc?.activeElement ?? null;
+    setup = makeSetup ? makeSetup(() => screen?.refresh()) : null;
     screen = createGameScreen({
-      pages, links, homeSub: () => vm.home, head: () => vm.head,
+      pages: setup ? { ...pages, ...setupPageBuilders(setup, { repaint: () => screen?.refresh() }) } : pages, setup, homeSub: () => vm.home, head: () => vm.head,
       initial: page ?? (narrow() ? 'home' : 'people'), onClose: () => close(),
     });
     hold = createPressHold(screen.el, doc, () => screen?.refresh());
@@ -96,6 +105,7 @@ export function createGameHost(options = {}) {
     host.appendChild(screen.el);
     if (backStack) release = backStack.push({ id: 'game', layer: 'settings', close: back });
     screen.el.querySelector('[data-act="close"]')?.focus?.();
+    onOpen?.();
     return true;
   }
 
@@ -108,6 +118,7 @@ export function createGameHost(options = {}) {
     update(next) {
       if (!screen || !next) return;
       vm = next;
+      if (onSetup()) return;
       const active = doc?.activeElement ?? null;
       if (active && TYPING.has(String(active.tagName).toUpperCase()) && screen.el.contains?.(active)) return;
       hold.redraw();

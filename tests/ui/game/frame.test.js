@@ -64,17 +64,14 @@ test('the screen opens the home by default, shows a page builder, and marks unkn
   assert.equal(screen.current(), 'home');
 });
 
-test('a nav item that is a link opens its own window and leaves the page; a redraw keeps the page\'s own memo', () => {
+test('a redraw keeps the page\'s own memo and the head', () => {
   installFakeDom();
-  const linked = [];
   const memos = [];
   const screen = createGameScreen({
     pages: { story: memo => { memos.push(memo); return globalThis.document.createElement('p'); } },
-    links: { settings: () => linked.push('settings') }, head: () => ({ name: 'Rav', sub: 'Pack · 1 Oct' }), initial: 'story',
+    head: () => ({ name: 'Rav', sub: 'Pack · 1 Oct' }), initial: 'story',
   });
-  screen.el.querySelector('.gnav-item[data-page="settings"]').click();
   screen.refresh();
-  assert.deepEqual(linked, ['settings']);
   assert.equal(screen.current(), 'story');
   assert.equal(memos[0], memos[1]);
   assert.equal(screen.el.querySelector('.gsub').textContent, '· Pack · 1 Oct');
