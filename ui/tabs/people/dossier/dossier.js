@@ -34,9 +34,9 @@ export function dossierPage(first, ctx = {}) {
   const root = h('div', { class: 'dossier dov', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${d.name}’s dossier`, dataset: { personId: d.id } }, barSlot, noteSlot, body, libSlot);
   let shut = false;
   let drawnId = null; // whose sheet is on screen: opened "more" texts are kept across a redraw of the same person
-  // The port's views are worked out afresh on every read (every person's queries): the library's people and the map's are read once, and again only after an update.
+  // The port's views are worked out afresh on every read: the library's people and the map's are read once, and again only after an update.
   const views = { lib: null, people: null };
-  const libPeople = () => (views.lib ??= libraryPeople(ctx.port?.view?.('dossier')));
+  const libPeople = () => (views.lib ??= libraryPeople(ctx.port?.view?.('dossierList')));
   const peopleView = () => (views.people ??= ctx.port?.view?.('people') ?? {});
   root.addEventListener('keydown', tabTrap(root, { isOn: () => !shut }));
 
@@ -59,10 +59,9 @@ export function dossierPage(first, ctx = {}) {
   };
   // Another person from the library, a tie or the map: shown in place (the library and the map's lens stay), from the top of their sheet.
   function show(id) {
-    const all = ctx.port?.view?.('dossier');
-    const next = all?.[id];
+    const next = ctx.port?.view?.('dossier', { personId: id });
     if (!next || shut) return;
-    views.lib = libraryPeople(all);
+    views.lib = null;
     release('menu');
     Object.assign(state, { menu: false, sure: false, tab: 'dossier', following: Boolean(next.following), map: { ...state.map, sel: null, focus: null } });
     d = next;

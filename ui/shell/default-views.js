@@ -22,14 +22,14 @@ export function defaultViews({ port, tabHost = () => null, prefs = null, backSta
   let openId = null;
   let hereStart = null;
   const openDossier = (personId) => {
-    const vm = port.view('dossier')?.[personId];
+    const vm = port.view('dossier', { personId });
     const host = tabHost()?.el?.parentNode;
     if (!vm || !host) return;
     dossier?.close();
     const from = tabHost().current();
     const opener = doc?.activeElement ?? null;
     const el = dossierPage(vm, {
-      port, prefs, backStack, go, youName: port.view('card')?.you?.name,
+      port, prefs, backStack, go,
       // (the library, a tie or the map showed another person in place: a redraw after a reply reads that one)
       onPerson: (id) => { if (dossier === el) openId = id; },
       onClose: () => {
@@ -62,21 +62,32 @@ export function defaultViews({ port, tabHost = () => null, prefs = null, backSta
     if (tab) tabHost()?.select(tab);
     // (a face tapped elsewhere, `go('here', { focus: personId })`: the Here tab shows that person's card, once)
     if (tab === 'here' && args?.focus) { hereStart = String(args.focus); if (tabHost()?.current() === 'here') refresh?.(); }
-    if (args) port.command('suite.go', { tab, ...args });
+  };
+  // A dossier built once off the page (no back-stack, never attached) so the first tap on a person draws a warm sheet; the one `personId`, or the first person listed.
+  const warmDossier = (personId = null) => {
+    const id = personId ?? port.view('dossierList')?.[0]?.id;
+    const vm = id ? port.view('dossier', { personId: id }) : null;
+    if (vm) dossierPage(vm, { port, prefs, go });
   };
   const ctx = { port, prefs, go };
   const built = createTabViews({ port, prefs, go, backStack, doc, width, refresh, focusPerson: () => { const s = hereStart; hereStart = null; return s; } });
   return {
     // A person's page left open: closed when the suite is opened on a tab (it would cover the tab asked for).
     closePage: () => dossier?.close(),
+    warmDossier,
     // The open dossier's record as it is now (null when none is open), and a redraw of it from a fresh read.
     hasDossier: () => dossier !== null,
-    openDossier: () => (dossier ? port.view('dossier')?.[openId] ?? null : null),
+    openDossier: () => (dossier ? port.view('dossier', { personId: openId }) : null),
     updateDossier: vm => dossier?.update?.(vm),
     // The first of `keys` (a store id or a lower-case name) that has a dossier, or null.
     personKey: (keys) => {
-      const known = port.view('dossier') ?? {};
-      return (Array.isArray(keys) ? keys : [keys]).find(item => typeof item === 'string' && item && Object.hasOwn(known, item)) ?? null;
+      const rows = port.view('dossierList') ?? [];
+      const wanted = (Array.isArray(keys) ? keys : [keys]).filter(item => typeof item === 'string' && item);
+      for (const item of wanted) {
+        const row = rows.find(each => each.id === item) ?? rows.find(each => String(each.name ?? '').trim().toLocaleLowerCase() === item);
+        if (row && port.view('dossier', { personId: row.id })) return row.id;
+      }
+      return null;
     },
     // Opens the first of `keys` that has a dossier, over what is on screen; false when none has one.
     openPerson(keys) {

@@ -20,6 +20,7 @@ import { DEVELOPER_KEY } from './settings/developer.js';
 import { createGameHost } from './game/game-host.js';
 import { openEditWindow } from './tabs/you/edit-window.js';
 import { openTrackersSheet } from './game/trackers-sheet.js';
+import { scheduleWarm, warmPortraits } from './shell/warm-up.js';
 
 // The game screen's pages a caller may ask the suite to open by name (they were tabs once).
 const GAME_PAGES = new Set(['people', 'story', 'calendar', 'pulse', 'settings', 'diagnostics', 'packs']);
@@ -55,7 +56,7 @@ function readFlags(port, override) {
  * `theme` ('dark' | 'light' | 'follow'), `tabs` (id → (view, ctx) => node), `card` ((view, ctx) => node),
  * `schedule` (frame scheduler for tests), `initial` (first tab),
  * `storage` (a localStorage-like store: device preferences survive a reload), `look` (() → the host settings: Settings › Look's Panel style, Glass strength, Font and Text size decide the theme in place of `theme`, read again
- * on open, after every Settings change and when SillyTavern's theme changes). Returns `{ open(tab or game page), close(), person(keys), settings(), destroy(), ... }`.
+ * on open, after every Settings change and when SillyTavern's theme changes). Returns `{ open(tab or game page), close(), person(keys), warm(), settings(), destroy(), ... }`.
  */
 export function mountSuite(options = {}) {
   const { port, doc = globalThis.document, host = doc?.body, flags: override = null, theme = 'dark' } = options;
@@ -256,6 +257,17 @@ export function mountSuite(options = {}) {
       if (!views.personKey(keys)) return false;
       this.open('game');
       return views.openPerson(keys);
+    },
+    // Gets the first open ready while the page is idle: the views read once, the game screen and a dossier built off the page, the portraits decoding. Returns a stop function.
+    warm() {
+      if (destroyed) return () => {};
+      const win = doc?.defaultView ?? null;
+      return scheduleWarm(win, [
+        () => { port.view('card'); port.view(tabHost.current()); },
+        () => gameHost.warm(),
+        () => views.warmDossier(),
+        () => warmPortraits(win, (port.view('dossierList') ?? []).map(row => row.portrait)),
+      ]);
     },
     settings() { if (destroyed) return null; this.open('settings'); return port.command('suite.settings', {}); },
     destroy() {

@@ -60,7 +60,7 @@ function mount(currentId = 'buddy', cast = CAST) {
   const doc = installFakeDom();
   const base = createFakePort({ views: fixture('default') });
   const view = viewOf(cast);
-  const port = { ...base, view: (name, args) => (name === 'dossier' ? view : base.view(name, args)), command: base.command.bind(base) };
+  const port = { ...base, view: (name, args) => (name === 'dossierList' ? Object.values(view) : name === 'dossier' && args?.personId ? view[args.personId] ?? null : base.view(name, args)), command: base.command.bind(base) };
   const root = dossierPage(view[currentId], { port });
   doc.body.append(root);
   const strip = () => root.querySelector('.dlib');

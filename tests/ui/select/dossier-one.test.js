@@ -1,16 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dossierOne } from '../../../ui/select/dossier-one.js';
-import { dossierMap } from '../../../ui/select/people-parts.js';
 import { DOSSIER_SHAPE } from '../../../ui/contract/dossier.js';
 import { checkShape } from '../../../ui/contract/shapes.js';
 import { fakeReader } from './dossier-fixtures.js';
 
 describe('dossierOne', () => {
-  it('gives one person the view-model the whole map gives them, matching DOSSIER_SHAPE', () => {
+  it('gives one person their view-model, matching DOSSIER_SHAPE', () => {
     const one = dossierOne(fakeReader(), 'a');
     assert.deepEqual(checkShape(one, DOSSIER_SHAPE), []);
-    assert.deepEqual(one, dossierMap(fakeReader())['a']);
+    assert.equal(one.id, 'a');
     assert.equal(one.name, 'Sister Temiwa');
     assert.equal(one.here, true);
     assert.equal(one.portrait, 'https://example.invalid/temiwa.png');

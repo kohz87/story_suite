@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Opening a person's dossier, or the game screen, from the reply card is quick even on the first tap: the screen is made ready when the page is idle, and a dossier reads only its own person.
 - The game screen's People page groups everyone into With you, Here, Met elsewhere, Away and Dead (folded), with a sort by last seen, name or closeness, a search across all, and dead cards greyed.
 - Journal: News shows what is going on first; the last 10 ended items are in a folded Past news box, older news is on its day in the Calendar. On a wide screen the Journal has two columns.
 - No more New character window: your character is your persona plus skills. Skills Edit is now a big window like the game screen, and it can Export your skills to a file or text and Import them into a new chat.

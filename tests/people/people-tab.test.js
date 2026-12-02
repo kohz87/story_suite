@@ -22,7 +22,7 @@ function proveTab(rig, label) {
   const vm = port.view('people');
   assert.deepEqual(checkShape(vm, PEOPLE_SHAPE), [], `${label}: People matches PEOPLE_SHAPE`);
   assert.deepEqual(names(vm), wanted(rig), `${label}: the tab lists the head's people`);
-  const pages = port.view('dossier');
+  const pages = Object.fromEntries(vm.here.concat(vm.elsewhere, vm.deceased).map(card => [card.personId, port.view('dossier', { personId: card.personId })]));
   for (const card of [...vm.here, ...vm.elsewhere, ...vm.deceased]) {
     assert.equal(pages[card.personId]?.name, card.name, `${label}: ${card.name}'s id opens their dossier`);
     assert.deepEqual(checkShape(pages[card.personId], DOSSIER_SHAPE), [], `${label}: dossier ${card.name} matches DOSSIER_SHAPE`);
@@ -84,7 +84,7 @@ test('the tab answers from the store while NPC State\'s memory disagrees: a pers
   rig.live.state.npcs = rig.live.state.npcs.filter(person => person.id !== idOf('tom'));   // (the cache lost Tom; the store keeps him)
   const vm = portOf(rig).view('people');
   assert.deepEqual(names(vm), ['MIRA', 'TOM']);
-  assert.equal(portOf(rig).view('dossier')[idOf('tom')].name, 'TOM');
+  assert.equal(portOf(rig).view('dossier', { personId: idOf('tom') }).name, 'TOM');
 });
 
 test('Follow is the store\'s flag: people.follow shows the star on the card and the dossier, and it follows a swipe back and a reload', async t => {
@@ -94,7 +94,7 @@ test('Follow is the store\'s flag: people.follow shows the star on the card and 
   assert.equal((await rig.host.sdk.command('people.follow', { id: idOf('mira'), on: true })).ok, true);
   const view = r => portOf(r).view('people').here.find(card => card.name === 'MIRA');
   assert.equal(view(rig).followed, true);
-  assert.equal(portOf(rig).view('dossier')[idOf('mira')].following, true);
+  assert.equal(portOf(rig).view('dossier', { personId: idOf('mira') }).following, true);
   await rig.host.swipe('Other two.');
   await rig.host.st.swipeTo(rig.host.store.headIndex(), 0);
   assert.equal(view(rig).followed, true, 'swipe back keeps the flag');
@@ -113,7 +113,7 @@ test('the harness-only fields have real data: Likes, a tie\'s person link and po
     state.npcs[0].customFields = { Likes: 'plain bread, sea songs' };
     state.portraitAssets = { [idOf('tom')]: { path: '/user/files/tom.webp', type: 'image/webp', hash: 'h' } };
   });
-  const mira = () => portOf(rig).view('dossier')[idOf('mira')];
+  const mira = () => portOf(rig).view('dossier', { personId: idOf('mira') });
   assert.deepEqual(mira().profile.likes, ['plain bread', 'sea songs']);
   assert.deepEqual(mira().ties, [
     { personId: idOf('tom'), name: 'TOM', line: 'her brother · teases her', portrait: '/user/files/tom.webp' },
@@ -153,7 +153,7 @@ test('a chat change shows the other chat\'s people (none for a new one) and the 
   const empty = portOf(rig).view('people');
   assert.deepEqual(checkShape(empty, PEOPLE_SHAPE), []);
   assert.deepEqual(names(empty), [], 'a new chat has nobody');
-  assert.deepEqual(portOf(rig).view('dossier'), {});
+  assert.deepEqual(portOf(rig).view('dossierList'), []);
   rig.host.ctx.chatMetadata = first.metadata;
   await rig.host.st.loadChat(first.chat, 'first');
   await new Promise(resolve => setTimeout(resolve, 50));

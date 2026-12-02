@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { dossierList } from '../../../ui/select/dossier-list.js';
 import { dossierOne } from '../../../ui/select/dossier-one.js';
 import { libraryPeople } from '../../../ui/tabs/people/dossier/library-sets.js';
-import { dossierMap } from '../../../ui/select/people-parts.js';
 import { ROWS, fakeReader } from './dossier-fixtures.js';
 
 const byId = rows => Object.fromEntries(rows.map(row => [row.id, row]));
@@ -57,9 +56,9 @@ describe('dossierList', () => {
     assert.equal(rows[0].now.where, null);
   });
 
-  it('orders the same as libraryPeople over the full map', () => {
+  it('orders the same as libraryPeople over each person view-model', () => {
     const listOrder = libraryPeople(byId(dossierList(fakeReader()))).map(row => row.id);
-    const mapOrder = libraryPeople(dossierMap(fakeReader())).map(row => row.id);
+    const mapOrder = libraryPeople(Object.values(ROWS).map(row => dossierOne(fakeReader(), row.id)).filter(Boolean)).map(row => row.id);
     assert.deepEqual(listOrder, mapOrder);
   });
 

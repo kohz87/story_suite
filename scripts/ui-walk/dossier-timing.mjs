@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Times the dossier selectors on a synthetic owner-sized chat (N people, long texts, large portrait strings), without a browser:
 // how many sdk queries each path asks, how long each query name takes, and the median time of the whole path.
-// Paths: `map` (dossierMap, every person: what the port's `dossier` view did before), `one` (dossierOne, one person), `list` (dossierList, the library rows).
+// Paths: `map` (every person's view-model in one pass: what the port's `dossier` view did before, and what each open asked for several times), `one` (dossierOne, one person), `list` (dossierList, the library rows).
 // Usage: node scripts/ui-walk/dossier-timing.mjs [--people 30] [--runs 7] [--portrait-kb 200] [--json]
 // This measures the data side only. The click-to-first-paint measurement in the replica is a separate step (docs/dev/release-walkthrough.md).
-import { dossierMap } from '../../ui/select/people-parts.js';
-import { dossierOne } from '../../ui/select/dossier-one.js';
+import { dossierFor, dossierOne } from '../../ui/select/dossier-one.js';
 import { dossierList } from '../../ui/select/dossier-list.js';
+import { sharedDossier } from '../../ui/select/dossier-shared.js';
 
 const argOf = (name, fallback) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -78,10 +78,12 @@ function timePath(name, run, answers) {
   return { path: name, medianMs: Number(median(times).toFixed(2)), queries: perQuery.reduce((sum, row) => sum + row.calls, 0), perQuery };
 }
 
+// (the old whole-map pass, kept here so the before and after numbers come from the same code)
+const everyone = (read) => { const shared = sharedDossier(read); return shared.parts.list.map(row => dossierFor(read, row, shared)); };
 const answers = chat(PEOPLE);
 const target = 'np_1';
 const results = [
-  timePath('map (dossierMap, every person)', read => dossierMap(read), answers),
+  timePath('map (every person, the old open)', everyone, answers),
   timePath(`one (dossierOne, ${target})`, read => dossierOne(read, target), answers),
   timePath('list (dossierList, library rows)', read => dossierList(read), answers),
 ];

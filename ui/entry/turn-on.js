@@ -128,7 +128,9 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const pictureChanged = () => { bumpPersonaStamp(); frame.request(); };
   for (const name of PERSONA_PICTURE_EVENTS) if (types[name]) ctx()?.eventSource?.on?.(types[name], pictureChanged);
   refresh();
+  const stopWarm = suite.warm();   // (when the page is idle: the first tap on the card's buttons is as quick as a later one)
   return () => {
+    stopWarm();
     frame.cancel();
     for (const off of offs) off();
     for (const name of ST_EVENTS) if (types[name]) ctx()?.eventSource?.removeListener?.(types[name], frame.request);

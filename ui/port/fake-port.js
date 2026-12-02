@@ -20,7 +20,11 @@ export function createFakePort(options = {}) {
   }
 
   return {
-    view(tab) {
+    view(tab, args) {
+      // (the dossier fixture is a map by id and name: one person by `{ personId }`, the library's rows as `dossierList`)
+      if (tab === 'dossier' && args?.personId) return structuredClone(currentViews.dossier?.[args.personId] ?? null);
+      if (tab === 'dossierList') return structuredClone([...new Set(Object.values(currentViews.dossier ?? {}))]);
+      if (tab === 'dossier') return null;
       if (typeof tab !== 'string' || !Object.hasOwn(currentViews, tab)) return null;
       return structuredClone(currentViews[tab]);
     },

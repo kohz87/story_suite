@@ -691,7 +691,7 @@
   "ui/select/offers.js": "Turns the card-offer controller's offers into the plain rows the new view draws and counts the waiting ones.",
   "ui/select/packs-lorebook.js": "The lorebook row of each installed world pack with lore on Settings › Packs, in the reader's words, read from SillyTavern now.",
   "ui/select/packs.js": "Builds the Packs page's view-model from the installed packs and the data-module setup: one row per pack, the pair's lines and this chat's trackers.",
-  "ui/select/people-parts.js": "Reads the People tab's parts and the per-person dossier map from the store's people queries.",
+  "ui/select/people-parts.js": "Reads the People tab's parts (people, away, party, ties, place, present names) from the store's people queries.",
   "ui/select/people-settings/catalog.js": "Reads the packs' meter presets and gives the People rows the preset catalog and which NPC State features are on.",
   "ui/select/people-settings/feel.js": "Lists the People page's Feelings, Pacing, Stages, Pull and drift and Who gets a dossier rows from mock v7.",
   "ui/select/people-settings/index.js": "Reads the People rows from the stored NPC State settings and looks a row up by key for a write or a reset.",
@@ -742,8 +742,9 @@
   "ui/settings/sections/world.js": "Renders the World and time section through the hook: the overlay's body for it, unchanged.",
   "ui/settings/sent.js": "Renders Diagnostics › Show what's sent: the budget bars and the text sent with the next reply.",
   "ui/sheets/scene-sheet.js": "Builds the Scene sheet (date, time, place, weather, who is here) as one hand correction, and opens it in a sheet.",
-  "ui/shell/default-views.js": "Supplies the default card and tab renderers for mountSuite: the character card, the Now tab, and a \"not built yet\" card.",
+  "ui/shell/default-views.js": "Supplies the default card and tab renderers for mountSuite: the character card, the Now tab, and a \"not built yet\" card; opens a person's dossier from one person's view and warms one off the page.",
   "ui/shell/suite-view.js": "Builds the suite root that slides in over the chat, sized from its container and centred over a dimmed chat on desktop.",
+  "ui/shell/warm-up.js": "Warms the suite up when the page is idle after the chat loads (one step per idle slice, never throwing) and starts the portraits loading and decoding, so the first tap on the card is as quick as a later one.",
   "ui/shell/tab-host.js": "Builds the 8-tab host: tablet strip, phone bottom bar, scrolling panel and the mini bar shown after the card scrolls away.",
   "ui/shell/tab-views.js": "Builds the renderer for every built tab (Party, Bag, Fight, People, World, Journal, Story) from a view-model and a shared context.",
   "ui/tabs/bag/item-grid.js": "Builds the Items card: find box, filter chips and the grid of item tiles (rarity, quantity, wearer, new and torn marks).",
@@ -1566,6 +1567,7 @@
   "tests/ui/tabs/you/skill-transfer.test.js": "Tests the window's Export (file and text) and Import (preview first, apply writes once, a file is read, bad text is refused).",
   "tests/ui/rendered/skills-edit-window.test.js": "Rendered check that the Skills Edit window covers the suite window like the game screen, at 1280 and 390, dark and light.",
   "tests/ui/select/dossier-fixtures.js": "Shared fixture for the per-person dossier selector tests: a four-person chat and a counting fake of the sdk's query.",
-  "tests/ui/select/dossier-one.test.js": "Tests that one person's dossier view-model equals the whole map's entry, asks only that person's own records, and reads the shared answers once.",
-  "tests/ui/select/dossier-list.test.js": "Tests the dossier library's rows: they agree with the full view-model on what the library sorts, searches and draws by, order as the map does, and ask for no per-person record."
+  "tests/ui/select/dossier-one.test.js": "Tests that one person's dossier view-model matches DOSSIER_SHAPE, asks only that person's own records, and reads the shared answers once.",
+  "tests/ui/select/dossier-list.test.js": "Tests the dossier library's rows: they agree with the full view-model on what the library sorts, searches and draws by, order as the map does, and ask for no per-person record.",
+  "tests/ui/shell/warm-up.test.js": "Tests the idle warm-up: steps run in order and a throwing one is skipped, portraits load once each up to the limit, and suite.warm builds the game screen and a dossier off the page and leaves nothing on it."
 }
