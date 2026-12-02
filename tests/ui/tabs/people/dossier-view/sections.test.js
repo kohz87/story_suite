@@ -20,7 +20,7 @@ test('who they are shows the profile boxes that have text', () => {
 
 test('how they look: the wearing line only when they are here, and keepsakes as label: value', () => {
   installFakeDom();
-  assert.equal(keepsakeText([['Shard', 'blue eggshell'], 'bad', ['Ring', null], ['Charm', '']]), 'Shard: blue eggshell; Ring; Charm');
+  assert.deepEqual(keepsakeText([['Shard', 'blue eggshell'], 'bad', ['Ring', null], ['Charm', '']]), ['Shard: blue eggshell', 'Ring', 'Charm']);
   const here = looksSection({ now: { where: 'yard', wearing: 'red silk' }, profile: { looks: 'violet hair' } });
   assert.match(here.textContent, /Wears/);
   assert.match(here.textContent, /red silk/);

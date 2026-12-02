@@ -2,7 +2,7 @@
 import { h } from '../../../kit/dom.js';
 import { sectionHead, sectionTitles, factBox, factGrid } from './blocks.js';
 
-const listed = rows => (Array.isArray(rows) && rows.length ? rows.join('; ') : null);
+const listed = rows => (Array.isArray(rows) && rows.length ? rows : null);
 const tastesOf = (rows, word) => listed((Array.isArray(rows) ? rows : []).filter(([label]) => label === word).map(([, item]) => item));
 
 /** The section for `d`, or null when the profile has none of its boxes. */

@@ -25,11 +25,11 @@ function watchOverflow(wrap, text, button) {
   }).observe(text);
 }
 
-/** The box's text, formatted. A text longer than CLAMP_CHARS is clamped to a few lines with a "more" button when it is cut off; a list is joined with semicolons first. */
+/** The box's text, formatted. A text longer than CLAMP_CHARS is clamped to a few lines with a "more" button when it is cut off; an array is a list of its items. */
 export function textBlock(text) {
-  const body = Array.isArray(text) ? text.join('; ') : String(text ?? '');
-  if (body.length <= CLAMP_CHARS) return formattedText(body);
-  const clamped = formattedText(body);
+  const length = (Array.isArray(text) ? text.join('; ') : String(text ?? '')).length;
+  if (length <= CLAMP_CHARS) return formattedText(text);
+  const clamped = formattedText(text);
   clamped.classList.add('clamped');
   const wrap = h('div', { class: 'dtext' }, clamped);
   const button = h('button', { type: 'button', class: 'dmore', 'aria-expanded': 'false', onClick: () => setOpen(wrap, !wrap.classList.contains('open')) }, 'more');
