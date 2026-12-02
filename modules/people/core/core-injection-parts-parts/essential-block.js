@@ -62,7 +62,7 @@ function injectionIdentityCore(npc, identityCap = 540) {
 
 // The built-in story fields as the narrator writes them back (level:, learns:, keepsake:): Level only with the RPG on, and the ability and keepsake
 // names whole (a cut name could not be named in a keepsake line), as many as fit in 160 characters each. A keepsake also carries the rarity and
-// condition words its description names: "Yew bow (rare, worn)" (bare when the label does not fit). '' when the person has none.
+// condition words its description names: "Yew bow (rare, worn)" (bare when the label does not fit); a keepsake line may write the label or the bare name (stripKeepsakeMarks). '' when the person has none.
 const STORY_NAMES_ROOM = 160;
 function wholeNames(list) {
     const names = [];

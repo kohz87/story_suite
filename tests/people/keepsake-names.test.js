@@ -58,3 +58,11 @@ test('names: with room to spare every label fits; the total never passes the roo
     assert.equal(keepsakeNames(many, 40), 'Keepsake 0 (legendary, broken)');
     assert.equal(keepsakeNames(many.slice(0, 2), 160), 'Keepsake 0 (legendary, broken), Keepsake 1 (legendary, broken)');
 });
+
+test('round trip: the label the narrator is shown removes the keepsake and does not add a twin', async () => {
+    const { abilityFields } = await import('../../modules/people/meters/npc-lines-parts/abilities.js');
+    const held = { keepsakes: [bow('rare, worn')] };
+    assert.deepEqual(abilityFields({ keepsake: `- ${keepsakeLabel(held.keepsakes[0])}` }, held), { set: { keepsake: '- Yew bow' }, problems: [] });
+    assert.match(abilityFields({ keepsake: '+ Yew bow (rare, worn) — from Rav' }, held).problems[0], /already one of their keepsakes/);
+    assert.equal(abilityFields({ keepsake: '+ Map (faded)' }, held).set.keepsake, '+ Map (faded)');
+});
