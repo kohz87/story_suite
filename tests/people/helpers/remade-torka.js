@@ -7,7 +7,7 @@ import { createCommandBus } from '../../../core/commands.js';
 
 const ENTRY = {
     id: 'torka', name: 'Torka', aliases: ['Bloodsong'], kind: 'person', role: 'frontier berserker', look: 'Broad.', wears: 'Furs.', voice: 'Booming.', personality: 'Loud.',
-    history: 'Came north alone.', level: 5, abilities: [{ name: 'War cry' }], keepsakes: [{ name: 'Bone ring' }], start: { place: 'bluewatch', goal: 'Clear the orc camps.' },
+    history: 'Came north alone.', abilities: [{ name: 'War cry', rank: 'Expert' }], keepsakes: [{ name: 'Bone ring' }], start: { place: 'bluewatch', goal: 'Clear the orc camps.' },
     stages: [{ name: 'Shield friend', meter: 'trust', at: 20 }], meters: { trust: 10, affection: 5 },
 };
 const LISTED = { pack: 'ersveil', eid: 'torka', name: 'Torka', aliases: ['Bloodsong'] };
@@ -77,7 +77,8 @@ function assertProfile(s) {
     assert.equal(record.appearance, 'Broad; Furs.');
     assert.equal(record.speech, ENTRY.voice);
     assert.equal(record.background, ENTRY.history);
-    assert.equal(record.level, 5);
+    assert.equal(record.level, undefined, 'the pack Level is retired');
+    assert.equal(record.abilities[0].rank, 3, 'rank from the pack word');
     assert.equal(record.abilities[0].name, 'War cry');
     assert.equal(record.keepsakes[0].name, 'Bone ring');
     assert.equal(record.castFrom.stages.length, 1);

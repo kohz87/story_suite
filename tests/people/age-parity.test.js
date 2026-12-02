@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PARITY_CALENDARS, ageParity } from './helpers/age-parity.js';
+import { toCurrentPackShape } from './helpers/age-parity-shape.js';
 
 const file = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 // A record names the version of the pack it came from; the shipped Ersveil's moves on, so the fixture is read with today's.
@@ -16,8 +17,8 @@ for (const name of Object.keys(PARITY_CALENDARS)) {
         test(`a reply without the mark stores and re-reads as 0.1.8: ${label}`, async t => {
             t.mock.method(console, 'warn', () => {});
             const now = await ageParity(name, moved);
-            assert.deepEqual(now.stored, AS_0_1_8[label].stored, 'stored');
-            assert.deepEqual(now.reread, AS_0_1_8[label].reread, 'after the Re-read');
+            assert.deepEqual(now.stored, toCurrentPackShape(AS_0_1_8[label].stored), 'stored');
+            assert.deepEqual(now.reread, toCurrentPackShape(AS_0_1_8[label].reread), 'after the Re-read');
         });
     }
 }

@@ -69,7 +69,8 @@ test('a pack person not met by the cast, brought in by + present alone, gets the
         const temiwa = all(s).filter(npc => npc?.castFrom?.key === 'ersveil:temiwa');
         assert.equal(temiwa.length, 1);
         assert.equal(temiwa[0].species, 'dogfolk');
-        assert.ok(temiwa[0].level > 0 && temiwa[0].abilities.length > 0, 'Level and abilities from the pack');
+        assert.equal(temiwa[0].level, undefined, 'the pack Level is retired');
+        assert.ok(temiwa[0].abilities.length > 0, 'abilities from the pack');
         await s.say('A notice from the Watch.', ['+ hook Torka\'s hunt — the berserker wants a second blade | giver: Torka | goal: hunt with Torka']);
         assert.equal(all(s).filter(npc => npc?.castFrom?.key === 'ersveil:torka').length, 1, 'the giver by her pack name');
         same(s, 'rebuild == live');
