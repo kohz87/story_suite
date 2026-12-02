@@ -242,7 +242,7 @@ export function createRuntime({
     };
     // The prompt blocks (Settings: Prompts and card): the registered modules' blocks and the reader's texts, bound for the modules that build prompts.
     const prompts = createPromptHost({
-        moduleDefs: () => registry.modules(), core: () => base(), writeCore: (key, value) => base.set(undefined, key, value), moduleSettings: id => base(id), metadata: chatMetadata,
+        moduleDefs: () => registry.modules(), core: () => base.stored(), writeCore: (key, value) => base.set(undefined, key, value), moduleSettings: id => base(id), metadata: chatMetadata,
         saveMetadata: () => { try { const c = live() ?? ctx; (c.saveMetadata ?? c.saveMetadataDebounced)?.call(c); } catch { /* saved with the next chat write */ } },
     });
     bindPromptHost(prompts);

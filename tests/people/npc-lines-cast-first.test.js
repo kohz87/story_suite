@@ -1,5 +1,5 @@
 // SFF4 #1: a `~ npc` line about a pack person met or present in the reply's scene, before NPC State made their dossier, is no longer refused ("has no
-// record yet"): the dossier is made from the pack entry inside the reply's own step (with the pack's Level, abilities, keepsakes, goal and first meters),
+// record yet"): the dossier is made from the pack entry inside the reply's own step (with the pack's abilities, keepsakes, goal and first meters),
 // then the line applies to it (a higher Level, a learned ability, a keepsake, a goal, trust). An unmet person the scene does not have is still refused.
 // Replay == live: a swipe, a swipe back, an edited Re-read (grown and shrunk), a middle delete and a rebuild give the same people.
 import test from 'node:test';
@@ -9,7 +9,7 @@ import { newStubs } from '../../modules/people/adapter/stub-fills.js';
 
 const ENTRY = {
     id: 'torka', name: 'Torka', aliases: ['Bloodsong'], kind: 'person', about: 'frontier berserker', look: 'Broad, scarred, grey-green skin.', personality: 'Loud and loyal.',
-    level: 5, abilities: [{ name: 'Blood Rage', description: 'hits harder when hurt' }], keepsakes: [{ name: 'Bone token', description: 'her father\'s' }],
+    abilities: [{ name: 'Blood Rage', description: 'hits harder when hurt' }], keepsakes: [{ name: 'Bone token', description: 'her father\'s' }],
     start: { place: 'bluewatch-village', goal: 'Clear the orc camps.' }, meters: { trust: 10 },
     secrets: [{ title: 'Her debt', text: 'She owes the Guild for her axe.', meter: 'trust', at: 20 }, { id: 'the-raid', gate: 'place:highmark-capital', text: 'She led the raid on the convoy.', title: 'The raid' }],
 };
@@ -52,7 +52,7 @@ test('a line in the reply that brings a pack person in makes their dossier from 
     assert.doesNotMatch(problems(s), /no record yet/);
     assert.equal(record.castFrom?.key, 'ersveil:torka', 'made from the pack entry');
     assert.equal(record.overallAppearance, 'Broad, scarred, grey-green skin.');
-    assert.equal(String(record.level), '9', 'the line\'s Level over the pack\'s 5');
+    assert.equal(String(record.level), '9', 'the line\'s Level over none from the pack');
     assert.deepEqual(record.abilities.map(row => row.name), ['Blood Rage', 'Snare craft']);
     assert.deepEqual(record.keepsakes.map(row => row.name), ['Bone token', 'Guild licence']);
     assert.equal(record.goal, 'Clear the orc camps.');
@@ -82,13 +82,15 @@ test('replay == live: swipe, swipe back, an edited Re-read grown and shrunk, a m
     await s.swipe(['+ present Torka']);
     // NPCPRESENT: `+ present` alone now makes her dossier from the pack in the reply's step (it was left to the runtime after the reply); the other swipe's level does not come.
     assert.equal(torka(s)?.castFrom?.key, 'ersveil:torka', 'a swipe with only + present makes her dossier from the pack in the step');
-    assert.equal(String(torka(s).level), '5', 'the pack\'s Level, not the other swipe\'s');
+    assert.equal(torka(s).level, undefined, 'no pack Level: not the other swipe\'s 9');
+    assert.equal(torka(s).abilities[0]?.name, 'Blood Rage', 'from the pack, on this step');
     await s.host.st.swipeTo(at, 0);
     assert.equal(snap(s), live, 'swipe back');
     await reread(s, at, ['+ present Torka', '~ npc Torka | level: 9', '~ npc Torka | keepsake: + Rope — coiled']);
     assert.deepEqual(torka(s).keepsakes.map(row => row.name), ['Bone token', 'Rope']);
     await reread(s, at, ['+ present Torka', '~ npc Torka | learns: Rope work']);
-    assert.equal(String(torka(s).level), '5', 'shrunk: the pack\'s Level');
+    assert.equal(torka(s).level, undefined, 'no pack Level');
+    assert.equal(torka(s).abilities[0]?.name, 'Blood Rage', 'from the pack, on this step');
     assert.deepEqual(torka(s).keepsakes.map(row => row.name), ['Bone token']);
     assert.deepEqual(torka(s).abilities.map(row => row.name), ['Blood Rage', 'Rope work']);
     await reread(s, at, ['+ present Torka', '~ npc Torka | level: 9']);
