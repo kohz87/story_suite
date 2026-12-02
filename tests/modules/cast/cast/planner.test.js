@@ -65,7 +65,8 @@ test('a day passes: one planner call after the reply that moved the clock, appli
         assert.match(met.rest, /^Why: her hunt for her brother's killer led her to the man you fought at the weir\. Their own goal pulls them to you, so they arrive; no roll\./i);
         // No unmet person is in anything the narrator was sent.
         const everything = [...sent(host, 'story_suite_static'), ...sent(host, TAIL_KEY)].join('\n');
-        assert.doesNotMatch(everything, /Fenna|Ashford|Bluewatch/, "(Gwenmar is on the map the pack gives, so the route line names it)");
+        // ("Bluewatch cottage" is the Bag's approved teaching example, not the unmet person's place)
+        assert.doesNotMatch(everything, /Fenna|Ashford|Bluewatch(?! cottage)/, "(Gwenmar is on the map the pack gives, so the route line names it)");
         assert.deepEqual(validatorErrors(host), []);
         assert.deepEqual(host.store.problems(), []);
     } finally {

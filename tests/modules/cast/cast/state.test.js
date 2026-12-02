@@ -34,7 +34,8 @@ test('people join the world from the pack at their start, once, at the first rep
         assert.deepEqual(host.store.problems(), []);
         // Unmet people are in no text the narrator is sent, and no step names one.
         const everything = [...sent(host, 'story_suite_static'), ...sent(host, TAIL_KEY)].join('\n');
-        assert.doesNotMatch(everything, /Fenna|Sera|Gwenmar|Bluewatch/);
+        // ("Bluewatch cottage" is the Bag's approved teaching example, not an unmet person's place)
+        assert.doesNotMatch(everything, /Fenna|Sera|Gwenmar|Bluewatch(?! cottage)/);
         assert.doesNotMatch(host.sdk.receipts().filter(item => item.receipt.type.startsWith('cast.')).map(item => item.receipt.summary).join('\n'), /Fenna|Sera/);
     } finally {
         host.close();

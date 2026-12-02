@@ -171,7 +171,8 @@ test('F2: the state lines put the open lines before Carried', { skip }, async ()
     await host.send('Hello.', 'A board.\n<Changes>\n+ hook Grain rats — rats\n+ item Rope\n</Changes>');
     await host.send('Read.', 'You walk on.');
     await wait(60);
-    assert.match(prompts[0], /\nOpen hooks: Grain rats\nCarried: Rope\n/);
+    // (the Carried line names who carries it and the load against the limit since Bag v4: "Carried (Astra, 1 of 30): Rope")
+    assert.match(prompts[0], /\nOpen hooks: Grain rats\nCarried \(Astra, \d+ of \d+\): Rope\n/);
     host.close();
 });
 

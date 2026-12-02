@@ -44,7 +44,7 @@ test('repair runs only on a miss, on the Quick role, and its lines land in <Chan
     assert.equal(host.calls.length, 1);
     assert.equal(host.calls[0].options.profile, '', 'the Quick role (no profile named here)');
     assert.match(host.calls[0].prompt, /^A reply in an interactive story should have ended with a block of change lines/);
-    assert.match(host.calls[0].prompt, /The story before this reply:\nWallet \(before this reply\)/);
+    assert.match(host.calls[0].prompt, /The story before this reply:\n(?:Carried \(You, \d+ of \d+\): nothing\n)?Wallet \(before this reply\)/);
     assert.deepEqual(assistSections(host.ctx.chat[miss.index].mes).now, ['+ coin 30 | from: Bob', '+ item Rope | qty: 1', '~ place Old Mill | kind: settlement']);
     const receipts = host.ctx.chat[miss.index].extra.storySuite.receipts;
     assert.deepEqual(receipts.filter(item => item.assist === 'now').map(item => item.type).sort(), ['capture.coin', 'capture.item', 'capture.place']);
