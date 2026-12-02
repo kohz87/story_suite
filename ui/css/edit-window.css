@@ -41,6 +41,13 @@
 .su-root .ew-area { min-height: 96px; resize: vertical; }
 .su-root .ew-select { appearance: auto; }
 
+/* A row of buttons and choices inside the body, and a quiet read-only note (a built-in text, a fixed format line) */
+.su-root .ew-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.su-root .ew-note { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--g-line); border-radius: 10px; background: var(--g-box); color: var(--g-soft); font: 600 13px/1.5 var(--su-font, Nunito, system-ui, sans-serif); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14em; overflow: auto; }
+.su-root .ew-note small { color: var(--g-muted); font-weight: 800; font-size: 12px; }
+.su-root .ew-check { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-height: 44px; color: var(--g-soft); font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); cursor: pointer; }
+.su-root .ew-check input { accent-color: var(--g-accent); width: 18px; height: 18px; margin: 0; }
+
 /* The footer: the error line over Cancel and Save */
 .su-root .ew-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--g-line); background: var(--g-panel);

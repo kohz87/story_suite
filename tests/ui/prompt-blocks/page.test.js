@@ -5,6 +5,7 @@ import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { createBlockRegistry } from '../../../core/prompt-blocks/registry.js';
 import { setOverride } from '../../../core/prompt-blocks/overrides.js';
 import { promptBlocksView } from '../../../ui/select/prompt-blocks.js';
+import { activeEditWindow, assertInEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { renderPromptBlocksSection } from '../../../ui/settings/prompt-blocks/page.js';
 import { addCustomField } from '../../../core/prompt-blocks/card-custom.js';
 
@@ -20,14 +21,13 @@ function registry() {
 
 function state(over = {}) {
   const calls = [];
-  const record = name => (...args) => calls.push([name, ...args]);
+  const record = name => (...args) => { calls.push([name, ...args]); };
   return {
     calls,
-    open: null, draft: {}, scope: {}, showing: {}, error: '',
-    setOpen: record('setOpen'), type: record('type'), save: record('save'), reset: record('reset'), keep: record('keep'),
-    setScope: record('setScope'), toggleDefault: record('toggleDefault'),
-    notes: {}, form: null,
-    card: { toggle: record('toggle'), move: record('move'), openForm: record('openForm'), closeForm: record('closeForm'), add: record('add'), edit: record('edit'), remove: record('remove') },
+    error: '',
+    save: record('save'), reset: record('reset'), keep: record('keep'),
+    notes: {},
+    card: { toggle: record('toggle'), move: record('move'), add: record('add'), edit: record('edit'), remove: record('remove') },
     ...over,
   };
 }
@@ -61,21 +61,41 @@ test('the section renders every block; a format line has no Edit; an edited one 
   assert.match(root.textContent, /the code reads this/);
 });
 
-test('Edit opens the box, and the box and its buttons report to the page state', () => {
+test('Edit opens the block in the edit window: its text, Save sends it, and Reset is off for a built-in text', async () => {
   const doc = installFakeDom();
   const r = registry();
   const view = promptBlocksView({ registry: r, values: {} });
-  const s = state({ open: 'npc-state.feelings' });
+  const s = state();
   const root = renderPromptBlocksSection(view, s);
   doc.body.append(root);
-  const box = root.querySelector('textarea');
+  assert.equal(root.querySelector('[data-block="npc-state.feelings"] textarea'), null, 'no box in the page: the text is read-only there');
+  const edit = [...root.querySelector('[data-block="npc-state.feelings"]').querySelectorAll('button')].find(b => b.textContent === 'Edit');
+  edit.click();
+  const win = activeEditWindow();
+  const box = win.querySelector('textarea');
+  assertInEditWindow(box);
   assert.equal(box.value, 'Built-in rubric.');
   box.value = 'Mine.';
-  box.dispatchEvent({ type: 'input', target: box });
-  const reset = [...root.querySelectorAll('button')].find(b => b.textContent === 'Reset to default');
-  assert.equal(reset.hasAttribute('disabled'), true);
-  const scope = root.querySelector('input[type="checkbox"]');
-  assert.ok(scope);
+  assert.equal(win.querySelector('[data-act="reset"]').disabled, true);
+  assert.ok(win.querySelector('input[type="checkbox"]'));
+  editWindowButton('save').click();
+  assert.deepEqual(s.calls.find(call => call[0] === 'save'), ['save', 'npc-state.feelings', 'global', 'Mine.']);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(activeEditWindow(), null, 'Save worked, so the window closed');
+});
+
+test('a failed Save keeps the window open and says why; Cancel sends nothing', async () => {
+  const doc = installFakeDom();
+  const view = promptBlocksView({ registry: registry(), values: {} });
+  const s = state({ save: async () => 'Not saved: too long' });
+  const root = renderPromptBlocksSection(view, s);
+  doc.body.append(root);
+  [...root.querySelector('[data-block="npc-state.feelings"]').querySelectorAll('button')].find(b => b.textContent === 'Edit').click();
+  editWindowButton('save').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(activeEditWindow().querySelector('.ew-err').textContent, 'Not saved: too long');
+  editWindowButton('cancel').click();
+  assert.equal(activeEditWindow(), null);
 });
 
 test('a wording block shows the fixed line it is paired with, which is not a row of its own', () => {
@@ -84,11 +104,13 @@ test('a wording block shows the fixed line it is paired with, which is not a row
   r.register({ id: 'scene.choice.wording', module: 'scene', title: 'Choices: what kind', kind: 'wording', text: '(up to [[max]])', formatId: 'scene.choice.format', values: () => ({ max: 4 }) });
   const view = promptBlocksView({ registry: r, valuesFor: block => block.values?.() ?? {} });
   assert.deepEqual(view.groups.find(group => group.module === 'scene').rows.map(row => row.id), ['scene.choice.wording']);
-  const root = renderPromptBlocksSection(view, state({ open: 'scene.choice.wording' }));
+  const root = renderPromptBlocksSection(view, state());
   doc.body.append(root);
   const box = root.querySelector('[data-block="scene.choice.wording"]');
   assert.match(box.textContent, /Format the code reads \(fixed\)\? choice Climb the wall/);
-  assert.equal(box.querySelector('textarea').value, '(up to [[max]])', 'the box edits the text as written, tokens and all');
+  [...box.querySelectorAll('button')].find(b => b.textContent === 'Edit').click();
+  assert.equal(activeEditWindow().querySelector('textarea').value, '(up to [[max]])', 'the box edits the text as written, tokens and all');
+  assert.match(activeEditWindow().textContent, /Format the code reads \(fixed\)\? choice Climb the wall/);
 });
 
 test('a stale block shows both texts with Keep mine and Use new', () => {
@@ -110,7 +132,7 @@ test('a stale block shows both texts with Keep mine and Use new', () => {
   assert.deepEqual(s.calls.find(call => call[0] === 'keep'), ['keep', 'npc-state.feelings', 'global']);
 });
 
-test('the play card checklist lists the eight fields and the own fields, and a switch reports the new state', () => {
+test('the play card checklist lists the eight fields and the own fields, a switch reports the new state, and + Add your own field opens the window', async () => {
   const doc = installFakeDom();
   const r = registry();
   const setting = addCustomField(undefined, { name: 'Hunger', keep: 'Hunger.' }).setting;
@@ -123,6 +145,14 @@ test('the play card checklist lists the eight fields and the own fields, and a s
   const outfit = card.querySelector('[data-field="outfit"] .pb-ck');
   outfit.dispatchEvent({ type: 'click', target: null });
   assert.deepEqual(s.calls.find(call => call[0] === 'toggle'), ['toggle', 'outfit', true]);
+  card.querySelector('[data-act="own-field"]').dispatchEvent({ type: 'click', target: null });
+  assertInEditWindow(activeEditWindow().querySelector('input'));
+  assert.equal(activeEditWindow().querySelector('.ew-title').textContent, 'Add your own field');
+  activeEditWindow().querySelector('input').value = 'Thirst';
+  editWindowButton('save').click();
+  assert.deepEqual(s.calls.find(call => call[0] === 'add'), ['add', { name: 'Thirst', keep: '' }]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(activeEditWindow(), null);
   assert.match(card.textContent, /Add your own field/);
 });
 

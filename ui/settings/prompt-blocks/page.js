@@ -4,10 +4,8 @@ import { renderBlockRow } from './block-row.js';
 import { renderCardFields } from './card-fields.js';
 
 /**
- * Builds the section from `view` (promptBlocksView's result, or null: no section). `state`: { open (the block id being edited, or null), draft ({ id: text }),
- * scope ({ id: 'chat' | 'global' }), showing ({ id: true } for Show default), notes ({ id: the last answer }), busy, error (the card's last error), form (the
- * card's open form, or null), setOpen(id | null), type(id, text), save(id, scope), reset(id, scope), useNew(id, scope), keep(id, scope), toggleDefault(id), setScope(id, scope),
- * card: { toggle(id, on), move(id, to), openForm(field | null), closeForm(), add({ name, keep }), edit(id, { name, keep }), remove(id) } }.
+ * Builds the section from `view` (promptBlocksView's result, or null: no section). `state`: { notes ({ id: the last answer }), busy, error (the card's last error), window (the edit window's { doc, backStack }), save(id, scope, text), reset(id, scope), useNew(id, scope), keep(id, scope) (each → a promise of the failure's words, or null),
+ * card: { toggle(id, on), move(id, to), add({ name, keep }), edit(id, { name, keep }), remove(id) } }.
  */
 export function renderPromptBlocksSection(view, state) {
   if (!view) return null;
