@@ -25,7 +25,7 @@ export function bagTableFixture({ rpg } = {}) {
 
 // The Edit window's model for the harness (the shape of inventory.bagEdit): the approved v4 mock's Bag (scratch/design/play-strip/bag-edit-text.html):
 // loose supplies and a leather pack with food in it, Rav's worn gear (the no-slots mock's, H26), Ys's keepsake and her brown mare with its load, things at Bluewatch
-// cottage and a grey mule stabled at North-Mire stable, where the scene is.
+// cottage and a grey mule stabled at North-Mire stable, where the scene is; the purse (H25) as the card fixture shows it, 1 g 2 s.
 function editModel() {
   const row = (stack, name, fields = {}) => ({
     stack, def: `sample/${stack}`, defId: `sample/${stack}`, name, qty: 1, kind: 'goods', owner: 'party', path: ['Goods'], ownPath: [], desc: '',
@@ -50,5 +50,7 @@ function editModel() {
     items, containers: [{ stack: 'pack', name: 'Leather pack', holds: 3 }], places: ['Bluewatch cottage', 'North-Mire stable'],
     people: [{ id: 'npc_ys', name: 'Ys', keepsakes: [{ name: 'Herb satchel', description: 'her own' }] }],
     limits: {}, caps: {}, here: 'North-Mire stable', loadLimit: 30,
+    purse: 120, starting: false,
+    currency: { name: 'gold', plural: 'gold', short: 'g', coins: [{ name: 'copper', plural: 'copper', value: 1 }, { name: 'silver', plural: 'silver', value: 10 }, { name: 'gold', plural: 'gold', value: 100 }] },
   };
 }

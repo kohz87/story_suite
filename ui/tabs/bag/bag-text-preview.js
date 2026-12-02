@@ -3,7 +3,7 @@
 // ("base 30", "here" / "not here", "new group") and its count; inside it the carriers and categories as tinted bars indented by level
 // ("bag +10", "mount +120", "mount +50, stabled"), each folding on its own, and the rows Item | Qty | Note with the names indented by level,
 // each name with its rarity tag and "armour" or "shield" for what the game reads as such (H26).
-// A box keeps its fold while the reader types; a stabled mount starts folded.
+// A box keeps its fold while the reader types; a stabled mount starts folded. Above it all the purse as the Save leaves it (H25).
 
 import { h } from '../../kit/dom.js';
 import { bagTree } from '../../../modules/inventory/bag-tree.js';
@@ -16,8 +16,9 @@ const TAG = { base: 'bt-ld', away: 'bt-away', here: 'bt-away here', car: 'bt-car
 const tagsOf = node => [...node.tags.map(tag => h('small', { class: TAG[tag.tone] ?? 'bt-car' }, tag.text)), node.fresh ? h('small', { class: 'bt-new' }, 'new group') : null];
 
 /**
- * → `{ el, draw(parsed, fresh, loads) }`. `parsed` is parseBagText's answer; `fresh` the keys of the groups that are new; `loads` textLoads'
- * answer (the chips). `reader` names your Equipment group (You when a traveller in `people` has that name); `here` is the scene's place.
+ * → `{ el, draw(parsed, fresh, loads, purse) }`. `parsed` is parseBagText's answer; `fresh` the keys of the groups that are new; `loads` textLoads'
+ * answer (the chips); `purse` the purse in words ("16 g 5 s 6 c"), '' for none. `reader` names your Equipment group (You when a traveller
+ * in `people` has that name); `here` is the scene's place.
  */
 export function bagTextPreview({ reader = '', people = [], here = '' } = {}) {
   const el = h('div', { class: 'bt-pv', dataset: { pane: 'preview' } });
@@ -60,10 +61,11 @@ export function bagTextPreview({ reader = '', people = [], here = '' } = {}) {
     return h('section', { class: 'bt-grp', dataset: { group: top.key } }, head, body);
   }
 
-  function draw(parsed, fresh = new Set(), loads = []) {
+  function draw(parsed, fresh = new Set(), loads = [], purse = '') {
     // (a group with nothing in it and no carrier is left out, as the Bag shows it)
     const tops = bagTree(parsed, { reader, people, here, fresh }).filter(top => top.count || top.subs.length);
-    el.replaceChildren(bagLoadChips(loads), ...tops.map(box));
+    const wallet = purse ? h('div', { class: 'bt-purse' }, h('small', null, 'Purse'), h('b', null, purse)) : null;
+    el.replaceChildren(...[wallet, bagLoadChips(loads), ...tops.map(box)].filter(Boolean));
   }
 
   return { el, draw };

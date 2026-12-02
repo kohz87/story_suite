@@ -6,6 +6,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 - Equipment has no slots: anything under Equipment is simply worn or held, any number. Armour and shields are read from their names, and the narrator's Equipped line has no slot tags.
 - Write an item's rarity in the Bag's Edit as "Bow (uncommon)"; the Bag shows rarity, armour and shield tags. Tapping an item shows its details, with Edit the Bag the one place to change it.
+- The Bag's Edit starts with your purse ("Purse: 1 g 2 s"): change it and Save to correct it; before the story begins it is your starting purse. The preview shows it at the top.
 - Your trackers are in play: the You tab lists the ones you show under Skills, and the game screen's Story page lists them all, each with a Show in You switch and Edit.
 - Frontier rules: the Guild no longer keeps dues, contracts or exams. Your rank is a chip under your name on the card ("E-rank adventurer"); contracts and the exam are ordinary quests.
 - Frontier rules: the story no longer writes a separate "Guild rank" line, so the card's rank chip and the rank the story keeps can never disagree.

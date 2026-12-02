@@ -9,6 +9,7 @@ import { bagPathTree } from './bag-path-tree.js';
 import { byTop } from './container-tree.js';
 import { PERSON_BASE } from './load-people.js';
 import { BAG_PLACE } from './state.js';
+import { purseWords } from './bag-text-purse.js';
 
 // (a name or note may not hold the text's own marks: a bar would split it, and a level may not hold ">")
 const plain = text => String(text ?? '').replace(/\|/g, '/');
@@ -47,9 +48,10 @@ function carrierNames(items, isCarrier, parentOf) {
 }
 
 /**
- * `model` (`{ items, people, limits?, caps? }`; items with `owner`, `carrier`, `ownPath`; people `[{ id, name, keepsakes }]`) → `{ text,
+ * `model` (`{ items, people, limits?, caps?, purse?, currency? }`; items with `owner`, `carrier`, `ownPath`; people `[{ id, name, keepsakes }]`) → `{ text,
  * refs }`. `refs[n]` is what line n + 1 shows: `{ stack }` (an item), `{ keep: { person, name } }` (a keepsake), `{ carrier: stack }` (the
- * header that makes a carrier) or null. `reader` names your Equipment group (You when there is none, or when a traveller has that name).
+ * header that makes a carrier) or null (the purse line too: H25, first when `purse` is a number). `reader` names your Equipment group
+ * (You when there is none, or when a traveller has that name).
  */
 export function bagText(model, { reader = '' } = {}) {
   const lines = [];
@@ -83,6 +85,8 @@ export function bagText(model, { reader = '' } = {}) {
     const levels = [...base, nameOf(box)];
     holding(levels, items.filter(item => parentOf(item) === box.stack), { number: box.carrier.carry, always: true, ref: { carrier: box.stack } });
   };
+  // (H25: the purse first, as the card shows it, when the model has one)
+  if (Number.isFinite(model?.purse)) { lines.push(`Purse: ${purseWords(model.purse, model.currency)}`); refs.push(null); }
   const top = item => !parentOf(item);
   const mine = items.filter(item => item.owner === 'party' && item.place === null);
   const wornHere = item => item.worn !== null && item.worn !== BAG_PLACE;
