@@ -1,5 +1,5 @@
 // The You tab's answers for the harness and the tests, as the queries give them (the Bloodlines of the mock's sample reply: Rav, tired, a bow
-// hand and five skills). `youAnswers()` → { reader, sentence, condition, skills }: feed selectYou(youAnswers()).
+// hand and five skills). `youAnswers()` → { reader, condition, skills }: feed selectYou(youAnswers()).
 const skill = (id, name, rankName, rankWord, progress, cost, description) => ({
   id, name, rankName, rankWord, progress, cost, description, rank: ['Novice', 'Apprentice', 'Adept', 'Expert', 'Master', 'Grandmaster', 'Legend'].indexOf(rankName), next: 100, label: `${progress} / 100`,
 });
@@ -8,7 +8,6 @@ const skill = (id, name, rankName, rankWord, progress, cost, description) => ({
 export function youAnswers() {
   return {
     reader: { name: 'Rav' },
-    sentence: 'Tired from the yard test; his left boot is still soaked through from the bog road.',
     condition: {
       wounds: { stage: 0, word: 'unhurt' },
       strain: { stage: 1, word: 'winded' },

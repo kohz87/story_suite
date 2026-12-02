@@ -8,7 +8,6 @@ import { selectBag } from './bag.js';
 import { bagView } from './bag-groups.js';
 import { newStacksOf } from './bag-new.js';
 import { selectYou } from './you.js';
-import { freeWords } from './you-words.js';
 import { selectPeople } from './people.js';
 import { selectWorld } from './world.js';
 import { withTravel } from './world-travel.js';
@@ -103,11 +102,9 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const replyCards = replyCardsOf(cards?.head?.());
       return { replies: selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
     },
-    // The You tab: the condition (wounds and Strain lead; the tags' other states and worn-down gear are the scene's condition words, ui/select/you-words.js), then every skill.
+    // The You tab: every skill (the condition is the card's).
     you: read => {
-      const you = read('scene.you', {});
-      const words = freeWords(you, read('skills.condition', {})?.lead);
-      return { ...selectYou({ condition: read('skills.condition', words), sentence: you?.condition ?? '', skills: read('skills.list', {}), reader: read('skills.reader', {}), words }), persona: String(ctx()?.name1 ?? '') };
+      return { ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}) }), persona: String(ctx()?.name1 ?? '') };
     },
     // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit. Gear is the reader's own (`party`).
     bag: read => {
