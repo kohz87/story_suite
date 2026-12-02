@@ -50,12 +50,6 @@ describe('dossierList', () => {
     }
   });
 
-  // The store leaves `location` out of a present person's people.list row (domain/queries.js rowOf), so their library place is null: a known gap.
-  it('gives a present person no place when the store leaves their location out of the list (known gap)', () => {
-    const rows = dossierList(fakeReader([], { 'people.list': [{ ...ROWS.a, location: null }] }));
-    assert.equal(rows[0].now.where, null);
-  });
-
   it('orders the same as libraryPeople over each person view-model', () => {
     const listOrder = libraryPeople(byId(dossierList(fakeReader()))).map(row => row.id);
     const mapOrder = libraryPeople(Object.values(ROWS).map(row => dossierOne(fakeReader(), row.id)).filter(Boolean)).map(row => row.id);

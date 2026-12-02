@@ -15,7 +15,7 @@ import { openedBoxes, reopenBoxes } from '../dossier-view/box-open.js';
 /**
  * Builds the dossier for a `dossier` view-model. ctx = { port, prefs, backStack, go(tab, args), onClose(), onPerson(id) (another person is shown in place), you, youName }.
  * Commands: people.follow (the store's Follow flag; the chip goes back if the engine refuses), npc.edit (opens NPC State's editor), npc.refresh, npc.portrait, npc.inspect, npc.merge,
- * npc.delete (asks twice; the dossier closes once they are gone), npc.markAlive, npc.memory.add. The library and the map read the port's `dossier` and `people` views.
+ * npc.delete (asks twice; the dossier closes once they are gone), npc.markAlive, npc.memory.add. The library reads the port's `dossierList` rows; one person's page is `port.view('dossier', { personId })` (no personId gives null); the map reads `people`.
  * Returns the root element; `root.close()` takes the dossier down from the back-stack too; `root.update(vm)` redraws it from a fresh record.
  */
 export function dossierPage(first, ctx = {}) {

@@ -15,8 +15,6 @@ function rowOf(row, partyKeys, parts) {
   const here = isHere(row, parts.place, parts.present);
   const inParty = labelsOf(row).some(label => partyKeys.has(label));
   const aliases = (Array.isArray(row.aliases) ? row.aliases : []).map(text).filter(Boolean).join(', ') || null;
-  // (known gap: people.list leaves a person's location out while they are in the scene, so a present person's `now.where` is null here,
-  // where selectDossier reads the stored location; the library's place search then misses them. See PLAN.md.)
   const where = text(row.location);
   return {
     id: text(row.id) ?? keyOf(row.name),

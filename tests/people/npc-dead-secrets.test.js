@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { castWith, note, person } from './npc-alias-lines.helpers.js';
-import { dossierMap } from '../../ui/select/people-parts.js';
+import { dossierOne } from '../../ui/select/dossier-one.js';
 import { STAGES } from './storysuite-v2-meters.helpers.js';
 
 const EVENT_ID = 'sec_cccccccc';
@@ -31,7 +31,7 @@ test('"~ reveal" opens a dead person\'s own story note, and only that one; their
     assert.equal(h.runQuery('people.secretOwners')['the oar']?.id, 'npc_ana', 'their dossier holds the opened note');
     assert.equal(h.runQuery('people.secretOwners')['the ledger'], undefined);
     // The reader's dossier, as the view builds it (ui/select) and as NPC State's own panel does.
-    const shown = dossierMap((name, args) => { try { return h.runQuery(name, args); } catch { return null; } }).npc_ana.secrets;
+    const shown = dossierOne((name, args) => { try { return h.runQuery(name, args); } catch { return null; } }, 'npc_ana').secrets;
     assert.deepEqual([shown.opened, shown.total], [1, 1], 'the meter note can no longer open, so it is not promised');
     assert.deepEqual(shown.items.map(item => [item.open, item.title]), [[true, 'The oar']]);
     const panel = h.adapter.dossierMeters([h.delta.records.npc_ana]).npc_ana.secrets;
@@ -41,7 +41,7 @@ test('"~ reveal" opens a dead person\'s own story note, and only that one; their
 test('a dead person with nothing opened shows on their dossier as before: no notes', async () => {
     const h = await scene(ana(), bo());
     await h.die('npc_ana');
-    assert.equal(dossierMap((name, args) => { try { return h.runQuery(name, args); } catch { return null; } }).npc_ana.secrets.total, 0);
+    assert.equal(dossierOne((name, args) => { try { return h.runQuery(name, args); } catch { return null; } }, 'npc_ana').secrets.total, 0);
     assert.equal(h.adapter.dossierMeters([h.delta.records.npc_ana]).npc_ana, undefined);
 });
 

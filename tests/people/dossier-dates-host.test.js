@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
-import { dossierMap } from '../../ui/select/people-parts.js';
+import { dossierOne } from '../../ui/select/dossier-one.js';
 import { normalizeName } from '../../modules/people/core/core-text-parts/clean.js';
 
 const OLD = 'Oren paid five silver and signed the roll.';
@@ -17,7 +17,7 @@ function records() {
 }
 
 // (the UI's port reads a query nobody answers as null, as here: this host has no Director or RPG)
-const dossierOf = s => dossierMap((name, args) => { try { return s.host.sdk.query(name, args); } catch { return null; } }).npc_oren;
+const dossierOf = s => dossierOne((name, args) => { try { return s.host.sdk.query(name, args); } catch { return null; } }, 'npc_oren');
 
 test('memory stamps and the meter rows reach the dossier through the host\'s queries', async () => {
   const s = await suite({ records: records() });

@@ -1,4 +1,4 @@
-// Builds one person's dossier view-model: the same selectDossier answer dossierMap gives for that person, from the shared reads and only that person's own queries.
+// Builds one person's dossier view-model: the selectDossier answer for that person, from the shared reads and only that person's own queries.
 
 import { selectDossier } from './dossier.js';
 import { sharedDossier, witnessedOf } from './dossier-shared.js';
