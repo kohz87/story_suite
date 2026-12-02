@@ -45,7 +45,7 @@ export function createBagEditCommands(env) {
                 if (stack) refs.set(NEW + row.ref, stack);
             }
             for (const row of edit.table.edit) editTableRow(ctx, inv, idOf(row.stack, 'An item'), row);
-            for (const row of edit.carriers.set) setCarry(ctx, inv, idOf(row.stack, 'A carrier'), row.carry);
+            for (const row of edit.carriers.set) setCarry(ctx, inv, idOf(row.stack, 'A carrier'), row.carry, row.mount === true);
             for (const row of edit.categories.set) {
                 const stack = stackIn(ctx, inv, idOf(row.stack, 'An item'));
                 setCategory(ctx, inv, stack.def, idOf(row.group, 'A category'));

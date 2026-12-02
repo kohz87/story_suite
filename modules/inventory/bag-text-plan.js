@@ -1,7 +1,7 @@
 // The edited Bag text as one Bag Edit (H20; H22 Bag v4): the text the window opened with and the text now, read and matched line to line
 // (bag-text-match.js) and carrier to carrier (bag-text-carriers.js), become the one `inventory.bagEdit` payload of the Save: renames,
 // counts, notes, groups and moves of your items, new items, deletes, keepsakes taken back, new, moved, renamed and deleted carriers and their
-// numbers, and the limits written on a person or a place. Pure.
+// numbers (a thing you have turned into one included), and the limits written on a person or a place. Pure.
 
 import { parseBagText } from './bag-text-parse.js';
 import { matchBagLines } from './bag-text-match.js';
@@ -39,10 +39,14 @@ export function planBagText(model, start, text, ctx = {}) {
   const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
   const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh });
   if (parsed.errors.length) return done([...parsed.errors]);
-  const { pairs, removed, added } = matchBagLines(before.items, parsed.items);
+  const matched = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
+  const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs);
+  // (a line a header turned into its carrier is that header now: its line, kept or deleted, changes nothing more)
+  const pairs = matched.pairs.filter(([start]) => !carriers.turned.has(start));
+  const removed = matched.removed.filter(start => !carriers.turned.has(start));
+  const { added } = matched;
   const checks = bagTextChecks(pairs, added, stack => items.get(stack)?.defId ?? stack, stack => items.get(stack)?.name ?? null);
-  const carriers = carrierOps(before, parsed, carrier => carrier.stack, pairs);
   const lines = lineOps({ items, pairs, removed, added, ids: carriers.ids, startIds: carriers.startIds });
   const errors = [...checks, ...carriers.errors, ...lines.errors];
   if (errors.length) return done(errors);

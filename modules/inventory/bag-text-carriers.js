@@ -2,7 +2,10 @@
 // header in the same place is the same carrier (its number may change); a header of the same name somewhere else is that carrier moved, with
 // its load; the only gone and the only new header under one owner and one parent are a rename; a new header makes a new carrier; a header
 // that is gone deletes its carrier, unless the lines it held are still written under the header above where it was ("move what is in it
-// first"). Pure over parseBagText's answers.
+// first"); a new header named as one of your item lines turns that thing into the carrier (bag-text-turn.js). Pure over parseBagText's answers.
+
+import { turnedLines } from './bag-text-turn.js';
+import { lineDest } from './bag-text-ops.js';
 
 const low = text => String(text ?? '').toLowerCase();
 
@@ -16,7 +19,7 @@ function destOf(carrier, idOf) {
 const destKey = dest => `${dest.to}|${dest.container ?? ''}|${low(dest.place ?? '')}|${dest.owner ?? ''}`;
 
 // Pairs the start carriers (with their stacks) to the edited ones → Map edited key → start carrier.
-function pairUp(start, edited) {
+function pairUp(start, edited, turned) {
   const pairs = new Map();
   const used = new Set();
   const take = (e, s) => { pairs.set(e.key, s); used.add(s.key); };
@@ -26,7 +29,7 @@ function pairUp(start, edited) {
     if (named.length === 1) take(e, named[0]);
   }
   const parentOf = e => (e.parent ? pairs.get(e.parent)?.key ?? `new:${e.parent}` : null);
-  for (const e of edited.filter(row => !pairs.has(row.key))) {
+  for (const e of edited.filter(row => !pairs.has(row.key) && !turned.has(row.key))) {
     const options = start.filter(s => !used.has(s.key) && s.owner === e.owner && s.parent === parentOf(e));
     const rivals = edited.filter(other => !pairs.has(other.key) && other.owner === e.owner && parentOf(other) === parentOf(e));
     if (options.length === 1 && rivals.length === 1) take(e, options[0]);
@@ -36,24 +39,33 @@ function pairUp(start, edited) {
 
 /**
  * `before` and `parsed` are parseBagText's answers for the start and the edited text; `refOf(carrier)` is the stack of a start carrier (its
- * header's ref) → `{ ids, startIds, adds, sets, renames, moves, deletes, errors }`: `ids` Map edited key → stack (`new:c<n>` for a new one),
+ * header's ref) → `{ ids, startIds, turned, adds, sets, renames, moves, deletes, errors }`: `ids` Map edited key → stack (`new:c<n>` for a new one),
  * `startIds` Map start key → stack; `adds` `[{ ref, name, carry, mount }]`; `sets` `[{ stack, carry }]`; `renames` `[{ stack, name }]`;
  * `moves` the carriers' moves (bagEdit's shape); `deletes` the stacks to delete; `errors` `[{ line, message }]`. `pairs` (the item lines
- * matched, `[[start, edited]]`) tell whether a gone header still holds lines.
+ * matched, `[[start, edited]]`) tell whether a gone header still holds lines; `turned` (the start item lines a header turned into its carrier)
+ * leave the lines' own changes.
  */
 export function carrierOps(before, parsed, refOf, pairs = []) {
   const start = [...before.carriers.values()].map(row => ({ ...row, stack: refOf(row) })).filter(row => row.stack);
   const startIds = new Map(start.map(row => [row.key, row.stack]));
   const edited = [...parsed.carriers.values()];
-  const matched = pairUp(start, edited);
+  const turns = turnedLines(start, edited, before.items);
+  const matched = pairUp(start, edited, turns.turned);
   const ids = new Map();
-  const out = { adds: [], sets: [], renames: [], moves: [], deletes: [], errors: [] };
+  const out = { adds: [], sets: [], renames: [], moves: [], deletes: [], errors: [...turns.errors] };
   let made = 0;
-  for (const e of edited) ids.set(e.key, matched.get(e.key)?.stack ?? `new:c${made += 1}`);
+  for (const e of edited) ids.set(e.key, matched.get(e.key)?.stack ?? turns.turned.get(e.key)?.ref.stack ?? `new:c${made += 1}`);
   for (const e of edited) {
     const id = ids.get(e.key);
     const s = matched.get(e.key);
     const dest = destOf(e, key => ids.get(key));
+    const line = turns.turned.get(e.key);
+    if (line) {
+      out.sets.push({ stack: id, carry: e.carry, ...(e.kind === 'mount' ? { mount: true } : {}) });
+      if (e.name !== line.name) out.renames.push({ stack: id, name: e.name });
+      if (destKey(dest) !== destKey(lineDest(line, key => startIds.get(key)))) out.moves.push({ stack: id, ...dest });
+      continue;
+    }
     if (!s) {
       out.adds.push({ ref: id.slice(4), name: e.name, carry: e.carry, mount: e.kind === 'mount' });
       if (destKey(dest) !== destKey({ to: 'carried', container: '' })) out.moves.push({ stack: id, ...dest });
@@ -73,5 +85,5 @@ export function carrierOps(before, parsed, refOf, pairs = []) {
     if (still) out.errors.push({ line: still[1].line, message: `Line ${still[1].line}: ${s.name}'s header is gone but ${still[1].name} was in it: move what is in it first.` });
     out.deletes.push(s.stack);
   }
-  return { ids, startIds, ...out };
+  return { ids, startIds, turned: new Set(turns.turned.values()), ...out };
 }

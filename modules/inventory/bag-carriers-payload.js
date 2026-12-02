@@ -1,5 +1,5 @@
 // The carriers' and limits' part of a Bag Edit's payload (H22, Bag v4), checked before anything changes: what a new carrier adds and whether
-// it is a mount or cart; `carriers.set` (a carrier's new number); `limits` (a person's base: `party` for you) and `caps` (a place's cap), a
+// it is a mount or cart; `carriers.set` (a carrier's new number, and `mount` when a thing you have is made a mount); `limits` (a person's base: `party` for you) and `caps` (a place's cap), a
 // value of null going back to the default. Refusals are ctx.fail.
 
 import { CARRY_MAX } from './state.js';
@@ -21,7 +21,7 @@ export function parseCarriers(ctx, edit, list) {
     const carriers = record(ctx, edit.carriers ?? {}, 'carriers');
     const value = (row, what, min) => (row.value === null ? null : number(ctx, row.value, what, min));
     return {
-        carriers: { set: list(ctx, carriers.set, 'carriers.set').map(row => ({ stack: text(ctx, record(ctx, row, 'A carrier').stack, 'A carrier'), carry: number(ctx, row.carry, 'What a carrier adds', 0) })) },
+        carriers: { set: list(ctx, carriers.set, 'carriers.set').map(row => ({ stack: text(ctx, record(ctx, row, 'A carrier').stack, 'A carrier'), carry: number(ctx, row.carry, 'What a carrier adds', 0), ...(row.mount === true ? { mount: true } : {}) })) },
         limits: list(ctx, edit.limits, 'limits').map(row => ({ owner: text(ctx, record(ctx, row, 'A limit').owner, 'Whose limit'), value: value(row, 'A limit', 1) })),
         caps: list(ctx, edit.caps, 'caps').map(row => ({ place: text(ctx, record(ctx, row, 'A cap').place, 'The place'), value: value(row, 'A cap', 0) })),
     };

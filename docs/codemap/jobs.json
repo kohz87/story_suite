@@ -1670,6 +1670,7 @@
   "modules/inventory/bag-answers.js": "Answers inventory.bagEdit (the Bag Edit model with the chat's limits and caps) and inventory.loads (each person's load against their limit).",
   "modules/inventory/bag-text-levels.js": "Reads a Bag text header's levels below its root as carriers, then categories, and the kind a new carrier is.",
   "modules/inventory/bag-text-carriers.js": "Matches the carriers of the edited Bag text to the ones it opened with: made, moved with their load, renamed, renumbered or deleted.",
+  "modules/inventory/bag-text-turn.js": "Finds the item lines a new carrier header of the Bag text turns into that carrier, and the line errors when it cannot.",
   "modules/inventory/bag-text-limits.js": "Turns the numbers written on a person's or a place's Bag text header into base limits and caps, or back to the default.",
   "modules/inventory/bag-carriers-payload.js": "Checks the carriers', limits' and caps' part of a Bag Edit payload before anything changes.",
   "modules/inventory/bag-carriers-edit.js": "Applies a Bag Edit's carriers and limits: a carrier made with its number, a new number, a person's base, a place's cap.",
@@ -1685,6 +1686,7 @@
   "tests/modules/inventory/carriers.test.js": "Tests carrier names and defaults, which stacks are carriers, each person's load and limit, caps, the state checks, and place reach.",
   "tests/modules/inventory/tail-v4.test.js": "Tests the narrator's inventory tail in the Bag v4 shape: Carried with load and carriers, a companion's line, places, Overloaded.",
   "tests/modules/inventory/bag-v4-flow.test.js": "Tests Bag v4 through the real pipeline: a typical text edit, the story's mount, '| on:' and stabling lines, reach, and replay equal to live.",
+  "tests/modules/inventory/bag-v4-turn.test.js": "Tests turning a bag or mount you already have into a carrier from the Bag text, and its replay.",
   "tests/ui/tabs/bag/bag-tree-table.test.js": "Tests the Bag tab's Bag v4 tree: owners with tags, carrier and category bars at their level, indented rows and load chips.",
   "tests/packs/item-carrier.test.js": "Tests a pack item's carry number and carrier kind (bag or mount) and their defs, and a bad kind refused."
 }

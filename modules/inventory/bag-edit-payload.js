@@ -4,7 +4,7 @@
 //   moves: [{ stack, to, container?, slot?, person?, place? }]
 //   table: { add, edit, delete }   (H17, the free-form table: bag-table-payload.js)
 //   takeBack: [{ ref, person, name, alone?, remove? }]   (H20: a companion's keepsake back as your item, `new:<ref>`; `remove` lets it go)
-//   (H22) containers.add rows may carry `carry` (what the carrier adds) and `mount`; carriers: { set: [{ stack, carry }] }; limits: [{ owner,
+//   (H22) containers.add rows may carry `carry` (what the carrier adds) and `mount`; carriers: { set: [{ stack, carry, mount? }] }; limits: [{ owner,
 //   value }] and caps: [{ place, value }] (value null: back to the default); a move may name `owner` (a carrier loose with a companion) and a
 //   `container` at a place.
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.

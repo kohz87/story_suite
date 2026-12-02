@@ -13,9 +13,11 @@ export function addCarrier(ctx, inv, env, row) {
     return id;
 }
 
-/** Sets what the carrier `stackId` adds to its owner's limit. */
-export function setCarry(ctx, inv, stackId, carry) {
-    stackIn(ctx, inv, stackId).carry = carry;
+/** Sets what the carrier `stackId` adds to its owner's limit (`mount`: a thing you have made a mount or cart). */
+export function setCarry(ctx, inv, stackId, carry, mount = false) {
+    const stack = stackIn(ctx, inv, stackId);
+    stack.carry = carry;
+    if (mount) stack.mount = true;
 }
 
 // Writes `value` under `key` of the record `field` (null takes it out; an empty record goes).

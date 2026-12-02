@@ -40,7 +40,7 @@ export function bagEditWitness(inv, payload, people = []) {
     const stackIds = closureOf(inv, namedIn(payload));
     const stacks = stackIds.map(id => {
         const stack = inv.stacks[id];
-        return [id, { def: stack.def, owner: stack.owner, qty: stack.qty, in: stack.in ?? null, equipped: stack.equipped, place: stack.place ?? null, ...(stack.carry !== undefined ? { carry: stack.carry } : {}) }];
+        return [id, { def: stack.def, owner: stack.owner, qty: stack.qty, in: stack.in ?? null, equipped: stack.equipped, place: stack.place ?? null, ...(stack.carry !== undefined ? { carry: stack.carry } : {}), ...(stack.mount === true ? { mount: true } : {}) }];
     });
     const defIds = [...new Set(stackIds.map(id => inv.stacks[id].def))].sort();
     const defs = defIds.filter(id => inv.defs?.[id]).map(id => {
