@@ -16,6 +16,9 @@ export function itemDef(item) {
     for (const field of DEF_FIELDS) def[field] = copy(item[field]);
     if (item.desc) def.desc = item.desc;
     if (Number.isSafeInteger(item.carry) && item.carry > 0) def.carry = item.carry;
+    // (H22: a bag or a mount or cart, a carrier in the Bag)
+    if (item.carrier === 'mount') def.mount = true;
+    if (item.carrier === 'bag') def.box = true;
     if (Number.isSafeInteger(item.soak) && item.soak >= 0) def.soak = item.soak;
     if (Number.isSafeInteger(item.weight) && item.weight >= 0) def.weight = item.weight;
     return def;

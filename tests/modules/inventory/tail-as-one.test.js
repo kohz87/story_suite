@@ -38,7 +38,7 @@ const told = state => inventoryTail(state, { currency: CURRENCY, chars: 2000, op
 test('unworn equipment is told piece by piece, gear on or off', () => {
     const state = mixed([['s0', 'Iron Sword', 1, 'Rell\'s own', { kind: 'equipment' }], ['s1', 'Iron Sword', 1, 'notched', { kind: 'equipment' }]]);
     assert.deepEqual(told(state), ['Carried: Iron Sword (Rell\'s own), Iron Sword (notched)']);
-    assert.deepEqual(inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, gear: true }).lines.at(-1), 'Carried: Iron Sword (Rell\'s own), Iron Sword (notched)');
+    assert.deepEqual(inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, gear: true }).lines.find(line => line.startsWith('Carried')), 'Carried: Iron Sword (Rell\'s own), Iron Sword (notched)');
 });
 
 test('another kind, or a key item, stays apart from a thing of the same name', () => {

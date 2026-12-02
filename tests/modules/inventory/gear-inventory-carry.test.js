@@ -61,7 +61,7 @@ test('condition words: Good is unmarked, Worn, Torn and Broken show after the na
     // A carried piece shows it too (the pieces in the pack are worn out of the way first).
     await host.sdk.command('inventory.unequip', { stack: wear(host, 'Cane Sword').stack });
     await host.send('Go.', reply('On.', ['+ coin 1']));
-    assert.match(tail(host), /^Carried: Cane Sword \(broken\), Spare Axe$/m);
+    assert.match(tail(host), /^Carried \(You, \d+ of 30\): Cane Sword \(broken\), Spare Axe$/m);
 });
 
 test('value by condition: Good 100%, Worn 75%, Torn 50%, Broken 20% on the price inventory.items gives', () => {
@@ -81,7 +81,7 @@ test('value by condition: Good 100%, Worn 75%, Torn 50%, Broken 20% on the price
     assert.equal(h.query('inventory.find', { name: 'Iron Sword' }).stacks[0].value, 10, 'inventory.find reads the same');
 });
 
-test('mounts and carts add their carry to the reader\'s load limit while they travel with the party', () => {
+test('mounts and carts on the scene\'s list add their carry to the reader\'s limit while they travel with the party (H22: they are the reader\'s)', () => {
     assert.deepEqual(['horse', 'Pony', 'mule', 'donkey', 'pack animal', 'cart', 'barrow', 'hand-cart', 'Hand Cart', 'wagon', 'boat', 'ox', ''].map(kindCarry), [40, 30, 50, 50, 50, 60, 60, 60, 60, 150, 100, 20, 20]);
     assert.deepEqual(KIND_CARRY, { pony: 30, horse: 40, mule: 50, donkey: 50, cart: 60, barrow: 60, sledge: 60, carriage: 80, coach: 80, boat: 100, barge: 150, wagon: 150 });
     assert.equal(travelsWith('', 'Stray Oar'), true);
@@ -129,7 +129,7 @@ test('a mount row\'s own carry is the reader\'s pencil: 1…1000, empty clears i
     assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }).carry.capacity, 70);
 });
 
-test('a cart the story names as an item adds no load room: only the mounts and carts on the list do', () => {
+test('a cart the story names as an item adds no load room (H22: a name alone makes no carrier): only the mounts and carts on the list do', () => {
     const h = createHarness([core()]);
     assert.equal(h.capture(line('+', 'item', 'Rented Hand Cart', {}), ON).ok, true);
     assert.equal(Object.values(h.state.domains.inventory.defs)[0].carry, undefined);

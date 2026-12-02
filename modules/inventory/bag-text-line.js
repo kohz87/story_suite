@@ -1,8 +1,9 @@
 // One line of the Bag's text (H20, the Inventory Block format): a group header "[Root > Sub > Sub]", an item "Item | Qty | Note" (the count and
-// the note may be left out: "Item |" is one, with no note), or a blank line. Spaces around ">" and "|" do not matter; the text the Bag writes
+// the note may be left out: "Item |" is one, with no note), or a blank line. A header may end with a number after a bar (H22): "[Carried >
+// Leather pack | 10]" (a carrier), "[Equipment > Ys | 30]" (a base limit). Spaces around ">" and "|" do not matter; the text the Bag writes
 // has one on each side. Pure.
 
-import { MAX_NAME } from './state.js';
+import { MAX_NAME, CARRY_MAX } from './state.js';
 
 export const NOTE_MAX = 120;
 const QTY_MAX = 99999;
@@ -13,8 +14,21 @@ const example = line => {
   return rest.length ? `${name.trim()} | 1 | ${rest.join(',').trim()}` : `${name.trim()} | 1`;
 };
 
+// A header's inside: its levels and the number after a bar (null for none), or the message of what is wrong.
+function headerOf(inside) {
+  const [path, ...after] = inside.split('|');
+  const levels = path.split('>').map(tidy).filter(Boolean);
+  if (!levels.length) return { kind: 'bad', message: 'a group header names where things are, like [Carried > Gear].' };
+  if (!after.length) return { kind: 'header', levels, number: null };
+  const said = tidy(after.join('|'));
+  const number = /^\d+$/.test(said) ? Number(said) : NaN;
+  if (!(number <= CARRY_MAX)) return { kind: 'bad', message: `the number after the bar is a whole number from 0 to ${CARRY_MAX}, like [Carried > ${levels.at(-1)} | 10].` };
+  return { kind: 'header', levels, number };
+}
+
 /**
- * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels }` (the levels between the brackets, blank ones dropped), `{ kind: 'item',
+ * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels, number }` (the levels between the brackets, blank ones dropped; the
+ * number after a bar, or null), `{ kind: 'item',
  * name, qty, note }`, or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
  */
 export function readBagLine(raw) {
@@ -22,9 +36,7 @@ export function readBagLine(raw) {
   if (!line) return { kind: 'blank' };
   if (line.startsWith('[')) {
     if (!line.endsWith(']')) return { kind: 'bad', message: 'a group header ends with "]", like [Carried > Gear].' };
-    const levels = line.slice(1, -1).split('>').map(tidy).filter(Boolean);
-    if (!levels.length) return { kind: 'bad', message: 'a group header names where things are, like [Carried > Gear].' };
-    return { kind: 'header', levels };
+    return headerOf(line.slice(1, -1));
   }
   const bar = line.indexOf('|');
   if (bar < 0) return { kind: 'bad', message: `an item needs a bar after its name, like ${example(line)}.` };
@@ -42,8 +54,8 @@ export function readBagLine(raw) {
   return { kind: 'item', name, qty, note };
 }
 
-/** A header's text: `[A > B > C]`. */
-export const headerText = levels => `[${levels.join(' > ')}]`;
+/** A header's text: `[A > B > C]`, or `[A > B | 10]` with a number. */
+export const headerText = (levels, number = null) => `[${levels.join(' > ')}${number === null || number === undefined ? '' : ` | ${number}`}]`;
 
 /** An item's text: `Name | Qty | Note`, or `Name | Qty |` when it has no note (the bar shows where a note goes). */
 export const itemText = ({ name, qty, note }) => (note ? `${name} | ${qty} | ${note}` : `${name} | ${qty} |`);

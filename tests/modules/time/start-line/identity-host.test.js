@@ -7,6 +7,9 @@
 // `| desc:` sentence, and when it gained the containers, left-at-a-place and keepsake sentence (checked each time: with the old text
 // put back, every hash matched). Again when the item line's gear words lost their stat words and the `~ you` line asked for outfit and look (bag drop 3;
 // checked the same way, with a record's `mv` and `reply: true` left out of the hash).
+// And for H22 (Bag v4): the item line's carriers, places and keepsakes sentence and the tail's `Carried (You, N of 30):` line before the wallet
+// (only the request and prompt hashes; every changed string was diffed against the build before and differs only there); its rule mark
+// `bagCarriers` is one of the names left out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

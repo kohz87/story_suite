@@ -1,0 +1,64 @@
+// The Bag as a tree (H22, Bag v4), as the Edit's preview and the Bag tab draw it: one group per owner (Carried, Equipment › you, Equipment ›
+// each companion, Assets › each place), and inside it the carriers and categories folded in, each with its level (a bag in a bag, a
+// category in a bag), its rows and its tag ("bag +10", "mount +120", "mount +50, stabled"). Two headers of one place are one node. Pure
+// over parseBagText's answer.
+
+import { rootLevels, rootKey } from './bag-text-roots.js';
+import { samePlace } from './reach.js';
+
+const low = text => String(text ?? '').toLowerCase();
+
+// The tag of a group: a person's base, a place's cap, whether you are there.
+function topTag(group, { here }) {
+  if (group.root.kind === 'asset') return [{ text: samePlace(here, group.root.place) ? 'here' : 'not here', tone: samePlace(here, group.root.place) ? 'here' : 'away' }];
+  return [];
+}
+
+// The tag of a carrier: "bag +10", "mount +120", ", stabled" when it is at a place.
+const carrierTag = (carrier, asset) => ({ text: `${carrier.kind} +${carrier.carry}${asset && carrier.kind === 'mount' ? ', stabled' : ''}`, tone: 'car' });
+
+/**
+ * `parsed` (parseBagText's) → `[{ key, kind, title, tags, count, fresh, rows, subs }]`, a sub `{ key, title, level, carrier, tags, count,
+ * fresh, rows, subs }` (`carrier`: `{ kind, carry }` or null for a category), a row `{ name, qty, note, line, level }`. `ctx` = `{ reader,
+ * people, here (the scene's place), fresh (Set of group keys new in this text) }`. A top group with nothing in it is kept (its count 0).
+ */
+export function bagTree(parsed, { reader = '', people = [], here = '', fresh = new Set() } = {}) {
+  const tops = new Map();
+  const topOf = group => {
+    const key = rootKey(group.root);
+    if (!tops.has(key)) tops.set(key, { key, kind: group.root.kind, title: rootLevels(group.root, reader, people).join(' › '), tags: topTag(group, { here }), count: 0, fresh: false, rows: [], subs: [], number: null });
+    return tops.get(key);
+  };
+  const subIn = (node, key, make) => {
+    let sub = node.subs.find(row => row.key === key);
+    if (!sub) { sub = { key, rows: [], subs: [], count: 0, fresh: false, ...make() }; node.subs.push(sub); }
+    return sub;
+  };
+  for (const group of parsed?.groups ?? []) {
+    const top = topOf(group);
+    if (group.number !== null && !group.chain.length && !group.path.length) top.number = group.number;
+    let node = top;
+    let level = 0;
+    const trail = [top];
+    for (const key of group.chain) {
+      const carrier = parsed.carriers.get(key);
+      level += 1;
+      const at = level;
+      node = subIn(node, key, () => ({ title: carrier.name, level: at, carrier: { kind: carrier.kind, carry: carrier.carry }, tags: [carrierTag(carrier, group.root.kind === 'asset')] }));
+      trail.push(node);
+    }
+    group.path.forEach(name => {
+      level += 1;
+      const at = level;
+      node = subIn(node, `${node.key}\u0004${low(name)}`, () => ({ title: name, level: at, carrier: null, tags: [] }));
+      trail.push(node);
+    });
+    if (fresh.has(group.key)) node.fresh = true;
+    for (const item of group.items) {
+      node.rows.push({ name: item.name, qty: item.qty, note: item.note, line: item.line, level });
+      for (const step of trail) step.count += 1;
+    }
+  }
+  for (const top of tops.values()) if (top.number !== null) top.tags.unshift({ text: `${top.kind === 'asset' ? 'cap' : 'base'} ${top.number}`, tone: 'base' });
+  return [...tops.values()];
+}

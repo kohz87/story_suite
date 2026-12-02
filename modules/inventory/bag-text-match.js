@@ -41,12 +41,12 @@ const unique = list => [...new Set(list)];
 // header gone from the text and a new one are the same header edited in place only when the pairing is not a guess: either a line that reads
 // the same (`kept`, the first pass) went from one Carried header to one other Carried header, and no other went to that one (never into or out
 // of someone's Equipment, a bag or a place left at: that line is a give, a pack or a leave), or else, between the same two kept headers, they
-// are the only gone and the only new header of their kind of root (Carried, In a bag or Left at: never someone's Equipment, where a new name
+// are the only gone and the only new header of their kind of root (Carried, a carrier or Assets: never someone's Equipment, where a new name
 // is a give). Anything else stays apart: a delete and an add, so the new thing never takes the old one's kind, slot or stats.
 function headerMap(start, edited, kept) {
   const keysA = unique(start.map(item => item.key));
   const keysB = unique(edited.map(item => item.key));
-  const kinds = new Map([...start, ...edited].map(item => [item.key, item.root.kind]));
+  const kinds = new Map([...start, ...edited].map(item => [item.key, item.carrier ? 'carrier' : item.root.kind]));
   const map = new Map(keysA.filter(key => keysB.includes(key)).map(key => [key, key]));
   const goneA = keysA.filter(key => !map.has(key));
   const newB = keysB.filter(key => !keysA.includes(key));

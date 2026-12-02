@@ -14,6 +14,7 @@ function namedIn(payload) {
     for (const row of payload?.categories?.set ?? []) take(row?.stack);
     for (const id of tableNamed(payload?.table)) take(id);
     for (const row of payload?.moves ?? []) { take(row?.stack); take(row?.container); }
+    for (const row of payload?.carriers?.set ?? []) take(row?.stack);
     return ids;
 }
 
@@ -39,7 +40,7 @@ export function bagEditWitness(inv, payload, people = []) {
     const stackIds = closureOf(inv, namedIn(payload));
     const stacks = stackIds.map(id => {
         const stack = inv.stacks[id];
-        return [id, { def: stack.def, owner: stack.owner, qty: stack.qty, in: stack.in ?? null, equipped: stack.equipped, place: stack.place ?? null }];
+        return [id, { def: stack.def, owner: stack.owner, qty: stack.qty, in: stack.in ?? null, equipped: stack.equipped, place: stack.place ?? null, ...(stack.carry !== undefined ? { carry: stack.carry } : {}), ...(stack.mount === true ? { mount: true } : {}) }];
     });
     const defIds = [...new Set(stackIds.map(id => inv.stacks[id].def))].sort();
     const defs = defIds.filter(id => inv.defs?.[id]).map(id => {
@@ -47,12 +48,16 @@ export function bagEditWitness(inv, payload, people = []) {
         return [id, { ...tableDefWitness(def), kind: def.kind, group: def.group ?? null, stack: def.stack, slot: def.slot ?? null }];
     });
     const given = (payload?.moves ?? []).filter(move => move?.to === 'give').map(move => String(move.person));
+    // (H22: a carrier handed to a companion, and the limits and caps a Save writes, are read by the Save too)
+    const owners = [...(payload?.moves ?? []).filter(move => typeof move?.owner === 'string').map(move => move.owner), ...(Array.isArray(payload?.limits) ? payload.limits : []).map(row => String(row?.owner))].filter(id => id !== 'party');
+    const limits = Array.isArray(payload?.limits) && payload.limits.length ? { limits: inv.limits ?? null } : {};
+    const caps = Array.isArray(payload?.caps) && payload.caps.length ? { caps: inv.caps ?? null } : {};
     // (H20: the people a keepsake is taken back from, and the items a rename lands on, are read by the Save too)
     const backFrom = (Array.isArray(payload?.takeBack) ? payload.takeBack : []).map(row => String(row?.person));
-    const givenTo = [...new Set([...given, ...backFrom])].sort();
+    const givenTo = [...new Set([...given, ...backFrom, ...owners])].sort();
     const targets = renameTargets(inv, payload?.table);
     return {
-        stacks, defs, groups: inv.groups ?? null, ...(targets.length ? { targets } : {}),
+        stacks, defs, groups: inv.groups ?? null, ...(targets.length ? { targets } : {}), ...limits, ...caps,
         people: givenTo.map(id => {
             const person = people.find(row => row.id === id);
             return [id, person ? [...person.keepsakes].sort() : null];

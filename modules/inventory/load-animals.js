@@ -1,5 +1,6 @@
-// The mounts and carts that add to the reader's load (B3, bag-engine item 6): each mount row's carry (what one of its kind carries, or its own
-// `carry`, times its `count`) counts only while it travels with the party. Pure: the rows are the `mounts.list` rows.
+// The scene's mounts and carts (`mounts.list`) as the reader's carriers: each row's carry (what one of its kind carries, or its own `carry`,
+// times its `count`) adds to the reader's limit while it travels with the party. H22: the mounts a chat had before Bag v4 belong to the
+// reader, so their limit stays what it was. Pure: the rows are the `mounts.list` rows.
 
 import { kindCarry, travelsWith } from './gear/carry.js';
 

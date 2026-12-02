@@ -7,6 +7,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Your trackers are in play: the You tab lists the ones you show under Skills, and the game screen's Story page lists them all, each with a Show in You switch and Edit.
 - Frontier rules: the Guild no longer keeps dues, contracts or exams. Your rank is a chip under your name on the card ("E-rank adventurer"); contracts and the exam are ordinary quests.
 - Frontier rules: the story no longer writes a separate "Guild rank" line, so the card's rank chip and the rank the story keeps can never disagree.
+- The Bag is Carried, Equipment and Assets: a bag, a mount or a cart is a group with a number that adds to its owner's limit, each person has their own load, and things at a place are out of reach until you are there.
 - Tapping a person in the reply card opens their dossier on its own, much faster; ✕ or Escape go straight back to the chat. The game screen from the card opens faster too.
 - Arsveil-Type0's eleven companions have shorter dossiers: personality, speech and background in two or three sentences each, and mannerisms as a short list. Their names, ties, goals, secrets and stages are unchanged.
 - Opening a person's dossier, or the game screen, from the reply card is quick even on the first tap: the screen is made ready when the page is idle, and a dossier reads only its own person.

@@ -15,7 +15,9 @@ static part); REVIEW.md risky part §5.
 - **Tail:** `[Happened]` (`HAPPENED`) lines for the untold receipts (summaries written by code with code's
   numbers; the first `MIN_HAPPENED` (5) always kept, the rest share half the tail budget), then each module's
   `context.tail(view)` → `{ lines, optional }` in `TAIL_ORDER` (scene, inventory, party, combat, trade,
-  director), then other modules by id. Optional lines drop first, then from the last module back.
+  director), then other modules by id. Optional lines drop first, then from the last module back. They follow
+  the module's lines, unless its tail names the line they go before (`optionalBefore`, the text of one of its
+  lines: the inventory's wallet line, so what is at each place is told before the wallet).
 - Budgets: tail `DEFAULT_TAIL_BUDGET` 1,500 tokens (chars/4, `estimateTokens`); static + tail held to
   `contextShare` (default 40 %, 10–90) of the interceptor's context size; the tail never below
   `MIN_TAIL_BUDGET` (200). The static part is never trimmed: too big → `CONTEXT_SMALL` once per chat.

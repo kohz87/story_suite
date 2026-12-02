@@ -1,6 +1,7 @@
-// The Bag's Edit as text (H20): the shared edit window titled "Edit the Bag" with the help line and Copy / Paste / Undo all, the text with
-// line numbers and colours, the preview, the status line, Save waiting on a line it cannot read, one inventory.bagEdit on Save, a refusal
-// keeping the window open, Paste asking before it replaces the text, and the window lifted out of the card into the suite's layer.
+// The Bag's Edit as text (H20; H22 Bag v4): the shared edit window titled "Edit the Bag" with the help line and Copy / Paste / Undo all, the
+// text with line numbers and colours, the preview (load chips, owners with carriers and categories folded in), the status line with each
+// person's load, Save waiting on a line it cannot read, one inventory.bagEdit on Save, a refusal keeping the window open, Paste asking before
+// it replaces the text, and the window lifted out of the card into the suite's layer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
@@ -30,58 +31,67 @@ test('the window: its title, the help line and chips, the numbered text, the pre
   const el = activeEditWindow();
   assert.ok(el.className.includes('bt-win'));
   assert.equal(el.querySelector('.ew-title').textContent, 'Edit the Bag');
-  assert.match(el.querySelector('.bt-how').textContent, /\[Group > Sub\] starts a group · Item \| Qty \| Note is an item · roots: Carried, In <bag>, Equipment > person, Left at > place/);
+  assert.equal(el.querySelector('.bt-how').textContent, '[Group > Sub] starts a group · Item | Qty | Note is an item · roots: Carried, Equipment (Belongings) > person, Assets > place · | 10 on a sub-group makes a bag or mount');
   assert.deepEqual([...el.querySelectorAll('.bt-chip')].map(chip => chip.textContent), ['Copy', 'Paste', 'Undo all']);
   assert.deepEqual([...el.querySelectorAll('.bt-seg button')].map(chip => chip.textContent), ['Text', 'Preview']);
   assert.equal(win.text(), MOCK_TEXT);
   assert.equal(el.querySelectorAll('.bt-ln').length, MOCK_TEXT.split('\n').length);
   assert.equal(el.querySelector('.bt-ln i').textContent, '1');
-  assert.equal(el.querySelectorAll('.bt-grp').length, 6);
-  assert.equal(el.querySelector('.bt-gh span').textContent, 'Equipment › Rav');
-  assert.equal(status(), '✓ 8 items in 6 groups · ready to save');
+  assert.deepEqual([...el.querySelectorAll('.bt-who')].map(chip => chip.textContent), ['Rav 18 / 4030 + pack 10', 'Ys 23 / 15030 + mare 120']);
+  assert.deepEqual([...el.querySelectorAll('.bt-gh > span')].map(node => node.textContent), ['Carried', 'Equipment › Rav', 'Equipment › Ys', 'Assets › Bluewatch cottage', 'Assets › North-Mire stable']);
+  assert.deepEqual([...el.querySelectorAll('.bt-sh')].map(node => node.textContent), ['▾Leather packbag +103', '▾Food1', '▾Brown maremount +1202', '▸Grey mulemount +50, stabled1'], 'a stabled mount starts folded');
+  assert.deepEqual([...el.querySelectorAll('.bt-rw')].slice(2, 5).map(node => [node.getAttribute('style'), node.querySelector('.bt-nm').textContent]), [['--lv:1', 'Brass shears and sewing roll'], ['--lv:1', 'Children\'s wool cowls'], ['--lv:2', 'Oatcake rations']]);
+  assert.deepEqual([...el.querySelectorAll('.bt-gh small')].map(node => node.textContent), ['base 30', 'not here', 'here']);
+  assert.equal(status(), '✓ 14 items · Rav 18 / 40 · Ys 23 / 150 · ready to save');
   assert.equal(editWindowButton('save').disabled, false);
 });
 
-test('a line is coloured part by part, every character kept', () => {
+test('a line is coloured part by part, every character kept: roots, carriers and their numbers, limits', () => {
   installFakeDom();
   const text = nodes => nodes.map(node => (typeof node === 'string' ? node : node.textContent)).join('');
+  const classes = nodes => nodes.filter(node => typeof node !== 'string').map(node => node.className);
   const header = paintLine('[Carried > Gear > Ammunition]');
   assert.equal(text(header), '[Carried › Gear › Ammunition]', '">" is drawn as "›", one cell wide like it');
-  assert.deepEqual(header.filter(node => typeof node !== 'string').map(node => node.className), ['bt-br', 'bt-rc', 'bt-sep', 'bt-cat', 'bt-sep', 'bt-cat', 'bt-br']);
+  assert.deepEqual(classes(header), ['bt-br', 'bt-rc', 'bt-sep', 'bt-cat', 'bt-sep', 'bt-cat', 'bt-br']);
+  const carrier = paintLine('[Equipment > Ys > Brown mare | 120]');
+  assert.equal(text(carrier), '[Equipment › Ys › Brown mare | 120]');
+  assert.deepEqual(classes(carrier), ['bt-br', 'bt-rq', 'bt-sep', 'bt-cat', 'bt-sep', 'bt-car', 'bt-pp', 'bt-plus', 'bt-br']);
+  assert.deepEqual(classes(paintLine('[Equipment > Ys | 30]')), ['bt-br', 'bt-rq', 'bt-sep', 'bt-cat', 'bt-pp', 'bt-qt', 'bt-br']);
+  assert.deepEqual(classes(paintLine('[Mounts > Grey mule | 50]')), ['bt-br', 'bt-rx', 'bt-sep', 'bt-cat', 'bt-pp', 'bt-qt', 'bt-br']);
+  assert.equal(paintLine('[Assets > Inn]')[1].className, 'bt-rl');
+  assert.equal(paintLine('[Belongings > Ys]')[1].className, 'bt-rq');
   const item = paintLine('Field arrows | 13 | in the quiver');
   assert.deepEqual(item.map(node => node.className), ['bt-it', 'bt-pp', 'bt-qt', 'bt-pp', 'bt-nt']);
   assert.equal(text(item), 'Field arrows | 13 | in the quiver');
-  assert.equal(paintLine('[Equipment > Ys]')[1].className, 'bt-rq');
-  assert.equal(paintLine('[Left at > Inn]')[1].className, 'bt-rl');
-  assert.equal(paintLine('[In Leather pack]')[1].className, 'bt-rb');
   assert.deepEqual(paintLine(''), ['\u00a0']);
 });
 
 test('a line it cannot read is marked and said; Save waits until it reads', () => {
   const { win } = open();
-  type(win, MOCK_TEXT.replace('Fresh boar meat | 1 | wrapped in dock leaves', 'Fresh boar meat, wrapped'));
+  type(win, MOCK_TEXT.replace('[Assets > North-Mire stable > Grey mule | 50]', '[Mounts > Grey mule | 50]'));
   const el = activeEditWindow();
-  assert.ok(el.querySelectorAll('.bt-ln')[12].className.includes('bad'));
-  assert.equal(el.querySelector('.bt-err').textContent, 'Line 13: an item needs a bar after its name, like Fresh boar meat | 1 | wrapped. Save waits until it reads.');
+  assert.ok(el.querySelectorAll('.bt-ln')[27].className.includes('bad'));
+  assert.equal(el.querySelector('.bt-err').textContent, 'Line 28: a group starts with Carried, Equipment (or Belongings) > person, or Assets > place. A mount goes under whoever has it, like [Equipment > Ys > Grey mule | 50].');
   assert.equal(status(), '1 line to fix');
   assert.equal(editWindowButton('save').disabled, true);
 });
 
-test('a new header shows as a new group; Save sends one inventory.bagEdit and closes', async () => {
+test('a new header shows as a new group; a person over their limit is red; Save sends one inventory.bagEdit and closes', async () => {
   const { win, sent } = open();
-  type(win, MOCK_TEXT.replace('[Carried > Gear]', '[Carried > Gear > Ammunition]'));
+  type(win, MOCK_TEXT.replace('[Carried > Leather pack > Food]', '[Carried > Leather pack > Food > Dry]').replace('[Equipment > Ys | 30]', '[Equipment > Ys | 1]').replace('[Equipment > Ys > Brown mare | 120]', '[Equipment > Ys > Brown mare | 0]'));
   assert.ok(activeEditWindow().querySelector('.bt-new'));
-  assert.equal(status(), '✓ 8 items in 6 groups · 1 new group · ready to save');
+  assert.equal(activeEditWindow().querySelector('.bt-stl.over').textContent, 'Ys 23 / 1');
+  assert.equal(activeEditWindow().querySelectorAll('.bt-who')[1].dataset.level, 'over');
   editWindowButton('save').click();
   await tick();
   assert.equal(sent.length, 1);
-  assert.deepEqual(sent[0].table.edit.map(row => row.path), [['Gear', 'Ammunition'], ['Gear', 'Ammunition']]);
+  assert.deepEqual(sent[0], { carriers: { set: [{ stack: 'mare', carry: 0 }] }, table: { add: [], edit: [{ stack: 'oat', path: ['Food', 'Dry'] }], delete: [] }, limits: [{ owner: 'npc_ys', value: 1 }] });
   assert.equal(activeEditWindow(), null);
 });
 
 test('a refusal keeps the window open with the message; Cancel and an unchanged Save send nothing', async () => {
   const refused = open({ answer: { ok: false, message: 'You already have an item called Rope.' } });
-  type(refused.win, MOCK_TEXT.replace('Field arrows | 13 |', 'Field arrows | 12 |'));
+  type(refused.win, MOCK_TEXT.replace('Spare bowstrings | 3 |', 'Spare bowstrings | 2 |'));
   editWindowButton('save').click();
   await tick();
   assert.ok(activeEditWindow());

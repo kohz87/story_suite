@@ -166,6 +166,17 @@ test('a module over its budget drops its optional lines first, then its last lin
     assert.equal(assemble({ registry: tight, view: view(tight.initialState()) }).tailText, [line(1), line(2)].join('\n'));
 });
 
+test('a tail may tell its optional lines before one of its lines (optionalBefore); they are still dropped first, and go last when that line is gone', () => {
+    const registry = createRegistry();
+    const line = n => `${'x'.repeat(36)} ${n}`;
+    const out = { lines: [line(1), line(2), line('wallet')], optional: [line('o1'), line('o2')], optionalBefore: line('wallet') };
+    registry.register({ id: 'scene-mod', domains: { scene: { initial: () => ({}) } }, context: { tail: () => out, budget: 44 } });
+    const told = () => assemble({ registry, view: view(registry.initialState()) }).tailText;
+    assert.equal(told(), [line(1), line(2), line('o1'), line('wallet')].join('\n'), 'one optional line fits, told before the wallet');
+    out.optionalBefore = 'a line it does not have';
+    assert.equal(told(), [line(1), line(2), line('wallet'), line('o1')].join('\n'));
+});
+
 test('the host budget drops optional lines from the last module back, then required ones; [Happened] stays', () => {
     const registry = createRegistry();
     const line = (tag, n) => `${tag} ${'y'.repeat(34)} ${n}`;

@@ -123,4 +123,9 @@ export const RULE_LINES = Object.freeze({
     // A slightly wrong item line is understood: a count written in the name or on its own becomes the quantity, and a label with no | before it is
     // refused (modules/inventory/lenient-item.js). A reply with no mark keeps the name as written. Any item line counts, so an old reply with one never gains it on Re-read.
     itemLenient: line => line?.kind === 'item',
+    // Bag v4 (inventory story-parts/item.js, item-place.js, item-carrier.js): `+ item X | mount` makes a mount, `| on: <carrier>` loads onto one,
+    // `+ item X | from: <place>` is refused out of reach, `- item` takes only what is in reach, things put down become the reader's, and the carry
+    // limit counts the reader's carriers. A reply with no mark reads its item lines as before (the limit the load setting plus the travelling
+    // mounts). Any item line counts, so an old reply with one never gains it on Continue or Re-read.
+    bagCarriers: line => line?.kind === 'item',
 });

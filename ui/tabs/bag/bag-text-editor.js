@@ -5,11 +5,6 @@
 import { h, clear } from '../../kit/dom.js';
 import { paintLine } from './bag-text-paint.js';
 
-// A message with an example ("…, like Rope | 2.") shows the example as code.
-function sayError(message) {
-  const found = /^(.*?\blike )(.+)\.$/.exec(message);
-  return found ? [found[1], h('code', null, found[2]), '.'] : [message];
-}
 
 /**
  * → `{ el, box, paint(text, errors) }`. `text` is the starting text; `onInput(text)` gets each change. `paint` draws the copy and the
@@ -28,10 +23,11 @@ export function bagTextEditor({ text = '', onInput = () => {} } = {}) {
     const bad = new Set(errors.map(error => error.line));
     clear(copy);
     String(now).split('\n').forEach((raw, n) => {
-      copy.appendChild(h('div', { class: bad.has(n + 1) ? 'bt-ln bad' : 'bt-ln' }, h('i', null, String(n + 1)), h('span', null, paintLine(raw, bad.has(n + 1)))));
+      copy.appendChild(h('div', { class: bad.has(n + 1) ? 'bt-ln bad' : 'bt-ln' }, h('i', null, String(n + 1)), h('span', null, paintLine(raw))));
     });
     clear(notes);
-    for (const error of errors) notes.appendChild(h('p', { class: 'bt-err' }, sayError(error.message), ' Save waits until it reads.'));
+    // (as the v4 mock writes it: the message alone, its example plain; the status line says Save waits)
+    for (const error of errors) notes.appendChild(h('p', { class: 'bt-err' }, error.message));
   }
 
   box.addEventListener('input', () => onInput(box.value));

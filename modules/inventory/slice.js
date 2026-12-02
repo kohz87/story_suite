@@ -4,7 +4,8 @@
 import { isPlainObject, OWNER_RE } from '../scene/domains/common.js';
 import { WALLET_KEY } from './money.js';
 import { isId } from '../../core/registry/check.js';
-import { defErrors, isCount, nonBlank, COND_MAX, condLogErrors, keptErrors, groupsErrors, BAG_PLACE } from './state.js';
+import { defErrors, isCount, nonBlank, COND_MAX, condLogErrors, keptErrors, groupsErrors, BAG_PLACE, CARRY_MAX } from './state.js';
+import { limitsErrors } from './state-parts/limits-check.js';
 
 export function validateInventory(slice) {
     if (!isPlainObject(slice)) return ['The inventory is not a record.'];
@@ -13,7 +14,7 @@ export function validateInventory(slice) {
     const { defs, stacks, wallets, aliases } = slice;
     const errors = [];
     for (const [key, def] of Object.entries(defs)) errors.push(...defErrors(key, def));
-    errors.push(...groupsErrors(slice.groups));
+    errors.push(...groupsErrors(slice.groups), ...limitsErrors(slice.limits, slice.caps));
     const worn = new Set();
     for (const [key, stack] of Object.entries(stacks)) {
         if (!isPlainObject(stack)) {
@@ -49,6 +50,9 @@ export function validateInventory(slice) {
         if (stack.place !== undefined && stack.equipped !== null) errors.push(`${label} is both worn and left at a place.`);
         if (stack.key !== undefined && stack.key !== true) errors.push(`${label} is marked as a key item with something other than true.`);
         if (stack.story !== undefined && stack.story !== true) errors.push(`${label} is marked as the story's with something other than true.`);
+        // (H22: a carrier's own number, and a carrier made as a mount or cart)
+        if (stack.carry !== undefined && !(isCount(stack.carry, 0) && stack.carry <= CARRY_MAX)) errors.push(`${label} adds a carry of ${stack.carry}; it is a whole number from 0 to ${CARRY_MAX}.`);
+        if (stack.mount !== undefined && stack.mount !== true) errors.push(`${label} is marked as a mount with something other than true.`);
         if (stack.bound !== undefined && !(typeof stack.bound === 'string' && stack.bound !== 'party' && OWNER_RE.test(stack.bound))) errors.push(`${label} is bound to something that is not a party member's ID.`);
     }
     for (const [owner, wallet] of Object.entries(wallets)) {

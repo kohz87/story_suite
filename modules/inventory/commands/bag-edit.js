@@ -1,12 +1,15 @@
-// The Bag Edit window's Save (H10): `inventory.bagEdit` applies one whole Save as one reader edit: the categories, then the containers made, then
-// the table's new rows, the keepsakes taken back (H20) and the table's edits (H17), the moves, then the containers removed and the table's deleted rows. Any refusal ends the Save with nothing changed. Replay is guarded (bag-edit-guard.js).
+// The Bag Edit window's Save (H10): `inventory.bagEdit` applies one whole Save as one reader edit: the categories, then the containers and
+// carriers made, then the table's new rows, the keepsakes taken back (H20) and the table's edits (H17), the carriers' numbers (H22), the moves,
+// then the containers removed and the table's deleted rows, then the limits and caps (H22). Any refusal ends the Save with nothing changed.
+// Replay is guarded (bag-edit-guard.js).
 
 import { byReader } from '../edit-parts/carry.js';
 import { stackIn } from '../stacks.js';
 import { parseBagEdit } from '../bag-edit-payload.js';
 import { recordBagEditGuard } from '../bag-edit-guard.js';
 import { addCategory, renameCategory, orderCategories, setCategory } from '../bag-categories-edit.js';
-import { addContainer, renameContainer, removeContainer } from '../bag-containers-edit.js';
+import { renameContainer, removeContainer } from '../bag-containers-edit.js';
+import { addCarrier, setCarry, setLimit, setCap } from '../bag-carriers-edit.js';
 import { moveItem } from '../bag-moves.js';
 import { addTableRow } from '../bag-table-add.js';
 import { editTableRow } from '../bag-table-row-edit.js';
@@ -35,13 +38,14 @@ export function createBagEditCommands(env) {
             for (const row of edit.categories.add) refs.set(NEW + row.ref, addCategory(ctx, inv, row.name));
             for (const row of edit.categories.rename) renameCategory(ctx, inv, idOf(row.id, 'A category'), row.name);
             if (edit.categories.order.length) orderCategories(ctx, inv, edit.categories.order.map(id => idOf(id, 'A category')));
-            for (const row of edit.containers.add) refs.set(NEW + row.ref, addContainer(ctx, inv, env, row.name));
+            for (const row of edit.containers.add) refs.set(NEW + row.ref, addCarrier(ctx, inv, env, row));
             for (const row of edit.table.add) refs.set(NEW + row.ref, addTableRow(ctx, inv, env, row));
             for (const row of edit.takeBack) {
                 const stack = takeBackRow(ctx, inv, env, row);
                 if (stack) refs.set(NEW + row.ref, stack);
             }
             for (const row of edit.table.edit) editTableRow(ctx, inv, idOf(row.stack, 'An item'), row);
+            for (const row of edit.carriers.set) setCarry(ctx, inv, idOf(row.stack, 'A carrier'), row.carry, row.mount === true);
             for (const row of edit.categories.set) {
                 const stack = stackIn(ctx, inv, idOf(row.stack, 'An item'));
                 setCategory(ctx, inv, stack.def, idOf(row.group, 'A category'));
@@ -58,9 +62,12 @@ export function createBagEditCommands(env) {
             }
             for (const id of edit.containers.remove) removeContainer(ctx, inv, idOf(id, 'A container'));
             for (const id of edit.table.delete) deleteTableRow(ctx, inv, idOf(id, 'An item'));
+            for (const row of edit.limits) setLimit(ctx, inv, row.owner, row.value);
+            for (const row of edit.caps) setCap(ctx, inv, row.place, row.value);
             const changed = edit.categories.add.length + edit.categories.rename.length + edit.categories.set.length
                 + edit.containers.add.length + edit.containers.rename.length + edit.containers.remove.length + edit.moves.length
-                + edit.table.add.length + edit.table.edit.length + edit.table.delete.length + edit.takeBack.length;
+                + edit.table.add.length + edit.table.edit.length + edit.table.delete.length + edit.takeBack.length
+                + edit.carriers.set.length + edit.limits.length + edit.caps.length;
             return {
                 summary: changed ? 'You reorganise the Bag.' : 'Nothing in the Bag changes.',
                 data: { edit: true, changed, told: TOLD.editKit },

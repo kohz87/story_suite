@@ -39,11 +39,13 @@ test('a worn item may not go inside anything; a left one is offered no container
     assert.deepEqual(row(model, 'Rope').boxes, []);
 });
 
-test('the people it may give to and the places already used are carried through; another owner\'s items are left out', () => {
+test('the people it may give to and the places already used are carried through; a traveller\'s things are theirs, anyone else\'s are left out', () => {
     const inv = standardInventory();
     inv.stacks['s-other'] = stack('s-other', 'story/rope', 1, { owner: 'sai' });
+    inv.stacks['s-gone'] = stack('s-gone', 'story/rope', 1, { owner: 'kai' });
     const model = bagEditModel(inv, { people: [{ id: 'sai', name: 'Sai' }] });
-    assert.equal(model.items.some(item => item.stack === 's-other'), false);
+    assert.equal(model.items.find(item => item.stack === 's-other')?.owner, 'sai', 'H22: a companion\'s carriers and loads are in the Bag');
+    assert.equal(model.items.some(item => item.stack === 's-gone'), false);
     assert.deepEqual(model.people, [{ id: 'sai', name: 'Sai' }]);
 });
 

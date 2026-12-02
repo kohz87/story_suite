@@ -1,7 +1,8 @@
 /* The Bag's Edit (H20, ui/tabs/bag/bag-text-window.js): the Bag as Inventory Block text in the shared edit window (edit-window.css gives the
    frame, the game screen's box on a desktop and the whole screen on a phone). Inside: the help line with Copy / Paste / Undo all, the text
    (a text box over a coloured copy with line numbers) and the preview of the Bag; on a phone Text | Preview. Colours and sizes are the
-   approved mock's (scratch/design/play-strip/bag-edit-text.html): panel #171717, violet for groups and Save, amber Equipment, teal Left at. */
+   approved mock's (scratch/design/play-strip/bag-edit-text.html, v4): panel #171717, violet for groups and Save, amber Equipment, teal Assets;
+   H22: load chips, carriers and categories as tinted bars inside their owner, indented 18px a level. */
 .su-root .ew-ov.bt-win { --g-panel: #171717; --bt-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
 .su-root .bt-win .ew-top { border-bottom-color: #24252e; }
 .su-root .bt-win .ew-body, .su-root .bt-win .ew-body > .bt-root { padding: 0; gap: 0; max-width: none; width: 100%; overflow: hidden; }
@@ -38,6 +39,9 @@
 .su-root .bt-rq { color: #f0b35a; font-weight: 700; }
 .su-root .bt-rl { color: #4fd39a; font-weight: 700; }
 .su-root .bt-rb { color: #7cc4ff; font-weight: 700; }
+.su-root .bt-rx { color: #ff8b8b; font-weight: 700; }
+.su-root .bt-car { color: #cfc2ff; font-weight: 700; }
+.su-root .bt-plus { color: #b9a6ff; font-weight: 700; }
 .su-root .bt-cat { color: #d9ccff; }
 .su-root .bt-it { color: #ecebf3; }
 .su-root .bt-pp { color: #4b4e60; }
@@ -56,8 +60,30 @@
 .su-root .bt-gh.bt-gq { background: #221a10; color: #f0b35a; }
 .su-root .bt-gh.bt-gl { background: #0f2019; color: #4fd39a; }
 .su-root .bt-gh.bt-gb { background: #101b26; color: #7cc4ff; }
-.su-root .bt-new { background: #2b2350; color: #cfc2ff; border-radius: 6px; padding: 0 6px; font-size: 11px; }
-.su-root .bt-rw { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 0.9fr); gap: 10px; padding: 7px 12px; border-top: 1px solid #202129; font-size: 13.5px; overflow-wrap: anywhere; }
+.su-root .bt-new { background: #2b2350; color: #cfc2ff; border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 800; }
+.su-root .bt-gh small, .su-root .bt-sh small { border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 800; }
+.su-root .bt-gh small.bt-ld, .su-root .bt-gh small.bt-car { margin-left: 6px; }
+.su-root small.bt-car { background: #2b2350; color: #cfc2ff; }
+.su-root small.bt-ld { background: #1f2a1f; color: #9fe3b8; }
+.su-root small.bt-away { background: #262836; color: #b9bccf; }
+.su-root small.bt-away.here { background: #123326; color: #7fe0b0; }
+.su-root .bt-loads { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.su-root .bt-loads:empty { display: none; }
+.su-root .bt-who { display: inline-flex; gap: 6px; align-items: baseline; background: #1e1f27; border: 1px solid #2e303c; border-radius: 10px; padding: 5px 10px; font-size: 13px; font-weight: 800; color: #ecebf3; }
+.su-root .bt-who b { color: #9fe3b8; }
+.su-root .bt-who[data-level="at"] b { color: #f6c77a; }
+.su-root .bt-who[data-level="over"] b { color: #ff8b8b; }
+.su-root .bt-who small { color: #8f92ad; font-weight: 700; font-size: 11.5px; }
+.su-root .bt-sh { --lv: 1; display: flex; gap: 8px; align-items: center; width: 100%; margin: 0; padding: 6px 12px 6px calc(12px + (var(--lv) - 1) * 18px); border: 0; border-top: 1px solid #202129; border-radius: 0; background: rgba(43, 35, 80, calc(0.22 + var(--lv) * 0.06)); color: #d9ccff; font: 800 13px/1.5 var(--su-font, Nunito, system-ui, sans-serif); text-align: left; cursor: pointer; }
+.su-root .bt-sh b { font-size: 11px; color: #8f92ad; width: 10px; }
+.su-root .bt-sh em { margin-left: auto; font-style: normal; color: #8f92ad; font-size: 12px; }
+.su-root .bt-sh small { margin-left: 2px; }
+.su-root .bt-sh small.bt-car { background: none; padding: 0; font-weight: 700; }
+.su-root .bt-sh:focus-visible { outline: 2px solid #8b6cff; outline-offset: -2px; }
+.su-root .bt-rw { --lv: 0; display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 0.9fr); gap: 10px; padding: 7px 12px; border-top: 1px solid #202129; font-size: 13.5px; overflow-wrap: anywhere; }
+.su-root .bt-rw .bt-nm { padding-left: calc(var(--lv) * 18px); }
+.su-root .bt-stl.at { color: #f6c77a; }
+.su-root .bt-stl.over { color: #ff8b8b; }
 .su-root .bt-rw .bt-q { text-align: right; color: #f6d38a; font-weight: 800; }
 .su-root .bt-rw .bt-d { color: #9a9db3; }
 
@@ -73,7 +99,7 @@
 /* Phone: the whole screen; the switch in place of the help line, one pane at a time, the status without its counts */
 @container su-root (max-width: 719px) {
   .su-root .bt-win .ew-foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
-  .su-root .bt-bar { display: grid; gap: 8px; }
+  .su-root .bt-bar { display: grid; gap: 8px; justify-content: stretch; }
   .su-root .bt-how, .su-root .bt-chips, .su-root .bt-counts { display: none; }
   .su-root .bt-seg { display: flex; }
   .su-root .bt-split { grid-template-columns: minmax(0, 1fr); }

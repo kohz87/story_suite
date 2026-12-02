@@ -21,6 +21,8 @@ import { containerNameOf } from '../container-label.js';
 import { containerForGain, moveIntoContainer } from './item-container.js';
 import { linePlace, putDown, pickUpLine } from './item-place.js';
 import { giveLine, takeLine } from './item-keepsake.js';
+import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
+import { reachable } from '../reach.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -82,22 +84,32 @@ export function captureItem(ctx, line, env) {
     // wallet, as the coin lines read the same words (B-a1-7).
     const currency = currencyIn(ctx);
     if (isCurrencyName(name, currency) || countedMoney(name, currency)) return itemAsCoin(ctx, line, env, currency);
+    // Bag v4's item rules (mounts, `on:`, reach) only for a reply made with them: an older reply reads its lines as it did (`bagCarriers`).
+    const v4 = marked(ctx, 'bagCarriers');
     if (line.op === '+') {
+        // (H22: "| mount" makes a mount or cart, not a note)
+        const mountSaid = v4 ? mountMark(line) : { mount: false, line };
+        line = mountSaid.line;
         const qty = lineQty(ctx, line, 1);
         if (qty < 1) ctx.fail('INVALID', 'A gained item needs a quantity of at least 1.');
         const back = takeLine(ctx, inv, line, env, name, qty, def => storyCarry(ctx, def, 1, 'party'));
         if (back) return back;
-        const note = trimText(labelOf(line, 'note') ?? text, MAX_NOTE);
+        const note = trimText(labelOf(line, 'note') ?? String(line.text ?? '').trim(), MAX_NOTE);
         const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak') } });
         describe(def, line);
+        if (mountSaid.mount && created) def.stack = false;
         const held = storyItems(def, qty);
-        // Asked before the stacks change: `add` is weight on top of what is carried now.
-        const heavy = storyCarry(ctx, def, held.qty, 'party');
-        const box = containerForGain(inv, line, def.id);
-        const picked = pickUpLine(ctx, inv, line, def, held.qty, box?.id ?? null);
+        const onto = v4 ? carrierForGain(ctx, inv, line, def.id) : null;
+        const box = onto?.id ? onto : (containerForGain(inv, line, def.id) ?? onto);
+        const owner = onto?.id ? onto.owner : 'party';
+        // Asked before the stacks change: `add` is weight on top of what is carried now (only your own load is held to it).
+        const heavy = storyCarry(ctx, def, held.qty, owner);
+        const picked = pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4);
         const fresh = held.qty - (picked?.taken ?? 0);
         // Given by a story line: the story's own whatever its def (B-a2-2), for what it sells for.
-        const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, 'party', note, false, true, box?.id ?? null) : [])];
+        const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null) : [])];
+        if (owner !== 'party') for (const id of picked?.stacks ?? []) Object.assign(inv.stacks[id], { owner, in: box.id });
+        if (mountSaid.mount) makeMounts(inv, stacks, def.name);
         const worn = equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn'));
         return {
             summary: `${picked && !fresh ? `The party picks up ${itemText(def.name, held.qty)} at ${picked.place}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
@@ -118,12 +130,12 @@ export function captureItem(ctx, line, env) {
             const used = useInStory(ctx, line, def, qty);
             if (used) return used;
         }
-        const held = unbound(ctx, inv, stacksOf(inv, def.id));
+        const held = unbound(ctx, inv, v4 ? reachable(ctx, stacksOf(inv, def.id)) : stacksOf(inv, def.id));
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
         if (!have) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
         if (have < qty) ctx.fail('NOT_ENOUGH', shortOf(def.name, have));
         if (place === null) takeAcross(inv, held, qty);
-        else putDown(ctx, inv, held, qty, place);
+        else putDown(ctx, inv, held, qty, place, v4);
         return {
             summary: place === null ? `Lost ${itemText(def.name, qty)} (${have - qty} left).` : `${itemText(def.name, qty)} left at ${place} (${have - qty} still carried).`,
             data: { def: def.id, qty, left: have - qty, ...(place === null ? {} : { place }) },
@@ -159,15 +171,17 @@ export function captureItem(ctx, line, env) {
         }
         const box = containerNameOf(line);
         if (box !== null) changes.push(moveIntoContainer(ctx, inv, def, box));
+        const onto = v4 ? labelOf(line, 'on') : null;
+        if (onto !== null && cleanName(onto)) changes.push(loadOnto(ctx, inv, def, onto));
         const down = linePlace(ctx, inv, line);
         if (down !== null) {
             const held = unbound(ctx, inv, stacksOf(inv, def.id));
             if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
-            putDown(ctx, inv, held, held.reduce((sum, stack) => sum + stack.qty, 0), down);
+            putDown(ctx, inv, held, held.reduce((sum, stack) => sum + stack.qty, 0), down, v4);
             changes.push(`${def.name} left at ${down}`);
         }
         // With a wear, container or place label the text says how it happened, not a new note.
-        const note = labelOf(line, 'note') ?? (worn === null && mended === null && box === null && down === null ? text || null : null);
+        const note = labelOf(line, 'note') ?? (worn === null && mended === null && box === null && onto === null && down === null ? text || null : null);
         const qty = labelOf(line, 'qty', 'quantity', 'count') === null ? null : lineQty(ctx, line, null);
         let problem = null;
         let heavy = false;

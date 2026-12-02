@@ -7,6 +7,7 @@ import { selectReplyMenu } from './chat.js';
 import { selectBag } from './bag.js';
 import { bagView } from './bag-groups.js';
 import { newStacksOf } from './bag-new.js';
+import { bagTabTree } from './bag-tree-view.js';
 import { selectYou } from './you.js';
 import { selectPlayTrackers } from './tracker-groups.js';
 import { trackersForYou } from './tracker-views.js';
@@ -128,7 +129,11 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const givees = sheet?.givees ?? [];
       // (the Edit window's model: who travels with you can be given things)
       const edit = read('inventory.bagEdit', { people: givees.map(({ id, name }) => ({ id, name })) });
-      return { ...bagView(bags, { newStacks: newStacksOf(read('reply.changes', {}), bags) }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader: String(ctx()?.name1 ?? '') } : {}) };
+      const newStacks = newStacksOf(read('reply.changes', {}), bags);
+      const reader = String(ctx()?.name1 ?? '');
+      // (H22: the tab's table folds carriers and categories inside their owner, as the Edit's preview does; each person's load on a chip)
+      const tree = edit ? bagTabTree(edit, { reader, newStacks }) : null;
+      return { ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [] } : {}) };
     },
     people: read => selectPeople(peopleParts(read)),
     // One person's page by store id (`{ personId }`); the library's rows come from `dossierList`, with no per-person query.

@@ -21,7 +21,8 @@ test('the first turn plans on the line: only its place is visited and met, the u
     const first = prompt(h.st.requests[0]);
     assert.match(first, /Place: Hulkrow \(town, Thousand Sails\)/);
     assert.doesNotMatch(first, /611/);
-    assert.doesNotMatch(first, /Bluewatch|Brenna|Pim/);
+    // (the item grammar's own example names "Bluewatch cottage"; no other mention of the pack's start place)
+    assert.doesNotMatch(first, /Bluewatch(?! cottage)|Brenna|Pim/);
     assert.equal(partyRegionOf((name, args) => h.sdk.query(name, args), h.head()), 'sails', 'news is heard from the line\'s region');
     const order = h.sdk.receipts().map(entry => entry.receipt.type);
     const early = [order.indexOf('director.seed'), order.indexOf('scene.startPlace')];

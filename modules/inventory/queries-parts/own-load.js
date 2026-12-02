@@ -1,17 +1,24 @@
-// What `items.carry` answers from Story Block's own rules: the reader's own load against the fixed load limit plus the mounts and carts that
-// travel with them (../load-own.js), or whether more fits it. A carry module that answers `items.carry` takes this answer's place.
+// What `items.carry` answers from Story Block's own rules (H22, Bag v4): the reader's own load against their limit, their base plus the
+// carriers they have (../load-people.js) plus the scene's mounts and carts that travel with them (../load-animals.js: the mounts a chat had
+// before Bag v4 are the reader's), or whether more fits it. A carry module that answers `items.carry` takes this answer's place.
 
 import { isPlainObject } from '../../scene/domains/common.js';
 import { partyNames } from '../gear/carry-parts/party-names.js';
 import { weightFor } from '../gear.js';
-import { ownLoadOf, fitsLoad } from '../load-own.js';
+import { personLoad } from '../load-people.js';
+import { loadLimitOf } from '../load-limit.js';
+import { animalsOf, animalsCarry } from '../load-animals.js';
+import { atLimit } from '../gear/carry-parts/load.js';
 
-// The mount rows, as the (feature-gated) `mounts.list` query gives them: none while Mounts is off.
+// The scene's mount rows, as the (feature-gated) `mounts.list` query gives them: none while Mounts is off.
 export const mountRowsOf = tools => { try { const rows = tools?.query?.('mounts.list'); return Array.isArray(rows) ? rows : []; } catch { return []; } };
 
 /**
- * The reader's load picture (load-own.js ownLoadOf). `env.settings()` gives the load limit (`loadLimit`). A mount whose `where` names a member of the
+ * The reader's load picture: `{ on: true, load, fixed, base, carriers, animals, capacity, encumbered }`. `fixed` (= `base`) is the reader's
+ * base limit (the chat's own number, else the `loadLimit` setting `env.settings()` gives); `carriers` what each of their carriers adds;
+ * `animals` the scene's mounts and carts (load-animals.js), those with the party adding theirs. A mount whose `where` names a member of the
  * party travels with them; `how.stored` (a story line) leaves the live persona name out of those names, `how.riders: false` all of them.
+ * `how.legacy` (a story line of a reply made before Bag v4) reads the limit as it was then: the load setting plus the travelling mounts.
  */
 export function readerLoad(state, tools, env, how = {}) {
     const query = (name, args) => tools?.query?.(name, args);
@@ -20,9 +27,23 @@ export function readerLoad(state, tools, env, how = {}) {
     // (no mount rows held: `mounts.list` could only say none, so it is not asked: every item line asks for the load)
     const held = state?.domains?.scene?.mounts;
     const rows = held && typeof held === 'object' && Object.keys(held).length ? mountRowsOf(tools) : [];
-    // (the party's names only matter to a mount row that names someone: with no rows nothing asks for them)
     const crew = how.riders === false || !rows.length ? [] : partyNames(query, { persona: how.stored !== true });
-    return ownLoadOf(state?.domains?.inventory, { fixed: settings.loadLimit, rows, place: state?.domains?.scene?.place?.name ?? '', crew });
+    const animals = animalsOf(rows, { place: state?.domains?.scene?.place?.name ?? '', crew });
+    const picture = personLoad(state?.domains?.inventory, 'party', { fixed: settings.loadLimit });
+    if (how.legacy === true) {
+        const fixed = loadLimitOf(settings.loadLimit);
+        const capacity = fixed + animalsCarry(animals);
+        return { on: true, load: picture.load, fixed, base: fixed, carriers: [], animals, capacity, encumbered: atLimit(picture.load, capacity) };
+    }
+    const capacity = picture.limit + animalsCarry(animals);
+    return { on: true, load: picture.load, fixed: picture.base, base: picture.base, carriers: picture.carriers, animals, capacity, encumbered: atLimit(picture.load, capacity) };
+}
+
+/** Whether `weight` more fits the reader's picture: { ok: true } or { ok: false, message } (the Bag's refusal). Nothing weighs 0 and always fits. */
+export function fitsLoad(picture, weight) {
+    if (!(weight > 0)) return { ok: true };
+    if (picture.load + weight <= picture.capacity) return { ok: true };
+    return { ok: false, message: `You cannot carry that: ${picture.load} of ${picture.capacity} carried.` };
 }
 
 // What `add` ([{ defId, qty }]) weighs: each def's weight × count; a def not held yet weighs 1 a unit.
@@ -31,7 +52,7 @@ const weightOf = (add, defs) => (Array.isArray(add) ? add : []).reduce((sum, ent
     return sum + (isPlainObject(defs?.[entry?.defId]) ? weightFor(defs[entry.defId]) * qty : qty);
 }, 0);
 
-/** `items.carry { owner?, add?, stored?, riders? }`: the picture, or with `add` whether it fits ({ ok } | { ok: false, message }); only the reader's own load has a limit. */
+/** `items.carry { owner?, add?, stored?, riders?, legacy? }`: the picture, or with `add` whether it fits ({ ok } | { ok: false, message }); only the reader's own takes are held to it. */
 export function loadAnswer(state, args, tools, env) {
     const picture = readerLoad(state, tools, env, args ?? {});
     if (!Array.isArray(args?.add)) return picture;

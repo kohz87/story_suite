@@ -39,3 +39,26 @@
 .bag-table .bag-acts .bag-drop{color:#e58b87;border-color:#4b2724;background:#251312}
 .bag-tools{display:flex;justify-content:flex-end;padding:0 4px}
 .bag-tools .bag-edit-btn{min-width:44px;min-height:44px;padding:1px 10px;font:800 12px var(--su-font);color:#c7c9cf;border:1px solid #222330;border-radius:7px;background:#171717;cursor:pointer}
+/* H22 (Bag v4): the tree of the Edit's preview. An owner's fold has its tags; carriers and categories are tinted full-width bars inside it, 18px
+   further in a level, each folding on its own; the names of the rows are indented by their level. */
+.bag-table details.bag-tree>summary{justify-content:flex-start}
+.bag-table details.bag-tree>summary>.su-fold-title{flex:0 1 auto}
+.bag-table details.bag-tree>summary>.su-fold-count{margin-left:auto}
+.bag-table details.bag-carried>summary{color:#b9a6ff}
+.bag-table details.bag-worn>summary,.bag-table details.bag-keep>summary{background:#221a10;color:#f0b35a}
+.bag-table details.bag-asset>summary{background:#0f2019;color:#4fd39a}
+.bag-table details.bag-tree>.su-fold-body{padding:0}
+.bag-table details.bag-tree .bag-row{padding:3px 12px;border-bottom:none;border-top:1px solid #202129}
+.bag-table details.bag-sub{border:0;border-radius:0;background:none;overflow:visible}
+.bag-table details.bag-sub>summary{--lv:1;justify-content:flex-start;min-height:44px;padding:0 12px 0 calc(12px + (var(--lv) - 1) * 18px);background:rgba(43,35,80,calc(.22 + var(--lv) * .06));color:#d9ccff;font:800 13px var(--su-font);border-top:1px solid #202129;border-bottom:none}
+.bag-table details.bag-sub>summary::before{width:10px}
+.bag-table details.bag-sub>summary .bag-sub-count{margin-left:auto;color:#8f92ad;font-weight:700;font-size:12px}
+.bag-row{--lv:0}
+.bag-row .bag-name{padding-left:calc(var(--lv) * 18px)}
+.bag-tag{border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;white-space:nowrap}
+.su-root .bag-table .bt-who small,.bag-table .bt-who small{font-size:12px}
+.bag-tag.car{background:#2b2350;color:#cfc2ff}
+.bag-table details.bag-sub>summary .bag-tag.car{background:none;padding:0;font-weight:700}
+.bag-tag.base{background:#1f2a1f;color:#9fe3b8}
+.bag-tag.away{background:#262836;color:#b9bccf}
+.bag-tag.here{background:#123326;color:#7fe0b0}

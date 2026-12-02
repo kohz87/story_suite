@@ -11,6 +11,8 @@
 // line ends with the description sentence, and the new rule mark `itemLenient` is in each record's sorted rule list.
 // B2 (bag drop 2) patched it by script the same way for one intended change only: the item grammar line ends with the containers,
 // left-at-a-place and keepsake sentence.
+// H22 (Bag v4) rewrote it (WRITE_NO_KIND=1) for its intended changes only, each checked in the diff: the item grammar line's carriers, places
+// and keepsakes sentence, the tail's `Carried (You, N of 30):` line before the wallet, and the new rule mark `bagCarriers` in the rule lists.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

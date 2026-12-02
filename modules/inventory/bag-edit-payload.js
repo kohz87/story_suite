@@ -4,9 +4,13 @@
 //   moves: [{ stack, to, container?, slot?, person?, place? }]
 //   table: { add, edit, delete }   (H17, the free-form table: bag-table-payload.js)
 //   takeBack: [{ ref, person, name, alone?, remove? }]   (H20: a companion's keepsake back as your item, `new:<ref>`; `remove` lets it go)
+//   (H22) containers.add rows may carry `carry` (what the carrier adds) and `mount`; carriers: { set: [{ stack, carry, mount? }] }; limits: [{ owner,
+//   value }] and caps: [{ place, value }] (value null: back to the default); a move may name `owner` (a carrier loose with a companion) and a
+//   `container` at a place.
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.
 
 import { parseTable } from './bag-table-payload.js';
+import { parseCarriers, madeCarrier } from './bag-carriers-payload.js';
 
 export const BAG_EDIT_LIMIT = 200;
 const TO = ['carried', 'worn', 'give', 'left'];
@@ -32,6 +36,7 @@ function moveArg(ctx, row) {
     if (move.slot !== undefined) out.slot = text(ctx, move.slot, 'A slot');
     if (move.to === 'give') out.person = text(ctx, move.person, 'Who gets it');
     if (move.to === 'left') out.place = text(ctx, move.place, 'The place');
+    if (move.owner !== undefined) out.owner = text(ctx, move.owner, 'Whose it is');
     return out;
 }
 
@@ -56,12 +61,13 @@ export function parseBagEdit(ctx, payload) {
             set: list(ctx, cats.set, 'categories.set').map(row => ({ stack: text(ctx, record(ctx, row, 'An item').stack, 'An item'), group: text(ctx, row.group ?? '', 'A category', { blank: true }) })),
         },
         containers: {
-            add: list(ctx, conts.add, 'containers.add').map(row => ({ ref: text(ctx, record(ctx, row, 'A container').ref, 'A ref'), name: text(ctx, row.name, 'A container name') })),
+            add: list(ctx, conts.add, 'containers.add').map(row => ({ ref: text(ctx, record(ctx, row, 'A container').ref, 'A ref'), name: text(ctx, row.name, 'A container name'), ...madeCarrier(ctx, row) })),
             rename: list(ctx, conts.rename, 'containers.rename').map(row => ({ stack: text(ctx, record(ctx, row, 'A container').stack, 'A container'), name: text(ctx, row.name, 'A container name') })),
             remove: list(ctx, conts.remove, 'containers.remove').map(id => text(ctx, id, 'A container')),
         },
         moves,
         table: parseTable(ctx, edit.table),
         takeBack: list(ctx, edit.takeBack, 'takeBack').map(row => takeBackArg(ctx, row)),
+        ...parseCarriers(ctx, edit, list),
     };
 }

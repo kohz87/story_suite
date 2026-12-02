@@ -34,7 +34,7 @@ test('left at a place and picked up again: off the load and the narrator\'s Carr
     assert.deepEqual(carried(), [1]);
     await host.send('Gone?', reply('Gone.', ['- item Wool blanket | qty: 2']));
     assert.deepEqual(carried(), [1], 'what was left is not there to lose');
-    await host.send('Back.', reply('Back.', ['+ item Wool blanket | from: the Stray Oar']));
+    await host.send('Back.', reply('Back.', ['~ place Stray Oar', '+ item Wool blanket | from: the Stray Oar']));
     assert.deepEqual([shape(host).left, carried()], [['Stray Oar: Wool blanket x1'], [2]]);
     await host.send('All.', reply('All.', ['+ item Wool blanket | qty: 2 | from: stray oar']));
     assert.deepEqual([shape(host).left, carried()], [[], [4]], 'what is there is picked up and the rest is gained');
@@ -46,7 +46,7 @@ test('a container left somewhere takes what is in it, and picking it up brings i
     await host.send('Drop.', reply('Drop.', ['~ item Pack | left at: Gull Steps']));
     assert.deepEqual(shape(host).carried, ['Wool blanket x1']);
     assert.deepEqual(shape(host).left, ['Gull Steps: Arrows x12, Pack x1, Quiver x1', 'Stray Oar: Wool blanket x2']);
-    await host.send('Take.', reply('Take.', ['+ item Pack | from: Gull Steps']));
+    await host.send('Take.', reply('Take.', ['~ place Gull Steps', '+ item Pack | from: Gull Steps']));
     assert.deepEqual(shape(host).carried, ['Pack[Quiver[Arrows x12]]', 'Wool blanket x1']);
     await same(t, host, 'back');
 });
@@ -105,7 +105,7 @@ const blankets = host => stacksNamed(host, 'Wool blanket').map(stack => `${stack
 
 test('deleting the reply that put things down leaves a later pick-up off: nothing is gained twice', async t => {
     const host = await camp(t);
-    await host.send('Back.', reply('Fetched.', ['+ item Wool blanket | from: the Stray Oar']));
+    await host.send('Back.', reply('Fetched.', ['~ place Stray Oar', '+ item Wool blanket | from: the Stray Oar']));
     assert.deepEqual(blankets(host), ['1 Stray Oar', '2 carried']);
     await host.st.deleteMessage(indexOf(host, 'Camp.'));
     await same(t, host, 'put-down deleted');

@@ -54,7 +54,7 @@ for (const theme of ['dark', 'light']) {
       const page = await open(width, height, `${BASE(ctx.port)}?theme=${theme}&width=${width}&tab=bag`, errors);
       try {
         await page.waitForSelector('#hx-frame .bag-table .bag-row');
-        await page.evaluate(() => [...document.querySelectorAll('#hx-frame .bag-row')].find(i => i.textContent.includes('Spare dagger')).querySelector('button').click());
+        await page.evaluate(() => [...document.querySelectorAll('#hx-frame .bag-row')].find(i => i.textContent.includes('Skinning knife')).querySelector('button').click());
         await page.waitForSelector('.ew-ov .bag-sheet .bhact .edit');
         const head = await page.evaluate(() => {
           const r = s => document.querySelector(s).getBoundingClientRect();
@@ -64,7 +64,7 @@ for (const theme of ['dark', 'light']) {
         assert.equal(head.eh, 44, 'Edit is a 44px target');
         assert.equal(head.inside, true);
         assert.equal(head.framed, true, 'the window fits the screen');
-        assert.equal(head.title, 'Spare dagger');
+        assert.equal(head.title, 'Skinning knife');
         assert.equal(head.save, 'none', 'no Save until Edit is pressed');
         await page.screenshot({ path: `/tmp/item-sheet-${theme}-${width}.png` });
         await page.click('.bhact .edit');
