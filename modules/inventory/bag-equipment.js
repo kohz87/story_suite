@@ -1,5 +1,5 @@
 // The Bag's Equipment group (B2, bag-engine item 4): "You" with your own worn gear (the stack's owner and equipped slot, as today), then
-// each person who has keepsakes of yours, with their keepsakes as NPC State holds them. Pure over the rows and the people's lists.
+// each travelling companion who has keepsakes of yours, with their keepsakes as NPC State holds them. Pure over the rows and the people's lists.
 
 /**
  * `[{ id: 'you', name: 'You', items: [bagRow] }, { id, name, keepsakes: [{ name, description }] }]`. `worn` are the rows worn by you;

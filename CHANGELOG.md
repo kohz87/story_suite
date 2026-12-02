@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The Bag's Equipment lists only you and the people travelling with you, and NPC State is told to keep dossier fields short and rewrite them instead of adding to them.
 - The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
 - Packs with old RPG rules still install: the rules are ignored with a note, and the Studio's Rules page no longer offers them.
 - The card's top-right button opens the game screen, and Settings, Diagnostics and Packs open inside it, not in a pop-up. The card, its tabs and the game screen are always dark and crisp, even on a light SillyTavern theme.

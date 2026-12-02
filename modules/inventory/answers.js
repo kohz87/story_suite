@@ -8,7 +8,7 @@ import { createGearQueries } from './gear.js';
 import { FEATURE, condOf, condEvents } from './state.js';
 import { tryGearAnswer } from './try-answer.js';
 import { armourAnswer } from './armour-answer.js';
-import { legendEarned, holderName } from './validate.js';
+import { legendEarned, holderName, membersOf } from './validate.js';
 import {
     definitionsOf, listItems, boundNames, equipmentView, encumbrance, defCarry, readerLoad, loadAnswer, mountRowsOf,
     ENCUMBERED_PENALTY, gearWearers,
@@ -18,6 +18,7 @@ import { kitOpen } from './edit.js';
 import { storedTally, clicksOf, tallied } from './lines.js';
 import { bagGroups } from './bag-groups.js';
 import { keepsakePeople } from './keepsake-people.js';
+import { travellersOnly } from './bag-travellers.js';
 
 // A companion's NPC State keepsakes (the owner is the person's ID; `party` finds none: the reader is read from what they wear).
 const keepsakesOf = (state, args) => keepsakePeople(state).find(person => person.id === args?.owner)?.keepsakes ?? [];
@@ -65,8 +66,9 @@ export const createInventoryQueries = env => ({
         return { budget: null, paid, left: null, vouched: Math.min(paid, tallied(stored?.vouched) + clicks) };
     },
     'inventory.wallet': (state, args = {}) => ({ ...(state?.domains?.inventory?.wallets?.[args?.owner ?? 'party'] ?? {}) }),
-    // The Bag's three groups (bag-groups.js): { carried, equipment, left }, equipment with each NPC State person's keepsakes.
-    'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true), keepsakePeople(state)),
+    // The Bag's three groups (bag-groups.js): { carried, equipment, left }, equipment with the keepsakes of the people travelling with you (away ones too; others' stay in their dossier).
+    'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true),
+        travellersOnly(keepsakePeople(state), membersOf((name, args) => tools?.query?.(name, args), { withAway: true }))),
     // { status: 'found' | 'ambiguous' | 'none', defs: [def copies], stacks: [items of the found def] }
     'inventory.find': (state, args = {}, tools) => {
         const inventory = state?.domains?.inventory;

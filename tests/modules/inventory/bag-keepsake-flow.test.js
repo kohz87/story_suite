@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, reply, shape, same, indexOf, notUsed, kept, bag, stacksNamed, writePeople } from './bag-flow.helpers.js';
 
-const SAI = { id: 'npc_sai00001', name: 'Sai' };
+const SAI = { id: 'npc_sai00001', name: 'Sai', withYou: true };
 
 async function story(t, keepsakes = []) {
     const host = await fresh(t);
@@ -92,4 +92,16 @@ test('swipe, swipe back, Re-read and middle delete keep the Bag and the keepsake
     const entry = host.sdk.receipts().at(-1);
     await host.sdk.rewind({ index: entry.index, beforeRev: entry.receipt.rev });
     await same(t, host, 'rewound');
+});
+
+test('a person who is not travelling with you keeps their keepsake in the dossier only; you can still give them an item', async t => {
+    const host = await fresh(t);
+    await host.send('Gear.', reply('Gear.', ['+ item Yew bow | rarity: rare | desc: a long hunting bow']));
+    await writePeople(host, [{ ...SAI, withYou: false }, { id: 'npc_clerk001', name: 'Ledger clerk', keepsakes: [{ name: 'Brass key', description: '' }] }]);
+    assert.deepEqual(bag(host).equipment.map(group => group.name), ['You']);
+    await host.send('Give.', reply('Give.', ['- item Yew bow | to: Sai']));
+    assert.equal(kept(host, 'Sai')[0][0], 'Yew bow');
+    assert.equal(kept(host, 'Ledger clerk')[0][0], 'Brass key');
+    assert.deepEqual(bag(host).equipment.map(group => group.name), ['You']);
+    await same(t, host, 'given to someone not travelling');
 });

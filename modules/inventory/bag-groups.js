@@ -1,5 +1,5 @@
 // The Bag query's three groups (B2, bag-engine item 4): Carried (folding containers and the loose items by kind), Equipment (You, then the
-// people with keepsakes) and Left at <place>. Every group's rows carry name, qty and description. Pure over the listItems rows.
+// travelling people with keepsakes) and Left at <place>. Every group's rows carry name, qty and description. Pure over the listItems rows.
 
 import { bagRow } from './bag-row.js';
 import { carriedTree } from './container-tree.js';
