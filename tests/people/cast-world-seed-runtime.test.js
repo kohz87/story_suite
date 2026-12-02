@@ -1,4 +1,4 @@
-// Pack format 4, N2, on a host: a world cast entry's Level, Abilities, Keepsakes, status and ties are made in the meeting reply, so a swipe takes
+// Pack format 4, N2, on a host: a world cast entry's Abilities, Keepsakes, status and ties are made in the meeting reply, so a swipe takes
 // them back and a swipe back makes them again exactly (replay == live).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { scenarioOutput } from './cast-dossier.helpers.js';
 
 const ENTRY = {
     kind: 'companion', id: 'fenna', name: 'Fenna', role: 'Runs the night ferry.', look: 'Tall and weathered.', homeBase: 'Bluewatch docks', status: 'Grieving',
-    level: 7, abilities: [{ name: 'Weirsight', description: 'Reads water.' }], keepsakes: [{ name: 'Oar', description: 'Her father\'s.' }],
+    abilities: [{ name: 'Weirsight', description: 'Reads water.' }], keepsakes: [{ name: 'Oar', description: 'Her father\'s.' }],
     ties: [{ with: 'orrin', tag: 'kin' }], tastes: [{ item: 'strong tea', like: true, why: 'warms her' }],
     start: { place: 'Bluewatch docks', goal: 'Find who opened the weir' },
 };
@@ -31,7 +31,7 @@ test('runtime: the world cast fields are made at the first meeting; a swipe and 
         const turn = async () => { await sdk.turn({ type: 'normal' }); await sleep(250); };
         mockState.quietResponder = async () => JSON.stringify({ npcs: [] });
         const fenna = () => api.getState().npcs.find(npc => npc.name === 'Fenna');
-        const shape = () => { const n = fenna(); return n ? { level: n.level, abilities: n.abilities, keepsakes: n.keepsakes, status: n.status, role: n.role, keyRelationships: n.keyRelationships ?? [] } : null; };
+        const shape = () => { const n = fenna(); return n ? { abilities: n.abilities, keepsakes: n.keepsakes, status: n.status, role: n.role, keyRelationships: n.keyRelationships ?? [] } : null; };
         const row = (met, entry) => ({ key: 'ersveil:fenna', pack: 'ersveil', id: 'fenna', name: 'Fenna', aliases: [], met, alive: true, ...(entry ? { entry } : {}) });
         const out = {};
         sdk.people = [row(null), { key: 'ersveil:orrin', pack: 'ersveil', id: 'orrin', name: 'Orrin', aliases: [], met: null, alive: true }];
@@ -87,7 +87,7 @@ test('runtime: the world cast fields are made at the first meeting; a swipe and 
     };
     const source = scenario.toString().replace('__ENTRY__', JSON.stringify(ENTRY));
     const out = scenarioOutput(runHostScenario('cast-world-seed-hosted', { toString: () => prelude.toString() }, { toString: () => source }));
-    const expected = { level: 7, abilities: [{ name: 'Weirsight', description: 'Reads water.' }], keepsakes: [{ name: 'Oar', description: 'Her father\'s.' }], status: 'Grieving', role: 'Runs the night ferry.', keyRelationships: [] };
+    const expected = { abilities: [{ name: 'Weirsight', description: 'Reads water.' }], keepsakes: [{ name: 'Oar', description: 'Her father\'s.' }], status: 'Grieving', role: 'Runs the night ferry.', keyRelationships: [] };
     assert.equal(out.unmet, null, 'nobody met: no dossier');
     assert.deepEqual(out.made, expected, 'made in the meeting reply');
     // This scripted host has no people store, so the swipe does not undo the dossier (the store and checkpoint do, in the cast-dossier tests); here a swipe and a swipe back

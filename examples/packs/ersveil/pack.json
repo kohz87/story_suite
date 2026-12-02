@@ -2,7 +2,7 @@
   "id": "ersveil",
   "format": 4,
   "kind": "world",
-  "version": "4.3.1",
+  "version": "4.3.2",
   "name": "Ersveil (open world)",
   "author": "Story Suite examples",
   "description": "The world of Ersveil as an open world pack: lore, a map of 323 places joined by routes, 31 people (12 companions and 19 world figures), 22 realms, 15 powers and 4 world scores, 31 conditions, the world events of eleven threads and the templates the Director may draw on. It lists no items, shops, prices or foes: the story makes them up from the lore. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611.",
@@ -6570,7 +6570,6 @@
         "gender": "female",
         "age": 21,
         "apparentAge": "~21",
-        "level": 4,
         "portrait": "temiwa.webp",
         "look": "Dogfolk woman, about 160 cm, full-figured and heavy-chested. Dark-brown dog ears with cream fur inside, the left one notched. A large, bushy dark-brown tail with a cream underside. Very long, straight dark-brown hair with heavy bangs that fall into her eyes; warm brown eyes; she flushes easily. Old stitch scars along her forearms; fingertips scarred from flame rites.",
         "wears": "Off-white gold-edged veil between her ears, the gold flame-sun cross on its fall. Threadbare mauve-brown habit cut for a slimmer novice, straining at its gold buttons; long tabard with the flame-sun at the hem. Brass censer and flame-cross pendants on belt chains. Smells of lye and smoke.",
@@ -6753,7 +6752,8 @@
         "abilities": [
           {
             "name": "Mending Prayer",
-            "description": "Closes a wound with a whispered prayer and a warm hand; heals one friend."
+            "description": "Closes a wound with a whispered prayer and a warm hand; heals one friend.",
+            "rank": "Adept"
           },
           {
             "name": "Gentle Word",
@@ -6763,7 +6763,7 @@
         "keepsakes": [
           {
             "name": "Flame-Cross Pendant",
-            "description": "One of Sister Temiwa's flame-cross pendants."
+            "description": "One of Sister Temiwa's flame-cross pendants, uncommon"
           }
         ],
         "canDieUnmet": false,
@@ -6782,7 +6782,6 @@
         "gender": "female",
         "age": 20,
         "apparentAge": "~20",
-        "level": 6,
         "portrait": "torka.webp",
         "look": "Orc woman, about 190 cm: tall, curvy and hard-muscled, green-skinned, with amber eyes, short sharp fangs top and bottom, pointed ears and a wide laugh. A scar slanting across her brow and an old cross-cut scar on one upper arm; long, wild dark-brown hair.",
         "wears": "Braids threaded with bone and fang beads, one per kill. Red war-paint smeared across one cheek and eye. White fur mantle pinned with a bronze disc, laced cream top, tattered fur-trimmed skirt, limbs wrapped in cloth and leather. A fang charm at her belt; a huge spiked iron maul.",
@@ -6958,17 +6957,20 @@
         "abilities": [
           {
             "name": "Berserker Rush",
-            "description": "A roaring charge that hits hard and ignores the pain."
+            "description": "A roaring charge that hits hard and ignores the pain.",
+            "rank": "Expert",
+            "cost": "straining"
           },
           {
             "name": "Maul Swing",
-            "description": "A wide, crushing swing of the great iron maul."
+            "description": "A wide, crushing swing of the great iron maul.",
+            "rank": "Expert"
           }
         ],
         "keepsakes": [
           {
             "name": "Huge Spiked Iron Maul",
-            "description": "Torka's huge spiked iron weapon."
+            "description": "Torka's huge spiked iron weapon, uncommon"
           },
           {
             "name": "Fang Charm",
@@ -6991,7 +6993,6 @@
         "gender": "male",
         "age": 50,
         "apparentAge": "looks older",
-        "level": 56,
         "portrait": "harrak.webp",
         "look": "Orc man, about 210 cm: huge and broad, a heavy frame going lean with age; grey-green, weathered and grizzled. Long grey hair, a short rough white beard, a heavy brow, amber eyes, pointed ears and one lower tusk snapped short. A scar across one cheek below the eye, frost scars on both cheeks, a clan-mark burned off one shoulder, and old scars criss-crossing his arms.",
         "wears": "Long grey hair loose, one thin braid in an iron ring. Heavy dark cloak under a frost-rimed white fur mantle; dark leather tunic, no clan colours; arms bandaged wrist to shoulder. A silver-banded bone beacon-horn at his belt; a long-hafted great axe he leans on like a walking stick.",
@@ -7149,21 +7150,23 @@
         "abilities": [
           {
             "name": "Long Watch Cleave",
-            "description": "A two-handed sweep of the great axe that clears a stair or a gate."
+            "description": "A two-handed sweep of the great axe that clears a stair or a gate.",
+            "rank": "Master"
           },
           {
             "name": "Hold the Line",
-            "description": "Stands fast against a charge and keeps others standing."
+            "description": "Stands fast against a charge and keeps others standing.",
+            "rank": "Master"
           }
         ],
         "keepsakes": [
           {
             "name": "Long Watch Great Axe",
-            "description": "The long-hafted great axe he leans on like a walking stick."
+            "description": "The long-hafted great axe he leans on like a walking stick, epic"
           },
           {
             "name": "White-Fur Watch Cloak",
-            "description": "A heavy dark cloak with a frost-rimed white fur mantle."
+            "description": "A heavy dark cloak with a frost-rimed white fur mantle, rare"
           },
           {
             "name": "Carved Beacon Horn",
@@ -7185,7 +7188,6 @@
         "gender": "female",
         "age": 22,
         "apparentAge": "~22",
-        "level": 5,
         "portrait": "rika.webp",
         "look": "Human woman, about 150 cm: short, curvy and full-figured, with a large, heavy bust that looks out of scale on her short frame. Very long, wild white hair, white since her power woke. Sharp yellow eyes and freckles across her nose and cheeks. Branching spell-burn scars, like frozen lightning, along both forearms.",
         "wears": "White hair in a high messy ponytail with red cord. Patched, oversized hooded Startrace travelling coat, insignia torn off; ruffled blouse, red sash, ragged layered skirts. Fingerless gloves; a tasselled red knotted cord at her throat; a star-stamped book at her hip; a small glowing vial.",
@@ -7343,17 +7345,20 @@
         "abilities": [
           {
             "name": "Raw Bolt",
-            "description": "A wild, unrefined burst of power thrown with little finesse."
+            "description": "A wild, unrefined burst of power thrown with little finesse.",
+            "rank": "Apprentice"
           },
           {
             "name": "Wild Surge",
-            "description": "Lets the held-back power out all at once: it hits every foe in reach, and burns her too."
+            "description": "Lets the held-back power out all at once: it hits every foe in reach, and burns her too.",
+            "rank": "Apprentice",
+            "cost": "straining"
           }
         ],
         "keepsakes": [
           {
             "name": "Startrace Travelling Coat",
-            "description": "A patched master's travelling coat with the Tower insignia torn off."
+            "description": "A patched master's travelling coat with the Tower insignia torn off, uncommon"
           },
           {
             "name": "Red Knotted Cord",
@@ -7376,7 +7381,6 @@
         "gender": "female",
         "age": 58,
         "apparentAge": "~25",
-        "level": 36,
         "portrait": "ysmeth.webp",
         "look": "Dwelf woman, about 178 cm: tall like an elf, yet carrying a dwarf's muscle that does not fit her frame; she lifts an anvil one-handed. Full-figured and broad-shouldered. Long pointed ears, both notched where registry tags were clipped; pale grey eyes; faint freckles; long ash-blonde hair. Arcing forge-burn scars along both arms.",
         "wears": "Ash-blonde crown braid, long loose hair behind. Gold-and-brass rune-collar with a heavy ring at the throat, of her own design. Loose shirt under leather harness straps; forearms wrapped in dark cloth. A chisel pouch and a ring of brass keys; a rune-carved forge hammer whose runes glow like embers.",
@@ -7533,17 +7537,19 @@
         "abilities": [
           {
             "name": "Lockwork",
-            "description": "Picks, forces or unmakes a lock or a chain."
+            "description": "Picks, forces or unmakes a lock or a chain.",
+            "rank": "Expert"
           },
           {
             "name": "Binding Rune",
-            "description": "Chalks or carves a rune that binds a foe or a lock fast."
+            "description": "Chalks or carves a rune that binds a foe or a lock fast.",
+            "rank": "Expert"
           }
         ],
         "keepsakes": [
           {
             "name": "Rune-Collar Hammer",
-            "description": "A rune-carved forge hammer whose runes glow like embers."
+            "description": "A rune-carved forge hammer whose runes glow like embers, rare"
           },
           {
             "name": "Her Rune-Collar",
@@ -7565,7 +7571,6 @@
         "gender": "female",
         "age": 240,
         "apparentAge": "~35",
-        "level": 44,
         "portrait": "nysseth.webp",
         "look": "Elf woman, about 182 cm: tall and lean-limbed, full-figured, economical in every movement. Pale grey eyes and silver-gold hair; long pointed ears. A pale, puckered ring of scar around her throat where her collar was; tally marks cut into her inner forearm.",
         "wears": "Short, ragged silver-gold hair over one eye (the Ledger sold her long hair). Hooded dark-brown cloak over close dark layers; forearms wrapped in pale cloth. Belts of sheathed knives, and more where you would never look. Usually a whetstone and a knife in hand.",
@@ -7716,17 +7721,19 @@
         "abilities": [
           {
             "name": "Grinder's Knives",
-            "description": "Hones an edge until it sings; fights with short knives."
+            "description": "Hones an edge until it sings; fights with short knives.",
+            "rank": "Expert"
           },
           {
             "name": "Chain Cell Craft",
-            "description": "Moves runaways out of the city unseen."
+            "description": "Moves runaways out of the city unseen.",
+            "rank": "Adept"
           }
         ],
         "keepsakes": [
           {
             "name": "Grinder's Knives",
-            "description": "A set of short knives she hones until they sing."
+            "description": "A set of short knives she hones until they sing, uncommon"
           },
           {
             "name": "Whetstone",
@@ -7749,7 +7756,6 @@
         "gender": "male",
         "age": 27,
         "apparentAge": "~27",
-        "level": 42,
         "portrait": "lothar.webp",
         "look": "Human man of Highmark, about 186 cm: tall and slender. Golden-blond hair, shoulder-length, loose strands framing his face; soft grey-blue eyes. A thin scar across the back of one hand.",
         "wears": "Golden hair in a low tail with a dark ribbon bow. Immaculate engraved silver Iron Guard plate with gold filigree; deep violet gold-embroidered cloak, a white swan brooch on a braided gold cord. A violet gold-tooled book of poems at his hip; a longsword with an ornate gold crossguard.",
@@ -7921,17 +7927,19 @@
         "abilities": [
           {
             "name": "Iron Guard Cut",
-            "description": "Precise swordwork, the finest in the Highmark capital."
+            "description": "Precise swordwork, the finest in the Highmark capital.",
+            "rank": "Master"
           },
           {
             "name": "Shield of the Princess",
-            "description": "Stands in the way of a blow meant for another."
+            "description": "Stands in the way of a blow meant for another.",
+            "rank": "Expert"
           }
         ],
         "keepsakes": [
           {
             "name": "Iron Guard Longsword",
-            "description": "A longsword with an ornate gold crossguard."
+            "description": "A longsword with an ornate gold crossguard, epic"
           },
           {
             "name": "Swan Brooch",
@@ -7958,7 +7966,6 @@
         "gender": "male",
         "age": 140,
         "apparentAge": "dwarven middle age",
-        "level": 22,
         "portrait": "gorm.webp",
         "look": "Dwarf man of Kesselheim, about 138 cm: broad and round-bellied, with deep laugh lines and a grin that takes over his whole face. Long copper-red hair, a thick red moustache and a long red-gold beard; bright eyes behind round spectacles.",
         "wears": "Beard in braids with silver cuffs and tiny bells; round spectacles on a chain. Deep violet envoy's robe with gold grape-leaf border over a bronze waistcoat, wine-spotted cuffs. A heavy gold chain of office when he remembers it, a grape-embossed flask, a rune-knotted dwarven war-hammer at his belt.",
@@ -8135,7 +8142,8 @@
         "abilities": [
           {
             "name": "Hammer Rune",
-            "description": "Strikes with the rune-marked war-hammer and sets its runes glowing."
+            "description": "Strikes with the rune-marked war-hammer and sets its runes glowing.",
+            "rank": "Adept"
           },
           {
             "name": "Toast and Tell",
@@ -8145,7 +8153,7 @@
         "keepsakes": [
           {
             "name": "Rune-Marked War-Hammer",
-            "description": "An old dwarven war-hammer cut with knotwork runes."
+            "description": "An old dwarven war-hammer cut with knotwork runes, rare"
           },
           {
             "name": "Grape-Embossed Flask",
@@ -8171,7 +8179,6 @@
         "gender": "female",
         "age": 90,
         "apparentAge": "about 25",
-        "level": 24,
         "portrait": "nerissa.webp",
         "look": "Sea Folk woman of Atlantis, about 172 cm: full-figured and strong-shouldered. Pale sea-green skin with iridescent scales on her cheekbones, temples, throat, shoulders and arms; pale, glassy aqua eyes; finned, frilled ears, translucent pink at the edges; small sharp fangs that show when she laughs. Long, wavy pale sea-green hair that always looks wet.",
         "wears": "Scallop shells and sea-glass threaded through her hair; the transparent breathing sheath at her throat like a sheer iridescent scarf. Dark plum gold-embroidered privateer's coat slipping off one shoulder, a red sash hung with gold medallions, a gilt basket-hilted cutlass. Barefoot when she can be.",
@@ -8354,11 +8361,13 @@
         "abilities": [
           {
             "name": "Pilot's Hand",
-            "description": "Steers a boat through surf, reef and chase."
+            "description": "Steers a boat through surf, reef and chase.",
+            "rank": "Expert"
           },
           {
             "name": "Deep Dive",
-            "description": "Dives fast and deep to scout a wreck or a hull, and fights with her cutlass as well under water as on deck."
+            "description": "Dives fast and deep to scout a wreck or a hull, and fights with her cutlass as well under water as on deck.",
+            "rank": "Adept"
           }
         ],
         "keepsakes": [
@@ -8368,7 +8377,7 @@
           },
           {
             "name": "Basket-Hilted Cutlass",
-            "description": "Her prize from her first run on the Gannet."
+            "description": "Her prize from her first run on the Gannet, uncommon"
           },
           {
             "name": "Atlantean Breathing Sheath",
@@ -8391,7 +8400,6 @@
         "gender": "female",
         "age": 300,
         "apparentAge": "about 40",
-        "level": 48,
         "portrait": "hush.webp",
         "look": "Spiritfolk woman, about 168 cm: soft-faced and full-figured, with a warm, tired smile. Her body is silver rain made solid enough to hold a hand, turning translucent at the edges. Lavender-silver hair falling past her shoulders like rain that never lands; soft lilac-grey eyes; droplets drift upward off her; a faint silver-blue glow at night.",
         "wears": "Translucent hooded rain-cloak like running water over a damp grey-mauve coat-dress; crossed leather belts, a brass-studded satchel with a stoppered glass jar clipped to it. A long brass lamplighter's pole and a plain brass oil lantern, never a bound one.",
@@ -8559,11 +8567,13 @@
         "abilities": [
           {
             "name": "Silver Rain Veil",
-            "description": "A soft rain that hides, soothes and washes away tracks."
+            "description": "A soft rain that hides, soothes and washes away tracks.",
+            "rank": "Master"
           },
           {
             "name": "Mother's Hand",
-            "description": "Calms runaways, drunks and frightened crowds with a touch and a word."
+            "description": "Calms runaways, drunks and frightened crowds with a touch and a word.",
+            "rank": "Expert"
           }
         ],
         "keepsakes": [
@@ -8595,7 +8605,6 @@
         "gender": "female",
         "age": 160,
         "apparentAge": "about 30",
-        "level": 30,
         "portrait": "asphodel.webp",
         "look": "Fairy woman, about 155 cm: pale and full-figured, with a sly, knowing smile. Deep violet eyes, long pointed ears, thick, wavy wine-violet hair. Two pairs of translucent wings veined in violet, faint as frost on glass.",
         "wears": "Hair in one thick braid, a pale asphodel pinned above one ear. Deep purple gold-worked hooded cloak, hood up, folded over her wings in company. Cream ruffled blouse under a buckled leather corset. Amethyst earrings and jewelled necklace, many rings, a belt pouch of sealed notes.",
@@ -8747,11 +8756,13 @@
         "abilities": [
           {
             "name": "Flower-Speech",
-            "description": "Asks any blossom nearby who passed and what was said."
+            "description": "Asks any blossom nearby who passed and what was said.",
+            "rank": "Adept"
           },
           {
             "name": "Quiet Step",
-            "description": "Moves unseen and unremarked through a crowd."
+            "description": "Moves unseen and unremarked through a crowd.",
+            "rank": "Expert"
           },
           {
             "name": "Silver Tongue",
@@ -8765,7 +8776,7 @@
           },
           {
             "name": "Gold-Thread Hooded Cloak",
-            "description": "Dark purple, gold-embroidered, cut to hide her wings."
+            "description": "Dark purple, gold-embroidered, cut to hide her wings, uncommon"
           },
           {
             "name": "Amethyst Necklace",
@@ -8789,7 +8800,6 @@
         "gender": "male",
         "age": 68,
         "apparentAge": "older than he is",
-        "level": 14,
         "portrait": "barney.webp",
         "look": "Halfling man, about 105 cm: small and round, ruddy and freckled, with a face creased by forty years of grinning. Curly white hair, white sideburns and a short white beard; bright, crinkle-eyed, too-sharp eyes. Bare, hairy feet.",
         "wears": "Battered brown felt hat with a red and a white feather. Patched rust, brown and green plaid waistcoat with far too many pockets, gold pocket watch on a chain, red neckerchief, rolled sleeves and trousers. A briar pipe, and three walnut shells and a green pea somewhere in his fingers.",
@@ -8964,11 +8974,13 @@
           },
           {
             "name": "Sleight of Hand",
-            "description": "Palms, plants and lifts anything small under anyone's nose."
+            "description": "Palms, plants and lifts anything small under anyone's nose.",
+            "rank": "Master"
           },
           {
             "name": "Dirty Trick",
-            "description": "Sand in a foe's eyes or a hooked shin: a cheap trick that wins a fight."
+            "description": "Sand in a foe's eyes or a hooked shin: a cheap trick that wins a fight.",
+            "rank": "Adept"
           }
         ],
         "keepsakes": [

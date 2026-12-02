@@ -38,7 +38,7 @@ export function relationships(value, say) {
     });
 }
 
-/** Name + description pairs (abilities, keepsakes) and tastes. */
+/** Name + description pairs (keepsakes) and tastes. */
 export function pairs(value, field, keys, max, say) {
     return listOf(value, field, max, say).flatMap((entry, n) => {
         const at = `${field}[${n}]`;

@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.4",
+	"version": "0.1.5",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -6842,7 +6842,6 @@
 				"species": "beastfolk (cat-kin)",
 				"gender": "female",
 				"age": "18",
-				"level": 3,
 				"portrait": "nasai.webp",
 				"look": "Cat-kin woman, barely 145 cm: small and wiry, all tendon and nerve, with a ridiculously heavy chest for so small a frame. Ash-grey cat ears, one notched; a long, restless ash-grey tail kinked near the tip. Wide green eyes whose pupils blow black when she rages. Long, thick ash-grey hair in a lazy ponytail that keeps coming loose. A pale scar across one cheek; small scars on her knuckles and forearms.",
 				"wears": "A mercenary's brigandine cut for someone twice her size, cinched with extra straps and holes she punched herself; patched leathers and wrapped feet. Two heavy hatchets on her belt, too big for her hands, that she swings anyway. Around her neck, the cord where a company token should hang, still empty.",
@@ -6989,11 +6988,14 @@
 				"abilities": [
 					{
 						"name": "Pounce from Above",
-						"description": "Drops from a height onto a target, hatchets first; strongest when she has perched before a fight."
+						"description": "Drops from a height onto a target, hatchets first; strongest when she has perched before a fight.",
+						"rank": "Adept"
 					},
 					{
 						"name": "Unspooled (rage)",
-						"description": "Her strength and speed run far above her size, she feels no pain and cannot stop; she may strike friends until it burns out."
+						"description": "Her strength and speed run far above her size, she feels no pain and cannot stop; she may strike friends until it burns out.",
+						"rank": "Adept",
+						"cost": "very straining"
 					},
 					{
 						"name": "Cat's Landing",
@@ -7012,7 +7014,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Ready from the first day.",
 				"birthday": "April 5, 593",
 				"gear": [
 					"oversized-brigandine",
@@ -7032,7 +7033,6 @@
 				"species": "dwelf (dwarf-elf crossblood)",
 				"gender": "female",
 				"age": "21",
-				"level": 4,
 				"portrait": "kel.webp",
 				"look": "Dwelf woman, about 172 cm: an elf's height and long, thin limbs, almost frail, with none of an elf's grace, and a dwarf's heavy chest and full hips without a dwarf's strength. Long, straight silver hair worn forward like a veil, hiding most of her face. What shows is a pale, soft jaw, short elven ears barely half the usual length, and dull grey eyes that rarely meet yours. A timid, apologetic smile. Slender, ink-stained, burn-marked fingers.",
 				"wears": "A Tower servant's grey robe cut down into a work dress, sleeves rolled and pinned. A leather apron hung with her instruments: rune-stitched needles, a brass mana-lens, folding splint-frames and corked phials of Tower alchemy. Sensible boots, and a satchel she never lets out of reach.",
@@ -7182,15 +7182,19 @@
 				"abilities": [
 					{
 						"name": "Stitch and Splint",
-						"description": "Closes wounds and sets bones with rune-stitched needles and splint-frames; it exhausts her and never restores the dead or lost limbs."
+						"description": "Closes wounds and sets bones with rune-stitched needles and splint-frames; it exhausts her and never restores the dead or lost limbs.",
+						"rank": "Adept",
+						"cost": "straining"
 					},
 					{
 						"name": "Mana-Lens",
-						"description": "Reads a wound, a poison or a curse through her brass lens and sees what is wrong before anyone else."
+						"description": "Reads a wound, a poison or a curse through her brass lens and sees what is wrong before anyone else.",
+						"rank": "Apprentice"
 					},
 					{
 						"name": "Tower Alchemy",
-						"description": "Brews draughts and salves from whatever is at hand."
+						"description": "Brews draughts and salves from whatever is at hand.",
+						"rank": "Apprentice"
 					}
 				],
 				"keepsakes": [
@@ -7205,7 +7209,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Ready from the first day.",
 				"birthday": "September 17, 590",
 				"gear": [
 					"instrument-apron",
@@ -7224,7 +7227,6 @@
 				"species": "human",
 				"gender": "female",
 				"age": "20",
-				"level": 3,
 				"portrait": "annet.webp",
 				"look": "Human woman, about 155 cm: slight, lean and wiry, all elbows and knees, with a heavy bust and full hips for so thin a frame. Underground-pale, freckled across the nose, lamp-soot ground into knuckles and nails. Thick, long dark brown hair braided tight, capped in the shafts. One pale grey-blue eye and one amber, squinting hard in daylight, keen in the dark. Old oil-burn scars on fingers and forearms, rope calluses, a crooked broken nose.",
 				"wears": "A Sealwarden runner's oilcloth smock, too long in the sleeves, with the order's small lamp badge sewn crookedly on the chest. A hooded runner's lamp on a strap across her body, a bandolier of oil flasks and spare wicks, leather knee and elbow pads, fingerless gloves, and a coil of rope at her hip. Bare feet when she runs the narrow shafts; her boots hang from her belt.",
@@ -7386,7 +7388,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Ready from Auvoth onwards.",
 				"birthday": "July 21, 591",
 				"gear": [
 					"runners-smock",
@@ -7403,7 +7404,6 @@
 				"species": "human (northern)",
 				"gender": "male",
 				"age": "mid-30s",
-				"level": 15,
 				"portrait": "arn.webp",
 				"look": "Northern human man, about 190 cm: huge, heavily built and broad through the chest and shoulders. Wind-burned, weathered skin; pale ice-blue eyes with a long-distance squint. Ash-brown hair and beard, threaded with grey, worn long and braided in the White-Horn way. One fingertip lost to frostbite. A long, pale tusk scar runs across his ribs up to his collarbone. On his forearm, a rider's tattoo: his mammoth's name in clan marks.",
 				"wears": "Layered mammoth-wool and hide, frost-stiff at the edges; a rider's harness he still wears across his chest though he has nothing to ride, its brass herd-bell silent; a long, heavy riding spear and a broad round shield faced with thick white hide.",
@@ -7542,11 +7542,13 @@
 				"abilities": [
 					{
 						"name": "Hold the Line",
-						"description": "In a doorway, a bridge or a gap in a wall nothing passes him; the party fights behind him."
+						"description": "In a doorway, a bridge or a gap in a wall nothing passes him; the party fights behind him.",
+						"rank": "Expert"
 					},
 					{
 						"name": "Take the Blow",
-						"description": "Steps in front of a blow meant for someone else and takes it on the white shield."
+						"description": "Steps in front of a blow meant for someone else and takes it on the white shield.",
+						"rank": "Expert"
 					},
 					{
 						"name": "Herd-Calm",
@@ -7565,7 +7567,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Not early; only for a reason (a debt, an oath, the hope of a new calf), once he has seen you hold your ground beside him and trusts you (trust 35).",
 				"birthday": "January 14, 577",
 				"gear": [
 					"mammoth-wool-layers",
@@ -7586,7 +7587,6 @@
 				"gender": "female",
 				"age": "mid-20s",
 				"apparentAge": "mid-20s",
-				"level": 25,
 				"portrait": "odile.webp",
 				"look": "Human woman, about 165 cm: slender, narrow-waisted and fine-boned, yet very curvy: a heavy chest and full hips that mourning greys cannot hide. Pale, faintly blue at lips and fingertips, cool to the touch; her breath does not fog in the cold. Long black hair with one white streak, mostly under an ash-grey veil. Dark-lashed, tired grey eyes, deeply shadowed. A wry mouth, quicker to a half-smile than a prayer. Ash marks on her fingertips.",
 				"wears": "A clean black mourning dress, high-necked and long-sleeved, kept immaculate: the one vanity she allows, because the dead deserve it. A sheer ash-grey veil over her hair, a string of plain wooden grave-tokens (one for each person she has sat with at the end), a small clay lamp, and feet sore from walking village to village.",
@@ -7749,15 +7749,19 @@
 				"abilities": [
 					{
 						"name": "Last Hour",
-						"description": "Holds a dying or fallen person on the edge; a companion who falls stays alive for an hour, long enough to be saved, or to say goodbye."
+						"description": "Holds a dying or fallen person on the edge; a companion who falls stays alive for an hour, long enough to be saved, or to say goodbye.",
+						"rank": "Master",
+						"cost": "straining"
 					},
 					{
 						"name": "Lay to Rest",
-						"description": "Unmakes undead and the restless dead gently, without fire; the pattern unravels and lies still, and hungry ghosts quiet."
+						"description": "Unmakes undead and the restless dead gently, without fire; the pattern unravels and lies still, and hungry ghosts quiet.",
+						"rank": "Master"
 					},
 					{
 						"name": "Grave-Ward",
-						"description": "Wards the party against death's pull (undead, death-thick mana, plague pits and battlefields); the dead hesitate to touch those she walks with."
+						"description": "Wards the party against death's pull (undead, death-thick mana, plague pits and battlefields); the dead hesitate to touch those she walks with.",
+						"rank": "Expert"
 					}
 				],
 				"keepsakes": [
@@ -7772,7 +7776,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Only if you have sheltered her; never while you are sworn to the Church, unless the two Saintesses are reconciled. Befriending the other does not block her.",
 				"birthday": "December 4, 585"
 			},
 			{
@@ -7788,7 +7791,6 @@
 				"gender": "female",
 				"age": "mid-20s",
 				"apparentAge": "mid-20s",
-				"level": 25,
 				"portrait": "solenne.webp",
 				"look": "Human woman, about 165 cm: slender, narrow-waisted and fine-boned, yet very curvy: heavy chest, full hips that white vestments cannot hide; she and the Veil Saintess look strangely alike. Warm, faintly flushed skin, fever-warm to the touch while her flame burns. Long golden hair worn loose under a gold circlet, with one dark streak dyed gold. Clear grey eyes, rested and bright, and a serene, practised smile. Gold-leaf flame marks on her fingertips.",
 				"wears": "Immaculate white and gold vestments of the Church's living saint, a gold flame circlet, and a sacred flame lantern on a gold chain that stays lit only while her flame answers. Soft white slippers that have never walked a road.",
@@ -7953,15 +7955,19 @@
 				"abilities": [
 					{
 						"name": "Sanctuary",
-						"description": "Foul auras and foul magic cannot come near her or those around her; curses, death-thick air, corruption and the hungry dead stop at the edge of her presence."
+						"description": "Foul auras and foul magic cannot come near her or those around her; curses, death-thick air, corruption and the hungry dead stop at the edge of her presence.",
+						"rank": "Master"
 					},
 					{
 						"name": "Soul-Word",
-						"description": "Invokes the power of the soul through spoken words: a prayer that strengthens, a command that compels, a word that kindles the flame in others."
+						"description": "Invokes the power of the soul through spoken words: a prayer that strengthens, a command that compels, a word that kindles the flame in others.",
+						"rank": "Master"
 					},
 					{
 						"name": "The Cold Flame",
-						"description": "If her flame goes cold, it is not gone; in desperate moments it flares white, drives back the dead and burns, and it costs her. If her flame returns (the route), it becomes The Flame."
+						"description": "If her flame goes cold, it is not gone; in desperate moments it flares white, drives back the dead and burns, and it costs her. If her flame returns (the route), it becomes The Flame.",
+						"rank": "Expert",
+						"cost": "straining"
 					}
 				],
 				"keepsakes": [
@@ -7976,7 +7982,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Only once she has left Aurelion or been cast out; never while you are sworn to the Veil, unless the two Saintesses are reconciled. Befriending the other does not block her.",
 				"birthday": "March 9, 586"
 			},
 			{
@@ -7992,7 +7997,6 @@
 				"gender": "female",
 				"age": "ageless",
 				"apparentAge": "mid-20s",
-				"level": 15,
 				"portrait": "wisp.webp",
 				"look": "Spiritfolk woman, about 160 cm: slender, full-figured and curvy, seeming solid until the light catches her wrong. Pale and faintly translucent at the edges, blurring like breath on a window when she moves fast. Frost-ferns bloom and fade across her skin when she feels strongly. Long, wispy silver-white hair drifting in a draught that isn't there. Clear grey eyes like rain on glass. Her fingertips leave frost. A fine silver chain at her throat.",
 				"wears": "The Nightingale's dark grey courier clothes, close-fitting with many hidden pockets; a short hooded cloak; thin gloves so she leaves no frost behind; soft-soled boots; a satchel. At her throat, a fine silver jeweller's chain of delicate filigree links, fastened with a tiny nightingale clasp; she never takes it off, and her hand goes to it when anyone mentions her employer.",
@@ -8131,11 +8135,13 @@
 				"abilities": [
 					{
 						"name": "Thin as Breath",
-						"description": "Thins her form to slip through keyholes, gaps and bars where no body could, and opens the door from the other side for the party."
+						"description": "Thins her form to slip through keyholes, gaps and bars where no body could, and opens the door from the other side for the party.",
+						"rank": "Expert"
 					},
 					{
 						"name": "Every Lock but Her Own",
-						"description": "Opens any lock, finds hidden compartments, false bottoms, safes and seals, and notices the trap before it springs."
+						"description": "Opens any lock, finds hidden compartments, false bottoms, safes and seals, and notices the trap before it springs.",
+						"rank": "Expert"
 					}
 				],
 				"keepsakes": [
@@ -8150,7 +8156,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "For a Nightingale job beside you (she goes where her key-holder sends her), or once her chain is opened.",
 				"birthday": "January 11, 582",
 				"gear": [
 					"short-courier-cloak",
@@ -8172,7 +8177,6 @@
 				"gender": "female",
 				"age": "24",
 				"apparentAge": "~19",
-				"level": 8,
 				"portrait": "elwyn.webp",
 				"look": "Half-elf youth, about 170 cm, slender-shouldered and fine-boned, squared out by a padded doublet. Green hair, cut short and ragged as if by their own hand. Golden eyes and slightly pointed ears. Fine, fair features, with a face just soft enough that people look twice; no beard, and a voice kept pitched low. Sword-callused but fine-boned hands. Breathes shallowly, as if something is too tight.",
 				"wears": "A plain traveller's doublet over a padded jerkin cut to square the shoulders, a high collar, breeches and riding boots, a hooded travelling cloak; a sword far too fine for the clothes, its crest filed off.",
@@ -8311,11 +8315,13 @@
 				"abilities": [
 					{
 						"name": "Court Blade",
-						"description": "Trained by the Emperor's own swordmaster; a duellist's precision, fast parries and disarms; the best blade in the party one-on-one."
+						"description": "Trained by the Emperor's own swordmaster; a duellist's precision, fast parries and disarms; the best blade in the party one-on-one.",
+						"rank": "Master"
 					},
 					{
 						"name": "Born to Command",
-						"description": "In a fight she calls the moves without thinking, and people follow; she can make the party, or a crowd of strangers, fight as one."
+						"description": "In a fight she calls the moves without thinking, and people follow; she can make the party, or a crowd of strangers, fight as one.",
+						"rank": "Adept"
 					}
 				],
 				"keepsakes": [
@@ -8330,7 +8336,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Early, when her world breaks.",
 				"birthday": "August 2, 587",
 				"gear": [
 					"travelling-cloak",
@@ -8345,7 +8350,6 @@
 				"species": "Sea Folk (Atlantean)",
 				"gender": "female",
 				"age": "36",
-				"level": 20,
 				"portrait": "merisande.webp",
 				"look": "Sea Folk woman, about 172 cm: tall, lush, full-chested, narrow-waisted, wide-hipped. Sea-dark skin with a faint pearl sheen. Long, heavy, usually damp kelp green-black hair. Slightly too-large sea-glass blue-green eyes and a slow, amused smile. Iridescent scales at temples, throat and wrists; a clear sheath glints like wet glass along jaw and throat. Ashore, long legs replace her tail; she walks barefoot with a deliberate sway.",
 				"wears": "Layered sea-silk in teal and pearl that clings when damp, slit high so she can walk; a warden's torc of coral and silver at her throat; a string of shells at one ankle; a water-skin on a cord to wet her sheath; always barefoot.",
@@ -8484,11 +8488,14 @@
 				"abilities": [
 					{
 						"name": "Siren Song",
-						"description": "Her song lulls, charms, calls or confuses whoever hears it: a mob calms, guards forget, sailors steer where she wants; at full strength it can draw a listener into the water."
+						"description": "Her song lulls, charms, calls or confuses whoever hears it: a mob calms, guards forget, sailors steer where she wants; at full strength it can draw a listener into the water.",
+						"rank": "Expert"
 					},
 					{
 						"name": "Sea-Breath",
-						"description": "By a kiss or a touch, a companion breathes underwater for an hour; in water she swims and fights like a seal. Atlantis forbids it; every time she does it she risks being struck from the rolls."
+						"description": "By a kiss or a touch, a companion breathes underwater for an hour; in water she swims and fights like a seal. Atlantis forbids it; every time she does it she risks being struck from the rolls.",
+						"rank": "Adept",
+						"cost": "straining"
 					}
 				],
 				"keepsakes": [
@@ -8503,7 +8510,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Because she thinks it's fun, to watch the Throat from wherever you go, or if Atlantis exiles her.",
 				"birthday": "June 24, 575"
 			},
 			{
@@ -8519,7 +8525,6 @@
 				"gender": "female",
 				"age": "over 20",
 				"apparentAge": "mid-20s",
-				"level": 12,
 				"portrait": "moonlily.webp",
 				"look": "Fairy woman, usually hand-sized, about 15 cm: pale, faintly luminous skin; short, soft silver-white hair with a cold blue glow; large dark eyes made for the dark; frosted, faintly veined wings like a cave moth's; glowing pollen on all she touches.",
 				"wears": "A tiny Deepwalker's harness with a coil of thread-rope and a stub of marking chalk, and her flower in a little glass-and-iron lantern-pot on her back. For the moon days, one human-size Deepwalker coat kept in a locker, which never quite fits.",
@@ -8670,15 +8675,19 @@
 				"abilities": [
 					{
 						"name": "Deep Roots",
-						"description": "Flower-Speech to the roots and cave flowers: roots shore up a collapsing tunnel or bind an enemy fast, and glowing spores light a dark hall."
+						"description": "Flower-Speech to the roots and cave flowers: roots shore up a collapsing tunnel or bind an enemy fast, and glowing spores light a dark hall.",
+						"rank": "Adept"
 					},
 					{
 						"name": "Sleep-Pollen",
-						"description": "A breath of pollen that puts people and beasts to sleep; at the moon it turns into an allure few can resist."
+						"description": "A breath of pollen that puts people and beasts to sleep; at the moon it turns into an allure few can resist.",
+						"rank": "Adept"
 					},
 					{
 						"name": "Moon-Kiss",
-						"description": "At the moon only, a kiss that drinks a person's life: they fall, sleep a day and wake weak; held too long, it kills. Someone stronger than her can outlast it. Feeding makes her flower blaze."
+						"description": "At the moon only, a kiss that drinks a person's life: they fall, sleep a day and wake weak; held too long, it kills. Someone stronger than her can outlast it. Feeding makes her flower blaze.",
+						"rank": "Adept",
+						"cost": "very straining"
 					}
 				],
 				"keepsakes": [
@@ -8693,7 +8702,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "For a rescue, the Deepwalkers' strike, or someone she adores.",
 				"birthday": "April 6, 590",
 				"gear": [
 					"deepwalker-harness"
@@ -8711,7 +8719,6 @@
 				"species": "halfling",
 				"gender": "female",
 				"age": "25",
-				"level": 9,
 				"portrait": "clover.webp",
 				"look": "Halfling woman, about 110 cm, a little tall for her people: slender and narrow-built, with a very large, heavy chest, strikingly out of scale on her. A small oval face, softly rounded cheeks, small nose and mouth, and large almond-shaped, warm hazel eyes that linger a moment too long. Long, straight honey-brown hair in a side ponytail with a green ribbon. Inky fingertips, a pencil behind one ear, an unfading smile. People look straight past her.",
 				"wears": "The Guild clerk's green waistcoat over a white blouse, sleeves rolled to the elbow, a brass desk badge pinned a little crooked. A fat leather ledger on a chain at her hip, and a second, smaller one she never opens in front of anyone. A slim letter-opener in her sleeve.",
@@ -8859,7 +8866,8 @@
 				"abilities": [
 					{
 						"name": "Sleeve-Knife",
-						"description": "The letter-opener in her sleeve, thrown faster than anyone expects from a desk clerk."
+						"description": "The letter-opener in her sleeve, thrown faster than anyone expects from a desk clerk.",
+						"rank": "Apprentice"
 					},
 					{
 						"name": "Small Luck",
@@ -8867,7 +8875,8 @@
 					},
 					{
 						"name": "Appraiser's Eye",
-						"description": "Judges a person's true strength from their bearing, scars and gear, and is seldom wrong."
+						"description": "Judges a person's true strength from their bearing, scars and gear, and is seldom wrong.",
+						"rank": "Adept"
 					}
 				],
 				"keepsakes": [
@@ -8882,7 +8891,6 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"join": "Once the player has taken three contracts from her desk (count them), once Bluewatch has fallen, or when you are leaving Bluewatch for good: she turns up packed and smiling and offers to come; whether she joins is the player's call.",
 				"birthday": "September 12, 586"
 			}
 		],

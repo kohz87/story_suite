@@ -36,6 +36,10 @@ test('when the person is first met, the record has the ranks and costs; a read o
     const npc = applyCastEntry(createNpcRecord('Cass', []), person, { packName: 'Ersveil' });
     assert.deepEqual(npc.abilities, [KNIFE, LEDGER, SWIM]);
     assert.deepEqual(normalizeNpcRecord(npc).abilities, [KNIFE, LEDGER, SWIM], 'a later normalize reads the same');
+    const retired = normalizeCast([{ key: 'ersveil:cass', pack: 'ersveil', id: 'cass', name: 'Cass', met: { on: '', where: '' }, entry: { ...structuredClone(ENTRY), level: 9, join: 'Early.' } }]);
+    const old = applyCastEntry(createNpcRecord('Cass', []), retired[0], {});
+    assert.equal(Object.hasOwn(old.castFrom ?? {}, 'join'), false, 'a retired join is not kept');
+    assert.ok(old.level == null || old.level === '', 'a retired level is not applied');
 });
 
 test('the pack check keeps the rank and cost, and the met record gets them', () => {
