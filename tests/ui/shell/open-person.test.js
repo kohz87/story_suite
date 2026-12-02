@@ -11,7 +11,7 @@ test('suite.person opens the suite with that dossier, by store id or by lower-ca
   const suite = mountSuite({ port: createFakePort(), doc });
   assert.equal(doc.body.querySelector('.dossier'), null);
   assert.equal(suite.person(['torka']), true);
-  assert.equal(doc.body.querySelector('.gframe'), null, 'over the tabs, without the game screen');
+  assert.ok(doc.body.querySelector('.gframe'), 'over the game screen, not the old tabs');
   assert.equal(doc.body.querySelector('.dossier').dataset.personId, 'torka');
   const name = createFakePort().view('dossier').rika.name.toLocaleLowerCase();
   assert.equal(suite.person(['npc_unknown_id', name]), true, 'an NPC State id the store does not use falls back to the name');

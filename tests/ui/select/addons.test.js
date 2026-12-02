@@ -7,7 +7,7 @@ import { selectSettings } from '../../../ui/select/settings.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 
 // Shape recorded from core/sdk-parts/create.js:238 (sdk.modules()).
 const MODULES = [

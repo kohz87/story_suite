@@ -6,7 +6,7 @@ import { storyDirectorModule } from '../../../modules/director/module.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 
 // `first({ host, port })`: run before the page opens (a row that shows only under another setting, or a page that shows only while its module is on).

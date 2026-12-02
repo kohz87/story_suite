@@ -26,7 +26,7 @@ test('Money on a real host draws its six rows from the live values and names a c
   const { createSbPort } = await import('../../../../ui/port/sb-port.js');
   const { buildSelectors } = await import('../../../../ui/select/build.js');
   const { renderSettingsSection } = await import('../../../../ui/settings/sections/index.js');
-  const { createSettingsOverlay } = await import('../../../../ui/settings/overlay.js');
+  const { createSettingsOverlay } = await import('../../../helpers/settings-shell.js');
   const st = createFakeContext({ chat: [] });
   const runtime = createRuntime({ ctx: st.ctx });
   runtime.settings.set('story-block', 'currency', 'mark');

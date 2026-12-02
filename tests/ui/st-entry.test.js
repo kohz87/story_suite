@@ -125,7 +125,8 @@ test('the view makes the Story Suite drawer in Extensions: title, status line, t
   assert.deepEqual([...row.querySelectorAll('button')].map(b => b.textContent), ['Settings', 'Open Story Suite']);
   row.querySelectorAll('button')[0].click();
   assert.equal(doc.querySelector('.su-layer').getAttribute('data-state'), 'open');
-  assert.ok(doc.querySelector('.su-root .shd'), 'the settings overlay opened');
+  assert.ok(doc.querySelector('.su-root .gframe .setup-body'), 'the game screen opened on Settings');
+  assert.equal(doc.querySelector('.su-root .sov'), null, 'no second window')
   api.stop();
   assert.equal(doc.querySelector('#story-suite-next-drawer'), null, 'the buttons go with the view');
   assert.ok(doc.querySelector('#story_suite_v2_drawer'), 'the drawer stays for NPC State\'s settings');

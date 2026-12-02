@@ -26,15 +26,16 @@ test('the card button opens the game screen on People; a tap on a person opens t
   suite.destroy();
 });
 
-test('open("story") opens the screen on Story; Settings in the sidebar opens Settings over it', () => {
+test('open("story") opens the screen on Story; Settings in the sidebar is a page of it, not a second window', () => {
   const doc = installFakeDom();
   const suite = mountSuite({ port: createFakePort(), doc });
   suite.open('story');
   const frame = doc.body.querySelector('.gframe');
   assert.equal(frame.dataset.page, 'story');
   frame.querySelector('.gnav-item[data-page="settings"]').click();
-  assert.ok(doc.body.querySelector('.sov'));
-  assert.equal(frame.dataset.page, 'story');
+  assert.equal(frame.dataset.page, 'settings');
+  assert.ok(frame.querySelector('.setup-body'), 'Settings is drawn in the right column');
+  assert.equal(doc.body.querySelectorAll('.gframe').length, 1);
   suite.destroy();
 });
 

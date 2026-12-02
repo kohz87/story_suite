@@ -6,7 +6,7 @@ import { createFakeContext } from '../../../testkit/fake-st.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 
 function mount() {

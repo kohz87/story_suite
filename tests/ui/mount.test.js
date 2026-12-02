@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../helpers/ui-fake-dom.js';
 import { mountSuite } from '../../ui/mount.js';
 import { createFakePort } from '../../ui/port/fake-port.js';
+import { GLASS_DARK } from '../../ui/theme/tokens.js';
 
 const manual = () => { const q = []; return { schedule: fn => q.push(fn), run: () => { while (q.length) q.shift()(); } }; };
 
@@ -67,10 +68,10 @@ test('the tab strip has no Party or Fight tab', () => {
   suite.destroy();
 });
 
-test('themes: light and follow set the scheme; sky is written', () => {
+test('the panel is always dark: light and follow set the dark scheme; sky is written', () => {
   const doc = installFakeDom();
   const light = mountSuite({ port: createFakePort(), doc, theme: 'light' });
-  assert.equal(light.root.getAttribute('data-scheme'), 'light');
+  assert.equal(light.root.getAttribute('data-scheme'), 'dark');
   light.open();
   assert.ok(light.root.style.getPropertyValue('--su-sky'));
   light.destroy();
@@ -113,8 +114,8 @@ test('follow theme: an ST theme change re-applies the skin once; destroy stops w
   vars['--SmartThemeBodyColor'] = '#111111';
   vars['--SmartThemeBlurTintColor'] = '#f5f5f5';
   seen[0].fn();
-  assert.equal(suite.root.getAttribute('data-scheme'), 'light');
-  assert.equal(suite.root.style.getPropertyValue('--su-text'), '#111111');
+  assert.equal(suite.root.getAttribute('data-scheme'), 'dark', 'a light SillyTavern theme does not make the panel light');
+  assert.equal(suite.root.style.getPropertyValue('--su-text'), GLASS_DARK['--su-text']);
   suite.destroy();
   assert.equal(seen[0].off, true);
 });

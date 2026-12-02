@@ -11,7 +11,7 @@ export function setupPageBuilders(setup, { repaint = () => {} } = {}) {
   let live = null;   // the body drawn last: { content, toolbar }
   const body = top => {
     const { query, explain } = setup.state();
-    const content = h('div', { class: 'setup-content' }, setup.nodes());
+    const content = h('div', { class: 'setup-content spage' }, setup.nodes());
     const toolbar = createSetupToolbar({
       query,
       explain,

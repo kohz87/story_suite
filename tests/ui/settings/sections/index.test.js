@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
 import { buildSettings } from '../../../../ui/fixtures/settings.js';
 import { renderSettingsSection } from '../../../../ui/settings/sections/index.js';
-import { createSettingsOverlay } from '../../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../../helpers/settings-shell.js';
 import { settingsCategories } from '../../../../ui/select/settings-nav.js';
 
 test('sections with their own notes have a renderer; Bag and gear, Models, Budgets, Help, Add-ons, Prompts, Director and unknown ids give null (the default body)', () => {

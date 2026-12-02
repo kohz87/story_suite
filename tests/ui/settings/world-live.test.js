@@ -9,7 +9,7 @@ import { checkShape } from '../../../ui/contract/shapes.js';
 import { SETTINGS_SHAPE } from '../../../ui/contract/settings.js';
 import { WORLD_KEYS, WORLD_IDS } from '../../../ui/port/world-keys.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 
 const DIR = 'story-director';

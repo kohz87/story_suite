@@ -4,18 +4,24 @@ import { createGameFrame } from './frame.js';
 import { buildPhoneHome } from './phone-home.js';
 import { gameNavItems, gamePageLabel } from './nav-items.js';
 
+const SETUP_PAGES = new Set(['settings', 'diagnostics', 'packs']);
+
 /**
  * Creates the game screen. Options: `title`, `pages` ({ [pageId]: (memo) => node }; `memo` is that page's own object, kept between redraws),
- * `links` ({ [pageId]: () => void }: a nav item that opens another window instead of a page), `homeSub` (() => { [pageId]: short line }),
+ * `setup` (the Setup controller, ui/game/setup-controller.js, or null: the Settings, Diagnostics and Packs pages and Settings' categories in the left column), `homeSub` (() => { [pageId]: short line }),
  * `head` (() => { portrait, name, sub }), `initial` (the page drawn at once; the phone home by default, the caller passes 'people' on a desktop), `onClose()`.
- * Returns { el, body, show(id), refresh(), current() }; show('home') shows the phone home, and a page id without a builder shows a plain "not built yet" line.
+ * Returns { el, body, show(id), refresh(), current(), stepBack() }; `stepBack()` takes one step back inside a Setup page (an open editor, the search, a category) and is true when it did; show('home') shows the phone home, and a page id without a builder shows a plain "not built yet" line.
  */
 export function createGameScreen(options = {}) {
-  const { title = 'Game screen', pages = {}, links = {}, homeSub = () => ({}), head = () => ({}), initial = 'home', onClose = null } = options;
+  const { title = 'Game screen', pages = {}, setup = null, homeSub = () => ({}), head = () => ({}), initial = 'home', onClose = null } = options;
   let current = 'home';
   const memos = new Map();
   const memoOf = id => { if (!memos.has(id)) memos.set(id, {}); return memos.get(id); };
-  const frame = createGameFrame({ title, onPick: id => show(id), onClose });
+  const frame = createGameFrame({
+    title, setup, onClose,
+    onPick: id => (id === 'home' && stepBack() ? refresh() : show(id)),
+    onCategory: id => { setup.pick(id); refresh(); },
+  });
 
   function homeNode() {
     const subs = homeSub() ?? {};
@@ -29,22 +35,33 @@ export function createGameScreen(options = {}) {
     return h('p', { class: 'ghint', dataset: { pending: id } }, 'This page is not built yet.');
   }
 
-  function show(id) {
-    if (typeof links[id] === 'function') { links[id](); return frame.body; }
-    const page = id === 'home' || gameNavItems().some(item => item.id === id) ? id : 'home';
+  function draw(page) {
     current = page;
     frame.setHead(head() ?? {});
     return frame.show(page, pageNode(page), gamePageLabel(page));
   }
 
+  // A page asked for by name (the nav, the phone home, a caller): a Setup page is opened on the controller first, so a later redraw keeps the category the reader chose.
+  function show(id) {
+    const page = id === 'home' || gameNavItems().some(item => item.id === id) ? id : 'home';
+    if (setup && SETUP_PAGES.has(page)) setup.open(page);
+    return draw(page);
+  }
+
+  // The phone's ‹ and Escape on a Setup page: the controller steps back inside the page; true when it did (the page is drawn again).
+  function stepBack() {
+    if (!setup || !SETUP_PAGES.has(current)) return false;
+    return setup.back(frame.body.querySelector('[data-dismiss]')) === false;
+  }
+
   // The same page drawn again from a fresh read, where the reader left it: its scroll place is kept.
   function refresh() {
     const at = frame.body.scrollTop;
-    show(current);
+    draw(current);
     frame.body.scrollTop = at;
   }
 
   show(initial);
 
-  return { el: frame.el, body: frame.body, show, refresh, current: () => current };
+  return { el: frame.el, body: frame.body, show, refresh, current: () => current, stepBack: () => (stepBack() ? (refresh(), true) : false) };
 }
