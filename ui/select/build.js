@@ -127,8 +127,9 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const bags = read('inventory.bagGroups', {});
       const sheet = selectBag({ rpg: true, items: read('inventory.items', {}), counts: read('inventory.counts', {}), gear: view, carriers: view?.carriers, currency: read('inventory.currency', {}), people: read('people.list', {}), pcId: 'party' });
       const givees = sheet?.givees ?? [];
-      // (the Edit window's model: who travels with you can be given things)
-      const edit = read('inventory.bagEdit', { people: givees.map(({ id, name }) => ({ id, name })) });
+      // (the Edit window's model: who travels with you can be given things; someone merely present, a rival or a foe, is not your company)
+      const company = (read('people.travelling', { withAway: true }) ?? []).filter(row => row && typeof row.id === 'string' && row.name).map(({ id, name }) => ({ id: String(id), name: String(name) }));
+      const edit = read('inventory.bagEdit', { people: company });
       const newStacks = newStacksOf(read('reply.changes', {}), bags);
       const reader = String(ctx()?.name1 ?? '');
       // (H22: the tab's table folds carriers and categories inside their owner, as the Edit's preview does; each person's load on a chip)
