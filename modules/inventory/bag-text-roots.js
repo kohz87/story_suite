@@ -37,7 +37,8 @@ export function rootOf(levels, { reader = '', people = [], bags = () => 1 } = {}
     if (!second) return { error: 'Say whose: [Equipment > You] or [Equipment > a name].' };
     const name = low(second);
     const person = people.find(row => low(row.name) === name);
-    if (name === 'you' || (reader && name === low(reader))) root = { kind: 'worn' };
+    // (a traveller who shares your name is theirs: the text then writes your own group as [Equipment > You])
+    if (name === 'you' || (reader && name === low(reader) && !person)) root = { kind: 'worn' };
     else if (person) root = { kind: 'keep', person: { id: person.id, name: person.name } };
     else return { error: `No one called ${second} travels with you.` };
     below = rest;
@@ -53,11 +54,14 @@ export function rootOf(levels, { reader = '', people = [], bags = () => 1 } = {}
   return { root, path };
 }
 
-/** A root's levels as the text writes them (`reader` names the worn group; 'You' when there is none). */
-export function rootLevels(root, reader = '') {
+/**
+ * A root's levels as the text writes them (`reader` names the worn group; 'You' when there is none or when one of `people`, the travellers,
+ * has that name).
+ */
+export function rootLevels(root, reader = '', people = []) {
   if (root.kind === 'carried') return ['Carried'];
   if (root.kind === 'in') return [`In ${root.bag}`];
-  if (root.kind === 'worn') return ['Equipment', reader || 'You'];
+  if (root.kind === 'worn') return ['Equipment', reader && !people.some(row => low(row.name) === low(reader)) ? reader : 'You'];
   if (root.kind === 'keep') return ['Equipment', root.person.name];
   return ['Left at', root.place];
 }

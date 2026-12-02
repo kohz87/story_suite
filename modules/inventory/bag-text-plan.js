@@ -25,7 +25,7 @@ export function planBagText(model, start, text, ctx = {}) {
   if (parsed.errors.length) return done([...parsed.errors]);
   const { pairs, removed, added } = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
-  const checks = bagTextChecks(pairs, added, stack => items.get(stack)?.defId ?? stack);
+  const checks = bagTextChecks(pairs, added, stack => items.get(stack)?.defId ?? stack, stack => items.get(stack)?.name ?? null);
   // (a bag named by an "In" header: the carried line of that name)
   const bagLines = new Map();
   for (const item of parsed.items) if (CARRY.includes(item.root.kind)) bagLines.set(low(item.name), item);

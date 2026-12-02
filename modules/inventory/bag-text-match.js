@@ -1,7 +1,9 @@
 // Which line of the edited Bag text is which line of the text the window opened with (H20). The item lines are matched in three passes: the
 // lines that read the same, in order (a longest common subsequence: a line whose header changed still matches); then a line gone from one
-// place and one of the same name come elsewhere (a move); then, between the same two matched lines, the lines left over in order (a rename,
-// a new count or note). What is left is deleted (start) or added (edited). Pure over parseBagText's items.
+// place and one of the same name come elsewhere (a move); then, between the same two matched lines and under the same header, the lines left
+// over in order (a rename, a new count or note). What is left is deleted (start) or added (edited): a line deleted in one group and a new
+// one written in another stay a delete and an add, so the new thing never takes the old one's kind, slot or stats. Pure over parseBagText's
+// items.
 
 const low = text => String(text ?? '').toLowerCase();
 const same = item => `${low(item.name)}|${item.qty}|${item.note}`;
@@ -57,7 +59,7 @@ export function matchBagLines(start, edited) {
     if (j !== undefined) take(i, j);
   }
   for (const i of [...restA]) {
-    const j = restB.find(n => hunkB[n] === hunkA[i]);
+    const j = restB.find(n => hunkB[n] === hunkA[i] && edited[n].key === start[i].key);
     if (j !== undefined) take(i, j);
   }
   pairs.sort((x, y) => x[1].line - y[1].line);

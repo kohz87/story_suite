@@ -186,6 +186,9 @@ test('the one manifest names the root entry and suite.css; suite.css lists the f
   assert.equal(/ui\/legacy|next-hide/.test(css), false);
   assert.match(fs.readFileSync(new URL('../../ui/css/fonts.css', import.meta.url), 'utf8'), /url\('\.\.\/\.\.\/assets\/fonts\/nunito\/nunito-latin-400\.woff2'\)/);
   assert.ok(fs.existsSync(new URL('../../assets/fonts/nunito/nunito-latin-400.woff2', import.meta.url)), 'the font path resolves from ui/css');
+  const fonts = fs.readFileSync(new URL('../../ui/css/fonts.css', import.meta.url), 'utf8');
+  for (const file of fonts.match(/assets\/fonts\/jetbrains-mono\/[\w-]+\.woff2/g) ?? []) assert.ok(fs.existsSync(new URL(`../../${file}`, import.meta.url)), `${file} is bundled`);
+  assert.equal((fonts.match(/font-family: 'JetBrains Mono'/g) ?? []).length, 4, 'the Bag text\'s mono font, 500 and 700, is bundled');
 });
 
 test('the drawer status names each started module once and skips hidden ones (NPC State registers a hidden twin)', async () => {

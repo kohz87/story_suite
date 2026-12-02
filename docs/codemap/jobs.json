@@ -1644,6 +1644,7 @@
   "ui/css/bag-text-edit.css": "Styles of the Bag's Edit as text: the help bar and chips, the numbered coloured text, the preview groups, the status and the phone's Text | Preview.",
   "tests/modules/inventory/bag-text.helpers.js": "Shared for the Bag text tests: a Bag Edit model like the approved mock's and the text the Bag writes for it.",
   "tests/modules/inventory/bag-text-parse.test.js": "Tests the Bag text's lines, roots, folded levels and errors, and the Bag written as text and read back.",
+  "tests/modules/inventory/bag-text-clash.test.js": "Tests the Bag text lines that could be taken for one another: a delete and an add in different groups, a rename onto another item's name, two bags of one name, and a traveller who shares your name.",
   "tests/modules/inventory/bag-text-plan.test.js": "Tests each Bag text change and the Bag Edit payload part it makes, the line matching, and the checks that stop a Save.",
   "tests/modules/inventory/bag-text-flow.test.js": "Tests a typical Bag text edit as one Save through the real pipeline, equal to a rebuild and a reload after swipes, Re-read, deletes and rewind; and a rename back.",
   "tests/ui/tabs/bag/bag-text-window.test.js": "Tests the Bag text window: title, help, chips, numbered coloured text, preview, status, Save waiting on errors, one Save, refusals, Paste asking, the lifted layer.",

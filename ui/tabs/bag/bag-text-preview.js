@@ -3,29 +3,25 @@
 // rows Item | Qty | Note. A box keeps its fold while the reader types.
 
 import { h } from '../../kit/dom.js';
+import { rootLevels } from '../../../modules/inventory/bag-text-roots.js';
 
 const TONE = { carried: 'bt-gc', in: 'bt-gb', worn: 'bt-gq', keep: 'bt-gq', left: 'bt-gl' };
 
 // The words a group's header shows: its root and path joined by "›".
-function labelOf(group, reader) {
-  const root = group.root;
-  const head = root.kind === 'carried' ? ['Carried'] : root.kind === 'in' ? [`In ${root.bag}`] : root.kind === 'worn' ? ['Equipment', reader || 'You']
-    : root.kind === 'keep' ? ['Equipment', root.person.name] : ['Left at', root.place];
-  return [...head, ...group.path].join(' › ');
-}
+const labelOf = (group, reader, people) => [...rootLevels(group.root, reader, people), ...group.path].join(' › ');
 
 /**
  * → `{ el, draw(parsed, fresh) }`. `parsed` is parseBagText's answer (its groups are drawn; one with no items is left out); `fresh` the keys
- * of the groups that are new. `reader` names your Equipment group.
+ * of the groups that are new. `reader` names your Equipment group (You when a traveller in `people` has that name).
  */
-export function bagTextPreview({ reader = '' } = {}) {
+export function bagTextPreview({ reader = '', people = [] } = {}) {
   const el = h('div', { class: 'bt-pv', dataset: { pane: 'preview' } });
   const shut = new Set();
 
   function box(group, fresh) {
     const head = h('button', { type: 'button', class: `bt-gh ${TONE[group.root.kind]}`, 'aria-expanded': shut.has(group.key) ? 'false' : 'true' },
       h('b', { 'aria-hidden': 'true' }, shut.has(group.key) ? '▸' : '▾'),
-      h('span', null, labelOf(group, reader)),
+      h('span', null, labelOf(group, reader, people)),
       fresh.has(group.key) ? h('small', { class: 'bt-new' }, 'new group') : null,
       h('em', null, String(group.items.length)));
     const rows = group.items.map(item => h('div', { class: 'bt-rw' }, h('span', null, item.name), h('span', { class: 'bt-q' }, String(item.qty)), h('span', { class: 'bt-d' }, item.note)));

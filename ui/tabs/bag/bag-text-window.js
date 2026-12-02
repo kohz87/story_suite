@@ -24,7 +24,7 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
   const people = { reader, people: model?.people ?? [] };
   let plan = planBagText(model, start, start.text, people);
   let win = null;
-  const preview = bagTextPreview({ reader });
+  const preview = bagTextPreview(people);
   const editor = bagTextEditor({ text: start.text, onInput: () => update() });
   const set = text => { editor.box.value = text; update(); };
   const { chips, ask } = bagTextChips({ text: () => editor.box.value, set, start: start.text, clipboard });

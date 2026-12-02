@@ -1,5 +1,6 @@
 // The checks the Bag text needs before a Save (H20) that a single line cannot show: a name, note or group belongs to the item, not to one
-// line, so the lines of one item must agree; and a new line may not take the name of a line already there (one line per item). Pure.
+// line, so the lines of one item must agree; and a renamed or new line may not take the name of another item's line (one line per item).
+// Pure.
 
 const low = text => String(text ?? '').toLowerCase();
 const PATHED = new Set(['carried', 'in', 'left']);
@@ -12,11 +13,14 @@ export const samePath = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b
 
 /**
  * The errors `{ line, message }` of `pairs` (`[[start, edited]]`, start items with `ref`) and `added`: lines of one item (`defOf(stack)`) that
- * ask for different names, notes or groups, and an added line named as another line is.
+ * ask for different names, notes or groups, a line renamed onto the name another item's line has (the Save would make it that item and
+ * change that one too), and an added line named as another line is. `nameOf(stack)` is the item's own name
+ * (a bag written "Leather pack (2)" is still a Leather pack).
  */
-export function bagTextChecks(pairs, added, defOf) {
+export function bagTextChecks(pairs, added, defOf, nameOf = () => null) {
   const errors = [];
   const fail = (line, message) => errors.push({ line, message: `Line ${line}: ${message}` });
+  const real = (start, item) => (item.name === start.name && start.ref?.stack ? nameOf(start.ref.stack) ?? item.name : item.name);
   const byDef = new Map();
   for (const [start, edited] of pairs) {
     if (!start.ref?.stack) continue;
@@ -27,16 +31,30 @@ export function bagTextChecks(pairs, added, defOf) {
   for (const lines of byDef.values()) {
     if (lines.length < 2) continue;
     const path = item => (wantedPath(item) ? JSON.stringify(wantedPath(item)) : null);
-    const fields = [['name', item => item.name], ['note', item => item.note], ['group', path]];
+    // (each field as a line asks for it, `item` being the line now or as it opened)
+    const fields = [['name', (start, item) => real(start, item)], ['note', (start, item) => item.note], ['group', (start, item) => path(item)]];
     for (const [word, read] of fields) {
-      const asked = new Set(lines.map(([, edited]) => read(edited)).filter(value => value !== null));
+      const now = ([start, edited]) => read(start, edited);
+      const asked = new Set(lines.map(now).filter(value => value !== null));
       if (asked.size < 2) continue;
       // (the line to fix is one that changed; the other is a line of the same item that asks for something else)
-      const [start, changed] = lines.find(([was, now]) => read(now) !== null && read(now) !== read(was)) ?? lines[1];
-      const other = lines.find(([, now]) => now !== changed && read(now) !== null && read(now) !== read(changed))?.[1] ?? lines[0][1];
-      fail(changed.line, `${start.name} is also on line ${other.line}; one item has one ${word}, so give both lines the same ${word}.`);
+      const changed = lines.find(pair => now(pair) !== null && now(pair) !== read(pair[0], pair[0])) ?? lines[1];
+      const other = lines.find(pair => pair !== changed && now(pair) !== null && now(pair) !== now(changed)) ?? lines[0];
+      fail(changed[1].line, `${changed[0].name} is also on line ${other[1].line}; one item has one ${word}, so give both lines the same ${word}.`);
       break;
     }
+  }
+  // (a line whose old name is written again elsewhere is matched to that line, so only the names now written can clash)
+  const owners = new Map();
+  const ownerOf = start => (start.ref?.stack ? defOf(start.ref.stack) : start);
+  for (const [start, edited] of pairs) {
+    if (!owners.has(low(real(start, edited)))) owners.set(low(real(start, edited)), []);
+    owners.get(low(real(start, edited))).push({ owner: ownerOf(start), line: edited.line });
+  }
+  for (const [start, edited] of pairs) {
+    if (low(edited.name) === low(start.name)) continue;
+    const clash = (owners.get(low(edited.name)) ?? []).find(entry => entry.owner !== ownerOf(start));
+    if (clash) fail(edited.line, `${edited.name} is already on line ${clash.line}; one line per item, so change the count there.`);
   }
   const named = new Map();
   for (const [, edited] of pairs) if (!named.has(low(edited.name))) named.set(low(edited.name), edited.line);
