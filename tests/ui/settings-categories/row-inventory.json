@@ -1,16 +1,6 @@
 [
   {
     "section": "look",
-    "key": "host.panelStyle",
-    "label": "Panel style"
-  },
-  {
-    "section": "look",
-    "key": "host.glassStrength",
-    "label": "Glass strength"
-  },
-  {
-    "section": "look",
     "key": "host.font",
     "label": "Font"
   },

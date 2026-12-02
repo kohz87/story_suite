@@ -79,7 +79,7 @@ export function buildSettings(opts = {}) {
     removed: [...REMOVED],
     packs: structuredClone(PANELS.packs),
     sent: {
-      ...PANELS.sent, used: 551, cap: 1500, total: 8447,
+      ...PANELS.sent, used: 551, cap: 1500, total: 8447, room: 12000, people: 1240,
     },
     connections: CONNECTIONS.map(c => ({ ...c, usedFor: [...c.usedFor] })),
   };

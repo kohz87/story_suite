@@ -1,6 +1,6 @@
 // The visible effects the settings walk checks after a change, for the rows that have one (Look, Panel background, Calendar, a module switch).
 
-const LOOK_ROWS = new Set(['host.panelStyle', 'host.glassStrength', 'host.font', 'host.textSize']);
+const LOOK_ROWS = new Set(['host.font', 'host.textSize']);
 const CUSTOM_ONLY = ['world.era', 'world.months', 'world.weekdays', 'world.leapYears'];
 
 // The category a module's own settings are on (its switch is under What the suite tracks).

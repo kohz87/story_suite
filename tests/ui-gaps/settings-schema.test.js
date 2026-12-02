@@ -31,10 +31,11 @@ test('the Settings view of a real host has rows with the host values and fits SE
   assert.deepEqual(checkShape(vm, SETTINGS_SHAPE), []);
   const rows = rowsOf(vm);
   const budget = rows.find(r => r.key === 'host.tailBudget');
-  const look = rows.find(r => r.key === 'host.panelStyle');
+  const look = rows.find(r => r.key === 'host.font');
   assert.ok(budget && look, 'Look and Tools rows exist');
   assert.equal(budget.value, host.sdk.settings().tailBudget);
-  assert.equal(look.default, 'Glass');
+  assert.equal(look.default, 'Nunito (soft and round)');
+  assert.equal(rows.some(r => r.key === 'host.panelStyle' || r.key === 'host.glassStrength'), false);
   assert.ok(rows.some(r => r.key === 'host.font'));
 });
 
