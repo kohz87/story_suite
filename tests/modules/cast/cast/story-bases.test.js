@@ -68,6 +68,15 @@ test('someone only away (still in the travelling list, marked away) has not left
     assert.equal(storyBases(slice, { npcs, party: [{ id: 'npc_temiwa', name: 'Temiwa', away: true }], place: 'Ledgerford' }), null);
 });
 
+test('the hook asks people.travelling with withAway: someone told as with You who is only away gets no stays base', () => {
+    const hooks = createCastHooks({ plans: createPlans() });
+    const told = { where: 'Inn', left: false };
+    const state = { domains: { cast: { people: { 'ersveil:temiwa': person('temiwa', { told }) }, notes: {}, day: null, meeting: null }, people: { npcs: { n1: npc('ersveil:temiwa', 'Inn') } } } };
+    const query = (name, args) => (name === 'people.travelling' ? (args?.withAway ? [{ id: 'npc_t', name: 'Temiwa', away: true }] : []) : name === 'scene.place' ? { name: 'Bluewatch' } : null);
+    const view = { state, feature: id => id === 'story-director.cast' || id === 'story-director.world-events', query, settings: () => ({}) };
+    assert.equal(hooks.afterCapture(view, { index: 4 })?.commands?.some(command => command.type === 'cast.story') ?? false, false);
+});
+
 test('the cast hook writes cast.story after the reply only with world events on', async () => {
     const hooks = createCastHooks({ plans: createPlans() });
     const state = { domains: { cast: { people: { 'ersveil:durvald': person('durvald') }, notes: {}, day: null, meeting: null }, people: { npcs: { n1: npc('ersveil:durvald', 'Ledgerford') } } } };

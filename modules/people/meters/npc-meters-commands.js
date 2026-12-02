@@ -101,11 +101,11 @@ export function createNpcCommands({
         .map(item => clean(isObject(item) ? item.name ?? item.key : item, MILESTONE_MAX)).filter(Boolean)
         .map(name => ({ key: wordKey(name), name })).filter(item => item.key);
 
-    // What the tick reads once for mood and pull (feature mood-pull): who is travelling with the reader (people.travelling), the place (scene.place),
+    // What the tick reads once for mood and pull (feature mood-pull): who is travelling with the reader (people.travelling, away included: away is not left; the away signal is read apart), the place (scene.place),
     // the open threads and who they name (director.threads), who is present. A query that fails or is missing is "no signal" (null, '', []).
     function readWorld(ctx) {
         const ask = (name, args) => { try { return ctx.query(name, args); } catch { return null; } };
-        const actors = ask('people.travelling', {});
+        const actors = ask('people.travelling', { withAway: true });
         const place = ask('scene.place', {});
         const rows = ask('director.threads', { open: true });
         const scene = ask('scene.present', {});

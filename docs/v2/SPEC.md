@@ -759,10 +759,10 @@ Story Block is the only v2 code that calls `setExtensionPrompt` for the host and
 sdk.registerModule({
   id: 'example-module', name: 'Example Module', version: '2.0.0-alpha.1',
   domains: {
-    party: { initial: () => ({ actors: {}, order: [] }), validate: (slice, state) => [] },
+    example: { initial: () => ({ items: {} }), validate: (slice, state) => [] },
   },
   commands: { 'item.use': handler, /* … */ },
-  queries:  { 'people.travelling': (state, args) => [...] },        // read-only, plain copies
+  queries:  { 'example.items': (state, args) => [...] },                // read-only, plain copies
   capture:  { kinds: { wound: { grammar: '~ wound Name — how | harm: scratch|wound|grave' }, check: {…} },
               apply(ctx, line) { /* runs as a story command */ } },
   context:  { static: () => '…', tail: view => ({ lines: [], optional: [] }), budget: 400 },
