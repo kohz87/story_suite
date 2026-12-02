@@ -64,7 +64,7 @@ async function stPage(width) {
 }
 const where = page => page.evaluate(() => {
   const a = document.activeElement;
-  return { behind: Boolean(a?.closest?.('.behind, #hx-controls')), suite: Boolean(a?.closest?.('.su-root')), body: a === document.body, dossier: Boolean(a?.closest?.('.dossier')), sheet: Boolean(a?.closest?.('.pty-sheet, .sh-panel')) };
+  return { behind: Boolean(a?.closest?.('.behind, #hx-controls')), suite: Boolean(a?.closest?.('.su-root')), body: a === document.body, dossier: Boolean(a?.closest?.('.dossier')), sheet: Boolean(a?.closest?.('.pty-sheet, .sh-panel, .ew-frame')) };
 });
 
 for (const width of [390, 1280]) {
@@ -120,7 +120,7 @@ test('a Bag item sheet keeps 20 Tabs inside it (soak #2)', async (t) => {
   const page = await stPage(1280);
   await page.evaluate(() => globalThis.suite.open('bag'));
   await page.click('body > .su-layer .bag-row .bag-edit >> nth=0');
-  await page.waitForSelector('.pty-sheet');
+  await page.waitForSelector('.ew-frame');
   let out = 0;
   for (let n = 0; n < 20; n += 1) { await page.keyboard.press('Tab'); if (!(await where(page)).sheet) out += 1; }
   assert.equal(out, 0);
@@ -134,7 +134,7 @@ test('a sheet with no close button (the tracker editor) keeps 14 Tabs and Shift+
   await page.evaluate(() => globalThis.suite.settings());
   await page.click('body > .su-layer .gnav-item[data-page="packs"]');
   await page.click('body > .su-layer .gframe .btn2:text-is("Edit") >> nth=0');
-  await page.waitForSelector('.sh-ov[data-sheet="tracker-editor"]');
+  await page.waitForSelector('.ew-ov[data-edit-window="tracker-editor"]');
   assert.equal((await where(page)).sheet, true, 'the sheet has the focus on open');
   let out = 0;
   for (const key of [...Array(14).fill('Tab'), ...Array(14).fill('Shift+Tab')]) { await page.keyboard.press(key); if (!(await where(page)).sheet) out += 1; }

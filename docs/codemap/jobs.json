@@ -1602,5 +1602,20 @@
   "tests/ui/tabs/world/zoom-buttons.test.js": "Tests the map's zoom group: its labels, the + − reset handlers, the expand button only when given, and button types.",
   "tests/ui/tabs/world/map-window.test.js": "Tests the map window: the frame and its title, the moved map keeping its zoom, closing by Escape, × and the back stack, focus return, and no ad-style class names.",
   "tests/ui/tabs/world/map-window-css.test.js": "Tests the map window's stylesheet: the frame's single column, the desktop side-by-side rule, the hidden expand button and no ad-style class names.",
-  "tests/ui/kit/park.test.js": "Tests park: the marker left in place, restore in order, several nodes, nodes with no parent, and a restore after the marker has gone."
+  "tests/ui/kit/park.test.js": "Tests park: the marker left in place, restore in order, several nodes, nodes with no parent, and a restore after the marker has gone.",
+  "ui/kit/edit-window.js": "Opens the shared edit window: a floating frame over the game screen with Save and Cancel pinned at the bottom, Escape and ✕ cancelling, and focus going back to the opener.",
+  "ui/kit/edit-window-frame.js": "Builds the edit window's DOM: the dim overlay, the framed panel with its title row and ✕, the scrolling body and the footer with its error line, Cancel and Save.",
+  "ui/kit/edit-field.js": "Builds the edit window's roomy labelled fields (a caption over a text, number, choice or area control) so every editor's fields look the same.",
+  "ui/css/edit-window.css": "Styles the edit window: the game screen's own box in its dark tokens (the phone screen on a phone), roomy fields, rows of buttons and notes, list editor items and the pinned Save and Cancel row.",
+  "tests/ui/kit/edit-window.test.js": "Tests the edit window: Save, Cancel, ✕ and Escape, a promise or a false Save keeping it open, the back-stack, focus going back to the opener, the Tab trap and the content it is given.",
+  "tests/ui/kit/edit-field.test.js": "Tests the edit window's labelled fields: the caption wrapping the control, the input, choice and area types and their change callbacks.",
+  "tests/ui/css/edit-window-css.test.js": "Tests the edit window's stylesheet: every class it draws has a rule, no class starts with ad, ads, banner, sponsor or promo, and the body scrolls with no scrollbar.",
+  "tests/ui/helpers/edit-window.js": "Finds the open edit window, its newest button and whether a control is drawn inside one, for the tests of every editor that opens in a window.",
+  "ui/tabs/bag/item-window.js": "Opens a Bag item in the shared edit window: its details and the Wear on, Give to and Drop choices, with Edit turning the body into the item's form.",
+  "ui/settings/prompt-blocks/block-window.js": "Opens a prompt block's text in the shared edit window: a roomy box, the built-in text on request, a This chat only choice, Reset to default, and Save and Cancel.",
+  "ui/settings/text-window.js": "Opens a Settings long-text box (a text area, a list of lines, a plug-in's prompt) in the shared edit window, with Save and Cancel or Close.",
+  "tests/people/editor-mount.test.js": "Tests that the NPC State dossier editor can mount its fields in a given window, and that its Save there runs the same save and answers true.",
+  "tests/ui/kit/edit-window-editors.test.js": "Tests that the quest, World and Scene editors open in the edit window, and that Escape, Cancel and the close button send nothing and give the focus back.",
+  "ui/kit/edit-window-registry.js": "Keeps the open edit windows of each host, so the suite's close can shut them all and Escape reaches only the newest.",
+  "tests/ui/kit/edit-window-close.test.js": "Tests that the suite closing closes every edit window in its root, and that Escape reaches only the newest window wherever the focus is."
 }

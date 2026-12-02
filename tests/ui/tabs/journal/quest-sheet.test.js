@@ -26,59 +26,45 @@ test('questPatch keeps old text for blank title and summary, clears due and rewa
 test('the form shows every field with the quest values and the narrator note', () => {
   installFakeDom();
   const el = questSheet(boat(), {});
-  assert.equal(el.getAttribute('aria-label'), 'Edit quest');
-  assert.equal(el.querySelectorAll('.ef').length, 6);
+  assert.equal(el.title, 'Edit quest');
+  assert.equal(el.querySelectorAll('.ew-field').length, 6);
   assert.equal(el.querySelectorAll('select option').length, 3 + 3);
   assert.match(el.textContent, /1 of 3 · Ask at the Bluewatch docks/);
-  assert.match(el.querySelector('.fine').textContent, /narrator is told the quest as it now stands/);
-  assert.equal(el.querySelector('.qmore').hasAttribute('hidden'), true);
+  assert.match(el.querySelector('.ew-hint').textContent, /narrator is told the quest as it now stands/);
 });
 
 test('with RPG off it says task and leaves out reward and difficulty', () => {
   installFakeDom();
   const el = questSheet(boat(), { rpg: false });
-  assert.equal(el.querySelector('.dn').textContent, 'Edit task');
-  assert.equal(el.querySelectorAll('.ef').length, 4);
+  assert.equal(el.title, 'Edit task');
+  assert.equal(el.querySelectorAll('.ew-field').length, 4);
   assert.match(el.querySelector('.giveup').textContent, /Give up this task/);
 });
 
-test('the ⋯ button opens and closes the give-up and delete menu', () => {
+test('Put in focus, give up and delete are buttons in the form', () => {
   installFakeDom();
   const calls = [];
-  const el = questSheet(boat(), { onGiveUp: () => calls.push('giveup'), onDelete: () => calls.push('delete') });
-  const more = el.querySelector('.qmore-btn');
-  more.click();
-  assert.equal(el.querySelector('.qmore').hasAttribute('hidden'), false);
-  assert.equal(more.getAttribute('aria-expanded'), 'true');
+  const el = questSheet(boat(), { onFocus: () => calls.push('focus'), onGiveUp: () => calls.push('giveup'), onDelete: () => calls.push('delete') });
+  el.querySelector('.qfocus').click();
   el.querySelector('.giveup').click();
   el.querySelector('.delete').click();
-  assert.deepEqual(calls, ['giveup', 'delete']);
-  more.click();
-  assert.equal(el.querySelector('.qmore').hasAttribute('hidden'), true);
+  assert.deepEqual(calls, ['focus', 'giveup', 'delete']);
 });
 
-test('Save sends the patch from the typed values; Cancel and × only close', () => {
+test('patch() reads the typed values', () => {
   installFakeDom();
-  const saved = [];
-  let closed = 0;
-  const el = questSheet(boat(), { onSave: p => saved.push(p), onClose: () => { closed += 1; } });
-  el.querySelector('.save').click();
-  assert.deepEqual(saved.at(-1), {});
+  const el = questSheet(boat(), {});
+  assert.deepEqual(el.patch(), {});
   const [title, due] = el.querySelectorAll('input');
   title.value = 'Find Hal';
   due.value = '';
   el.querySelectorAll('select')[0].value = '2';
   el.querySelectorAll('select')[1].value = 'hard';
-  el.querySelector('.save').click();
-  assert.deepEqual(saved.at(-1), { title: 'Find Hal', stepIndex: 2, due: null, difficulty: 'hard' });
-  el.querySelector('.cancel').click();
-  el.querySelector('.qclose').click();
-  assert.equal(closed, 2);
-  assert.equal(saved.length, 2);
+  assert.deepEqual(el.patch(), { title: 'Find Hal', stepIndex: 2, due: null, difficulty: 'hard' });
 });
 
 test('buttons do nothing harmful without callbacks', () => {
   installFakeDom();
   const el = questSheet(boat());
-  for (const sel of ['.save', '.cancel', '.qclose', '.giveup', '.delete']) el.querySelector(sel).click();
+  for (const sel of ['.giveup', '.delete']) el.querySelector(sel).click();
 });

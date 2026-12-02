@@ -11,15 +11,14 @@ import { peopleCommand } from '../../../ui/port/people-settings.js';
 import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 
-const css = readFileSync(new URL('../../../ui/css/settings.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../../../ui/css/edit-window.css', import.meta.url), 'utf8');
 const ID = 'npc-state-delta';
 
-test('the list editors\' choice and boxes have no margin and one height, whatever the host\'s select rule adds', () => {
-  const rule = /\.sedit \.ef select,\.sedit \.ef input\{([^}]*)\}/.exec(css);
-  assert.ok(rule, 'one rule covers the select and the inputs of a list editor row');
-  assert.match(rule[1], /(^|;)margin:0(;|$)/);
-  assert.match(rule[1], /(^|;)height:44px(;|$)/);
-  assert.match(rule[1], /(^|;)box-sizing:border-box(;|$)/);
+test('the list editors\' choice and boxes (the edit window\'s fields) have no margin and one minimum height, whatever the host\'s select rule adds', () => {
+  const rule = /\.su-root \.ew-input \{([^}]*)\}/.exec(css);
+  assert.ok(rule, 'one rule covers the choice and the inputs of the window');
+  assert.match(rule[1], /(^|[;\s])margin: 0;/);
+  assert.match(rule[1], /min-height: 44px;/);
 });
 
 test('Per-feeling stages: the choice is labelled Feeling (label, aria-label, the row hint and the not-used note), never Meter', async () => {
@@ -36,9 +35,9 @@ test('Per-feeling stages: the choice is labelled Feeling (label, aria-label, the
   const row = page.querySelectorAll('.srow').find(r => r.dataset.key === 'people.perMeterStages');
   assert.match(row.textContent, /Named thresholds on one feeling/);
   row.querySelector('button').click();
-  const box = page.querySelector('[data-edit="people.perMeterStages"]');
+  const box = globalThis.document.body.querySelector('.ew-ov [data-edit="people.perMeterStages"]');
   const first = box.querySelector('.erow');
-  assert.equal(first.querySelector('.ef span').textContent, 'Feeling');
+  assert.equal(first.querySelector('.ew-field span').textContent, 'Feeling');
   assert.equal(first.querySelector('select').getAttribute('aria-label'), 'Stage 1: Feeling');
   assert.match(box.querySelector('.eun')?.textContent ?? '', /pick a feeling in use/);
   assert.equal(/\bmeter\b/i.test(box.textContent + row.textContent), false);

@@ -4,6 +4,7 @@ import { installFakeDom } from '../helpers/dom.js';
 import { createBackStack } from '../../../ui/runtime/back-stack.js';
 import { createFakePort } from '../../../ui/port/fake-port.js';
 import { MOMENT } from '../../../ui/fixtures/moment.js';
+import { assertInEditWindow } from '../helpers/edit-window.js';
 import { dateLine, scenePatch, sceneSheet, openSceneSheet } from '../../../ui/sheets/scene-sheet.js';
 
 const scene = MOMENT.scene;
@@ -33,21 +34,19 @@ test('scenePatch reports people added and removed, and ignores missing keys and 
 
 test('the form shows the scene values, who is here, and the note', () => {
   installFakeDom();
-  const el = sceneSheet(scene, here, {});
-  assert.equal(el.getAttribute('aria-label'), 'Scene');
+  const el = sceneSheet(scene, here);
   const inputs = el.querySelectorAll('input');
   assert.equal(inputs.length, 5);
   assert.equal(inputs[0].value, 'Goldwane 13, Fourthday');
   assert.equal(inputs[2].value, 'Guild Office, Bluewatch');
   assert.equal(el.querySelectorAll('.who > span').length, 2);
-  assert.match(el.querySelector('.fine').textContent, /shows in This reply as yours/);
+  assert.match(el.querySelector('.ew-hint').textContent, /shows in This reply as yours/);
   assert.equal(el.querySelector('.who-in').hasAttribute('hidden'), true);
 });
 
 test('× removes a person, + Add reveals a name box, Enter or + Add again adds it, and a duplicate or blank is ignored', () => {
   installFakeDom();
-  const saved = [];
-  const el = sceneSheet(scene, here, { onSave: p => saved.push(p) });
+  const el = sceneSheet(scene, here);
   el.querySelector('[aria-label="Remove Torka"]').click();
   assert.equal(el.querySelectorAll('.who > span').length, 1);
   el.querySelector('.add').click();
@@ -63,44 +62,39 @@ test('× removes a person, + Add reveals a name box, Enter or + Add again adds i
   el.querySelector('.who-in').value = '  ';
   el.querySelector('.add').click();
   assert.equal(el.querySelectorAll('.who > span').length, 2);
-  el.querySelector('.save').click();
-  assert.deepEqual(saved, [{ who: { add: ['Oyla'], remove: ['Torka'] } }]);
+  assert.deepEqual(el.patch(), { who: { add: ['Oyla'], remove: ['Torka'] } });
 });
 
-test('Save sends the edited text; Cancel and × call onClose', () => {
+test('patch() reads the edited text, and nothing for no change', () => {
   installFakeDom();
-  const saved = [];
-  let closed = 0;
-  const el = sceneSheet(scene, here, { onSave: p => saved.push(p), onClose: () => { closed += 1; } });
+  const el = sceneSheet(scene, here);
+  assert.deepEqual(el.patch(), {});
   el.querySelectorAll('input')[1].value = '11:00 am';
-  el.querySelector('.save').click();
-  assert.deepEqual(saved, [{ time: '11:00 am' }]);
-  el.querySelector('.cancel').click();
-  el.querySelector('.x').click();
-  assert.equal(closed, 2);
-  sceneSheet().querySelector('.save').click();
+  assert.deepEqual(el.patch(), { time: '11:00 am' });
+  assert.deepEqual(sceneSheet().patch(), {});
 });
 
-test('openSceneSheet sends scene.correct once on Save, closes, and sends nothing when unchanged or cancelled', async () => {
+test('openSceneSheet opens in the edit window, sends scene.correct once on Save, closes, and sends nothing when unchanged or cancelled', async () => {
   installFakeDom();
   const port = createFakePort();
   const backStack = createBackStack();
   let refreshed = 0;
   const ctx = { port, backStack, refresh: () => { refreshed += 1; } };
   openSceneSheet(ctx, scene, here);
+  assertInEditWindow(globalThis.document.body.querySelector('input'));
   assert.equal(backStack.hasLayer('sheet'), true);
   globalThis.document.body.querySelectorAll('input')[2].value = 'Docks';
-  globalThis.document.body.querySelector('.save').click();
+  globalThis.document.body.querySelector('[data-act="save"]').click();
   await flush();
   assert.deepEqual(port.recorded.map(r => [r.type, r.payload]), [['scene.correct', { place: 'Docks' }]]);
-  assert.equal(globalThis.document.body.querySelector('.sh-ov'), null);
+  assert.equal(globalThis.document.body.querySelector('.ew-ov'), null);
   assert.equal(refreshed, 1);
   openSceneSheet(ctx, scene, here);
-  globalThis.document.body.querySelector('.save').click();
+  globalThis.document.body.querySelector('[data-act="save"]').click();
   await flush();
   assert.equal(port.recorded.length, 1);
   openSceneSheet({ command: () => {} }, scene, here);
-  globalThis.document.body.querySelector('.cancel').click();
-  assert.equal(globalThis.document.body.querySelector('.sh-ov'), null);
+  globalThis.document.body.querySelector('[data-act="cancel"]').click();
+  assert.equal(globalThis.document.body.querySelector('.ew-ov'), null);
   openSceneSheet({}, scene).close();
 });

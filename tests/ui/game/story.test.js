@@ -7,6 +7,7 @@ import { buildArcsList } from '../../../ui/game/story/arcs-list.js';
 import { buildThreads } from '../../../ui/game/story/threads-list.js';
 import { nearestFirst, buildOffscreen } from '../../../ui/game/story/offscreen.js';
 import { changedRows, buildSteer } from '../../../ui/game/story/steer.js';
+import { activeEditWindow, assertInEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { buildStoryPage } from '../../../ui/game/story/story-page.js';
 import { buildGame } from '../../../ui/fixtures/game.js';
 
@@ -82,30 +83,34 @@ test('the Story page: the Director off says one line; otherwise the switch, the 
   assert.deepEqual(toggled, [false]);
 });
 
-test('+ New arc sends the written plan as a new arc, keeps a refusal on screen, and the running arc can be edited or ended', async () => {
+test('+ New arc opens the plan editor in the edit window, sends the written plan as a new arc, keeps a refusal there, and the running arc can be edited or ended', async () => {
   installFakeDom();
   const sent = [];
   let answer = { ok: false, message: 'The plan has no ARC line.' };
-  const memo = {};
-  const page = buildStoryPage(buildGame({ planShown: true }).story, { memo, command: (n, p) => { sent.push([n, p]); return answer; } });
+  const page = buildStoryPage(buildGame({ planShown: true }).story, { command: (n, p) => { sent.push([n, p]); return answer; } });
+  assert.equal(activeEditWindow(), null);
   page.querySelector('[data-act="arc-new"]').click();
-  const box = page.querySelector('.gplan-text');
-  box.value = 'BEAT: x — y';
-  page.querySelector('[data-act="editor-save"]').click();
+  assertInEditWindow(activeEditWindow().querySelector('.gplan-text'));
+  activeEditWindow().querySelector('.gplan-text').value = 'BEAT: x — y';
+  editWindowButton('save').click();
   await tick();
   assert.deepEqual(sent.at(-1), ['arc.accept', { text: 'BEAT: x — y', fresh: true }]);
-  assert.match(page.querySelector('.geditor').textContent, /no ARC line/);
+  assert.match(activeEditWindow().querySelector('.ew-err').textContent, /no ARC line/);
   answer = { ok: true };
-  page.querySelector('[data-act="editor-save"]').click();
+  editWindowButton('save').click();
   await tick();
-  assert.equal(page.querySelector('.geditor'), null);
+  assert.equal(activeEditWindow(), null);
   page.querySelector('[data-act="arc-edit-one"]').click();
-  page.querySelector('.gplan-text').value = 'BEAT: The gate — it opens';
-  page.querySelector('[data-act="editor-save"]').click();
+  activeEditWindow().querySelector('.gplan-text').value = 'BEAT: The gate — it opens';
+  editWindowButton('save').click();
   await tick();
   assert.deepEqual(sent.at(-1), ['director.arc.update', { arc: 'arc_a', line: 'BEAT: The gate — it opens' }]);
   page.querySelector('[data-act="arc-edit-one"]').click();
-  page.querySelector('[data-act="arc-end"]').click();
+  activeEditWindow().querySelector('[data-act="arc-end"]').click();
   await tick();
   assert.deepEqual(sent.at(-1), ['arc.end', {}]);
+  assert.equal(activeEditWindow(), null);
+  page.querySelector('[data-act="arc-new"]').click();
+  editWindowButton('cancel').click();
+  assert.equal(activeEditWindow(), null);
 });

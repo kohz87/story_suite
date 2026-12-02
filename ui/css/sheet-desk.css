@@ -77,7 +77,6 @@
   /* The head: the title row (or the item's own header) from edge to edge, sticky at the top. */
   .su-root .sh-ov > .sh-panel > .sh-h,
   .su-root .pty-ov > .pty-sheet:not(:has(> .ps-body > .bag-sheet > .dh)) > .ps-h,
-  .su-root .sh-ov .sh-body > :is(.qsheet, .scsheet) > :is(.qeh, .sch):first-child,
   .su-root .pty-ov .ps-body > .bag-sheet > .dh:first-child,
   .su-root .wov > .wsheet > .dh {
     position: sticky;
@@ -90,7 +89,6 @@
   }
 
   /* (a head inside the middle sits in its 12 px rhythm: 12 under it less 8 is the mock's 4) */
-  .su-root .sh-ov .sh-body > :is(.qsheet, .scsheet) > :is(.qeh, .sch):first-child,
   .su-root .pty-ov .ps-body > .bag-sheet > .dh:first-child,
   .su-root .wov > .wsheet > .dh {
     margin-bottom: -8px;
@@ -188,21 +186,6 @@
   .su-root .sh-ov .scsheet > label:nth-of-type(2) {
     grid-row: 2;
     grid-column: 3;
-  }
-
-  .su-root .sh-ov .qsheet.wsheet[data-edit] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .su-root .sh-ov .qsheet.wsheet[data-edit] > * {
-    grid-column: 1 / -1;
-  }
-
-  /* place: Kind · Region (its 2nd and 3rd fields); news: State · Place (the 3rd and 4th, after the long text) */
-  .su-root .sh-ov .qsheet.wsheet[data-edit="place"] > label.ef:nth-of-type(n + 2),
-  .su-root .sh-ov .qsheet.wsheet[data-edit="news"] > label.ef:nth-of-type(n + 3) {
-    grid-column: auto;
   }
 
   /* The action rows: the main button first, at the left; a way out (Not now, Send without the RPG) apart from it. */

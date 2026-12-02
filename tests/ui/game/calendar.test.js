@@ -4,6 +4,7 @@ import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { monthRows } from '../../../ui/game/calendar/month-rows.js';
 import { buildMonthGrid } from '../../../ui/game/calendar/month-grid.js';
 import { comingUpList, dayRecord } from '../../../ui/game/calendar/agenda.js';
+import { activeEditWindow, assertInEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { SET_DATE_COMMAND, buildSetDate } from '../../../ui/game/calendar/set-date.js';
 import { buildCalendarPage } from '../../../ui/game/calendar/calendar-page.js';
 import { calendarModel } from '../../../ui/select/game-calendar.js';
@@ -46,42 +47,43 @@ test('Coming up and a day\'s record say what is empty, and list what is there', 
 const MONTHS = [{ name: 'Goldwane', length: 30 }, { name: 'Reaping', length: 28 }];
 const NOW = { year: 611, month: 2, day: 5, minutes: 9 * 60 + 5 };
 
-test('Set date and time sends the picked day on the story\'s own calendar as the director.clock command', async () => {
+test('Set date and time opens in the edit window and sends the picked day on the story\'s own calendar as the director.clock command', async () => {
   installFakeDom();
   const sent = [];
   const control = buildSetDate({ months: MONTHS, now: NOW, command: (name, payload) => { sent.push([name, payload]); return { ok: true }; } });
-  const open = control.querySelector('.gset-open');
-  const form = control.querySelector('.gsetdate-form');
-  assert.equal(form.hasAttribute('hidden'), true);
-  open.click();
-  assert.equal(form.hasAttribute('hidden'), false);
-  const [day, , time] = form.querySelectorAll('input');
+  assert.equal(activeEditWindow(), null);
+  control.querySelector('.gset-open').click();
+  const [day, , time] = activeEditWindow().querySelectorAll('input');
+  assertInEditWindow(day);
   assert.equal(time.value, '09:05');
   day.value = '12';
   time.value = '18:30';
-  form.querySelector('[data-act="set-date-save"]').click();
+  editWindowButton('save').click();
   await tick();
   assert.equal(SET_DATE_COMMAND, 'director.clock');
   assert.deepEqual(sent, [['director.clock', { year: 611, month: 2, day: 12, minutes: 1110 }]]);
-  assert.equal(form.hasAttribute('hidden'), true);
+  assert.equal(activeEditWindow(), null);
 });
 
-test('Set date refuses a day the month does not have and shows why the engine refused', async () => {
+test('Cancel and Escape send nothing; Set date refuses a day the month does not have and shows why the engine refused', async () => {
   installFakeDom();
   const sent = [];
   const control = buildSetDate({ months: MONTHS, now: NOW, command: (name, payload) => { sent.push(payload); return { ok: false, message: 'No story clock yet.' }; } });
   control.querySelector('.gset-open').click();
-  const [day] = control.querySelectorAll('input');
-  const save = control.querySelector('[data-act="set-date-save"]');
+  editWindowButton('cancel').click();
+  assert.equal(activeEditWindow(), null);
+  control.querySelector('.gset-open').click();
+  const [day] = activeEditWindow().querySelectorAll('input');
   day.value = '29';
-  save.click();
+  editWindowButton('save').click();
   await tick();
   assert.equal(sent.length, 0);
-  assert.equal(control.querySelector('[role="status"]').textContent, 'That month has days 1 to 28.');
+  assert.equal(activeEditWindow().querySelector('.ew-err').textContent, 'That month has days 1 to 28.');
   day.value = '28';
-  save.click();
+  editWindowButton('save').click();
   await tick();
-  assert.equal(control.querySelector('[role="status"]').textContent, 'No story clock yet.');
+  assert.equal(activeEditWindow().querySelector('.ew-err').textContent, 'No story clock yet.');
+  assert.equal(sent.length, 1);
 });
 
 test('the calendar model comes from the journal and the clock, and is null without a calendar', () => {

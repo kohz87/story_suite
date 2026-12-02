@@ -6,6 +6,7 @@ import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { buildSelectors } from '../../../ui/select/build.js';
+import { activeEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { buildCalendarPage } from '../../../ui/game/calendar/calendar-page.js';
 
 const tick = () => new Promise(resolve => { setImmediate(resolve); });
@@ -26,8 +27,8 @@ test('Set date and time moves the story clock, and a rebuild keeps it', async t 
     const answers = [];
     const page = buildCalendarPage(view(), { command: async (name, payload) => { const answer = await port.command(name, payload); answers.push(answer); return answer; } });
     page.querySelector('[data-act="set-date"]').click();
-    page.querySelector('.gsetdate-form input[type="number"]').value = '9';
-    page.querySelector('[data-act="set-date-save"]').click();
+    activeEditWindow().querySelector('input[type="number"]').value = '9';
+    editWindowButton('save').click();
     await tick();
     await tick();
     assert.equal(answers[0]?.ok, true, answers[0]?.message);

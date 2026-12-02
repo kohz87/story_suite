@@ -1,6 +1,8 @@
 // F27: the dossier's Edit, Delete and Mark alive are answered through NPC State's public handle, and the port says it can.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { installFakeDom } from '../../helpers/ui-fake-dom.js';
+import { activeEditWindow, assertInEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { manageCommand, MANAGE_NAMES } from '../../../ui/port/people-manage.js';
 import { pageHandles } from '../../../modules/people/runtime/handles.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
@@ -29,4 +31,25 @@ test('a refusal says why: no person, no NPC State, nothing found, a throw, no ch
   assert.match((await manageCommand('npc.markAlive', { personId: 'a' }, ok)).message, /marked alive/);
   assert.match((await manageCommand('npc.markAlive', { personId: 'a' }, { ...ok, uiStatus: () => ({}) })).message, /marked alive/);
   assert.match((await manageCommand('npc.delete', { personId: 'a' }, { ...ok, deleteNpc: async () => { throw new Error('disk full'); } })).message, /disk full/);
+});
+
+test('npc.edit hands NPC State a mount that opens the editor in the edit window, with the editor\'s own Save', async () => {
+  const doc = installFakeDom();
+  let mount = null;
+  const api = { openEditor: (id, options) => { mount = options?.mount; return true; } };
+  assert.deepEqual(await manageCommand('npc.edit', { personId: 'np_1' }, api), { ok: true });
+  assert.equal(typeof mount, 'function');
+  const saved = [];
+  const content = doc.createElement('div');
+  content.append(doc.createElement('input'));
+  let closed = 0;
+  mount({ title: 'Edit Yunyun', content, onSave: async () => { saved.push('save'); return true; }, onCancel: () => saved.push('cancel'), onClose: () => { closed += 1; } });
+  assertInEditWindow(content);
+  assert.equal(activeEditWindow().querySelector('.ew-title').textContent, 'Edit Yunyun');
+  assert.equal(editWindowButton('save').textContent, 'Save dossier');
+  editWindowButton('save').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(saved, ['save']);
+  assert.equal(activeEditWindow(), null);
+  assert.equal(closed, 1);
 });

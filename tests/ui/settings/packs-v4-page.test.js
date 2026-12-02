@@ -1,4 +1,5 @@
 // Pack format 4: the Packs page (one box per pack with Use in this chat or Stop using, the suggestion card, the pair's lines) and the You and your start rows.
+import { activeEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchRows } from '../../../ui/settings/search.js';
@@ -140,7 +141,8 @@ test('the Start rows write through the store: label, money and the items list; a
     type(row('Rank label').querySelector('input'), 'Standing'); await tick();
     type(row('Starting money').querySelector('input'), '12'); await tick();
     row('Starting items').querySelector('button').click();
-    type(row('Starting items').querySelector('textarea'), 'Rope x2\nLantern'); await tick();
+    type(activeEditWindow().querySelector('textarea'), 'Rope x2\nLantern'); await tick();
+    editWindowButton('cancel').click();
     assert.deepEqual(installed.own.read(), { rankLabel: 'Standing', money: 12, items: [{ name: 'Rope', qty: 2 }, { name: 'Lantern', qty: 1 }] });
     type(row('Starting money').querySelector('input'), '1.5'); await tick();
     assert.equal(installed.own.read().money, 12);

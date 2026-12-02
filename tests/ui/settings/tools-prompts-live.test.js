@@ -2,6 +2,7 @@
 // engine builds carries the reader's text, it reads back after a reload, and the play card's fields are stored.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { activeEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { createHost } from '../../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
@@ -37,14 +38,15 @@ async function live(t) {
     const block = id => overlay.el.querySelector(`.pb-blk[data-block="${id}"]`);
     const button = (el, label) => el.querySelectorAll('button').find(b => b.textContent === label);
     const press = async (el, label) => { button(el, label).click(); await settled(); await settled(); };
+    // (a block's text is edited in the edit window: its fields and buttons are found there)
+    const win = () => activeEditWindow();
+    const pressIn = async act => { editWindowButton(act).click(); await settled(); await settled(); };
     const edit = async (id, text) => {
-      button(block(id), 'Edit')?.click();
-      const area = block(id).querySelector('textarea');
-      area.value = text;
-      area.dispatch('input');
-      await press(block(id), 'Save');
+      if (!win()) button(block(id), 'Edit')?.click();
+      win().querySelector('textarea').value = text;
+      await pressIn('save');
     };
-    return { overlay, block, button, press, edit };
+    return { overlay, block, button, press, edit, win, pressIn };
   };
   return { host, open };
 }
@@ -61,7 +63,7 @@ test('the page lists the prompts grouped by module, each with its size, and the 
   assert.equal(block('scene.choice.format'), null, 'the fixed line sits under its wording');
   assert.match(block('scene.choice.wording').textContent, /Format the code reads \(fixed\)\? choice Climb the wall/);
   button(block(ARC), 'Edit').click();
-  assert.equal(block(ARC).querySelector('textarea').value, DEFAULT_PLANNER_PROMPT);
+  assert.equal(activeEditWindow().querySelector('textarea').value, DEFAULT_PLANNER_PROMPT);
   assert.ok(overlay.el.querySelector('[data-card="play-card"] [data-field="weather"]'));
 });
 
@@ -74,8 +76,9 @@ test('an NPC State prompt saved here changes the prompt People builds, reads bac
   page.overlay.destroy();
   const again = open();
   assert.match(again.block('npc-state.feelings').querySelector('.pb-bh small').textContent, /edited/);
-  assert.equal(again.block('npc-state.feelings').querySelector('textarea').value, 'Trust only moves on kept promises.');
-  await again.press(again.block('npc-state.feelings'), 'Reset to default');
+  again.button(again.block('npc-state.feelings'), 'Edit').click();
+  assert.equal(again.win().querySelector('textarea').value, 'Trust only moves on kept promises.');
+  await again.pressIn('reset');
   assert.equal(peoplePrompts(stored).relationshipCriteria, PEOPLE_PROMPT_BLOCKS[0].text);
 });
 
@@ -83,7 +86,7 @@ test('This chat only keeps the text in the chat; the arc planner is asked with i
   const { host, open } = await live(t);
   const page = open();
   page.button(page.block(ARC), 'Edit').click();
-  const box = page.block(ARC).querySelector('.pb-scope input');
+  const box = page.win().querySelector('.ew-check input');
   box.checked = true;
   box.dispatch('change');
   await page.edit(ARC, 'Plan a heist in three beats for {{user}}.');
@@ -101,16 +104,17 @@ test('the card list: a switch, a new field and its edit are stored and shown', a
   await settled(); await settled();
   assert.equal(card().querySelector('[data-field="outfit"] .pb-ck').getAttribute('aria-checked'), 'true');
   card().querySelector('[data-act="own-field"]').click();
-  const form = card().querySelector('.pb-new');
+  const form = page.win();
   form.querySelector('input').value = 'Hunger';
   form.querySelector('textarea').value = 'How hungry they are.';
-  await page.press(form, 'Add');
-  assert.equal(card().querySelector('.pb-new'), null, 'the form closes');
+  await page.pressIn('save');
+  assert.equal(page.win(), null, 'the window closes');
   assert.match(card().querySelector('[data-field="custom-1"]').textContent, /Hunger \(your field\)/);
   assert.deepEqual(host.settings().cardFields.custom, [{ id: 'custom-1', name: 'Hunger', keep: 'How hungry they are.' }]);
   assert.equal(page.block('card.custom-1'), null, 'no box of its own in the list');
   card().querySelector('[data-field="custom-1"] .pb-link').click();
-  assert.ok(page.block('card.custom-1'), 'its narrator line is a block under the field\'s Edit');
+  assert.ok(page.win().querySelector('[data-block="card.custom-1"]'), 'its narrator line is a block in the field\'s window');
+  page.win().querySelector('[data-block="card.custom-1"]').querySelectorAll('button').find(b => b.textContent === 'Edit').click();
   await page.edit('card.custom-1', 'Meals since noon.');
   assert.equal(host.sdk.promptBlocks().global['card.custom-1'].text, 'Meals since noon.');
   assert.ok(card().querySelector('[data-field="custom-1"] .pb-dot'), 'the field shows the changed dot');
@@ -126,26 +130,30 @@ test('Reset and its words follow what is sent next when an all-chats text and th
   const state = () => page.block(id).querySelector('.pb-bh small').textContent;
   const thisChat = () => {
     page.button(page.block(id), 'Edit')?.click();
-    const box = page.block(id).querySelector('.pb-scope input');
+    const box = page.win().querySelector('.ew-check input');
     box.checked = true;
     box.dispatch('change');
   };
+  const resetWord = () => page.win().querySelector('[data-act="reset"]').textContent;
   await page.edit(id, 'ALL CHATS');
   thisChat();
   await page.edit(id, 'CHAT ONLY');
-  assert.equal(page.button(page.block(id), 'Reset to default'), undefined);
-  await page.press(page.block(id), 'Use all-chats text');
+  page.button(page.block(id), 'Edit').click();
+  assert.equal(resetWord(), 'Use all-chats text', 'no plain Reset while this chat holds its own text over an all-chats one');
+  await page.pressIn('reset');
   assert.equal(sent(), 'ALL CHATS');
   assert.equal(said(), 'This chat now uses your all-chats text.');
   thisChat();
-  await page.press(page.block(id), 'Reset to default');
+  assert.equal(resetWord(), 'Reset to default');
+  await page.pressIn('reset');
   assert.equal(sent(), builtIn);
   assert.equal(said(), 'This chat uses the built-in text; other chats keep your all-chats text.');
   assert.match(state(), /^default · this chat only/);
   page.button(page.block(id), 'Edit').click();
-  await page.press(page.block(id), 'Use all-chats text');
+  await page.pressIn('reset');
   assert.equal(sent(), 'ALL CHATS');
-  await page.press(page.block(id), 'Reset to default');
+  page.button(page.block(id), 'Edit').click();
+  await page.pressIn('reset');
   assert.equal(sent(), builtIn);
   assert.equal(said(), 'The built-in text is back.');
 });
