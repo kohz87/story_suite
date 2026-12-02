@@ -15,7 +15,7 @@ const { rememberCastAdmissions, seedCastAdmission } = await import('../../module
 const WORLD = {
     kind: 'companion', id: 'fenna', name: 'Fenna', role: 'Ferrywoman', species: 'Elf', gender: 'female', age: 300, apparentAge: '35',
     look: 'Tall.', wears: 'A grey coat.', forms: [{ name: 'Storm', look: 'Hair wild, eyes pale.' }], homeBase: 'Bluewatch', status: 'Grieving',
-    goal: 'Top goal', start: { place: 'The docks', goal: 'Start goal', routine: 'evenings' }, level: 7,
+    goal: 'Top goal', start: { place: 'The docks', goal: 'Start goal', routine: 'evenings' },
     abilities: [{ name: 'Weirsight', description: 'Reads water.' }, { name: 'weirsight', description: 'duplicate' }], keepsakes: [{ name: 'Oar', description: 'Her father\'s.' }],
     keyRelationships: [{ id: 'orrin', text: 'her late husband\'s brother' }, { id: 'nobody', text: 'unknown id' }],
     ties: [{ with: 'orrin', tag: 'kin' }, { with: 'orrin', tag: 'owes' }, { with: 'sera', tag: 'friend' }],
@@ -39,12 +39,11 @@ test('the world cast fields seed the record under the new names', () => {
     assert.equal(made({ ...WORLD, goal: undefined }).npc.goal, 'Start goal');
 });
 
-test('Level, Abilities and Keepsakes seed as built-in fields; a figure without Level seeds none', () => {
+test('Abilities and Keepsakes seed as built-in fields; a figure without them seeds none', () => {
     const { npc } = made();
-    assert.equal(npc.level, 7);
     assert.deepEqual(npc.abilities, [{ name: 'Weirsight', description: 'Reads water.' }], 'names are unique without regard to case');
     assert.deepEqual(npc.keepsakes, [{ name: 'Oar', description: 'Her father\'s.' }]);
-    const figure = made({ ...WORLD, level: undefined, abilities: undefined, keepsakes: undefined }).npc;
+    const figure = made({ ...WORLD, abilities: undefined, keepsakes: undefined }).npc;
     assert.equal(Object.hasOwn(figure, 'level') && figure.level !== null, false, 'no guessed number');
     assert.ok(!figure.abilities?.length && !figure.keepsakes?.length);
 });

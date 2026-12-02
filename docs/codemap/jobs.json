@@ -829,7 +829,6 @@
   "tests/packs/ersveil-holding-posts.test.js": "Tests the holding's officer posts: refusals, bonuses, the retainer cap, rejoining and replay.",
   "tests/modules/data-modules/holding-person.test.js": "Tests who a name means for the holding's posts: the post check's wider party match and two unjoined records of one name.",
   "modules/world/daily/event-title.js": "World events, the daily step: the words for an event or template (its title, else its summary, never its id) and the filling of a summary's placeholders, an empty one cut with its preposition or clause.",
-  "modules/people/core/core-injection-parts-parts/join-line.js": "Words the narrator's line on when a pack person would join the party, and leaves it out of the sent text the reader sees.",
   "modules/people/core/core-injection-parts-parts/keepsake-marks.js": "The rarity and condition words a keepsake's description names as whole comma parts (the words the Bag writes), for the narrator's keepsake list, and the strip of that bracket from a written keepsake name.",
   "modules/people/core/core-injection-parts-parts/keepsake-names.js": "The narrator's keepsake list: each keepsake's name with its marks in brackets (\"Yew bow (rare, worn)\"), the bare name when the label does not fit the room.",
   "tests/people/keepsake-names.test.js": "Tests the keepsake marks and the narrator's keepsake labels and list: marks from whole parts only, labels within the room, bare names when a label does not fit.",
@@ -848,7 +847,6 @@
   "tests/ui/select/world-nearby.test.js": "Tests Nearby by map distance (not counting you, unmapped places left out) and the you-are-here place.",
   "tests/ui/select/world-now.test.js": "Tests the Here and now lines: given lines win, and conditions read as words with their meaning.",
   "tests/ui/select/journal-news.test.js": "Tests the Journal news rows: stale items left out and the last heard day shown.",
-  "tests/people/cast-join.test.js": "Tests the hidden join field of a world cast entry: the pack check, the dossier, the narrator's line for non-members only, and the reader's views without it.",
   "modules/arc/plan/read-parts/cite-match.js": "Which known name a cited or quoted text means (an EVENT cause, the judge's refused event): the name whole or as cut, else the longest name the text begins with.",
   "tests/ui/tabs/world/route-box.test.js": "Tests the Route box: From, time and To, the travel chips calling onTravel, place links opening their sheet, and the via line.",
   "tests/ui/tabs/world/map-zoom.test.js": "Tests the map zoom maths: zooming keeps the point under the pointer still, the width limits, and the wheel step.",
@@ -1557,5 +1555,10 @@
   "tests/ui/select/journal-news-split.test.js": "Tests the Journal news split: current first, ended news capped at ten, the older count, stale and empty lists.",
   "tests/ui/select/calendar-news.test.js": "Tests the Calendar news lines: ended news on its day, other years left out, stale and undated news left out, and world lines.",
   "tests/ui/tabs/journal/news-row.test.js": "Tests one Journal News row: title, last heard day, the detail a tap shows, and Edit.",
-  "tests/ui/tabs/journal/news-ended.test.js": "Tests the Past news box: folded by default, its count, and the Calendar link only when older news exists."
+  "tests/ui/tabs/journal/news-ended.test.js": "Tests the Past news box: folded by default, its count, and the Calendar link only when older news exists.",
+  "packs/validate/world-pack-parts/cast-abilities.js": "Checks a world-pack cast entry's abilities: each row is a plain name and description, or also a rank (a rank word or 0 to 6) and a strain cost (free, straining, very straining).",
+  "packs/validate/world-pack-parts/cast-retired.js": "Notes a cast entry's retired level and join fields as not used any more; the pack still loads.",
+  "tests/packs/cast-abilities-check.test.js": "Tests the pack check of a cast entry's abilities: plain rows, rank words and numbers, strain costs, and the refusal of a bad row.",
+  "tests/packs/cast-retired-notes.test.js": "Tests that a cast entry's level and join are noted as not used any more, never refused, and that other fields are left alone.",
+  "tests/people/cast-abilities-rank.test.js": "Tests that a pack ability's rank and strain cost reach the NPC State record when the person is first met, through the pack check and the dossier."
 }

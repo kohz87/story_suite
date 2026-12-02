@@ -142,8 +142,7 @@ test('a scan keeps the scanner\'s Level for an active party member: no party-she
     assert.equal(quiet.state.npcs[0].customFields.Level, '4', 'nothing is written for a member either');
 });
 
-test('the adapter reads people.travelling (an empty list when nobody travels); the hosted views no longer mark Level "from the party sheet"', async () => {
-    assert.deepEqual((await suite({})).adapter.travellingAnswer(), [], 'nobody travels with you: an empty list (the answer with people: cast-dossier.test.js)');
+test('the hosted views no longer mark Level "from the party sheet"', async () => {
     const source = oldSource('runtime-hosted.js');
     assert.equal(/sheetLevels|partyLevelList/.test(source), false, 'no sheet-level mark and no party level list in the hosted part');
 });

@@ -13,6 +13,7 @@ What changed in each release, in short. The full record of every change is in [t
 - The Bag's Equipment lists only you and the people travelling with you, and NPC State is told to keep dossier fields short and rewrite them instead of adding to them.
 - World map: the mouse wheel and a trackpad pinch zoom where the pointer is, two fingers pinch on a phone, drag pans once zoomed in, and a double click or double tap zooms in one step.
 - The dossier's long texts read easier: clauses split by semicolons become short lists, labels like Loyalty are bold, and long prose breaks into short paragraphs. More still opens the whole text.
+- Packs can give a companion's abilities a rank and a strain cost, and gear keepsakes name their rarity. The example packs now carry ranks; the old level and join fields are ignored.
 - The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
 - Packs with old RPG rules still install: the rules are ignored with a note, and the Studio's Rules page no longer offers them.
 - The card's top-right button opens the game screen, and Settings, Diagnostics and Packs open inside it, not in a pop-up. The card, its tabs and the game screen are always dark and crisp, even on a light SillyTavern theme.

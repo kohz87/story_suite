@@ -99,16 +99,6 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             return null;
         }
     }
-    // `people.travelling` ([{ id, name, aliases, present }], everyone travelling with the reader), or null: not hosted, no host query, or no people slice.
-    function travellingAnswer() {
-        if (!session.hosted || typeof session.sdkRef?.query !== 'function') return null;
-        try {
-            const answer = session.sdkRef.query('people.travelling', {});
-            return Array.isArray(answer) ? answer : null;
-        } catch {
-            return null;
-        }
-    }
     // Story Director's people away (`director.away`, read only) as it answers, or null: not hosted, no Story Director, or one without the query.
     function awayAnswer() {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function') return null;
@@ -166,5 +156,5 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             return null;
         }
     }
-    return { timeJump, castAgeDates: ageDates, worldShown, travellingAnswer, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
+    return { timeJump, castAgeDates: ageDates, worldShown, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
 }
