@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { EVIDENCE, makeState, run, write } from './helpers.js';
 import { part } from '../../../modules/skills/index.js';
 import { skillsModule, SKILLS_MODULE_ID } from '../../../modules/skills/module.js';
-import { SKILL_GRAMMAR, SKILL_TEACHING, TRAIN_GRAMMAR, LESSON_GRAMMAR } from '../../../modules/skills/prompt-text.js';
+import { SKILLS_PROMPT_BLOCKS } from '../../../modules/skills/prompt-blocks.js';
+const text = id => SKILLS_PROMPT_BLOCKS.find(block => block.id === id).text;
+const [HIT_GRAMMAR, HEAL_GRAMMAR, REST_GRAMMAR, SKILL_GRAMMAR, TRAIN_GRAMMAR] = ['hit', 'heal', 'rest', 'skill', 'train'].map(name => text(`skills.line.${name}`));
+const SKILL_TEACHING = text('skills.teach.skills');
+const CONDITION_TEACHING = text('skills.teach.wounds');
 import { applySkillsLine } from '../../../modules/skills/line-dispatch.js';
 import { standingOf } from '../../../modules/skills/row.js';
 
@@ -53,8 +57,8 @@ test('the kinds: their heads, grammars for skill and train (lesson is not taught
     assert.deepEqual(Object.keys(kinds).sort(), ['heal', 'hit', 'lesson', 'rest', 'skill', 'train']);
     assert.deepEqual(kinds.skill.heads, ['+ skill']);
     assert.deepEqual(kinds.train.heads, ['~ train']);
-    assert.equal(kinds.lesson.grammar, LESSON_GRAMMAR);
-    assert.equal(LESSON_GRAMMAR, '');
+    assert.equal(kinds.lesson.grammar(), '');
+    assert.equal(kinds.skill.grammar(), SKILL_GRAMMAR);
     assert.ok(SKILL_GRAMMAR.startsWith('+ skill <name>') && SKILL_GRAMMAR.includes('very straining'));
     assert.equal(TRAIN_GRAMMAR, '~ train <skill> | sessions: <n>');
     assert.ok(SKILL_TEACHING.includes('strain cost (free, straining or very straining)'));

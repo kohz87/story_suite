@@ -1,34 +1,17 @@
-/* NPC State one-pass lines builder: the rules part (cached; byte-identical every reply). Sent by runtime-injection in hosted one-pass mode (N7); starts with the approved NSD1 header.
-   The approved NSD4 (goal and status), NSD5 (where, never presence) and NSD9 (what is not written; look, gender, age, birthday) texts;
-   The approved NSD8 (memories come from the lines; ~ memory only for a moment no line covers) text;
-   The approved NSD6 (a new person is a one-line stub) and NSD7 (changed fields only; the identity sentence kept) texts.
-   The owner-approved wording of 30 Nov (abilities known when met, `| knows:`, in NSD6; learning over a time skip in the abilities sentence), recorded in NSD-WORDING.md.
-   The approved NSD13 (death is a line) text. The aka sentence (SOAKPEOPLE F3, the lead's wording, recorded in NSD-WORDING.md) follows it. Its rename sentence (`name:`, owner-approved 30 Nov) closes that paragraph.
-   The Level sentence follows NSD9 while the RPG is on (`levelOn`); the abilities and keepsakes sentence (pack format 4, N3) follows it, always.
-   `moodWord` (default off, A/B-gated) adds the held NSD3 mood text; the memory: sentence (owner-approved 21 Nov) follows it, always. The owner-approved `toward:` sentence (who the reader is to a person, 26 Nov, recorded in NSD-WORDING.md) closes the rules.
-   The travelling sentence (`with you:`, ../../travel/travel-teach.js) closes the rules.
-   The relationships paragraph (NSD2) is not here: see src/npc-meters-prompt-parts/lines-text.js. */
-import { TRAVEL_TEXT } from '../../travel/travel-teach.js';
+/* NPC State one-pass lines builder: the rules part (the same every reply until the reader edits a block). Sent by runtime-injection in hosted one-pass mode (N7); starts with the
+   NPC CHANGES header. The paragraphs are prompt blocks (../../lines-prompt-blocks.js), read here at call time, in the order the rules are sent: goal and status, mood (only with
+   `moodWord`), the memory line, where, what is not written, level (code text, only with `levelOn`), abilities and keepsakes, new people, changed only, memories, death, other names, toward,
+   and the travelling sentence last. The relationships paragraph (NSD2) is not here: see npc-meters-prompt-parts/lines-text.js. */
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { NPC_LINES_PROMPT_BLOCKS, NPC_LINES_FLAGS } from '../../lines-prompt-blocks.js';
 
-const HEADER = 'NPC CHANGES. Write your complete in-character reply first, exactly as you otherwise would; nothing below changes the story, its length or its voice. Then put every change to a named person in your <Changes> block, one line each, as described below. There is no other block; never write JSON, and never mention these lines in the story. Write a line only for something that happened in this reply. A line that is wrong is refused by itself and shown on the changes card; the others still count.';
-const GOAL_STATUS = 'goal and status describe what someone is after and what they are doing now. Write them only when they changed in this reply, or for a person who is away from the scene. Never restate an unchanged one. When one has ended, write it as "clear" (goal: clear). Never write "Unknown".';
-const WHERE = 'Do not write who is present; the scene says. Write where: only for a named person who is somewhere other than the scene, and only when the reply tells you where (~ npc Name | where: the harbour office). Never write where for someone in the scene, and never "Unknown".';
-const NOT_WRITTEN = 'Do not write habits, tics, personality, speech style or how someone decides. They are written later from several scenes. The one exception is a change you can see in this reply: write ~ npc Name | look: what changed (clothes, a wound, a new form) as the full current look in one sentence. If the story states a person\'s gender, age or birthday outright, write it (gender: female) once.';
-const NEW_PEOPLE = 'New people: the first time a named person appears who is not in the list above, write + npc Name | role | look. role is two or three words (the harbour clerk). look is one short phrase of what you wrote about their appearance, at most 100 characters; leave it out for someone from the character card. If their role means trained skills they already have, add | knows: one to three short ability names (+ npc Brakka | old trapper | grey braid, two fingers missing | knows: Tracking, Snares, Skinning). Leave it out for someone with no trained skill. That is all. Do not write their background, speech, mannerisms, secrets or anything else here; the full profile is filled in from the story afterwards. Never write + npc for a person already listed, and never for the player or the character you play. A title alone (the guard) is not a person until the story gives a name.';
-const CHANGED_ONLY = 'Write only what changed in this reply. Never write "keep", an empty value, a summary of the relationship (except toward: when it changes), or a field again with the same value. Match people by the names in the list above; a person already listed with only a title who now has a name is the same person: use the listed name.';
-const MEMORIES = 'Memories: the words of a line you write (why:, a lie, a milestone) are saved as that person\'s memory. Do not write them again. Only for a moment no line covers (a confession, a promise, a shared joke) write ~ memory Name | what happened in one past-tense sentence. At most two a reply. Never repeat or reword a memory already stored.';
-const DEATH = 'Death: when the story shows that a named person died (not "almost", not a rumour, not a wound), write ~ npc Name | died | how: one sentence. This is final: never write that person as alive, present or speaking afterwards. Never write died for someone whose death you are unsure of.';
-const LEVEL = 'level: write it only when the story states a person\'s level outright, as a number (e.g. ~ npc Mira | level: 5); code keeps it and a line never lowers it.';
-const STORY_FACTS = 'abilities and keepsakes: when this reply shows a named person learn something new, or a time skip in this reply covers years in which they learned it, write ~ npc Name | learns: <ability> — <one line> (e.g. ~ npc Mira | learns: Shield wall — drilled with the guard). When this reply shows them gain or lose something they keep, write ~ npc Name | keepsake: + <name> — <one line> or ~ npc Name | keepsake: - <name>. Write one only when it happens in this reply; code ignores one the person already has.';
-const AKA = 'Other names: when the story calls a listed person by another name (a nickname, a title they go by), write ~ npc Name | aka: the other name, once; after that either name finds them. When a person takes or is given a new name to go by (named, renamed, a true name revealed), write ~ npc Old name | name: New name once instead: the new name becomes their name and the old one stays as another name.';
-// (owner-approved 20 Nov, MOOD: moods were set once at creation and never updated; sent on every one-pass reply after GOAL_STATUS)
-const MOOD_WORD = 'mood is one plain word for how someone feels now (~ npc Pella Breck | mood: alarmed). Write it when it changed in this reply, for someone who appears in it. Never restate an unchanged mood and never write numbers.';
-// (owner-approved 21 Nov, DOSSFRESH: a person with no meter line remembered nothing from the replies until a Refresh; sent on every one-pass reply after the mood sentence)
-const MEMORY_FIELD = 'memory is one short line for something this person will remember from this reply that moved no meter (~ npc Dora Vint | memory: Astra brought back Colvin\'s body). Write it only for a real event they took part in or saw.';
-// (owner-approved 26 Nov, FU151: "Who you are to them" never changed in lines mode; {{user}} is the reader's name, put in by the host's macros)
-const TOWARD = 'How they see {{user}}: when this reply changes what a person thinks of {{user}} (a milestone, a betrayal, growing close, a falling-out), write ~ npc Name | toward: who {{user}} is to them now, one sentence in their eyes (e.g. ~ npc Mira | toward: The one person she trusts to watch her back). Not for small shifts.';
+// The level sentence is code, not a block: the RPG feature that turned it on is gone, so a reader's edit of it could never be sent.
+const LEVEL_TEXT = 'level: write it only when the story states a person\'s level outright, as a number (e.g. ~ npc Mira | level: 5); code keeps it and a line never lowers it.';
 
-// `levelOn`: the RPG feature is on (the Level sentence is sent only then). The abilities and keepsakes sentence is always sent.
-export function buildLinesRules({ moodWord = false, levelOn = false } = {}) {
-    return [HEADER, GOAL_STATUS, ...(moodWord ? [MOOD_WORD] : []), MEMORY_FIELD, WHERE, NOT_WRITTEN, ...(levelOn ? [LEVEL] : []), STORY_FACTS, NEW_PEOPLE, CHANGED_ONLY, MEMORIES, DEATH, AKA, TOWARD, TRAVEL_TEXT].join('\n');
+// `moodWord`: the held mood sentence (default off). `levelOn`: the RPG feature is on (the Level sentence is sent only then). The rest is always sent.
+export function buildLinesRules(flags = {}) {
+    return NPC_LINES_PROMPT_BLOCKS
+        .filter(block => !NPC_LINES_FLAGS[block.id] || flags[NPC_LINES_FLAGS[block.id]])
+        .flatMap(block => [blockText(NPC_LINES_PROMPT_BLOCKS, block.id), ...(block.id === 'npc-state.lines.not-written' && flags.levelOn ? [LEVEL_TEXT] : [])])
+        .join('\n');
 }

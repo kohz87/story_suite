@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkKind, part } from '../../../modules/checks/index.js';
-import { CHECK_TEACHING } from '../../../modules/checks/prompt-text.js';
+import { CHECKS_PROMPT_BLOCKS } from '../../../modules/checks/prompt-blocks.js';
 import { NUMBER_DEFAULTS } from '../../../modules/checks/numbers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -15,7 +15,7 @@ test('the part: the checks domain, the two commands, the three queries and the o
     assert.deepEqual(Object.keys(part.queries).sort(), ['checks.policy', 'checks.recent', 'checks.results']);
     assert.deepEqual(Object.keys(part.domains), ['checks']);
     assert.equal(part.kinds.check, checkKind);
-    assert.equal(part.context.static(), CHECK_TEACHING);
+    assert.equal(part.context.static(), CHECKS_PROMPT_BLOCKS.filter(block => block.id.startsWith('checks.teach.')).map(block => block.text).join('\n'));
 });
 
 test('the settings: one section, the social switch, and every check number at its default', () => {

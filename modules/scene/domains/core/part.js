@@ -12,8 +12,7 @@ import { moneyLine, resolveCurrency } from '../../../inventory/money.js';
 import { renderInventoryTab } from './inventory-tab.js';
 import { renderSceneTab } from './scene-tab.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
-import { DESC_TEACH } from '../../../inventory/desc-teach.js';
-import { BAG_TEACH } from '../../../inventory/bag-teach.js';
+import { INVENTORY_PROMPT_BLOCKS } from '../../../inventory/prompt-blocks.js';
 import { CORE_BUDGET, CORE_SETTINGS } from './constants.js';
 import { blockText } from '../../../../core/prompt-blocks/block-text.js';
 import { CORE_PROMPT_BLOCKS } from './prompt-blocks.js';
@@ -74,6 +73,8 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
     const currency = () => resolveCurrency(env.settings());
     const text = id => blockText(CORE_PROMPT_BLOCKS, id);
     const kind = (grammar, apply) => ({ grammar, apply });
+    // A reader's edit may hold line breaks; a grammar with one is dropped from the prompt (grammarOf), so the item teaching is joined on one line.
+    const oneLine = wording => wording.trim().replace(/\s*\n\s*/g, ' ');
     return {
         domains: {
             // `weather`, `you` and `mounts` are scratch: a later reply's `~ weather` (or the part of `~ you` it writes) replays after the first one's reply is deleted;
@@ -88,7 +89,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         // `mounts.pace` counts the one reader as the rider.
         queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: () => 1 }) },
         kinds: {
-            item: kind(() => text('scene.item.line') + text('scene.item.gear') + text('scene.item.supply') + ` ${DESC_TEACH} ${BAG_TEACH}`, (ctx, line) => captureItem(ctx, line, env)),
+            item: kind(() => text('scene.item.line') + text('scene.item.gear') + text('scene.item.supply') + ` ${oneLine(blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.desc'))} ${oneLine(blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.containers'))}`, (ctx, line) => captureItem(ctx, line, env)),
             coin: kind(CORE_KINDS.coin.grammar, (ctx, line) => captureCoin(ctx, line, env)),
             place: kind(CORE_KINDS.place.grammar, (ctx, line) => capturePlace(ctx, line)),
             present: kind(CORE_KINDS.present.grammar, (ctx, line) => capturePresent(ctx, line)),

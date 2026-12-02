@@ -1,7 +1,7 @@
 // The core module definition (§6): shape, queries, the static line and the tail view with its
 // budget split (§5).
-import { DESC_TEACH } from '../../../../modules/inventory/desc-teach.js';
-import { BAG_TEACH } from '../../../../modules/inventory/bag-teach.js';
+import { INVENTORY_PROMPT_BLOCKS } from '../../../../modules/inventory/prompt-blocks.js';
+const [DESC_TEACH, BAG_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blockText } from '../../../../core/prompt-blocks/block-text.js';
