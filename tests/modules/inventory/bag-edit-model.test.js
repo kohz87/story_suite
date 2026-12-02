@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bagEditModel } from '../../../modules/inventory/bag-edit-model.js';
-import { standardInventory, stack } from './bag-edit.helpers.js';
+import { standardInventory, stack, inventoryOf, def } from './bag-edit.helpers.js';
 
 const row = (model, name) => model.items.find(item => item.name === name);
 
@@ -46,4 +46,12 @@ test('the people it may give to and the places already used are carried through;
     assert.equal(model.items.some(item => item.stack === 's-other'), false);
     assert.deepEqual(model.people, [{ id: 'sai', name: 'Sai' }]);
     assert.deepEqual(model.categories.map(cat => cat.id)[0], 'quest');
+});
+
+test('an empty story-given Pouch or Leather backpack (stacking, goods) is listed as a container', () => {
+    const inv = inventoryOf({
+        defs: [def('story/pouch', 'Pouch'), def('story/lbp', 'Leather backpack'), def('story/rope', 'Rope')],
+        stacks: [stack('s-pouch', 'story/pouch', 1), stack('s-lbp', 'story/lbp', 1), stack('s-rope', 'story/rope', 2)],
+    });
+    assert.deepEqual(bagEditModel(inv).containers.map(row => row.name), ['Leather backpack', 'Pouch']);
 });

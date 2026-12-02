@@ -59,3 +59,15 @@ test('a place the reader names is offered to every item as Left at that place', 
     await tick();
     assert.deepEqual(sent[0].moves, [{ stack: 's-rope', to: 'left', place: 'the cabin' }]);
 });
+
+test('clearing a name field keeps the original name, not the last letter typed', async () => {
+    const doc = installFakeDom().document ?? globalThis.document;
+    const sent = [];
+    openBagEdit(model(), { doc, host: doc.body, onSave: payload => { sent.push(payload); return { ok: true }; } });
+    const frame = () => doc.body.querySelector('[data-bag-edit-window]');
+    for (const value of ['Pac', 'Pa', 'P', '']) type(frame().querySelector('[data-field="category-name"]'), value);
+    for (const value of ['Big', 'B', '']) type(frame().querySelector('[data-field="container-name"]'), value);
+    frame().querySelector('.be-save').click();
+    await tick();
+    assert.equal(sent.length, 0, 'nothing changed, so nothing is sent');
+});
