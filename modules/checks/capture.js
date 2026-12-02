@@ -17,7 +17,7 @@ const keyOf = text => String(text ?? '').normalize('NFKC').replace(/\s+/gu, ' ')
 function rollerOf(ctx, name) {
     const actor = Object.values(policyOf(ctx.read('checks')).actors).find(item => keyOf(item.name) === keyOf(name));
     if (actor) return { actor: actor.id };
-    const own = ask(ctx, 'skills.reader', {}).value?.name;
+    const own = ask(ctx, 'skills.reader', {}).value?.name || String(ask(ctx, 'persona.name', {}).value ?? '').trim();
     if (keyOf(name) === 'you' || (own && keyOf(name) === keyOf(own))) return {};
     const identity = ask(ctx, 'npc.identity', { name }).value;
     if (!identity?.id) ctx.fail('NOT_FOUND', `No actor or person called ${name.slice(0, 40)}.`);

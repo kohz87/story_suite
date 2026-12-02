@@ -15,7 +15,8 @@ const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').
 export function routeOf(ctx, who) {
     const name = String(who ?? '').trim();
     if (!name) ctx.fail('INVALID', 'The line names who it is for.');
-    const own = ask(ctx, 'skills.reader', {}).value?.name ?? '';
+    // (the name stored by Edit, else the persona's live name: a new chat has none stored yet)
+    const own = ask(ctx, 'skills.reader', {}).value?.name || String(ask(ctx, 'persona.name', {}).value ?? '').trim();
     if (same(name, 'you') || (own && same(name, own))) return { reader: true };
     const identity = ask(ctx, 'npc.identity', { name }).value;
     if (!isRecord(identity) || typeof identity.nativeKey !== 'string') ctx.fail('NOT_FOUND', `No one called ${name.slice(0, 40)}.`);
