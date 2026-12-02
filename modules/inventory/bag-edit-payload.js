@@ -1,7 +1,7 @@
 // The shape of a Bag Edit's payload (H10), checked before anything changes. The window sends one Save as:
 //   categories: { add: [{ ref, name }], rename: [{ id, name }], order: [id], set: [{ stack, group }] }
 //   containers: { add: [{ ref, name }], rename: [{ stack, name }], remove: [stack] }
-//   moves: [{ stack, to, container?, slot?, person?, place?, from? }]
+//   moves: [{ stack, to, container?, slot?, person?, place? }]
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.
 
 export const BAG_EDIT_LIMIT = 200;
@@ -28,7 +28,6 @@ function moveArg(ctx, row) {
     if (move.slot !== undefined) out.slot = text(ctx, move.slot, 'A slot');
     if (move.to === 'give') out.person = text(ctx, move.person, 'Who gets it');
     if (move.to === 'left') out.place = text(ctx, move.place, 'The place');
-    if (move.from !== undefined) out.from = text(ctx, move.from, 'Where it is picked up from');
     return out;
 }
 

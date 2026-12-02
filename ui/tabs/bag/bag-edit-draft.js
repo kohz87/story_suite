@@ -11,6 +11,7 @@ export function newDraft(model) {
     items: Object.fromEntries(model.items.map(item => [item.stack, { group: item.group ?? '', key: keyOf(whereOf(item)) }])),
     containers: model.containers.map(row => ({ stack: row.stack, name: row.name, removed: false })),
     made: [],
+    places: [],
   };
 }
 

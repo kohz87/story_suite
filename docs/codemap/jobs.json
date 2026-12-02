@@ -1516,6 +1516,7 @@
   "modules/inventory/commands/bag-edit.js": "The inventory.bagEdit command: one Save as one reader edit (categories, containers made, moves, containers removed), refused whole on any bad part.",
   "ui/css/bag-edit.css": "Styles for the Bag Edit window: the game screen's centred frame on the desktop and full screen on the phone, dark, roomy fields, Save and Cancel pinned at the bottom.",
   "ui/tabs/bag/bag-edit-where.js": "Where an item goes in the Bag Edit window: the destinations it is offered, the one it is in now, and the key each choice is kept under.",
+  "ui/tabs/bag/bag-edit-draft-places.js": "Bag Edit draft: names a place to leave things at.",
   "ui/tabs/bag/bag-edit-draft.js": "The Bag Edit window's draft and planner: starts a draft from the model and turns the changes into one inventory.bagEdit payload, or null.",
   "ui/tabs/bag/bag-edit-draft-cats.js": "The Bag Edit draft's category changes: make, rename, move up or down, and an item's category.",
   "ui/tabs/bag/bag-edit-draft-boxes.js": "The Bag Edit draft's container and destination changes: make, rename or remove a container, and move an item to another destination.",
@@ -1529,11 +1530,13 @@
   "tests/modules/inventory/bag-categories.test.js": "Tests the Bag's categories: the default groups, the reader's order and names, and an item's category.",
   "tests/modules/inventory/bag-categories-edit.test.js": "Tests the reader's category edits: rename, make, order, an item's category, and each refusal.",
   "tests/modules/inventory/bag-containers-edit.test.js": "Tests renaming and removing a Bag container: a shared item gets a copy, and what is inside goes loose.",
+  "tests/modules/inventory/bag-edit-review.test.js": "Tests the Bag Edit review fixes: Worn by the Wear path, a made container that never stacks, and an empty container listed.",
   "tests/modules/inventory/bag-edit-command.test.js": "Tests the inventory.bagEdit command on a stand-in harness: one Save of containers, categories and moves, and the atomic refusal.",
   "tests/modules/inventory/bag-edit-model.test.js": "Tests the Bag Edit model: the item rows, the containers listed, what an item may go inside, and the people and places offered.",
   "tests/modules/inventory/bag-edit-payload.test.js": "Tests the Bag Edit payload's shape: destinations, refused shapes and the order of the lists.",
   "tests/modules/inventory/bag-edit-witness.test.js": "Tests the Bag Edit replay witness and guard: a change to a named item or its container is seen, an unrelated one is not.",
   "tests/modules/inventory/bag-edit-flow.test.js": "Tests a Bag Edit Save through the pipeline: made and filled, swipe, Re-read, middle delete and rewind, each equal to a rebuild and a reload.",
   "tests/ui/tabs/bag/bag-edit-draft.test.js": "Tests the Bag Edit draft and planner: each window change becomes the one payload, and no change plans nothing.",
+  "tests/ui/tabs/bag/bag-edit-window-edits.test.js": "Tests that the Bag Edit window keeps every edit, opens in the suite root, and offers a named place.",
   "tests/ui/tabs/bag/bag-edit-window.test.js": "Tests the Bag Edit window: its sections, Save and its refusal, Cancel and Escape."
 }

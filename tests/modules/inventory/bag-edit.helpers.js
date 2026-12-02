@@ -30,7 +30,7 @@ export function standardInventory(extra = {}) {
             def('story/quiver', 'Quiver', { stack: false }),
             def('story/arrows', 'Arrows'),
             def('story/rope', 'Rope'),
-            def('story/bow', 'Yew bow', { kind: 'equipment', slot: 'hand', stack: false }),
+            def('story/bow', 'Yew bow', { kind: 'equipment', slot: 'weapon', stack: false }),
             def('story/lantern', 'Lantern', { stack: false }),
         ],
         stacks: [

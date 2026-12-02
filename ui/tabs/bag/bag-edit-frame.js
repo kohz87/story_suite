@@ -11,9 +11,9 @@ export function bagEditFrame({ title, body, onSave, onCancel }) {
   const scroll = h('div', { class: 'be-scroll' }, body);
   const message = h('p', { class: 'fine err', role: 'alert', hidden: true });
   const el = h('div', { class: 'gframe be-win', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, dataset: { bagEditWindow: '' } },
-    h('header', { class: 'be-head' },
-      h('h2', { class: 'be-title' }, title),
-      h('button', { type: 'button', class: 'be-x', 'aria-label': 'Close', onClick: () => onCancel?.() }, '×')),
+    h('header', { class: 'gtop be-head' },
+      h('span', { class: 'gnames' }, h('b', { class: 'gtitle' }, title)),
+      h('button', { type: 'button', class: 'gx be-x', 'aria-label': 'Close', onClick: () => onCancel?.() }, '✕')),
     scroll,
     h('footer', { class: 'be-foot' },
       message,

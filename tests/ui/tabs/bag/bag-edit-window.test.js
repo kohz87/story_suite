@@ -20,7 +20,9 @@ test('the body draws three sections: containers, categories and items, each with
     assert.deepEqual(sections, ['containers', 'categories', 'items']);
     assert.equal(body.querySelectorAll('[data-category]').length, m.categories.length);
     assert.equal(body.querySelectorAll('.be-item').length, m.items.length);
-    assert.ok(body.querySelector('[data-none="containers"]'), 'no container yet says so');
+    assert.equal(body.querySelectorAll('[data-container]').length, 2, 'the empty Pack and Quiver are listed');
+    const none = bagEditModel({ defs: {}, stacks: {}, aliases: {} });
+    assert.ok(bagEditBody(none, newDraft(none), () => {}).querySelector('[data-none="containers"]'), 'no container yet says so');
 });
 
 test('the window opens in the page, with a title, Save and Cancel, and a scrolling body', () => {
@@ -30,7 +32,7 @@ test('the window opens in the page, with a title, Save and Cancel, and a scrolli
     const frame = host.querySelector('[data-bag-edit-window]');
     assert.ok(frame, 'the frame is on the page');
     assert.equal(frame.getAttribute('role'), 'dialog');
-    assert.equal(frame.querySelector('.be-title').textContent, 'Edit the Bag');
+    assert.equal(frame.querySelector('.gtitle').textContent, 'Edit the Bag');
     assert.ok(frame.querySelector('.be-save') && frame.querySelector('.be-cancel'));
     assert.ok(frame.querySelector('.be-scroll'));
     handle.close();

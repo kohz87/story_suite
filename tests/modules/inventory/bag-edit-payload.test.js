@@ -18,13 +18,13 @@ test('each destination keeps the fields it needs and drops the rest', () => {
         { stack: 'a', to: 'carried', container: '' },
         { stack: 'b', to: 'worn', slot: 'hand', junk: 1 },
         { stack: 'c', to: 'give', person: 'sai' },
-        { stack: 'd', to: 'left', place: 'Stray Oar', from: 'x' },
+        { stack: 'd', to: 'left', place: 'Stray Oar' },
     ] });
     assert.deepEqual(edit.moves, [
         { stack: 'a', to: 'carried', container: '' },
         { stack: 'b', to: 'worn', slot: 'hand' },
         { stack: 'c', to: 'give', person: 'sai' },
-        { stack: 'd', to: 'left', place: 'Stray Oar', from: 'x' },
+        { stack: 'd', to: 'left', place: 'Stray Oar' },
     ]);
 });
 

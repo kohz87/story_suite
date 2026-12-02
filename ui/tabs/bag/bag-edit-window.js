@@ -6,7 +6,7 @@ import { bagEditBody } from './bag-edit-body.js';
 import { bagEditFrame } from './bag-edit-frame.js';
 
 /**
- * Opens the window over `host` (default: the suite's root, else the body). `onSave(payload)` returns the engine's result, or a promise of it:
+ * Opens the window over `host` (default: the suite window's root, else any suite root, else the body). `onSave(payload)` returns the engine's result, or a promise of it:
  * `{ ok: false, message }` keeps the window open with the message. Returns `{ close, draft() }`.
  */
 export function openBagEdit(model, { doc = globalThis.document, host = null, onSave = null, onClose = null } = {}) {
@@ -15,8 +15,11 @@ export function openBagEdit(model, { doc = globalThis.document, host = null, onS
   let open = true;
   const frame = bagEditFrame({ title: 'Edit the Bag', body: bagEditBody(model, draft, change), onSave: save, onCancel: () => close() });
 
+  // `next` is a new draft or a function of the current one (so a handler never builds on a draft that has since changed)
   function change(next, redraw = true) {
-    draft = next;
+    const made = typeof next === 'function' ? next(draft) : next;
+    if (made === draft) return;
+    draft = made;
     if (redraw) frame.setBody(bagEditBody(model, draft, change));
   }
 
@@ -41,7 +44,7 @@ export function openBagEdit(model, { doc = globalThis.document, host = null, onS
   }
 
   frame.el.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-  (host ?? doc.querySelector?.('.su-root') ?? doc.body).appendChild(frame.el);
+  (host ?? doc.querySelector?.('.su-layer .su-root') ?? doc.querySelector?.('.su-root') ?? doc.body).appendChild(frame.el);
   frame.el.querySelector?.('.be-save')?.focus?.();
   return { close, draft: () => draft };
 }

@@ -87,7 +87,7 @@ test('a container nested two levels deep is the most the Save may make', () => {
 test('wearing an equipment item through the Save equips it in its slot; taking it off puts it loose', () => {
     const bag = bagHarness(standardInventory());
     assert.equal(bag.run({ moves: [{ stack: 's-bow', to: 'worn' }] }).ok, true);
-    assert.equal(bag.inv().stacks['s-bow'].equipped, 'hand');
+    assert.equal(bag.inv().stacks['s-bow'].equipped, 'weapon');
     assert.equal(bag.run({ moves: [{ stack: 's-bow', to: 'carried', container: '' }] }).ok, true);
     assert.equal(bag.inv().stacks['s-bow'].equipped, null);
 });

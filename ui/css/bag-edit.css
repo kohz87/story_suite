@@ -1,9 +1,7 @@
 /* The Bag Edit window (H10): the game screen's frame (`.gframe` fills the suite window: the centred box on the desktop, the whole screen on a phone; game.css), dark, roomy
    fields, Save and Cancel pinned at the bottom, no scrollbar in the body. Colours are the game screen's (.gframe variables in game-screen.css). */
 .su-root .be-win.gframe{z-index:60;display:flex;flex-direction:column;background:var(--gs-bg);color:var(--su-text);font:400 14px/1.45 var(--su-font)}
-.su-root .be-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--gs-line);background:var(--gs-nav)}
-.su-root .be-title{margin:0;font:900 18px var(--su-font);color:var(--gs-title)}
-.su-root .be-x{background:none;border:0;color:var(--su-muted);font:400 26px/1 var(--su-font);min-width:44px;min-height:44px;cursor:pointer}
+.su-root .be-head{flex:none;background:var(--gs-nav)}
 .su-root .be-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;padding:18px 20px}
 .su-root .be-scroll::-webkit-scrollbar{display:none}
 .su-root .be-body{display:flex;flex-direction:column;gap:20px}
@@ -18,6 +16,7 @@
 .su-root .be-item .be-iname{flex:1 1 220px;display:flex;align-items:baseline;gap:8px;min-width:0}
 .su-root .be-name{font:800 14.5px var(--su-font);overflow-wrap:anywhere}
 .su-root .be-qty{color:var(--su-muted);font:700 13px var(--su-font)}
+.su-root .be-f .be-sel{flex:0 0 auto}
 .su-root .be-f{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;min-width:0;font:700 12.5px var(--su-font);color:var(--su-muted)}
 .su-root .be-tag{font:800 11.5px var(--su-font);color:var(--gs-title);border:1px solid var(--gs-ctl);border-radius:999px;padding:2px 8px}
 .su-root .be-new{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
@@ -28,5 +27,5 @@
 .su-root .be-brow .btn2{min-height:44px;min-width:110px}
 @media (max-width:700px){
   .su-root .be-scroll{padding:14px 14px}
-  .su-root .be-f,.su-root .be-txt,.su-root .be-sel{flex-basis:100%}
+  .su-root .be-f,.su-root .be-txt{flex-basis:100%}
 }

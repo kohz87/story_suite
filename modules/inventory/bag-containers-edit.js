@@ -5,7 +5,7 @@
 import { cleanName, resolveDef, slugify, aliasKey } from '../scene/names.js';
 import { clone } from '../scene/domains/common.js';
 import { MAX_NAME } from './state.js';
-import { defineByName, grantInto, freeId, storeDef, take, refuseBound, stackIn } from './stacks.js';
+import { defineByName, addStack, freeId, storeDef, take, refuseBound, stackIn } from './stacks.js';
 
 // A container's name: 1 to MAX_NAME characters.
 function nameArg(ctx, written) {
@@ -14,11 +14,14 @@ function nameArg(ctx, written) {
     return name;
 }
 
-/** Makes a new carried item of `written` for a container (one, yours). Returns its stack ID. */
+/** Makes a new carried item of `written` for a container (one, yours, its own item that never stacks). A name another item has is refused. Returns its stack ID. */
 export function addContainer(ctx, inv, env, written) {
     const name = nameArg(ctx, written);
-    const { def } = defineByName(ctx, inv, name, env, { note: '', owner: 'party' });
-    return grantInto(ctx, inv, def, 1, 'party', '')[0];
+    const found = resolveDef(inv, name);
+    if (found.status === 'found') ctx.fail('REFUSED', `You already have an item called ${name}.`);
+    const { def, created } = defineByName(ctx, inv, name, env, { note: '', owner: 'party' }, true, { stack: false, box: true });
+    if (!created) ctx.fail('REFUSED', `You already have an item called ${name}.`);
+    return addStack(ctx, inv, def.id, 1, 'party', '', false, false);
 }
 
 /** Renames the container `stackId` (its item's name). A name another item has is refused. Returns the stack ID. */

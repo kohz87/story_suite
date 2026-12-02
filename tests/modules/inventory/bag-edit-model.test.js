@@ -23,7 +23,7 @@ test('containers are the carried items that hold something; an item may go insid
     const inv = standardInventory();
     inv.stacks['s-arrows'].in = 's-quiver';
     const model = bagEditModel(inv);
-    assert.deepEqual(model.containers.map(box => box.name), ['Quiver']);
+    assert.deepEqual(model.containers.map(box => box.name), ['Pack', 'Quiver'], 'an empty Pack is a container by its name; the Quiver holds arrows');
     const rope = row(model, 'Rope');
     assert.ok(rope.boxes.some(box => box.name === 'Pack'));
     assert.ok(rope.boxes.some(box => box.name === 'Quiver'));
