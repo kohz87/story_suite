@@ -1511,5 +1511,6 @@
   "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped).",
   "tests/ui/kit/edit-window.test.js": "Tests the edit window: Save, Cancel, ✕ and Escape, a promise or a false Save keeping it open, the back-stack, focus going back to the opener, the Tab trap and the content it is given.",
   "tests/ui/kit/edit-field.test.js": "Tests the edit window's labelled fields: the caption wrapping the control, the input, choice and area types and their change callbacks.",
-  "tests/ui/css/edit-window-css.test.js": "Tests the edit window's stylesheet: every class it draws has a rule, no class starts with ad, ads, banner, sponsor or promo, and the body scrolls with no scrollbar."
+  "tests/ui/css/edit-window-css.test.js": "Tests the edit window's stylesheet: every class it draws has a rule, no class starts with ad, ads, banner, sponsor or promo, and the body scrolls with no scrollbar.",
+  "tests/ui/helpers/edit-window.js": "Finds the open edit window, its newest button and whether a control is drawn inside one, for the tests of every editor that opens in a window."
 }

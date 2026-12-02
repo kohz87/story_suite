@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../helpers/dom.js';
 import { createBackStack } from '../../../ui/runtime/back-stack.js';
 import { openEditWindow } from '../../../ui/kit/edit-window.js';
+import { activeEditWindow, editWindowButton, assertInEditWindow, editWindows } from '../helpers/edit-window.js';
 
 const doc = () => globalThis.document;
 const win = () => doc().body.querySelector('.ew-ov');
@@ -255,4 +256,20 @@ test('a save button and error line are the ones setError and setSaveEnabled chan
   w.setError('Too long');
   assert.equal(win().querySelector('.ew-err').textContent, 'Too long');
   w.close();
+});
+
+test('the test helper finds the newest window, its buttons, and tells whether a control is inside one', () => {
+  installFakeDom();
+  assert.equal(activeEditWindow(), null);
+  const outside = doc().createElement('button');
+  doc().body.appendChild(outside);
+  assert.throws(() => assertInEditWindow(outside), /inside an edit window/u);
+  const first = openEditWindow({}, { title: 'One' });
+  const second = openEditWindow({}, { title: 'Two', onSave: () => true });
+  assert.equal(editWindows().length, 2);
+  assert.equal(activeEditWindow(), second.el);
+  assert.equal(editWindowButton('save'), second.el.querySelector('[data-act="save"]'));
+  assert.equal(assertInEditWindow(second.body), true);
+  second.close();
+  first.close();
 });
