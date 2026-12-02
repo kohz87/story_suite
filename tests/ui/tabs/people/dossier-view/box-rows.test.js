@@ -15,10 +15,10 @@ test('no box with text gives no grid', () => {
 test('a wide box takes its own row; two short boxes share one row', () => {
   installFakeDom();
   const grid = boxRows([
-    { label: 'Personality', text: 'eager' },
+    { label: 'Personality', text: 'eager\nand fierce' },
     { label: 'Mood', text: 'warm' },
     { label: 'Where', text: 'the desk' },
-    { label: 'Voice', text: 'quick' },
+    { label: 'Voice', text: 'quick\nand soft' },
   ]);
   assert.equal(grid.className, 'dboxes');
   assert.deepEqual(shape(grid), [
@@ -30,20 +30,19 @@ test('a wide box takes its own row; two short boxes share one row', () => {
 
 test('a short box with no partner takes the whole row, so nothing is left beside it empty', () => {
   installFakeDom();
-  const grid = boxRows([{ label: 'Wants', text: 'a fight' }, { label: 'Background', text: 'long ago' }]);
+  const grid = boxRows([{ label: 'Wants', text: 'a fight' }, { label: 'Background', text: 'long ago\nand far' }]);
   assert.deepEqual(shape(grid), [['drow one', ['Wants']], ['drow one', ['Background']]]);
 });
 
 test('a short box before a wide one is not held back to pair with a later short box', () => {
   installFakeDom();
-  const grid = boxRows([{ label: 'Wants', text: 'a' }, { label: 'Habits', text: 'b' }, { label: 'Likes', text: 'c' }, { label: 'Knows', text: 'd' }]);
+  const grid = boxRows([{ label: 'Wants', text: 'a' }, { label: 'Habits', text: 'b\nb' }, { label: 'Likes', text: 'c' }, { label: 'Knows', text: 'd' }]);
   assert.deepEqual(shape(grid), [['drow one', ['Wants']], ['drow one', ['Habits']], ['drow two', ['Likes', 'Knows']]]);
 });
 
-test('each box says whether it is wide or short, and an empty box is not drawn', () => {
+test('an empty box is not drawn', () => {
   installFakeDom();
   const grid = boxRows([{ label: 'Wants', text: 'a' }, { label: 'Dislikes', text: null }, { label: 'Keepsake', text: 'ring' }]);
-  const boxes = grid.childNodes.flatMap(row => row.childNodes);
-  assert.deepEqual(boxes.map(box => box.className), ['db1 short', 'db1 short']);
+  assert.deepEqual(shape(grid), [['drow two', ['Wants', 'Keepsake']]]);
   assert.equal(grid.textContent.includes('Dislikes'), false);
 });

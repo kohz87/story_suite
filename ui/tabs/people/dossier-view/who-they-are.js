@@ -1,4 +1,4 @@
-// Builds the Who they are section from the profile: Personality, Wants (the profile's goal), Voice and Background, then Habits, Likes, Dislikes and Knows when stored, each in its own box.
+// Builds the Who they are section from the profile: Personality, Voice, Background and Habits, then Wants (the profile's goal), Likes, Dislikes and Knows when stored, each in its own box (the short ones last, so they pair).
 import { h } from '../../../kit/dom.js';
 import { sectionHead, sectionTitles, factBox, factGrid } from './blocks.js';
 
@@ -11,10 +11,10 @@ export function whoSection(d) {
   const likes = tastesOf(p.tastes, 'Likes') ?? listed(p.likes);
   const grid = factGrid([
     factBox('Personality', p.personality ?? null),
-    factBox('Wants', p.goal ?? null),
     factBox('Voice', p.speech ?? null),
     factBox('Background', p.background ?? null),
     factBox('Habits', listed(p.habits)),
+    factBox('Wants', p.goal ?? null),
     factBox('Likes', likes),
     factBox('Dislikes', tastesOf(p.tastes, 'Dislikes')),
     factBox('Knows', listed(p.knows)),

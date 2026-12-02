@@ -6,8 +6,8 @@ import { textBlock } from './box-clamp.js';
 const empty = text => text === null || text === undefined || text === '' || (Array.isArray(text) && !text.length);
 
 /** One labelled box: the label over its text (a paragraph, or a clamped text). */
-function labelled({ label, text }, wide) {
-  return h('div', { class: ['db1', wide ? 'wide' : 'short'] }, h('div', { class: 'bl' }, label), textBlock(text));
+function labelled({ label, text }) {
+  return h('div', { class: 'db1' }, h('div', { class: 'bl' }, label), textBlock(text));
 }
 
 /**
@@ -17,7 +17,7 @@ function labelled({ label, text }, wide) {
 export function boxRows(specs) {
   const items = (Array.isArray(specs) ? specs : [])
     .filter(spec => spec && !empty(spec.text))
-    .map(spec => ({ spec, wide: isWideBox(spec.label, spec.text) }));
+    .map(spec => ({ spec, wide: isWideBox(spec.text) }));
   if (!items.length) return null;
   const rows = [];
   let pair = [];
@@ -36,5 +36,5 @@ export function boxRows(specs) {
   }
   flush();
   return h('div', { class: 'dboxes' }, rows.map(row => h('div', { class: ['drow', row.length === 1 ? 'one' : 'two'] },
-    row.map(({ spec, wide }) => labelled(spec, wide)))));
+    row.map(({ spec }) => labelled(spec)))));
 }

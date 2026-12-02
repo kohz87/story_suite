@@ -10,4 +10,5 @@
 .dsheet .dtext{min-width:0}
 .dsheet .dtext .clamped{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .dsheet .dtext.open .clamped{display:block;-webkit-line-clamp:unset}
-.dsheet .dmore{display:block;min-height:32px;margin-top:4px;padding:0;border:0;background:none;font:800 12.5px var(--su-font);color:var(--ds-head);cursor:pointer}
+.dsheet .dmore{display:block;min-width:44px;min-height:44px;margin-top:0;padding:0;border:0;background:none;font:800 12.5px var(--su-font);color:var(--ds-head);cursor:pointer}
+.dsheet .dmore[hidden]{display:none}
