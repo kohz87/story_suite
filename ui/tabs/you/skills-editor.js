@@ -17,7 +17,8 @@ export function skillsEditor(skills = [], ctx = {}) {
   const addBlank = () => list.appendChild(skillDraftRow(null, { onRemove: () => { if (!rows().length) addBlank(); } }));
   if (!saved.length) addBlank();
   // (the persona's name goes in with a save, so a line naming the reader finds them: skills.apply stores it)
-  const named = () => (ctx.persona && ctx.persona !== ctx.reader ? { reader: ctx.persona } : {});
+  const persona = String(ctx.persona ?? '').trim().slice(0, 40);
+  const named = () => (persona && persona !== ctx.reader ? { reader: persona } : {});
   const blocked = () => { const c = savedChanges(rows(), saved); return c.skills.length || c.remove.length ? 'Save or cancel the changes above first, then import.' : ''; };
   const save = async () => {
     const change = savedChanges(rows(), saved);

@@ -56,3 +56,9 @@ test('reader stores the persona name, so a line naming the reader finds them; re
     assert.equal(run(makeState(), 'skills.apply', { write: write(), reader: 5 }).code, 'INVALID');
     assert.deepEqual(replay(makeState(), [made]).domains, made.state.domains);
 });
+
+test('a persona name over 40 characters is cut, not refused, so the skills in the same write still go in', () => {
+    const made = run(makeState(), 'skills.apply', { write: write(), reader: 'A'.repeat(90), skills: [{ name: 'Swimming', fresh: true }] });
+    assert.equal(made.ok, true, made.message);
+    assert.equal(made.state.domains.skills.name.length, 40);
+});

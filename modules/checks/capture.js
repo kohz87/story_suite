@@ -1,7 +1,7 @@
 // The `? check` change line: the one line kind a story writes to ask for a check. Its shape is fixed (prompt-blocks.js): the skill or stat, what
 // is tried, the difficulty (dc), and optionally who (an actor) and vs (a person NPC State knows). The line is one `checks.roll` in the same
 // transaction; the model's own result is never read, a line that cannot be rolled fails whole, and the same line on the same reply cannot roll twice.
-// `who` is the reader ("you", or the name given at character creation), a standalone actor, or a person NPC State knows.
+// `who` is the reader ("you", or the persona's name stored by Edit), a standalone actor, or a person NPC State knows.
 // The check kind is always taught (with or without skills, RPG or not). Public face: the kind and its apply.
 
 import { blockText } from '../../core/prompt-blocks/block-text.js';

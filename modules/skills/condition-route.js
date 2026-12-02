@@ -1,4 +1,4 @@
-// Who a wounds or strain line is for: the reader ("you", or the name given at character creation) or a person NPC State knows (by name). Also the
+// Who a wounds or strain line is for: the reader ("you", or the persona's name stored by Edit) or a person NPC State knows (by name). Also the
 // steps a line names and the key that makes its change once (the same line again in the same reply is the same change). Pure apart from the asks.
 
 import { hashJson } from '../../core/replay.js';

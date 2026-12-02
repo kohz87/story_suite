@@ -4,6 +4,7 @@ import { bagTable } from '../tabs/bag/bag-table.js';
 import { itemSheet } from '../tabs/bag/item-sheet.js';
 import { youTab } from '../tabs/you/you-tab.js';
 import { openEditWindow } from '../tabs/you/edit-window.js';
+import { writeId } from '../tabs/you/write-id.js';
 import { skillsEditor } from '../tabs/you/skills-editor.js';
 import { sceneTab } from '../tabs/scene/host.js';
 import { hereTab } from '../tabs/here/here-tab.js';
@@ -69,7 +70,9 @@ export function createTabViews(ctx) {
       // (the Skills Edit is a window of the game screen's size and place, not a sheet: ui/tabs/you/edit-window.js)
       // (in the chat card `ctx.openWindow` opens the suite's window first, so the Edit window has the game screen's box over the dimmed page)
       const openWindow = ctx.openWindow ?? (({ title, fill }) => fill(openEditWindow({ ...ctx, doc, backStack }, { title })));
-      own.onEdit = vm.skillsOn === false ? null : () => openWindow({ title: 'Edit skills', fill: win => win.body.appendChild(skillsEditor(vm.skills, { command, doc, persona: vm.persona ?? '', reader: vm.name ?? '', cancel: win.close, done: () => { win.close(); own.refresh(); } })) });
+      // (opening Edit stores the persona's name at once, so a line naming the reader finds them even when nothing is saved)
+      const storeName = () => { const reader = String(vm.persona ?? '').trim().slice(0, 40); if (reader && reader !== vm.name) command('skills.apply', { write: writeId(), reader }); };
+      own.onEdit = vm.skillsOn === false ? null : () => storeName() ?? openWindow({ title: 'Edit skills', fill: win => win.body.appendChild(skillsEditor(vm.skills, { command, doc, persona: vm.persona ?? '', reader: vm.name ?? '', cancel: win.close, done: () => { win.close(); own.refresh(); } })) });
     }
     return build(vm, own);
   };
