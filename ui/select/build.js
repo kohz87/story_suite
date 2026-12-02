@@ -1,6 +1,7 @@
 // Builds the per-tab selector map for the Story Block port from the gathered answers.
 
 import { selectCard } from './card.js';
+import { cardsMayShow } from './chat-gate.js';
 import { selectNow } from './now.js';
 import { selectReplyMenu } from './chat.js';
 import { selectBag } from './bag.js';
@@ -88,6 +89,8 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     chat: (read, args) => {
       const at = Number.isInteger(args?.index) && args.index >= 0 ? args.index : null;
       const chat = ctx()?.chat ?? [];
+      // (no card, action line or ✦ sheet on the welcome page, or in a chat without suite state)
+      if (!cardsMayShow({ chatId: String(ctx()?.getCurrentChatId?.() ?? ctx()?.chatId ?? ''), chat, metadata: ctx()?.chatMetadata ?? null })) return { replies: [], head: null, replyMenu: null };
       // (the sheet's reply: the one asked for, else the newest, which is told only what its clock read before it)
       const of = at ?? replyIndexes(chat).at(-1) ?? -1;
       const s = scene((name, a) => read(name, name !== 'reply.changes' ? a : { ...(at === null ? a : { asOf: at, index: at }), ...sinceArgs(read, of) }));

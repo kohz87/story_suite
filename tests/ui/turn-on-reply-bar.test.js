@@ -35,7 +35,7 @@ function host(chat) {
     on: () => () => {}, settings: Object.assign(() => ({}), { defaults: {}, schema: {} }), features: () => [],
   };
   const ctx = {
-    chat, name1: 'Reader', chatMetadata: {}, extensionSettings: {},
+    chat, name1: 'Reader', chatId: 'Rav - 1', chatMetadata: { storySuite: {} }, extensionSettings: {},
     eventTypes: { CHAT_CHANGED: 'chat_changed', MESSAGE_RECEIVED: 'message_received', MESSAGE_SENT: 'message_sent', MESSAGE_SWIPED: 'message_swiped', MESSAGE_DELETED: 'message_deleted', MESSAGE_EDITED: 'message_edited' },
     eventSource: { on: (type, fn) => { (st[type] ??= new Set()).add(fn); }, removeListener: (type, fn) => st[type]?.delete(fn) },
   };
