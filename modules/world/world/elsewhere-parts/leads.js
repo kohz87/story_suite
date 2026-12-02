@@ -26,8 +26,10 @@ export function leadsOf(state, tools) {
     for (const thread of threads) {
         if (thread.kind !== 'hook' || thread.status !== 'active' || thread.ended || thread.offer || thread.track?.arc) continue;
         const name = cut(thread.key, 80);
-        const heard = cut(thread.summary, SUMMARY_CHARS);
-        if (!name || hidden.behind.has(lineKey(name)) || namesHidden(heard, hidden.words)) continue;
+        // (a summary that names someone or something the player must not see yet is left out, not the lead: they heard of the lead itself)
+        const said = cut(thread.summary, SUMMARY_CHARS);
+        if (!name || hidden.behind.has(lineKey(name)) || namesHidden(name, hidden.words)) continue;
+        const heard = namesHidden(said, hidden.words) ? '' : said;
         const at = isInt(thread.track?.created?.time) ? thread.track.created.time : null;
         out.push({
             id: cut(thread.id, 80),
