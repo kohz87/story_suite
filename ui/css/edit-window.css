@@ -1,4 +1,4 @@
-/* The edit window (ui/kit/edit-window.js): one floating frame for every edit the suite opens. It takes the game screen's frame look (its panel colour, rules, ✕ and buttons) and its size: near full screen on a desktop, the full phone screen on a phone, scrolling inside without a scrollbar. Its colours are the game screen's dark tokens, copied here so the window also works outside the game screen (the Bag, the dossier, World). */
+/* The edit window (ui/kit/edit-window.js): one floating frame for every edit the suite opens. It takes the game screen's frame look (its panel colour, rules, ✕ and buttons) and its size: the game screen box on a desktop (same inset and corners), the full phone screen on a phone, scrolling inside without a scrollbar. Its colours are the game screen's dark tokens, copied here so the window also works outside the game screen (the Bag, the dossier, World). */
 .su-root .ew-ov {
   --g-panel: #16171d; --g-line: #2a2b33; --g-box: #1e2028; --g-boxline: #2c2e38; --g-field: #16171d; --g-fieldline: #3a3c48;
   --g-btn: #22242e; --g-ink: #ecebf3; --g-text: #d8d8e2; --g-soft: #a3a6bb; --g-muted: #8f92ad; --g-accent: #8f7bff; --g-on-accent: #0f1014; --g-bad: #ff8a80;
@@ -53,13 +53,13 @@
 .su-root .ew-btn.ew-save { background: var(--g-accent); border-color: var(--g-accent); color: var(--g-on-accent); }
 .su-root .ew-btn:disabled { opacity: 0.6; cursor: default; }
 
-/* Phone: the window is the phone screen. Desktop: a near-full-screen panel, as the game screen's frame sits in the suite window. */
+/* Phone: the window is the phone screen. Desktop: the game screen's own box (the same inset and corners as `.gframe`, in the centred suite window). */
 @container su-root (max-width: 719px) {
   .su-root .ew-body { padding: 14px 16px; }
   .su-root .ew-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
 @container su-root (min-width: 720px) {
-  .su-root .ew-frame { inset: 14px; border: 1px solid var(--g-line); border-radius: 14px; }
+  .su-root .ew-frame { inset: 0; border-radius: inherit; }
   .su-root .ew-top { padding: 14px 20px; }
   .su-root .ew-title { font-size: 17px; }
   .su-root .ew-body { padding: 20px 24px; max-width: 760px; width: 100%; justify-self: center; }

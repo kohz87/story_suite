@@ -1,7 +1,7 @@
 // Builds the renderer for every built tab (Bag, You, Here, Activity, World, Journal) from a view-model and a shared context.
 import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTable } from '../tabs/bag/bag-table.js';
-import { itemSheet } from '../tabs/bag/item-sheet.js';
+import { openItemWindow } from '../tabs/bag/item-window.js';
 import { youTab } from '../tabs/you/you-tab.js';
 import { skillsEditSheet } from '../tabs/you/skills-edit-sheet.js';
 import { sceneTab } from '../tabs/scene/host.js';
@@ -58,7 +58,7 @@ export function createTabViews(ctx) {
       Object.assign(own, {
         // (a row with no sheet item, one left at a place or money, has no Edit)
         canEdit: stack => Boolean(items[stack]),
-        onEdit: stack => items[stack] && own.openSheet(itemSheet(items[stack], sheetCtx), items[stack].name),
+        onEdit: stack => items[stack] && openItemWindow(sheetCtx, items[stack]),
         onDrop: async stack => { await port.command('inventory.drop', { stack }); own.close(); },
         onTakeBack: (person, name) => port.command('inventory.takeBack', { person, name }),
       });

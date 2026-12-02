@@ -33,5 +33,5 @@ test('the window takes the game screen dark tokens, so it reads dark without the
 
 test('the phone is the full screen; the desktop frame is near full screen inside the suite root', () => {
   assert.match(css, /@container su-root \(max-width: 719px\)/u);
-  assert.match(css, /@container su-root \(min-width: 720px\) \{\s*\.su-root \.ew-frame \{ inset: 14px;/u);
+  assert.match(css, /@container su-root \(min-width: 720px\) \{\s*\.su-root \.ew-frame \{ inset: 0;/u);
 });

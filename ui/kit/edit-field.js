@@ -30,6 +30,7 @@ export function editInput({ type = 'text', value = '', placeholder = null, min =
 export function editSelect({ value = null, options = [], onChange = null, disabled = false } = {}) {
   const pairs = options.map(option => (Array.isArray(option) ? option : [option, option]));
   const select = h('select', { class: 'ew-input ew-select', disabled: disabled || null }, pairs.map(([optionValue, text]) => h('option', { value: String(optionValue), selected: String(optionValue) === String(value ?? '') || null }, String(text))));
+  if (value !== null && pairs.some(([optionValue]) => String(optionValue) === String(value))) select.value = String(value);
   if (onChange) select.addEventListener('change', () => onChange(select.value));
   return select;
 }

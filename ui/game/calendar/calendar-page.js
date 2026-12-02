@@ -20,7 +20,7 @@ export function buildCalendarPage(model = null, ctx = {}) {
   const { months, today } = model;
   memo.month ??= today.month;
   memo.view ??= 'month';
-  const setDate = buildSetDate({ months, now: model.now, command: ctx.command, memo: (memo.set ??= {}) });
+  const setDate = buildSetDate({ months, now: model.now, command: ctx.command, windowCtx: ctx.window ?? {} });
 
   // The page holds one year (its weekday columns, records and marks are that year's), so the arrows stop at its ends.
   const inYear = model.events.filter(e => (e.year ?? model.year) === model.year);

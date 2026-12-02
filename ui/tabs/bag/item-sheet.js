@@ -40,7 +40,7 @@ function details(item, rpg, ctx) {
   );
 }
 
-/** Builds the item sheet body; ctx = { rpg, members, port, close() }. Actions send commands through ctx.port; Edit swaps the body for the form (Save sends inventory.edit). */
+/** Builds the item sheet body; ctx = { rpg, members, port, close(), window() }. Actions send commands through ctx.port; Edit swaps the body for the form (the window's Save sends inventory.edit); ctx.window() is the edit window it sits in. */
 export function itemSheet(item, ctx = {}) {
   const rpg = Boolean(ctx.rpg);
   const names = Object.keys(ctx.members ?? {});
@@ -125,17 +125,21 @@ export function itemSheet(item, ctx = {}) {
       button({ label: 'Drop', tone: 'danger', onClick: () => send('inventory.drop', { stack: item.stack }) })),
     picker,
   ].filter(Boolean);
+  // Edit swaps the choices for the form; the window's Save sends inventory.edit (nothing changed: it closes), its Cancel closes the window.
   function edit(focusSlot = false) {
-    root.replaceChildren(head(false), itemEditForm(item, {
-      rpg,
-      onCancel: () => root.replaceChildren(...view),
-      onSave: async payload => {
+    const form = itemEditForm(item, { rpg });
+    root.replaceChildren(head(false), form);
+    ctx.window?.()?.setActions({
+      save: 'Save',
+      cancel: 'Cancel',
+      onSave: async ({ setError }) => {
+        const payload = form.patch();
+        if (!payload) return true;
         const result = await ctx.port?.command('inventory.edit', payload);
-        if (result && result.ok === false) return result;
-        ctx.close?.();
-        return result;
+        if (result && result.ok === false) { setError(result.message || 'The engine could not do that.'); return false; }
+        return true;
       },
-    }));
+    });
     if (focusSlot) root.querySelector('[data-field="slot"]')?.focus();
   }
   root.replaceChildren(...view);

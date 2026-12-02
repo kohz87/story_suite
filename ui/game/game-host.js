@@ -56,7 +56,7 @@ export function createGameHost(options = {}) {
 
   const pages = {
     people: memo => buildPeoplePage(vm.people, { memo, openPerson, addPerson: can({ port }, 'npc.add') ? name => send('npc.add', name ? { name } : {}) : null }),
-    calendar: memo => buildCalendarPage(vm.calendar, { memo, command: send }),
+    calendar: memo => buildCalendarPage(vm.calendar, { memo, command: send, window: { doc, backStack } }),
     story: memo => buildStoryPage(vm.story, { memo, command: send, setSetting, setSpoiler }),
     pulse: memo => buildPulsePage(vm.pulse, { memo, setSetting, onReset: reset }),
   };
