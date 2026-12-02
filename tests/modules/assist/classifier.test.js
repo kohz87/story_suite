@@ -86,7 +86,7 @@ test('on, with an uncertain action: one call, then the pre-roll command and the 
     const out = await before();
     assert.equal(callModel.calls.length, 1);
     assert.equal(callModel.calls[0].prompt, classifierPrompt(ACTION));
-    assert.deepEqual(callModel.calls[0].options, { maxTokens: 1024, role: 'quick' });
+    assert.deepEqual(callModel.calls[0].options, { maxTokens: 2048, role: 'quick' });
     assert.deepEqual(out, {
         lines: [ROLLED_LINE],
         commands: [{
