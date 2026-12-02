@@ -26,7 +26,7 @@ function declared(body, property) {
 // The dark panel the tab sits on (its own background rule, the one that is not embedded).
 const PANEL = parseColour(declared(ruleBody('.su-root:not(.su-embed) :is(.you-tab,.you-edit-sheet)'), 'background'));
 const RANK = parseColour(declared(ruleBody('.you-rk'), 'color'));
-const TRACK = parseColour(declared(ruleBody('.you-meter'), 'background'));
+const TRACK = parseColour(declared(ruleBody('.you-meter'), 'border').split(' ').pop());
 
 test('the panel colour and the two colours under test parse', () => {
   assert.ok(PANEL && RANK && TRACK);
@@ -38,7 +38,7 @@ test('the rank word (Novice, Expert…) reads at WCAG AA on the dark panel: at l
   assert.ok(ratio >= 4.5, `rank colour contrast ${ratio.toFixed(2)}:1, needs 4.5:1`);
 });
 
-test('the empty meter track is visible on the dark panel: at least 3:1 (non-text contrast)', () => {
+test('the empty meter track outline is visible on the dark panel: at least 3:1 (non-text contrast)', () => {
   const ratio = contrastRatio(TRACK, PANEL);
   assert.ok(ratio >= 3, `track colour contrast ${ratio.toFixed(2)}:1, needs 3:1`);
 });
