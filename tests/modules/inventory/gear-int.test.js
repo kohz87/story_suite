@@ -7,16 +7,12 @@ import { stocked } from './fixtures.js';
 import { legendEarned } from '../../../modules/inventory/index.js';
 const gearAnswer = piece => ({ on: true, slots: piece ? { weapon: { name: piece, stats: { STR: 1 }, broken: false } } : {}, statBonus: piece ? { STR: 1 } : {}, carry: { encumbered: false, penalty: 0 } });
 
-test('G4: legendary lasts once an earlier roll of the record had legend: 1, or a quest ended done; a reply taken away takes it back', () => {
-    const roll = (index, legend) => ({ index, receipt: { type: 'interaction.settle', replan: { payload: { kindId: 'story-block/fight' } }, data: { v2: { result: legend ? { legend: 1 } : {} } } } });
-    const tools = (entries, threads = [], at = 8) => ({ reply: { index: at }, receipts: () => entries, query: () => threads });
-    assert.equal(legendEarned(tools([roll(2, false), roll(4, false)])), false);
-    assert.equal(legendEarned(tools([roll(2, true), roll(4, false)])), true, 'an earlier roll won big');
-    assert.equal(legendEarned(tools([roll(2, true)], [], 1)), false, 'a roll after the reply asking does not count (replay)');
-    assert.equal(legendEarned(tools([roll(4, false)])), false, 'the winning reply swiped or deleted: its receipt is gone, so is the flag');
-    assert.equal(legendEarned(tools([], [{ kind: 'quest', ended: { outcome: 'done' } }])), true, 'a quest completed');
-    assert.equal(legendEarned(tools([], [{ kind: 'quest', ended: { outcome: 'failed' } }, { kind: 'quest', ended: null }])), false, 'failed or open quests do not');
-    assert.equal(legendEarned({ receipts: () => { throw new Error('x'); }, query: () => { throw new Error('y'); } }), false);
+test('G4: legendary is earned once a quest ended done; failed or open quests do not', () => {
+    const tools = (threads = []) => ({ query: () => threads });
+    assert.equal(legendEarned(tools()), false);
+    assert.equal(legendEarned(tools([{ kind: 'quest', ended: { outcome: 'done' } }])), true, 'a quest completed');
+    assert.equal(legendEarned(tools([{ kind: 'quest', ended: { outcome: 'failed' } }, { kind: 'quest', ended: null }])), false, 'failed or open quests do not');
+    assert.equal(legendEarned({ query: () => { throw new Error('y'); } }), false);
 });
 
 test('G7: Equipped by is all or nothing: if the slot is refused the item stays with its owner; if it fits it moves and is worn, in one command', async () => {

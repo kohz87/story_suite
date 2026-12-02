@@ -6,6 +6,5 @@
 // Public face: re-exports its parts.
 
 export { RULE_LINES } from './rule-marks-parts/rule-lines.js';
-export { foeLine } from './rule-marks-parts/foe-line.js';
 export { MAX_RULE_MARKS, allRuleNames, ruleMarksFor, ruleMarksOf } from './rule-marks-parts/mark-lists.js';
 export { createMarkHistory, previousMarks } from './rule-marks-parts/mark-history.js';

@@ -8,8 +8,9 @@ import { STRINGS } from '../../../core/strings.js';
 const told = name => (typeof name === 'string' && name.trim() ? trimText(name, 60) : null);
 
 // The people travelling with the reader, in NPC State's order: `people.travelling` (null when no people slice answers). → [{ id, name }]
-export function membersOf(query) {
-    const listed = asking(query, 'people.travelling', {});
+// `withAway`: those away too (still with the reader, so not "left").
+export function membersOf(query, { withAway = false } = {}) {
+    const listed = asking(query, 'people.travelling', withAway ? { withAway: true } : {});
     const seen = new Set();
     return (Array.isArray(listed) ? listed : [])
         .filter(person => typeof person?.id === 'string' && OWNER_RE.test(person.id) && person.id !== 'party' && !seen.has(person.id) && seen.add(person.id))

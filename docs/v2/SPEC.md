@@ -762,7 +762,7 @@ sdk.registerModule({
     party: { initial: () => ({ actors: {}, order: [] }), validate: (slice, state) => [] },
   },
   commands: { 'item.use': handler, /* … */ },
-  queries:  { 'party.actors': (state, args) => [...] },          // read-only, plain copies
+  queries:  { 'people.travelling': (state, args) => [...] },        // read-only, plain copies
   capture:  { kinds: { wound: { grammar: '~ wound Name — how | harm: scratch|wound|grave' }, check: {…} },
               apply(ctx, line) { /* runs as a story command */ } },
   context:  { static: () => '…', tail: view => ({ lines: [], optional: [] }), budget: 400 },
@@ -1260,7 +1260,7 @@ Screen = {
   layout: { root: Node },                                  // JSON tree (Studio's format, src/v2/layout/)
   css: '.sheet { … }',                                     // scoped (§13.3)
   theme: { '--ss-accent': '#7c5cff', … },                  // CSS custom properties
-  data: { pc: { query: 'party.pc' }, gear: { query: 'items.gear', args: { actor: '$pc.id' } } },
+  data: { you: { query: 'scene.you' }, gear: { query: 'inventory.gear', args: { owner: 'party' } } },
   steps: [ { id, title, template } ],                      // dialog wizards only (§13.6)
   width: 'wide',                                           // optional; a dialog on a wide screen opens at 960px instead of 640px
 }

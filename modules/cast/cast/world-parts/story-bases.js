@@ -1,6 +1,6 @@
 // The living cast and the story's own moves (switch story-director.world-events; spec v0.14.7 §8 Latest base wins, rulings 36-37).
 // After a reply's lines, for each pack person with an NPC State dossier (`castFrom.key`): the narrator's `~ npc … | where:` changed
-// the dossier's place → a story base there; they stop travelling with You (no longer in `people.travelling`) → a stays record at the party's
+// the dossier's place → a story base there; they stop travelling with You (no longer in `people.travelling`, away not counted) → a stays record at the party's
 // place ("waits for You at <place>"); they rejoined → their base is cleared (they travel with You). What was last seen (the dossier
 // place, whether they had left) is kept in the `told` slot, so only a change counts; the first sight is only noted. Pure.
 
@@ -20,8 +20,8 @@ function dossiers(npcs) {
 }
 
 /**
- * Whether the person travels with You now (by name or alias, `party` is `people.travelling`) and whether they have left: false while they travel; true once
- * they no longer do, having travelled when last seen; null when they never travelled (`told` is what was last seen).
+ * Whether the person travels with You now (by name or alias, `party` is `people.travelling` with `withAway`: someone only away still travels) and whether they have left: false while they travel; true once
+ * they no longer are in it, having travelled when last seen; null when they never travelled (`told` is what was last seen).
  */
 function leftOf(person, party, told) {
     const names = new Set([person.name, ...(Array.isArray(person.aliases) ? person.aliases : [])].map(low).filter(Boolean));
@@ -31,7 +31,7 @@ function leftOf(person, party, told) {
 
 /**
  * The `cast.story` payload for the reply: `{ set: [{ key, at, by, routine }], clear: [key], told: [{ key, where, left }] }`, or null
- * when nothing changed. `slice` the cast store, `npcs` NPC State's dossiers, `party` `people.travelling`, `place` the party's place.
+ * when nothing changed. `slice` the cast store, `npcs` NPC State's dossiers, `party` `people.travelling` with `withAway`, `place` the party's place.
  */
 export function storyBases(slice, { npcs = {}, party = [], place = '' } = {}) {
     const people = isRecord(slice?.people) ? slice.people : {};

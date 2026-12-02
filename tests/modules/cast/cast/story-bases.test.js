@@ -61,6 +61,13 @@ test('the planner\'s view and moves against a base; off → as before', () => {
     assert.equal(pullsFree(comes, { a: held }, false), comes);
 });
 
+test('someone only away (still in the travelling list, marked away) has not left: no stays base', () => {
+    const slice = { people: { 'ersveil:temiwa': person('temiwa') }, notes: {} };
+    const npcs = { n1: npc('ersveil:temiwa', '') };
+    story(ctxFor(slice), storyBases(slice, { npcs, party: [{ id: 'npc_temiwa', name: 'Temiwa' }], place: 'Ledgerford' }));
+    assert.equal(storyBases(slice, { npcs, party: [{ id: 'npc_temiwa', name: 'Temiwa', away: true }], place: 'Ledgerford' }), null);
+});
+
 test('the cast hook writes cast.story after the reply only with world events on', async () => {
     const hooks = createCastHooks({ plans: createPlans() });
     const state = { domains: { cast: { people: { 'ersveil:durvald': person('durvald') }, notes: {}, day: null, meeting: null }, people: { npcs: { n1: npc('ersveil:durvald', 'Ledgerford') } } } };

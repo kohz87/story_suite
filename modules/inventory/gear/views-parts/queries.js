@@ -11,8 +11,8 @@ export function createGearQueries({ kit = () => false, empty = () => false, cond
     // The travelling roster ({ members: [{ id, name }] }), or null when NPC State does not answer (then nobody who holds things reads as gone).
     const rosterOf = (_state, tools) => {
         let travelling = null;
-        try { travelling = tools?.query?.('people.travelling'); } catch { travelling = null; }
-        return Array.isArray(travelling) ? { members: membersOf((name, args) => tools?.query?.(name, args)) } : null;
+        try { travelling = tools?.query?.('people.travelling', { withAway: true }); } catch { travelling = null; }
+        return Array.isArray(travelling) ? { members: membersOf((name, args) => tools?.query?.(name, args), { withAway: true }) } : null;
     };
     // The party's names: a mount whose `where` names one of them travels with the party.
     const crewOf = (_state, tools) => partyNames((name, args) => tools?.query?.(name, args));
