@@ -1456,6 +1456,8 @@
   "tests/ui/tabs/you/condition-block.test.js": "Tests the condition section draws the sentence and tone-coloured tags, or the nothing-to-report note.",
   "tests/ui/tabs/you/skill-meter.test.js": "Tests one skill draws its name, rank, Strain tag, meter width and x / 100 label, and leaves out the empty ones.",
   "tests/ui/tabs/you/you-tab.test.js": "Tests the You tab's order (condition, Skills, meters), its one Edit, the empty note, and that there is no New character button.",
+  "tests/ui/tabs/you/you-skills-first.test.js": "Tests H16: the You tab starts with Skills (or its empty note) and draws no Condition section, sentence or tags, with or without Skills.",
+  "tests/ui/tabs/you/you-contrast.test.js": "Tests H16: the rank word reaches WCAG AA (4.5:1) and the empty meter track 3:1 (non-text) on the You tab dark panel, read from you-tab.css.",
   "tests/ui/tabs/you/skill-edit.test.js": "Tests the Skills Edit window's boxes: write ids, only changed fields, Remove and Undo, a first skill from a blank box, Cancel, and a refused Save.",
   "tests/ui/tabs/bag/bag-line.test.js": "Tests a Bag item row's cells and Edit and Drop, and a keepsake row's Take back.",
   "tests/ui/tabs/bag/bag-group.test.js": "Tests the Bag's folding groups: container order and the three-level limit, remembered open state, and a person's keepsakes.",
