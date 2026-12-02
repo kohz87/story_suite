@@ -1,4 +1,4 @@
-// The budgets' use wired through: the sent answer's room and people, Settings › Budgets rows carrying `use`, and Diagnostics › This reply drawing the four bars.
+// The budgets' use wired through: the sent answer's room and people, Settings › Budgets rows carrying `use`, and Diagnostics without the old block.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
@@ -13,7 +13,6 @@ import { HOST_SETTINGS_DEFAULTS, HOST_SETTINGS_SCHEMA } from '../../../core/sdk/
 
 const size = { tail: 551, static: 900, own: [{ id: 'npc-state-delta', tokens: 700 }, { id: 'npc-state-delta', tokens: 100 }, { id: 'other', tokens: 40 }], total: 2191 };
 const read = { size, budget: 1500, room: 5000, dossier: 700, text: 'hello' };
-const limits = { tailBudget: 1500, contextShare: 40, maxChangeLines: 150, peopleBlockBudget: 4000 };
 
 test('selectSent carries the room and the NPC State dossier\'s tokens (the capture text is not counted) (none: null room, 0 people)', () => {
   const sent = selectSent(read);
@@ -39,13 +38,10 @@ test('a row with a use draws its text next to the limit', () => {
   assert.equal(renderRow({ ...row, use: undefined }, {}).querySelector('.use'), null);
 });
 
-test('Diagnostics › This reply draws the four bars, used / limit, in order', () => {
+test('Diagnostics › This reply no longer draws the budget block (the bar under the page does)', () => {
   installFakeDom();
-  const view = selectDiagnostics({ problems: { items: [], rebuild: null }, sent: selectSent(read), reply: { changeLines: { read: 23, of: 23 }, helpers: [] }, limits });
-  const el = renderDiagnosticsPage(view, {}).find(n => n.querySelector?.('[data-card="budget-use"]'));
-  const bars = el.querySelectorAll('[data-card="budget-use"] .brow2');
-  assert.deepEqual(bars.map(b => b.dataset.budget), ['tailBudget', 'contextShare', 'maxChangeLines', 'peopleBlockBudget']);
-  assert.deepEqual(bars.map(b => b.childNodes[2].textContent), ['551 / 1,500', '44% / 40%', '23 / 150', '700 / 4,000']);
-  const none = renderDiagnosticsPage(selectDiagnostics({}), {}).map(n => n.textContent).join(' ');
-  assert.ok(none.includes('— / —'));
+  const view = selectDiagnostics({ problems: { items: [], rebuild: null }, sent: selectSent(read), reply: { changeLines: { read: 23, of: 23 }, helpers: [] } });
+  assert.equal(view.reply.budgets, undefined);
+  const nodes = renderDiagnosticsPage(view, {});
+  assert.equal(nodes.some(n => n.querySelector?.('[data-card="budget-use"]')), false);
 });

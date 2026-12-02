@@ -536,6 +536,10 @@ their states, the plates, the class-level exceptions and their specificity), `te
   `tests/v2/view/mounts/game-header.test.js` (the slot on open, a head change, a screen change, no state, a throwing `heroOf`),
   `tests/v2/screens/home-layout.test.js`, `tests/v2/screens/render.test.js`, `tests/v2/screens/show-more.test.js` (the toggle, the stretch, no Packs card).
 
+### The budget bar (H18)
+
+A slim button, `ui/game/budget-bar.js`, sits under the game screen's page (the frame's third grid row, 44 px, so it never covers the last row) on Settings and Diagnostics (`showsBudgetBar` in `ui/game/budget-bar-pages.js`); it is hidden on the PLAY pages and Packs and while an editor or a Diagnostics tool is open. Its figures come from the port view `budgetBar` (`ui/select/budget-bar.js`, built on `budgetUse`), which the screen reads only while the bar shows; the game host pushes it through `screen.refreshBar()` on every change and update. A tap calls `show('diagnostics')` and scrolls to the This reply card; with no reply it reads "No reply yet".
+
 ## Layers, the modal stack and the game view window (fix 8a)
 
 - `view/modal-stack.js` is the one stack of modal layers per document: the game view (`mounts/screen.js`), the dialogs

@@ -1,6 +1,5 @@
 // Draws the Diagnostics page: what needs you, this reply's numbers, and the tools rows (each opens its view through `act`).
 import { h } from '../kit/dom.js';
-import { budgetUseList } from './budget-use.js';
 
 const line = (words, value) => h('div', { class: 'evr' }, h('span', words), value !== null ? h('span', { class: 'evv' }, value) : null);
 
@@ -33,8 +32,7 @@ export function renderDiagnosticsPage(view, ctx = {}) {
         h('div', { class: 'evl', dataset: { card: 'reply' } },
           line('Prompt size', tokens(reply.promptTokens)),
           line('Change lines read', changes),
-          line('Helpers that ran', reply.helpers.length ? reply.helpers.join(', ') : 'none')),
-        budgetUseList(reply.budgets ?? [])),
+          line('Helpers that ran', reply.helpers.length ? reply.helpers.join(', ') : 'none'))),
       h('div', { class: 'dcol', dataset: { card: 'tools' } }, h('div', { class: 'gsh' }, 'Tools'), tools.map(item => tool(item, act)))),
   ];
 }

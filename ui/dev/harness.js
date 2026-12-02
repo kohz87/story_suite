@@ -6,7 +6,7 @@ import { createFakePort } from '../port/fake-port.js';
 import { usePortraits } from './portraits.js';
 import { SAVEPOINTS } from '../fixtures/savepoints.js';
 import { ROSTER } from '../fixtures/roster.js';
-import { DIAGNOSTICS } from '../fixtures/diagnostics.js';
+import { DIAGNOSTICS, BUDGET_BAR } from '../fixtures/diagnostics.js';
 
 const THEMES = ['dark', 'light', 'follow'];
 const VARIANTS = ['default', 'rpgOff', 'empty', 'crowd'];
@@ -70,7 +70,7 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
     honourPlanToggle(port);
     // The Tools page's Save points card and the People page's roster have views of their own (the fixtures' key list stays as it was).
     const view = port.view.bind(port);
-    port.view = (tab, args) => (tab === 'savepoints' ? structuredClone(SAVEPOINTS) : tab === 'roster' ? structuredClone(ROSTER) : tab === 'diagnostics' ? structuredClone(DIAGNOSTICS) : view(tab, args));
+    port.view = (tab, args) => (tab === 'savepoints' ? structuredClone(SAVEPOINTS) : tab === 'roster' ? structuredClone(ROSTER) : tab === 'diagnostics' ? structuredClone(DIAGNOSTICS) : tab === 'budgetBar' ? structuredClone(BUDGET_BAR) : view(tab, args));
     frame.style.width = `${state.width}px`;
     suite = mountSuite({ port, doc, host: frame, theme: state.theme, initial: state.tab, schedule });
     suite.open(state.tab);

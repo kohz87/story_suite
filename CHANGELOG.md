@@ -7,7 +7,7 @@ What changed in each release, in short. The full record of every change is in [t
 - The World map opens in a window of its own from a new button in its corner; it keeps the same zoom and place when you close it.
 - Every edit now opens in one pop-up window over the game screen (a full screen on a phone) with Save and Cancel at the bottom: Bag items, quests, places, the date, scenes, trackers, arcs, check numbers, prompts, NPC State lists and the dossier.
 - The You tab no longer repeats your condition (the card above shows it) and opens on your skills; skill ranks and empty skill bars are easier to read on the dark panel.
-- Budgets show how much of each limit is used: in Diagnostics › This reply, and next to each limit in Settings › Budgets.
+- Budgets show how much of each limit is used: next to each limit in Settings › Budgets, and in a slim bar at the bottom of Settings and Diagnostics; tap the bar to see this reply's use.
 - Settings › Look no longer has Panel style or Glass strength; the panels are always dark. Font and text size stay.
 - The game screen's People page groups everyone into With you, Here, Met elsewhere, Away and Dead (folded), with a sort by last seen, name or closeness, a search across all, and dead cards greyed.
 - Journal: News shows what is going on first; the last 10 ended items are in a folded Past news box, older news is on its day in the Calendar. On a wide screen the Journal has two columns.

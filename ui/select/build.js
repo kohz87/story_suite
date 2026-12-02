@@ -21,6 +21,7 @@ import { selectSettings } from './settings.js';
 import { selectProblems, selectSent, selectInspector, selectSavePoints } from './tools.js';
 import { promptBlocksView } from './prompt-blocks.js';
 import { selectDiagnostics } from './diagnostics.js';
+import { budgetBar } from './budget-bar.js';
 import { selectReplyFacts } from './diagnostics-reply.js';
 import { selectWorldLog } from './world-log.js';
 import { selectScene } from './interaction.js';
@@ -159,8 +160,12 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     diagnostics: read => {
       if (!tools) return null;
       const problems = selectProblems(problemsNow());
+      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: replyNow(read) });
+    },
+    // The bar under Settings and Diagnostics: its own key, so the costly `sent()` is read only while the bar shows.
+    budgetBar: read => {
       const limits = { tailBudget: sdk?.settings?.()?.tailBudget, contextShare: sdk?.settings?.()?.contextShare, maxChangeLines: sdk?.settings?.()?.maxChangeLines, peopleBlockBudget: sdk?.settings?.('npc-state-delta')?.injectBudgetTokens };
-      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: replyNow(read), limits });
+      return budgetBar({ sent: tools ? tools.sent() : null, reply: tools ? replyNow(read) : null, limits });
     },
     worldlog: read => selectWorldLog({ world: read('director.world', {}), problems: tools ? selectProblems(problemsNow()).items : [], calls: read('chronicle.directorCalls', {})?.count }),
     savepoints: () => (tools ? selectSavePoints(tools.savePoints()) : null),
