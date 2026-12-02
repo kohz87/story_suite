@@ -7,14 +7,12 @@ import { createBackStack } from '../../ui/runtime/back-stack.js';
 import { createPrefs } from '../../ui/runtime/prefs.js';
 import { dossierFor } from '../../ui/fixtures/dossier.js';
 import { PEOPLE } from '../../ui/fixtures/people.js';
-import { bagFixture } from '../../ui/fixtures/bag.js';
 import { buildJournal } from '../../ui/fixtures/journal.js';
 import { MOMENT } from '../../ui/fixtures/moment.js';
 import { fixture } from '../../ui/fixtures/index.js';
 import { dossierPage } from '../../ui/tabs/people/dossier/dossier.js';
 import { deathSection } from '../../ui/tabs/people/dossier/death.js';
 import { buildPeoplePage } from '../../ui/game/people/people-page.js';
-import { itemSheet } from '../../ui/tabs/bag/item-sheet.js';
 import { journalSections } from '../../ui/tabs/journal/journal-sections.js';
 import { openQuestEditor } from '../../ui/tabs/journal/quest-editor.js';
 import { openSceneSheet } from '../../ui/sheets/scene-sheet.js';
@@ -56,14 +54,6 @@ test('+ Add a memory and Mark alive are left out without their commands, and Peo
   const people = fixture('default').people;
   assert.equal(buildPeoplePage(people, {}).textContent.includes('+ Add'), false);
   assert.equal(buildPeoplePage(people, { addPerson: () => {} }).textContent.includes('+ Add a person'), true);
-});
-
-test('Bag: Use on… needs item.use', () => {
-  installFakeDom();
-  const item = bagFixture({ rpg: true }).items.find(entry => entry.kind === 'use');
-  const labels = el => el.querySelectorAll('button').map(button => button.textContent);
-  assert.equal(labels(itemSheet(item, ctxOf({ rpg: true }))).includes('Use on…'), false);
-  assert.equal(labels(itemSheet(item, ctxOf({ rpg: true }, ['item.use']))).includes('Use on…'), true);
 });
 
 test('Journal: Remove on a done quest needs quest.delete; the quest sheet\'s Put in focus, Save and ⋯ follow quest.focus, quest.edit, quest.giveup and quest.delete', () => {

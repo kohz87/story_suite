@@ -11,9 +11,9 @@ import { keepsakeLine } from './keepsake-line.js';
 const TAG = { base: 'bag-tag base', away: 'bag-tag away', here: 'bag-tag here', car: 'bag-tag car' };
 const tagsOf = node => node.tags.map(tag => h('small', { class: TAG[tag.tone] ?? 'bag-tag' }, tag.text));
 
-// One row at its level: an item (Edit, Drop) or a keepsake (Take back).
+// One row at its level, an item or a keepsake: tapping it opens its details (H26: no buttons on a row).
 function rowOf(row, ctx) {
-  const el = row.keep ? keepsakeLine({ name: row.name, description: row.desc }, row.keep.person, ctx) : bagLine({ ...row, stack: row.stack ?? '' }, ctx);
+  const el = row.keep ? keepsakeLine({ name: row.name, description: row.desc }, row.keep.person, ctx, row) : bagLine({ ...row, stack: row.stack ?? '' }, ctx);
   el.style.setProperty('--lv', String(row.level));
   return el;
 }
@@ -29,7 +29,7 @@ function subOf(node, ctx, asset) {
   return details;
 }
 
-/** → the folds of `tree` (`[top]`); ctx = { prefs, onEdit, onDrop, canEdit, onTakeBack }. A group with nothing in it is left out. */
+/** → the folds of `tree` (`[top]`); ctx = { prefs, onOpen(row) }. A group with nothing in it is left out. */
 export function bagTreeFolds(tree, ctx = {}) {
   return (Array.isArray(tree) ? tree : []).filter(top => top.count || top.subs.length).map(top => {
     const fold = foldBlock({

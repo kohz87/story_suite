@@ -1,16 +1,15 @@
-// One item row of the Bag table: name, quantity and description on a thin line, with Edit and Drop. Edit and Drop are the existing Bag actions:
-// the caller opens the item's sheet (Edit) or sends inventory.drop (Drop). ctx = { onEdit(stack), onDrop(stack), canEdit?(stack) (false: the row has no sheet, so no Edit) }.
+// One item row of the Bag table: name (with its rarity tag, and "armour" or "shield" for what the game reads as such: H26), quantity and
+// description on a thin line. The Bag is edited in one place, its Edit (the Bag text): tapping a row opens the item's details, read-only
+// (ctx.onOpen(row)); a row has no buttons of its own.
 import { h } from '../../kit/dom.js';
-import { button } from '../../kit/controls.js';
+import { gearTags } from './gear-tags.js';
 
-/** → the row for `row` (ui/select/bag-groups.js: stack, name, qty, desc). */
+/** → the row for `row` (stack, name, qty, desc, rarity?, role?); ctx = { onOpen(row) }. */
 export function bagLine(row, ctx = {}) {
+  const open = h('button', { type: 'button', class: 'bag-open', 'aria-label': `Details of ${row.name}`, onClick: () => ctx.onOpen?.(row) }, row.name);
   // (a stack the head reply changed has a green edge, as the mock's new rows do)
   return h('div', { class: row.isNew ? 'bag-row bag-new' : 'bag-row', role: 'row', dataset: { stack: row.stack } },
-    h('span', { class: 'bag-name', role: 'cell' }, row.name),
+    h('span', { class: 'bag-name', role: 'cell' }, open, gearTags(row)),
     h('span', { class: 'bag-qty', role: 'cell' }, String(row.qty)),
-    h('span', { class: 'bag-desc', role: 'cell' }, row.desc),
-    h('span', { class: 'bag-acts' },
-      ctx.canEdit?.(row.stack) === false ? null : button({ label: 'Edit', className: 'bag-edit', ariaLabel: `Edit ${row.name}`, onClick: () => ctx.onEdit?.(row.stack) }),
-      button({ label: 'Drop', tone: 'danger', className: 'bag-drop', ariaLabel: `Drop ${row.name}`, onClick: () => ctx.onDrop?.(row.stack) })));
+    h('span', { class: 'bag-desc', role: 'cell' }, row.desc));
 }

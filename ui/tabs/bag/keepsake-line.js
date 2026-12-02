@@ -1,14 +1,13 @@
-// One keepsake under a person in the Bag's Equipment group: NPC State holds it (one each), so the only action is Take back, which the reader
-// may use on a keepsake of theirs. ctx = { onTakeBack(person, name) }.
-import { h } from '../../kit/dom.js';
-import { button } from '../../kit/controls.js';
+// One keepsake under a person in the Bag's Equipment group: NPC State holds it (one each). It is a row like any other (bag-line.js): tapping
+// it opens its details, and it is moved or taken back in the Bag's Edit. ctx = { onOpen(row) }.
+import { bagLine } from './bag-line.js';
 
-/** → the row for `entry` ({ name, description }) held by the person `person` (their id). */
-export function keepsakeLine(entry, person, ctx = {}) {
-  return h('div', { class: 'bag-row bag-keep', role: 'row', dataset: { person, keepsake: entry.name } },
-    h('span', { class: 'bag-name', role: 'cell' }, entry.name),
-    h('span', { class: 'bag-qty', role: 'cell' }, '1'),
-    h('span', { class: 'bag-desc', role: 'cell' }, entry.description ?? ''),
-    h('span', { class: 'bag-acts' },
-      button({ label: 'Take back', className: 'bag-take', ariaLabel: `Take back ${entry.name}`, onClick: () => ctx.onTakeBack?.(person, entry.name) })));
+/** → the row for `entry` ({ name, description }) held by the person `person` (their id); `more` = { rarity?, role?, where?, level? }. */
+export function keepsakeLine(entry, person, ctx = {}, more = {}) {
+  const row = { ...more, stack: undefined, name: entry.name, qty: 1, desc: entry.description ?? '', keep: { person, name: entry.name } };
+  const el = bagLine(row, ctx);
+  el.classList.add('bag-keep');
+  el.dataset.person = person;
+  el.dataset.keepsake = entry.name;
+  return el;
 }

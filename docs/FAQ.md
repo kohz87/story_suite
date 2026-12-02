@@ -18,9 +18,13 @@ With the Frontier rules (Ersveil and Arsveil), turn on **Your Holding** first: i
 
 Your holding also has officer posts (steward, marshal, spymaster, healer or chaplain, quartermaster and envoy), each a small bonus. Once it has a seat, have someone stay there and say it in the story, for example "Mara stays at Ravenhold as steward". They must not be travelling with you. A holder who travels with you again, or dies, leaves the post.
 
-## Why is my added item Common?
+## How do I set an item's rarity?
 
-Rarity can be chosen only in the **starting kit**: while the chat holds the opening greeting and no message from you yet (a greeting swipe keeps it open; deleting your own messages while a reply stays, a narrator or member speaking on its own, or a chat with no greeting keep it closed). After the kit, an added piece is always Common, and Edit shows Rarity read-only on pieces you added. Weight (what one unit weighs in load) and, on armour, Soak (up to the slot's cap) are not the kit's: Edit sets them on any piece that is not a cast member's, any time. A name that a story or pack piece already has never copies its rarity: you get your own Common piece ("Your Ash-grey Longsword"); adding to a piece you made yourself still stacks. A saved character's gear is kept as written only while the kit is open; afterwards it comes in Common and the Problems list says so.
+Open the Bag's **Edit** and write the rarity in brackets at the end of the item's name, for example `Horn-nocked yew bow (uncommon) | 1 | on the back`. The rarities are common, uncommon, rare, epic and legendary. A name with no bracket keeps the rarity it has, and `(common)` sets it back; any other bracket stays part of the name. A piece under your Equipment that fits what you try (Archery and a bow) adds its rarity's bonus to the check.
+
+## Which slot does a piece go in?
+
+None. Everything under **Equipment** in the Bag is simply worn or held: any items, any number. The game reads armour (mail, plate, brigandine, gambeson, leather armour…) and shields (a shield or buckler) from their names: one sound piece of armour makes a hit one wound step lighter (two do not stack), and a shield turns one hit a fight.
 
 ## How much can I carry?
 

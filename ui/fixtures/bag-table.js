@@ -24,7 +24,7 @@ export function bagTableFixture({ rpg } = {}) {
 }
 
 // The Edit window's model for the harness (the shape of inventory.bagEdit): the approved v4 mock's Bag (scratch/design/play-strip/bag-edit-text.html):
-// loose supplies and a leather pack with food in it, Rav's worn gear, Ys's keepsake and her brown mare with its load, things at Bluewatch
+// loose supplies and a leather pack with food in it, Rav's worn gear (the no-slots mock's, H26), Ys's keepsake and her brown mare with its load, things at Bluewatch
 // cottage and a grey mule stabled at North-Mire stable, where the scene is.
 function editModel() {
   const row = (stack, name, fields = {}) => ({
@@ -37,7 +37,10 @@ function editModel() {
     row('pack', 'Leather pack', { carrier: { kind: 'bag', carry: 10 }, holds: 3, weight: 3 }),
     row('shears', 'Brass shears and sewing roll', { inside: 'pack', weight: 2 }), row('cowls', 'Children\'s wool cowls', { qty: 2, inside: 'pack', desc: 'for the Mire orphans' }),
     row('oat', 'Oatcake rations', { qty: 4, inside: 'pack', ownPath: ['Food'], weight: 2 }),
-    worn('woolens', 'Coarse dockworker woolens', 'worn', 'body'), worn('bow', 'Horn-nocked yew bow', 'on the back', 'weapon'), worn('knife', 'Skinning knife', 'belt', 'accessory-1'),
+    // (H26, the no-slots mock's Equipment: clothes and shoes worn with no slot, an uncommon bow, armour read by its name)
+    row('clothes', 'Worn Linen Clothes', { worn: 'worn', desc: 'Old, tattered', weight: 1 }), row('shoes', 'Tattered Linen Shoes', { worn: 'worn', desc: 'Old, tattered', weight: 1 }),
+    { ...worn('bow', 'Horn-nocked yew bow', 'on the back', 'weapon'), rarity: 'uncommon' }, row('armour', 'Boiled leather armour', { worn: 'worn', desc: 'scuffed', weight: 5 }),
+    worn('knife', 'Skinning knife', 'belt', 'accessory-1'),
     row('mare', 'Brown mare', { owner: 'npc_ys', carrier: { kind: 'mount', carry: 120 }, holds: 2, weight: 10 }),
     row('bags', 'Saddlebags', { owner: 'npc_ys', inside: 'mare', weight: 5 }), row('arrows', 'Steel hunting arrows', { owner: 'npc_ys', qty: 20, inside: 'mare', desc: 'in the saddle quiver' }),
     row('strings', 'Spare bowstrings', { qty: 3, place: 'Bluewatch cottage' }), row('cloak', 'Winter cloak', { place: 'Bluewatch cottage', desc: 'on the peg' }),

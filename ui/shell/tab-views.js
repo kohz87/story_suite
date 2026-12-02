@@ -58,20 +58,17 @@ export function createTabViews(ctx) {
     };
     if (tab === 'bag') {
       const items = Object.fromEntries((vm.items ?? []).map(item => [item.stack, item]));
-      const sheetCtx = { ...own, rpg: Boolean(vm.rpg), givees: vm.givees ?? [] };
+      // (the Bag's one Edit: the whole Bag as Inventory Block text in a floating window, saved as one `inventory.bagEdit`)
+      const onBagEdit = vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: async payload => {
+        const answer = await port.command('inventory.bagEdit', payload);
+        if (answer?.ok === false) return answer;
+        ctx.refresh?.();
+        return answer;
+      } }) : null;
       Object.assign(own, {
-        // (a row with no sheet item, one left at a place or money, has no Edit)
-        canEdit: stack => Boolean(items[stack]),
-        onEdit: stack => items[stack] && openItemWindow(sheetCtx, items[stack]),
-        onDrop: async stack => { await port.command('inventory.drop', { stack }); own.close(); },
-        onTakeBack: (person, name) => port.command('inventory.takeBack', { person, name }),
-        // (the Bag's overall Edit: the whole Bag as Inventory Block text in a floating window, saved as one `inventory.bagEdit`)
-        onBagEdit: vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: async payload => {
-          const answer = await port.command('inventory.bagEdit', payload);
-          if (answer?.ok === false) return answer;
-          ctx.refresh?.();
-          return answer;
-        } }) : null,
+        // (H26: a row opens its details, read-only, whose one button is the Bag's Edit)
+        onOpen: row => openItemWindow({ ...ctx, doc, backStack, onBagEdit }, row, row.stack ? items[row.stack] ?? null : null),
+        onBagEdit,
       });
     }
     if (tab === 'you') {

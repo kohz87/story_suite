@@ -1,12 +1,14 @@
 // The Bag text's preview (H20; H22 Bag v4): one load chip per person ("Rav 32 / 40 · 30 + pack 10"), then each owner's group as a folding
 // box, as the Bag will show it after Save: the header coloured by its root (Carried violet, Equipment amber, Assets teal) with its tags
 // ("base 30", "here" / "not here", "new group") and its count; inside it the carriers and categories as tinted bars indented by level
-// ("bag +10", "mount +120", "mount +50, stabled"), each folding on its own, and the rows Item | Qty | Note with the names indented by level.
+// ("bag +10", "mount +120", "mount +50, stabled"), each folding on its own, and the rows Item | Qty | Note with the names indented by level,
+// each name with its rarity tag and "armour" or "shield" for what the game reads as such (H26).
 // A box keeps its fold while the reader types; a stabled mount starts folded.
 
 import { h } from '../../kit/dom.js';
 import { bagTree } from '../../../modules/inventory/bag-tree.js';
 import { bagLoadChips } from './bag-load-chips.js';
+import { gearTags } from './gear-tags.js';
 
 const TONE = { carried: 'bt-gc', worn: 'bt-gq', keep: 'bt-gq', asset: 'bt-gl' };
 const TAG = { base: 'bt-ld', away: 'bt-away', here: 'bt-away here', car: 'bt-car' };
@@ -36,7 +38,7 @@ export function bagTextPreview({ reader = '', people = [], here = '' } = {}) {
   }
 
   const row = item => h('div', { class: 'bt-rw', style: `--lv:${item.level}` },
-    h('span', { class: 'bt-nm' }, item.name), h('span', { class: 'bt-q' }, String(item.qty)), h('span', { class: 'bt-d' }, item.note));
+    h('span', { class: 'bt-nm' }, item.name, gearTags(item)), h('span', { class: 'bt-q' }, String(item.qty)), h('span', { class: 'bt-d' }, item.note));
 
   function sub(node, asset) {
     if (!seen.has(node.key)) {

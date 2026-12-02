@@ -5,10 +5,12 @@
 import { bagText } from '../../modules/inventory/bag-text-serialize.js';
 import { parseBagText } from '../../modules/inventory/bag-text-parse.js';
 import { bagTree } from '../../modules/inventory/bag-tree.js';
+import { rarityOfKeepsake } from '../../modules/inventory/try-keepsake.js';
 
 /**
  * `edit` (the inventory.bagEdit answer), `reader` (your name), `newStacks` (the stacks the head reply changed) → `[top]` as bagTree gives
- * them, each row with `stack` (or `keep: { person, name }`), `desc` and `isNew`; null without a model.
+ * them, each row with `stack` (or `keep: { person, name }`), `desc`, `isNew`, its `rarity` (null when common), `role` and `where`; null
+ * without a model.
  */
 export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
   if (!edit || !Array.isArray(edit.items)) return null;
@@ -18,7 +20,10 @@ export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
   const shape = node => {
     node.rows = node.rows.map(row => {
       const ref = refs[row.line - 1] ?? {};
-      return { ...row, desc: row.note, ...(ref.stack ? { stack: ref.stack, isNew: news.has(ref.stack) } : {}), ...(ref.keep ? { keep: ref.keep } : {}) };
+      // (a keepsake's rarity is the word its description ends with, as the checks read it: H26)
+      const kept = ref.keep ? rarityOfKeepsake({ description: row.note }) : null;
+      const rarity = row.rarity ?? (kept && kept !== 'common' ? kept : null);
+      return { ...row, desc: row.note, rarity, ...(ref.stack ? { stack: ref.stack, isNew: news.has(ref.stack) } : {}), ...(ref.keep ? { keep: ref.keep } : {}) };
     });
     node.subs.forEach(shape);
     // (a carrier's own stack, for its bar's Edit)

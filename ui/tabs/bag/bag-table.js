@@ -8,7 +8,7 @@ import { bagGroup } from './bag-group.js';
 import { bagTreeFolds } from './bag-tree-table.js';
 import { bagLoadChips } from './bag-load-chips.js';
 
-/** → the table for `vm` ({ carried, equipment, left, tree?, loads? }); ctx = { prefs, onEdit(stack), onDrop(stack), onTakeBack(person, name) }. */
+/** → the table for `vm` ({ carried, equipment, left, tree?, loads? }); ctx = { prefs, onOpen(row) (a row's details), onBagEdit() (the Bag's Edit) }. */
 export function bagTable(vm = {}, ctx = {}) {
   const tops = Array.isArray(vm.tree) ? bagTreeFolds(vm.tree, ctx) : [vm.carried, vm.equipment]
     .filter(top => top && top.count > 0)
@@ -21,8 +21,7 @@ export function bagTable(vm = {}, ctx = {}) {
     h('div', { class: 'bag-head', role: 'row' },
       h('span', { role: 'columnheader' }, 'Item'),
       h('span', { role: 'columnheader' }, 'Qty'),
-      h('span', { role: 'columnheader' }, 'Description'),
-      h('span', { 'aria-hidden': 'true' })),
+      h('span', { role: 'columnheader' }, 'Description')),
     tops,
     left);
 }
