@@ -647,6 +647,9 @@
   "ui/kit/sheet.js": "Opens the shared bottom sheet (dim backdrop, grab bar, optional title row) that closes by backdrop, Escape or its close button.",
   "ui/kit/spoiler.js": "Builds the spoiler switch row and the hidden-until-shown text used for scene secrets.",
   "ui/kit/trap.js": "Keeps Tab inside a modal window (a sheet, the dossier): from its last control to the first, Shift+Tab the other way.",
+  "ui/kit/edit-window.js": "Opens the shared edit window: a floating frame over the game screen with Save and Cancel pinned at the bottom, Escape and ✕ cancelling, and focus going back to the opener.",
+  "ui/kit/edit-window-frame.js": "Builds the edit window's DOM: the dim overlay, the framed panel with its title row and ✕, the scrolling body and the footer with its error line, Cancel and Save.",
+  "ui/kit/edit-field.js": "Builds the edit window's roomy labelled fields (a caption over a text, number, choice or area control) so every editor's fields look the same.",
   "ui/mount.js": "Mounts the suite on a port: builds the shell and tab host, wires back-stack and redraw, and returns open, close, settings and destroy.",
   "ui/port/aliases.js": "The new view's command names that the engine registers under another name or as one dm.set: Quiet scene, End this arc and Spend points.",
   "ui/port/contract.js": "Defines the UI-to-engine port method contract and validates port implementations.",
@@ -1164,6 +1167,7 @@
   "tests/ui/game/setting-row.test.js": "Tests the game screen settings row: switches, choices that send stored values, number units and text values.",
   "ui/css/game.css": "Styles the game screen frame, the sidebar and phone home, the pages, the cards and the calendar grid, with hidden scrollbars.",
   "ui/css/game-pages.css": "Styles the game screen’s pages: People cards, the calendar, the Story page and Pulse and checks.",
+  "ui/css/edit-window.css": "Styles the edit window: the game screen's frame look and size in dark tokens (full screen on a phone, near full screen on a desktop), roomy fields and the pinned Save and Cancel row.",
   "ui/game/game-host.js": "Holds the game screen over the suite: opens and closes it, draws its pages from the port’s game view and sends what they ask for.",
   "ui/game/press-hold.js": "Holds the game screen’s redraw while the pointer is down, so a button pressed right after typing in a field still gets its click.",
   "tests/ui/rendered/game-press-click.test.js": "Tests in a real browser that a click, held press or touch tap right after typing in a game screen field is not lost.",
@@ -1504,5 +1508,8 @@
   "tests/scripts/ui-mock-plan.test.js": "Tests the mock-match views (ids, mock files, no You or Bag tab, settings categories), the pair plan and the command line parsing.",
   "tests/scripts/ui-mock-safety.test.js": "Tests that the mock-match pass refuses port 8000, non-replica ports, remote hosts, and output inside the live folder.",
   "tests/scripts/ui-mock-shoot.test.js": "Tests the mock and built shooters with a fake page: opening clicks, a missing or hidden mock section, and a built step missing from the page.",
-  "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped)."
+  "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped).",
+  "tests/ui/kit/edit-window.test.js": "Tests the edit window: Save, Cancel, ✕ and Escape, a promise or a false Save keeping it open, the back-stack, focus going back to the opener, the Tab trap and the content it is given.",
+  "tests/ui/kit/edit-field.test.js": "Tests the edit window's labelled fields: the caption wrapping the control, the input, choice and area types and their change callbacks.",
+  "tests/ui/css/edit-window-css.test.js": "Tests the edit window's stylesheet: every class it draws has a rule, no class starts with ad, ads, banner, sponsor or promo, and the body scrolls with no scrollbar."
 }
