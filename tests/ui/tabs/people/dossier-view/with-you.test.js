@@ -27,7 +27,8 @@ test('Between you carries the sentence, the last counted reason and the stage', 
   installFakeDom();
   const sec = withYouSection({ meters: {}, toward: 'Trusting, fond', stage: { now: 'Bonded', at: 3, of: 5 },
     changes: [{ meter: 'trust', delta: 1, why: 'held one', heldBack: true }, { meter: 'trust', delta: 2, why: 'you let them take the test', heldBack: false }] });
-  assert.equal(sec.querySelector('.dbtw p').textContent, 'Trusting, fond. Last: you let them take the test. Bonded 3/5');
+  assert.equal(sec.querySelector('.dbtw .dfmt').textContent, 'Trusting, fond. Last: you let them take the test. Bonded 3/5', 'the stage pill follows the sentence in its paragraph');
+  assert.match(sec.querySelector('.dbtw').textContent, /Bonded 3\/5$/);
 });
 
 test('the section has a tile per meter with its last change, the Between you sentence and the stage', () => {
