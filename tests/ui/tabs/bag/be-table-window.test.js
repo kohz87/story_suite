@@ -38,3 +38,20 @@ test('Save with no change closes without sending; Cancel closes without sending'
     again.close();
     assert.equal(cancelled.length, 0);
 });
+
+test('a Move to… pick keeps the cell edits made before it', () => {
+    installFakeDom();
+    const win = openTableEdit(model(), { doc: globalThis.document, host: globalThis.document.body, onSave: () => ({ ok: true }) });
+    const rows = [...globalThis.document.querySelectorAll('.be-row')];
+    const desc = rows[0].querySelector('.be-cell-desc');
+    desc.value = 'EDITED';
+    desc.dispatchEvent({ type: 'change' });
+    const key = rows[0].dataset.key;
+    const other = rows[1];
+    other.querySelector('.be-move-btn').click();
+    const chip = other.querySelector('.be-move-groups .be-chip');
+    assert.ok(chip, 'the panel lists a group');
+    chip.click();
+    const draft = win.draft();
+    assert.equal(draft.defs[draft.rows[key].def].desc, 'EDITED');
+});

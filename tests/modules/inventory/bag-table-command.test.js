@@ -109,3 +109,14 @@ test('a name set on one stack of a shared item renames the item for every stack,
     assert.equal(after.stacks['s-rope'].def, after.stacks['s-rope2'].def);
     assert.deepEqual([after.defs[after.stacks['s-rope2'].def].name, after.defs[after.stacks['s-rope2'].def].desc, after.defs[after.stacks['s-rope2'].def].path], ['Hemp rope', 'Strong', ['Camp']]);
 });
+
+test('a rename does not rename the same item when another person carries it', () => {
+    const inv = standardInventory();
+    inv.stacks['s-sai-rope'] = { ...inv.stacks['s-rope'], id: 's-sai-rope', owner: 'sai' };
+    const bag = bagHarness(inv);
+    const result = bag.run({ table: { edit: [{ stack: 's-rope', name: 'Hemp rope' }] } });
+    assert.equal(result.ok, true, result.message);
+    const after = bag.inv();
+    assert.equal(after.defs[after.stacks['s-rope'].def].name, 'Hemp rope');
+    assert.equal(after.defs[after.stacks['s-sai-rope'].def].name, 'Rope', 'the other person keeps the old name');
+});

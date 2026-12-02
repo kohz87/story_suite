@@ -1,5 +1,5 @@
 // Edits one row of the free-form table (H17): the stack's quantity, and its definition's name, description and category path (so every stack
-// of that definition shows it). A name renames the definition for every stack of it (a pack item gets a copy of its own that all its stacks
+// of that definition shows it). A name renames the definition for every stack of it (a pack item, or one someone else carries too, gets a copy of its own that the reader's stacks
 // move to), as the table shows. Refusals are ctx.fail.
 
 import { cleanName, resolveDef, slugify, aliasKey } from '../scene/names.js';
@@ -18,7 +18,7 @@ function setQty(ctx, inv, stack, qty) {
     else stack.qty = qty;
 }
 
-// Renames the definition of `stack` for every stack of it; a pack definition is copied first and all its stacks repointed.
+// Renames the definition of `stack` for every stack of it; a pack definition, or one another person holds, is copied first and the reader's stacks repointed.
 function renameDef(ctx, inv, stack, written) {
     const original = inv.defs[stack.def];
     const name = cleanName(String(written ?? ''));
@@ -26,12 +26,14 @@ function renameDef(ctx, inv, stack, written) {
     const found = resolveDef(inv, name);
     if (found.status === 'ambiguous') ctx.fail('INVALID', `More than one item is called ${name}.`);
     if (found.status === 'found' && found.id !== original.id) ctx.fail('REFUSED', `You already have an item called ${name}.`);
-    if (original.id.startsWith('pack.')) {
+    const mine = other => (other.owner ?? 'party') === 'party';
+    const heldByOthers = Object.values(inv.stacks).some(other => other.def === original.id && !mine(other));
+    if (heldByOthers || original.id.startsWith('pack.')) {
         const id = freeId(inv, `story/${slugify(name)}`);
         const copy = { ...clone(original), id, name };
         delete copy.soak;
         storeDef(inv, copy);
-        for (const other of Object.values(inv.stacks)) if (other.def === original.id) other.def = id;
+        for (const other of Object.values(inv.stacks)) if (other.def === original.id && (mine(other) || !heldByOthers)) other.def = id;
         return;
     }
     for (const [key, id] of Object.entries(inv.aliases)) if (id === original.id) delete inv.aliases[key];

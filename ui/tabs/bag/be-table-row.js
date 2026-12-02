@@ -18,7 +18,7 @@ export function tableRow(view, { model, draft, change }) {
   const close = () => panel.replaceChildren();
   const moveBtn = button({ label: 'Move to…', className: 'be-move-btn', onClick: () => {
     if (panel.childElementCount) close();
-    else panel.append(moveToPanel({ key, item: view.item, qty: view.qty, model, draft, change, done: close }));
+    else panel.append(moveToPanel({ key, item: view.item, qty: Number(row.querySelector('.be-cell-qty')?.value) || view.qty, model, draft, change, done: close }));
   } });
   row.append(
     h('div', { class: 'be-c be-name' },
