@@ -79,10 +79,32 @@ test('the Story page lists every tracker and key; a map over ten keys shows the 
   assert.deepEqual(story.groups.map(group => group.open), [true, true]);
 });
 
-test('the You hint names the groups and the maps that leave out their keys at 0; one map without a noun says "keys"; no group, no hint', () => {
-  const group = (title, trackers) => ({ key: title.toLowerCase(), title, trackers });
+test('the You hint names the pack groups and the maps that leave out their keys at 0; one map without a noun says "keys"; no group, no hint', () => {
+  const group = (title, trackers) => ({ key: title.toLowerCase(), title, packTab: true, trackers });
   const map = (name, noun) => ({ id: name, name, showInYou: true, parts: [{ type: 'map', noun, rows: [{ key: 'a', value: 3 }] }] });
   assert.equal(trackersForYou({ groups: [group('Reputation', [map('Standing')])] }).hint, 'Grouped the way the pack groups them (its Reputation tab). Standing shows only the keys that have moved from 0; the Story page shows all of them.');
   assert.equal(trackersForYou({ groups: [group('Holding', [{ id: 'h', name: 'H', showInYou: true, parts: [{ type: 'lines', rows: [] }] }])] }).hint, 'Grouped the way the pack groups them (its Holding tab).');
   assert.equal(trackersForYou({ groups: [] }).hint, '');
+});
+
+test('the You hint calls the maps by their short names, as the mock does, unless two short names would be the same', () => {
+  const you = trackersForYou(selectPlayTrackers(trackerAnswers()));
+  assert.equal(you.hint, 'Grouped the way the pack groups them (its Reputation and Holding tabs). Standing and Fame show only the powers and regions that have moved from 0; the Story page shows all of them.');
+  const map = name => ({ id: name, name, showInYou: true, parts: [{ type: 'map', rows: [{ key: 'a', value: 3 }] }] });
+  const twin = trackersForYou({ groups: [{ key: 'r', title: 'R', packTab: true, trackers: [map('Fame in the north'), map('Fame in the south')] }] });
+  assert.match(twin.hint, / Fame in the north and Fame in the south show only/u);
+});
+
+test('your own trackers\' group and a chat block\'s group are not a pack tab: the hint does not call them one', () => {
+  const map = name => ({ id: name, name, showInYou: true, parts: [{ type: 'map', rows: [{ key: 'a', value: 3 }] }] });
+  const own = { key: 'own', title: 'Your trackers', packTab: false, trackers: [map('Debts')] };
+  assert.equal(trackersForYou({ groups: [own] }).hint, 'Debts shows only the keys that have moved from 0; the Story page shows all of them.');
+  assert.equal(trackersForYou({ groups: [{ ...own, trackers: [{ id: 'n', name: 'Notes', showInYou: true, parts: [{ type: 'lines', rows: [] }] }] }] }).hint, '');
+  const pack = { key: 'reputation', title: 'Reputation', packTab: true, trackers: [map('Standing with the powers')] };
+  assert.match(trackersForYou({ groups: [pack, own] }).hint, /^Grouped the way the pack groups them \(its Reputation tab\)\. Standing and Debts show/u);
+  const pinned = { module: 'chat/debts', packId: 'chat', pinned: true, definition: { scope: 'chat', show: { card: true, into: 'ledger' }, state: { by: { type: 'map', keys: ['a'], values: { type: 'int', min: -10, max: 10 } } } } };
+  const read = name => (name === 'dataModules.setup' ? [pinned] : name === 'dataModules.view' ? { chat: { by: { a: 2 } } } : []);
+  const model = selectPlayTrackers(read);
+  assert.deepEqual(model.groups.map(group => [group.key, group.packTab]), [['ledger', false]]);
+  assert.doesNotMatch(trackersForYou(model).hint, /Grouped/u);
 });

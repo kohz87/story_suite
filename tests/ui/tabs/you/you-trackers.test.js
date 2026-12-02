@@ -24,7 +24,7 @@ test('the You tab draws Trackers under Skills: its pack, the groups, each card w
   assert.deepEqual(texts(section, '.tk-name'), ['Standing with the powers · the ones you have met', 'Fame by region · where you are known', 'Your Holding']);
   assert.deepEqual(texts(section.querySelector('[data-tracker="pack.ersveil-game/standing"]'), '.tk-v'), ['+6', '-4', '+2', '+12', '-15']);
   assert.equal(section.querySelector('[data-tracker="pack.ersveil-game/standing"] .tk-bar i.neg').style.getPropertyValue('left'), '48%');
-  assert.equal(section.querySelector('.tk-hint').textContent, 'Grouped the way the pack groups them (its Reputation and Holding tabs). Standing with the powers and Fame by region show only the powers and regions that have moved from 0; the Story page shows all of them.');
+  assert.equal(section.querySelector('.tk-hint').textContent, 'Grouped the way the pack groups them (its Reputation and Holding tabs). Standing and Fame show only the powers and regions that have moved from 0; the Story page shows all of them.');
   section.querySelector('[data-act="trackers-edit"]').click();
   assert.equal(opened, 1);
 });

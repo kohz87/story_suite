@@ -35,7 +35,7 @@ function fromLine(trackers, names) {
 
 /**
  * `read(name, args)` asks dataModules.setup, dataModules.view and packs.list; `opts.inYou` = this chat's Show in You switches for pack trackers ({ id: bool }).
- * → { count: "3 from Frontier rules", packs: "Frontier rules", groups: [{ key, title, trackers: [{ id, name, pack, showInYou, removable, parts }] }] }.
+ * → { count: "3 from Frontier rules", packs: "Frontier rules", groups: [{ key, title, packTab, trackers: [{ id, name, pack, showInYou, removable, parts }] }] }.
  */
 export function selectPlayTrackers(read, opts = {}) {
   const packs = read('packs.list', {});
@@ -52,9 +52,10 @@ export function selectPlayTrackers(read, opts = {}) {
     const parts = trackerParts(definition, chat, screen ? fieldsNodes(screen.layout?.root) : []);
     if (!parts.length) continue;
     const key = text(screen?.tab) || text(definition.show?.into) || OWN.key;
-    if (!groups.has(key)) groups.set(key, { key, title: '', order: Infinity, trackers: [] });
+    if (!groups.has(key)) groups.set(key, { key, title: '', packTab: false, order: Infinity, trackers: [] });
     const group = groups.get(key);
     group.title ||= text(screen?.tabTitle);
+    group.packTab ||= Boolean(text(screen?.tab));
     const order = Number.isFinite(screen?.order) ? screen.order : Infinity;
     group.order = Math.min(group.order, order);
     const tracker = { id: text(row.module), name: text(screen?.title) || text(definition.name) || text(row.module), pack: text(row.packId), showInYou: shownInYou(row, definition, opts.inYou), removable: row.packId === 'chat', parts, order, pinOrder: pinOrder += 1 };
@@ -64,6 +65,7 @@ export function selectPlayTrackers(read, opts = {}) {
   const sorted = [...groups.values()].sort((a, b) => a.order - b.order).map(group => ({
     key: group.key,
     title: group.title || (group.key === OWN.key ? OWN.title : titled(group.key)),
+    packTab: group.packTab,
     trackers: group.trackers.sort((a, b) => a.order - b.order || a.pinOrder - b.pinOrder).map(({ order: _order, pinOrder: _pin, ...tracker }) => tracker),
   }));
   return { ...fromLine(all, names), groups: sorted };

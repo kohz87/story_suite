@@ -16,14 +16,23 @@ function youPart(part) {
 
 const and = words => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0] ?? '');
 
-// The line under the You groups (the mock's): how they are grouped, and which maps leave out their keys at 0 ('' with no group).
+// A tracker's short name for the hint, as the mock says it: "Standing with the powers" → "Standing", "Fame by region" → "Fame".
+const SHORT_CUT = /\s+(?:with|by|of|in|for|at|on)\s+.*$/iu;
+function shortNames(names) {
+  const short = names.map(name => name.replace(SHORT_CUT, '') || name);
+  return new Set(short).size === short.length ? short : names;
+}
+
+// The line under the You groups (the mock's): how they are grouped (only the groups that are a pack's tabs; your own trackers'
+// group and a chat block's group are not), and which maps leave out their keys at 0 ('' with no group).
 function youHint(groups, maps) {
   if (!groups.length) return '';
-  const titles = groups.map(group => group.title).filter(Boolean);
-  const grouped = `Grouped the way the pack groups them${titles.length ? ` (its ${and(titles)} tab${titles.length > 1 ? 's' : ''})` : ''}.`;
+  const titles = groups.filter(group => group.packTab).map(group => group.title).filter(Boolean);
+  const grouped = titles.length ? `Grouped the way the pack groups them (its ${and(titles)} tab${titles.length > 1 ? 's' : ''}).` : '';
   if (!maps.length) return grouped;
   const nouns = [...new Set(maps.map(t => t.noun || 'keys'))];
-  return `${grouped} ${and(maps.map(t => t.name))} show${maps.length > 1 ? '' : 's'} only the ${and(nouns)} that have moved from 0; the Story page shows all of them.`;
+  const left = `${and(shortNames(maps.map(t => t.name)))} show${maps.length > 1 ? '' : 's'} only the ${and(nouns)} that have moved from 0; the Story page shows all of them.`;
+  return grouped ? `${grouped} ${left}` : left;
 }
 
 /** `model` = selectPlayTrackers' answer → the same shape with the You cut and its `hint`; each group has `open` (false when it has only empty lines). */
