@@ -637,7 +637,7 @@ These settle questions agents raised; the host changes they need are made at int
     also answers `rank` and `rankLabel`, Home shows the label ("GUILD RANK …") with its pencil first, the tail line is `{{user}}: Guild rank …;
     wears …; condition …`, and Story Director's Status card has a row under the label. Without one: no Rank anywhere (the grammar line, the
     answer, the tail and Home leave it out), `~ you rank:` leaves the rank part out with the Problem "This story has no rank…" (the line's wearing and condition still apply; a line with the rank alone is refused), and `scene.you`
-    refuses a `rank`; a value already stored is kept and comes back when a pack gives a Rank again. Ersveil declares "Guild rank".
+    refuses a `rank`; a value already stored is kept and comes back when a pack gives a Rank again. Ersveil declares none since game pack 1.3.0: its Guild rank is the Guild data module, shown as a card chip.
     **Lasting body and age** (rule mark `youBody`; a reply without it leaves both labels unused). `body:` is a lasting description of the
     reader's character's body (build, height, face, scars; at most 300 characters), apart from `outfit` and `look`: a move never clears it,
     another one replaces it, an empty one clears it (`scene.you` takes `body` too). `age: 12` (a whole number of years) on a clock with a full
