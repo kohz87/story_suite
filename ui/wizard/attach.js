@@ -32,12 +32,12 @@ export function attachWizard({ doc, ctx = () => null, sdk, suite, screens = null
     if (id !== WIZARD_ID) {
       // (any other id: a screen a registered module declares, drawn from its widget; false when none does)
       if (!screens?.find?.(id)) return false;
-      if (!suite?.isOpen?.()) suite?.open?.('now');
+      if (!suite?.isOpen?.()) suite?.open?.('game');
       return plugin.open(id, _payload, { onEnd }) || { ok: false, code: 'FAILED', message: OFF };
     }
     if (play.isOpen()) return { ok: false, code: 'FAILED', message: BUSY };
     if (!skillsOn()) return { ok: false, code: 'FAILED', message: OFF };
-    if (!suite?.isOpen?.()) suite?.open?.('now');
+    if (!suite?.isOpen?.()) suite?.open?.('game');
     return play.open() || { ok: false, code: 'FAILED', message: OFF };
   }
 

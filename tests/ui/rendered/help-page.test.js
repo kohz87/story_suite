@@ -46,8 +46,7 @@ for (const [width, height] of [[390, 844], [1280, 900]]) {
       try {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=now`);
         await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
-        await page.waitForSelector('.shd .ttl small');
-        if (width < 600) await page.click('.ghome [data-top="settings"]');
+        await page.waitForSelector('.gframe');
         await page.click('[data-category="help"] >> visible=true');
         await page.waitForSelector('.helplist');
         await page.click('.hq-t >> nth=1');

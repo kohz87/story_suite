@@ -75,7 +75,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
     handlers: {
       onEdit: editReply, onRereadAt: rereadAt,
       onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) rereadAt(at); },
-      onOpenSuite: () => suite.open('game'), onOverdue: () => suite.open('story'), onOffers: () => suite.settings(), // (the pack offers live in Settings › Packs and trackers now)
+      onOpenSuite: () => suite.open('game'), onOverdue: () => suite.open('story'), onOffers: () => suite.open('packs'), // (the pack offers are drawn on the Packs page)
       onOpenPerson: openPersonOr, onChoice: putChoice,
     },
   });

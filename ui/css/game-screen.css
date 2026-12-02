@@ -135,3 +135,5 @@
 }
 .su-root .gframe .setw2 .multi{gap:6px 8px}.su-root .gframe .setw2 .multi label{min-height:0;gap:4px}.su-root .gframe .setw2 .multi input{width:46px}
 @media (pointer:coarse){.su-root .gframe .setw2 .multi label{min-height:44px}}
+/* The category heading already names the page: the prompts page's own title would show it twice */
+.su-root .gframe .pb-page > .pb-title{display:none}
