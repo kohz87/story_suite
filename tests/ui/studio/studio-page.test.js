@@ -98,7 +98,7 @@ test('Ersveil opens, the checker takes it, every part has a page and Export give
     assert.equal(got.text, want.text, 'pack.json comes back as it was');
     assert.deepEqual(got.files.map(file => [file.name, file.size]), want.files.map(file => [file.name, file.size]), 'the same portraits come back');
     assert.equal(got.files.length, 31);
-    assert.match(await page.textContent('.st-note'), /Exported ersveil-4\.3\.1\.zip\./);
+    assert.match(await page.textContent('.st-note'), /Exported ersveil-4\.3\.2\.zip\./);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

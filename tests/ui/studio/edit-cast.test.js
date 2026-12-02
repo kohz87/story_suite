@@ -82,7 +82,7 @@ test('a companion shows every field behind "more fields"; a figure only the ligh
     const light = figure.draw();
     for (const key of ['id', 'aliases', 'look', 'start.place', 'birthday', 'protected']) assert.ok(field(light, key), key);
     assert.equal(field(light, 'voice'), null);
-    assert.match(light.querySelector('.st-morebar').textContent, /A figure needs only a name; 16 companion fields are not shown/);
+    assert.match(light.querySelector('.st-morebar').textContent, /A figure needs only a name; 15 companion fields are not shown/);
     light.querySelector('.st-every').click();
     assert.ok(field(figure.draw(), 'voice'));
 });
