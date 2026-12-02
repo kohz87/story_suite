@@ -1643,7 +1643,7 @@
   "modules/inventory/bag-text-match.js": "Matches the item lines of the edited Bag text to the lines it opened with: same lines, then moves by name, then renames by position under the same header or the one it was renamed into, joining headers only when the pairing is not a guess.",
   "modules/inventory/bag-text-checks.js": "Checks the Bag text a single line cannot: lines of one item agree on name, note and group, and a new line takes no name already written.",
   "modules/inventory/bag-text-ops.js": "Turns the matched, removed and added Bag text lines into the one Bag Edit payload: renames, counts, notes, groups, moves, adds, deletes, take-backs.",
-  "modules/inventory/bag-text-plan.js": "Turns the edited Bag text into one inventory.bagEdit payload (lines, carriers, limits), or the lines to fix, with the edited text read and its new groups.",
+  "modules/inventory/bag-text-plan.js": "Turns the edited Bag text into one inventory.bagEdit payload (lines, carriers, limits, purse), or the lines to fix, with the edited text read and its new groups.",
   "modules/inventory/bag-take-back.js": "Takes a companion's keepsake back in a Bag Edit: as your item again, on a stack of its own when the Save moves or changes it, or let go.",
   "ui/tabs/bag/bag-text-window.js": "Opens the Bag's Edit as text in the shared edit window: help line and chips, text and preview, the status, and one inventory.bagEdit on Save.",
   "ui/tabs/bag/bag-text-editor.js": "The Bag text box: a plain text box over a coloured, numbered copy of its text, with the lines it cannot read marked and explained.",
@@ -1698,5 +1698,9 @@
   "tests/modules/inventory/bag-v4-flow.test.js": "Tests Bag v4 through the real pipeline: a typical text edit, the story's mount, '| on:' and stabling lines, reach, and replay equal to live.",
   "tests/modules/inventory/bag-v4-turn.test.js": "Tests turning a bag or mount you already have into a carrier from the Bag text, the line errors for a kept line or a rename onto its name, and its replay.",
   "tests/ui/tabs/bag/bag-tree-table.test.js": "Tests the Bag tab's Bag v4 tree: owners with tags, carrier and category bars at their level, indented rows and load chips.",
-  "tests/packs/item-carrier.test.js": "Tests a pack item's carry number and carrier kind (bag or mount) and their defs, and a bad kind refused."
+  "tests/packs/item-carrier.test.js": "Tests a pack item's carry number and carrier kind (bag or mount) and their defs, and a bad kind refused.",
+  "modules/inventory/bag-text-purse.js": "The Bag text's purse line: writes the purse as the card shows it and reads it back in the card's units, the coins' names or a plain number.",
+  "tests/modules/inventory/bag-text-purse.test.js": "Tests the Bag text's purse line: card words, reading units in any order, line errors, the line first, and the purse in the Save's payload.",
+  "tests/modules/inventory/bag-purse-flow.test.js": "Tests the Bag text's purse line through the real pipeline: starting purse before the first reply, a correction after, one Save, replay equal to live.",
+  "tests/ui/tabs/bag/bag-text-purse.test.js": "Tests the Bag Edit window's purse line: the first line coloured, the purse first in the preview, the one Save, a line error waiting Save."
 }
