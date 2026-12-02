@@ -770,7 +770,7 @@
   "ui/tabs/world/map-pinch.js": "Two-finger maths for the World map: the finger spacing and midpoint as box fractions, and the view a pinch gives (spreading zooms in, a moving midpoint pans).",
   "ui/tabs/world/map-tap.js": "Double-tap test for the World map: two taps close in time and place make a double tap.",
   "ui/tabs/world/map-gestures.js": "Attaches the World map gestures to its box: wheel and trackpad zoom about the pointer, pinch, drag to pan when zoomed in, double click or double tap to zoom in one step, and touch-action by zoom.",
-  "ui/tabs/world/map.js": "Builds the map card: a pan-and-pinch SVG of plain place dots, roads and the trip line, with zoom, reset and line controls; labels that would overlap wait for a closer zoom.",
+  "ui/tabs/world/map.js": "Builds the map card: an SVG of plain place dots, roads and the trip line, with zoom, reset and line controls and the wheel, pinch, drag and double-tap gestures bound by map-gestures.js; labels that would overlap wait for a closer zoom.",
   "ui/tabs/world/place-sheet.js": "Builds the place sheet: kind, region, danger, distance from you, news, quests and people for one map place.",
   "ui/tabs/world/trip.js": "Builds the trip card and one-line trip summary, and words travel times (8-hour travel days, no half-day rounding).",
   "ui/tabs/world/world.js": "Composes the World tab: a Map / News / Factions switch over one body, the place sheet, and links between the views.",

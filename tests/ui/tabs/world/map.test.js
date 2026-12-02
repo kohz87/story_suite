@@ -118,7 +118,13 @@ test('dragging pans the view and a drag that starts on a place does not', () => 
   installFakeDom();
   const { card } = make('default', undefined, { width: 820 });
   const box = card.querySelector('.mapbox');
+  box.dispatch('pointerdown', { pointerId: 9, clientX: 100, clientY: 100, target: box });
+  box.dispatch('pointermove', { pointerId: 9, clientX: 60, clientY: 100 });
+  box.dispatch('pointerup', { pointerId: 9 });
+  const opened = viewBox(card);
+  card.zoom(1);
   const start = viewBox(card);
+  assert.ok(start[2] < opened[2]);
   box.dispatch('pointerdown', { pointerId: 1, clientX: 100, clientY: 100, target: box });
   box.dispatch('pointermove', { pointerId: 1, clientX: 90, clientY: 100 });
   box.dispatch('pointerup', { pointerId: 1 });
