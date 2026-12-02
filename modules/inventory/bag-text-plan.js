@@ -9,6 +9,17 @@ import { bagTextChecks } from './bag-text-checks.js';
 import { lineOps } from './bag-text-ops.js';
 import { carrierOps } from './bag-text-carriers.js';
 import { limitOps } from './bag-text-limits.js';
+import { readPurse } from './bag-text-purse.js';
+
+// The purse line's change (H25): `{ op, errors, amount }`. `op` is the payload's `purse` (`{ amount, starting? }`) when the line reads as
+// another amount than the model's; `amount` what the purse is after the Save (null when the model has none). Removing the line changes nothing.
+function purseOp(model, parsed) {
+  const now = Number.isFinite(model?.purse) ? model.purse : null;
+  if (!parsed.purse || now === null) return { op: null, errors: [], amount: now };
+  const read = readPurse(parsed.purse.text, model.currency);
+  if (read.error) return { op: null, errors: [{ line: parsed.purse.line, message: `Line ${parsed.purse.line}: ${read.error}` }], amount: now };
+  return { op: read.amount === now ? null : { amount: read.amount, ...(model.starting === true ? { starting: true } : {}) }, errors: [], amount: read.amount };
+}
 
 /**
  * The start text read, with each line's ref and the carriers the Bag has (`known`, for reading the edited text): `{ before, known }`.
@@ -29,17 +40,19 @@ export function readStart(model, start, ctx = {}) {
 
 /**
  * `model` the Bag Edit model; `start` = `{ text, refs }` (bagText); `text` the edited text; `ctx` = `{ reader, people }` (parseBagText's).
- * → `{ payload, errors, parsed, fresh }`: `payload` is null when nothing changed or a line is wrong; `errors` `[{ line, message }]` in line
+ * → `{ payload, errors, parsed, fresh, purse }`: `payload` is null when nothing changed or a line is wrong; `errors` `[{ line, message }]` in line
  * order; `parsed` the edited text read (without a line a header turned into its carrier, which is shown as that header); `fresh` the keys
- * of its groups the start text did not have.
+ * of its groups the start text did not have; `purse` what the purse is after the Save (H25: the purse line, sent as `purse` when it
+ * changes, `starting` while `model.starting` says the story has not begun), null when the model has none.
  */
 export function planBagText(model, start, text, ctx = {}) {
   const { before, known } = readStart(model, start, ctx);
   let parsed = parseBagText(text, { ...ctx, known });
   const had = new Set(before.groups.map(group => group.key));
   const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
-  const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh });
-  if (parsed.errors.length) return done([...parsed.errors]);
+  const purse = purseOp(model, parsed);
+  const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh, purse: purse.amount });
+  if (parsed.errors.length || purse.errors.length) return done([...parsed.errors, ...purse.errors]);
   const matched = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
   const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs);
@@ -67,5 +80,6 @@ export function planBagText(model, start, text, ctx = {}) {
   if (carriers.moves.length || lines.moves.length || off.length) payload.moves = [...carriers.moves, ...lines.moves, ...off];
   if (limits.limits.length) payload.limits = limits.limits;
   if (limits.caps.length) payload.caps = limits.caps;
-  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh };
+  if (purse.op) payload.purse = purse.op;
+  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount };
 }

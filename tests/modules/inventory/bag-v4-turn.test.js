@@ -84,8 +84,9 @@ test('a carrier header renamed to the name of a thing you have asks which is mea
   await host.send('Kit.', reply('Packed.', ['+ item Satchel | carry: 5', '+ item Rope | in: Satchel', '+ item Leather pack']));
   const renamed = plan(host, text => text.replace('[Carried > Satchel | 5]', '[Carried > Leather pack | 5]'));
   assert.equal(renamed.payload, null);
-  assert.deepEqual(renamed.errors.map(error => error.line), [4]);
-  assert.match(renamed.errors[0].message, /is this Satchel renamed, or your Leather pack \(line 2\) made the bag or mount\? Rename that Leather pack and Save first, or delete its line/);
+  // (the purse line and a blank line come first: H25)
+  assert.deepEqual(renamed.errors.map(error => error.line), [6]);
+  assert.match(renamed.errors[0].message, /is this Satchel renamed, or your Leather pack \(line 4\) made the bag or mount\? Rename that Leather pack and Save first, or delete its line/);
   assert.equal(renamed.parsed.items.filter(item => item.name === 'Leather pack').length, 1, 'both things stay shown');
   const both = plan(host, text => text.replace('Leather pack | 1 |', 'Old pack | 1 |').replace('[Carried > Satchel | 5]', '[Carried > Leather pack | 5]'));
   assert.equal(both.payload, null, 'renamed in the same Save: still asked, never guessed');

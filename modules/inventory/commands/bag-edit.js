@@ -1,7 +1,8 @@
 // The Bag Edit window's Save (H10): `inventory.bagEdit` applies one whole Save as one reader edit: the categories, then the containers and
 // carriers made, then the table's new rows, the keepsakes taken back (H20) and the table's edits (H17), the carriers' numbers (H22), the moves,
-// then the containers removed and the table's deleted rows, then the limits and caps (H22). Any refusal ends the Save with nothing changed.
-// Replay is guarded (bag-edit-guard.js).
+// then the containers removed and the table's deleted rows, then the limits and caps (H22), then the purse (H25: wallet.set's own handler,
+// run for the reader in this Save, with its words and what the narrator is told). Any refusal ends the Save with nothing changed. Replay is
+// guarded (bag-edit-guard.js).
 
 import { byReader } from '../edit-parts/carry.js';
 import { stackIn } from '../stacks.js';
@@ -16,12 +17,13 @@ import { editTableRow } from '../bag-table-row-edit.js';
 import { deleteTableRow } from '../bag-table-row-delete.js';
 import { keepsakePeople } from '../keepsake-people.js';
 import { takeBackRow } from '../bag-take-back.js';
-import { TOLD } from './wallet.js';
+import { TOLD, createWalletCommands } from './wallet.js';
 
 const NEW = 'new:';
 
 /** The Save's `inventory.bagEdit` command table entry; `env` as createInventoryCommands gives it (for making a container's item). */
 export function createBagEditCommands(env) {
+    const setPurse = createWalletCommands(env, null)['wallet.set'];
     return {
         'inventory.bagEdit'(ctx, payload = {}) {
             byReader(ctx);
@@ -64,13 +66,15 @@ export function createBagEditCommands(env) {
             for (const id of edit.table.delete) deleteTableRow(ctx, inv, idOf(id, 'An item'));
             for (const row of edit.limits) setLimit(ctx, inv, row.owner, row.value);
             for (const row of edit.caps) setCap(ctx, inv, row.place, row.value);
+            const purse = edit.purse ? setPurse(ctx, { amount: edit.purse.amount, ...(edit.purse.starting ? { starting: true } : {}) }) : null;
             const changed = edit.categories.add.length + edit.categories.rename.length + edit.categories.set.length
                 + edit.containers.add.length + edit.containers.rename.length + edit.containers.remove.length + edit.moves.length
                 + edit.table.add.length + edit.table.edit.length + edit.table.delete.length + edit.takeBack.length
                 + edit.carriers.set.length + edit.limits.length + edit.caps.length;
+            if (purse && !changed) return purse;
             return {
-                summary: changed ? 'You reorganise the Bag.' : 'Nothing in the Bag changes.',
-                data: { edit: true, changed, told: TOLD.editKit },
+                summary: [changed ? 'You reorganise the Bag.' : 'Nothing in the Bag changes.', purse?.summary].filter(Boolean).join(' '),
+                data: { edit: true, changed, told: [TOLD.editKit, purse?.data.told].filter(Boolean).join(' '), ...(purse ? { from: purse.data.from, to: purse.data.to } : {}) },
                 narrate: true,
             };
         },
