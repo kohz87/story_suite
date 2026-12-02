@@ -84,8 +84,11 @@ test('the Edit button shows only when the Bag can be edited, and asks for the wi
   assert.equal(asked, 1);
 });
 
-test('a group the reader named shows under that name', () => {
+test('a category path shows as folds under its names, and a deeper level counts in its parent', () => {
   installFakeDom();
-  const vm = bagView({ carried: [{ type: 'kind', kind: 'grp-camp', name: 'Camp kit', rows: [bagRow('wire', 'Snare wire')] }], equipment: [], left: [] });
+  const deeper = { type: 'path', name: 'Snares', key: 'Camp kit/Snares', rows: [bagRow('wire', 'Snare wire')], groups: [] };
+  const vm = bagView({ carried: [{ type: 'path', name: 'Camp kit', key: 'Camp kit', rows: [bagRow('tent', 'Tent')], groups: [deeper] }], equipment: [], left: [] });
   assert.equal(vm.carried.groups[0].title, 'Camp kit');
+  assert.equal(vm.carried.groups[0].count, 2);
+  assert.equal(vm.carried.groups[0].groups[0].title, 'Snares');
 });

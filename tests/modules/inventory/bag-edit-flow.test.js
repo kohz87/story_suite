@@ -65,19 +65,15 @@ test('a refused Save changes nothing, and a rewind to before the Save takes the 
     assert.equal(stacksNamed(host, 'Quiver').length, 0);
 });
 
-test('a new category, a rename and an item moved into it show in the Bag and survive a rebuild and a reload', async t => {
+test('a category path set in the table shows in the Bag and survives a rebuild and a reload', async t => {
     const host = await kit(t);
     const rope = stacksNamed(host, 'Rope')[0].id;
-    const result = await host.sdk.command('inventory.bagEdit', {
-        categories: { add: [{ ref: 'c1', name: 'Camp kit' }], rename: [{ id: 'supply', name: 'Stores' }], order: ['new:c1', 'quest', 'equipment', 'consumable', 'supply', 'material', 'goods'], set: [{ stack: rope, group: 'new:c1' }] },
-    });
+    const result = await host.sdk.command('inventory.bagEdit', { table: { edit: [{ stack: rope, path: ['Camp kit', 'Ropes'] }] } });
     assert.equal(result.ok, true, result.message);
-    const kinds = bag(host).carried.filter(node => node.type === 'kind');
-    assert.equal(kinds[0].name, 'Camp kit');
-    assert.deepEqual(kinds[0].rows.map(row => row.name), ['Rope']);
-    assert.equal(host.head().domains.inventory.defs[stacksNamed(host, 'Rope')[0].def].kind !== undefined, true);
-    await same(t, host, 'category made');
+    const camp = bag(host).carried.find(node => node.type === 'path' && node.name === 'Camp kit');
+    assert.deepEqual(camp.groups[0].rows.map(row => row.name), ['Rope']);
+    await same(t, host, 'path set');
     await host.send('Later.', reply('Later.', ['+ coin 1']));
-    assert.equal(host.sdk.query('inventory.bagEdit', {}).categories[0].name, 'Camp kit');
+    assert.deepEqual(host.sdk.query('inventory.bagEdit', {}).items.find(item => item.stack === rope).path, ['Camp kit', 'Ropes']);
     await same(t, host, 'later message');
 });

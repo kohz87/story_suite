@@ -15,7 +15,9 @@ function dropTargets(model, draft, change) {
   for (const place of model.places) targets.push({ label: `Left at ${place}`, where: `left:${place}` });
   return h('div', { class: 'be-drops', dataset: { section: 'drops' } }, targets.map(target => {
     const chip = h('span', { class: 'be-drop', dataset: { to: target.where } }, target.label);
-    attachDropZone(chip, { where: target.where }, (key, to) => change(now => dropOn(now, key, to), true));
+    // (only gear is worn: a drop of anything else on Worn changes nothing)
+    const wearable = key => model.items.find(item => item.stack === key)?.kind === 'equipment';
+    attachDropZone(chip, { where: target.where }, (key, to) => { if (to.where !== 'worn' || wearable(key)) change(now => dropOn(now, key, to), true); });
     return chip;
   }));
 }

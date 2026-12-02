@@ -2,7 +2,7 @@
 import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTable } from '../tabs/bag/bag-table.js';
 import { itemSheet } from '../tabs/bag/item-sheet.js';
-import { openBagEdit } from '../tabs/bag/bag-edit-window.js';
+import { openTableEdit } from '../tabs/bag/be-table-window.js';
 import { youTab } from '../tabs/you/you-tab.js';
 import { openEditWindow } from '../tabs/you/edit-window.js';
 import { writeId } from '../tabs/you/write-id.js';
@@ -64,8 +64,8 @@ export function createTabViews(ctx) {
         onEdit: stack => items[stack] && own.openSheet(itemSheet(items[stack], sheetCtx), items[stack].name),
         onDrop: async stack => { await port.command('inventory.drop', { stack }); own.close(); },
         onTakeBack: (person, name) => port.command('inventory.takeBack', { person, name }),
-        // (the Bag's overall Edit: containers, categories and moves, saved as one `inventory.bagEdit`)
-        onBagEdit: vm.edit ? () => openBagEdit(vm.edit, { doc, host: ctx.sheetHost ?? null, onSave: async payload => {
+        // (the Bag's overall Edit: a free-form table of every item, saved as one `inventory.bagEdit`)
+        onBagEdit: vm.edit ? () => openTableEdit(vm.edit, { doc, host: ctx.sheetHost ?? null, onSave: async payload => {
           const answer = await port.command('inventory.bagEdit', payload);
           if (answer?.ok === false) return answer;
           ctx.refresh?.();

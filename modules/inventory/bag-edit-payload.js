@@ -2,7 +2,10 @@
 //   categories: { add: [{ ref, name }], rename: [{ id, name }], order: [id], set: [{ stack, group }] }
 //   containers: { add: [{ ref, name }], rename: [{ stack, name }], remove: [stack] }
 //   moves: [{ stack, to, container?, slot?, person?, place? }]
+//   table: { add, edit, delete }   (H17, the free-form table: bag-table-payload.js)
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.
+
+import { parseTable } from './bag-table-payload.js';
 
 export const BAG_EDIT_LIMIT = 200;
 const TO = ['carried', 'worn', 'give', 'left'];
@@ -51,5 +54,6 @@ export function parseBagEdit(ctx, payload) {
             remove: list(ctx, conts.remove, 'containers.remove').map(id => text(ctx, id, 'A container')),
         },
         moves,
+        table: parseTable(ctx, edit.table),
     };
 }

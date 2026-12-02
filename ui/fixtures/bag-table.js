@@ -16,12 +16,13 @@ export function bagTableFixture({ rpg } = {}) {
   return { ...bagView(answer, { newStacks: ['oat'] }), items, rpg: old.rpg, givees: old.givees ?? [], edit: editModel(items) };
 }
 
-// The Edit window's model for the harness (the shape of inventory.bagEdit): every sample item, carried, in the Bag's default categories.
+// The Edit window's model for the harness (the shape of inventory.bagEdit): every sample item, carried, each with its definition ID, category path and description.
 function editModel(items) {
   const kinds = ['quest', 'equipment', 'consumable', 'supply', 'material', 'goods'];
   const names = { quest: 'Quest', equipment: 'Gear', consumable: 'Food', supply: 'Supplies', material: 'Materials', goods: 'Goods' };
   const rows = items.map((item, n) => ({
     stack: item.stack, def: `sample/${item.stack}`, name: item.name, qty: item.qty ?? 1, kind: kinds[n % kinds.length], group: kinds[n % kinds.length],
+    defId: `sample/${item.stack}`, path: [names[kinds[n % kinds.length]]], desc: item.desc ?? '',
     inside: null, worn: null, place: null, slot: null, holds: item.stack === 'pack' ? 2 : 0,
     boxes: items.filter(box => box.stack === 'pack' && box.stack !== item.stack).map(box => ({ stack: box.stack, name: box.name })),
   }));

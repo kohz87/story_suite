@@ -4,10 +4,11 @@
 //   delete: [stack]                                   the item goes (a container's contents go Carried, loose)
 // A `path` is a list of up to three level names ([] = the kind's group). Refusals are ctx.fail.
 
-import { BAG_EDIT_LIMIT } from './bag-edit-payload.js';
 import { BAG_PATH_DEPTH, BAG_SEGMENT_MAX } from './bag-path.js';
 import { MAX_NAME } from './state.js';
 
+// (the same limit as the other lists of a Bag Edit: bag-edit-payload.js)
+const BAG_EDIT_LIMIT = 200;
 const record = (ctx, value, what) => (value && typeof value === 'object' && !Array.isArray(value) ? value : ctx.fail('INVALID', `${what} must be a record.`));
 const text = (ctx, value, what) => (typeof value === 'string' && value.trim() && value.length <= 200 ? value : ctx.fail('INVALID', `${what} must be text.`));
 const blankOk = (ctx, value, what, max) => (value === undefined || value === null ? '' : typeof value === 'string' && value.length <= max ? value : ctx.fail('INVALID', `${what} must be text.`));

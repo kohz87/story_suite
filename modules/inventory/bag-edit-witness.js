@@ -2,6 +2,7 @@
 // they sit in or hold, which decide the nesting rule), their definitions, the category groups, and the people it may give to. Taken from the
 // state before the Save runs; a Re-read that changes any of it leaves the whole Save off. Pure.
 
+import { tableNamed, tableDefWitness } from './bag-table-witness.js';
 import { holderOf, contentsOf } from './container-holder.js';
 
 // The IDs a payload names as they are stored (a `new:` reference is made by the Save itself and is not in the state yet).
@@ -11,6 +12,7 @@ function namedIn(payload) {
     for (const row of payload?.containers?.rename ?? []) take(row?.stack);
     for (const id of payload?.containers?.remove ?? []) take(id);
     for (const row of payload?.categories?.set ?? []) take(row?.stack);
+    for (const id of tableNamed(payload?.table)) take(id);
     for (const row of payload?.moves ?? []) { take(row?.stack); take(row?.container); }
     return ids;
 }
@@ -42,7 +44,7 @@ export function bagEditWitness(inv, payload, people = []) {
     const defIds = [...new Set(stackIds.map(id => inv.stacks[id].def))].sort();
     const defs = defIds.filter(id => inv.defs?.[id]).map(id => {
         const def = inv.defs[id];
-        return [id, { name: def.name, kind: def.kind, group: def.group ?? null, stack: def.stack, slot: def.slot ?? null }];
+        return [id, { ...tableDefWitness(def), kind: def.kind, group: def.group ?? null, stack: def.stack, slot: def.slot ?? null }];
     });
     const givenTo = [...new Set((payload?.moves ?? []).filter(move => move?.to === 'give').map(move => String(move.person)))].sort();
     return {

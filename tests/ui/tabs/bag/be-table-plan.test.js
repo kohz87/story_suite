@@ -83,3 +83,10 @@ test('a blank name adds nothing; a moved row with no other change still plans it
   const plan = parsed(planBagTable(model, setRowDraft(draft, 's-arrows', { where: 'left:the cabin' })));
   assert.deepEqual(plan.moves, [{ stack: 's-arrows', to: 'left', place: 'the cabin' }]);
 });
+
+test('deleting a left or worn row sends it carried first, in the same Save', () => {
+  const { model, draft } = fixture();
+  const plan = parsed(planBagTable(model, deleteRowDraft(draft, 's-arrows-left')));
+  assert.deepEqual(plan.table.delete, ['s-arrows-left']);
+  assert.deepEqual(plan.moves, [{ stack: 's-arrows-left', to: 'carried', container: '' }]);
+});

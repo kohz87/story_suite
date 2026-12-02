@@ -2,40 +2,38 @@
 // group with what is inside it (containers inside containers nest the same way). Pure over the rows the list gives (`stack`, `kind`, `in`).
 
 import { KIND_ORDER } from './state.js';
-import { categoryList, categoryOf } from './bag-categories.js';
+import { CATEGORY_NAMES } from './bag-categories.js';
+import { bagPathTree } from './bag-path-tree.js';
+import { pathOfDef } from './bag-table-model.js';
 
-// The group an item is under (the reader's category, else its kind) and the rank of that group in the Bag's order.
-const groupOf = (inv, row) => (inv?.defs?.[row.def] ? categoryOf(inv, inv.defs[row.def]) : null) ?? row.kind;
-const rankIn = order => kind => (order.includes(kind) ? order.indexOf(kind) : order.length);
+// The top group's rank in the Bag's order: the kind groups' names first (Gear, Food...), then the reader's own names by letter.
+const KIND_RANK = Object.freeze(KIND_ORDER.map(kind => CATEGORY_NAMES[kind] ?? kind));
+const rankOf = name => (KIND_RANK.includes(name) ? KIND_RANK.indexOf(name) : KIND_RANK.length);
+const byTop = (a, b) => rankOf(a.name) - rankOf(b.name) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
+// A path node of bagPathTree as a group of the Bag: its rows, and the deeper levels as groups.
+const pathNode = node => ({ type: 'path', name: node.name, key: node.key, rows: node.items.map(entry => entry.row), groups: node.groups.map(pathNode) });
 
 // The rows held directly by `holder` (null: carried loose), as groups: the containers first (in list order), then the loose ones by kind.
-function groupsWithin(rows, holder, inv, order) {
-    const kindRank = rankIn(order);
+function groupsWithin(rows, holder, inv) {
     // (a row whose container is not among these rows is loose, so nothing drops out of the list)
     const held = rows.filter(row => (rows.some(other => other.stack === row.in) ? row.in : null) === holder);
     const containers = [];
     const loose = [];
     for (const row of held) {
-        if (rows.some(other => other.in === row.stack)) containers.push({ type: 'container', row, groups: groupsWithin(rows, row.stack, inv, order) });
+        if (rows.some(other => other.in === row.stack)) containers.push({ type: 'container', row, groups: groupsWithin(rows, row.stack, inv) });
         else loose.push(row);
     }
-    const kinds = new Map();
-    const names = inv?.groups ? Object.fromEntries(categoryList(inv).map(row => [row.id, row.name])) : null;
-    for (const row of loose) {
-        const key = groupOf(inv, row);
-        if (!kinds.has(key)) kinds.set(key, []);
-        kinds.get(key).push(row);
-    }
-    const byKind = [...kinds.keys()].sort((a, b) => kindRank(a) - kindRank(b) || (a < b ? -1 : a > b ? 1 : 0))
-        .map(kind => ({ type: 'kind', kind, ...(names?.[kind] ? { name: names[kind] } : {}), rows: kinds.get(kind) }));
-    return [...containers, ...byKind];
+    const tree = bagPathTree(loose.map(row => ({ row, path: inv?.defs?.[row.def] ? pathOfDef(inv.defs[row.def]) : [CATEGORY_NAMES[row.kind] ?? row.kind] })));
+    const byPath = tree.groups.map(pathNode).sort(byTop);
+    return [...containers, ...byPath];
 }
 
 /**
  * The Carried groups: `[{ type: 'container', row, groups }]` for a container with something inside (its `groups` the same shape, nested),
- * and `[{ type: 'kind', kind, rows }]` for the loose items, by kind (H10: by the reader's category and order when `inv` has any, and then
- * with its `name`). A row holding nothing is an ordinary item. With no `inv` the groups are by kind as before.
+ * and `[{ type: 'path', name, key, rows, groups }]` for the loose items, by category path (H17: up to three levels; an item with no path
+ * of its own is under its kind's group, Gear, Food...). A row holding nothing is an ordinary item. With no `inv` the groups are by kind.
  */
 export function carriedTree(rows, inv = null) {
-    return groupsWithin(rows, null, inv, inv ? categoryList(inv).map(row => row.id) : KIND_ORDER);
+    return groupsWithin(rows, null, inv);
 }

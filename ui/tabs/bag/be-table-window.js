@@ -1,6 +1,6 @@
 // Opens the free-form Bag edit window (H17): the table draft of the model, the frame (bag-edit-frame.js, as H10's window), Save (one `{ table,
 // moves }` through `onSave`) and Cancel (drops the draft). Escape inside a cell only reverts that cell (be-table-cell.js), so it reaches the
-// frame here and closes the window. Same contract as openBagEdit (bag-edit-window.js).
+// frame here and closes the window. Same contract as openBagEdit (the H10 window it replaced).
 
 import { newTableDraft } from './be-table-draft.js';
 import { planBagTable } from './be-table-plan.js';

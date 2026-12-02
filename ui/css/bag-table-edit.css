@@ -1,5 +1,19 @@
-/* The free-form Bag table inside the Bag Edit window (H17): Item | Qty | Description columns with folding groups; every cell is an input that looks
-   like text until it is focused. Colours and fonts are the game screen's (as bag-edit.css). Sizes follow the Bag table (bag-table.css). */
+/* The Bag Edit window (H10 frame, H17 table): the game screen's frame (`.gframe` fills the suite window: the centred box on the desktop, the whole screen on a phone; game.css), Save and
+   Cancel pinned at the bottom, no scrollbar in the body; inside it the free-form Bag table: Item | Qty | Description columns with folding groups; every cell is an input that looks
+   like text until it is focused. Colours and fonts are the game screen's (.gframe variables in game-screen.css). Sizes follow the Bag table (bag-table.css). */
+.su-root .be-win.gframe{z-index:60;display:flex;flex-direction:column;background:var(--gs-bg);color:var(--su-text);font:400 14px/1.45 var(--su-font)}
+.su-root .be-top{flex:none;background:var(--gs-nav)}
+.su-root .be-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;padding:18px 20px}
+.su-root .be-scroll::-webkit-scrollbar{display:none}
+.su-root .be-body{display:flex;flex-direction:column;gap:16px}
+.su-root .be-intro{margin:0;color:var(--su-soft)}
+.su-root .be-txt{min-height:44px;background:var(--gs-btn);border:1px solid var(--gs-ctl);border-radius:10px;padding:8px 12px;color:var(--su-text);font:600 14px var(--su-font);min-width:0}
+.su-root .be-new{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.su-root .be-new .be-txt{flex:1 1 200px}
+.su-root .be-foot{display:flex;flex-direction:column;gap:8px;padding:12px 20px;border-top:1px solid var(--gs-line);background:var(--gs-nav)}
+.su-root .be-foot .err{margin:0;color:#ff8a8a}
+.su-root .be-brow{display:flex;justify-content:flex-end;gap:10px}
+.su-root .be-brow .btn2{min-height:44px;min-width:110px}
 .su-root .be-table{display:flex;flex-direction:column;gap:6px;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:12px;padding:10px 12px}
 .su-root .be-head{display:grid;grid-template-columns:minmax(0,2fr) 64px minmax(0,3fr);gap:10px;font:800 12px var(--su-font);color:var(--su-muted);padding:0 2px}
 .su-root .be-group{border-top:1px solid var(--gs-rule);padding-top:6px}
@@ -27,6 +41,7 @@
 .su-root .be-add-form{display:flex;flex-direction:column;gap:8px;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:10px;padding:10px}
 .su-root .be-num{flex:0 0 96px}
 @media (max-width:700px){
+  .su-root .be-scroll{padding:14px 14px}
   .su-root .be-head{display:none}
   .su-root .be-row{grid-template-columns:minmax(0,1fr) 56px}
   .su-root .be-d{grid-column:1/-1}
