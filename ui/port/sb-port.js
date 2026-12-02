@@ -154,7 +154,7 @@ export function createSbPort({ sdk, writes = null, tools = null, selectors = {},
         if (answer) return answer;
       }
       if (typeof type === 'string' && type.startsWith('tracker.')) {
-        const answer = await trackerCommand(sdk, type, payload).catch(failure);
+        const answer = await trackerCommand(sdk, type, payload, prefs?.chat).catch(failure);
         if (answer) { announce(answer); return answer; }
       }
       if (ALIAS_NAMES.includes(type)) { const answer = await aliasCommand(sdk, type, payload).catch(failure); announce(answer); return answer; }

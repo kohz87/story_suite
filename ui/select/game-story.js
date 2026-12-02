@@ -2,6 +2,9 @@
 // Everything the Director plans is plan content: while the plan is hidden only counts leave this file, never words.
 import { readPlan } from '../../modules/arc/plan.js';
 import { gameRows } from './game-rows.js';
+import { selectPlayTrackers } from './tracker-groups.js';
+import { trackersForStory } from './tracker-views.js';
+import { BLOCK_STARTERS } from '../../modules/data-modules/block-starters.js';
 
 const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 const text = value => (typeof value === 'string' ? value.trim() : '');
@@ -71,7 +74,7 @@ function offscreenOf(read, plan, shown) {
   return { count: rows.length, items: shown ? rows : [] };
 }
 
-/** `ctx` = { planShown, directorOn, arcStatus, answers (the Director settings' answers) }. */
+/** `ctx` = { planShown, directorOn, arcStatus, answers (the Director settings' answers), inYou (this chat's Show in You switches) }. */
 export function selectGameStory(read, ctx = {}) {
   const shown = ctx.planShown === true;
   const plan = read('director.plan', {}) ?? {};
@@ -84,5 +87,8 @@ export function selectGameStory(read, ctx = {}) {
     threads: threadsOf(read, shown),
     offscreen: offscreenOf(read, plan, shown),
     settings: [...gameRows(ctx.answers, STEER), ...dailyRow(ctx.answers)],
+    // Every tracker of the chat with its Show in You switch, and the templates "+ Add from a template" lists.
+    trackers: trackersForStory(selectPlayTrackers(read, { inYou: ctx.inYou ?? {} })),
+    trackerTemplates: BLOCK_STARTERS.map(({ id, name, about }) => ({ id, name, about })),
   };
 }
