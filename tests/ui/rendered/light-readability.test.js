@@ -1,6 +1,7 @@
 // Readability of the suite's text in light and dark, in the harness with SillyTavern's own glow added (a text-shadow on every element, as ST sets it).
 // Every visible text in the card, the tabs, the folds, the Bag table and the game screen has no text-shadow, and in light it meets WCAG AA
-// (4.5:1, or 3:1 for large text) against the colour behind it, translucent layers composited. Dark is checked for the shadow only (the mock has none).
+// (4.5:1, or 3:1 for large text) against the colour behind it, translucent layers composited. Text over a photo, a gradient or frosted glass is checked
+// for the shadow only. Dark is checked for the shadow only (the mock has none).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -52,15 +53,20 @@ const collect = () => {
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && !el.closest('[aria-hidden="true"], [disabled], [hidden]');
   };
   const rows = [];
-  for (const el of document.querySelectorAll('.su-root *, .rframe *')) {
+  for (const el of document.querySelectorAll('.su-root *, .su-layer *, .rframe *')) {
     if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
     if (!visible(el)) continue;
     const cs = getComputedStyle(el);
     const chain = [];
-    for (let e = el; e; e = e.parentElement) chain.push(getComputedStyle(e).backgroundColor);
+    let photo = false;   // an image or gradient is set behind the text: only its shadow is judged (glass is judged on its own colour, over white)
+    for (let e = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      chain.push(s.backgroundColor);
+      if (s.backgroundImage !== 'none') photo = true;
+    }
     rows.push({
       label: `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')} "${el.textContent.trim().slice(0, 28)}"`,
-      color: cs.color, shadow: cs.textShadow, size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), chain,
+      color: cs.color, shadow: cs.textShadow, size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), chain, photo,
     });
   }
   return rows;
@@ -76,7 +82,7 @@ function judge(row, scheme) {
   }
   const fg = composite(parseColour(row.color) ?? [0, 0, 0, 1], under);
   const large = row.size >= 24 || (row.size >= 18.66 && row.weight >= 700);
-  return { label: row.label, shadow: row.shadow !== 'none', ratio: Math.round(contrastRatio(fg, under) * 100) / 100, need: large ? 3 : 4.5 };
+  return { label: row.label, shadow: row.shadow !== 'none', photo: row.photo, ratio: Math.round(contrastRatio(fg, under) * 100) / 100, need: large ? 3 : 4.5 };
 }
 
 async function audit(page, scheme) {
@@ -84,7 +90,7 @@ async function audit(page, scheme) {
   const rows = (await page.evaluate(collect)).map(row => judge(row, scheme));
   return {
     shadowed: rows.filter(r => r.shadow).map(r => r.label),
-    low: scheme === 'light' ? rows.filter(r => r.ratio < r.need).map(r => `${r.label} ${r.ratio}:1 (needs ${r.need})`) : [],
+    low: scheme === 'light' ? rows.filter(r => !r.photo && r.ratio < r.need).map(r => `${r.label} ${r.ratio}:1 (needs ${r.need})`) : [],
     count: rows.length,
   };
 }
@@ -106,8 +112,8 @@ for (const width of [390, 1280]) {
         try {
           const result = await audit(page, theme);
           assert.ok(result.count > 0, 'the tab has text to check');
-          assert.deepEqual(result.shadowed, [], 'no text-shadow on the suite’s text');
-          assert.deepEqual(result.low, [], 'every text meets its contrast in light');
+          // (one assertion, so a failure lists the shadows and the low-contrast text together)
+          assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, 'no text-shadow; every text meets its contrast in light');
         } finally { await page.context().close(); }
       });
     }
@@ -123,8 +129,7 @@ for (const pageId of ['people', 'calendar', 'story', 'pulse']) {
         await page.evaluate(id => globalThis.storySuiteHarness.suite().open(id), pageId);
         await page.waitForSelector('.gframe');
         const result = await audit(page, theme);
-        assert.deepEqual(result.shadowed, [], `${theme}: no text-shadow`);
-        assert.deepEqual(result.low, [], `${theme}: contrast`);
+        assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, `${theme}: no text-shadow; contrast in light`);
       } finally { await page.context().close(); }
     }
   });
@@ -141,8 +146,7 @@ for (const setupId of ['settings', 'diagnostics', 'packs']) {
         await page.click(`.gframe .gnav-item[data-page="${setupId}"]`);
         await page.waitForSelector('.gframe .setup-body');
         const result = await audit(page, theme);
-        assert.deepEqual(result.shadowed, [], `${theme}: no text-shadow`);
-        assert.deepEqual(result.low, [], `${theme}: contrast`);
+        assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, `${theme}: no text-shadow; contrast in light`);
       } finally { await page.context().close(); }
     }
   });

@@ -63,8 +63,8 @@ for (const [width, phone] of [[1300, false], [390, true]]) {
         await page.waitForSelector('.gframe .setup-body');
         assert.equal(await page.locator('.sov').count(), 0, 'Settings is not a second window');
         if (phone) {
-          assert.equal(await shown(page, '.phonelist .si3'), 13, 'the phone lists the categories');
-          await page.click('.phonelist [data-category="people"]');
+          assert.equal(await shown(page, '.setup-body .scats .si3'), 13, 'the phone lists the categories');
+          await page.click('.setup-body [data-category="people"]');
           assert.equal(await shown(page, '.sback'), 1, '‹ Settings goes back to the list');
         } else {
           assert.equal(await shown(page, '.gnav .scats .si3'), 13, 'the categories are nested under Settings in the left column');
@@ -73,7 +73,8 @@ for (const [width, phone] of [[1300, false], [390, true]]) {
         }
 
         for (const top of ['diagnostics', 'packs']) {
-          if (phone) await page.click('.hback >> visible=true');
+          // (on the phone ‹ steps page → list → home: step until the home list shows, then pick the row)
+          if (phone) for (let i = 0; i < 3 && await shown(page, '.ghome-row') === 0; i++) await page.click('.gback >> visible=true');
           await page.click(phone ? `.ghome-row[data-page="${top}"]` : `.gframe .gnav-item[data-page="${top}"]`);
           await page.waitForSelector(`.gframe .setup-body[data-top="${top}"]`);
           assert.equal(await page.locator('.sov').count(), 0, `${top} is not a pop-up`);

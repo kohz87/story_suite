@@ -24,6 +24,33 @@ test('each builder draws a setup-body tagged with the top page it holds', () => 
   assert.equal(pages.diagnostics({}).dataset.top, 'diagnostics');
 });
 
+test('the search and Explain bar sits over the body; a search redraws the body under it and keeps the box', () => {
+  const { setup, pages } = make();
+  const body = pages.settings({});
+  const bar = body.querySelector('.sbar');
+  assert.ok(bar, 'the bar is drawn');
+  assert.equal(bar.querySelector('.psrch').getAttribute('aria-label'), 'Search settings');
+  const input = bar.querySelector('.psrch');
+  input.value = 'clock';
+  input.dispatchEvent({ type: 'input' });
+  assert.equal(setup.state().query, 'clock');
+  assert.equal(body.querySelector('.sbar .psrch'), input, 'the same box is kept while typing');
+  assert.equal(body.querySelector('.sbar .psrch').value, 'clock');
+});
+
+test('Explain is pressed from the bar, kept on the controller, and asks the game screen to draw again', () => {
+  installFakeDom();
+  const settings = buildSettings();
+  const setup = createSetupController({ snapshot: () => structuredClone(settings), view: name => (name === 'settings' ? structuredClone(settings) : null), repaint: () => {} });
+  let repaints = 0;
+  const pages = setupPageBuilders(setup, { repaint: () => { repaints += 1; } });
+  const toggle = pages.settings({}).querySelector('.sbar .explain');
+  assert.equal(toggle.getAttribute('aria-pressed'), 'false');
+  toggle.dispatchEvent({ type: 'click' });
+  assert.equal(setup.state().explain, true);
+  assert.equal(repaints, 1);
+});
+
 test('a redraw keeps the category the reader picked (the builders do not reopen Settings)', () => {
   const { setup, pages } = make();
   setup.pick('people');
