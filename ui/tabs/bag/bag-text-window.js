@@ -1,7 +1,7 @@
-// Opens the Bag's Edit (H20): the whole Bag as Inventory Block text in the shared edit window ("Edit the Bag"), the format's help line with
-// Copy / Paste / Undo all, the text on the left (bag-text-editor.js) and the Bag as it will look on the right (bag-text-preview.js); on a
-// phone Text | Preview switch between them. Save sends the whole edit as one inventory.bagEdit (planBagText) and waits while a line cannot
-// be read; Cancel drops it. Styles: ui/css/bag-text-edit.css.
+// Opens the Bag's Edit (H20; H22 Bag v4): the whole Bag as Inventory Block text in the shared edit window ("Edit the Bag"), the format's
+// help line with Copy / Paste / Undo all, the text on the left (bag-text-editor.js) and the Bag as it will look on the right, each person's
+// load first (bag-text-preview.js); on a phone Text | Preview switch between them. Save sends the whole edit as one inventory.bagEdit
+// (planBagText) and waits while a line cannot be read; Cancel drops it. Styles: ui/css/bag-text-edit.css.
 
 import { h } from '../../kit/dom.js';
 import { openEditWindow } from '../../kit/edit-window.js';
@@ -11,6 +11,7 @@ import { bagTextEditor } from './bag-text-editor.js';
 import { bagTextPreview } from './bag-text-preview.js';
 import { bagTextChips } from './bag-text-chips.js';
 import { bagTextStatus } from './bag-text-status.js';
+import { textLoads } from '../../../modules/inventory/bag-tree-loads.js';
 
 const code = text => h('code', null, text);
 
@@ -24,7 +25,7 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
   const people = { reader, people: model?.people ?? [] };
   let plan = planBagText(model, start, start.text, people);
   let win = null;
-  const preview = bagTextPreview(people);
+  const preview = bagTextPreview({ ...people, here: model?.here ?? '' });
   const editor = bagTextEditor({ text: start.text, onInput: () => update() });
   const set = text => { editor.box.value = text; update(); };
   const { chips, ask } = bagTextChips({ text: () => editor.box.value, set, start: start.text, clipboard });
@@ -38,7 +39,7 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
   } }, label);
   root.append(
     h('div', { class: 'bt-bar' },
-      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · roots: Carried, In <bag>, Equipment > person, Left at > place'),
+      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · roots: Carried, Equipment (Belongings) > person, Assets > place · ', code('| 10'), ' on a sub-group makes a bag or mount'),
       chips,
       h('div', { class: 'bt-seg', role: 'group', 'aria-label': 'Show' }, tab('Text', 'text'), tab('Preview', 'preview'))),
     ask,
@@ -48,8 +49,9 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
   function update() {
     plan = planBagText(model, start, editor.box.value, people);
     editor.paint(editor.box.value, plan.errors);
-    preview.draw(plan.parsed, plan.fresh);
-    const next = bagTextStatus(plan);
+    const loads = textLoads(plan.parsed, model, reader);
+    preview.draw(plan.parsed, plan.fresh, loads);
+    const next = bagTextStatus(plan, loads);
     status.replaceChildren(next.el);
     win?.setError('');
     win?.setSaveEnabled(next.ok);

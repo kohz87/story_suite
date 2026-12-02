@@ -1,50 +1,67 @@
-// The Bag text's preview (H20): each group of the text as a folding box, as the Bag will show it after Save: the header coloured by its root
-// (Equipment amber, Carried violet, In a bag blue, Left at teal), "new group" on a group the Bag does not have yet, the item count, and the
-// rows Item | Qty | Note. A box keeps its fold while the reader types.
+// The Bag text's preview (H20; H22 Bag v4): one load chip per person ("Rav 32 / 40 · 30 + pack 10"), then each owner's group as a folding
+// box, as the Bag will show it after Save: the header coloured by its root (Carried violet, Equipment amber, Assets teal) with its tags
+// ("base 30", "here" / "not here", "new group") and its count; inside it the carriers and categories as tinted bars indented by level
+// ("bag +10", "mount +120", "mount +50, stabled"), each folding on its own, and the rows Item | Qty | Note with the names indented by level.
+// A box keeps its fold while the reader types; a stabled mount starts folded.
 
 import { h } from '../../kit/dom.js';
-import { rootLevels } from '../../../modules/inventory/bag-text-roots.js';
+import { bagTree } from '../../../modules/inventory/bag-tree.js';
+import { bagLoadChips } from './bag-load-chips.js';
 
-const TONE = { carried: 'bt-gc', in: 'bt-gb', worn: 'bt-gq', keep: 'bt-gq', left: 'bt-gl' };
+const TONE = { carried: 'bt-gc', worn: 'bt-gq', keep: 'bt-gq', asset: 'bt-gl' };
+const TAG = { base: 'bt-ld', away: 'bt-away', here: 'bt-away here', car: 'bt-car' };
 
-// The words a group's header shows: its root and path joined by "›".
-const labelOf = (group, reader, people) => [...rootLevels(group.root, reader, people), ...group.path].join(' › ');
+const tagsOf = node => [...node.tags.map(tag => h('small', { class: TAG[tag.tone] ?? 'bt-car' }, tag.text)), node.fresh ? h('small', { class: 'bt-new' }, 'new group') : null];
 
 /**
- * → `{ el, draw(parsed, fresh) }`. `parsed` is parseBagText's answer (its groups are drawn; one with no items is left out); `fresh` the keys
- * of the groups that are new. `reader` names your Equipment group (You when a traveller in `people` has that name).
+ * → `{ el, draw(parsed, fresh, loads) }`. `parsed` is parseBagText's answer; `fresh` the keys of the groups that are new; `loads` textLoads'
+ * answer (the chips). `reader` names your Equipment group (You when a traveller in `people` has that name); `here` is the scene's place.
  */
-export function bagTextPreview({ reader = '', people = [] } = {}) {
+export function bagTextPreview({ reader = '', people = [], here = '' } = {}) {
   const el = h('div', { class: 'bt-pv', dataset: { pane: 'preview' } });
   const shut = new Set();
+  const seen = new Set();
 
-  function box(group, fresh) {
-    const head = h('button', { type: 'button', class: `bt-gh ${TONE[group.root.kind]}`, 'aria-expanded': shut.has(group.key) ? 'false' : 'true' },
-      h('b', { 'aria-hidden': 'true' }, shut.has(group.key) ? '▸' : '▾'),
-      h('span', null, labelOf(group, reader, people)),
-      fresh.has(group.key) ? h('small', { class: 'bt-new' }, 'new group') : null,
-      h('em', null, String(group.items.length)));
-    const rows = group.items.map(item => h('div', { class: 'bt-rw' }, h('span', null, item.name), h('span', { class: 'bt-q' }, String(item.qty)), h('span', { class: 'bt-d' }, item.note)));
-    const body = h('div', { class: 'bt-gbody', hidden: shut.has(group.key) }, rows);
-    head.addEventListener('click', () => {
-      if (shut.has(group.key)) shut.delete(group.key); else shut.add(group.key);
-      const open = !shut.has(group.key);
-      head.setAttribute('aria-expanded', String(open));
-      head.querySelector('b').textContent = open ? '▾' : '▸';
-      if (open) body.removeAttribute('hidden'); else body.setAttribute('hidden', '');
-    });
-    return h('section', { class: 'bt-grp', dataset: { group: group.key } }, head, body);
+  // A fold's head and body, kept shut or open by its key.
+  function fold(key, head, body) {
+    const open = () => !shut.has(key);
+    const mark = head.querySelector('b');
+    const show = () => {
+      head.setAttribute('aria-expanded', String(open()));
+      mark.textContent = open() ? '▾' : '▸';
+      if (open()) body.removeAttribute('hidden'); else body.setAttribute('hidden', '');
+    };
+    head.addEventListener('click', () => { if (shut.has(key)) shut.delete(key); else shut.add(key); show(); });
+    show();
   }
 
-  function draw(parsed, fresh = new Set()) {
-    // (two headers of the same group are one box, as the Bag shows them)
-    const merged = new Map();
-    for (const group of parsed?.groups ?? []) {
-      if (!group.items.length) continue;
-      if (merged.has(group.key)) merged.get(group.key).items.push(...group.items);
-      else merged.set(group.key, { ...group, items: [...group.items] });
+  const row = item => h('div', { class: 'bt-rw', style: `--lv:${item.level}` },
+    h('span', { class: 'bt-nm' }, item.name), h('span', { class: 'bt-q' }, String(item.qty)), h('span', { class: 'bt-d' }, item.note));
+
+  function sub(node, asset) {
+    if (!seen.has(node.key)) {
+      seen.add(node.key);
+      if (asset && node.carrier) shut.add(node.key);
     }
-    el.replaceChildren(...[...merged.values()].map(group => box(group, fresh)));
+    const head = h('button', { type: 'button', class: node.carrier ? 'bt-sh bt-carrier' : 'bt-sh', style: `--lv:${node.level}` },
+      h('b', { 'aria-hidden': 'true' }, '▾'), h('span', null, node.title), ...tagsOf(node), h('em', null, String(node.count)));
+    const body = h('div', { class: 'bt-sbody' }, node.rows.map(row), node.subs.map(child => sub(child, asset)));
+    fold(node.key, head, body);
+    return h('div', { class: 'bt-sub', dataset: { group: node.key } }, head, body);
+  }
+
+  function box(top) {
+    const head = h('button', { type: 'button', class: `bt-gh ${TONE[top.kind] ?? 'bt-gc'}` },
+      h('b', { 'aria-hidden': 'true' }, '▾'), h('span', null, top.title), ...tagsOf(top), h('em', null, String(top.count)));
+    const body = h('div', { class: 'bt-gbody' }, top.rows.map(row), top.subs.map(node => sub(node, top.kind === 'asset')));
+    fold(top.key, head, body);
+    return h('section', { class: 'bt-grp', dataset: { group: top.key } }, head, body);
+  }
+
+  function draw(parsed, fresh = new Set(), loads = []) {
+    // (a group with nothing in it and no carrier is left out, as the Bag shows it)
+    const tops = bagTree(parsed, { reader, people, here, fresh }).filter(top => top.count || top.subs.length);
+    el.replaceChildren(bagLoadChips(loads), ...tops.map(box));
   }
 
   return { el, draw };
