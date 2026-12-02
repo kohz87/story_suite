@@ -227,7 +227,6 @@ export function createPeopleAdapter({
             session.sdkRef = Object.create(real, { query: { value: (name, args) => real.query(name, { ...args, asOf: index }) } });
             try { return fn(); } finally { session.sdkRef = real; }
         },
-        /** While hosted: `people.travelling` as it answers, or null (no host, no query, no people slice). */
         /** While hosted: the slice's entries (npc.meters) at the head, or null when the host cannot answer. */
         meterEntries: sliceEntries,
         /** While hosted: Story Director's calendar (`director.calendar`), or null. */

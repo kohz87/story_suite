@@ -23,7 +23,7 @@ export const receiptView = receipt => ({
  * `{ ok: true, index, name, rev, checkpoint, head, state, before, diff: { entries, more }, ops, receipts,
  * problems: [{ code, message }] }`. `problems(index)` → the problems the host knows of for that reply
  * (replay, the turn's, the refused change lines). `state` and `before` are the store's frozen copies,
- * with join words and unopened hidden notes replaced (./hidden-words.js).
+ * with unopened hidden notes replaced (./hidden-words.js).
  */
 export function inspectReply({ store, chat, index, problems = () => [] }) {
     const messages = Array.isArray(chat) ? chat : [];
