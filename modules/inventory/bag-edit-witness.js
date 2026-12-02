@@ -1,0 +1,55 @@
+// What a Bag Edit reads and changes, as the replay guard witnesses it (H10): the items it names with the items around them (the containers
+// they sit in or hold, which decide the nesting rule), their definitions, the category groups, and the people it may give to. Taken from the
+// state before the Save runs; a Re-read that changes any of it leaves the whole Save off. Pure.
+
+import { holderOf, contentsOf } from './container-holder.js';
+
+// The IDs a payload names as they are stored (a `new:` reference is made by the Save itself and is not in the state yet).
+function namedIn(payload) {
+    const ids = new Set();
+    const take = value => { if (typeof value === 'string' && value && !value.startsWith('new:')) ids.add(value); };
+    for (const row of payload?.containers?.rename ?? []) take(row?.stack);
+    for (const id of payload?.containers?.remove ?? []) take(id);
+    for (const row of payload?.categories?.set ?? []) take(row?.stack);
+    for (const row of payload?.moves ?? []) { take(row?.stack); take(row?.container); }
+    return ids;
+}
+
+// Every stack named, the stacks inside each of them, and the containers each is inside (the chain up to the carried item).
+function closureOf(inv, ids) {
+    const out = new Set(ids);
+    for (const id of ids) {
+        for (const held of contentsOf(inv, id)) out.add(held.id);
+        const seen = new Set([id]);
+        for (let at = holderOf(inv, inv.stacks[id]); at && !seen.has(at); at = holderOf(inv, inv.stacks[at])) {
+            out.add(at);
+            seen.add(at);
+        }
+    }
+    return [...out].filter(id => inv.stacks?.[id]).sort();
+}
+
+/**
+ * `{ stacks, defs, groups, people }`: the stacks in the closure of what `payload` names (as stored), their definitions, the category groups as
+ * they are, and `people` (`[{ id, keepsakes }]`, the people the Save may give to, with the keepsake names they hold).
+ */
+export function bagEditWitness(inv, payload, people = []) {
+    const stackIds = closureOf(inv, namedIn(payload));
+    const stacks = stackIds.map(id => {
+        const stack = inv.stacks[id];
+        return [id, { def: stack.def, owner: stack.owner, qty: stack.qty, in: stack.in ?? null, equipped: stack.equipped, place: stack.place ?? null }];
+    });
+    const defIds = [...new Set(stackIds.map(id => inv.stacks[id].def))].sort();
+    const defs = defIds.filter(id => inv.defs?.[id]).map(id => {
+        const def = inv.defs[id];
+        return [id, { name: def.name, kind: def.kind, group: def.group ?? null, stack: def.stack, slot: def.slot ?? null }];
+    });
+    const givenTo = [...new Set((payload?.moves ?? []).filter(move => move?.to === 'give').map(move => String(move.person)))].sort();
+    return {
+        stacks, defs, groups: inv.groups ?? null,
+        people: givenTo.map(id => {
+            const person = people.find(row => row.id === id);
+            return [id, person ? [...person.keepsakes].sort() : null];
+        }),
+    };
+}

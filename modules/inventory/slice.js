@@ -4,7 +4,7 @@
 import { isPlainObject, OWNER_RE } from '../scene/domains/common.js';
 import { WALLET_KEY } from './money.js';
 import { isId } from '../../core/registry/check.js';
-import { defErrors, isCount, nonBlank, COND_MAX, condLogErrors, keptErrors, BAG_PLACE } from './state.js';
+import { defErrors, isCount, nonBlank, COND_MAX, condLogErrors, keptErrors, groupsErrors, BAG_PLACE } from './state.js';
 
 export function validateInventory(slice) {
     if (!isPlainObject(slice)) return ['The inventory is not a record.'];
@@ -13,6 +13,7 @@ export function validateInventory(slice) {
     const { defs, stacks, wallets, aliases } = slice;
     const errors = [];
     for (const [key, def] of Object.entries(defs)) errors.push(...defErrors(key, def));
+    errors.push(...groupsErrors(slice.groups));
     const worn = new Set();
     for (const [key, stack] of Object.entries(stacks)) {
         if (!isPlainObject(stack)) {

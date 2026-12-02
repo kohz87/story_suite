@@ -30,7 +30,17 @@ export function defErrors(key, def) {
     if (def.carry !== undefined && !(isCount(def.carry, 1) && def.carry <= CARRY_MAX)) errors.push(`${label} adds a carry capacity of ${def.carry}; it is a whole number from 1 to ${CARRY_MAX}.`);
     if (def.soak !== undefined && !(isCount(def.soak, 0) && def.soak <= GEAR.soak.capMax)) errors.push(`${label} has a soak of ${def.soak}; it is a whole number from 0 to ${GEAR.soak.capMax}.`);
     if (def.weight !== undefined && !(isCount(def.weight, 0) && def.weight <= GEAR.weight.max)) errors.push(`${label} has a weight of ${def.weight}; it is a whole number from 0 to ${GEAR.weight.max}.`);
+    if (def.box !== undefined && def.box !== true) errors.push(`${label} says it is a container with something other than true.`);
+    if (def.group !== undefined && !(nonBlank(def.group) && def.group.length <= 40)) errors.push(`${label} has a category that is not a name of 1 to 40 characters.`);
     return errors;
+}
+
+/** The Bag's reader-made categories (`inv.groups`, absent until the reader edits one): `{ order: [id], names: { id: name } }`. */
+export function groupsErrors(groups) {
+    if (groups === undefined) return [];
+    if (!isPlainObject(groups) || !Array.isArray(groups.order) || groups.order.some(id => !nonBlank(id)) || !isPlainObject(groups.names)
+        || Object.entries(groups.names).some(([id, name]) => !nonBlank(id) || !nonBlank(name))) return ['The Bag\'s categories are damaged.'];
+    return [];
 }
 
 /** §2.5 validator for the inventory slice: [] when fine, else plain sentences. */

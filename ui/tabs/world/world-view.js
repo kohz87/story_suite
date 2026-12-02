@@ -10,7 +10,7 @@ import { nowLines } from '../../select/world-now.js';
 const list = value => (Array.isArray(value) ? value : []);
 
 /**
- * World body from `vm` = { places, unmapped?, route?, nearby?, conditions? }. ctx = { map: the map card element, prefs, travel, onTravel(type), onZoom(dir), onReset(),
+ * World body from `vm` = { places, unmapped?, route?, nearby?, conditions? }. ctx = { map: the map card element, prefs, travel, onTravel(type), onZoom(dir), onReset(), onExpand(),
  * openPlace(id) }. Empty boxes are left out; wide, Route and Nearby stand beside Here and now. The element has setRoute(route) to show another destination.
  */
 export function worldView(vm = {}, ctx = {}) {
@@ -19,6 +19,7 @@ export function worldView(vm = {}, ctx = {}) {
     youLabel: here ? `You are here · ${here.name}` : null,
     onZoom: ctx.onZoom,
     onReset: ctx.onReset,
+    onExpand: ctx.onExpand,
   });
   const routeSlot = h('div', { class: 'world-route-slot' });
   // The chip chosen last: a Route box built again for another place keeps it.
@@ -34,5 +35,7 @@ export function worldView(vm = {}, ctx = {}) {
     h('div', { class: 'world-col' }, nowBlock(nowLines(vm.conditions), { prefs: ctx.prefs })));
   const root = h('section', { class: 'world-view' }, frame, boxes);
   root.setRoute = setRoute;
+  root.mapFrame = frame;
+  root.routeSlot = routeSlot;
   return root;
 }

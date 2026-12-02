@@ -1,0 +1,59 @@
+// The Bag Edit window's Save (H10): `inventory.bagEdit` applies one whole Save as one reader edit: the categories, then the containers made, then
+// the moves, then the containers removed. Any refusal ends the Save with nothing changed. Replay is guarded (bag-edit-guard.js).
+
+import { byReader } from '../edit-parts/carry.js';
+import { stackIn } from '../stacks.js';
+import { parseBagEdit } from '../bag-edit-payload.js';
+import { recordBagEditGuard } from '../bag-edit-guard.js';
+import { addCategory, renameCategory, orderCategories, setCategory } from '../bag-categories-edit.js';
+import { addContainer, renameContainer, removeContainer } from '../bag-containers-edit.js';
+import { moveItem } from '../bag-moves.js';
+import { keepsakePeople } from '../keepsake-people.js';
+import { TOLD } from './wallet.js';
+
+const NEW = 'new:';
+
+/** The Save's `inventory.bagEdit` command table entry; `env` as createInventoryCommands gives it (for making a container's item). */
+export function createBagEditCommands(env) {
+    return {
+        'inventory.bagEdit'(ctx, payload = {}) {
+            byReader(ctx);
+            const inv = ctx.draft('inventory');
+            const edit = parseBagEdit(ctx, payload);
+            const refs = new Map();
+            // A `new:` reference is a thing this Save made; any other value is the ID as stored.
+            const idOf = (value, what) => {
+                if (typeof value !== 'string' || !value.startsWith(NEW)) return value;
+                return refs.get(value) ?? ctx.fail('INVALID', `${what} is not made in this Save.`);
+            };
+            const people = keepsakePeople({ domains: { people: ctx.read('people') } });
+            recordBagEditGuard(ctx, inv, edit, people);
+            for (const row of edit.categories.add) refs.set(NEW + row.ref, addCategory(ctx, inv, row.name));
+            for (const row of edit.categories.rename) renameCategory(ctx, inv, idOf(row.id, 'A category'), row.name);
+            if (edit.categories.order.length) orderCategories(ctx, inv, edit.categories.order.map(id => idOf(id, 'A category')));
+            for (const row of edit.containers.add) refs.set(NEW + row.ref, addContainer(ctx, inv, env, row.name));
+            for (const row of edit.categories.set) {
+                const stack = stackIn(ctx, inv, idOf(row.stack, 'An item'));
+                setCategory(ctx, inv, stack.def, idOf(row.group, 'A category'));
+            }
+            // (a container this Save removes takes nothing in it: no move may put anything into it)
+            const removed = edit.containers.remove.map(id => idOf(id, 'A container'));
+            for (const move of edit.moves) {
+                if (move.container && removed.includes(idOf(move.container, 'A container'))) ctx.fail('REFUSED', 'A container removed in this Save cannot take anything.');
+            }
+            for (const row of edit.containers.rename) renameContainer(ctx, inv, idOf(row.stack, 'A container'), row.name);
+            for (const move of edit.moves) {
+                const where = { ...move, container: move.container === undefined ? undefined : idOf(move.container, 'A container') };
+                moveItem(ctx, inv, idOf(move.stack, 'An item'), where);
+            }
+            for (const id of removed) removeContainer(ctx, inv, id);
+            const changed = edit.categories.add.length + edit.categories.rename.length + edit.categories.set.length
+                + edit.containers.add.length + edit.containers.rename.length + edit.containers.remove.length + edit.moves.length;
+            return {
+                summary: changed ? 'You reorganise the Bag.' : 'Nothing in the Bag changes.',
+                data: { edit: true, changed, told: TOLD.editKit },
+                narrate: true,
+            };
+        },
+    };
+}

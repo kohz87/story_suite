@@ -1,0 +1,67 @@
+/* The World map's floating window: the game screen's frame (game.css, game-screen.css: the same box, colours and close button) with no side column. The map and the Route box
+   sit side by side on a desktop (the route box is 300 px wide) and one under the other on a phone. The map keeps its controls; the expand button is left out in here. */
+.gframe.map-window {
+  z-index: 19;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gframe.map-window .gbody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+.gframe.map-window .world-map {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+.gframe.map-window .world-map-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.gframe.map-window .world-map-body > .map-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.gframe.map-window .mapbox {
+  flex: 1 1 auto;
+  height: min(62vh, 560px);
+  min-height: 260px;
+  border: 0;
+  border-radius: 0;
+}
+.gframe.map-window .world-route-slot {
+  flex: none;
+  min-width: 0;
+}
+.gframe.map-window [data-act="expand"] {
+  display: none;
+}
+/* A window of the desktop width: the map takes the room, the Route box stands beside it. */
+@container su-root (min-width: 720px) {
+  .gframe.map-window .gbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 14px;
+    overflow: hidden;
+  }
+  .gframe.map-window .world-map {
+    height: 100%;
+  }
+  .gframe.map-window .mapbox {
+    height: auto;
+    min-height: 0;
+  }
+  /* No route to show: the map takes the whole width. */
+  .gframe.map-window .gbody:has(.world-route-slot:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
