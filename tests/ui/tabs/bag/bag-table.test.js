@@ -72,3 +72,20 @@ test('the fixture answer draws the whole table: Carried, Equipment and the place
   assert.deepEqual(el.querySelectorAll('details.bag-l1').map(fold => fold.querySelector('.su-fold-count').textContent), ['4', '3', '1']);
   assert.equal(el.querySelectorAll('.bag-keep').length, 1);
 });
+
+test('the Edit button shows only when the Bag can be edited, and asks for the window', () => {
+  installFakeDom();
+  assert.equal(bagTable(bagView(sample), makeCtx()).querySelector('.bag-edit-btn'), null);
+  let asked = 0;
+  const el = bagTable(bagView(sample), { ...makeCtx(), onBagEdit: () => { asked += 1; } });
+  const button = el.querySelector('.bag-edit-btn');
+  assert.equal(button.textContent, 'Edit');
+  button.click();
+  assert.equal(asked, 1);
+});
+
+test('a group the reader named shows under that name', () => {
+  installFakeDom();
+  const vm = bagView({ carried: [{ type: 'kind', kind: 'grp-camp', name: 'Camp kit', rows: [bagRow('wire', 'Snare wire')] }], equipment: [], left: [] });
+  assert.equal(vm.carried.groups[0].title, 'Camp kit');
+});

@@ -4,6 +4,9 @@ import { isPlainObject } from '../../scene/domains/common.js';
 import { E } from '../stacks.js';
 import { editPieces, addDecision, renameDecision } from './witness.js';
 import { kindState } from './kind-edit.js';
+import { BAG_EDIT_ACTION, checkBagEditGuard } from '../bag-edit-guard.js';
+import { parseBagEdit } from '../bag-edit-payload.js';
+import { keepsakePeople } from '../keepsake-people.js';
 
 export const INVENTORY_EDIT_GUARD = 'inventory.reader-edit';
 
@@ -20,9 +23,24 @@ export function guardReaderEdit(ctx, action, target = null, pieces = null, decis
         inputHash: ctx.hash({ predicate, source: ctx.source }), predicate });
 }
 
+// A Bag Edit (H10): the same checks on the record, then its witness over the Save's payload as it reads now.
+function bagEditJudged({ state, hash }, { guard, source, operation }, bad) {
+    const p = guard.predicate;
+    if (guard.owner !== 'story-block' || guard.version !== 2 || guard.rulesHash !== null || !isPlainObject(p) || p.kind !== INVENTORY_EDIT_GUARD
+        || operation?.type !== BAG_EDIT_ACTION || Object.keys(p).some(key => !['kind', 'action', 'witness'].includes(key))
+        || typeof p.witness !== 'string' || !/^[a-f0-9]{64}$/.test(p.witness) || hash({ predicate: p, source }) !== guard.inputHash
+        || !state?.domains?.inventory) return bad;
+    let parsed;
+    try {
+        parsed = parseBagEdit({ fail(code, message) { throw new Error(`${code}: ${message}`); } }, operation.payload);
+    } catch { return bad; }
+    return checkBagEditGuard(state.domains.inventory, p, parsed, keepsakePeople(state), hash);
+}
+
 export function inventoryEditGuard({ state, hash }, { guard, source, operation }) {
     const p = guard?.predicate;
     const bad = { ok: false, reason: E.itemEditDamaged };
+    if (p?.action === BAG_EDIT_ACTION) return bagEditJudged({ state, hash }, { guard, source, operation }, bad);
     if (guard?.owner !== 'story-block' || guard.version !== 2 || guard.rulesHash !== null
         || !isPlainObject(p) || p.kind !== INVENTORY_EDIT_GUARD
         || !['inventory.add', 'inventory.edit', 'inventory.drop'].includes(p.action)

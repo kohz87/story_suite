@@ -22,7 +22,7 @@ function carriedNode(node, news) {
     return { type: 'box', key: `c-${node.row.stack}`, title: String(node.row.name), count: rows.length + countNodes(groups), line: rowOf(node.row, news), rows, groups };
   }
   const rows = (isArray(node.rows) ? node.rows : []).map(row => rowOf(row, news));
-  return { type: 'kind', key: `k-${node.kind}`, title: KIND_NAME[node.kind] ?? String(node.kind), count: rows.length, rows };
+  return { type: 'kind', key: `k-${node.kind}`, title: (typeof node.name === 'string' && node.name) || (KIND_NAME[node.kind] ?? String(node.kind)), count: rows.length, rows };
 }
 
 // How many items the Carried groups hold, all the way down (a container's own line is its title, not counted).

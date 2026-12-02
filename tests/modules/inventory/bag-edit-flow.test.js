@@ -7,7 +7,7 @@ import { fresh, reply, same, indexOf, stacksNamed, bag } from './bag-flow.helper
 
 async function kit(t) {
     const host = await fresh(t);
-    await host.send('Kit.', reply('Kit.', ['+ item Rope x3', '+ item Arrows x12', '+ item Yew bow | rarity: rare']));
+    await host.send('Kit.', reply('Packed.', ['+ item Rope x3', '+ item Arrows x12', '+ item Yew bow | rarity: rare']));
     return host;
 }
 
@@ -37,19 +37,19 @@ test('swipe, swipe back, Re-read and a later message keep the Save equal to a re
     await same(t, host, 'swiped');
     await host.st.swipeTo(last, 0);
     assert.equal(await same(t, host, 'swiped back'), made);
-    assert.equal((await host.turn.reread(indexOf(host, 'Kit.'))).ok, true);
+    assert.equal((await host.turn.reread(indexOf(host, 'Packed.'))).ok, true);
     await same(t, host, 're-read');
 });
 
-test('deleting the reply the Save was made on leaves the whole Save off: no container and no arrows out of place', async t => {
+test('deleting the reply that gave the items leaves the whole Save off: no container and no arrows out of place', async t => {
     const host = await kit(t);
+    await host.send('Walk.', reply('Walked.', ['+ coin 1']));
     assert.equal((await host.sdk.command('inventory.bagEdit', quiver(host))).ok, true);
-    await host.send('Shoot.', reply('Shot.', ['- item Arrows x2']));
-    await host.st.deleteMessage(indexOf(host, 'Kit.'));
-    await same(t, host, 'the Save\'s reply deleted');
+    await host.send('Shoot.', reply('Shot.', ['+ coin 1']));
+    await host.st.deleteMessage(indexOf(host, 'Packed.'));
+    await same(t, host, 'the items\' reply deleted');
     assert.equal(stacksNamed(host, 'Quiver').length, 0);
-    assert.equal(stacksNamed(host, 'Arrows').length, 1);
-    assert.equal(stacksNamed(host, 'Arrows')[0].in, undefined);
+    assert.equal(stacksNamed(host, 'Arrows').length, 0);
 });
 
 test('a refused Save changes nothing, and a rewind to before the Save takes the container away again', async t => {
@@ -63,4 +63,21 @@ test('a refused Save changes nothing, and a rewind to before the Save takes the 
     await host.sdk.rewind({ index: entry.index, beforeRev: entry.receipt.rev });
     await same(t, host, 'rewound');
     assert.equal(stacksNamed(host, 'Quiver').length, 0);
+});
+
+test('a new category, a rename and an item moved into it show in the Bag and survive a rebuild and a reload', async t => {
+    const host = await kit(t);
+    const rope = stacksNamed(host, 'Rope')[0].id;
+    const result = await host.sdk.command('inventory.bagEdit', {
+        categories: { add: [{ ref: 'c1', name: 'Camp kit' }], rename: [{ id: 'supply', name: 'Stores' }], order: ['new:c1', 'quest', 'equipment', 'consumable', 'supply', 'material', 'goods'], set: [{ stack: rope, group: 'new:c1' }] },
+    });
+    assert.equal(result.ok, true, result.message);
+    const kinds = bag(host).carried.filter(node => node.type === 'kind');
+    assert.equal(kinds[0].name, 'Camp kit');
+    assert.deepEqual(kinds[0].rows.map(row => row.name), ['Rope']);
+    assert.equal(host.head().domains.inventory.defs[stacksNamed(host, 'Rope')[0].def].kind !== undefined, true);
+    await same(t, host, 'category made');
+    await host.send('Later.', reply('Later.', ['+ coin 1']));
+    assert.equal(host.sdk.query('inventory.bagEdit', {}).categories[0].name, 'Camp kit');
+    await same(t, host, 'later message');
 });

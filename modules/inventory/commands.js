@@ -22,6 +22,7 @@ import { TOLD, createWalletCommands } from './commands/wallet.js';
 export { TOLD } from './commands/wallet.js';
 import { createBagCommands } from './commands/bag.js';
 import { createKeepsakeCommands } from './commands/keepsake.js';
+import { createBagEditCommands } from './commands/bag-edit.js';
 import { createSplitMergeCommands } from './commands/split-merge.js';
 
 // Commands that make something out of nothing (items, money) run for the story, the host, or another
@@ -379,6 +380,7 @@ export function createInventoryCommands(env) {
         ...createWalletCommands(env, byModule),
         ...createBagCommands(),
         ...createKeepsakeCommands(env),
+        ...createBagEditCommands(env),
         ...createSplitMergeCommands(),
 
         // { stack, amount }: gear condition down / up, for another module's rules only (ctx.caller).

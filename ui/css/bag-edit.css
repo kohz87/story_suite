@@ -1,8 +1,6 @@
-/* The Bag Edit window (H10): the game screen's frame (a centred box over a dim page on the desktop, the whole screen on a phone), dark, roomy
+/* The Bag Edit window (H10): the game screen's frame (`.gframe` fills the suite window: the centred box on the desktop, the whole screen on a phone; game.css), dark, roomy
    fields, Save and Cancel pinned at the bottom, no scrollbar in the body. Colours are the game screen's (.gframe variables in game-screen.css). */
-.su-root .be-win{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;margin:auto;width:min(980px,calc(100vw - 48px));height:min(760px,calc(100vh - 48px));
-  background:var(--gs-bg);border:1px solid var(--gs-edge);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.45);color:var(--su-text);font:400 14px/1.45 var(--su-font);overflow:hidden}
-.su-root .be-win::backdrop{background:var(--su-scrim-desk,rgba(6,8,16,.58))}
+.su-root .be-win.gframe{z-index:60;display:flex;flex-direction:column;background:var(--gs-bg);color:var(--su-text);font:400 14px/1.45 var(--su-font)}
 .su-root .be-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--gs-line);background:var(--gs-nav)}
 .su-root .be-title{margin:0;font:900 18px var(--su-font);color:var(--gs-title)}
 .su-root .be-x{background:none;border:0;color:var(--su-muted);font:400 26px/1 var(--su-font);min-width:44px;min-height:44px;cursor:pointer}
@@ -29,7 +27,6 @@
 .su-root .be-brow{display:flex;justify-content:flex-end;gap:10px}
 .su-root .be-brow .btn2{min-height:44px;min-width:110px}
 @media (max-width:700px){
-  .su-root .be-win{inset:0;margin:0;width:100%;height:100%;border-radius:0;border:0;box-shadow:none}
   .su-root .be-scroll{padding:14px 14px}
   .su-root .be-f,.su-root .be-txt,.su-root .be-sel{flex-basis:100%}
 }

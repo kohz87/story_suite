@@ -18,6 +18,7 @@ import { kitOpen } from './edit.js';
 import { storedTally, clicksOf, tallied } from './lines.js';
 import { bagGroups } from './bag-groups.js';
 import { keepsakePeople } from './keepsake-people.js';
+import { bagEditModel } from './bag-edit-model.js';
 
 // A companion's NPC State keepsakes (the owner is the person's ID; `party` finds none: the reader is read from what they wear).
 const keepsakesOf = (state, args) => keepsakePeople(state).find(person => person.id === args?.owner)?.keepsakes ?? [];
@@ -66,7 +67,9 @@ export const createInventoryQueries = env => ({
     },
     'inventory.wallet': (state, args = {}) => ({ ...(state?.domains?.inventory?.wallets?.[args?.owner ?? 'party'] ?? {}) }),
     // The Bag's three groups (bag-groups.js): { carried, equipment, left }, equipment with each NPC State person's keepsakes.
-    'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true), keepsakePeople(state)),
+    'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true), keepsakePeople(state), state?.domains?.inventory),
+    // The Bag Edit window's model (bag-edit-model.js); `args.people` is who travels with you, `[{ id, name }]`.
+    'inventory.bagEdit': (state, args) => bagEditModel(state?.domains?.inventory, { people: Array.isArray(args?.people) ? args.people : [] }),
     // { status: 'found' | 'ambiguous' | 'none', defs: [def copies], stacks: [items of the found def] }
     'inventory.find': (state, args = {}, tools) => {
         const inventory = state?.domains?.inventory;

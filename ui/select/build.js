@@ -111,7 +111,10 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const view = read('gear.view', {});
       const bags = read('inventory.bagGroups', {});
       const sheet = selectBag({ rpg: true, items: read('inventory.items', {}), counts: read('inventory.counts', {}), gear: view, carriers: view?.carriers, currency: read('inventory.currency', {}), people: read('people.list', {}), pcId: 'party' });
-      return { ...bagView(bags, { newStacks: newStacksOf(read('reply.changes', {}), bags) }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees: sheet?.givees ?? [] };
+      const givees = sheet?.givees ?? [];
+      // (the Edit window's model: who travels with you can be given things)
+      const edit = read('inventory.bagEdit', { people: givees.map(({ id, name }) => ({ id, name })) });
+      return { ...bagView(bags, { newStacks: newStacksOf(read('reply.changes', {}), bags) }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit } : {}) };
     },
     people: read => selectPeople(peopleParts(read)),
     dossier: read => dossierMap(read),
