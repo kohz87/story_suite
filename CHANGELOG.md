@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Every edit now opens in one pop-up window over the game screen (a full screen on a phone) with Save and Cancel at the bottom: Bag items, quests, places, the date, scenes, trackers, arcs, check numbers, prompts, NPC State lists and the dossier.
 - Game screen: Settings now sits in the same frame as People, Calendar, Story and Pulse (they stay in the left column); numbers and choices read as plain text, and small text no longer glows on a light theme.
 - The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
 - Packs with old RPG rules still install: the rules are ignored with a note, and the Studio's Rules page no longer offers them.

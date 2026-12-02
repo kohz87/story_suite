@@ -1167,7 +1167,7 @@
   "tests/ui/game/setting-row.test.js": "Tests the game screen settings row: switches, choices that send stored values, number units and text values.",
   "ui/css/game.css": "Styles the game screen frame, the sidebar and phone home, the pages, the cards and the calendar grid, with hidden scrollbars.",
   "ui/css/game-pages.css": "Styles the game screen’s pages: People cards, the calendar, the Story page and Pulse and checks.",
-  "ui/css/edit-window.css": "Styles the edit window: the game screen's frame look and size in dark tokens (full screen on a phone, near full screen on a desktop), roomy fields and the pinned Save and Cancel row.",
+  "ui/css/edit-window.css": "Styles the edit window: the game screen's own box in its dark tokens (the phone screen on a phone), roomy fields, rows of buttons and notes, list editor items and the pinned Save and Cancel row.",
   "ui/game/game-host.js": "Holds the game screen over the suite: opens and closes it, draws its pages from the port’s game view and sends what they ask for.",
   "ui/game/press-hold.js": "Holds the game screen’s redraw while the pointer is down, so a button pressed right after typing in a field still gets its click.",
   "tests/ui/rendered/game-press-click.test.js": "Tests in a real browser that a click, held press or touch tap right after typing in a game screen field is not lost.",
@@ -1512,5 +1512,10 @@
   "tests/ui/kit/edit-window.test.js": "Tests the edit window: Save, Cancel, ✕ and Escape, a promise or a false Save keeping it open, the back-stack, focus going back to the opener, the Tab trap and the content it is given.",
   "tests/ui/kit/edit-field.test.js": "Tests the edit window's labelled fields: the caption wrapping the control, the input, choice and area types and their change callbacks.",
   "tests/ui/css/edit-window-css.test.js": "Tests the edit window's stylesheet: every class it draws has a rule, no class starts with ad, ads, banner, sponsor or promo, and the body scrolls with no scrollbar.",
-  "tests/ui/helpers/edit-window.js": "Finds the open edit window, its newest button and whether a control is drawn inside one, for the tests of every editor that opens in a window."
+  "tests/ui/helpers/edit-window.js": "Finds the open edit window, its newest button and whether a control is drawn inside one, for the tests of every editor that opens in a window.",
+  "ui/tabs/bag/item-window.js": "Opens a Bag item in the shared edit window: its details and the Wear on, Give to and Drop choices, with Edit turning the body into the item's form.",
+  "ui/settings/prompt-blocks/block-window.js": "Opens a prompt block's text in the shared edit window: a roomy box, the built-in text on request, a This chat only choice, Reset to default, and Save and Cancel.",
+  "ui/settings/text-window.js": "Opens a Settings long-text box (a text area, a list of lines, a plug-in's prompt) in the shared edit window, with Save and Cancel or Close.",
+  "tests/people/editor-mount.test.js": "Tests that the NPC State dossier editor can mount its fields in a given window, and that its Save there runs the same save and answers true.",
+  "tests/ui/kit/edit-window-editors.test.js": "Tests that the quest, World and Scene editors open in the edit window, and that Escape, Cancel and the close button send nothing and give the focus back."
 }
