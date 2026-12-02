@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Tapping a person in the reply card opens their dossier on its own, much faster; ✕ or Escape go straight back to the chat. The game screen from the card opens faster too.
 - Arsveil-Type0's eleven companions have shorter dossiers: personality, speech and background in two or three sentences each, and mannerisms as a short list. Their names, ties, goals, secrets and stages are unchanged.
 - Opening a person's dossier, or the game screen, from the reply card is quick even on the first tap: the screen is made ready when the page is idle, and a dossier reads only its own person.
 - The World map opens in a window of its own from a new button in its corner; it keeps the same zoom and place when you close it.
