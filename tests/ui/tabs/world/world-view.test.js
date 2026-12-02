@@ -17,7 +17,8 @@ test('the map frame carries the you-are-here label and zoom buttons that call th
   installFakeDom();
   const zooms = [];
   let reset = 0;
-  const root = worldView({ places }, { map: h('svg', null), onZoom: d => zooms.push(d), onReset: () => { reset += 1; } });
+  let expanded = 0;
+  const root = worldView({ places }, { map: h('svg', null), onZoom: d => zooms.push(d), onReset: () => { reset += 1; }, onExpand: () => { expanded += 1; } });
   assert.equal(root.className, 'world-view');
   assert.equal(root.querySelector('.world-you').textContent, 'You are here · Bluewatch');
   const buttons = root.querySelectorAll('.world-zoom button');
@@ -26,6 +27,9 @@ test('the map frame carries the you-are-here label and zoom buttons that call th
   buttons[2].dispatch('click');
   assert.deepEqual(zooms, [1, -1]);
   assert.equal(reset, 1);
+  root.querySelector('[data-act="expand"]').dispatch('click');
+  assert.equal(expanded, 1);
+  assert.ok(root.mapFrame && root.routeSlot);
 });
 
 test('Nearby lists the closest places and a row opens its place', () => {
