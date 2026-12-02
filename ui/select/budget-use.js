@@ -1,4 +1,4 @@
-// The budgets' current use: how much of each limit the last reply and the next reply's prompt took. Shown as "used / limit" on Diagnostics › This reply and next to each limit on Settings › Budgets.
+// The budgets' current use: how much of each limit the last reply and the next reply's prompt took. Shown next to each limit on Settings › Budgets and as the items of the bar under Settings and Diagnostics (ui/select/budget-bar.js).
 
 // The four budgets, in the order the page lists them. `key` is the settings key (host.* or people), `name` the words (the unit is in the name), `color` the bar.
 const BUDGETS = [
