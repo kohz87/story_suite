@@ -1,4 +1,4 @@
-// The skills state: { name, skills: { [id]: row }, writes, condition } (`condition`: the reader's wounds and strain, condition-state.js) (`name` is the one given at character creation). The reader's skills only (companions' skills are in their NPC State dossiers). The
+// The skills state: { name, skills: { [id]: row }, writes, condition } (`condition`: the reader's wounds and strain, condition-state.js) (`name` is the persona's name, stored by the You tab's Edit). The reader's skills only (companions' skills are in their NPC State dossiers). The
 // writes ledger keeps the reader's own writes so a retry is the same write. Missing parts read as empty. Pure.
 
 import { isRecord } from './shape.js';

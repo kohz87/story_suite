@@ -32,9 +32,9 @@ export function applySkills(ctx, payload) {
     const retry = retryOf(slice.writes, payload.write, fingerprint);
     if (retry?.conflict) ctx.fail('CONFLICT', 'That write was already made with another meaning.');
     if (retry?.result) return { summary: '', narrate: false, data: { v2: { key: `skills.apply:${payload.write}`, result: retry.result } } };
-    if (payload.reader !== undefined && (typeof payload.reader !== 'string' || payload.reader.length > 80)) ctx.fail('INVALID', 'reader is a name of at most 80 characters.');
+    if (payload.reader !== undefined && (typeof payload.reader !== 'string')) ctx.fail('INVALID', 'reader is a name.');
     const result = { added: [], changed: [], removed: [] };
-    if (typeof payload.reader === 'string' && payload.reader.trim()) slice.name = payload.reader.trim();
+    if (typeof payload.reader === 'string' && payload.reader.trim()) slice.name = payload.reader.trim().slice(0, 40);
     for (const id of gone) {
         if (!findSkill(slice, { id })) ctx.fail('NOT_FOUND', 'A skill to remove is not there.');
         delete slice.skills[id];

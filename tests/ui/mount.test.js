@@ -168,3 +168,15 @@ test('with no game view, Settings still opens (Diagnostics stays reachable) and 
   assert.ok(doc.body.querySelector('.gnav [data-category]'), 'the Settings categories are drawn');
   suite.destroy();
 });
+
+test('the Edit window closes with the suite however the suite closes (the dim, the chat button), not only suite.close()', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  suite.window({ title: 'Edit skills', fill: () => {} });
+  assert.ok(doc.body.querySelector('.gedit'), 'the window is up');
+  doc.body.querySelector('.su-dim').click();
+  assert.equal(doc.body.querySelector('.gedit'), null, 'a click on the dim took the window with it');
+  suite.open('game');
+  assert.equal(doc.body.querySelector('.gedit'), null);
+  suite.destroy();
+});

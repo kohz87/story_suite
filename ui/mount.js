@@ -101,7 +101,7 @@ export function mountSuite(options = {}) {
   const setPanelBg = value => { const on = applyPanelBg(view.root, prefs.setFold(PANELBG_KEY, value)); if (look && !destroyed) applyLook(); return on; };
   const picked = pickTheme();
   scheme = picked.scheme;
-  const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => gameHost.close() });
+  const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => { editWindow?.close(); gameHost.close(); } });
   // game-screen.css keeps SillyTavern's own colours under Follow SillyTavern.
   const markPanelStyle = () => view.root.setAttribute('data-panelstyle', readLook().panel);
   markPanelStyle();
@@ -240,7 +240,7 @@ export function mountSuite(options = {}) {
       if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); } else if (tab) { backToChat = false; gameHost.close(); }
       return opened;
     },
-    close: () => { editWindow?.close(); return view.close(); },
+    close: () => view.close(),
     // A window of the game screen's size and place (the Skills Edit) over the suite's dim: the suite opens for it (and closes with it when it was shut).
     window({ title, fill }) {
       if (destroyed) return false;
