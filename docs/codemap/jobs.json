@@ -288,6 +288,7 @@
   "scripts/release/versions.mjs": "Lists the places that carry the suite's version, reports the ones that disagree and rewrites them all to one number.",
   "scripts/temp-dir.mjs": "Makes temporary folders for scripts and tests and removes them when the process ends, including on an error, Ctrl-C or kill.",
   "scripts/ui-walk/settings-walk.mjs": "CLI of the Settings click-through test: per size and theme it opens a running SillyTavern's suite and Settings, walks every page, reload-checks and restores, and writes the pass/fail table and failure screenshots.",
+  "scripts/ui-walk/dossier-timing.mjs": "CLI that times the dossier selectors on a synthetic owner-sized chat: queries asked and time per path (every person, one person, the library rows), without a browser.",
   "scripts/ui-walk/walk-batch.mjs": "Ends one settings-walk run: reloads to check every kept change stuck and restores it, then sets the switches together, reloads, checks and restores them.",
   "scripts/ui-walk/walk-dom.mjs": "The settings walk's in-page readers: tags and lists the open Settings page's controls, reads their values, prints the suite's look, and snapshots what the suite stores.",
   "scripts/ui-walk/walk-effects.mjs": "Checks the visible effect of a settings change where a row has one: Look rows, Panel background, the RPG switch, Calendar's Custom rows, a module switch greying its page.",
@@ -677,6 +678,9 @@
   "ui/select/chat.js": "Builds the chat view-models (the people here for Now, a reply's change lines, the reply sheet) from recorded query answers; gaps come back as null or [].",
   "ui/select/director-rows.js": "Lists the Director settings page's rows: which module setting each is, its group and the words the mock gives it.",
   "ui/select/dossier.js": "Turns the stored dossier, meters, ladder and notes query answers into one person's Dossier view-model (DOSSIER_SHAPE), with ties linked and Likes filled, leaving gaps null or empty.",
+  "ui/select/dossier-shared.js": "The reads every person's dossier shares (people list, away, party, ties, place, present names, NPC State's cast rows), read once per view, and the Journal's witnessed lines for one name.",
+  "ui/select/dossier-one.js": "Builds one person's dossier view-model from the shared reads and only that person's own queries (people.dossier, meters, ladder, witnesses), by store id.",
+  "ui/select/dossier-list.js": "The dossier library's rows, read from the people list alone (no per-person query): everyone once, with the fields the library sorts, searches and draws by.",
   "ui/select/focus.js": "Reads the quest the reader picked as the focus from the chat's prefs and builds its Today › focus line while it is open.",
   "ui/select/gather.js": "Reads the scene answers, portraits and gear from Story Block queries for the selectors.",
   "ui/select/journal.js": "Turns recorded Director query answers into the Journal tab view-model (gaps come back null, empty or zero).",
@@ -1560,5 +1564,8 @@
   "ui/tabs/you/skills-import.js": "Import in the Skills Edit window: choose a file or paste lines, see a preview of what is added or changed, and apply as one skills.apply.",
   "ui/tabs/you/skill-files.js": "The browser side of Export and Import: save a download, copy to the clipboard, read a chosen file.",
   "tests/ui/tabs/you/skill-transfer.test.js": "Tests the window's Export (file and text) and Import (preview first, apply writes once, a file is read, bad text is refused).",
-  "tests/ui/rendered/skills-edit-window.test.js": "Rendered check that the Skills Edit window covers the suite window like the game screen, at 1280 and 390, dark and light."
+  "tests/ui/rendered/skills-edit-window.test.js": "Rendered check that the Skills Edit window covers the suite window like the game screen, at 1280 and 390, dark and light.",
+  "tests/ui/select/dossier-fixtures.js": "Shared fixture for the per-person dossier selector tests: a four-person chat and a counting fake of the sdk's query.",
+  "tests/ui/select/dossier-one.test.js": "Tests that one person's dossier view-model equals the whole map's entry, asks only that person's own records, and reads the shared answers once.",
+  "tests/ui/select/dossier-list.test.js": "Tests the dossier library's rows: they agree with the full view-model on what the library sorts, searches and draws by, order as the map does, and ask for no per-person record."
 }
