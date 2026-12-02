@@ -2,7 +2,7 @@
 .su-root .ew-ov {
   --g-panel: #16171d; --g-line: #2a2b33; --g-box: #1e2028; --g-boxline: #2c2e38; --g-field: #16171d; --g-fieldline: #3a3c48;
   --g-btn: #22242e; --g-on: #2c2e3c; --g-rule: #26283a; --g-ink: #ecebf3; --g-text: #d8d8e2; --g-soft: #a3a6bb; --g-muted: #8f92ad; --g-accent: #8f7bff; --g-on-accent: #0f1014; --g-bad: #ff8a80;
-  position: absolute; inset: 0; z-index: 40; background: rgba(6, 8, 16, 0.55); color: var(--g-ink); text-align: left;
+  position: absolute; inset: 0; z-index: 40; background: var(--su-scrim-desk); color: var(--g-ink); text-align: left;
   font: 700 14px/1.5 var(--su-font, Nunito, system-ui, sans-serif);
 }
 .su-root[data-scheme="light"] .ew-ov {
@@ -27,6 +27,8 @@
 /* The body scrolls; the Save / Cancel row stays at the bottom */
 .su-root .ew-body { overflow-y: auto; min-height: 0; padding: 16px; display: grid; gap: 16px; align-content: start; }
 .su-root .ew-body:focus { outline: none; }
+/* An editor's fields come in one box: they keep the body's gap */
+.su-root .ew-body > div, .su-root .ew-body > form { display: grid; gap: 16px; align-content: start; min-width: 0; }
 
 /* Roomy fields: a caption over a tall control */
 .su-root .ew-field { display: grid; gap: 6px; color: var(--g-text); min-width: 0; }
