@@ -1,6 +1,6 @@
 // The colours of one line of the Bag text (H20), for the highlighted copy behind the text box: a header's brackets and ">" quiet, its root
 // coloured by where it is (Carried violet, In a bag blue, Equipment amber, Left at teal) and its groups light violet; an item's name, its bars
-// quiet, its count gold and its note grey. Every character of the line is kept, so the copy lines up with the text typed over it.
+// quiet, its count gold and its note grey. Every character of the line keeps its cell (">" shows as "›"), so the copy lines up with the text typed over it.
 
 import { h } from '../../kit/dom.js';
 
@@ -25,7 +25,8 @@ export function paintLine(raw, bad = false) {
   const close = raw.lastIndexOf(']');
   if (!bad && raw.trim().startsWith('[') && close > open) {
     const parts = around(raw.slice(open + 1, close), '>');
-    const levels = parts.map((part, n) => (n % 2 ? span('bt-sep', part) : span(n === 0 ? rootClass(part) : 'bt-cat', part)));
+    // (">" is drawn as "›", one cell wide like it, so the copy still lines up with the text box)
+    const levels = parts.map((part, n) => (n % 2 ? span('bt-sep', part.replace('>', '›')) : span(n === 0 ? rootClass(part) : 'bt-cat', part)));
     return [raw.slice(0, open), span('bt-br', '['), ...levels, span('bt-br', ']'), raw.slice(close + 1)].filter(Boolean);
   }
   if (!bad && raw.includes('|')) {

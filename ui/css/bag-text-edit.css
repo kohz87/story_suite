@@ -52,9 +52,10 @@
 .su-root .bt-gh { display: flex; gap: 8px; align-items: center; width: 100%; margin: 0; padding: 8px 12px; border: 0; border-radius: 0; background: #151226; color: #ecebf3; font: 800 13.5px/1.5 var(--su-font, Nunito, system-ui, sans-serif); text-align: left; cursor: pointer; }
 .su-root .bt-gh b { font-size: 11px; color: #8f92ad; }
 .su-root .bt-gh em { margin-left: auto; font-style: normal; color: #8f92ad; font-size: 12px; }
-.su-root .bt-gh.bt-gq { background: #221a10; }
-.su-root .bt-gh.bt-gl { background: #0f2019; }
-.su-root .bt-gh.bt-gb { background: #101b26; }
+.su-root .bt-gh.bt-gc { color: #b9a6ff; }
+.su-root .bt-gh.bt-gq { background: #221a10; color: #f0b35a; }
+.su-root .bt-gh.bt-gl { background: #0f2019; color: #4fd39a; }
+.su-root .bt-gh.bt-gb { background: #101b26; color: #7cc4ff; }
 .su-root .bt-new { background: #2b2350; color: #cfc2ff; border-radius: 6px; padding: 0 6px; font-size: 11px; }
 .su-root .bt-rw { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 0.9fr); gap: 10px; padding: 7px 12px; border-top: 1px solid #202129; font-size: 13.5px; overflow-wrap: anywhere; }
 .su-root .bt-rw .bt-q { text-align: right; color: #f6d38a; font-weight: 800; }

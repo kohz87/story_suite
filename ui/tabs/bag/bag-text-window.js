@@ -67,7 +67,8 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
     });
   }
 
-  win = openEditWindow(ctx, { id: 'bag-edit', title: 'Edit the Bag', content: root, onSave: save });
+  // (the focus stays on the window, not in the text: on a phone a focused text box would put the keyboard over the Bag at once)
+  win = openEditWindow(ctx, { id: 'bag-edit', title: 'Edit the Bag', content: root, onSave: save, focus: false });
   win.el.classList.add('bt-win');
   win.el.querySelector('.ew-foot')?.prepend(status);
   update();

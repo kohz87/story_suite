@@ -5,6 +5,12 @@
 import { h, clear } from '../../kit/dom.js';
 import { paintLine } from './bag-text-paint.js';
 
+// A message with an example ("…, like Rope | 2.") shows the example as code.
+function sayError(message) {
+  const found = /^(.*?\blike )(.+)\.$/.exec(message);
+  return found ? [found[1], h('code', null, found[2]), '.'] : [message];
+}
+
 /**
  * → `{ el, box, paint(text, errors) }`. `text` is the starting text; `onInput(text)` gets each change. `paint` draws the copy and the
  * messages again: `errors` is `[{ line, message }]` (line numbers from 1).
@@ -25,7 +31,7 @@ export function bagTextEditor({ text = '', onInput = () => {} } = {}) {
       copy.appendChild(h('div', { class: bad.has(n + 1) ? 'bt-ln bad' : 'bt-ln' }, h('i', null, String(n + 1)), h('span', null, paintLine(raw, bad.has(n + 1)))));
     });
     clear(notes);
-    for (const error of errors) notes.appendChild(h('p', { class: 'bt-err' }, `${error.message} Save waits until it reads.`));
+    for (const error of errors) notes.appendChild(h('p', { class: 'bt-err' }, sayError(error.message), ' Save waits until it reads.'));
   }
 
   box.addEventListener('input', () => onInput(box.value));

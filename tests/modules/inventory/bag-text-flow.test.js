@@ -26,7 +26,7 @@ function typicalEdit(host) {
   const start = bagText(model, { reader: 'Rav' });
   const ctx = { reader: 'Rav', people: model.people };
   let text = start.text.replace(/^\[Equipment > Sai\]\nLucky coin \| 1 \| a bent copper\n\n/m, '');
-  text = text.replace(/^Rope \| 3$/m, 'Hemp rope | 3 | coiled').replace(/^Bread \| 3$/m, 'Bread | 2').replace(/^Arrows \| 12\n?/m, '');
+  text = text.replace(/^Rope \| 3 \|$/m, 'Hemp rope | 3 | coiled').replace(/^Bread \| 3 \|$/m, 'Bread | 2').replace(/^Arrows \| 12 \|\n?/m, '');
   text = `${text}\n\n[Carried > Gear > Ammunition]\nArrows | 12\nLucky coin | 1\nTorch | 2 | pitch-soaked\n\n[Left at > Stray Oar]\nBread | 2`.replace(/^Bread \| 2\n/m, '');
   const plan = planBagText(model, start, text, ctx);
   assert.deepEqual(plan.errors, [], text);

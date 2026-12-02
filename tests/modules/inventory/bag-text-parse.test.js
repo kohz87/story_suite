@@ -20,7 +20,7 @@ test('a line is a header, an item, a blank, or a line it cannot read', () => {
   assert.match(readBagLine('Rope | 0').message, /whole number/);
   assert.match(readBagLine('[Carried > Gear').message, /ends with "\]"/);
   assert.equal(headerText(['Carried', 'Gear']), '[Carried > Gear]');
-  assert.equal(itemText({ name: 'Rope', qty: 2, note: '' }), 'Rope | 2');
+  assert.equal(itemText({ name: 'Rope', qty: 2, note: '' }), 'Rope | 2 |');
 });
 
 test('the roots: Carried, In a bag you carry, Equipment of you or a traveller, Left at a place', () => {
@@ -84,6 +84,6 @@ test('a bar in a name and ">" in a group are written so the text still reads', (
   const model = mockModel();
   model.items[1] = { ...model.items[1], name: 'Salt | pepper', path: ['Spices > herbs'] };
   const { text } = bagText(model, { reader: 'Rav' });
-  assert.match(text, /\[Carried > Spices › herbs\]\nSalt \/ pepper \| 1/);
+  assert.match(text, /\[Carried > Spices › herbs\]\nSalt \/ pepper \| 1 \|/);
   assert.deepEqual(parseBagText(text, ctx).errors, []);
 });

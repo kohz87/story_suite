@@ -46,7 +46,7 @@ test('a line is coloured part by part, every character kept', () => {
   installFakeDom();
   const text = nodes => nodes.map(node => (typeof node === 'string' ? node : node.textContent)).join('');
   const header = paintLine('[Carried > Gear > Ammunition]');
-  assert.equal(text(header), '[Carried > Gear > Ammunition]');
+  assert.equal(text(header), '[Carried › Gear › Ammunition]', '">" is drawn as "›", one cell wide like it');
   assert.deepEqual(header.filter(node => typeof node !== 'string').map(node => node.className), ['bt-br', 'bt-rc', 'bt-sep', 'bt-cat', 'bt-sep', 'bt-cat', 'bt-br']);
   const item = paintLine('Field arrows | 13 | in the quiver');
   assert.deepEqual(item.map(node => node.className), ['bt-it', 'bt-pp', 'bt-qt', 'bt-pp', 'bt-nt']);
@@ -81,7 +81,7 @@ test('a new header shows as a new group; Save sends one inventory.bagEdit and cl
 
 test('a refusal keeps the window open with the message; Cancel and an unchanged Save send nothing', async () => {
   const refused = open({ answer: { ok: false, message: 'You already have an item called Rope.' } });
-  type(refused.win, MOCK_TEXT.replace('Field arrows | 13', 'Field arrows | 12'));
+  type(refused.win, MOCK_TEXT.replace('Field arrows | 13 |', 'Field arrows | 12 |'));
   editWindowButton('save').click();
   await tick();
   assert.ok(activeEditWindow());

@@ -45,5 +45,5 @@ export function readBagLine(raw) {
 /** A header's text: `[A > B > C]`. */
 export const headerText = levels => `[${levels.join(' > ')}]`;
 
-/** An item's text: `Name | Qty | Note`, or `Name | Qty` when it has no note. */
-export const itemText = ({ name, qty, note }) => (note ? `${name} | ${qty} | ${note}` : `${name} | ${qty}`);
+/** An item's text: `Name | Qty | Note`, or `Name | Qty |` when it has no note (the bar shows where a note goes). */
+export const itemText = ({ name, qty, note }) => (note ? `${name} | ${qty} | ${note}` : `${name} | ${qty} |`);
