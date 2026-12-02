@@ -4,6 +4,15 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The game screen's People page groups everyone into With you, Here, Met elsewhere, Away and Dead (folded), with a sort by last seen, name or closeness, a search across all, and dead cards greyed.
+- Journal: News shows what is going on first; the last 10 ended items are in a folded Past news box, older news is on its day in the Calendar. On a wide screen the Journal has two columns.
+- Game screen: Settings now sits in the same frame as People, Calendar, Story and Pulse (they stay in the left column); numbers and choices read as plain text, and small text no longer glows on a light theme.
+- The story card no longer shows under SillyTavern's welcome greeting, or in a temporary chat without Story Suite state; it appears on a real story chat's newest reply.
+- The narrator now sees each person's keepsakes with their rarity and condition, such as Yew bow (rare, worn), as long as they fit the space it has for them.
+- Settings: numbers and choices read as plain text (the box shows on hover), and small text no longer glows on a light theme.
+- The Bag's Equipment lists only you and the people travelling with you, and NPC State is told to keep dossier fields short and rewrite them instead of adding to them.
+- World map: the mouse wheel and a trackpad pinch zoom where the pointer is, two fingers pinch on a phone, drag pans once zoomed in, and a double click or double tap zooms in one step.
+- The dossier's long texts read easier: clauses split by semicolons become short lists, labels like Loyalty are bold, and long prose breaks into short paragraphs. More still opens the whole text.
 - Packs can give a companion's abilities a rank and a strain cost, and gear keepsakes name their rarity. The example packs now carry ranks; the old level and join fields are ignored.
 - The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
 - Packs with old RPG rules still install: the rules are ignored with a note, and the Studio's Rules page no longer offers them.

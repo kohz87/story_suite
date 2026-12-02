@@ -1,14 +1,14 @@
-// Builds the map: a pan-and-pinch SVG of plain place dots, roads and the route line, with zoom, reset and line controls on the element; labels that would overlap wait for a closer zoom.
+// Builds the map: a SVG with wheel, pinch, drag and double-tap zoom and pan, of plain place dots, roads and the route line, with zoom, reset and line controls on the element; labels that would overlap wait for a closer zoom.
 import { h, svgEl } from '../../kit/dom.js';
 import { labelGeom, planLabels, planRegions } from './map-labels.js';
 import { fitView, openBox, zoomLimits } from './map-view.js';
 import { placePulse, pulseRing } from './pulse.js';
+import { attachMapGestures } from './map-gestures.js';
 import { groupPlaces, layoutGroups, panAbove } from './map-groups.js';
 
 export { fitBox } from './map-view.js';
 const KIND_GLYPHS = [[/port|harbou?r/i, 'port'], [/ford|bridge|mill/i, 'ford'], [/city/i, 'city'], [/village|hamlet/i, 'village'],
   [/outpost|fort|camp/i, 'outpost'], [/tower|watch/i, 'tower'], [/ruin/i, 'ruin']];
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const viewText = vb => `${vb.x} ${vb.y} ${vb.w} ${vb.h}`;
 const isBig = p => Boolean(p.here) || /capital|city|market/i.test(p.kind ?? '');
 
@@ -131,6 +131,7 @@ export function mapCard(world, state, act, ctx = {}) {
   const limits = zoomLimits(places);
   const groups = groupPlaces(places);
   let lay = null;
+  let gestures = null;
   const view = { far: [] };   // places a fit left off the map (shown as counts at the edges)
   const opening = () => openBox(places, { ratio: ratio(), px: px(), limits, tripIds: tripIds() });
   let vb = opening();
@@ -149,6 +150,7 @@ export function mapCard(world, state, act, ctx = {}) {
     const avoid = chips.map(c => ({ n: { x: W / 2 - 110, y: 0, w: 220, h: 48 }, s: { x: W / 2 - 110, y: H - 48, w: 220, h: 48 }, w: { x: 0, y: H / 2 - 24, w: 200, h: 48 }, e: { x: W - 200, y: H / 2 - 24, w: 200, h: 48 } })[c.dataset.side]);
     const pick = { keep: new Set([...tripIds(), state.selected].filter(Boolean)), avoid };
     box.replaceChildren(drawSvg(data, vb, scale(vb), state, act, pick, lay), ...(here ? [pulseRing(here, vb, scale(vb))] : []), ...chips);
+    gestures?.sync();
   };
   // Called when a place sheet opens over the map (sheet = its panel): the map pans so the place stays in view above it.
   state.reveal = (id, sheet) => {
@@ -159,53 +161,23 @@ export function mapCard(world, state, act, ctx = {}) {
     const next = panAbove(vb, p, scale(vb), { top: cover.top - at.top, bottom: cover.bottom - at.top, left: cover.left - at.left, right: cover.right - at.left }, at.height);
     if (next) { vb = next; redraw(); }
   };
-  const zoom = (f) => {
-    const cx = vb.x + vb.w / 2;
-    const cy = vb.y + vb.h / 2;
-    const w = clamp(vb.w * f, limits.min, limits.max);
-    vb = { x: cx - w / 2, y: cy - (w * ratio()) / 2, w, h: w * ratio() };
-    redraw();
-  };
-  const pointers = new Map();
-  let drag = null;
-  let pinch = null;
   const svgNow = () => box.querySelector('svg.mp');
-  box.addEventListener('pointerdown', (e) => {
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      drag = null;
-      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, w: vb.w, cx: vb.x + vb.w / 2, cy: vb.y + vb.h / 2 };
-      return;
-    }
-    if (e.target.closest?.('[data-pl], .offmap, .pn')) return;
-    drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, s: vb.w / (box.clientWidth || 1), moved: false };
-    box.setPointerCapture?.(e.pointerId);
+  const bounds = landBox(places);
+  gestures = attachMapGestures(box, {
+    view: () => vb,
+    base: opening,
+    limits,
+    bounds: () => bounds,
+    ratio,
+    apply: (next, settled) => {
+      vb = next;
+      if (settled) { redraw(); return; }
+      svgNow()?.setAttribute('viewBox', viewText(vb));
+      const ring = box.querySelector('.pulse');
+      const here = lay?.pos.get(places.find(p => p.here)?.id);
+      if (ring && here) placePulse(ring, here, vb, scale(vb));
+    },
   });
-  box.addEventListener('pointermove', (e) => {
-    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pinch && pointers.size >= 2) {
-      const [a, b] = [...pointers.values()];
-      const w = clamp((pinch.w * pinch.d) / (Math.hypot(a.x - b.x, a.y - b.y) || 1), limits.min, limits.max);
-      vb = { x: pinch.cx - w / 2, y: pinch.cy - (w * ratio()) / 2, w, h: w * ratio() };
-    } else if (drag) {
-      vb = { ...vb, x: drag.vx - (e.clientX - drag.x) * drag.s, y: drag.vy - (e.clientY - drag.y) * drag.s };
-      drag.moved = true;
-    } else return;
-    svgNow()?.setAttribute('viewBox', viewText(vb));
-    const ring = box.querySelector('.pulse');
-    const here = lay?.pos.get(places.find(p => p.here)?.id);
-    if (ring && here) placePulse(ring, here, vb, scale(vb));
-  });
-  // A pan or pinch ends with a redraw, so the labels are chosen again for what is now in view.
-  const up = (e) => {
-    pointers.delete(e.pointerId);
-    const panned = drag?.moved;
-    drag = null;
-    if (pinch && pointers.size < 2) { pinch = null; redraw(); } else if (panned) redraw();
-  };
-  box.addEventListener('pointerup', up);
-  box.addEventListener('pointercancel', up);
   redraw();
   let fitted = false;
   if (typeof globalThis.ResizeObserver === 'function') {
@@ -219,7 +191,7 @@ export function mapCard(world, state, act, ctx = {}) {
     }).observe(box);
   }
   const card = h('section', { class: 'map-card', dataset: { card: 'map' } }, box);
-  card.zoom = dir => zoom(dir > 0 ? 0.75 : 1.33);
+  card.zoom = dir => gestures.zoomBy(dir > 0 ? 0.75 : 1.33);
   card.reset = () => { vb = opening(); view.far = []; redraw(); };
   card.setTrip = ids => { data.trip = ids?.length ? { state: 'planned', placeIds: ids } : null; redraw(); };
   return card;

@@ -10,7 +10,7 @@ import { DIAGNOSTICS } from '../fixtures/diagnostics.js';
 import { wizardDemo } from './wizard-demo.js';
 
 const THEMES = ['dark', 'light', 'follow'];
-const VARIANTS = ['default', 'rpgOff', 'empty'];
+const VARIANTS = ['default', 'rpgOff', 'empty', 'crowd'];
 const WIDTHS = [360, 390, 820, 1100, 1280, 1920];
 const PLANS = ['off', 'on'];
 const SCENES = ['off', 'open', 'staged', 'sent', 'invalidated']; // the Scene tab: off, or an interaction in that state
@@ -45,6 +45,7 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
     return {
       rpg: state.variant !== 'rpgOff',
       empty: state.variant === 'empty',
+      crowd: state.variant === 'crowd',
       planShown: state.plan === 'on',
       scene: state.scene === 'off' ? null : state.scene,
       sceneLong: state.long,

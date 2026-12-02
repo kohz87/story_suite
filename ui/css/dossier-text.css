@@ -1,0 +1,10 @@
+/* The formatted text of a dossier box (ui/tabs/people/dossier-view/text-nodes.js): a "; " list of clauses with a small marker, a bold label before its colon, and short paragraphs for long prose. The clamp and "more" stay in dossier-boxes.css. */
+.dsheet .dfmt{min-width:0}
+.dsheet .dfmt p{margin:0 0 6px}
+.dsheet .dfmt p:last-child{margin-bottom:0}
+.dsheet .dfmt ul.dlist{margin:0;padding:0;list-style:none}
+.dsheet .dfmt .dlist li{overflow-wrap:anywhere;position:relative;margin:0 0 3px;padding-left:13px}
+.dsheet .dfmt .dlist li:last-child{margin-bottom:0}
+.dsheet .dfmt .dlist li::before{content:"";position:absolute;left:2px;top:.62em;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}
+.dsheet .dfmt strong{font-weight:800}
+.dsheet .dfmt .dlist li p{margin:3px 0 0}

@@ -22,7 +22,7 @@ import { pageHandles } from '../../modules/people/runtime/handles.js';
 import { putChoice as putChoiceIn } from './put-choice.js';
 import { bumpPersonaStamp } from '../select/persona-stamp.js';
 
-const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'bag-table', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-map', 'world', 'world-view', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'wizard', 'game', 'game-pages'];
+const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'bag-table', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-text', 'dossier-map', 'world', 'world-view', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'wizard', 'game', 'game-pages'];
 // The Packs page's handle: the same installed-packs store and lorebook reader the old Packs panel uses, and SillyTavern's World Info for a world pack's lorebook.
 const PACKS_HANDLE = Object.freeze({ packs: livePacks, readLorebook: readCharacterLorebook, lore: { read: refreshLore }, lorebooks: { books: stLorebooks(), settings: stSettings() }, characters: stCharacters() });
 const EVENTS = ['head', 'committed', 'turn', 'feature', 'offer'];
@@ -75,7 +75,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
     handlers: {
       onEdit: editReply, onRereadAt: rereadAt,
       onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) rereadAt(at); },
-      onOpenSuite: () => suite.open('game'), onOverdue: () => suite.open('story'), onOffers: () => suite.settings(), // (the pack offers live in Settings › Packs and trackers now)
+      onOpenSuite: () => suite.open('game'), onOverdue: () => suite.open('story'), onOffers: () => suite.open('packs'), // (the pack offers are drawn on the Packs page)
       onOpenPerson: openPersonOr, onChoice: putChoice,
     },
   });
@@ -91,7 +91,8 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
     // The head reply's own action bar (the reply the sheet is about), not the last message's: that may be the reader's.
     const at = (ctx()?.chat ?? []).findLastIndex(isCarrier);
     const bar = (at >= 0 ? doc.querySelector(`#chat .mes[mesid="${at}"] .extraMesButtons`) : null) ?? [...doc.querySelectorAll('#chat .mes .extraMesButtons')].pop() ?? null;
-    if (!bar || !vm?.replyMenu) return;
+    if (!vm?.replyMenu) { button?.remove(); sheet?.remove(); button = null; sheet = null; return; }
+    if (!bar) return;
     if (button && button.parentNode === bar) return;
     button?.remove();
     sheet?.remove();

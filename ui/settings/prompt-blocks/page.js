@@ -16,7 +16,6 @@ export function renderPromptBlocksSection(view, state) {
   const groups = (view.groups ?? []).filter(group => group !== own).map(group => h('div', { class: 'pb-group', dataset: { group: group.module } },
     group.rows.map(row => renderBlockRow(row, state, group))));
   return h('section', { class: 'pb-page', dataset: { card: 'prompt-blocks' } },
-    h('h3', { class: 'pb-title' }, 'Prompts and card'),
     groups,
     renderCardFields(view.card, state, own));
 }

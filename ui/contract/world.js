@@ -53,6 +53,8 @@ export const WORLD_SHAPE = {
       title: T.STRING,
       state: { $enum: ['looming', 'ongoing', 'rumour', 'resolved'] },
       summary: T.STRING,
+      // The calendar date of its last update (the Calendar's day record places ended news by it).
+      updatedText: { $optional: T.STRING },
       place: { $optional: T.STRING },
       placeId: NULL_STR,
       factionId: { $optional: NULL_STR },

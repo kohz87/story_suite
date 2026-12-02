@@ -1,4 +1,4 @@
-// Composes the Journal tab: Needs you, then four folding boxes, Quests, Leads, News and Done (Done folded by default); an empty box is left out.
+// Composes the Journal tab: Needs you, then folding boxes: Quests, Leads, News, Past news and Done (Done and Past news folded by default); an empty box is left out.
 import { h } from '../../kit/dom.js';
 import { foldBlock, savedFold } from '../../kit/fold-block.js';
 import { needsList } from './needs-list.js';
@@ -15,16 +15,18 @@ export function startsOpen(name, prefs = null) {
 
 /**
  * Builds the Journal tab from `journal` (the journal view-model, with the world's `news` and the `needsYou` rows). ctx = { prefs, go, command, editQuest, editNews, refresh }.
- * Wide, Quests and Leads stand beside News and Done. Each box remembers its open state on this device.
+ * Wide, two columns: Quests, Leads and Done on the left, News and Past news on the right; narrow, one column in the order Quests, Leads, News, Past news, Done
+ * (CSS `order`). Each box remembers its open state on this device.
  */
 export function journalSections(journal = {}, ctx = {}) {
   const rpg = journal.rpg !== false;
   const box = (name, title, rows, count = rows?.length) => (rows?.length
     ? foldBlock({ title, count, key: name, body: rows, ...savedFold(ctx.prefs, FOLD_KEY(name), name !== 'done') })
     : null);
+  const news = newsList(journal.news ?? [], ctx);
   const columns = [
-    [box('quests', rpg ? 'Quests' : 'Tasks', questRows(journal, ctx), journal.quests?.length), box('leads', 'Leads', leadRows(journal.leads ?? [], { rpg }))],
-    [box('news', 'News', newsList(journal.news ?? [], ctx)), box('done', 'Done', doneRows(journal, ctx))],
+    [box('quests', rpg ? 'Quests' : 'Tasks', questRows(journal, ctx), journal.quests?.length), box('leads', 'Leads', leadRows(journal.leads ?? [], { rpg })), box('done', 'Done', doneRows(journal, ctx))],
+    [box('news', 'News', news.rows, news.count), news.past],
   ].map(column => column.filter(Boolean)).filter(column => column.length);
   return h('section', { class: 'journal-tab', dataset: { tab: 'journal' } },
     needsList(journal.needsYou, ctx),
