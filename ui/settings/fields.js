@@ -54,7 +54,7 @@ function controlFor(row, emit, labelId) {
     return segmented({ items: list.map(o => [o, o]), value, label, className: 'sseg2', onChange: emit });
   }
   if (type === 'num') {
-    return h('span', { class: 'num' }, numInput(label, value, emit), row.unit ? h('span', row.unit) : null);
+    return h('span', { class: 'num' }, numInput(label, value, emit), row.unit ? h('span', row.unit) : null, row.use ? h('span', { class: 'use', title: 'Used / limit' }, row.use.text) : null);
   }
   if (type === 'multi') {
     const current = { ...(value && typeof value === 'object' ? value : {}) };

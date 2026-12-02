@@ -12,7 +12,7 @@ export const SETTINGS_CATEGORIES = [
   { id: 'extras', name: 'Chat extras', desc: 'choices, your look, inner chatter' },
   { id: 'models', name: 'Connections and calls', desc: 'the three connections and the fallback call' },
   { id: 'budgets', name: 'Budgets', desc: 'notes per reply, context share, change lines' },
-  { id: 'look', name: 'Look', desc: 'panel style, glass, font, text size' },
+  { id: 'look', name: 'Look', desc: 'font and text size' },
   { id: 'addons', name: 'Add-ons', desc: 'installed modules' },
   { id: 'help', name: 'Help', desc: 'questions and answers' },
 ];

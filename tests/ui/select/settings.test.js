@@ -5,14 +5,12 @@ import { SETTINGS_SHAPE } from '../../../ui/contract/settings.js';
 import { selectSettings } from '../../../ui/select/settings.js';
 
 // Recorded from packages/story-block/src/v2/sdk/constants.js:10 (HOST_SETTINGS_DEFAULTS), :11-60 (HOST_SETTINGS_SCHEMA, text trimmed).
-const DEFAULTS = { tailBudget: 1500, contextShare: 40, maxChangeLines: 150, callQueue: true, panelStyle: 'glass', glassStrength: 50, font: 'nunito', textSize: '100', sendPending: true };
+const DEFAULTS = { tailBudget: 1500, contextShare: 40, maxChangeLines: 150, callQueue: true, font: 'nunito', textSize: '100', sendPending: true };
 const SCHEMA = {
   tailBudget: { type: 'int', min: 100, max: 20000, label: 'Notes per reply (tokens)', help: 'The most added to each prompt.' },
   contextShare: { type: 'int', min: 10, max: 90, label: 'Share of the context (%)', help: 'Share of context.' },
   maxChangeLines: { type: 'int', min: 10, max: 1000, label: 'Change lines per reply' },
   callQueue: { type: 'bool', label: 'Run extra calls one at a time per connection' },
-  panelStyle: { type: 'choice', label: 'Panel style', options: [{ value: 'glass', label: 'Glass' }, { value: 'solid', label: 'Solid' }, { value: 'sillytavern', label: 'Follow SillyTavern' }] },
-  glassStrength: { type: 'int', min: 30, max: 90, form: 'slider', label: 'Glass strength (%)' },
   font: { type: 'choice', label: 'Font', options: [{ value: 'nunito', label: 'Nunito (soft and round)' }, { value: 'theme', label: 'Your theme\'s font' }] },
   textSize: { type: 'choice', form: 'segmented', label: 'Text size', options: [{ value: '100', label: 'Normal' }, { value: '110', label: '110%' }, { value: '120', label: '120%' }] },
   sendPending: { type: 'bool', label: 'Send pending note' },
@@ -39,19 +37,16 @@ describe('selectSettings', () => {
   });
 
   it('maps schema fields to row types, units and defaults', () => {
-    const vm = selectSettings(answers({ host: { ...HOST, glassStrength: 70 } }));
-    const glass = rowOf(vm, 'look', 'host.glassStrength');
-    assert.deepEqual([glass.type, glass.value, glass.default, glass.unit, glass.label], ['num', 70, 50, '%', 'Glass strength']);
+    const vm = selectSettings(answers({ host: { ...HOST, tailBudget: 900 } }));
+    const notes = rowOf(vm, 'budgets', 'host.tailBudget');
+    assert.deepEqual([notes.type, notes.value, notes.default, notes.unit, notes.label], ['num', 900, 1500, 'tokens', 'Notes per reply']);
     assert.equal(rowOf(vm, 'look', 'host.sendPending').type, 'sw');
     assert.equal(rowOf(vm, 'budgets', 'host.tailBudget').unit, 'tokens');
     assert.equal(vm.sections.find(s => s.id === 'budgets').rows.some(r => r.key === 'host.callQueue'), false, 'the queue switch moved to the Models page');
   });
 
-  it('shows choices by label, drops Solid, and falls back to the default when the stored value is not offered', () => {
-    const style = rowOf(selectSettings(answers()), 'look', 'host.panelStyle');
-    assert.deepEqual(style.options, ['Glass', 'Follow SillyTavern']);
-    assert.equal(style.type, 'seg');
-    assert.equal(rowOf(selectSettings(answers({ host: { ...HOST, panelStyle: 'solid' } })), 'look', 'host.panelStyle').value, 'Glass');
+  it('shows choices by label, and falls back to the default when the stored value is not offered', () => {
+    assert.equal(rowOf(selectSettings(answers({ host: { ...HOST, font: 'comic' } })), 'look', 'host.font').value, 'Nunito (soft and round)');
     assert.equal(rowOf(selectSettings(answers({ host: { ...HOST, font: 'theme' } })), 'look', 'host.font').value, 'Your theme\'s font');
     assert.equal(rowOf(selectSettings(answers()), 'look', 'host.textSize').type, 'seg');
   });
@@ -60,7 +55,7 @@ describe('selectSettings', () => {
     const vm = selectSettings(answers({ schema: { ...SCHEMA, font: undefined, textSize: { type: 'weird' } } }));
     assert.equal(rowOf(vm, 'look', 'host.font'), undefined);
     assert.equal(rowOf(vm, 'look', 'host.textSize'), undefined);
-    assert.equal(vm.sections.find(s => s.id === 'look').rows.length, 3);
+    assert.equal(vm.sections.find(s => s.id === 'look').rows.length, 1);
   });
 
   it('groups features into module sets and finds the preset', () => {

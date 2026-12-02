@@ -25,7 +25,7 @@ export function createToolsHandle({ runtime, toolsParts = () => null, savePoints
       const stored = runtime.settings?.()?.tailBudget;
       const budget = Number.isInteger(got?.fit?.budget) ? got.fit.budget : Number.isInteger(stored) && stored > 0 ? stored : DEFAULT_TAIL_BUDGET;
       const size = promptSize(parts, { names, budget, own });
-      return { size, budget, text: sentText(parts, own, { names, redact: redactSentOf(registry) }).copy };
+      return { size, budget, room: Number.isFinite(got?.fit?.room) ? got.fit.room : null, text: sentText(parts, own, { names, redact: redactSentOf(registry) }).copy };
     },
     staticTokens(switches) { const text = settled(() => staticTextWith(registry, switches), null); return typeof text === 'string' ? estimateTokens(text) : null; },
     problems: () => settled(() => runtime.turn?.problems?.(), []),

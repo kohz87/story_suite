@@ -5,6 +5,7 @@ import { selectCalls } from './calls.js';
 import { selectDirector } from './settings-director.js';
 import { selectMoneyRows } from './money-rows.js';
 import { selectSent } from './tools.js';
+import { budgetUse } from './budget-use.js';
 import { peopleRows } from './people-settings/index.js';
 import { selectBagRows, withoutBagFeatures } from './bag-settings.js';
 import { worldRows } from './settings-world.js';
@@ -13,7 +14,7 @@ import { selectPacks } from './packs.js';
 import { selectYouStartRows } from './you-start.js';
 import { selectAddons } from './addons.js';
 import { selectPluginPages, pluginPageId, isBuiltInModule } from './plugin-pages.js';
-import { BUDGETS, LOOK } from './host-keys.js';
+import { BUDGETS, LOOK, hostKey } from './host-keys.js';
 import { CARD_TEXT, PRESET_TEXT } from './module-text.js';
 import { moduleCosts } from './module-costs.js';
 import { groupRowsByPlace } from './settings-by-place.js';
@@ -94,7 +95,7 @@ function moduleParts(features, icons = {}) {
 }
 
 /**
- * `answers`: { host: settings() (SB sdk/settings.js:74, stored over defaults), defaults: HOST_SETTINGS_DEFAULTS (sdk/constants.js:10),
+ * `answers`: { reply?: the newest story reply's facts (ui/select/diagnostics-reply.js; its change lines show next to the limit), host: settings() (SB sdk/settings.js:74, stored over defaults), defaults: HOST_SETTINGS_DEFAULTS (sdk/constants.js:10),
  * schema: HOST_SETTINGS_SCHEMA (:11), features: feature store list() (SB features.js:303), profiles?: listProfiles() (the Models page's dropdowns), modules?: sdk.modules() (the Add-ons page's installed list and the plug-ins' Rules pages), pluginValues?: { [module id]: settings(id) } for the modules that have such a page, subtitle?, people?: the NPC State settings (sdk.settings('npc-state-delta')), director?: settings('story-director') (the World page's values), directorPage?: { values: settings per module id, features } (the Director page), tools?: { sent: the handle's sent(), problems, blocked, nameOf }, staticTokens?: the tools handle's staticTokens(switches) (the Start cards' and presets' token figures; absent: no figure) }.
  * → the settings view-model (contract/settings.js), or null when neither host settings nor a feature list was read.
  * Gaps (per-chat module sets) are empty or null.
@@ -107,9 +108,11 @@ export function selectSettings(answers) {
   const host = hasHost ? a.host : {};
   const schema = hasHost ? a.schema : {};
   const defaults = isObj(a.defaults) ? a.defaults : {};
-  const budgetRows = rowsOf('Budgets', BUDGETS, host, schema, defaults);
   const t = isObj(a.tools) ? a.tools : {};
   const sent = selectSent(t.sent ?? null);
+  const limits = { tailBudget: host.tailBudget, contextShare: host.contextShare, maxChangeLines: host.maxChangeLines };
+  const uses = Object.fromEntries(budgetUse({ sent, reply: a.reply ?? null, limits }).map(u => [hostKey(u.key), { text: u.text, pct: u.pct, used: u.used, color: u.color }]));
+  const budgetRows = rowsOf('Budgets', BUDGETS, host, schema, defaults).map(r => (uses[r.key] ? { ...r, use: uses[r.key] } : r));
   const parts = withoutBagFeatures(withExtras(moduleParts(hasFeatures ? a.features : [], iconsOf(a.modules)), hasFeatures ? a.features : []));
   const costs = moduleCosts(hasFeatures ? a.features : [], parts.defList.filter(d => CARD_TEXT[d.id]), a.staticTokens);
   const defList = parts.defList.map(d => (CARD_TEXT[d.id] ? { ...d, tokens: costs.cards[d.id] } : d));

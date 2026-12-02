@@ -74,6 +74,12 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
   // The reply cards' state parts, kept by each reply's prefix key (ui/select/reply-log.js): an older card is not read again while nothing before it changed.
   const replyCache = { env: null, map: new Map() };
   const problemsNow = () => ({ problems: tools?.problems?.() ?? [], blocked: tools?.blocked?.() ?? null, nameOf: tools?.nameOf });
+  // The newest story reply's facts (its change lines; the helpers that ran), for Diagnostics and the Budgets' use.
+  const replyNow = read => {
+    const newest = tools.replies()?.[0]?.index ?? null;
+    const repaired = newest !== null && repairedAt(ctx()?.chat ?? [], newest);
+    return selectReplyFacts(read, newest, repaired, tools.problems() ?? []);
+  };
   const scene = read => {
     const answers = gather(read);
     const opts = { ...optsOf(read, answers, ctx), offers: offerRows(liveOffer()) };
@@ -139,7 +145,8 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const scene = openScene(view);
       return { sceneOpen: Boolean(scene), sceneTitle: scene?.title ?? '' };
     },
-    settings: () => selectSettings({
+    settings: read => selectSettings({
+      reply: tools ? replyNow(read) : null,
       host: sdk?.settings?.() ?? {}, defaults: sdk?.settings?.defaults ?? {}, schema: sdk?.settings?.schema ?? {}, features: sdk?.features?.() ?? [], modules: sdk?.modules?.() ?? null, pluginValues: pluginValuesOf(sdk), people: sdk?.settings?.('npc-state-delta') ?? {}, director: sdk?.settings?.('story-director') ?? {}, directorCalls: ask(sdk, 'chronicle.directorCalls')?.count ?? 0, directorPage: directorAnswers(sdk, ctx), money: sdk?.settings?.('story-block') ?? {}, extras: sdk?.settings?.('story-block') ?? {}, profiles: listProfiles(), calls: callsOf(ctx), bag: sdk?.settings?.('story-block') ?? {}, packsAnswers: { list: ask(sdk, 'packs.list'), setup: ask(sdk, 'dataModules.setup'), pairing: ask(sdk, 'packs.pairing'), own: ask(sdk, 'packs.own'), lorebook: liveLorebookRows(ask(sdk, 'packs.list')) },
       subtitle: 'this chat', tools: tools ? { sent: tools.sent(), ...problemsNow() } : null, staticTokens: tools?.staticTokens,
       peoplePresets: packPresets(sdk),
@@ -152,9 +159,8 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     diagnostics: read => {
       if (!tools) return null;
       const problems = selectProblems(problemsNow());
-      const newest = tools.replies()?.[0]?.index ?? null;
-      const repaired = newest !== null && repairedAt(ctx()?.chat ?? [], newest);
-      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: selectReplyFacts(read, newest, repaired, tools.problems() ?? []) });
+      const limits = { tailBudget: sdk?.settings?.()?.tailBudget, contextShare: sdk?.settings?.()?.contextShare, maxChangeLines: sdk?.settings?.()?.maxChangeLines, peopleBlockBudget: sdk?.settings?.('npc-state-delta')?.injectBudgetTokens };
+      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: replyNow(read), limits });
     },
     worldlog: read => selectWorldLog({ world: read('director.world', {}), problems: tools ? selectProblems(problemsNow()).items : [], calls: read('chronicle.directorCalls', {})?.count }),
     savepoints: () => (tools ? selectSavePoints(tools.savePoints()) : null),

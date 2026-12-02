@@ -21,6 +21,7 @@ const ROW = {
   wide: T.BOOLEAN,
   builtin: { $optional: T.STRING },
   max: { $optional: T.NUMBER },
+  use: { $optional: { text: T.STRING, pct: T.NUMBER, used: { $nullable: T.NUMBER }, color: T.STRING } },
   list: { $optional: { items: [{ $objectOf: SCALAR }], unused: [T.NUMBER], note: { $nullable: T.STRING }, meters: { $optional: [T.STRING] } } },
 };
 
@@ -48,6 +49,8 @@ export const SETTINGS_SHAPE = {
       used: T.NUMBER,
       cap: T.NUMBER,
       total: { $nullable: T.NUMBER },
+      room: { $nullable: T.NUMBER },
+      people: T.NUMBER,
       budget: [{ name: T.STRING, used: T.NUMBER, cap: { $nullable: T.NUMBER }, color: T.STRING }],
       text: T.STRING,
     },

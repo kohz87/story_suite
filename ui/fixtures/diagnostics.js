@@ -9,6 +9,7 @@ export const DIAGNOSTICS = selectDiagnostics({
     ],
     rebuild: null,
   },
-  sent: { total: 8940 },
+  sent: { used: 551, total: 8940, room: 24000, people: 2100 },
   reply: { changeLines: { read: 23, of: 23 }, helpers: ['NPC State refresh'] },
+  limits: { tailBudget: 1500, contextShare: 40, maxChangeLines: 150, peopleBlockBudget: 4000 },
 });

@@ -39,7 +39,7 @@ test('skipReason: actions and Use the old view are never changed; settings are w
   assert.match(skipReason({ id: 'act:Reset Look to defaults', kind: 'act' }), /action button/);
   assert.match(skipReason({ id: 'dev.oldView', kind: 'sw' }), /old view/);
   assert.match(skipReason({ id: 'ctl:Modules and features for', kind: 'seg' }), /not a setting/);
-  assert.equal(skipReason({ id: 'host.panelStyle', kind: 'seg' }), null);
+  assert.equal(skipReason({ id: 'host.font', kind: 'seg' }), null);
   assert.equal(skipReason({ id: 'sub:story-block:story-block.rpg', kind: 'sw' }), null);
   assert.equal(skipReason({ id: 'dev.tools', kind: 'sw' }), null);
 });

@@ -15,10 +15,10 @@ test('blank or missing queries find nothing', () => {
 
 test('matches label, hint, group and section name, all words, any case', () => {
   const skin = searchRows(sections, 'SKIN');
-  assert.ok(skin.some(h => h.row.key === 'host.panelStyle'));
+  assert.ok(skin.some(h => h.row.key === 'host.font'));
   assert.ok(skin.every(h => h.section.id === 'look'));
-  const hint = searchRows(sections, 'see-through');
-  assert.deepEqual(hint.map(h => h.row.key), ['host.panelStyle']);
+  const hint = searchRows(sections, 'comes with Story Block');
+  assert.deepEqual(hint.map(h => h.row.key), ['host.font']);
   const both = searchRows(sections, 'dormant seen');
   assert.deepEqual(both.map(h => h.row.key), ['people.dormant']);
   assert.deepEqual(searchRows(sections, 'dormant zzzz'), []);
@@ -48,8 +48,8 @@ test('results page shows the count, a Section › Group title and the rows', () 
 
 test('one hit says "1 setting", none says "Nothing found."', () => {
   installFakeDom();
-  const one = renderSearchResults(searchRows(sections, 'see-through'), 'see-through');
-  assert.equal(one.querySelector('.sdesc').textContent, '1 setting for “see-through”');
+  const one = renderSearchResults(searchRows(sections, 'comes with Story Block'), 'comes with Story Block');
+  assert.equal(one.querySelector('.sdesc').textContent, '1 setting for “comes with Story Block”');
   const none = renderSearchResults([], 'qqq');
   assert.equal(none.querySelector('.sdesc').textContent, '0 settings for “qqq”');
   assert.equal(none.querySelector('.fine').textContent, 'Nothing found.');
