@@ -1,7 +1,7 @@
 // The inventory's tail (H22, Bag v4): what you carry with what is in or on each carrier, what is worn, each companion's things, the wallet,
 // who is overloaded; what is at each place (an asset, a stabled mount) and what did not fit are optional:
 //   Carried (Rav, 32 of 40): Crock of salt and spices, Fresh boar meat; in Leather pack: Brass shears and sewing roll, Oatcake rations ×4
-//   Equipped: Coarse dockworker woolens [body], Horn-nocked yew bow [back]
+//   Equipped: Coarse dockworker woolens, Horn-nocked yew bow
 //   Ys (36 of 150): Herb satchel [her own]; on Brown mare: Saddlebags, Steel hunting arrows ×20
 //   (optional) At Bluewatch cottage (not here): Spare bowstrings ×3, Winter cloak
 //   Wallet (before this reply): 16 g 5 s 6 c
@@ -60,7 +60,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     // (a carrier worn as your bag is told with what is in it, not as worn)
     const worn = item => item.equipped !== null && !(item.equipped === BAG_PLACE && carrierOf(inventory, inventory.stacks[item.stack]));
     const equipped = owners(items.filter(worn)).map(owner => `Equipped${owner === 'party' ? '' : ` (${ownerName(state, owner)})`}: ${items.filter(item => item.owner === owner && worn(item))
-        .map(item => `${itemText(item.name, item.qty)}${condText(item)} [${item.equipped}]`).join(', ')}`);
+        .map(item => `${itemText(item.name, item.qty)}${condText(item)}`).join(', ')}`);
     const wallets = inventory?.wallets ?? {};
     const purse = [formatWallet(wallets.party, currency)];
     for (const owner of Object.keys(wallets).filter(key => key !== 'party').sort()) {

@@ -13,7 +13,7 @@ export const samePath = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b
 
 /**
  * The errors `{ line, message }` of `pairs` (`[[start, edited]]`, start items with `ref`) and `added`: lines of one item (`defOf(stack)`) that
- * ask for different names, notes or groups, a line renamed onto the name another item's line has (the Save would make it that item and
+ * ask for different names, notes, groups or rarities, a line renamed onto the name another item's line has (the Save would make it that item and
  * change that one too), and an added line named as another line is. `nameOf(stack)` is the item's own name
  * (a bag written "Leather pack (2)" is still a Leather pack).
  */
@@ -32,7 +32,7 @@ export function bagTextChecks(pairs, added, defOf, nameOf = () => null) {
     if (lines.length < 2) continue;
     const path = item => (wantedPath(item) ? JSON.stringify(wantedPath(item)) : null);
     // (each field as a line asks for it, `item` being the line now or as it opened)
-    const fields = [['name', (start, item) => real(start, item)], ['note', (start, item) => item.note], ['group', (start, item) => path(item)]];
+    const fields = [['name', (start, item) => real(start, item)], ['note', (start, item) => item.note], ['group', (start, item) => path(item)], ['rarity', (start, item) => item.rarity ?? null]];
     for (const [word, read] of fields) {
       const now = ([start, edited]) => read(start, edited);
       const asked = new Set(lines.map(now).filter(value => value !== null));

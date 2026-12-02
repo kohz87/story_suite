@@ -62,7 +62,7 @@ test('bag X, then None, then bag Y on three replies; deleting the None keeps X, 
     await host.st.deleteMessage(freed);
     assert.deepEqual(bags(host), [['Old Sack', MARA]], 'one bag each: the sack she still carries');
     assert.equal(host.sdk.query('inventory.items').find(item => item.name === 'Leather Satchel').owner, 'party', 'the satchel stays in the party\'s bag');
-    assert.deepEqual(host.store.problems().map(problem => problem.why ?? problem.message).filter(Boolean).map(why => /same slot "bag"/.test(why)), [true]);
+    assert.deepEqual(host.store.problems().map(problem => problem.why ?? problem.message).filter(Boolean).map(why => /same owner's bag/.test(why)), [true]);
     steady(host, 'after deleting the None');
 });
 

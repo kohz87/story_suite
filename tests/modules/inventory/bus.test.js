@@ -34,7 +34,7 @@ test('rejections store nothing', () => {
     const before = store.head();
     for (const [type, payload, code] of [
         ['inventory.grant', { def: 'story/rope' }, 'REFUSED'],
-        ['inventory.equip', { stack: 'it_rope0001' }, 'REFUSED'],
+        ['inventory.unequip', { stack: 'it_rope0001' }, 'REFUSED'],
         ['wallet.pay', { amount: 1000 }, 'REFUSED'],
         ['wallet.receive', { amount: 1000 }, 'REFUSED'],
         ['inventory.drop', { stack: 'it_nope0001' }, 'NOT_FOUND'],

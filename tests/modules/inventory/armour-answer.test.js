@@ -1,32 +1,41 @@
-// `inventory.armour`: the reader's worn armour (body) and shield (off-hand), and a companion's keepsakes by name; Worn or better counts, torn and broken do not.
+// `inventory.armour` (H26, no slots): armour is one sound piece of the reader's Equipment whose name reads as armour, a shield one named a
+// shield or buckler, whatever slot an older chat stored; a companion's are their keepsakes by name; Worn or better counts, torn and broken do not.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { armourAnswer, soundIn } from '../../../modules/inventory/armour-answer.js';
+import { gearRoleOf } from '../../../modules/inventory/gear-role.js';
 
 const defs = {
     mail: { id: 'mail', name: 'Mail Shirt', kind: 'equipment', slot: 'body', rarity: 'uncommon' },
     shield: { id: 'shield', name: 'Oak Shield', kind: 'equipment', slot: 'off-hand', rarity: 'common' },
+    leather: { id: 'leather', name: 'Boiled leather armour', kind: 'goods' },
+    robe: { id: 'robe', name: 'Traveller\'s robe', kind: 'equipment', slot: 'body' },
+    clothes: { id: 'clothes', name: 'Worn Linen Clothes', kind: 'goods' },
 };
-const worn = (id, def, place, cond) => ({ stack: { id, def, qty: 1, owner: 'party', equipped: place, note: '' }, cond });
-const stateWith = (...pieces) => ({
-    domains: { inventory: { defs, stacks: Object.fromEntries(pieces.map(({ stack }) => [stack.id, stack])) } },
-});
-const condFor = Object.fromEntries([['mail', 100], ['shield', 30]]);
-const condOf = stack => condFor[stack.id] ?? 100;
+const worn = (id, def, place) => ({ id, def, qty: 1, owner: 'party', equipped: place, note: '' });
+const stateWith = (...stacks) => ({ domains: { inventory: { defs, stacks: Object.fromEntries(stacks.map(stack => [stack.id, stack])) } } });
+const condOf = stack => ({ shield: 30 }[stack.id] ?? 100);
 
-test('a sound body piece is armour; the reader wears it', () => {
-    const state = stateWith(worn('mail', 'mail', 'body', 100));
-    assert.deepEqual(armourAnswer(state, {}, { condOf }), { owner: 'party', armour: true, shield: false, armourItem: 'Mail Shirt', shieldItem: null });
+test('a sound piece named as armour is armour; an older chat\'s body slot is not read', () => {
+    assert.deepEqual(armourAnswer(stateWith(worn('mail', 'mail', 'body')), {}, { condOf }), { owner: 'party', armour: true, shield: false, armourItem: 'Mail Shirt', shieldItem: null });
+    assert.equal(armourAnswer(stateWith(worn('robe', 'robe', 'body')), {}, { condOf }).armour, false, 'a robe at the body place is no armour');
+    assert.equal(armourAnswer(stateWith(worn('leather', 'leather', 'worn')), {}, { condOf }).armourItem, 'Boiled leather armour', 'goods worn with no slot');
+});
+
+test('armour never stacks: two pieces are one armour, the first sound one in stack order', () => {
+    const answer = armourAnswer(stateWith(worn('mail', 'mail', 'body'), worn('leather', 'leather', 'worn'), worn('clothes', 'clothes', 'worn')), {}, { condOf });
+    assert.deepEqual([answer.armour, answer.armourItem], [true, 'Boiled leather armour']);
+    assert.equal(typeof answer.armour, 'boolean', 'a yes or no: one wound step at most');
 });
 
 test('a torn shield is no shield, and a sound one is', () => {
-    const shieldAt = cond => ({ condOf: () => cond });
-    assert.equal(armourAnswer(stateWith(worn('shield', 'shield', 'off-hand', 30)), {}, shieldAt(30)).shield, false);
-    assert.equal(armourAnswer(stateWith(worn('shield', 'shield', 'off-hand', 90)), {}, shieldAt(90)).shield, true);
+    assert.equal(armourAnswer(stateWith(worn('shield', 'shield', 'off-hand')), {}, { condOf }).shield, false);
+    assert.equal(armourAnswer(stateWith(worn('shield', 'shield', 'worn')), {}, { condOf: () => 90 }).shield, true);
 });
 
-test('nothing worn: no armour and no shield', () => {
+test('nothing worn, or only clothes: no armour and no shield', () => {
     assert.deepEqual(armourAnswer(stateWith(), {}, { condOf }), { owner: 'party', armour: false, shield: false, armourItem: null, shieldItem: null });
+    assert.equal(armourAnswer(stateWith(worn('clothes', 'clothes', 'worn')), {}, { condOf }).armour, false);
 });
 
 test('a companion\'s armour is their keepsake named as armour; worn counts, torn does not', () => {
@@ -40,8 +49,16 @@ test('a companion\'s shield is a keepsake named as one; a bag is neither', () =>
     assert.deepEqual(answer, { owner: 'sai', armour: false, shield: true, armourItem: null, shieldItem: 'Oak Shield' });
 });
 
-test('soundIn finds the first piece at the slot that is Worn or better', () => {
-    const pieces = [{ slot: 'body', name: 'A', cond: 39 }, { slot: 'body', name: 'B', cond: 40 }];
-    assert.equal(soundIn(pieces, 'body').name, 'B');
-    assert.equal(soundIn(pieces, 'off-hand'), null);
+test('soundIn finds the first piece named for the role that is Worn or better', () => {
+    const pieces = [{ name: 'Chain shirt', cond: 39 }, { name: 'Brigandine', cond: 40 }];
+    assert.equal(soundIn(pieces, 'armour').name, 'Brigandine');
+    assert.equal(soundIn(pieces, 'shield'), null);
+});
+
+test('the armour words: whole words, a garment after chain, scale or leather; a shield is never armour', () => {
+    for (const name of ['Boiled leather armour', 'Leather armor', 'Mail shirt', 'Chainmail', 'Steel breastplate', 'Gambeson', 'Hauberk', 'Brigandine', 'Cuirass', 'Chain shirt', 'Scale coat', 'Leather jerkin', 'Full plate']) {
+        assert.equal(gearRoleOf(name), 'armour', name);
+    }
+    for (const name of ['Iron chain', 'Leather pack', 'Worn Linen Clothes', 'Skinning knife', 'Mailbag strap', 'Scale weights']) assert.equal(gearRoleOf(name), null, name);
+    for (const name of ['Oak Shield', 'Iron buckler', 'Shield of mail']) assert.equal(gearRoleOf(name), 'shield', name);
 });

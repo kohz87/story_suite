@@ -17,8 +17,8 @@ test('a line is a header (with a number after a bar), an item, a blank, or a lin
   assert.deepEqual(readBagLine('[Equipment > Ys | 0]').number, 0);
   assert.match(readBagLine('[Carried > Pack | ten]').message, /the number after the bar is a whole number from 0 to 1000, like \[Carried > Pack \| 10\]/);
   assert.match(readBagLine('[Carried > Pack | 1001]').message, /whole number from 0 to 1000/);
-  assert.deepEqual(readBagLine('Rope|2|  coiled '), { kind: 'item', name: 'Rope', qty: 2, note: 'coiled' });
-  assert.deepEqual(readBagLine('Rope |'), { kind: 'item', name: 'Rope', qty: 1, note: '' });
+  assert.deepEqual(readBagLine('Rope|2|  coiled '), { kind: 'item', name: 'Rope', qty: 2, note: 'coiled', rarity: null });
+  assert.deepEqual(readBagLine('Rope |'), { kind: 'item', name: 'Rope', qty: 1, note: '', rarity: null });
   assert.deepEqual(readBagLine('   '), { kind: 'blank' });
   assert.match(readBagLine('Fresh boar meat, wrapped').message, /bar after its name, like Fresh boar meat \| 1 \| wrapped/);
   assert.match(readBagLine('Rope | 0').message, /whole number/);

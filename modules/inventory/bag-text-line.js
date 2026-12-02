@@ -1,9 +1,11 @@
 // One line of the Bag's text (H20, the Inventory Block format): a group header "[Root > Sub > Sub]", an item "Item | Qty | Note" (the count and
 // the note may be left out: "Item |" is one, with no note), or a blank line. A header may end with a number after a bar (H22): "[Carried >
 // Leather pack | 10]" (a carrier), "[Equipment > Ys | 30]" (a base limit). Spaces around ">" and "|" do not matter; the text the Bag writes
-// has one on each side. Pure.
+// has one on each side. An item's name may end with its rarity in brackets (H26): "Horn-nocked yew bow (uncommon)"; any other bracket stays
+// part of the name. Pure.
 
 import { MAX_NAME, CARRY_MAX } from './state.js';
+import { rarityOfName } from './bag-text-rarity.js';
 
 export const NOTE_MAX = 120;
 const QTY_MAX = 99999;
@@ -29,7 +31,7 @@ function headerOf(inside) {
 /**
  * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels, number }` (the levels between the brackets, blank ones dropped; the
  * number after a bar, or null), `{ kind: 'item',
- * name, qty, note }`, or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
+ * name, qty, note, rarity }` (rarity: the one its name ends with, or null), or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
  */
 export function readBagLine(raw) {
   const line = String(raw ?? '').trim();
@@ -41,7 +43,7 @@ export function readBagLine(raw) {
   const bar = line.indexOf('|');
   if (bar < 0) return { kind: 'bad', message: `an item needs a bar after its name, like ${example(line)}.` };
   const [first, count = '', ...rest] = line.split('|');
-  const name = tidy(first);
+  const { name, rarity } = rarityOfName(first);
   if (!name) return { kind: 'bad', message: 'an item starts with its name, like Rope | 2.' };
   if ([...name].length > MAX_NAME) return { kind: 'bad', message: `an item's name is at most ${MAX_NAME} characters.` };
   const qtyText = tidy(count);
@@ -51,11 +53,17 @@ export function readBagLine(raw) {
   }
   const note = tidy(rest.join('|'));
   if ([...note].length > NOTE_MAX) return { kind: 'bad', message: `a note is at most ${NOTE_MAX} characters.` };
-  return { kind: 'item', name, qty, note };
+  return { kind: 'item', name, qty, note, rarity };
 }
 
 /** A header's text: `[A > B > C]`, or `[A > B | 10]` with a number. */
 export const headerText = (levels, number = null) => `[${levels.join(' > ')}${number === null || number === undefined ? '' : ` | ${number}`}]`;
 
-/** An item's text: `Name | Qty | Note`, or `Name | Qty |` when it has no note (the bar shows where a note goes). */
-export const itemText = ({ name, qty, note }) => (note ? `${name} | ${qty} | ${note}` : `${name} | ${qty} |`);
+/**
+ * An item's text: `Name | Qty | Note`, or `Name | Qty |` when it has no note (the bar shows where a note goes); a rarity other than common
+ * is written after the name, `Name (rare) | 1 |`.
+ */
+export const itemText = ({ name, qty, note, rarity = null }) => {
+  const named = rarity && rarity !== 'common' ? `${name} (${rarity})` : name;
+  return note ? `${named} | ${qty} | ${note}` : `${named} | ${qty} |`;
+};

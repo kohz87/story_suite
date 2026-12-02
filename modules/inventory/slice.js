@@ -32,10 +32,9 @@ export function validateInventory(slice) {
         if (stack.equipped !== null) {
             if (!nonBlank(stack.equipped)) errors.push(`${label} has an equipped slot that is neither empty nor a name.`);
             else {
-                // (a carried bag, any kind of item, is filed under BAG_PLACE: the Party Bag slot)
-                if (def && def.kind !== 'equipment' && stack.equipped !== BAG_PLACE) errors.push(`${label} is worn in "${stack.equipped}" but is not equipment.`);
+                // (H26, no slots: anything can be worn, any number of things at any place; only the bag a person carries as their pack is one)
                 const place = `${stack.owner}\u0000${stack.equipped}`;
-                if (worn.has(place)) errors.push(`Two items are worn in the same slot "${stack.equipped}" by the same owner.`);
+                if (stack.equipped === BAG_PLACE && worn.has(place)) errors.push(`Two items are carried as the same owner's bag.`);
                 worn.add(place);
             }
         }

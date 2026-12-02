@@ -67,7 +67,7 @@ export function bagText(model, { reader = '' } = {}) {
     refs.push(ref);
   };
   const rows = entries => entries.forEach(entry => { lines.push(itemText(entry)); refs.push(entry.ref); });
-  const row = item => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), ref: { stack: item.stack }, path: item.ownPath ?? [] });
+  const row = item => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, ref: { stack: item.stack }, path: item.ownPath ?? [] });
   // A group: its own header (when it holds loose things with no path, has a number, or must be written: `always`), each path of its loose
   // things under a header of its own, then its carriers.
   const holding = (base, list, { number = null, always = false, ref = null } = {}) => {

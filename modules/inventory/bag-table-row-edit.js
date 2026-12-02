@@ -1,4 +1,4 @@
-// Edits one row of the free-form table (H17): the stack's quantity, and its definition's name, description and category path (so every stack
+// Edits one row of the free-form table (H17): the stack's quantity, and its definition's name, description, category path and rarity (so every stack
 // of that definition shows it). A name renames the definition for every stack of it (a pack item, or one someone else carries too, gets a copy of its own that the reader's stacks
 // move to), as the table shows; a name another item has points this stack at that item (H20). Refusals are ctx.fail.
 
@@ -59,7 +59,7 @@ function setPath(ctx, inv, defId, path) {
 }
 
 /**
- * Applies `change` (`{ qty?, name?, desc?, path? }`) to the stack `stackId`. A name that is blank is refused by the rename (INVALID); a
+ * Applies `change` (`{ qty?, name?, desc?, path?, rarity? }`) to the stack `stackId` (a rarity, H26, is its definition's, as the name is). A name that is blank is refused by the rename (INVALID); a
  * description that is blank clears it. Returns the stack ID.
  */
 export function editTableRow(ctx, inv, stackId, change) {
@@ -68,5 +68,6 @@ export function editTableRow(ctx, inv, stackId, change) {
     if (change.name !== undefined && change.name !== inv.defs[stack.def]?.name) renameDef(ctx, inv, stack, change.name);
     if (change.desc !== undefined) descEdit(ctx, inv, stack, { desc: change.desc ?? '' });
     if (change.path !== undefined) setPath(ctx, inv, stack.def, change.path);
+    if (change.rarity !== undefined) inv.defs[stack.def].rarity = change.rarity;
     return stackId;
 }

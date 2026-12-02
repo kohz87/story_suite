@@ -209,8 +209,8 @@ test('tail: place, present, equipped, wallet and carried items with notes trimme
             '{{user}}: wears Iron Sword, a grey cloak; condition rested',
             // (H22: Carried first, then Equipped and the wallet)
             'Carried: Minor Healing Draught ×3 (cloudy), Lantern, Rope ×3 (tarred hemp, sixty feet, knotted every…)',
-            'Equipped: Iron Sword [hand]',
-            'Equipped (Ren): Dagger [hand]',
+            'Equipped: Iron Sword',
+            'Equipped (Ren): Dagger',
             `Wallet (${WALLET_NOTE}): 38 crowns; Ren 5 crowns`,
         ],
         optional: [],
