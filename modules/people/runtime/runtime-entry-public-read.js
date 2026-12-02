@@ -78,7 +78,7 @@ export function createPublicApiReadPart(deps) {
     /** What a character card may recommend (the definition Story Block 2.21.0 registers as card settings). */
     cardSettings: () => nsdCardSettings(),
     render: renderDossier,
-    openEditor: value => { const npc = findNpcByIdOrName(value); return npc ? openNpcEditorSafely(npc.id) : false; },
+    openEditor: (value, options) => { const npc = findNpcByIdOrName(value); return npc ? openNpcEditorSafely(npc.id, options) : false; },
     openDossier: value => { const npc = findNpcByIdOrName(value); return npc ? openPersonDossier(npc.id) : false; },
     injectionPreview: () => structuredClone(injectionPreview()),
     isEnabled: () => getSettings().enabled !== false,
