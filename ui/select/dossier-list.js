@@ -1,5 +1,5 @@
 // The dossier library's rows, read from the people list alone: everyone once, with the fields the library sorts, searches and draws by. No per-person query,
-// so opening the library (or a dossier) does not ask for each person's dossier, meters or ladder. The rules are selectDossier's, except `now.where` for a present person (a gap, see rowOf).
+// so opening the library (or a dossier) does not ask for each person's dossier, meters or ladder. The rules are selectDossier's.
 
 import { isHere } from './people.js';
 import { peopleParts } from './people-parts.js';
