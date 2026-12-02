@@ -42,7 +42,7 @@ export function selectSent(read) {
     { name: 'Fixed part', used: size.static, cap: null, color: BAR.fixed },
     ...(own > 0 ? [{ name: 'Modules on their own', used: own, cap: null, color: BAR.own }] : []),
   ];
-  const people = size.own.filter(o => o.id === 'npc-state-delta').reduce((n, o) => n + o.tokens, 0);
+  const people = Number.isFinite(read.dossier) ? read.dossier : 0;
   return { used: size.tail, cap: budget, total: size.total, room: Number.isFinite(read.room) ? read.room : null, people, budget: bars, text: read.text };
 }
 

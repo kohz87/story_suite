@@ -12,12 +12,12 @@ import { SETTINGS_SHAPE } from '../../../ui/contract/settings.js';
 import { HOST_SETTINGS_DEFAULTS, HOST_SETTINGS_SCHEMA } from '../../../core/sdk/constants-parts/host-settings.js';
 
 const size = { tail: 551, static: 900, own: [{ id: 'npc-state-delta', tokens: 700 }, { id: 'npc-state-delta', tokens: 100 }, { id: 'other', tokens: 40 }], total: 2191 };
-const read = { size, budget: 1500, room: 5000, text: 'hello' };
+const read = { size, budget: 1500, room: 5000, dossier: 700, text: 'hello' };
 const limits = { tailBudget: 1500, contextShare: 40, maxChangeLines: 150, peopleBlockBudget: 4000 };
 
-test('selectSent carries the room and the NPC State block\'s tokens (none: null room, 0 people)', () => {
+test('selectSent carries the room and the NPC State dossier\'s tokens (the capture text is not counted) (none: null room, 0 people)', () => {
   const sent = selectSent(read);
-  assert.deepEqual([sent.room, sent.people, sent.total], [5000, 800, 2191]);
+  assert.deepEqual([sent.room, sent.people, sent.total], [5000, 700, 2191]);
   const none = selectSent({ size: { tail: 1, static: 1, own: [], total: 2 }, budget: 1500, text: '' });
   assert.deepEqual([none.room, none.people], [null, 0]);
 });
@@ -45,7 +45,7 @@ test('Diagnostics › This reply draws the four bars, used / limit, in order', (
   const el = renderDiagnosticsPage(view, {}).find(n => n.querySelector?.('[data-card="budget-use"]'));
   const bars = el.querySelectorAll('[data-card="budget-use"] .brow2');
   assert.deepEqual(bars.map(b => b.dataset.budget), ['tailBudget', 'contextShare', 'maxChangeLines', 'peopleBlockBudget']);
-  assert.deepEqual(bars.map(b => b.childNodes[2].textContent), ['551 / 1,500', '44% / 40%', '23 / 150', '800 / 4,000']);
+  assert.deepEqual(bars.map(b => b.childNodes[2].textContent), ['551 / 1,500', '44% / 40%', '23 / 150', '700 / 4,000']);
   const none = renderDiagnosticsPage(selectDiagnostics({}), {}).map(n => n.textContent).join(' ');
   assert.ok(none.includes('— / —'));
 });

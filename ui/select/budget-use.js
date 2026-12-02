@@ -15,7 +15,7 @@ const figure = (n, unit) => (n === null ? '—' : `${fmt(n)}${unit}`);
 /**
  * `sent`: the next reply's figures from ui/select/tools.js selectSent: `used` (the notes' tokens), `total` (the whole prompt Story Suite
  * takes, its own modules' prompts included), `room` (the tokens the prompt may take, or null when the context size is not known) and
- * `people` (the NPC State block's tokens: its own prompt, the `own` row of its module). Null with no chat.
+ * `people` (the NPC State dossier's tokens only: the one limit it has, injectBudgetTokens, caps just that; the one-pass capture text is not counted). Null with no chat.
  * `reply`: the newest story reply's change lines (ui/select/diagnostics-reply.js: `changeLines: { read, of }`), or null with none.
  * `limits`: the settings now in force: { tailBudget, contextShare, maxChangeLines, peopleBlockBudget }.
  * → [{ key, name, unit, used, limit, pct, color, text }] in the page's order. `used` is null while it is not known (no chat, no room, no reply);
