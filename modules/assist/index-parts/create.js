@@ -74,7 +74,8 @@ export function createAssistPart({
         queries: { [STATUS_QUERY]: () => status() },
         kinds: {},
         hooks: {
-            beforeGenerate: (view, info) => classifier.beforeGenerate(view, info),
+            // (it declares its own limit, the model call's plus a margin: with the core's 2.5 s the pre-roll was cut off before any quick model answered)
+            beforeGenerate: Object.assign((view, info) => classifier.beforeGenerate(view, info), { timeoutMs: timeoutMs + 500 }),
             // A reply that came with no block is repaired (when that switch is on); the after-reply extractor reads the others, and a reply the repair ran on.
             afterReply: async reply => {
                 const fixed = await repairer.afterReply(reply);
