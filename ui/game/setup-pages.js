@@ -8,7 +8,7 @@ import { createSetupToolbar } from './setup-toolbar.js';
  * `setup.open(id)` when the reader picks a Setup page, so a redraw keeps the category they chose. A search redraws only the body under the box, so the typing keeps its focus.
  */
 export function setupPageBuilders(setup, { repaint = () => {} } = {}) {
-  let live = null;   // the body drawn last: { content, toolbar }
+  let live = null;   // the body drawn last: { el, content, toolbar }
   const body = top => {
     const { query, explain } = setup.state();
     const content = h('div', { class: 'setup-content spage' }, setup.nodes());
@@ -21,11 +21,14 @@ export function setupPageBuilders(setup, { repaint = () => {} } = {}) {
         if (setup.state().top !== before) repaint();
         else content.replaceChildren(...setup.nodes());
         live?.toolbar.draw(setup.state());
+        live?.el.setAttribute('data-searching', String(setup.state().query !== ''));
       },
       onExplain: on => { setup.setExplain(on); repaint(); },
     });
-    live = { content, toolbar };
-    return h('div', { class: 'setup-body', dataset: { top: setup.state().top || top } }, toolbar.el, content);
+    const now = setup.state();
+    const el = h('div', { class: 'setup-body', dataset: { top: now.top || top, mode: now.mode, searching: String(now.query !== '') } }, toolbar.el, content);
+    live = { el, content, toolbar };
+    return el;
   };
   return { settings: () => body('settings'), diagnostics: () => body('diagnostics'), packs: () => body('packs') };
 }

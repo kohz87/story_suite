@@ -55,7 +55,7 @@ const collect = () => {
   const rows = [];
   for (const el of document.querySelectorAll('.su-root *, .su-layer *, .rframe *')) {
     if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
-    if (!visible(el)) continue;
+    if (!visible(el) || el instanceof SVGElement) continue;   // (SVG text is painted by `fill`, not `color`: the map's labels are not measured here)
     const cs = getComputedStyle(el);
     const chain = [];
     let photo = false;   // an image or gradient is set behind the text: only its shadow is judged (glass is judged on its own colour, over white)
@@ -74,7 +74,7 @@ const collect = () => {
 
 // Composites the chain (root first) over the page's base colour, then the text over that; reports the shadow and the ratio.
 function judge(row, scheme) {
-  const base = scheme === 'light' ? [255, 255, 255, 1] : [0, 0, 0, 1];
+  const base = [0, 0, 0, 1];   // (the panel is always dark: a translucent layer all the way up is judged over black, a light SillyTavern page behind it only lifts it a little)
   let under = base;
   for (const c of [...row.chain].reverse()) {
     const bg = parseColour(c);
@@ -90,7 +90,7 @@ async function audit(page, scheme) {
   const rows = (await page.evaluate(collect)).map(row => judge(row, scheme));
   return {
     shadowed: rows.filter(r => r.shadow).map(r => r.label),
-    low: scheme === 'light' ? rows.filter(r => !r.photo && r.ratio < r.need).map(r => `${r.label} ${r.ratio}:1 (needs ${r.need})`) : [],
+    low: rows.filter(r => !r.photo && r.ratio < r.need).map(r => `${r.label} ${r.ratio}:1 (needs ${r.need})`),
     count: rows.length,
   };
 }
@@ -106,14 +106,14 @@ async function openPage(browser, port, query) {
 for (const width of [390, 1280]) {
   for (const theme of ['light', 'dark']) {
     for (const tab of ['bag', 'you', 'here', 'world', 'journal']) {
-      test(`the ${tab} tab at ${width} in ${theme}: no text-shadow${theme === 'light' ? ', and AA contrast' : ''}`, async (t) => {
+      test(`the ${tab} tab at ${width} in ${theme}: no text-shadow, and AA contrast (the panel is dark in both)`, async (t) => {
         if (ctx.skip) return t.skip(ctx.skip);
         const page = await openPage(ctx.browser, ctx.port, { theme, width, tab });
         try {
           const result = await audit(page, theme);
           assert.ok(result.count > 0, 'the tab has text to check');
           // (one assertion, so a failure lists the shadows and the low-contrast text together)
-          assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, 'no text-shadow; every text meets its contrast in light');
+          assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, 'no text-shadow; every text meets its contrast');
         } finally { await page.context().close(); }
       });
     }
@@ -121,7 +121,7 @@ for (const width of [390, 1280]) {
 }
 
 for (const pageId of ['people', 'calendar', 'story', 'pulse']) {
-  test(`the game screen’s ${pageId} page at 1280 in light and dark: no text-shadow, and AA contrast in light`, async (t) => {
+  test(`the game screen’s ${pageId} page at 1280 in light and dark: no text-shadow, and AA contrast`, async (t) => {
     if (ctx.skip) return t.skip(ctx.skip);
     for (const theme of ['light', 'dark']) {
       const page = await openPage(ctx.browser, ctx.port, { theme, width: 1280, tab: 'bag' });
@@ -129,14 +129,14 @@ for (const pageId of ['people', 'calendar', 'story', 'pulse']) {
         await page.evaluate(id => globalThis.storySuiteHarness.suite().open(id), pageId);
         await page.waitForSelector('.gframe');
         const result = await audit(page, theme);
-        assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, `${theme}: no text-shadow; contrast in light`);
+        assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, `${theme}: no text-shadow; contrast`);
       } finally { await page.context().close(); }
     }
   });
 }
 
 for (const setupId of ['settings', 'diagnostics', 'packs']) {
-  test(`the Setup page ${setupId} in the game screen at 1280, light and dark: no text-shadow, and AA contrast in light`, async (t) => {
+  test(`the Setup page ${setupId} in the game screen at 1280, light and dark: no text-shadow, and AA contrast`, async (t) => {
     if (ctx.skip) return t.skip(ctx.skip);
     for (const theme of ['light', 'dark']) {
       const page = await openPage(ctx.browser, ctx.port, { theme, width: 1280, tab: 'bag' });
@@ -146,7 +146,7 @@ for (const setupId of ['settings', 'diagnostics', 'packs']) {
         await page.click(`.gframe .gnav-item[data-page="${setupId}"]`);
         await page.waitForSelector('.gframe .setup-body');
         const result = await audit(page, theme);
-        assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, `${theme}: no text-shadow; contrast in light`);
+        assert.deepEqual({ shadowed: result.shadowed, low: result.low }, { shadowed: [], low: [] }, `${theme}: no text-shadow; contrast`);
       } finally { await page.context().close(); }
     }
   });

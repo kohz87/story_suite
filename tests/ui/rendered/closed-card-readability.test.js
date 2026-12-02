@@ -99,7 +99,7 @@ function judge(row, scheme) {
 
 for (const width of [390, 1280]) {
   for (const scheme of ['light', 'dark']) {
-    test(`the closed card at ${width} in ${scheme}: no text-shadow, and AA contrast off photos in light`, async (t) => {
+    test(`the closed card at ${width} in ${scheme}: no text-shadow, and AA contrast off photos (the card is dark on a ${scheme} page)`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await ctx.browser.newPage({ viewport: { width, height: 900 } });
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
@@ -111,9 +111,9 @@ for (const width of [390, 1280]) {
         const rows = (await page.evaluate(collect)).map(row => judge(row, scheme));
         assert.ok(rows.length > 0, 'the closed card has text to check');
         const shadowed = rows.filter(r => r.shadow).map(r => r.label);
-        const low = scheme === 'light' ? rows.filter(r => !r.photo && r.ratio < r.need).map(r => `${r.label} ${r.ratio}:1 (needs ${r.need})`) : [];
+        const low = rows.filter(r => !r.photo && r.ratio < r.need).map(r => `${r.label} ${r.ratio}:1 (needs ${r.need})`);
         // (one assertion, so a failure lists the shadows and the low-contrast text together)
-        assert.deepEqual({ shadowed, low }, { shadowed: [], low: [] }, 'no text-shadow on the card; contrast off photos in light');
+        assert.deepEqual({ shadowed, low }, { shadowed: [], low: [] }, 'no text-shadow on the card; contrast off photos');
       } finally { await page.context().close(); }
     });
   }
