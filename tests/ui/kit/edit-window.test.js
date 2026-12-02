@@ -208,12 +208,29 @@ test('the window goes into the window root or the host given, and works with no 
   assert.equal(host.children.length, 0);
 });
 
-test('a close-only window (save: null) has no Save button and names its button Close', () => {
+test('a close-only window (save: null) hides Save and names its button Close', () => {
   installFakeDom();
   const w = openEditWindow({}, { title: 'View', save: null });
-  assert.equal(button('save'), null);
+  assert.equal(button('save').hasAttribute('hidden'), true);
   assert.equal(button('cancel').textContent, 'Close');
   w.close();
+});
+
+test('setActions swaps Save and Cancel while open: a choice list takes an edit form, and the new commit is the one that runs', () => {
+  installFakeDom();
+  const log = [];
+  const w = openEditWindow({}, { title: 'Item', save: null, onCancel: () => log.push('first-cancel') });
+  assert.equal(button('save').hasAttribute('hidden'), true);
+  w.setActions({ save: 'Save', onSave: () => { log.push('form-save'); return true; }, cancel: 'Cancel', onCancel: () => log.push('form-cancel') });
+  assert.equal(button('save').hasAttribute('hidden'), false);
+  assert.equal(button('save').textContent, 'Save');
+  button('save').click();
+  assert.deepEqual(log, ['form-save']);
+  assert.equal(win(), null);
+  const again = openEditWindow({}, { title: 'Again', save: null, onCancel: () => log.push('x') });
+  again.setActions({ save: 'Save', onSave: () => true, onCancel: () => log.push('form-cancel') });
+  button('cancel').click();
+  assert.deepEqual(log, ['form-save', 'form-cancel']);
 });
 
 test('the id of a window is unique when none is given, so two open windows never replace each other on the back-stack', () => {

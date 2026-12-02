@@ -17,6 +17,8 @@ let windowSeq = 0;
  */
 export function openEditWindow(ctx = {}, options = {}) {
   const { title = '', label = null, id = null, save = 'Save', cancel = 'Cancel', content = null, onSave = null, onCancel = null, onClose = null, focus = true } = options;
+  // (the Save and Cancel actions can be swapped while the window is open: see setActions)
+  let actions = { onSave, onCancel };
   const doc = ctx.doc ?? globalThis.document;
   const opener = doc.activeElement ?? null;
   const entryId = id ?? `edit-window-${++windowSeq}`;
@@ -45,7 +47,7 @@ export function openEditWindow(ctx = {}, options = {}) {
 
   function cancelNow(fromStack = false) {
     if (!open) return false;
-    onCancel?.();
+    actions.onCancel?.();
     return finish(fromStack);
   }
 
@@ -69,7 +71,7 @@ export function openEditWindow(ctx = {}, options = {}) {
     if (!open || pending) return false;
     let result;
     try {
-      result = onSave?.({ setError, close: () => finish() });
+      result = actions.onSave?.({ setError, close: () => finish() });
     } catch (error) {
       setError(error?.message ?? String(error));
       return false;
@@ -102,9 +104,24 @@ export function openEditWindow(ctx = {}, options = {}) {
   saveBtn?.addEventListener('click', () => { runSave(); });
   overlay.addEventListener('keydown', onKey);
   host.appendChild(overlay);
-  release = ctx.backStack?.push({ id: entryId, layer: 'sheet', close: () => { onCancel?.(); finish(true); } }) ?? null;
+  release = ctx.backStack?.push({ id: entryId, layer: 'sheet', close: () => { actions.onCancel?.(); finish(true); } }) ?? null;
   const first = focus ? body.querySelector?.('input, select, textarea') : null;
   (first ?? closeBtn).focus?.();
+
+  // Swaps the footer's buttons: `save` is the Save label (null hides Save), `onSave` its commit; `cancel` the Cancel label (Close when Save is hidden) and `onCancel` its action.
+  // A window that opens as a choice list and then shows an editor's form uses this to take the form's Save and Cancel.
+  function setActions({ save = undefined, onSave: nextSave = undefined, cancel = undefined, onCancel: nextCancel = undefined } = {}) {
+    if (nextSave !== undefined) actions.onSave = nextSave;
+    if (nextCancel !== undefined) actions.onCancel = nextCancel;
+    if (save !== undefined) setSaveLabel(save);
+    if (cancel !== undefined) cancelBtn.textContent = cancel;
+    else if (save === null) cancelBtn.textContent = 'Close';
+  }
+  function setSaveLabel(text) {
+    if (text === null) { saveBtn.setAttribute('hidden', ''); return; }
+    saveBtn.removeAttribute('hidden');
+    saveBtn.textContent = text;
+  }
 
   return {
     el: overlay,
@@ -113,5 +130,6 @@ export function openEditWindow(ctx = {}, options = {}) {
     save: () => runSave(),
     setError,
     setSaveEnabled,
+    setActions,
   };
 }
