@@ -1,40 +1,35 @@
 // The budgets' current use: how much of each limit the last reply and the next reply's prompt took. Shown as "used / limit" on Diagnostics › This reply and next to each limit on Settings › Budgets.
 
-// The four budgets, in the order the page lists them. `key` is the settings key (host.* or people), `name` the words, `unit` how a figure reads.
+// The four budgets, in the order the page lists them. `key` is the settings key (host.* or people), `name` the words (the unit is in the name), `color` the bar.
 const BUDGETS = [
-  { key: 'tailBudget', name: 'Notes per reply', unit: 'tokens', color: '#f0b84a' },
+  { key: 'tailBudget', name: 'Notes per reply (tokens)', unit: '', color: '#f0b84a' },
   { key: 'contextShare', name: 'Share of the context', unit: '%', color: '#5aa0ff' },
-  { key: 'maxChangeLines', name: 'Change lines per reply', unit: 'lines', color: '#c08aff' },
-  { key: 'peopleBlockBudget', name: 'People block', unit: 'tokens', color: '#7fd18f' },
+  { key: 'maxChangeLines', name: 'Change lines per reply', unit: '', color: '#c08aff' },
+  { key: 'peopleBlockBudget', name: 'People block (tokens)', unit: '', color: '#7fd18f' },
 ];
 
 const fmt = n => Number(n).toLocaleString('en-US');
 const num = value => (Number.isFinite(Number(value)) && value !== null && value !== '' ? Math.round(Number(value)) : null);
-
-// One figure with its unit: "1,200 tokens", "35%", "23 lines". Null (not known yet) reads as a dash.
-function figure(n, unit) {
-  if (n === null) return '—';
-  if (unit === '%') return `${fmt(n)}%`;
-  return unit === 'lines' ? `${fmt(n)} lines` : `${fmt(n)} tokens`;
-}
+const figure = (n, unit) => (n === null ? '—' : `${fmt(n)}${unit}`);
 
 /**
- * `sent`: the next reply's figures (ui/select/tools.js selectSent: `used` = the notes' tokens, `total` = the whole prompt Story Suite
- * takes, `room` = the tokens the prompt may take, or null when the context size is not known), or null with no chat.
+ * `sent`: the next reply's figures from ui/select/tools.js selectSent: `used` (the notes' tokens), `total` (the whole prompt Story Suite
+ * takes, its own modules' prompts included), `room` (the tokens the prompt may take, or null when the context size is not known) and
+ * `people` (the NPC State block's tokens: its own prompt, the `own` row of its module). Null with no chat.
  * `reply`: the newest story reply's change lines (ui/select/diagnostics-reply.js: `changeLines: { read, of }`), or null with none.
- * `people`: the NPC State block the last reply was sent with (modules/people/runtime/runtime-injection.js injectionPreview():
- * `{ sending, estimatedTokens }`), or null when NPC State gives no preview.
  * `limits`: the settings now in force: { tailBudget, contextShare, maxChangeLines, peopleBlockBudget }.
- * → [{ key, name, unit, used, limit, pct, color, text }] in the page's order. `used` is null when it is not known yet (no chat, no reply,
- * no preview); `pct` is the bar's width (0 to 100); `text` is "used / limit" in the unit ("1,200 tokens / 1,500 tokens", "35% / 40%").
+ * → [{ key, name, unit, used, limit, pct, color, text }] in the page's order. `used` is null while it is not known (no chat, no room, no reply);
+ * `pct` is the bar's width (0 to 100); `text` is compact, "used / limit" ("551 / 1,500", "35% / 40%", "23 / 150"), a dash for what is unknown.
+ * The unit is in each name, so the line stays short enough for a phone.
  */
-export function budgetUse({ sent = null, reply = null, people = null, limits = {} } = {}) {
+export function budgetUse({ sent = null, reply = null, limits = {} } = {}) {
   const room = num(sent?.room);
+  const total = num(sent?.total);
   const used = {
     tailBudget: num(sent?.used),
-    contextShare: room && num(sent?.total) !== null ? Math.round((num(sent.total) / room) * 100) : null,
+    contextShare: room && total !== null ? Math.round((total / room) * 100) : null,
     maxChangeLines: num(reply?.changeLines?.of),
-    peopleBlockBudget: people ? (people.sending ? num(people.estimatedTokens) : 0) : null,
+    peopleBlockBudget: sent ? num(sent.people ?? 0) : null,
   };
   return BUDGETS.map(({ key, name, unit, color }) => {
     const limit = num(limits?.[key]);
