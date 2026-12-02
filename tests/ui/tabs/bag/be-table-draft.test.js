@@ -62,3 +62,10 @@ test('deleted rows are left out of the visible groups; added rows show at Goods 
   assert.equal(views.some(view => view.key === 's-rope'), false);
   assert.deepEqual(views.find(view => view.key === 'new:r1').path, ['Goods']);
 });
+
+test('the quantity of a row added in this Save can be edited, and a row with no category is Goods', () => {
+  const { draft } = fresh();
+  const added = addRowDraft(draft, { name: 'Candle', qty: 1, desc: '', path: [] });
+  assert.deepEqual(added.added[0].path, ['Goods']);
+  assert.equal(setRowDraft(added, 'new:r1', { qty: 5 }).added[0].qty, 5);
+});

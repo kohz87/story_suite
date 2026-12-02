@@ -1,11 +1,12 @@
 // Opens the free-form Bag edit window (H17): the table draft of the model, the frame (bag-edit-frame.js, as H10's window), Save (one `{ table,
-// moves }` through `onSave`) and Cancel (drops the draft). Escape inside a cell only reverts that cell (be-table-cell.js), so it reaches the
-// frame here and closes the window. Same contract as openBagEdit (the H10 window it replaced).
+// moves }` through `onSave`) and Cancel (drops the draft). Escape inside a cell only reverts that cell and stays there (be-table-cell.js); anywhere else it closes the window. A cell commit
+// changes the draft and syncs the other cells (be-table-sync.js) without drawing again, so focus and folds stay. Same contract as openBagEdit (the H10 window it replaced).
 
 import { newTableDraft } from './be-table-draft.js';
 import { planBagTable } from './be-table-plan.js';
 import { tableEditBody } from './be-table-body.js';
 import { bagEditFrame } from './bag-edit-frame.js';
+import { syncCells } from './be-table-sync.js';
 
 /**
  * Opens the window over `host` (default: the suite window's root, else any suite root, else the body). `onSave(payload)` returns the engine's
@@ -15,14 +16,16 @@ export function openTableEdit(model, { doc = globalThis.document, host = null, o
   const opener = doc.activeElement ?? null;
   let draft = newTableDraft(model);
   let open = true;
-  const frame = bagEditFrame({ title: 'Edit the Bag', body: tableEditBody(model, draft, change), onSave: save, onCancel: () => close() });
+  const folds = new Map();
+  const frame = bagEditFrame({ title: 'Edit the Bag', body: tableEditBody(model, draft, change, folds), onSave: save, onCancel: () => close() });
 
   // `next` is a new draft or a function of the current one (a handler never builds on a draft that has since changed)
   function change(next, redraw = true) {
     const made = typeof next === 'function' ? next(draft) : next;
     if (made === draft) return;
     draft = made;
-    if (redraw) frame.setBody(tableEditBody(model, draft, change));
+    if (redraw) frame.setBody(tableEditBody(model, draft, change, folds));
+    else syncCells(frame.el, model, draft);
   }
 
   function close() {

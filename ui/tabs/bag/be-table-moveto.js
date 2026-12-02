@@ -25,7 +25,7 @@ export function moveToPanel({ key, item, qty, model, draft, change, done }) {
   const pick = next => { change(next, true); done?.(); };
   const typed = h('input', { type: 'text', class: 'be-txt', maxlength: '120', placeholder: 'Gear / Weapons / Bows', 'aria-label': 'Category' });
   const place = h('input', { type: 'text', class: 'be-txt', maxlength: '120', placeholder: 'A place to leave it', 'aria-label': 'New place' });
-  const choices = choicesOf(model, { ...item, qty }, [], []);
+  const choices = choicesOf(model, { ...item, qty });
   return h('div', { class: 'be-move', dataset: { moveTo: key } },
     h('p', { class: 'be-move-h' }, 'Move to'),
     h('div', { class: 'be-move-groups' }, groupsNow(draft).map(text => button({ label: text, className: 'be-chip', onClick: () => pick(setRowFieldDraft(draft, key, 'path', parseBagPath(text).path)) }))),

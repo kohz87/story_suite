@@ -1,10 +1,12 @@
 // Edits one row of the free-form table (H17): the stack's quantity, and its definition's name, description and category path (so every stack
-// of that definition shows it). A name goes through the container rename (a shared item gets its own copy, as H10 does). Refusals are ctx.fail.
+// of that definition shows it). A name renames the definition for every stack of it (a pack item gets a copy of its own that all its stacks
+// move to), as the table shows. Refusals are ctx.fail.
 
-import { cleanName } from '../scene/names.js';
+import { cleanName, resolveDef, slugify, aliasKey } from '../scene/names.js';
+import { clone } from '../scene/domains/common.js';
+import { MAX_NAME } from './state.js';
 import { BAG_PATH_DEPTH, BAG_SEGMENT_MAX } from './bag-path.js';
-import { refuseBound, stackIn, take } from './stacks.js';
-import { renameContainer } from './bag-containers-edit.js';
+import { refuseBound, stackIn, take, freeId, storeDef } from './stacks.js';
 import { descEdit } from './edit-parts/desc-edit.js';
 
 // The quantity change: fewer takes the difference off the stack, more adds it (a definition that does not stack takes only one).
@@ -14,6 +16,27 @@ function setQty(ctx, inv, stack, qty) {
     if (qty > 1 && def.stack === false) ctx.fail('REFUSED', `${def.name} does not stack: give each one its own row.`);
     if (qty < stack.qty) take(inv, stack, stack.qty - qty);
     else stack.qty = qty;
+}
+
+// Renames the definition of `stack` for every stack of it; a pack definition is copied first and all its stacks repointed.
+function renameDef(ctx, inv, stack, written) {
+    const original = inv.defs[stack.def];
+    const name = cleanName(String(written ?? ''));
+    if (!name || [...name].length > MAX_NAME) ctx.fail('INVALID', `An item's name is 1 to ${MAX_NAME} characters.`);
+    const found = resolveDef(inv, name);
+    if (found.status === 'ambiguous') ctx.fail('INVALID', `More than one item is called ${name}.`);
+    if (found.status === 'found' && found.id !== original.id) ctx.fail('REFUSED', `You already have an item called ${name}.`);
+    if (original.id.startsWith('pack.')) {
+        const id = freeId(inv, `story/${slugify(name)}`);
+        const copy = { ...clone(original), id, name };
+        delete copy.soak;
+        storeDef(inv, copy);
+        for (const other of Object.values(inv.stacks)) if (other.def === original.id) other.def = id;
+        return;
+    }
+    for (const [key, id] of Object.entries(inv.aliases)) if (id === original.id) delete inv.aliases[key];
+    original.name = name;
+    inv.aliases[aliasKey(name)] = original.id;
 }
 
 // The category path on the definition: up to three named levels, an empty list taking the kind group's path back.
@@ -33,7 +56,7 @@ function setPath(ctx, inv, defId, path) {
 export function editTableRow(ctx, inv, stackId, change) {
     const stack = stackIn(ctx, inv, stackId);
     if (change.qty !== undefined) setQty(ctx, inv, stack, change.qty);
-    if (change.name !== undefined && change.name !== inv.defs[stack.def]?.name) renameContainer(ctx, inv, stack.id, change.name);
+    if (change.name !== undefined && change.name !== inv.defs[stack.def]?.name) renameDef(ctx, inv, stack, change.name);
     if (change.desc !== undefined) descEdit(ctx, inv, stack, { desc: change.desc ?? '' });
     if (change.path !== undefined) setPath(ctx, inv, stack.def, change.path);
     return stackId;

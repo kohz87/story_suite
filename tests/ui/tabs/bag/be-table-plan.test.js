@@ -72,7 +72,7 @@ test('a row added is a table add with its ref; placed away from loose, it is als
   const plan = parsed(planBagTable(model, now));
   assert.deepEqual(plan.table.add, [
     { ref: 'r1', name: 'Map', qty: 1, desc: 'Of the bog road', path: ['Gear', 'Paper'] },
-    { ref: 'r2', name: 'Cloak', qty: 1, desc: '', path: [] },
+    { ref: 'r2', name: 'Cloak', qty: 1, desc: '', path: ['Goods'] },
   ]);
   assert.deepEqual(plan.moves, [{ stack: 'new:r2', to: 'worn' }]);
 });
@@ -84,9 +84,9 @@ test('a blank name adds nothing; a moved row with no other change still plans it
   assert.deepEqual(plan.moves, [{ stack: 's-arrows', to: 'left', place: 'the cabin' }]);
 });
 
-test('deleting a left or worn row sends it carried first, in the same Save', () => {
+test('deleting a left row is a plain delete (the engine takes it where it lies); worn gear is taken off first', () => {
   const { model, draft } = fixture();
   const plan = parsed(planBagTable(model, deleteRowDraft(draft, 's-arrows-left')));
   assert.deepEqual(plan.table.delete, ['s-arrows-left']);
-  assert.deepEqual(plan.moves, [{ stack: 's-arrows-left', to: 'carried', container: '' }]);
+  assert.deepEqual(plan.moves, []);
 });

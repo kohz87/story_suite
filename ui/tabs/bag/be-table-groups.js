@@ -11,8 +11,9 @@ import { renamePathDraft } from './be-table-draft-fields.js';
 import { dropOn } from './be-table-drop.js';
 import { bagPathTree } from '../../../modules/inventory/bag-path-tree.js';
 import { pathOfDef } from '../../../modules/inventory/bag-table-model.js';
+import { byTop } from '../../../modules/inventory/container-tree.js';
 
-/** The rows the draft shows: `{ key, name, qty, desc, path, where, item }` for each live item and each added row (path Goods when none). */
+/** The rows the draft shows: `{ key, name, qty, desc, path, where, item }` for each live item and each added row. */
 export function visibleViews(model, draft) {
   const live = model.items.filter(item => draft.rows[item.stack] && !draft.rows[item.stack].deleted).map(item => {
     const row = draft.rows[item.stack];
@@ -30,15 +31,18 @@ function countOf(node) {
   return node.items.length + node.groups.reduce((sum, group) => sum + countOf(group), 0);
 }
 
-/** The draft's folding groups and top rows as elements, in the table's order. `ctx` = { model, draft, change }. */
+/** The draft's folding groups and top rows as elements, in the Bag's order. `ctx` = { model, draft, change, folds } (`folds`: a Map of group key → open). */
 export function tableGroups(ctx) {
-  const { draft, change } = ctx;
+  const { draft, change, folds } = ctx;
   const tree = bagPathTree(visibleViews(ctx.model, draft));
+  tree.groups.sort(byTop);
   const drawRow = view => tableRow(view, ctx);
   const drawGroup = node => {
     const title = editCell({ label: `Group ${node.name}`, value: node.name, className: 'be-cell be-cell-group', maxlength: '40',
-      onCommit: text => change(now => renamePathDraft(now, node.path, [...node.path.slice(0, -1), text]), true) });
-    const fold = foldBlock({ title, count: countOf(node), key: `be.${node.path.join('/')}`, body: [...node.items.map(drawRow), ...node.groups.map(drawGroup)] });
+      // (a level has no "/": that would be two levels; the cell shows its old name)
+      onCommit: text => (text.includes('/') ? false : change(now => renamePathDraft(now, node.path, [...node.path.slice(0, -1), text]), true)) });
+    const key = `be.${node.path.join('/')}`;
+    const fold = foldBlock({ title, count: countOf(node), key, open: folds?.get(key) !== false, onToggle: open => folds?.set(key, open), body: [...node.items.map(drawRow), ...node.groups.map(drawGroup)] });
     fold.classList.add('be-group');
     attachDropZone(fold.querySelector('summary'), { group: node.path }, (key, target) => change(now => dropOn(now, key, target), true));
     return fold;

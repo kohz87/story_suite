@@ -13,7 +13,7 @@ test('every item you hold is a row, with its category, what it is inside, and wh
     inv.stacks['s-lantern'].place = 'Stray Oar';
     const model = bagEditModel(inv, { people: [{ id: 'sai', name: 'Sai' }] });
     assert.equal(model.items.length, 6);
-    assert.deepEqual([row(model, 'Arrows').inside, row(model, 'Arrows').group], ['s-quiver', 'goods']);
+    assert.equal(row(model, 'Arrows').inside, 's-quiver');
     assert.equal(row(model, 'Yew bow').worn, 'hand');
     assert.equal(row(model, 'Lantern').place, 'Stray Oar');
     assert.deepEqual(model.places, ['Stray Oar']);
@@ -45,5 +45,4 @@ test('the people it may give to and the places already used are carried through;
     const model = bagEditModel(inv, { people: [{ id: 'sai', name: 'Sai' }] });
     assert.equal(model.items.some(item => item.stack === 's-other'), false);
     assert.deepEqual(model.people, [{ id: 'sai', name: 'Sai' }]);
-    assert.deepEqual(model.categories.map(cat => cat.id)[0], 'quest');
 });

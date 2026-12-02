@@ -27,8 +27,8 @@ export function planBagTable(model, draft) {
     const row = draft.rows[item.stack];
     if (!row) continue;
     if (row.deleted) {
-      // (a worn item is taken off and a left one picked up first, in the same Save: the engine deletes only what is carried)
-      if (item.worn || item.place) moves.push({ stack: item.stack, to: 'carried', container: '' });
+      // (worn gear is taken off first, in the same Save; a bag-worn pack and a left item are deleted as they are)
+      if (item.worn && item.worn !== 'bag' && !item.place) moves.push({ stack: item.stack, to: 'carried', container: '' });
       table.delete.push(item.stack);
       continue;
     }

@@ -22,12 +22,12 @@ export function tableRow(view, { model, draft, change }) {
   } });
   row.append(
     h('div', { class: 'be-c be-name' },
-      editCell({ label: `Name of ${view.name}`, value: view.name, className: 'be-cell be-cell-name', onCommit: text => change(now => setRowFieldDraft(now, key, 'name', text), true) }),
+      editCell({ label: `Name of ${view.name}`, value: view.name, className: 'be-cell be-cell-name', cell: `${key}:name`, onCommit: text => change(now => setRowFieldDraft(now, key, 'name', text), false) }),
       h('small', { class: 'be-where' }, choiceLabel(view.where, view.item, model.people))),
     h('div', { class: 'be-c be-q' }, editCell({ label: `Quantity of ${view.name}`, value: view.qty, numeric: true, className: 'be-cell be-cell-qty',
-      onCommit: text => change(now => setRowDraft(now, key, { qty: Number(text) }), true) })),
+      cell: `${key}:qty`, onCommit: text => change(now => setRowDraft(now, key, { qty: Number(text) }), false) })),
     h('div', { class: 'be-c be-d' }, editCell({ label: `Description of ${view.name}`, value: view.desc, allowBlank: true, className: 'be-cell be-cell-desc',
-      placeholder: 'Describe it', onCommit: text => change(now => setRowFieldDraft(now, key, 'desc', text), true) })),
+      placeholder: 'Describe it', cell: `${key}:desc`, onCommit: text => change(now => setRowFieldDraft(now, key, 'desc', text), false) })),
     h('div', { class: 'be-acts' }, moveBtn,
       button({ label: 'Delete', className: 'be-del', onClick: () => change(now => deleteRowDraft(now, key), true) })),
     panel);

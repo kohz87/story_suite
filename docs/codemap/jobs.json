@@ -1608,6 +1608,7 @@
   "ui/tabs/bag/be-table-draft.js": "The free-form Bag table's draft: the rows and definitions from the model, quantity and destination changes, rows added and deleted until Save.",
   "ui/tabs/bag/be-table-draft-fields.js": "The free-form table draft's text changes: a row's name, description or category path, and a group renamed for every item inside it.",
   "ui/tabs/bag/be-table-plan.js": "Turns the free-form table draft into the one Save's table and moves against the model (one definition field send per definition), or nothing when unchanged.",
+  "ui/tabs/bag/be-table-sync.js": "Keeps the free-form table's cells in step with the draft after a cell commit, without drawing the table again.",
   "ui/tabs/bag/be-table-drop.js": "What a drop on a group or a destination means in the free-form table draft: the row's category path or its destination.",
   "ui/tabs/bag/be-table-cell.js": "One editable cell of the free-form Bag table: commits on Enter or blur when changed, reverts on Escape and stops the Escape there.",
   "ui/tabs/bag/be-table-drag.js": "Drag and drop for the free-form Bag table on the desktop: a draggable row and drop zones that report the dropped row and the target.",

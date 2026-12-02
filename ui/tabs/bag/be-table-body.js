@@ -23,15 +23,16 @@ function dropTargets(model, draft, change) {
 }
 
 /** The table body for `draft` (`model` from bagTableModel). */
-export function tableEditBody(model, draft, change) {
+export function tableEditBody(model, draft, change, folds = new Map()) {
   return h('div', { class: 'be-body', dataset: { bagEdit: 'body' } },
     h('p', { class: 'be-intro' }, 'Edit any cell. Drag an item onto a category or a place, or use Move to…. Save applies everything at once; Cancel drops it.'),
     h('section', { class: 'be-table', dataset: { section: 'table' } },
       h('div', { class: 'be-head', role: 'row' },
         h('span', { role: 'columnheader' }, 'Item'),
         h('span', { role: 'columnheader' }, 'Qty'),
-        h('span', { role: 'columnheader' }, 'Description')),
-      tableGroups({ model, draft, change }),
+        h('span', { role: 'columnheader' }, 'Description'),
+        h('span', { role: 'presentation' })),
+      tableGroups({ model, draft, change, folds }),
       addItemRow({ change })),
     dropTargets(model, draft, change));
 }

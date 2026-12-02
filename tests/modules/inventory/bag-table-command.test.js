@@ -79,3 +79,33 @@ test('the replay witness reads a table edit\'s stack and its definition\'s name,
     inv.defs['story/rope'].path = ['Camp'];
     assert.match(JSON.stringify(bagEditWitness(inv, payload)), /Camp/);
 });
+
+test('deleting a left stack when the same item is also carried removes the left one only', () => {
+    const inv = standardInventory();
+    inv.stacks['s-rope-left'] = { ...inv.stacks['s-rope'], id: 's-rope-left', qty: 3, place: 'the cabin' };
+    const bag = bagHarness(inv);
+    const result = bag.run({ table: { delete: ['s-rope-left'] } });
+    assert.equal(result.ok, true, result.message);
+    assert.equal(bag.inv().stacks['s-rope-left'], undefined);
+    assert.equal(bag.inv().stacks['s-rope'].qty, inv.stacks['s-rope'].qty);
+});
+
+test('a pack carried as a bag can be deleted', () => {
+    const inv = standardInventory();
+    inv.stacks['s-pack'].equipped = 'bag';
+    const bag = bagHarness(inv);
+    const result = bag.run({ table: { delete: ['s-pack'] } });
+    assert.equal(result.ok, true, result.message);
+    assert.equal(bag.inv().stacks['s-pack'], undefined);
+});
+
+test('a name set on one stack of a shared item renames the item for every stack, with its description and path', () => {
+    const inv = standardInventory();
+    inv.stacks['s-rope2'] = { ...inv.stacks['s-rope'], id: 's-rope2' };
+    const bag = bagHarness(inv);
+    const result = bag.run({ table: { edit: [{ stack: 's-rope', name: 'Hemp rope', desc: 'Strong', path: ['Camp'] }] } });
+    assert.equal(result.ok, true, result.message);
+    const after = bag.inv();
+    assert.equal(after.stacks['s-rope'].def, after.stacks['s-rope2'].def);
+    assert.deepEqual([after.defs[after.stacks['s-rope2'].def].name, after.defs[after.stacks['s-rope2'].def].desc, after.defs[after.stacks['s-rope2'].def].path], ['Hemp rope', 'Strong', ['Camp']]);
+});

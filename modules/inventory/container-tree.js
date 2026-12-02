@@ -9,7 +9,8 @@ import { pathOfDef } from './bag-table-model.js';
 // The top group's rank in the Bag's order: the kind groups' names first (Gear, Food...), then the reader's own names by letter.
 const KIND_RANK = Object.freeze(KIND_ORDER.map(kind => CATEGORY_NAMES[kind] ?? kind));
 const rankOf = name => (KIND_RANK.includes(name) ? KIND_RANK.indexOf(name) : KIND_RANK.length);
-const byTop = (a, b) => rankOf(a.name) - rankOf(b.name) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+/** Compares two top-level group nodes (`{ name }`) in the Bag's order: the kind groups, then the reader's names by letter. */
+export const byTop = (a, b) => rankOf(a.name) - rankOf(b.name) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
 // A path node of bagPathTree as a group of the Bag: its rows, and the deeper levels as groups.
 const pathNode = node => ({ type: 'path', name: node.name, key: node.key, rows: node.items.map(entry => entry.row), groups: node.groups.map(pathNode) });

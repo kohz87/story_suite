@@ -8,8 +8,8 @@ import { h } from '../../kit/dom.js';
  * → an input. `value` is the text shown; `onCommit(text)` gets the typed text (trimmed) when it changed and is not blank (unless `allowBlank`).
  * `numeric` makes it a number box (only whole numbers from 1 are committed; anything else is shown back as it was).
  */
-export function editCell({ label, value = '', onCommit, numeric = false, allowBlank = false, maxlength = '200', placeholder = '', className = 'be-cell' } = {}) {
-  const input = h('input', { type: numeric ? 'number' : 'text', class: className, 'aria-label': label, maxlength: numeric ? null : maxlength, placeholder, min: numeric ? '1' : null, inputmode: numeric ? 'numeric' : null });
+export function editCell({ label, value = '', onCommit, numeric = false, allowBlank = false, maxlength = '200', placeholder = '', className = 'be-cell', cell = null } = {}) {
+  const input = h('input', { type: numeric ? 'number' : 'text', class: className, 'aria-label': label, maxlength: numeric ? null : maxlength, placeholder, min: numeric ? '1' : null, inputmode: numeric ? 'numeric' : null, dataset: cell ? { cell } : null });
   input.value = String(value);
   let was = String(value);
   const commit = () => {
@@ -23,8 +23,14 @@ export function editCell({ label, value = '', onCommit, numeric = false, allowBl
       input.value = was;
       return;
     }
-    was = text;
-    onCommit?.(text);
+    // (an onCommit that answers false refuses the text: the cell shows what it held)
+    if (onCommit?.(text) === false) input.value = was;
+    else was = text;
+  };
+  // (the table shows a change made in another row of the same item: the cell takes the value without a commit)
+  input.sync = text => {
+    input.value = String(text);
+    was = String(text);
   };
   input.addEventListener('click', event => { event.stopPropagation(); event.preventDefault(); });
   input.addEventListener('keydown', event => {
@@ -32,13 +38,14 @@ export function editCell({ label, value = '', onCommit, numeric = false, allowBl
     if (event.key === 'Enter') {
       event.preventDefault();
       commit();
-      input.blur();
     } else if (event.key === 'Escape') {
       event.preventDefault();
       input.value = was;
       input.blur();
     }
   });
+  // (a space in a group's title must not fold the box the input sits in)
+  input.addEventListener('keyup', event => { event.stopPropagation(); if (event.key === ' ') event.preventDefault(); });
   input.addEventListener('change', commit);
   return input;
 }
