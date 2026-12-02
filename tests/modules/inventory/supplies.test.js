@@ -42,8 +42,8 @@ test('supplies have a line of their own for each owner, before any Carried line,
         { name: 'Anchor', note: other }, { name: 'Bell' }, { name: 'Packs', note: long }, { name: 'Zinc Torches' }, { name: 'Tarred Sack', kind: 'supply' },
         { name: 'Awl', owner: 'npc' }, { name: 'Yeast Bread', owner: 'npc' },
     ]);
-    assert.deepEqual(lines.slice(1).map(line => line.slice(0, line.indexOf(':'))), ['Supplies', 'Supplies (npc)', 'Carried', 'Carried (npc)']);
-    const [supplies, theirs, carried, rest] = lines.slice(1);
+    assert.deepEqual(lines.slice(0, -1).map(line => line.slice(0, line.indexOf(':'))), ['Supplies', 'Supplies (npc)', 'Carried', 'Carried (npc)']);
+    const [supplies, theirs, carried, rest] = lines.slice(0, -1);
     for (const name of ['Packs', 'Zinc Torches', 'Tarred Sack']) assert.ok(supplies.includes(name) && !carried.includes(name), name);
     assert.ok(theirs.includes('Yeast Bread') && rest.includes('Awl') && !rest.includes('Yeast Bread'));
     const noteOf = (line, name) => line.slice(line.indexOf(`${name} (`) + name.length + 2).split(')')[0];
@@ -55,7 +55,7 @@ test('supplies take the required room first; with only supplies there is no Carr
     const tight = tailOf([...Array.from({ length: 20 }, (_, i) => ({ name: `Trinket number ${i}` })), { name: 'Bread' }], { chars: 70 });
     assert.ok(tight.lines.includes('Supplies: Bread') && !tight.lines.some(line => line.startsWith('Carried')), tight.lines.join('\n'));
     assert.match(tight.optional[0], /^Also carried: /);
-    assert.deepEqual(tailOf([{ name: 'Bread' }]).lines.slice(1), ['Supplies: Bread']);
+    assert.deepEqual(tailOf([{ name: 'Bread' }]).lines.slice(0, -1), ['Supplies: Bread']);
 });
 
 test('the upkeep line is the first optional one, counts equipped supplies, and its room comes out of the optional lines', () => {

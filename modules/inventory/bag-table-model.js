@@ -13,13 +13,14 @@ export function pathOfDef(def) {
 
 /**
  * `bagEditModel` plus, per item, `defId` (the definition's ID: name, description and path belong to it, not to the stack), `path` (its
- * category levels, see pathOfDef) and `desc` (the description, '' when none). Other fields are bagEditModel's.
+ * category levels, see pathOfDef), `ownPath` (the levels the reader gave it, [] for none: the Bag text writes those) and `desc` (the
+ * description, '' when none). Other fields are bagEditModel's.
  */
 export function bagTableModel(inv, opts = {}) {
     const model = bagEditModel(inv, opts);
     const items = model.items.map(item => {
         const def = inv.defs[item.def];
-        return { ...item, defId: def.id, path: pathOfDef(def), desc: cleanDesc(def.desc) ?? '' };
+        return { ...item, defId: def.id, path: pathOfDef(def), ownPath: Array.isArray(def.path) ? [...def.path] : [], desc: cleanDesc(def.desc) ?? '' };
     });
     return { ...model, items };
 }

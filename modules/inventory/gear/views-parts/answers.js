@@ -19,7 +19,7 @@ function wornBy(state, owner, condOf) {
 /**
  * `inventory.gear { owner }`: { on: true, owner, slots: { [place]: { name, rarity, soak, cond, broken } | null },
  *   soak: { total, pieces: [{ place, name, soak }] } (torn and broken pieces give none), carry: { load, capacity, encumbered, penalty } }.
- * `carry` is the reader's own (`picture`, load-own.js) for owner `party`; nobody else has a load limit.
+ * `carry` is the reader's own (`picture`, load-people.js) for owner `party`; nobody else has a load limit.
  */
 export function gearAnswer(state, args, { condOf, penalty, picture = null }) {
     const owner = typeof args?.owner === 'string' && args.owner ? args.owner : 'party';

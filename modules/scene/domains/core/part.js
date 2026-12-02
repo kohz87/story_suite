@@ -114,7 +114,10 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
                 // The lasting body is not taken from the items' guaranteed share: it stays for the whole chat (the optional lines give way to it first).
                 const body = featureOn(view, CORE_FEATURE.you) ? view?.state?.domains?.scene?.you?.body : '';
                 const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0) - (body ? `body ${body}; `.length : 0);
-                const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, days: storyDaysPassed(view) });
+                // (H22: each person's load and limit, for the Carried and companion lines and who is overloaded)
+                let loads = null;
+                try { loads = view.query('inventory.loads'); } catch { loads = null; }
+                const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, days: storyDaysPassed(view), loads: Array.isArray(loads) ? loads : null });
                 return { lines: [...scene, ...inventory.lines, ...heavy], optional: inventory.optional };
             },
             budget: CORE_BUDGET,

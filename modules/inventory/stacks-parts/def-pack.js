@@ -33,6 +33,9 @@ export function packDef(ctx, inv, name, env, route = true) {
             if (carry !== null) def.carry = carry;
             const soak = packSoak(def.id, found.soak);
             if (soak !== null) def.soak = soak;
+            // (H22: a pack's carrier: a mount or cart, or a bag)
+            if (found.mount === true) def.mount = true;
+            if (found.box === true) def.box = true;
             const weight = packWeight(def.id, found.weight);
             if (weight !== null) def.weight = weight;
             const desc = descFor(null, { pack: found.desc });

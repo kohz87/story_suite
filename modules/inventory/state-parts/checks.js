@@ -31,6 +31,7 @@ export function defErrors(key, def) {
     if (def.carry !== undefined && !(isCount(def.carry, 1) && def.carry <= CARRY_MAX)) errors.push(`${label} adds a carry capacity of ${def.carry}; it is a whole number from 1 to ${CARRY_MAX}.`);
     if (def.soak !== undefined && !(isCount(def.soak, 0) && def.soak <= GEAR.soak.capMax)) errors.push(`${label} has a soak of ${def.soak}; it is a whole number from 0 to ${GEAR.soak.capMax}.`);
     if (def.weight !== undefined && !(isCount(def.weight, 0) && def.weight <= GEAR.weight.max)) errors.push(`${label} has a weight of ${def.weight}; it is a whole number from 0 to ${GEAR.weight.max}.`);
+    if (def.mount !== undefined && def.mount !== true) errors.push(`${label} says it is a mount or cart with something other than true.`);
     if (def.box !== undefined && def.box !== true) errors.push(`${label} says it is a container with something other than true.`);
     if (def.path !== undefined && !(Array.isArray(def.path) && def.path.length >= 1 && def.path.length <= BAG_PATH_DEPTH && def.path.every(level => nonBlank(level) && [...level].length <= BAG_SEGMENT_MAX))) errors.push(`${label} has a category path that is not 1 to ${BAG_PATH_DEPTH} names of 1 to ${BAG_SEGMENT_MAX} characters.`);
     if (def.group !== undefined && !(nonBlank(def.group) && def.group.length <= 40)) errors.push(`${label} has a category that is not a name of 1 to 40 characters.`);

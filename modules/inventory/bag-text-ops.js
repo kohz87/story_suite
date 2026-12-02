@@ -1,41 +1,46 @@
-// The changes each matched, removed and added line of the Bag text makes (H20), in the shape of `inventory.bagEdit`: an item's name, count and
-// note (its description), its group, and where it is (a move); a new item or bag; a deleted item; a keepsake taken back (and moved, changed
-// or let go). New things are named `new:<ref>` so the moves and changes of the same Save can reach them. Pure.
+// The changes each matched, removed and added line of the Bag text makes (H20; H22 Bag v4), in the shape of `inventory.bagEdit`: an item's
+// name, count and note (its description), its group, and where it is (a move: loose, in or on a carrier, worn, given, or at a place); a new
+// item; a deleted item; a keepsake taken back (and moved, changed or let go). New things are named `new:<ref>` so the moves and changes of
+// the same Save can reach them. The carriers' own changes are bag-text-carriers.js's. Pure.
 
 import { wantedPath, samePath } from './bag-text-checks.js';
 
 const low = text => String(text ?? '').toLowerCase();
-const LOOSE = 'carried||';
-const destKey = dest => `${dest.to}|${dest.container ?? ''}|${dest.to === 'left' ? low(dest.place) : dest.person ?? ''}`;
+const LOOSE = 'carried|||';
+const destKey = dest => `${dest.to}|${dest.container ?? ''}|${dest.to === 'left' ? low(dest.place) : ''}|${dest.person ?? ''}`;
+
+/** Where a line's item is: by its group's root and carrier (`carrierId(key)` the carrier's stack). */
+export function lineDest(item, carrierId) {
+  if (item.carrier) {
+    const container = carrierId(item.carrier) ?? '';
+    return item.root.kind === 'asset' ? { to: 'left', place: item.root.place, container } : { to: 'carried', container };
+  }
+  if (item.root.kind === 'carried') return { to: 'carried', container: '' };
+  if (item.root.kind === 'worn') return { to: 'worn' };
+  if (item.root.kind === 'keep') return { to: 'give', person: item.root.person.id };
+  return { to: 'left', place: item.root.place };
+}
 
 /**
- * `ctx` = `{ items (Map stack → model item), pairs, removed, added, bagLines (Map name → edited line carried), bagged (Set of bag names an
- * "In" header names), startBag(name) → the stack of the start text's bag line of that name }` → `{ payload, errors }` (payload null when
- * nothing changes).
+ * `ctx` = `{ items (Map stack → model item), pairs, removed, added, ids (Map edited carrier key → stack), startIds (Map start carrier key →
+ * stack) }` → `{ table, moves, takeBack, errors }`.
  */
-export function lineOps({ items, pairs, removed, added, bagLines, bagged, startBag = () => '' }) {
+export function lineOps({ items, pairs, removed, added, ids, startIds }) {
   const errors = [];
   const fail = (line, message) => errors.push({ line, message: `Line ${line}: ${message}` });
   const table = { add: [], edit: [], delete: [] };
-  const containers = [];
   const moves = [];
   const takeBack = [];
-  const ids = new Map();
+  const lineIds = new Map();
   let made = 0;
+  const keeps = (item, person) => item.root.kind === 'keep' && !item.carrier && item.root.person.id === person;
   for (const [start, edited] of pairs) {
-    if (start.ref?.stack) ids.set(edited, start.ref.stack);
+    if (start.ref?.stack) lineIds.set(edited, start.ref.stack);
     // (a keepsake that stays where it is needs no name in this Save)
-    else if (start.ref?.keep && !(edited.root.kind === 'keep' && edited.root.person.id === start.ref.keep.person)) ids.set(edited, `new:t${made += 1}`);
+    else if (start.ref?.keep && !keeps(edited, start.ref.keep.person)) lineIds.set(edited, `new:t${made += 1}`);
   }
-  for (const edited of added) ids.set(edited, `new:${bagged.has(low(edited.name)) ? 'c' : 'r'}${made += 1}`);
-  const destOf = (root, bagOf) => {
-    if (root.kind === 'carried') return { to: 'carried', container: '' };
-    if (root.kind === 'in') return { to: 'carried', container: bagOf(root.bag) };
-    if (root.kind === 'worn') return { to: 'worn' };
-    if (root.kind === 'keep') return { to: 'give', person: root.person.id };
-    return { to: 'left', place: root.place };
-  };
-  const nowBag = name => ids.get(bagLines.get(low(name))) ?? '';
+  for (const edited of added) lineIds.set(edited, `new:r${made += 1}`);
+  const nowDest = item => lineDest(item, key => ids.get(key));
   const edit = (stack, change) => { if (Object.keys(change).length) table.edit.push({ stack, ...change }); };
   const changes = (start, edited, was) => {
     const change = {};
@@ -46,17 +51,18 @@ export function lineOps({ items, pairs, removed, added, bagLines, bagged, startB
     if (want !== null && !samePath(want, was)) change.path = want;
     return change;
   };
+  const oneKeepsake = edited => { if (edited.root.kind === 'keep' && !edited.carrier && edited.qty !== 1) fail(edited.line, 'a keepsake is one item: give one at a time.'); };
   for (const [start, edited] of pairs) {
-    const id = ids.get(edited);
-    const dest = destOf(edited.root, nowBag);
-    if (edited.root.kind === 'keep' && edited.qty !== 1) fail(edited.line, 'a keepsake is one item: give one at a time.');
+    const id = lineIds.get(edited);
+    const dest = nowDest(edited);
+    oneKeepsake(edited);
     if (start.ref?.keep) {
       const { person, name } = start.ref.keep;
-      if (edited.root.kind === 'keep' && edited.root.person.id === person) {
+      if (keeps(edited, person)) {
         if (edited.name !== start.name || edited.qty !== start.qty || edited.note !== start.note) fail(edited.line, `${start.root.person.name} keeps this as it is; move it out of their Equipment to change it.`);
         continue;
       }
-      const change = changes({ ...start, qty: 1 }, edited, null);
+      const change = changes({ ...start, qty: 1 }, edited, []);
       const alone = destKey(dest) !== LOOSE || Object.keys(change).some(key => key !== 'path');
       takeBack.push({ ref: id.slice(4), person, name, ...(alone ? { alone: true } : {}) });
       edit(id, change);
@@ -64,8 +70,10 @@ export function lineOps({ items, pairs, removed, added, bagLines, bagged, startB
       continue;
     }
     const item = items.get(id);
-    edit(id, changes(start, edited, wantedPath(start) ?? item?.path ?? []));
-    if (destKey(dest) !== destKey(destOf(start.root, startBag))) moves.push({ stack: id, ...dest });
+    edit(id, changes(start, edited, wantedPath(start) ?? item?.ownPath ?? []));
+    // (a line that stays in the same carrier goes where its carrier goes)
+    const stays = start.carrier && edited.carrier && startIds.get(start.carrier) === ids.get(edited.carrier);
+    if (!stays && destKey(dest) !== destKey(lineDest(start, key => startIds.get(key)))) moves.push({ stack: id, ...dest });
   }
   for (const start of removed) {
     if (start.ref?.keep) {
@@ -79,22 +87,11 @@ export function lineOps({ items, pairs, removed, added, bagLines, bagged, startB
     table.delete.push(item.stack);
   }
   for (const edited of added) {
-    const id = ids.get(edited);
-    const dest = destOf(edited.root, nowBag);
-    if (edited.root.kind === 'keep' && edited.qty !== 1) fail(edited.line, 'a keepsake is one item: give one at a time.');
-    if (id.startsWith('new:c')) {
-      if (edited.qty !== 1) fail(edited.line, `a bag is one item: give ${edited.name} the count 1.`);
-      containers.push({ ref: id.slice(4), name: edited.name });
-      edit(id, { ...(edited.note ? { desc: edited.note } : {}), ...(wantedPath(edited)?.length ? { path: wantedPath(edited) } : {}) });
-    } else {
-      table.add.push({ ref: id.slice(4), name: edited.name, qty: edited.qty, desc: edited.note, path: wantedPath(edited) ?? [] });
-    }
+    const id = lineIds.get(edited);
+    const dest = nowDest(edited);
+    oneKeepsake(edited);
+    table.add.push({ ref: id.slice(4), name: edited.name, qty: edited.qty, desc: edited.note, path: wantedPath(edited) ?? [] });
     if (destKey(dest) !== LOOSE) moves.push({ stack: id, ...dest });
   }
-  const payload = {};
-  if (containers.length) payload.containers = { add: containers };
-  if (takeBack.length) payload.takeBack = takeBack;
-  if (table.add.length || table.edit.length || table.delete.length) payload.table = table;
-  if (moves.length) payload.moves = moves;
-  return { payload: errors.length || !Object.keys(payload).length ? null : payload, errors };
+  return { table, moves, takeBack, errors };
 }

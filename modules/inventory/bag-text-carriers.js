@@ -1,0 +1,77 @@
+// Which carrier of the edited Bag text is which carrier of the text the window opened with (H22, Bag v4), and the changes that makes: a
+// header in the same place is the same carrier (its number may change); a header of the same name somewhere else is that carrier moved, with
+// its load; the only gone and the only new header under one owner and one parent are a rename; a new header makes a new carrier; a header
+// that is gone deletes its carrier, unless the lines it held are still written under the header above where it was ("move what is in it
+// first"). Pure over parseBagText's answers.
+
+const low = text => String(text ?? '').toLowerCase();
+
+/** Where a carrier goes: under another carrier (`id`), loose with a person (`owner`), or at a place. Its key, for comparing two. */
+function destOf(carrier, idOf) {
+  const place = carrier.root.kind === 'asset' ? carrier.root.place : null;
+  const container = carrier.parent ? idOf(carrier.parent) : '';
+  if (place !== null) return { to: 'left', place, ...(container ? { container } : {}) };
+  return { to: 'carried', container, ...(carrier.owner !== 'party' && !container ? { owner: carrier.owner } : {}) };
+}
+const destKey = dest => `${dest.to}|${dest.container ?? ''}|${low(dest.place ?? '')}|${dest.owner ?? ''}`;
+
+// Pairs the start carriers (with their stacks) to the edited ones → Map edited key → start carrier.
+function pairUp(start, edited) {
+  const pairs = new Map();
+  const used = new Set();
+  const take = (e, s) => { pairs.set(e.key, s); used.add(s.key); };
+  for (const e of edited) { const s = start.find(row => row.key === e.key); if (s) take(e, s); }
+  for (const e of edited.filter(row => !pairs.has(row.key))) {
+    const named = start.filter(s => !used.has(s.key) && low(s.name) === low(e.name));
+    if (named.length === 1) take(e, named[0]);
+  }
+  const parentOf = e => (e.parent ? pairs.get(e.parent)?.key ?? `new:${e.parent}` : null);
+  for (const e of edited.filter(row => !pairs.has(row.key))) {
+    const options = start.filter(s => !used.has(s.key) && s.owner === e.owner && s.parent === parentOf(e));
+    const rivals = edited.filter(other => !pairs.has(other.key) && other.owner === e.owner && parentOf(other) === parentOf(e));
+    if (options.length === 1 && rivals.length === 1) take(e, options[0]);
+  }
+  return pairs;
+}
+
+/**
+ * `before` and `parsed` are parseBagText's answers for the start and the edited text; `refOf(carrier)` is the stack of a start carrier (its
+ * header's ref) → `{ ids, startIds, adds, sets, renames, moves, deletes, errors }`: `ids` Map edited key → stack (`new:c<n>` for a new one),
+ * `startIds` Map start key → stack; `adds` `[{ ref, name, carry, mount }]`; `sets` `[{ stack, carry }]`; `renames` `[{ stack, name }]`;
+ * `moves` the carriers' moves (bagEdit's shape); `deletes` the stacks to delete; `errors` `[{ line, message }]`. `pairs` (the item lines
+ * matched, `[[start, edited]]`) tell whether a gone header still holds lines.
+ */
+export function carrierOps(before, parsed, refOf, pairs = []) {
+  const start = [...before.carriers.values()].map(row => ({ ...row, stack: refOf(row) })).filter(row => row.stack);
+  const startIds = new Map(start.map(row => [row.key, row.stack]));
+  const edited = [...parsed.carriers.values()];
+  const matched = pairUp(start, edited);
+  const ids = new Map();
+  const out = { adds: [], sets: [], renames: [], moves: [], deletes: [], errors: [] };
+  let made = 0;
+  for (const e of edited) ids.set(e.key, matched.get(e.key)?.stack ?? `new:c${made += 1}`);
+  for (const e of edited) {
+    const id = ids.get(e.key);
+    const s = matched.get(e.key);
+    const dest = destOf(e, key => ids.get(key));
+    if (!s) {
+      out.adds.push({ ref: id.slice(4), name: e.name, carry: e.carry, mount: e.kind === 'mount' });
+      if (destKey(dest) !== destKey({ to: 'carried', container: '' })) out.moves.push({ stack: id, ...dest });
+      continue;
+    }
+    if (e.name !== s.name) out.renames.push({ stack: id, name: e.name });
+    if (e.explicit && e.carry !== s.carry) out.sets.push({ stack: id, carry: e.carry });
+    // (yours under Carried or under your Equipment is the same: you have it)
+    if (destKey(dest) !== destKey(destOf(s, key => startIds.get(key)))) out.moves.push({ stack: id, ...dest });
+  }
+  const kept = new Set([...matched.values()].map(row => row.key));
+  for (const s of start.filter(row => !kept.has(row.key))) {
+    // (the group the lines fall into when only the header line is deleted: the one written just above it)
+    const at = before.groups.findIndex(group => group.line === s.line);
+    const above = at > 0 ? before.groups[at - 1].key : null;
+    const still = pairs.find(([was, now]) => was.carrier === s.key && above !== null && now.key === above);
+    if (still) out.errors.push({ line: still[1].line, message: `Line ${still[1].line}: ${s.name}'s header is gone but ${still[1].name} was in it: move what is in it first.` });
+    out.deletes.push(s.stack);
+  }
+  return { ids, startIds, ...out };
+}

@@ -120,19 +120,14 @@ test('the Bag Edit sets soak on a hand-made piece within the cap, with the cap n
     assert.equal(defOf(host, 'Home Shield').soak, 1);
 });
 
-test('carry: weights in load, the table, and animals add only when they travel with the party', () => {
+test('carry: weights in load, the table, and scene mounts add nothing to the reader (H22: carriers belong to a person)', () => {
     assert.deepEqual([KIND_CARRY.horse, KIND_CARRY.pony, KIND_CARRY.cart, kindCarry('Draft Horse'), kindCarry('pony'), kindCarry('hand-cart')], [40, 30, 60, 40, 30, 60]);
     const { module, state } = crewState();
-    state.domains.scene.mounts = {
-        'm:a': { name: 'Dapple', kind: 'horse', count: 1, where: 'ridden by Astra' },
-        'm:b': { name: 'Nib', kind: 'pony', count: 2, where: '' },
-        'm:c': { name: 'Wain', kind: 'cart', count: 1, where: 'hitched' },
-        'm:d': { name: 'Skiff', kind: 'boat', count: 1, where: 'moored at Eel Wharf' },
-    };
+    state.domains.scene.mounts = { 'm:a': { name: 'Dapple', kind: 'horse', count: 1, where: 'ridden by Astra' } };
     const h = createHarness([module], { state });
     const carry = h.query('items.carry', {});
-    assert.deepEqual(carry.animals.map(row => [row.name, row.carry, row.withParty]), [['Dapple', 40, true], ['Nib', 60, true], ['Wain', 60, true], ['Skiff', 100, false]]);
-    assert.equal(carry.capacity, 30 + 40 + 60 + 60, 'the boat left at the wharf adds nothing');
+    assert.equal(carry.animals, undefined);
+    assert.equal(carry.capacity, 30 + carry.carriers.reduce((sum, row) => sum + row.carry, 0));
     const weights = weightsOf(h.query('gear.view', {}), state.domains.inventory.stacks);
     assert.deepEqual([weights.it_rope0001, weights.it_sword001], [3, 3], 'the rope 3 × 1; the sword the weapon default, 3');
     assert.equal(h.query('inventory.gear', { owner: 'party' }).carry.capacity, carry.capacity);

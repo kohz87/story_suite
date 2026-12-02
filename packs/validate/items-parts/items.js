@@ -34,6 +34,8 @@ export function checkItem(record, path, label, add) {
     if (record.desc !== undefined && (typeof record.desc !== 'string' || record.desc.trim().length > RECORD_LIMITS.desc)) say('desc', `desc must be text of at most ${RECORD_LIMITS.desc} characters, or left out.`);
     // The carry capacity it adds while owned (worn, for equipment): PACKS.md "Carry capacity".
     if (record.carry !== undefined && !(isInt(record.carry, ITEM_CARRY.min) && record.carry <= ITEM_CARRY.max)) say('carry', `carry must be a whole number from ${ITEM_CARRY.min} to ${ITEM_CARRY.max} (the carry capacity it adds), or left out.`);
+    // (H22) What kind of carrier it is: "bag" (things go in it) or "mount" (a mount or cart: things go on it); its `carry` is what it adds to its owner's limit.
+    if (record.carrier !== undefined && record.carrier !== 'bag' && record.carrier !== 'mount') say('carrier', 'carrier must be "bag" or "mount" (a mount or cart), or left out.');
     // The soak it gives while worn: 0 to 2 (the slot's cap holds it further).
     if (record.soak !== undefined && !(isInt(record.soak, ITEM_SOAK.min) && record.soak <= ITEM_SOAK.max)) say('soak', `soak must be a whole number from ${ITEM_SOAK.min} to ${ITEM_SOAK.max} (the soak it gives while worn), or left out.`);
     // What one unit weighs in load: 0 to 99, or left out for the default by slot or kind.
@@ -46,6 +48,7 @@ export function checkItem(record, path, label, add) {
         aliases: [...new Set(aliases.map(alias => oneLine(alias, LIMITS.name)))],
         ...(record.desc?.trim() ? { desc: oneLine(record.desc, RECORD_LIMITS.desc) } : {}),
         ...(record.carry !== undefined ? { carry: record.carry } : {}),
+        ...(record.carrier !== undefined ? { carrier: record.carrier } : {}),
         ...(record.soak !== undefined ? { soak: record.soak } : {}),
         ...(record.weight !== undefined ? { weight: record.weight } : {}),
     };

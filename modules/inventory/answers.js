@@ -19,7 +19,7 @@ import { storedTally, clicksOf, tallied } from './lines.js';
 import { bagGroups } from './bag-groups.js';
 import { keepsakePeople } from './keepsake-people.js';
 import { travellersOnly } from './bag-travellers.js';
-import { bagTableModel } from './bag-table-model.js';
+import { bagEditAnswer, loadsAnswer } from './bag-answers.js';
 
 // A companion's NPC State keepsakes (the owner is the person's ID; `party` finds none: the reader is read from what they wear).
 const keepsakesOf = (state, args) => keepsakePeople(state).find(person => person.id === args?.owner)?.keepsakes ?? [];
@@ -70,11 +70,10 @@ export const createInventoryQueries = env => ({
     // The Bag's three groups (bag-groups.js): { carried, equipment, left }, equipment with the keepsakes of the people travelling with you (away ones too; others' stay in their dossier).
     'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true),
         travellersOnly(keepsakePeople(state), membersOf((name, args) => tools?.query?.(name, args), { withAway: true })), state?.domains?.inventory),
-    // The Bag Edit window's model (bag-edit-model.js); `args.people` is who travels with you, `[{ id, name }]`; each comes back with the keepsakes NPC State holds for them (H20).
-    'inventory.bagEdit': (state, args) => {
-        const model = bagTableModel(state?.domains?.inventory, { people: Array.isArray(args?.people) ? args.people : [] });
-        return { ...model, people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, { owner: person.id }) })) };
-    },
+    // The Bag Edit window's model (bag-answers.js): `args.people` is who travels with you, `[{ id, name }]`, each with their keepsakes (H20); the chat's limits and caps (H22).
+    'inventory.bagEdit': (state, args) => bagEditAnswer(state, args, env),
+    // Each person's load against their limit (H22): the reader, then everyone travelling with you.
+    'inventory.loads': (state, args, tools) => loadsAnswer(state, tools, env),
     // { status: 'found' | 'ambiguous' | 'none', defs: [def copies], stacks: [items of the found def] }
     'inventory.find': (state, args = {}, tools) => {
         const inventory = state?.domains?.inventory;
@@ -93,7 +92,7 @@ export const createInventoryQueries = env => ({
         return stack ? { stack: stack.id, cond: condOf(stack, inventory), events: condEvents(inventory, stack.id) } : null;
     },
     'inventory.legendEarned': (_state, _args, tools) => legendEarned(tools),
-    // The reader's own load against the load limit and the mounts and carts with them (queries-parts/own-load.js); a carry module's `items.carry` takes its place.
+    // The reader's own load against their limit, their base plus their carriers (queries-parts/own-load.js); a carry module's `items.carry` takes its place.
     'items.carry': Object.assign((state, args, tools) => loadAnswer(state, args, tools, env), { fallback: true }),
     'inventory.encumbrance': Object.assign((state, args, tools) => encumbrance(state, tools), { feature: FEATURE.encumbrance }),
     // For the checks module: the piece a person has made for a try ({ owner, words }) with its rarity, and whether they wear armour or hold a shield ({ owner }).

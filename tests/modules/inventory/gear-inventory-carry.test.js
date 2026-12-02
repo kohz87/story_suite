@@ -61,7 +61,7 @@ test('condition words: Good is unmarked, Worn, Torn and Broken show after the na
     // A carried piece shows it too (the pieces in the pack are worn out of the way first).
     await host.sdk.command('inventory.unequip', { stack: wear(host, 'Cane Sword').stack });
     await host.send('Go.', reply('On.', ['+ coin 1']));
-    assert.match(tail(host), /^Carried: Cane Sword \(broken\), Spare Axe$/m);
+    assert.match(tail(host), /^Carried \(You, \d+ of 30\): Cane Sword \(broken\), Spare Axe$/m);
 });
 
 test('value by condition: Good 100%, Worn 75%, Torn 50%, Broken 20% on the price inventory.items gives', () => {
@@ -81,60 +81,28 @@ test('value by condition: Good 100%, Worn 75%, Torn 50%, Broken 20% on the price
     assert.equal(h.query('inventory.find', { name: 'Iron Sword' }).stacks[0].value, 10, 'inventory.find reads the same');
 });
 
-test('mounts and carts add their carry to the reader\'s load limit while they travel with the party', () => {
+test('the mount table is the gear\'s own; scene mounts no longer add to the reader\'s limit (H22: a mount belongs to a person)', () => {
     assert.deepEqual(['horse', 'Pony', 'mule', 'donkey', 'pack animal', 'cart', 'barrow', 'hand-cart', 'Hand Cart', 'wagon', 'boat', 'ox', ''].map(kindCarry), [40, 30, 50, 50, 50, 60, 60, 60, 60, 150, 100, 20, 20]);
     assert.deepEqual(KIND_CARRY, { pony: 30, horse: 40, mule: 50, donkey: 50, cart: 60, barrow: 60, sledge: 60, carriage: 80, coach: 80, boat: 100, barge: 150, wagon: 150 });
     assert.equal(travelsWith('', 'Stray Oar'), true);
-    assert.equal(travelsWith('ridden by Wessel', 'Stray Oar'), true);
-    assert.equal(travelsWith('at the Stray Oar', 'Stray Oar'), true);
     assert.equal(travelsWith('stabled at the Stray Oar', 'Mill Road'), false);
     const module = core();
     const state = stocked(module);
     state.domains.scene.place = { name: 'Mill Road', kind: '', region: '' };
-    const mount = (name, kind, extra = {}) => ({ name, kind, count: 1, pace: 30, condition: '', where: '', ...extra });
-    state.domains.scene.mounts = {
-        'm:grey': mount('Grey', 'horse'), 'm:burr': mount('Burr', 'mule', { count: 2 }), 'm:cart': mount('Old Cart', 'cart', { carry: 90 }),
-        'm:left': mount('Skiff', 'boat', { where: 'moored at Eel Wharf' }),
-    };
+    state.domains.scene.mounts = { 'm:grey': { name: 'Grey', kind: 'horse', count: 1, pace: 30, condition: '', where: '' } };
     const rows = () => Object.values(state.domains.scene.mounts ?? {});
     const h = createHarness([module, { id: 'zz-mounts', name: 'mounts', version: '0.0.0', queries: { 'mounts.list': rows } }], { state });
-    const capacity = () => h.query('items.carry', {}).capacity;
-    // The reader (30) + Grey 40 + Burr 2 × 50 + the cart's own 90; the boat was left elsewhere.
-    assert.equal(capacity(), 30 + 40 + 100 + 90);
-    assert.equal(h.query('inventory.gear', { owner: 'party' }).carry.capacity, 260);
-    state.domains.scene.mounts['m:left'].where = '';
-    h.state = state;
-    assert.equal(capacity(), 260 + 100, 'the boat joined the party');
-    delete state.domains.scene.mounts;
-    h.state = state;
-    assert.equal(capacity(), 30);
+    assert.equal(h.query('items.carry', {}).capacity, 30, 'the reader\'s base alone');
+    assert.equal(h.query('inventory.gear', { owner: 'party' }).carry.capacity, 30);
 });
 
-test('a mount row\'s own carry is the reader\'s pencil: 1…1000, empty clears it', async t => {
-    const host = await fresh(t);
-    await host.send('Saddle.', reply('Yard.', ['+ mount Grey | kind: horse']));
-    const row = () => host.sdk.query('mounts.list')[0];
-    const edit = carry => host.sdk.command('mounts.edit', { mount: 'Grey', carry });
-    assert.equal(row().carry, undefined);
-    assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }).carry.capacity, 70, 'the reader 30 + a horse 40');
-    assert.equal((await edit('45')).ok, true);
-    assert.equal(row().carry, 45);
-    assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }).carry.capacity, 75);
-    assert.equal((await edit('1001')).ok, false);
-    assert.equal((await edit('x')).ok, false);
-    assert.equal((await edit('')).ok, true);
-    assert.equal(row().carry, undefined, 'cleared: the kind\'s usual again');
-    assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }).carry.capacity, 70);
-    host.store.rebuild();
-    assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }).carry.capacity, 70);
-});
-
-test('a cart the story names as an item adds no load room: only the mounts and carts on the list do', () => {
+test('a mount or cart the story names as an item is the reader\'s carrier: its kind\'s number adds to their limit', () => {
     const h = createHarness([core()]);
     assert.equal(h.capture(line('+', 'item', 'Rented Hand Cart', {}), ON).ok, true);
     assert.equal(Object.values(h.state.domains.inventory.defs)[0].carry, undefined);
     assert.deepEqual(validateInventory(h.state.domains.inventory), []);
-    assert.equal(h.query('items.carry', {}).capacity, 30);
+    assert.equal(h.query('items.carry', {}).capacity, 30 + 60);
+    assert.deepEqual(h.query('items.carry', {}).carriers.map(row => [row.name, row.kind, row.carry]), [['Rented Hand Cart', 'mount', 60]]);
 });
 
 test('gear works with the RPG off', async t => {

@@ -1,17 +1,24 @@
-// The inventory's tail: what is worn, the wallet and the carried items that fit.
+// The inventory's tail (H22, Bag v4): what you carry with what is in or on each carrier, what is worn, each companion's things, the wallet,
+// who is overloaded; what is at each place (an asset, a stabled mount) and what did not fit are optional:
+//   Carried (Rav, 32 of 40): Crock of salt and spices, Fresh boar meat; in Leather pack: Brass shears and sewing roll, Oatcake rations ×4
+//   Equipped: Coarse dockworker woolens [body], Horn-nocked yew bow [back]
+//   Ys (36 of 150): Herb satchel [her own]; on Brown mare: Saddlebags, Steel hunting arrows ×20
+//   Wallet (before this reply): 16 g 5 s 6 c
+//   Overloaded: Rav (44 of 40).
+//   (optional) At Bluewatch cottage (not here): Spare bowstrings ×3, Winter cloak
 
 import { ownerName } from '../../scene/domains/common.js';
 import { formatWallet } from '../money.js';
 import { itemText } from '../validate.js';
 import { listItems } from '../queries.js';
-import { condText, itemPhrase, owners, promptNote } from './phrases.js';
+import { keepsakePeople } from '../keepsake-people.js';
+import { samePlace } from '../reach.js';
+import { BAG_PLACE } from '../state.js';
+import { carrierOf } from '../carrier-of.js';
+import { condText, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply, upkeepCue } from './supply.js';
-
-// "Wool blanket ×2 (at Stray Oar)" for each stack left at a place, the places in name order.
-const leftLines = inventory => listItems(inventory, null, null, true).filter(item => item.place !== undefined)
-    .sort((a, b) => (a.place < b.place ? -1 : a.place > b.place ? 1 : 0))
-    .map(item => `${itemText(item.name, item.qty)}${condText(item)} (at ${item.place})`);
+import { carriedPhrases, keepsakePhrases, placePhrases, SEG } from './tail-groups.js';
 
 // Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed: "Wolf-Meat ×4 (two lean haunches; two more)".
 // Only stacks of one kind, key items apart from the rest, never equipment (each piece is its own); a different condition stays apart. The notes that
@@ -34,59 +41,74 @@ function asOne(list) {
 // (The ask for a coin line is the coin kind's grammar line alone, once.)
 export const WALLET_NOTE = 'before this reply';
 
+const of = load => (load ? ` (${load.name}, ${load.load} of ${load.limit})` : '');
+
 /**
- * The inventory's tail: what is worn and the wallet always; carried items in `lines` while
- * they fit in `chars` characters, the rest in `optional` (dropped first by the host) up to
- * `optionalChars`, then a count of what is left out. Supplies have lines of their own for each owner, packed before any Carried
- * line, and keep more of their note. When `days`
- * story days have just passed and the inventory holds a supply, the upkeep line is the first optional one.
+ * The inventory's tail: `{ lines, optional }`. Worn things, each companion's line, the wallet and who is overloaded always; your carried
+ * things while they fit in `chars` characters (supplies first, with more of their note), the rest in `optional` (dropped first by the host)
+ * up to `optionalChars`, after what is at each place; then a count of what is left out. When `days` story days have just passed and the
+ * inventory holds a supply, the upkeep line is the first optional one. `loads` is the `inventory.loads` answer (each person's load and
+ * limit; without it the lines carry no numbers and companions' things are told as "Carried (name)").
  */
-export function inventoryTail(state, { currency, chars, optionalChars, days = 0 }) {
+export function inventoryTail(state, { currency, chars, optionalChars, days = 0, loads = null }) {
     const inventory = state?.domains?.inventory;
     const items = listItems(inventory);
-    const lines = [];
+    const loadOf = owner => (Array.isArray(loads) ? loads.find(row => row.owner === owner) ?? null : null);
     const cue = days > 0 && items.some(item => isSupply(item)) ? upkeepCue(days) : null;
     const optional = cue ? [cue] : [];
-    for (const owner of owners(items.filter(item => item.equipped !== null))) {
-        const worn = items.filter(item => item.owner === owner && item.equipped !== null)
-            .map(item => `${itemText(item.name, item.qty)}${condText(item)} [${item.equipped}]`);
-        lines.push(`Equipped${owner === 'party' ? '' : ` (${ownerName(state, owner)})`}: ${worn.join(', ')}`);
-    }
+    // (a carrier worn as your bag is told with what is in it, not as worn)
+    const worn = item => item.equipped !== null && !(item.equipped === BAG_PLACE && carrierOf(inventory, inventory.stacks[item.stack]));
+    const equipped = owners(items.filter(worn)).map(owner => `Equipped${owner === 'party' ? '' : ` (${ownerName(state, owner)})`}: ${items.filter(item => item.owner === owner && worn(item))
+        .map(item => `${itemText(item.name, item.qty)}${condText(item)} [${item.equipped}]`).join(', ')}`);
     const wallets = inventory?.wallets ?? {};
     const purse = [formatWallet(wallets.party, currency)];
     for (const owner of Object.keys(wallets).filter(key => key !== 'party').sort()) {
         if (Object.values(wallets[owner]).some(Boolean)) purse.push(`${ownerName(state, owner)} ${formatWallet(wallets[owner], currency)}`);
     }
-    lines.push(`Wallet (${WALLET_NOTE}): ${purse.join('; ')}`);
-    const carried = items.filter(item => item.equipped === null);
-    // What was left somewhere is told while there is room, so the story can have it picked up again.
-    const away = leftLines(inventory);
-    if (!carried.length) {
-        lines.push('Carried: nothing');
-        return { lines, optional: [...optional, ...pack('Left behind', away, Math.max(0, optionalChars)).lines] };
-    }
-    let room = chars - lines.reduce((sum, line) => sum + line.length + 1, 0);
+    const wallet = `Wallet (${WALLET_NOTE}): ${purse.join('; ')}`;
+    const over = (Array.isArray(loads) ? loads : []).filter(row => row.encumbered);
+    const tail = over.length ? [`Overloaded: ${over.map(row => `${row.name} (${row.load} of ${row.limit})`).join(', ')}.`] : [];
+    // Each companion travelling with you: their keepsakes and what they carry, in one line each.
+    const people = keepsakePeople(state);
+    const companions = (Array.isArray(loads) ? loads : []).filter(row => row.owner !== 'party').flatMap(row => {
+        const theirs = items.filter(item => item.owner === row.owner && !worn(item));
+        const phrases = [...keepsakePhrases(people.find(person => person.id === row.owner)?.keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne })];
+        return phrases.length ? pack(`${row.name} (${row.load} of ${row.limit})`, phrases, 1000).lines : [];
+    });
+    const withYou = new Set((Array.isArray(loads) ? loads : []).map(row => row.owner));
+    let room = chars - [...equipped, ...companions, wallet, ...tail].reduce((sum, line) => sum + line.length + 1, 0);
     let spare = optionalChars - (cue ? cue.length + 1 : 0);
-    let left = 0;
-    const supplies = carried.filter(item => isSupply(item));
+    // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net".
+    const here = state?.domains?.scene?.place?.name ?? '';
+    const left = listItems(inventory, null, null, true).filter(item => item.place !== undefined);
+    for (const place of [...new Set(left.map(item => item.place))].sort()) {
+        const at = pack(`At ${place} (${samePlace(here, place) ? 'here' : 'not here'})`, placePhrases(inventory, left.filter(item => item.place === place)), Math.max(0, spare));
+        optional.push(...at.lines);
+        spare -= at.used;
+    }
+    // (a companion's things are told on their own line; someone who left keeps a "Carried (name)" line)
+    const carried = items.filter(item => !worn(item) && (item.owner === 'party' || !withYou.has(item.owner)));
+    const lines = [];
+    let more = 0;
+    const supplies = carried.filter(item => isSupply(item) && !item.in);
     const groups = [
         { name: 'Supplies', noteChars: 80, list: supplies },
         { name: 'Carried', noteChars: 40, list: carried.filter(item => !supplies.includes(item)) },
     ];
     for (const { name, noteChars, list } of groups) {
         for (const owner of owners(list)) {
-            const label = owner === 'party' ? name : `${name} (${ownerName(state, owner)})`;
-            const phrases = asOne(list.filter(item => item.owner === owner)).map(item => itemPhrase(item, noteChars));
+            const label = owner === 'party' ? `${name}${name === 'Carried' ? of(loadOf('party')) : ''}` : `${name} (${ownerName(state, owner)})`;
+            const phrases = carriedPhrases(inventory, list.filter(item => item.owner === owner), { asOne, noteChars });
             const main = pack(label, phrases, Math.max(0, room));
             lines.push(...main.lines);
             room -= main.used;
-            const more = pack(`Also ${label.toLowerCase()}`, phrases.slice(main.taken), Math.max(0, spare));
-            optional.push(...more.lines);
-            spare -= more.used;
-            left += phrases.length - main.taken - more.taken;
+            const rest = pack(`Also ${name.toLowerCase()}`, phrases.slice(main.taken).map(phrase => phrase.replace(SEG, '')), Math.max(0, spare));
+            optional.push(...rest.lines);
+            spare -= rest.used;
+            more += phrases.length - main.taken - rest.taken;
         }
     }
-    if (left) optional.push(`…and ${left} more item${left === 1 ? '' : 's'}.`);
-    if (away.length) optional.push(...pack('Left behind', away, Math.max(0, spare)).lines);
-    return { lines, optional };
+    if (!carried.length) lines.push(`Carried${of(loadOf('party'))}: nothing`);
+    if (more) optional.push(`…and ${more} more item${more === 1 ? '' : 's'}.`);
+    return { lines: [...lines, ...equipped, ...companions, wallet, ...tail], optional };
 }
