@@ -180,3 +180,18 @@ test('the Edit window closes with the suite however the suite closes (the dim, t
   assert.equal(doc.body.querySelector('.gedit'), null);
   suite.destroy();
 });
+
+test('lift opens the suite for a card\'s Edit window and closes it again when it was shut (H20)', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  const layer = doc.body.querySelector('.su-layer');
+  const lifted = suite.lift();
+  assert.equal(layer.getAttribute('data-state'), 'open');
+  assert.ok(layer.contains(lifted.host), 'the host is the suite\'s own root');
+  lifted.done();
+  assert.equal(layer.getAttribute('data-state'), 'closed');
+  suite.open();
+  suite.lift().done();
+  assert.equal(layer.getAttribute('data-state'), 'open', 'a suite that was open stays open');
+  suite.destroy();
+});

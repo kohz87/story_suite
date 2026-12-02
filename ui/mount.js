@@ -249,6 +249,14 @@ export function mountSuite(options = {}) {
       fill(editWindow);
       return true;
     },
+    // The suite's layer for a window a reply card's tab opens (an Edit): the suite opens under it, so the window floats over the dimmed page in the game screen's box,
+    // and `done()` closes the suite again when it was shut before. → { host, done } (null once destroyed).
+    lift() {
+      if (destroyed) return null;
+      const wasOpen = view.isOpen();
+      view.open();
+      return { host: view.root, done: () => { if (!wasOpen && view.isOpen()) view.close(); } };
+    },
     // Opens the suite with one person's dossier (`keys`: their store id and/or lower-case name); false when nobody matches.
     person(keys) {
       if (destroyed) return false;

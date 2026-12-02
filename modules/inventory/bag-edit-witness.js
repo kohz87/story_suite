@@ -2,7 +2,7 @@
 // they sit in or hold, which decide the nesting rule), their definitions, the category groups, and the people it may give to. Taken from the
 // state before the Save runs; a Re-read that changes any of it leaves the whole Save off. Pure.
 
-import { tableNamed, tableDefWitness } from './bag-table-witness.js';
+import { tableNamed, tableDefWitness, renameTargets } from './bag-table-witness.js';
 import { holderOf, contentsOf } from './container-holder.js';
 
 // The IDs a payload names as they are stored (a `new:` reference is made by the Save itself and is not in the state yet).
@@ -32,8 +32,8 @@ function closureOf(inv, ids) {
 }
 
 /**
- * `{ stacks, defs, groups, people }`: the stacks in the closure of what `payload` names (as stored), their definitions, the category groups as
- * they are, and `people` (`[{ id, keepsakes }]`, the people the Save may give to, with the keepsake names they hold).
+ * `{ stacks, defs, groups, targets?, people }`: the stacks in the closure of what `payload` names (as stored), their definitions, the category groups as
+ * they are, the items the table's renames name (renameTargets, only when there are any), and `people` (`[{ id, keepsakes }]`, the people the Save may give to or take back from, with the keepsakes they hold).
  */
 export function bagEditWitness(inv, payload, people = []) {
     const stackIds = closureOf(inv, namedIn(payload));
@@ -46,9 +46,13 @@ export function bagEditWitness(inv, payload, people = []) {
         const def = inv.defs[id];
         return [id, { ...tableDefWitness(def), kind: def.kind, group: def.group ?? null, stack: def.stack, slot: def.slot ?? null }];
     });
-    const givenTo = [...new Set((payload?.moves ?? []).filter(move => move?.to === 'give').map(move => String(move.person)))].sort();
+    const given = (payload?.moves ?? []).filter(move => move?.to === 'give').map(move => String(move.person));
+    // (H20: the people a keepsake is taken back from, and the items a rename lands on, are read by the Save too)
+    const backFrom = (Array.isArray(payload?.takeBack) ? payload.takeBack : []).map(row => String(row?.person));
+    const givenTo = [...new Set([...given, ...backFrom])].sort();
+    const targets = renameTargets(inv, payload?.table);
     return {
-        stacks, defs, groups: inv.groups ?? null,
+        stacks, defs, groups: inv.groups ?? null, ...(targets.length ? { targets } : {}),
         people: givenTo.map(id => {
             const person = people.find(row => row.id === id);
             return [id, person ? [...person.keepsakes].sort() : null];

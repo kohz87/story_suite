@@ -79,7 +79,7 @@ test('the view mounts: styles, the "Story Suite" menu entry, no body class, no o
   assert.equal(api.isOn(), true);
   assert.ok(doc.querySelector('.su-root'));
   assert.equal(doc.querySelector('#story-suite-ui-menu').textContent, 'Story Suite');
-  assert.equal(doc.head.querySelectorAll('link').length, 36, 'one stylesheet per area (map-window.css, the reply card and its folds are two; here.css, fold.css and world-view.css among them), prompts.css, game-screen.css (the Setup pages), game.css, game-pages.css and game-budget-bar.css (the game screen), the desktop sheet frame (sheet-desk.css), the shared edit window (edit-window.css), the dossier sheet (dossier-sheet.css, dossier-story.css, dossier-boxes.css, dossier-text.css) and the dossier library and map (dossier-map.css) and the Bag Edit window (bag-table-edit.css) included');
+  assert.equal(doc.head.querySelectorAll('link').length, 36, 'one stylesheet per area (map-window.css, the reply card and its folds are two; here.css, fold.css and world-view.css among them), prompts.css, game-screen.css (the Setup pages), game.css, game-pages.css and game-budget-bar.css (the game screen), the desktop sheet frame (sheet-desk.css), the shared edit window (edit-window.css), the dossier sheet (dossier-sheet.css, dossier-story.css, dossier-boxes.css, dossier-text.css) and the dossier library and map (dossier-map.css) and the Bag Edit window (bag-text-edit.css) included');
   assert.equal(doc.body.classList.contains('ss-ui-next'), false, 'no class: there is no old furniture to hide');
   assert.equal(doc.querySelector('#story-suite-old-view'), null);
   assert.equal(/preview|old view/i.test(doc.body.textContent), false);
@@ -186,6 +186,9 @@ test('the one manifest names the root entry and suite.css; suite.css lists the f
   assert.equal(/ui\/legacy|next-hide/.test(css), false);
   assert.match(fs.readFileSync(new URL('../../ui/css/fonts.css', import.meta.url), 'utf8'), /url\('\.\.\/\.\.\/assets\/fonts\/nunito\/nunito-latin-400\.woff2'\)/);
   assert.ok(fs.existsSync(new URL('../../assets/fonts/nunito/nunito-latin-400.woff2', import.meta.url)), 'the font path resolves from ui/css');
+  const fonts = fs.readFileSync(new URL('../../ui/css/fonts.css', import.meta.url), 'utf8');
+  for (const file of fonts.match(/assets\/fonts\/jetbrains-mono\/[\w-]+\.woff2/g) ?? []) assert.ok(fs.existsSync(new URL(`../../${file}`, import.meta.url)), `${file} is bundled`);
+  assert.equal((fonts.match(/font-family: 'JetBrains Mono'/g) ?? []).length, 4, 'the Bag text\'s mono font, 500 and 700, is bundled');
 });
 
 test('the drawer status names each started module once and skips hidden ones (NPC State registers a hidden twin)', async () => {

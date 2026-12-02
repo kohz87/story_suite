@@ -12,9 +12,10 @@ const empty = () => h('p', { class: 'cp-none' }, 'Nothing here yet.');
 /**
  * The panels of the card's tabs → { sig(tab) → what the panel was drawn from (a change draws it again), node(tab, focusPerson?) → its content }.
  * `port` the suite's port (none: every tab is empty); `prefs`, `backStack`, `doc` as the suite's tabs take them;
- * `onSuite(page)` opens the game screen on a page; `openWindow({ title, fill })` opens a window of the game screen's size over the dimmed page (the Skills Edit); `onOpenPerson(id, name)` opens a person's page. `focusPerson()` answers once with the person Here shows first.
+ * `onSuite(page)` opens the game screen on a page; `openWindow({ title, fill })` opens a window of the game screen's size over the dimmed page (the Skills Edit); `lift()` gives the suite's layer
+ * for every other Edit window a tab opens (the Bag, an item, a quest, the World), so they float over the page too and not inside the card; `onOpenPerson(id, name)` opens a person's page. `focusPerson()` answers once with the person Here shows first.
  */
-export function createCardPanels({ port = null, prefs = null, backStack = null, doc = globalThis.document, onSuite = () => {}, onOpenPerson = () => {}, openWindow = null } = {}) {
+export function createCardPanels({ port = null, prefs = null, backStack = null, doc = globalThis.document, onSuite = () => {}, onOpenPerson = () => {}, openWindow = null, lift = null } = {}) {
   const viewOf = tab => (VIEW[tab] ? port?.view(VIEW[tab]) ?? null : null);
 
   function node(tab, focusPerson = null) {
@@ -28,7 +29,7 @@ export function createCardPanels({ port = null, prefs = null, backStack = null, 
       else if (GAME_PAGES.has(to)) onSuite(to);   // (a tab stays in the chat row: the full tab host is not opened from a card)
       if (args && to !== 'people') port.command('suite.go', { tab: to, ...args });
     };
-    const build = createTabViews({ port, prefs, backStack, back: backStack, doc, go, focusPerson, sheetHost: root, openWindow, width: () => root.clientWidth ?? 0, refresh: () => {} });
+    const build = createTabViews({ port, prefs, backStack, back: backStack, doc, go, focusPerson, sheetHost: root, openWindow, ...(lift ? { lift } : {}), width: () => root.clientWidth ?? 0, refresh: () => {} });
     const body = build(VIEW[tab], vm);
     if (body) root.appendChild(body);
     return body ? root : empty();

@@ -36,9 +36,9 @@ export function giveAway(ctx, inv, stack, person) {
 /**
  * Takes `kept` (one of `person`'s keepsakes) back as your item of its name: the def of that name, else a new one carrying the keepsake's
  * description. `story`: a story line did it. `before(def)` runs before your things change (the carry limit asks what is on top of the
- * load now). Returns `{ def, stack }`.
+ * load now). `alone`: the item gets a stack of its own (a Bag Edit that moves or changes it in the same Save). Returns `{ def, stack }`.
  */
-export function takeBack(ctx, inv, person, kept, env, { story = false, before = null } = {}) {
+export function takeBack(ctx, inv, person, kept, env, { story = false, before = null, alone = false } = {}) {
     const { def, created } = defineByName(ctx, inv, kept.name, env, { note: '', owner: 'party' });
     if (created && !def.desc && cleanDesc(keepsakeProse(kept)) !== null) def.desc = cleanDesc(keepsakeProse(kept));
     before?.(def);
@@ -46,13 +46,13 @@ export function takeBack(ctx, inv, person, kept, env, { story = false, before = 
     ctx.whileListed?.('people', `/npcs/${person.id}/keepsakes`, kept);
     ctx.call('people.fields', { id: person.id, fields: { keepsake: `- ${kept.name}` } });
     const cond = keepsakeCond(kept);
-    if (cond === COND_MAX) return { def, stack: grantInto(ctx, inv, def, 1, 'party', '', false, story)[0] };
-    const found = def.stack ? looseMatch(inv, def.id, 'party', '', null, cond) : null;
+    if (cond === COND_MAX && !alone) return { def, stack: grantInto(ctx, inv, def, 1, 'party', '', false, story)[0] };
+    const found = def.stack && !alone ? looseMatch(inv, def.id, 'party', '', null, cond) : null;
     if (found) {
         found.qty += 1;
         return { def, stack: found.id };
     }
     const id = addStack(ctx, inv, def.id, 1, 'party', '', false, story);
-    condWrite(ctx, inv, inv.stacks[id], cond - COND_MAX);
+    if (cond !== COND_MAX) condWrite(ctx, inv, inv.stacks[id], cond - COND_MAX);
     return { def, stack: id };
 }

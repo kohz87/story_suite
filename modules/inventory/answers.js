@@ -70,8 +70,11 @@ export const createInventoryQueries = env => ({
     // The Bag's three groups (bag-groups.js): { carried, equipment, left }, equipment with the keepsakes of the people travelling with you (away ones too; others' stay in their dossier).
     'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true),
         travellersOnly(keepsakePeople(state), membersOf((name, args) => tools?.query?.(name, args), { withAway: true })), state?.domains?.inventory),
-    // The Bag Edit window's model (bag-edit-model.js); `args.people` is who travels with you, `[{ id, name }]`.
-    'inventory.bagEdit': (state, args) => bagTableModel(state?.domains?.inventory, { people: Array.isArray(args?.people) ? args.people : [] }),
+    // The Bag Edit window's model (bag-edit-model.js); `args.people` is who travels with you, `[{ id, name }]`; each comes back with the keepsakes NPC State holds for them (H20).
+    'inventory.bagEdit': (state, args) => {
+        const model = bagTableModel(state?.domains?.inventory, { people: Array.isArray(args?.people) ? args.people : [] });
+        return { ...model, people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, { owner: person.id }) })) };
+    },
     // { status: 'found' | 'ambiguous' | 'none', defs: [def copies], stacks: [items of the found def] }
     'inventory.find': (state, args = {}, tools) => {
         const inventory = state?.domains?.inventory;

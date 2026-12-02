@@ -3,6 +3,7 @@
 //   containers: { add: [{ ref, name }], rename: [{ stack, name }], remove: [stack] }
 //   moves: [{ stack, to, container?, slot?, person?, place? }]
 //   table: { add, edit, delete }   (H17, the free-form table: bag-table-payload.js)
+//   takeBack: [{ ref, person, name, alone?, remove? }]   (H20: a companion's keepsake back as your item, `new:<ref>`; `remove` lets it go)
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.
 
 import { parseTable } from './bag-table-payload.js';
@@ -34,6 +35,12 @@ function moveArg(ctx, row) {
     return out;
 }
 
+// A keepsake taken back: its ref, the person (ID or name), the keepsake's name, and whether it gets its own stack or is let go.
+function takeBackArg(ctx, row) {
+    const back = record(ctx, row, 'A keepsake taken back');
+    return { ref: text(ctx, back.ref, 'A ref'), person: text(ctx, back.person, 'Who has it'), name: text(ctx, back.name, 'The keepsake'), alone: back.alone === true, remove: back.remove === true };
+}
+
 /** The Save's changes in the shape above, every list present (empty when the Save does not change it). Refuses a shape it cannot read, and an item moved twice. */
 export function parseBagEdit(ctx, payload) {
     const edit = record(ctx, payload ?? {}, 'The Bag Edit');
@@ -55,5 +62,6 @@ export function parseBagEdit(ctx, payload) {
         },
         moves,
         table: parseTable(ctx, edit.table),
+        takeBack: list(ctx, edit.takeBack, 'takeBack').map(row => takeBackArg(ctx, row)),
     };
 }
