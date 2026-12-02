@@ -37,8 +37,8 @@ function declared(lines, ctx, known, fail) {
 /**
  * `text` → `{ groups, items, errors, carriers, limits, caps, purse }`. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
  * null when none is written; a second one is an error. A group: `{ line, root, owner, chain, carrier, path, key, number, items }`
- * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, root, owner,
- * carrier, path, key }`. `carriers`: Map key → `{ key, name, owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
+ * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, root, owner,
+ * carrier, path, key }` (rarity: the one its name ends with, or null). `carriers`: Map key → `{ key, name, owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
  * `{ value, line }` (a person's base); `caps`: Map place key → `{ place, value, line }`. An error: `{ line, message }`. `ctx` = `{ reader,
  * people, known }`: `known` is a Map key → `{ carry, kind }` of the carriers the Bag has (the start text's).
  */
@@ -107,7 +107,7 @@ export function parseBagText(text, ctx = {}) {
       if (!broken) fail(index, 'put a group header above this item, like [Carried].');
       return;
     }
-    const item = { line: index + 1, name: line.name, qty: line.qty, note: line.note, root: group.root, owner: group.owner, carrier: group.carrier, path: group.path, key: group.key };
+    const item = { line: index + 1, name: line.name, qty: line.qty, note: line.note, rarity: line.rarity ?? null, root: group.root, owner: group.owner, carrier: group.carrier, path: group.path, key: group.key };
     group.items.push(item);
     items.push(item);
   });

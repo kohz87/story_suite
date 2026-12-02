@@ -43,12 +43,12 @@ test('a Left at place opens closed, and the other categories open', () => {
   assert.equal(bagGroup(view.carried.groups[0], 2, makeCtx()).hasAttribute('open'), true);
 });
 
-test('a people group draws each keepsake with Take back', () => {
+test('a people group draws each keepsake as a row that opens its details', () => {
   installFakeDom();
   const view = bagView({ equipment: [{ id: 'npc_sai', name: 'Sai', keepsakes: [{ name: 'Bracer', description: 'left arm' }] }] });
-  const taken = [];
-  const fold = bagGroup(view.equipment.groups[0], 2, { ...makeCtx(), onTakeBack: (person, name) => taken.push([person, name]) });
+  const opened = [];
+  const fold = bagGroup(view.equipment.groups[0], 2, { ...makeCtx(), onOpen: row => opened.push(row.keep) });
   const keep = fold.querySelector('.bag-keep');
-  keep.querySelector('.bag-take').click();
-  assert.deepEqual(taken, [['npc_sai', 'Bracer']]);
+  keep.querySelector('.bag-open').click();
+  assert.deepEqual(opened, [{ person: 'npc_sai', name: 'Bracer' }]);
 });

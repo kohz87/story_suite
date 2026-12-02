@@ -12,13 +12,14 @@ import { strainPart, tryEffects } from '../skills/condition-try.js';
 
 const NONE = Object.freeze({ on: false, parts: Object.freeze([]), practise: () => {} });
 
-/** The bonus parts of a skill row: the rank's and the gear's, a zero one left out. */
-function partsOf(row, rarity, numbers) {
+/** The bonus parts of a skill row: the rank's and the gear's (named for the piece, "Horn-nocked yew bow (uncommon)"), a zero one left out. */
+function partsOf(row, rarity, numbers, item = null) {
     const parts = [];
     const rank = numbers.ranks[row.rank] ?? 0;
     if (rank !== 0) parts.push({ source: 'skill', ref: null, reason: `${row.name} (${RANK_NAMES[row.rank]})`, amount: rank });
     const gear = Object.hasOwn(numbers.gear, rarity) ? numbers.gear[rarity] : 0;
-    if (gear !== 0) parts.push({ source: 'gear', ref: null, reason: `${rarity} gear`, amount: gear });
+    const piece = typeof item?.name === 'string' && item.name ? `${item.name} (${rarity})` : `${rarity} gear`;
+    if (gear !== 0) parts.push({ source: 'gear', ref: null, reason: piece, amount: gear });
     return parts;
 }
 
@@ -37,7 +38,7 @@ export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers }) {
     const strained = row.cost && row.cost !== 'free';
     return {
         on: true,
-        parts: [...partsOf(row, gear?.made === true ? gear.rarity : null, numbers), ...(strained ? spentParts(ctx, person, row.cost, numbers) : [])],
+        parts: [...partsOf(row, gear?.made === true ? gear.rarity : null, numbers, gear?.item), ...(strained ? spentParts(ctx, person, row.cost, numbers) : [])],
         practise: ({ check, band, dc }) => {
             if (person) ctx.call('people.practice', { id: person.key, skill: row.name, check, band, dc });
             else ctx.call('skills.practice', { skill: row.id, check, band, dc });

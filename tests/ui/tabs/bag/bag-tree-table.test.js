@@ -1,6 +1,6 @@
 // The Bag tab as Bag v4 (H22): the same nesting as the Edit's preview, from the same text: one fold per owner with its tags, carriers and
-// categories as bars at their level inside it ("bag +10", "mount +120", a stabled mount folded), rows indented by level with Edit and Drop
-// (a keepsake with Take back), and a load chip per person.
+// categories as bars at their level inside it ("bag +10", "mount +120", a stabled mount folded), rows indented by level that open their
+// details when tapped, with their rarity and armour or shield tags (H26), and a load chip per person.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
@@ -35,6 +35,26 @@ test('the tab draws the owners, the bars at their level with their tags, the row
   const oat = el.querySelector('.bag-row[data-stack="oat"]');
   assert.equal(oat.style.getPropertyValue('--lv'), '2');
   assert.ok(oat.className.includes('bag-new'));
-  assert.equal(el.querySelector('.bag-keep .bag-take').textContent, 'Take back');
+  assert.equal(el.querySelector('.bag-keep .bag-open').textContent, 'Herb satchel');
+  assert.equal(el.querySelectorAll('.bag-take, .bag-drop, .bag-edit').length, 0, 'no buttons on a row but its name');
   assert.deepEqual(el.querySelectorAll('.bt-who').map(chip => [chip.textContent, chip.dataset.level]), [['Rav 32 / 4030 + pack 10', 'normal'], ['Ys 151 / 15030 + mare 120', 'over']]);
+});
+
+test('a row carries its rarity, what the game reads it as when worn or held, and where it is; the tab shows them as tags', () => {
+  installFakeDom();
+  const model = mockModel();
+  model.items.find(item => item.stack === 'bow').rarity = 'uncommon';
+  model.items.push({ ...model.items.find(item => item.stack === 'wool'), stack: 'coat', def: 'story/coat', defId: 'story/coat', name: 'Boiled leather armour', desc: 'scuffed' });
+  model.items.push({ ...model.items.find(item => item.stack === 'salt'), stack: 'mail', def: 'story/mail', defId: 'story/mail', name: 'Spare mail shirt' });
+  model.people[0].keepsakes.push({ name: 'Oak buckler', description: 'fine' });
+  const tree = bagTabTree(model, { reader: 'Rav' });
+  const rav = tree.find(top => top.title === 'Equipment › Rav').rows;
+  assert.deepEqual(rav.map(row => [row.name, row.rarity, row.role, row.where]), [
+    ['Coarse dockworker woolens', null, null, 'Equipment › Rav'], ['Horn-nocked yew bow', 'uncommon', null, 'Equipment › Rav'],
+    ['Skinning knife', null, null, 'Equipment › Rav'], ['Boiled leather armour', null, 'armour', 'Equipment › Rav']]);
+  assert.equal(tree[0].rows.find(row => row.name === 'Spare mail shirt').role, null, 'carried, not worn: the game does not read it');
+  const ys = tree.find(top => top.title === 'Equipment › Ys').rows.find(row => row.name === 'Oak buckler');
+  assert.deepEqual([ys.rarity, ys.role], ['uncommon', 'shield'], 'a keepsake: its rarity word, its name');
+  const el = bagTable({ tree }, makeCtx());
+  assert.deepEqual(el.querySelectorAll('.bag-gtag').map(tag => tag.textContent), ['uncommon', 'armour', 'uncommon', 'shield']);
 });

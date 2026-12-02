@@ -37,7 +37,7 @@ function render(el, input, api) {
         root.append(shown, pencil);
         let p = resolveProps(props, input);
         let field = null;
-        let itemCount = null, itemNote = null, slotSelect = null, bySelect = null;
+        let itemCount = null, itemNote = null, bySelect = null;
         let entries = [];
         let editing = false, busy = false, alive = true;
         // The redraw hold of the plan running now: released when the plan ends (success or refusal) or the form goes, never kept longer.
@@ -132,7 +132,6 @@ function render(el, input, api) {
                 };
                 fieldSlot.classList.add('ss-w-editable-item-fields');
                 const rows = [label(STRINGS.inventory.itemName, field), label(STRINGS.inventory.itemCount, itemCount), label(STRINGS.inventory.itemNote, itemNote)];
-                slotSelect = null;
                 bySelect = null;
                 if (p.gear?.kind === 'equipment') {
                     const G = STRINGS.inventory.gear;
@@ -151,18 +150,17 @@ function render(el, input, api) {
                     const pair = h(doc, 'span', 'ss-w-editable-item-pair');
                     rows[2].classList.add('ss-w-editable-item-wide');
                     rows.push(pair);
-                    slotSelect = choice(G.editSlot, Object.entries(G.slots), String(p.gear.slot ?? ''));
                     const owners = (Array.isArray(p.gear.owners) ? p.gear.owners : []).map(entry => [String(entry?.value ?? ''), String(entry?.label ?? '')]), by = String(p.gear.by ?? '');
                     // A wearer who left the party is still listed (chosen), so None is a choice the reader can make and Save leaves the piece with them otherwise.
                     bySelect = choice(G.editBy, by && !owners.some(entry => entry[0] === by) ? [...owners, [by, G.left]] : owners, by);
                     // A cast member's signature piece (`gear.bound`: their name): everything but the note is read-only, with one line saying why.
                     if (typeof p.gear.bound === 'string' && p.gear.bound) {
-                        for (const control of [field, itemCount, slotSelect, bySelect]) { control.disabled = true; control.setAttribute('title', fill(G.boundTitle, { name: p.gear.bound })); }
+                        for (const control of [field, itemCount, bySelect]) { control.disabled = true; control.setAttribute('title', fill(G.boundTitle, { name: p.gear.bound })); }
                         const hint = h(doc, 'p', 'ss-w-editable-item-hint', fill(G.boundHint, { name: p.gear.bound }));
                         rows.push(hint);
                     }
                 }
-                // A pack's item keeps its kind, slot and rarity (the choice of where it is worn stays): one line says so.
+                // A pack's item keeps its kind and rarity (the choice of who wears it stays): one line says so.
                 if (p.gear && typeof p.gear.def === 'string' && p.gear.def.startsWith('pack.') && !(typeof p.gear.bound === 'string' && p.gear.bound)) {
                     rows.push(h(doc, 'p', 'ss-w-editable-item-hint ss-w-editable-pack-hint', STRINGS.inventory.gear.form.packHint));
                 }
@@ -290,16 +288,16 @@ function render(el, input, api) {
             } finally { releasePlan = null; release?.(); }
         }
 
-        // The steps an item's Slot and Equipped by choices need: taken off, or handed to the wearer and put on. [] when nothing changed.
+        // The steps an item's Equipped by choice needs (H26: no slot): taken off, or handed to the wearer and put on. [] when nothing changed.
         function wearSteps() {
-            if (!slotSelect || !bySelect || slotSelect.disabled) return []; // (a bound piece: the choices are locked)
+            if (!bySelect || bySelect.disabled) return []; // (a bound piece: the choice is locked)
             const stack = p.payload?.stack;
             const placed = String(p.gear.place ?? ''), wearer = String(p.gear.by ?? '');
-            const by = bySelect.value, slot = slotSelect.value;
-            if (by === '' || slot === '') return placed ? [{ command: 'inventory.unequip', payload: { stack } }] : [];
-            if (placed === slot && wearer === by) return [];
-            // (one command, so a refusal of the slot leaves the item with its owner: all or nothing)
-            return [{ command: 'item.equip', payload: { stack, owner: by, slot, ...(by !== p.gear.owner ? { transfer: true } : {}) } }];
+            const by = bySelect.value;
+            if (by === '') return placed ? [{ command: 'inventory.unequip', payload: { stack } }] : [];
+            if (placed && wearer === by) return [];
+            // (one command, so a refusal leaves the item with its owner: all or nothing)
+            return [{ command: 'item.equip', payload: { stack, owner: by, ...(by !== p.gear.owner ? { transfer: true } : {}) } }];
         }
 
         // Commands one after the other: a refusal stops the rest and leaves the form open with its sentence.

@@ -67,7 +67,7 @@ function leave(ctx, inv, stack, written, container) {
 
 /**
  * Moves the item `stackId` (a stack ID) by `where`: `{ to: 'carried', container? }` (loose, or into a container's ID, '' for loose), `{ to:
- * 'carried', container? }` also picks an item up from its place; `owner`: loose with a companion, H22), `{ to: 'worn', slot? }` (by item.equip),
+ * 'carried', container? }` also picks an item up from its place; `owner`: loose with a companion, H22), `{ to: 'worn', slot? }` (by item.equip: anything can be worn),
  * `{ to: 'give', person }` or `{ to: 'left', place, container? }`. Returns the stack IDs the item is in afterwards.
  */
 export function moveItem(ctx, inv, stackId, where) {
@@ -78,7 +78,7 @@ export function moveItem(ctx, inv, stackId, where) {
     if (where.to === 'worn') {
         if (stack.place !== undefined) ctx.fail('REFUSED', 'Pick it up before you wear it.');
         adopt(inv, stack, 'party');
-        // (the game's Wear path: it picks the gear place, and an accessory takes the first free one)
+        // (the game's Wear path: no slot is needed and nothing is put away, H26)
         ctx.call('item.equip', { stack: stack.id, ...(where.slot ? { slot: where.slot } : {}) });
         return [stack.id];
     }

@@ -1,4 +1,4 @@
-// A companion's keepsakes as pieces: the rarity word of the description (a whole part, gear's synonyms too), the worn word, the slot of the name.
+// A companion's keepsakes as pieces: the rarity word of the description (a whole part, gear's synonyms too) and the worn word.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { piecesOfKeepsakes, rarityOfKeepsake } from '../../../modules/inventory/try-keepsake.js';
@@ -19,13 +19,13 @@ test('the last rarity part wins, and no rarity part reads as common', () => {
     assert.equal(rarityOfKeepsake({}), 'common');
 });
 
-test('a keepsake is a piece with its rarity, condition and slot', () => {
+test('a keepsake is a piece with its rarity and condition', () => {
     const [bow, satchel] = piecesOfKeepsakes([
         { name: 'Yew bow', description: 'fine, worn' },
         { name: 'Leather Satchel', description: '' },
     ]);
-    assert.deepEqual(bow, { stack: null, name: 'Yew bow', rarity: 'uncommon', cond: 40, slot: 'weapon' });
-    assert.deepEqual(satchel, { stack: null, name: 'Leather Satchel', rarity: 'common', cond: 100, slot: null });
+    assert.deepEqual(bow, { stack: null, name: 'Yew bow', rarity: 'uncommon', cond: 40 });
+    assert.deepEqual(satchel, { stack: null, name: 'Leather Satchel', rarity: 'common', cond: 100 });
 });
 
 test('a keepsake with no name is left out, and a missing list is empty', () => {

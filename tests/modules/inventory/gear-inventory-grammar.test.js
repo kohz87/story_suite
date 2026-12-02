@@ -26,12 +26,12 @@ test('repair in the story: mend is one condition word up, restore is back to Goo
     await next('~ item Cane Sword — the smith reground it | repair: mend');
     assert.equal(host.sdk.receipts().at(-2).receipt.summary, 'Cane Sword is mended (0 → 39/100).');
     assert.deepEqual([condNow(), gear().slots.weapon.broken], [39, false], 'torn');
-    assert.match(tail(host), /^Equipped: Cane Sword \(torn\) \[weapon\]$/m);
+    assert.match(tail(host), /^Equipped: Cane Sword \(torn\)$/m);
     await next('~ item Cane Sword | repair: patched');
-    assert.match(tail(host), /^Equipped: Cane Sword \(worn\) \[weapon\]$/m);
+    assert.match(tail(host), /^Equipped: Cane Sword \(worn\)$/m);
     await next('~ item Cane Sword | repair: mended');
     assert.equal(condNow(), 100);
-    assert.match(tail(host), /^Equipped: Cane Sword \[weapon\]$/m, 'Good: unmarked again');
+    assert.match(tail(host), /^Equipped: Cane Sword$/m, 'Good: unmarked again');
     await host.send('Hit.', reply('Blows.', ['~ hit weapon 3']));
     await next('~ item Cane Sword — reforged | repair: restore');
     assert.deepEqual([condNow(), gear().slots.weapon.broken], [100, false], 'restore goes straight back to Good');

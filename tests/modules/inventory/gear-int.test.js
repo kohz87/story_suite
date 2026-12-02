@@ -15,7 +15,7 @@ test('G4: legendary is earned once a quest ended done; failed or open quests do 
     assert.equal(legendEarned({ query: () => { throw new Error('y'); } }), false);
 });
 
-test('G7: Equipped by is all or nothing: if the slot is refused the item stays with its owner; if it fits it moves and is worn, in one command', async () => {
+test('G7: Equipped by is all or nothing: if the hand-over is refused the item stays with its owner; else it moves and is worn, in one command (any slot, H26)', async () => {
     const module = createCoreModule({ hooks: () => [], settings: () => ({}), extras: { gearOn: () => true, persona: () => 'Astra' } });
     const state = stocked(module);
     state.domains.inventory.defs['pack.fantasy/iron-sword'].slot = 'weapon';
@@ -23,10 +23,10 @@ test('G7: Equipped by is all or nothing: if the slot is refused the item stays w
     const run = payload => h.run('item.equip', payload, { cause: 'ui', extra: { feature: id => id === 'story-block.gear' || id === 'story-block.rpg' } });
     const stackOf = () => Object.values(h.state.domains.inventory.stacks).find(item => item.def === 'pack.fantasy/iron-sword');
     const before = [stackOf().owner, stackOf().equipped];
-    const refused = await run({ stack: stackOf().id, owner: 'npc_ren', slot: 'body', transfer: true });
+    const refused = await run({ stack: stackOf().id, owner: 'not an owner', slot: 'weapon', transfer: true });
     assert.equal(refused.ok, false);
     assert.deepEqual([stackOf().owner, stackOf().equipped], before, 'nothing moved');
-    const done = await run({ stack: stackOf().id, owner: 'npc_ren', slot: 'weapon', transfer: true });
+    const done = await run({ stack: stackOf().id, owner: 'npc_ren', slot: 'body', transfer: true });
     assert.equal(done.ok, true, JSON.stringify(done));
-    assert.deepEqual([stackOf().owner, stackOf().equipped], ['npc_ren', 'weapon']);
+    assert.deepEqual([stackOf().owner, stackOf().equipped], ['npc_ren', 'body']);
 });

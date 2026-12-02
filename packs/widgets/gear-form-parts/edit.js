@@ -3,7 +3,7 @@
 import { STRINGS } from '../../../core/strings.js';
 import { NOTE_MAX, SHOWN } from './shared-limits.js';
 import { short } from './shared-short.js';
-import { kindOptions, rarityOptions, slotOptions } from './shared-options.js';
+import { kindOptions, rarityOptions } from './shared-options.js';
 import { wearerOptions } from './shared-wearer.js';
 
 const F = STRINGS.inventory.gear.form;
@@ -13,11 +13,10 @@ const N = STRINGS.inventory;
 
 /**
  * The fields of the Edit of a piece the reader added, from the item widget's props `p` (`value` the name, `itemCount`, `itemNote`, `gear`: `{ kind, rarity, stack,
- * owner, by, place, row: { defSlot }, kit, owners }`).
+ * owner, by, place, kit, owners }`). H26: no slot; anything worn is simply worn.
  */
 export function editFields(p) {
     const gear = p?.gear ?? {};
-    const row = gear.row ?? {};
     const kit = gear.kit === true;
     const equipment = gear.kind === 'equipment';
     const fields = [
@@ -25,7 +24,6 @@ export function editFields(p) {
         { key: 'count', label: F.count, type: 'number', min: 1, value: Number(p?.itemCount ?? 1), group: F.groupItem, row: 'ck' },
         { key: 'kind', label: F.kind, type: 'choice', options: kindOptions(), value: gear.kind ?? 'goods', group: F.groupItem, row: 'ck' },
         { key: 'note', label: F.note, type: 'text', value: String(p?.itemNote ?? ''), maxLength: NOTE_MAX, group: F.groupItem },
-        { key: 'slot', label: F.slot, type: 'choice', options: slotOptions(), value: String(row.defSlot ?? ''), group: F.groupGear, row: 'sr', showWhen: SHOWN },
         { key: 'rarity', label: F.rarity, tone: true, type: 'choice', options: rarityOptions(), value: equipment || kit ? String(gear.rarity ?? 'common') : 'common', group: F.groupGear, row: 'sr', showWhen: SHOWN,
             ...(kit ? {} : { disabled: true, title: F.laterTitle }) },
         { key: 'by', label: F.equippedBy, type: 'choice', options: wearerOptions(gear.owners, String(gear.by ?? '')), value: String(gear.by ?? ''), group: F.groupGear, showWhen: SHOWN },
@@ -34,7 +32,7 @@ export function editFields(p) {
     return fields;
 }
 
-/** The `plan` of that Edit: `inventory.edit` for what changed (name, count, note, kind, slot, rarity), then who wears it (`item.equip` / `inventory.unequip`). */
+/** The `plan` of that Edit: `inventory.edit` for what changed (name, count, note, kind, rarity), then who wears it (`item.equip` / `inventory.unequip`). */
 export function editPlan(p) {
     const gear = p?.gear ?? {};
     return (changed, all) => {
@@ -47,29 +45,27 @@ export function editPlan(p) {
             if (all.count !== p.itemCount) payload.qty = all.count;
         }
         if (changed.note !== undefined) payload.note = short(all.note, NOTE_MAX);
-        const touched = ['kind', 'slot', 'rarity'].some(key => changed[key] !== undefined);
+        const touched = ['kind', 'rarity'].some(key => changed[key] !== undefined);
         if (touched) {
             if (changed.kind !== undefined) payload.kind = all.kind;
             if (all.kind === 'equipment') {
-                if (changed.slot !== undefined) payload.slot = all.slot;
                 // (Goods made Equipment while the kit is open saves the Rarity the form shows, touched or not; later it is Common, which the form shows too)
                 if (changed.rarity !== undefined || (changed.kind !== undefined && gear.kit === true)) payload.rarity = all.rarity;
             }
         }
         const steps = [];
-        if (Object.keys(payload).length > 2) steps.push({ command: 'inventory.edit', payload, keys: ['name', 'count', 'note', 'kind', 'slot', 'rarity'] });
+        if (Object.keys(payload).length > 2) steps.push({ command: 'inventory.edit', payload, keys: ['name', 'count', 'note', 'kind', 'rarity'] });
         // Who wears it: only for equipment; leaving Equipment takes it off inside the edit itself.
         if (all.kind === 'equipment') {
             const placed = String(gear.place ?? ''), wearer = String(gear.by ?? '');
             const by = String(all.by ?? '');
-            const slot = String(all.slot ?? '');
-            if (!by || !slot) {
-                if (by === '' && placed && changed.by !== undefined) steps.push({ command: 'inventory.unequip', payload: { stack }, keys: ['by'] });
-            } else if (!(placed === slot && wearer === by) && (changed.by !== undefined || changed.slot !== undefined || changed.kind !== undefined)) {
-                steps.push({ command: 'item.equip', payload: { stack, owner: by, slot, ...(by !== gear.owner ? { transfer: true } : {}) }, keys: ['by'] });
+            if (!by) {
+                if (placed && changed.by !== undefined) steps.push({ command: 'inventory.unequip', payload: { stack }, keys: ['by'] });
+            } else if (!(placed && wearer === by) && (changed.by !== undefined || changed.kind !== undefined)) {
+                steps.push({ command: 'item.equip', payload: { stack, owner: by, ...(by !== gear.owner ? { transfer: true } : {}) }, keys: ['by'] });
             }
         }
-        if (!steps.length && all.kind === 'equipment' && (changed.by !== undefined || changed.slot !== undefined || !Object.keys(changed).length)) return { error: gear.place ? E.nothingChanged : E.nothingWorn };
+        if (!steps.length && all.kind === 'equipment' && (changed.by !== undefined || !Object.keys(changed).length)) return { error: gear.place ? E.nothingChanged : E.nothingWorn };
         return { steps };
     };
 }

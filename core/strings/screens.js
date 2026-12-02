@@ -55,24 +55,24 @@ export const SCREEN_STRINGS = {
         // Gear: the Carry card, the sections' order, the rows' chips and the item Edit's two choices.
         gear: {
             carry: 'Carry', carries: 'carries', someoneLeft: 'Someone who left', someoneHolding: 'A party member', withParty: '(with the party)', heavy: 'Heavy load', over: 'Encumbered: AGI and DEX \u2212{n}', carryLabel: 'Carried',
-            equippedBy: 'Equipped \u00b7 {name}', equippedByTitle: 'Worn by {name}', slotTitle: 'The slot it is worn in',
+            equippedBy: 'Equipped \u00b7 {name}', equippedByTitle: 'Worn by {name}',
             words: { good: 'Good', worn: 'Worn', torn: 'Torn', broken: 'Broken' }, brokenNoBonus: '\u2014 gives nothing',
             condTitle: 'Condition: Good, Worn, Torn or Broken. A broken piece gives nothing.',
-            editSlot: 'Slot', editBy: 'Equipped by', none: 'None', left: 'Left the party',
+            editBy: 'Equipped by', none: 'None', left: 'Left the party',
             // The bag list and the folded Worn row: pieces nobody wears are listed; worn ones are under "Worn (N)", by wearer.
             bagTitle: 'Equipment \u00b7 in the bag', equip: 'Equip', equipWho: 'Who wears it?', equipWhoTitle: 'Put {name} on {who}',
             wornTitle: 'Worn', wornFold: 'Worn ({n})', wornFoldTitle: 'Show or hide the pieces being worn', signature: 'Signature', signatureTitle: '{name}\'s signature piece: it stays on them',
             unequipTitle: 'Take {name} off: back to the bag',
             // The hand-set gear form (view/gear-form.js): "+ Add item" and the Edit of a piece the reader added.
             form: {
-                groupItem: 'Item', groupGear: 'Gear', name: 'Name', count: 'Count', note: 'Note', kind: 'Kind', slot: 'Slot', rarity: 'Rarity',
+                groupItem: 'Item', groupGear: 'Gear', name: 'Name', count: 'Count', note: 'Note', kind: 'Kind', rarity: 'Rarity',
                 equipOn: 'Equip on', you: '(you)', equippedBy: 'Equipped by', choose: 'Choose\u2026',
                 kitHint: 'Starting kit: rarity can be set until your first message.',
                 copyHint: 'A piece named like one from the story or a pack is added as your own Common piece.',
                 noGreeting: 'This chat has no greeting yet, so there is nothing to add items to. Start the chat first.',
                 kitGreeting: 'Starting kit belongs to this greeting.',
                 laterHint: 'Rarity comes from the story after the first message.',
-                packHint: 'Kind, slot and rarity come from the pack.',
+                packHint: 'Kind and rarity come from the pack.',
                 laterTitle: 'Fixed after your first message',
                 kinds: { equipment: 'Equipment', consumable: 'Consumables', supply: 'Supplies', goods: 'Goods', quest: 'Quest items', material: 'Materials' },
             },

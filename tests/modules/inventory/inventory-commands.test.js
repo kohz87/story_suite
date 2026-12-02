@@ -209,24 +209,23 @@ test('drop rejections', () => {
     rejects(h, 'inventory.drop', {}, 'NOT_FOUND');
 });
 
-test('equip: into its slot, putting away what was there', () => {
+test('equip (H26, no slots): any number of things are worn at once; nothing is put away', () => {
     const h = setup();
     const first = h.run('inventory.equip', { stack: 'it_sword001' });
     assert.equal(first.ok, true, first.message);
     assert.equal(inv(h).stacks.it_sword001.equipped, 'hand');
-    const swap = h.run('inventory.equip', { stack: 'it_dagg0001' });
-    assert.equal(swap.result.summary, 'The party equips Dagger (hand), putting away Iron Sword.');
-    assert.equal(inv(h).stacks.it_sword001.equipped, null);
-    assert.equal(swap.result.data.replaced, 'it_sword001');
-    const other = h.run('inventory.equip', { stack: 'it_sword001', slot: 'off-hand' });
-    assert.equal(other.ok, true, other.message);
-    assert.equal(inv(h).stacks.it_dagg0001.equipped, 'hand');
+    const second = h.run('inventory.equip', { stack: 'it_dagg0001' });
+    assert.equal(second.result.summary, 'The party equips Dagger (hand).');
+    assert.equal(inv(h).stacks.it_sword001.equipped, 'hand', 'the sword stays on');
+    assert.equal(second.result.data.replaced, null);
 });
 
-test('equip: only equipment, and only with a slot', () => {
+test('equip (H26): anything can be worn, with or without a slot; worn twice or missing is refused', () => {
     const h = setup();
-    rejects(h, 'inventory.equip', { stack: 'it_rope0001' }, 'REFUSED', /Rope is not equipment/);
-    rejects(h, 'inventory.equip', { stack: 'it_rope0001', slot: 'hand' }, 'REFUSED', /not equipment/);
+    const rope = h.run('inventory.equip', { stack: 'it_rope0001' });
+    assert.equal(rope.ok, true, rope.message);
+    assert.equal(rope.result.summary, 'The party equips Rope.');
+    assert.equal(inv(h).stacks.it_rope0001.equipped, 'worn');
     h.run('inventory.equip', { stack: 'it_sword001' });
     rejects(h, 'inventory.equip', { stack: 'it_sword001' }, 'REFUSED', /already equipped/);
     rejects(h, 'inventory.equip', { stack: 'it_nope0001' }, 'NOT_FOUND');
@@ -236,8 +235,9 @@ test('equip: only equipment, and only with a slot', () => {
         state.domains.inventory.defs['pack.fantasy/dagger'].slot = null;
         return state;
     })();
-    rejects(slotless, 'inventory.equip', { stack: 'it_dagg0001' }, 'REFUSED', /no slot/);
-    rejects(slotless, 'inventory.equip', { stack: 'it_dagg0001', slot: '  ' }, 'REFUSED', /no slot/);
+    const dagger = slotless.run('inventory.equip', { stack: 'it_dagg0001', slot: '  ' });
+    assert.equal(dagger.ok, true, dagger.message);
+    assert.equal(slotless.state.domains.inventory.stacks.it_dagg0001.equipped, 'worn');
 });
 
 test('unequip', () => {

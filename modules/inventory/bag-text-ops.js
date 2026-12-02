@@ -1,5 +1,5 @@
 // The changes each matched, removed and added line of the Bag text makes (H20; H22 Bag v4), in the shape of `inventory.bagEdit`: an item's
-// name, count and note (its description), its group, and where it is (a move: loose, in or on a carrier, worn, given, or at a place); a new
+// name, count, rarity and note (its description), its group, and where it is (a move: loose, in or on a carrier, worn, given, or at a place); a new
 // item; a deleted item; a keepsake taken back (and moved, changed or let go). New things are named `new:<ref>` so the moves and changes of
 // the same Save can reach them. The carriers' own changes are bag-text-carriers.js's. Pure.
 
@@ -47,6 +47,8 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     if (edited.name !== start.name) change.name = edited.name;
     if (edited.qty !== start.qty) change.qty = edited.qty;
     if (edited.note !== start.note) change.desc = edited.note;
+    // (H26: a rarity written at the end of the name sets it; a name with none keeps the one it has)
+    if (edited.rarity && edited.rarity !== (start.rarity ?? 'common')) change.rarity = edited.rarity;
     const want = wantedPath(edited);
     if (want !== null && !samePath(want, was)) change.path = want;
     return change;
@@ -59,7 +61,8 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     if (start.ref?.keep) {
       const { person, name } = start.ref.keep;
       if (keeps(edited, person)) {
-        if (edited.name !== start.name || edited.qty !== start.qty || edited.note !== start.note) fail(edited.line, `${start.root.person.name} keeps this as it is; move it out of their Equipment to change it.`);
+        const rerated = edited.rarity && edited.rarity !== (start.rarity ?? 'common');
+        if (edited.name !== start.name || edited.qty !== start.qty || edited.note !== start.note || rerated) fail(edited.line, `${start.root.person.name} keeps this as it is; move it out of their Equipment to change it.`);
         continue;
       }
       const change = changes({ ...start, qty: 1 }, edited, []);
@@ -90,7 +93,7 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     const id = lineIds.get(edited);
     const dest = nowDest(edited);
     oneKeepsake(edited);
-    table.add.push({ ref: id.slice(4), name: edited.name, qty: edited.qty, desc: edited.note, path: wantedPath(edited) ?? [] });
+    table.add.push({ ref: id.slice(4), name: edited.name, qty: edited.qty, desc: edited.note, path: wantedPath(edited) ?? [], ...(edited.rarity && edited.rarity !== 'common' ? { rarity: edited.rarity } : {}) });
     if (destKey(dest) !== LOOSE) moves.push({ stack: id, ...dest });
   }
   return { table, moves, takeBack, errors };

@@ -54,6 +54,7 @@ test("the gear adds its rarity's bonus only for a piece the Bag says is made for
         },
     }, { enabled: true, skill: 'Archery', tried: 'loose with the longbow', roller: { reader: true }, numbers: numbersOf(null) }).parts.map(part => [part.reason, part.amount]);
     assert.deepEqual(partsWith({ made: true, rarity: 'rare' }), [['Archery (Adept)', 2], ['rare gear', 2]]);
+    assert.deepEqual(partsWith({ made: true, rarity: 'uncommon', item: { stack: 's1', name: 'Horn-nocked yew bow' } }), [['Archery (Adept)', 2], ['Horn-nocked yew bow (uncommon)', 1]], 'named for the piece, as the mock\'s chip');
     assert.deepEqual(partsWith({ made: false, rarity: null }), [['Archery (Adept)', 2]]);
     assert.deepEqual(asked[0], { owner: 'party', words: ['Archery', 'loose with the longbow'] });
 });

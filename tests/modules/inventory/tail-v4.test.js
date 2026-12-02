@@ -48,7 +48,7 @@ test('the tail in the approved shape: Carried with the pack\'s part, Equipped, Y
   const { lines, optional } = inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, loads: loadsOf(state) });
   assert.deepEqual(lines.slice(0, 3), [
     'Carried (Rav, 32 of 40): Crock of salt and spices, Fresh boar meat; in Leather pack: Brass shears and sewing roll, Children\'s wool cowls ×2, Oatcake rations ×4',
-    'Equipped: Coarse dockworker woolens [body], Horn-nocked yew bow [back], Skinning knife [belt]',
+    'Equipped: Coarse dockworker woolens, Horn-nocked yew bow, Skinning knife',
     'Ys (36 of 150): Herb satchel [her own]; on Brown mare: Saddlebags, Steel hunting arrows ×20',
   ]);
   assert.match(lines[3], /^Wallet \(before this reply\): /);

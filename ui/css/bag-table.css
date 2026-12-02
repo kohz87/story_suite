@@ -1,8 +1,9 @@
 /* Styles for the Bag tab as a table: a header (Item, Qty, Description), folding top categories (▶ closed, ▼ open) nested up to three levels with
-   indented headers, rows on thin lines, and Edit and Drop on each row. The design's paper and fixed tints. */
+   indented headers, rows on thin lines that open the item's details when tapped (H26: no buttons on a row), the rarity and armour or shield
+   tags, and the details window. The design's paper and fixed tints (the no-slots mock's). */
 .bag-table{display:flex;flex-direction:column;gap:10px;min-width:0;container-type:inline-size;font:400 14px/1.45 var(--su-font);color:#d6d8e1}
 .su-root:not(.su-embed) .bag-table{background:#171717;border-radius:12px;padding:8px}
-.bag-head{display:grid;grid-template-columns:minmax(0,1.2fr) 40px minmax(0,1fr) 96px;gap:8px;padding:0 8px;font:900 12px var(--su-font);color:#a4a7b6}
+.bag-head{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,.9fr);gap:10px;padding:0 12px;font:900 12px var(--su-font);color:#a4a7b6}
 .bag-head span:nth-child(2){text-align:right}
 .bag-table details{border:1px solid #1e212c;border-radius:10px;overflow:hidden;background:#171717;min-width:0}
 .bag-table details.bag-l2,.bag-table details.bag-l3{border:0;border-radius:0;background:none;overflow:visible}
@@ -18,25 +19,27 @@
 .bag-table details.bag-l2>summary small,.bag-table details.bag-l3>summary small{display:none}
 .bag-table details>.su-fold-body{padding:4px 10px 6px}
 .bag-table details.bag-l2>.su-fold-body,.bag-table details.bag-l3>.su-fold-body{padding:0 0 0 22px}
-.bag-row{display:grid;grid-template-columns:minmax(0,1.2fr) 40px minmax(0,1fr) 96px;grid-template-areas:'name qty desc acts';gap:2px 8px;align-items:center;padding:3px 8px;border-bottom:1px solid #181b25;font-size:13.5px}
+.bag-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,.9fr);grid-template-areas:'name qty desc';gap:2px 10px;align-items:start;padding:7px 12px;border-bottom:1px solid #181b25;font-size:13.5px}
 .bag-row.bag-new{box-shadow:inset 3px 0 0 #22b07a}
 .bag-row:last-child{border-bottom:none}
-.bag-name{grid-area:name;min-width:0;overflow-wrap:anywhere;font-weight:600}
-.bag-qty{grid-area:qty;text-align:right;font-weight:800;color:#bebfd0;font-variant-numeric:tabular-nums}
-.bag-desc{grid-area:desc;min-width:0;font-size:12.5px;color:#adafbe;overflow-wrap:anywhere}
-.bag-acts{grid-area:acts;display:flex;gap:4px;justify-content:flex-end}
-/* a narrow card gives the name the whole first line (Item, Qty); the description and the actions share the line under it */
+.bag-name{grid-area:name;min-width:0;overflow-wrap:anywhere;color:#ecebf3}
+.bag-qty{grid-area:qty;text-align:right;font-weight:800;color:#f6d38a;font-variant-numeric:tabular-nums}
+.bag-desc{grid-area:desc;min-width:0;color:#9a9db3;overflow-wrap:anywhere}
+/* the name is the row's button: its tap area is the whole row (::before, on top), reaching to 44px high (::after) only where no other row or
+   header is, so a tap low on a row never opens its neighbour (a one-line row is the mock's 33px) */
+.bag-table .bag-open{all:unset;cursor:pointer;color:inherit;font:inherit}
+.bag-table .bag-open::before{content:'';position:absolute;inset:0;z-index:1}
+.bag-table .bag-open::after{content:'';position:absolute;left:0;right:0;top:50%;height:max(44px,100%);transform:translateY(-50%);z-index:0}
+.bag-table details>summary{position:relative;z-index:1}
+.bag-table .bag-open:focus-visible{outline:none}
+.bag-table .bag-row:has(.bag-open:focus-visible){outline:2px solid #8b6cff;outline-offset:-2px;border-radius:6px}
+.bag-table .bag-row:hover{background:rgba(139,108,255,.06)}
+/* a narrow card keeps the three columns, as the mock's phone does; the folds step in less */
 @container (max-width: 559px){
-.bag-row{grid-template-columns:minmax(0,1fr) 96px;grid-template-areas:'name qty' 'desc acts'}
-.bag-head{grid-template-columns:minmax(0,1fr) 96px}
-.bag-head span:nth-child(3),.bag-head span:nth-child(4){display:none}
-.bag-desc:empty{display:none}
 .bag-table details.bag-l2>.su-fold-body,.bag-table details.bag-l3>.su-fold-body{padding-left:10px}
 .bag-table details.bag-l2>summary{padding-left:14px}
 .bag-table details.bag-l3>summary{padding-left:22px}
 }
-.bag-table .bag-acts button{min-width:44px;min-height:44px;padding:0 8px;font:800 12px var(--su-font);color:#c7c9cf;border:1px solid #222330;border-radius:7px;background:#171717;cursor:pointer}
-.bag-table .bag-acts .bag-drop{color:#e58b87;border-color:#4b2724;background:#251312}
 .bag-tools{display:flex;justify-content:flex-end;padding:0 4px}
 .bag-tools .bag-edit-btn{min-width:44px;min-height:44px;padding:1px 10px;font:800 12px var(--su-font);color:#c7c9cf;border:1px solid #222330;border-radius:7px;background:#171717;cursor:pointer}
 /* H22 (Bag v4): the tree of the Edit's preview. An owner's fold has its tags; carriers and categories are tinted full-width bars inside it, 18px
@@ -48,7 +51,7 @@
 .bag-table details.bag-worn>summary,.bag-table details.bag-keep>summary{background:#221a10;color:#f0b35a}
 .bag-table details.bag-asset>summary{background:#0f2019;color:#4fd39a}
 .bag-table details.bag-tree>.su-fold-body{padding:0}
-.bag-table details.bag-tree .bag-row{padding:3px 12px;border-bottom:none;border-top:1px solid #202129}
+.bag-table details.bag-tree .bag-row{padding:7px 12px;border-bottom:none;border-top:1px solid #202129}
 .bag-table details.bag-sub{border:0;border-radius:0;background:none;overflow:visible}
 .bag-table details.bag-sub>summary{--lv:1;justify-content:flex-start;min-height:44px;padding:0 12px 0 calc(12px + (var(--lv) - 1) * 18px);background:rgba(43,35,80,calc(.22 + var(--lv) * .06));color:#d9ccff;font:800 13px var(--su-font);border-top:1px solid #202129;border-bottom:none}
 .bag-table details.bag-sub>summary::before{width:10px}
@@ -62,3 +65,21 @@
 .bag-tag.base{background:#1f2a1f;color:#9fe3b8}
 .bag-tag.away{background:#262836;color:#b9bccf}
 .bag-tag.here{background:#123326;color:#7fe0b0}
+/* H26: the rarity tag (green) and the armour or shield tag (blue) after a name, in the Bag, the Edit's preview and the details */
+.bag-gtag{display:inline-block;margin-left:6px;border-radius:6px;padding:0 6px;font:800 12px/1.45 var(--su-font);white-space:nowrap;vertical-align:1px}
+.bag-gtag.gt-rarity{background:#1f2a1f;color:#9fe3b8}
+.bag-gtag.gt-role{background:#12304a;color:#9cc8ff}
+/* H26: an item's details, read-only, in the edit window */
+.bag-info{display:grid;gap:10px;font:400 14px/1.45 var(--su-font);color:#ecebf3}
+.bag-info-name{margin:0;font-weight:800;font-size:15px}
+.bag-info-qty{margin-left:6px;color:#f6d38a}
+.bag-info-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
+.bag-info-kv dt{font:800 12.5px/1.6 var(--su-font);color:#a3a6bb}
+.bag-info-kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+/* The details window is the mock's compact floating card (sized to what it shows), not the game screen's full box: centred, 480px at most; a flex column, so on a short screen the body shrinks and scrolls and Edit the Bag stays in view */
+.su-root .ew-ov[data-edit-window="item-details"] .ew-frame{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);display:flex;flex-direction:column;background:#171717;border:1px solid #2a2b33;border-radius:16px}
+.su-root .ew-ov[data-edit-window="item-details"] .ew-top{flex:none;padding:10px 14px;border-bottom-color:#24252e}
+.su-root .ew-ov[data-edit-window="item-details"] .ew-body{flex:0 1 auto;padding:12px 14px;gap:10px;max-width:none}
+.su-root .ew-ov[data-edit-window="item-details"] .ew-foot{flex:none;padding:10px 14px;border-top-color:#24252e;background:none}
+/* (an owner's fold is the mock's group box) */
+.bag-table details.bag-tree{background:#1a1b21;border-color:#24252e}

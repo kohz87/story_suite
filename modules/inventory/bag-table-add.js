@@ -5,7 +5,7 @@ import { cleanDesc } from './desc.js';
 import { defineByName, addStack } from './stacks.js';
 import { resolveDef } from '../scene/names.js';
 
-/** Makes the row `{ name, qty, desc, path }` as a new carried item; returns its stack ID. */
+/** Makes the row `{ name, qty, desc, path, rarity? }` as a new carried item; returns its stack ID. */
 export function addTableRow(ctx, inv, env, row) {
     const found = resolveDef(inv, row.name);
     if (found.status !== 'none') ctx.fail('REFUSED', `You already have an item called ${row.name}.`);
@@ -14,5 +14,6 @@ export function addTableRow(ctx, inv, env, row) {
     const desc = cleanDesc(row.desc);
     if (desc !== null) def.desc = desc;
     if (row.path?.length) def.path = [...row.path];
+    if (row.rarity) def.rarity = row.rarity;
     return addStack(ctx, inv, def.id, row.qty ?? 1, 'party', '', false, false);
 }

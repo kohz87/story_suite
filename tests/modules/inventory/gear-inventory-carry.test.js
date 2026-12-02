@@ -48,16 +48,16 @@ test('condition words: Good is unmarked, Worn, Torn and Broken show after the na
     await equip(host, 'Cane Sword');
     await equip(host, 'Oak Buckler');
     await host.send('Go.', reply('On.', ['+ coin 1']));
-    assert.match(tail(host), /^Equipped: Cane Sword \[weapon\], Oak Buckler \[off-hand\]$/m, 'Good: unmarked');
+    assert.match(tail(host), /^Equipped: Cane Sword, Oak Buckler$/m, 'Good: unmarked');
     await host.send('Hit.', reply('Blow.', ['~ hit weapon 1']));
     await host.send('Go.', reply('On.', ['+ coin 1']));
-    assert.match(tail(host), /^Equipped: Cane Sword \(worn\) \[weapon\], Oak Buckler \[off-hand\]$/m);
+    assert.match(tail(host), /^Equipped: Cane Sword \(worn\), Oak Buckler$/m);
     await host.send('Hit.', reply('Blow.', ['~ hit weapon 1', '~ hit off-hand 2']));
     await host.send('Go.', reply('On.', ['+ coin 1']));
-    assert.match(tail(host), /^Equipped: Cane Sword \(torn\) \[weapon\], Oak Buckler \(torn\) \[off-hand\]$/m);
+    assert.match(tail(host), /^Equipped: Cane Sword \(torn\), Oak Buckler \(torn\)$/m);
     await host.send('Hit.', reply('Blow.', ['~ hit weapon 1']));
     await host.send('Go.', reply('On.', ['+ coin 1']));
-    assert.match(tail(host), /Cane Sword \(broken\) \[weapon\]/);
+    assert.match(tail(host), /Cane Sword \(broken\)/);
     // A carried piece shows it too (the pieces in the pack are worn out of the way first).
     await host.sdk.command('inventory.unequip', { stack: wear(host, 'Cane Sword').stack });
     await host.send('Go.', reply('On.', ['+ coin 1']));
@@ -148,35 +148,26 @@ test('gear works with the RPG off', async t => {
     assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }).slots.weapon.name, 'Iron Sword');
 });
 
-test('the narrator\'s equipped: word puts a new item on, rarity: and slot: words take effect, one item per slot per owner', async t => {
+test('the narrator\'s equipped: word puts a new item on (H26: any item, any number, nothing put away); rarity: and slot: words take effect', async t => {
     const host = await fresh(t);
     await host.send('Loot.', reply('Gear.', ['+ item Iron Sword | rarity: rare | equipped: weapon', '+ item Hunting Knife | slot: weapon | equipped: weapon', '+ item Wool Cap | equipped: head', '+ item Jade Ring | equipped: accessory', '+ item Onyx Ring | equipped: accessory', '+ item Amber Ring | equipped: accessory', '+ item Rope | equipped: yes', '+ item Oak Shield | equipped: sword']));
     const rows = host.sdk.query('inventory.items');
     const on = name => rows.find(item => item.name === name);
-    assert.deepEqual([on('Iron Sword').equipped, on('Iron Sword').rarity], [null, 'rare'], 'put away by the knife: one item per slot');
+    assert.deepEqual([on('Iron Sword').equipped, on('Iron Sword').rarity], ['weapon', 'rare'], 'the knife puts nothing away');
     assert.deepEqual([on('Hunting Knife').equipped, on('Hunting Knife').equippedBy, on('Hunting Knife').slot], ['weapon', 'party', 'weapon']);
     assert.equal(on('Wool Cap').equipped, 'head');
-    assert.deepEqual([on('Jade Ring').equipped, on('Onyx Ring').equipped, on('Amber Ring').equipped], [null, 'accessory-2', 'accessory-1'], 'two accessory places; the third took the first');
-    assert.equal(on('Rope').equipped, null, 'goods are not worn');
-    assert.equal(on('Oak Shield').equipped, null, 'a word that is no slot, or does not fit, is passed over');
-    assert.equal(Object.hasOwn(on('Rope'), 'equippedBy'), false, 'only what is worn');
-    const gear = host.sdk.query('inventory.gear', { owner: 'party' });
-    assert.deepEqual(gear.slots.weapon, { name: 'Hunting Knife', rarity: 'common', soak: 0, cond: 100, broken: false });
-    assert.deepEqual(gear.slots.head, { name: 'Wool Cap', rarity: 'common', soak: 0, cond: 100, broken: false });   // rarity gives no soak: only an item's own soak does
-    assert.equal(gear.slots['accessory-1'].name, 'Amber Ring');
-    assert.equal(gear.slots['accessory-2'].name, 'Onyx Ring');
-    assert.equal(gear.slots.cloak, null);
-    // The reader's command: item.equip { stack, owner, slot }.
+    assert.deepEqual([on('Jade Ring').equipped, on('Onyx Ring').equipped, on('Amber Ring').equipped], ['accessory-1', 'accessory-2', 'accessory-1'], 'a third ring is worn too');
+    assert.equal(on('Rope').equipped, 'worn', 'goods are worn too, with no slot');
+    assert.equal(on('Oak Shield').equipped, 'worn', 'a word that is no slot word: simply worn; nothing is refused');
+    assert.equal(on('Rope').equippedBy, 'party');
+    assert.equal(host.sdk.query('inventory.armour', {}).shield, true, 'the shield is read by its name');
+    // The reader's command: item.equip { stack, owner, slot }: no slot needed, nothing put away.
     const sword = on('Iron Sword').stack;
-    assert.equal((await host.sdk.command('item.equip', { stack: sword, owner: 'party', slot: 'weapon' })).ok, true);
-    assert.equal(host.sdk.query('inventory.items').find(item => item.name === 'Hunting Knife').equipped, null, 'the knife is put away');
-    assert.equal(host.sdk.query('inventory.gear', { owner: 'party' }).slots.weapon.name, 'Iron Sword');
+    assert.equal((await host.sdk.command('inventory.unequip', { stack: sword })).ok, true);
+    assert.equal((await host.sdk.command('item.equip', { stack: sword, owner: 'party', slot: 'head' })).ok, true, 'any slot word is taken');
+    assert.equal(host.sdk.query('inventory.items').find(item => item.name === 'Wool Cap').equipped, 'head', 'the cap stays on');
     const refuse = async payload => (await host.sdk.command('item.equip', payload)).ok;
-    assert.equal(await refuse({ stack: sword, slot: 'head' }), false, 'a sword does not fit the head');
     assert.equal(await refuse({ stack: sword, owner: 'ac_other001', slot: 'weapon' }), false, 'not that owner\'s');
-    assert.equal(await refuse({ stack: sword, slot: 'nowhere' }), false);
-    assert.equal((await host.sdk.command('item.equip', { stack: on('Jade Ring').stack, slot: 'accessory-2' })).ok, true);
-    assert.equal(host.sdk.query('inventory.items').find(item => item.name === 'Onyx Ring').equipped, null);
     // Replay: a rebuild keeps all of it.
     const live = JSON.stringify(host.sdk.query('inventory.items').map(({ stack, ...row }) => row));
     host.store.rebuild();

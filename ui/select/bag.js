@@ -24,7 +24,7 @@ function itemOf(row, ctx) {
   return {
     stack: String(row.stack), name: String(row.name), kind, glyph: glyphSlot, rarity: RARITY[row.rarity] ?? 'common', realRarity: typeof row.rarity === 'string' ? row.rarity : null,
     qty: Number.isSafeInteger(row.qty) ? row.qty : 1, count: Number.isSafeInteger(ctx.counts?.[row.stack]) ? ctx.counts[row.stack] : null, wornBy: worn ? wearer ?? null : null, isNew: null,
-    wear: kind === 'gear' && word ? (word === 'torn' || word === 'broken' ? 'torn' : 'good') : null,
+    wear: kind === 'gear' && word ? (word === 'torn' || word === 'broken' ? 'torn' : 'good') : null, cond: typeof word === 'string' ? word : null,
     weight: whole(info?.weight), worth: money(row.value, ctx.currency), soak: whole(info?.soakOwn), ...(whole(info?.soakMax) !== null ? { soakMax: info.soakMax } : {}), desc: typeof row.desc === 'string' && row.desc ? row.desc : null, from: originOf(row.from),
     note: typeof row.note === 'string' ? row.note : '', hand: row.hand === true, slot: typeof row.slot === 'string' ? row.slot : null,
     ...(kind === 'gear' ? gearOf(info) : {}),
@@ -42,11 +42,8 @@ function itemOf(row, ctx) {
 // Whether it can be carried as a bag (gear.view's carriers.packs: `bag` while it is someone's bag).
 const bagOf = pack => (isRecord(pack) ? { bagLike: true, isBag: pack.bag === true } : {});
 
-// Whether a gear piece is a cast member's, and whether the reader may change its slot.
-const gearOf = info => ({
-  ...(isRecord(info?.bound) ? { bound: true } : {}),
-  ...(info?.slotEdit === true ? { slotEdit: true } : {}),
-});
+// Whether a gear piece is a cast member's (H26: no slot to change).
+const gearOf = info => (isRecord(info?.bound) ? { bound: true } : {});
 
 // Where a stack came from, for the item sheet: a receipt id (`rc_…`, what the stack records) means nothing to a reader, so only a worded origin shows.
 const originOf = from => (typeof from === 'string' && !/^rc_/u.test(from) ? from : '');

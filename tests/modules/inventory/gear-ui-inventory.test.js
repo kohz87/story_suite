@@ -44,13 +44,13 @@ test('the Carry card\'s colour bands: normal under 80 %, yellow Heavy load from 
     assert.deepEqual(await at(31), { numbers: '31 / 30', classes: ['over'], state: 'Encumbered: AGI and DEX −2' }, 'over the limit');
 });
 
-test('Inventory rows, gear on: rarity colour and word, slot chip, Equipped · owner, condition bar and word; broken says it gives nothing', async t => {
+test('Inventory rows, gear on: rarity colour and word, no slot chip, Equipped · owner, condition bar and word; broken says it gives nothing', async t => {
     const host = await gearHost(t);
     const { el } = draw(host);
     const cane = rowOf(el, 'Cane Sword');
     assert.ok(cane.classList.contains('r-rare'), 'the rarity colour is on the row');
     assert.equal(text(cane.querySelector('.rarity')), 'rare');
-    assert.equal(text(cane.querySelector('.chip.slot')), 'weapon');
+    assert.equal(cane.querySelector('.chip.slot'), null, 'H26: no slot chip');
     assert.equal(text(cane.querySelector('.chip.worn-by')), 'Equipped · You');
     assert.equal(text(cane.querySelector('.cword')), 'Worn', 'one step down: worn');
     assert.ok(cane.querySelector('.cbar.w-worn'));
@@ -109,7 +109,7 @@ test('Inventory, gear on: Equipment lists only the pieces nobody wears, each kee
     // The load counts every piece owned, worn or not.
     const opened = draw(host);
     assert.equal(text(folded.el.querySelector('.carry-num')), text(opened.el.querySelector('.carry-num')));
-    // Equip: choose the wearer; the taken weapon slot swaps and the Cane Sword goes back to the bag.
+    // Equip: choose the wearer; nothing is put away to make room (H26, no slots): the Cane Sword stays on.
     buttonsOf(billhook, 'Equip')[0].click();
     const who = buttonsOf(billhook.querySelector('.fold.use-on'), 'You');
     assert.equal(who.length, 1);
@@ -119,8 +119,8 @@ test('Inventory, gear on: Equipment lists only the pieces nobody wears, each kee
     const sword = stacks.find(stack => stack.def.endsWith('cane-sword') || /cane/i.test(stack.def));
     const hook = stacks.find(stack => /billhook/i.test(stack.def));
     assert.equal(hook.equipped, 'weapon');
-    assert.equal(sword?.equipped ?? null, null, 'the old piece is back in the bag');
-    assert.deepEqual(names(groupRows(draw(host, { draft: {}, widgets: foldWidgets(memory()) }).el, 'equipment')).sort(), ['Cane Sword', 'Grey Hood']);
+    assert.equal(sword?.equipped ?? null, 'weapon', 'the old piece stays on');
+    assert.deepEqual(names(groupRows(draw(host, { draft: {}, widgets: foldWidgets(memory()) }).el, 'equipment')).sort(), ['Grey Hood']);
 });
 
 test('Inventory, gear on: the Worn (N) row is folded by default with "wearer count"; opened it groups the worn pieces by wearer with Unequip; the choice is kept per chat on this device', async t => {

@@ -4,9 +4,9 @@
 import { labelOf } from '../../scene/domains/common.js';
 import { cleanName, trimText, aliasKey, resolveDef } from '../../scene/names.js';
 import { isCurrencyName, countedMoney } from '../money.js';
-import { slotWordOf, placeOf } from '../gear.js';
+import { wearPlace, WORN_PLACE } from '../wear-parts/put-on.js';
 import { featureOn, FEATURE, MAX_NOTE, MAX_NAME } from '../state.js';
-import { itemText, baseSlot } from '../validate.js';
+import { itemText } from '../validate.js';
 import {
     currencyIn, defineByName, grantInto, knownDef, unbound, stacksOf, shortOf, takeAcross, refuseBound, boundId,
 } from '../stacks.js';
@@ -46,26 +46,16 @@ function describe(def, line) {
 
 const ENCUMBERED_NOTE = ' That is past what you can carry: you are encumbered until something is put down.';
 
-// A gained item's `equipped: <slot>` puts it on: the slot is the word's (weapon, body, off-hand, head, cloak, feet, accessory),
-// one item per slot per owner, so what was in it is put away. Equipment only; a word that is no slot, or one the item does not fit, is passed over.
-// (the story's gains go to the party's bag, where nothing is bound: a bound piece is a member's, so it is never the one put away here)
+// A gained item's `equipped: <word>` puts it on (H26, no slots: any item, any number, nothing put away; a slot word keeps the place it names).
+// (the story's gains go to the party's bag, where nothing is bound)
 function equipFromLine(inv, def, stackIds, word) {
-    if (word === null || def.kind !== 'equipment' || !stackIds?.length) return null;
-    const named = slotWordOf(word);
-    const own = slotWordOf(def.slot);
-    if (!named || (own && baseSlot(named) !== baseSlot(own))) return null;
+    if (word === null || !stackIds?.length) return null;
     const id = [...stackIds].reverse().find(sid => inv.stacks[sid] && inv.stacks[sid].equipped === null);
     if (!id) return null;
     const stack = inv.stacks[id];
-    let where = placeOf(named);
-    if (named === 'accessory') {
-        const taken = key => Object.values(inv.stacks).some(other => other.owner === stack.owner && other.id !== stack.id && other.equipped === key);
-        where = ['accessory-1', 'accessory-2'].find(key => !taken(key)) ?? 'accessory-1';
-    }
-    const occupant = Object.values(inv.stacks).find(other => other.id !== stack.id && other.owner === stack.owner && other.equipped === where);
-    if (occupant) occupant.equipped = null;
+    const where = wearPlace(inv, stack, def, word);
     stack.equipped = where;
-    return `${def.name} is equipped (${where}).`;
+    return `${def.name} is equipped${where === WORN_PLACE ? '' : ` (${where})`}.`;
 }
 
 /** `+ item Name | qty | note`, `- item Name | qty`, `~ item Name | note | qty | name` (a rename). */

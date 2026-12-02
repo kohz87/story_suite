@@ -4,7 +4,7 @@ import { isPlainObject, capitalize, clone } from '../scene/domains/common.js';
 import { cleanName, resolveDef, slugify, aliasKey } from '../scene/names.js';
 import { handDef, slotWordOf } from './gear.js';
 import { fill } from '../../core/strings.js';
-import { RPG_MODULE, MAX_NOTE, KINDS, RARITIES, MAX_UNSTACKED, condOf, COND_MAX, condWrite, nonBlank, isCount } from './state.js';
+import { RPG_MODULE, MAX_NOTE, KINDS, RARITIES, MAX_UNSTACKED, condOf, COND_MAX, condWrite, isCount } from './state.js';
 import { itemText, baseSlot, ownerSaid } from './validate.js';
 import {
     count, receiverArg, textArg, defineGiven, defineByName, addStack, grantInto, told, E, ownerArg, peekPackDef,
@@ -12,6 +12,7 @@ import {
     looseMatch, take, refuseLeft,
 } from './stacks.js';
 import { wear, repair, gearWear, itemEquip, stow, restore, release } from './wear.js';
+import { putOn } from './wear-parts/put-on.js';
 import {
     byReader, handSlot, kitOpen, remakeAsEquipment, guardReaderEdit, addDecision,
     handPlace, handEdit, supplyEdit, numberEdit, renameDecision, editStack, editPieces, kindCorrection, kindState,
@@ -138,8 +139,6 @@ export function createInventoryCommands(env) {
             const { def, created } = defineByName(ctx, inv, written, env, { note, owner }, true, keep);
             // The reader's explicit Kind = Equipment wins over a definition of the reader's own that this name already reached (see `remakeAsEquipment`).
             if (payload.starting !== true && !created && keep.kind === 'equipment' && written === name) remakeAsEquipment(ctx, inv, def, keep, slot);
-            // Equipment with no place to be worn is refused here (the reader's Slot, else a slot word in the name, else the definition's own).
-            if (payload.starting !== true && keep.kind === 'equipment' && def.kind === 'equipment' && !def.slot) ctx.fail('REFUSED', fill(E.kitNoSlot, { name: def.name }));
             // (slot and putting on are for equipment: judged on the def the name means, which may be a pack's or the story's own)
             if (payload.starting !== true && slot && def.kind !== 'equipment') ctx.fail('INVALID', E.gearNeedsEquipment);
             if (created && def.id.startsWith('story/')) inv.defs[def.id].hand = true;
@@ -149,9 +148,9 @@ export function createInventoryCommands(env) {
             let worn = null;
             if (equipOn) {
                 if (def.kind !== 'equipment') ctx.fail('REFUSED', fill(E.kitNotEquipment, { name: def.name }));
+                // (H26: no slot is needed; an older slot word still files it where it always was)
                 const place = slot ?? slotWordOf(def.slot);
-                if (!place) ctx.fail('REFUSED', E.kitNeedSlot);
-                worn = ctx.call('item.equip', { stack: stacks[0], owner, slot: handPlace(inv, owner, stacks[0], place) });
+                worn = ctx.call('item.equip', { stack: stacks[0], owner, ...(place ? { slot: handPlace(inv, owner, stacks[0], place) } : {}) });
             }
             return { summary: fill(E.itemAdded, { item: itemText(def.name, qty) }),
                 data: { edit: true, def: def.id, qty, owner, stacks, created, ...(worn ? { place: worn.data?.place } : {}), told: payload.starting === true ? TOLD.startKit : TOLD.editKit }, narrate: true };
@@ -337,30 +336,8 @@ export function createInventoryCommands(env) {
             };
         },
 
-        'inventory.equip'(ctx, payload = {}) {
-            const inv = ctx.draft('inventory');
-            const stack = stackIn(ctx, inv, payload.stack);
-            refuseLeft(ctx, inv, stack);
-            const def = inv.defs[stack.def];
-            if (def.kind !== 'equipment') ctx.fail('REFUSED', `${def.name} is not equipment; it cannot be worn or wielded.`);
-            const slot = payload.slot ?? def.slot;
-            if (!nonBlank(slot)) ctx.fail('REFUSED', `${def.name} has no slot to be worn in.`);
-            const where = slot.trim();
-            if (stack.equipped === where) ctx.fail('REFUSED', `${def.name} is already equipped.`);
-            // (a bound piece worn in another slot stays there, and a bound piece in this slot is not put away)
-            if (stack.equipped !== null) refuseBound(ctx, inv, stack);
-            const occupant = Object.values(inv.stacks).find(other => other.id !== stack.id && other.owner === stack.owner && other.equipped === where);
-            if (occupant) refuseBound(ctx, inv, occupant);
-            if (occupant) occupant.equipped = null;
-            stack.equipped = where;
-            delete stack.in;   // (worn, it is no longer in a container)
-            const away = occupant ? `, putting away ${inv.defs[occupant.def].name}` : '';
-            return {
-                summary: `${capitalize(ownerSaid(ctx, stack.owner))} equips ${def.name} (${where})${away}.`,
-                data: { stack: stack.id, def: def.id, slot: where, replaced: occupant?.id ?? null },
-                narrate: told(ctx),
-            };
-        },
+        // (H26: anything can be worn, any number of things, with no slot needed: wear-parts/put-on.js)
+        'inventory.equip': (ctx, payload = {}) => putOn(ctx, payload),
 
         'inventory.unequip'(ctx, payload = {}) {
             const inv = ctx.draft('inventory');

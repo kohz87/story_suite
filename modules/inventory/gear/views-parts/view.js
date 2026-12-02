@@ -11,6 +11,7 @@ import { soakRecord } from './soak.js';
 import { wornStacks } from './worn.js';
 import { slotCarriers } from './slot-carriers.js';
 import { goneOwners } from './gone.js';
+import { WORN_PLACE } from '../../wear-parts/put-on.js';
 
 const PLACES = GEAR.places;
 const S = STRINGS.inventory.gear;
@@ -50,15 +51,13 @@ export function gearView(state, args, { condOf, carryOf, penalty, picture, mount
         rows[stack.id] = {
             cond, word: condWord(cond), broken: cond <= 0,
             place: worn ? stack.equipped : '', by: worn ? names(stack.owner) : '', byId: worn ? stack.owner : '',
-            // The slot the Edit form offers: where it is worn, else the place its own slot names ('' for none: a bag).
-            slotKey: worn ? stack.equipped : (def.kind === 'equipment' && slotWordOf(def.slot) ? placeOf(slotWordOf(def.slot)) : ''),
+            // Where it would be worn (H26: no slot is needed): where it is worn, else the place an older slot names, else WORN_PLACE ('' for a non-equipment piece).
+            slotKey: worn ? stack.equipped : (def.kind === 'equipment' ? (slotWordOf(def.slot) ? placeOf(slotWordOf(def.slot)) : WORN_PLACE) : ''),
             fill: FILL[condWord(cond)], soak: soakFor(def, cond),
             // What one unit weighs in load and the soak the piece has of its own (torn or not), with the most its slot allows: the Bag Edit's Weight and Soak (any unbound piece).
             weight: weightFor(def), soakOwn: def.kind === 'equipment' && Number.isSafeInteger(def.soak) ? Math.min(def.soak, soakCap(def.slot)) : 0, soakMax: def.kind === 'equipment' ? soakCap(def.slot) : 0,
-            // A piece the reader added by hand (its Edit offers Kind, Slot and Rarity): its own slot.
-            ...(handDef(inventory, def) ? { hand: true, defSlot: def.kind === 'equipment' ? placeOf(slotWordOf(def.slot) ?? '') : '' } : {}),
-            // The reader may choose the slot of any equipment none of whose pieces is a cast member's (their own, the story's or a pack's: edit-parts/slot-edit.js).
-            ...(def.kind === 'equipment' && freeDef(stack.def) ? { slotEdit: true } : {}),
+            // A piece the reader added by hand (its Edit offers Kind and Rarity; H26: no slot).
+            ...(handDef(inventory, def) ? { hand: true } : {}),
             // The story's goods or equipment, none a cast member's: the reader may correct its kind to the other (edit-parts/kind-edit.js).
             ...((def.kind === 'goods' || def.kind === 'equipment') && def.id.startsWith('story/') && !handDef(inventory, def) && freeDef(stack.def) ? { kindEdit: true } : {}),
             // A cast member's signature piece: whose it is, for the chip ("Bound to Mara").
@@ -72,9 +71,10 @@ export function gearView(state, args, { condOf, carryOf, penalty, picture, mount
             ...(typeof stack.bound === 'string' && stack.bound ? { bound: { who: names(stack.bound) || stack.bound } } : {}) };
     };
     const slots = Object.fromEntries(PLACES.map(place => [place, worn[place] ? slotOf(worn[place], place) : null]));
-    // The bag (the slot card's "Equip from bag"): equipment nobody wears and that is not a cast member's signature piece, with the slot word it fits.
-    const bag = stacks.filter(stack => typeof stack.equipped !== 'string' && stack.place === undefined && !(typeof stack.bound === 'string' && stack.bound) && defs[stack.def].kind === 'equipment' && slotWordOf(defs[stack.def].slot))
-        .map(stack => ({ stack: stack.id, name: defs[stack.def].name, rarity: defs[stack.def].rarity, soak: soakFor(defs[stack.def], condOf(stack, inventory)), fits: slotWordOf(defs[stack.def].slot) }));
+    // The bag (the slot card's "Equip from bag"): equipment nobody wears and that is not a cast member's signature piece (H26: no slot needed;
+    // `fits` the slot word an older piece has, else null).
+    const bag = stacks.filter(stack => typeof stack.equipped !== 'string' && stack.place === undefined && !(typeof stack.bound === 'string' && stack.bound) && defs[stack.def].kind === 'equipment')
+        .map(stack => ({ stack: stack.id, name: defs[stack.def].name, rarity: defs[stack.def].rarity, soak: soakFor(defs[stack.def], condOf(stack, inventory)), fits: slotWordOf(defs[stack.def].slot) ?? null }));
     // Who wears something, for the Inventory's Worn list: the main character first, then by name (a member who left still counts: their pieces are listed).
     const wearers = [...new Set(stacks.filter(stack => typeof stack.equipped === 'string').map(stack => stack.owner))].map(value => ({ value, label: names(value) || value }))
         .sort((a, b) => (a.value === 'party' ? -1 : b.value === 'party' ? 1 : a.label.localeCompare(b.label, 'en')));

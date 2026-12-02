@@ -18,8 +18,8 @@ const isBox = (def, qty) => def.box === true || (qty === 1 && bagLike(def, defCa
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.stack < b.stack ? -1 : a.stack > b.stack ? 1 : 0);
 
 /**
- * `{ items, containers, places, people }`. An item: `{ stack, def, name, qty, kind, owner, inside, worn, place, slot, holds, boxes, carrier,
- * weight }` (`inside`: the container's stack ID or null; `boxes`: the carried stacks it may go inside, `[{ stack, name }]`; `carrier`:
+ * `{ items, containers, places, people }`. An item: `{ stack, def, name, qty, kind, owner, inside, worn, place, slot, rarity, holds, boxes,
+ * carrier, weight }` (`inside`: the container's stack ID or null; `boxes`: the carried stacks it may go inside, `[{ stack, name }]`; `carrier`:
  * `{ kind, carry }` or null). Your stacks are all there; a companion's (one of `people`, `[{ id, name }]`, those travelling with you) only
  * while they have them, not left at a place. `containers`: your things not left at a place that are carriers, hold something, or are a single
  * bag by the game's rule (`bagLike`).
@@ -39,7 +39,7 @@ export function bagEditModel(inv, { people = [] } = {}) {
             : [];
         return {
             stack: stack.id, def: def.id, name: def.name, qty: stack.qty, kind: def.kind, owner: stack.owner ?? 'party',
-            inside: holderOf(inv, stack), worn: stack.equipped ?? null, place: stack.place ?? null, slot: def.slot ?? null,
+            inside: holderOf(inv, stack), worn: stack.equipped ?? null, place: stack.place ?? null, slot: def.slot ?? null, rarity: def.rarity ?? 'common',
             holds: contentsOf(inv, stack.id).length, boxes, carrier: carrierOf(inv, stack, holders), weight: weightFor(def),
         };
     }).sort(byName);

@@ -24,7 +24,7 @@ test('the table has a header of Item, Qty and Description, then the folding cate
   installFakeDom();
   const el = bagTable(bagView(sample), makeCtx());
   assert.equal(el.dataset.tab, 'bag');
-  assert.deepEqual(el.querySelectorAll('.bag-head span').map(cell => cell.textContent), ['Item', 'Qty', 'Description', '']);
+  assert.deepEqual(el.querySelectorAll('.bag-head span').map(cell => cell.textContent), ['Item', 'Qty', 'Description']);
   const tops = el.querySelectorAll('details.bag-l1').map(fold => fold.querySelector('.su-fold-title').textContent);
   assert.deepEqual(tops, ['Carried', 'Equipment', 'Left at Stray Oar']);
 });
@@ -56,13 +56,14 @@ test('a category with nothing in it is left out, including an empty You', () => 
   assert.equal(el.querySelectorAll('.bag-head').length, 1);
 });
 
-test('the Edit and Drop of a row reach the Bag actions with the item stack', () => {
+test('tapping a row opens its details with the item stack; a row has no Edit or Drop (H26)', () => {
   installFakeDom();
   const ctx = makeCtx();
-  const dropped = [];
-  const el = bagTable(bagView(sample), { ...ctx, onDrop: stack => dropped.push(stack) });
-  el.querySelector('.bag-row[data-stack="wire"] .bag-drop').click();
-  assert.deepEqual(dropped, ['wire']);
+  const opened = [];
+  const el = bagTable(bagView(sample), { ...ctx, onOpen: row => opened.push(row.stack) });
+  el.querySelector('.bag-row[data-stack="wire"] .bag-open').click();
+  assert.deepEqual(opened, ['wire']);
+  assert.equal(el.querySelectorAll('.bag-row button').length, el.querySelectorAll('.bag-row').length, 'one button a row: its name');
 });
 
 test('the fixture answer draws the whole table: Carried, Equipment and the place', async () => {

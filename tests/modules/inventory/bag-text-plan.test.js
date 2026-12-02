@@ -98,6 +98,10 @@ test('a keepsake moved out of Equipment is taken back (onto the mare too), delet
   assert.deepEqual([loaded.payload.takeBack, loaded.payload.moves], [[{ ref: 't1', person: 'npc_ys', name: 'Herb satchel', alone: true }], [{ stack: 'new:t1', to: 'carried', container: 'mare' }]]);
   assert.deepEqual(plan(text => without(text, 'Herb satchel | 1 | her own')).payload, { takeBack: [{ ref: 't1', person: 'npc_ys', name: 'Herb satchel', remove: true }] });
   assert.match(plan(text => text.replace('Herb satchel | 1 |', 'Herb bag | 1 |')).errors[0].message, /^Line 18: Ys keeps this as it is/);
+  const rare = plan(text => text.replace('Herb satchel | 1 |', 'Herb satchel (rare) | 1 |'));
+  assert.deepEqual([rare.payload, rare.errors.map(error => error.line)], [null, [18]], 'a rarity on a keepsake she keeps is a line error, not dropped');
+  assert.match(rare.errors[0].message, /^Line 18: Ys keeps this as it is/);
+  assert.deepEqual(plan(text => text.replace('Herb satchel | 1 |', 'Herb satchel (common) | 1 |')).errors, [], '(common) is what it is');
 });
 
 test('lines of one item must agree; a new line may not take a name already written; a keepsake is one item, a load is not', () => {

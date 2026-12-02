@@ -9,7 +9,7 @@ import { keepsakeLine } from './keepsake-line.js';
 export const MAX_FOLD_LEVEL = 3;
 
 /**
- * → the fold for `node` at `depth` (1 for a top category). ctx = { prefs, onEdit, onDrop, onTakeBack } (the Bag's actions). Groups with no items
+ * → the fold for `node` at `depth` (1 for a top category). ctx = { prefs, onOpen } (a row's details). Groups with no items
  * (count 0) are the caller's to leave out.
  */
 export function bagGroup(node, depth = 1, ctx = {}) {

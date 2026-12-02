@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { tryGearOf, tryWordsOf } from '../../../modules/inventory/try-gear.js';
 
 const pieces = [
-    { stack: 's1', name: 'Longbow', rarity: 'rare', cond: 100, slot: 'weapon' },
-    { stack: 's2', name: 'Oak Shield', rarity: 'epic', cond: 0, slot: 'off-hand' },
-    { stack: 's3', name: 'Short Bow', cond: 70, slot: 'accessory-1' },
+    { stack: 's1', name: 'Longbow', rarity: 'rare', cond: 100 },
+    { stack: 's2', name: 'Oak Shield', rarity: 'epic', cond: 0 },
+    { stack: 's3', name: 'Short Bow', cond: 70 },
 ];
 
 test('tryWordsOf reads the words of a text or a list, singular and lower case, once each', () => {
@@ -16,12 +16,12 @@ test('tryWordsOf reads the words of a text or a list, singular and lower case, o
 });
 
 test('the first piece made for the try gives its rarity and item', () => {
-    assert.deepEqual(tryGearOf(pieces, ['longbow']), { made: true, rarity: 'rare', item: { stack: 's1', name: 'Longbow', slot: 'weapon' } });
+    assert.deepEqual(tryGearOf(pieces, ['longbow']), { made: true, rarity: 'rare', item: { stack: 's1', name: 'Longbow' } });
 });
 
 test('a whole word of a name makes the piece for the try; a word inside another word does not', () => {
     // "bow" is a word of "Short Bow" but not of "Longbow", so the Short Bow is the piece for it.
-    assert.deepEqual(tryGearOf(pieces, ['bow']).item, { stack: 's3', name: 'Short Bow', slot: 'accessory-1' });
+    assert.deepEqual(tryGearOf(pieces, ['bow']).item, { stack: 's3', name: 'Short Bow' });
 });
 
 test('a broken piece is not made for a try', () => {

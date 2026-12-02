@@ -31,7 +31,7 @@ test('the window: its title, the help line and chips, the numbered text, the pre
   const el = activeEditWindow();
   assert.ok(el.className.includes('bt-win'));
   assert.equal(el.querySelector('.ew-title').textContent, 'Edit the Bag');
-  assert.equal(el.querySelector('.bt-how').textContent, '[Group > Sub] starts a group · Item | Qty | Note is an item · roots: Carried, Equipment (Belongings) > person, Assets > place · | 10 on a sub-group makes a bag or mount');
+  assert.equal(el.querySelector('.bt-how').textContent, '[Group > Sub] starts a group · Item | Qty | Note is an item · (rare) after a name sets its rarity · roots: Carried, Equipment (Belongings) > person, Assets > place · | 10 on a sub-group makes a bag or mount');
   assert.deepEqual([...el.querySelectorAll('.bt-chip')].map(chip => chip.textContent), ['Copy', 'Paste', 'Undo all']);
   assert.deepEqual([...el.querySelectorAll('.bt-seg button')].map(chip => chip.textContent), ['Text', 'Preview']);
   assert.equal(win.text(), MOCK_TEXT);
