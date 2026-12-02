@@ -8,7 +8,7 @@ import { createNpcRecord, normalizeNpcRecord } from '../../modules/people/core/c
 
 /** The record fields a world cast entry fills, in the order the panel lists them. */
 export const SEEDED_FIELDS = Object.freeze([
-    'role', 'species', 'gender', 'age', 'apparentAge', 'homeBase', 'status', 'level', 'abilities', 'keepsakes', 'keyRelationships',
+    'role', 'species', 'gender', 'age', 'apparentAge', 'homeBase', 'status', 'abilities', 'keepsakes', 'keyRelationships',
     'overallAppearance', 'appearance', 'appearanceForms', 'speech', 'personality', 'background', 'behaviorProfile', 'mannerisms',
     'relationshipSummary', 'birthDate', 'goal', 'location', 'relationship', 'meterSetup', 'secrets', 'customFields',
 ]);

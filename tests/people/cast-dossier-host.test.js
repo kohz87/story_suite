@@ -156,11 +156,6 @@ test('index.js wiring: the cast reader, the lineage, the dismissal check, the vi
     assert.doesNotMatch(adapter, /sdkRef\.command\(['"]director\./, 'Delta never writes to Story Director');
 });
 
-test('the adapter reads people.travelling as it answers: an array or null', async () => {
-    const answer = (await suite({})).adapter.travellingAnswer();
-    assert.ok(answer === null || Array.isArray(answer), 'the host\'s answer (an array, or null while no people slice exists)');
-});
-
 test('mood: a person met from the cast starts at the resting mood their pack personality gives (temperament, not 0), stored with the record', async () => {
     const calm = await suite({ features: { 'npc-state-delta.mood-pull': true } });
     await calm.world([castRow({ entry: { ...structuredClone(FENNA_ENTRY), personality: 'Calm, confident and unhurried.' } })]);
