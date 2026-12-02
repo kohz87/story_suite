@@ -24,6 +24,9 @@
 /* Text left, preview right; each scrolls on its own, without a scrollbar */
 .su-root .bt-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 0; }
 .su-root .bt-ed { border-right: 1px solid #22232b; overflow: auto; padding: 10px 0; font: 500 13px/1.75 var(--bt-mono); }
+/* (no text autosizing: on a wide touch screen Chrome boosts the coloured copy's font but not the text box's, so the invisible box drifted away from
+   what is shown, owner 2 Dec, a foldable's inner screen; the copy and the box must keep the same size) */
+.su-root .bt-ed, .su-root .bt-ed * { -webkit-text-size-adjust: none; -moz-text-size-adjust: none; text-size-adjust: none; }
 .su-root .bt-lines { position: relative; }
 .su-root .bt-ln { display: grid; grid-template-columns: 38px minmax(0, 1fr); padding-right: 12px; }
 .su-root .bt-ln i { font-style: normal; color: #4b4e60; text-align: right; padding-right: 12px; user-select: none; }
