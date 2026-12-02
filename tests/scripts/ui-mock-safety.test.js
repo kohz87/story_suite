@@ -23,3 +23,7 @@ test('checkOutFolder: refuses the live folder and anything inside it, but not a 
   assert.equal(checkOutFolder('/tmp/live-suite-shots', live).ok, true);
   assert.equal(checkOutFolder('/tmp/elsewhere/shots', live).path, '/tmp/elsewhere/shots');
 });
+
+test('checkOutFolder: the default live roots refuse the owner\'s live SillyTavern folder', () => {
+  assert.equal(checkOutFolder('/home/raven/live_sillytavern_repo/story_suite/shots').ok, false);
+});

@@ -114,7 +114,7 @@ export function mountSuite(options = {}) {
     doc, host: view.content, port, prefs, backStack, behind: () => [tabHost.el],
     narrow: () => { const wide = view.root.clientWidth; return wide > 0 && wide < PHONE_WIDTH; },
     openPerson: personId => views.openPerson([String(personId)]),
-    links: { settings: () => openSettings(), diagnostics: () => openSettings('diagnostics'), packs: () => openSettings('packs') },
+    links: { settings: () => openSettings(view.root.clientWidth > 0 && view.root.clientWidth < PHONE_WIDTH ? 'list' : undefined), diagnostics: () => openSettings('diagnostics'), packs: () => openSettings('packs') },
     onChanged: () => redraw.markDirty(),
   });
   let shown = '';

@@ -158,10 +158,12 @@ export function createSettingsOverlay(options = {}) {
 
   function open(id) {
     if (destroyed) return false;
-    const picked = id ? show(id) : false;
+    // ('list' is the phone's Settings categories list: the game screen's Settings row goes straight to it, not to a second home list)
+    const picked = id && id !== 'list' ? show(id) : false;
     if (isOpen) return false;
     isOpen = true;
-    page = picked ? 'page' : 'home';
+    if (id === 'list') top = 'settings';
+    page = picked ? 'page' : id === 'list' ? 'list' : 'home';
     paint();
     opener = doc.activeElement ?? null;
     el.removeAttribute('hidden');
@@ -176,13 +178,14 @@ export function createSettingsOverlay(options = {}) {
     isOpen = false;
     el.setAttribute('hidden', '');
     wakeBehind();
+    // (onClose first: it shows the game screen again, whose button the focus goes back to)
+    if (typeof onClose === 'function') onClose();
     const active = doc.activeElement ?? null;
     // (focus goes back to the opener only when it was in Settings or nowhere: a window opened over it keeps it)
     if (!active || active === doc.body || el.contains?.(active) === true) opener?.focus?.();
     opener = null;
     if (release && !fromStack) release();
     release = null;
-    if (typeof onClose === 'function') onClose();
     return true;
   }
 

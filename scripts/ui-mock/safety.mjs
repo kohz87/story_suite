@@ -2,8 +2,8 @@
 import path from 'node:path';
 
 export const REPLICA_PORTS = [8001, 8002];
-// The live folder of the extension (the owner's game). Nothing is written under it.
-export const LIVE_ROOTS = ['/home/raven/story_suite/suite'];
+// The live SillyTavern extensions folder (the owner's game, the sshfs mount) and the main checkout. Nothing is written under it.
+export const LIVE_ROOTS = ['/home/raven/live_sillytavern_repo', '/home/raven/story_suite/suite'];
 
 /** Checks the replica URL is a local replica on port 8001 or 8002. */
 export function checkReplicaUrl(url) {
