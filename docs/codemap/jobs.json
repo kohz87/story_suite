@@ -1494,5 +1494,15 @@
   "tests/ui/rendered/game-entry.test.js": "Rendered check that the card's game-screen button opens the one game screen, with Settings, Diagnostics and Packs as its pages (right column or phone pages) and no pop-up.",
   "ui/game/setup-toolbar.js": "The search box and the Explain switch above the game screen's Settings page: a typed search and a press report the new value, and a redraw keeps the box's text.",
   "tests/ui/game/setup-toolbar.test.js": "Tests the Settings search box and Explain switch: the labels, what typing and a press report, and that a redraw keeps the box.",
-  "tests/ui/rendered/closed-card-readability.test.js": "Rendered audit of the closed card (date, place, Condition, Purse, faces) in a chat page, light and dark, with SillyTavern's glow: no text-shadow, and AA contrast off photos in light."
+  "tests/ui/rendered/closed-card-readability.test.js": "Rendered audit of the closed card (date, place, Condition, Purse, faces) in a chat page, light and dark, with SillyTavern's glow: no text-shadow, and AA contrast off photos in light.",
+  "scripts/ui-mock/views.mjs": "The views the mock-match pass compares (each a mock section and the replica steps that reach it), and the sizes and themes it shoots at.",
+  "scripts/ui-mock/plan.mjs": "Builds the pair list for the mock-match pass from the views, sizes and themes, names each shot file, and reads the pass command line.",
+  "scripts/ui-mock/safety.mjs": "Refuses any replica URL other than a local replica on port 8001 or 8002, and any output folder inside the live folder.",
+  "scripts/ui-mock/shoot.mjs": "Shoots one mock section (from its heading to the next heading in its column, after the opening clicks) and one built view in the replica, through a page the caller makes.",
+  "scripts/ui-mock/compose.mjs": "Writes the side-by-side page of a mock shot and a built shot, and the markdown table of the pairs checked.",
+  "scripts/ui-mock/cli.mjs": "Runs the mock-match pass: shoots every planned pair in the replica and the mock, writes each side-by-side page and the report table.",
+  "tests/scripts/ui-mock-plan.test.js": "Tests the mock-match views (ids, mock files, no You or Bag tab, settings categories), the pair plan and the command line parsing.",
+  "tests/scripts/ui-mock-safety.test.js": "Tests that the mock-match pass refuses port 8000, non-replica ports, remote hosts, and output inside the live folder.",
+  "tests/scripts/ui-mock-shoot.test.js": "Tests the mock and built shooters with a fake page: opening clicks, a missing or hidden mock section, and a built step missing from the page.",
+  "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped)."
 }
