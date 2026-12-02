@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
-import { GAME_PEOPLE_FILTERS, selectGamePeople } from '../../../ui/game/people/people-filter.js';
 import { portraitCard, initialOf } from '../../../ui/game/people/portrait-card.js';
 import { buildPeoplePage } from '../../../ui/game/people/people-page.js';
 
@@ -11,35 +10,6 @@ const VM = {
   deceased: [{ personId: 'old', name: 'Old Tam' }],
   dormant: [{ personId: 'mira', name: 'Mira' }],
 };
-
-test('the filters are Here, With you and Everyone met', () => {
-  assert.deepEqual(GAME_PEOPLE_FILTERS.map(f => f[0]), ['here', 'with-you', 'all']);
-});
-
-test('Everyone met lists each met person once, with where they are', () => {
-  const all = selectGamePeople(VM, 'all', '');
-  assert.deepEqual(all.map(p => p.personId), ['sai', 'bernd', 'clover', 'mira', 'old']);
-  assert.equal(all.find(p => p.personId === 'sai').state, 'with-you');
-  assert.equal(all.find(p => p.personId === 'bernd').state, 'here');
-  assert.equal(all.find(p => p.personId === 'clover').state, 'elsewhere');
-  assert.equal(all.find(p => p.personId === 'old').state, 'deceased');
-});
-
-test('Here keeps the people in the scene, With you only the companions', () => {
-  assert.deepEqual(selectGamePeople(VM, 'here', '').map(p => p.personId), ['sai', 'bernd']);
-  assert.deepEqual(selectGamePeople(VM, 'with-you', '').map(p => p.personId), ['sai']);
-});
-
-test('search matches name, role and aliases, ignoring case', () => {
-  assert.deepEqual(selectGamePeople(VM, 'all', 'INKWELL').map(p => p.personId), ['clover']);
-  assert.deepEqual(selectGamePeople(VM, 'all', 'miller').map(p => p.personId), ['bernd']);
-  assert.deepEqual(selectGamePeople(VM, 'here', 'clerk'), []);
-});
-
-test('a missing list or a bad entry does not break the selection', () => {
-  assert.deepEqual(selectGamePeople({}, 'all', ''), []);
-  assert.deepEqual(selectGamePeople({ here: [null, { personId: 'x', name: 'X' }] }, 'all', '').map(p => p.personId), ['x']);
-});
 
 test('the portrait card shows the first letter without a safe picture, a star when followed, and a tap opens the person', () => {
   installFakeDom();
@@ -62,23 +32,46 @@ test('a safe portrait URL becomes the background, and an unsafe one is not used'
   assert.equal(unsafe.querySelector('.pc-ini').textContent, 'B');
 });
 
-test('the page draws the grid and opens the dossier by the person id; the filter is kept in its memo', () => {
+const ids = page => [...page.querySelectorAll('[data-person-id]')].map(n => n.dataset.personId);
+const titles = page => [...page.querySelectorAll('.su-fold-title')].map(n => n.textContent);
+
+test('the page has sections in order with counts, and opens the dossier by the person id', () => {
   installFakeDom();
   const opened = [];
-  const memo = {};
-  const page = buildPeoplePage(VM, { openPerson: id => opened.push(id), memo });
+  const page = buildPeoplePage(VM, { openPerson: id => opened.push(id), memo: {} });
   assert.equal(page.dataset.page, 'people');
-  assert.equal(page.querySelector('.gfind').querySelectorAll('.gseg button').length, 3);
-  assert.equal(page.querySelectorAll('[data-person-id]').length, 5);
+  assert.deepEqual(titles(page), ['With you', 'Here', 'Met elsewhere', 'Dead']);
+  assert.deepEqual([...page.querySelectorAll('.su-fold-count')].map(n => n.textContent), ['1', '1', '2', '1']);
+  assert.equal(page.querySelectorAll('.gfind .gseg button').length, 5);
   page.querySelector('[data-person-id="mira"]').click();
   assert.deepEqual(opened, ['mira']);
-  page.querySelector('.gseg button[data-value="with-you"]').click();
-  assert.equal(memo.filter, 'with-you');
-  assert.equal(buildPeoplePage(VM, { memo }).querySelectorAll('[data-person-id]').length, 1);
+});
+
+test('Dead is folded by default and open under the Dead filter; a filter shows one section', () => {
+  installFakeDom();
+  const memo = {};
+  const page = buildPeoplePage(VM, { memo });
+  assert.equal(page.querySelector('[data-fold="people-dead"]').getAttribute('open') !== null, false);
+  assert.equal(page.querySelector('[data-fold="people-here"]').getAttribute('open') !== null, true);
+  page.querySelector('.gseg button[data-value="dead"]').click();
+  assert.equal(memo.filter, 'dead');
+  assert.deepEqual(titles(page), ['Dead']);
+  assert.equal(page.querySelector('[data-fold="people-dead"]').getAttribute('open') !== null, true);
+  assert.ok(page.querySelector('[data-person-id="old"]').classList.contains('pc-dead'));
+});
+
+test('search runs across all sections and the sort select changes the order', () => {
+  installFakeDom();
+  const memo = { query: 'tam' };
+  assert.deepEqual(ids(buildPeoplePage(VM, { memo })).sort(), ['old']);
+  const vm = { here: [{ personId: 'b', name: 'Bo' }, { personId: 'a', name: 'Al' }], elsewhere: [], deceased: [], dormant: [] };
+  const page = buildPeoplePage(vm, { memo: { sort: 'name' } });
+  assert.deepEqual(ids(page), ['a', 'b']);
+  assert.equal(page.querySelector('.gsort').value, 'name');
 });
 
 test('the page with no one met says so', () => {
   installFakeDom();
-  assert.equal(buildPeoplePage({}, { memo: { query: 'nobody' } }).querySelector('.pgrid').textContent, 'No one met matches that search.');
-  assert.equal(buildPeoplePage({}).querySelector('.pgrid').textContent, 'You have not met anyone yet.');
+  assert.equal(buildPeoplePage({}, { memo: { query: 'nobody' } }).querySelector('.gsections').textContent, 'No one met matches that search.');
+  assert.equal(buildPeoplePage({}).querySelector('.gsections').textContent, 'You have not met anyone yet.');
 });

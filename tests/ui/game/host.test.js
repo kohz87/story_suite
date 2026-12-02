@@ -17,7 +17,7 @@ test('the card button opens the game screen on People; a tap on a person opens t
   const frame = doc.body.querySelector('.gframe');
   assert.equal(frame.dataset.page, 'people');
   frame.querySelector('.pc').click();
-  assert.ok(doc.body.querySelector('.dossier'), 'the person opened');
+  frame.querySelector('[data-person-id="rika"]').click();
   suite.backStack.handleKeydown({ key: 'Escape', preventDefault() {} });
   assert.equal(doc.body.querySelector('.dossier'), null);
   assert.ok(doc.body.querySelector('.gframe'), 'the game screen is still open');

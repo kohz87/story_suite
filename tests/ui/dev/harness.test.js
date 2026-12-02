@@ -38,7 +38,7 @@ test('falls back on unknown query values', () => {
 
 test('controls remount with the chosen switch', () => {
   const { h, controls, frame } = setup();
-  assert.equal(controls.querySelectorAll('button').length, 19); // (widths: 360, 390, 820, 1100, 1280, 1920)
+  assert.equal(controls.querySelectorAll('button').length, 20); // (widths: 360, 390, 820, 1100, 1280, 1920)
   controls.querySelector('[data-key="variant"][data-value="rpgOff"]').click();
   assert.equal(h.state.variant, 'rpgOff');
   h.apply({ theme: 'light', width: 360 });
