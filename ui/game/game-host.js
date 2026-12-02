@@ -6,6 +6,7 @@ import { buildPeoplePage } from './people/people-page.js';
 import { buildCalendarPage } from './calendar/calendar-page.js';
 import { buildStoryPage } from './story/story-page.js';
 import { buildPulsePage } from './pulse/pulse-page.js';
+import { lazySetup } from './lazy-setup.js';
 import { tabTrap } from '../kit/trap.js';
 import { can } from '../runtime/can.js';
 import { SCENE_SPOILERS } from '../select/director-rows.js';
@@ -16,7 +17,7 @@ const TYPING = new Set(['TEXTAREA', 'INPUT', 'SELECT']);
 
 /**
  * Options: `doc`, `host` (where the screen is drawn), `port`, `prefs`, `backStack`, `narrow()` (the phone layout is on), `behind()` (elements made inert while the screen is open),
- * `openPerson(personId)` (the dossier opens over the screen), `makeSetup(repaint)` (a fresh Setup controller, ui/game/setup-controller.js, made each time the screen opens: Settings, Diagnostics and Packs are its pages),
+ * `openPerson(personId)` (the dossier opens over the screen), `makeSetup(repaint)` (a fresh Setup controller, ui/game/setup-controller.js, made the first time a Setup page shows after the screen opens: Settings, Diagnostics and Packs are its pages),
  * `onOpen()` / `onClose()` (the screen came up / went away), `onChanged()` (something was written: the suite redraws).
  * Returns { open(page?), warm(), close(), isOpen(), update(vm), view() } (`warm()` builds the screen off the page and drops it).
  */
@@ -96,7 +97,8 @@ export function createGameHost(options = {}) {
     vm = fresh ?? {};
     if (screen) { screen.show(page ?? screen.current()); return true; }
     opener = doc?.activeElement ?? null;
-    setup = makeSetup ? makeSetup(() => screen?.refresh()) : null;
+    // (made when a Setup page is first shown: People and the phone home open without reading the settings)
+    setup = makeSetup ? lazySetup(() => makeSetup(() => screen?.refresh())) : null;
     screen = createGameScreen({
       pages: setup ? { ...pages, ...setupPageBuilders(setup, { repaint: () => screen?.refresh() }) } : pages, setup, homeSub: () => vm.home, budget: () => port.view('budgetBar'), head: () => vm.head,
       initial: page ?? (!fresh ? 'settings' : narrow() ? 'home' : 'people'), onClose: () => close(),
