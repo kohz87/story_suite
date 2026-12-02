@@ -80,3 +80,19 @@ test('an array of long sentences is a list of its items', () => {
   assert.equal(model.as, 'list');
   assert.equal(model.items.length, 2);
 });
+
+test('array items are never re-split: a semicolon inside an item stays in it', () => {
+  const model = textModel(['The Iron Key: A bone key banded in silver; it opens the beacon line.', 'The Ledger: Small and worn']);
+  assert.equal(model.as, 'list');
+  assert.deepEqual(model.items.map(i => [i.label, i.text]), [['The Iron Key', 'A bone key banded in silver; it opens the beacon line.'], ['The Ledger', 'Small and worn']]);
+});
+
+test('an array of unlabelled two-sentence items stays a list with labels kept', () => {
+  const model = textModel(['Taps the desk twice before she speaks. Always twice.', 'Loyalty: high - you are her adventurer']);
+  assert.equal(model.as, 'list');
+  assert.equal(model.items[1].label, 'Loyalty');
+});
+
+test('labels: false leaves a leading word and colon as plain text', () => {
+  assert.deepEqual(textModel('Last: she dropped it.', { labels: false }), { as: 'paragraphs', items: [{ label: null, text: 'Last: she dropped it.' }] });
+});
