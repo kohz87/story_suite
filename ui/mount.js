@@ -237,9 +237,10 @@ export function mountSuite(options = {}) {
       const wasOpen = view.isOpen();
       const opened = view.open();
       redraw.setVisibleTab(tabHost.current());
-      redraw.reveal();
-      redraw.flush();
-      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); } else if (tab) { backToChat = false; gameHost.close(); }
+      // The game screen covers the card's tabs, so they are drawn again after its first frame (not before it: reading them costs as much as the screen itself).
+      const refreshTabs = () => { if (destroyed) return; redraw.reveal(); redraw.flush(); };
+      if (!wantGame) refreshTabs();
+      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); setTimeout(refreshTabs, 0); } else if (tab) { backToChat = false; gameHost.close(); }
       return opened;
     },
     close: () => view.close(),
