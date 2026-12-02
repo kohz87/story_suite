@@ -11,8 +11,8 @@
 .you-skill{padding:7px 0;border-bottom:1px solid #1a1a27;min-width:0}
 .you-sk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .you-sk-top b{font-size:14.5px;overflow-wrap:anywhere}
-.you-rk{font:900 13px var(--su-font);color:#a897ff;white-space:nowrap}
-.you-meter{height:7px;border-radius:4px;background:#636680;margin:5px 0 3px;overflow:hidden}
+.you-rk{font:900 13px var(--su-font);color:#8875e1;white-space:nowrap}
+.you-meter{height:7px;border-radius:4px;background:#2c2d3a;border:1px solid #636680;box-sizing:content-box;margin:5px 0 3px;overflow:hidden}
 .you-meter i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7b5cff,#5a3fd6)}
 .you-sk-foot{display:flex;justify-content:space-between;gap:8px}
 .you-sk-foot small{color:#a4a7b6;font-size:12px}
