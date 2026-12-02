@@ -81,28 +81,28 @@
 .gframe .geditor-slot:empty { display: none; }
 
 /* Setting rows, in a box with a rule between them */
-.gframe .grows { gap: 0; padding: 6px 12px 8px; }
-.gframe .grows > .gacts { padding-top: 10px; }
-.gframe .grows > .ghint { padding: 6px 0; }
-.gframe .grow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding: 7px 0; border-bottom: 1px solid var(--g-rule); font-size: 13.5px; }
-.gframe .grows > .grow:last-child, .gframe .gfieldset .grow:last-child { border-bottom: 0; }
-.gframe .grow.gstack { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
-.gframe .grow.gstack .gtxt { justify-self: stretch; }
-.gframe .grow-label { flex: 1 1 150px; }
-.gframe .grow-label b { font-weight: 700; }
-.gframe .grow-label small { margin-left: 6px; color: var(--g-muted); font-size: 12px; }
-.gframe .grow > .gsw, .gframe .grow > .gseg, .gframe .grow > .gpill-in { margin-left: auto; }
-.gframe .grow.gstack > .gseg { margin-left: 0; }
-.gframe .gtxt { width: 100%; margin: 0; resize: none; border: 1px solid var(--g-fieldline); border-radius: 9px; padding: 8px 10px; background: var(--g-field); color: var(--g-text); font: 700 13.5px/1.5 var(--su-font, Nunito, system-ui, sans-serif); field-sizing: content; }
-.gframe .gpill-in { display: inline-flex; align-items: center; gap: 4px; background: var(--g-field); border: 1px solid var(--g-fieldline); border-radius: 8px; padding: 2px 10px; font-size: 13px; font-weight: 800; color: var(--g-text); }
-.gframe .gpill-in .gnum { width: auto; field-sizing: content; min-width: 2ch; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; text-align: right; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); }
+:is(.gframe, .ew-ov) .grows { gap: 0; padding: 6px 12px 8px; }
+:is(.gframe, .ew-ov) .grows > .gacts { padding-top: 10px; }
+:is(.gframe, .ew-ov) .grows > .ghint { padding: 6px 0; }
+:is(.gframe, .ew-ov) .grow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding: 7px 0; border-bottom: 1px solid var(--g-rule); font-size: 13.5px; }
+:is(.gframe, .ew-ov) .grows > .grow:last-child, :is(.gframe, .ew-ov) .gfieldset .grow:last-child { border-bottom: 0; }
+:is(.gframe, .ew-ov) .grow.gstack { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+:is(.gframe, .ew-ov) .grow.gstack .gtxt { justify-self: stretch; }
+:is(.gframe, .ew-ov) .grow-label { flex: 1 1 150px; }
+:is(.gframe, .ew-ov) .grow-label b { font-weight: 700; }
+:is(.gframe, .ew-ov) .grow-label small { margin-left: 6px; color: var(--g-muted); font-size: 12px; }
+:is(.gframe, .ew-ov) .grow > .gsw, :is(.gframe, .ew-ov) .grow > .gseg, :is(.gframe, .ew-ov) .grow > .gpill-in { margin-left: auto; }
+:is(.gframe, .ew-ov) .grow.gstack > .gseg { margin-left: 0; }
+:is(.gframe, .ew-ov) .gtxt { width: 100%; margin: 0; resize: none; border: 1px solid var(--g-fieldline); border-radius: 9px; padding: 8px 10px; background: var(--g-field); color: var(--g-text); font: 700 13.5px/1.5 var(--su-font, Nunito, system-ui, sans-serif); field-sizing: content; }
+:is(.gframe, .ew-ov) .gpill-in { display: inline-flex; align-items: center; gap: 4px; background: var(--g-field); border: 1px solid var(--g-fieldline); border-radius: 8px; padding: 2px 10px; font-size: 13px; font-weight: 800; color: var(--g-text); }
+:is(.gframe, .ew-ov) .gpill-in .gnum { width: auto; field-sizing: content; min-width: 2ch; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; text-align: right; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); }
 
 /* Check numbers and recent checks */
-.gframe .gnumbers { padding: 7px 0; border-bottom: 1px solid var(--g-rule); font-size: 13.5px; }
-.gframe .gnumbers > b { font-weight: 700; }
-.gframe .gnumbers-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; }
-.gframe .gnumbers-line small { flex: 1 1 200px; color: var(--g-muted); font-size: 12.5px; }
-.gframe .gfieldset { padding: 4px 0 0 10px; }
+:is(.gframe, .ew-ov) .gnumbers { padding: 7px 0; border-bottom: 1px solid var(--g-rule); font-size: 13.5px; }
+:is(.gframe, .ew-ov) .gnumbers > b { font-weight: 700; }
+:is(.gframe, .ew-ov) .gnumbers-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; }
+:is(.gframe, .ew-ov) .gnumbers-line small { flex: 1 1 200px; color: var(--g-muted); font-size: 12.5px; }
+:is(.gframe, .ew-ov) .gfieldset { padding: 4px 0 0 10px; }
 .gframe .gcheck { align-items: center; }
 .gframe .gband { flex: none; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 7px; border: 1px solid var(--g-fieldline); color: var(--g-soft); white-space: nowrap; }
 .gframe .band-good .gband, .gframe .band-great .gband { color: var(--g-good); border-color: var(--g-good); }
@@ -110,8 +110,8 @@
 .gframe .band-bad .gband { color: var(--g-bad); border-color: var(--g-bad); }
 .gframe .glink { position: relative; background: none; border: 0; padding: 4px 0; min-height: 27px; color: var(--g-head); font-size: 12.5px; font-weight: 800; text-align: left; }
 .gframe .glink::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
-.gframe .gpill-in.gpercent { gap: 0; }
-.su-root[data-scheme="light"] .gframe .sw.gsw[aria-checked='false']::before { background: #fff; }
+:is(.gframe, .ew-ov) .gpill-in.gpercent { gap: 0; }
+.su-root[data-scheme="light"] :is(.gframe, .ew-ov) .sw.gsw[aria-checked='false']::before { background: #fff; }
 /* On a phone the top bar names the People page, so the page's own heading is left out (read aloud still). */
 @container su-root (max-width: 719px) {
   .gframe .gpeople > .ghead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -6,6 +6,7 @@ import { checkRows } from '../../../ui/select/game-checks.js';
 import { checkNumbers } from '../../../ui/select/game-numbers.js';
 import { selectGamePulse } from '../../../ui/select/game-pulse.js';
 import { buildRecentPulses } from '../../../ui/game/pulse/recent-pulses.js';
+import { activeEditWindow, assertInEditWindow, editWindowButton } from '../helpers/edit-window.js';
 import { buildCheckNumbers } from '../../../ui/game/pulse/check-numbers.js';
 import { buildRecentChecks } from '../../../ui/game/pulse/recent-checks.js';
 import { buildPulsePage } from '../../../ui/game/pulse/pulse-page.js';
@@ -35,16 +36,16 @@ test('Check numbers: the checks module\'s settings in the mock\'s groups with th
   assert.deepEqual(have.groups[0].rows[0], { key: 'game.checks.dcEasy', type: 'num', label: 'easy', value: 11, default: 10 });
 });
 
-test('Edit opens one group\'s fields, and Reset all to default sends every editable row', () => {
+test('Edit opens one group\'s fields in the edit window, and Reset all to default sends every editable row', () => {
   installFakeDom();
   const sent = [];
-  const memo = {};
-  const box = buildCheckNumbers(checkNumbers({ dcEasy: 11, rankNovice: 1 }, null), { memo, onReset: rows => sent.push(rows.map(r => r.key)) });
-  const fields = box.querySelectorAll('.gfieldset');
-  assert.equal(fields[0].hasAttribute('hidden'), true);
+  const box = buildCheckNumbers(checkNumbers({ dcEasy: 11, rankNovice: 1 }, null), { onReset: rows => sent.push(rows.map(r => r.key)) });
+  assert.equal(activeEditWindow(), null);
   box.querySelector('[data-act="numbers-edit"]').click();
-  assert.equal(fields[0].hasAttribute('hidden'), false);
-  assert.equal(memo.open, 'words');
+  assertInEditWindow(activeEditWindow().querySelector('.grow'));
+  assert.equal(activeEditWindow().querySelector('.ew-title').textContent, 'Difficulty words');
+  editWindowButton('cancel').click();
+  assert.equal(activeEditWindow(), null);
   box.querySelector('[data-act="checks-reset"]').click();
   assert.deepEqual(sent, [['game.checks.dcEasy', 'game.checks.rankNovice']]);
   assert.equal(buildCheckNumbers(checkNumbers(null, null)).querySelector('[data-act="numbers-edit"][data-group="words"]'), null);

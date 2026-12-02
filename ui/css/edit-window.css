@@ -1,13 +1,13 @@
 /* The edit window (ui/kit/edit-window.js): one floating frame for every edit the suite opens. It takes the game screen's frame look (its panel colour, rules, ✕ and buttons) and its size: the game screen box on a desktop (same inset and corners), the full phone screen on a phone, scrolling inside without a scrollbar. Its colours are the game screen's dark tokens, copied here so the window also works outside the game screen (the Bag, the dossier, World). */
 .su-root .ew-ov {
   --g-panel: #16171d; --g-line: #2a2b33; --g-box: #1e2028; --g-boxline: #2c2e38; --g-field: #16171d; --g-fieldline: #3a3c48;
-  --g-btn: #22242e; --g-ink: #ecebf3; --g-text: #d8d8e2; --g-soft: #a3a6bb; --g-muted: #8f92ad; --g-accent: #8f7bff; --g-on-accent: #0f1014; --g-bad: #ff8a80;
+  --g-btn: #22242e; --g-on: #2c2e3c; --g-rule: #26283a; --g-ink: #ecebf3; --g-text: #d8d8e2; --g-soft: #a3a6bb; --g-muted: #8f92ad; --g-accent: #8f7bff; --g-on-accent: #0f1014; --g-bad: #ff8a80;
   position: absolute; inset: 0; z-index: 40; background: rgba(6, 8, 16, 0.55); color: var(--g-ink); text-align: left;
   font: 700 14px/1.5 var(--su-font, Nunito, system-ui, sans-serif);
 }
 .su-root[data-scheme="light"] .ew-ov {
   --g-panel: #f6f6fa; --g-line: #dcdde6; --g-box: #ffffff; --g-boxline: #dcdde6; --g-field: #ffffff; --g-fieldline: #c6c8d6;
-  --g-btn: #f0f0f6; --g-ink: #1d2030; --g-text: #2b2f43; --g-soft: #454961; --g-muted: #565a72; --g-accent: #6c4df0; --g-on-accent: #ffffff; --g-bad: #b3261e;
+  --g-btn: #f0f0f6; --g-on: #e4e4ee; --g-rule: #e6e6ee; --g-ink: #1d2030; --g-text: #2b2f43; --g-soft: #454961; --g-muted: #565a72; --g-accent: #6c4df0; --g-on-accent: #ffffff; --g-bad: #b3261e;
 }
 .su-root .ew-ov *, .su-root .ew-ov *::before, .su-root .ew-ov *::after { box-sizing: border-box; min-width: 0; scrollbar-width: none; }
 .su-root .ew-ov *::-webkit-scrollbar { display: none; width: 0; height: 0; }

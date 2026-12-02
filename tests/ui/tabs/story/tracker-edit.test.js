@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/dom.js';
+import { activeEditWindow, assertInEditWindow } from '../../helpers/edit-window.js';
 import { createBackStack } from '../../../../ui/runtime/back-stack.js';
 import { createFakePort } from '../../../../ui/port/fake-port.js';
 import { buildStory } from '../../../../ui/fixtures/story.js';
@@ -8,7 +9,7 @@ import { trackersView } from '../../../../ui/tabs/story/trackers.js';
 import { trackerPatch } from '../../../../ui/tabs/story/tracker-edit.js';
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
-const open = () => globalThis.document.body.querySelector('.sh-ov');
+const open = () => activeEditWindow();
 const sent = port => port.recorded.map(r => [r.type, r.payload]);
 function setup() {
   installFakeDom();
@@ -20,12 +21,13 @@ function setup() {
   return { port, refreshed, card };
 }
 
-test('Edit opens a sheet with the editable fields; Save sends only the changed values', async () => {
+test('Edit opens the edit window with the editable fields; Save sends only the changed values', async () => {
   const { port, card, refreshed } = setup();
   card('ships-stores').querySelector('[data-act="edit"]').click();
-  assert.equal(open().querySelectorAll('.ef').length, 2);
+  assertInEditWindow(open().querySelector('.trksheet'));
+  assert.equal(open().querySelectorAll('.ew-field').length, 2);
   open().querySelector('[data-field="water"] input').value = '9';
-  open().querySelector('.save').click();
+  open().querySelector('[data-act="save"]').click();
   await flush();
   assert.deepEqual(sent(port), [['tracker.set', { id: 'ships-stores', fields: { water: 9 } }]]);
   assert.equal(open(), null);
@@ -35,13 +37,13 @@ test('Edit opens a sheet with the editable fields; Save sends only the changed v
 test('Save with nothing changed sends nothing; a number outside its limits stays open with a message', async () => {
   const { port, card } = setup();
   card('ships-stores').querySelector('[data-act="edit"]').click();
-  open().querySelector('.save').click();
+  open().querySelector('[data-act="save"]').click();
   await flush();
   assert.deepEqual(sent(port), []);
   assert.equal(open(), null);
   card('ships-stores').querySelector('[data-act="edit"]').click();
   open().querySelector('[data-field="water"] input').value = '11';
-  open().querySelector('.save').click();
+  open().querySelector('[data-act="save"]').click();
   await flush();
   assert.match(open().textContent, /Water must be a whole number from 0 to 10/);
   assert.deepEqual(sent(port), []);

@@ -1,15 +1,16 @@
-// Builds the Edit tracker form: the fields that can be changed by hand, Save (only what changed), Cancel and Remove for a tracker this chat made.
+// Builds the Edit tracker form for the edit window: the fields that can be changed by hand (the window's Save reads `collect()`: only what changed) and Remove for a tracker this chat made.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
+import { editField } from '../../kit/edit-field.js';
 
 function control(f) {
   if (f.edit === 'choice') {
-    const select = h('select', null, (f.options ?? []).map(v => h('option', { value: v, selected: v === f.raw }, v)));
+    const select = h('select', { class: 'ew-input ew-select' }, (f.options ?? []).map(v => h('option', { value: v, selected: v === f.raw }, v)));
     select.value = f.raw;
     return select;
   }
   const attrs = f.edit === 'number' ? { type: 'number', step: 1, ...(Number.isFinite(f.min) ? { min: f.min } : {}), ...(Number.isFinite(f.max) ? { max: f.max } : {}) } : { type: 'text', ...(Number.isFinite(f.max) ? { maxlength: f.max } : {}) };
-  return h('input', { ...attrs, value: f.raw });
+  return h('input', { class: 'ew-input', ...attrs, value: f.raw });
 }
 
 /** Returns { fields } holding only the values that differ, or { error } naming the first number outside its limits. */
@@ -27,23 +28,22 @@ export function trackerPatch(tracker, values) {
   return { fields };
 }
 
-/** Builds the form; `onSave(fields)`, `onRemove()` and `onClose()` are called by its buttons (Save with nothing changed just closes). */
-export function trackerSheet(tracker, { onSave, onRemove, onClose } = {}) {
+/**
+ * Builds the form; `onRemove()` is called by its confirmed Remove button. → the root, with `collect()` (→ { fields } or { error }, as trackerPatch) and `editable` (how many fields can be changed).
+ * The window's Save sends the changed fields (nothing changed: it just closes).
+ */
+export function trackerSheet(tracker, { onRemove } = {}) {
   const editable = (tracker.fields ?? []).filter(f => f.edit);
   const inputs = new Map(editable.map(f => [f.key, control(f)]));
-  const note = h('p', { class: 'fine', role: 'status' }, editable.length ? 'Changes are kept as written by you.' : 'None of this tracker’s fields can be changed by hand.');
+  const note = h('p', { class: 'ew-hint', role: 'status' }, editable.length ? 'Changes are kept as written by you.' : 'None of this tracker’s fields can be changed by hand.');
   const confirm = h('div', { class: 'cfm', hidden: true }, h('b', `Remove ${tracker.name}?`), h('small', 'Its values leave this chat. Replies already told keep what they used.'),
     h('span', { class: 'ctl' }, button({ label: 'Remove', tone: 'danger', className: 'remove-yes', onClick: () => onRemove?.() }), button({ label: 'Keep it', onClick: () => confirm.setAttribute('hidden', '') })));
-  const save = () => {
-    const { fields, error } = trackerPatch(tracker, Object.fromEntries([...inputs].map(([key, el]) => [key, el.value])));
-    if (error) { note.textContent = error; return; }
-    if (Object.keys(fields).length) onSave?.(fields); else onClose?.();
-  };
-  return h('div', { class: 'qsheet trksheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Edit ${tracker.name}`, dataset: { tracker: tracker.id } },
-    h('div', { class: 'qeh' }, h('div', { class: 'dn' }, `Edit ${tracker.name}`), button({ label: '×', icon: h('span', null, '×'), tone: 'icon', ariaLabel: 'Close', className: 'x qclose', onClick: () => onClose?.() })),
-    editable.map(f => h('label', { class: 'ef', dataset: { field: f.key } }, f.label, inputs.get(f.key))),
+  const root = h('div', { class: 'qsheet trksheet', dataset: { tracker: tracker.id } },
+    editable.map(f => { const field = editField(f.label, inputs.get(f.key)); field.dataset.field = f.key; return field; }),
     note,
     tracker.removable ? button({ label: 'Remove this tracker', tone: 'danger', className: 'remove', onClick: () => confirm.removeAttribute('hidden') }) : null,
-    confirm,
-    h('div', { class: 'brow' }, button({ label: 'Save', tone: 'primary', className: 'save', disabled: !editable.length, onClick: save }), button({ label: 'Cancel', className: 'cancel', onClick: () => onClose?.() })));
+    confirm);
+  root.editable = editable.length;
+  root.collect = () => trackerPatch(tracker, Object.fromEntries([...inputs].map(([key, el]) => [key, el.value])));
+  return root;
 }

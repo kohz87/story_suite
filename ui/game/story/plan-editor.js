@@ -1,24 +1,18 @@
-// Builds the one plan-text editor of the Story page (editing the waiting plan, writing a new arc, or adding a plan line to the running arc): a text box, Save, Cancel and any extra button.
+// Builds the one plan-text editor of the Story page (editing the waiting plan, writing a new arc, or adding a plan line to the running arc): a text box, with any extra button, for the edit window.
 import { h } from '../../kit/dom.js';
-import { button } from '../../kit/controls.js';
+import { editArea } from '../../kit/edit-field.js';
 
 /**
- * Builds the editor. `spec` = { title, hint, text, saveWords, extra? (a button) }; `onSave(text)` may answer { ok: false, message }, which is shown and keeps the editor open;
- * `onText(text)` hears what is typed (so a redraw keeps it); `onClose()` runs after a save or Cancel.
+ * Builds the editor's fields. `spec` = { title, hint, text, extra? (a button) }. → the root, with `text()` (what is typed now, for the window's Save).
+ * The window's title and Save words come from the spec; a refusal ({ ok: false, message }) is shown by the window's error line and keeps it open.
  */
-export function planEditor(spec, { onSave, onText = null, onClose = null } = {}) {
-  const box = h('textarea', { class: 'gtxt gplan-text', rows: '7', 'aria-label': spec.title, onInput: event => onText?.(String(event.target?.value ?? '')) }, spec.text ?? '');
-  box.value = spec.text ?? '';
-  const error = h('p', { class: 'ghint gerr', role: 'status' });
-  async function save() {
-    const answer = await onSave?.(String(box.value ?? ''));
-    if (answer?.ok === false) { error.textContent = answer.message || 'That was not saved.'; return; }
-    onClose?.();
-  }
-  return h('div', { class: 'gbox geditor', dataset: { card: 'plan-editor' } },
-    h('b', null, spec.title), spec.hint ? h('p', { class: 'ghint' }, spec.hint) : null, box, error,
-    h('div', { class: 'gacts' },
-      button({ label: spec.saveWords ?? 'Save', className: 'gbtn gp', dataset: { act: 'editor-save' }, onClick: save }),
-      button({ label: 'Cancel', className: 'gbtn', dataset: { act: 'editor-cancel' }, onClick: () => onClose?.() }),
-      spec.extra ?? null));
+export function planEditor(spec) {
+  const box = editArea({ value: spec.text ?? '', rows: 9 });
+  box.classList.add('gplan-text');
+  box.setAttribute('aria-label', spec.title);
+  const root = h('div', { class: 'geditor', dataset: { card: 'plan-editor' } },
+    spec.hint ? h('p', { class: 'ew-hint' }, spec.hint) : null, box,
+    spec.extra ? h('div', { class: 'gacts' }, spec.extra) : null);
+  root.text = () => String(box.value ?? '');
+  return root;
 }

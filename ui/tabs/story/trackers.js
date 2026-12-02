@@ -1,7 +1,7 @@
 // Builds the Trackers view: one card per tracker with bars, numbers or text, Show on Now and Edit.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
-import { openSheet } from '../../kit/sheet.js';
+import { openEditWindow } from '../../kit/edit-window.js';
 import { trackerSheet } from './tracker-edit.js';
 import { templatesSheet } from './tracker-templates.js';
 import { takeTrackerIntent } from './tracker-intent.js';
@@ -13,28 +13,42 @@ function field(f) {
   return h('div', { class: 'fld' }, h('span', null, f.label), bar, h('span', { class: 'v' }, f.value));
 }
 
-// Edit opens the form in a sheet; Save sends `tracker.set` (only the changed fields), Remove sends `tracker.remove`; each closes the sheet and redraws.
+// Edit opens the form in the edit window; Save sends `tracker.set` (only the changed fields), Remove sends `tracker.remove`; each closes the window and redraws.
 function editTracker(t, ctx) {
-  const sheet = openSheet(ctx, { id: 'tracker-editor', label: `Edit ${t.name}` });
+  let win = null;
   const finish = async (type, payload) => {
     if (type) await ctx.command?.(type, payload);
-    sheet.close();
+    win.close();
     ctx.refresh?.();
   };
-  sheet.body.appendChild(trackerSheet(t, {
-    onSave: fields => finish('tracker.set', { id: t.id, fields }),
-    onRemove: () => finish('tracker.remove', { id: t.id }),
-    onClose: () => finish(null),
-  }));
+  const form = trackerSheet(t, { onRemove: () => finish('tracker.remove', { id: t.id }) });
+  win = openEditWindow(ctx, {
+    id: 'tracker-editor',
+    title: `Edit ${t.name}`,
+    content: form,
+    save: form.editable ? 'Save' : null,
+    onSave: async ({ setError }) => {
+      const { fields, error } = form.collect();
+      if (error) { setError(error); return false; }
+      if (Object.keys(fields).length) await ctx.command?.('tracker.set', { id: t.id, fields });
+      ctx.refresh?.();
+      return true;
+    },
+  });
 }
 
-// "Add from a template" opens the list in a sheet; Add sends `tracker.add` with the template id and the sheet stays open when the engine refuses.
+// "Add from a template" opens the list in the edit window; Add sends `tracker.add` with the template id and the window stays open when the engine refuses.
 function addTracker(templates, ctx) {
-  const sheet = openSheet(ctx, { id: 'tracker-templates', label: 'Add from a template' });
-  sheet.body.appendChild(templatesSheet(templates, {
-    onAdd: async id => { const answer = await ctx.command?.('tracker.add', { template: id }); if (answer?.ok !== false) ctx.refresh?.(); return answer; },
-    onClose: () => sheet.close(),
-  }));
+  let win = null;
+  win = openEditWindow(ctx, {
+    id: 'tracker-templates',
+    title: 'Add from a template',
+    save: null,
+    content: templatesSheet(templates, {
+      onAdd: async id => { const answer = await ctx.command?.('tracker.add', { template: id }); if (answer?.ok !== false) ctx.refresh?.(); return answer; },
+      onClose: () => win?.close(),
+    }),
+  });
 }
 
 /** Builds the Trackers view; ctx.command('tracker.set' | 'tracker.remove', …) carries the Edit sheet; ctx = { command, doc, backStack, refresh }. */
