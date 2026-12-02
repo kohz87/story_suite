@@ -3,8 +3,13 @@
 /* People */
 .gframe .gfind { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .gframe .gsearch { flex: 1 1 220px; min-height: 35px; margin: 0; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 10px; padding: 6px 12px; color: var(--g-ink); font: 700 14px var(--su-font, Nunito, system-ui, sans-serif); }
+.gframe .gsort { min-height: 35px; margin: 0; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 10px; padding: 6px 10px; color: var(--g-ink); font: 700 14px var(--su-font, Nunito, system-ui, sans-serif); }
 .gframe .gsearch::placeholder { color: var(--g-muted); }
 .gframe .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.gframe .gsections { display: grid; gap: 10px; }
+.gframe .gsections > .ghint { margin: 0; }
+.gframe .gsections .su-fold-body { padding: 10px; }
+.gframe .pc-dead .pc-art, .gframe .pc-dead .pc-cap { filter: grayscale(1); opacity: .55; }
 .gframe .pgrid > .ghint { grid-column: 1 / -1; }
 .gframe .pc { position: relative; display: block; height: 160px; width: 100%; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--g-boxline); background: linear-gradient(160deg, #4a3f33, #24201c); color: #ecebf3; text-align: left; }
 .gframe .pc-art { position: absolute; inset: 0; background-size: cover; background-position: 50% 18%; background-repeat: no-repeat; }

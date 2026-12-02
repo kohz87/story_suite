@@ -954,3 +954,5 @@ This part is for players: what is new, what is different, what is gone. The note
 </details>
 
 - C4: stepped counts (ctx.stepped, replay rule s): wound and strain steps are stored as asked and clamped where replay lands them; a Re-read keeps its check's skill shape (modules/checks/skill-standing.js); a companion's practice is counted as `skillGain` points beside the dossier row.
+
+- H12: game screen People page: sections With you, Here, Met elsewhere, Away, Dead (ui/game/people/people-*.js), filter row All/With you/Here/Elsewhere/Dead, sort select, tag from people-tag.js; cards carry lastSeenTurn and elsewhere cards away (ui/select/people.js, ui/contract/people.js); people-filter.js removed; replica variant 'crowd'.

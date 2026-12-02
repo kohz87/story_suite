@@ -13,6 +13,7 @@ import { buildJournal } from './journal.js';
 import { buildStory } from './story.js';
 import { buildGame } from './game.js';
 import { buildSettings } from './settings.js';
+import { crowdPeople } from './people-crowd.js';
 import { DOSSIERS, dossierFor, TIES } from './dossier.js';
 import { sceneFixture } from './interaction.js';
 
@@ -28,6 +29,7 @@ function resolveOptions(variant) {
       planShown: false,
       fightState: 'choose',
       scene: null,
+      crowd: key === 'crowd',
     };
   }
   const opts = variant && typeof variant === 'object' ? variant : {};
@@ -36,6 +38,7 @@ function resolveOptions(variant) {
     fightOpen: Boolean(opts.fightOpen),
     empty: Boolean(opts.empty),
     notApplied: Boolean(opts.notApplied),
+    crowd: Boolean(opts.crowd),
     focus: opts.focus || 'boat',
     planShown: Boolean(opts.planShown),
     fightState: opts.fightState || 'choose',
@@ -177,13 +180,15 @@ function buildPeople(opts, hereList) {
     };
   }
   const hereIds = new Set(hereList.map(p => p.personId));
+  const crowd = opts.crowd ? crowdPeople() : { here: [], elsewhere: [], deceased: [] };
   const elsewhere = PEOPLE.cast
     .filter(p => p.at === 'away' && !hereIds.has(p.personId))
-    .map(p => ({ ...p, meters: { ...p.meters } }));
+    .map(p => ({ ...p, meters: { ...p.meters } })).concat(crowd.elsewhere);
   const deceased = PEOPLE.cast
     .filter(p => p.at === 'dead')
-    .map(p => ({ ...p, meters: { ...p.meters }, death: { ...p.death } }));
+    .map(p => ({ ...p, meters: { ...p.meters }, death: { ...p.death } })).concat(crowd.deceased);
   const dormant = PEOPLE.cast.filter(p => p.at === 'dormant');
+  hereList = [...hereList, ...crowd.here];
   const active = [...hereList, ...elsewhere];
   return {
     filter: 'all',
