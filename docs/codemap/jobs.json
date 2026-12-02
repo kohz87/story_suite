@@ -1560,5 +1560,13 @@
   "packs/validate/world-pack-parts/cast-retired.js": "Notes a cast entry's retired level and join fields as not used any more; the pack still loads.",
   "tests/packs/cast-abilities-check.test.js": "Tests the pack check of a cast entry's abilities: plain rows, rank words and numbers, strain costs, and the refusal of a bad row.",
   "tests/packs/cast-retired-notes.test.js": "Tests that a cast entry's level and join are noted as not used any more, never refused, and that other fields are left alone.",
-  "tests/people/cast-abilities-rank.test.js": "Tests that a pack ability's rank and strain cost reach the NPC State record when the person is first met, through the pack check and the dossier."
+  "tests/people/cast-abilities-rank.test.js": "Tests that a pack ability's rank and strain cost reach the NPC State record when the person is first met, through the pack check and the dossier.",
+  "ui/tabs/world/zoom-buttons.js": "Builds the World map's zoom group: + and − step the zoom, ⟲ restores the opening view, and ⤢ opens the map in its own window when an expand handler is given.",
+  "ui/tabs/world/map-window.js": "Opens the World map in a floating window over the suite (the game screen's frame and box), with the map and Route box moved in; Escape and × close it, the parts go back where they were, and focus returns to the opener.",
+  "ui/kit/park.js": "Moves nodes out of their places for a window, leaving a hidden marker in each place, and puts them back in order on restore, keeping their identity and state.",
+  "ui/css/map-window.css": "Styles the World map's floating window: the game screen frame without its side column, the map and Route box side by side on a desktop and stacked on a phone, and the expand button hidden inside it.",
+  "tests/ui/tabs/world/zoom-buttons.test.js": "Tests the map's zoom group: its labels, the + − reset handlers, the expand button only when given, and button types.",
+  "tests/ui/tabs/world/map-window.test.js": "Tests the map window: the frame and its title, the moved map keeping its zoom, closing by Escape, × and the back stack, focus return, and no ad-style class names.",
+  "tests/ui/tabs/world/map-window-css.test.js": "Tests the map window's stylesheet: the frame's single column, the desktop side-by-side rule, the hidden expand button and no ad-style class names.",
+  "tests/ui/kit/park.test.js": "Tests park: the marker left in place, restore in order, several nodes, nodes with no parent, and a restore after the marker has gone."
 }

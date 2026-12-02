@@ -1,0 +1,52 @@
+// Opens the World map in a floating window: the game screen's frame over the same box (the suite's window on a desktop, the phone screen on a phone), with the map and the Route box inside.
+import { h } from '../../kit/dom.js';
+import { tabTrap } from '../../kit/trap.js';
+import { park } from '../../kit/park.js';
+
+const find = (doc, selector) => doc.querySelector?.(selector) ?? null;
+
+/**
+ * Opens the window with `parts` (the map's frame and the Route box, in order) moved into it; each part goes back to its place when the window closes, so the map
+ * keeps its zoom and position. ctx = { doc, host (default: the suite's window), backStack, title (default 'Map'), onClose() }.
+ * Escape and the close button close it (the back-stack too); focus goes back to the button that opened it. Returns { el, close(), isOpen() }; close is safe to repeat.
+ */
+export function openMapWindow(parts = [], ctx = {}) {
+  const doc = ctx.doc ?? globalThis.document;
+  const host = ctx.host ?? find(doc, '.su-layer .su-root') ?? find(doc, '.su-root') ?? doc.body;
+  const title = ctx.title ?? 'Map';
+  const opener = doc.activeElement ?? null;
+  const moved = parts.filter(Boolean);
+  const parked = park(moved);
+  let open = true;
+  let release = null;
+
+  const closeButton = h('button', { type: 'button', class: 'gx', dataset: { act: 'close' }, 'aria-label': 'Close the map', onClick: () => close() }, '✕');
+  const top = h('header', { class: 'gtop' }, h('span', { class: 'gnames' }, h('b', { class: 'gtitle' }, title)), closeButton);
+  const body = h('div', { class: 'gbody map-window-body', tabindex: '-1' }, moved);
+  const el = h('div', { class: 'gframe map-window', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, dataset: { window: 'map' } }, top, body);
+
+  // Closing puts the parts back, removes the window, and gives focus back when it was in the window (or nowhere).
+  function close(fromStack = false) {
+    if (!open) return false;
+    open = false;
+    const active = doc.activeElement ?? null;
+    const mine = !active || active === doc.body || el.contains?.(active) === true;
+    if (!fromStack) release?.();
+    release = null;
+    parked.restore();
+    el.remove();
+    if (mine) opener?.focus?.();
+    ctx.onClose?.();
+    return true;
+  }
+
+  const keep = tabTrap(el, { doc, isOn: () => open });
+  el.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault?.(); close(); return; }
+    keep(event);
+  });
+  host.appendChild(el);
+  release = ctx.backStack?.push({ id: 'map-window', layer: 'sheet', close: () => close(true) }) ?? null;
+  closeButton.focus?.();
+  return { el, close: () => close(), isOpen: () => open };
+}
