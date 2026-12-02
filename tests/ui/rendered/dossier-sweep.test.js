@@ -85,7 +85,7 @@ for (const theme of ['dark', 'light']) {
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
       try {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=people`);
-        await page.waitForSelector('#hx-frame .su-host');
+        await page.waitForSelector('#hx-frame .gframe');
         for (const id of PEOPLE) {
           await page.evaluate((x) => {
             if (!document.querySelector(`#hx-frame [data-person-id="${x}"]`)) document.querySelector('#hx-frame [data-filter="deceased"]').click();

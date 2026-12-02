@@ -21,6 +21,7 @@ import { createGameHost } from './game/game-host.js';
 import { openEditWindow } from './tabs/you/edit-window.js';
 import { closeEditWindows } from './kit/edit-window-registry.js';
 import { openTrackersSheet } from './game/trackers-sheet.js';
+import { scheduleWarm, warmPortraits } from './shell/warm-up.js';
 
 // The game screen's pages a caller may ask the suite to open by name (they were tabs once).
 const GAME_PAGES = new Set(['people', 'story', 'calendar', 'pulse', 'settings', 'diagnostics', 'packs']);
@@ -56,7 +57,7 @@ function readFlags(port, override) {
  * `theme` ('dark' | 'light' | 'follow'), `tabs` (id → (view, ctx) => node), `card` ((view, ctx) => node),
  * `schedule` (frame scheduler for tests), `initial` (first tab),
  * `storage` (a localStorage-like store: device preferences survive a reload), `look` (() → the host settings: Settings › Look's Font and Text size decide the theme in place of `theme`, read again
- * on open, after every Settings change and when SillyTavern's theme changes). Returns `{ open(tab or game page), close(), person(keys), settings(), destroy(), ... }`.
+ * on open, after every Settings change and when SillyTavern's theme changes). Returns `{ open(tab or game page), close(), person(keys), warm(), settings(), destroy(), ... }`.
  */
 export function mountSuite(options = {}) {
   const { port, doc = globalThis.document, host = doc?.body, flags: override = null, theme = 'dark' } = options;
@@ -231,9 +232,11 @@ export function mountSuite(options = {}) {
       const wasOpen = view.isOpen();
       const opened = view.open();
       redraw.setVisibleTab(tabHost.current());
-      redraw.reveal();
-      redraw.flush();
-      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); } else if (tab) { backToChat = false; gameHost.close(); }
+      // The game screen covers the card's tabs, so they are drawn again after its first frame (not before it: reading them costs as much as the screen itself).
+      const afterFrame = fn => { const raf = doc?.defaultView?.requestAnimationFrame ?? globalThis.requestAnimationFrame; if (typeof raf === 'function') raf.call(doc?.defaultView ?? globalThis, () => setTimeout(fn, 0)); else setTimeout(fn, 0); };
+      const refreshTabs = () => { if (destroyed) return; redraw.reveal(); redraw.flush(); };
+      if (!wantGame) refreshTabs();
+      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); afterFrame(refreshTabs); } else if (tab) { backToChat = false; gameHost.close(); }
       return opened;
     },
     close: () => view.close(),
@@ -252,6 +255,17 @@ export function mountSuite(options = {}) {
       if (!views.personKey(keys)) return false;
       this.open('game');
       return views.openPerson(keys);
+    },
+    // Gets the first open ready while the page is idle: the views read once, the game screen and a dossier built off the page, the portraits decoding. Returns a stop function.
+    warm() {
+      if (destroyed) return () => {};
+      const win = doc?.defaultView ?? null;
+      return scheduleWarm(win, [
+        () => { port.view('card'); port.view(tabHost.current()); },
+        () => gameHost.warm(),
+        () => views.warmDossier(),
+        () => warmPortraits(win, (port.view('dossierList') ?? []).map(row => row.portrait)),
+      ]);
     },
     settings() { if (destroyed) return null; this.open('settings'); return port.command('suite.settings', {}); },
     destroy() {

@@ -55,7 +55,7 @@ test('More › Add a memory sends npc.memory.add, and is left out when the port 
 
 test('a tie with a person opens their dossier in place, from the top', () => {
   installFakeDom();
-  const port = { ...makeCtx().port, view: name => (name === 'dossier' ? { torka: dossier('torka') } : {}) };
+  const port = { ...makeCtx().port, view: (name, args) => (name === 'dossier' && args?.personId === 'torka' ? dossier('torka') : null) };
   const el = dossierPage(dossier('temiwa'), makeCtx({ port, backStack: createBackStack() }));
   el.querySelector('.dtie[data-person-id="torka"]').click();
   assert.equal(el.dataset.personId, 'torka');

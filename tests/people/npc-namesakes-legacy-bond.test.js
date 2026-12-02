@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ID, DEATH, cast, note, person } from './npc-alias-lines.helpers.js';
-import { dossierMap } from '../../ui/select/people-parts.js';
+import { dossierOne } from '../../ui/select/dossier-one.js';
 import { ownersOf } from '../../modules/people/meters/npc-meters-parts/owners.js';
 
 const guard = (id, who, extra = {}) => person(id, 'Guard', [], { secrets: [note(who)], ...extra });
@@ -48,7 +48,8 @@ test('the dead namesake\'s dossier page shows no meter change, ladder or note of
     state.domains.people.bonds = { npcs: { npc_guard: { ...legacy([ID]), lastEvent: { at: 1, events: [], log: [recent] } } } };
     const read = (name, args) => (h.registry.query(name) ? h.runQuery(name, args, state) : null);
     const asked = [];
-    const pages = dossierMap((name, args) => { const out = read(name, args); if (name === 'npc.meters' || name === 'npc.next') asked.push([name, args.id, out?.key ?? out]); return out; });
+    const watch = (name, args) => { const out = read(name, args); if (name === 'npc.meters' || name === 'npc.next') asked.push([name, args.id, out?.key ?? out]); return out; };
+    const pages = Object.fromEntries(['npc_guard-a', 'npc_guard-b'].map(id => [id, dossierOne(watch, id)]));
     assert.deepEqual(asked.filter(([, id]) => id === 'npc_guard-b').map(row => row[2]), [null, null], JSON.stringify(asked));
     assert.equal(asked.find(([name, id]) => name === 'npc.meters' && id === 'npc_guard-a')[2], 'npc_guard', 'the living one still reads it');
     const gone = JSON.stringify(pages['npc_guard-b']);

@@ -18,7 +18,7 @@ const TYPING = new Set(['TEXTAREA', 'INPUT', 'SELECT']);
  * Options: `doc`, `host` (where the screen is drawn), `port`, `prefs`, `backStack`, `narrow()` (the phone layout is on), `behind()` (elements made inert while the screen is open),
  * `openPerson(personId)` (the dossier opens over the screen), `makeSetup(repaint)` (a fresh Setup controller, ui/game/setup-controller.js, made each time the screen opens: Settings, Diagnostics and Packs are its pages),
  * `onOpen()` / `onClose()` (the screen came up / went away), `onChanged()` (something was written: the suite redraws).
- * Returns { open(page?), close(), isOpen(), update(vm), view() }.
+ * Returns { open(page?), warm(), close(), isOpen(), update(vm), view() } (`warm()` builds the screen off the page and drops it).
  */
 export function createGameHost(options = {}) {
   const { doc = globalThis.document, host, port, prefs = null, backStack = null, narrow = () => false, behind = () => [], openPerson = null, makeSetup = null, onOpen = null, onClose = null, onChanged = null } = options;
@@ -112,8 +112,19 @@ export function createGameHost(options = {}) {
     return true;
   }
 
+  // The screen built once off the page (never attached) so its code and the first draw are warm before the first tap; no screen is left behind.
+  function warm() {
+    if (screen) return;
+    const fresh = port.view('game');
+    if (!fresh) return;
+    const before = vm;
+    vm = fresh;
+    try { createGameScreen({ pages, homeSub: () => fresh.home, head: () => fresh.head, initial: narrow() ? 'home' : 'people', onClose: () => {} }); } finally { vm = before; }
+  }
+
   return {
     open,
+    warm,
     close: () => close(),
     isOpen: () => screen !== null,
     view: () => (screen ? port.view('game') : null),

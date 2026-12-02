@@ -32,7 +32,9 @@ import { recordedAt, repairedAt, unrecordedAt } from './unrecorded.js';
 import { liveOffer } from '../port/live-offer.js';
 import { PREFS_KEY } from '../port/prefs-key.js';
 import { pickOf, pickedFocus } from './focus.js';
-import { peopleParts, dossierMap } from './people-parts.js';
+import { peopleParts } from './people-parts.js';
+import { dossierOne } from './dossier-one.js';
+import { dossierList } from './dossier-list.js';
 import { packPresets } from './people-settings/catalog.js';
 import { selectRoster } from './roster.js';
 import { liveLorebookRows } from './packs-lorebook.js';
@@ -124,7 +126,9 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       return { ...bagView(bags, { newStacks: newStacksOf(read('reply.changes', {}), bags) }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit } : {}) };
     },
     people: read => selectPeople(peopleParts(read)),
-    dossier: read => dossierMap(read),
+    // One person's page by store id (`{ personId }`); the library's rows come from `dossierList`, with no per-person query.
+    dossier: (read, args) => (args?.personId ? dossierOne(read, String(args.personId)) : null),
+    dossierList: read => dossierList(read),
     world: (read, args) => withTravel(read, worldOf(read, { atlasView: read('atlas.view', {}), selected: read('atlas.selected', {}) }), args),
     here: read => selectHere(read, ctx()?.chat ?? []),
     // (the News block is the world's news; the map is not read for it)

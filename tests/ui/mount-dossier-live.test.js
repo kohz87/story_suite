@@ -11,10 +11,10 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 test('an open dossier shows the new trust after a port change, and stays open', async () => {
   const doc = installFakeDom();
   const port = createFakePort({ views: fixture('default') });
-  const dossiers = structuredClone(port.view('dossier'));
+  const dossiers = structuredClone(Object.fromEntries(port.view('dossierList').map(row => [row.id, port.view('dossier', { personId: row.id })])));
   const id = Object.keys(dossiers).find(key => dossiers[key].life === 'alive');
   const read = port.view.bind(port);
-  port.view = (name, args) => (name === 'dossier' ? dossiers : read(name, args));
+  port.view = (name, args) => (name === 'dossier' && args?.personId ? dossiers[args.personId] : read(name, args));
   const suite = mountSuite({ port, doc });
   suite.open('people');
   await flush();
@@ -33,9 +33,9 @@ test('an open dossier shows the new trust after a port change, and stays open', 
 test('a person shown in place from the library is the one drawn again after a port change', async () => {
   const doc = installFakeDom();
   const port = createFakePort({ views: fixture('default') });
-  const dossiers = structuredClone(port.view('dossier'));
+  const dossiers = structuredClone(Object.fromEntries(port.view('dossierList').map(row => [row.id, port.view('dossier', { personId: row.id })])));
   const read = port.view.bind(port);
-  port.view = (name, args) => (name === 'dossier' ? dossiers : read(name, args));
+  port.view = (name, args) => (name === 'dossier' && args?.personId ? dossiers[args.personId] : read(name, args));
   const suite = mountSuite({ port, doc });
   suite.open('people');
   await flush();

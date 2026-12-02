@@ -128,7 +128,16 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const pictureChanged = () => { bumpPersonaStamp(); frame.request(); };
   for (const name of PERSONA_PICTURE_EVENTS) if (types[name]) ctx()?.eventSource?.on?.(types[name], pictureChanged);
   refresh();
+  // When the page is idle the first tap on the card's buttons is made as quick as a later one. A chat loaded later (the welcome page, a chat switch) has its own
+  // people and scene, so the warm-up runs again for it, once the chat's first events have settled.
+  let stopWarm = suite.warm();
+  let warmTimer = null;
+  const rewarm = () => { clearTimeout(warmTimer); warmTimer = setTimeout(() => { stopWarm(); stopWarm = suite.warm(); }, 400); };
+  if (types.CHAT_CHANGED) ctx()?.eventSource?.on?.(types.CHAT_CHANGED, rewarm);
   return () => {
+    clearTimeout(warmTimer);
+    if (types.CHAT_CHANGED) ctx()?.eventSource?.removeListener?.(types.CHAT_CHANGED, rewarm);
+    stopWarm();
     frame.cancel();
     for (const off of offs) off();
     for (const name of ST_EVENTS) if (types[name]) ctx()?.eventSource?.removeListener?.(types[name], frame.request);

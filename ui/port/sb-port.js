@@ -27,6 +27,7 @@ import { portraitCommand } from './people-portrait.js';
 import { manageCommand } from './people-manage.js';
 import { dataCommand, isDataKey } from './people-data.js';
 import { arcController } from '../../modules/arc/controller.js';
+import { pageHandles } from '../../modules/people/runtime/handles.js';
 
 /** The page event `port.open` sends when the view's own opener does not open the window (nothing in Story Suite answers it since the old view went; a window no one answers is "not available"). */
 export const OPEN_EVENT = 'story-suite:open';
@@ -101,7 +102,8 @@ export function createSbPort({ sdk, writes = null, tools = null, selectors = {},
       const select = Object.hasOwn(selectors, tab) ? selectors[tab] : null;
       if (typeof select !== 'function') return null;
       try {
-        const vm = select(read, args);
+        const scope = pageHandles.readScope;   // (NPC State shares one people list among the queries of this one read)
+        const vm = typeof scope === 'function' ? scope(() => select(read, args)) : select(read, args);
         return vm === undefined ? null : vm;
       } catch (error) {
         try { onError?.(tab, error); } catch { /* a broken listener must not break the view */ }

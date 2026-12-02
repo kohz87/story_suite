@@ -6,12 +6,12 @@ const rankOf = p => (p.life !== 'alive' ? 4 : p.inParty ? 0 : p.here ? 1 : p.fol
 const seenOf = p => (Number.isInteger(p.seenTurn) ? p.seenTurn : -1);
 
 /**
- * Everyone in the port's `dossier` view once (it holds each person under the id and the lower-case name): party, here, followed, then the last seen first;
+ * Everyone in the port's `dossierList` rows once (a map by id also works): party, here, followed, then the last seen first;
  * the dead last (the most recently seen of them first). People who rank and were seen alike keep the view's order.
  */
 export function libraryPeople(view) {
   const seen = new Set();
-  return Object.values(view ?? {}).filter(vm => vm && typeof vm === 'object' && vm.id && !seen.has(vm.id) && seen.add(vm.id))
+  return (Array.isArray(view) ? view : Object.values(view ?? {})).filter(vm => vm && typeof vm === 'object' && vm.id && !seen.has(vm.id) && seen.add(vm.id))
     .sort((a, b) => rankOf(a) - rankOf(b) || seenOf(b) - seenOf(a));
 }
 

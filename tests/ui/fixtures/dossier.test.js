@@ -42,11 +42,12 @@ test('secret counts match the items; locked items carry only the rule', () => {
 });
 
 test('dossierFor returns a deep copy, or null for an unknown id', () => {
+  const habits = DOSSIERS.temiwa.profile.habits.length;
   const a = dossierFor('temiwa');
   a.meters.trust = 99;
   a.profile.habits.push('x');
   assert.equal(DOSSIERS.temiwa.meters.trust, 22);
-  assert.equal(DOSSIERS.temiwa.profile.habits.length, 3);
+  assert.equal(DOSSIERS.temiwa.profile.habits.length, habits);
   assert.equal(dossierFor('nobody'), null);
 });
 

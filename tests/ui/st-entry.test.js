@@ -5,7 +5,7 @@ import { installFakeDom } from './helpers/dom.js';
 import { startView } from '../../ui/entry/start.js';
 import { buildSelectors } from '../../ui/select/build.js';
 
-const TABS = ['card', 'now', 'chat', 'you', 'bag', 'people', 'dossier', 'world', 'here', 'journal', 'story', 'scene', 'flags', 'game', 'settings'];
+const TABS = ['card', 'now', 'chat', 'you', 'bag', 'people', 'dossier', 'dossierList', 'world', 'here', 'journal', 'story', 'scene', 'flags', 'game', 'settings'];
 
 function page() {
   const doc = installFakeDom();
