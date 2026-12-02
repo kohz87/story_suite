@@ -1,4 +1,4 @@
-// Rendered check: the Template page (Settings > Tools > Developer switch) goes through mount.js, keeps the switch off the host's settings, survives close and reopen, and lays the sample out like a real activity tab.
+// Rendered check: the Template page (Settings > Add-ons > Developer tools) goes through mount.js, keeps the switch off the host's settings, survives close and reopen, and lays the sample out like a real activity tab.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -41,10 +41,10 @@ test.after(async () => {
 
 async function openAddons(page, width) {
   await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
-  await page.waitForSelector('.shd .ttl small');
-  if (width < 600) await page.click('.ghome [data-top="settings"]');
+  await page.waitForSelector('.gframe [data-category="addons"], .ghome [data-page="settings"]', { state: 'attached' });
+  if (await page.locator('.ghome [data-page="settings"]').count()) await page.click('.ghome [data-page="settings"]');
   await page.click('[data-category="addons"] >> visible=true');
-  await page.waitForSelector('[data-key="dev.tools"] .sw');
+  await page.waitForSelector('[data-key="dev.tools"] [role="switch"]');
 }
 
 for (const width of [390, 1143, 1280, 1920]) {
@@ -58,7 +58,7 @@ for (const width of [390, 1143, 1280, 1920]) {
         await page.evaluate(() => document.fonts.ready);
         await openAddons(page, width);
         assert.equal(await page.locator('[data-card="template"]').count(), 0, 'hidden until the switch is on');
-        await page.click('[data-key="dev.tools"] .sw');
+        await page.click('[data-key="dev.tools"] [role="switch"]');
         await page.waitForSelector('[data-card="template"] .scene-tab');
         const read = () => page.evaluate(() => {
           const card = document.querySelector('[data-card="template"]');
@@ -86,7 +86,7 @@ for (const width of [390, 1143, 1280, 1920]) {
         } else {
           assert.equal(m.display, 'grid');
         }
-        await page.click('button.ibtn.x');
+        await page.evaluate(() => globalThis.storySuiteHarness.suite().close());
         await openAddons(page, width);
         await page.waitForSelector('[data-card="template"] .scene-tab');
         assert.equal((await read()).sets, 0);

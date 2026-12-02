@@ -147,8 +147,8 @@ test('open(tab) closes a person\'s page left open over the tabs', () => {
   const doc = installFakeDom();
   const suite = mountSuite({ port: createFakePort(), doc });
   suite.open('people');
-  const card = doc.body.querySelector('.gframe .pc');
-  assert.ok(card, 'a person card');
+  const card = [...doc.body.querySelectorAll('.gframe .pc')].find(c => c.dataset.personId === 'temiwa');
+  assert.ok(card, 'a person card with a person page');
   card.click();
   assert.ok(doc.body.querySelector('.dossier'), 'the person page is open');
   suite.close();

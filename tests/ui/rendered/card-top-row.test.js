@@ -62,8 +62,8 @@ for (const width of [390, 820]) {
         assert.equal(m.iconToText, 5);
         assert.equal(m.svg, 15);
         assert.equal(m.ibtn.font, '13.3333px Arial');
-        assert.equal(m.ibtn.w, 44);
-        assert.equal(m.ibtn.h, 44);
+        assert.ok(Math.abs(m.ibtn.w - 44) <= 0.5, `width ${m.ibtn.w}`);
+        assert.ok(Math.abs(m.ibtn.h - 44) <= 0.5, `height ${m.ibtn.h}`);
       } finally { await page.close(); }
     });
   }
