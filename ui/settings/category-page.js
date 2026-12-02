@@ -15,7 +15,7 @@ export function renderCategoryPage(category, ctx = {}, content = [], tail = []) 
   return h('section', { class: 'setw2', dataset: { category: category.id } },
     back,
     h('div', { class: 'cath' }, h('h2', category.id === 'prompts' ? `Settings › ${category.name}` : category.name), category.count ? h('small', { class: 'cnt' }, plural(category.count)) : null),
-    h('div', { class: 'gcols' }, boxes.length ? boxes : h('p', { class: 'fine' }, 'Nothing to set here yet.')),
+    h('div', { class: 'gcols gmason' }, boxes.length ? boxes : h('p', { class: 'fine' }, 'Nothing to set here yet.')),
     tail,
   );
 }

@@ -85,8 +85,8 @@ export function mountSuite(options = {}) {
   // The game screen (the card's top-right button, the drawer's Settings) is the one full screen; a port with no game view says so through its own command.
   const openGame = page => {
     if (gameHost.open(typeof page === 'string' ? page : null)) return true;
-    port.command('suite.settings', {});
-    return false;
+    // (a story page with no game view: Settings opens instead)
+    return page !== 'settings' && gameHost.open('settings');
   };
   const views = defaultViews({
     port, prefs, backStack, doc, tabHost: () => tabHost, onGame: openGame, game: { isOpen: () => gameHost.isOpen(), close: () => gameHost.close() },

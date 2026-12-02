@@ -11,6 +11,7 @@ import { can } from '../runtime/can.js';
 import { SCENE_SPOILERS } from '../select/director-rows.js';
 
 const PHONE = 720;
+const SETUP_PAGES = new Set(['settings', 'diagnostics', 'packs']);
 const TYPING = new Set(['TEXTAREA', 'INPUT', 'SELECT']);
 
 /**
@@ -89,14 +90,15 @@ export function createGameHost(options = {}) {
 
   function open(page = null) {
     const fresh = port.view('game');
-    if (!fresh) return false;
-    vm = fresh;
+    // (no game view, say a selector threw: Settings, Diagnostics and Packs still open, so the reader can reach what lists the error; the story pages need the view)
+    if (!fresh && (!makeSetup || !SETUP_PAGES.has(page ?? 'settings'))) return false;
+    vm = fresh ?? {};
     if (screen) { screen.show(page ?? screen.current()); return true; }
     opener = doc?.activeElement ?? null;
     setup = makeSetup ? makeSetup(() => screen?.refresh()) : null;
     screen = createGameScreen({
       pages: setup ? { ...pages, ...setupPageBuilders(setup, { repaint: () => screen?.refresh() }) } : pages, setup, homeSub: () => vm.home, head: () => vm.head,
-      initial: page ?? (narrow() ? 'home' : 'people'), onClose: () => close(),
+      initial: page ?? (!fresh ? 'settings' : narrow() ? 'home' : 'people'), onClose: () => close(),
     });
     hold = createPressHold(screen.el, doc, () => screen?.refresh());
     screen.el.addEventListener('keydown', tabTrap(screen.el, { doc, isOn: () => Boolean(screen) }));

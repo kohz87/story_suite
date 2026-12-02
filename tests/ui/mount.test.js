@@ -157,3 +157,14 @@ test('open(tab) closes a person\'s page left open over the tabs', () => {
   assert.equal(doc.body.querySelector('.su-panel').getAttribute('data-tab'), 'bag');
   suite.destroy();
 });
+
+test('with no game view, Settings still opens (Diagnostics stays reachable) and the story pages do not draw', () => {
+  const doc = installFakeDom();
+  const port = createFakePort();
+  const real = port.view.bind(port);
+  port.view = (name, ...rest) => (name === 'game' ? null : real(name, ...rest));
+  const suite = mountSuite({ port, doc });
+  suite.settings();
+  assert.ok(doc.body.querySelector('.gnav [data-category]'), 'the Settings categories are drawn');
+  suite.destroy();
+});

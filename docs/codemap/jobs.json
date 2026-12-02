@@ -516,6 +516,7 @@
   "tests/ui/rendered/desktop-width.test.js": "Rendered check of the tablet layout at every width: the floating window, and the card, strip and page filling it with no side column.",
   "tests/ui/rendered/dossier-desk.test.js": "Rendered check of the dossier sheet's layout by window width: two columns with straight story rows on a desktop, one scrolling column with each value under its reason on a phone.",
   "tests/ui/rendered/people-editor-desk.test.js": "Rendered check of NPC State's desktop editor layout: both columns' fields in order, ids kept, everything back in place under 1,100 px, the late appearance section.",
+  "tests/ui/rendered/settings-layout.test.js": "Rendered check of Settings inside the game screen: a category keeps its two-column flow and a list editor field keeps its left caption.",
   "tests/ui/rendered/reply-card.test.js": "Rendered check of the reply card at phone and desktop widths: no overflow, one pool row, equal centred tabs, the corner clear, full-width phone actions, the swipe band clear and the strip's fade.",
   "tests/ui/rendered/settings-walk-dom.test.js": "Rendered check: the settings walk's in-page readers list and read the harness Settings controls (row keys, module and feature switches, actions) and follow a click.",
   "tests/ui/rendered/sheet-desk.test.js": "Rendered check of the desktop sheet frame: 640 px centred panel, full-window dim, pinned head and action row, unchanged under 1100 px.",
