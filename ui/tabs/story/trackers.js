@@ -27,6 +27,7 @@ function editTracker(t, ctx) {
     title: `Edit ${t.name}`,
     content: form,
     save: form.editable ? 'Save' : null,
+    onCancel: () => ctx.refresh?.(),
     onSave: async ({ setError }) => {
       const { fields, error } = form.collect();
       if (error) { setError(error); return false; }

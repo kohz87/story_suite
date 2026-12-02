@@ -33,7 +33,7 @@
 .su-root .ew-label { font: 800 13.5px/1.4 var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-soft); }
 .su-root .ew-hint { color: var(--g-muted); font: 700 12.5px/1.45 var(--su-font, Nunito, system-ui, sans-serif); }
 .su-root .ew-input {
-  width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--g-fieldline); border-radius: 10px; background: var(--g-field); color: var(--g-ink);
+  width: 100%; min-height: 44px; margin: 0; padding: 10px 12px; border: 1px solid var(--g-fieldline); border-radius: 10px; background: var(--g-field); color: var(--g-ink);
   font: 700 15px/1.4 var(--su-font, Nunito, system-ui, sans-serif);
 }
 .su-root .ew-input:focus { outline: 2px solid var(--g-accent); outline-offset: 1px; }
@@ -47,6 +47,16 @@
 .su-root .ew-note small { color: var(--g-muted); font-weight: 800; font-size: 12px; }
 .su-root .ew-check { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-height: 44px; color: var(--g-soft); font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); cursor: pointer; }
 .su-root .ew-check input { accent-color: var(--g-accent); width: 18px; height: 18px; margin: 0; }
+
+/* A list editor's items (Settings: feelings, stages, the ladder): each item a bordered group of fields */
+.su-root .ew-ov .erow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; padding: 14px; border: 1px solid var(--g-line); border-radius: 12px; background: var(--g-box); }
+.su-root .ew-ov .erow.unused { border-color: rgba(240, 184, 74, 0.55); }
+.su-root .ew-ov .erow .ew-field.wide { grid-column: 1 / -1; }
+.su-root .ew-ov .erow > .ew-btn { justify-self: start; }
+.su-root .ew-ov .erow .eun { grid-column: 1 / -1; color: #ffc266; font-size: 12.5px; }
+.su-root .ew-ov .eadd { justify-self: start; }
+.su-root .ew-ov .eerr { margin: 0; color: var(--g-bad); }
+.su-root[data-scheme="light"] .ew-ov .erow .eun { color: #8a5300; }
 
 /* The footer: the error line over Cancel and Save */
 .su-root .ew-foot {

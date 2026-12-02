@@ -66,7 +66,9 @@ for (const width of [390, 1280]) {
     const page = await openPeople(width);
     const ed = s => page.locator(`[data-edit="people.customMeters"] ${s}`);
     await page.click('.srow[data-key="people.customMeters"] button');
-    await page.click('.srow[data-key="people.customMeters"] button');
+    await page.waitForSelector('.ew-ov [data-edit="people.customMeters"]');
+    await page.click('.ew-ov .eadd');
+    await page.click('.ew-ov .eadd');
     await ed('[data-f="0.name"]').click();
     await page.keyboard.press('Control+A');
     await page.keyboard.type('Fear');
@@ -74,7 +76,7 @@ for (const width of [390, 1280]) {
     assert.equal(await page.evaluate(() => document.activeElement?.dataset?.f), '0.min', 'the clicked field has the focus');
     await page.keyboard.press('Control+A');
     await page.keyboard.type('5');
-    await ed('.erow[data-i="1"] > .btn2').click();
+    await ed('.erow[data-i="1"] > .ew-btn').click();
     await page.waitForFunction(() => globalThis.kept['people.customMeters']?.length === 1);
     assert.deepEqual(await page.evaluate(() => globalThis.kept['people.customMeters'].map(m => [m.name, m.min])), [['Fear', 5]]);
     await ed('[data-f="0.max"]').click();
