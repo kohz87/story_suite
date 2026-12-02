@@ -17,8 +17,9 @@ function playScreen(definition) {
   return { screen: tab ?? null, cardOnly: !tab && screens.length > 0 && screens.every(screen => Array.isArray(screen.mounts) && screen.mounts.includes('card')) };
 }
 
-/** Whether a tracker shows in You: a chat block's own `show.card` (Show in You); a pack's from this chat's switch (`inYou[id]`), else on. */
+/** Whether a tracker shows in You: never for one drawn on the card only; a chat block's own `show.card` (Show in You); a pack's from this chat's switch (`inYou[id]`), else on. */
 export function shownInYou(row, definition, inYou = {}) {
+  if (playScreen(definition).cardOnly) return false;
   if (row.packId === 'chat') return definition.show?.card === true;
   if (typeof inYou?.[row.module] === 'boolean') return inYou[row.module];
   return typeof definition.show?.card === 'boolean' ? definition.show.card : true;

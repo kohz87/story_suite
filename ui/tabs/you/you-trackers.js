@@ -14,5 +14,6 @@ export function youTrackers(model, onEdit = null) {
     h('div', { class: 'you-sh' },
       h('h3', { class: 'you-sct' }, 'Trackers', model.packs ? h('small', { class: 'you-cnt' }, model.packs) : null),
       onEdit ? button({ label: 'Edit', className: 'you-edit', dataset: { act: 'trackers-edit' }, onClick: () => onEdit() }) : null),
-    groups.map(group => trackerGroup(group, 'you', youCard)));
+    groups.map(group => trackerGroup(group, 'you', youCard)),
+    model.hint ? h('p', { class: 'tk-hint' }, model.hint) : null);
 }

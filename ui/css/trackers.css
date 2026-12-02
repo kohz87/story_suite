@@ -13,7 +13,11 @@
   --tk-negink:#b3261e;--tk-meter:#6c4df0;--tk-chipbg:#f0f0f6;--tk-chipline:#c6c8d6;--tk-chipink:#2b2f43;--tk-off:#c6c8d6;--tk-on:#1f8a5a
 }
 .you-trk{margin-top:6px}
-.you-trk .you-cnt{margin-left:6px;font:700 12px var(--su-font);color:var(--tk-label)}
+.you-trk .tk-hint,.tk-story .tk-hint{font:400 12.5px/1.5 var(--su-font,Nunito,system-ui,sans-serif);color:var(--tk-label);margin:6px 2px 0}
+/* The You section headings (Skills, Trackers) as the trackers mock draws them: a blue bar down the heading line with its Edit. */
+.you-tab .you-sh{border-left:3px solid #4aa3ff;padding-left:9px;margin:6px 0 10px}
+.you-tab .you-sh .you-sct{margin:0;font:900 13px/1.5 var(--su-font,Nunito,system-ui,sans-serif);letter-spacing:.04em;color:#c9cbe0}
+.you-trk .you-cnt{margin-left:6px;font:700 13px var(--su-font);letter-spacing:0;color:var(--tk-label)}
 
 /* A group box: its ▾/▸ header, then the cards. */
 .tk-grp{border:1px solid var(--tk-line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--tk-box)}

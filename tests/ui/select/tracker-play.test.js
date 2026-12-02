@@ -46,6 +46,7 @@ test('a chat block with no screen shows its own fields; its Show in You is its s
   assert.equal(shownInYou({ packId: 'chat', module: 'x' }, { show: { card: true } }), true);
   assert.equal(shownInYou({ packId: 'p', module: 'x' }, {}), true);
   assert.equal(shownInYou({ packId: 'p', module: 'x' }, {}, { x: false }), false);
+  assert.equal(shownInYou({ packId: 'p', module: 'x' }, { screens: [{ mounts: ['card'], layout: {} }] }, { x: true }), false, 'a card-only module is never in You');
 });
 
 test('You lists only the trackers shown in You and, in a map, only the keys away from 0 with the pack\'s words; an only-empty group is folded', () => {
@@ -76,4 +77,12 @@ test('the Story page lists every tracker and key; a map over ten keys shows the 
   assert.equal(fame.parts[0].more.rows.length, 11);
   assert.equal(fame.showInYou, false, 'a hidden tracker is still listed with its switch off');
   assert.deepEqual(story.groups.map(group => group.open), [true, true]);
+});
+
+test('the You hint names the groups and the maps that leave out their keys at 0; one map without a noun says "keys"; no group, no hint', () => {
+  const group = (title, trackers) => ({ key: title.toLowerCase(), title, trackers });
+  const map = (name, noun) => ({ id: name, name, showInYou: true, parts: [{ type: 'map', noun, rows: [{ key: 'a', value: 3 }] }] });
+  assert.equal(trackersForYou({ groups: [group('Reputation', [map('Standing')])] }).hint, 'Grouped the way the pack groups them (its Reputation tab). Standing shows only the keys that have moved from 0; the Story page shows all of them.');
+  assert.equal(trackersForYou({ groups: [group('Holding', [{ id: 'h', name: 'H', showInYou: true, parts: [{ type: 'lines', rows: [] }] }])] }).hint, 'Grouped the way the pack groups them (its Holding tab).');
+  assert.equal(trackersForYou({ groups: [] }).hint, '');
 });

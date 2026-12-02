@@ -4,7 +4,7 @@ import { button } from '../../kit/controls.js';
 
 /** Builds the list; `onAdd(id)` returns a promise of the engine's answer ({ ok, message? }); `onClose()` is called on success (the window's own Close button does the rest). */
 export function templatesSheet(templates, { onAdd, onClose } = {}) {
-  const note = h('p', { class: 'ew-hint', role: 'status' }, 'A new tracker starts hidden from Now: switch Show on Now on when you want it there.');
+  const note = h('p', { class: 'ew-hint', role: 'status' }, 'A new tracker starts hidden from You: switch Show in You on when you want it there.');
   const add = async (id) => {
     const answer = await onAdd?.(id);
     if (answer?.ok === false) note.textContent = String(answer.message || 'That tracker could not be added.');

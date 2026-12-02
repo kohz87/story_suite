@@ -182,8 +182,9 @@ test('only the holding starts off, and the checker takes startsOff as true or no
     assert.equal(Object.hasOwn(check({}).definitions[0], 'startsOff'), false);
 });
 
-// (1.3.0 moved all three: Standing and Fame gained their play words, the Guild kept only its rank; each moved a stateVersion with a migration)
-test('the three modules of 1.3.0 keep their hashes, so chats that pinned them are not moved', () => {
+// (1.3.0 moved all three: Standing and Fame gained their play words, the Guild kept only its rank; each moved a stateVersion with a migration,
+// so a chat that pinned 1.2.1 sees "Migration available". This pins the new hashes so a later change to them is deliberate.)
+test('the first three modules of 1.3.0 have these hashes (each changed from 1.2.1, so a chat pinned on 1.2.1 is offered a migration)', () => {
     const pack = ersveil();
     const checked = validateDataModules(pack.content.dataModules, { packId: pack.id, capabilities: pack.requires.capabilities });
     assert.deepEqual(checked.definitions.slice(0, 3).map(dataModuleHash), [

@@ -63,7 +63,7 @@ const PACKS = {
     rows: [
       tracker('standing', 'Standing', 'from Ersveil frontier rules', 'your name with each power'),
       tracker('fame', 'Fame', 'from Ersveil frontier rules', 'how widely you are known', { canMigrate: true, migrateTo: '2.7.1' }),
-      tracker('guild', 'Adventurer Guild membership', 'from Ersveil frontier rules', 'rank and dues'),
+      tracker('guild', 'Adventurer Guild membership', 'from Ersveil frontier rules', 'your rank, a chip under your name on the card'),
       tracker('holding', 'Your Holding', 'from Ersveil frontier rules', 'a seat, loyalty and officers', { on: false, locked: false }),
       tracker('ships-stores', 'Wind egg ledger', 'your own', 'who wants the third shell, and what they offered', { own: true, canEdit: true }),
     ],

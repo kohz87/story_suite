@@ -7,6 +7,7 @@ import { lorebookView } from './packs-lorebook.js';
 import { cardRowState } from '../../packs/card-make/plan.js';
 import { selectPackRows } from './packs-rows.js';
 import { selectCustomData } from './custom-data.js';
+import { shownInYou } from './tracker-groups.js';
 
 const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 const text = value => (typeof value === 'string' ? value.trim() : '');
@@ -67,7 +68,7 @@ function selectPairing(rows, pairing) {
 }
 
 // This chat's data modules as Custom data items. (The RPG's own blocks — Character, Skills, Foes, its rules — are data modules too, but the RPG owns them.)
-function trackerItems(rows, names) {
+function trackerItems(rows, names, inYou) {
   return rows.map(row => {
     const definition = definitionOf(row);
     const fields = Object.keys(definition?.state ?? {}).length;
@@ -76,7 +77,7 @@ function trackerItems(rows, names) {
     return {
       id: text(row.module),
       name: text(definition?.name) || text(row.module),
-      desc: [pinned ? `${fields} field${fields === 1 ? '' : 's'}` : '', pinned && definition?.show?.card ? 'shown on Now' : '', !pinned && row.available === false ? text(row.reason) : ''].filter(Boolean).join(' · '),
+      desc: [pinned ? `${fields} field${fields === 1 ? '' : 's'}` : '', pinned && definition && shownInYou(row, definition, inYou) ? 'shown in You' : '', !pinned && row.available === false ? text(row.reason) : ''].filter(Boolean).join(' · '),
       on: pinned,
       source: own ? 'own' : 'pack',
       from: own ? 'your own' : `from ${names[text(row.packId)] || text(row.packId) || 'a pack'}`,
@@ -88,7 +89,7 @@ function trackerItems(rows, names) {
 }
 
 /**
- * `answers` = { list: packs.list, setup: dataModules.setup, pairing, lorebook (the world packs' lorebook rows, packs-lorebook.js) }. → the contract's `packs`:
+ * `answers` = { list: packs.list, setup: dataModules.setup, pairing, inYou (this chat's Show in You switches for pack trackers), lorebook (the world packs' lorebook rows, packs-lorebook.js) }. → the contract's `packs`:
  * `rows` (one per installed pack, packs-rows.js), `pairing` (format 4 only) and `trackers` (custom-data.js: this chat's data modules, each with its switch).
  */
 export function selectPacks(answers) {
@@ -103,7 +104,7 @@ export function selectPacks(answers) {
     rows: packs.map(pack => packRow(pack, a.lorebook)),
     ...(pairing ? { pairing } : {}),
     trackers: {
-      ...selectCustomData(trackerItems(setup.filter(row => !roleOf(row)), names), DM_LIMITS.pins),
+      ...selectCustomData(trackerItems(setup.filter(row => !roleOf(row)), names, a.inYou), DM_LIMITS.pins),
       ...(rpgOwned.length ? { rpgOwned } : {}),
     },
   };

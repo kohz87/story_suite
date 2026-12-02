@@ -14,7 +14,19 @@ function youPart(part) {
   return rows.length ? { ...part, rows, filtered: true } : { type: 'none', text: NONE };
 }
 
-/** `model` = selectPlayTrackers' answer → the same shape with the You cut; each group has `open` (false when it has only empty lines). */
+const and = words => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0] ?? '');
+
+// The line under the You groups (the mock's): how they are grouped, and which maps leave out their keys at 0 ('' with no group).
+function youHint(groups, maps) {
+  if (!groups.length) return '';
+  const titles = groups.map(group => group.title).filter(Boolean);
+  const grouped = `Grouped the way the pack groups them${titles.length ? ` (its ${and(titles)} tab${titles.length > 1 ? 's' : ''})` : ''}.`;
+  if (!maps.length) return grouped;
+  const nouns = [...new Set(maps.map(t => t.noun || 'keys'))];
+  return `${grouped} ${and(maps.map(t => t.name))} show${maps.length > 1 ? '' : 's'} only the ${and(nouns)} that have moved from 0; the Story page shows all of them.`;
+}
+
+/** `model` = selectPlayTrackers' answer → the same shape with the You cut and its `hint`; each group has `open` (false when it has only empty lines). */
 export function trackersForYou(model = {}) {
   const groups = (model.groups ?? []).map(group => {
     const trackers = group.trackers.filter(t => t.showInYou).map(t => {
@@ -24,7 +36,8 @@ export function trackersForYou(model = {}) {
     });
     return { ...group, trackers, open: trackers.some(t => t.parts.some(part => part.type !== 'empty')) };
   }).filter(group => group.trackers.length);
-  return { count: model.count ?? '', packs: model.packs ?? '', groups };
+  const maps = (model.groups ?? []).flatMap(group => group.trackers).filter(t => t.showInYou).flatMap(t => t.parts.filter(part => part.type === 'map').slice(0, 1).map(part => ({ name: t.name, noun: part.noun })));
+  return { count: model.count ?? '', packs: model.packs ?? '', groups, hint: youHint(groups, maps) };
 }
 
 // A Story copy of one part: a map longer than ten keys shows its keys away from 0 and enough at 0 to make five, in the pack's order; `more` the rest.

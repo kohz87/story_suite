@@ -4,6 +4,8 @@ import { h } from '../../kit/dom.js';
 import { button, toggle } from '../../kit/controls.js';
 import { trackerCard, trackerGroup } from '../../tabs/story/tracker-play.js';
 
+const HINT = 'A pack’s trackers are switched on in Packs › Custom data; your own are added here. Each shows the way its pack lays it out (tiles, a signed bar for −100…100, a meter for 0…100).';
+
 /**
  * `model` = the Story cut of the trackers (ui/select/tracker-views.js), `templates` the starter templates; ctx = { command(name, payload), openTrackers(where) }.
  * → the section element.
@@ -20,5 +22,6 @@ export function buildTrackersSection(model = {}, templates = [], ctx = {}) {
     h('div', { class: 'tk-st' }, h('span', null, 'Trackers', model.count ? h('small', { class: 'tk-cnt' }, model.count) : null), add),
     groups.length
       ? h('div', { class: ['tk-cols', groups.length === 1 ? 'one' : null] }, columns)
-      : h('p', { class: 'ghint' }, templates.length ? 'No trackers yet. Add one from a template, or turn on a pack’s in Packs.' : 'No trackers yet. A pack’s trackers are turned on in Packs.'));
+      : h('p', { class: 'ghint' }, templates.length ? 'No trackers yet. Add one from a template, or turn on a pack’s in Packs.' : 'No trackers yet. A pack’s trackers are turned on in Packs.'),
+    groups.length ? h('p', { class: 'ghint tk-hint' }, HINT) : null);
 }

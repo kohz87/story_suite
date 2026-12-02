@@ -24,6 +24,7 @@ test('the You tab draws Trackers under Skills: its pack, the groups, each card w
   assert.deepEqual(texts(section, '.tk-name'), ['Standing with the powers · the ones you have met', 'Fame by region · where you are known', 'Your Holding']);
   assert.deepEqual(texts(section.querySelector('[data-tracker="pack.ersveil-game/standing"]'), '.tk-v'), ['+6', '-4', '+2', '+12', '-15']);
   assert.equal(section.querySelector('[data-tracker="pack.ersveil-game/standing"] .tk-bar i.neg').style.getPropertyValue('left'), '48%');
+  assert.equal(section.querySelector('.tk-hint').textContent, 'Grouped the way the pack groups them (its Reputation and Holding tabs). Standing with the powers and Fame by region show only the powers and regions that have moved from 0; the Story page shows all of them.');
   section.querySelector('[data-act="trackers-edit"]').click();
   assert.equal(opened, 1);
 });
@@ -55,6 +56,7 @@ test('the Story page lists every tracker with Show in You and Edit; the long map
   const el = buildTrackersSection(trackersForStory(model({ 'pack.ersveil-game/holding': false })), [{ id: 'quest-log', name: 'Quest log', about: '' }], { command: (name, payload) => sent.push([name, payload]), openTrackers: where => opened.push(where) });
   assert.equal(el.querySelector('.tk-st').textContent, 'Trackers3 from Frontier rules+ Add from a template');
   assert.equal(el.querySelectorAll('.tk-col').length, 2);
+  assert.match(el.querySelector('.tk-hint').textContent, /^A pack’s trackers are switched on in Packs › Custom data; your own are added here\./);
   assert.deepEqual(el.querySelectorAll('[data-act="tracker-you"]').map(sw => sw.getAttribute('aria-checked')), ['true', 'true', 'false']);
   const fame = el.querySelector('[data-tracker="pack.ersveil-game/fame"]');
   assert.equal(fame.querySelectorAll('.tk-row').length, 16);
