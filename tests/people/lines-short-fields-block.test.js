@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SHORT_FIELDS_PROMPT_BLOCK } from '../../modules/people/lines-short-fields-block.js';
 
-const APPROVED = 'Keep each dossier field short: Personality, Voice and Background in two or three short sentences; Habits and Mannerisms as a short list, one item per line. When something changes, rewrite the field instead of adding to it.';
+const APPROVED = 'Keep each dossier field short: Personality, Speech and Background in two or three short sentences; Mannerisms as a short list, one item per line. When something changes, rewrite the field instead of adding to it.';
 
 test('the block carries the owner-approved wording verbatim', () => {
     assert.equal(SHORT_FIELDS_PROMPT_BLOCK.text, APPROVED);

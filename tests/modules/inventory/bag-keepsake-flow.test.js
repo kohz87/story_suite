@@ -105,3 +105,13 @@ test('a person who is not travelling with you keeps their keepsake in the dossie
     assert.deepEqual(bag(host).equipment.map(group => group.name), ['You']);
     await same(t, host, 'given to someone not travelling');
 });
+
+test('a companion who is away keeps their keepsake in Equipment', async t => {
+    const host = await story(t);
+    await host.send('Give.', reply('Give.', ['- item Yew bow | to: Sai']));
+    assert.deepEqual(bag(host).equipment.map(group => group.name), ['You', 'Sai']);
+    await host.send('Away.', reply('Sai leaves.', ['+ away Sai — scouting the north road | back: June 9']));
+    assert.deepEqual(host.sdk.query('people.travelling').map(row => row.present), [false], 'Sai is away but still travelling');
+    assert.deepEqual(bag(host).equipment.map(group => group.name), ['You', 'Sai']);
+    await same(t, host, 'away with a keepsake');
+});
