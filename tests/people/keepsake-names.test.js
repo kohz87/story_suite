@@ -66,3 +66,15 @@ test('round trip: the label the narrator is shown removes the keepsake and does 
     assert.match(abilityFields({ keepsake: '+ Yew bow (rare, worn) — from Rav' }, held).problems[0], /already one of their keepsakes/);
     assert.equal(abilityFields({ keepsake: '+ Map (faded)' }, held).set.keepsake, '+ Map (faded)');
 });
+
+test('round trip: long names and names that end in a mark bracket as stored', async () => {
+    const { abilityFields } = await import('../../modules/people/meters/npc-lines-parts/abilities.js');
+    for (const n of [50, 58]) {
+        const k = { name: 'B'.repeat(n), description: 'rare, worn' };
+        assert.deepEqual(abilityFields({ keepsake: `- ${keepsakeLabel(k)}` }, { keepsakes: [k] }).set, { keepsake: `- ${k.name}` });
+        assert.match(abilityFields({ keepsake: `+ ${keepsakeLabel(k)} — x` }, { keepsakes: [k] }).problems[0], /already one of their keepsakes/);
+    }
+    const coin = { keepsakes: [{ name: 'Lucky coin (rare)', description: '' }] };
+    assert.deepEqual(abilityFields({ keepsake: '- Lucky coin (rare)' }, coin).set, { keepsake: '- Lucky coin (rare)' });
+    assert.match(abilityFields({ keepsake: '+ Lucky coin (rare) — x' }, coin).problems[0], /already one of their keepsakes/);
+});
