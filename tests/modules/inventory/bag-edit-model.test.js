@@ -1,0 +1,49 @@
+// The Bag Edit window's model (H10): the items you hold with their category, container, place and destinations, and the containers it lists.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { bagEditModel } from '../../../modules/inventory/bag-edit-model.js';
+import { standardInventory, stack } from './bag-edit.helpers.js';
+
+const row = (model, name) => model.items.find(item => item.name === name);
+
+test('every item you hold is a row, with its category, what it is inside, and where it is left or worn', () => {
+    const inv = standardInventory();
+    inv.stacks['s-arrows'].in = 's-quiver';
+    inv.stacks['s-bow'].equipped = 'hand';
+    inv.stacks['s-lantern'].place = 'Stray Oar';
+    const model = bagEditModel(inv, { people: [{ id: 'sai', name: 'Sai' }] });
+    assert.equal(model.items.length, 6);
+    assert.deepEqual([row(model, 'Arrows').inside, row(model, 'Arrows').group], ['s-quiver', 'goods']);
+    assert.equal(row(model, 'Yew bow').worn, 'hand');
+    assert.equal(row(model, 'Lantern').place, 'Stray Oar');
+    assert.deepEqual(model.places, ['Stray Oar']);
+});
+
+test('containers are the carried items that hold something; an item may go inside any carried item the nesting rule allows', () => {
+    const inv = standardInventory();
+    inv.stacks['s-arrows'].in = 's-quiver';
+    const model = bagEditModel(inv);
+    assert.deepEqual(model.containers.map(box => box.name), ['Quiver']);
+    const rope = row(model, 'Rope');
+    assert.ok(rope.boxes.some(box => box.name === 'Pack'));
+    assert.ok(rope.boxes.some(box => box.name === 'Quiver'));
+    assert.equal(rope.boxes.some(box => box.name === 'Rope'), false, 'never inside itself');
+});
+
+test('a worn item may not go inside anything; a left one is offered no container', () => {
+    const inv = standardInventory();
+    inv.stacks['s-bow'].equipped = 'hand';
+    inv.stacks['s-rope'].place = 'Stray Oar';
+    const model = bagEditModel(inv);
+    assert.deepEqual(row(model, 'Yew bow').boxes, []);
+    assert.deepEqual(row(model, 'Rope').boxes, []);
+});
+
+test('the people it may give to and the places already used are carried through; another owner\'s items are left out', () => {
+    const inv = standardInventory();
+    inv.stacks['s-other'] = stack('s-other', 'story/rope', 1, { owner: 'sai' });
+    const model = bagEditModel(inv, { people: [{ id: 'sai', name: 'Sai' }] });
+    assert.equal(model.items.some(item => item.stack === 's-other'), false);
+    assert.deepEqual(model.people, [{ id: 'sai', name: 'Sai' }]);
+    assert.deepEqual(model.categories.map(cat => cat.id)[0], 'quest');
+});

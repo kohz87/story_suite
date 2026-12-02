@@ -1,0 +1,56 @@
+// The shape of a Bag Edit's payload (H10), checked before anything changes. The window sends one Save as:
+//   categories: { add: [{ ref, name }], rename: [{ id, name }], order: [id], set: [{ stack, group }] }
+//   containers: { add: [{ ref, name }], rename: [{ stack, name }], remove: [stack] }
+//   moves: [{ stack, to, container?, slot?, person?, place?, from? }]
+// A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.
+
+export const BAG_EDIT_LIMIT = 200;
+const TO = ['carried', 'worn', 'give', 'left'];
+
+const list = (ctx, value, what) => {
+    if (value === undefined || value === null) return [];
+    if (!Array.isArray(value) || value.length > BAG_EDIT_LIMIT) ctx.fail('INVALID', `${what} must be a list of at most ${BAG_EDIT_LIMIT} changes.`);
+    return value;
+};
+const text = (ctx, value, what, { blank = false } = {}) => {
+    if (typeof value !== 'string' || (!blank && !value.trim()) || value.length > 200) ctx.fail('INVALID', `${what} must be text.`);
+    return value;
+};
+const record = (ctx, value, what) => (value && typeof value === 'object' && !Array.isArray(value) ? value : ctx.fail('INVALID', `${what} must be a record.`));
+
+// A move names one destination: `to` one of TO, with what that destination needs.
+function moveArg(ctx, row) {
+    const move = record(ctx, row, 'A move');
+    text(ctx, move.stack, 'A move\'s item');
+    if (!TO.includes(move.to)) ctx.fail('INVALID', 'A move goes to carried, worn, give or left.');
+    const out = { stack: move.stack, to: move.to };
+    if (move.container !== undefined) out.container = text(ctx, move.container, 'A container', { blank: true });
+    if (move.slot !== undefined) out.slot = text(ctx, move.slot, 'A slot');
+    if (move.to === 'give') out.person = text(ctx, move.person, 'Who gets it');
+    if (move.to === 'left') out.place = text(ctx, move.place, 'The place');
+    if (move.from !== undefined) out.from = text(ctx, move.from, 'Where it is picked up from');
+    return out;
+}
+
+/** The Save's changes in the shape above, every list present (empty when the Save does not change it). Refuses a shape it cannot read, and an item moved twice. */
+export function parseBagEdit(ctx, payload) {
+    const edit = record(ctx, payload ?? {}, 'The Bag Edit');
+    const cats = record(ctx, edit.categories ?? {}, 'categories');
+    const conts = record(ctx, edit.containers ?? {}, 'containers');
+    const moves = list(ctx, edit.moves, 'moves').map(row => moveArg(ctx, row));
+    if (new Set(moves.map(move => move.stack)).size !== moves.length) ctx.fail('INVALID', 'An item can be moved only once in one Save.');
+    return {
+        categories: {
+            add: list(ctx, cats.add, 'categories.add').map(row => ({ ref: text(ctx, record(ctx, row, 'A category').ref, 'A ref'), name: text(ctx, row.name, 'A category name') })),
+            rename: list(ctx, cats.rename, 'categories.rename').map(row => ({ id: text(ctx, record(ctx, row, 'A category').id, 'A category'), name: text(ctx, row.name, 'A category name') })),
+            order: list(ctx, cats.order, 'categories.order').map(id => text(ctx, id, 'A category')),
+            set: list(ctx, cats.set, 'categories.set').map(row => ({ stack: text(ctx, record(ctx, row, 'An item').stack, 'An item'), group: text(ctx, row.group ?? '', 'A category', { blank: true }) })),
+        },
+        containers: {
+            add: list(ctx, conts.add, 'containers.add').map(row => ({ ref: text(ctx, record(ctx, row, 'A container').ref, 'A ref'), name: text(ctx, row.name, 'A container name') })),
+            rename: list(ctx, conts.rename, 'containers.rename').map(row => ({ stack: text(ctx, record(ctx, row, 'A container').stack, 'A container'), name: text(ctx, row.name, 'A container name') })),
+            remove: list(ctx, conts.remove, 'containers.remove').map(id => text(ctx, id, 'A container')),
+        },
+        moves,
+    };
+}
