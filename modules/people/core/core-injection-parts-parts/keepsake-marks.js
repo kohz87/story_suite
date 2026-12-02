@@ -1,4 +1,4 @@
-// The rarity and condition words a keepsake's description names, for the narrator's keepsake list ("Yew bow (rare, worn)"). A word counts
+// The rarity and condition words a keepsake's description names, for the narrator's keepsake list ("Yew bow (rare, worn)"), and the strip of that bracket from a written name. A word counts
 // only as a whole comma part: prose that uses the word ("a worn satchel") says nothing. The words are the ones the Bag writes into a
 // keepsake's description (modules/inventory/keepsake-give.js); tests/people/keepsake-marks-bag.test.js pins them to the Bag's own lists. Pure.
 
