@@ -18,21 +18,25 @@ test('a known name gives the default: pouch 2, satchel 5, pack 10; pony 30, hors
   assert.deepEqual([knownCarrier('Leather pack'), knownCarrier('Grey mule'), knownCarrier('Food')], [{ kind: 'bag', carry: 10 }, { kind: 'mount', carry: 50 }, null]);
 });
 
-test('a carrier: its own number, a pack\'s, a made container, a known single name, or one that holds something; its kind', () => {
+test('a carrier: its own number, a pack\'s, a made container or mount, the bag slot, or one that holds something; a name alone never; its kind', () => {
   const inv = inventoryOf({
     defs: [def('story/pack', 'Leather pack'), def('story/mare', 'Brown mare'), def('story/bess', 'Old Bess'), def('story/box', 'Chest', { box: true }),
-      def('story/rope', 'Rope'), def('pack.x/cart', 'Wain', { carry: 90, mount: true }), def('story/pouch', 'Belt pouch', { kind: 'equipment', slot: 'accessory', stack: false })],
+      def('story/rope', 'Rope'), def('pack.x/cart', 'Wain', { carry: 90, mount: true }), def('story/pouch', 'Belt pouch', { kind: 'equipment', slot: 'accessory', stack: false }),
+      def('story/sack', 'Sack of flour'), def('story/toy', 'Carved wooden horse'), def('story/boat', 'Toy boat'), def('story/wagon', 'Ox wagon')],
     stacks: [stack('s-pack', 'story/pack', 1), stack('s-packs', 'story/pack', 3), stack('s-mare', 'story/mare', 1), stack('s-bess', 'story/bess', 1, { mount: true, carry: 45 }),
       stack('s-box', 'story/box', 1), stack('s-rope', 'story/rope', 2), stack('s-in', 'story/rope', 1, { in: 's-rope2' }), stack('s-rope2', 'story/rope', 1, { carry: 0 }),
-      stack('s-cart', 'pack.x/cart', 1), stack('s-pouch', 'story/pouch', 1, { equipped: 'accessory-1' })],
+      stack('s-cart', 'pack.x/cart', 1), stack('s-pouch', 'story/pouch', 1, { equipped: 'accessory-1' }), stack('s-sack', 'story/sack', 1), stack('s-toy', 'story/toy', 1),
+      stack('s-boat', 'story/boat', 1), stack('s-full', 'story/pack', 1), stack('s-bread', 'story/rope', 2, { in: 's-full' }), stack('s-slot', 'story/pack', 1, { equipped: 'bag' }),
+      stack('s-wagon', 'story/wagon', 1), stack('s-hay', 'story/rope', 1, { in: 's-wagon' })],
   });
   const of = id => carrierOf(inv, inv.stacks[id]);
-  assert.deepEqual(of('s-pack'), { kind: 'bag', carry: 10 });
-  assert.equal(of('s-packs'), null, 'three packs are goods');
-  assert.deepEqual(of('s-mare'), { kind: 'mount', carry: 40 });
+  // (a name alone makes nothing a carrier: a pack, a mare, a sack, a toy horse or boat stays a thing until it holds something or is made one)
+  for (const id of ['s-pack', 's-packs', 's-mare', 's-rope', 's-sack', 's-toy', 's-boat']) assert.equal(of(id), null, id);
+  assert.deepEqual(of('s-full'), { kind: 'bag', carry: 10 }, 'a pack with something in it (| in: Pack): its name\'s default');
+  assert.deepEqual(of('s-slot'), { kind: 'bag', carry: 10 }, 'carried as the bag (the Bag slot)');
+  assert.deepEqual(of('s-wagon'), { kind: 'mount', carry: 150 }, 'a wagon with something on it');
   assert.deepEqual(of('s-bess'), { kind: 'mount', carry: 45 });
   assert.deepEqual(of('s-box'), { kind: 'bag', carry: 0 });
-  assert.equal(of('s-rope'), null);
   assert.deepEqual(of('s-rope2'), { kind: 'bag', carry: 0 });
   assert.deepEqual(of('s-cart'), { kind: 'mount', carry: 90 });
   assert.equal(of('s-pouch'), null, 'a piece of gear worn in a slot of its own');

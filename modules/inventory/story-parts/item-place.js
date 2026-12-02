@@ -13,25 +13,25 @@ export function linePlace(ctx, inv, line) {
     return written === null ? null : storedPlace(ctx, inv, written);
 }
 
-/** Puts `qty` of these carried stacks (in this order) down at `place`: yours there (H22: an asset), what is in or on it with it. */
-export function putDown(ctx, inv, held, qty, place) {
+/** Puts `qty` of these carried stacks (in this order) down at `place`, what is in or on it with it; with `v4` (a reply made with Bag v4's rules) yours there, an asset. */
+export function putDown(ctx, inv, held, qty, place, v4 = true) {
     let left = qty;
     for (const stack of held) {
         if (!left) break;
         const n = Math.min(left, stack.qty);
         const id = leftAt(ctx, inv, stack, n, place);
-        for (const there of [inv.stacks[id], ...contentsOf(inv, id)]) if (there) there.owner = 'party';
+        if (v4) for (const there of [inv.stacks[id], ...contentsOf(inv, id)]) if (there) there.owner = 'party';
         left -= n;
     }
 }
 
 /**
- * For a gain of `def`: what was left at the line's `from:` place is picked up first ({ taken, stacks, place }), else null. H22: only when
- * the scene is at that place; anywhere else it is out of reach and the line is refused.
+ * For a gain of `def`: what was left at the line's `from:` place is picked up first ({ taken, stacks, place }), else null. H22 (`v4`, a reply
+ * made with Bag v4's rules): only when the scene is at that place; anywhere else it is out of reach and the line is refused.
  */
-export function pickUpLine(ctx, inv, line, def, qty, holder) {
+export function pickUpLine(ctx, inv, line, def, qty, holder, v4 = true) {
     const place = linePlace(ctx, inv, line);
     if (place === null || !leftStacks(inv, place, def.id).length) return null;
-    if (!atPlace(ctx, place)) ctx.fail('REFUSED', `${def.name} is at ${place}, out of reach: it can be taken only when you are there.`);
+    if (v4 && !atPlace(ctx, place)) ctx.fail('REFUSED', `${def.name} is at ${place}, out of reach: it can be taken only when you are there.`);
     return { ...pickUpAt(ctx, inv, place, def.id, qty, holder), place };
 }

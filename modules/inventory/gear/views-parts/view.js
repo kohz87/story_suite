@@ -1,6 +1,8 @@
 // Builds `gear.view`, the one answer the gear screens (Inventory tab, Party slot card) draw.
 
 import { isPlainObject } from '../../../scene/domains/common.js';
+import { STRINGS } from '../../../../core/strings.js';
+import { ridersOf } from '../../../scene/mounts-parts/riders.js';
 import { GEAR } from '../stats.js';
 import { soakFor, soakCap, weightFor, handDef, slotWordOf, placeOf } from '../stats.js';
 import { condWord } from '../conditions.js';
@@ -11,6 +13,7 @@ import { slotCarriers } from './slot-carriers.js';
 import { goneOwners } from './gone.js';
 
 const PLACES = GEAR.places;
+const S = STRINGS.inventory.gear;
 
 // ---- The gear screens' picture (Inventory tab, the slot card on the Party tab): `gear.view`.
 // How full a condition bar is drawn for each word (Good full, Broken empty).
@@ -81,11 +84,18 @@ export function gearView(state, args, { condOf, carryOf, penalty, picture, mount
     const heldBags = stacks.filter(stack => carryOf(defs[stack.def]) && stack.owner === 'party' && (defs[stack.def].kind !== 'equipment' || stack.equipped !== null));
     // The Mount and Bag slots of the Party paper-doll: what `owner` rides and carries, and every mount and bag the pickers list.
     const doll = slotCarriers({ owner, stacks, defs, mounts, place, names, carryOf, crew });
-    // "Carries 30 · Leather pack +10 · Brown mare +120" (H22): the reader's base, then what each of their carriers adds (load-people.js).
+    // "Carries 30 · Leather pack +10 · Brown mare +120 · Grey +40 (with the party)" (H22): the reader's base, what each of their carriers adds
+    // (load-people.js), then the scene's mounts and carts with the party (load-animals.js, the picture's `animals`); those left behind are dim.
     const carriers = Array.isArray(picture.carriers) ? picture.carriers : [];
+    const mountRows = (Array.isArray(mounts) ? mounts : []).filter(row => row);
+    const animals = (Array.isArray(picture.animals) ? picture.animals : []).map(animal => {
+        const where = String(mountRows.find(row => row.name === animal.name)?.where ?? '').trim();
+        return { name: animal.name, carry: animal.carry, withParty: animal.withParty, riders: ridersOf(where, crew), where };
+    });
     const counted = [{ label: 'You', value: picture.fixed, text: `Carries ${picture.fixed}`, dim: false },
-        ...carriers.map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry}`, dim: false }))];
-    const awayRows = [];
+        ...carriers.map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry}`, dim: false })),
+        ...animals.filter(row => row.withParty).map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry} ${S.withParty}`, dim: false }))];
+    const awayRows = animals.filter(row => !row.withParty).map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry} · ${row.where}, not with you`, dim: true }));
     return {
         on: true, owner, owners: list, rows, slots, bag, wearers, soak: soakRecord(state, owner, condOf),
         // The starting kit (the chat has no message from the reader yet): Rarity may be set by hand.
@@ -96,8 +106,10 @@ export function gearView(state, args, { condOf, carryOf, penalty, picture, mount
             // The same breakdown as rows ({ label, value, text, dim: dim for what is left behind), for the Bag's load chips.
             parts: [...counted, ...awayRows],
         },
-        // What carries the load: the reader's mounts and carts (H22: they belong to a person), and the party's pack items, so the Bag can link a mount or a bag to its slot.
-        carriers: { mounts: carriers.filter(row => row.kind === 'mount').map(({ name, carry }) => ({ name, carry, withParty: true, riders: [] })), bags: heldBags.map(stack => ({ stack: stack.id, name: defs[stack.def].name, carry: carryOf(defs[stack.def]) })),
+        // What carries the load: the reader's mounts and carts (their own, then the scene's, with the party or left behind; `riders`: the names its `where` says ride or lead it),
+        // and the party's pack items, so the Bag can link a mount or a bag to its slot.
+        carriers: { mounts: [...carriers.filter(row => row.kind === 'mount').map(({ name, carry }) => ({ name, carry, withParty: true, riders: [] })),
+            ...animals.map(({ name, carry, withParty, riders }) => ({ name, carry, withParty, riders }))], bags: heldBags.map(stack => ({ stack: stack.id, name: defs[stack.def].name, carry: carryOf(defs[stack.def]) })),
             // (the Party pickers' lists: every mount with kind, pace, seats and where; every bag-like item with whose it is)
             rides: doll.mounts, packs: doll.packs },
         // What `owner` rides and carries as a bag (the Mount and Bag slots), or null.

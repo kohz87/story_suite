@@ -8,17 +8,21 @@ import { membersOf } from './validate-parts/party.js';
 import { personLoad } from './load-people.js';
 import { loadLimitOf } from './load-limit.js';
 import { limitLevel } from './bag-tree-loads.js';
+import { readerLoad } from './queries-parts/own-load.js';
 
 const settingsOf = env => { try { return env?.settings?.() ?? {}; } catch { return {}; } };
 const keepsakesOf = (state, id) => keepsakePeople(state).find(person => person.id === id)?.keepsakes ?? [];
 const copy = value => (isPlainObject(value) ? { ...value } : {});
+// The scene's mounts and carts with the party (load-animals.js), as the reader's carriers: `{ stack: null, name, kind: 'mount', carry, scene: true }`.
+const sceneMounts = picture => picture.animals.filter(row => row.withParty).map(row => ({ stack: null, name: row.name, kind: 'mount', carry: row.carry, scene: true }));
 
 /**
  * `inventory.bagEdit { people }` (`people`: who travels with you, `[{ id, name }]`): the Bag Edit model (bag-table-model.js), each person with
  * the keepsakes NPC State holds for them (H20), and (H22) `limits` and `caps` as the chat holds them, `here` (the scene's place) and
- * `loadLimit` (the load setting: your base when the chat has none of its own).
+ * `loadLimit` (the load setting: your base when the chat has none of its own) and `mounts` (the scene's mounts and carts with you, `[{ name,
+ * carry }]`: they add to your limit).
  */
-export function bagEditAnswer(state, args, env) {
+export function bagEditAnswer(state, args, env, tools = null) {
     const inv = state?.domains?.inventory;
     const model = bagTableModel(inv, { people: Array.isArray(args?.people) ? args.people : [] });
     return {
@@ -26,6 +30,7 @@ export function bagEditAnswer(state, args, env) {
         people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id) })),
         limits: copy(inv?.limits), caps: copy(inv?.caps), here: String(state?.domains?.scene?.place?.name ?? ''),
         loadLimit: loadLimitOf(settingsOf(env).loadLimit),
+        mounts: sceneMounts(readerLoad(state, tools, env)).map(({ name, carry }) => ({ name, carry })),
     };
 }
 
@@ -39,7 +44,12 @@ export function loadsAnswer(state, tools, env) {
     let persona = null;
     try { persona = query('persona.name'); } catch { persona = null; }
     const fixed = settingsOf(env).loadLimit;
-    const reader = { ...personLoad(inv, 'party', { fixed }), name: typeof persona === 'string' && persona.trim() ? persona.trim() : 'You', gender: '' };
+    // (yours as items.carry has it: your carriers and the scene's mounts and carts with you)
+    const own = readerLoad(state, tools, env);
+    const reader = {
+        owner: 'party', base: own.base, carriers: [...own.carriers, ...sceneMounts(own)], limit: own.capacity, load: own.load, encumbered: own.encumbered,
+        name: typeof persona === 'string' && persona.trim() ? persona.trim() : 'You', gender: '',
+    };
     const npcs = state?.domains?.people?.npcs ?? {};
     const others = membersOf(query, { withAway: true }).map(member => ({
         ...personLoad(inv, member.id, { fixed, keepsakes: keepsakesOf(state, member.id).length }),

@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inventoryTail } from '../../../modules/inventory/index.js';
 import { personLoad } from '../../../modules/inventory/load-people.js';
+import { createHost } from '../../../testkit/index.js';
 
 const CURRENCY = { name: 'gold', plural: 'gold', short: 'g' };
 let n = 0;
@@ -53,6 +54,22 @@ test('the tail in the approved shape: Carried with the pack\'s part, Equipped, Y
   assert.match(lines[3], /^Wallet \(before this reply\): /);
   assert.equal(lines.length, 4, 'nobody is overloaded');
   assert.deepEqual(optional, ['At Bluewatch cottage (not here): Spare bowstrings ×3, Winter cloak', 'At North-Mire stable (here): Grey mule, carrying Fishing net']);
+  assert.equal(inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, loads: loadsOf(state) }).optionalBefore, lines[3], 'told before the wallet');
+});
+
+test('the narrator sees them in the example\'s order: Carried, what is at each place, the wallet, who is overloaded', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const host = await createHost({ modules: [] });
+  t.after(() => host.close());
+  const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
+  await host.send('Kit.', reply('Packed.', ['~ place Mill Road', '+ item Winter cloak', '+ item Brick | qty: 40']));
+  await host.send('Drop.', reply('Dropped.', ['- item Winter cloak | left at: Bluewatch cottage']));
+  const { request } = await host.send('On.', reply('Walked.', ['+ coin 1']));
+  const told = request.chat.map(message => String(message.content)).join('\n').split('\n');
+  const at = label => told.findIndex(line => line.startsWith(label));
+  assert.ok(at('Carried') >= 0 && at('Carried') < at('At Bluewatch cottage (not here)'), told.join('\n'));
+  assert.ok(at('At Bluewatch cottage (not here)') < at('Wallet (before this reply)'), told.join('\n'));
+  assert.ok(at('Wallet (before this reply)') < at('Overloaded'), told.join('\n'));
 });
 
 test('someone at or over their limit is told: "Overloaded: Rav (44 of 40)."; a person with no gender keeps "their own"', () => {

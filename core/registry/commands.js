@@ -28,12 +28,15 @@ export function createCommandLookups({ defs, owners, canonical, held, lifecycle,
         const tail = tails.length <= 1 ? tails[0] ?? null : view => {
             const lines = [];
             const optional = [];
+            let before = null;
             for (const item of tails) {
                 const out = item(view) ?? {};
                 if (Array.isArray(out.lines)) lines.push(...out.lines);
                 if (Array.isArray(out.optional)) optional.push(...out.optional);
+                // (the first part that names the line its optional ones go before decides it: prompt-parts/assemble.js)
+                if (before === null && typeof out.optionalBefore === 'string') before = out.optionalBefore;
             }
-            return { lines, optional };
+            return { lines, optional, ...(before === null ? {} : { optionalBefore: before }) };
         };
         return { static: joined, tail };
     }

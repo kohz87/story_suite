@@ -74,7 +74,7 @@ test('Inventory rows, gear on: rarity colour and word, slot chip, Equipped · ow
     assert.equal(el.querySelectorAll('.filter select').length, 2);
 });
 
-test('gear.view: the persona is the main wearer, members follow; the breakdown (no scene mount is the reader\'s), and a member\'s slots by name', () => {
+test('gear.view: the persona is the main wearer, members follow; the breakdown, a mount left elsewhere, and a member\'s slots by name', () => {
     const { module, state } = crewState();
     state.domains.inventory.stacks.it_dagg0001.owner = 'npc_ren';
     state.domains.inventory.stacks.it_dagg0001.equipped = 'weapon';
@@ -84,7 +84,7 @@ test('gear.view: the persona is the main wearer, members follow; the breakdown (
     const view = h.query('gear.view', {});
     assert.deepEqual(view.owners, [{ value: 'party', label: 'Astra' }, { value: 'npc_ren', label: 'Ren' }]);
     assert.equal(view.carry.breakdown, 'Carries 30');
-    assert.deepEqual(view.carry.away, []);
+    assert.deepEqual(view.carry.away, ['Skiff +100 \u00b7 moored at Eel Wharf, not with you']);
     assert.equal(view.rows.it_dagg0001.by, 'Ren');
     assert.equal(view.rows.it_sword001.by, '');
     const ren = h.query('gear.view', { who: 'Ren' });

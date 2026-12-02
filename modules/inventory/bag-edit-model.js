@@ -7,6 +7,13 @@ import { nestCheck } from './container-nest.js';
 import { BAG_PLACE } from './state.js';
 import { carrierOf, holdersOf } from './carrier-of.js';
 import { weightFor } from './gear/stats-parts/weight.js';
+import { defCarry } from './queries-parts/carry.js';
+import { bagLike } from './gear/carry-parts/bag-like.js';
+
+// A carried item that is a container before it holds anything: made as one, or a single item the game's own "is a bag" rule calls a bag (a carrying item, or a bag noun in its name).
+// (a stack above one is goods, "Bag of flour x3"; a lone one that stories grant, even of a stacking def, is a bag). A place to put things, not
+// a carrier: only a carrier (carrier-of.js) adds to a limit.
+const isBox = (def, qty) => def.box === true || (qty === 1 && bagLike(def, defCarry(def) ?? 0));
 
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.stack < b.stack ? -1 : a.stack > b.stack ? 1 : 0);
 
@@ -14,7 +21,8 @@ const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.stack <
  * `{ items, containers, places, people }`. An item: `{ stack, def, name, qty, kind, owner, inside, worn, place, slot, holds, boxes, carrier,
  * weight }` (`inside`: the container's stack ID or null; `boxes`: the carried stacks it may go inside, `[{ stack, name }]`; `carrier`:
  * `{ kind, carry }` or null). Your stacks are all there; a companion's (one of `people`, `[{ id, name }]`, those travelling with you) only
- * while they have them, not left at a place. `containers`: your carriers that are not left at a place.
+ * while they have them, not left at a place. `containers`: your things not left at a place that are carriers, hold something, or are a single
+ * bag by the game's rule (`bagLike`).
  */
 export function bagEditModel(inv, { people = [] } = {}) {
     const ids = new Set(people.map(person => String(person.id)));
@@ -35,7 +43,7 @@ export function bagEditModel(inv, { people = [] } = {}) {
             holds: contentsOf(inv, stack.id).length, boxes, carrier: carrierOf(inv, stack, holders), weight: weightFor(def),
         };
     }).sort(byName);
-    const containers = items.filter(item => item.owner === 'party' && item.place === null && item.carrier).map(item => ({ stack: item.stack, name: item.name, holds: item.holds }));
+    const containers = items.filter(item => item.owner === 'party' && item.place === null && (item.carrier || item.holds > 0 || isBox(inv.defs[item.def], item.qty))).map(item => ({ stack: item.stack, name: item.name, holds: item.holds }));
     const places = [...new Set(items.map(item => item.place).filter(place => typeof place === 'string' && place))].sort();
     return {
         items, containers,

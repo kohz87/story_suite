@@ -23,6 +23,9 @@
 // line ends with the description sentence, and the new rule mark `itemLenient` moves the state hashes.
 // B2 (bag drop 2) patched it by script the same way for one intended change only: the item grammar line ends with the containers,
 // left-at-a-place and keepsake sentence.
+// H22 (Bag v4) rewrote it by script for its intended changes only: the item grammar line's carriers, places and keepsakes sentence, the tail's
+// `Carried (You, N of 30):` line before the wallet, and the state hashes the new rule mark `bagCarriers` moves (with the mark left out, every
+// old hash matched; every text matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

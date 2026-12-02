@@ -71,7 +71,7 @@ export const createInventoryQueries = env => ({
     'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true),
         travellersOnly(keepsakePeople(state), membersOf((name, args) => tools?.query?.(name, args), { withAway: true })), state?.domains?.inventory),
     // The Bag Edit window's model (bag-answers.js): `args.people` is who travels with you, `[{ id, name }]`, each with their keepsakes (H20); the chat's limits and caps (H22).
-    'inventory.bagEdit': (state, args) => bagEditAnswer(state, args, env),
+    'inventory.bagEdit': (state, args, tools) => bagEditAnswer(state, args, env, tools),
     // Each person's load against their limit (H22): the reader, then everyone travelling with you.
     'inventory.loads': (state, args, tools) => loadsAnswer(state, tools, env),
     // { status: 'found' | 'ambiguous' | 'none', defs: [def copies], stacks: [items of the found def] }
@@ -92,7 +92,7 @@ export const createInventoryQueries = env => ({
         return stack ? { stack: stack.id, cond: condOf(stack, inventory), events: condEvents(inventory, stack.id) } : null;
     },
     'inventory.legendEarned': (_state, _args, tools) => legendEarned(tools),
-    // The reader's own load against their limit, their base plus their carriers (queries-parts/own-load.js); a carry module's `items.carry` takes its place.
+    // The reader's own load against their limit: their base, their carriers and the scene's mounts and carts with them (queries-parts/own-load.js); a carry module's `items.carry` takes its place.
     'items.carry': Object.assign((state, args, tools) => loadAnswer(state, args, tools, env), { fallback: true }),
     'inventory.encumbrance': Object.assign((state, args, tools) => encumbrance(state, tools), { feature: FEATURE.encumbrance }),
     // For the checks module: the piece a person has made for a try ({ owner, words }) with its rarity, and whether they wear armour or hold a shield ({ owner }).

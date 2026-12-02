@@ -1,14 +1,13 @@
 // Which stacks are carriers (H22, Bag v4): a bag, a mount or a cart that adds a number to its owner's limit and holds what is in it or on it.
-// A stack is one when it has its own number (`carry`, the reader's or the story's), was made as one (`box`, a pack's `carry`), holds
-// something, or is a single item whose name is a known bag or mount (carrier-names.js) or that the game's bag rule calls a bag. Its number
-// is its own, else its pack's, else its name's default, else 0. Its kind is a mount's when it was made as one (`mount`) or its name is a
-// mount's. Pure.
+// A stack is one only when something made it one: it has its own number (`carry`: a Bag text header, `| mount`), its pack or its def made it
+// one (`box`, a pack's `carry`, `mount`), the reader carries it as their bag (the Party paper-doll's Bag slot), or something is in or on it
+// (`| in: Pack`). A name alone never does: a "Toy boat" or a "Sack of flour" is a thing. Its number is its own, else its pack's, else its
+// name's default (carrier-names.js), else 0. Its kind is a mount's when it was made as one (`mount`), or when its name is a mount's. Pure.
 
 import { isPlainObject } from '../scene/domains/common.js';
 import { defCarry } from './queries-parts/carry.js';
-import { bagLike } from './gear/carry-parts/bag-like.js';
 import { knownCarrier, mountCarry } from './carrier-names.js';
-import { CARRY_MAX } from './state.js';
+import { BAG_PLACE, CARRY_MAX } from './state.js';
 
 /** A carrier's own number as stored: a whole number from 0 to CARRY_MAX. */
 export const isCarry = value => Number.isSafeInteger(value) && value >= 0 && value <= CARRY_MAX;
@@ -32,13 +31,11 @@ export function carrierOf(inv, stack, holders = null) {
   const def = isPlainObject(stack) ? inv?.defs?.[stack.def] : null;
   if (!isPlainObject(def) || def.kind === 'money') return null;
   const own = isCarry(stack.carry) ? stack.carry : null;
-  const known = knownCarrier(def.name);
   const pack = defCarry(def);
-  // (a piece worn in a gear slot of its own, a belt pouch say, is a piece of gear unless it was made a carrier)
-  const single = stack.qty === 1 && !(def.kind === 'equipment' && def.slot);
-  const mount = stack.mount === true || def.mount === true || (single && mountCarry(def.name) !== null);
+  const made = stack.mount === true || def.mount === true;
   const holds = () => (holders ?? holdersOf(inv)).has(stack.id);
-  const is = own !== null || def.box === true || pack !== null || mount || (single && (known !== null || bagLike(def, 0))) || holds();
+  const is = own !== null || made || def.box === true || pack !== null || stack.equipped === BAG_PLACE || holds();
   if (!is) return null;
-  return { kind: mount ? 'mount' : 'bag', carry: own ?? pack ?? known?.carry ?? 0 };
+  const mount = made || mountCarry(def.name) !== null;
+  return { kind: mount ? 'mount' : 'bag', carry: own ?? pack ?? knownCarrier(def.name)?.carry ?? 0 };
 }

@@ -3,9 +3,10 @@
 //   Carried (Rav, 32 of 40): Crock of salt and spices, Fresh boar meat; in Leather pack: Brass shears and sewing roll, Oatcake rations ×4
 //   Equipped: Coarse dockworker woolens [body], Horn-nocked yew bow [back]
 //   Ys (36 of 150): Herb satchel [her own]; on Brown mare: Saddlebags, Steel hunting arrows ×20
+//   (optional) At Bluewatch cottage (not here): Spare bowstrings ×3, Winter cloak
 //   Wallet (before this reply): 16 g 5 s 6 c
 //   Overloaded: Rav (44 of 40).
-//   (optional) At Bluewatch cottage (not here): Spare bowstrings ×3, Winter cloak
+// The optional lines are told before the wallet line (`optionalBefore`), as the approved example has them, and dropped first all the same.
 
 import { ownerName } from '../../scene/domains/common.js';
 import { formatWallet } from '../money.js';
@@ -44,7 +45,7 @@ export const WALLET_NOTE = 'before this reply';
 const of = load => (load ? ` (${load.name}, ${load.load} of ${load.limit})` : '');
 
 /**
- * The inventory's tail: `{ lines, optional }`. Worn things, each companion's line, the wallet and who is overloaded always; your carried
+ * The inventory's tail: `{ lines, optional, optionalBefore }` (`optionalBefore`: the wallet line, which the optional lines are told before). Worn things, each companion's line, the wallet and who is overloaded always; your carried
  * things while they fit in `chars` characters (supplies first, with more of their note), the rest in `optional` (dropped first by the host)
  * up to `optionalChars`, after what is at each place; then a count of what is left out. When `days` story days have just passed and the
  * inventory holds a supply, the upkeep line is the first optional one. `loads` is the `inventory.loads` answer (each person's load and
@@ -110,5 +111,5 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     }
     if (!carried.length) lines.push(`Carried${of(loadOf('party'))}: nothing`);
     if (more) optional.push(`…and ${more} more item${more === 1 ? '' : 's'}.`);
-    return { lines: [...lines, ...equipped, ...companions, wallet, ...tail], optional };
+    return { lines: [...lines, ...equipped, ...companions, wallet, ...tail], optional, optionalBefore: wallet };
 }
