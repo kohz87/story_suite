@@ -9,6 +9,7 @@
 import { normalizeRelationshipMilestones, normalizeRelationshipProgress } from '../core/core-relationship-model.js';
 import { goneTarget, ownerTargets } from '../npc-api/dossier-target.js';
 import { createListMemo } from './list-memo.js';
+import { pageHandles } from '../runtime/handles.js';
 import { FEATURE_SOCIAL, SOCIAL_QUERY, createNpcPart, normalizeSecrets } from '../meters/npc-meters.js';
 import { ownersOf } from '../meters/npc-meters-parts/owners.js';
 import { normalizeLimits, presetCatalog } from '../meters/npc-meters-presets.js';
@@ -45,14 +46,12 @@ export function createQueriesPart(session, deps) {
 
     // ---- queries (read-only; fresh plain copies; empty while Delta is off or still loading) ----
 
-    // (one list answers each person's query in turn; its token changes with the dossiers or the scene, so a swipe, a rewind or a new reply reads fresh)
+    // (inside a view read one list answers each person's query: ./list-memo.js; the UI opens the scope through pageHandles.readScope)
     const memo = createListMemo();
-    const listToken = () => {
-        try { const rev = runtime()?.dossierRevision?.(); return typeof rev === 'string' && session.sdkRef?.query ? `${rev}|${[].concat(session.sdkRef.query('scene.present') ?? []).join('\u0001')}` : null; } catch { return null; }
-    };
+    pageHandles.readScope = memo.scope;
     const npcList = () => {
         if (!enabled()) return [];
-        return memo.list(listToken(), () => {
+        return memo.list(() => {
             try { const list = suiteApi?.npcs?.(); return Array.isArray(list) ? list.filter(npc => npc && typeof npc === 'object') : []; } catch (error) { warn('Story Suite v2 query failed', error); return []; }
         });
     };

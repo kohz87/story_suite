@@ -1623,7 +1623,7 @@
   "tests/ui/kit/edit-window-editors.test.js": "Tests that the quest, World and Scene editors open in the edit window, and that Escape, Cancel and the close button send nothing and give the focus back.",
   "ui/kit/edit-window-registry.js": "Keeps the open edit windows of each host, so the suite's close can shut them all and Escape reaches only the newest.",
   "tests/ui/kit/edit-window-close.test.js": "Tests that the suite closing closes every edit window in its root, and that Escape reaches only the newest window wherever the focus is.",
-  "modules/people/adapter/list-memo.js": "Keeps the page's NPC list while its token (the dossiers' revision and who the scene lists) is the same, and what is built from it once, so one view over many people does not build the list for each person.",
-  "tests/people/list-memo.test.js": "Tests the NPC list memo: one list for one token, a fresh one when the token changes, nothing kept for no token or an empty list, and what is built from a list made once.",
+  "modules/people/adapter/list-memo.js": "Keeps the page's NPC list while a view read is open (and what is built from it once), so one view over many people does not build the list for each person; nothing is kept outside a read.",
+  "tests/people/list-memo.test.js": "Tests the NPC list memo: one list inside a read scope, nothing kept outside one, dropped when the outermost scope ends, never an empty list, and what is built from a list made once.",
   "tests/ui/turn-on-rewarm.test.js": "Tests that the idle warm-up starts again after a chat change (once its first events settle) and that turn-off takes the listener away."
 }

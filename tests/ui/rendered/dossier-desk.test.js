@@ -40,7 +40,7 @@ const settle = page => page.evaluate(() => new Promise(r => requestAnimationFram
 async function openDossier(width, height, theme = 'dark') {
   const page = await ctx.browser.newPage({ viewport: { width, height } });
   await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=people`);
-  await page.waitForSelector('#hx-frame .su-host');
+  await page.waitForSelector('#hx-frame .gframe');
   await page.addStyleTag({ content: '#hx-controls{display:none!important} .hx-frame{height:100vh!important}' });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => document.querySelector('#hx-frame [data-person-id="temiwa"]').click());

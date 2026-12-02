@@ -9,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const SIZES = [[390, 844], [820, 1180]];
-const FLAT = { dark: 'rgb(22, 23, 29)', light: 'rgb(242, 242, 247)' };
-const HEAD = { dark: 'rgb(200, 182, 255)', light: 'rgb(79, 51, 196)' };
+// (the suite is always dark, owner 2 Dec: ui/mount.js resolveTheme, so the light page theme gets the same flat surface)
+const FLAT = { dark: 'rgb(22, 23, 29)', light: 'rgb(22, 23, 29)' };
+const HEAD = { dark: 'rgb(200, 182, 255)', light: 'rgb(200, 182, 255)' };
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -52,7 +53,7 @@ for (const theme of ['dark', 'light']) {
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
       try {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=people`);
-        await page.waitForSelector('#hx-frame .su-host');
+        await page.waitForSelector('#hx-frame .gframe');
         await page.evaluate(() => document.querySelector('#hx-frame [data-person-id="temiwa"]').click());
         await page.waitForSelector('#hx-frame .dossier .dsheet');
         // (the dossier is the flat surface always, as the owner asked: no sky, glow or shade, whatever Settings › Look › Panel background says)
