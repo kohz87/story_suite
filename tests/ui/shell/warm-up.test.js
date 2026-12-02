@@ -27,6 +27,14 @@ test('warmPortraits loads usable addresses once each, up to the limit, and ignor
   warmPortraits({}, ['/a.png']);
 });
 
+test('warmPortraits decodes each portrait it loads, and a failed decode is swallowed', async () => {
+  const decoded = [];
+  const win = { Image: class { set src(value) { this.url = value; } decode() { decoded.push(this.url); return this.url === '/bad.png' ? Promise.reject(new Error('x')) : Promise.resolve(); } } };
+  warmPortraits(win, ['/a.png', '/bad.png', 'javascript:x']);
+  assert.deepEqual(decoded, ['/a.png', '/bad.png']);
+  await later(10);
+});
+
 test('suite.warm reads the views and builds the game screen and a dossier off the page, leaving nothing on it', async () => {
   const doc = installFakeDom();
   const port = createFakePort();

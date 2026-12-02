@@ -29,13 +29,20 @@ export function scheduleWarm(win, steps) {
   return () => { dead = true; stop?.(); };
 }
 
+// The last warm-up's decoded portraits, held so the browser keeps their bitmaps until the next warm-up replaces them.
+let held = [];
+
 /** Starts the browser loading and decoding each portrait of `urls` (the first `limit`), so a card or dossier shows them at once. */
 export function warmPortraits(win, urls, limit = 24) {
   const Img = win?.Image;
   if (typeof Img !== 'function') return;
+  const images = [];
   for (const src of [...new Set(urls)].filter(url => typeof url === 'string' && /^(https?:|\/|data:image\/)/.test(url)).slice(0, limit)) {
     const img = new Img();
     img.decoding = 'async';
     img.src = src;
+    img.decode?.()?.catch?.(() => {});
+    images.push(img);
   }
+  held = images;
 }
