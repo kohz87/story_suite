@@ -94,3 +94,5 @@
 /* The Bag item's spacer inside its button row is not a setting row: no rule line, no padding; the ✕ is in the window's header, so the item head's gap for it goes too */
 .su-root .ew-ov .brow > .grow { display: block; flex: 1 1 auto; padding: 0; border: 0; font-size: inherit; }
 .su-root .ew-ov .bhact .xgap { display: none; }
+/* The World editor form sits straight on the window panel, not as the old place-sheet card */
+.su-root .ew-ov .wsheet { max-width: none; max-height: none; overflow: visible; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
