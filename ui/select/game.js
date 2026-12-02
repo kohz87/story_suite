@@ -32,12 +32,13 @@ function homeSubs({ people, calendar, story, pulse, pack, problems }) {
 
 /**
  * `ctx` = { card (the card view-model), packs (`packs.list`), problems (how many Diagnostics lists), planShown, directorOn, arcStatus,
- * answers (the Director settings' answers), checkValues (the checks module's settings or null), followedFilter? }.
+ * answers (the Director settings' answers), news (the world's news rows), checkValues (the checks module's settings or null), followedFilter? }.
  */
 export function selectGame(read, ctx = {}) {
   const people = selectPeople(peopleParts(read));
   const journal = selectJournal(read);
-  const calendar = calendarModel(journal, read('director.time', {}));
+  // The Journal tab's news comes from the world's news (build.js); the Calendar needs it too, for the ended news on its day.
+  const calendar = calendarModel({ ...journal, news: ctx.news ?? journal.news }, read('director.time', {}));
   const story = selectGameStory(read, ctx);
   const pulse = selectGamePulse(read, ctx);
   const pack = packLine(ctx.packs);

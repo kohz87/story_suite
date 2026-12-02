@@ -950,3 +950,6 @@ This part is for players: what is new, what is different, what is gone. The note
 </details>
 
 - C4: stepped counts (ctx.stepped, replay rule s): wound and strain steps are stored as asked and clamped where replay lands them; a Re-read keeps its check's skill shape (modules/checks/skill-standing.js); a companion's practice is counted as `skillGain` points beside the dossier row.
+
+## Journal news: Past news and the Calendar (H8)
+- News lists ongoing items first, newest first. A folded "Past news" box holds the 10 most recently ended items, then a link that opens the Calendar. Older ended news is on its day in the Calendar's day record (the game screen's model now receives the world's news). The Journal is two columns on a wide screen (Quests, Leads, Done | News, Past news) and one column on the phone (Quests, Leads, News, Past news, Done). View only, no stored data changes. Known limit: the Calendar page shows one year, so ended news from an earlier year is not listed there.

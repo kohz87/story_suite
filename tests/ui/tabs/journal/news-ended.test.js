@@ -1,4 +1,4 @@
-// The News box's Ended list: folded by default, its rows, and the link to the Calendar only when older ended news exists.
+// The News box's Past news box: folded by default, its rows, and the link to the Calendar only when older ended news exists.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/dom.js';
@@ -8,17 +8,17 @@ import { makeCtx } from './needs-helpers.js';
 
 const rowNodes = count => Array.from({ length: count }, (_, i) => h('p', { class: 'row' }, `row ${i}`));
 
-test('no rows and nothing older: no Ended box', () => {
+test('no rows and nothing older: no Past news box', () => {
   installFakeDom();
   assert.equal(endedBox([], 0, makeCtx()), null);
 });
 
-test('the Ended box is folded by default and counts the rows shown', () => {
+test('the Past news box is folded by default and counts the rows shown', () => {
   installFakeDom();
   const box = endedBox(rowNodes(3), 0, makeCtx());
   assert.equal(box.dataset.fold, 'news-ended');
   assert.equal(box.getAttribute('open') !== null, false);
-  assert.equal(box.querySelector('.su-fold-title').textContent, 'Ended');
+  assert.equal(box.querySelector('.su-fold-title').textContent, 'Past news');
   assert.equal(box.querySelector('.su-fold-count').textContent, '3');
 });
 

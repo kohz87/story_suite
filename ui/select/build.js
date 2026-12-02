@@ -123,6 +123,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     story: read => selectStory(read, { planShown: planShownOf(ctx), directorOn: directorOn(sdk) }),
     // The game screen: its heading, the phone home, People, Calendar, Story and Pulse and checks.
     game: read => { const s = scene(read); return selectGame(read, {
+      news: worldOf(read).news,
       card: selectCard(s.answers, s.opts), packs: ask(sdk, 'packs.list'), problems: tools?.problems?.()?.length ?? 0,
       planShown: planShownOf(ctx), directorOn: directorOn(sdk), arcStatus: arcStatus(), answers: directorAnswers(sdk, ctx),
       checkValues: checkValuesOf(id => sdk?.settings?.(id))?.values ?? null,

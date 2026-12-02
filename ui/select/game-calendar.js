@@ -1,4 +1,5 @@
-// Turns the Journal's calendar, recorded days and coming-up rows, with the story clock, into the Calendar page's model: every month of the shown year, the events by day, each day's record and the clock to set.
+// Turns the Journal's calendar, recorded days and coming-up rows, with the story clock, into the Calendar page's model: every month of the shown year, the events by day, each day's record (its lines, the story's world lines of the day and the ended news) and the clock to set.
+import { endedNewsByDay, worldLinesOf, yearOf } from './calendar-news.js';
 
 const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 const whole = (value, fallback) => (Number.isInteger(value) ? value : fallback);
@@ -8,15 +9,6 @@ const GREGORIAN = /^(January|February|March|April|May|June|July|August|September
 export const shortMonth = name => (GREGORIAN.test(name) ? name.slice(0, 3) : String(name ?? ''));
 
 const dayKey = (month, day) => `${month}-${day}`;
-
-// The year a date line names ("CY 611, Goldwane 12" or "Goldwane 12, 611"), else null.
-function yearOf(date, monthName) {
-  const line = String(date ?? '').toLowerCase();
-  const at = line.indexOf(String(monthName ?? '').toLowerCase());
-  if (at < 0 || !monthName) return null;
-  const found = /^\s*\d+\s*,\s*(-?\d+)(?!\s*:)/.exec(line.slice(at + monthName.length)) ?? /(-?\d+)\s*,\s*$/.exec(line.slice(0, at));
-  return found ? Number(found[1]) : null;
-}
 
 // A recorded day's own lines: what happened, then the quests taken and done (the journal keeps no clock times).
 const linesOf = day => [
@@ -40,10 +32,13 @@ export function calendarModel(journal, time = null) {
   const today = { month: whole(calendar.today?.month, 0), day: whole(calendar.today?.day, 1) };
   // The page shows one year: another year's records stay out of it (a line that names no year is this year's).
   const records = {};
+  const dedupe = lines => lines.filter((line, at) => lines.findIndex(other => other.text === line.text) === at);
   for (const day of list(journal.days)) {
-    const lines = linesOf(day);
+    const lines = dedupe([...linesOf(day), ...worldLinesOf(day)]);
     if (day.day > 0 && lines.length && (yearOf(day.date, months[day.month]?.name) ?? year) === year) records[dayKey(day.month, day.day)] ??= lines;
   }
+  // Ended news is on the day it was last updated, so news older than the Journal's Past news is still found here.
+  for (const [key, extra] of Object.entries(endedNewsByDay(journal.news, months, year))) records[key] = dedupe([...(records[key] ?? []), ...extra]);
   // A coming date that names no year is next year's when it is already behind today (unless it is overdue).
   const eventYear = row => yearOf(row.date, months[row.month]?.name)
     ?? (row.group !== 'late' && (row.month < today.month || (row.month === today.month && row.day < today.day)) ? year + 1 : year);

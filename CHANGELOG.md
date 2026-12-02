@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Journal: News shows what is going on first; the last 10 ended items are in a folded Past news box, older news is on its day in the Calendar. On a wide screen the Journal has two columns.
 - Game screen: Settings now sits in the same frame as People, Calendar, Story and Pulse (they stay in the left column); numbers and choices read as plain text, and small text no longer glows on a light theme.
 - The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
 - Packs with old RPG rules still install: the rules are ignored with a note, and the Studio's Rules page no longer offers them.

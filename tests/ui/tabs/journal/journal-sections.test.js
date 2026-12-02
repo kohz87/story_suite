@@ -1,4 +1,4 @@
-// The Journal folds: Quests, Leads, News and Done (Done folded by default); empty blocks left out; open state kept per device.
+// The Journal folds: Quests, Leads, News, Past news and Done (Done and Past news folded by default); empty blocks left out; open state kept per device.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/dom.js';
@@ -18,15 +18,15 @@ test('four folding blocks in order, each with its title and count', () => {
   installFakeDom();
   const root = journalSections({ ...journal, news }, {});
   const folds = root.querySelectorAll('.su-fold');
-  assert.deepEqual(folds.map(f => f.dataset.fold), ['quests', 'leads', 'news', 'done']);
-  assert.deepEqual(folds.map(f => f.querySelector('.su-fold-title').textContent), ['Quests', 'Leads', 'News', 'Done']);
+  assert.deepEqual(folds.map(f => f.dataset.fold), ['quests', 'leads', 'done', 'news']);
+  assert.deepEqual(folds.map(f => f.querySelector('.su-fold-title').textContent), ['Quests', 'Leads', 'Done', 'News']);
   assert.deepEqual(folds.map(f => f.querySelector('.su-fold-count').textContent), ['1', '1', '1', '1']);
 });
 
 test('Done starts folded; the others start open', () => {
   installFakeDom();
   const folds = journalSections({ ...journal, news }, {}).querySelectorAll('.su-fold');
-  assert.deepEqual(folds.map(f => f.getAttribute('open') !== null), [true, true, true, false]);
+  assert.deepEqual(folds.map(f => f.getAttribute('open') !== null), [true, true, false, true]);
   assert.equal(startsOpen('done', null), false);
   assert.equal(startsOpen('quests', null), true);
 });
@@ -99,4 +99,30 @@ test('a news row\'s Edit hands the item on; stale news is left out', () => {
   assert.equal(root.querySelectorAll('[data-fold="news"] .jnl-nrow').length, 1);
   root.querySelector('[data-fold="news"] .jnl-act').dispatch('click');
   assert.deepEqual(asked, ['n1']);
+});
+
+const ended = count => Array.from({ length: count }, (_, i) => ({ id: `e${i}`, title: `Ended ${i}`, state: 'resolved', heard: [] }));
+
+test('left column: Quests, Leads, Done; right column: News then Past news (folded, the last ten ended, a Calendar link past them)', () => {
+  installFakeDom();
+  const root = journalSections({ ...journal, news: [...news, ...ended(12)] }, {});
+  const cols = root.querySelectorAll('.journal-col');
+  assert.deepEqual(cols[0].querySelectorAll('.su-fold').map(f => f.dataset.fold), ['quests', 'leads', 'done']);
+  assert.deepEqual(cols[1].querySelectorAll('.su-fold').map(f => f.dataset.fold), ['news', 'news-ended']);
+  const past = root.querySelector('[data-fold="news-ended"]');
+  assert.equal(past.querySelector('.su-fold-title').textContent, 'Past news');
+  assert.equal(past.getAttribute('open') !== null, false);
+  assert.equal(past.querySelector('.su-fold-count').textContent, '10');
+  assert.equal(past.querySelectorAll('.jnl-nrow').length, 10);
+  assert.ok(past.querySelector('.jnl-older'));
+  assert.equal(root.querySelector('[data-fold="news"] .su-fold-count').textContent, '1');
+  assert.equal(root.querySelectorAll('[data-fold="news"] .jnl-nrow').length, 1);
+});
+
+test('only ended news: no News box, the Past news box stands', () => {
+  installFakeDom();
+  const root = journalSections({ ...journal, news: ended(2) }, {});
+  assert.equal(root.querySelector('[data-fold="news"]'), null);
+  assert.equal(root.querySelector('[data-fold="news-ended"] .su-fold-count').textContent, '2');
+  assert.equal(root.querySelector('.jnl-older'), null);
 });
