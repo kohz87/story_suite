@@ -5,7 +5,7 @@
  * `{ id, kind, label, disabled, visible, options? }`; kind is sw, seg, sel, num, txt (a text box or text area), chips, or act for an action button.
  */
 export function listControls() {
-  const page = document.querySelector('.sov:not([hidden]) .spage');
+  const page = document.querySelector('.gframe .spage');
   if (!page) return [];
   // A long text box waits behind its Edit text (or Edit list) button: it is opened first, so the walk can type in it.
   for (const open of page.querySelectorAll('.edit-text[aria-expanded="false"]')) open.click();
@@ -60,7 +60,7 @@ export function listControls() {
 /** The value each tagged control shows now, by walk id (switches as booleans, the rest as text; chips as "a, b"). */
 export function readValues() {
   const values = {};
-  for (const el of document.querySelectorAll('.sov:not([hidden]) .spage [data-walk-id]')) {
+  for (const el of document.querySelectorAll('.gframe .spage [data-walk-id]')) {
     let value = null;
     if (el.matches('button.sw')) value = el.getAttribute('aria-checked') === 'true';
     else if (el.matches('.seg')) value = el.querySelector('button[aria-pressed=true], button[aria-selected=true]')?.dataset.value ?? null;
@@ -82,8 +82,8 @@ export function lookPrint() {
     attrs,
     zoom: getComputedStyle(document.documentElement).getPropertyValue('--ss-zoom'),
     root: css(root, ['fontFamily', 'fontSize', 'zoom']),
-    panel: css(root.querySelector('.sov .glass'), ['backgroundColor', 'backdropFilter', 'fontFamily', 'fontSize']),
-    text: css(root.querySelector('.sov .spage h2, .sov .spage .lb b'), ['fontFamily', 'fontSize']),
+    panel: css(root.querySelector('.gframe'), ['backgroundColor', 'backdropFilter', 'fontFamily', 'fontSize']),
+    text: css(root.querySelector('.gframe .spage h2, .gframe .spage .lb b'), ['fontFamily', 'fontSize']),
     bar: css(root.querySelector('.su-bar'), ['backgroundColor', 'backdropFilter']),
     back: css(root.querySelector('.su-back'), ['display', 'opacity', 'backgroundImage']),
   });

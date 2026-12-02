@@ -122,7 +122,7 @@ export function createSetupController(options = {}) {
       if (query !== '') return [searchPage()];
       if (top === 'diagnostics') return diagnostics.body();
       if (top === 'packs') return packsPage();
-      if (mode === 'list') return [renderCategoryNav(categories, { current: null, onPick: id => pick(id) })];
+      if (mode === 'list') return [renderCategoryNav(categories, { current: null, onPick: id => { pick(id); repaint(); } })];
       const category = categories.find(c => c.id === current);
       if (!category) return [];
       return pages.page(category.section, renderSection ? renderSection(category.section, ctx) : null, category);

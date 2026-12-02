@@ -72,3 +72,32 @@ test('the check numbers come from the first module that holds them', () => {
   assert.deepEqual(checkValuesOf(settings), { module: 'story-director', values: { dcEasy: 10 } });
   assert.equal(checkValuesOf(() => null), null);
 });
+
+test('Settings page: a write from the screen\'s story redraw does not rebuild it, and Escape leaves the screen', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  suite.open('settings');
+  const body = doc.body.querySelector('.gframe .setup-body');
+  assert.ok(body, 'Settings is drawn');
+  suite.redraw.markDirty();
+  suite.redraw.flush();
+  assert.equal(doc.body.querySelector('.gframe .setup-body'), body, 'the page is the same node after a redraw of the story');
+  suite.backStack.handleKeydown({ key: 'Escape', preventDefault() {} });
+  assert.equal(doc.body.querySelector('.gframe'), null, 'Escape closed the screen');
+  suite.destroy();
+});
+
+test('a screen opened from the closed card closes the suite window with it; one opened from an open card leaves it open', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  const layer = () => doc.body.querySelector('.su-layer').getAttribute('data-state');
+  suite.open('game');
+  assert.equal(layer(), 'open');
+  doc.body.querySelector('.gframe [data-act="close"]').click();
+  assert.equal(layer(), 'closed');
+  suite.open();
+  doc.body.querySelector('[data-card="character"] [aria-label="Game screen"]').click();
+  doc.body.querySelector('.gframe [data-act="close"]').click();
+  assert.equal(layer(), 'open');
+  suite.destroy();
+});
