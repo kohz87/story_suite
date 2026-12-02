@@ -7810,7 +7810,7 @@
 					"Starts to bless people, then stops halfway",
 					"Touches the dyed streak at her temple when she lies"
 				],
-				"history": "Solenne was born crying at the eleventh bell in Lowbell and carried to Aurelion that night as a sign of the Flame. Raised in the Cathedral as its living saint, her healing fire is the Church's proof. At eight the Listeners named her the purest flame in a century; she never forgot the girl tested beside her and sent away.",
+				"history": "Born at Lowbell's eleventh bell as a sign of the Flame, Solenne was raised in Aurelion as the Cathedral's living saint. At eight the Listeners named her the purest flame in a century; she never forgot the girl tested beside her and sent away. Her healing fire is the Church's proof, but it goes cold the night Aurelion's bells fall silent, and she will hide it.",
 				"homeBase": "Holy City of Aurelion",
 				"start": {
 					"place": "holy-city-of-aurelion-cathedral-of-the-eternal-flame",
@@ -8550,7 +8550,7 @@
 					"Taps the chalk marks as she passes",
 					"Near new or full moon, goes quiet; after, meets no one's eyes"
 				],
-				"history": "Moonlily-in-the-Deep woke beside a lantern-lily grown from a fairy seed that fell down a mine shaft, and has never met another fairy. Twenty years ago she warned a Deepwalker rescue crew in the Dragonfang that their air was going bad. Brenna Stoneward's crew carried her flower up in a miner's lamp, and she has been their lamp, map-keeper and smallest rescuer since.",
+				"history": "Moonlily-in-the-Deep woke beside a lantern-lily grown from a fairy seed fallen down a mine shaft, and has never met another fairy, nor the Fairy Court her. Twenty years ago she warned a Deepwalker rescue crew in the Dragonfang that their air was going bad. Brenna Stoneward's crew carried her flower up in a miner's lamp, and she has been their lamp, map-keeper and smallest rescuer since.",
 				"homeBase": "Deepwalker Hall",
 				"start": {
 					"place": "deepwalker-hall",
