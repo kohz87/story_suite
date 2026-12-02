@@ -2,9 +2,11 @@
 // refusals, and replay equal to live.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assemble } from '../../../core/prompt.js';
+import { createRegistry } from '../../../core/registry.js';
 import { fresh, reply, shape, same, indexOf, notUsed, kept, bag, stacksNamed, writePeople } from './bag-flow.helpers.js';
 
-const SAI = { id: 'npc_sai00001', name: 'Sai' };
+const SAI = { id: 'npc_sai00001', name: 'Sai', withYou: true };
 
 async function story(t, keepsakes = []) {
     const host = await fresh(t);
@@ -92,4 +94,38 @@ test('swipe, swipe back, Re-read and middle delete keep the Bag and the keepsake
     const entry = host.sdk.receipts().at(-1);
     await host.sdk.rewind({ index: entry.index, beforeRev: entry.receipt.rev });
     await same(t, host, 'rewound');
+});
+
+test('a reader hand-over is a receipt the next reply is told under [Happened]', async t => {
+    const host = await story(t);
+    const give = await host.sdk.command('inventory.give', { stack: stacksNamed(host, 'Yew bow')[0].id, person: SAI.id });
+    assert.equal(give.ok, true, give.message);
+    const receipt = host.store.untold().find(row => /^You give Yew bow/.test(row.summary));
+    assert.equal(receipt?.narrate, true);
+    assert.equal(receipt.summary, 'You give Yew bow to Sai.');
+    const registry = createRegistry();
+    const out = assemble({ registry, view: { chat: [], state: registry.initialState?.() ?? {} }, untold: [receipt] });
+    assert.match(JSON.stringify(out), /\[Happened\][^"]*You give Yew bow to Sai\./i);
+});
+
+test('a person who is not travelling with you keeps their keepsake in the dossier only; you can still give them an item', async t => {
+    const host = await fresh(t);
+    await host.send('Gear.', reply('Gear.', ['+ item Yew bow | rarity: rare | desc: a long hunting bow']));
+    await writePeople(host, [{ ...SAI, withYou: false }, { id: 'npc_clerk001', name: 'Ledger clerk', keepsakes: [{ name: 'Brass key', description: '' }] }]);
+    assert.deepEqual(bag(host).equipment.map(group => group.name), ['You']);
+    await host.send('Give.', reply('Give.', ['- item Yew bow | to: Sai']));
+    assert.equal(kept(host, 'Sai')[0][0], 'Yew bow');
+    assert.equal(kept(host, 'Ledger clerk')[0][0], 'Brass key');
+    assert.deepEqual(bag(host).equipment.map(group => group.name), ['You']);
+    await same(t, host, 'given to someone not travelling');
+});
+
+test('a companion who is away keeps their keepsake in Equipment', async t => {
+    const host = await story(t);
+    await host.send('Give.', reply('Give.', ['- item Yew bow | to: Sai']));
+    assert.deepEqual(bag(host).equipment.map(group => group.name), ['You', 'Sai']);
+    await host.send('Away.', reply('Sai leaves.', ['+ away Sai — scouting the north road | back: June 9']));
+    assert.deepEqual(host.sdk.query('people.travelling').map(row => row.present), [false], 'Sai is away but still travelling');
+    assert.deepEqual(bag(host).equipment.map(group => group.name), ['You', 'Sai']);
+    await same(t, host, 'away with a keepsake');
 });

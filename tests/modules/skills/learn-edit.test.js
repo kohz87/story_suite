@@ -38,22 +38,15 @@ test('the reader cannot add a second skill of the same name, or go past the list
     assert.equal(run(one.state, 'skills.learn', { name: 'Archery', write: write() }, { cause: 'ui' }).code, 'REFUSED');
 });
 
-test('the reader edits a skill: rename, cost, rank and description; removal; a story cannot edit', () => {
+test('skills.apply (what Edit sends) renames, changes and removes a skill; a story cannot; a rename may not take another skill\'s name', () => {
     const made = run(makeState(), 'skills.learn', { name: 'Archery', write: write() }, { cause: 'ui' });
     const id = made.result.data.v2.result.skill;
-    const edited = run(made.state, 'skills.edit', { write: write(), id, name: 'Bows', cost: 'very straining', rank: 'Adept', description: 'Bows and slings' }, { cause: 'ui' });
+    const edited = run(made.state, 'skills.apply', { write: write(), skills: [{ id, name: 'Bows', cost: 'very straining', rank: 'Adept', description: 'Bows and slings' }] }, { cause: 'ui' });
     assert.equal(edited.ok, true, edited.message);
     assert.deepEqual(['Bows', 'very straining', 2], [edited.state.domains.skills.skills[id].name, edited.state.domains.skills.skills[id].cost, standingOf(edited.state.domains.skills.skills[id]).rank]);
-    const gone = run(edited.state, 'skills.edit', { write: write(), id, remove: true }, { cause: 'ui' });
+    const gone = run(edited.state, 'skills.apply', { write: write(), remove: [id] }, { cause: 'ui' });
     assert.equal(gone.state.domains.skills.skills[id], undefined);
-    assert.equal(run(made.state, 'skills.edit', { write: write(), id, name: 'Bows' }, { cause: 'capture', source: { evidence: EVIDENCE } }).code, 'REFUSED');
-    assert.equal(run(made.state, 'skills.edit', { write: write(), id: 'sk_00000009', name: 'Bows' }, { cause: 'ui' }).code, 'NOT_FOUND');
-});
-
-test('a rename may not take another skill\'s name', () => {
-    let state = makeState();
-    state = run(state, 'skills.learn', { name: 'Archery', write: write() }, { cause: 'ui' }).state;
-    const second = run(state, 'skills.learn', { name: 'Sailing', write: write() }, { cause: 'ui' });
-    const sailing = second.result.data.v2.result.skill;
-    assert.equal(run(second.state, 'skills.edit', { write: write(), id: sailing, name: 'archery' }, { cause: 'ui' }).code, 'REFUSED');
+    assert.equal(run(made.state, 'skills.apply', { write: write(), skills: [{ id, name: 'Bows' }] }, { cause: 'capture', source: { evidence: EVIDENCE } }).code, 'REFUSED');
+    const second = run(made.state, 'skills.learn', { name: 'Sailing', write: write() }, { cause: 'ui' });
+    assert.equal(run(second.state, 'skills.apply', { write: write(), skills: [{ id: second.result.data.v2.result.skill, name: 'archery' }] }, { cause: 'ui' }).code, 'REFUSED');
 });

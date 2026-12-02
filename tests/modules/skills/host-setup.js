@@ -22,7 +22,7 @@ export async function begin(t) {
     const host = await createHost({ modules: [identity, checksModule, skillsModule] });
     t.after(() => host.close());
     await host.send('Hello.', 'The road is quiet.');
-    const made = await host.sdk.command('skills.create', { write: 'wr_create01', name: 'Wessel', skills: [{ name: 'Archery', rank: 'Adept', cost: 'straining' }] }, { cause: 'ui' });
+    const made = await host.sdk.command('skills.apply', { write: 'wr_create01', skills: [{ name: 'Archery', rank: 'Adept', cost: 'straining' }] }, { cause: 'ui' });
     assert.equal(made.ok, true, made.message);
     const setAbilities = async abilities => {
         const head = await host.sdk.timeline.head({});

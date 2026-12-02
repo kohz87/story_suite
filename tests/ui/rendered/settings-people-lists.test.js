@@ -54,7 +54,6 @@ async function openPeople(width) {
     port.command = (type, payload) => (type === 'settings.set' && /^people\./.test(payload?.key) && Array.isArray(payload.value) ? Promise.resolve((globalThis.kept[payload.key] = payload.value, { ok: true })) : command(type, payload));
   });
   await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
-  if (width < 600) await page.click('.ghome [data-top="settings"]');
   await page.click('[data-category="people"] >> visible=true');
   await page.waitForSelector('.srow[data-key="people.customMeters"]');
   return page;

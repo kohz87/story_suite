@@ -58,12 +58,15 @@ test('the zip carries pack.json and game.json minified: the same content in the 
     }
 });
 
-test('every companion keeps when they would join in the hidden join field, never in the personality the reader sees', () => {
+test('no companion carries the retired level or join; some abilities have a rank and the personality never says when they would join', () => {
     for (const person of written.filter(entry => entry.kind === 'companion')) {
-        assert.equal(typeof person.join, 'string', person.id);
-        assert.ok(person.join.length > 0, person.id);
+        assert.equal(Object.hasOwn(person, 'level') || Object.hasOwn(person, 'join'), false, person.id);
         assert.ok(!/would join/i.test(person.personality), person.id);
     }
+    const ranked = written.filter(entry => entry.kind === 'companion' && entry.abilities.some(ability => ability.rank !== undefined));
+    assert.ok(ranked.length >= 10, 'most companions have a ranked ability (senses and traits stay plain)');
+    const checked = validatePack(text);
+    assert.deepEqual((checked.warnings ?? []).filter(warning => warning.code === 'RETIRED_FIELD'), []);
 });
 
 // The world starts on October 1, CY 611: a birthday later in the year has not come round yet.

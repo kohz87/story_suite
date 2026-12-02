@@ -2,8 +2,10 @@
 // They become one `people.fields` write (`learns`, `keepsake` as short text; the people domain applies the list rules). Reads the dossier the reply sees, so a swipe,
 // a Re-read and a replay agree. A name is cut at 60 characters and a description at 200; a full list refuses the new entry with a note.
 import { clean } from '../npc-meters-config.js';
+import { stripKeepsakeMarks } from '../../core/core-injection-parts-parts/keepsake-marks.js';
 import { BUILT_IN_LIMITS, normalizeStoryList } from '../../core/core-record-parts/built-in-fields.js';
 
+const DASH = /\s+[—–-]\s+/;
 const pairOf = text => normalizeStoryList([clean(text, 400)], 1)[0] ?? null;
 const has = (list, name) => (Array.isArray(list) ? list : []).some(entry => String(entry?.name ?? '').toLowerCase() === name.toLowerCase());
 
@@ -21,10 +23,16 @@ export function abilityFields(fields, held) {
     if (fields.keepsake !== undefined) {
         const text = clean(fields.keepsake, 400);
         const sign = text[0];
-        const pair = sign === '+' || sign === '-' ? pairOf(text.slice(1).trim()) : null;
+        const body = sign === '+' || sign === '-' ? text.slice(1).trim() : '';
+        const [head, ...rest] = body.split(DASH);
+        const written = body ? pairOf(body) : null;
+        // The dossier shows "Name (rare, worn)"; the marks are not part of the name. Strip them before the 60-character cut, so a long name still matches.
+        const plain = body ? pairOf([stripKeepsakeMarks(head), ...rest].join(' — ')) : null;
+        // A name held as written (an older "Lucky coin (rare)") wins over the stripped one.
+        const pair = !written ? null : sign === '-' && has(held?.keepsakes, written.name) ? written : plain ?? written;
         if (!pair) problems.push(`keepsake: "${clean(fields.keepsake, 40)}" is not "+ name — one line" or "- name"; not used.`);
         else if (sign === '+') {
-            if (has(held?.keepsakes, pair.name)) problems.push(`${pair.name} is already one of their keepsakes; not added again.`);
+            if (has(held?.keepsakes, pair.name) || has(held?.keepsakes, written.name)) problems.push(`${pair.name} is already one of their keepsakes; not added again.`);
             else if ((Array.isArray(held?.keepsakes) ? held.keepsakes.length : 0) >= BUILT_IN_LIMITS.keepsakes) problems.push(`They already have ${BUILT_IN_LIMITS.keepsakes} keepsakes; "${pair.name}" not added.`);
             else set.keepsake = pair.description ? `+ ${pair.name} — ${pair.description}` : `+ ${pair.name}`;
         } else if (!has(held?.keepsakes, pair.name)) problems.push(`${pair.name} is not one of their keepsakes; nothing removed.`);

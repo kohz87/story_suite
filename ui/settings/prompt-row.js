@@ -19,11 +19,14 @@ export function promptControl(row, emit) {
     reset.disabled = stored === '';
     emit(stored);
   };
+  let win = null;
+  // (Reset writes at once and closes the window, as the prompt block's Reset does, so a Cancel cannot put the old text back)
   reset.addEventListener('click', () => {
-    box.value = builtin;
     reset.disabled = true;
     emit('');
+    win?.close();
+    box.value = builtin;
   });
-  const open = h('button', { type: 'button', class: 'btn2 edit-text', 'aria-haspopup': 'dialog', onClick: () => openTextWindow({ title: row.label, box, save, extra: reset }) }, 'Edit');
+  const open = h('button', { type: 'button', class: 'btn2 edit-text', 'aria-haspopup': 'dialog', onClick: () => { win = openTextWindow({ title: row.label, box, save, extra: reset }); } }, 'Edit');
   return [open, box];
 }

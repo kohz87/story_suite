@@ -61,3 +61,15 @@ test('the runtime sends Level exactly while the RPG probe says so: the lines rul
         assert.equal(rpgIsOn(), false);
     } finally { setRpgProbe(null); }
 });
+
+test('a keepsake that names a rarity or condition carries it after the name; a bare description stays bare', () => {
+    const out = inject([mira({ keepsakes: [{ name: 'Yew bow', description: 'rare, worn' }, { name: 'Oar', description: 'Her father\'s.' }] })], {});
+    assert.match(out, /AGENCY\/BONDS: keepsakes: Yew bow \(rare, worn\), Oar; role: Ferrywoman/);
+});
+
+test('keepsake labels stay within the room: a label that does not fit is given bare, never cut', () => {
+    const many = Array.from({ length: 9 }, (_, i) => ({ name: `Keepsake number ${i}`, description: 'legendary, broken' }));
+    const part = /keepsakes: ([^;·]*)/.exec(inject([mira({ keepsakes: many })], {}))?.[1] ?? '';
+    assert.ok(part.length <= 160, `${part.length} chars`);
+    for (const item of part.split(/, (?![^(]*\))/).filter(Boolean)) assert.match(item, /^Keepsake number \d( \(legendary, broken\))?$/);
+});

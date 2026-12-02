@@ -5,12 +5,23 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Every edit now opens in one pop-up window over the game screen (a full screen on a phone) with Save and Cancel at the bottom: Bag items, quests, places, the date, scenes, trackers, arcs, check numbers, prompts, NPC State lists and the dossier.
+- The game screen's People page groups everyone into With you, Here, Met elsewhere, Away and Dead (folded), with a sort by last seen, name or closeness, a search across all, and dead cards greyed.
+- Journal: News shows what is going on first; the last 10 ended items are in a folded Past news box, older news is on its day in the Calendar. On a wide screen the Journal has two columns.
+- No more New character window: your character is your persona plus skills. Skills Edit is now a big window like the game screen, and it can Export your skills to a file or text and Import them into a new chat.
 - Game screen: Settings now sits in the same frame as People, Calendar, Story and Pulse (they stay in the left column); numbers and choices read as plain text, and small text no longer glows on a light theme.
+- The story card no longer shows under SillyTavern's welcome greeting, or in a temporary chat without Story Suite state; it appears on a real story chat's newest reply.
+- The narrator now sees each person's keepsakes with their rarity and condition, such as Yew bow (rare, worn), as long as they fit the space it has for them.
+- Settings: numbers and choices read as plain text (the box shows on hover), and small text no longer glows on a light theme.
+- The Bag's Equipment lists only you and the people travelling with you, and NPC State is told to keep dossier fields short and rewrite them instead of adding to them.
+- World map: the mouse wheel and a trackpad pinch zoom where the pointer is, two fingers pinch on a phone, drag pans once zoomed in, and a double click or double tap zooms in one step.
+- The dossier's long texts read easier: clauses split by semicolons become short lists, labels like Loyalty are bold, and long prose breaks into short paragraphs. More still opens the whole text.
+- Packs can give a companion's abilities a rank and a strain cost, and gear keepsakes name their rarity. The example packs now carry ranks; the old level and join fields are ignored.
+- World map: the mouse wheel and a trackpad pinch zoom where the pointer is, two fingers pinch on a phone, drag pans (on a phone once zoomed in), and a double click or double tap zooms in one step.
 - The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
 - Packs with old RPG rules still install: the rules are ignored with a note, and the Studio's Rules page no longer offers them.
 - The card's top-right button opens the game screen, and Settings, Diagnostics and Packs open inside it, not in a pop-up. The card, its tabs and the game screen are always dark and crisp, even on a light SillyTavern theme.
 - Wounds and strain now stay right when an earlier reply is deleted or swiped, and a Re-read keeps a check's skill bonus even if Skills was turned off. A companion's practice is taken back with its reply.
-- You tab: your condition, then every skill as a meter toward its next rank, one Edit for all, and New character. Bag is now a table: Item, Qty, Description, in folding Carried, Equipment and Left at boxes.
+- You tab: your condition, then every skill as a meter toward its next rank, and one Edit for all. Bag is now a table: Item, Qty, Description, in folding Carried, Equipment and Left at boxes.
 - New Here, World and Journal tabs: who is here and their thoughts (tap a face on the reply card), a map with routes and nearby places, folding Quests, Leads, News and Done. Factions view removed.
 - NPC State: someone can now be travelling with you: the story brings them along or leaves them behind, or tick it in the dossier's Edit. In fights you choose for them; the rest play on Auto.
 - Settings › Tools › Prompts and card: read and change the narrator's wording, for all chats or one chat, and reset it. The NPC State, arc planner and Text RPG rules prompts are edited there now.

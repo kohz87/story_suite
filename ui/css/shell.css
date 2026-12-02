@@ -40,7 +40,7 @@
   height: 100%;
   overflow: hidden;
   container-type: inline-size;
-  container-name: su-root; /* the sheets and the wizard ask for it by name (sheet-desk.css, wizard.css) */
+  container-name: su-root; /* the sheets ask for it by name (sheet-desk.css) */
   transform: translateX(100%) scale(1); /* every state keeps the same transform list (and a non-none value: sheets inside are fixed and need this box as their frame) */
   transition: transform 0.25s ease;
   background: var(--su-back);
@@ -80,7 +80,7 @@
     transition-duration: 0.18s;
   }
 
-  /* A centred floating window over the dimmed chat (the dim still covers the whole window). Sheets, Edit, the wizard, Settings and the dossier are fixed inside this root (it has a transform), so they frame to the window, not the screen. */
+  /* A centred floating window over the dimmed chat (the dim still covers the whole window). Sheets, Edit, Settings and the dossier are fixed inside this root (it has a transform), so they frame to the window, not the screen. */
   .su-layer {
     align-items: center;
   }

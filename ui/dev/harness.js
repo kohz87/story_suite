@@ -7,10 +7,9 @@ import { usePortraits } from './portraits.js';
 import { SAVEPOINTS } from '../fixtures/savepoints.js';
 import { ROSTER } from '../fixtures/roster.js';
 import { DIAGNOSTICS } from '../fixtures/diagnostics.js';
-import { wizardDemo } from './wizard-demo.js';
 
 const THEMES = ['dark', 'light', 'follow'];
-const VARIANTS = ['default', 'rpgOff', 'empty'];
+const VARIANTS = ['default', 'rpgOff', 'empty', 'crowd'];
 const WIDTHS = [360, 390, 820, 1100, 1280, 1920];
 const PLANS = ['off', 'on'];
 const SCENES = ['off', 'open', 'staged', 'sent', 'invalidated']; // the Scene tab: off, or an interaction in that state
@@ -21,7 +20,6 @@ function pick(value, allowed, fallback) {
 
 /**
  * Builds the harness controls and mounts the suite in `frame`. Query: theme, variant, width, tab, plan (on/off),
- * wizard (ui/dev/wizard-demo.js).
  * Returns `{ port, state, apply(patch), suite() }`; `apply` remounts with a changed theme, variant or width.
  */
 export function startHarness({ doc = globalThis.document, search = '', controls, frame, schedule } = {}) {
@@ -45,6 +43,7 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
     return {
       rpg: state.variant !== 'rpgOff',
       empty: state.variant === 'empty',
+      crowd: state.variant === 'crowd',
       planShown: state.plan === 'on',
       scene: state.scene === 'off' ? null : state.scene,
       sceneLong: state.long,
@@ -75,7 +74,6 @@ export function startHarness({ doc = globalThis.document, search = '', controls,
     frame.style.width = `${state.width}px`;
     suite = mountSuite({ port, doc, host: frame, theme: state.theme, initial: state.tab, schedule });
     suite.open(state.tab);
-    wizardDemo(query.get('wizard'), { doc, suite, port });
     stopPortraits?.();
     stopPortraits = typeof globalThis.MutationObserver === 'function' ? usePortraits(frame) : null;
   }

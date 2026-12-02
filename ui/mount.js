@@ -18,6 +18,8 @@ import { renderSettingsSection } from './settings/sections/index.js';
 import { PANELBG_KEY, applyPanelBg } from './settings/panel-bg.js';
 import { DEVELOPER_KEY } from './settings/developer.js';
 import { createGameHost } from './game/game-host.js';
+import { openEditWindow } from './tabs/you/edit-window.js';
+import { closeEditWindows } from './kit/edit-window-registry.js';
 import { openTrackersSheet } from './game/trackers-sheet.js';
 
 // The game screen's pages a caller may ask the suite to open by name (they were tabs once).
@@ -69,6 +71,7 @@ export function mountSuite(options = {}) {
   let flags = readFlags(port, override);
   let scheme = 'dark';
   let destroyed = false;
+  let editWindow = null;
   let backToChat = false;   // the game screen opened the suite window itself: closing it closes the window too
 
   const prefs = options.prefs ?? createPrefs({ port, storage: options.storage ?? null });
@@ -85,8 +88,8 @@ export function mountSuite(options = {}) {
   // The game screen (the card's top-right button, the drawer's Settings) is the one full screen; a port with no game view says so through its own command.
   const openGame = page => {
     if (gameHost.open(typeof page === 'string' ? page : null)) return true;
-    port.command('suite.settings', {});
-    return false;
+    // (a story page with no game view: Settings opens instead)
+    return page !== 'settings' && gameHost.open('settings');
   };
   const views = defaultViews({
     port, prefs, backStack, doc, tabHost: () => tabHost, onGame: openGame, game: { isOpen: () => gameHost.isOpen(), close: () => gameHost.close() },
@@ -99,7 +102,7 @@ export function mountSuite(options = {}) {
   const setPanelBg = value => { const on = applyPanelBg(view.root, prefs.setFold(PANELBG_KEY, value)); if (look && !destroyed) applyLook(); return on; };
   const picked = pickTheme();
   scheme = picked.scheme;
-  const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => gameHost.close() });
+  const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => { editWindow?.close(); closeEditWindows(view.root); gameHost.close(); } });
   // game-screen.css keeps SillyTavern's own colours under Follow SillyTavern.
   const markPanelStyle = () => view.root.setAttribute('data-panelstyle', readLook().panel);
   markPanelStyle();
@@ -239,6 +242,15 @@ export function mountSuite(options = {}) {
       return opened;
     },
     close: () => view.close(),
+    // A window of the game screen's size and place (the Skills Edit) over the suite's dim: the suite opens for it (and closes with it when it was shut).
+    window({ title, fill }) {
+      if (destroyed) return false;
+      const wasOpen = view.isOpen();
+      view.open();
+      editWindow = openEditWindow({ doc, backStack, sheetHost: view.root, onClose: () => { editWindow = null; if (!wasOpen) view.close(); } }, { title });
+      fill(editWindow);
+      return true;
+    },
     // Opens the suite with one person's dossier (`keys`: their store id and/or lower-case name); false when nobody matches.
     person(keys) {
       if (destroyed) return false;

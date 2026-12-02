@@ -39,6 +39,3 @@
 .you-msg{margin:0;font:800 12.5px var(--su-font);color:#e58b87;min-height:0}
 .you-msg:empty{display:none}
 .you-add{padding:8px 0 4px;display:flex;flex-direction:column;gap:6px}
-
-.you-new{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:10px}
-.you-newchar{min-height:44px;padding:0 14px;font:800 12px var(--su-font);border:1px solid #222330;border-radius:7px;background:#171717;color:#c7c9cf;cursor:pointer}

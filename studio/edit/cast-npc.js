@@ -94,7 +94,6 @@ export function npcGroups(person, list, kit) {
         if (!wrong) putMeter(id, 0);
     });
     const npc = h('section', { class: 'sgrp st-npc' }, h('div', { class: 'gt' }, 'NPC State'),
-        field({ type: 'number', key: 'level', label: 'Level', hint: 'A whole number from 1 to 99. Blank: none', value: person.level ?? null }, value => (value === null ? kit.put('level', null) : setAt(['level'], value))),
         field({ type: 'select', key: 'meters.preset', label: 'Meter preset', hint: 'A set of meters NPC State adds (a preset of the game pack or the reader may be named in the JSON)', value: meters?.preset ?? NO_PRESET, options: presets },
             value => (value === NO_PRESET ? putMeter('preset', null) : putMeter('preset', value))),
         ...meterIds.map(id => field({ type: 'number', key: `meters.${id}`, label: id, hint: 'Starting value toward your character, -100 to 100. Blank: remove', value: meters[id] }, value => putMeter(id, value))),

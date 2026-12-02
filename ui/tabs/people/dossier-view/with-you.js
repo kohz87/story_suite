@@ -3,6 +3,8 @@
 import { h } from '../../../kit/dom.js';
 import { FEELING_KEYS } from '../../../kit/ring.js';
 import { sectionHead } from './blocks.js';
+import { textModel } from './text-model.js';
+import { formattedText } from './text-nodes.js';
 
 const cap = text => (text ? text[0].toUpperCase() + text.slice(1) : '');
 const signed = n => (n > 0 ? `+${n}` : String(n));
@@ -37,12 +39,18 @@ function tile(key, i, value, delta, bar, label = cap(key), word = null) {
     word ? h('small', null, word) : null);
 }
 
+/** Between you keeps its "Last:" in plain text, as the design has it. */
+const PLAIN = { labels: false };
+
 function betweenBox(d) {
   const last = (Array.isArray(d.changes) ? d.changes : []).find(c => c && !c.heldBack && c.why);
   const words = [d.toward ? sentence(d.toward) : null, last ? `Last: ${sentence(last.why)}` : null].filter(Boolean).join(' ');
   const pill = stagePill(d.stage);
   if (!words && !pill) return null;
-  return h('div', { class: 'db1 dbtw' }, h('div', { class: 'bl' }, 'Between you'), h('p', null, words || null, words && pill ? ' ' : null, pill));
+  const model = words ? textModel(words, PLAIN) : null;
+  const inline = Boolean(pill && model && model.as === 'paragraphs' && model.items.length === 1);
+  const body = words ? formattedText(words, inline ? pill : null, PLAIN) : null;
+  return h('div', { class: 'db1 dbtw' }, h('div', { class: 'bl' }, 'Between you'), h('div', { class: 'dbtwt' }, body, pill && !inline ? h('p', null, pill) : null));
 }
 
 /**

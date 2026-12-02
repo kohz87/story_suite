@@ -1,6 +1,7 @@
 // Opens the shared edit window: a floating frame over the game screen (near-full-screen on a desktop, full screen on a phone) with a title row, a scrolling body and Save / Cancel pinned at the bottom.
 import { tabTrap } from './trap.js';
 import { buildEditFrame } from './edit-window-frame.js';
+import { trackEditWindow, isTopEditWindow } from './edit-window-registry.js';
 
 let windowSeq = 0;
 
@@ -28,6 +29,7 @@ export function openEditWindow(ctx = {}, options = {}) {
   // (the editor's fields are given as `content`, so they are in place before the first field takes the focus)
   for (const node of [content].flat().filter(Boolean)) body.appendChild(node);
   let release = null;
+  let untrack = null;
   let open = true;
   let pending = false;
 
@@ -37,6 +39,8 @@ export function openEditWindow(ctx = {}, options = {}) {
     open = false;
     if (!fromStack) release?.();
     release = null;
+    untrack?.();
+    doc.removeEventListener?.('keydown', onDocKey, true);
     const active = doc.activeElement ?? null;
     const mine = !active || active === doc.body || overlay.contains?.(active) === true;
     overlay.remove();
@@ -87,16 +91,18 @@ export function openEditWindow(ctx = {}, options = {}) {
     return commit(result);
   }
 
-  // Escape cancels this window only: preventDefault makes the back-stack's own Escape handler ignore the key.
+  // Escape cancels the newest window only, wherever the focus is (a click on the title leaves it on the root): preventDefault makes the back-stack's own Escape handler ignore the key.
+  function onDocKey(event) {
+    if (event.key !== 'Escape' || !open || !isTopEditWindow(host, closeFromView)) return;
+    event.preventDefault?.();
+    event.stopPropagation?.();
+    cancelNow();
+  }
   function onKey(event) {
-    if (event.key === 'Escape' && open) {
-      event.preventDefault?.();
-      event.stopPropagation?.();
-      cancelNow();
-      return;
-    }
+    if (event.key === 'Escape') { onDocKey(event); return; }
     keep(event);
   }
+  const closeFromView = () => { cancelNow(); };
   const keep = tabTrap(frame, { doc, isOn: () => open });
 
   closeBtn.addEventListener('click', () => cancelNow());
@@ -104,6 +110,8 @@ export function openEditWindow(ctx = {}, options = {}) {
   saveBtn?.addEventListener('click', () => { runSave(); });
   overlay.addEventListener('keydown', onKey);
   host.appendChild(overlay);
+  untrack = trackEditWindow(host, closeFromView);
+  doc.addEventListener?.('keydown', onDocKey, true);
   release = ctx.backStack?.push({ id: entryId, layer: 'sheet', close: () => { actions.onCancel?.(); finish(true); } }) ?? null;
   const first = focus ? body.querySelector?.('input, select, textarea') : null;
   (first ?? closeBtn).focus?.();

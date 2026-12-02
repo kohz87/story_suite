@@ -118,7 +118,7 @@ for (const theme of ['dark', 'light']) {
       } finally { await page.close(); }
     });
 
-    test(`Journal at ${width} in ${theme}: white fold boxes in order, Done folded, Needs you on white too`, async (t) => {
+    test(`Journal at ${width} in ${theme}: white fold boxes in two columns, Done and Past news folded, Needs you on white too`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await open(width, theme, 'journal', '.journal-boxes .su-fold');
       try {
@@ -126,13 +126,18 @@ for (const theme of ['dark', 'light']) {
           const f = document.getElementById('hx-frame');
           return {
             folds: [...f.querySelectorAll('.journal-boxes .su-fold')].map(el => [el.dataset.fold, el.open]),
+            ys: Object.fromEntries([...f.querySelectorAll('.journal-boxes .su-fold')].map(el => [el.dataset.fold, el.getBoundingClientRect().y])),
             box: getComputedStyle(f.querySelector('.journal-boxes .su-fold')).backgroundColor,
             bar: getComputedStyle(f.querySelector('.journal-boxes .su-fold>summary')).backgroundColor,
             needs: getComputedStyle(f.querySelector('.journal-tab .su-needs')).backgroundColor,
             edge: getComputedStyle(f.querySelector('.jnl-focus')).borderLeftColor,
           };
         });
-        assert.deepEqual(m.folds, [['quests', true], ['leads', true], ['news', true], ['done', false]]);
+        // (DOM order is the left column, then the right; the phone's CSS order puts them in one column)
+        assert.deepEqual(m.folds, [['quests', true], ['leads', true], ['done', false], ['news', true], ['news-ended', false]]);
+        const y = m.ys;
+        if (width <= 600) assert.ok(y.quests < y.leads && y.leads < y.news && y.news < y['news-ended'] && y['news-ended'] < y.done, 'phone: one column, Quests, Leads, News, Past news, Done');
+        else assert.ok(y.quests < y.leads && y.leads < y.done && y.news < y['news-ended'] && y.news <= y.quests + 1, 'desktop: Quests, Leads, Done left; News, Past news right');
         assert.deepEqual([m.box, m.bar, m.needs, m.edge], [WHITE, BAR, WHITE, 'rgb(240, 160, 48)']);
       } finally { await page.close(); }
     });

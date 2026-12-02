@@ -1,6 +1,7 @@
 // Builds the per-tab selector map for the Story Block port from the gathered answers.
 
 import { selectCard } from './card.js';
+import { cardsMayShow } from './chat-gate.js';
 import { selectNow } from './now.js';
 import { selectReplyMenu } from './chat.js';
 import { selectBag } from './bag.js';
@@ -88,6 +89,8 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     chat: (read, args) => {
       const at = Number.isInteger(args?.index) && args.index >= 0 ? args.index : null;
       const chat = ctx()?.chat ?? [];
+      // (no card, action line or ✦ sheet on the welcome page, or in a chat without suite state)
+      if (!cardsMayShow({ chatId: String(ctx()?.getCurrentChatId?.() ?? ctx()?.chatId ?? ''), chat, metadata: ctx()?.chatMetadata ?? null })) return { replies: [], head: null, replyMenu: null };
       // (the sheet's reply: the one asked for, else the newest, which is told only what its clock read before it)
       const of = at ?? replyIndexes(chat).at(-1) ?? -1;
       const s = scene((name, a) => read(name, name !== 'reply.changes' ? a : { ...(at === null ? a : { asOf: at, index: at }), ...sinceArgs(read, of) }));
@@ -104,7 +107,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     you: read => {
       const you = read('scene.you', {});
       const words = freeWords(you, read('skills.condition', {})?.lead);
-      return selectYou({ condition: read('skills.condition', words), sentence: you?.condition ?? '', skills: read('skills.list', {}), reader: read('skills.reader', {}), words });
+      return { ...selectYou({ condition: read('skills.condition', words), sentence: you?.condition ?? '', skills: read('skills.list', {}), reader: read('skills.reader', {}), words }), persona: String(ctx()?.name1 ?? '') };
     },
     // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit. Gear is the reader's own (`party`).
     bag: read => {
@@ -123,6 +126,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     story: read => selectStory(read, { planShown: planShownOf(ctx), directorOn: directorOn(sdk) }),
     // The game screen: its heading, the phone home, People, Calendar, Story and Pulse and checks.
     game: read => { const s = scene(read); return selectGame(read, {
+      news: worldOf(read).news,
       card: selectCard(s.answers, s.opts), packs: ask(sdk, 'packs.list'), problems: tools?.problems?.()?.length ?? 0,
       planShown: planShownOf(ctx), directorOn: directorOn(sdk), arcStatus: arcStatus(), answers: directorAnswers(sdk, ctx),
       checkValues: checkValuesOf(id => sdk?.settings?.(id))?.values ?? null,

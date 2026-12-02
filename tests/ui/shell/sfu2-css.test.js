@@ -1,5 +1,5 @@
 // Soak UI fixes that live in style rules: the suite layer over third-party floating buttons, an opaque mini bar, a readable light muted
-// colour, the wizard's Back / Next kept off the sheet's rounded edge, and the Past card sharing the row with Ties only when Ties exists.
+// colour, and the Past card sharing the row with Ties only when Ties exists.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,8 +25,4 @@ test('the light muted text colour reaches 4.5:1 on the glass over the lightest-b
   const behind = '#' + sky.map(c => Math.round(0.72 * 255 + 0.28 * c).toString(16).padStart(2, '0')).join('');
   const ratio = (luminance(behind) + 0.05) / (luminance(GLASS_LIGHT['--su-muted']) + 0.05);
   assert.ok(ratio >= 4.5, `ratio ${ratio.toFixed(2)}`);
-});
-
-test('the wizard footer sticks inside the sheet, its buttons off the rounded bottom edge (14 px of its own padding; SOAK2UI 10)', () => {
-  assert.match(read('wizard'), /\[data-sheet="new-character"\] \.wz-foot\{position:sticky;bottom:0;z-index:1;padding:8px 0 14px/);
 });

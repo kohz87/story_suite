@@ -9,9 +9,11 @@ import { behaviour, meters, stages } from './cast-ladder.js';
 import { secrets } from './cast-secrets.js';
 import { checkBirthday } from './cast-birthday.js';
 import { checkCastGear } from './cast-signature.js';
+import { checkAbilities } from './cast-abilities.js';
+import { RETIRED_CAST_KEYS, noteRetiredCastFields } from './cast-retired.js';
 
 // look, voice, personality and the start routine take what NPC State keeps and sends of them.
-const TEXTS = { name: 80, role: 120, species: 60, gender: 40, age: 40, apparentAge: 40, look: 800, wears: 600, voice: 600, personality: 900, history: 1200, homeBase: 80, withYou: 320, status: 200, goal: 200, join: 400 };
+const TEXTS = { name: 80, role: 120, species: 60, gender: 40, age: 40, apparentAge: 40, look: 800, wears: 600, voice: 600, personality: 900, history: 1200, homeBase: 80, withYou: 320, status: 200, goal: 200 };
 
 // The stored appearance is "<look>; <wears>"; together they stay within the 1200 characters the narrator and NPC State's prompts show.
 const LOOK_AND_WEARS = 1195;
@@ -21,7 +23,7 @@ const startMax = key => (key === 'routine' ? 300 : 200);
 // Format 4 adds `birthday` and `gear` and says where a retired format 3 field went; format 3 keeps its own list and wording.
 function oneEntry(record, say, v4, items, packId) {
     const fields = v4 ? [...WORLD_CAST_FIELDS, 'birthday', 'gear'] : WORLD_CAST_FIELDS;
-    for (const key of Object.keys(record)) if (!fields.includes(key)) say(key, `"${key}" is not a cast field${v4 && Object.hasOwn(RETIRED_CAST_FIELDS, key) ? ` (${RETIRED_CAST_FIELDS[key]})` : ` (expected ${fields.join(', ')})`}.`, 'UNKNOWN_FIELD');
+    for (const key of Object.keys(record)) if (!fields.includes(key) && !RETIRED_CAST_KEYS.includes(key)) say(key, `"${key}" is not a cast field${v4 && Object.hasOwn(RETIRED_CAST_FIELDS, key) ? ` (${RETIRED_CAST_FIELDS[key]})` : ` (expected ${fields.join(', ')})`}.`, 'UNKNOWN_FIELD');
     if (!CAST_KINDS.includes(record.kind)) say('kind', `kind must be "companion" or "figure".`);
     if (typeof record.id !== 'string' || !SLUG.test(record.id)) say('id', 'id must be a lower-case slug like "sir-lothar".');
     const out = { kind: record.kind, id: record.id };
@@ -57,12 +59,11 @@ function oneEntry(record, say, v4, items, packId) {
     }
     if (v4 && record.birthday !== undefined) { const birthday = checkBirthday(record.birthday, say); if (birthday) out.birthday = birthday; }
     if (v4 && record.gear !== undefined) { const gear = checkCastGear(record.gear, items, packId, say); if (gear) out.gear = gear; }
-    if (record.level !== undefined) { if (Number.isInteger(record.level) && record.level >= 1 && record.level <= 99) out.level = record.level; else say('level', 'level must be a whole number from 1 to 99.'); }
     for (const flag of ['protected', 'canDieUnmet']) if (record[flag] !== undefined) { if (typeof record[flag] === 'boolean') out[flag] = record[flag]; else say(flag, `${flag} must be true or false.`); }
     if (record.portrait !== undefined) { if (typeof record.portrait === 'string' && PORTRAIT_NAME.test(record.portrait)) out.portrait = record.portrait; else say('portrait', 'portrait must be the name of an image file beside the pack, like "lothar.webp".'); }
     const meterMap = meters(record.meters, say);
     if (meterMap && Object.keys(meterMap).length) out.meters = meterMap;
-    const lists = { behaviour: behaviour(record.behaviour, say), ties: ties(record.ties, say), keyRelationships: relationships(record.keyRelationships, say), stages: stages(record.stages, meterMap, say), secrets: secrets(record.secrets, say), tastes: pairs(record.tastes, 'tastes', ['item', 'like', 'why'], WORLD_CAST_LIMITS.tastes, say), abilities: pairs(record.abilities, 'abilities', ['name', 'description'], WORLD_CAST_LIMITS.abilities, say), keepsakes: pairs(record.keepsakes, 'keepsakes', ['name', 'description'], WORLD_CAST_LIMITS.keepsakes, say) };
+    const lists = { behaviour: behaviour(record.behaviour, say), ties: ties(record.ties, say), keyRelationships: relationships(record.keyRelationships, say), stages: stages(record.stages, meterMap, say), secrets: secrets(record.secrets, say), tastes: pairs(record.tastes, 'tastes', ['item', 'like', 'why'], WORLD_CAST_LIMITS.tastes, say), abilities: checkAbilities(record.abilities, say), keepsakes: pairs(record.keepsakes, 'keepsakes', ['name', 'description'], WORLD_CAST_LIMITS.keepsakes, say) };
     for (const [field, kept] of Object.entries(lists)) if (record[field] !== undefined) out[field] = kept;
     return out;
 }
@@ -79,6 +80,7 @@ export function checkWorldCast(list, packId, add, warn, v4 = false, items = []) 
         const who = typeof record.name === 'string' && record.name.trim() ? `Cast "${oneLine(record.name, 80)}"` : typeof record.id === 'string' ? `Cast "${record.id}"` : path;
         let good = true;
         const say = (field, message, code = 'BAD_RECORD') => { good = false; warn(code, `${path}.${field}`, `${who} was refused, the rest of the cast still loads: ${message}`); };
+        noteRetiredCastFields(record, path, warn);
         const entry = oneEntry(record, say, v4, items, packId);
         if (good && ids.has(entry.id)) say('id', `the id "${entry.id}" is already another person's.`, 'DUPLICATE');
         if (good) for (const each of [entry.name, ...(entry.aliases ?? [])]) if (names.has(foldKey(each)) && names.get(foldKey(each)) !== entry.id) say('name', `"${each}" is already a name or alias of another person.`, 'DUPLICATE');

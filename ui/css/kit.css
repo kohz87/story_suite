@@ -208,12 +208,10 @@
 .su-root .sh-ov .sh-panel .sh-h h3{border:0;padding:0;letter-spacing:0;text-align:left}
 .su-root .sh-body{display:flex;flex-direction:column;gap:12px}
 .su-root .sh-ov .x{min-width:44px;min-height:44px}
-/* The Scene sheet keeps the mock's .scsheet values: darker, blurred scrim and a 480px panel (the quest editor keeps .45 and 460). */
-.su-root .sh-ov.sh-scene{background:var(--su-scrim-strong);backdrop-filter:blur(var(--su-blur-soft));-webkit-backdrop-filter:blur(var(--su-blur-soft))}
 .scsheet .x{width:44px;height:44px;flex:none;background:var(--su-tint);border:0;color:var(--su-text);font:800 16px var(--su-font);border-radius:10px;cursor:pointer}
-@container (min-width:601px){.su-root .sh-ov.sh-scene .sh-panel{width:480px}.su-root .sh-panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:460px;border-radius:24px;padding:18px 20px 20px}.su-root .sh-panel .grab{display:none}}
+@container (min-width:601px){.su-root .sh-panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:460px;border-radius:24px;padding:18px 20px 20px}.su-root .sh-panel .grab{display:none}}
 .scsheet{display:flex;flex-direction:column;gap:12px}
-.scsheet .sch{display:flex;align-items:center;gap:8px}.scsheet h3{margin:0;flex:1;font:800 18px var(--su-font)}
+.scsheet h3{margin:0;flex:1;font:800 18px var(--su-font)}
 .scsheet label{display:flex;flex-direction:column;gap:4px;font:800 12px var(--su-font);letter-spacing:.08em;text-transform:uppercase;color:var(--su-muted)}
 .scsheet input{width:100%;min-width:0;min-height:44px;padding:9px 10px;font:600 14px var(--su-font);letter-spacing:0;text-transform:none;color:var(--su-text);background:var(--su-tint);border:1px solid var(--su-line2);border-radius:10px}
 .scsheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}

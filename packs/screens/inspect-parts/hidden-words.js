@@ -1,4 +1,4 @@
-// One reply's Inspector view with the join words and every unopened hidden note replaced by "(hidden)".
+// One reply's Inspector view with every unopened hidden note replaced by "(hidden)".
 
 import { normalizeSecrets } from '../../../modules/people/meters/npc-meters.js';
 
@@ -31,11 +31,10 @@ function openPlace(value, path, state) {
     return isObject(note) && note[path[at + 2]] === value && isOpened(state, owner, noteId(note));
 }
 
-// Every place the words are stored: `…/castFrom/join` and a note at `…/secrets/<n>` (whole, or one of its words as an op writes it).
+// Every place the words are stored: a note at `…/secrets/<n>` (whole, or one of its words as an op writes it).
 function collect(value, path, found) {
     const [third, second, last] = [path.at(-3), path.at(-2), path.at(-1)];
     if (typeof value === 'string') {
-        if (second === 'castFrom' && last === 'join') found.joins.add(value);
         if (third === 'secrets' && NOTE_WORDS.includes(last)) found.leaves.add(value);
         return;
     }
@@ -51,7 +50,6 @@ function redactorFor(found, state) {
     const opened = note => isOpened(state, note.owner, note.id);
     const shown = new Set(found.notes.filter(opened).flatMap(note => note.words));
     const words = new Set([
-        ...found.joins,
         ...found.notes.filter(note => !opened(note)).flatMap(note => note.words),
         ...[...found.leaves].filter(text => !shown.has(text)),
     ].filter(text => text.trim()));
@@ -78,7 +76,7 @@ function redactorFor(found, state) {
  * opened before it. The stored state is not touched.
  */
 export function hideWords(view) {
-    const found = { joins: new Set(), notes: [], leaves: new Set() };
+    const found = { notes: [], leaves: new Set() };
     collect(view.state, [], found);
     collect(view.before, [], found);
     for (const op of view.ops) for (const key of ['value', 'was']) collect(op?.[key], segmentsOf(op?.path), found);

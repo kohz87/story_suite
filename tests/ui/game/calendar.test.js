@@ -169,3 +169,18 @@ test('a coming date that names no year is next year\'s when it is behind today',
   ] };
   assert.deepEqual(calendarModel(journal, { parts: { year: 611, month: 2, day: 10, minutes: 0 } }).events.map(e => e.year), [612, 611, 611]);
 });
+
+test('a day\'s record also lists that day\'s world lines and the news that ended on it, once each', () => {
+  const journal = {
+    calendar: { months: [{ name: 'Goldwane', length: 30, firstWeekday: 0, year: 611 }], weekdays: [], era: 'CY', today: { month: 0, day: 5 } },
+    days: [{ month: 0, day: 5, happened: ['Signed on'], world: ['Raids on the frontier road', 'Signed on'] }],
+    news: [
+      { id: 'a', title: 'Raids on the frontier road', state: 'resolved', updatedText: 'Goldwane 5, 611' },
+      { id: 'b', title: 'Toll keeper killed', state: 'resolved', updatedText: 'Goldwane 3, 611' },
+      { id: 'c', title: 'Fair', state: 'ongoing', updatedText: 'Goldwane 3, 611' },
+    ],
+  };
+  const model = calendarModel(journal, null);
+  assert.deepEqual(model.records['0-5'].map(l => l.text), ['Signed on', 'Raids on the frontier road']);
+  assert.deepEqual(model.records['0-3'].map(l => l.text), ['Toll keeper killed']);
+});

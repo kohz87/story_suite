@@ -157,3 +157,26 @@ test('open(tab) closes a person\'s page left open over the tabs', () => {
   assert.equal(doc.body.querySelector('.su-panel').getAttribute('data-tab'), 'bag');
   suite.destroy();
 });
+
+test('with no game view, Settings still opens (Diagnostics stays reachable) and the story pages do not draw', () => {
+  const doc = installFakeDom();
+  const port = createFakePort();
+  const real = port.view.bind(port);
+  port.view = (name, ...rest) => (name === 'game' ? null : real(name, ...rest));
+  const suite = mountSuite({ port, doc });
+  suite.settings();
+  assert.ok(doc.body.querySelector('.gnav [data-category]'), 'the Settings categories are drawn');
+  suite.destroy();
+});
+
+test('the Edit window closes with the suite however the suite closes (the dim, the chat button), not only suite.close()', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  suite.window({ title: 'Edit skills', fill: () => {} });
+  assert.ok(doc.body.querySelector('.gedit'), 'the window is up');
+  doc.body.querySelector('.su-dim').click();
+  assert.equal(doc.body.querySelector('.gedit'), null, 'a click on the dim took the window with it');
+  suite.open('game');
+  assert.equal(doc.body.querySelector('.gedit'), null);
+  suite.destroy();
+});

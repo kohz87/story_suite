@@ -63,7 +63,7 @@ Once a module is on the narrator is told its `dm …` lines; a refused line chan
 * **Items, shops and foes** are made in the story: `+ item Rope | qty: 1`, `- item Rope`, a merchant the narrator names, a beast from the lore's bestiary.
 * **Map.** Story Director's Map and Region list show the 320 places; the story moves you with `~ place Bluewatch Village`. Routes give the distances.
 * **Events.** The world has a hidden history from CY 611 onward (103 world events): floods out of the north, politics, war and the underworld, on their own dates whether or not you are there. When something happens where you are, the narrator gets the scene; elsewhere, word reaches you days or weeks later as news. **Settings › Diagnostics › Events** lists every event, and does spoil it.
-* **RPG.** With the RPG on (Settings › RPG), the New character window offers the game pack's **Sealwarden recruit** skill set: Gate spear, Ward-reading, Lamp-keeping, Breach drill and Gate challenge. The level cap is 99.
+* **Skills.** There is no New character window: a character is your SillyTavern persona plus skills, added in the You tab's Edit or taught by the story. The game pack's **Sealwarden recruit** set (Gate spear, Ward-reading, Lamp-keeping, Breach drill and Gate challenge) can be typed in there, or imported from a skills file.
 * **Ranks.** The rank bands name a foe's level band: F for levels 1 to 9, E 10 to 19, D 20 to 29, C 30 to 39, B 40 to 49, A 50 to 59, S 60 to 69, SS 70 to 79 and SSS 80 to 99. A foe reads "Rank F · Lv 7". Your Guild rank label is "Guild rank".
 
 ### The twelve

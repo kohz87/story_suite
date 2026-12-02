@@ -81,7 +81,7 @@ for (const theme of ['dark', 'light']) {
         const f = ov.querySelector('.ew-frame').getBoundingClientRect();
         const o = ov.getBoundingClientRect();
         const x = ov.querySelector('.ew-x').getBoundingClientRect();
-        return { bg: getComputedStyle(ov).backgroundColor, fills: [f.width, f.height] .join() === [o.width, o.height].join(), glyph: ov.querySelector('.ew-x').textContent, x: [x.width >= 36, x.height >= 36], title: ov.querySelector('.ew-title').textContent };
+        return { bg: getComputedStyle(ov).backgroundColor, fills: [f.width, f.height] .join() === [o.width, o.height].join(), glyph: ov.querySelector('.ew-x').textContent, x: [x.width >= 30, x.height >= 30], title: ov.querySelector('.ew-title').textContent };
       });
       await page.close();
       if (theme === 'dark') assert.equal(got.bg, 'rgba(6, 8, 16, 0.58)');

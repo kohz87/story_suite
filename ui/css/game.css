@@ -45,7 +45,7 @@
 :is(.gframe, .ew-ov) .gerr:empty { display: none; }
 .gframe .gsh { font-weight: 800; font-size: 13px; color: var(--g-head); border-left: 3px solid var(--g-accent); padding-left: 9px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .gframe .gsh-note { color: var(--g-muted); font-weight: 700; font-size: 12px; }
-.gframe .gcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.gframe .gcols:not(.gmason) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .gframe .gcol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .gframe .gbox { background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 12px; padding: 8px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
@@ -85,7 +85,7 @@
   .gframe .gtitle-narrow { display: inline; }
   .gframe:not([data-page='home']) .gback { display: grid; }
   .gframe .gbody { grid-row: 2; }
-  .gframe .gcols { grid-template-columns: minmax(0, 1fr); }
+  .gframe .gcols:not(.gmason) { grid-template-columns: minmax(0, 1fr); }
   .gframe .gwide { display: none; }
 }
 /* The home list belongs to the phone: on a wide window it stands beside the sidebar. */

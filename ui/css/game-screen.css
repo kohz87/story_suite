@@ -56,8 +56,9 @@
 /* The mock shows a number and a choice as plain bold text; the box comes back on hover and focus */
 .su-root .gframe .num input,.su-root .gframe .sel2{background:transparent;border-color:transparent;font-weight:800}
 .su-root .gframe .num input:hover,.su-root .gframe .num input:focus,.su-root .gframe .sel2:hover,.su-root .gframe .sel2:focus{background:var(--su-panel2);border-color:var(--gs-ctl)}
-.su-root .gframe .num input{width:auto;field-sizing:content;min-width:2ch;text-align:right;padding-inline:4px}
-.su-root .gframe .sel2{width:auto;min-width:0;field-sizing:content;padding-inline:4px}
+.su-root .gframe .num input{width:5ch;min-width:2ch;text-align:right;padding-inline:4px}
+.su-root .gframe .sel2{width:auto;min-width:0;padding-inline:4px}
+@supports (field-sizing:content){.su-root .gframe .num input{width:auto;field-sizing:content}.su-root .gframe .sel2{field-sizing:content}}
 .su-root .gframe .multi input{background:transparent;border-color:transparent;font-weight:800;padding-inline:3px}
 @media (pointer:coarse){.su-root .gframe .num input{min-width:44px}}
 .su-root .gframe .chips3 button{font:800 11px var(--su-font);border:1px solid var(--gs-ctl);border-radius:7px;padding:2px 8px;min-height:0}
@@ -142,5 +143,8 @@
  .su-root .gframe .setw2 .sseg2 button{min-height:40px}
  .su-root .gframe .sbar .psrch{height:44px}
 }
-.su-root .gframe .setw2 .multi{gap:6px 8px}.su-root .gframe .setw2 .multi label{min-height:0;gap:4px}.su-root .gframe .setw2 .multi input{width:auto;field-sizing:content;min-width:2ch}
+.su-root .gframe .setw2 .multi{gap:6px 8px}.su-root .gframe .setw2 .multi label{min-height:0;gap:4px}.su-root .gframe .setw2 .multi input{width:4ch;min-width:2ch}
+@supports (field-sizing:content){.su-root .gframe .setw2 .multi input{width:auto;field-sizing:content}}
 @media (pointer:coarse){.su-root .gframe .setw2 .multi label{min-height:44px}}
+/* The category heading already names the page: the prompts page's own title would show it twice */
+.su-root .gframe .pb-page > .pb-title{display:none}

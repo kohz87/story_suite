@@ -1,21 +1,16 @@
-// Builds the Journal's News rows: each piece of news with the day it was last heard; a tap shows what happened, how you heard it and Edit.
-import { h } from '../../kit/dom.js';
-import { journalRow } from './journal-row.js';
-import { newsRows, heardLine } from '../../select/journal-news.js';
+// Builds the Journal's news: the ongoing rows for the News box and the folded "Past news" box (the last ten ended items and the Calendar link).
+import { newsRows } from '../../select/journal-news.js';
+import { splitNews } from '../../select/journal-news-split.js';
+import { newsRow } from './news-row.js';
+import { endedBox } from './news-ended.js';
 
-/** The News rows from the world's news (stale items left out); an empty list when there is none. ctx = { editNews(item) }. */
+/**
+ * newsList(news, ctx) → { rows, count, past }: `rows` the ongoing news rows (stale items left out), `count` their number, `past` the Past news box
+ * (null when there is none). ctx = { prefs, go, editNews(item) }.
+ */
 export function newsList(news = [], ctx = {}) {
   const items = new Map((Array.isArray(news) ? news : []).map(item => [String(item?.id ?? item?.title), item]));
-  return newsRows(news).map(row => {
-    const item = items.get(row.id);
-    const heard = Array.isArray(item.heard) ? item.heard : [];
-    return journalRow({
-      id: row.id, title: row.title, value: row.when,
-      detail: [
-        item.summary,
-        [item.state, heardLine(heard), heard.length > 1 ? `first heard ${heard[0].when}` : ''].filter(Boolean).join(' · '),
-        ctx.editNews ? h('button', { type: 'button', class: 'jnl-act', 'aria-label': `Edit ${row.title}`, onClick: () => ctx.editNews(item) }, 'Edit') : null,
-      ],
-    });
-  });
+  const { current, ended, older } = splitNews(news);
+  const build = row => newsRow(row, items.get(row.id), ctx);
+  return { rows: current.map(build), count: current.length, past: endedBox(ended.map(build), older, ctx) };
 }

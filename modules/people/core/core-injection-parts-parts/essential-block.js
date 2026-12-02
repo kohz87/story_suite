@@ -6,6 +6,7 @@ import { customFieldValues } from '../core-record.js';
 import { orderedBehaviorProfile } from '../core-behavior.js';
 import { buildBehaviorGuidance } from '../core-injection-selection.js';
 import { fairInjectionParts, truncateInjectionText } from './truncate.js';
+import { keepsakeNames } from './keepsake-names.js';
 import { lineSummary } from '../relationship-summary-source.js';
 
 // Each lever keeps its category and as much of "level - effect" as its equal share allows, cut at a
@@ -60,7 +61,8 @@ function injectionIdentityCore(npc, identityCap = 540) {
 }
 
 // The built-in story fields as the narrator writes them back (level:, learns:, keepsake:): Level only with the RPG on, and the ability and keepsake
-// names whole (a cut name could not be named in a keepsake line), as many as fit in 160 characters each. '' when the person has none.
+// names whole (a cut name could not be named in a keepsake line), as many as fit in 160 characters each. A keepsake also carries the rarity and
+// condition words its description names: "Yew bow (rare, worn)" (bare when the label does not fit); a keepsake line may write the label or the bare name (stripKeepsakeMarks). '' when the person has none.
 const STORY_NAMES_ROOM = 160;
 function wholeNames(list) {
     const names = [];
@@ -72,7 +74,7 @@ function wholeNames(list) {
 }
 function storyFactsText(npc, levelOn = false) {
     const abilities = wholeNames(npc.abilities);
-    const keepsakes = wholeNames(npc.keepsakes);
+    const keepsakes = keepsakeNames(npc.keepsakes, STORY_NAMES_ROOM);
     return [
         levelOn && Number.isInteger(npc.level) && `level: ${npc.level}`,
         abilities && `abilities: ${abilities}`,

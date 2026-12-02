@@ -56,6 +56,20 @@ test('the prompt row draws a box prefilled with the built-in text, Save writes, 
     assert.equal(reset.disabled, true);
 });
 
+test('Reset closes the window; a later Edit shows the built-in text, not the old one, and Save does not bring the old text back', () => {
+    installFakeDom();
+    const got = [];
+    const el = renderRow({ ...base, value: 'Stored.' }, { onChange: (key, value) => { got.push([key, value]); return { ok: true }; } });
+    el.querySelector('.edit-text').click();
+    activeEditWindow().querySelector('[data-act="reset"]').click();
+    assert.deepEqual(got.pop(), ['plugin.tales.rules', '']);
+    assert.equal(activeEditWindow(), null);
+    el.querySelector('.edit-text').click();
+    assert.equal(activeEditWindow().querySelector('textarea').value, 'BUILT-IN RULES');
+    editWindowButton('save').click();
+    assert.deepEqual(got.pop(), ['plugin.tales.rules', '']);
+});
+
 test('a stored text shows in the box and Reset is on', () => {
     installFakeDom();
     const el = renderRow({ ...base, value: 'Stored.' }, {});

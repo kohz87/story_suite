@@ -6,7 +6,7 @@ import { CLAMP_CHARS, setOpen, textBlock } from '../../../../../ui/tabs/people/d
 test('a short text shows in full, with no more button', () => {
   installFakeDom();
   const node = textBlock('quick and teasing');
-  assert.equal(node.tagName, 'P');
+  assert.equal(node.className, 'dfmt');
   assert.equal(node.textContent, 'quick and teasing');
   assert.equal(node.querySelector('.dmore'), null);
 });
@@ -23,7 +23,7 @@ test('a long text is clamped, and "more" opens it in place and "less" closes it'
   const wrap = textBlock(long);
   const clamped = wrap.querySelector('.clamped');
   const button = wrap.querySelector('.dmore');
-  assert.equal(clamped.textContent, long);
+  assert.equal(clamped.textContent, long.trim());
   assert.equal(button.textContent, 'more');
   assert.equal(button.getAttribute('aria-expanded'), 'false');
   assert.equal(wrap.classList.contains('open'), false);
@@ -32,7 +32,7 @@ test('a long text is clamped, and "more" opens it in place and "less" closes it'
   assert.equal(wrap.classList.contains('open'), true);
   assert.equal(button.textContent, 'less');
   assert.equal(button.getAttribute('aria-expanded'), 'true');
-  assert.equal(wrap.querySelector('.clamped').textContent, long, 'the whole text is still in the box');
+  assert.equal(wrap.querySelector('.clamped').textContent, long.trim(), 'the whole text is still in the box');
 
   button.click();
   assert.equal(wrap.classList.contains('open'), false);
@@ -41,7 +41,8 @@ test('a long text is clamped, and "more" opens it in place and "less" closes it'
 
 test('a list is joined with semicolons, and a long list is clamped too', () => {
   installFakeDom();
-  assert.equal(textBlock(['one', 'two']).textContent, 'one; two');
+  const list = textBlock(['one', 'two']);
+  assert.equal(list.querySelectorAll('li').length, 2);
   assert.equal(textBlock(null).textContent, '');
   const wrap = textBlock(Array.from({ length: 30 }, (_, i) => `item ${i}`));
   assert.ok(wrap.querySelector('.clamped'));

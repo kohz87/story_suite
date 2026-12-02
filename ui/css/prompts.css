@@ -42,9 +42,7 @@
 .su-root .pb-grip{color:var(--su-muted);opacity:.65;cursor:grab;touch-action:none;letter-spacing:2px}
 .su-root .pb-link{color:color-mix(in srgb,var(--su-accent) 70%,var(--su-text))}
 .su-root .pb-add{padding-left:0;text-align:left;font-size:13.5px}
-.su-root .pb-new{display:flex;flex-direction:column;gap:8px;padding:8px 0;border-bottom:1px solid var(--su-line2)}
 .su-root .pb-error{margin:0;padding:0 12px 8px;font:800 12.5px var(--su-font);color:var(--su-hp)}
-.su-root .pb-new .pb-error{padding:0}
 @media (pointer:coarse){
   .su-root .pb-page .pb-acts .btn2,.su-root .pb-scope{min-height:44px}
   .su-root .pb-field,.su-root .pb-adder{min-height:44px}

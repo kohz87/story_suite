@@ -117,14 +117,3 @@ for (const [width, height] of [[1280, 800], [1920, 1080]]) {
     }
   }
 }
-
-test('desktop: the New character wizard keeps its own frame (not the 640 sheet)', async t => {
-  if (ctx.skip) return t.skip(ctx.skip);
-  const page = await open(1280, 800, 'dark', 'now', [], '&wizard=play-who');
-  try {
-    const w = await page.evaluate(() => Math.round(document.querySelector('#hx-frame .sh-ov.wz .sh-panel').getBoundingClientRect().width));
-    assert.notEqual(w, 640);
-  } finally {
-    await page.close();
-  }
-});

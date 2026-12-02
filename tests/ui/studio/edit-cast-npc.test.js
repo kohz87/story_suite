@@ -28,11 +28,10 @@ function open(n, opts = {}) {
 const row = (root, key) => root.querySelector(`[data-key="${key}"]`);
 const change = (control, value) => { control.value = value; control.dispatch('change'); };
 
-test('Level, the meter preset and meter values are set at their paths; blank removes, and the last meter out takes meters away', () => {
+test('The meter preset and meter values are set at their paths; blank removes, and the last meter out takes meters away', () => {
     const { commits, draw } = open(0, { edit: pack => { pack.content.cast[0].meters = { trust: 10 }; } });
     const page = draw();
-    change(row(page, 'level').querySelector('input'), '3');
-    assert.deepEqual(commits.at(-1), [{ op: 'set', path: [...ROOT, 0, 'level'], value: 3 }]);
+    assert.equal(row(page, 'level'), null, 'Level is retired: no row');
     change(row(page, 'meters.trust').querySelector('input'), '25');
     assert.deepEqual(commits.at(-1), [{ op: 'set', path: [...ROOT, 0, 'meters', 'trust'], value: 25 }]);
     change(row(page, 'meters.preset').querySelector('select'), 'rival');
@@ -130,14 +129,13 @@ test('Abilities and Keepsakes: add makes the list, the form sets name and descri
 });
 
 test('"What NPC State seeds" runs the game\'s seeding on the entry as written', () => {
-    const { draw, keeps } = open(0, { edit: pack => { pack.content.cast[0].level = 4; pack.content.cast[0].keepsakes = [{ name: 'Lamp hook', description: 'Brass.' }]; } });
+    const { draw, keeps } = open(0, { edit: pack => { pack.content.cast[0].keepsakes = [{ name: 'Lamp hook', description: 'Brass.' }]; } });
     const closed = draw();
     assert.equal(closed.querySelector('.st-seedrow'), null);
     closed.querySelector('.st-seedshow').click();
     const rows = draw().querySelectorAll('.st-seedrow');
     const byField = Object.fromEntries(rows.map(item => [item.dataset.field, item.textContent]));
     assert.match(byField.role, /lamplighter/);
-    assert.match(byField.level, /4/);
     assert.match(byField.keepsakes, /Lamp hook/);
     assert.equal(keeps['cast:cast.0'].seed, true);
     const nameless = open(1, { edit: pack => { delete pack.content.cast[1].name; } });
