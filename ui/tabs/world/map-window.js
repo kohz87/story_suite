@@ -19,6 +19,7 @@ export function openMapWindow(parts = [], ctx = {}) {
   const parked = park(moved);
   let open = true;
   let release = null;
+  let unwatch = null;
 
   const closeButton = h('button', { type: 'button', class: 'gx', dataset: { act: 'close' }, 'aria-label': 'Close the map', onClick: () => close() }, '✕');
   const top = h('header', { class: 'gtop' }, h('span', { class: 'gnames' }, h('b', { class: 'gtitle' }, title)), closeButton);
@@ -33,6 +34,7 @@ export function openMapWindow(parts = [], ctx = {}) {
     const mine = !active || active === doc.body || el.contains?.(active) === true;
     if (!fromStack) release?.();
     release = null;
+    unwatch?.();
     parked.restore();
     el.remove();
     if (mine) opener?.focus?.();
@@ -42,11 +44,25 @@ export function openMapWindow(parts = [], ctx = {}) {
 
   const keep = tabTrap(el, { doc, isOn: () => open });
   el.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { event.preventDefault?.(); close(); return; }
+    // With a back stack, Escape is left to it (a place sheet inside the window closes first); without one, an Escape from inside a sheet is left alone.
+    if (event.key === 'Escape') {
+      if (ctx.backStack || event.target?.closest?.('.wov')) return;
+      event.preventDefault?.();
+      close();
+      return;
+    }
     keep(event);
   });
   host.appendChild(el);
   release = ctx.backStack?.push({ id: 'map-window', layer: 'sheet', close: () => close(true) }) ?? null;
+  // The suite closing (a click on the dim) takes the window with it.
+  const layer = el.closest?.('.su-layer') ?? null;
+  const Observer = globalThis.MutationObserver;
+  if (layer && typeof Observer === 'function') {
+    const watch = new Observer(() => { if (layer.getAttribute('data-state') === 'closed') { watch.disconnect(); close(); } });
+    watch.observe(layer, { attributes: true, attributeFilter: ['data-state'] });
+    unwatch = () => watch.disconnect();
+  }
   closeButton.focus?.();
   return { el, close: () => close(), isOpen: () => open };
 }

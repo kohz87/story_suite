@@ -57,7 +57,12 @@ export function worldTab(world = {}, ctx = {}) {
   }
   function openWindow() {
     if (mapWin?.isOpen()) return;
-    mapWin = openMapWindow([view.mapFrame, view.routeSlot], { backStack: ctx.back, onClose: () => { mapWin = null; if (port) windows.delete(port); closeSheet(); } });
+    const saved = map?.saveView();
+    mapWin = openMapWindow([view.mapFrame, view.routeSlot], {
+      backStack: ctx.back,
+      onClose: () => { mapWin = null; if (port) windows.delete(port); closeSheet(); map?.restoreView(saved); },
+    });
+    map?.reset();   // the bigger box gets a fitted view
     if (port) windows.set(port, mapWin);
   }
   const act = {

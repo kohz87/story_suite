@@ -78,7 +78,7 @@ test('closing puts the map and the route box back in their places in the tab, wi
 test('Escape closes the window, and so does the close button; a repeat close is false and onClose runs once', () => {
   const w = world();
   let closed = 0;
-  const first = openMapWindow([w.frame], { doc: w.doc, backStack: w.backStack, onClose: () => { closed += 1; } });
+  const first = openMapWindow([w.frame], { doc: w.doc, onClose: () => { closed += 1; } });   // (without a back stack the window takes Escape itself)
   windowOf(w).dispatch('keydown', { key: 'Escape' });
   assert.equal(windowOf(w), null);
   assert.equal(first.close(), false);
