@@ -46,9 +46,12 @@ test('a quantity above one is refused for an item that does not stack', () => {
     assert.throws(() => editTableRow(plainCtx(), inv, 's-bow', { qty: 2 }), /does not stack/);
 });
 
-test('a rename goes through the H10 rename: a name in use is refused, a blank name is refused', () => {
+test('a rename onto a name in use points the stack at that item (H20); a blank name is refused', () => {
     const inv = standardInventory();
-    assert.throws(() => editTableRow(plainCtx(), inv, 's-rope', { name: 'Lantern' }), /already have an item called/);
+    assert.throws(() => editTableRow(plainCtx(), inv, 's-rope', { name: 'Lantern' }), /Lantern does not stack/);
+    editTableRow(plainCtx(), inv, 's-arrows', { name: 'rope' });
+    assert.equal(inv.stacks['s-arrows'].def, 'story/rope');
+    assert.equal(inv.defs['story/arrows'].name, 'Arrows', 'the item it was keeps its name');
     assert.throws(() => editTableRow(plainCtx(), inv, 's-rope', { name: '' }));
     editTableRow(plainCtx(), inv, 's-rope', { name: 'Hemp rope' });
     assert.equal(inv.defs['story/rope'].name, 'Hemp rope');

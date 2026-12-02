@@ -1,5 +1,5 @@
 // The Bag Edit window's Save (H10): `inventory.bagEdit` applies one whole Save as one reader edit: the categories, then the containers made, then
-// the table's new rows and edits (H17), the moves, then the containers removed and the table's deleted rows. Any refusal ends the Save with nothing changed. Replay is guarded (bag-edit-guard.js).
+// the table's new rows, the keepsakes taken back (H20) and the table's edits (H17), the moves, then the containers removed and the table's deleted rows. Any refusal ends the Save with nothing changed. Replay is guarded (bag-edit-guard.js).
 
 import { byReader } from '../edit-parts/carry.js';
 import { stackIn } from '../stacks.js';
@@ -12,6 +12,7 @@ import { addTableRow } from '../bag-table-add.js';
 import { editTableRow } from '../bag-table-row-edit.js';
 import { deleteTableRow } from '../bag-table-row-delete.js';
 import { keepsakePeople } from '../keepsake-people.js';
+import { takeBackRow } from '../bag-take-back.js';
 import { TOLD } from './wallet.js';
 
 const NEW = 'new:';
@@ -36,6 +37,10 @@ export function createBagEditCommands(env) {
             if (edit.categories.order.length) orderCategories(ctx, inv, edit.categories.order.map(id => idOf(id, 'A category')));
             for (const row of edit.containers.add) refs.set(NEW + row.ref, addContainer(ctx, inv, env, row.name));
             for (const row of edit.table.add) refs.set(NEW + row.ref, addTableRow(ctx, inv, env, row));
+            for (const row of edit.takeBack) {
+                const stack = takeBackRow(ctx, inv, env, row);
+                if (stack) refs.set(NEW + row.ref, stack);
+            }
             for (const row of edit.table.edit) editTableRow(ctx, inv, idOf(row.stack, 'An item'), row);
             for (const row of edit.categories.set) {
                 const stack = stackIn(ctx, inv, idOf(row.stack, 'An item'));
@@ -55,7 +60,7 @@ export function createBagEditCommands(env) {
             for (const id of edit.table.delete) deleteTableRow(ctx, inv, idOf(id, 'An item'));
             const changed = edit.categories.add.length + edit.categories.rename.length + edit.categories.set.length
                 + edit.containers.add.length + edit.containers.rename.length + edit.containers.remove.length + edit.moves.length
-                + edit.table.add.length + edit.table.edit.length + edit.table.delete.length;
+                + edit.table.add.length + edit.table.edit.length + edit.table.delete.length + edit.takeBack.length;
             return {
                 summary: changed ? 'You reorganise the Bag.' : 'Nothing in the Bag changes.',
                 data: { edit: true, changed, told: TOLD.editKit },

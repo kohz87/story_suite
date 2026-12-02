@@ -1,0 +1,49 @@
+// One line of the Bag's text (H20, the Inventory Block format): a group header "[Root > Sub > Sub]", an item "Item | Qty | Note" (the count and
+// the note may be left out: "Item |" is one, with no note), or a blank line. Spaces around ">" and "|" do not matter; the text the Bag writes
+// has one on each side. Pure.
+
+import { MAX_NAME } from './state.js';
+
+export const NOTE_MAX = 120;
+const QTY_MAX = 99999;
+const tidy = text => String(text ?? '').replace(/\s+/g, ' ').trim();
+// (a line with no bar, written as an item: "Fresh boar meat, wrapped" → "Fresh boar meat | 1 | wrapped")
+const example = line => {
+  const [name, ...rest] = tidy(line).slice(0, 60).split(',');
+  return rest.length ? `${name.trim()} | 1 | ${rest.join(',').trim()}` : `${name.trim()} | 1`;
+};
+
+/**
+ * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels }` (the levels between the brackets, blank ones dropped), `{ kind: 'item',
+ * name, qty, note }`, or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
+ */
+export function readBagLine(raw) {
+  const line = String(raw ?? '').trim();
+  if (!line) return { kind: 'blank' };
+  if (line.startsWith('[')) {
+    if (!line.endsWith(']')) return { kind: 'bad', message: 'a group header ends with "]", like [Carried > Gear].' };
+    const levels = line.slice(1, -1).split('>').map(tidy).filter(Boolean);
+    if (!levels.length) return { kind: 'bad', message: 'a group header names where things are, like [Carried > Gear].' };
+    return { kind: 'header', levels };
+  }
+  const bar = line.indexOf('|');
+  if (bar < 0) return { kind: 'bad', message: `an item needs a bar after its name, like ${example(line)}.` };
+  const [first, count = '', ...rest] = line.split('|');
+  const name = tidy(first);
+  if (!name) return { kind: 'bad', message: 'an item starts with its name, like Rope | 2.' };
+  if ([...name].length > MAX_NAME) return { kind: 'bad', message: `an item's name is at most ${MAX_NAME} characters.` };
+  const qtyText = tidy(count);
+  const qty = qtyText ? Number(qtyText) : 1;
+  if (!Number.isSafeInteger(qty) || qty < 1 || qty > QTY_MAX || !/^\d+$/.test(qtyText || '1')) {
+    return { kind: 'bad', message: `the count is a whole number from 1, like ${name} | 2.` };
+  }
+  const note = tidy(rest.join('|'));
+  if ([...note].length > NOTE_MAX) return { kind: 'bad', message: `a note is at most ${NOTE_MAX} characters.` };
+  return { kind: 'item', name, qty, note };
+}
+
+/** A header's text: `[A > B > C]`. */
+export const headerText = levels => `[${levels.join(' > ')}]`;
+
+/** An item's text: `Name | Qty | Note`, or `Name | Qty` when it has no note. */
+export const itemText = ({ name, qty, note }) => (note ? `${name} | ${qty} | ${note}` : `${name} | ${qty}`);

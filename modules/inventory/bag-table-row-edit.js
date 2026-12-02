@@ -1,6 +1,6 @@
 // Edits one row of the free-form table (H17): the stack's quantity, and its definition's name, description and category path (so every stack
 // of that definition shows it). A name renames the definition for every stack of it (a pack item, or one someone else carries too, gets a copy of its own that the reader's stacks
-// move to), as the table shows. Refusals are ctx.fail.
+// move to), as the table shows; a name another item has points this stack at that item (H20). Refusals are ctx.fail.
 
 import { cleanName, resolveDef, slugify, aliasKey } from '../scene/names.js';
 import { clone } from '../scene/domains/common.js';
@@ -18,6 +18,13 @@ function setQty(ctx, inv, stack, qty) {
     else stack.qty = qty;
 }
 
+// A rename onto another item's name points the stack at that item, as the item sheet does (so a renamed copy can be named back): one that
+// does not stack takes one at a time. The stacks are not merged here: the same Save may still move this one.
+function repoint(ctx, inv, stack, target) {
+    if (target.stack === false && stack.qty > 1) ctx.fail('REFUSED', `${target.name} does not stack: give each one its own row.`);
+    stack.def = target.id;
+}
+
 // Renames the definition of `stack` for every stack of it; a pack definition, or one another person holds, is copied first and the reader's stacks repointed.
 function renameDef(ctx, inv, stack, written) {
     const original = inv.defs[stack.def];
@@ -25,7 +32,7 @@ function renameDef(ctx, inv, stack, written) {
     if (!name || [...name].length > MAX_NAME) ctx.fail('INVALID', `An item's name is 1 to ${MAX_NAME} characters.`);
     const found = resolveDef(inv, name);
     if (found.status === 'ambiguous') ctx.fail('INVALID', `More than one item is called ${name}.`);
-    if (found.status === 'found' && found.id !== original.id) ctx.fail('REFUSED', `You already have an item called ${name}.`);
+    if (found.status === 'found' && found.id !== original.id) return repoint(ctx, inv, stack, inv.defs[found.id]);
     const mine = other => (other.owner ?? 'party') === 'party';
     const heldByOthers = Object.values(inv.stacks).some(other => other.def === original.id && !mine(other));
     if (heldByOthers || original.id.startsWith('pack.')) {
