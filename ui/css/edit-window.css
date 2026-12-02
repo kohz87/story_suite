@@ -91,3 +91,6 @@
 .su-root .ew-ov .gpill-in { min-height: 44px; padding: 4px 14px; border-radius: 10px; font-size: 15px; }
 .su-root .ew-ov .gpill-in .gnum { min-height: 32px; min-width: 4ch; font-size: 15px; }
 .su-root .ew-ov .grow { font-size: 14px; }
+/* The Bag item's spacer inside its button row is not a setting row: no rule line, no padding; the ✕ is in the window's header, so the item head's gap for it goes too */
+.su-root .ew-ov .brow > .grow { display: block; flex: 1 1 auto; padding: 0; border: 0; font-size: inherit; }
+.su-root .ew-ov .bhact .xgap { display: none; }

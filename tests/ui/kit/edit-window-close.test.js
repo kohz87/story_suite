@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom as installSuiteDom } from '../../helpers/ui-fake-dom.js';
-import { createBackStack } from '../../../ui/runtime/back-stack.js';
 import { openEditWindow } from '../../../ui/kit/edit-window.js';
 import { mountSuite } from '../../../ui/mount.js';
 import { createFakePort } from '../../../ui/port/fake-port.js';
@@ -39,4 +38,18 @@ test('Escape closes only the newest window, wherever the focus is: a capturing d
   assert.equal(press(heard[1]).defaultPrevented, true);
   assert.equal(doc.body.querySelectorAll('.ew-ov').length, 1);
   assert.equal(activeEditWindow().dataset.editWindow, 'under');
+});
+
+test('one Escape closes only the newest window across hosts (the card root and the suite root)', () => {
+  const doc = installSuiteDom();
+  const heard = [];
+  doc.addEventListener = (type, fn, options) => { if (type === 'keydown' && options === true) heard.push(fn); };
+  doc.removeEventListener = (type, fn) => { heard.splice(heard.indexOf(fn), 1); };
+  const hostA = doc.createElement('div'); doc.body.appendChild(hostA);
+  const hostB = doc.createElement('div'); doc.body.appendChild(hostB);
+  openEditWindow({ doc, sheetHost: hostA }, { title: 'Card', id: 'card' });
+  openEditWindow({ doc, sheetHost: hostB }, { title: 'Suite', id: 'suite' });
+  for (const fn of [...heard]) fn({ key: 'Escape', preventDefault() {}, stopPropagation() {} });
+  assert.equal(doc.body.querySelectorAll('.ew-ov').length, 1, 'one key, one window');
+  assert.equal(activeEditWindow().dataset.editWindow, 'card');
 });

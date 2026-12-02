@@ -93,7 +93,7 @@ export function openEditWindow(ctx = {}, options = {}) {
 
   // Escape cancels the newest window only, wherever the focus is (a click on the title leaves it on the root): preventDefault makes the back-stack's own Escape handler ignore the key.
   function onDocKey(event) {
-    if (event.key !== 'Escape' || !open || !isTopEditWindow(host, closeFromView)) return;
+    if (event.key !== 'Escape' || !open || !isTopEditWindow(closeFromView)) return;
     event.preventDefault?.();
     event.stopPropagation?.();
     cancelNow();
