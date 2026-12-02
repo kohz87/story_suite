@@ -29,7 +29,7 @@ test('Test makes one tiny call on the role and answers with the seconds, or the 
   const clock = () => { t += 1200; return t; };
   const ok = await modelsCommand(s, 'settings.action', { key: 'models.test', value: 'background' }, clock);
   assert.deepEqual([ok.ok, ok.seconds], [true, 1.2]);
-  assert.deepEqual([s.calls.length, s.calls[0].role, s.calls[0].maxTokens], [1, 'background', 8]);
+  assert.deepEqual([s.calls.length, s.calls[0].role, s.calls[0].maxTokens], [1, 'background', 2048]);
   const bad = await modelsCommand(sdk({ answer: { ok: false, message: 'timed out' } }), 'settings.action', { key: 'models.test', value: 'quick' });
   assert.deepEqual(bad, { ok: false, message: 'timed out' });
 });
