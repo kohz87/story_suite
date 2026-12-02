@@ -3,7 +3,8 @@ import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTable } from '../tabs/bag/bag-table.js';
 import { itemSheet } from '../tabs/bag/item-sheet.js';
 import { youTab } from '../tabs/you/you-tab.js';
-import { skillsEditSheet } from '../tabs/you/skills-edit-sheet.js';
+import { openEditWindow } from '../tabs/you/edit-window.js';
+import { skillsEditor } from '../tabs/you/skills-editor.js';
 import { sceneTab } from '../tabs/scene/host.js';
 import { hereTab } from '../tabs/here/here-tab.js';
 import { worldTab } from '../tabs/world/world.js';
@@ -65,8 +66,10 @@ export function createTabViews(ctx) {
     }
     if (tab === 'you') {
       const command = (type, payload) => port.command(type, payload);
-      own.onNewCharacter = () => port.open?.('story-block/new-character', null);
-      own.onEdit = vm.skillsOn === false ? null : () => own.openSheet(skillsEditSheet(vm.skills, { command, done: () => own.close() }), 'Edit skills');
+      // (the Skills Edit is a window of the game screen's size and place, not a sheet: ui/tabs/you/edit-window.js)
+      // (in the chat card `ctx.openWindow` opens the suite's window first, so the Edit window has the game screen's box over the dimmed page)
+      const openWindow = ctx.openWindow ?? (({ title, fill }) => fill(openEditWindow({ ...ctx, doc, backStack }, { title })));
+      own.onEdit = vm.skillsOn === false ? null : () => openWindow({ title: 'Edit skills', fill: win => win.body.appendChild(skillsEditor(vm.skills, { command, doc, persona: vm.persona ?? '', reader: vm.name ?? '', cancel: win.close, done: () => { win.close(); own.refresh(); } })) });
     }
     return build(vm, own);
   };

@@ -15,7 +15,7 @@ test('a pre-rolled check practises its skill once, and the same through a swipe,
     sdk = host.sdk;
     t.after(() => host.close());
     await host.send('Hello.', 'The yard is dark.');
-    const made = await sdk.command('skills.create', { write: 'wr_create01', name: 'Mara', skills: [{ name: 'Stealth' }] }, { cause: 'ui' });
+    const made = await sdk.command('skills.apply', { write: 'wr_create01', skills: [{ name: 'Stealth' }] }, { cause: 'ui' });
     assert.equal(made.ok, true, made.message);
     const progress = () => sdk.query('skills.skill', { name: 'Stealth' }).progress;
     await host.send('I sneak past.', 'A shadow passes.');

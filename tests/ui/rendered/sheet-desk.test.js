@@ -1,5 +1,5 @@
 // Rendered check: the desktop sheet frame (ui/css/sheet-desk.css; approved mock scratch/design/redo/sheets-desktop.html). From a 1100 px suite
-// root every sheet but the wizard is a centred 640 px panel, radius 24, over a dim covering the whole window (.58, 3 px blur; light: its own
+// root every sheet is a centred 640 px panel, radius 24, over a dim covering the whole window (.58, 3 px blur; light: its own
 // colour); the head is 74 px (18 + 44 + 12) and the action row 75 px (a hairline, 12 + 44 + 18) pinned to the panel's bottom while the middle
 // scrolls. Under 1100 px the sheets are as before. Numbers are the mock's (night/shb1 shots/mock/mock-parts.json).
 import test from 'node:test';
@@ -150,16 +150,5 @@ test('under 1100 px the sheets are unchanged: the quest editor is the 460 px she
     } finally {
       await page.close();
     }
-  }
-});
-
-test('desktop: the New character wizard keeps its own frame (not the 640 sheet)', async t => {
-  if (ctx.skip) return t.skip(ctx.skip);
-  const page = await open(1280, 800, 'dark', 'now', [], '&wizard=play-who');
-  try {
-    const w = await page.evaluate(() => Math.round(document.querySelector('#hx-frame .sh-ov.wz .sh-panel').getBoundingClientRect().width));
-    assert.notEqual(w, 640);
-  } finally {
-    await page.close();
   }
 });

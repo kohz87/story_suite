@@ -558,8 +558,8 @@ card shows before the first reply. The card is one object:
   recorded with the head reply: a swipe or a delete undoes it, and a swipe back, a reload or a rebuild brings the answer back. Cards
   are under the head reply, so their buttons work. In a chat that holds only the greeting, the greeting is the head, so a start card
   under it works; once a reply follows, the card moves to that reply. A refused command leaves the card as it was and says why on it.
-- **`open`** opens that window through the port (`port.open`, with the action's `payload` as its starting draft). The view answers
-  `story-block/new-character` (the New character window, filled in: a companion's Edit first); any other id sends the page event
+- **`open`** opens that window through the port (`port.open`, with the action's `payload` as its starting draft). The view answers the
+  screens plug-in modules declare; any other id sends the page event
   `story-suite:open`, and a window no one answers is refused on the card.
 - Text is plain: the view prints it (never markup). Commands are `module.action` names.
 - **Cards under replies** off (Settings, Story Block's switches) draws none.

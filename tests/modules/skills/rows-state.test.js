@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { skillRow, skillView, standingOf } from '../../../modules/skills/row.js';
 import { findSkill, initialSkills, skillsOf } from '../../../modules/skills/state.js';
 import { validateSkills } from '../../../modules/skills/validate.js';
-import { startingSkills } from '../../../modules/skills/start-skills.js';
 import { skillFields } from '../../../modules/skills/fields.js';
 import { skillsOn, SKILLS_FEATURE } from '../../../modules/skills/feature.js';
 
@@ -39,19 +38,6 @@ test('the validator passes a good state and names each broken field', () => {
     assert.ok(bad.some(line => line.includes('unknown field "extra"')));
     assert.match(validateSkills({ skills: {}, writes: {}, other: 1 }).join(' '), /unknown field "other"/);
     assert.match(validateSkills({ skills: { [archery.id]: archery, sk_00000009: { ...archery, id: 'sk_00000009' } } }).join(' '), /twice/);
-});
-
-test('starting skills: names unique, a rank and a cost each (Novice and free when none), problems noted', () => {
-    let next = 0;
-    const newId = () => `sk_0000000${(next += 1)}`;
-    const out = startingSkills([
-        { name: 'Archery', rank: 'Adept', cost: 'straining' },
-        { name: 'archery' },
-        { name: 'Lockpicking' },
-        { name: 'Sailing', rank: 'Admiral' },
-    ], newId);
-    assert.deepEqual(out.skills.map(row => [row.name, standingOf(row).rank, row.cost]), [['Archery', 2, 'straining'], ['Lockpicking', 0, 'free']]);
-    assert.equal(out.problems.length, 2);
 });
 
 test('field words: a name, a cost word, a rank name and a description read; a bad word refuses with its reason', () => {

@@ -107,7 +107,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     you: read => {
       const you = read('scene.you', {});
       const words = freeWords(you, read('skills.condition', {})?.lead);
-      return selectYou({ condition: read('skills.condition', words), sentence: you?.condition ?? '', skills: read('skills.list', {}), reader: read('skills.reader', {}), words });
+      return { ...selectYou({ condition: read('skills.condition', words), sentence: you?.condition ?? '', skills: read('skills.list', {}), reader: read('skills.reader', {}), words }), persona: String(ctx()?.name1 ?? '') };
     },
     // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit. Gear is the reader's own (`party`).
     bag: read => {

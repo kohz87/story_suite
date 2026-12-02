@@ -45,13 +45,12 @@ test('the fixture answers draw the You tab with six skills and the tags in order
   assert.deepEqual(el.querySelectorAll('.you-tag').map(tag => tag.textContent), ['tired', 'left boot soaked']);
 });
 
-test('New character shows the refusal when the window is not available; the no-skills note names Edit only when there is one', async () => {
+test('no skills: a short note names Edit when there is one, and there is no New character button', () => {
   installFakeDom();
   const vm = selectYou({ skills: [] });
-  const el = youTab(vm, { onNewCharacter: async () => ({ ok: false, message: 'That window is not available now.' }) });
-  el.querySelector('.you-newchar').click();
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(el.querySelector('.you-new .you-msg').textContent, 'That window is not available now.');
-  assert.doesNotMatch(el.querySelectorAll('.you-note').at(-1).textContent, /Edit adds one/);
-  assert.match(youTab(vm, { onEdit: () => {} }).querySelectorAll('.you-note').at(-1).textContent, /Edit adds one/);
+  const note = el => el.querySelectorAll('.you-note').at(-1).textContent;
+  assert.equal(note(youTab(vm, { onEdit: () => {} })), 'No skills yet. Add one with Edit, or the story will teach you.');
+  assert.equal(note(youTab(vm, {})), 'No skills yet. The story will teach you.');
+  assert.equal(youTab(vm, { onEdit: () => {} }).querySelector('.you-new'), null);
+  assert.equal(youTab(vm, { onEdit: () => {} }).querySelector('.you-newchar'), null);
 });
