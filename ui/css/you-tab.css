@@ -39,4 +39,3 @@
 .you-msg{margin:0;font:800 12.5px var(--su-font);color:#e58b87;min-height:0}
 .you-msg:empty{display:none}
 .you-add{padding:8px 0 4px;display:flex;flex-direction:column;gap:6px}
-
