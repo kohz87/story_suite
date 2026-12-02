@@ -1,4 +1,4 @@
-// Map gestures on the box: wheel zoom about the pointer (prevented), drag only when zoomed in, pinch, double tap and double click, and touch-action by zoom.
+// Map gestures on the box: wheel zoom about the pointer (prevented), drag (a finger only when zoomed in), pinch, double tap and double click, and touch-action by zoom.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/dom.js';
@@ -150,4 +150,23 @@ test('a pinch whose second finger is lost off the box leaves no ghost: the next 
   move(r.box, 3, 150, 100);
   assert.equal(r.view.w, zoomed.w, 'panned, not pinched');
   assert.equal(r.view.x, zoomed.x + 50 * (zoomed.w / 400));
+});
+
+test('every finger that lands in a pinch is captured on the box, a third one too', () => {
+  const r = rig();
+  const captured = [];
+  r.box.setPointerCapture = id => captured.push(id);
+  for (const [id, x] of [[1, 100], [2, 200], [3, 300]]) press(r.box, id, x, 100, { pointerType: 'touch' });
+  assert.ok(captured.includes(1) && captured.includes(2) && captured.includes(3));
+});
+
+test('a touch with two or more fingers is not left to the browser to scroll; one finger is', () => {
+  const r = rig();
+  for (const type of ['touchstart', 'touchmove']) {
+    let two = false, one = false;
+    r.box.dispatch(type, { touches: [{}, {}], preventDefault() { two = true; } });
+    r.box.dispatch(type, { touches: [{}], preventDefault() { one = true; } });
+    assert.equal(two, true, `${type} with two touches is prevented`);
+    assert.equal(one, false, `${type} with one touch is not`);
+  }
 });
