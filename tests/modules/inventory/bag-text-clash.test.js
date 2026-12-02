@@ -1,5 +1,6 @@
 // The Bag text where lines could be taken for one another (H20 review): a delete and an add in different groups stay a delete and an add, a
-// rename onto another item's name is refused, two bags of one name are told apart, and a traveller who shares your name keeps their group.
+// rename onto another item's name is refused, two bags of one name are told apart, a traveller who shares your name keeps their group, and a
+// line renamed under a header renamed in the same Save stays that line.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
@@ -56,4 +57,19 @@ test('a traveller who shares your name keeps their Equipment group; yours is wri
   const same = plan(text => text, model, ctx);
   assert.deepEqual([same.errors, same.payload], [[], null]);
   assert.equal(same.parsed.groups.find(group => group.root.kind === 'keep').root.person.id, 'npc_ys');
+});
+
+test('a line renamed under a header renamed in the same Save is still that line (a rename, not a delete and an add)', () => {
+  const group = plan(text => text.replace('[Carried > Supplies]\nCrock of salt and spices | 1 |', '[Carried > Food]\nSalt crock | 1 |'));
+  assert.deepEqual(group.errors, []);
+  assert.deepEqual(group.payload.table, { add: [], edit: [{ stack: 'salt', name: 'Salt crock', path: ['Food'] }, { stack: 'meat', path: ['Food'] }], delete: [] });
+  const bag = plan(text => text.replace('Leather pack | 1 |', 'Satchel | 1 |').replace('[In Leather pack > Goods]\nBrass shears and sewing roll', '[In Satchel > Goods]\nSewing kit'));
+  assert.deepEqual(bag.errors, []);
+  assert.deepEqual(bag.payload.table, { add: [], edit: [{ stack: 'pack', name: 'Satchel' }, { stack: 'shears', name: 'Sewing kit' }], delete: [] });
+  assert.equal(bag.payload.moves, undefined);
+  const alone = plan(text => text.replace('[In Leather pack > Goods]\nBrass shears and sewing roll', '[In Leather pack > Tools]\nSewing kit'));
+  assert.deepEqual(alone.payload.table, { add: [], edit: [{ stack: 'shears', name: 'Sewing kit', path: ['Tools'] }], delete: [] });
+  // (a whole group deleted and a group of the same root written somewhere else are not one header edited)
+  const elsewhere = plan(text => `${text.replace('[Carried > Supplies]\nCrock of salt and spices | 1 |\nFresh boar meat | 1 | wrapped in dock leaves\n\n', '')}\n\n[Carried > Food]\nApple | 4 | red`);
+  assert.deepEqual(elsewhere.payload.table, { add: [{ ref: 'r1', name: 'Apple', qty: 4, desc: 'red', path: ['Food'] }], edit: [], delete: ['salt', 'meat'] });
 });
