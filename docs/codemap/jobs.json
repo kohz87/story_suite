@@ -1504,5 +1504,17 @@
   "tests/scripts/ui-mock-plan.test.js": "Tests the mock-match views (ids, mock files, no You or Bag tab, settings categories), the pair plan and the command line parsing.",
   "tests/scripts/ui-mock-safety.test.js": "Tests that the mock-match pass refuses port 8000, non-replica ports, remote hosts, and output inside the live folder.",
   "tests/scripts/ui-mock-shoot.test.js": "Tests the mock and built shooters with a fake page: opening clicks, a missing or hidden mock section, and a built step missing from the page.",
-  "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped)."
+  "tests/scripts/ui-mock-compose.test.js": "Tests the side-by-side page (order, escaped title, no banned class names) and the markdown report table (pipes escaped).",
+  "ui/game/people/people-collect.js": "Collects the met people for the game screen's People page, one per person with the state that picks their section (with you, here, away, elsewhere, dead).",
+  "ui/game/people/people-narrow.js": "Narrows the People page cards by its filter row (All, With you, Here, Elsewhere, Dead) and by the search words across name, aliases, role and place.",
+  "ui/game/people/people-sort.js": "Sorts the People page cards by Last seen (default), Name or Closeness (trust plus affection), without changing its input.",
+  "ui/game/people/people-sections.js": "Groups the People page cards into the sections With you, Here, Met elsewhere, Away and Dead, each with its count and sorted people.",
+  "ui/game/people/people-tag.js": "Says the tag on a People card: here, with you, or the place last seen; a dead person is greyed and tagged Dead.",
+  "ui/game/people/people-section-view.js": "Builds one People page section as a folding box with its title, count and grid of portrait cards; Dead starts folded.",
+  "ui/game/people/people-sort-select.js": "Builds the People page sort choice (Last seen, Name, Closeness) as a select that reports the chosen key.",
+  "tests/ui/game/people-collect.test.js": "Tests the People page collector: one entry per met person, the state of each, dead wins over the scene, nobody invented.",
+  "tests/ui/game/people-narrow.test.js": "Tests the People page filter row (All, With you, Here, Elsewhere, Dead) and the search across name, aliases, role and place.",
+  "tests/ui/game/people-sort.test.js": "Tests the People page sorts: Last seen with unseen last, Name, Closeness, and that sorting copies its input.",
+  "tests/ui/game/people-sections.test.js": "Tests the People page sections: their order, counts, per-section sort, and that empty sections are left out.",
+  "tests/ui/game/people-section-view.test.js": "Tests the People page tag wording, the section folding box and the sort select."
 }
