@@ -706,6 +706,8 @@
   "ui/select/reply-card.js": "Reads a module's raw card under a reply into the view's clean card.",
   "ui/select/reply-keys.js": "Keys each message's place in a chat by a chained hash of every message up to it, so the reply cards' cache reads a card again only when something at or before it changed.",
   "ui/select/reply-log.js": "Builds each story reply's card view-model from the state at that reply: time, place, weather, HP, MP and SP with the value before, condition, changes, who was here and choices.",
+  "ui/select/chat-gate.js": "Decides whether reply cards may show at all: only in an open chat that has Story Suite state (a reply's record or the chat's metadata part), never on the welcome greeting or a temporary chat without it.",
+  "tests/ui/select/chat-gate.test.js": "Tests the reply-card gate: no card on the welcome page's greeting, with no chat open or in a temporary chat without suite state; a real story chat with a record or metadata gets its cards.",
   "ui/select/settings-director.js": "Builds the Settings Director section from the live module settings, leaving out a row whose feature is off.",
   "ui/select/settings-world.js": "Builds the World and time page's rows from Story Director's stored settings and the feature list.",
   "ui/select/settings.js": "Builds the Settings view-model from today's host settings (schema, defaults, stored values) and the feature list, with the rows the Story and Pulse and checks pages draw; gaps come back empty or null.",
