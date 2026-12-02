@@ -9,13 +9,12 @@ export function addContainerDraft(draft, name) {
   return { ...draft, made: [...draft.made, { ref, name: cleaned }] };
 }
 
-/** Renames the container `stack` (its stack ID, or its ref when made in this Save). */
+/** Renames the container `stack` (its stack ID, or its ref when made in this Save); an empty name keeps the name it had when the window opened. */
 export function renameContainerDraft(draft, stack, name) {
   const cleaned = String(name ?? '').trim();
-  if (!cleaned) return draft;
   return {
     ...draft,
-    containers: draft.containers.map(row => (row.stack === stack ? { ...row, name: cleaned } : row)),
+    containers: draft.containers.map(row => (row.stack === stack ? { ...row, name: cleaned || row.was || row.name } : row)),
     made: draft.made.map(row => (`new:${row.ref}` === stack ? { ...row, name: cleaned } : row)),
   };
 }

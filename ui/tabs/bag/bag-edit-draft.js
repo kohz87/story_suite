@@ -7,9 +7,9 @@ import { whereOf, keyOf } from './bag-edit-where.js';
 /** The draft of a model: categories in order, each item's category and destination, the containers listed and none made yet. */
 export function newDraft(model) {
   return {
-    categories: model.categories.map(row => ({ id: row.id, name: row.name, custom: row.custom, ref: null })),
+    categories: model.categories.map(row => ({ id: row.id, name: row.name, was: row.name, custom: row.custom, ref: null })),
     items: Object.fromEntries(model.items.map(item => [item.stack, { group: item.group ?? '', key: keyOf(whereOf(item)) }])),
-    containers: model.containers.map(row => ({ stack: row.stack, name: row.name, removed: false })),
+    containers: model.containers.map(row => ({ stack: row.stack, name: row.name, was: row.name, removed: false })),
     made: [],
     places: [],
   };

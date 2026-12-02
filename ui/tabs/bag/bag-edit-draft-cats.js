@@ -11,11 +11,10 @@ export function addCategoryDraft(draft, name) {
   return withList(draft, [...draft.categories, { id: `new:${ref}`, name: cleaned, custom: true, ref }]);
 }
 
-/** Renames the category `id` (its ID, or its `ref` when it was made in this Save). */
+/** Renames the category `id` (its ID, or its `ref` when it was made in this Save); an empty name keeps the name it had when the window opened. */
 export function renameCategoryDraft(draft, id, name) {
   const cleaned = String(name ?? '').trim();
-  if (!cleaned) return draft;
-  return withList(draft, draft.categories.map(row => (row.id === id ? { ...row, name: cleaned } : row)));
+  return withList(draft, draft.categories.map(row => (row.id === id ? { ...row, name: cleaned || row.was || row.name } : row)));
 }
 
 /** Moves the category `id` by `delta` places (-1 up, 1 down); a move past either end is no change. */
