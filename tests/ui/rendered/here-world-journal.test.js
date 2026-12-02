@@ -1,4 +1,4 @@
-// Rendered check: the Here, World and Journal tabs keep the approved mock's fixed values at 390 and 1280, dark and light (violet edge, white boxes,
+// Rendered check: the Here, World and Journal tabs keep the approved mock's fixed values at 390 and 1280, dark and light (violet edge, dark boxes,
 // fold bars, travel chips, two and a half cards on a phone, arrows and dots only with something to page to, plain map dots).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const WHITE = 'rgb(255, 255, 255)';
-const BAR = 'rgb(243, 242, 250)';
+const GROUND = 'rgb(23, 23, 23)'; // the panel is always dark: the same ground in both themes
+const BAR = 'rgb(21, 18, 38)';
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -73,7 +73,7 @@ for (const theme of ['dark', 'light']) {
           };
         });
         assert.equal(m.edge, 'rgb(143, 123, 255)');
-        assert.equal(m.ground, WHITE);
+        assert.equal(m.ground, GROUND);
         assert.equal(m.bar, 'none');
         // cards with a thought share one height; a card with none ends at its picture
         const withThought = m.heights.filter(row => !row[0]).map(row => row[1]);
@@ -93,7 +93,7 @@ for (const theme of ['dark', 'light']) {
       } finally { await page.close(); }
     });
 
-    test(`World at ${width} in ${theme}: white boxes with tinted fold bars, four travel chips, plain map dots`, async (t) => {
+    test(`World at ${width} in ${theme}: dark boxes with tinted fold bars, four travel chips, plain map dots`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await open(width, theme, 'world', '.world-route');
       try {
@@ -110,7 +110,7 @@ for (const theme of ['dark', 'light']) {
             dot: f.querySelector('.mp .pl.at circle.b').getBoundingClientRect().width,
           };
         });
-        assert.deepEqual([m.box, m.bar, m.chosen], [WHITE, BAR, WHITE]);
+        assert.deepEqual([m.box, m.bar, m.chosen], [GROUND, BAR, GROUND]);
         assert.deepEqual(m.chips, ['On foot', 'Horse', 'Cart', 'Boat']);
         assert.equal(m.glyphs, 0);
         assert.equal(m.dot < 18, true, `where you are is a small dot (${m.dot})`);
@@ -118,7 +118,7 @@ for (const theme of ['dark', 'light']) {
       } finally { await page.close(); }
     });
 
-    test(`Journal at ${width} in ${theme}: white fold boxes in two columns, Done and Past news folded, Needs you on white too`, async (t) => {
+    test(`Journal at ${width} in ${theme}: dark fold boxes in two columns, Done and Past news folded, Needs you on dark too`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await open(width, theme, 'journal', '.journal-boxes .su-fold');
       try {
@@ -138,7 +138,7 @@ for (const theme of ['dark', 'light']) {
         const y = m.ys;
         if (width <= 600) assert.ok(y.quests < y.leads && y.leads < y.news && y.news < y['news-ended'] && y['news-ended'] < y.done, 'phone: one column, Quests, Leads, News, Past news, Done');
         else assert.ok(y.quests < y.leads && y.leads < y.done && y.news < y['news-ended'] && y.news <= y.quests + 1, 'desktop: Quests, Leads, Done left; News, Past news right');
-        assert.deepEqual([m.box, m.bar, m.needs, m.edge], [WHITE, BAR, WHITE, 'rgb(240, 160, 48)']);
+        assert.deepEqual([m.box, m.bar, m.needs, m.edge], [GROUND, BAR, GROUND, 'rgb(240, 160, 48)']);
       } finally { await page.close(); }
     });
   }

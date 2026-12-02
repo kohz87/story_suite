@@ -96,7 +96,7 @@ for (const [width, height] of [[1280, 800], [1920, 1080]]) {
           const m = await page.evaluate(measure);
           const w = win(width, height);
           assert.deepEqual([m.ov.x, m.ov.y, m.ov.w, m.ov.h], [w.x, w.y, w.w, w.h], 'the dim covers the floating window, card column included');
-          assert.equal(m.scrim, theme === 'dark' ? 'rgba(6, 8, 16, 0.58)' : 'rgba(30, 26, 60, 0.34)');
+          assert.equal(m.scrim, 'rgba(6, 8, 16, 0.58)');
           assert.equal(m.blur, 'blur(3px)');
           assert.equal(m.panel.w, 640);
           assert.equal(m.panel.x, w.x + (w.w - 640) / 2, 'centred in the window');
