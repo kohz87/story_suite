@@ -57,7 +57,7 @@ export const DM_DESCRIPTORS = freeze({
         'dataModules.public': { modes: ['prefix', 'recorded'], projection: null, args: ['module', 'export', 'who'] },
     },
     export: { required: ['fields'], optional: [] },
-    migration: { required: ['from', 'to', 'add'], optional: [] },
+    migration: { required: ['from', 'to', 'add'], optional: ['drop'] },
     v11Effects: ['grantCoin', 'grantItem', 'grantXp'],
 });
 

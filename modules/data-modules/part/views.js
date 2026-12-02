@@ -4,4 +4,5 @@
 export { validateDomain } from './views-parts/domain-check.js';
 export { resolveModule, moduleView, pinnedPresentation } from './views-parts/lookup.js';
 export { grammarFor } from './views-parts/grammar.js';
+export { cardChips } from './views-parts/chips.js';
 export { replayInputs, dataModuleGuard } from './views-parts/replay.js';

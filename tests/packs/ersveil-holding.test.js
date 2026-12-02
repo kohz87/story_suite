@@ -182,13 +182,14 @@ test('only the holding starts off, and the checker takes startsOff as true or no
     assert.equal(Object.hasOwn(check({}).definitions[0], 'startsOff'), false);
 });
 
-test('the three modules of 1.1.0 keep their hashes, so chats that pinned them are not moved', () => {
+// (1.3.0 moved all three: Standing and Fame gained their play words, the Guild kept only its rank; each moved a stateVersion with a migration)
+test('the three modules of 1.3.0 keep their hashes, so chats that pinned them are not moved', () => {
     const pack = ersveil();
     const checked = validateDataModules(pack.content.dataModules, { packId: pack.id, capabilities: pack.requires.capabilities });
     assert.deepEqual(checked.definitions.slice(0, 3).map(dataModuleHash), [
-        'f38d7eb4c4172982607d428a5bd6ef9cd77b720e5464a1971880cd1091d07637',
-        'd3a318d545d30fca5bf418081d4b3af5ddcb3db0b91231074b86b6352bfddb89',
-        '4710132dc5556be741add69b723bb3507bfbd6b63bc962ab000741168d04d5f4']);
+        '3ae5d43613cb2f40ad8a8ac13e9270a97cdad91ce08341c7aaf2398be35e5f2e',
+        '59301e7081dcab188a9342a04f0cf454e2d6a41e26ef8dd4e9c24b3927e5c6b7',
+        'dbe323bb435507ad2bed49062a4c47000142a26ac0bede6178d1d8940b28e0cb']);
 });
 
 test('the checker takes a kind\'s refusals only as conditions with text naming fields, and adds no empty list to a definition without them', () => {

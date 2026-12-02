@@ -1,4 +1,5 @@
-// The format 4 Ersveil game pack's Standing, Fame and Guild name one Reputation tab (BLOCKS-UI), and the layouts change nothing the story is told.
+// The format 4 Ersveil game pack's Standing and Fame name one Reputation tab (BLOCKS-UI), the Guild's one screen is its card chip, and the layouts
+// change nothing the story is told.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,11 +18,11 @@ async function pinned(t, only = MODULES, input = ersveil()) {
     return host;
 }
 
-test('the pack names one tab for its three screens, and each pinned module gives its own screen to it', async t => {
+test('the pack names one tab for Standing and Fame, and the Guild\'s screen mounts on the card only', async t => {
     const host = await pinned(t);
     const screens = host.sdk.query('dataModules.presentation', { kind: 'screens' });
-    assert.deepEqual(screens.map(screen => screen.tab), ['reputation', 'reputation', 'reputation']);
-    assert.deepEqual(screens.map(screen => screen.id).sort(), ['ersveil-fame', 'ersveil-guild-membership', 'ersveil-standing']);
+    assert.deepEqual(screens.map(screen => [screen.id, screen.tab ?? null, screen.mounts]).sort(), [
+        ['ersveil-fame', 'reputation', ['tab', 'card']], ['ersveil-guild-membership', null, ['card']], ['ersveil-standing', 'reputation', ['tab', 'card']]]);
 });
 
 test('a module that is not pinned gives no screen to the tab', async t => {
