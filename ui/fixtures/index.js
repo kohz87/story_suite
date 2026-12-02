@@ -16,6 +16,16 @@ import { buildSettings } from './settings.js';
 import { crowdPeople } from './people-crowd.js';
 import { DOSSIERS, dossierFor, TIES } from './dossier.js';
 import { sceneFixture } from './interaction.js';
+import { trackerAnswers } from './trackers.js';
+import { selectPlayTrackers } from '../select/tracker-groups.js';
+import { trackersForYou, trackersForStory } from '../select/tracker-views.js';
+import { BLOCK_STARTERS } from '../../modules/data-modules/block-starters.js';
+
+// The mock's trackers through the real selectors: the You cut and the Story cut (none in the empty variant).
+function trackersFor(opts) {
+  const model = opts.empty ? { groups: [] } : selectPlayTrackers(trackerAnswers());
+  return { you: trackersForYou(model), story: trackersForStory(model), templates: BLOCK_STARTERS.map(({ id, name, about }) => ({ id, name, about })) };
+}
 
 function resolveOptions(variant) {
   if (typeof variant === 'string') {
@@ -213,6 +223,8 @@ export function fixture(variant = 'default') {
   const hereList = buildHereList(opts);
   const changes = buildChanges(opts);
   const needsYou = buildNeedsYou(opts);
+  const trackers = trackersFor(opts);
+  const game = buildGame({ empty: opts.empty, planShown: opts.planShown });
 
   return {
     // The open interaction (the activity tab): present only when asked for, so every other fixture is as it was.
@@ -221,7 +233,7 @@ export function fixture(variant = 'default') {
     now: buildNow(opts, hereList, changes, needsYou),
     chat: buildChat(opts, hereList, changes),
     people: buildPeople(opts, hereList),
-    you: selectYou(youAnswers()),
+    you: { ...selectYou(youAnswers()), trackers: trackers.you },
     // (the groups the table draws; `items` are the item sheet's rows for Edit)
     bag: bagTableFixture({ rpg: opts.rpg }),
     world: opts.worldEvents && !opts.empty ? withWorldEvents(worldFor(opts.fightOpen ? 'fightOpen' : 'default')) : worldFor(opts.empty ? 'empty' : opts.fightOpen ? 'fightOpen' : 'default'),
@@ -229,7 +241,7 @@ export function fixture(variant = 'default') {
     journal: { ...buildJournal({ rpg: opts.rpg, empty: opts.empty }), news: worldFor(opts.empty ? 'empty' : 'default').news },
     story: buildStory({ empty: opts.empty, planShown: opts.planShown }),
     // (People lists the cast, so a card opens its dossier; buildGame alone keeps the mock's sample for the page's own tests and screenshots)
-    game: { ...buildGame({ empty: opts.empty, planShown: opts.planShown }), people: buildPeople(opts, hereList) },
+    game: { ...game, story: { ...game.story, trackers: trackers.story, trackerTemplates: trackers.templates }, people: buildPeople(opts, hereList) },
     settings: buildSettings({ rpg: opts.rpg, worldEvents: opts.worldEvents }),
     dossier: Object.fromEntries(Object.keys(DOSSIERS).map(id => [id, dossierFor(id)])),
   };

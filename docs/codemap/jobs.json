@@ -436,7 +436,7 @@
   "tests/modules/world/open/arc-step.test.js": "Tests: generated arcs in the daily step (plan copy, schedule, anchors, refusals, caps, template with no arc unchanged).",
   "tests/modules/world/open/open-tempo.test.js": "Tests: the open-template look-ahead at tempo 2 asks only for slots the daily step makes.",
   "tests/modules/world/world/witnesses.test.js": "Tests the Journal witnesses query on a real host: off by default, who was there per line, a person's lines newest first, replay after a swipe and a middle delete.",
-  "tests/packs/ersveil-guild.test.js": "Tests the shipped Ersveil Guild membership: probation ends after three contracts or a promotion, the examination bars, and the year end and dues rules.",
+  "tests/packs/ersveil-guild.test.js": "Tests the shipped Ersveil Guild rank: register and promote only, the card chip, refused old kinds, and a 1.2.1 chat migrating with its letter kept.",
   "tests/packs/format4-game.test.js": "Tests the format 4 game validator: calendar and seasons, weather by climate, start, pacing, rpg.pull and the player rank module.",
   "tests/packs/game-export.test.js": "Tests that exporting the settings as a game pack, validating it and importing it again loses nothing, and the card settings' sections rules.",
   "tests/packs/pairing.test.js": "Tests the pairing check: start date, date and season anchors, birthdays, culture regions and the recommended-game info line.",
@@ -1664,5 +1664,15 @@
   "ui/runtime/open-timing.js": "Times opens from the reply card (game screen, dossier) in the reader's browser, step by step to the first paint, for the Diagnostics line.",
   "ui/game/lazy-setup.js": "Puts off making the game screen’s Setup controller until a Setup page is first shown, so People and the phone home open without reading the settings.",
   "tests/ui/shell/person-alone.test.js": "Tests a dossier opened from the reply card: it stands alone with no game screen or tabs drawn behind it, and ✕, Escape or the dim go straight back to the chat.",
-  "tests/ui/game/screen-covers.test.js": "Tests that the game screen leaves the card and tabs it covers unread until it closes, and reads the settings only when a Setup page shows."
+  "tests/ui/game/screen-covers.test.js": "Tests that the game screen leaves the card and tabs it covers unread until it closes, and reads the settings only when a Setup page shows.",
+  "ui/select/tracker-parts.js": "Turns one tracker's pack screen fields nodes and values into play parts: map rows with a bar from 0, tiles, label and value lines, or an empty line.",
+  "ui/select/tracker-groups.js": "Lists every tracker of the chat for play, grouped by its pack screen's tab, with its Show in You switch and parts; card-only modules are left out.",
+  "ui/select/tracker-views.js": "Cuts the trackers model for the You tab (shown ones, keys away from 0) and the Story page (every key, long maps folded).",
+  "ui/tabs/story/tracker-play.js": "Draws trackers in play: folding group boxes, a card per tracker, map rows, tiles and label and value lines.",
+  "ui/tabs/you/you-trackers.js": "Draws the You tab's Trackers section under Skills, with Edit opening the Trackers window.",
+  "ui/game/story/trackers-section.js": "Draws the Story page's Trackers section: every tracker with its Show in You switch and Edit, and Add from a template.",
+  "ui/fixtures/trackers.js": "Answers the trackers queries with the mock's Frontier rules sample for the harness and the tests.",
+  "modules/data-modules/part/views-parts/chips.js": "Answers dataModules.chips: the card chips that card-only module screens give, filled from their fields.",
+  "modules/data-modules/fields-widget-parts/play-props.js": "Checks a fields node's play props: when, empty, known, noun and a chip's text.",
+  "ui/css/trackers.css": "Styles trackers in play: the You tab's Trackers and the Story page's list (group boxes, cards, map rows with a bar from 0, tiles, switches)."
 }

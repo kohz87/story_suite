@@ -1,5 +1,6 @@
-// Builds the Story page: + New arc, the spoiler switch and the plan waiting for the reader; then Arcs and Threads beside Steer the story and Off-screen (one column on a phone).
-// story = the view-model of ui/select/game-story.js; ctx = { command(name, payload), setSpoiler(on), setSetting(key, value), window ({ doc, backStack } for the edit window) }.
+// Builds the Story page: + New arc, the spoiler switch and the plan waiting for the reader; then Arcs and Threads beside Steer the story and Off-screen (one column on a phone);
+// then every tracker of the chat. story = the view-model of ui/select/game-story.js; ctx = { command(name, payload), setSpoiler(on), setSetting(key, value),
+// window ({ doc, backStack } for the edit window), openTrackers(where) (the Trackers window: { edit: id } or { template: true }) }.
 import { h } from '../../kit/dom.js';
 import { button, toggle } from '../../kit/controls.js';
 import { pageHead, sectionLabel } from '../page-head.js';
@@ -10,6 +11,7 @@ import { buildOffscreen } from './offscreen.js';
 import { buildSteer } from './steer.js';
 import { planEditor } from './plan-editor.js';
 import { openEditWindow } from '../../kit/edit-window.js';
+import { buildTrackersSection } from './trackers-section.js';
 
 const NEW_ARC = 'ARC: name — what it is about\nBEAT: name — what happens';
 
@@ -20,11 +22,12 @@ const EDITORS = {
   arc: { title: 'Edit this arc', hint: 'One plan line for a thread the arc already tracks, e.g. BEAT: name — what happens now.', saveWords: 'Save', send: (command, text, id) => command('director.arc.update', { arc: id, line: text }) },
 };
 
-/** Builds the Story page. A story with the Story Director off shows one line saying so (nothing plans or rolls). */
+/** Builds the Story page. A story with the Story Director off shows one line saying so (nothing plans or rolls), then the trackers. */
 export function buildStoryPage(story = {}, ctx = {}) {
+  const trackers = buildTrackersSection(story.trackers ?? {}, story.trackerTemplates ?? [], { command: ctx.command, openTrackers: ctx.openTrackers });
   if (story.plan?.off === true) {
     return h('section', { class: 'gpage gstory', dataset: { page: 'story' } }, pageHead('Story'),
-      h('p', { class: 'ghint', role: 'status' }, 'The Story Director is off: nothing plans arcs or rolls the world pulse. Turn it on in Settings.'));
+      h('p', { class: 'ghint', role: 'status' }, 'The Story Director is off: nothing plans arcs or rolls the world pulse. Turn it on in Settings.'), trackers);
   }
   const shown = story.plan?.shown === true;
   const command = async (name, payload) => ctx.command?.(name, payload);
@@ -61,5 +64,6 @@ export function buildStoryPage(story = {}, ctx = {}) {
         sectionLabel('Threads'), buildThreads(story.threads ?? {}, { shown })),
       h('div', { class: 'gcol' },
         sectionLabel('Steer the story'), buildSteer(story.settings ?? [], { setSetting: ctx.setSetting, command: ctx.command, busy: story.busy }),
-        sectionLabel('Off-screen, nearest first'), buildOffscreen(story.offscreen ?? {}, { shown }))));
+        sectionLabel('Off-screen, nearest first'), buildOffscreen(story.offscreen ?? {}, { shown }))),
+    trackers);
 }

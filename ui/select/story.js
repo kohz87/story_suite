@@ -72,7 +72,7 @@ function fieldsOf(definition, view) {
   });
 }
 
-// Pinned chat blocks only. The active (pinned) definition is the one in force; `show.card` is Show on Now. A block with no field to draw is counted as hidden.
+// Pinned chat blocks only. The active (pinned) definition is the one in force; `show.card` is Show in You. A block with no field to draw is counted as hidden.
 // The RPG's own blocks (a definition with a `role`: Character, Skills, Foes, its rules) are not trackers: Party and the fight board show them.
 function trackersOf(read) {
   const trackers = [];

@@ -14,7 +14,7 @@ import { postLines, postRoom } from '../holding/post-tail.js';
 import { createVacate } from '../holding/vacate.js';
 import { createBlocks } from './blocks.js';
 import { createFields } from './fields.js';
-import { validateDomain, resolveModule, moduleView, pinnedPresentation, grammarFor, replayInputs } from './views.js';
+import { validateDomain, resolveModule, moduleView, pinnedPresentation, grammarFor, replayInputs, cardChips } from './views.js';
 import { referenceOf } from '../grammar.js';
 import { blockCardSlots, tailLines, tailRoom } from './prompt.js';
 import { B, initial } from './shared.js';
@@ -43,7 +43,7 @@ export function createDataModulesPart(opts = {}) {
             'dm.vacate': { internal: true, handler: wrap(vacate) } },
         kinds: { dm: kind },
         queries: { 'dataModules.offers': offers, 'dataModules.view': moduleView, 'dataModules.public': publicView,
-            'dataModules.replayInputs': replayInputs, 'dataModules.actors': actorsOf, 'dataModules.holding': holdingOf,
+            'dataModules.replayInputs': replayInputs, 'dataModules.actors': actorsOf, 'dataModules.holding': holdingOf, 'dataModules.chips': cardChips,
             'dataModules.setup': prefix => {
                 const installed = offers(), rows = [...installed];
                 for (const [module, active] of Object.entries(prefix.domains?.dataModules?.active ?? {})) if (!rows.some(row => row.module === module)) {

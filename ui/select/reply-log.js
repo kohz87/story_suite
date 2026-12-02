@@ -8,7 +8,7 @@ import { isHere } from './people.js';
 import { isCarrier, readRecord } from '../../core/persist.js';
 import { prefixKeys } from './reply-keys.js';
 
-const STATE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'inventory.currency', 'inventory.wallet', 'people.list', 'scene.present'];
+const STATE = ['director.time', 'director.status', 'scene.place', 'scene.weather', 'scene.you', 'inventory.currency', 'inventory.wallet', 'people.list', 'scene.present', 'dataModules.chips'];
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const list = value => (Array.isArray(value) ? value : []);
 

@@ -5,6 +5,7 @@ import { createPressHold } from './press-hold.js';
 import { buildPeoplePage } from './people/people-page.js';
 import { buildCalendarPage } from './calendar/calendar-page.js';
 import { buildStoryPage } from './story/story-page.js';
+import { openTrackersSheet } from './trackers-sheet.js';
 import { buildPulsePage } from './pulse/pulse-page.js';
 import { lazySetup } from './lazy-setup.js';
 import { tabTrap } from '../kit/trap.js';
@@ -60,7 +61,7 @@ export function createGameHost(options = {}) {
   const pages = {
     people: memo => buildPeoplePage(vm.people, { memo, openPerson, addPerson: can({ port }, 'npc.add') ? name => send('npc.add', name ? { name } : {}) : null }),
     calendar: memo => buildCalendarPage(vm.calendar, { memo, command: send, window: { doc, backStack } }),
-    story: () => buildStoryPage(vm.story, { command: send, setSetting, setSpoiler, window: { doc, backStack } }),
+    story: () => buildStoryPage(vm.story, { command: send, setSetting, setSpoiler, window: { doc, backStack }, openTrackers: where => openTrackersSheet(where, { port, doc, backStack }) }),
     pulse: memo => buildPulsePage(vm.pulse, { memo, setSetting, onReset: reset, window: { doc, backStack } }),
   };
 

@@ -1,4 +1,4 @@
-// Builds the Trackers view: one card per tracker with bars, numbers or text, Show on Now and Edit.
+// Builds the Trackers view: one card per tracker with bars, numbers or text, Show in You and Edit.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
 import { openEditWindow } from '../../kit/edit-window.js';

@@ -1,0 +1,1035 @@
+{
+  "slug": "guild-membership",
+  "name": "Adventurer Guild membership",
+  "schema": 1,
+  "stateVersion": 2,
+  "scope": "chat",
+  "state": {
+    "registered": {
+      "type": "bool",
+      "default": false
+    },
+    "letter": {
+      "type": "enum",
+      "values": [
+        "F",
+        "E",
+        "D",
+        "C",
+        "B",
+        "A",
+        "S"
+      ],
+      "default": "F"
+    },
+    "standing": {
+      "type": "enum",
+      "values": [
+        "unregistered",
+        "probation",
+        "good",
+        "dues-owed",
+        "lapsed"
+      ],
+      "default": "unregistered"
+    },
+    "dues": {
+      "type": "int",
+      "min": 0,
+      "max": 500,
+      "default": 50
+    },
+    "unpaid-years": {
+      "type": "int",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "idle-years": {
+      "type": "int",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "member-years": {
+      "type": "int",
+      "min": 0,
+      "max": 99,
+      "default": 0
+    },
+    "contracts": {
+      "type": "int",
+      "min": 0,
+      "max": 999,
+      "default": 0,
+      "label": "Contracts"
+    },
+    "contracts-at-rank": {
+      "type": "int",
+      "min": 0,
+      "max": 999,
+      "default": 0,
+      "label": "Since last promotion"
+    },
+    "exam": {
+      "type": "int",
+      "min": 0,
+      "max": 7,
+      "default": 0,
+      "edit": false,
+      "names": {
+        "0": "not ready",
+        "1": "ready for the E examination",
+        "2": "ready for the D examination",
+        "3": "ready for the C examination",
+        "4": "ready for the B examination",
+        "5": "ready for the A examination",
+        "6": "ready for the S examination",
+        "7": "no further examination"
+      },
+      "label": "Examination"
+    }
+  },
+  "kinds": {
+    "register": {
+      "op": "+",
+      "labels": {},
+      "when": [
+        "not",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "registered"
+            ]
+          ],
+          true
+        ]
+      ],
+      "refusal": "Already registered: everyone registers once and starts at F.",
+      "effects": [
+        {
+          "op": "set",
+          "path": [
+            "registered"
+          ],
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": [
+            "letter"
+          ],
+          "value": "F"
+        },
+        {
+          "op": "set",
+          "path": [
+            "member-years"
+          ],
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": [
+            "unpaid-years"
+          ],
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": [
+            "idle-years"
+          ],
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": [
+            "contracts"
+          ],
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": [
+            "contracts-at-rank"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    "dues": {
+      "op": "+",
+      "labels": {},
+      "when": [
+        "eq",
+        [
+          "get",
+          [
+            "registered"
+          ]
+        ],
+        true
+      ],
+      "refusal": "Register at a Guild hall first.",
+      "effects": [
+        {
+          "op": "set",
+          "path": [
+            "unpaid-years"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    "contract": {
+      "op": "+",
+      "labels": {},
+      "when": [
+        "eq",
+        [
+          "get",
+          [
+            "registered"
+          ]
+        ],
+        true
+      ],
+      "refusal": "Only a registered member works Guild contracts.",
+      "effects": [
+        {
+          "op": "set",
+          "path": [
+            "idle-years"
+          ],
+          "value": 0
+        },
+        {
+          "op": "add",
+          "path": [
+            "contracts"
+          ],
+          "value": 1,
+          "bounds": "clamp"
+        },
+        {
+          "op": "add",
+          "path": [
+            "contracts-at-rank"
+          ],
+          "value": 1,
+          "bounds": "clamp"
+        }
+      ]
+    },
+    "promote": {
+      "op": "~",
+      "labels": {
+        "letter": {
+          "type": "enum",
+          "values": [
+            "F",
+            "E",
+            "D",
+            "C",
+            "B",
+            "A",
+            "S"
+          ]
+        }
+      },
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "registered"
+            ]
+          ],
+          true
+        ],
+        [
+          "ne",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          [
+            "arg",
+            "letter"
+          ]
+        ]
+      ],
+      "refusal": "Register first; a promotion names a new letter.",
+      "effects": [
+        {
+          "op": "set",
+          "path": [
+            "letter"
+          ],
+          "value": [
+            "arg",
+            "letter"
+          ]
+        },
+        {
+          "op": "set",
+          "path": [
+            "contracts-at-rank"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    "yearend": {
+      "op": "!",
+      "labels": {},
+      "when": [
+        "eq",
+        [
+          "get",
+          [
+            "registered"
+          ]
+        ],
+        true
+      ],
+      "refusal": "The Guild year only turns for a registered member.",
+      "effects": [
+        {
+          "op": "add",
+          "path": [
+            "unpaid-years"
+          ],
+          "value": 1,
+          "bounds": "clamp"
+        },
+        {
+          "op": "add",
+          "path": [
+            "idle-years"
+          ],
+          "value": 1,
+          "bounds": "clamp"
+        },
+        {
+          "op": "add",
+          "path": [
+            "member-years"
+          ],
+          "value": 1,
+          "bounds": "clamp"
+        }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "dues-f-e",
+      "when": [
+        "or",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "F"
+        ],
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "E"
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "dues"
+          ],
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": "dues-d-c",
+      "when": [
+        "or",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "D"
+        ],
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "C"
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "dues"
+          ],
+          "value": 100
+        }
+      ]
+    },
+    {
+      "id": "dues-b-up",
+      "when": [
+        "or",
+        [
+          "or",
+          [
+            "eq",
+            [
+              "get",
+              [
+                "letter"
+              ]
+            ],
+            "B"
+          ],
+          [
+            "eq",
+            [
+              "get",
+              [
+                "letter"
+              ]
+            ],
+            "A"
+          ]
+        ],
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "S"
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "dues"
+          ],
+          "value": 500
+        }
+      ]
+    },
+    {
+      "id": "not-registered",
+      "when": [
+        "not",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "registered"
+            ]
+          ],
+          true
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "standing"
+          ],
+          "value": "unregistered"
+        }
+      ]
+    },
+    {
+      "id": "lapsed",
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "registered"
+            ]
+          ],
+          true
+        ],
+        [
+          "ge",
+          [
+            "get",
+            [
+              "unpaid-years"
+            ]
+          ],
+          2
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "standing"
+          ],
+          "value": "lapsed"
+        }
+      ]
+    },
+    {
+      "id": "dues-owed",
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "registered"
+            ]
+          ],
+          true
+        ],
+        [
+          "eq",
+          [
+            "get",
+            [
+              "unpaid-years"
+            ]
+          ],
+          1
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "standing"
+          ],
+          "value": "dues-owed"
+        }
+      ]
+    },
+    {
+      "id": "probation",
+      "when": [
+        "and",
+        [
+          "and",
+          [
+            "eq",
+            [
+              "get",
+              [
+                "registered"
+              ]
+            ],
+            true
+          ],
+          [
+            "eq",
+            [
+              "get",
+              [
+                "unpaid-years"
+              ]
+            ],
+            0
+          ]
+        ],
+        [
+          "or",
+          [
+            "and",
+            [
+              "and",
+              [
+                "eq",
+                [
+                  "get",
+                  [
+                    "member-years"
+                  ]
+                ],
+                0
+              ],
+              [
+                "eq",
+                [
+                  "get",
+                  [
+                    "letter"
+                  ]
+                ],
+                "F"
+              ]
+            ],
+            [
+              "lt",
+              [
+                "get",
+                [
+                  "contracts"
+                ]
+              ],
+              3
+            ]
+          ],
+          [
+            "ge",
+            [
+              "get",
+              [
+                "idle-years"
+              ]
+            ],
+            1
+          ]
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "standing"
+          ],
+          "value": "probation"
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "when": [
+        "and",
+        [
+          "and",
+          [
+            "eq",
+            [
+              "get",
+              [
+                "registered"
+              ]
+            ],
+            true
+          ],
+          [
+            "eq",
+            [
+              "get",
+              [
+                "unpaid-years"
+              ]
+            ],
+            0
+          ]
+        ],
+        [
+          "and",
+          [
+            "eq",
+            [
+              "get",
+              [
+                "idle-years"
+              ]
+            ],
+            0
+          ],
+          [
+            "or",
+            [
+              "or",
+              [
+                "ge",
+                [
+                  "get",
+                  [
+                    "member-years"
+                  ]
+                ],
+                1
+              ],
+              [
+                "ne",
+                [
+                  "get",
+                  [
+                    "letter"
+                  ]
+                ],
+                "F"
+              ]
+            ],
+            [
+              "ge",
+              [
+                "get",
+                [
+                  "contracts"
+                ]
+              ],
+              3
+            ]
+          ]
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "standing"
+          ],
+          "value": "good"
+        }
+      ]
+    },
+    {
+      "id": "exam-none",
+      "when": true,
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "exam"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "exam-top",
+      "when": [
+        "eq",
+        [
+          "get",
+          [
+            "letter"
+          ]
+        ],
+        "S"
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "exam"
+          ],
+          "value": 7
+        }
+      ]
+    },
+    {
+      "id": "exam-e",
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "F"
+        ],
+        [
+          "ge",
+          [
+            "get",
+            [
+              "contracts-at-rank"
+            ]
+          ],
+          5
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "exam"
+          ],
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "exam-d",
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "E"
+        ],
+        [
+          "ge",
+          [
+            "get",
+            [
+              "contracts-at-rank"
+            ]
+          ],
+          12
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "exam"
+          ],
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "exam-c",
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "D"
+        ],
+        [
+          "ge",
+          [
+            "get",
+            [
+              "contracts-at-rank"
+            ]
+          ],
+          25
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "exam"
+          ],
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "exam-b",
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "C"
+        ],
+        [
+          "ge",
+          [
+            "get",
+            [
+              "contracts-at-rank"
+            ]
+          ],
+          45
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "exam"
+          ],
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "exam-a",
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "B"
+        ],
+        [
+          "ge",
+          [
+            "get",
+            [
+              "contracts-at-rank"
+            ]
+          ],
+          70
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "exam"
+          ],
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "exam-s",
+      "when": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            [
+              "letter"
+            ]
+          ],
+          "A"
+        ],
+        [
+          "ge",
+          [
+            "get",
+            [
+              "contracts-at-rank"
+            ]
+          ],
+          100
+        ]
+      ],
+      "then": [
+        {
+          "op": "set",
+          "path": [
+            "exam"
+          ],
+          "value": 6
+        }
+      ]
+    }
+  ],
+  "exports": {
+    "membership": {
+      "fields": [
+        "registered",
+        "letter",
+        "standing"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "id": "ersveil-guild-membership",
+      "title": "Adventurer Guild",
+      "icon": "ph-scales",
+      "mounts": [
+        "tab",
+        "card"
+      ],
+      "tab": "reputation",
+      "tabTitle": "Reputation",
+      "order": 42,
+      "layout": {
+        "root": {
+          "type": "story-block.fields",
+          "props": {
+            "module": "pack.ersveil-game/guild-membership",
+            "as": "record",
+            "fields": [
+              "letter",
+              "standing",
+              "dues",
+              "contracts",
+              "contracts-at-rank",
+              "exam"
+            ],
+            "tiles": true,
+            "title": "Adventurer Guild",
+            "labels": {
+              "letter": "Rank",
+              "standing": "Standing",
+              "dues": "Dues",
+              "contracts": "Contracts",
+              "contracts-at-rank": "Since last promotion",
+              "exam": "Examination"
+            },
+            "units": {
+              "dues": "c / year"
+            },
+            "tones": {
+              "standing": {
+                "unregistered": "accent",
+                "probation": "warn",
+                "good": "good",
+                "dues-owed": "bad",
+                "lapsed": "bad"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "migrations": [
+    {
+      "from": 1,
+      "to": 2,
+      "add": {}
+    }
+  ]
+}

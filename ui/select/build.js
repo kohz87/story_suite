@@ -8,6 +8,9 @@ import { selectBag } from './bag.js';
 import { bagView } from './bag-groups.js';
 import { newStacksOf } from './bag-new.js';
 import { selectYou } from './you.js';
+import { selectPlayTrackers } from './tracker-groups.js';
+import { trackersForYou } from './tracker-views.js';
+import { IN_YOU_KEY } from '../port/trackers.js';
 import { selectPeople } from './people.js';
 import { selectWorld } from './world.js';
 import { withTravel } from './world-travel.js';
@@ -55,6 +58,8 @@ const envOf = sdk => { try { return JSON.stringify([(sdk?.features?.() ?? []).ma
 const cacheFor = (cache, env) => { if (cache.env !== env) { cache.map.clear(); cache.env = env; } return cache.map; };
 
 const planShownOf = ctx => ctx()?.chatMetadata?.[PREFS_KEY]?.plan === true;
+// This chat's Show in You switches for pack trackers ({ module: bool }).
+const inYouOf = ctx => { const saved = ctx()?.chatMetadata?.[PREFS_KEY]?.[IN_YOU_KEY]; return saved && typeof saved === 'object' ? saved : {}; };
 
 // The arc planner's waiting plan and state (the page's controller; none without a page).
 const arcStatus = () => { try { return arcController().status(); } catch { return null; } };
@@ -111,9 +116,9 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const replyCards = replyCardsOf(cards?.head?.());
       return { replies: selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
     },
-    // The You tab: every skill (the condition is the card's).
+    // The You tab: every skill (the condition is the card's), then the trackers whose Show in You is on.
     you: read => {
-      return { ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}) }), persona: String(ctx()?.name1 ?? '') };
+      return { ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };
     },
     // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit. Gear is the reader's own (`party`).
     bag: read => {
@@ -139,7 +144,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     game: read => { const s = scene(read); return selectGame(read, {
       news: worldOf(read).news,
       card: selectCard(s.answers, s.opts), packs: ask(sdk, 'packs.list'), problems: tools?.problems?.()?.length ?? 0,
-      planShown: planShownOf(ctx), directorOn: directorOn(sdk), arcStatus: arcStatus(), answers: directorAnswers(sdk, ctx),
+      planShown: planShownOf(ctx), directorOn: directorOn(sdk), arcStatus: arcStatus(), answers: directorAnswers(sdk, ctx), inYou: inYouOf(ctx),
       checkValues: checkValuesOf(id => sdk?.settings?.(id))?.values ?? null,
     }); },
     // The open interaction: `interaction.view`, null when none is open.
@@ -152,7 +157,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     },
     settings: read => selectSettings({
       reply: tools ? replyNow(read) : null,
-      host: sdk?.settings?.() ?? {}, defaults: sdk?.settings?.defaults ?? {}, schema: sdk?.settings?.schema ?? {}, features: sdk?.features?.() ?? [], modules: sdk?.modules?.() ?? null, pluginValues: pluginValuesOf(sdk), people: sdk?.settings?.('npc-state-delta') ?? {}, director: sdk?.settings?.('story-director') ?? {}, directorCalls: ask(sdk, 'chronicle.directorCalls')?.count ?? 0, directorPage: directorAnswers(sdk, ctx), money: sdk?.settings?.('story-block') ?? {}, extras: sdk?.settings?.('story-block') ?? {}, profiles: listProfiles(), calls: callsOf(ctx), bag: sdk?.settings?.('story-block') ?? {}, packsAnswers: { list: ask(sdk, 'packs.list'), setup: ask(sdk, 'dataModules.setup'), pairing: ask(sdk, 'packs.pairing'), own: ask(sdk, 'packs.own'), lorebook: liveLorebookRows(ask(sdk, 'packs.list')) },
+      host: sdk?.settings?.() ?? {}, defaults: sdk?.settings?.defaults ?? {}, schema: sdk?.settings?.schema ?? {}, features: sdk?.features?.() ?? [], modules: sdk?.modules?.() ?? null, pluginValues: pluginValuesOf(sdk), people: sdk?.settings?.('npc-state-delta') ?? {}, director: sdk?.settings?.('story-director') ?? {}, directorCalls: ask(sdk, 'chronicle.directorCalls')?.count ?? 0, directorPage: directorAnswers(sdk, ctx), money: sdk?.settings?.('story-block') ?? {}, extras: sdk?.settings?.('story-block') ?? {}, profiles: listProfiles(), calls: callsOf(ctx), bag: sdk?.settings?.('story-block') ?? {}, packsAnswers: { list: ask(sdk, 'packs.list'), setup: ask(sdk, 'dataModules.setup'), pairing: ask(sdk, 'packs.pairing'), own: ask(sdk, 'packs.own'), inYou: inYouOf(ctx), lorebook: liveLorebookRows(ask(sdk, 'packs.list')) },
       subtitle: 'this chat', tools: tools ? { sent: tools.sent(), ...problemsNow() } : null, staticTokens: tools?.staticTokens,
       peoplePresets: packPresets(sdk),
     }),

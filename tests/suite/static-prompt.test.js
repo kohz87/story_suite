@@ -19,7 +19,7 @@ const skip = loaded.skip ?? false;
 // Three fixed short replies using core Story Block <Changes> grammar (from e2e-playthrough.test.js),
 // valid whether Story Director or NPC State features are on or off.
 const REPLIES = [
-    ['We look around the guild office.', 'Dust hangs in the lamplight of the Guild office.', ['~ you rank: unregistered | wearing: oilskin coat, boots | condition: rested', '+ item Bedroll | qty: 1', '+ present Sister Temiwa']],
+    ['We look around the guild office.', 'Dust hangs in the lamplight of the Guild office.', ['~ you wearing: oilskin coat, boots | condition: rested', '+ item Bedroll | qty: 1', '+ present Sister Temiwa']],
     ['We take the key.', 'The key is cold and heavy.', ['+ item Rusty Knife | qty: 1', '~ place Bluewatch Village | kind: settlement']],
     ['I buy bread.', 'Bread, hot and heavy, for two coppers.', ['+ coin 3 silver | from: Rika', '+ item Bread | qty: 2']],
 ];

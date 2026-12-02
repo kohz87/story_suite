@@ -1,8 +1,12 @@
 // Data-modules checker, migration part: the migrations a definition declares, and validateDataMigration, which compares
 // two checked definitions. Pure: no state is read. check.js keeps the public path of each export.
+// A step may also `drop` old fields (a list of names no longer in the state): the kept fields carry over as they are, and a chain that
+// drops a field may change the module's kinds, rules, timers, rewards, exports and prompt too (the fields they worked are gone).
 
 import { array, copy, entries, named, same, scalar, shape, sized } from './shape.js';
 import { DM_DESCRIPTORS as D, DM_LIMITS as L, dmInt, dmObject, dmOwn } from '../schema.js';
+
+const RESHAPED = ['kinds', 'rules', 'timers', 'rewards', 'exports', 'prompt'];
 
 export function migrations(definition, path, add) {
     if (!sized(definition.migrations, L.migrations, `${path}.migrations`, add, { list: true })) return;
@@ -19,6 +23,8 @@ export function migrations(definition, path, add) {
             if (fields.has(field) || !dmOwn(definition.state, field) || !same(definition.state[field], schema)) add('DM_SCHEMA', `${at}.add.${field}`, 'A migration adds a field once, with exactly its current schema and default.');
             fields.add(field);
         }
+        if (step.drop !== undefined && (!Array.isArray(step.drop) || !step.drop.length || step.drop.length > L.fields || new Set(step.drop).size !== step.drop.length
+            || step.drop.some(field => typeof field !== 'string' || !field || dmOwn(definition.state, field) || fields.has(field)))) add('DM_SCHEMA', `${at}.drop`, 'A migration drops a list of old field names that are no longer in the state.');
     });
     if (definition.migrations.length && definition.migrations.at(-1)?.to !== definition.stateVersion) add('DM_SCHEMA', `${path}.migrations`, 'The migration chain must end at this stateVersion.');
 }
@@ -29,20 +35,21 @@ export function validateDataMigration(oldDefinition, target) {
     const add = (path, message) => { if (errors.length < L.errors) errors.push({ code: 'DM_SCHEMA', path, message }); };
     if (!dmObject(oldDefinition) || !dmObject(target)) return { ok: false, errors: [{ code: 'DM_SCHEMA', path: '', message: 'Migration requires two checked definitions.' }] };
     if (oldDefinition.id !== target.id || !dmInt(oldDefinition.stateVersion, 1) || !dmInt(target.stateVersion, oldDefinition.stateVersion + 1)) add('stateVersion', 'Migration must advance the same module to a higher stateVersion; downgrade refuses.');
-    const mutable = new Set(['state', 'stateVersion', 'migrations', 'name', 'screens', 'layouts']);
-    for (const key of new Set([...Object.keys(oldDefinition), ...Object.keys(target)])) if (!mutable.has(key) && !same(oldDefinition[key], target[key])) add(key, 'Existing mechanics must retain identical semantics; this change needs a new timeline.');
-    for (const [field, schema] of entries(oldDefinition.state)) if (!dmOwn(target.state, field) || !same(schema, target.state[field])) add(`state.${field}`, 'Old fields cannot be removed, retyped, reset or have changed bounds/defaults.');
     let version = oldDefinition.stateVersion;
-    const additions = {};
+    const additions = {}, dropped = new Set();
     for (const step of array(target.migrations)) {
         if (step.from !== version) continue;
         version = step.to;
+        for (const field of array(step.drop)) if (dmOwn(oldDefinition.state, field) && !dmOwn(target.state, field)) dropped.add(field);
         for (const [field, schema] of entries(step.add)) {
             if (dmOwn(oldDefinition.state, field) || dmOwn(additions, field)) add(`migrations.${field}`, 'A migration may add only new fields once.');
             additions[field] = schema;
         }
     }
+    const mutable = new Set(['state', 'stateVersion', 'migrations', 'name', 'screens', 'layouts', ...(dropped.size ? RESHAPED : [])]);
+    for (const key of new Set([...Object.keys(oldDefinition), ...Object.keys(target)])) if (!mutable.has(key) && !same(oldDefinition[key], target[key])) add(key, 'Existing mechanics must retain identical semantics; this change needs a new timeline.');
+    for (const [field, schema] of entries(oldDefinition.state)) if (!dropped.has(field) && (!dmOwn(target.state, field) || !same(schema, target.state[field]))) add(`state.${field}`, 'Old fields cannot be removed, retyped, reset or have changed bounds/defaults.');
     const expected = Object.fromEntries(entries(target.state).filter(([key]) => !dmOwn(oldDefinition.state, key)));
     if (version !== target.stateVersion || !same(expected, additions)) add('migrations', 'An adjacent additive migration chain must account for every new field and default.');
-    return errors.length ? { ok: false, errors } : { ok: true, add: copy(additions) };
+    return errors.length ? { ok: false, errors } : { ok: true, add: copy(additions), ...(dropped.size ? { drop: [...dropped] } : {}) };
 }

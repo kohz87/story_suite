@@ -27,19 +27,24 @@ export function createBlocks(deps) {
         if (payload.subjects !== undefined && !Array.isArray(payload.subjects)) refuse('DM_SCHEMA', 'subjects', 'Subjects must be a list of SD actor IDs.');
         const subjects = migrate ? old.subjects : definition.scope === 'chat' ? ['chat'] : (payload.subjects ?? []).map(who => resolveActor(prefix, who));
         if (!Array.isArray(subjects) || new Set(subjects).size !== subjects.length || subjects.length > L.subjects) refuse('DM_BUDGET', 'subjects', 'Subjects must be distinct and fit the subject budget.');
-        let addition = null;
+        let addition = null, drop = [];
         if (migrate) {
             const result = validateDataMigration(activeDefinition(prefix, definition.id), definition);
             if (!result.ok) refuse('DM_SCHEMA', result.errors[0].path, result.errors[0].message);
             addition = dataModuleDefaults(result.add);
+            drop = result.drop ?? [];
         }
         const pin = { definition, packId: offer.packId, packVersion: offer.packVersion, packHash: offer.packHash, interpreter: 1 };
         draft.pins[offer.hash] = copy(pin);
         draft.active[definition.id] = { hash: offer.hash, generation, subjects };
         if (!migrate) draft.instances[definition.id] = definition.scope === 'chat' ? { chat: newInstance(definition, inputs) }
             : { characters: Object.fromEntries(subjects.map(id => [id, newInstance(definition, inputs)])) };
-        else for (const subject of subjects) Object.assign(atPath(draft, instancePath(definition.id, subject)).fields, addition);
-        const decision = { subjects, inputs, addition, previous: old?.hash ?? null };
+        else for (const subject of subjects) {
+            const fields = atPath(draft, instancePath(definition.id, subject)).fields;
+            for (const field of drop) delete fields[field];
+            Object.assign(fields, addition);
+        }
+        const decision = { subjects, inputs, addition, ...(drop.length ? { drop } : {}), previous: old?.hash ?? null };
         const recorded = guard(ctx, prefix, { kind: migrate ? 'dm.migrate' : 'dm.pin', module: definition.id, hash: offer.hash, generation,
             imports: Object.keys(definition.imports), decision, pin, bound: true });
         return finish(ctx, prefix, draft, recorded, { pin: true, result: { subjects, generation }, summary: `${definition.name}: ${migrate ? 'migrated' : 'pinned'} for this chat.` });

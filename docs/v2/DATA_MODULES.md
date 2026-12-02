@@ -218,6 +218,15 @@ A pack's data module screen asks for the map or the record with one layout node,
 (`{ key: shown name }`), `"labels"`, `"units"` (a word after a value) and `"tones"` (a chip tone for each value of a choice).
 The node may show only its own module's fields.
 
+For play (the You tab's Trackers, the game screen's Story list and the reply card) a node may also give `"when"` (a true/false
+field: while it is false the node shows its `"empty"` line, at most 120 characters, or nothing), `"known"` (the words after a map's
+title in You, where only the keys away from 0 are listed: "the ones you have met"), `"noun"` (what the keys are, "regions", for
+"+ 11 more regions at 0" on the Story page) and, with `"as": "chip"`, `"text"` (at most 60 characters, fields named in braces:
+`"{letter}-rank adventurer"`). A module whose screens all mount on the `card` is not a tracker: its chip shows under the
+reader's name on the reply card (query `dataModules.chips`). In play a map of numbers is rows with a bar from a 0 line in the middle
+(green above, red below; a 0 to N map on the same track), a record with `tiles` is tiles in one row,
+and any other record is label and value lines.
+
 Screens (a pack's, or a module's) may carry `tab: "<id>"`, `tabTitle` (at most 24 characters) and `order`. Screens with the same
 `tab` are drawn as sections of one tab, in `order` then the order given, each under a header with the screen's `title`; the first
 `tabTitle` given names the tab. A section whose module is not enabled is absent. A pack that uses `tab` needs a Story Block that
@@ -511,6 +520,10 @@ kind, rule, timer, reward, export and referenced definition must retain identica
 No rename/drop/retype, narrower bound, reset, payout or author migration expression. The checker
 compares the old pinned definition with the target; a claimed additive change that alters old
 mechanics refuses and needs a new timeline. Studio can explain this incompatibility before export.
+One exception: a step may also `drop` old fields (`{from,to,add:{},drop:["field",…]}`, names no longer in the
+state). The fields that stay carry over unchanged, the dropped ones leave every subject, and a chain that drops a
+field may change the kinds, rules, timers, rewards, exports and prompt, since the fields they worked are gone
+(the Ersveil Guild rank in game pack 1.3.0 keeps `registered` and `letter` this way).
 `dm.migrate` previews every subject diff, then records the new pin/generation and defaults in one
 guarded, reply-bound transaction. Preserve old pins, offer values, timers and settlement keys;
 old blocks validate against their historical prefix, later blocks use the new generation. Deleting or

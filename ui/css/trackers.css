@@ -1,0 +1,81 @@
+/* Trackers in play (mock trackers-mock.html): the You tab's Trackers section (always dark, as the You tab) and the game screen's Story list
+   (the game screen's colours, dark and light). A folding group box per pack tab, a card per tracker, map rows with a bar from the 0 line,
+   tiles, and label and value lines. */
+.you-trk,.tk-story{
+  --tk-box:#141519;--tk-line:#24252e;--tk-head:#1b1c23;--tk-headink:#c9cbe0;--tk-card:#1a1b21;--tk-name:#151226;--tk-nameink:#d9ccff;
+  --tk-rule:#202129;--tk-label:#8f92ad;--tk-ink:#ecebf3;--tk-soft:#a3a6bb;--tk-track:#2c2d3a;--tk-zero:#636680;--tk-pos:#4fd39a;--tk-neg:#ff7b7b;
+  --tk-negink:#ff8b8b;--tk-meter:#7b5cff;--tk-chipbg:#1e1f27;--tk-chipline:#2e303c;--tk-chipink:#d6d7e4;--tk-off:#3a3c48;--tk-on:#2e9f6b;
+  display:flex;flex-direction:column;gap:0;min-width:0;font-family:var(--su-font,Nunito,system-ui,sans-serif)
+}
+.su-root[data-scheme="light"] .gframe .tk-story{
+  --tk-box:#f3f3f8;--tk-line:#dcdde6;--tk-head:#e9e9f1;--tk-headink:#2b2f43;--tk-card:#ffffff;--tk-name:#efeafd;--tk-nameink:#4a32b8;
+  --tk-rule:#e6e7ee;--tk-label:#565a72;--tk-ink:#1d2030;--tk-soft:#454961;--tk-track:#e4e5ee;--tk-zero:#9a9db3;--tk-pos:#16865a;--tk-neg:#c8433a;
+  --tk-negink:#b3261e;--tk-meter:#6c4df0;--tk-chipbg:#f0f0f6;--tk-chipline:#c6c8d6;--tk-chipink:#2b2f43;--tk-off:#c6c8d6;--tk-on:#1f8a5a
+}
+.you-trk{margin-top:6px}
+.you-trk .tk-hint,.tk-story .tk-hint{font:400 12.5px/1.5 var(--su-font,Nunito,system-ui,sans-serif);color:var(--tk-label);margin:6px 2px 0}
+/* The You section headings (Skills, Trackers) as the trackers mock draws them: a blue bar down the heading line with its Edit. */
+.you-tab .you-sh{border-left:3px solid #4aa3ff;padding-left:9px;margin:6px 0 10px}
+.you-tab .you-sh .you-sct{margin:0;font:900 13px/1.5 var(--su-font,Nunito,system-ui,sans-serif);letter-spacing:.04em;color:#c9cbe0}
+.you-trk .you-cnt{margin-left:6px;font:700 13px var(--su-font);letter-spacing:0;color:var(--tk-label)}
+
+/* A group box: its ▾/▸ header, then the cards. */
+.tk-grp{border:1px solid var(--tk-line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--tk-box)}
+.tk-gh{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;padding:8px 12px;border:0;background:var(--tk-head);color:var(--tk-headink);font:900 13.5px/1.5 var(--su-font,Nunito,system-ui,sans-serif);text-align:left;cursor:pointer}
+.tk-gh b{font-size:12px;color:var(--tk-label)}
+.tk-gb[hidden]{display:none}
+.tk-card{border:1px solid var(--tk-line);border-radius:10px;background:var(--tk-card);margin:8px;overflow:hidden}
+.tk-name{font-size:13.5px;font-weight:900;padding:8px 12px;background:var(--tk-name);color:var(--tk-nameink);line-height:1.5}
+.tk-name small{color:var(--tk-label);font-weight:700;font-size:smaller}
+.tk-head{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 0;background:var(--tk-name)}
+.tk-head .tk-name{flex:1;background:none}
+
+/* Map rows: the key, a bar from the 0 line in the middle (green above 0, red below) and the number. */
+.tk-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 44px;gap:10px;align-items:center;padding:6px 12px;border-top:1px solid var(--tk-rule)}
+.tk-l{font-size:12.5px;color:var(--tk-label);font-weight:700;line-height:1.5}
+.tk-bar{position:relative;height:6px;border-radius:3px;background:var(--tk-track)}
+.tk-bar b{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--tk-zero)}
+.tk-bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.tk-bar i.pos{background:var(--tk-pos)}.tk-bar i.neg{background:var(--tk-neg)}
+.tk-v{text-align:right;font-weight:900;font-size:13.5px;color:var(--tk-soft)}
+.tk-v.pos{color:var(--tk-pos)}.tk-v.neg{color:var(--tk-negink)}
+.tk-more{display:block;width:100%;min-height:44px;padding:6px 12px;border:0;border-top:1px solid var(--tk-rule);background:none;color:var(--tk-label);font:700 12.5px/1.5 var(--su-font,Nunito,system-ui,sans-serif);text-align:left;cursor:pointer}
+.tk-rest[hidden]{display:none}
+.tk-none{margin:0;padding:10px 12px;font-size:13px;color:var(--tk-soft);font-weight:400;line-height:1.5}
+
+/* Tiles: one row on a wide card, three to a row on a narrow one. */
+.tk-tiles{display:grid;grid-template-columns:repeat(var(--tk-n,6),minmax(0,1fr));gap:1px;background:var(--tk-rule);border-top:1px solid var(--tk-rule)}
+.tk-tile{background:var(--tk-card);padding:8px 12px;display:grid;gap:2px}
+.tk-tv{font-size:15px;font-weight:800;color:var(--tk-ink)}
+.tk-tv.good,.tk-fv.good{color:var(--tk-pos)}.tk-tv.bad,.tk-fv.bad{color:var(--tk-negink)}.tk-tv.warn,.tk-fv.warn{color:#f2b45a}
+
+/* Label and value lines (a bar under a number with a maximum). */
+.tk-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.tk-f{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;padding:7px 12px;border-top:1px solid var(--tk-rule)}
+.tk-fv{font-size:14px;font-weight:800;text-align:right;color:var(--tk-ink)}
+.tk-fb{grid-column:1/3;height:4px;border-radius:3px;background:var(--tk-track);margin-top:5px;overflow:hidden}
+.tk-fb i{display:block;height:100%;background:var(--tk-meter)}
+
+/* The Story page: the section line with its count and Add, the groups side by side, a switch and Edit on each card. */
+.gframe .tk-story{padding:10px 0 12px}
+.tk-st{display:flex;align-items:center;justify-content:space-between;gap:8px;border-left:3px solid var(--g-accent,#8f7bff);padding-left:9px;margin:6px 0 10px;font-size:13px;font-weight:800;color:var(--g-head,#c8b6ff)}
+.tk-cnt{font-weight:700;color:var(--tk-label);margin-left:6px;font-size:12px}
+.tk-cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:start}
+.tk-cols.one{grid-template-columns:minmax(0,1fr)}
+.tk-sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--tk-soft);white-space:nowrap}
+:is(.gframe,.ew-ov) .tk-story .tk-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--tk-chipline);background:var(--tk-chipbg);color:var(--tk-chipink);font-size:12.5px;font-weight:800}
+:is(.gframe,.ew-ov) .tk-story .sw.gsw.tk-tg{width:38px;height:22px;min-width:38px;min-height:22px;border-radius:11px;background:var(--tk-off)}
+:is(.gframe,.ew-ov) .tk-story .sw.gsw.tk-tg::before{left:3px;top:3px;width:16px;height:16px;background:#c7c9cf}
+:is(.gframe,.ew-ov) .tk-story .sw.gsw.tk-tg[aria-checked='true']{background:var(--tk-on)}
+:is(.gframe,.ew-ov) .tk-story .sw.gsw.tk-tg[aria-checked='true']::before{left:19px;right:auto;background:#fff}
+.su-root :is(.gframe,.ew-ov) .tk-story .sw.gsw.tk-tg::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);background:none;border-radius:0}
+.tk-story .tk-st{border-left-color:#4aa3ff;color:var(--tk-headink);font-weight:900;letter-spacing:.04em}
+.tk-story .tk-cnt{letter-spacing:0}
+
+@container (max-width: 560px){
+  .tk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tk-fields{grid-template-columns:minmax(0,1fr)}
+}
+@container su-root (max-width: 1000px){
+  .tk-cols{grid-template-columns:minmax(0,1fr)}
+}
