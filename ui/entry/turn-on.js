@@ -22,7 +22,7 @@ import { pageHandles } from '../../modules/people/runtime/handles.js';
 import { putChoice as putChoiceIn } from './put-choice.js';
 import { bumpPersonaStamp } from '../select/persona-stamp.js';
 
-const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'bag-table', 'bag-table-edit', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-text', 'dossier-map', 'world', 'world-view', 'map-window', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'skills-edit', 'game', 'game-pages', 'game-budget-bar', 'edit-window'];
+const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'bag-table', 'bag-text-edit', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-text', 'dossier-map', 'world', 'world-view', 'map-window', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'skills-edit', 'game', 'game-pages', 'game-budget-bar', 'edit-window'];
 // The Packs page's handle: the same installed-packs store and lorebook reader the old Packs panel uses, and SillyTavern's World Info for a world pack's lorebook.
 const PACKS_HANDLE = Object.freeze({ packs: livePacks, readLorebook: readCharacterLorebook, lore: { read: refreshLore }, lorebooks: { books: stLorebooks(), settings: stSettings() }, characters: stCharacters() });
 const EVENTS = ['head', 'committed', 'turn', 'feature', 'offer'];
@@ -71,7 +71,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const surfaces = createChatSurfaces({
     messagesEl: chatEl(),
     prefs: folds,
-    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: page => suite.open(page), openWindow: spec => suite.window(spec), onOpenPerson: openPersonOr }),
+    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: page => suite.open(page), openWindow: spec => suite.window(spec), lift: () => suite.lift(), onOpenPerson: openPersonOr }),
     handlers: {
       onEdit: editReply, onRereadAt: rereadAt,
       onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) rereadAt(at); },

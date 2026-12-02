@@ -121,7 +121,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const givees = sheet?.givees ?? [];
       // (the Edit window's model: who travels with you can be given things)
       const edit = read('inventory.bagEdit', { people: givees.map(({ id, name }) => ({ id, name })) });
-      return { ...bagView(bags, { newStacks: newStacksOf(read('reply.changes', {}), bags) }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit } : {}) };
+      return { ...bagView(bags, { newStacks: newStacksOf(read('reply.changes', {}), bags) }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader: String(ctx()?.name1 ?? '') } : {}) };
     },
     people: read => selectPeople(peopleParts(read)),
     dossier: read => dossierMap(read),

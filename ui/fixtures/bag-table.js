@@ -13,21 +13,28 @@ export function bagTableFixture({ rpg } = {}) {
   const old = bagFixture({ rpg });
   const spare = old.items[0];
   const items = rowsOf(answer).map(r => old.items.find(item => item.stack === r.stack) ?? { ...spare, stack: r.stack, name: r.name, qty: r.qty, pile: undefined });
-  return { ...bagView(answer, { newStacks: ['oat'] }), items, rpg: old.rpg, givees: old.givees ?? [], edit: editModel(items) };
+  return { ...bagView(answer, { newStacks: ['oat'] }), items, rpg: old.rpg, givees: old.givees ?? [], edit: editModel(), reader: 'Rav' };
 }
 
-// The Edit window's model for the harness (the shape of inventory.bagEdit): every sample item, carried, each with its definition ID, category path and description.
-function editModel(items) {
-  const kinds = ['quest', 'equipment', 'consumable', 'supply', 'material', 'goods'];
-  const names = { quest: 'Quest', equipment: 'Gear', consumable: 'Food', supply: 'Supplies', material: 'Materials', goods: 'Goods' };
-  const rows = items.map((item, n) => ({
-    stack: item.stack, def: `sample/${item.stack}`, name: item.name, qty: item.qty ?? 1, kind: kinds[n % kinds.length], group: kinds[n % kinds.length],
-    defId: `sample/${item.stack}`, path: [names[kinds[n % kinds.length]]], desc: item.desc ?? '',
-    inside: null, worn: null, place: null, slot: null, holds: item.stack === 'pack' ? 2 : 0,
-    boxes: items.filter(box => box.stack === 'pack' && box.stack !== item.stack).map(box => ({ stack: box.stack, name: box.name })),
-  }));
+// The Edit window's model for the harness (the shape of inventory.bagEdit): the approved mock's Bag (scratch/design/play-strip/bag-edit-text.html):
+// Rav's worn gear, Ys's keepsake, supplies and arrows carried, goods in the leather pack, and spare bowstrings left at the inn.
+function editModel() {
+  const row = (stack, name, fields = {}) => ({
+    stack, def: `sample/${stack}`, defId: `sample/${stack}`, name, qty: 1, kind: 'goods', group: 'goods', path: ['Goods'], desc: '',
+    inside: null, worn: null, place: null, slot: null, holds: 0, boxes: [], ...fields,
+  });
+  const worn = (stack, name, desc, slot) => row(stack, name, { kind: 'equipment', path: ['Gear'], desc, worn: slot, slot });
+  const items = [
+    worn('woolens', 'Coarse dockworker woolens', 'worn', 'armor'), worn('boots', 'Hobnailed leather boots and split-hide gloves', 'worn', 'feet'),
+    worn('bow', 'Horn-nocked yew bow', 'on the back', 'weapon'), worn('knife', 'Skinning knife', 'belt', 'accessory-1'),
+    row('salt', 'Crock of salt and spices', { kind: 'supply', path: ['Supplies'] }), row('meat', 'Fresh boar meat', { kind: 'supply', path: ['Supplies'], desc: 'wrapped in dock leaves' }),
+    row('pack', 'Leather pack', { kind: 'equipment', worn: 'bag', holds: 3 }),
+    row('field', 'Field arrows', { qty: 13, path: ['Gear', 'Ammunition'] }), row('steel', 'Steel hunting arrows', { qty: 20, path: ['Gear', 'Ammunition'], desc: 'in the quiver' }),
+    row('shears', 'Brass shears and sewing roll', { inside: 'pack' }), row('cowls', 'Children\'s wool cowls', { qty: 2, inside: 'pack', desc: 'for the Mire orphans' }),
+    row('badge', 'E-rank Guild tin badge', { inside: 'pack' }), row('strings', 'Spare bowstrings', { qty: 3, place: 'North-Mire inn', desc: 'with the innkeeper' }),
+  ];
   return {
-    items: rows, containers: rows.filter(row => row.holds > 0).map(row => ({ stack: row.stack, name: row.name, holds: row.holds })),
-    categories: kinds.map(id => ({ id, name: names[id], custom: false })), places: ['Stray Oar'], people: [{ id: 'npc_sai', name: 'Sai' }],
+    items, containers: [{ stack: 'pack', name: 'Leather pack', holds: 3 }], places: ['North-Mire inn'],
+    people: [{ id: 'npc_ys', name: 'Ys', keepsakes: [{ name: 'Herb satchel', description: 'lent for the trip' }] }],
   };
 }

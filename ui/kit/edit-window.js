@@ -7,7 +7,7 @@ let windowSeq = 0;
 
 /**
  * Opens an edit window and returns `{ el, body, close, save, setError, setSaveEnabled }`.
- * ctx = { doc, backStack, sheetHost } (the same context as kit/sheet.js's openSheet).
+ * ctx = { doc, backStack, sheetHost, lift? } (the same context as kit/sheet.js's openSheet; `lift()` → { host, done() } puts the window in another layer, the suite's, and is told when it closes).
  * Options: `title` (the header text), `label` (aria-label, default the title), `id` (the back-stack id and `data-edit-window`; a unique one is made when none is given),
  * `save` (the Save button's label, default 'Save'; null for a close-only window, whose one button then reads 'Close'), `cancel` (the Cancel button's label, default 'Cancel'),
  * `content` (a node or an array of nodes: the editor's fields, put in the body before the focus goes to the first field), `body` is returned too for later additions.
@@ -25,7 +25,9 @@ export function openEditWindow(ctx = {}, options = {}) {
   const entryId = id ?? `edit-window-${++windowSeq}`;
   const parts = buildEditFrame({ title, label: label ?? (title || 'Edit'), id: entryId, save, cancel });
   const { overlay, frame, body, errorLine, saveBtn, cancelBtn, closeBtn } = parts;
-  const host = ctx.sheetHost ?? doc.querySelector?.('.su-layer .su-root') ?? doc.querySelector?.('.su-root') ?? doc.body;
+  // (a reply card's tab gives `lift`: the window floats in the suite's layer, not inside the card, and the layer goes when the window does)
+  const lifted = ctx.lift?.() ?? null;
+  const host = lifted?.host ?? ctx.sheetHost ?? doc.querySelector?.('.su-layer .su-root') ?? doc.querySelector?.('.su-root') ?? doc.body;
   // (the editor's fields are given as `content`, so they are in place before the first field takes the focus)
   for (const node of [content].flat().filter(Boolean)) body.appendChild(node);
   let release = null;
@@ -46,6 +48,7 @@ export function openEditWindow(ctx = {}, options = {}) {
     overlay.remove();
     if (mine) opener?.focus?.();
     onClose?.();
+    lifted?.done?.();
     return true;
   }
 

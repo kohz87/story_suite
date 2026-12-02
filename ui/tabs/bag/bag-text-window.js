@@ -1,0 +1,75 @@
+// Opens the Bag's Edit (H20): the whole Bag as Inventory Block text in the shared edit window ("Edit the Bag"), the format's help line with
+// Copy / Paste / Undo all, the text on the left (bag-text-editor.js) and the Bag as it will look on the right (bag-text-preview.js); on a
+// phone Text | Preview switch between them. Save sends the whole edit as one inventory.bagEdit (planBagText) and waits while a line cannot
+// be read; Cancel drops it. Styles: ui/css/bag-text-edit.css.
+
+import { h } from '../../kit/dom.js';
+import { openEditWindow } from '../../kit/edit-window.js';
+import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
+import { planBagText } from '../../../modules/inventory/bag-text-plan.js';
+import { bagTextEditor } from './bag-text-editor.js';
+import { bagTextPreview } from './bag-text-preview.js';
+import { bagTextChips } from './bag-text-chips.js';
+import { bagTextStatus } from './bag-text-status.js';
+
+const code = text => h('code', null, text);
+
+/**
+ * Opens the window for `model` (the `inventory.bagEdit` answer). ctx = the edit window's (`doc`, `backStack`, `sheetHost`, `lift`). `reader`
+ * names your Equipment group; `onSave(payload)` sends the edit and answers the engine's result (`{ ok: false, message }` keeps the window
+ * open with the message). Returns the window handle with `text()` and `set(text)`.
+ */
+export function openBagText(ctx, model, { reader = '', onSave = null, clipboard } = {}) {
+  const start = bagText(model, { reader });
+  const people = { reader, people: model?.people ?? [] };
+  let plan = planBagText(model, start, start.text, people);
+  let win = null;
+  const preview = bagTextPreview({ reader });
+  const editor = bagTextEditor({ text: start.text, onInput: () => update() });
+  const set = text => { editor.box.value = text; update(); };
+  const { chips, ask } = bagTextChips({ text: () => editor.box.value, set, start: start.text, clipboard });
+  const root = h('div', { class: 'bt-root', dataset: { show: 'text' } });
+  const tab = (label, show) => h('button', { type: 'button', class: show === 'text' ? 'on' : '', 'aria-pressed': String(show === 'text'), dataset: { show }, onClick: () => {
+    root.dataset.show = show;
+    for (const other of root.querySelectorAll('.bt-seg button')) {
+      other.classList.toggle('on', other.dataset.show === show);
+      other.setAttribute('aria-pressed', String(other.dataset.show === show));
+    }
+  } }, label);
+  root.append(
+    h('div', { class: 'bt-bar' },
+      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · roots: Carried, In <bag>, Equipment > person, Left at > place'),
+      chips,
+      h('div', { class: 'bt-seg', role: 'group', 'aria-label': 'Show' }, tab('Text', 'text'), tab('Preview', 'preview'))),
+    ask,
+    h('div', { class: 'bt-split' }, editor.el, preview.el));
+  const status = h('span', { class: 'bt-status' });
+
+  function update() {
+    plan = planBagText(model, start, editor.box.value, people);
+    editor.paint(editor.box.value, plan.errors);
+    preview.draw(plan.parsed, plan.fresh);
+    const next = bagTextStatus(plan);
+    status.replaceChildren(next.el);
+    win?.setError('');
+    win?.setSaveEnabled(next.ok);
+  }
+
+  function save() {
+    if (plan.errors.length) return false;
+    if (!plan.payload) return true;
+    return Promise.resolve(onSave?.(plan.payload)).then(answer => {
+      if (answer?.ok === false) {
+        win.setError(answer.message || 'The Bag could not be changed.');
+        return false;
+      }
+      return true;
+    });
+  }
+
+  win = openEditWindow(ctx, { id: 'bag-edit', title: 'Edit the Bag', content: root, onSave: save });
+  win.el.classList.add('bt-win');
+  win.el.querySelector('.ew-foot')?.prepend(status);
+  update();
+  return { ...win, text: () => editor.box.value, set };
+}

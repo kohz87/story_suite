@@ -1,7 +1,7 @@
 // Builds the renderer for every built tab (Bag, You, Here, Activity, World, Journal) from a view-model and a shared context.
 import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTable } from '../tabs/bag/bag-table.js';
-import { openTableEdit } from '../tabs/bag/be-table-window.js';
+import { openBagText } from '../tabs/bag/bag-text-window.js';
 import { openItemWindow } from '../tabs/bag/item-window.js';
 import { youTab } from '../tabs/you/you-tab.js';
 import { openEditWindow } from '../tabs/you/edit-window.js';
@@ -64,8 +64,8 @@ export function createTabViews(ctx) {
         onEdit: stack => items[stack] && openItemWindow(sheetCtx, items[stack]),
         onDrop: async stack => { await port.command('inventory.drop', { stack }); own.close(); },
         onTakeBack: (person, name) => port.command('inventory.takeBack', { person, name }),
-        // (the Bag's overall Edit: a free-form table of every item, saved as one `inventory.bagEdit`)
-        onBagEdit: vm.edit ? () => openTableEdit(vm.edit, { doc, host: ctx.sheetHost ?? null, onSave: async payload => {
+        // (the Bag's overall Edit: the whole Bag as Inventory Block text in a floating window, saved as one `inventory.bagEdit`)
+        onBagEdit: vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: async payload => {
           const answer = await port.command('inventory.bagEdit', payload);
           if (answer?.ok === false) return answer;
           ctx.refresh?.();
