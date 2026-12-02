@@ -15,7 +15,8 @@ test('success: the module gets the text; the call carries prompt, system, maxTok
     const headBefore = structuredClone(host.head());
     const result = await host.sdk.callModel({ feature: 'planner.arc', profile: 'Cheap', system: 'You plan arcs.', prompt: 'Plan one.', maxTokens: 500 });
     assert.deepEqual(result, { ok: true, text: 'Arc: the flooded vault', error: null });
-    assert.deepEqual(model.calls, [{ prompt: 'Plan one.', maxTokens: 500, profile: 'Cheap', system: 'You plan arcs.' }]);
+    // (a call never goes out with fewer than MODEL_CALL_TOKENS_FLOOR: a thinking model needs the room)
+    assert.deepEqual(model.calls, [{ prompt: 'Plan one.', maxTokens: 2048, profile: 'Cheap', system: 'You plan arcs.' }]);
     assert.deepEqual(host.ctx.chat, chatBefore, 'nothing posted to the chat');
     assert.deepEqual(host.head(), headBefore, 'nothing stored in the story');
     // 'chat', empty or left out: the chat's connection (''); maxTokens defaults and is kept in bounds.
@@ -23,7 +24,7 @@ test('success: the module gets the text; the call carries prompt, system, maxTok
     await host.sdk.callModel({ feature: 'planner.arc', profile: 'chat', prompt: 'x' });
     await host.sdk.callModel({ feature: 'planner.arc', profile: '  CHAT ', prompt: 'x', maxTokens: 1e9 });
     await host.sdk.callModel({ feature: 'planner.arc', prompt: 'x', maxTokens: -3 });
-    assert.deepEqual(model.calls.slice(1).map(call => [call.profile, call.maxTokens]), [['', 300], ['', 8000], ['', 300]]);
+    assert.deepEqual(model.calls.slice(1).map(call => [call.profile, call.maxTokens]), [['', 2048], ['', 8000], ['', 2048]]);
     host.close();
 });
 

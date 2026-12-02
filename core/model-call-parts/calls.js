@@ -1,7 +1,7 @@
 // The rules around a model call: one in flight per module, a time limit, the feature switch and the queue.
 
 import { answerText } from '../../modules/assist/st-adapter.js';
-import { MODEL_CALL_TIMEOUT_MS, MODEL_CALL_TIMEOUT_MIN, MODEL_CALL_TIMEOUT_MAX, MODEL_CALL_TOKENS } from './limits.js';
+import { MODEL_CALL_TIMEOUT_MS, MODEL_CALL_TIMEOUT_MIN, MODEL_CALL_TIMEOUT_MAX, MODEL_CALL_TOKENS, MODEL_CALL_TOKENS_FLOOR } from './limits.js';
 import { MODEL_CALL_TOKENS_MAX } from './shared-consts.js';
 import { MODEL_CALL_ERRORS, MODEL_CALL_TEXT } from './messages.js';
 import { CallError, safeReason } from './errors.js';
@@ -64,7 +64,7 @@ export function createModelCalls({ call = stModelCall, featureOn = () => true, f
         if (inFlight.has(owner)) return done(fail(MODEL_CALL_ERRORS.BUSY, fill(MODEL_CALL_TEXT.busy, { module: owner || 'This module' })));
 
         const limit = intIn(req.timeoutMs, MODEL_CALL_TIMEOUT_MIN, MODEL_CALL_TIMEOUT_MAX, defaultTimeout);
-        const maxTokens = intIn(req.maxTokens, 1, MODEL_CALL_TOKENS_MAX, MODEL_CALL_TOKENS);
+        const maxTokens = Math.max(MODEL_CALL_TOKENS_FLOOR, intIn(req.maxTokens, 1, MODEL_CALL_TOKENS_MAX, MODEL_CALL_TOKENS));
         const inner = new AbortController();
         inFlight.add(owner);
         let handle = null;
