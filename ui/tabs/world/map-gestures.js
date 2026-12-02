@@ -1,4 +1,4 @@
-// Attaches the map's gestures to its box: wheel and trackpad zoom about the pointer, a two-finger pinch, drag to pan (a finger only when zoomed in), and double click or double tap to zoom in one step.
+// Attaches the map's gestures to its box: wheel and trackpad zoom about the pointer, a two-finger pinch, drag to pan (a finger only when zoomed in), and a two-finger touch never scrolls the page, and double click or double tap to zoom in one step.
 import { clampPan, dragView, isZoomed } from './map-pan.js';
 import { wheelFactor, zoomView } from './map-zoom.js';
 import { pinchReading, pinchView } from './map-pinch.js';
@@ -47,11 +47,13 @@ export function attachMapGestures(box, api) {
   let lastType = null;          // the pointer type of the last release (a touch double tap also comes as dblclick on some browsers)
   box.addEventListener('pointerdown', e => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
+    if (pointers.size >= 2) {
       drag = null;
-      pinch = { vb: api.view(), ...pinchReading(a, b, rect()) };
-      for (const id of pointers.keys()) box.setPointerCapture?.(id);   // both fingers end on the box, so a redraw cannot orphan one
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = { vb: api.view(), ...pinchReading(a, b, rect()) };
+      }
+      for (const id of pointers.keys()) box.setPointerCapture?.(id);   // every finger ends on the box, so a redraw cannot orphan one
       return;
     }
     if (pointers.size !== 1 || e.target?.closest?.(NO_GESTURE)) { drag = null; return; }
@@ -103,6 +105,9 @@ export function attachMapGestures(box, api) {
   box.addEventListener('pointerup', release);
   box.addEventListener('pointercancel', release);
   box.addEventListener('lostpointercapture', e => { if (pointers.has(e.pointerId)) release(e); });   // a finger lost off the box must not stay as a ghost
+  const twoTouches = e => { if ((e.touches?.length ?? 0) >= 2) e.preventDefault(); };   // the browser must not turn a two-finger pinch into a page scroll
+  box.addEventListener('touchstart', twoTouches, { passive: false });
+  box.addEventListener('touchmove', twoTouches, { passive: false });
   box.addEventListener('dblclick', e => {
     if (e.target?.closest?.(NO_GESTURE) || lastType === 'touch') return;
     const { fx, fy } = anchorOf(e);
