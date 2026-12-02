@@ -235,7 +235,7 @@ export function mountSuite(options = {}) {
       redraw.setVisibleTab(tabHost.current());
       redraw.reveal();
       redraw.flush();
-      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); } else if (tab) gameHost.close();
+      if (wantGame) { views.closePage?.(); if (!gameHost.isOpen()) backToChat = !wasOpen; openGame(page); } else if (tab) { backToChat = false; gameHost.close(); }
       return opened;
     },
     close: () => view.close(),

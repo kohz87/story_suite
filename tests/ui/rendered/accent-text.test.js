@@ -100,7 +100,6 @@ for (const [name, theme, vars] of CASES) {
         found.push(...await page.evaluate(scan));
         await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
         await page.waitForSelector('#hx-frame .gframe .setup-body');
-        if (width < 600) await page.click('#hx-frame .ghome-row[data-page="settings"]');
         await page.click('#hx-frame [data-category="look"] >> visible=true');
         await page.waitForSelector('#hx-frame .gframe .sseg2 [aria-pressed="true"]');
         const look = await page.evaluate(scan);
