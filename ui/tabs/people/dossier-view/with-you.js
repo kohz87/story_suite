@@ -3,6 +3,7 @@
 import { h } from '../../../kit/dom.js';
 import { FEELING_KEYS } from '../../../kit/ring.js';
 import { sectionHead } from './blocks.js';
+import { formattedText } from './text-nodes.js';
 
 const cap = text => (text ? text[0].toUpperCase() + text.slice(1) : '');
 const signed = n => (n > 0 ? `+${n}` : String(n));
@@ -42,7 +43,7 @@ function betweenBox(d) {
   const words = [d.toward ? sentence(d.toward) : null, last ? `Last: ${sentence(last.why)}` : null].filter(Boolean).join(' ');
   const pill = stagePill(d.stage);
   if (!words && !pill) return null;
-  return h('div', { class: 'db1 dbtw' }, h('div', { class: 'bl' }, 'Between you'), h('p', null, words || null, words && pill ? ' ' : null, pill));
+  return h('div', { class: 'db1 dbtw' }, h('div', { class: 'bl' }, 'Between you'), h('div', { class: 'dbtwt' }, words ? formattedText(words) : null, pill ? h('p', null, pill) : null));
 }
 
 /**

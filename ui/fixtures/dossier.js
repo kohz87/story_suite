@@ -92,7 +92,7 @@ const temiwa = base('temiwa', {
     speech: 'Quiet and precise; quotes the Ledger when nervous. Her voice drops almost to a whisper at the bedside and sharpens to a clerk’s flat clarity when she argues over coin; she never swears, and says "truly" when she means to be believed.',
     background: 'Raised in the Bluewatch orphanage with Torka; trained at the inland temple and came back after a quarrel she will not name. The orphanage matron taught her letters and the Ledger by candle; at the inland temple she learned healing from an adept who valued silence above skill, and she came home thinner, quieter and twice as stubborn.',
     goal: 'To pay off the chapel’s debt to the Harbour Master.',
-    habits: ['Touches the gold thread on her veil when she lies', 'Folds her hands before answering', 'Checks the door when she enters a room'],
+    habits: ['Touches the gold thread on her veil when she lies', 'Folds her hands before answering', 'Loyalty: high - you are her adventurer', 'Disposition: guarded but warm; checks the door when she enters a room'],
   },
 });
 
