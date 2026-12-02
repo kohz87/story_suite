@@ -62,7 +62,7 @@ test('the same seed lands the same catch, whatever the reel seed', async () => {
 });
 
 test('a hooked reel grants the fish through inventory.grant with the SPEC payload and narrates it', async () => {
-    const fake = setup({ extraQueries: { 'party.pc': () => ({ id: 'ac_aaaaaaaa', name: 'Astra' }) } });
+    const fake = setup({ extraQueries: { 'persona.name': () => 'Astra' } });
     const { cast, reel } = await castAndReel(fake);
     const session = fishing(fake).sessions[cast.receipt.data.session];
     const fish = session.catch;

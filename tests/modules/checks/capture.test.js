@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyCheck, kind } from '../../../modules/checks/capture.js';
-import { CHECK_GRAMMAR } from '../../../modules/checks/prompt-text.js';
+import { CHECKS_PROMPT_BLOCKS } from '../../../modules/checks/prompt-blocks.js';
 import { initialChecks } from '../../../modules/checks/state.js';
 import { EVIDENCE } from './helpers.js';
 
@@ -48,7 +48,7 @@ test('the vs name becomes the target person, and an unknown one is refused', () 
 });
 
 test('the kind is always taught: its grammar is the fixed line, whatever the chat has on', () => {
-    assert.equal(kind.grammar, CHECK_GRAMMAR);
+    assert.equal(kind.grammar(), CHECKS_PROMPT_BLOCKS.find(block => block.id === 'checks.line.check').text);
     assert.deepEqual(kind.heads, ['? check']);
     assert.equal(typeof kind.apply, 'function');
 });

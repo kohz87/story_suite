@@ -1,19 +1,21 @@
-# REPORT-FIX (lane B, round 1)
+# REPORT-FIX (V1, round 3: after H1)
+Merged origin/next (H1: Settings, Diagnostics and Packs are pages inside the one game screen). Dropped this lane's overlay framing: `ui/settings/overlay.js`, `game-frame.js` and `overlay.test.js` are deleted upstream and stay deleted; `mount.js`, `setup-pages.test.js` and `game-screen.css` take upstream, then the surviving mock-match fixes were re-applied to `.gframe`. Light-panel findings skipped (always dark). Regenerated the codemap; the lane's ui-mock scripts and tests keep their jobs.json entries.
 
-## B-1 findings
-1. **Description word sets condition on take-back (major): fixed.** `keepsakeCond` now reads only the LAST comma part, and only when it is just `worn`, `torn` or `broken` (what `keepsakeOf` appends), so "a worn leather satchel" says nothing. New `keepsake-prose.js` (`keepsakeProse`) strips the appended rarity and condition parts before a take-back makes a new def's `desc`. Tests: `bag-keepsake-middle.test.js` (Satchel, Sea chart), `try-keepsake.test.js`.
-2. **`tryGear` ignores carried tools for the reader (minor): not changed, documented choice.** The reader side is "worn gear only", as the slot rules treat gear as worn. Lane C should know a carried Lockpicks is not read; a companion's keepsakes are read all.
-3. **B2 item 3 only partly done (minor): left for the lead.** Per the review this is a coordination finding: the member-owner paths in `modules/inventory` (`receiverArg`, Wear on…, Carry as bag…, bound gear, stow/restore/release, member pickers, `helpers/hand-over.js`) must go into R1's brief or a follow-up job. Not touched here.
-4. **18 failing tests under `modules/rpg` / `examples/text-rpg` (minor, process): left for the lead.** Consolidate B with or after R1, which deletes those folders.
-5. **Carry limit setting only on the RPG page (minor, cross-lane): left for the lead.** The row needs a place in the Settings categories (U3) and the CHANGELOG line should then name it.
-6. **`gear_on` golden scenario identical to `lean_rpg_on` (minor): fixed.** The scenario and its golden entry are removed (`static-prompt.test.js`, `static-prompt.golden.json`; only that key was deleted, nothing else regenerated). The golden still must be regenerated after merging next.
+## V1-check
+1. `.sov{inset:0}` broke settings-window-cover: moot. The inset change is gone with the overlay; that test no longer exists upstream.
+2. Phone Back/Escape from the Settings list opens a second home (incl. 601-719px): moot, the overlay and its `open('list')` are removed by H1.
+3. Choice and pill sizing never took effect: fixed. `.sel2` has `min-width:0`, `.multi input` (both rules) is `width:auto;field-sizing:content` (`game-screen.css`).
+4. Header/left column differ between Settings and game screen: moot, same frame now.
+5. Phone number tap area too small: fixed, `min-width:44px` under `pointer:coarse` for number inputs.
+6. World empty state: fixed in CSS. The empty map has `min-height:106px` so the zoom buttons are not cut; `.world-boxes` is hidden when nothing is in its columns (`world-view.css`). Not seen on screen (no replica run this round).
 
-## B-2 findings
-1. **Whole keepsake list written, so a middle delete loses a later take-back (major, Replay == live): fixed with a small core rule.** New `ctx.whileListed(domain, path, item)`: the block's condition is `{ path, has: item }` (the list holds that item), and its write of the list carries `drop: item`; on replay the list is written as it is then, less that item (`remove` when it empties), not as the stored whole list. Files: `core/commands/ctx.js`, `transact.js`, `core/ops/conditions.js`, `core/ops/rebase.js`; `takeBack` uses it instead of `whileSame` on the whole list; documented in `docs/v2/SPEC.md`. Tests: `bag-keepsake-middle.test.js` probes A (a later gift deleted) and C (an earlier gift deleted); both fail with the old guard. The give is an append (`add …/-`), unchanged.
-2. **`tryGear` picks the wrong piece with lane C's words (major): fixed in the inventory.** `tryWordsOf` drops function words ("the", "of", "out", "it" …), and a small skill table adds the things a skill is done with (Archery → bow, longbow, crossbow …). Whole-word matching is kept (no word-ending match, so "Rainbow" is not a bow). Tests in `try-gear.test.js` (the review's three probes). Lane C should pass `[skill name, tried text]` as it does; extend `SKILL_THINGS` in `modules/inventory/try-gear.js` for more skills.
-3. **A condition word in the description (major): fixed with B-1 finding 1** (also covers `tryGear` and `armour` on companion keepsakes: "mends the broken string", "never broken in battle" are now Good; test in `try-keepsake.test.js`).
-4. **`gear_on` golden: fixed** (as B-1 finding 6).
-5–7 (for the lead): same as B-1 findings 3, 4 and 5; not touched.
+## Earlier review items still live, re-applied after the merge
+- Plain numbers and choices (box on hover/focus), "General" box hidden when empty and Explain off, Prompts page one box per row, `--pb-box` from `--gs-box` (already merged cleanly), reply-card text-shadow reset (`reply-card.css`; `shell.css` has its own).
+- Live-folder guard, focus-back test notes: the guard stays (ui-mock tests pass); the focus code lived in the deleted overlay.
+
+## Not done
+- V1-1 #3 (seeded chat too thin) is the lead's: the seed lives in scratch.
+- No replica screenshots this round.
 
 ## Run
-`npm run check`; touched files: tests/modules/inventory (all), tests/core/replay-conditions, tests/core/commands-ctx, tests/suite/static-prompt. Codemap regenerated; jobs.json has sentences for the two new files.
+282 tests pass, 0 fail (tests/scripts/ui-mock-*, rendered/setup-pages, focus-back, ui/settings, ui/css, ui/tabs/world). `npm run check` ok, `git diff --check` clean.

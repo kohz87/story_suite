@@ -66,7 +66,7 @@ or its own `carry`, times its count) while it travels with the party. The load i
 worn or held alike. A companion's things and a pack's or bag's `carry` add nothing.
 
 A mount travels with the party when its `where` is empty, names the party's place, says it is ridden, led or pulled, or names the reader's character or a
-current party member by full name or first name (`carry-parts/party-names.js`: `party.actors` or the `party` domain, and the persona). A bare list of names
+current party member by full name or first name (`carry-parts/party-names.js`: `people.travelling` and the persona). A bare list of names
 ("Rav, Torka, Vessa") also gives the row's riders (`ridersOf`). **Re-reads (rule mark `mountRiders`):** a `+ item` or `~ item … qty` line of a reply without
 the mark is judged without the names (`items.carry { riders: false }`). A story line's names are those held in the chat's state, never the live persona name
 (`items.carry { stored: true }`). A `+ mount` line of a reply without the mark keeps the old cap of six rows. The row's own `carry` (1–1000, empty clears it)
@@ -87,7 +87,7 @@ weight and soak; `gone` the name of an owner who left, so the Bag offers Take ba
 
 ## Signature gear
 
-Today the built-in join below gives the pack equipment a person's **keepsakes** name (`packs/cast-gear.js` keepsakeGearOf). A world cast entry's `gear` list is read by the Text RPG alone, on a companion's first join; its pieces are not bound (examples/text-rpg/README.md, "Signature gear").
+Today the built-in join below gives the pack equipment a person's **keepsakes** name (`packs/cast-gear.js` keepsakeGearOf).
 
 A pack's cast entry may list `gear` (PACKS.md "The cast"): up to 6 of the pack's equipment items, one to a slot (two accessories at most),
 checked when the pack is read.
@@ -96,29 +96,23 @@ checked when the pack is read.
   cast entry), each item is added to the inventory owned by them (the party's actor of that name; a party module must list one) and put on in its slot through `item.equip`, condition Good, as part of the join's own receipt: the summary ends
   "Gear: Cane Sword, Oak Buckler." and `data.gear` lists them. A swipe or a delete of the reply takes the join and the
   gear away together (so does a Re-read when the reply's text no longer has the `+ party` line; an Ask card's Add to party is your own
-  click and a Re-read keeps it); a rebuild gives the same. With the RPG on, their Character block is their actor (see "The roster (2.18.1)"). With no actor of their own (the RPG is off, or a roster of another make does not list them) **nothing is given**: the shared bag's worn gear counts for the reader's own Character, so the joiner's pieces would become the reader's. The join stands, one Problems line says "Harrak's gear stays with Harrak (no party roster)", and the narrator's `Gear:` line still describes them. Otherwise a slot already taken stays as it is and the piece is carried (a Problems line says so).
+  click and a Re-read keeps it); a rebuild gives the same. Their actor comes from a party roster (see "The roster (2.18.1)"). With no actor of their own (the built-in RPG that answered the roster is gone, so this holds unless a module answers it) **nothing is given**: the shared bag's worn gear counts for the reader's own Character, so the joiner's pieces would become the reader's. The join stands, one Problems line says "Harrak's gear stays with Harrak (no party roster)", and the narrator's `Gear:` line still describes them. Otherwise a slot already taken stays as it is and the piece is carried (a Problems line says so).
   Everything that could be refused is checked first, never tried: a piece is looked up and granted by its definition ID (a story item of the same name, or
   two of that name, cannot get in the way), so a join never fails for its gear.
 * **Bound.** The granted stacks carry `bound: <actor id>` (`inventory.grant { bound: true }`): they stay with that member. The rows of `inventory.items` and `gear.view` (rows and slots) carry `bound: { who: "Mara" }` for the screens' chip. No path moves or unequips one: `item.equip` to another owner or slot, `inventory.equip` into another slot or over it, `inventory.unequip`, `transfer`, `drop`, `consume`, `edit` (the Edit form's commands), `split`, `merge`, and the narrator's `- item` and `~ item … | qty:` are refused with "Bound to Mara: Cane Sword stays with them." (the story's line goes to the Problems list). Wear and repair go on (`gear.wear`, `inventory.wear/repair`, `~ item … | wear:` and `repair:`). Bound stacks never join another stack.
 * **Leaving.** `- party` sets their bound pieces aside (`inventory.stow`: the inventory's `kept[<actor>]`) in the same receipt: they leave the party's inventory, the summary adds "Their bound gear leaves with them: ...", and `data.gear.away` lists them.
 * **Coming back.** `+ party` brings them back once (`inventory.restore`, then the grant for any piece they do not own): bound again, in the condition they left in (the wear is kept), worn in the slot they had when it is free (else carried). Nothing is duplicated; a piece they own unbound is not given again.
-* **The narrator's cast entry (format 3; removed in pack format 4).** Pack format 4 has no cast gear (X1 removed `packs.castGear`; a format 4 cast member's keepsakes become gear at the join, RPG.md "The pull"), so the cast entry has no `Gear:` line. Before it, while the person was not in the party the query `packs.castGear { name }` answered
+* **The narrator's cast entry (format 3; removed in pack format 4).** Pack format 4 has no cast gear (X1 removed `packs.castGear`; a format 4 cast member's keepsakes become gear at the join), so the cast entry has no `Gear:` line. Before it, while the person was not in the party the query `packs.castGear { name }` answered
   `{ name, line: "Gear: Cane Sword, Oak Buckler", items }`; the cast entry that names the person (NPC State Delta's) added `line` as one
   short line in its static part. It answered null once they are in the party, with no gear, so the prompt
   is byte-identical then.
 
 ## The roster (2.18.1)
 
-Members of the party own and wear their own gear, so something has to say who the members are. The RPG answers two queries from its Character blocks
-(`src/v2/lean-rpg/roster.js`), only while the RPG is on:
+Companions who travel with the reader can carry a bag, so something has to say who they are: NPC State answers `people.travelling` (`[{ id, name, aliases, present }]`, ids `npc_…`), and the Bag asks it and copes with no answer. The reader's own character is the party's bag (owner `party`, named by the persona). The old `party.actors` and `party.pc` queries are gone.
 
-* `party.actors` → `[{ id, name, pc? }]`: one actor per Character block that is in the party (a companion who left is not on it), in block order; `pc: true` on the
-  reader's own. (`party.levels` → `[{ id, name, level, left }]` lists the same ids with the sheet level and the members who left; MODULES.md §E; `null` with the RPG off, `[]` when there is no Character: a consumer treats `null` as "no answer".)
-* `party.pc` → `{ id }`: the reader's own Character: the one named like the persona (the same name, or a first name that means only them), or the only Character; with several and
-  none named so, null (nothing guesses who the reader is; the rolls fall back to the first block themselves, and the screens call the bag by the persona's name). Only the id: the
-  header keeps the persona's name.
 
-**The id is the block's, never the name's.** It is `ac_` and 8 base-36 characters worked out from the Character block's module id (`actorIdOf`, e.g. `pack.chat/mara`),
+**The id is the block's, never the name's.** It is `ac_` and 8 base-36 characters worked out from the member's data-module block id (`actorIdOf`, e.g. `pack.chat/mara`),
 so a rename, a rebuild, a reload, a swipe or a Re-read give the same one. A pack's cast member that joins is a block like any other: `+ party Mara` makes `pack.chat/mara`,
 and its actor is the owner of their signature gear, found by that id (`gearOwnerOf`, data-modules/part.js), on join, on leave (`inventory.stow`) and on return.
 
@@ -126,12 +120,7 @@ and its actor is the owner of their signature gear, found by that id (`gearOwner
 `inventory.release` takes their pieces off, moves them to the party bag, clears their bound mark, and gives what was set aside for them (`kept`) to the bag the same way
 (plain items, condition kept; nothing runs when they held nothing).
 
-**An older roster wins.** Both queries are registered as *fallbacks* (registry.js: `fallback: true` on the function): they take no ownership of the name, so a module that
-answers `party.actors` itself (an old RPG Battle chat) is the one asked, whichever registered first; the RPG's own answers only when that module is held back, its feature is off,
-or it answers null or an empty list. For such a module the join finds the actor
-by the block's id when it lists one, else by the member's name (as 2.18.0 did).
-
-**Existing chats.** Nothing is moved: stacks owned by `party` stay the party bag, which is the reader's own Character's (`party.pc`, shown as "the main character first" in Equipped
+**Existing chats.** Nothing is moved: stacks owned by `party` stay the party bag, which is the reader's own ( shown as "the main character first" in Equipped
 by). A member's gear becomes theirs only when it is equipped to them from Edit (`item.equip` with `transfer: true`) or granted on join. A chat made by 2.18.0 replays byte for byte
 (the stored receipts are applied, not rerun; a join that gave nothing, "no party roster", stays as it was); the first new action runs on the new rules.
 
@@ -180,8 +169,7 @@ piece the reader added shows the same fields.
 
 Everything is derived from the inventory slice and its condition events; a swipe, a delete, a Re-read, a rebuild and a reload give the same answers.
 
-## In the rolls (the built-in RPG)
+## Legendary
 
-The built-in RPG's fights add a worn piece's soak and wear it (`board/v1-kind.js`, `gear.wear { recorded: true }`, accepted only from the RPG's own call or a
-module standing in for it). Legendary is a lasting flag: once a quest is completed or a fight against a group at least 10 levels above the party is won,
+Legendary is a lasting flag: once a quest is completed (or an old chat's fight record carries a legend mark: the fight board that wrote them is gone),
 legendary item lines stand (`inventory.legendEarned`, derived from the chat's record; `story.legendaryEarned` is asked first).

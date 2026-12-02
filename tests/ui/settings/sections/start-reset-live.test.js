@@ -5,21 +5,21 @@ import { mountSettings } from './mount.js';
 import { buildSettings } from '../../../../ui/fixtures/settings.js';
 
 test('Reset to Standard: the open page shows the reset switches and count without reopening', () => {
-  const fresh = buildSettings({ rpg: true }).modules;   // what the host holds after the reset: RPG on, preset Standard
+  const fresh = buildSettings().modules;   // what the host holds after the reset: extras on, preset Standard
   fresh.preset = 'standard';
-  const { page } = mountSettings({ modules: buildSettings({ rpg: false }).modules }, { onAction: () => ({ ok: true }), onView: name => (name === 'settings' ? { modules: fresh } : null) });
+  const { page } = mountSettings({ modules: buildSettings({ off: 'extras' }).modules }, { onAction: () => ({ ok: true }), onView: name => (name === 'settings' ? { modules: fresh } : null) });
   const el = page('start');
-  assert.equal(el.querySelector('.mod[data-mod="rpg"]').className, 'mod off');
+  assert.equal(el.querySelector('.mod[data-mod="extras"]').className, 'mod off');
   el.querySelectorAll('.btn2').find(b => b.textContent === 'Reset to Standard').click();
   const after = page('start');
-  assert.equal(after.querySelector('.mod[data-mod="rpg"]').className, 'mod');
-  assert.match(after.querySelector('.mod[data-mod="rpg"] .mc').textContent, /^2 of 2 on/);
+  assert.equal(after.querySelector('.mod[data-mod="extras"]').className, 'mod');
+  assert.match(after.querySelector('.mod[data-mod="extras"] .mc').textContent, /^\d+ of \d+ on/);
 });
 
 test('a host that answers late (a promise) still redraws when the answer lands', async () => {
-  const fresh = buildSettings({ rpg: true }).modules;
-  const { page, ov } = mountSettings({ modules: buildSettings({ rpg: false }).modules }, { onAction: () => Promise.resolve({ ok: true }), onView: () => ({ modules: fresh }) });
+  const fresh = buildSettings().modules;
+  const { page, ov } = mountSettings({ modules: buildSettings({ off: 'extras' }).modules }, { onAction: () => Promise.resolve({ ok: true }), onView: () => ({ modules: fresh }) });
   page('start').querySelectorAll('.btn2').find(b => b.textContent === 'Reset to Standard').click();
   await new Promise(r => setTimeout(r, 0));
-  assert.equal(ov.el.querySelector('.spage .mod[data-mod="rpg"]').className, 'mod');
+  assert.equal(ov.el.querySelector('.spage .mod[data-mod="extras"]').className, 'mod');
 });

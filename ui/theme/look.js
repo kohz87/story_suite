@@ -67,16 +67,18 @@ const rgbaMix = ([from, to], f) => {
 };
 
 /**
- * The look's theme: `{ tokens, scheme, zoom }`. Light or dark follows SillyTavern's theme (`readVar(name)` reads its CSS variables) either way.
+ * The look's theme: `{ tokens, scheme, zoom }`. Light or dark follows SillyTavern's theme (`readVar(name)` reads its CSS variables) either way, unless the caller forces `{ scheme }` (the suite does: always dark).
  * Glass: the Glass dark or light tokens, the strength moving the panels' and the scrims' alpha (50% is the mock's, under 50% one point per point,
  * 90% is .98 for a panel and .8 for a scrim), the chips' and rows' tint and the blurs (30% is .6 of the mock's, 90% is 1.8). Every glass surface in ui/css draws with these tokens.
  * `look.panelBg` is Settings › Look › Panel background (true is On; anything else is Off, the device default): Off, above 50% the cards are also lifted (LIFT).
  * Follow SillyTavern: its own colours and blur (follow-st.js); the strength does not apply. The Font sets `--su-font` under both.
  */
-export function lookTheme(look, readVar = () => '') {
+export function lookTheme(look, readVar = () => '', { scheme: forced = null } = {}) {
   const read = name => String(readVar(name) ?? '').trim();
-  const scheme = decideScheme({ body: read('--SmartThemeBodyColor'), tint: read('--SmartThemeBlurTintColor') });
-  const tokens = look.panel === 'sillytavern' ? { ...followSt(read) } : { ...(scheme === 'light' ? GLASS_LIGHT : GLASS_DARK) };
+  const seen = decideScheme({ body: read('--SmartThemeBodyColor'), tint: read('--SmartThemeBlurTintColor') });
+  const scheme = forced ?? seen;
+  // (a forced scheme that SillyTavern's theme does not have keeps the Glass tokens: Follow SillyTavern's own colours would be the other scheme's)
+  const tokens = look.panel === 'sillytavern' && scheme === seen ? { ...followSt(read) } : { ...(scheme === 'light' ? GLASS_LIGHT : GLASS_DARK) };
   if (look.panel === 'glass' && look.strength !== STRENGTH.base) {
     const lift = look.panelBg === true ? 0 : liftAt(look.strength), up = LIFT[scheme];
     for (const [name, [rgb, base]] of Object.entries(PANELS[scheme])) tokens[name] = rgba([up.panels[name] && lift ? rgbMix(rgb, up.panels[name], lift) : rgb, base], look.strength, 0.98);

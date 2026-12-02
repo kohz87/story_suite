@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
-import { fakeFightRunner } from './helpers/fake-fight-runner.js';
 import { registerIsolated } from '../../../../core/boot/register-isolated.js';
 import { storyDirectorModule } from '../../../../modules/director/module.js';
 import { startDirector } from '../../../../modules/director/module/start.js';
@@ -12,7 +11,7 @@ import { personaName } from '../../../../modules/time/tracker/initiative.js';
 const runtimeOf = host => ({ sdk: host.sdk, turn: host.turn, registry: host.registry });
 
 test('the module registers once, and its chat state is set up', async () => {
-    const host = await createHost({ modules: [fakeFightRunner()] });
+    const host = await createHost({ modules: [] });
     assert.equal(await registerIsolated(runtimeOf(host), storyDirectorModule), true);
     assert.ok(host.sdk.modules().some(entry => entry.id === 'story-director'));
     assert.ok(host.head().domains.director, 'a module enabled mid-chat gets its initial slice');
@@ -22,7 +21,7 @@ test('the module registers once, and its chat state is set up', async () => {
 });
 
 test('the module registers its Quiet scene toggle on the host header slot', async () => {
-    const host = await createHost({ modules: [fakeFightRunner()] });
+    const host = await createHost({ modules: [] });
     await registerIsolated(runtimeOf(host), storyDirectorModule);
     assert.deepEqual(host.registry.headerControls().map(control => [control.key, control.label, control.query, control.command]), [['story-director/quiet', 'Quiet scene', 'pulse.quiet', 'director.pulse.quiet']]);
     assert.deepEqual(host.sdk.query('pulse.quiet', {}), { on: false });
@@ -44,7 +43,7 @@ test('the register hook gives the time tracker the persona and subscribes to the
 
 test('the module carries a register hook the host runs after the registry holds it', async () => {
     assert.equal(typeof storyDirectorModule.register, 'function');
-    const host = await createHost({ modules: [fakeFightRunner()] });
+    const host = await createHost({ modules: [] });
     const seen = [];
     const spy = { ...storyDirectorModule, register: sdk => { seen.push(host.registry.lifecycle('story-director')?.status ?? 'missing'); return startDirector(sdk); } };
     const log = console.info;

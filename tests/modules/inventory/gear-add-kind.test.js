@@ -10,8 +10,7 @@ import { pack } from '../../packs/helpers/fixtures.js';
 const available = await hostAvailable();
 const skip = available.ok ? false : available.reason;
 const reply = (...lines) => `The tide turns.\n<Changes>\n${lines.join('\n')}\n</Changes>`;
-const ACTORS = { id: 'zz-party', version: '0.0.0', queries: { 'party.actors': () => [{ id: 'ac_astra001', name: 'Astra', pc: true }], 'party.pc': () => ({ id: 'ac_astra001' }) } };
-const READER = 'ac_astra001';
+const READER = 'party';
 
 async function world(t, { packs = false } = {}) {
     t.mock.method(console, 'warn', () => {});
@@ -22,7 +21,7 @@ async function world(t, { packs = false } = {}) {
         assert.equal(built.ok, true, JSON.stringify(built.errors));
         settings.packs = [{ id: built.pack.id, version: built.pack.version, enabled: true, kind: raw.kind, source: 'file', origin: 'test', pack: raw }]; settings.selected = { [raw.kind]: raw.id };
     }
-    const host = await createHost({ modules: [ACTORS], settings });
+    const host = await createHost({ settings });
     t.after(() => host.close());
     return host;
 }
@@ -99,7 +98,7 @@ async function agrees(host, label) {
     const live = stable(host.head().domains.inventory);
     host.store.rebuild();
     assert.equal(stable(host.head().domains.inventory), live, `${label}: a rebuild gives the live state`);
-    const loaded = await createHost({ modules: [ACTORS], settings: { features: { 'story-block.rpg': true } },
+    const loaded = await createHost({ settings: { features: { 'story-block.rpg': true } },
         st: { chat: structuredClone(host.ctx.chat), extensionSettings: structuredClone(host.ctx.extensionSettings) } });
     try { assert.equal(stable(loaded.head().domains.inventory), live, `${label}: a reload gives the live state`); } finally { loaded.close(); }
     assert.deepEqual(host.store.problems(), [], `${label}: no problems`);

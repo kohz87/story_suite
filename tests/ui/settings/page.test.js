@@ -13,12 +13,12 @@ const build = (log = []) => {
 };
 const nodes = (list) => list.filter(Boolean);
 
-test('What the suite tracks: scope switch, three presets, the five module cards and Reset', () => {
+test('What the suite tracks: scope switch, three presets, the four module cards and Reset', () => {
   const { pages, section } = build();
   const root = globalThis.document.createElement('div');
   for (const n of nodes(pages.page(section('start'), null))) root.appendChild(n);
   assert.equal(root.querySelectorAll('.pre').length, 3);
-  assert.equal(root.querySelectorAll('.mod').length, 5);
+  assert.equal(root.querySelectorAll('.mod').length, 4);
   assert.equal(root.querySelector('.pre[aria-pressed="true"] b').textContent, 'Everything');
   assert.ok(root.querySelectorAll('.btn2').some(b => b.textContent === 'Reset to Standard'));
 });
@@ -29,7 +29,7 @@ test('a module feature switch is reported with its path and shows Custom on the 
   const first = () => { const r = globalThis.document.createElement('div'); for (const n of nodes(pages.page(section('start'), null))) r.appendChild(n); return r; };
   first().querySelector('.msubs .sw').click();
   assert.equal(repaints(), 1);
-  assert.deepEqual(log[0].slice(0, 2), ['set', 'modules.chat.rpg.fightBoard']);
+  assert.deepEqual(log[0].slice(0, 2), ['set', 'modules.chat.people.stagesAndMilestones']);
   assert.ok(first().querySelector('.custom'));
 });
 

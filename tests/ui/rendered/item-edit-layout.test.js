@@ -53,8 +53,8 @@ for (const theme of ['dark', 'light']) {
       const errors = [];
       const page = await open(width, height, `${BASE(ctx.port)}?theme=${theme}&width=${width}&tab=bag`, errors);
       try {
-        await page.waitForSelector('#hx-frame .bag-tab .itm');
-        await page.evaluate(() => [...document.querySelectorAll('#hx-frame .itm')].find(i => i.textContent.includes('Spare dagger')).click());
+        await page.waitForSelector('#hx-frame .bag-table .bag-row');
+        await page.evaluate(() => [...document.querySelectorAll('#hx-frame .bag-row')].find(i => i.textContent.includes('Spare dagger')).querySelector('button').click());
         await page.waitForSelector('.bag-sheet .bhact .edit');
         const head = await page.evaluate(() => {
           const r = s => document.querySelector(s).getBoundingClientRect();
@@ -91,8 +91,8 @@ for (const theme of ['dark', 'light']) {
       if (ctx.skip) return t.skip(ctx.skip);
       const page = await open(width, height, `${BASE(ctx.port)}?theme=${theme}&variant=rpgOff&width=${width}&tab=bag`);
       try {
-        await page.waitForSelector('#hx-frame .bag-tab .itm');
-        await page.evaluate(() => document.querySelector('#hx-frame .itm').click());
+        await page.waitForSelector('#hx-frame .bag-table .bag-row');
+        await page.evaluate(() => document.querySelector('#hx-frame .bag-row button').click());
         await page.waitForSelector('.bag-sheet .bhact .edit');
         await page.click('.bhact .edit');
         await page.waitForSelector('.iedit');

@@ -5,10 +5,20 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Game screen: Settings now sits in the same frame as People, Calendar, Story and Pulse (they stay in the left column); numbers and choices read as plain text, and small text no longer glows on a light theme.
+- The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
+- Packs with old RPG rules still install: the rules are ignored with a note, and the Studio's Rules page no longer offers them.
+- The card's top-right button opens the game screen, and Settings, Diagnostics and Packs open inside it, not in a pop-up. The card, its tabs and the game screen are always dark and crisp, even on a light SillyTavern theme.
+- Wounds and strain now stay right when an earlier reply is deleted or swiped, and a Re-read keeps a check's skill bonus even if Skills was turned off. A companion's practice is taken back with its reply.
+- You tab: your condition, then every skill as a meter toward its next rank, one Edit for all, and New character. Bag is now a table: Item, Qty, Description, in folding Carried, Equipment and Left at boxes.
 - New Here, World and Journal tabs: who is here and their thoughts (tap a face on the reply card), a map with routes and nearby places, folding Quests, Leads, News and Done. Factions view removed.
 - NPC State: someone can now be travelling with you: the story brings them along or leaves them behind, or tick it in the dossier's Edit. In fights you choose for them; the rest play on Auto.
 - Settings › Tools › Prompts and card: read and change the narrator's wording, for all chats or one chat, and reset it. The NPC State, arc planner and Text RPG rules prompts are edited there now.
 - Prompts: the narrator's fixed instructions for the scene, items, Story Director, data modules and the Changes block are on the Prompts page; you can change the wording ones and read the line formats. Fixed While-away cues are not there.
+- Prompts: the checks, skills, items and money instructions, and NPC State's rules for writing people's changes, are on the Prompts page too; edit the wording, and the next reply uses it.
+- The built-in RPG and the Text RPG add-on are removed: no party tab, character sheets, levels or fight board. Checks and skills now come from the new Checks and Skills parts; the story goes on in plain text.
+- New Here, World and Journal tabs: who is here and their thoughts (tap a face on the reply card), a map with routes and nearby places, folding Quests, Leads, News and Done. Factions view removed.
+- NPC State: someone can now be travelling with you: the story brings them along or leaves them behind, or tick it in the dossier's Edit.
+- Settings › Tools › Prompts and card: read and change the narrator's wording, for all chats or one chat, and reset it. The NPC State and arc planner prompts are edited there now.
 - Prompts and card: add your own play card fields; the narrator is told what to keep up to date for each. Your field choices and their order are saved; the card does not follow them yet.
 - Replies: the newest reply ends with your status card (tap it for You, Bag, Here, World, Journal), then folding Rolls, Changes and What next; older replies keep Rolls and Changes.
 - A reply's Changes now shows the time that passed, quests and leads, and where you moved, and files each change under its own heading.

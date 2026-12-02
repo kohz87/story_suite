@@ -1,19 +1,4 @@
 # The core-module gate's allow-list (scripts/checks/core-module-refs.mjs): lines in the core's turn, prompt, sdk, registry, commands, interaction code
 # that still name an RPG or fight-board word. One entry per line: "<path> :: <the line's code, comment cut, trimmed>". The list may only shrink: a line that
 # is gone or reworded must leave it, and no entry may be added (CI compares it with the base's list).
-# Reasons for what is left (INTERACTION-PLAN I9):
-#   * the lazy RPG loader (rpgLib, the RPG's names) until the RPG is a plain module;
-#   * travellingKinds / START_KINDS / the board seed line (interaction/policy.js, start.js, dice.js): owner Q1 and the board-only chooser until I8 / C6;
-core/commands/guards.js :: .filter(def => typeof def?.hooks?.replayGuard === 'function' && def.hooks.replayGuard.hostOwned !== true && registry.held?.(def.id) !== true).map(def => `${def.id}@${def.version ?? ''}`).join(',')}${rpgLib() ? '' : ';rpg:missing'}${kindsMark()}`;
-core/commands/guards.js :: import { rpgLib } from '../../modules/rpg/rpg-lazy.js';
-core/interaction/dice.js :: const BOARD_KIND = 'story-block/fight';
-core/interaction/dice.js :: const text = kindId === BOARD_KIND ? `fight:${sid}:${tries}` : `interaction:${String(kindId ?? '')}:${sid}:${tries}`;
-core/interaction/policy.js :: const own = Object.freeze(['story-block/fight']);
-core/interaction/start.js :: export const START_KINDS = ['story-block/fight'];
-core/sdk/constants-parts/host-settings.js :: help: 'Shows a small note above the message box when a Send could not go yet (the story is still finishing, or a fight start is holding it), and sends your text once by itself when the story is free. It never changes what you typed.',
-core/turn/capture-each.js :: else if (base === null && lines.some(line => PRACTICE_LINE.test(line.raw ?? '')) && practiceFromRollsOnly(registry.featureOn?.(LEAN_RPG_FEATURE) === true, settings?.('story-block'))) {
-core/turn/capture-each.js :: import { LEAN_RPG_FEATURE, practiceFromRollsOnly } from '../../modules/rpg/names.js';
-core/turn/prompt-build.js :: const cue = fightCue(prior, { foesNow });
-core/turn/prompt-build.js :: const state = store.head(), lib = rpgLib(), foesNow = (lib?.rpgBlocks(state) ?? []).some(block => block.role === 'foes' && lib.foesOf(block).length > 0);
-core/turn/prompt-build.js :: import { fightCue } from '../../modules/rpg/board/fight-start.js';
-core/turn/prompt-build.js :: import { rpgLib } from '../../modules/rpg/rpg-lazy.js';
+# Nothing is left: the list is empty and stays empty.

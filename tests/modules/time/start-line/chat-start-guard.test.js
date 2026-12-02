@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { runChatStart } from '../../../../core/turn/chat-start.js';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { PROSE, date, greetingOf, pack, place, receipts, reply, say } from './start.helpers.js';
 
 const SEED = { type: 'director.seed', payload: { greeting: { year: 599, month: 10, day: 1, hour: 7, minute: 0 } } };
@@ -14,7 +13,7 @@ const PLACE = { type: 'scene.startPlace', payload: { name: 'Hulkrow', kind: 'tow
 
 // A host whose clock is unset and whose scene stands at the pack's start place, so only the guard can refuse either command.
 async function open(modules = []) {
-    const h = await createHost({ modules: [fakeFightRunner(), createModule(), ...modules] });
+    const h = await createHost({ modules: [createModule(), ...modules] });
     assert.equal((await h.packs.packs.install(pack({ date: null }), { origin: 'pack.json' })).ok, true);
     await h.st.loadChat([greetingOf(PROSE)]);
     return h;

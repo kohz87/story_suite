@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost, hostAvailable } from '../../../testkit/index.js';
-import { PRECHECK, ROLLED_LINE, SETTING, claimKey, createAssistPart, hashText, precheck } from '../../../modules/assist/index.js';
+import { PRECHECK, ROLLED_LINE, SETTING, claimKey, checkLine, createAssistPart, hashText, precheck } from '../../../modules/assist/index.js';
 import { fakeModel } from './helpers/fakes.js';
 
 const available = await hostAvailable();
@@ -27,7 +27,7 @@ function checksModule({ refuse = false, legacy = false } = {}) {
             apply(ctx, line) {
                 if (refuse) ctx.fail('REFUSED', 'There is no actor to make the check yet.');
                 const party = ctx.draft('party');
-                const dc = DC[line.labels.dc] ?? Number(line.labels.dc);
+                const dc = DC[line.labels.dc] ?? (Number(line.labels.dc) || 15);
                 party.made += 1;
                 const die = ctx.roll('1d20').total;
                 const band = die >= dc ? 'success' : 'failure';
@@ -95,6 +95,9 @@ test('a risky message: the check is made and rolled before the reply, and the re
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head()), before);
     host.close();
+    const stored = checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: { dc: 'normal' } });
+    assert.equal(stored.labels.dc, 'normal', 'a stored normal line is kept, so a Re-read stays fair');
+    assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: {} }).labels.dc, undefined);
 });
 
 test('a swipe or regenerate replaces the roll once, reusing the classification without a new call', { skip }, async () => {
@@ -109,6 +112,9 @@ test('a swipe or regenerate replaces the roll once, reusing the classification w
     assert.equal(Object.keys(party(host).checks).length, 1);
     assert.equal(party(host).made, 1);
     host.close();
+    const stored = checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: { dc: 'normal' } });
+    assert.equal(stored.labels.dc, 'normal', 'a stored normal line is kept, so a Re-read stays fair');
+    assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: {} }).labels.dc, undefined);
 });
 
 test('none, garbage or off: no receipt and nothing changes', { skip }, async () => {
@@ -132,6 +138,9 @@ test('one capture, one die: the check kind resolves it, and no older check.roll 
     assert.equal(party(host).made, 1);
     assert.equal(party(host).legacyRolls, 0);
     host.close();
+    const stored = checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: { dc: 'normal' } });
+    assert.equal(stored.labels.dc, 'normal', 'a stored normal line is kept, so a Re-read stays fair');
+    assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: {} }).labels.dc, undefined);
 });
 
 test('rejections save nothing: a refused check, a second pre-roll of the same message, a bad payload', { skip }, async () => {
@@ -149,11 +158,14 @@ test('rejections save nothing: a refused check, a second pre-roll of the same me
     const payload = { key: `1-${hashText(ACTION)}`, line: { op: '?', kind: 'check', name: 'stealth', text: 'again', labels: { dc: 'hard' } } };
     const second = await host.bus.command(PRECHECK, payload, { cause: 'system' });
     assert.equal(second.code, 'CLAIMED');
-    for (const bad of [{ ...payload, key: 'nope' }, { ...payload, key: '9-abc', line: { op: '?', kind: 'check', name: 'stealth', labels: {} } }, {}]) {
+    for (const bad of [{ ...payload, key: 'nope' }, { ...payload, key: '9-abc', line: { op: '?', kind: 'check', name: 'stealth', labels: { dc: 'impossible' } } }, {}]) {
         assert.equal((await host.bus.command(PRECHECK, bad, { cause: 'system' })).code, 'INVALID');
     }
     assert.equal(JSON.stringify(host.head()), state);
     host.close();
+    const stored = checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: { dc: 'normal' } });
+    assert.equal(stored.labels.dc, 'normal', 'a stored normal line is kept, so a Re-read stays fair');
+    assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: {} }).labels.dc, undefined);
 });
 
 test('the handler on its own: a check kind that is missing fails the command', () => {
@@ -182,4 +194,15 @@ test('interceptor retries keep one preview, and an abandoned generation stores n
     await host.regenerate('You slip by.');
     assert.equal(callModel.calls.length, 1);
     assert.equal(party(host).made, 1);
+});
+
+test('an ordinary (normal) answer is made at the default difficulty; a stored dc: normal line keeps meaning fair', { skip }, async () => {
+    const { host } = await setup({ answers: ['? check stealth — slipping past the gate guard | dc: normal'] });
+    await host.send(ACTION, 'You slip by.');
+    const [made] = Object.values(party(host).checks);
+    assert.equal(made.dc, 15, 'no dc on the line: the default difficulty');
+    host.close();
+    const stored = checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: { dc: 'normal' } });
+    assert.equal(stored.labels.dc, 'normal', 'a stored normal line is kept, so a Re-read stays fair');
+    assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x', labels: {} }).labels.dc, undefined);
 });

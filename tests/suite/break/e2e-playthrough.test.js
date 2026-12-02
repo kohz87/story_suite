@@ -65,32 +65,6 @@ const STEPS = [
     ['Morning comes.', 'Gossip about the cellar reaches Bluewatch before breakfast does.', ['! time +6h', '~ weather low fog']],
 ];
 
-async function playFight(host, hero) {
-    const { CHOOSER_TEMPLATES: STANDARD_TEMPLATES } = await loaded.at('modules/rpg/templates.js');
-    const defs = structuredClone(STANDARD_TEMPLATES.filter(entry => ['character', 'foes'].includes(entry.definition.role)).map(entry => entry.definition));
-    const [pc, foes] = [defs.find(d => d.role === 'character'), defs.find(d => d.role === 'foes')];
-    pc.slug = 'e2e-hero'; pc.name = 'E2E Hero';
-    Object.assign(pc.state.who, { default: hero });
-    for (const [key, value] of Object.entries({ str: 14, vit: 20, agi: 20, level: 3 })) Object.assign(pc.state[key], { default: value });
-    foes.slug = 'e2e-foes'; foes.name = 'E2E Foes';
-    [['Cellar Rats', 6, 1], ['Bristle Boars', 3, 1], ['Tunnel Wolves', 2, 2], ['Ledger Crows', 1, 1], ['Hired Knife', 1, 3], ['Gate Goblins', 4, 1]].forEach(([name, count, level], i) => {
-        Object.assign(foes.state[`foe${i + 1}`], { default: name }); Object.assign(foes.state[`count${i + 1}`], { default: count });
-        Object.assign(foes.state[`level${i + 1}`], { default: level });
-    });
-    for (const definition of defs) assert.equal((await host.sdk.command('dm.define', { definition })).ok, true, 'a board sheet is made');
-    await stageBoard(host, hero);
-}
-// Open a board segment (Combat Rules v1) on the current head and stage the hero's attack (the reader's choice before the send of a fight).
-async function stageBoard(host, hero) {
-    const { boardApi } = await import('../../core/helpers/board-port.js');
-    const { actorIdOf } = await loaded.at('modules/rpg/roster.js');
-    const api = boardApi(host.ctx.chatMetadata, () => host.store.head(), host.store.carrierSid(host.store.headIndex()));
-    const opened = api.open('story-block/fight', { rules: {} });
-    assert.equal(opened.ok, true, `the board opens: ${opened.message}`);
-    const staged = api.stage(host.ctx.chatMetadata.storySuiteInteraction.open.id, { inputs: [{ actor: actorIdOf('pack.chat/e2e-hero'), choice: 'normal', args: { target: '1.1' } }] });
-    assert.equal(staged.ok, true, `the exchange stages: ${staged.message}`);
-}
-
 const COUNTS = { reads: 0, problems: [] };
 async function agree(host, label, index) {
     const live = JSON.stringify(host.head());
@@ -114,7 +88,7 @@ test('E2E: a 30-reply Ersveil playthrough keeps live, rebuild, reload, Re-read, 
     // standing text was 6 tokens under Story Suite's share before the Skills teaching (about 74 tokens), so it runs at 9,216.
     host.st.contextSize = 9216;
     t.after(() => host.close());
-    for (const id of ['story-block.rpg', 'story-director.names', 'story-director.pulse']) host.features.set(id, true);
+    for (const id of ['story-director.names', 'story-director.pulse']) host.features.set(id, true);
     const seen = [], known = new Set(), meters = {}, track = {};
     // Every failed check is kept and the run goes on, so one run lists everything that is wrong; the test fails at the end if any.
     const failures = [];
@@ -132,10 +106,7 @@ test('E2E: a 30-reply Ersveil playthrough keeps live, rebuild, reload, Re-read, 
     const replyAt = [];
     for (const [n, [player, story, lines]] of STEPS.map((step, i) => [i + 1, step])) {
         const label = `reply ${n}`;
-        if (n === 26) await playFight(host, 'Astra');
-        if (n === 27) (await import('../../core/helpers/board-port.js')).discardBoard(host.ctx.chatMetadata);   // the reader leaves the fight
         const result = await host.send(player, host.reply(story, lines.filter(line => line !== '! encounter')));
-        if (n === 26) await soft(label, () => assert.ok(host.ctx.chat[result.index]?.extra?.storySuite?.receipts?.some(r => r.type === 'interaction.settle' && r.replan?.payload?.kindId === 'story-block/fight' && r.replan.payload.opening !== true), 'the fight reply carries a fight settle receipt (the port\'s, since I6)'));
         if (!(result.index >= 0)) {
             failures.push(`${label}: no reply was written (index ${result.index}); notices: ${JSON.stringify(host.st.notices.slice(-2))}; ${Object.keys(result).join(',')}`);
             continue;
@@ -151,7 +122,7 @@ test('E2E: a 30-reply Ersveil playthrough keeps live, rebuild, reload, Re-read, 
         await soft(label, () => assert.deepEqual(errors.splice(0), [], 'something was thrown or logged as an error'));
         await soft(label, () => agree(host, label, result.index));
     }
-    // What the script meant to do, seen in the state: days passed, standing, fame and the guild letter moved, the fight was fought.
+    // What the script meant to do, seen in the state: days passed, standing, fame and the guild letter moved.
     await soft('effects', () => {
         const minutes = host.q('director.time')?.minutes ?? host.q('director.time');
         assert.ok(minutes - startMinutes >= 3 * 1440, `the story clock moved at least three days (${startMinutes} -> ${minutes})`);
@@ -178,11 +149,10 @@ test('E2E: a 30-reply Ersveil playthrough keeps live, rebuild, reload, Re-read, 
     await soft('ripples', () => {
         for (const n of [21, 22, 30]) assert.deepEqual(track[n].sway ?? [], [], `no sway at reply ${n}: the pack has no ripples table`);
     });
-    // Pulse: replies were rolled (a d20 and a table entry), and the skips were named: a jump of hours, the fight.
+    // Pulse: replies were rolled (a d20 and a table entry), and the skips were named.
     await soft('pulse', () => {
         const results = [].concat(JSON.parse(track[30].pulse) ?? []).flatMap(slot => slot?.results ?? []);
         assert.ok(results.some(entry => Number.isInteger(entry.d20) && entry.kind), `a rolled pulse result is kept (${track[30].pulse?.slice(0, 200)})`);
-        assert.ok(results.some(entry => entry.kind === 'SKIP' && entry.skipped === 'fight'), 'the fight reply skipped its pulse');
     });
     // Earlier days: the day passed in Auvoth keeps its witnesses (who stood in the scene at each line). A names check ("Name: Elara is
     // new; …") is bookkeeping, not a line of the day (LAB2-5): Elara, in the scene only for her own names check, witnesses no line.

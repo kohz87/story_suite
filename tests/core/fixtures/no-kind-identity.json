@@ -397,13 +397,6 @@
     "evidence": "ev_00uwo6wt",
     "next": 0
    },
-   "foeCap": 20,
-   "rev": 3,
-   "swipe": 1,
-   "mark": {
-    "t": "9de54544:20",
-    "d": ""
-   },
    "rules": [
     "ageAnchor",
     "assistFaction",
@@ -436,10 +429,6 @@
     "npcToward",
     "oneCoin",
     "packPlaceIds",
-    "partyFields",
-    "partyFour",
-    "partyLeft",
-    "partyRoom",
     "placeFromMap",
     "placeInside",
     "prologueStart",
@@ -456,7 +445,13 @@
     "youBody",
     "youLook",
     "youRank"
-   ]
+   ],
+   "rev": 3,
+   "swipe": 1,
+   "mark": {
+    "t": "9de54544:20",
+    "d": ""
+   }
   },
   null,
   {
@@ -472,13 +467,6 @@
     "evidence": "ev_00uwo6wt",
     "next": 0
    },
-   "foeCap": 20,
-   "rev": 3,
-   "swipe": 0,
-   "mark": {
-    "t": "830a53cc:6",
-    "d": ""
-   },
    "rules": [
     "ageAnchor",
     "assistFaction",
@@ -511,10 +499,6 @@
     "npcToward",
     "oneCoin",
     "packPlaceIds",
-    "partyFields",
-    "partyFour",
-    "partyLeft",
-    "partyRoom",
     "placeFromMap",
     "placeInside",
     "prologueStart",
@@ -531,7 +515,13 @@
     "youBody",
     "youLook",
     "youRank"
-   ]
+   ],
+   "rev": 3,
+   "swipe": 0,
+   "mark": {
+    "t": "830a53cc:6",
+    "d": ""
+   }
   }
  ],
  "state": {

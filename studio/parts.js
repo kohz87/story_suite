@@ -26,7 +26,7 @@ export const PARTS = Object.freeze([
     { id: 'money', name: 'Money', group: 'Game', icon: '¤', desc: 'Coins and the price scale', kind: 'game', keys: ['currency', 'economy'] },
     { id: 'weather', name: 'Weather', group: 'Game', icon: '☁', desc: 'How the weather is drawn', kind: 'game', keys: ['weather'] },
     { id: 'names', name: 'Names', group: 'Game', icon: '✐', desc: 'Name cultures', kind: 'game', keys: ['names'] },
-    { id: 'rules', name: 'Rules', group: 'Game', icon: '⚔', desc: 'Rank, levels and the pace', kind: 'game', keys: ['you', 'rpg', 'pacing'] },
+    { id: 'rules', name: 'Rules', group: 'Game', icon: '⚔', desc: 'Your rank label and the pace', kind: 'game', keys: ['you', 'pacing'] },
     { id: 'trackers', name: 'Trackers', group: 'Game', icon: '▤', desc: 'Meter presets and data modules', kind: 'game', keys: ['meterPresets', 'dataModules'] },
     { id: 'game-start', name: 'Start', group: 'Game', icon: '➤', desc: 'What the player starts with', kind: 'game', keys: ['start'] },
     { id: 'other', name: 'Other', group: 'Pack', icon: '⚙', desc: 'Anything else the pack holds, as written', kind: null, keys: [], rest: true },
@@ -57,7 +57,7 @@ const count = value => (Array.isArray(value) ? value.length : (isObject(value) ?
 
 // What a format 4 pack's part shows when the pack holds none of its keys (a new pack): each key's empty value, which the first edit there
 // writes (app.js puts it before that edit's patches); `undefined` is the editor's own "not set" card. A key left out here is not shown:
-// the game's currency, rpg, pacing and dataModules have no empty value the checker takes, and the editors of regions, powers and items
+// the game's currency, pacing and dataModules have no empty value the checker takes, and the editors of regions, powers and items
 // offer realms, scores and foes themselves; the editor of the part's other key offers each of them.
 const EMPTY = {
     world: { lore: [], cast: [], places: [], routes: [], regions: [], placeKinds: {}, routeKinds: {}, markets: [], conditions: [], start: {},

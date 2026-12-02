@@ -215,13 +215,13 @@
   border-radius: 12px;
   font: 600 14px var(--su-font);
   color: var(--su-soft);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
   white-space: nowrap;
   cursor: pointer;
 }
 
-.su-root[data-scheme="light"] .su-tab {
-  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.6);
+/* SillyTavern gives every element a glow in its shadow colour (a bare * rule): the suite's text, the card and the tabs under a reply are crisp (specificity beats the bare rule). */
+.su-root, .su-root *, .su-layer, .su-layer *, .rframe, .rframe * {
+  text-shadow: none;
 }
 
 .su-badge {
@@ -231,7 +231,7 @@
   height: 17px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #e5484d;
+  background: #c42b31;
   color: #fff;
   font: 700 12px/1 var(--su-font);
   text-shadow: none;

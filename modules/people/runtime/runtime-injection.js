@@ -71,8 +71,8 @@ export function createInjectionPart(rt, deps) {
         return Object.keys(lines).length ? lines : null;
     }
 
-    // The dossier ids of those in the party now (`party.levels`, those who left aside; a member is matched by exact name or alias). Empty
-    // when nothing answers (no host, the RPG off): the join line is then sent for everyone.
+    // The dossier ids of those travelling with the reader now (`people.travelling`; matched by exact name or alias). Empty
+    // when nothing answers (no host): the join line is then sent for everyone.
     // While a reply is being swiped or regenerated, the party is the one as of the message just before it (hidden replies count; the first
     // message has nothing before it, so nobody): that reply's own join no longer counts.
     function partyAnswer() {
@@ -81,14 +81,14 @@ export function createInjectionPart(rt, deps) {
         const chat = getContext().chat || [];
         const tail = chat.findLastIndex(message => message && !message.is_system);
         const replaced = Boolean(rt.replacingReply) && chat[tail] === rt.replacingReply.message && rt.replacingReply.key === getChatKey();
-        if (!replaced) return adapter.partyLevelsAnswer?.();
-        return tail > 0 ? adapter.at(tail - 1, () => adapter.partyLevelsAnswer?.()) : [];
+        if (!replaced) return adapter.travellingAnswer?.();
+        return tail > 0 ? adapter.at(tail - 1, () => adapter.travellingAnswer?.()) : [];
     }
     function partyDossierIds(npcs) {
         if (!(npcs || []).some(npc => npc?.castFrom?.join)) return new Set();
         const members = partyAnswer() ?? [];
         const target = ownerTargets(npcs);
-        return new Set(members.filter(member => !member?.left).map(member => target(member?.name)).filter(Boolean));
+        return new Set(members.map(member => target(member?.name)).filter(Boolean));
     }
 
     // The live dossier injection under the current settings and scene defer (sent by updateInjection;

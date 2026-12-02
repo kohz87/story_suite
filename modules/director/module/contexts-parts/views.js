@@ -5,7 +5,7 @@ import { settingsFor } from '../settings.js';
 import { isObject } from '../shared.js';
 
 // The handler ctx a part sees: the host's, with settings() reading the part's own, and `fights`
-// (whether a module runs fights, see fightRunner).
+// (whether a module runs fights: none does now).
 export function partCtx(ns, ctx, shared) {
     const own = shared(ns);
     return Object.freeze({ ...ctx, fights: own.env.fights, settings: settingsFor(ns, id => ctx.settings(id), { ...own, query: ctx.query }) });

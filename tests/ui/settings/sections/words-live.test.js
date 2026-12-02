@@ -6,7 +6,7 @@ import { selectSettings } from '../../../../ui/select/settings.js';
 import { CARD_TEXT } from '../../../../ui/select/module-text.js';
 import { FEATURES as NPC_FEATURES } from '../../../../modules/people/meters/npc-meters-config-parts/features.js';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
-import { createSettingsOverlay } from '../../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../../ui/settings/sections/index.js';
 
 const features = NPC_FEATURES.map(f => ({ id: f.id, moduleId: 'npc-state-delta', moduleName: 'NPC State', label: f.label, describe: f.describe, default: f.default, presets: f.presets, available: true, on: f.default }));

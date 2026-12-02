@@ -1,5 +1,5 @@
 // The `~ lesson` change line: `~ lesson Skill | from: <foe kind>` (vermin, common, trained, elite, monster or legend): what the reader's skill
-// learned from foes of that kind, at the threat of that kind against the skill's rank. Not taught (see prompt-text.js). Read as written.
+// learned from foes of that kind, at the threat of that kind against the skill's rank. Not taught (see prompt-blocks.js). Read as written.
 
 import { MAX_NAME } from './ids.js';
 import { cleanText } from './shape.js';

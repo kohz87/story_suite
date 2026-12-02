@@ -7,7 +7,7 @@
 import { button, el, plural } from './dom.js';
 import { importPicked, importFromLorebook } from './import-run.js';
 
-const COUNT_WORDS = { items: 'item', foes: 'foe', events: 'event', skills: 'skill', places: 'place', routes: 'route', meterPresets: 'meter preset', markets: 'market', rpg: 'skill set', rules: 'rules set', cast: 'cast member', names: 'name list' };
+const COUNT_WORDS = { items: 'item', foes: 'foe', events: 'event', skills: 'skill', places: 'place', routes: 'route', meterPresets: 'meter preset', markets: 'market', rules: 'rules set', cast: 'cast member', names: 'name list' };
 
 /** One line of what a pack holds: "3 items, 1 shop, start state". */
 export function countsLine(counts, hasStart) {

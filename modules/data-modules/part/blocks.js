@@ -6,12 +6,10 @@ import { copy, refuse, atPath, scalarHolds, carryEntries } from '../interpreter.
 import { activeDefinition, inputsOf, instanceOf, resolveActor } from '../adapters.js';
 import { hashJson } from '../../../core/replay.js';
 import { fill } from '../../../core/strings.js';
-import { actorIdOf } from '../../rpg/roster.js';
-import { isTypedSkills } from '../../../core/runtime/skill-slots.js';
-import { E, B, J, partyWitness, partyFull, stateOf, draftOf, activeCount, blockCount, instancePath, checkedTarget, newInstance } from './shared.js';
+import { E, B, stateOf, draftOf, activeCount, blockCount, instancePath, checkedTarget, newInstance } from './shared.js';
 
 export function createBlocks(deps) {
-    const { reader, offers, dependency, guard, finish, defaultSeeds, seededData, restore } = deps;
+    const { reader, offers, dependency, guard, finish, restore } = deps;
     function target(ctx, payload, migrate = false, call = {}) {
         reader(ctx);
         const offer = offers().find(entry => entry.module === payload.module);
@@ -35,9 +33,6 @@ export function createBlocks(deps) {
             if (!result.ok) refuse('DM_SCHEMA', result.errors[0].path, result.errors[0].message);
             addition = dataModuleDefaults(result.add);
         }
-        // A standard Character pinned from a pack joins the party like one made here: the live limit and the witness (a pin recorded before has none).
-        const joins = !migrate && definition.role === 'character' && definition.scope === 'chat';
-        if (joins) partyFull(ctx, prefix);
         const pin = { definition, packId: offer.packId, packVersion: offer.packVersion, packHash: offer.packHash, interpreter: 1 };
         draft.pins[offer.hash] = copy(pin);
         draft.active[definition.id] = { hash: offer.hash, generation, subjects };
@@ -46,7 +41,7 @@ export function createBlocks(deps) {
         else for (const subject of subjects) Object.assign(atPath(draft, instancePath(definition.id, subject)).fields, addition);
         const decision = { subjects, inputs, addition, previous: old?.hash ?? null };
         const recorded = guard(ctx, prefix, { kind: migrate ? 'dm.migrate' : 'dm.pin', module: definition.id, hash: offer.hash, generation,
-            imports: Object.keys(definition.imports), decision, pin, bound: true, party: joins && partyWitness(ctx) });
+            imports: Object.keys(definition.imports), decision, pin, bound: true });
         return finish(ctx, prefix, draft, recorded, { pin: true, result: { subjects, generation }, summary: `${definition.name}: ${migrate ? 'migrated' : 'pinned'} for this chat.` });
     }
     function changeBlock(ctx, payload, action, call = {}) {
@@ -72,17 +67,6 @@ export function createBlocks(deps) {
             if (!Object.values(draft.active).some(entry => entry.hash === old.hash)) delete draft.pins[old.hash];
             const answer = finish(ctx, prefix, draft, recorded, { pin: true, result: { module }, summary: fill(B.removed, { name: previous.name }) });
             answer.data.edit = true;
-            // A Character who is gone leaves nothing filed under their actor (a block made later under the same name would inherit it): their pieces go to the
-            // party's bag, plain, and what was set aside for them with them (inventory.release). Nothing runs when they held nothing.
-            if (previous.role === 'character') {
-                const owner = actorIdOf(module);
-                let inventory = null;
-                try { inventory = ctx.read('inventory'); } catch { inventory = null; }
-                if (Object.values(inventory?.stacks ?? {}).some(stack => stack.owner === owner) || (inventory?.kept && Array.isArray(inventory.kept[owner]))) {
-                    const out = ctx.call('inventory.release', { owner });
-                    if (out?.data?.items?.length) { answer.summary = `${answer.summary} ${out.summary}`; answer.data.gear = { owner, released: out.data.items }; }
-                }
-            }
             return answer;
         }
         const catalog = Object.keys(domain?.active ?? {}).map(id => activeDefinition(prefix, id)).filter(Boolean);
@@ -91,16 +75,9 @@ export function createBlocks(deps) {
         const definition = checked.definitions[0];
         if (definition.scope !== 'chat') refuse('DM_SCHEMA', 'scope', B.chatScope);
         if (action === 'redefine' && definition.id !== module) refuse('DM_SCHEMA', 'slug', B.sameSlug);
-        // Each field and each button is a slot the form uses. A block with a role is a template written by hand, whose stats and latches are
-        // fields no kind sets: only its kinds count.
-        const slots = definition.role ? Object.keys(definition.kinds).length : Object.keys(definition.state).length + Object.values(definition.kinds).filter(kind => kind.ui).length;
-        if (slots > (definition.role === 'skills' && isTypedSkills(definition.state) ? L.skillsKinds : definition.role === 'foes' ? L.foesKinds : L.kinds)) refuse('DM_BUDGET', 'fields', B.kindLimit);
-        // A Character made here (the wizard, Edit first, the template) joins the party: the limit is checked now and the party is witnessed for a replay.
-        const joins = action === 'define' && definition.role === 'character';
-        if (joins) partyFull(ctx, prefix);
-        // A Skills block made with its Character (`after`, the Character's module) is replayed only with it.
-        const after = action === 'define' && definition.role === 'skills' && payload.after !== undefined ? payload.after : null;
-        if (payload.after !== undefined && (after === null || activeDefinition(prefix, after)?.role !== 'character')) refuse('DM_SCHEMA', 'after', B.afterCharacter);
+        // Each field and each button is a slot the form uses.
+        const slots = Object.keys(definition.state).length + Object.values(definition.kinds).filter(kind => kind.ui).length;
+        if (slots > L.kinds) refuse('DM_BUDGET', 'fields', B.kindLimit);
         dependency(definition, prefix);
         const inputs = inputsOf(prefix, definition), hash = dataModuleHash(definition);
         const generation = Math.max(ctx.rev, (old?.generation ?? 0) + 1);
@@ -133,17 +110,10 @@ export function createBlocks(deps) {
         if (old && old.hash !== hash && !Object.values(draft.active).some(entry => entry.hash === old.hash)) delete draft.pins[old.hash];
         const recorded = guard(ctx, prefix, { kind: `dm.${action}`, module, hash, generation,
             reads: previous ? [['fields'], ['timers'], ['offers'], ['settled']] : [], imports: Object.keys(definition.imports),
-            decision: { subjects: ['chat'], inputs, previous: old?.hash ?? null, ...(after ? { after } : {}) }, pin, bound: true, party: joins && partyWitness(ctx) });
+            decision: { subjects: ['chat'], inputs, previous: old?.hash ?? null }, pin, bound: true });
         const answer = finish(ctx, prefix, draft, recorded, { pin: true, result: { module, generation },
             summary: fill(action === 'define' ? B.defined : B.redefined, { name: definition.name }) });
         answer.data.edit = true;
-        // "Edit first" on an Ask card makes the Skills block with the pack's signature skills marked in it (wizard-data.js): the receipt tells it as a join, tiles included.
-        const signed = action === 'define' && definition.role === 'skills' ? defaultSeeds(definition.state) : [];
-        if (signed.length && typeof definition.state.who?.default === 'string' && definition.state.who.default) {
-            answer.data.join = { op: 'added', name: definition.state.who.default };
-            answer.data.sigSkills = seededData(signed);
-            answer.summary = `${answer.summary} ${fill(J.skillsSeeded, { n: signed.length })}`;
-        }
         return answer;
     }
     function attach(ctx, payload, call = {}) {

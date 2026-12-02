@@ -155,14 +155,7 @@
       "currencyPlural": "",
       "currencyShort": "",
       "economyScale": "0",
-      "loadLimit": 30,
-      "rpgAutoCap": 3,
-      "rpgAwayWait": false,
-      "rpgAwayXp": 0,
-      "rpgLevelCap": 99,
-      "rpgPracticePerUse": 3,
-      "rpgPrecheck": true,
-      "rpgXpRate": 100
+      "loadLimit": 30
     },
     "story-director": {
       "arc.autoAccept": false,

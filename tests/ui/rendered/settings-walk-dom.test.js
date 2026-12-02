@@ -45,9 +45,9 @@ async function openAt(section) {
   await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
   await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=dark&width=1280&tab=now`);
   await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
-  await page.waitForSelector('.sov:not([hidden]) .gnav .scats');
-  await page.click(`.sov:not([hidden]) .gnav [data-category="${section}"]`);
-  await page.waitForSelector('.sov:not([hidden]) .spage h2');
+  await page.waitForSelector('.gframe .gnav .scats');
+  await page.click(`.gframe .gnav [data-category="${section}"]`);
+  await page.waitForSelector('.gframe .spage h2');
   return page;
 }
 
@@ -56,7 +56,7 @@ test('listControls tags the Look page: each row by its key with its kind, the re
   const page = await openAt('look');
   const list = await page.evaluate(listControls);
   const byId = Object.fromEntries(list.map(c => [c.id, c]));
-  const rows = await page.evaluate(() => [...document.querySelectorAll('.sov:not([hidden]) .spage .srow[data-key]')].map(r => [r.dataset.key, r.dataset.type]));
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.gframe .spage .srow[data-key]')].map(r => [r.dataset.key, r.dataset.type]));
   assert.ok(rows.length >= 4);
   const KIND = { sw: 'sw', seg: 'seg', sel: 'sel', num: 'num', txt: 'txt', chips: 'chips' };
   for (const [key, type] of rows) assert.equal(byId[key]?.kind, KIND[type], `row ${key} (${type})`);
@@ -64,7 +64,7 @@ test('listControls tags the Look page: each row by its key with its kind, the re
   assert.equal(byId['look.panelBg']?.kind, 'sw');
   assert.ok(list.some(c => c.kind === 'act' && /^Reset Look/.test(c.label)), 'the reset button is listed as an action');
   assert.ok(list.every(c => c.visible), 'every Look control is drawn');
-  assert.equal(await page.locator('.sov:not([hidden]) .spage [data-walk-id]').count(), list.length);
+  assert.equal(await page.locator('.gframe .spage [data-walk-id]').count(), list.length);
   await page.close();
 });
 
@@ -76,7 +76,7 @@ test('readValues follows a click: a switch reads its new state and a choice its 
   assert.equal(typeof before['look.panelBg'], 'boolean');
   const seg = list.find(c => c.kind === 'seg');
   assert.ok(seg.options.includes(before[seg.id]), `${seg.id} reads one of its options`);
-  await page.click('.sov:not([hidden]) [data-walk-id="look.panelBg"]');
+  await page.click('.gframe [data-walk-id="look.panelBg"]');
   const after = await page.evaluate(readValues);
   assert.equal(after['look.panelBg'], !before['look.panelBg']);
   const print = JSON.parse(await page.evaluate(lookPrint));

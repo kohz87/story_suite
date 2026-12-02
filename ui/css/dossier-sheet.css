@@ -38,9 +38,8 @@
 .dsheet .bl{margin-bottom:2px;font:900 12px var(--su-font);color:var(--ds-label)}
 .dsheet p{margin:0;color:var(--ds-text);overflow-wrap:anywhere}
 .dsheet .dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.dsheet .dfacts{align-content:start}
+.dsheet .dnow,.dsheet .dfacts{align-items:stretch}
 /* Right now: the mood word over Feeling, Energy and Control, each a bar from the middle */
-.dsheet .dnow .dmood{align-self:start}
 .dsheet .dmood .mw{margin:2px 0 4px;font:900 17px var(--su-font);color:var(--ds-ink)}
 .dsheet .dax{display:grid;grid-template-columns:62px minmax(0,1fr) 30px;align-items:center;gap:8px;padding:3px 0;font:800 12.5px var(--su-font)}
 .dsheet .dax i{position:relative;height:5px;border-radius:3px;background:var(--ds-line)}

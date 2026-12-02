@@ -18,16 +18,6 @@ export const DOSSIER_SHAPE = {
   here: { $optional: T.BOOLEAN },
   dormant: { $optional: T.BOOLEAN },
   seenTurn: { $optional: T.NUMBER },
-  // The "Add to party" join card (the engine's rpg.partyAdd), or null when this person may not join (not RPG, You, dead, in the party, no room).
-  partyAdd: {
-    $optional: {
-      $nullable: {
-        title: T.STRING,
-        rows: [{ text: T.STRING }],
-        actions: [{ id: T.STRING, label: T.STRING, primary: { $optional: T.BOOLEAN }, command: { $optional: T.STRING }, open: { $optional: T.STRING }, payload: T.ANY }],
-      },
-    },
-  },
   meters: { trust: T.NUMBER, affection: T.NUMBER, desire: T.NUMBER, tension: T.NUMBER },
   // at / of: the stage's place on the ladder ("Bonded 3/5"), left out when unknown.
   stage: { $nullable: { now: T.STRING, next: NULL_STR, needs: NULL_STR, at: { $optional: T.NUMBER }, of: { $optional: T.NUMBER } } },

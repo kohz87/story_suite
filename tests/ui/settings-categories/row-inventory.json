@@ -1,134 +1,622 @@
 [
-  {"section":"look","key":"host.panelStyle","label":"Panel style"},
-  {"section":"look","key":"host.glassStrength","label":"Glass strength"},
-  {"section":"look","key":"host.font","label":"Font"},
-  {"section":"look","key":"host.textSize","label":"Text size"},
-  {"section":"look","key":"host.sendPending","label":"Send pending note"},
-  {"section":"people","key":"people.customMeters","label":"Custom feelings"},
-  {"section":"people","key":"people.presets","label":"Feeling presets (up to 12)"},
-  {"section":"people","key":"people.startingValues","label":"Starting values"},
-  {"section":"people","key":"people.perMeterStages","label":"Per-feeling stages"},
-  {"section":"people","key":"people.tierCaps","label":"How far one moment moves a feeling"},
-  {"section":"people","key":"people.daily","label":"Moments per story day, per person"},
-  {"section":"people","key":"people.ceiling","label":"Safety ceiling per reply"},
-  {"section":"people","key":"people.stageLadder","label":"Stage ladder"},
-  {"section":"people","key":"people.repliesBeforeAStageIsLos","label":"Replies before a stage is lost"},
-  {"section":"people","key":"people.repeatedApproachesWindow","label":"Repeated approaches: window"},
-  {"section":"people","key":"people.repeatedApproachesStreng","label":"Repeated approaches: strength"},
-  {"section":"people","key":"people.stagesHoldWhileTensionIs","label":"Stages hold while tension is above"},
-  {"section":"people","key":"people.dossier","label":"Who gets a dossier"},
-  {"section":"people","key":"people.dormant","label":"Dormant after"},
-  {"section":"people","key":"people.theDead","label":"The dead"},
-  {"section":"people","key":"people.customFields","label":"Custom fields"},
-  {"section":"people","key":"people.onePassCapture","label":"One-pass capture"},
-  {"section":"people","key":"people.refreshEvery","label":"Refresh every"},
-  {"section":"people","key":"people.npcsRefreshedPerReply","label":"NPCs refreshed per reply"},
-  {"section":"people","key":"people.fillEmptyLater","label":"Fill an empty background or personality later"},
-  {"section":"people","key":"people.refreshReadsBack","label":"Refresh reads back"},
-  {"section":"people","key":"people.peopleTheNarratorIsToldA","label":"People the narrator is told about"},
-  {"section":"people","key":"people.peopleBlockBudget","label":"People block budget"},
-  {"section":"people","key":"people.mostPeopleKeptActive","label":"Most people kept active"},
-  {"section":"people","key":"people.portraits","label":"Generate portraits"},
-  {"section":"people","key":"people.stylePreset","label":"Style preset"},
-  {"section":"people","key":"people.prompt","label":"Prompt"},
-  {"section":"people","key":"people.leaveOut","label":"Leave out"},
-  {"section":"people","key":"people.composition","label":"Composition"},
-  {"section":"people","key":"people.promptFormat","label":"Prompt format"},
-  {"section":"people","key":"people.savedPortraitPresets","label":"Saved portrait presets"},
-  {"section":"people","key":"people.useTheCurrentMood","label":"Use the current mood"},
-  {"section":"people","key":"people.useTheCurrentPlace","label":"Use the current place"},
-  {"section":"people","key":"people.alsoSaveToSillytavernSGa","label":"Also save to SillyTavern’s gallery"},
-  {"section":"rpg","key":"rpg.difficulty","label":"Difficulty"},
-  {"section":"rpg","key":"rpg.levelCap","label":"Level cap"},
-  {"section":"rpg","key":"rpg.xpRate","label":"XP rate"},
-  {"section":"rpg","key":"rpg.practicePerSkillUse","label":"Practice per skill use"},
-  {"section":"rpg","key":"rpg.companions","label":"Companions who join"},
-  {"section":"rpg","key":"rpg.setUpAFightFromMyAttack","label":"Set up a fight from my attack"},
-  {"section":"rpg","key":"rpg.autoExchanges","label":"Most exchanges Auto plays"},
-  {"section":"rpg","key":"rpg.overLoad","label":"Over the load limit"},
-  {"section":"rpg","key":"rpg.loadLimit","label":"Carry limit"},
-  {"section":"rpg","key":"rpg.encumbered","label":"Encumbered"},
-  {"section":"world","key":"world.calendar","label":"Calendar"},
-  {"section":"world","key":"world.weather","label":"Weather comes from"},
-  {"section":"world","key":"world.northIs","label":"North is"},
-  {"section":"world","key":"world.eastIs","label":"East is"},
-  {"section":"world","key":"world.kmPerMapUnit","label":"Km per map unit"},
-  {"section":"world","key":"world.roadsWind","label":"Roads wind"},
-  {"section":"world","key":"world.waterAndAirSpeeds","label":"Water and air speeds"},
-  {"section":"world","key":"world.clock","label":"The story clock"},
-  {"section":"world","key":"world.longestTimeJump","label":"Longest time jump"},
-  {"section":"world","key":"world.whileAwayRecapAfterAJump","label":"While-away recap after a jump of"},
-  {"section":"world","key":"world.deadlinesSlipOrLapseAsTi","label":"Deadlines slip or lapse as time passes"},
-  {"section":"world","key":"world.quietAfter","label":"Quiet after"},
-  {"section":"world","key":"world.quietAfterStoryDays","label":"Quiet after (story days)"},
-  {"section":"world","key":"world.dueSoon","label":"Due soon within"},
-  {"section":"world","key":"world.daysWhole","label":"Days kept whole"},
-  {"section":"world","key":"world.daysAll","label":"Days kept in all"},
-  {"section":"world","key":"world.remindTheStoryOfTheLastD","label":"Remind the story of the last day after a time skip"},
-  {"section":"world","key":"world.worldEvents","label":"World events"},
-  {"section":"world","key":"world.tempo","label":"Tempo"},
-  {"section":"world","key":"world.directorCalls","label":"Director calls this game year"},
-  {"section":"director","key":"director.defaultDc","label":"Difficulty when none is written"},
-  {"section":"director","key":"director.sceneSpoilers","label":"Scene spoilers hidden by default"},
-  {"section":"director","key":"director.hideBehind","label":"Plan spoilers hidden by default"},
-  {"section":"director","key":"director.pulse","label":"Pulse"},
-  {"section":"director","key":"director.pulseInvents","label":"The pulse may invent events"},
-  {"section":"director","key":"director.showUnderReply","label":"Show the roll under replies"},
-  {"section":"director","key":"director.when","label":"When to plan"},
-  {"section":"director","key":"director.autoAccept","label":"Accept plans automatically"},
-  {"section":"director","key":"director.genre","label":"Genre and tone"},
-  {"section":"director","key":"director.recent","label":"Arc plans: messages read"},
-  {"section":"director","key":"director.maxTokens","label":"Arc plans: longest plan"},
-  {"section":"director","key":"director.stallDays","label":"Stalled after"},
-  {"section":"director","key":"director.lowThreads","label":"Running low below"},
-  {"section":"director","key":"director.note","label":"Director’s note for the next plan"},
-  {"section":"director","key":"director.keepNote","label":"Keep the note for every plan"},
-  {"section":"director","key":"director.faces","label":"New faces at most"},
-  {"section":"director","key":"director.unmetDie","label":"Unmet people can die off-screen"},
-  {"section":"director","key":"director.banned","label":"Banned names"},
-  {"section":"director","key":"director.suggestions","label":"Name suggestions per new person"},
-  {"section":"director","key":"director.cooldown","label":"Replies before the same person acts again"},
-  {"section":"director","key":"director.elsewhere","label":"Threads elsewhere named to the narrator"},
-  {"section":"money","key":"money.coins","label":"Coins, smallest first"},
-  {"section":"money","key":"money.show","label":"Show money as"},
-  {"section":"money","key":"money.moneyWord","label":"Money word"},
-  {"section":"money","key":"money.plural","label":"Plural"},
-  {"section":"money","key":"money.shortForm","label":"Short form"},
-  {"section":"money","key":"money.priceScale","label":"Price scale"},
-  {"section":"models","key":"calls.queue","label":"One call at a time per connection"},
-  {"section":"models","key":"calls.priority","label":"Calls the reply waits on go first"},
-  {"section":"models","key":"calls.repair","label":"Repair a reply’s missing changes"},
-  {"section":"models","key":"calls.keepBlocks","label":"Keep the last two replies’ change blocks in the prompt"},
-  {"section":"models","key":"calls.fallback","label":"Fallback when a reply forgot its lines"},
-  {"section":"models","key":"calls.maxOutput","label":"Most output per People call"},
-  {"section":"models","key":"calls.kinds","label":"The fallback may write"},
-  {"section":"addons","key":"addons.installedModules","label":"Installed modules"},
-  {"section":"tools","key":"host.tailBudget","label":"Notes per reply"},
-  {"section":"tools","key":"host.contextShare","label":"Share of the context"},
-  {"section":"tools","key":"host.maxChangeLines","label":"Change lines per reply"},
-  {"section":"start","key":"modules.chat.story-block.story-block.hud","label":"Status strip"},
-  {"section":"start","key":"modules.chat.story-block.story-block.cards","label":"Cards under replies"},
-  {"section":"start","key":"modules.chat.story-block.story-block.preroll","label":"Roll checks before the reply"},
-  {"section":"start","key":"modules.chat.story-block.story-block.extractor","label":"Safety net: read changes the reply forgot"},
-  {"section":"start","key":"modules.chat.story-block.story-block.inspector","label":"State inspector"},
-  {"section":"start","key":"modules.chat.story-block.story-block.savepoints","label":"Save points"},
-  {"section":"start","key":"modules.chat.story-block.story-block.weather","label":"Weather"},
-  {"section":"start","key":"modules.chat.story-block.story-block.mounts","label":"Transport"},
-  {"section":"start","key":"modules.chat.story-block.story-block.rpg","label":"RPG"},
-  {"section":"start","key":"modules.chat.story-director.story-director.initiative","label":"NPC initiative"},
-  {"section":"start","key":"modules.chat.story-director.story-director.threads","label":"World-building threads"},
-  {"section":"start","key":"modules.chat.story-director.story-director.weather","label":"Weather from the calendar"},
-  {"section":"start","key":"modules.chat.story-director.story-director.trip","label":"Trips"},
-  {"section":"start","key":"modules.chat.story-director.story-director.digest","label":"Day digest"},
-  {"section":"start","key":"modules.chat.story-director.story-director.world-events","label":"World events"},
-  {"section":"start","key":"modules.chat.story-director.story-director.world","label":"World view"},
-  {"section":"start","key":"modules.chat.story-director.story-director.witnesses","label":"Journal witnesses"},
-  {"section":"start","key":"modules.chat.story-director.story-director.cast","label":"The cast"},
-  {"section":"start","key":"modules.chat.story-director.story-director.names","label":"Names"},
-  {"section":"start","key":"modules.chat.story-director.story-director.pulse","label":"World pulse"},
-  {"section":"start","key":"modules.chat.story-director.story-director.encounters","label":"Encounters"},
-  {"section":"start","key":"modules.chat.story-director.story-director.arc","label":"Arc planning"},
-  {"section":"start","key":"modules.chat.extras.choices","label":"Choices"},
-  {"section":"start","key":"modules.chat.extras.chatter","label":"Inner chatter"},
-  {"section":"start","key":"modules.chat.extras.you","label":"Your look"}
+  {
+    "section": "look",
+    "key": "host.panelStyle",
+    "label": "Panel style"
+  },
+  {
+    "section": "look",
+    "key": "host.glassStrength",
+    "label": "Glass strength"
+  },
+  {
+    "section": "look",
+    "key": "host.font",
+    "label": "Font"
+  },
+  {
+    "section": "look",
+    "key": "host.textSize",
+    "label": "Text size"
+  },
+  {
+    "section": "look",
+    "key": "host.sendPending",
+    "label": "Send pending note"
+  },
+  {
+    "section": "people",
+    "key": "people.customMeters",
+    "label": "Custom feelings"
+  },
+  {
+    "section": "people",
+    "key": "people.presets",
+    "label": "Feeling presets (up to 12)"
+  },
+  {
+    "section": "people",
+    "key": "people.startingValues",
+    "label": "Starting values"
+  },
+  {
+    "section": "people",
+    "key": "people.perMeterStages",
+    "label": "Per-feeling stages"
+  },
+  {
+    "section": "people",
+    "key": "people.tierCaps",
+    "label": "How far one moment moves a feeling"
+  },
+  {
+    "section": "people",
+    "key": "people.daily",
+    "label": "Moments per story day, per person"
+  },
+  {
+    "section": "people",
+    "key": "people.ceiling",
+    "label": "Safety ceiling per reply"
+  },
+  {
+    "section": "people",
+    "key": "people.stageLadder",
+    "label": "Stage ladder"
+  },
+  {
+    "section": "people",
+    "key": "people.repliesBeforeAStageIsLos",
+    "label": "Replies before a stage is lost"
+  },
+  {
+    "section": "people",
+    "key": "people.repeatedApproachesWindow",
+    "label": "Repeated approaches: window"
+  },
+  {
+    "section": "people",
+    "key": "people.repeatedApproachesStreng",
+    "label": "Repeated approaches: strength"
+  },
+  {
+    "section": "people",
+    "key": "people.stagesHoldWhileTensionIs",
+    "label": "Stages hold while tension is above"
+  },
+  {
+    "section": "people",
+    "key": "people.dossier",
+    "label": "Who gets a dossier"
+  },
+  {
+    "section": "people",
+    "key": "people.dormant",
+    "label": "Dormant after"
+  },
+  {
+    "section": "people",
+    "key": "people.theDead",
+    "label": "The dead"
+  },
+  {
+    "section": "people",
+    "key": "people.customFields",
+    "label": "Custom fields"
+  },
+  {
+    "section": "people",
+    "key": "people.onePassCapture",
+    "label": "One-pass capture"
+  },
+  {
+    "section": "people",
+    "key": "people.refreshEvery",
+    "label": "Refresh every"
+  },
+  {
+    "section": "people",
+    "key": "people.npcsRefreshedPerReply",
+    "label": "NPCs refreshed per reply"
+  },
+  {
+    "section": "people",
+    "key": "people.fillEmptyLater",
+    "label": "Fill an empty background or personality later"
+  },
+  {
+    "section": "people",
+    "key": "people.refreshReadsBack",
+    "label": "Refresh reads back"
+  },
+  {
+    "section": "people",
+    "key": "people.peopleTheNarratorIsToldA",
+    "label": "People the narrator is told about"
+  },
+  {
+    "section": "people",
+    "key": "people.peopleBlockBudget",
+    "label": "People block budget"
+  },
+  {
+    "section": "people",
+    "key": "people.mostPeopleKeptActive",
+    "label": "Most people kept active"
+  },
+  {
+    "section": "people",
+    "key": "people.portraits",
+    "label": "Generate portraits"
+  },
+  {
+    "section": "people",
+    "key": "people.stylePreset",
+    "label": "Style preset"
+  },
+  {
+    "section": "people",
+    "key": "people.prompt",
+    "label": "Prompt"
+  },
+  {
+    "section": "people",
+    "key": "people.leaveOut",
+    "label": "Leave out"
+  },
+  {
+    "section": "people",
+    "key": "people.composition",
+    "label": "Composition"
+  },
+  {
+    "section": "people",
+    "key": "people.promptFormat",
+    "label": "Prompt format"
+  },
+  {
+    "section": "people",
+    "key": "people.savedPortraitPresets",
+    "label": "Saved portrait presets"
+  },
+  {
+    "section": "people",
+    "key": "people.useTheCurrentMood",
+    "label": "Use the current mood"
+  },
+  {
+    "section": "people",
+    "key": "people.useTheCurrentPlace",
+    "label": "Use the current place"
+  },
+  {
+    "section": "people",
+    "key": "people.alsoSaveToSillytavernSGa",
+    "label": "Also save to SillyTavern’s gallery"
+  },
+  {
+    "section": "bag",
+    "key": "bag.loadLimit",
+    "label": "Carry limit"
+  },
+  {
+    "section": "bag",
+    "key": "bag.encumbered",
+    "label": "Encumbered"
+  },
+  {
+    "section": "world",
+    "key": "world.calendar",
+    "label": "Calendar"
+  },
+  {
+    "section": "world",
+    "key": "world.weather",
+    "label": "Weather comes from"
+  },
+  {
+    "section": "world",
+    "key": "world.northIs",
+    "label": "North is"
+  },
+  {
+    "section": "world",
+    "key": "world.eastIs",
+    "label": "East is"
+  },
+  {
+    "section": "world",
+    "key": "world.kmPerMapUnit",
+    "label": "Km per map unit"
+  },
+  {
+    "section": "world",
+    "key": "world.roadsWind",
+    "label": "Roads wind"
+  },
+  {
+    "section": "world",
+    "key": "world.waterAndAirSpeeds",
+    "label": "Water and air speeds"
+  },
+  {
+    "section": "world",
+    "key": "world.clock",
+    "label": "The story clock"
+  },
+  {
+    "section": "world",
+    "key": "world.longestTimeJump",
+    "label": "Longest time jump"
+  },
+  {
+    "section": "world",
+    "key": "world.whileAwayRecapAfterAJump",
+    "label": "While-away recap after a jump of"
+  },
+  {
+    "section": "world",
+    "key": "world.deadlinesSlipOrLapseAsTi",
+    "label": "Deadlines slip or lapse as time passes"
+  },
+  {
+    "section": "world",
+    "key": "world.quietAfter",
+    "label": "Quiet after"
+  },
+  {
+    "section": "world",
+    "key": "world.quietAfterStoryDays",
+    "label": "Quiet after (story days)"
+  },
+  {
+    "section": "world",
+    "key": "world.dueSoon",
+    "label": "Due soon within"
+  },
+  {
+    "section": "world",
+    "key": "world.daysWhole",
+    "label": "Days kept whole"
+  },
+  {
+    "section": "world",
+    "key": "world.daysAll",
+    "label": "Days kept in all"
+  },
+  {
+    "section": "world",
+    "key": "world.remindTheStoryOfTheLastD",
+    "label": "Remind the story of the last day after a time skip"
+  },
+  {
+    "section": "world",
+    "key": "world.worldEvents",
+    "label": "World events"
+  },
+  {
+    "section": "world",
+    "key": "world.tempo",
+    "label": "Tempo"
+  },
+  {
+    "section": "world",
+    "key": "world.directorCalls",
+    "label": "Director calls this game year"
+  },
+  {
+    "section": "director",
+    "key": "director.defaultDc",
+    "label": "Difficulty when none is written"
+  },
+  {
+    "section": "director",
+    "key": "director.sceneSpoilers",
+    "label": "Scene spoilers hidden by default"
+  },
+  {
+    "section": "director",
+    "key": "director.hideBehind",
+    "label": "Plan spoilers hidden by default"
+  },
+  {
+    "section": "director",
+    "key": "director.pulse",
+    "label": "Pulse"
+  },
+  {
+    "section": "director",
+    "key": "director.pulseInvents",
+    "label": "The pulse may invent events"
+  },
+  {
+    "section": "director",
+    "key": "director.showUnderReply",
+    "label": "Show the roll under replies"
+  },
+  {
+    "section": "director",
+    "key": "director.when",
+    "label": "When to plan"
+  },
+  {
+    "section": "director",
+    "key": "director.autoAccept",
+    "label": "Accept plans automatically"
+  },
+  {
+    "section": "director",
+    "key": "director.genre",
+    "label": "Genre and tone"
+  },
+  {
+    "section": "director",
+    "key": "director.recent",
+    "label": "Arc plans: messages read"
+  },
+  {
+    "section": "director",
+    "key": "director.maxTokens",
+    "label": "Arc plans: longest plan"
+  },
+  {
+    "section": "director",
+    "key": "director.stallDays",
+    "label": "Stalled after"
+  },
+  {
+    "section": "director",
+    "key": "director.lowThreads",
+    "label": "Running low below"
+  },
+  {
+    "section": "director",
+    "key": "director.note",
+    "label": "Director’s note for the next plan"
+  },
+  {
+    "section": "director",
+    "key": "director.keepNote",
+    "label": "Keep the note for every plan"
+  },
+  {
+    "section": "director",
+    "key": "director.faces",
+    "label": "New faces at most"
+  },
+  {
+    "section": "director",
+    "key": "director.unmetDie",
+    "label": "Unmet people can die off-screen"
+  },
+  {
+    "section": "director",
+    "key": "director.banned",
+    "label": "Banned names"
+  },
+  {
+    "section": "director",
+    "key": "director.suggestions",
+    "label": "Name suggestions per new person"
+  },
+  {
+    "section": "director",
+    "key": "director.cooldown",
+    "label": "Replies before the same person acts again"
+  },
+  {
+    "section": "director",
+    "key": "director.elsewhere",
+    "label": "Threads elsewhere named to the narrator"
+  },
+  {
+    "section": "money",
+    "key": "money.coins",
+    "label": "Coins, smallest first"
+  },
+  {
+    "section": "money",
+    "key": "money.show",
+    "label": "Show money as"
+  },
+  {
+    "section": "money",
+    "key": "money.moneyWord",
+    "label": "Money word"
+  },
+  {
+    "section": "money",
+    "key": "money.plural",
+    "label": "Plural"
+  },
+  {
+    "section": "money",
+    "key": "money.shortForm",
+    "label": "Short form"
+  },
+  {
+    "section": "money",
+    "key": "money.priceScale",
+    "label": "Price scale"
+  },
+  {
+    "section": "models",
+    "key": "calls.queue",
+    "label": "One call at a time per connection"
+  },
+  {
+    "section": "models",
+    "key": "calls.priority",
+    "label": "Calls the reply waits on go first"
+  },
+  {
+    "section": "models",
+    "key": "calls.repair",
+    "label": "Repair a reply’s missing changes"
+  },
+  {
+    "section": "models",
+    "key": "calls.keepBlocks",
+    "label": "Keep the last two replies’ change blocks in the prompt"
+  },
+  {
+    "section": "models",
+    "key": "calls.fallback",
+    "label": "Fallback when a reply forgot its lines"
+  },
+  {
+    "section": "models",
+    "key": "calls.maxOutput",
+    "label": "Most output per People call"
+  },
+  {
+    "section": "models",
+    "key": "calls.kinds",
+    "label": "The fallback may write"
+  },
+  {
+    "section": "addons",
+    "key": "addons.installedModules",
+    "label": "Installed modules"
+  },
+  {
+    "section": "tools",
+    "key": "host.tailBudget",
+    "label": "Notes per reply"
+  },
+  {
+    "section": "tools",
+    "key": "host.contextShare",
+    "label": "Share of the context"
+  },
+  {
+    "section": "tools",
+    "key": "host.maxChangeLines",
+    "label": "Change lines per reply"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.hud",
+    "label": "Status strip"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.cards",
+    "label": "Cards under replies"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.preroll",
+    "label": "Roll checks before the reply"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.extractor",
+    "label": "Safety net: read changes the reply forgot"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.inspector",
+    "label": "State inspector"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.savepoints",
+    "label": "Save points"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.weather",
+    "label": "Weather"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.mounts",
+    "label": "Transport"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-block.story-block.rpg",
+    "label": "RPG"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.initiative",
+    "label": "NPC initiative"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.threads",
+    "label": "World-building threads"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.weather",
+    "label": "Weather from the calendar"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.trip",
+    "label": "Trips"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.digest",
+    "label": "Day digest"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.world-events",
+    "label": "World events"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.world",
+    "label": "World view"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.witnesses",
+    "label": "Journal witnesses"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.cast",
+    "label": "The cast"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.names",
+    "label": "Names"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.pulse",
+    "label": "World pulse"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.encounters",
+    "label": "Encounters"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.story-director.story-director.arc",
+    "label": "Arc planning"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.extras.choices",
+    "label": "Choices"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.extras.chatter",
+    "label": "Inner chatter"
+  },
+  {
+    "section": "start",
+    "key": "modules.chat.extras.you",
+    "label": "Your look"
+  }
 ]

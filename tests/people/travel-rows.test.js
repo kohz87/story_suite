@@ -6,7 +6,8 @@ import { travellingQuery, TRAVELLING_QUERY } from '../../modules/people/travel/t
 import { parseWithYou } from '../../modules/people/travel/travel-field.js';
 import { writeWithYou } from '../../modules/people/travel/travel-write.js';
 import { buildLinesRules } from '../../modules/people/core/core-prompts-lines-parts/rules.js';
-import { TRAVEL_TEXT } from '../../modules/people/travel/travel-teach.js';
+import { NPC_LINES_PROMPT_BLOCKS } from '../../modules/people/lines-prompt-blocks.js';
+const TRAVEL_TEXT = NPC_LINES_PROMPT_BLOCKS.find(block => block.id === 'npc-state.lines.travelling').text;
 
 const row = (name, extra = {}) => ({ id: `npc_${name.toLowerCase()}`, name, aliases: [], present: false, followed: false, withYou: false, lifeState: 'alive', ...extra });
 
@@ -20,6 +21,15 @@ test('someone away (by name, alias or table key) is not travelling', () => {
     const rows = [row('Ren', { withYou: true, aliases: ['The Scout'] }), row('Sai', { withYou: true })];
     assert.deepEqual(travellingRows(rows, { ren: { name: 'Ren' } }).map(entry => entry.name), ['Sai']);
     assert.deepEqual(travellingRows(rows, { x: { name: 'the scout' } }).map(entry => entry.name), ['Sai']);
+});
+
+test('withAway keeps someone away, marked away: true, so a caller can tell away from left', () => {
+    const rows = [row('Ren', { withYou: true }), row('Sai', { withYou: true })];
+    assert.deepEqual(travellingRows(rows, { ren: { name: 'Ren' } }, { withAway: true }).map(entry => [entry.name, entry.away === true]), [['Ren', true], ['Sai', false]]);
+    const state = { domains: { away: { away: { aw_aaaaaaaa: { name: 'Ren', doing: 'scouting', since: 0, back: null, steps: [], rev: 1 } } } } };
+    const tools = { query: () => rows };
+    assert.deepEqual(travellingQuery(state, { withAway: true }, tools).map(entry => [entry.name, entry.away === true]), [['Ren', true], ['Sai', false]]);
+    assert.deepEqual(travellingQuery(state, {}, tools).map(entry => entry.name), ['Sai'], 'without withAway: Ren is not travelling');
 });
 
 test('bad input gives an empty list', () => {

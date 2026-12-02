@@ -165,7 +165,7 @@ function profileOf(dossier, notes) {
     ...(likesOf(dossier).length ? { likes: likesOf(dossier) } : {}),
     // What NPC State holds beside the profile (SFF4 #7): the Level, the goal, and the abilities and keepsakes as [name, one line] rows.
     role: text(dossier.role), ...notesOf(notes),
-    level: text(String(dossier.level ?? '')), goal: text(dossier.goal), abilities: namedRows(dossier.abilities, skillName), keepsakes: namedRows(dossier.keepsakes),
+    level: text(String(dossier.level ?? '')), goal: text(dossier.goal), abilities: namedRows(withSkills(dossier), skillName), keepsakes: namedRows(dossier.keepsakes),
     ...(text(dossier.birthDateDisplay) ? { born: text(dossier.birthDateDisplay) } : {}),
     ...(customOf(dossier).length ? { custom: customOf(dossier) } : {}),
   };
@@ -177,37 +177,40 @@ function customOf(dossier) {
   return Object.entries(fields).filter(([label]) => !['likes', 'level'].includes(keyOf(label))).map(([label, value]) => [label, text(String(value ?? ''))]).filter(([label, value]) => text(label) && value);
 }
 
+const strains = row => typeof row?.cost === 'string' && row.cost !== '' && row.cost !== 'free';
+// The rank word of an ability row: a stored word, or the word of a skill row's whole-number rank (what a roll reads).
+const skillRank = row => (Number.isInteger(row.rank) ? (row.rank > 0 || row.progress > 0 || strains(row) ? RANK_NAMES[clampRank(row.rank)] : null) : text(row.rank));
+
 // NPC State's ability rows ({ name, description }) as the sheet's ability rows: a rank word and the practice (out of 100) are carried when a row stores them.
 function abilityRowsOf(list) {
   return (Array.isArray(list) ? list : []).filter(row => isRecord(row) && text(row.name)).map(row => ({
-    name: text(row.name), ...(text(row.rank) ? { rank: text(row.rank) } : {}), ...(Number.isFinite(row.practice) ? { value: row.practice, max: 100 } : {}),
+    name: text(row.name), ...(skillRank(row) ? { rank: skillRank(row) } : {}), ...(Number.isFinite(row.practice) ? { value: row.practice, max: 100 } : Number.isInteger(row.rank) && Number.isFinite(row.progress) ? { value: row.progress, max: 100 } : {}),
     ...(text(row.description) ? { line: text(row.description) } : {}),
   }));
 }
 
 // [{ name, description }] → [[name, description]], nameless rows dropped.
 const namedRows = (value, nameOf = row => text(row.name)) => (Array.isArray(value) ? value : []).filter(isRecord).map(row => [nameOf(row), text(row.description) ?? '—']).filter(([name]) => name);
-// An ability that is a skill (it has a rank or practice): "Name · Rank, x / 100".
+// The ability rows with the rank and progress a roll reads (people.dossier's `abilitySkills`: the base plus practice), by name.
+// Only a skill (rank above Novice, some practice, or a Strain cost) takes the gained numbers: a plain ability stays a plain row with its description.
+const isSkillRow = row => isRecord(row) && (row.rank > 0 || row.progress > 0 || strains(row));
+const withSkills = dossier => {
+  const gained = new Map((Array.isArray(dossier.abilitySkills) ? dossier.abilitySkills : []).filter(isRecord).map(row => [text(row.name), row]));
+  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => (isRecord(row) && isSkillRow(gained.get(text(row.name))) ? { ...row, rank: gained.get(text(row.name)).rank, progress: gained.get(text(row.name)).progress, cost: gained.get(text(row.name)).cost } : row));
+};
+// An ability that is a skill (it has a rank, practice or a Strain cost): "Name · Rank, x / 100".
 const skillName = row => {
   const name = text(row.name);
-  return name && (row.rank > 0 || row.progress > 0) ? `${name} · ${RANK_NAMES[clampRank(row.rank ?? 0)]}, ${row.progress ?? 0} / 100` : name;
+  return name && (row.rank > 0 || row.progress > 0 || strains(row)) ? `${name} · ${RANK_NAMES[clampRank(row.rank ?? 0)]}, ${row.progress ?? 0} / 100` : name;
 };
-
-// The engine's "Add to party" card (rpg.partyAdd: { name, soul, best, card }) → what the dossier draws: the card's title, rows and buttons, with each button's command or screen as the card gives it. Null without one.
-function partyAddOf(answer) {
-  const card = isRecord(answer) && isRecord(answer.card) ? answer.card : null;
-  if (!card || !Array.isArray(card.actions)) return null;
-  const action = item => ({ id: String(item.id), label: String(item.label), ...(item.primary ? { primary: true } : {}), ...(item.command ? { command: String(item.command) } : {}), ...(item.open ? { open: String(item.open) } : {}), payload: item.payload ?? {} });
-  return { title: String(card.title ?? ''), rows: (Array.isArray(card.rows) ? card.rows : []).map(row => ({ text: String(row?.text ?? '') })), actions: card.actions.filter(isRecord).map(action) };
-}
 
 /**
  * Dossier view-model from { dossier: people.dossier, meters?: npc.meters({ name }) for its `recent` rows (no store reader for them yet), next?: npc.next, cast?: the npc.cast row, departed?: a dead person's row of npc.cast({ departed: true }), portrait?: npc.portrait,
- * away?: director.away.view (news and return date of someone away), party?: party.actors, join?: rpg.partyAdd, moodTile?: NPC State's moodTile(npc), people?: people.list, place?: the scene's place name }; null when the dossier gave no answer.
+ * away?: director.away.view (news and return date of someone away), party?: people.travelling, moodTile?: NPC State's moodTile(npc), people?: people.list, place?: the scene's place name }; null when the dossier gave no answer.
  * `dossier` is people.dossier (the store's); `following` is the store's `followed` flag; ties link to stored people and bring their portrait; `likes` is left out when the dossier has none.
  * Gaps stay empty: thought, wearing, dates of memories without a stamp, secret text, death when/where/reference line.
  */
-export function selectDossier({ dossier, meters, next, cast, departed, portrait, away: awayView, party, join, moodTile, people, place, present, witnessed } = {}) {
+export function selectDossier({ dossier, meters, next, cast, departed, portrait, away: awayView, party, moodTile, people, place, present, witnessed } = {}) {
   if (!isRecord(dossier)) return null;
   const key = keyOf(dossier.name);
   const away = (isRecord(awayView) && Array.isArray(awayView.people) ? awayView.people : []).find(row => isRecord(row) && keyOf(row.name) === key);
@@ -220,7 +223,7 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
   const inParty = (Array.isArray(party) ? party : []).some(row => isRecord(row) && keys.has(keyOf(row.name)));
   const listed = (Array.isArray(people) ? people : []).find(row => isRecord(row) && row.id === dossier.id);
   const extraMeters = extraMetersOf(dossier, cast);
-  const abilities = abilityRowsOf(dossier.abilities);
+  const abilities = abilityRowsOf(withSkills(dossier));
   return {
     id: text(dossier.id) ?? key,
     name: String(dossier.name ?? ''),
@@ -234,8 +237,6 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
     here: isHere,
     dormant: listed?.dormant === true && !dead && !isHere && !inParty,
     ...(Number.isInteger(dossier.lastSeenTurn) ? { seenTurn: dossier.lastSeenTurn } : {}),
-    // (the join card is offered to the living who are not in the party; the engine's answer holds the rest: RPG on, not You, room, a person the party does not know)
-    partyAdd: !dead && !inParty ? partyAddOf(join) : null,
     meters: metersOf(dossier),
     stage: stageOf(next, cast?.rank),
     ...(extraMeters ? { extraMeters } : {}),

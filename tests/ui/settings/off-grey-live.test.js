@@ -5,7 +5,7 @@ import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { createSettings } from '../../../core/sdk/settings.js';
 import { SETTINGS_SCHEMA, SETTINGS_DEFAULTS } from '../../../modules/people/meters/npc-meters-schema.js';
 import { selectSettings } from '../../../ui/select/settings.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 
 const ID = 'npc-state-delta';

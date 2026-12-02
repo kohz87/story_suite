@@ -10,7 +10,7 @@
 //    settings under extension_settings.storySuite, the store over the chat, the command bus, the turn.
 // 3. The turn is installed: the generate interceptor named in manifest.json, the prompt and message
 //    events, and the v1 prompt keys cleared.
-// 4. The host's page parts (card offer, save points, the Tools page's parts, the RPG's fight parts), the modules, then markReady().
+// 4. The host's page parts (card offer, save points, the Tools page's parts), the modules, then markReady().
 
 import { createRuntime, HOST_VERSION } from '../runtime.js';
 import { SUITE_VERSION } from '../version.js';
@@ -22,7 +22,6 @@ import { registerIsolated, startIsolated } from './register-isolated.js';
 import { packs as livePacks, part as livePacksPart, portraits as livePortraits, refreshLore, resolveItem, startState } from '../../packs/index.js';
 import { startHostParts } from './host-parts.js';
 import { startToolsParts } from './tools-parts.js';
-import { startRpgLive } from '../../modules/rpg/live/sync.js';
 import { createToolsHandle } from '../../ui/port/tools-handle.js';
 import { createScreenSource } from './screen-source.js';
 import { createCardSource } from '../../ui/port/reply-cards.js';
@@ -68,11 +67,6 @@ export async function boot({ late = [] } = {}) {
     turn.onChatChanged().catch(error => console.warn(`${LOG} the first chat could not be read`, error));
     parts = startHostParts({ runtime, ctx });
     tools = startToolsParts({ runtime, ctx, version: SUITE_VERSION, cardLog: parts.cardLog });
-    try {
-        startRpgLive({ runtime, ctx });
-    } catch (error) {
-        console.error(`${LOG} the RPG's fight parts could not start`, error);
-    }
     parts.refreshOffer();
     const types = ctx.eventTypes ?? ctx.event_types ?? {};
     // The open character's lorebook `market:` lines (PACKS.md "Markets"), read for each chat.

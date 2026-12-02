@@ -1,6 +1,6 @@
 // Story Director v2, part screens: the World pulse card's view (`pulse.view`) and the header Quiet scene toggle's state (`pulse.quiet`).
 
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { hostHasHeaderSlot } from '../../module/shared.js';
 import { FEATURE as PULSE_FEATURE, modeOf, resultsOf } from '../../../world/pulse/effects.js';
 

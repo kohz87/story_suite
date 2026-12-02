@@ -1,7 +1,7 @@
 // What the Inventory screen's Equipped section and pickers need.
 
 import { isPlainObject } from '../../scene/domains/common.js';
-import { membersOf, pcOf, slotLimits, canWear, asking } from '../validate.js';
+import { membersOf, slotLimits, canWear, asking } from '../validate.js';
 import { listItems } from './list.js';
 import { asker } from './shared-ask.js';
 
@@ -16,13 +16,11 @@ import { asker } from './shared-ask.js';
 export function equipmentView(state, tools) {
     const query = asker(tools);
     const inventory = state?.domains?.inventory;
-    const party = state?.domains?.party ?? null;
-    const members = membersOf(query, party);
-    const pc = pcOf(query, party);
+    const members = membersOf(query);
     const limits = slotLimits(query);
     const items = listItems(inventory);
     const names = new Map(members.map(member => [member.id, member.name]));
-    const wearer = item => (item.owner === 'party' ? pc ?? 'party' : item.owner);
+    const wearer = item => item.owner;
     const worn = [];
     for (const id of [...members.map(member => member.id), 'party']) {
         const pieces = items.filter(item => item.equipped !== null && wearer(item) === id)

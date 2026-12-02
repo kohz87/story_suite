@@ -121,13 +121,11 @@ test('RPG on adds no Level custom field to the scanner prompt or the injection; 
     } finally { setRpgProbe(null); }
 });
 
-test('the adapter answers rpgOn from the host feature (hosted), false when off', async () => {
+test('the adapter answers rpgOn false: the host has no RPG feature any more', async () => {
     const s = await suite({});
-    assert.equal(s.adapter.rpgOn(), true === s.host.sdk.feature('story-block.rpg'), 'it follows the host');
+    assert.equal(s.adapter.rpgOn(), false);
     s.host.features.set('story-block.rpg', true);
-    assert.equal(s.adapter.rpgOn(), true);
-    s.host.features.set('story-block.rpg', false);
-    assert.equal(s.adapter.rpgOn(), false, 'switched off mid-chat: the next read sees it');
+    assert.equal(s.adapter.rpgOn(), false, 'an unknown feature id cannot be switched on');
 });
 
 // ---- N4: the sheet no longer overwrites the stored Level on a scan (it used to: `applySheetLevels`); the sheet writes back through people.fields ----
@@ -144,8 +142,8 @@ test('a scan keeps the scanner\'s Level for an active party member: no party-she
     assert.equal(quiet.state.npcs[0].customFields.Level, '4', 'nothing is written for a member either');
 });
 
-test('the adapter still reads party.levels (null without the query); the hosted views no longer mark Level "from the party sheet"', async () => {
-    assert.equal((await suite({})).adapter.partyLevelsAnswer(), null, 'a host without the query: as today (the answer with the query: cast-dossier.test.js)');
+test('the adapter reads people.travelling (an empty list when nobody travels); the hosted views no longer mark Level "from the party sheet"', async () => {
+    assert.deepEqual((await suite({})).adapter.travellingAnswer(), [], 'nobody travels with you: an empty list (the answer with people: cast-dossier.test.js)');
     const source = oldSource('runtime-hosted.js');
     assert.equal(/sheetLevels|partyLevelList/.test(source), false, 'no sheet-level mark and no party level list in the hosted part');
 });

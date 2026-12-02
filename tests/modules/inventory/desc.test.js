@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanDesc, lineDesc, descFor, rowDesc } from '../../../modules/inventory/desc.js';
-import { DESC_TEACH } from '../../../modules/inventory/desc-teach.js';
+import { INVENTORY_PROMPT_BLOCKS } from '../../../modules/inventory/prompt-blocks.js';
+const [DESC_TEACH, BAG_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
 import { line } from './helpers/fake-ctx.js';
 
 test('cleanDesc collapses whitespace, trims, and keeps at most 120 characters', () => {

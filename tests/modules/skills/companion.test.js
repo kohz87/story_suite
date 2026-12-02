@@ -52,7 +52,7 @@ test("the gear adds its rarity's bonus only for a piece the Bag says is made for
             asked.push(args);
             return answer;
         },
-    }, { skill: 'Archery', tried: 'loose with the longbow', roller: { reader: true }, numbers: numbersOf(null) }).parts.map(part => [part.reason, part.amount]);
+    }, { enabled: true, skill: 'Archery', tried: 'loose with the longbow', roller: { reader: true }, numbers: numbersOf(null) }).parts.map(part => [part.reason, part.amount]);
     assert.deepEqual(partsWith({ made: true, rarity: 'rare' }), [['Archery (Adept)', 2], ['rare gear', 2]]);
     assert.deepEqual(partsWith({ made: false, rarity: null }), [['Archery (Adept)', 2]]);
     assert.deepEqual(asked[0], { owner: 'party', words: ['Archery', 'loose with the longbow'] });

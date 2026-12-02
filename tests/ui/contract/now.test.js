@@ -12,12 +12,6 @@ function makeNowVm() {
         detail: 'Goldwane 12 · 1 day late',
         go: 'journal',
       },
-      {
-        kind: 'points',
-        title: '1 point to spend',
-        detail: 'Astra · level 14',
-        go: 'party',
-      },
     ],
     today: {
       focus: { title: 'Missing boatman', detail: 'next: reach Auvoth and ask at the docks' },
@@ -113,7 +107,7 @@ describe('NOW_SHAPE', () => {
 
     const errors = checkShape(vm, NOW_SHAPE);
     assert.deepEqual(errors, [
-      'needsYou[0].kind: expected one of [fight, overdue, points, join], got "other"',
+      'needsYou[0].kind: expected one of [overdue], got "other"',
       'today.trip.state: expected one of [planned, road, arrived], got "paused"',
       'here[0].where: string length 41 > maxLength 40',
     ]);

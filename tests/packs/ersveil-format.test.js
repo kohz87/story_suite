@@ -58,8 +58,8 @@ test('the world start: the world state, the date with the era and the month as a
     assert.equal(world.content.places.find(place => place.id === world.content.start.place).name, 'Bluewatch Village / Guild Office');
 });
 
-test('the game: the calendar (months and seasons, no era and no start), currency, climate weather, names, rank, RPG rules, data modules and the money', () => {
-    assert.deepEqual(Object.keys(game.content), ['calendar', 'currency', 'weather', 'names', 'you', 'rpg', 'dataModules', 'start']);
+test('the game: the calendar (months and seasons, no era and no start), currency, climate weather, names, rank, data modules and the money', () => {
+    assert.deepEqual(Object.keys(game.content), ['calendar', 'currency', 'weather', 'names', 'you', 'dataModules', 'start']);
     assert.deepEqual(Object.keys(game.content.calendar), ['months', 'seasons']);
     assert.deepEqual(game.content.calendar.months.map(month => [month.name, month.days]), [['January', 31], ['February', 28], ['March', 31], ['April', 30], ['May', 31], ['June', 30],
         ['July', 31], ['August', 31], ['September', 30], ['October', 31], ['November', 30], ['December', 31]]);
@@ -67,9 +67,6 @@ test('the game: the calendar (months and seasons, no era and no start), currency
     assert.deepEqual(game.content.calendar.seasons.find(season => season.name === 'winter').months, ['December', 'January', 'February'], 'the Turning needs winter to be December to February');
     assert.deepEqual(game.content.currency, { name: 'copper', plural: 'copper', short: 'c', coins: [{ name: 'copper', plural: 'copper', value: 1 }, { name: 'silver', plural: 'silver', value: 10 }, { name: 'gold', plural: 'gold', value: 100 }] });
     assert.deepEqual(game.content.you, { rank: { label: 'Guild rank' } });
-    assert.equal(game.content.rpg.formula, 'v1');
-    assert.equal(game.content.rpg.levelCap, 99);
-    assert.deepEqual(game.content.rpg.ranks.map(rank => rank.name), ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS']);
     assert.deepEqual(game.content.start, { money: 40 });
 });
 

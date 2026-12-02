@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 
 const FEATURE = 'story-director.world-events';
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
@@ -29,7 +28,7 @@ const PACK = JSON.stringify({
 async function newHost(on = true) {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module] });
+    host = await createHost({ modules: [module] });
     if (on) host.features.set(FEATURE, true);
     const installed = await host.packs.packs.install(PACK, { origin: 'pack.json' });
     assert.equal(installed.ok, true, JSON.stringify(installed.errors));
@@ -43,7 +42,7 @@ async function agrees(host, label) {
     const live = JSON.stringify(host.head().domains);
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head().domains), live, `${label}: rebuild equals live`);
-    const again = await createHost({ modules: [fakeFightRunner(), createModule()] });
+    const again = await createHost({ modules: [createModule()] });
     try {
         again.features.set(FEATURE, true);
         await again.st.loadChat(structuredClone(host.ctx.chat));

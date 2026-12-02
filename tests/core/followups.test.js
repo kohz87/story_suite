@@ -169,17 +169,13 @@ test('- item X used without a module answering item.use consumes as before; a no
 
 // ---- owners (B3-7) ----------------------------------------------------------------------------------
 
-test('grants, transfers and payments to an owner not in the party are refused; party.actors decides', async t => {
-    const party = {
-        id: 'party-probe', name: 'Party', version: '0.0.0',
-        queries: { 'party.actors': () => [{ id: 'ac_lyra0001', name: 'Lyra' }] },
-    };
-    const host = await fresh(t, { modules: [party] });
+test('grants and payments to an owner not travelling with you are refused; people.travelling decides', async t => {
+    const host = await fresh(t);
     const ghost = await host.bus.command('inventory.grant', { name: 'Rope', owner: 'ac_zzzzzzzz' }, { cause: 'system' });
     assert.equal(ghost.code, 'REFUSED');
     assert.match(ghost.message, /ac_zzzzzzzz is not in the party/);
     assert.equal((await host.bus.command('wallet.receive', { owner: 'ac_zzzzzzzz', amount: 5 }, { cause: 'system' })).code, 'REFUSED');
-    assert.equal((await host.bus.command('inventory.grant', { name: 'Rope', owner: 'ac_lyra0001' }, { cause: 'system' })).ok, true);
+    assert.equal((await host.bus.command('inventory.grant', { name: 'Rope', owner: 'party' }, { cause: 'system' })).ok, true);
 });
 
 // ---- packs: hidden places, panel counts (f, g) ------------------------------------------------------

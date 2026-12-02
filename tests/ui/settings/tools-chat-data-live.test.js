@@ -6,7 +6,7 @@ import { createHost } from '../../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { pageHandles } from '../../../modules/people/runtime/handles.js';

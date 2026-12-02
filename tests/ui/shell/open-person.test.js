@@ -11,7 +11,7 @@ test('suite.person opens the suite with that dossier, by store id or by lower-ca
   const suite = mountSuite({ port: createFakePort(), doc });
   assert.equal(doc.body.querySelector('.dossier'), null);
   assert.equal(suite.person(['torka']), true);
-  assert.equal(doc.body.querySelector('.gframe'), null, 'over the tabs, without the game screen');
+  assert.ok(doc.body.querySelector('.gframe'), 'over the game screen, not the old tabs');
   assert.equal(doc.body.querySelector('.dossier').dataset.personId, 'torka');
   const name = createFakePort().view('dossier').rika.name.toLocaleLowerCase();
   assert.equal(suite.person(['npc_unknown_id', name]), true, 'an NPC State id the store does not use falls back to the name');
@@ -26,7 +26,7 @@ test('suite.person opens nothing for someone with no dossier, and nothing once d
   const suite = mountSuite({ port: createFakePort(), doc });
   assert.equal(suite.person(['nobody', 'no one']), false);
   assert.equal(doc.body.querySelector('.dossier'), null);
-  assert.equal(suite.tabHost.current(), 'party', 'the suite did not move');
+  assert.equal(suite.tabHost.current(), 'bag', 'the suite did not move');
   assert.equal(doc.body.querySelector('[data-state]').getAttribute('data-state'), 'closed', 'the suite was not opened');
   suite.destroy();
   assert.equal(suite.person(['torka']), false);

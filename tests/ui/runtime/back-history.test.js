@@ -59,10 +59,7 @@ test('Back closes the dossier, then the game screen, then the suite, and only th
   win.userBack();
   await tick();
   assert.equal(doc.body.querySelector('.gframe'), null, 'Back closed the game screen');
-  assert.equal(layer(doc), 'open', 'the suite is still open');
-  win.userBack();
-  await tick();
-  assert.equal(layer(doc), 'closed', 'Back closed the suite');
+  assert.equal(layer(doc), 'closed', 'and the suite window it opened with it: the reader is back on the chat');
   assert.equal(win.at, 0, 'the page is where it was: the next Back is the page\'s own');
   suite.destroy();
   assert.equal(win.listeners(), 0, 'destroy stops listening');

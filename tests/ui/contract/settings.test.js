@@ -5,9 +5,9 @@ import { SETTINGS_SHAPE, SETTINGS_ROW_TYPES } from '../../../ui/contract/setting
 import { buildSettings } from '../../../ui/fixtures/settings.js';
 
 describe('SETTINGS_SHAPE', () => {
-  it('accepts the default and RPG-off fixtures', () => {
+  it('accepts the default and a module-off fixture', () => {
     assert.deepEqual(checkShape(buildSettings(), SETTINGS_SHAPE), []);
-    assert.deepEqual(checkShape(buildSettings({ rpg: false }), SETTINGS_SHAPE), []);
+    assert.deepEqual(checkShape(buildSettings({ off: 'extras' }), SETTINGS_SHAPE), []);
   });
 
   it('lists the eleven row types the overlay can render (area: several lines of text, UIFIX5; lines: the pack pair\'s problem lines, S1)', () => {
@@ -37,7 +37,7 @@ describe('SETTINGS_SHAPE', () => {
   it('requires a module set for this chat and for new chats', () => {
     const vm = buildSettings();
     delete vm.modules.newChats;
-    vm.modules.chat.rpg.on = 'yes';
+    vm.modules.chat.extras.on = 'yes';
     assert.equal(checkShape(vm, SETTINGS_SHAPE).length, 2);
   });
 });

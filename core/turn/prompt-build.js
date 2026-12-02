@@ -8,12 +8,8 @@ import { HOST_MODULE } from '../registry.js';
 import { assemble, contextNotice, estimateTokens } from '../prompt.js';
 import { ensureModules, makeView } from '../sdk.js';
 import { cutAt } from '../text.js';
-import { CORE_FEATURE } from '../features.js';
-import { NO_ROLLS_LINE } from '../../modules/rpg/cue.js';
-import { fightCue } from '../../modules/rpg/board/fight-start.js';
 import { startInteraction } from '../interaction/start.js';
 import { CORE_MODULE_ID } from '../../modules/scene/domains/core/constants.js';
-import { rpgLib } from '../../modules/rpg/rpg-lazy.js';
 import { readRecord } from '../persist.js';
 import { ruleMarksOf } from './rule-marks.js';
 import { hashText } from '../../modules/assist/common.js';
@@ -88,8 +84,8 @@ export function createPromptBuild(s, deps) {
             // A merged hook (domains/index.js mergeParts) keeps the answers of the parts that did answer and reports the others.
             for (const entry of Array.isArray(out?.problems) ? out.problems : []) problem({ module: moduleId, code: entry.code, message: entry.message, ...(entry.quiet === true ? { quiet: true } : {}) });
             const lines = Array.isArray(out) ? out : Array.isArray(out?.lines) ? out.lines : [];
-            // The RPG's rolls and its "no rolls" line outrank ordinary tail notes when the tail is trimmed (prompt.js); keptGiven (text.js) pins `{ text, keep: true }` lines.
-            const given = keptGiven(lines, NO_ROLLS_LINE);
+            // Kept notes outrank ordinary tail notes when the tail is trimmed (prompt.js); keptGiven (text.js) pins `{ text, keep: true }` lines.
+            const given = keptGiven(lines);
             if (given.length) cues[moduleId] = given;
             for (const command of commit && Array.isArray(out?.commands) ? out.commands : []) {
                 // A prelude (Assist's roll, the RPG's rolls) is previewed for the prompt, without writing on the
@@ -115,14 +111,6 @@ export function createPromptBuild(s, deps) {
         if (ran.blocked) return { blocked: ran.blocked };
         ({ previewState, interactionStop } = ran);
         const { keptPrelude } = ran;
-        // A fight narrated with no foes line (fight-start.js fightCue): one short tail line for this reply, only with the RPG on and no foe set.
-        // (A swipe: the reply being swiped is the last message, so the reader's message and the reply before it sit one place further back.)
-        const back = type === 'swipe' ? 1 : 0, last = ctx?.chat?.at(-1 - back), prior = ctx?.chat?.at(-2 - back);
-        if (type !== 'continue' && battleOn() && last?.is_user && prior && !prior.is_user && !prior.is_system && readRecord(prior)) {
-            const state = store.head(), lib = rpgLib(), foesNow = (lib?.rpgBlocks(state) ?? []).some(block => block.role === 'foes' && lib.foesOf(block).length > 0);
-            const cue = fightCue(prior, { foesNow });
-            if (cue) cues[HOST_MODULE] = [...(cues[HOST_MODULE] ?? []), cue];
-        }
         // Saved with the reply (MESSAGE_RECEIVED), not now: each save writes the whole chat file, and the
         // reply's save comes moments later with these cues in it. A reply that never comes still has them
         // saved: GENERATION_ENDED / GENERATION_STOPPED and CHAT_CHANGED save what is unsaved.
@@ -389,10 +377,8 @@ export function createPromptBuild(s, deps) {
         }
         return out;
     }
-    // Only while the RPG is on: with it off a reply's text goes into the prompt as it always did.
-    const battleOn = () => registry.featureOn?.(CORE_FEATURE.leanRpg) === true;
-    // The marker words dropped from the history: `[battle]` while the RPG is on (the board's own gate), then each registered interaction kind's word whose marker feature is on.
-    const markers = () => [...(battleOn() ? ['battle'] : []), ...(registry.markerWords?.() ?? [])];
+    // The marker words dropped from the history: each registered interaction kind's word whose marker feature is on.
+    const markers = () => [...(registry.markerWords?.() ?? [])];
     function stripHistory(chat) {
         const words = markers();
         const strip = words.length ? text => stripMarkers(strippedText(text), words) : strippedText;
@@ -421,5 +407,5 @@ export function createPromptBuild(s, deps) {
         return marks.length > 0 && !marks.some(holds);
     }
 
-    return { runCues, build, askCanGenerate, runOnBlocked, interceptor, battleOn, markers, stripHistory, backgroundPrompt, foreignPrompt };
+    return { runCues, build, askCanGenerate, runOnBlocked, interceptor, markers, stripHistory, backgroundPrompt, foreignPrompt };
 }

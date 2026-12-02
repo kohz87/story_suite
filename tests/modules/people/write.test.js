@@ -17,7 +17,7 @@ const sourceOf = host => { const s = host.store.sourceAt(host.store.headIndex())
 const send = (host, source, v) => host.sdk.command('people.write', { v: 1, source, view: v });
 const opsOnHead = host => host.store.opsAt(host.store.headIndex());
 // The first write starts the slice from people's initial value, so the stored slice is the view with the empty meters (`bonds`, P4) beside it.
-const stored = v => ({ ...v, bonds: { npcs: {}, problems: [] }, condition: { wounds: {}, strain: {}, shields: {} } });
+const stored = v => ({ ...v, bonds: { npcs: {}, problems: [] }, condition: { wounds: {}, strain: {}, shields: {} }, skillGain: {} });
 
 test('the first write stores the people, and the query hash matches the stored slice (a chat with no people holds no people slice)', async t => {
     const host = await peopleHost(t);

@@ -22,7 +22,7 @@
 // the command bus (their interfaces are docs/v2/SPEC.md §12).
 // Public face: re-exports its parts.
 
-export { QUIET_MARK_MIN, QUIET_WAIT_MS, MAX_NAME, stripBattleMarker, contextRoom, defuseMacros, flatName, substituteNames, quietMark, restoreMissing } from './turn/text.js';
+export { QUIET_MARK_MIN, QUIET_WAIT_MS, MAX_NAME, contextRoom, defuseMacros, flatName, substituteNames, quietMark, restoreMissing } from './turn/text.js';
 export { STATIC_KEY, TAIL_KEY, V1_KEYS, INTERCEPTOR_NAME } from './turn-parts/keys.js';
 export { FOREGROUND, OWN_PROMPT_PARTS, OWN_PROMPT_CHARS, normalizeType } from './turn-parts/prompt-limits.js';
 export { HOOK_TIMEOUT_MS, hookTimeout } from './turn-parts/hook-time.js';

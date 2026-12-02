@@ -9,8 +9,8 @@ import { dossierLibrary } from './library.js';
 import { libraryPeople, stepPerson } from './library-sets.js';
 import { dossierMapTab } from './map-tab.js';
 import { sendFollow } from './follow.js';
-import { openJoinCard } from './party-add.js';
 import { deathSection } from './death.js';
+import { openedBoxes, reopenBoxes } from '../dossier-view/box-open.js';
 
 /**
  * Builds the dossier for a `dossier` view-model. ctx = { port, prefs, backStack, go(tab, args), onClose(), onPerson(id) (another person is shown in place), you, youName }.
@@ -33,6 +33,7 @@ export function dossierPage(first, ctx = {}) {
   // (it covers the tabs, so it is modal: Tab stays inside it until it closes)
   const root = h('div', { class: 'dossier dov', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${d.name}’s dossier`, dataset: { personId: d.id } }, barSlot, noteSlot, body, libSlot);
   let shut = false;
+  let drawnId = null; // whose sheet is on screen: opened "more" texts are kept across a redraw of the same person
   // The port's views are worked out afresh on every read (every person's queries): the library's people and the map's are read once, and again only after an update.
   const views = { lib: null, people: null };
   const libPeople = () => (views.lib ??= libraryPeople(ctx.port?.view?.('dossier')));
@@ -94,13 +95,10 @@ export function dossierPage(first, ctx = {}) {
   }
   function pick(id) {
     if (id === 'delete' && !state.sure) { state.sure = true; draw(); return; }
-    if (id === 'map') state.tab = 'map'; else if (id === 'portrait') portrait(); else if (id === 'add-memory') act('npc.memory.add'); else if (id !== 'party-add') act(`npc.${id}`);
+    if (id === 'map') state.tab = 'map'; else if (id === 'portrait') portrait(); else if (id === 'add-memory') act('npc.memory.add'); else act(`npc.${id}`);
     closeMenu();
     // (after the menu is gone, so the card's Escape layer sits above the dossier's own)
-    if (id === 'party-add') openJoinCard(d.partyAdd, joinCtx());
   }
-  const joinCtx = () => ({ ...ctx, onAdded: () => { d.partyAdd = null; d.inParty = true; draw(); },
-    onEdited: () => { const fresh = ctx.port?.view?.('dossier')?.[d.id]; if (fresh) { d.partyAdd = fresh.partyAdd ?? null; d.inParty = fresh.inParty; } draw(); } });
   function follow() {
     const on = !state.following;
     state.following = on;
@@ -110,13 +108,16 @@ export function dossierPage(first, ctx = {}) {
 
   function drawSheet() {
     const alive = d.life === 'alive';
+    const kept = drawnId === d.id ? openedBoxes(body) : [];
     body.replaceChildren(dossierSheet(d, {
       following: state.following, canEdit: can(ctx, 'npc.edit'), canRefresh: can(ctx, 'npc.refresh'),
-      menu: state.menu ? dossierMenu({ ctx, join: alive && Boolean(d.partyAdd), sure: state.sure, onPick: pick }) : null,
+      menu: state.menu ? dossierMenu({ ctx, sure: state.sure, onPick: pick }) : null,
       lead: alive ? null : deathSection(d, ctx),
       onFollow: follow, onPortrait: portrait, onEdit: () => act('npc.edit'), onRefresh: refresh, onMore: toggleMenu,
       openPerson: show,
     }));
+    reopenBoxes(body, kept);
+    drawnId = d.id;
   }
   function drawMap() {
     const vm = peopleView();

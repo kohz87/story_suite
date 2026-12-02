@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { worldJudgeAsker } from '../../../../modules/arc/judge/world-ask.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 
 export const FEATURE = 'story-director.world-events';
 export const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
@@ -39,7 +38,7 @@ export async function judgeHost({ on = true, judge = true, model = fakeModel() }
     worldJudgeAsker.clear();
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id), callModel: request => model.callModel(request), canCallModel: () => true, chat: () => [] } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings: { modules: { 'story-director': { 'chronicle.judge': judge } } } });
+    host = await createHost({ modules: [module], settings: { modules: { 'story-director': { 'chronicle.judge': judge } } } });
     if (on) host.features.set(FEATURE, true);
     const installed = await host.packs.packs.install(PACK, { origin: 'pack.json' });
     assert.equal(installed.ok, true, JSON.stringify(installed.errors));
@@ -59,7 +58,7 @@ export async function agrees(host, label) {
     const live = JSON.stringify(host.head().domains);
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head().domains), live, `${label}: rebuild equals live`);
-    const again = await createHost({ modules: [fakeFightRunner(), createModule()], settings: { modules: { 'story-director': { 'chronicle.judge': true } } } });
+    const again = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'chronicle.judge': true } } } });
     try {
         again.features.set(FEATURE, true);
         await again.st.loadChat(structuredClone(host.ctx.chat));

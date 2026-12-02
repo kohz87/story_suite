@@ -5,7 +5,7 @@ import { installFakeDom } from './helpers/dom.js';
 import { startView } from '../../ui/entry/start.js';
 import { buildSelectors } from '../../ui/select/build.js';
 
-const TABS = ['card', 'now', 'chat', 'party', 'bag', 'people', 'dossier', 'world', 'here', 'journal', 'story', 'scene', 'fight', 'flags', 'game', 'settings'];
+const TABS = ['card', 'now', 'chat', 'you', 'bag', 'people', 'dossier', 'world', 'here', 'journal', 'story', 'scene', 'flags', 'game', 'settings'];
 
 function page() {
   const doc = installFakeDom();
@@ -56,14 +56,12 @@ test('buildSelectors has one selector per tab and never throws on empty answers'
   assert.deepEqual(Object.keys(selectors).sort(), [...TABS, 'inspector', 'problems', 'roster', 'savepoints', 'history', 'sent', 'promptBlocks', 'diagnostics', 'worldlog'].sort());   // the Tools page's own live reads follow the tabs
   const read = () => null;
   for (const tab of [...TABS, 'inspector', 'problems', 'roster', 'savepoints', 'history', 'sent', 'promptBlocks']) assert.doesNotThrow(() => selectors[tab](read), tab);
-  assert.equal(selectors.fight(read), null);
 });
 
 test('buildSelectors builds the card and chat view-models from sdk queries', () => {
   const selectors = buildSelectors(() => ({ name1: 'Reader' }), null);
   const read = name => (name === 'party.actors' ? [{ id: 'a1', name: 'Astra', pc: true }] : name === 'scene.place' ? { name: 'Inn' } : null);
   const card = selectors.card(read);
-  assert.equal(card.rpg, true);
   assert.equal(card.scene.place, 'Inn');
   // (one card per reply of the chat: the reply's own state, asked with { asOf })
   const chat = [{ is_user: true, mes: 'Hi.' }, { mes: 'The inn.' }];
@@ -71,7 +69,6 @@ test('buildSelectors builds the card and chat view-models from sdk queries', () 
   const vm = ctxSelectors.chat((name, args) => (args?.asOf === 1 ? read(name) : null));
   assert.equal(vm.replies[0].closed.place, 'Inn');
   assert.equal(vm.head.index, 1);
-  assert.equal(ctxSelectors.chat(() => null).head.actions.fight, false);
 });
 
 const start = (doc, ctx, more = {}) => startView({ doc, getContext: () => ctx, StoryBlock: fakeBlock(), base: 'x/', ...more });
@@ -82,7 +79,7 @@ test('the view mounts: styles, the "Story Suite" menu entry, no body class, no o
   assert.equal(api.isOn(), true);
   assert.ok(doc.querySelector('.su-root'));
   assert.equal(doc.querySelector('#story-suite-ui-menu').textContent, 'Story Suite');
-  assert.equal(doc.head.querySelectorAll('link').length, 30, 'one stylesheet per area (the reply card and its folds are two; here.css, fold.css and world-view.css among them), prompts.css, game-screen.css (the Setup pages), game.css and game-pages.css (the game screen), the desktop sheet frame (sheet-desk.css), the dossier sheet (dossier-sheet.css, dossier-story.css) and the dossier library and map (dossier-map.css) included');
+  assert.equal(doc.head.querySelectorAll('link').length, 31, 'one stylesheet per area (the reply card and its folds are two; here.css, fold.css and world-view.css among them), prompts.css, game-screen.css (the Setup pages), game.css and game-pages.css (the game screen), the desktop sheet frame (sheet-desk.css), the dossier sheet (dossier-sheet.css, dossier-story.css, dossier-boxes.css) and the dossier library and map (dossier-map.css) included');
   assert.equal(doc.body.classList.contains('ss-ui-next'), false, 'no class: there is no old furniture to hide');
   assert.equal(doc.querySelector('#story-suite-old-view'), null);
   assert.equal(/preview|old view/i.test(doc.body.textContent), false);
@@ -128,7 +125,8 @@ test('the view makes the Story Suite drawer in Extensions: title, status line, t
   assert.deepEqual([...row.querySelectorAll('button')].map(b => b.textContent), ['Settings', 'Open Story Suite']);
   row.querySelectorAll('button')[0].click();
   assert.equal(doc.querySelector('.su-layer').getAttribute('data-state'), 'open');
-  assert.ok(doc.querySelector('.su-root .shd'), 'the settings overlay opened');
+  assert.ok(doc.querySelector('.su-root .gframe .setup-body'), 'the game screen opened on Settings');
+  assert.equal(doc.querySelector('.su-root .sov'), null, 'no second window')
   api.stop();
   assert.equal(doc.querySelector('#story-suite-next-drawer'), null, 'the buttons go with the view');
   assert.ok(doc.querySelector('#story_suite_v2_drawer'), 'the drawer stays for NPC State\'s settings');

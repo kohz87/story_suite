@@ -2,7 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GEAR, KIND_CARRY, kindCarry, condWord, soakFor, soakCap, soakTotal, soakRecord } from '../../../modules/inventory/gear.js';
-import { gearSoakRecord } from '../../../modules/rpg/gear.js';
 import { createHarness } from './helpers/fake-ctx.js';
 import { def, stack } from './fixtures.js';
 import { crewState } from './gear-ui.helpers.js';
@@ -83,8 +82,6 @@ test('gear.view, inventory.gear and the soak record carry soak per piece; the we
     const gear = h.query('inventory.gear', { owner: 'party' });
     assert.deepEqual([gear.soak.total, gear.slots.body.soak, gear.slots.weapon.soak], [3, 2, 0]);
     assert.equal(h.query('gear.view', {}).bag.every(entry => Number.isSafeInteger(entry.soak)), true);
-    assert.deepEqual(gearSoakRecord(['party'], owner => h.query('inventory.gear', { owner })), { total: 3, items: [{ name: 'Plate', soak: 2 }, { name: 'Cap', soak: 1 }] });
-    assert.deepEqual(gearSoakRecord(['nobody', 'party'], owner => (owner === 'party' ? h.query('inventory.gear', { owner }) : null)).total, 3);
 });
 
 test('torn gives no soak in the answers: the plate at 30 is out, the cap stays', () => {

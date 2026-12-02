@@ -5,7 +5,6 @@ import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { overrideWorld } from '../../../../modules/world/chronicle/world-daily/read-world.js';
 import { rollAsker } from '../../../../modules/arc/judge/roll-ask.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { FEATURE, reply, settle } from './judge-host.helpers.js';
 
 const PACK = JSON.stringify({ id: 'roll-world', version: '1.0.0', name: 'Roll world', format: 4, kind: 'world', requires: { suite: '^0.1' }, content: { places: [{ name: 'Highmark', region: 'The March', x: 0, y: 0, kind: 'town' }] } });
@@ -28,7 +27,7 @@ export async function rollHost(model, settings, spec = SPEC) {
     rollAsker.clear();
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id), callModel: request => model.callModel(request), canCallModel: () => true, chat: () => [] } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings: SETTINGS(settings) });
+    host = await createHost({ modules: [module], settings: SETTINGS(settings) });
     host.features.set(FEATURE, true);
     assert.equal((await host.packs.packs.install(PACK, { origin: 'pack.json' })).ok, true);
     host.done = () => { host.close(); undo(); rollAsker.clear(); };
@@ -49,7 +48,7 @@ export async function agrees(host, label) {
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head().domains), live, `${label}: rebuild equals live`);
     const undo = overrideWorld(world => ({ ...world, ...host.spec }));
-    const again = await createHost({ modules: [fakeFightRunner(), createModule()], settings: SETTINGS(host.settingsGiven) });
+    const again = await createHost({ modules: [createModule()], settings: SETTINGS(host.settingsGiven) });
     try {
         again.features.set(FEATURE, true);
         await again.packs.packs.install(PACK, { origin: 'pack.json' });

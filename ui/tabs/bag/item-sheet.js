@@ -5,7 +5,7 @@ import { itemTile, memberName, KIND_LABEL } from './item-grid.js';
 import { itemEditForm } from './item-edit.js';
 import { can } from '../../runtime/can.js';
 import { ownerOf } from '../../runtime/owner-id.js';
-import { portraitEl } from '../party/slots.js';
+import { portraitEl } from './portrait.js';
 
 const RARITY_LABEL = { uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' };
 const RARITY_CLASS = { uncommon: 'rar-unc', rare: 'rar-rare', epic: 'rar-epic' };

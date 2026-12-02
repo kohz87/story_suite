@@ -5,13 +5,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../integration/director/helpers/fake-fight-runner.js';
 
 const reply = (text, lines = []) => `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 
 test('one reply moves the story clock at most maxJump (30 days), however many time lines it repeats', async t => {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [fakeFightRunner(), createModule()] });
+    const host = await createHost({ modules: [createModule()] });
     t.after(() => host.close());
     await host.send('Morning.', reply('Dawn.', ['~ time March 3, 8:00 am']));
     const before = host.store.head().domains.director.time.minutes;

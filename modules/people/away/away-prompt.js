@@ -10,14 +10,17 @@ import { estimateTokens } from '../../atlas/relevance.js';
 import { tables } from './away-domain.js';
 import { cutPoints, keyOf } from './away-text.js';
 import { dateText } from './away-time.js';
+import { blockText } from '../../../core/prompt-blocks/block-text.js';
+import { AWAY_PROMPT_BLOCKS } from './away-prompt-blocks.js';
+import { NPC_GRAMMAR_PROMPT_BLOCKS } from '../grammar-prompt-blocks.js';
 
 const HEADER = '[Elsewhere] Away from the scene:';
 const BUDGET = 300;
 
 /** The paragraph and the kind's grammar line (NSD-WORDING.md, AWAYFOLLOW). */
 export const TEXT = Object.freeze({
-    static: 'When someone leaves the scene for a while (above all the people this story follows), write an away line with what they do and when they should be back; write a step line when news of them comes; write - away Name when they return. Under [Elsewhere] each away person has a line: let their story move on, and when one is due back, bring them back.',
-    grammar: '+ away Name — what they are doing | back: date (~ away Name to change it; ! away Name — where they got to; - away Name when they are back)',
+    get static() { return blockText(AWAY_PROMPT_BLOCKS, 'npc-state.away.teach'); },
+    get grammar() { return blockText(NPC_GRAMMAR_PROMPT_BLOCKS, 'npc-state.line.away'); },
 });
 
 // Whether a name key is someone dead: `people` is the people store's rows (`people.list`, or the domain's npcs), each `{ name, aliases, lifeState }`,

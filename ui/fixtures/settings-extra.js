@@ -1,11 +1,6 @@
 // Settings fixture data beyond plain rows: module definitions, presets, the removed list, the Packs page and the "what's sent" breakdown.
 
 export const MODULE_DEFS = [
-  { id: "rpg", name: "RPG", icon: "⚔", section: "rpg", desc: "Levels, stats, skills and gear; the Party tab, the bag’s load and fights (checks live in Director)", off: "Story only: no levels, stats or fights; the Bag, Journal, checks and the clock still run.", tokens: 520,
-    subs: [
-      {"key": "fightBoard", "label": "Fight board", "hint": "Choose each exchange on the board", "on": true, "tags": ["merged:D3"]},
-      {"key": "partyLoad", "label": "Party load", "hint": "Carrying limit and slowing down when over", "on": true},
-    ] },
   { id: "people", name: "People", icon: "♥", section: "people", desc: "Dossiers, feelings, moods and secrets of everyone you meet", off: "No dossiers or feelings; the scene, the Bag, quests and the clock still run.", tokens: 820,
     subs: [
       {"key": "stagesAndMilestones", "label": "Stages and milestones", "hint": "Named stages that need feelings and a story milestone", "on": true},

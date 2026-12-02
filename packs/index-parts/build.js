@@ -8,7 +8,6 @@ import { pairingView, ownView } from './page-queries.js';
 import { renderPacksPanel } from '../panel.js';
 import { HOST_VERSION } from '../validate/core.js';
 import { marketEntries } from '../lorebook.js';
-import { readSheet, sameWho } from '../../modules/rpg/read.js';
 import { marketsOf } from './markets.js';
 
 /**

@@ -7,7 +7,7 @@ import { createSbPort } from '../../../ui/port/sb-port.js';
 import { chatPrefs } from '../../../ui/port/st-chat.js';
 import { PREFS_KEY } from '../../../ui/port/prefs-key.js';
 import { buildSelectors } from '../../../ui/select/build.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 
 async function live(t, { off = [], meta = {} } = {}) {

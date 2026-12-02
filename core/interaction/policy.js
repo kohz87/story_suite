@@ -2,7 +2,7 @@
 
 import { travelKey } from './travelling.js';
 
-const own = Object.freeze(['story-block/fight']);
+const own = Object.freeze([]);
 
 export const STORY_ACTION_POLICY = Object.freeze({
     choosers: 'own',

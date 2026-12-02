@@ -1,7 +1,7 @@
 /* The folding sections under a reply (Rolls, Changes, What next: ui/chat/fold-*.js; mock "Folding sections") and the newest reply's action line.
-   The mock is a dark chat; every colour is mixed from SillyTavern's theme variables, so a light theme gets readable ones. Scoped under .rframe. */
-.rframe{--rf-text:var(--SmartThemeBodyColor,#dcdcd2);
- --rf-box:color-mix(in srgb,var(--SmartThemeChatTintColor,#18191e) 72%,transparent);
+   Always dark (owner, 2 Dec): the colours are fixed, whatever SillyTavern's theme is. Scoped under .rframe. */
+.rframe{--rf-text:#d6d8e1;
+ --rf-box:rgba(23,23,23,.8);
  --rf-line:color-mix(in srgb,var(--rf-text) 13%,transparent);
  --rf-chip:color-mix(in srgb,var(--rf-text) 3%,transparent);
  --rf-dim:color-mix(in srgb,var(--rf-text) 70%,transparent);

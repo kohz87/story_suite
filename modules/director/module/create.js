@@ -2,10 +2,9 @@
 
 import { CALENDAR_KEYS, calendarRule, liveCalendarSettings } from '../../time/tracker/calendar-settings.js';
 import { calendarOf, packCalendarOf, settingsFrom } from '../../time/tracker/time.js';
-import { rareKindsUsed } from '../../rpg/rare.js';
+import { rareKindsUsed } from '../rare-kinds.js';
 import { MODULE_ID, MODULE_NAME, PARTS, STORY_BLOCK_RANGE, VERSION } from './parts.js';
 import { LIVE_HOST, isObject, liveSdk, tryLive } from './shared.js';
-import { fightRunner } from './host.js';
 import { awayTaught } from '../../people/away/away-prompt.js';
 import { namespaced, readsOf, settingsFor } from './settings.js';
 import { memoQueries, partCtx, partTools, partView, withSettingArgs } from './contexts.js';
@@ -26,16 +25,11 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
     const widgets = {};
     const headerControls = [];
     const readsByPart = {};
-    // What the parts are told of the module set: `fights`, whether a fight runner is there (true until
-    // it is known; worked out before each reply's prompt, so the static part is the same bytes for
-    // one set of modules).
-    // It starts from what fightRunner says now (a dormant fight runner is none), true where that cannot be known.
+    // What the parts are told of the module set: `fights` is false (no module runs fights, so the prompt asks for no encounters).
     // `chronicle`, `map`, `routes`: whether the story uses the rare kinds (world and faction lines; landmark and route lines; trip lines),
     // so their grammar is taught only then (the lean diet, 3 Nov). All start false and are learnt from the state before each reply.
-    const env = { fights: fightRunner() ?? true, away: false, chronicle: false, map: false, routes: false, calendarRule: '' };
+    const env = { fights: false, away: false, chronicle: false, map: false, routes: false, calendarRule: '' };
     const learn = view => {
-        const found = fightRunner(view);
-        if (typeof found === 'boolean') env.fights = found;
         if (isObject(view?.state?.domains)) Object.assign(env, rareKindsUsed(view));
         // Whether someone is followed or away (people/away): the away paragraph and grammar line are taught only then, so a chat with neither
         // sends the prompt it always did. The prompt changes when the first person is followed or sent away, and when the last is neither.

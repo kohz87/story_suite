@@ -7,7 +7,6 @@ const api = StoryBlock.api;
 await api.ready;
 api.get('scene.place');            // "Vell Harbour"
 api.get('money.text');             // "6 silver 5 copper"
-api.get('party.me.health');        // "Hurt"
 const off = api.on('story:changed', ({ index, changes }) => console.log(changes));
 ```
 
@@ -41,21 +40,16 @@ Within API version 1 the names, arguments and payload shapes on this page do not
 | `money.text` | The same as the chat writes it (`"6 silver 5 copper"`, `"7 gold"`). |
 | `items` | The party's things, a list of `{ name, qty, kind, note }`. The stacks of one name add up. |
 | `items.<name>`, `items.<name>.qty`, `.kind`, `.note` | One thing (the name as in the bag, any case); `note` only when it has one. |
-| `party` | While the RPG is on: the party's members, a list of `{ name, level, xp, health, mana, stamina, stats }`, in block-id order. A companion who left is not in it. |
-| `party.<name>`, `party.<name>.<field>`, `party.<name>.stats.<stat>` | One member, one field, one stat (`str vit agi dex int luk cha`). |
-| `party.me`, `party.me.<field>` | The reader's own Character: the one named like the persona, else the only Character. `undefined` when it is not clear who the reader is. |
 | `blocks` | The ids of the data-module blocks in the chat (pack blocks included). |
 | `blocks.<blockId>`, `blocks.<blockId>.<field>` | A chat block's visible fields, or one field as it is stored (numbers as numbers, text as text, a `map` field as an object, and `….<field>.<key>` for one key; a List of entries field as a list of objects). A block for characters is read by who: `blocks.<blockId>.<who>.<field>`. |
 
-`health`, `mana` and `stamina` are the words the Party card shows (`"Hurt"`, `"Fresh"`; a Standard block bar's word is spread over its blocks). `level` and `xp` are numbers. A name with dots in it (`items.Mr. Fox's Pie.qty`, `blocks.pack.chat/tracker.hope`) is fine: the path is matched against the names in the chat, not split at every dot. `npc.<name>.<meter>` comes from NPC State Delta 1.10.0 and later (see [Paths from modules](#paths-from-modules)); without that module there are no `npc.*` paths.
 
 ### What is never returned
 
 A value that is hidden reads as `undefined`, and its path is not in `paths()`, in a change list or in a macro:
 
-- A data-module field the pack marks `prompt: false` (hidden from the story): in `blocks.*`, and in `party.*` (a member's hidden level, xp, bar or stat is left out; a hidden Who is the block's name).
-- A block the Blocks screen lists as **Hidden**: no tab and no card (a block with no `show` at all is the same) and no screens or layouts of its own, and not an RPG role block. Such a block has no `blocks.*` path, no change in an event and no macro value.
-- The RPG's role blocks and the party while the RPG is off (off means fully off).
+- A data-module field the pack marks `prompt: false` (hidden from the story): in `blocks.*`.
+- A block the Blocks screen lists as **Hidden**: no tab and no card (a block with no `show` at all is the same) and no screens or layouts of its own. Such a block has no `blocks.*` path, no change in an event and no macro value.
 
 Items, money and the scene have no hidden marks. A value you get is a copy: changing it changes nothing in the story.
 
@@ -87,11 +81,11 @@ In SillyTavern prompts, character cards, regex scripts and status bars:
 |---|---|
 | `{{sb::scene.place}}` | The value as text. |
 | `{{sb::money.text}}` | `6 silver 5 copper` |
-| `{{sb::party.me.health}}` | `Hurt` |
+| `{{sb::scene.place}}` | `Vell Harbour` |
 | `{{sb::items.Healing Draught.qty}}` | `2` |
 | `{{sb::scene.present}}` | `Ren, Mara` (a list is a comma list) |
-| `{{sb::party.me.health::unknown}}` | The fallback (`unknown`) when the path is empty or hidden. This `::` form is the safe one. |
-| `{{sb::party.me.health\|unknown}}` | The same with `\|`; it works, but SillyTavern's engine reads `\|` in a few places of its own, so prefer `::`. |
+| `{{sb::scene.place::unknown}}` | The fallback (`unknown`) when the path is empty or hidden. This `::` form is the safe one. |
+| `{{sb::scene.place\|unknown}}` | The same with `\|`; it works, but SillyTavern's engine reads `\|` in a few places of its own, so prefer `::`. |
 
 The same paths and the same hidden-value rule as `api.get`. An object has no text (use a leaf path, or give a fallback). Output is cut at 300 characters, line breaks become spaces, and `{{` in a value is written with a zero-width space so it is not run again. No expressions, no functions, read-only.
 

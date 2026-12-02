@@ -7,8 +7,7 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { checksModule } from '../../../../modules/checks/module.js';
-import { rareKindsUsed } from '../../../../modules/rpg/rare.js';
-import { fakeFightRunner } from './helpers/fake-fight-runner.js';
+import { rareKindsUsed } from '../../../../modules/director/rare-kinds.js';
 
 const STATIC_KEY = 'story_suite_static';
 const sent = (host, key) => host.st.promptLog.filter(entry => entry.key === key && entry.value).map(entry => entry.value);
@@ -28,7 +27,7 @@ const EVERY_KIND = ['~ time June 3, 1200, 08:00 am', '~ place Harrow | kind: set
     '+ route Harrow — Old Weir | hours: 2 | kind: road', '+ landmark Old Weir | region: the river | kind: ruin'];
 
 test('a quiet story: the Director prompt is short and teaches world and faction separately', async () => {
-    for (const modules of [[], [fakeFightRunner()]]) {
+    for (const modules of [[], []]) {
         const host = await newHost(modules);
         try {
             await host.send('Hello.', reply('Dawn.', ['~ time June 3, 1200, 08:00 am']));
@@ -63,7 +62,7 @@ test('a quiet story: the Director prompt is short and teaches world and faction 
 test('the check rule is the Checks module\'s: said once, with Story Block\'s RPG on or off and with or without a fight module; a check line is read, a stray one too', async () => {
     const alone = await newHost([checksModule]);
     const withRpg = await newHost([checksModule]);
-    const withFights = await newHost([fakeFightRunner(), checksModule]);
+    const withFights = await newHost([checksModule]);
     withRpg.features.set('story-block.rpg', true);
     try {
         for (const host of [alone, withRpg, withFights]) {

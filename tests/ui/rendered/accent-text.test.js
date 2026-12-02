@@ -99,10 +99,9 @@ for (const [name, theme, vars] of CASES) {
         await page.waitForSelector('#hx-frame .world-tab');
         found.push(...await page.evaluate(scan));
         await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
-        await page.waitForSelector('#hx-frame .sov:not([hidden])');
-        if (width < 600) await page.click('#hx-frame .ghome [data-top="settings"]');
+        await page.waitForSelector('#hx-frame .gframe .setup-body');
         await page.click('#hx-frame [data-category="look"] >> visible=true');
-        await page.waitForSelector('#hx-frame .sov .sseg2 [aria-pressed="true"]');
+        await page.waitForSelector('#hx-frame .gframe .sseg2 [aria-pressed="true"]');
         const look = await page.evaluate(scan);
         found.push(...look);
         for (const f of found) {

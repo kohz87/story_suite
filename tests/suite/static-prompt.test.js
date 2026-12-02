@@ -26,8 +26,6 @@ const REPLIES = [
 
 // Scenarios:
 // - default: suiteHost(loaded, { seed: 1 }) with default settings (NPC State's one-pass capture is on by default since 17 Nov, so the NSD key is sent; its own scenario below switches it off) (note: story-block.rpg defaults to false).
-// - lean_rpg_on: sets 'story-block.rpg' = true (CORE_FEATURE.leanRpg in src/v2/features.js;
-//   LEAN_RPG_FEATURE in src/v2/lean-rpg/names.js; gear-inventory.test.js turns it on the same way). Off is the default.
 // - story_director_off: turns off all 'story-director.*' features from host.sdk.features()
 //   (defined in packages/story-director/src/v2/*/index.js; suiteHost always registers SD with no module-off flag).
 // - (the old people_one_pass scenario is the default now: one-pass capture is on by default, so the default sends NSD's own key story_suite_static_people.)
@@ -47,25 +45,6 @@ const SCENARIOS = [
         title: 'NPC State one-pass capture switched off (background scans): no NSD part',
         onePass: false,
         configure: () => {},
-    },
-    {
-        id: 'lean_rpg_on',
-        title: 'Lean RPG feature on (story-block.rpg = true)',
-        configure: host => {
-            host.features.set('story-block.rpg', true);
-        },
-    },
-    {
-        id: 'v1_blocks_on',
-        title: 'Lean RPG on with the four Combat Rules v1 blocks pinned (their prompts are pinned)',
-        configure: async host => {
-            host.features.set('story-block.rpg', true);
-            const { CHOOSER_TEMPLATES } = await import('../../modules/rpg/templates.js');
-            for (const { definition } of CHOOSER_TEMPLATES) {
-                const done = await host.cmd('dm.define', { definition: structuredClone(definition) });
-                assert.ok(done?.ok !== false, `defining the ${definition.name} block should work: ${JSON.stringify(done)}`);
-            }
-        },
     },
     {
         id: 'story_director_off',
@@ -220,8 +199,6 @@ test('every non-default scenario changes the static prompt', { skip }, () => {
         assert.ok(got, `${scenario.id}: scenario did not run`);
         // N7 (G2): the impact caps add no text (code enforces them), so this scenario now reads as the default; it stays to pin exactly that.
         if (scenario.id === 'npc_caps_on') { assert.deepEqual(got, base, 'npc_caps_on: caps add no text'); continue; }
-        // The RPG has no static text of its own while the chat has no blocks (the `? check` line is the Checks module's, taught always).
-        if (scenario.id === 'lean_rpg_on') { assert.deepEqual(got, base, 'lean_rpg_on: the RPG adds no text without blocks'); continue; }
         assert.notDeepEqual(got, base, `${scenario.id}: static text identical to default`);
     }
 });

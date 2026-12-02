@@ -7,6 +7,10 @@ import { ARC_PLANNER_BLOCK } from '../../modules/arc/plan/prompt-block.js';
 import { DEFAULT_PLANNER_PROMPT } from '../../modules/arc/plan/prompt.js';
 import { tokenNames } from '../../core/prompt-blocks/fill.js';
 import { createBlockRegistry } from '../../core/prompt-blocks/registry.js';
+import { NPC_LINES_PROMPT_BLOCKS } from '../../modules/people/lines-prompt-blocks.js';
+import { NPC_RELATIONSHIP_PROMPT_BLOCKS } from '../../modules/people/relationship-prompt-blocks.js';
+import { NPC_GRAMMAR_PROMPT_BLOCKS } from '../../modules/people/grammar-prompt-blocks.js';
+import { AWAY_PROMPT_BLOCKS } from '../../modules/people/away/away-prompt-blocks.js';
 import { createTimelinePart } from '../../modules/people/adapter/timeline.js';
 import { NPC_KIND, MILESTONE_KIND } from '../../modules/people/meters/npc-meters.js';
 
@@ -37,11 +41,15 @@ test('all five blocks register together with unique ids', () => {
   assert.deepEqual(registry.modules(), ['npc-state', 'story-director']);
 });
 
-test('the definition NPC State registers lists the four blocks', () => {
+test('the definition NPC State registers lists the four blocks, then its lines, relationship, grammar and away blocks', () => {
   const kind = { grammar: '', heads: [], after: [], apply: () => {} };
   const part = { features: {}, commands: { 'npc.milestone': () => {} }, kinds: { [NPC_KIND]: kind, [MILESTONE_KIND]: kind }, context: {}, settings: { defaults: {}, schema: {} }, defs: () => [], redact: text => text };
   const deps = { runtime: () => null, queries: {}, enabled: () => true, version: '1', settleMs: 1, settlePollMs: 1, warn() {}, notifyChange() {}, part };
   const { definition } = createTimelinePart({ hosted: true, sdkRef: null }, deps);
-  assert.equal(definition.promptBlocks, PEOPLE_PROMPT_BLOCKS);
-  assert.deepEqual(definition.promptBlocks.map(block => block.id), ['npc-state.feelings', 'npc-state.moments', 'npc-state.memories', 'npc-state.behaviour']);
+  assert.deepEqual(definition.promptBlocks.slice(0, 4), PEOPLE_PROMPT_BLOCKS);
+  assert.deepEqual(definition.promptBlocks.slice(0, 4).map(block => block.id), ['npc-state.feelings', 'npc-state.moments', 'npc-state.memories', 'npc-state.behaviour']);
+  assert.ok(definition.promptBlocks.length > 4 && definition.promptBlocks.some(block => block.id === 'npc-state.lines.header'));
+  const listed = definition.promptBlocks.map(block => block.id);
+  for (const block of [...NPC_LINES_PROMPT_BLOCKS, ...NPC_RELATIONSHIP_PROMPT_BLOCKS, ...NPC_GRAMMAR_PROMPT_BLOCKS, ...AWAY_PROMPT_BLOCKS]) assert.ok(listed.includes(block.id), block.id);
+  assert.equal(listed.includes('npc-state.lines.level'), false, 'the level sentence is code, not an editable block');
 });

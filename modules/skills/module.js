@@ -16,6 +16,7 @@ export const skillsModule = Object.freeze({
     commands: part.commands,
     queries: part.queries,
     context: part.context,
+    promptBlocks: part.promptBlocks,
     features: part.features,
     capture: Object.freeze({
         kinds: Object.freeze(Object.fromEntries(Object.entries(part.kinds).map(([kind, spec]) => [kind, Object.freeze({ ...spec, heads: [...spec.heads] })]))),

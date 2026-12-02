@@ -1,23 +1,19 @@
-// Who a name means for the holding's posts, on a hand-built state: the post check's wider party match, and two unjoined records of one name.
+// Who a name means for the holding's posts, on a hand-built state: a named person at the seat, and two unjoined records of one name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { postProblem } from '../../../modules/data-modules/holding/stays.js';
-import { isDead, samePerson, travels } from '../../../modules/data-modules/holding/person.js';
-import { CHOOSER_TEMPLATES } from '../../../modules/rpg/templates.js';
+import { isDead, samePerson } from '../../../modules/data-modules/holding/person.js';
 
 const pack = JSON.parse(readFileSync(new URL('../../../examples/packs/ersveil-game/pack.json', import.meta.url), 'utf8'));
 const holding = pack.content.dataModules.find(definition => definition.slug === 'holding');
 
-// A party of one sheet, `who`, who never left, and these NPC State dossiers.
-function state(who, npcs) {
-    const definition = structuredClone(CHOOSER_TEMPLATES.find(entry => entry.definition.role === 'character').definition);
-    const fields = Object.fromEntries(Object.entries(definition.state).map(([key, field]) => [key, structuredClone(field.default)]));
-    fields.who = who;
+// A holding pinned, and these NPC State dossiers.
+function state(_who, npcs) {
     const dataModules = {
-        pins: { sheet: { interpreter: 1, definition: { schema: 1, ...definition } }, holding: { interpreter: 1, definition: holding } },
-        active: { 'pack.chat/sheet': { hash: 'sheet' }, 'pack.ersveil-game/holding': { hash: 'holding' } },
-        instances: { 'pack.chat/sheet': { chat: { fields } } },
+        pins: { holding: { interpreter: 1, definition: holding } },
+        active: { 'pack.ersveil-game/holding': { hash: 'holding' } },
+        instances: {},
     };
     return { domains: { dataModules, people: { npcs }, cast: { people: {} } } };
 }
@@ -29,13 +25,12 @@ function post(prefix, name) {
     return postProblem(ctx, prefix, { seat: 'Ravenhold', steward: '' }, { post: 'steward', person: name }, () => false);
 }
 
-test('a travelling companion whose dossier has a longer name and no short alias cannot take a post; the strict match is unchanged', () => {
+test('a person the dossiers name, who is in the scene at the seat, may take a post', () => {
     const prefix = state('Ren', { ren: { name: 'Ren Ashby', aliases: [] } });
-    assert.deepEqual(post(prefix, 'Ren Ashby'), { why: 'Ren Ashby travels with You; only someone who stays at the seat can hold a post' });
-    assert.equal(travels(prefix, 'Ren Ashby'), false, 'a rejoin or a death is judged strictly');
+    assert.deepEqual(post(prefix, 'Ren Ashby'), { who: 'Ren Ashby' });
 });
 
-test('a travelling companion with their own record does not keep another person of that first name from a post', () => {
+test('a person with their own record does not keep another person of that first name from a post', () => {
     const prefix = state('Mara', { one: { name: 'Mara', aliases: [] }, two: { name: 'Mara Vell', aliases: [] } });
     assert.deepEqual(post(prefix, 'Mara Vell'), { who: 'Mara Vell' });
 });

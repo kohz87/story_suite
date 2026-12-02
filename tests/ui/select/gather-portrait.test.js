@@ -16,12 +16,6 @@ test('no party hero and no row: the persona avatar file, encoded; none at all st
   assert.equal(optsOf(readOf([]), {}, () => ({ name1: 'Mira' })).portrait, null);
 });
 
-test('a party hero keeps naming the portrait; the persona fallback is not used', () => {
-  const read = readOf([{ name: 'Astra', portrait: '/img/a.png' }, { name: 'Mira', portrait: '/img/m.png' }]);
-  const opts = optsOf(read, { 'party.pc': { name: 'Astra' } }, () => ({ name1: 'Mira' }));
-  assert.equal(opts.portrait, '/img/a.png');
-});
-
 test('real ST context has no user_avatar: the file is found by name in powerUserSettings.personas', () => {
   const c = { name1: 'Astra', powerUserSettings: { personas: { 'a b.png': 'Astra', 'z.png': 'Other' } } };
   assert.equal(optsOf(readOf([]), {}, () => c).portrait, '/User%20Avatars/a%20b.png');
@@ -40,18 +34,4 @@ test('a stale chat lock naming another persona is never used', () => {
   assert.equal(optsOf(readOf([]), {}, () => c).portrait, '/User%20Avatars/a.png');
   const d = { name1: 'Astra', powerUserSettings: { personas: { 'c.png': 'Other' }, default_persona: 'c.png' }, chatMetadata: { persona: 'c.png' } };
   assert.equal(optsOf(readOf([]), {}, () => d).portrait, null);
-});
-
-test('gearOf asks gear.view for each member\'s own slots: a companion\'s owner is their id, the main character\'s `party`', async () => {
-  const { gearOf } = await import('../../../ui/select/gather.js');
-  const viewed = [];
-  const read = (name, args) => {
-    if (name === 'party.pc') return { id: 'ac_astra' };
-    if (name === 'gear.view') { viewed.push(args?.owner); return { on: true, owner: args?.owner ?? 'party', slots: {} }; }
-    return null;
-  };
-  const gear = gearOf(read, [{ id: 'ac_astra' }, { id: 'ac_pell' }]);
-  assert.deepEqual(viewed, ['party', 'ac_pell']);
-  assert.equal(gear.ac_pell.owner, 'ac_pell');
-  assert.equal(gearOf(() => null, [{ id: 'x' }]).x, null);
 });

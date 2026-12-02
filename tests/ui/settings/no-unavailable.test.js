@@ -6,7 +6,7 @@ import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { createToolsHandle } from '../../../ui/port/tools-handle.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { settingsCategories } from '../../../ui/select/settings-nav.js';
@@ -19,8 +19,7 @@ async function live(t) {
   t.mock.method(console, 'warn', () => {});
   const host = await createHost({ core: true, modules: BUILTIN_MODULES });
   t.after(() => host.close());
-  // The RPG on, so its page is drawn and checked too (it is hidden while the RPG is off); the tools handle gives the Start cards their engine-counted token figures, as in the live view.
-  host.features.set('story-block.rpg', true);
+  // The tools handle gives the Start cards their engine-counted token figures, as in the live view.
   const writes = { settings: host.settings, features: host.features };
   const tools = createToolsHandle({ runtime: host });
   const port = createSbPort({ sdk: host.sdk, writes, tools, selectors: buildSelectors(() => null, host.sdk, tools), rpgValues: () => host.sdk.settings('story-block') });

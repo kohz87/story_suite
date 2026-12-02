@@ -7,7 +7,7 @@
 // entry whose gate holds is opened for the narrator by lore-open.js, which is not learning it).
 
 import { ownersOf } from '../../../people/meters/npc-meters-parts/owners.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { ledgerOf, markLedger } from '../conditions/ledger.js';
 import { clockOf } from '../capture/text.js';
 import { worldEventsOn } from '../capture/world-parts/switch.js';

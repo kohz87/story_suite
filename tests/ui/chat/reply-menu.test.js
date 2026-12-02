@@ -32,7 +32,7 @@ test('the sheet keeps its actions only: Re-read, Discard repair (the undo) and O
   const buttons = sheet.querySelectorAll('button');
   assert.deepEqual(buttons.map(b => b.textContent), ['Re-read this reply', 'Open Suite', 'Close']);
   buttons.forEach(b => b.click());
-  assert.deepEqual(seen, ['reread', 'now', 'close']);
+  assert.deepEqual(seen, ['reread', 'game', 'close']);
   assert.equal(replySheet({}, {}).querySelectorAll('button').length, 0);
   assert.equal(replySheet(undefined).querySelectorAll('button').length, 0);
 });

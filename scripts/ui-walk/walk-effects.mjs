@@ -1,8 +1,7 @@
-// The visible effects the settings walk checks after a change, for the rows that have one (Look, Panel background, the RPG switch, Calendar, a module switch).
+// The visible effects the settings walk checks after a change, for the rows that have one (Look, Panel background, Calendar, a module switch).
 
 const LOOK_ROWS = new Set(['host.panelStyle', 'host.glassStrength', 'host.font', 'host.textSize']);
 const CUSTOM_ONLY = ['world.era', 'world.months', 'world.weekdays', 'world.leapYears'];
-const RPG_SWITCH = /^sub:story-block:story-block\.rpg$/;
 
 // The category a module's own settings are on (its switch is under What the suite tracks).
 const MODULE_PAGES = { 'npc-state-delta': 'people', extras: 'extras' };
@@ -44,18 +43,6 @@ export async function checkEffect(session, control, ctx) {
     const shown = CUSTOM_ONLY.filter(k => ctx.idsAfter.includes(k));
     const pass = custom ? shown.length === CUSTOM_ONLY.length : shown.length === 0;
     return { name: 'Custom-only rows follow Calendar', pass, note: `Calendar ${ctx.to}: ${shown.length ? shown.join(', ') : 'no Custom rows'} shown` };
-  }
-  if (RPG_SWITCH.test(id)) {
-    // The tab strip follows at once; the Settings page list is built when Settings opens, so it is read from a fresh one.
-    const party = await session.page.evaluate(() => [...document.querySelectorAll('.su-strip button, .su-bar button')].some(b => /party/i.test(b.textContent)));
-    await session.closeSettings();
-    await session.openSettings();
-    const seen = { party, section: (await session.sections()).includes('rpg') };
-    await session.gotoSection(ctx.section);
-    await session.controls();
-    const want = on(ctx.to);
-    const pass = seen.section === want && seen.party === want;
-    return { name: 'RPG page and Party tab follow the switch', pass, note: `RPG ${want ? 'on' : 'off'}: Settings › RPG ${seen.section ? 'shown' : 'hidden'}, Party tab ${seen.party ? 'shown' : 'hidden'}` };
   }
   if (id.startsWith('mod:') && !on(ctx.to)) return moduleGreys(session, control, ctx);
   return null;

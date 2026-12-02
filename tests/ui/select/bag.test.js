@@ -1,8 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { selectBag } from '../../../ui/select/bag.js';
-import { BAG_SHAPE } from '../../../ui/contract/bag.js';
-import { checkShape } from '../../../ui/contract/shapes.js';
 
 // inventory.items rows: packages/story-block/src/v2/domains/inventory/queries.js:42-63.
 const row = (o) => ({ stack: 's', def: 'd', name: 'Thing', kind: 'goods', rarity: 'common', value: 5, slot: null, qty: 1, owner: 'party', equipped: null, note: '', from: '', ...o });
@@ -52,6 +50,11 @@ describe('selectBag', () => {
     assert.equal(by.hd, null);
   });
 
+  it('shows the reader\'s own worn piece as worn by the reader (owner party, no roster)', () => {
+    const own = selectBag({ ...BASE, pcId: undefined, items: [row({ stack: 'sw', name: 'Sword', owner: 'party', equipped: 'weapon' })] });
+    assert.equal(own.items[0].wornBy, 'party');
+  });
+
   it('keeps no From text for a record id, and keeps the words a story gave', () => {
     const made = selectBag({ ...BASE, items: [row({ stack: 'a', name: 'A', from: 'rc_3ek5oxik' }), row({ stack: 'b', name: 'B', from: 'the Guild Hall' })] });
     assert.deepEqual(made.items.map(i => i.from), ['', 'the Guild Hall']);
@@ -69,10 +72,6 @@ describe('selectBag', () => {
     assert.equal(selectBag({ ...BASE, currency: undefined }).items[0].worth, '120 coins');
   });
 
-  it('counts In bag and the kind chips over the unworn items the grid shows, and Worn over the worn ones', () => {
-    assert.deepEqual(Object.fromEntries(vm.filters.map(f => [f.key, f.count])), { all: 5, worn: 2, gear: 1, use: 1, supply: 0, goods: 1, material: 1, quest: 1 });
-  });
-
   it('gives an unworn piece the glyph of the slot its def names, so the Party slot sheet finds it; a worn one the place it is worn at', () => {
     const made = selectBag({ ...BASE, items: [
       row({ stack: 'ms', name: 'Mail shirt', kind: 'equipment', slot: 'body' }), row({ stack: 'oh', name: 'Buckler', kind: 'equipment', slot: 'off-hand' }),
@@ -85,47 +84,6 @@ describe('selectBag', () => {
   it('an item\'s description is the sheet\'s paragraph and its note stays its own; no description gives null', () => {
     const made = selectBag({ ...BASE, items: [row({ stack: 'n1', desc: 'A worn brass compass.', note: 'from Mira' }), row({ stack: 'n2', desc: '' })] });
     assert.deepEqual(made.items.map(i => [i.desc, i.note]), [['A worn brass compass.', 'from Mira'], [null, '']]);
-  });
-
-  it('same-named unworn non-gear stacks share a pile key and count once on the chips; gear and other owners do not (29 Nov)', () => {
-    const made = selectBag({ ...BASE, items: [row({ stack: 'm1', name: 'Wolf-Meat', note: 'lean' }), row({ stack: 'm2', name: 'Wolf-Meat', note: 'fat' }), row({ stack: 'm3', name: 'Wolf-Meat', owner: 'torka' }), row({ stack: 'r1', name: 'Rope' })] });
-    const pile = stack => made.items.find(i => i.stack === stack).pile;
-    assert.equal(pile('m1'), pile('m2'));
-    assert.notEqual(pile('m1'), pile('m3'));
-    assert.equal(made.filters.find(f => f.key === 'all').count, 3);
-    assert.equal(made.filters.find(f => f.key === 'goods').count, 3);
-    const gear = selectBag({ ...BASE, items: [row({ stack: 'g1', name: 'Dagger', kind: 'equipment', slot: 'weapon' })] });
-    assert.equal(gear.items[0].pile, undefined);
-  });
-
-  it('returns weight, desc, isNew, soak as null (gaps) and the purse split as null', () => {
-    assert.deepEqual([vm.items[0].weight, vm.items[0].desc, vm.items[0].isNew, vm.items[0].soak], [null, null, null, null]);
-    assert.equal(vm.purse.coins, null);
-    assert.equal(vm.purse.words, '40 marks');
-    assert.equal(vm.purse.rates, null);
-    assert.deepEqual(vm.purse.thisTurn, []);
-  });
-
-  it('builds load from the carry answer, light for normal, and null without one', () => {
-    assert.deepEqual(vm.load, { value: 31, limit: 70, level: 'light', breakdown: [] });
-    assert.equal(selectBag({ ...BASE, gear: { rows: {} } }).load, null);
-    assert.equal(selectBag({ ...BASE, gear: null }).load, null);
-    assert.equal(selectBag({ ...BASE, gear: { carry: { ...GEAR.carry, level: 'over' } } }).load.level, 'over');
-  });
-
-  it('builds pace and transport from the mount answers; property stays empty', () => {
-    assert.deepEqual(vm.pace, { kmDay: 15, by: 'Covered cart', slowed: true, why: '', alt: '' });
-    assert.deepEqual(vm.assets.transport.map(a => [a.id, a.glyph, a.withParty, a.seats, a.condition]), [['dappled-mare', 'mount', true, null, 'rested'], ['covered-cart', 'cart', null, null, null]]);
-    assert.deepEqual(vm.assets.property, []);
-    const none = selectBag({ ...BASE, mounts: null, pace: null });
-    assert.equal(none.pace, null);
-    assert.deepEqual(none.assets.transport, []);
-  });
-
-  it('matches BAG_SHAPE except the named gaps', () => {
-    const errors = checkShape(vm, BAG_SHAPE);
-    const allowed = /(weight|soak|desc|isNew|seats|withParty|coins|rates)\b|purse\.coins|purse\.rates|got null/;
-    assert.ok(errors.every(e => allowed.test(e)), errors.join('\n'));
   });
 
   it('returns null with no inventory answer, and reports rpg off', () => {

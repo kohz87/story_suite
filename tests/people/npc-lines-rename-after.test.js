@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
 import { peopleRig, record as rigRecord } from './helpers/people-rig.js';
-import { partyRenamed } from '../../ui/select/party-renamed.js';
 import { readRecord } from '../../core/persist.js';
 
 // After a story rename: ties stored under an old name, the scene's list, the Party tab, the reader's own Character and locked other names.
@@ -122,19 +121,6 @@ test('a rename of someone the scene does not list leaves the scene as it was', a
     assert.deepEqual(present(s), ['Oren']);
 });
 
-test('refused: the name of the Character the reader plays in the RPG, also when it is neither the persona nor the card', async () => {
-    const party = {
-        id: 'zz-party', name: 'Party', domains: {},
-        queries: { 'party.actors': () => [{ id: 'ac_1', name: 'Kestrel Vane', pc: true }, { id: 'ac_2', name: 'Bram' }], 'party.pc': () => ({ id: 'ac_1' }) },
-    };
-    const s = await make({}, { modules: [party], players: ['Astra', 'The Narrator'] });
-    await s.say([line('kestrel vane')]);
-    assert.equal(her(s).name, OLD);
-    assert.match(problems(s), /player or the character you play/);
-    await s.say([line('Bram')]);
-    assert.equal(her(s).name, 'Bram', 'a companion\'s block name is not the reader\'s');
-});
-
 test('other names locked by the reader: the rename goes through only when the old name is already kept there, else the locked Problem; the list is not written', async () => {
     const kept = await make({ aliases: [OLD, 'the foundling'], manualProfileFields: ['aliases'] });
     await kept.say([line()]);
@@ -158,8 +144,6 @@ test('a record with no stamps container (as a scan makes it) is told as renamed 
     await rig.host.send('Name her.', `She is yours.\n\n<Changes>\n${line()}\n</Changes>`);
     const at = rig.host.store.headIndex();
     assert.equal(await rig.settle(), true);
-    const read = (name, args) => rig.host.sdk.query(name, args);
-    assert.deepEqual(partyRenamed(read, [{ id: 'ac_girl', name: OLD }]), { ac_girl: NEW });
     await rig.reply('On we go.', state => {
         const person = state.npcs.find(npc => npc.id === 'npc_girl');
         person.role = 'a foundling';
@@ -171,7 +155,6 @@ test('a record with no stamps container (as a scan makes it) is told as renamed 
     assert.equal(after().name, OLD);
     assert.equal(after().role, 'a foundling');
     assert.equal(after().fieldChangeMessages.name, undefined);
-    assert.deepEqual(partyRenamed(read, [{ id: 'ac_girl', name: OLD }]), {});
     const live = JSON.stringify(rig.host.head().domains.people);
     rig.host.store.rebuild();
     assert.equal(JSON.stringify(rig.host.head().domains.people), live);

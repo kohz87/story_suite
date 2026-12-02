@@ -5,7 +5,7 @@ import { sha256 } from '../../../world/hash.js';
 import { personaName } from '../../../time/tracker/initiative.js';
 import { cueLines, hereLine, pinned } from '../note.js';
 import { cutPoints, isInt, slotOf } from '../domain.js';
-import { ask, fightOn, foesLeftover, linksOf, packName, partyPlace, pulseResults, presentKeys, roadsOf, seenKeys } from '../entries.js';
+import { ask, fightOn, linksOf, packName, partyPlace, presentKeys, roadsOf, seenKeys } from '../entries.js';
 import { MAX_PEOPLE_ASKED, MAX_SOUGHT, MAX_TOKENS, castRequest, readCast, touches } from '../plan.js';
 import { kindWords } from '../sought.js';
 import { CALL_MS, FEATURE, castOn } from '../settings.js';
@@ -283,9 +283,8 @@ export function createCastHooks({ plans }) {
 
         // 3. Paths cross.
         if (at !== null) {
-            // A Foes slot that has not moved over the last replies (the pulse's records) is a leftover, not a fight (the pulse's own rule).
-            const leanOn = (typeof view?.feature !== 'function' || view.feature('story-block.rpg') !== false) && !foesLeftover(view?.state, pulseResults(view?.state, at));
-            const fight = fightOn(frame.query, view?.state, { leanOn });
+            // No module runs fights now (it was the RPG's), so a Foes block never holds back meetings and rumours.
+            const fight = fightOn(frame.query, view?.state, { leanOn: false });
             const sought = soughtFor(view, print, normalizeType(info?.type), at);
             // A goal pulls only with a real link and only from within reach; from far it is a journey (landing after the real trip), not an arrival.
             const roads = roadsOf(frame.query);
@@ -341,10 +340,10 @@ export function createCastHooks({ plans }) {
         return commands.length ? { commands } : undefined;
     }
 
-    // The `cast.story` step for this reply ([] when nothing changed): dossier places from NPC State, the party from `party.levels`.
+    // The `cast.story` step for this reply ([] when nothing changed): dossier places from NPC State, the people travelling with the reader from `people.travelling`.
     function storyStep(view, slice) {
         const query = queryOf(view);
-        const party = ask(query, 'party.levels', {}, null);
+        const party = ask(query, 'people.travelling', { withAway: true }, null);
         const payload = storyBases(slice, { npcs: view?.state?.domains?.people?.npcs, party: Array.isArray(party) ? party : [], place: partyPlace(query, view?.state)?.place ?? '' });
         return payload ? [{ type: 'cast.story', payload }] : [];
     }

@@ -2,7 +2,7 @@
 // set"), a full cap, or a placeStatus condition where a protected person lives (spec §2, §5: only an authored event may). Asked
 // by the command itself and, before calling it, by the world line (a refused sub-command fails the whole reply on the host). Pure.
 
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { groupOf, resolveAs } from '../../daily/geo-scope.js';
 import { readWorld } from '../world-daily/read-world.js';
 import { refLabel } from '../../daily/region-label.js';

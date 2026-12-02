@@ -4,17 +4,17 @@ import { mountSettings } from './mount.js';
 import { buildSettings } from '../../../../ui/fixtures/settings.js';
 import { renderStartSection, sectionFrame } from '../../../../ui/settings/sections/start.js';
 
-test('What the suite tracks shows scope, three presets (Everything pressed, as in the fixture), the five module boxes with their features open, and one Reset', () => {
+test('What the suite tracks shows scope, three presets (Everything pressed, as in the fixture), the four module boxes with their features open, and one Reset', () => {
   const { page } = mountSettings();
   const el = page('start');
   assert.equal(el.querySelectorAll('.pre').length, 3);
   assert.equal(el.querySelector('.pre[aria-pressed="true"] b').textContent, 'Everything');
   assert.equal(el.querySelector('.custom'), null);
-  assert.equal(el.querySelectorAll('.mod').length, 5);
-  assert.equal(el.querySelectorAll('.msubs').length, 5);
+  assert.equal(el.querySelectorAll('.mod').length, 4);
+  assert.equal(el.querySelectorAll('.msubs').length, 4);
   assert.equal(el.querySelectorAll('.btn2').filter(b => b.textContent === 'Reset to Standard').length, 1);
   assert.equal(el.querySelectorAll('.applies').length, 0);
-  assert.match(el.querySelector('.mod[data-mod="rpg"] .mc').textContent, /^2 of 2 on · ≈ 520 tokens$/);
+  assert.match(el.querySelector('.mod[data-mod="extras"] .mc').textContent, /^\d+ of \d+ on · ≈ \d+ tokens$/);
 });
 
 test('a feature switch change marks Custom and emits the path', () => {
@@ -29,13 +29,13 @@ test('a feature switch change marks Custom and emits the path', () => {
 });
 
 test('a preset emits modules.preset; the scope switch swaps to the New chats set', () => {
-  const { page, calls } = mountSettings({ modules: buildSettings({ rpg: false }).modules });
-  assert.equal(page('start').querySelector('.mod[data-mod="rpg"]').className, 'mod off');
+  const { page, calls } = mountSettings({ modules: buildSettings({ off: 'extras' }).modules });
+  assert.equal(page('start').querySelector('.mod[data-mod="extras"]').className, 'mod off');
   page('start').querySelector('.pre[data-pre="lean"]').click();
   assert.deepEqual(calls.at(-1), ['a', 'modules.preset', 'lean']);
   assert.equal(page('start').querySelector('.pre[aria-pressed="true"] b').textContent, 'Lean');
   page('start').querySelector('.scope .seg button[data-value="newChats"]').click();
-  assert.equal(page('start').querySelector('.mod[data-mod="rpg"]').className, 'mod');
+  assert.equal(page('start').querySelector('.mod[data-mod="extras"]').className, 'mod');
   page('start').querySelectorAll('.btn2').find(b => b.textContent === 'Reset to Standard').click();
   assert.deepEqual(calls.at(-1), ['a', 'modules.reset', 'Reset to Standard']);
 });

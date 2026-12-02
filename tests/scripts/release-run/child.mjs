@@ -20,15 +20,14 @@ const quiet = { warn() {} };
 let sdk = null;
 const sd = SD.createModule({ host: { settings: id => sdk?.settings(id) ?? null, substitute: text => sdk?.substitute(text) } });
 const adapter = NSD.createPeopleAdapter({ suiteApi: { npcs: () => [] }, delta: () => ({ isEnabled: () => true, getNpc: () => null }), host: () => globalThis.StoryBlock, doc: null, timers: {}, logger: quiet });
-async function createHost({ settings = {}, modules = [], lazyRpg = false } = {}) {
-  kit.setRpgLib(lazyRpg ? null : kit.leanRpg);
+async function createHost({ settings = {}, modules = [] } = {}) {
   const st = kit.createFakeContext({ extensionSettings: { storySuite: structuredClone(settings) } });
-  const runtime = kit.createRuntime({ ctx: st.ctx, core: true, modules, createStore: kit.createStore, createCommandBus: kit.createCommandBus, callModel: null, timelineFaults: null, rpgLoad: undefined, onBlocked: null, notify: () => {} });
+  const runtime = kit.createRuntime({ ctx: st.ctx, core: true, modules, createStore: kit.createStore, createCommandBus: kit.createCommandBus, callModel: null, timelineFaults: null, onBlocked: null, notify: () => {} });
   runtime.turn.install({ globalName: null });
   st.interceptor = runtime.turn.interceptor;
   await runtime.turn.onChatChanged();
   runtime.markReady();
-  return { st, ctx: st.ctx, sdk: runtime.sdk, packs: runtime.packs, features: runtime.features, rpgLoader: runtime.rpgLoader, send: (text, reply) => st.send(text, { reply, stopped: false }), close: () => runtime.turn.uninstall({ globalName: null }) };
+  return { st, ctx: st.ctx, sdk: runtime.sdk, packs: runtime.packs, features: runtime.features, send: (text, reply) => st.send(text, { reply, stopped: false }), close: () => runtime.turn.uninstall({ globalName: null }) };
 }
 const probe = await createHost();
 const installed = [];
@@ -53,14 +52,5 @@ await note('prompt', () => JSON.stringify(host.st.lastPrompt ?? null).length > 2
 adapter.stop?.();
 host.close();
 
-// The RPG's library is fetched only when the feature is on (a real import() of a lazy module).
-const lazy = await createHost({ settings: storySuite, lazyRpg: true });
-await note('rpgBefore', () => lazy.rpgLoader.loaded());
-await note('rpgLoad', async () => {
-  lazy.features.set('story-block.rpg', true);
-  await lazy.rpgLoader.ensure({ scan: false });
-  return lazy.rpgLoader.loaded();
-});
-lazy.close();
 restoreCrypto();
 console.log(JSON.stringify(result));

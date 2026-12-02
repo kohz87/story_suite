@@ -22,7 +22,6 @@ test('the roll: refused from a click, skipped for its reasons, recorded once for
     assert.equal(encounterCommand(ctxOf({ cause: 'ui' }), { at: 4 }).code, 'REFUSED');
     assert.equal(encounterCommand(ctxOf(), { at: -1 }).code, 'INVALID');
     assert.equal(encounterCommand(ctxOf({ minutes: null }), { at: 4 }).data.skipped, 'no clock');
-    assert.equal(encounterCommand(ctxOf({ fight: true }), { at: 4 }).data.skipped, 'fight');
     assert.equal(encounterCommand(ctxOf({ pulse: { at: 4, kind: 'CHANCE_MEETING', text: '' } }), { at: 4 }).data.skipped, 'pulse');
     assert.notEqual(encounterCommand(ctxOf({ pulse: { at: 2, kind: 'CHANCE_MEETING', text: '' } }), { at: 4 }).data.skipped, 'pulse', 'another reply\'s pulse');
     assert.equal(encounterCommand(ctxOf({ meeting: { at: 4, keys: ['temiwa'] } }), { at: 4 }).data.skipped, 'meeting');

@@ -6,7 +6,7 @@ import { applyCheck } from './capture.js';
 
 export const CHECKS_MODULE_ID = 'checks';
 
-const { grammar, heads } = part.kinds.check;
+const { grammar, heads } = part.kinds.check; // `grammar` is a function: read when the prompt is built, so a reader's edit applies
 
 /** The module, built once. */
 export const checksModule = Object.freeze({
@@ -18,6 +18,7 @@ export const checksModule = Object.freeze({
     commands: part.commands,
     queries: part.queries,
     context: part.context,
+    promptBlocks: part.promptBlocks,
     capture: Object.freeze({
         kinds: Object.freeze({ check: Object.freeze({ grammar, heads: [...heads] }) }),
         apply: applyCheck,

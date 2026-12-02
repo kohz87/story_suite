@@ -7,7 +7,6 @@ import { createBackStack } from '../../ui/runtime/back-stack.js';
 import { createPrefs } from '../../ui/runtime/prefs.js';
 import { dossierFor } from '../../ui/fixtures/dossier.js';
 import { PEOPLE } from '../../ui/fixtures/people.js';
-import { partyFixture } from '../../ui/fixtures/party.js';
 import { bagFixture } from '../../ui/fixtures/bag.js';
 import { buildJournal } from '../../ui/fixtures/journal.js';
 import { MOMENT } from '../../ui/fixtures/moment.js';
@@ -15,9 +14,6 @@ import { fixture } from '../../ui/fixtures/index.js';
 import { dossierPage } from '../../ui/tabs/people/dossier/dossier.js';
 import { deathSection } from '../../ui/tabs/people/dossier/death.js';
 import { buildPeoplePage } from '../../ui/game/people/people-page.js';
-import { partyTab } from '../../ui/tabs/party/party.js';
-import { memberSheet } from '../../ui/tabs/party/sheet.js';
-import { skillsCard } from '../../ui/tabs/party/skills.js';
 import { itemSheet } from '../../ui/tabs/bag/item-sheet.js';
 import { journalSections } from '../../ui/tabs/journal/journal-sections.js';
 import { openQuestEditor } from '../../ui/tabs/journal/quest-editor.js';
@@ -34,19 +30,19 @@ function portOf(views, answers = []) {
 const ctxOf = (extra = {}, answers = []) => ({ port: portOf(extra.views, answers), prefs: createPrefs({ chatId: 'gates' }), backStack: createBackStack(), go() {}, ...extra });
 const has = (el, selector) => el.querySelector(selector) !== null;
 
-test('the dossier draws Edit, Refresh and the More items only when their command can be answered; the relationship map and Add to party (a join card) need none', () => {
+test('the dossier draws Edit, Refresh and the More items only when their command can be answered; the relationship map needs none', () => {
   installFakeDom();
   const items = el => { el.querySelector('[data-act="menu"]').click(); return el.querySelectorAll('[role="menuitem"]').map(item => item.dataset.act); };
   const none = dossierPage(dossierFor('temiwa'), ctxOf());
   assert.equal(has(none, '[data-act="edit"]'), false);
   assert.equal(has(none, '[data-act="refresh"]'), false);
-  assert.deepEqual(items(none), ['map', 'party-add']);
+  assert.deepEqual(items(none), ['map']);
   const some = dossierPage(dossierFor('temiwa'), ctxOf({}, ['npc.refresh']));
   assert.equal(has(some, '[data-act="refresh"]'), true);
-  assert.deepEqual(items(some), ['map', 'party-add']);
+  assert.deepEqual(items(some), ['map']);
   const all = dossierPage(dossierFor('temiwa'), { ...ctxOf(), port: createFakePort() });
   assert.equal(has(all, '[data-act="edit"]'), true);
-  assert.deepEqual(items(all), ['portrait', 'inspect', 'map', 'add-memory', 'party-add', 'merge', 'delete']);
+  assert.deepEqual(items(all), ['portrait', 'inspect', 'map', 'add-memory', 'merge', 'delete']);
 });
 
 test('+ Add a memory and Mark alive are left out without their commands, and People + Add without its handler', () => {
@@ -60,19 +56,6 @@ test('+ Add a memory and Mark alive are left out without their commands, and Peo
   const people = fixture('default').people;
   assert.equal(buildPeoplePage(people, {}).textContent.includes('+ Add'), false);
   assert.equal(buildPeoplePage(people, { addPerson: () => {} }).textContent.includes('+ Add a person'), true);
-});
-
-test('Party: + Invite, skill Edit and the ⋯ menu need party.invite, rpg.skill.edit and party.bench / export / leave', () => {
-  installFakeDom();
-  const party = partyFixture({ members: 2 });
-  const [first] = party.members;
-  assert.equal(has(partyTab(party, ctxOf()), '.inv'), false);
-  assert.equal(has(partyTab(party, ctxOf({}, ['party.invite'])), '.inv'), true);
-  assert.equal(has(skillsCard(first, ctxOf()), '.edit'), false);
-  assert.equal(has(skillsCard(first, ctxOf({}, ['rpg.skill.edit'])), '.edit'), true);
-  assert.equal(has(memberSheet(first, ctxOf()), '.ibtn[data-more]'), false);
-  assert.equal(has(memberSheet(first, ctxOf({}, ['party.leave'])), '.ibtn[data-more]'), true);
-  assert.equal(has(memberSheet(first, ctxOf({}, ['rpg.stats.spend'])), '.ibtn[data-more]'), false);
 });
 
 test('Bag: Use on… needs item.use', () => {

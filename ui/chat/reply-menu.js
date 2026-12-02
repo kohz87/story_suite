@@ -29,7 +29,7 @@ export function replySheet(menu, handlers = {}) {
       { class: 'tra' },
       on.onReread ? action('Re-read this reply', () => on.onReread()) : null,
       on.onDiscard && vm.repaired === true ? action('Discard repair', () => on.onDiscard()) : null,
-      on.onOpenSuite ? action('Open Suite', () => on.onOpenSuite('now')) : null,
+      on.onOpenSuite ? action('Open Suite', () => on.onOpenSuite('game')) : null,
       on.onClose ? action('Close', () => on.onClose()) : null,
     ),
   );

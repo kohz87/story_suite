@@ -15,7 +15,6 @@ import { packs as livePacks, refreshLore } from '../../packs/index.js';
 import { readCharacterLorebook, stCharacters, stLorebooks, stSettings } from '../../packs/st-adapter.js';
 import { isCarrier } from '../../core/persist.js';
 import { addDrawerButtons, DRAWER_ROW_ID } from './drawer-buttons.js';
-import { createHold, showScreens } from '../port/hold.js';
 import { frameCoalesced } from '../runtime/redraw.js';
 import { attachWizard } from '../wizard/attach.js';
 import { SUITE_VERSION } from '../../core/version.js';
@@ -23,7 +22,7 @@ import { pageHandles } from '../../modules/people/runtime/handles.js';
 import { putChoice as putChoiceIn } from './put-choice.js';
 import { bumpPersonaStamp } from '../select/persona-stamp.js';
 
-const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'party', 'bag', 'fight', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-map', 'world', 'world-view', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'wizard', 'game', 'game-pages'];
+const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'bag-table', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-map', 'world', 'world-view', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'wizard', 'game', 'game-pages'];
 // The Packs page's handle: the same installed-packs store and lorebook reader the old Packs panel uses, and SillyTavern's World Info for a world pack's lorebook.
 const PACKS_HANDLE = Object.freeze({ packs: livePacks, readLorebook: readCharacterLorebook, lore: { read: refreshLore }, lorebooks: { books: stLorebooks(), settings: stSettings() }, characters: stCharacters() });
 const EVENTS = ['head', 'committed', 'turn', 'feature', 'offer'];
@@ -31,8 +30,6 @@ const EVENTS = ['head', 'committed', 'turn', 'feature', 'offer'];
 const ST_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_SWIPED', 'MESSAGE_DELETED', 'MESSAGE_EDITED', 'PERSONA_CHANGED', 'PERSONA_RENAMED'];
 // (a persona's picture replaced or a persona made over an old one: the picture is fetched again, then the surfaces redraw: owner, 20 Nov)
 const PERSONA_PICTURE_EVENTS = ['PERSONA_UPDATED', 'PERSONA_CREATED'];
-// The screen the RPG opens for a fight (the waiting pause, Send while it waits, a fight begun): shown here as the Fight tab, never as the old view's screen.
-const FIGHT_SCREEN = 'story-block/fight';
 
 // The drawer's status line: the version and the modules that started.
 const drawerStatus = sdk => { let names = []; try { names = [...new Set((sdk?.modules?.() ?? []).filter(module => !module.hidden).map(module => module.name))]; } catch { names = []; } return `Story Suite ${SUITE_VERSION} · ${names.join(', ')}`; };
@@ -57,15 +54,13 @@ function addStyles(doc, base) {
 export function turnOn({ doc, base, ctx, StoryBlock }) {
   const links = addStyles(doc, base);
   const prefs = { chat: chatPrefs(ctx), device: userFolds(ctx) };
-  const hold = createHold(doc);
-  const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, hold, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, hold, StoryBlock.cards), rpgValues: () => StoryBlock.sdk?.settings?.('story-block'), prefs, offer: liveOffer, screens: { open: (...args) => wizard?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error) });
+  const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, StoryBlock.cards), prefs, offer: liveOffer, screens: { open: (...args) => wizard?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error) });
   // One device store for the suite and the chat (each write keeps the whole map, so two stores would undo each other's folds).
   const folds = createPrefs({ port, storage: deviceStorage(doc) });
   const suite = mountSuite({ port, doc, host: doc.body, prefs: folds, theme: 'follow', look: () => StoryBlock.sdk?.settings?.() });
-  // The New character wizard and the first-send hold (the port's `open` reaches it first: the old host's window never opens too).
+  // The New character window (the port's `open` reaches it first: the old host's window never opens too).
   const wizard = attachWizard({ doc, ctx, sdk: StoryBlock.sdk, suite, screens: StoryBlock.screens });
-  const entry = addMenuEntry(doc, { label: 'Story Suite', onClick: () => suite.open('now') });
-  const offScreens = showScreens(doc, id => { if (id !== FIGHT_SCREEN) return false; suite.open(port.view('fight') ? 'fight' : 'now'); return true; });
+  const entry = addMenuEntry(doc, { label: 'Story Suite', onClick: () => suite.open('game') });
   const chatEl = () => doc.querySelector('#chat');
   const putChoice = text => putChoiceIn(doc, text); // (adds to the message box on its own line: put-choice.js)
   const openPersonOr = (id, name) => { if (!pageHandles.openPerson?.({ id, name })) suite.open('people'); }; // (the person's own page, the same opener NPC State's "open dossier" uses)
@@ -76,12 +71,12 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const surfaces = createChatSurfaces({
     messagesEl: chatEl(),
     prefs: folds,
-    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: tab => suite.open(tab), onOpenPerson: openPersonOr }),
+    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: page => suite.open(page), onOpenPerson: openPersonOr }),
     handlers: {
       onEdit: editReply, onRereadAt: rereadAt,
       onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) rereadAt(at); },
-      onOpenSuite: tab => suite.open(tab), onFight: () => suite.open('fight'), onPoints: () => suite.open('party'), onOverdue: () => suite.open('journal'), onOffers: () => { suite.open('now'); suite.settings(); }, // (the pack offers live in Settings › Packs and trackers now)
-      onJoin: name => (name ? openPersonOr('', name) : suite.open('people')), onOpenPerson: openPersonOr, onChoice: putChoice,
+      onOpenSuite: () => suite.open('game'), onOverdue: () => suite.open('story'), onOffers: () => suite.settings(), // (the pack offers live in Settings › Packs and trackers now)
+      onOpenPerson: openPersonOr, onChoice: putChoice,
     },
   });
   // NPC State's "open this person's dossier" (a present card, the world's People list, its public openDossier) opens it here.
@@ -90,7 +85,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   let button = null;
   let sheet = null;
   const refresh = () => {
-    addDrawerButtons(doc, { onSettings: () => { suite.open('now'); suite.settings(); }, onOpen: () => suite.open('now'), title: `Story Suite ${SUITE_VERSION}`, status: drawerStatus(StoryBlock.sdk) });
+    addDrawerButtons(doc, { onSettings: () => suite.settings(), onOpen: () => suite.open('game'), title: `Story Suite ${SUITE_VERSION}`, status: drawerStatus(StoryBlock.sdk) });
     const vm = port.view('chat', { replies: drawnReplies(chatEl()) });
     surfaces.refresh(vm);
     // The head reply's own action bar (the reply the sheet is about), not the last message's: that may be the reader's.
@@ -106,7 +101,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
         if (sheet) { sheet.remove(); sheet = null; return; }
         const close = () => { sheet?.remove(); sheet = null; };
         sheet = replySheet(port.view('chat', { replies: [] })?.replyMenu, {
-          onOpenSuite: tab => suite.open(tab),
+          onOpenSuite: () => suite.open('game'),
           // The sheet is the head reply's: Re-read reads its (possibly edited) text again.
           onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); close(); if (at >= 0) port.reread(at); },
           // The sheet is the head reply's: its repaired lines are taken out and the reply is read again (the repair is not asked again).
@@ -137,7 +132,6 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
     for (const off of offs) off();
     for (const name of ST_EVENTS) if (types[name]) ctx()?.eventSource?.removeListener?.(types[name], frame.request);
     for (const name of PERSONA_PICTURE_EVENTS) if (types[name]) ctx()?.eventSource?.removeListener?.(types[name], pictureChanged);
-    offScreens();
     if (pageHandles.openPerson === openPerson) pageHandles.openPerson = null;
     wizard.destroy();
     suite.destroy();

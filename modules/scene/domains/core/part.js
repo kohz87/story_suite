@@ -12,9 +12,7 @@ import { moneyLine, resolveCurrency } from '../../../inventory/money.js';
 import { renderInventoryTab } from './inventory-tab.js';
 import { renderSceneTab } from './scene-tab.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
-import { DESC_TEACH } from '../../../inventory/desc-teach.js';
-import { BAG_TEACH } from '../../../inventory/bag-teach.js';
-import { rpgLib } from '../../../rpg/rpg-lazy.js';
+import { INVENTORY_PROMPT_BLOCKS } from '../../../inventory/prompt-blocks.js';
 import { CORE_BUDGET, CORE_SETTINGS } from './constants.js';
 import { blockText } from '../../../../core/prompt-blocks/block-text.js';
 import { CORE_PROMPT_BLOCKS } from './prompt-blocks.js';
@@ -42,7 +40,7 @@ const firstReader = view => (Number.isInteger(view?.chat?.readers) ? view.chat.r
  * tabs }), for a host that merges parts. `hooks(name) → fn[]` in module-id order (the registry's
  * `hooks`); `settings()` → this module's settings. Without them no hooks run and the currency is gold.
  */
-export function createCorePart({ hooks = () => [], settings = () => ({}), hookEntries = null, problem = null, economy = () => null, youRank = () => null, query = null, rpgOn = () => false, persona = () => '', readers = () => null, greetingOnly = () => null, chatEmpty = () => false } = {}) {
+export function createCorePart({ hooks = () => [], settings = () => ({}), hookEntries = null, problem = null, economy = () => null, youRank = () => null, query = null, persona = () => '', readers = () => null, greetingOnly = () => null, chatEmpty = () => false } = {}) {
     const hookList = name => {
         const fns = hooks(name);
         return Array.isArray(fns) ? fns.filter(fn => typeof fn === 'function') : [];
@@ -75,6 +73,8 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
     const currency = () => resolveCurrency(env.settings());
     const text = id => blockText(CORE_PROMPT_BLOCKS, id);
     const kind = (grammar, apply) => ({ grammar, apply });
+    // A reader's edit may hold line breaks; a grammar with one is dropped from the prompt (grammarOf), so the item teaching is joined on one line.
+    const oneLine = wording => wording.trim().replace(/\s*\n\s*/g, ' ');
     return {
         domains: {
             // `weather`, `you` and `mounts` are scratch: a later reply's `~ weather` (or the part of `~ you` it writes) replays after the first one's reply is deleted;
@@ -86,10 +86,10 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...mountsCommands },
         // The greeting's start line names the place the story starts at (start-place.js).
         hooks: { chatStart: startPlaceHook },
-        // The party's riders for `mounts.pace`: the RPG's characters who have not left, else the one reader.
-        queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: state => (rpgOn() ? Math.max(1, (rpgLib()?.partyOf(state) ?? []).filter(person => !person.left).length) : 1) }) },
+        // `mounts.pace` counts the one reader as the rider.
+        queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: () => 1 }) },
         kinds: {
-            item: kind(() => text('scene.item.line') + text('scene.item.gear') + text('scene.item.supply') + ` ${DESC_TEACH} ${BAG_TEACH}`, (ctx, line) => captureItem(ctx, line, env)),
+            item: kind(() => text('scene.item.line') + text('scene.item.gear') + text('scene.item.supply') + ` ${oneLine(blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.desc'))} ${oneLine(blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.containers'))}`, (ctx, line) => captureItem(ctx, line, env)),
             coin: kind(CORE_KINDS.coin.grammar, (ctx, line) => captureCoin(ctx, line, env)),
             place: kind(CORE_KINDS.place.grammar, (ctx, line) => capturePlace(ctx, line)),
             present: kind(CORE_KINDS.present.grammar, (ctx, line) => capturePresent(ctx, line)),
@@ -103,7 +103,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             // Half the budget for the lines that always go, half for the optional overflow.
             tail(view) {
                 const chars = CORE_BUDGET * 4;
-                const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args), view?.state?.domains?.party ?? null)) : null;
+                const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args))) : null;
                 const hidden = unbornAmong((name, args) => view.query(name, args), view?.state?.domains?.scene?.present ?? []);
                 const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null, lead: leadOf(view) }), ...(mounts ? [mounts] : [])];
                 // The encumbered condition, when the carry module reports it (one short line).

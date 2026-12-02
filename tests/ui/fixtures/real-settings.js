@@ -3,7 +3,7 @@ import { createHost } from '../../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 
-const KEEP = ['look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'addons', 'budgets'];
+const KEEP = ['look', 'people', 'bag', 'world', 'director', 'money', 'extras', 'models', 'addons', 'budgets'];
 
 /** The live path's own call: ui/select/build.js settings(), on a host that starts with the shipped defaults. */
 export async function realSettings({ worldEvents = false } = {}) {
@@ -11,7 +11,6 @@ export async function realSettings({ worldEvents = false } = {}) {
   console.warn = () => {};
   const host = await createHost({ core: true, modules: BUILTIN_MODULES });
   console.warn = warn;
-  host.features.set('story-block.rpg', true); // the RPG and fights page is listed only while the RPG is on: the dump has every page
   if (worldEvents) host.features.set('story-director.world-events', true);
   try { return structuredClone(buildSelectors(() => null, host.sdk).settings()); } finally { host.close(); }
 }

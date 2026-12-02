@@ -21,7 +21,7 @@ export function readerLoad(state, tools, env, how = {}) {
     const held = state?.domains?.scene?.mounts;
     const rows = held && typeof held === 'object' && Object.keys(held).length ? mountRowsOf(tools) : [];
     // (the party's names only matter to a mount row that names someone: with no rows nothing asks for them)
-    const crew = how.riders === false || !rows.length ? [] : partyNames(query, state?.domains?.party ?? null, { persona: how.stored !== true });
+    const crew = how.riders === false || !rows.length ? [] : partyNames(query, { persona: how.stored !== true });
     return ownLoadOf(state?.domains?.inventory, { fixed: settings.loadLimit, rows, place: state?.domains?.scene?.place?.name ?? '', crew });
 }
 

@@ -1,6 +1,6 @@
 // Story Director v2, tracker part (initiative): the initiative step, its beforeGenerate hook and its tail line.
 
-import { toSlot } from '../../../rpg/slot.js';
+import { toSlot } from '../../../../core/slot.js';
 import { INITIATIVE } from './config.js';
 import { isInt } from './shared-guards.js';
 import { cooldownOf, initiativeOn, settingsOf } from './settings.js';

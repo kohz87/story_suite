@@ -5,6 +5,8 @@ import { createNpcCommands } from '../npc-meters-commands.js';
 import { createNpcQueries } from '../npc-meters-queries.js';
 import { createNpcPrompt } from '../npc-meters-prompt.js';
 import { noteKinds } from '../../notes/npc-notes-kinds.js';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { NPC_GRAMMAR_PROMPT_BLOCKS } from '../../grammar-prompt-blocks.js';
 import { createNpcReaders } from './readers.js';
 import { createNpcRecords } from './records.js';
 import { createNpcRun } from './run.js';
@@ -106,7 +108,7 @@ export function createNpcPart(hooks = {}) {
         queries,
         kinds: {
             [NPC_KIND]: { grammar: '', heads: ['~ npc', '+ npc'], apply: toNamesake(dispatch), after: ['time', 'present', 'place'] },
-            [MILESTONE_KIND]: { grammar: '+ milestone Name — the turning point that just happened between you (once, when a bond changes for good; e.g. + milestone Person A — a promise was kept)', apply: toNamesake(captureLine), feature: FEATURE_STAGES, after: ['time'] },
+            [MILESTONE_KIND]: { grammar: () => blockText(NPC_GRAMMAR_PROMPT_BLOCKS, 'npc-state.line.milestone'), apply: toNamesake(captureLine), feature: FEATURE_STAGES, after: ['time'] },
             ...noteKinds(toNamesake(captureLine)),
             memory: { grammar: '', heads: ['~ memory'], apply: toNamesake(memoryApply), after: ['time', 'present', 'place', 'npc', 'milestone', 'lie', 'know', 'taste', 'tie'] },
             reveal: { grammar: '', heads: ['~ reveal'], apply: toNamesake(secretApply), after: ['time', 'present', 'place', 'npc'] },

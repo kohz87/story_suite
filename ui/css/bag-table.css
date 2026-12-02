@@ -1,0 +1,39 @@
+/* Styles for the Bag tab as a table: a header (Item, Qty, Description), folding top categories (▶ closed, ▼ open) nested up to three levels with
+   indented headers, rows on thin lines, and Edit and Drop on each row. The design's paper and fixed tints. */
+.bag-table{display:flex;flex-direction:column;gap:10px;min-width:0;container-type:inline-size;font:400 14px/1.45 var(--su-font);color:#d6d8e1}
+.su-root:not(.su-embed) .bag-table{background:#171717;border-radius:12px;padding:8px}
+.bag-head{display:grid;grid-template-columns:minmax(0,1.2fr) 40px minmax(0,1fr) 96px;gap:8px;padding:0 8px;font:900 12px var(--su-font);color:#a4a7b6}
+.bag-head span:nth-child(2){text-align:right}
+.bag-table details{border:1px solid #1e212c;border-radius:10px;overflow:hidden;background:#171717;min-width:0}
+.bag-table details.bag-l2,.bag-table details.bag-l3{border:0;border-radius:0;background:none;overflow:visible}
+.bag-table details>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:44px;padding:0 10px;list-style:none;cursor:pointer;background:#151226;font:900 13.5px var(--su-font);color:#c9cbd9;border-bottom:1px solid #1e212c}
+.bag-table details:not([open])>summary{border-bottom:none}
+.bag-table details>summary::-webkit-details-marker{display:none}
+.bag-table details>summary::before{content:'▶';display:inline-block;width:16px;font-size:10px;color:#adafbe}
+.bag-table details[open]>summary::before{content:'▼'}
+.bag-table details.bag-l2>summary{padding-left:22px;background:none;border-bottom:none;font:900 12.5px var(--su-font);color:#adafbe}
+.bag-table details.bag-l3>summary{padding-left:34px;background:none;border-bottom:none;font:900 12.5px var(--su-font);color:#adafbe}
+.bag-table details>summary small{color:#a4a7b6;font-weight:800}
+.bag-table details.bag-l2>summary,.bag-table details.bag-l3>summary{min-height:44px;margin:0}
+.bag-table details.bag-l2>summary small,.bag-table details.bag-l3>summary small{display:none}
+.bag-table details>.su-fold-body{padding:4px 10px 6px}
+.bag-table details.bag-l2>.su-fold-body,.bag-table details.bag-l3>.su-fold-body{padding:0 0 0 22px}
+.bag-row{display:grid;grid-template-columns:minmax(0,1.2fr) 40px minmax(0,1fr) 96px;grid-template-areas:'name qty desc acts';gap:2px 8px;align-items:center;padding:3px 8px;border-bottom:1px solid #181b25;font-size:13.5px}
+.bag-row.bag-new{box-shadow:inset 3px 0 0 #22b07a}
+.bag-row:last-child{border-bottom:none}
+.bag-name{grid-area:name;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.bag-qty{grid-area:qty;text-align:right;font-weight:800;color:#bebfd0;font-variant-numeric:tabular-nums}
+.bag-desc{grid-area:desc;min-width:0;font-size:12.5px;color:#adafbe;overflow-wrap:anywhere}
+.bag-acts{grid-area:acts;display:flex;gap:4px;justify-content:flex-end}
+/* a narrow card gives the name the whole first line (Item, Qty); the description and the actions share the line under it */
+@container (max-width: 559px){
+.bag-row{grid-template-columns:minmax(0,1fr) 96px;grid-template-areas:'name qty' 'desc acts'}
+.bag-head{grid-template-columns:minmax(0,1fr) 96px}
+.bag-head span:nth-child(3),.bag-head span:nth-child(4){display:none}
+.bag-desc:empty{display:none}
+.bag-table details.bag-l2>.su-fold-body,.bag-table details.bag-l3>.su-fold-body{padding-left:10px}
+.bag-table details.bag-l2>summary{padding-left:14px}
+.bag-table details.bag-l3>summary{padding-left:22px}
+}
+.bag-table .bag-acts button{min-width:44px;min-height:44px;padding:0 8px;font:800 12px var(--su-font);color:#c7c9cf;border:1px solid #222330;border-radius:7px;background:#171717;cursor:pointer}
+.bag-table .bag-acts .bag-drop{color:#e58b87;border-color:#4b2724;background:#251312}

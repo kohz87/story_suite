@@ -61,7 +61,7 @@ function itemRow(kind, gear, test) {
           <span class="chip key" data-if="it.key" title="${html(S.keyTitle)}">${html(S.key)}</span>
           <span class="rarity">{{ it.rarity }}</span>
           <span class="cond muted" data-if="it.cond != null" title="${html(S.condTitle)}">{{ it.cond }}/100</span>
-          <span class="owner muted" data-if="it.owner != 'party'">{{ state.party.actors[it.owner].name }}</span>`;
+          <span class="owner muted" data-if="it.owner != 'party'">{{ state.people.npcs[it.owner].name }}</span>`;
     // Gear on, line 2: who has it (Equipped · name, or the lock and Bound · name for a cast member's signature piece), the key, who holds it.
     // The line is always there, so every row is as tall as the next.
     const line2 = `
@@ -69,7 +69,7 @@ function itemRow(kind, gear, test) {
           <span class="chip eq worn-by" data-if="${row}.by != '' && ${row}.bound == null" title="${html(G.equippedByTitle, { name: '{{ ' + row + '.by }}' })}">${html(G.equippedBy, { name: '{{ ' + row + '.by }}' })}</span>
           <span class="chip eq worn-by bound" data-if="${row}.bound != null" title="${html(G.boundTitle, { name: '{{ ' + row + '.bound.who }}' })}">${LOCK}${html(G.boundBy, { name: '{{ ' + row + '.bound.who }}' })}</span>
           <span class="chip key" data-if="it.key" title="${html(S.keyTitle)}">${html(S.key)}</span>
-          <span class="owner muted" data-if="it.owner != 'party'">{{ state.party.actors[it.owner].name }}</span>
+          <span class="owner muted" data-if="it.owner != 'party'">{{ state.people.npcs[it.owner].name }}</span>
         </div>`;
     // Line 3: the condition (bar and word together), then the note (muted), one line; a faint dot only between parts that are there.
     const detail = gear ? `
@@ -111,9 +111,7 @@ function itemRow(kind, gear, test) {
         </div>
           ${gear ? foldPanel('equip', 'use-on', bagPiece, html(G.equipWho), equipWho) : ''}
           ${foldPanel('use', 'use-on', "it.kind == 'consumable' && len(q.gear.users[it.stack]) > 0", html(S.useOn), `
-            <button class="ss-button" data-each="q.gear.users[it.stack] as who" data-if="who.via != 'rpg.useItem'" data-command="item.use"
-                    data-payload='{"stack":"{{ it.stack }}","target":"{{ who.id }}"}' title="${html(S.useOnWho, { name: '{{ it.name }}' })}">{{ who.name }}</button>
-            <button class="ss-button" data-each="q.gear.users[it.stack] as who" data-if="who.via == 'rpg.useItem'" data-command="rpg.useItem"
+            <button class="ss-button" data-each="q.gear.users[it.stack] as who" data-command="item.use"
                     data-payload='{"stack":"{{ it.stack }}","target":"{{ who.id }}"}' title="${html(S.useOnWho, { name: '{{ it.name }}' })}">{{ who.name }}</button>`)}
           ${foldPanel('drop', 'drop', gear ? BOUND_FREE : '', html(S.dropAsk, { name: '{{ it.name }}' }), `
             <button class="ss-button ss-button-danger" data-if="it.qty != 1" data-command="inventory.drop"

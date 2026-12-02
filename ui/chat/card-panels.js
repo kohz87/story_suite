@@ -1,17 +1,18 @@
 // What each tab under the newest reply's card shows: the suite's own tab views (You, Bag, Here, World, Journal), drawn in the chat in the suite's
-// light look. A tab that wants another screen opens the suite there.
+// dark look. A tab that wants another screen opens the suite there.
 import { h } from '../kit/dom.js';
 import { createTabViews } from '../shell/tab-views.js';
 import { applyTheme } from '../theme/apply.js';
-import { GLASS_LIGHT } from '../theme/tokens.js';
+import { GLASS_DARK } from '../theme/tokens.js';
 
-const VIEW = Object.freeze({ you: 'party', bag: 'bag', here: 'here', world: 'world', journal: 'journal' });
+const VIEW = Object.freeze({ you: 'you', bag: 'bag', here: 'here', world: 'world', journal: 'journal' });
+const GAME_PAGES = new Set(['people', 'calendar', 'story', 'pulse']);
 const empty = () => h('p', { class: 'cp-none' }, 'Nothing here yet.');
 
 /**
  * The panels of the card's tabs → { sig(tab) → what the panel was drawn from (a change draws it again), node(tab, focusPerson?) → its content }.
  * `port` the suite's port (none: every tab is empty); `prefs`, `backStack`, `doc` as the suite's tabs take them;
- * `onSuite(tab)` opens the suite on a tab; `onOpenPerson(id, name)` opens a person's page. `focusPerson()` answers once with the person Here shows first.
+ * `onSuite(page)` opens the game screen on a page; `onOpenPerson(id, name)` opens a person's page. `focusPerson()` answers once with the person Here shows first.
  */
 export function createCardPanels({ port = null, prefs = null, backStack = null, doc = globalThis.document, onSuite = () => {}, onOpenPerson = () => {} } = {}) {
   const viewOf = tab => (VIEW[tab] ? port?.view(VIEW[tab]) ?? null : null);
@@ -21,10 +22,10 @@ export function createCardPanels({ port = null, prefs = null, backStack = null, 
     if (!vm) return empty();
     // (the suite's styles are scoped to its root class, so the panel wears it; `su-embed` takes the window's own box away again: reply-card.css)
     const root = h('div', { class: 'su-root su-embed' });
-    applyTheme(root, GLASS_LIGHT, { scheme: 'light' });
+    applyTheme(root, GLASS_DARK, { scheme: 'dark' });
     const go = (to, args) => {
       if (to === 'people' && args?.personId) onOpenPerson(args.personId, '');
-      else if (to && to !== VIEW[tab]) onSuite(to);
+      else if (GAME_PAGES.has(to)) onSuite(to);   // (a tab stays in the chat row: the full tab host is not opened from a card)
       if (args && to !== 'people') port.command('suite.go', { tab: to, ...args });
     };
     const build = createTabViews({ port, prefs, backStack, back: backStack, doc, go, focusPerson, sheetHost: root, width: () => root.clientWidth ?? 0, refresh: () => {} });

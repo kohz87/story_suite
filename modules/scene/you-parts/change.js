@@ -1,8 +1,8 @@
-// Putting {{user}}'s look parts into the scene draft, the Rank checked against the pack and the Guild record. Pure.
+// Putting {{user}}'s look parts into the scene draft, the Rank checked against the pack. Pure.
 
 import { isPlainObject } from '../domains/common.js';
 import { YOU_PARTS, YOU_SHORT } from '../constants.js';
-import { guildOf, rankAgrees, rankLabelIn } from './rank.js';
+import { rankLabelIn } from './rank.js';
 
 // Puts the given parts into the scene: a part that differs replaces that part only (one op each, so a replay after an earlier
 // reply was deleted keeps the other part as the replies still there left it). Nothing differs: nothing is written.
@@ -18,18 +18,6 @@ export function changeYou(ctx, parts, { dropRank = false, problems = [], born = 
         if (!dropRank || Object.keys(parts).length < keptAlone) ctx.fail('INVALID', problem);
         parts = { ...parts };
         delete parts.rank;
-    }
-    // With the pack's Guild module in the story, the rank follows it: a story line that claims otherwise is left out with one plain Problem.
-    // Only for a reply marked `youRank` (turn/rule-marks.js): a reply captured before it, run again, keeps its rank line as it was.
-    if (dropRank && parts.rank && ctx.carrier?.rules?.includes('youRank')) {
-        let guild = null;
-        try { guild = guildOf(ctx.read('dataModules'), ctx.query); } catch { guild = null; }
-        if (!rankAgrees(parts.rank, guild)) {
-            add(`The ${guild.label} record says you ${guild.registered ? `are rank ${guild.letter}` : 'are not registered'}, so "rank" was not used (it follows that record).`);
-            if (Object.keys(parts).length < keptAlone) ctx.fail('INVALID', problem);
-            parts = { ...parts };
-            delete parts.rank;
-        }
     }
     const scene = ctx.draft('scene');
     const held = isPlainObject(scene.you) ? scene.you : null;

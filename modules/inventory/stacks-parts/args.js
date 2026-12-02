@@ -1,6 +1,6 @@
 // Reading and checking the quantity, owner and text arguments of a stack command.
 
-import { OWNER_RE, isPlainObject } from '../../scene/domains/common.js';
+import { OWNER_RE } from '../../scene/domains/common.js';
 import { trimText } from '../../scene/names.js';
 import { isCount } from '../state.js';
 
@@ -16,18 +16,14 @@ export function ownerArg(ctx, value, fallback = 'party') {
     return owner;
 }
 
-// An actor who can hold things now (B3-7): the party, or a member the party module lists
-// (`party.actors` when a module answers it, else the `party` domain's actors). An `ac_` id nobody
-// has is refused, so nothing is handed to someone who is not there.
+// Someone who can hold things now: the party, or a person NPC State lists as travelling with the reader (`people.travelling`). An id nobody
+// travelling has is refused, so nothing is handed to someone who is not there.
 function ownerKnown(ctx, owner) {
     if (owner === 'party') return true;
     try {
-        const list = ctx.query('party.actors');
-        if (Array.isArray(list)) return list.some(actor => actor?.id === owner);
-    } catch { /* no module answers party.actors: the domain, if there is one */ }
-    let party = null;
-    try { party = ctx.read('party'); } catch { party = null; }
-    return isPlainObject(party?.actors) && Object.hasOwn(party.actors, owner);
+        const list = ctx.query('people.travelling');
+        return Array.isArray(list) && list.some(person => person?.id === owner);
+    } catch { return false; }
 }
 
 export function receiverArg(ctx, value, fallback = 'party') {

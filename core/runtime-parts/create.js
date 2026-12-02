@@ -7,8 +7,6 @@ import { SETTING as ASSIST_SETTING, TIMEOUT_MS as ASSIST_TIMEOUT_MS, createAssis
 import { CORE_FEATURE, createFeatureStore } from '../features.js';
 import { createCardSettings } from '../../packs/card-settings.js';
 import { currencyOffer } from '../../modules/inventory/money.js';
-import { skipOf } from '../../modules/rpg/start-notes.js';
-import { XP_RATE_SETTING, xpRateFrom, xpRateOf } from '../../modules/rpg/levels.js';
 import { connectionFor } from '../model-call/connection-for.js';
 import { MODEL_CALL_ERRORS, createCallQueue, createModelCalls, createOwnCalls, profileName, stModelCall } from '../model-call.js';
 import { readRecord } from '../persist.js';
@@ -29,7 +27,6 @@ import { createTimeline, withRuleOverlay } from '../timeline/index.js';
 import { createStore as realStore } from '../store.js';
 import { createTurn, substituteNames } from '../turn.js';
 import { flagOn } from '../runtime/flags.js';
-import { createRpgLoader, rpgLib } from '../../modules/rpg/rpg-lazy.js';
 import { createPublicApi } from '../public-api.js';
 import { createPublicPaths } from '../persist/public-paths.js';
 import { initialWithStart, packsFor, withPackCurrency } from '../runtime/start.js';
@@ -42,8 +39,7 @@ import { HOST_VERSION } from './version.js';
  * profile, system, signal }) → text (the assist helpers' and sdk.callModel's model call), modelTimeoutMs? (sdk.callModel's default limit),
  * live?() (SillyTavern's live getContext(); default: globalThis.SillyTavern's, else ctx), fetch?, page? (for
  * beforeunload; default: globalThis.window), timelineFaults? ({ at(phase) }, a test seam: called at every phase of a save
- * point, a restore and a native change), rpgLoad?() → the RPG's library (default: import('../lean-rpg/index.js'); the code is fetched only when the
- * feature is on or the chat holds the RPG's records, rpg-lazy.js) }) → { registry, settings, features, store, bus, events, sdk, turn,
+ * point, a restore and a native change)) }) → { registry, settings, features, store, bus, events, sdk, turn,
  * markReady, initial, packs, setDialog, ownCalls, timeline }. `timeline` is the host's side of sdk.timeline
  * (src/v2/timeline/, docs/v2/TIMELINE.md): `host` (prepare, activate, abort, recover, nativeEvent, registerParticipant, with the
  * host's authority bound) and `capability`; it is never given to a module. `ownCalls` marks Story Suite's own model calls on the chat's connection (model-call.js). `features` is createFeatureStore() (the reader's choices). `ctx` is SillyTavern's context (or the testkit's fake); `packs` a
@@ -52,7 +48,7 @@ import { HOST_VERSION } from './version.js';
 export function createRuntime({
     ctx, packs = null, core = true, modules = [], createStore = realStore, createCommandBus = realBus,
     notify, onBlocked = null, onSaveError = null, onRegister = null, branch = null, callModel = null, modelTimeoutMs = undefined,
-    live = () => globalThis.SillyTavern?.getContext?.() ?? ctx, fetch = null, page = globalThis.window ?? null, timelineFaults = null, rpgLoad = undefined,
+    live = () => globalThis.SillyTavern?.getContext?.() ?? ctx, fetch = null, page = globalThis.window ?? null, timelineFaults = null,
 } = {}) {
     let features = null;
     let events = null;
@@ -129,14 +125,12 @@ export function createRuntime({
             // The chatter the reader may send back to the story (its setting): the replies and how to read one.
             // The head reply's index too, for `scene.moved` (the store is made below; asked only later).
             // Whether Story Director's World screen is there (it shows the chatter; else Scene does: `scene.chatter`).
-            extras: { chatId: () => (typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : ctx.chatId) ?? '', interaction: () => sdk?.interaction ?? null, promptChat: () => chatterReaders.prompt.messages(ctx.chat), headChat: () => chatterReaders.head.messages(ctx.chat), repliesChat: () => ({ chat: ctx.chat, faded: chatterReaders.head.faded() }), sceneChat: () => chatterReaders.scene.messages(ctx.chat), display, headIndex: () => store.headIndex(), stateBefore: index => store.before(index), proofs: () => store.proofs(), receipts: () => store.receipts?.() ?? [], problems: () => store.problems?.() ?? [], readers: () => readersOf(), greetingOnly: () => greetingOnlyOf(), chatEmpty: () => Array.isArray(ctx.chat) && ctx.chat.length === 0, rpgOn: () => registry.featureOn(CORE_FEATURE.leanRpg), persona: () => { try { return (live() ?? ctx)?.name1 ?? ''; } catch { return ctx?.name1 ?? ''; } }, portrait: () => personaPortrait(live() ?? ctx), worldShown: () => registry.screens().some(screen => screen.id === DEFAULT_HIDDEN[SCENE_SCREEN_ID]) },
+            extras: { chatId: () => (typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : ctx.chatId) ?? '', interaction: () => sdk?.interaction ?? null, promptChat: () => chatterReaders.prompt.messages(ctx.chat), headChat: () => chatterReaders.head.messages(ctx.chat), repliesChat: () => ({ chat: ctx.chat, faded: chatterReaders.head.faded() }), sceneChat: () => chatterReaders.scene.messages(ctx.chat), display, headIndex: () => store.headIndex(), stateBefore: index => store.before(index), proofs: () => store.proofs(), receipts: () => store.receipts?.() ?? [], problems: () => store.problems?.() ?? [], readers: () => readersOf(), greetingOnly: () => greetingOnlyOf(), chatEmpty: () => Array.isArray(ctx.chat) && ctx.chat.length === 0, persona: () => { try { return (live() ?? ctx)?.name1 ?? ''; } catch { return ctx?.name1 ?? ''; } }, portrait: () => personaPortrait(live() ?? ctx), worldShown: () => registry.screens().some(screen => screen.id === DEFAULT_HIDDEN[SCENE_SCREEN_ID]) },
             version: HOST_VERSION,
             interaction: kindId => registry.interaction(kindId),
             flagOn: name => flagOn(() => ctx.extensionSettings, name),
             timeline: () => timeline,
-            dataModules: { state: () => store.head(), lifecycle: id => registry.lifecycle(id), restore: () => registry.restore(), boardOn: () => registry.featureOn(CORE_FEATURE.leanRpg), rpgReplaced: () => !registry.featureOn(CORE_FEATURE.leanRpg) && registry.featureOrReplacementOn(CORE_FEATURE.leanRpg), persona: () => { try { return (live() ?? ctx)?.name1 ?? ''; } catch { return ctx?.name1 ?? ''; } } },
-            // The RPG's hooks read the chat and its metadata; no model is asked for rolls.
-            leanRpg: { callModel: (prompt, options = {}) => assistCall(prompt, options), chat: () => ctx.chat, metadata: () => { try { return (live() ?? ctx)?.chatMetadata ?? null; } catch { return ctx?.chatMetadata ?? null; } }, onPlanning: working => events?.emit('head', { index: store.headIndex(), reason: working ? 'fight-start' : 'fight-start-done' }) },
+            dataModules: { state: () => store.head(), lifecycle: id => registry.lifecycle(id), restore: () => registry.restore(), persona: () => { try { return (live() ?? ctx)?.name1 ?? ''; } catch { return ctx?.name1 ?? ''; } } },
             packs: packPart,
             // Due events are the host's own system cues: straight to the bus (the public sdk only runs
             // the reader's 'ui' actions), with the same 'committed' event the sdk sends.
@@ -174,7 +168,6 @@ export function createRuntime({
                 // The story's Place, Present, Wallet and Carried lines as the narrator was given them (for the repair of a reply with no block).
                 persona: () => { try { return String((live() ?? ctx)?.name1 ?? ''); } catch { return String(ctx?.name1 ?? ''); } },
                 state: () => stateLinesOf(registry, () => makeView({ store, registry, settings, chat: ctx.chat })),
-                skip: skipOf(() => chatMetadata()),
                 chat: () => ctx.chat,
                 chatId: () => ctx.getCurrentChatId?.() ?? ctx.chatId ?? '',
                 hasKind: kind => {
@@ -258,59 +251,34 @@ export function createRuntime({
         substitute: text => substituteNames(text, ctx), dialog: (screenId, opts) => dialogOpener?.(screenId, opts) ?? null,
         dialogCurrent: () => dialogCurrent?.() ?? null, reread: (index, options) => turn?.reread(index, options), callModel: modelCalls.callModel, timeline, seed: () => turn?.seed(), cardSettings,
         flag: name => flagOn(() => ctx.extensionSettings, name),
-        interactionDeps: { meta: () => { try { return (live() ?? ctx)?.chatMetadata ?? null; } catch { return ctx?.chatMetadata ?? null; } }, save: () => { try { const c = live() ?? ctx; (c.saveMetadata ?? c.saveMetadataDebounced)?.call(c); } catch { /* the choice lasts this page only */ } }, // (the reader as the party roster finds them: the Character named like the persona, else the only Character, else the first one (as the rolls do), so a persona that is not a Character's name still plays its fight)
-            persona: () => { let name = ''; try { name = String((live() ?? ctx)?.name1 ?? ''); } catch { name = String(ctx?.name1 ?? ''); } try { const actors = rpgLib()?.rosterOf(store.head(), name)?.actors ?? []; return (actors.find(actor => actor.pc) ?? actors[0])?.name ?? name; } catch { return name; } } } });
+        interactionDeps: { meta: () => { try { return (live() ?? ctx)?.chatMetadata ?? null; } catch { return ctx?.chatMetadata ?? null; } }, save: () => { try { const c = live() ?? ctx; (c.saveMetadata ?? c.saveMetadataDebounced)?.call(c); } catch { /* the choice lasts this page only */ } },
+            persona: () => { try { return String((live() ?? ctx)?.name1 ?? ''); } catch { return String(ctx?.name1 ?? ''); } } } });
     sdk = made.sdk;
     registerOwnCardSettings();
-    // Story Block's own owner of card settings: the RPG and the XP rate. Applying persists exactly as Settings → RPG does
-    // (the feature store's set, the settings' set).
+    // Story Block's own owner of card settings: the money sections of a game pack. Applying persists exactly as the Settings page does.
     function registerOwnCardSettings() {
-        const onOff = value => (value ? 'on' : 'off');
         // The sections of a game pack Story Block's own settings fill (Tools: Export settings as a game pack); read from the reader's own settings (not the pack currency laid over them).
         const io = { read: key => base(CORE_MODULE_ID)?.[key], write: (key, value) => settings.set(CORE_MODULE_ID, key, value) };
         cardSettings.registerOwn({
             owner: CORE_MODULE_ID,
             label: 'Story Block',
-            // (fetched when the export is asked for: the page start reaches neither the RPG's code nor the pack checker)
+            // (fetched when the export is asked for: the page start does not reach the pack checker)
             loadSections: async () => {
-                const [money, rpg] = await Promise.all([import('../../modules/scene/domains/core/game-sections.js'), import('../../modules/rpg/game-sections.js')]);
-                return { ...money.moneySections(io), ...rpg.rpgSections(io) };
+                const money = await import('../../modules/scene/domains/core/game-sections.js');
+                return money.moneySections(io);
             },
-            keys: {
-                rpg: { label: 'RPG', valueText: onOff, valid: value => typeof value === 'boolean' },
-                rpgXpRate: { label: 'XP rate', valueText: value => `${value}%`, valid: value => xpRateOf(value) !== null },
-            },
-            read: key => (key === 'rpg' ? registry.featureOn(CORE_FEATURE.leanRpg) === true
-                : xpRateFrom(settings(CORE_MODULE_ID) ?? {})),
-            apply: async values => {
-                const applied = [];
-                for (const [key, value] of Object.entries(values)) {
-                    if (key === 'rpg') {
-                        if (features.set(CORE_FEATURE.leanRpg, value) !== undefined) applied.push(key);
-                    } else if (key === 'rpgXpRate' && xpRateOf(value) !== null) {
-                        if (settings.set(CORE_MODULE_ID, XP_RATE_SETTING, value) !== undefined) applied.push(key);
-                    }
-                }
-                return { applied };
-            },
+            keys: {},
+            read: () => undefined,
+            apply: async () => ({ applied: [] }),
         });
     }
     const initial = () => initialWithStart(registry);
     // While stored packs wait for the checker the turn writes no state (their start would be missing): the turn asks `hold`, and `landed` says when to look again.
     initial.hold = () => { try { return packPart?.packs?.unchecked?.() ?? null; } catch { return null; } };
     initial.landed = () => { try { return packPart?.packs?.ready?.(); } catch { return undefined; } };
-    // The RPG's code comes in before a chat that needs it is read (the turn awaits `prepare`), and the moment the reader switches the feature on.
-    const rpgLoader = createRpgLoader({
-        ...(rpgLoad ? { load: rpgLoad } : {}),
-        featureOn: () => registry.featureOn(CORE_FEATURE.leanRpg), chat: () => ctx.chat, metadata: chatMetadata, problem: entry => turn?.report(entry),
-    });
-    events.on('feature', () => { rpgLoader.ensure({ scan: false }); });
     // The pack checker too (packs/installed.js): fetched at once when packs are stored, awaited before a chat is read; undefined when nothing is to be waited for.
     const checkerReady = () => { try { return packPart?.packs?.ready?.(); } catch { return undefined; } };
-    const prepareLibs = options => {
-        const rpg = rpgLoader.ensure(options), checker = checkerReady();
-        return rpg && checker ? Promise.all([rpg, checker]) : rpg ?? checker;
-    };
+    const prepareLibs = () => checkerReady();
     checkerReady();
     turn = createTurn({ ctx, live, store, bus, timeline, registry, settings, events, onBlocked, initial, prepare: options => prepareLibs(options), ownPrompt: eventData => ownCalls.owns(eventData), ...(notify ? { notify } : {}) });
     // The public API (public-api.js, docs/v2/PUBLIC-API.md): the head state read through the queries and readers that exist, events after the store has written.
@@ -321,7 +289,6 @@ export function createRuntime({
         state: () => store.head(),
         before: index => { try { return store.before?.(index) ?? null; } catch { return null; } },
         ask: (state, name, args) => runQuery(registry, state, name, args, { receipts: () => store.receipts?.() ?? [] }),
-        rpgOn: () => registry.featureOn(CORE_FEATURE.leanRpg),
         persona: apiPersona,
         events,
         publicPaths,
@@ -339,5 +306,5 @@ export function createRuntime({
     /** `writes`: the reader's own stores for the Story Suite view (the public sdk reads settings and has no setter). */
     const notes = createCardNotes({ root: () => ctx.extensionSettings, save: () => ctx.saveSettingsDebounced?.() });
     const writes = Object.freeze({ settings: Object.freeze({ set: (id, key, value) => settings.set(id, key, value), keep: notes.keep, kept: notes.kept }), features: Object.freeze({ set: (id, on) => features.set(id, on) }), prompts: createPromptActions(prompts) });
-    return { writes, registry, settings, features, store, bus, events, sdk, api, turn, rpgLoader, setGuardRefresh, markReady: made.markReady, bindPanels: made.bindPanels, initial, packs: packPart, cardSettings, setDialog, display, ownCalls, callQueue, timeline };
+    return { writes, registry, settings, features, store, bus, events, sdk, api, turn, setGuardRefresh, markReady: made.markReady, bindPanels: made.bindPanels, initial, packs: packPart, cardSettings, setDialog, display, ownCalls, callQueue, timeline };
 }

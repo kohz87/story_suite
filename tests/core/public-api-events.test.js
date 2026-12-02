@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../testkit/index.js';
 import { createPublicApi, createReaders, diffLeaves, plainText } from '../../core/public-api.js';
 import { createEvents } from '../../core/sdk.js';
-import { sheetDomain, character } from '../modules/rpg/helpers.js';
+import { sheetDomain } from './helpers/sheet-domain.js';
 import { skip, reply, settle, record, blocksModule } from './public-api.helpers.js';
 
 // ---- the events ----------------------------------------------------------------------------------------------------------------------------

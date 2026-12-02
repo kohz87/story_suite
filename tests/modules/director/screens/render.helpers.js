@@ -3,7 +3,7 @@ import { installFakeDom } from '../../../helpers/director/ui-fake-dom.js';
 import { resolveData, runtime, skipReason } from './helpers/runtime.js';
 import { calendar, makeQueries, makeRunner } from './helpers/fixtures.js';
 import { screens } from '../../../../modules/director/screens/index.js';
-import { toSlot } from '../../../../modules/rpg/slot.js';
+import { toSlot } from '../../../../core/slot.js';
 import { headState } from './helpers/fixtures.js';
 
 export const skip = runtime ? false : skipReason;

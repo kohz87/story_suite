@@ -11,10 +11,3 @@ test('the item sheet keeps a worded origin and drops a receipt id', () => {
   assert.equal(from('a'), '');
   assert.equal(from('b'), 'Saltmarsh ruin');
 });
-
-import { selectRpgRows } from '../../../ui/select/rpg-rows.js';
-
-test('the "Over the load limit" row reads "Built in", not a bare "rule"', () => {
-  const row = selectRpgRows({}).find(r => r.key === 'rpg.overLoad');
-  assert.equal(row.value, 'Built in');
-});

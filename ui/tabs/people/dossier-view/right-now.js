@@ -1,9 +1,14 @@
 // Builds the Right now section: the mood word with its feeling, energy and control bars (NPC State's -3..+3 scale, drawn from the middle), then Where and Doing.
 // A person away has no place or doing of now: their last place and last sighting stand in.
 import { h } from '../../../kit/dom.js';
-import { sectionHead, factBox, factGrid } from './blocks.js';
+import { sectionHead } from './blocks.js';
+import { textBlock } from './box-clamp.js';
 
 const AXES = Object.freeze([['feeling', 'Feeling', 'f0'], ['energy', 'Energy', 'f1'], ['control', 'Control', 'f2']]);
+const filled = text => text !== null && text !== undefined && text !== '';
+const box = (label, text) => (filled(text) ? h('div', { class: 'db1' }, h('div', { class: 'bl' }, label), textBlock(text)) : null);
+/** A two-column grid of the boxes that have something (Right now keeps its own grid beside the mood box); null when none has. */
+const grid2 = (boxes, className) => { const shown = boxes.filter(Boolean); return shown.length ? h('div', { class: ['dgrid', className] }, shown) : null; };
 const cap = text => (text ? text[0].toUpperCase() + text.slice(1) : '');
 const lower = text => (text ? text[0].toLowerCase() + text.slice(1) : '');
 
@@ -42,7 +47,7 @@ export function rightNowSection(d) {
   const mood = d.mood || bars.length
     ? h('div', { class: 'db1 dmood' }, h('div', { class: 'bl' }, 'Mood'), d.mood ? h('p', { class: 'mw' }, cap(d.mood)) : null, bars.length ? h('div', { class: 'dbars' }, bars) : null)
     : null;
-  const facts = factGrid([factBox('Where', where), factBox('Doing', doing ? lower(doing) : null), factBox('Thinking', d.now?.thought ?? null), factBox('Said', d.now?.said ?? null)], { className: 'dfacts' });
-  const grid = factGrid([mood, facts], { className: mood ? 'dnow' : 'dnow nomood' });
+  const facts = grid2([box('Where', where), box('Doing', doing ? lower(doing) : null), box('Thinking', d.now?.thought ?? null), box('Said', d.now?.said ?? null)], 'dfacts');
+  const grid = grid2([mood, facts], mood ? 'dnow' : 'dnow nomood');
   return grid ? h('section', { class: 'dsec', dataset: { section: 'now' } }, sectionHead('Right now'), grid) : null;
 }

@@ -6,7 +6,7 @@ import { storyDirectorModule } from '../../../modules/director/module.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 
 // `first({ host, port })`: run before the page opens (a row that shows only under another setting, or a page that shows only while its module is on).
@@ -61,33 +61,8 @@ test('World: a number held to the engine range is redrawn in its box and says it
   assert.equal(note.hidden, true, 'a number kept as typed clears the note');
 });
 
-test('RPG: Level cap 100 shows 99 and XP rate 101 shows 100 at once, each saying its range; an in-range number is left as typed', async t => {
-  const { row, type } = await open(t, 'rpg', ({ host }) => host.features.set('story-block.rpg', true));
-  const note = key => row(key).querySelector('.snote');
-  assert.equal((await type('rpg.levelCap', '100')).value, '99');
-  assert.equal(note('rpg.levelCap').hidden, false);
-  assert.equal(note('rpg.levelCap').textContent, 'Level cap is 1-99; kept 99.');
-  assert.equal((await type('rpg.levelCap', '0')).value, '1');
-  assert.equal(note('rpg.levelCap').textContent, 'Level cap is 1-99; kept 1.');
-  assert.equal((await type('rpg.xpRate', '101')).value, '100');
-  assert.equal(note('rpg.xpRate').textContent, 'XP rate is 50-300 in steps of 25; kept 100.');
-  assert.equal((await type('rpg.xpRate', '150')).value, '150');
-  assert.equal(note('rpg.xpRate').hidden, true);
-});
-
-test('RPG: an empty Level cap is refused with the reason under the row, not a bare "cannot be saved"', async t => {
-  const { row, type } = await open(t, 'rpg', ({ host }) => host.features.set('story-block.rpg', true));
-  await type('rpg.levelCap', '');
-  const note = row('rpg.levelCap').querySelector('.snote');
-  assert.equal(note.hidden, false);
-  assert.equal(note.textContent, 'It takes a whole number, 1-99.');
-});
-
-test('the ports say why: a word a choice does not have, and a Look number held to its schema range', async t => {
-  const { port } = await open(t, 'rpg', ({ host }) => host.features.set('story-block.rpg', true));
-  const odd = await port.command('settings.set', { key: 'rpg.difficulty', value: 'Brutal' });
-  assert.equal(odd.ok, false);
-  assert.equal(odd.message, 'Choose one of: Gentle, Standard, Harsh, Custom.');
+test('the ports say why: a word a choice does not have, a number held to its range and a Look number held to its schema range', async t => {
+  const { port } = await open(t, 'world');
   const tempo = await port.command('settings.set', { key: 'world.tempo', value: 9 });
   assert.deepEqual([tempo.ok, tempo.message], [false, 'Tempo is a number from 0.25 to 4.']);
   const when = await port.command('settings.set', { key: 'director.when', value: 'Sometimes' });

@@ -58,9 +58,6 @@ test('a day\'s facts: places, money in and out, fights, NPC stages, world news, 
         r('wallet.pay', { module: 'story-block', cause: 'ui', summary: 'The party pays 3 gold (32 gold left).', data: { owner: 'party', amount: 3, now: 32 } }),
         r('quest.finish', { summary: 'You turn in Rat Cellar: 3 rats beaten (target 3), 30 gold paid.', narrate: true, data: { quest: 'th_aaaaaaaa', paid: { amount: 30 } } }),
         r('capture.quest', { summary: 'You turn in Lost Ring: goal met, 12 gold paid.', narrate: true, data: { thread: 'th_bbbbbbbb', turnIn: { paid: { amount: 12 } } } }),
-        r('combat.end', { module: 'encounter-example', summary: 'Victory over 2 Wolves: 7 gold.', narrate: true, data: { session: 'fs_1', outcome: 'won', foes: [], loot: { money: 7, items: [] } } }),
-        r('combat.flee', { module: 'encounter-example', summary: 'You get away from the Troll.', narrate: true, data: { session: 'fs_2', outcome: 'fled', foes: [] } }),
-        r('combat.act', { module: 'encounter-example', summary: 'Ren hits the Troll.', data: { session: 'fs_2', status: 'active' } }),
         r('trade.sell', { module: 'encounter-example', cause: 'ui', summary: 'Sold Rope for 4 gold.', data: { kind: 'sell', total: 4 } }),
         r('trade.buy', { module: 'encounter-example', cause: 'ui', summary: 'Bought Lamp for 6 gold.', data: { kind: 'buy', total: 6 } }),
         r('capture.npc', { module: 'npc-state-delta', summary: 'Mira: trust reached Friend. Mira: trust 18 → 25.', narrate: true, data: { name: 'Mira', stages: [{ meter: 'trust', from: 'Wary', to: 'Friend' }] } }),
@@ -75,17 +72,17 @@ test('a day\'s facts: places, money in and out, fights, NPC stages, world news, 
     // Only the wallet and recorded legacy quest payments count as money moved.
     // Ren's own purse (not the party's) is not the party's money.
     assert.deepEqual(facts.money, { in: 82, out: 8 });
-    assert.deepEqual(facts.fights, { count: 2, won: 1, lost: 0, fled: 1 });
+    assert.deepEqual(facts.fights, { count: 0, won: 0, lost: 0, fled: 0 }, 'no module reports fights any more');
     assert.deepEqual(facts.npcs, ['Mira: trust Wary → Ally']);
     assert.deepEqual(facts.world, ['World: Red Plague is now ongoing — the docks close.']);
-    // What the story was told comes first; nothing another section tells, no fight blow-by-blow, no echoed line.
+    // What the story was told comes first; nothing another section tells, no echoed line.
     assert.ok(facts.happened.includes('You turn in Rat Cellar: 3 rats beaten (target 3), 30 gold paid.'));
-    // Nine to tell, all kept (a day keeps up to MAX_HAPPENED lines, the Journal sorts them by kind).
+    // Seven to tell, all kept (a day keeps up to MAX_HAPPENED lines, the Journal sorts them by kind).
     assert.equal(MAX_HAPPENED, 40);
-    assert.equal(facts.happened.length, 9);
+    assert.equal(facts.happened.length, 7);
     assert.equal(facts.more, 0);
     assert.ok(facts.happened.includes('Brom: tension 5 → 9.'));
-    assert.ok(facts.happened.indexOf('Sold Rope for 4 gold.') > facts.happened.indexOf('You get away from the Troll.'), 'kept in the order they came');
+    assert.ok(facts.happened.indexOf('Sold Rope for 4 gold.') > facts.happened.indexOf('You turn in Lost Ring: goal met, 12 gold paid.'), 'kept in the order they came');
     for (const text of facts.happened) {
         assert.doesNotMatch(text, /^Director: |scene moves|receives|Ren hits|^World:/, text);
     }
@@ -274,13 +271,6 @@ test('3c: NPC State\'s "Away: noted" tick (people away, only the memory of an ab
     assert.deepEqual(entryOf([r('npc.tick', { module: 'npc-state-delta', summary: 'Away: noted' }), r('capture.item', { module: 'story-block', summary: 'The party gains Rope.' })], D).happened.map(item => item.text), ['The party gains Rope.']);
 });
 
-test('5: the fight board\'s "Fight won: …" counts as a fight of the day', () => {
-    const facts = factsOf([clock(D * DAY + 60), r('rpg.fight', { module: 'story-block', summary: 'Fight won: Astra +60 XP.' }), r('rpg.fight', { module: 'story-block', summary: 'Fight lost: the party flees.' })]);
-    assert.deepEqual(facts.fights, { count: 2, won: 1, lost: 1, fled: 0 });
-    assert.ok(facts.happened.includes('Fight won: Astra +60 XP.'));
-    assert.deepEqual(facts.tags[facts.happened.indexOf('Fight won: Astra +60 XP.')], 'rpg.fight');
-});
-
 test('7: a full day keeps up to 40 lines with their tags (valid); a short day keeps a compact list by kind, at most about 1 KB, valid and read by the search', () => {
     const many = Array.from({ length: 45 }, (_, i) => r('capture.item', { module: 'story-block', summary: `Lost Thing${i} x${i + 1} (0 left).` }));
     const facts = factsOf([clock(D * DAY), ...many]);
@@ -303,17 +293,6 @@ test('7: a full day keeps up to 40 lines with their tags (valid); a short day ke
     const okEntry = entryOf([clock(D * DAY), r('quest.step', { summary: 'S.', data: { thread: 'th_aaaaaaaa' } })], D);
     assert.deepEqual(validateDays({ dayFacts: { [entryKey]: okEntry } }), []);
     assert.match(validateDays({ dayFacts: { [entryKey]: { ...okEntry, happened: [{ text: 'a', told: false, type: 'has space' }] } } }).join(' '), /happened/);
-});
-
-test('F2: the fight board\'s real receipt (a system receipt, not narrated) is counted, listed as an event and kept in the digest', () => {
-    const fight = (summary, fields = {}) => r('rpg.fight', { module: 'story-block', cause: 'system', narrate: false, summary, ...fields });
-    const entry = entryOf([clock(D * DAY + 60), fight('Fight won: Astra +60 XP.')], D);
-    assert.deepEqual(entry.fights, { count: 1, won: 1, lost: 0, fled: 0 });
-    assert.deepEqual(entry.happened.map(item => [item.text, item.type]), [['Fight won: Astra +60 XP.', 'rpg.fight']]);
-    assert.equal(classify({ type: 'rpg.fight', text: 'Fight won: Astra +60 XP.' }), 'events');
-    const facts = factsOf([clock(D * DAY + 60), fight('Fight won: Astra +60 XP.')]);
-    assert.match(makeDigest(D, facts, { date: 'Day' }).line, /1 fight \(1 won\)/);
-    assert.deepEqual(bucketDay({ happened: facts.happened, tags: facts.tags }), { events: ['Fight won: Astra +60 XP.'] });
 });
 
 test('F4: real receipt types land in their kind (inventory and gear, money set, the look and the weather are not events)', () => {

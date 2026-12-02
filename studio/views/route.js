@@ -53,7 +53,7 @@ export const EDITORS = Object.freeze({
     top: Object.freeze({ id: 'overview', format: 'overview', kind: 'overview', version: 'overview', name: 'overview', author: 'overview', description: 'overview', requires: 'overview', recommends: 'overview' }),
     world: Object.freeze({ lore: 'lore', cast: 'cast', places: 'places', routes: 'routes', regions: 'regions', realms: 'regions', placeKinds: 'kinds', routeKinds: 'kinds', markets: 'kinds',
         conditions: 'conditions', start: 'start', worldEvents: 'events', events: 'events', templates: 'templates', powers: 'powers', scores: 'powers', items: 'items', foes: 'items' }),
-    game: Object.freeze({ calendar: 'game-calendar', currency: 'game-money', economy: 'game-money', weather: 'game-weather', names: 'game-names', you: 'game-rules', rpg: 'game-rules', pacing: 'game-rules',
+    game: Object.freeze({ calendar: 'game-calendar', currency: 'game-money', economy: 'game-money', weather: 'game-weather', names: 'game-names', you: 'game-rules', pacing: 'game-rules',
         meterPresets: 'game-trackers', dataModules: 'game-trackers', start: 'game-start' }),
 });
 

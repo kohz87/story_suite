@@ -3,15 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { goneOwners } from '../../../modules/inventory/gear/views-parts/gone.js';
 
-const state = { domains: { party: { actors: { ac_domain001: { name: 'Held' } } } } };
-const stacks = ['party', 'ac_pc000001', 'ac_listed001', 'ac_domain001', 'ac_gone00001'].map(owner => ({ owner }));
-const roster = { members: [{ id: 'ac_listed001', name: 'Ren' }], pc: 'ac_pc000001' };
+const stacks = ['party', 'npc_listed', 'npc_gone'].map(owner => ({ owner }));
+const roster = { members: [{ id: 'npc_listed', name: 'Ren' }] };
 
-test('only a holder the roster and the party domain do not hold has left; their name is the caller\'s, else "Someone who left"', () => {
-    assert.deepEqual([...goneOwners(state, stacks, roster, () => 'Mara')], [['ac_gone00001', 'Mara']]);
-    assert.deepEqual([...goneOwners(state, stacks, roster, () => '')], [['ac_gone00001', 'Someone who left']]);
+test('only a holder the travelling roster does not list has left; their name is the caller\'s, else "Someone who left"', () => {
+    assert.deepEqual([...goneOwners(null, stacks, roster, () => 'Mara')], [['npc_gone', 'Mara']]);
+    assert.deepEqual([...goneOwners(null, stacks, roster, () => '')], [['npc_gone', 'Someone who left']]);
 });
 
 test('with no roster answering nobody has left', () => {
-    assert.equal(goneOwners(state, stacks, null, () => 'Mara').size, 0);
+    assert.equal(goneOwners(null, stacks, null, () => 'Mara').size, 0);
 });

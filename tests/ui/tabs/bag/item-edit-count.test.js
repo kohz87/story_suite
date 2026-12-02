@@ -14,7 +14,7 @@ function setup() {
   inv.stacks.it_lant0002 = stack('it_lant0002', 'story/lantern', 1);
   inv.stacks.it_lant0003 = stack('it_lant0003', 'story/lantern', 1);
   const h = createHarness(rules, { state });
-  const read = (type, args) => h.query?.(type, args) ?? h.read?.(type, args);
+  const read = (type, args) => { try { return h.query?.(type, args) ?? h.read?.(type, args); } catch { return null; } };   // (a query nothing answers reads null, as on the page)
   const bag = () => buildSelectors(() => null, null).bag(read);
   return { h, bag };
 }

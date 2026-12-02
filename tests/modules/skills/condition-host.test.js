@@ -22,7 +22,7 @@ test('hit, heal and rest lines and a straining check change the reader, and a mi
     quiet(host);
     live('hits, a check and a heal');
     await host.st.deleteMessage(first);
-    assert.deepEqual(you(host), [0, 1], 'only the third reply\'s changes are left of the wounds (-1 +1)');
+    assert.deepEqual(you(host), [1, 1], 'the heal finds no wound left, so the later hit lands in full (1 step)');
     live('delete the first hit');
     await host.st.deleteMessage(second - 1);
     live('delete the check');

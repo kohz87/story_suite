@@ -11,14 +11,13 @@ import { packsFor } from '../../../../core/runtime.js';
 import { stCapabilities } from '../../../../packs/st-adapter.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { validateChronicle } from '../../../../modules/world/chronicle/domain.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 async function newHost() {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module] });
+    host = await createHost({ modules: [module] });
     return host;
 }
 
@@ -40,7 +39,7 @@ test('on the host: Story Director declares chronicle-lasting, so a pack that req
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
     assert.deepEqual(module.capabilities, ['chronicle-lasting']);
-    host = await createHost({ modules: [fakeFightRunner(), module] });
+    host = await createHost({ modules: [module] });
     assert.deepEqual(host.sdk.modules().find(entry => entry.id === 'story-director').capabilities, ['chronicle-lasting']);
     const saved = await withBlock(host, async part => {
         assert.ok(stCapabilities().includes('chronicle-lasting'));

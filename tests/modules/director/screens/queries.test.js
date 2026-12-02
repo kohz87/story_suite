@@ -7,7 +7,7 @@ import {
 } from './helpers/fixtures.js';
 import { calendarSetting, createScreensPart, readerWords } from '../../../../modules/director/screens/index.js';
 import { agendaSteps } from '../../../../modules/director/screens/queries.js';
-import { toSlot } from '../../../../modules/rpg/slot.js';
+import { toSlot } from '../../../../core/slot.js';
 
 const { run } = makeRunner();
 

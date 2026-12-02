@@ -1,4 +1,4 @@
-// The skill words of Combat Rules v1 a pack may write (pinned to modules/rpg/combat/numbers.js and names-parts/stats.js by a test): the types, the ranks and the resource words.
+// The skill words of Combat Rules v1 a pack may write: the types, the ranks and the resource words.
 
 export const SKILL_TYPES_V1 = Object.freeze(['attack', 'area', 'defence', 'speed', 'focus', 'heal', 'utility']);
 export const SKILL_RANKS_V1 = Object.freeze(['novice', 'apprentice', 'adept', 'expert', 'master', 'grandmaster', 'legend']);

@@ -7,7 +7,7 @@ import { createSettings } from '../../../core/sdk/settings.js';
 import { SETTINGS_SCHEMA, SETTINGS_DEFAULTS } from '../../../modules/people/meters/npc-meters-schema.js';
 import { selectSettings } from '../../../ui/select/settings.js';
 import { peopleCommand } from '../../../ui/port/people-settings.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 import { checkShape } from '../../../ui/contract/shapes.js';
 import { SETTINGS_SHAPE } from '../../../ui/contract/settings.js';

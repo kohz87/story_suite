@@ -43,7 +43,7 @@ export function checkNumbers(values, answers) {
     return [{
       id: group.id, label: group.label,
       summary: `${keys.map(([key, word]) => group.say(word, values[key])).join(' · ')}${group.tail ?? ''}`,
-      rows: keys.map(([key, word]) => ({ key: `game.checks.${key}`, type: 'num', label: word, value: values[key], default: DEFAULTS[key] ?? null })),
+      rows: keys.map(([key, word]) => ({ key: `game.checks.${key}`, type: 'num', label: word, value: values[key], default: DEFAULTS[key] ?? null, ...(key === 'practiceHardSuccess' ? { hint: 'a success above the default difficulty' } : {}) })),
     }];
   });
   return { fromSettings: true, groups };

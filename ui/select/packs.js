@@ -24,7 +24,7 @@ function summary(pack) {
   const c = pack.counts ?? {};
   if (pack.kind === 'world') return [c.cast && `${c.cast} cast`, c.places && countWord(c.places, 'place', 'places'), c.routes && countWord(c.routes, 'route', 'routes'), c.worldEvents && countWord(c.worldEvents, 'world event', 'world events'), c.lore && countWord(c.lore, 'lore entry', 'lore entries')].filter(Boolean).join(' · ') || 'no content';
   const coins = (pack.extras ?? []).find(word => /coins?$/.test(word));
-  const parts = [(pack.extras ?? []).includes('a calendar') && calendarWord(pack.has?.months, pack.has?.realMonths === true), coins, (pack.extras ?? []).some(word => /weather table/.test(word)) && 'weather', pack.has?.rank && 'rank', pack.hasStart && 'your start', c.names && 'names', pack.has?.rpg && 'RPG options', c.dataModules && countWord(c.dataModules, 'data module', 'data modules'), c.meterPresets && countWord(c.meterPresets, 'meter preset', 'meter presets')];
+  const parts = [(pack.extras ?? []).includes('a calendar') && calendarWord(pack.has?.months, pack.has?.realMonths === true), coins, (pack.extras ?? []).some(word => /weather table/.test(word)) && 'weather', pack.has?.rank && 'rank', pack.hasStart && 'your start', c.names && 'names', c.dataModules && countWord(c.dataModules, 'data module', 'data modules'), c.meterPresets && countWord(c.meterPresets, 'meter preset', 'meter presets')];
   return parts.filter(Boolean).join(' · ') || 'no content';
 }
 

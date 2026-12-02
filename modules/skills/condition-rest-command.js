@@ -7,6 +7,9 @@ import { draftCondition } from './condition-draft.js';
 import { conditionOf } from './condition-state.js';
 import { addWounds, restCond } from './condition-change.js';
 import { writeCondition } from './condition-hit-run.js';
+import { stepCondition } from './condition-stepped.js';
+import { WOUND_MAX } from './condition-wounds.js';
+import { STRAIN_MAX } from './condition-strain.js';
 
 const KINDS = ['night', 'short'];
 
@@ -21,6 +24,7 @@ export function healReader(ctx, payload) {
     const prev = conditionOf(held);
     const { cond, applied } = addWounds(prev, -payload.steps);
     writeCondition(held, prev, cond);
+    stepCondition(ctx, 'skills', '/condition/wounds', -payload.steps, WOUND_MAX);
     const healed = 0 - applied;
     return { summary: healed > 0 ? `You heal ${healed} wound step${healed === 1 ? '' : 's'}.` : 'Nothing to heal.', narrate: true, data: { v2: { key: `skills.heal:${payload.key}`, result: { applied: healed, wounds: cond.wounds } } } };
 }
@@ -36,6 +40,7 @@ export function restReader(ctx, payload) {
     const prev = conditionOf(held);
     const cond = restCond(prev, payload.kind);
     writeCondition(held, prev, cond);
+    if (payload.kind === 'short') stepCondition(ctx, 'skills', '/condition/strain', -1, STRAIN_MAX);
     if (payload.kind === 'night') {
         held.strain = 0;
         ctx.absolute?.('skills', '/condition/strain');

@@ -8,12 +8,11 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule, MODULE_ID } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from './helpers/fake-fight-runner.js';
 
 const STATIC_KEY = 'story_suite_static';
 const TAIL_KEY = 'story_suite_tail_1';
 
-const newHost = (options = {}) => createHost({ modules: [fakeFightRunner(), createModule()], ...options });
+const newHost = (options = {}) => createHost({ modules: [createModule()], ...options });
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 const quest = (host, key) => host.sdk.query('director.thread', { key });
 const claims = host => Object.keys(host.head().meta.claims).sort();

@@ -2,7 +2,7 @@
 
 import { presetSwitches, PRESET_NAMES } from '../../core/features.js';
 import { EXTRAS_FEATURES, EXTRAS_MODULE } from '../select/extras-keys.js';
-import { isRpgFeature } from '../select/rpg-features.js';
+import { isBagFeature } from '../select/bag-settings.js';
 
 const NO = message => ({ ok: false, code: 'FAILED', message });
 const KEY = /^modules\.([A-Za-z]+)\.([^.]+)(?:\.(.+))?$/;
@@ -31,7 +31,7 @@ export function moduleCardCommand(type, payload, writes = null, features = () =>
   if (!match) return null;
   const [, scope, module, id] = match;
   if (scope !== 'chat') return NO('Switches apply to every chat; per-chat sets are not built.');
-  const own = list().filter(f => String(f.moduleId ?? 'story-block') === module && !(module === EXTRAS_MODULE && (extras.has(f.id) || isRpgFeature(f.id))));
+  const own = list().filter(f => String(f.moduleId ?? 'story-block') === module && !(module === EXTRAS_MODULE && (extras.has(f.id) || isBagFeature(f.id))));
   const value = payload.value === true;
   if (id !== undefined) {
     if (!own.some(f => f.id === id)) return NO('That switch is not on this page.');

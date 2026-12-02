@@ -16,7 +16,7 @@ const BY_TYPE = new Map([
     ['capture.party', 'party'], ['item.equip', 'party'], ['capture.mount', 'party'],
     ['capture.item', 'items'], ['capture.coin', 'items'], ['wallet.receive', 'items'], ['wallet.pay', 'items'], ['wallet.set', 'items'],
     ['inventory.add', 'items'], ['inventory.edit', 'items'], ['inventory.carry', 'items'],
-    ['rpg.fight', 'events'], ['capture.you', 'bookkeeping'], ['capture.weather', 'bookkeeping'],
+    ['capture.you', 'bookkeeping'], ['capture.weather', 'bookkeeping'],
     ['capture.dm', 'reputation'], ['dm.act', 'reputation'],
     ['capture.world', 'news'], ['capture.faction', 'news'], ['chronicle.world', 'news'],
     ['capture.place', 'places'], ['place', 'places'],

@@ -119,7 +119,7 @@ export function checkScreens(list, packId, add) {
             const why = typeof screen.css === 'string' ? unsafeCss(screen.css) : 'must be text';
             if (why) say('css', `css ${why}.`);
         }
-        if (screen.data !== undefined && !isObject(screen.data)) say('data', 'data must map names to queries: { "pc": { "query": "party.pc" } }.');
+        if (screen.data !== undefined && !isObject(screen.data)) say('data', 'data must map names to queries: { "you": { "query": "scene.you" } }.');
         if (screen.steps !== undefined && (!Array.isArray(screen.steps) || screen.steps.some(step => !isObject(step) || (step.template !== undefined && typeof step.template !== 'string')))) say('steps', 'steps must be a list of { "id", "title", "template" }.');
         else if (Array.isArray(screen.steps) && screen.steps.some(step => typeof step.template === 'string' && tooDeep(step.template))) say('steps', `a step's template nests elements more than ${MAX_TEMPLATE_DEPTH} deep.`);
         else if (Array.isArray(screen.steps)) {

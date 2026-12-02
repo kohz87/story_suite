@@ -64,5 +64,5 @@ test('a feeling going down is a red chip, one going up green', () => {
 
 test('a module\'s own line is filed under its module, the core\'s under Other, and NPC State is called that', () => {
   const note = (from, line) => ({ glyph: 'note', line, from, applied: true });
-  assert.deepEqual(changeAreasOf([note('story-block', 'a'), note('text-rpg', 'b'), note('people', 'c'), { glyph: 'up', line: 'd' }]).map(group => group.area), ['Skills', 'Text RPG', 'NPC State', 'Other']);
+  assert.deepEqual(changeAreasOf([note('story-block', 'a'), note('checks', 'b'), note('people', 'c'), { glyph: 'up', line: 'd' }]).map(group => group.area), ['Skills', 'Checks', 'NPC State', 'Other']);
 });

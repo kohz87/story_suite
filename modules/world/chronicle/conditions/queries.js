@@ -6,7 +6,7 @@ import { isInt } from '../domain-parts/shared-basics.js';
 import { declaredConditions } from './declared.js';
 import { holdingAt } from './hold-at.js';
 import { hostGeo } from './known-refs.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { WORLD_EVENTS_FEATURE } from './feature.js';
 import { liveTable } from './live-holds.js';
 

@@ -6,7 +6,7 @@
 
 import { PERSON_FIELDS } from './person-fields.js';
 import { soundWindow } from '../meters/npc-meters-config-parts/reply-window.js';
-import { conditionStoreProblems } from './validate-condition.js';
+import { conditionStoreProblems, skillGainProblems } from './validate-condition.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const LISTS = ['candidates', 'dismissed', 'userDismissedGroups'];
@@ -85,7 +85,7 @@ export function validatePeople(slice) {
     if (hasImageBytes(slice)) errors.push('The people domain holds image bytes (a data URL); portraits are kept as files.');
     errors.push(...graphProblems(slice.socialGraph));
     errors.push(...ownProblems(slice));
-    errors.push(...conditionStoreProblems(slice.condition));
+    errors.push(...conditionStoreProblems(slice.condition), ...skillGainProblems(slice.skillGain));
     if (isObject(slice.npcs) && Object.keys(slice.npcs).some(id => !isPeopleId(id))) errors.push('A people record is keyed by something that is not an NPC id (npc_ and a name).');
     if (isObject(slice.npcs) && Array.isArray(slice.order)) {
         const keys = Object.keys(slice.npcs);

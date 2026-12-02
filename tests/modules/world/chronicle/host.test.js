@@ -11,7 +11,6 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { TAIL_HEADER } from '../../../../modules/world/chronicle/note.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 import { seenOf, surfacedOf } from '../../../../modules/world/chronicle/domain.js';
 
 const STATIC_KEY = 'story_suite_static';
@@ -24,7 +23,7 @@ const worldLines = tail => (tail ?? '').split('\n').filter(line => line.startsWi
 async function newHost() {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module] });
+    host = await createHost({ modules: [module] });
     return host;
 }
 
