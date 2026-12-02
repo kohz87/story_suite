@@ -887,6 +887,8 @@
   "tests/people/birth-year-review.test.js": "Tests the age rules: birthdays without a year, ~ npc ages, older-reply scans, pack birthdays and the \"about\" grown line.",
   "tests/people/age-parity.test.js": "Tests that a reply without the ageAnchor mark stores and re-reads whole dossier records as 0.1.8 did, on each calendar.",
   "tests/people/helpers/age-parity.js": "Runs one older reply and its Re-read on several calendars and answers the dossier records, for the 0.1.8 comparison.",
+  "tests/people/helpers/age-parity-shape.js": "Writes the 0.1.8 age-parity records in the current pack shape: Torka without the retired Level, with ability ranks and costs and the keepsake rarity word.",
+  "tests/people/age-parity-shape.test.js": "Tests the 0.1.8 to current pack shape transform: only Torka's intended differences, other records and any age change left as they are.",
   "tests/people/birth-year-calendars-host.test.js": "Tests ages across calendars: the world's start after a game switch, an older reply's calendar and a lacking leap day.",
   "tests/people/birth-year-runners.test.js": "Tests that a catch-up scan and a queued fill date what they read by the reply the evidence came from.",
   "tests/people/birth-year-review-host.test.js": "Tests ages on a real store with the runtime clock installed: Re-read, a swapped game, a date-less clock and ~ npc lines.",
