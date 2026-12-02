@@ -32,3 +32,19 @@ test('a container with nothing inside is an ordinary item in its kind group', ()
 test('an empty list gives no groups', () => {
     assert.deepEqual(carriedTree([]), []);
 });
+
+// H10: the reader's categories group and order the loose items; with none the tree is what it always was.
+const inv = (groups, defs) => ({ defs, ...(groups ? { groups } : {}) });
+const loose = [row('rope', 'goods', { def: 'a/rope' }), row('bread', 'consumable', { def: 'a/bread' })];
+
+test('an inventory with no categories gives the same tree as none at all', () => {
+    const defs = { 'a/rope': { id: 'a/rope', kind: 'goods' }, 'a/bread': { id: 'a/bread', kind: 'consumable' } };
+    assert.deepEqual(carriedTree(loose, inv(null, defs)), carriedTree(loose));
+});
+
+test('a reader category and order move an item and name its group', () => {
+    const defs = { 'a/rope': { id: 'a/rope', kind: 'goods', group: 'grp-camp' }, 'a/bread': { id: 'a/bread', kind: 'consumable' } };
+    const groups = { order: ['grp-camp', 'consumable'], names: { 'grp-camp': 'Camp kit', consumable: 'Rations' } };
+    const tree = carriedTree(loose, inv(groups, defs));
+    assert.deepEqual(tree.map(node => [node.kind, node.name, node.rows.map(item => item.stack)]), [['grp-camp', 'Camp kit', ['rope']], ['consumable', 'Rations', ['bread']]]);
+});
