@@ -16,13 +16,13 @@ import { readCharacterLorebook, stCharacters, stLorebooks, stSettings } from '..
 import { isCarrier } from '../../core/persist.js';
 import { addDrawerButtons, DRAWER_ROW_ID } from './drawer-buttons.js';
 import { frameCoalesced } from '../runtime/redraw.js';
-import { attachWizard } from '../wizard/attach.js';
+import { attachScreens } from '../wizard/attach.js';
 import { SUITE_VERSION } from '../../core/version.js';
 import { pageHandles } from '../../modules/people/runtime/handles.js';
 import { putChoice as putChoiceIn } from './put-choice.js';
 import { bumpPersonaStamp } from '../select/persona-stamp.js';
 
-const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'bag-table', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-map', 'world', 'world-view', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'wizard', 'game', 'game-pages'];
+const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'bag-table', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-map', 'world', 'world-view', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'skills-edit', 'game', 'game-pages'];
 // The Packs page's handle: the same installed-packs store and lorebook reader the old Packs panel uses, and SillyTavern's World Info for a world pack's lorebook.
 const PACKS_HANDLE = Object.freeze({ packs: livePacks, readLorebook: readCharacterLorebook, lore: { read: refreshLore }, lorebooks: { books: stLorebooks(), settings: stSettings() }, characters: stCharacters() });
 const EVENTS = ['head', 'committed', 'turn', 'feature', 'offer'];
@@ -54,12 +54,12 @@ function addStyles(doc, base) {
 export function turnOn({ doc, base, ctx, StoryBlock }) {
   const links = addStyles(doc, base);
   const prefs = { chat: chatPrefs(ctx), device: userFolds(ctx) };
-  const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, StoryBlock.cards), prefs, offer: liveOffer, screens: { open: (...args) => wizard?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error) });
+  const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, StoryBlock.cards), prefs, offer: liveOffer, screens: { open: (...args) => plugged?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error) });
   // One device store for the suite and the chat (each write keeps the whole map, so two stores would undo each other's folds).
   const folds = createPrefs({ port, storage: deviceStorage(doc) });
   const suite = mountSuite({ port, doc, host: doc.body, prefs: folds, theme: 'follow', look: () => StoryBlock.sdk?.settings?.() });
-  // The New character window (the port's `open` reaches it first: the old host's window never opens too).
-  const wizard = attachWizard({ doc, ctx, sdk: StoryBlock.sdk, suite, screens: StoryBlock.screens });
+  // The screens plug-in modules declare (the port's `open` reaches them first: the page event is sent only for an id they do not own).
+  const plugged = attachScreens({ doc, ctx, sdk: StoryBlock.sdk, suite, screens: StoryBlock.screens });
   const entry = addMenuEntry(doc, { label: 'Story Suite', onClick: () => suite.open('game') });
   const chatEl = () => doc.querySelector('#chat');
   const putChoice = text => putChoiceIn(doc, text); // (adds to the message box on its own line: put-choice.js)
@@ -71,7 +71,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const surfaces = createChatSurfaces({
     messagesEl: chatEl(),
     prefs: folds,
-    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: page => suite.open(page), onOpenPerson: openPersonOr }),
+    panels: createCardPanels({ port, prefs: folds, backStack: suite.backStack, doc, onSuite: page => suite.open(page), openWindow: spec => suite.window(spec), onOpenPerson: openPersonOr }),
     handlers: {
       onEdit: editReply, onRereadAt: rereadAt,
       onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) rereadAt(at); },
@@ -133,7 +133,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
     for (const name of ST_EVENTS) if (types[name]) ctx()?.eventSource?.removeListener?.(types[name], frame.request);
     for (const name of PERSONA_PICTURE_EVENTS) if (types[name]) ctx()?.eventSource?.removeListener?.(types[name], pictureChanged);
     if (pageHandles.openPerson === openPerson) pageHandles.openPerson = null;
-    wizard.destroy();
+    plugged.destroy();
     suite.destroy();
     entry?.remove();
     doc.querySelector(`#${DRAWER_ROW_ID}`)?.remove();

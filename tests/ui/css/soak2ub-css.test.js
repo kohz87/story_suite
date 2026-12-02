@@ -5,13 +5,6 @@ import { readFileSync } from 'node:fs';
 
 const css = name => readFileSync(new URL(`../../../ui/css/${name}.css`, import.meta.url), 'utf8');
 
-test('10: the wizard footer is solid (opaque base) and sticks at the panel edge, so it never covers Create', () => {
-  const rules = css('wizard').split('\n').filter(line => line.includes('.wz-foot{position:sticky'));
-  assert.equal(rules.length, 1);
-  assert.match(rules[0], /bottom:0/u);
-  assert.match(rules[0], /var\(--su-flat/u);
-});
-
 test('12: the sticky tab strip sticks at the scroller edge, past its padding', () => {
   assert.match(css('shell'), /\.su-strip \{\s*display: flex;\s*top: -12px;/u);
 });

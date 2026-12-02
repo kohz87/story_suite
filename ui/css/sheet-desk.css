@@ -1,6 +1,5 @@
-/* Desktop sheets (owner 19 Nov; approved mock scratch/design/redo/sheets-desktop.html): from a 1100 px suite root every bottom sheet but the
-   New character wizard (.wz, its own desktop dialog) is a centred 640 px sheet over a dim that covers the whole window. Radius 24; an opaque
-   panel (the panel colour over the flat one, as the wizard's); the head 18 / 22 / 12; the middle scrolls; the action row is pinned under a
+/* Desktop sheets (owner 19 Nov; approved mock scratch/design/redo/sheets-desktop.html): from a 1100 px suite root every bottom sheet is a centred 640 px sheet over a dim that covers the whole window. Radius 24; an opaque
+   panel (the panel colour over the flat one); the head 18 / 22 / 12; the middle scrolls; the action row is pinned under a
    hairline (12 / 22 / 18). The three sheet hosts: kit/sheet.js (.sh-ov > .sh-panel), the Party and Bag sheets (.pty-ov > .pty-sheet) and
    World's place sheet (.wov > .wsheet). The panel is the scroller: its head and action row are sticky on the panel's own fill, so only the
    middle moves. Under 1100 px nothing here applies (phone and tablet sheets are unchanged). */
@@ -217,9 +216,5 @@
 
   .su-root .sh-ov:not(.wz) .pa-acts > :last-child {
     margin-left: auto;
-  }
-
-  .su-root .sh-ov.wz-hold .wz-hold-acts > :first-child {
-    margin-right: auto;
   }
 }

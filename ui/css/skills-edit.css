@@ -1,0 +1,34 @@
+/* The Skills Edit window: it wears the game screen's frame (game.css .gframe: the same size and place, a header with ✕, one scrolling body without a
+   scrollbar), with one column and no sidebar. The fields take the game screen's own colours (--g-*), roomy: 44px tall. */
+.gframe.gedit { grid-template-columns: minmax(0, 1fr); z-index: 22; }
+.gedit .gbody { grid-row: 2; }
+.gedit .you-edit-window { display: grid; gap: 12px; align-content: start; max-width: 760px; width: 100%; margin: 0 auto; }
+.gedit .you-note { margin: 0; font: 700 12.5px/1.5 var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-muted); }
+.gedit .you-sct { margin: 6px 0 0; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-head); border-left: 3px solid var(--g-accent); padding-left: 9px; }
+.gedit .you-edit-rows { display: grid; gap: 12px; }
+.gedit .you-edit-row { display: grid; gap: 10px; padding: 12px; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 12px; }
+.gedit .you-edit-row.you-gone { opacity: .55; }
+.gedit .you-edit-row.you-gone .you-f { pointer-events: none; }
+.gedit .you-f { display: grid; gap: 4px; font: 800 12px var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-soft); }
+.gedit .you-f input, .gedit .you-f select, .gedit .you-paste { min-height: 44px; padding: 8px 12px; border: 1px solid var(--g-fieldline); border-radius: 10px; background: var(--g-field); color: var(--g-ink); font: 700 14px var(--su-font, Nunito, system-ui, sans-serif); width: 100%; }
+.gedit .you-paste { min-height: 96px; resize: vertical; font-weight: 600; }
+.gedit .you-f-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gedit .you-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.gedit .you-acts-start { justify-content: flex-start; }
+.gedit .you-foot { position: sticky; bottom: -28px; padding: 12px 0 4px; background: var(--g-panel); border-top: 1px solid var(--g-line); }
+.gedit .you-acts .btn2, .gedit .you-xrow .btn2 { min-height: 44px; padding: 0 16px; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); border: 1px solid var(--g-fieldline); border-radius: 10px; background: var(--g-btn); color: var(--g-text); }
+.gedit .you-acts .btn2.pri { background: var(--g-accent); border-color: var(--g-accent); color: var(--g-on-accent); }
+.gedit .you-acts .btn2.dng { color: var(--g-bad); }
+.gedit .btn2:disabled { opacity: .5; }
+.gedit .you-xrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gedit .you-import { display: grid; gap: 10px; padding: 12px; background: var(--g-box); border: 1px solid var(--g-boxline); border-radius: 12px; }
+.gedit .you-import input[type="file"] { color: var(--g-soft); font: 700 13px var(--su-font, Nunito, system-ui, sans-serif); }
+.gedit .you-preview { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font: 700 13px var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-text); }
+.gedit .you-preview:empty { display: none; }
+.gedit .you-msg { margin: 0; font: 800 12.5px var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-bad); }
+.gedit .you-msg:empty { display: none; }
+@container su-root (max-width: 719px) {
+  .gedit .you-f-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gedit .you-f-row > :last-child { grid-column: 1 / -1; }
+  .gedit .you-acts .btn2, .gedit .you-xrow .btn2 { flex: 1 1 auto; }
+}

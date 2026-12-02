@@ -5,7 +5,7 @@ import { createHost } from '../../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { createScreenSource } from '../../../core/boot/screen-source.js';
 import { createPluginScreens } from '../../../ui/wizard/plugin-screen.js';
-import { attachWizard } from '../../../ui/wizard/attach.js';
+import { attachScreens } from '../../../ui/wizard/attach.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 
 async function live(t) {
@@ -37,10 +37,10 @@ test('the view\'s opener answers a declared plug-in screen and false for a scree
   const { host, doc } = await live(t);
   const screens = { find: id => (id === 'x/y' ? { title: 'Why', widget: { name: 'x.y', props: {}, render: el => { el.textContent = 'here'; } } } : null) };
   const suite = { isOpen: () => true, open() {}, root: doc.body, backStack: null };
-  const wiz = attachWizard({ doc, ctx: () => null, sdk: host.sdk, suite, screens });
-  assert.equal(wiz.open('x/y', null), true);
-  assert.equal(wiz.open('nobody/none', null), false);
-  wiz.destroy();
+  const plugged = attachScreens({ doc, ctx: () => null, sdk: host.sdk, suite, screens });
+  assert.equal(plugged.open('x/y', null), true);
+  assert.equal(plugged.open('nobody/none', null), false);
+  plugged.destroy();
   assert.equal(doc.querySelector('[data-sheet="plugin-screen"]'), null);
 });
 
