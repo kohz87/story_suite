@@ -99,7 +99,7 @@ test('Stage 6 current appearance cannot consume the baseline identity/agency all
 });
 
 test('Stage 6 unknown form is not replaced with species anatomy in continuity', () => {
-    const npc = character({ appearanceModelVersion: 1, species: 'Dragon', currentForm: '', currentFormUnknown: true, unclassifiedAppearance: '', appearanceForms: [{ name: 'Dragon', appearance: 'Red scales and wings.' }] });
+    const npc = character({ appearanceModelVersion: 1, species: 'Dragon', currentForm: '', currentFormUnknown: true, unclassifiedAppearance: '', appearanceForms: [{ name: 'Dragon', body: 'own', appearance: 'Red scales and wings.' }] });
     const rendered = core.buildInjection([npc], 'Mira remains in the mist.', 2, 3, undefined, 1800);
     assert.match(rendered, /do not infer anatomy from species or another form/);
     assert.doesNotMatch(rendered, /Red scales and wings/);

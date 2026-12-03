@@ -14,7 +14,7 @@ const world = year => `<World_State>Time | CR${year}, Redleaf 16 | 7:42 pm\nNPCs
 function shape() {
     return normalizeNpcRecord({ id: 'mira', name: 'Mira', appearanceModelVersion: 1,
         currentForm: 'Human', overallAppearance: 'Silver pendant.',
-        appearanceForms: [{ name: 'Human', appearance: 'Golden-blue hair and ordinary human ears.' }, { name: 'Raven', appearance: 'Black feathers, hooked beak and wings.' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Golden-blue hair and ordinary human ears.' }, { name: 'Raven', appearance: 'Black feathers, hooked beak and wings.' }],
         manualProfileLocksExplicit: true, manualProfileFields: ['appearance', 'speech'] });
 }
 test.afterEach(() => setActiveCalendarConfig(null));

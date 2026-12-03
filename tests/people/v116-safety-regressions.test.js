@@ -63,6 +63,7 @@ test('v1.0.16 keep-state overall and named-form appearance cannot invoke full-su
         overallAppearance: 'Long blue-gold hair, bright amber eyes, a faint cheek scar, and warm skin.',
         appearanceForms: [{
             name: 'Human Form',
+            body: 'own',
             appearance: 'Slender young woman with warm skin, a long blue-gold braid, and bright amber eyes; wears a cerulean school dress and dark wool pinafore.',
         }],
         currentForm: 'Human Form',
@@ -74,6 +75,7 @@ test('v1.0.16 keep-state overall and named-form appearance cannot invoke full-su
         overallAppearance: 'Long blue-gold hair, bright amber eyes, warm skin, and a small gold earring.',
         appearanceForms: [{
             name: 'Human Form',
+            body: 'own',
             appearance: 'Slender young woman with warm skin, a long blue-gold braid, and bright amber eyes; wears a green embroidered vest.',
         }],
     });

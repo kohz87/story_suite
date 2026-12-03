@@ -21,7 +21,7 @@ function formNpc(name = 'Sora') {
         appearanceModelVersion: 1,
         overallAppearance: 'Small silver pendant worn in every form.',
         appearanceForms: [
-            { name: 'Human', appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns; cobalt tailored wool dress and calfskin boots.' },
+            { name: 'Human', body: 'own', appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns; cobalt tailored wool dress and calfskin boots.' },
             { name: 'Stormcrown', appearance: 'Storm-blue plumage, hooked beak, talons, and broad lightning-marked wings.' },
         ],
         currentForm: 'Human',
@@ -48,14 +48,14 @@ test('Stage 4 new form-aware dossier does not fabricate a Base anatomy record', 
         directInteraction: true,
         present: true,
         appearance: 'Blue travel coat and leather boots.',
-        appearanceForms: [{ name: 'Human', appearance: 'Black hair and ordinary human ears.' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Black hair and ordinary human ears.' }],
         currentForm: 'Human',
         currentFormState: 'select',
     }] }, { turn: 1, admissionMode: 'balanced', developmentContext: 'Asha, wearing a blue travel coat, has black hair and ordinary human ears.' });
     const npc = result.state.npcs.find(item => item.name === 'Asha');
     assert.ok(npc);
     assert.equal(npc.currentForm, 'Human');
-    assert.deepEqual(npc.appearanceForms, [{ name: 'Human', appearance: 'Black hair and ordinary human ears.' }]);
+    assert.deepEqual(npc.appearanceForms, [{ name: 'Human', body: 'own', appearance: 'Black hair and ordinary human ears.' }]);
 });
 
 test('Stage 4 first-pass form details must be grounded in the supplied development context', () => {
@@ -68,14 +68,14 @@ test('Stage 4 first-pass form details must be grounded in the supplied developme
         directInteraction: true,
         present: true,
         appearance: 'Blue travel coat and leather boots.',
-        appearanceForms: [{ name: 'Human', appearance: 'Black hair, curved horns, red eyes.' }],
-        currentForm: 'Human',
+        appearanceForms: [{ name: 'Glamour', body: 'own', appearance: 'Black hair, curved horns, red eyes.' }],
+        currentForm: 'Glamour',
         currentFormState: 'select',
     }] }, { turn: 1, admissionMode: 'balanced', developmentContext: 'Asha arrives wearing a blue travel coat and leather boots.' });
     const npc = result.state.npcs.find(item => item.name === 'Asha');
     assert.ok(npc);
     assert.equal(npc.appearanceForms.length, 0);
-    assert.equal(npc.currentForm, 'Human');
+    assert.equal(npc.currentForm, 'Glamour');
     assert.equal(resolveNpcAppearance(npc), 'Blue travel coat and leather boots.');
 });
 
@@ -86,6 +86,7 @@ test('Stage 4 clothing-only form change leaves unrelated form anatomy untouched'
         name: base.name,
         appearanceForms: [{
             name: 'Human',
+            body: 'own',
             appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns; black travel coat and winter boots.',
             state: 'change',
             reason: 'Ryu changed into a black travel coat and winter boots.',
@@ -122,7 +123,7 @@ test('Stage 4 alias consolidation preserves named forms and lets terminal death 
         createdAt: 1,
         updatedAt: 2,
         appearanceModelVersion: 1,
-        appearanceForms: [{ name: 'Human', appearance: 'Copper hair and ordinary elven ears.' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Copper hair and ordinary elven ears.' }],
         currentForm: 'Human',
         lifeState: 'deceased',
         lifeStateCertainty: 'explicit',

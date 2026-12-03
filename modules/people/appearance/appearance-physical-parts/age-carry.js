@@ -22,7 +22,8 @@ export function carryAgeToForms(forms, currentName, before, after) {
     const key = String(currentName ?? '').trim().toLowerCase();
     return forms.map(form => {
         const text = String(form?.appearance ?? '');
-        if (String(form?.name ?? '').trim().toLowerCase() === key) return form;
+        // (a form on their own body is only its change: their age is the Look's)
+        if (String(form?.name ?? '').trim().toLowerCase() === key || form?.body === 'same') return form;
         const spans = ownAgeSpans(text).filter(span => was.has(span.age));
         if (!spans.length) return form;
         let next = text;

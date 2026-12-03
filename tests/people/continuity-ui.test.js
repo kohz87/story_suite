@@ -13,7 +13,7 @@ function formNpc() {
         species: 'Stormcrown Thunderbird',
         overallAppearance: 'Small silver pendant worn in every form.',
         appearanceForms: [
-            { name: 'Human', appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns.' },
+            { name: 'Human', body: 'own', appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns.' },
             { name: 'Stormcrown', appearance: 'Storm-blue plumage, hooked beak, talons, and broad lightning-marked wings.' },
         ],
         currentForm: 'Human',

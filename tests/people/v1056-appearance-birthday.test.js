@@ -60,7 +60,7 @@ test('a selected named form keeps its omitted physical traits without duplicatin
     const context = 'Myla changed into an emerald ballgown.';
     const record = {
         overallAppearance: 'Long silver hair',
-        appearanceForms: [{ name: 'Human', appearance: 'Violet eyes, slender build; wearing a blue cloak' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Violet eyes, slender build; wearing a blue cloak' }],
         currentForm: 'Human',
     };
     const next = applyAppearanceUpdate(record, change('Long silver hair; wearing an emerald ballgown.', context), { context });

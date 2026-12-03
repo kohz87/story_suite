@@ -16,7 +16,7 @@ test('1: only an outfit-only form receives the scan\'s Physical features', () =>
     }
     const result = mergeScanResult({ npcs: [], candidates: [], turn: 1 }, { npcs: [{
         name: 'Noela', overallAppearance: BODY, present: true, dossierSignal: 'persistent', currentForm: 'Dragon',
-        appearanceForms: [{ name: 'Human', appearance: 'Wearing a grey cloak' }, { name: 'Dragon', appearance: 'A silver dragon' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Wearing a grey cloak' }, { name: 'Dragon', appearance: 'A silver dragon' }],
     }] }, { turn: 1, sourceMessageId: 1, developmentContext: 'Noela, tall and slender with long silver hair and violet eyes, wears a grey cloak. She becomes a silver dragon.' });
     const forms = Object.fromEntries(result.state.npcs[0].appearanceForms.map(form => [form.name, form.appearance]));
     assert.equal(forms.Dragon, 'A silver dragon', 'the dragon does not get the human body');

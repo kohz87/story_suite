@@ -1,4 +1,7 @@
 {
+  "modules/people/appearance/appearance-model-parts/everyday.js": "Folds a form named for a person's everyday self (Human, Base, their own kind) in a dossier written before forms had a body into Look and Wears, and gives every other such form the own body.",
+  "tests/people/pack-looks-model.test.js": "Tests the pack-style looks model: old forms read as own, a same-body form shows Look, change and Wears, an everyday-self form folds into Look and Wears, replay equal to live.",
+  "tests/people/pack-looks-merge.test.js": "Tests a scan's look update with same-body forms: never padded or given body traits, an appearance in one is what they wear, form switches keep or clear the Wears.",
   "modules/time/tracker/time-parts/stretch-clock.js": "Reads a stretch and a bare clock time written as one time line (+453d 6:15 am) as the two lines.",
   "modules/time/tracker/capture-parts/time-split.js": "The time kind's split: under the timeJoin mark, a stretch and a clock time on one line run as two lines.",
   "core/turn/capture-split.js": "Puts the lines a capture kind's split gives in place of the written line, before a reply's lines run.",

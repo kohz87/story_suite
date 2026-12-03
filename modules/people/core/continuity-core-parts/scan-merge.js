@@ -39,7 +39,7 @@ export function mergeScanResult(state, rawScanResult, options = {}) {
                 ...rawNpc,
                 appearanceModelVersion: APPEARANCE_MODEL_VERSION,
                 appearanceForms: normalizeAppearanceForms(rawNpc.appearanceForms)
-                    .map(form => ({ ...form, appearance: completeFormWithShared(rawNpc.overallAppearance, form.appearance) })),
+                    .map(form => (form.body === 'same' ? form : { ...form, appearance: completeFormWithShared(rawNpc.overallAppearance, form.appearance) })),
             }
             : (sources.length && !lockedAppearance(rawNpc) ? carryOmittedPhysicalTraits(sources[0], rawNpc) : rawNpc);
 
