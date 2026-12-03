@@ -1,5 +1,5 @@
 // The inventory's prompt blocks for the item line's teaching: the description label (one sentence) and the containers, things left at a place
-// and keepsakes (one paragraph). Both are added to the item line's grammar in the static prompt, after the scene's item sentences. Pure data.
+// and keepsakes (one paragraph), and things given to you (one sentence). All are added to the item line's grammar in the static prompt, after the scene's item sentences. Pure data.
 
 const block = (id, title, kind, text) => Object.freeze({ id, module: 'inventory', title, kind, text });
 
@@ -8,4 +8,7 @@ export const INVENTORY_PROMPT_BLOCKS = Object.freeze([
         'An item line may end with "| desc: a few words on what the item is", at most 120 characters; write it the first time the story names the item, and leave it out after that.'),
     block('inventory.teach.containers', 'Items: carriers, places and keepsakes', 'wording',
         'An item put in a carried pack, quiver or pouch takes "| in: Pack", and one loaded on a mount or cart takes "| on: Brown mare". "- item Wool blanket | left at: Bluewatch cottage" puts it down at a place, and "+ item Wool blanket | from: Bluewatch cottage" takes it again, only when you are there; things at a place you are not at are out of reach. "- item Yew bow | to: Sai" gives one thing to a person, who keeps it as a keepsake, and "+ item Yew bow | from: Sai" takes it back. A new mount or cart is "+ item Brown mare | mount", and stabling it is "- item Brown mare | left at: North-Mire stable"; what it carries stays on it. Clothes and other things bought or found for someone are items too: "+ item Hooded grey shawl | to: Ys" puts it in Ys\'s Equipment; for {{user}}, "+ item Calfskin boots | equipped".'),
+    // (owner, 3 Dec: the miss scan found things handed over by others, or bought for a companion, were the items most often never added)
+    block('inventory.teach.received', 'Items: things given to you', 'wording',
+        'When someone hands, lends or sells something to you or your party, or you buy for a companion, write + item for it.'),
 ]);

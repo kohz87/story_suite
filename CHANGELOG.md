@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The narrator is now asked to add things others hand, lend or sell to you, and things you buy for a companion, to the Bag.
 - A person's looks now follow the pack's shape: Look is their own body, Wears their clothes, and a form is either just what it changes (a tail) or a whole other body (a dragon); their everyday self is no longer a form.
 
 - A person who has grown no longer keeps their younger look in the dossier: a new look replaces the one for the form they are in, their other forms take the new age, and Refresh drops the old age, height and build.

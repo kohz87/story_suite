@@ -1,7 +1,7 @@
 // The core module definition (§6): shape, queries, the static line and the tail view with its
 // budget split (§5).
 import { INVENTORY_PROMPT_BLOCKS } from '../../../../modules/inventory/prompt-blocks.js';
-const [DESC_TEACH, BAG_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
+const [DESC_TEACH, BAG_TEACH, GIVEN_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blockText } from '../../../../core/prompt-blocks/block-text.js';
@@ -181,7 +181,7 @@ test('createCorePart gives the same pieces in the MODULES.md part shape', () => 
         const said = typeof kind.grammar === 'function' ? kind.grammar() : kind.grammar;
         // The item line ends with the supplies, description and Bag sentences.
         // (With no chat to ask, `you` also teaches the body and age of rule mark `youBody`.)
-        assert.equal(said, name === 'item' ? CORE_KINDS.item.grammar() + blockText(CORE_PROMPT_BLOCKS, 'scene.item.gear') + SUPPLY_WORDS + ` ${DESC_TEACH} ${BAG_TEACH}` : name === 'you' ? youGrammar('', true) : CORE_KINDS[name].grammar());
+        assert.equal(said, name === 'item' ? CORE_KINDS.item.grammar() + blockText(CORE_PROMPT_BLOCKS, 'scene.item.gear') + SUPPLY_WORDS + ` ${DESC_TEACH} ${BAG_TEACH} ${GIVEN_TEACH}` : name === 'you' ? youGrammar('', true) : CORE_KINDS[name].grammar());
         assert.equal(typeof kind.apply, 'function');
     }
     assert.deepEqual(Object.keys(part.commands), Object.keys(module.commands).filter(name => !/^(events|assist|savepoint|dm|rpg|people|interaction|packs)\./.test(name)));
