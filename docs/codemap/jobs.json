@@ -1,4 +1,6 @@
 {
+  "modules/inventory/story-parts/item-near.js": "Finds the one near item for a - item or ~ item line whose name is no item's under the itemNear mark: an item in the line's reach whose name holds every word of it, or whose every word it holds.",
+  "tests/modules/inventory/item-near.test.js": "Tests the itemNear mark: the one near item is used and named in the receipt, several or none are refused, + item is never near, out-of-reach items are not near, an old reply refuses as before; replay equals live.",
   "modules/people/meters/npc-lines-parts/you-name.js": "Reads the player's own name in a people line as you under the youName mark: a tie with the player fills who you are to them, a lie to them is to You, a line about them is refused with a sentence.",
   "tests/people/you-name-mark.test.js": "Tests the youName mark: an old reply refuses a tie with the player live and on Re-read, a new one fills who you are to them, a lie is to You, a line about the player is refused, a person named like them wins.",
   "tests/modules/world/world/lead-hidden-summary.test.js": "Tests that a Journal lead whose summary names a secret or an arc is still listed, without the summary; a lead named like a secret stays hidden.",

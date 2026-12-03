@@ -25,6 +25,7 @@ import { storedPlace } from '../place-resolve.js';
 import { giveLine, takeLine, giveOnGain } from './item-keepsake.js';
 import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
 import { reachable } from '../reach.js';
+import { nearItem } from './item-near.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -76,6 +77,12 @@ export function captureItem(ctx, line, env) {
     // wallet, as the coin lines read the same words (B-a1-7).
     const currency = currencyIn(ctx);
     if (isCurrencyName(name, currency) || countedMoney(name, currency)) return itemAsCoin(ctx, line, env, currency);
+    // (owner, 3 Dec: a `-`/`~` line whose name is no item's is the one near item in its reach; only for a reply made with the rule)
+    const near = nearItem(ctx, inv, line.op, name);
+    if (near) {
+        const out = captureItem(ctx, { ...line, name: near.name }, env);
+        return { ...out, summary: `${near.from} → ${near.name}: ${out.summary}`, data: { ...out.data, near: near.from } };
+    }
     // Bag v4's item rules (mounts, `on:`, reach) only for a reply made with them: an older reply reads its lines as it did (`bagCarriers`).
     const v4 = marked(ctx, 'bagCarriers');
     if (line.op === '+') {

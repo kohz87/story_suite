@@ -164,4 +164,8 @@ export const RULE_LINES = Object.freeze({
     // player fills that person's "Who you are to them", a lie `to:` the player is `to: You`, and a line about the player says so (NPC State
     // meters/npc-lines-parts/you-name.js); a wounds line takes the player's first name too (skills/condition-route.js). Static: an older reply reads as it did.
     youName: () => false,
+    // (owner, 3 Dec) a `- item` or `~ item` line whose name is no item's takes the one item in its reach whose name holds every word of it, or whose
+    // every word it holds ("Bedroll" for "Waxed-Canvas Bedroll"); several or none are refused as before, and `+ item` never (inventory
+    // story-parts/item-near.js). Static: an older reply reads its item lines as it did.
+    itemNear: () => false,
 });

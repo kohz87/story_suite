@@ -6,6 +6,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 - The narrator no longer writes "who learned what" lines for your own character, which NPC State could never store.
 - The narrator is now asked to add things others hand, lend or sell to you, and things you buy for a companion, to the Bag.
+- When the narrator uses or changes a thing by a shorter or slightly different name ("Bedroll" for your Waxed-Canvas Bedroll), the one item it fits is used and the change card says which.
+
 - When the narrator ties someone to your character by your name ("kin", "ally"), it now fills who you are to them instead of being refused, and a line about your own character says why it was not used.
 
 - A person's looks now follow the pack's shape: Look is their own body, Wears their clothes, and a form is either just what it changes (a tail) or a whole other body (a dragon); their everyday self is no longer a form.
