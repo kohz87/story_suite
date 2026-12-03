@@ -76,7 +76,8 @@ test('plan, review, accept: the arc and its threads are the Director\'s own; the
     assert.match(call.system, /The harbour at dawn\./);
     assert.doesNotMatch(call.system, /<Changes>|~ time/, 'the hidden change lines are not part of the story it reads');
     assert.ok(call.system.includes(NO_FIGHT_RULE), 'no fight runner: no fights asked for');
-    assert.equal(call.maxTokens, 1500);
+    // (every model call goes out with at least 2048 tokens since 2 Dec: a thinking model spends a small budget thinking)
+    assert.equal(call.maxTokens, 2048);
     // Nothing is written until the reader accepts.
     assert.equal(JSON.stringify(host.head()), before, 'a waiting plan is not story state');
     const { draft } = arc.status();

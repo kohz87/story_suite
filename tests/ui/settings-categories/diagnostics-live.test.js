@@ -35,10 +35,10 @@ test('Show what’s sent, World log and the chat’s state open on the live data
   installFakeDom();
   const ov = createSettingsOverlay({ doc: globalThis.document, settings: port.view('settings'), onView: (name, args) => port.view(name, args), onAction: (key, value) => port.command('settings.action', { key, value }) });
   ov.open('diagnostics');
-  for (const [tool, text] of [['sent', 'The text sent with this reply'], ['worldlog', 'Planner calls in this chat'], ['chatdata', 'Export this chat’s people']]) {
+  for (const [tool, text] of [['sent', 'The text sent with this reply'], ['calls', 'Every model call Story Suite made'], ['worldlog', 'Planner calls in this chat'], ['chatdata', 'Export this chat’s people']]) {
     ov.el.querySelector(`[data-tool="${tool}"]`).click();
     assert.ok(ov.el.querySelector('.spage').textContent.includes(text), tool);
     ov.el.querySelector('.spage .back').click();
-    assert.equal(ov.el.querySelectorAll('.spage [data-tool]').length, 4, tool);
+    assert.equal(ov.el.querySelectorAll('.spage [data-tool]').length, 5, tool);
   }
 });

@@ -24,7 +24,7 @@ test('diagnostics: problems in plain words, the planned-again note left out, a r
   assert.equal(view.reply.promptTokens, 8940);
   assert.deepEqual(view.reply.changeLines, { read: 23, of: 23 });
   assert.deepEqual(view.reply.helpers, ['NPC State refresh']);
-  assert.deepEqual(view.tools.map(t => t.key), ['sent', 'receipts', 'worldlog', 'chatdata']);
+  assert.deepEqual(view.tools.map(t => t.key), ['sent', 'calls', 'receipts', 'worldlog', 'chatdata']);
 });
 
 test('diagnostics: nothing to show gives zeros and dashes, not errors', () => {

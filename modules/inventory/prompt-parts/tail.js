@@ -9,6 +9,7 @@
 // The optional lines are told before the wallet line (`optionalBefore`), as the approved example has them, and dropped first all the same.
 
 import { ownerName } from '../../scene/domains/common.js';
+import { oneLine } from '../../../core/text.js';
 import { formatWallet } from '../money.js';
 import { itemText } from '../validate.js';
 import { listItems } from '../queries.js';
@@ -42,7 +43,7 @@ function asOne(list) {
 // (The ask for a coin line is the coin kind's grammar line alone, once.)
 export const WALLET_NOTE = 'before this reply';
 
-const of = load => (load ? ` (${load.name}, ${load.load} of ${load.limit})` : '');
+const of = load => (load ? ` (${oneLine(String(load.name ?? '')).slice(0, 80)}, ${load.load} of ${load.limit})` : '');
 
 /**
  * The inventory's tail: `{ lines, optional, optionalBefore }` (`optionalBefore`: the wallet line, which the optional lines are told before). Worn things, each companion's line, the wallet and who is overloaded always; your carried
@@ -67,14 +68,16 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
         if (Object.values(wallets[owner]).some(Boolean)) purse.push(`${ownerName(state, owner)} ${formatWallet(wallets[owner], currency)}`);
     }
     const wallet = `Wallet (${WALLET_NOTE}): ${purse.join('; ')}`;
+    // (a name as one line: a persona name with a line break never starts a line of its own here)
+    const nameOf = row => oneLine(String(row?.name ?? '')).slice(0, 80);
     const over = (Array.isArray(loads) ? loads : []).filter(row => row.encumbered);
-    const tail = over.length ? [`Overloaded: ${over.map(row => `${row.name} (${row.load} of ${row.limit})`).join(', ')}.`] : [];
+    const tail = over.length ? [`Overloaded: ${over.map(row => `${nameOf(row)} (${row.load} of ${row.limit})`).join(', ')}.`] : [];
     // Each companion travelling with you: their keepsakes and what they carry, in one line each.
     const people = keepsakePeople(state);
     const companions = (Array.isArray(loads) ? loads : []).filter(row => row.owner !== 'party').flatMap(row => {
         const theirs = items.filter(item => item.owner === row.owner && !worn(item));
         const phrases = [...keepsakePhrases(people.find(person => person.id === row.owner)?.keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne })];
-        return phrases.length ? pack(`${row.name} (${row.load} of ${row.limit})`, phrases, 1000).lines : [];
+        return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1000).lines : [];
     });
     const withYou = new Set((Array.isArray(loads) ? loads : []).map(row => row.owner));
     let room = chars - [...equipped, ...companions, wallet, ...tail].reduce((sum, line) => sum + line.length + 1, 0);

@@ -10,6 +10,8 @@
 // And for H22 (Bag v4): the item line's carriers, places and keepsakes sentence and the tail's `Carried (You, N of 30):` line before the wallet
 // (only the request and prompt hashes; every changed string was diffed against the build before and differs only there); its rule mark
 // `bagCarriers` is one of the names left out.
+// And for the clothes wording (3 Dec, owner-approved): the outfit line and the Bag teaching's clothes sentence (request and prompt hashes; checked: with
+// the old text put back every hash matched); its rule mark `giftOnGain` is one of the names left out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

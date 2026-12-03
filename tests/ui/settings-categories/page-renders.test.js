@@ -26,8 +26,8 @@ test('diagnostics: three cards, the numbers, and each tool opens its view', () =
   assert.ok(text.includes('NPC State refresh'));
   const tools = nodes[1].querySelector('[data-card="tools"]');
   const buttons = tools.querySelectorAll('button');
-  assert.equal(buttons.length, 4);
-  buttons[3].click();
+  assert.equal(buttons.length, 5);
+  buttons[4].click();
   assert.deepEqual(opened, ['chatdata']);
 });
 
