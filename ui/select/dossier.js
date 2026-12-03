@@ -142,8 +142,11 @@ function pastOf(memories, stamps, witnessed, labels) {
 // The lines the person was present for (Journal witnesses, a story date and the line, no reply: the digest keeps none), after NPC State's own
 // memories, and only for a day on which NPC State stamped no memory of theirs.
 function witnessLinesOf(witnessed, stamps) {
-  const stamped = new Set(Object.values(isRecord(stamps) ? stamps : {}).map(stamp => text(stamp?.d)).filter(Boolean));
-  return (Array.isArray(witnessed) ? witnessed : []).filter(item => isRecord(item) && text(item.text) && text(item.date) && ![...stamped].some(d => d.startsWith(text(item.date))))
+  const stamped = Object.values(isRecord(stamps) ? stamps : {}).map(stamp => text(stamp?.d)).filter(Boolean);
+  // (NPC State stamps "November 16"; the Journal dates "CY 609, November 16": the same day when every word of the shorter is in the longer)
+  const words = value => new Set(String(value).toLowerCase().replace(/\b\d{1,2}:\d{2}(?:\s*[ap]m)?/g, ' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+  const sameDay = (a, b) => { const [x, y] = [words(a), words(b)].sort((p, q) => p.size - q.size); return x.size > 0 && [...x].every(w => y.has(w)); };
+  return (Array.isArray(witnessed) ? witnessed : []).filter(item => isRecord(item) && text(item.text) && text(item.date) && !stamped.some(d => sameDay(d, text(item.date))))
     .map(item => ({ date: text(item.date), text: text(item.text), dayRef: text(item.date) }));
 }
 

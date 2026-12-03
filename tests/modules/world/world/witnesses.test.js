@@ -24,18 +24,16 @@ test('off by default: nothing is read, nothing changes', async () => {
     assert.deepEqual([all.on, all.days, mira.lines], [false, [], []]);
 });
 
-test('on: each earlier-day line names who was there; a person gets the lines they were present for, newest day first', async () => {
+// (3 Dec: only the day's event rows are witnessed. This story's days hold only who is here, so nobody witnessed anything: a dossier once listed
+// "No one arrives or leaves.", a Bag reorganising and people stored as shared moments. The event rows' witnesses are journal-old-day.test.js.)
+test('on: who is here is not an event; nobody is a witness to it', async () => {
     const host = await story({ [WITNESSES]: true });
     const { all, mira, journal } = data(host);
     host.close();
     assert.equal(all.on, true);
-    const withWho = all.days.flatMap(day => day.lines.filter(line => line.who.length));
-    assert.ok(withWho.length > 0, JSON.stringify(all));
-    assert.ok(withWho.some(line => line.who.includes('Mira')));
-    assert.ok(mira.lines.length > 0 && mira.lines.every(line => line.date && line.text));
-    const dates = journal.days.map(day => day.date);
-    const order = mira.lines.map(line => dates.indexOf(line.date));
-    assert.deepEqual(order, [...order].sort((a, b) => a - b), 'newest day first');
+    assert.ok(journal.days.some(day => day.happened.some(line => /are here/.test(line))), 'the story has presence lines');
+    assert.deepEqual(all.days, []);
+    assert.deepEqual(mira.lines, []);
     assert.deepEqual(host.sdk.query('journal.witnesses', { name: 'Nobody Here' }).lines, []);
 });
 

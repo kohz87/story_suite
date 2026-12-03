@@ -11,6 +11,8 @@ import { isRecord, list } from './shared-helpers.js';
 export const WITNESSES = 'story-director.witnesses';
 
 const MAX_LINES = 8;
+// The reader's own Bag reorganising is an event of their day, never something another person shared.
+const BAG_ADMIN = /^(?:You reorganise the Bag|Nothing in the Bag changes)\b/;
 const LINE_CHARS = 140;
 const keyOf = value => String(value ?? '').trim().toLocaleLowerCase();
 const cut = text => (text.length > LINE_CHARS ? `${text.slice(0, LINE_CHARS - 1).trimEnd()}…` : text);
@@ -24,9 +26,14 @@ export function witnessView(state, args, tools) {
     const off = { on: false, days: [], lines: [] };
     if (!witnessesOn(tools)) return off;
     const journal = journalView(state, {}, tools);
+    // The day's events only (the Journal's Events rows, as the narrator reads them): the Bag, presence, a look fixed or a person stored are not
+    // something a person was there for. A day without event rows (an older entry) falls back to its happened lines.
+    const rowsOf = day => (Array.isArray(day.eventLines)
+        ? day.eventLines.map((text, index) => ({ text: String(text), who: list(day.eventWho?.[index]).map(String) }))
+        : list(day.happened).map((text, index) => ({ text: String(text), who: list(day.happenedWho?.[index]).map(String) })));
     const days = (Array.isArray(journal.days) ? journal.days : []).filter(isRecord).map(day => ({
         date: String(day.date ?? ''),
-        lines: list(day.happened).map((text, index) => ({ text: String(text), who: list(day.happenedWho?.[index]).map(String) })),
+        lines: rowsOf(day).filter(line => !BAG_ADMIN.test(line.text)),
     })).filter(day => day.date && day.lines.length);
     const name = keyOf(args?.name);
     if (!name) return { on: true, days, lines: [] };
