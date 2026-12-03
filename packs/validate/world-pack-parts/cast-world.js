@@ -7,6 +7,7 @@ import { isObject } from '../core.js';
 import { pairs, plain, relationships, ties } from './cast-fields.js';
 import { behaviour, meters, stages } from './cast-ladder.js';
 import { secrets } from './cast-secrets.js';
+import { castFormRows } from './cast-forms.js';
 import { checkBirthday } from './cast-birthday.js';
 import { checkCastGear } from './cast-signature.js';
 import { checkAbilities } from './cast-abilities.js';
@@ -48,7 +49,7 @@ function oneEntry(record, say, v4, items, packId) {
         if (!Array.isArray(record.drawnTo) || record.drawnTo.length > 6 || record.drawnTo.some(phrase => !plain(phrase, 80))) say('drawnTo', 'drawnTo must be a list of at most 6 short phrases.');
         else out.drawnTo = record.drawnTo.map(phrase => oneLine(phrase));
     }
-    if (record.forms !== undefined) out.forms = pairs(record.forms, 'forms', ['name', 'look'], WORLD_CAST_LIMITS.forms, say);
+    if (record.forms !== undefined) out.forms = castFormRows(record.forms, say);
     if (record.start !== undefined) {
         if (!isObject(record.start)) say('start', 'start must be { "place", "goal", "routine" } (not a plain string; status is top level).');
         else {

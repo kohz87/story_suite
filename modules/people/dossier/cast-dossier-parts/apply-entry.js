@@ -12,6 +12,7 @@ import { parsePeople } from './people-field.js';
 import { anchorCastAge } from './entry-age.js';
 import { isObject, labelKey } from './shared-text.js';
 import { normalizeApparentAge } from '../../core/core-identity.js';
+import { APPEARANCE_MODEL_VERSION } from '../../appearance/appearance-text.js';
 
 // The writer's birthday, "Month day" or "Month day, year" (Story Block checks it against the pack's calendar), read on the active
 // calendar: the date as established, or null when it does not fit that calendar (the dossier then keeps Delta's own date). `numbered`: a month
@@ -45,7 +46,8 @@ export function applyCastEntry(base, person, { packName = '', portrait = null, g
     if (entry.abilities?.length) npc.abilities = entry.abilities.map(row => ({ ...row }));
     if (entry.keepsakes?.length) npc.keepsakes = entry.keepsakes.map(row => ({ ...row }));
     if (entry.keyRelationships?.length) npc.keyRelationships = [...entry.keyRelationships];
-    if (entry.forms?.length) npc.appearanceForms = entry.forms.map(row => ({ ...row }));
+    // (a pack's forms are written as they are now: each with its body, never a version-1 form to pad with the look)
+    if (entry.forms?.length) Object.assign(npc, { appearanceForms: entry.forms.map(row => ({ ...row })), appearanceModelVersion: APPEARANCE_MODEL_VERSION });
     if (entry.look) npc.overallAppearance = entry.look;
     if (entry.wears) npc.appearance = entry.wears;
     if (entry.voice) npc.speech = entry.voice;

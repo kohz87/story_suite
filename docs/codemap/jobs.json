@@ -1,4 +1,8 @@
 {
+  "packs/limits-parts/cast-forms.js": "The field names of a world cast entry's forms rows and the two bodies a form may have (same, own).",
+  "packs/validate/world-pack-parts/cast-forms.js": "Checks a world cast entry's forms rows: name and look as plain lines, an optional body of same or own, at most six.",
+  "tests/packs/world-cast-form-body.test.js": "Tests that a world cast entry's forms rows keep an optional same or own body, refuse another word and reach NPC State with same as the default.",
+  "tests/people/pack-looks-cast.test.js": "Tests that a pack person's forms reach the dossier with their body unpadded, a same-body form showing look, change and wears, replay equal to live.",
   "tests/ui/tabs/people/dossier/form-body-editor.test.js": "Tests the dossier edit window's Forms rows with the body tag: shown and read back, a row without one is own, Wearing now kept beside a same-body form, the layout unchanged.",
   "modules/people/meters/npc-lines-parts/look-base.js": "Decides where a look line goes under the lookBase mark: Look and Wears for a person in no form or a same-body form, the form's look for a different body's form.",
   "tests/people/npc-lines-look-base.test.js": "Tests the lookBase mark: a look line in a same-body form or no form sets Look and Wears, in an own form sets that form, an old Human form clears, without the mark as before, replay equal to live.",
