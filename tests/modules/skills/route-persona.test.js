@@ -38,7 +38,6 @@ test('the youName mark: a person whose name holds the word is never the reader, 
   const answers = { 'skills.reader': { name: '' }, 'persona.name': 'Corvan Ashe', 'npc.identity': null };
   assert.throws(() => routeOf(markedCtx(answers, { npcs: { npc_corvan_tull: { name: 'Corvan Tull', aliases: [] } } }), 'Corvan'), /No one called Corvan/);
   assert.throws(() => routeOf(markedCtx(answers, { npcs: { npc_brisk: { name: 'Brisk', aliases: ['Old Corvan'] } } }), 'Corvan'), /No one called Corvan/, 'an alias word too');
-  assert.throws(() => routeOf(markedCtx(answers, { lines: [{ kind: 'npc', op: '+', name: 'Corvan' }] }), 'Corvan'), /No one called Corvan/, 'a person this reply makes, whatever the order');
   assert.throws(() => routeOf(markedCtx({ ...answers, 'packs.content': [{ name: 'Corvan Brisk' }] }), 'Corvan'), /No one called Corvan/, 'a pack cast person, met or not');
   assert.deepEqual(routeOf(markedCtx(answers, { npcs: { npc_corvan_tull: { name: 'Corvan Tull' } } }), 'Corvan Ashe'), { reader: true }, 'the whole name no one else holds');
 });

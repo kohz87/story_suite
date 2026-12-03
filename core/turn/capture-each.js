@@ -80,8 +80,6 @@ export function createCaptureEach(s, deps) {
         // The reply's state as it began, read-only, by domain: a line read after the reply's own move still knows where it began (inventory reach.js).
         { const start = state; carrier.atStart = domain => start?.domains?.[domain] ?? null; }
         lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);
-        // (youName: what the reply's own lines are, so a name one of them gives someone is never read as the player's, whatever the order)
-        if (marks.includes('youName')) carrier.lines = lines.map(line => ({ kind: String(line?.kind ?? ''), op: String(line?.op ?? ''), name: String(line?.name ?? '') }));
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
         const own = carrier.assist ? readBlock(index, extractBlock(String(message?.mes ?? ''), 'Changes', null, { heads: changeHeads() }) ?? '').lines : [];

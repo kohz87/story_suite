@@ -1,5 +1,5 @@
 // The `youName` rule mark, the lead review's cases: the player's name is pinned on the reply at its first live capture (a rename and a Re-read read the
-// reply as it was); a person the same reply makes is never the player, whatever the line order; a word another person's name holds is never the player,
+// reply as it was); a person made earlier in the reply wins, and lines are read in order (a later Continue never reaches back); a word another person's name holds is never the player,
 // for the whole name as for the first name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,17 +37,19 @@ test('the player\'s name is pinned on the reply: after a persona rename a Re-rea
     assert.equal(toward(s, 'npc_temiwa'), 'An ally');
 });
 
-test('a person the same reply makes is never the player, whatever the line order', async () => {
+test('a person made earlier in the reply wins; one made after the line, or by a later Continue, does not reach back (Re-read and rebuild equal live)', async () => {
     const s = await suite({ lines: true, user: 'Corvan Ashe' });
-    const said = await warned(() => s.say(['~ tie Oren | with: Corvan | tag: +kin', '+ npc Corvan | smith | tall, soot on his hands']));
-    assert.equal(toward(s, 'npc_oren'), '', 'the tie is not with the player');
-    assert.match(said, /Corvan has no record yet/);
-    assert.ok(Object.values(people(s).npcs).some(record => record.name === 'Corvan'), 'the new person is made');
-    const at = s.host.store.headIndex();
-    const live = JSON.stringify(people(s));
-    await warned(() => s.host.sdk.reread(at));
-    assert.equal(JSON.stringify(people(s)), live, 'the Re-read');
-    same(s, 'rebuild');
+    await warned(() => s.say(['+ npc Corvan | smith | tall, soot on his hands', '~ tie Oren | with: Corvan | tag: +kin']));
+    assert.equal(toward(s, 'npc_oren'), '', 'Corvan, made first, is not the player');
+    const t = await suite({ lines: true, user: 'Corvan Ashe' });
+    await t.say(['~ tie Oren | with: Corvan | tag: +kin']);
+    const at = t.host.store.headIndex();
+    await warned(async () => { await t.host.cont('\n\n<Changes>\n+ npc Corvan | smith | tall\n</Changes>'); await t.adapter.ticked(); });
+    assert.equal(toward(t, 'npc_oren'), 'Kin', 'the tie was read before Corvan was made');
+    const live = JSON.stringify(people(t));
+    await warned(() => t.host.sdk.reread(at));
+    assert.equal(JSON.stringify(people(t)), live, 'the Re-read of the whole reply');
+    same(t, 'rebuild');
 });
 
 test('a word another person\'s name holds is never the player: a first name, and a whole name two people share', async () => {
