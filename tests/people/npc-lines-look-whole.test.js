@@ -28,6 +28,18 @@ test('a look line replaces the physical features and the clothes; nothing of the
     assert.equal(snap(s), live, 'replay equals live');
 });
 
+test('a look whose clothes come after "tucked inside" keeps them out of the body', async () => {
+    const s = await make();
+    await s.say(['~ npc Ys | look: Tall, rangy thirteen-year-old girl with hip-length river-azure hair tucked inside a drab-green wool kirtle, hooded grey shawl, heavy hose, and roomy hobnailed river-shoes.']);
+    const now = her(s);
+    assert.match(String(now.overallAppearance), /hip-length river-azure hair$/);
+    assert.doesNotMatch(String(now.overallAppearance), /kirtle|shawl/);
+    assert.match(String(now.appearance), /tucked inside a drab-green wool kirtle, hooded grey shawl/);
+    const live = snap(s);
+    s.host.store.rebuild();
+    assert.equal(snap(s), live, 'replay equals live');
+});
+
 test('a person in a named form keeps their features: the line is that form\'s look, as before', async () => {
     const s = await make({ appearanceForms: [{ name: 'Serpent', appearance: 'a slim azure serpent' }], currentForm: 'Serpent', appearanceModelVersion: 2 });
     await s.say(['~ npc Ys | look: a five-foot azure serpent gliding above the ferns']);

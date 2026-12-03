@@ -18,6 +18,9 @@ import { renameRecords } from './rename-records.js';
 import { writeWithYou } from '../../travel/travel-write.js';
 import { withSplitLook } from '../../appearance/appearance-fill.js';
 
+// The words that start what someone wears inside one clause of a look line.
+const WEAR_CUT = /\s+(tucked (?:inside|into)|dressed in|clad in|garbed in|wrapped in|wearing)\s+/gi;
+
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
 const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
 
@@ -87,7 +90,9 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     // A look line is the whole look now (rule mark `lookWhole`; owner, 3 Dec: Ys's old "small slender build" stayed beside her new look): its body words
     // become the physical features and the rest what they wear, in place of both, never added to the old ones. A person in a named form keeps it as before.
     if (set.appearance && ctx.carrier?.rules?.includes('lookWhole') && dossier && !dossier.currentForm && !dossier.currentFormUnknown) {
-        const split = withSplitLook({ ...dossier, overallAppearance: '', appearance: set.appearance });
+        // (rule mark `lookWear`: "… hair tucked inside a drab-green wool kirtle, …" is cut before its wearing words, so the clothes never land in the body)
+        const look = ctx.carrier.rules.includes('lookWear') ? set.appearance.replace(WEAR_CUT, '; $1 ') : set.appearance;
+        const split = withSplitLook({ ...dossier, overallAppearance: '', appearance: look });
         set.overallAppearance = split.overallAppearance || '';
         set.appearance = split.appearance;
     }
