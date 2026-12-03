@@ -1,7 +1,7 @@
 // The `+ npc Name | role | look` stub (NSD6; with the `stubKnows` mark, `| knows: A, B, C` too: ./knows.js): a new person from one line. Code makes the person first, from the stub alone; a line that names someone already
 // listed, the player or the character you play makes nobody. In lines mode a line about a person with no record (`~ npc`, `+ milestone`, the note kinds `~ lie|know|taste|tie`) is refused as well (it makes nobody),
 // and so is one about a person who has died; a tie's `with:` must name someone with a record. A first name, surname or role finds the one person it fits (./names.js).
-// Under the `youName` mark, the player's own name where a person goes is read as "you" (./you-name.js).
+// Under the `youName` mark, the player's own name where a person goes is read as "you" (./you-name.js, ../../you-name-rule.js).
 // All of it only while lines mode is on (the hook `linesMode`; off, the line goes the old way, byte for byte).
 import { labelKey } from '../../dossier/cast-dossier-parts/shared-text.js';
 import { NAME_MAX, NPC_DOMAIN, clean, isObject } from '../npc-meters-config.js';
@@ -12,7 +12,8 @@ import { takeKnows } from './knows.js';
 import { personNamed } from './names.js';
 import { ownersOf } from '../npc-meters-parts/owners.js';
 import { namesakes, whichRefusal } from '../npc-meters-parts/namesakes.js';
-import { isYouName, lieToYou, youRefusal, youTie } from './you-name.js';
+import { lieToYou, youRefusal, youTie } from './you-name.js';
+import { isYouName } from '../../you-name-rule.js';
 
 const ROLE_MAX = 60;
 export const STUB_LOOK_MAX = 100;   // the approved length; a look is stored exactly as written up to it, never shorter
@@ -69,7 +70,7 @@ const labelsWrite = (record, name) => [record.name, ...(Array.isArray(record.ali
 
 // A tie's `with:` names someone with a record (refused otherwise, as `~ npc` of an unknown name is), written as their full name. A pack person met or present
 // here with no dossier yet gets it from the pack first (S2PA B1, `castFirst`: ./cast-first.js). Under the `youName` mark, a `with:` that is the player
-// (./you-name.js) and no one else is marked `withYou`.
+// (../../you-name-rule.js) and no one else is marked `withYou`.
 function tieWith(ctx, line, castFirst) {
     const label = Object.keys(isObject(line.labels) ? line.labels : {}).find(key => labelKey(key) === 'with');
     const other = label ? String(line.labels[label] ?? '').trim() : '';

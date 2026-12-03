@@ -1738,5 +1738,7 @@
   "ui/settings/model-calls.js": "Renders Diagnostics › Model calls: the list with All / Problems, Copy all and Clear, and one call opened with its prompt and answer.",
   "modules/people/tools/editor-sections.js": "Lays NPC State's dossier editor out in sections inside the edit window: a list with summaries, one section open, empty fields behind + Add chips.",
   "modules/people/tools/editor-sections-map.js": "Which editor controls each edit-window section holds, with their short labels and hints, and each section's one-line summary.",
-  "modules/people/tools/editor-sections-style.js": "The stylesheet of the sectioned dossier editor in the edit window: list beside the open section when wide, one or the other on a phone."
+  "modules/people/tools/editor-sections-style.js": "The stylesheet of the sectioned dossier editor in the edit window: list beside the open section when wide, one or the other on a phone.",
+  "modules/people/you-name-rule.js": "Decides whether a name in a story line is the player under the youName mark: the stored or pinned player's name, whole or first, that no person, pack cast person or new person of the reply could be meant by.",
+  "tests/people/you-name-pin.test.js": "Tests the youName mark's pinned player name across a persona rename, a person the same reply makes winning in any line order, and a name word another person holds never being the player."
 }

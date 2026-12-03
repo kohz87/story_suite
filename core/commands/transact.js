@@ -270,6 +270,10 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         const key = `${carrier.index}:${swipe}`;
         const out = { index: carrier.index, swipe, sid: typeof carrier.sid === 'string' ? carrier.sid : null, key, ...(carrier.practiceRule === 'rolls' ? { practiceRule: 'rolls' } : {}), ...(carrier.foeCap === 20 ? { foeCap: 20 } : {}), ...(ruleMarksOf(carrier.rules).length ? { rules: Object.freeze(ruleMarksOf(carrier.rules)) } : {}), ...(['now', 'late'].includes(carrier.assist) ? { assist: carrier.assist, assistLeft: Object.freeze((Array.isArray(carrier.assistLeft) ? carrier.assistLeft : []).filter(name => typeof name === 'string')), ...(typeof carrier.assistCheck === 'function' ? { assistCheck: carrier.assistCheck } : {}) } : {}) };
         if (out.assist && typeof carrier.assistHas === 'function') out.assistHas = carrier.assistHas;
+        // (static mark youName: the player's name pinned on the reply, and the reply's own lines by kind, op and name: capture-each.js)
+        // (read only when a line asks: `you` pins the name on the reply the first time a live capture reads it)
+        if (typeof carrier.you === 'function') Object.defineProperty(out, 'you', { get: carrier.you });
+        if (Array.isArray(carrier.lines)) Object.defineProperty(out, 'lines', { value: Object.freeze(carrier.lines.map(line => Object.freeze({ kind: String(line?.kind ?? ''), op: String(line?.op ?? ''), name: String(line?.name ?? '') }))) });
         // (the reply's state as it began, by domain: capture-each.js)
         if (typeof carrier.atStart === 'function') Object.defineProperty(out, 'atStart', { value: carrier.atStart });
         Object.defineProperty(out, 'toString', { value: () => key });

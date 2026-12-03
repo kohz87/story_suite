@@ -1,32 +1,13 @@
 // The player's own name in a people line (static rule mark `youName`, owner 3 Dec): a line that names the player by name where it names a person is read as
-// it would be for "you". The name is the one Wounds and Strain take for the reader (skills/condition-route.js): the name Edit stored, else the persona's.
-// A person with a record of that name or alias always wins (the caller asks only when no one has it). `~ tie Name | with: <player>` is who the player is
-// to that person, so it fills their "Who you are to them" (toward:) when it is empty; a line with the player as the person it is about has no "you" form
-// and stays refused, with a sentence naming them. A reply without the mark reads every line as before.
+// it would be for "you". Whether a name is the player's is the one rule Wounds and Strain use too (../../you-name-rule.js: the name Edit stored, else the one
+// pinned on the reply, and only when no one else could be meant). A person with a record of that name or alias always wins (the caller asks only when no
+// one has it). `~ tie Name | with: <player>` is who the player is to that person, so it fills their "Who you are to them" (toward:) when it is empty; a
+// line with the player as the person it is about has no "you" form and stays refused, with a sentence naming them. A reply without the mark reads every
+// line as before.
 import { labelKey } from '../../dossier/cast-dossier-parts/shared-text.js';
-import { bareTokens } from '../../core/core-merge-names-parts/shared-name-tokens.js';
 import { clean } from '../npc-meters-config.js';
 import { personNamed } from './names.js';
-
-const YOU_NAME_RULE = 'youName';
-
-const ask = (ctx, name) => { try { return ctx.query(name, {}) ?? null; } catch { return null; } };
-const labelsOf = record => [record?.name, ...(Array.isArray(record?.aliases) ? record.aliases : [])].filter(item => typeof item === 'string');
-
-/** True when the line's reply has the mark and `name` is the player: "you", their whole name, or their first name when no person's name or alias has that word. */
-export function isYouName(ctx, name) {
-    if (ctx.carrier?.rules?.includes(YOU_NAME_RULE) !== true) return false;
-    const asked = labelKey(name);
-    if (!asked) return false;
-    if (asked === 'you') return true;
-    const own = String(ask(ctx, 'skills.reader')?.name || ask(ctx, 'persona.name') || '').trim();
-    if (!own) return false;
-    if (asked === labelKey(own)) return true;
-    const first = own.split(/\s+/)[0];
-    if (first === own || asked !== labelKey(first)) return false;
-    const words = bareTokens(name);
-    return !Object.values(ctx.read('people')?.npcs ?? {}).some(record => labelsOf(record).flatMap(bareTokens).some(word => words.includes(word)));
-}
+import { isYouName } from '../../you-name-rule.js';
 
 /** A lie told to the player by name, as `to: You` writes it (the line unchanged otherwise). */
 export function lieToYou(ctx, line) {

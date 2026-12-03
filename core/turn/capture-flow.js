@@ -163,7 +163,7 @@ export function createCaptureFlow(s, deps) {
         const caps = keptCaps();
         return always || Object.keys(caps).length ? markCaps(mes, caps, from) : mes;
     };
-    const { captureEach } = createCaptureEach(s, { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads });
+    const { captureEach } = createCaptureEach(s, { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads, view });
     // The held-module check of a Re-read (capture-held.js).
     const heldInReply = (message, lines, assist = []) => heldInReplyOf(registry, message, lines, assist);
 

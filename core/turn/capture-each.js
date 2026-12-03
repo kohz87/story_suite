@@ -20,7 +20,15 @@ export const NOW = 'now';
 export const LATE = 'late';
 
 export function createCaptureEach(s, deps) {
-    const { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads } = deps;
+    const { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads, view } = deps;
+    // The reader's persona name as it is now ('' when none is known): only pinned on a reply, never read by a line itself.
+    const playerName = () => { try { const name = view?.()?.query?.('persona.name'); return typeof name === 'string' ? name.trim() : ''; } catch { return ''; } };
+    const pinnedOf = index => { const you = readRecord(ctx?.chat?.[index])?.you; return typeof you === 'string' ? you : ''; };
+    // The player's name pinned on reply `index` ('' when none); `live`: pin the persona name now when none is pinned yet.
+    function pinnedName(index, live) {
+        if (!pinnedOf(index) && live && typeof store.setPlayerName === 'function') { try { store.setPlayerName(index, playerName()); } catch { /* no name pinned */ } }
+        return pinnedOf(index);
+    }
     // The kind of a line in a reply with the rule marks `marks`: null for a kind of a mark (`ruleMark`) the reply does not carry.
     function kindOf(word, marks) {
         const entry = registry.capture(word);
@@ -66,9 +74,14 @@ export function createCaptureEach(s, deps) {
         const marks = ruleMarksOf(readRecord(message)?.rules), fresh = base === null ? (blocked.first ? allRuleNames() : ruleMarksFor(lines)).filter(name => !marks.includes(name) && !blocked.rules.includes(name)) : [];
         if (fresh.length && typeof store.setRuleMarks === 'function') { try { store.setRuleMarks(index, fresh); marks.push(...fresh); } catch { /* an unmarked reply keeps the old rule */ } }
         if (marks.length) carrier.rules = marks;
+        // (static mark youName: the player's name a line asks for is pinned on the reply the first time a live capture asks, and read from the record ever after:
+        // a rename leaves a Re-read as it was, and a reply no line asked it of keeps its record as it was)
+        if (marks.includes('youName')) carrier.you = () => pinnedName(index, base === null);
         // The reply's state as it began, read-only, by domain: a line read after the reply's own move still knows where it began (inventory reach.js).
         { const start = state; carrier.atStart = domain => start?.domains?.[domain] ?? null; }
         lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);
+        // (youName: what the reply's own lines are, so a name one of them gives someone is never read as the player's, whatever the order)
+        if (marks.includes('youName')) carrier.lines = lines.map(line => ({ kind: String(line?.kind ?? ''), op: String(line?.op ?? ''), name: String(line?.name ?? '') }));
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
         const own = carrier.assist ? readBlock(index, extractBlock(String(message?.mes ?? ''), 'Changes', null, { heads: changeHeads() }) ?? '').lines : [];

@@ -1,5 +1,5 @@
-// Story Suite v2: the store's record reads and small writes: setNarrated, setRuleMarks, receipts, truncate (return in
-// time), untold and work. Moved out of createWrite unchanged; createWrite puts them in api at the places they were.
+// Story Suite v2: the store's record reads and small writes: setNarrated, setRuleMarks, setPlayerName, receipts, truncate
+// (return in time), untold and work. Moved out of createWrite unchanged; createWrite puts them in api at the places they were.
 
 import { carrierIndexes, lastCarrier, readRecord } from '../../persist.js';
 import { deepFreeze, revOf } from '../constants.js';
@@ -50,6 +50,15 @@ export function createRecords(s, deps) {
          */
         setRuleMarks(index, names) {
             markRecord(index, 'rules', old => ruleMarksOf([...ruleMarksOf(old), ...(names ?? [])]));
+        },
+
+        /**
+         * Pins the player's name the reply was first captured with (`you: name` on its record, kept with the reply), so a Re-read reads the reply's
+         * lines by that name after the persona is renamed. A module reads it as `ctx.carrier.you`. Written once; not a replay input.
+         */
+        setPlayerName(index, name) {
+            const text = typeof name === 'string' ? name.trim().slice(0, 100) : '';
+            if (text) markRecord(index, 'you', old => (typeof old === 'string' && old ? old : text));
         },
 
         // Every stored receipt on the current line of history, in chat order: [{ index, receipt }]

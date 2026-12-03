@@ -5,6 +5,7 @@ import { hashJson } from '../../core/replay.js';
 import { ask } from './ask.js';
 import { isRecord } from './shape.js';
 import { labelOf } from './line-labels.js';
+import { isYouName } from '../people/you-name-rule.js';
 
 const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
 
@@ -15,15 +16,17 @@ const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').
 export function routeOf(ctx, who) {
     const name = String(who ?? '').trim();
     if (!name) ctx.fail('INVALID', 'The line names who it is for.');
-    // (the name stored by Edit, else the persona's live name: a new chat has none stored yet)
-    const own = ask(ctx, 'skills.reader', {}).value?.name || String(ask(ctx, 'persona.name', {}).value ?? '').trim();
-    if (same(name, 'you') || (own && same(name, own))) return { reader: true };
+    if (ctx.carrier?.rules?.includes('youName') === true) {
+        // (static mark youName: NPC State's one rule, ../people/you-name-rule.js: the name Edit stored, else the one pinned on the reply, never the live
+        // persona; the whole name or the first name is the reader only when no person, pack cast person or new person of this reply could be meant)
+        if (isYouName(ctx, name)) return { reader: true };
+    } else {
+        // (the name stored by Edit, else the persona's live name: a new chat has none stored yet)
+        const own = ask(ctx, 'skills.reader', {}).value?.name || String(ask(ctx, 'persona.name', {}).value ?? '').trim();
+        if (same(name, 'you') || (own && same(name, own))) return { reader: true };
+    }
     const identity = ask(ctx, 'npc.identity', { name }).value;
-    const person = isRecord(identity) && typeof identity.nativeKey === 'string';
-    // (static mark youName: the reader's first name alone is the reader too, when no person goes by it)
-    const first = String(own ?? '').trim().split(/\s+/)[0];
-    if (!person && !same(first, own) && same(name, first) && ctx.carrier?.rules?.includes('youName') === true) return { reader: true };
-    if (!person) ctx.fail('NOT_FOUND', `No one called ${name.slice(0, 40)}.`);
+    if (!isRecord(identity) || typeof identity.nativeKey !== 'string') ctx.fail('NOT_FOUND', `No one called ${name.slice(0, 40)}.`);
     return { reader: false, id: identity.id, key: identity.nativeKey, name: typeof identity.name === 'string' ? identity.name : name };
 }
 

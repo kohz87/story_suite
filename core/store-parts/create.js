@@ -328,7 +328,7 @@ export function createStore({
     });
     // The write part (store/write.js): the methods of `api` that change the chat's records. Wired last, after every part and function it
     // calls; nothing here is looked up before it runs.
-    const { touch, lifecycleChanged, append, before, replaceStory, reconcile, setNarrated, setRuleMarks, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed, restampHashes, saveIdle, saveLate, idleSaves } = createWrite(s, {
+    const { touch, lifecycleChanged, append, before, replaceStory, reconcile, setNarrated, setRuleMarks, setPlayerName, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed, restampHashes, saveIdle, saveLate, idleSaves } = createWrite(s, {
         advanced, archive, asOps, baseFor, blockParts, blocksBefore, chainHash, bury2, carrierAt, current, forgetMemos, markFlipped, frozenReceipts, guardHolds, headKey, idsOf,
         intactReason, isGuardedBlock, keeps, lineOf, list, marked, markNow, ORPHAN, ownedAlready, place, publish, quarantined, receiptsFor,
         receiptsOf, replay, replayGuarded, replayLegacy, replayRecord, rerunBlock, rescue, retain, sameKey, saver, settleAll, skipped,
@@ -357,8 +357,8 @@ export function createStore({
         // attachGuard: store/guards.js
         attachGuard,
 
-        // append, before, replaceStory, reconcile, setNarrated, setRuleMarks, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed: store/write.js
-        append, before, replaceStory, reconcile, setNarrated, setRuleMarks, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed, restampHashes,
+        // append, before, replaceStory, reconcile, setNarrated, setRuleMarks, setPlayerName, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed: store/write.js
+        append, before, replaceStory, reconcile, setNarrated, setRuleMarks, setPlayerName, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed, restampHashes,
 
         // Sealed history (store/sealed-base.js, store/write/seal.js): seal what is due; what this chat keeps (`status`, `sealed` replies,
         // `from` the first reply kept step by step, `window`); take a rebuilt chat's sealed replies as they are now (→ 'deleted' to tell once).
