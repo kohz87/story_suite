@@ -105,6 +105,7 @@ function syncAppearanceEditor(editor, npc = currentNpc(editorNpcId(editor))) {
     toggleUnclassifiedAppearance(section);
     section.dataset.npcId = String(npc.id || '');
     section.dataset.chatKey = activeChatKey();
+    delete section.dataset.dirty;
     const status = section.querySelector('[data-delta-appearance-status]');
     if (status) status.textContent = `${model.appearanceForms.length} named form${model.appearanceForms.length === 1 ? '' : 's'} · current ${model.currentFormUnknown ? 'unclassified' : (model.currentForm || 'not selected')}`;
 }
@@ -140,7 +141,13 @@ function ensureAppearanceEditor(editor) {
         const after = content.querySelector('.delta-editor-identity') ?? content.querySelector(':scope > .ppl-editor-profile');
         if (after?.nextSibling) content.insertBefore(section, after.nextSibling);
         else content.appendChild(section);
-        section.addEventListener('input', () => { section.dataset.editRevision = String(Number(section.dataset.editRevision || 0) + 1); });
+        section.addEventListener('input', () => { section.dataset.editRevision = String(Number(section.dataset.editRevision || 0) + 1); section.dataset.dirty = '1'; });
+        section.addEventListener('change', () => { section.dataset.dirty = '1'; });
+        // In the edit window there is one Save: it applies this group first when something in it changed (runtime-editor.js mountedEditor).
+        if (editor.matches?.('.ppl-editor-host')) {
+            content.pplBeforeSave ??= [];
+            content.pplBeforeSave.push(async () => { if (section.dataset.dirty === '1' && section.isConnected) await applyAppearanceEditor(editor); });
+        }
         section.querySelector('[data-delta-current-form]')?.addEventListener('change', () => toggleUnclassifiedAppearance(section));
         section.querySelector('[data-delta-appearance-forms]')?.addEventListener('input', () => {
             try {

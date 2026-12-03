@@ -173,6 +173,10 @@ export function createEditorPart(rt, deps) {
             title: `Edit ${npc.name}`,
             content,
             onSave: async () => {
+                // (the add-ons' own edits go first, the appearance group's among them: one Save keeps everything; owner, 3 Dec)
+                for (const step of content.pplBeforeSave ?? []) {
+                    try { await step(); } catch (error) { globalThis.toastr?.error?.(String(error?.message || error)); return false; }
+                }
                 handle.result = affirmative;
                 const saved = await saveNpcEditor(npc.id, { close: false, popup: handle });
                 if (!saved) handle.result = undefined;

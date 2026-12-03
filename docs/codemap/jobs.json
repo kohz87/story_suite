@@ -1711,5 +1711,8 @@
   "modules/skills/use-command.js": "The skills.use command: practice from use weighed by rank, once per skill per reply and not after a check of that reply.",
   "core/diagnostics-parts/call-log.js": "Keeps the last 100 model calls of this browser session (who asked, connection, model, limits, time, outcome, prompt, answer) for Diagnostics › Model calls.",
   "ui/select/model-calls.js": "Turns the call log into the Model calls list rows: plain-word purpose, connection, time, outcome tone and word, sizes, and a ten-minute summary.",
-  "ui/settings/model-calls.js": "Renders Diagnostics › Model calls: the list with All / Problems, Copy all and Clear, and one call opened with its prompt and answer."
+  "ui/settings/model-calls.js": "Renders Diagnostics › Model calls: the list with All / Problems, Copy all and Clear, and one call opened with its prompt and answer.",
+  "modules/people/tools/editor-sections.js": "Lays NPC State's dossier editor out in sections inside the edit window: a list with summaries, one section open, empty fields behind + Add chips.",
+  "modules/people/tools/editor-sections-map.js": "Which editor controls each edit-window section holds, with their short labels and hints, and each section's one-line summary.",
+  "modules/people/tools/editor-sections-style.js": "The stylesheet of the sectioned dossier editor in the edit window: list beside the open section when wide, one or the other on a phone."
 }

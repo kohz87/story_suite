@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The person editor is calmer: a list of sections with a one-line summary each, one open at a time, only filled fields shown and "+ Add" for the rest; one Save keeps everything, looks included.
 - When the story describes a person's new look, it replaces their old physical features instead of piling on top of them, so the narrator no longer gets an old and a new body side by side.
 - A person's Edit has its Appearance section again (physical features, current outfit, named forms), lost when Edit moved to the new edit window.
 - A person's apparent age now follows the story: when they visibly grow, age or change, the narrator updates it with their look (unless you locked it in Edit).
