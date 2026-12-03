@@ -11,6 +11,7 @@ import { queries } from './queries.js';
 import { skillsTail } from './prompt-tail.js';
 import { blockText } from '../../core/prompt-blocks/block-text.js';
 import { SKILLS_PROMPT_BLOCKS } from './prompt-blocks.js';
+import { namedPracticeStep } from './named-practice.js';
 
 const line = id => () => blockText(SKILLS_PROMPT_BLOCKS, id);
 
@@ -41,6 +42,9 @@ export const part = {
     commands,
     queries,
     kinds: KINDS,
+    // (after a reply's lines: practice for the straining skills it names, named-practice.js)
+    // (`always`: a reply none of whose lines were kept still grows a skill it names)
+    hooks: { afterCapture: Object.assign((view, info) => namedPracticeStep(view, info), { always: true }) },
     features: [{
         id: SKILLS_FEATURE,
         label: 'Skills',

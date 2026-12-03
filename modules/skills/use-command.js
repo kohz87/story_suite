@@ -25,10 +25,17 @@ export function useSkill(ctx, payload) {
     const slice = draftSkills(ctx);
     const row = slice.skills[payload.skill];
     if (!row) ctx.fail('NOT_FOUND', 'That skill is not there.');
+    const done = practiseOnce(ctx, slice, row, payload.gain);
+    if (!done) ctx.fail('LIMITED', `${row.name} already grew in this reply (a check or another practice line).`);
+    return done;
+}
+
+/** One practice from use of `gain` for `row` (in the drafted `slice`): the receipt fields, or null when it already grew in this reply. */
+export function practiseOnce(ctx, slice, row, gain) {
     const sid = ctx.reply?.sid ?? null;
-    if (!sid || !ctx.claim(usedKey(sid, row.id))) ctx.fail('LIMITED', `${row.name} already grew in this reply (a check or another practice line).`);
+    if (!sid || !ctx.claim(usedKey(sid, row.id))) return null;
     const numbers = checkNumbers(ctx);
-    const points = numbers.practice.use?.[payload.gain - 1] ?? 0;
+    const points = numbers.practice.use?.[gain - 1] ?? 0;
     const step = progressStep(standingOf(row), points, numbers);
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
     ctx.ifThere('skills', `/skills/${row.id}`);

@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- A straining skill the narrator names in a reply (like `Windstep`) now earns a little practice even when the narrator forgets to write it, unless a roll or practice line already counted it; free skills such as Windsense do not.
+
 - An attack you write is now rolled before the reply like any other risky action, so the narrator tells the result in one go instead of stopping at the roll.
 
 - A cart or mount the story finds (a handcart, a mule) counts as one and adds to your carry limit once it travels with you, and the story can mend or keep things left where you are.

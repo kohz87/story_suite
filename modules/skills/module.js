@@ -18,6 +18,7 @@ export const skillsModule = Object.freeze({
     context: part.context,
     promptBlocks: part.promptBlocks,
     features: part.features,
+    hooks: part.hooks,
     capture: Object.freeze({
         kinds: Object.freeze(Object.fromEntries(Object.entries(part.kinds).map(([kind, spec]) => [kind, Object.freeze({ ...spec, heads: [...spec.heads] })]))),
         apply: applySkillsLine,

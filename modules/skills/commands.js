@@ -6,6 +6,7 @@ import { learnSkill } from './learn-command.js';
 import { practiceSkill } from './practice-command.js';
 import { trainSkill } from './train-command.js';
 import { useSkill } from './use-command.js';
+import { practiseNamed } from './named-practice.js';
 import { lessonSkill } from './lesson-command.js';
 import { conditionCommands } from './condition-commands.js';
 
@@ -15,6 +16,7 @@ export const commands = Object.freeze({
     'skills.practice': practiceSkill,
     'skills.train': trainSkill,
     'skills.use': useSkill,
+    'skills.named': practiseNamed,
     'skills.lesson': lessonSkill,
     ...conditionCommands,
 });

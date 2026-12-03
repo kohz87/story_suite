@@ -144,4 +144,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 3 Dec) `~ item X | repair: mend` mends a thing left where the scene is; `- item X | left at: <place>` for a thing already there keeps it;
     // a gain named as a cart or mount (handcart, mule) is one without "| mount"; `~ item X | mount` makes one (inventory story-parts/item-here.js).
     itemsHere2: line => line?.kind === 'item',
+    // (owner, 3 Dec) after a reply's lines, each straining skill its words name in backticks grows by a practice of gain 1 unless a check or a
+    // practice line already grew it (skills/named-practice.js). Static: only a reply's first live capture is marked, so an older reply reads as it did.
+    namedPractice: () => false,
 });
