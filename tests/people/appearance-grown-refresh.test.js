@@ -41,3 +41,10 @@ test('a change of age reaches the other forms that said the old age, in their ow
     assert.deepEqual(carryAgeToForms(forms, 'Human', 'Thirteen-year-old girl', 'Woman of about 18').map(form => form.appearance), ['Woman of about 18', 'Eighteen-year-old girl with violet wings, aged eighteen', 'Hawk-sized thunderbird', 'Child of about 18']);
     assert.equal(carryAgeToForms(forms, 'Human', 'Tall woman', 'Woman of about 18'), forms, 'no old age: nothing to carry');
 });
+
+test('second review, 3 Dec: an age before "in", a later "aged", jaw-length hair, a sister\'s age and a size', () => {
+    assert.equal(preserveOmittedPhysicalTraits('Rangy thirteen-year-old girl with long blue hair', 'Woman of about eighteen in a fur cloak'), 'long blue hair; Woman of about eighteen in a fur cloak');
+    assert.equal(preserveOmittedPhysicalTraits('Long blue hair, green eyes', 'Jaw-length hair'), 'green eyes; Jaw-length hair');
+    const forms = [{ name: 'Human', appearance: 'x' }, { name: 'Winged', appearance: 'Girl with violet wings, aged thirteen, holding her thirteen-year-old sister\'s hand, tail of about thirteen feet' }, { name: 'Loud', appearance: 'THIRTEEN-YEAR-OLD girl' }];
+    assert.deepEqual(carryAgeToForms(forms, 'Human', 'Thirteen-year-old girl', 'Woman of about eighteen').slice(1).map(form => form.appearance), ['Girl with violet wings, aged eighteen, holding her thirteen-year-old sister\'s hand, tail of about thirteen feet', 'EIGHTEEN-YEAR-OLD girl']);
+});
