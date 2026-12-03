@@ -103,3 +103,11 @@ test('continuity UI ships dedicated calendar and appearance-form surfaces', () =
     assert.match(source, /Apply appearance</);
     assert.match(bootstrap, /import\('\.\.\/tools\/continuity-ui\.js'\)/);
 });
+
+test('a current form the story named but never described shows the look as that form, so the editor is never empty (owner, 3 Dec)', () => {
+    const model = appearanceUiModel(normalizeNpcRecord({ id: 'npc_ys', name: 'Ys', appearance: 'A slim azure serpent hovering waist-high', currentForm: 'serpent' }));
+    assert.equal(model.currentForm, 'serpent');
+    assert.deepEqual(model.appearanceForms.map(form => [form.name, form.appearance]), [['serpent', 'A slim azure serpent hovering waist-high']]);
+    const described = appearanceUiModel(formNpc());
+    assert.deepEqual(described.appearanceForms.map(form => form.name), ['Human', 'Stormcrown'], 'a described form is not added twice');
+});

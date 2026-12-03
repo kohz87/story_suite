@@ -26,9 +26,13 @@ function editorNpcId(editor) {
 export function appearanceUiModel(npc = {}) {
     const locked = Array.isArray(npc?.manualProfileFields) && npc.manualProfileFields.includes('appearance');
     const model = normalizeAppearanceModel(npc, { locked });
+    // A current form named by the story but never described (NPC State's "serpent") showed every box empty while the dossier had a look:
+    // the look is that form's description here, so the editor shows it and an Apply keeps the form (owner, 3 Dec).
+    const listed = name => model.appearanceForms.some(form => form.name.toLowerCase() === String(name).toLowerCase());
+    const told = model.currentForm && !listed(model.currentForm) && model.appearance ? [{ name: model.currentForm, appearance: model.appearance }] : [];
     return {
         overallAppearance: model.overallAppearance,
-        appearanceForms: model.appearanceForms.map(form => ({ ...form })),
+        appearanceForms: [...model.appearanceForms.map(form => ({ ...form })), ...told],
         currentForm: model.currentForm,
         currentFormUnknown: Boolean(model.currentFormUnknown),
         unclassifiedAppearance: model.unclassifiedAppearance,
