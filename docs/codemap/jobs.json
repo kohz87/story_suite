@@ -1,4 +1,10 @@
 {
+  "tests/modules/world/world/lead-hidden-summary.test.js": "Tests that a Journal lead whose summary names a secret or an arc is still listed, without the summary; a lead named like a secret stays hidden.",
+  "tests/modules/cast/cast/answer-none.test.js": "Tests that every off-screen cast call asks for none when nothing fits, and that a none answer moves, brings and tells no one, with swipe, Re-read and rebuild equal to live.",
+  "tests/ui/settings/model-calls-copy.test.js": "Tests Copy in Diagnostics › Model calls on an http page: the text-box fallback copies every kept call and the button says Copied or Could not copy.",
+  "tests/ui/rendered/bag-text-box-height.test.js": "Rendered check of the Bag text editor under SillyTavern's textarea cap: the text box is as tall as the coloured copy and never scrolls by itself; neither is text-autosized.",
+  "tests/ui/rendered/card-panel-grows.test.js": "Rendered check that the reply card's open tab panel has no height cap or scroll of its own at phone and desktop widths.",
+  "tests/ui/rendered/appearance-in-edit-window.test.js": "Rendered check that NPC State's Appearance section attaches to the shared edit window after the profile fields, filled, and that the window's Save applies an edit made in it.",
   "packs/limits-parts/cast-forms.js": "The field names of a world cast entry's forms rows and the two bodies a form may have (same, own).",
   "packs/validate/world-pack-parts/cast-forms.js": "Checks a world cast entry's forms rows: name and look as plain lines, an optional body of same or own, at most six.",
   "tests/packs/world-cast-form-body.test.js": "Tests that a world cast entry's forms rows keep an optional same or own body, refuse another word and reach NPC State with same as the default.",
