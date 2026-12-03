@@ -11,7 +11,7 @@ export const NPC_GRAMMAR_PROMPT_BLOCKS = Object.freeze([
     block('npc-state.line.lie', 'Lie line (read by the code)',
         '~ lie Name | to: {{user}} | said: the false claim (write it when someone lies to {{user}}; | caught: yes once the story exposes it; e.g. ~ lie Person A | to: {{user}} | said: I was home all night)'),
     block('npc-state.line.know', 'Know line (read by the code)',
-        '~ know Name | about: Other | fact: what they learned | how: saw or heard (write it when someone learns something about another person; | secret: yes if kept hidden, later | told: yes; e.g. ~ know Person A | about: Person B | fact: owns a spare key | how: heard | secret: yes)'),
+        '~ know Name | about: Other | fact: what they learned | how: saw or heard (write it when a listed person, never {{user}}, learns something about another person; what {{user}} learns stays in the story; | secret: yes if kept hidden, later | told: yes; e.g. ~ know Person A | about: Person B | fact: owns a spare key | how: heard | secret: yes)'),
     block('npc-state.line.taste', 'Taste line (read by the code)',
         '~ taste Name | likes: or dislikes: an item | from: why (write it when someone shows a like or dislike; e.g. ~ taste Person A | likes: an item | from: asked for more)'),
     block('npc-state.line.tie', 'Tie line (read by the code)',
