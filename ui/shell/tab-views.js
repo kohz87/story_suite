@@ -2,7 +2,6 @@
 import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTable } from '../tabs/bag/bag-table.js';
 import { openBagText } from '../tabs/bag/bag-text-window.js';
-import { openItemWindow } from '../tabs/bag/item-window.js';
 import { youTab } from '../tabs/you/you-tab.js';
 import { openEditWindow } from '../tabs/you/edit-window.js';
 import { writeId } from '../tabs/you/write-id.js';
@@ -57,7 +56,6 @@ export function createTabViews(ctx) {
       get width() { return ctx.width?.() ?? 0; },
     };
     if (tab === 'bag') {
-      const items = Object.fromEntries((vm.items ?? []).map(item => [item.stack, item]));
       // (the Bag's one Edit: the whole Bag as Inventory Block text in a floating window, saved as one `inventory.bagEdit`)
       const onBagEdit = vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: async payload => {
         const answer = await port.command('inventory.bagEdit', payload);
@@ -65,11 +63,8 @@ export function createTabViews(ctx) {
         ctx.refresh?.();
         return answer;
       } }) : null;
-      Object.assign(own, {
-        // (H26: a row opens its details, read-only, whose one button is the Bag's Edit)
-        onOpen: row => openItemWindow({ ...ctx, doc, backStack, onBagEdit }, row, row.stack ? items[row.stack] ?? null : null),
-        onBagEdit,
-      });
+      // (owner, 3 Dec: a row opens nothing; the Bag's Edit is the one window)
+      Object.assign(own, { onBagEdit });
     }
     if (tab === 'you') {
       const command = (type, payload) => port.command(type, payload);

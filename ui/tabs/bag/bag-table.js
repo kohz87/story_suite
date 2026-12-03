@@ -8,7 +8,7 @@ import { bagGroup } from './bag-group.js';
 import { bagTreeFolds } from './bag-tree-table.js';
 import { bagLoadChips } from './bag-load-chips.js';
 
-/** → the table for `vm` ({ carried, equipment, left, tree?, loads? }); ctx = { prefs, onOpen(row) (a row's details), onBagEdit() (the Bag's Edit) }. */
+/** → the table for `vm` ({ carried, equipment, left, tree?, loads? }); ctx = { prefs, onOpen(row)? (none since 3 Dec: a row opens nothing), onBagEdit() (the Bag's Edit) }. */
 export function bagTable(vm = {}, ctx = {}) {
   const tops = Array.isArray(vm.tree) ? bagTreeFolds(vm.tree, ctx) : [vm.carried, vm.equipment]
     .filter(top => top && top.count > 0)

@@ -1,5 +1,5 @@
-// One keepsake under a person in the Bag's Equipment group: NPC State holds it (one each). It is a row like any other (bag-line.js): tapping
-// it opens its details, and it is moved or taken back in the Bag's Edit. ctx = { onOpen(row) }.
+// One keepsake under a person in the Bag's Equipment group: NPC State holds it (one each). It is a row like any other (bag-line.js): it is
+// moved or taken back in the Bag's Edit. ctx = { onOpen(row) }.
 import { bagLine } from './bag-line.js';
 
 /** → the row for `entry` ({ name, description }) held by the person `person` (their id); `more` = { rarity?, role?, where?, level? }. */

@@ -69,17 +69,5 @@
 .bag-gtag{display:inline-block;margin-left:6px;border-radius:6px;padding:0 6px;font:800 12px/1.45 var(--su-font);white-space:nowrap;vertical-align:1px}
 .bag-gtag.gt-rarity{background:#1f2a1f;color:#9fe3b8}
 .bag-gtag.gt-role{background:#12304a;color:#9cc8ff}
-/* H26: an item's details, read-only, in the edit window */
-.bag-info{display:grid;gap:10px;font:400 14px/1.45 var(--su-font);color:#ecebf3}
-.bag-info-name{margin:0;font-weight:800;font-size:15px}
-.bag-info-qty{margin-left:6px;color:#f6d38a}
-.bag-info-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
-.bag-info-kv dt{font:800 12.5px/1.6 var(--su-font);color:#a3a6bb}
-.bag-info-kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
-/* The details window is the mock's compact floating card (sized to what it shows), not the game screen's full box: centred, 480px at most; a flex column, so on a short screen the body shrinks and scrolls and Edit the Bag stays in view */
-.su-root .ew-ov[data-edit-window="item-details"] .ew-frame{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);display:flex;flex-direction:column;background:#171717;border:1px solid #2a2b33;border-radius:16px}
-.su-root .ew-ov[data-edit-window="item-details"] .ew-top{flex:none;padding:10px 14px;border-bottom-color:#24252e}
-.su-root .ew-ov[data-edit-window="item-details"] .ew-body{flex:0 1 auto;padding:12px 14px;gap:10px;max-width:none}
-.su-root .ew-ov[data-edit-window="item-details"] .ew-foot{flex:none;padding:10px 14px;border-top-color:#24252e;background:none}
 /* (an owner's fold is the mock's group box) */
 .bag-table details.bag-tree{background:#1a1b21;border-color:#24252e}

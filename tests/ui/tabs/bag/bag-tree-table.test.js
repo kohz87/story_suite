@@ -35,7 +35,7 @@ test('the tab draws the owners, the bars at their level with their tags, the row
   const oat = el.querySelector('.bag-row[data-stack="oat"]');
   assert.equal(oat.style.getPropertyValue('--lv'), '2');
   assert.ok(oat.className.includes('bag-new'));
-  assert.equal(el.querySelector('.bag-keep .bag-open').textContent, 'Herb satchel');
+  assert.equal(el.querySelector('.bag-keep .bag-label').textContent, 'Herb satchel');
   assert.equal(el.querySelectorAll('.bag-take, .bag-drop, .bag-edit').length, 0, 'no buttons on a row but its name');
   assert.deepEqual(el.querySelectorAll('.bt-who').map(chip => [chip.textContent, chip.dataset.level]), [['Rav 32 / 4030 + pack 10', 'normal'], ['Ys 151 / 15030 + mare 120', 'over']]);
 });
