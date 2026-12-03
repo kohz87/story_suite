@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EDITOR_SECTIONS, sectionSummary } from '../../modules/people/tools/editor-sections-map.js';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { runEditorHostScenario } from './editor-host.mjs';
+import { tempDir, dropTempDir } from '../../scripts/temp-dir.mjs';
 
 // The edit window's sections (owner's approved mock, 3 Dec) find the editor's controls by id: every id they name is in the editor, and every
 // control the editor has is in a section (or a group a section keeps whole), so nothing the Save reads is out of view.
@@ -12,7 +12,7 @@ const ids = EDITOR_SECTIONS.flatMap(section => section.items).map(item => item.s
 const blocks = EDITOR_SECTIONS.flatMap(section => section.items).filter(item => item.kind === 'block').map(item => item.sel.slice(1));
 
 test('every control the sections name is in the editor, and every editor control is placed', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pes-'));
+    const dir = tempDir('pes-');
     process.env.SECTIONS_OUT = path.join(dir, 'editor.html');
     runEditorHostScenario('sections', async () => {
         const runtime = globalThis.NPCStateDelta;
@@ -29,7 +29,7 @@ test('every control the sections name is in the editor, and every editor control
         (await import('node:fs')).writeFileSync(process.env.SECTIONS_OUT, String(mounted.content.innerHTML));
     });
     const html = fs.readFileSync(process.env.SECTIONS_OUT, 'utf8');
-    fs.rmSync(dir, { recursive: true, force: true });
+    dropTempDir(dir);
     const inEditor = new Set([...html.matchAll(/id="(people_edit_[a-z_]+)"/g)].map(match => match[1]));
     // (the hosted-only controls: hidden notes, meter preset, limits, milestones are not in this host's editor)
     const hostedOnly = new Set(['people_edit_secrets', 'people_edit_meter_track', 'people_edit_meter_limits', 'people_edit_milestones', 'people_edit_level']);
