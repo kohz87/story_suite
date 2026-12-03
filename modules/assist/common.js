@@ -4,7 +4,7 @@
 // Public face: re-exports its parts.
 
 export { SETTING, DEFAULTS, FEATURE_TEXT, SCHEMA } from './common-parts/settings.js';
-export { TIMEOUT_MS, BACKGROUND, normalizeType } from './common-parts/limits.js';
+export { TIMEOUT_MS, SAFETY_TIMEOUT_MS, BACKGROUND, normalizeType } from './common-parts/limits.js';
 export { estimateTokens, hashText, clip } from './common-parts/text-tools.js';
 export { AssistTimeout, withTimeout } from './common-parts/timeout.js';
 export { createRunLog } from './common-parts/run-log.js';

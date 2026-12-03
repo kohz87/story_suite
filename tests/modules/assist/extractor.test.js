@@ -158,7 +158,7 @@ test('failures are logged and ignored: a timeout, a failed call, a throwing capt
     const slow = setup({ answers: [NEVER], timer });
     const pending = slow.after();
     await flush();
-    assert.equal(timer.lastMs, 20000);
+    assert.equal(timer.lastMs, 45000, 'the safety net waits 45 s (owner, 3 Dec: a thinking model on a long time-skip reply)');
     timer.fire();
     assert.equal(await pending, null);
     assert.equal(slow.last().outcome, 'timeout');

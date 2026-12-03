@@ -16,7 +16,7 @@
 // every dependency.
 // Public face: re-exports its parts.
 
-export { DEFAULTS, FEATURE_TEXT, SCHEMA, SETTING, TIMEOUT_MS, createRunLog, estimateTokens, hashText, withTimeout } from './common.js';
+export { DEFAULTS, FEATURE_TEXT, SCHEMA, SETTING, TIMEOUT_MS, SAFETY_TIMEOUT_MS, createRunLog, estimateTokens, hashText, withTimeout } from './common.js';
 export {
     ANSWER_TOKENS as CLASSIFIER_ANSWER_TOKENS, CHECK_KIND, CLASSIFIER_HEAD, MESSAGE_LIMIT, PRECHECK, PROMPT_BUDGET, ROLLED_LINE,
     checkLine, claimKey, classifierPrompt, createClassifier, normalizeDc, parseClassifierAnswer, precheck,

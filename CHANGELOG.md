@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The after-reply safety net now waits up to 45 seconds instead of 20, so long replies such as time-skips get read; it still runs in the background and never holds up your next message.
+
 - Things left where you are now (a cart at your camp, meat in the cave) can be mended, eaten or used up by the story there, and something the story finds "left at" a place goes there instead of into your Bag.
 
 - Deleting several of a companion's things from the Bag in one Save keeps them all deleted; before, all but the last came back after a reload or a new reply.

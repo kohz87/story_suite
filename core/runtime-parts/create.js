@@ -3,7 +3,7 @@
 import { createCommandBus as realBus } from '../commands.js';
 import { personaPortrait } from '../persona-portrait.js';
 import { CORE_MODULE_ID, createCoreModule } from '../../modules/scene/domains/index.js';
-import { SETTING as ASSIST_SETTING, TIMEOUT_MS as ASSIST_TIMEOUT_MS, createAssistPart } from '../../modules/assist/index.js';
+import { SETTING as ASSIST_SETTING, TIMEOUT_MS as ASSIST_TIMEOUT_MS, SAFETY_TIMEOUT_MS, createAssistPart } from '../../modules/assist/index.js';
 import { CORE_FEATURE, createFeatureStore } from '../features.js';
 import { createCardSettings } from '../../packs/card-settings.js';
 import { currencyOffer } from '../../modules/inventory/money.js';
@@ -235,7 +235,7 @@ export function createRuntime({
     // The assist helpers' call (assist/index.js: (prompt, { maxTokens, profile, helper }) → text, throwing
     // with a code on failure; an empty answer is '' as before).
     assistCall = async (prompt, { maxTokens, profile = '', role = '', helper = 'pre-roll', timeoutMs } = {}) => {
-        const result = await modelCalls.callModel({ prompt, maxTokens, profile, role, module: `${CORE_MODULE_ID} (${helper === 'extractor' ? 'safety net' : helper === 'repair' ? 'repair of a missing block' : helper === 'precheck' ? 'fight setup' : helper === 'rolls' ? 'rolls' : 'pre-roll'})`, timeoutMs: (helper === 'rolls' || helper === 'precheck') && Number.isFinite(timeoutMs) ? timeoutMs : ASSIST_TIMEOUT_MS }, { idle: false, urgent: helper === 'pre-roll' || helper === 'precheck' || helper === 'rolls', givesWay: helper === 'extractor' || helper === 'repair' });
+        const result = await modelCalls.callModel({ prompt, maxTokens, profile, role, module: `${CORE_MODULE_ID} (${helper === 'extractor' ? 'safety net' : helper === 'repair' ? 'repair of a missing block' : helper === 'precheck' ? 'fight setup' : helper === 'rolls' ? 'rolls' : 'pre-roll'})`, timeoutMs: (helper === 'rolls' || helper === 'precheck') && Number.isFinite(timeoutMs) ? timeoutMs : helper === 'extractor' ? SAFETY_TIMEOUT_MS : ASSIST_TIMEOUT_MS }, { idle: false, urgent: helper === 'pre-roll' || helper === 'precheck' || helper === 'rolls', givesWay: helper === 'extractor' || helper === 'repair' });
         if (result.ok) return result.text;
         if (result.error === MODEL_CALL_ERRORS.EMPTY) return '';
         throw Object.assign(new Error(result.message), { code: result.error });
