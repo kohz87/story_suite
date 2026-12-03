@@ -16,6 +16,7 @@ import { agreeWithStoredAge, appendedLooks, attemptsExtension, withSplitLook } f
 import { filledGuess, guessedTraits, mergeRefinement, physicalTraitSwaps, settledGuess, preserveOmittedPhysicalTraits, withoutSharedPieces, withoutTraitSwaps } from './appearance-physical.js';
 import { groundedTraitEvent } from '../core/core-durable-grounding.js';
 import { completeFormWithShared, normalizeAppearanceForms, normalizeAppearanceModel, resolveNpcAppearance } from './appearance-model.js';
+import { carryAgeToForms } from './appearance-physical-parts/age-carry.js';
 
 function reconcileFormAppearance(existing, update, context = '', npc = {}) {
     const current = appearanceText(existing);
@@ -216,6 +217,11 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
         if (split.overallAppearance !== next.overallAppearance) { next.overallAppearance = split.overallAppearance; next.appearance = split.appearance; }
     }
     next.appearanceModelVersion = APPEARANCE_MODEL_VERSION;
+    // (owner, 3 Dec) the person's other forms follow a change of age in the one they are in (age-carry.js).
+    const formKeyNow = formKey(next.currentForm ?? '');
+    const formBefore = formKeyNow ? (Array.isArray(record.appearanceForms) ? record.appearanceForms : []).find(form => formKey(form?.name) === formKeyNow) : null;
+    const formAfter = formKeyNow ? next.appearanceForms.find(form => formKey(form?.name) === formKeyNow) : null;
+    if (formBefore && formAfter) next.appearanceForms = carryAgeToForms(next.appearanceForms, next.currentForm, formBefore.appearance, formAfter.appearance);
     // (card traits win) Provenance of a fill guess: what a fill call newly wrote is replaceable, a story-given value is not.
     const lookBefore = [priorOverall, record.appearance].filter(Boolean).join('; ');
     const lookAfter = [next.overallAppearance, next.appearance].filter(Boolean).join('; ');

@@ -4,7 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
-- A person who has grown no longer keeps their younger look in the dossier: a new look replaces the one for the form they are in, and Refresh drops the old age, height and build.
+- A person who has grown no longer keeps their younger look in the dossier: a new look replaces the one for the form they are in, their other forms take the new age, and Refresh drops the old age, height and build.
 
 - Packing up and leaving in one reply now takes the cart and the things picked up at camp along, instead of leaving them behind at the old place.
 

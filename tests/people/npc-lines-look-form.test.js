@@ -21,3 +21,15 @@ test('a look line is the named form\'s look now; the other forms stay', async ()
     s.host.store.rebuild();
     assert.equal(JSON.stringify(s.host.head().domains.people), live, 'replay equals live');
 });
+
+test('her other forms that said her old age follow it; a form with no age stays', async () => {
+    const TAIL = 'Rangy thirteen-year-old girl in a drab-green wool kirtle with a six-foot tail of river-azure scale coils.';
+    const record = { ...ys(), appearanceForms: [{ name: 'Human', appearance: HUMAN }, { name: 'Ephemeral-tail', appearance: TAIL }, { name: 'Azure Dragon', appearance: DRAGON }] };
+    const s = await suite({ lines: true, records: { ...dossiers(), npc_ys: record } });
+    await s.say([`~ npc Ys | look: ${LOOK}`]);
+    const forms = s.host.head().domains.people.npcs.npc_ys.appearanceForms.map(form => form.appearance);
+    assert.deepEqual(forms, [LOOK, TAIL.replace('thirteen', 'eighteen'), DRAGON]);
+    const live = JSON.stringify(s.host.head().domains.people);
+    s.host.store.rebuild();
+    assert.equal(JSON.stringify(s.host.head().domains.people), live, 'replay equals live');
+});

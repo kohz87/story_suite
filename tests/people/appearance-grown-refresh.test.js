@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { preserveOmittedPhysicalTraits } from '../../modules/people/appearance/appearance-physical.js';
+import { carryAgeToForms } from '../../modules/people/appearance/appearance-physical-parts/age-carry.js';
 
 // A Refresh's new look against the stored one (owner, 3 Dec: Ys and Sai grew from thirteen to eighteen, and the Refresh kept "Tall, rangy thirteen-year-old
 // girl with hip-length river-azure hair" and "Lean" beside their new looks). A stated age re-describes the age; a changed one drops the outgrown build and height.
@@ -33,4 +34,10 @@ test('a size, someone else\'s age, styling with "length" and an age after "with"
     assert.match(preserveOmittedPhysicalTraits('Long blue hair, green eyes', 'Hair tied back with a length of leather cord, muddy boots'), /^Long blue hair/);
     assert.match(preserveOmittedPhysicalTraits('Long blue hair, green eyes', 'Braid swinging against her knee-length kirtle'), /Long blue hair/);
     assert.equal(preserveOmittedPhysicalTraits('Slight thirteen-year-old girl with a twelve-year-old face', 'Eighteen-year-old woman in a fur cloak'), 'Eighteen-year-old woman in a fur cloak');
+});
+
+test('a change of age reaches the other forms that said the old age, in their own words', () => {
+    const forms = [{ name: 'Human', appearance: 'Woman of about 18' }, { name: 'Winged', appearance: 'Thirteen-year-old girl with violet wings, aged thirteen' }, { name: 'Bird', appearance: 'Hawk-sized thunderbird' }, { name: 'Kid', appearance: 'Child of about 13' }];
+    assert.deepEqual(carryAgeToForms(forms, 'Human', 'Thirteen-year-old girl', 'Woman of about 18').map(form => form.appearance), ['Woman of about 18', 'Eighteen-year-old girl with violet wings, aged eighteen', 'Hawk-sized thunderbird', 'Child of about 18']);
+    assert.equal(carryAgeToForms(forms, 'Human', 'Tall woman', 'Woman of about 18'), forms, 'no old age: nothing to carry');
 });

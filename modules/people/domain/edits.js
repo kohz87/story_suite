@@ -12,6 +12,7 @@ import { stampChanged } from './change-stamp.js';
 import { anchorLineAge } from './age-anchor.js';
 import { inferNpcIdentityKind } from '../core/core-identity.js';
 import { renamedNames } from '../meters/npc-lines-parts/rename.js';
+import { carryAgeToForms } from '../appearance/appearance-physical-parts/age-carry.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -59,7 +60,7 @@ function writeFormLook(record, text) {
     const key = String(record.currentForm ?? '').trim().toLowerCase();
     const forms = Array.isArray(record.appearanceForms) ? record.appearanceForms : [];
     const at = key ? forms.findIndex(form => String(form?.name ?? '').trim().toLowerCase() === key) : -1;
-    if (text && at >= 0) record.appearanceForms = forms.map((form, index) => (index === at ? { ...form, appearance: text } : form));
+    if (text && at >= 0) record.appearanceForms = carryAgeToForms(forms.map((form, index) => (index === at ? { ...form, appearance: text } : form)), record.currentForm, forms[at].appearance, text);
 }
 function writeKeepsake(record, text) {
     if (text.startsWith('-')) {
