@@ -1708,5 +1708,8 @@
   "tests/modules/inventory/bag-purse-flow.test.js": "Tests the Bag text's purse line through the real pipeline: starting purse before the first reply, a correction after, one Save, replay equal to live.",
   "tests/ui/tabs/bag/bag-text-purse.test.js": "Tests the Bag Edit window's purse line: the first line coloured, the purse first in the preview, the one Save, a line error waiting Save.",
   "modules/skills/practice-line.js": "Applies a `~ practice` line: practice from use without a roll for a skill the reader has, gain 1 to 3.",
-  "modules/skills/use-command.js": "The skills.use command: practice from use weighed by rank, once per skill per reply and not after a check of that reply."
+  "modules/skills/use-command.js": "The skills.use command: practice from use weighed by rank, once per skill per reply and not after a check of that reply.",
+  "core/diagnostics-parts/call-log.js": "Keeps the last 100 model calls of this browser session (who asked, connection, model, limits, time, outcome, prompt, answer) for Diagnostics › Model calls.",
+  "ui/select/model-calls.js": "Turns the call log into the Model calls list rows: plain-word purpose, connection, time, outcome tone and word, sizes, and a ten-minute summary.",
+  "ui/settings/model-calls.js": "Renders Diagnostics › Model calls: the list with All / Problems, Copy all and Clear, and one call opened with its prompt and answer."
 }
