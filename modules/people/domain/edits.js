@@ -78,7 +78,7 @@ export function peopleEdits(domain) {
                 if (typeof ctx.caller !== 'string' || !ctx.caller || ctx.caller.startsWith('event:')) return ctx.fail('REFUSED', 'Only a module\'s own command may write a person\'s story fields.');
                 const fields = payload?.fields;
                 const names = isObject(fields) ? Object.keys(fields) : [];
-                if (!names.length || names.some(name => !LINE_FIELDS.has(name) || !(fields[name] === null || (typeof fields[name] === 'string' && fits(name, fields[name]))))) return ctx.fail('INVALID', 'people.fields takes { id, fields } of goal, status, location, mood, appearance, gender, age, birthday, level, learns, keepsake, aka, relationshipSummary, name or apparentAge as short text (or null).');
+                if (!names.length || names.some(name => !LINE_FIELDS.has(name) || !(fields[name] === null || (typeof fields[name] === 'string' && fits(name, fields[name]))))) return ctx.fail('INVALID', 'people.fields takes { id, fields } of goal, status, location, mood, appearance, gender, age, birthday, level, learns, keepsake, aka, relationshipSummary, name, apparentAge, overallAppearance or formLook as short text (or null).');
                 const record = recordOf(ctx, domain, payload.id);
                 const before = clone(record);
                 // `name` renames (npc-lines-parts/rename.js has refused a bad one); last, so an `aka` of the same write is among the other names it keeps.

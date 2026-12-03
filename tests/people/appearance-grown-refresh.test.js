@@ -26,3 +26,11 @@ test('a person who grew keeps the hair the new look leaves out', () => {
 test('an update with no age keeps the stored one', () => {
     assert.match(preserveOmittedPhysicalTraits('Rangy thirteen-year-old girl with long blue hair', 'Muddy boots and a torn cloak'), /thirteen-year-old girl/);
 });
+
+test('a size, someone else\'s age, styling with "length" and an age after "with" are read rightly (review, 3 Dec)', () => {
+    assert.equal(preserveOmittedPhysicalTraits('Tall, lean twenty-year-old woman with red hair', 'Woman of about six feet in a grey travel cloak'), 'Tall, lean twenty-year-old woman with red hair; Woman of about six feet in a grey travel cloak');
+    assert.match(preserveOmittedPhysicalTraits('Tall, lean twenty-year-old woman with red hair', 'Woman in a cloak with a two-year-old on her hip'), /^Tall, lean twenty-year-old woman with red hair; /);
+    assert.match(preserveOmittedPhysicalTraits('Long blue hair, green eyes', 'Hair tied back with a length of leather cord, muddy boots'), /^Long blue hair/);
+    assert.match(preserveOmittedPhysicalTraits('Long blue hair, green eyes', 'Braid swinging against her knee-length kirtle'), /Long blue hair/);
+    assert.equal(preserveOmittedPhysicalTraits('Slight thirteen-year-old girl with a twelve-year-old face', 'Eighteen-year-old woman in a fur cloak'), 'Eighteen-year-old woman in a fur cloak');
+});

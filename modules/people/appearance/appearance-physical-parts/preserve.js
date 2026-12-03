@@ -24,7 +24,8 @@ export function preserveOmittedPhysicalTraits(previous, next, { alsoPresent = ''
     const ageBefore = agesIn(prior);
     const grew = ageNow.size > 0 && ageBefore.size > 0 && ![...ageBefore].some(age => ageNow.has(age));
     const pieces = presentationSegments(prior).flatMap(physicalPieces)
-        .map(piece => (grew && saysAge(piece) ? (/\bwith\s+(.+)$/i.exec(piece)?.[1] ?? '') : piece)).filter(Boolean);
+        .map(piece => (grew && saysAge(piece) ? (/\bwith\s+(.+)$/i.exec(piece)?.[1] ?? '') : piece))
+        .filter(piece => piece && !(grew && agesIn(piece).size));
     const kept = pieces.filter(piece => {
         if (physicalTraitKeys(piece).some(key => addressed.has(key))) return false;
         if (grew && physicalTraitKeys(piece).some(key => key === 'build' || key === 'height')) return false;
