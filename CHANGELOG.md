@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- When the story describes a person's new look, it replaces their old physical features instead of piling on top of them, so the narrator no longer gets an old and a new body side by side.
 - A person's Edit has its Appearance section again (physical features, current outfit, named forms), lost when Edit moved to the new edit window.
 - A person's apparent age now follows the story: when they visibly grow, age or change, the narrator updates it with their look (unless you locked it in Edit).
 - A person's Your story together lists only real events they were there for: no more "No one arrives or leaves.", Bag tidying, map or record-keeping lines, and none on a day they have their own memories.

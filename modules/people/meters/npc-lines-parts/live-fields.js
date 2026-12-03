@@ -16,6 +16,7 @@ import { towardField } from './toward.js';
 import { renameField } from './rename.js';
 import { renameRecords } from './rename-records.js';
 import { writeWithYou } from '../../travel/travel-write.js';
+import { withSplitLook } from '../../appearance/appearance-fill.js';
 
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
 const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
@@ -83,6 +84,13 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     const guarded = guardFields(set, dossier, name);
     problems.push(...guarded.problems);
     for (const key of Object.keys(set)) { if (key in guarded.set) set[key] = guarded.set[key]; else delete set[key]; }
+    // A look line is the whole look now (rule mark `lookWhole`; owner, 3 Dec: Ys's old "small slender build" stayed beside her new look): its body words
+    // become the physical features and the rest what they wear, in place of both, never added to the old ones. A person in a named form keeps it as before.
+    if (set.appearance && ctx.carrier?.rules?.includes('lookWhole') && dossier && !dossier.currentForm && !dossier.currentFormUnknown) {
+        const split = withSplitLook({ ...dossier, overallAppearance: '', appearance: set.appearance });
+        set.overallAppearance = split.overallAppearance || '';
+        set.appearance = split.appearance;
+    }
     let wrote = false;
     const stored = [];
     if (fields.mood !== undefined) {
