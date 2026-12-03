@@ -1,15 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
-import { normalizeAppearanceModel, resolveNpcAppearance, currentPresentationText } from '../../modules/people/appearance/appearance.js';
+import { applyAppearanceUpdate, normalizeAppearanceModel, resolveNpcAppearance, currentPresentationText } from '../../modules/people/appearance/appearance.js';
 import { buildInjection, buildNpcPortraitPrompts } from '../../modules/people/core/core.js';
 
 // NPC State looks in the pack's structure (owner, 3 Dec): Look is the person's own body, Wears their clothes, and a form is either only what it changes on
 // that body ('same': a tail) or a different body in full ('own': a dragon). A dossier written before forms had a body reads every form as 'own', except one
-// named for their everyday self (Human, Base, Normal, Default, True form, their own kind), which folds into Look and Wears at read.
+// named for their everyday self (Human, Base, Normal, Default, True form …; never their kind's word), which folds into Look and Wears at read.
 const BODY = 'Tall, rangy girl with hip-length river-azure hair and gold-slit pupils';
 const TAIL = 'A six-foot tail of azure scale coils from the base of her spine';
-// (her kind is "Azure dragon": a form named for it is her everyday self only when no form is called Human, Base …)
 const DRAGON = 'Five-foot coiling azure serpentine dragon with scales gleaming hard as river-slate.';
 const ys = extra => ({ id: 'npc_ys', name: 'Ys', species: 'Azure dragon', overallAppearance: BODY, appearance: 'a grey hooded shawl', appearanceModelVersion: 2, ...extra });
 
@@ -43,8 +42,8 @@ test('a current Human form folds into Look and Wears: its body words become the 
     assert.deepEqual(normalizeAppearanceModel(model), model, 'folding is done once; the folded record reads the same');
 });
 
-test('the everyday-self names fold (Base, Normal, Default, True form, their own kind); a form the person is not in only fills an empty Look', () => {
-    for (const name of ['Base', 'normal form', 'Default', 'True form', 'Azure dragon form']) {
+test('the everyday-self names fold (Base, Normal, Default, True form …); a form the person is not in only fills an empty Look', () => {
+    for (const name of ['Base', 'normal form', 'Default', 'True form', 'Usual self']) {
         const model = normalizeAppearanceModel(ys({ appearanceForms: [{ name, appearance: 'Black hair, grey eyes; a red coat' }, { name: 'Fox', appearance: 'A red fox' }] }));
         assert.deepEqual(model.appearanceForms.map(form => form.name), ['Fox'], name);
         assert.equal(model.overallAppearance, BODY, `${name}: a Look already written stays`);
@@ -87,4 +86,20 @@ test('replay equals live for a person in a same-body form whose line writes othe
     const live = JSON.stringify(s.host.head().domains.people);
     s.host.store.rebuild();
     assert.equal(JSON.stringify(s.host.head().domains.people), live, 'replay equals live');
+});
+
+test('a form named for their kind is a real form: never folded, in it or out of it, and a scan adding it with select keeps it', () => {
+    const plain = { name: 'Azure Dragon', appearance: DRAGON };
+    for (const currentForm of ['', 'Azure Dragon']) {
+        const model = normalizeAppearanceModel(ys({ currentForm, appearanceForms: [plain] }));
+        assert.deepEqual(model.appearanceForms, [{ ...plain, body: 'own' }], `current: "${currentForm}"`);
+        assert.equal(model.currentForm, currentForm);
+        assert.equal(model.overallAppearance, BODY, 'the dragon is not the Look');
+        assert.equal(model.appearance, 'a grey hooded shawl', 'nor what she wears');
+    }
+    assert.equal(resolveNpcAppearance(ys({ currentForm: 'Azure Dragon', appearanceForms: [plain] })), DRAGON);
+    const scanned = applyAppearanceUpdate(normalizeAppearanceModel(ys({})), { appearanceForms: [plain], currentForm: 'Azure Dragon', currentFormState: 'select' });
+    assert.equal(scanned.currentForm, 'Azure Dragon');
+    assert.deepEqual(scanned.appearanceForms.map(form => [form.name, form.body]), [['Azure Dragon', 'own']]);
+    assert.equal(normalizeAppearanceModel({ ...ys({}), ...scanned }).currentForm, 'Azure Dragon', 'read back, still the form');
 });

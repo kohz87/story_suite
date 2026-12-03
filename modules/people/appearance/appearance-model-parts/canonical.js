@@ -33,7 +33,7 @@ export function normalizeAppearanceModel(raw = {}, { locked = false } = {}) {
     let currentForm = clean(raw.currentForm ?? raw.current_form, 120);
     let currentFormUnknown = truthy(raw.currentFormUnknown ?? raw.current_form_unknown);
     if (currentForm) currentFormUnknown = false;
-    ({ overallAppearance, appearance, appearanceForms, currentForm } = foldEverydayForms({ overallAppearance, appearance, appearanceForms, currentForm }, raw.species));
+    ({ overallAppearance, appearance, appearanceForms, currentForm } = foldEverydayForms({ overallAppearance, appearance, appearanceForms, currentForm }));
     if (currentFormUnknown && !unclassifiedAppearance) {
         unclassifiedAppearance = appearanceForms.length && !convertingV1 ? appearance : stripOverallPrefix(appearance, overallAppearance, wideMax);
     }

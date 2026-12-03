@@ -143,13 +143,13 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
             }
         }
         // (their everyday self is no form: a new one without a body named for it folds into Look and Wears, ./appearance-model-parts/everyday.js)
-        Object.assign(next, foldEverydayForms(next, record.species));
+        Object.assign(next, foldEverydayForms(next));
     }
 
     const currentStateRaw = String(rawUpdate.currentFormState ?? rawUpdate.current_form_state ?? '').trim().toLowerCase();
     const named = clean(rawUpdate.currentForm ?? rawUpdate.current_form, 120);
     // (a current form naming their own self that no form lists, or "" with "select", is their own self)
-    const incomingCurrent = named && isEverydayForm(named, record.species) && !next.appearanceForms.some(form => formKey(form.name) === formKey(named)) ? '' : named;
+    const incomingCurrent = named && isEverydayForm(named) && !next.appearanceForms.some(form => formKey(form.name) === formKey(named)) ? '' : named;
     const selecting = ['select', 'switch', 'change', 'current'].includes(currentStateRaw);
     const toSelf = (Boolean(named) && !incomingCurrent) || (selecting && !named && (hasOwn(rawUpdate, 'currentForm') || hasOwn(rawUpdate, 'current_form')));
     const currentAppearanceProvided = hasOwn(rawUpdate, 'appearance');
