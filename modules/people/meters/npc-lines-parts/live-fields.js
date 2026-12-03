@@ -36,7 +36,7 @@ function liveOf(name, raw, { clearable, here }) {
 
 // The receipt's words for a Level, an ability or a keepsake a line stored, with its value (SFF4 #9): "keepsake Guild licence added", "learns Snare craft", "Level 12".
 // Any other field is only named (F2, ./noted.js: "place, goal stored").
-const VALUED = new Set(['level', 'learns', 'keepsake', 'name', 'withYou']);
+const VALUED = new Set(['level', 'learns', 'keepsake', 'name', 'withYou', 'apparentAge']);
 const nameOf = text => String(text ?? '').replace(/^[+-]\s*/, '').split(' — ')[0].trim();
 function valuedWords(set) {
     const words = [];
@@ -44,6 +44,7 @@ function valuedWords(set) {
         if (field === 'level') words.push(`Level ${value}`);
         else if (field === 'learns') words.push(`learns ${nameOf(value)}`);
         else if (field === 'name') words.push(`now called ${value}`);
+        else if (field === 'apparentAge') words.push(`now looks ${value}`);
         else if (field === 'withYou') words.push(`${value ? '' : 'no longer '}travelling with you`);
         else if (field === 'keepsake') words.push(`keepsake ${nameOf(value)} ${String(value).startsWith('-') ? 'removed' : 'added'}`);
     }
@@ -78,7 +79,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     }
     const aged = ctx.carrier?.rules?.includes('ageAnchor') === true;
     const storyCalendar = aged && fields.birthday !== undefined ? storyCalendarOf(ctx) : null;
-    for (const part of [lookField(fields), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields), renameField(fields, { key, people: ctx.read('people')?.npcs, players: world.players, aka: fields.aka })]) { Object.assign(set, part.set); problems.push(...part.problems); }
+    for (const part of [lookField(fields, key), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields), renameField(fields, { key, people: ctx.read('people')?.npcs, players: world.players, aka: fields.aka })]) { Object.assign(set, part.set); problems.push(...part.problems); }
     const guarded = guardFields(set, dossier, name);
     problems.push(...guarded.problems);
     for (const key of Object.keys(set)) { if (key in guarded.set) set[key] = guarded.set[key]; else delete set[key]; }
