@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- An attack you write is now rolled before the reply like any other risky action, so the narrator tells the result in one go instead of stopping at the roll.
+
 - A cart or mount the story finds (a handcart, a mule) counts as one and adds to your carry limit once it travels with you, and the story can mend or keep things left where you are.
 
 - The after-reply safety net now waits up to 45 seconds instead of 20, so long replies such as time-skips get read; it still runs in the background and never holds up your next message.

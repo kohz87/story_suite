@@ -8,3 +8,8 @@ test('the pre-roll prompt lists the reader\'s own skills after the cached head, 
   assert.match(p, /The reader's own skills \(name one of these as <skill> when it is what the action uses\): Windsense, Archery\n"""/);
   assert.doesNotMatch(classifierPrompt('Hello.'), /own skills/);
 });
+
+test('an attack is a risky try: the head no longer sends a fight to none (owner, 3 Dec: no fight board since the rebuild)', () => {
+  assert.match(CLASSIFIER_HEAD, /could fail: attacking,/);
+  assert.doesNotMatch(CLASSIFIER_HEAD, /a fight/);
+});
