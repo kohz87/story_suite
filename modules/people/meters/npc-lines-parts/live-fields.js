@@ -96,6 +96,10 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         set.overallAppearance = split.overallAppearance || '';
         set.appearance = split.appearance;
     }
+    // (rule mark `lookForm`; owner, 3 Dec: Ys and Sai in their Human form kept their thirteen-year-old look through two growth spurts) a look line for a
+    // person in a named form is that form's look now, in place of its old one.
+    const inForm = String(dossier?.currentForm ?? '').trim().toLowerCase();
+    if (set.appearance && inForm && ctx.carrier?.rules?.includes('lookForm') && (dossier.appearanceForms ?? []).some(form => String(form?.name ?? '').trim().toLowerCase() === inForm)) set.formLook = set.appearance;
     let wrote = false;
     const stored = [];
     if (fields.mood !== undefined) {

@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- A person who has grown no longer keeps their younger look in the dossier: a new look replaces the one for the form they are in, and Refresh drops the old age, height and build.
+
 - Packing up and leaving in one reply now takes the cart and the things picked up at camp along, instead of leaving them behind at the old place.
 
 - Tapping an item in the Bag no longer opens a details window over the game screen; the Bag's Edit is the one place items are changed.

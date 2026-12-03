@@ -123,6 +123,9 @@ export const RULE_LINES = Object.freeze({
     lookWhole: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
     // the same look line is cut before its wearing words ("tucked inside a kirtle", "dressed in", "wearing") so the clothes stay out of the body
     lookWear: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
+    // `~ npc Ys | look: …` for a person in a named form ("Human") is that form's look now (NPC State meters/npc-lines-parts/live-fields.js); a reply with no
+    // mark leaves the form's look as it was.
+    lookForm: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
     npcLooks: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'looks'),
     // `! time +453d 6:15 am` (a stretch, then a bare clock time or part of the day) is read as `! time +453d` then `~ time 6:15 am` (Story Director tracker/time-parts/stretch-clock.js).
     // A reply with no mark reads the whole as a clock time, as before. Any time line counts, as for `clockFace`, so an old reply with one never gains it on Continue or Re-read.

@@ -30,7 +30,7 @@ const edited = (summary, data) => ({ summary, data: { ...data, edit: true }, nar
 
 // people.fields { id, fields }: the dossier fields a story change line states (NPC State's `~ npc` labels); only a module's own command may send it, and only
 // these fields, as short text (null removes one). It is a story change, not a reader edit: the reply card does not list it as one.
-const LINE_FIELDS = new Set(['goal', 'status', 'location', 'appearance', 'gender', 'age', 'birthday', 'level', 'learns', 'keepsake', 'aka', 'mood', 'relationshipSummary', 'name', 'apparentAge', 'overallAppearance']);
+const LINE_FIELDS = new Set(['goal', 'status', 'location', 'appearance', 'gender', 'age', 'birthday', 'level', 'learns', 'keepsake', 'aka', 'mood', 'relationshipSummary', 'name', 'apparentAge', 'overallAppearance', 'formLook']);
 const ALIASES_MAX = 8;   // (npc-lines-parts/aka.js has already refused a name that is someone else's)
 const LINE_TEXT_MAX = 300;
 // (who the reader is to them keeps the dossier's own longer limit; counted in characters, as npc-lines-parts/toward.js clips it)
@@ -53,6 +53,13 @@ function writeAlias(record, text) {
     const aliases = Array.isArray(record.aliases) ? record.aliases.filter(item => typeof item === 'string') : [];
     if (aliases.length >= ALIASES_MAX || aliases.some(item => item.toLowerCase() === text.toLowerCase()) || String(record.name ?? '').toLowerCase() === text.toLowerCase()) return;
     record.aliases = [...aliases, text];
+}
+// `formLook` (rule mark lookForm) is the look of the named form the person is in now, in place of that form's old look.
+function writeFormLook(record, text) {
+    const key = String(record.currentForm ?? '').trim().toLowerCase();
+    const forms = Array.isArray(record.appearanceForms) ? record.appearanceForms : [];
+    const at = key ? forms.findIndex(form => String(form?.name ?? '').trim().toLowerCase() === key) : -1;
+    if (text && at >= 0) record.appearanceForms = forms.map((form, index) => (index === at ? { ...form, appearance: text } : form));
 }
 function writeKeepsake(record, text) {
     if (text.startsWith('-')) {
@@ -84,6 +91,7 @@ export function peopleEdits(domain) {
                     if (name === 'learns') { if (fields.learns) writeList(record, 'abilities', BUILT_IN_LIMITS.abilities, [fields.learns]); continue; }
                     if (name === 'keepsake') { if (fields.keepsake) writeKeepsake(record, fields.keepsake); continue; }
                     if (name === 'aka') { if (fields.aka) writeAlias(record, fields.aka); continue; }
+                    if (name === 'formLook') { writeFormLook(record, fields.formLook); continue; }
                     if (fields[name] === null || fields[name] === '') delete record[name];
                     else record[name] = fields[name];
                     // (only a `toward:` line writes the summary here: the same write marks it as the story's own sentence)
@@ -96,7 +104,7 @@ export function peopleEdits(domain) {
                 // object again under a later reply's own stamp, replay rule i)
                 if (names.includes('name') && !isObject(record.fieldChangeMessages)) record.fieldChangeMessages = {};
                 if (ctx.carrier?.rules?.includes('ageAnchor')) anchorLineAge(record, names, (query, args) => ctx.query?.(query, args));
-                stampChanged(ctx, { domain, id: payload.id, record, before }, names.includes('name') ? [...names, 'aliases'] : names);   // (the dossier's last change is this reply)
+                stampChanged(ctx, { domain, id: payload.id, record, before }, (names.includes('name') ? [...names, 'aliases'] : names).map(name => (name === 'formLook' ? 'appearanceForms' : name)));   // (the dossier's last change is this reply)
                 return { summary: `${nameOf(record)}: ${names.join(', ')}.`, data: { id: payload.id, fields: names }, narrate: false };
             },
         },

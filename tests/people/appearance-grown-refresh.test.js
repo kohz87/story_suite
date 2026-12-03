@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { preserveOmittedPhysicalTraits } from '../../modules/people/appearance/appearance-physical.js';
+
+// A Refresh's new look against the stored one (owner, 3 Dec: Ys and Sai grew from thirteen to eighteen, and the Refresh kept "Tall, rangy thirteen-year-old
+// girl with hip-length river-azure hair" and "Lean" beside their new looks). A stated age re-describes the age; a changed one drops the outgrown build and height.
+const YS_OLD = 'Tall, rangy thirteen-year-old girl with hip-length river-azure hair, gold-slit pupils, drab-green wool kirtle, hooded grey shawl, heavy hose, and roomy hobnailed river-shoes.';
+const YS_NEW = 'Eighteen-year-old woman with hip-length river-azure hair, gold-ringed eyes with gold-slit pupils, heavy high-set breasts, narrow ribcage, hand-span waist, and long plush-hipped thighs; wears split scraps of outgrown linen under a tight silver-grey badger-fur cloak.';
+const SAI_OLD = 'Lean, long-limbed thirteen-year-old girl with static-crackling storm-violet hair, dressed in a fitting drab-green wool kirtle, hooded grey shawl, heavy hose, and hobnailed river-shoes.';
+const SAI_NEW = 'Full-figured eighteen-year-old young woman with static-crackling storm-violet hair, heavy high-set breasts, a narrow waist, and long plush-hipped thighs, wearing split scraps of outgrown linen under a tight fox-pelt fur cloak.';
+
+test('a person who grew keeps nothing of the younger look', () => {
+    assert.equal(preserveOmittedPhysicalTraits(YS_OLD, YS_NEW), YS_NEW);
+    assert.equal(preserveOmittedPhysicalTraits(SAI_OLD, SAI_NEW), SAI_NEW);
+});
+
+test('the same age keeps the build, height and hair the update leaves out', () => {
+    const out = preserveOmittedPhysicalTraits('Tall, lean twenty-year-old woman with red hair', 'Twenty-year-old woman in a grey travel cloak');
+    assert.match(out, /^Tall, lean twenty-year-old woman with red hair; Twenty-year-old woman/);
+});
+
+test('a person who grew keeps the hair the new look leaves out', () => {
+    assert.equal(preserveOmittedPhysicalTraits('Rangy thirteen-year-old girl with long blue hair', 'Eighteen-year-old woman in a fur cloak'), 'long blue hair; Eighteen-year-old woman in a fur cloak');
+});
+
+test('an update with no age keeps the stored one', () => {
+    assert.match(preserveOmittedPhysicalTraits('Rangy thirteen-year-old girl with long blue hair', 'Muddy boots and a torn cloak'), /thirteen-year-old girl/);
+});
