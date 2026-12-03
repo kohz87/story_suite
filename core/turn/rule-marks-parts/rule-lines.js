@@ -138,4 +138,7 @@ export const RULE_LINES = Object.freeze({
     // `+ item X | to: <person>` (owner, 3 Dec): something bought or found for a person goes to them as a keepsake (their Equipment). A reply with no mark
     // keeps the gain as the reader's, as before. Any item line counts, so an old reply with one never gains it on Continue or Re-read.
     giftOnGain: line => line?.kind === 'item',
+    // (owner, 3 Dec) a `- item` or `~ item` line with nothing carried reaches what is left where the scene is now, and `+ item X | left at: <place>`
+    // gains it there (inventory story-parts/item.js, item-place.js). A reply with no mark reads only what is carried, as before.
+    itemsHere: line => line?.kind === 'item',
 });

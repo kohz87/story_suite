@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Things left where you are now (a cart at your camp, meat in the cave) can be mended, eaten or used up by the story there, and something the story finds "left at" a place goes there instead of into your Bag.
+
 - Deleting several of a companion's things from the Bag in one Save keeps them all deleted; before, all but the last came back after a reload or a new reply.
 - The card's tab panel no longer scrolls on its own inside the chat; it grows with what it shows and the chat scrolls as usual.
 - The person editor is calmer: a list of sections with a one-line summary each, one open at a time, only filled fields shown and "+ Add" for the rest; one Save keeps everything, looks included.

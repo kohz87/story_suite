@@ -5,12 +5,24 @@ import { placeOfLine } from '../left-place.js';
 import { leftAt, leftStacks, pickUpAt } from '../left-move.js';
 import { storedPlace } from '../place-resolve.js';
 import { contentsOf } from '../container-holder.js';
-import { atPlace } from '../reach.js';
+import { atPlace, samePlace } from '../reach.js';
 
 /** The stored name of the place a line puts things down at or picks them up from, or null. */
 export function linePlace(ctx, inv, line) {
     const written = placeOfLine(line);
     return written === null ? null : storedPlace(ctx, inv, written);
+}
+
+/**
+ * The stacks of a def left at the place the scene is at now (or one inside it), in ID order: within reach of a story line that changes or uses
+ * them there (owner, 3 Dec: the handcart left at the cave was mended there, and the meat at the cave was eaten there).
+ */
+export function hereStacks(ctx, inv, defId) {
+    let scene = null;
+    try { scene = ctx.read('scene'); } catch { scene = null; }
+    const now = scene?.place?.name ?? '';
+    return Object.values(inv.stacks).filter(stack => stack.def === defId && stack.place !== undefined && samePlace(now, stack.place))
+        .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 /** Puts `qty` of these carried stacks (in this order) down at `place`, what is in or on it with it; with `v4` (a reply made with Bag v4's rules) yours there, an asset. */

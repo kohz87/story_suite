@@ -19,7 +19,8 @@ import { lenientItemLine } from '../lenient-item.js';
 import { descFor } from '../desc.js';
 import { containerNameOf } from '../container-label.js';
 import { containerForGain, moveIntoContainer } from './item-container.js';
-import { linePlace, putDown, pickUpLine } from './item-place.js';
+import { linePlace, putDown, pickUpLine, hereStacks } from './item-place.js';
+import { storedPlace } from '../place-resolve.js';
 import { giveLine, takeLine, giveOnGain } from './item-keepsake.js';
 import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
 import { reachable } from '../reach.js';
@@ -94,14 +95,26 @@ export function captureItem(ctx, line, env) {
         const onto = v4 ? carrierForGain(ctx, inv, line, def.id) : null;
         const box = onto?.id ? onto : (containerForGain(inv, line, def.id) ?? onto);
         const owner = onto?.id ? onto.owner : 'party';
+        // (owner, 3 Dec: `+ item X | left at: <place>` gains it there, not in the Bag; only for a reply made with the rule)
+        const leftWord = marked(ctx, 'itemsHere') && owner === 'party' && !mountSaid.mount ? cleanName(labelOf(line, 'left at') ?? '') : '';
+        const leaveAt = leftWord ? storedPlace(ctx, inv, leftWord) : null;
         // Asked before the stacks change: `add` is weight on top of what is carried now (only your own load is held to it).
-        const heavy = storyCarry(ctx, def, held.qty, owner);
+        const heavy = leaveAt ? false : storyCarry(ctx, def, held.qty, owner);
         const picked = pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4);
         const fresh = held.qty - (picked?.taken ?? 0);
         // Given by a story line: the story's own whatever its def (B-a2-2), for what it sells for.
         const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null) : [])];
         if (owner !== 'party') for (const id of picked?.stacks ?? []) Object.assign(inv.stacks[id], { owner, in: box.id });
         if (mountSaid.mount) makeMounts(inv, stacks, def.name);
+        if (leaveAt) {
+            putDown(ctx, inv, stacks.map(id => inv.stacks[id]).filter(Boolean), held.qty, leaveAt, v4);
+            return {
+                summary: `The party gains ${itemText(def.name, held.qty)}, left at ${leaveAt}.`,
+                data: { def: def.id, qty: held.qty, owner: 'party', created, place: leaveAt, from: labelOf(line, 'from') ?? '' },
+                narrate: false,
+                ...(held.problem ? { problem: held.problem } : {}),
+            };
+        }
         // (owner, 3 Dec: "| to: Ys" on a gain puts it in Ys's Equipment; only for a reply made with the rule)
         const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks) : null;
         const worn = gift?.said ? null : equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn') ?? (bareWorn ? '' : null));
@@ -124,7 +137,9 @@ export function captureItem(ctx, line, env) {
             const used = useInStory(ctx, line, def, qty);
             if (used) return used;
         }
-        const held = unbound(ctx, inv, v4 ? reachable(ctx, stacksOf(inv, def.id)) : stacksOf(inv, def.id));
+        const carried = unbound(ctx, inv, v4 ? reachable(ctx, stacksOf(inv, def.id)) : stacksOf(inv, def.id));
+        // (owner, 3 Dec: with none carried, what is left where the scene is now is within reach: eaten or used up there)
+        const held = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
         if (!have) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
         if (have < qty) ctx.fail('NOT_ENOUGH', shortOf(def.name, have));
@@ -180,7 +195,9 @@ export function captureItem(ctx, line, env) {
         let problem = null;
         let heavy = false;
         if (note !== null || qty !== null) {
-            const held = stacksOf(inv, def.id);
+            const carried = stacksOf(inv, def.id);
+            // (owner, 3 Dec: with none carried, a thing left where the scene is now can change there: the handcart mended at the cave)
+            const held = !carried.length && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
             if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
             if (held.length > 1) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
             const stack = held[0];
