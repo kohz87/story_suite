@@ -12,6 +12,8 @@ const STYLE_ID = 'people_continuity_ui_styles';
 const UNKNOWN_FORM = '__unknown__';
 const NO_FORM = '__none__';
 let normalizeQueued = false;
+// The editor's frame: the old SillyTavern popup, or the shared edit window that holds the editor since 2 Dec.
+const EDITOR = '.ppl-editor-popup, .ppl-editor-host';
 
 function currentNpc(npcId = '') {
     try { return api()?.getNpc?.(npcId) || null; }
@@ -130,9 +132,9 @@ function ensureAppearanceEditor(editor) {
           <label class="delta-appearance-wide">Named forms <small>One per line: Form name | Description. Maximum 8. Each description is the form's complete appearance: body and outfit.</small><textarea class="text_pole" rows="7" spellcheck="false" data-delta-appearance-forms placeholder="Human | long silver hair, violet eyes, grey travelling cloak...&#10;Dragon | a silver dragon with horns and broad wings..."></textarea></label>
           <div class="delta-editor-appearance-actions"><button type="button" class="menu_button" data-delta-apply-appearance>Apply appearance</button><small data-delta-appearance-status></small></div>
         </div>`;
-        const identity = content.querySelector('.delta-editor-identity');
-        if (identity?.nextSibling) content.insertBefore(section, identity.nextSibling);
-        else if (identity) content.appendChild(section);
+        // (after the identity group the old popup made; in the edit window, after the profile fields)
+        const after = content.querySelector('.delta-editor-identity') ?? content.querySelector(':scope > .ppl-editor-profile');
+        if (after?.nextSibling) content.insertBefore(section, after.nextSibling);
         else content.appendChild(section);
         section.addEventListener('input', () => { section.dataset.editRevision = String(Number(section.dataset.editRevision || 0) + 1); });
         section.querySelector('[data-delta-current-form]')?.addEventListener('change', () => toggleUnclassifiedAppearance(section));
@@ -193,7 +195,7 @@ function scheduleNormalize() {
     requestAnimationFrame(() => {
         normalizeQueued = false;
         try {
-            document.querySelectorAll('.ppl-editor-popup').forEach(ensureAppearanceEditor);
+            document.querySelectorAll(EDITOR).forEach(ensureAppearanceEditor);
         } catch (error) {
             console.debug('[NPC State] continuity UI normalization skipped', error);
         }
@@ -207,7 +209,7 @@ function bindEvents() {
         const apply = event.target.closest?.('[data-delta-apply-appearance]');
         if (!apply) return;
         event.preventDefault();
-        const editor = apply.closest('.ppl-editor-popup');
+        const editor = apply.closest(EDITOR);
         if (!editor) return;
         apply.disabled = true;
         const status = editorAppearanceSection(editor)?.querySelector('[data-delta-appearance-status]');

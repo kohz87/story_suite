@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- A person's Edit has its Appearance section again (physical features, current outfit, named forms), lost when Edit moved to the new edit window.
 - A person's apparent age now follows the story: when they visibly grow, age or change, the narrator updates it with their look (unless you locked it in Edit).
 - A person's Your story together lists only real events they were there for: no more "No one arrives or leaves.", Bag tidying or record-keeping lines, and none on a day they have their own memories.
 - Diagnostics › Model calls lists every model call and the story reply: what it was for, the connection and model, how long, how it ended, and the exact prompt and answer.

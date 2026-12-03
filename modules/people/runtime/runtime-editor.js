@@ -182,6 +182,10 @@ export function createEditorPart(rt, deps) {
             onClose: () => { if (rt.activeEditorPopup === handle) rt.activeEditorPopup = null; },
         });
         handle.dlg = win?.el ?? null;
+        // (the editor's add-ons, the Appearance section among them, find their editor by this mark and start on this event; owner, 3 Dec: since the
+        // edit window took the editor on 2 Dec there was no Appearance to edit)
+        handle.dlg?.classList?.add?.('ppl-editor-host');
+        content.dispatchEvent?.(new CustomEvent('people:editor-mounted', { bubbles: true }));
         rt.activeEditorPopup = handle;
         return handle;
     }

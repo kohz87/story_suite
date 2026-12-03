@@ -16,9 +16,12 @@ test('the dossier editor mounts its fields in a given window; Save runs the same
         const popups = mockState.popupCalls.length;
         let mounted = null;
         let closed = 0;
-        const opened = await runtime.openEditor(id, { mount: spec => { mounted = spec; return { el: { isConnected: true }, close: () => { closed += 1; spec.onClose?.(); } }; } });
+        const marks = [];
+        const opened = await runtime.openEditor(id, { mount: spec => { mounted = spec; return { el: { isConnected: true, classList: { add: name => marks.push(name) } }, close: () => { closed += 1; spec.onClose?.(); } }; } });
         await sleep(30);
         if (!opened || !mounted) throw new Error('the editor did not use the given mount');
+        // (the add-ons, the Appearance section among them, find the window by this mark; owner, 3 Dec)
+        if (!marks.includes('ppl-editor-host')) throw new Error('the window is not marked for the editor add-ons: ' + marks.join(','));
         if (mockState.popupCalls.length !== popups) throw new Error('a SillyTavern popup was opened as well');
         if (mounted.title !== 'Edit Yunyun') throw new Error('title: ' + mounted.title);
         const html = String(mounted.content.innerHTML ?? '');
