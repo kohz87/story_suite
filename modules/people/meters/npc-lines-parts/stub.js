@@ -1,6 +1,7 @@
 // The `+ npc Name | role | look` stub (NSD6; with the `stubKnows` mark, `| knows: A, B, C` too: ./knows.js): a new person from one line. Code makes the person first, from the stub alone; a line that names someone already
 // listed, the player or the character you play makes nobody. In lines mode a line about a person with no record (`~ npc`, `+ milestone`, the note kinds `~ lie|know|taste|tie`) is refused as well (it makes nobody),
 // and so is one about a person who has died; a tie's `with:` must name someone with a record. A first name, surname or role finds the one person it fits (./names.js).
+// Under the `youName` mark, the player's own name where a person goes is read as "you" (./you-name.js).
 // All of it only while lines mode is on (the hook `linesMode`; off, the line goes the old way, byte for byte).
 import { labelKey } from '../../dossier/cast-dossier-parts/shared-text.js';
 import { NAME_MAX, NPC_DOMAIN, clean, isObject } from '../npc-meters-config.js';
@@ -11,6 +12,7 @@ import { takeKnows } from './knows.js';
 import { personNamed } from './names.js';
 import { ownersOf } from '../npc-meters-parts/owners.js';
 import { namesakes, whichRefusal } from '../npc-meters-parts/namesakes.js';
+import { isYouName, lieToYou, youRefusal, youTie } from './you-name.js';
 
 const ROLE_MAX = 60;
 export const STUB_LOOK_MAX = 100;   // the approved length; a look is stored exactly as written up to it, never shorter
@@ -66,7 +68,8 @@ const named = (line, found) => (typeof found.record?.name === 'string' && labelK
 const labelsWrite = (record, name) => [record.name, ...(Array.isArray(record.aliases) ? record.aliases : [])].map(labelKey).includes(labelKey(name));
 
 // A tie's `with:` names someone with a record (refused otherwise, as `~ npc` of an unknown name is), written as their full name. A pack person met or present
-// here with no dossier yet gets it from the pack first (S2PA B1, `castFirst`: ./cast-first.js).
+// here with no dossier yet gets it from the pack first (S2PA B1, `castFirst`: ./cast-first.js). Under the `youName` mark, a `with:` that is the player
+// (./you-name.js) and no one else is marked `withYou`.
 function tieWith(ctx, line, castFirst) {
     const label = Object.keys(isObject(line.labels) ? line.labels : {}).find(key => labelKey(key) === 'with');
     const other = label ? String(line.labels[label] ?? '').trim() : '';
@@ -76,6 +79,7 @@ function tieWith(ctx, line, castFirst) {
         const made = castFirst(ctx, other, { entry: found?.key ?? null });
         if (made) found = { key: made.id, record: { name: made.name } };
     }
+    if (!found && isYouName(ctx, other)) return { ...line, withYou: true };
     if (!found) ctx.fail('REFUSED', `~ tie ${clean(line.name, 40)}: ${clean(other, 40)} has no record yet; write + npc ${clean(other, 40)} | role | look first.`);
     const full = typeof found.record?.name === 'string' && !labelsWrite(found.record, other) ? found.record.name : other;
     return { ...line, labels: { ...line.labels, [label]: full } };
@@ -143,12 +147,15 @@ export function withStubs(handler, { hooks, linesMode, baseline, note, castFirst
             // meter entry is there yet (the step after the meeting made it); anyone else is refused, and a meter entry alone goes on as before.
             const made = typeof castFirst === 'function' ? castFirst(ctx, line.name, { entry: found?.key ?? null }) : null;
             if (made) { found = { key: made.id, record: { name: made.name } }; on.stubKey = made.id; }
+            else if (!found && isYouName(ctx, line.name)) ctx.fail('REFUSED', youRefusal(line));
             else if (!found) ctx.fail('REFUSED', `${clean(line.name, 40)} has no record yet; write + npc ${clean(line.name, 40)} | role | look first.`);
         }
         // F44: a death is final (a `~ npc` line of theirs moves no feeling, ./guard.js keeps the frozen fields; any other line is refused); F50: the line goes on
         // under the person's full name (the meter entry and the dossier are found by it; also an alias of someone made in this very reply); F34: a tie names a known person.
         const dead = found.record?.lifeState === 'deceased';
         if (dead && line.kind !== 'npc') ctx.fail('REFUSED', `${clean(found.record.name, 40)} has died; lines about them change nothing now.`);
-        return handler(ctx, line.kind === 'tie' ? tieWith(ctx, named(on, found), castFirst) : { ...named(on, found), ...(dead ? { dead: true } : {}) });
+        if (line.kind !== 'tie') return handler(ctx, { ...lieToYou(ctx, named(on, found)), ...(dead ? { dead: true } : {}) });
+        const tied = tieWith(ctx, named(on, found), castFirst);
+        return tied.withYou ? youTie(ctx, tied, found.key, handler) : handler(ctx, tied);
     };
 }

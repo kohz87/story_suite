@@ -1,4 +1,6 @@
 {
+  "modules/people/meters/npc-lines-parts/you-name.js": "Reads the player's own name in a people line as you under the youName mark: a tie with the player fills who you are to them, a lie to them is to You, a line about them is refused with a sentence.",
+  "tests/people/you-name-mark.test.js": "Tests the youName mark: an old reply refuses a tie with the player live and on Re-read, a new one fills who you are to them, a lie is to You, a line about the player is refused, a person named like them wins.",
   "tests/modules/world/world/lead-hidden-summary.test.js": "Tests that a Journal lead whose summary names a secret or an arc is still listed, without the summary; a lead named like a secret stays hidden.",
   "tests/modules/cast/cast/answer-none.test.js": "Tests that every off-screen cast call asks for none when nothing fits, and that a none answer moves, brings and tells no one, with swipe, Re-read and rebuild equal to live.",
   "tests/ui/settings/model-calls-copy.test.js": "Tests Copy in Diagnostics › Model calls on an http page: the text-box fallback copies every kept call and the button says Copied or Could not copy.",

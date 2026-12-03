@@ -19,7 +19,11 @@ export function routeOf(ctx, who) {
     const own = ask(ctx, 'skills.reader', {}).value?.name || String(ask(ctx, 'persona.name', {}).value ?? '').trim();
     if (same(name, 'you') || (own && same(name, own))) return { reader: true };
     const identity = ask(ctx, 'npc.identity', { name }).value;
-    if (!isRecord(identity) || typeof identity.nativeKey !== 'string') ctx.fail('NOT_FOUND', `No one called ${name.slice(0, 40)}.`);
+    const person = isRecord(identity) && typeof identity.nativeKey === 'string';
+    // (static mark youName: the reader's first name alone is the reader too, when no person goes by it)
+    const first = String(own ?? '').trim().split(/\s+/)[0];
+    if (!person && !same(first, own) && same(name, first) && ctx.carrier?.rules?.includes('youName') === true) return { reader: true };
+    if (!person) ctx.fail('NOT_FOUND', `No one called ${name.slice(0, 40)}.`);
     return { reader: false, id: identity.id, key: identity.nativeKey, name: typeof identity.name === 'string' ? identity.name : name };
 }
 

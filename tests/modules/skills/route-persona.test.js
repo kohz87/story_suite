@@ -18,3 +18,13 @@ test('the stored name still wins, and an unknown name is nobody', () => {
   assert.deepEqual(routeOf(ctx, 'rav'), { reader: true });
   assert.throws(() => routeOf(ctx, 'Sai'), /No one called Sai/);
 });
+
+test('the youName mark: the persona\'s first name alone is the reader when no person goes by it; without the mark it is nobody, as before', () => {
+  const answers = { 'skills.reader': { name: '' }, 'persona.name': 'Corvan Ashe', 'npc.identity': null };
+  const marked = { ...ctxWith(answers), carrier: { rules: ['youName'] } };
+  assert.deepEqual(routeOf(marked, 'corvan'), { reader: true });
+  assert.throws(() => routeOf({ ...ctxWith(answers), carrier: { rules: [] } }, 'Corvan'), /No one called Corvan/);
+  assert.throws(() => routeOf(marked, 'Ashe'), /No one called Ashe/, 'only the first name');
+  const person = { ...ctxWith({ ...answers, 'npc.identity': { id: 'corvan', nativeKey: 'npc_corvan', name: 'Corvan Tull' } }), carrier: { rules: ['youName'] } };
+  assert.deepEqual(routeOf(person, 'Corvan'), { reader: false, id: 'corvan', key: 'npc_corvan', name: 'Corvan Tull' }, 'a person who goes by it wins');
+});

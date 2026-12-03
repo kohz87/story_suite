@@ -160,4 +160,8 @@ export const RULE_LINES = Object.freeze({
     // form is never padded with the look (NPC State dossier/cast-dossier-parts/apply-entry.js). Static: only a reply's first live capture is marked, so
     // an older reply makes the dossier as it did.
     packForms: () => false,
+    // (owner, 3 Dec) the player's own name where a people line names a person is read as "you" when no person has that name or alias: a tie `with:` the
+    // player fills that person's "Who you are to them", a lie `to:` the player is `to: You`, and a line about the player says so (NPC State
+    // meters/npc-lines-parts/you-name.js); a wounds line takes the player's first name too (skills/condition-route.js). Static: an older reply reads as it did.
+    youName: () => false,
 });
