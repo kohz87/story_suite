@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Packing up and leaving in one reply now takes the cart and the things picked up at camp along, instead of leaving them behind at the old place.
+
 - Tapping an item in the Bag no longer opens a details window over the game screen; the Bag's Edit is the one place items are changed.
 
 - A straining skill the narrator names in a reply (like `Windstep`) now earns a little practice even when the narrator forgets to write it, unless a roll or practice line already counted it; free skills such as Windsense do not.

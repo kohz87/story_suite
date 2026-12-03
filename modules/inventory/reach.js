@@ -14,11 +14,14 @@ export function samePlace(a, b) {
   return Boolean(x && y) && (x === y || x.startsWith(`${y} / `) || y.startsWith(`${x} / `));
 }
 
-/** Whether the scene is at `place` now. */
-export function atPlace(ctx, place) {
+/** Whether the scene is at `place` now; with `orStart`, or was when the reply began (a reply that packs up and moves on: owner, 3 Dec). */
+export function atPlace(ctx, place, orStart = false) {
   let scene = null;
   try { scene = ctx.read('scene'); } catch { scene = null; }
-  return samePlace(scene?.place?.name ?? '', place);
+  if (samePlace(scene?.place?.name ?? '', place)) return true;
+  let start = null;
+  if (orStart) try { start = ctx.carrier?.atStart?.('scene') ?? null; } catch { start = null; }
+  return Boolean(start) && samePlace(start?.place?.name ?? '', place);
 }
 
 /** The IDs of the people travelling with you (away ones too). */

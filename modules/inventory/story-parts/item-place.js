@@ -3,6 +3,7 @@
 
 import { placeOfLine } from '../left-place.js';
 import { leftAt, leftStacks, pickUpAt } from '../left-move.js';
+import { stacksOf } from '../stacks.js';
 import { storedPlace } from '../place-resolve.js';
 import { contentsOf } from '../container-holder.js';
 import { atPlace } from '../reach.js';
@@ -27,11 +28,22 @@ export function putDown(ctx, inv, held, qty, place, v4 = true) {
 
 /**
  * For a gain of `def`: what was left at the line's `from:` place is picked up first ({ taken, stacks, place }), else null. H22 (`v4`, a reply
- * made with Bag v4's rules): only when the scene is at that place; anywhere else it is out of reach and the line is refused.
+ * made with Bag v4's rules): only when the scene is at that place; anywhere else it is out of reach and the line is refused. opts = { place?
+ * (taken from there with no `from:`), orStart? (the place the reply began at counts too) }.
  */
-export function pickUpLine(ctx, inv, line, def, qty, holder, v4 = true) {
-    const place = linePlace(ctx, inv, line);
+export function pickUpLine(ctx, inv, line, def, qty, holder, v4 = true, opts = {}) {
+    const place = opts.place ?? linePlace(ctx, inv, line);
     if (place === null || !leftStacks(inv, place, def.id).length) return null;
-    if (v4 && !atPlace(ctx, place)) ctx.fail('REFUSED', `${def.name} is at ${place}, out of reach: it can be taken only when you are there.`);
+    if (v4 && !atPlace(ctx, place, opts.orStart === true)) ctx.fail('REFUSED', `${def.name} is at ${place}, out of reach: it can be taken only when you are there.`);
     return { ...pickUpAt(ctx, inv, place, def.id, qty, holder), place };
+}
+
+/**
+ * (itemsHere3, owner, 3 Dec) A gain `from:` the place the scene is at or the reply began at, with none of it left there but as many already carried
+ * (on the cart just taken along, say): already with you, so not a second.
+ */
+export function alreadyWithYou(ctx, inv, line, def, qty) {
+    const place = linePlace(ctx, inv, line);
+    if (place === null || leftStacks(inv, place, def.id).length || !atPlace(ctx, place, true)) return false;
+    return stacksOf(inv, def.id, 'party').reduce((sum, stack) => sum + stack.qty, 0) >= qty;
 }

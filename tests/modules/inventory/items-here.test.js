@@ -22,7 +22,9 @@ test('a thing left where the scene is changes there; a gain left at a place goes
   assert.deepEqual(rows(host), [['Damaged Handcart', 1, 'cracked wheel', 'Hill Cave'], ['Fresh Venison', 2, '2 days', 'Hill Cave']], 'gained at the cave, not carried');
   await host.send('Mend it.', reply('You mend the cart and eat.', ['~ item Damaged Handcart | note: mended with oak pins', '- item Fresh Venison | qty: 1']));
   assert.deepEqual(rows(host), [['Damaged Handcart', 1, 'mended with oak pins', 'Hill Cave'], ['Fresh Venison', 1, '2 days', 'Hill Cave']], 'changed where it is');
-  await host.send('Walk.', reply('You walk off.', ['~ place Long Road | kind: wild | region: Downs', '~ item Damaged Handcart | note: burnt']));
+  // (a reply that moves on still reaches where it began, itemsHere3: so the change comes a reply later)
+  await host.send('Walk.', reply('You walk off.', ['~ place Long Road | kind: wild | region: Downs']));
+  await host.send('Look back.', reply('Smoke behind you.', ['~ item Damaged Handcart | note: burnt']));
   assert.equal(rows(host)[0][2], 'mended with oak pins', 'out of reach from another place');
   const live = JSON.stringify(host.head().domains);
   host.store.rebuild();

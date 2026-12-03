@@ -2,19 +2,19 @@
 // that place, a cart or mount named as one (a handcart, a mule, a wagon) without "| mount", and `~ item X | mount` making a thing you have one.
 
 import { mountCarry } from '../carrier-names.js';
-import { samePlace } from '../reach.js';
+import { samePlace, atPlace } from '../reach.js';
 import { stacksOf } from '../stacks.js';
 import { makeMounts } from './item-carrier.js';
+import { marked } from './shared-marked.js';
 
 /**
  * The stacks of a def left at the place the scene is at now (or one inside it), in ID order: within reach of a story line that changes or uses
  * them there (owner, 3 Dec: the handcart left at the cave was mended there, and the meat at the cave was eaten there).
  */
 export function hereStacks(ctx, inv, defId) {
-    let scene = null;
-    try { scene = ctx.read('scene'); } catch { scene = null; }
-    const now = scene?.place?.name ?? '';
-    return Object.values(inv.stacks).filter(stack => stack.def === defId && stack.place !== undefined && samePlace(now, stack.place))
+    // (itemsHere3: or where the reply began, for a reply that moves on)
+    const orStart = marked(ctx, 'itemsHere3');
+    return Object.values(inv.stacks).filter(stack => stack.def === defId && stack.place !== undefined && atPlace(ctx, stack.place, orStart))
         .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
@@ -28,4 +28,11 @@ export function mountHere(ctx, inv, def) {
     if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
     makeMounts(inv, held.map(stack => stack.id), def.name);
     return `${def.name} is a mount or cart (adds ${inv.stacks[held[0].id].carry} to the carry limit while it travels with you)`;
+}
+
+/** Where your own cart or mount of a def stands, at the scene's place or the one the reply began at, else null (owner, 3 Dec: the cart named again as the party moves on is the one at camp, not a second). */
+export function cartLeftAt(ctx, inv, defId) {
+    const stack = Object.values(inv.stacks).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+        .find(each => each.def === defId && each.mount === true && typeof each.place === 'string' && (each.owner ?? 'party') === 'party' && atPlace(ctx, each.place, true));
+    return stack?.place ?? null;
 }

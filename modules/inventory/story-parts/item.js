@@ -19,8 +19,8 @@ import { lenientItemLine } from '../lenient-item.js';
 import { descFor } from '../desc.js';
 import { containerNameOf } from '../container-label.js';
 import { containerForGain, moveIntoContainer } from './item-container.js';
-import { linePlace, putDown, pickUpLine } from './item-place.js';
-import { hereStacks, cartByName, mountHere } from './item-here.js';
+import { linePlace, putDown, pickUpLine, alreadyWithYou } from './item-place.js';
+import { hereStacks, cartByName, mountHere, cartLeftAt } from './item-here.js';
 import { storedPlace } from '../place-resolve.js';
 import { giveLine, takeLine, giveOnGain } from './item-keepsake.js';
 import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
@@ -103,7 +103,11 @@ export function captureItem(ctx, line, env) {
         const leaveAt = leftWord ? storedPlace(ctx, inv, leftWord) : null;
         // Asked before the stacks change: `add` is weight on top of what is carried now (only your own load is held to it).
         const heavy = leaveAt ? false : storyCarry(ctx, def, held.qty, owner);
-        const picked = pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4);
+        // (owner, 3 Dec: a reply that packs up and moves on takes what was left where it began; a cart or mount you own there, named again, is that one)
+        const reach3 = marked(ctx, 'itemsHere3');
+        const cartAt = reach3 && mountSaid.mount && !labelOf(line, 'from') ? cartLeftAt(ctx, inv, def.id) : null;
+        if (reach3 && !cartAt && !created && alreadyWithYou(ctx, inv, line, def, held.qty)) return { summary: `${def.name} is already with you.`, data: { def: def.id, qty: held.qty }, narrate: false };
+        const picked = pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4, { orStart: reach3, ...(cartAt ? { place: cartAt } : {}) });
         const fresh = held.qty - (picked?.taken ?? 0);
         // Given by a story line: the story's own whatever its def (B-a2-2), for what it sells for.
         const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null) : [])];
