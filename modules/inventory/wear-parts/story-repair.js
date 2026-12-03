@@ -3,6 +3,8 @@
 import { stepUp } from '../gear.js';
 import { condOf, condWrite } from '../state.js';
 import { stacksOf } from '../stacks.js';
+import { marked } from '../story-parts/shared-marked.js';
+import { hereStacks } from '../story-parts/item-here.js';
 
 // The story's word for a repair (`~ item Cane Sword — the smith reground it | repair: mend|restore`), with the gear feature on: mend (mended,
 // patched, fixed) is one condition word up, restore (restored, reforged, as new) is back to Good. It goes through the same condition
@@ -17,7 +19,9 @@ export function storyRepair(ctx, inv, def, written) {
     const word = said.map(item => REPAIR_WORDS[item]).find(Boolean);
     if (!word) ctx.fail('INVALID', 'Say how the piece was mended: repair: mend or repair: restore.');
     // The piece worn, else the most worn lot.
-    const held = stacksOf(inv, def.id);
+    const carried = stacksOf(inv, def.id);
+    // (owner, 3 Dec: with none carried, a thing left where the scene is now is mended there; for a reply made with the rule)
+    const held = !carried.length && marked(ctx, 'itemsHere2') ? hereStacks(ctx, inv, def.id) : carried;
     const stack = held.find(other => other.equipped !== null) ?? [...held].sort((a, b) => condOf(a, inv) - condOf(b, inv))[0];
     if (!stack) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
     const reply = ctx.carrier?.sid ?? ctx.receiptId ?? '';

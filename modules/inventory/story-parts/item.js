@@ -19,7 +19,8 @@ import { lenientItemLine } from '../lenient-item.js';
 import { descFor } from '../desc.js';
 import { containerNameOf } from '../container-label.js';
 import { containerForGain, moveIntoContainer } from './item-container.js';
-import { linePlace, putDown, pickUpLine, hereStacks } from './item-place.js';
+import { linePlace, putDown, pickUpLine } from './item-place.js';
+import { hereStacks, cartByName, mountHere } from './item-here.js';
 import { storedPlace } from '../place-resolve.js';
 import { giveLine, takeLine, giveOnGain } from './item-keepsake.js';
 import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
@@ -79,7 +80,9 @@ export function captureItem(ctx, line, env) {
     const v4 = marked(ctx, 'bagCarriers');
     if (line.op === '+') {
         // (H22: "| mount" makes a mount or cart, not a note)
-        const mountSaid = v4 ? mountMark(line) : { mount: false, line };
+        const said = v4 ? mountMark(line) : { mount: false, line };
+        // (owner, 3 Dec: a cart's or a mount's name, a handcart or a mule, makes one without "| mount"; only for a reply made with the rule)
+        const mountSaid = !said.mount && v4 && marked(ctx, 'itemsHere2') && cartByName(name) ? { ...said, mount: true } : said;
         line = mountSaid.line;
         const qty = lineQty(ctx, line, 1);
         if (qty < 1) ctx.fail('INVALID', 'A gained item needs a quantity of at least 1.');
@@ -96,7 +99,7 @@ export function captureItem(ctx, line, env) {
         const box = onto?.id ? onto : (containerForGain(inv, line, def.id) ?? onto);
         const owner = onto?.id ? onto.owner : 'party';
         // (owner, 3 Dec: `+ item X | left at: <place>` gains it there, not in the Bag; only for a reply made with the rule)
-        const leftWord = marked(ctx, 'itemsHere') && owner === 'party' && !mountSaid.mount ? cleanName(labelOf(line, 'left at') ?? '') : '';
+        const leftWord = marked(ctx, 'itemsHere') && owner === 'party' && (!mountSaid.mount || marked(ctx, 'itemsHere2')) ? cleanName(labelOf(line, 'left at') ?? '') : '';
         const leaveAt = leftWord ? storedPlace(ctx, inv, leftWord) : null;
         // Asked before the stacks change: `add` is weight on top of what is carried now (only your own load is held to it).
         const heavy = leaveAt ? false : storyCarry(ctx, def, held.qty, owner);
@@ -139,6 +142,10 @@ export function captureItem(ctx, line, env) {
         }
         const carried = unbound(ctx, inv, v4 ? reachable(ctx, stacksOf(inv, def.id)) : stacksOf(inv, def.id));
         // (owner, 3 Dec: with none carried, what is left where the scene is now is within reach: eaten or used up there)
+        // (and a thing already left at the place the line names stays there: nothing to do, for a reply made with the second rule)
+        if (!carried.length && place !== null && marked(ctx, 'itemsHere2') && Object.values(inv.stacks).some(stack => stack.def === def.id && stack.place === place)) {
+            return { summary: `${def.name} is already at ${place}.`, data: { def: def.id, place }, narrate: false };
+        }
         const held = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
         if (!have) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
@@ -155,6 +162,11 @@ export function captureItem(ctx, line, env) {
     if (line.op === '~') {
         const def = knownDef(ctx, inv, name);
         const changes = [];
+        // (owner, 3 Dec: "| mount" makes a thing you have a mount or cart, for a reply made with the rule; the word is not a note)
+        const mountWord = marked(ctx, 'itemsHere2') ? mountMark(line) : { mount: false, line };
+        line = mountWord.line;
+        const said = mountWord.mount ? String(line.text ?? '').trim() : text;
+        if (mountWord.mount) changes.push(mountHere(ctx, inv, def));
         // (the first description stands: a later line never writes over it)
         if (describe(def, line)) changes.push(`${def.name} is described`);
         const worn = labelOf(line, 'wear');
@@ -190,7 +202,7 @@ export function captureItem(ctx, line, env) {
             changes.push(`${def.name} left at ${down}`);
         }
         // With a wear, container or place label the text says how it happened, not a new note.
-        const note = labelOf(line, 'note') ?? (worn === null && mended === null && box === null && onto === null && down === null ? text || null : null);
+        const note = labelOf(line, 'note') ?? (worn === null && mended === null && box === null && onto === null && down === null ? said || null : null);
         const qty = labelOf(line, 'qty', 'quantity', 'count') === null ? null : lineQty(ctx, line, null);
         let problem = null;
         let heavy = false;

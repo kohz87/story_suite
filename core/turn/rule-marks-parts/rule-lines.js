@@ -141,4 +141,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 3 Dec) a `- item` or `~ item` line with nothing carried reaches what is left where the scene is now, and `+ item X | left at: <place>`
     // gains it there (inventory story-parts/item.js, item-place.js). A reply with no mark reads only what is carried, as before.
     itemsHere: line => line?.kind === 'item',
+    // (owner, 3 Dec) `~ item X | repair: mend` mends a thing left where the scene is; `- item X | left at: <place>` for a thing already there keeps it;
+    // a gain named as a cart or mount (handcart, mule) is one without "| mount"; `~ item X | mount` makes one (inventory story-parts/item-here.js).
+    itemsHere2: line => line?.kind === 'item',
 });

@@ -55,7 +55,8 @@ test('the item line deleted and a header of its name written: the pack is the on
   const [before] = stacksNamed(host, 'Leather pack');
   await save(host, text => `${text.replace(/Leather pack \| 1 \|[^\n]*\n/, '').replace(/Rope \| 3 \|[^\n]*\n/, '')}\n\n[Carried > Leather pack]\nRope | 3`);
   assert.equal(packed(host).id, before.id);
-  assert.equal(host.sdk.query('items.carry').capacity, 40);
+  // (30, the pack's 10, and the Brown mare's 40: a gain named as a mount is one, owner 3 Dec)
+  assert.equal(host.sdk.query('items.carry').capacity, 80);
   assert.match(bagText(host.sdk.query('inventory.bagEdit', { people: [] }), { reader: 'Rav' }).text, /\[Carried > Leather pack \| 10\]\nRope \| 3 \|/);
 });
 
