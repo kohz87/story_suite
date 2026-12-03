@@ -28,7 +28,9 @@ const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename',
 const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
 // An old chat's greeting that holds a start line: the earlier build sent it, this one hides it. Both builds' sends are compared without it.
-const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, ''));
+// (The items sentence the owner approved on 3 Dec, "When someone hands, lends or sells …", is new since that build: compared without it.)
+const GIVEN = ' When someone hands, lends or sells something to you or your party, or you buy for a companion, write + item for it.';
+const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join(''));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
