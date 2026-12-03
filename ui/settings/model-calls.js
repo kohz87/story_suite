@@ -4,8 +4,17 @@ import { h } from '../kit/dom.js';
 import { openSheet } from '../kit/sheet.js';
 import { callLog } from '../../core/diagnostics-parts/call-log.js';
 import { selectModelCalls } from '../select/model-calls.js';
+import { copyText } from '../tabs/you/skill-files.js';
 
-const copy = (doc, text) => { try { doc?.defaultView?.navigator?.clipboard?.writeText(text); } catch { /* the copy is a convenience */ } };
+// (the clipboard API needs https; SillyTavern on a LAN address is http, so copyText falls back to a text box and the copy command)
+const copy = async (doc, text, button = null) => {
+  const done = await copyText(doc, String(text ?? '')).catch(() => false);
+  if (!button) return;
+  const was = button.dataset.label ?? button.textContent;
+  button.dataset.label = was;
+  button.textContent = done ? 'Copied' : 'Could not copy';
+  setTimeout(() => { button.textContent = was; }, 1500);
+};
 const asText = row => [`[${new Date(row.at).toISOString()}] ${row.who} · ${row.profile || 'chat connection'} · ${row.model || '?'} · ${row.ms ?? '?'} ms · ${row.outcome}${row.message ? ` · ${row.message}` : ''}`,
   row.system ? `--- system ---\n${row.system}` : '', `--- prompt ---\n${row.prompt}`, `--- answer ---\n${row.answer || '(nothing)'}`].filter(Boolean).join('\n');
 
@@ -15,8 +24,8 @@ function openCall(ctx, view) {
   const kv = (k, v) => [h('span', k), h('span', v)];
   sheet.body.replaceChildren(h('div', { class: 'mc-one' },
     h('div', { class: 'mc-acts' },
-      h('button', { type: 'button', class: 'btn2', onClick: () => copy(ctx.doc, [row.system ? `[system]\n${row.system}` : '', row.prompt].filter(Boolean).join('\n\n')) }, 'Copy prompt'),
-      h('button', { type: 'button', class: 'btn2', onClick: () => copy(ctx.doc, row.answer) }, 'Copy answer')),
+      h('button', { type: 'button', class: 'btn2', onClick: event => copy(ctx.doc, [row.system ? `[system]\n${row.system}` : '', row.prompt].filter(Boolean).join('\n\n'), event.currentTarget) }, 'Copy prompt'),
+      h('button', { type: 'button', class: 'btn2', onClick: event => copy(ctx.doc, row.answer, event.currentTarget) }, 'Copy answer')),
     h('div', { class: 'mc-kv' }, ...kv('For', `${view.label}${row.who && row.who !== view.label ? ` (${row.who})` : ''}`), ...kv('Connection', view.connection), ...kv('Model', view.model || 'not known'),
       ...kv('Asked', [view.limits, `${(row.system.length + row.prompt.length).toLocaleString('en-US')} characters`].filter(Boolean).join(' · ')), ...kv('Took', view.took), ...kv('Ended', view.word)),
     row.message ? h('div', { class: 'mc-err' }, `What the connection said: ${row.message}`) : null,
@@ -35,7 +44,7 @@ export function renderModelCalls(ctx, state) {
   const head = h('div', { class: 'mc-head' },
     chip(`All ${vm.total}`, !state.problemsOnly, () => { state.problemsOnly = false; ctx.repaint?.(); }),
     chip(`Problems ${vm.problems}`, state.problemsOnly === true, () => { state.problemsOnly = true; ctx.repaint?.(); }),
-    chip('Copy all', false, () => copy(ctx.doc, callLog().map(asText).join('\n\n'))),
+    chip('Copy all', false, event => copy(ctx.doc, callLog().map(asText).join('\n\n'), event.currentTarget)),
     chip('Clear', false, () => { callLog({ clear: true }); ctx.repaint?.(); }));
   const sum = h('div', { class: 'mc-sum' }, h('span', 'Last 10 min: ', h('b', `${vm.summary.calls} calls`)), h('span', h('b', String(vm.summary.problems)), ' did not answer'), vm.summary.slowest ? h('span', 'slowest ', h('b', vm.summary.slowest)) : null);
   const rows = vm.rows.map(view => h('button', { type: 'button', class: `mc-row ${view.tone}`, onClick: () => openCall(ctx, view) },

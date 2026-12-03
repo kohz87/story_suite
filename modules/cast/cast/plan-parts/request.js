@@ -14,7 +14,7 @@ const JUDGE_FORMAT = `Answer with only lines, in this form, for the people whose
 > cast ref | what in the story pulls them to {{user}}
 If the story touches no one's, answer: none`;
 
-const soughtFormat = ref => `Answer with only one line, in this form, or nothing at all (the ref is the first word of the person's line above, for example ${ref}):
+const soughtFormat = ref => `Answer with only one line, in this form, or none when nobody fits (the ref is the first word of the person's line above, for example ${ref}):
 ? cast ref | "the words that ask for them, copied from the message or the reply"`;
 
 const NONE = '(none)';

@@ -18,6 +18,8 @@ const count = n => Number(n).toLocaleString('en-US');
 /** What a call was for, in plain words. */
 export function callLabel(row) {
   const who = String(row?.who ?? ''), feature = String(row?.feature ?? '');
+  // (the Director's cast calls name no feature: told by their own first words)
+  if (/off-screen cast/i.test(String(row?.system ?? '').slice(0, 200))) return 'Off-screen cast';
   for (const [re, word] of WHO) if (re.test(who) || (word === 'Arc planner' && re.test(feature))) return word ?? who;
   return who ? who.replace(/^[a-z]/, c => c.toUpperCase()) : 'A model call';
 }
