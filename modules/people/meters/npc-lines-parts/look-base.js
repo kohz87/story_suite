@@ -1,0 +1,26 @@
+// Where a `~ npc X | look: …` line goes under the rule mark `lookBase` (owner, 3 Dec: looks in the pack's structure). For a person in no form, or in a form
+// on their own body ('same': a tail), the line is their Look and Wears: its body words become the Look and the rest what they wear, through the same
+// split as `lookWhole` (the form's own words, written in it, stay the form's); a person in a different body's form ('own': a dragon) has the line as that
+// form's look (`formLook`, as `lookForm`). A form named for their everyday self in an old dossier is no form (appearance-model-parts/everyday.js), so its
+// current mark is cleared. An unknown or never-described current form keeps the line as the look, as before.
+import { withSplitLook } from '../../appearance/appearance-fill.js';
+import { normalizeAppearanceModel } from '../../appearance/appearance-model.js';
+import { formKey, stripOverallPrefix } from '../../appearance/appearance-text.js';
+
+// The words that start what someone wears inside one clause of a look line.
+export const WEAR_CUT = /\s+(tucked (?:inside|into)|dressed in|clad in|garbed in|wrapped in|wearing)\s+/gi;
+
+/** The fields a look line `text` writes for `dossier` under lookBase: { overallAppearance, appearance, currentForm? } or { formLook }, or null (as before). */
+export function baseLookFields(text, dossier, rules = []) {
+    const model = normalizeAppearanceModel(dossier ?? {});
+    const form = model.currentForm ? model.appearanceForms.find(item => formKey(item.name) === formKey(model.currentForm)) : null;
+    if (form?.body === 'own') return { formLook: text };
+    if (model.currentFormUnknown || (model.currentForm && !form)) return null;
+    const cut = rules.includes('lookWear') ? text.replace(WEAR_CUT, '; $1 ') : text;
+    const look = form ? stripOverallPrefix(cut, form.appearance) || cut : cut;
+    const split = withSplitLook({ ...dossier, appearanceForms: [], currentForm: '', currentFormUnknown: false, overallAppearance: '', appearance: look });
+    const fields = { overallAppearance: split.overallAppearance || '', appearance: split.appearance };
+    // (a raw current form the read folds away, "Human", is cleared so the Look and Wears written here are what shows)
+    if (!model.currentForm && String(dossier?.currentForm ?? '').trim()) fields.currentForm = null;
+    return fields;
+}

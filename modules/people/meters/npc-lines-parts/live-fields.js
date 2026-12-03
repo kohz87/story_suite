@@ -17,9 +17,7 @@ import { renameField } from './rename.js';
 import { renameRecords } from './rename-records.js';
 import { writeWithYou } from '../../travel/travel-write.js';
 import { withSplitLook } from '../../appearance/appearance-fill.js';
-
-// The words that start what someone wears inside one clause of a look line.
-const WEAR_CUT = /\s+(tucked (?:inside|into)|dressed in|clad in|garbed in|wrapped in|wearing)\s+/gi;
+import { WEAR_CUT, baseLookFields } from './look-base.js';
 
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
 const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
@@ -89,7 +87,10 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     for (const key of Object.keys(set)) { if (key in guarded.set) set[key] = guarded.set[key]; else delete set[key]; }
     // A look line is the whole look now (rule mark `lookWhole`; owner, 3 Dec: Ys's old "small slender build" stayed beside her new look): its body words
     // become the physical features and the rest what they wear, in place of both, never added to the old ones. A person in a named form keeps it as before.
-    if (set.appearance && ctx.carrier?.rules?.includes('lookWhole') && dossier && !dossier.currentForm && !dossier.currentFormUnknown) {
+    // (rule mark `lookBase`: Look and Wears, or a different body's form, by the form's body: ./look-base.js; without it, as before)
+    const based = set.appearance && dossier && ctx.carrier?.rules?.includes('lookBase');
+    if (based) Object.assign(set, baseLookFields(set.appearance, dossier, ctx.carrier.rules));
+    if (!based && set.appearance && ctx.carrier?.rules?.includes('lookWhole') && dossier && !dossier.currentForm && !dossier.currentFormUnknown) {
         // (rule mark `lookWear`: "… hair tucked inside a drab-green wool kirtle, …" is cut before its wearing words, so the clothes never land in the body)
         const look = ctx.carrier.rules.includes('lookWear') ? set.appearance.replace(WEAR_CUT, '; $1 ') : set.appearance;
         const split = withSplitLook({ ...dossier, overallAppearance: '', appearance: look });
@@ -99,7 +100,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     // (rule mark `lookForm`; owner, 3 Dec: Ys and Sai in their Human form kept their thirteen-year-old look through two growth spurts) a look line for a
     // person in a named form is that form's look now, in place of its old one.
     const inForm = String(dossier?.currentForm ?? '').trim().toLowerCase();
-    if (set.appearance && inForm && ctx.carrier?.rules?.includes('lookForm') && (dossier.appearanceForms ?? []).some(form => String(form?.name ?? '').trim().toLowerCase() === inForm)) set.formLook = set.appearance;
+    if (!based && set.appearance && inForm && ctx.carrier?.rules?.includes('lookForm') && (dossier.appearanceForms ?? []).some(form => String(form?.name ?? '').trim().toLowerCase() === inForm)) set.formLook = set.appearance;
     let wrote = false;
     const stored = [];
     if (fields.mood !== undefined) {
