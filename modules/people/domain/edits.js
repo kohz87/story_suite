@@ -60,7 +60,8 @@ function writeFormLook(record, text) {
     const key = String(record.currentForm ?? '').trim().toLowerCase();
     const forms = Array.isArray(record.appearanceForms) ? record.appearanceForms : [];
     const at = key ? forms.findIndex(form => String(form?.name ?? '').trim().toLowerCase() === key) : -1;
-    if (text && at >= 0) record.appearanceForms = carryAgeToForms(forms.map((form, index) => (index === at ? { ...form, appearance: text } : form)), record.currentForm, forms[at].appearance, text);
+    // (a form on their own body holds only its change: a look line for one goes to the Look, lookBase, never into the form)
+    if (text && at >= 0 && forms[at]?.body !== 'same') record.appearanceForms = carryAgeToForms(forms.map((form, index) => (index === at ? { ...form, appearance: text } : form)), record.currentForm, forms[at].appearance, text);
 }
 function writeKeepsake(record, text) {
     if (text.startsWith('-')) {

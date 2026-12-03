@@ -70,3 +70,14 @@ test('without lookBase a look line writes what it wrote before', () => {
     assert.equal(sent([], ys({})).appearance, LOOK, 'no marks: the look as written');
     assert.deepEqual(Object.keys(sent([...old, 'lookBase'], ys({ currentForm: 'Ephemeral-tail' }))).sort(), ['appearance', 'overallAppearance']);
 });
+
+test('an older reply (lookForm, no lookBase) never writes the look line into a same-body form\'s change; replay equals live', async () => {
+    const s = await suite({ lines: true, records: { ...dossiers(), npc_ys: ys({ currentForm: 'Ephemeral-tail' }) } });
+    const { setRuleMarks } = s.host.store;
+    s.host.store.setRuleMarks = (index, names) => { if (names.includes('lookBase')) names.splice(names.indexOf('lookBase'), 1); return setRuleMarks(index, names); };
+    await s.say([`~ npc Ys | look: ${LOOK}`]);
+    s.host.store.setRuleMarks = setRuleMarks;
+    assert.deepEqual(her(s).appearanceForms.map(form => form.appearance), [TAIL, DRAGON], 'the tail stays only the tail');
+    assert.equal(her(s).currentForm, 'Ephemeral-tail');
+    same(s);
+});
