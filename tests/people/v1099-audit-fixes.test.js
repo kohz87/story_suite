@@ -23,10 +23,11 @@ test('1: a scan that sends the body as Physical features writes it into outfit-o
     assert.equal(added.appearanceForms.find(form => form.name === 'Dragon').appearance, 'A silver dragon');
 });
 
-test('2: the general Appearance rule no longer contradicts complete forms', () => {
+test('2: the general Appearance rule and the form rules agree: overallAppearance is always the person\'s own body', () => {
     const prompt = buildScannerPrompt({ transcript: 'Noela shifts into her dragon form.', existingNpcs: [normalizeNpcRecord({ name: 'Noela', appearanceModelVersion: APPEARANCE_MODEL_VERSION, appearanceForms: [{ name: 'Dragon', appearance: 'A silver dragon' }], currentForm: 'Dragon' })] });
-    assert.match(prompt, /overallAppearance \(no named forms\)=readable: kind/);
-    assert.doesNotMatch(prompt, /overallAppearance=readable/);
+    assert.match(prompt, /overallAppearance=readable: kind/);
+    assert.match(prompt, /overallAppearance is always the person's own body/);
+    assert.doesNotMatch(prompt, /\(no named forms\)/);
 });
 
 test('3: an unknown transformed form of an NPC with named forms gets no human body', () => {

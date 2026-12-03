@@ -73,10 +73,10 @@ test('v1.0.98 a form keeps its body through outfit and styling updates, but a re
     assert.match(flat.appearance, /long silver hair/i);
 });
 
-test('v1.0.98 import converts version-1 forms the same way, and scans describe each form completely', () => {
+test('v1.0.98 import converts version-1 forms the same way, and scans describe a form by its body', () => {
     const merged = mergeImportedDossierState({ npcs: [], socialGraph: { edges: [], unresolved: [] } }, { npcs: [normalizeNpcRecord(v1())], socialGraph: { edges: [], unresolved: [] } });
     assert.match(merged.npcs[0].appearanceForms.find(form => form.name === 'Demi-human').appearance, /long silver hair/);
     const prompt = buildScannerPrompt({ transcript: 'Noela shifts into her dragon form.', existingNpcs: [normalizeNpcRecord({ ...v1(), currentForm: 'Human' })] });
-    assert.match(prompt, /With named forms, each form appearance is that form's COMPLETE visible appearance \(body\+outfit\); overallAppearance is only for an NPC without forms\./);
+    assert.match(prompt, /overallAppearance is always the person's own body \(kind, age look, build, hair, eyes, marks\) and appearance what they wear, forms or not\. Their everyday self is not a form\. A named form is only what it changes/);
     assert.doesNotMatch(prompt, /enduring traits identical in every form/);
 });

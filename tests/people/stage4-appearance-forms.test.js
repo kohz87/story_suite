@@ -277,7 +277,7 @@ test('scanner prompt treats current outfit and explicit visual corrections as Ap
         charName: 'Narrator',
     });
     assert.match(prompt, /appearance=clothes and their state/i);
-    assert.match(prompt, /overallAppearance \(no named forms\)=readable: kind, apparent age, build, hair, eyes, then unmistakable marks/i);
+    assert.match(prompt, /overallAppearance=readable: kind, apparent age, build, hair, eyes, then unmistakable marks/i);
     assert.match(prompt, /clothes and their state/i);
     assert.match(prompt, /Correction\/reveal/i);
     assert.doesNotMatch(prompt, /Ignore transient visual state/i);

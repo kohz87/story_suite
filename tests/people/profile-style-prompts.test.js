@@ -71,7 +71,7 @@ test('an old "Label: level" and a new "Trait: level - act" entry both parse, dis
 const READABLE = 'A bronze braid gone grey at the tips; a patched wool smock, sleeves rolled, stained with dye.';
 
 test('the appearance style asks for a readable body with marks and clothes with their state, as FULL fields', () => {
-    for (const part of ['overallAppearance (no named forms)=readable: kind, apparent age, build, hair, eyes, then unmistakable marks', 'appearance=clothes and their state', 'both FULL, keep recorded details']) {
+    for (const part of ['overallAppearance=readable: kind, apparent age, build, hair, eyes, then unmistakable marks', 'appearance=clothes and their state', 'both FULL, keep recorded details']) {
         assert.ok(PROFILE_STYLE_LINE.includes(part), part);
     }
     for (const prompt of Object.values(prompts)) assert.doesNotMatch(prompt, /enduring body \(height/);
