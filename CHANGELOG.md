@@ -6,7 +6,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 - A person's Edit has its Appearance section again (physical features, current outfit, named forms), lost when Edit moved to the new edit window.
 - A person's apparent age now follows the story: when they visibly grow, age or change, the narrator updates it with their look (unless you locked it in Edit).
-- A person's Your story together lists only real events they were there for: no more "No one arrives or leaves.", Bag tidying or record-keeping lines, and none on a day they have their own memories.
+- A person's Your story together lists only real events they were there for: no more "No one arrives or leaves.", Bag tidying, map or record-keeping lines, and none on a day they have their own memories.
 - Diagnostics › Model calls lists every model call and the story reply: what it was for, the connection and model, how long, how it ended, and the exact prompt and answer.
 - Skills now grow from real use without a roll: the story notes a practice step when you put a skill to work under pressure, and rolls before the reply show in the Rolls fold.
 - Equipment has no slots: anything under Equipment is simply worn or held, any number. Armour and shields are read from their names, and the narrator's Equipped line has no slot tags.
