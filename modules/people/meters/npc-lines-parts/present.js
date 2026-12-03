@@ -75,7 +75,7 @@ export function createArrivals({ hooks = {}, linesMode, baseline, castFirst }) {
         try { players = (hooks.playerNames?.() ?? []).map(labelKey).filter(Boolean); } catch { /* no names known */ }
         const open = name => looksNamed(name) && !ofFaction(view, name) && !isToken(name) && !players.includes(labelKey(name)) && personNamed(isObject(npcs) ? npcs : {}, name) === null;
         const { present, givers } = arrivals(view, info.receipts);
-        const payload = { present: present.filter(open), givers: givers.filter(open), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}) };
+        const payload = { present: present.filter(open), givers: givers.filter(open), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}), ...(info.rules?.includes('packForms') ? { packForms: true } : {}) };
         return payload.present.length || payload.givers.length ? { commands: [{ type: ARRIVE_COMMAND, payload }] } : undefined;
     }
     function command(ctx, payload = {}) {
@@ -91,12 +91,12 @@ export function createArrivals({ hooks = {}, linesMode, baseline, castFirst }) {
         // A hook's giver: only a pack person, made as a `+ npc` line naming them would be (exact name or alias, or met or present here).
         for (const name of names(payload.givers)) {
             if (skip(name) || typeof castFirst !== 'function') continue;
-            const pack = castFirst(ctx, name, { named: true, aged: payload.ageAnchor === true });
+            const pack = castFirst(ctx, name, { named: true, aged: payload.ageAnchor === true, packForms: payload.packForms === true });
             if (pack) made.push(pack.name);
         }
         for (const name of names(payload.present)) {
             if (skip(name)) continue;
-            const pack = typeof castFirst === 'function' ? castFirst(ctx, name, { aged: payload.ageAnchor === true }) : null;
+            const pack = typeof castFirst === 'function' ? castFirst(ctx, name, { aged: payload.ageAnchor === true, packForms: payload.packForms === true }) : null;
             if (pack) { made.push(pack.name); continue; }
             if (manualOnly(ctx) || dismissed(ctx, name) || castFirst?.fits?.(ctx, name)) continue;
             const fresh = Object.values(ctx.read('people')?.npcs ?? {}).filter(record => record?.createdAt === stamp && !record.castFrom).length;

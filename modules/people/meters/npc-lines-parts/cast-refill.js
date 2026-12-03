@@ -53,7 +53,7 @@ export function createCastRefill({ baseline, bond, defs }) {
         if (!records.length) return [];
         const named = new Set((info.receipts ?? []).filter(receipt => String(receipt?.type).startsWith('capture.') && receipt.module === 'npc-state-delta').map(receipt => receipt.data?.key));
         return records.filter(([id, record]) => seen((name, args) => view.query(name, args), record, named.has(id)))
-            .map(([id]) => ({ type: REFILL_COMMAND, payload: { id, ...(named.has(id) ? { named: true } : {}), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}) } }));
+            .map(([id]) => ({ type: REFILL_COMMAND, payload: { id, ...(named.has(id) ? { named: true } : {}), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}), ...(info.rules?.includes('packForms') ? { packForms: true } : {}) } }));
     }
     function command(ctx, payload = {}) {
         if (ctx.cause !== 'system') ctx.fail('REFUSED', 'A pack profile is filled by the reply\'s own step.');
@@ -61,7 +61,7 @@ export function createCastRefill({ baseline, bond, defs }) {
         const person = record && waiting(record) ? seen((name, args) => ctx.query(name, args), record, payload.named === true) : null;
         if (!person) return { summary: '', data: {}, narrate: false };
         const at = ctx.reply?.index;
-        const packed = packRecord(ctx, person, { id: payload.id, name: record.name, base: baseline(), stamp: Number.isInteger(at) ? at + 1 : 1, aged: payload.ageAnchor === true });
+        const packed = packRecord(ctx, person, { id: payload.id, name: record.name, base: baseline(), stamp: Number.isInteger(at) ? at + 1 : 1, aged: payload.ageAnchor === true, packForms: payload.packForms === true });
         const fields = refillFields(record, packed);
         // The whole fill, its meters too, is only for a person still waiting for it (SPEC §2.2 rule k): replayed after an earlier reply filled
         // them (or made them anyone else, or let them die), it is passed over.

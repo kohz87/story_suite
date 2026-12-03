@@ -76,16 +76,17 @@ function dismissed(ctx, person) {
 
 /**
  * The record a first meeting makes for pack person `person` (their entry through applyCastEntry, on a stub under `id` and `name` with the base meters `base`),
- * read from the reply's own queries; null without an entry. `aged`: the reply has the `ageAnchor` mark.
+ * read from the reply's own queries; null without an entry. `aged`: the reply has the `ageAnchor` mark; `packForms`: false for a reply without the
+ * `packForms` mark (its pack forms are made as before: no body, no look version).
  */
-export function packRecord(ctx, person, { id, name, base, stamp = 1, aged = false }) {
+export function packRecord(ctx, person, { id, name, base, stamp = 1, aged = false, packForms = true }) {
     const packs = ask(ctx, 'packs.list', {});
     const packName = String((Array.isArray(packs) ? packs : []).find(pack => pack?.id === person.pack)?.name ?? '').trim();
     // Under the mark, dated by this reply alone (a Re-read takes nothing from the head's clock). Without it, dated exactly as 0.1.8 did.
     const query = (asked, args) => ctx.query(asked, args);
     return withStoryDateMemo(() => {
         const filled = applyCastEntry(stubRecord({ name, role: '', look: '' }, id, base, stamp), person, {
-            packName, gated: ctx.feature?.(WORLD_EVENTS) === true, placeName: ref => placeNameOf(ctx, ref), ageDates: aged ? castAgeDates(query) : null,
+            packName, gated: ctx.feature?.(WORLD_EVENTS) === true, placeName: ref => placeNameOf(ctx, ref), ageDates: aged ? castAgeDates(query) : null, packForms,
         });
         // (the normalizer drops the stub's empty change-stamps container; it is put back so the person's later lines move their last change, as a stub's do)
         return filled ? normalizeNpcRecord(filled) : null;
@@ -99,7 +100,8 @@ export function packRecord(ctx, person, { id, name, base, stamp = 1, aged = fals
  * whose full name or alias the line writes exactly counts too. `.fits(ctx, name)` (below).
  */
 export function createCastFirst({ baseline, bond }) {
-    function castFirst(ctx, name, { entry = null, named = false, aged = ctx.carrier?.rules?.includes('ageAnchor') === true } = {}) {
+    // (`packForms`: a line's reply has the mark; outside a capture, the forms as made now)
+    function castFirst(ctx, name, { entry = null, named = false, aged = ctx.carrier?.rules?.includes('ageAnchor') === true, packForms = !ctx.carrier || ctx.carrier.rules?.includes('packForms') === true } = {}) {
         const person = castPersonNamed(ctx, name, named);
         if (!person || dismissed(ctx, person)) return null;
         const people = ctx.read('people');
@@ -115,7 +117,7 @@ export function createCastFirst({ baseline, bond }) {
         // The reply's place: a line's carrier, else the reply a step after the lines is stored on (ctx.reply, NPCPRESENT's `npc.arrive`).
         const at = Number.isInteger(ctx.carrier?.index) ? ctx.carrier.index : ctx.reply?.index;
         const stamp = Number.isInteger(at) ? at + 1 : 1;
-        const record = packRecord(ctx, person, { id, name: shown, base: baseline(), stamp, aged });
+        const record = packRecord(ctx, person, { id, name: shown, base: baseline(), stamp, aged, packForms });
         if (!record) return null;
         ctx.call('people.stub', { id, record: record.fieldChangeMessages ? record : { ...record, fieldChangeMessages: {} } });
         bond(ctx, ctx.draft(NPC_DOMAIN), { key: id, name: shown }, person);

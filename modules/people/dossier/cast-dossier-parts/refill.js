@@ -29,6 +29,8 @@ export function refillFields(record, packed) {
     const open = field => isEmpty(record[field]) && !written(record, field) && !locked.has(field) && !(LOOK.has(field) && locked.has('appearance'));
     const out = {};
     for (const field of PROFILE) if (open(field) && !isEmpty(packed[field])) out[field] = packed[field];
+    // (the forms go with the look version they were made in: without it, a dossier with none reads them as version 1 and pads them with the look)
+    if (out.appearanceForms && packed.appearanceModelVersion !== undefined) out.appearanceModelVersion = packed.appearanceModelVersion;
     // A first meeting's `appearance` is the look and the clothing together: beside a look written since, only the pack's clothing is taken.
     if (out.appearance && !out.overallAppearance && packed.overallAppearance) {
         const wears = packed.castFrom.first?.appearance;
@@ -45,6 +47,7 @@ export function refillFields(record, packed) {
 export function fillsOnlyEmpty(record, fields) {
     return Object.entries(fields).every(([field, value]) => {
         if (field === 'castFrom') return isRemadeCast(record) && ['key', 'pack', 'id'].every(part => sameWords(value?.[part], record.castFrom[part]));
+        if (field === 'appearanceModelVersion') return Object.hasOwn(fields, 'appearanceForms') && isEmpty(record.appearanceForms) && !written(record, 'appearanceForms');
         if (field === 'relationship') return Object.entries(value ?? {}).every(([axis, number]) => !record.relationship?.[axis] || record.relationship[axis] === number);
         return (PROFILE.includes(field) && isEmpty(record[field]) && !written(record, field)) || (BIRTH.includes(field) && isEmpty(record.birthDate) && !bornWritten(record));
     });

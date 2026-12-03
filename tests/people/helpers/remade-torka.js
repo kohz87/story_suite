@@ -13,7 +13,7 @@ const ENTRY = {
 const LISTED = { pack: 'ersveil', eid: 'torka', name: 'Torka', aliases: ['Bloodsong'] };
 const ID = 'npc_torka';
 
-// A stand-in for Story Director's cast. `flags.installed` false: the pack is gone, so no entry comes with an answer.
+// A stand-in for Story Director's cast. `flags.installed` false: the pack is gone, so no entry comes with an answer; `flags.entry`: another entry than ENTRY.
 function castModule(flags) {
     return {
         id: 'story-director', name: 'Cast stand-in',
@@ -26,7 +26,7 @@ function castModule(flags) {
                 const here = (Array.isArray(scene) ? scene : []).some(name => String(name?.name ?? name).toLowerCase() === 'torka');
                 const named = String(args?.named ?? '').toLowerCase() === 'torka';
                 if (!(args?.present === true && here) && !named) return [];
-                return [{ key: 'ersveil:torka', pack: 'ersveil', id: 'torka', name: 'Torka', aliases: ['Bloodsong'], met: null, alive: true, ...(flags.installed ? { entry: structuredClone(ENTRY) } : {}) }];
+                return [{ key: 'ersveil:torka', pack: 'ersveil', id: 'torka', name: 'Torka', aliases: ['Bloodsong'], met: null, alive: true, ...(flags.installed ? { entry: structuredClone(flags.entry ?? ENTRY) } : {}) }];
             },
         },
     };
@@ -55,8 +55,8 @@ function same(s, why) {
 }
 
 // The meeting reply, then a goal and a trust move with a memory; the meeting is deleted, so Torka is remade empty.
-async function story({ later = ['~ npc Torka | trust: +1 | why: you carried the packs'] } = {}) {
-    const flags = { installed: true };
+async function story({ later = ['~ npc Torka | trust: +1 | why: you carried the packs'], entry = null } = {}) {
+    const flags = { installed: true, entry };
     const s = await suite({ lines: true, levelOn: true, modules: [castModule(flags)], records: {} });
     const at = await s.say(['+ present Torka', '~ npc Torka | trust: +1']);
     await s.say(['~ npc Torka | goal: bring the convoy home']);

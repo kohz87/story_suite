@@ -35,9 +35,10 @@ const BUILT_IN_METERS = Object.freeze(['trust', 'affection', 'desire', 'tension'
  * The record `base` (a fresh dossier from createNpcRecord) filled from the person's entry: the profile, the starting
  * numbers, the hidden notes and `castFrom`. `packName` is the pack's name for the badge; `portrait` is the portrait record
  * ({ path, type, hash, … } or, when the file could not be written, { dataUrl, … }) or null; `placeName(id)` gives a pack place's name (the starting place's
- * fallback); `ageDates` ({ worldStart, today, calendar }, ./age-dates.js) anchors their age. Returns a new record; null without an entry.
+ * fallback); `ageDates` ({ worldStart, today, calendar }, ./age-dates.js) anchors their age. `packForms`: false in the step of a reply without the
+ * `packForms` mark, whose forms are made as before (no body, no look version). Returns a new record; null without an entry.
  */
-export function applyCastEntry(base, person, { packName = '', portrait = null, gated = false, placeName = null, ageDates = null } = {}) {
+export function applyCastEntry(base, person, { packName = '', portrait = null, gated = false, placeName = null, ageDates = null, packForms = true } = {}) {
     const entry = person?.entry;
     if (!isObject(base) || !entry) return null;
     const npc = { ...base };
@@ -47,7 +48,8 @@ export function applyCastEntry(base, person, { packName = '', portrait = null, g
     if (entry.keepsakes?.length) npc.keepsakes = entry.keepsakes.map(row => ({ ...row }));
     if (entry.keyRelationships?.length) npc.keyRelationships = [...entry.keyRelationships];
     // (a pack's forms are written as they are now: each with its body, never a version-1 form to pad with the look)
-    if (entry.forms?.length) Object.assign(npc, { appearanceForms: entry.forms.map(row => ({ ...row })), appearanceModelVersion: APPEARANCE_MODEL_VERSION });
+    if (entry.forms?.length && packForms) Object.assign(npc, { appearanceForms: entry.forms.map(row => ({ ...row })), appearanceModelVersion: APPEARANCE_MODEL_VERSION });
+    else if (entry.forms?.length) npc.appearanceForms = entry.forms.map(({ name, appearance }) => ({ name, appearance }));
     if (entry.look) npc.overallAppearance = entry.look;
     if (entry.wears) npc.appearance = entry.wears;
     if (entry.voice) npc.speech = entry.voice;
