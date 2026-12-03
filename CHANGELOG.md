@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Diagnostics › Model calls lists every model call and the story reply: what it was for, the connection and model, how long, how it ended, and the exact prompt and answer.
 - Skills now grow from real use without a roll: the story notes a practice step when you put a skill to work under pressure, and rolls before the reply show in the Rolls fold.
 - Equipment has no slots: anything under Equipment is simply worn or held, any number. Armour and shields are read from their names, and the narrator's Equipped line has no slot tags.
 - Write an item's rarity in the Bag's Edit as "Bow (uncommon)"; the Bag shows rarity, armour and shield tags. Tapping an item shows its details, with Edit the Bag the one place to change it.

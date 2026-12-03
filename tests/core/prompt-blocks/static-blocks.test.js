@@ -72,12 +72,12 @@ test('the blocks the default static prompt sends are in its golden, word for wor
     for (const line of shown) assert.ok(GOLDEN_DEFAULT.includes(line), `not in the golden: ${line.slice(0, 80)}`);
 });
 
-test('the look line with a rank and the lasting clause is the golden\'s line', () => {
+test('the look line with the lasting clause is the golden\'s line (the golden\'s packs give no rank word since the Frontier rules Guild became a card field, 2 Dec)', () => {
     const lasting = sent('scene.you.lasting', { body: 300 });
-    const line = sent('scene.you.line', { rank: 'rank: Guild rank | ', short: 60, chars: 120, lasting });
+    const line = sent('scene.you.line', { rank: '', short: 60, chars: 120, lasting });
     assert.ok(GOLDEN_DEFAULT.includes(line), line);
     const gear = sent('scene.you.line', { rank: '', short: 60, chars: 120, lasting: '' });
-    assert.equal(gear.startsWith('~ you outfit: clothes You has on that are not gear (at most 60 characters'), true);
+    assert.equal(gear.startsWith("~ you outfit: how You's clothes look now (at most 60 characters); clothes You gets or buys are also items"), true);
 });
 
 test('the marker and the caps the code passes fill the same numbers as before', () => {

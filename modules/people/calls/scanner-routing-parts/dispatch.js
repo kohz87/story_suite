@@ -3,6 +3,7 @@ import { SCANNER_REQUEST_TIMEOUT_MS, normalizeScannerMaxOutputTokens } from './s
 import { scannerRoutingError, isScannerRoutingError, stoppedError } from './errors.js';
 import { configuredScannerMaxOutputTokens, selectedScannerProfileId, connectionManagerDisabled } from './profile-settings.js';
 import { inflight, metrics } from './request-state.js';
+import { logCall } from '../../../../core/diagnostics-parts/call-log.js';
 
 // The one place the scanner waits for the model: a caller (a history replay) may step aside for that wait, so live readers see the live state.
 let aroundWait = promise => promise;
@@ -106,6 +107,7 @@ export async function dispatchScannerRequest(ctx, options = {}, scope = {}) {
     let timer = null;
     let outcome = 'failure';
     let failureCode = '';
+    let answered = '', failMessage = '';
     inflight.set(record.id, { record, cancel, controller });
     scope.signal?.addEventListener?.('abort', onAbort, { once: true });
     if (remainingMs <= 0) cancel(true);
@@ -182,6 +184,7 @@ export async function dispatchScannerRequest(ctx, options = {}, scope = {}) {
         }
         outcome = 'success';
         metrics.succeeded += 1;
+        answered = String(value ?? '');
         return value;
     } catch (cause) {
         const error = stop || (isScannerRoutingError(cause) ? cause
@@ -189,12 +192,16 @@ export async function dispatchScannerRequest(ctx, options = {}, scope = {}) {
                 : profileId ? scannerRoutingError(`Request through profile "${profileId}" failed.${providerFailureHint(cause)} Check that profile's model, credentials, and connection in SillyTavern; no fallback was used.`, 'NPC_SCANNER_PROFILE_REQUEST_FAILED')
                     : cause);
         failureCode = String(error?.code || 'PROVIDER_ERROR');
+        failMessage = String(error?.message ?? '');
         outcome = failureCode === 'NPC_SCANNER_ROUTE_TIMEOUT' ? 'timeout'
             : failureCode === 'NPC_SCANNER_ROUTE_CANCELLED' ? 'cancelled' : 'failure';
         if (!record.sent) metrics.rejected += 1;
         else metrics[outcome === 'timeout' ? 'timedOut' : outcome === 'cancelled' ? 'cancelled' : 'failed'] += 1;
         throw error;
     } finally {
+        // (Diagnostics › Model calls: a scan that reached the provider)
+        if (record.sent) logCall({ who: `NPC State (${record.label})`, profile: profileId, maxTokens: effectiveResponseLength, timeoutMs: remainingMs, ms: Date.now() - record.startedAt,
+            outcome: outcome === 'success' ? (answered.trim() ? 'ok' : 'empty') : outcome === 'failure' ? 'failed' : outcome, message: failMessage, system: options.systemPrompt ?? '', prompt: options.prompt ?? '', answer: answered });
         if (timer) clearTimeout(timer);
         scope.signal?.removeEventListener?.('abort', onAbort);
         inflight.delete(record.id);

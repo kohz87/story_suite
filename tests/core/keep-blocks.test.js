@@ -35,6 +35,7 @@ import { keepBlocks, KEEP_REPLIES } from '../../core/turn/keep-blocks.js';
 import { seedCrypto } from '../suite/qa/helpers/seeded.js';
 import { compact, runScript, said } from './keep-blocks.helpers.js';
 
+// (3 Dec, by script: the outfit line and the Bag teaching's clothes sentence the owner approved, and the state hashes the new giftOnGain mark gives)
 const MAIN = JSON.parse(readFileSync(new URL('./fixtures/keep-blocks-main.json', import.meta.url), 'utf8'));
 const seeded = async keep => { const restore = seedCrypto(42); try { return await runScript(keep); } finally { restore(); } };
 const replies = step => step.prompt.filter(line => line.startsWith('assistant:')).map(line => line.slice('assistant:'.length));

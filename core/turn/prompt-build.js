@@ -339,6 +339,8 @@ export function createPromptBuild(s, deps) {
             const index = kind === 'swipe' || kind === 'continue' ? last : chat.length;
             s.session = {
                 type: kind,
+                // (Diagnostics › Model calls: the story reply's time is counted from here)
+                startedAt: Date.now(),
                 prechecks,
                 index,
                 untold: built.untold.map(receipt => receipt.id),

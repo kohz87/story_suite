@@ -4,6 +4,7 @@
 // The tools rows, in the page's order: `key` is the action the page sends (ui/settings/diagnostics-page.js), `label`/`hint` the words.
 export const DIAGNOSTIC_TOOLS = [
   { key: 'sent', label: 'Show what’s sent', hint: 'the full prompt for the next reply' },
+  { key: 'calls', label: 'Model calls', hint: 'every call: what it asked, what came back, how long' },
   { key: 'receipts', label: 'Receipts by reply', hint: 'every change each reply made' },
   { key: 'worldlog', label: 'World log', hint: 'events, news and the cast planner' },
   { key: 'chatdata', label: 'Export or import a chat’s state', hint: 'backup and restore' },

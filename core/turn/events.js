@@ -2,6 +2,7 @@
 // kept, then the afterReply / afterReceive hooks: events-hooks.js), the safety net's late and assist lines (events-late.js), a held fight reply (events-held.js), a chat opened, renamed or rewound (deleted messages,
 // swipes, a deleted swipe), the generation stopped or ended, and install / uninstall of the interceptor and the listeners. `createEvents(s, deps)`
 // is given the turn's state holder `s` and the turn parts it uses; it never imports turn.js.
+import { logCall } from '../diagnostics-parts/call-log.js';
 import {
     blankOpen, continuation, cutLine, defangMarker, dropDoubledDraft, extractBlock, hideBlock, markOff,
 } from '../capture.js';
@@ -58,6 +59,8 @@ export function createEvents(s, deps) {
                 return null;
             }
             const written = String(message.mes ?? '');
+            // (Diagnostics › Model calls: the story reply, with the parts of its prompt Story Suite wrote; SillyTavern's own errors stay in its console)
+            logCall({ who: 'Story reply', ms: Number.isFinite(current.startedAt) ? Date.now() - current.startedAt : null, outcome: written.trim() ? 'ok' : 'empty', prompt: [current.staticText, current.tailText].filter(Boolean).join('\n\n'), answer: written, note: 'The prompt shown is the part Story Suite adds; the card, the chat and the preset are SillyTavern\'s.' });
             // A Continue: SillyTavern wrote the old text again, cleaned up, so it can be shorter than it
             // was; where the added text starts is found, not counted, or its block is left bare.
             const at = typeof current.base === 'string' ? continuation(current.base, written) : null;

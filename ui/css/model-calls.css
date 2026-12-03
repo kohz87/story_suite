@@ -1,0 +1,36 @@
+/* Diagnostics › Model calls (owner, 3 Dec; mock scratch/design/play-strip/model-calls-mock.html): the list and one call opened. Dark panel. */
+.su-root .mc-list { border: 1px solid #2a2b33; border-radius: 14px; overflow: hidden; background: #171717; }
+.su-root .mc-head { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #24252e; }
+.su-root .mc-chip { min-height: 32px; display: inline-flex; align-items: center; margin: 0; padding: 0 10px; border-radius: 9px; border: 1px solid #2e303c; background: #1e1f27; color: #d6d7e4; font: 800 12.5px/1 var(--su-font, Nunito, system-ui, sans-serif); cursor: pointer; }
+.su-root .mc-chip.on { background: #2b2350; border-color: #4b3d8f; color: #fff; }
+.su-root .mc-sum { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 12px; font-size: 12.5px; color: #a3a6bb; border-bottom: 1px solid #202129; }
+.su-root .mc-sum b { color: #ecebf3; }
+.su-root .mc-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 56px 104px; column-gap: 10px; width: 100%; margin: 0; padding: 8px 12px; border: 0; border-top: 1px solid #202129; border-left: 3px solid transparent; border-radius: 0; background: none; color: #ecebf3; text-align: left; font: 400 13.5px/1.45 var(--su-font, Nunito, system-ui, sans-serif); cursor: pointer; }
+.su-root .mc-row:hover, .su-root .mc-row:focus-visible { background: #1d1a2e; }
+.su-root .mc-row .t { color: #8f92ad; font-size: 12px; padding-top: 2px; }
+.su-root .mc-row .w { display: grid; }
+.su-root .mc-row .w small { color: #8f92ad; font-size: 12px; overflow-wrap: anywhere; }
+.su-root .mc-row .n { text-align: right; font-weight: 800; }
+.su-root .mc-row .o { text-align: right; }
+.su-root .mc-row .o i { font-style: normal; font-weight: 800; font-size: 12px; border-radius: 7px; padding: 1px 7px; white-space: nowrap; }
+.su-root .mc-row .sz { grid-column: 2 / 5; color: #8f92ad; font-size: 12px; }
+.su-root .mc-row.ok .o i { background: #123326; color: #7fe0b0; }
+.su-root .mc-row.warn { border-left-color: #f0b35a; }
+.su-root .mc-row.warn .o i { background: #3a2a12; color: #f6c77a; }
+.su-root .mc-row.bad { border-left-color: #ff6b6b; }
+.su-root .mc-row.bad .o i { background: #3a1616; color: #ff9b9b; }
+.su-root .mc-none { padding: 10px 12px; margin: 0; }
+.su-root .mc-one { display: grid; gap: 8px; }
+.su-root .mc-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.su-root .mc-kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 10px; font-size: 13px; }
+.su-root .mc-kv span:nth-child(odd) { color: #8f92ad; }
+.su-root .mc-err { padding: 8px 10px; border-radius: 10px; background: rgba(240, 179, 90, 0.10); border: 1px solid rgba(240, 179, 90, 0.35); font-size: 12.5px; color: #f6d6a6; overflow-wrap: anywhere; }
+.su-root .mc-lab { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: #a3a6bb; }
+.su-root .mc-pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 12.5px/1.55 "JetBrains Mono", ui-monospace, monospace; background: #121216; border: 1px solid #24252e; border-radius: 10px; padding: 10px; max-height: 40vh; overflow: auto; color: #dcdcd2; }
+@container su-root (max-width: 719px) {
+  .su-root .mc-row { grid-template-columns: 56px minmax(0, 1fr) auto; }
+  .su-root .mc-row .o { grid-column: 3; }
+  .su-root .mc-row .n { grid-column: 3; grid-row: 1; }
+  .su-root .mc-row .o { grid-row: 2; }
+  .su-root .mc-row .sz { grid-column: 2 / 4; }
+}

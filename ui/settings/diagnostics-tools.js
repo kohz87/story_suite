@@ -8,6 +8,7 @@ import { createChatState } from './chat-state.js';
 import { openInspector } from './inspector.js';
 import { selectDiagnostics } from '../select/diagnostics.js';
 import { openTimes } from '../runtime/open-timing.js';
+import { renderModelCalls } from './model-calls.js';
 
 /**
  * `settings` = the view-model, `ctx` = the overlay's { onAction, view(name), doc, backStack, repaint() }.
@@ -18,6 +19,7 @@ export function createDiagnosticsPage(settings, ctx) {
   const rebuild = { confirming: false, rebuilding: null, error: '' };
   const redraw = () => ctx.repaint?.();
   const chatState = createChatState(ctx);
+  const calls = { problemsOnly: false };
 
   function start(module, read) {
     Object.assign(rebuild, { confirming: false, rebuilding: { module, read }, error: '' });
@@ -33,6 +35,7 @@ export function createDiagnosticsPage(settings, ctx) {
       return sent?.budget ? [renderSent(sent)] : [h('p', { class: 'fine' }, 'There is no chat open, so nothing is sent yet.')];
     }
     if (key === 'worldlog') return renderWorldLog(ctx.view?.('worldlog') ?? null);
+    if (key === 'calls') return renderModelCalls(ctx, calls);
     return chatState();
   }
 

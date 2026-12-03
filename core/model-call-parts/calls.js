@@ -9,6 +9,10 @@ import { profileName } from './profiles.js';
 import { stModelCall } from './st-call.js';
 import { createCallQueue } from './queue.js';
 import { fill, now } from './shared-helpers.js';
+import { logCall } from '../diagnostics-parts/call-log.js';
+
+// How a call ended, in the Model calls list's words.
+const OUTCOME = Object.freeze({ TIMEOUT: 'timeout', ABORTED: 'cancelled', EMPTY: 'empty', BUSY: 'busy' });
 
 const intIn = (value, min, max, fallback) => (Number.isFinite(value) && value > 0 ? Math.min(max, Math.max(min, Math.round(value))) : fallback);
 
@@ -48,8 +52,14 @@ export function createModelCalls({ call = stModelCall, featureOn = () => true, f
         try { owner = typeof req.module === 'string' && req.module.trim() ? req.module.trim() : feature ? String(featureModule(feature) ?? '') : ''; } catch { owner = ''; }
         // A request names a `profile`, or a Models-page `role` ('quick', 'background') that roleProfile(role) turns into one.
         const profile = profileName(req.profile) || (typeof req.role === 'string' ? profileName(roleProfile(req.role)) : '');
+        let maxTokens = null, limit = null, answered = '';
         const done = (result, outcome = result.ok ? 'ok' : result.error) => {
             tell(owner, profile, started, outcome);
+            // (Diagnostics › Model calls; a switched-off feature or a malformed request never reached a model)
+            if (result.error !== MODEL_CALL_ERRORS.FEATURE_OFF && result.error !== MODEL_CALL_ERRORS.BAD_REQUEST) {
+                logCall({ who: owner, feature: feature ?? '', profile, maxTokens, timeoutMs: limit, ms: now() - started, outcome: result.ok ? 'ok' : OUTCOME[result.error] ?? 'failed',
+                    message: result.ok ? '' : result.message, system: typeof req.system === 'string' ? req.system : '', prompt: req.prompt, answer: result.ok ? result.text : answered });
+            }
             return result;
         };
         if (typeof req.prompt !== 'string' || !req.prompt.trim()) return done(fail(MODEL_CALL_ERRORS.BAD_REQUEST, MODEL_CALL_TEXT.noPrompt));
@@ -63,8 +73,8 @@ export function createModelCalls({ call = stModelCall, featureOn = () => true, f
         if (signal?.aborted) return done(fail(MODEL_CALL_ERRORS.ABORTED, MODEL_CALL_TEXT.aborted));
         if (inFlight.has(owner)) return done(fail(MODEL_CALL_ERRORS.BUSY, fill(MODEL_CALL_TEXT.busy, { module: owner || 'This module' })));
 
-        const limit = intIn(req.timeoutMs, MODEL_CALL_TIMEOUT_MIN, MODEL_CALL_TIMEOUT_MAX, defaultTimeout);
-        const maxTokens = Math.max(MODEL_CALL_TOKENS_FLOOR, intIn(req.maxTokens, 1, MODEL_CALL_TOKENS_MAX, MODEL_CALL_TOKENS));
+        limit = intIn(req.timeoutMs, MODEL_CALL_TIMEOUT_MIN, MODEL_CALL_TIMEOUT_MAX, defaultTimeout);
+        maxTokens = Math.max(MODEL_CALL_TOKENS_FLOOR, intIn(req.maxTokens, 1, MODEL_CALL_TOKENS_MAX, MODEL_CALL_TOKENS));
         const inner = new AbortController();
         inFlight.add(owner);
         let handle = null;
