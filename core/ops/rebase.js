@@ -170,10 +170,11 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
     const ran = new Map();
     const out = [...seeded, ...remade.made];
     for (const op of scratch ? scratchOps(state, remade.ops, scratch) : remade.ops) {
-        // Rule (k), `drop` (ctx.whileListed): the list as it is now, less that item, instead of the whole list the reply stored.
-        if (replayed && op?.drop !== undefined && typeof op.path === 'string') {
+        // Rule (k), `drop` / `drops` (ctx.whileListed): the list as it is now, less that item (those items), instead of the whole list the reply stored.
+        if (replayed && (op?.drop !== undefined || Array.isArray(op?.drops)) && typeof op.path === 'string') {
             const now = valueAt(state, op.path);
-            const left = Array.isArray(now) ? now.filter(item => !equal(item, op.drop)) : [];
+            const gone = Array.isArray(op.drops) ? op.drops : [op.drop];
+            const left = Array.isArray(now) ? now.filter(item => !gone.some(each => equal(item, each))) : [];
             out.push(left.length ? { op: 'replace', path: op.path, value: left } : { op: 'remove', path: op.path });
             continue;
         }

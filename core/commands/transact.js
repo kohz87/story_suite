@@ -105,10 +105,15 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         // The command's conditions (ctx.whileSame, rule k) go on its first change: replay asks them for the whole block.
         if ((tx.whileSame.size || tx.listed.size) && ops.length) {
             const held = [...tx.whileSame].map(([path, is]) => (is === undefined ? { path } : { path, is }));
-            ops[0] = { ...ops[0], while: [...held, ...[...tx.listed].map(([path, has]) => ({ path, has }))] };
+            ops[0] = { ...ops[0], while: [...held, ...[...tx.listed].flatMap(([path, items]) => items.map(has => ({ path, has })))] };
         }
-        // A list the command took an item out of (ctx.whileListed) is written on replay as the list then, less that item (`drop`, rule k).
-        for (const op of ops) if ((op.op === 'replace' || op.op === 'remove') && tx.listed.has(op.path)) op.drop = tx.listed.get(op.path);
+        // A list the command took an item out of (ctx.whileListed) is written on replay as the list then, less that item (`drop`, rule k);
+        // several items out of the same list are `drops` (one item stays `drop`, as the replies stored before it were written).
+        for (const op of ops) {
+            if ((op.op !== 'replace' && op.op !== 'remove') || !tx.listed.has(op.path)) continue;
+            const items = tx.listed.get(op.path);
+            if (items.length === 1) op.drop = items[0]; else op.drops = items;
+        }
         if (tx.meta) ops.push(...diff(tx.head.meta ?? {}, tx.meta, '/meta'));
         const meta = tx.head.meta;
         const rev = (Number.isInteger(meta?.rev) ? meta.rev : 0) + 1;

@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Deleting several of a companion's things from the Bag in one Save keeps them all deleted; before, all but the last came back after a reload or a new reply.
+- The card's tab panel no longer scrolls on its own inside the chat; it grows with what it shows and the chat scrolls as usual.
 - The person editor is calmer: a list of sections with a one-line summary each, one open at a time, only filled fields shown and "+ Add" for the rest; one Save keeps everything, looks included.
 - When the story describes a person's new look, it replaces their old physical features instead of piling on top of them, so the narrator no longer gets an old and a new body side by side.
 - A person's Edit has its Appearance section again (physical features, current outfit, named forms), lost when Edit moved to the new edit window.

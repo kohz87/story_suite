@@ -69,15 +69,14 @@ body.swipeAllMessages .mes:not(.last_mes) .rframe:last-child{margin-bottom:34px}
 .rframe .ctabs .tb{display:block;margin:0;padding:7px 0;min-height:34px;border:0;border-radius:10px;background:none;text-align:center;font:800 13px/1.5 Nunito,system-ui,sans-serif;color:#c9cad6;cursor:pointer;overflow:hidden;white-space:nowrap}
 .rframe .ctabs .tb.on{background:#171717;color:#d5d7e7;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .rframe .ctabs .tb:focus-visible{outline:2px solid #8f7bff;outline-offset:-2px}
-.rframe .ctabs .tp{margin-top:8px;background:rgba(23,23,23,.92);color:#d6d8e1;border-radius:14px;padding:8px 12px 10px;max-height:min(70vh,760px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+.rframe .ctabs .tp{margin-top:8px;background:rgba(23,23,23,.92);color:#d6d8e1;border-radius:14px;padding:8px 12px 10px;
  --SmartThemeBodyColor:#d6d8e1;--SmartThemeEmColor:#adafbe;--SmartThemeBorderColor:#1a1a27;--SmartThemeBlurTintColor:#171717}
-.rframe .ctabs .tp::-webkit-scrollbar{display:none}
 .rframe .tp .cp-none{margin:2px 0;color:#adafbe}
 
 /* Here, World and Journal bring their own white cards and sheets, which sit on the chat as in the design: the panel steps aside (an empty tab keeps it).
    Here's dots then take the panel's text colour, and its arrows may stand past the cards. */
 .rframe .ctabs .tp:has(.here-carousel,.world-view,.journal-boxes){background:none;padding:0;--SmartThemeBodyColor:#d6d8e1;--SmartThemeEmColor:#adafbe;--SmartThemeBorderColor:#1a1a27;--SmartThemeBlurTintColor:#171717}
-.rframe .ctabs .tp:has(.here-carousel){overflow:visible;max-height:none}
+.rframe .ctabs .tp:has(.here-carousel){overflow:visible}
 .rframe .tp .su-embed .here-dots span{background:color-mix(in srgb,var(--SmartThemeBodyColor,#ddd) 30%,transparent);opacity:1}
 .rframe .tp .su-embed .here-dots span.on{background:var(--SmartThemeBodyColor,#ddd)}
 

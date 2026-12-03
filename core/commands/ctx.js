@@ -199,7 +199,9 @@ export function createCtxTools({
             whileListed(domain, path, item) {
                 open();
                 if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A list to hold the changes to is a path inside the domain, like "/npcs/x/keepsakes", not "${path}".`);
-                tx.listed.set(`/domains/${escapeKey(domain)}${path}`, structuredClone(item));
+                // (several items out of one list in one command, as a Bag Edit letting three keepsakes go: each is kept, so replay takes them all out)
+                const at = `/domains/${escapeKey(domain)}${path}`;
+                tx.listed.set(at, [...(tx.listed.get(at) ?? []), structuredClone(item)]);
             },
             // This command's appends to the list at `path` (`add <path>/-`) are a set's: whoever is added is there
             // once. Marked `unique`, they are passed over on replay when the list holds that item already
