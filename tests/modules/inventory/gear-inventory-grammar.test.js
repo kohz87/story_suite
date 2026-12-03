@@ -10,7 +10,8 @@ import { core, stocked } from './fixtures.js';
 import { pack } from '../../packs/helpers/fixtures.js';
 import { FIGHT, ITEM_LINE, ON, SUPPLY_WORDS, defNamed, equip, fresh, reply, staticOf, tail, wear } from './gear-inventory.helpers.js';
 import { INVENTORY_PROMPT_BLOCKS } from '../../../modules/inventory/prompt-blocks.js';
-const [DESC_TEACH, BAG_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
+// (the static prompt fills {{user}} with the reader's name: "You" on the test host)
+const [DESC_TEACH, BAG_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text.replace(/\{\{user\}\}/g, 'You'));
 
 test('repair in the story: mend is one condition word up, restore is back to Good; a broken piece is mended too; the prompt words follow', async t => {
     assert.deepEqual([0, 39, 69, 100].map(cond => stepUp(cond)), [39, 69, 100, 100]);

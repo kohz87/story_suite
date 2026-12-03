@@ -40,6 +40,23 @@ export function giveLine(ctx, inv, line, name, qty) {
 }
 
 /**
+ * A gained item's `| to: Person` (owner, 3 Dec): one of the new pieces goes to that person NPC State holds, as a keepsake (their Equipment); the
+ * rest stays yours. → a sentence for the summary, `{ notUsed }` when it could not (no such person, locked, already has one), or null without `to:`.
+ */
+export function giveOnGain(ctx, inv, line, def, stackIds) {
+    const to = labelOf(line, 'to');
+    if (to === null || !String(to).trim()) return null;
+    const person = personNamed(ctx, to);
+    if (!person) return { notUsed: `NPC State has no one called ${String(to).trim().slice(0, 40)}, so ${def.name} stays with you` };
+    if (person.locked) return { notUsed: `${person.name}'s keepsakes are locked by you, so ${def.name} stays with you` };
+    if (keepsakeNamed(person, def.name)) return { notUsed: `${person.name} already has ${def.name}, so this one stays with you` };
+    const stack = [...(stackIds ?? [])].map(id => inv.stacks[id]).find(lot => lot && lot.owner === 'party' && lot.qty > 0);
+    if (!stack) return null;
+    giveAway(ctx, inv, stack, person);
+    return { said: `${person.name} keeps the ${def.name}.` };
+}
+
+/**
  * A `+ item … | from: Person` line where Person holds a keepsake of that name: the item is yours again (the result), else null. `carry(def)`
  * holds it to what you can carry (it answers whether you are now encumbered) before anything changes.
  */

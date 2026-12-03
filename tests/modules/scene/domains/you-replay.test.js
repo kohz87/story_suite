@@ -133,7 +133,7 @@ test('no pack gives a Rank: none anywhere (no grammar word, no answer, no tail w
     const host = await fresh(t, { rank: false });
     assert.equal(host.sdk.query('packs.youRank'), null);
     const line = staticText(host).split('\n').find(item => item.startsWith('~ you '));
-    assert.equal(line, '~ you outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters)' + BODY_AND_AGE);
+    assert.equal(line, '~ you outfit: how You\'s clothes look now (at most 60 characters); clothes You gets or buys are also items | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters)' + BODY_AND_AGE);
     assert.doesNotMatch(staticText(host), /rank/i, 'the instructions never say rank');
     assert.deepEqual(host.sdk.query('scene.you'), { wearing: '', condition: '' }, 'no rank, no label in the answer');
     await host.send('We walk.', block('Rain.', ['~ you rank: F-rank | outfit: a coat']));
@@ -171,7 +171,7 @@ test('a pack with content.you.rank gives the Rank its word everywhere; the word 
     assert.deepEqual(host.sdk.query('packs.youRank'), { pack: 'first', label: 'Guild rank' }, 'the selected game (the first one installed) wins');
     await host.send('We walk.', block('Rain.', ['~ you rank: F-rank, Adventurer Guild | outfit: a coat']));
     assert.deepEqual(host.sdk.query('scene.you'), { rank: 'F-rank, Adventurer Guild', rankLabel: 'Guild rank', wearing: '', outfit: 'a coat', condition: '' });
-    assert.equal(staticText(host).split('\n').find(item => item.startsWith('~ you ')), '~ you rank: Guild rank | outfit: clothes You has on that are not gear (at most 60 characters; armour and weapons come from Equipped) | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters)' + BODY_AND_AGE);
+    assert.equal(staticText(host).split('\n').find(item => item.startsWith('~ you ')), '~ you rank: Guild rank | outfit: how You\'s clothes look now (at most 60 characters); clothes You gets or buys are also items | look: how You looks right now, gone at the next move (at most 60 characters) | condition: how You is (only when one changes; at most 120 characters)' + BODY_AND_AGE);
     await host.send('On.', 'On.');
     assert.match(tailText(host), /^You: Guild rank F-rank, Adventurer Guild; wears a coat$/m);
     // Another game selected: its word; the selected game off: no Rank (the instructions change back), the value stays stored.

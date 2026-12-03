@@ -41,7 +41,8 @@ export function createBagEditCommands(env) {
             for (const row of edit.categories.rename) renameCategory(ctx, inv, idOf(row.id, 'A category'), row.name);
             if (edit.categories.order.length) orderCategories(ctx, inv, edit.categories.order.map(id => idOf(id, 'A category')));
             for (const row of edit.containers.add) refs.set(NEW + row.ref, addCarrier(ctx, inv, env, row));
-            for (const row of edit.table.add) refs.set(NEW + row.ref, addTableRow(ctx, inv, env, row));
+            const made = new Set();
+            for (const row of edit.table.add) refs.set(NEW + row.ref, addTableRow(ctx, inv, env, row, made));
             for (const row of edit.takeBack) {
                 const stack = takeBackRow(ctx, inv, env, row);
                 if (stack) refs.set(NEW + row.ref, stack);

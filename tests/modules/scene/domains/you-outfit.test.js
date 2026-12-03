@@ -60,7 +60,7 @@ test('the tail builds "wears" from the equipped gear with its wear word, then th
     await host.send('I dress.', block('A coat.', ['~ item Oilskin Coat | wear: ruin', '~ you outfit: grey scarf | look: windblown']));
     await host.send('On.', 'Quiet.');
     assert.match(tailText(host), /You: wears Oilskin Coat \([a-z]+\), Shortsword, grey scarf; looks windblown/u);
-    assert.match(staticText(host), /~ you outfit: clothes/u);
+    assert.match(staticText(host), /~ you outfit: how/u);
     assert.doesNotMatch(tailText(host), /wearing: …/u);
 });
 

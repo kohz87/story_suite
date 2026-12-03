@@ -128,4 +128,7 @@ export const RULE_LINES = Object.freeze({
     // limit counts the reader's carriers. A reply with no mark reads its item lines as before (the limit the load setting plus the travelling
     // mounts). Any item line counts, so an old reply with one never gains it on Continue or Re-read.
     bagCarriers: line => line?.kind === 'item',
+    // `+ item X | to: <person>` (owner, 3 Dec): something bought or found for a person goes to them as a keepsake (their Equipment). A reply with no mark
+    // keeps the gain as the reader's, as before. Any item line counts, so an old reply with one never gains it on Continue or Re-read.
+    giftOnGain: line => line?.kind === 'item',
 });

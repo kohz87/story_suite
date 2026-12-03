@@ -26,7 +26,7 @@ export const CORE_PROMPT_BLOCKS = Object.freeze([
         '~ weather cold drizzle, low fog (only when the weather changes, not every reply; a few words, at most [[chars]] characters)',
         () => ({ chars: WEATHER_CHARS })),
     block('scene.you.line', 'Your look line', 'format',
-        '~ you [[rank]]outfit: clothes {{user}} has on that are not gear (at most [[short]] characters; armour and weapons come from Equipped) | look: how {{user}} looks right now, gone at the next move (at most [[short]] characters) | condition: how {{user}} is (only when one changes; at most [[chars]] characters)[[lasting]]',
+        '~ you [[rank]]outfit: how {{user}}\'s clothes look now (at most [[short]] characters); clothes {{user}} gets or buys are also items | look: how {{user}} looks right now, gone at the next move (at most [[short]] characters) | condition: how {{user}} is (only when one changes; at most [[chars]] characters)[[lasting]]',
         () => ({ short: YOU_SHORT_CHARS, chars: YOU_CHARS, rank: '', lasting: '' })),
     block('scene.you.lasting', 'Your look line: lasting body and age', 'format',
         '; ~ you body: {{user}}\'s lasting build, height, face, scars (when first described or changed; at most [[body]] characters); ~ you age: {{user}}\'s age in years (when the story first states it)',

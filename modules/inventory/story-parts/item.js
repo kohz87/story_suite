@@ -20,7 +20,7 @@ import { descFor } from '../desc.js';
 import { containerNameOf } from '../container-label.js';
 import { containerForGain, moveIntoContainer } from './item-container.js';
 import { linePlace, putDown, pickUpLine } from './item-place.js';
-import { giveLine, takeLine } from './item-keepsake.js';
+import { giveLine, takeLine, giveOnGain } from './item-keepsake.js';
 import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
 import { reachable } from '../reach.js';
 
@@ -84,7 +84,9 @@ export function captureItem(ctx, line, env) {
         if (qty < 1) ctx.fail('INVALID', 'A gained item needs a quantity of at least 1.');
         const back = takeLine(ctx, inv, line, env, name, qty, def => storyCarry(ctx, def, 1, 'party'));
         if (back) return back;
-        const note = trimText(labelOf(line, 'note') ?? String(line.text ?? '').trim(), MAX_NOTE);
+        // (owner, 3 Dec: a bare "| equipped" puts the gain on, no slot word needed)
+        const bareWorn = marked(ctx, 'giftOnGain') && /^(?:equipped|worn|wearing)$/iu.test(String(line.text ?? '').trim());
+        const note = bareWorn ? '' : trimText(labelOf(line, 'note') ?? String(line.text ?? '').trim(), MAX_NOTE);
         const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak') } });
         describe(def, line);
         if (mountSaid.mount && created) def.stack = false;
@@ -100,13 +102,15 @@ export function captureItem(ctx, line, env) {
         const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null) : [])];
         if (owner !== 'party') for (const id of picked?.stacks ?? []) Object.assign(inv.stacks[id], { owner, in: box.id });
         if (mountSaid.mount) makeMounts(inv, stacks, def.name);
-        const worn = equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn'));
+        // (owner, 3 Dec: "| to: Ys" on a gain puts it in Ys's Equipment; only for a reply made with the rule)
+        const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks) : null;
+        const worn = gift?.said ? null : equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn') ?? (bareWorn ? '' : null));
         return {
-            summary: `${picked && !fresh ? `The party picks up ${itemText(def.name, held.qty)} at ${picked.place}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
+            summary: `${picked && !fresh ? `The party picks up ${itemText(def.name, held.qty)} at ${picked.place}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${gift?.said ? ` ${gift.said}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
             data: { def: def.id, qty: held.qty, owner: 'party', stacks, created, from: labelOf(line, 'from') ?? '', ...(heavy ? { encumbered: true } : {}) },
             narrate: false,
             ...(held.problem ? { problem: held.problem } : {}),
-            ...(box?.reason ? { notUsed: box.reason } : {}),
+            ...(box?.reason || gift?.notUsed ? { notUsed: [box?.reason, gift?.notUsed].filter(Boolean).join('; ') } : {}),
         };
     }
     if (line.op === '-') {

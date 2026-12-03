@@ -56,12 +56,16 @@ export function bagTextChecks(pairs, added, defOf, nameOf = () => null) {
     const clash = (owners.get(low(edited.name)) ?? []).find(entry => entry.owner !== ownerOf(start));
     if (clash) fail(edited.line, `${edited.name} is already on line ${clash.line}; one line per item, so change the count there.`);
   }
+  // (one line per item in a group: the same name under two people, two bags or two places is two things, owner 3 Dec: a shawl for each twin)
+  // (a new line may never take the name of a thing you already have; two new lines of one name are one only in the same group)
   const named = new Map();
   for (const [, edited] of pairs) if (!named.has(low(edited.name))) named.set(low(edited.name), edited.line);
+  const fresh = new Map();
+  const at = edited => JSON.stringify([edited.key ?? '', low(edited.name)]);
   for (const edited of added) {
-    const at = named.get(low(edited.name));
-    if (at !== undefined) fail(edited.line, `${edited.name} is already on line ${at}; one line per item, so change the count there.`);
-    else named.set(low(edited.name), edited.line);
+    const line = named.get(low(edited.name)) ?? fresh.get(at(edited));
+    if (line !== undefined) fail(edited.line, `${edited.name} is already on line ${line}; one line per item, so change the count there.`);
+    else fresh.set(at(edited), edited.line);
   }
   return errors;
 }
