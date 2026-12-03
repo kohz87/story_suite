@@ -19,7 +19,7 @@ export const EDITOR_SECTIONS = Object.freeze([
         f('[data-delta-overall-appearance]', 'Body', 'hair, eyes, build, height, marks', { wide: true }),
         f('[data-delta-current-appearance]', 'Wearing now', 'clothes, gear, how they look right now', { wide: true }),
         f('[data-delta-unclassified-appearance]', 'Current look', 'how they look in this unnamed form', { wide: true }),
-        f('[data-delta-appearance-forms]', 'Forms', 'one per line: Human | how they look', { wide: true }),
+        f('[data-delta-appearance-forms]', 'Forms', 'one per line: Tail (same body) | what it changes', { wide: true }),
         f('[data-delta-current-form]', 'Current form'),
     ] },
     { key: 'personality', title: 'Personality', items: [

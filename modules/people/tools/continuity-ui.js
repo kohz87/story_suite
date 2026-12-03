@@ -110,12 +110,18 @@ function syncAppearanceEditor(editor, npc = currentNpc(editorNpcId(editor))) {
     if (status) status.textContent = `${model.appearanceForms.length} named form${model.appearanceForms.length === 1 ? '' : 's'} · current ${model.currentFormUnknown ? 'unclassified' : (model.currentForm || 'not selected')}`;
 }
 
+// Whether the form chosen in the editor is one on their own body ("Tail (same body) | …"): what they wear still shows beside it.
+function sameBodySelected(section, value) {
+    try { return parseAppearanceFormsText(section.querySelector('[data-delta-appearance-forms]')?.value).some(form => form.name === value && form.body === 'same'); }
+    catch { return false; }
+}
+
 function toggleUnclassifiedAppearance(section) {
     const select = section?.querySelector?.('[data-delta-current-form]');
     const holder = section?.querySelector?.('[data-delta-unclassified-holder]');
     const current = section?.querySelector?.('[data-delta-current-appearance-holder]');
     if (holder) holder.hidden = select?.value !== UNKNOWN_FORM;
-    if (current) current.hidden = select?.value !== NO_FORM;
+    if (current) current.hidden = select?.value !== NO_FORM && !sameBodySelected(section, select?.value);
 }
 
 function ensureAppearanceEditor(editor) {
@@ -130,11 +136,11 @@ function ensureAppearanceEditor(editor) {
         section = document.createElement('section');
         section.className = 'delta-editor-section delta-editor-appearance-forms';
         section.innerHTML = `<h4>Appearance</h4><div class="delta-editor-section-grid">
-          <label class="delta-appearance-wide">Physical features (enduring) <small>Hair, eyes, skin, build, height, scars, tattoos and anatomy. Kept through outfit changes when no named form is selected; scans change them only when the story explicitly does. Each named form below is its own complete appearance.</small><textarea class="text_pole" rows="3" maxlength="1800" data-delta-overall-appearance placeholder="Long silver hair, violet eyes, slender build, thin scar across her left cheek"></textarea></label>
+          <label class="delta-appearance-wide">Physical features (enduring) <small>Hair, eyes, skin, build, height, scars, tattoos and anatomy. Kept through outfit changes and forms on their own body; scans change them only when the story explicitly does.</small><textarea class="text_pole" rows="3" maxlength="1800" data-delta-overall-appearance placeholder="Long silver hair, violet eyes, slender build, thin scar across her left cheek"></textarea></label>
           <label class="delta-appearance-wide" data-delta-current-appearance-holder>Current outfit &amp; presentation <small>Clothing, gear and visible condition right now. Scans replace this when the story changes it.</small><textarea class="text_pole" rows="3" maxlength="1800" data-delta-current-appearance placeholder="Wearing a travel-stained blue cloak and leather boots"></textarea></label>
           <label>Current form<select class="text_pole" data-delta-current-form></select></label>
           <label data-delta-unclassified-holder hidden>Unclassified current appearance<textarea class="text_pole" rows="3" maxlength="1800" data-delta-unclassified-appearance></textarea></label>
-          <label class="delta-appearance-wide">Named forms <small>One per line: Form name | Description. Maximum 8. Each description is the form's complete appearance: body and outfit.</small><textarea class="text_pole" rows="7" spellcheck="false" data-delta-appearance-forms placeholder="Human | long silver hair, violet eyes, grey travelling cloak...&#10;Dragon | a silver dragon with horns and broad wings..."></textarea></label>
+          <label class="delta-appearance-wide">Named forms <small>One per line: Form name (same body) | only what it changes on their body, or Form name (own body) | a different body in full. A line without the tag is its own body. Maximum 8.</small><textarea class="text_pole" rows="7" spellcheck="false" data-delta-appearance-forms placeholder="Ephemeral-tail (same body) | a six-foot tail of azure scale...&#10;Azure Dragon (own body) | a coiling azure serpentine dragon..."></textarea></label>
           <div class="delta-editor-appearance-actions"><button type="button" class="menu_button" data-delta-apply-appearance>Apply appearance</button><small data-delta-appearance-status></small></div>
         </div>`;
         // (after the identity group the old popup made; in the edit window, after the profile fields)
@@ -149,6 +155,7 @@ function ensureAppearanceEditor(editor) {
             content.pplBeforeSave.push(async () => { if (section.dataset.dirty === '1' && section.isConnected) await applyAppearanceEditor(editor); });
         }
         section.querySelector('[data-delta-current-form]')?.addEventListener('change', () => toggleUnclassifiedAppearance(section));
+        section.querySelector('[data-delta-appearance-forms]')?.addEventListener('change', () => toggleUnclassifiedAppearance(section));
         section.querySelector('[data-delta-appearance-forms]')?.addEventListener('input', () => {
             try {
                 const forms = parseAppearanceFormsText(section.querySelector('[data-delta-appearance-forms]').value);
