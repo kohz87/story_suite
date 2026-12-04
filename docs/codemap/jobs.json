@@ -18,6 +18,7 @@
   "modules/people/meters/npc-lines-parts/look-base.js": "Decides where a look line goes under the lookBase mark: Look and Wears for a person in no form or a same-body form, the form's look for a different body's form.",
   "modules/people/meters/npc-lines-parts/form.js": "Reads a `~ npc` line's form label under the npcForm mark: a named form with the line's look, a switch to a stored form, or back to their own body.",
   "modules/people/domain/form-write.js": "Writes a form line into a person's record: adds or updates the named form and puts them in it, or takes them back to their own body; picks a new form's body.",
+  "tests/people/refresh-own-body-form.test.js": "Tests that a Refresh form which is the person's own body (their Look word for word, or Human with a person word) is not stored as a form.",
   "tests/people/npc-form-line.test.js": "Tests the npcForm mark: a form line stores a form or switches back, the Human fold, the limit, the lock, the unmarked reply, and swipe, middle delete, Re-read and reload equal to live.",
   "tests/people/npc-lines-look-base.test.js": "Tests the lookBase mark: a look line in a same-body form or no form sets Look and Wears, in an own form sets that form, an old Human form clears, without the mark as before, replay equal to live.",
   "tests/people/pack-looks-prompts.test.js": "Tests that the owner-approved pack-style form wording reaches the scanner, backfill, import and Refresh word for word, with the body in the forms JSON shape.",

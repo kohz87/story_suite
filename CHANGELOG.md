@@ -5,6 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - When someone in the story changes shape (a dragon, a fox, wings or a tail), NPC State now keeps that form beside their own look and knows when they change back, instead of overwriting their look.
+- A Refresh no longer adds a form that is just the person's own look (like "Human child"), so their own body stays their look.
 - The Here tab now shows wound and strain tags on the people with you when they are hurt or worn out.
 
 ## 0.1.9 — 4 Dec 2026
