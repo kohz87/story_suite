@@ -47,7 +47,8 @@ async function ersveil(chat = null) {
     const calls = [];
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id),
         callModel: async (...args) => { calls.push(JSON.stringify(args)); return { ok: false, error: 'BUSY', text: '' }; }, canCallModel: () => true, chat: () => [] } });
-    host = await createHost({ modules: [module], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
+    // (a 32k context: at the fake host's 8k the tail is what the static prompt leaves of the 40% share, and an optional lore line falls off with each new prompt sentence)
+    host = await createHost({ modules: [module], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } }, st: { contextSize: 32768 } });
     host.features.set(FEATURE, true);
     // The World pulse rolls from a fresh seed each reply; its line can fill the world tail and push the optional lore line out, so it is off here.
     host.features.set('story-director.pulse', false);
