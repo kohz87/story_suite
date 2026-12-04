@@ -12,8 +12,8 @@ import { tempDir } from '../../scripts/temp-dir.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const files = {
-  'package.json': '{\n  "name": "x",\n  "version": "0.1.8"\n}\n',
-  'core/version.js': "export const SUITE_VERSION = '0.1.8';\n",
+  'package.json': `{\n  "name": "x",\n  "version": "${SUITE_VERSION}"\n}\n`,
+  'core/version.js': `export const SUITE_VERSION = '${SUITE_VERSION}';\n`,
   // Tab-indented, as two of the real packs are; the game pack is the zip's game.json.
   'examples/packs/arsveil/pack.json': '{\n\t"id": "arsveil",\n\t"version": "0.1.6",\n\t"requires": {\n\t\t"suite": "^0.1.7"\n\t},\n\t"content": {}\n}\n',
   'examples/packs/ersveil-game/pack.json': '{\n  "id": "ersveil-game",\n  "version": "4.3.2",\n  "requires": { "suite": "^0.1" },\n  "content": {}\n}\n',
@@ -53,7 +53,7 @@ test('a pack with no single requires.suite stops the release before anything is 
   try {
     assert.throws(() => planPackRanges(dir, '0.2.0'), /ersveil-game\/pack\.json has no single requires\.suite/);
     assert.throws(() => writeVersions(dir, '0.2.0'), /no single requires\.suite/);
-    assert.equal(JSON.parse(read(dir, 'package.json')).version, '0.1.8');
+    assert.equal(JSON.parse(read(dir, 'package.json')).version, SUITE_VERSION);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -63,7 +63,7 @@ test('the release gate names a bundled pack whose range does not admit the suite
   try {
     const { problems } = await checkRelease({ repoRoot: dir, outRoot: path.join(dir, 'out'), sets: [] });
     assert.deepEqual(problems, [
-      'examples/packs/arsveil/pack.json requires.suite is ^0.2, which does not admit the suite version 0.1.8',
+      `examples/packs/arsveil/pack.json requires.suite is ^0.2, which does not admit the suite version ${SUITE_VERSION}`,
       'examples/packs/x/pack.json has no requires.suite',
     ]);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

@@ -7,7 +7,7 @@
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
 	"requires": {
-		"suite": "^0.1.7",
+		"suite": "^0.1",
 		"capabilities": [
 			"scene",
 			"chronicle-lasting"
