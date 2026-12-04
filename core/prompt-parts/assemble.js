@@ -1,6 +1,6 @@
 // Story Suite v2: builds the static and tail texts for the next reply, with their parts and the context fit.
 
-import { receiptCue } from '../../modules/rpg/cue.js';
+import { receiptCue } from './receipt-cue.js';
 import { settleCue, SETTLE_TYPE } from '../interaction/note.js';
 import { HAPPENED } from './markers.js';
 import { DEFAULT_TAIL_BUDGET, KEPT_TAIL_LINES, KEPT_TAIL_TOKENS } from './tail-budget.js';
@@ -14,6 +14,13 @@ const linesOf = value => (Array.isArray(value) ? value : [])
     .filter(line => typeof line === 'string')
     .map(line => line.trimEnd())
     .filter(line => line.trim());
+
+// A section's text: its lines, then its optional ones; or, when the tail named the line its optional ones go before (`optionalBefore`) and
+// that line is still there, the optional ones just before it. Only where they are told: they are dropped first either way.
+const sectionText = section => {
+    const at = section.before === null ? -1 : section.lines.indexOf(section.before);
+    return (at < 0 ? [...section.lines, ...section.optional] : [...section.lines.slice(0, at), ...section.optional, ...section.lines.slice(at)]).join('\n');
+};
 
 // A prelude cue is written as its own [Happened] note. It joins the leading note, so a reply
 // never sees two [Happened] markers when an older receipt is still untold.
@@ -88,7 +95,8 @@ export function assemble({ registry, view, untold = [], settings = {}, cues = {}
             keptHere += 1; keptTokens += size; pinned.add(text);
             return text;
         });
-        const section = { context, lines: linesOf([...extra, ...own].map(fill)), optional: linesOf(linesOf(tail?.optional).map(fill)), pinned, dropped: 0 };
+        const before = typeof tail?.optionalBefore === 'string' ? fill(tail.optionalBefore).trimEnd() : null;
+        const section = { context, lines: linesOf([...extra, ...own].map(fill)), optional: linesOf(linesOf(tail?.optional).map(fill)), before, pinned, dropped: 0 };
         if (!section.lines.length && !section.optional.length) continue;
         if (context.budget) section.dropped += fit(section, context.budget);
         sections.push(section);
@@ -100,7 +108,7 @@ export function assemble({ registry, view, untold = [], settings = {}, cues = {}
         : null;
 
     // The host's total: what the sections may spend after [Happened] (and the line breaks).
-    const tailText = () => [head?.text, ...sections.map(section => [...section.lines, ...section.optional].join('\n'))]
+    const tailText = () => [head?.text, ...sections.map(sectionText)]
         .filter(Boolean).join('\n');
     for (const pass of ['optional', 'lines']) {
         for (let i = sections.length - 1; i >= 0 && estimateTokens(tailText()) > total; i -= 1) {
@@ -119,7 +127,7 @@ export function assemble({ registry, view, untold = [], settings = {}, cues = {}
                 module: section.context.moduleId,
                 label: `${section.context.name}: this reply`,
                 place: 'tail',
-                text: [...section.lines, ...section.optional].join('\n'),
+                text: sectionText(section),
                 dropped: section.dropped,
             }))
             .filter(part => part.text || part.dropped),

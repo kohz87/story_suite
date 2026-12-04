@@ -13,7 +13,7 @@ const FOLDER_ROLES = {
   core: 'The host: store, persist, replay, commands, prompt, SDK, boot, settings.',
   docs: 'Developer docs and the generated code maps.',
   examples: 'Example packs and modules.',
-  modules: 'One folder per module (scene, inventory, rpg, time, atlas, world, cast, arc, people and the rest).',
+  modules: 'One folder per module (scene, inventory, time, atlas, world, cast, arc, people and the rest).',
   packs: 'Pack validation, import, limits and the pack card.',
   scripts: 'Checks, code map, release build and CI helpers.',
   studio: 'The Pack Studio page for writing packs.',

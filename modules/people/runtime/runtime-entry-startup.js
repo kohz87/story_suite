@@ -24,7 +24,7 @@ export function createStartup(rt, deps) {
         clearLegacyPromptKeys();
         watchHost();
         // Story Suite v2 (Story Block 2): optional; without a v2 host the adapter does nothing.
-        import('../storysuite-v2.js').then(v2 => { rt.peopleAdapter = v2.startPeopleAdapter({ suiteApi: SUITE_API, panelId: UI_ID, version: NPC_STATE_VERSION, headReply: latestReplyIndex, castSync, castPortraitDue, cardSettings: nsdCardSettings(), linesMode: () => true, levelOn: () => rpgIsOn() }); }).catch(error => console.debug('[NPC State] Story Suite v2 adapter is not available', error));
+        import('../storysuite-v2.js').then(v2 => { rt.peopleAdapter = v2.startPeopleAdapter({ suiteApi: SUITE_API, panelId: UI_ID, headReply: latestReplyIndex, castSync, castPortraitDue, cardSettings: nsdCardSettings(), linesMode: () => true, levelOn: () => rpgIsOn() }); }).catch(error => console.debug('[NPC State] Story Suite v2 adapter is not available', error));
         // (v2) Hosted with Story Director, the story's date follows its clock (calendar.js hostedStoryDate). No host: none.
         setStoryClockSource(hostedStoryClock);
         setStoryDateAtSource(hostedStoryDateAt);

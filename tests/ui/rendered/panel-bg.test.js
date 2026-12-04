@@ -54,9 +54,9 @@ for (const [width, theme] of [[1280, 'dark'], [390, 'light'], [1280, 'light'], [
       assert.equal(off.attr, 'off');
       assert.equal(off.backDisplay, 'none');
       assert.equal(off.rootImage, 'none', 'no gradient on the root');
-      assert.equal(off.rootBg, theme === 'dark' ? 'rgb(25, 26, 43)' : 'rgb(232, 233, 241)');
+      assert.equal(off.rootBg, 'rgb(25, 26, 43)');
       await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
-      await page.click(width <= 700 ? '.phonelist button[data-sec="look"]' : '.si3[data-sec="look"]');
+      await page.click('[data-category="look"] >> visible=true');
       await page.click('[data-key="look.panelBg"] .sw');
       const on = await page.evaluate(paint);
       assert.equal(on.attr, 'on');

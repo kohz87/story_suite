@@ -36,7 +36,7 @@ Wherever a node shows something (`value`, `max`, `label`, `title`, `src`, `alt`,
 field takes one of three things:
 
 * **A literal**: text, a number, `true`/`false` (shown as yes/no) or `null` (shown as nothing).
-* **A binding**: `{ "query": "party.pc", "args": { … }, "path": "hp.cur" }`. Story Block runs the query
+* **A binding**: `{ "query": "scene.you", "args": { … }, "path": "hp.cur" }`. Story Block runs the query
   with `args` (or `{}`), then follows `path` (names joined by dots; a number picks from a list, `skills.0`).
   A missing path shows nothing. Each query with the same args runs once per drawing.
 * **A row reference**, inside a list's `item`: `"$item"` (the whole row), `"$item.name"` (a field of it),
@@ -89,7 +89,7 @@ and in places where nothing may change (a card showing the state at an older rep
 ```
 
 `cond` is written in the Story Suite condition language (the same one pack events use; numbers, text,
-`== != < <= > >= && || !` and query calls such as `query('party.pc').level >= 30`). Inside a list's
+`== != < <= > >= && || !` and query calls such as `query('scene.you').rank >= 30`). Inside a list's
 `item`, the row is available as `item` and its position as `index`. A condition that can't be checked
 (a typo, a missing query) counts as not met, so its part stays hidden.
 
@@ -99,7 +99,7 @@ Installed modules can offer their own parts (an actor card, a battle board) unde
 with the module's id in front, like `hero-sheet.actor-card`. A layout places one like any node:
 
 ```json
-{ "type": "hero-sheet.actor-card", "props": { "actor": "$item.id" }, "bind": { "query": "party.pc" } }
+{ "type": "hero-sheet.actor-card", "props": { "actor": "$item.id" }, "bind": { "query": "scene.you" } }
 ```
 
 `props` is plain JSON (row references are filled in); a bound `bind` is passed to the widget as
@@ -231,7 +231,7 @@ spend show a button per stat.
   "theme": { "tokens": { "accent": "#7fb2e5", "meter": "#d9534f" } },
   "root": {
     "type": "list",
-    "bind": { "query": "party.actors" },
+    "bind": { "query": "people.travelling" },
     "empty": "No one in the party yet.",
     "item": {
       "type": "box",

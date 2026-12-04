@@ -11,11 +11,13 @@ import {
     isSafeUnmarkedDurableRefinement,
     isSafeUnmarkedDurableReplacement,
 } from '../core/core-mechanics.js';
-import { APPEARANCE_FORM_LIMIT, APPEARANCE_MODEL_VERSION, appearanceText, clean, formKey, formState, hasOwn, sameAppearance, stripOverallPrefix } from './appearance-text.js';
+import { APPEARANCE_FORM_LIMIT, APPEARANCE_MODEL_VERSION, appearanceText, clean, combineAppearance, formKey, formState, hasOwn, sameAppearance, stripOverallPrefix } from './appearance-text.js';
 import { agreeWithStoredAge, appendedLooks, attemptsExtension, withSplitLook } from './appearance-fill.js';
 import { filledGuess, guessedTraits, mergeRefinement, physicalTraitSwaps, settledGuess, preserveOmittedPhysicalTraits, withoutSharedPieces, withoutTraitSwaps } from './appearance-physical.js';
 import { groundedTraitEvent } from '../core/core-durable-grounding.js';
-import { completeFormWithShared, normalizeAppearanceForms, normalizeAppearanceModel, resolveNpcAppearance } from './appearance-model.js';
+import { completeFormWithShared, currentPresentationText, normalizeAppearanceForms, normalizeAppearanceModel, resolveNpcAppearance } from './appearance-model.js';
+import { foldEverydayForms, isEverydayForm } from './appearance-model-parts/everyday.js';
+import { carryAgeToForms } from './appearance-physical-parts/age-carry.js';
 
 function reconcileFormAppearance(existing, update, context = '', npc = {}) {
     const current = appearanceText(existing);
@@ -127,18 +129,29 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
         for (const form of normalizeAppearanceForms(rawUpdate.appearanceForms ?? rawUpdate.appearance_forms, { updates: true })) {
             const index = next.appearanceForms.findIndex(item => formKey(item.name) === formKey(form.name));
             if (index >= 0) {
-                const existing = next.appearanceForms[index].appearance;
-                const appearance = preserveOmittedPhysicalTraits(existing, reconcileFormAppearance(existing, form, context, record));
-                if (appearance) next.appearanceForms[index] = { ...next.appearanceForms[index], name: next.appearanceForms[index].name || form.name, appearance };
+                const held = next.appearanceForms[index];
+                const reconciled = reconcileFormAppearance(held.appearance, form, context, record);
+                // (the update's body holds only when its text was taken as it is)
+                const body = form.body && reconciled === appearanceText(form.appearance) ? form.body : (held.body || 'own');
+                // A form on their own body ('same') is only its change: no body trait is carried into it.
+                const appearance = body === 'same' ? reconciled : preserveOmittedPhysicalTraits(held.appearance, reconciled);
+                if (appearance) next.appearanceForms[index] = { ...held, name: held.name || form.name, appearance, body };
             } else if (next.appearanceForms.length < APPEARANCE_FORM_LIMIT) {
                 const appearance = reconcileFormAppearance('', form, context, record);
-                if (appearance) next.appearanceForms.push({ name: form.name, appearance: overallProvided ? completeFormWithShared(next.overallAppearance, appearance) : appearance });
+                // (a change on their own body is never padded with the shared body)
+                if (appearance) next.appearanceForms.push({ name: form.name, appearance: overallProvided && form.body !== 'same' ? completeFormWithShared(next.overallAppearance, appearance) : appearance, ...(form.body ? { body: form.body } : {}) });
             }
         }
+        // (their everyday self is no form: a new one without a body named for it folds into Look and Wears, ./appearance-model-parts/everyday.js)
+        Object.assign(next, foldEverydayForms(next));
     }
 
     const currentStateRaw = String(rawUpdate.currentFormState ?? rawUpdate.current_form_state ?? '').trim().toLowerCase();
-    const incomingCurrent = clean(rawUpdate.currentForm ?? rawUpdate.current_form, 120);
+    const named = clean(rawUpdate.currentForm ?? rawUpdate.current_form, 120);
+    // (a current form naming their own self that no form lists, or "" with "select", is their own self)
+    const incomingCurrent = named && isEverydayForm(named) && !next.appearanceForms.some(form => formKey(form.name) === formKey(named)) ? '' : named;
+    const selecting = ['select', 'switch', 'change', 'current'].includes(currentStateRaw);
+    const toSelf = (Boolean(named) && !incomingCurrent) || (selecting && !named && (hasOwn(rawUpdate, 'currentForm') || hasOwn(rawUpdate, 'current_form')));
     const currentAppearanceProvided = hasOwn(rawUpdate, 'appearance');
     if (['unknown', 'unspecified', 'clear'].includes(currentStateRaw)) {
         next.currentForm = '';
@@ -153,12 +166,18 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
             ? incomingAppearance
             : '';
         next.appearance = '';
-    } else if (incomingCurrent || ['select', 'switch', 'change', 'current'].includes(currentStateRaw)) {
+    } else if (incomingCurrent || selecting || toSelf) {
+        const before = next.currentForm;
         if (incomingCurrent) next.currentForm = incomingCurrent;
+        else if (toSelf) next.currentForm = '';
         next.currentFormUnknown = false;
         // A named form owns its own anatomy. Do not carry the old compatibility scalar across
-        // a switch, since that scalar may describe the previous form.
-        if (incomingCurrent && !currentAppearanceProvided) next.appearance = '';
+        // a switch, since that scalar may describe the previous form; their own self, or a form
+        // on their own body, keeps what they wore.
+        if (!currentAppearanceProvided && (incomingCurrent || formKey(before) !== formKey(next.currentForm))) {
+            const target = next.appearanceForms.find(form => formKey(form.name) === formKey(next.currentForm));
+            next.appearance = !next.currentForm || target?.body === 'same' ? currentPresentationText(record) : '';
+        }
     }
     // A valid flat appearance update describes the CURRENT presentation. Reconcile it into
     // that canonical slot before resolving the compatibility/display scalar, so a selected
@@ -172,8 +191,14 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
                 state: rawUpdate.appearanceState ?? rawUpdate.appearance_state,
                 reason: rawUpdate.appearanceReason ?? rawUpdate.appearance_reason,
             };
-            if (next.currentForm) {
-                const index = next.appearanceForms.findIndex(form => formKey(form.name) === formKey(next.currentForm));
+            const index = next.currentForm ? next.appearanceForms.findIndex(form => formKey(form.name) === formKey(next.currentForm)) : -1;
+            if (index >= 0 && next.appearanceForms[index].body === 'same') {
+                // In a form on their own body the update is what they wear: the body and the change stay where they are.
+                const body = combineAppearance(next.overallAppearance, next.appearanceForms[index].appearance);
+                const previous = stripOverallPrefix(next.appearance, body);
+                const wears = { ...update, appearance: stripOverallPrefix(incomingAppearance, body) || incomingAppearance };
+                next.appearance = withoutSharedPieces(preserveOmittedPhysicalTraits(previous, reconcileFormAppearance(previous, wears, context, record), { alsoPresent: body }), body);
+            } else if (next.currentForm) {
                 if (index >= 0) {
                     // A named form is its own complete appearance, so the reconciled current text is
                     // stored as given, with omitted body traits carried from the form.
@@ -216,6 +241,11 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
         if (split.overallAppearance !== next.overallAppearance) { next.overallAppearance = split.overallAppearance; next.appearance = split.appearance; }
     }
     next.appearanceModelVersion = APPEARANCE_MODEL_VERSION;
+    // (owner, 3 Dec) the person's other forms follow a change of age in the one they are in (age-carry.js).
+    const formKeyNow = formKey(next.currentForm ?? '');
+    const formBefore = formKeyNow ? (Array.isArray(record.appearanceForms) ? record.appearanceForms : []).find(form => formKey(form?.name) === formKeyNow) : null;
+    const formAfter = formKeyNow ? next.appearanceForms.find(form => formKey(form?.name) === formKeyNow) : null;
+    if (formBefore && formAfter) next.appearanceForms = carryAgeToForms(next.appearanceForms, next.currentForm, formBefore.appearance, formAfter.appearance);
     // (card traits win) Provenance of a fill guess: what a fill call newly wrote is replaceable, a story-given value is not.
     const lookBefore = [priorOverall, record.appearance].filter(Boolean).join('; ');
     const lookAfter = [next.overallAppearance, next.appearance].filter(Boolean).join('; ');

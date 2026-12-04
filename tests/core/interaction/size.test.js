@@ -7,7 +7,7 @@ import { settleInteraction } from '../../../core/interaction/settle.js';
 
 const LIMIT = 24 * 1024;
 const members = ['Astra', 'Ren', 'Mira', 'Tavi'].map((name, index) => ({
-    id: `pc-${index + 1}`, name, party: true, player: index === 0,
+    id: `pc-${index + 1}`, name, player: index === 0,
     health: 5, mana: 3, stamina: 4, level: 4, str: 12, vit: 11, agi: 10, dex: 10, int: 9, luk: 8, cha: 7,
 }));
 const foes = Array.from({ length: 6 }, (_, index) => ({
@@ -74,7 +74,7 @@ function fixture() {
         key: `i:${encodeURIComponent(id)}:${encodeURIComponent(anchor)}:0`,
         id, anchor, seed: 0x12345678, offset: 0, setup, steps,
         witness: { offset: 0, hash: hashJson(kind.witness({ sheet: members, gear: setup.gear, place: 'Moonfall road' }, setup)) },
-        player: 'pc-1', policy: { choosers: 'party', party: true },
+        player: 'pc-1', policy: { choosers: 'own', travellingKinds: ['story-block/fight'], travelling: ['mira', 'ren', 'tavi'] },
     };
     const ctx = {
         module: 'story-block', cause: 'system', caller: null, epoch: 'ep_k3f9a2qz', hash: hashJson,

@@ -2,9 +2,10 @@
 // rolls, IDs, claims, settings, features, queries and hooks, guards, proof, clock markers and the source/cursor it runs
 // under. commands.js keeps createCommandBus and passes its lookups in; this part never imports commands.js.
 
-import { clone, deepFreeze, escapeKey, frozenCopy } from '../ops.js';
+import { clone, deepFreeze, escapeKey, frozenCopy, valueAt } from '../ops.js';
 import { deriveId, epochOf, guardProblem, hashJson, isPlainJson } from '../replay.js';
 import { ROLLS } from '../ops/anchored.js';
+import { markStepped } from './ctx-stepped.js';
 import { roll as rollDice } from './rng.js';
 import { CLOCK_COMMANDS, markerHash } from '../timeline/boundary.js';
 import { capture as captureSnapshot } from '../timeline/manifest.js';
@@ -50,6 +51,8 @@ export function createCtxTools({
                 return queryTools(tx, null).receipts();   // (the tools' state is not needed here, so none is made)
             },
             cause: tx.cause,
+            // True only for a command the chatStart step itself sends (turn/chat-start.js), never for a command it calls.
+            chatStart: tx.chatStart && caller === null,
             module: moduleId,
             caller,
             rev: tx.rev,
@@ -166,6 +169,12 @@ export function createCtxTools({
                 if (tx.absolute.has(at)) fail('CONFLICT', `${path} is already marked as a set (ctx.absolute); it cannot be anchored too.`);
                 tx.anchored.set(at, to === undefined ? { period, roll } : { period, roll, to });
             },
+            // A count this command moves by a number of steps and keeps on a track (a wound level): the step is stored as asked, and replay clamps it
+            // on the count it finds (ops/stepped.js), so a deleted reply leaves later steps as a fresh telling would. `bounds` is { min, max }.
+            stepped(domain, path, by, bounds) {
+                open();
+                markStepped(tx, { registry, moduleId, domain, path, by, bounds });
+            },
             // This command's writes inside a thing (a thread, `/threads/th_x`) only make sense while it is
             // there (SPEC §2.2 rule d): marked `within` it, they are passed over on replay when the reply
             // that made it was deleted, and the rest of the block still applies.
@@ -175,6 +184,24 @@ export function createCtxTools({
                 if (owner !== moduleId) fail('NOT_OWNER', `${moduleId} cannot mark changes in ${domain}: only its owner can.`);
                 if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A thing to mark is a path inside the domain, like "/threads/th_x", not "${path}".`);
                 tx.within.add(`/domains/${escapeKey(domain)}${path}`);
+            },
+            // Everything this command changes only makes sense while what it found at `path` (any domain's; it is read, not written) is
+            // still there as it was (SPEC §2.2 rule k): on replay, when it is not, the whole block is passed over, and a Re-read takes the block out.
+            whileSame(domain, path) {
+                open();
+                if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A thing to hold the changes to is a path inside the domain, like "/people/x/met", not "${path}".`);
+                const at = `/domains/${escapeKey(domain)}${path}`;
+                const found = valueAt(tx.head, at);
+                tx.whileSame.set(at, found === undefined ? undefined : structuredClone(found));
+            },
+            // The command takes `item` out of the list at `path` (any domain's; it is read, not written): it only makes sense while the list holds that
+            // item (SPEC §2.2 rule k, `has`), and on replay the list is written as it is then, less that item, not as the stored whole list was.
+            whileListed(domain, path, item) {
+                open();
+                if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A list to hold the changes to is a path inside the domain, like "/npcs/x/keepsakes", not "${path}".`);
+                // (several items out of one list in one command, as a Bag Edit letting three keepsakes go: each is kept, so replay takes them all out)
+                const at = `/domains/${escapeKey(domain)}${path}`;
+                tx.listed.set(at, [...(tx.listed.get(at) ?? []), structuredClone(item)]);
             },
             // This command's appends to the list at `path` (`add <path>/-`) are a set's: whoever is added is there
             // once. Marked `unique`, they are passed over on replay when the list holds that item already
@@ -240,6 +267,11 @@ export function createCtxTools({
             },
             settings(id = moduleId) {
                 return deepFreeze(clone(settings(id) ?? {}));
+            },
+            // Only the values the reader chose for module `id` (no defaults), or null when the host's settings cannot tell them apart:
+            // a module whose default changed reads it to keep an older reply on the old default (checks/numbers-read.js ranksBefore).
+            chosenSettings(id = moduleId) {
+                return typeof settings.stored === 'function' ? deepFreeze(clone(settings.stored(id) ?? {})) : null;
             },
             // Whether feature `id` is on for this reader (MODULES §F100); false for an id no module declares.
             // A Re-read run `again` sees every declared feature on, as it ran when the line was first read.

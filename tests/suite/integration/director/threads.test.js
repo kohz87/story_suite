@@ -12,11 +12,11 @@ import { createHost } from '../../../../testkit/index.js';
 import { featureProblems } from '../../../../core/features.js';
 import { allowedGrammar, allowedKinds } from '../../../../modules/assist/index.js';
 import { createModule, storyDirectorModule } from '../../../../modules/director/module.js';
+import { checksModule } from '../../../../modules/checks/module.js';
 import { GRAMMAR, TAIL_HEADER } from '../../../../modules/world/chronicle/note.js';
-import { PACING_TEXT, staticText } from '../../../../modules/time/tracker/note.js';
-import { STATIC_TEXT as WORLD_PARAGRAPHS } from '../../../../modules/world/chronicle/note.js';
+import { pacingText, staticText } from '../../../../modules/time/tracker/note.js';
+import { chronicleStatic } from '../../../../modules/world/chronicle/note.js';
 import { THREADS_FEATURE, THREAD_KINDS_OWNED, ownedKind, threadsOn, withoutOwnedThreads } from '../../../../modules/time/tracker/threads.js';
-import { fakeFightRunner } from './helpers/fake-fight-runner.js';
 
 const TAIL_KEY = 'story_suite_tail_1';
 const sent = (host, key) => host.st.promptLog.filter(entry => entry.key === key && entry.value).map(entry => entry.value);
@@ -28,7 +28,7 @@ async function newHost({ features = {}, modules = [] } = {}) {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.sdk.feature(id) } });
     // The World pulse is left off: the fixtures hold the prompt of the thread features alone.
-    host = await createHost({ modules: [...modules, module], settings: { features: { 'story-director.pulse': false, ...features } } });
+    host = await createHost({ modules: [...modules, module, checksModule], settings: { features: { 'story-director.pulse': false, ...features } } });
     return host;
 }
 const tailOf = host => sent(host, TAIL_KEY).at(-1) ?? '';
@@ -58,7 +58,7 @@ test('the feature: declared, on by default, out of the Lean preset; initiative a
     assert.deepEqual(featureProblems(def), [], 'the feature tags all name declared features');
     const tagged = Object.entries(def.capture.kinds).filter(([, spec]) => spec.feature === THREADS_FEATURE).map(([kind]) => kind).sort();
     assert.deepEqual(tagged, [...OWNED_KINDS].sort());
-    for (const kind of ['quest', 'hook', 'time', 'check']) assert.equal(def.capture.kinds[kind].feature, undefined, kind);
+    for (const kind of ['quest', 'hook', 'time']) assert.equal(def.capture.kinds[kind].feature, undefined, kind);
     assert.deepEqual([...THREAD_KINDS_OWNED].sort(), ['agenda', 'beat', 'clock', 'event', 'secret']);
     assert.deepEqual(['agenda', 'quest', 'hook'].map(ownedKind), [true, false, false]);
     // The tail's and the queries' reading of the feature: on unless the host says it is off.
@@ -66,7 +66,7 @@ test('the feature: declared, on by default, out of the Lean preset; initiative a
     const stripped = withoutOwnedThreads({ time: 1, threads: { a: { kind: 'quest' }, b: { kind: 'clock' }, c: { kind: 'hook' } } });
     assert.deepEqual(Object.keys(stripped.threads), ['a', 'c']);
     // The paragraphs it owns are context parts under it, in the place they always had.
-    assert.deepEqual(def.context.parts.filter(part => part.feature === THREADS_FEATURE).map(part => part.static()), [PACING_TEXT, '']);
+    assert.deepEqual(def.context.parts.filter(part => part.feature === THREADS_FEATURE).map(part => part.static()), [pacingText(), '']);
     // The World paragraphs are taught only while the story keeps a world event or a faction (the lean diet): none in a story that has none.
 });
 
@@ -83,14 +83,14 @@ test('on: the static part and the kinds are what the fixtures hold, byte for byt
         const gone = { static: contextOf(off).static(), kinds: contextOf(off).kinds.filter(entry => entry.kind !== 'key') };
         assert.deepEqual(gone, now);
         // A fresh story keeps no world event or faction, so the World paragraphs are not taught on either side (the lean diet).
-        assert.ok(got.static.includes(PACING_TEXT));
+        assert.ok(got.static.includes(pacingText()));
         // The date rule is in the Director lines, so it is said with the threads feature off too.
         assert.match(gone.static, /Only on, due and arrive take a date, as <date, clock time>/);
-        assert.ok(!gone.static.includes(PACING_TEXT));
-        for (const paragraph of WORLD_PARAGRAPHS.split('\n')) assert.ok(!got.static.includes(paragraph) && !gone.static.includes(paragraph));
-        // The thread kinds ride on the `agenda` line; a fresh story has no route, landmark or world entry, and the check line is the RPG-off one.
+        assert.ok(!gone.static.includes(pacingText()));
+        for (const paragraph of chronicleStatic().split('\n')) assert.ok(!got.static.includes(paragraph) && !gone.static.includes(paragraph));
+        // The thread kinds ride on the `agenda` line; a fresh story has no route, landmark or world entry, (the check line is the Checks module's).
         // (Story Block 2.19.0 lists a kind that has only `heads` too: quest and trip carry heads, no grammar line.)
-        assert.deepEqual(gone.kinds.filter(entry => entry.grammar).map(entry => entry.kind), ['check', 'hook', 'time']);
+        assert.deepEqual(gone.kinds.filter(entry => entry.grammar).map(entry => entry.kind), ['hook', 'time']);
         assert.deepEqual(got.kinds.filter(entry => entry.grammar).map(entry => entry.kind).filter(kind => !gone.kinds.some(entry => entry.kind === kind && entry.grammar)).sort(), ['agenda', 'faction', 'world']);
         // What stays: the Director lines and the hook, quest and time line (the fields are in the grammar lines).
         assert.ok(gone.static.startsWith(staticText({ threads: false }).split('\n')[0]));
@@ -164,9 +164,9 @@ test('off after on: all of it is kept, the notes tell nothing of it, and on agai
         host.store.rebuild();
         assert.equal(JSON.stringify(host.head()), live, 'replay equals a rebuild while off');
         // The fixed prompt answers the switch: its owned paragraphs are in the registry's context only while on.
-        assert.ok(!contextOf(host).static().includes(PACING_TEXT));
+        assert.ok(!contextOf(host).static().includes(pacingText()));
         host.features.set(THREADS_FEATURE, true);
-        assert.ok(contextOf(host).static().includes(PACING_TEXT));
+        assert.ok(contextOf(host).static().includes(pacingText()));
         await host.send('Back.', reply('Back.'));
         const backTail = tailOf(host);
         for (const label of ['Clocks:', 'Beats:', 'Do not reveal: Heir', TAIL_HEADER]) assert.ok(backTail.includes(label), label);
@@ -209,14 +209,13 @@ test('the While away recap leaves out the owned kinds while off, and is made aga
     } finally { only.close(); }
 });
 
-test('off: the Chronicle tab, the Behind widget, the Reveal setting and the screens\' threads queries are gone; on they are there', async () => {
+test('off: the Chronicle tab, the Reveal setting and the screens\' threads queries are gone; on they are there', async () => {
     const on = await newHost();
     const off = await newHost({ features: { [THREADS_FEATURE]: false } });
     try {
         const has = (host, id) => host.registry.screens().some(screen => screen.id === id);
         assert.deepEqual([has(on, 'story-director/chronicle'), has(off, 'story-director/chronicle')], [true, false]);
-        assert.deepEqual([has(on, 'story-director/director'), has(off, 'story-director/director'), has(off, 'story-director/world'), has(off, 'story-director/quests')], [true, true, true, true]);
-        assert.deepEqual([on.registry.widgets().some(w => w.name === 'story-director.behind'), off.registry.widgets().some(w => w.name === 'story-director.behind')], [true, false]);
+        assert.deepEqual([has(off, 'story-director/world'), has(off, 'story-director/quests')], [true, true]);
         assert.deepEqual([on.sdk.query('director.threads.on'), off.sdk.query('director.threads.on')], [{ on: true }, null]);
         await on.send('Hello.', reply('Dawn.', OPENING));
         assert.ok(on.sdk.query('director.behind').total > 0);

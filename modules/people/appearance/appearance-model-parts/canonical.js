@@ -1,5 +1,6 @@
-/* The canonical appearance model, with the one-time conversion of version-1 forms. A part of appearance-model.js (same owner, moved without change). */
+/* The canonical appearance model, with the one-time conversion of version-1 forms and the fold of an everyday-self form (./everyday.js). A part of appearance-model.js. */
 import { normalizeAppearanceForms } from './forms.js';
+import { foldEverydayForms } from './everyday.js';
 import { castWords } from './shared-cast-words.js';
 import { CAST_APPEARANCE_WIDE } from '../../core/core-mechanics.js';
 import { APPEARANCE_MODEL_VERSION, appearanceText, clean, combineAppearance, formKey, stripOverallPrefix, truthy } from '../appearance-text.js';
@@ -8,8 +9,8 @@ import { CONCEALED_MENTION, physicalPieces, physicalTraitKeys, presentationSegme
 export function normalizeAppearanceModel(raw = {}, { locked = false } = {}) {
     const words = locked ? { overall: false, wide: false } : castWords(raw);
     const wideMax = words.wide ? CAST_APPEARANCE_WIDE : undefined;
-    const appearance = locked ? clean(raw.appearance, 1800) : appearanceText(raw.appearance, wideMax);
-    const overallAppearance = locked || words.overall
+    let appearance = locked ? clean(raw.appearance, 1800) : appearanceText(raw.appearance, wideMax);
+    let overallAppearance = locked || words.overall
         ? clean(raw.overallAppearance ?? raw.overall_appearance, 1800)
         : appearanceText(raw.overallAppearance ?? raw.overall_appearance);
     let unclassifiedAppearance = locked
@@ -17,20 +18,22 @@ export function normalizeAppearanceModel(raw = {}, { locked = false } = {}) {
         : appearanceText(raw.unclassifiedAppearance ?? raw.unclassified_appearance);
     const rawForms = raw.appearanceForms ?? raw.appearance_forms;
     let appearanceForms = normalizeAppearanceForms(rawForms);
-    if (appearanceForms.length && overallAppearance && !(Number(raw.appearanceModelVersion) >= APPEARANCE_MODEL_VERSION)) {
+    const convertingV1 = appearanceForms.length && overallAppearance && !(Number(raw.appearanceModelVersion) >= APPEARANCE_MODEL_VERSION);
+    if (convertingV1) {
         // A version-1 form showed the shared features combined with its own text; store exactly
-        // what it showed. A form the user marked [full] (1.0.95-1.0.97) already stood alone.
+        // what it showed. A form the user marked [full] (1.0.95-1.0.97) already stood alone, and a
+        // form with body 'same' is only its change (never padded with the shared body).
         const standalone = new Set((Array.isArray(rawForms) ? rawForms : [])
             .filter(form => form && truthy(form.fullTransformation ?? form.full_transformation))
             .map(form => formKey(form.name ?? form.form ?? form.formName ?? form.form_name)));
-        appearanceForms = appearanceForms.map(form => (standalone.has(formKey(form.name))
+        appearanceForms = appearanceForms.map(form => (standalone.has(formKey(form.name)) || form.body === 'same'
             ? form
             : { ...form, appearance: legacyFormPresentation(overallAppearance, form.appearance) }));
     }
-    const currentForm = clean(raw.currentForm ?? raw.current_form, 120);
+    let currentForm = clean(raw.currentForm ?? raw.current_form, 120);
     let currentFormUnknown = truthy(raw.currentFormUnknown ?? raw.current_form_unknown);
     if (currentForm) currentFormUnknown = false;
-    const convertingV1 = appearanceForms.length && overallAppearance && !(Number(raw.appearanceModelVersion) >= APPEARANCE_MODEL_VERSION);
+    ({ overallAppearance, appearance, appearanceForms, currentForm } = foldEverydayForms({ overallAppearance, appearance, appearanceForms, currentForm }));
     if (currentFormUnknown && !unclassifiedAppearance) {
         unclassifiedAppearance = appearanceForms.length && !convertingV1 ? appearance : stripOverallPrefix(appearance, overallAppearance, wideMax);
     }

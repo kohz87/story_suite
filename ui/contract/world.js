@@ -37,12 +37,25 @@ export const WORLD_SHAPE = {
       arriveOn: { $optional: NULL_STR },
     },
   },
+  // The Route box (a calculation, per travel type) and the nearest places with their time on foot.
+  route: {
+    $optional: {
+      $nullable: {
+        fromId: T.STRING, toId: T.STRING, from: T.STRING, to: T.STRING, path: [T.STRING],
+        modes: Object.fromEntries(['On foot', 'Horse', 'Cart', 'Boat'].map(type => [type, { time: T.STRING, via: T.STRING }])),
+      },
+    },
+  },
+  nearby: { $optional: [{ id: T.STRING, name: T.STRING, time: { $optional: T.STRING } }] },
   news: [
     {
       id: T.STRING,
       title: T.STRING,
       state: { $enum: ['looming', 'ongoing', 'rumour', 'resolved'] },
       summary: T.STRING,
+      // The calendar date of its last update (the Calendar's day record places ended news by it).
+      updatedText: { $optional: T.STRING },
+      place: { $optional: T.STRING },
       placeId: NULL_STR,
       factionId: { $optional: NULL_STR },
       heard: [{ where: T.STRING, when: T.STRING, from: NULL_STR }],

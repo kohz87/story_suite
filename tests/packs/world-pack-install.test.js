@@ -97,3 +97,14 @@ test('a fact only a likelier_if or less_if weighs is no gap; one an anchor or ga
     const gated = validatePack(JSON.stringify(pack)).warnings.filter(warning => warning.code === 'UNWRITTEN_FACT');
     assert.ok(gated.some(warning => /story-only-hint/.test(warning.message)), 'a gate on it still is');
 });
+
+test('a gate on a fact Story Suite writes itself is no gap; an unknown unwritten fact still is', () => {
+    const pack = structuredClone(sample);
+    const event = pack.content.worldEvents[0];
+    event.requires = [...(event.requires ?? []), 'fact:pc-holding-founded', 'fact:pc-seat-claimed', 'fact:nobody-writes-this'];
+    const result = check(pack);
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+    const said = result.warnings.filter(warning => warning.code === 'UNWRITTEN_FACT').map(warning => warning.message).join('\n');
+    assert.doesNotMatch(said, /pc-holding-founded|pc-seat-claimed/);
+    assert.match(said, /nobody-writes-this/);
+});

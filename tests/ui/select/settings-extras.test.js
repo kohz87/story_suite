@@ -6,7 +6,7 @@ import { selectSettings } from '../../../ui/select/settings.js';
 import { createHost } from '../../../testkit/index.js';
 
 const F = (n, on, extra = {}) => ({ id: `story-block.${n}`, moduleId: 'story-block', moduleName: 'Story Block', label: n, describe: `${n} text`, default: false, available: true, on, ...extra });
-const FEATURES = [F('hud', true), F('choices', true), F('chatter', false), F('you', true)];
+const FEATURES = [F('cards', true), F('choices', true), F('chatter', false), F('you', true)];
 const extrasOf = vm => vm.sections.find(s => s.id === 'extras');
 
 test('the page has the two Inner chatter rows at the live values, and the module holds the three switches', () => {
@@ -21,7 +21,7 @@ test('the page has the two Inner chatter rows at the live values, and the module
   const def = vm.modules.defs.find(d => d.section === 'extras');
   assert.deepEqual(def.subs.map(s => [s.key, s.on]), [['choices', true], ['chatter', true], ['you', true]]);
   assert.deepEqual(vm.modules.chat.extras, { on: true, subs: { choices: true, chatter: true, you: true } });
-  assert.deepEqual(vm.modules.defs.find(d => d.id === 'story-block').subs.map(s => s.key), ['story-block.hud'], 'moved out of Story Block\'s module');
+  assert.deepEqual(vm.modules.defs.find(d => d.id === 'story-block').subs.map(s => s.key), ['story-block.cards'], 'moved out of Story Block\'s module');
 });
 
 test('with Inner chatter off its group is gone whole (the switch stays on the module), and back with the stored values when on', () => {

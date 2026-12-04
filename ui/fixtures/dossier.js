@@ -15,19 +15,6 @@ const BLANK_PROFILE = {
   looks: null, personality: null, speech: null, background: null, habits: [],
 };
 
-// The join card the engine gives a person who may join (rpg.partyAdd): the same title, row and buttons as the card under a `+ party` line.
-const joinCard = name => {
-  const payload = { name, soul: 1, best: '' };
-  return {
-    title: `${name} joins the party`, rows: [{ text: 'Level 5' }],
-    actions: [
-      { id: 'add', label: 'Add to party', primary: true, command: 'dm.join', payload },
-      { id: 'edit', label: 'Edit first', open: 'story-block/new-character', payload },
-      { id: 'no', label: 'No', command: 'rpg.joinNo', payload: { name } },
-    ],
-  };
-};
-
 // When each was last seen (higher is later): orders the dossier library.
 const SEEN = Object.freeze({ temiwa: 40, torka: 40, rika: 38, marro: 22, dren: 12 });
 
@@ -46,7 +33,6 @@ function base(id, extra) {
     here,
     dormant: p.at === 'dormant',
     seenTurn: SEEN[id],
-    partyAdd: p.inParty ? null : joinCard(p.name),
     meters: { ...p.meters },
     stage: null,
     changes: [],
@@ -55,7 +41,6 @@ function base(id, extra) {
     now: here
       ? { where: p.where, doing: p.doing, wearing: p.wearing, thought: p.thought || null }
       : { lastPlace: p.lastPlace, lastSeen: p.lastSeen, said: p.said },
-    scene: p.scene ? { ...p.scene } : null,
     ties: [],
     past: [],
     secrets: { opened: 0, total: 0, items: [] },
@@ -69,8 +54,10 @@ const bars = (feeling, energy, control) => ({ feeling, energy, control });
 
 const temiwa = base('temiwa', {
   idLine: 'Human · female · 26 · Guild chaplain at Bluewatch',
+  toward: 'Careful of you, and warmer than she lets on',
+  abilities: [{ name: 'Healing', rank: 'Adept', value: 40, max: 100 }, { name: 'Letters', line: 'Reads the old temple hand.' }],
   moodBars: bars(1, 0, -1),
-  stage: { now: 'Acquaintance', next: 'Friend', needs: 'Trust 30 and a danger faced together' },
+  stage: { now: 'Acquaintance', next: 'Friend', needs: 'Trust 30 and a danger faced together', at: 3, of: 5 },
   changes: [
     { date: 'Goldwane 13', meter: 'trust', delta: 2, why: 'you handed back the offering coin she dropped', heldBack: false, reply: 14 },
     { date: 'Goldwane 11', meter: 'affection', delta: 5, why: 'she liked that you wore her ring', heldBack: false, reply: 9 },
@@ -78,19 +65,14 @@ const temiwa = base('temiwa', {
     { date: 'Goldwane 9', meter: 'trust', delta: 5, why: 'you kept Torka from drawing on the guard', heldBack: false, reply: 4 },
     { date: 'Goldwane 9', meter: 'tension', delta: -4, why: 'you spoke to her before the clerk', heldBack: false, reply: 4 },
   ],
-  moodChanges: [
-    { reply: 12, date: 'Goldwane 12', moves: [{ axis: 'feeling', delta: 1 }], why: 'the chapel roof was mended before the rain' },
-    { reply: 4, date: 'Goldwane 9', moves: [{ axis: 'control', delta: -1 }], why: 'Torka nearly drew on the guard in her hall' },
-  ],
-  lastReply: 14,
   ties: [
     { personId: 'torka', portrait: 'torka', name: 'Torka', line: 'friend · childhood · Tem to her' },
     { personId: null, portrait: null, name: 'Oyla', line: 'owes · works beside her, uneasy' },
     { personId: null, portrait: null, name: 'the Harbour Master', line: 'owes · the chapel owes him a debt' },
   ],
   past: [
-    { date: 'Goldwane 13', text: 'Handed back the offering coin she dropped. Trust +2.', dayRef: 'Goldwane 13', reply: 14 },
-    { date: 'Goldwane 11', text: 'Gave you a silver ring for the road “so the sea knows you”.', dayRef: 'Goldwane 11', reply: 9 },
+    { date: 'Goldwane 13', text: 'Handed back the offering coin she dropped', dayRef: 'Goldwane 13', reply: 14, value: 'Trust +2' },
+    { date: 'Goldwane 11', text: 'Gave you a silver ring for the road “so the sea knows you”.', dayRef: 'Goldwane 11', reply: 9, value: 'Affection +5' },
     { date: '', text: 'Met at the Guild Office; wary of Torka’s sword.', dayRef: null },
   ],
   secrets: {
@@ -106,10 +88,11 @@ const temiwa = base('temiwa', {
     gender: 'Female', species: 'Human', age: '26 (looks early twenties)',
     home: 'Bluewatch chapel, above the harbour', aliases: 'Tem (only Torka uses it)',
     looks: 'Tall, dark hair under a white veil, soft brown eyes, a burn scar across the back of her left hand.',
-    personality: 'Careful and formal with strangers; warm and dry-humoured once trust is earned.',
-    speech: 'Quiet and precise; quotes the Ledger when nervous.',
-    background: 'Raised in the Bluewatch orphanage with Torka; trained at the inland temple and came back after a quarrel she will not name.',
-    habits: ['Touches the gold thread on her veil when she lies', 'Folds her hands before answering', 'Checks the door when she enters a room'],
+    personality: 'Careful and formal with strangers; warm and dry-humoured once trust is earned. She keeps a tally of every kindness done to her and repays each one twice over, quietly, before anyone can thank her. Doubt makes her formal and brisk; grief makes her very still. She cannot abide a lie told for comfort, yet tells small ones herself when a patient is frightened.',
+    speech: 'Quiet and precise; quotes the Ledger when nervous. Her voice drops almost to a whisper at the bedside and sharpens to a clerk’s flat clarity when she argues over coin; she never swears, and says "truly" when she means to be believed.',
+    background: 'Raised in the Bluewatch orphanage with Torka; trained at the inland temple and came back after a quarrel she will not name. The orphanage matron taught her letters and the Ledger by candle; at the inland temple she learned healing from an adept who valued silence above skill, and she came home thinner, quieter and twice as stubborn.',
+    goal: 'To pay off the chapel’s debt to the Harbour Master.',
+    habits: ['Touches the gold thread on her veil when she lies', 'Folds her hands before answering', 'Loyalty: high - you are her adventurer', 'Disposition: guarded but warm; checks the door when she enters a room'],
   },
 });
 
@@ -136,7 +119,6 @@ const rika = base('rika', {
 });
 
 const marro = base('marro', {
-  partyAdd: null,
   idLine: 'Human · male · 61',
   life: 'deceased',
   mood: null,
@@ -150,7 +132,6 @@ const marro = base('marro', {
 });
 
 const dren = base('dren', {
-  partyAdd: null,
   idLine: 'Human',
   life: 'presumed',
   genderUnknown: true,

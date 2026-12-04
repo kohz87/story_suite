@@ -1,0 +1,149 @@
+/* The game screen's Setup pages: the frame and left column, Settings' category boxes, Diagnostics and Packs, in the mock's colours (play-strip/admin.html); the light colours are the same roles. Under Follow SillyTavern the same roles take the theme's own tokens. */
+.su-root .gframe{--gs-bg:#16171d;--gs-nav:#13141a;--gs-edge:#2a2b33;--gs-box:#1e2028;--gs-line:#2c2e38;--gs-rule:#26283a;--gs-ctl:#3a3c48;--gs-btn:#22242e;--gs-accent:#8f7bff;--gs-on:#0f1014;--gs-title:#c8b6ff;--gs-sub:#a99bff;--gs-ok:#7df0b8;--gs-up:#ffc266;--gs-bad:#ff8a80;
+ --su-text:#ecebf3;--su-soft:#b9bbcc;--su-muted:#8f92ad;--su-tint:var(--gs-box);--su-line2:var(--gs-rule);--su-panel2:#16171d;--su-accent:var(--gs-accent);--su-on-accent:var(--gs-on);color:var(--su-text)}
+.su-root[data-scheme="light"] .gframe{--gs-bg:#f5f4f9;--gs-nav:#eceaf3;--gs-edge:#dcd9e6;--gs-box:#fff;--gs-line:#dedbe8;--gs-rule:#e8e6f0;--gs-ctl:#cbc7d9;--gs-btn:#f1eff8;--gs-accent:#6a4fe0;--gs-on:#fff;--gs-title:#4b32b8;--gs-sub:#5a3cd8;--gs-ok:#0b7a4a;--gs-up:#8a5300;--gs-bad:#a3232a;
+ --su-text:#1d1b29;--su-soft:#46435a;--su-muted:#625f79;--su-panel2:#f1eff8}
+/* Header */
+/* Left column */
+.scats{display:flex;flex-direction:column;gap:1px}
+.gnav .subnav{flex:none;margin:2px 0 6px 10px;padding-left:8px;border-left:1px solid var(--gs-line)}
+.su-root .gframe .scats .si3{text-align:left;background:none;border:0;border-radius:8px;padding:5px 10px;color:var(--su-muted);font:700 13px var(--su-font);cursor:pointer}
+.su-root .gframe .scats .si3[aria-current="true"]{background:rgba(143,123,255,.18);color:var(--su-text)}
+.scats .si3 .go{display:none}
+.scats .si3 .scd{display:none}
+/* Search */
+.sbar{display:flex;gap:8px;align-items:center}
+.setup-body:not([data-top="settings"]) .sbar{display:none}
+.setup-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.setup-body h2{font:900 18px var(--su-font)}
+.su-root .gframe .sbar .psrch{flex:0 1 360px;min-width:0;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:10px;padding:6px 12px;font:600 14px var(--su-font);min-height:34px;height:34px}
+.su-root .gframe .explain{background:none;border:1px solid transparent;border-radius:8px;padding:4px 10px;color:var(--su-muted);font:800 12.5px var(--su-font);cursor:pointer;margin-left:auto;min-height:32px}
+.su-root .gframe .explain[aria-pressed="true"]{border-color:var(--gs-ctl);background:var(--gs-box);color:var(--su-text)}
+.spage{gap:12px}
+.back{align-self:flex-start;background:none;border:0;padding:0;color:var(--gs-title);font:800 13.5px var(--su-font);cursor:pointer;min-height:24px}
+/* A category's boxes: two columns on the desktop */
+.setw2,.sresults{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cath{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.cath .cnt{font:700 12.5px var(--su-font);color:var(--su-muted);margin-left:6px}
+.gcols{columns:2 420px;column-gap:14px}
+.gcols>*{break-inside:avoid;margin:0 0 12px}
+.setw2[data-category="prompts"] .gcols{columns:1} /* the mock draws the prompt boxes one to a row, full width */
+.gcols>.custom,.gcols>.conn,.gcols>.fine,.gcols>.hbar,.gcols>.helplist{column-span:all}
+.gcols>.mods{display:contents}.gcols>.mods>.mod{break-inside:avoid;margin:0 0 12px}
+.su-root .gframe .sgrp,.su-root .gframe .mod{background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:8px 12px 6px;gap:0}
+.su-root .gframe .sgrp>.gt{font:900 11.5px var(--su-font);letter-spacing:.02em;text-transform:none;color:var(--gs-sub);padding:0 0 4px}
+.su-root .gframe .sgrp>.gt+.srow{border-top:1px solid var(--gs-rule)}
+.su-root .gframe .setw2 .srow,.su-root .gframe .sresults .srow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:6px 0;min-height:0}
+.su-root .gframe .setw2 .srow>.lb,.su-root .gframe .sresults .srow>.lb{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.su-root .gframe .setw2 .srow>.ctl,.su-root .gframe .sresults .srow>.ctl{flex:0 1 auto;max-width:100%;min-width:0;margin-left:auto;justify-content:flex-end}
+.su-root .gframe .setw2 .srow.wide:is([data-type="area"],[data-type="prompt"],[data-type="seg"],[data-type="lines"])>.ctl{flex-basis:100%;justify-content:flex-start}
+.su-root .gframe .setw2 .srow.wide[data-type="txt"] .txt2{width:220px;max-width:100%}
+.su-root .gframe .setw2 .srow>.snote{flex-basis:100%}
+.su-root .gframe .setw2 .srow .lb b,.su-root .gframe .sresults .srow .lb b{font:700 13px var(--su-font)}
+/* Explanations and marks are off until Explain is on; a reason a switch is locked or lacks something stays. */
+.su-root .gframe:not([data-explain]) :is(.setw2,.sresults) .srow[data-type]:not([data-type="info"])>.lb>small,
+.su-root .gframe:not([data-explain]) .setw2 .msubs .srow>.lb>small:not(:has(.needbad)),
+.su-root .gframe:not([data-explain]) :is(.setw2,.sresults) .srow .lb .tg2{display:none}
+/* The mock's small controls (each keeps a 44px tap height on a touch screen, below) */
+.su-root .gframe .btn2{font:800 12.5px var(--su-font);border:1px solid var(--gs-ctl);border-radius:8px;padding:3px 10px;background:var(--gs-btn);color:var(--su-text);min-height:26px}
+.su-root .gframe .btn2.pri{background:var(--gs-accent);border-color:var(--gs-accent);color:var(--gs-on);text-shadow:none}
+.su-root .gframe .btn2.dng{color:var(--gs-bad)}
+.su-root .gframe .setw2 .sseg2{background:var(--gs-bg);border:1px solid var(--gs-line);padding:3px}
+.su-root .gframe .setw2 .sseg2 button{font:800 11.5px var(--su-font);padding:3px 9px;border-radius:7px;min-height:0}
+.su-root .gframe .sseg2 button[aria-pressed="true"]{background:var(--gs-line);color:var(--su-text)}
+.su-root .gframe .num input,.su-root .gframe .multi input,.su-root .gframe .sel2,.su-root .gframe .txt2{background:var(--su-panel2);border:1px solid var(--gs-ctl);border-radius:8px;padding:3px 9px;font:700 12.5px var(--su-font);min-height:0}
+.su-root .gframe .num input{width:60px}
+/* The mock shows a number and a choice as plain bold text; the box comes back on hover and focus */
+.su-root .gframe .num input,.su-root .gframe .sel2{background:transparent;border-color:transparent;font-weight:800}
+.su-root .gframe .num input:hover,.su-root .gframe .num input:focus,.su-root .gframe .sel2:hover,.su-root .gframe .sel2:focus{background:var(--su-panel2);border-color:var(--gs-ctl)}
+.su-root .gframe .num input{width:5ch;min-width:2ch;text-align:right;padding-inline:4px}
+.su-root .gframe .sel2{width:auto;min-width:0;padding-inline:4px}
+@supports (field-sizing:content){.su-root .gframe .num input{width:auto;field-sizing:content}.su-root .gframe .sel2{field-sizing:content}}
+.su-root .gframe .multi input{background:transparent;border-color:transparent;font-weight:800;padding-inline:3px}
+@media (pointer:coarse){.su-root .gframe .num input{min-width:44px}}
+.su-root .gframe .chips3 button{font:800 11px var(--su-font);border:1px solid var(--gs-ctl);border-radius:7px;padding:2px 8px;min-height:0}
+.su-root .gframe .sw{width:44px;margin:-11px 0}
+.su-root .gframe .sw::before{left:4px;top:12px;width:36px;height:20px}
+.su-root .gframe .sw::after{left:7px;top:15px;width:14px;height:14px}
+.su-root .gframe .sw[aria-checked="true"]::after{transform:translateX(16px)}
+.su-root .gframe .sw:not([aria-checked="true"])::before{background:var(--gs-ctl);border-color:var(--gs-ctl)}
+.su-root .gframe .pkr .sw:disabled[aria-checked="true"]{opacity:1;cursor:default}
+.mh{grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:0 0 4px}.mh .mi{display:none}
+.mt b{font:900 11.5px var(--su-font);color:var(--gs-sub)}
+.su-root .gframe .setw2 .mh .sw{grid-column:-2}
+.su-root .gframe :is(.setw2,.sresults) .srow>.ctl:has(>textarea:not([hidden])){flex-basis:100%}
+.su-root .gframe .setw2 .scope .sseg2{margin-left:auto}
+.msubs{margin:0;border:0;padding:0}
+.su-root .gframe .msubs .srow .lb b{font:700 13px var(--su-font)}
+.su-root .gframe:not([data-explain]) .setw2 :is(.mt small,.mc,.pre small,.pre em,.scope small){display:none}
+/* The preset (a label and one segmented control, the mock's box) and the "this chat / new chats" box */
+.su-root .gframe .setw2 .presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:8px 12px 10px}
+.setw2 .presets::before,.setw2 .scope::before{flex-basis:100%;font:900 11.5px var(--su-font);color:var(--gs-sub)}
+.su-root .gframe:not([data-explain]) .setw2 .scope:not(:has(.sseg2)){display:none}
+.setw2 .presets::before{content:'Preset'}.setw2 .scope::before{content:'General'}
+.presets .plbl{font:700 13px var(--su-font);margin-right:auto;padding-right:12px}
+.su-root .gframe .setw2 .pre{flex:0 0 auto;flex-direction:column;align-self:center;background:var(--gs-bg);border:solid var(--gs-line);border-width:1px 0;border-radius:0;padding:5px 10px;min-height:28px}
+.su-root .gframe .setw2 .plbl+.pre{border-left-width:1px;border-radius:9px 0 0 9px;padding-left:12px}
+.su-root .gframe .setw2 .pre:last-child{border-right-width:1px;border-radius:0 9px 9px 0;padding-right:12px}
+.su-root .gframe .setw2 .pre b{font:800 11.5px var(--su-font);color:var(--su-muted)}
+.su-root .gframe .setw2 .pre[aria-pressed="true"]{background:var(--gs-line)}
+.su-root .gframe .setw2 .pre[aria-pressed="true"] b{color:var(--su-text)}
+.su-root .gframe[data-explain] .setw2 .pre{flex:1 1 180px;align-self:stretch;border-width:1px;border-radius:8px;margin:3px 3px 0 0}
+.su-root .gframe:not([data-explain]) .setw2 .stnote{display:none}
+.su-root .gframe .scope,.su-root .gframe .cn,.su-root .gframe .hq{background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px}
+@media (pointer:coarse){.su-root .gframe .setw2 .pre{min-height:44px}}
+/* Diagnostics and Packs */
+.gsh{font:900 13px var(--su-font);color:var(--gs-title);border-left:3px solid var(--gs-accent);padding-left:9px}.gsh small{font:700 11.5px var(--su-font);color:var(--su-muted)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.dgrid>.dcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.su-root .gframe .dcol>.tool+.tool{margin-top:8px}
+.dgrid [data-card="needs"]{display:flex;flex-direction:column;gap:8px}
+.evl{background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:4px 12px}
+.evr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--gs-rule);font:700 13.5px/1.5 var(--su-font)}.evr:last-child{border-bottom:0}
+.evr>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.evv{flex:none;max-width:55%;text-align:right;color:var(--su-muted)}
+.su-root .gframe .tool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:10px 12px;color:var(--su-text);font:inherit;cursor:pointer}
+.tool .tt b{display:block;font:900 14.5px var(--su-font)}.tool .tt small{display:block;font:700 12.5px var(--su-font);color:var(--su-muted)}.tgo{color:var(--su-muted);font-weight:900}
+.pkh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pklist,.pkcustom{display:flex;flex-direction:column;gap:20px}
+.pkcustom{margin-top:8px}.pkcustom>.gsh{margin-bottom:-8px}
+.pkbox{background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:10px 12px}
+.su-root .gframe .pkhead{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0;padding:0;border:0;background:none;text-align:left;color:var(--su-text);font:inherit;min-width:0}
+.su-root .gframe button.pkhead{cursor:pointer}
+.pkt{display:block;min-width:0;flex:1;overflow-wrap:anywhere}.pkn b{font:900 14.5px var(--su-font)}.pkn small{font:700 11.5px var(--su-font);color:var(--su-muted)}
+.pkw{display:block;margin-top:2px;font:700 13px/1.45 var(--su-font);color:var(--su-soft)}.pkd{color:var(--su-muted)}
+.pkbad{display:block;font:700 12.5px var(--su-font);color:var(--gs-bad)}
+.pkst{flex:none;font:900 11.5px var(--su-font);padding:2px 8px;border-radius:7px;white-space:nowrap;color:var(--gs-ok);border:1px solid currentColor}.pkst.up{color:var(--gs-up)}
+.pkr{display:flex;gap:8px;align-items:center;flex:none}
+.pkacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--gs-rule)}
+.pkon{display:inline-flex;align-items:center;gap:8px;font:700 12.5px var(--su-font)}
+.pkbox .cfm{margin:8px 0 0}
+.pklock{display:block;margin-top:2px;font:700 12.5px var(--su-font);color:var(--su-muted)}
+.pkpair,.pkstatus{display:flex;flex-direction:column;gap:3px;font:700 12.5px var(--su-font);color:var(--su-soft)}
+.su-root .gframe .pknew{display:block;width:100%;text-align:left;background:var(--gs-box);border:1px dashed var(--gs-ctl);border-radius:11px;padding:10px 12px;color:var(--su-text);cursor:pointer;font:inherit}
+.pknew b{display:block;font:900 14.5px var(--su-font);color:var(--gs-title)}.pknew span{display:block;font:700 13px/1.45 var(--su-font);color:var(--su-soft)}
+.pkhint{margin:0;font:700 12.5px var(--su-font);color:var(--su-muted)}
+.pkmore{display:flex;gap:14px;flex-wrap:wrap}
+/* Phone (the game screen's own breakpoint, game.css): Settings is a list of categories first; a category's page has its own ‹ Settings, so its search bar is out of the way until a search starts */
+@container su-root (max-width:719px){
+ .setup-body[data-mode="page"]:not([data-searching="true"]) .sbar{display:none}
+ .setup-body[data-mode="list"]:not([data-searching="true"]) .scd{display:block;margin-top:5px;font:700 12.5px/1.5 var(--su-font);color:var(--su-muted)}
+ .setup-body[data-mode="list"]:not([data-searching="true"]) .scats{gap:6px}
+ .setup-body[data-mode="list"]:not([data-searching="true"]) .si3{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;background:var(--gs-box);border:1px solid var(--gs-line);border-radius:11px;padding:11px 12px;color:var(--su-text);font:800 14.5px var(--su-font);cursor:pointer}
+ .setup-body[data-mode="list"]:not([data-searching="true"]) .si3 .sct{display:block;min-width:0}.setup-body[data-mode="list"]:not([data-searching="true"]) .si3 .scn{display:block}
+ .setup-body[data-mode="list"]:not([data-searching="true"]) .si3 .go{display:inline;color:var(--su-muted)}
+ .sbar .psrch{flex:1 1 0}
+ .presets .plbl{flex-basis:100%}
+ .gcols{columns:1}
+ .dgrid{grid-template-columns:minmax(0,1fr)}
+}
+@container su-root (min-width:720px){.sback{display:none}}
+/* Touch: every control at least 44px tall */
+@media (pointer:coarse){
+ .su-root .gframe .btn2,.su-root .gframe .sseg2 button,.su-root .gframe .chips3 button,.su-root .gframe .num input,.su-root .gframe .sel2,.su-root .gframe .txt2,.su-root .gframe .explain,.su-root .gframe .gi,.su-root .gframe .back{min-height:44px}
+ .su-root .gframe .setw2 .sseg2 button{min-height:40px}
+ .su-root .gframe .sbar .psrch{height:44px}
+}
+.su-root .gframe .setw2 .multi{gap:6px 8px}.su-root .gframe .setw2 .multi label{min-height:0;gap:4px}.su-root .gframe .setw2 .multi input{width:4ch;min-width:2ch}
+@supports (field-sizing:content){.su-root .gframe .setw2 .multi input{width:auto;field-sizing:content}}
+@media (pointer:coarse){.su-root .gframe .setw2 .multi label{min-height:44px}}
+/* The category heading already names the page: the prompts page's own title would show it twice */
+.su-root .gframe .pb-page > .pb-title{display:none}

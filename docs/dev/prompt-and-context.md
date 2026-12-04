@@ -15,7 +15,9 @@ static part); REVIEW.md risky part §5.
 - **Tail:** `[Happened]` (`HAPPENED`) lines for the untold receipts (summaries written by code with code's
   numbers; the first `MIN_HAPPENED` (5) always kept, the rest share half the tail budget), then each module's
   `context.tail(view)` → `{ lines, optional }` in `TAIL_ORDER` (scene, inventory, party, combat, trade,
-  director), then other modules by id. Optional lines drop first, then from the last module back.
+  director), then other modules by id. Optional lines drop first, then from the last module back. They follow
+  the module's lines, unless its tail names the line they go before (`optionalBefore`, the text of one of its
+  lines: the inventory's wallet line, so what is at each place is told before the wallet).
 - Budgets: tail `DEFAULT_TAIL_BUDGET` 1,500 tokens (chars/4, `estimateTokens`); static + tail held to
   `contextShare` (default 40 %, 10–90) of the interceptor's context size; the tail never below
   `MIN_TAIL_BUDGET` (200). The static part is never trimmed: too big → `CONTEXT_SMALL` once per chat.
@@ -29,7 +31,9 @@ static part); REVIEW.md risky part §5.
 - The model never sees JSON: modules render compact text views.
 - The `Wallet (before this reply):` tail line says it is the purse before this reply (`WALLET_NOTE`, `domains/inventory/prompt.js`, exported by inventory.js), so a
   payment is not read as already counted; the ask for a coin line is said once, in the coin kind's grammar line.
-  The Carried line leaves out where a thing was found (`promptNote`, `domains/inventory/prompt.js`); the stored note keeps it. The look
+  The Carried line leaves out where a thing was found (`promptNote`, `domains/inventory/prompt.js`); the stored note keeps it. Same-named loose stacks of one kind
+  are told as one entry with up to two differing notes, never equipment (`asOne`, `modules/inventory/prompt-parts/tail.js`). While a Continue's prompt is built,
+  `view.continued` is `{ rules }`, the rule marks of the reply that goes on (else null), for tail text that must follow that reply's rules. The look
   is asked for once per chat, on the reply to the reader's first message (`view.chat.readers`, scene.js `askLook`). A receipt with a text
   in `data.told` (`TOLD`, inventory.js: a saved character's starting purse and kit, the reader's own corrections of
   the purse and the bag) is told under `[Happened]` as `summary (told)`; the reader's card shows the summary alone.

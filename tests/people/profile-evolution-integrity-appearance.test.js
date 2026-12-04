@@ -84,7 +84,7 @@ test('accepted flat current appearance updates the selected canonical form and e
         overallAppearance: 'Silver hair and blue eyes.',
         currentForm: 'Human',
         appearanceForms: [
-            { name: 'Human', appearance: 'Silver hair and blue eyes. Wears a green dress.' },
+            { name: 'Human', body: 'own', appearance: 'Silver hair and blue eyes. Wears a green dress.' },
             { name: 'Dragon', appearance: 'Mirror-steel scales, silver wings, and a long tail.' },
         ],
     });
@@ -119,7 +119,7 @@ test('unsupported appearance proposal is rejected across dossier, injection, por
         overallAppearance: 'Silver hair and blue eyes.',
         currentForm: 'Human',
         appearanceForms: [
-            { name: 'Human', appearance: 'Silver hair and blue eyes. Wears a green dress.' },
+            { name: 'Human', body: 'own', appearance: 'Silver hair and blue eyes. Wears a green dress.' },
             { name: 'Dragon', appearance: 'Mirror-steel scales, silver wings, and a long tail.' },
         ],
     });
@@ -147,7 +147,7 @@ test('simultaneous form selection cannot carry rejected flat anatomy into the se
         appearanceModelVersion: 1,
         currentForm: 'Human',
         appearanceForms: [
-            { name: 'Human', appearance: 'Silver hair and blue eyes; wears a green dress.' },
+            { name: 'Human', body: 'own', appearance: 'Silver hair and blue eyes; wears a green dress.' },
             { name: 'Travel', appearance: 'Silver hair and blue eyes; wears a brown cloak.' },
         ],
     });
@@ -170,7 +170,7 @@ test('form selection and flat appearance update target the newly selected form w
         appearanceModelVersion: 1,
         currentForm: 'Human',
         appearanceForms: [
-            { name: 'Human', appearance: 'Silver hair, blue eyes, and a green dress.' },
+            { name: 'Human', body: 'own', appearance: 'Silver hair, blue eyes, and a green dress.' },
             { name: 'Dragon', appearance: 'Mirror-steel scales, silver wings, and a long tail.' },
         ],
     });
@@ -195,7 +195,7 @@ test('Shared appearance is deduplicated at clause boundaries in resolved, inject
         appearanceModelVersion: 1,
         overallAppearance: 'Silver hair and blue eyes.',
         currentForm: 'Human',
-        appearanceForms: [{ name: 'Human', appearance: 'Silver hair and blue eyes. Wears a green dress.' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Silver hair and blue eyes. Wears a green dress.' }],
     });
     const resolved = resolveNpcAppearance(npc);
     const injection = buildInjection([{ ...npc, present: true }], 'Mira is here.', 2, 3, undefined, 2000);

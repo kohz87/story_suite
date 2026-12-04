@@ -28,7 +28,7 @@ const sdk = await globalThis.StoryBlock.ready;
 
 test('the global host and the manifest agree: v2, the interceptor, the CSS; the host compatibility number stays 2.33.0', () => {
     const manifest = JSON.parse(readFileSync(new URL('../../manifest.json', import.meta.url), 'utf8'));
-    assert.equal(manifest.version, '0.1.8');
+    assert.equal(manifest.version, '0.1.9');
     assert.equal(globalThis.StoryBlock.version, '2.33.0');
     assert.equal(manifest.css, 'suite.css');
     assert.equal(manifest.js, 'index.js');
@@ -38,7 +38,7 @@ test('the global host and the manifest agree: v2, the interceptor, the CSS; the 
     assert.equal(typeof globalThis[manifest.generate_interceptor], 'function');
     assert.equal(globalThis.StoryBlock.apiVersion, 2);
     assert.equal(globalThis.StoryBlock.sdk, sdk);
-    assert.deepEqual(sdk.modules().map(module => module.id), ['people', 'story-block', 'story-director']);
+    assert.deepEqual(sdk.modules().map(module => module.id), ['checks', 'people', 'skills', 'story-block', 'story-director']);
     assert.ok(!/import[^;]*index\.v1\.js|from '\.\/src\/(?!v2\/)/.test(readFileSync(new URL('../../core/boot/boot.js', import.meta.url), 'utf8')), 'v1 is not loaded');
 });
 

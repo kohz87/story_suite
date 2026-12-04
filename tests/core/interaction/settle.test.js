@@ -9,8 +9,8 @@ import { INTERACTION_NOTE_TOKENS } from '../../../core/interaction/note.js';
 const state = { room: 1 };
 const setup = { room: 1, rules: { pace: 'normal' }, foes: [{ name: 'Goblin' }] };
 const actors = [
-    { id: 'hero', name: 'Astra', party: true, player: true },
-    { id: 'mate', name: 'Ren', party: true },
+    { id: 'hero', name: 'Astra', player: true },
+    { id: 'mate', name: 'Ren' },
 ];
 const oneStep = { inputs: [{ actor: 'hero', choice: 'go', args: { through: 'north' } }] };
 
@@ -68,7 +68,7 @@ function payloadFor(kind, extra = {}) {
     };
     if (!opening) {
         base.player = extra.player ?? 'hero';
-        base.policy = extra.policy ?? { choosers: 'own', party: false };
+        base.policy = extra.policy ?? { choosers: 'own', travellingKinds: [], travelling: [] };
     }
     if (opening) base.opening = true;
     if (extra.prior !== undefined) base.prior = extra.prior;

@@ -113,7 +113,7 @@ export const STRINGS = deepFreeze({
         cardButton: 'A card button must be a button of this block that asks for nothing.',
         replyEndPlain: 'An end-of-reply function changes only the fields of its own block.',
         names: 'Names', namesHelp: 'One per line: value = name',
-        leanRpg: 'RPG', templateAdded: 'Added {name}.',
+        templateAdded: 'Added {name}.',
         cardKind: 'Card', replyEnd: 'End of each reply', cardTone: 'Look', cardTitleLabel: 'Title', cardTextLabel: 'Text', cardButtonLabel: 'Button',
         noButton: 'None', always: 'Always', addCondition: 'Add a condition', hiddenField: 'The story cannot change this field.', tones: { info: 'Information', warn: 'Warning', end: 'The end' },
         title: 'Blocks',

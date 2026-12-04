@@ -5,7 +5,7 @@ import { installFakeDom } from './helpers/dom.js';
 import { startView } from '../../ui/entry/start.js';
 import { buildSelectors } from '../../ui/select/build.js';
 
-const TABS = ['card', 'now', 'chat', 'party', 'bag', 'people', 'dossier', 'world', 'journal', 'story', 'scene', 'fight', 'flags', 'settings'];
+const TABS = ['card', 'now', 'chat', 'you', 'bag', 'people', 'dossier', 'dossierList', 'world', 'here', 'journal', 'story', 'scene', 'flags', 'game', 'settings'];
 
 function page() {
   const doc = installFakeDom();
@@ -53,25 +53,22 @@ function fakeCtx(next) {
 
 test('buildSelectors has one selector per tab and never throws on empty answers', () => {
   const selectors = buildSelectors(() => null, null);
-  assert.deepEqual(Object.keys(selectors).sort(), [...TABS, 'inspector', 'problems', 'roster', 'savepoints', 'history', 'sent', 'prompts'].sort());   // the Tools page's own live reads follow the tabs
+  assert.deepEqual(Object.keys(selectors).sort(), [...TABS, 'inspector', 'problems', 'roster', 'savepoints', 'history', 'sent', 'promptBlocks', 'diagnostics', 'budgetBar', 'worldlog'].sort());   // the Tools page's own live reads follow the tabs
   const read = () => null;
-  for (const tab of [...TABS, 'inspector', 'problems', 'roster', 'savepoints', 'history', 'sent', 'prompts']) assert.doesNotThrow(() => selectors[tab](read), tab);
-  assert.equal(selectors.fight(read), null);
+  for (const tab of [...TABS, 'inspector', 'problems', 'roster', 'savepoints', 'history', 'sent', 'promptBlocks']) assert.doesNotThrow(() => selectors[tab](read), tab);
 });
 
 test('buildSelectors builds the card and chat view-models from sdk queries', () => {
   const selectors = buildSelectors(() => ({ name1: 'Reader' }), null);
   const read = name => (name === 'party.actors' ? [{ id: 'a1', name: 'Astra', pc: true }] : name === 'scene.place' ? { name: 'Inn' } : null);
   const card = selectors.card(read);
-  assert.equal(card.rpg, true);
   assert.equal(card.scene.place, 'Inn');
   // (one card per reply of the chat: the reply's own state, asked with { asOf })
   const chat = [{ is_user: true, mes: 'Hi.' }, { mes: 'The inn.' }];
-  const ctxSelectors = buildSelectors(() => ({ name1: 'Reader', chat }), null);
+  const ctxSelectors = buildSelectors(() => ({ name1: 'Reader', chat, chatId: 'Rav - 1', chatMetadata: { storySuite: {} } }), null);
   const vm = ctxSelectors.chat((name, args) => (args?.asOf === 1 ? read(name) : null));
-  assert.equal(vm.replies[0].top.place, 'Inn');
+  assert.equal(vm.replies[0].closed.place, 'Inn');
   assert.equal(vm.head.index, 1);
-  assert.equal(ctxSelectors.chat(() => null).head.actions.fight, false);
 });
 
 const start = (doc, ctx, more = {}) => startView({ doc, getContext: () => ctx, StoryBlock: fakeBlock(), base: 'x/', ...more });
@@ -82,7 +79,7 @@ test('the view mounts: styles, the "Story Suite" menu entry, no body class, no o
   assert.equal(api.isOn(), true);
   assert.ok(doc.querySelector('.su-root'));
   assert.equal(doc.querySelector('#story-suite-ui-menu').textContent, 'Story Suite');
-  assert.equal(doc.head.querySelectorAll('link').length, 21, 'one stylesheet per area, loot.css, the desktop sheet frame (sheet-desk.css), gear-stats.css and the dossier map and library (dossier-map.css) included');
+  assert.equal(doc.head.querySelectorAll('link').length, 38, 'one stylesheet per area (trackers.css, map-window.css, the reply card and its folds are two; here.css, fold.css and world-view.css among them), prompts.css, game-screen.css (the Setup pages), game.css, game-pages.css and game-budget-bar.css (the game screen), the desktop sheet frame (sheet-desk.css), the shared edit window (edit-window.css), the dossier sheet (dossier-sheet.css, dossier-story.css, dossier-boxes.css, dossier-text.css) and the dossier library and map (dossier-map.css) the Bag Edit window (bag-text-edit.css) and Diagnostics › Model calls (model-calls.css) included');
   assert.equal(doc.body.classList.contains('ss-ui-next'), false, 'no class: there is no old furniture to hide');
   assert.equal(doc.querySelector('#story-suite-old-view'), null);
   assert.equal(/preview|old view/i.test(doc.body.textContent), false);
@@ -128,7 +125,8 @@ test('the view makes the Story Suite drawer in Extensions: title, status line, t
   assert.deepEqual([...row.querySelectorAll('button')].map(b => b.textContent), ['Settings', 'Open Story Suite']);
   row.querySelectorAll('button')[0].click();
   assert.equal(doc.querySelector('.su-layer').getAttribute('data-state'), 'open');
-  assert.ok(doc.querySelector('.su-root .shd'), 'the settings overlay opened');
+  assert.ok(doc.querySelector('.su-root .gframe .setup-body'), 'the game screen opened on Settings');
+  assert.equal(doc.querySelector('.su-root .sov'), null, 'no second window')
   api.stop();
   assert.equal(doc.querySelector('#story-suite-next-drawer'), null, 'the buttons go with the view');
   assert.ok(doc.querySelector('#story_suite_v2_drawer'), 'the drawer stays for NPC State\'s settings');
@@ -188,6 +186,9 @@ test('the one manifest names the root entry and suite.css; suite.css lists the f
   assert.equal(/ui\/legacy|next-hide/.test(css), false);
   assert.match(fs.readFileSync(new URL('../../ui/css/fonts.css', import.meta.url), 'utf8'), /url\('\.\.\/\.\.\/assets\/fonts\/nunito\/nunito-latin-400\.woff2'\)/);
   assert.ok(fs.existsSync(new URL('../../assets/fonts/nunito/nunito-latin-400.woff2', import.meta.url)), 'the font path resolves from ui/css');
+  const fonts = fs.readFileSync(new URL('../../ui/css/fonts.css', import.meta.url), 'utf8');
+  for (const file of fonts.match(/assets\/fonts\/jetbrains-mono\/[\w-]+\.woff2/g) ?? []) assert.ok(fs.existsSync(new URL(`../../${file}`, import.meta.url)), `${file} is bundled`);
+  assert.equal((fonts.match(/font-family: 'JetBrains Mono'/g) ?? []).length, 4, 'the Bag text\'s mono font, 500 and 700, is bundled');
 });
 
 test('the drawer status names each started module once and skips hidden ones (NPC State registers a hidden twin)', async () => {

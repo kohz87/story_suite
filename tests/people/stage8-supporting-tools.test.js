@@ -66,7 +66,7 @@ test('shared portrait prompt resolver preserves canonical colors and current hum
         overallAppearance: 'shoulder-length distinctly golden-blue hair with warm gold and blue pigmentation',
         appearanceForms: [
             { name: 'Thunderbird', appearance: 'vast cobalt wings, bright feathers, hooked talons' },
-            { name: 'Human', appearance: 'young human girl with ordinary human ears, two arms, two legs, no avian wings or feathers' },
+            { name: 'Human', body: 'own', appearance: 'young human girl with ordinary human ears, two arms, two legs, no avian wings or feathers' },
         ],
         currentForm: 'Human',
         currentFormUnknown: false,

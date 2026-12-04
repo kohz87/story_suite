@@ -5,11 +5,10 @@ import { buildSettings } from '../../../ui/fixtures/settings.js';
 const rowsOf = vm => vm.sections.flatMap(s => s.rows);
 
 describe('buildSettings', () => {
-  it('lists the 13 sections in the four groups, special pages marked', () => {
+  it('lists the sections the live view-model has, the special pages marked', () => {
     const vm = buildSettings();
-    assert.deepEqual(vm.sections.map(s => s.id), ['start', 'look', 'people', 'rpg', 'world', 'director', 'money', 'extras', 'models', 'packs', 'addons', 'tools', 'help']);
-    assert.deepEqual([...new Set(vm.sections.map(s => s.group))], ['Play', 'Rules', 'Setup', 'Tools']);
-    assert.deepEqual(vm.sections.filter(s => s.special).map(s => [s.id, s.special]), [['start', 'start'], ['models', 'models'], ['packs', 'packs'], ['tools', 'tools'], ['help', 'help']]);
+    assert.deepEqual(vm.sections.map(s => s.id), ['start', 'look', 'people', 'bag', 'world', 'director', 'money', 'extras', 'models', 'addons', 'prompts', 'budgets', 'help']);
+    assert.deepEqual(vm.sections.filter(s => s.special).map(s => [s.id, s.special]), [['start', 'start'], ['models', 'models'], ['prompts', 'prompts'], ['help', 'help']]);
   });
 
   it('row keys are unique and every row carries its value and its default', () => {
@@ -28,30 +27,31 @@ describe('buildSettings', () => {
     assert.equal(byKey['world.daysAll'].value, 120);
   });
 
-  it('the plan-spoiler row keeps its merged tag; the skin has no Solid option', () => {
+  it('the plan-spoiler row keeps its merged tag; the Look has no Panel style or Glass strength', () => {
     const rows = rowsOf(buildSettings());
     const byKey = Object.fromEntries(rows.map(r => [r.key, r]));
     assert.ok(byKey['director.hideBehind'].tags.includes('merged:D12'));
-    assert.deepEqual(byKey['host.panelStyle'].options, ['Glass', 'Follow SillyTavern']);
+    assert.equal(byKey['host.panelStyle'], undefined);
+    assert.equal(byKey['host.glassStrength'], undefined);
+    assert.ok(byKey['host.font']);
   });
 
-  it('modules: five modules in each set, RPG on by default, new chats start on', () => {
+  it('modules: four modules in each set, all on by default, new chats start on', () => {
     const { modules } = buildSettings();
-    assert.deepEqual(Object.keys(modules.chat), ['rpg', 'people', 'world', 'director', 'extras']);
+    assert.deepEqual(Object.keys(modules.chat), ['people', 'world', 'director', 'extras']);
     assert.deepEqual(Object.keys(modules.newChats), Object.keys(modules.chat));
-    assert.equal(modules.chat.rpg.on, true);
+    assert.equal(modules.chat.extras.on, true);
     assert.equal(modules.scope, 'chat');
     assert.equal(modules.preset, 'full');
     assert.equal(modules.chat.people.subs.feelingsDriftEachStoryDay, false);
   });
 
-  it('rpgOff: the RPG module is off for this chat only; the RPG and fights page is not listed (UIFIX5)', () => {
-    const vm = buildSettings({ rpg: false });
-    assert.equal(vm.modules.chat.rpg.on, false);
-    assert.equal(vm.modules.newChats.rpg.on, true);
-    assert.equal(vm.sections.length, 12);
-    assert.equal(vm.sections.some(s => s.id === 'rpg'), false);
-    assert.equal(buildSettings().sections.some(s => s.id === 'rpg'), true);
+  it('off: a module is off for this chat only', () => {
+    const vm = buildSettings({ off: 'extras' });
+    assert.equal(vm.modules.chat.extras.on, false);
+    assert.equal(vm.modules.newChats.extras.on, true);
+    assert.equal(vm.sections.length, 13);
+    assert.equal(buildSettings().sections.some(s => s.id === 'rpg'), false);
   });
 
   it('three connections: Story read-only, Quick helpers and Background pick one', () => {
@@ -66,9 +66,9 @@ describe('buildSettings', () => {
     assert.doesNotMatch(text, /claude|gemini|gpt|deepseek|antigravity|opus|sonnet/i);
     const a = buildSettings();
     a.connections[1].usedFor.push('x');
-    a.modules.chat.rpg.subs.fightBoard = false;
+    a.modules.chat.people.subs.stagesAndMilestones = false;
     const b = buildSettings();
     assert.equal(b.connections[1].usedFor.length, 3);
-    assert.equal(b.modules.chat.rpg.subs.fightBoard, true);
+    assert.equal(b.modules.chat.people.subs.stagesAndMilestones, true);
   });
 });

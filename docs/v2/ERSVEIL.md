@@ -1,9 +1,11 @@
 # Playing v2 in Ersveil
 
+For Arsveil's sandbox version, made for long play with time skips, see [Arsveil-Type0](ARSVEIL-TYPE0.md).
+
 Ersveil is a world of two format 4 packs:
 
 * the **world pack** `ersveil` 4.0.0 ([`examples/packs/ersveil/pack.json`](../../examples/packs/ersveil/pack.json)): the lore, 320 places, 352 routes, 103 world events, 31 people (12 of them companions with portraits) and the start;
-* the **game pack** `ersveil-game` 1.2.1, "Frontier rules" ([`examples/packs/ersveil-game/pack.json`](../../examples/packs/ersveil-game/pack.json)): the calendar, the coins, the weather, the Guild rank, the RPG skill set and four data modules (three, and Your Holding, which is off until you turn it on).
+* the **game pack** `ersveil-game` 1.3.0, "Frontier rules" ([`examples/packs/ersveil-game/pack.json`](../../examples/packs/ersveil-game/pack.json)): the calendar, the coins, the weather, the RPG skill set and four data modules (three, and Your Holding, which is off until you turn it on).
 
 `examples/packs/ersveil.zip` holds both (`pack.json`, `game.json`, the twelve portraits and `CONVERSION-NOTES.md`). The packs are edited directly and the zip is built by `node scripts/core/build-example-zip.mjs`. A story begins at Bluewatch Village, in the Guild Office, with 40 copper ("4 silver").
 
@@ -44,7 +46,7 @@ Importing the packs yourself turns none of them on. A card's **Install** turns o
 |---|---|
 | Standing with the powers | Your standing, -100 to 100, with each of ten powers (kinds `gain` and `loss`). Section: Standing with the powers (Reputation tab). |
 | Fame by region | How well known you are, 0 to 100, in each of sixteen regions (kinds `deed` and `spread`). Section: Fame by region (Reputation tab). |
-| Adventurer Guild membership | Registration, your letter (F to S), dues and years as a member (kinds `register`, `dues`, `contract`, `promote`, `yearend`). Section: Adventurer Guild (Reputation tab). |
+| Adventurer Guild membership | Your Guild rank only: whether you registered and your letter, F to S (kinds `register` and `promote`). Shown as a chip under your name on the reply card ("E-rank adventurer"), nothing before you register; not in You or the Story list. Contracts are ordinary quests, and the promotion exam is a quest the Director may raise. How the Guild feels about you is its row in Standing with the powers. A chat on 1.2.1 migrates in Setup and keeps its registration and letter. |
 | Your Holding | Your own company, fief or trading house: seat, people, treasury, renown, loyalty, tier, upkeep and officer posts. Section: Holding tab. |
 
 **Your Holding is off until you turn it on.** While it is off, the narrator is told nothing about it, there is no monthly reminder, and world events learn nothing of a holding. When your story heads that way, use its switch as above. After that, say in the story that you found it. A month line pays the upkeep; a paid month gives +2 loyalty (up to 100), an unpaid one costs 15. A second month line in the same story month charges again.
@@ -61,8 +63,8 @@ Once a module is on the narrator is told its `dm …` lines; a refused line chan
 * **Items, shops and foes** are made in the story: `+ item Rope | qty: 1`, `- item Rope`, a merchant the narrator names, a beast from the lore's bestiary.
 * **Map.** Story Director's Map and Region list show the 320 places; the story moves you with `~ place Bluewatch Village`. Routes give the distances.
 * **Events.** The world has a hidden history from CY 611 onward (103 world events): floods out of the north, politics, war and the underworld, on their own dates whether or not you are there. When something happens where you are, the narrator gets the scene; elsewhere, word reaches you days or weeks later as news. **Settings › Diagnostics › Events** lists every event, and does spoil it.
-* **RPG.** With the RPG on (Settings › RPG), the New character window offers the game pack's **Sealwarden recruit** skill set: Gate spear, Ward-reading, Lamp-keeping, Breach drill and Gate challenge. The level cap is 99.
-* **Ranks.** The rank bands name a foe's level band: F for levels 1 to 9, E 10 to 19, D 20 to 29, C 30 to 39, B 40 to 49, A 50 to 59, S 60 to 69, SS 70 to 79 and SSS 80 to 99. A foe reads "Rank F · Lv 7". Your Guild rank label is "Guild rank".
+* **Skills.** There is no New character window: a character is your SillyTavern persona plus skills, added in the You tab's Edit or taught by the story. The game pack's **Sealwarden recruit** set (Gate spear, Ward-reading, Lamp-keeping, Breach drill and Gate challenge) can be typed in there, or imported from a skills file.
+* **Ranks.** The rank bands name a foe's level band: F for levels 1 to 9, E 10 to 19, D 20 to 29, C 30 to 39, B 40 to 49, A 50 to 59, S 60 to 69, SS 70 to 79 and SSS 80 to 99. A foe reads "Rank F · Lv 7". Your own Guild rank is the Adventurer Guild membership module (a card chip); the pack gives no story-written rank, so `~ you rank:` is not taught.
 
 ### The twelve
 

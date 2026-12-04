@@ -10,7 +10,7 @@ import { PROBE_ID, PROBE_KIND, probeRegistry } from './helpers/probe-kind.js';
 
 const anchorMessage = { is_user: false, mes: '', extra: { storySuite: { v: 2, ops: [], receipts: [], narrated: [], sid: 'reply-1' } } };
 
-function harness({ kind = PROBE_KIND, featureOn = () => true, head = () => ({ sid: 'reply-1' }), state = { room: 1 } } = {}) {
+function harness({ kind = PROBE_KIND, featureOn = () => true, head = () => ({ sid: 'reply-1' }), state = { room: 1 }, query = null, policy } = {}) {
     const meta = {}, chat = [];
     let saves = 0;
     const api = createInteractionApi({
@@ -21,6 +21,8 @@ function harness({ kind = PROBE_KIND, featureOn = () => true, head = () => ({ si
         head,
         persona: 'Astra',
         featureOn,
+        query,
+        ...(policy ? { policy } : {}),
         save: () => { saves += 1; },
     });
     return { api, meta, chat, state, saves: () => saves };
@@ -57,7 +59,7 @@ test('stage keeps only the reader input, derives the companion and records playe
     assert.equal(h.meta.storySuiteInteraction.open.steps.length, 1);
     assert.deepEqual(h.meta.storySuiteInteraction.open.steps[0].inputs.map(input => input.actor), ['hero']);
     assert.equal(h.meta.storySuiteInteraction.open.player, 'hero');
-    assert.deepEqual(h.meta.storySuiteInteraction.open.policy, { choosers: 'own', party: false });
+    assert.deepEqual(h.meta.storySuiteInteraction.open.policy, { choosers: 'own', travellingKinds: [], travelling: [] });
     const { ok, ...current } = staged;
     assert.deepEqual(h.api.current(), current);
 
@@ -152,4 +154,18 @@ test('send refuses a changed witness', () => {
     h.state.room = 9;
     assert.equal(h.api.send(opened.id).code, 'CHANGED');
     assert.equal(h.meta.storySuiteInteraction.send, undefined);
+});
+
+test('the first stage records who is travelling from people.travelling; someone leaving later changes nothing in this segment', () => {
+    let rows = [{ id: 'npc_ren', name: 'Ren', aliases: [], present: true }];
+    const asked = [];
+    const h = harness({ query: name => { asked.push(name); return rows; }, policy: { choosers: 'own', travellingKinds: [PROBE_ID], othersBy: 'code-or-model' },
+        kind: { ...PROBE_KIND, validate: () => null } });
+    const opened = h.api.open(PROBE_ID);
+    const both = { inputs: [{ actor: 'hero', choice: 'go' }, { actor: 'mate', choice: 'wait' }] };
+    assert.equal(h.api.stage(opened.id, both).ok, true);
+    assert.ok(asked.includes('people.travelling'));
+    assert.deepEqual(h.meta.storySuiteInteraction.open.policy, { choosers: 'own', travellingKinds: [PROBE_ID], travelling: ['ren'] });
+    rows = [];
+    assert.equal(h.api.stage(opened.id, both).ok, true, 'the recorded names govern the segment');
 });

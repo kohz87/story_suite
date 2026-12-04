@@ -1,0 +1,44 @@
+// The inventory's prompt blocks: the item teaching, and the money sentences that fill to the money line and the coin line the module writes now.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { INVENTORY_PROMPT_BLOCKS } from '../../../modules/inventory/prompt-blocks.js';
+import { MONEY_PROMPT_BLOCKS } from '../../../modules/inventory/money-prompt-blocks.js';
+import { DEFAULT_CURRENCY, moneyLine, coinLine } from '../../../modules/inventory/money.js';
+import { fillTokens } from '../../../core/prompt-blocks/fill.js';
+import { createBlockRegistry } from '../../../core/prompt-blocks/registry.js';
+
+const ALL = [...INVENTORY_PROMPT_BLOCKS, ...MONEY_PROMPT_BLOCKS];
+const byId = id => ALL.find(block => block.id === id);
+const fill = (id, values) => fillTokens(byId(id).text, values);
+
+test('every inventory block registers, and no id is repeated', () => {
+    const registry = createBlockRegistry();
+    for (const block of ALL) registry.register(block);
+    const ids = ALL.map(block => block.id);
+    assert.equal(new Set(ids).size, ids.length);
+});
+
+test('the item teaching is the text the item grammar teaches now', () => {
+    assert.match(byId('inventory.teach.desc').text, /^An item line may end with "\| desc: a few words on what the item is", at most 120 characters; /);
+    assert.match(byId('inventory.teach.containers').text, /^An item put in a carried pack, quiver or pouch takes "\| in: Pack", and one loaded on a mount or cart takes "\| on: Brown mare"\. .*takes it back\. A new mount or cart is "\+ item Brown mare \| mount", .*what it carries stays on it\. Clothes and other things bought or found for someone are items too: .*"\+ item Calfskin boots \| equipped"\.$/);
+});
+
+test('the money line for the default currency fills from the single-unit sentence', () => {
+    assert.equal(fill('inventory.money.single-unit', { article: '', name: 'gold', forms: '', plural: 'gold' }), moneyLine(DEFAULT_CURRENCY));
+});
+
+test('a named currency with a plural and a short form fills from the same sentence', () => {
+    const mark = { name: 'mark', plural: 'marks', short: 'mk' };
+    assert.equal(fill('inventory.money.single-unit', { article: 'the ', name: 'mark', forms: ' (plural: marks, short: mk)', plural: 'marks' }), moneyLine(mark));
+});
+
+test('a currency with coins that are not the name fills the introduction, then the coin line', () => {
+    const crown = { name: 'crown', plural: 'crowns', coins: [{ name: 'shilling', plural: 'shillings', value: 12 }, { name: 'penny', plural: 'pence', value: 1 }] };
+    const intro = fill('inventory.money.intro', { name: 'crown', plural_note: ' (plural: crowns)' });
+    assert.equal(moneyLine(crown), `${intro} ${coinLine(crown)}`);
+});
+
+test('the coin line with coins worth more than one fills from the worth sentence', () => {
+    const copper = { name: 'copper', plural: 'copper', coins: [{ name: 'copper', plural: 'coppers', value: 1 }, { name: 'silver', plural: 'silvers', value: 10 }] };
+    assert.equal(moneyLine(copper), fill('inventory.money.coins-worth', { base: 'coppers', worth: '1 silver = 10 coppers', coin: 'silvers' }));
+});

@@ -201,6 +201,8 @@ export function createPublicApiStatePart(deps) {
         updateInjection();
         return true;
     },
+    // The chat's message at `index`: what NPC State writes for that reply goes by the rule marks the story recorded on it (../twins/reply.js).
+    replyMessage: index => chatContext()?.chat?.[index] ?? null,
     // Told after every durable change of the open chat's state that is not the participant's own; returns the way to stop.
     onNativeChange: listener => {
         if (typeof listener !== 'function') return () => {};

@@ -6,7 +6,7 @@ import { PLACES_TAIL_BUDGET, TAIL_BUDGET, TRIP_TAIL_BUDGET } from '../../../modu
 import { at, command, lines, makeState, queryFor } from './helpers/fake-ctx.js';
 
 // What the host puts in the static prompt for this part: each kind's one line, then its static.
-const staticOf = () => [...Object.values(part.kinds).map(kind => kind.grammar), part.context.static()].join('\n');
+const staticOf = () => [...Object.values(part.kinds).map(kind => (typeof kind.grammar === 'function' ? kind.grammar({ map: true, routes: true }) : kind.grammar)), part.context.static()].join('\n');
 const view = (state, { settings = {}, pack = null } = {}) => ({ state, query: (name, args) => queryFor(pack)(state, name, args), settings: () => settings, chat: { length: 3, lastUser: 'we ride on' } });
 
 function story() {

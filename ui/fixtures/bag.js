@@ -1,4 +1,4 @@
-// Builds the shared Bag fixture: items, purse, load, party pace and assets (default, story-only, over the limit).
+// Builds the shared Bag fixture: the item rows the item sheet reads (default, story-only, with one more heavy item) and the party's assets (the Party fixture's Mount slot reads them).
 
 const R = { '': 'common', unc: 'uncommon', rare: 'rare', epic: 'epic' };
 // [name, kind, glyph, rarity, qty, wornBy, isNew, torn, weight, worth, soak, desc, from]
@@ -40,7 +40,8 @@ const ITEMS = [
 ];
 const SACK = ['Sack of grain', 'goods', 'goods', '', 1, '', 1, 0, 8, '5 silver', 0, 'A sack of grain for the road.', 'Bought at the east quay · this turn'];
 const ANVIL = ['Smith’s anvil', 'goods', 'goods', '', 1, '', 1, 0, 50, '8 silver', 0, 'A small travelling anvil, far too heavy.', 'Taken from the guild smith · this turn'];
-const FILTERS = ['all', 'worn', 'gear', 'use', 'supply', 'goods', 'material', 'quest'];
+// Pieces the story gave: their Edit may turn goods into gear and back.
+const STORY = new Set(['Steel helm', 'Rope, 50 ft']);
 const ASSETS = {
   transport: [
     ['dappled-mare', 'Dappled mare', 'mount', 'Riding animal', ['Astra'], 1, 'At the Bluewatch stables until you set out', true, 'Good, rested', 'Carries +40 load while with the party.', ['horse', 'with the party'], 'equipped'],
@@ -54,13 +55,6 @@ const ASSETS = {
   ],
 };
 
-const RATES = {
-  place: 'Bluewatch · a busy port town',
-  rows: [['Meal at an inn', '3 copper'], ['Room for a night', '8 copper'], ['Day’s labour', '12 copper'], ['Healing draught', '2 silver'],
-    ['Horse hire, per day', '1 silver'], ['Repair of a torn item', '6 silver'], ['Guild contract pay', '5 to 20 silver']].map(([name, price]) => ({ name, price })),
-  note: 'Worked out by the suite from the chat’s coins and economy. The story can haggle; a price it charges shows in the purse with the reason.',
-};
-
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function makeItem(row, rpg) {
@@ -72,13 +66,12 @@ function makeItem(row, rpg) {
     wear: rpg && kind === 'gear' ? (torn ? 'torn' : 'good') : null,
     weight: rpg ? weight : 0, worth, soak: rpg ? soak : 0, desc, from,
     ...(rpg && kind === 'gear' ? { soakMax: { armor: 2, offhand: 2, head: 1 }[glyph] ?? 0 } : {}),
-    note: '', hand: rpg && name === 'Spare dagger', slot: kind === 'gear' && glyph === 'weapon' ? 'weapon' : null,
-    ...(rpg && (kind !== 'gear' || CARRY[name]) ? { carry: CARRY[name] ?? 0, carryWhy: name === 'Bolt of blue wool' ? PACK_WHY : '', ...(CARRY[name] ? { bagLike: true, isBag: Boolean(wornBy) } : {}) } : {}),
+    ...(rpg && STORY.has(name) ? { kindEdit: true } : {}),
+    note: '', hand: rpg && name === 'Spare dagger', slot: kind === 'gear' && glyph === 'weapon' ? 'weapon' : kind === 'gear' && STORY.has(name) ? glyph : null,
+    ...(rpg && BAGS.has(name) ? { bagLike: true, isBag: Boolean(wornBy) } : {}),
   };
 }
-// What the bags add (the Edit form's Carries, offered on every item but a slotted piece); the wool is a pack's item, so its Carries is read-only with the engine's reason.
-const CARRY = { 'Leather satchel': 10, 'Quiver bag': 5 };
-const PACK_WHY = 'This item comes from a pack, which sets its own carry capacity.';
+const BAGS = new Set(['Leather satchel', 'Quiver bag']);
 
 function makeAsset(a, rpg) {
   const [id, name, glyph, kindLabel, riders, seats, where, withParty, condition, note, meta, tag] = a;
@@ -87,50 +80,13 @@ function makeAsset(a, rpg) {
     count: 1, pace: { horse: 35, pony: 30, cart: 18 }[kind] ?? 30, carry: null };
 }
 
-function makeLoad(items, limit) {
-  const value = items.reduce((sum, it) => sum + it.weight * it.qty, 0);
-  const level = value >= limit ? 'over' : value >= Math.ceil(limit * 0.8) ? 'heavy' : 'light';
-  const part = (label, v, text, dim = false) => ({ label, value: v, text, dim });
-  const breakdown = [
-    part('Members', 112, 'Members 10 + 2×STR each = 112'), part('Bags', 10, 'Bags +10'),
-    part('Dappled mare', 40, 'Dappled mare +40'), part('Grey pony', 30, 'Grey pony +30'),
-    part('Covered cart', 0, 'Covered cart +0 (parked)', true),
-  ];
-  return { value, limit, level, breakdown };
-}
-
-// load: 0 light, 1 over (the anvil), 2 heavy (the sack); `over` is the older flag for load 1.
+// `over` (or load 1) adds the anvil, load 2 the sack of grain: two more items, for the sheet's weight lines.
 export function bagFixture({ rpg = true, over = false, load: loadStep = 0 } = {}) {
   const rows = over || loadStep === 1 ? [...ITEMS, ANVIL] : loadStep === 2 ? [...ITEMS, SACK] : ITEMS;
   const items = rows.map(r => makeItem(r, rpg));
-  const inFilter = (it, key) => (key === 'worn' ? Boolean(it.wornBy) : !it.wornBy && (key === 'all' || it.kind === key));
-  const load = rpg ? makeLoad(items, 192) : null;
-  const slowed = Boolean(load && load.level === 'over');
   return {
     rpg,
-    filters: FILTERS.map(key => ({ key, count: items.filter(it => inFilter(it, key)).length })),
     items,
-    purse: {
-      coins: { gold: 2, silver: 14, copper: 6 },
-      words: '2 gold 14 silver 6 copper',
-      thisTurn: [
-        { line: 'guild advance', delta: '+1 silver', up: true, earlier: false },
-        { line: 'room at the Gull', delta: '−8 copper', up: false, earlier: true },
-      ],
-      rates: RATES,
-    },
-    load,
-    pace: {
-      kmDay: slowed ? 15 : 20,
-      by: 'foot',
-      slowed,
-      why: slowed
-        ? 'On foot and over the load limit: 20 km/day less a quarter. Brann and Torka have no mounts, so everyone walks.'
-        : rpg
-          ? 'On foot: Brann and Torka have no mounts, so everyone walks. Riders lead their animals.'
-          : 'On foot: not everyone has a riding animal, so everyone walks. Riders lead their animals.',
-      alt: 'Taking the cart: 15 km/day (the ox sets the pace; Brann and Torka ride in it). Two more horses: 30 km/day (Rika’s pony is the slowest).',
-    },
     assets: {
       transport: ASSETS.transport.map(a => makeAsset(a, rpg)),
       property: ASSETS.property.map(a => makeAsset(a, rpg)),

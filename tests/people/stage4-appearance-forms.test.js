@@ -17,7 +17,7 @@ function formNpc(name = 'Sora') {
         appearanceModelVersion: 1,
         overallAppearance: 'Small silver pendant worn in every form.',
         appearanceForms: [
-            { name: 'Human', appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns; cobalt tailored wool dress and calfskin boots.' },
+            { name: 'Human', body: 'own', appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns; cobalt tailored wool dress and calfskin boots.' },
             { name: 'Stormcrown', appearance: 'Storm-blue plumage, hooked beak, talons, and broad lightning-marked wings.' },
         ],
         currentForm: 'Human',
@@ -72,7 +72,7 @@ test('Stage 4 form switching and refinement preserve unrelated forms', () => {
     const result = mergeScanResult({ npcs: [base], turn: 2 }, { npcs: [{
         id: base.id,
         name: base.name,
-        appearanceForms: [{ name: 'Human', appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns; faint cheek scar.', state: 'refine' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Golden-blue hair, ordinary human ears, no wings, tail, feathers, scales, or horns; faint cheek scar.', state: 'refine' }],
         currentForm: 'Stormcrown',
         currentFormState: 'select',
         present: true,
@@ -147,7 +147,7 @@ test('Stage 4 established form anatomy rejects ungrounded rewrites but accepts g
     const rejected = mergeScanResult({ npcs: [base], turn: 6 }, { npcs: [{
         id: base.id,
         name: base.name,
-        appearanceForms: [{ name: 'Human', appearance: 'Black hair, curved horns, red eyes.', state: 'change', reason: 'Her human form changed completely.' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Black hair, curved horns, red eyes.', state: 'change', reason: 'Her human form changed completely.' }],
         present: true,
     }] }, { turn: 6, developmentContext: 'Sora greets Lucien and sits beside the window.' }).state.npcs[0];
     assert.match(rejected.appearanceForms.find(form => form.name === 'Human').appearance, /Golden-blue hair/i);
@@ -156,7 +156,7 @@ test('Stage 4 established form anatomy rejects ungrounded rewrites but accepts g
     const accepted = mergeScanResult({ npcs: [base], turn: 7 }, { npcs: [{
         id: base.id,
         name: base.name,
-        appearanceForms: [{ name: 'Human', appearance: 'Black hair, ordinary human ears, small ivory horns.', state: 'change', reason: 'Sora human form hair turned black and small ivory horns emerged.' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Black hair, ordinary human ears, small ivory horns.', state: 'change', reason: 'Sora human form hair turned black and small ivory horns emerged.' }],
         present: true,
     }] }, { turn: 7, developmentContext: 'Sora human form hair turned black and small ivory horns emerged; her ordinary human ears remain visible.' }).state.npcs[0];
     assert.match(accepted.appearanceForms.find(form => form.name === 'Human').appearance, /Black hair/i);
@@ -277,7 +277,7 @@ test('scanner prompt treats current outfit and explicit visual corrections as Ap
         charName: 'Narrator',
     });
     assert.match(prompt, /appearance=clothes and their state/i);
-    assert.match(prompt, /overallAppearance \(no named forms\)=readable: kind, apparent age, build, hair, eyes, then unmistakable marks/i);
+    assert.match(prompt, /overallAppearance=readable: kind, apparent age, build, hair, eyes, then unmistakable marks/i);
     assert.match(prompt, /clothes and their state/i);
     assert.match(prompt, /Correction\/reveal/i);
     assert.doesNotMatch(prompt, /Ignore transient visual state/i);

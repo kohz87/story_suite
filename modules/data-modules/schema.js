@@ -7,4 +7,4 @@ export { dmObject, dmOwn, dmSlug, dmInt } from './schema-parts/checks.js';
 export { dmDefaultTone, dmId } from './schema-parts/tone-id.js';
 export { dmNameOf, dmShown, dmValueOfName, dmLabelNames } from './schema-parts/names.js';
 export { dmHidden, dmKindWrites, dmKindWritesHidden } from './schema-parts/hidden.js';
-export { DM_OLD_ROOM, dmRoom } from './schema-parts/room.js';
+export { dmRoom } from './schema-parts/room.js';

@@ -5,4 +5,4 @@ export { setStoryClockSource, withStoryDateMemo } from './calendar-clock-parts/c
 export { setStoryDateAtSource, storyDateTextAt } from './calendar-clock-parts/date-text-source.js';
 export { setStoryDayAtSource, storyClockDayAt } from './calendar-clock-parts/day-source.js';
 export { storyMinuteText, storyDayText } from './calendar-clock-parts/minute-text.js';
-export { storyClockDate, hostedStoryDate, storyCurrentDate } from './calendar-clock-parts/clock-date.js';
+export { storyClockDate, storyStartDate, hostedStoryDate, storyCurrentDate } from './calendar-clock-parts/clock-date.js';

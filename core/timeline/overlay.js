@@ -10,7 +10,7 @@ import { HOST_DOMAIN } from './gate.js';
 const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
 
 /**
- * withRuleOverlay(base, { registry, state }) → a settings function like `base` (same `stored` and `set`).
+ * withRuleOverlay(base, { registry, state }) → a settings function like `base` (same `stored`, `set` and `clear`).
  * `state()` → the head state (or null).
  */
 export function withRuleOverlay(base, { registry, state }) {

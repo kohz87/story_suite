@@ -92,6 +92,7 @@ test('v1.0.15 named appearance-form refine replaces only that form and preserves
         appearanceForms: [
             {
                 name: 'Human Form',
+                body: 'own',
                 appearance: 'Soft youthful face, slender build, warm skin, long blue-gold braid, bright amber eyes; wears a tailored cerulean silk school dress beneath a dark wool pinafore.',
             },
             {
@@ -106,6 +107,7 @@ test('v1.0.15 named appearance-form refine replaces only that form and preserves
     const updated = applyAppearanceUpdate(record, {
         appearanceForms: [{
             name: 'Human Form',
+            body: 'own',
             state: 'refine',
             appearance: 'Soft youthful face, slender build, warm skin, long blue-gold braid, bright amber eyes; dressed in a high-collared bleached flax smock with a green and saffron silk vest over a heavy slate-grey wool skirt.',
         }],

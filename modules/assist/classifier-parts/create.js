@@ -1,14 +1,13 @@
 // The classifier runner: its answer size, the tail line that goes with a pre-roll and the factory that asks the model.
 
-import { LEAN_RPG_FEATURE } from '../../rpg/names.js';
-import { readSheet } from '../../rpg/read.js';
 import { BACKGROUND, SETTING, TIMEOUT_MS, estimateTokens, hashText, normalizeType, withTimeout } from '../common.js';
 import { CHECK_KIND, PRECHECK } from './names.js';
 import { classifierPrompt } from './prompt.js';
 import { parseClassifierAnswer } from './answer.js';
 import { claimed } from './precheck.js';
 
-export const ANSWER_TOKENS = 60;
+// (the answer is a line or two, but a thinking model spends its budget on thinking first: with 60 it "ended after thinking without content", and 1024 failed at the proxy; the NPC State scans ask 1800+ and work)
+export const ANSWER_TOKENS = 2048;
 
 // The tail line that goes with a pre-roll: the static instruction asks for a check line on every
 // uncertain action (F16), so the reply is told this one is done. Worded so it holds even when the
@@ -18,10 +17,10 @@ export const ROLLED_LINE = 'If [Happened] already shows a check for the reader\'
 /**
  * The classifier. `deps`: { callModel(prompt, { maxTokens, profile }) → text, settings(view) → the
  * module's settings, chat() → SillyTavern's chat array, chatId() → the open chat's id,
- * hasKind(kind) → whether a module keeps that change-line kind, rpgReplaced() → whether the RPG is off and a feature that replaces it is on, skip.peek() → whether the reader chose "Send without the RPG for now" (no dice for the next reply), log (createRunLog), warn(text),
+ * hasKind(kind) → whether a module keeps that change-line kind, skip.peek() → whether the reader chose "Send without the RPG for now" (no dice for the next reply), log (createRunLog), warn(text),
  * timeoutMs, timer }. Returns { beforeGenerate(view, info?) }.
  */
-export function createClassifier({ callModel, settings, chat, chatId, hasKind, log, warn, timeoutMs = TIMEOUT_MS, timer, skip: noDice = { peek: () => false }, rpgReplaced = () => false }) {
+export function createClassifier({ callModel, settings, chat, chatId, hasKind, log, warn, timeoutMs = TIMEOUT_MS, timer, skip: noDice = { peek: () => false } }) {
     // Messages already asked about in this session (whatever the answer), by chat and key, so a
     // swipe, a regenerate or a failed call never asks again.
     const asked = new Map();
@@ -32,8 +31,6 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
         return item;
     }
 
-    const replaced = () => { try { return rpgReplaced() === true; } catch { return false; } };
-
     /**
      * beforeGenerate(view, info?): { lines, commands: [{ type: 'assist.precheck', payload }] } when the
      * reader's new message is an uncertain attempt, else null. `info.type` (when the host passes it) is
@@ -43,10 +40,6 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
     async function beforeGenerate(view, info = {}) {
         const values = settings(view);
         if (values?.[SETTING.classifier] !== true) return null;
-        // A plug-in that replaces the RPG brings its own dice, with or without a Character block: no call.
-        if (replaced()) return null;
-        // The RPG rolls only on its fight board: with it on and a Character block in the chat, this pre-roll steps aside (two sets of dice would disagree).
-        if (view?.feature?.(LEAN_RPG_FEATURE) === true && readSheet(view.state).characters.length) return null;
         const type = normalizeType(info?.type);
         if (BACKGROUND.includes(type) || !['normal', 'regenerate', 'swipe'].includes(type)) return null;
         // A swipe reuses the reader message before its reply; a Continue never prepares a roll.
@@ -71,10 +64,14 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
             note('skipped', { key, message: 'no module keeps checks' });
             return null;
         }
-        const prepared = line => ({ lines: [ROLLED_LINE], commands: [{ type: PRECHECK, payload: { key, line } }] });
+        // (rankFromTwo: the check reads the rank bonus defaults Novice +2 … Legend +8; a pre-roll stored before it keeps the old ones on Re-read)
+        const prepared = line => ({ lines: [ROLLED_LINE], commands: [{ type: PRECHECK, payload: { key, line, rankFromTwo: true } }] });
         if (asked.has(memo)) return asked.get(memo) ? prepared(asked.get(memo)) : null;
         asked.set(memo, null);
-        const prompt = classifierPrompt(text);
+        // The reader's own skills, so a check names one when it fits (its rank, gear and practice then count).
+        let skills = [];
+        try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 20); } catch { skills = []; }
+        const prompt = classifierPrompt(text, skills);
         let answer;
         try {
             answer = await withTimeout(() => callModel(prompt, { maxTokens: ANSWER_TOKENS, role: 'quick' }), timeoutMs, timer);

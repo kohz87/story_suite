@@ -15,9 +15,10 @@ export function appearanceDraftRecord(npc = {}, draft = {}, { lockAppearance = f
     }
 
     const overallAppearance = clean(draft.overallAppearance).slice(0, 1800);
-    // With no form selected, the current outfit/presentation is the NPC's own appearance slot.
+    // With no form selected, or a form on their own body ('same': a tail), the current outfit/presentation is the NPC's own appearance slot.
     // Keep it (from the editor, or the existing record) instead of blanking the NPC's appearance.
-    const currentAppearance = currentForm || currentFormUnknown
+    const ownBody = currentForm && forms.find(form => formKey(form.name) === formKey(currentForm))?.body === 'same';
+    const currentAppearance = (currentForm && !ownBody) || currentFormUnknown
         ? ''
         : stripOverallPrefix(clean(draft.currentAppearance ?? currentPresentationText(npc)).slice(0, 1800), overallAppearance);
     const nextInput = {

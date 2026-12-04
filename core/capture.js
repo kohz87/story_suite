@@ -7,7 +7,8 @@
 
 export { extractBlock } from './capture-parts/extract.js';
 export { blankOpen } from './capture-parts/blank-open.js';
-export { stripBlock } from './capture-parts/strip.js';
+export { stripBlock, stripStartLine, startlessText } from './capture-parts/strip.js';
+export { findStartLines } from './start-line-parts/find.js';
 export { hideBlock } from './capture-parts/hide.js';
 export { dropDoubledDraft } from './capture-parts/draft.js';
 export { OPS, MAX_LINE, lineBody, parseChanges, grammarHeads } from './capture/lines.js';

@@ -57,7 +57,7 @@ export function createNpcQueries({
         // The window's own start values and the meters a story line named on that reply (read only; the dossier's net change card).
         ...(isObject(record.turn?.from) ? { window: { from: { ...record.turn.from }, story: Array.isArray(record.turn.story) ? [...record.turn.story] : [] } } : {}),
         // The reply's last event (tier, held, asked, date) only while it is the window's own reply (read only; the card's details).
-        ...(isObject(record.turn) && readEvent(record.lastEvent)?.at === record.turn.reply ? { event: readEvent(record.lastEvent) } : {}),
+        ...(isObject(record.turn) && record.turn.reply !== undefined && readEvent(record.lastEvent)?.at === record.turn.reply ? { event: readEvent(record.lastEvent) } : {}),
         // The last three changes (this reply's event and the two before it), newest first: the dossier's Recent changes (read only).
         ...(eventLog(readEvent(record.lastEvent)).length ? { recent: eventLog(readEvent(record.lastEvent)) } : {}),
         ...(isObject(record.progress) && Object.keys(record.progress).length ? { progress: { ...record.progress } } : {}),
@@ -66,8 +66,9 @@ export function createNpcQueries({
     });
 
     /**
-     * What the NPC's ladder looks like from here: { rank, next, risk, text } (null without a ladder).
+     * What the NPC's ladder looks like from here: { rank, step, next, risk, text } (null without a ladder).
      *   rank  the rung reached (its name) or null
+     *   step  { at, of }: the reached rung's place (0 before the first) and the number of rungs
      *   next  { name, needs: [{ meter, label, value, at, below, met }], milestone: { name, met } | null,
      *         held } for the rung after it, or null at the top
      *   risk  { name, needs, replies, of } while the reached rung's needs fail (it falls back after
@@ -104,7 +105,7 @@ export function createNpcQueries({
             else if (lacking.length) parts.push(`Next: ${next.name} — ${lacking.join(', ')}`);
         }
         if (risk) parts.push(`${risk.name} slipping — ${missing(risk.needs).join(', ') || 'milestone'} (${risk.replies}/${risk.of} replies)`);
-        return { rank: current?.name ?? null, next, risk, text: parts.join('; ') };
+        return { rank: current?.name ?? null, step: { at: at + 1, of: rungs.length }, next, risk, text: parts.join('; ') };
     }
 
     // The notes of a dossier for screens. A locked one shows only its rule ("Opens at Trust 60", "Opens with the
@@ -263,7 +264,7 @@ export function createNpcQueries({
             const cast = sliceOf(state).cast;
             return isObject(cast) ? JSON.parse(JSON.stringify(cast)) : {};
         },
-        /** npc.next({ name }) → the NPC's ladder from here ({ rank, next, risk, text }), or null. With `id`, as npc.meters: that person's own entry. */
+        /** npc.next({ name }) → the NPC's ladder from here ({ rank, step, next, risk, text }), or null. With `id`, as npc.meters: that person's own entry. */
         'npc.next'(state, args = {}) {
             const { npcs } = sliceOf(state);
             const owners = ownersIn(state);

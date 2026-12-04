@@ -1,7 +1,7 @@
 // What the Inventory screen's Equipped section and pickers need.
 
 import { isPlainObject } from '../../scene/domains/common.js';
-import { membersOf, pcOf, slotLimits, canWear, asking } from '../validate.js';
+import { membersOf, slotLimits, canWear, asking } from '../validate.js';
 import { listItems } from './list.js';
 import { asker } from './shared-ask.js';
 
@@ -9,20 +9,18 @@ import { asker } from './shared-ask.js';
  * What the Inventory screen's Equipped section and pickers need (MODULES §F99), from the state:
  * { members: [{ id, name }], worn: [{ id, name, items: [item] }] (each wearer's pieces, by slot key),
  *   wearers: { [stack]: [{ id, name }] } (who may put on each piece of equipment, not its wearer),
- *   givers: { [stack]: [{ id, name }] } (where Give may hand each stack: the party's bag and members,
- *   not its owner), users: { [stack]: [{ id, name }] } (whom Use on… offers for a consumable: usersOf),
+ *   givers: { [stack]: [{ id, name }] } (where Give may hand each stack: the party's bag, for a stack
+ *   a member holds), users: { [stack]: [{ id, name }] } (whom Use on… offers for a consumable: usersOf),
  *   limits: { accessory, worn } }.
  */
 export function equipmentView(state, tools) {
     const query = asker(tools);
     const inventory = state?.domains?.inventory;
-    const party = state?.domains?.party ?? null;
-    const members = membersOf(query, party);
-    const pc = pcOf(query, party);
+    const members = membersOf(query);
     const limits = slotLimits(query);
     const items = listItems(inventory);
     const names = new Map(members.map(member => [member.id, member.name]));
-    const wearer = item => (item.owner === 'party' ? pc ?? 'party' : item.owner);
+    const wearer = item => item.owner;
     const worn = [];
     for (const id of [...members.map(member => member.id), 'party']) {
         const pieces = items.filter(item => item.equipped !== null && wearer(item) === id)
@@ -38,7 +36,7 @@ export function equipmentView(state, tools) {
             wearers[item.stack] = members.filter(member => !(item.equipped !== null && wearer(item) === member.id)
                 && canWear(query, def, member.id, limits, member.name).ok);
         }
-        givers[item.stack] = [bag, ...members].filter(target => target.id !== item.owner);
+        givers[item.stack] = item.owner === 'party' ? [] : [bag];
     }
     return { members, worn, wearers, givers, users: usersOf(query, inventory, items, members), limits };
 }

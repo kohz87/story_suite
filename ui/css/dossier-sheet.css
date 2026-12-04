@@ -1,0 +1,77 @@
+/* The dossier sheet's frame, portrait column and sections (ui/tabs/people/dossier-view; mock layout 13). Sized from the suite window (container su-root): below 700 px
+   one column that scrolls inside its fixed height, portrait on top; from 700 px two columns, the whole portrait on the left and the details scrolling on the right.
+   The grids inside the right column follow its own width (container dsright). Every rule sits under .dsheet, inside .dossier (colours from dossier.css). */
+.dsheet{min-height:0;height:100%;overflow-y:auto;scrollbar-width:none;color:var(--ds-text);font:400 13.5px/1.45 var(--su-font)}
+.dsheet::-webkit-scrollbar,.dsheet .dcol-right::-webkit-scrollbar{display:none}
+.dsheet .dcol-port{display:flex;flex-direction:column;min-width:0}
+.dsheet .dframe{position:relative;flex:none;height:360px;overflow:hidden;background:linear-gradient(160deg,#4a3f33,#24201c)}
+.dsheet .dpic{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.dsheet .dpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.dsheet .dinit{position:absolute;inset:0;display:grid;place-items:center;font:700 96px "Cormorant Garamond",Garamond,"Times New Roman",serif;color:rgba(255,240,220,.3)}
+.dsheet .dcol-port.dead .dpic img{filter:grayscale(1) brightness(.75)}
+.dsheet .dzoom{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(10,10,20,.45);color:#fff;font-size:16px}
+/* the name, role and chips over the portrait: always light words on a dark fade, in both schemes */
+.dsheet .dwho{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 14px;background:linear-gradient(transparent,rgba(12,12,14,.92));pointer-events:none}
+.dsheet .dname{font:700 44px/1 "Cormorant Garamond",Garamond,"Times New Roman",serif;color:#fff;overflow-wrap:anywhere}
+.dsheet .drole{margin:4px 0 8px;font:400 13px var(--su-font);color:#d4d1c9}
+.dsheet .drole::first-letter{text-transform:uppercase}
+.dsheet .gflag{color:#ffc266;font-weight:800}
+.dsheet .dchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;pointer-events:auto}
+.dsheet .chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:7px;border:1px solid #3a3c48;background:rgba(0,0,0,.35);color:#cfd0dc;font:700 12px/1.5 var(--su-font);white-space:nowrap}
+.dsheet .chip.pres{color:#5fe0a6;border-color:rgba(95,224,166,.45);background:rgba(10,40,28,.55)}
+.dsheet .chip.fol{color:#9cc0ff;border-color:rgba(120,170,255,.45);background:rgba(18,30,52,.55)}
+.dsheet .chip.presumed{color:#ffc266;border-color:rgba(255,194,102,.5)}
+/* (the chip is small; the button round it is a 44 px tap that takes no room) */
+.dsheet .fbtn{display:inline-flex;align-items:center;min-height:44px;margin:-11px 0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.dsheet .dacts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:4px 10px;border-top:1px solid var(--ds-edge)}
+.dsheet .dacts .anchor{position:relative;display:flex}
+.dsheet .dbtn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--ds-ink);font:800 13.5px var(--su-font);white-space:nowrap;cursor:pointer}
+/* (drawn 36 px tall as the design; the button itself stays a 44 px tap) */
+.dsheet .dbtn::before{content:"";position:absolute;inset:4px 0;z-index:-1;border:1px solid var(--ds-line);border-radius:10px;background:var(--ds-box)}
+/* the More menu opens downward on a phone, where the buttons sit mid-sheet, and upward at the foot of the desktop's portrait column */
+.dsheet .menu .dng b{color:var(--su-bad-t)}
+.dsheet .dcol-right{container:dsright/inline-size;min-width:0;padding:12px 12px 16px;display:flex;flex-direction:column;gap:18px}
+.dsheet .dsec{display:flex;flex-direction:column;gap:10px;min-width:0;flex:none}
+.dsheet .dsh{display:flex;align-items:baseline;gap:6px;margin-bottom:-2px;padding-left:9px;border-left:3px solid var(--ds-bar);font:900 13px/1.5 var(--su-font);letter-spacing:.02em;color:var(--ds-head)}
+.dsheet .dsh small{font:600 12px var(--su-font);color:var(--ds-muted)}
+.dsheet .db1{min-width:0;padding:10px 12px;border:1px solid var(--ds-line);border-radius:12px;background:var(--ds-box)}
+.dsheet .bl{margin-bottom:2px;font:900 12px var(--su-font);color:var(--ds-label)}
+.dsheet p{margin:0;color:var(--ds-text);overflow-wrap:anywhere}
+.dsheet .dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.dsheet .dnow,.dsheet .dfacts{align-items:stretch}
+/* Right now: the mood word over Feeling, Energy and Control, each a bar from the middle */
+.dsheet .dmood .mw{margin:2px 0 4px;font:900 17px var(--su-font);color:var(--ds-ink)}
+.dsheet .dax{display:grid;grid-template-columns:62px minmax(0,1fr) 30px;align-items:center;gap:8px;padding:3px 0;font:800 12.5px var(--su-font)}
+.dsheet .dax i{position:relative;height:5px;border-radius:3px;background:var(--ds-line)}
+.dsheet .dax em{position:absolute;top:0;bottom:0;border-radius:3px;background:currentColor}
+.dsheet .dax u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ds-tick)}
+.dsheet .dax b{text-align:right;font-weight:800;color:var(--ds-label)}
+.dsheet .dax[data-axis="feeling"]{color:var(--ds-feeling)}.dsheet .dax[data-axis="energy"]{color:var(--ds-energy)}.dsheet .dax[data-axis="control"]{color:var(--ds-control)}
+/* With you: a tile per meter (name left, value right, a thin track with a dot), then Between you with the stage pill */
+.dsheet .dmets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dsheet .dmt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:6px;padding:8px 10px 10px;border:1px solid var(--ds-line);border-radius:9px;background:var(--ds-box)}
+.dsheet .dmt span{font:700 12.5px var(--su-font);overflow-wrap:anywhere}
+.dsheet .dmt b{font:800 13px var(--su-font);color:var(--ds-ink);white-space:nowrap}
+.dsheet .dmt b em{margin-left:4px;font:800 12px var(--su-font);color:var(--ds-good)}
+.dsheet .dmt i{position:relative;grid-column:1/-1;height:3px;margin:11px 5px 0;border-radius:2px;background:var(--ds-stripe2)}
+.dsheet .dmt i.two::before{content:"";position:absolute;left:50%;top:-7px;bottom:-7px;width:1px;background:var(--ds-tick)}
+.dsheet .dmt s{position:absolute;top:0;bottom:0;border-radius:2px;background:currentColor;opacity:.55}
+.dsheet .dmt u{position:absolute;top:-3px;width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:currentColor;text-decoration:none}
+.dsheet .dmt small{grid-column:1/-1;margin-top:6px;font:600 12px var(--su-font);color:var(--ds-muted)}
+.dsheet .dmt.f0 :is(span,u,s){color:var(--ds-trust)}.dsheet .dmt.f1 :is(span,u,s){color:var(--ds-affection)}.dsheet .dmt.f2 :is(span,u,s){color:var(--ds-desire)}.dsheet .dmt.f3 :is(span,u,s){color:var(--ds-tension)}
+.dsheet .dstage{display:inline-block;margin-left:2px;padding:0 6px;border:1px solid color-mix(in srgb,var(--ds-bar) 55%,transparent);border-radius:8px;font:900 12px/1.5 var(--su-font);color:var(--ds-head);white-space:nowrap}
+.dsheet .fine{margin:0;font:400 12px/1.4 var(--su-font);color:var(--ds-muted)}
+@container dsright (min-width:520px){
+  .dsheet .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dsheet .dnow.dgrid .dfacts{grid-template-columns:minmax(0,1fr)}
+  .dsheet .dnow.nomood{grid-template-columns:minmax(0,1fr)}
+  .dsheet .dnow.nomood .dfacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container dsright (min-width:560px){.dsheet .dmets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container su-root (min-width:700px){
+  .dsheet{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+  .dsheet .dcol-port{min-height:0;border-right:1px solid var(--ds-edge)}
+  .dsheet .dframe{flex:1;height:auto;min-height:0}
+  .dsheet .dcol-right{min-height:0;overflow-y:auto;scrollbar-width:none;padding:14px 18px 18px}
+  .dsheet .dacts .menu{top:auto;bottom:calc(100% + 8px)}
+}

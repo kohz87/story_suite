@@ -1,8 +1,9 @@
 // Reads the stray-line heads and grammar line a capture kind declares.
 
 /**
- * `hostVersion`: this Story Block's version (runtime.js HOST_VERSION), checked against each module's
- * `requires.storyBlock`; null skips that check (a registry built outside the host).
+ * `hostVersion`: the Story Suite version (core/version.js SUITE_VERSION), checked against each module's
+ * `requires.storyBlock`; null skips that check (a registry built outside the host). `oldHostVersion`: the old Story Block number
+ * (runtime-parts/version.js HOST_VERSION); a refused range it meets is told as one written for that old number.
  * `warn(message)`: where definition warnings and failed initial() calls go (default console.warn).
  */
 /** The heads a kind names for stray lines (`heads`: ['+ event', '- event']): only well-formed "op kind" strings; [] for none. */

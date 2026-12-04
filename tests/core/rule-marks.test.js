@@ -39,19 +39,28 @@ test('the rule table: a key line with a death word is diedAny; other lines and k
     assert.deepEqual(ruleMarksFor([line('- key Vorn | died')]), ['diedAny']);
     assert.deepEqual(ruleMarksFor([line('- key Vorn | killed in the yard')]), ['diedAny']);
     assert.deepEqual(ruleMarksFor([line('- key Vorn | d**ie**d')]), ['diedAny'], 'Markdown is stripped before matching');
-    assert.deepEqual(ruleMarksFor([line('- key Vorn | unpinned'), line('- item Rope'), line('- away Vorn | died')]), []);
-    assert.deepEqual([ruleMarksFor([line('+ item Rope')]), ruleMarksFor([line('~ item Rope | qty: 2')])], [['carryRoster', 'mountRiders', 'supplyKind'], ['carryRoster', 'mountRiders']]);
+    assert.deepEqual(ruleMarksFor([line('- key Vorn | unpinned'), line('- away Vorn | died')]), []);
+    assert.deepEqual(ruleMarksFor([line('- item Rope')]), ['bagCarriers', 'giftOnGain', 'itemLenient', 'itemsHere', 'itemsHere2', 'itemsHere3'], 'any item line is read leniently, and by Bag v4\'s rules');
+    assert.deepEqual([ruleMarksFor([line('+ item Rope')]), ruleMarksFor([line('~ item Rope | qty: 2')])], [['bagCarriers', 'carryRoster', 'giftOnGain', 'itemLenient', 'itemsHere', 'itemsHere2', 'itemsHere3', 'mountRiders', 'supplyKind'], ['bagCarriers', 'carryRoster', 'giftOnGain', 'itemLenient', 'itemsHere', 'itemsHere2', 'itemsHere3', 'mountRiders']]);
     assert.deepEqual(ruleMarksFor([line('- key Death | unpinned'), line('+ key Vorn | died')]), [], 'a name or another operation is not a death');
     assert.deepEqual(ruleMarksOf(['zzz', 'diedAny', 'diedAny', 7, 'constructor', null]), ['diedAny']);
     assert.deepEqual(ruleMarksOf('diedAny'), []);
-    assert.deepEqual(ruleMarksFor([line('? roll Astra | cha | normal | 9')]), ['checks', 'diceInOrder']);
-    assert.deepEqual(ruleMarksFor([line('~ time 4:45 pm')]), ['clockFace'], 'any time line');
-    assert.deepEqual(ruleMarksFor([line('? check lockpick — the lock | dc: normal')]), [], '`check` is Story Director\'s word: no mark');
-    assert.deepEqual(ruleMarksFor([line('+ party Mara | class: II')]), ['partyFields', 'partyFour', 'partyRoom'], 'any + party line');
-    assert.deepEqual(ruleMarksFor([line('+ party Mara')]), ['partyFields', 'partyFour', 'partyRoom']);
-    assert.deepEqual(ruleMarksFor([line('- party Mara')]), ['partyLeft'], 'a leaving line changes no room, and carries only partyLeft');
-    assert.deepEqual(RULE_LINES.partyRoom({ kind: 'dm', op: '+', raw: '+ party Mara' }), true, 'conservative: the raw words count, however it parsed');
-    assert.deepEqual(Object.keys(RULE_LINES), ['checks', 'diceInOrder', 'clockFace', 'placeFromMap', 'partyRoom', 'partyFour', 'diedAny', 'factionTags', 'xpKept', 'oneCoin', 'partyFields', 'partyLeft', 'caretWords', 'foesFresh', 'foesClear', 'clockMonth', 'youRank', 'youLook', 'skillPractice', 'assistPlace', 'assistFaction', 'assistFactionFresh', 'assistPresent', 'gearOrder', 'gearFinesse', 'itemIds', 'consumableRecovery', 'placeInside', 'carryRoster', 'restCurrent', 'xpCountsDown', 'xpAimedFirst', 'hitWear', 'companionKnownLevel', 'revealNext', 'npcToward', 'mountRiders', 'supplyKind', 'packPlaceIds']);
+    assert.deepEqual(ruleMarksFor([line('~ time 4:45 pm')]), ['clockFace', 'timeJoin'], 'any time line');
+    assert.deepEqual(ruleMarksFor([line('? check lockpick — the lock | dc: normal')]), [], 'a check line carries no mark');
+    assert.deepEqual(Object.keys(RULE_LINES), ['clockFace', 'placeFromMap', 'diedAny', 'factionTags', 'xpKept', 'oneCoin', 'caretWords', 'foesFresh', 'foesClear', 'clockMonth', 'youRank', 'youLook', 'skillPractice', 'assistPlace', 'assistFaction', 'assistFactionFresh', 'assistPresent', 'gearOrder', 'gearFinesse', 'itemIds', 'consumableRecovery', 'placeInside', 'carryRoster', 'restCurrent', 'xpCountsDown', 'xpAimedFirst', 'hitWear', 'companionKnownLevel', 'revealNext', 'npcToward', 'mountRiders', 'supplyKind', 'packPlaceIds', 'foeBandsFine', 'downtimeXp', 'companionGear', 'companionMatch', 'ageAnchor', 'prologueStart', 'youBody', 'foeSteps', 'greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'npcLooks', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo']);
+    assert.ok(ruleMarksFor([line('~ you body: tall')]).includes('youBody'), 'any you line');
+    assert.ok(ruleMarksFor([line('~ npc Ys | look: tall, a tail')]).includes('lookBase'), 'an npc line with a look label');
+    assert.ok(!ruleMarksFor([line('~ npc Ys | goal: home')]).includes('lookBase'), 'no look label, no lookBase');
+    assert.ok(!ruleMarksFor([line('+ npc Ys')]).includes('packForms'), 'static per chat');
+    assert.ok(!ruleMarksFor([line('~ you body: tall')]).includes('prologueStart'), 'static per chat');
+    assert.ok(ruleMarksFor([line('+ companion Nasai')]).includes('companionGear'), 'any companion line');
+    assert.ok(ruleMarksFor([line('? try Nasai | pounce | hard')]).includes('companionMatch'), 'any try line');
+    assert.ok(!ruleMarksFor([line('+ companion Nasai')]).includes('companionMatch'));
+    assert.ok(!ruleMarksFor([line('? try Nasai | pounce | hard')]).includes('companionGear'));
+    assert.ok(ruleMarksFor([line('+ foes Rats | count: 2 | kind: vermin')]).includes('foeBandsFine'), 'any foes line');
+    assert.ok(ruleMarksFor([line('+ downtime Party — hunting | days: 3')]).includes('downtimeXp'), 'any downtime line');
+    assert.ok(['+ foes Rats | count: 2 | kind: vermin', '+ downtime Party — hunting | days: 3'].every(raw => ruleMarksFor([line(raw)]).includes('foeSteps')), 'any foes or downtime line');
+    assert.deepEqual(ruleMarksFor([line('+ xp Party — rats')]).filter(name => ['foeBandsFine', 'downtimeXp', 'foeSteps'].includes(name)), []);
     assert.ok(ruleMarksFor([line('? try Astra | Lore | hard')]).includes('hitWear'), 'any try line');
     assert.ok(ruleMarksFor([line('+ companion Nasai | level: 12')]).includes('companionKnownLevel'), 'any companion line');
     assert.ok(!ruleMarksFor([line('? try Astra | Lore | hard')]).includes('companionKnownLevel'));
@@ -60,6 +69,7 @@ test('the rule table: a key line with a death word is diedAny; other lines and k
     assert.deepEqual(ruleMarksFor([line('~ reveal Oren | opened: rite | quote: "said it all"')]), ['revealNext']);
     assert.deepEqual(ruleMarksFor([line('~ npc Mira | Toward: A friend.')]), ['npcToward']);
     assert.deepEqual(ruleMarksFor([line('~ npc Mira | goal: rest')]), [], 'a npc line with no toward label');
+    assert.deepEqual(ruleMarksFor([line('~ npc frost-dragon girl | Name: Rime')]), ['npcRename']);
     assert.deepEqual(['+ mount Grey', '~ mount Grey | condition: lame', '- mount Grey'].map(raw => ruleMarksFor([line(raw)]).includes('mountRiders')), [true, false, false]);
     assert.deepEqual(ruleMarksOf(ALL), ALL, 'every current rule fits when the new mark is added');
     assert.deepEqual(ruleMarksFor([line('+ world Harbour Fight | factions: Quay Watch')]), ['factionTags'], 'any world line');
@@ -113,7 +123,6 @@ test('a new reply carries every rule mark from its first capture, with no death 
     await host.send('Wait.', 'They wait.');
     const at = host.ctx.chat.length - 1;
     assert.deepEqual(recordOf(host, at).rules, ALL);
-    assert.equal(recordOf(host, at).foeCap, 20);
     await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)));
     assert.deepEqual(recordOf(host, at).rules, ALL);
     await host.swipe('Again.');
@@ -194,10 +203,9 @@ test('the mark belongs to its swipe, including the saved swipe copy', async t =>
 
 test('swiping from a loaded old reply marks only the new swipe and restores the old record byte for byte', async t => {
     const seen = [], host = await world(t, seen);
-    const setFoeCap = host.store.setFoeCap, setRuleMarks = host.store.setRuleMarks;
-    host.store.setFoeCap = host.store.setRuleMarks = () => { throw new Error('old reply'); };
+    const setRuleMarks = host.store.setRuleMarks;
+    host.store.setRuleMarks = () => { throw new Error('old reply'); };
     await host.send('Vorn falls.', reply('He falls.', ['- key Vorn | died']));
-    host.store.setFoeCap = setFoeCap;
     host.store.setRuleMarks = setRuleMarks;
     const at = host.ctx.chat.length - 1;
     await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)));
@@ -205,7 +213,6 @@ test('swiping from a loaded old reply marks only the new swipe and restores the 
     assert.equal(recordOf(host, at).foeCap, undefined);
     assert.equal(recordOf(host, at).rules, undefined);
     await host.swipe(reply('Ann falls.', ['- key Ann | died']));
-    assert.equal(recordOf(host, at).foeCap, 20);
     assert.deepEqual(recordOf(host, at).rules, ALL);
     assert.deepEqual(host.head().domains.markprobe.deaths, { Ann: true });
     await host.st.swipeTo(at, 0);
@@ -218,7 +225,6 @@ test('swiping from a loaded old reply marks only the new swipe and restores the 
     await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)));
     assert.equal(JSON.stringify(host.head()), oldHead);
     await host.st.swipeTo(at, 1);
-    assert.equal(recordOf(host, at).foeCap, 20);
     assert.deepEqual(recordOf(host, at).rules, ALL);
     assert.deepEqual(host.head().domains.markprobe.deaths, { Ann: true });
 });

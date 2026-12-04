@@ -1,6 +1,7 @@
 // What a story-block.fields node says that cannot hold for its module.
 import { dmObject, dmOwn } from '../schema.js';
 import { FIELDS_PROPS } from './constants.js';
+import { playProblems } from './play-props.js';
 
 /** What a fields node says that cannot hold for this module: [{ at, message }] (none when it is fine). */
 export function fieldsNodeProblems(definition, props) {
@@ -13,12 +14,13 @@ export function fieldsNodeProblems(definition, props) {
     else {
         const first = definition.state[names[0]];
         if (props.field !== undefined && props.fields !== undefined) bad('.fields', 'Give field or fields, not both.');
-        if (props.as !== undefined && !['map', 'record'].includes(props.as)) bad('.as', 'as is "map" or "record".');
+        if (props.as !== undefined && !['map', 'record', 'chip'].includes(props.as)) bad('.as', 'as is "map", "record" or "chip".');
         const map = props.as === 'map' || (props.as === undefined && (first.type === 'map' || false));
         if (map && (first.type === 'map' ? first.values.type !== 'int' || names.length !== 1 : names.some(name => definition.state[name].type !== 'int'))) bad('.field', 'A map of numbers is a map field of whole numbers, or a list of whole-number fields.');
     }
     for (const key of ['names', 'labels', 'units', 'tones']) if (props[key] !== undefined && !dmObject(props[key])) bad(`.${key}`, `${key} must be an object.`);
     if (props.tiles !== undefined && (typeof props.tiles !== 'boolean' || props.as !== 'record')) bad('.tiles', 'tiles is true or false and goes with as "record".');
     if (props.title !== undefined && (typeof props.title !== 'string' || [...props.title].length > 60)) bad('.title', 'title must be text of at most 60 characters.');
+    out.push(...playProblems(definition, props));
     return out;
 }

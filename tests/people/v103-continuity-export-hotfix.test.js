@@ -12,7 +12,7 @@ test('v1.0.3 implicit anatomical transitions activate the existing Stage 4 form 
         charName: 'Narrator',
     });
     assert.match(prompt, /STAGE 4 APPEARANCE/);
-    assert.match(prompt, /appearanceForms:\[\{name,appearance,state:"refine\|change",reason\}\]/);
+    assert.match(prompt, /appearanceForms:\[\{name,appearance,body:"same\|own",state:"refine\|change",reason\}\]/);
     assert.match(prompt, /currentForm\/currentFormState:"select"/);
     assert.match(prompt, /currentFormState:"unknown"/);
     assert.match(prompt, /never reuse another form's anatomy/i);

@@ -32,20 +32,18 @@ test('a pack of data modules alone is described by the modules it adds', async t
 
 test('the settings line lists only the settings that differ; a missing NPC State drops its keys with a muted note, Install still works', async t => {
     const pack = cardPack();
-    const entries = [packEntry(pack), settingsEntry({ 'story-block.rpg': true, 'story-block.gear': true, 'story-block.rpgXpRate': 100, 'npc-state-delta.portraitPromptFormat': 'natural' })];
+    const entries = [packEntry(pack), settingsEntry({ 'npc-state-delta.portraitPromptFormat': 'natural' })];
     const world = await cardWorld(t, { entries });
     const [notice] = world.notices();
-    assert.equal(also(notice), 'RPG on · Gear on', 'the XP rate is already 100');
+    assert.equal(also(notice), '', 'NPC State is not there: its key is dropped');
     assert.deepEqual(notice.notes, ['Needs NPC State for portraits and dossiers']);
     assert.equal(notice.blocked, false);
     world.runtime.sdk.registerCardSettings(nsd());
     await settle();
     const again = world.notices()[0];
-    assert.equal(also(again), 'RPG on · Gear on · NPC State portraits Natural', 'NPC State registered after the chat opened: the offer follows');
+    assert.equal(also(again), 'NPC State portraits Natural', 'NPC State registered after the chat opened: the offer follows');
     assert.deepEqual(again.notes, []);
     // with nothing different the line is left out
-    world.runtime.features.set('story-block.rpg', true);
-    world.runtime.features.set('story-block.gear', true);
     world.runtime.sdk.registerCardSettings(nsd({ portraitPromptFormat: 'natural' }));
     await settle();
     assert.deepEqual(world.notices()[0].settings, [], 'nothing differs: no settings line');
@@ -68,7 +66,9 @@ test('a pack that needs a capability nobody provides: a muted note, Install bloc
 test('Install: the pack is installed from the lorebook, the portraits stored, the data modules turned on in this chat at once, the settings applied, and the notice says what was done', async t => {
     const pack = cardPack({ portraits: ['fenna.webp'] });
     const rules = { ...cardPack({ id: 'sealcrown-blocks' }), name: 'Sealcrown rules' };
-    const world = await cardWorld(t, { entries: [packEntry(pack), { ...packEntry(rules), uid: 4 }, portraitsEntry(pack, goodPortrait()), settingsEntry({ 'story-block.rpg': true, 'story-block.gear': true })] });
+    const world = await cardWorld(t, { entries: [packEntry(pack), { ...packEntry(rules), uid: 4 }, portraitsEntry(pack, goodPortrait()), settingsEntry({ 'npc-state-delta.portraitPromptFormat': 'natural' })] });
+    world.runtime.sdk.registerCardSettings(nsd());
+    await settle();
     let saved = 0;
     const real = world.runtime.store.saveSoon.bind(world.runtime.store);
     world.runtime.store.saveSoon = async (...args) => { saved += 1; return real(...args); };
@@ -84,11 +84,10 @@ test('Install: the pack is installed from the lorebook, the portraits stored, th
     assert.deepEqual(rows.map(row => [row.packId, row.pinned, row.status]), [['sealcrown-blocks', true, 'Pinned']], 'enabled in this chat now');
     assert.ok(saved >= 1, 'the chat was saved at once, not left to the idle save');
     assert.equal(world.runtime.store.dirty(), false);
-    assert.equal(world.runtime.registry.featureOn('story-block.rpg'), true);
-    assert.equal(world.runtime.registry.featureOn('story-block.gear'), true);
+    assert.equal(world.runtime.cardSettings.has('npc-state-delta'), true);
     const done = world.notices()[0];
     assert.equal(done.state, 'done');
-    assert.equal(done.result, 'Installed Sealcrown Blocks 1.0.0 with 1 portrait. Installed Sealcrown rules 1.0.0. Sealcrown Blocks is the world now. 1 data module turned on in this chat. RPG and Gear are on.');
+    assert.equal(done.result, 'Installed Sealcrown Blocks 1.0.0 with 1 portrait. Installed Sealcrown rules 1.0.0. Sealcrown Blocks is the world now. 1 data module turned on in this chat. NPC State portraits set to Natural.');
     assert.equal(world.waiting(), false, 'the dot goes when the offer is answered');
 });
 
@@ -101,17 +100,19 @@ test('Install leaves a data module that starts off for the reader, and the notic
     await world.offer.install(world.notices()[0].id);
     await settle();
     assert.deepEqual(world.runtime.sdk.query('dataModules.setup').map(row => [row.definition.name, row.pinned]), [[first.name, true], ['Later Ledger', false]]);
-    assert.equal(world.notices()[0].result, 'Installed Sealcrown Blocks 1.0.0. 1 data module turned on in this chat. Later Ledger is off: turn it on when your story needs it (Settings › Packs and trackers, Data modules in this chat).');
+    assert.equal(world.notices()[0].result, 'Installed Sealcrown Blocks 1.0.0. 1 data module turned on in this chat. Later Ledger is off: turn it on when your story needs it (Packs, Custom data).');
     assert.deepEqual(problems(world), []);
 });
 
 test('Install with the settings box unticked applies none of them and the notice does not mention them', async t => {
     const pack = cardPack();
-    const world = await cardWorld(t, { entries: [packEntry(pack), settingsEntry({ 'story-block.rpg': true })] });
+    const world = await cardWorld(t, { entries: [packEntry(pack), settingsEntry({ 'npc-state-delta.portraitPromptFormat': 'natural' })] });
+    world.runtime.sdk.registerCardSettings(nsd());
+    await settle();
     const [notice] = world.notices();
     await world.offer.install(notice.id, { settings: false });
     await settle();
-    assert.equal(world.runtime.registry.featureOn('story-block.rpg'), false);
+    assert.equal(world.runtime.settings('npc-state-delta')?.portraitPromptFormat, undefined);
     assert.equal(world.notices()[0].result, 'Installed Sealcrown Blocks 1.0.0. 1 data module turned on in this chat.');
 });
 
@@ -184,11 +185,13 @@ test('a pack the checker refuses shows no notice and writes one Diagnostics line
 
 test('skipped portraits and skipped settings keys each write a line; the offer itself still shows', async t => {
     const pack = cardPack({ portraits: ['fenna.webp'] });
-    const world = await cardWorld(t, { entries: [packEntry(pack), portraitsEntry(pack, { ...goodPortrait(), 'stranger.webp': goodPortrait('stranger.webp')['stranger.webp'] }), settingsEntry({ 'story-block.rpg': true, 'story-block.tailBudget': 1, 'story-block.rpgXpRate': 999 })] });
+    const world = await cardWorld(t, { entries: [packEntry(pack), portraitsEntry(pack, { ...goodPortrait(), 'stranger.webp': goodPortrait('stranger.webp')['stranger.webp'] }), settingsEntry({ 'npc-state-delta.portraitPromptFormat': 'natural', 'story-block.tailBudget': 1, 'story-block.rpgXpRate': 999 })] });
+    world.runtime.sdk.registerCardSettings(nsd());
+    await settle();
     assert.equal(world.notices().length, 1);
     const codes = problems(world).map(item => item.code).sort();
     assert.deepEqual(codes, ['CARD_KEY_SKIPPED', 'CARD_KEY_SKIPPED', 'CARD_PORTRAIT_SKIPPED']);
-    assert.equal(also(world.notices()[0]), 'RPG on', 'the invalid rate is not offered');
+    assert.equal(also(world.notices()[0]), 'NPC State portraits Natural', 'the skipped keys are not offered');
 });
 
 test('a group chat shows no offer and does not even read the card', async t => {
@@ -203,11 +206,10 @@ test('a chat with no card entries behaves as 2.20.0: no notice, no dot, no lines
     assert.equal(plain.notices().length, 0);
     assert.equal(plain.waiting(), false);
     assert.deepEqual(problems(plain), []);
-    const offered = await cardWorld(t, { entries: [packEntry(cardPack()), settingsEntry({ 'story-block.rpg': true })] });
+    const offered = await cardWorld(t, { entries: [packEntry(cardPack()), settingsEntry({ 'npc-state-delta.portraitPromptFormat': 'natural' })] });
     assert.equal(offered.notices().length, 1);
     const bytes = world => JSON.stringify(world.runtime.turn.preview().map(part => [part.place, part.text]));
-    assert.equal(offered.runtime.registry.featureOn('story-block.rpg'), false);
-    assert.equal(bytes(offered), bytes(plain), 'RPG off: an offer waiting changes no prompt byte');
+    assert.equal(bytes(offered), bytes(plain), 'settings off: an offer waiting changes no prompt byte');
 });
 
 test('a chat switch during the read drops the stale answer', async t => {
@@ -245,35 +247,39 @@ test('Install saves SillyTavern\'s settings now (not after its debounce): the pa
     const pack = cardPack({ portraits: ['fenna.webp'] });
     const rules = { ...cardPack({ id: 'sealcrown-blocks' }), name: 'Sealcrown rules' };
     const disk = [];
+    const nsdState = { portraitPromptFormat: 'hybrid' };
     let world = null;
     const flushSettings = async () => {
         const root = world.st.ctx.extensionSettings.storySuite;
-        disk.push({ packs: (root.packs ?? []).map(entry => entry.id).sort(), portraits: Object.keys(root.portraits?.sealcrown ?? {}), rpg: root.features?.['story-block.rpg'] ?? null,
+        disk.push({ packs: (root.packs ?? []).map(entry => entry.id).sort(), portraits: Object.keys(root.portraits?.sealcrown ?? {}), fmt: nsdState.portraitPromptFormat === 'natural' ? 'natural' : null,
             pinned: world.runtime.sdk.query('dataModules.setup').filter(row => row.pinned).length, noticeState: world.notices()[0]?.state });
         return { ok: true, message: '' };
     };
-    world = await cardWorld(t, { entries: [packEntry(pack), { ...packEntry(rules), uid: 4 }, portraitsEntry(pack, goodPortrait()), settingsEntry({ 'story-block.rpg': true })], flushSettings });
+    world = await cardWorld(t, { entries: [packEntry(pack), { ...packEntry(rules), uid: 4 }, portraitsEntry(pack, goodPortrait()), settingsEntry({ 'npc-state-delta.portraitPromptFormat': 'natural' })], flushSettings });
+    world.runtime.sdk.registerCardSettings(nsd(nsdState));
+    await settle();
     await world.offer.install(world.notices()[0].id);
     await settle();
     assert.equal(disk.length, 2, 'once after the install, once after the settings');
-    assert.deepEqual(disk[0], { packs: ['sealcrown', 'sealcrown-blocks'], portraits: ['fenna.webp'], rpg: null, pinned: 0, noticeState: 'working' }, 'the pack and the portrait index are saved before any pin');
-    assert.deepEqual(disk[1], { packs: ['sealcrown', 'sealcrown-blocks'], portraits: ['fenna.webp'], rpg: true, pinned: 1, noticeState: 'working' }, 'then the pins and settings, still before the notice says done');
+    assert.deepEqual(disk[0], { packs: ['sealcrown', 'sealcrown-blocks'], portraits: ['fenna.webp'], fmt: null, pinned: 0, noticeState: 'working' }, 'the pack and the portrait index are saved before any pin');
+    assert.deepEqual(disk[1], { packs: ['sealcrown', 'sealcrown-blocks'], portraits: ['fenna.webp'], fmt: 'natural', pinned: 1, noticeState: 'working' }, 'then the pins and settings, still before the notice says done');
     assert.equal(world.notices()[0].state, 'done');
 });
 
 test('if an immediate settings save fails the install goes on (pin, apply, flush again) and the notice warns that settings may not be saved; it never says "nothing else was done"', async t => {
     const pack = cardPack();
-    const warn = /Settings may not have been saved; if Sealcrown Blocks is missing after a reload, import it from Settings → Tabs & Packs\.$/;
-    const first = await cardWorld(t, { entries: [packEntry(pack), settingsEntry({ 'story-block.rpg': true })], flushSettings: async () => ({ ok: false, message: 'SillyTavern did not confirm that its settings were saved.' }) });
+    const warn = /Settings may not have been saved; if Sealcrown Blocks is missing after a reload, import it on the Packs page\.$/;
+    const first = await cardWorld(t, { entries: [packEntry(pack), settingsEntry({ 'npc-state-delta.portraitPromptFormat': 'natural' })], flushSettings: async () => ({ ok: false, message: 'SillyTavern did not confirm that its settings were saved.' }) });
+    first.runtime.sdk.registerCardSettings(nsd());
+    await settle();
     await first.offer.install(first.notices()[0].id);
     await settle();
     const done = first.notices()[0];
     assert.equal(done.state, 'done');
-    assert.match(done.result, /^Installed Sealcrown Blocks 1\.0\.0\. 1 data module turned on in this chat\. RPG is on\./);
+    assert.match(done.result, /^Installed Sealcrown Blocks 1\.0\.0\. 1 data module turned on in this chat\. NPC State portraits set to Natural\./);
     assert.match(done.result, warn);
     assert.doesNotMatch(done.result, /Nothing else was done/);
     assert.equal(first.runtime.sdk.query('dataModules.setup').filter(row => row.pinned).length, 1, 'pinned all the same');
-    assert.equal(first.runtime.registry.featureOn('story-block.rpg'), true);
     assert.equal(problems(first).length, 2, 'each failed save writes a line');
     let calls = 0;
     const second = await cardWorld(t, { entries: [packEntry(pack)], flushSettings: async () => (++calls === 1 ? { ok: true, message: '' } : { ok: false, message: 'SillyTavern did not confirm that its settings were saved.' }) });
@@ -305,7 +311,7 @@ test('a chat switch during Install: nothing is pinned in the new chat, the playe
     const done = world.notices().find(node => node.packId === 'sealcrown');
     assert.equal(done.state, 'done');
     assert.match(done.result, /Installed Sealcrown Blocks 1\.0\.0\. The chat changed, so its data modules were not turned on/);
-    assert.deepEqual(toasts.map(args => args[0]), ['Sealcrown Blocks is installed. Turn its modules on in Settings → Data modules for that chat.']);
+    assert.deepEqual(toasts.map(args => args[0]), ['Sealcrown Blocks is installed. Turn its modules on under Packs, Custom data, in that chat.']);
     assert.ok(problems(world).some(item => /chat changed during the install/.test(item.message)), 'a Diagnostics line');
 });
 

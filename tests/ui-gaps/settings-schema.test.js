@@ -31,10 +31,11 @@ test('the Settings view of a real host has rows with the host values and fits SE
   assert.deepEqual(checkShape(vm, SETTINGS_SHAPE), []);
   const rows = rowsOf(vm);
   const budget = rows.find(r => r.key === 'host.tailBudget');
-  const look = rows.find(r => r.key === 'host.panelStyle');
+  const look = rows.find(r => r.key === 'host.font');
   assert.ok(budget && look, 'Look and Tools rows exist');
   assert.equal(budget.value, host.sdk.settings().tailBudget);
-  assert.equal(look.default, 'Glass');
+  assert.equal(look.default, 'Nunito (soft and round)');
+  assert.equal(rows.some(r => r.key === 'host.panelStyle' || r.key === 'host.glassStrength'), false);
   assert.ok(rows.some(r => r.key === 'host.font'));
 });
 
@@ -46,17 +47,18 @@ test('an sdk without the two fields gives no host rows', async t => {
   assert.equal(rowsOf(viewOf(bare)).some(r => r.key.startsWith('host.')), false);
 });
 
-test('the Settings view of a real host draws the Tools page body: Diagnostics and the Developer card (Problems only when there are some)', async t => {
+test('the Settings view of a real host draws the report card on Help and the Developer card on Add-ons', async t => {
   t.mock.method(console, 'warn', () => {});
   const { installFakeDom } = await import('../helpers/ui-fake-dom.js');
   const { createPages } = await import('../../ui/settings/page.js');
   const host = await createHost();
   t.after(() => host.close());
   const vm = viewOf(host.sdk);
-  const tools = vm.sections.find(s => s.id === 'tools');
-  assert.equal(tools.special, 'tools');
+  const pages = createPages({ ...vm, developer: true }, { onChange() {}, repaint() {} });
   installFakeDom();
-  const box = globalThis.document.createElement('div');
-  createPages({ ...vm, developer: true }, { onChange() {}, repaint() {} }).page(tools, null).forEach(n => box.appendChild(n));
-  for (const card of ['diagnostics', 'developer']) assert.ok(box.querySelector(`[data-card="${card}"]`), card);
+  for (const [id, card] of [['help', 'diagnostics'], ['addons', 'developer']]) {
+    const box = globalThis.document.createElement('div');
+    pages.page(vm.sections.find(s => s.id === id), null).forEach(n => box.appendChild(n));
+    assert.ok(box.querySelector(`[data-card="${card}"]`), card);
+  }
 });

@@ -16,7 +16,7 @@ const paper = item => ['goods', 'material', 'quest'].includes(item.kind) && defa
 
 /** Whether a listed item is a supply: of kind supply; else (items from before the kind) a supply word in its name or note. A consumable (a potion or
  * draught that restores) is never one by itself (lead 26 Nov: the narrator must not use healing up day by day). */
-export function isSupply(item, gear = false) {
+export function isSupply(item) {
     if (item.kind === 'supply') return true;
     if (paper(item)) return false;
     if (item.kind === 'consumable') return false;

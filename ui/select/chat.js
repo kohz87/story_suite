@@ -2,7 +2,7 @@
 
 import { withCoinUnit } from './coin-unit.js';
 
-// answers: { [queryName]: answer } as the port read them. opts: { rpg, persona, portraits: { [name]: npc.portrait answer }, fightOpen, at }.
+// answers: { [queryName]: answer } as the port read them. opts: { rpg, persona, portraits: { [name]: npc.portrait answer }, at }.
 
 const isRec = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => (typeof value === 'string' ? value.trim() : '');
@@ -43,7 +43,9 @@ export function selectDrawer(answers = {}, opts = {}) {
     const name = text(entry?.name);
     if (!name) continue;
     const found = cast.find(row => row?.name === name);
-    const said = chatter.find(row => row?.name === name);
+    // A thought is found under any of the person's names (a story rename keeps the old one as another name), their shown name first.
+    const said = chatter.find(row => row?.name === name)
+      ?? chatter.find(row => list(entry?.aliases).some(alias => text(alias) && text(row?.name).toLowerCase() === text(alias).toLowerCase()));
     rows.push({
       personId: text(entry?.id) || text(found?.key) || name,
       name,
@@ -62,7 +64,7 @@ export function selectDrawer(answers = {}, opts = {}) {
 export function replyLines(answers = {}) {
   const answer = isRec(answers['reply.changes']) ? answers['reply.changes'] : null;
   if (!answer) return null;
-  const lines = list(answer.lines).filter(isRec).map(row => ({ glyph: text(row.glyph), line: text(row.glyph) === 'coin' ? withCoinUnit(text(row.line), answers['inventory.currency']) : text(row.line), detail: text(row.detail) || null, applied: row.applied !== false, assist: row.assist === true, held: row.held === true }));
+  const lines = list(answer.lines).filter(isRec).map(row => ({ glyph: text(row.glyph), line: text(row.glyph) === 'coin' ? withCoinUnit(text(row.line), answers['inventory.currency']) : text(row.line), detail: text(row.detail) || null, applied: row.applied !== false, assist: row.assist === true, held: row.held === true, ...(text(row.from) ? { from: text(row.from) } : {}) }));
   for (const miss of list(answer.refused)) lines.push({ glyph: 'warn', line: text(miss?.line), detail: text(miss?.reason) || null, applied: false, assist: false, held: false });
   return lines;
 }

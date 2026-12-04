@@ -34,26 +34,24 @@ test('every field is a spec §8 cast field; no format 3 cast field (about, skill
     }
 });
 
-test('Level, abilities and keepsakes: only the companions carry them, inside what NPC State seeds; a figure seeds no Level', () => {
+test('Abilities and keepsakes: only the companions carry them, inside what NPC State seeds; no one carries the retired level or join', () => {
     for (const person of cast) {
         if (person.kind === 'figure') {
-            for (const key of ['level', 'abilities', 'keepsakes']) assert.equal(person[key], undefined, `${person.id}.${key}`);
+            for (const key of ['abilities', 'keepsakes']) assert.equal(person[key], undefined, `${person.id}.${key}`);
             continue;
         }
-        assert.ok(Number.isInteger(person.level) && person.level >= 1 && person.level <= 99, `${person.id}: level ${person.level}`);
         assert.ok(person.abilities.length >= 1 && person.abilities.length <= 16, person.id);
         assert.ok(person.keepsakes.length >= 1 && person.keepsakes.length <= 12, person.id);
         for (const list of [person.abilities, person.keepsakes]) {
             const names = list.map(entry => entry.name.toLowerCase());
             assert.equal(new Set(names).size, names.length, `${person.id}: names unique`);
             for (const entry of list) {
-                assert.deepEqual(Object.keys(entry).sort(), ['description', 'name'], `${person.id}: ${entry.name}`);
+                assert.ok(Object.keys(entry).every(key => ['name', 'description', 'rank', 'cost'].includes(key)), `${person.id}: ${entry.name}`);
                 assert.ok(entry.name.length <= 60 && entry.description.length <= 200, `${person.id}: ${entry.name}`);
             }
         }
     }
-    assert.deepEqual(Object.fromEntries(cast.filter(person => person.level).map(person => [person.id, person.level])),
-        { temiwa: 4, torka: 6, harrak: 56, rika: 5, ysmeth: 36, nysseth: 44, 'sir-lothar': 42, gorm: 22, nerissa: 24, hush: 48, asphodel: 30, barney: 14 });
+    for (const person of cast) assert.equal(Object.hasOwn(person, 'level') || Object.hasOwn(person, 'join'), false, person.id);
 });
 
 test('secrets are the spec shape (id, gate, text, and writes_fact when given); ties name people of the cast', () => {

@@ -2,6 +2,150 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## 0.1.9 — 4 Dec 2026
+
+- The suite's own parts (Story Director, NPC State and the rest) now show the suite's one version number in Settings instead of their old separate numbers.
+- A long story may load slowly once after this update while it is checked again from the start; later updates no longer cause that.
+- An add-on that names an old version of one of the suite's own parts now says plainly that its author needs to update it, instead of just staying off.
+- Skill ranks now add +2 at Novice up to +8 at Legend, so learning a skill always helps.
+- The map's expand button opens the map in its own window again.
+- A setting you change now still shows its new value when you leave Settings for another page of the game screen and come back.
+- The narrator no longer writes lies your own character tells as NPC State lie lines, which it could never store; those stay in the story.
+- A roll the narrator asks for your character by first name now counts as yours, unless someone else in the story has that name, and renaming your persona no longer changes old rolls.
+- A long story beat the narrator fires is now kept, shortened in the quest history, instead of being refused.
+- The narrator is now asked to name the kind on story-thread lines, and a line with the kind run into the next word ("beatDawn", "choiceLash") is read instead of refused.
+- The narrator no longer writes "who learned what" lines for your own character, which NPC State could never store.
+- The narrator is now asked to add things others hand, lend or sell to you, and things you buy for a companion, to the Bag.
+- When the narrator uses or changes a thing by a shorter or slightly different name ("Bedroll" for your Waxed-Canvas Bedroll), the one item it fits is used and the change card says which.
+
+- When the narrator ties someone to your character by your name ("kin", "ally"), it now fills who you are to them instead of being refused, and a line about your own character says why it was not used.
+
+- A person's looks now follow the pack's shape: Look is their own body, Wears their clothes, and a form is either just what it changes (a tail) or a whole other body (a dragon); their everyday self is no longer a form.
+
+- A person who has grown no longer keeps their younger look in the dossier: a new look replaces the one for the form they are in, their other forms take the new age, and Refresh drops the old age, height and build.
+
+- Packing up and leaving in one reply now takes the cart and the things picked up at camp along, instead of leaving them behind at the old place.
+
+- Tapping an item in the Bag no longer opens a details window over the game screen; the Bag's Edit is the one place items are changed.
+
+- A straining skill the narrator names in a reply (like `Windstep`) now earns a little practice even when the narrator forgets to write it, unless a roll or practice line already counted it; free skills such as Windsense do not.
+
+- An attack you write is now rolled before the reply like any other risky action, so the narrator tells the result in one go instead of stopping at the roll.
+
+- A cart or mount the story finds (a handcart, a mule) counts as one and adds to your carry limit once it travels with you, and the story can mend or keep things left where you are.
+
+- The after-reply safety net now waits up to 45 seconds instead of 20, so long replies such as time-skips get read; it still runs in the background and never holds up your next message.
+
+- Things left where you are now (a cart at your camp, meat in the cave) can be mended, eaten or used up by the story there, and something the story finds "left at" a place goes there instead of into your Bag.
+
+- Deleting several of a companion's things from the Bag in one Save keeps them all deleted; before, all but the last came back after a reload or a new reply.
+- The card's tab panel no longer scrolls on its own inside the chat; it grows with what it shows and the chat scrolls as usual.
+- The person editor is calmer: a list of sections with a one-line summary each, one open at a time, only filled fields shown and "+ Add" for the rest; one Save keeps everything, looks included.
+- When the story describes a person's new look, it replaces their old physical features instead of piling on top of them, so the narrator no longer gets an old and a new body side by side.
+- A person's Edit has its Appearance section again (physical features, current outfit, named forms), lost when Edit moved to the new edit window.
+- A person's apparent age now follows the story: when they visibly grow, age or change, the narrator updates it with their look (unless you locked it in Edit).
+- A person's Your story together lists only real events they were there for: no more "No one arrives or leaves.", Bag tidying, map or record-keeping lines, and none on a day they have their own memories.
+- Diagnostics › Model calls lists every model call and the story reply: what it was for, the connection and model, how long, how it ended, and the exact prompt and answer.
+- Skills now grow from real use without a roll: the story notes a practice step when you put a skill to work under pressure, and rolls before the reply show in the Rolls fold.
+- Equipment has no slots: anything under Equipment is simply worn or held, any number. Armour and shields are read from their names, and the narrator's Equipped line has no slot tags.
+- Write an item's rarity in the Bag's Edit as "Bow (uncommon)"; the Bag shows rarity, armour and shield tags. Tapping an item shows its details, with Edit the Bag the one place to change it.
+- The Bag's Edit starts with your purse ("Purse: 1 g 2 s"): change it and Save to correct it; before the story begins it is your starting purse. The preview shows it at the top.
+- Your trackers are in play: the You tab lists the ones you show under Skills, and the game screen's Story page lists them all, each with a Show in You switch and Edit.
+- Frontier rules: the Guild no longer keeps dues, contracts or exams. Your rank is a chip under your name on the card ("E-rank adventurer"); contracts and the exam are ordinary quests.
+- Frontier rules: the story no longer writes a separate "Guild rank" line, so the card's rank chip and the rank the story keeps can never disagree.
+- The Bag is Carried, Equipment and Assets: a bag, a mount or a cart is a group with a number that adds to its owner's limit, each person has their own load, and things at a place are out of reach until you are there.
+- Tapping a person in the reply card opens their dossier on its own, much faster; ✕ or Escape go straight back to the chat. The game screen from the card opens faster too.
+- Arsveil-Type0's eleven companions have shorter dossiers: personality, speech and background in two or three sentences each, and mannerisms as a short list. Their names, ties, goals, secrets and stages are unchanged.
+- Opening a person's dossier, or the game screen, from the reply card is quick even on the first tap: the screen is made ready when the page is idle, and a dossier reads only its own person.
+- The World map opens in a window of its own from a new button in its corner; it keeps the same zoom and place when you close it.
+- Every edit now opens in one pop-up window over the game screen (a full screen on a phone) with Save and Cancel at the bottom: Bag items, quests, places, the date, scenes, trackers, arcs, check numbers, prompts, NPC State lists and the dossier.
+- The You tab no longer repeats your condition (the card above shows it) and opens on your skills; skill ranks and empty skill bars are easier to read on the dark panel.
+- Budgets show how much of each limit is used: next to each limit in Settings › Budgets, and in a slim bar at the bottom of Settings and Diagnostics; tap the bar to see this reply's use.
+- Settings › Look no longer has Panel style or Glass strength; the panels are always dark. Font and text size stay.
+- The game screen's People page groups everyone into With you, Here, Met elsewhere, Away and Dead (folded), with a sort by last seen, name or closeness, a search across all, and dead cards greyed.
+- Journal: News shows what is going on first; the last 10 ended items are in a folded Past news box, older news is on its day in the Calendar. On a wide screen the Journal has two columns.
+- No more New character window: your character is your persona plus skills. Skills Edit is now a big window like the game screen, and it can Export your skills to a file or text and Import them into a new chat.
+- The Bag's Edit is now text in a pop-up window, as Inventory Block had it: [Group > Sub] headers and Item | Qty | Note lines, a live preview, Copy and Paste. Edits from the reply card float over the page too.
+- Game screen: Settings now sits in the same frame as People, Calendar, Story and Pulse (they stay in the left column); numbers and choices read as plain text, and small text no longer glows on a light theme.
+- The story card no longer shows under SillyTavern's welcome greeting, or in a temporary chat without Story Suite state; it appears on a real story chat's newest reply.
+- The narrator now sees each person's keepsakes with their rarity and condition, such as Yew bow (rare, worn), as long as they fit the space it has for them.
+- Settings: numbers and choices read as plain text (the box shows on hover), and small text no longer glows on a light theme.
+- The Bag's Equipment lists only you and the people travelling with you, and NPC State is told to keep dossier fields short and rewrite them instead of adding to them.
+- World map: the mouse wheel and a trackpad pinch zoom where the pointer is, two fingers pinch on a phone, drag pans once zoomed in, and a double click or double tap zooms in one step.
+- The dossier's long texts read easier: clauses split by semicolons become short lists, labels like Loyalty are bold, and long prose breaks into short paragraphs. More still opens the whole text.
+- Packs can give a companion's abilities a rank and a strain cost, and gear keepsakes name their rarity. The example packs now carry ranks; the old level and join fields are ignored.
+- World map: the mouse wheel and a trackpad pinch zoom where the pointer is, two fingers pinch on a phone, drag pans (on a phone once zoomed in), and a double click or double tap zooms in one step.
+- The dossier's boxes sit in even rows: long texts take the full width and open with more, short facts pair up, and the phone shows one column.
+- Packs with old RPG rules still install: the rules are ignored with a note, and the Studio's Rules page no longer offers them.
+- The card's top-right button opens the game screen, and Settings, Diagnostics and Packs open inside it, not in a pop-up. The card, its tabs and the game screen are always dark and crisp, even on a light SillyTavern theme.
+- Wounds and strain now stay right when an earlier reply is deleted or swiped, and a Re-read keeps a check's skill bonus even if Skills was turned off. A companion's practice is taken back with its reply.
+- You tab: your condition, then every skill as a meter toward its next rank, and one Edit for all. Bag is now a table: Item, Qty, Description, in folding Carried, Equipment and Left at boxes.
+- New Here, World and Journal tabs: who is here and their thoughts (tap a face on the reply card), a map with routes and nearby places, folding Quests, Leads, News and Done. Factions view removed.
+- NPC State: someone can now be travelling with you: the story brings them along or leaves them behind, or tick it in the dossier's Edit. In fights you choose for them; the rest play on Auto.
+- Settings › Tools › Prompts and card: read and change the narrator's wording, for all chats or one chat, and reset it. The NPC State, arc planner and Text RPG rules prompts are edited there now.
+- Prompts: the narrator's fixed instructions for the scene, items, Story Director, data modules and the Changes block are on the Prompts page; you can change the wording ones and read the line formats. Fixed While-away cues are not there.
+- Prompts: the checks, skills, items and money instructions, and NPC State's rules for writing people's changes, are on the Prompts page too; edit the wording, and the next reply uses it.
+- The built-in RPG and the Text RPG add-on are removed: no party tab, character sheets, levels or fight board. Checks and skills now come from the new Checks and Skills parts; the story goes on in plain text.
+- New Here, World and Journal tabs: who is here and their thoughts (tap a face on the reply card), a map with routes and nearby places, folding Quests, Leads, News and Done. Factions view removed.
+- NPC State: someone can now be travelling with you: the story brings them along or leaves them behind, or tick it in the dossier's Edit.
+- Settings › Tools › Prompts and card: read and change the narrator's wording, for all chats or one chat, and reset it. The NPC State and arc planner prompts are edited there now.
+- Prompts and card: add your own play card fields; the narrator is told what to keep up to date for each. Your field choices and their order are saved; the card does not follow them yet.
+- Replies: the newest reply ends with your status card (tap it for You, Bag, Here, World, Journal), then folding Rolls, Changes and What next; older replies keep Rolls and Changes.
+- A reply's Changes now shows the time that passed, quests and leads, and where you moved, and files each change under its own heading.
+- The status strip, the tabs under each reply and their setting are gone; each folding section remembers whether you keep it open.
+- Story time: when a time line is not used, cut to the longest jump or only partly read, the reply’s Changes now says why. A jump to another day shows “moved N days: old date → new date”.
+- Story time: setting the date by hand in a story that had given only clock times now counts as its date, so later skips show dates and an earlier date no longer replaces yours.
+- Editing a reply's change block now reads that reply again on its own, so the story picks it up without pressing Re-read. Editing only the story text changes nothing.
+- NPC State: the dossier is now one page: the whole portrait beside the details on a desktop, one scrolling sheet on a phone, with memories shown by date, message number and what they changed.
+- A reply no longer waits for off-screen cast moves: they are worked out after a reply and show from a later one, once ready. The check rolled before your reply no longer waits in line behind them or other background work.
+- Settings are grouped by what they change, with one search over all of them. Diagnostics (what needs you, this reply, tools) and Packs (version, size, update status, Custom data) have their own pages.
+- The preset called Full is now called Everything.
+- The card’s top-right button opens a new full game screen with People, Calendar (with Set date and time), Story (planned arc and steering), and Pulse and checks.
+- The People and Story tabs and the World tab’s Factions view are gone: People and Story are pages of the game screen. The map stays on the World tab.
+- Wounds and strain: blows, hard tries, rest and time now change how hurt and worn you and your companions are. The Condition line leads with it, and a night’s sleep clears strain.
+- Skills: your skills now grow from use (x / 100 per rank) and add their rank to checks. The story teaches new ones; companions’ skills grow too.
+- Checks now work in every game, RPG or not: one d20 against a difficulty, with NPC State’s social bonus. Every check number is a setting. The RPG’s separate story checks are gone.
+- Bag: gear wear is always on (worn, torn, broken, mend); the “Gear in fights” switch is gone. Gear no longer adds stat points; its rarity, soak, weight and condition stay.
+- Bag: your load limit is now a fixed 30 (change it with “Carry limit” in Settings › RPG and fights) plus mounts and carts with you. Only your own things count; bags add no room.
+- Bag: the story can pack items into a pack or pouch, leave them at a place and pick them up again, and give one to a person as their keepsake, then take it back.
+- Bag: an item’s Edit has a Container choice, and Give to… now makes the item a keepsake of someone present. Keepsakes and things left at a place get their own view later.
+- Bag: there is no loot picking any more. What the story gives goes straight into the Bag; drop or sell what you do not want there. The “Pick what you take” switch is gone.
+- Bag: items can now have a short description, from the world pack or written by the story when the item first appears. You can change it with Edit on the item.
+- Bag: a slightly wrong item line such as “Rope x3” is now understood. A line that still cannot be used is listed in Problems with a plain reason, not dropped silently.
+- Arsveil-Type0 0.1.4: before CY 611 Bluewatch now has its usual Thinning each autumn, which thins the wild, so it no longer builds up unchecked on the way to the start. Import the pack again.
+- Story time: a line such as “! time +453d 6:15 am” now moves the full stretch, then sets that time on the day it lands. Before, the stretch was lost.
+- Arsveil-Type0 0.1.3: Bluewatch can no longer fall before the Thinning opens. A long time skip from the prologue could ruin it early and move its people (Clover) away before the start.
+- NPC State: the automatic Refresh no longer starts its count again each time you reload SillyTavern, and replies you hid still count.
+- NPC State: someone met with no background or personality yet gets them filled in a few replies later, from the story (one quiet Refresh). Settings › People turns it off.
+- NPC State: when the story names or renames someone, their dossier now takes the new name. The old name still finds them, and everything else about them stays.
+- NPC State: a new person with a trained role can start with up to three abilities. The narrator is also asked to record what someone learned over a time skip of years.
+- Bag: with Gear on, Edit can now turn an item the story gave from goods into gear and back. It becomes Common with no bonus; gear made goods loses slot and bonus. Pack items keep their kind.
+- NPC State: fixed a case where, after you deleted an earlier reply, feelings stopped changing and new people stopped being saved for the rest of that chat.
+- NPC State: deleting the reply where someone was first met no longer drops their later goals, memories and feelings. A world pack person gets their pack profile back when a later reply brings them in.
+- Text RPG: Edit on a skill now opens a form to change or remove it, and the Skills heading's Edit adds one while a slot is free. Before, pressing either did nothing.
+- Settings › Packs: “Make a card from this pack” creates a SillyTavern character from a world pack with greetings, with its lorebook linked; a taken name is asked about, never overwritten.
+- Prologue: a greeting's hidden “~ start” line sets a new chat's date and place (Pack Studio's Export card writes it). It replaces the “years before the start date” setting: use a prologue greeting.
+- Arsveil, Arsveil-Type0 and Ersveil: a card from Pack Studio’s Export card now has a greeting ready; Type0 adds a CY 599 prologue in Thousand Sails (swipe to it before your first message).
+- Arsveil 0.1.3 (also in Arsveil-Type0): the eleven cast people have shorter looks and personalities, without ages and with less backstory, and plainer habits.
+- NPC State: in new replies, two people their own entries name as each other's twin share one birthday when one of them has no birthday year, age or look yet. A date you set or one worked out from an age never moves.
+- You: new chats keep your character's lasting body, and your age once the story states it; the age moves with the story clock.
+- Text RPG: with Gear on, a companion from a world pack now joins already wearing their own signature gear.
+- Text RPG: a companion's roll now counts a shared word with a strength or ability (not only the exact phrase), plus 1 for every 10 levels.
+- Arsveil 0.1.2: companions have signature weapons, clothes and boots, and everyone has a birthday.
+- Bag: the narrator now sees same-named loose items as one entry with their total (Dressed Wolf-Meat ×4) and up to two of their notes; gear stays piece by piece.
+- Text RPG: foes count as a step harder until level 15 (was 10): common foes stay an even match up to level 14, trained up to 29, elite up to 59, and a legend stays above you even at level 99.
+- Text RPG: time skipped while hunting or working now pays a little XP, less as the prey falls behind your level, and shows on the reply card.
+- NPC State: ages now move with the story clock, also for people with no birth year; a world pack's ages count from the world's start date.
+- NPC State: after a time jump, the narrator is told who grew into a new life stage, such as a child now a teen (human ageing only).
+- NPC State: after a time jump, the narrator is also told when your own character grew into a new life stage, if the story had stated your age before the jump.
+- NPC State: ages now follow the story clock when a game's calendar has January to December without leap years.
+- NPC State: a story line can correct a counted age, and a birthday it gives in month names is read; one it cannot read is reported as not used.
+- Arsveil-Type0 0.1.3: Bluewatch can no longer fall until 30 days after the first Thinning, so a chat that starts years early still finds it standing. Import the pack again.
+- Arsveil-Type0: from CY 611 anyone may register at Bluewatch's autumn Open Muster; a prologue chat hears the rumour earlier that year.
+- New example world, Arsveil-Type0: Arsveil as a sandbox, with no dated plot, so its troubles come from what you and the world do, and a Thinning every autumn. Turn World events on.
+- Arsveil-Type0: your fame, base and enemies can bring visitors and trouble, the wild grows or is culled, and local troubles wait for you. Import its zip to get the portraits.
+- Arsveil-Type0: the narrator now knows what each faction wants, how to treat an open world and long skips, and how to invent a twin, an egg, a foundling or a bonded beast.
+
 ## 0.1.8 — 29 Nov 2026
 
 - Bag: things with the same name show as one tile with their total, even when the story described each batch differently; tap it to see each batch.

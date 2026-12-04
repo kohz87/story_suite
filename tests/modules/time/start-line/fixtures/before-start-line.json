@@ -1,0 +1,3674 @@
+{
+ "chats": {
+  "plain": {
+   "requests": "509cdee4cbc986a33c4bff0d12881c41d814e9b86b524af50958f19ab30f695e",
+   "prompts": "2a9038f273127f2662e88c8e1260109efd09be0da3e923f257c22932851300f0",
+   "state": "e378c79a9b5356d55193008ec49d9f7e4416bc880f95324c32404ca641b59505",
+   "texts": "ab191b0effbf398e928d1d388067ad0adf99eaf3c3484ed2e5cf80e8153f8109",
+   "records": "8b7406b38e89da395a94b3771747cbcbfcb5c351d21a533bf15c73415b4b490d",
+   "problems": "caa55a9bff83acf4b83cb1aa5f40341d11674ad807c5d7eefdec3694297d0dd1"
+  },
+  "header": {
+   "requests": "908f677818ffcd7ccb95b5753342e4e1eb6f51cffbd178cd492a3687bfd801b3",
+   "prompts": "2a9038f273127f2662e88c8e1260109efd09be0da3e923f257c22932851300f0",
+   "state": "e378c79a9b5356d55193008ec49d9f7e4416bc880f95324c32404ca641b59505",
+   "texts": "bb5ffa8c4b405f105bf76eeb96154ac1fe4c1fd83912b718c64ac4946d945d5a",
+   "records": "8629fcc6723f2a58c2cb41cc7386ba55b8050bbe164cd3fe410a9d2e0bdd0155",
+   "problems": "caa55a9bff83acf4b83cb1aa5f40341d11674ad807c5d7eefdec3694297d0dd1"
+  },
+  "numbered": {
+   "requests": "a557ddca524256807e3050171137f799e2622ad09fcb00b50a028b0f50660bc6",
+   "prompts": "2a9038f273127f2662e88c8e1260109efd09be0da3e923f257c22932851300f0",
+   "state": "e378c79a9b5356d55193008ec49d9f7e4416bc880f95324c32404ca641b59505",
+   "texts": "11de1d67564493bcf506b3182f13c9f96bb9b8b49f1f634e9fe725a5f9e19e71",
+   "records": "c80fb667ee8b022f2ed29637cf7a7adcdc910fb6765d3b6fb3a80fa44e8ee6fc",
+   "problems": "caa55a9bff83acf4b83cb1aa5f40341d11674ad807c5d7eefdec3694297d0dd1"
+  }
+ },
+ "saved": {
+  "plain": {
+   "chat": [
+    {
+     "name": "Narrator",
+     "is_user": false,
+     "is_system": false,
+     "mes": "Morning comes with tar on the air.",
+     "send_date": "",
+     "swipe_id": 0,
+     "swipes": [
+      "Morning comes with tar on the air."
+     ],
+     "swipe_info": [
+      {
+       "send_date": "",
+       "extra": {}
+      }
+     ],
+     "extra": {
+      "storySuite": {
+       "v": 2,
+       "sid": "sw_d1ef1e98e2ec",
+       "checkpoint": {
+        "v": 2,
+        "meta": {
+         "rev": 0,
+         "claims": {}
+        },
+        "domains": {
+         "arc": {
+          "arcs": {},
+          "ends": {}
+         },
+         "atlas": {
+          "places": {},
+          "routes": {},
+          "keys": {},
+          "focus": null,
+          "regions": {},
+          "placeRegions": {},
+          "placeRefs": {},
+          "danger": {
+           "world": null,
+           "regions": {},
+           "places": {}
+          },
+          "writes": {}
+         },
+         "away": {
+          "away": {}
+         },
+         "cast": {
+          "people": {},
+          "notes": {},
+          "day": null,
+          "meeting": null
+         },
+         "checks": {
+          "policy": {
+           "actors": {},
+           "defaultActor": null
+          },
+          "writes": {},
+          "log": {}
+         },
+         "chronicle": {
+          "events": {},
+          "factions": {},
+          "seen": [
+           {}
+          ],
+          "seenAt": {},
+          "round": 0,
+          "surfaced": null,
+          "days": {},
+          "written": null,
+          "dayFacts": {},
+          "noted": null,
+          "questLog": {}
+         },
+         "combat": {
+          "beaten": []
+         },
+         "director": {
+          "time": {
+           "minutes": null
+          },
+          "threads": {},
+          "keys": {},
+          "writes": {},
+          "problems": {},
+          "steps": {},
+          "turn": {
+           "n": 0,
+           "now": null
+          },
+          "checked": null,
+          "recap": null,
+          "initiative": null,
+          "pulse": null,
+          "pulseQuiet": null
+         },
+         "inventory": {
+          "defs": {},
+          "stacks": {},
+          "wallets": {},
+          "aliases": {}
+         },
+         "names": {
+          "people": {},
+          "seen": {},
+          "taken": {}
+         },
+         "party": {
+          "pc": "ac_astra001",
+          "order": [
+           "ac_astra001"
+          ],
+          "actors": {
+           "ac_astra001": {
+            "id": "ac_astra001",
+            "name": "Astra",
+            "kind": "pc",
+            "level": 1,
+            "xp": 0
+           }
+          },
+          "xpLog": []
+         },
+         "scene": {
+          "place": {
+           "name": "Bluewatch",
+           "kind": "village",
+           "region": ""
+          },
+          "present": []
+         }
+        }
+       },
+       "ops": [
+        {
+         "op": "replace",
+         "path": "/domains/frame/game",
+         "value": "built-in"
+        },
+        {
+         "op": "replace",
+         "path": "/domains/frame/set",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/domains/frame/world",
+         "value": {
+          "pack": "startline",
+          "version": "1.0.0",
+          "hash": "c11a0f3a8ab78b8bf6c7b874229e04d00c0e5f244beaa84a05df391923e227e1"
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 1
+        },
+        {
+         "op": "replace",
+         "path": "/domains/director/time/minutes",
+         "value": 321748260
+        },
+        {
+         "op": "add",
+         "path": "/meta/claims/clock:seed",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 2
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/tripRest",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 3
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/keys/bluewatch",
+         "value": "pl_ym2clgju"
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/placeRefs/pl_ym2clgju",
+         "value": "pack.startline/bluewatch"
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/places/pl_ym2clgju",
+         "value": {
+          "id": "pl_ym2clgju",
+          "name": "Bluewatch",
+          "region": "",
+          "kind": "village",
+          "layer": "",
+          "discovered": true,
+          "rev": 4
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 4
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/worldSeed",
+         "value": "4e1bc76cf574b6c3"
+        },
+        {
+         "op": "add",
+         "path": "/meta/claims/world:seed",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 5
+        },
+        {
+         "op": "replace",
+         "path": "/domains/chronicle/noted",
+         "value": [
+          {
+           "rev": 6,
+           "through": "rc_mv8xvipi",
+           "minutes": 321748260,
+           "from": 223436,
+           "settle": null
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 6
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/people/startline:docker",
+         "value": {
+          "pack": "startline",
+          "eid": "docker",
+          "name": "Odo",
+          "ver": "1.0.0",
+          "sig": "683549bb3572",
+          "joined": 321748260,
+          "where": "Hulkrow",
+          "doing": "Odo wants quiet",
+          "since": 321748260,
+          "alive": true,
+          "met": null,
+          "heard": null,
+          "rev": 7
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/people/startline:officer",
+         "value": {
+          "pack": "startline",
+          "eid": "officer",
+          "name": "Brenna",
+          "ver": "1.0.0",
+          "sig": "f7c8006329b7",
+          "joined": 321748260,
+          "where": "Bluewatch",
+          "doing": "Brenna wants quiet",
+          "since": 321748260,
+          "alive": true,
+          "met": null,
+          "heard": null,
+          "rev": 7
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/prologue",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 7
+        },
+        {
+         "op": "replace",
+         "path": "/domains/cast/meeting",
+         "value": [
+          {
+           "at": 2,
+           "keys": [
+            "startline:officer"
+           ],
+           "rev": 8,
+           "seen": 1,
+           "after": "sw_d1ef1e98e2ec",
+           "gap": 2
+          }
+         ]
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/notes/cn_ktxwtkt6",
+         "value": {
+          "at": 2,
+          "kind": "met",
+          "head": "Paths crossed: Brenna",
+          "tag": "Start line cast · first meeting",
+          "rest": "Why: Brenna brenna wants quiet at Bluewatch, and you are there: your first time here while they are. No roll. The narrator is told to bring them in; a swipe rewrites the scene, not who you meet.",
+          "line": "Paths crossed: Brenna",
+          "rev": 8
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/domains/cast/people/startline:officer/met",
+         "value": {
+          "on": 321748260,
+          "where": "Bluewatch",
+          "why": "place",
+          "reason": "",
+          "rev": 8
+         },
+         "within": "/domains/cast/people/startline:officer"
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 8
+        }
+       ],
+       "receipts": [
+        {
+         "id": "rc_ockwl08q",
+         "type": "packs.frame",
+         "module": "story-block",
+         "cause": "system",
+         "seed": 4111667646,
+         "summary": "The chat frame was written.",
+         "narrate": false,
+         "data": {},
+         "rev": 1
+        },
+        {
+         "id": "rc_dsc0xn5k",
+         "type": "director.seed",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3019018956,
+         "summary": "Story time: October 1, 611, 07:00 am (the start of startline).",
+         "narrate": false,
+         "data": {
+          "minutes": 321748260,
+          "pack": "startline"
+         },
+         "rev": 2
+        },
+        {
+         "id": "rc_phokfqjr",
+         "type": "atlas.mark",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 1389835019,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "tripRest": true
+         },
+         "rev": 3
+        },
+        {
+         "id": "rc_kgd66ouc",
+         "type": "atlas.visit",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2118450814,
+         "summary": "Bluewatch is on the map.",
+         "narrate": false,
+         "data": {
+          "place": "pl_ym2clgju",
+          "created": true
+         },
+         "rev": 4
+        },
+        {
+         "id": "rc_oz2afjv0",
+         "type": "chronicle.world.seed",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3048492122,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "seed": "4e1bc76cf574b6c3"
+         },
+         "rev": 5
+        },
+        {
+         "id": "rc_mv8xvipi",
+         "type": "chronicle.note",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3238884740,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "days": []
+         },
+         "rev": 6
+        },
+        {
+         "id": "rc_5ti61q4q",
+         "type": "cast.sync",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2465216351,
+         "summary": "The cast: 2 joined the world.",
+         "narrate": false,
+         "data": {
+          "added": 2,
+          "updated": 0,
+          "dropped": 0
+         },
+         "rev": 7
+        },
+        {
+         "id": "rc_297hsrzo",
+         "type": "cast.meet",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2351331090,
+         "summary": "Paths crossed: Brenna.",
+         "narrate": false,
+         "data": {
+          "met": 1,
+          "keys": [
+           "startline:officer"
+          ]
+         },
+         "rev": 8
+        }
+       ],
+       "narrated": [],
+       "spans": [
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        }
+       ],
+       "rev": 8,
+       "source": {
+        "logical": "sr_48j1cyig",
+        "swipeKey": "sw_69mdt0ao",
+        "evidence": "ev_56kx1kss",
+        "next": 0
+       },
+       "swipe": 0,
+       "mark": {
+        "t": "49d47091:34",
+        "d": ""
+       }
+      }
+     }
+    },
+    {
+     "name": "You",
+     "is_user": true,
+     "is_system": false,
+     "mes": "Go on.",
+     "send_date": "",
+     "extra": {}
+    },
+    {
+     "name": "Narrator",
+     "is_user": false,
+     "is_system": false,
+     "mes": "The day passes.\n\n<!-- STORY_SUITE_V2\n<Changes>\n~ place Bluewatch\n</Changes>\n-->",
+     "send_date": "",
+     "swipe_id": 0,
+     "swipes": [
+      "The day passes.\n\n<!-- STORY_SUITE_V2\n<Changes>\n~ place Bluewatch\n</Changes>\n-->"
+     ],
+     "swipe_info": [
+      {
+       "send_date": "",
+       "extra": {
+        "storySuite": {
+         "v": 2,
+         "sid": "sw_f0a0df43a4a9",
+         "ops": [
+          {
+           "op": "replace",
+           "path": "/domains/director/pulse",
+           "value": [
+            {
+             "results": [
+              {
+               "at": 2,
+               "clock": 321748260,
+               "d20": 19,
+               "table": "duo",
+               "kind": "CALM",
+               "intensity": "around",
+               "place": "Bluewatch",
+               "text": ""
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 9
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 10
+          },
+          {
+           "op": "add",
+           "path": "/domains/scene/weather",
+           "value": {
+            "text": "low grey cloud, drizzle",
+            "rev": 11,
+            "key": "day 223436|"
+           }
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 11
+          },
+          {
+           "op": "replace",
+           "path": "/domains/director/time/minutes",
+           "value": 321748320,
+           "was": 321748260
+          },
+          {
+           "op": "add",
+           "path": "/domains/director/time/soft",
+           "value": [
+            {
+             "at": 321748320,
+             "minutes": 60,
+             "sid": "sw_f0a0df43a4a9",
+             "own": 60
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 12
+          },
+          {
+           "op": "add",
+           "path": "/domains/chronicle/conditions",
+           "value": {
+            "unrest@Bluewatch": {
+             "name": "unrest",
+             "scope": "place",
+             "ref": "Bluewatch",
+             "since": 321747840,
+             "why": "the story begins so",
+             "by": "code",
+             "rev": 13,
+             "fadesAt": null
+            }
+           }
+          },
+          {
+           "op": "add",
+           "path": "/domains/chronicle/daily",
+           "value": [
+            {
+             "seed": "4e1bc76cf574b6c3",
+             "start": 223436,
+             "day": 223436,
+             "events": {},
+             "anchors": {
+              "set:unrest": [
+               223436
+              ],
+              "set:unrest@Bluewatch": [
+               223436
+              ],
+              "fact:early-flood": [
+               223436
+              ]
+             },
+             "lastMajor": {},
+             "cast": {},
+             "standings": {},
+             "facts": {
+              "early-flood": {
+               "text": "",
+               "day": 223436
+              }
+             },
+             "masks": {},
+             "minors": [],
+             "cooldowns": {}
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 13
+          }
+         ],
+         "receipts": [
+          {
+           "id": "rc_ybdmhebv",
+           "type": "director.pulse",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 2750445606,
+           "summary": "",
+           "narrate": false,
+           "data": {
+            "keep": true,
+            "kind": "CALM",
+            "d20": 19
+           },
+           "rev": 9,
+           "afterCapture": true,
+           "beforeGenerate": true,
+           "replan": {
+            "payload": {
+             "at": 2,
+             "age": 1,
+             "reach": 3,
+             "pulse": 2,
+             "unseen": 1,
+             "persona": ""
+            }
+           }
+          },
+          {
+           "id": "rc_cw0sx9v0",
+           "type": "capture.place",
+           "module": "story-block",
+           "cause": "story",
+           "seed": 954529636,
+           "summary": "Bluewatch is described anew.",
+           "narrate": false,
+           "data": {
+            "name": "Bluewatch",
+            "kind": "village",
+            "region": "",
+            "moved": false,
+            "present": [],
+            "left": []
+           },
+           "rev": 10,
+           "line": "f9ceed1f"
+          },
+          {
+           "id": "rc_63o3f2gb",
+           "type": "scene.weather",
+           "module": "story-block",
+           "cause": "system",
+           "seed": 3269699099,
+           "summary": "The weather: low grey cloud, drizzle.",
+           "narrate": false,
+           "data": {
+            "text": "low grey cloud, drizzle",
+            "key": "day 223436|"
+           },
+           "rev": 11,
+           "afterCapture": true,
+           "replan": {
+            "payload": {
+             "text": "low grey cloud, drizzle",
+             "key": "day 223436|"
+            }
+           }
+          },
+          {
+           "id": "rc_m6p7xvqa",
+           "type": "director.advance",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 3115208171,
+           "summary": "Story time: October 1, 611, 08:00 am (1 h on: no time line in the reply).",
+           "narrate": false,
+           "data": {
+            "minutes": 321748320,
+            "from": 321748260,
+            "advanced": 60,
+            "cause": "world-clock",
+            "reason": "no time line in the reply"
+           },
+           "rev": 12,
+           "afterCapture": true,
+           "replan": {
+            "payload": {
+             "minutes": 60,
+             "cause": "world-clock",
+             "reason": "no time line in the reply",
+             "soft": true
+            }
+           }
+          },
+          {
+           "id": "rc_uw2xkyzf",
+           "type": "chronicle.world.daily",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 2659677378,
+           "summary": "",
+           "narrate": false,
+           "data": {
+            "from": 223436,
+            "to": 223436,
+            "days": 1,
+            "fired": [],
+            "warnings": []
+           },
+           "rev": 13,
+           "afterCapture": true,
+           "replan": {
+            "payload": {}
+           }
+          }
+         ],
+         "narrated": [
+          "rc_ybdmhebv"
+         ],
+         "spans": [
+          {
+           "n": 2,
+           "story": false
+          },
+          {
+           "n": 1,
+           "story": true
+          },
+          {
+           "n": 2,
+           "story": false
+          },
+          {
+           "n": 3,
+           "story": false
+          },
+          {
+           "n": 3,
+           "story": false
+          }
+         ],
+         "source": {
+          "logical": "sr_9jn3aqza",
+          "swipeKey": "sw_bzhqc2fy",
+          "evidence": "ev_9hzc8hpz",
+          "next": 0
+         },
+         "rev": 13,
+         "swipe": 0,
+         "mark": {
+          "t": "6f0123df:15",
+          "d": ""
+         },
+         "foeCap": 20,
+         "rules": [
+          "ageAnchor",
+          "assistFaction",
+          "assistFactionFresh",
+          "assistPlace",
+          "assistPresent",
+          "caretWords",
+          "carryRoster",
+          "checks",
+          "clockFace",
+          "clockMonth",
+          "companionGear",
+          "companionKnownLevel",
+          "companionMatch",
+          "consumableRecovery",
+          "diceInOrder",
+          "diedAny",
+          "downtimeXp",
+          "factionTags",
+          "foeBandsFine",
+          "foeSteps",
+          "foesClear",
+          "foesFresh",
+          "gearFinesse",
+          "gearOrder",
+          "hitWear",
+          "itemIds",
+          "mountRiders",
+          "npcToward",
+          "oneCoin",
+          "packPlaceIds",
+          "partyFields",
+          "partyFour",
+          "partyLeft",
+          "partyRoom",
+          "placeFromMap",
+          "placeInside",
+          "prologueStart",
+          "restCurrent",
+          "revealNext",
+          "skillPractice",
+          "supplyKind",
+          "xpAimedFirst",
+          "xpCountsDown",
+          "xpKept",
+          "youBody",
+          "youLook",
+          "youRank"
+         ]
+        }
+       }
+      }
+     ],
+     "extra": {
+      "storySuite": {
+       "v": 2,
+       "sid": "sw_f0a0df43a4a9",
+       "ops": [
+        {
+         "op": "replace",
+         "path": "/domains/director/pulse",
+         "value": [
+          {
+           "results": [
+            {
+             "at": 2,
+             "clock": 321748260,
+             "d20": 19,
+             "table": "duo",
+             "kind": "CALM",
+             "intensity": "around",
+             "place": "Bluewatch",
+             "text": ""
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 9
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 10
+        },
+        {
+         "op": "add",
+         "path": "/domains/scene/weather",
+         "value": {
+          "text": "low grey cloud, drizzle",
+          "rev": 11,
+          "key": "day 223436|"
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 11
+        },
+        {
+         "op": "replace",
+         "path": "/domains/director/time/minutes",
+         "value": 321748320,
+         "was": 321748260
+        },
+        {
+         "op": "add",
+         "path": "/domains/director/time/soft",
+         "value": [
+          {
+           "at": 321748320,
+           "minutes": 60,
+           "sid": "sw_f0a0df43a4a9",
+           "own": 60
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 12
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/conditions",
+         "value": {
+          "unrest@Bluewatch": {
+           "name": "unrest",
+           "scope": "place",
+           "ref": "Bluewatch",
+           "since": 321747840,
+           "why": "the story begins so",
+           "by": "code",
+           "rev": 13,
+           "fadesAt": null
+          }
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/daily",
+         "value": [
+          {
+           "seed": "4e1bc76cf574b6c3",
+           "start": 223436,
+           "day": 223436,
+           "events": {},
+           "anchors": {
+            "set:unrest": [
+             223436
+            ],
+            "set:unrest@Bluewatch": [
+             223436
+            ],
+            "fact:early-flood": [
+             223436
+            ]
+           },
+           "lastMajor": {},
+           "cast": {},
+           "standings": {},
+           "facts": {
+            "early-flood": {
+             "text": "",
+             "day": 223436
+            }
+           },
+           "masks": {},
+           "minors": [],
+           "cooldowns": {}
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 13
+        }
+       ],
+       "receipts": [
+        {
+         "id": "rc_ybdmhebv",
+         "type": "director.pulse",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2750445606,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "keep": true,
+          "kind": "CALM",
+          "d20": 19
+         },
+         "rev": 9,
+         "afterCapture": true,
+         "beforeGenerate": true,
+         "replan": {
+          "payload": {
+           "at": 2,
+           "age": 1,
+           "reach": 3,
+           "pulse": 2,
+           "unseen": 1,
+           "persona": ""
+          }
+         }
+        },
+        {
+         "id": "rc_cw0sx9v0",
+         "type": "capture.place",
+         "module": "story-block",
+         "cause": "story",
+         "seed": 954529636,
+         "summary": "Bluewatch is described anew.",
+         "narrate": false,
+         "data": {
+          "name": "Bluewatch",
+          "kind": "village",
+          "region": "",
+          "moved": false,
+          "present": [],
+          "left": []
+         },
+         "rev": 10,
+         "line": "f9ceed1f"
+        },
+        {
+         "id": "rc_63o3f2gb",
+         "type": "scene.weather",
+         "module": "story-block",
+         "cause": "system",
+         "seed": 3269699099,
+         "summary": "The weather: low grey cloud, drizzle.",
+         "narrate": false,
+         "data": {
+          "text": "low grey cloud, drizzle",
+          "key": "day 223436|"
+         },
+         "rev": 11,
+         "afterCapture": true,
+         "replan": {
+          "payload": {
+           "text": "low grey cloud, drizzle",
+           "key": "day 223436|"
+          }
+         }
+        },
+        {
+         "id": "rc_m6p7xvqa",
+         "type": "director.advance",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3115208171,
+         "summary": "Story time: October 1, 611, 08:00 am (1 h on: no time line in the reply).",
+         "narrate": false,
+         "data": {
+          "minutes": 321748320,
+          "from": 321748260,
+          "advanced": 60,
+          "cause": "world-clock",
+          "reason": "no time line in the reply"
+         },
+         "rev": 12,
+         "afterCapture": true,
+         "replan": {
+          "payload": {
+           "minutes": 60,
+           "cause": "world-clock",
+           "reason": "no time line in the reply",
+           "soft": true
+          }
+         }
+        },
+        {
+         "id": "rc_uw2xkyzf",
+         "type": "chronicle.world.daily",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2659677378,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "from": 223436,
+          "to": 223436,
+          "days": 1,
+          "fired": [],
+          "warnings": []
+         },
+         "rev": 13,
+         "afterCapture": true,
+         "replan": {
+          "payload": {}
+         }
+        }
+       ],
+       "narrated": [
+        "rc_ybdmhebv"
+       ],
+       "spans": [
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 1,
+         "story": true
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        }
+       ],
+       "source": {
+        "logical": "sr_9jn3aqza",
+        "swipeKey": "sw_bzhqc2fy",
+        "evidence": "ev_9hzc8hpz",
+        "next": 0
+       },
+       "rev": 13,
+       "swipe": 0,
+       "mark": {
+        "t": "6f0123df:15",
+        "d": ""
+       },
+       "foeCap": 20,
+       "rules": [
+        "ageAnchor",
+        "assistFaction",
+        "assistFactionFresh",
+        "assistPlace",
+        "assistPresent",
+        "caretWords",
+        "carryRoster",
+        "checks",
+        "clockFace",
+        "clockMonth",
+        "companionGear",
+        "companionKnownLevel",
+        "companionMatch",
+        "consumableRecovery",
+        "diceInOrder",
+        "diedAny",
+        "downtimeXp",
+        "factionTags",
+        "foeBandsFine",
+        "foeSteps",
+        "foesClear",
+        "foesFresh",
+        "gearFinesse",
+        "gearOrder",
+        "hitWear",
+        "itemIds",
+        "mountRiders",
+        "npcToward",
+        "oneCoin",
+        "packPlaceIds",
+        "partyFields",
+        "partyFour",
+        "partyLeft",
+        "partyRoom",
+        "placeFromMap",
+        "placeInside",
+        "prologueStart",
+        "restCurrent",
+        "revealNext",
+        "skillPractice",
+        "supplyKind",
+        "xpAimedFirst",
+        "xpCountsDown",
+        "xpKept",
+        "youBody",
+        "youLook",
+        "youRank"
+       ]
+      }
+     }
+    }
+   ],
+   "loaded": {
+    "requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "prompts": "0cc5f96e58d5a8b0503e4ac0674e9ac87a7dfa4f2376e61365862a408c058f7e",
+    "state": "00da71e519dfa1dfa38f075c02aabd19366d8e7573d334558a7de7ca5de7d39b",
+    "texts": "55832e5fa5c2e432e7755e557248cf26b0765d7cd6ef040a54a3ade2f6a2ae2e",
+    "records": "e627154a4376e2d4f33541ad685bf44ecc7ab807e16a9b34f9ed00838e300165",
+    "problems": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "played": {
+    "requests": "daa6a49e2d86b33da53440402c316ea8845692e833ed2cd6fe81431142d33a5e",
+    "prompts": "e8da3ab5f4baa3772060aa3c355bc9520c21747b4e5e9b58f61c068968624e28",
+    "state": "af6612bc9ace1603a088ff2fc89a0f699f80baf51e6e2376ff515ea51cfcbc3e",
+    "texts": "9b4595cd4479950ea4d4f09278a7e85d1bacc32d8265acef98e78a0bf4bcd5f6",
+    "records": "e35a8a10286d4bae678470a8886db799c13c5233605dec56831d29584962304c",
+    "problems": "caa55a9bff83acf4b83cb1aa5f40341d11674ad807c5d7eefdec3694297d0dd1"
+   }
+  },
+  "lined": {
+   "chat": [
+    {
+     "name": "Narrator",
+     "is_user": false,
+     "is_system": false,
+     "mes": "<!-- ~ start 599-10-01 07:00 -->\nMorning comes with tar on the air.",
+     "send_date": "",
+     "swipe_id": 0,
+     "swipes": [
+      "<!-- ~ start 599-10-01 07:00 -->\nMorning comes with tar on the air."
+     ],
+     "swipe_info": [
+      {
+       "send_date": "",
+       "extra": {}
+      }
+     ],
+     "extra": {
+      "storySuite": {
+       "v": 2,
+       "sid": "sw_d1ef1e98e2ec",
+       "checkpoint": {
+        "v": 2,
+        "meta": {
+         "rev": 0,
+         "claims": {}
+        },
+        "domains": {
+         "arc": {
+          "arcs": {},
+          "ends": {}
+         },
+         "atlas": {
+          "places": {},
+          "routes": {},
+          "keys": {},
+          "focus": null,
+          "regions": {},
+          "placeRegions": {},
+          "placeRefs": {},
+          "danger": {
+           "world": null,
+           "regions": {},
+           "places": {}
+          },
+          "writes": {}
+         },
+         "away": {
+          "away": {}
+         },
+         "cast": {
+          "people": {},
+          "notes": {},
+          "day": null,
+          "meeting": null
+         },
+         "checks": {
+          "policy": {
+           "actors": {},
+           "defaultActor": null
+          },
+          "writes": {},
+          "log": {}
+         },
+         "chronicle": {
+          "events": {},
+          "factions": {},
+          "seen": [
+           {}
+          ],
+          "seenAt": {},
+          "round": 0,
+          "surfaced": null,
+          "days": {},
+          "written": null,
+          "dayFacts": {},
+          "noted": null,
+          "questLog": {}
+         },
+         "combat": {
+          "beaten": []
+         },
+         "director": {
+          "time": {
+           "minutes": null
+          },
+          "threads": {},
+          "keys": {},
+          "writes": {},
+          "problems": {},
+          "steps": {},
+          "turn": {
+           "n": 0,
+           "now": null
+          },
+          "checked": null,
+          "recap": null,
+          "initiative": null,
+          "pulse": null,
+          "pulseQuiet": null
+         },
+         "inventory": {
+          "defs": {},
+          "stacks": {},
+          "wallets": {},
+          "aliases": {}
+         },
+         "names": {
+          "people": {},
+          "seen": {},
+          "taken": {}
+         },
+         "party": {
+          "pc": "ac_astra001",
+          "order": [
+           "ac_astra001"
+          ],
+          "actors": {
+           "ac_astra001": {
+            "id": "ac_astra001",
+            "name": "Astra",
+            "kind": "pc",
+            "level": 1,
+            "xp": 0
+           }
+          },
+          "xpLog": []
+         },
+         "scene": {
+          "place": {
+           "name": "Bluewatch",
+           "kind": "village",
+           "region": ""
+          },
+          "present": []
+         }
+        }
+       },
+       "ops": [
+        {
+         "op": "replace",
+         "path": "/domains/frame/game",
+         "value": "built-in"
+        },
+        {
+         "op": "replace",
+         "path": "/domains/frame/set",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/domains/frame/world",
+         "value": {
+          "pack": "startline",
+          "version": "1.0.0",
+          "hash": "c11a0f3a8ab78b8bf6c7b874229e04d00c0e5f244beaa84a05df391923e227e1"
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 1
+        },
+        {
+         "op": "replace",
+         "path": "/domains/director/time/minutes",
+         "value": 321748260
+        },
+        {
+         "op": "add",
+         "path": "/meta/claims/clock:seed",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 2
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/tripRest",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 3
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/keys/bluewatch",
+         "value": "pl_ym2clgju"
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/placeRefs/pl_ym2clgju",
+         "value": "pack.startline/bluewatch"
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/places/pl_ym2clgju",
+         "value": {
+          "id": "pl_ym2clgju",
+          "name": "Bluewatch",
+          "region": "",
+          "kind": "village",
+          "layer": "",
+          "discovered": true,
+          "rev": 4
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 4
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/worldSeed",
+         "value": "4e1bc76cf574b6c3"
+        },
+        {
+         "op": "add",
+         "path": "/meta/claims/world:seed",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 5
+        },
+        {
+         "op": "replace",
+         "path": "/domains/chronicle/noted",
+         "value": [
+          {
+           "rev": 6,
+           "through": "rc_mv8xvipi",
+           "minutes": 321748260,
+           "from": 223436,
+           "settle": null
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 6
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/people/startline:docker",
+         "value": {
+          "pack": "startline",
+          "eid": "docker",
+          "name": "Odo",
+          "ver": "1.0.0",
+          "sig": "683549bb3572",
+          "joined": 321748260,
+          "where": "Hulkrow",
+          "doing": "Odo wants quiet",
+          "since": 321748260,
+          "alive": true,
+          "met": null,
+          "heard": null,
+          "rev": 7
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/people/startline:officer",
+         "value": {
+          "pack": "startline",
+          "eid": "officer",
+          "name": "Brenna",
+          "ver": "1.0.0",
+          "sig": "f7c8006329b7",
+          "joined": 321748260,
+          "where": "Bluewatch",
+          "doing": "Brenna wants quiet",
+          "since": 321748260,
+          "alive": true,
+          "met": null,
+          "heard": null,
+          "rev": 7
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/prologue",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 7
+        },
+        {
+         "op": "replace",
+         "path": "/domains/cast/meeting",
+         "value": [
+          {
+           "at": 2,
+           "keys": [
+            "startline:officer"
+           ],
+           "rev": 8,
+           "seen": 1,
+           "after": "sw_d1ef1e98e2ec",
+           "gap": 2
+          }
+         ]
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/notes/cn_ktxwtkt6",
+         "value": {
+          "at": 2,
+          "kind": "met",
+          "head": "Paths crossed: Brenna",
+          "tag": "Start line cast · first meeting",
+          "rest": "Why: Brenna brenna wants quiet at Bluewatch, and you are there: your first time here while they are. No roll. The narrator is told to bring them in; a swipe rewrites the scene, not who you meet.",
+          "line": "Paths crossed: Brenna",
+          "rev": 8
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/domains/cast/people/startline:officer/met",
+         "value": {
+          "on": 321748260,
+          "where": "Bluewatch",
+          "why": "place",
+          "reason": "",
+          "rev": 8
+         },
+         "within": "/domains/cast/people/startline:officer"
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 8
+        }
+       ],
+       "receipts": [
+        {
+         "id": "rc_ockwl08q",
+         "type": "packs.frame",
+         "module": "story-block",
+         "cause": "system",
+         "seed": 4111667646,
+         "summary": "The chat frame was written.",
+         "narrate": false,
+         "data": {},
+         "rev": 1
+        },
+        {
+         "id": "rc_dsc0xn5k",
+         "type": "director.seed",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3019018956,
+         "summary": "Story time: October 1, 611, 07:00 am (the start of startline).",
+         "narrate": false,
+         "data": {
+          "minutes": 321748260,
+          "pack": "startline"
+         },
+         "rev": 2
+        },
+        {
+         "id": "rc_phokfqjr",
+         "type": "atlas.mark",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 1389835019,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "tripRest": true
+         },
+         "rev": 3
+        },
+        {
+         "id": "rc_kgd66ouc",
+         "type": "atlas.visit",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2118450814,
+         "summary": "Bluewatch is on the map.",
+         "narrate": false,
+         "data": {
+          "place": "pl_ym2clgju",
+          "created": true
+         },
+         "rev": 4
+        },
+        {
+         "id": "rc_oz2afjv0",
+         "type": "chronicle.world.seed",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3048492122,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "seed": "4e1bc76cf574b6c3"
+         },
+         "rev": 5
+        },
+        {
+         "id": "rc_mv8xvipi",
+         "type": "chronicle.note",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3238884740,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "days": []
+         },
+         "rev": 6
+        },
+        {
+         "id": "rc_5ti61q4q",
+         "type": "cast.sync",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2465216351,
+         "summary": "The cast: 2 joined the world.",
+         "narrate": false,
+         "data": {
+          "added": 2,
+          "updated": 0,
+          "dropped": 0
+         },
+         "rev": 7
+        },
+        {
+         "id": "rc_297hsrzo",
+         "type": "cast.meet",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2351331090,
+         "summary": "Paths crossed: Brenna.",
+         "narrate": false,
+         "data": {
+          "met": 1,
+          "keys": [
+           "startline:officer"
+          ]
+         },
+         "rev": 8
+        }
+       ],
+       "narrated": [],
+       "spans": [
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        }
+       ],
+       "rev": 8,
+       "source": {
+        "logical": "sr_48j1cyig",
+        "swipeKey": "sw_69mdt0ao",
+        "evidence": "ev_56kx1kss",
+        "next": 0
+       },
+       "swipe": 0
+      }
+     }
+    },
+    {
+     "name": "You",
+     "is_user": true,
+     "is_system": false,
+     "mes": "Go on.",
+     "send_date": "",
+     "extra": {}
+    },
+    {
+     "name": "Narrator",
+     "is_user": false,
+     "is_system": false,
+     "mes": "The day passes.\n\n<!-- STORY_SUITE_V2\n<Changes>\n~ place Bluewatch\n</Changes>\n-->",
+     "send_date": "",
+     "swipe_id": 0,
+     "swipes": [
+      "The day passes.\n\n<!-- STORY_SUITE_V2\n<Changes>\n~ place Bluewatch\n</Changes>\n-->"
+     ],
+     "swipe_info": [
+      {
+       "send_date": "",
+       "extra": {
+        "storySuite": {
+         "v": 2,
+         "sid": "sw_f0a0df43a4a9",
+         "ops": [
+          {
+           "op": "replace",
+           "path": "/domains/director/pulse",
+           "value": [
+            {
+             "results": [
+              {
+               "at": 2,
+               "clock": 321748260,
+               "d20": 19,
+               "table": "duo",
+               "kind": "CALM",
+               "intensity": "around",
+               "place": "Bluewatch",
+               "text": ""
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 9
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 10
+          },
+          {
+           "op": "add",
+           "path": "/domains/scene/weather",
+           "value": {
+            "text": "low grey cloud, drizzle",
+            "rev": 11,
+            "key": "day 223436|"
+           }
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 11
+          },
+          {
+           "op": "replace",
+           "path": "/domains/director/time/minutes",
+           "value": 321748320,
+           "was": 321748260
+          },
+          {
+           "op": "add",
+           "path": "/domains/director/time/soft",
+           "value": [
+            {
+             "at": 321748320,
+             "minutes": 60,
+             "sid": "sw_f0a0df43a4a9",
+             "own": 60
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 12
+          },
+          {
+           "op": "add",
+           "path": "/domains/chronicle/conditions",
+           "value": {
+            "unrest@Bluewatch": {
+             "name": "unrest",
+             "scope": "place",
+             "ref": "Bluewatch",
+             "since": 321747840,
+             "why": "the story begins so",
+             "by": "code",
+             "rev": 13,
+             "fadesAt": null
+            }
+           }
+          },
+          {
+           "op": "add",
+           "path": "/domains/chronicle/daily",
+           "value": [
+            {
+             "seed": "4e1bc76cf574b6c3",
+             "start": 223436,
+             "day": 223436,
+             "events": {},
+             "anchors": {
+              "set:unrest": [
+               223436
+              ],
+              "set:unrest@Bluewatch": [
+               223436
+              ],
+              "fact:early-flood": [
+               223436
+              ]
+             },
+             "lastMajor": {},
+             "cast": {},
+             "standings": {},
+             "facts": {
+              "early-flood": {
+               "text": "",
+               "day": 223436
+              }
+             },
+             "masks": {},
+             "minors": [],
+             "cooldowns": {}
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 13
+          }
+         ],
+         "receipts": [
+          {
+           "id": "rc_ybdmhebv",
+           "type": "director.pulse",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 2750445606,
+           "summary": "",
+           "narrate": false,
+           "data": {
+            "keep": true,
+            "kind": "CALM",
+            "d20": 19
+           },
+           "rev": 9,
+           "afterCapture": true,
+           "beforeGenerate": true,
+           "replan": {
+            "payload": {
+             "at": 2,
+             "age": 1,
+             "reach": 3,
+             "pulse": 2,
+             "unseen": 1,
+             "persona": ""
+            }
+           }
+          },
+          {
+           "id": "rc_cw0sx9v0",
+           "type": "capture.place",
+           "module": "story-block",
+           "cause": "story",
+           "seed": 954529636,
+           "summary": "Bluewatch is described anew.",
+           "narrate": false,
+           "data": {
+            "name": "Bluewatch",
+            "kind": "village",
+            "region": "",
+            "moved": false,
+            "present": [],
+            "left": []
+           },
+           "rev": 10,
+           "line": "f9ceed1f"
+          },
+          {
+           "id": "rc_63o3f2gb",
+           "type": "scene.weather",
+           "module": "story-block",
+           "cause": "system",
+           "seed": 3269699099,
+           "summary": "The weather: low grey cloud, drizzle.",
+           "narrate": false,
+           "data": {
+            "text": "low grey cloud, drizzle",
+            "key": "day 223436|"
+           },
+           "rev": 11,
+           "afterCapture": true,
+           "replan": {
+            "payload": {
+             "text": "low grey cloud, drizzle",
+             "key": "day 223436|"
+            }
+           }
+          },
+          {
+           "id": "rc_m6p7xvqa",
+           "type": "director.advance",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 3115208171,
+           "summary": "Story time: October 1, 611, 08:00 am (1 h on: no time line in the reply).",
+           "narrate": false,
+           "data": {
+            "minutes": 321748320,
+            "from": 321748260,
+            "advanced": 60,
+            "cause": "world-clock",
+            "reason": "no time line in the reply"
+           },
+           "rev": 12,
+           "afterCapture": true,
+           "replan": {
+            "payload": {
+             "minutes": 60,
+             "cause": "world-clock",
+             "reason": "no time line in the reply",
+             "soft": true
+            }
+           }
+          },
+          {
+           "id": "rc_uw2xkyzf",
+           "type": "chronicle.world.daily",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 2659677378,
+           "summary": "",
+           "narrate": false,
+           "data": {
+            "from": 223436,
+            "to": 223436,
+            "days": 1,
+            "fired": [],
+            "warnings": []
+           },
+           "rev": 13,
+           "afterCapture": true,
+           "replan": {
+            "payload": {}
+           }
+          }
+         ],
+         "narrated": [
+          "rc_ybdmhebv"
+         ],
+         "spans": [
+          {
+           "n": 2,
+           "story": false
+          },
+          {
+           "n": 1,
+           "story": true
+          },
+          {
+           "n": 2,
+           "story": false
+          },
+          {
+           "n": 3,
+           "story": false
+          },
+          {
+           "n": 3,
+           "story": false
+          }
+         ],
+         "source": {
+          "logical": "sr_9jn3aqza",
+          "swipeKey": "sw_bzhqc2fy",
+          "evidence": "ev_9hzc8hpz",
+          "next": 0
+         },
+         "rev": 13,
+         "swipe": 0,
+         "mark": {
+          "t": "6f0123df:15",
+          "d": ""
+         },
+         "foeCap": 20,
+         "rules": [
+          "ageAnchor",
+          "assistFaction",
+          "assistFactionFresh",
+          "assistPlace",
+          "assistPresent",
+          "caretWords",
+          "carryRoster",
+          "checks",
+          "clockFace",
+          "clockMonth",
+          "companionGear",
+          "companionKnownLevel",
+          "companionMatch",
+          "consumableRecovery",
+          "diceInOrder",
+          "diedAny",
+          "downtimeXp",
+          "factionTags",
+          "foeBandsFine",
+          "foeSteps",
+          "foesClear",
+          "foesFresh",
+          "gearFinesse",
+          "gearOrder",
+          "hitWear",
+          "itemIds",
+          "mountRiders",
+          "npcToward",
+          "oneCoin",
+          "packPlaceIds",
+          "partyFields",
+          "partyFour",
+          "partyLeft",
+          "partyRoom",
+          "placeFromMap",
+          "placeInside",
+          "prologueStart",
+          "restCurrent",
+          "revealNext",
+          "skillPractice",
+          "supplyKind",
+          "xpAimedFirst",
+          "xpCountsDown",
+          "xpKept",
+          "youBody",
+          "youLook",
+          "youRank"
+         ]
+        }
+       }
+      }
+     ],
+     "extra": {
+      "storySuite": {
+       "v": 2,
+       "sid": "sw_f0a0df43a4a9",
+       "ops": [
+        {
+         "op": "replace",
+         "path": "/domains/director/pulse",
+         "value": [
+          {
+           "results": [
+            {
+             "at": 2,
+             "clock": 321748260,
+             "d20": 19,
+             "table": "duo",
+             "kind": "CALM",
+             "intensity": "around",
+             "place": "Bluewatch",
+             "text": ""
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 9
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 10
+        },
+        {
+         "op": "add",
+         "path": "/domains/scene/weather",
+         "value": {
+          "text": "low grey cloud, drizzle",
+          "rev": 11,
+          "key": "day 223436|"
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 11
+        },
+        {
+         "op": "replace",
+         "path": "/domains/director/time/minutes",
+         "value": 321748320,
+         "was": 321748260
+        },
+        {
+         "op": "add",
+         "path": "/domains/director/time/soft",
+         "value": [
+          {
+           "at": 321748320,
+           "minutes": 60,
+           "sid": "sw_f0a0df43a4a9",
+           "own": 60
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 12
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/conditions",
+         "value": {
+          "unrest@Bluewatch": {
+           "name": "unrest",
+           "scope": "place",
+           "ref": "Bluewatch",
+           "since": 321747840,
+           "why": "the story begins so",
+           "by": "code",
+           "rev": 13,
+           "fadesAt": null
+          }
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/daily",
+         "value": [
+          {
+           "seed": "4e1bc76cf574b6c3",
+           "start": 223436,
+           "day": 223436,
+           "events": {},
+           "anchors": {
+            "set:unrest": [
+             223436
+            ],
+            "set:unrest@Bluewatch": [
+             223436
+            ],
+            "fact:early-flood": [
+             223436
+            ]
+           },
+           "lastMajor": {},
+           "cast": {},
+           "standings": {},
+           "facts": {
+            "early-flood": {
+             "text": "",
+             "day": 223436
+            }
+           },
+           "masks": {},
+           "minors": [],
+           "cooldowns": {}
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 13
+        }
+       ],
+       "receipts": [
+        {
+         "id": "rc_ybdmhebv",
+         "type": "director.pulse",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2750445606,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "keep": true,
+          "kind": "CALM",
+          "d20": 19
+         },
+         "rev": 9,
+         "afterCapture": true,
+         "beforeGenerate": true,
+         "replan": {
+          "payload": {
+           "at": 2,
+           "age": 1,
+           "reach": 3,
+           "pulse": 2,
+           "unseen": 1,
+           "persona": ""
+          }
+         }
+        },
+        {
+         "id": "rc_cw0sx9v0",
+         "type": "capture.place",
+         "module": "story-block",
+         "cause": "story",
+         "seed": 954529636,
+         "summary": "Bluewatch is described anew.",
+         "narrate": false,
+         "data": {
+          "name": "Bluewatch",
+          "kind": "village",
+          "region": "",
+          "moved": false,
+          "present": [],
+          "left": []
+         },
+         "rev": 10,
+         "line": "f9ceed1f"
+        },
+        {
+         "id": "rc_63o3f2gb",
+         "type": "scene.weather",
+         "module": "story-block",
+         "cause": "system",
+         "seed": 3269699099,
+         "summary": "The weather: low grey cloud, drizzle.",
+         "narrate": false,
+         "data": {
+          "text": "low grey cloud, drizzle",
+          "key": "day 223436|"
+         },
+         "rev": 11,
+         "afterCapture": true,
+         "replan": {
+          "payload": {
+           "text": "low grey cloud, drizzle",
+           "key": "day 223436|"
+          }
+         }
+        },
+        {
+         "id": "rc_m6p7xvqa",
+         "type": "director.advance",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3115208171,
+         "summary": "Story time: October 1, 611, 08:00 am (1 h on: no time line in the reply).",
+         "narrate": false,
+         "data": {
+          "minutes": 321748320,
+          "from": 321748260,
+          "advanced": 60,
+          "cause": "world-clock",
+          "reason": "no time line in the reply"
+         },
+         "rev": 12,
+         "afterCapture": true,
+         "replan": {
+          "payload": {
+           "minutes": 60,
+           "cause": "world-clock",
+           "reason": "no time line in the reply",
+           "soft": true
+          }
+         }
+        },
+        {
+         "id": "rc_uw2xkyzf",
+         "type": "chronicle.world.daily",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2659677378,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "from": 223436,
+          "to": 223436,
+          "days": 1,
+          "fired": [],
+          "warnings": []
+         },
+         "rev": 13,
+         "afterCapture": true,
+         "replan": {
+          "payload": {}
+         }
+        }
+       ],
+       "narrated": [
+        "rc_ybdmhebv"
+       ],
+       "spans": [
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 1,
+         "story": true
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        }
+       ],
+       "source": {
+        "logical": "sr_9jn3aqza",
+        "swipeKey": "sw_bzhqc2fy",
+        "evidence": "ev_9hzc8hpz",
+        "next": 0
+       },
+       "rev": 13,
+       "swipe": 0,
+       "mark": {
+        "t": "6f0123df:15",
+        "d": ""
+       },
+       "foeCap": 20,
+       "rules": [
+        "ageAnchor",
+        "assistFaction",
+        "assistFactionFresh",
+        "assistPlace",
+        "assistPresent",
+        "caretWords",
+        "carryRoster",
+        "checks",
+        "clockFace",
+        "clockMonth",
+        "companionGear",
+        "companionKnownLevel",
+        "companionMatch",
+        "consumableRecovery",
+        "diceInOrder",
+        "diedAny",
+        "downtimeXp",
+        "factionTags",
+        "foeBandsFine",
+        "foeSteps",
+        "foesClear",
+        "foesFresh",
+        "gearFinesse",
+        "gearOrder",
+        "hitWear",
+        "itemIds",
+        "mountRiders",
+        "npcToward",
+        "oneCoin",
+        "packPlaceIds",
+        "partyFields",
+        "partyFour",
+        "partyLeft",
+        "partyRoom",
+        "placeFromMap",
+        "placeInside",
+        "prologueStart",
+        "restCurrent",
+        "revealNext",
+        "skillPractice",
+        "supplyKind",
+        "xpAimedFirst",
+        "xpCountsDown",
+        "xpKept",
+        "youBody",
+        "youLook",
+        "youRank"
+       ]
+      }
+     }
+    }
+   ],
+   "loaded": {
+    "requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "prompts": "0cc5f96e58d5a8b0503e4ac0674e9ac87a7dfa4f2376e61365862a408c058f7e",
+    "state": "00da71e519dfa1dfa38f075c02aabd19366d8e7573d334558a7de7ca5de7d39b",
+    "texts": "cd4ec10e663cc3732bb69f144d0e2d6e63921ff91b1a2a32cd77ebc717b0c686",
+    "records": "55d8faaba5fa8c1c8ca324ff0f64d870fa55fa1ee9ca06019c4b8fc7c3a7a865",
+    "problems": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "played": {
+    "requests": "daa6a49e2d86b33da53440402c316ea8845692e833ed2cd6fe81431142d33a5e",
+    "prompts": "e8da3ab5f4baa3772060aa3c355bc9520c21747b4e5e9b58f61c068968624e28",
+    "state": "af6612bc9ace1603a088ff2fc89a0f699f80baf51e6e2376ff515ea51cfcbc3e",
+    "texts": "c00d59b27d0e71cd32064c3ae65408ba66ab3a5e2693b728b7b42e788873518f",
+    "records": "2ef2a4c42d65ec06099d4f90c4e2464333b07cb33e2273bd9c8d61675a4de300",
+    "problems": "caa55a9bff83acf4b83cb1aa5f40341d11674ad807c5d7eefdec3694297d0dd1"
+   }
+  },
+  "numbered": {
+   "chat": [
+    {
+     "name": "Narrator",
+     "is_user": false,
+     "is_system": false,
+     "mes": "~ Start of Chapter 1 ~\nMorning comes with tar on the air.",
+     "send_date": "",
+     "swipe_id": 0,
+     "swipes": [
+      "~ Start of Chapter 1 ~\nMorning comes with tar on the air."
+     ],
+     "swipe_info": [
+      {
+       "send_date": "",
+       "extra": {}
+      }
+     ],
+     "extra": {
+      "storySuite": {
+       "v": 2,
+       "sid": "sw_d1ef1e98e2ec",
+       "checkpoint": {
+        "v": 2,
+        "meta": {
+         "rev": 0,
+         "claims": {}
+        },
+        "domains": {
+         "arc": {
+          "arcs": {},
+          "ends": {}
+         },
+         "atlas": {
+          "places": {},
+          "routes": {},
+          "keys": {},
+          "focus": null,
+          "regions": {},
+          "placeRegions": {},
+          "placeRefs": {},
+          "danger": {
+           "world": null,
+           "regions": {},
+           "places": {}
+          },
+          "writes": {}
+         },
+         "away": {
+          "away": {}
+         },
+         "cast": {
+          "people": {},
+          "notes": {},
+          "day": null,
+          "meeting": null
+         },
+         "checks": {
+          "policy": {
+           "actors": {},
+           "defaultActor": null
+          },
+          "writes": {},
+          "log": {}
+         },
+         "chronicle": {
+          "events": {},
+          "factions": {},
+          "seen": [
+           {}
+          ],
+          "seenAt": {},
+          "round": 0,
+          "surfaced": null,
+          "days": {},
+          "written": null,
+          "dayFacts": {},
+          "noted": null,
+          "questLog": {}
+         },
+         "combat": {
+          "beaten": []
+         },
+         "director": {
+          "time": {
+           "minutes": null
+          },
+          "threads": {},
+          "keys": {},
+          "writes": {},
+          "problems": {},
+          "steps": {},
+          "turn": {
+           "n": 0,
+           "now": null
+          },
+          "checked": null,
+          "recap": null,
+          "initiative": null,
+          "pulse": null,
+          "pulseQuiet": null
+         },
+         "inventory": {
+          "defs": {},
+          "stacks": {},
+          "wallets": {},
+          "aliases": {}
+         },
+         "names": {
+          "people": {},
+          "seen": {},
+          "taken": {}
+         },
+         "party": {
+          "pc": "ac_astra001",
+          "order": [
+           "ac_astra001"
+          ],
+          "actors": {
+           "ac_astra001": {
+            "id": "ac_astra001",
+            "name": "Astra",
+            "kind": "pc",
+            "level": 1,
+            "xp": 0
+           }
+          },
+          "xpLog": []
+         },
+         "scene": {
+          "place": {
+           "name": "Bluewatch",
+           "kind": "village",
+           "region": ""
+          },
+          "present": []
+         }
+        }
+       },
+       "ops": [
+        {
+         "op": "replace",
+         "path": "/domains/frame/game",
+         "value": "built-in"
+        },
+        {
+         "op": "replace",
+         "path": "/domains/frame/set",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/domains/frame/world",
+         "value": {
+          "pack": "startline",
+          "version": "1.0.0",
+          "hash": "c11a0f3a8ab78b8bf6c7b874229e04d00c0e5f244beaa84a05df391923e227e1"
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 1
+        },
+        {
+         "op": "replace",
+         "path": "/domains/director/time/minutes",
+         "value": 321748260
+        },
+        {
+         "op": "add",
+         "path": "/meta/claims/clock:seed",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 2
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/tripRest",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 3
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/keys/bluewatch",
+         "value": "pl_ym2clgju"
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/placeRefs/pl_ym2clgju",
+         "value": "pack.startline/bluewatch"
+        },
+        {
+         "op": "add",
+         "path": "/domains/atlas/places/pl_ym2clgju",
+         "value": {
+          "id": "pl_ym2clgju",
+          "name": "Bluewatch",
+          "region": "",
+          "kind": "village",
+          "layer": "",
+          "discovered": true,
+          "rev": 4
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 4
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/worldSeed",
+         "value": "4e1bc76cf574b6c3"
+        },
+        {
+         "op": "add",
+         "path": "/meta/claims/world:seed",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 5
+        },
+        {
+         "op": "replace",
+         "path": "/domains/chronicle/noted",
+         "value": [
+          {
+           "rev": 6,
+           "through": "rc_mv8xvipi",
+           "minutes": 321748260,
+           "from": 223436,
+           "settle": null
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 6
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/people/startline:docker",
+         "value": {
+          "pack": "startline",
+          "eid": "docker",
+          "name": "Odo",
+          "ver": "1.0.0",
+          "sig": "683549bb3572",
+          "joined": 321748260,
+          "where": "Hulkrow",
+          "doing": "Odo wants quiet",
+          "since": 321748260,
+          "alive": true,
+          "met": null,
+          "heard": null,
+          "rev": 7
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/people/startline:officer",
+         "value": {
+          "pack": "startline",
+          "eid": "officer",
+          "name": "Brenna",
+          "ver": "1.0.0",
+          "sig": "f7c8006329b7",
+          "joined": 321748260,
+          "where": "Bluewatch",
+          "doing": "Brenna wants quiet",
+          "since": 321748260,
+          "alive": true,
+          "met": null,
+          "heard": null,
+          "rev": 7
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/prologue",
+         "value": true
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 7
+        },
+        {
+         "op": "replace",
+         "path": "/domains/cast/meeting",
+         "value": [
+          {
+           "at": 2,
+           "keys": [
+            "startline:officer"
+           ],
+           "rev": 8,
+           "seen": 1,
+           "after": "sw_d1ef1e98e2ec",
+           "gap": 2
+          }
+         ]
+        },
+        {
+         "op": "add",
+         "path": "/domains/cast/notes/cn_ktxwtkt6",
+         "value": {
+          "at": 2,
+          "kind": "met",
+          "head": "Paths crossed: Brenna",
+          "tag": "Start line cast · first meeting",
+          "rest": "Why: Brenna brenna wants quiet at Bluewatch, and you are there: your first time here while they are. No roll. The narrator is told to bring them in; a swipe rewrites the scene, not who you meet.",
+          "line": "Paths crossed: Brenna",
+          "rev": 8
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/domains/cast/people/startline:officer/met",
+         "value": {
+          "on": 321748260,
+          "where": "Bluewatch",
+          "why": "place",
+          "reason": "",
+          "rev": 8
+         },
+         "within": "/domains/cast/people/startline:officer"
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 8
+        }
+       ],
+       "receipts": [
+        {
+         "id": "rc_ockwl08q",
+         "type": "packs.frame",
+         "module": "story-block",
+         "cause": "system",
+         "seed": 4111667646,
+         "summary": "The chat frame was written.",
+         "narrate": false,
+         "data": {},
+         "rev": 1
+        },
+        {
+         "id": "rc_dsc0xn5k",
+         "type": "director.seed",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3019018956,
+         "summary": "Story time: October 1, 611, 07:00 am (the start of startline).",
+         "narrate": false,
+         "data": {
+          "minutes": 321748260,
+          "pack": "startline"
+         },
+         "rev": 2
+        },
+        {
+         "id": "rc_phokfqjr",
+         "type": "atlas.mark",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 1389835019,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "tripRest": true
+         },
+         "rev": 3
+        },
+        {
+         "id": "rc_kgd66ouc",
+         "type": "atlas.visit",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2118450814,
+         "summary": "Bluewatch is on the map.",
+         "narrate": false,
+         "data": {
+          "place": "pl_ym2clgju",
+          "created": true
+         },
+         "rev": 4
+        },
+        {
+         "id": "rc_oz2afjv0",
+         "type": "chronicle.world.seed",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3048492122,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "seed": "4e1bc76cf574b6c3"
+         },
+         "rev": 5
+        },
+        {
+         "id": "rc_mv8xvipi",
+         "type": "chronicle.note",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3238884740,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "days": []
+         },
+         "rev": 6
+        },
+        {
+         "id": "rc_5ti61q4q",
+         "type": "cast.sync",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2465216351,
+         "summary": "The cast: 2 joined the world.",
+         "narrate": false,
+         "data": {
+          "added": 2,
+          "updated": 0,
+          "dropped": 0
+         },
+         "rev": 7
+        },
+        {
+         "id": "rc_297hsrzo",
+         "type": "cast.meet",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2351331090,
+         "summary": "Paths crossed: Brenna.",
+         "narrate": false,
+         "data": {
+          "met": 1,
+          "keys": [
+           "startline:officer"
+          ]
+         },
+         "rev": 8
+        }
+       ],
+       "narrated": [],
+       "spans": [
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        },
+        {
+         "n": 4,
+         "story": false
+        }
+       ],
+       "rev": 8,
+       "source": {
+        "logical": "sr_48j1cyig",
+        "swipeKey": "sw_69mdt0ao",
+        "evidence": "ev_56kx1kss",
+        "next": 0
+       },
+       "swipe": 0,
+       "mark": {
+        "t": "2670a549:40",
+        "d": ""
+       }
+      }
+     }
+    },
+    {
+     "name": "You",
+     "is_user": true,
+     "is_system": false,
+     "mes": "Go on.",
+     "send_date": "",
+     "extra": {}
+    },
+    {
+     "name": "Narrator",
+     "is_user": false,
+     "is_system": false,
+     "mes": "The day passes.\n\n<!-- STORY_SUITE_V2\n<Changes>\n~ place Bluewatch\n</Changes>\n-->",
+     "send_date": "",
+     "swipe_id": 0,
+     "swipes": [
+      "The day passes.\n\n<!-- STORY_SUITE_V2\n<Changes>\n~ place Bluewatch\n</Changes>\n-->"
+     ],
+     "swipe_info": [
+      {
+       "send_date": "",
+       "extra": {
+        "storySuite": {
+         "v": 2,
+         "sid": "sw_f0a0df43a4a9",
+         "ops": [
+          {
+           "op": "replace",
+           "path": "/domains/director/pulse",
+           "value": [
+            {
+             "results": [
+              {
+               "at": 2,
+               "clock": 321748260,
+               "d20": 19,
+               "table": "duo",
+               "kind": "CALM",
+               "intensity": "around",
+               "place": "Bluewatch",
+               "text": ""
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 9
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 10
+          },
+          {
+           "op": "add",
+           "path": "/domains/scene/weather",
+           "value": {
+            "text": "low grey cloud, drizzle",
+            "rev": 11,
+            "key": "day 223436|"
+           }
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 11
+          },
+          {
+           "op": "replace",
+           "path": "/domains/director/time/minutes",
+           "value": 321748320,
+           "was": 321748260
+          },
+          {
+           "op": "add",
+           "path": "/domains/director/time/soft",
+           "value": [
+            {
+             "at": 321748320,
+             "minutes": 60,
+             "sid": "sw_f0a0df43a4a9",
+             "own": 60
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 12
+          },
+          {
+           "op": "add",
+           "path": "/domains/chronicle/conditions",
+           "value": {
+            "unrest@Bluewatch": {
+             "name": "unrest",
+             "scope": "place",
+             "ref": "Bluewatch",
+             "since": 321747840,
+             "why": "the story begins so",
+             "by": "code",
+             "rev": 13,
+             "fadesAt": null
+            }
+           }
+          },
+          {
+           "op": "add",
+           "path": "/domains/chronicle/daily",
+           "value": [
+            {
+             "seed": "4e1bc76cf574b6c3",
+             "start": 223436,
+             "day": 223436,
+             "events": {},
+             "anchors": {
+              "set:unrest": [
+               223436
+              ],
+              "set:unrest@Bluewatch": [
+               223436
+              ],
+              "fact:early-flood": [
+               223436
+              ]
+             },
+             "lastMajor": {},
+             "cast": {},
+             "standings": {},
+             "facts": {
+              "early-flood": {
+               "text": "",
+               "day": 223436
+              }
+             },
+             "masks": {},
+             "minors": [],
+             "cooldowns": {}
+            }
+           ]
+          },
+          {
+           "op": "replace",
+           "path": "/meta/rev",
+           "value": 13
+          }
+         ],
+         "receipts": [
+          {
+           "id": "rc_ybdmhebv",
+           "type": "director.pulse",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 2750445606,
+           "summary": "",
+           "narrate": false,
+           "data": {
+            "keep": true,
+            "kind": "CALM",
+            "d20": 19
+           },
+           "rev": 9,
+           "afterCapture": true,
+           "beforeGenerate": true,
+           "replan": {
+            "payload": {
+             "at": 2,
+             "age": 1,
+             "reach": 3,
+             "pulse": 2,
+             "unseen": 1,
+             "persona": ""
+            }
+           }
+          },
+          {
+           "id": "rc_cw0sx9v0",
+           "type": "capture.place",
+           "module": "story-block",
+           "cause": "story",
+           "seed": 954529636,
+           "summary": "Bluewatch is described anew.",
+           "narrate": false,
+           "data": {
+            "name": "Bluewatch",
+            "kind": "village",
+            "region": "",
+            "moved": false,
+            "present": [],
+            "left": []
+           },
+           "rev": 10,
+           "line": "f9ceed1f"
+          },
+          {
+           "id": "rc_63o3f2gb",
+           "type": "scene.weather",
+           "module": "story-block",
+           "cause": "system",
+           "seed": 3269699099,
+           "summary": "The weather: low grey cloud, drizzle.",
+           "narrate": false,
+           "data": {
+            "text": "low grey cloud, drizzle",
+            "key": "day 223436|"
+           },
+           "rev": 11,
+           "afterCapture": true,
+           "replan": {
+            "payload": {
+             "text": "low grey cloud, drizzle",
+             "key": "day 223436|"
+            }
+           }
+          },
+          {
+           "id": "rc_m6p7xvqa",
+           "type": "director.advance",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 3115208171,
+           "summary": "Story time: October 1, 611, 08:00 am (1 h on: no time line in the reply).",
+           "narrate": false,
+           "data": {
+            "minutes": 321748320,
+            "from": 321748260,
+            "advanced": 60,
+            "cause": "world-clock",
+            "reason": "no time line in the reply"
+           },
+           "rev": 12,
+           "afterCapture": true,
+           "replan": {
+            "payload": {
+             "minutes": 60,
+             "cause": "world-clock",
+             "reason": "no time line in the reply",
+             "soft": true
+            }
+           }
+          },
+          {
+           "id": "rc_uw2xkyzf",
+           "type": "chronicle.world.daily",
+           "module": "story-director",
+           "cause": "system",
+           "seed": 2659677378,
+           "summary": "",
+           "narrate": false,
+           "data": {
+            "from": 223436,
+            "to": 223436,
+            "days": 1,
+            "fired": [],
+            "warnings": []
+           },
+           "rev": 13,
+           "afterCapture": true,
+           "replan": {
+            "payload": {}
+           }
+          }
+         ],
+         "narrated": [
+          "rc_ybdmhebv"
+         ],
+         "spans": [
+          {
+           "n": 2,
+           "story": false
+          },
+          {
+           "n": 1,
+           "story": true
+          },
+          {
+           "n": 2,
+           "story": false
+          },
+          {
+           "n": 3,
+           "story": false
+          },
+          {
+           "n": 3,
+           "story": false
+          }
+         ],
+         "source": {
+          "logical": "sr_9jn3aqza",
+          "swipeKey": "sw_bzhqc2fy",
+          "evidence": "ev_9hzc8hpz",
+          "next": 0
+         },
+         "rev": 13,
+         "swipe": 0,
+         "mark": {
+          "t": "6f0123df:15",
+          "d": ""
+         },
+         "foeCap": 20,
+         "rules": [
+          "ageAnchor",
+          "assistFaction",
+          "assistFactionFresh",
+          "assistPlace",
+          "assistPresent",
+          "caretWords",
+          "carryRoster",
+          "checks",
+          "clockFace",
+          "clockMonth",
+          "companionGear",
+          "companionKnownLevel",
+          "companionMatch",
+          "consumableRecovery",
+          "diceInOrder",
+          "diedAny",
+          "downtimeXp",
+          "factionTags",
+          "foeBandsFine",
+          "foeSteps",
+          "foesClear",
+          "foesFresh",
+          "gearFinesse",
+          "gearOrder",
+          "hitWear",
+          "itemIds",
+          "mountRiders",
+          "npcToward",
+          "oneCoin",
+          "packPlaceIds",
+          "partyFields",
+          "partyFour",
+          "partyLeft",
+          "partyRoom",
+          "placeFromMap",
+          "placeInside",
+          "prologueStart",
+          "restCurrent",
+          "revealNext",
+          "skillPractice",
+          "supplyKind",
+          "xpAimedFirst",
+          "xpCountsDown",
+          "xpKept",
+          "youBody",
+          "youLook",
+          "youRank"
+         ]
+        }
+       }
+      }
+     ],
+     "extra": {
+      "storySuite": {
+       "v": 2,
+       "sid": "sw_f0a0df43a4a9",
+       "ops": [
+        {
+         "op": "replace",
+         "path": "/domains/director/pulse",
+         "value": [
+          {
+           "results": [
+            {
+             "at": 2,
+             "clock": 321748260,
+             "d20": 19,
+             "table": "duo",
+             "kind": "CALM",
+             "intensity": "around",
+             "place": "Bluewatch",
+             "text": ""
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 9
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 10
+        },
+        {
+         "op": "add",
+         "path": "/domains/scene/weather",
+         "value": {
+          "text": "low grey cloud, drizzle",
+          "rev": 11,
+          "key": "day 223436|"
+         }
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 11
+        },
+        {
+         "op": "replace",
+         "path": "/domains/director/time/minutes",
+         "value": 321748320,
+         "was": 321748260
+        },
+        {
+         "op": "add",
+         "path": "/domains/director/time/soft",
+         "value": [
+          {
+           "at": 321748320,
+           "minutes": 60,
+           "sid": "sw_f0a0df43a4a9",
+           "own": 60
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 12
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/conditions",
+         "value": {
+          "unrest@Bluewatch": {
+           "name": "unrest",
+           "scope": "place",
+           "ref": "Bluewatch",
+           "since": 321747840,
+           "why": "the story begins so",
+           "by": "code",
+           "rev": 13,
+           "fadesAt": null
+          }
+         }
+        },
+        {
+         "op": "add",
+         "path": "/domains/chronicle/daily",
+         "value": [
+          {
+           "seed": "4e1bc76cf574b6c3",
+           "start": 223436,
+           "day": 223436,
+           "events": {},
+           "anchors": {
+            "set:unrest": [
+             223436
+            ],
+            "set:unrest@Bluewatch": [
+             223436
+            ],
+            "fact:early-flood": [
+             223436
+            ]
+           },
+           "lastMajor": {},
+           "cast": {},
+           "standings": {},
+           "facts": {
+            "early-flood": {
+             "text": "",
+             "day": 223436
+            }
+           },
+           "masks": {},
+           "minors": [],
+           "cooldowns": {}
+          }
+         ]
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 13
+        }
+       ],
+       "receipts": [
+        {
+         "id": "rc_ybdmhebv",
+         "type": "director.pulse",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2750445606,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "keep": true,
+          "kind": "CALM",
+          "d20": 19
+         },
+         "rev": 9,
+         "afterCapture": true,
+         "beforeGenerate": true,
+         "replan": {
+          "payload": {
+           "at": 2,
+           "age": 1,
+           "reach": 3,
+           "pulse": 2,
+           "unseen": 1,
+           "persona": ""
+          }
+         }
+        },
+        {
+         "id": "rc_cw0sx9v0",
+         "type": "capture.place",
+         "module": "story-block",
+         "cause": "story",
+         "seed": 954529636,
+         "summary": "Bluewatch is described anew.",
+         "narrate": false,
+         "data": {
+          "name": "Bluewatch",
+          "kind": "village",
+          "region": "",
+          "moved": false,
+          "present": [],
+          "left": []
+         },
+         "rev": 10,
+         "line": "f9ceed1f"
+        },
+        {
+         "id": "rc_63o3f2gb",
+         "type": "scene.weather",
+         "module": "story-block",
+         "cause": "system",
+         "seed": 3269699099,
+         "summary": "The weather: low grey cloud, drizzle.",
+         "narrate": false,
+         "data": {
+          "text": "low grey cloud, drizzle",
+          "key": "day 223436|"
+         },
+         "rev": 11,
+         "afterCapture": true,
+         "replan": {
+          "payload": {
+           "text": "low grey cloud, drizzle",
+           "key": "day 223436|"
+          }
+         }
+        },
+        {
+         "id": "rc_m6p7xvqa",
+         "type": "director.advance",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 3115208171,
+         "summary": "Story time: October 1, 611, 08:00 am (1 h on: no time line in the reply).",
+         "narrate": false,
+         "data": {
+          "minutes": 321748320,
+          "from": 321748260,
+          "advanced": 60,
+          "cause": "world-clock",
+          "reason": "no time line in the reply"
+         },
+         "rev": 12,
+         "afterCapture": true,
+         "replan": {
+          "payload": {
+           "minutes": 60,
+           "cause": "world-clock",
+           "reason": "no time line in the reply",
+           "soft": true
+          }
+         }
+        },
+        {
+         "id": "rc_uw2xkyzf",
+         "type": "chronicle.world.daily",
+         "module": "story-director",
+         "cause": "system",
+         "seed": 2659677378,
+         "summary": "",
+         "narrate": false,
+         "data": {
+          "from": 223436,
+          "to": 223436,
+          "days": 1,
+          "fired": [],
+          "warnings": []
+         },
+         "rev": 13,
+         "afterCapture": true,
+         "replan": {
+          "payload": {}
+         }
+        }
+       ],
+       "narrated": [
+        "rc_ybdmhebv"
+       ],
+       "spans": [
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 1,
+         "story": true
+        },
+        {
+         "n": 2,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        },
+        {
+         "n": 3,
+         "story": false
+        }
+       ],
+       "source": {
+        "logical": "sr_9jn3aqza",
+        "swipeKey": "sw_bzhqc2fy",
+        "evidence": "ev_9hzc8hpz",
+        "next": 0
+       },
+       "rev": 13,
+       "swipe": 0,
+       "mark": {
+        "t": "6f0123df:15",
+        "d": ""
+       },
+       "foeCap": 20,
+       "rules": [
+        "ageAnchor",
+        "assistFaction",
+        "assistFactionFresh",
+        "assistPlace",
+        "assistPresent",
+        "caretWords",
+        "carryRoster",
+        "checks",
+        "clockFace",
+        "clockMonth",
+        "companionGear",
+        "companionKnownLevel",
+        "companionMatch",
+        "consumableRecovery",
+        "diceInOrder",
+        "diedAny",
+        "downtimeXp",
+        "factionTags",
+        "foeBandsFine",
+        "foeSteps",
+        "foesClear",
+        "foesFresh",
+        "gearFinesse",
+        "gearOrder",
+        "hitWear",
+        "itemIds",
+        "mountRiders",
+        "npcToward",
+        "oneCoin",
+        "packPlaceIds",
+        "partyFields",
+        "partyFour",
+        "partyLeft",
+        "partyRoom",
+        "placeFromMap",
+        "placeInside",
+        "prologueStart",
+        "restCurrent",
+        "revealNext",
+        "skillPractice",
+        "supplyKind",
+        "xpAimedFirst",
+        "xpCountsDown",
+        "xpKept",
+        "youBody",
+        "youLook",
+        "youRank"
+       ]
+      }
+     }
+    }
+   ],
+   "loaded": {
+    "requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "prompts": "0cc5f96e58d5a8b0503e4ac0674e9ac87a7dfa4f2376e61365862a408c058f7e",
+    "state": "00da71e519dfa1dfa38f075c02aabd19366d8e7573d334558a7de7ca5de7d39b",
+    "texts": "edcad83673239c978d241759b73f5d5ae8871cfe91590ded9e4b3d272bb72afe",
+    "records": "39fb3a25ed1e9dd8973e0746f5398ae5b026a11b48813cfbb7813e66440ccb53",
+    "problems": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "played": {
+    "requests": "1044cdf0628ae43106c195768569955112a4668444ff201a878a244f583adab1",
+    "prompts": "e8da3ab5f4baa3772060aa3c355bc9520c21747b4e5e9b58f61c068968624e28",
+    "state": "af6612bc9ace1603a088ff2fc89a0f699f80baf51e6e2376ff515ea51cfcbc3e",
+    "texts": "58be6ec40ccdbd426b00f240f123044f091226ead22b028a2608a7ee4c282843",
+    "records": "9aee734ba237eb3406b54a8b1e351a1f53c690f11060302c2f43f59d94788559",
+    "problems": "caa55a9bff83acf4b83cb1aa5f40341d11674ad807c5d7eefdec3694297d0dd1"
+   }
+  }
+ }
+}

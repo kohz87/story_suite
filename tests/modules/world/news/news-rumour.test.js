@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { buildGeo } from '../../../../modules/world/daily/geo.js';
 import { heardHere } from '../../../../modules/world/world/news.js';
+import { reachTag } from '../../../../modules/world/world/news-rumour.js';
 import { DAY, hostFor } from './helpers.js';
 import { clockAt, makeState, sceneAt } from '../chronicle/helpers/fake-ctx.js';
 
@@ -37,4 +39,9 @@ test('realm news reaches the realm as fact and adjacent realms as rumour; world 
     assert.deepEqual(at('Faraway', 40, { reach: 'world' }), [['fact', 'Shackles City']]);
     assert.deepEqual(at('Bluewatch', 5, { reach: 'realm', by: 'event:world.small' }), [['rumour', 'Shackles']]);
     assert.deepEqual(at('Shackles Port', 5, { by: 'event:world.small' }), [['fact', 'Shackles City']]);
+});
+
+test('a place nobody knows holds nothing back: a minor happening there is readable, not a crash', () => {
+    const geo = buildGeo({ places: [{ id: 'bluewatch', name: 'Bluewatch', region: 'Reach' }] });
+    assert.equal(reachTag(geo, 'world', { name: 'Bluewatch', group: 'Bluewatch', region: 'Reach' }, null, true), 'fact');
 });

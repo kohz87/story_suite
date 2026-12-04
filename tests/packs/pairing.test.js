@@ -38,7 +38,7 @@ test('season anchors: the game seasons, or the quarter names when the game has n
 });
 
 test('birthdays drop with a warning; names cultures with no region of the world are unused', () => {
-    const w = world({ start: undefined, content: { cast: [{ id: 'a', name: 'A', birthday: 'Frost 30' }, { id: 'b', name: 'B', birthday: '2 21' }, { id: 'c', name: 'C', birthday: 'Mud 1' }, { id: 'd', name: 'D' }] } });
+    const w = world({ start: undefined, content: { cast: [{ id: 'a', name: 'A', birthday: 'Frost 30' }, { id: 'b', name: 'B', birthday: '2 21' }, { id: 'c', name: 'C', birthday: 'Mud 1' }, { id: 'd', name: 'D' }, { id: 'e', name: 'E', birthday: '1 5, 611' }] } });
     const g = game({ content: { names: { banned: ['x'], north: { regions: ['North March'], given: ['a'] }, south: { regions: ['Nowhere'], given: ['b'] }, mixed: { regions: ['the-march', 'zz'], given: ['c'] } } } });
     const { errors, warnings } = checkPairing(w, g);
     assert.deepEqual(errors, []);

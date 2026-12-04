@@ -3,6 +3,7 @@
 import { interactionError, limitsFor } from '../interaction/contract.js';
 import { dice, interactionSeed } from '../interaction/dice.js';
 import { STORY_ACTION_POLICY, policyProblem } from '../interaction/policy.js';
+import { travellingAt } from '../interaction/travelling.js';
 import { markSend } from '../interaction/send.js';
 import { discardHeld } from '../interaction/held.js';
 import { actorsOf, currentFor as currentOf, playPreview } from '../interaction/preview.js';
@@ -151,9 +152,11 @@ export function createInteractionApi({
         try { return preview(session.opening.payload, session.opening.seed, head) ?? head; } catch { return head; }
     };
     const ask = (name, args) => (typeof query === 'function' ? query(name, args) : undefined);
+    // The policy a segment is judged by: the one recorded at its first stage, else the rule with who is travelling with the reader now.
+    const policyFor = session => session?.policy ?? { ...policy, travelling: policy?.travellingKinds?.includes(session?.kindId) ? travellingAt(ask) : [] };
     // `canSend` stays "something is staged"; `waiting: false` is added when no message of the reader's waits for this session (send() would refuse), so a view shows no "Send with this" that does nothing (a fight started from the offer).
     const currentFor = (box, ...rest) => {
-        const current = currentOf(box, ...rest);
+        const current = currentOf(box, ...rest, policyFor(box?.open));
         if (!current?.canSend) return current;
         const pending = pendingOf(chat);
         return pending && pending.anchor === box?.open?.anchor ? current : { ...current, waiting: false };
@@ -197,7 +200,7 @@ export function createInteractionApi({
                 opening: plain(start?.opening) ? start.opening : null,
             });
             if (!session) return failed('DAMAGED', kind);
-            const played = playPreview(kind, stateFor(session), session, personaOf(persona), title);
+            const played = playPreview(kind, stateFor(session), session, personaOf(persona), title, policyFor(session));
             if (played.error) return played.error;
             const box = boxOf(meta, true);
             box.open = session;
@@ -222,7 +225,7 @@ export function createInteractionApi({
             const actors = actorsOf(kind, stateFor(session), session.setup, personaOf(persona), title);
             if (actors.error) return actors.error;
             if (session.steps.length) {
-                const now = playPreview(kind, stateFor(session), session, personaOf(persona), title);
+                const now = playPreview(kind, stateFor(session), session, personaOf(persona), title, policyFor(session));
                 if (!now.error && now.preview.stop !== 'open') return interactionError('ENDED', title);
             }
             const next = stageInteraction({
@@ -232,7 +235,7 @@ export function createInteractionApi({
                 kindId: session.kindId,
                 state: stateFor(session),
                 actors: actors.actors,
-                policy,
+                policy: policyFor(session),
             });
             if (next.error) return next.error;
             box.open = clone(next.session);
@@ -259,12 +262,12 @@ export function createInteractionApi({
             while (done < n) {
                 if (session.invalidated) return interactionError('ENDED', title, `The earlier ${title} was taken back. Restore that reply or discard it.`);
                 if (session.steps.length >= limitsFor(kind).steps) return interactionError('ENDED', title, `The ${title} has all the steps it can hold.`);
-                const before = playPreview(kind, stateFor(session), session, personaOf(persona), title);
+                const livePolicy = policyFor(session);
+                const before = playPreview(kind, stateFor(session), session, personaOf(persona), title, livePolicy);
                 if (before.error) return before.error;
                 if (before.preview.stop !== 'open') break;
                 const actors = actorsOf(kind, stateFor(session), session.setup, personaOf(persona), title);
                 if (actors.error) return actors.error;
-                const livePolicy = session.policy ?? policy ?? STORY_ACTION_POLICY;
                 const choosers = actors.actors.filter(actor => !policyProblem(livePolicy, session.kindId, actors.actors, { actor: actor.id }));
                 if (!choosers.length) return interactionError('NOT_YOURS', title);
                 const source = dice(session.seed, session.offset)(session.steps.length);
@@ -328,7 +331,7 @@ export function createInteractionApi({
             if (!plain(session.witness) || session.witness.hash !== witness || session.witness.offset !== session.offset) {
                 return interactionError('CHANGED', title);
             }
-            const played = playPreview(kind, stateFor(session), session, personaOf(persona), title);
+            const played = playPreview(kind, stateFor(session), session, personaOf(persona), title, policyFor(session));
             if (played.error) return played.error;
             if (!markSend(box, pending, session)) return interactionError('CHANGED', title);
             persist();

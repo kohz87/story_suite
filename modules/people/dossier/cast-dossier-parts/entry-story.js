@@ -11,13 +11,15 @@ export function castPairs(raw, max) {
     return { list: all.slice(0, max), extra: all.slice(max).map(row => row.name) };
 }
 
-/** The pack's forms `[{ name, look }]` as the record's appearance forms `[{ name, appearance }]`, at most six. */
+/** The pack's forms `[{ name, look, body? }]` as the record's appearance forms `[{ name, appearance, body }]`, at most six. A row without `body` is
+ *  "same" (packs write a form as what it changes on the person's own body); "own" is a different body in full. */
 export function castForms(raw) {
     const out = [];
     for (const item of Array.isArray(raw) ? raw : []) {
         const name = clip(isObject(item) ? item.name : '', 120);
         const appearance = clip(isObject(item) ? item.look : '', 600);
-        if (name && appearance && out.length < 6 && !out.some(row => row.name.toLowerCase() === name.toLowerCase())) out.push({ name, appearance });
+        const body = isObject(item) && item.body === 'own' ? 'own' : 'same';
+        if (name && appearance && out.length < 6 && !out.some(row => row.name.toLowerCase() === name.toLowerCase())) out.push({ name, appearance, body });
     }
     return out;
 }

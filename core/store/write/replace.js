@@ -217,7 +217,7 @@ export function createReplace(s, deps) {
                 const guarded = isGuardedBlock(was, paired ? receipt : receiptsFor({ receipts: keptReceipts }, block));       // (the one classifier: a stripped span is still a guarded block)
                 let applied = true;      // the block applied: only then is its proof the guards' to see
                 try {
-                    state = again ? step(state, blockOps) : guarded ? replayGuarded(state, record, blockOps, was, message, receipt) : replayLegacy(state, blockOps, () => receiptsFor({ receipts: keptReceipts }, block));
+                    state = again ? step(state, blockOps) : guarded ? replayGuarded(state, record, blockOps, was, message, receipt, () => receiptsFor({ receipts: keptReceipts }, block)) : replayLegacy(state, blockOps, () => receiptsFor({ receipts: keptReceipts }, block));
                 } catch (error) {
                     // (a people block that no longer applies, or a block whose claim the new story already holds, is skipped and recorded exactly
                     // as a rebuild records it: the code only for a guarded block or a prerequisite error; the other kept blocks refuse the Re-read)

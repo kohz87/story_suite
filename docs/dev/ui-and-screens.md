@@ -1,12 +1,11 @@
 # UI and screens
 
-> **B4-4 (Nov 2026):** the old view is removed (`ui/legacy/`, the old RPG screens in `modules/rpg/view/`, `modules/data-modules/screens/`,
+> **B4-4 (Nov 2026):** the old view is removed (`ui/legacy/`, `modules/data-modules/screens/`,
 > the layout renderer `packs/layout/render.js`). The sections below that describe its host (`ui-host.js` `mountUi`: the bar, the story panel,
 > the game view, the HUD strip, cards and notes under replies, the settings window, the theme bridge, dialogs) are kept as a record of what it
 > did; that code is gone (copies: `scratch/backups/2026-11-18-retire-B4-4-view/`). The view is `ui/` (`ui/entry/turn-on.js`). Screens stay
 > **data** (D1) and their validators stay (`packs/screens/`, `packs/layout/validate.js`); nothing draws module or pack screens except the
-> Template page (Settings › Tools › Developer tools), and `sdk.dialog.open` answers null (there is no dialog mount). The RPG's fight pause,
-> board, fight offer and battle log run headless from boot (`modules/rpg/live/`); the Inspector, the Diagnostics report and the console
+> Template page (Settings › Tools › Developer tools), and `sdk.dialog.open` answers null (there is no dialog mount). The Inspector, the Diagnostics report and the console
 > capture are built at boot (`core/boot/tools-parts.js`); the Extensions drawer is drawn by the view (`ui/entry/drawer-buttons.js`).
 > The modules' **cards under replies** (a companion's join card, the death card, a block's own cards) are drawn by the view under the
 > head reply, above the inline row (`ui/port/reply-cards.js`, `ui/select/reply-card.js`, `ui/chat/reply-cards.js`; WIDGETS.md
@@ -32,11 +31,11 @@ F93 save points, F95/F96 story-driven, F100 Features); REVIEW.md risky part §4.
 - Mounts: `tab` (head), `screen` (game view), `card` (that reply's state, under each reply), `hud`, `dialog`
   (head + draft). Wizards fill a draft; the last step submits one command; a random button uses
   `preview` / `commit(token)` so the roll shown is the roll kept.
-- **Story-driven:** no buttons for story actions (travel, talk) except through the interaction port (docs/dev/interaction.md: the fight board is its one kind); bag management (use, equip, sell) is fine.
+- **Story-driven:** no buttons for story actions (travel, talk) except through the interaction port (docs/dev/interaction.md); bag management (use, equip, sell) is fine.
 - `data-command` buttons run a command through the public sdk with cause `ui`; internal commands
   (`capture.*`, `module.init.*`, `events.fire`) are never callable from a screen.
-- Navigation order (tabs and game view): Home first, then `SUITE_NAV` in `DEFAULT_ORDER` (party, inventory,
-  quests, world, map, fight, crafting, trade, scene, chronicle, director, then NSD's Dossiers, id
+- Navigation order (tabs and game view): Home first, then `SUITE_NAV` in `DEFAULT_ORDER` (inventory,
+  quests, world, map, crafting, trade, scene, chronicle, director, then NSD's Dossiers, id
   `npc-state-delta/cast`, last), others by `order` (`REST_ORDER` 150 without one). `DEFAULT_HIDDEN`: Scene is
   hidden by default while the screen that shows the same and more is registered (F119). The reader's order and hidden tabs
   (`extension_settings.storySuite.tabs`, `view/tab-order.js`) win over both.
@@ -59,24 +58,22 @@ Nunito (the approved concept; accent `#7b6cf0`). Three parts:
   Sizes `--ss-radius-s|m|l|xl|xxl|pill` (10/14/18/22/26 px, 999px), `--ss-space-1…5` (4/8/12/16/24 px),
   `--ss-font`, `--ss-motion` (0.2s; 0s under reduced motion), `--ss-scheme` (`dark`, `light` or `sillytavern`).
   The legacy names `--ss-text`, `--ss-border`, `--ss-accent`, `--ss-muted`, `--ss-shadow` (mounts.css `:root`) are
-  now these tokens inside the roots, so existing screens take the look's colours; with Panel style "Follow
-  SillyTavern only" they are SillyTavern's again, exactly as before. A screen's `theme` still wins (inline).
+  now these tokens inside the roots, so existing screens take the look's colours; the panel is always
+  the dark glass (the Panel style setting is gone). A screen's `theme` still wins (inline).
 - **Theme bridge** (`createThemeBridge`, started by `ui-host.js` `mountUi`): one `<style data-ss-theme>` in the
   head (`themeCss({ scheme, panel, font })`). Light or dark from SillyTavern's `--SmartThemeBodyColor` against
   `--SmartThemeBlurTintColor` (`decideScheme`: lighter text than tint is dark; a tint under 35% alpha leaves it
   to the text; nothing readable: dark); a share (30%) of the tint's COLOUR is mixed into the glass, never its
-  opacity: the glass's alpha is the reader's **Glass strength** (`glassStrength`, a slider 30–90%, default 50; at
-  50% the concept's: dark 0.50 / strong 0.66, light 0.55 / 0.72, `glassAlphas`), so the page behind always shows
-  (the mix uses relative colours, `@supports`; without them the plain concept colour). Solid and Follow
-  SillyTavern ignore it. Blur is `blur(16px) saturate(1.2)`. Re-read when
+  opacity: the glass's alpha is the concept's (dark 0.50 / strong 0.66, light 0.55 / 0.72, `glassAlphas`), so the
+  page behind always shows (the mix uses relative colours, `@supports`; without them the plain concept colour).
+  The reader no longer sets it: Panel style and Glass strength were removed from Settings › Look (their stored values are ignored). Blur is `blur(16px) saturate(1.2)`. Re-read when
   SillyTavern changes `<html>`'s style (a MutationObserver). Host settings (Settings → Story Suite):
-  **Panel style** `panelStyle` = `glass` (default) | `solid` (no blur, opaque glass) | `sillytavern` (its own
-  colours and blur); **Font** `font` = `nunito` (default) | `theme` (`--mainFontFamily`). Nunito ships with the extension
+  **Font** `font` = `nunito` (default) | `theme` (`--mainFontFamily`). Nunito ships with the extension
   (`assets/fonts/nunito/`, woff2 latin and latin-ext in 400/600/700/800, SIL OFL in `OFL.txt`, `@font-face` in
   `view/fonts.css`), so it is the same offline and with "Forbid external media" on; nothing is fetched. Fallback
   `system-ui`. A parent that sets its own background or a filter hides the page from the glass inside it, so the
   legacy surfaces (the side sheet `.story-suite-sheet`, the game view `.ss-gameview`) are glass themselves under Glass:
-  the theme sets `--ss-sheet-bg` (the dense glass, so Glass strength reaches it), `--ss-sheet-blur` and
+  the theme sets `--ss-sheet-bg` (the dense glass, so it follows the glass), `--ss-sheet-blur` and
   `--ss-sheet-layers: none`, and host.css / mounts.css paint `var(--ss-sheet-bg, <the old tint>)`. Solid and Follow
   SillyTavern leave the three unset (and `prefers-reduced-transparency` resets them to `initial`), so those surfaces
   keep SillyTavern's tint exactly as before. The settings window's layer (`.story-suite-overlay`) is only a scrim now.
@@ -217,7 +214,7 @@ renderModuleForm(parent, def, { settings, doc });   // def = one settingsDefs() 
 - **Looks that SillyTavern would spoil** (glass.css): every slider rule is `.ss-slider .ss-slider-input…` (a class heavier), because SillyTavern
   paints every `input[type="range"]` with a bar in its body colour (black on a light theme), a thumb in its tick colour and a hover filter,
   which beat a one-class rule. What clears the input's own box (background, border, box-shadow, filter, outline) is also `!important`, so a theme's lighter `!important` rule on `input[type="range"]` cannot paint a coloured box behind the track (`tests/v2/ux/glass-css.test.js`). The unfilled track is the `--ss-track` token (a faint tint of the text colour in a light scheme). A select
-  ends in an ellipsis instead of clipping (`.ss-select`); the Look choices are short words ("Glass", "Solid", "Follow SillyTavern") whose
+  ends in an ellipsis instead of clipping (`.ss-select`); the Look choices are short words (the font, the text size) whose
   help says what each is.
 - **Classes** (glass.css): `ss-form`, `ss-section` (+ `-head`, `-title`, `-hint`, `-body`), `ss-field` (+ `-inline`,
   `-text`, `-label`, `-help`, `-note`, `-tag`, `-control`, `-error`, `-count`, `-readonly`, `-disabled`), `ss-input` (+ `ss-text`,
@@ -267,7 +264,7 @@ Look and Features the form engine's, step 3c Money, step 3d Assist, step 3e Tabs
   (pane, ctx) => { const form = renderSettingsForm(pane, { … }); return { filter: t => form.filter(t), refresh: () => form.refresh(),
   destroy: () => form.destroy() }; }`; a section with its own body never gets drawn by the shared legacy host (it gets no pane), and
   `openSettingsWindow({ bodies })` takes another map (tests). `createLegacySettings` is the shared host behind the default entries.
-- **Look** (`lookBody`): `renderSettingsForm` over the host schema's `panelStyle`, `glassStrength` and `font` (`LOOK_KEYS`; `moduleId:
+- **Look** (`lookBody`): `renderSettingsForm` over the host schema's `font` (`LOOK_KEYS`; `moduleId:
   null`, so `settings.set(null, key, value)` as the Story Suite fold wrote), and a change calls `theme.apply()` so the look follows at
   once. **Features** (`featuresBody`): `renderFeaturesForm` (view/form/features.js) over the feature store. Both are searched with the
   engine's own `filter`.
@@ -300,7 +297,7 @@ Look and Features the form engine's, step 3c Money, step 3d Assist, step 3e Tabs
 - **Tabs & Packs** (`tabs-packs.js`, step 3e): three cards on the form engine's look (`ss-tabspacks`: one column, two from 900px with Prompt across
   both) in place of the Story Suite fold and the Packs fold.
   * **Tabs** (`tabs-list.js`, `renderTabsCard`): every tab and screen once, in the reader's order, as a row (`ss-tabrow`, `data-tab-id`: icon, name,
-    where it shows) with Up and Down (`ss-iconbutton`, real buttons named "Move Party up") and a show/hide switch (the engine's `switchField`);
+    where it shows) with Up and Down (`ss-iconbutton`, real buttons named "Move Bag up") and a show/hide switch (the engine's `switchField`);
     no dragging. It writes through the same tabs control as before (`ui-host.js` `tabsControl`: `rows()`, `move(id, delta)`, `setHidden(id, hidden)`,
     `reset()`, `isDefault()`, stored in `extension_settings.storySuite.tabs`), so the Story panel's tab strip and the game view follow at once.
     A change redraws the list only; the focus stays on the same control of the same row, or on its neighbour when that one is now disabled; a status
@@ -366,7 +363,7 @@ Look and Features the form engine's, step 3c Money, step 3d Assist, step 3e Tabs
   the window's `openState` (key `story-suite-features::<module id>`, the module id), a fold id or "Features: N of M on — change" opens the one it names, and a search
   opens the ones with a match and gives the reader's choice back (a toggle during a search is not remembered).
 - **Dense on a phone** (hotfix): below 760px the window (and the game view) is full screen, so its tint is layered over itself (`settings.css`, `mounts.css`): the story
-  behind cannot be read through it at any Glass strength, and with the browser's blur switched off. From 760px it floats and keeps the reader's strength.
+  behind cannot be read through it, and with the browser's blur switched off. From 760px it floats.
 - **Search** (`search.js`, the header's box = the form engine's `searchField`): typing filters **every section at once**. Each body
   answers `filter(text)` with how many matches it shows; a page with none is left out, the others show with their heading, the rail shows
   the counts, and the total is said in a polite live region in the form engine's words (`FORM_TEXT.shown` "N settings shown",
@@ -491,10 +488,8 @@ their states, the plates, the class-level exceptions and their specificity), `te
 
 - **The header** (`view/game-header.js`, `mounts/screen.js`): above every screen of the game view, the `ss.hero` block
   (`.ss-gameview-hero`, shown only when the head state gives one; no chat, no header). `gameHeroProps({ state, query, context,
-  formatTime, weatherOn, rpgLead })` is the one place that reads the lead and the scene: `party.pc` (HP, MP, SP with a maximum, `level`, `role`,
-  `conditions`), `party.terms` (the level's word), `scene.place`, `scene.weather`, `director.time` (formatted by the host's
-  `fmt.time`). With the RPG on and no party module answering, `rpgLead` (`lean-rpg/view/hero-data.js`, the reader's own Character
-  block) gives the header its Health, Mana and Stamina stage bars and the XP bar. The header's corner is **the scene's one place**
+  formatTime, weatherOn })` is the one place that reads the lead and the scene: `scene.place`, `scene.weather`, `director.time` (formatted by the host's
+  `fmt.time`). (The old header also read the RPG's lead for stage bars and an XP bar; the RPG is gone.) The header's corner is **the scene's one place**
   (the `ss.hero` `where` prop): time, place, weather and "Here: people", as plain lines (no pencils); the header has ONE "Edit" button
   (top-right from 600px, beside the name on a phone) opening one editor in the card: `view/hero-edit.js` holds its fields (Story: Year, Month, Day,
   Time from the `clock` prop, which `gameHeroProps` builds from `director.time`'s `parts` and `director.calendar`; Place, Weather, Here; Character:
@@ -515,8 +510,7 @@ their states, the plates, the class-level exceptions and their specificity), `te
   the base CSS reads the glass tokens (`--sb-surface` = `--ss-glass-strong`, `--sb-raised` = `--ss-tile`, `--sb-border` =
   `--ss-border`), a panel is a glass card, every heading is `ss-section-label`, and actions are `ss-button` (`ss-button-primary`,
   `ss-button-danger`) so they take the look's states. Home has no hero card (the header draws the lead), no Where card under the header and no Packs card (the
-  import is Settings → Tabs & Packs). Home keeps the Purse and pack, Quests and Mounts cards, then the Save points row (and Party and Fight when
-  their modules are there).
+  import is Settings → Tabs & Packs). Home keeps the Purse and pack, Quests and Mounts cards, then the Save points row.
 - **The Inventory's rows** (`inventory.js` CSS): the tile, then a grid of the name line, the note and the item detail on the left
   (`min-width: 0`, `overflow-wrap: anywhere`: a long name breaks, the chips wrap, nothing runs under the actions; a module's
   item detail is held to the column by the Inventory's CSS: its chips wrap and its condition bar shrinks)
@@ -541,6 +535,10 @@ their states, the plates, the class-level exceptions and their specificity), `te
 - Tests: `tests/v2/view/game-header.test.js` (the lead, the scene, the fallbacks, the portrait order, the avatar paths),
   `tests/v2/view/mounts/game-header.test.js` (the slot on open, a head change, a screen change, no state, a throwing `heroOf`),
   `tests/v2/screens/home-layout.test.js`, `tests/v2/screens/render.test.js`, `tests/v2/screens/show-more.test.js` (the toggle, the stretch, no Packs card).
+
+### The budget bar (H18)
+
+A slim button, `ui/game/budget-bar.js`, sits under the game screen's page (the frame's third grid row, 44 px, so it never covers the last row) on Settings and Diagnostics (`showsBudgetBar` in `ui/game/budget-bar-pages.js`); it is hidden on the PLAY pages and Packs and while an editor or a Diagnostics tool is open. Its figures come from the port view `budgetBar` (`ui/select/budget-bar.js`, built on `budgetUse`), which the screen reads only while the bar shows; the game host pushes it through `screen.refreshBar()` on every change and update. A tap calls `show('diagnostics')` and scrolls to the This reply card; with no reply it reads "No reply yet".
 
 ## Layers, the modal stack and the game view window (fix 8a)
 

@@ -19,7 +19,7 @@ test('button is labelled and calls onOpen', () => {
   replyMenuButton().click();
 });
 
-test('the sheet keeps its actions only: Re-read, Discard repair (the undo) and Open Suite; its change list is the card\'s Changes tab', () => {
+test('the sheet keeps its actions only: Re-read, Discard repair (the undo) and Open Suite; its change list is the reply\'s Changes section', () => {
   installFakeDom();
   const vm = fixture('default').chat.replyMenus[0];
   assert.deepEqual(checkShape(vm, CHAT_SHAPE.replyMenu), []);
@@ -28,11 +28,11 @@ test('the sheet keeps its actions only: Re-read, Discard repair (the undo) and O
   assert.match(sheet.querySelector('b').textContent, /^This reply · /);
   assert.equal(sheet.querySelectorAll('li').length, 0, 'no change list');
   assert.doesNotMatch(sheet.textContent, /State then/u);
-  assert.match(sheet.textContent, /Changes tab/u);
+  assert.match(sheet.textContent, /under Changes below it/u);
   const buttons = sheet.querySelectorAll('button');
   assert.deepEqual(buttons.map(b => b.textContent), ['Re-read this reply', 'Open Suite', 'Close']);
   buttons.forEach(b => b.click());
-  assert.deepEqual(seen, ['reread', 'now', 'close']);
+  assert.deepEqual(seen, ['reread', 'game', 'close']);
   assert.equal(replySheet({}, {}).querySelectorAll('button').length, 0);
   assert.equal(replySheet(undefined).querySelectorAll('button').length, 0);
 });

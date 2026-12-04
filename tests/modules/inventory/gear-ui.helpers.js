@@ -10,7 +10,7 @@ export const draw = (host, options = {}) => show(inventoryScreen, { state: host.
 export const rowOf = (el, name) => el.querySelectorAll('li.item').find(item => item.querySelector('.name')?.textContent === name);
 export const headings = el => el.querySelectorAll('h4.ss-section-label').map(node => node.textContent.trim().replace(/\s+/g, ' '));
 
-export const gearCore = () => createCoreModule({ hooks: () => [], settings: () => ({}), extras: { gearOn: () => true, persona: () => 'Astra' } });
+export const gearCore = () => createCoreModule({ hooks: () => [], settings: () => ({}), extras: { persona: () => 'Astra' } });
 
 // A state with a swordsman in the party, a sword that fits a weapon slot and a boat left at the wharf.
 export function crewState() {
@@ -18,13 +18,12 @@ export function crewState() {
     const state = stocked(module);
     const inv = state.domains.inventory;
     inv.defs['pack.fantasy/iron-sword'].slot = 'weapon';
-    state.domains.party = { actors: { ac_ren00001: { id: 'ac_ren00001', name: 'Ren' } } };
     state.domains.scene.place = { name: 'Mill Road', kind: '', region: '' };
     state.domains.scene.mounts = { 'm:left': { name: 'Skiff', kind: 'boat', count: 1, pace: 30, condition: '', where: 'moored at Eel Wharf' } };
     return { module, state };
 }
 
-export const gearRun = h => (type, payload) => h.run(type, payload, { cause: 'ui', extra: { feature: id => id === 'story-block.gear' || id === 'story-block.rpg' } });
+export const gearRun = h => (type, payload) => h.run(type, payload, { cause: 'ui', extra: { feature: id => id === 'story-block.rpg' } });
 
 // The form's Save through the mounted screen with a screen that holds like the real one: a command's `committed` redraw (here only counted in `redraws`) waits while a plan holds (`api.hold`) and runs once at its end. `leave` closes the screen (a chat switch, the panel closed) after the first command;
 // `refuse` turns the equip down.

@@ -1,43 +1,8 @@
-// Checking skill sets and meter presets.
+// Checking meter presets.
 
-import { SLUG, TERM_SEPARATORS, LEAN_RPG_LIMITS, SKILL_USES_V1, SKILL_TYPE_ALIASES, SKILL_SET_FIELDS, SKILL_SET_SKILL_FIELDS, METER_PRESET_FIELDS, METER_LIMITS, METER_FIELDS, METER_RESERVED, METER_STAGE_FIELDS } from '../../limits.js';
-import { FOCUS_STATS } from '../../../core/runtime/skill-slots.js';
+import { SLUG, TERM_SEPARATORS, METER_PRESET_FIELDS, METER_LIMITS, METER_FIELDS, METER_RESERVED, METER_STAGE_FIELDS } from '../../limits.js';
 import { oneLine, foldKey } from '../../../core/text.js';
 import { isObject } from '../core.js';
-
-export function checkSkillSet(record, path, label, add) {
-    const L = LEAN_RPG_LIMITS;
-    let ok = true;
-    const say = (field, message, code = 'BAD_RECORD') => { ok = false; add(code, `${path}.${field}`, `${label}: ${message}`); };
-    for (const key of Object.keys(record)) if (!SKILL_SET_FIELDS.includes(key)) say(key, `"${key}" is not a skill set field (expected ${SKILL_SET_FIELDS.join(', ')}).`, 'UNKNOWN_FIELD');
-    if (oneLine(record.name).length > L.name) say('name', `name must be text of at most ${L.name} characters.`);
-    const about = record.about === undefined ? '' : record.about;
-    if (typeof about !== 'string' || oneLine(about).length > L.about) say('about', `about must be text of at most ${L.about} characters.`);
-    const skills = [];
-    if (!Array.isArray(record.skills) || !record.skills.length || record.skills.length > L.skills) say('skills', `skills must be a list of 1 to ${L.skills} skills: [{ "name": "Spark", "about": "A small burst of magic.", "stat": "int", "uses": "mana" }].`);
-    else record.skills.forEach((skill, index) => {
-        const at = `skills[${index}]`;
-        if (!isObject(skill)) return say(at, `${at} must be an object.`);
-        for (const key of Object.keys(skill)) if (!SKILL_SET_SKILL_FIELDS.includes(key)) say(`${at}.${key}`, `"${key}" is not a skill field (expected ${SKILL_SET_SKILL_FIELDS.join(', ')}).`, 'UNKNOWN_FIELD');
-        const name = typeof skill.name === 'string' ? oneLine(skill.name) : '';
-        if (!name || name.length > L.skillName) say(`${at}.name`, `${at}.name must be text of 1 to ${L.skillName} characters.`);
-        else if (skills.some(other => foldKey(other.name) === foldKey(name))) say(`${at}.name`, `${at}.name repeats "${name}"; a set names each skill once.`, 'DUPLICATE');
-        const what = typeof skill.about === 'string' ? oneLine(skill.about) : '';
-        if (!what || what.length > L.skillAbout) say(`${at}.about`, `${at}.about must be text of 1 to ${L.skillAbout} characters (what the skill does; the story reads it).`);
-        const written = typeof skill.stat === 'string' ? skill.stat.trim().toLowerCase() : '';
-        const stat = written === 'luk' ? 'wis' : written;   // (a format 2 pack's LUK is read as WIS)
-        if (!L.stats.includes(written)) say(`${at}.stat`, `${at}.stat must be one of ${L.stats.filter(word => word !== 'luk').join(', ')}.`);
-        const usesWord = skill.uses === undefined ? 'sp' : typeof skill.uses === 'string' ? skill.uses.trim().toLowerCase() : '';
-        const uses = SKILL_USES_V1[usesWord];
-        if (!uses) say(`${at}.uses`, `${at}.uses must be sp or mp (stamina and mana are still accepted).`);
-        const typeWord = skill.type === undefined ? 'attack' : typeof skill.type === 'string' ? skill.type.trim().toLowerCase() : '';
-        const type = SKILL_TYPE_ALIASES[typeWord] ?? typeWord;
-        if (!L.types.includes(type)) say(`${at}.type`, `${at}.type must be one of ${L.types.join(', ')} (attack when left out).`);
-        else if (type === 'focus' && L.stats.includes(written) && !FOCUS_STATS.includes(stat)) say(`${at}.stat`, `${at}.stat must be int or wis: a focus skill is a magic stance.`);
-        if (name && what && L.stats.includes(written) && uses && L.types.includes(type) && (type !== 'focus' || FOCUS_STATS.includes(stat))) skills.push({ name, about: what, stat, uses, type });
-    });
-    return ok ? { name: oneLine(record.name), about: oneLine(about), skills } : null;
-}
 
 // One ready-made set of NPC meters for NPC State (MODULES §F81, §F90). Each meter is a whole-number
 // range with a start; `bands` name stretches of it (a band reaches from its `at` to the next band's),

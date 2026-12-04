@@ -1,9 +1,9 @@
 // The daily roll's events the Director may judge (switch story-director.world-events): a dry run of tomorrow's step (nothing is written) from the
 // state a hook sees, as the open templates' look-ahead does. `fires`: the likely or possible authored events tomorrow's roll fires; `all`: every
-// such event eligible tomorrow (the optional daily pass). Never judged: set-in-motion events, and a waits_for beat on a day
-// it waits or is forced. Pure on the view.
+// such event eligible tomorrow (the optional daily pass). Never judged: set-in-motion events, a waits_for beat on a day
+// it waits or is forced, and an event a ×0 blocks that day. Pure on the view.
 
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { ledgerOf } from '../conditions/ledger.js';
 import { runDays } from '../../daily/step.js';
 import { readDefs } from '../../daily/defs.js';
@@ -13,6 +13,7 @@ import { tickInputs } from '../world-daily/cast-tie.js';
 import { tempoOf } from '../world-daily/tempo.js';
 import { partyRegionOf, seatRegionOf } from '../world-daily/party-region.js';
 import { unheldFacts } from '../world-daily/holding-facts.js';
+import { unbornOnDay } from '../../../cast/cast/entries-parts/born.js';
 import { buildGeo } from '../../daily/geo.js';
 import { eventWords, townBind } from '../../daily/event-words.js';
 import { refLabel } from '../../daily/region-label.js';
@@ -40,12 +41,15 @@ export function rollCandidates(view, { all = false, settings = null } = {}) {
     const tie = tickInputs({ query }, view.state.domains.cast, world.cast);
     let dry = null;
     try {
-        dry = runDays({ state, table: chronicle.conditions ?? {}, world, today: day, seed: state.seed ?? (isWorldSeed(chronicle.worldSeed) ? chronicle.worldSeed : ''), marks, opens: marks.open, tempo: tempoOf(settings), calendar: askQuery(query, 'director.calendar', {}), met: tie.met, withYou: tie.withYou, positions: tie.positions, partyRegion: partyRegionOf(query, view.state), seatRegion: seatRegionOf(query), unheld: unheldFacts(query) });
+        dry = runDays({ state, table: chronicle.conditions ?? {}, world, today: day, seed: state.seed ?? (isWorldSeed(chronicle.worldSeed) ? chronicle.worldSeed : ''), marks, opens: marks.open, tempo: tempoOf(settings), calendar: askQuery(query, 'director.calendar', {}), met: tie.met, withYou: tie.withYou, positions: tie.positions, partyRegion: partyRegionOf(query, view.state), seatRegion: seatRegionOf(query), unheld: unheldFacts(query), unborn: unbornOnDay(view.state.domains.cast, world.cast, askQuery(query, 'director.calendar', {})) });
     } catch { dry = null; }
     const rows = dry?.daily?.events;
     if (!rows) return null;
-    // No verdict can change a beat that waits for the party that day, or one forced on its window's last day (waits_for).
-    const settled = new Set((dry.report.log ?? []).filter(entry => entry.day === day && (entry.kind === 'waits' || entry.forced)).map(entry => entry.key));
+    // No verdict can change a beat that waits for the party that day, one forced on its window's last day (waits_for), or one a ×0 blocks.
+    // The edge: the ×0 is read from the dry run. If it holds only because an earlier event fired in that same run, and the Director then
+    // vetoes the earlier one, the blocked event rolls that day without having been judged.
+    const decided = entry => entry.kind === 'waits' || entry.forced || entry.result === 'blocked (×0)';
+    const settled = new Set((dry.report.log ?? []).filter(entry => entry.day === day && decided(entry)).map(entry => entry.key));
     const geo = buildGeo(world);
     const items = judged.filter(def => !settled.has(def.id)).map(def => {
         const row = rows[def.id] ?? {};

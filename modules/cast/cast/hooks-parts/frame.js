@@ -2,10 +2,7 @@
 
 import { cutPoints, isInt } from '../domain.js';
 import { castOf, partyPlace, pinnedKeys, presentKeys, ask } from '../entries.js';
-import { connectionFor } from '../../../../core/model-call/connection-for.js';
 import { settingsOf } from '../settings.js';
-
-const hostSettings = view => { try { return view?.model?.settings?.() ?? null; } catch { return null; } };
 
 export const queryOf = view => (typeof view?.query === 'function' ? (name, args) => view.query(name, args) : null);
 
@@ -25,15 +22,14 @@ export function frameOf(view) {
         query, cast, slice, now, pinned,
         present: presentKeys(query, view?.state),
         party: partyPlace(query, view?.state),
-        // The Quick helpers connection (Models page) as `profile`: a named one is waited for before the reply, the chat's is asked after it.
-        settings: { ...settingsOf(view?.settings), profile: connectionFor('quick', hostSettings(view)) },
+        settings: settingsOf(view?.settings),
         calendar: ask(query, 'time.now', {}, null),
     };
 }
 
 export const copyOf = slice => {
     const own = structuredClone(slice && typeof slice === 'object' ? slice : {});
-    return { people: own.people ?? {}, notes: own.notes ?? {}, day: own.day ?? null, meeting: own.meeting ?? null };
+    return { people: own.people ?? {}, notes: own.notes ?? {}, day: own.day ?? null, meeting: own.meeting ?? null, ...(own.prologue === true ? { prologue: true } : {}) };
 };
 
 export const placesOf = query => {

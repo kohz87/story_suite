@@ -2,16 +2,18 @@
 
 import { atParty } from '../entries.js';
 import { isAlive, isInt, isMet, keysOfPerson, peopleOf } from '../domain.js';
+import { heldBack } from '../entries-parts/born.js';
 
 /**
  * Everyone who can be moved: alive, their entry readable now, not in the scene, not followed, joined before `to`.
+ * Not born yet: left out while unmet.
  * The most stale first. Each: `{ key, ref, person, entry, met, mayDie }`.
  */
 export function movable(slice, cast, { to = null, present = new Set(), pinned = new Set(), unmetDie = false } = {}) {
     const out = [];
     for (const person of peopleOf(slice)) {
         const entry = cast.byKey.get(person.key);
-        if (!entry || !isAlive(person)) continue;
+        if (!entry || !isAlive(person) || (!isMet(person) && heldBack(slice, cast, entry))) continue;
         if (isInt(to) && isInt(person.since) && person.since >= to) continue;
         const keys = keysOfPerson(person);
         if (keys.some(key => present.has(key) || pinned.has(key))) continue;

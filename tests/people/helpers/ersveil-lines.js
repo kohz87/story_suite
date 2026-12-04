@@ -12,9 +12,13 @@ const PAIR = ['examples/packs/ersveil/pack.json', 'examples/packs/ersveil-game/p
 const block = lines => (lines.length ? `\n\n<Changes>\n${lines.join('\n')}\n</Changes>` : '');
 
 /** `features`: feature switches by id (world events: 'story-director.world-events'); `liveChat`: Story Director's parts read the chat's messages (as in SillyTavern). → { host, adapter, say(story, lines), swipe(story, lines), people(), person(name), bonds() } */
-export async function ersveilLines({ features = {}, settings = {}, liveChat = false } = {}) {
+export async function ersveilLines({ features = {}, settings = {}, liveChat = false, world = null, game = true, director = null } = {}) {
     const probe = await createHost({ settings: {} });
-    for (const text of PAIR) {
+    // `world(json)` changes the world pack before it is installed; `game(json)` the game pack, and `game: false` installs no game pack (the built-in Gregorian game); `director` is
+    // Story Director's own settings.
+    const edits = [world, typeof game === 'function' ? game : null];
+    const edited = PAIR.map((text, at) => { if (!edits[at]) return text; const json = JSON.parse(text); edits[at](json); return JSON.stringify(json); });
+    for (const text of game ? edited : edited.slice(0, 1)) {
         const done = await probe.packs.packs.install(text, { origin: 'pack.json' });
         if (!done.ok) throw new Error(`pack install failed: ${JSON.stringify(done.errors)}`);
     }
@@ -24,6 +28,7 @@ export async function ersveilLines({ features = {}, settings = {}, liveChat = fa
     let host = null;
     const sd = createModule({ host: { settings: id => sdk?.settings(id) ?? null, substitute: text => sdk?.substitute(text) ?? text, ...(liveChat ? { chat: () => host?.ctx.chat ?? [] } : {}) } });
     storySuite.modules = { ...(storySuite.modules ?? {}), [MODULE_ID]: { ...settings } };
+    if (director) storySuite.modules[sd.id] = { ...director };
     storySuite.features = { ...(storySuite.features ?? {}), ...features };
     host = await createHost({ settings: storySuite, modules: [sd] });
     sdk = host.sdk;

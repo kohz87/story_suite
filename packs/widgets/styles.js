@@ -78,8 +78,6 @@ export const widgetCss = `
 :where(.ss-w-editable-tone[data-tone="epic"])::after { color: var(--sb-epic); }
 :where(.ss-w-editable-tone[data-tone="legendary"])::after { color: var(--sb-legendary); }
 :where(.ss-w-editable-group .ss-w-editable-note) { grid-column: auto; }
-:where(.ss-w-editable-points) { margin: 0; font-size: 12px; color: var(--ss-w-muted); font-variant-numeric: tabular-nums; }
-:where(.ss-w-editable-points.ss-w-editable-over) { color: var(--ss-bad-text, var(--ss-w-bad)); font-weight: 600; }
 
 :where(.ss-w-editable-actions) { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 

@@ -2,24 +2,13 @@
 
 const DEATH = /(?<![\p{L}\p{N}])(?:died|dies|dead|death|killed|slain|murdered|perished)(?![\p{L}\p{N}])/iu;
 
-/** Any `+ party` line counts, however it parsed. */
-const partyJoin = line => (line?.kind === 'party' && line.op === '+') || /^\s*\+\s*party(?![\p{L}\p{N}])/iu.test(String(line?.raw ?? ''));
-
 /** Rule name -> does this parsed change line fall under it? */
 export const RULE_LINES = Object.freeze({
-    // `? roll Name | skill | difficulty | die`: story checks (lean-rpg/checks). A reply with no mark keeps what it did before: the line is not used.
-    checks: line => line?.kind === 'roll',
-    // `? roll Name | skill | difficulty`: code gives each check the next die in order (lean-rpg/checks/line.js); a fourth part is tolerated. A reply with no mark keeps the four-part rules and their refusals.
-    diceInOrder: line => line?.kind === 'roll',
     // `~ time 4:45 pm` is the clock now, today, and a clock that would go back is refused with a Problem (Story Director tracker/time-parts/clock-face.js); `! time tomorrow evening` / `! time next morning` skip to the next day. A reply with no mark keeps reading time lines as before (a bare earlier clock face is the next day).
     clockFace: line => line?.kind === 'time',
     // `~ place Bluewatch Village` with no kind or region: a move takes them from the map or a pack when it knows the place (domains/scene/place-known.js); the grammar asks for them only for an unknown place. A reply with no mark keeps today's rule (the kind from a pack only, the region from the old place).
     placeFromMap: line => line?.kind === 'place',
     // `- key Name | died`: a death counts for anyone, not only a pinned key person (the Key people module is gone; people/away now reads its `- key` lines and drops them quietly, so the mark may still be set but nothing reads it; it stays for the recorded rule tables). Same words as its death test.
-    // `+ party Name`: the room for a companion's blocks (data-modules dmRoom: 20 own, 28 in all) and the party limit counting only active members. Any `+ party` line counts, however it parsed.
-    partyRoom: partyJoin,
-    // The party holds 4 active members, the reader's character included (lean-rpg/names.js PARTY_ACTIVE; a reply with only `partyRoom` keeps 8). Same lines as `partyRoom`.
-    partyFour: partyJoin,
     diedAny: line => line?.kind === 'key' && line.op === '-' && [line.text, ...Object.keys(line.labels ?? {}), ...Object.values(line.labels ?? {})].some(part => DEATH.test(String(part ?? ''))),
     // `+/~/- world Event | factions: A, B`: Story Director names unknown factions from an event's tags (feat/faction-from-events). Any world line counts, so an old reply with one never gains the new creation on Re-read.
     factionTags: line => line?.kind === 'world',
@@ -27,10 +16,6 @@ export const RULE_LINES = Object.freeze({
     xpKept: line => line?.kind === 'dm',
     // The coin line of a one-coin currency worth 1 says what a currency without coins says, "no other coins exist" (domains/money.js moneyLine). Static text: it follows the chat's first reply (persist chatMarked).
     oneCoin: line => line?.kind === 'coin',
-    // The `+ party` grammar line names the story's own class field (join.js joinGrammarOwn). Static text: it follows the chat's first reply (persist chatMarked). Same lines as `partyRoom`.
-    partyFields: partyJoin,
-    // `- party Name`: a Re-read lets the line leave someone its first run made leave, even after the reader's persona was renamed to that name (data-modules/part/party.js). Any `- party` line counts.
-    partyLeft: line => line?.kind === 'party' && line.op === '-',
     // A preset's ^ before every word of a change line is dropped when the block is read (capture/lines.js stripCaretWords). It changes how a
     // line is read, not what a parsed line is, so no parsed line falls under it: only a reply's first live capture is marked.
     caretWords: () => false,
@@ -54,9 +39,9 @@ export const RULE_LINES = Object.freeze({
     assistFactionFresh: () => false,
     // Judge the safety net's arrivals against the end of a reply only when it carries this mark.
     assistPresent: () => false,
-    // A story `+ item` line over its rarity's budget keeps the stats in the order the line wrote them (domains/inventory/story.js statWords). Static per chat: only a reply's first live capture is marked.
+    // (No longer read: a story `+ item` line's stat words were dropped with the gear stat points, bag drop 3. The mark stays for the recorded rule tables.)
     gearOrder: () => false,
-    // Quick weapons (cane, rapier, katana, sabre, whip, estoc, scimitar) raise AGI in an item the reply defines (domains/gear/stats.js defaultStat). Static per chat: only a reply's first live capture is marked.
+    // (No longer read: quick weapons raising AGI went with the gear stat points, bag drop 3. The mark stays for the recorded rule tables.)
     gearFinesse: () => false,
     // A new item stack's id comes from the receipt's id stream, not the roll stream (domains/inventory/stacks.js newStackId), so a Re-read that adds an earlier `+ item` line keeps the ids of later ones. Static per chat: only a reply's first live capture is marked; an older reply keeps its ids.
     itemIds: () => false,
@@ -64,8 +49,7 @@ export const RULE_LINES = Object.freeze({
     consumableRecovery: () => false,
     // A new `~ place` the story names while the party is in a settlement, with no travel, is filed inside it ("Town / Spot") and is no settlement itself (domains/scene/place-inside.js). Static per chat: only a reply's first live capture is marked; an older reply keeps the place as written.
     placeInside: () => false,
-    // `+ item` and `~ item … qty` are held to the carry limit counted with every member's own room and without that of anyone who left (domains/inventory/story-parts/item.js
-    // storyCarry). A reply with no mark is judged by the count from before (`gear.carry { legacy }`). A `- item` line adds nothing.
+    // (No longer read: the carry limit counts the reader's own load only, bag drop 3, so no member's room or a leaver's matters. The mark stays for the recorded rule tables.)
     carryRoster: line => line?.kind === 'item' && line.op !== '-',
     // `~ rest` is refused only while a fight is still on (foes this reply touched, or touched within 60 story minutes; with no clock, this reply or the one before), not for any foes
     // left standing (Text RPG module-parts/kinds/rest.js); a `? try` `against:` a named group is such a touch. A reply with no mark is refused while any group stands, with no receipt.
@@ -88,7 +72,7 @@ export const RULE_LINES = Object.freeze({
     // `~ npc Name | toward:` writes who the reader is to them (the dossier's "Who you are to them"). A reply with no mark keeps the label unused, as an unknown one.
     npcToward: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'toward'),
     // `+ item` and `~ item … qty` are held to a carry limit that counts a mount whose `where` names the reader's character or a party member ("Rav, Torka") as with the party
-    // (domains/inventory/gear/carry-parts/mount-travel.js; for a story line the names are those held in state, never the live persona name). A reply with no mark reads mounts without those names (`gear.carry { riders: false }`). Same item lines as `carryRoster`.
+    // (inventory/gear/carry-parts/mount-travel.js; for a story line the names are those held in state, never the live persona name). A reply with no mark reads mounts without those names (`items.carry { riders: false }`). Same item lines as `carryRoster`.
     // Also `+ mount`: the party keeps up to 12 mount rows (scene/mounts-parts/apply.js). A reply with no mark still refuses a seventh.
     mountRiders: line => (line?.kind === 'item' && line.op !== '-') || (line?.kind === 'mount' && line.op === '+'),
     // `+ item … | kind: supply` makes a new item of the inventory kind `supply`, with Gear on or off (inventory stacks-parts/def-build.js). A reply with no mark builds the item as it did.
@@ -97,4 +81,106 @@ export const RULE_LINES = Object.freeze({
     // chat: only a reply's first live capture is marked; a Re-read of an older reply still refuses such a ref. The day step takes no mark:
     // it, like the marked line, reads file ids only for a world pack that opted in (`"placeIds": true`).
     packPlaceIds: () => false,
+    // A Text RPG `+ foes` rates its group by the finer level bands (Text RPG rules/foe-ladder.js). A reply with no mark rates by the wider ones. Any foes line counts, so an old
+    // reply with one never gains it on Continue or Re-read.
+    foeBandsFine: line => line?.kind === 'foes',
+    // `+ downtime Party — what they did | days: N | prey: <kind>` pays a little XP for a time skip (Text RPG module-parts/kinds/downtime.js). A reply with no mark leaves the line unused.
+    downtimeXp: line => line?.kind === 'downtime',
+    // A Text RPG `+ companion` line's first join gives the person the signature gear of their world pack cast entry (Text RPG module-parts/signature-gear.js). A reply
+    // with no mark joins with nothing given. Any companion line counts, so an old reply with one never gains it on Continue or Re-read.
+    companionGear: line => line?.kind === 'companion',
+    // A Text RPG `? try` by a companion adds +2 for a word shared with a strength or an NPC State ability, and +1 for every 10 levels (Text RPG module-parts/bonus.js).
+    // A reply with no mark adds +2 only when the whole target is in a strength. Any try line counts, so an old reply with one never gains it on Continue or Re-read.
+    companionMatch: line => line?.kind === 'try',
+    // A story write anchors a birth year on the reply's own date: a `~ npc` age or birthday (which may then replace a made-up birthday), and a pack
+    // person's dossier, aged from the world's start (NPC State domain/age-anchor.js, meters/npc-lines-parts/cast-first.js). Static per chat: only a
+    // reply's first live capture is marked, so an older reply stores on Re-read what it stored before.
+    ageAnchor: () => false,
+    // A chat whose story clock is before the world's start date holds the world's start state (`start.world`) until the clock first reaches that date (world/daily/start-world.js),
+    // and a pack cast person with a birth year is held back until born (cast/entries-parts/born.js). Static per chat, read with `view.rule` (persist chatMarked): an old chat keeps
+    // its start state from the first day and meets everyone.
+    prologueStart: () => false,
+    // `~ you body:` keeps a lasting body description and `~ you age:` the birth date it gives on the dated story clock (domains/scene/you-parts); an older reply leaves both
+    // labels unused on Re-read. Any you line counts. The two grammar lines follow the chat's first reply (persist chatMarked).
+    youBody: line => line?.kind === 'you',
+    // A Text RPG `+ foes` and `+ downtime` rate a kind by three level steps, at 15, 30 and 60 (Text RPG rules/foe-ladder.js); it wins over `foeBandsFine`. A reply with no mark keeps the bands
+    // it had: for foes the finer ones with `foeBandsFine` and the wider ones without, for downtime the finer ones. Any foes or downtime line counts, so an old reply with one never gains it on Continue or Re-read.
+    foeSteps: line => line?.kind === 'foes' || line?.kind === 'downtime',
+    // A greeting's start line (`~ start …`, core/start-line.js) sets the chat's first clock and place (turn/chat-start.js). Static per chat, read with `view.rule` (persist chatMarked):
+    // a chat whose first reply lacks the mark never reads a line.
+    greetingStart: () => false,
+    // People a record names as twins of each other share one birthday, day, month and year (NPC State twins/share.js): in the reply's own step after its
+    // lines, and on what NPC State writes for the reply. Static per chat: only a reply's first live capture is marked, so an older reply stores what it did.
+    twinBirthdays: () => false,
+    // `+ npc … | knows: A, B, C` gives the new person those abilities, "known when met" (NPC State meters/npc-lines-parts/knows.js). A reply with no mark reads the part
+    // as before, as words of the look. Any `+ npc` line counts, so an old reply with one never gains it on Continue or Re-read.
+    stubKnows: line => line?.kind === 'npc' && line.op === '+',
+    // `~ npc Old name | name: New name` renames a person; the old name stays as another name (NPC State meters/npc-lines-parts/rename.js). A reply with no mark keeps the label unused, as an unknown one.
+    npcRename: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'name'),
+    // `~ npc Ys | look: … | looks: ~14` sets the person's apparent age anew (NPC State meters/npc-lines-parts/look.js). A reply with no mark keeps the label unused, as an unknown one.
+    // `~ npc Ys | look: …` replaces the physical features and the clothes both (NPC State meters/npc-lines-parts/live-fields.js); a reply with no mark
+    // adds the look's body words to the stored features, as before.
+    lookWhole: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
+    // the same look line is cut before its wearing words ("tucked inside a kirtle", "dressed in", "wearing") so the clothes stay out of the body
+    lookWear: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
+    // `~ npc Ys | look: …` for a person in a named form ("Human") is that form's look now (NPC State meters/npc-lines-parts/live-fields.js); a reply with no
+    // mark leaves the form's look as it was.
+    lookForm: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
+    // `~ npc Ys | look: …` for a person in no form or a form on their own body (a tail) sets their Look and Wears from the line, and only a different
+    // body's form (a dragon) takes it as that form's look (NPC State meters/npc-lines-parts/look-base.js); a reply with no mark reads it as before.
+    lookBase: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
+    npcLooks: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'looks'),
+    // `! time +453d 6:15 am` (a stretch, then a bare clock time or part of the day) is read as `! time +453d` then `~ time 6:15 am` (Story Director tracker/time-parts/stretch-clock.js).
+    // A reply with no mark reads the whole as a clock time, as before. Any time line counts, as for `clockFace`, so an old reply with one never gains it on Continue or Re-read.
+    timeJoin: line => line?.kind === 'time',
+    // A slightly wrong item line is understood: a count written in the name or on its own becomes the quantity, and a label with no | before it is
+    // refused (modules/inventory/lenient-item.js). A reply with no mark keeps the name as written. Any item line counts, so an old reply with one never gains it on Re-read.
+    itemLenient: line => line?.kind === 'item',
+    // Bag v4 (inventory story-parts/item.js, item-place.js, item-carrier.js): `+ item X | mount` makes a mount, `| on: <carrier>` loads onto one,
+    // `+ item X | from: <place>` is refused out of reach, `- item` takes only what is in reach, things put down become the reader's, and the carry
+    // limit counts the reader's carriers. A reply with no mark reads its item lines as before (the limit the load setting plus the travelling
+    // mounts). Any item line counts, so an old reply with one never gains it on Continue or Re-read.
+    bagCarriers: line => line?.kind === 'item',
+    // `+ item X | to: <person>` (owner, 3 Dec): something bought or found for a person goes to them as a keepsake (their Equipment). A reply with no mark
+    // keeps the gain as the reader's, as before. Any item line counts, so an old reply with one never gains it on Continue or Re-read.
+    giftOnGain: line => line?.kind === 'item',
+    // (owner, 3 Dec) a `- item` or `~ item` line with nothing carried reaches what is left where the scene is now, and `+ item X | left at: <place>`
+    // gains it there (inventory story-parts/item.js, item-place.js). A reply with no mark reads only what is carried, as before.
+    itemsHere: line => line?.kind === 'item',
+    // (owner, 3 Dec) `~ item X | repair: mend` mends a thing left where the scene is; `- item X | left at: <place>` for a thing already there keeps it;
+    // a gain named as a cart or mount (handcart, mule) is one without "| mount"; `~ item X | mount` makes one (inventory story-parts/item-here.js).
+    itemsHere2: line => line?.kind === 'item',
+    // (owner, 3 Dec) in a reply that moves the scene, `+ item X | from: <place>` takes from where the reply began, and a cart or mount you own there
+    // named again (`+ item Handcart | mount`) is that one, not a second (inventory reach.js, story-parts/item-here.js).
+    itemsHere3: line => line?.kind === 'item',
+    // (owner, 3 Dec) after a reply's lines, each straining skill its words name in backticks grows by a practice of gain 1 unless a check or a
+    // practice line already grew it (skills/named-practice.js). Static: only a reply's first live capture is marked, so an older reply reads as it did.
+    namedPractice: () => false,
+    // (owner, 3 Dec) a pack person's dossier made in a reply's step takes each pack form's body (same or own) and the current look version, so a pack
+    // form is never padded with the look (NPC State dossier/cast-dossier-parts/apply-entry.js). Static: only a reply's first live capture is marked, so
+    // an older reply makes the dossier as it did.
+    packForms: () => false,
+    // (owner, 3 Dec) the player's own name where a people line names a person is read as "you" when no person has that name or alias: a tie `with:` the
+    // player fills that person's "Who you are to them", a lie `to:` the player is `to: You`, and a line about the player says so (NPC State
+    // meters/npc-lines-parts/you-name.js); a wounds line takes the player's first name too (skills/condition-route.js). Static: an older reply reads as it did.
+    youName: () => false,
+    // (owner, 3 Dec) a `- item` or `~ item` line whose name is no item's takes the one item in its reach whose name holds every word of it, or whose
+    // every word it holds ("Bedroll" for "Waxed-Canvas Bedroll"); several or none are refused as before, and `+ item` never (inventory
+    // story-parts/item-near.js). Static: an older reply reads its item lines as it did.
+    itemNear: () => false,
+    // (owner, 4 Dec) a line whose kind word is glued to the next word, "! beatDawn Gate Tally — …" or "? choiceLash …", is read as "! beat Dawn Gate
+    // Tally — …" when the lower-case start is a kind and the rest starts upper-case (capture/lines-parts/glued-kind.js, read at capture and for
+    // the Choices card). Static: an older reply keeps such a line unused on Re-read.
+    kindGlued: () => false,
+    // (owner, 4 Dec) a fired beat's or a closed offer's line is cut to the 200 characters the quest log keeps (Story Director
+    // tracker/capture-parts/thread-line.js), so a long `! beat` line is used; a reply with no mark is refused as before ("chronicle.questLog
+    // entries must be …"). Static: an older reply reads as it did.
+    beatLogCut: () => false,
+    // (owner, 4 Dec) a `? check … | who:` names the reader by NPC State's player-name rule (people/you-name-rule.js, as Wounds and Strain): the name Edit
+    // stored, else the one pinned on the reply, never the live persona name, and a person who holds the name's words wins (checks/capture.js).
+    // Static: an older reply reads `who:` as it did (the stored or live persona name).
+    checkYou: () => false,
+    // (owner, 4 Dec) a check's rank bonus defaults are Novice +2 … Legend +8 (checks/numbers.js); a check of a reply with no mark reads Novice 0 …
+    // Legend 6 where the reader set no value of their own (checks/roll-command.js). Static: an older reply's Re-read rolls what it first rolled.
+    rankFromTwo: () => false,
 });

@@ -7,6 +7,7 @@ import { REFRESH_CHANGED_FIELDS } from '../fields/registry.js';
 import { storyDayAt, tieDayAt, currentExclusions, currentExchangeTranscript, refreshMessageGate, activeChat } from '../transcript/transcript.js';
 import { BACKFILL_RESPONSE_LENGTH, generateParsedNpcJson } from './scanner-request.js';
 import { buildDossierImportPrompt, mergeScanResult, protectTerminalNpc } from '../core/core.js';
+import { replyDateOptions } from './reply-date.js';
 import { secretEventsShown } from '../core/core-prompts-capture.js';
 import { chatLineage } from '../lineage/index.js';
 import { isScannerRoutingError } from './scanner-routing.js';
@@ -21,7 +22,7 @@ import { advanceCastAdmission } from '../runtime/runtime-cast-sync.js';
 import { captureJournalEntry, recordAcceptedFill } from '../runtime/runtime-narration.js';
 
 export function createTargetedPart(rt, deps) {
-    const { attachGeneratedSecrets, BACKFILL_MAX_ATTEMPTS, beginScanOperation, chatHydrationStatus, noteChatLineage, editorIsMounted, endScanOperation, ensureChatStateLoaded, ensureHydratedStateFresh, findMeguminDossierSources, flushStateFile, forwardRelationshipChangesToHost, forwardSecretEventsToHost, getChatKey, getChatState, hostedMeterView, hostedTargetNotes, isHostSwipeActive, isScanBusy, noteScanFailure, persist, recordScanDiagnostics, renderDossier, requireReadyChatMutation, runTargetedDossierPass, saveNpcEditor, scanCanonicalBaseCurrent, scanOperationCurrent, targetMoved, targetFingerprint, setChatState, settleStateFileWrite, staleHostActive, targetNoteOptions, updateInjection } = deps;
+    const { adapterMeters, attachGeneratedSecrets, BACKFILL_MAX_ATTEMPTS, beginScanOperation, chatHydrationStatus, noteChatLineage, editorIsMounted, endScanOperation, ensureChatStateLoaded, ensureHydratedStateFresh, findMeguminDossierSources, flushStateFile, forwardRelationshipChangesToHost, forwardSecretEventsToHost, getChatKey, getChatState, hostedMeterView, hostedTargetNotes, isHostSwipeActive, isScanBusy, noteScanFailure, persist, recordScanDiagnostics, renderDossier, requireReadyChatMutation, runTargetedDossierPass, saveNpcEditor, scanCanonicalBaseCurrent, scanOperationCurrent, targetMoved, targetFingerprint, setChatState, settleStateFileWrite, staleHostActive, targetNoteOptions, updateInjection } = deps;
     const { stateVersions, runningTargetedPasses } = rt;
     const { backfillScanMatchesTarget, rowContradictsTarget, soleRowMayBeTarget, scopeProfileUpdatesToTarget, edgeTouchesResolvedTarget } = createTargetedScopePart();
 
@@ -112,6 +113,7 @@ export function createTargetedPart(rt, deps) {
         try {
             const journaled = replayScope() && captureJournalEntry(replayScope(), ctx.chat || [], job.captureMessageId);
             const replayFill = journaled?.[job.captureKind || 'fills']?.[id];
+            if (!replayFill) job.onCall?.();   // from here on the model has been asked
             const { parsed, raw, retried } = replayFill ? { parsed: structuredClone(replayFill), raw: '', retried: false } : await generateParsedNpcJson(ctx, {
                 systemPrompt, prompt, responseLength: BACKFILL_RESPONSE_LENGTH, label, requestScope: operation.requestScope,
             });
@@ -163,6 +165,7 @@ export function createTargetedPart(rt, deps) {
                 calendarSource: getContext().chat?.[targetMessageId]?.mes || '',
                 storyDay: storyDayAt(targetMessageId),
                 tieDay: tieDayAt(targetMessageId),
+                ...replyDateOptions(adapterMeters(), job.requestIndex ?? targetMessageId, latestMessageId(true)),   // (a queued fill: the reply that asked for it)
                 customFieldNames: effectiveCustomFieldNames(settings),
                 relationshipBaseline: settings.relationshipBaseline,
                 relationshipCaps: settings.relationshipCaps,

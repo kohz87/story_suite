@@ -5,16 +5,11 @@ import { createTabHost, visibleTabs, tabLabel } from '../../../ui/shell/tab-host
 
 const ids = (host) => host.el.querySelectorAll('.su-tab').map((n) => n.getAttribute('data-tab'));
 
-test('visibleTabs applies the Party and Fight show rules', () => {
-  assert.deepEqual(visibleTabs(), ['party', 'bag', 'people', 'world', 'journal', 'story']);
-  assert.deepEqual(visibleTabs({ rpg: false }), ['bag', 'people', 'world', 'journal', 'story']);
-  assert.equal(visibleTabs({ rpg: true, fightOpen: true }).length, 7);
-  assert.deepEqual(visibleTabs({ rpg: false, fightOpen: true }).slice(-1), ['fight']);
-});
-
-test('the activity tab shows only while an interaction is open, between Story and Fight', () => {
-  assert.equal(visibleTabs().includes('scene'), false);
-  assert.deepEqual(visibleTabs({ sceneOpen: true, fightOpen: true }).slice(-3), ['story', 'scene', 'fight']);
+test('visibleTabs lists Bag, Here, World and Journal, with Activity only while one is open', () => {
+  assert.deepEqual(visibleTabs(), ['bag', 'here', 'world', 'journal']);
+  assert.deepEqual(visibleTabs({ sceneOpen: true }), ['bag', 'here', 'world', 'journal', 'scene']);
+  assert.equal(visibleTabs({ sceneOpen: true }).includes('party'), false);
+  assert.equal(visibleTabs({ sceneOpen: true }).includes('fight'), false);
 });
 
 test('renders strip and phone bar with labels, one current tab', () => {
@@ -27,8 +22,8 @@ test('renders strip and phone bar with labels, one current tab', () => {
   assert.equal(tabs[0].getAttribute('role'), 'tab');
   assert.equal(host.el.querySelector('.su-strip').getAttribute('role'), 'tablist');
   const bar = host.el.querySelectorAll('.su-bar-btn');
-  assert.equal(bar.length, 6);
-  assert.equal(bar[0].querySelector('.su-bar-label').textContent, 'Party');
+  assert.equal(bar.length, 4);
+  assert.equal(bar[0].querySelector('.su-bar-label').textContent, 'Bag');
   assert.equal(bar[0].getAttribute('aria-current'), 'true');
   assert.ok(tabs[0].querySelector('svg'));
 });
@@ -38,35 +33,33 @@ test('clicking a tab selects it, resets scroll and calls onSelect once', () => {
   const picked = [];
   const host = createTabHost({ onSelect: (id) => picked.push(id) });
   host.scroll.scrollTop = 300;
-  host.el.querySelector('.su-bar-btn[data-tab="bag"]').click();
-  assert.equal(host.current(), 'bag');
+  host.el.querySelector('.su-bar-btn[data-tab="world"]').click();
+  assert.equal(host.current(), 'world');
   assert.equal(host.scroll.scrollTop, 0);
-  assert.equal(host.panel.getAttribute('data-tab'), 'bag');
-  assert.equal(host.el.querySelector('.su-tab[data-tab="bag"]').getAttribute('aria-selected'), 'true');
-  host.select('bag');
-  assert.deepEqual(picked, ['bag']);
+  assert.equal(host.panel.getAttribute('data-tab'), 'world');
+  assert.equal(host.el.querySelector('.su-tab[data-tab="world"]').getAttribute('aria-selected'), 'true');
+  host.select('world');
+  assert.deepEqual(picked, ['world']);
 });
 
 test('select refuses a hidden tab', () => {
   installFakeDom();
-  const host = createTabHost({ flags: { rpg: false } });
+  const host = createTabHost();
   assert.equal(host.select('party'), false);
   assert.equal(host.select('fight'), false);
-  assert.equal(host.current(), 'bag', 'the first tab listed when Party is off');
+  assert.equal(host.select('scene'), false);
+  assert.equal(host.current(), 'bag');
 });
 
-test('setFlags adds Fight, and falls back to the first tab (Party) when the current tab disappears', () => {
+test('setFlags adds Activity, and falls back to the first tab (Bag) when the current tab disappears', () => {
   installFakeDom();
   const host = createTabHost();
-  assert.equal(host.setFlags({ fightOpen: true }).length, 7);
-  host.select('fight');
-  assert.equal(host.current(), 'fight');
-  host.setFlags({ fightOpen: false });
-  assert.equal(host.current(), 'party');
-  host.setFlags({ rpg: false });
+  assert.equal(host.setFlags({ sceneOpen: true }).length, 5);
+  host.select('scene');
+  assert.equal(host.current(), 'scene');
+  host.setFlags({ sceneOpen: false });
   assert.equal(host.current(), 'bag');
-  assert.equal(ids(host).includes('party'), false);
-  assert.deepEqual(host.tabs(), visibleTabs({ rpg: false }));
+  assert.deepEqual(host.tabs(), visibleTabs());
 });
 
 test('arrow keys, Home and End move the selection with wrap', () => {
@@ -74,19 +67,19 @@ test('arrow keys, Home and End move the selection with wrap', () => {
   const host = createTabHost();
   const key = (k) => host.el.querySelector(`.su-tab[data-tab="${host.current()}"]`).dispatch('keydown', { key: k });
   key('ArrowRight');
-  assert.equal(host.current(), 'bag');
+  assert.equal(host.current(), 'here');
   key('ArrowLeft');
   key('ArrowLeft');
-  assert.equal(host.current(), 'story');
+  assert.equal(host.current(), 'journal');
   key('Home');
-  assert.equal(host.current(), 'party');
+  assert.equal(host.current(), 'bag');
   key('End');
-  assert.equal(host.current(), 'story');
+  assert.equal(host.current(), 'journal');
   key('x');
-  assert.equal(host.current(), 'story');
+  assert.equal(host.current(), 'journal');
 });
 
-test('mini bar appears after the card scrolls away, never on Fight, and its buttons call back', () => {
+test('mini bar appears after the card scrolls away, and its buttons call back', () => {
   installFakeDom();
   const calls = [];
   const host = createTabHost({ onChat: () => calls.push('chat'), onSettings: () => calls.push('settings') });
@@ -102,11 +95,6 @@ test('mini bar appears after the card scrolls away, never on Fight, and its butt
   mini.querySelector('[data-act="chat"]').click();
   mini.querySelector('[data-act="settings"]').click();
   assert.deepEqual(calls, ['chat', 'settings']);
-  host.setFlags({ fightOpen: true });
-  host.select('fight');
-  host.scroll.scrollTop = 400;
-  host.scroll.dispatch('scroll');
-  assert.equal(mini.classList.contains('on'), false);
 });
 
 test('exposes the card slot, strip and panel inside the scroll area', () => {
@@ -123,7 +111,6 @@ test('the activity tab is named after the open activity, "Activity" without a ti
   assert.equal(tabLabel('scene', { sceneTitle: '  ' }), 'Activity');
   assert.equal(tabLabel('scene', { sceneTitle: 'The ferry' }), 'The ferry');
   assert.equal(tabLabel('scene', { sceneTitle: 'A very long activity title indeed' }), 'A very long act…');
-  assert.equal(tabLabel('fight', { sceneTitle: 'x' }), 'Fight');
   const host = createTabHost({ flags: { sceneOpen: true, sceneTitle: 'Fishing' } });
   const label = tab => host.el.querySelector(`.su-tab[data-tab="${tab}"]`).textContent;
   assert.equal(label('scene'), 'Fishing');

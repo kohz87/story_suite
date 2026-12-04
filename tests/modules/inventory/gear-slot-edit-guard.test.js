@@ -8,7 +8,7 @@ import { fill, STRINGS } from '../../../core/strings.js';
 import { hashJson } from '../../../core/replay.js';
 import { inventoryEditGuard } from '../../../modules/inventory/edit-parts/guard.js';
 
-const SETTINGS = { settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } };
+const SETTINGS = { settings: { features: { 'story-block.rpg': true } } };
 const DAGGER = 'Oak Stick Dagger';
 const inv = host => host.head().domains.inventory;
 const stacksNamed = (host, name) => host.sdk.query('inventory.items').filter(item => item.name === name).map(item => item.stack);

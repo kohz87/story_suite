@@ -1,11 +1,12 @@
 // The people slice back to the sidecar's people keys (view.js, PEOPLE_KEYS), or null when the slice is malformed. Pure.
 
 import { isPlain, list, stripVolatile } from './volatile.js';
+import { marksFromText } from '../calls/refresh-marks-store.js';
 
 // Block store keeps (records keyed by id, in order), and turns that slice back into the sidecar's people
 // keys. NSD's history, rollback and scheduler keys are left out on purpose. Pure: no I/O, no host.
 // `peopleState` turns the stored slice back into the people keys (PEOPLE_KEYS): the hydrate of src/adapter/people-sync.js uses it.
-export const PEOPLE_KEYS = Object.freeze(['npcs', 'candidates', 'dismissed', 'userDismissedGroups', 'socialGraph', 'portraitAssets', 'turn']);
+export const PEOPLE_KEYS = Object.freeze(['npcs', 'candidates', 'dismissed', 'userDismissedGroups', 'socialGraph', 'portraitAssets', 'turn', 'refreshMarks']);
 
 // A `+ npc` stub's `createdAt` is no clock: it is the reply's place (index + 1, npc-lines-parts/derived.js), and the fill-in finds the reply's new people by it
 // (adapter/stub-fills.js newStubs, right after the reply's hydrate). Stripped like a clock, the cache never had it and no fill-in was ever queued (SOAKPEOPLE F46).
@@ -34,5 +35,6 @@ export function peopleState(view) {
         socialGraph: stripVolatile(isPlain(view.socialGraph) ? view.socialGraph : {}),
         portraitAssets: stripVolatile(isPlain(view.portraitAssets) ? view.portraitAssets : {}),
         turn: Number.isFinite(view.turn) ? view.turn : 0,
+        refreshMarks: marksFromText(view.refreshMarks),   // (always answered, null for none: a hydrate must not keep the marks of the story it left)
     };
 }

@@ -15,7 +15,7 @@ test('notes grammar: each kind says plainly when to write it and carries one exa
     const s = await suite({ allowance: null, features: ON });
     await s.setDay(1);
     for (const kind of ['lie', 'know', 'taste', 'tie']) {
-        const grammar = kinds[kind].grammar;
+        const grammar = kinds[kind].grammar();
         assert.match(grammar, /write it when /, kind);
         const example = exampleOf(grammar);
         assert.ok(example && example.startsWith(`~ ${kind} `), `${kind}: ${grammar}`);
@@ -28,21 +28,21 @@ test('notes grammar: each kind says plainly when to write it and carries one exa
     assert.equal(JSON.parse(o.knows).length, 1);
     assert.ok(o.tastes && o.ties, 'the taste and tie examples wrote their leaves');
     const { createNpcPart } = await import('../../modules/people/meters/npc-meters.js');
-    const milestone = createNpcPart({ settings: () => ({}), present: () => [], feature: () => true }).kinds.milestone.grammar;
+    const milestone = createNpcPart({ settings: () => ({}), present: () => [], feature: () => true }).kinds.milestone.grammar();
     assert.match(milestone, /when a bond changes for good; e\.g\. \+ milestone Person A — a promise was kept\)$/);
 });
 
 test('notes grammar: the example lines use generic placeholder people and facts, never a name or fact of any world', () => {
-    const all = Object.values(noteKinds(() => {})).map(kind => exampleOf(kind.grammar)).join('\n');
+    const all = Object.values(noteKinds(() => {})).map(kind => exampleOf(kind.grammar())).join('\n');
     for (const name of ['Pell', 'Temiwa', 'Astra', 'Oren', 'Mira', 'Ersveil', 'Rika', 'Tomas']) assert.ok(!all.includes(name), name);
     assert.ok(!/\bill\b/.test(all));
     assert.ok((all.match(/Person [AB]/g) ?? []).length >= 4);
 });
 
 test('notes grammar: the lie line agrees with itself: when and example both use the host\'s {{user}} macro, no hard-coded name', () => {
-    const lie = noteKinds(() => {}).lie.grammar;
+    const lie = noteKinds(() => {}).lie.grammar();
     assert.match(lie, /^~ lie Name \| to: \{\{user\}\} \|/);
-    assert.match(lie, /write it when someone lies to \{\{user\}\};/);
+    assert.match(lie, /write it when a listed person lies to \{\{user\}\}; a lie \{\{user\}\} tells stays in the story;/);
     assert.match(lie, /e\.g\. ~ lie Person A \| to: \{\{user\}\} \|/);
     assert.ok(!/Astra|to the player|to: Person B/.test(lie));
 });
@@ -51,7 +51,7 @@ test('notes grammar: the static text is the same bytes every time and the added 
     const once = JSON.stringify(noteKinds(() => {}));
     assert.equal(JSON.stringify(noteKinds(() => {})), once);
     const bare = 88 + 107 + 54 + 70; // the four lines as they were (lie, know, taste, tie)
-    const added = Object.values(noteKinds(() => {})).reduce((sum, kind) => sum + kind.grammar.length, 0) - bare;
+    const added = Object.values(noteKinds(() => {})).reduce((sum, kind) => sum + kind.grammar().length, 0) - bare;
     assert.ok(added > 0 && added < 800,  // N7: the tie line lists nine tags
          `added ${added} chars`);
 });

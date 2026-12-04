@@ -1,31 +1,49 @@
 // Story Suite v2: the change lines run as story captures, moved out of createCaptureFlow unchanged: each line on the state the one before left, as its
 // owner's capture command, with the reply's marks (practice rule, foe cap, rule marks), the safety net's marks, and the money guard.
 // `createCaptureEach(s, deps)` is given the turn's state holder `s` and the turn parts it uses; it never imports turn.js.
-import { extractBlock, stripBlock } from '../capture.js';
+import { extractBlock, startlessText, stripBlock } from '../capture.js';
 import { cutAt } from '../text.js';
+import { ungluedLine } from '../capture/lines-parts/glued-kind.js';
 import { assistDepartures, assistPlaceConflict } from '../../modules/assist/where.js';
 import { readDisplayLine } from '../../modules/scene/extras.js';
 import { CAPTURE_PREFIX } from '../registry.js';
 import { occurrenceOf } from '../evidence.js';
 import { readRecord } from '../persist.js';
-import { LEAN_RPG_FEATURE, practiceFromRollsOnly } from '../../modules/rpg/names.js';
-import { allRuleNames, foeLine, ruleMarksFor, ruleMarksOf } from './rule-marks.js';
+import { allRuleNames, ruleMarksFor, ruleMarksOf } from './rule-marks.js';
 import { earlierReceipts, moneyWarning, openRewards } from './money-guard.js';
 import { currencyOf } from '../../modules/inventory/money-parts/coins.js';
 import { lineMark, occurrenceFor } from './capture-seeds.js';
+import { splitLines } from './capture-split.js';
+import { asNotUsed, notUsedRow } from './not-used.js';
 
 // The Assist safety net's marks on its receipts and Problems (MODULES §F123).
 export const NOW = 'now';
 export const LATE = 'late';
 
 export function createCaptureEach(s, deps) {
-    const { ctx, store, bus, registry, settings, events, problem, PRACTICE_LINE, readBlock, changeHeads } = deps;
+    const { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads, view } = deps;
+    // The reader's persona name as it is now ('' when none is known): only pinned on a reply, never read by a line itself.
+    const playerName = () => { try { const name = view?.()?.query?.('persona.name'); return typeof name === 'string' ? name.trim() : ''; } catch { return ''; } };
+    const pinnedOf = index => { const you = readRecord(ctx?.chat?.[index])?.you; return typeof you === 'string' ? you : ''; };
+    // The player's name pinned on reply `index` ('' when none); `live`: pin the persona name now when none is pinned yet.
+    function pinnedName(index, live) {
+        if (!pinnedOf(index) && live && typeof store.setPlayerName === 'function') { try { store.setPlayerName(index, playerName()); } catch { /* no name pinned */ } }
+        return pinnedOf(index);
+    }
+    // The kind of a line in a reply with the rule marks `marks`: null for a kind of a mark (`ruleMark`) the reply does not carry.
+    function kindOf(word, marks) {
+        const entry = registry.capture(word);
+        return entry?.ruleMark && !marks.includes(entry.ruleMark) ? null : entry;
+    }
+
     // The reply's lines in the order they run: as written, except a line of a kind with `after` (registry captureEntry) goes behind the
-    // reply's last line of the kinds it names, so it reads what those lines set up. The others keep their order, and so do the moved ones.
-    function linesInOrder(lines) {
-        const kinds = lines.map(line => registry.capture(line.kind));
-        if (!kinds.some(entry => entry?.after)) return lines;
+    // reply's last line of the kinds it names, so it reads what those lines set up, and a line of a `runsLast` kind goes behind them all.
+    // The others keep their order, and so do the moved ones.
+    function linesInOrder(lines, marks) {
+        const kinds = lines.map(line => kindOf(line.kind, marks));
+        if (!kinds.some(entry => entry?.after || entry?.runsLast)) return lines;
         const key = (line, at) => {
+            if (kinds[at]?.runsLast) return [lines.length, at];
             const after = kinds[at]?.after;
             const last = after ? kinds.reduce((found, entry, other) => (other > at && after.includes(entry?.kind) ? other : found), -1) : -1;
             return last < 0 ? [at, 0] : [last, at + 1];
@@ -40,10 +58,9 @@ export function createCaptureEach(s, deps) {
     // { ops } for store.replaceStory, nothing stored.
     // `plan` ({ blocks: [], pending: 0 }, a Re-read's, shared by its calls): the guarded blocks planned so far
     // (REPLAY.md), so each line's block gets the next ordinal and replaceStory stores each as a block of its own.
-    async function captureEach(index, lines, receipts, found, base = null, seeds = null, shown = new Map(), assist = null, plan = null, blocked = { foe: false, rules: [] }) {
+    async function captureEach(index, lines, receipts, found, base = null, seeds = null, shown = new Map(), assist = null, plan = null, blocked = { rules: [] }) {
         const collected = [];
         const firstProblem = found.length;
-        lines = linesInOrder(lines);
         // Display kinds (written words) whose lines were read while their feature was off (capture.js markOff).
         const off = new Set();
         let state = base ?? store.head();
@@ -54,23 +71,18 @@ export function createCaptureEach(s, deps) {
         const message = ctx?.chat?.[index];
         // `sid`: the reply's record ID, which stays with the reply when earlier messages are deleted.
         const carrier = { index, swipe: Number.isInteger(message?.swipe_id) ? message.swipe_id : 0, sid: store.carrierSid?.(index) ?? null };
-        // The practice rule recorded with the reply: skill practice comes only from rolls (data-modules/part.js refuses a story practice-N line). A reply
-        // captured live under the rule (the RPG on, Rolls automatic) that has such a line is marked; a Re-read or an edit goes by the mark the reply
-        // already has, so an older reply keeps the practice lines it was told with.
-        if (readRecord(message)?.practiceRule === 'rolls') carrier.practiceRule = 'rolls';
-        else if (base === null && lines.some(line => PRACTICE_LINE.test(line.raw ?? '')) && practiceFromRollsOnly(registry.featureOn?.(LEAN_RPG_FEATURE) === true, settings?.('story-block'))) {
-            try { store.setPracticeRule?.(index); carrier.practiceRule = 'rolls'; } catch { /* an unmarked reply is judged as before */ }
-        }
-        // The foe level cap recorded with the reply: a new foe's guessed level may reach the party's highest + 20 (data-modules/part/act.js). A first live capture
-        // marks the reply even without a foe line; a Re-read or an edit goes by the mark the reply has, so an older reply keeps its +10 cap.
-        if (readRecord(message)?.foeCap === 20) carrier.foeCap = 20;
-        else if (base === null && (blocked.first || (!blocked.foe && lines.some(line => foeLine(line, state)))) && typeof store.setFoeCap === 'function') {
-            try { store.setFoeCap(index); carrier.foeCap = 20; } catch { /* an unmarked reply keeps the old cap */ }
-        }
         // Rule marks (rule-marks.js): the first live capture gets all current marks; a Re-read goes by those it has (a module reads `ctx.carrier.rules`).
         const marks = ruleMarksOf(readRecord(message)?.rules), fresh = base === null ? (blocked.first ? allRuleNames() : ruleMarksFor(lines)).filter(name => !marks.includes(name) && !blocked.rules.includes(name)) : [];
         if (fresh.length && typeof store.setRuleMarks === 'function') { try { store.setRuleMarks(index, fresh); marks.push(...fresh); } catch { /* an unmarked reply keeps the old rule */ } }
         if (marks.length) carrier.rules = marks;
+        // (static mark youName: the player's name a line asks for is pinned on the reply the first time a live capture asks, and read from the record ever after:
+        // a rename leaves a Re-read as it was, and a reply no line asked it of keeps its record as it was)
+        if (marks.includes('youName')) carrier.you = () => pinnedName(index, base === null);
+        // The reply's state as it began, read-only, by domain: a line read after the reply's own move still knows where it began (inventory reach.js).
+        { const start = state; carrier.atStart = domain => start?.domains?.[domain] ?? null; }
+        // (static mark kindGlued: "! beatDawn Gate Tally" with no kind "beatdawn" is read as "! beat Dawn Gate Tally")
+        if (marks.includes('kindGlued')) lines = lines.map(line => (kindOf(line.kind, marks) ? line : ungluedLine(line, word => kindOf(word, marks)) ?? line));
+        lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
         const own = carrier.assist ? readBlock(index, extractBlock(String(message?.mes ?? ''), 'Changes', null, { heads: changeHeads() }) ?? '').lines : [];
@@ -78,7 +90,7 @@ export function createCaptureEach(s, deps) {
         // follows another reply has no message of the reader's to quote (proof, EVIDENCE.md).
         const before = (ctx?.chat ?? []).slice(0, index).findLast(item => !item?.is_system);
         const reader = before?.is_user ? before : null;
-        const chat = { lastUser: String(reader?.mes ?? ''), reply: stripBlock(String(message?.mes ?? ''), 'Changes', { heads: changeHeads() }) };
+        const chat = { lastUser: String(reader?.mes ?? ''), reply: stripBlock(startlessText(message, ctx?.chat), 'Changes', { heads: changeHeads() }) };
         // A Re-read (a2-3): the reply as it stands now, for bookkeeping its kept blocks wrote (ctx.standing).
         let standing = null;
         if (base) { try { standing = store.at(index); } catch { standing = null; } }
@@ -86,11 +98,12 @@ export function createCaptureEach(s, deps) {
         const standingReceipts = base ? (readRecord(message)?.receipts ?? null) : null;
         // `shown`: how many lines of each display kind this reply has shown so far (their cap per reply).
         for (const line of lines) {
-            const entry = registry.capture(line.kind);
+            const entry = kindOf(line.kind, marks);
             if (!entry) {
-                const held = registry.captureOwner?.(line.kind); // declared but held back (dormant, restore): not an unknown kind
-                found.push(problem(held ? { module: held, index, line: line.raw, code: 'MODULE_HELD', message: `"${line.raw}" was not used: ${held} is held back right now (dormant, or a restore is in progress).` }
-                    : { index, line: line.raw, code: 'UNKNOWN_KIND', message: `No module keeps "${line.kind}", so "${line.raw}" was not used.` }));
+                // (a kind the reply's marks leave out is declared, but unknown to this reply: never held)
+                const held = registry.capture(line.kind) ? null : registry.captureOwner?.(line.kind); // declared but held back (dormant, restore): not an unknown kind
+                found.push(problem(held ? asNotUsed({ module: held, index, line: line.raw, code: 'MODULE_HELD', message: `"${line.raw}" was not used: ${held} is held back right now (dormant, or a restore is in progress).` }, `${held} is held back right now (dormant, or a restore is in progress)`)
+                    : asNotUsed({ index, line: line.raw, code: 'UNKNOWN_KIND', message: `No module keeps "${line.kind}", so "${line.raw}" was not used.` }, `no module keeps "${line.kind}"`)));
                 continue;
             }
             const mark = lineMark(line.raw);
@@ -102,7 +115,7 @@ export function createCaptureEach(s, deps) {
             // A kind whose feature the reader turned off (MODULES §F100): not an error, just not used.
             if (entry.off && !again) {
                 const label = registry.feature?.(entry.feature)?.label ?? entry.feature;
-                found.push(problem({ module: entry.moduleId, index, line: line.raw, code: 'FEATURE_OFF', quiet: true, message: `"${line.raw}" was not used: ${label} is turned off (feature off).` }));
+                found.push(problem(asNotUsed({ module: entry.moduleId, index, line: line.raw, code: 'FEATURE_OFF', quiet: true, message: `"${line.raw}" was not used: ${label} is turned off (feature off).` }, `${label} is turned off`)));
                 // B-a1-5: a display line told as not used stays unshown when the feature is turned on
                 // later; a Re-read reads it again.
                 if (entry.display) off.add(line.kind);
@@ -113,7 +126,7 @@ export function createCaptureEach(s, deps) {
             // the same rule (readDisplayLine), so only what the rule refuses is told here.
             if (entry.display) {
                 const read = readDisplayLine(entry, line, shown);
-                if (!read.ok) found.push(problem({ module: entry.moduleId, index, line: line.raw, code: read.code, message: `"${line.raw}" was not used: ${read.message}.` }));
+                if (!read.ok) found.push(problem(asNotUsed({ module: entry.moduleId, index, line: line.raw, code: read.code, message: `"${line.raw}" was not used: ${read.message}.` }, read.message)));
                 continue;
             }
             let result;
@@ -143,7 +156,7 @@ export function createCaptureEach(s, deps) {
             if (!result?.ok) {
                 // A line refused because a feature the reader turned off answered it (another module's
                 // command it called, MODULES §F100): listed quietly, like a line of a kind that is off.
-                found.push(problem({ module: entry.moduleId, index, line: line.raw, code: result?.code ?? 'FAILED', message: result?.code === 'RECOVERY_REFUSED' ? result.message : `"${line.raw}" was not used: ${result?.message ?? 'unknown error'}`, ...(result?.code === 'FEATURE_OFF' ? { quiet: true } : {}) }));
+                found.push(problem(asNotUsed({ module: entry.moduleId, index, line: line.raw, code: result?.code ?? 'FAILED', message: result?.code === 'RECOVERY_REFUSED' ? result.message : `"${line.raw}" was not used: ${result?.message ?? 'unknown error'}`, ...(result?.code === 'FEATURE_OFF' ? { quiet: true } : {}) }, result?.message ?? 'unknown error')));
                 continue;
             }
             state = result.state ?? (base ? state : store.head());
@@ -153,6 +166,8 @@ export function createCaptureEach(s, deps) {
             receipts.push(result.receipt);
             // Used, but not all of it (a clamp): the owner says why, and that goes to the Problems list.
             if (typeof result.problem === 'string' && result.problem) found.push(problem({ module: entry.moduleId, index, line: line.raw, code: 'LIMITED', message: result.problem }));
+            // Used only in part (a handler's `notUsed`, the reason for what was left aside): listed with the reply's not-used lines.
+            if (typeof result.notUsed === 'string' && result.notUsed) found.push(problem(notUsedRow(entry.moduleId, index, line.raw, result.notUsed)));
             if (!base) events?.emit('committed', { receipt: result.receipt });
         }
         // What the safety net's lines met is marked as its in the Problems list.

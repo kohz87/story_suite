@@ -1,9 +1,9 @@
-// Builds the Needs you list at the top of the Journal tab: what asks for the reader (a fight, overdue items, points to spend, a joiner); its length is the red count on the Journal tab.
+// Builds the Needs you list at the top of the Journal tab: what asks for the reader (overdue items); its length is the red count on the Journal tab.
 import { h } from '../../kit/dom.js';
 import { glyph } from '../../kit/glyphs.js';
 
-const GO_LABEL = Object.freeze({ fight: 'Fight ›', party: 'Party ›', world: 'Map ›', bag: 'Bag ›', people: 'People ›' });
-const NEED_GLYPH = Object.freeze({ fight: 'fight', overdue: '!', points: '+', join: '+' });
+const GO_LABEL = Object.freeze({ world: 'Map ›', bag: 'Bag ›', people: 'People ›' });
+const NEED_GLYPH = Object.freeze({ overdue: '!' });
 
 function row({ icon, tone, title, detail, go, progressPct }, ctx) {
   const body = h(

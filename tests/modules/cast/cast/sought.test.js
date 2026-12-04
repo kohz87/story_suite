@@ -10,7 +10,7 @@ import { DAY, initialCast, validateCast } from '../../../../modules/cast/cast/do
 import { castOf, readEntry } from '../../../../modules/cast/cast/entries.js';
 import { citedIn, citesKind, gateWords, kindTouches, nameTester, rumorText } from '../../../../modules/cast/cast/sought.js';
 import { chooseMeetings, chooseRumor, paceOf } from '../../../../modules/cast/cast/world.js';
-import { castRequest, createPlans, readCast } from '../../../../modules/cast/cast/plan.js';
+import { castRequest, readCast } from '../../../../modules/cast/cast/plan.js';
 import { OPENING, castCue, castHost, castSource, createFakeModel, entry, people, receipts, said, sent, settle, slice, validatorErrors, TAIL_KEY } from './helpers.js';
 
 const castFor = (...entries) => castOf((name, args) => (name === 'packs.content' && args?.kind === 'cast' ? entries : name === 'packs.list' ? [{ id: 'ersveil', name: 'Ersveil', version: '1.1.0', enabled: true }] : null));
@@ -173,23 +173,6 @@ test('a rumor is told again after she moves', async t => {
         assert.deepEqual(people(host)['ersveil:temiwa'].rumored.map(item => item.where), ['Ashford']);
     } finally {
         host.close();
-    }
-});
-
-test('a live fight: nobody is sought in and no rumor is told', async t => {
-    quiet(t);
-    for (const place of ['Harrow', 'Kesh']) {
-        const model = planner({ sought: () => '? cast temiwa | "a healer"' });
-        const host = await asked({ source: castSource([inPack(temiwa(place))]), model, queries: { 'combat.session': () => ({ status: 'active', round: 2 }) } });
-        try {
-            await host.send('I look around.', said(`Blades ring. ${host.everyone()}`));
-            assert.equal(soughtCalls(model).length, 1);
-            assert.equal(people(host)['ersveil:temiwa'].met, null, `${place}: no meeting`);
-            assert.equal(people(host)['ersveil:temiwa'].rumored, undefined, `${place}: no rumor`);
-            assert.deepEqual(castLines(host), []);
-        } finally {
-            host.close();
-        }
     }
 });
 
@@ -416,7 +399,7 @@ test('the gate: calling and the lead of about, common prose words dropped; the 1
     for (const item of entries) assert.equal(kindTouches(item, prose), false, `${item.id}: ordinary prose does not open the gate (${gate(item.id).join(' ')})`);
 });
 
-test('a sought answer that leaves off "? cast" is read the same; the default plan timer is not called as a method of another object (a browser says "Illegal invocation")', async t => {
+test('a sought answer that leaves off "? cast" is read the same', () => {
     const refs = new Map([['temiwa', 'ersveil:temiwa']]);
     const entryOf = readEntry({ pack: 'ersveil', packVersion: '1', ...temiwa('Harrow') });
     const read = text => readCast(text, { refs, allow: { seek: new Set(['ersveil:temiwa']), kind: new Map([['ersveil:temiwa', entryOf]]) }, texts: ['Is there a healer or a sister around here?'] });
@@ -424,15 +407,6 @@ test('a sought answer that leaves off "? cast" is read the same; the default pla
     assert.deepEqual(read('? temiwa | "a healer"').sought, [{ key: 'ersveil:temiwa', words: 'a healer' }], 'the form the live model gave');
     assert.deepEqual(read('cast temiwa | "a healer"').sought, [{ key: 'ersveil:temiwa', words: 'a healer' }]);
     assert.equal(read('temiwa | "a priest"').sought, undefined, 'the words are still checked');
-    // The timer, as a browser has it: setTimeout only works with `this` as the window (or nothing).
-    const realSetTimeout = globalThis.setTimeout;
-    t.mock.method(globalThis, 'setTimeout', function (...args) {
-        if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
-        return realSetTimeout(...args);
-    });
-    const plans = createPlans();
-    plans.start('k', () => new Promise(() => {}));
-    await assert.doesNotReject(async () => { await plans.settled('k', 1); });
 });
 
 test('one person offered and the ref left off: `? "words"` is read for that person, with the same checks; the example in the prompt is a real ref', () => {

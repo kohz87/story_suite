@@ -2,7 +2,7 @@
 // what they wear and how they are. Descriptive only; the story's line or a reader's edit sets the parts. Pure.
 // Public face: re-exports its parts.
 
-export { rankLabelIn, guildOf, rankAgrees } from './you-parts/rank.js';
+export { rankLabelIn } from './you-parts/rank.js';
 export { setYou, captureYou } from './you-parts/commands.js';
 export { youText, youParts } from './you-parts/text.js';
 export { youNote } from './you-parts/note.js';

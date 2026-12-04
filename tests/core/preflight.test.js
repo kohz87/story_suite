@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../testkit/index.js';
 import { INIT_PREFIX, createRegistry } from '../../core/registry.js';
 import { PREFLIGHT_CLASSES, createSdk, preflight } from '../../core/sdk.js';
+import { SUITE_VERSION } from '../../core/version.js';
 
 const PEER = 'story-director';
 const DOMAINS = ['party', 'effects', 'creation', 'gear', 'combat', 'bestiary', 'trade', 'craft', 'rules', 'progress', 'training', 'death'];
@@ -44,7 +45,7 @@ test('the shape: hostApi, deferredDomains, hostVersion, storeVersion, classifica
     const out = host.sdk.preflight(RB);
     assert.deepEqual(Object.keys(out), ['hostApi', 'deferredDomains', 'hostVersion', 'storeVersion', 'classification', 'domains', 'rulesVersion', 'rulesHash', 'peers', 'restore']);
     assert.deepEqual(out, {
-        hostApi: 2, deferredDomains: true, hostVersion: '2.33.0', storeVersion: 2, classification: 'empty', domains: [], rulesVersion: null, rulesHash: null,
+        hostApi: 2, deferredDomains: true, hostVersion: SUITE_VERSION, storeVersion: 2, classification: 'empty', domains: [], rulesVersion: null, rulesHash: null,
         peers: [{ module: PEER, version: null, enabled: false }], restore: 'idle',
     });
     assert.ok(PREFLIGHT_CLASSES.includes(out.classification));
@@ -54,7 +55,7 @@ test('the shape: hostApi, deferredDomains, hostVersion, storeVersion, classifica
 test('empty: a chat with no story yet, and a chat with a story that holds none of the module\'s domains', async () => {
     const none = await createHost({ st: { chat: [] } });
     assert.deepEqual({ ...none.sdk.preflight(RB), peers: undefined }, {
-        hostApi: 2, deferredDomains: true, hostVersion: '2.33.0', storeVersion: null, classification: 'empty', domains: [], rulesVersion: null, rulesHash: null, peers: undefined, restore: 'idle',
+        hostApi: 2, deferredDomains: true, hostVersion: SUITE_VERSION, storeVersion: null, classification: 'empty', domains: [], rulesVersion: null, rulesHash: null, peers: undefined, restore: 'idle',
     });
     none.close();
     const other = await read(await chatWith({ elsewhere: { n: 1 } }));

@@ -7,7 +7,7 @@
 //   on the generated reply before its story lines, so its roll and attempt retract with that reply.
 // * After-reply extractor, the safety net (extractor.js, safety.js), in the `afterReply` hook the host
 //   calls after each captured reply: the reply and its own lines → only the lines it missed, through the
-//   value wall (never coin, new items, XP, loot or heals) → the host's capture, marked as Assist's.
+//   value wall (never coin, new items, XP or heals) → the host's capture, marked as Assist's.
 //
 // No domain of its own: a pre-roll is a claim in `meta.claims` plus the check's own changes; the run
 // log behind `assist.status` lives in memory and is never state. Model calls go through the injected
@@ -16,7 +16,7 @@
 // every dependency.
 // Public face: re-exports its parts.
 
-export { DEFAULTS, FEATURE_TEXT, SCHEMA, SETTING, TIMEOUT_MS, createRunLog, estimateTokens, hashText, withTimeout } from './common.js';
+export { DEFAULTS, FEATURE_TEXT, SCHEMA, SETTING, TIMEOUT_MS, SAFETY_TIMEOUT_MS, createRunLog, estimateTokens, hashText, withTimeout } from './common.js';
 export {
     ANSWER_TOKENS as CLASSIFIER_ANSWER_TOKENS, CHECK_KIND, CLASSIFIER_HEAD, MESSAGE_LIMIT, PRECHECK, PROMPT_BUDGET, ROLLED_LINE,
     checkLine, claimKey, classifierPrompt, createClassifier, normalizeDc, parseClassifierAnswer, precheck,

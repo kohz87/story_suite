@@ -7,7 +7,7 @@ import { createSbPort } from '../../ui/port/sb-port.js';
 import { buildSelectors } from '../../ui/select/build.js';
 
 const portOf = rig => createSbPort({ sdk: rig.host.sdk, selectors: buildSelectors(() => null, rig.host.sdk) });
-const miraPage = rig => portOf(rig).view('dossier')[idOf('mira')];
+const miraPage = rig => portOf(rig).view('dossier', { personId: idOf('mira') });
 const secrets = [{ id: 'a', title: 'The Second Ledger', meter: 'trust', at: 60, text: 'She hid it', when: 'she finds the ledger' }, { id: 'b', title: 'The Old Debt', meter: 'trust', at: 5, text: 'He owes a lot' }];
 
 test('the dossier\'s Recent changes come from the bonds\' last event, and its notes from the store: a locked note shows no title or wording', async t => {

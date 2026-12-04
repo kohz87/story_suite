@@ -114,6 +114,7 @@ function plannedOf(trip) {
   return [{ glyph: '➜', title: `Trip to ${text(trip.to)} · planned`, detail: [text(trip.row), text(trip.departs) && `leaves ${text(trip.departs)}`].filter(Boolean).join(' · ') }];
 }
 
+/** The Journal view-model. opts: rpg, focusId (the reader's pick), history: false (the Journal tab: the story's days and the planned trip are not read; the calendar view needs them). */
 export function selectJournal(read, opts = {}) {
   const rpg = opts.rpg !== false;
   const world = read('director.world', {});
@@ -133,8 +134,9 @@ export function selectJournal(read, opts = {}) {
     const reason = text(t.ended?.reason);
     return outcome ? [{ id: text(t.id), title: text(t.key), outcome, detail: reason && reason.toLowerCase() !== outcome && reason.toLowerCase() !== 'given up' ? reason : '', paid: null }] : [];
   });
-  const leads = list(read('director.world.leads', {})?.rows).map(r => ({ title: text(r.name), from: text(r.giver), summary: text(r.heard), where: text(r.where), lapses: text(r.lapses) }));
-  const journal = read('director.journal', {});
+  const leads = list(read('director.world.leads', {})?.rows).map(r => ({ title: text(r.name), from: text(r.giver), summary: text(r.heard), where: text(r.where), lapses: text(r.lapses), ...(text(r.reward) ? { reward: text(r.reward) } : {}) }));
+  const history = opts.history !== false;
+  const journal = history ? read('director.journal', {}) : null;
   // (who was there for each line: only with the witnesses switch on)
   const witnessOn = journal?.on === true && read('journal.witnesses', {})?.on === true;
   const currency = journal?.on === true ? read('inventory.currency', {}) : null;
@@ -143,5 +145,5 @@ export function selectJournal(read, opts = {}) {
   const first = days.at(-1);
   // Only when it reads as on or before today in the shown year: a day from an earlier year has no year to place it.
   if (calendar && first && first.day > 0 && (first.month < calendar.today.month || (first.month === calendar.today.month && first.day <= calendar.today.day))) calendar.start = { month: first.month, day: first.day };
-  return { rpg, quests, focusId, leads, closed, calendar, days, planned: plannedOf(read('atlas.trip', {})), upcoming };
+  return { rpg, quests, focusId, leads, closed, calendar, days, planned: history ? plannedOf(read('atlas.trip', {})) : [], upcoming };
 }

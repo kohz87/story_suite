@@ -83,7 +83,8 @@ test('chat completion: the static part is byte-identical across 200 random state
     sameWhileCurrencyIs(statics, currencies);
     for (const text of statics) {
         assert.ok(text.startsWith(STATIC_MARKER));
-        for (const word of ['Moonveil', 'Fenna', 'Bluewatch', 'Tick', 'ember']) assert.ok(!text.includes(word), `the static part names no "${word}"`);
+        // ("Bluewatch cottage" is the Bag teaching's own example, owner-approved 2 Dec: not a place of this state)
+        for (const word of ['Moonveil', 'Fenna', 'Bluewatch', 'Tick', 'ember']) assert.ok(!text.replaceAll('Bluewatch cottage', '').includes(word), `the static part names no "${word}"`);
     }
     requests.forEach((request, i) => {
         assert.ok(request.chat[0].content.includes(statics[i]), `request ${i} starts with its static part`);

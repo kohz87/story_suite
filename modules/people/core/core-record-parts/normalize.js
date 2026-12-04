@@ -179,6 +179,7 @@ export function normalizeNpcRecord(rawInput = {}) {
     npc.seenCount = Math.max(0, Math.round(Number(raw.seenCount) || 0));
     npc.createdAt = Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : Date.now();
     npc.updatedAt = Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : npc.createdAt;
+    if (raw.withYou !== true) delete npc.withYou;   // travelling with the reader: absent unless true
     delete npc.importance;
     delete npc.manual;
     // P6: no archive or retention fields any more (the old ones in a stored record are dropped here); a death is lifeState 'deceased'.

@@ -43,20 +43,14 @@ test('a story + item past the limit is kept, and the party is encumbered until s
     assert.deepEqual([qty(host, 'Stone'), qty(host, 'Brick')], [4, 3], 'nothing the story gave is lost');
     assert.deepEqual(host.turn.problems().filter(item => item.code !== 'NO_CHANGES'), []);
     const last = host.sdk.receipts().at(-1).receipt;
-    assert.match(last.summary, /^The party gains Brick ×3\. The party now carries more than it can and is encumbered/);
+    assert.match(last.summary, /^The party gains Brick ×3\. That is past what you can carry: you are encumbered/);
     assert.equal(last.data.encumbered, true);
     assert.equal(host.sdk.receipts().at(-2).receipt.data.encumbered, undefined, 'the first line still fit');
     const found = host.sdk.query('inventory.encumbrance');
-    assert.deepEqual(found, { on: true, encumbered: true, party: true, who: [], load: 7, capacity: 5, penalty: ENCUMBERED_PENALTY, stats: ['AGI', 'DEX'] });
+    assert.deepEqual(found, { on: true, encumbered: true, load: 7, capacity: 5, penalty: ENCUMBERED_PENALTY, stats: ['AGI', 'DEX'] });
     await host.send('Onward.', reply('Heavy steps.', ['+ coin 1']));
-    assert.match(tail(host), /^Encumbered \(carrying more than they can\): the party \(7\/5\); AGI and DEX checks -2 until something is put down\.$/m);
+    assert.match(tail(host), /^Encumbered \(carrying more than they can\): .+ \(7\/5\); AGI and DEX checks -2 until something is put down\.$/m);
 
-    // The reader's own take is still refused while encumbered.
-    await host.send('Look.', reply('A crate.', ['? loot Feather']));
-    const sid = host.store.carrierSid(host.store.headIndex());
-    const refused = await host.sdk.command('inventory.lootTake', { sid, pick: [0] });
-    assert.deepEqual([refused.ok, refused.code], [false, 'REFUSED']);
-    assert.match(refused.message, /cannot carry that/);
 
     // Putting things down lifts it by itself.
     await host.send('Drop the bricks.', reply('Lighter.', ['- item Brick | qty: 3']));
@@ -65,26 +59,27 @@ test('a story + item past the limit is kept, and the party is encumbered until s
     assert.doesNotMatch(tail(host), /Encumbered/);
 });
 
-test('without a carry module there is no limit and no line', async t => {
+test('without a carry module Story Block\'s own load limit counts: under it there is no line', async t => {
     const host = await fresh(t, []);
     await host.send('Loot.', reply('Stones.', ['+ item Stone | qty: 20']));
-    assert.equal(host.sdk.query('inventory.encumbrance').encumbered, false);
+    assert.equal(host.sdk.query('inventory.encumbrance').encumbered, false, '20 of 30');
     assert.equal(host.sdk.receipts().at(-1).receipt.data.encumbered, undefined);
 });
 
-test('members over their own capacity are named; the line is one short sentence', () => {
-    const view = { on: true, people: [{ id: 'ac_mira0001', name: 'Mira\nthe Tall', load: 9, capacity: 8 }, { id: 'ac_ren00001', name: 'Ren', load: 3, capacity: 8 }], load: 12, capacity: 16 };
+test('encumbered at or over the capacity; the line is one short sentence', () => {
+    const view = { on: true, load: 8, capacity: 8 };
     const found = encumbrance({}, { query: () => view });
-    assert.deepEqual(found.who, [{ id: 'ac_mira0001', name: 'Mira the Tall', load: 9, capacity: 8 }]);
-    assert.equal(found.party, false);
-    assert.deepEqual(encumbranceTail(found), ['Encumbered (carrying more than they can): Mira the Tall (9/8); AGI and DEX checks -2 until something is put down.']);
+    assert.equal(found.encumbered, true, 'at the limit');
+    assert.equal(encumbrance({}, { query: () => ({ ...view, load: 7 }) }).encumbered, false);
+    assert.deepEqual(encumbranceTail(found), ['Encumbered (carrying more than they can): {{user}} (8/8); AGI and DEX checks -2 until something is put down.']);
     assert.deepEqual(encumbranceTail(encumbrance({}, { query: () => ({ ...view, on: false }) })), []);
     assert.deepEqual(encumbranceTail(encumbrance({}, { query: () => { throw new Error('none'); } })), []);
 });
 
 test('with the feature off the story\'s line past the limit is refused with the module\'s reason (F39)', () => {
     const module = core();
-    const h = createHarness([module, { id: 'zz-carry', ...carry }], { state: stocked(module) });
+    // (the carry module first: the test harness takes the first module's query, as the real registry puts an owner before Story Block's fallback)
+    const h = createHarness([{ id: 'zz-carry', ...carry }, module], { state: stocked(module) });
     const off = { extra: { feature: id => id !== 'story-block.encumbrance' } };
     const refused = h.capture(line('+', 'item', 'Stone', { qty: '4' }), off);
     assert.deepEqual([refused.ok, refused.code], [false, 'REFUSED']);

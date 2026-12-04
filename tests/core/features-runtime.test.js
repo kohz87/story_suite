@@ -37,8 +37,8 @@ test('the static part is byte-identical reply after reply, and a toggle changes 
     await host.send('On.', 'On again.');
     assert.equal(statics(host).at(-1), first[0]);
     // The overlay's hint is shown for this feature only.
-    // (and Story Block's loot, weather and RPG, whose capture kinds are grammar lines: the RPG's is the `+ party` line)
-    assert.deepEqual(host.features.list().filter(feature => feature.prompt).map(feature => feature.id), ['gear.wear', 'story-block.choices', 'story-block.chatter', 'story-block.weather', 'story-block.you', 'story-block.mounts', 'story-block.rpg', 'story-block.loot']);
+    // (and Story Block's weather)
+    assert.deepEqual(host.features.list().filter(feature => feature.prompt).map(feature => feature.id), ['gear.wear', 'story-block.choices', 'story-block.chatter', 'story-block.weather', 'story-block.you', 'story-block.mounts']);
     host.close();
 });
 
@@ -118,19 +118,18 @@ test('needs: a feature is unavailable (off, its choice kept) until a module regi
     host.close();
 });
 
-test('Story Block\'s own features: the status strip, the cards, the two assist helpers, the inspector and save points', async () => {
+test('Story Block\'s own features: the cards, the two assist helpers, the inspector and save points', async () => {
     const host = await createHost();
     assert.deepEqual(host.sdk.features().map(feature => [feature.id, feature.on, feature.prompt, feature.available]), [
-        [CORE_FEATURE.hud, true, false, true], [CORE_FEATURE.cards, true, false, true], [CORE_FEATURE.preroll, false, false, false], [CORE_FEATURE.extractor, false, false, true],
+        [CORE_FEATURE.cards, true, false, true], [CORE_FEATURE.preroll, false, false, false], [CORE_FEATURE.extractor, false, false, true],
         [CORE_FEATURE.inspector, false, false, true], [CORE_FEATURE.savepoints, true, false, true],
-        [CORE_FEATURE.choices, false, true, true], [CORE_FEATURE.chatter, false, true, true], [CORE_FEATURE.weather, true, true, true], [CORE_FEATURE.you, true, true, true], [CORE_FEATURE.mounts, true, true, true], [CORE_FEATURE.leanRpg, false, true, true],
-        ['story-block.loot', true, true, true], ['story-block.encumbrance', true, false, true], ['story-block.gear', false, false, true],
+        [CORE_FEATURE.choices, false, true, true], [CORE_FEATURE.chatter, false, true, true], [CORE_FEATURE.weather, true, true, true], [CORE_FEATURE.you, true, true, true], [CORE_FEATURE.mounts, true, true, true],
+        ['story-block.encumbrance', true, false, true],
     ]);
     host.close();
     // The switches older versions kept are the choice until the reader touches the feature. (The
     // pre-roll needs a module that keeps checks.)
-    const old = await createHost({ modules: [CHECKS], settings: { hud: false, modules: { 'story-block': { assistClassifier: true, assistExtractor: true } } } });
-    assert.equal(old.sdk.feature(CORE_FEATURE.hud), false);
+    const old = await createHost({ modules: [CHECKS], settings: { modules: { 'story-block': { assistClassifier: true, assistExtractor: true } } } });
     assert.equal(old.sdk.feature(CORE_FEATURE.preroll), true);
     assert.equal(old.sdk.feature(CORE_FEATURE.extractor), true);
     old.features.set(CORE_FEATURE.extractor, false);

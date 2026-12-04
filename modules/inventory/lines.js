@@ -1,4 +1,4 @@
-// The inventory domain's story-line helpers that the loot offer and the reader's takes share with the story capture (moved out of
+// The inventory domain's story-line helpers of the capture (moved out of
 // domains/inventory.js unchanged): the reply's money tally, the quantity a line gives, and the carry limit.
 // Public face: re-exports its parts.
 

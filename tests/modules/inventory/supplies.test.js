@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
-import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
 import { TAIL_KEY } from '../../../core/turn.js';
 import { inventoryTail } from '../../../modules/inventory/index.js';
 import { isSupply, upkeepCue } from '../../../modules/inventory/prompt-parts/supply.js';
@@ -43,8 +42,8 @@ test('supplies have a line of their own for each owner, before any Carried line,
         { name: 'Anchor', note: other }, { name: 'Bell' }, { name: 'Packs', note: long }, { name: 'Zinc Torches' }, { name: 'Tarred Sack', kind: 'supply' },
         { name: 'Awl', owner: 'npc' }, { name: 'Yeast Bread', owner: 'npc' },
     ]);
-    assert.deepEqual(lines.slice(1).map(line => line.slice(0, line.indexOf(':'))), ['Supplies', 'Supplies (npc)', 'Carried', 'Carried (npc)']);
-    const [supplies, theirs, carried, rest] = lines.slice(1);
+    assert.deepEqual(lines.slice(0, -1).map(line => line.slice(0, line.indexOf(':'))), ['Supplies', 'Supplies (npc)', 'Carried', 'Carried (npc)']);
+    const [supplies, theirs, carried, rest] = lines.slice(0, -1);
     for (const name of ['Packs', 'Zinc Torches', 'Tarred Sack']) assert.ok(supplies.includes(name) && !carried.includes(name), name);
     assert.ok(theirs.includes('Yeast Bread') && rest.includes('Awl') && !rest.includes('Yeast Bread'));
     const noteOf = (line, name) => line.slice(line.indexOf(`${name} (`) + name.length + 2).split(')')[0];
@@ -56,7 +55,7 @@ test('supplies take the required room first; with only supplies there is no Carr
     const tight = tailOf([...Array.from({ length: 20 }, (_, i) => ({ name: `Trinket number ${i}` })), { name: 'Bread' }], { chars: 70 });
     assert.ok(tight.lines.includes('Supplies: Bread') && !tight.lines.some(line => line.startsWith('Carried')), tight.lines.join('\n'));
     assert.match(tight.optional[0], /^Also carried: /);
-    assert.deepEqual(tailOf([{ name: 'Bread' }]).lines.slice(1), ['Supplies: Bread']);
+    assert.deepEqual(tailOf([{ name: 'Bread' }]).lines.slice(0, -1), ['Supplies: Bread']);
 });
 
 test('the upkeep line is the first optional one, counts equipped supplies, and its room comes out of the optional lines', () => {
@@ -74,7 +73,7 @@ test('the upkeep line is the first optional one, counts equipped supplies, and i
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
 async function start(t, first = ['~ time March 3, 1200, 06:00 pm', '+ item Smoked Eel | qty: 6']) {
     t.mock.method(console, 'warn', () => {});
-    const host = await createHost({ modules: [fakeFightRunner(), createModule()] });   // (the Director owns the story clock)
+    const host = await createHost({ modules: [createModule()] });   // (the Director owns the story clock)
     t.after(() => host.close());
     await host.send('Hello.', reply('The road.', first));
     return host;

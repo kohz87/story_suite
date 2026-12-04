@@ -10,14 +10,12 @@ test('Money has its Coins card and Reset but no module block', () => {
   assert.equal(el.querySelector('.sgrp .gt').textContent, 'Coins');
 });
 
-test('Chat extras leads with its module block, then lists its rows', () => {
+test('Chat extras lists its rows and the Tabs panel, with no module block', () => {
   const { page, sec } = mountSettings();
   const el = page('extras');
-  assert.equal(el.querySelectorAll('.mod[data-mod="extras"] .msubs .srow').length, 4);
+  assert.equal(el.querySelector('.mod'), null);
   // Inner chatter's group shows only while its switch is on (Director hide, owner 18 Nov); with it off the page has the module block alone.
-  // (then the Tabs panel: four rows of its own)
-  assert.equal(el.querySelectorAll('.sgrp .srow').length, sec('extras').rows.length + 4);
-  assert.equal(el.querySelectorAll('[data-reply-tabs] .srow.stab').length, 4);
+  assert.equal(el.querySelectorAll('.sgrp .srow').length, sec('extras').rows.length);
   if (sec('extras').rows.length) assert.ok(el.querySelector('.sgrp .gt'));
 });
 
@@ -28,7 +26,7 @@ test('Money on a real host draws its six rows from the live values and names a c
   const { createSbPort } = await import('../../../../ui/port/sb-port.js');
   const { buildSelectors } = await import('../../../../ui/select/build.js');
   const { renderSettingsSection } = await import('../../../../ui/settings/sections/index.js');
-  const { createSettingsOverlay } = await import('../../../../ui/settings/overlay.js');
+  const { createSettingsOverlay } = await import('../../../helpers/settings-shell.js');
   const st = createFakeContext({ chat: [] });
   const runtime = createRuntime({ ctx: st.ctx });
   runtime.settings.set('story-block', 'currency', 'mark');

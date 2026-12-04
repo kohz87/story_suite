@@ -3,10 +3,13 @@
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 // "5 marks": the chat's one currency (inventory.currency, answers.js:32), count-aware. With denominations (`currency.coins`: [{ name, plural, value }]) and no `display: 'base'`: largest first, "3 silver 5 pennies".
-export function money(amount, currency) {
+// With `short`, coins whose first letters all differ are said by them ("1 g 2 s", the card's narrow row); else by their names.
+export function money(amount, currency, { short = false } = {}) {
   if (!Number.isFinite(amount)) return '';
   const coins = Array.isArray(currency?.coins) ? currency.coins.filter(coin => isRecord(coin) && coin.value > 0) : [];
-  const unit = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const initials = new Map(coins.map(coin => [String(coin.name), String.fromCodePoint(String(coin.name).codePointAt(0) ?? 63).toLowerCase()]));
+  const brief = short && coins.length > 1 && new Set(initials.values()).size === initials.size;
+  const unit = (n, one, many) => `${n} ${brief ? initials.get(String(one)) : n === 1 ? one : many}`;
   if (coins.length) {
     const base = coins.find(coin => coin.value === 1) ?? coins[0];
     if (currency.display === 'base' || amount < 1) return unit(amount, base.name, base.plural || `${base.name}s`);

@@ -7,7 +7,8 @@ import { STRINGS } from '../../core/strings.js';
 import { isObject, records } from '../validate/core.js';
 import { checkCurrency, checkEconomy, checkEvent, linkEvents, checkSkill } from '../validate/events-economy.js';
 import { checkPlace, placeRefs, checkRoute, routeSlug, checkMarkets, checkNames, checkCondition } from '../validate/world.js';
-import { checkItem, checkFoe, checkMeterPreset, checkRpg, checkYou } from '../validate/items.js';
+import { checkItem, checkFoe, checkMeterPreset, checkYou } from '../validate/items.js';
+import { checkRetiredRpg } from '../validate/game-parts/rpg-retired.js';
 import { checkWorldCast, checkWorldPack, WORLD_KINDS } from '../validate/world-pack.js';
 import { checkGameSections } from '../validate/game-parts/run.js';
 import { checkRequires } from './requires.js';
@@ -43,9 +44,9 @@ export function normalize(raw, { add, warn, suiteVersion, capabilities, limits, 
     const rawContent = isObject(raw.content) ? raw.content : {};
     const given = checkContentKeys(kind, rawContent, add);
     let gameSections = null;
-    // A game pack's own sections (game-parts/run.js): calendar, weather, start, pacing and the RPG options.
+    // A game pack's own sections (game-parts/run.js): calendar, weather, start and pacing.
     if (kind === 'game') {
-        gameSections = checkGameSections({ given, packId, add, warn });
+        gameSections = checkGameSections({ given, add, warn });
         calendar = gameSections.calendar;
         weather = gameSections.weather;
     }
@@ -76,10 +77,11 @@ export function normalize(raw, { add, warn, suiteVersion, capabilities, limits, 
         if (Array.isArray(given.meterPresets) && given.meterPresets.length > METER_LIMITS.presets) add('BAD_CONTENT', 'content.meterPresets', `content.meterPresets holds at most ${METER_LIMITS.presets} presets.`);
         else content.meterPresets = records(given.meterPresets, 'meterPresets', { add, packId, check: (record, path) => checkMeterPreset(record, path, add), slugField: 'id', named: false });
     }
-    if (given.rpg !== undefined) content.rpg = gameSections ? gameSections.rpg : checkRpg(given.rpg, packId, add, warn);
+    // An old pack's `content.rpg` is read and noted, never checked or kept (game-parts/rpg-retired.js).
+    if (given.rpg !== undefined) checkRetiredRpg(given.rpg, { warn });
     // The cast: only a world pack holds one, and it is always the world cast (spec §8): one bad person is refused alone, the rest load.
     const worldCast = kind === 'world' && given.cast !== undefined;
-    if (given.cast !== undefined) content.cast = checkWorldCast(given.cast, packId, add, warn, true);
+    if (given.cast !== undefined) content.cast = checkWorldCast(given.cast, packId, add, warn, true, items);
     // The name lists: one object (not a list), kept only when given and when every part checks.
     if (given.names !== undefined) {
         const names = checkNames(given.names, warn);

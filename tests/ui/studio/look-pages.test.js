@@ -1,6 +1,6 @@
 // The review's page drifts (REVSTUDIO2 C6) against mocks MK-3, MK-4, MK-5 and MK-7, rendered in Chromium on the shipped Ersveil pair: the map
 // zoomed out draws filled dots and realm names that do not cover each other; the busy at-war graph opens on whole columns with no line
-// across the centre box; the picker keeps its count line in view; short words get small boxes; the Rules ranks have column heads; a
+// across the centre box; the picker keeps its count line in view; short words get small boxes; a
 // culture's regions sit under its id.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -71,7 +71,8 @@ test('the busy graph at 1280: whole columns, no box cut at an edge, no line thro
     await show(page, 'events');
     await page.click('[data-view="graph"]');
     await page.evaluate(() => [...document.querySelectorAll('.spage button')].find(b => /at-war/.test(b.textContent)).click());
-    await page.waitForTimeout(200);
+    // The graph sets its opening scroll in the next animation frame, which on a loaded machine can come late: wait for frames, not for a time.
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     const seen = await page.evaluate(() => {
         const view = document.querySelector('.st-gscroll').getBoundingClientRect();
         const cut = [...document.querySelectorAll('.st-gcanvas > .st-gnode, .st-gcanvas > .st-gmore')].map(el => el.getBoundingClientRect())
@@ -114,7 +115,7 @@ test('the picker at 390 keeps its search at the top and its count line in view; 
     await page.close();
 });
 
-test('short words get small boxes (Era, Currency, Its field, Shown as, Rank label, a culture id); the ranks have column heads; regions under the culture', async t => {
+test('short words get small boxes (Era, Currency, Rank label, a culture id); regions under the culture', async t => {
     if (ctx.skip) return t.skip(ctx.skip);
     const { page, errors } = await studio(1280);
     await show(page, 'calendar');
@@ -128,11 +129,6 @@ test('short words get small boxes (Era, Currency, Its field, Shown as, Rank labe
     }
     await show(page, 'rules');
     assert.ok(await width(page, '.srow[data-key="you.rank.label"] input') <= 221, 'Rank label');
-    for (const key of ['rpg.playerRank.field', 'rpg.playerRank.label']) assert.ok(await width(page, `.srow[data-key="${key}"] input`) <= 161, key);
-    const heads = await page.$$eval('.st-rhead span', spans => spans.map(s => [s.textContent, Math.round(s.getBoundingClientRect().left)]));
-    assert.deepEqual(heads.map(([text]) => text), ['#', 'Rank', 'From', 'To']);
-    const cells = await page.evaluate(() => { const row = document.querySelector('.st-rank'); return [row.querySelector('.st-rname'), row.querySelector('.st-rfrom'), row.querySelector('.st-rto')].map(el => Math.round(el.getBoundingClientRect().left)); });
-    cells.forEach((left, i) => assert.ok(Math.abs(left - heads[i + 1][1]) <= 12, `${heads[i + 1][0]} sits over its column (${left} vs ${heads[i + 1][1]})`));
     await show(page, 'names');
     const cult = await page.evaluate(() => { const cell = document.querySelector('.st-cult'); return [cell.querySelector('b').getBoundingClientRect().bottom, cell.querySelector('small').getBoundingClientRect().top]; });
     assert.ok(cult[1] >= cult[0] - 1, 'the regions are on the line under the id');

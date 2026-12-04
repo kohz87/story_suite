@@ -5,10 +5,11 @@ import { calendarOf, lineStretch, maxJumpMinutes, packCalendarOf, sameStretch, s
 import { clockFaceAfter, dayKey } from '../time-parts/clock-face.js';
 import { clockToRead, clockWords } from '../time-parts/default-start.js';
 import { DAY_MINUTES } from '../time-parts/limits.js';
+import { timeNotUsedData, unreadReason } from '../not-used-time.js';
 import { KEY_CHARS } from './limits.js';
 import { beginTurn } from './reply.js';
 import { lineText } from './text.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 
 /** `apply(ctx, line)` for `time` lines: `~ time <date, clock time>`, `! time +2h`. */
 export function applyTimeLine(ctx, line) {
@@ -18,14 +19,27 @@ export function applyTimeLine(ctx, line) {
     const pieces = splitTimeLine(line);
     const parts = pieces.map((part, n) => timeLine(ctx, part, n > 0, pieces.length === 1));
     const last = parts.at(-1);
-    if (parts.length < 2) return last;
-    const from = parts.map(part => part.data.from).find(Number.isSafeInteger);
-    const kind = parts.some(part => part.data.kind === 'set') ? 'set' : 'move';
+    const undated = ctx.draft('director').time.fromDefault === true;
+    if (parts.length < 2) return noted(last.result, line, [last.note], undated);
+    const results = parts.map(part => part.result);
+    const from = results.map(part => part.data.from).find(Number.isSafeInteger);
+    const kind = results.some(part => part.data.kind === 'set') ? 'set' : 'move';
     // Each part's reason (a clamp, a refusal) goes to the Problems list, not only the last part's.
-    const problem = parts.map(part => part.problem).filter(Boolean).join(' ');
-    return { ...last, data: { ...last.data, kind, ...(Number.isSafeInteger(from) ? { from } : {}) }, ...(problem ? { problem } : {}) };
+    const problem = results.map(part => part.problem).filter(Boolean).join(' ');
+    const merged = { ...last.result, data: { ...last.result.data, kind, ...(Number.isSafeInteger(from) ? { from } : {}) }, ...(problem ? { problem } : {}) };
+    return noted(merged, line, parts.map(part => part.note), undated);
 }
 
+// The receipt with what its line left unused (not-used-time.js): `notes`, one for each part of the line; the line counts as not used at all only
+// when every part was refused. `undated`: the clock still has no date the story or the reader gave (the default start), so no days are told for
+// it (time-card.js). Display data only: nothing replays from it.
+function noted(result, line, notes, undated) {
+    const reason = [...new Set(notes.map(note => note.reason).filter(Boolean))].join(' ');
+    const extra = timeNotUsedData({ line: lineText(line), reason, refused: notes.every(note => note.refused) });
+    return { ...result, data: { ...result.data, ...extra, ...(undated ? { undated: true } : {}) } };
+}
+
+// → { result, note: { reason, refused } }
 // `again`: the second half of a joined line, which is the same line (the same place in the reply), not a new reply.
 function timeLine(ctx, line, again = false, anchorable = true) {
     const director = ctx.draft('director');
@@ -48,7 +62,10 @@ function timeLine(ctx, line, again = false, anchorable = true) {
     // the reply began, in either order, are one stretch, and the date is the one that is used.
     if (stretch !== null && Number.isSafeInteger(turn.setAt) && Number.isSafeInteger(from) && sameStretch(stretch, turn.setAt - from)) {
         const kept = director.time.minutes;
-        return { summary: `Story time: ${calendar.format(kept)}.`, narrate: false, data: { minutes: kept, from: kept, kind: 'move' } };
+        return {
+            result: { summary: `Story time: ${calendar.format(kept)}.`, narrate: false, data: { minutes: kept, from: kept, kind: 'move' } },
+            note: { reason: 'This reply\'s date already covers the same stretch of time, so it was counted once.', refused: true },
+        };
     }
     let next = null;
     if (stretch === null && turn.advanced > 0 && Number.isSafeInteger(from)) {
@@ -74,15 +91,20 @@ function timeLine(ctx, line, again = false, anchorable = true) {
     if (next.error) {
         addProblem(director, ctx, { kind: 'time', severity: 'warn', key: String(line?.name ?? '').slice(0, KEY_CHARS), op: line?.op, text: next.error });
         const now = director.time.minutes;
+        const note = { reason: next.error, refused: true };
         // A refused `~` clock face keeps its mark: after an edit that moves the day it is today's face on the new day (the clock stays when it is not).
         if (anchoring && Number.isSafeInteger(next.face)) {
             ctx.anchored('director', '/time/minutes', { period: DAY_MINUTES, roll: 'same', to: next.face });
-            return { summary: `Director: ${lineText(line)} (not used)`, narrate: false, data: { minutes: now, from: now, kind: 'same', to: next.face }, problem: next.error };
+            return { result: { summary: `Director: ${lineText(line)} (not used)`, narrate: false, data: { minutes: now, from: now, kind: 'same', to: next.face }, problem: next.error }, note };
         }
         // `problem`: why the line was not used, for the Problems list (W12; Story Block keeps it out of the receipt, so replay is unchanged).
-        return { summary: `Director: ${lineText(line)} (not used)`, narrate: false, data: { minutes: now, kind: 'move' }, problem: next.error };
+        return { result: { summary: `Director: ${lineText(line)} (not used)`, narrate: false, data: { minutes: now, kind: 'move' }, problem: next.error }, note };
     }
     const before = director.time.minutes;
+    // A date or a skip that was read may still have passed over words of the line (a stretch is read whole or not at all).
+    const words = [line?.name, line?.text].map(part => String(part ?? '').trim()).filter(Boolean).join(' ');
+    const nextDay = line?.op === '!' && Number.isSafeInteger(before) && Math.floor(next.minutes / DAY_MINUTES) > Math.floor(before / DAY_MINUTES);
+    const unread = stretch === null ? unreadReason(calendar, words, calendar.parse(words, { reference: next.minutes }), { nextDay, landed: next.minutes }) : '';
     if (next.minutes !== before) director.time.minutes = next.minutes;
     // A time line the story told ends the fallback's soft minutes (written only by the world's clock fallback).
     if (director.time.soft !== undefined) delete director.time.soft;
@@ -102,10 +124,13 @@ function timeLine(ctx, line, again = false, anchorable = true) {
     else if (set) ctx.absolute('director', '/time/minutes');
     // `kind`: the op the receipt describes, as Story Block replays it (a move: `from` → `minutes`; a set: the stored minute; 'same' / 'after' / 'day': an anchored set).
     return {
-        summary: `Story time: ${clockWords(calendar, next.minutes, director.time.fromDefault === true)}.`,
-        narrate: false,
-        data: { minutes: next.minutes, from: before, kind: roll ?? (set ? 'set' : 'move'), ...(next.held ? { held: next.held } : {}) },
-        // A jump cut to the longest time jump says so in the Problems list (W11).
-        ...(next.problem ? { problem: next.problem } : {}),
+        result: {
+            summary: `Story time: ${clockWords(calendar, next.minutes, director.time.fromDefault === true)}.`,
+            narrate: false,
+            data: { minutes: next.minutes, from: before, kind: roll ?? (set ? 'set' : 'move'), ...(next.held ? { held: next.held } : {}) },
+            // A jump cut to the longest time jump says so in the Problems list (W11).
+            ...(next.problem ? { problem: next.problem } : {}),
+        },
+        note: { reason: [next.problem, unread].filter(Boolean).join(' '), refused: false },
     };
 }

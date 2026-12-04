@@ -5,7 +5,7 @@ import { ALIASES_MAX, TEXT_MAX, WITH_YOU_MAX } from './limits-text.js';
 import { STAGES_MAX } from './limits-fields.js';
 import { isLegacyEntry, legacyFields } from './entry-legacy.js';
 import { castForms, castLinks, castPairs } from './entry-story.js';
-import { BUILT_IN_LIMITS, normalizeLevel } from '../../core/core-record-parts/built-in-fields.js';
+import { BUILT_IN_LIMITS } from '../../core/core-record-parts/built-in-fields.js';
 import { castBehaviour, castMannerisms, castSecrets, castTastes } from './entry-lists.js';
 import { castGatedSecrets } from './entry-gated.js';
 import { clip, isObject, labelKey, wholeNumber } from './shared-text.js';
@@ -59,7 +59,6 @@ export function normalizeEntry(raw, nameOf = null) {
     const abilities = castPairs(raw.abilities, BUILT_IN_LIMITS.abilities);
     const keepsakes = castPairs(raw.keepsakes, BUILT_IN_LIMITS.keepsakes);
     const links = castLinks(raw, nameOf);
-    const level = normalizeLevel(raw.level);
     const age = typeof raw.age === 'number' ? String(raw.age) : raw.age;
     return {
         id: clip(raw.id, 80),
@@ -85,11 +84,9 @@ export function normalizeEntry(raw, nameOf = null) {
         homeBase: legacy ? clip(start.place, 300) : clip(raw.homeBase, 80),
         status: clip(raw.status, 200),
         goal: clip(raw.goal, 500),
-        ...(!legacy && clip(raw.join, 400) ? { join: clip(raw.join, 400) } : {}),
         keyRelationships: links.keyRelationships,
         ties: links.ties,
         ...(links.pending.keyRelationships.length || links.pending.ties.length ? { pendingLinks: links.pending } : {}),
-        ...(level ? { level } : {}),
         abilities: abilities.list,
         keepsakes: keepsakes.list,
         ...(abilities.extra.length || keepsakes.extra.length ? { overflow: { abilities: abilities.extra, keepsakes: keepsakes.extra } } : {}),

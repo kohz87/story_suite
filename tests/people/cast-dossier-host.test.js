@@ -156,14 +156,6 @@ test('index.js wiring: the cast reader, the lineage, the dismissal check, the vi
     assert.doesNotMatch(adapter, /sdkRef\.command\(['"]director\./, 'Delta never writes to Story Director');
 });
 
-test('the adapter reads Story Block\'s own party.levels as it answers: an array with the RPG on, null with it off', async () => {
-    const off = await suite({ features: { 'story-block.rpg': false } });
-    assert.equal(off.adapter.partyLevelsAnswer(), null, 'RPG off: null');
-    const on = await suite({ features: { 'story-block.rpg': true } });
-    const answer = on.adapter.partyLevelsAnswer();
-    assert.ok(answer === null || Array.isArray(answer), 'RPG on: the host\'s answer (an array, or null while no party exists)');
-});
-
 test('mood: a person met from the cast starts at the resting mood their pack personality gives (temperament, not 0), stored with the record', async () => {
     const calm = await suite({ features: { 'npc-state-delta.mood-pull': true } });
     await calm.world([castRow({ entry: { ...structuredClone(FENNA_ENTRY), personality: 'Calm, confident and unhurried.' } })]);

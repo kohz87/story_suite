@@ -23,7 +23,7 @@ export function createEditorPart(rt, deps) {
         return Boolean(document.querySelector?.('.popup.ppl-editor-popup'));
     }
 
-    async function openNpcEditorSafely(npcId) {
+    async function openNpcEditorSafely(npcId, options = {}) {
         const id = String(npcId || '').trim();
         if (!id) return false;
         const chatKey = getChatKey();
@@ -31,7 +31,7 @@ export function createEditorPart(rt, deps) {
         try {
             const npc = currentNpcById(id);
             if (!npc) throw new Error(`NPC id ${id} is not in the active chat state.`);
-            const editor = openNpcEditor(id);
+            const editor = openNpcEditor(id, options);
             if (!editor) throw new Error('SillyTavern editor popup could not be created.');
             return true;
         } catch (error) {
@@ -163,7 +163,38 @@ export function createEditorPart(rt, deps) {
         try { const html = String(adapter.editorHtml(npc) || ''); return html ? `<div class="ppl-editor-hosted">${html}</div>` : ''; } catch { return ''; }
     }
 
-    function openNpcEditor(npcId) {
+    // The dossier editor opens in a SillyTavern popup, or, when the caller gives `mount` (the Story Suite's edit window), in the window it mounts:
+    // `mount({ title, content, onSave, onCancel, onClose })` returns { el, close }; `onSave()` answers true (saved: the window closes) or false (it stays open; the reason is a toast).
+    function mountedEditor(mount, npc, content, ctx) {
+        const handle = { result: undefined, dlg: null, completeCancelled: () => win?.close() };
+        const affirmative = ctx.POPUP_RESULT?.AFFIRMATIVE;
+        let win = null;
+        win = mount({
+            title: `Edit ${npc.name}`,
+            content,
+            onSave: async () => {
+                // (the add-ons' own edits go first, the appearance group's among them: one Save keeps everything; owner, 3 Dec)
+                for (const step of content.pplBeforeSave ?? []) {
+                    try { await step(); } catch (error) { globalThis.toastr?.error?.(String(error?.message || error)); return false; }
+                }
+                handle.result = affirmative;
+                const saved = await saveNpcEditor(npc.id, { close: false, popup: handle });
+                if (!saved) handle.result = undefined;
+                return saved === true;
+            },
+            onCancel: () => { handle.result = undefined; },
+            onClose: () => { if (rt.activeEditorPopup === handle) rt.activeEditorPopup = null; },
+        });
+        handle.dlg = win?.el ?? null;
+        // (the editor's add-ons, the Appearance section among them, find their editor by this mark and start on this event; owner, 3 Dec: since the
+        // edit window took the editor on 2 Dec there was no Appearance to edit)
+        handle.dlg?.classList?.add?.('ppl-editor-host');
+        content.dispatchEvent?.(new CustomEvent('people:editor-mounted', { bubbles: true }));
+        rt.activeEditorPopup = handle;
+        return handle;
+    }
+
+    function openNpcEditor(npcId, { mount = null } = {}) {
         const originChatKey = getChatKey();
         if (!requireReadyChatMutation('edit a dossier', originChatKey)) return null;
         const npc = currentNpcById(npcId);
@@ -175,7 +206,7 @@ export function createEditorPart(rt, deps) {
         const Popup = ctx.Popup;
         const POPUP_TYPE = ctx.POPUP_TYPE;
         const POPUP_RESULT = ctx.POPUP_RESULT;
-        if (typeof Popup !== 'function' || !POPUP_TYPE?.TEXT || !POPUP_RESULT) {
+        if (!mount && (typeof Popup !== 'function' || !POPUP_TYPE?.TEXT || !POPUP_RESULT)) {
             throw new Error('SillyTavern Popup API is unavailable. NPC State requires SillyTavern 1.18+ for dossier editing.');
         }
         // While hosted the numbers shown (and edited) are the v2 slice's; without a host, the dossier's.
@@ -207,7 +238,7 @@ export function createEditorPart(rt, deps) {
         <label>Background<textarea id="people_edit_background" class="text_pole" rows="3" maxlength="${EDITOR_FIELDS.background.max}">${editorValue(npc.background)}</textarea></label>
         <label class="ppl-editor-wide">Established mannerisms <small>One per line</small><textarea id="people_edit_mannerisms" class="text_pole" rows="4">${editorValue((npc.mannerisms || []).join('\n'))}</textarea></label>
         ${rpgIsOn() ? `<label>Level <small>1 to 99</small><input id="people_edit_level" class="text_pole" inputmode="numeric" maxlength="2" value="${editorValue(editorShownValue(npc, 'level'))}"></label>` : ''}
-        <label class="ppl-editor-wide">Abilities <small>Max 16 · one per line · Name — what it does</small><textarea id="people_edit_abilities" class="text_pole" rows="3" placeholder="Mending — closes small wounds with a touch">${editorValue(editorShownValue(npc, 'abilities'))}</textarea></label>
+        <label class="ppl-editor-wide">Abilities <small>Max 16 · one per line · Name [Rank] — what it does</small><textarea id="people_edit_abilities" class="text_pole" rows="3" placeholder="Mending — closes small wounds with a touch">${editorValue(editorShownValue(npc, 'abilities'))}</textarea></label>
         <label class="ppl-editor-wide">Keepsakes <small>Max 12 · one per line · Name — what it is</small><textarea id="people_edit_keepsakes" class="text_pole" rows="3" placeholder="Brass compass — her father's">${editorValue(editorShownValue(npc, 'keepsakes'))}</textarea></label>
         <label class="ppl-editor-wide">Key relationships <small>Max ${KEY_RELATIONSHIP_LIMIT} · family, friends, rivals, mentors, partners · one per line</small><textarea id="people_edit_key_relationships" class="text_pole" rows="5" placeholder="Yunyun — friend / rival | competitive but loyal">${editorValue((npc.keyRelationships || []).join('\n'))}</textarea></label>
       </div>
@@ -220,6 +251,7 @@ export function createEditorPart(rt, deps) {
           <label class="ppl-editor-lock"><input id="people_edit_portrait_replace" type="checkbox" ${npc.portraitPromptReplace ? 'checked' : ''}> Replace the automatic positive prompt entirely <small>Use only when this NPC needs a hand-authored model-specific prompt. The global negative prompt still applies.</small></label>
         </div>
       </details>
+      <label class="ppl-editor-lock"><input id="people_edit_with_you" type="checkbox" ${npc.withYou ? 'checked' : ''}> Travelling with you <small>They fight on your side and you choose for them. The story sets and clears this too; Follow is only your own marker.</small></label>
       <label class="ppl-editor-lock"><input id="people_edit_lock_profile" type="checkbox" ${locked.size ? 'checked' : ''}> Protect edited stable profile fields from future scanner rewrites <small>Leave off to use manual edits as an organic baseline. Existing locks stay protected until you uncheck and save. Also covers Player Dynamic, Mood, Location, Goal, Condition and Important memories. Memories you type are never pushed out by later scans, protected or not.</small></label>
       ${locked.size ? `<p class="ppl-muted">Currently protected: ${editorValue([...locked].join(', '))}</p>` : ''}
       <label class="ppl-editor-lock"><input id="people_edit_minor" type="checkbox" ${npc.minor ? 'checked' : ''}> Hide present-NPC card <small>The dossier still scans, updates, stores memories/relationships, and injects when present; only the present cast card is hidden.</small></label>
@@ -238,6 +270,7 @@ export function createEditorPart(rt, deps) {
         <label>Tension<input id="people_edit_tension" class="text_pole" type="number" min="-100" max="100" value="${relationshipNumber(rel.tension)}"></label>
       </div>${hostedSecretsEditorHtml(npc)}`;
 
+        if (typeof mount === 'function') return mountedEditor(mount, npc, content, ctx);
         let popup;
         popup = new Popup(content, POPUP_TYPE.TEXT, '', {
             okButton: 'Save dossier',

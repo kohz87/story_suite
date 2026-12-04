@@ -22,13 +22,13 @@ async function hostWith(t, lines) {
 const portOf = host => createSbPort({ sdk: host.sdk, selectors: buildSelectors(() => host.ctx, host.sdk) });
 
 test('a position the story wrote reaches the Now You card through the real port, in the NOW_SHAPE', async t => {
-  const host = await hostWith(t, ['~ you wearing: oilskin coat | condition: tired | position: kneeling by the fire']);
+  const host = await hostWith(t, ['~ you outfit: oilskin coat | condition: tired | position: kneeling by the fire']);
   const port = portOf(host);
   assert.equal(checkPort(port).ok, true);
   assert.equal(host.sdk.query('scene.you').position, 'kneeling by the fire');
   const now = port.view('now');
   assert.deepEqual(checkShape(now, NOW_SHAPE), []);
-  assert.deepEqual(now.you, { look: 'oilskin coat', position: 'kneeling by the fire', condition: 'tired' });
+  assert.deepEqual(now.you, { look: 'oilskin coat', position: 'kneeling by the fire', condition: 'tired' }, 'the look is the gear, the outfit and any older wearing');
   // The fake port serves the same shape, so both ports agree.
   const fake = createFakePort({ views: { now } });
   assert.equal(checkPort(fake).ok, true);
@@ -36,7 +36,7 @@ test('a position the story wrote reaches the Now You card through the real port,
 });
 
 test('no position written: the answer is null and the You card shows no position', async t => {
-  const host = await hostWith(t, ['~ you wearing: oilskin coat | condition: tired']);
+  const host = await hostWith(t, ['~ you outfit: oilskin coat | condition: tired']);
   assert.equal('position' in host.sdk.query('scene.you'), false);
   const now = portOf(host).view('now');
   assert.deepEqual(checkShape(now, NOW_SHAPE), []);

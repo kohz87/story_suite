@@ -1,7 +1,6 @@
 // Words one field value for the prompt tail: plain values, Lists of entries, display names and bars.
 import { DM_LIMITS as L, dmNameOf, dmDefaultTone } from '../../schema.js';
 import { titlePart } from '../../interpreter.js';
-import { barOf, sizeOf as barSizeOf, spreadWord, wordsOf } from '../../../rpg/blocks.js';
 import { oneLine } from '../../../../core/text.js';
 
 const valueText = value => (typeof value === 'string' ? JSON.stringify(oneLine(value)) : Array.isArray(value) ? `${value.length} ${value.length === 1 ? 'entry' : 'entries'}` : String(value));
@@ -29,12 +28,6 @@ const entriesText = (definition, key, list, room = L.listTailTokens * 4) => {
     return `${key}: ${shown.length ? `${shown.sort((a, b) => a - b).map(at => pieces[at]).join('; ')}${hidden ? `; +${hidden} more` : ''}` : 'none'}`;
 };
 // A number whose field has display names is shown (to a person and to the story) by its name; stored, it stays the number.
-// The Standard formula's bars (a field with `blocks`) have no fixed names: their stage word depends on the bar's size, which `at` ({ fields, key }, the
-// block's fields as they were then) gives; without it the number shows, as for any number.
-const barText = (schema, value, at) => {
-    const size = barSizeOf(schema, at.fields, at.key);
-    return Number.isSafeInteger(value) ? spreadWord(wordsOf(barOf(schema)), Math.min(size, Math.max(0, value)), size) : valueText(value);
-};
-const shownText = (schema, value, at = null) => dmNameOf(schema, value) ?? (at && barOf(schema) ? barText(schema, value, at) : valueText(value));
+const shownText = (schema, value) => dmNameOf(schema, value) ?? valueText(value);
 
-export { valueText, entriesText, barText, shownText };
+export { valueText, entriesText, shownText };

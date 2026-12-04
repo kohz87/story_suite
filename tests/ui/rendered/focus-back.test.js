@@ -64,7 +64,7 @@ async function stPage(width) {
 }
 const where = page => page.evaluate(() => {
   const a = document.activeElement;
-  return { behind: Boolean(a?.closest?.('.behind, #hx-controls')), suite: Boolean(a?.closest?.('.su-root')), body: a === document.body, dossier: Boolean(a?.closest?.('.dossier')), sheet: Boolean(a?.closest?.('.pty-sheet, .sh-panel')) };
+  return { behind: Boolean(a?.closest?.('.behind, #hx-controls')), suite: Boolean(a?.closest?.('.su-root')), body: a === document.body, dossier: Boolean(a?.closest?.('.dossier')), sheet: Boolean(a?.closest?.('.pty-sheet, .sh-panel, .ew-frame')) };
 });
 
 for (const width of [390, 1280]) {
@@ -81,7 +81,7 @@ for (const width of [390, 1280]) {
     await page.close();
   });
 
-  test(`at ${width}: the dossier keeps 20 Tabs inside, Escape returns the focus to the card, two Backs close it and the suite (soak #3, #12)`, async (t) => {
+  test(`at ${width}: the dossier keeps 20 Tabs inside, Escape returns the focus to the card, Backs close it, the game screen and the suite (soak #3, #12)`, async (t) => {
     if (ctx.skip) return t.skip(ctx.skip);
     const page = await stPage(width);
     const start = await page.evaluate(() => history.length);
@@ -101,6 +101,12 @@ for (const width of [390, 1280]) {
     await page.waitForFunction(() => !document.querySelector('.dossier'));
     assert.equal(await page.evaluate(() => document.querySelector('.su-layer').dataset.state), 'open', 'Back closed only the dossier');
     await page.waitForFunction(() => history.state?.storySuiteBack === true);
+    // (on a phone Back goes from a game screen page to its home list first, then closes the screen)
+    for (let n = 0; n < (width < 720 ? 2 : 1); n += 1) {
+      await page.goBack({ waitUntil: 'commit' }).catch(() => null);
+      await page.waitForFunction(count => (count ? document.querySelector('.gframe')?.dataset.page === 'home' : !document.querySelector('.gframe')), width < 720 && n === 0);
+      await page.waitForFunction(() => history.state?.storySuiteBack === true);
+    }
     await page.goBack({ waitUntil: 'commit' }).catch(() => null);
     await page.waitForFunction(() => document.querySelector('.su-layer').dataset.state === 'closed');
     assert.ok(page.url().includes('harness.html'), 'still on the page');
@@ -109,12 +115,13 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('a Party sheet keeps 20 Tabs inside it (soak #2)', async (t) => {
+// (soak #2 opened an item's details; a row opens nothing since 3 Dec, so the Bag's Edit window is the one checked)
+test("the Bag's Edit keeps 20 Tabs inside it (soak #2)", async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
   const page = await stPage(1280);
-  await page.evaluate(() => globalThis.suite.open('party'));
-  await page.click('body > .su-layer [data-slot="weapon"]');
-  await page.waitForSelector('.pty-sheet');
+  await page.evaluate(() => globalThis.suite.open('bag'));
+  await page.click('body > .su-layer .bag-edit-btn >> nth=0');
+  await page.waitForSelector('.ew-frame');
   let out = 0;
   for (let n = 0; n < 20; n += 1) { await page.keyboard.press('Tab'); if (!(await where(page)).sheet) out += 1; }
   assert.equal(out, 0);
@@ -124,10 +131,11 @@ test('a Party sheet keeps 20 Tabs inside it (soak #2)', async (t) => {
 test('a sheet with no close button (the tracker editor) keeps 14 Tabs and Shift+Tabs inside it', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
   const page = await stPage(1280);
-  await page.evaluate(() => globalThis.suite.open('story'));
-  await page.click('body > .su-layer .wseg [data-value="trackers"]');
-  await page.click('body > .su-layer .trk [data-act="edit"]');
-  await page.waitForSelector('.sh-ov[data-sheet="tracker-editor"]');
+  // (Packs › Custom data › Edit opens the trackers sheet and that tracker's editor)
+  await page.evaluate(() => globalThis.suite.settings());
+  await page.click('body > .su-layer .gnav-item[data-page="packs"]');
+  await page.click('body > .su-layer .gframe .btn2:text-is("Edit") >> nth=0');
+  await page.waitForSelector('.ew-ov[data-edit-window="tracker-editor"]');
   assert.equal((await where(page)).sheet, true, 'the sheet has the focus on open');
   let out = 0;
   for (const key of [...Array(14).fill('Tab'), ...Array(14).fill('Shift+Tab')]) { await page.keyboard.press(key); if (!(await where(page)).sheet) out += 1; }

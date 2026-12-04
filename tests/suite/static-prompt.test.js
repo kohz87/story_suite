@@ -19,15 +19,13 @@ const skip = loaded.skip ?? false;
 // Three fixed short replies using core Story Block <Changes> grammar (from e2e-playthrough.test.js),
 // valid whether Story Director or NPC State features are on or off.
 const REPLIES = [
-    ['We look around the guild office.', 'Dust hangs in the lamplight of the Guild office.', ['~ you rank: unregistered | wearing: oilskin coat, boots | condition: rested', '+ item Bedroll | qty: 1', '+ present Sister Temiwa']],
+    ['We look around the guild office.', 'Dust hangs in the lamplight of the Guild office.', ['~ you wearing: oilskin coat, boots | condition: rested', '+ item Bedroll | qty: 1', '+ present Sister Temiwa']],
     ['We take the key.', 'The key is cold and heavy.', ['+ item Rusty Knife | qty: 1', '~ place Bluewatch Village | kind: settlement']],
     ['I buy bread.', 'Bread, hot and heavy, for two coppers.', ['+ coin 3 silver | from: Rika', '+ item Bread | qty: 2']],
 ];
 
 // Scenarios:
 // - default: suiteHost(loaded, { seed: 1 }) with default settings (NPC State's one-pass capture is on by default since 17 Nov, so the NSD key is sent; its own scenario below switches it off) (note: story-block.rpg defaults to false).
-// - lean_rpg_on: sets 'story-block.rpg' = true (CORE_FEATURE.leanRpg in src/v2/features.js;
-//   LEAN_RPG_FEATURE in src/v2/lean-rpg/names.js; gear-inventory.test.js turns it on the same way). Off is the default.
 // - story_director_off: turns off all 'story-director.*' features from host.sdk.features()
 //   (defined in packages/story-director/src/v2/*/index.js; suiteHost always registers SD with no module-off flag).
 // - (the old people_one_pass scenario is the default now: one-pass capture is on by default, so the default sends NSD's own key story_suite_static_people.)
@@ -47,33 +45,6 @@ const SCENARIOS = [
         title: 'NPC State one-pass capture switched off (background scans): no NSD part',
         onePass: false,
         configure: () => {},
-    },
-    {
-        id: 'lean_rpg_on',
-        title: 'Lean RPG feature on (story-block.rpg = true)',
-        configure: host => {
-            host.features.set('story-block.rpg', true);
-        },
-    },
-    {
-        id: 'gear_on',
-        title: 'Gear in fights on (story-block.gear = true, with Lean RPG): the item line teaches the gear words and when to use them',
-        configure: host => {
-            host.features.set('story-block.rpg', true);
-            host.features.set('story-block.gear', true);
-        },
-    },
-    {
-        id: 'v1_blocks_on',
-        title: 'Lean RPG on with the four Combat Rules v1 blocks pinned (their prompts are pinned)',
-        configure: async host => {
-            host.features.set('story-block.rpg', true);
-            const { CHOOSER_TEMPLATES } = await import('../../modules/rpg/templates.js');
-            for (const { definition } of CHOOSER_TEMPLATES) {
-                const done = await host.cmd('dm.define', { definition: structuredClone(definition) });
-                assert.ok(done?.ok !== false, `defining the ${definition.name} block should work: ${JSON.stringify(done)}`);
-            }
-        },
     },
     {
         id: 'story_director_off',

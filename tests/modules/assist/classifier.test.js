@@ -11,7 +11,7 @@ import { NEVER, fakeModel, flush, manualTimer, on, reply, user, view } from './h
 const ACTION = 'I slip past the gate guard while he looks at the cart.';
 const CHECK = '? check stealth — slipping past the gate guard | dc: hard';
 
-function setup({ answers = [CHECK], settings = on({ classifier: true }), chat = [reply('The gate.'), user(ACTION)], kinds = ['check'], timer, timeoutMs, skip, rpgReplaced } = {}) {
+function setup({ answers = [CHECK], settings = on({ classifier: true }), chat = [reply('The gate.'), user(ACTION)], kinds = ['check'], timer, timeoutMs, skip } = {}) {
     const callModel = fakeModel(...answers);
     const warnings = [];
     const state = { chat, settings, chatId: 'chat-1' };
@@ -23,7 +23,6 @@ function setup({ answers = [CHECK], settings = on({ classifier: true }), chat = 
         hasKind: kind => kinds.includes(kind),
         warn: text => warnings.push(text),
         ...(skip ? { skip } : {}),
-        ...(rpgReplaced ? { rpgReplaced } : {}),
         ...(timer ? { timer } : {}),
         ...(timeoutMs ? { timeoutMs } : {}),
     });
@@ -54,7 +53,7 @@ test('reading the answer: one check line, none, or nothing usable', () => {
     assert.equal(parseClassifierAnswer(`<Changes>\n${CHECK}\n</Changes>`).line.labels.dc, 'hard');
     assert.equal(parseClassifierAnswer(`Here it is:\n? check lockpicking — the chest | dc: 15`).line.labels.dc, '15');
     assert.equal(parseClassifierAnswer(`? check Persuasion — the guard | dc: Normal | who: Lyra | stat: CHA | note: x`).line.raw,
-        '? check Persuasion — the guard | dc: normal | stat: CHA | who: Lyra');
+        '? check Persuasion — the guard | stat: CHA | who: Lyra');
     // Two lines: the first one only (at most one check).
     assert.equal(parseClassifierAnswer(`${CHECK}\n? check athletics — the wall | dc: easy`).line.name, 'stealth');
     for (const none of ['none', 'None.', '**none**', 'none (just talk)', 'No check']) assert.deepEqual(parseClassifierAnswer(none), { none: true }, none);
@@ -74,16 +73,6 @@ test('difficulties and check lines are normalized and checked', () => {
     assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x'.repeat(400), labels: { dc: 'hard' } }).text.length, 160);
 });
 
-test('the RPG replaced by an active replacement (it brings its own dice): no model call; not replaced: asked as before', async () => {
-    let replaced = true;
-    const { before, callModel } = setup({ rpgReplaced: () => replaced });
-    assert.equal(await before(), null);
-    assert.equal(callModel.calls.length, 0);
-    replaced = false;
-    assert.notEqual(await before(), null);
-    assert.equal(callModel.calls.length, 1);
-});
-
 test('off (the default): nothing, and no model call', async () => {
     const { before, callModel } = setup({ settings: on() });
     assert.equal(await before(), null);
@@ -97,12 +86,12 @@ test('on, with an uncertain action: one call, then the pre-roll command and the 
     const out = await before();
     assert.equal(callModel.calls.length, 1);
     assert.equal(callModel.calls[0].prompt, classifierPrompt(ACTION));
-    assert.deepEqual(callModel.calls[0].options, { maxTokens: 60, role: 'quick' });
+    assert.deepEqual(callModel.calls[0].options, { maxTokens: 2048, role: 'quick' });
     assert.deepEqual(out, {
         lines: [ROLLED_LINE],
         commands: [{
             type: PRECHECK,
-            payload: { key: keyOf(1, ACTION), line: { op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK } },
+            payload: { key: keyOf(1, ACTION), line: { op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }, rankFromTwo: true },
         }],
     });
 });

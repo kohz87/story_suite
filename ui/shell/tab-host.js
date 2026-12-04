@@ -3,10 +3,9 @@
 import { h } from '../kit/dom.js';
 import { glyph } from '../kit/glyphs.js';
 
-const TAB_ORDER = ['party', 'bag', 'people', 'world', 'journal', 'story', 'scene', 'fight'];
+const TAB_ORDER = ['bag', 'here', 'world', 'journal', 'scene'];
 const LABELS = {
-  party: 'Party', bag: 'Bag', people: 'People',
-  world: 'World', journal: 'Journal', story: 'Story', scene: 'Activity', fight: 'Fight',
+  bag: 'Bag', here: 'Here', world: 'World', journal: 'Journal', scene: 'Activity',
 };
 const TITLE_MAX = 16;
 
@@ -23,18 +22,18 @@ function badge(id, flags) {
   return n > 0 ? h('span', { class: 'su-badge', role: 'img', 'aria-label': `${n} ${n === 1 ? 'thing needs' : 'things need'} you` }, String(n)) : null;
 }
 
-/** Returns the tab ids to show: Party only when the RPG is on, Fight only during a fight, the activity tab (an open interaction, named after it) only while one is open. */
-export function visibleTabs({ rpg = true, fightOpen = false, sceneOpen = false } = {}) {
-  return TAB_ORDER.filter((id) => (id !== 'party' || rpg) && (id !== 'fight' || fightOpen) && (id !== 'scene' || sceneOpen));
+/** Returns the tab ids to show: the activity tab (an open interaction, named after it) only while one is open. */
+export function visibleTabs({ sceneOpen = false } = {}) {
+  return TAB_ORDER.filter((id) => id !== 'scene' || sceneOpen);
 }
 
 /**
- * Creates the tab host. Options: `doc`, `flags` ({ rpg, fightOpen, needsCount }), `initial`, `onSelect(id)`,
- * `onChat()`, `onSettings()`. Returns `el` plus the `scroll`, `cardSlot`, and `panel` elements to fill. A first tab that is not listed (Party with the RPG off, or the retired 'now') becomes the first one listed.
+ * Creates the tab host. Options: `doc`, `flags` ({ needsCount, sceneOpen, sceneTitle }), `initial`, `onSelect(id)`,
+ * `onChat()`, `onSettings()`. Returns `el` plus the `scroll`, `cardSlot`, and `panel` elements to fill. A first tab that is not listed (or the retired 'now') becomes the first one listed.
  */
 export function createTabHost(options = {}) {
-  const { flags: startFlags = {}, initial = 'party', onSelect = null, onChat = null, onSettings = null } = options;
-  let flags = { rpg: true, fightOpen: false, sceneOpen: false, sceneTitle: '', ...startFlags };
+  const { flags: startFlags = {}, initial = 'bag', onSelect = null, onChat = null, onSettings = null } = options;
+  let flags = { sceneOpen: false, sceneTitle: '', ...startFlags };
   let current = visibleTabs(flags).includes(initial) ? initial : visibleTabs(flags)[0];
 
   const strip = h('nav', { class: 'su-strip', role: 'tablist', 'aria-label': 'Story Suite tabs' });
@@ -47,14 +46,14 @@ export function createTabHost(options = {}) {
     { class: 'su-mini', role: 'toolbar', 'aria-label': 'Shortcuts' },
     h('button', { type: 'button', class: 'su-mini-btn', 'data-act': 'chat', onClick: () => onChat?.() }, '‹ Chat'),
     h('button', {
-      type: 'button', class: 'su-mini-btn', 'data-act': 'settings', 'aria-label': 'Settings', onClick: () => onSettings?.(),
+      type: 'button', class: 'su-mini-btn', 'data-act': 'settings', 'aria-label': 'Game screen', onClick: () => onSettings?.(),
     }, '⚙'),
   );
   const el = h('div', { class: 'su-host' }, mini, scroll, bar);
 
   function updateMini() {
     const limit = cardSlot.offsetTop + cardSlot.offsetHeight;
-    mini.classList.toggle('on', current !== 'fight' && current !== 'scene' && scroll.scrollTop > limit);
+    mini.classList.toggle('on', current !== 'scene' && scroll.scrollTop > limit);
   }
 
   function pick(id) {

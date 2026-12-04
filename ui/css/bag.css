@@ -1,91 +1,13 @@
-/* Styles for the Bag tab: Purse and load, Assets, item grid and sheets; tokens, plus the mock's fixed tints and rarity borders in both themes, layout follows the container. Every rule is scoped to .bag-tab or .bag-sheet so no other tab is touched. */
-.bag-tab{display:flex;flex-direction:column;gap:12px}
-.bag-tab .btop{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
-@container (min-width:620px){.bag-tab .btop{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
-.bag-tab .card{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.bag-tab .ch,.bag-tab .ihead{display:flex;align-items:center;gap:8px}
-.bag-tab .ch h3,.bag-tab .ihead h3{margin:0;font:700 19px var(--su-font);color:var(--su-text);flex:1}
-.bag-tab .cnt{font:700 12px var(--su-font);color:var(--su-muted)}
-:is(.bag-tab,.bag-sheet) .coins{display:flex;flex-wrap:wrap;gap:8px}
-:is(.bag-tab,.bag-sheet) .coin{display:inline-flex;align-items:center;gap:7px;background:var(--su-tint);border-radius:12px;padding:6px 11px 6px 7px;font:800 17px var(--su-font);color:var(--su-text)}
-:is(.bag-tab,.bag-sheet) .coin small{font:700 12px var(--su-font);font-size:max(12px,.85em);color:var(--su-muted)}
-:is(.bag-tab,.bag-sheet) .coin i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 0 0 1.5px rgba(255,255,255,.25)}
+/* Styles for the Bag's item tile and the item sheets; tokens, plus the mock's fixed tints and rarity borders in both themes, layout follows the container. Every rule is scoped to .bag-tab or .bag-sheet so no other tab is touched. */
 :is(.bag-tab,.bag-sheet) .last{font-size:12.5px;color:var(--su-muted)}
 :is(.bag-tab,.bag-sheet) .last b{color:var(--su-last-neg);font-weight:800}
 :is(.bag-tab,.bag-sheet) .last b.up{color:var(--su-last-pos);display:inline;padding:0;border:0;gap:0}
 :is(.bag-tab,.bag-sheet) .brow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 :is(.bag-tab,.bag-sheet) .brow .grow{flex:1}
-:is(.bag-tab,.bag-sheet) .load .secl{margin:4px 0 6px}
-:is(.bag-tab,.bag-sheet) .load .lr{border-top:1px solid var(--su-line2);padding:8px 0}
-:is(.bag-tab,.bag-sheet) .load .lr{display:flex;gap:4px 10px;justify-content:space-between;align-items:baseline;font:700 12.5px var(--su-font);color:var(--su-muted)}
-:is(.bag-tab,.bag-sheet) .load .lr b{font:800 16px var(--su-font);color:var(--su-text)}
-:is(.bag-tab,.bag-sheet) .lbar{position:relative;height:9px;border-radius:5px;background:var(--su-tint);overflow:hidden;margin:6px 0 8px}
-:is(.bag-tab,.bag-sheet) .lbar b{display:block;height:100%;border-radius:5px;background:var(--su-accent)}
-:is(.bag-tab,.bag-sheet) .lbar .mk{position:absolute;top:0;bottom:0;left:80%;width:2px;background:var(--su-text);opacity:.45}
-:is(.bag-tab,.bag-sheet) .load.heavy .lr b{color:var(--su-warn-t)}
-:is(.bag-tab,.bag-sheet) .load.heavy .lbar b{background:var(--su-warn)}
-:is(.bag-tab,.bag-sheet) .load.over .lr b{color:var(--su-bad)}
-[data-scheme="light"] :is(.bag-tab,.bag-sheet) .load.over .lr b{color:#b3261e}
-:is(.bag-tab,.bag-sheet) .load.over .lbar b{background:var(--su-bad)}
-:is(.bag-tab,.bag-sheet) .hvy,:is(.bag-tab,.bag-sheet) .ovr{font:700 12.5px/1.35 var(--su-font);color:var(--su-warn-t);margin-bottom:8px}
-:is(.bag-tab,.bag-sheet) .ovr{background:rgba(242,180,90,.1);border:1px solid rgba(242,180,90,.35);border-radius:12px;padding:7px 10px}
-:is(.bag-tab,.bag-sheet) .mloads{margin-bottom:8px}
-:is(.bag-tab,.bag-sheet) .mload{display:flex;gap:4px 10px;justify-content:space-between;align-items:baseline;font:700 12.5px var(--su-font);color:var(--su-muted);padding:2px 0}
-:is(.bag-tab,.bag-sheet) .mload b{color:var(--su-text);white-space:nowrap}
-:is(.bag-tab,.bag-sheet) .mload.heavy,:is(.bag-tab,.bag-sheet) .mload.heavy b{color:var(--su-warn-t)}
-:is(.bag-tab,.bag-sheet) .mload.over,:is(.bag-tab,.bag-sheet) .mload.over b{color:var(--su-bad)}
-[data-scheme="light"] :is(.bag-tab,.bag-sheet) .mload.over,[data-scheme="light"] :is(.bag-tab,.bag-sheet) .mload.over b{color:#b3261e}
-:is(.bag-tab,.bag-sheet) .srcs{display:flex;flex-wrap:wrap;gap:6px}
 :is(.bag-tab,.bag-sheet) .src.dim{opacity:.75}
-:is(.bag-tab,.bag-sheet) .rates{display:flex;flex-direction:column}
-:is(.bag-tab,.bag-sheet) .rt{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--su-line2);font-size:13.5px}
-:is(.bag-tab,.bag-sheet) .rt:first-child{border-top:0}
-:is(.bag-tab,.bag-sheet) .rt span:last-child{font-weight:800;white-space:nowrap}
 :is(.bag-tab,.bag-sheet) .src{font:700 12px var(--su-font);color:var(--su-soft);background:var(--su-tint);border-radius:999px;padding:2px 9px}
-/* Assets */
-.bag-tab .afold{display:none;align-items:center;justify-content:space-between;gap:8px;min-height:44px;width:100%;background:none;border:0;color:var(--su-text);font:700 13.5px var(--su-font);text-align:left;cursor:pointer;padding:0;white-space:nowrap}
-.bag-tab .afold b{font:700 19px var(--su-font)}
-:is(.bag-tab,.bag-sheet) .afold .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--su-soft)}
-:is(.bag-tab,.bag-sheet) .afold.slow .t{color:var(--su-warn-t)}
-:is(.bag-tab,.bag-sheet) .afold .chev{color:var(--su-muted);font-size:18px;transition:transform .15s}
-:is(.bag-tab,.bag-sheet) .afold[aria-expanded="true"] .chev{transform:rotate(90deg)}
-/* Wide: the card shows its body always; the fold row is for narrow containers only. */
-:is(.bag-tab,.bag-sheet) .abody{display:block}
-@container (max-width:600px){:is(.bag-tab,.bag-sheet) .assets .afold{display:flex}
-:is(.bag-tab,.bag-sheet) .assets .ch{display:none}
-:is(.bag-tab,.bag-sheet) .assets .abody[data-open="false"]{display:none}}
-:is(.bag-tab,.bag-sheet) .pacebox{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--su-tint)}
-:is(.bag-tab,.bag-sheet) .pacebox .pr{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-:is(.bag-tab,.bag-sheet) .pacebox .pr span{font:800 12px var(--su-font);letter-spacing:.1em;text-transform:uppercase;color:var(--su-muted)}
-:is(.bag-tab,.bag-sheet) .pacebox .pr b{font:800 18px var(--su-font);color:var(--su-text)}
-:is(.bag-tab,.bag-sheet) .pacebox.slow .pr b{color:var(--su-warn-t)}
-:is(.bag-tab,.bag-sheet) .pacebox p{margin:0;font-size:12.5px;line-height:1.4;color:var(--su-soft)}
-:is(.bag-tab,.bag-sheet) .pacebox .opt{color:var(--su-muted)}
-:is(.bag-tab,.bag-sheet) .asub{font:800 12px var(--su-font);letter-spacing:.12em;text-transform:uppercase;color:var(--su-muted);margin:4px 0 0}
-:is(.bag-tab,.bag-sheet) .trs{display:flex;flex-direction:column}
-:is(.bag-tab,.bag-sheet) .tr{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--su-line2);color:var(--su-text);font:inherit;cursor:pointer;padding:8px 0}
-:is(.bag-tab,.bag-sheet) .tr:first-child{border-top:0}
-:is(.bag-tab,.bag-sheet) .tr .ti{width:38px;height:38px;border-radius:11px;background:var(--su-tint);display:grid;place-items:center;color:var(--su-glyph)}
-:is(.bag-tab,.bag-sheet) .tr .ti svg{width:21px;height:21px}
-:is(.bag-tab,.bag-sheet) .tr b{font:700 14px var(--su-font);display:block}
-:is(.bag-tab,.bag-sheet) .tr small{font-size:12px;color:var(--su-muted)}
-:is(.bag-tab,.bag-sheet) .tr .tg{font:800 12px var(--su-font);color:var(--su-soft);background:var(--su-tint);border-radius:999px;padding:2px 9px;white-space:nowrap}
-:is(.bag-tab,.bag-sheet) .tr .tg.eq{color:var(--su-accent);background:rgba(168,151,255,.14)}
-:is(.bag-tab,.bag-sheet) .bmt{display:flex;flex-wrap:wrap;gap:0 .4em}
-:is(.bag-tab,.bag-sheet) .bmt>span:not(:last-child)::after{content:" ·"}
 :is(.bag-tab,.bag-sheet) .av{width:20px;height:20px;border-radius:50%;background:var(--su-tile) center 18%/cover;box-shadow:0 0 0 1.5px var(--su-panel2);flex:none;display:inline-block}
 /* Items */
-:is(.bag-tab,.bag-sheet) .srch{width:100%;font:600 14px var(--su-font);color:var(--su-text);background:var(--su-tint);border:1px solid var(--su-line2);border-radius:12px;padding:8px 12px;min-height:44px;outline:none}
-:is(.bag-tab,.bag-sheet) .srch[hidden]{display:none}
-:is(.bag-tab,.bag-sheet) .fil{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}
-:is(.bag-tab,.bag-sheet) .fil button{flex:none;min-height:44px;font:700 12.5px var(--su-font);color:var(--su-soft);background:transparent;border:1px solid var(--su-line2);border-radius:12px;padding:5px 12px;cursor:pointer;white-space:nowrap}
-:is(.bag-tab,.bag-sheet) .fil button small{font-size:max(12px,.85em);font-weight:800;color:var(--su-muted);margin-left:3px}
-:is(.bag-tab,.bag-sheet) .fil button[aria-pressed="true"]{background:var(--su-panel2);color:var(--su-text);border-color:var(--su-line)}
-:is(.bag-tab,.bag-sheet) .fil button[aria-pressed="true"] small{color:var(--su-accent)}
-:is(.bag-tab,.bag-sheet) .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:14px 6px}
-:is(.bag-tab,.bag-sheet) .itm{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;background:none;border:0;cursor:pointer;color:var(--su-text);font:inherit;min-width:0;padding:2px 0}
-:is(.bag-tab,.bag-sheet) .itm .n{font:700 12px/1.2 var(--su-font);text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-:is(.bag-tab,.bag-sheet) .itm .k{font:600 12px/1.1 var(--su-font);color:var(--su-muted);margin-top:-3px}
 :is(.bag-tab,.bag-sheet) .tl{position:relative;width:60px;height:60px;border-radius:16px;background:var(--su-tint);border:1.5px solid transparent;display:grid;place-items:center;color:var(--su-glyph)}
 :is(.bag-tab,.bag-sheet) .tl svg{width:28px;height:28px}
 :is(.bag-tab,.bag-sheet) .tl.sm{width:64px;height:64px}
@@ -119,16 +41,6 @@
 .bag-sheet .wbar.w2 i.on{background:var(--su-warn)}
 .bag-sheet .pick{display:flex;flex-wrap:wrap;gap:8px}
 .bag-sheet .mb{display:inline-flex;align-items:center;gap:6px;min-height:44px}
-:is(.bag-tab,.bag-sheet) .tr .rg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-/* Item Edit: the mock's Edit button sits left of the × (the sheet frame places the × over the .xgap); the form reuses the Journal editor's .ef fields. */
-.bag-sheet .dh:has(>.bhact){grid-template-columns:auto minmax(0,1fr) auto;padding-right:0}
-.bag-sheet .bhact{display:flex;gap:6px;align-items:center}
-.bag-sheet .bhact .btn2{min-height:44px}
-.bag-sheet .bhact .xgap{width:44px;height:44px;flex:none}
-.bag-sheet .iedit{display:flex;flex-direction:column;gap:12px}
-.bag-sheet .iedit .fine{margin:0;font-size:12.5px;color:var(--su-muted)}
-.bag-sheet .iedit .fine.err{color:var(--su-bad-t)}
-.bag-sheet .iedit .fine[hidden]{display:none}
 /* The Bag's own mount and carry text (a mount sheet's refusal, Transport's "No mounts yet.", the mount forms, a read-only Carries' reason in + Add): the item Edit's fine lines. */
 :is(.bag-sheet>.fine,.assets .abody .brow>.fine,.iedit[data-form^="mount"] .fine,.iedit>.fine[data-why="carry"]){margin:0;font-size:12.5px;color:var(--su-muted)}
 :is(.bag-sheet>.fine,.iedit[data-form^="mount"] .fine).err{color:var(--su-bad-t)}
@@ -140,3 +52,66 @@
 .bag-sheet .pile b{min-width:36px;font-weight:800}
 .bag-sheet .pile span{flex:1;min-width:0;overflow-wrap:anywhere}
 .bag-sheet .pile i{font-style:normal;color:var(--su-muted)}
+/* + Add's gear fields (Kind = Equipment): Slot and Rarity. */
+.gadd{display:flex;flex-direction:column;gap:12px}
+.gadd[hidden]{display:none}
+.gadd .gadd-fixed{font:600 14px var(--su-font);letter-spacing:0;text-transform:none;color:var(--su-text);padding:10px 12px;min-height:44px;box-sizing:border-box;border:1px dashed var(--su-line2);border-radius:12px}
+.gadd .fine{margin:0;font-size:12.5px;color:var(--su-muted)}
+/* the Bag's bottom sheet frame (ui/tabs/bag/sheet-frame.js) and the pieces its sheets use */
+.pty-ov{position:fixed;inset:0;background:var(--su-scrim);z-index:20;display:flex}
+.pty-sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow:auto;background:var(--su-panel2);backdrop-filter:blur(var(--su-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--su-blur)) saturate(1.3);border:1px solid var(--su-line);border-radius:24px 24px 0 0;padding:10px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.35);color:var(--su-text)}
+.pty-sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--su-tint);align-self:center}
+.ps-body{display:flex;flex-direction:column;gap:12px}
+@container (min-width:601px){.pty-sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:460px;border-radius:24px;padding:18px 20px 20px}.pty-sheet .grab{display:none}}
+.ps-h{display:flex;align-items:center;gap:10px}.ps-h>div{flex:1;min-width:0}
+.ps-n{font:800 20px/1.1 var(--su-font);color:var(--su-text)}.ps-n2{font-size:17px}
+.ps-s{font:600 13px var(--su-font);color:var(--su-muted);margin-top:2px}.ps-slot .ps-s:empty{display:none}
+.su-root .ps-x{width:44px;height:44px;border-radius:12px;border:1px solid var(--su-line2);background:var(--su-tint);color:var(--su-text);font:800 20px var(--su-font);cursor:pointer;flex:none;padding:0}
+/* Bag sheets use the mock's .x (radius 10, no border, 16px glyph, the button's own 1px 6px padding); Party's own sheets keep .ps-x above. */
+.su-root .pty-sheet:has(>.ps-body>.bag-sheet) .ps-x{border-radius:10px;border:0;font-size:16px;padding:1px 6px}
+/* Bag sheets with a .dh header (item, asset, Prices here, money): the mock has no title row; the × sits in the header row, centred on the tile (phone y 36, tablet y 28) or at the top of a tile-less header (phone y 26, tablet y 18). */
+.pty-sheet:has(>.ps-body>.bag-sheet>.dh) .ps-h{position:absolute;top:36px;right:18px;z-index:1;display:block}
+.pty-sheet:has(>.ps-body>.bag-sheet>.dh) .ps-h>div{display:none}
+@container (min-width:601px){.pty-sheet:has(>.ps-body>.bag-sheet>.dh) .ps-h{top:28px;right:20px}}
+.pty-sheet:has(>.ps-body>.bag-sheet>.dh.solo) .ps-h{top:26px}
+@container (min-width:601px){.pty-sheet:has(>.ps-body>.bag-sheet>.dh.solo) .ps-h{top:18px}}
+.ps-i{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+.ps-i .ti,.ps-r .ti{width:44px;height:44px;border-radius:12px;background:var(--su-tile);border:2px solid var(--su-tileline);display:grid;place-items:center;color:var(--su-glyph)}
+.ps-i .ti svg,.ps-r .ti svg{width:24px;height:24px}
+.ti.r-uncommon{border-color:var(--su-rar-unc)}.ti.r-rare{border-color:var(--su-rar-rare)}.ti.r-epic{border-color:var(--su-rar-epic)}
+.ps-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font:600 14px var(--su-font);color:var(--su-text)}.ps-kv dt{color:var(--su-muted);font-weight:700}.ps-kv dd{margin:0}
+.ps-w{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}.ps-w i{width:14px;height:5px;border-radius:2px;background:var(--su-tint)}.ps-w i.on{background:var(--su-ok)}.ps-w.t i.on{background:var(--su-warn)}
+.ps-r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--su-line2)}
+.ps-r b{font:700 14px var(--su-font);color:var(--su-text);display:block}.ps-r small{font:600 12px var(--su-font);color:var(--su-muted)}
+.su-root .ps-b{min-height:44px;min-width:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--su-line2);background:var(--su-tint);color:var(--su-text);font:800 14px var(--su-font);cursor:pointer}
+.su-root .ps-b.pri{background:var(--su-pill);color:var(--su-pilltext);border-color:transparent}.su-root .ps-b.bad{color:var(--su-bad)}
+.su-root .ps-b:disabled{opacity:.4;cursor:default}
+.ps-r small.ps-why,.ps-p.ps-why{display:block;color:var(--su-warn)}
+.ps-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.ps-sec{font:800 12px var(--su-font);letter-spacing:.08em;text-transform:uppercase;color:var(--su-muted)}
+.ps-st{display:grid;grid-template-columns:minmax(0,1fr) 32px 44px 44px;gap:8px;align-items:center;padding:2px 0;border-top:1px solid var(--su-line2)}
+.ps-st:first-child{border-top:0}
+.ps-st b{font:700 14px var(--su-font);color:var(--su-text)}.ps-st small{font:600 12px var(--su-font);color:var(--su-muted);margin-left:6px}
+.ps-st .v{font:800 18px var(--su-font);text-align:center;color:var(--su-text)}.ps-st .v.up{color:var(--su-ok)}
+.ps-pv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ps-pv span{display:flex;flex-direction:column;font:700 12px var(--su-font);color:var(--su-muted)}.ps-pv span>b{font:800 14px var(--su-font);color:var(--su-text);white-space:nowrap}.ps-pv span>b.up{color:var(--su-ok)}
+.ps-pv i{display:block;height:6px;border-radius:3px;background:var(--su-tint);overflow:hidden;margin-top:4px}
+.ps-menu{display:flex;flex-direction:column;gap:8px}.ps-menu .ps-b{text-align:left}
+.ps-p{margin:0;font:600 13px/1.4 var(--su-font);color:var(--su-soft)}
+/* The skill form of a plug-in sheet (skill-form.js): labelled fields like the Scene sheet's, two to a row. */
+.ps-form{display:flex;flex-direction:column;gap:12px}
+.ps-form label{display:flex;flex-direction:column;gap:4px;min-width:0;font:800 12px var(--su-font);letter-spacing:.08em;text-transform:uppercase;color:var(--su-muted)}
+.ps-form label[hidden]{display:none}
+.su-root .ps-form :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:9px 10px;font:600 14px var(--su-font);letter-spacing:0;text-transform:none;color:var(--su-text);background:var(--su-tint);border:1px solid var(--su-line2);border-radius:10px}
+.su-root .ps-form textarea{resize:vertical}
+.su-root .ps-form option{color:var(--su-text);background:var(--su-panel2)}
+.ps-form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ps-p.ps-err{color:var(--su-bad-t)}.ps-p.ps-err:empty{display:none}
+.ps-form .ps-row .bad{margin-right:auto}
+/* The Export sheet's choices (export-sheet.js): one row each, like the slot sheet's Bag rows: the tick in the first column, the name over its help. */
+.ps-opt{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;min-height:44px;padding:6px 0;border-top:1px solid var(--su-line2)}
+label.ps-opt{cursor:pointer}
+.ps-opt b{grid-column:2;font:700 14px var(--su-font);color:var(--su-text)}
+.ps-opt small{grid-column:2;font:600 12px/1.4 var(--su-font);color:var(--su-muted)}.ps-opt small:empty{display:none}
+.su-root .ps-opt input{grid-column:1;grid-row:1 / span 2;justify-self:center;width:20px;height:20px;margin:0;accent-color:var(--su-accent)}
+.ps-opt:has(input:disabled){cursor:default}.ps-opt:has(input:disabled) b{color:var(--su-muted)}

@@ -43,18 +43,17 @@ test('inventory: stacks are keyed by ID and refer to existing defs', () => {
     assert.match(errorsAfter(slice => { slice.stacks.it_bad = 'x'; }).join(' '), /not a record/);
 });
 
-test('inventory: an equipped slot only on equipment, one item per slot and owner', () => {
-    assert.match(errorsAfter(slice => { slice.stacks.it_rope0001.equipped = 'hand'; }).join(' '), /Rope is worn in "hand" but is not equipment/);
+test('inventory (H26, no slots): anything may be worn, any number at one place; one bag carried as a pack per owner', () => {
+    assert.deepEqual(errorsAfter(slice => { slice.stacks.it_rope0001.equipped = 'worn'; }), [], 'goods worn with no slot');
     assert.match(errorsAfter(slice => { slice.stacks.it_sword001.equipped = ''; }).join(' '), /equipped slot that is neither empty nor a name/);
-    assert.match(errorsAfter(slice => {
-        slice.stacks.it_sword001.equipped = 'hand';
-        slice.stacks.it_dagg0001.equipped = 'hand';
-    }).join(' '), /same slot "hand"/);
     assert.deepEqual(errorsAfter(slice => {
         slice.stacks.it_sword001.equipped = 'hand';
         slice.stacks.it_dagg0001.equipped = 'hand';
-        slice.stacks.it_dagg0001.owner = 'ac_ren00001';
-    }), [], 'different owners may each use a hand');
+    }), [], 'two things at an older chat\'s one place');
+    assert.match(errorsAfter(slice => {
+        slice.stacks.it_sword001.equipped = 'bag';
+        slice.stacks.it_dagg0001.equipped = 'bag';
+    }).join(' '), /same owner's bag/);
 });
 
 test('inventory: defs are keyed by ID and well-formed', () => {

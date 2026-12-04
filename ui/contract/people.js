@@ -1,4 +1,4 @@
-// Defines the view-model shape for the People tab (here, elsewhere, deceased, ties for the map).
+// Defines the view-model shape for the People page (here, elsewhere, deceased, ties for the map).
 
 import { SHAPE_TYPES as T } from './shapes.js';
 
@@ -14,6 +14,7 @@ const PERSON_CARD = {
   mood: { $nullable: T.STRING },
   meters: METERS,
   where: { $nullable: T.STRING },
+  lastSeenTurn: { $optional: { $nullable: T.NUMBER } },
 };
 
 const ELSEWHERE_CARD = {
@@ -24,6 +25,7 @@ const ELSEWHERE_CARD = {
   // Someone away (followed or not): what they are doing and when they are due back (Story Director's away record, director.away.view); absent for the rest.
   doing: { $optional: { $nullable: T.STRING } },
   back: { $optional: { $nullable: T.STRING } },
+  away: { $optional: T.BOOLEAN },
 };
 
 const DECEASED_CARD = {

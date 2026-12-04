@@ -49,13 +49,8 @@ test('no Coins setting: "- item Coins | qty: 2" pays 2; a coin purse stays an it
     assert.deepEqual(items(host), ['Coin Purse x1']);
 });
 
-test('with Coins: "+ item Coins | qty: 5" is 5 of the smallest coin; "? loot 3 coins" too', async t => {
+test('with Coins: "+ item Coins | qty: 5" is 5 of the smallest coin', async t => {
     const host = await fresh(t, { modules: { 'story-block': { coins: COINS } } });
     await host.send('Found.', 'A purse.\n\n<Changes>\n+ item Coins | qty: 5\n</Changes>');
     assert.deepEqual([items(host), coin(host)], [[], 5]);
-    await host.send('Look.', 'A crate.\n\n<Changes>\n? loot 3 coins, Rope\n</Changes>');
-    const sid = host.store.carrierSid(host.store.headIndex());
-    const out = await host.sdk.command('inventory.lootTake', { sid, pick: [0, 1] });
-    assert.equal(out.ok, true, out.message);
-    assert.deepEqual([items(host), coin(host)], [['Rope x1'], 8]);
 });

@@ -8,7 +8,7 @@ import { scenarioOutput } from '../../people/cast-dossier.helpers.js';
 
 const ENTRY = {
     kind: 'companion', id: 'fenna', name: 'Fenna', role: 'Runs the night ferry.', species: 'Elf', look: 'Tall and weathered.', homeBase: 'Bluewatch docks', status: 'Grieving',
-    level: 7, abilities: [{ name: 'Weirsight', description: 'Reads water.' }], keepsakes: [{ name: 'Oar', description: 'Her father\'s.' }],
+    abilities: [{ name: 'Weirsight', description: 'Reads water.' }], keepsakes: [{ name: 'Oar', description: 'Her father\'s.' }],
     ties: [{ with: 'orrin', tag: 'kin' }], keyRelationships: [{ id: 'orrin', text: 'her late husband\'s brother' }],
     meters: { preset: 'companion', trust: 10 }, secrets: [{ title: 'The weir', text: 'She saw who opened it.' }],
     start: { place: 'docks', goal: 'Find who opened the weir' },
@@ -21,7 +21,7 @@ test('the preview loads and runs with no host globals and no settings', async ()
     const preview = previewSeed(ENTRY, { cast: CAST, placeName: id => `The ${id}` });
     assert.equal(preview.ok, true);
     assert.equal(value(preview, 'location'), 'The docks', 'the starting place, by name, never by id');
-    assert.equal(value(preview, 'level'), 7);
+    assert.equal(value(preview, 'level'), undefined, 'the retired Level is never seeded');
     assert.deepEqual(value(preview, 'keyRelationships'), ['Orrin — her late husband\'s brother'], 'a person in the cast is named by name');
     assert.deepEqual(previewSeed({ id: 'x', name: '' }), { ok: false });
 });
@@ -33,9 +33,8 @@ test('the preview is pure and follows an edited entry: grown, then shrunk', () =
     assert.deepEqual(ENTRY, before, 'the author\'s entry is not touched');
     const grown = previewSeed({ ...ENTRY, abilities: [...ENTRY.abilities, { name: 'Tidecall', description: 'Calls the tide.' }] }, { cast: CAST });
     assert.deepEqual(value(grown, 'abilities').map(row => row.name), ['Weirsight', 'Tidecall']);
-    const shrunk = previewSeed({ ...ENTRY, abilities: undefined, level: undefined }, { cast: CAST });
+    const shrunk = previewSeed({ ...ENTRY, abilities: undefined }, { cast: CAST });
     assert.equal(value(shrunk, 'abilities'), undefined);
-    assert.equal(value(shrunk, 'level'), undefined, 'no guessed Level');
     assert.deepEqual(previewSeed(ENTRY, { cast: CAST }).fields, first.fields, 'back to the first entry: the first answer');
 });
 

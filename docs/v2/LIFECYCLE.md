@@ -7,11 +7,14 @@ A module that names no peers is untouched by all of it.
 ## `requires.peers`
 
 ```js
-requires: { storyBlock: '>=2.0.0-beta.2', peers: { 'story-director': '>=2.0.0-beta.1' } }
+requires: { storyBlock: '^0.1', peers: { 'other-addon': '^1.2' } }
 ```
 
 `peers` maps a module id to a version range (the same ranges as `requires.storyBlock`, pre-releases
-included: `^2` admits `2.0.0-beta.2`, `>=2.0.0` does not). It is checked against the modules that are
+included: `^2` admits `2.0.0-beta.2`, `>=2.0.0` does not). The built-in modules (Story Director, NPC State, Checks, Skills
+and Story Block's own) carry the suite's one version (`SUITE_VERSION`), so a peer range on one of them names a Story Suite version (a range written for a built-in module's old number, one that
+admits nothing below major 2 like `^2`, leaves the module dormant with a sentence for its author: `Needs story-director ^2, an old
+number; this is Story Suite 0.1.8. Its author needs to change requires.peers.story-director to a Story Suite range (like "^0.1").`). It is checked against the modules that are
 registered, by id and `version`. A definition whose `peers` is not an object of ids and ranges is
 refused when it registers, like a bad `requires.storyBlock`. `requires.storyBlock` is unchanged. Any other
 `requires` key is still ignored, with the same warning as before ("is not a requires field this Story
@@ -136,7 +139,7 @@ chat as it is; it sets nothing up, repairs nothing, writes no receipt and saves 
 or a `domains` / `peers` option that is not a list of valid names (a name left out would read as `empty`).
 
 ```js
-{ hostApi: 2, deferredDomains: true, hostVersion: '2.0.0-beta.2', storeVersion: 2 | null,
+{ hostApi: 2, deferredDomains: true, hostVersion: '0.1.8', storeVersion: 2 | null,
   classification: 'empty' | 'current' | 'legacy' | 'mixed' | 'future' | 'damaged',
   domains: string[], rulesVersion: number | null, rulesHash: string | null,
   peers: [{ module, version: string | null, enabled: boolean }],

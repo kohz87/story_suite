@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 import { estimateTokens } from '../../../../modules/atlas/relevance.js';
 import { part } from '../../../../modules/time/tracker/index.js';
-import { PACING_TEXT, STATIC_TEXT, TAIL_BUDGET, directorTail, staticText } from '../../../../modules/time/tracker/note.js';
+import { pacingText, TAIL_BUDGET, directorTail, staticText } from '../../../../modules/time/tracker/note.js';
 import { DEFAULT_ELSEWHERE, elsewhereCap, sceneOf, splitByScene } from '../../../../modules/time/tracker/scene.js';
 import { makeState, story } from './helpers/fake-ctx.js';
 
@@ -166,7 +166,7 @@ test('the static part is byte-identical whatever the scene, the threads or the p
     assert.equal(part.context.static(), before);
     // The Pacing paragraph is the world-building threads feature's: the module sends it as a context part right after this text.
     assert.equal(before, staticText({ threads: false }));
-    assert.equal(`${before}\n${PACING_TEXT}`, STATIC_TEXT);
+    assert.equal(`${before}\n${pacingText()}`, staticText());
     // The initiative line is a context part under its feature: the host adds it only while the feature is on.
     assert.equal(part.context.parts.length, 1);
     assert.equal(part.context.parts[0].feature, 'story-director.initiative');

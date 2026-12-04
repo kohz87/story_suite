@@ -11,7 +11,7 @@ import { SETTLE, part } from '../../../modules/time/index.js';
 import { calendarOf, timeSettings } from '../../../modules/time/records.js';
 import { DEADLINE_REASON, claimKey } from '../../../modules/time/settle.js';
 import { CALENDAR, Chat, SETTINGS, makeState, reply, runCommand, thread } from './helpers/fake-ctx.js';
-import { slotValue } from '../../../modules/rpg/slot.js';
+import { slotValue } from '../../../core/slot.js';
 
 const calendar = makeCalendar(CALENDAR);
 const at = text => calendar.parse(text).abs;
@@ -30,7 +30,7 @@ function begun(lines, { start = 'Goldwane 12, 08:00 pm', said = null, ...options
 test('the part has no domain, two commands, its queries, a hook, a tail and the Time settings', () => {
     assert.deepEqual(Object.keys(part.domains), []);
     assert.deepEqual(Object.keys(part.commands), ['time.settle', 'director.advance']);
-    assert.deepEqual(Object.keys(part.queries), ['time.lastLine', 'time.now', 'time.overdue', 'time.recap']);
+    assert.deepEqual(Object.keys(part.queries), ['time.replyLines', 'quest.replyLines', 'time.lastLine', 'time.now', 'time.overdue', 'time.recap', 'time.jumpMinutes']);
     assert.deepEqual(Object.keys(part.kinds), []);
     assert.equal(typeof part.hooks.beforeGenerate, 'function');
     assert.equal(part.settings.section, 'Time');

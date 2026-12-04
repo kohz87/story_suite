@@ -11,7 +11,6 @@ import { loreGateHolds, openLore } from '../../../../modules/world/chronicle/wor
 import { knownAnchors } from '../../../../modules/world/chronicle/world-daily/learned.js';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 
 const read = rel => readFileSync(new URL(`../../../../examples/packs/${rel}`, import.meta.url), 'utf8');
 const ERSVEIL = read('ersveil/pack.json');
@@ -48,8 +47,10 @@ async function ersveil(chat = null) {
     const calls = [];
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id),
         callModel: async (...args) => { calls.push(JSON.stringify(args)); return { ok: false, error: 'BUSY', text: '' }; }, canCallModel: () => true, chat: () => [] } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
+    host = await createHost({ modules: [module], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
     host.features.set(FEATURE, true);
+    // The World pulse rolls from a fresh seed each reply; its line can fill the world tail and push the optional lore line out, so it is off here.
+    host.features.set('story-director.pulse', false);
     assert.equal((await host.packs.packs.install(ERSVEIL, { origin: 'pack.json' })).ok, true);
     assert.equal((await host.packs.packs.install(ERSVEIL_GAME, { origin: 'pack.json' })).ok, true);
     if (chat) await host.st.loadChat(structuredClone(chat));

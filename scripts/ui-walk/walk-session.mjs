@@ -1,13 +1,14 @@
 // One browser page on a running SillyTavern for the settings walk: load it, open a chat and the suite, force dark or light, open Settings and its pages, and reload once the saves have landed.
 import { listControls, readValues, lookPrint, storeSnapshot } from './walk-dom.mjs';
 
-// SillyTavern's theme colours that the suite's Follow SillyTavern reads to choose dark or light (ui/theme/follow-st.js).
+// SillyTavern's theme colours for a dark or a light SillyTavern theme (the variables ui/theme/follow-st.js reads). The suite stays dark in both
+// (owner, 2 Dec; ui/mount.js), so the walk checks that a light SillyTavern theme leaves it dark.
 const THEMES = { dark: ['#e6e6ee', 'rgba(22, 22, 30, 0.92)'], light: ['#1c1c24', 'rgba(250, 250, 252, 0.92)'] };
 // Anything that could reach a model is refused, whatever the replica's connection says.
 const MODEL_CALLS = /\/api\/(backends\/[^/]+\/(generate|status)|openai\/|novelai\/|horde\/|sd\/|tts\/|translate\/|extra\/)/;
 const SAVES = /\/api\/(settings\/save|chats\/save|chats\/group\/save)/;
 const CLICK = { timeout: 20000 };
-const OPEN = '.sov:not([hidden])';
+const OPEN = '.gframe .setup-body';   // (Settings, Diagnostics and Packs are pages of the game screen: its right column, or the whole screen on a phone)
 
 /**
  * Opens a page at `size` ({ w, h }) in `theme` ('dark' | 'light'). `character` names the character whose last chat is opened
@@ -34,8 +35,10 @@ export async function createSession({ browser, url, size, theme, character = nul
       style.setProperty('--SmartThemeBodyColor', body);
       style.setProperty('--SmartThemeBlurTintColor', tint);
     }, THEMES[theme]);
-    await page.waitForFunction(want => document.querySelector('.su-root')?.dataset.scheme === want, theme, { timeout: 15000 })
-      .catch(() => { throw new Error(`the suite did not turn ${theme} when SillyTavern's theme colours changed`); });
+    // (the suite re-reads the theme on a style change of the page root; give it time to do so before checking it is still dark)
+    await page.waitForTimeout(500);
+    await page.waitForFunction(() => document.querySelector('.su-root')?.dataset.scheme === 'dark', null, { timeout: 15000 })
+      .catch(() => { throw new Error(`the suite did not stay dark when SillyTavern's theme colours turned ${theme}`); });
   }
 
   async function load(first) {
@@ -61,31 +64,34 @@ export async function createSession({ browser, url, size, theme, character = nul
   }
 
   async function openSettings() {
-    await page.locator('.su-root button[aria-label="Settings"]:visible').first().click(CLICK);
+    // (the card's top-right button opens the game screen; Settings is its sidebar item, or its phone home row)
+    // (closing Settings leaves the game screen open; on a phone its Back button returns to the home list)
+    if (!(await page.locator('.gframe').count())) await page.locator('.su-root button[aria-label="Game screen"]:visible').first().click(CLICK);
+    else if (await page.locator('.gframe .gback').isVisible()) await page.locator('.gframe .gback').click(CLICK);
+    await page.locator('.gframe [data-page="settings"]:visible').first().click(CLICK);
     await page.waitForSelector(OPEN, { timeout: 15000 });
   }
 
+  // Leaving Settings means going to another page of the game screen (People on a desktop, the home list on a phone).
   async function closeSettings() {
-    await page.locator(`${OPEN} button.x`).click(CLICK);
+    const people = page.locator('.gframe .gnav-item[data-page="people"]:visible');
+    if (await people.count()) await people.first().click(CLICK);
+    else for (let i = 0; i < 3 && await page.locator('.gframe .setup-body').count(); i += 1) await page.locator('.gframe .gback:visible, .gframe .sback:visible').first().click(CLICK);
     await page.waitForSelector(OPEN, { state: 'detached', timeout: 15000 });
   }
 
-  // A page of Settings, by the side list (tablet and desktop) or the phone list; Start opens every module card's features.
+  // A Settings category, by the left column (tablet and desktop) or through the phone's home list and category list.
   async function gotoSection(id) {
-    const side = page.locator(`${OPEN} .snav [data-sec="${id}"]`);
-    if (await side.isVisible()) await side.click(CLICK);
-    else {
-      const back = page.locator(`${OPEN} .sback`);
-      if (await back.isVisible()) await back.click(CLICK);
-      await page.locator(`${OPEN} .phonelist [data-sec="${id}"]`).click(CLICK);
-    }
+    const side = page.locator(`.gframe .gnav [data-category="${id}"]`);
+    if (!(await side.isVisible())) {
+      const listed = page.locator(`${OPEN} [data-category="${id}"]`);
+      for (let i = 0; i < 3 && !(await listed.isVisible()); i += 1) {
+        const back = page.locator(`.gframe .sback:visible, .gframe .gback:visible, .gframe .ghome-row[data-page="settings"]:visible`);
+        if (await back.count()) await back.first().click(CLICK);
+      }
+      await listed.click(CLICK);
+    } else await side.click(CLICK);
     await page.waitForTimeout(250);
-    if (id !== 'start') return;
-    for (let i = 0; i < 8; i += 1) {
-      const more = page.locator(`${OPEN} .spage button.lnk`, { hasText: /^Features/ });
-      if (!(await more.count())) break;
-      await more.first().click(CLICK);
-    }
   }
 
   // Waits until no save request is open and none came for a while after the last change.
@@ -102,7 +108,14 @@ export async function createSession({ browser, url, size, theme, character = nul
   // Changes one control the way a person does: a click, a pick, or typing and leaving the box.
   async function set(control, to, from) {
     const el = page.locator(`${OPEN} .spage [data-walk-id="${control.id.replace(/["\\]/g, '\\$&')}"]`);
-    if (control.kind === 'sw') await el.click(CLICK);
+    if (control.behind) {
+      // (Edit text opens the box in the edit window; Close puts it back in its row and the row stores what was typed)
+      const box = page.locator(`.ew-ov [data-walk-id="${control.id.replace(/["\\]/g, '\\$&')}"]`);
+      await el.locator('xpath=preceding-sibling::button[contains(@class, "edit-text")][1]').click(CLICK);
+      await box.fill(String(to), CLICK);
+      await page.locator('.ew-ov .ew-btn[data-act="cancel"]').click(CLICK);
+      await page.waitForSelector('.ew-ov', { state: 'detached', timeout: 15000 });
+    } else if (control.kind === 'sw') await el.click(CLICK);
     else if (control.kind === 'seg') await el.locator(`button[data-value="${String(to).replace(/["\\]/g, '\\$&')}"]`).click(CLICK);
     else if (control.kind === 'sel') await el.selectOption(String(to), CLICK);
     else if (control.kind === 'num' || control.kind === 'txt') { await el.fill(String(to), CLICK); await el.press('Tab', CLICK); }
@@ -125,7 +138,7 @@ export async function createSession({ browser, url, size, theme, character = nul
     closeSettings,
     gotoSection,
     async reopenAt(id) { await closeSettings(); await openSettings(); await gotoSection(id); },
-    sections: () => page.evaluate(() => [...new Set([...document.querySelectorAll('.sov:not([hidden]) .snav [data-sec]')].map(e => e.dataset.sec))]),
+    sections: () => page.evaluate(() => [...new Set([...document.querySelectorAll('.gframe .scats [data-category]')].map(e => e.dataset.category))]),
     controls: () => page.evaluate(listControls),
     values: () => page.evaluate(readValues),
     look: () => page.evaluate(lookPrint),

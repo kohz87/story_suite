@@ -4,8 +4,8 @@
 // domain: a second owner for a domain, command, query, capture kind or tab is refused with a
 // plain sentence, and nothing of the refused module is kept. Pure: no DOM, no SillyTavern.
 //
-// Old and new versions meet (SPEC §6): a module may say which Story Block it needs
-// (`requires: { storyBlock: '>=2.0.0' }`) and is refused with "needs Story Block ≥ x" when this
+// Old and new versions meet (SPEC §6): a module may say which Story Suite it needs
+// (`requires: { storyBlock: '^0.1' }`, checked against SUITE_VERSION) and is refused with "needs Story Suite ≥ x" when this
 // one is older; a field this host does not know (a newer module's) is logged and ignored, never a
 // refusal. A domain's initial() that throws when a chat starts costs that domain only.
 //
@@ -16,7 +16,7 @@
 // `featureValue(id)` gives the reader's stored choice (true, false or undefined for the default).
 //
 // Lifecycle (docs/v2/LIFECYCLE.md): a module may name the peers it needs
-// (`requires: { peers: { 'story-director': '^2' } }`). A module whose peer is missing, of another
+// (`requires: { peers: { 'story-director': '^0.1' } }`). A module whose peer is missing, of another
 // version, turned off or not ready itself, or whose peers need each other, is dormant: it is
 // registered and its names stay reserved, but it has no domain set up, no capture, hooks, context or
 // cards, its commands are not found and its queries answer null. A module with no peers is always

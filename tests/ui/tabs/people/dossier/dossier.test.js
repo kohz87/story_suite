@@ -2,216 +2,199 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/dom.js';
 import { createBackStack } from '../../../../../ui/runtime/back-stack.js';
-import { dossierPage, dossierPages } from '../../../../../ui/tabs/people/dossier/dossier.js';
+import { dossierPage } from '../../../../../ui/tabs/people/dossier/dossier.js';
 import { dossier, makeCtx } from './helpers.js';
 
-const ids = el => el.querySelectorAll('.dcard').map(c => c.dataset.page);
+const sections = el => el.querySelectorAll('.dcol-right > [data-section]').map(s => s.dataset.section);
 const esc = stack => stack.handleKeydown({ key: 'Escape', preventDefault() {} });
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 const build = (id, extra = {}) => {
   installFakeDom();
   const backStack = createBackStack();
   const ctx = makeCtx({ backStack, youName: 'Astra', onClose: () => { ctx.closed = (ctx.closed ?? 0) + 1; }, ...extra });
   return { el: dossierPage(dossier(id), ctx), ctx, backStack };
 };
+const openMenu = el => el.querySelector('[data-act="menu"]').click();
 
-test('dossierPages: the living get seven pages (Mood and Ties even when empty), the dead five, and empty Secrets are left out', () => {
-  assert.deepEqual(dossierPages(dossier('temiwa'), 'Astra').map(p => p.id), ['with', 'mood', 'now', 'ties', 'past', 'secrets', 'profile']);
-  assert.equal(dossierPages(dossier('temiwa'), 'Astra')[0].title, 'With Astra');
-  assert.deepEqual(dossierPages(dossier('marro')).map(p => p.id), ['death', 'past', 'secrets', 'profile']);
-  assert.deepEqual(dossierPages(dossier('dren')).map(p => p.id), ['death', 'past', 'profile']);
-  assert.deepEqual(dossierPages(dossier('rika')).map(p => p.id), ['with', 'mood', 'now', 'ties', 'past', 'profile']);
-  assert.equal(dossierPages(dossier('temiwa'))[0].title, 'With you');
-});
-
-test('a living dossier shows the hero and the cards in mock order, Past with its count', () => {
+test('a living dossier is one sheet: the portrait column, then every section in the design order, and the library folded under it', () => {
   const { el } = build('temiwa');
-  assert.equal(el.querySelector('.dname').textContent, dossier('temiwa').name);
-  assert.deepEqual(ids(el), ['with', 'mood', 'now', 'ties', 'past', 'secrets', 'profile']);
-  assert.match(el.querySelector('[data-page="past"] .dl').textContent, /^Past · 3/);
-  assert.equal(el.querySelector('[data-page="with"] .dl').textContent, 'With Astra · last change›');
-  assert.equal(el.querySelectorAll('[data-page="past"] .dots i').length, 3);
-  assert.equal(el.querySelectorAll('[data-page="past"] .dots b').length, 2);
-  assert.deepEqual(el.querySelectorAll('[data-page="ties"] .a').map(a => a.textContent), ['T', 'O', '']);
-  assert.match(el.querySelector('[data-page="secrets"]').textContent, /1\/3.*the next opens at Trust 40/);
-  assert.equal(el.querySelectorAll('.ml').length, 4);
-  assert.deepEqual(el.querySelectorAll('.dseg button').map(b => b.dataset.tab), ['dossier', 'map'], 'the bar\'s Dossier / Map switch (no See on map button)');
-  assert.equal(el.querySelector('[data-act="map"]'), null);
-  assert.match(el.textContent, /Human · female · 26/);
+  assert.equal(el.querySelector('.dbar .k').textContent, 'NPC DOSSIER');
+  assert.equal(el.querySelector('.dsheet .dname').textContent, dossier('temiwa').name);
+  assert.deepEqual(sections(el), ['now', 'with', 'who', 'looks', 'abilities', 'ties', 'story', 'secrets', 'more']);
+  assert.equal(el.querySelector('.dlib').classList.contains('open'), false);
+  assert.equal(el.querySelector('.dbody .dcards'), null, 'no cards or parts any more');
+  assert.equal(el.querySelector('[data-act="add-memory"]'), null, 'Add a memory is in More');
 });
 
-test('Rika has no ties and no secrets: the Ties card says so (the mock\'s two columns stay), Secrets is left out', () => {
-  const { el } = build('rika');
-  assert.deepEqual(ids(el), ['with', 'mood', 'now', 'ties', 'past', 'profile']);
-  assert.match(el.querySelector('[data-page="ties"]').textContent, /No ties yet/);
-  assert.match(el.querySelector('[data-page="with"]').textContent, /Nothing yet/);
-});
-
-test('a deceased dossier opens with Death, has a badge, no ring, no map button, and keeps opened secrets', () => {
+test('a deceased dossier leads with Death, has no Follow, no Right now and no With you, and keeps opened secrets', () => {
   const { el } = build('marro');
-  assert.deepEqual(ids(el), ['death', 'past', 'secrets', 'profile']);
-  assert.equal(el.querySelector('.deadb').textContent, 'Deceased');
-  assert.equal(el.querySelector('svg.ring'), null);
-  assert.equal(el.querySelector('[data-act="map"]'), null);
+  assert.equal(sections(el)[0], 'death');
+  assert.equal(sections(el).includes('now') || sections(el).includes('with'), false);
   assert.equal(el.querySelector('[data-act="follow"]'), null);
-  assert.match(el.querySelector('[data-page="secrets"]').textContent, /1\/1.*all opened/);
+  assert.equal(el.querySelector('[data-act="party-add"]'), null);
+  assert.match(el.querySelector('.dchips').textContent, /^Deceased$/);
+  assert.equal(el.querySelector('.dsc.open').dataset.open, 'true');
 });
 
-test('a presumed death is badged, and unknown gender is flagged under the name', () => {
+test('a presumed death is badged, and an unstated gender is flagged under the name', () => {
   const { el } = build('dren');
-  const badge = el.querySelector('.deadb');
-  assert.equal(badge.textContent, 'Presumed dead');
-  assert.ok(badge.classList.contains('pres'));
-  assert.match(el.querySelector('.idl .gflag').textContent, /gender not stated/);
+  assert.ok(el.querySelector('.dchips .chip.presumed'));
+  assert.match(el.querySelector('.drole .gflag').textContent, /gender not stated/);
 });
 
-test('opening a card shows its part with ‹ › and "name · i of n", outlines that card, and marks the body paged (the CSS shows it as a page below 1,080 px)', () => {
-  const { el } = build('temiwa');
-  el.querySelector('[data-page="ties"]').click();
-  assert.ok(el.querySelector('.dbody').classList.contains('paged'));
-  assert.equal(el.querySelector('.dpane .ptl b').textContent, 'Ties');
-  assert.equal(el.querySelector('.dpane .ptl small').textContent, 'Sister Temiwa · 4 of 7');
-  assert.ok(el.querySelector('.dhero'));
-  assert.deepEqual(el.querySelectorAll('.dcard.sel').map(c => c.dataset.page), ['ties']);
-  el.querySelector('[data-act="next"]').click();
-  assert.equal(el.querySelector('.dpane .ptl b').textContent, 'Past');
-  el.querySelector('[data-act="previous"]').click();
-  el.querySelector('[data-act="previous"]').click();
-  assert.equal(el.querySelector('.dpane .ptl b').textContent, 'Right now');
-  el.querySelector('.dpane [data-act="back"]').click();
-  assert.equal(el.querySelector('.dpane'), null);
-  assert.equal(el.querySelector('.dbody').classList.contains('paged'), false);
-  assert.equal(el.querySelector('.dcard.sel'), null);
+test('More › Add a memory sends npc.memory.add, and is left out when the port does not answer it', async () => {
+  const { el, ctx } = build('temiwa');
+  openMenu(el);
+  el.querySelector('.menu [data-act="add-memory"]').click();
+  await tick();
+  assert.deepEqual(ctx.sent(), [['npc.memory.add', { personId: 'temiwa' }]]);
+  const none = build('temiwa', { port: { ...makeCtx().port, can: type => type !== 'npc.memory.add' } });
+  openMenu(none.el);
+  assert.equal(none.el.querySelector('[data-act="add-memory"]'), null);
 });
 
-test('the pager wraps from the last page to the first, and the portrait opens Profile', () => {
-  const { el } = build('temiwa');
-  el.querySelector('.bigph').click();
-  assert.equal(el.querySelector('.dpane .ptl b').textContent, 'Profile');
-  el.querySelector('[data-act="next"]').click();
-  assert.equal(el.querySelector('.dpane .ptl b').textContent, 'With Astra');
+test('a tie with a person opens their dossier in place, from the top', () => {
+  installFakeDom();
+  const port = { ...makeCtx().port, view: (name, args) => (name === 'dossier' && args?.personId === 'torka' ? dossier('torka') : null) };
+  const el = dossierPage(dossier('temiwa'), makeCtx({ port, backStack: createBackStack() }));
+  el.querySelector('.dtie[data-person-id="torka"]').click();
+  assert.equal(el.dataset.personId, 'torka');
+  assert.equal(el.querySelector('.dsheet .dname').textContent, dossier('torka').name);
 });
 
-test('Escape closes the menu first, then the open page, then the dossier', () => {
+test('Escape closes the menu first, then the dossier', () => {
   const { el, ctx, backStack } = build('temiwa');
-  el.querySelector('[data-page="past"]').click();
-  el.querySelector('[data-act="menu"]').click();
+  openMenu(el);
   assert.ok(el.querySelector('.menu'));
-  assert.deepEqual(backStack.list().map(e => e.layer), ['menu', 'page', 'page']);
+  assert.deepEqual(backStack.list().map(e => e.layer), ['menu', 'page']);
   esc(backStack);
   assert.equal(el.querySelector('.menu'), null);
-  assert.ok(el.querySelector('.dpane'));
-  esc(backStack);
-  assert.equal(el.querySelector('.dpane'), null);
   assert.equal(ctx.closed, undefined);
   esc(backStack);
   assert.equal(ctx.closed, 1);
   assert.equal(backStack.size(), 0);
 });
 
-test('the back button closes through the back-stack and calls onClose with its origin label', () => {
-  const { el, ctx, backStack } = build('temiwa', { origin: '‹ Now' });
-  assert.equal(el.querySelector('[data-act="close"]').textContent, '‹ Now');
-  el.querySelector('[data-act="close"]').click();
+test('✕ and root.close() close through the back-stack', () => {
+  const { el, ctx, backStack } = build('temiwa');
+  el.querySelector('.dbar [data-act="close"]').click();
   assert.equal(ctx.closed, 1);
   assert.equal(backStack.size(), 0);
   const second = build('torka');
-  assert.equal(second.el.querySelector('[data-act="close"]').textContent, '‹ People');
   second.el.close();
   assert.equal(second.ctx.closed, 1);
 });
 
-test('Follow toggles with the star and sends people.follow with the person id; ⋯ › Edit sends npc.edit', async () => {
+test('Follow toggles and sends people.follow with the person id; Edit sends npc.edit', async () => {
   const { el, ctx } = build('rika');
   const follow = () => el.querySelector('[data-act="follow"]');
   assert.equal(follow().textContent, '☆ Follow');
   follow().click();
-  assert.equal(follow().textContent, '★ Following');
+  assert.equal(follow().textContent, 'Following');
   assert.equal(follow().getAttribute('aria-pressed'), 'true');
   follow().click();
-  assert.equal(follow().textContent, '☆ Follow');
-  el.querySelector('[data-act="menu"]').click();
-  el.querySelector('.menu [data-act="edit"]').click();
-  await new Promise(done => setTimeout(done, 5));
-  const sent = ctx.sent();
-  assert.deepEqual(sent, [['people.follow', { id: 'rika', on: true }], ['people.follow', { id: 'rika', on: false }], ['npc.edit', { personId: 'rika' }]]);
-  assert.equal(build('temiwa').el.querySelector('[data-act="follow"]').textContent, '★ Following');
+  el.querySelector('[data-act="edit"]').click();
+  await tick();
+  assert.deepEqual(ctx.sent(), [['people.follow', { id: 'rika', on: true }], ['people.follow', { id: 'rika', on: false }], ['npc.edit', { personId: 'rika' }]]);
 });
 
-test('a Follow the engine refuses puts the star back', async () => {
+test('a Follow the engine refuses goes back', async () => {
   installFakeDom();
   const port = { command: async () => ({ ok: false, code: 'REFUSED' }) };
-  const el = dossierPage(dossier('rika'), makeCtx({ port, backStack: createBackStack(), youName: 'Astra' }));
+  const el = dossierPage(dossier('rika'), makeCtx({ port, backStack: createBackStack() }));
   const follow = () => el.querySelector('[data-act="follow"]');
   follow().click();
-  assert.equal(follow().textContent, '★ Following');
-  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(follow().textContent, 'Following');
+  await tick();
   assert.equal(follow().textContent, '☆ Follow');
-  assert.equal(follow().getAttribute('aria-pressed'), 'false');
 });
 
-test('a living person with no mood keeps the Mood card, saying it is not read yet', () => {
-  installFakeDom();
-  const d = dossier('rika');
-  d.mood = null;
-  assert.deepEqual(dossierPages(d).map(p => p.id), ['with', 'mood', 'now', 'ties', 'past', 'profile']);
-  const el = dossierPage(d, {});
-  assert.deepEqual(ids(el), ['with', 'mood', 'now', 'ties', 'past', 'profile']);
-  assert.match(el.querySelector('[data-page="mood"]').textContent, /Not read yet/);
-});
-
-test('the ⋯ menu lists Edit and the five actions, sends the chosen command and closes; Delete asks twice', async () => {
+test('the More menu lists Portrait, Inspector, the map, Add a memory, Merge and Delete; it sends the chosen command and closes; Delete asks twice', async () => {
   const { el, ctx, backStack } = build('temiwa');
-  const menu = () => el.querySelector('[data-act="menu"]');
-  menu().click();
-  assert.deepEqual(el.querySelectorAll('.menu button').map(b => b.dataset.act), ['edit', 'refresh', 'portrait', 'inspect', 'merge', 'delete']);
-  assert.ok(menu().parentNode.contains(el.querySelector('.menu')), 'the menu drops from the ⋯ button\'s own anchor');
-  assert.equal(menu().getAttribute('aria-expanded'), 'true');
+  openMenu(el);
+  assert.deepEqual(el.querySelectorAll('.menu button').map(b => b.dataset.act), ['portrait', 'inspect', 'map', 'add-memory', 'merge', 'delete']);
+  assert.ok(el.querySelector('.dacts .anchor .menu'), 'the menu drops from the More button\'s own anchor');
+  assert.equal(el.querySelector('[data-act="menu"]').getAttribute('aria-expanded'), 'true');
   el.querySelector('.menu [data-act="merge"]').click();
   assert.equal(el.querySelector('.menu'), null);
-  menu().click();
+  openMenu(el);
   el.querySelector('.menu [data-act="delete"]').click();
   assert.match(el.querySelector('.menu [data-act="delete"]').textContent, /Tap again to delete/);
   assert.equal(ctx.sent().length, 1);
   el.querySelector('.menu [data-act="delete"]').click();
   await Promise.resolve();
   assert.deepEqual(ctx.sent().map(c => c[0]), ['npc.merge', 'npc.delete']);
-  menu().click();
-  menu().click();
+  openMenu(el);
+  openMenu(el);
   assert.equal(el.querySelector('.menu'), null);
   assert.equal(backStack.hasLayer('menu'), false);
+});
+
+test('More › Relationship map shows the map with ‹ Dossier back to the sheet', () => {
+  const { el } = build('temiwa');
+  openMenu(el);
+  el.querySelector('.menu [data-act="map"]').click();
+  assert.ok(el.querySelector('.dmapv'));
+  assert.equal(el.querySelector('.dsheet'), null);
+  el.querySelector('.dbar [data-act="back"]').click();
+  assert.ok(el.querySelector('.dsheet'));
+});
+
+test('Delete closes the dossier once the engine says yes; a refusal is told under the header', async () => {
+  const run = async (answer) => {
+    installFakeDom();
+    const closed = [];
+    const port = { can: () => true, command: async type => (type === 'npc.delete' ? answer : { ok: true }) };
+    const el = dossierPage(dossier('temiwa'), makeCtx({ port, backStack: createBackStack(), onClose: () => closed.push(1) }));
+    openMenu(el);
+    el.querySelector('.menu [data-act="delete"]').click();
+    el.querySelector('.menu [data-act="delete"]').click();
+    await tick();
+    return { closed, note: el.querySelector('.dnote').textContent };
+  };
+  assert.equal((await run({ ok: true })).closed.length, 1);
+  const refused = await run({ ok: false, message: 'They may already be gone.' });
+  assert.equal(refused.closed.length, 0);
+  assert.equal(refused.note, 'They may already be gone.');
+});
+
+test('an open dossier draws the fresh record on update', () => {
+  installFakeDom();
+  const d = { ...dossier('temiwa'), meters: { trust: 0, affection: 0, desire: 0, tension: 0 } };
+  const root = dossierPage(d, makeCtx({ backStack: createBackStack() }));
+  const trust = () => root.querySelector('.dmt[data-meter="trust"] b').textContent;
+  assert.match(trust(), /^0/);
+  root.update({ ...d, meters: { ...d.meters, trust: 25 } });
+  assert.match(trust(), /^25/);
+  root.update({ ...d, life: 'deceased', death: { how: 'fell', when: '', where: null, certainty: 'confirmed', referenceLine: 'x' } });
+  assert.ok(root.querySelector('[data-section="death"]'));
 });
 
 test('without a back-stack or port the dossier still builds and closes', () => {
   installFakeDom();
   const el = dossierPage(dossier('temiwa'), {});
   el.querySelector('[data-act="follow"]').click();
-  el.querySelector('[data-page="mood"]').click();
   el.close();
-  assert.ok(dossierPage({ id: 'x', name: 'X', life: 'alive', meters: {}, now: null, ties: [], past: [], secrets: { opened: 0, total: 0, items: [] } }, {}));
+  assert.ok(dossierPage({ id: 'x', name: 'X', life: 'alive', meters: {}, now: null, ties: [], past: [], secrets: { opened: 0, total: 0, items: [] }, profile: {} }, {}));
 });
 
-test('a top-bar control nobody answers is left out, never drawn as the text "null" (live: npc.edit has no handler)', () => {
+test('a control nobody answers is left out, never drawn as the text "null" (live: npc.edit has no handler)', () => {
   // A browser's replaceChildren writes a null argument as the text "null" (the fake DOM drops it): every argument handed to the page is recorded.
   const proto = installFakeDom().createElement('div').constructor.prototype, real = proto.replaceChildren, drawn = [];
   proto.replaceChildren = function (...nodes) { drawn.push(...nodes); return real.call(this, ...nodes); };
   let el;
   try { ({ el } = build('temiwa', { port: { ...makeCtx().port, can: type => type !== 'npc.edit' } })); } finally { proto.replaceChildren = real; }
   assert.equal(drawn.includes(null), false, 'no null handed to the page');
-  el.querySelector('[data-act="menu"]').click();
-  assert.equal(el.querySelector('.menu [data-act="edit"]'), null, 'no Edit');
+  assert.equal(el.querySelector('[data-act="edit"]'), null, 'no Edit');
 });
 
-test('⋯ › Portrait shows a refused answer in the note line (as Refresh does), and says nothing when the dialog opens', async () => {
-  const refused = build('temiwa');
-  refused.ctx.port.command = async () => ({ ok: false, message: 'Temiwa has no NPC State dossier to put a portrait on.' });
-  refused.el.querySelector('[data-act="menu"]').click();
-  refused.el.querySelector('.menu [data-act="portrait"]').click();
-  await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(refused.el.querySelector('.dnote').textContent, 'Temiwa has no NPC State dossier to put a portrait on.');
-  const opened = build('temiwa');
-  opened.ctx.port.command = async () => ({ ok: true });
-  opened.el.querySelector('[data-act="menu"]').click();
-  opened.el.querySelector('.menu [data-act="portrait"]').click();
-  await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(opened.el.querySelector('.dnote').textContent, '');
+test('More › Portrait shows a refused answer in the note line (as Refresh does), and says nothing when the dialog opens', async () => {
+  for (const [answer, note] of [[{ ok: false, message: 'No dossier to put a portrait on.' }, 'No dossier to put a portrait on.'], [{ ok: true }, '']]) {
+    const { el, ctx } = build('temiwa');
+    ctx.port.command = async () => answer;
+    openMenu(el);
+    el.querySelector('.menu [data-act="portrait"]').click();
+    await tick();
+    assert.equal(el.querySelector('.dnote').textContent, note);
+  }
 });

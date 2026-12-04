@@ -5,12 +5,15 @@ import { sha256 } from '../../../world/hash.js';
 import { personaName } from '../../../time/tracker/initiative.js';
 import { cueLines, hereLine, pinned } from '../note.js';
 import { cutPoints, isInt, slotOf } from '../domain.js';
-import { ask, fightOn, foesLeftover, linksOf, packName, partyPlace, pulseResults, presentKeys, roadsOf, seenKeys } from '../entries.js';
+import { ask, fightOn, linksOf, packName, partyPlace, presentKeys, roadsOf, seenKeys } from '../entries.js';
 import { MAX_PEOPLE_ASKED, MAX_SOUGHT, MAX_TOKENS, castRequest, readCast, touches } from '../plan.js';
 import { kindWords } from '../sought.js';
-import { CALL_MS, FEATURE, HOLD_MS, castOn } from '../settings.js';
+import { CALL_MS, FEATURE, castOn } from '../settings.js';
+import { callOnce } from '../plan-parts/call-once.js';
+import { readyPlan } from '../plan-parts/ready.js';
 import { askedAbout, batchKey, chooseMeetings, chooseRumor, dueMove, fingerprint, judgeKey, meetingAt, metInTheStory, moveReach, movable, paceOf, placedOf, refsOf, seekable, sortComes, unshown } from '../world.js';
 import { copyOf, frameOf, placesOf, queryOf } from './frame.js';
+import { birthOf } from '../entries-parts/born.js';
 import { whereText } from './where-text.js';
 import { recentStory, shownText, soughtTexts } from './text.js';
 import { basedView, keepsBase, pullsFree } from '../world-parts/bases.js';
@@ -39,6 +42,16 @@ const afterReply = chat => {
 
 const soughtKey = (print, texts) => `sought|${print}|${sha256(`${texts.reader}\u0000${texts.reply}`).slice(0, 12)}`;
 
+// Whether a reply still to come can read the answer under `key`: a reply reads what was asked after the last reply or the one before it.
+const soughtReadable = (chat, print, key) => {
+    if (!Array.isArray(chat)) return true;
+    const latest = afterReply(chat);
+    return [latest, afterReply(latest.slice(0, -1))].some(story => {
+        const texts = soughtTexts(story);
+        return Boolean(texts) && soughtKey(print, texts) === key;
+    });
+};
+
 function chatId() {
     try {
         const id = globalThis.SillyTavern?.getContext?.()?.getCurrentChatId?.();
@@ -58,17 +71,6 @@ const elapsedText = (from, to) => {
     return `${hours} hour${hours === 1 ? '' : 's'}`;
 };
 
-// A planner call whose connection failed (error FAILED) is made once more, but only while the reply's own wait (HOLD_MS) has not run out;
-// a refusal or an empty answer is not asked again, an answer that does not parse is no failure at all, and a timeout (CALL_MS is longer
-// than HOLD_MS) has already used up the wait, so it is not asked again either. One extra request at most, only after such a failure.
-const RETRY_ON = new Set(['FAILED']);
-async function callOnce(model, request) {
-    const startedAt = Date.now();
-    const first = await model.callModel(request);
-    if (first?.ok || !RETRY_ON.has(first?.error) || Date.now() - startedAt >= HOLD_MS) return first;
-    return model.callModel(request);
-}
-
 /** The line the reply a planner call failed for is told (through the problem channel of the hook's answer). */
 export const PLAN_FAILED = Object.freeze({ code: 'CAST_PLAN_FAILED', message: 'cast planner failed for this reply' });
 const failedPlan = entry => entry?.status === 'failed' || (entry?.status === 'done' && entry.result?.ok === false);
@@ -81,6 +83,8 @@ const toldHere = (entry, at) => {
 
 // {{user}} / {{char}} in a planner prompt are filled with the names, as the arc planner's are (the chat's host does it; none given: the text as it is).
 const filled = (model, text) => (typeof model?.substitute === 'function' ? model.substitute(text) : text);
+// A planner call runs in the background (`yields`): a call the reply waits on does not queue behind it, and it still runs to its end.
+const planCall = (model, request) => ({ role: 'quick', system: filled(model, request.system), prompt: filled(model, request.prompt), maxTokens: MAX_TOKENS, feature: FEATURE, timeoutMs: CALL_MS, yields: true });
 
 // The meeting cue and rumor, then the world's own unmet people at the scene's place (LA-2: named, so the story uses them and invents no double).
 const withHere = (lines, slice, frame) => {
@@ -107,16 +111,20 @@ export function createCastHooks({ plans }) {
             place: whereText(frame),
             places: placesOf(frame.query), recent: recentStory(view?.model?.chat?.()),
         });
-        return plans.start(key, async () => {
-            const result = await callOnce(model, { role: 'quick', system: filled(model, request.system), prompt: filled(model, request.prompt), maxTokens: MAX_TOKENS, feature: FEATURE, timeoutMs: CALL_MS });
+        const entry = plans.start(key, async () => {
+            const result = await callOnce(model, planCall(model, request));
             if (!result?.ok) return { ok: false };
             const read = readCast(result.text, { refs, allow });
             return mode === 'judge' ? { ok: true, moves: [], comes: read.comes, died: [] } : { ok: true, ...read };
         });
+        // The story minute a batch was asked up to: the clock may be further on by the time its answer is used.
+        if (due) entry.to ??= due.to;
+        return entry;
     }
 
     // Asks the planner whether the reader's message (or the story's last reply) looks for the kind of person one of `list` is.
-    function askSought(view, frame, key, list, texts) {
+    function askSought(view, frame, print, list, texts) {
+        const key = soughtKey(print, texts);
         const model = view?.model;
         if (typeof model?.callModel !== 'function') return null;
         const asked = list.slice(0, MAX_SOUGHT);
@@ -127,32 +135,32 @@ export function createCastHooks({ plans }) {
         });
         const allow = { seek: new Set(asked.map(item => item.key)), kind: new Map(asked.map(item => [item.key, item.entry])) };
         return plans.start(key, async () => {
-            const result = await model.callModel({ role: 'quick', system: filled(model, request.system), prompt: filled(model, request.prompt), maxTokens: MAX_TOKENS, feature: FEATURE, timeoutMs: CALL_MS });
+            // The calls run one after another: a question whose turn comes after the story has left it behind is not sent.
+            if (!soughtReadable(view.model.chat?.(), print, key)) return { unasked: true };
+            const result = await callOnce(model, planCall(model, request));
             if (!result?.ok) return { ok: false };
             // The cited words must stand in the reader's message or the reply as they were when the planner read them (readCast refuses others).
             return { ok: true, moves: [], comes: [], died: [], sought: readCast(result.text, { refs, allow, texts: [texts.reader, texts.reply] }).sought ?? [] };
         });
     }
 
-    // The sought people for the reply being written: asked of the reader's newest message now when the planner has a connection of its own
-    // (it can be waited for), else what was asked after the last reply (the chat's own connection is free only then). Null-safe: [] for none.
-    async function soughtFor(view, frame, world, print, type, waitMs = HOLD_MS) {
-        if (typeof view?.model?.callModel !== 'function') return [];
-        const chat = view.model.chat?.();
-        const base = baseOf(chat, type);
-        const gate = texts => seekable(world, frame.cast, { present: frame.present, pinned: frame.pinned, text: texts.reader });
-        const now = soughtTexts(base);
-        if (now && frame.settings.profile) {
-            const list = gate(now);
-            const key = soughtKey(print, now);
-            if (list.length) {
-                const entry = plans.peek(key) ?? askSought(view, frame, key, list, now);
-                const settled = entry ? await plans.settled(key, waitMs) : null;
-                if (settled?.status === 'done' && settled.result?.ok && settled.result.sought.length) return settled.result.sought;
-            }
+    // The sought people for the reply being written: what the planner has answered, as asked after the last reply. Never asked or waited for
+    // here. An answer that was not ready for its own reply is used by the next one (once: `readAt` keeps it to that reply and its swipes).
+    function soughtFor(view, print, type, at) {
+        const answerTo = story => {
+            const texts = soughtTexts(story);
+            return texts ? readyPlan(plans, soughtKey(print, texts)) : null;
+        };
+        const latest = afterReply(baseOf(view?.model?.chat?.(), type));
+        let entry = answerTo(latest);
+        if (!entry) {
+            const earlier = answerTo(afterReply(latest.slice(0, -1)));
+            if (earlier && (earlier.readAt ?? at) === at) entry = earlier;
         }
-        const before = soughtTexts(afterReply(base));
-        const entry = before ? plans.peek(soughtKey(print, before)) : null;
+        if (entry) {
+            entry.readAt ??= at;
+            entry.used = true;
+        }
         return entry?.status === 'done' && entry.result?.ok ? entry.result.sought : [];
     }
 
@@ -165,12 +173,11 @@ export function createCastHooks({ plans }) {
         if (!castOn(view)) return undefined;
         if (typeof view?.model?.callModel !== 'function') return undefined;
         const frame = frameOf(view);
-        if (frame.cast.listed && frame.cast.entries.length && !frame.settings.profile) {
-            // The reader may be looking for a kind of person: asked of the planner now, used by the next reply. (A named connection is asked
-            // in `beforeGenerate` instead, about the message that is going out, and waited for.)
+        if (frame.cast.listed && frame.cast.entries.length) {
+            // The reader may be looking for a kind of person: asked of the planner now, used by the next reply.
             const texts = soughtTexts(view?.model?.chat?.());
             const list = texts ? seekable(frame.slice, frame.cast, { present: frame.present, pinned: frame.pinned, text: texts.reader }) : [];
-            if (list.length) askSought(view, frame, soughtKey(fingerprint(frame.slice, chatId()), texts), list, texts);
+            if (list.length) askSought(view, frame, fingerprint(frame.slice, chatId()), list, texts);
         }
         if (!frame.cast.listed || !frame.cast.entries.length || !isInt(frame.now)) return undefined;
         const slice = frame.slice;
@@ -178,7 +185,12 @@ export function createCastHooks({ plans }) {
         const due = dueMove(slice, frame.now);
         if (due && !due.reset) {
             const list = batchPeople(slice, frame, due);
-            if (list.length) askPlanner(view, frame, batchKey(print, due), 'batch', list, due);
+            const key = batchKey(print, due);
+            // An answer about a later minute than the clock now says (the reply that moved it was redone) is asked again, once it
+            // is in: a call still out is left to finish (it is used if the clock gets that far again).
+            const held = plans.peek(key);
+            if (held?.to > due.to && plans.drop(key)) console.info('[Story Suite] cast: a planner answer about a later time than the story now says is not used; asking again');
+            if (list.length) askPlanner(view, frame, key, 'batch', list, due);
             return undefined;
         }
         // Between two moves: a goal the story just came near.
@@ -191,7 +203,7 @@ export function createCastHooks({ plans }) {
     }
 
     /** `beforeGenerate(view, info)`: `{ commands }` or nothing. */
-    async function beforeGenerate(view, info = {}) {
+    function beforeGenerate(view, info = {}) {
         if (!castOn(view)) return undefined;
         // A Continue (the same reply goes on) commits nothing but is told the same cue again (from the state it has).
         if (info?.commit === false) {
@@ -203,7 +215,6 @@ export function createCastHooks({ plans }) {
             return lines.length ? { lines: pinned(lines) } : undefined;
         }
         if (!REPLY_TYPES.has(normalizeType(info?.type))) return undefined;
-        const startedAt = Date.now();
         const frame = frameOf(view);
         if (!frame.cast.listed) return undefined;
         const commands = [];
@@ -217,7 +228,9 @@ export function createCastHooks({ plans }) {
         // 1. The packs' cast: who joined, changed or left.
         const plan = planSync(world, frame.cast, { now: frame.now });
         if (!syncEmpty(plan)) {
-            const payload = { ...syncPayload(plan), names, ...(at !== null ? { at } : {}) };
+            // A chat under `prologueStart` whose cast names birth years holds the unborn back from here on (the flag is sent once).
+            const prologue = world.prologue !== true && view?.rule?.('prologueStart') === true && frame.cast.entries.some(entry => birthOf(entry));
+            const payload = { ...syncPayload(plan), ...(prologue ? { prologue: true } : {}), names, ...(at !== null ? { at } : {}) };
             commands.push({ type: 'cast.sync', payload });
             applySync(world, payload, { now: frame.now, rev });
         }
@@ -232,51 +245,47 @@ export function createCastHooks({ plans }) {
             applyAdvance(world, { from: due.from, to: due.to }, { rev });
         } else if (due) {
             const list = batchPeople(world, frame, due);
-            if (list.length && typeof view?.model?.callModel === 'function') {
-                const key = batchKey(print, due);
-                let entry = plans.peek(key);
-                const fresh = !entry;
-                // A named connection answers at once; the chat's own only once the reply is over, so it is asked after the last reply
-                // (afterReceive) and used now; when it was not, it is asked now and used by the next reply.
-                if (!entry) entry = askPlanner(view, frame, key, 'batch', list, due);
-                entry = entry && (!fresh || frame.settings.profile) ? await plans.settled(key, HOLD_MS) : null;
-                if (entry && entry.status !== 'pending') {
-                    planFailed = toldHere(entry, at);
-                    const result = entry.status === 'done' && entry.result?.ok ? entry.result : { moves: [], comes: [], died: [] };
-                    const allowedDeaths = new Set(list.filter(item => item.mayDie).map(item => item.key));
-                    const died = result.died.filter(item => allowedDeaths.has(item.key)).map(item => ({ key: item.key }));
-                    // A place the planner names that is one of the pack's goes by the pack's own name for it.
-                    // A move the road trip does not fit in the time since they were placed, or since they left their last known place, is left out,
-                    // as is one with no road towards the party's place, town or region (the town by the atlas's ids and parent links); one with no road elsewhere keeps that last known place (`from`).
-                    // Someone on a journey towards the party is not moved (their landing time is the trip's from where they set out).
-                    const reach = { party: frame.party, to: due.to, travel: roadsOf(frame.query), placed: placedOf(world) };
-                    // With world events on, a move away from someone's base (an event's, the story's, a stays record) is dropped by code.
-                    const moves = result.moves.map(move => ({ ...move, where: frame.cast.places.match(move.where) ?? move.where })).filter(move => keepsBase(world.people[move.key], move, worldEventsOn(view))).flatMap(move => {
-                        const person = world.people[move.key];
-                        if (!person) return [move];
-                        const fit = slotOf(person.coming) ? null : moveReach(person, move.where, reach);
-                        return fit ? [fit.from ? { ...move, from: fit.from } : move] : [];
-                    });
-                    const payload = { from: due.from, to: due.to, ...(at !== null ? { at } : {}), ...(moves.length ? { moves } : {}), ...(died.length ? { died } : {}) };
-                    commands.push({ type: 'cast.advance', payload });
-                    applyAdvance(world, payload, { rev });
-                    comes = pullsFree(result.comes ?? [], world.people, worldEventsOn(view));
-                }
+            // Only what the planner has answered by now: while it is still out nothing is written, and a later reply applies it.
+            const entry = list.length && typeof view?.model?.callModel === 'function' ? readyPlan(plans, batchKey(print, due)) : null;
+            if (entry && !(entry.to > due.to)) {
+                entry.used = true;
+                planFailed = toldHere(entry, at);
+                // The batch moves the cast up to the minute it was asked about; time that has passed since is the next batch's.
+                const to = entry.to ?? due.to;
+                const result = entry.status === 'done' && entry.result?.ok ? entry.result : { moves: [], comes: [], died: [] };
+                // Replies may have gone by since the question: only someone who can still move off-screen does.
+                const free = new Set(list.map(item => item.key));
+                const allowedDeaths = new Set(list.filter(item => item.mayDie).map(item => item.key));
+                const died = result.died.filter(item => allowedDeaths.has(item.key)).map(item => ({ key: item.key }));
+                // A place the planner names that is one of the pack's goes by the pack's own name for it.
+                // A move the road trip does not fit in the time since they were placed, or since they left their last known place, is left out,
+                // as is one with no road towards the party's place, town or region (the town by the atlas's ids and parent links); one with no road elsewhere keeps that last known place (`from`).
+                // Someone on a journey towards the party is not moved (their landing time is the trip's from where they set out).
+                const reach = { party: frame.party, to, travel: roadsOf(frame.query), placed: placedOf(world) };
+                // With world events on, a move away from someone's base (an event's, the story's, a stays record) is dropped by code.
+                const moves = result.moves.filter(move => free.has(move.key)).map(move => ({ ...move, where: frame.cast.places.match(move.where) ?? move.where })).filter(move => keepsBase(world.people[move.key], move, worldEventsOn(view))).flatMap(move => {
+                    const person = world.people[move.key];
+                    if (!person) return [move];
+                    const fit = slotOf(person.coming) ? null : moveReach(person, move.where, reach);
+                    return fit ? [fit.from ? { ...move, from: fit.from } : move] : [];
+                });
+                const payload = { from: due.from, to, ...(at !== null ? { at } : {}), ...(moves.length ? { moves } : {}), ...(died.length ? { died } : {}) };
+                commands.push({ type: 'cast.advance', payload });
+                applyAdvance(world, payload, { rev });
+                comes = pullsFree(result.comes ?? [], world.people, worldEventsOn(view));
             }
         } else if (frame.now !== null) {
-            let entry = plans.peek(judgeKey(print, frame.now));
-            if (entry?.status === 'pending') entry = await plans.settled(judgeKey(print, frame.now), HOLD_MS);
+            const entry = readyPlan(plans, judgeKey(print, frame.now));
+            if (entry) entry.used = true;
             if (entry?.status === 'done' && entry.result?.ok) comes = pullsFree(entry.result.comes ?? [], world.people, worldEventsOn(view));
             planFailed = toldHere(entry, at);
         }
 
         // 3. Paths cross.
         if (at !== null) {
-            // A Foes slot that has not moved over the last replies (the pulse's records) is a leftover, not a fight (the pulse's own rule).
-            const leanOn = (typeof view?.feature !== 'function' || view.feature('story-block.rpg') !== false) && !foesLeftover(view?.state, pulseResults(view?.state, at));
-            const fight = fightOn(frame.query, view?.state, { leanOn });
-            const sought = await soughtFor(view, frame, world, print, normalizeType(info?.type), Math.max(0, HOLD_MS - (Date.now() - startedAt)));
-            // (The hook as a whole has HOOK_MS: the planner's batch and the sought answer share the one wait, so a slow connection cannot time the step out.)
+            // No module runs fights now (it was the RPG's), so a Foes block never holds back meetings and rumours.
+            const fight = fightOn(frame.query, view?.state, { leanOn: false });
+            const sought = soughtFor(view, print, normalizeType(info?.type), at);
             // A goal pulls only with a real link and only from within reach; from far it is a journey (landing after the real trip), not an arrival.
             const roads = roadsOf(frame.query);
             const sorted = sortComes(world, frame.cast, { comes, party: frame.party, now: frame.now, travel: roads, links: linksOf(frame.query, view?.state), present: frame.present, pinned: frame.pinned });
@@ -331,10 +340,10 @@ export function createCastHooks({ plans }) {
         return commands.length ? { commands } : undefined;
     }
 
-    // The `cast.story` step for this reply ([] when nothing changed): dossier places from NPC State, the party from `party.levels`.
+    // The `cast.story` step for this reply ([] when nothing changed): dossier places from NPC State, the people travelling with the reader from `people.travelling`.
     function storyStep(view, slice) {
         const query = queryOf(view);
-        const party = ask(query, 'party.levels', {}, null);
+        const party = ask(query, 'people.travelling', { withAway: true }, null);
         const payload = storyBases(slice, { npcs: view?.state?.domains?.people?.npcs, party: Array.isArray(party) ? party : [], place: partyPlace(query, view?.state)?.place ?? '' });
         return payload ? [{ type: 'cast.story', payload }] : [];
     }

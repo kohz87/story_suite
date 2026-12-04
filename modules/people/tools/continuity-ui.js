@@ -12,6 +12,8 @@ const STYLE_ID = 'people_continuity_ui_styles';
 const UNKNOWN_FORM = '__unknown__';
 const NO_FORM = '__none__';
 let normalizeQueued = false;
+// The editor's frame: the old SillyTavern popup, or the shared edit window that holds the editor since 2 Dec.
+const EDITOR = '.ppl-editor-popup, .ppl-editor-host';
 
 function currentNpc(npcId = '') {
     try { return api()?.getNpc?.(npcId) || null; }
@@ -24,9 +26,13 @@ function editorNpcId(editor) {
 export function appearanceUiModel(npc = {}) {
     const locked = Array.isArray(npc?.manualProfileFields) && npc.manualProfileFields.includes('appearance');
     const model = normalizeAppearanceModel(npc, { locked });
+    // A current form named by the story but never described (NPC State's "serpent") showed every box empty while the dossier had a look:
+    // the look is that form's description here, so the editor shows it and an Apply keeps the form (owner, 3 Dec).
+    const listed = name => model.appearanceForms.some(form => form.name.toLowerCase() === String(name).toLowerCase());
+    const told = model.currentForm && !listed(model.currentForm) && model.appearance ? [{ name: model.currentForm, appearance: model.appearance }] : [];
     return {
         overallAppearance: model.overallAppearance,
-        appearanceForms: model.appearanceForms.map(form => ({ ...form })),
+        appearanceForms: [...model.appearanceForms.map(form => ({ ...form })), ...told],
         currentForm: model.currentForm,
         currentFormUnknown: Boolean(model.currentFormUnknown),
         unclassifiedAppearance: model.unclassifiedAppearance,
@@ -99,8 +105,15 @@ function syncAppearanceEditor(editor, npc = currentNpc(editorNpcId(editor))) {
     toggleUnclassifiedAppearance(section);
     section.dataset.npcId = String(npc.id || '');
     section.dataset.chatKey = activeChatKey();
+    delete section.dataset.dirty;
     const status = section.querySelector('[data-delta-appearance-status]');
     if (status) status.textContent = `${model.appearanceForms.length} named form${model.appearanceForms.length === 1 ? '' : 's'} · current ${model.currentFormUnknown ? 'unclassified' : (model.currentForm || 'not selected')}`;
+}
+
+// Whether the form chosen in the editor is one on their own body ("Tail (same body) | …"): what they wear still shows beside it.
+function sameBodySelected(section, value) {
+    try { return parseAppearanceFormsText(section.querySelector('[data-delta-appearance-forms]')?.value).some(form => form.name === value && form.body === 'same'); }
+    catch { return false; }
 }
 
 function toggleUnclassifiedAppearance(section) {
@@ -108,7 +121,7 @@ function toggleUnclassifiedAppearance(section) {
     const holder = section?.querySelector?.('[data-delta-unclassified-holder]');
     const current = section?.querySelector?.('[data-delta-current-appearance-holder]');
     if (holder) holder.hidden = select?.value !== UNKNOWN_FORM;
-    if (current) current.hidden = select?.value !== NO_FORM;
+    if (current) current.hidden = select?.value !== NO_FORM && !sameBodySelected(section, select?.value);
 }
 
 function ensureAppearanceEditor(editor) {
@@ -123,19 +136,26 @@ function ensureAppearanceEditor(editor) {
         section = document.createElement('section');
         section.className = 'delta-editor-section delta-editor-appearance-forms';
         section.innerHTML = `<h4>Appearance</h4><div class="delta-editor-section-grid">
-          <label class="delta-appearance-wide">Physical features (enduring) <small>Hair, eyes, skin, build, height, scars, tattoos and anatomy. Kept through outfit changes when no named form is selected; scans change them only when the story explicitly does. Each named form below is its own complete appearance.</small><textarea class="text_pole" rows="3" maxlength="1800" data-delta-overall-appearance placeholder="Long silver hair, violet eyes, slender build, thin scar across her left cheek"></textarea></label>
+          <label class="delta-appearance-wide">Physical features (enduring) <small>Hair, eyes, skin, build, height, scars, tattoos and anatomy. Kept through outfit changes and forms on their own body; scans change them only when the story explicitly does.</small><textarea class="text_pole" rows="3" maxlength="1800" data-delta-overall-appearance placeholder="Long silver hair, violet eyes, slender build, thin scar across her left cheek"></textarea></label>
           <label class="delta-appearance-wide" data-delta-current-appearance-holder>Current outfit &amp; presentation <small>Clothing, gear and visible condition right now. Scans replace this when the story changes it.</small><textarea class="text_pole" rows="3" maxlength="1800" data-delta-current-appearance placeholder="Wearing a travel-stained blue cloak and leather boots"></textarea></label>
           <label>Current form<select class="text_pole" data-delta-current-form></select></label>
           <label data-delta-unclassified-holder hidden>Unclassified current appearance<textarea class="text_pole" rows="3" maxlength="1800" data-delta-unclassified-appearance></textarea></label>
-          <label class="delta-appearance-wide">Named forms <small>One per line: Form name | Description. Maximum 8. Each description is the form's complete appearance: body and outfit.</small><textarea class="text_pole" rows="7" spellcheck="false" data-delta-appearance-forms placeholder="Human | long silver hair, violet eyes, grey travelling cloak...&#10;Dragon | a silver dragon with horns and broad wings..."></textarea></label>
+          <label class="delta-appearance-wide">Named forms <small>One per line: Form name (same body) | only what it changes on their body, or Form name (own body) | a different body in full. A line without the tag is its own body. Maximum 8.</small><textarea class="text_pole" rows="7" spellcheck="false" data-delta-appearance-forms placeholder="Ephemeral-tail (same body) | a six-foot tail of azure scale...&#10;Azure Dragon (own body) | a coiling azure serpentine dragon..."></textarea></label>
           <div class="delta-editor-appearance-actions"><button type="button" class="menu_button" data-delta-apply-appearance>Apply appearance</button><small data-delta-appearance-status></small></div>
         </div>`;
-        const identity = content.querySelector('.delta-editor-identity');
-        if (identity?.nextSibling) content.insertBefore(section, identity.nextSibling);
-        else if (identity) content.appendChild(section);
+        // (after the identity group the old popup made; in the edit window, after the profile fields)
+        const after = content.querySelector('.delta-editor-identity') ?? content.querySelector(':scope > .ppl-editor-profile');
+        if (after?.nextSibling) content.insertBefore(section, after.nextSibling);
         else content.appendChild(section);
-        section.addEventListener('input', () => { section.dataset.editRevision = String(Number(section.dataset.editRevision || 0) + 1); });
+        section.addEventListener('input', () => { section.dataset.editRevision = String(Number(section.dataset.editRevision || 0) + 1); section.dataset.dirty = '1'; });
+        section.addEventListener('change', () => { section.dataset.dirty = '1'; });
+        // In the edit window there is one Save: it applies this group first when something in it changed (runtime-editor.js mountedEditor).
+        if (editor.matches?.('.ppl-editor-host')) {
+            content.pplBeforeSave ??= [];
+            content.pplBeforeSave.push(async () => { if (section.dataset.dirty === '1' && section.isConnected) await applyAppearanceEditor(editor); });
+        }
         section.querySelector('[data-delta-current-form]')?.addEventListener('change', () => toggleUnclassifiedAppearance(section));
+        section.querySelector('[data-delta-appearance-forms]')?.addEventListener('change', () => toggleUnclassifiedAppearance(section));
         section.querySelector('[data-delta-appearance-forms]')?.addEventListener('input', () => {
             try {
                 const forms = parseAppearanceFormsText(section.querySelector('[data-delta-appearance-forms]').value);
@@ -193,7 +213,7 @@ function scheduleNormalize() {
     requestAnimationFrame(() => {
         normalizeQueued = false;
         try {
-            document.querySelectorAll('.ppl-editor-popup').forEach(ensureAppearanceEditor);
+            document.querySelectorAll(EDITOR).forEach(ensureAppearanceEditor);
         } catch (error) {
             console.debug('[NPC State] continuity UI normalization skipped', error);
         }
@@ -207,7 +227,7 @@ function bindEvents() {
         const apply = event.target.closest?.('[data-delta-apply-appearance]');
         if (!apply) return;
         event.preventDefault();
-        const editor = apply.closest('.ppl-editor-popup');
+        const editor = apply.closest(EDITOR);
         if (!editor) return;
         apply.disabled = true;
         const status = editorAppearanceSection(editor)?.querySelector('[data-delta-appearance-status]');

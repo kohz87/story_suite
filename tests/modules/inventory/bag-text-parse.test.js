@@ -1,0 +1,114 @@
+// The Bag text's reader and writer (H20; H22 Bag v4): headers with a number, item lines, the three roots (and the old ones refused with what
+// to write now), carriers and categories, limits and caps, the lines it cannot read (with their line numbers), and the text the Bag writes
+// read back to the same Bag.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readBagLine, headerText, itemText } from '../../../modules/inventory/bag-text-line.js';
+import { parseBagText } from '../../../modules/inventory/bag-text-parse.js';
+import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
+import { mockModel, ctxOf, MOCK_TEXT } from './bag-text.helpers.js';
+
+const ctx = ctxOf(mockModel());
+const messages = text => parseBagText(text, ctx).errors.map(error => error.message);
+
+test('a line is a header (with a number after a bar), an item, a blank, or a line it cannot read', () => {
+  assert.deepEqual(readBagLine('  [Carried >Gear>  Ammunition ]'), { kind: 'header', levels: ['Carried', 'Gear', 'Ammunition'], number: null });
+  assert.deepEqual(readBagLine('[Carried > Leather pack|10]'), { kind: 'header', levels: ['Carried', 'Leather pack'], number: 10 });
+  assert.deepEqual(readBagLine('[Equipment > Ys | 0]').number, 0);
+  assert.match(readBagLine('[Carried > Pack | ten]').message, /the number after the bar is a whole number from 0 to 1000, like \[Carried > Pack \| 10\]/);
+  assert.match(readBagLine('[Carried > Pack | 1001]').message, /whole number from 0 to 1000/);
+  assert.deepEqual(readBagLine('Rope|2|  coiled '), { kind: 'item', name: 'Rope', qty: 2, note: 'coiled', rarity: null });
+  assert.deepEqual(readBagLine('Rope |'), { kind: 'item', name: 'Rope', qty: 1, note: '', rarity: null });
+  assert.deepEqual(readBagLine('   '), { kind: 'blank' });
+  assert.match(readBagLine('Fresh boar meat, wrapped').message, /bar after its name, like Fresh boar meat \| 1 \| wrapped/);
+  assert.match(readBagLine('Rope | 0').message, /whole number/);
+  assert.equal(headerText(['Carried', 'Gear']), '[Carried > Gear]');
+  assert.equal(headerText(['Carried', 'Leather pack'], 10), '[Carried > Leather pack | 10]');
+  assert.equal(itemText({ name: 'Rope', qty: 2, note: '' }), 'Rope | 2 |');
+});
+
+test('the roots: Carried, Equipment (or Belongings) of you or a traveller, Assets at a place', () => {
+  const read = parseBagText(MOCK_TEXT, ctx);
+  assert.deepEqual(read.errors, []);
+  assert.deepEqual(read.groups.map(group => [group.root.kind, group.chain.length, group.path]), [
+    ['carried', 0, []], ['carried', 1, []], ['carried', 1, ['Food']], ['worn', 0, []], ['keep', 0, []], ['keep', 1, []], ['asset', 0, []], ['asset', 1, []],
+  ]);
+  assert.deepEqual(read.groups[4].root.person, { id: 'npc_ys', name: 'Ys' });
+  assert.equal(read.groups[6].root.place, 'Bluewatch cottage');
+  assert.equal(read.items.length, 14);
+  assert.equal(parseBagText('[Belongings > Ys]\nRope | 1', ctx).groups[0].root.kind, 'keep', 'Belongings is Equipment');
+  assert.equal(parseBagText('[Equipment > You]\nBow | 1', ctx).errors.length, 0, 'You is the reader too');
+});
+
+test('the old roots are refused with what to write now; a root it does not know shows a mount\'s example', () => {
+  assert.deepEqual(messages('[In Leather pack > Food]\nComb | 1'), ['Line 1: "In Leather pack" is gone: a bag is a group under whoever carries it now, like [Carried > Leather pack | 10] and [Carried > Leather pack > Food].']);
+  assert.deepEqual(messages('[Left at > Stray Oar]\nComb | 1'), ['Line 1: "Left at" is Assets now: write [Assets > Stray Oar].']);
+  assert.deepEqual(messages('[Mounts > Grey mule | 50]\nNet | 1'), ['Line 1: a group starts with Carried, Equipment (or Belongings) > person, or Assets > place. A mount goes under whoever has it, like [Equipment > Ys > Grey mule | 50].']);
+  assert.deepEqual(messages('[Stuff]'), ['Line 1: a group starts with Carried, Equipment (or Belongings) > person, or Assets > place.']);
+});
+
+test('a sub-group with a number is a carrier; a known name is one without; anything else is a category', () => {
+  const read = parseBagText(MOCK_TEXT, ctx);
+  const carriers = [...read.carriers.values()].map(row => [row.name, row.owner, row.carry, row.explicit, row.kind, row.parent === null]);
+  assert.deepEqual(carriers, [['Leather pack', 'party', 10, true, 'bag', true], ['Brown mare', 'npc_ys', 120, true, 'mount', true], ['Grey mule', 'asset:north-mire stable', 50, true, 'mount', true]]);
+  assert.equal(read.groups[2].carrier, read.groups[1].carrier, 'a later header names the same pack without its number');
+  const known = parseBagText('[Carried > Belt pouch]\nFlint | 1\n\n[Equipment > Ys > Old pony > Feed]\nOats | 2\n\n[Carried > Food]\nBread | 1', ctx);
+  assert.deepEqual([...known.carriers.values()].map(row => [row.name, row.carry, row.explicit, row.kind]), [['Belt pouch', 2, false, 'bag'], ['Old pony', 30, false, 'mount']]);
+  assert.deepEqual(known.groups[1].path, ['Feed']);
+  assert.deepEqual([known.groups[2].chain, known.groups[2].path], [[], ['Food']]);
+  const named = parseBagText('[Equipment > Ys > Old Bess | 40]\n[Carried > Strongbox | 0]\n[Carried > Strongbox > Quiver | 2]', ctx);
+  assert.deepEqual([...named.carriers.values()].map(row => [row.name, row.kind, row.carry]), [['Old Bess', 'mount', 40], ['Strongbox', 'bag', 0], ['Quiver', 'bag', 2]]);
+});
+
+test('a number on a person is their base limit and on a place its cap; it may not go on Carried or under a category', () => {
+  const read = parseBagText('[Equipment > Rav | 45]\n[Equipment > Ys | 30]\n[Assets > Warehouse | 500]\nCrates | 4', ctx);
+  assert.deepEqual([...read.limits].map(([owner, row]) => [owner, row.value]), [['party', 45], ['npc_ys', 30]]);
+  assert.deepEqual([...read.caps].map(([key, row]) => [key, row.place, row.value]), [['warehouse', 'Warehouse', 500]]);
+  assert.deepEqual(messages('[Carried | 30]'), ['Line 1: Carried takes no number: a person\'s limit goes on their Equipment, like [Equipment > Rav | 30].']);
+  assert.deepEqual(messages('[Carried > Food > Tin | 2]'), ['Line 1: a number goes on a bag or mount, right under its owner or in another bag: not under a group like Food.']);
+  assert.deepEqual(messages('[Equipment > Ys | 0]'), ['Line 1: a person\'s limit is a whole number from 1, like 30.']);
+  assert.deepEqual(messages('[Carried > Leather pack | 10]\n[Carried > Leather pack | 12]'), ['Line 2: Leather pack already has 10 on line 1: give it one number.']);
+  assert.deepEqual(messages('[Carried > Pack | 10]\n[Carried > Pack > Pouch | 2]\n[Carried > Pack > Pouch > Tin box | 1]'), ['Line 3: bags sit at most 2 deep, like [Carried > Leather pack > Pouch | 2].']);
+});
+
+test('more than three category levels fold into the third', () => {
+  const read = parseBagText('[Carried > Gear > Weapons > Bows > Long]\nBow | 1', ctx);
+  assert.deepEqual(read.groups[0].path, ['Gear', 'Weapons', 'Bows / Long']);
+});
+
+test('a line it cannot read is an error on that line, and is left out', () => {
+  const text = ['Rope | 1', '[Equipment > Mira]', 'Bow | 1', '[Carried]', 'Oats, a sack', 'Oats | 2'].join('\n');
+  assert.deepEqual(messages(text), [
+    'Line 1: put a group header above this item, like [Carried].',
+    'Line 2: no one called Mira travels with you.',
+    'Line 5: an item needs a bar after its name, like Oats | 1 | a sack.',
+  ]);
+  assert.deepEqual(parseBagText(text, ctx).items.map(item => item.name), ['Oats']);
+});
+
+test('the Bag written as text is the mock\'s, and reads back to every item and carrier where it is', () => {
+  const model = mockModel();
+  const { text, refs } = bagText(model, { reader: 'Rav' });
+  assert.equal(text, MOCK_TEXT);
+  const read = parseBagText(text, ctx);
+  const at = line => refs[line - 1];
+  assert.deepEqual(read.items.map(item => at(item.line).stack ?? at(item.line).keep.name), ['salt', 'meat', 'shears', 'cowls', 'oat', 'wool', 'bow', 'knife', 'Herb satchel', 'bags', 'arrows', 'strings', 'cloak', 'net']);
+  assert.deepEqual([...read.carriers.values()].map(row => at(row.line).carrier), ['pack', 'mare', 'mule']);
+  for (const item of read.items) {
+    const from = model.items.find(row => row.stack === at(item.line).stack);
+    if (from) assert.deepEqual([item.name, item.qty, item.note], [from.name, from.qty, from.desc]);
+  }
+  assert.equal(bagText({ items: [], people: [] }, { reader: 'Rav' }).text, '[Carried]\n\n[Equipment > Rav]');
+});
+
+test('a limit the chat holds is written; a place with a cap is written even when only a carrier is there; a bar and ">" still read', () => {
+  const model = mockModel();
+  Object.assign(model, { limits: { party: 45, npc_ys: 40 }, caps: { 'North-Mire stable': 200 } });
+  model.items[0] = { ...model.items[0], name: 'Salt | pepper', ownPath: ['Spices > herbs'] };
+  const { text } = bagText(model, { reader: 'Rav' });
+  assert.match(text, /\[Equipment > Rav \| 45\]/);
+  assert.match(text, /\[Equipment > Ys \| 40\]/);
+  assert.match(text, /\[Assets > North-Mire stable \| 200\]\n\n\[Assets > North-Mire stable > Grey mule \| 50\]/);
+  assert.match(text, /\[Carried > Spices › herbs\]\nSalt \/ pepper \| 1 \|/);
+  assert.deepEqual(parseBagText(text, ctx).errors, []);
+});

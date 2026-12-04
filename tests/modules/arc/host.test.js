@@ -7,9 +7,8 @@ import assert from 'node:assert/strict';
 import { createFakeModel, createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
 import { ACCEPT, END, FEATURE, UPDATE, createArcController } from '../../../modules/arc/index.js';
-import { FIGHT_RULE, NO_FIGHT_RULE } from '../../../modules/arc/plan.js';
+import { NO_FIGHT_RULE } from '../../../modules/arc/plan.js';
 import { browserStore, createReveal } from '../../../modules/director/screens/reveal.js';
-import { fakeFightRunner } from '../../suite/integration/director/helpers/fake-fight-runner.js';
 
 const STATIC_KEY = 'story_suite_static';
 const TAIL_KEY = 'story_suite_tail_1';
@@ -42,7 +41,7 @@ async function setUp({ script = [PLAN], rpg = false, settings = {}, hostSettings
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
     host = await createHost({
         callModel: model,
-        modules: [...(rpg ? [fakeFightRunner()] : []), module],
+        modules: [module],
         settings: { ...(hostSettings ? { core: hostSettings } : {}), modules: { 'story-director': settings } },
     });
     const store = browserStore(null);
@@ -77,7 +76,8 @@ test('plan, review, accept: the arc and its threads are the Director\'s own; the
     assert.match(call.system, /The harbour at dawn\./);
     assert.doesNotMatch(call.system, /<Changes>|~ time/, 'the hidden change lines are not part of the story it reads');
     assert.ok(call.system.includes(NO_FIGHT_RULE), 'no fight runner: no fights asked for');
-    assert.equal(call.maxTokens, 1500);
+    // (every model call goes out with at least 2048 tokens since 2 Dec: a thinking model spends a small budget thinking)
+    assert.equal(call.maxTokens, 2048);
     // Nothing is written until the reader accepts.
     assert.equal(JSON.stringify(host.head()), before, 'a waiting plan is not story state');
     const { draft } = arc.status();
@@ -234,8 +234,7 @@ test('the feature off: no call, commands refused, query null, no tail, panel hid
     const defs = host.registry.settingsDefs().find(entry => entry.moduleId === 'story-director');
     assert.equal(defs.schema['arc.profile'], undefined, 'the planner connection is the Models page\'s Background');
     assert.equal(defs.schema['arc.trigger'].feature, FEATURE);
-    assert.equal(typeof defs.section, 'function');
-    assert.equal(defs.section.feature, FEATURE);
+    assert.equal(defs.section ?? null, null, 'the planner prompt is edited on Prompts and card');
     host.features.set(FEATURE, true);
     assert.equal(host.sdk.query('director.arc').current.key, 'The Drowned Bell');
     await host.send('And?', said('Sun.'));
@@ -243,7 +242,7 @@ test('the feature off: no call, commands refused, query null, no tail, panel hid
     host.close();
 });
 
-test('Story Director alone vs with a fight runner: fights asked for only when a module runs them', async t => {
+test('Story Director alone: no module runs fights, so the planner is told to plan none', async t => {
     t.mock.method(console, 'warn', () => {});
     t.mock.method(console, 'info', () => {});
     const alone = await setUp({ script: [PLAN] });
@@ -254,13 +253,6 @@ test('Story Director alone vs with a fight runner: fights asked for only when a 
     assert.equal(alone.host.sdk.modules().filter(entry => entry.id !== 'story-block').length, 1);
     assert.ok(alone.host.sdk.query('director.arc').current);
     alone.host.close();
-    const both = await setUp({ script: [PLAN], rpg: true });
-    await opening(both.host);
-    await both.arc.plan();
-    assert.ok(both.model.calls[0].system.includes(FIGHT_RULE));
-    await both.arc.accept();
-    assert.equal(threads(both.host, 'beat').find(thread => thread.key === 'Wreckers').fields.encounter, '3 wrecker');
-    both.host.close();
 });
 
 test('a Story Block without sdk.callModel: arc planning says which Story Block it needs, and does nothing', async t => {

@@ -10,9 +10,14 @@ import { FEATURE_STAGES, MILESTONE_KIND, NPC_KIND } from '../meters/npc-meters.j
 import { metersCardScreen } from '../meters/npc-meters-screen.js';
 import { createPublicPathsDefinition } from '../public-paths.js';
 import { createIdentity } from './identity.js';
-import { hideJoinLines } from '../core/core-injection-parts-parts/join-line.js';
 import { hideSecretWatch } from '../core/core-prompts-capture-parts/secret-watch.js';
 import { pageHandles } from '../runtime/handles.js';
+import { PEOPLE_PROMPT_BLOCKS } from '../prompt-blocks.js';
+import { NPC_LINES_PROMPT_BLOCKS } from '../lines-prompt-blocks.js';
+import { NPC_RELATIONSHIP_PROMPT_BLOCKS } from '../relationship-prompt-blocks.js';
+import { NPC_GRAMMAR_PROMPT_BLOCKS } from '../grammar-prompt-blocks.js';
+import { AWAY_PROMPT_BLOCKS } from '../away/away-prompt-blocks.js';
+import { SUITE_VERSION } from '../../../core/version.js';
 
 const EVENTS = Object.freeze({
     settingsMounted: 'people:settings-mounted',
@@ -24,7 +29,7 @@ export function createTimelinePart(session, deps) {
     const {
         CAST_TAB_ID, CAST_WIDGET, castPanels, castScreen, castStillShown, castWidget, doc, DOSSIERS_ICON, DOSSIERS_TITLE,
         enabled, MODULE_ID, MODULE_NAME, mountSection, notifyChange, npcList, part, peopleSync, presetsBlock, queries, redrawCastViews, renderDossiers, runtime, settleMs, settlePollMs,
-        storedSettings, suiteApi, syncDrawer, V2_HOST_EVENT, version, warn,
+        storedSettings, suiteApi, syncDrawer, V2_HOST_EVENT, warn,
     } = deps;
 
     let listening = false;
@@ -92,31 +97,36 @@ export function createTimelinePart(session, deps) {
         clockWatched = sdk;
         return true;
     }
-    function storyClock() {
+    // A time with no date yet (`fromDefault`: the calendar's default start) is no clock: a year read from it would be made up. `dateless: true`
+    // answers it all the same, as 0.1.8 did (the step of a reply without the `ageAnchor` mark, calendar/calendar-clock-parts/clock-source.js).
+    const answered = (clock, dateless) => (!clock || (clock.fromDefault && !dateless) ? null : structuredClone({ minutes: clock.minutes, calendar: clock.calendar }));
+    function storyClock({ dateless = false } = {}) {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function') return null;
         const keep = watchClock(session.sdkRef);
-        if (keep && clockMemo) return clockMemo.clock === null ? null : structuredClone(clockMemo.clock);
+        if (keep && clockMemo) return answered(clockMemo.clock, dateless);
         const clock = readClock();
         if (keep) {
             clockMemo = { clock };
             const timer = setTimeout(dropClockMemo, 0);
             timer?.unref?.();
         }
-        return clock === null ? null : structuredClone(clock);
+        return answered(clock, dateless);
     }
-    function readClock() {
+    // The clock as of reply `index` (a scan of that reply dates by it), else null.
+    const storyClockAt = index => (session.hosted && typeof session.sdkRef?.query === 'function' && Number.isInteger(index) && index >= 0 ? answered(readClock({ asOf: index }), false) : null);
+    function readClock(args = {}) {
         let time = null;
         let calendar = null;
         try {
-            time = session.sdkRef.query('director.time', {});
+            time = session.sdkRef.query('director.time', args);
             if (!Number.isSafeInteger(time?.minutes)) return null;
-            calendar = session.sdkRef.query('director.calendar', {});
+            calendar = session.sdkRef.query('director.calendar', args);   // (the calendar Director used for that reply, with that reply's time)
         } catch {
             return null;
         }
         if (!calendar || typeof calendar !== 'object' || !Array.isArray(calendar.months)) return null;
         const months = calendar.months.map(month => ({ name: String(month?.name ?? ''), days: Number(month?.days) }));
-        return { minutes: time.minutes, calendar: { era: String(calendar.era ?? ''), months, leapYears: calendar.leapYears === true } };
+        return { fromDefault: time.fromDefault === true, minutes: time.minutes, calendar: { era: String(calendar.era ?? ''), months, leapYears: calendar.leapYears === true } };
     }
 
     // Whether Delta's calendar settings matter: Story Director's calendar answers (`director.calendar`) or not. Read only; the
@@ -191,11 +201,8 @@ export function createTimelinePart(session, deps) {
     const definition = Object.freeze({
         id: MODULE_ID,
         name: MODULE_NAME,
-        version: String(version),
-        // Story Block 2.31.1 or later: its feature `presets` key, the folds, the one "This reply" card and the kept tail lines
-        // ({ text, keep: true }) the Changes cue is sent as; Story Block 2.25-2.31.0 keeps only text lines and would drop the cue.
-        // An older Story Block 2 refuses the hosted module and Delta keeps working on its own.
-        requires: Object.freeze({ storyBlock: '>=2.31.1' }),
+        version: SUITE_VERSION,
+        promptBlocks: [...PEOPLE_PROMPT_BLOCKS, ...NPC_LINES_PROMPT_BLOCKS, ...NPC_RELATIONSHIP_PROMPT_BLOCKS, ...NPC_GRAMMAR_PROMPT_BLOCKS, ...AWAY_PROMPT_BLOCKS],
         // The optional mechanics (MODULES §F100); a host without the Features API warns and ignores.
         features: part.features,
         commands: Object.freeze({
@@ -230,7 +237,7 @@ export function createTimelinePart(session, deps) {
         // (a host that does not call it shows the raw text; SillyTavern's own prompt view always does).
         // canGenerate: sending waits while the dossiers catch up after a fallback (history-replay.js).
         // afterCapture: a person the reply's `+ present` brought in gets a record in the reply's own step (meters/npc-lines-parts/present.js).
-        hooks: Object.freeze({ diagnostics: () => diagnosticsLines(), ownPrompt: () => ownPrompt(), redactSent: text => part.redact(hideJoinLines(hideSecretWatch(text))), canGenerate: () => true, afterCapture: (view, info) => (enabled() ? part.afterCapture(view, info) : undefined) }),
+        hooks: Object.freeze({ diagnostics: () => diagnosticsLines(), ownPrompt: () => ownPrompt(), redactSent: text => part.redact(hideSecretWatch(text)), canGenerate: () => true, afterCapture: (view, info) => (enabled() ? part.afterCapture(view, info) : undefined) }),
         screens: [metersCardScreen, castScreen],
         widgets: { [CAST_WIDGET]: castWidget },
         tabs: [{
@@ -431,7 +438,7 @@ export function createTimelinePart(session, deps) {
     }
 
     return {
-        ownPrompt, storyClock, calendarLink, timeline, headSettled, startTimeline, stopTimeline, definition, announceHosted, chatKeyOf,
+        ownPrompt, storyClock, storyClockAt, calendarLink, timeline, headSettled, startTimeline, stopTimeline, definition, announceHosted, chatKeyOf,
         dossiersReady, listen, registerCardSettings, scenePresentNames, registerPublicPaths,
     };
 }

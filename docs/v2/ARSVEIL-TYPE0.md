@@ -1,0 +1,73 @@
+# Arsveil-Type0
+
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.6). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+
+To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven portraits and the game pack. Importing `pack.json` alone brings no pictures.
+
+## How it differs from Arsveil
+
+- **No dated plot.** Arsveil has 366 world events over about ten years; Type0 has 123. The great troubles that stay no longer come on set days. Each waits for the story: where you are, the season, how far the wild has grown, or another event. The later chapters of those troubles are gone, and so are the events from year six on.
+- **Local troubles wait for you.** One that belongs to a single town or site (the palisade vote at Bluewatch, the scratching under Auvoth) comes only while you are there and its other conditions hold, however long that takes. None of the Bluewatch village ones comes while the village is fallen.
+- **Wider troubles do not wait.** Most happen whether or not you are near, on a day nobody knows beforehand: many within the first two or three years, sooner where you are. Others wait for the state of the world, such as the season or how far the wild has grown. Three discoveries (in Highmark, near the Startrace Tower and in the far north) are the exception: each waits until you go there.
+- **The wild moves both ways.** It grows while the wildzone pushes on Bluewatch Reach, and in spring, summer and autumn when too few hunters work the deep edge, faster while you are away from the Reach and its neighbours; hard winters thin it. Each autumn before CY 611 the usual Thinning culls it too, so in a prologue it usually stays near where it began, though over many years one story's wild can still climb high or sink very low. Once your name is known in Bluewatch Reach, hunters muster to cull it each season, wherever you are, until the story drops that renown.
+- **Bluewatch can still fall**, but never before the first Thinning on the start date, nor within 30 days after it, and only if the wild grows far past where it starts. The northern families arrive first, as a warning, at least 30 days ahead. The Fall can then come while the wild is pushing on the Reach, whether you are there or not. A neglected frontier can lose Bluewatch within three years of the start date, though often it does not; a defended one holds. A chat that already lost Bluewatch before the start date under version 0.1.2 gets no Thinning there, then or in later years.
+- **The ruins are not forever.** If the rebuilding fails and the ruins are left to the wild, settlers can go back from two years after that. It comes on a day nobody knows beforehand: much sooner if you keep a base at Bluewatch Village or your name is known in the Reach, and slower while the wild is pushing there. It lifts both the fallen village and the breaking wild.
+- **A yearly round.** The Thinning comes to Bluewatch Village each autumn, one a year. Before CY 611 it is the usual hunting fair, where only free citizens register at the Guild desk; it culls the wild and ends the push on the Reach. The Thinning of 1 October CY 611 calls the first Open Muster, and from CY 612 the Muster comes back each autumn (the 612 one needs the world tempo at about 1.4 or lower). There are fairs there in midwinter and spring (none while the village is fallen). One distant war opens in the south in the first year. Most other background happenings are Arsveil's.
+- **Play can be closed again.** The templates that end a war crown, a regency, a siege, pressed slaves, refugees, raiders or a long festival work from the start, not only from CY 615.
+- **Nasai starts at Bluewatch Village.**
+
+A new story begins as in Arsveil: the Adventurer Guild office in Bluewatch Village, 1 October CY 611.
+
+## Two ways to start
+
+The pack carries two greetings for a character card. To make the card, open the pack in the Pack Studio and choose **Export card**. The card holds the greetings, not the pack, so install the pack too.
+
+- **Main** (the first message): the pack's own start, the Adventurer Guild office in Bluewatch Village, 1 October CY 611 at 07:00.
+- **Prologue** (the other greeting): Hulkrow, in Thousand Sails, 1 October CY 599 at 07:00. To pick it, swipe the greeting before you send your first message. After that, the start is fixed.
+
+Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message, so until then the screens show the pack's own start.
+
+Nobody in the cast is unborn in 599, so the prologue holds none of them back. The cast's notes and much of the lore are still written with CY 611 in mind. Twelve years is farther than one time jump can go at the usual settings: raise **Longest time jump** (it goes up to 3650 days) and skip at least twice.
+
+## The Open Muster
+
+- **Only free people can register with the Guild.** A branch desk asks to be shown that you are free.
+- **The exception is Bluewatch's Thinning fair.** From the Thinning that opens on 1 October CY 611, the desk calls an Open Muster each autumn: anyone may register, free or not.
+- **The rumour comes first.** In a prologue chat, word of the Muster starts running at Bluewatch Village on 1 February CY 611. As news it reaches you by courier time from there to where you are: at once at Bluewatch, and later the farther away you are (often weeks). A place the story puts inside a map place, or in a region of the map, counts as on the map. Anywhere else (a name or a region the map does not have, or no place yet), world news is what it would be at a map place the story has gone to or described: usually the one that came onto your map most recently. Going back to an earlier one does not by itself change that, though a change to its entry on the map can. If the story has gone to or described no map place, world news is held there; once news can be heard, it arrives by courier time, and what is already due arrives then. The hidden lore does not wait for the courier: from 1 February the narrator can be told about the rumour wherever you are. A chat that starts on the start date never hears the rumour: it begins when the Muster is already real, and the narrator gets the hidden lore on the Muster itself.
+- **Getting there costs a lot.** The ways in are the barge from Glassdock and the frontier road from Auvoth, both dear in Thinning season. The Reedmen will carry anyone on credit.
+- **Nothing forces you to go.** Set out at any time in CY 611, to arrive by 1 October or on the day, or not at all. The news is the only pull.
+
+The narrator gets hidden lore only a few lines at a time. While both Muster entries are open and nothing else takes the room, the end of the rumour's text is cut. If your message uses a phrase only the rumour answers to, the rumour goes first and the end of the Muster's text is cut instead.
+
+## What your deeds can start
+
+The narrator can note these on its world line, only for what happens in the story, and each stays until the story clears it. More happenings can then follow.
+
+| Condition | Where | Means |
+|---|---|---|
+| `renown` | region | your name is known there (it also rallies hunters in Bluewatch Reach) |
+| `wealth-talk` | region | word is going round that you have money |
+| `ledger-crossed`, `church-crossed`, `reedmen-crossed` | region | you have openly crossed the Grey Ledger, the Church or the Reedmen there |
+| `base-raised` | place | you keep a base there that is meant to last |
+| `great-work` | place | a months-long work of yours is under way there |
+| `ward-in-care` | place | someone you are raising lives there |
+
+With Your Holding on, founding a holding and claiming a seat bring their own visitors later.
+
+The pack's lore also tells the narrator when to set and clear each of these.
+
+## What the lore adds
+
+- Each of the 38 powers has what it wants, what it does about it and what would make it notice your party.
+- The narrator is told that the world has no set plot, and has a short guide to foe kinds.
+- Four lore briefs (a twin, an egg, a foundling, a bonded beast) are seeds the narrator invents from once, when the story brings them up.
+
+## Settings to use
+
+| Setting | What to set |
+|---|---|
+| World events | **On.** It is off until you turn it on, and a character card cannot turn it on. |
+| Your Holding | Turn it on when you start building a company, fief or house (see [questions and answers](../FAQ.md)). |
+| Longest time jump (Calendar) | 90 days for everyday play; 365 for a campaign with long skips. It limits how far one reply can move the date. |
+
+On the skipped days of a long jump the world does not know where you are, so a happening that waits for you to be somewhere can only come on the day the jump ends, and nearness does not raise any odds on the days before it. Several jumps of 30 to 90 days read better than one of a year.

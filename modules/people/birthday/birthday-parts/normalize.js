@@ -7,9 +7,11 @@ import { activeOrProvided, groundedReferenceDate } from './shared-config.js';
 import { normalizedIdentity, exactAge } from './shared-compare.js';
 import { normalizeBirthDate, formatBirthDate, normalizeStoredBirthDate } from './date.js';
 import { deterministicBirthday, deriveBirthDateFromAge } from './derive.js';
+import { slowAgeingPeople } from './species.js';
 
 const BIRTH_DATE_SOURCES = Object.freeze(['generated', 'established']);
-const BIRTH_YEAR_SOURCES = Object.freeze(['', 'derived', 'established']);
+// 'apparent': a rough year from the apparent age alone (./record-age.js); it moves calendarAge, is never told in the dossier as an age or a birth year, and a stated age replaces it.
+const BIRTH_YEAR_SOURCES = Object.freeze(['', 'derived', 'established', 'apparent']);
 
 function birthdaySeed(npc = {}) {
     const id = String(npc?.id || '').trim();
@@ -38,13 +40,18 @@ function calculateCalendarAge(npc = {}, config = undefined, referenceDate = null
     return Number.isInteger(age) ? age : null;
 }
 
+// The month and day a newly recorded age counts from: the known birthday, or (only a made-up one) the day it is recorded. A read never moves them.
+export function countingDay(npc, date, current) {
+    return npc.birthDateSource === 'generated' ? { era: '', year: null, month: current.month, day: current.day } : { ...date, year: null };
+}
+
 function anchorMissingBirthYear(npc = {}, config = undefined, referenceDate = null) {
     const calendar = activeOrProvided(config);
     const current = groundedReferenceDate(calendar, referenceDate);
     const age = exactAge(npc.age);
     const date = normalizeBirthDate(npc.birthDate, calendar);
-    if (!current || age === null || !date || date.year !== null) return npc;
-    const derived = deriveBirthDateFromAge(date, String(age), current, calendar);
+    if (!current || age === null || !date || (date.year !== null && npc.birthDateYearSource !== 'apparent')) return npc;
+    const derived = deriveBirthDateFromAge({ ...date, year: null }, String(age), current, calendar);
     if (!derived) return npc;
     return {
         ...npc,
@@ -86,25 +93,29 @@ export function normalizeNpcBirthday(npc = {}, config = undefined, referenceDate
         };
     }
 
+    // A slow-ageing people's looks say nothing about their years: a rough year taken before the species was known is dropped.
+    if (next.birthDateYearSource === 'apparent' && slowAgeingPeople(next.species) && next.birthDate) {
+        next = { ...next, birthDate: { ...next.birthDate, year: null }, birthDatePrecision: 'month-day', birthDateYearSource: '' };
+    }
     next = anchorMissingBirthYear(next, calendar, referenceDate);
     const calendarAge = calculateCalendarAge(next, calendar, referenceDate);
     next.calendarAge = calendarAge;
-    next.birthDateDisplay = formatBirthDate(next.birthDate, calendar);
+    next.birthDateDisplay = formatBirthDate(next.birthDateYearSource === 'apparent' ? { ...next.birthDate, year: null } : next.birthDate, calendar);
     return next;
 }
 
 export function effectiveChronologicalAge(npc = {}, config = undefined, referenceDate = null) {
     const normalized = normalizeNpcBirthday(npc, config, referenceDate);
-    return Number.isInteger(normalized.calendarAge) ? String(normalized.calendarAge) : String(normalized.age ?? '').trim();
+    return Number.isInteger(normalized.calendarAge) && normalized.birthDateYearSource !== 'apparent' ? String(normalized.calendarAge) : String(normalized.age ?? '').trim();
 }
 
 export function reanchorDerivedBirthYearFromAge(npc = {}, config = undefined, referenceDate = null) {
     const calendar = activeOrProvided(config);
     const current = groundedReferenceDate(calendar, referenceDate);
     const next = normalizeNpcBirthday(npc, calendar, current);
-    if (next.birthDateYearSource !== 'derived' || exactAge(next.age) === null || !current) return next;
-    const partial = { ...next.birthDate, year: null };
-    const derived = deriveBirthDateFromAge(partial, next.age, current, calendar);
+    // (an age the year already gives keeps the year and the day it counts from)
+    if (next.birthDateYearSource !== 'derived' || exactAge(next.age) === null || !current || next.calendarAge === exactAge(next.age)) return next;
+    const derived = deriveBirthDateFromAge(countingDay(next, next.birthDate, current), next.age, current, calendar);
     if (!derived) return next;
     return normalizeNpcBirthday({
         ...next,

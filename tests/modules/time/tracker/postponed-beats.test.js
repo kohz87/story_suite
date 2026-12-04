@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { PACING_TEXT, STATIC_TEXT } from '../../../../modules/time/tracker/note.js';
+import { pacingText, staticText } from '../../../../modules/time/tracker/note.js';
 
 const TAIL_KEY = 'story_suite_tail_1';
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
@@ -26,8 +26,8 @@ const thread = host => host.sdk.query('director.thread', { key: 'Stray Oar' });
 const hash = host => JSON.stringify(host.head().domains);
 
 test('the Pacing text no longer teaches a postponing line', () => {
-    assert.match(PACING_TEXT, /What cannot fit yet happens off-screen \(!\) or waits\.$/);
-    assert.doesNotMatch(STATIC_TEXT, /on: later|slips/);
+    assert.match(pacingText(), /What cannot fit yet happens off-screen \(!\) or waits\.$/);
+    assert.doesNotMatch(staticText(), /on: later|slips/);
 });
 
 test('R0: an old reply that wrote `on: later` replays as before (nothing reads a literal "later")', async t => {

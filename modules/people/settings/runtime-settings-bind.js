@@ -5,7 +5,7 @@
 
 import { getContext } from '../../../../../../extensions.js';
 import { DEFAULT_ALLOWANCE, normalizeAllowance } from '../relationship/relationship-pacing.js';
-import { DEFAULT_RELATIONSHIP, DEFAULT_RELATIONSHIP_CAPS, DEFAULT_RELATIONSHIP_CRITERIA, DEFAULT_IMPACT_CRITERIA, DEFAULT_MEMORY_CRITERIA, DEFAULT_BEHAVIOR_CRITERIA, normalizeRelationshipBaseline, normalizeRelationshipCaps, normalizeNpcAdmissionMode, DEFAULT_PORTRAIT_STYLE_POSITIVE, DEFAULT_PORTRAIT_STYLE_NEGATIVE, DEFAULT_PORTRAIT_COMPOSITION, normalizeCustomFieldNames } from '../core/core.js';
+import { DEFAULT_RELATIONSHIP, DEFAULT_RELATIONSHIP_CAPS, normalizeRelationshipBaseline, normalizeRelationshipCaps, normalizeNpcAdmissionMode, DEFAULT_PORTRAIT_STYLE_POSITIVE, DEFAULT_PORTRAIT_STYLE_NEGATIVE, DEFAULT_PORTRAIT_COMPOSITION, normalizeCustomFieldNames } from '../core/core.js';
 import { cutSettingNumber } from './number-cut.js';
 import { chatLineage } from '../lineage/index.js';
 import { PORTRAIT_THEME_PRESETS, PORTRAIT_CUSTOM_PRESET_LIMIT, portraitCustomPreset, portraitCustomPresetLibrary, portraitCustomPresetFor, nextPortraitCustomPresetId, portraitCustomPresetNameTaken, uniquePortraitCustomPresetName, persistSettings, getSettings } from './runtime-settings.js';
@@ -45,13 +45,6 @@ export function createSettingsBindPart(rt, deps) {
         });
     }
 
-    function bindSettingsText(selector, key, after = null) {
-        $(document).on('change.ppl', selector, function () {
-            getSettings()[key] = String(this.value || '');
-            persistSettings();
-            after?.();
-        });
-    }
 
     function bindUi() {
         $(document).off('.ppl');
@@ -66,6 +59,7 @@ export function createSettingsBindPart(rt, deps) {
         bindCustomFieldSettings();
         bindSettingsCheckbox('#people_reactivate_archived', 'autoReactivateArchived');
         bindSettingsCheckbox('#people_layered_secrets', 'layeredSecrets');
+        bindSettingsCheckbox('#people_fill_empty_later', 'fillEmptyProfileLater');
         $(document).on('change.ppl', '#people_portrait_theme_preset', function () {
             const settings = getSettings();
             const saved = portraitSettingsSnapshot(settings);
@@ -277,29 +271,13 @@ export function createSettingsBindPart(rt, deps) {
             settings.relationshipAllowance = normalizeAllowance({ ...settings.relationshipAllowance, [this.id.replace('people_allow_', '')]: String(this.value).trim() === '' ? null : this.value });
             syncSettingsControls(); persistSettings();
         });
-        bindSettingsText('#people_relationship_criteria', 'relationshipCriteria');
-        bindSettingsText('#people_impact_criteria', 'relationshipImpactCriteria');
-        bindSettingsText('#people_memory_criteria', 'memoryCriteria');
-        bindSettingsText('#people_behavior_criteria', 'behaviorCriteria', updateInjection);
         $(document).on('click.ppl', '#people_reset_relationship_rules', () => {
             const settings = getSettings();
             settings.relationshipBaseline = { ...DEFAULT_RELATIONSHIP };
             settings.relationshipCaps = { ...DEFAULT_RELATIONSHIP_CAPS };
             settings.relationshipAllowance = { ...DEFAULT_ALLOWANCE };
-            settings.relationshipCriteria = DEFAULT_RELATIONSHIP_CRITERIA;
-            settings.relationshipImpactCriteria = DEFAULT_IMPACT_CRITERIA;
             syncSettingsControls(); persistSettings();
             globalThis.toastr?.success?.('NPC State: relationship tuning reset to defaults.');
-        });
-        $(document).on('click.ppl', '#people_reset_memory_rules', () => {
-            getSettings().memoryCriteria = DEFAULT_MEMORY_CRITERIA;
-            syncSettingsControls(); persistSettings();
-            globalThis.toastr?.success?.('NPC State: important memory criteria reset to default.');
-        });
-        $(document).on('click.ppl', '#people_reset_behavior_rules', () => {
-            getSettings().behaviorCriteria = DEFAULT_BEHAVIOR_CRITERIA;
-            syncSettingsControls(); persistSettings(); updateInjection();
-            globalThis.toastr?.success?.('NPC State: behavior rubric reset to default.');
         });
         $(document).on('click.ppl', '.ppl-retry-hydration', () => { void retryCurrentChatHydration(); });
         $(document).on('click.ppl', '.ppl-detach-sidecar', () => { void detachBrokenSidecar(); });

@@ -1,7 +1,7 @@
 // The encounters' two commands: the roll for the reply being written (a prelude, stored with the reply) and the promotion of a backdrop
 // person the story named (after the reply's lines). Both are code's own steps (cause system), refused from a click.
 
-import { toSlot } from '../../../rpg/slot.js';
+import { toSlot } from '../../../../core/slot.js';
 import { fightOn } from '../../../cast/cast/entries.js';
 import { dayOf, slotOf, timeOfDay } from '../../../cast/cast/domain.js';
 import { isWorldSeed } from '../../chronicle/world-daily/seed.js';

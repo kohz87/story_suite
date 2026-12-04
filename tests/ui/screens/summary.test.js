@@ -46,8 +46,8 @@ test('gains, losses, coin and a move in one line', () => {
 });
 
 test('a hand-over between members, or equipping, is no gain or loss', () => {
-    const view = reply([['inventory.equip', { stack: 'it_sword001' }], ['inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 1 }]], state => {
-        state.domains.party = { pc: 'ac_ren00001', order: ['ac_ren00001'], actors: { ac_ren00001: { id: 'ac_ren00001', name: 'Ren' } } };
+    const view = reply([['inventory.equip', { stack: 'it_sword001' }], ['inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 1 }, 'system']], state => {
+        state.domains.people = { order: ['ac_ren00001'], npcs: { ac_ren00001: { id: 'ac_ren00001', name: 'Ren', withYou: true } } };
     });
     assert.ok(view.changes.length > 0);
     assert.equal(changesSummary(view), 'No changes');

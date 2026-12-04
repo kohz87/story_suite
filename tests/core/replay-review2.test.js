@@ -41,9 +41,10 @@ test('a checkpoint over guarded blocks holds only under the owners it was made w
     assert.equal(absent.gt().coin, 0);
     assert.ok(absent.problems().length >= 9);
     assert.ok(absent.problems().every(problem => problem.code === 'REPLAY_PREREQUISITE'));
-    // A new version of the owner (its guard may answer otherwise): asked again, and it throws, so nothing is paid.
+    // A guard that now throws under the same owner id: nothing before a trusted checkpoint is asked again (the mark
+    // names owners by id only, so a new version does not drop the checkpoints: tests/core/guard-mark-version.test.js).
     const throwing = guarded({ mode: { value: 'throw' } });
-    assert.equal(reopen(h, [{ ...throwing, version: '0.0.2' }]).gt().coin, 0);
+    assert.ok(reopen(h, [{ ...throwing, version: '0.0.2' }]).gt().coin >= 6);
     // Back to the first owners: paid again, once.
     assert.equal(reopen(h, [guarded()]).gt().coin, 9);
 });

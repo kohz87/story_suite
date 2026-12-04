@@ -6,9 +6,10 @@ import { ACCEPT, END, UPDATE } from '../commands.js';
 import { FEATURE, arcQuery, currentArc, threadsWithArc } from '../domain.js';
 import { REASON_TEXT, autoPlanReason, noteMark, planText, plannerRequest, readPlan, refuseResolving, trackerSummary, worldBriefText } from '../plan.js';
 import { arcSettings } from '../settings.js';
+import { ARC_PLANNER_BLOCK } from '../plan/prompt-block.js';
+import { promptText } from '../../../core/prompt-blocks/bound.js';
 import { judgePlan } from '../judge/run.js';
 import { eventWorld } from '../plan/event-world.js';
-import { fightsAmong } from '../../rpg/fights.js';
 import { MODULE_ID, NEEDS_TEXT, PLANNER_TIMEOUT_MS } from './constants.js';
 import { recentStory } from './story.js';
 import { isCarrier, liveSdk, stChat, toast } from './shared-host.js';
@@ -93,14 +94,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
         const minutes = director?.time?.minutes;
         let nowText = '';
         try { nowText = String(api.query?.('director.time', {})?.text ?? ''); } catch { nowText = ''; }
-        const fights = (() => {
-            try {
-                const modules = api.modules?.();
-                return Array.isArray(modules) ? fightsAmong(modules, MODULE_ID) : true;
-            } catch {
-                return true;
-            }
-        })();
+        const fights = false;   // no module runs fights
         return {
             state,
             threads: threadsWithArc(director, state),
@@ -175,7 +169,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
             const previous = seen.current ?? null;
             const brief = worldBrief(api);
             const request = plannerRequest({
-                template: settings.prompt,
+                template: promptText(ARC_PLANNER_BLOCK.id, settings.prompt),
                 genre: settings.genre,
                 now: seen.nowText,
                 place: seen.place,
@@ -195,6 +189,8 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
                 feature: FEATURE,
                 // A plan reads a long stretch of the story: more time than a short call.
                 timeoutMs: PLANNER_TIMEOUT_MS,
+                // No reply waits on a plan: a call the reply does wait on does not queue behind it.
+                yields: true,
             });
             if (controller?.signal?.aborted) return fail(id, 'Planning was cancelled.');
             if (!answer?.ok) return fail(id, `Planning failed: ${String(answer?.message || answer?.error || 'no answer came back')}`);
@@ -215,7 +211,7 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
             keep(id, { draft });
             // Accept planned arcs automatically: the same strict reading and the same commands as Accept.
             if (settings.autoAccept && chatId() === id) return await accept(draft.text, { auto: true });
-            if (reason !== 'manual') notify('info', `A new arc plan is ready in the Director tab (${REASON_TEXT[reason] ?? reason}).`);
+            if (reason !== 'manual') notify('info', `A new arc plan is ready on the game screen’s Story page (${REASON_TEXT[reason] ?? reason}).`);
             return { ok: true, draft };
         } catch (thrown) {
             return fail(id, `Planning failed: ${thrown?.message ?? thrown}`);
@@ -227,14 +223,16 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
 
     /**
      * Accepts the waiting plan (or `text`, the reader's edit of it): the arc and its threads, as commands.
-     * `auto`: accepted by itself (setting `arc.autoAccept`): the Director screen notes quietly that an arc
+     * `auto`: accepted by itself (setting `arc.autoAccept`): the controller notes that an arc
      * began (the arc's id, kept per chat in this browser), and the toast names nothing of the plan.
+     * `fresh`: `text` is a new arc of the reader's own, not an edit of the waiting plan.
      */
-    async function accept(text = null, { auto = false } = {}) {
+    async function accept(text = null, { auto = false, fresh = false } = {}) {
         const api = host();
         const id = chatId();
         if (!api) return fail(id, NEEDS_TEXT);
-        const draft = draftOf(id);
+        // `fresh`: an arc the reader wrote by hand (+ New arc): the waiting plan is not its source and stays waiting.
+        const draft = fresh ? null : draftOf(id);
         const given = typeof text === 'string' ? text : draft?.text ?? '';
         const settings = settingsOf(api);
         const result = await api.command(ACCEPT, { plan: given, reason: draft?.reason ?? 'manual', note: draft?.note ?? noteMark(settings.note), ...(Array.isArray(draft?.refused) && draft.refused.length ? { refused: draft.refused } : {}), ...(draft?.judge ? { judge: draft.judge } : {}), ...(draft?.world ? { world: draft.world } : {}) });
@@ -245,11 +243,11 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
             const out = await api.command(UPDATE, { arc, line });
             if (!out?.ok) skipped.push(out?.message ?? line);
         }
-        keep(id, { draft: null, began: auto && typeof arc === 'string' ? { arc } : null });
+        keep(id, { ...(fresh ? {} : { draft: null }), began: auto && typeof arc === 'string' ? { arc } : null });
         error = skipped.length ? `The arc is tracked, but ${skipped.length === 1 ? 'one change' : `${skipped.length} changes`} could not be made: ${skipped.join(' ')}` : '';
         errorChat = id;
         emit();
-        notify(auto ? 'info' : 'success', auto ? 'A new arc began (accepted without review). See the Director tab.' : 'The new arc is being tracked.');
+        notify(auto ? 'info' : 'success', auto ? 'A new arc began (accepted without review). See the Story page on the game screen.' : 'The new arc is being tracked.');
         return result;
     }
 

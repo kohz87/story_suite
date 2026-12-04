@@ -8,6 +8,7 @@ import {
     assistSections, grammarHeads, markCaps, parseChanges, sameChangeLine, strayLines,
 } from '../capture.js';
 import { cutAt } from '../text.js';
+import { asNotUsed } from './not-used.js';
 import { refusedWhy } from '../../modules/assist/safety.js';
 import { notWritten } from '../../modules/assist/extractor.js';
 import { CHATTER_MAX, displayLines } from '../../modules/scene/extras.js';
@@ -20,7 +21,7 @@ import { createCaptureEach, LATE, NOW } from './capture-each.js';
 import { heldInReply as heldInReplyOf } from './capture-held.js';
 import { stepSeeds, storySeeds } from './capture-seeds.js';
 export function createCaptureFlow(s, deps) {
-    const { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, PRACTICE_LINE, HOOK_TIMEOUT_MS, interactionError = () => null } = deps;
+    const { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, HOOK_TIMEOUT_MS, interactionError = () => null } = deps;
     const markHistory = createMarkHistory();
     // A reply whose interaction settle can no longer be kept is held: restore what it read or discard, then regenerate.
     const holdInteraction = message => {
@@ -37,7 +38,10 @@ export function createCaptureFlow(s, deps) {
     function readBlock(index, text, { fresh = false, own = false } = {}) {
         const cap = lineCap();
         const caret = fresh || ruleMarksOf(readRecord(ctx?.chat?.[index])?.rules).includes('caretWords');
-        const parsed = parseChanges(text, { max: cap, caret }), problems = parsed.problems.map(line => problem({ index, code: 'UNREADABLE', message: line }));
+        const unread = [];
+        const parsed = parseChanges(text, { max: cap, caret, onUnread: (line, reason) => unread.push({ line, reason }) });
+        // (a line that could not be read is a not-used receipt too: not-used.js)
+        const problems = parsed.problems.map((message, at) => problem(asNotUsed({ index, line: unread[at].line, code: 'UNREADABLE', message }, unread[at].reason)));
         if (parsed.over) {
             const { count, total, first } = parsed.over;
             problems.push(problem({ index, code: 'TOO_MANY', message: `The reply has ${total} change lines; only the first ${cap} were read, so ${count} ${count === 1 ? 'line was' : 'lines were'} not used (from "${cutAt(first, 60)}").` }));
@@ -56,7 +60,7 @@ export function createCaptureFlow(s, deps) {
     function strayProblems(index, text, heads, options, read = []) {
         const used = new Set(read.map(sameChangeLine));
         return strayLines(text, heads, options).problems.filter(({ line }) => !used.has(sameChangeLine(line)))
-            .map(({ line, reason }) => problem({ index, line, code: 'STRAY', message: `"${line}" was not used: ${reason}.` }));
+            .map(({ line, reason }) => problem(asNotUsed({ index, line, code: 'STRAY', message: `"${line}" was not used: ${reason}.` }, reason)));
     }
 
     function capped(index, all, found) {
@@ -106,7 +110,7 @@ export function createCaptureFlow(s, deps) {
     // How many lines of each display kind `mes` already shows (extras.js displayLines, the rule the card
     // draws by): lines a Continue or the extractor adds count after these against the cap (F115), so a
     // choice past it is told as one of the original reply's would be.
-    const shownIn = (mes, caret = false) => new Map(Object.entries(displayLines(mes, { entryOf: word => registry.capture(word), max: lineCap(), caret }))
+    const shownIn = (mes, marks = []) => new Map(Object.entries(displayLines(mes, { entryOf: word => registry.capture(word), max: lineCap(), caret: marks.includes('caretWords'), glued: marks.includes('kindGlued') }))
         .map(([kind, values]) => [kind, values.length]));
 
     // `before`: the reply's text before these lines were added (a Continue's, the extractor's), or null.
@@ -125,7 +129,7 @@ export function createCaptureFlow(s, deps) {
         const lines = capped(index, all, found);
         const extra = assistRoom(index, [...late.map(line => ({ line, mark: LATE })), ...assist.map(line => ({ line, mark: NOW }))], used + lines.length, found);
         const blocked = markHistory(ctx?.chat?.[index], store.carrierSid?.(index), type, before, changeHeads(), type === 'continue' || type === 'late' ? lateLines(index) : []);
-        const shown = typeof before === 'string' ? shownIn(before, ruleMarksOf(readRecord(ctx?.chat?.[index])?.rules).includes('caretWords')) : new Map();
+        const shown = typeof before === 'string' ? shownIn(before, ruleMarksOf(readRecord(ctx?.chat?.[index])?.rules)) : new Map();
         // One write of the reply's record for all its lines and its afterCapture steps (store.batch).
         let off = [];
         let steps = [];
@@ -159,7 +163,7 @@ export function createCaptureFlow(s, deps) {
         const caps = keptCaps();
         return always || Object.keys(caps).length ? markCaps(mes, caps, from) : mes;
     };
-    const { captureEach } = createCaptureEach(s, { ctx, store, bus, registry, settings, events, problem, PRACTICE_LINE, readBlock, changeHeads });
+    const { captureEach } = createCaptureEach(s, { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads, view });
     // The held-module check of a Re-read (capture-held.js).
     const heldInReply = (message, lines, assist = []) => heldInReplyOf(registry, message, lines, assist);
 

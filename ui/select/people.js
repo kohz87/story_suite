@@ -15,12 +15,14 @@ const labelsOf = row => [row.name, ...(Array.isArray(row.aliases) ? row.aliases 
 
 const metersOf = found => Object.fromEntries(AXES.map(axis => [axis, Number.isFinite(Number(found?.[axis])) ? Number(found[axis]) : 0]));
 
+// In the party by the name or another of their names (a renamed companion's Character block keeps the old one).
 function cardOf(row, partyKeys) {
   return {
     personId: row.id, name: row.name, portrait: row.portrait ?? null, role: row.role ?? null,
     aliases: (Array.isArray(row.aliases) ? row.aliases : []).filter(alias => typeof alias === 'string' && alias.trim()),
-    followed: row.followed === true, inParty: partyKeys.has(keyOf(row.name)),
+    followed: row.followed === true, inParty: labelsOf(row).some(label => partyKeys.has(label)),
     mood: row.mood ?? null, meters: metersOf(row.meters), where: cut(row.location ?? null, WHERE_MAX),
+    lastSeenTurn: Number.isInteger(row.lastSeenTurn) ? row.lastSeenTurn : null,
   };
 }
 
@@ -40,9 +42,10 @@ export const isHere = (row, _place, present = null) => row.lifeState !== 'deceas
     || (Array.isArray(present) && labelsOf(row).some(label => present.some(name => keyOf(typeof name === 'string' ? name : name?.name) === label))));
 
 /**
- * People view-model from { list: people.list (the store's rows), away?: director.away.view (news, doing and return date of those away), party?: party.actors,
+ * People view-model from { list: people.list (the store's rows), away?: director.away.view (news, doing and return date of those away), party?: people.travelling,
  * ties?: people.ties, place?: the scene's place name, filter? }; an empty view while the chat has no people yet (list null). here = isHere; elsewhere = not present, not dormant;
  * dormant (36.12: 30 replies unseen; followed, present and party people never) leaves All and is its own list; the dead are listed with their card.
+ * Cards carry `lastSeenTurn` (the turn they were last seen, or null); elsewhere and dormant cards carry `away` (marked away by Story Director).
  * Gaps: `said`, and the death's when and where (the store holds neither).
  */
 export function selectPeople({ list, away: awayView, party, ties, place, present, filter } = {}) {
@@ -60,7 +63,7 @@ export function selectPeople({ list, away: awayView, party, ties, place, present
     }
     if (isHere(row, place, present)) { here.push(card); continue; }
     const kp = away.get(keyOf(row.name));
-    const gone = { ...card, lastPlace: cut(row.location ?? null, 80), lastSeen: kp?.newsAgo || null, said: null, ...(kp?.away ? { doing: cut(kp.doing || null, 160), back: kp.back || null } : {}) };
+    const gone = { ...card, lastPlace: cut(row.location ?? null, 80), lastSeen: kp?.newsAgo || null, said: null, away: kp?.away === true, ...(kp?.away ? { doing: cut(kp.doing || null, 160), back: kp.back || null } : {}) };
     (row.dormant === true && !card.inParty ? dormant : elsewhere).push(gone);
   }
   const active = [...here, ...elsewhere];

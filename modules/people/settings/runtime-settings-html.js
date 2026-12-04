@@ -30,6 +30,7 @@ export function createSettingsHtmlPart(rt, deps) {
             settingRow('people_narration_capture', 'One-pass narration capture (experimental)', '<input id="people_narration_capture" type="checkbox">', 'Works on its own, with Auto scan on or off: the roleplay model ends each reply with a hidden NPC update block that replaces the separate scan request. Adds about 2,000-3,000 tokens to every roleplay prompt plus the block to each reply; a missing or broken block falls back to the normal scan. Not used with Full scan every turn.'),
             settingRow('people_narration_capture_catch_up', 'One-pass catch-up', numberControl('people_narration_capture_catch_up', 0, 50, 'replies'), 'Needs One-pass narration capture. Each person waits this many replies between Refreshes: after a reply, someone who was in the last this-many replies and has waited that long gets a quiet Refresh (one scanner request) that writes their slow fields. 0 turns it off.'),
             settingRow('people_narration_capture_catch_up_people', 'NPCs refreshed per reply', numberControl('people_narration_capture_catch_up_people', 1, 3, 'people'), 'Needs the one-pass catch-up. The most people one reply may Refresh (1 to 3). Fewer than this many may go: nobody is taken twice inside the wait.'),
+            settingRow('people_fill_empty_later', 'Fill an empty background or personality later', '<input id="people_fill_empty_later" type="checkbox">', 'Someone whose background or personality is still empty 3 replies after you meet them gets one quiet Refresh (one scanner request) that fills only those fields. Filled and locked fields are never changed, and each field is asked for once. Off when One-pass catch-up is 0, and with background scans (one-pass capture off) while Auto scan is off.'),
             settingRow('people_scan_every', 'Scan every', numberControl('people_scan_every', 1, 20, 'replies'), 'Safety scan cadence when Full scan every turn is off. A reply that names someone new, a tracked person or an NPC State line scans at once; a quiet reply waits for this many replies, and the scan then reads every reply since the last one.'),
             settingRow('people_admission_mode', 'NPC admission', '<select id="people_admission_mode" class="text_pole"><option value="conservative">Conservative</option><option value="balanced">Balanced</option><option value="manual_only">Manual only</option></select>', 'Conservative: proper names immediately, role labels after recurrence. Balanced: also direct or persistent role NPCs. Manual only: every dossier needs Add NPC.'),
         ].join('');
@@ -110,25 +111,8 @@ export function createSettingsHtmlPart(rt, deps) {
             </div>
           </div>
           <p class="ppl-muted">An event over its allowance counts as the next tier down; with no tier left, it moves nothing. Blank means no limit, 0 means none. This needs the story clock (Story Director): without it there is no daily limit.</p>
-          <label class="ppl-rubric-label" for="people_relationship_criteria"><b>Relationship stat criteria</b><small>Sent to the private dossier scanner. Adjust the definitions and evidence rules for your RP.</small></label>
-          <textarea id="people_relationship_criteria" class="text_pole ppl-rubric-textarea" rows="7"></textarea>
-          <label class="ppl-rubric-label" for="people_impact_criteria"><b>Impact-tier criteria</b><small>What counts as ordinary, meaningful, major or extreme. Code caps apply even if the model proposes more.</small></label>
-          <textarea id="people_impact_criteria" class="text_pole ppl-rubric-textarea" rows="6"></textarea>
+          <p class="ppl-muted">The wording the scanner reads (how feelings are judged, how big a moment is) is on Story Suite's Settings &rsaquo; Prompts and card page.</p>
           <div class="ppl-actions ppl-tuning-actions"><div id="people_reset_relationship_rules" class="menu_button"><i class="fa-solid fa-rotate-left"></i> Reset relationship rules</div></div>
-        </section>
-        <section class="delta-settings-subsection ppl-memory-rules">
-          <h4>Important memories</h4>
-          <p class="ppl-muted">Decides which established events become persistent Important memories during scans and backfills. Existing memories are shown to the scanner to avoid duplicates.</p>
-          <label class="ppl-rubric-label" for="people_memory_criteria"><b>Important memory criteria</b><small>Keep routine dialogue, transient feelings and moment-to-moment Inner Chatter out unless you intend otherwise.</small></label>
-          <textarea id="people_memory_criteria" class="text_pole ppl-rubric-textarea" rows="7"></textarea>
-          <div class="ppl-actions ppl-tuning-actions"><div id="people_reset_memory_rules" class="menu_button"><i class="fa-solid fa-rotate-left"></i> Reset memory criteria</div></div>
-        </section>
-        <section class="delta-settings-subsection ppl-behavior-rules">
-          <h4>Behavior expression</h4>
-          <p class="ppl-muted">Injected only with present NPCs. Personality, Behavioral profile, Speech and Mannerisms stay authoritative; relationship stats only tint player-specific expression and never imply obedience or a romance archetype.</p>
-          <label class="ppl-rubric-label" for="people_behavior_criteria"><b>Relationship-to-behavior rubric</b><small>Edit if your RP uses different behavioral assumptions.</small></label>
-          <textarea id="people_behavior_criteria" class="text_pole ppl-rubric-textarea" rows="8"></textarea>
-          <div class="ppl-actions ppl-tuning-actions"><div id="people_reset_behavior_rules" class="menu_button"><i class="fa-solid fa-rotate-left"></i> Reset behavior rubric</div></div>
         </section>`;
         const maintenance = `
         <div class="ppl-actions delta-settings-maintenance-actions">
@@ -148,7 +132,7 @@ export function createSettingsHtmlPart(rt, deps) {
         // open state stay as they were. The first line says whether the calendar here matters (syncExpertNote).
         const expert = `<p class="ppl-muted delta-expert-note" data-delta-expert-note></p>
         ${settingsGroup('calendar', 'Calendar & birthdays', 'Fantasy months and optional campaign clock', '')}
-        ${settingsGroup('rules', 'Scanner rules', 'Advanced relationship, memory and behavior rubrics', rules)}
+        ${settingsGroup('rules', 'Scanner rules', 'Relationship scoring: starting values and points', rules)}
         ${settingsGroup('sent', "What's sent", 'The text your next reply gets, and its size', `<div class="delta-whats-sent" data-delta-whats-sent><small class="delta-whats-sent-empty">Open this to see it.</small></div><div class="ppl-actions"><div id="people_sent_refresh" class="menu_button"><i class="fa-solid fa-rotate"></i> Refresh</div></div>`)}
         ${settingsGroup('advanced', 'Advanced', 'Scan context, output and injection limits, branch handling', advanced)}`;
         return `
@@ -282,6 +266,7 @@ export function createSettingsHtmlPart(rt, deps) {
         $('#people_archive_deaths').prop('checked', s.autoArchiveDeaths !== false);
         $('#people_reactivate_archived').prop('checked', s.autoReactivateArchived !== false);
         $('#people_layered_secrets').prop('checked', s.layeredSecrets !== false);
+        $('#people_fill_empty_later').prop('checked', s.fillEmptyProfileLater !== false);
         if (!rt.portraitSettingsDirty) writePortraitSettingsDraftToUi(portraitSettingsSnapshot(s));
         updatePortraitSettingsSaveUi();
         $('#people_base_trust').val(s.relationshipBaseline.trust);
@@ -293,10 +278,6 @@ export function createSettingsHtmlPart(rt, deps) {
         $('#people_cap_major').val(s.relationshipCaps.major);
         $('#people_cap_extreme').val(s.relationshipCaps.extreme);
         for (const tier of ['ordinary', 'meaningful', 'major', 'extreme']) $(`#people_allow_${tier}`).val(s.relationshipAllowance?.[tier] ?? '');
-        $('#people_relationship_criteria').val(s.relationshipCriteria);
-        $('#people_impact_criteria').val(s.relationshipImpactCriteria);
-        $('#people_memory_criteria').val(s.memoryCriteria);
-        $('#people_behavior_criteria').val(s.behaviorCriteria);
     }
 
     return { buildSettingsHtml, bindSettingsGroupMemory, syncSettingsControls };

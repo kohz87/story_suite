@@ -7,7 +7,6 @@ import { createFakeModel } from '../../../../testkit/model.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { castPlans } from '../../../../modules/cast/cast/index.js';
 import { HERE_MAX } from '../../../../modules/cast/cast/note.js';
-import { fakeFightRunner } from '../../integration/director/helpers/fake-fight-runner.js';
 import { problemList } from '../../../../modules/time/tracker/domain.js';
 import { fakeDelta } from '../../helpers/fake-delta.js';
 import { LASTING_NAMES, lastingEdit, lastingLines } from '../../../modules/world/chronicle/helpers/lasting-pack.js';
@@ -107,7 +106,7 @@ for (const seed of SEEDS) {
         let host = null;
         const delta = Object.fromEntries(KEY_BASE.map(name => [name, {}]));
         const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), callModel: request => host.sdk.callModel(request), chat: () => host.ctx.chat } });
-        host = await createHost({ modules: [fakeFightRunner(), fakeDelta(delta), module], callModel: createFakeModel([], { fallback: castAnswer(rc, rs) }), settings: { features: { 'story-director.names': true, 'story-director.trip': !lateTrips }, modules: { 'story-director': { 'cast.faces': 'day2', 'cast.unmetDie': rc.chance(0.5) } } } });
+        host = await createHost({ modules: [fakeDelta(delta), module], callModel: createFakeModel([], { fallback: castAnswer(rc, rs) }), settings: { features: { 'story-director.names': true, 'story-director.trip': !lateTrips }, modules: { 'story-director': { 'cast.faces': 'day2', 'cast.unmetDie': rc.chance(0.5) } } } });
         // The cast is a real pack, installed (and switched on or off) as the fuzz edits it.
         const installCast = async () => {
             const pack = { id: 'ersveil', format: 4, kind: 'world', version: source.version, name: 'Ersveil', requires: { suite: '^0.1' }, content: { cast: source.entries.map(({ pack: _pack, packVersion: _version, ...own }) => ({ ...own, start: Object.fromEntries(Object.entries(own.start).filter(([key, value]) => key !== 'routine' || value)) })) } };
@@ -127,6 +126,8 @@ for (const seed of SEEDS) {
             let wrenMet = false;
             let quietOn = false;
             let editsMade = 0;
+            // Seen as the replies come: which replies the deletes take later depends on the story's picks, and may be the trip's own.
+            let setOut = false;
             let sought = '';
             const clock = () => host.head().domains.director.time.minutes;
             for (let n = 1; n <= REPLIES; n += 1) {
@@ -174,6 +175,7 @@ for (const seed of SEEDS) {
                     else assert.equal(quest.fields.step, 'Seal the burrow', `seed ${seed}, reply ${n}: the quest took the step`);
                     nearPicks += 1;
                 }
+                setOut ||= host.sdk.receipts().some(entry => /^On the road to /.test(entry.receipt.summary ?? ''));
                 await castPlans.idle();
                 castEdits(rc, source, n);
                 await installCast();
@@ -246,7 +248,7 @@ for (const seed of SEEDS) {
             t.diagnostic(`seed ${seed}: clock edits ${editsMade}`);
             const summaries = host.sdk.receipts().map(entry => entry.receipt.summary ?? '');
             const tripsMade = summaries.filter(text => /^On the road to /.test(text)).length;
-            assert.ok(tripsMade >= 1, `seed ${seed}: the fuzz set out on a trip`);
+            assert.ok(setOut, `seed ${seed}: the fuzz set out on a trip`);
             const castDone = summaries.filter(text => /^(The cast|Paths crossed)/.test(text));
             soughtRumors += host.sdk.receipts().filter(entry => entry.receipt.type === 'cast.rumor').length;
             t.diagnostic(`seed ${seed}: rumors ${host.sdk.receipts().filter(entry => entry.receipt.type === 'cast.rumor').length}, sought meetings seen so far ${soughtMeetings}`);
@@ -276,7 +278,7 @@ for (const seed of SEEDS) {
             t.diagnostic(`seed ${seed}: trips set out ${tripsMade}, delayed ${summaries.filter(text => /is delayed/.test(text)).length}, stopped ${summaries.filter(text => /^The trip to .* ends/.test(text)).length}`);
             undatedLapsed += host.sdk.receipts().filter(entry => entry.receipt.type === 'time.settle')
                 .flatMap(entry => entry.receipt.data?.lapsed ?? []).filter(entry => madeOffers.includes(entry.key)).length;
-            const again = await createHost({ modules: [fakeFightRunner(), createModule()] });
+            const again = await createHost({ modules: [createModule()] });
             try {
                 await again.st.loadChat(structuredClone(host.ctx.chat));
                 assert.deepEqual(again.store.problems(), [], `seed ${seed}: a fresh load skips nothing`);

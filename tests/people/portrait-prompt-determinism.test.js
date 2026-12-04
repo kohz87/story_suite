@@ -72,7 +72,7 @@ test('resolved human form excludes alternate-form anatomy and turns explicit abs
         overallAppearance: 'shoulder-length distinctly golden-blue hair with warm gold and blue pigmentation',
         appearanceForms: [
             { name: 'Thunderbird', appearance: 'vast cobalt wings, bright feathers, hooked talons' },
-            { name: 'Human', appearance: 'young human girl with ordinary human ears, two arms, two legs, no avian wings or feathers, no tail' },
+            { name: 'Human', body: 'own', appearance: 'young human girl with ordinary human ears, two arms, two legs, no avian wings or feathers, no tail' },
         ],
         currentForm: 'Human',
         currentFormUnknown: false,

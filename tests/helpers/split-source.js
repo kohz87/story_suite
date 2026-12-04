@@ -23,7 +23,7 @@ export const SPLIT_PARTS = Object.freeze({
         '../../core/store/write/records.js', '../../core/store/write/lifecycle.js',
     ],
     '../../core/turn.js': [
-        '../../core/turn/text.js', '../../core/turn/text-parts/battle-marker.js', '../../core/turn/text-parts/closing-cue.js', '../../core/turn/text-parts/content.js', '../../core/turn/text-parts/context-room.js', '../../core/turn/text-parts/kept-lines.js', '../../core/turn/text-parts/names.js', '../../core/turn/text-parts/quiet-mark.js', '../../core/turn/text-parts/restore-missing.js', '../../core/turn/text-parts/timeout.js', '../../core/turn/session.js', '../../core/turn/reread.js',
+        '../../core/turn/text.js', '../../core/turn/text-parts/closing-cue.js', '../../core/turn/text-parts/content.js', '../../core/turn/text-parts/context-room.js', '../../core/turn/text-parts/kept-lines.js', '../../core/turn/text-parts/names.js', '../../core/turn/text-parts/quiet-mark.js', '../../core/turn/text-parts/restore-missing.js', '../../core/turn/text-parts/timeout.js', '../../core/turn/session.js', '../../core/turn/reread.js',
         '../../core/turn/prompt-build.js', '../../core/turn/prompt-hooks.js', '../../core/turn/capture-flow.js', '../../core/turn/events.js',
         '../../core/turn-parts/keys.js', '../../core/turn-parts/prompt-limits.js', '../../core/turn-parts/hook-time.js', '../../core/turn-parts/waits.js', '../../core/turn-parts/create-turn.js',
     ],

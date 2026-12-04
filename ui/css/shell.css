@@ -1,4 +1,6 @@
 /* Shell styles: root (edge slide on phone and tablet, fade in place on desktop), dimmed chat, sky backdrop, tab strip, phone bar and mini bar. Layout follows the container, never the viewport. */
+/* SillyTavern gives every element a glow in its shadow colour, which smears the suite's small text on a light theme; an element that wants a shadow sets its own (later rules of the same weight win). */
+.su-root, .su-root * { text-shadow: none; }
 .su-layer {
   position: fixed;
   inset: 0;
@@ -38,7 +40,7 @@
   height: 100%;
   overflow: hidden;
   container-type: inline-size;
-  container-name: su-root; /* the sheets and the wizard ask for it by name (sheet-desk.css, wizard.css) */
+  container-name: su-root; /* the sheets ask for it by name (sheet-desk.css) */
   transform: translateX(100%) scale(1); /* every state keeps the same transform list (and a non-none value: sheets inside are fixed and need this box as their frame) */
   transition: transform 0.25s ease;
   background: var(--su-back);
@@ -78,7 +80,7 @@
     transition-duration: 0.18s;
   }
 
-  /* A centred floating window over the dimmed chat (the dim still covers the whole window). Sheets, Edit, the wizard, Settings and the dossier are fixed inside this root (it has a transform), so they frame to the window, not the screen. */
+  /* A centred floating window over the dimmed chat (the dim still covers the whole window). Sheets, Edit, Settings and the dossier are fixed inside this root (it has a transform), so they frame to the window, not the screen. */
   .su-layer {
     align-items: center;
   }
@@ -213,13 +215,13 @@
   border-radius: 12px;
   font: 600 14px var(--su-font);
   color: var(--su-soft);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
   white-space: nowrap;
   cursor: pointer;
 }
 
-.su-root[data-scheme="light"] .su-tab {
-  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.6);
+/* SillyTavern gives every element a glow in its shadow colour (a bare * rule): the suite's text, the card and the tabs under a reply are crisp (specificity beats the bare rule). */
+.su-root, .su-root *, .su-layer, .su-layer *, .rframe, .rframe * {
+  text-shadow: none;
 }
 
 .su-badge {
@@ -229,7 +231,7 @@
   height: 17px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #e5484d;
+  background: #c42b31;
   color: #fff;
   font: 700 12px/1 var(--su-font);
   text-shadow: none;

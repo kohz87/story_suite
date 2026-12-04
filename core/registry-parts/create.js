@@ -12,9 +12,11 @@ import { createRegistration } from '../registry/registration.js';
 // g: a deferred domain's later writes seed it when its first writer was deleted.
 // h: an anchored set (ctx.anchored) replays at its offset from the value before it; Story Director's clock faces and skips are the first to use it.
 // i: a domain's keyed holder (`holders`) is remade when a later write goes under an entry its deleted first writer made; NPC State's meter records are the first.
-const REPLAY_RULES = 'rules:i';
+// j: a holder's entry brings the one it is made from (`after`) and its place in an index list (`list`); NPC State's dossiers are holders too.
+// k: a conditional block (ctx.whileSame) whose condition no longer holds is passed over whole; NPC State's pack-profile fill is the first.
+const REPLAY_RULES = 'rules:k';
 
-export function createRegistry({ hostVersion = null, warn = message => console.warn(`[Story Suite] ${message}`), featureValue = () => undefined } = {}) {
+export function createRegistry({ hostVersion = null, oldHostVersion = null, warn = message => console.warn(`[Story Suite] ${message}`), featureValue = () => undefined } = {}) {
     const defs = new Map();
     // C3-5: each module's features as they were when it registered (module id → [declaration]): a
     // definition changed afterwards (a label set to a number, a feature pushed later) changes nothing.
@@ -28,20 +30,20 @@ export function createRegistry({ hostVersion = null, warn = message => console.w
 
     const sorted = () => [...defs.values()].sort(byId);
     // Modules refused at registration, by id (the latest refusal), for the overlay's Versions fold:
-    // { id, name, version, requires, version: true when it was the Story Block version, message }.
+    // { id, name, version, requires, forVersion: true when it was the Story Suite version, message }.
     const refusals = new Map();
-    const life = createLifecycle({ defs });
+    const life = createLifecycle({ defs, hostVersion });
     const { lifecycle, held, setEnabled, restore, restoreEpoch, setRestore, peers } = life;
     const featureLookups = createFeatureLookups({ defs, declared, owners, fallbacks, canonical, featureValue, held, steadyHeld: life.steadyHeld, lifecycle });
     const { featureDecl, needsOf, featureOn, featureOrReplacementOn, withFeatures, hypothetical, off, offShown, offQuery } = featureLookups;
     const commandLookups = createCommandLookups({ defs, owners, canonical, held, lifecycle, nameOf: life.nameOf, off, warn });
     const { refusal, contextOf, captureEntry, commandFeature, command, isInternal, isPrelude, commandOwner, initialState, deferredInitial } = commandLookups;
     const { interaction, interactionIds, markerWords } = createInteractionLookups({ defs, held, featureOn });
-    const { register } = createRegistration({ defs, declared, owners, fallbacks, canonical, refusals, hostVersion, warn, needsOf, setPeers: life.setPeers });
+    const { register } = createRegistration({ defs, declared, owners, fallbacks, canonical, refusals, hostVersion, oldHostVersion, warn, needsOf, setPeers: life.setPeers });
 
     return {
         register,
-        /** This Story Block's version as the registry checks `requires` against (null: not checked). */
+        /** The Story Suite version the registry checks `requires` against (null: not checked). */
         hostVersion: () => hostVersion,
         /** The modules refused since the page opened and not registered since: [{ id, name, version, requires, forVersion, message }]. */
         refusals: () => [...refusals.values()].sort(byId).map(item => ({ ...item })),
@@ -89,7 +91,7 @@ export function createRegistry({ hostVersion = null, warn = message => console.w
             const list = owner ? defs.get(owner).domains[name].scratch : null;
             return Array.isArray(list) ? [...list] : [];
         },
-        /** A domain's keyed holders ({ 'map/path': make(key, slice) }, ops/holders.js rule i), null when none. */
+        /** A domain's keyed holders ({ 'map/path': make or { make, list, after } }, ops/holders.js rule i), null when none. */
         holders(name) {
             const owner = owners.domain.get(name);
             const map = owner ? defs.get(owner).domains[name].holders : null;

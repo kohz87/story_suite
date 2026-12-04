@@ -146,3 +146,15 @@
     max-height: 100dvh;
   }
 }
+
+/* The dossier editor inside the Story Suite's edit window (ui/kit/edit-window.js): the window has its own title, so the editor's head is left out; its fields take the window's dark look. */
+.ew-ov .ppl-editor-native { color: var(--g-text, #d8d8e2); }
+.ew-ov .ppl-editor-head { display: none; }
+.ew-ov .ppl-editor-native .text_pole, .ew-ov .ppl-editor-native select {
+  width: 100%; min-height: 44px; margin: 0; padding: 10px 12px; box-sizing: border-box; border: 1px solid var(--g-fieldline, #3a3c48); border-radius: 10px;
+  background: var(--g-field, #16171d); color: var(--g-ink, #ecebf3); font: 700 15px/1.4 inherit;
+}
+.ew-ov .ppl-editor-native textarea.text_pole { min-height: 62px; }
+.ew-ov .ppl-editor-native small { color: var(--g-muted, #8f92ad); }
+.ew-ov .ppl-editor-lock, .ew-ov .ppl-editor-lifecycle, .ew-ov .ppl-editor-stats { background: var(--g-box, #1e2028); border: 1px solid var(--g-line, #2a2b33); }
+.ew-ov .ppl-editor-native input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; margin-top: 3px; flex: none; accent-color: var(--g-accent, #8f7bff); }

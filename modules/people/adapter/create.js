@@ -39,6 +39,7 @@ import { escapeHtml } from '../util/html.js';
 import { pageHandles } from '../runtime/handles.js';
 import { createQueriesPart } from './queries.js';
 import { createPeopleSync } from './people-sync.js';
+import { replyMarks, shareTwinsInView } from '../twins/reply.js';
 import { peopleView, peopleState, peopleCarry } from '../view.js';
 import { hashJson } from './hash.js';
 import { queueNewStubFills } from './stub-fills.js';
@@ -67,7 +68,6 @@ const fallbackEmptyCast = reason => `<div class="ppl-story-empty-state"><p class
  *   delta      () => Delta's runtime api (pageHandles.deltaApi):
  *              castEmptyReason, getNpc, formPortraits, isEnabled, scan, addNpc.
  *   panelId    id of Delta's settings panel in the extensions drawer.
- *   version    Delta's version, for the module definition.
  *   host       () => the Story Block global.
  *   headReply  () => the index of the latest reply (the reader's own meter values start its window).
  *   castSync   async () => makes the dossiers of the cast people the step has just recorded (runtime-entry.js castSync), and gives a cast
@@ -79,7 +79,6 @@ export function createPeopleAdapter({
     suiteApi = null,
     delta = () => pageHandles.deltaApi,
     panelId = 'people_settings',
-    version = '',
     host = () => globalThis.StoryBlock,
     headReply = () => null,
     castSync = null,
@@ -122,7 +121,7 @@ export function createPeopleAdapter({
 
     // The parts, in the order the closure declared them: each gets the options and constants (deps) and what the parts before it return.
     const deps = {
-        suiteApi, delta, panelId, version, host, headReply, castSync, castPortraitDue, doc, timers, loadEmptyCast, retryMs,
+        suiteApi, delta, panelId, host, headReply, castSync, castPortraitDue, doc, timers, loadEmptyCast, retryMs,
         attempts, aliveMs, watchMs, logger, linesMode, levelOn, loadDossierList, settleMs,
         settlePollMs, cardSettings, MODULE_ID, MODULE_NAME, CAST_TAB_ID, DOSSIERS_TITLE, DOSSIERS_ICON, CAST_SCREEN_ID,
         CAST_WIDGET, CAST_SCREEN_ORDER, WORLD_FEATURE, PAGE_SLOT_CLASS, TICK_TURNS, PRESET_KIND,
@@ -149,6 +148,7 @@ export function createPeopleAdapter({
         keep: (built, slice) => (linesMode() ? keepStampContainers(built, slice) : built),   // lines mode only: with the switch off the view is written as it is
         mark: (index, since) => queriesPart.runtime()?.setScanMarker?.(index, since),
         setRecord: record => queriesPart.runtime()?.setPeopleRecord?.(record) === true,
+        twins: (built, index) => shareTwinsInView(built, replyMarks(queriesPart.runtime()?.replyMessage?.(index)), timelinePartRef?.storyClockAt?.(index) ?? null),
     });
     deps.peopleSync = peopleSync;
     // A death the host confirmed: stored as a people write for the head's reply (see src/adapter/native-death.js).
@@ -167,7 +167,7 @@ export function createPeopleAdapter({
     const editorPart = createEditorPart(session, deps);
     Object.assign(deps, editorPart);
     const { watchers, pageApi, offerPage } = castUiPart;
-    const { storyDateText, storyDayNumber, dossierOf, part, sliceEntries, entryFor, ownersNow, partyLevelsAnswer, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar, send, sliceView, worldSecretsOn } = queriesPart;
+    const { storyDateText, storyDayNumber, dossierOf, part, sliceEntries, entryFor, ownersNow, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar, castAgeDates, timeJump, send, sliceView, worldSecretsOn } = queriesPart;
     // What a command about a held dossier goes out under: its id (namesakes, a dead one beside a living one), when the stored or live dossiers have it;
     // else the name (for an id neither has, the host would make a person out of the id's text).
     const targetOf = (id, name) => (id && (ownersNow().has(id) || dossierOf(id)?.id === id) ? id : name);
@@ -179,7 +179,7 @@ export function createPeopleAdapter({
         const owners = ownersNow();
         return entryFor(entries, holderFor(id, name, owners), owners);
     };
-    const { ownPrompt, storyClock, calendarLink, definition, scenePresentNames } = timelinePart;
+    const { ownPrompt, storyClock, storyClockAt, calendarLink, definition, scenePresentNames } = timelinePart;
     const { poll, unhost, check } = connectPart;
     const { editorHtml, readEditor, dossierMeters, eventWatch } = editorPart;
 
@@ -225,12 +225,12 @@ export function createPeopleAdapter({
             session.sdkRef = Object.create(real, { query: { value: (name, args) => real.query(name, { ...args, asOf: index }) } });
             try { return fn(); } finally { session.sdkRef = real; }
         },
-        /** While hosted: Story Block's `party.levels` as it answers, or null (no host, no query, RPG off). */
-        partyLevelsAnswer,
         /** While hosted: the slice's entries (npc.meters) at the head, or null when the host cannot answer. */
         meterEntries: sliceEntries,
         /** While hosted: Story Director's calendar (`director.calendar`), or null. */
         directorCalendar,
+        castAgeDates,
+        timeJump,
         /** While hosted: the story's date after reply `index` ("Icewane 27"), '' without a clock; dates a memory when it is recorded. */
         storyDateText,
         /** While hosted: the story day (whole days of Story Director's clock) after reply `index`, null without a clock; ties' last mention uses it. */
@@ -266,6 +266,7 @@ export function createPeopleAdapter({
         calendarLink,
         /** While hosted: Story Director's clock, { minutes, calendar: { era, months, leapYears } }, or null. */
         storyClock,
+        storyClockAt,
         /** What Delta sends with the next reply under its own keys: [{ label, text }] (the `ownPrompt` hook). */
         ownPrompt,
         /** While hosted: the names in Story Block's scene (`scene.present`), or null when it cannot answer. */

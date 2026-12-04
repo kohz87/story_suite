@@ -94,7 +94,7 @@ test('a count of separate pieces stays off when that group changes on Re-read', 
 });
 
 test('a large existing group records a bounded guard when reduced to the cap', async t => {
-    const host = await createHost(); t.after(() => host.close());
+    const host = await createHost({ settings: { modules: { 'story-block': { loadLimit: 500 } } } }); t.after(() => host.close());
     assert.equal((await host.packs.packs.install({ id: 'pieces', format: 4, kind: 'world', version: '1.0.0', requires: { suite: '^0.1' },
         content: { items: [{ name: 'Lantern', stack: false }] } })).ok, true);
     await host.send('Begin.', 'A reply.');

@@ -8,7 +8,6 @@ import { pairingView, ownView } from './page-queries.js';
 import { renderPacksPanel } from '../panel.js';
 import { HOST_VERSION } from '../validate/core.js';
 import { marketEntries } from '../lorebook.js';
-import { readSheet, sameWho } from '../../modules/rpg/read.js';
 import { marketsOf } from './markets.js';
 
 /**
@@ -28,6 +27,7 @@ export function createPacksPart({ settings, readLorebook = async () => ({ charac
     const resolveItem = name => resolveItemIn(packs.packs(), name);
     /** The enabled packs' start, merged (see content.js mergeStart). */
     const startState = () => { const list = packs.packs(); return withOwnStart(mergeStart(list), packs.own.read(), list.filter(pack => pack.kind === 'world').flatMap(pack => pack.content.items)); };
+    const worldStart = () => { const world = packs.packs().find(pack => pack.kind === 'world' && pack.start?.date); return world ? structuredClone({ world: world.id, date: world.start.date }) : null; };
     /** The enabled packs' money scale, or null (see content.js economyOf). */
     const economy = () => economyOf(packs.packs());
 
@@ -77,6 +77,9 @@ export function createPacksPart({ settings, readLorebook = async () => ({ charac
             'packs.itemDefs': (_state, args) => itemDefsIn(packs.packs(), args && typeof args === 'object' && Array.isArray(args.ids) ? args.ids : null),
             'packs.start': () => startState(),
             'packs.calendar': (_state, args) => calendarOf(packs.packs(), { builtIn: args?.builtIn === true }),
+            // The start date of the world `packs.calendar` reads, as the pack writes it (its month a number): `{ world, date }`, or null. A chat whose game
+            // was swapped in Settings reads it on its own calendar (NPC State dossier/cast-dossier-parts/age-dates.js).
+            'packs.worldStart': () => worldStart(),
             'packs.weather': () => weatherOf(packs.packs()),
             // The first enabled pack's ripples table `{ pack, powers, … }`, or null (Story Director's hidden sway per power).
             'packs.ripples': (_state, args) => ripplesOf(packs.packs(), args),

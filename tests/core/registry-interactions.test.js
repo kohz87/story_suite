@@ -86,12 +86,12 @@ test('the registry refuses a bad definition and indexes kinds by full id; sdk.mo
     } finally { host.close(); }
 });
 
-test('the core module answers interaction.view with null while nothing is open, and lists the fight kind it registers', async () => {
+test('the core module answers interaction.view with null while nothing is open, and lists no kind of its own', async () => {
     const host = await createHost();
     try {
         assert.equal(host.registry.queryOwner('interaction.view'), 'story-block');
         assert.equal(host.sdk.query('interaction.view'), null);
-        assert.deepEqual(host.sdk.modules().find(item => item.id === 'story-block').interactions, ['story-block/fight']);
+        assert.deepEqual(host.sdk.modules().find(item => item.id === 'story-block').interactions, []);
     } finally { host.close(); }
 });
 

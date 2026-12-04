@@ -1,0 +1,68 @@
+/* The folding sections under a reply (Rolls, Changes, What next: ui/chat/fold-*.js; mock "Folding sections") and the newest reply's action line.
+   Always dark (owner, 2 Dec): the colours are fixed, whatever SillyTavern's theme is. Scoped under .rframe. */
+.rframe{--rf-text:#d6d8e1;
+ --rf-box:rgba(23,23,23,.8);
+ --rf-line:color-mix(in srgb,var(--rf-text) 13%,transparent);
+ --rf-chip:color-mix(in srgb,var(--rf-text) 3%,transparent);
+ --rf-dim:color-mix(in srgb,var(--rf-text) 70%,transparent);
+ --rf-violet:color-mix(in srgb,#8268ff 62%,var(--rf-text));
+ --rf-good:color-mix(in srgb,#14d98a 62%,var(--rf-text));
+ --rf-warn:color-mix(in srgb,#ffa51f 68%,var(--rf-text));
+ --rf-bad:color-mix(in srgb,#ff564b 68%,var(--rf-text));
+ color:var(--rf-text)}
+.rframe button{font-family:Nunito,system-ui,sans-serif;text-shadow:none}
+.rframe .rfold{margin-top:8px;border:1px solid var(--rf-line);border-radius:12px;background:var(--rf-box)}
+.rframe .rfold-h{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;height:auto;margin:0;padding:7px 12px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;cursor:pointer}
+.rframe .rfold-h:focus-visible{outline:2px solid var(--rf-violet);outline-offset:-2px}
+.rframe .rfold-t{flex:none;min-width:70px;font-size:12px;font-weight:900;color:var(--rf-violet);white-space:nowrap}
+.rframe .rfold-t::before{content:"▶ ";font-size:10px}
+.rframe .rfold.open .rfold-t::before{content:"▼ "}
+.rframe .rfold-s{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+/* (Changes and What next give their summary's room to the open list; Rolls keeps its chips) */
+.rframe .rfold.open:is([data-section="changes"],[data-section="next"]) .rfold-s{display:none}
+.rframe .rfold-n{font-size:12.5px;font-weight:700;color:var(--rf-dim)}
+.rframe .rfold-b{padding:0 10px 10px}
+.rframe .chip{font-size:12.5px;font-weight:800;line-height:1.5;padding:1px 10px;border-radius:9px;background:var(--rf-chip);border:1px solid var(--rf-line);overflow-wrap:anywhere}
+.rframe .chip.good{color:var(--rf-good)}
+.rframe .chip.warn{color:var(--rf-warn)}
+.rframe .chip.bad{color:var(--rf-bad)}
+.rframe [data-section="rolls"] .chip.good{border-color:color-mix(in srgb,var(--rf-good) 50%,transparent)}
+.rframe [data-section="rolls"] .chip.warn{border-color:color-mix(in srgb,var(--rf-warn) 50%,transparent)}
+.rframe [data-section="rolls"] .chip.bad{border-color:color-mix(in srgb,var(--rf-bad) 50%,transparent)}
+
+.rframe .roll{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:7px 10px;border-radius:10px;background:var(--rf-chip);border:1px solid var(--rf-line);font-size:12.5px;color:var(--rf-dim)}
+.rframe .roll + .roll{margin-top:6px}
+.rframe .roll b{color:var(--rf-text)}
+
+.rframe [data-section="changes"] .rfold-b{padding:0 12px 10px}
+.rframe .chr{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--rf-line);font-size:13px}
+.rframe .chk{font-weight:900;color:var(--rf-violet);font-size:12px;padding-top:1px}
+.rframe .chv{display:grid;gap:2px;overflow-wrap:anywhere}
+.rframe .chl.held{color:var(--rf-dim)}
+.rframe .chr.warn .chk{color:var(--rf-warn)}
+.rframe .chr.warn .chv{color:color-mix(in srgb,#ffb347 35%,var(--rf-text))}
+.rframe .chacts{display:flex;justify-content:flex-end;gap:6px;padding-top:6px;border-top:1px solid var(--rf-line)}
+.rframe .chacts .ssbtn{min-height:32px;margin:0;font-size:12px;font-weight:800;padding:2px 12px;border:1px solid var(--rf-line);border-radius:8px}
+
+.rframe .chs{display:grid;gap:6px}
+.rframe .cho{display:block;width:100%;height:auto;max-height:none;margin:0;padding:8px 12px;text-align:left;white-space:normal;overflow-wrap:anywhere;border-radius:10px;background:var(--rf-chip);border:1px solid color-mix(in srgb,#8268ff 28%,transparent);color:color-mix(in srgb,#8268ff 10%,var(--rf-text));font-size:13.5px;font-weight:700;line-height:1.5;cursor:pointer}
+.rframe .cho:hover,.rframe .cho:focus-visible{border-color:#8f7bff}
+
+/* The newest reply's action line: things to do, only when there is one (a fight open stands out). */
+.rframe .ssrc-acts{margin-top:8px;border:1px solid var(--rf-line);border-radius:12px;background:var(--rf-box)}
+.rframe .ssrc-acts [hidden]{display:none}
+.rframe .ssrc-acts .row{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;margin:0}
+.rframe .ab{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:0;padding:0 12px;border:1px solid var(--rf-line);border-radius:8px;background:none;color:var(--rf-text);font-weight:700;font-size:13px;cursor:pointer;text-align:left}
+.rframe .ab .lb{min-width:0;overflow-wrap:anywhere}
+.rframe .ab .ar{color:var(--rf-violet)}
+.rframe .ab.hot{border-color:var(--rf-bad);background:color-mix(in srgb,var(--rf-bad) 12%,transparent)}
+.rframe .ab.need{background:color-mix(in srgb,var(--rf-text) 14%,transparent);border-color:var(--rf-text);font-weight:800}
+.rframe .ab .bang{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--rf-text);color:var(--SmartThemeChatTintColor,#111);font-size:12px;font-weight:800;line-height:1}
+.rframe .ssrc-acts .sslootp{padding:0 10px 10px;margin:0}
+/* A phone's reply column: each action is a full-width button, and every control is tall enough to tap. */
+@container rframe (max-width:479px){
+ .rframe .ab{flex:1 1 100%;justify-content:space-between;min-height:44px}
+}
+@media (pointer:coarse){
+ .rframe .rfold-h,.rframe .cho,.rframe .ctabs .tb{min-height:44px}
+}

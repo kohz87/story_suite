@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { trackerCommand } from '../../../ui/port/trackers.js';
+import { trackerCommand, IN_YOU_KEY } from '../../../ui/port/trackers.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 
 function sdk(rows) {
@@ -12,7 +12,7 @@ const ROWS = [
   { module: 'stock', pinned: true, packId: 'pack', pinnedDefinition: { name: 'Stock', scope: 'chat', state: {} } },
 ];
 
-test('Show on Now redefines the pinned block with show.card set and the tab kept', async () => {
+test('Show in You redefines a block this chat made with show.card set and the tab kept', async () => {
   const s = sdk(ROWS);
   await trackerCommand(s, 'tracker.pin', { id: 'debt', on: true });
   const [type, payload] = s.calls[0];
@@ -20,9 +20,19 @@ test('Show on Now redefines the pinned block with show.card set and the tab kept
   assert.equal(payload.module, 'debt');
   assert.deepEqual(payload.definition.show, { tab: true, card: true, tabName: 'Debt', icon: 'x' });
   assert.equal('id' in payload.definition, false);
-  await trackerCommand(s, 'tracker.pin', { id: 'stock', on: false });
-  assert.equal(s.calls[1][1].definition.show.card, false);
-  assert.equal(s.calls[1][1].definition.show.tab, false);
+});
+
+test('Show in You on a pack tracker is kept in this chat\'s prefs (nothing the engine records); with no chat store it is refused', async () => {
+  const s = sdk(ROWS);
+  const saved = {};
+  const chat = { get: () => ({ ...saved }), set: (key, value) => { saved[key] = value; return true; } };
+  assert.equal((await trackerCommand(s, 'tracker.pin', { id: 'stock', on: false }, chat)).ok, true);
+  await trackerCommand(s, 'tracker.pin', { id: 'other', on: true }, chat);
+  assert.deepEqual(saved, { [IN_YOU_KEY]: { stock: false } }, 'a tracker not in the chat is not written');
+  await trackerCommand(s, 'tracker.pin', { id: 'stock', on: true }, chat);
+  assert.deepEqual(saved[IN_YOU_KEY], { stock: true });
+  assert.equal(s.calls.length, 0);
+  assert.equal((await trackerCommand(s, 'tracker.pin', { id: 'stock', on: true })).ok, false);
 });
 
 test('set writes the fields in one dm.set; remove only for a block this chat made', async () => {

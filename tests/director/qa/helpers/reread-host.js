@@ -15,7 +15,7 @@ const QUESTS = ['Lost Road', 'Old Debt', 'Red Fox'];
 export async function makeDirectorHost() {
     let host = null;
     const director = withD1(createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } }));
-    host = await createHost({ modules: [probeModule(), director], settings: { features: { 'story-block.gear': true, 'story-director.pulse': false } } });
+    host = await createHost({ modules: [probeModule(), director], settings: { features: { 'story-director.pulse': false } } });
     await installBluewatch(host.packs.packs);
     return host;
 }
@@ -37,8 +37,8 @@ export const directorLines = r => [
  * board and trip. Chronicle readers (names.seen, atlas.keys) are left out for now: an edited reply's new facts are not
  * noted (CHRONNOTES-PLAN effect 1) and the rest differs until CHRONA lands (effect 2).
  */
-// (scene.weather and scene.place are left out like the state's weather and region; inventory.loot is left out: an offer's `n` is its rev, which Director's own records shift in a fresh telling)
-export const DIRECTOR_READERS = [...READERS.filter(name => !['inventory.loot', 'scene.weather', 'scene.place'].includes(name)), 'director.problems', 'quest.board', 'atlas.trip'];
+// (scene.weather and scene.place are left out like the state's weather and region; XXXown records shift in a fresh telling)
+export const DIRECTOR_READERS = [...READERS.filter(name => !['scene.weather', 'scene.place'].includes(name)), 'director.problems', 'quest.board', 'atlas.trip'];
 
 /**
  * Story Director's own domains, left out of the state-at-every-reply compare (their stored records carry keys and

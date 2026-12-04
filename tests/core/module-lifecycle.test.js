@@ -56,14 +56,14 @@ test('missingModules: { def, missing } for each module whose domains the state l
     assert.deepEqual(missingModules(registry, null).map(({ def, missing }) => [def.id, missing]), [['zz-grow', ['alpha', 'beta']], ['zz-other', ['other']]]);
 });
 
-test('requires.storyBlock: met, refused with "needs Story Block ≥ x", or a range above shown as written', () => {
+test('requires.storyBlock: met, refused with "needs Story Suite ≥ x", or a range above shown as written', () => {
     const registry = createRegistry({ hostVersion: '2.0.0-alpha.1' });
     registry.register({ id: 'ok-a', requires: { storyBlock: '^2' } });
     registry.register({ id: 'ok-b', requires: { storyBlock: '>=1.5.0 <3 || >=4' } });
     assert.throws(() => registry.register({ id: 'new', name: 'Newer', requires: { storyBlock: '>=2.1.0' } }),
-        { message: 'Story Suite: Newer needs Story Block ≥ 2.1.0; this is 2.0.0-alpha.1. Update Story Block to use it.' });
-    assert.throws(() => registry.register({ id: 'new2', requires: { storyBlock: '^3.2' } }), /new2 needs Story Block ≥ 3\.2\.0;/);
-    assert.throws(() => registry.register({ id: 'old', requires: { storyBlock: '^1.4' } }), /old needs Story Block \^1\.4; this is 2\.0\.0-alpha\.1\./);
+        { message: 'Story Suite: Newer needs Story Suite ≥ 2.1.0; this is 2.0.0-alpha.1. Update Story Suite to use it.' });
+    assert.throws(() => registry.register({ id: 'new2', requires: { storyBlock: '^3.2' } }), /new2 needs Story Suite ≥ 3\.2\.0;/);
+    assert.throws(() => registry.register({ id: 'old', requires: { storyBlock: '^1.4' } }), /old needs Story Suite \^1\.4; this is 2\.0\.0-alpha\.1\./);
     assert.deepEqual(registry.modules().map(def => def.id), ['ok-a', 'ok-b'], 'nothing of a refused module is kept');
     // A registry built outside the host (no version) does not check.
     assert.doesNotThrow(() => createRegistry().register({ id: 'any', requires: { storyBlock: '>=99' } }));

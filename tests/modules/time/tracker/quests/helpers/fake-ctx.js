@@ -76,10 +76,6 @@ export const fakeQueries = {
     'inventory.currency'(state) {
         return clone(state.currency ?? { name: 'gold', short: 'g' });
     },
-    'party.pc'(state) {
-        const party = state.domains.party;
-        return party.pc ? clone(party.actors[party.pc]) : null;
-    },
 };
 
 export function quest(id, key, fields = {}, more = {}) {

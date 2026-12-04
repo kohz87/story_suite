@@ -8,7 +8,7 @@ import { PANELBG_KEY } from '../../ui/settings/panel-bg.js';
 
 const memory = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), keys: () => [...m.keys()] }; };
 const boot = storage => { const suite = mountSuite({ port: createFakePort(), doc: installFakeDom(), storage }); suite.open('now'); return suite; };
-const flip = (suite, sec, key) => { suite.settings(); const doc = suite.root.ownerDocument; doc.body.querySelector(`.si3[data-sec="${sec}"]`).click(); doc.body.querySelector(`[data-key="${key}"] .sw`).click(); };
+const flip = (suite, sec, key) => { suite.settings(); const doc = suite.root.ownerDocument; doc.body.querySelector(`.gnav [data-category="${sec}"]`).click(); doc.body.querySelector(`[data-key="${key}"] .sw`).click(); };
 
 test('Panel background survives a reload', () => {
   const storage = memory();
@@ -22,15 +22,15 @@ test('Panel background survives a reload', () => {
   again.destroy();
 });
 
-test('Developer tools survives a reload: the Tools page shows the developer cards', () => {
+test('Developer tools survives a reload: the Add-ons page shows the developer cards', () => {
   const storage = memory();
   const first = boot(storage);
-  flip(first, 'tools', 'dev.tools');
+  flip(first, 'addons', 'dev.tools');
   first.destroy();
   const again = boot(storage);
   again.settings();
   const doc = again.root.ownerDocument;
-  doc.body.querySelector('.si3[data-sec="tools"]').click();
+  doc.body.querySelector('.gnav [data-category="addons"]').click();
   assert.equal(doc.body.querySelector('[data-key="dev.tools"] .sw').getAttribute('aria-checked'), 'true');
   assert.ok(doc.body.querySelector('[data-card="template"]'));
   again.destroy();

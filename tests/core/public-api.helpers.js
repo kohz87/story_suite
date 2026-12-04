@@ -1,6 +1,6 @@
 import { hostAvailable } from '../../testkit/index.js';
 import { API_EVENTS } from '../../core/public-api.js';
-import { sheetDomain, character } from '../modules/rpg/helpers.js';
+import { sheetDomain } from './helpers/sheet-domain.js';
 
 export const available = await hostAvailable();
 export const skip = available.ok ? false : available.reason;
@@ -32,11 +32,6 @@ export function blocksModule(blocks, { feature = false } = {}) {
         domains: { dataModules: { initial: () => domain } },
     };
 }
-
-export const PARTY = () => ({
-    wessel: { definition: { role: 'character' }, fields: character('Wessel', { level: 4, xp: 30 }) },
-    ren: { definition: { role: 'character' }, fields: character('Ren', { str: 8, int: 16, level: 2, xp: 10, health: 3 }) },
-});
 
 export const TRACKER = {
     definition: {

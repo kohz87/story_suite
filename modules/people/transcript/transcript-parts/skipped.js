@@ -1,4 +1,5 @@
 // The window of replies a lean scan skipped plus the current exchange, read oldest first with a catch-up marker.
+import { startlessText } from '../../../../core/capture.js';
 import { storyProse } from '../../core/core.js';
 import { activeChat } from './gate.js';
 import { cleanMessage } from './shared-clean.js';
@@ -64,7 +65,7 @@ export function skippedExchangesWindow(messageId = null, { afterId: markerId = n
     for (const i of kept) {
         const line = cleanMessage(chat[i]);
         if (!line) continue;
-        const body = storyProse(chat[i].mes || '');
+        const body = storyProse(startlessText(chat[i], readContext().chat));
         if (body) proseLines.push(`${chat[i].name || (chat[i].is_user ? readContext().name1 : readContext().name2) || ''}: ${body}`);
         lines.push(line);
         if (chat[i].is_user) users.push(`[m${i}] ${line}`);

@@ -53,8 +53,8 @@ async function openPeople(width) {
     port.view = (name, args) => { const v = view(name, args); if (name === 'settings' && v) for (const r of v.sections.find(x => x.id === 'people').rows) if (r.list && globalThis.kept[r.key]) r.list = { ...r.list, items: globalThis.kept[r.key] }; return v; };
     port.command = (type, payload) => (type === 'settings.set' && /^people\./.test(payload?.key) && Array.isArray(payload.value) ? Promise.resolve((globalThis.kept[payload.key] = payload.value, { ok: true })) : command(type, payload));
   });
-  await page.click('button.ibtn >> visible=true');
-  await page.click('[data-sec=people] >> visible=true');
+  await page.evaluate(() => globalThis.storySuiteHarness.suite().settings());
+  await page.click('[data-category="people"] >> visible=true');
   await page.waitForSelector('.srow[data-key="people.customMeters"]');
   return page;
 }
@@ -65,7 +65,9 @@ for (const width of [390, 1280]) {
     const page = await openPeople(width);
     const ed = s => page.locator(`[data-edit="people.customMeters"] ${s}`);
     await page.click('.srow[data-key="people.customMeters"] button');
-    await page.click('.srow[data-key="people.customMeters"] button');
+    await page.waitForSelector('.ew-ov [data-edit="people.customMeters"]');
+    await page.click('.ew-ov .eadd');
+    await page.click('.ew-ov .eadd');
     await ed('[data-f="0.name"]').click();
     await page.keyboard.press('Control+A');
     await page.keyboard.type('Fear');
@@ -73,7 +75,7 @@ for (const width of [390, 1280]) {
     assert.equal(await page.evaluate(() => document.activeElement?.dataset?.f), '0.min', 'the clicked field has the focus');
     await page.keyboard.press('Control+A');
     await page.keyboard.type('5');
-    await ed('.erow[data-i="1"] > .btn2').click();
+    await ed('.erow[data-i="1"] > .ew-btn').click();
     await page.waitForFunction(() => globalThis.kept['people.customMeters']?.length === 1);
     assert.deepEqual(await page.evaluate(() => globalThis.kept['people.customMeters'].map(m => [m.name, m.min])), [['Fear', 5]]);
     await ed('[data-f="0.max"]').click();
@@ -81,10 +83,6 @@ for (const width of [390, 1280]) {
     await page.keyboard.type('40');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement?.dataset?.f), '0.start', 'Tab moves on to the next field');
-    const title = page.locator('.sgrp > .gt', { hasText: 'Portraits' });
-    await title.focus();
-    await page.keyboard.press('Enter');
-    assert.equal(await title.getAttribute('aria-expanded'), 'false', 'Enter on a card title folds it');
     await page.close();
   });
 }

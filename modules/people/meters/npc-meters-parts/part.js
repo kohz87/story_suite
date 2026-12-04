@@ -5,6 +5,8 @@ import { createNpcCommands } from '../npc-meters-commands.js';
 import { createNpcQueries } from '../npc-meters-queries.js';
 import { createNpcPrompt } from '../npc-meters-prompt.js';
 import { noteKinds } from '../../notes/npc-notes-kinds.js';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { NPC_GRAMMAR_PROMPT_BLOCKS } from '../../grammar-prompt-blocks.js';
 import { createNpcReaders } from './readers.js';
 import { createNpcRecords } from './records.js';
 import { createNpcRun } from './run.js';
@@ -12,7 +14,9 @@ import { folded, foldedCommands } from './fold.js';
 import { withStubs } from '../npc-lines-parts/stub.js';
 import { createCastFirst } from '../npc-lines-parts/cast-first.js';
 import { ARRIVE_COMMAND, createArrivals } from '../npc-lines-parts/present.js';
+import { TWINS_COMMAND, withTwinSteps } from '../npc-lines-parts/twins.js';
 import { seedCastBond } from './cast-bond.js';
+import { REFILL_COMMAND, createCastRefill } from '../npc-lines-parts/cast-refill.js';
 import { withMemories, memoryLine } from '../npc-lines-parts/memory.js';
 import { secretLine } from '../npc-lines-parts/secret.js';
 import { isDiedLine, diedLine } from '../npc-lines-parts/death.js';
@@ -78,6 +82,14 @@ export function createNpcPart(hooks = {}) {
     const castFirst = createCastFirst({ baseline, bond });
     // NPCPRESENT: a person this reply's `+ present` (or a hook's giver:) brings in with no record yet gets one in the reply's step, after its lines.
     const arrive = createArrivals({ hooks, linesMode, baseline, castFirst });
+    const twins = withTwinSteps(arrive, linesMode);   // (named twins share one birthday after the reply's lines)
+    // A pack person remade without a profile (their first reply was deleted) gets it back first, so the twins step sees it.
+    const refill = createCastRefill({ baseline, bond, defs: ctx => defsFrom(normalized(ctx.settings(), ctx)) });
+    const afterCapture = (view, info) => {
+        const fills = refill.afterCapture(view, info);
+        const out = twins.afterCapture(view, info);
+        return fills.length ? { ...out, commands: [...fills, ...(out?.commands ?? [])] } : out;
+    };
     const captureLine = folded(withMemories(withStubs(built.captureLine, { hooks, linesMode, baseline, note, castFirst }), { linesMode, date, note }));
     // `~ memory` and `~ reveal` (NSD8, NSD12): only in lines mode; untaught until N7 (grammar '', heads only). Off, a line of either is refused and changes nothing.
     const onlyLines = (name, apply) => folded((ctx, line = {}) => (linesMode(ctx) ? apply(ctx, line) : ctx.fail('REFUSED', `${name} lines are not on.`)));
@@ -91,12 +103,12 @@ export function createNpcPart(hooks = {}) {
     const { staticText, tail, redact } = createNpcPrompt(shared, { sliceOf, presentKeys });
 
     return {
-        commands: { ...commands, [ARRIVE_COMMAND]: folded(arrive.command) },
-        afterCapture: arrive.afterCapture,
+        commands: { ...commands, [ARRIVE_COMMAND]: folded(twins.arrive), [TWINS_COMMAND]: twins.command, [REFILL_COMMAND]: folded(refill.command) },
+        afterCapture,
         queries,
         kinds: {
             [NPC_KIND]: { grammar: '', heads: ['~ npc', '+ npc'], apply: toNamesake(dispatch), after: ['time', 'present', 'place'] },
-            [MILESTONE_KIND]: { grammar: '+ milestone Name — the turning point that just happened between you (once, when a bond changes for good; e.g. + milestone Person A — a promise was kept)', apply: toNamesake(captureLine), feature: FEATURE_STAGES, after: ['time'] },
+            [MILESTONE_KIND]: { grammar: () => blockText(NPC_GRAMMAR_PROMPT_BLOCKS, 'npc-state.line.milestone'), apply: toNamesake(captureLine), feature: FEATURE_STAGES, after: ['time'] },
             ...noteKinds(toNamesake(captureLine)),
             memory: { grammar: '', heads: ['~ memory'], apply: toNamesake(memoryApply), after: ['time', 'present', 'place', 'npc', 'milestone', 'lie', 'know', 'taste', 'tie'] },
             reveal: { grammar: '', heads: ['~ reveal'], apply: toNamesake(secretApply), after: ['time', 'present', 'place', 'npc'] },

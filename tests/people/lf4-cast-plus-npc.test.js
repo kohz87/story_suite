@@ -27,7 +27,7 @@ test('LF4-1: + npc for a pack person (Edda Rorke, Sister Temiwa, Hendrikje Laan,
         await s.say('The infirmary.', ['- present Edda Rorke', '+ present Sister Temiwa', '+ npc Sister Temiwa | the infirmary sister | sturdy woman of forty, braided dark hair under grey veil', '~ npc Sister Temiwa | trust: up | why: you hauled water']);
         const temiwa = fromPack(s, 'Temiwa', 'ersveil:temiwa', /Temiwa/);
         assert.equal(temiwa.species, 'dogfolk', 'the pack\'s dogfolk, not the narrator\'s human');
-        assert.ok(temiwa.level > 0 && temiwa.abilities.length > 0 && temiwa.keepsakes.length > 0 && temiwa.homeBase, 'Level, abilities, keepsakes, home');
+        assert.ok(temiwa.abilities.length > 0 && temiwa.keepsakes.length > 0 && temiwa.homeBase, 'Abilities, keepsakes, home');
         assert.ok(s.bonds()[temiwa.id].meters.trust > 0, 'the trust line landed on her');
         await s.say('Days later, Auvoth.', ['- present Sister Temiwa', '~ place Auvoth / Guild Grand Hall', '+ present Hendrikje Laan', '+ npc Hendrikje Laan | the Guildmaster']);
         fromPack(s, 'Laan', 'ersveil:laan', /Laan|Hendrikje/);

@@ -38,10 +38,9 @@ describe('selectDossier: own feelings, stages, goal, gender line', () => {
     assert.equal(selectDossier({ dossier: DOSSIER, cast: CAST, next: { rank: null, next: { name: 'Friend', needs: [] } } }).stage.now, 'Confidant');
   });
 
-  it('F16: the goal is the Wants of the scene, with no Hiding; away or none gives no scene', () => {
-    assert.deepEqual(selectDossier({ dossier: DOSSIER }).scene, { wants: 'catch the Grey Ledger bribing her inspector', hiding: null });
-    assert.equal(selectDossier({ dossier: { ...DOSSIER, goal: '' } }).scene, null);
-    assert.equal(selectDossier({ dossier: { ...DOSSIER, present: false } }).scene, null);
+  it('F16: the goal is the profile\'s own (the sheet\'s Wants); none stored gives none', () => {
+    assert.equal(selectDossier({ dossier: DOSSIER }).profile.goal, 'catch the Grey Ledger bribing her inspector');
+    assert.equal(selectDossier({ dossier: { ...DOSSIER, goal: '' } }).profile.goal, null);
   });
 
   it('F8: an unstated gender is flagged by genderUnknown, not worded inside the line too', () => {

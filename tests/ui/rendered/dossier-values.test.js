@@ -1,4 +1,4 @@
-// Rendered check: the People dossier and tiles keep the mock's fixed values (flat surface, corner numbers, name, Following gold, Mood meters, tie portraits, disc colour).
+// Rendered check: the People dossier, tiles and map keep the mocks' fixed values (the dossier's flat surface, violet heads, name size and tie portraits; disc colours).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -9,12 +9,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const SIZES = [[390, 844], [820, 1180]];
-const GOLD = { dark: 'rgb(240, 184, 74)', light: 'rgb(138, 90, 0)' };
-const FLAT = { dark: 'rgb(25, 26, 43)', light: 'rgb(232, 233, 241)' };
-const TICK = { dark: 'rgba(255, 255, 255, 0.3)', light: 'rgba(0, 0, 0, 0.3)' };
-const DISC = { dark: 'rgb(58, 60, 82)', light: 'rgb(74, 77, 104)' };
-const HERE = { dark: 'rgb(79, 211, 154)', light: 'rgb(11, 110, 73)' };
-const TILE = { dark: 'rgb(58, 60, 82)', light: 'rgb(220, 220, 234)' };
+// (the suite is always dark, owner 2 Dec: ui/mount.js resolveTheme, so the light page theme gets the same flat surface)
+const FLAT = { dark: 'rgb(22, 23, 29)', light: 'rgb(22, 23, 29)' };
+const HEAD = { dark: 'rgb(200, 182, 255)', light: 'rgb(200, 182, 255)' };
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -48,23 +45,6 @@ test.after(async () => {
 const settle = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 
-/** Runs in the page: reads the fixed values off the open Temiwa dossier. */
-function read() {
-  const q = s => document.querySelector(`#hx-frame ${s}`);
-  const css = (s, p) => getComputedStyle(q(s))[p];
-  const rows = [...document.querySelectorAll('#hx-frame .dcard[data-page="mood"] .mood3 > *')].map(e => e.textContent.trim());
-  return {
-    name: css('.dossier .dname', 'fontSize'), corner: css('.dossier .ml b', 'fontSize'), spacing: css('.dossier .ml', 'letterSpacing'),
-    follow: css('.dossier .fbtn .chip', 'color'), moodRows: rows, here: q('.dossier .dhero .where').textContent,
-    trust: css('.dossier .ml.f0', 'color'),
-    ring: ['.bigring .ring-track', '.bigring .ring-arc'].map(s => [q(s).getAttribute('stroke-width'), q(s).getAttribute('r') ?? 'arc']),
-    ticks: document.querySelectorAll('#hx-frame .bigring .ring-tick').length, tickStroke: css('.bigring .ring-tick', 'stroke'),
-    arcs: ['.f0', '.f3'].map(f => { const a = q(`.bigring .ring-arc${f}`); return a && getComputedStyle(a).stroke; }),
-    idLh: css('.dossier .idl', 'lineHeight'), bk: css('.dossier .bk2', 'paddingLeft'),
-    ph: (() => { const a = q('.bigph').getBoundingClientRect(); const b = q('.bigring').getBoundingClientRect(); return Math.round((a.left - b.left) / b.width * 100); })(),
-  };
-}
-
 for (const theme of ['dark', 'light']) {
   for (const [width, height] of SIZES) {
     test(`dossier values at ${width}x${height} in ${theme}`, async (t) => {
@@ -73,74 +53,26 @@ for (const theme of ['dark', 'light']) {
       await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
       try {
         await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=people`);
-        await page.waitForSelector('#hx-frame .su-host');
-        const tile = await page.evaluate(() => getComputedStyle(document.querySelector('#hx-frame .prg .ph')).backgroundColor);
-        assert.equal(tile, TILE[theme], 'People tile disc colour');
+        await page.waitForSelector('#hx-frame .gframe');
         await page.evaluate(() => document.querySelector('#hx-frame [data-person-id="temiwa"]').click());
-        await page.waitForSelector('#hx-frame .dossier .mood3');
-        await page.waitForSelector('#hx-frame .dossier .dbody');
-        const v = await page.evaluate(read);
+        await page.waitForSelector('#hx-frame .dossier .dsheet');
         // (the dossier is the flat surface always, as the owner asked: no sky, glow or shade, whatever Settings › Look › Panel background says)
         for (const bg of ['on', 'off']) {
           await page.evaluate(x => document.querySelector('#hx-frame .su-root')?.setAttribute('data-panelbg', x), bg);
           const flat = await page.evaluate(() => {
             const d = document.querySelector('#hx-frame .dov'); const dc = getComputedStyle(d);
-            const fine = document.createElement('p'); fine.className = 'fine'; d.appendChild(fine);
-            const f = getComputedStyle(fine).fontWeight; fine.remove();
-            return { img: dc.backgroundImage, color: dc.backgroundColor, glow: getComputedStyle(d, '::before').content, shade: getComputedStyle(d, '::after').content, fine: f };
+            return { img: dc.backgroundImage, color: dc.backgroundColor, glow: getComputedStyle(d, '::before').content, shade: getComputedStyle(d, '::after').content };
           });
           assert.equal(flat.img, 'none', `Panel background ${bg}: no sky on a person's page`);
           assert.equal(flat.color, FLAT[theme], `Panel background ${bg}: the flat surface`);
           assert.deepEqual([flat.glow, flat.shade], ['none', 'none'], `Panel background ${bg}: no glow or shade`);
-          assert.equal(flat.fine, '400', 'dossier .fine weight');
         }
-        assert.equal(v.name, '22px', 'phone and tablet: 22 px (the approved dossier mock draws 28 px only on a desktop window)');
-        assert.equal(v.corner, '17px');
-        assert.equal(v.spacing, '1.2px');
-        assert.equal(v.follow, GOLD[theme]);
-        assert.equal(v.here, 'Here · by the notice board');
-        assert.deepEqual(v.ring[0], ['2.6', '46.7'], 'hero ring track (the mock\'s r 46.7)');
-        assert.equal(v.ring[1][0], '2.6');
-        assert.equal(v.ticks, 4, 'hero ring quarter ticks');
-        assert.equal(v.tickStroke, TICK[theme]);
-        assert.equal(v.arcs[0], 'rgb(90, 160, 255)', 'Trust arc, both schemes');
-        if (v.arcs[1]) assert.equal(v.arcs[1], 'rgb(240, 184, 74)', 'Tension arc, both schemes');
-        assert.equal(v.idLh, '19.5px');
-        assert.equal(v.bk, '16px');
-        assert.equal(v.ph, 20, 'hero portrait inset (the mock\'s 20 %)');
-        assert.deepEqual(v.moodRows, ['Feeling', '', '+1', 'Energy', '', '0', 'Control', '', '−1']);
-        await page.evaluate(() => document.querySelector('#hx-frame .dossier .dcard[data-page="ties"]').click());
-        await page.waitForSelector('#hx-frame .dossier .tie');
-        const tie = await page.evaluate(() => { const a = document.querySelector('#hx-frame .dossier .tie .a'); const r = a.getBoundingClientRect(); return { w: r.width, img: a.style.backgroundImage, disc: getComputedStyle(a).backgroundColor }; });
-        assert.equal(tie.w, 44);
-        assert.match(tie.img, /torka/);
-        assert.equal(tie.disc, DISC[theme]);
-        const nameless = await page.evaluate(() => { const a = [...document.querySelectorAll('#hx-frame .dossier .tie .a')].at(-1); const g = a.querySelector('svg.glyph'); return { text: a.textContent, glyph: g ? Math.round(g.getBoundingClientRect().width * 10) / 10 : null }; });
-        assert.deepEqual(nameless, { text: '', glyph: 26.4 }, 'nameless tie shows the person glyph at 60 %');
+        const v = await page.evaluate(() => {
+          const c = (s, p) => getComputedStyle(document.querySelector(`#hx-frame ${s}`))[p];
+          return { head: c('.dsh', 'color'), bar: c('.dsh', 'borderLeftWidth'), name: c('.dsheet .dname', 'fontSize'), tie: document.querySelector('#hx-frame .dtie .a').getBoundingClientRect().width };
+        });
+        assert.deepEqual(v, { head: HEAD[theme], bar: '3px', name: '44px', tie: 36 });
       } finally { await page.close(); }
     });
   }
-}
-
-for (const theme of ['dark', 'light']) {
-  test(`people map values at 820 in ${theme}`, async (t) => {
-    if (ctx.skip) return t.skip(ctx.skip);
-    const page = await ctx.browser.newPage({ viewport: { width: 820, height: 1180 } });
-    await page.route('**/*', route => (route.request().url().startsWith(`http://127.0.0.1:${ctx.port}/`) ? route.continue() : route.abort()));
-    try {
-      await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=820&tab=people`);
-      await page.waitForSelector('#hx-frame .su-host');
-      await page.evaluate(() => [...document.querySelectorAll('#hx-frame .seg2 button')].find(b => b.textContent.trim() === 'Map').click());
-      await page.waitForSelector('#hx-frame .castmap');
-      const v = await page.evaluate(() => {
-        const q = s => document.querySelector(`#hx-frame ${s}`); const c = (s, p) => getComputedStyle(q(s))[p];
-        return { gap: c('.castmap', 'rowGap'), fw: c('.castmap .fine', 'fontWeight'), lh: c('.castmap .fine', 'lineHeight'), leg: c('.mleg', 'columnGap'),
-          here: c('.hm.here', 'backgroundColor'), hint: c('.mhint', 'fontSize'), hintLh: c('.mhint', 'lineHeight'), legText: q('.mleg').lastElementChild.textContent, filMargin: c('.fil', 'margin') };
-      });
-      assert.equal(v.gap, '12px'); assert.equal(v.fw, '400'); assert.equal(v.lh, '18px'); assert.equal(v.leg, '14px');
-      assert.equal(v.here, HERE[theme]); assert.equal(v.hint, '13px'); assert.equal(v.hintLh, '19.5px');
-      assert.equal(v.filMargin, '0px -2px', 'People filter row keeps the mock margin');
-      assert.equal(v.legText, '● here\u00a0 ○ away');
-    } finally { await page.close(); }
-  });
 }

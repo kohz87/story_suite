@@ -185,6 +185,7 @@ function mergeAliasLinkedNpcPair(a, b) {
     merged.updatedAt = Math.max(Number(a?.updatedAt || 0), Number(b?.updatedAt || 0), Date.now());
     merged.manualProfileFields = [...new Set([...(a?.manualProfileFields || []), ...(b?.manualProfileFields || [])])];
     merged.minor = Boolean(a?.minor && b?.minor);
+    merged.withYou = a?.withYou === true || b?.withYou === true;   // (either record travelling: the one person is)
     return normalizeNpcRecord(merged);
 }
 

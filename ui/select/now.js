@@ -3,25 +3,16 @@
 import { selectDrawer, replyLines } from './chat.js';
 import { selectCard } from './card.js';
 
-// answers: { [queryName]: answer } as the port read them. opts: as selectDrawer, plus `fight` (the open fight's needs, from the interaction view),
+// answers: { [queryName]: answer } as the port read them. opts: as selectDrawer, plus
 // `torn` (`gear.view` answer) and `pinned` ([{ id, name, view }]: each pinned block's `dataModules.view` answer, SB/data-modules/part/views.js:51).
 
 const isRec = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const list = value => (Array.isArray(value) ? value : []);
 
-// `time.overdue` (SD/time/index.js:183): { overdue, pay, due } lists of { id, key, kind, due }. An open fight comes in `opts.fight` (the interaction view); points to spend come from `rpg.sheet` (SB/lean-rpg/sheet-query.js: per member `points`).
+// `time.overdue` (SD/time/index.js:183): { overdue, pay, due } lists of { id, key, kind, due }. Overdue items are the only thing that needs the reader here.
 function needsYou(answers, opts) {
   const out = [];
-  if (isRec(opts.fight) && opts.fight.state && opts.fight.state !== 'end') out.push({ kind: 'fight', title: opts.fight.offer ? 'Foes are standing' : 'A fight is open', detail: opts.fight.offer ? list(opts.fight.names).join(', ') || null : null, go: 'fight' });
-  const owing = list(answers['rpg.sheet']).filter(row => isRec(row) && Number.isFinite(row.points) && row.points > 0);
-  if (owing.length) {
-    const total = owing.reduce((sum, row) => sum + row.points, 0);
-    out.push({ kind: 'points', title: `${total} ${total === 1 ? 'point' : 'points'} to spend`, detail: owing.map(row => text(row.name)).filter(Boolean).join(', ') || null, go: 'party' });
-  }
-  // A companion who asked to join and nobody has answered: kept here until Add to party or No (the card under the reply shows only while that reply is the latest).
-  const joining = list(answers['rpg.joinsOpen']).map(row => text(row?.name)).filter(Boolean);
-  if (joining.length) out.push({ kind: 'join', title: joining.length === 1 ? `${joining[0]} asks to join the party` : `${joining.length} ask to join the party`, detail: joining.length === 1 ? 'Add to party or No, on their page' : joining.join(', '), go: 'people' });
   const overdue = list(answers['time.overdue']?.overdue);
   if (overdue.length) {
     const names = overdue.map(row => text(row.key)).filter(Boolean).join(', ');
@@ -87,7 +78,7 @@ function pinnedOf(pinned) {
 
 export function selectNow(answers = {}, opts = {}) {
   const followed = new Set(list(answers['npc.present']).filter(row => row?.followed === true).map(row => text(row.name)));   // (the store's Follow flag, as people.list gave it)
-  const party = new Set(list(answers['party.actors']).map(row => text(row?.name)));
+  const party = new Set(list(answers['people.travelling']).map(row => text(row?.name)));
   const you = isRec(answers['scene.you']) ? answers['scene.you'] : null;
   return {
     needsYou: needsYou(answers, opts),
@@ -101,8 +92,8 @@ export function selectNow(answers = {}, opts = {}) {
     }),
     ...(list(answers['scene.unrecorded']).length ? { unrecorded: list(answers['scene.unrecorded']).map(text).filter(Boolean) } : {}),
     thisTurn: thisTurn(answers),
-    // `scene.you` (SB/domains/scene.js:102) answers wearing, condition and position (null when unset); the answer is null while the feature is off.
-    you: { look: you ? text(you.wearing) || null : null, position: you ? text(you.position) || null : null, condition: you ? text(you.condition) || null : null },
+    // `scene.you` answers the gear, the outfit and any older wearing (the look is all three), condition and position (null when unset); the answer is null while the feature is off.
+    you: { look: you ? [you.gear, you.outfit, you.wearing].map(text).filter(Boolean).join(', ') || null : null, position: you ? text(you.position) || null : null, condition: you ? text(you.condition) || null : null },
     pinned: pinnedOf(opts.pinned),
   };
 }

@@ -6,15 +6,15 @@ import { checkShape } from '../../../ui/contract/shapes.js';
 import { ANSWERS, GEAR_VIEW, PINNED } from './recorded.js';
 
 describe('selectNow', () => {
-  const now = selectNow(ANSWERS, { torn: GEAR_VIEW, pinned: PINNED, fight: { state: 'choose' } });
+  const now = selectNow(ANSWERS, { torn: GEAR_VIEW, pinned: PINNED });
 
   it('matches the contract', () => {
     assert.deepEqual(checkShape(now, NOW_SHAPE), []);
   });
 
-  it('lists a fight then overdue work under needs you', () => {
-    assert.deepEqual(now.needsYou.map(row => row.kind), ['fight', 'overdue']);
-    assert.equal(now.needsYou[1].detail, 'Pay the guild');
+  it('lists overdue work under needs you', () => {
+    assert.deepEqual(now.needsYou.map(row => row.kind), ['overdue']);
+    assert.equal(now.needsYou[0].detail, 'Pay the guild');
   });
 
   it('builds today from the goal, the trip, the next date and torn gear', () => {
@@ -66,14 +66,6 @@ describe('selectNow', () => {
     const next = { id: 't1', key: 'Pay', kind: 'quest', summary: 'Pay the guild', when: 'Goldwane 14', reached: true };
     assert.equal(selectNow({ 'director.next': next }).today.dueSoon.detail, 'Goldwane 14 · due now');
     assert.equal(selectNow({ 'director.next': next, 'time.overdue': { overdue: [{ id: 't1', key: 'Pay' }] } }).today.dueSoon.detail, 'Goldwane 14 · overdue');
-  });
-
-  it('adds one points row from rpg.sheet (singular for one, names the members), none when nobody has points', () => {
-    const rows = points => selectNow({ 'rpg.sheet': points.map((n, at) => ({ id: `m${at}`, name: `M${at}`, points: n })) }).needsYou;
-    assert.deepEqual(rows([1, 0]), [{ kind: 'points', title: '1 point to spend', detail: 'M0', go: 'party' }]);
-    assert.deepEqual(rows([2, 3]).map(row => [row.title, row.detail]), [['5 points to spend', 'M0, M1']]);
-    assert.deepEqual(rows([0, 0]), []);
-    assert.deepEqual(selectNow({ 'rpg.sheet': null }).needsYou, []);
   });
 });
 

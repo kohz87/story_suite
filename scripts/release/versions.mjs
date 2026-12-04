@@ -1,6 +1,9 @@
 // The places that carry the suite's one version number: reads them, lists the ones that disagree, rewrites them all.
 import fs from 'node:fs';
 import path from 'node:path';
+import { planPackRanges } from './pack-ranges.mjs';
+import { planExampleZips } from '../core/build-example-zip.mjs';
+import { tempDir } from '../temp-dir.mjs';
 
 const jsonField = (text, pick) => pick(JSON.parse(text));
 // Rewrites with the file's own indent and final newline, so a version bump changes only the version lines.
@@ -37,7 +40,25 @@ export function versionProblems(root, expected) {
   return readVersions(root).filter(row => row.version !== expected).map(row => `${row.file} version is ${row.version ?? 'missing'}, package.json says ${expected}`);
 }
 
-/** Writes `version` into every site present; throws, with nothing written, on a malformed version or a site with no version line to replace. */
+// The example zips as they will be once the packs are rewritten: built from a temp copy of examples/packs/ that has the new texts, so nothing
+// in the tree is written before every file and zip is planned.
+function planZips(root, packs) {
+  const own = path.join(root, 'examples/packs');
+  const inside = packs.filter(item => item.file.startsWith(`${own}${path.sep}`));
+  if (!inside.length || !fs.existsSync(own)) return [];
+  const copy = tempDir('release-zips-');
+  try {
+    fs.cpSync(own, copy, { recursive: true });
+    for (const item of inside) fs.writeFileSync(path.join(copy, path.relative(own, item.file)), item.text);
+    return planExampleZips(root, copy).map(zip => ({ file: zip.file, text: zip.bytes }));
+  } finally { fs.rmSync(copy, { recursive: true, force: true }); }
+}
+
+/**
+ * Writes `version` into every site present, sets each bundled pack's requires.suite to `^<major>.<minor>` and rebuilds the example zips
+ * that are there. Everything is planned first: on a malformed version, a site or pack with no version line to replace, or a zip that cannot be
+ * built, it throws with nothing written.
+ */
 export function writeVersions(root, version) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`release: "${version}" is not a version like 0.1.0`);
   const planned = VERSION_SITES.filter(site => fs.existsSync(path.join(root, site.file))).map(site => {
@@ -45,5 +66,7 @@ export function writeVersions(root, version) {
     if (site.read(text) === null) throw new Error(`release: ${site.file} has no version line to update`);
     return { file: path.join(root, site.file), text: site.write(text, version) };
   });
-  for (const item of planned) fs.writeFileSync(item.file, item.text);
+  const packs = planPackRanges(root, version);
+  const zips = planZips(root, packs);
+  for (const item of [...planned, ...packs, ...zips]) fs.writeFileSync(item.file, item.text);
 }

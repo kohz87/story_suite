@@ -1,0 +1,64 @@
+// The Bag v4 answers (H22): `inventory.bagEdit`, the Bag Edit window's model with the limits the chat holds, and `inventory.loads`, each
+// person's load against their limit (the reader, then everyone travelling with you). Read only.
+
+import { isPlainObject } from '../scene/domains/common.js';
+import { bagTableModel } from './bag-table-model.js';
+import { keepsakePeople } from './keepsake-people.js';
+import { membersOf } from './validate-parts/party.js';
+import { personLoad } from './load-people.js';
+import { loadLimitOf } from './load-limit.js';
+import { limitLevel } from './bag-tree-loads.js';
+import { readerLoad } from './queries-parts/own-load.js';
+import { WALLET_KEY, resolveCurrency } from './money.js';
+import { kitOpen } from './edit-parts/kit.js';
+
+const settingsOf = env => { try { return env?.settings?.() ?? {}; } catch { return {}; } };
+const keepsakesOf = (state, id) => keepsakePeople(state).find(person => person.id === id)?.keepsakes ?? [];
+const copy = value => (isPlainObject(value) ? { ...value } : {});
+// The scene's mounts and carts with the party (load-animals.js), as the reader's carriers: `{ stack: null, name, kind: 'mount', carry, scene: true }`.
+const sceneMounts = picture => picture.animals.filter(row => row.withParty).map(row => ({ stack: null, name: row.name, kind: 'mount', carry: row.carry, scene: true }));
+
+/**
+ * `inventory.bagEdit { people }` (`people`: who travels with you, `[{ id, name }]`): the Bag Edit model (bag-table-model.js), each person with
+ * the keepsakes NPC State holds for them (H20), and (H22) `limits` and `caps` as the chat holds them, `here` (the scene's place) and
+ * `loadLimit` (the load setting: your base when the chat has none of its own) and `mounts` (the scene's mounts and carts with you, `[{ name,
+ * carry }]`: they add to your limit); (H25) `purse` (your wallet in the smallest unit), `currency` (inventory.currency's) and `starting` (true
+ * while the story has not begun: a purse set then is the starting purse).
+ */
+export function bagEditAnswer(state, args, env, tools = null) {
+    const inv = state?.domains?.inventory;
+    const model = bagTableModel(inv, { people: Array.isArray(args?.people) ? args.people : [] });
+    return {
+        ...model,
+        people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id) })),
+        limits: copy(inv?.limits), caps: copy(inv?.caps), here: String(state?.domains?.scene?.place?.name ?? ''),
+        loadLimit: loadLimitOf(settingsOf(env).loadLimit),
+        mounts: sceneMounts(readerLoad(state, tools, env)).map(({ name, carry }) => ({ name, carry })),
+        purse: Number.isSafeInteger(inv?.wallets?.party?.[WALLET_KEY]) ? inv.wallets.party[WALLET_KEY] : 0,
+        currency: resolveCurrency(settingsOf(env)), starting: kitOpen(env),
+    };
+}
+
+/**
+ * `inventory.loads`: `[{ owner, name, gender, load, limit, base, carriers, encumbered, level }]` (`level`: 'over' past the limit, 'at' right at it, else 'normal'), the reader first ('party', named by the persona,
+ * else 'You'), then each person travelling with you (away ones too) with the keepsakes they keep counted (load-people.js).
+ */
+export function loadsAnswer(state, tools, env) {
+    const inv = state?.domains?.inventory;
+    const query = (name, args) => tools?.query?.(name, args);
+    let persona = null;
+    try { persona = query('persona.name'); } catch { persona = null; }
+    const fixed = settingsOf(env).loadLimit;
+    // (yours as items.carry has it: your carriers and the scene's mounts and carts with you)
+    const own = readerLoad(state, tools, env);
+    const reader = {
+        owner: 'party', base: own.base, carriers: [...own.carriers, ...sceneMounts(own)], limit: own.capacity, load: own.load, encumbered: own.encumbered,
+        name: typeof persona === 'string' && persona.trim() ? persona.trim() : 'You', gender: '',
+    };
+    const npcs = state?.domains?.people?.npcs ?? {};
+    const others = membersOf(query, { withAway: true }).map(member => ({
+        ...personLoad(inv, member.id, { fixed, keepsakes: keepsakesOf(state, member.id).length }),
+        name: member.name, gender: String(npcs[member.id]?.gender ?? ''),
+    }));
+    return [reader, ...others].map(row => ({ ...row, level: limitLevel(row.load, row.limit) }));
+}

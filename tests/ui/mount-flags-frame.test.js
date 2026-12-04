@@ -1,4 +1,4 @@
-// Pins the mount's per-frame reads: a burst of port events reads the light flags view once a frame (never the card, fight or scene views for them),
+// Pins the mount's per-frame reads: a burst of port events reads the light flags view once a frame (never the card or scene views for them),
 // the card once (its sky too), and nothing but the flags while the suite is closed; the flags are applied before the tab draws in that frame.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ function countingPort() {
     count[tab] = (count[tab] ?? 0) + 1;
     order.push(tab);
     if (tab === 'flags') return structuredClone(state.flags);
-    if (tab === 'now' || tab === 'party') return { ...base.view(tab), n: state.now };
+    if (tab === 'now' || tab === 'bag') return { ...base.view(tab), n: state.now };
     return base.view(tab, args);
   };
   const reset = () => { for (const k of Object.keys(count)) delete count[k]; order.length = 0; };
@@ -37,7 +37,7 @@ test('a burst of port events with the suite open reads flags, card and tab once 
   for (const event of EVENTS) p.emit(event);
   assert.deepEqual(p.count, {}, 'nothing is read before the frame');
   f.run();
-  assert.deepEqual(p.count, { flags: 1, card: 1, now: 1, party: 1 }, 'one read each (now feeds Needs you): no card, fight or scene reads for the flags, one card read for the card and its sky');
+  assert.deepEqual(p.count, { flags: 1, card: 1, bag: 1, now: 1 }, 'one read each (now feeds Needs you): no card or scene reads for the flags, one card read for the card and its sky');
   suite.destroy();
 });
 
@@ -54,38 +54,18 @@ test('while the suite is closed port events read only the flags; open reads the 
   assert.deepEqual(p.count, { flags: 3 }, 'three frames: the flags each time, never the card or the Now tab');
   p.state.now = 7;
   suite.open();
-  assert.deepEqual(p.count, { flags: 3, card: 1, now: 2, party: 2 }, 'open: the card once, Now twice (Needs you and the You line on Party), the tab once; the flags were kept current');
-  assert.ok(doc.body.querySelector('[data-tab="party"]'), 'the Party tab is drawn on open');
+  assert.deepEqual(p.count, { flags: 3, card: 1, bag: 1, now: 1 }, 'open: the card once, Now once (Needs you), the tab once; the flags were kept current');
+  assert.ok(doc.body.querySelector('[data-tab="bag"]'), 'the Bag tab is drawn on open');
   assert.ok(doc.body.querySelector('[data-card="character"]'), 'the card is drawn on open');
   suite.destroy();
 });
 
-test('a fight that begins is in the tab strip and in the flags the tab is drawn with, in the same frame', () => {
-  const doc = installFakeDom();
-  const f = manual();
-  const p = countingPort();
-  const seen = [];
-  const suite = mountSuite({ port: p.port, doc, schedule: f.schedule, tabs: { party: (vm, ctx) => { seen.push(ctx.flags.fightOpen); return doc.createElement('i'); } } });
-  suite.open();
-  f.run();
-  seen.length = 0;
-  p.reset();
-  p.state.flags = { ...p.state.flags, fightOpen: true };
-  p.state.now = 1;
-  p.emit('head');
-  f.run();
-  assert.equal(suite.tabHost.tabs().includes('fight'), true);
-  assert.deepEqual(seen, [true], 'the Party tab was drawn once, after the flags');
-  assert.deepEqual(p.order, ['flags', 'card', 'party', 'now']);
-  suite.destroy();
-});
-
-test('a port without a flags view is read the old way: card, scene and fight', () => {
+test('a port without a flags view is read the old way: card and scene', () => {
   const doc = installFakeDom();
   const base = createFakePort();
   const count = {};
   const port = { ...base, view: (tab, args) => { count[tab] = (count[tab] ?? 0) + 1; return base.view(tab, args); } };
   const suite = mountSuite({ port, doc });
-  assert.deepEqual(count, { flags: 1, scene: 1, card: 1, fight: 1 });
+  assert.deepEqual(count, { flags: 1, scene: 1 });
   suite.destroy();
 });

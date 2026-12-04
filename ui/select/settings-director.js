@@ -5,8 +5,9 @@ import { BUILTIN_MODULES } from '../../core/modules-list.js';
 import { SETTINGS_SCHEMA as NPC_SCHEMA, SETTINGS_DEFAULTS as NPC_DEFAULTS } from '../../modules/people/meters/npc-meters-schema.js';
 import { DIRECTOR_ROWS, SCENE_SPOILERS } from './director-rows.js';
 
-const SCHEMAS = { 'story-director': BUILTIN_MODULES.find(m => m.id === 'story-director')?.settings?.schema ?? {}, 'npc-state-delta': NPC_SCHEMA };
-const DEFAULTS = { 'story-director': BUILTIN_MODULES.find(m => m.id === 'story-director')?.settings?.defaults ?? {}, 'npc-state-delta': NPC_DEFAULTS };
+const builtIn = id => BUILTIN_MODULES.find(m => m.id === id)?.settings;
+const SCHEMAS = { 'story-director': builtIn('story-director')?.schema ?? {}, checks: builtIn('checks')?.schema ?? {}, 'npc-state-delta': NPC_SCHEMA };
+const DEFAULTS = { 'story-director': builtIn('story-director')?.defaults ?? {}, checks: builtIn('checks')?.defaults ?? {}, 'npc-state-delta': NPC_DEFAULTS };
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** The schema field a Director row is backed by, or null. */

@@ -37,8 +37,8 @@ export const clockModule = {
     queries: { 'director.time': state => ({ minutes: state?.domains?.director?.time?.minutes ?? null }) },
 };
 
-export async function suite({ records = dossiers(), clock = true, allowance, features = null, settings = {}, modules = [], lines = false, players = [], levelOn = false } = {}) {
-    const host = await createHost({ settings: { modules: { [MODULE_ID]: { ...settings } }, ...(features ? { features: { ...features } } : {}) }, modules: [...(clock ? [clockModule] : []), ...modules] });
+export async function suite({ records = dossiers(), clock = true, allowance, features = null, settings = {}, modules = [], lines = false, players = [], levelOn = false, user = null } = {}) {
+    const host = await createHost({ settings: { modules: { [MODULE_ID]: { ...settings } }, ...(features ? { features: { ...features } } : {}) }, modules: [...(clock ? [clockModule] : []), ...modules], ...(user ? { st: { user } } : {}) });
     const box = { ready: Promise.resolve(host.sdk), sdk: host.sdk };
     const delta = { records };
     const api = {

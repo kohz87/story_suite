@@ -1,4 +1,5 @@
 // The editor's own controls for dossier fields, what each shows, and which the reader left untouched.
+import { RANK_NAMES } from '../../../skills/ranks.js';
 
 // The editor's own controls for dossier fields: element id (after people_edit_), the label the
 // reader sees, and for a text the most the stored record keeps (normalizeNpcRecord; for a lockable
@@ -31,8 +32,11 @@ export const EDITOR_FIELDS = Object.freeze({
     keepsakes: { id: 'keepsakes', label: 'Keepsakes', max: null, list: true, pairs: true },
 });
 
-// A pair entry as the editor's line: "Name — description" (the name alone when it has no description).
-const pairLine = entry => (entry?.description ? `${entry.name} — ${entry.description}` : String(entry?.name ?? ''));
+// A pair entry as the editor's line: "Name [Rank] — description" (the rank only above Novice; the name alone when it has no description).
+const pairLine = entry => {
+    const head = entry?.rank > 0 ? `${entry.name} [${RANK_NAMES[entry.rank]}]` : String(entry?.name ?? '');
+    return entry?.description ? `${head} — ${entry.description}` : head;
+};
 
 // The text the editor shows for a field of this record.
 export function editorShownValue(npc, key) {

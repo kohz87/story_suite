@@ -7,39 +7,34 @@ test('fixture("default") returns plain-JSON card, now, chat, and people', () => 
   assert.equal(vm.card.rpg, true);
   assert.equal(vm.card.scene.time, '9:30 am');
   assert.equal(vm.card.bars.length, 3);
-  assert.equal(vm.now.needsYou.length, 2);
+  assert.equal(vm.now.needsYou.length, 1);
   assert.equal(vm.now.here.length, 4);
   assert.equal(vm.now.thisTurn.count, 10);
   assert.equal(vm.chat.replies.at(-1).changes.length, 10);
   assert.equal(vm.chat.head.actions.overdue.n, 1);
-  assert.equal(vm.chat.head.actions.points.n, 1);
   assert.equal(vm.chat.replies.at(-1).here.length, 4);
   assert.equal(vm.people.counts.deceased, 2);
   assert.equal(vm.people.notSeenLately, 1);
 });
 
-test('fixture("rpgOff") hides RPG-only card fields, points-to-spend, and torn gear', () => {
+test('fixture("rpgOff") hides the level and bar card fields and torn gear', () => {
   const vm = fixture('rpgOff');
   assert.equal(vm.card.rpg, false);
   assert.equal(vm.card.you.levelText, null);
   assert.equal(vm.card.chips.soakPct, null);
-  assert.equal(vm.card.chips.party, null);
   assert.equal(vm.card.chips.pace.kmDay, 20);
   assert.deepEqual(vm.card.bars, []);
   assert.equal(vm.card.exp, null);
   assert.equal(vm.now.needsYou.length, 1);
   assert.deepEqual(vm.now.today.torn, []);
-  assert.equal(vm.chat.head.actions.points, null);
-  assert.deepEqual(vm.chat.replies.at(-1).top.pools, []);
+  assert.equal(vm.chat.replies.at(-1).closed.you.rank, null);
 });
 
-test('fixture("fightOpen") switches to 2:10 pm Auvoth bridge with party only', () => {
+test('fixture("fightOpen") switches to 2:10 pm Auvoth bridge', () => {
   const vm = fixture('fightOpen');
   assert.equal(vm.card.scene.time, '2:10 pm');
   assert.equal(vm.now.today.trip.state, 'road');
-  assert.equal(vm.now.needsYou.length, 3);
-  assert.equal(vm.now.needsYou[0].kind, 'fight');
-  assert.equal(vm.chat.head.actions.fight, true);
+  assert.deepEqual(vm.now.needsYou.map(n => n.kind), ['overdue']);
   assert.deepEqual(vm.chat.replies.at(-1).here.map(p => p.personId), ['torka', 'brann', 'rika']);
 });
 

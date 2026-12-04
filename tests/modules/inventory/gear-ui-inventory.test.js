@@ -1,13 +1,11 @@
-// Gear in fights, the screens (`story-block.gear`): the Inventory tab's Carry card and rows, gear.view,
+// Gear, the screens: the Inventory tab's Carry card and rows, gear.view,
 // Settings card, and the bag list + folded Worn row.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createHost } from '../../../testkit/index.js';
-import { createCoreModule } from '../../../modules/scene/domains/index.js';
 import { createHarness } from './helpers/fake-ctx.js';
 import { settle, text } from '../../ui/screens/helpers.js';
-import { FIGHT, dump, gearHost } from '../../core/helpers/gear-ui-state.js';
+import { gearHost } from '../../core/helpers/gear-ui-state.js';
 import { createWornFoldWidget, WORN_FOLD_WIDGET } from '../../../packs/screens/defaults/inventory-add.js';
 import { BAG, buttonsOf, crewState, draw, foldWidgets, groupRows, headings, memory, names, rowOf } from './gear-ui.helpers.js';
 
@@ -46,28 +44,25 @@ test('the Carry card\'s colour bands: normal under 80 %, yellow Heavy load from 
     assert.deepEqual(await at(31), { numbers: '31 / 30', classes: ['over'], state: 'Encumbered: AGI and DEX −2' }, 'over the limit');
 });
 
-test('Inventory rows, gear on: rarity colour and word, slot chip, Equipped · owner, stat bonus, condition bar and word; broken says no bonus', async t => {
+test('Inventory rows, gear on: rarity colour and word, no slot chip, Equipped · owner, condition bar and word; broken says it gives nothing', async t => {
     const host = await gearHost(t);
     const { el } = draw(host);
     const cane = rowOf(el, 'Cane Sword');
     assert.ok(cane.classList.contains('r-rare'), 'the rarity colour is on the row');
     assert.equal(text(cane.querySelector('.rarity')), 'rare');
-    assert.equal(text(cane.querySelector('.chip.slot')), 'weapon');
+    assert.equal(cane.querySelector('.chip.slot'), null, 'H26: no slot chip');
     assert.equal(text(cane.querySelector('.chip.worn-by')), 'Equipped · You');
-    assert.equal(text(cane.querySelector('.gear-line .bonus')), '+3 AGI');
     assert.equal(text(cane.querySelector('.cword')), 'Worn', 'one step down: worn');
     assert.ok(cane.querySelector('.cbar.w-worn'));
     const cap = rowOf(el, 'Iron Cap');
     assert.equal(text(cap.querySelector('.cword')), 'Good');
     assert.equal(cap.querySelector('.cbar').classList.contains('w-worn'), false);
-    assert.equal(text(cap.querySelector('.gear-line .bonus')), '+2 VIT');
     const jerkin = rowOf(el, 'Boiled Leather Jerkin');
     assert.equal(text(jerkin.querySelector('.cword')), 'Torn', 'two steps: torn (the body armour takes the blow)');
     assert.ok(jerkin.querySelector('.cbar.w-torn'));
     const buckler = rowOf(el, 'Oak Buckler');
-    assert.equal(text(buckler.querySelector('.cword')), 'Broken — no bonus', 'three steps: broken');
+    assert.equal(text(buckler.querySelector('.cword')), 'Broken — gives nothing', 'three steps: broken');
     assert.ok(buckler.querySelector('.cbar.w-broken') && buckler.classList.contains('broken'));
-    assert.equal(text(buckler.querySelector('.gear-line .bonus')), '+2 VIT', 'what it would give is still shown; the word says it gives none');
     // Not worn: no Equipped chip; goods and consumables have no bar.
     const salve = rowOf(el, 'Healing Salve');
     assert.equal(salve.querySelector('.chip.worn-by'), null);
@@ -79,49 +74,33 @@ test('Inventory rows, gear on: rarity colour and word, slot chip, Equipped · ow
     assert.equal(el.querySelectorAll('.filter select').length, 2);
 });
 
-test('gear off: the Inventory screen renders exactly as it did before the feature existed', async t => {
-    const host = await gearHost(t, { gear: false });
-    const { el, view, problems } = draw(host);
-    assert.deepEqual([view.warnings, problems], [[], []]);
-    assert.equal(dump(el), readFileSync(new URL('../../core/fixtures/inventory-gear-off.html', import.meta.url), 'utf8'));
-    assert.equal(el.querySelector('.carry-sec'), null);
-    assert.equal(el.querySelector('.ss-w-inventory-add button').classList.contains('ss-tap-pill'), false, 'the add button is the one it always was');
-    assert.equal(el.querySelector('.inv').classList.contains('gear'), false);
-    // The switch on with the RPG off is as off.
-    const half = await createHost({ modules: [FIGHT], settings: { features: { 'story-block.gear': true } } });
-    t.after(() => half.close());
-    assert.equal(half.sdk.query('gear.view', {}), null);
-});
-
 test('gear.view: the persona is the main wearer, members follow; the breakdown, a mount left elsewhere, and a member\'s slots by name', () => {
     const { module, state } = crewState();
-    state.domains.inventory.stacks.it_dagg0001.owner = 'ac_ren00001';
+    state.domains.inventory.stacks.it_dagg0001.owner = 'npc_ren';
     state.domains.inventory.stacks.it_dagg0001.equipped = 'weapon';
     state.domains.inventory.defs['pack.fantasy/dagger'].slot = 'weapon';
     state.domains.inventory.defs['pack.fantasy/dagger'].rarity = 'rare';
     const h = createHarness([module], { state });
     const view = h.query('gear.view', {});
-    assert.deepEqual(view.owners, [{ value: 'party', label: 'Astra' }, { value: 'ac_ren00001', label: 'Ren' }]);
-    assert.equal(view.carry.breakdown, 'Carries 30 \u00b7 Ren carries 30');
+    assert.deepEqual(view.owners, [{ value: 'party', label: 'Astra' }, { value: 'npc_ren', label: 'Ren' }]);
+    assert.equal(view.carry.breakdown, 'Carries 30');
     assert.deepEqual(view.carry.away, ['Skiff +100 \u00b7 moored at Eel Wharf, not with you']);
     assert.equal(view.rows.it_dagg0001.by, 'Ren');
     assert.equal(view.rows.it_sword001.by, '');
     const ren = h.query('gear.view', { who: 'Ren' });
-    assert.deepEqual([ren.owner, ren.slots.weapon.name, ren.slots.weapon.bonus, ren.slots.head], ['ac_ren00001', 'Dagger', '+3 DEX', null]);
+    assert.deepEqual([ren.owner, ren.slots.weapon.name, ren.slots.weapon.rarity, ren.slots.head], ['npc_ren', 'Dagger', 'rare', null]);
     const own = h.query('gear.view', { who: 'Whoever', own: true });
     assert.equal(own.owner, 'party', 'the reader\'s own card is the party\'s bag');
     assert.deepEqual(Object.values(h.query('gear.view', { who: 'Nobody' }).slots).filter(Boolean), [], 'an unknown name wears nothing');
-    assert.equal(createHarness([createCoreModule({ hooks: () => [], settings: () => ({}) })], { state }).query('gear.view', {}), null, 'off: nothing');
 });
 
-test('Inventory, gear on: Equipment lists only the pieces nobody wears, each keeping its bonus, condition and rarity colour, with Equip; Carry still counts everything', async t => {
+test('Inventory, gear on: Equipment lists only the pieces nobody wears, each keeping its condition and rarity colour, with Equip; Carry still counts everything', async t => {
     const host = await gearHost(t, { extra: BAG });
     const folded = draw(host, { draft: {}, widgets: foldWidgets(memory()) });
     const rows = groupRows(folded.el, 'equipment');
     assert.deepEqual(names(rows), ['Grey Hood', 'Skinner Billhook'], 'the five worn pieces are not listed here');
     const billhook = rowOf(folded.el, 'Skinner Billhook');
     assert.ok(billhook.classList.contains('r-uncommon'));
-    assert.equal(text(billhook.querySelector('.gear-line .bonus')), '+2 STR');
     assert.equal(text(billhook.querySelector('.cword')), 'Good');
     assert.ok(billhook.querySelector('.cbar'));
     assert.deepEqual(rows.map(row => buttonsOf(row, 'Equip').length), [1, 1]);
@@ -130,7 +109,7 @@ test('Inventory, gear on: Equipment lists only the pieces nobody wears, each kee
     // The load counts every piece owned, worn or not.
     const opened = draw(host);
     assert.equal(text(folded.el.querySelector('.carry-num')), text(opened.el.querySelector('.carry-num')));
-    // Equip: choose the wearer; the taken weapon slot swaps and the Cane Sword goes back to the bag.
+    // Equip: choose the wearer; nothing is put away to make room (H26, no slots): the Cane Sword stays on.
     buttonsOf(billhook, 'Equip')[0].click();
     const who = buttonsOf(billhook.querySelector('.fold.use-on'), 'You');
     assert.equal(who.length, 1);
@@ -140,8 +119,8 @@ test('Inventory, gear on: Equipment lists only the pieces nobody wears, each kee
     const sword = stacks.find(stack => stack.def.endsWith('cane-sword') || /cane/i.test(stack.def));
     const hook = stacks.find(stack => /billhook/i.test(stack.def));
     assert.equal(hook.equipped, 'weapon');
-    assert.equal(sword?.equipped ?? null, null, 'the old piece is back in the bag');
-    assert.deepEqual(names(groupRows(draw(host, { draft: {}, widgets: foldWidgets(memory()) }).el, 'equipment')).sort(), ['Cane Sword', 'Grey Hood']);
+    assert.equal(sword?.equipped ?? null, 'weapon', 'the old piece stays on');
+    assert.deepEqual(names(groupRows(draw(host, { draft: {}, widgets: foldWidgets(memory()) }).el, 'equipment')).sort(), ['Grey Hood']);
 });
 
 test('Inventory, gear on: the Worn (N) row is folded by default with "wearer count"; opened it groups the worn pieces by wearer with Unequip; the choice is kept per chat on this device', async t => {
@@ -161,7 +140,6 @@ test('Inventory, gear on: the Worn (N) row is folded by default with "wearer cou
     assert.deepEqual(groups.map(group => text(group.querySelector('h4'))), ['You']);
     const worn = groups[0].querySelectorAll('li.item');
     assert.deepEqual(names(worn).sort(), ['Boiled Leather Jerkin', 'Cane Sword', 'Iron Cap', 'Moss-Agate Ring', 'Oak Buckler']);
-    assert.equal(text(rowOf(first.el, 'Cane Sword').querySelector('.gear-line .bonus')), '+3 AGI');
     assert.ok(rowOf(first.el, 'Cane Sword').classList.contains('r-rare'));
     assert.equal(buttonsOf(rowOf(first.el, 'Cane Sword'), 'Unequip').length, 1);
     assert.ok(rowOf(first.el, 'Cane Sword').querySelector('.ss-w-editable-pencil'), 'Edit stays on a worn row');

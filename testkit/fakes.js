@@ -91,16 +91,6 @@ export function createFakeStore({ chat, save = async () => {} }) {
             sync(index);
             dirty = true;
         },
-        setPracticeRule(index) {
-            data(index).practiceRule = 'rolls';
-            sync(index);
-            dirty = true;
-        },
-        setFoeCap(index) {
-            data(index).foeCap = 20;
-            sync(index);
-            dirty = true;
-        },
         setRuleMarks(index, names) {
             data(index).rules = [...new Set([...(data(index).rules ?? []), ...(names ?? [])])].sort();
             sync(index);
@@ -183,6 +173,7 @@ export function createFakeBus({ store, registry, settings = () => ({}) }) {
             // A count set rather than moved (SPEC §2.2): the fake bus stores whole domains, so nothing to mark.
             absolute() {},
             ifThere() {},
+            whileSame() {},
             unique() {},
         };
         let out;

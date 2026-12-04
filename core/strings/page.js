@@ -28,8 +28,6 @@ export const PAGE_STRINGS = {
         status: 'Story Suite {version} · {modules}',
         settings: 'Story Suite settings',
         panel: 'Story panel',
-        hud: 'Status strip above the message box',
-        hudTitle: 'Show the status strip (health, place…) above the message box',
     },
     menu: {
         suite: 'Story Suite',
@@ -37,16 +35,12 @@ export const PAGE_STRINGS = {
 
     // Story Block's own features (MODULES §F100), in Settings → Features.
     features: {
-        hud: 'Status strip',
-        hudDescribe: 'The strip above the message box with the story at a glance (health, place…).',
         cards: 'Cards under replies',
         cardsDescribe: 'The modules\' cards under the newest reply: a companion who may join, the death notice and a block\'s own cards.',
         inspector: 'State inspector',
         inspectorDescribe: 'A read-only Inspector screen: any reply\'s story state as a tree you can search, what changed since the reply before, its receipts and its problems.',
         savepoints: 'Save points',
         savepointsDescribe: 'A Save point button on Home keeps the moment as a named branch of the chat, listed with Return here.',
-        leanRpg: 'RPG',
-        leanRpgDescribe: 'Party cards with stage bars, automatic dice for fights and checks, and a battle log in the reply. Uses the RPG block templates.',
         choices: 'Choices',
         choicesDescribe: 'The story offers 2 to 4 short next moves as buttons under the latest reply. A click only puts the words in your message box; you still send, edit or ignore them.',
         chatter: 'Inner chatter',
@@ -103,7 +97,7 @@ export const PAGE_STRINGS = {
     // The small notes under a reply (MODULES §F40).
     notes: {
         missing: 'No change lines came with this reply, so nothing in it changed the story.',
-        missingTitle: 'If something did change, edit the reply to add its <Changes> block, then press Re-read.',
+        missingTitle: 'If something did change, edit the reply to add its <Changes> block; saving the edit reads it.',
         edited: 'This reply was edited. The story keeps its changes as they were until you Re-read it.',
         reread: 'Re-read',
         rereadTitle: 'Read this reply\'s <Changes> block again and replace what it changed',
@@ -133,11 +127,6 @@ export const PAGE_STRINGS = {
         assistLate: '(assist, from the previous reply)',
         assistTitle: 'Read by the Assist safety net: the story told it, the reply\'s change lines left it out.',
         unknownKind: 'no module keeps "{kind}"',
-        loot: 'Loot',
-        lootPick: 'Tick what to take, then Take selected.',
-        lootTake: 'Take selected',
-        lootTakeTitle: 'Put the things you ticked in the party\'s bag',
-        lootTaken: 'Taken.',
         movedTo: 'Moved to',
         hereLabel: 'here now',
         roll: ' (Roll {roll})',
@@ -172,8 +161,6 @@ export const PAGE_STRINGS = {
         nobody: 'no one else here',
         two: '{a} and {b}',
         many: '{first} and {n} more',
-        lootOne: '1 thing to pick up',
-        lootMany: '{n} things to pick up',
         assistedOne: '1 line from the safety net (assist)',
         assistedMany: '{n} lines from the safety net (assist)',
         refusedOne: '1 line not applied',

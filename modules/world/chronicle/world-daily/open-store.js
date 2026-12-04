@@ -6,7 +6,7 @@
 // The daily step reads only what is stored: an answer that is not stored when the day crosses leaves the slot waiting (settled after the
 // reply that stores it). Everything here is off with the world-events switch.
 
-import { slotValue } from '../../../rpg/slot.js';
+import { slotValue } from '../../../../core/slot.js';
 import { worldEventsOn, WORLD_EVENTS_FEATURE } from '../conditions/feature.js';
 import { ledgerOf, storeOpen } from '../conditions/ledger.js';
 import { yearOf } from '../conditions/director-calls.js';
@@ -19,6 +19,7 @@ import { tempoOf } from './tempo.js';
 import { tickInputs } from './cast-tie.js';
 import { partyRegionOf, seatRegionOf } from './party-region.js';
 import { unheldFacts } from './holding-facts.js';
+import { unbornOnDay } from '../../../cast/cast/entries-parts/born.js';
 import { ask as askQuery } from '../queries-parts/shared-ask.js';
 
 export const OPEN = 'chronicle.world.open';
@@ -59,13 +60,13 @@ function inputOf(view) {
     const query = (name, args) => view.query(name, args);
     const tie = tickInputs({ query }, view.state.domains.cast, world.cast);
     const tempo = tempoOf(typeof view.settings === 'function' ? view.settings() : view.settings);
-    return { state, table: chronicle.conditions ?? {}, world, seed, marks, opens: marks.open, minutes, tempo, calendar: askQuery(query, 'director.calendar', {}), met: tie.met, withYou: tie.withYou, positions: tie.positions, partyRegion: partyRegionOf(query, view.state), seatRegion: seatRegionOf(query), unheld: unheldFacts(query) };
+    return { state, table: chronicle.conditions ?? {}, world, seed, marks, opens: marks.open, minutes, tempo, calendar: askQuery(query, 'director.calendar', {}), met: tie.met, withYou: tie.withYou, positions: tie.positions, partyRegion: partyRegionOf(query, view.state), seatRegion: seatRegionOf(query), unheld: unheldFacts(query), unborn: unbornOnDay(view.state.domains.cast, world.cast, askQuery(query, 'director.calendar', {})) };
 }
 
 /** Starts the asking for the slots waiting and the ones tomorrow's roll makes (a dry run: nothing is written). Never awaits. Returns the keys of those slots. */
 function ask(view, input) {
-    const { state, table, world, seed, marks, opens, tempo, calendar, met, withYou, positions, partyRegion, seatRegion, unheld } = input;
-    const dry = runDays({ state, table, world, today: Math.floor(input.minutes / DAY) + 1, seed, marks, opens, tempo, calendar, met, withYou, positions, partyRegion, seatRegion, unheld });
+    const { state, table, world, seed, marks, opens, tempo, calendar, met, withYou, positions, partyRegion, seatRegion, unheld, unborn } = input;
+    const dry = runDays({ state, table, world, today: Math.floor(input.minutes / DAY) + 1, seed, marks, opens, tempo, calendar, met, withYou, positions, partyRegion, seatRegion, unheld, unborn });
     const slots = dry?.daily.pending ?? input.state.pending ?? [];
     if (slots.length) openAsker.kick(view, input, slots);
     return new Set(slots.map(slot => slot.key));

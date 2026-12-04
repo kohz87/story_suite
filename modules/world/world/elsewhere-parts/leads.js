@@ -22,12 +22,21 @@ export function leadsOf(state, tools) {
     const calendar = calendarFrom(query);
     const fromDefault = tryQuery(query, 'director.time', {}, null)?.fromDefault === true;
     const threads = isRecord(state?.domains?.director?.threads) ? Object.values(state.domains.director.threads).filter(isRecord) : [];
+    // The threads a reply's own line wrote (a "+ hook" the story told): the planner's threads come from its own commands, never from a reply.
+    let receipts = [];
+    try { receipts = typeof tools?.receipts === 'function' ? tools.receipts() ?? [] : []; } catch { receipts = []; }
+    const told = new Set(receipts.map(entry => entry?.receipt ?? entry).filter(r => isRecord(r) && (r.type === 'capture.hook' || r.type === 'capture.quest') && r.cause !== 'ui').map(r => r.data?.thread).filter(Boolean));
     const out = [];
     for (const thread of threads) {
-        if (thread.kind !== 'hook' || thread.status !== 'active' || thread.ended || thread.offer || thread.track?.arc) continue;
+        // A planner offer or a thread the arc planner made stays hidden; a hook a reply's line wrote is a lead even after the planner took it into an arc
+        // (its Next line, the planner's words, is never shown).
+        if (thread.kind !== 'hook' || thread.status !== 'active' || thread.ended) continue;
+        if ((thread.offer || thread.track?.arc) && !told.has(thread.id)) continue;
         const name = cut(thread.key, 80);
-        const heard = cut(thread.summary, SUMMARY_CHARS);
-        if (!name || hidden.behind.has(lineKey(name)) || namesHidden(heard, hidden.words)) continue;
+        // (a summary that names someone or something the player must not see yet is left out, not the lead: they heard of the lead itself)
+        const said = cut(thread.summary, SUMMARY_CHARS);
+        if (!name || hidden.behind.has(lineKey(name)) || namesHidden(name, hidden.words)) continue;
+        const heard = namesHidden(said, hidden.words) ? '' : said;
         const at = isInt(thread.track?.created?.time) ? thread.track.created.time : null;
         out.push({
             id: cut(thread.id, 80),
@@ -36,6 +45,7 @@ export function leadsOf(state, tools) {
             heardAgo: ageOf(now, at),
             where: cut(thread.fields?.where ?? thread.fields?.place, 80),
             giver: cut(thread.fields?.giver, 80),
+            reward: cut(thread.fields?.reward, 80),
             ...lapseOf(thread, { calendar, now, fromDefault }),
             at,
         });

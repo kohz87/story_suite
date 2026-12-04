@@ -16,7 +16,7 @@
 // no SillyTavern.
 // Public face: re-exports its parts.
 
-export { FEATURE_OFF, GEAR_FEATURE, CORE_FEATURE, CORE_LEGACY } from './features-parts/names.js';
+export { FEATURE_OFF, CORE_FEATURE, CORE_LEGACY } from './features-parts/names.js';
 export { FEATURE_KEYS, PRESET_NAMES, PRESET_KEYS, NEEDS_KEYS } from './features-parts/shape.js';
 export { WHY_MAX, LABEL_MAX, DESCRIBE_MAX } from './features-parts/limits.js';
 export { NEEDS_HINT, PROMPT_HINT } from './features-parts/hints.js';

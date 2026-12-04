@@ -1,10 +1,12 @@
 // The owner's rule for story-action buttons (CLAUDE.md non-negotiable 9). Change it here, nowhere else.
 
-const own = Object.freeze(['story-block/fight']);
+import { travelKey } from './travelling.js';
+
+const own = Object.freeze([]);
 
 export const STORY_ACTION_POLICY = Object.freeze({
     choosers: 'own',
-    partyKinds: own,
+    travellingKinds: own,
     othersBy: 'code-or-model',
 });
 
@@ -24,10 +26,12 @@ export function policyProblem(policy, kindId, actors, input) {
     const wanted = String(input?.actor ?? '');
     const actor = list.find(item => String(item?.id ?? '') === wanted) ?? null;
     if (!actor) return refusal(kindId, `That actor is not on the ${title}.`);
-    const party = policy?.party === true || policy?.choosers === 'party' || (Array.isArray(policy?.partyKinds) && policy.partyKinds.includes(kindId));
-    if (party ? actor.party !== true : actor.player !== true) {
-        return refusal(kindId, party
-            ? `You can only choose for your party in the ${title}.`
+    if (actor.player === true) return null;
+    // `policy.travelling`: the keys of everyone travelling with the reader (./travelling.js), read or recorded; it counts only in a kind of `travellingKinds`.
+    const shared = Array.isArray(policy?.travellingKinds) && policy.travellingKinds.includes(kindId);
+    if (!shared || !Array.isArray(policy.travelling) || !policy.travelling.includes(travelKey(actor.name))) {
+        return refusal(kindId, shared
+            ? `You can only choose for your own character and for everyone travelling with you in the ${title}.`
             : `You can only choose for your own character in the ${title}.`);
     }
     return null;

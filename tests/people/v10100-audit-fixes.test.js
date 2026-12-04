@@ -16,7 +16,7 @@ test('1: only an outfit-only form receives the scan\'s Physical features', () =>
     }
     const result = mergeScanResult({ npcs: [], candidates: [], turn: 1 }, { npcs: [{
         name: 'Noela', overallAppearance: BODY, present: true, dossierSignal: 'persistent', currentForm: 'Dragon',
-        appearanceForms: [{ name: 'Human', appearance: 'Wearing a grey cloak' }, { name: 'Dragon', appearance: 'A silver dragon' }],
+        appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Wearing a grey cloak' }, { name: 'Dragon', appearance: 'A silver dragon' }],
     }] }, { turn: 1, sourceMessageId: 1, developmentContext: 'Noela, tall and slender with long silver hair and violet eyes, wears a grey cloak. She becomes a silver dragon.' });
     const forms = Object.fromEntries(result.state.npcs[0].appearanceForms.map(form => [form.name, form.appearance]));
     assert.equal(forms.Dragon, 'A silver dragon', 'the dragon does not get the human body');
@@ -33,6 +33,8 @@ test('2/3: no unused imports or uncalled functions remain in shipped modules', (
         'applyEvents', 'applyWord', 'nextMoodLog', 'moodWord', 'storedMoodWord', 'moodBars', 'stepPull', 'restingMood', 'restMood', 'emptyCastHtml', 'dossierRowNodes', 'unionMarks' /* memory-fact-marks: its caller, the participant's restoredState, was removed in P7; tests drive it, a later step may remove it */,
         // Called from the root index.js (through startIsolated), which the shipped-module list does not hold.
         'startPeople',
+        // Called from domain/cast-fill.js (the people domain, which the shipped-module list does not hold).
+        'fillsOnlyEmpty',
         // Unwired on purpose until NPC State Batch 2 N7 switches the reply to lines (NSD2-BUILD-PLAN N0); its golden test drives it.
         'buildLinesParts', 'linesMeterText']);
     const problems = [];

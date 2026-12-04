@@ -23,7 +23,7 @@ function viewOf(n) {
     return { v: 1, order: ids, npcs, candidates: n % 2 ? [] : [{ name: 'Wren' }], dismissed: [], userDismissedGroups: [], socialGraph: n > 2 ? { npc_p0: { npc_p1: 'friend' } } : {}, portraitAssets: {}, turn: n };
 }
 // The slice as stored: the first write starts it from people's initial value, so the empty meters (`bonds`, P4) sit beside the view.
-const stored = n => ({ ...viewOf(n), bonds: { npcs: {}, problems: [] } });
+const stored = n => ({ ...viewOf(n), bonds: { npcs: {}, problems: [] }, condition: { wounds: {}, strain: {}, shields: {} }, skillGain: {} });
 // What the sender does after a reply: write the view for the head's source.
 async function mirror(host, n) {
     const source = host.store.sourceAt(host.store.headIndex());

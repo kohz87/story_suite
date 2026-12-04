@@ -37,8 +37,9 @@ First write work/notes.md, short, with these headings:
    characters or items, rolls of its own). Say plainly how you changed the idea to fit, or what is left out.
 
 Then write work/{{MODULE_SLUG}}.pack.json: a small pack whose content has only "dataModules": [ the definition ], with
-"id": "{{PACK_ID}}", "version": "1.0.0", "name", "requires": {"storyBlock": "^2", "capabilities": ["data-modules-v1"]}
-(add "story-director" to capabilities when a timer reads the story clock). The definition has slug "{{MODULE_SLUG}}",
+"id": "{{PACK_ID}}", "version": "1.0.0", "name", "requires": {"suite": "^0.1", "capabilities": ["data-modules-v1"]}
+(add "story-director" to capabilities when a timer reads the story clock). A pack names the Story Suite version it needs in
+requires.suite; the checker refuses requires.storyBlock in a pack (that field is a code module's Story Suite range, not a pack's). The definition has slug "{{MODULE_SLUG}}",
 name, schema 1, stateVersion 1, scope, state, kinds, and only the optional parts the idea needs (rules, rewards, timers,
 imports, exports, screens).
 

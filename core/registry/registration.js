@@ -5,8 +5,10 @@ import { affectsStatic, presetsOf } from '../features.js';
 import { satisfies } from '../../packs/version.js';
 import { isObject, definitionProblems, neededVersion, definitionWarnings } from './registry-checks.js';
 
-export function createRegistration({ defs, declared, owners, fallbacks, canonical, refusals, hostVersion, warn, needsOf, setPeers }) {
+export function createRegistration({ defs, declared, owners, fallbacks, canonical, refusals, hostVersion, oldHostVersion = null, warn, needsOf, setPeers }) {
     const isFallback = (def, name) => def.queries?.[name]?.fallback === true;
+    const oldMajor = Number.parseInt(oldHostVersion ?? '', 10);
+    const writtenForOld = range => oldMajor > 0 && satisfies(oldHostVersion, range) && !satisfies(`${oldMajor - 1}.999999.999999`, range);
 
     function noteRefusal(def, id, message, { forVersion = false } = {}) {
         refusals.set(id, {
@@ -49,7 +51,11 @@ export function createRegistration({ defs, declared, owners, fallbacks, canonica
         if (problems.length) refuse(id, problems, def);
         const range = def.requires?.storyBlock;
         if (hostVersion && typeof range === 'string' && !satisfies(hostVersion, range)) {
-            const message = `Story Suite: ${def.name ?? id} needs Story Block ${neededVersion(range, hostVersion)}; this is ${hostVersion}. Update Story Block to use it.`;
+            // A range written for the old Story Block number (it admits that number and nothing below its major, like ">=2.25.0" or "^2"):
+            // updating cannot help, its author has to name the suite version.
+            const message = writtenForOld(range)
+                ? `Story Suite: ${def.name ?? id} asks for Story Block ${range}, an old number; this is Story Suite ${hostVersion}. Its author needs to change requires.storyBlock to a Story Suite range (like "^${hostVersion.split('.').slice(0, 2).join('.')}").`
+                : `Story Suite: ${def.name ?? id} needs Story Suite ${neededVersion(range, hostVersion)}; this is ${hostVersion}. Update Story Suite to use it.`;
             noteRefusal(def, id, message, { forVersion: true });
             throw new Error(message);
         }

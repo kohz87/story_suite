@@ -130,8 +130,8 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
 * **The greeting** (first carrier) always holds a checkpoint: the initial state (§2.6). When the first
   carrier is deleted, the new first carrier gets the state the deleted ones ended with as its checkpoint and
   keeps its own changes; a record already there is never replaced. The deleted carriers are replayed whole for it, from
-  the first one's checkpoint (past any later checkpoint among them), so a reply-bound block of theirs (REPLAY.md), such as
-  a loot offer, is not carried, and neither is what needed it (a take of that loot).
+  the first one's checkpoint (past any later checkpoint among them), so a reply-bound block of theirs (REPLAY.md)
+  is not carried, and neither is what needed it.
   The checkpoint is written when Story Block hears of the chat (CHAT_CHANGED, a deleted message or a swipe, a reply), or
   by a reader's action that comes first (sdk.command / preview, turn.seed): SillyTavern shows a new chat's greeting before
   it tells of the chat, and a message added with no event (/sendas) tells nothing. A chat with no carrier, or no chat
@@ -218,10 +218,9 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
   and no earlier op of the block wrote the list, the append is passed over, so deleting the reply in
   between does not list someone twice. Ops stored without the mark replay as written, except appends to the scene's present list, which are
   treated as marked (2.11.2: that list never holds a name twice, so the old outcome was a skipped block).
-  (f) The party room (`partyRoom` rule mark, `DM_LIMITS` 20 blocks / 28 pins; a story reply without the mark keeps `DM_OLD_ROOM`, 8 / 16, whenever it is read again).
+  (f) The room for blocks (`DM_LIMITS` 20 blocks / 28 pins, the same for every reply).
   Every way a chat-scope Character comes in (a `+ party` join or return, Add to party, the wizard, a template, a pack's `dm.pin`) records, in its guard's selector
-  (`party: true`), the party it relied on: `[module, left]` for each Character block, read from the data modules' own state (never from the lazily loaded RPG
-  library, so a chat with the RPG off replays the same). A replay whose party differs fails the guard and the block is skipped, so a deleted earlier leave never
+  (`party: true`), the party it relied on: `[module, left]` for each Character block, read from the data modules' own state. A replay whose party differs fails the guard and the block is skipped, so a deleted earlier leave never
   leaves a ninth active member. A record without the witness (before the mark, or an old pin) replays as it was.
   (g) A deferred domain (LIFECYCLE.md "Deferred domains") is made by the first reply that writes it; every later write of it is
   a leaf change under it, the first write included: it is diffed against the domain's `initial()` slice, not stored as one whole
@@ -233,16 +232,30 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
   rule c). A block of removes alone makes nothing, and a chat whose replies never write the domain holds no slice of it, live or
   replayed. A deferred domain's `initial()` must hold every container a later reply writes into (the `people` slice: `bonds`
   with `npcs` and `problems`); a leaf under something only the deleted reply made fails its block, unless it is a keyed holder's entry (rule i).
-  (i) A domain may name maps of keyed holders (`holders: { 'bonds/npcs': make(key, slice) }`, a path of plain keys inside the
-  domain): every entry of such a map is made whole by the first reply that writes it, and later replies write leaves under it (the
-  people's per-person meter records). On replay (never for a live command), an `add` or `replace` strictly under an entry that is not
-  there, in a map that is, and that no earlier op of the block wrote whole, first finds the entry as `make(key, slice)` (`slice` the
-  domain before the block; a maker reads nothing but it, so a replay never depends on the settings); a maker that gives no object
-  leaves the block as written, and it fails as before. Every replayed op inside an entry that is there (or was remade) is then fitted
-  as a scratch field's is: the objects on the way are made (a list for an append `/-`), a `replace` of something not there becomes an
-  `add` (a counted one adds its change alone), and a `remove` of something not there is passed over; an op marked `within` a thing
-  is left to rule (d), and an op inside a list applies as written. Ops that fit are replayed exactly as stored. So deleting the reply
-  that first wrote a person's meters keeps the later replies' changes for them (`rules:i`).
+  (i) A domain may name maps of keyed holders (`holders: { 'bonds/npcs': make }`, a path of plain keys inside the domain; a holder is
+  `make` or `{ make, list, after }`): every entry of such a map is made whole by the first reply that writes it, and later replies
+  write leaves under it (the people's dossiers and per-person meter records). On replay (never for a live command), an `add` or
+  `replace` strictly under an entry that is not there, in a map that is, and that no earlier op of the block wrote whole, first finds
+  the entry as `make(key, slice, { state, receipts })` (`slice` the domain and `state` the whole state before the block, `receipts`
+  the block's own; a maker reads nothing else, never a receipt's `data` (it is trimmed on old carriers), a setting or an installed
+  pack, so a replay depends on the chat alone). A maker that gives `false` has the block's ops under that entry passed over and the
+  rest of the block applied; any other value that is not an object leaves the block as written, and it fails as before. `after` names
+  a holder declared before this one whose entry of the same key is remade first (the maker reads it from `slice`); `list` names an
+  index list of the domain that gets a remade key, and replayed writes of that list are fitted: an append of a key it already holds is
+  passed over (a later block stored the whole entry), and a whole new list keeps, at its end, each entry that is there and that the
+  block does not remove. Every replayed op inside an entry that is there (or was remade) is then fitted as a scratch field's is: the
+  objects on the way are made (a list for an append `/-`), a `replace` of something not there becomes an `add` (a counted one adds
+  its change alone), and a `remove` of something not there is passed over; an op marked `within` a thing is left to rule (d) (what it
+  writes is followed, so later ops are fitted to it), and an op inside a list applies as written. Ops that fit are replayed exactly
+  as stored. So deleting the reply where a person was first met keeps the later replies' changes for them (`rules:j`).
+  (k) A command whose changes, all of them, only make sense while what it found is still so (NPC State's pack-profile fill, for a person
+  still waiting for it) calls `ctx.whileSame(domain, path)` for each such thing (`path` inside the domain, like
+  `/npcs/npc_x/castFrom`; any domain's, since it is only read). Its block's first change is stored with `while: [{ path: <the full
+  path>, is: <the value the command found> }]` (`is` left out: nothing was there). On replay (never for a live command) it is asked
+  once, on the state before the block (after rules g and i): when any value is not the same, the whole block is passed over, in every
+  domain, and only its `meta.rev` is kept; no Problem. It stays stored, and applies again when a later replay finds the values as they
+  were. A Re-read's or a reconcile's walk over such a block takes it out, with its receipt (as a step that is no longer done goes),
+  and it does not come back. An older Story Block ignores `while` (`rules:k`).
 * **Head state** = state at the last carrier. Actions taken after reply N are appended to reply N's `ops`
   (so deleting or swiping reply N takes them back too).
 * Story Block caches the head state and the most recent checkpoint in memory and rebuilds on chat change,
@@ -273,6 +286,19 @@ Receipt = {
   rev: 41,                          // meta.rev after this receipt
 }
 ```
+
+Two `data` fields are shared by every module that uses them. All are display only (nothing replays from them):
+
+* `data.notUsed: { line, reason }`: the receipt's line was not used, or only part of it was; `reason` is one plain
+  sentence, as the line was read. Write it with `notUsedData(line, reason)` (`core/notused/record.js`).
+* `data.card: { line, detail?, refused? }`: a line for the reply's Changes (`reply.changes`, below).
+
+A `capture.time` receipt stores no card: after a delete of an earlier reply the days, the dates and whether a
+clock face was used can differ. `reply.changes` asks `director.timeCards({ clock, receipts })` with the clock as
+replayed before the reply (`store.before`) and that reply's receipts (`modules/time/tracker/time-card.js`): a
+"moved N days: <old date> → <new date>" line when a known date moved forward across a day, with the reason beside
+it, else the line and its reason. The receipt keeps `lineRefused: true` (none of the line was used) and
+`undated: true` (no date was known yet). The receipt's `notUsed` is the record of the first reading.
 
 ### 2.5 Validation
 
@@ -346,13 +372,18 @@ commands: {
   thing is gone (§2.2 rule d); `ctx.unique(domain, path)`: its appends to the list at `path` are passed over
   on replay when the list holds the item already (§2.2 rule e). All three only for a domain the module owns (`NOT_OWNER`), `path` a pointer
   inside it (`INVALID`).
+* `ctx.whileSame(domain, path)`: all of this command's changes are replayed only while the value at `path` is the one it found there
+  (§2.2 rule k); any domain's, `path` a pointer inside it (`INVALID`). Nested calls share the block, so the condition covers them.
+* `ctx.whileListed(domain, path, item)`: this command takes `item` out of the list at `path` (any domain's): its changes are replayed only while that list holds
+  `item` (§2.2 rule k, a condition `{ path, has }`), and its write of the list (`replace`, or `remove` when it empties) carries `drop`: on replay the list is
+  written as it is then, less `item`, so a deleted reply between a gift and its take-back neither lapses nor undoes the take-back (`INVALID` for a bad path).
 * `ctx.anchored(domain, path, { period, roll, to? })`: this command's write of the number at `path` is a set that depends on the value before it (§2.2 rule h);
   `period` a whole number of 1 or more, `roll` `'same'`, `'after'` or `'day'`, `to` (optional) a whole number, the face before a `same` clamp; owner only (`NOT_OWNER`), `INVALID` for a bad path, period or roll, `CONFLICT` with `ctx.absolute` on the same path.
 * `ctx.query(name, args)` runs a registered query against the transaction's current state (drafts included).
 * `ctx.proof({ kind, payload, parents? })` → `{ id, payloadHash }`: the owner of `kind` (Story Director: visit, acceptance,
   event) gives closed proof on the command's block; `story.evidence({ ids? })` lists
   what is active and visible. See [EVIDENCE.md](EVIDENCE.md).
-* `ctx.settings(moduleId?)`, `ctx.time()` (the Director's minutes, or null), `ctx.feature(id)` (whether the reader has
+* `ctx.settings(moduleId?)`, `ctx.chosenSettings(moduleId?)` (only the values the reader chose, no defaults; null when the host cannot tell), `ctx.time()` (the Director's minutes, or null), `ctx.feature(id)` (whether the reader has
   that feature on, §6), `ctx.fail(code, message)` throws.
 * `ctx.gather(name, args)` asks every other module's hook `name` (`hooks[name]({ state, query }, args)`,
   synchronous, on the transaction's current state) → `[{ module, answer }]`, frozen copies; an answer that is
@@ -462,7 +493,14 @@ save).
    save goes with the reply's own save (§3.3), so nothing is written in the request's way.
 2. Collect **untold receipts**: receipts with `narrate: true` on carriers after the last reply that told
    them (`narrated`), i.e. what happened since the last narration, oldest first.
-3. Each module's `beforeGenerate(view, { type, dryRun, commit })` may return cues (due events, met
+3. First, each module's `chatStart(view, { type, dryRun, commit, again, writesGreeting })`: what the chat has to start from, before any
+   `beforeGenerate` looks at the clock or the place. It answers `{ commands?, problems? }` or nothing. All are asked on the same view, then their
+   commands are committed as `system` receipts that the bus marks `ctx.chatStart` (no other caller can; `scene.startPlace` and
+   `director.seed { greeting }` refuse without it). Clock commands (`CLOCK_COMMANDS`) go first: if one is refused, the rest are not committed;
+   with none asked (no Director answered), the rest are. Each hook has its own time limit, and none is called for a reply that does not commit (a Continue, a
+   dry run) or for a swipe of a first reply written before the rule mark `greetingStart`. Used by the greeting's start line (`scene.startPlace`,
+   `director.seed { greeting }`). `writesGreeting` is true when the message being written is message 0; `beforeGenerate` is told the same.
+   Then each module's `beforeGenerate(view, { type, dryRun, commit })` may return cues (due events, met
    conditions) as receipts of cause `system` (committed now, on the head carrier) or as plain tail lines.
    On a Continue or a dry run (SillyTavern counting tokens) `commit` is false and nothing is committed.
    (SillyTavern 1.19 runs no interceptor for a dry run, so the interceptor never takes its own generation
@@ -518,12 +556,13 @@ to the last reply, §2.2). A query gets the same as `tools.reply` (for `sdk.quer
 per-reply bookkeeping can be kept and read for a click after the reply as well (RX-E-2).
 
 A swipe of that reply is a new carrier swipe: it gets its own capture; the receipts it told are told again
-because the new swipe's `narrated` starts empty. Editing a reply's text does not re-capture; a **Re-read**
+because the new swipe's `narrated` starts empty. Editing a reply's story text does not re-capture; an edit of its change block
+re-reads it at once (docs/dev/edit-reread.md). A **Re-read**
 action in Story Block (`sdk.reread`, §3.1) replaces that carrier's `story` receipts with a fresh capture
 (its `ui` and `system` receipts stay after them; a system step marked `replan`, §3, runs again on them;
 the afterCapture steps are asked for again right after the new story lines, step 3). A Re-read keeps each line's and
 step's receipt `id` when the line (its kind and text) or the step (its type) is read again, in the order the old ones had
-them: a stack's `from`, the fight board's link to its reply and what was told stay as they were. A changed line gets a
+them: a stack's `from` and what was told stay as they were. A changed line gets a
 fresh id; a step whose result changed keeps its old id, so a step that was told is not told again with its new summary.
 
 ### 4.3 What the model is told
@@ -649,7 +688,7 @@ One hidden block at the end of the reply:
   changes, not every reply.
 * **`~ you wearing: oilskin coat, boots | condition: tired and cold`** (Story Block's `story-block.you`, "Your look", on; MODULES
   §F126): what {{user}} has on and how they are, and, only in a story with a pack that gives one (`content.you.rank`), a
-  `rank: F-rank, Adventurer Guild` part; each at most 120 characters, any part alone, an empty one clears it; kept in the scene (§7), descriptive only. Its grammar line asks for it only when one of them changes.
+  `rank: F-rank, Adventurer Guild` part; each at most 120 characters, any part alone, an empty one clears it; kept in the scene (§7), descriptive only. `body:` (lasting, at most 300) and `age:` (the first one fixes the birth date on the story calendar) are parts too (MODULES §F126). Its grammar line asks for it only when one of them changes.
 * **`+ mount Name | kind: horse | count: 1 | pace: 35 | where: ridden by Wessel`**, `~ mount Name | condition: lame |
   where: stabled at the Stray Oar`, `- mount Name` (Story Block's `story-block.mounts`, on; §7): the party's
   horses, mules and carts, which set how fast it travels. One grammar line. `- mount Name` for a mount the party does not have
@@ -680,8 +719,8 @@ Story Block is the only v2 code that calls `setExtensionPrompt` for the host and
 
 * `context.tail` returns `{ lines: string[], optional: string[] }`; each module has a `budget` (tokens,
   estimated chars/4); optional lines drop first. The host's total tail budget is a setting (default 1,500).
-* **Interaction note.** A settled interaction's note is its `interaction.settle` receipt's `summary` (the kind's `note(...)` joined with ` | `), a kept prelude cue that joins the leading `[Happened]` note. It counts inside the tail total ahead of module sections and outside the 120-token kept pool. Its allowance, `INTERACTION_NOTE_TOKENS` = 1240 (the longest board note measured, plus 20 %), is what the kind is told; a longer note is never cut, only the quiet Problem `NOTE_LONG` is raised. A kind's `marker` word (one per kind; the board's `[battle]`) is dropped from the history lines of the prompt (the board's gate is the RPG feature). The static part is unchanged: an interaction adds no static text.
-* **Kept cues.** A `beforeGenerate` line may be `{ text, keep: true }`, and a prelude command (marked `prelude`) whose receipt carries `data: { keep: true }` has its `[Happened]` cue pinned the same way: kept whatever the budget says. A prelude whose receipt carries `data: { chain: true }` passes the state it leaves on, as an interaction's settle does: the later preludes and the reply's tail read it (the RPG's fight lapse, which clears foes). A module keeps at most 4 lines / 8000 characters through `beforeGenerate`, and the host pins prelude cues up to 120 tokens in all per reply (`KEPT_PRELUDE_TOKENS`); the rest are ordinary cues. A module's own `context.tail().lines` may hold `{ text, keep: true }` items too (kept whole, in the module's section): at most 4 per module (`KEPT_TAIL_LINES`) and 120 tokens in all per reply (`KEPT_TAIL_TOKENS`, counted after names are filled in), shared with the kept prelude cues and first come first served in tail order; any more are ordinary lines. Unmarked lines behave as before. The static part is not affected.
+* **Interaction note.** A settled interaction's note is its `interaction.settle` receipt's `summary` (the kind's `note(...)` joined with ` | `), a kept prelude cue that joins the leading `[Happened]` note. It counts inside the tail total ahead of module sections and outside the 120-token kept pool. Its allowance, `INTERACTION_NOTE_TOKENS` = 1260, is what the kind is told; a longer note is never cut, only the quiet Problem `NOTE_LONG` is raised. A kind's `marker` word (one per kind) is dropped from the history lines of the prompt. The static part is unchanged: an interaction adds no static text.
+* **Kept cues.** A `beforeGenerate` line may be `{ text, keep: true }`, and a prelude command (marked `prelude`) whose receipt carries `data: { keep: true }` has its `[Happened]` cue pinned the same way: kept whatever the budget says. A prelude whose receipt carries `data: { chain: true }` passes the state it leaves on, as an interaction's settle does: the later preludes and the reply's tail read it. A module keeps at most 4 lines / 8000 characters through `beforeGenerate`, and the host pins prelude cues up to 120 tokens in all per reply (`KEPT_PRELUDE_TOKENS`); the rest are ordinary cues. A module's own `context.tail().lines` may hold `{ text, keep: true }` items too (kept whole, in the module's section): at most 4 per module (`KEPT_TAIL_LINES`) and 120 tokens in all per reply (`KEPT_TAIL_TOKENS`, counted after names are filled in), shared with the kept prelude cues and first come first served in tail order; any more are ordinary lines. Unmarked lines behave as before. The static part is not affected.
 * **The context size.** SillyTavern fits the extension prompts first and drops the conversation when the
   rest no longer fits, so the static part and the tail together are held to a share of the room the prompt
   has: the interceptor's context size (SillyTavern 1.19 hands it less the reply's length; a size that still
@@ -720,10 +759,10 @@ Story Block is the only v2 code that calls `setExtensionPrompt` for the host and
 sdk.registerModule({
   id: 'example-module', name: 'Example Module', version: '2.0.0-alpha.1',
   domains: {
-    party: { initial: () => ({ actors: {}, order: [] }), validate: (slice, state) => [] },
+    example: { initial: () => ({ items: {} }), validate: (slice, state) => [] },
   },
   commands: { 'item.use': handler, /* … */ },
-  queries:  { 'party.actors': (state, args) => [...] },          // read-only, plain copies
+  queries:  { 'example.items': (state, args) => [...] },                // read-only, plain copies
   capture:  { kinds: { wound: { grammar: '~ wound Name — how | harm: scratch|wound|grave' }, check: {…} },
               apply(ctx, line) { /* runs as a story command */ } },
   context:  { static: () => '…', tail: view => ({ lines: [], optional: [] }), budget: 400 },
@@ -734,12 +773,12 @@ sdk.registerModule({
 });
 ```
 
-* `view` = `{ state (frozen head), query, settings, feature(id), chat: { length, lastUser, readers } }` (`readers`: how many messages are the reader's).
+* `view` = `{ state (frozen head), query, settings, feature(id), chat: { length, lastUser, greeting, readers } }` (`readers`: how many messages are the reader's; `greeting`: message 0 as shown when it is the story's own, else '').
 * **Hooks** let a module shape another's work without writing its domain: `item.define` (a module can
   supply details of an item the story introduced), `canGenerate` (any `false` or
   `{ ok: false, reason, action? }` blocks a story generation, with a reason; MODULES §F12; Home's "Before you
   start" card shows the reason with a button that runs the module's `onBlocked(reason, moduleId)` hook,
-  labelled `action` (≤ 40 characters), else "Get started"; `action: false` for none), `beforeGenerate`,
+  labelled `action` (≤ 40 characters), else "Get started"; `action: false` for none), `chatStart` (§4.1 step 3), `beforeGenerate`,
   `afterCapture(view, { index, type })` (→ `{ commands }`, system steps run once after a reply's last story
   line as part of that reply, §4.2 step 3; an older Story Block never calls it, so a module keeps a fallback,
   e.g. a beforeGenerate step that finds what is still left to do),
@@ -842,14 +881,14 @@ sdk.registerModule({
     feature to its own `default` clears the stored choice instead of writing it, so a later change of the default still reaches the reader
     (except where an older Story Block setting still speaks for that feature).
     Packs do not suggest feature defaults.
-  * A feature may carry `replaces: ['story-block.rpg']` (at most four feature ids). Switching it on switches those features off in
+  * A feature may carry `replaces: [<feature id>]` (at most four feature ids). Switching it on switches those features off in
     the same action, and switching one of them on switches off every feature that replaces it (the store's `set`; the stored choices
     of both change). A module with a settings `section` title and a schema that is not a built-in gets its own page under Settings ›
     Rules, named by that title, while one of its features is on.
   * The settings overlay shows a "Features" subsection at the top of each module's fold (a switch, the
     label, the description) and one "Features" overview of every module's; a feature that changes the
     static part says "Changes the fixed prompt once (one slower reply)."
-  * Story Block's own: `story-block.hud` (the status strip, on), `story-block.cards` (the cards under
+  * Story Block's own: `story-block.cards` (the cards under
     replies, on; each card screen keeps its own switch), `story-block.preroll` (needs the `check` kind)
     and `story-block.extractor` (the assist helpers, off), `story-block.choices` and `story-block.chatter`
     (the display kinds `choice` and `chatter`, off; §4.4, MODULES §F115; the read-only query `chatter.head`
@@ -857,18 +896,10 @@ sdk.registerModule({
     same under each present person for the Scene screen), `story-block.weather` (the capture kind `weather`
     and the query `scene.weather`, on; §7, MODULES §F120), `story-block.you` ("Your look": the capture kind `you`, the command
     and the query `scene.you`, on; §7, MODULES §F126), `story-block.mounts` (the capture kind `mount`, the
-    queries `mounts.list` and `mounts.pace` and the command `mounts.edit`, on; §7), `story-block.fight-board` (the Fight
-    tab's exchange board, on while the RPG is on; MODULES §F129; off rolls no dice before a reply; the cap for Auto is the `rpgAutoCap` setting, 1 to 8 or 9 = until the end, default 3), and `story-block.rpg` (the
-    optional Lean RPG, off). The older switches (`storySuite.hud`, the
+    queries `mounts.list` and `mounts.pace` and the command `mounts.edit`, on; §7). The older switches (`storySuite.hud`, the
     `assistClassifier` and `assistExtractor` settings) are the choice until the reader sets the feature.
-  * The fight board is the interaction kind `story-block/fight` (since I6): its unsent exchanges, discard counts, Send copy, waiting
-    choice and last payload live in `chatMetadata.storySuiteInteraction` (`open`, `send`, `start`, `last`, `attempts`, `held`); they are
-    not game state and add no prompt text. Its committed rolls are ordinary reply-bound `interaction.settle` receipts (the old
-    `rpgFight*` keys are dropped on chat load). Explicit skill flags are reserved under the
-    `dataModules.boardFlags` scratch map, keyed by reply `sid`, block, slot and skill name (DATA_MODULES.md). A fight records
-    `bars: 2` in its setup and result (like `aoe` and `fix`) only when every sheet character is pinned `scale: 2`; only then
-    single-target skills hit 2 (3 decisive), an area skill costs 2 and Auto stops at a fifth of the bar. An unmarked fight and
-    a pre-check opening keep the old rules (RPG.md "Doubled bars"; MODULES §F130).
+  * The interaction port's unsent exchanges, discard counts, Send copy, waiting choice and last payload live in `chatMetadata.storySuiteInteraction` (`open`, `send`, `start`, `last`, `attempts`, `held`); they are
+    not game state and add no prompt text. (The fight board, the one kind built, and the `story-block.fight-board` and `story-block.rpg` features were removed; the `dataModules.boardFlags` scratch map is still declared and unused.)
   * A module without `features` behaves as before. On a host older than features, `features` and the
     `feature` keys are warned about and ignored (everything is on), and `context.parts` is ignored too:
     a module that must run there checks `sdk.feature?.(id) ?? true` and keeps its core text in
@@ -886,13 +917,15 @@ sdk.registerModule({
   log holds only the module, the profile's name, the time and the outcome. On the chat's connection it waits
   while a reply is being built or awaited (`turn.replyBusy()`, `turn.whenIdle()`), and its prompt is marked as
   Story Suite's own so the turn's prompt handlers never take it for the reply's (createTurn's `ownPrompt`).
-* **Versions**: `requires: { storyBlock: '>=2.1.0' }` says which Story Block a module needs, as a version
-  range in the packs' form (`^2`, `>=2.0.0 <3`, `>=2.0.0-alpha.2`, alternatives with `||`). Pre-releases
+* **Versions**: `requires: { storyBlock: '^0.1' }` says which Story Suite a module needs, as a version
+  range checked against the suite's one version (`SUITE_VERSION`, core/version.js; the built-in modules carry it too, and
+  none of them names a range). The key keeps its old name. A range written for the old Story Block 2.x numbers (`>=2.25.0`,
+  `^2`) is refused with a sentence asking its author for a Story Suite range. The range is in the packs' form (`^2`, `>=2.0.0 <3`, `>=2.0.0-alpha.2`, alternatives with `||`). Pre-releases
   order the semver way (2.0.0-alpha.1 < 2.0.0-alpha.3 < 2.0.0): a bound written as a release
   (`>=2.0.0`) is not met by an alpha, while a bound a range only implies (`^2`, `2.x`, `<3`) takes in
   that version's pre-releases, so `^2` holds on 2.0.0-alpha.2 and ends before 3.0.0-alpha. A module that
   needs this alpha's changes says `>=2.0.0-alpha.2`. A host that does not meet it refuses the module with
-  one sentence, "Name needs Story Block ≥ 2.1.0; this is 2.0.0-alpha.2. Update Story Block to use it.",
+  one sentence, "Name needs Story Suite ≥ 0.2.0; this is 0.1.8. Update Story Suite to use it.",
   and keeps nothing of it (the registry remembers the refusal, `registry.refusals()`, until that module
   registers). The Story Suite overlay's **Versions** fold (src/v2/compat.js) lists every module with its
   version and `requires`, and each one out of step (refused for the version, a clash, a second copy, or
@@ -911,9 +944,9 @@ A module may add `interactions: { [kind]: KindDef }`; the full id is `<moduleId>
 - **sdk:** `sdk.interaction` (version 1) with `open`, `stage`, `auto`, `send`, `discard`, `current`, each answering `{ ok: true, … }` or `{ ok: false, code, message }` and never throwing; the query `interaction.view` gives `current()`. Codes: `FEATURE_OFF`, `NO_REPLY`, `BUSY`, `NOT_YOURS`, `INVALID`, `CHANGED`, `TOO_BIG`, `ENDED`, `NO_INPUT`, `REFUSED`, `DAMAGED`, and on settle and replay `CLAIMED`, `NO_LONGER_DONE`, `NOT_READY`.
 - **Settle** is the core's internal prelude command `interaction.settle` (refused for cause `ui`). It checks the payload's witness and the recorded policy and player, derives the code-played inputs, runs `play` + `settle` with the stored seed, claims the key, records a replay guard (not `replyBound`) and runs each change through `ctx.call`, all atomic. The receipt keeps the result under `data.v2.result` and a display list under `data.interaction`; a settle is found by `type` + `replan.payload.kindId`.
 - **Storage:** unsent scratch in `chatMetadata.storySuiteInteraction` (not game state); the seed, steps, setup, witness and recorded policy in the receipt's `replan.payload`. Swipe, middle delete, rewind, reload and Re-read all replay the stored payload (§2.2, §3.2).
-- **Policy:** `STORY_ACTION_POLICY` (`core/interaction/policy.js`): own character only, except kinds in `partyKinds` (fights: every party member, permanently).
+- **Policy:** `STORY_ACTION_POLICY` (`core/interaction/policy.js`): own character only, except kinds in `travellingKinds` (fights: also everyone travelling with you, permanently; query `people.travelling`, recorded at the first stage as `policy.travelling`). NPC State's mark: `people.withYou { id, on }`, the change line `~ npc Name | with you: yes/no`; the dead and the away are never travelling.
 - **Guard mark:** `;kinds:<kindId>@<version>:<ready>` is appended for registered kinds (nothing with none).
-- **Built:** one kind, the fight board, on the view's Fight tab (the activity host with the fight renderer). Combat Rules v1 is the only rules: nothing offers the earlier templates. The gate `scripts/checks/core-module-refs.mjs` keeps fight and RPG words out of the core except the lines in `docs/merge/core-module-refs.txt`.
+- **Built:** no kind (the fight board was removed with the RPG). The gate `scripts/checks/core-module-refs.mjs` keeps fight and RPG words out of the core except the lines in `docs/merge/core-module-refs.txt`.
 
 ## 7. Core domains (Story Block)
 
@@ -933,7 +966,7 @@ named in `with:` are present. Exception: an Assist place on a reply with the `as
 people present, and explicit departures take precedence over its `with:` names (MODULES §F123). On a reply with the `placeFromMap`
 mark a move's `with:` companions who have a dossier (not party members, not the dead) get the new place as their dossier `location` (`people.fields`),
 unless its stored place already is that place or a place inside it (or the place it is inside; read from the store, since `people.list` hides the old place of someone the scene has here), so a companion left behind later keeps where they were left (modules/scene/place-follow.js). Queries `scene.place`, `scene.present` and `scene.moved` (true while the head
-reply's receipts moved the place; MODULES §F119). Query `reply.changes({ index? })` answers `{ lines: [{ glyph, line, detail, applied }], refused, stateThen: { place, weather } }` for one reply (the head by default; `{ asOf, index }` for an earlier one), built from that reply's receipts only (items, net coin, a move, who arrived or left, and any receipt whose `data.card` is `{ line, detail?, refused? }`: that line is shown, as not applied with `detail` behind Why when `refused`; the reader's own `ui` edits are left out), or null when it has none. `refused` is always `[]`: a line the turn refuses is told by the turn and is not stored (a module that wants a refusal on the card returns a receipt that changes nothing, with `data.card.refused`, as Text RPG's `~ rest` does).
+reply's receipts moved the place; MODULES §F119). Query `reply.changes({ index? })` answers `{ lines: [{ glyph, line, detail, applied }], refused, stateThen: { place, weather } }` for one reply (the head by default; `{ asOf, index }` for an earlier one), built from that reply's receipts only (items, net coin, a move, who arrived or left, the time the reply passed and its quests and leads (queries `time.replyLines` and `quest.replyLines`, each `({ index })` → `[{ glyph, line, detail, applied, receipts }]`, with the quest lines it did not use as `applied: false`. A time line's notices come from its card alone (`director.timeCards`, above), with glyph `clock`, or `warn` when refused, so the Changes list files them with the time and lists a refused one once; clocks, beats, agendas and secrets are never named; pass `since: { index, minutes }`, `director.time` as of the message before, for the time line's start: without it a reply that set the clock shows only the end), and any receipt whose `data.card` is `{ line, detail?, refused? }`: that line is shown, as not applied with `detail` behind Why when `refused`; the reader's own `ui` edits are left out), or null when it has none. Query `reply.rolls({ index })` answers the reply's checks: its latest `rpg.check` step (as the Check card reads it) and its `? check` results, without any in a block replay skipped. `refused` is always `[]`: a line the turn refuses without a receipt is told by the turn and is not stored (a module that wants a refusal on the card returns a receipt that changes nothing, with `data.card.refused`, as Text RPG's `~ rest` does).
 Capture kind `weather` (`~ weather cold drizzle, low fog`, feature `story-block.weather`, on; MODULES §F120):
 the text flattened, without markup, cut at 60 code points; `rev` the `meta.rev` of the receipt that wrote it;
 the same text again changes nothing. Descriptive only: no mechanic reads it. `weather` is a `scratch` field
@@ -975,7 +1008,7 @@ with the party and say no more than who rides (an empty `where`, `with the party
 Queries (read by Story Director's trip line; each null while the feature is off): `mounts.list` →
 `[{ name, kind, count, pace, condition, where }]`, copies in story order (`[]` with none); `mounts.pace` →
 `{ pace, mounts, riders, short, slowest }` or `null` with no mount: `pace` the slowest row's pace, `mounts` the sum of
-the counts, `riders` the RPG party's characters who have not left while the RPG is on (at least 1) else 1, `short` =
+the counts, `riders` 1 (the reader), `short` =
 max(0, riders − mounts) and, when `short` > 0, `pace` = 20 (they walk), `slowest` that row's name (the first of equals).
 Home draws a Mounts card beside Save points while there is a mount.
 
@@ -984,24 +1017,23 @@ Home draws a Mounts card beside Save points while there is a mount.
 {
   defs:   { [defId]: { id, name, kind: 'goods'|'material'|'consumable'|'equipment'|'quest'|'money'|'supply',
                        rarity: 'common'|'uncommon'|'rare'|'epic'|'legendary', value: 0 /* smallest unit */,
-                       stack: true, slot: null, stats: {}, effect: {}, tags: [], note: '' } },
+                       stack: true, slot: null, stats: {}, effect: {}, tags: [], note: '', desc?: '' /* short description, 1 to 120 */ } },
   stacks: { [stackId]: { id, def, qty, owner: 'ac_…' /* actor */ | 'party', equipped: null | slot,
                          note: '', from: '' /* receipt id */, cond?: 0–100 /* older chats only: where the condition starts */ } },
   wallets:{ [owner]: { coin: 0 } },                // one currency, smallest unit (MODULES §F1)
   aliases:{ [lowercase name]: defId },
   perReply?: { [sid]: { coin, vouched?, debit? } },   // scratch: a reply's story tally (older chats also hold worth, made, items, notable: ignored)
   condLog?: { [stackId]: { ['<sid>#<n>']: { d, n } } },          // scratch: gear condition events
-  loot?:   { [sid]: { sid, n, where, claim, items: { "0": { name, qty }, … } } },   // scratch: loot on offer
 }
 ```
 Commands: `inventory.grant`, `inventory.consume`, `inventory.transfer`, `inventory.drop`, `inventory.equip`,
 `inventory.unequip`, `inventory.split`, `inventory.merge`, `inventory.wear`,
-`inventory.repair`, `inventory.lootTake`, `wallet.pay`, `wallet.receive`. Capture kinds `item`
+`inventory.repair`, `wallet.pay`, `wallet.receive`. Capture kinds `item`
 (`+ / - / ~ item`), `coin` (`+ coin 30 | from: the sealer`; the op is the only sign, so an amount
 written with one, any dash or minus sign, is refused, and so is one with other than plain digits: a
-fraction, a superscript, other scripts' digits or a decimal point in front) and `loot` (`? loot A, B x2 — where`, feature `story-block.loot`). Queries
+fraction, a superscript, other scripts' digits or a decimal point in front). Queries
 `inventory.currency`, `inventory.items`, `inventory.wallet`, `inventory.find`, `inventory.equipment`,
-`inventory.encumbrance`, `inventory.loot`, `inventory.condition`. Features (MODULES §F100): `story-block.loot` and `story-block.encumbrance`, both
+`inventory.encumbrance`, `inventory.condition`. Features (MODULES §F100): `story-block.encumbrance`, both
 on by default; a host without the Features API keeps them on. Query `inventory.economy` → `{ scale, source: 'pack' | 'settings' | 'default' }` (MODULES §F104): the money scale
 that every built-in default money number is multiplied by (rounded, at least 1). The reader's `economyScale`
 setting wins (0 or blank: the pack's), then the first enabled pack's `economy.scale`, then 1. Numbers a pack
@@ -1011,14 +1043,12 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   `ctx.caller`); the same command at the top with cause `ui` is `REFUSED`. A module's own command (a shop of
   its own, a reward its code decides) pays or receives through them.
 * **Owners** are the party or a member: a grant, transfer or `wallet.receive` to an `ac_` id that
-  `party.actors` (or the `party` domain) does not list is `REFUSED`.
+  `people.travelling` does not list is `REFUSED`.
 * **Money-named items.** An item named exactly the currency, singular or plural (`+ item Marks | qty: 44`,
   `- item mark`), is money: it goes to or from the party's wallet like `+ coin` / `- coin`.
 * **Story limits.** There is no per-reply cap on story money, items or goods: the story decides what it pays. (Older
   versions had a reader setting, `storyCoinPerReply`; a saved value is ignored: never an error, never a cap.) Only a thing
-  that does not stack (a stack per piece) is held to 50 per line or loot offer, with a problem that says so. A Take gives at
-  most 50 of such a thing too (an offer read while the item still stacked, or saved by an older version): the rest is
-  left, and the receipt says so. A reply captured under an older cap replays as it was written (its ops hold what it gave).
+  that does not stack (a stack per piece) is held to 50 per line, with a problem that says so. A reply captured under an older cap replays as it was written (its ops hold what it gave).
   Receipts and Problems explain refusals; per-reply bookkeeping follows swipes and deletions.
 * **Story-vouched payouts.** `wallet.receive { owner, amount, note?, story: true }`, called by a module
   (`ctx.call`) while a reply is captured, is money the story alone vouched for (a quest the story closed
@@ -1034,7 +1064,7 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   always `null`; they stay in the answer for modules written when a limit could be set (Story Director's quest
   turn-ins read it with `tryQuery`, and treat a null budget as no limit).
 * **A used consumable** (`- item Draught | used: yes`, or a used-word such as drank or applied, and no
-  lost/sold/given word) goes to `item.use { name, on, qty, story: true }` when a module answers it, else (RPG on) to the RPG's `rpg.useItem` (MODULES §F96), else it is taken away.
+  lost/sold/given word) goes to `item.use { name, on, qty, story: true }` when a module answers it, else it is taken away (MODULES §F96).
 * **Gear condition**: a whole number 0 (broken) … 100 (as new), **derived, never stored as the truth**.
   Each wear or repair is an event of its own, `condLog[<stack>]['<sid>#<n>'] = { d, n }` (`d` the change
   asked for, −100…100; `n` the rev it was written at; keyed by the carrier sid, or the receipt id outside a
@@ -1064,61 +1094,43 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   there Story Block writes nothing for the line itself: the module owns it (and write through
   `inventory.wear` / `inventory.repair`).
 * **Equipment.** `inventory.equip` and `inventory.unequip` manage the party's equipment. Optional modules may provide item use and carry queries; the screen only offers actions they support.
-* **Loot to pick from** (`story-block.loot`). `? loot Rusty Key, Lantern Oil x2, Torn Map — on the cellar
-  shelf | qty: 1` lays things out without giving them (a count per thing as `Name x2`, of any length, else `qty:`, else 1; a count is never part of a name).
-  The offer is read as a `+ item` line would be (so the chips show what can be taken); things the party already carries (tolerant
-  names) are left out with a `LIMITED` note; at most 8 things per reply. It makes no definition. Money in the
-  line ("1000 gold", "Gold x500", the chat's currency) is one coin offer in that loot (`{ name, qty: 1, coin }`),
-  counted for the reply like a `+ coin` line and paid into the party's wallet on Take; never an item.
-  One offer per reply, `inventory.loot[<sid>] = { sid, n, where, claim, items: { "0": { name, qty }, … } }`
-  (a record keyed by position, not a list, so a second loot line of the reply adds keys); `loot` is scratch
-  like `perReply`, and a reply keeps the 5 newest offers. The reply's row under it shows them as chips with **Take
-  selected** (its **Loot** chip folds them; query `inventory.loot { reply: true }` → only the offer the head reply laid out,
-  `tools.reply`, taken or not, each with `taken`; `asOf` asks it of an earlier reply), and so does the Bag tab's **To pick
-  up** card (query `inventory.loot` → the offers not taken yet, newest first, `[{ sid, where, n, items }]`):
-  `inventory.lootTake { sid, pick: [index…] }` (cause `ui`, the reader's) claims `loot:<sid>`
-  (each reply's loot is taken once; a second take is `REFUSED`), skips what is carried by then, and puts the
-  rest in the party's bag as the offer held it, making the definitions then; past the carry limit it is
-  `REFUSED` and the claim stays free. An offer no longer there is `NOT_FOUND`; an empty or bad pick `INVALID`.
-  What a reply laid out goes away with it: the take is a guarded block (REPLAY.md "Loot take guards", predicate
-  `loot.take`) that applies, with its claim, only while the offering reply's offer lays out at least what was taken
-  (names matched by the inventory's tolerant lookup: "Torches" offers the "Torch" taken; none or two matches do not).
-  Deleting that reply, or editing it and Re-reading so the offer drops a taken thing or offers fewer of it (or less
-  money) than was taken, turns the take off, items, money and claim, with a `REPLAY_PREREQUISITE` Problem; the claim is
-  free again for the offer as it reads now. An unchanged Re-read, or one that still offers what was taken, keeps it.
-  A take saved by 2.6.0 or earlier has no guard and replays as it was stored.
+* **Descriptions.** An item definition may have a short description (`desc`, at most 120 characters). A pack item's `desc`
+  wins; else the first one stands, from a `| desc:` label on a `+ item` or `~ item` line or from the reader's
+  `inventory.edit { stack, desc }` (blank clears it). A later line never writes over a stored one. `inventory.items` rows
+  carry `desc` ('' when none).
+* **Lenient item lines** (rule mark `itemLenient`). A count written in the name (`Rope x3`, `3 x Rope`, `Rope (x3)`,
+  `Rope, qty: 3`) or on its own (`Rope | x3`) is read as the quantity, unless the name as written is already an item's.
+  A quantity that is not a number, or a label with no `|` before it, refuses the line with a plain reason.
+* **Not used lines** (`core/turn/not-used.js`). A change line nothing used is a row of the reply's Problems list with
+  `kind: 'notUsed'`, `line` and the plain `reason` (beside `index`, `sid`, `module`, `code`, `message`). Any capture
+  handler that used a line only in part returns `notUsed: reason` for the same row. Read one reply's list with
+  `notUsedOf(rows, index, sid)` → `[{ line, reason, moduleId }]`, in written order. A stored Re-read lists them afresh
+  (the earlier rows stay as plain Problems); one that stores nothing leaves them. Like every Problems row they are kept
+  with the chat (its last 100 rows), not rebuilt by replay, so an old reply may have none.
 * **Encumbered** (`story-block.encumbrance`). A story `+ item`, or a `~ item | qty:` raise, past the carry
   limit (`items.carry … → { ok: false }`) is kept, and its receipt says the party is encumbered
   (`data.encumbered: true`). The condition is derived from the load, never stored: `inventory.encumbrance`
-  → `{ on, encumbered, party, who: [{ id, name, load, capacity }], load, capacity, penalty, stats }` reads
-  `items.carry` without `add` (`who`: members over their own capacity, named through the party module;
-  `party`: the whole load over the whole capacity). While encumbered `penalty` is −2 on checks of `stats`
+→ `{ on, encumbered, load, capacity, penalty, stats }` reads `items.carry` without `add`: the reader's own
+  load, encumbered at or over the capacity. While encumbered `penalty` is −2 on checks of `stats`
   (AGI, DEX), for the checks module to add; the tail carries one line ("Encumbered (carrying more than they
-  can): Mira (9/8); AGI and DEX checks -2 until something is put down."). The reader's own takes, buys and
+  can): {{user}} (32/30); AGI and DEX checks -2 until something is put down."). The reader's own takes, buys and
   hand-overs past the limit are still refused. With the feature off, the story's line past the limit is
   refused with the carry module's reason (MODULES §F39).
 * **Tolerant names.** When a name's exact alias, def name and singular/plural all miss, the lookup tries
   it without portion words ("a handful of", "pieces of", "a pair of", "some", "a few", a part in
   parentheses), then a word-order key (stop and portion words out, each word singular, sorted: "alloy of
   sulfur (piece)" = "Sulfur Alloy"). A key two defs share is ambiguous. Fetch quests (`inventory.find`),
-  `- item` lines and loot use the same lookup.
+  `- item` lines use the same lookup.
 Story-introduced items: `+ item Name` resolves an existing def by alias, else creates `story/<slug>` with
 defaults (`goods`, `common`, value 0), then calls the `item.define` hooks (`(def, { note, owner, scale })`,
 `scale` the money scale of `inventory.economy`) so a module can supply its own numbers. A later rename
 changes `name` and adds an alias; it never changes value, rarity or effects.
-* **Carry capacity** (MODULES §F106). A def may hold `carry` (whole, 1–1000): the capacity it adds while
-  owned (equipment: while worn), which the carry module (`items.carry`) adds and the Inventory shows as
-  "+N carry" (`inventory.items` rows' `carry`, the carry module's `bonuses` when it answers). Only a `pack.`
-  def keeps `carry` (from its pack's item); a story-made def never has one, whatever a hook or the story
-  writes, and the validator holds it to 1–1000.
-* **Gear in fights** (`story-block.gear`, off by default, switched in Settings → RPG; docs/v2/GEAR.md). An equipped item gives
-  +N to the seven stats and nothing else, in every slot (weapon, body, off-hand, head, cloak, feet, accessory-1, accessory-2; a bag
-  is no slot, it adds its carry while owned). The budget is by rarity (common 1 … legendary 5) or a pack item's `bonus` (0–6,
-  a `pack.` def only, like `carry`); a pack item's `soak` (0–2, held to its slot's cap: body 2, off-hand 2, head 1, the rest 0) and `weight`
-  (0–99 load a unit; default by slot or kind) are kept the same way, and the reader's Bag Edit can set both on any piece; the stats are the def's `stats`, held to the budget, else picked by name or slot. While
-  the feature is on, a story-made item gets its slot, rarity and stats from the line's words (`kind:`, `slot:`, `rarity:`,
-  `DEX: +2`; held to epic and to the budget) and `equipped: <slot>` puts it on. `inventory.gear { owner }` and `inventory.statBonus`
-  read what is worn; `gear.wear` and `item.equip` are the commands. With the feature off nothing above exists.
+* **Gear** (always on; docs/v2/GEAR.md). An item has a slot, a rarity, a soak, a load weight and a condition; it gives no stat points. A pack item's `soak` (0–2,
+  held to its slot's cap: body 2, off-hand 2, head 1, the rest 0) and `weight` (0–99 load a unit; default by slot or kind) are kept for a `pack.` def only,
+  and the reader's Bag Edit can set both on any piece. A story-made item gets its slot and rarity from the line's words (`kind:`, `slot:`, `rarity:`; held to
+  epic) and `equipped: <slot>` puts it on. `inventory.gear { owner }` reads what is worn; `inventory.tryGear` and `inventory.armour` are for the checks module.
+* **Load limit.** The reader's capacity is Story Block's `loadLimit` setting (default 30, 1–500) plus the mounts and carts travelling with the party; only the
+  reader's own things count (`items.carry`, a fallback query a carry module may answer instead). A def's `carry` adds no load room.
 
 ## 8. Module domains (phase 2, outline)
 
@@ -1250,7 +1262,7 @@ Screen = {
   layout: { root: Node },                                  // JSON tree (Studio's format, src/v2/layout/)
   css: '.sheet { … }',                                     // scoped (§13.3)
   theme: { '--ss-accent': '#7c5cff', … },                  // CSS custom properties
-  data: { pc: { query: 'party.pc' }, gear: { query: 'items.gear', args: { actor: '$pc.id' } } },
+  data: { you: { query: 'scene.you' }, gear: { query: 'inventory.gear', args: { owner: 'party' } } },
   steps: [ { id, title, template } ],                      // dialog wizards only (§13.6)
   width: 'wide',                                           // optional; a dialog on a wide screen opens at 960px instead of 640px
 }
@@ -1286,8 +1298,7 @@ A screen's `css` is scoped by prefixing every selector with `[data-ss-screen="<i
 `position: fixed` are dropped; `url()` only `data:`/`https:`; `@font-face` allowed with those URLs; 64 KB
 limit. `theme` sets custom properties on the screen root. Story Block's default theme is Story Suite's look
 (view/theme.js): design tokens (`--ss-glass`, `--ss-text`, `--ss-accent`, `--ss-radius-*`, …) on every Story
-Suite root, light or dark from SillyTavern's own colours, and the reader's Panel style (Glass, Solid, Follow
-SillyTavern only) and Font; the building blocks (`.ss-glass`, `.ss-label`, `.ss-pill`, `.ss-bar`, `.ss-tile`,
+Suite root (always the dark glass) and the reader's Font and Text size; the building blocks (`.ss-glass`, `.ss-label`, `.ss-pill`, `.ss-bar`, `.ss-tile`,
 `.ss-status`) are classes any template may use (docs/dev/ui-and-screens.md "The look").
 
 ### 13.4 Mounts

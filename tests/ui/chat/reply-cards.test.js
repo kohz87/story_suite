@@ -50,7 +50,7 @@ test('readCard keeps a clean card; a card without a title, or a button with neit
   const card = readCard({ tone: 'end', title: 'T', actions: [{ label: 'x' }, { label: 'Open', open: 'story-block/new-character', payload: { name: 'Pell' } }, { label: 'Bad', command: 'not a command' }] });
   assert.equal(card.tone, 'info', 'an unknown tone reads as info');
   assert.deepEqual(card.actions, [{ id: 'action-1', label: 'Open', primary: false, command: '', open: 'story-block/new-character', payload: { name: 'Pell' } }]);
-  assert.deepEqual(readCard({ title: 'T', actions: [{ label: 'Both', open: 'story-block/new-character', command: 'rpg.joinNo' }] }).actions.map(a => [a.open, a.command]), [['story-block/new-character', '']], 'a button with both opens the window');
+  assert.deepEqual(readCard({ title: 'T', actions: [{ label: 'Both', open: 'story-block/new-character', command: 'card.decline' }] }).actions.map(a => [a.open, a.command]), [['story-block/new-character', '']], 'a button with both opens the window');
   assert.equal(replyCardsOf({ index: 3, cards: [{ key: 'k', card: { text: 'untitled' } }] }), null, 'nothing reads: no cards');
   assert.equal(replyCardsOf(null), null);
 });
@@ -71,23 +71,23 @@ test('the strip sits under the reply it was asked about, below its card, and goe
   const acted = [];
   const surfaces = createChatSurfaces({ messagesEl: messages, handlers: { onCardAction: action => { acted.push(action); return { ok: true }; } } });
   const replyCards = replyCardsOf(engine().handle.head());
-  const card = { index: 2, top: { date: '', time: '9:00 am', place: 'Mill', weather: null, pools: [], condition: null }, changes: [], chatter: [], here: [], choices: [] };
-  surfaces.refresh({ replies: [card], head: { index: 2, actions: { fight: false, loot: [], points: null, overdue: null, joins: [], offers: 0, unrecorded: false } }, tabs: [], replyCards });
+  const card = { index: 2, rolls: [], changes: [], here: [], choices: [], closed: { date: '', time: '9:00 am', place: 'Mill', weather: null, faces: [], you: { name: 'Rav', portrait: null, rank: null }, purse: null, tags: [] } };
+  surfaces.refresh({ replies: [card], head: { index: 2, actions: { fight: false, points: null, overdue: null, joins: [], offers: 0, unrecorded: false } }, replyCards });
   const block = messages.querySelector('.mes[mesid="2"] .mes_block');
-  assert.deepEqual([...block.children].map(el => el.className), ['ssrc newest', 'sscards'], 'the reply\'s card first, then the modules\' cards');
+  assert.deepEqual([...block.children].map(el => el.className), ['rframe newest', 'sscards'], 'the reply\'s card first, then the modules\' cards');
   assert.equal(block.querySelector('.sscd-t').textContent, 'A probe card 7');
   block.querySelector('.sscd button[data-act="go"]').click();
   assert.deepEqual(acted.map(action => [action.command, action.payload]), [['probe.go', { n: 1 }]]);
-  surfaces.refresh({ replies: [], head: null, tabs: [] });
+  surfaces.refresh({ replies: [], head: null });
   assert.equal(messages.querySelector('.sscards'), null);
 });
 
 test('a button goes through the port: a command as the reader\'s action, a window (Edit first) with its draft; a refusal is said on the card', async () => {
   const calls = [];
   const port = { command: async (type, payload) => { calls.push(['command', type, payload]); return { ok: false, message: 'Not now.' }; }, open: async (id, payload) => { calls.push(['open', id, payload]); return { ok: true }; } };
-  assert.deepEqual(await runCardAction(port, { command: 'rpg.joinNo', payload: { name: 'Pell' } }), { ok: false, message: 'Not now.' });
+  assert.deepEqual(await runCardAction(port, { command: 'card.decline', payload: { name: 'Pell' } }), { ok: false, message: 'Not now.' });
   assert.deepEqual(await runCardAction(port, { open: 'story-block/new-character', payload: { name: 'Pell' } }), { ok: true });
-  assert.deepEqual(calls, [['command', 'rpg.joinNo', { name: 'Pell' }], ['open', 'story-block/new-character', { name: 'Pell' }]]);
+  assert.deepEqual(calls, [['command', 'card.decline', { name: 'Pell' }], ['open', 'story-block/new-character', { name: 'Pell' }]]);
   installFakeDom();
   const strip = replyCardStrip([{ key: 'k', card: readCard(PROBE) }], action => runCardAction(port, action));
   strip.querySelector('button').click();

@@ -4,7 +4,7 @@ import { partView } from '../contexts.js';
 import { isObject } from '../shared.js';
 import { cueLinesOf } from './lines.js';
 
-// Several parts' functions under one hook name, called in part order. beforeGenerate and afterCapture
+// Several parts' functions under one hook name, called in part order. beforeGenerate, chatStart and afterCapture
 // answers (string[] | { lines, commands }) are joined; canGenerate gives the first refusal; any other
 // hook gives the last answer that is not undefined.
 export function mergeHook(name, entries, shared, flagOn = () => false) {
@@ -20,8 +20,18 @@ export function mergeHook(name, entries, shared, flagOn = () => false) {
         const [[ns, fn]] = entries;
         return withAlways(withLimit((view, ...rest) => fn(partView_(ns, view), ...rest)));
     }
+    // A replay guard answers at once (REPLAY.md): each part answers for its own predicates and `undefined` for the rest.
+    if (name === 'replayGuard') {
+        return (view, ...rest) => {
+            for (const [ns, fn] of entries) {
+                const out = fn(partView_(ns, view), ...rest);
+                if (out !== undefined) return out;
+            }
+            return undefined;
+        };
+    }
     return withAlways(withLimit(async (view, ...rest) => {
-        if (name === 'beforeGenerate' || name === 'afterCapture') {
+        if (name === 'beforeGenerate' || name === 'chatStart' || name === 'afterCapture') {
             const lines = [];
             const commands = [];
             const problems = [];

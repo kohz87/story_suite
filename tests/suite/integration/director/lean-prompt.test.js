@@ -1,13 +1,13 @@
-// The Director's prompt diet (3 Nov): short grammar lines, the rare kinds taught only while the story uses them, the check rule
-// said once, and not while Story Block's RPG is on without a fight module. The lines the parser reads are the same as before: every kind is still written, kept and replayed.
+// The Director's prompt diet (3 Nov): short grammar lines, the rare kinds taught only while the story uses them (the check rule is the
+// Checks module's, said once). The lines the parser reads are the same as before: every kind is still written, kept and replayed.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { rareKindsUsed } from '../../../../modules/rpg/rare.js';
-import { fakeFightRunner } from './helpers/fake-fight-runner.js';
+import { checksModule } from '../../../../modules/checks/module.js';
+import { rareKindsUsed } from '../../../../modules/director/rare-kinds.js';
 
 const STATIC_KEY = 'story_suite_static';
 const sent = (host, key) => host.st.promptLog.filter(entry => entry.key === key && entry.value).map(entry => entry.value);
@@ -27,7 +27,7 @@ const EVERY_KIND = ['~ time June 3, 1200, 08:00 am', '~ place Harrow | kind: set
     '+ route Harrow — Old Weir | hours: 2 | kind: road', '+ landmark Old Weir | region: the river | kind: ruin'];
 
 test('a quiet story: the Director prompt is short and teaches world and faction separately', async () => {
-    for (const modules of [[], [fakeFightRunner()]]) {
+    for (const modules of [[], []]) {
         const host = await newHost(modules);
         try {
             await host.send('Hello.', reply('Dawn.', ['~ time June 3, 1200, 08:00 am']));
@@ -59,30 +59,23 @@ test('a quiet story: the Director prompt is short and teaches world and faction 
     }
 });
 
-test('the check rule is said once; Story Block\'s RPG (its planner asks for the checks) leaves it out, unless a fight module runs', async () => {
-    const alone = await newHost();
-    const withRpg = await newHost();
-    const withFights = await newHost([fakeFightRunner()]);
+test('the check rule is the Checks module\'s: said once, with Story Block\'s RPG on or off and with or without a fight module; a check line is read, a stray one too', async () => {
+    const alone = await newHost([checksModule]);
+    const withRpg = await newHost([checksModule]);
+    const withFights = await newHost([checksModule]);
     withRpg.features.set('story-block.rpg', true);
     try {
         for (const host of [alone, withRpg, withFights]) {
             await host.send('Hello.', reply('Dawn.'));
             await host.send('Again.', 'More.');
+            const text = host.st.promptLog.filter(entry => entry.key === STATIC_KEY && entry.value).at(-1).value;
+            assert.equal(text.match(/^\? check <skill or stat> — .* \(no result: code rolls once, .*\[Happened\].* not rolled again\)$/gm)?.length, 1, 'one grammar line');
+            assert.equal(text.match(/^Checks: /gm)?.length, 1, 'one teaching');
+            assert.doesNotMatch(promptOf(host), /\? check|Checks:/, 'the Director says nothing of checks');
         }
-        const text = promptOf(alone);
-        assert.equal(text.match(/\? check/g).length, 1, 'one line');
-        assert.match(text, /^\? check <skill or stat> — .* \(no result: code rolls once, .*\[Happened\].* not rolled again\)$/m);
-        assert.doesNotMatch(text, /Checks:/);
-        assert.doesNotMatch(promptOf(withRpg), /check/i);
-        assert.doesNotMatch(promptOf(withRpg), /Checks:/);
-        // With a fight module (rpg_battle) the line is taught as it always was.
-        assert.equal(promptOf(withFights).match(/\? check/g).length, 1);
-        // The head stays either way: a check line is read, with the RPG on and with it off, with no grammar line to teach it.
         await withRpg.send('Check.', reply('He tries.', ['? check athletics — jump the gap | dc: hard']));
         assert.ok(withRpg.sdk.receipts().some(entry => /check/.test(entry.receipt.type)));
-        await withFights.send('Check.', reply('He tries.', ['? check athletics — jump the gap | dc: hard']));
-        assert.ok(withFights.sdk.receipts().some(entry => /check/.test(entry.receipt.type)));
-        // Written in the story just before the block, with the RPG on (no grammar line): still taken.
+        // Written in the story just before the block: still taken.
         await withRpg.send('Check.', 'She eyes the lock.\n\n? check lockpicking — open the door | dc: hard\n\n<Changes>\n~ time 9:30 am\n</Changes>');
         assert.equal(withRpg.sdk.receipts().filter(entry => /check/.test(entry.receipt.type)).length, 2, 'a stray check line is taken');
     } finally {

@@ -4,7 +4,7 @@
 import { getContext } from '../../../../../../extensions.js';
 import { EDITOR_FIELDS, editorManualMemories, editorProfileLocks, settleEditorSave, untouchedEditorFields } from '../dossier/dossier-edit.js';
 import { DEFAULT_RELATIONSHIP, IMPORTANT_MEMORY_LIMIT, KEY_RELATIONSHIP_LIMIT, BEHAVIOR_PROFILE_LIMIT, inferNpcIdentityKind, normalizeRelationshipProgress, inferManualRelationshipMilestones, normalizeRelationshipEvidence, relationshipEventMessage, npcMatchesLabel, normalizeName, normalizeGender, normalizeNpcRecord, PORTRAIT_NPC_PROMPT_LIMIT } from '../core/core.js';
-import { applyNpcBirthdayUpdate, normalizeBirthDate } from '../birthday/birthday.js';
+import { applyNpcBirthdayUpdate, normalizeBirthDate, reanchorDerivedBirthYearFromAge } from '../birthday/birthday.js';
 import { BUILT_IN_LIMITS, normalizeLevel, parsePairLines } from '../core/core-record-parts/built-in-fields.js';
 import { lineSummary, takeSummarySource } from '../core/relationship-summary-source.js';
 import { rpgIsOn } from '../settings/runtime-settings.js';
@@ -68,7 +68,7 @@ export function createEditorSave(rt, deps, helpers) {
         };
         // The built-in story fields (built-in-fields.js): kept as stored while untouched, else read from the control; empty clears.
         const level = untouched.has('level') ? current.level : normalizeLevel(editorControl('level'));
-        const pairs = (key, max) => (untouched.has(key) ? structuredClone(current[key] || []) : parsePairLines(editorControl(key), max));
+        const pairs = (key, max) => (untouched.has(key) ? structuredClone(current[key] || []) : parsePairLines(editorControl(key), max, current[key]));
         const storyFields = { level, abilities: pairs('abilities', BUILT_IN_LIMITS.abilities), keepsakes: pairs('keepsakes', BUILT_IN_LIMITS.keepsakes) };
         // Only what this save ADDS is checked: a person's unchanged name never blocks it, whoever else has that name (namesakes are allowed).
         const others = state.npcs.filter((item, i) => i !== index);
@@ -183,8 +183,12 @@ export function createEditorSave(rt, deps, helpers) {
         }
         Object.assign(next, editorProfileLocks(current, next, { protect: Boolean(document.getElementById('people_edit_lock_profile')?.checked) }));
         next.minor = Boolean(document.getElementById('people_edit_minor')?.checked);
+        const withYou = document.getElementById('people_edit_with_you')?.checked;
+        if (withYou === true) next.withYou = true;
+        else if (withYou === false) delete next.withYou;
         next.updatedAt = Date.now();
-        state.npcs[index] = normalizeNpcRecord(next);
+        // A new age typed by the reader moves a derived birth year with it (counted from today).
+        state.npcs[index] = normalizeNpcRecord(next.age !== current.age && next.birthDateYearSource === 'derived' ? reanchorDerivedBirthYearFromAge(next) : next);
         // A changed relationship recalibrates the Player Dynamic even when its text was not edited.
         const relationshipMoved = Object.values(relationshipDelta).some(value => value !== 0);
         const shortened = settleEditorSave(state.npcs[index], current, next, untouched, {

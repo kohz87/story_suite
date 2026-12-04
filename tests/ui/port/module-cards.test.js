@@ -10,13 +10,13 @@ import { createCardNotes } from '../../../core/settings/card-notes.js';
 const wiresOf = host => ({ settings: { set: (id, key, v) => host.settings.set(id, key, v), ...createCardNotes({ root: () => host.ctx.extensionSettings }) }, features: { set: (id, on) => host.features.set(id, on) } });
 const onMap = host => Object.fromEntries(host.sdk.features().map(f => [f.id, f.on]));
 
-test('the RPG switch and a Story Director switch are stored in the feature store, as the old view stores them', async t => {
+test('a Story Director switch is stored in the feature store, as the old view stores them', async t => {
   t.mock.method(console, 'warn', () => {});
   const old = await createHost({ core: true, modules: BUILTIN_MODULES }); const now = await createHost({ core: true, modules: BUILTIN_MODULES });
   t.after(() => { old.close(); now.close(); });
   const port = createSbPort({ sdk: now.sdk, writes: wiresOf(now) });
   const director = now.sdk.features().find(f => f.moduleId === 'story-director');
-  for (const [id, value] of [['story-block.rpg', true], [director.id, !director.on], ['story-block.rpg', false]]) {
+  for (const [id, value] of [[director.id, !director.on], [director.id, director.on]]) {
     old.features.set(id, value);
     const module = now.sdk.features().find(f => f.id === id).moduleId;
     assert.equal((await port.command('settings.set', { key: `modules.chat.${module}.${id}`, value })).ok, true);
@@ -44,7 +44,7 @@ test('Reset to Standard sets what the Standard preset sets; a switch outside the
   t.after(() => host.close());
   const port = createSbPort({ sdk: host.sdk, writes: wiresOf(host) });
   const outside = host.sdk.features().filter(f => f.presets === false && f.available !== false);
-  assert.ok(outside.some(f => f.id === 'story-block.rpg'), 'RPG is outside the presets');
+  assert.ok(outside.length > 0, 'some switch is outside the presets');
   for (const f of host.sdk.features()) host.features.set(f.id, !f.on);
   const changed = onMap(host);
   assert.equal((await port.command('settings.action', { key: 'modules.reset', value: 'standard' })).ok, true);
@@ -63,7 +63,7 @@ test('a module switch acts only on the card\'s own switches; on again puts back 
   t.after(() => host.close());
   const port = createSbPort({ sdk: host.sdk, writes: wiresOf(host) });
   const extras = ['story-block.choices', 'story-block.chatter', 'story-block.you'];
-  const moved = ['story-block.loot', 'story-block.encumbrance', 'story-block.gear']; // on Settings › RPG and fights now
+  const moved = ['story-block.encumbrance']; // on Settings › Bag and gear now
   const own = () => host.sdk.features().filter(f => f.moduleId === 'story-block' && !extras.includes(f.id) && !moved.includes(f.id));
   for (const id of ['story-block.choices', 'story-block.chatter']) host.features.set(id, true);
   const flipped = own().find(f => f.default !== false);

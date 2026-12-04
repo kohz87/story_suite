@@ -1,5 +1,5 @@
-// Story Suite v2: the store's record reads and small writes: setNarrated, setPracticeRule, setFoeCap, setRuleMarks, receipts, truncate (return in
-// time), untold and work. Moved out of createWrite unchanged; createWrite puts them in api at the places they were.
+// Story Suite v2: the store's record reads and small writes: setNarrated, setRuleMarks, setPlayerName, receipts, truncate
+// (return in time), untold and work. Moved out of createWrite unchanged; createWrite puts them in api at the places they were.
 
 import { carrierIndexes, lastCarrier, readRecord } from '../../persist.js';
 import { deepFreeze, revOf } from '../constants.js';
@@ -45,24 +45,20 @@ export function createRecords(s, deps) {
         },
 
         /**
-         * Marks the reply at `index` as captured under the rule that skill practice comes only from rolls: `practiceRule: 'rolls'` on its record, kept
-         * with the reply (a Re-read, an edit, a rebuild and a reload keep it). Only replies with a story practice line get it (turn.js); an older reply
-         * has none and keeps its practice lines. Not a replay input.
-         */
-        setPracticeRule(index) { markRecord(index, 'practiceRule', 'rolls'); },
-
-        /**
-         * Marks the reply at `index` as captured under the rule that a new foe's guessed level may reach the party's highest + 20 (`foeCap: 20` on its record).
-         * A reply's first live capture gets it (capture-flow.js); an older reply has none and keeps the +10 cap on a Re-read. Not a replay input.
-         */
-        setFoeCap(index) { markRecord(index, 'foeCap', 20); },
-
-        /**
-         * Adds rule marks (turn/rule-marks.js) to the reply at `index`: `rules: [names]` on its record, kept with the reply like `foeCap`. A module reads them as
+         * Adds rule marks (turn/rule-marks.js) to the reply at `index`: `rules: [names]` on its record, kept with the reply. A module reads them as
          * `ctx.carrier.rules`. A reply's first live capture gets every current mark; an older reply has none. Not a replay input. Unknown names are dropped.
          */
         setRuleMarks(index, names) {
             markRecord(index, 'rules', old => ruleMarksOf([...ruleMarksOf(old), ...(names ?? [])]));
+        },
+
+        /**
+         * Pins the player's name the reply was first captured with (`you: name` on its record, kept with the reply), so a Re-read reads the reply's
+         * lines by that name after the persona is renamed. A module reads it as `ctx.carrier.you`. Written once; not a replay input.
+         */
+        setPlayerName(index, name) {
+            const text = typeof name === 'string' ? name.trim().slice(0, 100) : '';
+            if (text) markRecord(index, 'you', old => (typeof old === 'string' && old ? old : text));
         },
 
         // Every stored receipt on the current line of history, in chat order: [{ index, receipt }]

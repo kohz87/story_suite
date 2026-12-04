@@ -42,5 +42,7 @@ export function calendarNpcProjection(raw = null, referenceDate = null, fallback
     const protectedAge = isTerminalNpcDeath(raw) || (Array.isArray(raw.manualProfileFields) && raw.manualProfileFields.includes('age'));
     const computedAge = referenceDate && !protectedAge ? effectiveChronologicalAge(npc, calendar, referenceDate) : acceptedAge;
     const staleFallback = fallback && /^\d+$/.test(acceptedAge) && /^\d+$/.test(computedAge) && Number(computedAge) < Number(acceptedAge);
-    return withAppearanceDerivedApparentAge({ ...npc, age: staleFallback ? acceptedAge : computedAge }, raw.appearance || npc.appearance);
+    // (a rough year from the looks is never told to a prompt as a birth year)
+    const told = npc.birthDateYearSource === 'apparent' ? { ...npc, birthDate: { ...npc.birthDate, year: null }, birthDatePrecision: 'month-day', birthDateYearSource: '', calendarAge: null } : npc;
+    return withAppearanceDerivedApparentAge({ ...told, age: staleFallback ? acceptedAge : computedAge }, raw.appearance || npc.appearance);
 }

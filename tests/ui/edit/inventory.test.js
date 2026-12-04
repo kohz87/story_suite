@@ -80,13 +80,13 @@ test('an item edit agrees live, rebuilt, and reloaded and goes with a swipe', as
     assert.deepEqual(host.sdk.query('inventory.items'), []);
 });
 
-test('inventory pencils and Add item send reader commands from their inline forms', async () => {
+test('an inventory pencil sends its reader command from its inline form', async () => {
     const { inventoryScreen } = await import('../../../packs/screens/defaults/inventory.js');
     const { queries, show, settle } = await import('../screens/helpers.js');
     const module = core();
     const state = stocked(module);
     const { el, calls } = show(inventoryScreen, { state, query: queries(module, state) });
-    const rope = el.querySelectorAll('.item').find(row => row.querySelector('.name').textContent === 'Rope');
+    const rope = el.querySelectorAll('li.item').filter(row => row.querySelector('.name')).find(row => row.querySelector('.name').textContent === 'Rope');
     const pencils = rope.querySelectorAll('.ss-w-editable-pencil');
     assert.equal(pencils.length, 1);
     pencils[0].click();
@@ -99,13 +99,6 @@ test('inventory pencils and Add item send reader commands from their inline form
     await settle();
     assert.equal(calls[0][0], 'inventory.edit');
     assert.deepEqual(calls[0][1], { stack: calls[0][1].stack, group: true, name: 'Fine Rope', qty: 7, note: 'coiled' });
-    const add = el.querySelector('.ss-w-inventory-add');
-    add.querySelector('button').click();
-    const addInputs = add.querySelectorAll('input');
-    addInputs[0].value = 'Tinder';
-    addInputs[1].value = '2';
-    addInputs[2].value = 'dry';
-    add.querySelector('.inv-add-form .ss-button-primary').click();
-    await settle();
-    assert.deepEqual(calls.at(-1).slice(0, 2), ['inventory.add', { name: 'Tinder', qty: 2, note: 'dry' }]);
+    // ('+ Add item' is the gear form now, with Kind, Slot and Rarity: tests/modules/inventory/gear-start-ui.test.js)
+    assert.ok(el.querySelector('.ss-w-inventory-add button'));
 });

@@ -1,8 +1,8 @@
 // Who a name means, for the holding's posts, read from the state alone (so a replay answers the same): the person's NPC State dossier and
 // the cast's record of them, by an exact name first and else by an alias only one person has. A shared first name alone never makes two
 // names one person. Pure.
-import { fold, readSheet, sameWho } from '../../rpg/read.js';
 import { isMet } from '../../cast/cast/domain.js';
+import { fold } from './fold.js';
 
 const namesOf = record => [record?.name, ...(Array.isArray(record?.aliases) ? record.aliases : [])].filter(name => typeof name === 'string' && name.trim()).map(fold);
 
@@ -53,18 +53,8 @@ function same(state, one, other, pass) {
 /** Whether two names are one person: the same name, or two names of the same record. */
 export const samePerson = (state, one, other) => same(state, one, other, {});
 
-/**
- * Whether the person is a party member who has not left: they travel with You. `also` (the post check only, where refusing is the safe side) are
- * the other names of their records: a member a first name of theirs means counts too, unless that member's own name is someone else's record.
- */
-export function travels(state, name, { also, pass = {} } = {}) {
-    const sheet = readSheet(state, { withLeft: true }).characters;
-    const maybe = member => {
-        const list = listed(state, pass), own = find(list, member.who);
-        return (own === null || own === find(list, name)) && sameWho(member, name, also, sheet);
-    };
-    return sheet.some(member => !member.left && (same(state, member.who, name, pass) || (also !== undefined && maybe(member))));
-}
+/** Whether the name means one person the story knows (a dossier or a met cast record). */
+export const isKnown = (state, name, pass = {}) => find(listed(state, pass), name) !== null;
 
 /** Whether the story records the person of that name as dead. */
 export const isDead = (state, name, pass = {}) => find(listed(state, pass), name)?.dead === true;

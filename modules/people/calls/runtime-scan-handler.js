@@ -93,16 +93,19 @@ export function createAssistantHandlerPart(rt, deps, helpers) {
         // Hosted one-pass (N7): the catch-up counts every live reply by who is in the scene, whether or not a fallback scan ran (the story's own lines
         // are no capture to count). The reply gets its journal entry (read live under today's rules) and keeps who the catch-up took (`catchUp`) and what the
         // Refreshes answered, so a replay repeats the same Refreshes and skips the same backfills (replayCatchUp).
+        // With background scans the rolling Refresh does not run here; only the later fill of an empty background or personality (fill-later.js) is counted.
         const countCatchUp = () => {
-            if (replay || !hostedOnePass()) return;
+            if (replay) return;
+            const hosted = hostedOnePass();
             const live = getChatState(eventChatKey);
             // F7/F23/F45: the scene's own list stamps who is here, last seen and arrived (hosted-presence.js); with no scene answer, the stored flags.
-            const stamped = live ? stampScenePresence(live, sceneNames(adapterMeters?.())) : null;
+            const stamped = live && hosted ? stampScenePresence(live, sceneNames(adapterMeters?.())) : null;
             const present = stamped ?? (live?.npcs || []).filter(npc => npc?.present && !npc.archived).map(npc => npc.id);
-            const entry = live ? recordReadMark(live, getContext().chat || [], messageId) : null;
-            const due = noteCaptureCatchUp(eventChatKey, present, messageId);
-            if (due.length && entry) entry.catchUp = [...due];
-            if (entry || stamped) persist();
+            const entry = live && hosted ? recordReadMark(live, getContext().chat || [], messageId) : null;
+            const due = noteCaptureCatchUp(eventChatKey, present, messageId, { fill: true, rolling: hosted });
+            const kept = due.length ? entry ?? captureJournalEntry(live, getContext().chat || [], messageId) : null;
+            if (kept) kept.catchUp = [...due];
+            if (kept || entry || stamped) persist();
             if (due.length) void runCaptureCatchUp(eventChatKey, due, 0, messageId);
         };
         if (scanExpected && detachScan && !replay) {
@@ -125,8 +128,8 @@ export function createAssistantHandlerPart(rt, deps, helpers) {
         }
         if (getChatKey() !== eventChatKey || latestMessageId(true) !== messageId || !sourceStillHere()) return;
         if (replay) {   // inline, on the copy, at the live per-reply limit; a hosted reply's catch-up Refreshes are repeated first and its taken people skipped, as live
-            const entry = hostedOnePass() ? captureJournalEntry(replay, getContext().chat || [], messageId) : null;
-            await replay.backfills(messageId, entry?.catchUp ? await replayCatchUp(entry, messageId, Boolean(entry.parsed)) : []);
+            const entry = captureJournalEntry(replay, getContext().chat || [], messageId);
+            await replay.backfills(messageId, entry?.catchUp || entry?.roll ? await replayCatchUp(entry, messageId, Boolean(entry.parsed)) : []);
         }
         else { countCatchUp(); scheduleReplyBackfills(eventChatKey, messageId); }
     }

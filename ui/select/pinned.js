@@ -1,4 +1,4 @@
-// The job: the pinned blocks the reader switched on for Now (Story › Trackers › Show on Now), each with its fields as the block shows them, for the Now tab's cards.
+// The job: the pinned blocks the reader switched on for Now (Trackers › Show on Now), each with its fields as the block shows them, for the Now tab's cards.
 
 const isRec = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => (typeof value === 'string' ? value.trim() : '');

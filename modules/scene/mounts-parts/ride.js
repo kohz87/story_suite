@@ -35,9 +35,7 @@ export function ride(ctx, payload = {}) {
     const scene = ctx.draft('scene');
     const rows = Object.values(scene.mounts ?? {});
     const same = name => foldKey(name) === foldKey(who);
-    let party = null;
-    try { party = ctx.read('party'); } catch { party = null; }
-    const crew = partyNames((name, args) => ctx.query(name, args), party);
+    const crew = partyNames((name, args) => ctx.query(name, args));
     const target = wanted ? rows.find(row => nameKey(row.name) === nameKey(wanted)) ?? null : null;
     if (wanted && !target) ctx.fail('NOT_FOUND', fill(M.none, { name: wanted }));
     let where = null;

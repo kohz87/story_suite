@@ -11,9 +11,10 @@ import { allocator, evidenceDigest, merged, recordEntries } from '../evidence.js
 import { hasMeta } from './digest.js';
 import { isSealed } from '../persist/sealed.js';
 import { isDeepFrozen } from '../ops/freeze.js';
+import { isConditional } from '../ops/conditions.js';
 
 export function createReplayBlocks(s, deps) {
-    const { ORPHAN, quarantined, receiptsFor, isGuardedBlock, arr0, intactReason, ownedAlready, publish, asOps, blockParts, receiptsOf, lineOf, current, list, guardHolds, occurrenceFor, withSource, replayGuarded, replayLegacy, advanced, chain, checkpointState, problemText, stamp, step, unpackProblems, baseProofs, usableBase = () => null } = deps;
+    const { ORPHAN, quarantined, receiptsFor, isGuardedBlock, arr0, intactReason, ownedAlready, publish, asOps, blockParts, receiptsOf, lineOf, current, list, guardHolds, occurrenceFor, withSource, replayGuarded, replayLegacy, advanced, chain, checkpointState, problemText, stamp, step, lapsed, unpackProblems, baseProofs, usableBase = () => null } = deps;
 
     // State after the last carrier at or before `upTo`, or null when no checkpoint precedes it. A block
     // of ops that no longer applies (a hand-edited chat, a middle reply deleted) is skipped and reported
@@ -84,7 +85,9 @@ export function createReplayBlocks(s, deps) {
         const plans = typeof rerun === 'function' && replans;
         // `running`: the rev the replies before this one ended on after a step was planned again; from there on the revs
         // are numbered on (so no two receipts share one), here and on the replies after.
-        const rewrites = plans || running !== null;
+        // A Re-read or a reconcile also takes out a block whose condition no longer holds (rule k): its receipt goes with its changes.
+        const takes = typeof rerun === 'function' && parts.some(({ ops }) => isConditional(ops));
+        const rewrites = plans || takes || running !== null;
         const out = rewrites ? { parts: [], gone: new Map(), changed: false, running, planned: 0, removed: 0 } : null;
         const anyGuardedReceipt = record.receipts.some(each => each?.guarded === true);
         const orphan = anyGuardedReceipt && quarantined(record);
@@ -145,6 +148,12 @@ export function createReplayBlocks(s, deps) {
                 keep(false);
                 return;
             }
+            if (takes && isConditional(blockOps) && lapsed(state, blockOps, () => stands)) {
+                out.changed = true;
+                out.removed += 1;
+                for (const each of stands) out.gone.set(each, null);
+                return;
+            }
             const guarded = isGuardedBlock(span, anyGuardedReceipt ? stands : null);
             if (plans && isMetaSpan(span) && span.guard && span.replan && receipt) {
                 const done = replanned(state, record, index, span, receipt, blockOps, out, rerun);
@@ -164,7 +173,7 @@ export function createReplayBlocks(s, deps) {
                 // It could not be asked: the block stays as it was, replayed as any block is (its guard decides).
             }
             try {
-                state = guarded ? replayGuarded(state, record, blockOps, span, message, receipt) : replayLegacy(state, blockOps, () => receiptsFor(record, ops));
+                state = guarded ? replayGuarded(state, record, blockOps, span, message, receipt, () => receiptsFor(record, ops)) : replayLegacy(state, blockOps, () => receiptsFor(record, ops));
                 keep();
             } catch (error) {
                 const why = String(error?.message ?? error);
@@ -227,7 +236,8 @@ export function createReplayBlocks(s, deps) {
         if (broken) return { kept: true, why: broken };
         // A decision whose guard still holds (the story before it is as it was) stays as it was: what the owner would pick
         // now may differ (scoring inputs changed), and a story that did not change must not rewrite a throne already told.
-        if (span.guard?.predicate?.kind === 'events.decision') {
+        // (`predicate.whileHolds`: an owner that asks the same for any other guarded step.)
+        if (span.guard?.predicate?.kind === 'events.decision' || span.guard?.predicate?.whileHolds === true) {
             try { guardHolds(state, span, arr0(index)); return { kept: true, why: 'its decision still holds' }; } catch { /* the story before it changed: plan it again */ }
         }
         let planned = null;

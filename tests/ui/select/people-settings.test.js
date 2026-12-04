@@ -13,7 +13,8 @@ const byKey = rows => Object.fromEntries(rows.map(r => [r.key, r]));
 
 // N8 (main #130) added one row the mock has not got: NPCs refreshed per reply, right after Refresh every.
 // The one-pass switch is a row the mock has not got either (owner 17 Nov), first in Refresh and the narrator; Refresh every's hint now says it applies when it is on.
-const added = new Set(['people.npcsRefreshedPerReply', 'people.onePassCapture']);
+// The later fill of an empty background or personality is a row the mock has not got either (owner 30 Nov).
+const added = new Set(['people.npcsRefreshedPerReply', 'people.onePassCapture', 'people.fillEmptyLater']);
 
 test('the live People rows keep the mock\'s groups, order, labels, hints, units and tags', () => {
   assert.deepEqual(live.map(r => [r.group, r.key, r.label]), mock.map(r => [r.group, r.key, r.label]));

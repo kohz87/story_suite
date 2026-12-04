@@ -65,8 +65,7 @@ test('the part: feature on by default; the World screen (and no old Days id); qu
     assert.equal(storyDirectorModule.settings.defaults['world.upcomingDays'], 30);
     assert.equal(storyDirectorModule.settings.schema['world.upcomingDays'].feature, FEATURE);
     assert.ok(storyDirectorModule.widgets[PEOPLE_WIDGET]);
-    const ids = storyDirectorModule.screens.map(screen => screen.id);
-    assert.ok(ids.includes(WORLD_ID) && ids.indexOf(WORLD_ID) < ids.indexOf('story-director/director'), 'World comes before the Director');
+    assert.ok(storyDirectorModule.screens.some(screen => screen.id === WORLD_ID));
 });
 
 test('Story Director alone: Here with plain names, known news and factions newest first, upcoming in range; nothing hidden', async () => {
@@ -322,7 +321,7 @@ test('Leads: the hooks the story told, newest first, with what was heard, where 
     host.close();
     const alone = await worldHost();
     try {
-        await alone.send('Hello.', said('The guild.', ['~ time June 3, 1200, 08:00 am', '+ hook Toll Audit — customs dispute the seal | where: Guild Office | giver: Marrit | then: the wagons are impounded']));
+        await alone.send('Hello.', said('The guild.', ['~ time June 3, 1200, 08:00 am', '+ hook Toll Audit — customs dispute the seal | where: Guild Office | giver: Marrit | reward: 18 g | then: the wagons are impounded']));
         await alone.send('Later.', said('Two days on.', ['~ time June 5, 1200, 08:00 am', '+ hook Broken Axle — a hub cracks']));
         const leads = alone.sdk.query('director.world.leads');
         assert.deepEqual([leads.has, leads.count], [true, 2]);
@@ -331,6 +330,7 @@ test('Leads: the hooks the story told, newest first, with what was heard, where 
         assert.equal(audit.heard, 'customs dispute the seal');
         assert.equal(audit.where, 'Guild Office');
         assert.equal(audit.giver, 'Marrit', 'the hook\'s giver');
+        assert.equal(audit.reward, '18 g', 'the hook\'s pay');
         assert.equal(leads.rows.find(row => row.name === 'Broken Axle').giver, '');
         assert.ok(!JSON.stringify(leads).includes('impounded'), 'never the Next line');
         const drawn = drawWorld({ ...worldData(alone), leads });

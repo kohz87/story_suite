@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { overrideWorld } from '../../../../modules/world/chronicle/world-daily/read-world.js';
-import { fakeFightRunner } from '../../../suite/integration/director/helpers/fake-fight-runner.js';
 
 export const FEATURE = 'story-director.world-events';
 export const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
@@ -36,7 +35,7 @@ export async function newHost(on = true, spec = SPEC, settings = { modules: { 's
     let host = null;
     // `feature`: the world part's queries (world.heardHere) read the switch through the module's host.
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id) } });
-    host = await createHost({ modules: [fakeFightRunner(), module], settings });
+    host = await createHost({ modules: [module], settings });
     if (on) host.features.set(FEATURE, true);
     const installed = await host.packs.packs.install(pack, { origin: 'pack.json' });
     assert.equal(installed.ok, true, JSON.stringify(installed.errors));
@@ -55,7 +54,7 @@ export async function agrees(host, label, on = true) {
     const live = JSON.stringify(host.head().domains);
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head().domains), live, `${label}: rebuild equals live`);
-    const again = await createHost({ modules: [fakeFightRunner(), createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
+    const again = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
     try {
         if (on) again.features.set(FEATURE, true);
         await again.st.loadChat(structuredClone(host.ctx.chat));

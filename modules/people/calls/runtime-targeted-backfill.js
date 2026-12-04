@@ -11,6 +11,7 @@ import { fillAllowed, FILL_MERGE_OPTION } from '../appearance/appearance-fill.js
 import { createTargetedScopePart } from './runtime-targeted-scope.js';
 import { backgroundRuleOn, captureJournalEntry } from '../runtime/runtime-narration.js';
 import { FILL_REASON } from '../meters/npc-lines-parts/fill-in.js';
+import { peoplePrompts } from '../prompt-texts.js';
 
 const { backfillScanMatchesTarget, rowContradictsTarget, soleRowMayBeTarget, transcriptMentionsBackfillTarget, edgeTouchesResolvedTarget } = createTargetedScopePart();
 
@@ -63,7 +64,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
             transcript,
             userName: ctx.name1 || 'User',
             charName: ctx.name2 || 'Character',
-            memoryCriteria: settings.memoryCriteria,
+            memoryCriteria: peoplePrompts(settings).memoryCriteria,
             customFieldNames: effectiveCustomFieldNames(settings),
             fillLooks,
             quoteFacts: request.reason === FILL_REASON,   // (NSD6: the fill-in of a stub quotes the story for each fact; no request has this reason until N7 queues it)
@@ -81,6 +82,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
             : buildBackfillPrompt({ ...common, targetName: request.label, existingNpc: existing });
         return runTargetedDossierPass({
             chatKey, ctx, prompt, messageId, notes, captureMessageId: request.requestedMessageId,
+            ...(Number.isInteger(request.requestedMessageId) ? { requestIndex: request.requestedMessageId } : {}),
             id: request.npcId,
             label: `backfill for ${request.label}`,
             systemPrompt: "You are NPC State Delta's isolated dossier backfill scanner. Use only the supplied scanner payload. Return only the requested JSON object.",

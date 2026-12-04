@@ -4,22 +4,21 @@ import { selectConnections } from './connections.js';
 import { selectCalls } from './calls.js';
 import { selectDirector } from './settings-director.js';
 import { selectMoneyRows } from './money-rows.js';
-import { selectProblems, selectSent } from './tools.js';
+import { selectSent } from './tools.js';
+import { budgetUse } from './budget-use.js';
 import { peopleRows } from './people-settings/index.js';
-import { selectRpgRows } from './rpg-rows.js';
-import { rpgFeatureRows, withoutRpgFeatures } from './rpg-features.js';
+import { selectBagRows, withoutBagFeatures } from './bag-settings.js';
 import { worldRows } from './settings-world.js';
 import { extrasRows, withExtras } from './settings-extras.js';
-import { readTabOrder } from './reply-tabs.js';
 import { selectPacks } from './packs.js';
 import { selectYouStartRows } from './you-start.js';
 import { selectAddons } from './addons.js';
 import { selectPluginPages, pluginPageId, isBuiltInModule } from './plugin-pages.js';
-import { BUDGETS, LOOK } from './host-keys.js';
+import { BUDGETS, LOOK, hostKey } from './host-keys.js';
 import { CARD_TEXT, PRESET_TEXT } from './module-text.js';
 import { moduleCosts } from './module-costs.js';
+import { groupRowsByPlace } from './settings-by-place.js';
 import { CORE_FEATURE } from '../../core/features.js';
-import { LEAN_RPG_FEATURE } from '../../modules/rpg/names-parts/feature.js';
 
 // The Settings page a module's feature switches belong to, when it is not the module's own id.
 const SECTION_OF = { 'npc-state-delta': 'people', 'story-director': 'director' };
@@ -76,13 +75,10 @@ function presetOf(list) {
   return ['lean', 'standard', 'full'].find(n => own.every(f => (f.on === true) === presetValue(f, n))) ?? null;
 }
 
-// Shown on the "Roll checks before the reply" row while the RPG has a Character: the pre-roll steps aside then (modules/assist/classifier-parts/create.js), so the row is drawn locked, with the reason.
-const ROLLS_HELD = 'Not used while the RPG has a Character: its fight board rolls the checks.';
-
 // A plug-in module's own card icon (a Font Awesome class its definition declares; sdk.modules() carries it), used when CARD_TEXT has none.
 const iconsOf = modules => Object.fromEntries((Array.isArray(modules) ? modules : []).filter(m => isObj(m) && typeof m.icon === 'string' && /^fa-[a-z0-9-]+$/.test(m.icon)).map(m => [m.id, m.icon]));
 
-function moduleParts(features, held = false, icons = {}) {
+function moduleParts(features, icons = {}) {
   const defs = new Map();
   for (const f of features) {
     if (!isObj(f) || typeof f.id !== 'string') continue;
@@ -90,7 +86,6 @@ function moduleParts(features, held = false, icons = {}) {
     if (!defs.has(id)) defs.set(id, { id, name: String(f.moduleName ?? id), icon: icons[id] ?? '', section: SECTION_OF[id] ?? (isBuiltInModule(id) ? id : pluginPageId(id)), desc: '', off: '', tokens: null, ...CARD_TEXT[id], subs: [] });
     const sub = { key: f.id, label: String(f.label ?? f.id), hint: String(f.describe ?? ''), on: f.on === true };
     if (f.available === false && typeof f.why === 'string') sub.needs = f.why;
-    if (held && f.id === CORE_FEATURE.preroll) Object.assign(sub, { locked: true, lockWhy: ROLLS_HELD });
     defs.get(id).subs.push(sub);
   }
   const defList = [...defs.values()];
@@ -100,9 +95,9 @@ function moduleParts(features, held = false, icons = {}) {
 }
 
 /**
- * `answers`: { host: settings() (SB sdk/settings.js:74, stored over defaults), defaults: HOST_SETTINGS_DEFAULTS (sdk/constants.js:10),
+ * `answers`: { reply?: the newest story reply's facts (ui/select/diagnostics-reply.js; its change lines show next to the limit), host: settings() (SB sdk/settings.js:74, stored over defaults), defaults: HOST_SETTINGS_DEFAULTS (sdk/constants.js:10),
  * schema: HOST_SETTINGS_SCHEMA (:11), features: feature store list() (SB features.js:303), profiles?: listProfiles() (the Models page's dropdowns), modules?: sdk.modules() (the Add-ons page's installed list and the plug-ins' Rules pages), pluginValues?: { [module id]: settings(id) } for the modules that have such a page, subtitle?, people?: the NPC State settings (sdk.settings('npc-state-delta')), director?: settings('story-director') (the World page's values), directorPage?: { values: settings per module id, features } (the Director page), tools?: { sent: the handle's sent(), problems, blocked, nameOf }, staticTokens?: the tools handle's staticTokens(switches) (the Start cards' and presets' token figures; absent: no figure) }.
- * → the settings view-model (contract/settings.js; `rollsHeld`: the RPG is on and has a Character, so the pre-roll row is locked), or null when neither host settings nor a feature list was read.
+ * → the settings view-model (contract/settings.js), or null when neither host settings nor a feature list was read.
  * Gaps (per-chat module sets) are empty or null.
  */
 export function selectSettings(answers) {
@@ -113,41 +108,43 @@ export function selectSettings(answers) {
   const host = hasHost ? a.host : {};
   const schema = hasHost ? a.schema : {};
   const defaults = isObj(a.defaults) ? a.defaults : {};
-  const budgetRows = rowsOf('Budgets', BUDGETS, host, schema, defaults);
   const t = isObj(a.tools) ? a.tools : {};
-  const sent = selectSent(t.sent ?? null, selectProblems(t), budgetRows);
-  const parts = withoutRpgFeatures(withExtras(moduleParts(hasFeatures ? a.features : [], a.rollsHeld === true, iconsOf(a.modules)), hasFeatures ? a.features : []));
+  const sent = selectSent(t.sent ?? null);
+  const limits = { tailBudget: host.tailBudget, contextShare: host.contextShare, maxChangeLines: host.maxChangeLines };
+  const uses = Object.fromEntries(budgetUse({ sent, reply: a.reply ?? null, limits }).map(u => [hostKey(u.key), { text: u.text, pct: u.pct, used: u.used, color: u.color }]));
+  const budgetRows = rowsOf('Budgets', BUDGETS, host, schema, defaults).map(r => (uses[r.key] ? { ...r, use: uses[r.key] } : r));
+  const parts = withoutBagFeatures(withExtras(moduleParts(hasFeatures ? a.features : [], iconsOf(a.modules)), hasFeatures ? a.features : []));
   const costs = moduleCosts(hasFeatures ? a.features : [], parts.defList.filter(d => CARD_TEXT[d.id]), a.staticTokens);
   const defList = parts.defList.map(d => (CARD_TEXT[d.id] ? { ...d, tokens: costs.cards[d.id] } : d));
   const { set } = parts;
-  // The RPG and fights page only while the RPG is on (its stored values stay as they are); a host without the RPG feature keeps the page.
-  const rpgOff = hasFeatures && a.features.some(f => f?.id === LEAN_RPG_FEATURE && f.on !== true);
   const packs = selectPacks(a.packsAnswers);
   const sections = [
-    section('start', 'Play', 'Start', 'How much the suite tracks, and the modules with their features.', packs.v4 ? selectYouStartRows(a.packsAnswers?.own, a.money) : [], 'start'),
+    section('start', 'Play', 'Start', 'How much the suite tracks, and the modules with their features.', packs.pairing ? selectYouStartRows(a.packsAnswers?.own, a.money) : [], 'start'),
     section('look', 'Play', 'Look', 'Skin and text.', rowsOf('Skin', LOOK, host, schema, defaults)),
     section('people', 'Rules', 'People', 'Feelings and their pacing, stages, who gets a dossier, Refresh, portraits and the map.', peopleRows(a.people, { presets: a.peoplePresets, features: a.features })),
-    ...(rpgOff ? [] : [section('rpg', 'Rules', 'RPG and fights', 'Combat Rules v1, progression, fights, and what you take, carry and wear. The checks’ numbers are in Director.', [...selectRpgRows(a.rpg), ...rpgFeatureRows(hasFeatures ? a.features : [])])]),
+    section('bag', 'Rules', 'Bag and gear', 'The load you carry and what weighs you down.', selectBagRows(a.bag, hasFeatures ? a.features : [])),
     ...selectPluginPages(a.modules, hasFeatures ? a.features : [], a.pluginValues),
     section('world', 'Rules', 'World and time', 'One calendar, one weather, the map and time rules.', worldRows(a.director, hasFeatures ? a.features : [], a.directorCalls)),
     ...[selectDirector(a.directorPage)].filter(Boolean),
     section('money', 'Rules', 'Money', 'Coins and prices.', selectMoneyRows(a.money)),
     section('extras', 'Rules', 'Chat extras', 'Choices, inner chatter and your look.', extrasRows(a.extras, hasFeatures ? a.features : undefined)),
-    section('models', 'Setup', 'Models', 'Three connections instead of five pickers, and the one fallback call.', selectCalls({ queue: host.callQueue, keepBlocks: host.keepRecentBlocks, ...(isObj(a.calls) ? a.calls : {}) }, a.features), 'models'),
-    section('packs', 'Setup', 'Packs and trackers', packs.v4 ? 'Your world and game, add-on packs, data modules and your trackers.' : 'Content packs, data modules and your trackers.', [], 'packs'),
+    section('models', 'Setup', 'Connections and calls', 'Three connections instead of five pickers, and the one fallback call.', selectCalls({ queue: host.callQueue, keepBlocks: host.keepRecentBlocks, ...(isObj(a.calls) ? a.calls : {}) }, a.features), 'models'),
     section('addons', 'Setup', 'Add-ons', 'The plug-in modules installed.', selectAddons(a.modules)),
-    section('tools', 'Tools', 'Tools', 'What is sent, the budgets, prompts, Inspector, problems, diagnostics and chat data.', sent ? [] : budgetRows, 'tools'),
+    section('prompts', 'Setup', 'Prompts and card', 'Every prompt’s wording, and what the play card shows.', [], 'prompts'),
+    section('budgets', 'Setup', 'Budgets', 'Notes per reply, the share of the context and change lines.', budgetRows),
     section('help', 'Tools', 'Help', 'Questions and answers about how the suite plays.', [], 'help'),
   ];
+  // The rows Settings does not draw: the Story page's and the Pulse and checks page's (ui/select/settings-places.js).
+  const placed = groupRowsByPlace(sections);
   return {
     subtitle: typeof a.subtitle === 'string' ? a.subtitle : null,
+    story: placed.story.map(hit => hit.row),
+    pulse: placed.pulse.map(hit => hit.row),
     sent,
     removed: [],
     packs,
     sections,
     modules: { scope: 'chat', chat: set, newChats: {}, preset: hasFeatures ? presetOf(a.features) : null, presets: hasFeatures ? PRESET_TEXT.map(p => ({ ...p, tokens: costs.presets[p.id] })) : [], defs: defList },
     connections: selectConnections(host, isObj(a.profiles) ? a.profiles : null),
-    // The tabs under each reply (Settings › Chat extras › Tabs), from Story Block's `replyTabs`.
-    replyTabs: readTabOrder(a.extras?.replyTabs),
   };
 }

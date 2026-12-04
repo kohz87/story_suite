@@ -21,11 +21,9 @@ test('dossier meters, flags and mood come from the shared cast', () => {
   }
 });
 
-test('a present person has a live now block and the Scene spoiler; an away one has last-known', () => {
+test('a present person has a live now block; an away one has last-known', () => {
   assert.equal(DOSSIERS.temiwa.now.where, 'by the notice board');
-  assert.ok(DOSSIERS.temiwa.scene.wants);
   assert.equal(DOSSIERS.rika.now.lastSeen, '8:00 am');
-  assert.equal(DOSSIERS.rika.scene, null);
 });
 
 test('only deceased and presumed people have a death card; presumed says so', () => {
@@ -44,11 +42,12 @@ test('secret counts match the items; locked items carry only the rule', () => {
 });
 
 test('dossierFor returns a deep copy, or null for an unknown id', () => {
+  const habits = DOSSIERS.temiwa.profile.habits.length;
   const a = dossierFor('temiwa');
   a.meters.trust = 99;
   a.profile.habits.push('x');
   assert.equal(DOSSIERS.temiwa.meters.trust, 22);
-  assert.equal(DOSSIERS.temiwa.profile.habits.length, 3);
+  assert.equal(DOSSIERS.temiwa.profile.habits.length, habits);
   assert.equal(dossierFor('nobody'), null);
 });
 

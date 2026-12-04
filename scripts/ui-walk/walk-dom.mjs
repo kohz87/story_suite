@@ -2,11 +2,13 @@
 
 /**
  * Tags every control on the open Settings page with `data-walk-id` and returns them in page order:
- * `{ id, kind, label, disabled, visible, options? }`; kind is sw, seg, sel, num, txt (a text box or text area), chips, or act for an action button.
+ * `{ id, kind, label, disabled, visible, behind?, options? }`; kind is sw, seg, sel, num, txt (a text box or text area), chips, or act for an action button;
+ * `behind` is a text area that opens in the edit window from its Edit text button.
  */
 export function listControls() {
-  const page = document.querySelector('.sov:not([hidden]) .spage');
+  const page = document.querySelector('.gframe .spage');
   if (!page) return [];
+  // A long text box waits, hidden, behind its Edit text button, which opens it in the edit window: the walk types in it there (`behind`).
   const clean = text => String(text ?? '').trim().replace(/\s+/g, ' ');
   const labelOf = (el) => {
     const row = el.closest('.srow');
@@ -50,7 +52,8 @@ export function listControls() {
     // A number's step: the input's own, or the one its hint states ("50 to 300, in steps of 25").
     const step = kind === 'num' ? Number(el.getAttribute('step')) || Number(/steps? of (\d+)/.exec(el.closest('.srow')?.querySelector('.lb small')?.textContent ?? '')?.[1]) || 1 : undefined;
     const disabled = el.disabled === true || el.hasAttribute('disabled') || Boolean(el.closest('.dis'));
-    out.push({ id, kind, label: kind === 'act' ? clean(el.textContent) || labelOf(el) : labelOf(el), disabled, visible: el.getClientRects().length > 0, ...(options ? { options } : {}), ...(step ? { step } : {}) });
+    const behind = kind === 'txt' && el.hidden && Boolean(el.previousElementSibling?.matches('.edit-text'));
+    out.push({ id, kind, label: kind === 'act' ? clean(el.textContent) || labelOf(el) : labelOf(el), disabled, visible: behind || el.getClientRects().length > 0, ...(behind ? { behind } : {}), ...(options ? { options } : {}), ...(step ? { step } : {}) });
   }
   return out;
 }
@@ -58,7 +61,7 @@ export function listControls() {
 /** The value each tagged control shows now, by walk id (switches as booleans, the rest as text; chips as "a, b"). */
 export function readValues() {
   const values = {};
-  for (const el of document.querySelectorAll('.sov:not([hidden]) .spage [data-walk-id]')) {
+  for (const el of document.querySelectorAll('.gframe .spage [data-walk-id]')) {
     let value = null;
     if (el.matches('button.sw')) value = el.getAttribute('aria-checked') === 'true';
     else if (el.matches('.seg')) value = el.querySelector('button[aria-pressed=true], button[aria-selected=true]')?.dataset.value ?? null;
@@ -80,8 +83,8 @@ export function lookPrint() {
     attrs,
     zoom: getComputedStyle(document.documentElement).getPropertyValue('--ss-zoom'),
     root: css(root, ['fontFamily', 'fontSize', 'zoom']),
-    panel: css(root.querySelector('.sov .glass'), ['backgroundColor', 'backdropFilter', 'fontFamily', 'fontSize']),
-    text: css(root.querySelector('.sov .spage h2, .sov .spage .lb b'), ['fontFamily', 'fontSize']),
+    panel: css(root.querySelector('.gframe'), ['backgroundColor', 'backdropFilter', 'fontFamily', 'fontSize']),
+    text: css(root.querySelector('.gframe .spage h2, .gframe .spage .lb b'), ['fontFamily', 'fontSize']),
     bar: css(root.querySelector('.su-bar'), ['backgroundColor', 'backdropFilter']),
     back: css(root.querySelector('.su-back'), ['display', 'opacity', 'backgroundImage']),
   });

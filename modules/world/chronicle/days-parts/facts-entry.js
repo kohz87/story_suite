@@ -54,15 +54,6 @@ function moneyOf(receipt) {
     return out;
 }
 
-// A module can report a finished encounter in its receipt.
-function fightOf(receipt) {
-    const data = receipt.data;
-    // The fight board's result line ("Fight won: Astra +60 XP."): a fight of the day all the same.
-    if (receipt.type === 'rpg.fight') return /^Fight (won|lost|fled)\b/i.exec(text(receipt.summary))?.[1].toLowerCase() ?? null;
-    if (!['combat.end', 'combat.flee'].includes(receipt.type) || !isRecord(data) || typeof data.session !== 'string') return null;
-    return ['won', 'lost', 'fled'].includes(data.outcome) ? data.outcome : null;
-}
-
 /**
  * What a run of receipts (one reply's, on one day) holds, as a day-facts entry is kept
  * (`chronicle.dayFacts`): `{ day, count, happened: [{ text, told, type?, thread? }], more, places, fights, money,
@@ -104,11 +95,6 @@ export function entryOf(receipts, day = null, { lasting = null, present = null }
         if (receipt.type === 'capture.place' && data.moved === true) pushUnique(places, data.name, MAX_PLACES, seenPlaces);
         // Story Block's scene: who came into the scene (`+ present`, the reader's scene.present).
         if (PRESENT_TYPES.has(receipt.type) && Array.isArray(data.added)) for (const name of data.added) pushUnique(met, name, MAX_MET, seenMet);
-        const fight = fightOf(receipt);
-        if (fight) {
-            fights.count += 1;
-            fights[fight] += 1;
-        }
         const moved = moneyOf(receipt);
         money.in += moved.in;
         money.out += moved.out;

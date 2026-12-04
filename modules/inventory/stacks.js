@@ -3,7 +3,7 @@
 // Public face: re-exports its parts.
 
 export { E, told, currencyIn } from './stacks-parts/common-ctx.js';
-export { stackIn, shortOf, stacksOf } from './stacks-parts/find.js';
+export { stackIn, shortOf, stacksOf, refuseLeft } from './stacks-parts/find.js';
 export { boundId, boundName, refuseBound, unbound } from './stacks-parts/bound.js';
 export { count, ownerArg, receiverArg, textArg } from './stacks-parts/args.js';
 export { take, takeAcross } from './stacks-parts/taking.js';

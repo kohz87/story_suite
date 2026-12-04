@@ -2,19 +2,18 @@
 
 import { ownerNameIn } from '../../scene/domains/common.js';
 import { fill } from '../../../core/strings.js';
-import { gearOn } from '../state.js';
 import { E } from './common-ctx.js';
 
-/** The member a stack is bound to, or null (not bound, or the gear switch is off). */
-export const boundId = (ctx, stack) => (typeof stack?.bound === 'string' && stack.bound && gearOn(ctx) ? stack.bound : null);
+/** The member a stack is bound to, or null (not bound). */
+export const boundId = (ctx, stack) => (typeof stack?.bound === 'string' && stack.bound ? stack.bound : null);
 
-// (the name by the party module's roster, else the party domain, else the ID)
+// (the name by the travelling roster, else the people slice, else the ID)
 export function boundName(ctx, id) {
     try {
-        const actors = ctx.query('party.actors');
+        const actors = ctx.query('people.travelling');
         const found = (Array.isArray(actors) ? actors : []).find(entry => entry?.id === id && typeof entry.name === 'string' && entry.name.trim());
         if (found) return found.name.trim();
-    } catch { /* no roster: the party domain's name */ }
+    } catch { /* no roster: the people slice's name */ }
     return ownerNameIn(ctx, id);
 }
 

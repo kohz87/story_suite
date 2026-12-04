@@ -52,37 +52,28 @@ export const SCREEN_STRINGS = {
         useOnTitle: 'Choose who uses {name}',
         useOnWho: 'Use {name} on them',
         condTitle: 'Condition',
-        lootTitle: 'To pick up',
-        lootWhere: 'Loot',
-        lootPick: 'Tick what to take, then Take selected.',
-        lootTake: 'Take selected',
-        lootTakeTitle: 'Put the things you ticked in the party\'s bag',
-        // Gear in fights is on (Settings -> RPG): the Carry card, the sections' order, the rows' chips and the item Edit's two choices.
+        // Gear: the Carry card, the sections' order, the rows' chips and the item Edit's two choices.
         gear: {
             carry: 'Carry', carries: 'carries', someoneLeft: 'Someone who left', someoneHolding: 'A party member', withParty: '(with the party)', heavy: 'Heavy load', over: 'Encumbered: AGI and DEX \u2212{n}', carryLabel: 'Carried',
-            equippedBy: 'Equipped \u00b7 {name}', equippedByTitle: 'Worn by {name}', slotTitle: 'The slot it is worn in',
-            words: { good: 'Good', worn: 'Worn', torn: 'Torn', broken: 'Broken' }, noBonus: 'no bonus', brokenNoBonus: '\u2014 no bonus',
-            condTitle: 'Condition: Good, Worn, Torn or Broken. A broken piece gives no bonus.',
-            editSlot: 'Slot', editBy: 'Equipped by', none: 'None', left: 'Left the party',
+            equippedBy: 'Equipped \u00b7 {name}', equippedByTitle: 'Worn by {name}',
+            words: { good: 'Good', worn: 'Worn', torn: 'Torn', broken: 'Broken' }, brokenNoBonus: '\u2014 gives nothing',
+            condTitle: 'Condition: Good, Worn, Torn or Broken. A broken piece gives nothing.',
+            editBy: 'Equipped by', none: 'None', left: 'Left the party',
             // The bag list and the folded Worn row: pieces nobody wears are listed; worn ones are under "Worn (N)", by wearer.
             bagTitle: 'Equipment \u00b7 in the bag', equip: 'Equip', equipWho: 'Who wears it?', equipWhoTitle: 'Put {name} on {who}',
             wornTitle: 'Worn', wornFold: 'Worn ({n})', wornFoldTitle: 'Show or hide the pieces being worn', signature: 'Signature', signatureTitle: '{name}\'s signature piece: it stays on them',
             unequipTitle: 'Take {name} off: back to the bag',
             // The hand-set gear form (view/gear-form.js): "+ Add item" and the Edit of a piece the reader added.
             form: {
-                groupItem: 'Item', groupGear: 'Gear', name: 'Name', count: 'Count', note: 'Note', kind: 'Kind', slot: 'Slot', rarity: 'Rarity', bonus: 'Bonus',
-                stat: 'Stat', amount: 'Points', equipOn: 'Equip on', you: '(you)', equippedBy: 'Equipped by', noStat: 'No stat', choose: 'Choose\u2026',
-                kitHint: 'Starting kit: rarity and bonuses can be set until your first message.',
+                groupItem: 'Item', groupGear: 'Gear', name: 'Name', count: 'Count', note: 'Note', kind: 'Kind', rarity: 'Rarity',
+                equipOn: 'Equip on', you: '(you)', equippedBy: 'Equipped by', choose: 'Choose\u2026',
+                kitHint: 'Starting kit: rarity can be set until your first message.',
                 copyHint: 'A piece named like one from the story or a pack is added as your own Common piece.',
                 noGreeting: 'This chat has no greeting yet, so there is nothing to add items to. Start the chat first.',
                 kitGreeting: 'Starting kit belongs to this greeting.',
-                laterHint: 'Rarity and bonuses come from the story after the first message.',
-                carry: 'Adds carry capacity (0\u2013500)', carryHelp: 'Only you set this. The story never changes it.',
-                packHint: 'Kind, slot and rarity come from the pack.',
-                // Moving a piece's points (edit.js repoint): the hint and the live line under the stat boxes.
-                repointHint: "Move this piece's {n} {points} between stats", repointLine: '{n} of {max} {points} placed', repointTitle: 'Stat {at}',
+                laterHint: 'Rarity comes from the story after the first message.',
+                packHint: 'Kind and rarity come from the pack.',
                 laterTitle: 'Fixed after your first message',
-                points: '{n} of {max} points for {a} {rarity} piece', pointsNone: 'A common piece has no bonus',
                 kinds: { equipment: 'Equipment', consumable: 'Consumables', supply: 'Supplies', goods: 'Goods', quest: 'Quest items', material: 'Materials' },
             },
             // A cast member's signature piece (bound): the chip, its title and the line under a locked Edit.

@@ -29,50 +29,49 @@ function worldRowsOf(rows, on) {
   return rows.filter(r => r.key !== 'world.eventsOff').map(r => (r.key === 'world.worldEvents' ? { ...r, value: true } : r)).concat(sample.filter(r => !rows.some(w => w.key === r.key)));
 }
 
-function buildSections(worldEvents = false, rpg = true) {
+function buildSections(worldEvents = false) {
   const R = (...args) => row(...args);
   // The real selectors' rows (settings-real.js), then the mock-only ones (settings-rows.js).
-  const rows = id => [...(REAL_ROWS[id] ?? []).filter(r => id !== 'tools').map(r => structuredClone(r)), ...(MOCK_ONLY[id] ? MOCK_ONLY[id](R) : [])];
+  const rows = id => [...(REAL_ROWS[id] ?? []).map(r => structuredClone(r)), ...(MOCK_ONLY[id] ? MOCK_ONLY[id](R) : [])];
   return [
     sec('start', 'Play', 'Start', 'How much the suite tracks, and the modules with their features.', [], 'start'),
     sec('look', 'Play', 'Look', 'Skin and text.', rows('look')),
     sec('people', 'Rules', 'People', 'Feelings and their pacing, stages, who gets a dossier, Refresh, portraits and the map.', rows('people')),
-    ...(rpg ? [sec('rpg', 'Rules', 'RPG and fights', 'Combat Rules v1, progression and fights. The checks’ numbers are in Director.', rows('rpg'))] : []), // the page only while the RPG is on
+    sec('bag', 'Rules', 'Bag and gear', 'The load you carry and what happens past it.', rows('bag')),
     sec('world', 'Rules', 'World and time', 'One calendar, one weather, the map and time rules.', worldRowsOf(rows('world'), worldEvents)),
     sec('director', 'Rules', 'Director', 'Checks, spoilers, the pulse, one planner for arcs and the cast, names.', rows('director')),
     sec('money', 'Rules', 'Money', 'Coins and prices.', rows('money')),
     sec('extras', 'Rules', 'Chat extras', 'Choices, inner chatter and your look.', rows('extras')),
-    sec('models', 'Setup', 'Models', 'Three connections instead of five pickers, and the one fallback call.', rows('models'), 'models'),
-    sec('packs', 'Setup', 'Packs and trackers', 'Content packs, data modules and your trackers.', [], 'packs'),
+    sec('models', 'Setup', 'Connections and calls', 'Three connections instead of five pickers, and the one fallback call.', rows('models'), 'models'),
     sec('addons', 'Setup', 'Add-ons', 'Modules, custom views and skins from packs.', rows('addons')),
-    sec('tools', 'Tools', 'Tools', 'What is sent, the budgets, prompts, Inspector, problems, diagnostics and chat data.', rows('tools'), 'tools'),
+    sec('prompts', 'Setup', 'Prompts and card', 'Every prompt’s wording, and what the play card shows.', [], 'prompts'),
+    sec('budgets', 'Setup', 'Budgets', 'Notes per reply, the share of the context and change lines.', rows('budgets')),
     sec('help', 'Tools', 'Help', 'Questions and answers about how the suite plays.', [], 'help'),
   ];
 }
 
-function buildModuleSet(rpg) {
+function buildModuleSet(off = null) {
   const set = {};
   for (const m of MODULE_DEFS) {
-    set[m.id] = { on: m.id === 'rpg' ? rpg : true, subs: Object.fromEntries(m.subs.map(x => [x.key, x.on])) };
+    set[m.id] = { on: m.id !== off, subs: Object.fromEntries(m.subs.map(x => [x.key, x.on])) };
   }
   return set;
 }
 
 const CONNECTIONS = [
   { id: 'story', name: 'Story', desc: 'Follows the chat’s connection; change it in SillyTavern', choice: 'The chat’s own', readOnly: true, testSeconds: 2.4, usedFor: ['narration', 'change lines', 'pulse ideas (inside the reply)'] },
-  { id: 'quick', name: 'Quick helpers', desc: 'Short calls the reply waits for: keep this fast', choice: 'Fast helper', readOnly: false, testSeconds: 1.1, usedFor: ['checks rolled before the reply (up to 20 s)', 'fight set-up from your attack: the pre-check (up to 20 s)', 'cast moves (waits up to 15 s)'] },
+  { id: 'quick', name: 'Quick helpers', desc: 'Short calls the reply waits for: keep this fast', choice: 'Fast helper', readOnly: false, testSeconds: 1.1, usedFor: ['checks rolled before the reply (up to 20 s)', 'fight set-up from your attack: the pre-check (up to 20 s)', 'cast moves (in the background; never held)'] },
   { id: 'background', name: 'Background', desc: 'Calls nobody waits on; they run behind the others', choice: 'Background helper', readOnly: false, testSeconds: 3.0, usedFor: ['new-person fill-in (with hidden notes)', 'Refresh', 'the fallback call', 'arc plans (never started while a reply is sent)'] },
 ];
 
 export function buildSettings(opts = {}) {
-  const rpg = opts.rpg !== false;
   return {
     subtitle: 'this chat: Ersveil · Astra',
-    sections: buildSections(opts.worldEvents === true, rpg),
+    sections: buildSections(opts.worldEvents === true),
     modules: {
       scope: 'chat',
-      chat: buildModuleSet(rpg),
-      newChats: buildModuleSet(true),
+      chat: buildModuleSet(opts.off ?? null),
+      newChats: buildModuleSet(),
       preset: 'full',
       defs: MODULE_DEFS.map(m => ({ ...m, subs: m.subs.map(x => ({ ...x })) })),
       presets: PRESETS.map(p => ({ ...p })),
@@ -80,8 +79,7 @@ export function buildSettings(opts = {}) {
     removed: [...REMOVED],
     packs: structuredClone(PANELS.packs),
     sent: {
-      ...PANELS.sent, used: 551, cap: 1500, total: 8447,
-      limits: REAL_ROWS.tools.map(r => structuredClone(r)),
+      ...PANELS.sent, used: 551, cap: 1500, total: 8447, room: 12000, people: 1240,
     },
     connections: CONNECTIONS.map(c => ({ ...c, usedFor: [...c.usedFor] })),
   };

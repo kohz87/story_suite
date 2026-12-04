@@ -28,7 +28,7 @@
   margin: 0;
 }
 
-/* :where() keeps the p reset at one class, so a one-class component rule loaded later (Settings .applies) keeps its own margin. */
+/* :where() keeps the p reset at one class, so a one-class component rule loaded later (a one-line note under a card) keeps its own margin. */
 .su-root :where(p) {
   margin: 0;
 }

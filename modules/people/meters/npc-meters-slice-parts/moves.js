@@ -23,7 +23,7 @@ export function moveMeters(record, changes, { defs, cap, reply, at = null, limit
         let high = def.max;
         let why = '';
         if (limit) {
-            if (record.turn && known && !isInt(record.turn.from[def.id])) record.turn.from[def.id] = before;
+            if (record.turn && known && !isInt(record.turn.from?.[def.id])) record.turn.from = { ...record.turn.from, [def.id]: before };
             const base = known && isInt(record.turn?.from?.[def.id]) ? record.turn.from[def.id] : before;
             low = Math.min(Math.max(low, base - cap), before);
             high = Math.max(Math.min(high, base + cap), before);

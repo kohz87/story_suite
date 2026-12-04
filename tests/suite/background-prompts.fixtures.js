@@ -3,7 +3,7 @@ const WATCH = [{ key: 's1', name: 'Mira', event: 'The bridge falls' }];
 
 /** Five fixed option sets; the same two people in each, so a diff between prompts is a diff in the rule under test. */
 export function FIXTURES(core) {
-    const mira = core.normalizeNpcRecord({ id: 'npc_mira', name: 'Mira', present: true, role: 'ferrywoman', personality: 'Dry and watchful.', currentForm: 'Human', appearanceForms: [{ name: 'Human', appearance: 'Short, weathered, grey braid.' }] });
+    const mira = core.normalizeNpcRecord({ id: 'npc_mira', name: 'Mira', present: true, role: 'ferrywoman', personality: 'Dry and watchful.', currentForm: 'Human', appearanceForms: [{ name: 'Human', body: 'own', appearance: 'Short, weathered, grey braid.' }] });
     const oren = core.normalizeNpcRecord({ id: 'npc_oren', name: 'Oren', role: 'guard', personality: 'Loyal.' });
     const story = 'USER: We reach the river.\nASSISTANT: Mira poles the ferry across. "Tomorrow is my birthday," she says. Oren watches the far bank.';
     const bare = core.normalizeNpcRecord({ id: 'npc_mira', name: 'Mira', present: true, role: 'ferrywoman', personality: 'Dry and watchful.' });

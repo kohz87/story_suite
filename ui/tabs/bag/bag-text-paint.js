@@ -1,0 +1,48 @@
+// The colours of one line of the Bag text (H20; H22 Bag v4), for the highlighted copy behind the text box: a header's brackets and ">"
+// quiet, its root coloured by where it is (Carried violet, Equipment or Belongings amber, Assets teal; a root it cannot read red), its
+// groups light violet, a carrier it makes ("> Leather pack | 10") bold with its number violet, and a person's or a place's number gold; an
+// item's name, its bars quiet, its count gold and its note grey; the purse line's "Purse:" amber and its amount gold. Every character of
+// the line keeps its cell (">" shows as "›"), so the copy lines up with the text typed over it.
+
+import { h } from '../../kit/dom.js';
+
+const ROOTS = [['carried', 'bt-rc', 1], ['equipment', 'bt-rq', 2], ['belongings', 'bt-rq', 2], ['assets', 'bt-rl', 2]];
+
+// The parts of `text` split at `mark`, each separator with the spaces around it: ['a', ' > ', 'b'].
+function around(text, mark) {
+  return text.split(new RegExp(`(\\s*\\${mark}\\s*)`));
+}
+
+/** One line's text as coloured spans. A blank line is a no-break space, so it keeps its height. */
+export function paintLine(raw) {
+  if (!raw) return ['\u00a0'];
+  const span = (cls, text) => (text ? h('span', { class: cls }, text) : null);
+  // (H25: the purse line, "Purse:" amber as Equipment is and the amount gold as a count)
+  const purse = /^(\s*purse\s*:)(.*)$/i.exec(raw);
+  if (purse && !raw.includes('|')) return [span('bt-rq', purse[1]), span('bt-qt', purse[2])].filter(Boolean);
+  const open = raw.indexOf('[');
+  const close = raw.lastIndexOf(']');
+  if (raw.trim().startsWith('[') && close > open) {
+    const inside = raw.slice(open + 1, close);
+    const bar = inside.indexOf('|');
+    const levels = around(bar < 0 ? inside : inside.slice(0, bar), '>');
+    const names = levels.filter((_, n) => n % 2 === 0);
+    const root = ROOTS.find(([word]) => names[0].trim().toLowerCase() === word);
+    const rootCount = root ? root[2] : 1;
+    // (a number on a level below the root makes that level a carrier; on the root it is a limit)
+    const carrier = bar >= 0 && Boolean(root) && names.length > rootCount;
+    const classOf = index => (index === 0 ? root?.[1] ?? 'bt-rx' : carrier && index === names.length - 1 ? 'bt-car' : 'bt-cat');
+    const parts = levels.map((part, n) => (n % 2 ? span('bt-sep', part.replace('>', '›')) : span(classOf(n / 2), part)));
+    const number = bar < 0 ? [] : (() => {
+      const [space, mark, rest] = /^(\s*)(\|\s*)(.*)$/.exec(inside.slice(bar)).slice(1);
+      return [span('bt-pp', space + mark), span(carrier ? 'bt-plus' : 'bt-qt', rest)];
+    })();
+    return [raw.slice(0, open), span('bt-br', '['), ...parts, ...number, span('bt-br', ']'), raw.slice(close + 1)].filter(Boolean);
+  }
+  if (raw.includes('|')) {
+    const parts = around(raw, '|');
+    const cls = n => (n === 0 ? 'bt-it' : n === 2 ? 'bt-qt' : 'bt-nt');
+    return parts.map((part, n) => (n % 2 ? span('bt-pp', part) : span(cls(n), part))).filter(Boolean);
+  }
+  return [raw];
+}

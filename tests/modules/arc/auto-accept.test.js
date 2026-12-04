@@ -1,18 +1,15 @@
 // Arc planning: "Accept planned arcs automatically" (setting arc.autoAccept, off by default). On, a plan the
 // planner made (Plan arc, or by itself) is accepted at once through the same strict reading and commands as
-// Accept; the arc panel then notes quietly that an arc began, naming nothing while behind the scenes is
-// hidden; a plan code cannot use is not accepted; deleting the plan's reply takes the arc and the note away.
+// Accept; the controller then notes that an arc began and the toast names nothing of it; a plan code cannot use is not accepted; deleting the plan's reply takes the arc and the note away.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { installFakeDom } from '../../helpers/director/ui-fake-dom.js';
 import { createFakeModel, createHost } from '../../../testkit/index.js';
 import { createModule, storyDirectorModule } from '../../../modules/director/module.js';
-import { createArcController, createArcWidget } from '../../../modules/arc/index.js';
+import { createArcController } from '../../../modules/arc/index.js';
 import { browserStore, createReveal } from '../../../modules/director/screens/index.js';
 
 const said = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
-const squash = text => String(text ?? '').replace(/\s+/g, ' ').trim();
 const PLAN = '<plan>\nARC: The Drowned Bell — the old bell rings\nBEAT: Bell Rings — it tolls\nBEAT: Diver Missing — gone\nSECRET: Bell Curse — ashes\n</plan>';
 const BROKEN = '<plan>\nBEAT: Bell Rings — it tolls\n</plan>';
 const SPOILERS = ['Drowned Bell', 'old bell rings', 'Bell Rings', 'Diver Missing', 'Bell Curse'];
@@ -29,14 +26,6 @@ async function setUp({ settings = {}, script = [PLAN] } = {}) {
     await host.send('Hello.', said('The harbour.', ['~ time June 3, 1200, 08:00 am', '+ hook Old Debt — Mira owes the guild']));
     await host.send('On.', said('The quay.', ['+ hook Quay Talk — gossip']));
     return { host, arc, reveal, notes };
-}
-
-function drawPanel(arc, host) {
-    const doc = installFakeDom();
-    const el = doc.createElement('div');
-    doc.body.appendChild(el);
-    createArcWidget({ controller: arc }).render(el, { value: host.sdk.query('director.arc') }, {});
-    return el;
 }
 
 test('the setting: off by default, its label, under the arc feature', () => {
@@ -57,9 +46,9 @@ test('off: a plan waits for review; nothing is accepted and no note shows', asyn
     host.close();
 });
 
-test('on: Plan arc is accepted at once by the same commands; a quiet note that names nothing while hidden; OK clears it', async t => {
+test('on: Plan arc is accepted at once by the same commands; a note and a toast that names nothing; OK clears it', async t => {
     t.mock.method(console, 'warn', () => {});
-    const { host, arc, reveal, notes } = await setUp({ settings: { 'arc.autoAccept': true } });
+    const { host, arc, notes } = await setUp({ settings: { 'arc.autoAccept': true } });
     const out = await arc.plan();
     assert.equal(out.ok, true, out.message);
     assert.equal(arc.status().draft, null, 'no plan waits');
@@ -69,21 +58,11 @@ test('on: Plan arc is accepted at once by the same commands; a quiet note that n
     // The same commands as Accept: an accept receipt from the reader's side.
     assert.ok(host.sdk.receipts().some(entry => entry.receipt.type === 'director.arc.accept' && entry.receipt.cause === 'ui'));
     assert.deepEqual(arc.status().began, { arc: current.id });
-    assert.deepEqual(notes.at(-1), ['info', 'A new arc began (accepted without review). See the Director tab.']);
+    assert.deepEqual(notes.at(-1), ['info', 'A new arc began (accepted without review). See the Story page on the game screen.']);
     assert.ok(!SPOILERS.some(word => notes.at(-1)[1].includes(word)), 'the toast names nothing');
 
-    assert.equal(reveal.hidden(), true);
-    let el = drawPanel(arc, host);
-    const hidden = squash(el.textContent);
-    assert.match(hidden, /A new arc began by itself \(accepted without review\)\. ?OK/);
-    assert.match(hidden, /An arc is in progress \(0 of 2 beats played\)/);
-    for (const word of SPOILERS) assert.ok(!hidden.includes(word), `${word} is not in the page`);
-    reveal.set(true, 'chat-1');
-    el = drawPanel(arc, host);
-    assert.match(squash(el.textContent), /This arc began by itself \(accepted without review\)\..*The Drowned Bell/);
-    el.querySelectorAll('button').find(node => squash(node.textContent) === 'OK').dispatch('click');
-    assert.equal(arc.status().began, null);
-    assert.doesNotMatch(squash(drawPanel(arc, host).textContent), /began by itself/);
+    arc.seen();
+    assert.equal(arc.status().began, null, 'OK clears the note');
     host.close();
 });
 

@@ -20,7 +20,7 @@ export function mech({ range = '>=2.0.0-beta.1', calls = {}, id = 'rpg-battle', 
         id,
         name: 'RPG Battle',
         version: '2.0.0-beta.2',
-        requires: { storyBlock: '>=2.0.0-beta.2', peers },
+        requires: { storyBlock: '>=0.1.0', peers },
         domains: { [domain]: { initial: () => ({ rulesVersion: 2, rulesHash: 'h-1', actors: {} }) } },
         commands: {
             'combat.start'(ctx) { ctx.draft(domain).actors.hero = { hp: 10 }; count('start'); return { summary: 'A fight starts.', narrate: false }; },

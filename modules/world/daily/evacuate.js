@@ -29,6 +29,7 @@ export function evacuate(ws, ref, condition, source, day) {
     const shown = place => resolveRef(ws.geo, place)?.name ?? place;
     for (const person of residents) {
         const from = placeOf(ws, person.id);
+        if (!ws.met.has(person.id) && ws.unborn?.(person.id, day) === true) continue;
         if (person.protected && source.kind !== 'event') { ws.warnings.push(`${person.name} is protected and stays at ${shown(from)} (a happening cannot move them).`); continue; }
         // Placed (or, with You, deferred) by a named move of this same event (ruling 39): the named move decides, not the evacuation.
         if (source.kind === 'event' && (ws.cast[person.id]?.displaced?.by === source.id || ws.cast[person.id]?.deferred?.by === source.id)) continue;

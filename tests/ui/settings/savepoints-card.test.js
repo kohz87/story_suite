@@ -1,4 +1,4 @@
-// The Save points card on Settings › Tools, live: the real save points over the testkit host (a SillyTavern-like branch), the real handle, selector, port action and page.
+// The Save points card (Diagnostics › Export or import a chat's state), live: the real save points over the testkit host (a SillyTavern-like branch), the real handle, selector, port action and page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
@@ -34,17 +34,17 @@ async function played() {
 test('Save point asks for a name, makes the branch at the latest reply and lists it (name, message, date); the story is untouched', async () => {
   const { host, tools, made, page } = await played();
   const head = clone(host.head());
-  let el = page.page('tools');
+  let el = page.tool('chatdata');
   assert.ok(el.textContent.includes('No save points in this chat yet.'));
   press(el, 'Save point');
-  el = page.page('tools');
+  el = page.tool('chatdata');
   const input = el.querySelector('input.txt2');
   assert.equal(input.getAttribute('placeholder'), 'Save point 1');
   input.value = 'Before the bridge';
   press(el, 'Save');
   await tick(); await tick();
   assert.deepEqual(made, [4]);
-  el = page.page('tools');
+  el = page.tool('chatdata');
   const row = el.querySelector('[data-savepoint]');
   assert.ok(row.textContent.includes('Before the bridge') && row.textContent.includes('Message 4'));
   assert.equal(tools.savePoints().points.length, 1);
@@ -56,34 +56,34 @@ test('Return here opens the branch; Forget takes it off the list and keeps the b
   const { host, tools, opened, page } = await played();
   const made = await tools.makeSavePoint('One');
   assert.equal(made.ok, true);
-  let el = page.page('tools');
+  let el = page.tool('chatdata');
   press(el, 'Return here');
   await tick(); await tick();
   assert.deepEqual(opened, ['chat-1 - Branch #1'].map(n => n.replace('chat-1', host.ctx.chatId)));
-  press(page.page('tools'), 'Forget');
+  press(page.tool('chatdata'), 'Forget');
   await tick(); await tick();
   assert.equal(tools.savePoints().points.length, 0);
   assert.ok(host.st.chats[opened[0]], 'the branch itself is kept');
-  assert.ok(page.page('tools').textContent.includes('No save points in this chat yet.'));
+  assert.ok(page.tool('chatdata').textContent.includes('No save points in this chat yet.'));
 });
 
 test('with the feature off the card is gone and the list is not read; back on, it is there again', async () => {
   const { host, tools, page } = await played();
   await tools.makeSavePoint('One');
-  assert.ok(page.page('tools').querySelector('[data-card="savepoints"]'));
+  assert.ok(page.tool('chatdata').querySelector('[data-card="savepoints"]'));
   host.features.set(CORE_FEATURE.savepoints, false);
   assert.deepEqual(tools.savePoints(), { on: false, here: host.ctx.chatId, points: [] });
-  assert.equal(page.page('tools').querySelector('[data-card="savepoints"]'), null);
+  assert.equal(page.tool('chatdata').querySelector('[data-card="savepoints"]'), null);
   host.features.set(CORE_FEATURE.savepoints, true);
-  assert.equal(page.page('tools').querySelectorAll('[data-savepoint]').length, 1);
+  assert.equal(page.tool('chatdata').querySelectorAll('[data-savepoint]').length, 1);
 });
 
 test('a refusal is said on the card', async () => {
   const { tools } = await played();
   const refuse = { ...tools, makeSavePoint: async () => ({ ok: false, code: 'LIMITED', message: 'This chat has 50 save points, the most it keeps; forget one first.' }) };
   const page = mountSettings({}, { onView: name => (name === 'savepoints' ? selectSavePoints(tools.savePoints()) : null), onAction: (key, value) => toolsCommand(refuse, 'settings.action', { key, value }) });
-  press(page.page('tools'), 'Save point');
-  press(page.page('tools'), 'Save');
+  press(page.tool('chatdata'), 'Save point');
+  press(page.tool('chatdata'), 'Save');
   await tick(); await tick();
-  assert.ok(page.page('tools').textContent.includes('The save point could not be made: This chat has 50 save points'));
+  assert.ok(page.tool('chatdata').textContent.includes('The save point could not be made: This chat has 50 save points'));
 });

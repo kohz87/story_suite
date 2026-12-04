@@ -17,7 +17,8 @@ import { LEARNED, knownAnchors, learnedAnchors } from './learned.js';
 import { LORE_OPEN, loreOpenDue } from './lore-open.js';
 import { HOLDING, holdingDue } from './holding.js';
 import { readWorld } from './read-world.js';
-import { slotValue } from '../../../rpg/slot.js';
+import { prologueDay } from './prologue.js';
+import { slotValue } from '../../../../core/slot.js';
 import { ledgerOf } from '../conditions/ledger.js';
 
 const DAY = 1440;
@@ -49,7 +50,9 @@ function afterCapture(view, info = {}) {
     // which of them it no longer fires; the later replies keep what they recorded (history is not rewritten), so that is a warning.
     const before = rereadFired(view, info);
     const settle = answered(state, view.state.domains.chronicle?.ledger);
-    if (!state || Math.floor(now / DAY) > state.day || before || settle) commands.push({ type: DAILY, payload: { ...(before ? { before } : {}), ...(settle ? { settle: true } : {}) } });
+    // A prologue chat's steps are asked with the world's start day (prologue.js); the field is sent only then.
+    const holdUntil = prologueDay(view, now);
+    if (!state || Math.floor(now / DAY) > state.day || before || settle) commands.push({ type: DAILY, payload: { ...(before ? { before } : {}), ...(settle ? { settle: true } : {}), ...(holdUntil !== null ? { holdUntil } : {}) } });
     if (state && pendingCues(state).length) commands.push({ type: CUE, payload: {} });
     if (opened(view)) commands.push({ type: LEARNED, payload: {} });
     if (holdingDue(view)) commands.push({ type: HOLDING, payload: {} });

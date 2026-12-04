@@ -123,6 +123,15 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         for (const fn of listeners) fn();
     };
     const sizeOf = entry => byteLength(JSON.stringify(entry.pack ?? null));
+    // An installed pack as its file writes it (parsed), or null: the checked pack keeps no greetings or card text.
+    const written = id => {
+        const raw = entries().find(entry => entry.id === id)?.pack;
+        if (typeof raw !== 'string') return raw ?? null;
+        try { return JSON.parse(raw); } catch { return null; }
+    };
+    const greetingsOf = id => written(id)?.content?.start?.greetings;   // (the pairing check reads their dates)
+    // A list row's `has.greetings`, only on a world pack that has some (Settings › Packs makes a card from them).
+    const greetingCount = pack => { const found = pack.kind === 'world' ? greetingsOf(pack.id) : null; return Array.isArray(found) && found.length ? { greetings: found.length } : {}; };
     // The pack's portraits after an install: `{ portraits: report }` when it names some or images came with it, else nothing.
     const portraitsOf = async (pack, files) => {
         const picked = Array.isArray(files) ? files : [];
@@ -141,7 +150,7 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         /** The reader's own rank label and starting money and items (own.js): `own.read()`, and `own.set(key, value)` (the caller saves through `setOwn`). */
         own,
         /** `checkPairing(world, game)` of the selected pair (the checker is there once a pack has been read: no lines while it loads). */
-        pair: (world, game) => (pairer ? pairer(world, game) : { errors: [], warnings: [], info: [] }),
+        pair: (world, game) => (pairer ? pairer(world, game, { greetings: greetingsOf(world?.id) }) : { errors: [], warnings: [], info: [] }),
         async setOwn(key, value) {
             if (!own.set(key, value)) return false;
             await changed();
@@ -170,6 +179,9 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         /** The checked pack (as a chat reads it) of an installed id that checks, or null: a world's lorebook is made from it (lorebook-make/run.js). */
         get: id => valid().find(({ pack }) => pack.id === id)?.pack ?? null,
 
+        /** The pack of an installed id as its file writes it, or null: a character card is made from it (card-make/run.js). Not to be changed. */
+        written,
+
         /** The installed packs for the settings list, in order. */
         list() {
             const names = have();
@@ -179,16 +191,17 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
                 return {
                     id: String(entry.id ?? ''),
                     version: String(entry.version ?? ''),
+                    bytes: sizeOf(entry),
                     name: pack?.name ?? String(entry.id ?? ''),
                     author: pack?.author ?? '',
                     description: pack?.description ?? '',
                     enabled: isOn(entry, pack),
                     // (a format 4 pack that no longer checks keeps its stored kind, so it is listed as a world or game that cannot be used, not as a format 3 pack)
                     ...(!pack && (entry.kind === 'world' || entry.kind === 'game') ? { kind: entry.kind, addOn: false } : {}),
-                    ...(pack?.kind ? { kind: pack.kind, addOn: isAddOn(pack), has: { rank: Boolean(pack.content?.you?.rank?.label), rpg: Array.isArray(pack.content?.rpg) && pack.content.rpg.length > 0, months: pack.calendar?.months?.length ?? 0, realMonths: realMonths(pack.calendar), modules: (pack.content?.dataModules ?? []).map(module => String(module?.name || module?.slug || '')).filter(Boolean) } } : {}),
+                    ...(pack?.kind ? { kind: pack.kind, addOn: isAddOn(pack), has: { rank: Boolean(pack.content?.you?.rank?.label), months: pack.calendar?.months?.length ?? 0, realMonths: realMonths(pack.calendar), modules: (pack.content?.dataModules ?? []).map(module => String(module?.name || module?.slug || '')).filter(Boolean), ...greetingCount(pack) } } : {}),
                     source: SOURCES.includes(entry.source) ? entry.source : 'file',
                     origin: String(entry.origin ?? ''),
-                    counts: pack ? Object.fromEntries(Object.entries(pack.content).map(([kind, list]) => [kind, kind === 'names' ? Object.keys(list).filter(id => id !== 'banned').length : kind === 'rpg' ? list.filter(record => !['formula', 'ranks', 'pull'].includes(record?.slug)).length : list.length])) : {},
+                    counts: pack ? Object.fromEntries(Object.entries(pack.content).map(([kind, list]) => [kind, kind === 'names' ? Object.keys(list).filter(id => id !== 'banned').length : list.length])) : {},
                     hasStart: Boolean(pack?.start),
                     // What else it adds, beside its content lists: its coins, a money scale, a calendar, weather tables, screens, a theme.
                     extras: pack ? extrasOf(pack) : [],

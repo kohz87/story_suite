@@ -1,4 +1,4 @@
-# Story Suite 0.1.8
+# Story Suite 0.1.9
 
 Story Suite is a SillyTavern extension that keeps track of your story for you: your items and money, the scene, the people you meet, the clock and calendar, quests, the map and fights. It puts that state in front of the narrator, and in front of you in a view of its own.
 
@@ -10,10 +10,9 @@ Story Suite is a SillyTavern extension that keeps track of your story for you: y
 <table>
   <tr>
     <td width="50%"><img src="docs/images/people-dossier.webp" alt="Sister Temiwa's dossier: her portrait inside a ring of Trust, Affection, Desire and Tension, the cards for her mood, ties, past and profile, and her Mood open beside them." width="100%"><br><sub><b>People:</b> a dossier for everyone you meet.</sub></td>
-    <td width="50%"><img src="docs/images/party-sheet.webp" alt="Sister Temiwa's party sheet: gear slots with a Warding staff worn, health, mana and stamina, stats and three skills." width="100%"><br><sub><b>Party:</b> gear, stats and skills for each member.</sub></td>
+    <td width="50%"><img src="docs/images/journal-quests.webp" alt="The Journal's Quests page with two quests under way, who gave them, the reward and the difficulty." width="100%"><br><sub><b>Journal:</b> quests and the calendar.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/journal-quests.webp" alt="The Journal's Quests page with two quests under way, who gave them, the reward and the difficulty." width="100%"><br><sub><b>Journal:</b> quests and the calendar.</sub></td>
     <td width="50%"><img src="docs/images/pack-studio.webp" alt="Pack Studio with the Ersveil world and its game open: the list of pack parts with their counts, and the Overview form." width="100%"><br><sub><b>Pack Studio:</b> write and check your own world.</sub></td>
   </tr>
 </table>
@@ -33,17 +32,16 @@ Story Suite is one extension. It replaces Story Block, Story Director and NPC St
 
 ## What it does
 
-- **Its own view.** Tabs for Now, Party, Bag, People, World, Journal and Story, a Fight tab while a fight is on, and one Settings window. Dark and light. On a wide screen your character and the people here stay on the left.
+- **Its own view.** Tabs for Here, Bag, People, World, Journal and Story, an Activity tab while one is open, and one Settings window. Dark and light. On a wide screen your character and the people here stay on the left.
 - **Every reply's changes.** The line under each reply lists what it changed. When a reply forgets its change block, a safety net reads the story and fills it in.
-- **NPC State.** A dossier for every person you meet: who they are, where they are and how they feel about you (Trust, Affection, Desire, Tension, and meters of your own). A stranger stays unnamed until the story names them.
+- **NPC State.** A dossier for every person you meet: who they are, where they are and how they feel about you (Trust, Affection, Desire, Tension, and meters of your own). A stranger stays unnamed until the story names them. Ages move with the story clock, counted from the first age NPC State learns (a world pack's ages count from the world's start date), and after a time jump the narrator is told who grew up, your character too once the story has stated your age (an age that comes only from how someone looks is told as "about"). A dossier saved by an earlier version with an age and no birth year gets one when it is loaded, counted from that load: the age it holds then is taken as true on that story date, and years that passed before are not added. Known limit: that note uses human life stages, so elves, dwarves and other slow-ageing peoples are left out of it.
 - **The Story Director.** Plans arcs, quests and the day's happenings, and keeps the clock and calendar. With **World events** on, the world moves on its own, and news travels by courier.
-- **Fights.** One set of rules, Combat Rules v1, played on the fight board. You choose for each party member; code rolls the dice; the story is told afterwards.
 - **Bag and money.** Items, gear and coins from the story's own change lines, in the game's currency.
 - **Replay is exact.** Edits, swipes, deletes, rewinds and reloads give the same state as live play.
 
 ## Packs
 
-- A **world pack** brings the world: lore, people, places, routes and events. A **game pack** brings the rules: calendar, money, weather, names and RPG options. This is pack format 4.
+- A **world pack** brings the world: lore, people, places, routes and events. A **game pack** brings the rules: calendar, money, weather, names and other options. This is pack format 4.
 - The sample is **Ersveil**: [examples/packs/ersveil.zip](examples/packs/ersveil.zip) holds the world (31 people, 218 lore entries, 320 places, 103 world events) and its game, "Ersveil rules".
 - Install a pack in **Settings › Packs and trackers › Import a pack file**, pick the world and the game there, then start a new chat. A chat keeps the world and game it began with.
 - **Pack Studio** (**Settings › Packs and trackers › Open Studio**) edits world and game packs, checks them, runs them forward in a Dry run, and exports a zip. An older pack opens read only; convert it there or with `scripts/packs/convert-3to4.mjs`.
@@ -58,7 +56,7 @@ Coming in the next release: a SillyTavern lorebook made from a world pack's lore
 | Start | How much the suite tracks, and the modules with their features |
 | Look | Skin and text, dark or light |
 | People | Feelings and their pacing, stages, who gets a dossier, portraits, the people in this chat |
-| RPG and fights | Combat Rules v1, progression, fights, and what you take, carry and wear |
+| Bag and gear | The load you carry and what weighs you down |
 | World and time | The calendar, weather, the map, time rules, World events |
 | Director | Checks, spoilers, the pulse, the planner for arcs and the cast |
 | Money | Coins and prices |
@@ -91,7 +89,7 @@ Node 24. Run `npm ci` first.
 | `npm run release:check` | Build the release bundles in a temporary folder and run the release gate |
 | `node scripts/release.mjs <version>` | Write a version into every place that carries it |
 
-- `core/` is the host (store, replay, commands, prompt, the module SDK); `modules/` holds scene, inventory, assist, rpg, time, atlas, world, cast, arc and people (NPC State); `ui/` is the view; `packs/` and `studio/` handle packs.
+- `core/` is the host (store, replay, commands, prompt, the module SDK); `modules/` holds scene, inventory, assist, time, atlas, world, cast, arc and people (NPC State); `ui/` is the view; `packs/` and `studio/` handle packs.
 - Every file is at most 450 lines and does one job. The code map is generated and checked in CI.
 - A release is a version bump merged to main; releases are not tagged.
 

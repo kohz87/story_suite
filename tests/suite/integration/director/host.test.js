@@ -8,12 +8,12 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule, MODULE_ID } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from './helpers/fake-fight-runner.js';
+import { SUITE_VERSION } from '../../../../core/version.js';
 
 const STATIC_KEY = 'story_suite_static';
 const TAIL_KEY = 'story_suite_tail_1';
 
-const newHost = (options = {}) => createHost({ modules: [fakeFightRunner(), createModule()], ...options });
+const newHost = (options = {}) => createHost({ modules: [createModule()], ...options });
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 const quest = (host, key) => host.sdk.query('director.thread', { key });
 const claims = host => Object.keys(host.head().meta.claims).sort();
@@ -75,7 +75,7 @@ test('the static prompt is byte-identical reply after reply, with the Director\'
 
     const text = statics[0];
     assert.match(text, /~ time 9:30 am \(the clock now, today/);
-    assert.match(text, /Director lines:/);
+    assert.match(text, /Director lines \(kind first: ! agenda Name\):/);
     // No offers to accept: a hook is an open thread, and + quest is written once the reader accepts.
     assert.doesNotMatch(text, /a job only offered: \+ hook with giver, reward/);
     // Another chat with other state sends the same bytes.
@@ -89,20 +89,19 @@ test('the static prompt is byte-identical reply after reply, with the Director\'
 test('the module registers whole: screens instead of tabs, settings fields, capture kinds, queries', async () => {
     const host = await newHost();
     const mine = host.sdk.modules().find(entry => entry.id === MODULE_ID);
-    assert.equal(mine.version, '2.16.0');
+    assert.equal(mine.version, SUITE_VERSION);
     assert.deepEqual(mine.tabs, [], 'the hand-built tabs are gone: the screens show quests, threads and the map');
-    assert.deepEqual([...mine.kinds].sort(), ['agenda', 'away', 'beat', 'check', 'clock', 'event', 'faction', 'hook', 'key', 'landmark', 'person', 'quest', 'route', 'secret', 'time', 'trip', 'world']);
-    assert.deepEqual([...mine.commands].sort(), ['atlas.dangerSet', 'atlas.edit', 'atlas.focus', 'atlas.mark', 'atlas.placeBind', 'atlas.placeRegion', 'atlas.region', 'atlas.visit', 'cast.advance', 'cast.journey', 'cast.meet', 'cast.rumor', 'cast.story', 'cast.sync', 'cast.withdraw', 'checks.actor', 'checks.roll', 'chronicle.condition.clear', 'chronicle.condition.set', 'chronicle.conditions.settle', 'chronicle.digest', 'chronicle.edit', 'chronicle.lasting', 'chronicle.note', 'chronicle.remove', 'chronicle.rumor', 'chronicle.surface', 'chronicle.threadOutcome', 'chronicle.world.cue', 'chronicle.world.daily', 'chronicle.world.holding', 'chronicle.world.judged', 'chronicle.world.learned', 'chronicle.world.loreOpen', 'chronicle.world.open', 'chronicle.world.seed', 'director.advance', 'director.arc.accept', 'director.arc.end', 'director.arc.update', 'director.calendarNames', 'director.clock', 'director.encounter', 'director.encounter.promote', 'director.initiative', 'director.pulse', 'director.pulse.quiet', 'director.seed', 'names.seen', 'names.told', 'quest.delete', 'quest.edit', 'quest.giveup', 'threads.accept', 'threads.intent', 'threads.offer', 'time.settle']);
+    assert.deepEqual([...mine.kinds].sort(), ['agenda', 'away', 'beat', 'clock', 'event', 'faction', 'hook', 'key', 'landmark', 'person', 'quest', 'route', 'secret', 'time', 'trip', 'world']);
+    assert.deepEqual([...mine.commands].sort(), ['atlas.dangerSet', 'atlas.edit', 'atlas.focus', 'atlas.mark', 'atlas.placeBind', 'atlas.placeRegion', 'atlas.region', 'atlas.visit', 'cast.advance', 'cast.journey', 'cast.meet', 'cast.rumor', 'cast.story', 'cast.sync', 'cast.withdraw', 'chronicle.condition.clear', 'chronicle.condition.set', 'chronicle.conditions.settle', 'chronicle.digest', 'chronicle.edit', 'chronicle.lasting', 'chronicle.note', 'chronicle.remove', 'chronicle.rumor', 'chronicle.surface', 'chronicle.threadOutcome', 'chronicle.world.cue', 'chronicle.world.daily', 'chronicle.world.holding', 'chronicle.world.judged', 'chronicle.world.learned', 'chronicle.world.loreOpen', 'chronicle.world.open', 'chronicle.world.seed', 'director.advance', 'director.arc.accept', 'director.arc.end', 'director.arc.update', 'director.calendarNames', 'director.clock', 'director.encounter', 'director.encounter.promote', 'director.initiative', 'director.pulse', 'director.pulse.quiet', 'director.seed', 'names.seen', 'names.told', 'quest.delete', 'quest.edit', 'quest.giveup', 'threads.accept', 'threads.intent', 'threads.offer', 'time.settle']);
     assert.deepEqual(host.sdk.query('director.time'), { minutes: null, text: '', parts: null, weekday: '', firstWeekdays: [] });
     assert.deepEqual(host.registry.screens().filter(screen => screen.moduleId === MODULE_ID).map(screen => screen.id), [
-        'story-director/map', 'story-director/chronicle', 'story-director/world', 'story-director/quests', 'story-director/director', 'story-director/status-card',
+        'story-director/map', 'story-director/chronicle', 'story-director/world', 'story-director/quests', 'story-director/status-card',
     ]);
     const defs = host.registry.settingsDefs().find(entry => entry.moduleId === MODULE_ID);
     assert.deepEqual(Object.keys(defs.schema).sort(), [
         'arc.autoAccept', 'arc.dailyPass', 'arc.genre', 'arc.keepNote', 'arc.lowThreads', 'arc.maxTokens', 'arc.note', 'arc.recent', 'arc.stallDays', 'arc.trigger',
         'atlas.map.east', 'atlas.map.era', 'atlas.map.kmPerUnit', 'atlas.map.north', 'atlas.map.roadFactor',
         'cast.faces', 'cast.on', 'cast.unmetDie',
-        'checks.defaultDc', 'checks.social',
         'chronicle.digestDays', 'chronicle.digestKeep', 'chronicle.digestTail', 'chronicle.judge', 'chronicle.tempo', 'names.banned', 'names.suggestions', 'pulse.invents', 'pulse.mode', 'pulse.showUnderReply',
         'screens.hideBehind', 'time.lapses', 'time.recapHours',
         'tracker.calendar.era', 'tracker.calendar.leapYears', 'tracker.calendar.months', 'tracker.calendar.preset', 'tracker.calendar.week',

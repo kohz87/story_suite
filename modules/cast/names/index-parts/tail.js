@@ -1,5 +1,6 @@
 // Story Director v2, names: `context.tail`: the profiles of stored people back in the scene, then the name suggestions.
 
+import { startlessText } from '../../../../core/capture.js';
 import { cutPoints } from './text.js';
 import { sameName } from './keys.js';
 import { PROFILE_FIELDS, MAX_PROFILE } from './profile-limits.js';
@@ -18,7 +19,7 @@ export function tail(view) {
     const settings = settingsOf(view);
     const present = namesOf(ask(queryOf(view), 'scene.present'));
     const chat = view?.story?.chat?.();
-    const last = String((Array.isArray(chat) ? chat.findLast(message => message && !message.is_user) : null)?.mes ?? '');
+    const last = startlessText(Array.isArray(chat) ? chat.findLast(message => message && !message.is_user) : null, chat);
     const named = name => new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(last);
     const optional = Object.values(tables(slice).people)
         .filter(entry => entry.profile && (present.some(name => sameName(name, entry.name)) || (last && named(entry.name))))

@@ -10,7 +10,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const THEMES = ['dark', 'light', 'follow'];
 const FIXED = [[360, 740], [390, 844], [820, 1180]];
-const TABS = ['party', 'bag', 'people', 'world', 'journal', 'story'];
+// (people, calendar, story and pulse are the game screen's pages)
+const TABS = ['bag', 'here', 'world', 'journal', 'people', 'calendar', 'story', 'pulse'];
 const MIN_FONT = 12;
 
 function serve() {
@@ -52,7 +53,9 @@ function audit({ minTap, fightTap = 48, tapFloor = true }) {
     if (!seen(el)) continue;
     const r = tapBox(el);
     const need = el.closest('.su-panel[data-tab="fight"]') ? fightTap : el.closest('.su-strip') ? 37 : el.matches('.ctop .bk') && frame.getBoundingClientRect().width > 600 ? 32 : minTap; // desktop tab pills are the mock's 37 px; the card's ‹ Chat pill is its 32 px
-    if (tapFloor && (r.height < need - 0.5 || r.width < need - 0.5)) problems.push(`tap: ${label(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    // (the game calendar's day cells are the mock's 28 px high, and seven of them share a phone's width)
+    const [needW, needH] = el.matches('.gcal-day') ? [36, 28] : [need, need];
+    if (tapFloor && (r.height < needH - 0.5 || r.width < needW - 0.5)) problems.push(`tap: ${label(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
   }
   const walker = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT);
   const done = new Set();
@@ -123,13 +126,13 @@ for (const theme of THEMES) {
   }
 }
 
-test('the 7-tab bar fits at 360 px and the fight tab shows with 48 px taps', async (t) => {
+test('the 5-tab bar (an activity open) fits at 360 px with 44 px taps', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
-  const { page } = await open(360, 740, 'variant=fightOpen&width=360&tab=fight');
+  const { page } = await open(360, 740, 'scene=open&width=360&tab=scene');
   try {
     await settle(page);
     const count = await page.evaluate(() => document.querySelectorAll('#hx-frame .su-bar-btn').length);
-    assert.equal(count, 7);
+    assert.equal(count, 5);
     const problems = await page.evaluate(audit, { minTap: 44, fightTap: 48 });
     assert.deepEqual(problems, []);
     const fitsBar = await page.evaluate(() => { const b = document.querySelector('#hx-frame .su-bar'); return b.scrollWidth <= b.clientWidth + 1; });

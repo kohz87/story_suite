@@ -1,6 +1,6 @@
 // Builds the assist part: its classifier and extractor wired to the host's hooks, settings and status query, and the default part.
 
-import { DEFAULTS, SCHEMA, SETTING, TIMEOUT_MS, createRunLog, normalizeType } from '../common.js';
+import { DEFAULTS, SCHEMA, SETTING, TIMEOUT_MS, SAFETY_TIMEOUT_MS, createRunLog, normalizeType } from '../common.js';
 import { PRECHECK, createClassifier, precheck } from '../classifier.js';
 import { createExtractor } from '../extractor.js';
 import { createRepairer } from '../repair.js';
@@ -21,8 +21,7 @@ import { sdk } from './shared-sdk.js';
  *   state() → the story's state lines before a reply (Place, Present, Wallet, Carried …), for the repair (default: none)
  *   where() → { here, places, time }                    (default: none; the scene's place, the map's places, the story's date and time: where.js)
  *   skip: { peek() } — whether the next reply goes out with no dice (the lean RPG's start notes; default: never)
- *   rpgReplaced() → whether the RPG is off and a feature that replaces it is on (the pre-roll steps aside; default: never)
- *   moduleId = 'story-block', timeoutMs = 20000, timer, warn(text)
+ *   moduleId = 'story-block', timeoutMs = 20000, safetyTimeoutMs = 45000 (the safety net's, run after the reply), timer, warn(text)
  */
 export function createAssistPart({
     callModel = stCallModel,
@@ -36,9 +35,9 @@ export function createAssistPart({
     state = () => [],
     persona = () => '',
     skip = undefined,
-    rpgReplaced = undefined,
     moduleId = HOST_MODULE_ID,
     timeoutMs = TIMEOUT_MS,
+    safetyTimeoutMs = SAFETY_TIMEOUT_MS,
     timer,
     warn = text => console.warn(`[Story Suite] assist: ${text}`),
 } = {}) {
@@ -55,8 +54,8 @@ export function createAssistPart({
     };
     const log = createRunLog();
     const shared = { callModel, log, warn, timeoutMs, timer, chatId };
-    const classifier = createClassifier({ ...shared, settings: read, chat, hasKind, ...(skip ? { skip } : {}), ...(rpgReplaced ? { rpgReplaced } : {}) });
-    const extractor = createExtractor({ ...shared, settings: () => read(null), grammar, capture, where });
+    const classifier = createClassifier({ ...shared, settings: read, chat, hasKind, ...(skip ? { skip } : {}) });
+    const extractor = createExtractor({ ...shared, timeoutMs: safetyTimeoutMs, settings: () => read(null), grammar, capture, where });
     const repairer = createRepairer({ ...shared, settings: () => read(null), grammar, capture, where, state, persona });
 
     /** assist.status: { classifier: { on, last }, extractor: { on, last }, repair: { on, last }, runs }. */
@@ -76,7 +75,8 @@ export function createAssistPart({
         queries: { [STATUS_QUERY]: () => status() },
         kinds: {},
         hooks: {
-            beforeGenerate: (view, info) => classifier.beforeGenerate(view, info),
+            // (it declares its own limit, the model call's plus a margin: with the core's 2.5 s the pre-roll was cut off before any quick model answered)
+            beforeGenerate: Object.assign((view, info) => classifier.beforeGenerate(view, info), { timeoutMs: timeoutMs + 500 }),
             // A reply that came with no block is repaired (when that switch is on); the after-reply extractor reads the others, and a reply the repair ran on.
             afterReply: async reply => {
                 const fixed = await repairer.afterReply(reply);

@@ -6,6 +6,7 @@
 // `packs.content`) are read live and joined in; without them the atlas is the story's alone. It also answers for other modules (policy.js,
 // canonical.js): the canonical place, regions, danger and `world.areaTier` (docs/dev/checks-and-danger.md).
 
+import { ATLAS_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { applyLandmarkLine, applyRouteLine, edit, focus, visit } from './capture.js';
 import { initialAtlas, validateAtlas } from './domain.js';
 import { GRAMMAR, PLACES_TAIL_BUDGET, STATIC_TEXT, TAIL_BUDGET, TRIP_TAIL_BUDGET, atlasTail, tripTail } from './note.js';
@@ -31,6 +32,7 @@ export const features = Object.freeze([
 ]);
 
 export const part = {
+    promptBlocks: ATLAS_PROMPT_BLOCKS,
     features,
     domains: {
         // `trips` is per-reply bookkeeping (SPEC §2.2 scratch): a record per line, made and removed by later replies without touching another's.

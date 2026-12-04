@@ -29,7 +29,8 @@ function seasonStart(ws, anchor, day) {
 
 /** The days an anchor happened, oldest first. `stage:<id>` is `fired:<id>`; `start` is the step's first day; a fixed date is its calendar day; a season is not kept (anchorDay and anchorHolds read it from the calendar). */
 export function occurrences(ws, anchor) {
-    if (anchor.kind === 'start') return Number.isInteger(ws.startDay) ? [ws.startDay] : [];
+    // While the world's start state is held (a prologue) the story has not started: nothing counts from `start`.
+    if (anchor.kind === 'start') return Number.isInteger(ws.startDay) && !Number.isInteger(ws.held) ? [ws.startDay] : [];
     if (anchor.kind === 'season') return [];
     if (anchor.kind === 'date') { const at = ws.cal?.dateDay(anchor.id) ?? null; return at === null ? [] : [at]; }
     const kind = anchor.kind === 'stage' ? 'fired' : anchor.kind;

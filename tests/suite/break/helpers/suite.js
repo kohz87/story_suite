@@ -43,14 +43,14 @@ export async function loadSuite() {
 }
 
 /** A host with the two modules and an Ersveil world and game installed before the chat starts. crypto is seeded while it lives. */
-export async function suiteHost(loaded, { seed = 1, settings = null, nsdNpcs = [] } = {}) {
+export async function suiteHost(loaded, { seed = 1, settings = null, nsdNpcs = [], linesMode = () => false } = {}) {
     // Receipt ids, seeds and reply ids follow the seed (the QA helper; its ids differ from the first character, unlike a counter's).
     const restoreCrypto = (await loaded.at('tests/suite/qa/helpers/seeded.js')).seedCrypto(seed);
     let sdk = null;
     const sd = loaded.SD.createModule({ host: { settings: id => sdk?.settings(id) ?? null, substitute: text => sdk?.substitute(text) } });
     // NPC State Delta connects the way the page does (adapter.start(): it registers itself with the host and learns the sdk it
     // reads Story Director's clock through); handing its bare definition to the host would leave its story day unknown.
-    const adapter = loaded.NSD.createPeopleAdapter({ suiteApi: { npcs: () => nsdNpcs }, delta: () => ({ isEnabled: () => true, getNpc: () => null }), host: () => globalThis.StoryBlock, doc: null, timers: {}, logger: { warn() {} } });
+    const adapter = loaded.NSD.createPeopleAdapter({ suiteApi: { npcs: () => nsdNpcs }, delta: () => ({ isEnabled: () => true, getNpc: () => null }), host: () => globalThis.StoryBlock, doc: null, timers: {}, logger: { warn() {} }, linesMode });
     const probe = await loaded.createHost({ settings: settings ?? {} });
     // The shipped Ersveil world pack and its game pack (a caller's `pair: true` asks for the same pair).
     for (const text of loaded.pairTexts) {
@@ -59,7 +59,10 @@ export async function suiteHost(loaded, { seed = 1, settings = null, nsdNpcs = [
     }
     const storySuite = structuredClone(probe.ctx.extensionSettings.storySuite);
     probe.close();
-    const host = await loaded.createHost({ settings: storySuite, modules: [sd] });
+    // The Checks module (the `? check` line and its teaching) is a built-in of its own, beside Story Director.
+    const { checksModule } = await loaded.at('modules/checks/module.js');
+    const { skillsModule } = await loaded.at('modules/skills/module.js');
+    const host = await loaded.createHost({ settings: storySuite, modules: [sd, checksModule, skillsModule] });
     sdk = host.sdk;
     const savedSB = globalThis.StoryBlock;
     globalThis.StoryBlock = { apiVersion: 2, ready: Promise.resolve(sdk), sdk };

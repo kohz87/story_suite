@@ -21,5 +21,5 @@ const WHY = Object.freeze({
 export function missingProblem(index, mes, outcome) {
     const stored = assistSections(String(mes ?? ''));
     if (stored.now.length || stored.next.length) return null;
-    return { index, code: 'NO_CHANGES', message: `${WHY[outcome] ?? WHY.off} Press Re-read after adding its <Changes> block, or edit the story by hand.` };
+    return { index, code: 'NO_CHANGES', message: `${WHY[outcome] ?? WHY.off} Edit the reply to add its <Changes> block (saving the edit reads it), or edit the story by hand.` };
 }

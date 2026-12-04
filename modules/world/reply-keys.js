@@ -1,7 +1,7 @@
 // Story Director v2: the keys of per-reply entries kept in a map (the Director's problems, the atlas's trip records).
 //
-// A reply's own story (a capture) keys its entries `<sid>.<n>`: its record ID (Story Block's ctx.carrier.sid, as loot offers are
-// keyed) and a count within that reply. Any other write kept on a reply (a click, a step, an arc plan's lines) is keyed
+// A reply's own story (a capture) keys its entries `<sid>.<n>`: its record ID (Story Block's ctx.carrier.sid)
+// and a count within that reply. Any other write kept on a reply (a click, a step, an arc plan's lines) is keyed
 // `<sid>:<receipt id>.<n>` (ctx.reply.sid and ctx.receiptId), so a Re-read of that reply, which writes its `<sid>.<n>` again
 // and keeps such a write as stored, never meets it. Why: a replayed `add` is applied as written, and a key made from the live
 // revision (`<rev>.<n>`, the older form) landed on one a later reply had already stored once an earlier reply was edited and

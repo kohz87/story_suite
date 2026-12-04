@@ -31,14 +31,13 @@ test('a Refresh that cannot run says why: busy, no NPC State, a throw, no name',
   assert.equal((await refreshCommand({}, { refreshFromChat: async () => true })).ok, false);
 });
 
-test('the dossier menu\'s Refresh sends the name and writes the answer under the top bar', async () => {
+test('the dossier\'s Refresh sends the name and writes the answer under the top bar', async () => {
   installFakeDom();
   const sent = [];
   let answer;
   const port = { can: () => true, command: (type, payload) => { sent.push([type, payload]); return new Promise(resolve => { answer = resolve; }); } };
   const root = dossierPage(dossierFor('temiwa'), { port, prefs: createPrefs({ chatId: 'r' }), backStack: createBackStack(), go() {} });
-  root.querySelector('[data-act="menu"]').click();
-  root.querySelector('[role="menuitem"][data-act="refresh"]').click();
+  root.querySelector('[data-act="refresh"]').click();
   assert.equal(sent.length, 1);
   assert.equal(sent[0][0], 'npc.refresh');
   assert.equal(sent[0][1].name, dossierFor('temiwa').name);

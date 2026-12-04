@@ -10,7 +10,7 @@ import { put } from './shared-put.js';
 const blockHidden = definition => !definition.role && !definition.show?.tab && !definition.show?.card
     && !(Array.isArray(definition.screens) && definition.screens.length) && !(Array.isArray(definition.layouts) && definition.layouts.length);
 
-export function blocksSection(state, rpgOn) {
+export function blocksSection(state) {
     const map = new Map();
     const domain = state?.domains?.dataModules;
     if (!isObject(domain) || !isObject(domain.active)) return map;
@@ -26,7 +26,7 @@ export function blocksSection(state, rpgOn) {
     };
     for (const id of Object.keys(domain.active).sort()) {
         const definition = activeDefinition(state, id);
-        if (!definition || blockHidden(definition) || (definition.role && !rpgOn)) continue;
+        if (!definition || blockHidden(definition) || definition.role) continue;
         ids.push(id);
         if (definition.scope === 'character') {
             const people = {};

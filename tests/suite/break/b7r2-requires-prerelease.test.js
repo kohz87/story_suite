@@ -19,12 +19,12 @@ const quiet = { warn: () => {} };
 
 test('a module needing a later alpha is refused by an earlier alpha host', () => {
     const registry = createRegistry({ hostVersion: '2.0.0-alpha.1', ...quiet });
-    assert.throws(() => registry.register(mod('>=2.0.0-alpha.3')), /needs Story Block/);
+    assert.throws(() => registry.register(mod('>=2.0.0-alpha.3')), /needs Story Suite/);
 });
 
 test('a module needing the 2.0.0 release is refused by a 2.0.0 alpha host', () => {
     const registry = createRegistry({ hostVersion: '2.0.0-alpha.1', ...quiet });
-    assert.throws(() => registry.register(mod('>=2.0.0')), /needs Story Block/);
+    assert.throws(() => registry.register(mod('>=2.0.0')), /needs Story Suite/);
 });
 
 test('a later alpha satisfies a range that names an earlier one', () => {

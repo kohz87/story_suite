@@ -4,7 +4,8 @@ import { isPlainObject, OWNER_RE } from '../../scene/domains/common.js';
 import { DEF_ID } from '../../../core/registry/check.js';
 import { GEAR } from '../gear.js';
 import { KINDS, RARITIES } from './kinds.js';
-import { MAX_NAME } from './limits.js';
+import { MAX_NAME, DESC_MAX } from './limits.js';
+import { BAG_PATH_DEPTH, BAG_SEGMENT_MAX } from '../bag-path.js';
 import { isCount, nonBlank } from './shape.js';
 import { CARRY_MAX } from './carry.js';
 import { COND_MAX } from './shared-cond.js';
@@ -26,11 +27,23 @@ export function defErrors(key, def) {
     if (!isPlainObject(def.effect)) errors.push(`${label} has an effect that is not a record.`);
     if (!Array.isArray(def.tags) || def.tags.some(tag => typeof tag !== 'string')) errors.push(`${label} has tags that are not a list of words.`);
     if (typeof def.note !== 'string') errors.push(`${label} has a note that is not text.`);
+    if (def.desc !== undefined && !(nonBlank(def.desc) && def.desc.length <= DESC_MAX)) errors.push(`${label} has a description that is not text of 1 to ${DESC_MAX} characters.`);
     if (def.carry !== undefined && !(isCount(def.carry, 1) && def.carry <= CARRY_MAX)) errors.push(`${label} adds a carry capacity of ${def.carry}; it is a whole number from 1 to ${CARRY_MAX}.`);
-    if (def.bonus !== undefined && !(isCount(def.bonus, 0) && def.bonus <= GEAR.bonusMax)) errors.push(`${label} has a gear bonus of ${def.bonus}; it is a whole number from 0 to ${GEAR.bonusMax}.`);
     if (def.soak !== undefined && !(isCount(def.soak, 0) && def.soak <= GEAR.soak.capMax)) errors.push(`${label} has a soak of ${def.soak}; it is a whole number from 0 to ${GEAR.soak.capMax}.`);
     if (def.weight !== undefined && !(isCount(def.weight, 0) && def.weight <= GEAR.weight.max)) errors.push(`${label} has a weight of ${def.weight}; it is a whole number from 0 to ${GEAR.weight.max}.`);
+    if (def.mount !== undefined && def.mount !== true) errors.push(`${label} says it is a mount or cart with something other than true.`);
+    if (def.box !== undefined && def.box !== true) errors.push(`${label} says it is a container with something other than true.`);
+    if (def.path !== undefined && !(Array.isArray(def.path) && def.path.length >= 1 && def.path.length <= BAG_PATH_DEPTH && def.path.every(level => nonBlank(level) && [...level].length <= BAG_SEGMENT_MAX))) errors.push(`${label} has a category path that is not 1 to ${BAG_PATH_DEPTH} names of 1 to ${BAG_SEGMENT_MAX} characters.`);
+    if (def.group !== undefined && !(nonBlank(def.group) && def.group.length <= 40)) errors.push(`${label} has a category that is not a name of 1 to 40 characters.`);
     return errors;
+}
+
+/** The Bag's reader-made categories (`inv.groups`, absent until the reader edits one): `{ order: [id], names: { id: name } }`. */
+export function groupsErrors(groups) {
+    if (groups === undefined) return [];
+    if (!isPlainObject(groups) || !Array.isArray(groups.order) || groups.order.some(id => !nonBlank(id)) || !isPlainObject(groups.names)
+        || Object.entries(groups.names).some(([id, name]) => !nonBlank(id) || !nonBlank(name))) return ['The Bag\'s categories are damaged.'];
+    return [];
 }
 
 /** §2.5 validator for the inventory slice: [] when fine, else plain sentences. */

@@ -10,6 +10,22 @@
 // Patched the same way for the new rule mark `xpAimedFirst`.
 // And for the new rule mark `hitWear`.
 // And for the new rule mark `companionKnownLevel`.
+// And for the new rule marks `foeBandsFine` and `downtimeXp`.
+// And for the new rule marks `companionGear` and `companionMatch`.
+// And for the new rule mark `ageAnchor`.
+// And for the new rule marks `prologueStart` and `youBody` (state hashes; the `~ you` grammar line also gained its two body and age clauses).
+// And for the new rule mark `foeSteps` (state hashes only).
+// And for the new rule mark `twinBirthdays` (state hashes only).
+// And for the new rule mark `stubKnows` (state hashes only).
+// C1 patched the state hashes for the two removed v1 rule marks (`checks`, `diceInOrder`) only (with the marks put back, the old hashes matched).
+// B3 (bag drop 3) patched it by script for its intended changes only: the item line's gear words and the `~ you` line's outfit and look.
+// B1 (bag drop 1) patched the fixture by script (not re-recorded) for its intended changes only: the `? loot` grammar line is gone, the item grammar
+// line ends with the description sentence, and the new rule mark `itemLenient` moves the state hashes.
+// B2 (bag drop 2) patched it by script the same way for one intended change only: the item grammar line ends with the containers,
+// left-at-a-place and keepsake sentence.
+// H22 (Bag v4) rewrote it by script for its intended changes only: the item grammar line's carriers, places and keepsakes sentence, the tail's
+// `Carried (You, N of 30):` line before the wallet, and the state hashes the new rule mark `bagCarriers` moves (with the mark left out, every
+// old hash matched; every text matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,6 +35,8 @@ import { keepBlocks, KEEP_REPLIES } from '../../core/turn/keep-blocks.js';
 import { seedCrypto } from '../suite/qa/helpers/seeded.js';
 import { compact, runScript, said } from './keep-blocks.helpers.js';
 
+// (3 Dec, by script: the outfit line and the Bag teaching's clothes sentence the owner approved, and the state hashes the new giftOnGain mark gives)
+// The owner's items sentence of 3 Dec ("When someone hands, lends or sells …") was patched into the fixture by script after the item grammar's Bag sentence.
 const MAIN = JSON.parse(readFileSync(new URL('./fixtures/keep-blocks-main.json', import.meta.url), 'utf8'));
 const seeded = async keep => { const restore = seedCrypto(42); try { return await runScript(keep); } finally { restore(); } };
 const replies = step => step.prompt.filter(line => line.startsWith('assistant:')).map(line => line.slice('assistant:'.length));

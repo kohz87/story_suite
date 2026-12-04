@@ -11,7 +11,6 @@ import { conditionEvaluator } from '../../../../packs/template/bind.js';
 import { compile, evaluate } from '../../../../modules/world/events/index.js';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
-import { fakeFightRunner } from '../../integration/director/helpers/fake-fight-runner.js';
 import { installFakeDom } from '../../../helpers/director/ui-fake-dom.js';
 
 const squash = text => String(text ?? '').replace(/\s+/g, ' ').trim();
@@ -20,7 +19,7 @@ const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines
 test('a day in the Journal (the Days screen before) shows its date once in its folded head', async () => {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    host = await createHost({ modules: [fakeFightRunner(), module] });
+    host = await createHost({ modules: [module] });
     await host.send('Start.', reply('Harrow.', ['~ time June 3, 1200, 08:00 am', '~ place Harrow', '+ coin 40']));
     await host.send('Weir.', reply('The weir.', ['~ time June 4, 1200, 08:00 am', '~ place Old Weir']));
     await host.send('On.', reply('On.'));

@@ -167,6 +167,13 @@ test('settings: module values over defaults under extension_settings.storySuite.
     // A copy: changing it changes nothing stored.
     settings('counter').step = 7;
     assert.equal(es.storySuite.modules.counter.step, 5);
+    // clear removes the stored value (the default applies again) and saves.
+    assert.equal(settings.clear('counter', 'step'), true);
+    assert.equal(settings.clear(null, 'tailBudget'), true);
+    assert.deepEqual(es.storySuite, { modules: { counter: {} }, core: {} });
+    assert.equal(settings('counter').step, 1);
+    assert.equal(settings().tailBudget, HOST_SETTINGS_DEFAULTS.tailBudget);
+    assert.equal(saves, 4);
     assert.deepEqual(settings('unknown'), {});
     // No extension_settings yet: defaults, nothing thrown.
     assert.deepEqual(createSettings({ root: () => null, registry })('counter'), { step: 1, label: 'Tally' });
@@ -181,7 +188,7 @@ test('modules() describes each module; settings(id) and view() read through the 
     const view = host.sdk.view();
     assert.ok(Object.isFrozen(view.state));
     assert.deepEqual(view.query('tally.value'), { n: 0 });
-    assert.deepEqual(view.chat, { length: 1, lastUser: '', lastReply: 'The story begins.', readers: 0 });
+    assert.deepEqual(view.chat, { length: 1, lastUser: '', lastReply: 'The story begins.', greeting: 'The story begins.', readers: 0 });
     assert.equal(typeof host.sdk.id, 'function');
     host.close();
 });
@@ -209,7 +216,7 @@ test('makeView: the frozen head, a query on it, settings and the chat\'s length 
     const state = Object.freeze(registry.initialState());
     const view = makeView({ store: { head: () => state }, registry, settings: () => ({}), chat: [{ is_user: true, mes: 'one' }, { is_user: false, mes: 'x' }, { is_user: true, mes: 'two' }] });
     assert.equal(view.state, state);
-    assert.deepEqual(view.chat, { length: 3, lastUser: 'two', lastReply: 'x', readers: 2 });
+    assert.deepEqual(view.chat, { length: 3, lastUser: 'two', lastReply: 'x', greeting: '', readers: 2 });
     assert.ok(Object.isFrozen(view));
     assert.deepEqual(view.query('tally.value'), { n: 0 });
     // the last reply is the story as told: its change block is not part of it; a reply after the reader's last message (a swipe being written) is not it

@@ -1,0 +1,1895 @@
+{
+ "chat": [
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "The story begins.",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "The story begins."
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_fed1f82008ad",
+     "checkpoint": {
+      "v": 2,
+      "meta": {
+       "rev": 0,
+       "claims": {}
+      },
+      "domains": {
+       "inventory": {
+        "defs": {},
+        "stacks": {},
+        "wallets": {},
+        "aliases": {}
+       },
+       "scene": {
+        "place": {
+         "name": "",
+         "kind": "",
+         "region": ""
+        },
+        "present": []
+       }
+      }
+     },
+     "ops": [],
+     "receipts": [],
+     "narrated": [],
+     "spans": [],
+     "rev": 0,
+     "source": {
+      "logical": "sr_2f2n24h5",
+      "swipeKey": "sw_7mogtgs2",
+      "evidence": "ev_7o26wjyf",
+      "next": 0
+     },
+     "swipe": 0,
+     "mark": {
+      "t": "ca1478b1:17",
+      "d": ""
+     }
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Hello.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "The road.",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "The road."
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_b5b9fa1dcd8f",
+     "ops": [],
+     "receipts": [],
+     "narrated": [],
+     "spans": [],
+     "source": {
+      "logical": "sr_apg4gwz6",
+      "swipeKey": "sw_72kfbkym",
+      "evidence": "ev_d65hmj2q",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 0,
+     "swipe": 0,
+     "mark": {
+      "t": "ebfb3744:9",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Saddle.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "Yard.\n\n<!-- STORY_SUITE_V2\n<Changes>\n~ place Mill Road\n+ mount Grey | kind: horse\n</Changes>\n-->",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "Yard.\n\n<!-- STORY_SUITE_V2\n<Changes>\n~ place Mill Road\n+ mount Grey | kind: horse\n</Changes>\n-->"
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_d3c6e67cef39",
+     "ops": [
+      {
+       "op": "replace",
+       "path": "/domains/scene/place/name",
+       "value": "Mill Road"
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 1
+      },
+      {
+       "op": "add",
+       "path": "/domains/scene/mounts",
+       "value": {
+        "m:grey": {
+         "name": "Grey",
+         "kind": "horse",
+         "count": 1,
+         "pace": 35,
+         "condition": "",
+         "where": ""
+        }
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 2
+      }
+     ],
+     "receipts": [
+      {
+       "id": "rc_9pkrpyqu",
+       "type": "capture.place",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 1706064397,
+       "summary": "The scene moves to Mill Road.",
+       "narrate": false,
+       "data": {
+        "name": "Mill Road",
+        "kind": "",
+        "region": "",
+        "moved": true,
+        "present": [],
+        "left": []
+       },
+       "rev": 1,
+       "line": "086e6f28"
+      },
+      {
+       "id": "rc_mwqbau01",
+       "type": "capture.mount",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 2934842048,
+       "summary": "The party gets Grey: horse, 35 km/day.",
+       "narrate": false,
+       "data": {
+        "name": "Grey",
+        "key": "m:grey",
+        "created": true
+       },
+       "rev": 2,
+       "line": "d45a6085"
+      }
+     ],
+     "narrated": [],
+     "spans": [
+      {
+       "n": 2,
+       "story": true
+      },
+      {
+       "n": 2,
+       "story": true
+      }
+     ],
+     "source": {
+      "logical": "sr_dwpmig6v",
+      "swipeKey": "sw_cfcohqr3",
+      "evidence": "ev_4tq8ggys",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 2,
+     "swipe": 0,
+     "mark": {
+      "t": "74866835:5",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Haul.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "Load.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Brick | qty: 30\n</Changes>\n-->",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "Load.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Brick | qty: 30\n</Changes>\n-->"
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_a68a8b53f3ab",
+     "ops": [
+      {
+       "op": "add",
+       "path": "/domains/inventory/aliases/brick",
+       "value": "story/brick"
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/defs/story~1brick",
+       "value": {
+        "id": "story/brick",
+        "name": "Brick",
+        "kind": "goods",
+        "rarity": "common",
+        "value": 0,
+        "stack": true,
+        "slot": null,
+        "stats": {},
+        "effect": {},
+        "tags": [],
+        "note": ""
+       }
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_tsgo2tn1",
+       "value": {
+        "id": "it_tsgo2tn1",
+        "def": "story/brick",
+        "qty": 30,
+        "owner": "party",
+        "equipped": null,
+        "note": "",
+        "from": "rc_8t5qks3z",
+        "story": true
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 3
+      }
+     ],
+     "receipts": [
+      {
+       "id": "rc_8t5qks3z",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 3521217906,
+       "summary": "The party gains Brick ×30.",
+       "narrate": false,
+       "data": {
+        "def": "story/brick",
+        "qty": 30,
+        "owner": "party",
+        "stacks": [
+         "it_tsgo2tn1"
+        ],
+        "created": true,
+        "from": ""
+       },
+       "rev": 3,
+       "line": "b06e4677"
+      }
+     ],
+     "narrated": [],
+     "spans": [
+      {
+       "n": 4,
+       "story": true
+      }
+     ],
+     "source": {
+      "logical": "sr_9e6ec9ro",
+      "swipeKey": "sw_7csl0kdj",
+      "evidence": "ev_2qm2z917",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 3,
+     "swipe": 0,
+     "mark": {
+      "t": "f37c4365:5",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Pack.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "Packed.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Leather pack\n+ item Bread | qty: 2 | in: Leather pack\n</Changes>\n-->",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "Packed.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Leather pack\n+ item Bread | qty: 2 | in: Leather pack\n</Changes>\n-->"
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_241c67be2d7e",
+     "ops": [
+      {
+       "op": "add",
+       "path": "/domains/inventory/aliases/leather pack",
+       "value": "story/leather-pack"
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/defs/story~1leather-pack",
+       "value": {
+        "id": "story/leather-pack",
+        "name": "Leather pack",
+        "kind": "goods",
+        "rarity": "common",
+        "value": 0,
+        "stack": true,
+        "slot": null,
+        "stats": {},
+        "effect": {},
+        "tags": [],
+        "note": ""
+       }
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_eym80ipi",
+       "value": {
+        "id": "it_eym80ipi",
+        "def": "story/leather-pack",
+        "qty": 1,
+        "owner": "party",
+        "equipped": null,
+        "note": "",
+        "from": "rc_m3rix3wb",
+        "story": true
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 4
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/aliases/bread",
+       "value": "story/bread"
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/defs/story~1bread",
+       "value": {
+        "id": "story/bread",
+        "name": "Bread",
+        "kind": "goods",
+        "rarity": "common",
+        "value": 0,
+        "stack": true,
+        "slot": null,
+        "stats": {},
+        "effect": {},
+        "tags": [],
+        "note": ""
+       }
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_qnyt1xbi",
+       "value": {
+        "id": "it_qnyt1xbi",
+        "def": "story/bread",
+        "qty": 2,
+        "owner": "party",
+        "equipped": null,
+        "note": "",
+        "from": "rc_wpu7zovq",
+        "story": true,
+        "in": "it_eym80ipi"
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 5
+      }
+     ],
+     "receipts": [
+      {
+       "id": "rc_m3rix3wb",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 1899559490,
+       "summary": "The party gains Leather pack.",
+       "narrate": false,
+       "data": {
+        "def": "story/leather-pack",
+        "qty": 1,
+        "owner": "party",
+        "stacks": [
+         "it_eym80ipi"
+        ],
+        "created": true,
+        "from": ""
+       },
+       "rev": 4,
+       "line": "fa9daeb3"
+      },
+      {
+       "id": "rc_wpu7zovq",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 1197863216,
+       "summary": "The party gains Bread ×2.",
+       "narrate": false,
+       "data": {
+        "def": "story/bread",
+        "qty": 2,
+        "owner": "party",
+        "stacks": [
+         "it_qnyt1xbi"
+        ],
+        "created": true,
+        "from": ""
+       },
+       "rev": 5,
+       "line": "7285381a"
+      }
+     ],
+     "narrated": [],
+     "spans": [
+      {
+       "n": 4,
+       "story": true
+      },
+      {
+       "n": 4,
+       "story": true
+      }
+     ],
+     "source": {
+      "logical": "sr_09v226z4",
+      "swipeKey": "sw_6l20g8h5",
+      "evidence": "ev_40qc2nw0",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 5,
+     "swipe": 0,
+     "mark": {
+      "t": "4be09afd:7",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Market.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "Bought.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Sack of flour\n+ item Carved wooden horse\n+ item Toy boat\n</Changes>\n-->",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "Bought.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Sack of flour\n+ item Carved wooden horse\n+ item Toy boat\n</Changes>\n-->"
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_3681b14d3aeb",
+     "ops": [
+      {
+       "op": "add",
+       "path": "/domains/inventory/aliases/sack of flour",
+       "value": "story/sack-of-flour"
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/defs/story~1sack-of-flour",
+       "value": {
+        "id": "story/sack-of-flour",
+        "name": "Sack of flour",
+        "kind": "goods",
+        "rarity": "common",
+        "value": 0,
+        "stack": true,
+        "slot": null,
+        "stats": {},
+        "effect": {},
+        "tags": [],
+        "note": ""
+       }
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_iq5k7fx5",
+       "value": {
+        "id": "it_iq5k7fx5",
+        "def": "story/sack-of-flour",
+        "qty": 1,
+        "owner": "party",
+        "equipped": null,
+        "note": "",
+        "from": "rc_ngbivfjn",
+        "story": true
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 6
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/aliases/carved wooden horse",
+       "value": "story/carved-wooden-horse"
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/defs/story~1carved-wooden-horse",
+       "value": {
+        "id": "story/carved-wooden-horse",
+        "name": "Carved wooden horse",
+        "kind": "goods",
+        "rarity": "common",
+        "value": 0,
+        "stack": true,
+        "slot": null,
+        "stats": {},
+        "effect": {},
+        "tags": [],
+        "note": ""
+       }
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_vvjp8tbn",
+       "value": {
+        "id": "it_vvjp8tbn",
+        "def": "story/carved-wooden-horse",
+        "qty": 1,
+        "owner": "party",
+        "equipped": null,
+        "note": "",
+        "from": "rc_5ux3vw11",
+        "story": true
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 7
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/aliases/toy boat",
+       "value": "story/toy-boat"
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/defs/story~1toy-boat",
+       "value": {
+        "id": "story/toy-boat",
+        "name": "Toy boat",
+        "kind": "goods",
+        "rarity": "common",
+        "value": 0,
+        "stack": true,
+        "slot": null,
+        "stats": {},
+        "effect": {},
+        "tags": [],
+        "note": ""
+       }
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_ykwr1c2w",
+       "value": {
+        "id": "it_ykwr1c2w",
+        "def": "story/toy-boat",
+        "qty": 1,
+        "owner": "party",
+        "equipped": null,
+        "note": "",
+        "from": "rc_txunwftb",
+        "story": true
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 8
+      }
+     ],
+     "receipts": [
+      {
+       "id": "rc_ngbivfjn",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 2062423347,
+       "summary": "The party gains Sack of flour.",
+       "narrate": false,
+       "data": {
+        "def": "story/sack-of-flour",
+        "qty": 1,
+        "owner": "party",
+        "stacks": [
+         "it_iq5k7fx5"
+        ],
+        "created": true,
+        "from": ""
+       },
+       "rev": 6,
+       "line": "fa43b242"
+      },
+      {
+       "id": "rc_5ux3vw11",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 504107016,
+       "summary": "The party gains Carved wooden horse.",
+       "narrate": false,
+       "data": {
+        "def": "story/carved-wooden-horse",
+        "qty": 1,
+        "owner": "party",
+        "stacks": [
+         "it_vvjp8tbn"
+        ],
+        "created": true,
+        "from": ""
+       },
+       "rev": 7,
+       "line": "98e58467"
+      },
+      {
+       "id": "rc_txunwftb",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 255682371,
+       "summary": "The party gains Toy boat.",
+       "narrate": false,
+       "data": {
+        "def": "story/toy-boat",
+        "qty": 1,
+        "owner": "party",
+        "stacks": [
+         "it_ykwr1c2w"
+        ],
+        "created": true,
+        "from": ""
+       },
+       "rev": 8,
+       "line": "7f813789"
+      }
+     ],
+     "narrated": [],
+     "spans": [
+      {
+       "n": 4,
+       "story": true
+      },
+      {
+       "n": 4,
+       "story": true
+      },
+      {
+       "n": 4,
+       "story": true
+      }
+     ],
+     "source": {
+      "logical": "sr_1az17r8h",
+      "swipeKey": "sw_0esgzc3c",
+      "evidence": "ev_94dqjeuc",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 8,
+     "swipe": 0,
+     "mark": {
+      "t": "a54a70f0:7",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Rope.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "Tied.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Rope\n~ item Rope | on: Grey\n+ item Brown mare | mount\n</Changes>\n-->",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "Tied.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Rope\n~ item Rope | on: Grey\n+ item Brown mare | mount\n</Changes>\n-->"
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_94ae574afaf8",
+     "ops": [
+      {
+       "op": "add",
+       "path": "/domains/inventory/aliases/rope",
+       "value": "story/rope"
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/defs/story~1rope",
+       "value": {
+        "id": "story/rope",
+        "name": "Rope",
+        "kind": "goods",
+        "rarity": "common",
+        "value": 0,
+        "stack": true,
+        "slot": null,
+        "stats": {},
+        "effect": {},
+        "tags": [],
+        "note": ""
+       }
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_0b6bdck6",
+       "value": {
+        "id": "it_0b6bdck6",
+        "def": "story/rope",
+        "qty": 1,
+        "owner": "party",
+        "equipped": null,
+        "note": "",
+        "from": "rc_tykdhxli",
+        "story": true
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 9
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/aliases/brown mare",
+       "value": "story/brown-mare"
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/defs/story~1brown-mare",
+       "value": {
+        "id": "story/brown-mare",
+        "name": "Brown mare",
+        "kind": "goods",
+        "rarity": "common",
+        "value": 0,
+        "stack": true,
+        "slot": null,
+        "stats": {},
+        "effect": {},
+        "tags": [],
+        "note": ""
+       }
+      },
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_nu0mr5op",
+       "value": {
+        "id": "it_nu0mr5op",
+        "def": "story/brown-mare",
+        "qty": 1,
+        "owner": "party",
+        "equipped": null,
+        "note": "mount",
+        "from": "rc_fswj5a64",
+        "story": true
+       }
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 10
+      }
+     ],
+     "receipts": [
+      {
+       "id": "rc_tykdhxli",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 2696381783,
+       "summary": "The party gains Rope.",
+       "narrate": false,
+       "data": {
+        "def": "story/rope",
+        "qty": 1,
+        "owner": "party",
+        "stacks": [
+         "it_0b6bdck6"
+        ],
+        "created": true,
+        "from": ""
+       },
+       "rev": 9,
+       "line": "6187d8d9"
+      },
+      {
+       "id": "rc_fswj5a64",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 2730490421,
+       "summary": "The party gains Brown mare.",
+       "narrate": false,
+       "data": {
+        "def": "story/brown-mare",
+        "qty": 1,
+        "owner": "party",
+        "stacks": [
+         "it_nu0mr5op"
+        ],
+        "created": true,
+        "from": ""
+       },
+       "rev": 10,
+       "line": "71c5e54d"
+      }
+     ],
+     "narrated": [],
+     "spans": [
+      {
+       "n": 4,
+       "story": true
+      },
+      {
+       "n": 4,
+       "story": true
+      }
+     ],
+     "source": {
+      "logical": "sr_0unkd07o",
+      "swipeKey": "sw_6owr45y6",
+      "evidence": "ev_4hytd27r",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 10,
+     "swipe": 0,
+     "mark": {
+      "t": "27ec8923:5",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Drop.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "Dropped.\n\n<!-- STORY_SUITE_V2\n<Changes>\n- item Bread | left at: Stray Oar\n</Changes>\n-->",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "Dropped.\n\n<!-- STORY_SUITE_V2\n<Changes>\n- item Bread | left at: Stray Oar\n</Changes>\n-->"
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_a2133385ca0e",
+     "ops": [
+      {
+       "op": "add",
+       "path": "/domains/inventory/stacks/it_1ilb0snk",
+       "value": {
+        "id": "it_1ilb0snk",
+        "def": "story/bread",
+        "qty": 1,
+        "owner": "party",
+        "equipped": null,
+        "note": "",
+        "from": "rc_6lgxt0ac",
+        "story": true,
+        "place": "Stray Oar"
+       },
+       "while": [
+        {
+         "path": "/domains/inventory/stacks/it_qnyt1xbi/def",
+         "is": "story/bread"
+        }
+       ]
+      },
+      {
+       "op": "replace",
+       "path": "/domains/inventory/stacks/it_qnyt1xbi/qty",
+       "value": 1,
+       "was": 2
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 11
+      }
+     ],
+     "receipts": [
+      {
+       "id": "rc_6lgxt0ac",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 2151112161,
+       "summary": "Bread left at Stray Oar (1 still carried).",
+       "narrate": false,
+       "data": {
+        "def": "story/bread",
+        "qty": 1,
+        "left": 1,
+        "place": "Stray Oar"
+       },
+       "rev": 11,
+       "line": "e6e4cc9c"
+      }
+     ],
+     "narrated": [],
+     "spans": [
+      {
+       "n": 3,
+       "story": true
+      }
+     ],
+     "source": {
+      "logical": "sr_6m5cwy84",
+      "swipeKey": "sw_6ywojr1a",
+      "evidence": "ev_2eni53ng",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 11,
+     "swipe": 0,
+     "mark": {
+      "t": "d78885f1:8",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Fetch.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "Fetched.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Bread | from: Stray Oar\n</Changes>\n-->",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "Fetched.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Bread | from: Stray Oar\n</Changes>\n-->"
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {}
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_2c808424f30c",
+     "ops": [
+      {
+       "op": "remove",
+       "path": "/domains/inventory/stacks/it_1ilb0snk/place",
+       "while": [
+        {
+         "path": "/domains/inventory/stacks/it_1ilb0snk/place",
+         "is": "Stray Oar"
+        }
+       ]
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 12
+      }
+     ],
+     "receipts": [
+      {
+       "id": "rc_ef3w2pv7",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 959948235,
+       "summary": "The party picks up Bread at Stray Oar.",
+       "narrate": false,
+       "data": {
+        "def": "story/bread",
+        "qty": 1,
+        "owner": "party",
+        "stacks": [
+         "it_1ilb0snk"
+        ],
+        "created": false,
+        "from": "Stray Oar"
+       },
+       "rev": 12,
+       "line": "f22f4fc2"
+      }
+     ],
+     "narrated": [],
+     "spans": [
+      {
+       "n": 2,
+       "story": true
+      }
+     ],
+     "source": {
+      "logical": "sr_2op5c8pm",
+      "swipeKey": "sw_845h97vu",
+      "evidence": "ev_5xs66u9a",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 12,
+     "swipe": 0,
+     "mark": {
+      "t": "9e8c8384:8",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  },
+  {
+   "name": "You",
+   "is_user": true,
+   "is_system": false,
+   "mes": "Heavy.",
+   "send_date": "",
+   "extra": {}
+  },
+  {
+   "name": "Narrator",
+   "is_user": false,
+   "is_system": false,
+   "mes": "Heaved.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Brick | qty: 40\n</Changes>\n-->",
+   "send_date": "",
+   "swipe_id": 0,
+   "swipes": [
+    "Heaved.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Brick | qty: 40\n</Changes>\n-->"
+   ],
+   "swipe_info": [
+    {
+     "send_date": "",
+     "extra": {
+      "storySuite": {
+       "v": 2,
+       "sid": "sw_8c2025786d9d",
+       "ops": [
+        {
+         "op": "replace",
+         "path": "/domains/inventory/stacks/it_tsgo2tn1/qty",
+         "value": 70,
+         "was": 30
+        },
+        {
+         "op": "replace",
+         "path": "/meta/rev",
+         "value": 13
+        }
+       ],
+       "receipts": [
+        {
+         "id": "rc_a4kpoer8",
+         "type": "capture.item",
+         "module": "story-block",
+         "cause": "story",
+         "seed": 4129353733,
+         "summary": "The party gains Brick ×40. That is past what you can carry: you are encumbered until something is put down.",
+         "narrate": false,
+         "data": {
+          "def": "story/brick",
+          "qty": 40,
+          "owner": "party",
+          "stacks": [
+           "it_tsgo2tn1"
+          ],
+          "created": false,
+          "from": "",
+          "encumbered": true
+         },
+         "rev": 13,
+         "line": "a65ced98"
+        }
+       ],
+       "narrated": [],
+       "spans": [
+        {
+         "n": 2,
+         "story": true
+        }
+       ],
+       "source": {
+        "logical": "sr_al9937mw",
+        "swipeKey": "sw_9dnhd18u",
+        "evidence": "ev_7we346is",
+        "next": 0
+       },
+       "mv": 1,
+       "rules": [
+        "ageAnchor",
+        "assistFaction",
+        "assistFactionFresh",
+        "assistPlace",
+        "assistPresent",
+        "caretWords",
+        "carryRoster",
+        "clockFace",
+        "clockMonth",
+        "companionGear",
+        "companionKnownLevel",
+        "companionMatch",
+        "consumableRecovery",
+        "diedAny",
+        "downtimeXp",
+        "factionTags",
+        "foeBandsFine",
+        "foeSteps",
+        "foesClear",
+        "foesFresh",
+        "gearFinesse",
+        "gearOrder",
+        "greetingStart",
+        "hitWear",
+        "itemIds",
+        "itemLenient",
+        "mountRiders",
+        "npcRename",
+        "npcToward",
+        "oneCoin",
+        "packPlaceIds",
+        "placeFromMap",
+        "placeInside",
+        "prologueStart",
+        "restCurrent",
+        "revealNext",
+        "skillPractice",
+        "stubKnows",
+        "supplyKind",
+        "timeJoin",
+        "twinBirthdays",
+        "xpAimedFirst",
+        "xpCountsDown",
+        "xpKept",
+        "youBody",
+        "youLook",
+        "youRank"
+       ],
+       "rev": 13,
+       "swipe": 0,
+       "mark": {
+        "t": "19b299ba:7",
+        "d": ""
+       },
+       "reply": true
+      }
+     }
+    }
+   ],
+   "extra": {
+    "storySuite": {
+     "v": 2,
+     "sid": "sw_8c2025786d9d",
+     "ops": [
+      {
+       "op": "replace",
+       "path": "/domains/inventory/stacks/it_tsgo2tn1/qty",
+       "value": 70,
+       "was": 30
+      },
+      {
+       "op": "replace",
+       "path": "/meta/rev",
+       "value": 13
+      }
+     ],
+     "receipts": [
+      {
+       "id": "rc_a4kpoer8",
+       "type": "capture.item",
+       "module": "story-block",
+       "cause": "story",
+       "seed": 4129353733,
+       "summary": "The party gains Brick ×40. That is past what you can carry: you are encumbered until something is put down.",
+       "narrate": false,
+       "data": {
+        "def": "story/brick",
+        "qty": 40,
+        "owner": "party",
+        "stacks": [
+         "it_tsgo2tn1"
+        ],
+        "created": false,
+        "from": "",
+        "encumbered": true
+       },
+       "rev": 13,
+       "line": "a65ced98"
+      }
+     ],
+     "narrated": [],
+     "spans": [
+      {
+       "n": 2,
+       "story": true
+      }
+     ],
+     "source": {
+      "logical": "sr_al9937mw",
+      "swipeKey": "sw_9dnhd18u",
+      "evidence": "ev_7we346is",
+      "next": 0
+     },
+     "mv": 1,
+     "rules": [
+      "ageAnchor",
+      "assistFaction",
+      "assistFactionFresh",
+      "assistPlace",
+      "assistPresent",
+      "caretWords",
+      "carryRoster",
+      "clockFace",
+      "clockMonth",
+      "companionGear",
+      "companionKnownLevel",
+      "companionMatch",
+      "consumableRecovery",
+      "diedAny",
+      "downtimeXp",
+      "factionTags",
+      "foeBandsFine",
+      "foeSteps",
+      "foesClear",
+      "foesFresh",
+      "gearFinesse",
+      "gearOrder",
+      "greetingStart",
+      "hitWear",
+      "itemIds",
+      "itemLenient",
+      "mountRiders",
+      "npcRename",
+      "npcToward",
+      "oneCoin",
+      "packPlaceIds",
+      "placeFromMap",
+      "placeInside",
+      "prologueStart",
+      "restCurrent",
+      "revealNext",
+      "skillPractice",
+      "stubKnows",
+      "supplyKind",
+      "timeJoin",
+      "twinBirthdays",
+      "xpAimedFirst",
+      "xpCountsDown",
+      "xpKept",
+      "youBody",
+      "youLook",
+      "youRank"
+     ],
+     "rev": 13,
+     "swipe": 0,
+     "mark": {
+      "t": "19b299ba:7",
+      "d": ""
+     },
+     "reply": true
+    }
+   }
+  }
+ ],
+ "expect": {
+  "stacks": [
+   {
+    "name": "Bread",
+    "qty": 1,
+    "owner": "party",
+    "place": null,
+    "in": "Leather pack",
+    "note": ""
+   },
+   {
+    "name": "Bread",
+    "qty": 1,
+    "owner": "party",
+    "place": null,
+    "in": null,
+    "note": ""
+   },
+   {
+    "name": "Brick",
+    "qty": 70,
+    "owner": "party",
+    "place": null,
+    "in": null,
+    "note": ""
+   },
+   {
+    "name": "Brown mare",
+    "qty": 1,
+    "owner": "party",
+    "place": null,
+    "in": null,
+    "note": "mount"
+   },
+   {
+    "name": "Carved wooden horse",
+    "qty": 1,
+    "owner": "party",
+    "place": null,
+    "in": null,
+    "note": ""
+   },
+   {
+    "name": "Leather pack",
+    "qty": 1,
+    "owner": "party",
+    "place": null,
+    "in": null,
+    "note": ""
+   },
+   {
+    "name": "Rope",
+    "qty": 1,
+    "owner": "party",
+    "place": null,
+    "in": null,
+    "note": ""
+   },
+   {
+    "name": "Sack of flour",
+    "qty": 1,
+    "owner": "party",
+    "place": null,
+    "in": null,
+    "note": ""
+   },
+   {
+    "name": "Toy boat",
+    "qty": 1,
+    "owner": "party",
+    "place": null,
+    "in": null,
+    "note": ""
+   }
+  ],
+  "capacity": 70,
+  "load": 78,
+  "encumbered": true,
+  "problems": []
+ }
+}

@@ -14,6 +14,10 @@ export const GLYPHS = Object.freeze({
     ['path', { d: 'M5 8h14l1.2 13H3.8z' }],
     ['path', { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, d: 'M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8' }],
   ],
+  here: [
+    ['circle', { cx: 12, cy: 7.5, r: 4 }],
+    ['path', { d: 'M4 21c0-4.6 3.5-8 8-8s8 3.4 8 8z' }],
+  ],
   people: [
     ['path', { d: 'M3 4h18v16H3z' }],
     ['circle', { cx: 9, cy: 11, r: 2.6, fill: 'var(--su-panel2)' }],

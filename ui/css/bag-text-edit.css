@@ -1,0 +1,117 @@
+/* The Bag's Edit (H20, ui/tabs/bag/bag-text-window.js): the Bag as Inventory Block text in the shared edit window (edit-window.css gives the
+   frame, the game screen's box on a desktop and the whole screen on a phone). Inside: the help line with Copy / Paste / Undo all, the text
+   (a text box over a coloured copy with line numbers) and the preview of the Bag; on a phone Text | Preview. Colours and sizes are the
+   approved mock's (scratch/design/play-strip/bag-edit-text.html, v4): panel #171717, violet for groups and Save, amber Equipment, teal Assets;
+   H22: load chips, carriers and categories as tinted bars inside their owner, indented 18px a level. */
+.su-root .ew-ov.bt-win { --g-panel: #171717; --bt-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+.su-root .bt-win .ew-top { border-bottom-color: #24252e; }
+.su-root .bt-win .ew-body, .su-root .bt-win .ew-body > .bt-root { padding: 0; gap: 0; max-width: none; width: 100%; overflow: hidden; }
+.su-root .bt-root { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; height: 100%; color: #ecebf3; font: 400 15px/1.5 var(--su-font, Nunito, system-ui, sans-serif); }
+.su-root .bt-root code { font: 500 12px/1.5 var(--bt-mono); background: #1d1e26; border: 1px solid #2b2d3a; border-radius: 5px; padding: 0 5px; color: #d9ccff; }
+
+/* The help line and its chips; the phone's Text | Preview switch */
+.su-root .bt-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #202129; }
+.su-root .bt-how { font-size: 12.5px; color: #a3a6bb; }
+.su-root .bt-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.su-root .bt-chip { display: inline-flex; align-items: center; min-height: 32px; margin: 0; padding: 0 12px; border-radius: 9px; border: 1px solid #2e303c; background: #1e1f27; color: #d6d7e4; font: 800 12.5px/1 var(--su-font, Nunito, system-ui, sans-serif); cursor: pointer; }
+.su-root .bt-chip:focus-visible, .su-root .bt-seg button:focus-visible, .su-root .bt-gh:focus-visible { outline: 2px solid #8b6cff; outline-offset: 2px; }
+.su-root .bt-chip.bt-yes { background: #2b2350; border-color: #3d3370; color: #fff; }
+.su-root .bt-seg { display: none; width: 100%; background: #1e1f27; border: 1px solid #2e303c; border-radius: 10px; padding: 3px; }
+.su-root .bt-seg button { flex: 1; min-height: 36px; margin: 0; border: 0; border-radius: 8px; background: none; color: #a3a6bb; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); cursor: pointer; }
+.su-root .bt-seg button.on { background: #2b2350; color: #fff; }
+.su-root .bt-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid #202129; font-size: 12.5px; color: #c9cbe0; }
+
+/* Text left, preview right; each scrolls on its own, without a scrollbar */
+.su-root .bt-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 0; }
+.su-root .bt-ed { border-right: 1px solid #22232b; overflow: auto; padding: 10px 0; font: 500 13px/1.75 var(--bt-mono); }
+/* (no text autosizing: on a wide touch screen Chrome boosts the coloured copy's font but not the text box's, so the invisible box drifted away from
+   what is shown, owner 2 Dec, a foldable's inner screen; the copy and the box must keep the same size) */
+.su-root .bt-ed, .su-root .bt-ed * { -webkit-text-size-adjust: none; -moz-text-size-adjust: none; text-size-adjust: none; }
+.su-root .bt-lines { position: relative; }
+.su-root .bt-ln { display: grid; grid-template-columns: 38px minmax(0, 1fr); padding-right: 12px; }
+.su-root .bt-ln i { font-style: normal; color: #4b4e60; text-align: right; padding-right: 12px; user-select: none; }
+.su-root .bt-ln span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.su-root .bt-ln.bad { background: rgba(255, 92, 92, 0.10); box-shadow: inset 3px 0 #ff6b6b; }
+/* (max-height: none: SillyTavern caps every textarea at 90vh; a longer Bag then scrolled inside the box while the copy did not, and a tap
+   landed on the wrong line, owner 2 Dec, tablet width) */
+.su-root .bt-box {
+  position: absolute; top: 0; left: 38px; right: 12px; bottom: 0; width: calc(100% - 50px); height: 100%; min-height: 0; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; resize: none; overflow: hidden;
+  background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: #b9a6ff; font: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: none;
+}
+.su-root .bt-box::selection { background: rgba(139, 108, 255, 0.35); }
+.su-root .bt-br, .su-root .bt-sep { color: #6d6f86; }
+.su-root .bt-rc { color: #b9a6ff; font-weight: 700; }
+.su-root .bt-rq { color: #f0b35a; font-weight: 700; }
+.su-root .bt-rl { color: #4fd39a; font-weight: 700; }
+.su-root .bt-rb { color: #7cc4ff; font-weight: 700; }
+.su-root .bt-rx { color: #ff8b8b; font-weight: 700; }
+.su-root .bt-car { color: #cfc2ff; font-weight: 700; }
+.su-root .bt-plus { color: #b9a6ff; font-weight: 700; }
+.su-root .bt-cat { color: #d9ccff; }
+.su-root .bt-it { color: #ecebf3; }
+.su-root .bt-pp { color: #4b4e60; }
+.su-root .bt-qt { color: #f6d38a; }
+.su-root .bt-nt { color: #9a9db3; }
+.su-root .bt-notes:empty { display: none; }
+.su-root .bt-err { margin: 6px 12px 0; padding: 8px 10px; border-radius: 10px; background: rgba(255, 92, 92, 0.10); border: 1px solid rgba(255, 107, 107, 0.35); font: 400 12.5px/1.5 var(--su-font, Nunito, system-ui, sans-serif); color: #ffc2c2; }
+
+/* The preview: folding groups as the Bag will show them */
+.su-root .bt-pv { overflow: auto; padding: 10px 12px; }
+.su-root .bt-grp { border: 1px solid #24252e; border-radius: 12px; margin-bottom: 8px; overflow: hidden; background: #1a1b21; }
+.su-root .bt-gh { display: flex; gap: 8px; align-items: center; width: 100%; margin: 0; padding: 8px 12px; border: 0; border-radius: 0; background: #151226; color: #ecebf3; font: 800 13.5px/1.5 var(--su-font, Nunito, system-ui, sans-serif); text-align: left; cursor: pointer; }
+.su-root .bt-gh b { font-size: 11px; color: #8f92ad; }
+.su-root .bt-gh em { margin-left: auto; font-style: normal; color: #8f92ad; font-size: 12px; }
+.su-root .bt-gh.bt-gc { color: #b9a6ff; }
+.su-root .bt-gh.bt-gq { background: #221a10; color: #f0b35a; }
+.su-root .bt-gh.bt-gl { background: #0f2019; color: #4fd39a; }
+.su-root .bt-gh.bt-gb { background: #101b26; color: #7cc4ff; }
+.su-root .bt-new { background: #2b2350; color: #cfc2ff; border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 800; }
+.su-root .bt-gh small, .su-root .bt-sh small { border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 800; }
+.su-root .bt-gh small.bt-ld, .su-root .bt-gh small.bt-car { margin-left: 6px; }
+.su-root small.bt-car { background: #2b2350; color: #cfc2ff; }
+.su-root small.bt-ld { background: #1f2a1f; color: #9fe3b8; }
+.su-root small.bt-away { background: #262836; color: #b9bccf; }
+.su-root small.bt-away.here { background: #123326; color: #7fe0b0; }
+.su-root .bt-purse { display: inline-flex; gap: 8px; align-items: baseline; margin-bottom: 8px; background: #1e1f27; border: 1px solid #2e303c; border-radius: 10px; padding: 5px 10px; font-size: 13px; font-weight: 800; color: #ecebf3; }
+.su-root .bt-purse small { color: #8f92ad; font-weight: 800; font-size: 11.5px; }
+.su-root .bt-purse b { color: #f6d38a; }
+.su-root .bt-loads { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.su-root .bt-loads:empty { display: none; }
+.su-root .bt-who { display: inline-flex; gap: 6px; align-items: baseline; background: #1e1f27; border: 1px solid #2e303c; border-radius: 10px; padding: 5px 10px; font-size: 13px; font-weight: 800; color: #ecebf3; }
+.su-root .bt-who b { color: #9fe3b8; }
+.su-root .bt-who[data-level="at"] b { color: #f6c77a; }
+.su-root .bt-who[data-level="over"] b { color: #ff8b8b; }
+.su-root .bt-who small { color: #8f92ad; font-weight: 700; font-size: 11.5px; }
+.su-root .bt-sh { --lv: 1; display: flex; gap: 8px; align-items: center; width: 100%; margin: 0; padding: 6px 12px 6px calc(12px + (var(--lv) - 1) * 18px); border: 0; border-top: 1px solid #202129; border-radius: 0; background: rgba(43, 35, 80, calc(0.22 + var(--lv) * 0.06)); color: #d9ccff; font: 800 13px/1.5 var(--su-font, Nunito, system-ui, sans-serif); text-align: left; cursor: pointer; }
+.su-root .bt-sh b { font-size: 11px; color: #8f92ad; width: 10px; }
+.su-root .bt-sh em { margin-left: auto; font-style: normal; color: #8f92ad; font-size: 12px; }
+.su-root .bt-sh small { margin-left: 2px; }
+.su-root .bt-sh small.bt-car { background: none; padding: 0; font-weight: 700; }
+.su-root .bt-sh:focus-visible { outline: 2px solid #8b6cff; outline-offset: -2px; }
+.su-root .bt-rw { --lv: 0; display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 0.9fr); gap: 10px; padding: 7px 12px; border-top: 1px solid #202129; font-size: 13.5px; overflow-wrap: anywhere; }
+.su-root .bt-rw .bt-nm { padding-left: calc(var(--lv) * 18px); }
+.su-root .bt-stl.at { color: #f6c77a; }
+.su-root .bt-stl.over { color: #ff8b8b; }
+.su-root .bt-rw .bt-q { text-align: right; color: #f6d38a; font-weight: 800; }
+.su-root .bt-rw .bt-d { color: #9a9db3; }
+
+/* The footer: the status on the left, Cancel and Save on the right */
+.su-root .bt-win .ew-foot { gap: 8px; padding: 10px 14px; border-top-color: #24252e; }
+.su-root .bt-status { margin-right: auto; }
+.su-root .bt-st { font: 700 12.5px/1.4 var(--su-font, Nunito, system-ui, sans-serif); color: #4fd39a; }
+.su-root .bt-st.bad { color: #ff8b8b; }
+.su-root .bt-win .ew-btn { min-height: 44px; padding: 0 18px; border-radius: 12px; border-color: #2e303c; background: #22232c; color: #ecebf3; font-size: 14px; }
+.su-root .bt-win .ew-btn.ew-save { background: #8b6cff; border-color: #8b6cff; color: #fff; }
+.su-root .bt-win .ew-btn:disabled { opacity: 0.45; }
+
+/* Phone: the whole screen; the switch in place of the help line, one pane at a time, the status without its counts */
+@container su-root (max-width: 719px) {
+  .su-root .bt-win .ew-foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .su-root .bt-bar { display: grid; gap: 8px; justify-content: stretch; }
+  .su-root .bt-how, .su-root .bt-chips, .su-root .bt-counts { display: none; }
+  .su-root .bt-seg { display: flex; }
+  .su-root .bt-split { grid-template-columns: minmax(0, 1fr); }
+  .su-root .bt-ed { border-right: 0; }
+  .su-root .bt-root[data-show="text"] .bt-pv, .su-root .bt-root[data-show="preview"] .bt-ed { display: none; }
+  .su-root .bt-win .ew-btn { padding: 0 14px; }
+}

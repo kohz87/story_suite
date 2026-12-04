@@ -1,4 +1,4 @@
-/* Settings overlay styles: frame, section nav, rows and controls, search, footer meter (decision 33; tokens renamed --g-* to --su-*). */
+/* Settings styles: the Studio sheet's frame (.sov), section nav, rows and controls, search, footer meter; the game screen's Setup pages use the rows and controls (game-screen.css retargets them to .gframe), section nav, rows and controls, search, footer meter (decision 33; tokens renamed --g-* to --su-*). */
 .sov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column}
 @container (min-width:601px){.sov{inset:18px}}
 /* Decision 17 (mock wins): at desktop the overlay covers the suite window (18px in); on a desktop screen that window floats centred (shell.css), so the overlay frames to it. */
@@ -38,6 +38,7 @@
 .num{display:inline-flex;align-items:center;gap:6px;font:700 13px var(--su-font)}
 .num input{width:64px;font:800 13px var(--su-font);color:var(--su-text);background:var(--su-panel2);border:1px solid var(--su-line2);border-radius:9px;padding:5px 8px;text-align:right}
 .num span{color:var(--su-muted)}
+.num .use{font-size:11.5px;color:var(--su-soft);margin-left:4px;white-space:nowrap}
 .sel2{font:700 13px var(--su-font);color:var(--su-text);background:var(--su-panel2);border:1px solid var(--su-line2);border-radius:10px;padding:6px 10px;min-width:160px;appearance:auto}
 .txt2{font:600 13px var(--su-font);color:var(--su-text);background:var(--su-panel2);border:1px solid var(--su-line2);border-radius:10px;padding:7px 10px;width:100%}
 .area2{display:block;min-height:66px;resize:vertical;line-height:1.4}
@@ -57,7 +58,7 @@
 .cn .sel2{min-width:0;width:100%}
 .cn .uses{display:flex;flex-wrap:wrap;gap:4px}.cn .uses span{font:700 11px var(--su-font);background:var(--su-panel2);border-radius:999px;padding:1px 8px;color:var(--su-muted)}
 .budget{display:flex;flex-direction:column;gap:6px}
-.brow2{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;font:700 12.5px var(--su-font)}
+.brow2{display:grid;grid-template-columns:170px minmax(0,1fr) 110px;gap:10px;align-items:center;font:700 12.5px var(--su-font)}
 .brow2 i{height:8px;border-radius:4px;background:var(--su-panel2);overflow:hidden}.brow2 i b{display:block;height:100%}
 .brow2 span:last-child{text-align:right;color:var(--su-soft)}
 .sent{font:500 12px/1.5 ui-monospace,Menlo,monospace;color:var(--su-soft);background:var(--su-panel2);border-radius:12px;padding:10px 12px;white-space:pre-wrap;max-height:220px;overflow:auto;margin:0}
@@ -69,19 +70,6 @@
 .sgrp>button.gt{position:relative}.sgrp>button.gt::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .sgrp.folded>:not(.gt){display:none}
 .sgrp.folded{padding-bottom:6px}
-/* The People page's list editors (custom meters, per-meter stages, the stage ladder) under their rows; the fields are the Journal editor's .ef. */
-.sedit{display:flex;flex-direction:column;gap:8px;padding:0 0 12px}
-.sedit:empty,.sedit[hidden]{display:none}
-.sedit .erow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--su-line2)}
-.sedit .erow.unused{border-color:rgba(240,184,74,.45)}
-.sedit .erow .ef{flex:0 1 104px;min-width:0}.sedit .erow .ef.grow{flex:1 1 160px}.sedit .erow .ef.wide{flex:1 1 100%}
-.sedit .erow>.btn2{min-height:44px}
-/* One row height for a choice, a number and a text box: SillyTavern's own select rule adds a 5px bottom margin, which lifts that field's label and box above the others. */
-.sedit .ef select,.sedit .ef input{margin:0;height:44px;box-sizing:border-box}
-.sedit .eun{flex-basis:100%;font-size:12px;color:var(--su-warn)}
-.sedit .eadd{align-self:flex-start}
-.sedit .fine{margin:0}
-[data-scheme="light"] .sedit .eun{color:#8a5300}
 .hitrow{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--su-tint);border:0;border-radius:12px;padding:9px 12px;color:var(--su-text);cursor:pointer;font:inherit}
 .hitrow b{font:800 13.5px var(--su-font)}.hitrow small{font-size:12px;color:var(--su-muted)}
 .slist{display:flex;flex-direction:column;gap:6px}
@@ -90,7 +78,7 @@
 .slist button b{font:800 14.5px var(--su-font);display:block}.slist button small{font-size:12px;color:var(--su-muted)}
 /* The mock (quirks mode) lays the description out in its own 18px lines, without the 14px row's 21px strut: a block small does the same here. */
 .slist button small{display:block;line-height:1.5}
-@container (max-width:600px){.snav{display:none}.presets,.conn{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:minmax(0,1fr)}.srow .ctl{justify-content:flex-start}.brow2{grid-template-columns:110px minmax(0,1fr) 70px}.smain{padding:14px}}
+@container (max-width:600px){.snav{display:none}.presets,.conn{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:minmax(0,1fr)}.srow .ctl{justify-content:flex-start}.brow2{grid-template-columns:120px minmax(0,1fr) 96px}.smain{padding:14px}}
 /* The mock puts the phone list straight in .smain, so its search, labels and lists are 14px apart. */
 .phonelist{display:flex;flex-direction:column;gap:14px}
 @container (min-width:601px){.phonelist{display:none}}
@@ -117,7 +105,6 @@
 .scope{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:14px;background:var(--su-tint)}
 .scope>span:first-child{font:800 13px var(--su-font)}.scope small{flex-basis:100%;font-size:12px;color:var(--su-muted)}
 .custom{font:800 12px var(--su-font);color:var(--su-accent)}
-.applies{margin:4px 0 0;font-size:12px;color:var(--su-muted)}
 .tst2{display:flex;align-items:center;gap:8px;margin-top:2px}.tst2 small{font-size:11.5px;color:var(--su-muted)}
 .cfm{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin:4px 0 8px;border-radius:12px;border:1px solid rgba(255,107,107,.4);background:rgba(255,107,107,.08)}
 .cfm b{font:800 14px var(--su-font)}.cfm small{font-size:12px;color:var(--su-soft)}
@@ -143,7 +130,6 @@
 .lines-ed{display:block;width:100%;min-height:72px;margin-top:6px;font:700 13px var(--su-font);color:var(--su-text);background:var(--su-panel2);border:1px solid var(--su-line2);border-radius:10px;padding:8px 10px;box-sizing:border-box}
 .mod.off .mt small{opacity:1}.mod.off .mt b,.mod.off .mi{opacity:.55}
 .swrow{cursor:pointer}
-.extnote{color:var(--su-muted)}
 [data-scheme="light"] .tg2.chat{color:#1d5fc4}[data-scheme="light"] .tg2.merged{color:#0b7a4a}[data-scheme="light"] .tg2.cost{color:#8a5300}
 [data-scheme="light"] .needbad,[data-scheme="light"] .custom{color:#8a5300}
 [data-scheme="light"] .lnk,[data-scheme="light"] .custom,[data-scheme="light"] .tier.Elite{color:#5a3cd8}
@@ -167,39 +153,32 @@
 .sresults{display:flex;flex-direction:column;gap:14px}
 .spage{display:flex;flex-direction:column;gap:14px;min-width:0}
 .sback{align-self:flex-start}
-@container (min-width:601px){.sback{display:none}}
+@container su-root (min-width:720px){.sback{display:none}}
 @container (max-width:600px){.sbody[data-page="list"] .spage{display:none}.sbody[data-page="section"] .phonelist{display:none}}
 .smain{gap:14px}
-/* Overrides so the overlay's controls keep the mock's look over the shared kit rules (same selectors plus .sov). */
-.su-root .sov .sseg2{border:0;border-radius:10px;overflow:visible}
-.su-root .sov .sseg2 button{min-width:0;padding:5px 10px;border-radius:8px;font:700 12.5px var(--su-font);color:var(--su-soft)}
-.su-root .sov .sseg2 button[aria-pressed="true"]{background:var(--su-accent);color:var(--su-on-accent, #14102a);text-shadow:none} /* text-shadow: SillyTavern gives every element a glow in its shadow colour, which smears dark text on the accent */
-.su-root .sov .lnk{font:800 12.5px var(--su-font);color:var(--su-accent)}
-[data-scheme="light"] .sov .lnk{color:#5a3cd8}
-.su-root .sov .sw{width:62px}
-.su-root .sov .sw::before{left:4px;top:9px;width:54px;height:26px}
-.su-root .sov .sw::after{left:7px;top:12px;width:20px;height:20px;background:var(--su-soft)}
-.su-root .sov .sw[aria-checked="true"]::after{transform:translateX(28px);background:#fff}
-.su-root .sov .shd .x{background:var(--su-tint);border-color:transparent;font:800 16px var(--su-font);border-radius:10px;color:var(--su-text)}
-.su-root .sov .sw{margin:-9px -4px}
-.su-root .sov .num input,.su-root .sov .multi input{text-align:right;padding:5px 8px}
-.su-root .sov .sfoot{font:700 12.5px var(--su-font);color:var(--su-soft)}
-.su-root .sov .sfoot b.v{color:var(--su-text)}
-@container (min-width:601px){.su-root .sov .sback{display:none}}
-.su-root .sov input[type="number"]{-moz-appearance:textfield;appearance:textfield}
-.su-root .sov input[type="number"]::-webkit-inner-spin-button,.su-root .sov input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* Overrides so the Setup controls keep the mock's look over the shared kit rules (same selectors plus .sov, the Studio sheet's frame, and .gframe, the game screen's). */
+.su-root :is(.sov,.gframe) .sseg2{border:0;border-radius:10px;overflow:visible}
+.su-root :is(.sov,.gframe) .sseg2 button{min-width:0;padding:5px 10px;border-radius:8px;font:700 12.5px var(--su-font);color:var(--su-soft)}
+.su-root :is(.sov,.gframe) .sseg2 button[aria-pressed="true"]{background:var(--su-accent);color:var(--su-on-accent, #14102a);text-shadow:none} /* text-shadow: SillyTavern gives every element a glow in its shadow colour, which smears dark text on the accent */
+.su-root :is(.sov,.gframe) .lnk{font:800 12.5px var(--su-font);color:var(--su-accent)}
+[data-scheme="light"] :is(.sov,.gframe) .lnk{color:#5a3cd8}
+.su-root :is(.sov,.gframe) .sw{width:62px}
+.su-root :is(.sov,.gframe) .sw::before{left:4px;top:9px;width:54px;height:26px}
+.su-root :is(.sov,.gframe) .sw::after{left:7px;top:12px;width:20px;height:20px;background:var(--su-soft)}
+.su-root :is(.sov,.gframe) .sw[aria-checked="true"]::after{transform:translateX(28px);background:#fff}
+.su-root :is(.sov,.gframe) .shd .x{background:var(--su-tint);border-color:transparent;font:800 16px var(--su-font);border-radius:10px;color:var(--su-text)}
+.su-root :is(.sov,.gframe) .sw{margin:-9px -4px}
+.su-root :is(.sov,.gframe) .num input,.su-root :is(.sov,.gframe) .multi input{text-align:right;padding:5px 8px}
+.su-root :is(.sov,.gframe) .sfoot{font:700 12.5px var(--su-font);color:var(--su-soft)}
+.su-root :is(.sov,.gframe) .sfoot b.v{color:var(--su-text)}
+@container (min-width:601px){.su-root :is(.sov,.gframe) .sback{display:none}}
+.su-root :is(.sov,.gframe) input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+.su-root :is(.sov,.gframe) input[type="number"]::-webkit-inner-spin-button,.su-root :is(.sov,.gframe) input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .insp-nav{display:flex;align-items:center;gap:10px}.insp-nav .lb{flex:1;min-width:0;text-align:center}.insp-nav .lb b{font:700 14px var(--su-font);display:block}.insp-nav .lb small{display:block;font-size:12px;color:var(--su-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.insp-nav .btn2{min-width:44px;min-height:44px}
 [data-sheet="inspector"] .x{width:44px;height:44px;flex:none;background:var(--su-tint);border:0;color:var(--su-text);font:800 16px var(--su-font);border-radius:10px;cursor:pointer}
 .srow .lb small.diff-line{margin-top:3px}.srow .lb small.diff-line .dn{font-weight:700;color:var(--su-soft)}.srow .lb small.diff-line.on,.srow .lb small.diff-line.on .dn{color:var(--su-text)}.sgrp .rpg-notes{display:flex;flex-direction:column;gap:6px;padding:2px 0 12px}
 .lbtick{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--su-soft);cursor:pointer}.lbtick input{margin:0;accent-color:var(--su-accent,#a897ff)}
 .srow .lb small.lbmove{margin-top:6px}
-/* Settings › Chat extras › Tabs: a grip, the tab's name, ↑ ↓ and its switch on each row (ui/settings/sections/reply-tabs.js). */
-.srow.stab{grid-template-columns:22px minmax(0,1fr) auto}
-.srow.stab .grip{color:var(--su-muted);cursor:grab;text-align:center;user-select:none}
-.srow.stab .ud{min-width:44px;min-height:44px;justify-content:center}
-.sgrp .stab-hint{margin:0 0 4px;color:var(--su-muted)}
-.sgrp .stab-err[hidden]{display:none}
-
 /* Settings › Help: the FAQ as questions that open (ui/settings/help.js). */
 .helplist{display:flex;flex-direction:column;gap:8px}
 .hbar{display:flex}.hbar .hsrch{flex:1;min-width:0}

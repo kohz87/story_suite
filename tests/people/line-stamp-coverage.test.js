@@ -4,14 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
 import { normalizeNpcRecord } from '../../modules/people/core/core.js';
-import { selectDossier } from '../../ui/select/dossier.js';
+import { lastStamped } from './helpers/last-stamped.js';
 
 const people = s => s.host.head().domains.people;
 const oren = s => people(s).npcs.npc_oren ?? {};
 const snap = s => JSON.stringify(s.host.head().domains);
 const same = (s, why) => { const live = snap(s); s.host.store.rebuild(); assert.equal(snap(s), live, why); };
 const quiet = async run => { const original = console.warn; console.warn = () => {}; try { return await run(); } finally { console.warn = original; } };
-const lastReply = s => selectDossier({ dossier: s.host.sdk.query('people.dossier', { id: 'npc_oren' }), meters: s.npc('Oren') }).lastReply;
+const lastReply = s => lastStamped(s.host.sdk.query('people.dossier', { id: 'npc_oren' }), s.npc('Oren'));
 const scanned = () => { const records = dossiers(); records.npc_oren.fieldChangeMessages = { mood: 0 }; return records; };
 
 const LINES = [

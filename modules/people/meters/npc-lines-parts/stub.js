@@ -1,15 +1,19 @@
-// The `+ npc Name | role | look` stub (NSD6): a new person from one line. Code makes the person first, from the stub alone; a line that names someone already
+// The `+ npc Name | role | look` stub (NSD6; with the `stubKnows` mark, `| knows: A, B, C` too: ./knows.js): a new person from one line. Code makes the person first, from the stub alone; a line that names someone already
 // listed, the player or the character you play makes nobody. In lines mode a line about a person with no record (`~ npc`, `+ milestone`, the note kinds `~ lie|know|taste|tie`) is refused as well (it makes nobody),
 // and so is one about a person who has died; a tie's `with:` must name someone with a record. A first name, surname or role finds the one person it fits (./names.js).
+// Under the `youName` mark, the player's own name where a person goes is read as "you" (./you-name.js, ../../you-name-rule.js).
 // All of it only while lines mode is on (the hook `linesMode`; off, the line goes the old way, byte for byte).
 import { labelKey } from '../../dossier/cast-dossier-parts/shared-text.js';
 import { NAME_MAX, NPC_DOMAIN, clean, isObject } from '../npc-meters-config.js';
 import { makeNpcId } from '../../core/core-identity.js';
 import { isNoteKind } from '../../notes/npc-notes-kinds.js';
 import { stubRecord } from './derived.js';
+import { takeKnows } from './knows.js';
 import { personNamed } from './names.js';
 import { ownersOf } from '../npc-meters-parts/owners.js';
 import { namesakes, whichRefusal } from '../npc-meters-parts/namesakes.js';
+import { lieToYou, youRefusal, youTie } from './you-name.js';
+import { isYouName } from '../../you-name-rule.js';
 
 const ROLE_MAX = 60;
 export const STUB_LOOK_MAX = 100;   // the approved length; a look is stored exactly as written up to it, never shorter
@@ -19,18 +23,21 @@ const PEOPLE_ID = /^npc_[\p{L}\p{N}_-]{1,100}$/u;
 const MEMORY_SLOT = /^memory\s*:\s*/i;
 
 /** → { name, role, look, memory?, problems } from a `+ npc` line (read from the line as written: its parts are the role and the look, whatever they hold, and a
- *  `memory:` part after the role, which is the person's first memory and never part of the look: ./memory.js saves it). */
-export function readStub(line) {
+ *  `memory:` part after the role, which is the person's first memory and never part of the look: ./memory.js saves it). `marked` (the reply has the `stubKnows` mark):
+ *  a `knows:` part is the person's abilities (`knows`, only when it names any) and no part of the role or look; without it, the part reads as it did. */
+export function readStub(line, { marked = false } = {}) {
     // The first slot is the role even when empty (`+ npc Ilse || eyes: grey` has a look and no role); only empty slots after it are dropped.
     const slots = (line?.raw === undefined ? String(line?.text ?? '').split(';') : String(line.raw).split('|').slice(1)).map(part => part.trim());
-    const [role = '', ...parts] = slots;
+    const taken = marked ? takeKnows(slots) : { slots, knows: [], over: false };
+    const [role = '', ...parts] = taken.slots;
     const memory = clean(parts.find(part => MEMORY_SLOT.test(part))?.replace(MEMORY_SLOT, '') ?? '', 300);
     const rest = parts.filter(part => !MEMORY_SLOT.test(part));
     const looks = rest.filter(Boolean);
     const written = clean(looks.join('; '), 10000);
     const look = clean(written, STUB_LOOK_MAX);
     const problems = written.length > look.length ? [`${clean(line.name, 40)}: the look was cut to ${STUB_LOOK_MAX} characters.`] : [];
-    return { name: clean(line?.name, NAME_MAX), role: clean(role, ROLE_MAX), look, ...(memory ? { memory } : {}), problems };
+    if (taken.over) problems.push(`${clean(line.name, 40)}: knows: takes at most three abilities; the first three were kept.`);
+    return { name: clean(line?.name, NAME_MAX), role: clean(role, ROLE_MAX), look, ...(memory ? { memory } : {}), ...(taken.knows.length ? { knows: taken.knows } : {}), problems };
 }
 
 const isToken = (name, key) => new RegExp(`^\\{\\{\\s*${key}\\s*\\}\\}$`, 'i').test(String(name ?? '').trim());
@@ -62,7 +69,8 @@ const named = (line, found) => (typeof found.record?.name === 'string' && labelK
 const labelsWrite = (record, name) => [record.name, ...(Array.isArray(record.aliases) ? record.aliases : [])].map(labelKey).includes(labelKey(name));
 
 // A tie's `with:` names someone with a record (refused otherwise, as `~ npc` of an unknown name is), written as their full name. A pack person met or present
-// here with no dossier yet gets it from the pack first (S2PA B1, `castFirst`: ./cast-first.js).
+// here with no dossier yet gets it from the pack first (S2PA B1, `castFirst`: ./cast-first.js). Under the `youName` mark, a `with:` that is the player
+// (../../you-name-rule.js) and no one else is marked `withYou`.
 function tieWith(ctx, line, castFirst) {
     const label = Object.keys(isObject(line.labels) ? line.labels : {}).find(key => labelKey(key) === 'with');
     const other = label ? String(line.labels[label] ?? '').trim() : '';
@@ -72,6 +80,7 @@ function tieWith(ctx, line, castFirst) {
         const made = castFirst(ctx, other, { entry: found?.key ?? null });
         if (made) found = { key: made.id, record: { name: made.name } };
     }
+    if (!found && isYouName(ctx, other)) return { ...line, withYou: true };
     if (!found) ctx.fail('REFUSED', `~ tie ${clean(line.name, 40)}: ${clean(other, 40)} has no record yet; write + npc ${clean(other, 40)} | role | look first.`);
     const full = typeof found.record?.name === 'string' && !labelsWrite(found.record, other) ? found.record.name : other;
     return { ...line, labels: { ...line.labels, [label]: full } };
@@ -106,7 +115,7 @@ export function withStubs(handler, { hooks, linesMode, baseline, note, castFirst
         const aboutPerson = line.kind === 'npc' || line.kind === 'milestone' || isNoteKind(line.kind);
         if (!aboutPerson) return handler(ctx, on);
         if (line.kind === 'npc' && line.op === '+') {
-            const stub = readStub(line);
+            const stub = readStub(line, { marked: ctx.carrier?.rules?.includes('stubKnows') === true });
             const refused = refusalOf(ctx, stub.name, hooks);
             if (refused) ctx.fail('REFUSED', refused);
             // F41: "Who gets a dossier: Manual only" (admissionMode manual_only): every dossier needs the reader's + Add, so the story's line makes nobody.
@@ -139,12 +148,15 @@ export function withStubs(handler, { hooks, linesMode, baseline, note, castFirst
             // meter entry is there yet (the step after the meeting made it); anyone else is refused, and a meter entry alone goes on as before.
             const made = typeof castFirst === 'function' ? castFirst(ctx, line.name, { entry: found?.key ?? null }) : null;
             if (made) { found = { key: made.id, record: { name: made.name } }; on.stubKey = made.id; }
+            else if (!found && isYouName(ctx, line.name)) ctx.fail('REFUSED', youRefusal(line));
             else if (!found) ctx.fail('REFUSED', `${clean(line.name, 40)} has no record yet; write + npc ${clean(line.name, 40)} | role | look first.`);
         }
         // F44: a death is final (a `~ npc` line of theirs moves no feeling, ./guard.js keeps the frozen fields; any other line is refused); F50: the line goes on
         // under the person's full name (the meter entry and the dossier are found by it; also an alias of someone made in this very reply); F34: a tie names a known person.
         const dead = found.record?.lifeState === 'deceased';
         if (dead && line.kind !== 'npc') ctx.fail('REFUSED', `${clean(found.record.name, 40)} has died; lines about them change nothing now.`);
-        return handler(ctx, line.kind === 'tie' ? tieWith(ctx, named(on, found), castFirst) : { ...named(on, found), ...(dead ? { dead: true } : {}) });
+        if (line.kind !== 'tie') return handler(ctx, { ...lieToYou(ctx, named(on, found)), ...(dead ? { dead: true } : {}) });
+        const tied = tieWith(ctx, named(on, found), castFirst);
+        return tied.withYou ? youTie(ctx, tied, found.key, handler) : handler(ctx, tied);
     };
 }

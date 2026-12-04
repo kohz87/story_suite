@@ -2,8 +2,8 @@
 // code tabs in the MODULES.md A part shape. Pure apart from the tab renderers.
 
 import {
-    FEATURE, createInventoryCommands, createInventoryQueries, captureCoin, captureItem, captureLoot, encumbranceTail,
-    featureOn, gearOn, initialInventory, inventoryTail, storyDaysPassed, validateInventory,
+    FEATURE, createInventoryCommands, createInventoryQueries, captureCoin, captureItem, encumbranceTail,
+    featureOn, initialInventory, inventoryTail, storyDaysPassed, validateInventory,
 } from '../../../inventory/index.js';
 import { capturePlace, capturePresent, captureWeather, captureYou, initialScene, sceneCommands, sceneQueries, sceneTail, validateScene } from '../../index.js';
 import { MOUNTS_FEATURE, captureMount, createMountsQueries, mountsCommands, mountsTail } from '../../mounts.js';
@@ -12,17 +12,24 @@ import { moneyLine, resolveCurrency } from '../../../inventory/money.js';
 import { renderInventoryTab } from './inventory-tab.js';
 import { renderSceneTab } from './scene-tab.js';
 import { CORE_FEATURE } from '../../../../core/features.js';
-import { rpgLib } from '../../../rpg/rpg-lazy.js';
-import { CORE_BUDGET, CORE_SETTINGS, CORE_STATIC, GEAR_ITEM_GRAMMAR } from './constants.js';
+import { INVENTORY_PROMPT_BLOCKS } from '../../../inventory/prompt-blocks.js';
+import { CORE_BUDGET, CORE_SETTINGS } from './constants.js';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { CORE_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
+import { unbornAmong } from '../../unborn.js';
+import { startPlaceCommands, startPlaceHook } from '../../start-place.js';
+import { leadOf } from '../../you-parts/lead.js';
 
 // The Rank's label for the tail: asked through the view's query (null while no pack gives one).
 function youRankLabel(view) {
     try { return view.query('packs.youRank')?.label ?? ''; } catch { return ''; }
 }
 
-// After the item line (and its gear words): supplies are used up as the story goes.
-const SUPPLY_GRAMMAR = '. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable), with a note of how much is left (e.g. "4 days of food"), and write the change when days pass or the party eats, camps, treats wounds or burns light.';
+// {{user}}'s age on the story clock, or null (no stated age, no date, or the feature off).
+function youAge(view) {
+    try { return view.query('scene.age')?.age ?? null; } catch { return null; }
+}
 
 // Whether this reply answers the reader's first message of the chat (the greeting is the narrator's): the one reply that asks for the look.
 // Read from the chat itself, so a swipe, a regenerate or a rebuilt state gives the same answer.
@@ -33,7 +40,7 @@ const firstReader = view => (Number.isInteger(view?.chat?.readers) ? view.chat.r
  * tabs }), for a host that merges parts. `hooks(name) → fn[]` in module-id order (the registry's
  * `hooks`); `settings()` → this module's settings. Without them no hooks run and the currency is gold.
  */
-export function createCorePart({ hooks = () => [], settings = () => ({}), hookEntries = null, problem = null, economy = () => null, youRank = () => null, query = null, rpgOn = () => false, gearOn = () => false, persona = () => '', readers = () => null, greetingOnly = () => null, chatEmpty = () => false } = {}) {
+export function createCorePart({ hooks = () => [], settings = () => ({}), hookEntries = null, problem = null, economy = () => null, youRank = () => null, query = null, persona = () => '', readers = () => null, greetingOnly = () => null, chatEmpty = () => false } = {}) {
     const hookList = name => {
         const fns = hooks(name);
         return Array.isArray(fns) ? fns.filter(fn => typeof fn === 'function') : [];
@@ -48,8 +55,6 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         hooks: hookList,
         hookEntries: entries,
         settings: () => settings() ?? {},
-        // Whether `story-block.gear` is on (off without a host that says so): the gear queries answer null while it is off.
-        gearOn: () => { try { return gearOn() === true; } catch { return false; } },
         // How many messages the reader has sent on the line of history (null: not known): the starting kit is open while it is 0.
         readers: () => { try { const n = readers(); return Number.isInteger(n) ? n : null; } catch { return null; } },
         // Whether the line of history is still only the opening greeting (null: not known): with `readers` 0, the starting kit is open only then.
@@ -66,44 +71,54 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
     };
     // The chat's currency comes from the reader's settings or the pack.
     const currency = () => resolveCurrency(env.settings());
+    const text = id => blockText(CORE_PROMPT_BLOCKS, id);
     const kind = (grammar, apply) => ({ grammar, apply });
+    // A reader's edit may hold line breaks; a grammar with one is dropped from the prompt (grammarOf), so the item teaching is joined on one line.
+    const oneLine = wording => wording.trim().replace(/\s*\n\s*/g, ' ');
     return {
         domains: {
             // `weather`, `you` and `mounts` are scratch: a later reply's `~ weather` (or the part of `~ you` it writes) replays after the first one's reply is deleted;
             // a mount row added after the reply that first wrote the field was deleted still finds its place (mounts.js).
             scene: { initial: initialScene, validate: slice => validateScene(slice), scratch: ['weather', 'you', 'mounts'] },
             // Coin and stack sizes are counts: a replay after a deleted reply adds each change to them.
-            inventory: { initial: initialInventory, validate: slice => validateInventory(slice), counters: ['wallets/*/coin', 'stacks/*/qty'], scratch: ['perReply', 'storyClicks', 'loot', 'condLog'] },
+            inventory: { initial: initialInventory, validate: slice => validateInventory(slice), counters: ['wallets/*/coin', 'stacks/*/qty'], scratch: ['perReply', 'storyClicks', 'condLog'] },
         },
-        commands: { ...createInventoryCommands(env), ...sceneCommands, ...mountsCommands },
-        // The party's riders for `mounts.pace`: the RPG's characters who have not left, else the one reader.
-        queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: state => (rpgOn() ? Math.max(1, (rpgLib()?.partyOf(state) ?? []).filter(person => !person.left).length) : 1) }) },
+        commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...mountsCommands },
+        // The greeting's start line names the place the story starts at (start-place.js).
+        hooks: { chatStart: startPlaceHook },
+        // `mounts.pace` counts the one reader as the rider.
+        queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: () => 1 }) },
         kinds: {
-            item: kind(() => CORE_KINDS.item.grammar + (env.gearOn() ? GEAR_ITEM_GRAMMAR : '') + SUPPLY_GRAMMAR, (ctx, line) => captureItem(ctx, line, env)),
+            item: kind(() => text('scene.item.line') + text('scene.item.gear') + text('scene.item.supply') + ` ${oneLine(blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.desc'))} ${oneLine(blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.containers'))} ${oneLine(blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.received'))}`, (ctx, line) => captureItem(ctx, line, env)),
             coin: kind(CORE_KINDS.coin.grammar, (ctx, line) => captureCoin(ctx, line, env)),
             place: kind(CORE_KINDS.place.grammar, (ctx, line) => capturePlace(ctx, line)),
             present: kind(CORE_KINDS.present.grammar, (ctx, line) => capturePresent(ctx, line)),
             weather: { ...kind(CORE_KINDS.weather.grammar, (ctx, line) => captureWeather(ctx, line)), feature: CORE_FEATURE.weather },
-            you: { ...kind(() => youGrammar(env.youRank()?.label ?? '', env.gearOn()), (ctx, line) => captureYou(ctx, line)), feature: CORE_FEATURE.you },
+            you: { ...kind(hint => youGrammar(env.youRank()?.label ?? '', hint?.view?.rule?.('youBody') ?? true), (ctx, line) => captureYou(ctx, line)), feature: CORE_FEATURE.you },
             mount: { ...kind(CORE_KINDS.mount.grammar, (ctx, line) => captureMount(ctx, line)), feature: MOUNTS_FEATURE },
-            loot: { ...kind(CORE_KINDS.loot.grammar, (ctx, line) => captureLoot(ctx, line, env)), feature: FEATURE.loot },
         },
         context: {
             // The money line (money.js moneyLine) always names the chat's currency (and its coins): it changes with the currency setting only.
-            static: hint => [CORE_STATIC, moneyLine(currency(), hint?.view?.rule?.('oneCoin') ?? true)].join('\n'),
+            static: hint => [text('scene.core.statics'), moneyLine(currency(), hint?.view?.rule?.('oneCoin') ?? true)].join('\n'),
             // Half the budget for the lines that always go, half for the optional overflow.
             tail(view) {
                 const chars = CORE_BUDGET * 4;
-                const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args), view?.state?.domains?.party ?? null)) : null;
-                const scene = [...sceneTail(view?.state, { weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), gear: gearOn(view) }), ...(mounts ? [mounts] : [])];
+                const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args))) : null;
+                const hidden = unbornAmong((name, args) => view.query(name, args), view?.state?.domains?.scene?.present ?? []);
+                const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null, lead: leadOf(view) }), ...(mounts ? [mounts] : [])];
                 // The encumbered condition, when the carry module reports it (one short line).
                 // Asked through the query, which a host with Features answers with null while it is off.
                 let found = null;
                 try { found = featureOn(view, FEATURE.encumbrance) ? view.query('inventory.encumbrance') : null; } catch { found = null; }
                 const heavy = encumbranceTail(found);
-                const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0);
-                const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, gear: gearOn(view), days: storyDaysPassed(view) });
-                return { lines: [...scene, ...inventory.lines, ...heavy], optional: inventory.optional };
+                // The lasting body is not taken from the items' guaranteed share: it stays for the whole chat (the optional lines give way to it first).
+                const body = featureOn(view, CORE_FEATURE.you) ? view?.state?.domains?.scene?.you?.body : '';
+                const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0) - (body ? `body ${body}; `.length : 0);
+                // (H22: each person's load and limit, for the Carried and companion lines and who is overloaded)
+                let loads = null;
+                try { loads = view.query('inventory.loads'); } catch { loads = null; }
+                const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, days: storyDaysPassed(view), loads: Array.isArray(loads) ? loads : null });
+                return { lines: [...scene, ...inventory.lines, ...heavy], optional: inventory.optional, optionalBefore: inventory.optionalBefore };
             },
             budget: CORE_BUDGET,
         },

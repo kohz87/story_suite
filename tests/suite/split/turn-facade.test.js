@@ -27,7 +27,6 @@ const EXPORTS = {
     normalizeType: 'function',
     quietMark: 'function',
     restoreMissing: 'function',
-    stripBattleMarker: 'function',
     substituteNames: 'function',
 };
 

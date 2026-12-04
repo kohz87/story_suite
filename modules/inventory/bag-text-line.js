@@ -1,0 +1,69 @@
+// One line of the Bag's text (H20, the Inventory Block format): a group header "[Root > Sub > Sub]", an item "Item | Qty | Note" (the count and
+// the note may be left out: "Item |" is one, with no note), or a blank line. A header may end with a number after a bar (H22): "[Carried >
+// Leather pack | 10]" (a carrier), "[Equipment > Ys | 30]" (a base limit). Spaces around ">" and "|" do not matter; the text the Bag writes
+// has one on each side. An item's name may end with its rarity in brackets (H26): "Horn-nocked yew bow (uncommon)"; any other bracket stays
+// part of the name. Pure.
+
+import { MAX_NAME, CARRY_MAX } from './state.js';
+import { rarityOfName } from './bag-text-rarity.js';
+
+export const NOTE_MAX = 120;
+const QTY_MAX = 99999;
+const tidy = text => String(text ?? '').replace(/\s+/g, ' ').trim();
+// (a line with no bar, written as an item: "Fresh boar meat, wrapped" → "Fresh boar meat | 1 | wrapped")
+const example = line => {
+  const [name, ...rest] = tidy(line).slice(0, 60).split(',');
+  return rest.length ? `${name.trim()} | 1 | ${rest.join(',').trim()}` : `${name.trim()} | 1`;
+};
+
+// A header's inside: its levels and the number after a bar (null for none), or the message of what is wrong.
+function headerOf(inside) {
+  const [path, ...after] = inside.split('|');
+  const levels = path.split('>').map(tidy).filter(Boolean);
+  if (!levels.length) return { kind: 'bad', message: 'a group header names where things are, like [Carried > Gear].' };
+  if (!after.length) return { kind: 'header', levels, number: null };
+  const said = tidy(after.join('|'));
+  const number = /^\d+$/.test(said) ? Number(said) : NaN;
+  if (!(number <= CARRY_MAX)) return { kind: 'bad', message: `the number after the bar is a whole number from 0 to ${CARRY_MAX}, like [Carried > ${levels.at(-1)} | 10].` };
+  return { kind: 'header', levels, number };
+}
+
+/**
+ * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels, number }` (the levels between the brackets, blank ones dropped; the
+ * number after a bar, or null), `{ kind: 'item',
+ * name, qty, note, rarity }` (rarity: the one its name ends with, or null), or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
+ */
+export function readBagLine(raw) {
+  const line = String(raw ?? '').trim();
+  if (!line) return { kind: 'blank' };
+  if (line.startsWith('[')) {
+    if (!line.endsWith(']')) return { kind: 'bad', message: 'a group header ends with "]", like [Carried > Gear].' };
+    return headerOf(line.slice(1, -1));
+  }
+  const bar = line.indexOf('|');
+  if (bar < 0) return { kind: 'bad', message: `an item needs a bar after its name, like ${example(line)}.` };
+  const [first, count = '', ...rest] = line.split('|');
+  const { name, rarity } = rarityOfName(first);
+  if (!name) return { kind: 'bad', message: 'an item starts with its name, like Rope | 2.' };
+  if ([...name].length > MAX_NAME) return { kind: 'bad', message: `an item's name is at most ${MAX_NAME} characters.` };
+  const qtyText = tidy(count);
+  const qty = qtyText ? Number(qtyText) : 1;
+  if (!Number.isSafeInteger(qty) || qty < 1 || qty > QTY_MAX || !/^\d+$/.test(qtyText || '1')) {
+    return { kind: 'bad', message: `the count is a whole number from 1, like ${name} | 2.` };
+  }
+  const note = tidy(rest.join('|'));
+  if ([...note].length > NOTE_MAX) return { kind: 'bad', message: `a note is at most ${NOTE_MAX} characters.` };
+  return { kind: 'item', name, qty, note, rarity };
+}
+
+/** A header's text: `[A > B > C]`, or `[A > B | 10]` with a number. */
+export const headerText = (levels, number = null) => `[${levels.join(' > ')}${number === null || number === undefined ? '' : ` | ${number}`}]`;
+
+/**
+ * An item's text: `Name | Qty | Note`, or `Name | Qty |` when it has no note (the bar shows where a note goes); a rarity other than common
+ * is written after the name, `Name (rare) | 1 |`.
+ */
+export const itemText = ({ name, qty, note, rarity = null }) => {
+  const named = rarity && rarity !== 'common' ? `${name} (${rarity})` : name;
+  return note ? `${named} | ${qty} | ${note}` : `${named} | ${qty} |`;
+};

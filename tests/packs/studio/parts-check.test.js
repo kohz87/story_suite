@@ -38,9 +38,11 @@ test('every part has an id, a name, a group the nav knows and an icon; ids are u
 
 test('every content key of each format 4 kind has a part of that kind and an editor slot; every slot file exists', () => {
     for (const kind of ['world', 'game']) {
-        const content = Object.fromEntries(CONTENT_KEYS[kind].map(key => [key, []]));
+        // an old game pack's `rpg` is read and noted, not used: it has no part or editor
+        const keys = CONTENT_KEYS[kind].filter(key => key !== 'rpg');
+        const content = Object.fromEntries(keys.map(key => [key, []]));
         const parts = partsOf({ format: 4, kind, content });
-        for (const key of CONTENT_KEYS[kind]) {
+        for (const key of keys) {
             const part = parts.find(item => item.sections.some(section => section.key === key));
             assert.ok(part && part.kind === kind, `${kind} ${key} in a ${kind} part`);
             assert.equal(partOfPath(`content.${key}[0]`, kind).part, part.id, `${kind} ${key} problems`);
@@ -107,7 +109,7 @@ test('a checker path in a format 4 pack goes to its kind\'s part', () => {
 test('a game pack shows what it holds, with counts, plus Overview and Problems', () => {
     const parts = partsOf(JSON.parse(ERSVEIL_GAME));
     assert.deepEqual(parts.map(part => part.id), ['overview', 'calendar', 'money', 'weather', 'names', 'rules', 'trackers', 'game-start', 'problems']);
-    assert.deepEqual(parts.find(part => part.id === 'rules').sections.map(section => section.key), ['you', 'rpg']);
+    assert.deepEqual(parts.find(part => part.id === 'rules').sections.map(section => section.key), ['you']);
     assert.equal(parts.find(part => part.id === 'trackers').sections.find(section => section.key === 'dataModules').count, 4);
 });
 

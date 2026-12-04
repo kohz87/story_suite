@@ -11,15 +11,15 @@ What Story Block provides today:
 - Core domains: scene (place, time of day, weather, who is here, mounts, Your look) and inventory with money, gear and signature items,
   shown as a grid or a list.
 - Data modules ("blocks"): pack-defined or reader-made blocks with fields, rules and screens; the pack checker, templates, Enable all.
-- The optional Lean RPG: characters, skills and levels, story checks (three dice a reply), and the fight board, where the reader chooses
-  their character's actions and code rolls them (Standard rules; the narrated fight and the Classic rules phase out). Fights give XP per foe.
 - Packs: places, routes, calendar, weather, events (including `decision` groups and Ripples), cast, name lists, coins, start state, layouts
   and screens, with the checks in `docs/v2/PACKS.md`; a lorebook import; portraits.
+- Checks (its own module, `modules/checks`, with or without any rules module): the `? check` line, one d20 against a difficulty with NPC State's social modifier,
+  every number a setting (Check numbers), results recorded per reply.
 - Assist (two optional helper calls) and the timeline.
 
 Story Director adds the clock, calendar, map, trips, quests, threads, World, Chronicle and arc planning. NPC State Delta adds a dossier
 for each person met and runs alone or hosted. Every module works with any other absent.
 
 Where things are written down: `README.md` (install and play), `CHANGELOG.md` (releases), `SPEC.md` (host interfaces), `MODULES.md` (module
-APIs, §F decisions), `PACKS.md` (pack authoring), `RPG.md` and `GEAR.md` (the RPG and gear), `ERSVEIL.md` (the example world), `docs/dev/`
+APIs, §F decisions), `PACKS.md` (pack authoring), `GEAR.md` (gear), `ERSVEIL.md` (the example world), `docs/dev/`
 (area notes for agents) and the open follow-ups in the suite's TODO_NEXT.md.

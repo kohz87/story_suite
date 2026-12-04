@@ -2,6 +2,7 @@
 // (the plan the RPG held lets go). `createReplyHooks(s, deps)` is given the turn's state holder `s` and the turn parts it uses; `captureLate` is the
 // late-lines capture an afterReply hook's `capture` runs.
 import { missingProblem, repairOutcome } from './events-missing.js';
+import { stripStartLine } from '../capture.js';
 
 export function createReplyHooks(s, deps) {
     const { ia, store, problem, events, registry, view, captureLate, keepLog = () => {} } = deps;
@@ -16,7 +17,7 @@ export function createReplyHooks(s, deps) {
         const results = [];
         for (const { moduleId, fn } of registry.hookEntries('afterReply')) {
             runs.push(Promise.resolve()
-                .then(() => fn({ index, swipe, sid, type, lines: [...lines], mes: String(message?.mes ?? ''), missing: missing === true, capture: (text, at = { index, swipe }, opts = {}) => captureLate({ ...at, sid, message }, text, opts) }))
+                .then(() => fn({ index, swipe, sid, type, lines: [...lines], mes: index === 0 ? stripStartLine(message?.mes, { first: true }) : String(message?.mes ?? ''), missing: missing === true, capture: (text, at = { index, swipe }, opts = {}) => captureLate({ ...at, sid, message }, text, opts) }))
                 .then(value => { results.push(value); })
                 .catch(error => problem({ module: moduleId, index, code: 'FAILED', message: `afterReply failed: ${error?.message ?? error}` }))
                 // C2-ext: what the hook made of the reply (the extractor read it, or failed to) can change

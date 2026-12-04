@@ -1,0 +1,34 @@
+/* Styles for the You tab: the skill meters
+   (two columns when the tab is wide) and the Skills Edit sheet. The design's paper and fixed tints, as the mock draws them on a white sheet. */
+.you-tab,.you-edit-sheet{display:flex;flex-direction:column;gap:6px;min-width:0;container-type:inline-size;font:400 14px/1.45 var(--su-font);color:#d6d8e1}
+.su-root:not(.su-embed) :is(.you-tab,.you-edit-sheet){background:#171717;border-radius:12px;padding:8px}
+.you-sct{margin:8px 0 2px;font:900 12px/1.3 var(--su-font);color:#a4a7b6}
+.you-note{margin:4px 0;font:400 12.5px/1.5 var(--su-font);color:#adafbe}
+.you-sh{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.you-tab .you-edit{min-height:44px;padding:1px 10px;font:800 12px var(--su-font);color:#c7c9cf;border:1px solid #222330;border-radius:7px;background:#171717;cursor:pointer}
+.you-skills{display:grid;grid-template-columns:minmax(0,1fr);column-gap:22px}
+@container (min-width: 560px){.you-skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.you-skill{padding:7px 0;border-bottom:1px solid #1a1a27;min-width:0}
+.you-sk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.you-sk-top b{font-size:14.5px;overflow-wrap:anywhere}
+.you-rk{font:900 13px var(--su-font);color:#8875e1;white-space:nowrap}
+.you-meter{height:7px;border-radius:4px;background:#2c2d3a;border:1px solid #636680;box-sizing:content-box;margin:5px 0 3px;overflow:hidden}
+.you-meter i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7b5cff,#5a3fd6)}
+.you-sk-foot{display:flex;justify-content:space-between;gap:8px}
+.you-sk-foot small{color:#a4a7b6;font-size:12px}
+.you-sk-num{white-space:nowrap}
+.you-sk-what{min-width:0;overflow-wrap:anywhere}
+.you-strain{font-style:normal}
+.you-edit-row{padding:10px 0;border-bottom:1px solid #1a1a27;display:flex;flex-direction:column;gap:6px}
+.you-f{display:flex;flex-direction:column;gap:3px;min-width:0;font:800 12px var(--su-font);color:#adafbe}
+.you-f input,.you-f select{min-height:44px;padding:6px 8px;border:1px solid #222330;border-radius:8px;font:400 14px var(--su-font);color:#d6d8e1;background:#171717;min-width:0}
+.you-f-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+@container (max-width: 420px){.you-f-row{grid-template-columns:minmax(0,1fr)}}
+.you-f span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.you-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.you-acts button{min-height:44px;padding:0 14px;font:800 13px var(--su-font);border-radius:8px;cursor:pointer}
+.you-acts .you-save,.you-add-go{border:0;background:#5a3fd6;color:#171717}
+.you-acts .you-remove{border:1px solid #4b2724;background:#251312;color:#e58b87}
+.you-msg{margin:0;font:800 12.5px var(--su-font);color:#e58b87;min-height:0}
+.you-msg:empty{display:none}
+.you-add{padding:8px 0 4px;display:flex;flex-direction:column;gap:6px}

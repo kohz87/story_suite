@@ -2,7 +2,6 @@
 
 import { PRECHECK } from '../../modules/assist/classifier.js';
 import { makeView } from '../sdk.js';
-import { SLOT_NUMBER } from '../runtime/skill-slots.js';
 import { FLAGS, flagOn } from '../runtime/flags.js';
 import { contentText, contextRoom } from '../turn/text.js';
 import { createSession } from '../turn/session.js';
@@ -25,7 +24,6 @@ import { REPLY_BUSY_MAX_MS, ASSIST_WAIT_MS, PREPARE_WAIT_MS } from './waits.js';
 import { createSealIdle } from '../turn/seal-idle.js';
 
 // A story line that practises a skill (`practice-N`, data-modules/part.js): the lines a reply is marked for (see captureEach).
-const PRACTICE_LINE = new RegExp(`\\|\\s*kind\\s*:\\s*practice-${SLOT_NUMBER}\\b`, 'iu');
 
 // SillyTavern's extension_prompt_types and extension_prompt_roles, when the context lacks them.
 const IN_PROMPT = 0;
@@ -34,7 +32,7 @@ const ROLE_SYSTEM = 0;
 const MAX_PROBLEMS = 200;
 // Stripped history texts kept between prompts (each is read again for every later prompt).
 const STRIP_CACHE = 500;
-const HAS_BLOCK = /<changes/i;
+const HAS_BLOCK = /<changes|~\s*start/i;
 // Kept only so two lines listed in docs/merge/core-module-refs.txt (the createPromptBuild and createEvents calls below) stay as
 // written: the list may only shrink, and those lines still name the RPG load wait. The v1 envelope is gone (B4-11a); both are unused.
 const HAS_LEGACY = null;
@@ -137,7 +135,7 @@ export function createTurn({ ctx, live = () => ctx, store, bus, registry, settin
         } catch { /* kept on the next change */ }
     };
     s.keepLog = keepLog;
-    const { markBusy, markIdle, setPrompt, setPrompts, clearPrompts, problem, trySave, ensureInitial, held, repairActions, repair, startOver, rebuild, planAgain, reconcileNow } = createSession(s, { ctx, store, bus, events, notify, initial, position, roles, hasCarrier, refusal, reconcileScratch, kindOf, STATIC_KEY, TAIL_KEY, REPLY_BUSY_MAX_MS, MAX_PROBLEMS, ROLE_SYSTEM, keepLog });
+    const { markBusy, markIdle, setPrompt, setPrompts, clearPrompts, problem, openReceipts, trySave, ensureInitial, held, repairActions, repair, startOver, rebuild, planAgain, reconcileNow } = createSession(s, { ctx, store, bus, events, notify, initial, position, roles, hasCarrier, refusal, reconcileScratch, kindOf, STATIC_KEY, TAIL_KEY, REPLY_BUSY_MAX_MS, MAX_PROBLEMS, ROLE_SYSTEM, keepLog });
     // One commit guard and one stop for what a reply in flight read: an interaction's (the fight board's too).
     // The state a kind's opening prelude leaves (a preview: nothing is stored), which the segment after it is checked and played on.
     const previewOpening = (payload, seed, state) => { const run = bus.run('interaction.settle', payload, { cause: 'system', state, seed }); return run?.ok ? run.state : null; };
@@ -149,8 +147,8 @@ export function createTurn({ ctx, live = () => ctx, store, bus, registry, settin
     const stopChangedInputs = () => watch.stopChanged();
     const interactionError = watch.errorOf;
     // The capture flow (turn/capture-flow.js): wired here, after the session's `problem` it is given and before the Re-read that calls it.
-    const { changeHeads, readBlock, strayProblems, capped, assistRoom, lateLines, nowLines, captureLines, afterCapture, stepSeeds, captureEach, storySeeds, heldInReply, withCaps, LATE, NOW } = createCaptureFlow(s, { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, PRACTICE_LINE, HOOK_TIMEOUT_MS, isolated, interactionError });
-    const { reread, saveText, redraw } = createReread(s, { ctx, metadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, problem, trySave });
+    const { changeHeads, readBlock, strayProblems, capped, assistRoom, lateLines, nowLines, captureLines, afterCapture, stepSeeds, captureEach, storySeeds, heldInReply, withCaps, LATE, NOW } = createCaptureFlow(s, { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, HOOK_TIMEOUT_MS, isolated, interactionError });
+    const { reread, saveText, redraw } = createReread(s, { ctx, metadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, problem, openReceipts, trySave });
 
     const { discardRepair } = createDiscard({ ctx, reread, refusal });
 
@@ -161,7 +159,7 @@ export function createTurn({ ctx, live = () => ctx, store, bus, registry, settin
     // Old story history is sealed at a quiet moment after a reply (turn/seal-idle.js, host setting sealHistory).
     const sealIdle = createSealIdle(s, { store, problem, hostSettings, metadata });
     // The SillyTavern event handlers (turn/events.js): wired here, after every part they are given. `getApi` is read only when install runs, after the api below exists.
-    const { install, uninstall, onMessageReceived, onChatChanged, seed, onChatRenamed, onTimelineChanged, onGenerationEnded } = createEvents(s, { ia, markIdle, clearPrompts, ctx, metadata, isCarrier, store, ensureInitial, problem, notify, stopChangedInputs, interactionError, reconcileScratch, changeHeads, readBlock, strayProblems, legacyProblem, lateLines, captureLines, withCaps, timeline, trySave, saveText, redraw, events, registry, view, prepare, PREPARE_WAIT_MS, rebuild, bus, hasCarrier, reconcileNow, REBUILD_REASONS, INTERCEPTOR_NAME, V1_KEYS, setPrompt, interceptor, onGenerationStarted, onPromptReady, onTextPromptReady, getApi: () => api, isolated, sealIdle });
+    const { install, uninstall, onMessageReceived, onChatChanged, seed, onChatRenamed, onTimelineChanged, onGenerationEnded } = createEvents(s, { ia, markIdle, clearPrompts, ctx, metadata, isCarrier, store, ensureInitial, problem, notify, stopChangedInputs, interactionError, reconcileScratch, changeHeads, readBlock, strayProblems, legacyProblem, lateLines, captureLines, withCaps, timeline, trySave, saveText, redraw, events, registry, view, prepare, PREPARE_WAIT_MS, rebuild, bus, hasCarrier, reconcileNow, REBUILD_REASONS, INTERCEPTOR_NAME, V1_KEYS, setPrompt, interceptor, onGenerationStarted, onPromptReady, onTextPromptReady, getApi: () => api, reread, isolated, sealIdle });
 
     const api = {
         repairActions,

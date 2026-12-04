@@ -58,7 +58,7 @@ async function changeOne(session, control, from, to, base, out) {
   if (r.status === 'fail') await shoot(session, r, 'change', out);
   // Put back at once (and reload-checked with the switches): a module or feature switch, a change that adds, hides or greys
   // controls or moves other rows' values (a style preset rewrites its prompt), and a row whose effect was checked (so the next
-  // row's effect is seen from the first state: Glass strength does nothing under Follow SillyTavern).
+  // row's effect is seen from the first state).
   const moved = Object.keys(values0).filter(k => k !== control.id && k in r.onPage && !same(values0[k], r.onPage[k]));
   if (moved.length) r.notes.push(`also changed ${moved.slice(0, 4).join(', ')}${moved.length > 4 ? ` (+${moved.length - 4})` : ''}`);
   r.gate = /^(mod|sub):/.test(control.id) || shape(before) !== shape(after) || moved.length > 0 || Boolean(effect);

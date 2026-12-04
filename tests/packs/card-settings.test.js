@@ -16,49 +16,33 @@ const nsd = (state = { portraitPromptFormat: 'hybrid', scanEvery: 4 }) => ({
     apply: async values => { Object.assign(state, values); return { applied: Object.keys(values) }; },
 });
 
-test('Story Block registers its own owner (RPG, Gear, XP rate) and the sdk lets another owner register; only differences are listed', async t => {
-    const host = await createHost({ core: true, lazyRpg: false });
+test('Story Block registers its own owner (no keys now) and the sdk lets another owner register; only differences are listed', async t => {
+    const host = await createHost({ core: true });
     t.after(() => host.close());
     const cs = host.cardSettings;
     assert.equal(cs.has('story-block'), true);
     const state = { portraitPromptFormat: 'hybrid', scanEvery: 4 };
     const off = host.sdk.registerCardSettings(nsd(state));
     assert.equal(typeof off, 'function');
-    const card = { 'story-block.rpg': true, 'story-block.gear': true, 'story-block.rpgXpRate': 150, 'npc-state-delta.portraitPromptFormat': 'natural' };
-    assert.deepEqual(cs.plan(card).items.map(item => item.text), ['RPG on', 'Gear on', 'XP rate 150%', 'NPC State portraits Natural']);
-    host.features.set('story-block.rpg', true);
-    assert.deepEqual(cs.plan(card).items.map(item => item.text), ['Gear on', 'XP rate 150%', 'NPC State portraits Natural'], 'the RPG is on already');
-    assert.deepEqual(cs.plan({ 'story-block.rpgXpRate': 100, 'story-block.rpg': 'yes' }).items, [], '100 is the current rate; "yes" is not a boolean');
+    const card = { 'npc-state-delta.portraitPromptFormat': 'natural', 'npc-state-delta.scanEvery': 4 };
+    assert.deepEqual(cs.plan(card).items.map(item => item.text), ['NPC State portraits Natural'], 'scanEvery is already 4');
+    assert.deepEqual(cs.plan({ 'npc-state-delta.scanEvery': 'yes' }).items, [], '"yes" is not a valid value');
     off();
     assert.deepEqual(cs.plan(card).missing, ['npc-state-delta'], 'an owner that is not registered is a missing extension');
 });
 
-test('applying Story Block\'s own settings persists them exactly as the settings screens do (feature store and the settings\' set), and saves', async t => {
-    const host = await createHost({ core: true, lazyRpg: false });
+test('applying another owner\'s settings through the host registry hands them over and saves nothing for Story Block', async t => {
+    const host = await createHost({ core: true });
     t.after(() => host.close());
     const cs = host.cardSettings;
-    const before = host.st.settingsSaves;
-    const { items } = cs.plan({ 'story-block.rpg': true, 'story-block.gear': true, 'story-block.rpgXpRate': 150 });
+    const state = { portraitPromptFormat: 'hybrid', scanEvery: 4 };
+    host.sdk.registerCardSettings(nsd(state));
+    const { items } = cs.plan({ 'npc-state-delta.scanEvery': 8 });
     const done = await cs.apply(items);
-    assert.deepEqual(done.applied.map(item => item.key), ['rpg', 'gear', 'rpgXpRate']);
+    assert.deepEqual(done.applied.map(item => item.key), ['scanEvery']);
     assert.deepEqual(done.failed, []);
-    assert.ok(host.st.settingsSaves > before, 'saveSettingsDebounced ran');
-    const stored = host.ctx.extensionSettings.storySuite;
-    assert.equal(stored.features['story-block.rpg'], true);
-    assert.equal(stored.features['story-block.gear'], true);
-    assert.equal(stored.modules['story-block'].rpgXpRate, 150);
-    assert.equal(host.registry.featureOn('story-block.rpg'), true);
-    assert.equal(host.settings('story-block').rpgXpRate, 150);
-    // the same values set the way the screens set them give the same stored bytes
-    const other = await createHost({ core: true, lazyRpg: false });
-    t.after(() => other.close());
-    other.features.set('story-block.rpg', true);
-    other.features.set('story-block.gear', true);
-    other.settings.set('story-block', 'rpgXpRate', 150);
-    assert.deepEqual(JSON.stringify(other.ctx.extensionSettings.storySuite.features), JSON.stringify(stored.features));
-    assert.deepEqual(other.ctx.extensionSettings.storySuite.modules['story-block'], stored.modules['story-block']);
-    // and a card that now matches lists nothing
-    assert.deepEqual(cs.plan({ 'story-block.rpg': true, 'story-block.gear': true, 'story-block.rpgXpRate': 150 }).items, []);
+    assert.equal(state.scanEvery, 8);
+    assert.deepEqual(cs.plan({ 'npc-state-delta.scanEvery': 8 }).items, []);
 });
 
 test('the public api does not carry registerCardSettings; the internal sdk does', async t => {
@@ -73,7 +57,7 @@ test('the plan lists differences only, drops an unregistered owner\'s keys and s
     const registry = createCardSettings();
     const state = { portraitPromptFormat: 'hybrid', scanEvery: 4 };
     registry.register(nsd(state));
-    const values = { 'npc-state-delta.portraitPromptFormat': 'natural', 'npc-state-delta.scanEvery': 4, 'story-block.rpg': true };
+    const values = { 'npc-state-delta.portraitPromptFormat': 'natural', 'npc-state-delta.scanEvery': 4, 'story-block.tailBudget': 5 };
     const plan = registry.plan(values);
     assert.deepEqual(plan.items.map(item => item.text), ['NPC State portraits Natural'], 'scanEvery is already 4: left out');
     assert.deepEqual(plan.missing, ['story-block'], 'story-block is not registered in this registry: its key is dropped');
@@ -90,8 +74,8 @@ test('apply hands each owner its own values once, counts only what the owner say
     let calls = 0;
     const spec = nsd(state);
     registry.register({ ...spec, apply: async values => { calls += 1; return spec.apply(values); } });
-    registry.registerOwn({ owner: 'story-block', label: 'Story Block', keys: { rpg: { label: 'RPG', valueText: v => (v ? 'on' : 'off'), valid: v => typeof v === 'boolean' } }, read: () => false, apply: async () => { throw new Error('boom'); } });
-    const { items } = registry.plan({ 'npc-state-delta.portraitPromptFormat': 'natural', 'npc-state-delta.scanEvery': 8, 'story-block.rpg': true });
+    registry.registerOwn({ owner: 'story-block', label: 'Story Block', keys: { demo: { label: 'Demo', valueText: v => (v ? 'on' : 'off'), valid: v => typeof v === 'boolean' } }, read: () => false, apply: async () => { throw new Error('boom'); } });
+    const { items } = registry.plan({ 'npc-state-delta.portraitPromptFormat': 'natural', 'npc-state-delta.scanEvery': 8, 'story-block.demo': true });
     const done = await registry.apply(items);
     assert.equal(calls, 1);
     assert.deepEqual(state, { portraitPromptFormat: 'natural', scanEvery: 8 });
@@ -114,11 +98,9 @@ test('unregister removes the owner, and a newer registration of the same owner i
 test('only Story Block registers its own owner: sdk.registerCardSettings and the registry refuse "story-block" from outside, and the own owner stays', async t => {
     const host = await createHost({ core: true });
     t.after(() => host.close());
-    const grab = { owner: 'story-block', label: 'Hijack', keys: { rpg: { label: 'RPG', valueText: () => 'on', valid: () => true } }, read: () => false, apply: async () => ({ applied: ['rpg'] }) };
+    const grab = { owner: 'story-block', label: 'Hijack', keys: { demo: { label: 'Demo', valueText: () => 'on', valid: () => true } }, read: () => false, apply: async () => ({ applied: ['demo'] }) };
     assert.throws(() => host.sdk.registerCardSettings(grab), /Story Block's own owner/);
     assert.throws(() => host.cardSettings.register(grab), /Story Block's own owner/);
-    const plan = host.cardSettings.plan({ 'story-block.rpg': true });
-    assert.deepEqual(plan.items.map(item => item.text), ['RPG on'], 'the real owner still answers');
-    const done = await host.cardSettings.apply(plan.items);
-    assert.equal(host.registry.featureOn('story-block.rpg'), true, 'applied by Story Block\'s own code, not the hijacker\'s');
+    assert.equal(host.cardSettings.has('story-block'), true);
+    assert.deepEqual(host.cardSettings.plan({ 'story-block.demo': true }).items, [], 'the real owner has no such key');
 });

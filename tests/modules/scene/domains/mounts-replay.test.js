@@ -8,7 +8,7 @@ import { validateScene } from '../../../../modules/scene/index.js';
 import { homeScreen } from '../../../../packs/screens/defaults/index.js';
 import { checkInvariants } from '../../../suite/qa/helpers/oracle.js';
 import { recordingWidgets, renderSkip, show, text } from '../../../ui/screens/helpers.js';
-import { MARE, block, character, fresh, lastIndex, names, problems } from './mounts.helpers.js';
+import { MARE, block, fresh, lastIndex, names, problems } from './mounts.helpers.js';
 
 // ---------------------------------------------------------------------------------------------------
 // The queries: copies, story order, riders
@@ -26,24 +26,6 @@ test('mounts.list gives copies; mounts.pace is the slowest row and walks when th
     await host.send('Gone.', block('Gone.', ['- mount Grey Mare']));
     assert.equal(host.sdk.query('mounts.pace'), null, 'no mount, no pace');
     assert.deepEqual(host.sdk.query('mounts.list'), []);
-});
-
-test('with the RPG on, the riders are the party\'s characters who have not left; short walks at 20', async t => {
-    const host = await fresh(t);
-    host.features.set(CORE_FEATURE.leanRpg, true);
-    await character(host, 'Wessel');
-    await character(host, 'Mara');
-    await character(host, 'Tobin');
-    await host.send('Saddle up.', block('The yard.', [MARE, '+ mount Burr | kind: mule']));
-    assert.deepEqual(host.sdk.query('mounts.pace'), { pace: WALK_PACE, mounts: 2, riders: 3, short: 1, slowest: 'Burr' }, 'three riders, two mounts: they walk');
-    await host.send('More.', block('More.', ['+ mount Pia | kind: pony']));
-    assert.deepEqual(host.sdk.query('mounts.pace'), { pace: 25, mounts: 3, riders: 3, short: 0, slowest: 'Burr' });
-    // Someone who left is not carried.
-    await host.send('Tobin goes home.', block('Goodbye.', ['- party Tobin', '- mount Pia']));
-    assert.deepEqual(problems(host), []);
-    assert.deepEqual(host.sdk.query('mounts.pace'), { pace: 25, mounts: 2, riders: 2, short: 0, slowest: 'Burr' }, 'Tobin left: two riders, two mounts');
-    host.features.set(CORE_FEATURE.leanRpg, false);
-    assert.deepEqual(host.sdk.query('mounts.pace'), { pace: 25, mounts: 2, riders: 1, short: 0, slowest: 'Burr' }, 'the RPG off: the one reader');
 });
 
 // ---------------------------------------------------------------------------------------------------
@@ -184,10 +166,6 @@ test('Home shows the Mounts card only while the party has a mount: a row each, t
     assert.equal(rows[3].querySelectorAll('.fa-cart-flatbed').length, 1, 'a cart icon');
     assert.equal(el.querySelectorAll('.mounts b b, .mounts i[onerror]').length, 0, 'text is text');
     assert.equal(text(el.querySelector('.mount-note')), 'The party travels at the slowest: 18 km/day riding.');
-    host.features.set(CORE_FEATURE.leanRpg, true);
-    for (const who of ['Wessel', 'Mara']) await character(host, who);
-    await host.send('Sold.', block('Sold.', ['- mount Burr', '- mount Cart <b>one</b>', '- mount Guild remounts']));
-    assert.equal(text(card().el.querySelector('.mount-note')), 'Not enough mounts for everyone: the party walks (20 km/day).', 'one mount, two riders');
 });
 
 test('mounts.edit saves only what changed: a pace past the limit is held, and Carry is taken with gear on (G5)', async t => {
@@ -198,7 +176,6 @@ test('mounts.edit saves only what changed: a pace past the limit is held, and Ca
     assert.deepEqual(host.sdk.query('mounts.list')[1], { name: 'Burr', kind: 'mule', count: 1, pace: 200, condition: 'lame', where: 'stabled at the Stray Oar' }, 'a pace past the limit is held');
     assert.equal(host.ctx.chat.at(-1).extra.storySuite.receipts.at(-1).type, 'mounts.edit');
     host.features.set(CORE_FEATURE.leanRpg, true);
-    host.features.set('story-block.gear', true);
     const carry = await host.sdk.command('mounts.edit', { mount: 'Burr', carry: 40 });
     assert.equal(carry.ok, true, carry.message);
     assert.equal(host.sdk.query('mounts.list')[1].carry, 40);

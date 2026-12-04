@@ -257,6 +257,8 @@ export function createEditorPart(session, deps) {
             return out;
         };
         const tiesOf = item => (item.notes ? withPackTies(foldTies(item.notes.ties, canon), npcById.get(idByKey[item.key])) : null);
+        // (a bond line may still use a name the person went by before: their ties answer to it too)
+        const underOldNames = (ties, names) => ({ ...ties, ...Object.fromEntries(Object.entries(names).filter(([, to]) => ties?.[to]).map(([old, to]) => [old, ties[to]])) });
         const allTies = Object.fromEntries(cast.map(item => [item.key, tiesOf(item)]));
         const linked = new Map(withCastLinks(npcs).filter(npc => npc?.id).map(npc => [npc.id, npc]));
         for (const npc of npcs) {
@@ -283,7 +285,7 @@ export function createEditorPart(session, deps) {
                 // Dossier notes ON (npc.cast's `notesOn`): the Profile shows its Tastes and Drives placeholders only then.
                 ...(entry?.notesOn === true ? { notesOn: true } : {}),
                 // Dossier notes (feature notes): the rows, the Ties rows for this person's bonds and the tags by dossier id (the map's lines).
-                ...(entry?.notes ? { notes: { ...entry.notes, ties: tieRows(allTies[entry.key] ?? {}, linked.get(npc.id)?.keyRelationships, owedBy(entry.key, allTies)) }, ties: Object.fromEntries(Object.entries(allTies[entry.key] ?? {}).map(([key, tags]) => [idByKey[key] ?? key, tags])) } : {}),
+                ...(entry?.notes ? { notes: { ...entry.notes, ties: tieRows(underOldNames(allTies[entry.key], canon), linked.get(npc.id)?.keyRelationships, owedBy(entry.key, allTies)) }, ties: Object.fromEntries(Object.entries(allTies[entry.key] ?? {}).map(([key, tags]) => [idByKey[key] ?? key, tags])) } : {}),
                 milestones: Object.values(slice?.milestones ?? {}),
                 secrets,
             };

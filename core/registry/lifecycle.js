@@ -5,7 +5,7 @@
 import { satisfies } from '../../packs/version.js';
 import { HOST_MODULE, RESTORE_STATES } from './registry-checks.js';
 
-export function createLifecycle({ defs }) {
+export function createLifecycle({ defs, hostVersion = null }) {
     // Each module's peers as they were when it registered (module id → [{ peer, range }]), like
     // `declared` above: a definition changed afterwards changes nothing.
     const peerNeeds = new Map();
@@ -16,6 +16,10 @@ export function createLifecycle({ defs }) {
     // id → { status: 'ready'|'dormant', reason }: the peers' verdict, without the barrier. Cleared
     // whenever a module registers or is switched on or off; worked out again when next asked.
     let lifeCache = null;
+    // A peer range written for a built-in module's old number (it admits nothing below major 2, like "^2"): built-in modules
+    // carry the suite version now, so updating cannot help; its author has to name a Story Suite range.
+    const oldPeerRange = (version, range) => typeof hostVersion === 'string' && version === hostVersion && !satisfies('1.999999.999999', range);
+    const suiteRange = () => `^${String(hostVersion).split('.').slice(0, 2).join('.')}`;
     const nameOf = id => (typeof defs.get(id)?.name === 'string' && defs.get(id).name ? defs.get(id).name : id);
 
     // The ids from `id` back to `id` along registered peers (['a', 'b', 'a']), or null when `id` is on no cycle.
@@ -55,6 +59,10 @@ export function createLifecycle({ defs }) {
                     const other = defs.get(peer);
                     if (!other) { unmet.push(`Needs ${peer} ${range}, which is not installed.`); continue; }
                     const version = typeof other.version === 'string' ? other.version : '';
+                    if (!satisfies(version, range) && oldPeerRange(version, range)) {
+                        unmet.push(`Needs ${peer} ${range}, an old number; this is Story Suite ${version}. Its author needs to change requires.peers.${peer} to a Story Suite range (like "${suiteRange()}").`);
+                        continue;
+                    }
                     if (!satisfies(version, range)) { unmet.push(`Needs ${peer} ${range}; the one installed is ${version || 'of unknown version'}.`); continue; }
                     const theirs = verdicts.get(peer);
                     if (theirs.status !== 'ready') unmet.push(`Needs ${nameOf(peer)}, which is not ready: ${theirs.reason}`);

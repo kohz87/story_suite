@@ -39,6 +39,9 @@ const NEWS = [
   ['toll-keeper', 'The toll keeper killed', 'resolved', 'Old Marro died at his gate when the bandits passed; you buried him.', null, 'men-in-grey', [['at the toll gate', 'Goldwane 12', null]]],
 ];
 
+// Twelve older ended items (newest first, one a day back from Goldwane 11): the Journal shows the last ten under Past news; the two oldest are in the Calendar.
+const PAST_NEWS = Array.from({ length: 12 }, (_, i) => [`past-${i + 1}`, `Old news ${i + 1}`, 'resolved', `It was settled on Goldwane ${Math.max(1, 11 - i)}.`, null, null, [['in Bluewatch', `Goldwane ${Math.max(1, 11 - i)}`, null]], `Goldwane ${Math.max(1, 11 - i)}, 611`]);
+
 const FACTIONS = [
   ['guild', 'Bluewatch Guild', 'friendly', 'The adventurers’ guild of the Salt Coast; holds your writ.', ['bluewatch'], [[null, 'Oyla'], ['brann', 'Brann']]],
   ['chapel', 'Bluewatch Chapel', 'warm', 'The harbour chapel; owes the Harbour Master a debt.', ['bluewatch'], [['temiwa', 'Sister Temiwa']]],
@@ -47,7 +50,7 @@ const FACTIONS = [
   ['men-in-grey', 'Men in Grey', 'hostile', 'Bandits taking tolls on the Auvoth road. You know little more.', ['auvoth'], []],
 ];
 
-export const WORLD = Object.freeze({ places: PLACES, routes: ROUTES, legs: LEGS, news: NEWS, factions: FACTIONS });
+export const WORLD = Object.freeze({ places: PLACES, routes: ROUTES, legs: LEGS, news: [...NEWS, ...PAST_NEWS], factions: FACTIONS });
 
 function buildTrip(fightOpen) {
   return {
@@ -62,6 +65,16 @@ function buildTrip(fightOpen) {
     arriveOn: 'Goldwane 13',
   };
 }
+
+// The Route box to Auvoth and the three nearest places, as ui/select/world-travel.js answers them.
+const ROUTE = {
+  fromId: 'bluewatch', toId: 'auvoth', from: 'Bluewatch', to: 'Auvoth', path: ['bluewatch', 'oldweir', 'auvoth'],
+  modes: {
+    'On foot': { time: '1 day', via: 'by road, via Old Weir' }, Horse: { time: '½ day', via: 'by road, via Old Weir' },
+    Cart: { time: '1 day', via: 'by road, via Old Weir' }, Boat: { time: 'no water route', via: '' },
+  },
+};
+const NEARBY = [{ id: 'oldweir', name: 'Old Weir', time: '½ day' }, { id: 'hollin', name: 'Hollin’s Reach', time: '1 day' }, { id: 'saltmarsh', name: 'Saltmarsh ruin', time: '1½ days' }];
 
 export function worldFor(variant = 'default') {
   const key = typeof variant === 'string' ? variant.toLowerCase() : '';
@@ -78,9 +91,10 @@ export function worldFor(variant = 'default') {
     places,
     routes: ROUTES.map(([kind, a, b]) => ({ kind, a, b })),
     trip: buildTrip(fightOpen),
+    ...(fightOpen ? {} : { route: structuredClone(ROUTE), nearby: structuredClone(NEARBY) }),
     terrain: { ...TERRAIN, rivers: [...TERRAIN.rivers], labels: TERRAIN.labels.map(l => ({ ...l })) },
-    news: NEWS.map(([id, title, state, summary, placeId, factionId, heard]) => ({
-      id, title, state, summary, placeId, factionId,
+    news: [...NEWS, ...PAST_NEWS].map(([id, title, state, summary, placeId, factionId, heard, updatedText]) => ({
+      id, title, state, summary, placeId, factionId, ...(updatedText ? { updatedText } : {}),
       heard: heard.map(([where, when, from]) => ({ where, when, from })),
     })),
     factions: FACTIONS.map(([id, name, stance, summary, areaPlaceIds, members]) => ({

@@ -14,9 +14,10 @@ export const NOTHING = /^\(?\s*(?:none|no changes?|nothing(?: changed)?|n\/a)\s*
  * Returns { lines: [{ op, kind, name, text, labels, raw, index }], problems: string[], over? }; `index`
  * is the line's place among the lines read (0-based), `raw` the line as written. With `max`, at most
  * that many written lines (change lines or not) are read; `over` = { count, total, first } tells the rest.
+ * `onUnread(line, reason)` is told each written line a sentence of `problems` is about, in the same order.
  * With `caret`, the ^ a preset puts in front of each word is dropped first (stripCaretWords); `raw` is then the line without them.
  */
-export function parseChanges(text, { max = Infinity, caret = false } = {}) {
+export function parseChanges(text, { max = Infinity, caret = false, onUnread = null } = {}) {
     const lines = [];
     const problems = [];
     const sources = String(text ?? '').split(/\r?\n/);
@@ -35,11 +36,14 @@ export function parseChanges(text, { max = Infinity, caret = false } = {}) {
         }
         if (raw.length > MAX_LINE) {
             problems.push(`Line ${number + 1} "${cutAt(raw, 60)}…" is longer than ${MAX_LINE} characters, so it was not read.`);
+            onUnread?.(raw, `it is longer than ${MAX_LINE} characters`);
             continue;
         }
         const parsed = parseLine(raw, { caret });
-        if (parsed.error) problems.push(`Line ${number + 1} "${raw}" is not a change line: ${parsed.error}.`);
-        else lines.push({ ...parsed, raw: caret ? stripCaretWords(raw) : raw, index: lines.length });
+        if (parsed.error) {
+            problems.push(`Line ${number + 1} "${raw}" is not a change line: ${parsed.error}.`);
+            onUnread?.(raw, `it is not a change line: ${parsed.error}`);
+        } else lines.push({ ...parsed, raw: caret ? stripCaretWords(raw) : raw, index: lines.length });
     }
     return over ? { lines, problems, over: { ...over, total: read } } : { lines, problems };
 }

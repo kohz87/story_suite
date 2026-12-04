@@ -21,24 +21,26 @@ const ROW = {
   wide: T.BOOLEAN,
   builtin: { $optional: T.STRING },
   max: { $optional: T.NUMBER },
+  use: { $optional: { text: T.STRING, pct: T.NUMBER, used: { $nullable: T.NUMBER }, color: T.STRING } },
   list: { $optional: { items: [{ $objectOf: SCALAR }], unused: [T.NUMBER], note: { $nullable: T.STRING }, meters: { $optional: [T.STRING] } } },
 };
 
-// The world-and-game page (format 4): present only when a format 4 pack is installed.
-const PICKER = { value: T.STRING, options: [{ value: T.STRING, label: T.STRING }] };
+// The Packs page: one row per installed pack, the pair's lines (format 4) and this chat's data-module trackers.
 // (a world pack with lore carries its lorebook row: ui/select/packs-lorebook.js)
 const LOREBOOK_ROW = { id: T.STRING, name: T.STRING, state: { $enum: ['create', 'update', 'current'] }, button: T.STRING, desc: T.STRING, upToDate: T.BOOLEAN, attach: T.BOOLEAN, linked: T.BOOLEAN, move: T.BOOLEAN, use: { on: T.BOOLEAN, disabled: T.BOOLEAN, note: T.STRING } };
-const PACK_ROW = { id: T.STRING, name: T.STRING, tag: T.STRING, desc: T.STRING, problem: { $optional: T.STRING }, lorebook: { $optional: LOREBOOK_ROW } };
-const PACKS_V4 = {
-  world: PICKER,
-  game: PICKER,
+// (and a world pack the character card row: ui/settings/packs-card.js)
+const PACK_ROW = {
+  id: T.STRING, name: T.STRING, version: T.STRING, kind: T.STRING, size: T.STRING, status: T.STRING, on: T.BOOLEAN, updateVersion: { $nullable: T.STRING },
+  detail: T.STRING, problem: { $nullable: T.STRING }, inUse: T.BOOLEAN, use: { $nullable: { $enum: ['pick', 'switch'] } },
+  lorebook: { $optional: LOREBOOK_ROW }, card: { $optional: { id: T.STRING, on: T.BOOLEAN, note: T.STRING } },
+};
+const PAIRING = {
   worldName: T.STRING,
   gameName: T.STRING,
   suggest: { $nullable: { id: T.STRING, game: T.STRING, installed: T.BOOLEAN } },
   lines: [{ level: { $enum: ['error', 'warning'] }, text: T.STRING }],
-  installed: [PACK_ROW],
-  addOns: [PACK_ROW],
 };
+const TRACKER_ROW = { id: T.STRING, name: T.STRING, desc: T.STRING, from: T.STRING, on: T.BOOLEAN, locked: T.BOOLEAN, own: T.BOOLEAN, canMigrate: T.BOOLEAN, migrateTo: T.STRING, canEdit: T.BOOLEAN };
 
 export const SETTINGS_SHAPE = {
   subtitle: { $nullable: T.STRING },
@@ -47,18 +49,20 @@ export const SETTINGS_SHAPE = {
       used: T.NUMBER,
       cap: T.NUMBER,
       total: { $nullable: T.NUMBER },
+      room: { $nullable: T.NUMBER },
+      people: T.NUMBER,
       budget: [{ name: T.STRING, used: T.NUMBER, cap: { $nullable: T.NUMBER }, color: T.STRING }],
       text: T.STRING,
-      tools: [{ label: T.STRING, hint: T.STRING, button: T.STRING }],
-      limits: [ROW],
     },
   },
   removed: [T.STRING],
+  // The rows drawn on the Story page and on the Pulse and checks page, not in Settings.
+  story: { $optional: [ROW] },
+  pulse: { $optional: [ROW] },
   packs: {
-    packs: [{ id: { $optional: T.STRING }, name: T.STRING, desc: T.STRING, on: T.BOOLEAN, problem: { $optional: T.STRING } }],
-    v4: { $optional: PACKS_V4 },
-    modules: [{ id: { $optional: T.STRING }, name: T.STRING, desc: T.STRING, on: T.BOOLEAN, locked: { $optional: T.BOOLEAN } }],
-    trackers: { cap: T.NUMBER, items: [{ id: { $optional: T.STRING }, name: T.STRING, desc: T.STRING }], rpgOwned: { $optional: [T.STRING] } },
+    rows: [PACK_ROW],
+    pairing: { $optional: PAIRING },
+    trackers: { rows: [TRACKER_ROW], count: T.NUMBER, cap: T.NUMBER, canAdd: T.BOOLEAN, rpgOwned: { $optional: [T.STRING] } },
   },
   sections: [
     {
@@ -67,7 +71,8 @@ export const SETTINGS_SHAPE = {
       name: T.STRING,
       desc: T.STRING,
       icon: { $optional: T.STRING },
-      special: { $nullable: { $enum: ['start', 'models', 'packs', 'tools', 'help'] } },
+      slot: { $optional: T.STRING },
+      special: { $nullable: { $enum: ['start', 'models', 'prompts', 'help'] } },
       rows: [
         ROW,
       ],
@@ -86,8 +91,6 @@ export const SETTINGS_SHAPE = {
       },
     ],
   },
-  // The tabs under each reply, in order (Settings › Chat extras › Tabs).
-  replyTabs: { $optional: [{ id: { $enum: ['changes', 'chatter', 'here', 'choices'] }, on: T.BOOLEAN }] },
   connections: [
     {
       id: { $enum: ['story', 'quick', 'background'] },

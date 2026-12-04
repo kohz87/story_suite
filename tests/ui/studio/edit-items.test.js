@@ -114,14 +114,7 @@ test('item fields: each change is one patch, defaults are not written, and equip
     assert.match(field(root, 'stack').textContent, /Equipment never stacks/);
     assert.ok(field(root, 'slot'), 'equipment shows the worn group');
     edit(field(root, 'slot').querySelector('input'), 'weapon');
-    edit(field(root, 'bonus').querySelector('input'), '9');
-    assert.equal(me.content().items[0].bonus, undefined, 'a bonus past 6 is refused');
-    assert.equal(field(root, 'bonus').querySelector('.st-problem').textContent, 'Bonus must be a whole number from 0 to 6.');
-    edit(field(root, 'bonus').querySelector('input'), '2');
-    assert.equal(me.content().items[0].bonus, 2);
-    root = me.draw();
-    edit(field(root, 'bonus').querySelector('input'), '');
-    assert.deepEqual(me.patches.at(-1), [{ op: 'remove', path: ['content', 'items', 0, 'bonus'] }]);
+    assert.equal(field(root, 'bonus'), null, 'gear has no stat bonus to set');
     edit(field(root, 'value').querySelector('input'), '-1');
     assert.equal(field(root, 'value').querySelector('.st-problem').textContent, 'Value must be a whole number of 0 or more.');
     edit(field(root, 'value').querySelector('input'), '15');

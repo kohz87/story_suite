@@ -39,8 +39,11 @@ test('an unknown label is a problem on the card and the line\'s other labels sti
 test('goal, status, where, look and facts go to the dossier; clear removes goal and status; a fact is written once', async () => {
     const s = await suite({ records: withWren() });
     await s.say(['~ npc Wren | goal: find the courier | status: limping | where: the harbour office | look: a torn blue coat and a bandaged hand | gender: female | age: 30 | birthday: Goldwane 4']);
-    assert.deepEqual(['goal', 'status', 'location', 'appearance', 'gender', 'age', 'birthday'].map(key => dossier(s, 'npc_wren')[key]),
-        ['find the courier', 'limping', 'the harbour office', 'a torn blue coat and a bandaged hand', 'female', '30', 'Goldwane 4']);
+    assert.deepEqual(['goal', 'status', 'location', 'appearance', 'gender', 'age'].map(key => dossier(s, 'npc_wren')[key]),
+        ['find the courier', 'limping', 'the harbour office', 'a torn blue coat and a bandaged hand', 'female', '30']);
+    // No story calendar here names a Goldwane, so the birthday cannot be dated: said, not stored.
+    assert.equal(dossier(s, 'npc_wren').birthday, undefined);
+    assert.match(JSON.stringify(s.host.head().domains.people.bonds.problems), /birthday: \\?"Goldwane 4\\?"[^.]*not used/);
     await s.say(['~ npc Wren | goal: clear | status: clear | gender: male | age: 31']);
     assert.equal(dossier(s, 'npc_wren').goal, undefined);
     assert.equal(dossier(s, 'npc_wren').status, undefined);

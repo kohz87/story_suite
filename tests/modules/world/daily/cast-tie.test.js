@@ -1,5 +1,5 @@
-// The daily step and the cast store (cast-tie.js; spec v0.14.5-v0.14.9 §8; seam audit E1, E5, E9, E10): who is with You (the party's
-// members who have not left, and the scene's present people, by name or alias), each pack person's place and latest base, who has been
+// The daily step and the cast store (cast-tie.js; spec v0.14.5-v0.14.9 §8; seam audit E1, E5, E9, E10): who is with You (the
+// people travelling with You, and the scene's present people, by name or alias), each pack person's place and latest base, who has been
 // met; and the step's moves, releases and deaths written into the cast store (a move clears a journey; a release clears only its own base).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,16 +9,16 @@ import { mirrorCast, tickInputs } from '../../../../modules/world/chronicle/worl
 const person = (eid, more = {}) => ({ pack: 'ersveil', eid, name: eid[0].toUpperCase() + eid.slice(1), where: 'Kesh', doing: 'about', since: 0, alive: true, met: null, ...more });
 const ctxWith = answers => ({ query: name => answers[name] ?? null, ifThere() {} });
 
-test('tickInputs: party (not left) and scene present → with You by name or alias; positions with the base; met', () => {
+test('tickInputs: people travelling and scene present → with You by name or alias; positions with the base; met', () => {
     const cast = { people: {
         'ersveil:temiwa': person('temiwa', { aliases: ['the archivist'], met: { on: 0 } }),
         'ersveil:oren': person('oren', { base: [{ at: 'Shorn', since: 5, routine: 'r', by: 'story' }], where: 'Shorn' }),
         'ersveil:durvald': person('durvald'),
         'other:durvald': person('durvald', { pack: 'other', where: 'Elsewhere' }),
     } };
-    const ctx = ctxWith({ 'party.levels': [{ name: 'Temiwa', left: false }, { name: 'Durvald', left: true }], 'scene.present': ['The Archivist', { name: 'Oren' }] });
+    const ctx = ctxWith({ 'people.travelling': [{ id: 'npc_t', name: 'Temiwa' }], 'scene.present': [{ name: 'Oren' }] });
     const out = tickInputs(ctx, cast, [{ id: 'sir-lothar', name: 'Sir Lothar', aliases: ['the Grey Knight'] }]);
-    assert.deepEqual(out.withYou, ['oren', 'temiwa'], 'Durvald left the party; Oren is in the scene');
+    assert.deepEqual(out.withYou, ['oren', 'temiwa'], 'Temiwa travels (found by name); Durvald does not; Oren is in the scene');
     assert.deepEqual(out.positions.oren, { at: 'Shorn', base: 'Shorn' });
     assert.deepEqual(out.positions.durvald, { at: 'Kesh', base: null }, 'two packs share an id: the first key (sorted) is the one');
     assert.deepEqual(out.met, ['temiwa']);

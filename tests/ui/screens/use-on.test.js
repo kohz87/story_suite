@@ -12,7 +12,7 @@ const MIRA = 'ac_mira0001';
 
 function partyState(module) {
     const state = stocked(module);
-    state.domains.party = { pc: REN, order: [REN, MIRA], actors: { [REN]: { id: REN, name: 'Ren' }, [MIRA]: { id: MIRA, name: 'Mira' } } };
+    state.domains.people = { order: [REN, MIRA], npcs: { [REN]: { id: REN, name: 'Ren', withYou: true }, [MIRA]: { id: MIRA, name: 'Mira', withYou: true } } };
     return state;
 }
 
@@ -44,7 +44,7 @@ test('inventory: a consumable row has Use on… with the members it would help; 
         command: async () => ({ ok: true, receipt: { summary: 'done' } }),
     });
     assert.deepEqual(view.warnings, []);
-    const rows = el.querySelectorAll('.item').filter(item => item.querySelector('.name').textContent === 'Minor Healing Draught');
+    const rows = el.querySelectorAll('li.item').filter(item => item.querySelector('.name')).filter(item => item.querySelector('.name').textContent === 'Minor Healing Draught');
     assert.equal(rows.length, 2);
     // Use on… is an action in the row; its members are a fold row under the actions, open once Use on… is chosen.
     const folded = stack => (foldOf(el, stack)?.querySelectorAll('button:not(.fold-cancel)') ?? []).map(button => text(button));
@@ -53,7 +53,7 @@ test('inventory: a consumable row has Use on… with the members it would help; 
     openFold(el, 'it_potb0001', 'use');
     assert.deepEqual(['it_pota0001', 'it_potb0001'].map(folded), [['Mira'], ['Ren', 'Mira']]);
     assert.equal(text(rows[0].querySelector('.act')), 'Use on…');
-    const rope = el.querySelectorAll('.item').find(item => item.querySelector('.name').textContent === 'Rope');
+    const rope = el.querySelectorAll('li.item').filter(item => item.querySelector('.name')).find(item => item.querySelector('.name').textContent === 'Rope');
     assert.equal(rope.querySelector('button[value="use"]'), null, 'not a consumable');
     foldOf(el, 'it_potb0001').querySelectorAll('button')[1].click();
     await settle();
@@ -68,7 +68,7 @@ test('inventory: no Use on… without a module answering items.useOn', { skip: r
     assert.equal(el.querySelectorAll('.use-on').length, 0);
 });
 
-test('inventory: an answer that names its command (`via`, the RPG\'s own) sends that command; one that names none sends item.use; a malformed one is ignored', { skip: renderSkip }, async () => {
+test('inventory: every Use on… button sends item.use, whatever `via` an answer names; a malformed `via` is dropped', { skip: renderSkip }, async () => {
     const module = core();
     const state = partyState(module);
     const ask = extra => equipmentView(state, { query: queries(module, state, extra) });
@@ -83,10 +83,10 @@ test('inventory: an answer that names its command (`via`, the RPG\'s own) sends 
     openFold(el, 'it_pota0001', 'use');
     openFold(el, 'it_potb0001', 'use');
     const named = stack => foldOf(el, stack).querySelectorAll('button:not(.fold-cancel)');
-    assert.deepEqual(named('it_pota0001').map(button => text(button)), ['Mira', 'Ren'], 'the RPG\'s answer keeps the members\' order');
+    assert.deepEqual(named('it_pota0001').map(button => text(button)), ['Mira', 'Ren'], 'the answer keeps the members\' order');
     named('it_pota0001')[0].click();
     await settle();
     named('it_potb0001')[0].click();
     await settle();
-    assert.deepEqual(calls.map(([type, payload]) => [type, payload]), [['rpg.useItem', { stack: 'it_pota0001', target: MIRA }], ['item.use', { stack: 'it_potb0001', target: REN }]]);
+    assert.deepEqual(calls.map(([type, payload]) => [type, payload]), [['item.use', { stack: 'it_pota0001', target: MIRA }], ['item.use', { stack: 'it_potb0001', target: REN }]]);
 });

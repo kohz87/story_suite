@@ -1,5 +1,13 @@
-/* Named appearance forms: normalising, formatting, parsing and looking one up by name. A part of appearance-model.js (same owner, moved without change). */
+/* Named appearance forms: normalising, formatting, parsing and looking one up by name. A form's `body` is 'same' (only what it changes on the
+   person's own body: a tail, wings) or 'own' (a different body described in full: a dragon); a row without one keeps none here (the model reads
+   it, ./canonical.js). A part of appearance-model.js. */
 import { APPEARANCE_FORM_LIMIT, appearanceText, clean, formKey, formState } from '../appearance-text.js';
+
+const BODY_TAG = /^(.*?)\s*\((same|own)\s+body\)\s*$/i;
+const bodyOf = value => {
+    const word = String(value ?? '').trim().toLowerCase().replace(/\s+body$/, '');
+    return word === 'same' || word === 'own' ? word : '';
+};
 
 export function normalizeAppearanceForms(value, { updates = false } = {}) {
     const source = Array.isArray(value)
@@ -13,7 +21,8 @@ export function normalizeAppearanceForms(value, { updates = false } = {}) {
         const name = clean(raw.name ?? raw.form ?? raw.formName ?? raw.form_name, 120);
         const appearance = appearanceText(raw.appearance ?? raw.description ?? raw.visual ?? raw.value);
         if (!name || !appearance) continue;
-        const entry = { name, appearance };
+        const body = bodyOf(raw.body);
+        const entry = body ? { name, appearance, body } : { name, appearance };
         if (updates) {
             entry.state = formState(raw.state ?? raw.appearanceState ?? raw.appearance_state);
             entry.reason = clean(raw.reason ?? raw.appearanceReason ?? raw.appearance_reason, 500);
@@ -26,8 +35,9 @@ export function normalizeAppearanceForms(value, { updates = false } = {}) {
     return forms;
 }
 
+// "Ephemeral-tail (same body) | a six-foot tail …" / "Azure Dragon (own body) | …"; a row without the tag is 'own'.
 export function formatAppearanceForms(value) {
-    return normalizeAppearanceForms(value).map(form => `${form.name} | ${form.appearance}`).join('\n');
+    return normalizeAppearanceForms(value).map(form => `${form.name} (${form.body || 'own'} body) | ${form.appearance}`).join('\n');
 }
 export function parseAppearanceFormsText(value) {
     const lines = String(value ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
@@ -37,13 +47,14 @@ export function parseAppearanceFormsText(value) {
     for (const line of lines) {
         const split = line.indexOf('|');
         if (split <= 0) throw new Error('Each appearance form must use: Form name | Description');
-        const name = clean(line.slice(0, split), 120);
+        const tagged = BODY_TAG.exec(line.slice(0, split).trim());
+        const name = clean(tagged ? tagged[1] : line.slice(0, split), 120);
         const appearance = appearanceText(line.slice(split + 1));
         const key = formKey(name);
         if (!name || !appearance) throw new Error('Each appearance form needs both a name and description.');
         if (!key || keys.has(key)) throw new Error(`Duplicate appearance form: ${name}`);
         keys.add(key);
-        forms.push({ name, appearance });
+        forms.push({ name, appearance, body: tagged ? tagged[2].toLowerCase() : 'own' });
     }
     return forms;
 }

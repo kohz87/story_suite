@@ -1,4 +1,5 @@
-// The format 4 Ersveil game pack's Standing, Fame and Guild name one Reputation tab (BLOCKS-UI), and the layouts change nothing the story is told.
+// The format 4 Ersveil game pack's Standing and Fame name one Reputation tab (BLOCKS-UI), the Guild's one screen is its card chip, and the layouts
+// change nothing the story is told.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,11 +18,11 @@ async function pinned(t, only = MODULES, input = ersveil()) {
     return host;
 }
 
-test('the pack names one tab for its three screens, and each pinned module gives its own screen to it', async t => {
+test('the pack names one tab for Standing and Fame, and the Guild\'s screen mounts on the card only', async t => {
     const host = await pinned(t);
     const screens = host.sdk.query('dataModules.presentation', { kind: 'screens' });
-    assert.deepEqual(screens.map(screen => screen.tab), ['reputation', 'reputation', 'reputation']);
-    assert.deepEqual(screens.map(screen => screen.id).sort(), ['ersveil-fame', 'ersveil-guild-membership', 'ersveil-standing']);
+    assert.deepEqual(screens.map(screen => [screen.id, screen.tab ?? null, screen.mounts]).sort(), [
+        ['ersveil-fame', 'reputation', ['tab', 'card']], ['ersveil-guild-membership', null, ['card']], ['ersveil-standing', 'reputation', ['tab', 'card']]]);
 });
 
 test('a module that is not pinned gives no screen to the tab', async t => {
@@ -51,49 +52,3 @@ test('a meter with no maximum takes its field\'s own bounds in the editable layo
 // The Guild rank in the player's look follows the guild-membership module (the owner's Ersveil chat, 12 Nov): the narrator wrote
 // "~ you rank: Registered" / "~ you rank: F" while the clerk had only asked for the fee and the module still said registered false.
 const block = lines => `Story.\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
-test('a ~ you rank line that contradicts the Guild module is refused with a Problem; the other parts stay', async t => {
-    const host = await pinned(t);
-    await host.send('Begin.', 'Opening.');
-    for (const claim of ['Registered', 'F']) {
-        await host.send('Go on.', block([`~ you rank: ${claim} | wearing: a grey coat`]));
-        const you = host.sdk.query('scene.you');
-        assert.equal(you.wearing, 'a grey coat', `${claim}: the other part is kept`);
-        assert.equal(you.rank, '', `${claim}: the contradicting rank is not stored`);
-        const told = host.turn.problems().filter(item => item.index === host.ctx.chat.length - 1);
-        assert.ok(told.some(item => /The Guild record says you are not registered, so "rank" was not used/.test(item.message)), `${claim}: one plain Problem`);
-    }
-    await host.send('Say so.', block(['~ you rank: unregistered']));
-    assert.equal(host.sdk.query('scene.you').rank, 'unregistered', 'a line that agrees is stored as written');
-});
-
-test('once the module says registered, the letter must match it', async t => {
-    const host = await pinned(t);
-    await host.send('Begin.', 'Opening.');
-    success(await host.sdk.command('dm.set', { module: 'pack.ersveil-game/guild-membership', field: 'registered', value: true }));
-    await host.send('Pay.', block(['~ you rank: E-rank | wearing: coat']));
-    assert.equal(host.sdk.query('scene.you').rank, '', 'a different letter is refused');
-    assert.equal(host.sdk.query('scene.you').wearing, 'coat');
-    await host.send('Meek.', block(['~ you rank: Aspirant']));
-    assert.equal(host.sdk.query('scene.you').rank, 'Aspirant', 'neutral text names no other letter');
-    await host.send('Sign.', block(['~ you rank: F-rank, Adventurer Guild']));
-    assert.equal(host.sdk.query('scene.you').rank, 'F-rank, Adventurer Guild');
-});
-
-test('neutral rank text passes while unregistered; a reply captured before the rule keeps its rank line, also on a Re-read', async t => {
-    const host = await pinned(t);
-    await host.send('Begin.', 'Opening.');
-    await host.send('Look.', block(['~ you rank: Aspirant']));
-    assert.equal(host.sdk.query('scene.you').rank, 'Aspirant', 'it claims no registration and no letter');
-    const setter = host.store.setRuleMarks;
-    host.store.setRuleMarks = () => { throw new Error('old reply'); };
-    await host.send('Old.', block(['~ you rank: Registered']));
-    host.store.setRuleMarks = setter;
-    const old = host.ctx.chat.length - 1;
-    assert.equal(host.ctx.chat[old].extra.storySuite.rules, undefined);
-    assert.equal(host.sdk.query('scene.you').rank, 'Registered', 'an unmarked reply: stored as before');
-    assert.equal((await host.turn.reread(old)).ok, true);
-    assert.equal(host.sdk.query('scene.you').rank, 'Registered', 'and the same on a Re-read');
-    await host.send('New.', block(['~ you rank: F']));
-    assert.ok(host.ctx.chat[host.ctx.chat.length - 1].extra.storySuite.rules.includes('youRank'));
-    assert.equal(host.sdk.query('scene.you').rank, 'Registered', 'a marked reply\'s contradicting line is refused');
-});

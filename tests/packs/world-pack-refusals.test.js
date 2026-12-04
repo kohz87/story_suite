@@ -118,7 +118,7 @@ test('cast entries: a bad one is refused for each rule, the others stay', () => 
         ['a stage naming a meter the person lacks', p => { p.stages[0].needs[0].meter = 'devotion'; }, /not one of this person's meters/],
         ['two stages of one name', p => { p.stages[1].name = 'Wary'; }, /two stages are named "Wary"/],
         ['a stage written with a bare threshold', p => { p.stages[0] = { name: 'Wary', at: 0, text: 'x' }; }, /"at" is not a field here/],
-        ['a level out of range', p => { p.level = 120; }, /level must be a whole number from 1 to 99/],
+        ['an ability rank out of range', p => { p.abilities = [{ name: 'Cut', description: 'A cut.', rank: 9 }]; }, /rank must be a rank/],
         ['a tie to a person with no entry', p => { p.ties.push({ with: 'ghost', tag: 'ally' }); }, /"ghost" is not a cast id/],
     ];
     for (const [name, change, pattern] of rules) {

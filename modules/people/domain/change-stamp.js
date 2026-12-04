@@ -2,13 +2,14 @@
 // index of the reply the change is stored on (the capture's carrier, else the reply the command's changes go on). A scan's merge stamps these already;
 // without this a line's goal, mood or memory left the dossier's last change on an older reply until a Refresh (owner, 21 Nov). Replay applies the same ops;
 // they are marked inside the stamps (ctx.ifThere): when the reply that made the stamps container was deleted, a later reply's stamp is passed over
-// and the rest of its changes still apply (a stamp is display only). A line never makes the container (NPC State's merge does, with a scan's first change,
-// and a `+ npc` stub makes the person with an empty one, ../meters/npc-lines-parts/derived.js stubRecord, so it lives and dies with them): a later scan's own
-// stamps are plain changes inside it, which a middle delete of the line's reply would otherwise leave with nowhere to go.
+// and the rest of its changes still apply (a stamp is display only). A stamp never makes the container. NPC State's merge does, with a scan's first change;
+// a `+ npc` stub makes the person with an empty one (../meters/npc-lines-parts/derived.js stubRecord); and a rename's write does (./edits.js: after a delete
+// of that reply, a later scan's plain stamp makes the object again, replay rule i).
 // Stamped: the tracked fields and the ones only a line stamps (gender, level, abilities, keepsakes, aliases, knows: DOSSFIX2 N2), each line label under the
 // record key it writes (learns → abilities, keepsake → keepsakes, aka → aliases). `people.stamp` stamps what a line wrote elsewhere (a `~ know` line's `knows`).
 import { CHANGE_TRACKED_FIELDS } from '../fields/registry.js';
 import { LINE_STAMPED_FIELDS } from '../core/core-birthday-parts/field-change-normalize.js';
+import { isRemadeCast } from '../dossier/cast-dossier-parts/refill.js';
 
 const STAMPED = new Set([...CHANGE_TRACKED_FIELDS, ...LINE_STAMPED_FIELDS]);
 const KEY_OF = Object.freeze({ learns: 'abilities', keepsake: 'keepsakes', aka: 'aliases' });
@@ -26,9 +27,14 @@ function stamp(ctx, { domain, id, record }, keys) {
     for (const key of keys) stamps[key] = at;
 }
 
-/** Stamps `record` (the draft of person `id` in people domain `domain`, when it has stamps already) for every field in `fields` (line labels or record keys) whose stored value differs from `before` (a copy taken before the write). */
+/**
+ * Stamps `record` (the draft of person `id` in people domain `domain`, when it has stamps already) for every field in `fields` (line labels or record keys) whose
+ * stored value differs from `before` (a copy taken before the write). For a person replay remade who still waits for their pack profile, every field written is
+ * stamped, changed or not: a clear of an empty field must keep the pack's words out (../dossier/cast-dossier-parts/refill.js).
+ */
 export function stampChanged(ctx, { domain, id, record, before }, fields) {
-    const keys = [...new Set(fields.map(field => KEY_OF[field] ?? field))].filter(key => STAMPED.has(key) && !same(before?.[key], record[key]));
+    const waiting = isRemadeCast(before);
+    const keys = [...new Set(fields.map(field => KEY_OF[field] ?? field))].filter(key => STAMPED.has(key) && (waiting || !same(before?.[key], record[key])));
     stamp(ctx, { domain, id, record }, keys);
 }
 

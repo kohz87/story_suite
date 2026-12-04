@@ -277,7 +277,7 @@ export function createStore({
 
     // The walk and replay parts (store/walk.js, store/replay-blocks.js) call each other: createWalk is given the replay functions it
     // calls as wrappers that look them up when they run, because createReplayBlocks is wired right after it and is given the real ones.
-    const { stamp, advanced, walkSuffix, keeps, settleAll, settleBehind, checkpointState, step, chain, problemText, rawSidAt, packProblems, unpackProblems } = createWalk(s, {
+    const { stamp, advanced, walkSuffix, keeps, settleAll, settleBehind, checkpointState, step, lapsed, chain, problemText, rawSidAt, packProblems, unpackProblems } = createWalk(s, {
         apply, receiptKeep, scratch, seed, holders, validate, list, current: (...args) => current(...args), headProblems: (...args) => headProblems(...args), blocksBefore, markNow, seeGuards, chainHash, spineBefore, spineStep, windowHash,
         replay: (...args) => replay(...args), replayBlocks: (...args) => replayBlocks(...args), appliedOf: (...args) => appliedOf(...args),
         proofBefore: (...args) => proofBefore(...args), packOwners: (...args) => packOwners(...args), listProofs: (...args) => listProofs(...args), usableBase,
@@ -285,7 +285,7 @@ export function createStore({
     const { replay, replayRecord, replayBlocks, rerunBlock, skipped, headKey, stillHolds, proofsBefore, proofBefore, packOwners, listProofs, appliedOf } = createReplayBlocks(s, {
         ORPHAN, quarantined, receiptsFor, isGuardedBlock, arr0, intactReason, ownedAlready, publish, asOps: (...args) => asOps(...args), blockParts: (...args) => blockParts(...args),
         receiptsOf: (...args) => receiptsOf(...args), lineOf: (...args) => lineOf(...args), current: (...args) => current(...args), list,
-        guardHolds, occurrenceFor, withSource, replayGuarded, replayLegacy, advanced, chain, checkpointState, problemText, stamp, step, unpackProblems, baseProofs, usableBase,
+        guardHolds, occurrenceFor, withSource, replayGuarded, replayLegacy, advanced, chain, checkpointState, problemText, stamp, step, lapsed, unpackProblems, baseProofs, usableBase,
     });
 
     // What a story line is, apart from where it stands in the reply: the command and the line as written.
@@ -328,7 +328,7 @@ export function createStore({
     });
     // The write part (store/write.js): the methods of `api` that change the chat's records. Wired last, after every part and function it
     // calls; nothing here is looked up before it runs.
-    const { touch, lifecycleChanged, append, before, replaceStory, reconcile, setNarrated, setPracticeRule, setFoeCap, setRuleMarks, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed, restampHashes, saveIdle, saveLate, idleSaves } = createWrite(s, {
+    const { touch, lifecycleChanged, append, before, replaceStory, reconcile, setNarrated, setRuleMarks, setPlayerName, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed, restampHashes, saveIdle, saveLate, idleSaves } = createWrite(s, {
         advanced, archive, asOps, baseFor, blockParts, blocksBefore, chainHash, bury2, carrierAt, current, forgetMemos, markFlipped, frozenReceipts, guardHolds, headKey, idsOf,
         intactReason, isGuardedBlock, keeps, lineOf, list, marked, markNow, ORPHAN, ownedAlready, place, publish, quarantined, receiptsFor,
         receiptsOf, replay, replayGuarded, replayLegacy, replayRecord, rerunBlock, rescue, retain, sameKey, saver, settleAll, skipped,
@@ -357,8 +357,8 @@ export function createStore({
         // attachGuard: store/guards.js
         attachGuard,
 
-        // append, before, replaceStory, reconcile, setNarrated, setPracticeRule, setFoeCap, setRuleMarks, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed: store/write.js
-        append, before, replaceStory, reconcile, setNarrated, setPracticeRule, setFoeCap, setRuleMarks, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed, restampHashes,
+        // append, before, replaceStory, reconcile, setNarrated, setRuleMarks, setPlayerName, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed: store/write.js
+        append, before, replaceStory, reconcile, setNarrated, setRuleMarks, setPlayerName, receipts, truncate, untold, work, rebuild, archived, archiveList, batch, renamed, restampHashes,
 
         // Sealed history (store/sealed-base.js, store/write/seal.js): seal what is due; what this chat keeps (`status`, `sealed` replies,
         // `from` the first reply kept step by step, `window`); take a rebuilt chat's sealed replies as they are now (→ 'deleted' to tell once).

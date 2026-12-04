@@ -17,7 +17,7 @@ export const PARTS = Object.freeze([
     { id: 'lore', name: 'Lore', group: 'World', icon: '✎', desc: 'Entries, keys, hidden and protected', kind: 'world', keys: ['lore'] },
     { id: 'cast', name: 'Cast', group: 'World', icon: '♥', desc: 'People NPC State starts from', kind: 'world', keys: ['cast'] },
     { id: 'map', name: 'Places & routes', group: 'World', icon: '◍', desc: 'Places, routes, regions, realms', kind: 'world', keys: ['places', 'routes', 'regions', 'realms', 'placeKinds', 'routeKinds', 'markets'] },
-    { id: 'conditions', name: 'Conditions', group: 'World', icon: '◐', desc: 'World states and the starting world', kind: 'world', keys: ['conditions', 'start'] },
+    { id: 'conditions', name: 'Conditions', group: 'World', icon: '◐', desc: 'World states, the starting world and the card’s greetings', kind: 'world', keys: ['conditions', 'start'] },
     { id: 'events', name: 'Events', group: 'World', icon: '✦', desc: 'World events and legacy dated events', kind: 'world', keys: ['worldEvents', 'events'] },
     { id: 'templates', name: 'Templates', group: 'World', icon: '❖', desc: 'Kinds of small happening', kind: 'world', keys: ['templates'] },
     { id: 'powers', name: 'Powers & scores', group: 'World', icon: '⚖', desc: 'Factions, rulers and world meters', kind: 'world', keys: ['powers', 'scores'] },
@@ -26,7 +26,7 @@ export const PARTS = Object.freeze([
     { id: 'money', name: 'Money', group: 'Game', icon: '¤', desc: 'Coins and the price scale', kind: 'game', keys: ['currency', 'economy'] },
     { id: 'weather', name: 'Weather', group: 'Game', icon: '☁', desc: 'How the weather is drawn', kind: 'game', keys: ['weather'] },
     { id: 'names', name: 'Names', group: 'Game', icon: '✐', desc: 'Name cultures', kind: 'game', keys: ['names'] },
-    { id: 'rules', name: 'Rules', group: 'Game', icon: '⚔', desc: 'Rank, levels and the pace', kind: 'game', keys: ['you', 'rpg', 'pacing'] },
+    { id: 'rules', name: 'Rules', group: 'Game', icon: '⚔', desc: 'Your rank label and the pace', kind: 'game', keys: ['you', 'pacing'] },
     { id: 'trackers', name: 'Trackers', group: 'Game', icon: '▤', desc: 'Meter presets and data modules', kind: 'game', keys: ['meterPresets', 'dataModules'] },
     { id: 'game-start', name: 'Start', group: 'Game', icon: '➤', desc: 'What the player starts with', kind: 'game', keys: ['start'] },
     { id: 'other', name: 'Other', group: 'Pack', icon: '⚙', desc: 'Anything else the pack holds, as written', kind: null, keys: [], rest: true },
@@ -57,7 +57,7 @@ const count = value => (Array.isArray(value) ? value.length : (isObject(value) ?
 
 // What a format 4 pack's part shows when the pack holds none of its keys (a new pack): each key's empty value, which the first edit there
 // writes (app.js puts it before that edit's patches); `undefined` is the editor's own "not set" card. A key left out here is not shown:
-// the game's currency, rpg, pacing and dataModules have no empty value the checker takes, and the editors of regions, powers and items
+// the game's currency, pacing and dataModules have no empty value the checker takes, and the editors of regions, powers and items
 // offer realms, scores and foes themselves; the editor of the part's other key offers each of them.
 const EMPTY = {
     world: { lore: [], cast: [], places: [], routes: [], regions: [], placeKinds: {}, routeKinds: {}, markets: [], conditions: [], start: {},

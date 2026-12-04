@@ -76,7 +76,7 @@ test('the refusals: left behind, no seat free, already riding it, riding nothing
 });
 
 test('gear.view: the Mount slot and the picker rows (kind, pace, seats, riders, with the party)', async t => {
-    const host = await fresh(t, { features: { 'story-block.gear': true, 'story-block.rpg': true } });
+    const host = await fresh(t, { features: { 'story-block.rpg': true } });
     await host.send('Saddle up.', block('The yard.', YARD));
     const you = host.sdk.query('gear.view', { owner: 'party' }).owners[0].label;
     await run(host, { who: you, mount: 'Grey Mare' });

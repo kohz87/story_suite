@@ -14,7 +14,7 @@ import { staticTextWith, estimateTokens } from '../../../../core/prompt.js';
 import { presetSwitches } from '../../../../core/features.js';
 import { FEATURES as NPC_FEATURES } from '../../../../modules/people/meters/npc-meters-config-parts/features.js';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
-import { createSettingsOverlay } from '../../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../../ui/settings/sections/index.js';
 
 async function live(t, { withTools = true } = {}) {
@@ -68,7 +68,7 @@ test('the three presets show what each turns on and the fixed prompt each would 
   const { host, page } = await live(t);
   const el = page();
   const tiles = el.querySelectorAll('.pre');
-  assert.deepEqual(tiles.map(b => b.querySelector('b').textContent), ['Lean', 'Standard', 'Full']);
+  assert.deepEqual(tiles.map(b => b.querySelector('b').textContent), ['Lean', 'Standard', 'Everything']);
   const list = host.sdk.features();
   const n = ['lean', 'standard', 'full'].map(name => tokens(host, presetSwitches(list, name)));
   assert.ok(n[0] < n[1] && n[1] < n[2], String(n));
@@ -94,14 +94,13 @@ test('picking Lean writes the Lean switches through the port, and the page redra
   el.querySelector('.pre[data-pre="full"]').click();
   await settle();
   assert.equal(host.sdk.features().find(f => f.id === 'story-block.choices').on, true);
-  assert.equal(page().querySelector('.pre[aria-pressed="true"] b').textContent, 'Full');
+  assert.equal(page().querySelector('.pre[aria-pressed="true"] b').textContent, 'Everything');
 });
 
 test('one card switch changes the card’s token figure at once', async t => {
   const { host, port, page } = await live(t);
   const figure = () => card(page(), 'story-director').querySelector('.mc').textContent;
   const before = figure();
-  card(page(), 'story-director').querySelector('.lnk').click();
   page().querySelector('[data-sub="story-director:story-director.threads"]').click();
   await settle();
   assert.equal(host.sdk.features().find(f => f.id === 'story-director.threads').on, false);
@@ -112,17 +111,16 @@ test('one card switch changes the card’s token figure at once', async t => {
   assert.equal(page().querySelector('.pre[aria-pressed="true"]'), null, 'Custom');
 });
 
-test('a switch outside the presets (RPG) redraws the three tiles’ figures: Standard stays today’s', async t => {
+test('a switch outside the presets (Inspector) redraws the three tiles’ figures: Standard stays today’s', async t => {
   const { host, page } = await live(t);
   const em = () => page().querySelectorAll('.pre em').map(e => e.textContent);
   const before = em();
-  card(page(), 'story-block').querySelector('.lnk').click();
-  page().querySelector('[data-sub="story-block:story-block.rpg"]').click();
+  page().querySelector('[data-sub="story-block:story-block.inspector"]').click();
   await settle();
-  assert.equal(host.sdk.features().find(f => f.id === 'story-block.rpg').on, true);
+  assert.equal(host.sdk.features().find(f => f.id === 'story-block.inspector').on, true);
   const list = host.sdk.features();
   const want = ['lean', 'standard', 'full'].map(name => `≈ ${tokens(host, presetSwitches(list, name)).toLocaleString('en-US')} tokens of rules each reply`);
-  assert.notDeepEqual(want, before, 'RPG adds rules to every preset');
+  assert.deepEqual(want, before, 'the Inspector adds no standing rules of its own');
   assert.deepEqual(em(), want);
   assert.equal(want[1], `≈ ${tokens(host).toLocaleString('en-US')} tokens of rules each reply`);
 });

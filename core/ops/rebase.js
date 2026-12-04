@@ -6,7 +6,9 @@ import { escapeKey, parsePath, valueAt } from './paths.js';
 import { clone, equal, isPlainObject } from './json.js';
 import { apply } from './apply.js';
 import { anchoredMove, isAnchored } from './anchored.js';
+import { isStepped, steppedMove, steppedValue } from './stepped.js';
 import { remakeHolders } from './holders.js';
+import { conditionsHold } from './conditions.js';
 
 // ---------- per-reply scratch ----------
 //
@@ -142,14 +144,19 @@ const UNIQUE_BEFORE_MARK = '/domains/scene/present';
  * And (rule h) an anchored set (`period`, `roll`, maybe `to`: commands/transact.js `ctx.anchored`) lands where its offset in whole
  * periods from `was` puts it on the value now there (ops/anchored.js). And (rule i, replayed, with `holders`: a domain name → its
  * `holders` map, or null) a write under a keyed holder's entry that is not there finds the entry remade (ops/holders.js).
+ * And (rule k, replayed) a block with a condition (ctx.whileSame, ./conditions.js) that no longer holds is passed over whole: only its
+ * `/meta/rev` is kept, and the result says `lapsed: true`.
+ * And (rule s) a stepped count (`by`, `min`, `max`: `ctx.stepped`, ./stepped.js) takes its step on the count replay finds and is clamped there.
  * Ops are not changed in place.
  */
-export function rebaseOps(state, ops, { scratch = null, replayed = false, seed = null, holders = null } = {}) {
+export function rebaseOps(state, ops, { scratch = null, replayed = false, seed = null, holders = null, receipts = [] } = {}) {
     // Rule (g) goes first, so the scratch fitting and rules (a)-(e) see the slice the block is laid on; rule (i) next, on that slice.
     const seeded = typeof seed === 'function' ? seedDeferred(state, ops, seed) : [];
     if (seeded.length) state = apply(state, seeded);
-    const remade = replayed && typeof holders === 'function' ? remakeHolders(state, ops, holders) : { made: [], ops };
+    const remade = replayed && typeof holders === 'function' ? remakeHolders(state, ops, holders, receipts) : { made: [], ops };
     if (remade.made.length) state = apply(state, remade.made);
+    // Rule (k): asked once, before any of the block's ops (and after rule (i), whose remade entry it may be about); nothing is put there for a block that lapses.
+    if (replayed && !conditionsHold(state, ops)) return { ops: ops.filter(op => op?.path === '/meta/rev'), rebased: new Set(), lapsed: true };
     const rebased = new Set();
     const moved = path => {
         const keys = parsePath(path);
@@ -163,6 +170,14 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
     const ran = new Map();
     const out = [...seeded, ...remade.made];
     for (const op of scratch ? scratchOps(state, remade.ops, scratch) : remade.ops) {
+        // Rule (k), `drop` / `drops` (ctx.whileListed): the list as it is now, less that item (those items), instead of the whole list the reply stored.
+        if (replayed && (op?.drop !== undefined || Array.isArray(op?.drops)) && typeof op.path === 'string') {
+            const now = valueAt(state, op.path);
+            const gone = Array.isArray(op.drops) ? op.drops : [op.drop];
+            const left = Array.isArray(now) ? now.filter(item => !gone.some(each => equal(item, each))) : [];
+            out.push(left.length ? { op: 'replace', path: op.path, value: left } : { op: 'remove', path: op.path });
+            continue;
+        }
         // Rule (d): an op marked `within` a thing (ctx.ifThere) whose thing is gone is passed over.
         if (replayed && goneHolder(op)) continue;
         // Rule (e): an append marked `unique` of an item the list holds already is passed over.
@@ -259,6 +274,15 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
             // the domain's validator refuses (the block is skipped), as a take of more than is held is.
             moved(op.path);
             return { op: 'replace', path: at, value: now - op.was, was: now };
+        }
+        // Rule (s): a stepped count takes its step on the value replay finds (none there: from 0), clamped (ops/stepped.js).
+        if (isStepped(op)) {
+            const at = earlier !== undefined ? earlier : valueAt(state, op.path);
+            if (typeof at === 'number') {
+                if (at !== op.was) moved(op.path);
+                return steppedMove(op, at);
+            }
+            if (at === undefined) return fit({ ...op, was: 0, value: steppedValue(op, 0), by: undefined });
         }
         // Rule (h): an anchored set is not a move; it is checked before the counter rule below reads its `was` as one.
         if (isAnchored(op)) {

@@ -9,10 +9,13 @@ import { h } from '../ui/kit/dom.js';
 import { applyTheme } from '../ui/theme/apply.js';
 import { GLASS_DARK, GLASS_LIGHT } from '../ui/theme/tokens.js';
 import { PORTRAIT_TYPES, sniffImage } from '../packs/portraits.js';
+import { cardState } from './card-export.js';
+import { openCardSheet } from './card-sheet.js';
 import { clearDraft, loadDraft, saveDraft } from './draft.js';
 import { exportBlock, exportJson, exportZip } from './export.js';
 import { exportLorebook, loreState } from './lorebook-export.js';
 import { bindKeys } from './keys.js';
+import { saveFile } from './save-file.js';
 import { openPicked } from './load.js';
 import { openDoc as documentOf } from './model/doc.js';
 import { buildRefs } from './model/refs.js';
@@ -33,15 +36,6 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const pad = n => String(n).padStart(2, '0');
 const clock = at => { const d = new Date(at); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const day = at => { const d = new Date(at); return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${clock(at)}`; };
-
-function saveFile(doc, { name, bytes }, type) {
-    const url = URL.createObjectURL(new Blob([bytes], { type }));
-    const link = doc.createElement('a');
-    link.href = url; link.download = name;
-    doc.body.appendChild(link);
-    link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 // Two portrait lists hold the same images (a draft can differ from the file in its portraits alone).
 const samePictures = (a = [], b = []) => a.length === b.length && a.every((file, i) => file.name === b[i].name && file.bytes.length === b[i].bytes.length && file.bytes.every((byte, j) => byte === b[i].bytes[j]));
@@ -135,7 +129,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         shell.setFooter(pack.check, { old });
         const zip = pack.doc && pack.kind === 'world' ? exportBlock(pack, state.packs.game) : null;
         const json = pack.doc ? exportBlock(pack) : null;
-        shell.setExport(old ? { zip: false, json: false, blocked: null } : { zip: Boolean(pack.doc) && pack.kind === 'world' && !zip, json: Boolean(pack.doc) && !json, blocked: (json ?? zip)?.text ?? null, lore: loreState(pack) });
+        shell.setExport(old ? { zip: false, json: false, blocked: null } : { zip: Boolean(pack.doc) && pack.kind === 'world' && !zip, json: Boolean(pack.doc) && !json, blocked: (json ?? zip)?.text ?? null, lore: loreState(pack), card: cardState(pack) });
         shell.setHistory(pack);
         shell.setPacks(['world', 'game'].filter(kind => state.packs[kind]).map(kind => ({ kind, title: titleOf(state.packs[kind]), errors: state.packs[kind].legacy ? 0 : state.packs[kind].check.errors.length, active: kind === state.active })));
     }
@@ -409,6 +403,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         onExportZip: () => exportAs('zip'),
         onExportJson: () => exportAs('json'),
         onExportLore: () => { const file = exportLorebook(active()); if (file) { save(file, 'application/json'); shell.setNotice(`Exported ${file.name}.`); } },
+        onExportCard: () => { openCardSheet(active(), { save, say: text => shell.setNotice(text) }); },
         onUndo: step('undo'),
         onRedo: step('redo'),
         onTheme: () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; storage?.setItem?.(THEME_KEY, state.theme); paintTheme(); },

@@ -6,10 +6,10 @@ import { deriveStep, deriveSteps } from '../../../core/interaction/derive.js';
 import { dice } from '../../../core/interaction/dice.js';
 
 const actors = [
-    { id: 'hero', name: 'Astra', party: true, player: true },
-    { id: 'mate', name: 'Ren', party: true },
+    { id: 'hero', name: 'Astra', player: true },
+    { id: 'mate', name: 'Ren' },
 ];
-const policy = { choosers: 'own', partyKinds: [], othersBy: 'code-or-model' };
+const policy = { choosers: 'own', travellingKinds: [], othersBy: 'code-or-model' };
 const kind = {
     title: 'Probe',
     auto: (state, setup, steps, actorId, diceAt) => {
@@ -42,7 +42,7 @@ test('a stored input for a companion under an own-character policy is NOT_YOURS'
 
     const allowed = deriveStep({ kind, kindId: 'story-block/fight', state: {}, setup: {},
         step: { inputs: [{ actor: 'hero', choice: 'go' }, { actor: 'mate', choice: 'help' }] }, actors,
-        policy: { choosers: 'party', partyKinds: ['story-block/fight'] }, dice: index => dice(7, 0)(index) });
+        policy: { choosers: 'own', travellingKinds: ['story-block/fight'], travelling: ['ren'] }, dice: index => dice(7, 0)(index) });
     assert.equal(allowed.error, undefined, allowed.error?.message);
     assert.deepEqual(allowed.derived, []);
     const all = deriveSteps({ kind, kindId: 'test/probe', state: {}, setup: {}, steps: [step, step], actors, policy,

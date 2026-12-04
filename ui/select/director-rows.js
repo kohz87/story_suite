@@ -1,16 +1,21 @@
 // The Director settings page's rows (mock v7, Settings › Director): which real setting each row is, in what group, with the mock's words.
 // A row is { key (the view key), module, field (the key in that module's settings), group, label, hint?, unit?, tags?, labels? ({ stored value: shown label }) }.
 
-const G = { checks: 'Checks', spoilers: 'Spoilers', pulse: 'World pulse', planner: 'Planner (arcs and the cast)', cast: 'The cast', names: 'Names and initiative' };
+import { NUMBER_SCHEMA } from '../../modules/checks/numbers.js';
+
+const G = { checks: 'Checks', numbers: 'Check numbers', spoilers: 'Spoilers', pulse: 'World pulse', planner: 'Planner (arcs and the cast)', cast: 'The cast', names: 'Names and initiative' };
 const D = 'story-director';
 const N = 'npc-state-delta';
+const C = 'checks';
 const row = (group, key, module, field, label, extra = {}) => ({ group, key: `director.${key}`, module, field, label, ...extra });
 
 export const DIRECTOR_ROWS = Object.freeze([
-  row(G.checks, 'defaultDc', D, 'checks.defaultDc', 'Difficulty when none is written'),
+  row(G.checks, 'defaultDc', C, 'defaultDc', 'Difficulty when none is written'),
+  row(G.checks, 'social', C, 'social', 'Add how a person feels about you (NPC State)'),
   row(G.checks, 'socialScale', N, 'socialScale', 'Feelings in social checks: strength', { unit: '%', tags: ['merged:D6'] }),
   row(G.checks, 'socialCap', N, 'socialCap', 'Feelings in social checks: most a check moves'),
-  row(G.spoilers, 'hideBehind', D, 'screens.hideBehind', 'Plan spoilers hidden by default', { hint: 'Agendas, planned beats, clocks and secrets stay hidden on Story › Director until you show them', tags: ['merged:D12'] }),
+  ...Object.entries(NUMBER_SCHEMA).filter(([field]) => field !== 'defaultDc').map(([field, def]) => row(G.numbers, `check.${field}`, C, field, def.label, def.hint ? { hint: def.hint } : undefined)),
+  row(G.spoilers, 'hideBehind', D, 'screens.hideBehind', 'Plan spoilers hidden by default', { hint: 'Agendas, planned beats, clocks and secrets stay hidden on the game screen’s Story page until you show them', tags: ['merged:D12'] }),
   row(G.pulse, 'pulse', D, 'pulse.mode', 'Pulse', { labels: { off: 'Off', quiet: 'Quiet', lively: 'Lively' } }),
   row(G.pulse, 'pulseInvents', D, 'pulse.invents', 'The pulse may invent events', { hint: 'The narrator invents them inside the reply; no extra call', tags: ['cost:tokens'] }),
   row(G.pulse, 'showUnderReply', D, 'pulse.showUnderReply', 'Show the roll under replies'),
@@ -31,5 +36,5 @@ export const DIRECTOR_ROWS = Object.freeze([
   row(G.names, 'elsewhere', D, 'tracker.elsewhere', 'Threads elsewhere named to the narrator', { tags: ['cost:tokens'] }),
 ]);
 
-/** The one Director row that is not a module setting: this chat's Scene spoilers (the same switch as on Now and in the dossier; stored in the chat's view prefs, written through the view's prefs). On = hidden. */
-export const SCENE_SPOILERS = Object.freeze({ group: G.spoilers, key: 'director.sceneSpoilers', label: 'Scene spoilers hidden by default', hint: 'This scene’s wants and hiding on Now and in the dossier', tags: ['chat'] });
+/** The one Director row that is not a module setting: this chat's Scene spoilers (no page reads it since the dossier's own switch went; stored in the chat's view prefs, written through the view's prefs). On = hidden. */
+export const SCENE_SPOILERS = Object.freeze({ group: G.spoilers, key: 'director.sceneSpoilers', label: 'Scene spoilers hidden by default', hint: 'No page hides anything with this now', tags: ['chat'] });

@@ -1,0 +1,34 @@
+// The Bag tab's tree (H22, Bag v4): the same nesting as the Edit's preview, from the same text: the Bag written as text (bagText), read back
+// (parseBagText) and folded into its owners (bagTree), each row with the stack it shows (or the keepsake), its description and whether the
+// head reply changed it. Pure.
+
+import { bagText } from '../../modules/inventory/bag-text-serialize.js';
+import { parseBagText } from '../../modules/inventory/bag-text-parse.js';
+import { bagTree } from '../../modules/inventory/bag-tree.js';
+import { rarityOfKeepsake } from '../../modules/inventory/try-keepsake.js';
+
+/**
+ * `edit` (the inventory.bagEdit answer), `reader` (your name), `newStacks` (the stacks the head reply changed) → `[top]` as bagTree gives
+ * them, each row with `stack` (or `keep: { person, name }`), `desc`, `isNew`, its `rarity` (null when common), `role` and `where`; null
+ * without a model.
+ */
+export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
+  if (!edit || !Array.isArray(edit.items)) return null;
+  const { text, refs } = bagText(edit, { reader });
+  const parsed = parseBagText(text, { reader, people: edit.people ?? [] });
+  const news = new Set((Array.isArray(newStacks) ? newStacks : []).map(String));
+  const shape = node => {
+    node.rows = node.rows.map(row => {
+      const ref = refs[row.line - 1] ?? {};
+      // (a keepsake's rarity is the word its description ends with, as the checks read it: H26)
+      const kept = ref.keep ? rarityOfKeepsake({ description: row.note }) : null;
+      const rarity = row.rarity ?? (kept && kept !== 'common' ? kept : null);
+      return { ...row, desc: row.note, rarity, ...(ref.stack ? { stack: ref.stack, isNew: news.has(ref.stack) } : {}), ...(ref.keep ? { keep: ref.keep } : {}) };
+    });
+    node.subs.forEach(shape);
+    // (a carrier's own stack, for its bar's Edit)
+    if (node.carrier) node.stack = refs[(parsed.carriers.get(node.key)?.line ?? 0) - 1]?.carrier ?? null;
+    return node;
+  };
+  return bagTree(parsed, { reader, people: edit.people ?? [], here: edit.here ?? '' }).map(shape);
+}

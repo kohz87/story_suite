@@ -2,23 +2,31 @@
 
 import { portraitHasImage } from '../../portrait/portrait-file.js';
 import { PACK_BIRTHDAY_REASON, normalizeBirthDate } from '../../birthday/birthday.js';
+import { storyBirthday } from '../../birthday/birthday-parts/story-words.js';
 import { getActiveCalendarConfig, normalizeCalendarConfig } from '../../calendar/calendar.js';
 import { ALIASES_MAX } from './limits-text.js';
 import { castSecrets } from './entry-lists.js';
 import { castGatedSecrets } from './entry-gated.js';
 import { shortPackName } from './dossier-lookup.js';
 import { parsePeople } from './people-field.js';
+import { anchorCastAge } from './entry-age.js';
 import { isObject, labelKey } from './shared-text.js';
 import { normalizeApparentAge } from '../../core/core-identity.js';
+import { APPEARANCE_MODEL_VERSION } from '../../appearance/appearance-text.js';
 
 // The writer's birthday, "Month day" or "Month day, year" (Story Block checks it against the pack's calendar), read on the active
-// calendar: the date as established, or null when it does not fit that calendar (the dossier then keeps Delta's own date).
-function castBirthday(text) {
+// calendar: the date as established, or null when it does not fit that calendar (the dossier then keeps Delta's own date). `numbered`: a month
+// written as a number is that month of NPC State's own calendar. With no calendar of NPC State's own, a month named as `storyCalendar` (Story
+// Director's) names it is read as that date, so ages can be counted from it.
+function castBirthday(text, numbered = false, storyCalendar = null) {
     const match = /^(.+?)\s+(\d{1,3})(?:,\s*(-?\d{1,9}))?$/u.exec(String(text ?? '').trim());
     if (!match) return null;
     const config = normalizeCalendarConfig(getActiveCalendarConfig(), { requireCurrentDate: false });
+    const named = numbered && !config.calendarValid && storyCalendar ? storyBirthday(text, storyCalendar) : null;
+    if (named) return named;
     const year = match[3] === undefined ? null : Number(match[3]);
-    return normalizeBirthDate({ era: year === null || !config.calendarValid ? '' : config.config.era || '', year, month: match[1], day: Number(match[2]) });
+    const month = (numbered && config.calendarValid && /^\d+$/.test(match[1]) && config.config.months[Number(match[1]) - 1]?.name) || match[1];
+    return normalizeBirthDate({ era: year === null || !config.calendarValid ? '' : config.config.era || '', year, month, day: Number(match[2]) });
 }
 
 const BUILT_IN_METERS = Object.freeze(['trust', 'affection', 'desire', 'tension']);
@@ -27,19 +35,21 @@ const BUILT_IN_METERS = Object.freeze(['trust', 'affection', 'desire', 'tension'
  * The record `base` (a fresh dossier from createNpcRecord) filled from the person's entry: the profile, the starting
  * numbers, the hidden notes and `castFrom`. `packName` is the pack's name for the badge; `portrait` is the portrait record
  * ({ path, type, hash, … } or, when the file could not be written, { dataUrl, … }) or null; `placeName(id)` gives a pack place's name (the starting place's
- * fallback). Returns a new record; null without an entry.
+ * fallback); `ageDates` ({ worldStart, today, calendar }, ./age-dates.js) anchors their age. `packForms`: false in the step of a reply without the
+ * `packForms` mark, whose forms are made as before (no body, no look version). Returns a new record; null without an entry.
  */
-export function applyCastEntry(base, person, { packName = '', portrait = null, gated = false, placeName = null } = {}) {
+export function applyCastEntry(base, person, { packName = '', portrait = null, gated = false, placeName = null, ageDates = null, packForms = true } = {}) {
     const entry = person?.entry;
     if (!isObject(base) || !entry) return null;
     const npc = { ...base };
     npc.aliases = entry.aliases.filter(alias => labelKey(alias) !== labelKey(npc.name)).slice(0, ALIASES_MAX);
     for (const [field, value] of [['role', entry.role], ['species', entry.species], ['gender', entry.gender], ['age', entry.age], ['apparentAge', entry.apparentAge], ['homeBase', entry.homeBase], ['status', entry.status]]) if (value) npc[field] = value;
-    if (entry.level) npc.level = entry.level;
     if (entry.abilities?.length) npc.abilities = entry.abilities.map(row => ({ ...row }));
     if (entry.keepsakes?.length) npc.keepsakes = entry.keepsakes.map(row => ({ ...row }));
     if (entry.keyRelationships?.length) npc.keyRelationships = [...entry.keyRelationships];
-    if (entry.forms?.length) npc.appearanceForms = entry.forms.map(row => ({ ...row }));
+    // (a pack's forms are written as they are now: each with its body, never a version-1 form to pad with the look)
+    if (entry.forms?.length && packForms) Object.assign(npc, { appearanceForms: entry.forms.map(row => ({ ...row })), appearanceModelVersion: APPEARANCE_MODEL_VERSION });
+    else if (entry.forms?.length) npc.appearanceForms = entry.forms.map(({ name, appearance }) => ({ name, appearance }));
     if (entry.look) npc.overallAppearance = entry.look;
     if (entry.wears) npc.appearance = entry.wears;
     if (entry.voice) npc.speech = entry.voice;
@@ -50,7 +60,7 @@ export function applyCastEntry(base, person, { packName = '', portrait = null, g
     if (entry.withYou) { npc.relationshipSummary = entry.withYou; delete npc.relationshipSummarySource; }   // (the pack's words, not a `toward:` sentence)
     // A birthday the writer gave is the person's starting date, kept as 'established' (twins and calendar changes treat it so) but marked
     // as the pack's: a birthday the story states later, 'establish' or 'correct', replaces it. Without one, Delta's date stands.
-    const birthDate = castBirthday(entry.birthday);
+    const birthDate = castBirthday(entry.birthday, ageDates !== null, ageDates?.calendar);
     if (birthDate) Object.assign(npc, { birthDate, birthDateSource: 'established', birthDateReason: PACK_BIRTHDAY_REASON, birthDatePrecision: birthDate.year === null ? 'month-day' : 'full', birthDateYearSource: birthDate.year === null ? '' : 'established' });
     const goal = entry.goal || entry.start.goal;
     if (goal) npc.goal = goal;
@@ -77,8 +87,6 @@ export function applyCastEntry(base, person, { packName = '', portrait = null, g
         ...(entry.packVersion ? { packVersion: entry.packVersion } : {}),
         met: { on: person.met?.on ?? '', where: person.met?.where ?? '' },
         goal, routine: entry.start.routine,
-        // When they would join the party: the narrator's alone (core-injection-parts-parts/join-line.js), never shown to the reader.
-        ...(entry.join ? { join: entry.join } : {}),
         // The pack's own words, kept exactly while the stored field still is them (core-mechanics normalizeNpcRecord).
         // `status` (S2PA B11): what they were doing before the meeting; while the stored status still is it, it is not shown or told as what they do now.
         first: Object.fromEntries([['overallAppearance', entry.look], ['appearance', entry.wears], ['speech', entry.voice], ['personality', entry.personality], ['background', entry.history], ['behaviorProfile', entry.behaviour], ['mannerisms', entry.mannerisms], ['status', entry.status],
@@ -88,5 +96,5 @@ export function applyCastEntry(base, person, { packName = '', portrait = null, g
         // Ties and key relationships to cast people not met yet, by cast id only (never shown or injected): cast-links.js names them at read once that person is met.
         ...(entry.pendingLinks ? { links: structuredClone(entry.pendingLinks) } : {}),
     };
-    return npc;
+    return ageDates ? anchorCastAge(npc, ageDates) : npc;
 }

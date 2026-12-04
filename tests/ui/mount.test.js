@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { installFakeDom } from '../helpers/ui-fake-dom.js';
 import { mountSuite } from '../../ui/mount.js';
 import { createFakePort } from '../../ui/port/fake-port.js';
+import { GLASS_DARK } from '../../ui/theme/tokens.js';
 
 const manual = () => { const q = []; return { schedule: fn => q.push(fn), run: () => { while (q.length) q.shift()(); } }; };
 
@@ -12,14 +13,14 @@ test('rejects a port that breaks the contract', () => {
   assert.throws(() => mountSuite({ doc }), TypeError);
 });
 
-test('mounts closed; open draws card and Party; close and Escape work', () => {
+test('mounts closed; open draws card and Bag; close and Escape work', () => {
   const doc = installFakeDom();
   const suite = mountSuite({ port: createFakePort(), doc });
   const layer = doc.body.querySelector('.su-layer');
   assert.equal(layer.getAttribute('data-state'), 'closed');
   assert.equal(suite.open(), true);
   assert.equal(layer.getAttribute('data-state'), 'open');
-  assert.ok(doc.body.querySelector('[data-tab="party"]'));
+  assert.ok(doc.body.querySelector('[data-tab="bag"]'));
   assert.ok(doc.body.querySelector('[data-card="character"]'));
   assert.equal(suite.close(), true);
   assert.equal(layer.getAttribute('data-state'), 'closed');
@@ -36,12 +37,12 @@ test('open(tab) switches tab and shows the pending card for an unfed tab', () =>
   suite.open('world');
   assert.equal(suite.tabHost.current(), 'world');
   assert.ok(doc.body.querySelector('[data-pending="world"]'));
-  suite.open('people');
-  assert.ok(doc.body.querySelector('[data-pending="people"]'));
+  suite.open('journal');
+  assert.ok(doc.body.querySelector('[data-pending="journal"]'));
   assert.equal(doc.body.querySelector('[data-pending="world"]'), null);
-  suite.open('now');   // (the retired Now tab: asks for the first tab, Party)
-  assert.equal(doc.body.querySelector('[data-pending="people"]'), null);
-  assert.equal(suite.tabHost.current(), 'party');
+  suite.open('now');   // (the retired Now tab: asks for the first tab, Bag)
+  assert.equal(doc.body.querySelector('[data-pending="journal"]'), null);
+  assert.equal(suite.tabHost.current(), 'bag');
   suite.destroy();
 });
 
@@ -50,7 +51,7 @@ test('tab and card renderers receive the view-models', () => {
   const seen = [];
   const suite = mountSuite({
     port: createFakePort(), doc,
-    tabs: { party: (vm) => { seen.push(Object.keys(vm)[0]); return doc.createElement('i'); } },
+    tabs: { bag: (vm) => { seen.push(Object.keys(vm)[0]); return doc.createElement('i'); } },
     card: () => doc.createElement('b'),
   });
   suite.open();
@@ -60,38 +61,17 @@ test('tab and card renderers receive the view-models', () => {
   suite.destroy();
 });
 
-test('flags come from the port: rpg off hides Party, fight open shows Fight', () => {
+test('the tab strip has no Party or Fight tab', () => {
   const doc = installFakeDom();
-  const off = mountSuite({ port: createFakePort({ variant: 'rpgOff' }), doc });
-  assert.equal(off.tabHost.tabs().includes('party'), false);
-  off.destroy();
-  const fight = mountSuite({ port: createFakePort({ variant: 'fightOpen' }), doc });
-  assert.equal(fight.tabHost.tabs().includes('fight'), true);
-  fight.destroy();
-  const forced = mountSuite({ port: createFakePort(), doc, flags: { rpg: false, fightOpen: true } });
-  assert.deepEqual([forced.tabHost.tabs().includes('party'), forced.tabHost.tabs().includes('fight')], [false, true]);
-  forced.destroy();
-});
-
-test('a port event updates flags and redraws through one coalesced frame', () => {
-  const doc = installFakeDom();
-  const f = manual();
-  const port = createFakePort();
-  const suite = mountSuite({ port, doc, schedule: f.schedule });
-  suite.open();
-  assert.equal(suite.tabHost.tabs().includes('fight'), false);
-  port.setVariant('fightOpen', { notify: true });
-  assert.equal(suite.tabHost.tabs().includes('fight'), false, 'not before the frame');
-  port.emit('head'); port.emit('committed');
-  f.run();
-  assert.equal(suite.tabHost.tabs().includes('fight'), true);
+  const suite = mountSuite({ port: createFakePort(), doc });
+  assert.deepEqual([suite.tabHost.tabs().includes('party'), suite.tabHost.tabs().includes('fight')], [false, false]);
   suite.destroy();
 });
 
-test('themes: light and follow set the scheme; sky is written', () => {
+test('the panel is always dark: light and follow set the dark scheme; sky is written', () => {
   const doc = installFakeDom();
   const light = mountSuite({ port: createFakePort(), doc, theme: 'light' });
-  assert.equal(light.root.getAttribute('data-scheme'), 'light');
+  assert.equal(light.root.getAttribute('data-scheme'), 'dark');
   light.open();
   assert.ok(light.root.style.getPropertyValue('--su-sky'));
   light.destroy();
@@ -134,8 +114,8 @@ test('follow theme: an ST theme change re-applies the skin once; destroy stops w
   vars['--SmartThemeBodyColor'] = '#111111';
   vars['--SmartThemeBlurTintColor'] = '#f5f5f5';
   seen[0].fn();
-  assert.equal(suite.root.getAttribute('data-scheme'), 'light');
-  assert.equal(suite.root.style.getPropertyValue('--su-text'), '#111111');
+  assert.equal(suite.root.getAttribute('data-scheme'), 'dark', 'a light SillyTavern theme does not make the panel light');
+  assert.equal(suite.root.style.getPropertyValue('--su-text'), GLASS_DARK['--su-text']);
   suite.destroy();
   assert.equal(seen[0].off, true);
 });
@@ -148,13 +128,13 @@ test('fixed themes do not watch ST', () => {
   }
 });
 
-test('Settings › Tools › Developer tools has no "Use the old view" switch; the developer switch is this device\'s, never a host setting', () => {
+test('Settings › Add-ons › Developer tools has no "Use the old view" switch; the developer switch is this device\'s, never a host setting', () => {
   const doc = installFakeDom();
   const port = createFakePort();
   const suite = mountSuite({ port, doc });
   suite.open('now');
   suite.settings();
-  doc.body.querySelector('.si3[data-sec="tools"]').click();
+  doc.body.querySelector('.gnav [data-category="addons"]').click();
   doc.body.querySelector('[data-key="dev.tools"] .sw').click();
   assert.ok(doc.body.querySelector('[data-card="template"]'), 'developer tools are on');
   assert.equal(doc.body.querySelector('[data-key="dev.oldView"]'), null);
@@ -163,21 +143,55 @@ test('Settings › Tools › Developer tools has no "Use the old view" switch; t
   assert.equal(suite.settings(), null, 'nothing opens after destroy');
 });
 
-test('open(tab) closes a person\'s page left open over the tabs and reads the flags first (a fight that just began has its tab)', () => {
+test('open(tab) closes a person\'s page left open over the tabs', () => {
   const doc = installFakeDom();
-  let fight = null;
-  const base = createFakePort();
-  const port = { ...base, view: (tab, args) => (tab === 'fight' ? fight : base.view(tab, args)) };
-  const suite = mountSuite({ port, doc });
+  const suite = mountSuite({ port: createFakePort(), doc });
   suite.open('people');
-  const card = doc.body.querySelector('.su-panel .pc');
-  assert.ok(card, 'a person card');
+  const card = [...doc.body.querySelectorAll('.gframe .pc')].find(c => c.dataset.personId === 'temiwa');
+  assert.ok(card, 'a person card with a person page');
   card.click();
   assert.ok(doc.body.querySelector('.dossier'), 'the person page is open');
   suite.close();
-  fight = { id: 'f', kindId: 'story-block/fight', title: 'Fight', state: 'open', steps: 0, canSend: false, canDiscard: false, view: null };
-  suite.open('fight');
+  suite.open('bag');
   assert.equal(doc.body.querySelector('.dossier'), null, 'the page closed');
-  assert.equal(doc.body.querySelector('.su-panel').getAttribute('data-tab'), 'fight', 'on the Fight tab, though no port event told of the fight yet');
+  assert.equal(doc.body.querySelector('.su-panel').getAttribute('data-tab'), 'bag');
+  suite.destroy();
+});
+
+test('with no game view, Settings still opens (Diagnostics stays reachable) and the story pages do not draw', () => {
+  const doc = installFakeDom();
+  const port = createFakePort();
+  const real = port.view.bind(port);
+  port.view = (name, ...rest) => (name === 'game' ? null : real(name, ...rest));
+  const suite = mountSuite({ port, doc });
+  suite.settings();
+  assert.ok(doc.body.querySelector('.gnav [data-category]'), 'the Settings categories are drawn');
+  suite.destroy();
+});
+
+test('the Edit window closes with the suite however the suite closes (the dim, the chat button), not only suite.close()', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  suite.window({ title: 'Edit skills', fill: () => {} });
+  assert.ok(doc.body.querySelector('.gedit'), 'the window is up');
+  doc.body.querySelector('.su-dim').click();
+  assert.equal(doc.body.querySelector('.gedit'), null, 'a click on the dim took the window with it');
+  suite.open('game');
+  assert.equal(doc.body.querySelector('.gedit'), null);
+  suite.destroy();
+});
+
+test('lift opens the suite for a card\'s Edit window and closes it again when it was shut (H20)', () => {
+  const doc = installFakeDom();
+  const suite = mountSuite({ port: createFakePort(), doc });
+  const layer = doc.body.querySelector('.su-layer');
+  const lifted = suite.lift();
+  assert.equal(layer.getAttribute('data-state'), 'open');
+  assert.ok(layer.contains(lifted.host), 'the host is the suite\'s own root');
+  lifted.done();
+  assert.equal(layer.getAttribute('data-state'), 'closed');
+  suite.open();
+  suite.lift().done();
+  assert.equal(layer.getAttribute('data-state'), 'open', 'a suite that was open stays open');
   suite.destroy();
 });

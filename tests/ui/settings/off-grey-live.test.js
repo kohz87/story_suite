@@ -5,7 +5,7 @@ import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { createSettings } from '../../../core/sdk/settings.js';
 import { SETTINGS_SCHEMA, SETTINGS_DEFAULTS } from '../../../modules/people/meters/npc-meters-schema.js';
 import { selectSettings } from '../../../ui/select/settings.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 
 const ID = 'npc-state-delta';
@@ -31,7 +31,7 @@ function open(on) {
 }
 const rows = page => page.querySelectorAll('.sgrp .srow');
 
-test('module off: every setting row is greyed and disabled, with one line why; the module card stays live', () => {
+test('module off: every setting row is greyed and disabled, with one line why and where its switch is', () => {
   const { page } = open(false);
   const p = page();
   assert.ok(rows(p).length > 5);
@@ -39,7 +39,8 @@ test('module off: every setting row is greyed and disabled, with one line why; t
   for (const c of p.querySelectorAll('.sgrp input,.sgrp select,.sgrp button:not(.gt)')) assert.ok(c.hasAttribute('disabled'));
   assert.equal(p.querySelectorAll('.offnote').length, 1);
   assert.match(p.querySelector('.offnote').textContent, /NPC State is off/);
-  assert.equal(p.querySelector('.mods .sw').hasAttribute('disabled'), false);
+  assert.match(p.querySelector('.offnote').textContent, /under What the suite tracks/);
+  assert.equal(p.querySelector('.mods'), null, 'the switch is not on this page');
 });
 
 test('module on: no row is greyed and there is no note', () => {
@@ -49,11 +50,12 @@ test('module on: no row is greyed and there is no note', () => {
   assert.equal(p.querySelectorAll('.offnote').length, 0);
 });
 
-test('switching the card on draws the page live again, and off greys it again', () => {
-  const { page } = open(false);
-  page().querySelector('.mods .sw').click();
+test('switching the module on under What the suite tracks draws People live again, and off greys it again', async () => {
+  const { ov, page } = open(false);
+  const flip = () => { ov.show('suite'); ov.el.querySelector('.spage .mod[data-mod="npc-state-delta"] .mh .sw').click(); ov.show('people'); };
+  flip();
   assert.equal(page().querySelectorAll('.offnote').length, 0);
   assert.equal(page().querySelectorAll('.srow.dis').length, 0);
-  page().querySelector('.mods .sw').click();
+  flip();
   assert.equal(page().querySelectorAll('.offnote').length, 1);
 });

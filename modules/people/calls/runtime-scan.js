@@ -17,6 +17,7 @@ import { capCaptureAdmissions, queueScanFollowUps } from './runtime-scan-backfil
 import { applyStaleLifecycleAfterScan } from './runtime-scan-stale.js';
 import { createScanReplyPart } from './runtime-scan-reply.js';
 import { createAssistantHandlerPart } from './runtime-scan-handler.js';
+import { replyDateOptions } from './reply-date.js';
 import { normalizeAllowance } from '../relationship/relationship-pacing.js';
 import { seedNewAdmissions, notifyStaleCleanup, notifyGenderConflicts } from './runtime-scan-parts/capture-result.js';
 import { backgroundRuleOn, captureJournalEntry, recordAcceptedCapture, recordReadMark } from '../runtime/runtime-narration.js';
@@ -33,7 +34,7 @@ export function createScanPart(rt, deps) {
     // (live run 4) A scan cancelled because the saved state moved on under it (Delta's own native-change publication advances the sidecar revision) is asked for
     // again once per reply and chat, like one whose state version moved; a cancel by the reader or a chat change is not (reasons: runtime-scan-ops cancelScanOperation).
     const rerunOnce = new Set();
-    const { noteCaptureCatchUp, runCaptureCatchUp, replayCatchUp } = createCatchUpPart(rt, { getChatKey, getChatState, hostedOnePass, isHostSwipeActive, isScanBusy, persist, processPendingBackfills, refreshNpcFromChat });
+    const { noteCaptureCatchUp, runCaptureCatchUp, replayCatchUp } = createCatchUpPart(rt, { diagnosticStore: deps.diagnosticStore, getChatKey, getChatState, hostedOnePass, isHostSwipeActive, isScanBusy, persist, processPendingBackfills, refreshNpcFromChat });
     const { replyParentKey, sameReplyRewritten, stripLiveSceneFields, chatNeverScanned } = createScanReplyPart({ getChatKey });
     const { handleAssistantMessageReceivedInner } = createAssistantHandlerPart(rt, deps, { replyParentKey, sameReplyRewritten, scanInner: options => scanNowInner(options), noteCaptureCatchUp, runCaptureCatchUp, replayCatchUp });
     async function scanNowInner({ manual = false, messageId = null, allowDuringSwipe = false } = {}) {
@@ -259,6 +260,7 @@ export function createScanPart(rt, deps) {
                 calendarSource: getContext().chat?.[targetMessageId]?.mes || '',
                 storyDay: storyDayAt(targetMessageId),
                 tieDay: tieDayAt(targetMessageId),
+                ...replyDateOptions(adapterMeters(), skippedWindow?.readThrough ?? targetMessageId, latestMessageId(true)),   // (the newest reply read: a catch-up's stops short of this one)
                 customFieldNames: effectiveCustomFieldNames(settings),
                 relationshipBaseline: settings.relationshipBaseline,
                 relationshipCaps: settings.relationshipCaps,
@@ -427,7 +429,7 @@ export function createScanPart(rt, deps) {
             if (getChatKey() === scanChatKey) setScanIndicator(isScanBusy(scanChatKey));
             updateInjection();
             if (getChatKey() === scanChatKey && !replayScope()) void drainPendingAutoScan(scanChatKey);
-            if (catchUpIds.length) void runCaptureCatchUp(scanChatKey, catchUpIds);
+            if (catchUpIds.length) void runCaptureCatchUp(scanChatKey, catchUpIds, 0, targetMessageId);
             for (const id of replayRefreshIds) await refreshNpcFromChat(id, { automatic: true, fillLooks: false }); // (ONEPASSCAPR2-1) replay accepted catch-up work in order
         }
     }

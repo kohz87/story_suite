@@ -15,11 +15,11 @@ const rankPack = { id: 'guild', version: '1.0.0', format: 4, kind: 'game', requi
 const stateWith = you => ({ domains: { scene: { ...initialScene(), ...(you ? { you } : {}) } } });
 
 test('the note: the exact line, only the empty parts, the Rank only with a rank word and empty; none once wearing and condition are set', () => {
-    assert.equal(youNote(undefined), 'Your look is not set yet: on this reply write ~ you wearing: … | condition: … for {{user}}, from the persona and what they carry.');
+    assert.equal(youNote(undefined), 'Your look is not set yet: on this reply write ~ you outfit: … | condition: … for {{user}}, from the persona and what they carry.');
     assert.equal(youNote({ rank: '', wearing: '', condition: '' }), youNote(undefined));
     assert.equal(youNote({ rank: '', wearing: 'a coat', condition: '' }), 'Your look is not set yet: on this reply write ~ you condition: … for {{user}}, from the persona and what they carry.');
-    assert.equal(youNote({ rank: '', wearing: '', condition: 'tired' }), 'Your look is not set yet: on this reply write ~ you wearing: … for {{user}}, from the persona and what they carry.');
-    assert.equal(youNote(undefined, 'Guild rank'), 'Your look is not set yet: on this reply write ~ you rank: … | wearing: … | condition: … for {{user}}, from the persona and what they carry.');
+    assert.equal(youNote({ rank: '', wearing: '', condition: 'tired' }), 'Your look is not set yet: on this reply write ~ you outfit: … for {{user}}, from the persona and what they carry.');
+    assert.equal(youNote(undefined, 'Guild rank'), 'Your look is not set yet: on this reply write ~ you rank: … | outfit: … | condition: … for {{user}}, from the persona and what they carry.');
     assert.equal(youNote({ rank: 'F', wearing: '', condition: '' }, 'Guild rank'), youNote(undefined), 'a rank that is set is not asked again');
     assert.equal(youNote({ rank: '', wearing: 'a coat', condition: 'tired' }, 'Guild rank'), '', 'an empty rank alone asks nothing');
     assert.equal(youNote({ rank: '', wearing: 'a coat', condition: 'tired' }), '');
@@ -41,13 +41,13 @@ test('a real flow: a new chat asks on its first reply, the reply fills the look,
     t.after(() => host.close());
     await host.send('Hello.', 'The road to the harbour.');
     assert.match(tailText(host), NOTE);
-    assert.equal(tailText(host).match(NOTE)[1], 'wearing: … | condition: …', 'no pack gives a rank: wearing and condition only');
+    assert.equal(tailText(host).match(NOTE)[1], 'outfit: … | condition: …', 'no pack gives a rank: outfit and condition only');
     assert.doesNotMatch(staticText(host), /Your look is not set/, 'the note is in the tail, not the static part');
     const staticBefore = staticText(host);
-    await host.send('We walk.', block('Rain.', ['~ you wearing: oilskin coat | condition: cold and wet']));
+    await host.send('We walk.', block('Rain.', ['~ you outfit: oilskin coat | condition: cold and wet']));
     assert.doesNotMatch(tailText(host), /^Your look is not set yet/m, 'asked once per chat: the second message no longer carries it');
     await host.send('On.', 'On.');
-    assert.deepEqual(host.sdk.query('scene.you'), { wearing: 'oilskin coat', condition: 'cold and wet' });
+    assert.deepEqual(host.sdk.query('scene.you'), { wearing: '', outfit: 'oilskin coat', condition: 'cold and wet' });
     assert.doesNotMatch(tailText(host), /Your look is not set/);
     assert.match(tailText(host), /^You: wears oilskin coat; condition cold and wet$/m);
     assert.equal(staticText(host), staticBefore, 'static bytes unchanged');
@@ -74,8 +74,8 @@ test('with a pack that gives a Rank: it is asked too while empty; with the featu
     t.after(() => host.close());
     assert.equal((await host.packs.packs.install(rankPack)).ok, true);
     await host.send('Hello.', 'The road.');
-    assert.equal(tailText(host).match(NOTE)[1], 'rank: … | wearing: … | condition: …');
-    await host.send('On.', block('Rain.', ['~ you rank: F-rank | wearing: a coat']));
+    assert.equal(tailText(host).match(NOTE)[1], 'rank: … | outfit: … | condition: …');
+    await host.send('On.', block('Rain.', ['~ you rank: F-rank | outfit: a coat']));
     await host.send('On.', 'On.');
     assert.doesNotMatch(tailText(host), /Your look is not set/, 'asked once per chat, even with a part still empty');
     host.features.set(YOU_FEATURE, false);

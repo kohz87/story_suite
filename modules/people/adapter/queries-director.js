@@ -3,6 +3,7 @@
 import { storyMinuteText } from '../calendar/calendar.js';
 import { CAST_QUERY } from '../meters/npc-meters.js';
 import { normalizeCast } from '../dossier/cast-dossier.js';
+import { castAgeDates } from '../dossier/cast-dossier-parts/age-dates.js';
 import { safeImageUrl } from './queries-dossier.js';
 
 // Story Block's query for a pack portrait's image URL (read only): packs.portrait({ pack, file }) → a safe URL or null.
@@ -98,16 +99,6 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             return null;
         }
     }
-    // Story Block's `party.levels` ([{ id, name, level, left }], left members too), or null: not hosted, no host query, or the RPG off.
-    function partyLevelsAnswer() {
-        if (!session.hosted || typeof session.sdkRef?.query !== 'function') return null;
-        try {
-            const answer = session.sdkRef.query('party.levels', {});
-            return Array.isArray(answer) ? answer : null;
-        } catch {
-            return null;
-        }
-    }
     // Story Director's people away (`director.away`, read only) as it answers, or null: not hosted, no Story Director, or one without the query.
     function awayAnswer() {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function') return null;
@@ -142,5 +133,28 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             return {};
         }
     }
-    return { worldShown, partyLevelsAnswer, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
+    // The dates a pack person's age is counted from now ({ worldStart, today }), or null when not hosted.
+    const ageDates = () => (session.hosted && typeof session.sdkRef?.query === 'function' ? castAgeDates((query, args) => session.sdkRef.query(query, args)) : null);
+    // A jump of the story clock across reply `head`, at least the While away recap's length: { from, to } minutes after the reply before it and
+    // after it, Story Director's calendar, the stored dossiers, as of `head`, of the people known before that reply, and {{user}}'s ages `you`
+    // ({ was, now }, each null while the story kept no birth date); null without such a jump, or when either time has no date yet (`fromDefault`).
+    function timeJump(head) {
+        if (!session.hosted || typeof session.sdkRef?.query !== 'function' || !Number.isInteger(head) || head < 1) return null;
+        try {
+            const ask = (name, args = {}) => session.sdkRef.query(name, args);
+            const [before, after] = [head - 1, head].map(index => ask('director.time', { asOf: index }));
+            const [from, to] = [before, after].map(time => (time?.fromDefault === true ? null : time?.minutes));
+            const minimum = ask('time.jumpMinutes');
+            const calendar = directorCalendar();
+            if (![from, to, minimum].every(Number.isSafeInteger) || to - from < minimum || !calendar) return null;
+            const known = ask('people.list', { asOf: head - 1 });
+            const people = (Array.isArray(known) ? known : []).map(row => ask('people.dossier', { id: row.id, asOf: head })).filter(Boolean);
+            // (`was` is read before that reply too: an age it states first has no earlier one to grow from)
+            const age = (asOf, minutes) => { try { return ask('scene.age', { asOf, minutes })?.age ?? null; } catch { return null; } };
+            return { from, to, calendar, people, you: { was: age(head - 1, from), now: age(head, to) } };
+        } catch {
+            return null;
+        }
+    }
+    return { timeJump, castAgeDates: ageDates, worldShown, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
 }

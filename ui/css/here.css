@@ -1,0 +1,50 @@
+/* Styles for the Here tab: portrait cards in a snap carousel (about two and a half on a phone, four wide), condition badges over a strong fade, the violet edge round people travelling with you, the just-arrived tag, round arrows when wide and no scroll bar. Tokens, plus the design's fixed badge and fade tints. */
+.here-tab{display:flex;flex-direction:column;min-width:0;container-type:inline-size}
+.here-fine{font:400 12px/1.5 var(--su-font);color:var(--su-muted);margin:0}
+.here-carousel{position:relative;min-width:0}
+.here-track{position:relative;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none}
+.here-track::-webkit-scrollbar{display:none}
+.here-slot{display:flex;flex:0 0 40%;scroll-snap-align:start;min-width:0}
+/* a card with no thought is as tall as its picture, not stretched to the others */
+.here-slot:has(> .here-card.bare){align-self:flex-start}
+.here-card{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;border-radius:14px;overflow:hidden;background:var(--su-panel2);cursor:pointer;outline:none}
+/* the edge is drawn over the picture, round the whole card */
+.here-card.travel::after,.here-card:focus-visible::after{content:'';position:absolute;inset:0;border:2.5px solid #8f7bff;border-radius:inherit;pointer-events:none;z-index:1}
+.here-card:focus-visible::after{border-color:var(--su-accent)}
+.here-ph{position:relative;height:190px;flex:none;overflow:hidden;background:var(--su-tint)}
+.here-pic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#6b5a48,#3a3028);background-size:cover;background-position:50% 20%;font:700 72px 'Cormorant Garamond',Georgia,serif;color:rgba(255,240,220,.35)}
+.here-pic[style*="url"],.here-pic[data-portrait]{background-size:cover;background-position:50% 20%}
+.here-new{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:8px;font:900 12px var(--su-font);background:#ffc266;color:#3a2600}
+.here-ov{position:absolute;left:0;right:0;bottom:0;padding:30px 8px 6px;background:linear-gradient(transparent,rgba(8,8,16,.72) 38%,rgba(8,8,16,.94));color:#fff}
+.here-ov>b{display:block;margin-bottom:3px;font:800 14px/1.25 var(--su-font)}
+.here-tags{display:flex;flex-wrap:wrap;gap:3px 4px}
+.here-tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:9px;border:1.5px solid #2c2d3a;font:800 12px/1.35 var(--su-font);color:#c7c9cf;background:#191923;text-align:left}
+.here-tag.tone-red{color:#e58b87;border-color:#4b2724;background:#251312}
+.here-tag.tone-amber{color:#f7cd94;border-color:#f0b44f;background:#272113}
+.here-tag.tone-blue{color:#97b4e2;border-color:#93b4e6;background:#121926}
+.here-tag.tone-green{color:#a6f0d2;border-color:#8fd8b8;background:#13281f}
+.su-root button.here-tag{position:relative;min-height:0;font:800 12px/1.35 var(--su-font);cursor:pointer}
+/* the small controls keep the design's size and own a finger-sized hit area */
+.here-more::after,.here-arr::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.here-thought{flex:1;display:block;padding:6px 9px 8px;font:italic 400 12.5px/1.45 var(--su-font);color:var(--su-soft)}
+.su-root .here-arr{display:none;position:absolute;top:80px;z-index:2;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#171717;color:#d6d8e1;font:900 20px/1 var(--su-font);box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer}
+.here-arr.l{left:-12px}
+.here-arr.r{right:-12px}
+.here-dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.here-dots span{width:7px;height:7px;border-radius:50%;background:var(--su-muted);opacity:.4}
+.here-dots span.on{opacity:1;background:var(--su-text)}
+/* on a dark ground the design's white dots; its one theme is dark, so a light ground keeps the theme's dots (white would vanish) */
+.su-root[data-scheme="dark"] .here-dots span{background:rgba(255,255,255,.3);opacity:1}
+.su-root[data-scheme="dark"] .here-dots span.on{background:#171717}
+@container (min-width:600px){
+  .here-slot{flex-basis:calc(25% - 8px)}
+  .here-ph{height:230px}
+  .here-ov{padding:36px 10px 8px}
+  .here-ov>b{font-size:16px}
+  .here-thought{padding:8px 12px 10px;font-size:14px}
+  .su-root .here-arr{display:grid;place-items:center}
+  /* room for the arrows to stand half past the cards without anything round the tab cutting them (SillyTavern's message block clips) */
+  .here-carousel[data-paged="true"]{margin-inline:12px}
+}
+/* nothing to page to: no arrows and no dots */
+.su-root .here-carousel[data-paged="false"] :is(.here-arr,.here-dots){display:none}

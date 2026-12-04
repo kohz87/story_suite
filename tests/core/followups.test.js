@@ -31,7 +31,8 @@ test('reread: the edited block replaces the story changes; the reader\'s own act
     const turns = [];
     host.events.on('turn', turn => turns.push(turn));
     const saves = host.st.saves.length;
-    await host.st.editMessage(index, reply('A torch, not rope.', ['+ item Torch', '+ coin 5']));
+    // (the text is set with no edit event, so only the button reads it; an edit reads it by itself: edit-reread-auto.test.js)
+    host.ctx.chat[index].mes = host.ctx.chat[index].swipes[host.ctx.chat[index].swipe_id ?? 0] = reply('A torch, not rope.', ['+ item Torch', '+ coin 5']);
     const done = await host.sdk.reread(index);
     assert.equal(done.ok, true, done.message);
     assert.deepEqual(done.receipts.map(receipt => receipt.type), ['capture.item', 'capture.coin']);
@@ -168,17 +169,13 @@ test('- item X used without a module answering item.use consumes as before; a no
 
 // ---- owners (B3-7) ----------------------------------------------------------------------------------
 
-test('grants, transfers and payments to an owner not in the party are refused; party.actors decides', async t => {
-    const party = {
-        id: 'party-probe', name: 'Party', version: '0.0.0',
-        queries: { 'party.actors': () => [{ id: 'ac_lyra0001', name: 'Lyra' }] },
-    };
-    const host = await fresh(t, { modules: [party] });
+test('grants and payments to an owner not travelling with you are refused; people.travelling decides', async t => {
+    const host = await fresh(t);
     const ghost = await host.bus.command('inventory.grant', { name: 'Rope', owner: 'ac_zzzzzzzz' }, { cause: 'system' });
     assert.equal(ghost.code, 'REFUSED');
     assert.match(ghost.message, /ac_zzzzzzzz is not in the party/);
     assert.equal((await host.bus.command('wallet.receive', { owner: 'ac_zzzzzzzz', amount: 5 }, { cause: 'system' })).code, 'REFUSED');
-    assert.equal((await host.bus.command('inventory.grant', { name: 'Rope', owner: 'ac_lyra0001' }, { cause: 'system' })).ok, true);
+    assert.equal((await host.bus.command('inventory.grant', { name: 'Rope', owner: 'party' }, { cause: 'system' })).ok, true);
 });
 
 // ---- packs: hidden places, panel counts (f, g) ------------------------------------------------------

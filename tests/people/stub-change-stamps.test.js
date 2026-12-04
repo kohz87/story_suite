@@ -8,14 +8,14 @@ import { peopleView, peopleState } from '../../modules/people/view.js';
 import { keepStampContainers } from '../../modules/people/keep-containers.js';
 import { createPeopleSync } from '../../modules/people/adapter/people-sync.js';
 import { hashJson } from '../../modules/people/adapter/hash.js';
-import { selectDossier } from '../../ui/select/dossier.js';
+import { lastStamped } from './helpers/last-stamped.js';
 
 const people = s => s.host.head().domains.people;
 const marta = s => people(s).npcs.npc_marta ?? {};
 const snap = s => JSON.stringify(s.host.head().domains);
 const same = (s, why) => { const live = snap(s); s.host.store.rebuild(); assert.equal(snap(s), live, why); };
 const quiet = async run => { const original = console.warn; console.warn = () => {}; try { return await run(); } finally { console.warn = original; } };
-const lastReply = s => selectDossier({ dossier: s.host.sdk.query('people.dossier', { id: 'npc_marta' }), meters: s.npc('Marta') }).lastReply;
+const lastReply = s => lastStamped(s.host.sdk.query('people.dossier', { id: 'npc_marta' }), s.npc('Marta'));
 
 test('a person a line made moves their last change with their next lines; swipe, Re-read, middle delete and reload equal live', async () => {
     const s = await suite({ lines: true });

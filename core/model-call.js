@@ -23,6 +23,8 @@
 // different profiles still run side by side. The chat's connection ('' / 'chat', generateRaw) has a lane
 // of its own too, entered only after the turn's whenIdle wait, so a reply in progress never holds it.
 // The host setting `callQueue` (default on) turns the queue off; Diagnostics shows its length and waits.
+// The calls a reply waits on (the pre-roll, an interaction's set-up, the rolls) go first, and a call marked `yields`
+// (one nothing waits on) gives up its turn to them and goes on beside them; it is never cut off for them (calls.js).
 //
 // Everything of SillyTavern is read when called, never at import.
 // Public face: re-exports its parts.

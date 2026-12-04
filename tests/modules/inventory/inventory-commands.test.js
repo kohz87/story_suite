@@ -36,11 +36,11 @@ test('grant: from the story onto a matching loose stack', () => {
 
 test('grant: a different note or owner gets its own stack, with the receipt as origin', () => {
     const h = setup();
-    const result = h.run('inventory.grant', { def: 'story/rope', note: 'tarred', owner: 'ac_ren00001' }, { cause: 'system' });
+    const result = h.run('inventory.grant', { def: 'story/rope', note: 'tarred', owner: 'npc_ren' }, { cause: 'system' });
     assert.equal(result.ok, true, result.message);
     const [id] = result.result.data.stacks;
     assert.match(id, /^it_[a-z0-9]{8}$/);
-    assert.deepEqual(inv(h).stacks[id], { id, def: 'story/rope', qty: 1, owner: 'ac_ren00001', equipped: null, note: 'tarred', from: result.receiptId });
+    assert.deepEqual(inv(h).stacks[id], { id, def: 'story/rope', qty: 1, owner: 'npc_ren', equipped: null, note: 'tarred', from: result.receiptId });
 });
 
 test('grant: a non-stacking item makes one stack each', () => {
@@ -65,7 +65,7 @@ test('grant: a full def not yet known is added through the hooks, keeping the ca
     const hooks = { 'item.define': [(definition, about) => { seen.push(about); return { rarity: 'common', value: 1, tags: ['fire'], stats: { ATK: 3 } }; }] };
     const h = setup(hooks);
     const piece = { id: 'pack.fantasy/ember-blade', name: 'Ember Blade', kind: 'equipment', slot: 'hand', rarity: 'rare', value: 300, stack: true, junk: 1 };
-    const result = h.run('inventory.grant', { def: piece, qty: 2, owner: 'ac_ren00001', note: 'warm' }, { cause: 'system' });
+    const result = h.run('inventory.grant', { def: piece, qty: 2, owner: 'npc_ren', note: 'warm' }, { cause: 'system' });
     assert.equal(result.ok, true, result.message);
     const made = inv(h).defs['pack.fantasy/ember-blade'];
     assert.equal(made.rarity, 'rare');
@@ -73,7 +73,7 @@ test('grant: a full def not yet known is added through the hooks, keeping the ca
     assert.deepEqual(made.tags, ['fire'], 'other fields are the hooks\' to set');
     assert.equal(made.stack, false, 'equipment never stacks');
     assert.equal(made.junk, undefined, 'only def fields are kept');
-    assert.deepEqual(seen, [{ note: 'warm', owner: 'ac_ren00001', scale: 1 }]);
+    assert.deepEqual(seen, [{ note: 'warm', owner: 'npc_ren', scale: 1 }]);
     assert.equal(result.result.data.stacks.length, 2);
     assert.equal(inv(h).aliases['ember blade'], 'pack.fantasy/ember-blade');
     // A def ID already known wins over the fields handed in.
@@ -149,7 +149,7 @@ test('consume rejections', () => {
     const h = setup();
     rejects(h, 'inventory.consume', { stack: 'it_pota0001', qty: 3 }, 'NOT_ENOUGH', /only Minor Healing Draught ×2 left/);
     rejects(h, 'inventory.consume', { def: 'pack.fantasy/potion', qty: 4 }, 'NOT_ENOUGH');
-    rejects(h, 'inventory.consume', { def: 'pack.fantasy/potion', owner: 'ac_ren00001' }, 'NOT_ENOUGH', /no Minor Healing Draught left/);
+    rejects(h, 'inventory.consume', { def: 'pack.fantasy/potion', owner: 'npc_ren' }, 'NOT_ENOUGH', /no Minor Healing Draught left/);
     rejects(h, 'inventory.consume', { stack: 'it_gone0001' }, 'NOT_FOUND', /no longer in the inventory/);
     rejects(h, 'inventory.consume', { def: 'story/nothing' }, 'NOT_FOUND');
     rejects(h, 'inventory.consume', {}, 'INVALID', /which item/);
@@ -159,24 +159,23 @@ test('consume rejections', () => {
 test('transfer: whole stack keeps its ID and is taken off', () => {
     const h = setup();
     h.run('inventory.equip', { stack: 'it_sword001' });
-    const result = h.run('inventory.transfer', { stack: 'it_sword001', to: 'ac_ren00001' });
+    const result = h.run('inventory.transfer', { stack: 'it_sword001', to: 'npc_ren' }, { cause: 'system' });
     assert.equal(result.ok, true, result.message);
-    assert.equal(inv(h).stacks.it_sword001.owner, 'ac_ren00001');
+    assert.equal(inv(h).stacks.it_sword001.owner, 'npc_ren');
     assert.equal(inv(h).stacks.it_sword001.equipped, null);
-    assert.equal(result.result.summary, 'The party gives Iron Sword to ac_ren00001.');
+    assert.equal(result.result.summary, 'The party gives Iron Sword to Ren.');
 });
 
 test('transfer: part of a stack, then onto the matching stack', () => {
     const module = core();
     const state = stocked(module);
-    state.domains.party = { actors: { ac_ren00001: { name: 'Ren' } } };
-    const h = createHarness([module, { id: 'rpg-battle', domains: { party: { initial: () => ({}), validate: () => [] } } }], { state });
-    const first = h.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 1 });
+    const h = createHarness([module], { state });
+    const first = h.run('inventory.transfer', { stack: 'it_rope0001', to: 'npc_ren', qty: 1 }, { cause: 'system' });
     assert.equal(first.ok, true, first.message);
     assert.equal(first.result.summary, 'The party gives Rope to Ren.');
     const made = first.result.data.stack;
     assert.notEqual(made, 'it_rope0001');
-    const second = h.run('inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 2 });
+    const second = h.run('inventory.transfer', { stack: 'it_rope0001', to: 'npc_ren', qty: 2 }, { cause: 'system' });
     assert.equal(second.result.data.stack, made);
     assert.equal(inv(h).stacks[made].qty, 3);
     assert.equal(inv(h).stacks.it_rope0001, undefined);
@@ -186,9 +185,10 @@ test('transfer rejections', () => {
     const h = setup();
     rejects(h, 'inventory.transfer', { stack: 'it_rope0001' }, 'INVALID', /who should get it/);
     rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'party' }, 'REFUSED', /already with the party/);
-    rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'ac_ren00001', qty: 4 }, 'NOT_ENOUGH');
+    rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'npc_ren', qty: 4 }, 'NOT_ENOUGH', undefined, { cause: 'system' });
+    rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'npc_ren' }, 'REFUSED', /as a keepsake instead/);
     rejects(h, 'inventory.transfer', { stack: 'it_rope0001', to: 'someone' }, 'INVALID');
-    rejects(h, 'inventory.transfer', { stack: 'it_none0001', to: 'ac_ren00001' }, 'NOT_FOUND');
+    rejects(h, 'inventory.transfer', { stack: 'it_none0001', to: 'npc_ren' }, 'NOT_FOUND');
 });
 
 test('drop: all by default, or some', () => {
@@ -209,24 +209,23 @@ test('drop rejections', () => {
     rejects(h, 'inventory.drop', {}, 'NOT_FOUND');
 });
 
-test('equip: into its slot, putting away what was there', () => {
+test('equip (H26, no slots): any number of things are worn at once; nothing is put away', () => {
     const h = setup();
     const first = h.run('inventory.equip', { stack: 'it_sword001' });
     assert.equal(first.ok, true, first.message);
     assert.equal(inv(h).stacks.it_sword001.equipped, 'hand');
-    const swap = h.run('inventory.equip', { stack: 'it_dagg0001' });
-    assert.equal(swap.result.summary, 'The party equips Dagger (hand), putting away Iron Sword.');
-    assert.equal(inv(h).stacks.it_sword001.equipped, null);
-    assert.equal(swap.result.data.replaced, 'it_sword001');
-    const other = h.run('inventory.equip', { stack: 'it_sword001', slot: 'off-hand' });
-    assert.equal(other.ok, true, other.message);
-    assert.equal(inv(h).stacks.it_dagg0001.equipped, 'hand');
+    const second = h.run('inventory.equip', { stack: 'it_dagg0001' });
+    assert.equal(second.result.summary, 'The party equips Dagger (hand).');
+    assert.equal(inv(h).stacks.it_sword001.equipped, 'hand', 'the sword stays on');
+    assert.equal(second.result.data.replaced, null);
 });
 
-test('equip: only equipment, and only with a slot', () => {
+test('equip (H26): anything can be worn, with or without a slot; worn twice or missing is refused', () => {
     const h = setup();
-    rejects(h, 'inventory.equip', { stack: 'it_rope0001' }, 'REFUSED', /Rope is not equipment/);
-    rejects(h, 'inventory.equip', { stack: 'it_rope0001', slot: 'hand' }, 'REFUSED', /not equipment/);
+    const rope = h.run('inventory.equip', { stack: 'it_rope0001' });
+    assert.equal(rope.ok, true, rope.message);
+    assert.equal(rope.result.summary, 'The party equips Rope.');
+    assert.equal(inv(h).stacks.it_rope0001.equipped, 'worn');
     h.run('inventory.equip', { stack: 'it_sword001' });
     rejects(h, 'inventory.equip', { stack: 'it_sword001' }, 'REFUSED', /already equipped/);
     rejects(h, 'inventory.equip', { stack: 'it_nope0001' }, 'NOT_FOUND');
@@ -236,8 +235,9 @@ test('equip: only equipment, and only with a slot', () => {
         state.domains.inventory.defs['pack.fantasy/dagger'].slot = null;
         return state;
     })();
-    rejects(slotless, 'inventory.equip', { stack: 'it_dagg0001' }, 'REFUSED', /no slot/);
-    rejects(slotless, 'inventory.equip', { stack: 'it_dagg0001', slot: '  ' }, 'REFUSED', /no slot/);
+    const dagger = slotless.run('inventory.equip', { stack: 'it_dagg0001', slot: '  ' });
+    assert.equal(dagger.ok, true, dagger.message);
+    assert.equal(slotless.state.domains.inventory.stacks.it_dagg0001.equipped, 'worn');
 });
 
 test('unequip', () => {
@@ -279,7 +279,7 @@ test('merge: only alike stacks join', () => {
     rejects(h, 'inventory.merge', { stack: 'it_rope0001', into: 'it_nope0001' }, 'NOT_FOUND');
 
     const away = h.run('inventory.split', { stack: 'it_rope0001', qty: 1 }).result.data.made;
-    h.run('inventory.transfer', { stack: away, to: 'ac_ren00001' });
+    h.run('inventory.transfer', { stack: away, to: 'npc_ren' }, { cause: 'system' });
     rejects(h, 'inventory.merge', { stack: away, into: 'it_rope0001' }, 'REFUSED', /different owners/);
 
     const lamp = h.run('inventory.grant', { def: 'story/lantern' }, { cause: 'story' }).result.data.stacks[0];
@@ -304,9 +304,9 @@ test('wallet.pay and wallet.receive: { owner, amount, note? } in the smallest un
     assert.equal(paid.result.summary, 'The party pays 25 gold — the ferry fare (100 gold left).');
     assert.deepEqual(paid.result.data, { owner: 'party', amount: 25, now: 100, note: 'the ferry fare' });
     assert.equal(h.state.domains.inventory.wallets.party.coin, 100);
-    const got = h.run('wallet.receive', { amount: 5, owner: 'ac_ren00001' }, { cause: 'system' });
-    assert.equal(got.result.summary, 'ac_ren00001 receives 5 gold (now 5 gold).');
-    assert.deepEqual(h.state.domains.inventory.wallets.ac_ren00001, { coin: 5 });
+    const got = h.run('wallet.receive', { amount: 5, owner: 'npc_ren' }, { cause: 'system' });
+    assert.equal(got.result.summary, 'Ren receives 5 gold (now 5 gold).');
+    assert.deepEqual(h.state.domains.inventory.wallets.npc_ren, { coin: 5 });
     // A renamed currency changes the words, not the wallet: still one integer under `coin`.
     const module = core();
     const renamed = createHarness([module], { state: stocked(module), settings: { 'story-block': CROWNS } });
@@ -321,7 +321,7 @@ test('wallet.pay and wallet.receive: { owner, amount, note? } in the smallest un
 test('wallet rejections', () => {
     const h = setup();
     rejects(h, 'wallet.pay', { amount: 126 }, 'NOT_ENOUGH', /has only 125 gold; 126 gold is needed/, BY_MODULE);
-    rejects(h, 'wallet.pay', { amount: 1, owner: 'ac_ren00001' }, 'NOT_ENOUGH', /only 0 gold/, BY_MODULE);
+    rejects(h, 'wallet.pay', { amount: 1, owner: 'npc_ren' }, 'NOT_ENOUGH', /only 0 gold/, BY_MODULE);
     rejects(h, 'wallet.pay', {}, 'INVALID', /amount/, BY_MODULE);
     rejects(h, 'wallet.pay', { amount: 0 }, 'INVALID', null, BY_MODULE);
     rejects(h, 'wallet.pay', { amount: 1, note: 7 }, 'INVALID', /note must be text/, BY_MODULE);

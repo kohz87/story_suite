@@ -6,6 +6,8 @@ import { HOST_MODULE } from '../registry.js';
 import { within, TIMED_OUT } from './text.js';
 import { occurrenceOf } from '../evidence.js';
 import { occurrenceFor } from './capture-seeds.js';
+import { readRecord } from '../persist.js';
+import { ruleMarksOf } from './rule-marks.js';
 
 export function createCaptureAfter(deps) {
     const { ctx, store, bus, registry, settings, events, view, viewReader, problem, holdInteraction, HOOK_TIMEOUT_MS, isolated = () => false } = deps;
@@ -33,6 +35,8 @@ export function createCaptureAfter(deps) {
         // The reply's own receipts as far as this run knows them (`info.receipts`, read only when a hook asks): the store's for a live reply, a Re-read's planned ones.
         const replyReceipts = () => (live ? (store.receipts?.() ?? []).filter(entry => entry.index === index).map(entry => entry.receipt) : [...(plan?.blocks ?? []).map(piece => piece.receipt), ...steps.map(step => step.receipt)].filter(Boolean));
         const previousReceipts = () => (live ? [] : (store.receipts?.() ?? []).filter(entry => entry.index === index).map(entry => entry.receipt)); // `info.previous` (a Re-read): the reply's stored receipts, still the old ones
+        const replyRules = () => ruleMarksOf(readRecord(ctx?.chat?.[index])?.rules); // `info.rules`: the reply's rule marks (a step after the lines has no carrier)
+        const replyText = () => String(ctx?.chat?.[index]?.mes ?? ''); // `info.text`: the reply's words as the chat has them (skills/named-practice.js)
         const hooks = [
             ...(prechecks.length ? [{ moduleId: HOST_MODULE, precheck: true, fn: () => ({ commands: prechecks }) }] : []),
             ...(onlyPrechecks ? [] : registry.hookEntries('afterCapture').filter(entry => !alwaysOnly || entry.fn.always === true)),
@@ -40,7 +44,7 @@ export function createCaptureAfter(deps) {
         for (const { moduleId, fn, precheck = false } of hooks) {
             const seen = live ? view() : makeView({ store, registry, settings, chat: ctx?.chat, active: viewReader, state: now, reply, pendingProofs: () => planned().map(proof => ({ proof, block: null })) });
             let out;
-            try { out = await within(fn(seen, Object.defineProperties({ index, type, ...(alwaysOnly ? { always: true } : {}) }, { receipts: { get: replyReceipts }, previous: { get: previousReceipts } })), HOOK_TIMEOUT_MS); } catch (error) {
+            try { out = await within(fn(seen, Object.defineProperties({ index, type, ...(alwaysOnly ? { always: true } : {}) }, { receipts: { get: replyReceipts }, previous: { get: previousReceipts }, rules: { get: replyRules }, text: { get: replyText } })), HOOK_TIMEOUT_MS); } catch (error) {
                 problems.push(problem({ module: moduleId, index, code: 'FAILED', message: `afterCapture failed: ${error?.message ?? error}` }));
                 continue;
             }

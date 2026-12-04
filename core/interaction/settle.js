@@ -64,7 +64,7 @@ export function settlePayloadProblem(payload, kind = null) {
         if (!payload.steps.length) return interactionError('NO_INPUT', title);
         if (!plain(payload.witness) || payload.witness.offset !== payload.offset || !HASH.test(String(payload.witness.hash ?? ''))) return damaged(title);
         if (!text(payload.player) || !plain(payload.policy)) return damaged(title);
-        if (!['own', 'party'].includes(payload.policy.choosers) || typeof payload.policy.party !== 'boolean') return damaged(title);
+        if (payload.policy.choosers !== 'own' || !Array.isArray(payload.policy.travellingKinds) || !Array.isArray(payload.policy.travelling)) return damaged(title);
     }
     if ((text(payload.prior) && !text(payload.carriedKey)) || (!text(payload.prior) && text(payload.carriedKey))) return damaged(title);
     if (payload.prior !== undefined && !HASH.test(String(payload.prior))) return damaged(title);
@@ -91,7 +91,7 @@ export function settlePayloadProblem(payload, kind = null) {
 function recordedActors(kind, state, setup, player) {
     let list;
     if (typeof kind?.actors === 'function') list = kind.actors(state, setup);
-    else list = [{ id: player, name: '', party: true }];
+    else list = [{ id: player, name: '' }];
     if (!Array.isArray(list)) throw new Error('its actor list is not a list');
     return list.filter(actor => plain(actor)).map(actor => {
         const copy = { ...actor };

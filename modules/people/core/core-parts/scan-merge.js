@@ -4,7 +4,7 @@ import * as mechanics from '../core-mechanics.js';
 import { isTerminalNpcDeath } from '../terminal-lifecycle.js';
 import { holdAwayDossiers } from '../../away/away-hold.js';
 import { getActiveCalendarConfig, normalizeCalendarDate, withStoryDateMemo } from '../../calendar/calendar.js';
-import { applyNpcBirthdayUpdate, mergeNpcBirthdayKnowledge, normalizeNpcBirthday, reanchorDerivedBirthYearFromAge } from '../../birthday/birthday.js';
+import { anchorRecordedAge, applyNpcBirthdayUpdate, mergeNpcBirthdayKnowledge, normalizeNpcBirthday, reanchorDerivedBirthYearFromAge } from '../../birthday/birthday.js';
 import { birthdayUpdateGrounded, withAppearanceDerivedApparentAge, birthdayUpdateRow, stampFieldChanges, calendarReference, applyDeterministicBirthdayRollover } from '../core-birthday.js';
 import { prepareProfileDevelopmentState, appearanceUpdateForNpc, durableUpdateForNpc, recordAppearanceDiagnostic, recordSecondaryProfileDiagnostics, recordBirthdayDiagnostic } from '../core-profile-development.js';
 import { finalizeProfileDevelopment } from '../core-profile-finalize.js';
@@ -15,8 +15,10 @@ import { followFoldedTies, settleScanRows } from '../core-merge-namesakes.js';
 // A scan's merge. `heldAwayIds` (the dossiers of people away, Story Director's director.away): their stable
 // profile fields and custom fields are held as if locked for this merge only (people/away/away-hold.js); nothing of
 // the hold is stored, and without it the merge is exactly as before.
+// `storyClock` (present, null for none): the clock at the reply being read, which every date in this merge then comes from. `pastRead`: that reply
+// is older than the head, so reading it does not turn a later age back (calls/reply-date.js).
 export function mergeScanResult(state, scanResult, rawOptions = {}) {
-    return withStoryDateMemo(() => mergeScanResultInPass(state, scanResult, rawOptions));
+    return withStoryDateMemo(() => mergeScanResultInPass(state, scanResult, rawOptions), ...('storyClock' in rawOptions ? [rawOptions.storyClock] : []));
 }
 
 function mergeScanResultInPass(state, scanResult, rawOptions = {}) {
@@ -75,22 +77,25 @@ function mergeScanResultHeld(state, rawScanResult, rawOptions = {}) {
             npc = applyNpcBirthdayUpdate(npc, ordinaryUpdate, { ...options, calendarConfig: calendar, referenceDate });
         }
         const ageState = String(ordinaryUpdate?.ageState ?? ordinaryUpdate?.age_state ?? '').trim().toLowerCase();
-        if ((ageState === 'advance' || ageState === 'correct') && npc.birthDateYearSource === 'derived'
-            && sources.some(source => String(source.age) !== String(npc.age))) {
+        // A new exact age the merge took (told as an advance or correction, or simply unlike every record it came from) moves a derived year.
+        if (npc.birthDateYearSource === 'derived' && sources.length
+            && ((ageState === 'advance' || ageState === 'correct') ? sources.some(source => String(source.age) !== String(npc.age))
+                : sources.every(source => String(source.age) !== String(npc.age)))) {
             npc = reanchorDerivedBirthYearFromAge(npc, calendar, referenceDate);
         }
         if (sources.length) npc = mergeNpcBirthdayKnowledge(sources, npc, calendar, referenceDate);
 
+        const turnedBack = options.pastRead === true && rawSources.length > 0 && Number.isInteger(npc.calendarAge) && npc.calendarAge < Number(rawSources[0].age);
         // A grounded full current date turns a full birth date into deterministic chronology.
         // Chronological age is local arithmetic; the birthday rollover below may carry an already-numeric
         // apparent-age estimate by the same proven delta without using it to derive chronology.
-        if (!(npc.manualProfileFields || []).includes('age') && !isTerminalNpcDeath(npc)
-            && referenceDate && Number.isInteger(npc.calendarAge) && normalizeCalendarDate(npc.birthDate, calendar)?.year !== null
+        if (!turnedBack && !(npc.manualProfileFields || []).includes('age') && !isTerminalNpcDeath(npc)
+            && referenceDate && Number.isInteger(npc.calendarAge) && normalizeCalendarDate(npc.birthDate, calendar)?.year !== null && npc.birthDateYearSource !== 'apparent'
             && !(reference.fallback && /^\d+$/.test(String(npc.age)) && npc.calendarAge < Number(npc.age))) {
             npc.age = String(npc.calendarAge);
         }
         const beforeDiagnosticNpc = rawSources[0] ? normalizeNpcBirthday(continuity.normalizeNpcRecord(rawSources[0]), calendar, referenceDate) : null;
-        npc = applyDeterministicBirthdayRollover(
+        npc = turnedBack ? npc : applyDeterministicBirthdayRollover(
             npc,
             rawSources[0] || null,
             ordinaryUpdate,
@@ -110,7 +115,14 @@ function mergeScanResultHeld(state, rawScanResult, rawOptions = {}) {
             recordSecondaryProfileDiagnostics(result.report, beforeDiagnosticNpc, npc, durableUpdate, continuityOptions, diagnosticNpcRegistry);
             recordBirthdayDiagnostic(result.report, beforeDiagnosticNpc, npc, ordinaryUpdate, options, calendar, referenceDate);
         }
-        const finalNpc = withAppearanceDerivedApparentAge(npc, ordinaryUpdate?.appearance || rawNpc.appearance);
+        const looked = withAppearanceDerivedApparentAge(npc, ordinaryUpdate?.appearance || rawNpc.appearance);
+        // Only a person this scan read, counted from this reply's date: a first exact age (a year the reads above put on a made-up birthday is
+        // counted again from today), or a rough year from their looks.
+        const first = rawSources.every(source => !/^\d{1,3}$/.test(String(source.age ?? '').trim())
+            && (source.birthDateYearSource === 'apparent' || !normalizeCalendarDate(source.birthDate, calendar)?.year));
+        const uncounted = first && looked.birthDateSource === 'generated' && looked.birthDateYearSource === 'derived'
+            ? { ...looked, birthDate: { ...looked.birthDate, year: null }, birthDateYearSource: '' } : looked;
+        const finalNpc = ordinaryUpdate && !isTerminalNpcDeath(looked) ? anchorRecordedAge(uncounted, calendar, referenceDate) : looked;
         const changeBase = rawSources[0] ? normalizeNpcRecord(rawSources[0]) : null;
         return stampFieldChanges(changeBase, finalNpc, Math.trunc(Number(result.state?.turn ?? sourceState?.turn)), options.storyDay,
             Number.isInteger(options.sourceMessageId) ? options.sourceMessageId : null);

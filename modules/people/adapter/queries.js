@@ -8,6 +8,8 @@
 
 import { normalizeRelationshipMilestones, normalizeRelationshipProgress } from '../core/core-relationship-model.js';
 import { goneTarget, ownerTargets } from '../npc-api/dossier-target.js';
+import { createListMemo } from './list-memo.js';
+import { pageHandles } from '../runtime/handles.js';
 import { FEATURE_SOCIAL, SOCIAL_QUERY, createNpcPart, normalizeSecrets } from '../meters/npc-meters.js';
 import { ownersOf } from '../meters/npc-meters-parts/owners.js';
 import { normalizeLimits, presetCatalog } from '../meters/npc-meters-presets.js';
@@ -44,21 +46,20 @@ export function createQueriesPart(session, deps) {
 
     // ---- queries (read-only; fresh plain copies; empty while Delta is off or still loading) ----
 
+    // (inside a view read one list answers each person's query: ./list-memo.js; the UI opens the scope through pageHandles.readScope)
+    const memo = createListMemo();
+    pageHandles.readScope = memo.scope;
     const npcList = () => {
         if (!enabled()) return [];
-        try {
-            const list = suiteApi?.npcs?.();
-            return Array.isArray(list) ? list.filter(npc => npc && typeof npc === 'object') : [];
-        } catch (error) {
-            warn('Story Suite v2 query failed', error);
-            return [];
-        }
+        return memo.list(() => {
+            try { const list = suiteApi?.npcs?.(); return Array.isArray(list) ? list.filter(npc => npc && typeof npc === 'object') : []; } catch (error) { warn('Story Suite v2 query failed', error); return []; }
+        });
     };
     const names = list => list.map(npc => String(npc.name ?? '').trim()).filter(Boolean);
     const presentList = () => npcList().filter(npc => npc.present === true && npc.archived !== true);
     // Delta's own record for a name, alias or id (as npc.dossier finds it), or null. A dossier's own name never reaches another person who has it as an alias.
     const dossierOf = name => {
-        const id = ownerTargets(npcList())(name);
+        const id = memo.per(npcList(), ownerTargets)(name);
         const npc = id ? runtime()?.getNpc?.(id) : null;
         return npc && typeof npc === 'object' ? npc : null;
     };
@@ -276,7 +277,7 @@ export function createQueriesPart(session, deps) {
         /** One NPC's portrait URL by name, alias or id (as npc.dossier finds them), or null (§F11). */
         'npc.portrait': (state, args) => {
             try {
-                const id = ownerTargets(npcList())(args?.name);
+                const id = memo.per(npcList(), ownerTargets)(args?.name);
                 if (!id) return null;
                 const api = runtime();
                 const npc = api?.getNpc?.(id);
@@ -293,7 +294,7 @@ export function createQueriesPart(session, deps) {
         'npc.meters': (state, args) => part.queries['npc.meters'](state, args ?? {}),
         /** npc.cast() → the slice's NPCs with their bars, ladder line and locked-note teasers, present first (the NPC card). */
         'npc.cast': (state, args) => castFor(state, args),
-        /** npc.next({ name }) → the NPC's ladder from here: { rank, next, risk, text } ("what's missing"), or null. */
+        /** npc.next({ name }) → the NPC's ladder from here: { rank, step, next, risk, text } ("what's missing"), or null. */
         'npc.next': (state, args) => part.queries['npc.next'](state, args ?? {}),
         /** npc.awayMemory() → the memory of the last absences (the slice's `keyAway`: { [name key]: { name, aliases, away, returnedAt, presentReplies } }), {} when none. */
         'npc.awayMemory': (state, args) => part.queries['npc.awayMemory'](state, args ?? {}),

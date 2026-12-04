@@ -14,7 +14,7 @@ const mod = extra => ({ id: 'zz-versioned', name: 'Versioned', version: '2.1.0',
 
 test('a module may declare the Story Block it needs, and registers when the host satisfies it', async () => {
     const host = await createHost({ modules: [] });
-    await host.sdk.registerModule(mod({ requires: { storyBlock: '>=2.0.0-alpha.1' } }));
+    await host.sdk.registerModule(mod({ requires: { storyBlock: '>=0.1.0' } }));
     assert.equal(host.sdk.query('zz.ping'), 'pong');
     host.close();
 });
@@ -23,7 +23,7 @@ test('a module needing a newer Story Block is refused with a version message', a
     const host = await createHost({ modules: [] });
     await assert.rejects(
         host.sdk.registerModule(mod({ requires: { storyBlock: '>=9.0.0' } })),
-        error => /needs Story Block|version/i.test(error.message) && !/is not a module field/.test(error.message),
+        error => /needs Story Suite|version/i.test(error.message) && !/is not a module field/.test(error.message),
     );
     host.close();
 });

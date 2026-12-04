@@ -131,7 +131,7 @@ test('deleting the reply that made the people slice keeps the later meter change
     assert.equal(trust(host, 'npc_bo'), 2, 'a later command\'s move survives');
     assert.equal(trust(host, 'npc_cy'), 3, 'and a later change line\'s');
     assert.deepEqual(host.store.problems(), [], 'nothing is skipped');
-    assert.deepEqual(Object.keys(host.head().domains.people).sort(), ['bonds', 'npcs', 'order', 'v'], 'the slice is people\'s initial value with the later writes on it');
+    assert.deepEqual(Object.keys(host.head().domains.people).sort(), ['bonds', 'condition', 'npcs', 'order', 'skillGain', 'v'], 'the slice is people\'s initial value with the later writes on it');
     assert.equal(host.sdk.query('people.hash', { dossiers: true }), null, 'it holds no dossier');
     assertReplay(host, 'after the delete');
     await host.store.rebuild();

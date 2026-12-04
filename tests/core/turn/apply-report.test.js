@@ -48,7 +48,7 @@ test('applyReport: a settle receipt is grouped under its kind\'s module; once tr
 });
 
 // main's changes card (before this step) for the same input: nothing changed, one refused line. Stored from origin/main's template.
-const MAIN_CARD = "\n\n  \n    \n    \n    \n    \n    \n  \n  \n  \n  \n    \n  \n  \n  Nothing changed in the inventory or the scene.\n  \n    \n      \n      not applied: + item x — no such item\n    \n  \n  \n  \n";
+const MAIN_CARD = "\n\n  \n    \n    \n    \n    \n    \n  \n  \n  \n  \n    \n  \n  Nothing changed in the inventory or the scene.\n  \n    \n      \n      not applied: + item x — no such item\n    \n  \n  \n  \n";
 
 test('card: with nothing failed (flag off) the card is byte-identical to main\'s; the row names the module and reason', () => {
     const module = core();

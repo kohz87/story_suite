@@ -28,12 +28,15 @@ export function createCommandLookups({ defs, owners, canonical, held, lifecycle,
         const tail = tails.length <= 1 ? tails[0] ?? null : view => {
             const lines = [];
             const optional = [];
+            let before = null;
             for (const item of tails) {
                 const out = item(view) ?? {};
                 if (Array.isArray(out.lines)) lines.push(...out.lines);
                 if (Array.isArray(out.optional)) optional.push(...out.optional);
+                // (the first part that names the line its optional ones go before decides it: prompt-parts/assemble.js)
+                if (before === null && typeof out.optionalBefore === 'string') before = out.optionalBefore;
             }
-            return { lines, optional };
+            return { lines, optional, ...(before === null ? {} : { optionalBefore: before }) };
         };
         return { static: joined, tail };
     }
@@ -52,7 +55,10 @@ export function createCommandLookups({ defs, owners, canonical, held, lifecycle,
         // `after: ['place', 'mount']` (a kind that reads what other kinds' lines of the same reply set up, such as Story Director's trip): its
         // lines run after the reply's lines of those kinds, whatever order the narrator wrote them in. Words that are no kind are left out.
         const after = Array.isArray(spec.after) ? [...new Set(spec.after.map(word => canonical.get(String(word ?? '').toLowerCase())).filter(Boolean))] : [];
-        return { moduleId: def.id, kind, grammar: grammarOf(spec), apply: def.capture.apply, feature: featureOf(spec), off: off(spec), display: displayOf(spec), ...(after.length ? { after } : {}) };
+        // `runsLast: true`: its lines run behind all the reply's other lines. `ruleMark: '<name>'`: only a reply carrying that rule mark has the kind; in any other its lines are told as unknown.
+        // `split(line, { rules, query, settings })`: the lines one written line is run as, or null to run it as written (turn/capture-split.js).
+        const ordering = { ...(after.length ? { after } : {}), ...(spec.runsLast === true ? { runsLast: true } : {}), ...(typeof spec.ruleMark === 'string' && spec.ruleMark ? { ruleMark: spec.ruleMark } : {}), ...(typeof spec.split === 'function' ? { split: spec.split } : {}) };
+        return { moduleId: def.id, kind, grammar: grammarOf(spec), apply: def.capture.apply, feature: featureOf(spec), off: off(spec), display: displayOf(spec), ...ordering };
     }
 
     // The feature a command belongs to (a capture.<kind> command: its kind's), or null.

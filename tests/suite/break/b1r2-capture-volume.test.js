@@ -7,7 +7,8 @@
 // B4-12): while the reply is captured, every key Object.keys/entries/values hands out is counted (the copies,
 // diffs, freezes, checks and look-ups all walk objects that way), and every node given to structuredClone.
 // - The key budget is the old time bound at the reference rate (about 8.5 million keys a second for this
-//   capture unloaded: 6 s ≈ 50 million, so 40 million; 3 s → 12 million for the first test).
+//   capture unloaded: 6 s ≈ 50 million, so 40 million; 3 s → 12 million for the first test, then 20 million when gear became always on: every
+//   `+ item` line now asks `items.carry` once, and a query costs the state view the registry builds for it, about 40 thousand keys here).
 // - structuredClone gets at most 100 nodes per line, whatever the state holds: no line copies the state.
 // - Backstop: the fastest of three captures of the same reply (the reply, then two swipes to the same text)
 //   is checked against a same-run plain capture and a 10 s ceiling; the separate 6 s case is unchanged.
@@ -78,7 +79,7 @@ test('a 150-line reply after five such replies stays within its counted and rela
     for (let r = 0; r < 5; r += 1) await host.send('More.', reply('Things.', Array.from({ length: 150 }, () => `+ item Thing ${k += 1}`)));
     const { work, perLineClone, fastest } = await measure(host, reply('Things.', Array.from({ length: 150 }, () => `+ item Thing ${k += 1}`)), 150);
     t.diagnostic(`sixth reply: ${work.keys} keys, ${perLineClone.toFixed(1)} cloned nodes a line, fastest of 3: ${Math.round(fastest)} ms; baseline ${Math.round(baseline)} ms`);
-    assert.ok(work.keys < 12_000_000, `the sixth reply walked ${work.keys} keys`);
+    assert.ok(work.keys < 20_000_000, `the sixth reply walked ${work.keys} keys`);
     assert.ok(perLineClone <= CLONE_PER_LINE, `${perLineClone} nodes cloned per line`);
     assertCaptureTiming(fastest, baseline);
 });

@@ -1,0 +1,90 @@
+// Scripted chats with no usable start line, whose output the build before the start line (646fa9262) recorded in fixtures/before-start-line.json: every
+// request and extension prompt, the state, each message's text and record. Only code that build has is imported here, so the same script ran on it.
+import { createHash } from 'node:crypto';
+
+import { castPlans } from '../../../../modules/cast/cast/index.js';
+import { aiMessage, createHost } from '../../../../testkit/index.js';
+import { createModule } from '../../../../modules/director/module.js';
+import { seedCrypto } from '../../../suite/qa/helpers/seeded.js';
+
+const person = (id, name, place) => ({ id, name, kind: 'companion', birthday: '4 5, 570', history: `${name} lives here.`, look: 'plain', start: { place, goal: `${name} wants quiet` } });
+const PACK = JSON.stringify({
+    id: 'startline', version: '1.0.0', name: 'Start line', format: 4, kind: 'world', requires: { suite: '^0.1' },
+    content: {
+        start: { date: { year: 611, month: 10, day: 1, hour: 7 }, place: 'bluewatch', world: { set: ['unrest@Bluewatch'], facts: ['early-flood'] } },
+        places: [{ id: 'bluewatch', name: 'Bluewatch', x: 0, y: 0, kind: 'village' }, { id: 'hulkrow', name: 'Hulkrow', x: 900, y: 900, kind: 'town' }],
+        conditions: [{ name: 'unrest', scope: 'place', fades: 'until cleared', means: 'Crowds in the streets.' }],
+        cast: [person('officer', 'Brenna', 'Bluewatch'), person('docker', 'Odo', 'Hulkrow')],
+    },
+});
+/** The greetings with no usable line: plain prose, and decorative bare headers, with a number and without. */
+export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: '~ Start of Chapter One ~\nMorning comes with tar on the air.', numbered: '~ Start of Chapter 1 ~\nMorning comes with tar on the air.' };
+
+const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
+
+// What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo'];
+// A record's own `mv` and `reply: true` are newer than that build too (gear is always on).
+const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
+export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
+// An old chat's greeting that holds a start line: the earlier build sent it, this one hides it. Both builds' sends are compared without it.
+// (The items sentence the owner approved on 3 Dec, "When someone hands, lends or sells …", is new since that build: compared without it.)
+const GIVEN = ' When someone hands, lends or sells something to you or your party, or you buy for a companion, write + item for it.';
+// (And the Director lines' kind words of 4 Dec, "(kind first: ! agenda Name)".)
+const KIND_FIRST = ' (kind first: ! agenda Name)';
+const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join(''));
+
+async function host() {
+    const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
+    h.features.set('story-director.world-events', true);
+    const installed = await h.packs.packs.install(PACK, { origin: 'pack.json' });
+    if (!installed.ok) throw new Error(JSON.stringify(installed.errors));
+    return h;
+}
+const output = h => ({
+    requests: digest(unsent(h.st.requests)), prompts: digest(unsent(h.st.promptLog)), state: digest(h.head().domains), texts: digest(h.ctx.chat.map(message => [message.mes, message.swipes ?? null])),
+    records: digest(h.ctx.chat.map(message => [message.extra?.storySuite ?? null, (message.swipe_info ?? []).map(slot => slot.extra?.storySuite ?? null)])),
+    problems: digest(h.turn.problems().map(item => [item.code, item.message])),
+});
+const play = async (h, act) => { castPlans.clear(); await act(); };
+
+/** A chat from its greeting: sends, a swipe, a Continue, a Re-read and a middle delete. → its output digests. */
+export async function newChat(greeting) {
+    const restore = seedCrypto(42);
+    const h = await host();
+    try {
+        await h.st.loadChat([aiMessage(greeting)]);
+        await play(h, () => h.send('Go on.', reply('The day passes.', ['~ place Bluewatch', '+ present Brenna'])));
+        await play(h, () => h.swipe(reply('Again.', ['! time +2h'])));
+        await play(h, () => h.cont(' And on.'));
+        await play(h, () => h.send('Go on.', reply('Later.', ['! time +1d', '~ place Hulkrow'])));
+        await play(h, () => h.send('Go on.', reply('Night.')));
+        await play(h, () => h.sdk.reread(2));
+        await play(h, () => h.st.deleteMessage(4));
+        return output(h);
+    } finally { h.close(); restore(); }
+}
+
+/** One reply of a chat, as an earlier build saves it. → its messages. */
+export async function savedChat(greeting) {
+    const restore = seedCrypto(7);
+    const h = await host();
+    try {
+        await h.st.loadChat([aiMessage(greeting)]);
+        await play(h, () => h.send('Go on.', reply('The day passes.', ['~ place Bluewatch'])));
+        return structuredClone(h.ctx.chat);
+    } finally { h.close(); restore(); }
+}
+
+/** A saved chat opened and played on: a swipe of its first reply, then another send. → its output digests. */
+export async function reopened(chat) {
+    const restore = seedCrypto(11);
+    const h = await host();
+    try {
+        await h.st.loadChat(structuredClone(chat));
+        const loaded = output(h);
+        await play(h, () => h.swipe(reply('Again.')));
+        await play(h, () => h.send('Go on.', reply('Later.')));
+        return { loaded, played: output(h) };
+    } finally { h.close(); restore(); }
+}

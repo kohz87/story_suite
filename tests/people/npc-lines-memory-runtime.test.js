@@ -34,6 +34,16 @@ test('the per-reply cap holds after the runtime rewrote the reply\'s records: a 
     same(s, 'replay equals live');
 });
 
+test('a why: memory\'s saved meter move survives the runtime\'s rewrite of the record', async () => {
+    const s = await suite({ lines: true });
+    await s.say(['~ npc Oren | trust: +1 | why: He gave back the stolen ring']);
+    const moves = () => Object.values(people(s).npcs.npc_oren.memoryStamps).map(stamp => stamp.v);
+    assert.deepEqual(moves(), [[{ meter: 'trust', amount: 1 }]]);
+    await runtimeWrite(s);
+    assert.deepEqual(moves(), [[{ meter: 'trust', amount: 1 }]]);
+    same(s, 'replay equals live');
+});
+
 test('through the people sync with the lines-mode keep: the stub\'s empty container survives, so a middle delete leaves the later memory', async () => {
     const s = await suite({ lines: true });
     const sdk = s.host.sdk;

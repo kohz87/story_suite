@@ -1,4 +1,4 @@
-// Settings › Tools › Chat data on a live host: Export this chat's people goes through the real port to NPC State's own export (its public handle)
+// Diagnostics › Export or import a chat's state › Chat data on a live host: Export this chat's people goes through the real port to NPC State's own export (its public handle)
 // and saves the bundle it makes; a chat change while it is made saves nothing; the two rows on deleted and edited replies say what the suite does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { createHost } from '../../../testkit/index.js';
 import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 import { pageHandles } from '../../../modules/people/runtime/handles.js';
@@ -47,7 +47,8 @@ async function live(t, api) {
     doc, host: doc.body, settings: port.view('settings'), renderSection: renderSettingsSection,
     onChange: (key, value) => port.command('settings.set', { key, value }), onAction: (key, value) => port.command('settings.action', { key, value }), onView: (name, args) => port.view(name, args),
   });
-  overlay.open('tools');
+  overlay.open('diagnostics');
+  overlay.el.querySelector('[data-tool="chatdata"]').click();
   const row = key => overlay.el.querySelector(`.srow[data-key="${key}"]`);
   const exportNow = async () => { row('tools.people.export').querySelectorAll('button').find(b => b.textContent === 'Export').click(); await settled(); };
   return { overlay, row, exportNow, saved };
@@ -56,7 +57,7 @@ async function live(t, api) {
 test('Export saves NPC State’s bundle of this chat’s people, and the bundle reads back as those people', async t => {
   const api = fakeNpcState('Ersveil - one');
   const { overlay, row, exportNow, saved } = await live(t, api);
-  assert.ok(overlay.el.querySelector('[data-card="chat-data"]'), 'the Chat data card is drawn on the live Tools page');
+  assert.ok(overlay.el.querySelector('[data-card="chat-data"]'), 'the Chat data card is drawn on the live Diagnostics page');
   await exportNow();
   assert.equal(saved.length, 1, 'one file saved');
   const bytes = new Uint8Array(await saved[0].arrayBuffer());

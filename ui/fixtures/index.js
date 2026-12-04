@@ -1,19 +1,31 @@
-// Builds plain-JSON story-state view-model fixtures and variants (default, rpgOff, fightOpen, empty).
+// Builds plain-JSON story-state view-model fixtures and variants (default, rpgOff, empty).
 
 import { MOMENT } from './moment.js';
 import { buildChat } from './chat.js';
 import { PEOPLE } from './people.js';
-import { partyFixture } from './party.js';
-import { bagFixture } from './bag.js';
-import { fightSceneAnswer, fightHoldScene } from './fight-scene.js';
-import { selectScene } from '../select/interaction.js';
+import { bagTableFixture } from './bag-table.js';
+import { youAnswers } from './you-tab.js';
+import { selectYou } from '../select/you.js';
 import { worldFor } from './world.js';
+import { buildHere } from './here.js';
 import { withWorldEvents } from './world-events.js';
 import { buildJournal } from './journal.js';
 import { buildStory } from './story.js';
+import { buildGame } from './game.js';
 import { buildSettings } from './settings.js';
+import { crowdPeople } from './people-crowd.js';
 import { DOSSIERS, dossierFor, TIES } from './dossier.js';
 import { sceneFixture } from './interaction.js';
+import { trackerAnswers } from './trackers.js';
+import { selectPlayTrackers } from '../select/tracker-groups.js';
+import { trackersForYou, trackersForStory } from '../select/tracker-views.js';
+import { BLOCK_STARTERS } from '../../modules/data-modules/block-starters.js';
+
+// The mock's trackers through the real selectors: the You cut and the Story cut (none in the empty variant).
+function trackersFor(opts) {
+  const model = opts.empty ? { groups: [] } : selectPlayTrackers(trackerAnswers());
+  return { you: trackersForYou(model), story: trackersForStory(model), templates: BLOCK_STARTERS.map(({ id, name, about }) => ({ id, name, about })) };
+}
 
 function resolveOptions(variant) {
   if (typeof variant === 'string') {
@@ -26,8 +38,8 @@ function resolveOptions(variant) {
       focus: 'boat',
       planShown: false,
       fightState: 'choose',
-      bagLoad: 0,
       scene: null,
+      crowd: key === 'crowd',
     };
   }
   const opts = variant && typeof variant === 'object' ? variant : {};
@@ -36,10 +48,10 @@ function resolveOptions(variant) {
     fightOpen: Boolean(opts.fightOpen),
     empty: Boolean(opts.empty),
     notApplied: Boolean(opts.notApplied),
+    crowd: Boolean(opts.crowd),
     focus: opts.focus || 'boat',
     planShown: Boolean(opts.planShown),
     fightState: opts.fightState || 'choose',
-    bagLoad: Number(opts.bagLoad) || 0,
     scene: opts.scene || null,
     sceneLong: Boolean(opts.sceneLong),
     sceneFight: Boolean(opts.sceneFight),
@@ -127,9 +139,7 @@ function buildChanges(opts) {
 function buildNeedsYou(opts) {
   if (opts.empty) return [];
   const items = [];
-  if (opts.fightOpen) items.push({ ...MOMENT.needs.fight });
   items.push({ ...MOMENT.needs.overdue });
-  if (opts.rpg) items.push({ ...MOMENT.needs.points });
   return items;
 }
 
@@ -180,13 +190,15 @@ function buildPeople(opts, hereList) {
     };
   }
   const hereIds = new Set(hereList.map(p => p.personId));
+  const crowd = opts.crowd ? crowdPeople() : { here: [], elsewhere: [], deceased: [] };
   const elsewhere = PEOPLE.cast
     .filter(p => p.at === 'away' && !hereIds.has(p.personId))
-    .map(p => ({ ...p, meters: { ...p.meters } }));
+    .map(p => ({ ...p, meters: { ...p.meters } })).concat(crowd.elsewhere);
   const deceased = PEOPLE.cast
     .filter(p => p.at === 'dead')
-    .map(p => ({ ...p, meters: { ...p.meters }, death: { ...p.death } }));
+    .map(p => ({ ...p, meters: { ...p.meters }, death: { ...p.death } })).concat(crowd.deceased);
   const dormant = PEOPLE.cast.filter(p => p.at === 'dormant');
+  hereList = [...hereList, ...crowd.here];
   const active = [...hereList, ...elsewhere];
   return {
     filter: 'all',
@@ -211,24 +223,26 @@ export function fixture(variant = 'default') {
   const hereList = buildHereList(opts);
   const changes = buildChanges(opts);
   const needsYou = buildNeedsYou(opts);
+  const trackers = trackersFor(opts);
+  const game = buildGame({ empty: opts.empty, planShown: opts.planShown });
 
   return {
     // The open interaction (the activity tab): present only when asked for, so every other fixture is as it was.
-    ...(opts.scene && !opts.sceneFight ? { scene: sceneFixture(opts.scene, { long: opts.sceneLong }) } : {}),
+    ...(opts.scene ? { scene: sceneFixture(opts.scene, { long: opts.sceneLong }) } : {}),
     card: buildCard(opts),
     now: buildNow(opts, hereList, changes, needsYou),
     chat: buildChat(opts, hereList, changes),
     people: buildPeople(opts, hereList),
-    party: opts.rpg ? partyFixture() : null,
-    bag: bagFixture({ rpg: opts.rpg, load: opts.bagLoad }),
-    // the open fight, as the activity host gets it (the Fight tab); its offer moment is the waiting fight (the pause before the message goes out)
-    fight: opts.fightOpen && opts.fightState === 'offer' && !opts.sceneFight ? fightHoldScene()
-      : opts.fightOpen || (opts.scene && opts.sceneFight) ? selectScene(fightSceneAnswer(opts.fightState, { scene: opts.sceneFight ? opts.scene : null })) : null,
+    you: { ...selectYou(youAnswers()), trackers: trackers.you },
+    // (the groups the table draws; `items` are the item sheet's rows for Edit)
+    bag: bagTableFixture({ rpg: opts.rpg }),
     world: opts.worldEvents && !opts.empty ? withWorldEvents(worldFor(opts.fightOpen ? 'fightOpen' : 'default')) : worldFor(opts.empty ? 'empty' : opts.fightOpen ? 'fightOpen' : 'default'),
-    journal: buildJournal({ rpg: opts.rpg, empty: opts.empty }),
+    here: buildHere(hereList),
+    journal: { ...buildJournal({ rpg: opts.rpg, empty: opts.empty }), news: worldFor(opts.empty ? 'empty' : 'default').news },
     story: buildStory({ empty: opts.empty, planShown: opts.planShown }),
+    // (People lists the cast, so a card opens its dossier; buildGame alone keeps the mock's sample for the page's own tests and screenshots)
+    game: { ...game, story: { ...game.story, trackers: trackers.story, trackerTemplates: trackers.templates }, people: buildPeople(opts, hereList) },
     settings: buildSettings({ rpg: opts.rpg, worldEvents: opts.worldEvents }),
-    // (no join card with the RPG off: rpg.partyAdd is not answered then)
-    dossier: Object.fromEntries(Object.keys(DOSSIERS).map(id => [id, opts.rpg ? dossierFor(id) : { ...dossierFor(id), partyAdd: null }])),
+    dossier: Object.fromEntries(Object.keys(DOSSIERS).map(id => [id, dossierFor(id)])),
   };
 }

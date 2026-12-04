@@ -78,11 +78,8 @@ function measure() {
   };
 }
 
-// Each host: the shared kit sheet (Journal's quest editor), a Party sheet (Stats), a Bag sheet (an item, its own header), World's place sheet.
+// Each host: World's place sheet. (The quest editor and the Bag item are edit windows now: tests/ui/rendered/item-edit-layout.test.js and the edit-window tests; the kit sheet's own frame: kit-sheet-scrim.test.js.)
 const SHEETS = [
-  { name: 'quest editor', tab: 'journal', clicks: ['.qedit'], foot: true },
-  { name: 'Party Stats', tab: 'party', clicks: ['.sv[data-stat="STR"]'], foot: true },
-  { name: 'Bag item', tab: 'bag', clicks: ['.itm[data-stack="spare-dagger"]'], foot: true },
   { name: 'World place', tab: 'world', clicks: ['g[data-pl="auvoth"]'], foot: false },
 ];
 
@@ -99,7 +96,7 @@ for (const [width, height] of [[1280, 800], [1920, 1080]]) {
           const m = await page.evaluate(measure);
           const w = win(width, height);
           assert.deepEqual([m.ov.x, m.ov.y, m.ov.w, m.ov.h], [w.x, w.y, w.w, w.h], 'the dim covers the floating window, card column included');
-          assert.equal(m.scrim, theme === 'dark' ? 'rgba(6, 8, 16, 0.58)' : 'rgba(30, 26, 60, 0.34)');
+          assert.equal(m.scrim, 'rgba(6, 8, 16, 0.58)');
           assert.equal(m.blur, 'blur(3px)');
           assert.equal(m.panel.w, 640);
           assert.equal(m.panel.x, w.x + (w.w - 640) / 2, 'centred in the window');
@@ -120,47 +117,3 @@ for (const [width, height] of [[1280, 800], [1920, 1080]]) {
     }
   }
 }
-
-test('desktop sheet, short window: the middle scrolls under a pinned head and action row', async t => {
-  if (ctx.skip) return t.skip(ctx.skip);
-  const page = await open(1280, 500, 'dark', 'journal', ['.qedit']);
-  try {
-    const top = await page.evaluate(measure);
-    assert.ok(top.scroll[0] > top.scroll[1], `the quest editor scrolls at 1280×500: ${top.scroll}`);
-    assert.equal(top.panel.h, win(1280, 500).h - 48, 'the panel fills the floating window (the screen less 48 px) less the dim\'s 24 px each side');
-    assert.equal(top.foot.y + top.foot.h, top.panel.y + top.panel.h - 1, 'the action row is on the bottom edge before scrolling');
-    await page.evaluate(() => { const p = [...document.querySelectorAll('#hx-frame .sh-panel')].pop(); p.scrollTop = p.scrollHeight; });
-    await settle(page);
-    const end = await page.evaluate(measure);
-    assert.equal(end.head.y, end.panel.y + 1, 'the head stays at the top after scrolling');
-    assert.equal(end.foot.y + end.foot.h, end.panel.y + end.panel.h - 1, 'the action row stays on the bottom edge');
-  } finally {
-    await page.close();
-  }
-});
-
-test('under 1100 px the sheets are unchanged: the quest editor is the 460 px sheet over the .45 dim at 820, a bottom sheet at 390', async t => {
-  if (ctx.skip) return t.skip(ctx.skip);
-  for (const width of [390, 820]) {
-    const page = await open(width, 900, 'dark', 'journal', ['.qedit']);
-    try {
-      const m = await page.evaluate(measure);
-      assert.equal(m.scrim, 'rgba(6, 8, 16, 0.45)');
-      assert.equal(m.panel.w, width === 390 ? 390 : 460);
-      assert.equal(m.foot, null, 'no pinned action row');
-    } finally {
-      await page.close();
-    }
-  }
-});
-
-test('desktop: the New character wizard keeps its own frame (not the 640 sheet)', async t => {
-  if (ctx.skip) return t.skip(ctx.skip);
-  const page = await open(1280, 800, 'dark', 'now', [], '&wizard=who');
-  try {
-    const w = await page.evaluate(() => Math.round(document.querySelector('#hx-frame .sh-ov.wz .sh-panel').getBoundingClientRect().width));
-    assert.notEqual(w, 640);
-  } finally {
-    await page.close();
-  }
-});

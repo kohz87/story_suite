@@ -52,3 +52,17 @@ test('an unknown person, an id change, a bad field and image bytes are refused a
     assert.equal((await host.sdk.command('people.follow', { id: 'npc_ann', on: 'yes' })).code, 'INVALID');
     assert.deepEqual(plain(host.head().domains.people), before);
 });
+
+test('travelling with you is its own mark: set and cleared by the dossier\'s command, apart from the Follow star, and listed by people.travelling', async t => {
+    const host = await rig(t);
+    assert.equal((await host.sdk.command('people.follow', { id: 'npc_ann', on: true })).ok, true);
+    assert.deepEqual(host.sdk.query('people.travelling'), [], 'followed is not travelling');
+    assert.equal((await host.sdk.command('people.withYou', { id: 'npc_ann', on: true })).ok, true);
+    assert.equal(ann(host).withYou, true);
+    assert.deepEqual(host.sdk.query('people.travelling'), [{ id: 'npc_ann', name: 'Ann', aliases: [], present: false }]);
+    assert.equal((await host.sdk.command('people.withYou', { id: 'npc_ann', on: false })).ok, true);
+    assert.equal(Object.hasOwn(ann(host), 'withYou'), false);
+    assert.equal(ann(host).followed, true);
+    assert.equal((await host.sdk.command('people.withYou', { id: 'npc_ann' })).code, 'INVALID');
+    for (const index of carriers(host.ctx.chat)) assert.deepEqual(plain(host.store.at(index)), plain(rebuildAt(host.ctx.chat, index).state), `carrier ${index}`);
+});

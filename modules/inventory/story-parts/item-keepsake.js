@@ -1,0 +1,79 @@
+// The story lines that give an item to a person and take it back (B2 item 3): `- item Yew bow | to: Sai` and `+ item Yew bow | from: Sai`.
+// A person NPC State does not hold keeps no keepsake, so such a line is the ordinary loss or gain it always was.
+
+import { labelOf } from '../../scene/domains/common.js';
+import { cleanName, resolveDef } from '../../scene/names.js';
+import { keepsakeLineOf } from '../keepsake-line.js';
+import { keepsakeNamed, keepsakePeople, personNamed } from '../keepsake-people.js';
+import { giveAway, takeBack } from '../edit-parts/keepsake-edit.js';
+import { knownDef, unbound, stacksOf, take } from '../stacks.js';
+import { itemText } from '../validate.js';
+
+const locked = (ctx, person) => {
+    if (person.locked) ctx.fail('REFUSED', `${person.name}'s keepsakes are locked by you.`);
+};
+
+/**
+ * A `- item … | to: Person` line: `{ result }` when it was a gift to a person NPC State holds; `{ notUsed }` when it names someone it does
+ * not (the loss then runs as usual, with that reason where NPC State holds anyone); null for any other line. `qty`: the line's count.
+ */
+export function giveLine(ctx, inv, line, name, qty) {
+    const said = keepsakeLineOf(line);
+    if (said?.op !== 'give') return null;
+    const person = personNamed(ctx, said.person);
+    if (!person) {
+        const anyone = keepsakePeople({ domains: { people: ctx.read('people') } }).length > 0;
+        return anyone ? { notUsed: `NPC State has no one called ${said.person}, so no keepsake was made` } : null;
+    }
+    const def = knownDef(ctx, inv, name);
+    if (qty !== 1) ctx.fail('REFUSED', 'A keepsake is one item: give one at a time.');
+    const stack = unbound(ctx, inv, stacksOf(inv, def.id))[0] ?? ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
+    locked(ctx, person);
+    const data = { def: def.id, qty: 1, to: person.name };
+    // (a `~ npc … keepsake:` line told it already: the item leaves your Bag, and their list gains no second one)
+    if (keepsakeNamed(person, def.name)) {
+        take(inv, stack, 1);
+        return { result: { summary: `${person.name} has your ${def.name}.`, data, narrate: false, notUsed: `${person.name} already has a keepsake called ${def.name}, so it was not added twice` } };
+    }
+    giveAway(ctx, inv, stack, person);
+    return { result: { summary: `${person.name} keeps your ${def.name}.`, data, narrate: false } };
+}
+
+/**
+ * A gained item's `| to: Person` (owner, 3 Dec): one of the new pieces goes to that person NPC State holds, as a keepsake (their Equipment); the
+ * rest stays yours. → a sentence for the summary, `{ notUsed }` when it could not (no such person, locked, already has one), or null without `to:`.
+ */
+export function giveOnGain(ctx, inv, line, def, stackIds) {
+    const to = labelOf(line, 'to');
+    if (to === null || !String(to).trim()) return null;
+    const person = personNamed(ctx, to);
+    if (!person) return { notUsed: `NPC State has no one called ${String(to).trim().slice(0, 40)}, so ${def.name} stays with you` };
+    if (person.locked) return { notUsed: `${person.name}'s keepsakes are locked by you, so ${def.name} stays with you` };
+    if (keepsakeNamed(person, def.name)) return { notUsed: `${person.name} already has ${def.name}, so this one stays with you` };
+    const stack = [...(stackIds ?? [])].map(id => inv.stacks[id]).find(lot => lot && lot.owner === 'party' && lot.qty > 0);
+    if (!stack) return null;
+    giveAway(ctx, inv, stack, person);
+    return { said: `${person.name} keeps the ${def.name}.` };
+}
+
+/**
+ * A `+ item … | from: Person` line where Person holds a keepsake of that name: the item is yours again (the result), else null. `carry(def)`
+ * holds it to what you can carry (it answers whether you are now encumbered) before anything changes.
+ */
+export function takeLine(ctx, inv, line, env, name, qty, carry) {
+    const from = labelOf(line, 'from');
+    const person = from === null ? null : personNamed(ctx, from);
+    if (!person) return null;
+    const found = resolveDef(inv, name);
+    const kept = keepsakeNamed(person, name, found.status === 'found' ? inv.defs[found.id].name : cleanName(name));
+    if (!kept || keepsakeLineOf(line, [from])?.op !== 'take') return null;
+    if (qty !== 1) ctx.fail('REFUSED', 'A keepsake is one item: take back one at a time.');
+    locked(ctx, person);
+    let heavy = false;
+    const { def, stack } = takeBack(ctx, inv, person, kept, env, { story: true, before: made => { heavy = carry(made); } });
+    return {
+        summary: `You take ${itemText(def.name, 1)} back from ${person.name}.`,
+        data: { def: def.id, qty: 1, owner: 'party', stacks: [stack], from: person.name, ...(heavy ? { encumbered: true } : {}) },
+        narrate: false,
+    };
+}

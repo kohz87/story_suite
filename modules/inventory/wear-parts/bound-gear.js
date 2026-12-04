@@ -4,7 +4,7 @@ import { isPlainObject } from '../../scene/domains/common.js';
 import { COND_MAX, condOf, RPG_MODULE } from '../state.js';
 import { ownerArg, boundName, addStack } from '../stacks.js';
 
-// `inventory.stow { owner }` (`story-block.gear`, a module's call: the party module's leave): the pieces bound to `owner` leave the inventory with
+// `inventory.stow { owner }` (a module's call: the party module's leave): the pieces bound to `owner` leave the inventory with
 // them. They are set aside in `kept[owner]` (def, quantity, the slot they were worn in, note, condition as it stands: the events folded into one
 // number, so what wear they took stays), and their condition events go with them. Nothing is lost: `inventory.restore` brings them back.
 export function stow(ctx, payload) {
@@ -33,7 +33,7 @@ export function stow(ctx, payload) {
     return { summary: `${boundName(ctx, owner)}'s gear leaves with them: ${names.join(', ')}.`, data: { owner, items: names, stacks: pieces.map(stack => stack.id) }, narrate: false };
 }
 
-// `inventory.restore { owner }` (`story-block.gear`, a module's call: the party module's return): what `inventory.stow` set aside comes back, once
+// `inventory.restore { owner }` (a module's call: the party module's return): what `inventory.stow` set aside comes back, once
 // (the record is emptied), bound again, in the condition it left in, worn in the slot it was worn in when that slot is free (else carried).
 export function restore(ctx, payload) {
     if (ctx.caller !== RPG_MODULE) ctx.fail('REFUSED', 'Gear comes back with a member when they return to the party, not from a button, an event or another module.');

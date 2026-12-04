@@ -2,7 +2,7 @@
 
 import { MAX_CHANGE_LINES } from './limits.js';
 
-export const HOST_SETTINGS_DEFAULTS = Object.freeze({ tailBudget: 1500, contextShare: 40, maxChangeLines: MAX_CHANGE_LINES, callQueue: true, keepRecentBlocks: true, panelStyle: 'glass', glassStrength: 50, font: 'nunito', textSize: '100', sendPending: true, quickConnection: '', backgroundConnection: '', sealHistory: true });
+export const HOST_SETTINGS_DEFAULTS = Object.freeze({ tailBudget: 1500, contextShare: 40, maxChangeLines: MAX_CHANGE_LINES, callQueue: true, keepRecentBlocks: true, font: 'nunito', textSize: '100', sendPending: true, quickConnection: '', backgroundConnection: '', sealHistory: true });
 export const HOST_SETTINGS_SCHEMA = Object.freeze({
     tailBudget: Object.freeze({
         type: 'int', min: 100, max: 20000, label: 'Notes per reply (tokens)',
@@ -18,7 +18,7 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
     }),
     callQueue: Object.freeze({
         type: 'bool', label: 'Run extra calls one at a time per connection',
-        help: 'Story Suite\'s own model calls (Delta\'s scan, the arc planner, Assist) wait for each other when they use the same connection profile, so a local server that answers one request at a time is never asked twice at once. Calls on different profiles still go side by side.',
+        help: 'Story Suite\'s own model calls (Delta\'s scan, the arc planner, Assist) wait for each other when they use the same connection profile. One exception: a call the reply waits on does not wait for a background call already running, so those two can run at once (a server that answers one request at a time takes them in turn). Calls on different profiles still go side by side.',
     }),
     // keep-blocks.js: the history keeps the narrator's own change blocks on its two newest replies (default on).
     keepRecentBlocks: Object.freeze({
@@ -33,25 +33,13 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
     // The Models page's two roles (core/model-call/connection-for.js): '' is the chat's connection. Story is always the chat's.
     quickConnection: Object.freeze({
         type: 'profile', label: 'Quick helpers connection',
-        help: 'The connection for the short calls a reply waits on: the check roll before the reply, the set-up of a story interaction and cast moves. Same as chat: the chat\'s connection.',
+        help: 'The connection for the short calls a reply waits on: the check roll before the reply and the set-up of a story interaction. Cast moves use it too, in the background. Same as chat: the chat\'s connection.',
     }),
     backgroundConnection: Object.freeze({
         type: 'profile', label: 'Background connection',
         help: 'The connection for work no reply waits on: arc plans and the NPC State scan. Same as chat: the chat\'s connection.',
     }),
-    // Story Suite's look (src/v2/view/theme.js): the panels and the font, for every Story Suite screen.
-    panelStyle: Object.freeze({
-        type: 'choice', label: 'Panel style', options: Object.freeze([
-            Object.freeze({ value: 'glass', label: 'Glass' }),
-            Object.freeze({ value: 'solid', label: 'Solid' }),
-            Object.freeze({ value: 'sillytavern', label: 'Follow SillyTavern' }),
-        ]),
-        help: 'How Story Suite\'s panels look. Glass: see-through panels over your background. Follow SillyTavern: its own colours and blur only. Light or dark follows your SillyTavern theme either way.',
-    }),
-    glassStrength: Object.freeze({
-        type: 'int', min: 30, max: 90, form: 'slider', label: 'Glass strength (%)',
-        help: 'How dense the Glass panels are. With Panel background On, low shows more of the picture through them and high is easier to read on a busy one; with it Off, high lifts the cards further off the plain colour. Follow SillyTavern ignores it.',
-    }),
+    // Story Suite's look: the font and the text size, for every Story Suite screen.
     font: Object.freeze({
         type: 'choice', label: 'Font', options: Object.freeze([
             Object.freeze({ value: 'nunito', label: 'Nunito (soft and round)' }),
@@ -71,6 +59,6 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
     // The "Send pending" note above the message box: read only by the old view's note (removed at B4-4), so the row has no effect now.
     sendPending: Object.freeze({
         type: 'bool', label: 'Send pending note',
-        help: 'Shows a small note above the message box when a Send could not go yet (the story is still finishing, or a fight start is holding it), and sends your text once by itself when the story is free. It never changes what you typed.',
+        help: 'Shows a small note above the message box when a Send could not go yet (the story is still finishing, or a start is holding it), and sends your text once by itself when the story is free. It never changes what you typed.',
     }),
 });

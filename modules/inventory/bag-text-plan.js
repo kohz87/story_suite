@@ -1,0 +1,85 @@
+// The edited Bag text as one Bag Edit (H20; H22 Bag v4): the text the window opened with and the text now, read and matched line to line
+// (bag-text-match.js) and carrier to carrier (bag-text-carriers.js), become the one `inventory.bagEdit` payload of the Save: renames,
+// counts, notes, groups and moves of your items, new items, deletes, keepsakes taken back, new, moved, renamed and deleted carriers and their
+// numbers (a thing you have turned into one included), and the limits written on a person or a place. Pure.
+
+import { parseBagText } from './bag-text-parse.js';
+import { matchBagLines } from './bag-text-match.js';
+import { bagTextChecks } from './bag-text-checks.js';
+import { lineOps } from './bag-text-ops.js';
+import { carrierOps } from './bag-text-carriers.js';
+import { limitOps } from './bag-text-limits.js';
+import { readPurse } from './bag-text-purse.js';
+
+// The purse line's change (H25): `{ op, errors, amount }`. `op` is the payload's `purse` (`{ amount, starting? }`) when the line reads as
+// another amount than the model's; `amount` what the purse is after the Save (null when the model has none). Removing the line changes nothing.
+function purseOp(model, parsed) {
+  const now = Number.isFinite(model?.purse) ? model.purse : null;
+  if (!parsed.purse || now === null) return { op: null, errors: [], amount: now };
+  const read = readPurse(parsed.purse.text, model.currency);
+  if (read.error) return { op: null, errors: [{ line: parsed.purse.line, message: `Line ${parsed.purse.line}: ${read.error}` }], amount: now };
+  return { op: read.amount === now ? null : { amount: read.amount, ...(model.starting === true ? { starting: true } : {}) }, errors: [], amount: read.amount };
+}
+
+/**
+ * The start text read, with each line's ref and the carriers the Bag has (`known`, for reading the edited text): `{ before, known }`.
+ * `model` gives each carrier's kind as stored.
+ */
+export function readStart(model, start, ctx = {}) {
+  const before = parseBagText(start.text, ctx);
+  for (const item of before.items) item.ref = start.refs[item.line - 1] ?? null;
+  const kinds = new Map((model?.items ?? []).filter(item => item.carrier).map(item => [item.stack, item.carrier.kind]));
+  const known = new Map();
+  for (const carrier of before.carriers.values()) {
+    carrier.stack = start.refs[carrier.line - 1]?.carrier ?? null;
+    known.set(carrier.key, { carry: carrier.carry, kind: kinds.get(carrier.stack) ?? carrier.kind });
+    if (kinds.has(carrier.stack)) carrier.kind = kinds.get(carrier.stack);
+  }
+  return { before, known };
+}
+
+/**
+ * `model` the Bag Edit model; `start` = `{ text, refs }` (bagText); `text` the edited text; `ctx` = `{ reader, people }` (parseBagText's).
+ * → `{ payload, errors, parsed, fresh, purse }`: `payload` is null when nothing changed or a line is wrong; `errors` `[{ line, message }]` in line
+ * order; `parsed` the edited text read (without a line a header turned into its carrier, which is shown as that header); `fresh` the keys
+ * of its groups the start text did not have; `purse` what the purse is after the Save (H25: the purse line, sent as `purse` when it
+ * changes, `starting` while `model.starting` says the story has not begun), null when the model has none.
+ */
+export function planBagText(model, start, text, ctx = {}) {
+  const { before, known } = readStart(model, start, ctx);
+  let parsed = parseBagText(text, { ...ctx, known });
+  const had = new Set(before.groups.map(group => group.key));
+  const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
+  const purse = purseOp(model, parsed);
+  const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh, purse: purse.amount });
+  if (parsed.errors.length || purse.errors.length) return done([...parsed.errors, ...purse.errors]);
+  const matched = matchBagLines(before.items, parsed.items);
+  const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
+  const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs);
+  // (a line a header turned into its carrier is that header now: deleted, it changes nothing more; still written, it is a line error and the
+  // preview and the loads count the thing once, as its header)
+  const twice = new Set(matched.pairs.filter(([start]) => carriers.turned.has(start)).map(([, now]) => now));
+  const once = list => list.filter(item => !twice.has(item));
+  if (twice.size) parsed = { ...parsed, items: once(parsed.items), groups: parsed.groups.map(group => ({ ...group, items: once(group.items) })) };
+  const pairs = matched.pairs.filter(([start]) => !carriers.turned.has(start));
+  const removed = matched.removed.filter(start => !carriers.turned.has(start));
+  const { added } = matched;
+  const checks = bagTextChecks(pairs, added, stack => items.get(stack)?.defId ?? stack, stack => items.get(stack)?.name ?? null);
+  const lines = lineOps({ items, pairs, removed, added, ids: carriers.ids, startIds: carriers.startIds });
+  const errors = [...checks, ...carriers.errors, ...lines.errors];
+  if (errors.length) return done(errors);
+  const table = { add: lines.table.add, edit: [...carriers.renames.map(row => ({ stack: row.stack, name: row.name })), ...lines.table.edit], delete: [...lines.table.delete, ...carriers.deletes] };
+  const limits = limitOps(model, before, parsed);
+  const payload = {};
+  if (carriers.adds.length) payload.containers = { add: carriers.adds };
+  if (carriers.sets.length) payload.carriers = { set: carriers.sets };
+  if (lines.takeBack.length) payload.takeBack = lines.takeBack;
+  if (table.add.length || table.edit.length || table.delete.length) payload.table = table;
+  // (a carrier worn in a gear slot of its own is taken off before it goes, as a worn line is)
+  const off = carriers.deletes.filter(stack => items.get(stack)?.worn && items.get(stack).worn !== 'bag' && items.get(stack).place === null).map(stack => ({ stack, to: 'carried', container: '' }));
+  if (carriers.moves.length || lines.moves.length || off.length) payload.moves = [...carriers.moves, ...lines.moves, ...off];
+  if (limits.limits.length) payload.limits = limits.limits;
+  if (limits.caps.length) payload.caps = limits.caps;
+  if (purse.op) payload.purse = purse.op;
+  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount };
+}

@@ -237,7 +237,8 @@ in short in `receipt.data.v2.evidence` (`{ id, kind, payloadHash }` each; `trimR
 * **Ids** are `pf_` + 8 base36, a RecordId as the contract says.
 * **Identical payloads** of an opaque kind in one root merge into one proof (see Identity).
 * **Edit**: an edit alone changes the text's hash (`store.payloadHashAt`) and, as in REPLAY.md, no block and no proof;
-  a Re-read is how it reaches the story.
+  a Re-read is how it reaches the story (run
+  on its own when the edit changes the change block: docs/dev/edit-reread.md).
 * **Checkpoint identity**: a window's hash covers each block's ops (which hold the pins) and the ids, kinds, owners,
   payload hashes and parents of its proof. The payload bytes are checked against their hash and pin when shown.
 * **Rewinds and savepoints** (E6): the host's restore installs captured state; `meta.proofs` is part of `state.meta` like

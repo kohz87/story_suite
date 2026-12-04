@@ -78,7 +78,7 @@ test('R1-R5: Re-read, swipe, edit, Continue and rebuild keep the quest once', as
 });
 
 test('the hook grammar teaches the bare quest line', () => {
-    const grammar = part.kinds.hook.grammar;
+    const grammar = part.kinds.hook.grammar();
     assert.ok(grammar.includes('once {{user}} accepts it, + quest with the hook\'s name alone: code keeps its summary and labels, add only new ones'));
     assert.ok(grammar.includes('once {{user}} agrees: + quest Missing boatman | reward: 20 copper'));
 });

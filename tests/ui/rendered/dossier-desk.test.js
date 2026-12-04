@@ -1,5 +1,5 @@
-// Rendered check: the dossier's layout by window width. On a desktop window (1,080 px and up) it covers the whole suite in three columns once a part is open
-// (portrait 380 and the cards; an opened part replaces the cards, owner 20 Nov: no third column); below, a part is a page of its own (the tablet keeps the portrait column). The ⋯ menu drops from its button.
+// Rendered check: the dossier sheet's layout by window width (mock layout 13). From 700 px the whole portrait is the left column and the details scroll on the right,
+// with the story rows in straight columns; on a phone the sheet is one column that scrolls inside, the portrait on top and each story value under its reason.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -40,7 +40,7 @@ const settle = page => page.evaluate(() => new Promise(r => requestAnimationFram
 async function openDossier(width, height, theme = 'dark') {
   const page = await ctx.browser.newPage({ viewport: { width, height } });
   await page.goto(`http://127.0.0.1:${ctx.port}/ui/dev/harness.html?theme=${theme}&width=${width}&tab=people`);
-  await page.waitForSelector('#hx-frame .su-host');
+  await page.waitForSelector('#hx-frame .gframe');
   await page.addStyleTag({ content: '#hx-controls{display:none!important} .hx-frame{height:100vh!important}' });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => document.querySelector('#hx-frame [data-person-id="temiwa"]').click());
@@ -48,97 +48,69 @@ async function openDossier(width, height, theme = 'dark') {
   return page;
 }
 
-
-/** Runs in the page: the dossier's boxes against the suite root. */
+/** Runs in the page: the dossier's boxes and the first story row's columns. */
 function measure() {
-  const box = e => { if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom) }; };
   const q = s => document.querySelector(`#hx-frame ${s}`);
-  const shown = s => { const e = q(s); return Boolean(e) && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; };
+  const box = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom) }; };
+  const rows = [...document.querySelectorAll('#hx-frame .dst')].map(row => Object.fromEntries(['dsd', 'dsn', 'dsr', 'dsv'].map((c) => {
+    const r = row.querySelector(`.${c}`).getBoundingClientRect();
+    return [c, { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width) }];
+  })));
   return {
-    dov: box(q('.dov')), root: box(q('.su-root')), bar: box(q('.dov .dbar')), hero: box(q('.dov .dhero')), cards: box(q('.dov .dcards')), pane: box(q('.dov .dpane')), dh: box(q('.dov .dpane .dh')),
-    shown: { hero: shown('.dov .dhero'), cards: shown('.dov .dcards'), pane: shown('.dov .dpane'), back: shown('.dov .dpane [data-act="back"]') },
-    ties: Math.abs(q('.dov .dcard[data-page="ties"]').getBoundingClientRect().top - q('.dov .dcard[data-page="past"]').getBoundingClientRect().top) < 1,
-    sel: [...document.querySelectorAll('#hx-frame .dov .dcard.sel')].map(c => c.dataset.page), lib: box(q('.dov .dlib')),
+    dov: box('.dov'), root: box('.su-root'), port: box('.dcol-port'), right: box('.dcol-right'), lib: box('.dlib'), rows,
+    sheetScrolls: q('.dsheet').scrollHeight > q('.dsheet').clientHeight + 1, rightScrolls: q('.dcol-right').scrollHeight > q('.dcol-right').clientHeight + 1,
   };
 }
 
-// (1143 x 821 is the owner's laptop: its floating window is 1,095 px, over the 1,080 px line)
-for (const width of [1143, 1280, 1920]) {
+// (1143 x 821 is the owner's laptop)
+for (const [width, height] of [[1143, 821], [1280, 800], [1920, 1080]]) {
   for (const theme of ['dark', 'light']) {
-    test(`dossier at ${width} ${theme}: covers the whole suite; portrait column 380 and the cards, then a part opens in place of the cards with ‹ Dossier`, async (t) => {
+    test(`dossier at ${width} ${theme}: the portrait column left, the details scrolling right, the library folded under both, straight story columns`, async (t) => {
       if (ctx.skip) return t.skip(ctx.skip);
-      const page = await openDossier(width, { 1143: 821, 1280: 800 }[width] ?? 1080, theme);
+      const page = await openDossier(width, height, theme);
       try {
         const m = await page.evaluate(measure);
         assert.deepEqual([m.dov.x, m.dov.y, m.dov.w], [m.root.x, m.root.y, m.root.w], 'the dossier covers the suite');
-        assert.equal(m.bar.h, 64, 'top bar 64 px');
-        assert.equal(m.hero.w, 380, 'portrait column');
-        assert.equal(m.cards.x, m.hero.x + 380);
-        assert.equal(m.pane, null, 'no part open yet: two columns');
-        assert.equal(m.ties, true, 'Ties | Past side by side');
-        assert.equal(m.lib.h, 68, 'the folded library strip (tall enough for the open person\'s ring)');
-        await page.evaluate(() => document.querySelector('#hx-frame .dov .dcard[data-page="mood"]').click());
-        await settle(page);
-        const o = await page.evaluate(measure);
-        assert.deepEqual(o.shown, { hero: true, cards: false, pane: true, back: true }, 'two columns: the part replaces the cards, with ‹ Dossier');
-        assert.equal(o.pane.x, o.hero.x + 380, 'the part sits where the cards were');
-        assert.equal(o.pane.x + o.pane.w, o.dov.x + o.dov.w);
-        await page.evaluate(() => document.querySelector('#hx-frame .dov .dpane [data-act="back"]').click());
-        await settle(page);
-        assert.deepEqual((await page.evaluate(measure)).shown, { hero: true, cards: true, pane: false, back: false }, '‹ Dossier brings the cards back');
+        assert.equal(m.port.x, m.dov.x);
+        assert.ok(Math.abs(m.port.w - m.dov.w * 0.4) <= 2, `portrait column 40 % (${m.port.w} of ${m.dov.w})`);
+        assert.equal(m.right.x, m.port.x + m.port.w);
+        assert.equal(m.port.y, m.right.y);
+        assert.deepEqual([m.sheetScrolls, m.rightScrolls], [false, true], 'only the right column scrolls');
+        assert.ok(m.lib.h <= 56 && m.lib.w === m.dov.w, 'a slim library bar across the foot');
+        for (const col of ['dsd', 'dsn', 'dsr', 'dsv']) assert.equal(new Set(m.rows.map(r => r[col].x)).size, 1, `${col} lines up in every row`);
+        assert.ok(m.rows[0].dsv.x >= m.rows[0].dsr.x + m.rows[0].dsr.w, 'the value stands in its own column');
       } finally { await page.close(); }
     });
   }
 }
 
-for (const [width, height] of [[820, 1000], [390, 844]]) {
-  test(`dossier at ${width}: a part opens as a page of its own with ‹ Dossier (the portrait column ${width < 600 ? 'goes too' : 'stays'})`, async (t) => {
-    if (ctx.skip) return t.skip(ctx.skip);
-    const page = await openDossier(width, height);
-    try {
-      const m = await page.evaluate(measure);
-      assert.deepEqual([m.shown.hero, m.shown.cards], [true, true]);
-      if (width >= 600) assert.equal(m.hero.w, 340, 'tablet portrait column');
-      await page.evaluate(() => document.querySelector('#hx-frame .dov .dcard[data-page="past"]').click());
-      await settle(page);
-      const o = await page.evaluate(measure);
-      assert.deepEqual(o.shown, { hero: width >= 600, cards: false, pane: true, back: true });
-      await page.evaluate(() => document.querySelector('#hx-frame .dov .dpane [data-act="back"]').click());
-      await settle(page);
-      assert.deepEqual((await page.evaluate(measure)).shown, { hero: true, cards: true, pane: false, back: false });
-    } finally { await page.close(); }
-  });
-}
-
-test('dossier at 1280x800: a card low in a scrolled cards column opens its part, and ⋯ keeps the focus as its menu opens', async (t) => {
+test('dossier at 390: one column that scrolls inside the sheet, portrait on top; each value sits under its reason in the same column', async (t) => {
   if (ctx.skip) return t.skip(ctx.skip);
-  const page = await openDossier(1280, 800);
+  const page = await openDossier(390, 844);
   try {
-    const before = await page.evaluate(() => { const c = document.querySelector('#hx-frame .dov .dcards'); c.scrollTop = c.scrollHeight; return c.scrollTop; });
-    assert.ok(before > 0, 'the cards column scrolls at this height');
-    await page.click('#hx-frame .dov .dcard[data-page="profile"]');
-    await settle(page);
-    assert.equal((await page.evaluate(measure)).shown.pane, true, 'the Profile part is open in place of the cards');
-    await page.focus('#hx-frame .dov [data-act="menu"]');
-    await page.keyboard.press('Enter');
-    await settle(page);
-    assert.equal(await page.evaluate(() => [Boolean(document.querySelector('#hx-frame .dov .menu')), document.activeElement?.dataset?.act].join()), 'true,menu');
+    const m = await page.evaluate(measure);
+    assert.equal(m.port.w, m.dov.w);
+    assert.equal(m.right.y, m.port.b);
+    assert.equal(m.sheetScrolls, true);
+    const [row] = m.rows;
+    assert.equal(row.dsv.x, row.dsr.x);
+    assert.ok(row.dsv.y > row.dsr.y);
   } finally { await page.close(); }
 });
 
-for (const width of [1280]) {
-  test(`dossier ⋯ menu at ${width}: drops from its button, just under the top bar`, async (t) => {
-    if (ctx.skip) return t.skip(ctx.skip);
-    const page = await openDossier(width, width === 1280 ? 800 : 1080);
-    try {
-      await page.evaluate(() => document.querySelector('#hx-frame .dossier [data-act="menu"]').click());
-      await settle(page);
-      const m = await page.evaluate(() => {
-        const r = s => document.querySelector(`#hx-frame ${s}`).getBoundingClientRect();
-        return { menu: r('.dossier .menu'), btn: r('.dossier [data-act="menu"]') };
-      });
-      assert.ok(m.menu.right <= m.btn.right + 12 && m.menu.right >= m.btn.right, `menu right ${m.menu.right} by the button ${m.btn.right}`);
-      assert.ok(m.menu.top >= m.btn.bottom + 7 && m.menu.top <= m.btn.bottom + 9, `menu top ${m.menu.top} 8 px under the button ${m.btn.bottom}`);
-    } finally { await page.close(); }
-  });
-}
+test('dossier at 1280x800: the More menu opens above its button inside the portrait column and keeps the focus', async (t) => {
+  if (ctx.skip) return t.skip(ctx.skip);
+  const page = await openDossier(1280, 800);
+  try {
+    await page.focus('#hx-frame .dov [data-act="menu"]');
+    await page.keyboard.press('Enter');
+    await settle(page);
+    const m = await page.evaluate(() => {
+      const r = s => document.querySelector(`#hx-frame ${s}`).getBoundingClientRect();
+      return { menu: r('.dossier .menu'), btn: r('.dossier [data-act="menu"]'), dov: r('.dov'), focus: document.activeElement?.dataset?.act };
+    });
+    assert.equal(m.focus, 'menu');
+    assert.ok(m.menu.bottom <= m.btn.top && m.menu.right <= m.btn.right + 1, 'above the button, right edges together');
+    assert.ok(m.menu.left >= m.dov.left && m.menu.top >= m.dov.top, 'inside the dossier');
+  } finally { await page.close(); }
+});

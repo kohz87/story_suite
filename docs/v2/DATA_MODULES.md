@@ -181,8 +181,7 @@ removes its active instance. All three are direct reader commands. Pack modules 
 removed through these commands. A redefine carries a value when the field name and type match and the
 value fits the new schema; other fields start at their defaults. Unchanged timers keep their elapsed
 remainder, and existing offer and settlement keys are retained. A chat can have at most 20 active
-chat blocks. Pack modules and blocks share the 28-pin budget, including retained pins. A reply captured before the `partyRoom` mark keeps
-the old 8 blocks and 16 pins when it is read again (an old join is decided as it was).
+chat blocks. Pack modules and blocks share the 28-pin budget, including retained pins. Every reply reads the same room (20 blocks, 28 pins).
 
 Definitions may include `prompt`, a one-line purpose of at most 1,200 Unicode code points, followed by
 the generated grammar in the static prompt. The combined text fits 2,000 characters. A text field may
@@ -195,8 +194,7 @@ module is pinned, the shared renderer shows its fields and UI-kind buttons on it
 It draws a button only for a UI kind with no labels; a kind that asks for values is used from the
 pack's own screens. Only chat blocks offer Edit fields, Save as template and Remove. Every pinned chat
 block is listed on Settings → Blocks, with or without `show`. Its **Show as** choice (its own tab, a card on Home, both,
-or Hidden) redefines the block with a new `show`, keeping its tab name and icon; the RPG's role blocks are marked and
-shown by the RPG's tabs while the feature is on.
+or Hidden) redefines the block with a new `show`, keeping its tab name and icon.
 
 ### How a block draws its values
 
@@ -219,6 +217,15 @@ A pack's data module screen asks for the map or the record with one layout node,
 (whole-number fields listed together, or the fields of a record card), `"as": "map" | "record"`, `"title"`, `"names"`
 (`{ key: shown name }`), `"labels"`, `"units"` (a word after a value) and `"tones"` (a chip tone for each value of a choice).
 The node may show only its own module's fields.
+
+For play (the You tab's Trackers, the game screen's Story list and the reply card) a node may also give `"when"` (a true/false
+field: while it is false the node shows its `"empty"` line, at most 120 characters, or nothing), `"known"` (the words after a map's
+title in You, where only the keys away from 0 are listed: "the ones you have met"), `"noun"` (what the keys are, "regions", for
+"+ 11 more regions at 0" on the Story page) and, with `"as": "chip"`, `"text"` (at most 60 characters, fields named in braces:
+`"{letter}-rank adventurer"`). A module whose screens all mount on the `card` is not a tracker: its chip shows under the
+reader's name on the reply card (query `dataModules.chips`). In play a map of numbers is rows with a bar from a 0 line in the middle
+(green above, red below; a 0 to N map on the same track), a record with `tiles` is tiles in one row,
+and any other record is label and value lines.
 
 Screens (a pack's, or a module's) may carry `tab: "<id>"`, `tabTitle` (at most 24 characters) and `order`. Screens with the same
 `tab` are drawn as sections of one tab, in `order` then the order given, each under a header with the screen's `title`; the first
@@ -388,11 +395,7 @@ message indices. Subjects/offers are maps by canonical key, not positional list 
 created by inspection or an empty hook. `.view` returns `{chat: fields}` or `{characters: [...]}`
 with canonical IDs/names and flattened fields; `.public` returns only the named export's fields.
 
-`boardFlags` is also scratch and belongs only to Story Block's Fight board. Each entry is written by
-`rpg.boardSkill` on the reply whose Skill editor saved it; `flags` is `{ target, area, defence }`, and
-`key` identifies the Character block, slot and skill name ignoring case and spacing. Reads take the
-latest `rev` for each key. A newer edit may use keyed removes for older entries of that skill; replay
-never depends on a list position, and deleting the newer reply brings the older explicit choice back.
+`boardFlags` is old scratch the removed Fight board wrote; nothing writes or reads it now, and a chat that holds it keeps it.
 
 Capture order: parse/resolve → validate pin, dependencies, labels and budget → settle timers on
 a draft → check/choose template values → kind effects → rules → validate every touched domain →
@@ -470,7 +473,7 @@ Proposed limits are exported host constants and are part of interpreter version 
 | Budget | Limit |
 |---|---|
 | Pack / nesting / installed library | Existing limits, no increase (now 2 MiB / 16 / 4 MiB: packs/limits-parts/core.js) |
-| Definitions per pack / pins per chat / subjects per module | 20 / 28 / 16 (a chat's own blocks: 20; replies from before the `partyRoom` mark: 8 blocks / 16 pins) |
+| Definitions per pack / pins per chat / subjects per module | 20 / 28 / 16 (a chat's own blocks: 20) |
 | Definition / all retained pins / one instance | 32 KiB / 256 KiB / 16 KiB UTF-8 JSON |
 | Fields / kinds / rules / timers / templates per definition | 32 / 16 / 32 / 8 / 16 |
 | Expr depth / AST nodes per expression / effects per list | 6 / 64 / 16; pack depth 16 still wins |
@@ -517,6 +520,10 @@ kind, rule, timer, reward, export and referenced definition must retain identica
 No rename/drop/retype, narrower bound, reset, payout or author migration expression. The checker
 compares the old pinned definition with the target; a claimed additive change that alters old
 mechanics refuses and needs a new timeline. Studio can explain this incompatibility before export.
+One exception: a step may also `drop` old fields (`{from,to,add:{},drop:["field",…]}`, names no longer in the
+state). The fields that stay carry over unchanged, the dropped ones leave every subject, and a chain that drops a
+field may change the kinds, rules, timers, rewards, exports and prompt, since the fields they worked are gone
+(the Ersveil Guild rank in game pack 1.3.0 keeps `registered` and `letter` this way).
 `dm.migrate` previews every subject diff, then records the new pin/generation and defaults in one
 guarded, reply-bound transaction. Preserve old pins, offer values, timers and settlement keys;
 old blocks validate against their historical prefix, later blocks use the new generation. Deleting or

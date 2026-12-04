@@ -1,4 +1,4 @@
-// CI gate: every Settings page and module card, drawn from the real selectors on a real host, shows no placeholder, no missing editor and no dead "Settings ›" link.
+// CI gate: every Settings page and module box, drawn from the real selectors on a real host, shows no placeholder and no missing editor.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
@@ -6,9 +6,10 @@ import { BUILTIN_MODULES } from '../../../core/modules-list.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { createToolsHandle } from '../../../ui/port/tools-handle.js';
-import { createSettingsOverlay } from '../../../ui/settings/overlay.js';
+import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { renderSettingsSection } from '../../../ui/settings/sections/index.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
+import { settingsCategories } from '../../../ui/select/settings-nav.js';
 import { FACT_ROWS } from './no-unavailable-allow.js';
 
 // Words that mean "this is not built": a value or a hint that says so is a placeholder.
@@ -18,8 +19,7 @@ async function live(t) {
   t.mock.method(console, 'warn', () => {});
   const host = await createHost({ core: true, modules: BUILTIN_MODULES });
   t.after(() => host.close());
-  // The RPG on, so its page is drawn and checked too (it is hidden while the RPG is off); the tools handle gives the Start cards their engine-counted token figures, as in the live view.
-  host.features.set('story-block.rpg', true);
+  // The tools handle gives the Start cards their engine-counted token figures, as in the live view.
   const writes = { settings: host.settings, features: host.features };
   const tools = createToolsHandle({ runtime: host });
   const port = createSbPort({ sdk: host.sdk, writes, tools, selectors: buildSelectors(() => null, host.sdk, tools), rpgValues: () => host.sdk.settings('story-block') });
@@ -42,7 +42,7 @@ test('no row on any Settings page says it is unavailable, unbuilt or set elsewhe
   const { port } = await live(t);
   const { overlay, settings, root } = overlayOf(port);
   const caught = [];
-  for (const s of settings.sections) {
+  for (const s of [...settingsCategories(settings.sections), { id: 'diagnostics' }, { id: 'packs' }]) {
     overlay.show(s.id);
     for (const el of pageOf(root).querySelectorAll('.srow, .mod, .sdesc, .fine, .sinfo, .note')) {
       if (el.querySelector('pre.sent')) continue; // Tools' "The text sent with this reply" quotes the prompt itself (its words, such as "not yet on the map", are the model's instructions)
@@ -77,36 +77,18 @@ test('every row that can be edited draws a control', async (t) => {
   const { port } = await live(t);
   const { overlay, settings, root } = overlayOf(port);
   const caught = [];
-  for (const s of settings.sections) {
-    overlay.show(s.id);
-    for (const r of s.rows) {
+  const categories = settingsCategories(settings.sections);
+  assert.ok(categories.length > 8, 'the categories are listed');
+  for (const category of categories) {
+    overlay.show(category.id);
+    for (const r of category.section.rows) {
       const el = pageOf(root).querySelector(`.srow[data-key="${r.key}"]`);
-      if (!el) { caught.push(`${s.id}: ${r.key} "${r.label}" is not drawn`); continue; }
+      if (!el) { caught.push(`${category.id}: ${r.key} "${r.label}" is not drawn`); continue; }
       if (r.type === 'info') continue;
       const ctl = el.querySelector('.ctl');
       const drawn = ctl && ctl.querySelector('input, textarea, select, button, .sw, .sseg2, .chips3, .multi');
-      if (!drawn) caught.push(`${s.id}: ${r.key} "${r.label}" (${r.type}) has no control`);
+      if (!drawn) caught.push(`${category.id}: ${r.key} "${r.label}" (${r.type}) has no control`);
     }
-  }
-  assert.deepEqual(caught, []);
-});
-
-test('every "Settings ›" link names a page that exists and opens it', async (t) => {
-  const { port } = await live(t);
-  const { overlay, settings, root } = overlayOf(port);
-  const ids = new Set(settings.sections.map(s => s.id));
-  overlay.show('start');
-  const links = pageOf(root).querySelectorAll('.mod .mf button[data-sec]');
-  assert.ok(links.length > 0, 'the Start page draws the module links');
-  const caught = [];
-  for (const link of links) {
-    const id = link.getAttribute('data-sec');
-    const card = link.closest('.mod')?.getAttribute('data-mod');
-    if (!ids.has(id)) { caught.push(`${card}: "Settings ›" goes to "${id}", which is not a page`); continue; }
-    const name = settings.sections.find(s => s.id === id).name;
-    link.click();
-    if (textOf(pageOf(root).querySelector('h2')) !== name) caught.push(`${card}: "Settings ›" did not open ${name}`);
-    overlay.show('start');
   }
   assert.deepEqual(caught, []);
 });
@@ -123,7 +105,7 @@ test('every module card has an icon, a description and a token estimate that is 
   assert.deepEqual(caught, []);
 });
 
-test('every module card is drawn on the Start page and on its own page with no placeholder text', async (t) => {
+test('every module box is drawn under What the suite tracks with no placeholder text', async (t) => {
   const { port } = await live(t);
   const { overlay, settings, root } = overlayOf(port);
   overlay.show('start');

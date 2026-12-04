@@ -70,7 +70,7 @@ export async function fuzz(t, seed, steps, { people = false } = {}) {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     t.mock.method(console, 'warn', () => {});
     const r = prng(seed);
-    const host = await createHost({ modules: [probeModule({ cues: true })], settings: { features: { 'story-block.gear': true, 'story-block.rpg': true } } });
+    const host = await createHost({ modules: [probeModule({ cues: true })], settings: { features: { 'story-block.rpg': true } } });
     // A pack that gives Your look a Rank, so the fuzz's `~ you rank:` lines are read (without one they are refused).
     await host.packs.packs.install({ id: 'guild', version: '1.0.0', requires: { storyBlock: '^2' }, content: { you: { rank: { label: 'Guild rank' } } } });
     t.after(() => host.close());
@@ -264,9 +264,16 @@ export async function fuzz(t, seed, steps, { people = false } = {}) {
                 const indexes = carriers(ctx.chat);
                 const at = r.pick(indexes);
                 stepTrace.index = at;
-                const head = plain(store.head());
-                await st.editMessage(at, `${ctx.chat[at].mes}\n(edited)\n<Changes>\n+ item Edited Thing | qty: 5\n</Changes>`);
-                assert.deepEqual(plain(store.head()), head, `${label}: editing a reply's text does not re-capture`);
+                if (step % 2 === 0) {
+                    const head = plain(store.head());
+                    await st.editMessage(at, `(edited)\n${ctx.chat[at].mes}`);
+                    assert.deepEqual(plain(store.head()), head, `${label}: editing a reply's story text does not re-capture`);
+                } else {
+                    // A change block edit reads the reply again (docs/dev/edit-reread.md): like a Re-read, the kept states from here are taken again.
+                    stepTrace.block = true;
+                    for (const message of ctx.chat.slice(at)) finals.delete(message);
+                    await st.editMessage(at, `${ctx.chat[at].mes}\n(edited)\n<Changes>\n+ item Edited Thing | qty: 5\n</Changes>`);
+                }
                 break;
             }
             case 'switchChat': {

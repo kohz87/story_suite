@@ -23,11 +23,13 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         // `problem`: the command was done, but not all of what was asked (a clamp); a capture's
         // problem goes to the Problems list (turn.js). Not stored in the receipt.
         const problem = typeof result.problem === 'string' && result.problem.trim() ? result.problem.trim() : null;
+        // `notUsed`: a capture line used only in part; the reason for the rest joins the reply's not-used lines (turn/not-used.js).
+        const notUsed = typeof result.notUsed === 'string' && result.notUsed.trim() ? result.notUsed.trim() : null;
         // `replan: true` (a system step only, B-a1-13): what it did is planned from the story state it ran
         // on (an example module's story-time heal), so a Re-read of the reply it is kept on runs it again on the
         // new story changes instead of applying what it did before (store.replaceStory).
         const replan = cause === 'system' && result.replan === true;
-        return { summary, narrate, data: clone(data), problem, replan };
+        return { summary, narrate, data: clone(data), problem, notUsed, replan };
     }
 
     function opsOf(tx) {
@@ -80,6 +82,17 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 if (found) Object.assign(found, { was, ...kept(found.value) });
                 else if (!changes.some(change => change.path === at) && valueAt(draft, at.slice(path.length)) === was) changes.push({ op: 'replace', path: at, value: was, was, ...kept(was) });
             }
+            // A stepped count (ctx.stepped) stores the step asked with its bounds, written even when the count did not move (a later replay may move it).
+            for (const [at, mark] of tx.stepped) {
+                if (!at.startsWith(`${path}/`)) continue;
+                const value = valueAt(draft, at.slice(path.length));
+                if (typeof value !== 'number') continue;
+                const was = valueAt(tx.head, at);
+                const found = changes.find(change => change.path === at && change.op === 'replace');
+                const stepped = { value, by: mark.by, min: mark.min, max: mark.max };
+                if (found) Object.assign(found, stepped);
+                else if (!changes.some(change => change.path === at || at.startsWith(`${change.path}/`))) changes.push({ op: 'replace', path: at, ...stepped, ...(typeof was === 'number' ? { was } : {}) });
+            }
             // Changes inside a thing marked with ctx.ifThere carry it (`within`, rule d).
             for (const change of changes) {
                 for (const at of tx.within) if (change.path === at || change.path.startsWith(`${at}/`)) { change.within = at; break; }
@@ -89,6 +102,18 @@ export function createTransact({ store, registry, resolve, internal, internalMes
             if (changes.length) touched.push(name);
             ops.push(...changes);
         }
+        // The command's conditions (ctx.whileSame, rule k) go on its first change: replay asks them for the whole block.
+        if ((tx.whileSame.size || tx.listed.size) && ops.length) {
+            const held = [...tx.whileSame].map(([path, is]) => (is === undefined ? { path } : { path, is }));
+            ops[0] = { ...ops[0], while: [...held, ...[...tx.listed].flatMap(([path, items]) => items.map(has => ({ path, has })))] };
+        }
+        // A list the command took an item out of (ctx.whileListed) is written on replay as the list then, less that item (`drop`, rule k);
+        // several items out of the same list are `drops` (one item stays `drop`, as the replies stored before it were written).
+        for (const op of ops) {
+            if ((op.op !== 'replace' && op.op !== 'remove') || !tx.listed.has(op.path)) continue;
+            const items = tx.listed.get(op.path);
+            if (items.length === 1) op.drop = items[0]; else op.drops = items;
+        }
         if (tx.meta) ops.push(...diff(tx.head.meta ?? {}, tx.meta, '/meta'));
         const meta = tx.head.meta;
         const rev = (Number.isInteger(meta?.rev) ? meta.rev : 0) + 1;
@@ -97,7 +122,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
     }
 
     // Runs one command against `head` and returns { ok, ops, receipt, state } without storing anything.
-    function transact(head, type, payload, { cause, seed: seedValue, receiptId, capture, carrier = null, chat = null, again = false, standing = null, standingReceipts = null, reply = null, planned = null, replacing = null, occurrence = null, reusing = null, receiptsBefore = null }) {
+    function transact(head, type, payload, { cause, seed: seedValue, receiptId, capture, carrier = null, chat = null, again = false, standing = null, standingReceipts = null, reply = null, planned = null, replacing = null, occurrence = null, reusing = null, receiptsBefore = null, chatStart = false }) {
         let tx = null;
         try {
             if (!CAUSES.includes(cause)) fail('INVALID', `"${cause}" is not a cause (ui, story or system).`);
@@ -114,12 +139,12 @@ export function createTransact({ store, registry, resolve, internal, internalMes
             if (!isDeepFrozen(head)) head = deepFreeze(clone(head));
             const headRev = Number.isInteger(head.meta?.rev) ? head.meta.rev : 0;
             tx = {
-                head, cause, receiptId, random: makeRng(seedValue), idRandom: makeRng((seedValue ^ ID_STREAM) >>> 0),
+                head, cause, chatStart: chatStart === true, receiptId, random: makeRng(seedValue), idRandom: makeRng((seedValue ^ ID_STREAM) >>> 0),
                 rev: headRev + 1, carrier: carrierOf(carrier), chat: chatOf(chat), again: again === true && cause === 'story',
                 standing: cause === 'story' && isRecord(standing) ? (isDeepFrozen(standing) ? standing : deepFreeze(clone(standing))) : null,
                 standingReceipts: cause === 'story' && Array.isArray(standingReceipts) ? deepFreeze(clone(standingReceipts)) : null,
                 receiptsBefore: cause === 'system' && Array.isArray(receiptsBefore) ? deepFreeze(clone(receiptsBefore)) : null,
-                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), within: new Set(), unique: new Set(),
+                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), stepped: new Map(), within: new Set(), unique: new Set(), whileSame: new Map(), listed: new Map(),
                 clockBoundaries: [], guard: null, recorded: null, source: undefined, pending: 0, ordinal: undefined, proofs: newRoot(), cursor: undefined, opsBefore: null, reusing,
                 // The proof a Re-read's earlier lines gave (planned, not stored yet), for parents and story.evidence.
                 planned: Array.isArray(planned) ? planned : [],
@@ -147,7 +172,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 if (!Number.isSafeInteger(end) || end < last || end >= last + 1440) fail('INVALID', 'Every crossed midnight needs its own logical marker.');
             }
             const done = resultOf(type, out, cause);
-            const { summary, narrate, problem, replan } = done;
+            const { summary, narrate, problem, notUsed, replan } = done;
             let { data } = done;
             tx.closed = true;
             // A guarded transaction: the receipt's data.v2 carries the host's Source and the guard (the owner's
@@ -227,7 +252,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 // The host's own mark that this was a guarded block (a module cannot set it; data.v2 is the module's to fill).
                 ...(block ? { guarded: true } : {}),
             });
-            return { ok: true, ops: deepFreeze(ops), receipt, state: next, ...(block ? { block: deepFreeze(block) } : {}), ...(problem ? { problem } : {}) };
+            return { ok: true, ops: deepFreeze(ops), receipt, state: next, ...(block ? { block: deepFreeze(block) } : {}), ...(problem ? { problem } : {}), ...(notUsed ? { notUsed } : {}) };
         } catch (error) {
             const reason = asCommandError(type, tx?.failure ?? error);
             return { ok: false, code: reason.code, message: reason.message };
@@ -245,6 +270,11 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         const key = `${carrier.index}:${swipe}`;
         const out = { index: carrier.index, swipe, sid: typeof carrier.sid === 'string' ? carrier.sid : null, key, ...(carrier.practiceRule === 'rolls' ? { practiceRule: 'rolls' } : {}), ...(carrier.foeCap === 20 ? { foeCap: 20 } : {}), ...(ruleMarksOf(carrier.rules).length ? { rules: Object.freeze(ruleMarksOf(carrier.rules)) } : {}), ...(['now', 'late'].includes(carrier.assist) ? { assist: carrier.assist, assistLeft: Object.freeze((Array.isArray(carrier.assistLeft) ? carrier.assistLeft : []).filter(name => typeof name === 'string')), ...(typeof carrier.assistCheck === 'function' ? { assistCheck: carrier.assistCheck } : {}) } : {}) };
         if (out.assist && typeof carrier.assistHas === 'function') out.assistHas = carrier.assistHas;
+        // (static mark youName: the player's name pinned on the reply: capture-each.js)
+        // (read only when a line asks: `you` pins the name on the reply the first time a live capture reads it)
+        if (typeof carrier.you === 'function') Object.defineProperty(out, 'you', { get: carrier.you });
+        // (the reply's state as it began, by domain: capture-each.js)
+        if (typeof carrier.atStart === 'function') Object.defineProperty(out, 'atStart', { value: carrier.atStart });
         Object.defineProperty(out, 'toString', { value: () => key });
         return Object.freeze(out);
     }

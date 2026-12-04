@@ -21,7 +21,7 @@ export const part = {
   queries:  { /* name: (state, args) => plain data */ },
   kinds:    { /* kind: { grammar: 'one line', apply(ctx, line) } */ },   // change-line kinds
   context:  { static: () => '' /* may be '' */, tail: view => ({ lines: [], optional: [] }), budget: 0 },
-  hooks:    { /* 'item.define' | 'currency' | 'beforeGenerate' | 'afterCapture': fn */ },
+  hooks:    { /* 'item.define' | 'currency' | 'chatStart' | 'beforeGenerate' | 'afterCapture': fn (SPEC §4.1, §6) */ },
   settings: { section: 'Combat', defaults: {}, schema: {} },
   tabs:     [ /* { id, title, icon, render(el, view, api) } */ ],
 };
@@ -70,7 +70,7 @@ director = {
 Kinds: `agenda`, `event`, `hook`, `quest`, `clock`, `beat`, `secret` (v1 grammar and tracker rules: v1
 `src/tracker.js` behaviour ported to these records), `time` (`~ time Goldwane 12, 12:45 pm` or
 `! time +2h`). Context: static = the Director's change-line rules; tail = the Director note (v1 `note.js`
-rules: due, relevant, checks), budget ~500. Queries: `director.time`, `director.threads({ kind, status })`,
+rules: due, relevant, checks), budget ~500. Queries: `director.time`, `director.replyClock({ sid })` (`{ minutes }`: the clock as that reply began, as replayed), `director.timeCards({ clock, receipts })` (each time receipt's line for `reply.changes`, SPEC §2.4), `director.threads({ kind, status })`,
 `director.thread({ key })`. Tab: **Director** (threads, problems).
 
 ### C2. Story-told quests
@@ -90,16 +90,9 @@ comes back if the host goes away. NSD's own storage, capture and prompt keys are
   entry tagged `[storysuite:pack]`, installed list in `extension_settings.storySuite.packs`; pack item defs
   resolve before story defs (`pack.<id>/<slug>`); a pack's `start` merges into the initial state; queries
   `packs.list`, `packs.content({ kind })`.
-* **party roster** (2.18.1, `lean-rpg/roster.js`): with the RPG and Gear in fights on, Story Block answers `party.actors` (`[{ id, name, pc? }]`, one per Character
-  block) and `party.pc` as **`{ id }` only** (no `level`, `name` or pools: `query('party.pc').level` is undefined unless a party module answers it). Both are registry fallbacks (`fallback: true` on
-  the query): a module that owns the name is asked first, and the fallback answers when that module is held back, its feature is off, or it answers null or an empty list.
-  **`party.levels`** (same file, read only, owned by Story Block, with the RPG's feature): `[{ id, name, level, left }]` for every Character block, a companion who left too (`left: true`; `party.actors` leaves them out), sorted by block id, with the same `id` as `party.actors`. `level` is the sheet's whole number (1–99), `null` when the block states none; `null` when the RPG is off, `[]` when there is no Character (a consumer treats `null` as "no answer"). Every Character the Party card shows is listed (a blank Name uses the block's name; `level` is clamped 1–99 as the card clamps it). It does not need Gear in fights. Asked at the state it is given, so a reply's own state gives that reply's levels.
-  **`rpg.sheet`** (Story Block, read only, with the RPG's feature; `modules/rpg/sheet-query.js`): one row per member of the party, a companion who left not among them, the reader's own first: `{ id (as `party.actors`), name, level, line ("Lv 14 · Guild F"), className, bars: [{ kind: hp|mp|sp, value, max }], xpPct (0–100), points, soakPct (VIT + worn gear, max 50), away (always null), effects (always []), stats: { STR, VIT, AGI, DEX, INT, WIS, CHA } | null (null on a Character of the earlier rules), skills: [{ glyph, name, kind, stat, resource, cost, rank, mastery (1–7), line? }] }`; `null` when the RPG is off, `[]` with no Character.
-  **`rpg.characterFile`** (Story Block, read only, with the RPG's feature; `modules/rpg/export-query.js`): `{ id (as `party.actors`), inventory?, money? }` → `{ ok: true, name, fileName, text (the saved character file), own, level, points, items (how many things the character carries), money (the purse, the reader's own character only), currency }`, or `{ ok: false, message }`; the Party tab's Export saves `text`.
-  **`party.names`** (asked, never answered by Story Block): `[{ id, name }]`, everyone a party module ever had, those who left too. The inventory asks it, after `party.actors` and `party.levels`, to name someone who left and still holds things (else "Someone who left"). Text RPG answers it.
-  **`party.terms`** (Story Block, with the RPG's feature): `{ levelName: "Lv" }`; `null` when the RPG is off.
+* **party roster** (removed): the RPG's `party.actors`, `party.pc`, `party.levels`, `rpg.sheet`, `rpg.characterFile` and `party.terms` went with the RPG. The Bag, NPC State, the cast and the world read who travels with the reader from NPC State's `people.travelling`, and the reader from the persona (`scene.you`); nothing reads the old queries any more.
 * **events** (agent SB-events): condition language (numbers, strings, `== != < <= > >= && || !`, calls to
-  queries: `query('party.pc').level >= 30`, `quest('Granary Rats').status == 'resolved'`; `region('Shornmarch', 'Valegard')` is true when the scene's place is in any of the 1 to 16 named regions), event defs
+  queries: `quest('Granary Rats').status == 'resolved'`; `region('Shornmarch', 'Valegard')` is true when the scene's place is in any of the 1 to 16 named regions), event defs
   `{ id, when, cue, once, then: [{ command, payload }] }` from packs, evaluated in `beforeGenerate`; a met
   event commits a `system` receipt (claim `event:<id>`) whose summary is the cue; checkpoint chains
   (`after: <event id>`).
@@ -187,7 +180,7 @@ These settle questions agents raised; the host changes they need are made at int
 28. XP curve and level cap: v1's, adjustable in settings.
 29. Companions' stat points auto-spent by default; a per-member toggle switches auto ↔ manual.
 30. Healing: rests and items, and story heals (`~ wound X — heal …`) capped by v1's wound shares.
-31. Checks: natural 20 always succeeds, natural 1 always fails, whatever the modifiers. *Superseded for Story Block's story checks by Combat Rules v1 Q8: they use the v1 roll (d20 + stat÷2 + level÷4, half utility mastery), a natural 20 that falls short fails, and there is no success at a cost. Story Director's own checks now follow the v1 rule too: F31 is superseded for story checks (owner, 16 Nov).*
+31. Checks: natural 20 always succeeds, natural 1 always fails, whatever the modifiers. *Superseded for Story Block's story checks by Combat Rules v1 Q8: they use the v1 roll (d20 + stat÷2 + level÷4, half utility mastery), a natural 20 that falls short fails, and there is no success at a cost. Story Director's own checks now follow the v1 rule too: F31 is superseded for story checks (owner, 16 Nov).* *Superseded again (1 Dec): checks are the Checks module's (`modules/checks`): d20 plus the actor's standalone bonuses and NPC State's social modifier; great, success, success at a cost (1 or 2 short) or failure; a natural 1 always fails. The v1 roll is gone.* *Skills (1 Dec, `modules/skills`, one switch): a check adds the rank bonus of the roller's skill (the reader's, or a person's NPC State ability) and the gear bonus by rarity, and the roll practises that skill (x / 100 toward the next rank, weighted by the rank). Lines `+ skill`, `~ train`, `~ lesson`.* *Wounds and strain (1 Dec, same module): six wound stages and one four-stage Strain track for the reader (skills state) and companions (people slice `condition`); lines `~ hit`, `~ heal`, `~ rest`; queries `skills.condition` and `people.condition` (stage, word, lead words, card tags); a try's Strain cost, a harder try at Spent, armour and shield, healing by the story clock (`woundHealDays`). Detail: docs/history/CHANGELOG-detail.md.*
 32. Up to 2 checks per reply, each rolled separately.
 33. **Modifiers apply to the roll result**: the reader presses Roll, sees the d20 (fixed by the seed through
     preview), may still add modifiers (abilities, items, custom) to that result, then confirms; total =
@@ -225,7 +218,7 @@ These settle questions agents raised; the host changes they need are made at int
 
 **Screens and UI**
 53. Full-screen game view: a button in Story Block's bar and Alt+G.
-54. Status strip above the message box: on by default.
+54. Status strip above the message box: removed with the reply redesign (the card on the newest reply shows it).
 55. Phones: cards under replies collapsed, as on desktop.
 56. English for now; all UI text kept in one place per repo for later translation.
 57. Subtle animations; none when the system asks for reduced motion.
@@ -279,6 +272,7 @@ These settle questions agents raised; the host changes they need are made at int
     dice say fail") — v1's verdict rule — and the recorded result stands. Modifiers are code's only; the
     reader can't change them; a swipe or regenerate brings fresh rolls. Up to 2 checks per reply (F32). The
     Assist pre-roll classifier is no longer needed for checks (kept as an option for typed actions).
+    *Superseded (1 Dec): no dice are offered before a reply; a `? check` line is rolled when it is read (F78), and the optional pre-roll rolls before the reply.*
 
 ### User decisions, batch 4 (F81–F103)
 
@@ -309,7 +303,7 @@ These settle questions agents raised; the host changes they need are made at int
     and be inside the branch it names. Metadata stays through swipes and deletes, and nothing in the story
     (prompt, replay, rev) changes. A branch carries a copy of the list as it was when it was made.
     The instance is built once at boot (`core/boot/host-parts.js`). The new view shows it as the **Save points** card on Settings › Tools (`ui/settings/savepoints.js`; name, message number, date; only while the feature is on).
-96. **Using a consumable.** A module may answer `item.use`; the Inventory can offer eligible targets when a module answers `items.useOn`. With the RPG on and no module answering, the RPG answers both itself (owner 14 Nov): `items.useOn` (a fallback query: the party's unbound consumables, each with every member not gone, `via: 'rpg.useItem'`, none while a board fight is open) and its own command `rpg.useItem { stack, target }` (the button) or `{ def, on, qty, story: true }` (the story's used line: `item.use` is asked first, then this, only for a reply marked `consumableRecovery`; refused when the same reply's board used that item). The rule is one place, `lean-rpg/board/rules.js recoveryOf`: the pool from the item's name words (mana/ether/arcane/focus: Mana; stamina/tonic/ration/food/drink/bread/tea/ale: Stamina; else Health), a `restores:mana|stamina|health` tag overriding; the blocks by rarity (common 2, uncommon 3, rare 4, epic and legendary 5), held to the bar's size. One unit goes by `inventory.consume`. The fight board's Use item (`kind: 'item'` action, docs/dev/fight-board.md) uses the same rule.
+96. **Using a consumable.** A module may answer `item.use`; the Inventory can offer eligible targets when a module answers `items.useOn`. The built-in RPG used to answer both (owner 14 Nov) and is gone, so with no module answering there is no Use button and a story `used` line takes the item away. One unit goes by `inventory.consume`.
 
 97. The UI overhaul waits until the base structure is ready; polish now is functional fixes only.
 98. An interactive map: pan and zoom (wheel, drag, pinch, buttons, keys), search over places (undiscovered
@@ -319,7 +313,7 @@ These settle questions agents raised; the host changes they need are made at int
     no capture kind, context, command (`FEATURE_OFF`), screen or widget (after the freeze). Built as SPEC §6
     "Features": `feature: '<id>'` on kinds, commands, queries, hooks, the context or `context.parts`,
     screens, tabs and widgets; `ctx.feature` / `view.feature` / `sdk.feature`; the reader's choice in
-    `extension_settings.storySuite.features`; Story Block's own `story-block.hud`, `.cards`, `.preroll`,
+    `extension_settings.storySuite.features`; Story Block's own `story-block.cards`, `.preroll`,
     `.extractor`.
 101. All TRS ideas 1–24 are accepted: 1–12 before beta, 13–24 after it.
 102. **Crafting with stats** (after the freeze): companions craft too; story-driven `! craft X | with: …`
@@ -328,7 +322,7 @@ These settle questions agents raised; the host changes they need are made at int
 103. **Feature freeze**: fix bugs and finish what was already decided; break round, fixes, re-break, then
     alpha.2. Decided while fixing:
     * Module life cycle: `requires: { storyBlock: range }` is checked against the host with one plain
-      sentence; an unknown definition key is warned and ignored; a module that gains a domain keeps the
+      sentence (since the one-version change, against the Story Suite version, `SUITE_VERSION`); an unknown definition key is warned and ignored; a module that gains a domain keeps the
       others (SPEC §2.6, §6).
     * Replay is block by block; counts (`counters`, `was`) move when a middle reply is deleted; a
       checkpoint made over a deleted reply is passed over (SPEC §2.2).
@@ -347,7 +341,7 @@ These settle questions agents raised; the host changes they need are made at int
 
 (F108 came with live test #4's terms2 work. F109–F114 are not used: the next decision is F115.)
 
-106. **Carry capacity.** A pack item may add capacity; a module can answer `items.carry` for capacity checks and the Inventory display.
+106. **Carry capacity.** Story Block answers `items.carry` (the reader's own load against their limit: their base, the load setting unless the Bag sets one, plus every carrier they have: a bag, a mount or a cart; Bag v4; plus the scene's mounts and carts that travel with them, which a chat had before Bag v4) as a fallback; a module can answer it instead. A story line of a reply made before Bag v4 (no `bagCarriers` rule mark) is held to the limit as it was then, and reads its item lines without reach, `| on:` or `| mount`. `inventory.loads` gives the same for everyone travelling with you (a companion's base is 30), and the narrator is told who is overloaded.
 
 107. **Markets.** Packs can provide market data through the generic `packs.markets` query.
 
@@ -359,14 +353,14 @@ These settle questions agents raised; the host changes they need are made at int
     `display: 'base'`) when there are any. The wallet holds the smallest unit (the coin worth 1). The static
     part gets one line naming the coins and their worth and saying a coin line names the coins as the story says them
     (`+ coin 4 silver 5 copper`) or the smallest unit (`+ coin 35`), which code adds up; it changes only when the coins do. Capture reads
-    `+ coin`, `+ item <coin> | qty`, and loot money with a known coin name and converts it before the reply's
+    `+ coin` and `+ item <coin> | qty` with a known coin name and converts it before the reply's
     budget and caps (rule 1); with coins, an unknown coin word, or two numbers not each named by a known coin, is
-    refused (as strict as SB #118); `+ coin 3 silver 6 copper` (also with "," or "and") adds up to 36 (SB 2.16.5). Money words read the same on every path (beta-candidate break): an item or loot named as
-    money (`+ item Silver Coins | qty: 3`, `+ item 3 silver coins`, `+ item Silvers`, `? loot 2 gold pieces`)
+    refused (as strict as SB #118); `+ coin 3 silver 6 copper` (also with "," or "and") adds up to 36 (SB 2.16.5). Money words read the same on every path (beta-candidate break): an item named as
+    money (`+ item Silver Coins | qty: 3`, `+ item 3 silver coins`, `+ item Silvers`)
     goes to the wallet in the smallest unit, as `+ coin 3 silver coins` does. The bare money words are money
     too (final break FB-3), with coins or without: **coin**, **coins**, the currency's own name and its
     plural, each with `qty` or a number in front (`+ item Coins | qty: 5`, `+ item Coin`, `+ item 5 coins`,
-    `+ item Gold Coins | qty: 4`, `- item Coins | qty: 2`, `? loot 3 coins`); "coin" or "coins" alone is the
+    `+ item Gold Coins | qty: 4`, `- item Coins | qty: 2`); "coin" or "coins" alone is the
     smallest unit, as `+ coin 5` is (`+ coin 5 coins` too), and a name with another word (`+ item Coin
     Purse`) is an item; and with coins the currency's
     own name is not a coin unless no coin is worth 1 (`+ coin 2 gold` with copper and silver is refused, "not
@@ -591,6 +585,14 @@ These settle questions agents raised; the host changes they need are made at int
     calls now go through `sdk.callModel`'s rules and this queue too (as the host's own call, without the idle
     wait). Host setting **`callQueue`** "Run extra calls one at a time per connection" (default on);
     Diagnostics → "Model calls" shows how many wait now and how long calls waited (counts and times only).
+    **Since the cast planner stopped holding replies:** the host's calls a reply waits on (pre-roll, fight
+    set-up, rolls) go ahead of every waiting call. A request with `yields: true` (nothing waits on it: the
+    cast planner, the Director's judges and arc planner, the open world events) never makes one of them wait:
+    when it is running and one arrives, it gives up its turn and goes on beside it, on a named connection as
+    on the chat's. It is never cut off for it, and until it ends only calls a reply waits on start beside
+    it. Its time limit counts from its turn. Assist's safety net and
+    repair give up their turn the same way; their time limit still counts from when they ask. A server that
+    answers one request at a time still takes the two in turn.
 
 ### User decision from the beta live test (2026-10-22, F125)
 
@@ -635,7 +637,19 @@ These settle questions agents raised; the host changes they need are made at int
     also answers `rank` and `rankLabel`, Home shows the label ("GUILD RANK …") with its pencil first, the tail line is `{{user}}: Guild rank …;
     wears …; condition …`, and Story Director's Status card has a row under the label. Without one: no Rank anywhere (the grammar line, the
     answer, the tail and Home leave it out), `~ you rank:` leaves the rank part out with the Problem "This story has no rank…" (the line's wearing and condition still apply; a line with the rank alone is refused), and `scene.you`
-    refuses a `rank`; a value already stored is kept and comes back when a pack gives a Rank again. Ersveil declares "Guild rank".
+    refuses a `rank`; a value already stored is kept and comes back when a pack gives a Rank again. Ersveil declares none since game pack 1.3.0: its Guild rank is the Guild data module, shown as a card chip.
+    **Lasting body and age** (rule mark `youBody`; a reply without it leaves both labels unused). `body:` is a lasting description of the
+    reader's character's body (build, height, face, scars; at most 300 characters), apart from `outfit` and `look`: a move never clears it,
+    another one replaces it, an empty one clears it (`scene.you` takes `body` too). `age: 12` (a whole number of years) on a clock with a full
+    date keeps the birth date (`scene.you.born = [{ year, month, day, said }]`): the story date counted back that many years (the date it was said
+    stands for the birthday; 29 February becomes 28 February in a year without it). "12 years old", "12-year-old", "12 y/o" and "aged 12"
+    are read too; over 999 is refused. Only the first stated age sets the date; the same age later stores it again (so it stays when the
+    first reply is deleted), another one is a Problem, and with no date yet
+    nothing is kept (a Problem). To correct it, edit that reply's line and Re-read it. The tail line leads with `age 13` (worked out from
+    the clock each time) and says `body …`. Query **`scene.age`** `({ minutes? })` → `{ born, age, stage }` (child under 13, young teen 13-15,
+    teen 16-17, adult from 18, elder from 60) or null (no stated age, no date, or a date before the birth). After a time jump, NPC State's
+    `GROWN SINCE LAST SEEN:` line names `You` first when this age crossed a stage (only with an age kept before the jump reply). The two clauses end the `~ you`
+    grammar line in chats whose first reply has the mark.
 127. **Text size** (Settings → Look, after Font): Normal, 110% or 120% (host setting `textSize`, stored as `'100'`, `'110'`, `'120'`;
     default Normal). It makes Story Suite's own text bigger: the Game view's content, the cards under replies, Story Suite's dialogs
     and the settings window; the window frames keep their size and the content reflows. SillyTavern's own chat text is not touched.
@@ -647,21 +661,18 @@ These settle questions agents raised; the host changes they need are made at int
     reply's last line of the kinds it names, whatever order the narrator wrote them in, so it reads what those lines set up (Story Director's
     `~ trip` plans from the place and the mount pace the same reply sets). Every other line keeps its written order, and so do the moved ones.
     Words that are no kind are left out, and a reply with none of the named kinds runs as written. A Re-read runs the same order.
-129. **The fight board is the written exception to F95/F96's no story-action buttons** (wording superseded by F132 where it says the reader chooses only their own character; feature
-    `story-block.fight-board`, on by default; the RPG Feature and Fight tab still gate it; with the board off, no dice are rolled before a reply: the roll planner and the Classic formula are gone). The Fight tab may offer a board button while a foe stands; a reply that opens foes offers **Fight on the board** and **Auto-fight**,
-    and a typed attack on a standing foe is held with only those two choices. **Auto** plays up to `rpgAutoCap` exchanges of ordinary attacks and never flees. On the board the reader chooses their own
-    character's exchange from lines the code validates: Attack, a usable skill (one target or every foe in reach), or Flee,
-    for each standing party member. Automatic defence, foe actions, the dice and every bar change are settled by code, never
-    by a button that asks the narrator to invent a story action. Unsent exchanges live in the interaction scratch (`chatMetadata.storySuiteInteraction.open`); the
-    first message sent carries them through the reply's one `interaction.settle` of `story-block/fight`, and an open fight continues. A swipe keeps the
-    recorded setup, fixed fight seed and actions; exchanges are final and a Discard before sending changes the next seed. Skills may carry the three
-    optional flags `target`, `area` and `defence`, defaulted from their wording and stored as reply-owned entries under
-    `dataModules.boardFlags` (see DATA_MODULES.md). The board stops only won, lost or fled; a won board fight pays the fight
-    XP once, and the settled note reaches the narrator whole. It adds no static prompt text.
-130. **Doubled bars, recovery and typed skills are marks on the pin, so old chats keep their rules** (RPG.md "Doubled bars", "Recovery and XP on a new Character", "Skill slots"). Block field key `scale` (only 2, only on the three matching Character bars, marked together; those hold up to 17 stages). A fight records `bars: 2` in its setup and result only when every sheet character is marked; only then a single-target skill hits 2 (3 decisive), an area skill costs 2, and Auto stops at a fifth of the bar. A marked Character has no narrator `add-xp` (fight XP is `(15 + 2 x (count - 1)) x max(1, ceil(level / 10))` per group, cap 60), refuses story raising of Health, Stamina and Mana, and has `rest`, `full-rest` (not twice within 6 story hours; no clock is allowed) and `heal` (1 to 3, one line a reply) with hidden fields `rested-at` (the story minute of the last full rest once known) and `rested-known` (bool). A Skills block with a `type1` field has 11 slots of type combat (default) or utility (three slots, off the board and Auto); the limits are `skillsFields 80`, `skillsKinds 22`, and a block without one (`skillsLegacyFields 56`) is all combat, eight slots. The pre-check requires a foe `level` (missing = the party's top level, held to the cap), and `turn/money-guard.js` warns in Problems about a repeated same-source payment (last 4 replies) or a payment over 5 x a non-empty purse and over 10, in every chat; it never blocks and writes nothing.
+    A kind with `runsLast: true` runs its lines behind all the reply's other lines (`after` keeps only a moved line's written place, so it cannot say
+    "after a line that itself moved"). A kind with `ruleMark: '<name>'` (a rule mark, `core/turn/rule-marks-parts/rule-lines.js`) exists only for a reply
+    that carries the mark: in any other, its line is neither moved nor run, and is told as an unknown kind, as before the kind was declared.
+    A kind with `split(line, { rules, query, settings })` may run one written line as several: it answers the parsed lines (two or more), or null to
+    run the line as written. It is asked for every line of the kind, live and on a Re-read, after the reply's rule marks are set (`rules`; gate a new
+    reading on one) and before any line runs; `query` reads the state the reply's lines start from. Each line it answers runs as a written one, with
+    its own command and receipt. The reply's line cap counts the written line once, and the reply's text is not changed.
+129. **(Removed.)** The fight board, the written exception to F95/F96's no story-action buttons, was removed with the RPG, with its feature `story-block.fight-board`, the roll planner and `rpgAutoCap`. The interaction port (F132) remains.
+130. **(Removed.)** Doubled bars, recovery and typed skills were marks on the RPG's Character pin and went with the RPG. Still in force: `turn/money-guard.js` warns in Problems about a repeated same-source payment (last 4 replies) or a payment over 5 x a non-empty purse and over 10, in every chat; it never blocks and writes nothing.
 131. **A module may add one toggle to the game view's title bar** (`headerControls`, a module definition field; `registry.headerControls()`, `view/game-header.js` `headerControlItems`, `view/mounts/screen.js` `drawControls`). `headerControls: [{ id, label, icon, query, command, args?, payload?, feature? }]`, at most one per module (a second is refused with a sentence). `label` is the pill's words (24 characters), `icon` a short text such as an emoji (4 characters). `query` (asked with `args`) answers the state: `true`, `false` or `{ on }`; anything else (null while its `feature` is off, a module that is absent, a query that throws) draws no pill, so a feature that is off shows nothing and takes no room. A press runs the command as the reader's action with `{ ...payload, on: !on }`; the pill follows the commit. It is one small pill between the title and the close button, a button with `aria-pressed`, keyboard (Tab, Enter, Space) and a visible focus ring; its label and size do not change with the state (no layout shift) and it fits the bar at 390 px (the label is cut with an ellipsis). It belongs to the module's `feature` like its tabs and screens. `sdk.modules()` lists the ids as `headerControls`. A module that also keeps the control elsewhere (Story Director's Quiet scene switch on its Director tab) can tell whether the host has the field: every entry of `sdk.modules()` has a `headerControls` list on a host that does and none on an older one; it shows its own switch only where the field is missing. The testkit needs no change: `createHost` builds the real registry and the real screen mount.
 
-132. **Interactions: one port for story-action choices; fights choose for every party member** (supersedes F129's wording; owner answers of 16 Nov 2026). A module may declare `interactions: { [kind]: KindDef }` (SPEC §6.1); the core owns opening, staging, holding the send, settling (`interaction.settle`, a prelude of the reply), the replay guard, the note and the marker, and the module owns its screen, rules and note wording. The story-action policy is one constant, `STORY_ACTION_POLICY` in `core/interaction/policy.js`: the reader chooses for their own character; a kind in `partyKinds` lets them choose for every party member. **The owner's Q1 answer: in fights the reader keeps choosing for every party member, permanently** (`story-block/fight` stays in `partyKinds`, through the v1 engine too). Others are played by the kind's `auto` (derived, never stored) or by the narrator from the note. One open interaction per chat (Q2). The settled note has its own allowance, never cut (Q4: `INTERACTION_NOTE_TOKENS` = 1240, measured; a longer note raises the quiet Problem `NOTE_LONG`); a kind declares one marker word (Q5: `[battle]`). Fishing is a concept only (Q3), not built. The Suite view names the open activity's tab after its title ("Activity" without one) and draws a kind with no registered renderer in a basic view; a developer-only Template page (Settings → Tools → Developer tools) shows that renderer, and a module registers its own as Combat did for the fight (docs/dev/interaction.md). Built today: one kind, the fight board, on the view's Fight tab; the rules chooser that offers Combat Rules v1 is still off. docs/dev/interaction.md.
+132. **Interactions: one port for story-action choices; fights choose for everyone travelling with you** (F129's board is removed; owner answers of 16 Nov 2026). A module may declare `interactions: { [kind]: KindDef }` (SPEC §6.1); the core owns opening, staging, holding the send, settling (`interaction.settle`, a prelude of the reply), the replay guard, the note and the marker, and the module owns its screen, rules and note wording. The story-action policy is one constant, `STORY_ACTION_POLICY` in `core/interaction/policy.js`: the reader chooses for their own character; a kind in `travellingKinds` lets them also choose for everyone travelling with them (NPC State's `people.travelling`, recorded at the first stage; owner 1 Dec 2026). **The owner's Q1 answer: in fights the reader keeps choosing for their companions, permanently** (`story-block/fight` stays in `travellingKinds`, through the v1 engine too). Others are played by the kind's `auto` (derived, never stored) or by the narrator from the note. One open interaction per chat (Q2). The settled note has its own allowance, never cut (Q4: `INTERACTION_NOTE_TOKENS` = 1260; a longer note raises the quiet Problem `NOTE_LONG`); a kind declares one marker word (Q5: `[battle]`). Fishing is a concept only (Q3), not built. The Suite view names the open activity's tab after its title ("Activity" without one) and draws a kind with no registered renderer in a basic view; a developer-only Template page (Settings → Tools → Developer tools) shows that renderer, and a module registers its own renderer (docs/dev/interaction.md). Built today: no kind; the fight board, its one kind, was removed with the RPG. docs/dev/interaction.md.
 
 133. **The two newest replies keep the narrator's own change block in the prompt** (host setting **`keepRecentBlocks`**, "Keep the last two replies' change blocks in the prompt", default **on**; Settings › Models › Calls, row `calls.keepBlocks`; Reset Models puts it back on). The history normally reaches the model with every reply's block removed (`core/turn/prompt-build.js` `stripHistory`). With the setting on, the reply's own chat-completion prompt (`core/turn/prompt-hooks.js`, the branch that marks the session prompted) gives the two newest assistant messages back as their stripped story plus the lines the narrator wrote, as a bare `<Changes>…</Changes>` block (`core/turn/keep-blocks.js`, `KEEP_REPLIES` = 2). A reply with no block of its own counts as one of the two and gets nothing; Assist and repair lines, the echo, story and cut sections, a block the reply was cut off in and the hidden comment itself never come back; older replies stay stripped. Quiet, background and other callers' prompts and text completion are unchanged; a Continue leaves the reply it continues as it is and keeps the two before it. The prompt is what changes, and the guard below: with the setting on or off the stored text is the same and replay is the same (swipe, Re-read, delete, rewind and reload). With it off every prompt and capture is byte-identical to main (`tests/core/keep-blocks.test.js`, fixture recorded on origin/main 08822ad2f). **Guard across replies (HK-2, `core/turn/echo-across.js`, called by `readBlock` for a reply's own block):** the in-reply echo guard (`core/capture/echo.js`) cannot see an earlier reply, so a `+ item` or `+ coin` line of the reply's own block identical in every part (op, kind, name, text and each label/value) to a `+` line in the two kept blocks is dropped unless the reply's story, after its first paragraph (a one-paragraph reply is read whole), names one of the line's words (3 letters or more, from the name, text or labels; a line with none stays). A line that differs in any part always stays. Cost of the remaining risk: if the story shows the same item again with none of those words (a synonym) and the line is otherwise identical, it is dropped and no Problem row says so; the two additive kinds only; it reads the stored chat only, so a Re-read and a swipe judge it as the live reply did, and no Problem row is written. **HK-1 (`core/capture-parts/blank-open.js`, `blankOpen`):** a reply whose change blocks hold no line and whose last block was left open (the tag written, then nothing; bare, or hidden with the `open` mark) counts as having no block, live and on Re-read, so the repair on a miss is asked and the NO_CHANGES row appears; a closed empty block is still the model's "nothing changed".
 
@@ -698,7 +709,8 @@ const result = await sdk.callModel({
   model answered nothing), `UNAVAILABLE` (no SillyTavern, no generateRaw), `FAILED` (anything else; the message
   holds the first line of SillyTavern's reason, cut at 160, with key-like runs masked).
 - **One call at a time per connection** (F124): calls on the same profile from different modules wait their
-  turn in order (the wait counts toward the time limit); the host setting `callQueue` turns this off.
+  turn in order (the wait counts toward the time limit, except for a `yields: true` call, which also gives
+  way to the calls a reply waits on, F124); the host setting `callQueue` turns this off.
 - **One call in flight per module**: a second while the first is on its way is refused with `BUSY`, not
   queued (retry when the first answers). The module is `module`, else the owner of `feature`; callers that
   name neither share one slot. Modules do not hold each other up.

@@ -1,12 +1,9 @@
-// Builds the Edit quest form (title, what it is, step, due date, reward, difficulty, and a ⋯ menu to give up or delete).
+// Builds the Edit quest form's fields (title, what it is, step, due date, reward, difficulty, and the Put in focus / Give up / Delete buttons) for the edit window; its Save reads the patch back with `patch()`.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
+import { editField, editInput, editSelect, editArea } from '../../kit/edit-field.js';
 
 const DIFFICULTIES = ['easy', 'normal', 'hard'];
-
-function field(label, control) {
-  return h('label', { class: 'ef' }, label, control);
-}
 
 /** Returns only the fields that differ from the quest; a blank title or summary keeps the old text. */
 export function questPatch(quest, values) {
@@ -30,48 +27,41 @@ export function questPatch(quest, values) {
   return patch;
 }
 
-/** Builds the form; `onSave(patch)`, `onGiveUp()`, `onDelete()` and `onClose()` are called by its buttons. Reward and difficulty show only when rpg. */
-export function questSheet(quest, { rpg = true, onSave, onGiveUp, onDelete, onClose, allow = {} } = {}) {
+/**
+ * Builds the form's fields: `onGiveUp()`, `onDelete()` and `onFocus()` (Put in focus, shown when given) are called by its buttons. Reward and difficulty show only when rpg.
+ * → the fields' root, with `patch()` (the changed fields, for the window's Save) and `title` (the window's title: Edit quest, or Edit task).
+ */
+export function questSheet(quest, { rpg = true, onGiveUp, onDelete, onFocus = null, allow = {} } = {}) {
   const kind = rpg ? 'quest' : 'task';
-  const title = h('input', { type: 'text', value: quest.title });
-  const summary = h('textarea', { rows: 3, value: quest.summary });
-  const step = h('select', null, quest.steps.map((s, i) => h('option', { value: i, selected: i === quest.stepIndex }, `${i + 1} of ${quest.steps.length} · ${s}`)));
-  step.value = String(quest.stepIndex);
-  const due = h('input', { type: 'text', value: quest.due?.date ?? '', placeholder: 'No due date' });
-  const reward = rpg ? h('input', { type: 'text', value: quest.reward ?? '', placeholder: 'None' }) : null;
-  const difficulty = rpg ? h('select', null, DIFFICULTIES.map(v => h('option', { value: v, selected: v === quest.difficulty }, v))) : null;
-  if (difficulty) difficulty.value = quest.difficulty ?? 'normal';
-  const menu = h('div', { class: 'qmore', hidden: true },
+  const title = editInput({ value: quest.title });
+  const summary = editArea({ value: quest.summary, rows: 3 });
+  const step = editSelect({ value: String(quest.stepIndex), options: quest.steps.map((s, i) => [String(i), `${i + 1} of ${quest.steps.length} · ${s}`]) });
+  const due = editInput({ value: quest.due?.date ?? '', placeholder: 'No due date' });
+  const reward = rpg ? editInput({ value: quest.reward ?? '', placeholder: 'None' }) : null;
+  const difficulty = rpg ? editSelect({ value: quest.difficulty ?? 'normal', options: DIFFICULTIES }) : null;
+  const more = [
+    onFocus ? button({ label: 'Put in focus', className: 'qfocus', onClick: () => onFocus() }) : null,
     allow.giveUp === false ? null : button({ label: `Give up this ${kind}`, className: 'giveup', onClick: () => onGiveUp?.() }),
-    allow.del === false ? null : button({ label: 'Delete', tone: 'danger', className: 'delete', onClick: () => onDelete?.() }));
-  const more = button({ label: '⋯', icon: h('span', null, '⋯'), tone: 'icon', ariaLabel: 'More: give up or delete', className: 'x qmore-btn' });
-  more.setAttribute('aria-expanded', 'false');
-  more.addEventListener('click', () => {
-    const open = menu.hasAttribute('hidden');
-    if (open) menu.removeAttribute('hidden');
-    else menu.setAttribute('hidden', '');
-    more.setAttribute('aria-expanded', String(open));
-  });
-
-  function collect() {
+    allow.del === false ? null : button({ label: 'Delete', tone: 'danger', className: 'delete', onClick: () => onDelete?.() }),
+  ].filter(Boolean);
+  const root = h(
+    'div',
+    { class: 'qsheet', dataset: { quest: quest.id } },
+    editField('Title', title),
+    editField('What it is', summary),
+    quest.steps.length ? editField('Current step', step) : null,
+    editField('Due (a date, no time)', due),
+    reward ? editField('Reward', reward) : null,
+    difficulty ? editField('Difficulty', difficulty) : null,
+    h('p', { class: 'ew-hint' }, 'Changes are kept as written by you. The narrator is told the quest as it now stands.'),
+    more.length ? h('div', { class: 'qmore' }, more) : null,
+  );
+  root.title = `Edit ${kind}`;
+  root.patch = () => {
     const values = { title: title.value, summary: summary.value, stepIndex: step.value, due: due.value };
     if (reward) values.reward = reward.value;
     if (difficulty) values.difficulty = difficulty.value;
-    return values;
-  }
-
-  return h(
-    'div',
-    { class: 'qsheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Edit ${kind}`, dataset: { quest: quest.id } },
-    h('div', { class: 'qeh' }, h('div', { class: 'dn' }, `Edit ${kind}`), allow.giveUp === false && allow.del === false ? null : more, button({ label: '×', icon: h('span', null, '×'), tone: 'icon', ariaLabel: 'Close', className: 'x qclose', onClick: () => onClose?.() })),
-    menu,
-    field('Title', title),
-    field('What it is', summary),
-    quest.steps.length ? field('Current step', step) : null,
-    field('Due (a date, no time)', due),
-    reward ? field('Reward', reward) : null,
-    difficulty ? field('Difficulty', difficulty) : null,
-    h('p', { class: 'fine' }, 'Changes are kept as written by you. The narrator is told the quest as it now stands.'),
-    h('div', { class: 'brow' }, allow.edit === false ? null : button({ label: 'Save', tone: 'primary', className: 'save', onClick: () => onSave?.(questPatch(quest, collect())) }), button({ label: 'Cancel', className: 'cancel', onClick: () => onClose?.() })),
-  );
+    return questPatch(quest, values);
+  };
+  return root;
 }

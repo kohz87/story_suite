@@ -36,7 +36,7 @@ export const RETURN_KEYS = Object.freeze({
     // Refresh's profile channel, with the Stage 4 form keys.
     evidence: { value: '{field:[short quotes]}' },
     overallAppearanceForms: { key: 'overallAppearance', states: 'keep|refine|change' },
-    appearanceForms: { value: '[{name,appearance,state:refine|change,reason}]' },
+    appearanceForms: { value: '[{name,appearance,body:same|own,state:refine|change,reason}]' },
     currentForm: { states: 'keep|select|unknown' },
     developmentScale: { value: 'gradual|explicit|batch' }, developmentReason: {},
 });

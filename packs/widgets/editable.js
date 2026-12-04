@@ -7,7 +7,7 @@ import { props, cut } from './editable/props.js';
 import { createFields } from './editable/fields.js';
 import { meterRatio } from './meter.js';
 import { focusNode } from './scroll.js';
-import { editFields, editPlan, repointControls } from './gear-form.js';
+import { editFields, editPlan } from './gear-form.js';
 
 const E = STRINGS.editable;
 
@@ -37,7 +37,7 @@ function render(el, input, api) {
         root.append(shown, pencil);
         let p = resolveProps(props, input);
         let field = null;
-        let itemCount = null, itemCarry = null, itemNote = null, slotSelect = null, bySelect = null, repointer = null;
+        let itemCount = null, itemNote = null, bySelect = null;
         let entries = [];
         let editing = false, busy = false, alive = true;
         // The redraw hold of the plan running now: released when the plan ends (success or refusal) or the form goes, never kept longer.
@@ -107,7 +107,7 @@ function render(el, input, api) {
             form.removeAttribute('aria-label');
             fieldSlot.classList.remove('ss-w-editable-groups');
             entries = Array.isArray(p.value) ? p.value.map(String) : [];
-            // (a piece the reader added by hand, Gear in fights on: the grouped gear form in place of the three boxes)
+            // (a piece the reader added by hand: the grouped gear form in place of the three boxes)
             const handForm = p.kind === 'item' && p.gear?.row?.hand === true && !(typeof p.gear.bound === 'string' && p.gear.bound);
             formFields = handForm ? editFields(p) : p.kind === 'fields' ? p.fields : null;
             formPlan = handForm ? editPlan(p) : p.plan;
@@ -132,7 +132,6 @@ function render(el, input, api) {
                 };
                 fieldSlot.classList.add('ss-w-editable-item-fields');
                 const rows = [label(STRINGS.inventory.itemName, field), label(STRINGS.inventory.itemCount, itemCount), label(STRINGS.inventory.itemNote, itemNote)];
-                slotSelect = null;
                 bySelect = null;
                 if (p.gear?.kind === 'equipment') {
                     const G = STRINGS.inventory.gear;
@@ -151,34 +150,20 @@ function render(el, input, api) {
                     const pair = h(doc, 'span', 'ss-w-editable-item-pair');
                     rows[2].classList.add('ss-w-editable-item-wide');
                     rows.push(pair);
-                    slotSelect = choice(G.editSlot, Object.entries(G.slots), String(p.gear.slot ?? ''));
                     const owners = (Array.isArray(p.gear.owners) ? p.gear.owners : []).map(entry => [String(entry?.value ?? ''), String(entry?.label ?? '')]), by = String(p.gear.by ?? '');
                     // A wearer who left the party is still listed (chosen), so None is a choice the reader can make and Save leaves the piece with them otherwise.
                     bySelect = choice(G.editBy, by && !owners.some(entry => entry[0] === by) ? [...owners, [by, G.left]] : owners, by);
                     // A cast member's signature piece (`gear.bound`: their name): everything but the note is read-only, with one line saying why.
                     if (typeof p.gear.bound === 'string' && p.gear.bound) {
-                        for (const control of [field, itemCount, slotSelect, bySelect]) { control.disabled = true; control.setAttribute('title', fill(G.boundTitle, { name: p.gear.bound })); }
+                        for (const control of [field, itemCount, bySelect]) { control.disabled = true; control.setAttribute('title', fill(G.boundTitle, { name: p.gear.bound })); }
                         const hint = h(doc, 'p', 'ss-w-editable-item-hint', fill(G.boundHint, { name: p.gear.bound }));
                         rows.push(hint);
                     }
                 }
-                // A pack's item keeps its kind, slot and rarity (the choice of where it is worn stays): one line says so.
+                // A pack's item keeps its kind and rarity (the choice of who wears it stays): one line says so.
                 if (p.gear && typeof p.gear.def === 'string' && p.gear.def.startsWith('pack.') && !(typeof p.gear.bound === 'string' && p.gear.bound)) {
                     rows.push(h(doc, 'p', 'ss-w-editable-item-hint ss-w-editable-pack-hint', STRINGS.inventory.gear.form.packHint));
                 }
-                // The reader's Carry (not money, not a pack's item, not a hand-made piece: that form has its own): set by the reader only.
-                itemCarry = null;
-                if (p.gear?.row?.carryEdit === true) {
-                    const GF = STRINGS.inventory.gear.form;
-                    itemCarry = h(doc, 'input', 'ss-input');
-                    itemCarry.setAttribute('aria-label', GF.carry);
-                    for (const [name, value] of [['type', 'number'], ['min', '0'], ['max', '500'], ['step', '1']]) itemCarry.setAttribute(name, value);
-                    itemCarry.value = String(Number.isSafeInteger(p.gear.row.carry) ? p.gear.row.carry : 0);
-                    rows.push(label(GF.carry, itemCarry), h(doc, 'p', 'ss-w-editable-item-hint', GF.carryHelp));
-                }
-                // Any unbound piece with points to give: its stat points can be moved between stats (the total stays).
-                repointer = repointControls(doc, p, h);
-                if (repointer) rows.push(...repointer.nodes);
                 fieldSlot.replaceChildren(...rows);
                 chips.hidden = true;
                 add.hidden = true;
@@ -303,16 +288,16 @@ function render(el, input, api) {
             } finally { releasePlan = null; release?.(); }
         }
 
-        // The steps an item's Slot and Equipped by choices need: taken off, or handed to the wearer and put on. [] when nothing changed.
+        // The steps an item's Equipped by choice needs (H26: no slot): taken off, or handed to the wearer and put on. [] when nothing changed.
         function wearSteps() {
-            if (!slotSelect || !bySelect || slotSelect.disabled) return []; // (a bound piece: the choices are locked)
+            if (!bySelect || bySelect.disabled) return []; // (a bound piece: the choice is locked)
             const stack = p.payload?.stack;
             const placed = String(p.gear.place ?? ''), wearer = String(p.gear.by ?? '');
-            const by = bySelect.value, slot = slotSelect.value;
-            if (by === '' || slot === '') return placed ? [{ command: 'inventory.unequip', payload: { stack } }] : [];
-            if (placed === slot && wearer === by) return [];
-            // (one command, so a refusal of the slot leaves the item with its owner: all or nothing)
-            return [{ command: 'item.equip', payload: { stack, owner: by, slot, ...(by !== p.gear.owner ? { transfer: true } : {}) } }];
+            const by = bySelect.value;
+            if (by === '') return placed ? [{ command: 'inventory.unequip', payload: { stack } }] : [];
+            if (placed && wearer === by) return [];
+            // (one command, so a refusal leaves the item with its owner: all or nothing)
+            return [{ command: 'item.equip', payload: { stack, owner: by, ...(by !== p.gear.owner ? { transfer: true } : {}) } }];
         }
 
         // Commands one after the other: a refusal stops the rest and leaves the form open with its sentence.
@@ -360,14 +345,6 @@ function render(el, input, api) {
                 const edited = 'name' in payload || 'qty' in payload || 'note' in payload;
                 const worn = wearSteps();
                 const steps = [];
-                if (itemCarry) {
-                    const was = Number.isSafeInteger(p.gear.row.carry) ? p.gear.row.carry : 0, raw = String(itemCarry.value).trim(), carry = Number(raw);
-                    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(carry) || carry > 500) { error.textContent = E.carryRange.replace('{max}', '500'); return; }
-                    if (carry !== was) steps.push({ command: 'inventory.carry', payload: { stack: p.payload?.stack, carry } });
-                }
-                const moved = repointer?.read();
-                if (moved?.error) { error.textContent = moved.error; return; }
-                if (moved) steps.push({ command: p.command, payload: { stack: p.payload?.stack, group: true, stats: moved.stats } });
                 if (!edited && !worn.length && !steps.length) {
                     // (an equipment piece's Save that changes nothing says so, in the form's own line, instead of closing as if it had done something)
                     if (p.gear?.kind === 'equipment') { error.textContent = p.gear.place ? STRINGS.editMessages.nothingChanged : STRINGS.editMessages.nothingWorn; return; }

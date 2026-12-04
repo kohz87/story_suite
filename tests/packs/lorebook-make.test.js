@@ -22,7 +22,7 @@ test('Ersveil: 214 lore entries and the marker, 5 hidden kept out, named after t
     assert.equal(name, 'Ersveil (open world) (Story Suite)');
     assert.deepEqual(counts, { entries: 214, hidden: 5 });
     assert.equal(entriesOf(book).length, 215);
-    assert.deepEqual(readMarker(book), { pack: 'ersveil', version: '4.3.0', format: LOREBOOK_FORMAT });
+    assert.deepEqual(readMarker(book), { pack: 'ersveil', version: '4.3.2', format: LOREBOOK_FORMAT });
     assert.equal(lorebookFromPack(ersveil, { packName: 'Ersveil' }).name, 'Ersveil (Story Suite)');
 });
 

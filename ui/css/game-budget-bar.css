@@ -1,0 +1,29 @@
+/* The budget bar (ui/game/budget-bar.js): a slim strip pinned under the game screen's page, on the desktop and the phone. It is the frame's
+   third grid row (game.css sets the rows; the body is row 2), so it never scrolls away. One line of items; on a narrow screen the items
+   scroll sideways with no scrollbar. Colours are the frame's roles (--g-*), so dark and light both work. */
+.su-root .gframe .budgetbar {
+  grid-column: 1 / -1; grid-row: 3;
+  display: flex; align-items: center; gap: 4px 14px;
+  min-height: 44px; width: 100%; margin: 0; padding: 6px 14px;
+  border: 0; border-top: 1px solid var(--g-line); border-radius: 0;
+  background: var(--g-side); color: var(--g-soft);
+  font: 700 12.5px/1.3 var(--su-font, Nunito, system-ui, sans-serif); text-align: left;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  cursor: pointer;
+}
+.su-root .gframe .budgetbar::-webkit-scrollbar { display: none; }
+.su-root .gframe .budgetbar[hidden] { display: none; }
+.su-root .gframe .budgetbar:focus-visible { outline: 2px solid var(--g-accent); outline-offset: -2px; }
+.su-root .gframe .budgetbar .bb-empty { color: var(--g-muted); white-space: nowrap; }
+.su-root .gframe .bb-item { flex: none; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.su-root .gframe .bb-name { color: var(--g-muted); font-weight: 800; }
+.su-root .gframe .bb-val { color: var(--g-ink); font-variant-numeric: tabular-nums; }
+.su-root .gframe .bb-track { display: block; flex: none; width: 36px; height: 4px; border-radius: 2px; background: var(--g-line); overflow: hidden; }
+.su-root .gframe .bb-track b { display: block; height: 100%; border-radius: 2px; background: var(--g-great); }
+.su-root .gframe .bb-item[data-level="amber"] .bb-track b { background: var(--g-cost); }
+.su-root .gframe .bb-item[data-level="red"] .bb-track b { background: var(--g-bad); }
+.su-root .gframe .bb-item[data-level="red"] .bb-val { color: var(--g-bad); }
+.su-root .gframe .bb-item[data-level="unknown"] .bb-track b { background: var(--g-out); }
+@container (max-width: 600px) {
+  .su-root .gframe .budgetbar { gap: 4px 10px; padding: 6px 12px; }
+}

@@ -18,7 +18,7 @@ Version of the extension, read from `core/version.js` (one number for the whole 
 `scripts/release.mjs`):
 
 <!-- generated:version -->
-**Version `0.1.8`**, pack format 4.
+**Version `0.1.9`**, pack format 4.
 <!-- /generated:version -->
 
 - Call the people module **NPC State** in anything a person reads. Its folder is `modules/people`.
@@ -48,7 +48,7 @@ What a reader of this file can build:
 | `core/` | The host: store, persist, replay, commands, prompt, SDK, boot, settings. |
 | `docs/` | Developer docs and the generated code maps. |
 | `examples/` | Example packs and modules. |
-| `modules/` | One folder per module (scene, inventory, rpg, time, atlas, world, cast, arc, people and the rest). |
+| `modules/` | One folder per module (scene, inventory, time, atlas, world, cast, arc, people and the rest). |
 | `packs/` | Pack validation, import, limits and the pack card. |
 | `scripts/` | Checks, code map, release build and CI helpers. |
 | `studio/` | The Pack Studio page for writing packs. |
@@ -85,10 +85,10 @@ What a reader of this file can build:
   by `tests/suite/static-prompt.golden.json`. A reply also ends with a fixed cue to write the `<Changes>` block
   (`core/turn/text-parts/closing-cue.js`).
 - **Story-driven.** The reader acts through the story. The one door for a story action from the UI is the interaction port
-  (`core/interaction.js`): a module declares an interaction kind (today only the fight board), the reader stages choices on
+  (`core/interaction.js`): a module declares an interaction kind (none is built today), the reader stages choices on
   its screen, code settles the outcome from a stored seed and those choices, and the narrator writes the next reply from a
   short settled note. The one policy of who may choose is `STORY_ACTION_POLICY` in `core/interaction/policy.js#STORY_ACTION_POLICY`:
-  the reader chooses for their own character, and for every party member in a fight; anyone else is played by the kind's
+  the reader chooses for their own character, and for everyone travelling with you in fights; anyone else is played by the kind's
   `auto` or left to the narrator. `docs/dev/interaction.md` has the lifecycle (open, stage, send, settle, carry) and what each
   turn event (swipe, regenerate, delete, rewind, reload, Re-read) does to it.
 - **Features.** A module marks parts of itself with a feature id; the reader can switch the feature off. A feature that is
@@ -156,7 +156,7 @@ main, never a tag.
 ## How a module plugs in
 
 A module is a definition object. A built-in module is a folder `modules/<name>/` (the core module, in `core/`, merges the
-parts of scene, inventory, data modules and the RPG; Director and NPC State are listed in `core/modules-list.js#BUILTIN_MODULES`);
+parts of scene, inventory and data modules; Director and NPC State are listed in `core/modules-list.js#BUILTIN_MODULES`);
 an outside extension registers its own with `sdk.registerModule(def)` after `await StoryBlock.ready`
 (`examples/fishing/index.js` is the reference; the how-to is `docs/dev/writing-a-module.md`, and "Writing a plug-in module" below). The registry (`core/registry.js#createRegistry`) checks the definition when it
 registers and refuses it, with a plain sentence, if it breaks a rule (`core/registry/registry-checks.js#definitionProblems`).
@@ -180,12 +180,11 @@ The definition names what the module owns; the host does the rest.
 - **`hooks`.** Steps the host calls at fixed points: `beforeGenerate`, `afterCapture`, `canGenerate` and a few named ones
   (`docs/v2/SPEC.md` §6). They ask for `system` steps; they never write state themselves.
 - **`settings`, `features`, `cards`.** What the module adds to Settings, the switches the reader can turn off, and the
-  cards it shows under replies. (`tabs` are accepted but not drawn: the view draws its own fixed tabs. A plug-in's own `screens` and `widgets` open in the view's sheet, through the Party tab's
-  `party.newCharacter` answer; nothing else draws a module screen. `docs/dev/ui-and-screens.md` top note, `docs/dev/writing-a-module.md`.)
+  cards it shows under replies. (`tabs` are accepted but not drawn: the view draws its own fixed tabs. Nothing draws a plug-in's own `screens` and `widgets` now (the Party tab that opened them is gone). `docs/dev/ui-and-screens.md` top note, `docs/dev/writing-a-module.md`.)
 - **`interactions`.** Kinds for the interaction port (`core/registry/registry-checks-parts/interaction-problems.js`: `version`,
   `title`, `feature`, `screen`, `limits`, `changes`, `ready`, `open`, `witness`, `validate`, `play`, `settle`, `note`, and optionally
   `actors`, `auto`, `opening`, `view`, `carry` with `next`, `marker`, `autoSend`).
-- **`requires`.** `{ storyBlock: '>=2.0.0', peers: { 'story-director': '^2' } }`. A module whose peer is missing, of another
+- **`requires`.** `{ storyBlock: '^0.1', peers: { 'other-addon': '^1' } }`; `storyBlock` is checked against the Story Suite version (`SUITE_VERSION`), which the built-in modules carry. A module whose peer is missing, of another
   version or off is dormant: registered, its names kept reserved, nothing else of it runs (`docs/v2/LIFECYCLE.md`).
 
 ### What the SDK gives a module
@@ -260,7 +259,7 @@ Rules of thumb for a new module:
 4. Write the replay tests with the module (below).
 5. Add its files to `docs/codemap/jobs.json` and run `npm run codemap`.
 
-A module that owns an activity the reader plays (the fight board is the one built) declares an `interactions` kind and
+A module that owns an activity the reader plays declares an `interactions` kind and
 registers a renderer for it in the view (`docs/dev/interaction.md`, "How the Suite view shows an activity"); it never adds a
 button that performs a story action.
 
@@ -343,8 +342,7 @@ rules as code (450 lines, one job).
 ## Writing a plug-in module
 
 A plug-in module is a SillyTavern extension of its own that links into Story Suite through the SDK. The long guide for people is
-`docs/dev/writing-a-module.md`; the references are `examples/fishing` (a mini-game) and `examples/text-rpg` (a rules module: prompt,
-Party tab, replaces the RPG). Copy their layout. Do not write a module for what a data module (Settings → Packs and trackers, no code) does.
+`docs/dev/writing-a-module.md`; the reference is `examples/fishing` (a mini-game). Copy its layout. Do not write a module for what a data module (Settings → Packs and trackers, no code) does.
 
 **Files.**
 
@@ -353,7 +351,7 @@ manifest.json   { display_name, loading_order, requires: [], optional: [], depen
 index.js        const host = globalThis.StoryBlock; host.ready.then(sdk => sdk.registerModule(myModule(sdk)))   (log one line if host.ready is missing)
 src/module.js   re-exports the definition; src/module-parts/*.js hold its parts (definition, commands, queries, tail, settings, constants)
 src/rules/      pure rules (no ctx, no DOM): easy to test with chosen numbers
-tests/          node --test; tests/helpers/host.js wraps createHost from the testkit (copy it from examples/text-rpg/tests/helpers/host.js)
+tests/          node --test; tests/helpers/host.js wraps createHost from the testkit (`testkit/host.js`); `examples/fishing/tests/helpers/` has a fake SDK and fake DOM
 ```
 
 The extension lives in its own git repository with `manifest.json` at its root (SillyTavern's Install extension needs that). Import nothing from
@@ -372,7 +370,7 @@ Story Suite's files in the extension itself; take everything from `sdk`. The def
 - `capture: { kinds: { kind: { grammar: 'one line', aliases?, heads?, display? } }, apply(ctx, line) }`; `line` is `{ op, kind, name, text, labels }`.
 - `context: { feature?, static(), tail(view) → { lines, optional }, budget }` (or `parts`). `view` has `state`, `query`, `feature`.
 - `hooks: { beforeGenerate(view, info) → { commands: [{ type, payload }] } | null, afterCapture, canGenerate, … }`: they ask for steps, never write.
-- `features: [{ id, label, describe, default, prompt?, needs?, presets?, replaces?: ['story-block.rpg'] }]`.
+- `features: [{ id, label, describe, default, prompt?, needs?, presets?, replaces? }]`.
 - `settings: { section: 'Page title', defaults, schema: { key: { type: 'bool'|'int'|'choice'|'text'|'list'|'profile', label: 'Section: Name', help?, feature?, max?, options?, form? } } }`.
   `form: 'prompt'` on a `text` field is the prompt editor (`builtin`: the default text, `max`: its length); empty means the built-in. Read with `sdk.settings(id)` or `ctx.settings(id)`.
 - `widgets: { 'mod.name': { props, feature?, render(el, props, api) } }` (names start with the module id and a dot) and `screens: [{ id: 'mod/name', title, mounts: ['dialog'], feature?, template: '<ss-widget name="mod.name" data-props="{}"></ss-widget>' }]`.
@@ -397,45 +395,12 @@ Story Suite's files in the extension itself; take everything from `sdk`. The def
 
 **Prompt.** `static` and each kind's `grammar` are byte-identical every reply of a chat: no names, counts, times or dice; new static text goes behind a feature.
 `tail` carries per-reply facts, the line that must survive first, `optional` lines last. `budget` is tokens (about 4 characters each); ask for the least that works
-(Fishing 20, Text RPG 600). Render compact text, never JSON.
-
-**Party tab.** `party.actors` → `[{ id, name, pc? }]` and `party.newCharacter` → a screen id or `null` and `party.pc` → `{ id }` of the reader's character or `null` are plain queries; `rpg.sheet` (rows) and `party.levels`
-(`[{ id, name, level, left }]`) are `fallback: true` because the built-in RPG owns them. A sheet row may carry `commands: { spend, skillEdit, export }` (command names; `export` is the query the Export sheet asks). All answer `null`
-while the module is off. Replacing the RPG: a feature with `replaces: ['story-block.rpg']`; active = own feature on **and** the replaced one off (`examples/text-rpg/src/module-parts/active.js#active`).
+(Fishing 20). Render compact text, never JSON.
 
 **Tests.** Use the testkit (`createHost({ modules: [def], settings: { features: { 'mod.on': true } } })`). Required: `definitionProblems(def)` is `[]` (`core/registry.js#definitionProblems`);
 each command and each refusal; replay (`host.store.rebuild()`), reload (a second host on a copy of the chat), swipe and back (`host.swipe`, `host.st.swipeTo`),
 a middle delete (`host.st.deleteMessage`), a Re-read (`host.turn.reread`); feature off; static bytes equal across two replies with different state.
 Run `node --test "tests/*.test.js"` in the extension; in this repository run `npm run check` and the tests of the folders touched.
-
-## Combat Rules v1 and the fight board
-
-The fight board is the one interaction kind built (`story-block/fight`, declared in `modules/rpg/board/interaction.js`), and
-Combat Rules v1 is the only engine (`modules/rpg/combat/`, entry `modules/rpg/combat/play.js#playBoard`). The narrator tells
-the story and starts a fight by setting a foe slot; the reader stages each exchange on the Fight tab (for every party
-member), and code plays every blow from a stored seed (`modules/rpg/combat/dice.js`, the port's `dice(seed, offset)`). The
-narrator then gets a short settled note. There is no narrated fight, roll planner or rules chooser; `docs/dev/fight-board.md`
-has the design (read its C11 paragraph first: the older sections describe the removed engine).
-
-**Marks: new fights get the new rules, old fights replay as recorded.** A rule change that would move an old result is
-switched on by a mark on the fight's setup, written when the fight opens (`modules/rpg/board/v1-kind.js`), stored with the
-fight's receipt, and read back on replay. A fight opened before a mark has none and plays exactly as it did, so replay still
-equals live. The marks today:
-
-| Mark | What it does when set |
-|---|---|
-| `fleeIdle` | a member who picked nothing pays no stance in an exchange where the party flees and gets away |
-| `xpRule` | how a win pays: absent, per group; `'each'`, 15 for each foe; `'each2'`, the same with a mob paying a quarter and a minion half (`modules/rpg/combat/rewards.js#winXp`) |
-| `gearStats` | the stats of worn gear count in every roll and in the log (`modules/rpg/board/v1-kind.js`), read live like soak |
-| `speedFull` | a Speed stance adds its full skill mastery to evasion, not half (`modules/rpg/combat/rolls.js#playerRoll`) |
-| `soakWhole` | soak takes off only the whole points it adds up to, so a small hit through low soak is not cut by one (`modules/rpg/combat/damage.js#takeHit`) |
-| `gearWear` | a decisive hit taken wears the body armour (else the shield) and a decisive miss wears the weapon, one step, and the narrator is told (`modules/rpg/board/v1-wear.js`) |
-
-To change a combat rule: add a mark, write it where the setup is built, read it where the rule applies with the old
-behaviour as the default, and add a test that an old setup (without the mark) still gives its recorded result and a new one
-the new result. Never change a rule for old setups. A fight is also sized by code (the pre-check keeps a tier and cuts it to
-at most 4 standard foes, or 3 of an elite group; extra foes come in a tier lower) and pays XP and practice in the settle
-(`modules/rpg/board/v1-award.js`).
 
 ## NPC State and one-pass capture
 
@@ -465,8 +430,8 @@ port answers. The layers, from the engine out:
    nothing throws. `ui/port/fake-port.js#createFakePort` is the same surface over fixtures, for view tests. A story action
    goes through the interaction port, never a plain command (rule 9).
 2. **Selectors** (`ui/select/`). A selector turns the recorded answers of queries into a plain **view-model** (for example
-   `ui/select/party.js#selectParty`, `ui/select/bag.js`), leaving a gap `null` instead of guessing.
-3. **Contracts** (`ui/contract/`). Each view-model has a shape spec (`ui/contract/party.js#PARTY_SHAPE`, the others beside it);
+   `ui/select/bag.js`), leaving a gap `null` instead of guessing.
+3. **Contracts** (`ui/contract/`). Each view-model has a shape spec (`ui/contract/bag.js`, the others beside it);
    `ui/contract/shapes.js#checkShape` lists the mismatches by path. A selector's output is checked against its shape in
    tests, so a tab can trust what it draws.
 4. **Tabs and sheets** (`ui/tabs/<tab>/`, `ui/sheets/`, `ui/card/`, `ui/settings/`, `ui/shell/`). A tab asks `port.view('party')`
@@ -611,7 +576,7 @@ open `/studio/`; Settings › Packs has an Open Studio link. These are its parts
 | Lore | World | Entries, keys, hidden and protected |
 | Cast | World | People NPC State starts from |
 | Places & routes | World | Places, routes, regions, realms |
-| Conditions | World | World states and the starting world |
+| Conditions | World | World states, the starting world and the card’s greetings |
 | Events | World | World events and legacy dated events |
 | Templates | World | Kinds of small happening |
 | Powers & scores | World | Factions, rulers and world meters |
@@ -620,7 +585,7 @@ open `/studio/`; Settings › Packs has an Open Studio link. These are its parts
 | Money | Game | Coins and the price scale |
 | Weather | Game | How the weather is drawn |
 | Names | Game | Name cultures |
-| Rules | Game | Rank, levels and the pace |
+| Rules | Game | Your rank label and the pace |
 | Trackers | Game | Meter presets and data modules |
 | Start | Game | What the player starts with |
 | Other | Pack | Anything else the pack holds, as written |

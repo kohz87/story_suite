@@ -2,19 +2,14 @@
 
 import { CALENDAR_KEYS, calendarRule, liveCalendarSettings } from '../../time/tracker/calendar-settings.js';
 import { calendarOf, packCalendarOf, settingsFrom } from '../../time/tracker/time.js';
-import { rareKindsUsed } from '../../rpg/rare.js';
-import { MODULE_ID, MODULE_NAME, PARTS, STORY_BLOCK_RANGE, VERSION } from './parts.js';
+import { rareKindsUsed } from '../rare-kinds.js';
+import { MODULE_ID, MODULE_NAME, PARTS, VERSION } from './parts.js';
 import { LIVE_HOST, isObject, liveSdk, tryLive } from './shared.js';
-import { fightRunner } from './host.js';
 import { awayTaught } from '../../people/away/away-prompt.js';
 import { namespaced, readsOf, settingsFor } from './settings.js';
 import { memoQueries, partCtx, partTools, partView, withSettingArgs } from './contexts.js';
 import { startDirector } from './start.js';
 import { cueLinesOf, linesOf, mergeHook, own, sectionOf, withFeature } from './merge.js';
-
-// Story Block's RPG feature: while it is on, its planner asks for the checks.
-const RPG_FEATURE = 'story-block.rpg';
-const TEXT_RPG_FEATURE = 'text-rpg.on';
 
 /**
  * The module definition for `sdk.registerModule` (SPEC §6) from `parts` ([id, part], in order;
@@ -26,23 +21,15 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
     const features = [];
     const capabilities = [];
     const screenList = [];
+    const promptBlocks = [];
     const widgets = {};
     const headerControls = [];
     const readsByPart = {};
-    // What the parts are told of the module set: `fights`, whether a fight runner is there (true until
-    // it is known; worked out before each reply's prompt, so the static part is the same bytes for
-    // one set of modules).
-    // It starts from what fightRunner says now (a dormant fight runner is none), true where that cannot be known.
+    // What the parts are told of the module set: `fights` is false (no module runs fights, so the prompt asks for no encounters).
     // `chronicle`, `map`, `routes`: whether the story uses the rare kinds (world and faction lines; landmark and route lines; trip lines),
     // so their grammar is taught only then (the lean diet, 3 Nov). All start false and are learnt from the state before each reply.
-    const env = { fights: fightRunner() ?? true, rpg: false, textRpg: false, away: false, chronicle: false, map: false, routes: false, calendarRule: '' };
+    const env = { fights: false, away: false, chronicle: false, map: false, routes: false, calendarRule: '' };
     const learn = view => {
-        const found = fightRunner(view);
-        if (typeof found === 'boolean') env.fights = found;
-        // Story Block's RPG feature (off by default): while it is on its planner asks for the checks.
-        if (typeof view?.feature === 'function') env.rpg = tryLive(() => view.feature(RPG_FEATURE), false) === true;
-        // A plug-in sheet module's feature (`text-rpg.on`): while it is on and Story Block's RPG is off, it teaches the one dice system (false when no module declares it).
-        if (typeof view?.feature === 'function') env.textRpg = !env.rpg && tryLive(() => view.feature(TEXT_RPG_FEATURE), false) === true;
         if (isObject(view?.state?.domains)) Object.assign(env, rareKindsUsed(view));
         // Whether someone is followed or away (people/away): the away paragraph and grammar line are taught only then, so a chat with neither
         // sends the prompt it always did. The prompt changes when the first person is followed or sent away, and when the last is neither.
@@ -107,7 +94,7 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
             kinds[kind] = {
                 // A line may be '': the host then leaves the kind out, so a function answers (the registry takes one for a kind with no line yet).
                 get grammar() {
-                    const line = typeof grammar === 'function' ? grammar({ fights: env.fights, rpg: env.rpg, textRpg: env.textRpg, away: env.away, chronicle: env.chronicle, map: env.map, routes: env.routes }) : grammar;
+                    const line = typeof grammar === 'function' ? grammar({ fights: env.fights, away: env.away, chronicle: env.chronicle, map: env.map, routes: env.routes }) : grammar;
                     return line === '' ? () => '' : line;
                 },
                 ...(spec.aliases ? { aliases: spec.aliases } : {}),
@@ -117,6 +104,8 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
                 ...(typeof spec.feature === 'string' ? { feature: spec.feature } : {}),
                 // Kinds whose lines of a reply this kind's lines run behind (Story Block 2.11.1; an older host reads the lines as written).
                 ...(Array.isArray(spec.after) ? { after: [...spec.after] } : {}),
+                // One written line run as several (Story Block's `split`), read with the part's own settings.
+                ...(typeof spec.split === 'function' ? { split: (line, env) => spec.split(line, partView(ns, env, shared)) } : {}),
             };
             appliers[kind] = (ctx, line) => spec.apply(partCtx(ns, ctx, shared), line);
             for (const alias of spec.aliases ?? []) appliers[alias] = appliers[kind];
@@ -133,6 +122,7 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
             if (typeof fn !== 'function') continue;
             (hooks[name] ??= []).push([ns, fn]);
         }
+        promptBlocks.push(...(part.promptBlocks ?? []));
         if (part.settings) {
             const named = namespaced(ns, part.settings);
             Object.assign(defaults, named.defaults);
@@ -180,11 +170,7 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
         id: MODULE_ID,
         name: MODULE_NAME,
         version: VERSION,
-        // The Story Block this needs (B-b7r2-1): the beta asks for the beta host it was built and tested
-        // with (arc planning's sdk.callModel among it, arc/controller.js ARC_NEEDS_STORY_BLOCK). Story Block
-        // before 2.0.0-alpha.2 compares without the pre-release tag, so it reads this as ">=2.0.0" and
-        // still loads the module.
-        requires: { storyBlock: STORY_BLOCK_RANGE },
+        promptBlocks,
         domains,
         commands,
         queries,
