@@ -59,7 +59,7 @@ export function worldTab(world = {}, ctx = {}) {
     if (mapWin?.isOpen()) return;
     const saved = map?.saveView();
     mapWin = openMapWindow([view.mapFrame, view.routeSlot], {
-      backStack: ctx.back,
+      doc: ctx.doc, backStack: ctx.back, lift: ctx.lift,
       onClose: () => { mapWin = null; if (port) windows.delete(port); closeSheet(); map?.restoreView(saved); },
     });
     map?.reset();   // the bigger box gets a fitted view

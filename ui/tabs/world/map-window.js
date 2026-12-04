@@ -7,14 +7,16 @@ const find = (doc, selector) => doc.querySelector?.(selector) ?? null;
 
 /**
  * Opens the window with `parts` (the map's frame and the Route box, in order) moved into it; each part goes back to its place when the window closes, so the map
- * keeps its zoom and position. ctx = { doc, host (default: the suite's window), backStack, title (default 'Map'), onClose() }.
+ * keeps its zoom and position. ctx = { doc, host (default: the suite's window), lift? (→ { host, done() }, as kit/edit-window.js), backStack, title (default 'Map'), onClose() }.
  * Escape and the close button close it (the back-stack too); focus goes back to the button that opened it. Returns { el, close(), isOpen() }; close is safe to repeat.
  */
 export function openMapWindow(parts = [], ctx = {}) {
   const doc = ctx.doc ?? globalThis.document;
-  const host = ctx.host ?? find(doc, '.su-layer .su-root') ?? find(doc, '.su-root') ?? doc.body;
-  const title = ctx.title ?? 'Map';
   const opener = doc.activeElement ?? null;
+  // (a reply card's tab gives `lift`: the window floats in the suite's layer, opened for it, and the layer goes when the window does)
+  const lifted = ctx.lift?.() ?? null;
+  const host = ctx.host ?? lifted?.host ?? find(doc, '.su-layer .su-root') ?? find(doc, '.su-root') ?? doc.body;
+  const title = ctx.title ?? 'Map';
   const moved = parts.filter(Boolean);
   const parked = park(moved);
   let open = true;
@@ -39,6 +41,7 @@ export function openMapWindow(parts = [], ctx = {}) {
     el.remove();
     if (mine) opener?.focus?.();
     ctx.onClose?.();
+    lifted?.done?.();
     return true;
   }
 

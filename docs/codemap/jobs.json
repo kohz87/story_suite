@@ -592,6 +592,7 @@
   "tests/ui/shell/news-edit.test.js": "Tests that the Journal's news Edit opens the World editor with the item's current words and place.",
   "tests/ui/rendered/here-world-journal.test.js": "Rendered check that the Here, World and Journal tabs keep the mock's fixed values at 390 and 1280, dark and light.",
   "tests/ui/rendered/card-suite-tabs.test.js": "Rendered check that the reply card's Here, World and Journal tabs are the suite's views on the chat, and that a face tap shows that person in Here.",
+  "tests/ui/rendered/map-expand.test.js": "Rendered check that the World map's expand button opens a visible map window from the reply card and from the suite, and that Close, Escape and Back put the map back in the tab.",
   "tests/ui/tabs/journal/journal-sections.test.js": "Tests the Journal folds: Quests, Leads, Done and News with Past news, counts, Done and Past news folded by default, a saved open state and its toggle, empty blocks left out, and News rows.",
   "tests/ui/tabs/story/tracker-edit.test.js": "Tests for the tracker Edit sheet and the template sheet.",
   "tests/ui/tabs/world/old-news.test.js": "Tests the Older news group and the World editor's Remove and Mark ended buttons.",
