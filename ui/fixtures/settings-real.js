@@ -145,7 +145,7 @@ export const REAL_ROWS = {
     {"key":"calls.kinds","group":"Calls","type":"chips","label":"The fallback may write","value":["Time set","Time moves on","Place","Someone arrives","Someone leaves","Weather","Quest progress","Quest turned in","Wounds","Item handed over"],"default":null,"options":["Time set","Time moves on","Place","Someone arrives","Someone leaves","Weather","Quest progress","Quest turned in","Wounds","Item handed over","World news","World news update","Faction","Faction update","Hook closed"],"hint":"The ten kinds on by default; world news and faction lines are optional","unit":null,"tags":[],"wide":true},
   ],
   addons: [
-    {"key":"addons.installedModules","group":"Modules","type":"info","label":"Installed modules","hint":"Plug-in code that adds tabs or rules","value":"Story Block 0.1.8, Story Director 0.1.8","default":null,"options":null,"unit":null,"tags":[],"wide":false},
+    {"key":"addons.installedModules","group":"Modules","type":"info","label":"Installed modules","hint":"Plug-in code that adds tabs or rules","value":"Story Block 0.1.9, Story Director 0.1.9","default":null,"options":null,"unit":null,"tags":[],"wide":false},
   ],
   budgets: [
     {"key":"host.tailBudget","group":"Budgets","label":"Notes per reply","hint":"The most Story Suite adds to the end of each reply's prompt, about four characters a token.","unit":"tokens","tags":[],"wide":false,"type":"num","value":1500,"default":1500,"options":null,"use":{"text":"— / 1,500","pct":0,"used":null,"color":"#f0b84a"}},
