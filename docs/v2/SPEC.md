@@ -383,7 +383,7 @@ commands: {
 * `ctx.proof({ kind, payload, parents? })` → `{ id, payloadHash }`: the owner of `kind` (Story Director: visit, acceptance,
   event) gives closed proof on the command's block; `story.evidence({ ids? })` lists
   what is active and visible. See [EVIDENCE.md](EVIDENCE.md).
-* `ctx.settings(moduleId?)`, `ctx.time()` (the Director's minutes, or null), `ctx.feature(id)` (whether the reader has
+* `ctx.settings(moduleId?)`, `ctx.chosenSettings(moduleId?)` (only the values the reader chose, no defaults; null when the host cannot tell), `ctx.time()` (the Director's minutes, or null), `ctx.feature(id)` (whether the reader has
   that feature on, §6), `ctx.fail(code, message)` throws.
 * `ctx.gather(name, args)` asks every other module's hook `name` (`hooks[name]({ state, query }, args)`,
   synchronous, on the transaction's current state) → `[{ module, answer }]`, frozen copies; an answer that is

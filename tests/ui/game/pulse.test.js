@@ -34,6 +34,9 @@ test('Check numbers: the checks module\'s settings in the mock\'s groups with th
   assert.equal(have.groups[1].summary, 'Novice +0 · Adept +2');
   assert.equal(have.groups[2].summary, '100%');
   assert.deepEqual(have.groups[0].rows[0], { key: 'game.checks.dcEasy', type: 'num', label: 'easy', value: 11, default: 10 });
+  const ranks = ['rankNovice', 'rankApprentice', 'rankAdept', 'rankExpert', 'rankMaster', 'rankGrandmaster', 'rankLegend'];
+  const old = checkNumbers({ dcEasy: 10, ...Object.fromEntries(ranks.map((key, at) => [key, at])) }, null).groups.find(group => group.id === 'ranks');
+  assert.deepEqual(old.rows.map(row => row.default), [2, 3, 4, 5, 6, 7, 8], 'Reset all to default gives Novice +2 … Legend +8');
 });
 
 test('Edit opens one group\'s fields in the edit window, and Reset all to default sends every editable row', () => {

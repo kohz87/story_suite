@@ -11,13 +11,13 @@ export const NUMBER_DEFAULTS = Object.freeze({
     dcHard: 14,
     dcVeryHard: 17,
     dcNearImpossible: 20,
-    rankNovice: 0,
-    rankApprentice: 1,
-    rankAdept: 2,
-    rankExpert: 3,
-    rankMaster: 4,
-    rankGrandmaster: 5,
-    rankLegend: 6,
+    rankNovice: 2,
+    rankApprentice: 3,
+    rankAdept: 4,
+    rankExpert: 5,
+    rankMaster: 6,
+    rankGrandmaster: 7,
+    rankLegend: 8,
     gearCommon: 0,
     gearUncommon: 1,
     gearRare: 2,
@@ -40,6 +40,9 @@ export const NUMBER_DEFAULTS = Object.freeze({
     strainBadWounds: 1,
     woundHealDays: 3,
 });
+
+/** The rank bonus defaults before the rule mark rankFromTwo (Novice 0 … Legend 6): an older reply's check reads these where the reader chose none. */
+export const OLD_RANK_DEFAULTS = Object.freeze({ rankNovice: 0, rankApprentice: 1, rankAdept: 2, rankExpert: 3, rankMaster: 4, rankGrandmaster: 5, rankLegend: 6 });
 
 /** The settings schema: key → { type, label, min, max }. Labels are what the Settings screen shows, in plain words. */
 export const NUMBER_SCHEMA = Object.freeze({

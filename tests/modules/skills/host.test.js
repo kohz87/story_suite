@@ -9,8 +9,8 @@ test("a reader's and a companion's checks add the rank and grow the skill, and r
     await host.send('I shoot.', reply('You draw.', '? check Archery — the far mark | dc: hard', '? check Lightning — the gate | who: Sai | dc: fair', '? check Swimming — the moat | who: you'));
     assert.deepEqual(host.turn.problems().filter(problem => !problem.quiet), []);
     const [mine, theirs, none] = checks(host);
-    assert.deepEqual([mine.who, added(mine)], ['You', [['Archery (Adept)', 2]]]);
-    assert.deepEqual([theirs.who, added(theirs)], ['Sai', [['Lightning (Apprentice)', 1]]]);
+    assert.deepEqual([mine.who, added(mine)], ['You', [['Archery (Adept)', 4]]]);
+    assert.deepEqual([theirs.who, added(theirs)], ['Sai', [['Lightning (Apprentice)', 3]]]);
     assert.deepEqual(none.parts, [], 'a skill nobody has adds nothing');
     const expected = (row, base, weight) => Math.round((row.band === 'failure' ? 3 : (row.band === 'at a cost' || row.dc <= 15 ? 5 : 10)) * weight / 100) + base;
     assert.deepEqual(skills(host), { Archery: ['Adept', expected(mine, 0, 80)] });

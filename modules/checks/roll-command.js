@@ -10,7 +10,7 @@ import { ACTOR_ID } from './ids.js';
 import { MAX_LOG } from './limits.js';
 import { draftChecks } from './draft.js';
 import { combine, socialParts, standaloneParts } from './roll.js';
-import { numbersOf } from './numbers-read.js';
+import { numbersOf, ranksBefore } from './numbers-read.js';
 import { policyOf } from './state.js';
 import { resultRow } from './record.js';
 import { rowsFor } from './results.js';
@@ -34,13 +34,14 @@ function knownEvidence(ctx, id) {
 
 /** Checks the payload's shape and returns the skill words. */
 function checkPayload(ctx, payload) {
-    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence'];
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo'];
     if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
     const extra = Object.keys(payload).find(key => !keys.includes(key));
     if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
     if (!Object.hasOwn(payload, 'skill') || !Object.hasOwn(payload, 'evidence')) ctx.fail('INVALID', 'checks.roll needs skill and evidence.');
     const skill = text(payload.skill);
     if (!skill || skill.length > 80) ctx.fail('INVALID', 'A check has a skill of at most 80 characters.');
+    if (payload.rankFromTwo !== undefined && payload.rankFromTwo !== true) ctx.fail('INVALID', 'rankFromTwo is true or left out.');
     if (payload.tried !== undefined && (typeof payload.tried !== 'string' || payload.tried.length > 200)) ctx.fail('INVALID', 'tried is at most 200 characters.');
     if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
     if (payload.dc !== undefined && !(Number.isSafeInteger(payload.dc) && payload.dc >= 1 && payload.dc <= 40)) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
@@ -66,6 +67,9 @@ export function checksRoll(ctx, payload) {
     }
     const settings = ctx.settings() ?? {};
     const numbers = numbersOf(settings);
+    // (static mark rankFromTwo, or a pre-roll made under it: the rank bonus defaults Novice +2 … Legend +8; an older reply keeps Novice 0 … Legend 6
+    // where the reader chose no value, so a Re-read rolls what it first rolled)
+    if (payload.rankFromTwo !== true && ctx.carrier?.rules?.includes('rankFromTwo') !== true) numbers.ranks = ranksBefore(ctx.chosenSettings?.() ?? settings);
     const policy = policyOf(ctx.read('checks'));
     const person = payload.who === undefined ? null : personOf(ctx, payload.who);
     const actorId = person ? null : payload.actor ?? policy.defaultActor;

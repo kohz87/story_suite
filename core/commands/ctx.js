@@ -268,6 +268,11 @@ export function createCtxTools({
             settings(id = moduleId) {
                 return deepFreeze(clone(settings(id) ?? {}));
             },
+            // Only the values the reader chose for module `id` (no defaults), or null when the host's settings cannot tell them apart:
+            // a module whose default changed reads it to keep an older reply on the old default (checks/numbers-read.js ranksBefore).
+            chosenSettings(id = moduleId) {
+                return typeof settings.stored === 'function' ? deepFreeze(clone(settings.stored(id) ?? {})) : null;
+            },
             // Whether feature `id` is on for this reader (MODULES §F100); false for an id no module declares.
             // A Re-read run `again` sees every declared feature on, as it ran when the line was first read.
             feature(id) {

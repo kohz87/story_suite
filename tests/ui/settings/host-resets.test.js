@@ -124,3 +124,12 @@ test('the Bag and gear page reads the same sdk bucket the Money and Chat extras 
   host.settings.set('story-block', 'loadLimit', 42);
   assert.equal(rowOf(port, 'bag', 'bag.loadLimit').value, 42);
 });
+
+test('Reset Pulse and checks puts the rank bonus back on the new scale, Novice +2 … Legend +8', async t => {
+  const { host, port } = await live(t);
+  for (const [key, value] of [['rankNovice', 0], ['rankLegend', 6]]) assert.equal((await port.command('settings.set', { key: `director.check.${key}`, value })).ok, true);
+  assert.equal(host.sdk.settings('checks').rankNovice, 0);
+  assert.equal((await port.command('settings.action', { key: 'settings.reset', value: 'Reset Pulse and checks to defaults' })).ok, true);
+  const ranks = ['rankNovice', 'rankApprentice', 'rankAdept', 'rankExpert', 'rankMaster', 'rankGrandmaster', 'rankLegend'].map(key => host.sdk.settings('checks')[key]);
+  assert.deepEqual(ranks, [2, 3, 4, 5, 6, 7, 8]);
+});

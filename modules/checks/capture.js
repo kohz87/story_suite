@@ -48,6 +48,8 @@ export function applyCheck(ctx, line) {
     const tried = String(line?.text ?? '').replace(/\s+/gu, ' ').trim().slice(0, 200);
     if (tried) payload.tried = tried;
     if (statWord) payload.stat = statWord;
+    // (static mark rankFromTwo: the reply's own, or a pre-roll's line made under it, assist/classifier-parts/precheck.js)
+    if (ctx.carrier?.rules?.includes('rankFromTwo') === true || line?.rankFromTwo === true) payload.rankFromTwo = true;
     if (dc !== undefined) payload.dc = dc;
     if (labels.who) Object.assign(payload, rollerOf(ctx, labels.who));
     if (labels.vs) {

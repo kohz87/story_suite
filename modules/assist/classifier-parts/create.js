@@ -64,7 +64,8 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
             note('skipped', { key, message: 'no module keeps checks' });
             return null;
         }
-        const prepared = line => ({ lines: [ROLLED_LINE], commands: [{ type: PRECHECK, payload: { key, line } }] });
+        // (rankFromTwo: the check reads the rank bonus defaults Novice +2 … Legend +8; a pre-roll stored before it keeps the old ones on Re-read)
+        const prepared = line => ({ lines: [ROLLED_LINE], commands: [{ type: PRECHECK, payload: { key, line, rankFromTwo: true } }] });
         if (asked.has(memo)) return asked.get(memo) ? prepared(asked.get(memo)) : null;
         asked.set(memo, null);
         // The reader's own skills, so a check names one when it fits (its rank, gear and practice then count).

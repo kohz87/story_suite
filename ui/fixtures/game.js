@@ -84,7 +84,7 @@ const PULSE = {
     fromSettings: true,
     groups: [
       group('words', 'Difficulty words', 'easy 10 · fair 12 · hard 14 · very hard 17 · near impossible 20', [number('dcEasy', 'easy', 10)]),
-      group('ranks', 'Rank bonus (with skills on)', 'Novice +0 · Apprentice +1 · Adept +2 · Expert +3 · Master +4 · Grandmaster +5 · Legend +6', [number('rankNovice', 'Novice', 0)]),
+      group('ranks', 'Rank bonus (with skills on)', 'Novice +2 · Apprentice +3 · Adept +4 · Expert +5 · Master +6 · Grandmaster +7 · Legend +8', [number('rankNovice', 'Novice', 2)]),
       group('gear', 'Gear bonus by rarity', 'common +0 · uncommon +1 · rare +2 · epic +2 · legendary +3', [number('gearCommon', 'common', 0)]),
       group('practice', 'Practice per result', 'trivial 1 · failure 3 · success 5 · hard success 10', [number('practiceTrivial', 'trivial', 1)]),
       group('weight', 'Practice weight by rank', '100 · 100 · 80 · 60 · 40 · 20%', [number('weightNovice', 'Novice', 100)]),

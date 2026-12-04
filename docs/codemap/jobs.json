@@ -1255,8 +1255,8 @@
   "modules/checks/index.js": "The checks module part: its state domain, the narrator teaching, its commands, queries, the check line kind and the Check numbers settings.",
   "modules/checks/is-record.js": "Tells a plain record from an array, null or a scalar.",
   "modules/checks/limits.js": "The size limits of the checks state: actors, bonuses per actor, the bonus size and the results log length.",
-  "modules/checks/numbers.js": "The default check numbers and their settings schema (difficulty, difficulty words, rank, gear, practice, weight by rank, Strain).",
-  "modules/checks/numbers-read.js": "Reads the check numbers from the settings, clamped to their ranges, in the shape the rules read; also the rank names.",
+  "modules/checks/numbers.js": "The default check numbers and their settings schema (difficulty, difficulty words, rank, gear, practice, weight by rank, Strain), and the rank bonus defaults before the rankFromTwo mark.",
+  "modules/checks/numbers-read.js": "Reads the check numbers from the settings, clamped to their ranges, in the shape the rules read; also the rank names and the rank bonuses of a reply before the rankFromTwo mark.",
   "modules/checks/queries.js": "The checks queries: checks.policy for the writers' hash, checks.results for one reply's rows, and checks.recent for the newest rows.",
   "modules/checks/record.js": "Builds one check's result row (who, what, difficulty, die, modifier parts, total, band) as the log keeps it.",
   "modules/checks/results.js": "Reads the results log: one reply's checks in order, and the newest checks across replies.",
@@ -1745,5 +1745,6 @@
   "core/capture/lines-parts/glued-kind.js": "Reads a change line whose kind word is glued to the next word (\"! beatDawn Gate\") as the kind and the name apart, under the kindGlued mark.",
   "tests/core/kind-glued.test.js": "Tests the kindGlued mark: a glued kind is read apart live, on Re-read, after reload and swipe, and on the Choices card; unclear lines and older replies stay unused.",
   "tests/modules/time/tracker/beat-log-cut.test.js": "Tests the beatLogCut mark: a long fired beat is cut to the quest log's 200 characters with its labels kept and used; an older reply refuses it as before; replay equals live.",
-  "tests/modules/checks/check-you.test.js": "Tests the checkYou mark: a check's who: names the reader by NPC State's player-name rule (the stored or pinned name, never the live persona; a person holding the words wins); an old reply reads it as before; replay equals live."
+  "tests/modules/checks/check-you.test.js": "Tests the checkYou mark: a check's who: names the reader by NPC State's player-name rule (the stored or pinned name, never the live persona; a person holding the words wins); an old reply reads it as before; replay equals live.",
+  "tests/modules/checks/rank-from-two.test.js": "Tests the rankFromTwo mark: a new reply's Novice skill adds +2, an old reply Re-reads with the old Novice +0, a value the reader chose wins, the pre-roll carries the rule in its payload; replay equals live."
 }

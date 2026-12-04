@@ -7,6 +7,7 @@ What changed in each release, in short. The full record of every change is in [t
 - The suite's own parts (Story Director, NPC State and the rest) now show the suite's one version number in Settings instead of their old separate numbers.
 - A long story may load slowly once after this update while it is checked again from the start; later updates no longer cause that.
 - An add-on that names an old version of one of the suite's own parts now says plainly that its author needs to update it, instead of just staying off.
+- Skill ranks now add +2 at Novice up to +8 at Legend, so learning a skill always helps.
 - The narrator no longer writes lies your own character tells as NPC State lie lines, which it could never store; those stay in the story.
 - A roll the narrator asks for your character by first name now counts as yours, unless someone else in the story has that name, and renaming your persona no longer changes old rolls.
 - A long story beat the narrator fires is now kept, shortened in the quest history, instead of being refused.

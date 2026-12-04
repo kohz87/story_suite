@@ -21,6 +21,7 @@ test('a pre-rolled check practises its skill once, and the same through a swipe,
     await host.send('I sneak past.', 'A shadow passes.');
 
     const [row] = sdk.query('checks.recent', {});
+    assert.deepEqual(row.parts.map(part => [part.reason, part.amount]), [['Stealth (Novice)', 2]], 'a new pre-roll reads Novice +2 (rankFromTwo)');
     const gain = row.band === 'failure' ? 3 : 5;
     assert.equal(progress(), gain, 'once, from the pre-roll');
     const live = label => {
