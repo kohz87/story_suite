@@ -167,6 +167,13 @@ test('settings: module values over defaults under extension_settings.storySuite.
     // A copy: changing it changes nothing stored.
     settings('counter').step = 7;
     assert.equal(es.storySuite.modules.counter.step, 5);
+    // clear removes the stored value (the default applies again) and saves.
+    assert.equal(settings.clear('counter', 'step'), true);
+    assert.equal(settings.clear(null, 'tailBudget'), true);
+    assert.deepEqual(es.storySuite, { modules: { counter: {} }, core: {} });
+    assert.equal(settings('counter').step, 1);
+    assert.equal(settings().tailBudget, HOST_SETTINGS_DEFAULTS.tailBudget);
+    assert.equal(saves, 4);
     assert.deepEqual(settings('unknown'), {});
     // No extension_settings yet: defaults, nothing thrown.
     assert.deepEqual(createSettings({ root: () => null, registry })('counter'), { step: 1, label: 'Tally' });

@@ -305,6 +305,6 @@ export function createRuntime({
     const setGuardRefresh = fn => { guardRefresh = typeof fn === 'function' ? fn : null; };
     /** `writes`: the reader's own stores for the Story Suite view (the public sdk reads settings and has no setter). */
     const notes = createCardNotes({ root: () => ctx.extensionSettings, save: () => ctx.saveSettingsDebounced?.() });
-    const writes = Object.freeze({ settings: Object.freeze({ set: (id, key, value) => settings.set(id, key, value), keep: notes.keep, kept: notes.kept }), features: Object.freeze({ set: (id, on) => features.set(id, on) }), prompts: createPromptActions(prompts) });
+    const writes = Object.freeze({ settings: Object.freeze({ set: (id, key, value) => settings.set(id, key, value), clear: (id, key) => settings.clear(id, key), keep: notes.keep, kept: notes.kept }), features: Object.freeze({ set: (id, on) => features.set(id, on) }), prompts: createPromptActions(prompts) });
     return { writes, registry, settings, features, store, bus, events, sdk, api, turn, setGuardRefresh, markReady: made.markReady, bindPanels: made.bindPanels, initial, packs: packPart, cardSettings, setDialog, display, ownCalls, callQueue, timeline };
 }

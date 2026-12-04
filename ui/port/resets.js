@@ -1,4 +1,4 @@
-// The Settings pages' Reset buttons for the port: each puts that page's settings and switches back to their registered defaults (the old view had no page reset; these are the same defaults its controls start from).
+// The Settings pages' Reset buttons for the port: each puts that page's settings (their stored values cleared) and switches back to their registered defaults (the old view had no page reset; these are the same defaults its controls start from).
 import { HOST_SETTINGS_DEFAULTS } from '../../core/sdk/constants.js';
 import { BUILTIN_MODULES } from '../../core/modules-list.js';
 import { SETTINGS_DEFAULTS as NPC_DEFAULTS } from '../../modules/people/meters/npc-meters-schema.js';
@@ -43,9 +43,14 @@ const PAGES = {
   }),
 };
 
+// A setting goes back to its default by clearing the reader's stored value (`writes.settings.clear`), so it is no longer the reader's own choice:
+// a default that changes later reaches it, and a rule that keeps an older reply on the values the reader chose (the checks' rank bonus) does not take
+// the reset for a choice. A writer with no clear stores the default instead.
+const putBack = (settings, id, name, value) => (typeof settings?.clear === 'function' ? settings.clear(id, name) : settings?.set?.(id, name, value));
+
 /**
  * `settings.action` { key: 'settings.reset', value: 'Reset <page> to defaults' } for World and time, Cast and names, Story, Pulse and checks, Chat extras, Connections and calls, Look or Budgets
- * stores that page's defaults through `writes`; `features()` is the feature list (each switch goes back to its `default`, on unless it says false).
+ * clears that page's stored settings through `writes` (their defaults apply again); `features()` is the feature list (each switch goes back to its `default`, on unless it says false).
  * → { ok: true } or { ok: false, … }. Any other command is not one of these resets: returns null.
  */
 export function resetCommand(type, payload, writes = null, features = () => []) {
@@ -53,7 +58,7 @@ export function resetCommand(type, payload, writes = null, features = () => []) 
   if (!page) return null;
   const { settings, features: switches } = page();
   const list = features() ?? [];
-  const failed = settings.some(([id, name, value]) => value === undefined || writes?.settings?.set?.(id, name, value) === undefined)
+  const failed = settings.some(([id, name, value]) => value === undefined || putBack(writes?.settings, id, name, value) === undefined)
     || switches.some(id => writes?.features?.set?.(id, list.find(f => f?.id === id)?.default !== false) === undefined);
   return failed ? { ok: false, code: 'FAILED', message: 'That page was not reset.' } : { ok: true };
 }

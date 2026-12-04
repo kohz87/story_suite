@@ -54,7 +54,8 @@ export function settingValue(field, value) {
  * core's ({ tailBudget, maxChangeLines }). `settings.set(id, key, value)` stores one value (id null:
  * the core bucket) as its schema field allows it (settingValue: text cut at `max`, numbers inside min/max;
  * a value the field cannot take is not stored) and calls `save` (saveSettingsDebounced). Returns the
- * value stored, or undefined. `settings.stored(id)` is the stored object itself.
+ * value stored, or undefined. `settings.stored(id)` is the stored object itself. `settings.clear(id, key)` removes one
+ * stored value (id null: the core bucket), so the declared default applies again, and calls `save` → true.
  */
 export function createSettings({ root, registry, save = () => {} }) {
     function bucket() {
@@ -86,6 +87,11 @@ export function createSettings({ root, registry, save = () => {} }) {
         stored(id)[key] = structuredClone(next);
         save();
         return next;
+    };
+    settings.clear = (id, key) => {
+        delete stored(id)[key];
+        save();
+        return true;
     };
     return settings;
 }

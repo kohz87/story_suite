@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { applyCheck } from '../../../modules/checks/capture.js';
 import { initialChecks } from '../../../modules/checks/state.js';
 import { precheck } from '../../../modules/assist/classifier-parts/precheck.js';
+import { resetCommand } from '../../../ui/port/resets.js';
 import { begin, checks, added, reply } from '../skills/host-setup.js';
 import { EVIDENCE } from './helpers.js';
 
@@ -61,6 +62,19 @@ test('a value the reader chose wins with the mark and without it, even one equal
     assert.deepEqual(novice(host), [['Stealth (Novice)', 5]], 'the reader\'s own number on Re-read');
     await host.send('Again.', sneak);
     assert.deepEqual(novice(host), [['Stealth (Novice)', 5]], 'and on a marked reply');
+});
+
+test('Reset Pulse and checks is no choice: an older reply without the mark still Re-reads with Novice +0, live and after a rebuild', async t => {
+    const { host, same } = await world(t);
+    const restore = unmarked(host);
+    await host.send('I sneak.', sneak);
+    restore();
+    assert.deepEqual(novice(host), [], 'Novice 0 adds nothing');
+    const reset = resetCommand('settings.action', { key: 'settings.reset', value: 'Reset Pulse and checks to defaults' }, { settings: host.settings, features: host.features }, () => []);
+    assert.deepEqual(reset, { ok: true });
+    assert.equal(Object.hasOwn(host.settings.stored('checks'), 'rankNovice'), false, 'the reset leaves no stored rank bonus');
+    await same('reset');
+    assert.deepEqual(novice(host), [], 'still Novice 0 after the Re-read');
 });
 
 const capturedFor = (line, rules) => {

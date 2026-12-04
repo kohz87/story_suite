@@ -130,6 +130,22 @@ test('Reset Pulse and checks puts the rank bonus back on the new scale, Novice +
   for (const [key, value] of [['rankNovice', 0], ['rankLegend', 6]]) assert.equal((await port.command('settings.set', { key: `director.check.${key}`, value })).ok, true);
   assert.equal(host.sdk.settings('checks').rankNovice, 0);
   assert.equal((await port.command('settings.action', { key: 'settings.reset', value: 'Reset Pulse and checks to defaults' })).ok, true);
-  const ranks = ['rankNovice', 'rankApprentice', 'rankAdept', 'rankExpert', 'rankMaster', 'rankGrandmaster', 'rankLegend'].map(key => host.sdk.settings('checks')[key]);
-  assert.deepEqual(ranks, [2, 3, 4, 5, 6, 7, 8]);
+  const keys = ['rankNovice', 'rankApprentice', 'rankAdept', 'rankExpert', 'rankMaster', 'rankGrandmaster', 'rankLegend'];
+  assert.deepEqual(keys.map(key => host.sdk.settings('checks')[key]), [2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(keys.filter(key => Object.hasOwn(host.settings.stored('checks'), key)), [], 'the reset clears the stored values: no rank bonus is the reader\'s own choice');
+});
+
+test('a page Reset clears what it puts back: its keys are no longer stored, and the defaults read as before', async t => {
+  const { host, port } = await live(t);
+  const set = (key, value) => port.command('settings.set', { key, value });
+  const reset = name => port.command('settings.action', { key: 'settings.reset', value: `Reset ${name} to defaults` });
+  await set('host.textSize', '120%'); await set('host.tailBudget', 3000); await set('world.era', 'Age of Tests'); await set('director.defaultDc', 17); await set('extras.chatterLines', 7);
+  for (const name of ['Look', 'Budgets', 'World and time', 'Pulse and checks', 'Chat extras']) assert.equal((await reset(name)).ok, true, name);
+  const stored = id => host.settings.stored(id);
+  for (const [id, key] of [[null, 'textSize'], [null, 'tailBudget'], ['story-director', 'tracker.calendar.era'], ['checks', 'defaultDc'], ['story-block', 'chatterMax']]) {
+    assert.equal(Object.hasOwn(stored(id), key), false, `${id ?? 'host'}.${key} cleared`);
+  }
+  assert.equal(host.sdk.settings().textSize, '100');
+  assert.equal(host.sdk.settings().tailBudget, 1500);
+  assert.equal(host.sdk.settings('story-block').chatterMax, 3);
 });

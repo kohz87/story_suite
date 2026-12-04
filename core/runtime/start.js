@@ -31,6 +31,7 @@ export function withPackCurrency(base, suggest) {
     };
     settings.stored = base.stored;
     settings.set = base.set;
+    settings.clear = base.clear;
     return settings;
 }
 
