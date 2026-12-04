@@ -1740,5 +1740,7 @@
   "modules/people/tools/editor-sections-map.js": "Which editor controls each edit-window section holds, with their short labels and hints, and each section's one-line summary.",
   "modules/people/tools/editor-sections-style.js": "The stylesheet of the sectioned dossier editor in the edit window: list beside the open section when wide, one or the other on a phone.",
   "modules/people/you-name-rule.js": "Decides whether a name in a story line is the player under the youName mark: the stored or pinned player's name, whole or first, that no person, pack cast person or new person of the reply could be meant by.",
-  "tests/people/you-name-pin.test.js": "Tests the youName mark's pinned player name across a persona rename, a person the same reply makes winning in any line order, and a name word another person holds never being the player."
+  "tests/people/you-name-pin.test.js": "Tests the youName mark's pinned player name across a persona rename, a person the same reply makes winning in any line order, and a name word another person holds never being the player.",
+  "core/capture/lines-parts/glued-kind.js": "Reads a change line whose kind word is glued to the next word (\"! beatDawn Gate\") as the kind and the name apart, under the kindGlued mark.",
+  "tests/core/kind-glued.test.js": "Tests the kindGlued mark: a glued kind is read apart live, on Re-read, after reload and swipe, and on the Choices card; unclear lines and older replies stay unused."
 }

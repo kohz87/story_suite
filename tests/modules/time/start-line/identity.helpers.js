@@ -23,14 +23,16 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued'];
 // A record's own `mv` and `reply: true` are newer than that build too (gear is always on).
 const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
 // An old chat's greeting that holds a start line: the earlier build sent it, this one hides it. Both builds' sends are compared without it.
 // (The items sentence the owner approved on 3 Dec, "When someone hands, lends or sells …", is new since that build: compared without it.)
 const GIVEN = ' When someone hands, lends or sells something to you or your party, or you buy for a companion, write + item for it.';
-const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join(''));
+// (And the Director lines' kind words of 4 Dec, "(kind first: ! agenda Name)".)
+const KIND_FIRST = ' (kind first: ! agenda Name)';
+const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join(''));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });

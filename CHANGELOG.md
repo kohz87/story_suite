@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The narrator is now asked to name the kind on story-thread lines, and a line with the kind run into the next word ("beatDawn", "choiceLash") is read instead of refused.
 - The narrator no longer writes "who learned what" lines for your own character, which NPC State could never store.
 - The narrator is now asked to add things others hand, lend or sell to you, and things you buy for a companion, to the Bag.
 - When the narrator uses or changes a thing by a shorter or slightly different name ("Bedroll" for your Waxed-Canvas Bedroll), the one item it fits is used and the change card says which.

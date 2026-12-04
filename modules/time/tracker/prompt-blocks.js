@@ -5,7 +5,7 @@ const block = (id, title, kind, text, values) => Object.freeze({ id, module: 'st
 
 export const TRACKER_PROMPT_BLOCKS = Object.freeze([
     block('story-director.rules', 'Director lines: the rules', 'wording',
-        'Director lines: ~ only what changed, never the whole list; - closes it (— reason); ! fires a due item (— what happened). Only on, due and arrive take a date, as <date, clock time>. Never write or decide what {{user}} does.'),
+        'Director lines (kind first: ! agenda Name): ~ only what changed, never the whole list; - closes it (— reason); ! fires a due item (— what happened). Only on, due and arrive take a date, as <date, clock time>. Never write or decide what {{user}} does.'),
     block('story-director.breathe', 'Letting the story breathe', 'wording',
         'Let the story breathe: a chain of events builds to a resolution and then closes; after a few beats, bring it to an end rather than escalating again. When a chain of events or an arc is resolved, give the next replies to aftermath, rest, travel or quiet time with people, or skip ahead, unless {{user}} starts something. While a chain is running, a new beat grows out of what is already on screen; not every reply needs a new beat, clock or deadline, and deadlines are days, not minutes, unless the danger is already in the scene.'),
     block('story-director.pacing.threads', 'Pacing: due items', 'wording',

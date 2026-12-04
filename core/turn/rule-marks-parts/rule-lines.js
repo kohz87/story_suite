@@ -168,4 +168,8 @@ export const RULE_LINES = Object.freeze({
     // every word it holds ("Bedroll" for "Waxed-Canvas Bedroll"); several or none are refused as before, and `+ item` never (inventory
     // story-parts/item-near.js). Static: an older reply reads its item lines as it did.
     itemNear: () => false,
+    // (owner, 4 Dec) a line whose kind word is glued to the next word, "! beatDawn Gate Tally — …" or "? choiceLash …", is read as "! beat Dawn Gate
+    // Tally — …" when the lower-case start is a kind and the rest starts upper-case (capture/lines-parts/glued-kind.js, read at capture and for
+    // the Choices card). Static: an older reply keeps such a line unused on Re-read.
+    kindGlued: () => false,
 });

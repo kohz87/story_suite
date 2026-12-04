@@ -1,6 +1,7 @@
 // Choices and Inner chatter: one display line's verdict and what a reply's display lines show.
 
 import { capsOf, extractBlock, lineBody, parseChanges } from '../../../core/capture.js';
+import { ungluedLine } from '../../../core/capture/lines-parts/glued-kind.js';
 import { flatten } from './text.js';
 import { CHATTER_MAX } from './limits.js';
 
@@ -36,9 +37,10 @@ export function readDisplayLine(entry, line, counts, caps = null) {
  * What a reply's display lines show, read from its text as SillyTavern holds it (the hidden comment
  * the reply's block was kept in): { [kind]: value[] } in reply order, only for kinds that are display
  * kinds and on now. `entryOf(word)` → the registry's capture entry (registry.capture); `max`: the
- * host's maxChangeLines (the same lines the capture read); `caret`: the reply carries the caretWords mark (a preset's ^ before each word is dropped, as at capture).
+ * host's maxChangeLines (the same lines the capture read); `caret`: the reply carries the caretWords mark (a preset's ^ before each word is dropped, as at capture);
+ * `glued`: it carries the kindGlued mark ("? choiceLash …" is "? choice Lash …", as at capture).
  */
-export function displayLines(mes, { entryOf, max = Infinity, caret = false } = {}) {
+export function displayLines(mes, { entryOf, max = Infinity, caret = false, glued = false } = {}) {
     const out = {};
     // (A line its hidden comment marks as read while its feature was off is left out, B-a1-5.)
     const block = extractBlock(String(mes ?? ''), 'Changes', null, { display: true });
@@ -47,9 +49,10 @@ export function displayLines(mes, { entryOf, max = Infinity, caret = false } = {
     const counts = new Map();
     // The cap the reply was read with: the mark in its comment, else what every reply had before the setting (3).
     const caps = { chatter: CHATTER_MAX, ...capsOf(mes) };
-    for (const line of lines) {
-        let entry = null;
-        try { entry = entryOf(line.kind); } catch { entry = null; }
+    const known = word => { try { return entryOf(word); } catch { return null; } };
+    for (const written of lines) {
+        const line = glued && !known(written.kind) ? ungluedLine(written, known) ?? written : written;
+        const entry = known(line.kind);
         if (!entry?.display || entry.off) continue;
         const read = readDisplayLine(entry, line, counts, caps);
         if (read.ok) (out[entry.kind] ??= []).push(read.value);

@@ -3,6 +3,7 @@
 // `createCaptureEach(s, deps)` is given the turn's state holder `s` and the turn parts it uses; it never imports turn.js.
 import { extractBlock, startlessText, stripBlock } from '../capture.js';
 import { cutAt } from '../text.js';
+import { ungluedLine } from '../capture/lines-parts/glued-kind.js';
 import { assistDepartures, assistPlaceConflict } from '../../modules/assist/where.js';
 import { readDisplayLine } from '../../modules/scene/extras.js';
 import { CAPTURE_PREFIX } from '../registry.js';
@@ -79,6 +80,8 @@ export function createCaptureEach(s, deps) {
         if (marks.includes('youName')) carrier.you = () => pinnedName(index, base === null);
         // The reply's state as it began, read-only, by domain: a line read after the reply's own move still knows where it began (inventory reach.js).
         { const start = state; carrier.atStart = domain => start?.domains?.[domain] ?? null; }
+        // (static mark kindGlued: "! beatDawn Gate Tally" with no kind "beatdawn" is read as "! beat Dawn Gate Tally")
+        if (marks.includes('kindGlued')) lines = lines.map(line => (kindOf(line.kind, marks) ? line : ungluedLine(line, word => kindOf(word, marks)) ?? line));
         lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
