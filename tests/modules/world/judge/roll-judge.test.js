@@ -41,7 +41,8 @@ test('judge: the event tomorrow\'s roll fires is asked about once; a refusal hol
 });
 
 test('daily pass: every eligible event is asked about, "likelier" doubles its odds for that day; the settings off: no call', async () => {
-    const spec = { ...SPEC, events: [event('omen', '10% over the window')] };
+    // (a small chance: the roll's seed is new each run, so the weighted day must almost never fire by luck; 10% failed about once in a hundred CI runs)
+    const spec = { ...SPEC, events: [event('omen', '1% over the window')] };
     const model = rollModel(['1: likelier']);
     const host = await rollHost(model, { 'arc.dailyPass': true }, spec);
     try {
