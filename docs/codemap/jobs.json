@@ -1742,5 +1742,6 @@
   "modules/people/you-name-rule.js": "Decides whether a name in a story line is the player under the youName mark: the stored or pinned player's name, whole or first, that no person, pack cast person or new person of the reply could be meant by.",
   "tests/people/you-name-pin.test.js": "Tests the youName mark's pinned player name across a persona rename, a person the same reply makes winning in any line order, and a name word another person holds never being the player.",
   "core/capture/lines-parts/glued-kind.js": "Reads a change line whose kind word is glued to the next word (\"! beatDawn Gate\") as the kind and the name apart, under the kindGlued mark.",
-  "tests/core/kind-glued.test.js": "Tests the kindGlued mark: a glued kind is read apart live, on Re-read, after reload and swipe, and on the Choices card; unclear lines and older replies stay unused."
+  "tests/core/kind-glued.test.js": "Tests the kindGlued mark: a glued kind is read apart live, on Re-read, after reload and swipe, and on the Choices card; unclear lines and older replies stay unused.",
+  "tests/modules/time/tracker/beat-log-cut.test.js": "Tests the beatLogCut mark: a long fired beat is cut to the quest log's 200 characters with its labels kept and used; an older reply refuses it as before; replay equals live."
 }

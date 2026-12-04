@@ -13,9 +13,20 @@ import { capSummary, lineText } from './text.js';
 import { droppedProblem, toV1Op, withoutDroppedLabels } from './reading.js';
 import { newId, writeBack } from './thread-store.js';
 import { recordStep } from './step-trail.js';
+import { cut, QUEST_LOG_TEXT } from '../../../world/chronicle/days.js';
 
 // Problems are the domain's (domain.js addProblem: each under its own key, never a list position).
 export { addProblem };
+
+// (static mark beatLogCut: a thread's quest-log line longer than the log keeps is cut there, its labels kept whole when they leave room, so the
+// line is used; a reply with no mark is refused as before)
+function logText(ctx, text) {
+    if (!(Array.isArray(ctx.carrier?.rules) && ctx.carrier.rules.includes('beatLogCut')) || Array.from(text).length <= QUEST_LOG_TEXT) return text;
+    const at = text.indexOf(' | ');
+    const labels = at < 0 ? '' : text.slice(at);
+    const room = QUEST_LOG_TEXT - Array.from(labels).length;
+    return at >= 0 && room >= 40 ? `${cut(text.slice(0, at), room)}${labels}` : cut(text, QUEST_LOG_TEXT);
+}
 
 const withArticle = word => `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`;
 
@@ -125,9 +136,9 @@ function threadLine(ctx, given) {
         if (patch) current.fields = { ...current.fields, ...patch };
     }
     if (named?.acceptance && named.status === 'active' && current?.status === 'resolved') {
-        ctx.call('chronicle.threadOutcome', { thread, text: `${current.key}: ${current.ended.outcome}.` });
+        ctx.call('chronicle.threadOutcome', { thread, text: logText(ctx, `${current.key}: ${current.ended.outcome}.`) });
     }
     // A beat the story fires with `!` goes into the quest log in this reply, not at the next reply's note, so the arc and the Director read it as played at once (quiet.js firedByLog reads this line).
-    if (line.op === '!' && current?.kind === 'beat' && current.status === 'active') ctx.call('chronicle.threadOutcome', { thread, text: raw });
+    if (line.op === '!' && current?.kind === 'beat' && current.status === 'active') ctx.call('chronicle.threadOutcome', { thread, text: logText(ctx, raw) });
     return { summary: `Director: ${raw}`, narrate: false, data: { thread, problems: findings.map(finding => finding.kind) } };
 }

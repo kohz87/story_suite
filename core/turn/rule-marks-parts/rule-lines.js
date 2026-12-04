@@ -172,4 +172,8 @@ export const RULE_LINES = Object.freeze({
     // Tally — …" when the lower-case start is a kind and the rest starts upper-case (capture/lines-parts/glued-kind.js, read at capture and for
     // the Choices card). Static: an older reply keeps such a line unused on Re-read.
     kindGlued: () => false,
+    // (owner, 4 Dec) a fired beat's or a closed offer's line is cut to the 200 characters the quest log keeps (Story Director
+    // tracker/capture-parts/thread-line.js), so a long `! beat` line is used; a reply with no mark is refused as before ("chronicle.questLog
+    // entries must be …"). Static: an older reply reads as it did.
+    beatLogCut: () => false,
 });
