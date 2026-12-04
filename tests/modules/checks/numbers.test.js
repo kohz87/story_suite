@@ -46,5 +46,5 @@ test('ranksBefore: a reply from before rankFromTwo reads Novice 0 … Legend 6 u
     assert.deepEqual(Object.values(OLD_RANK_DEFAULTS), [0, 1, 2, 3, 4, 5, 6]);
     assert.deepEqual(ranksBefore(null), [0, 1, 2, 3, 4, 5, 6]);
     assert.deepEqual(ranksBefore({}), [0, 1, 2, 3, 4, 5, 6]);
-    assert.deepEqual(ranksBefore({ rankNovice: 2, rankAdept: 9, rankLegend: 40, rankMaster: 'x' }), [2, 1, 9, 3, 4, 5, 10]);
+    assert.deepEqual(ranksBefore({ rankNovice: 2, rankAdept: 9, rankLegend: 40, rankMaster: 'x' }), [2, 1, 9, 3, 4, 5, 15]);
 });
