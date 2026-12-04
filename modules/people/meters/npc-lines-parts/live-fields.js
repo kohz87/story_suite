@@ -136,7 +136,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         if (set.name) renameRecords(ctx, { key, name: set.name, dossier });
     }
     const told = dossier ? { ...set } : {};
-    if (told.form === '') { delete told.form; told.ownForm = pronounOf(dossier); }
+    if (told.form === '') { delete told.form; if (dossier?.currentForm) told.ownForm = pronounOf(dossier); }
     if (fields.withYou !== undefined) {
         const travel = writeWithYou(ctx, { key, name, dossier, raw: fields.withYou });
         if (travel.problem) problems.push(travel.problem);

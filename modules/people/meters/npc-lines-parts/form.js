@@ -12,14 +12,16 @@ const OWN = /^(?:(?:their|her|his|my) )?(?:own|self|own (?:body|form|self|shape)
 const PERSON = /(?<![\p{L}])(?:human|girl|boy|man|woman|child|lad|lass|maiden|person)(?![\p{L}])/iu;
 
 // Whether `name` is their own body: the own words, their name or another name, or an everyday name ("Human") no stored form has. A "Human" for
-// someone whose stated species is not human (a dragon's human shape) is a form, unless their own Look already describes a person.
+// someone whose own Look is not a person (a dragon's human shape) is a form: Human is their own body when their stated species is human, their own Look
+// describes a person, or nothing about them is known yet.
 function isOwn(name, dossier, forms) {
     const key = formKey(name);
     if (OWN.test(key)) return true;
     if ([dossier?.name, ...(Array.isArray(dossier?.aliases) ? dossier.aliases : [])].some(other => formKey(other) === key)) return true;
     if (!isEverydayForm(name) || forms.some(form => formKey(form.name) === key)) return false;
     const species = String(dossier?.species ?? '').trim();
-    return !/human/i.test(key) || !species || /human/i.test(species) || PERSON.test(String(dossier?.overallAppearance ?? ''));
+    const own = String(dossier?.overallAppearance ?? '').trim();
+    return !/human/i.test(key) || /human/i.test(species) || PERSON.test(own) || (!species && !own);
 }
 
 /**

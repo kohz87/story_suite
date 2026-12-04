@@ -4,11 +4,13 @@
 // claws, ears, eyes), then 'same' (only that change). A form already stored keeps its body.
 import { APPEARANCE_FORM_LIMIT, APPEARANCE_MODEL_VERSION, formKey } from '../appearance/appearance-text.js';
 import { carryAgeToForms } from '../appearance/appearance-physical-parts/age-carry.js';
+import { normalizeAppearanceModel } from '../appearance/appearance-model.js';
 
-const PART = /(?<![\p{L}\p{N}])(?:tails?|wings?|winged|horns?|horned|claws?|clawed|ears?|eyes?)(?![\p{L}\p{N}])/iu;
+// (the name's last word only: "Fox tail", "Cat ears", "Wings"; a "Winged Serpent" or "Horned Wolf" is a whole other body)
+const PART = /(?:^|[^\p{L}\p{N}])(?:tails?|wings?|horns?|claws?|ears?|eyes?)$/iu;
 
-/** 'same' for a form whose name names a part on the person's own body (Fox tail, Wings), else 'own'. */
-export const formBodyOf = name => (PART.test(String(name ?? '')) ? 'same' : 'own');
+/** 'same' for a form whose name ends in a part on the person's own body (Fox tail, Wings), else 'own'. */
+export const formBodyOf = name => (PART.test(String(name ?? '').trim()) ? 'same' : 'own');
 
 /** Writes the form `name` (with `look`, its look now) as the one `record` is in, or with `name` '' their own body. */
 export function writeForm(record, name, look) {
@@ -16,6 +18,11 @@ export function writeForm(record, name, look) {
         delete record.currentForm;
         delete record.currentFormUnknown;
         return;
+    }
+    // (a dossier with forms written before the model's version 2, a pack dossier from before packForms: stored as it reads first, so a new form is
+    // never padded with their own Look, and a body-less everyday form is already folded as the line's reading saw it)
+    if (Array.isArray(record.appearanceForms) && record.appearanceForms.length && !(Number(record.appearanceModelVersion) >= APPEARANCE_MODEL_VERSION)) {
+        Object.assign(record, normalizeAppearanceModel(record, { locked: true }));
     }
     const forms = Array.isArray(record.appearanceForms) ? record.appearanceForms : [];
     const at = forms.findIndex(form => formKey(form?.name) === formKey(name));

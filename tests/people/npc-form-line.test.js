@@ -99,7 +99,7 @@ test('an unknown form with no look is a problem and stores nothing; a form name 
 });
 
 test('a part on her own body is a same-body form; the rule is by the form\'s name', async () => {
-    assert.deepEqual(['Fox tail', 'Wings', 'Horned', 'Cat ears', 'Dragon eyes', 'Ember Fox', 'Storm Hawk'].map(formBodyOf), ['same', 'same', 'same', 'same', 'same', 'own', 'own']);
+    assert.deepEqual(['Fox tail', 'Wings', 'Horns', 'Cat ears', 'Dragon eyes', 'Ember Fox', 'Storm Hawk', 'Winged Serpent', 'Horned Wolf'].map(formBodyOf), ['same', 'same', 'same', 'same', 'same', 'own', 'own', 'own', 'own']);
     const s = await begin();
     await s.say(['~ npc Mira | form: Fox tail | look: A bushy ember-red tail from the base of her spine.']);
     assert.deepEqual(her(s).appearanceForms, [{ name: 'Fox tail', appearance: 'A bushy ember-red tail from the base of her spine.', body: 'same' }]);
@@ -174,4 +174,18 @@ test('swipe, middle delete and Re-read store what a live reply stores', async ()
     assert.equal(her(s).currentForm, 'Storm Hawk', 'after the middle delete of the own-body reply she is still in the hawk form');
     same(s, 'rebuild after a middle delete == live');
     sameReload(s, 'a fresh load after a middle delete == live');
+});
+
+test('lead review: no species and a beast Look: Human is a form; an old dossier with version-1 forms is stored as it reads, so a new form is never padded', async () => {
+    const s = await begin({ overallAppearance: 'A coiling amber dragon', appearance: '' });
+    await s.say(['~ npc Mira | form: Human | look: A slight copper-haired girl.']);
+    assert.deepEqual(her(s).appearanceForms, [{ name: 'Human', appearance: 'A slight copper-haired girl.', body: 'own' }]);
+    assert.equal(her(s).overallAppearance, 'A coiling amber dragon', 'her own dragon Look stays');
+    same(s, 'rebuild == live');
+    const old = await begin({ appearanceModelVersion: undefined, appearanceForms: [{ name: 'Storm Hawk', appearance: 'A grey hawk with storm-dark wings.' }] });
+    await old.say([`~ npc Mira | form: Ember Fox | look: ${FOX}`]);
+    assert.equal(resolveNpcAppearance(her(old)), FOX, 'the new form shows alone, not after her own Look');
+    assert.ok(Number(her(old).appearanceModelVersion) >= 2);
+    same(old, 'rebuild == live');
+    sameReload(old, 'a fresh load == live');
 });
