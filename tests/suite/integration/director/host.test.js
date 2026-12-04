@@ -74,7 +74,7 @@ test('the static prompt is byte-identical reply after reply, with the Director\'
 
     const text = statics[0];
     assert.match(text, /~ time 9:30 am \(the clock now, today/);
-    assert.match(text, /Director lines:/);
+    assert.match(text, /Director lines \(kind first: ! agenda Name\):/);
     // No offers to accept: a hook is an open thread, and + quest is written once the reader accepts.
     assert.doesNotMatch(text, /a job only offered: \+ hook with giver, reward/);
     // Another chat with other state sends the same bytes.
