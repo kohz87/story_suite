@@ -7,6 +7,8 @@ What changed in each release, in short. The full record of every change is in [t
 - When someone in the story changes shape (a dragon, a fox, wings or a tail), NPC State now keeps that form beside their own look and knows when they change back, instead of overwriting their look.
 - A Refresh no longer adds a form that is just the person's own look (like "Human child"), so their own body stays their look.
 - When you make camp somewhere, the narrator is asked to note the gear set out there, so the camp shows up as a place with its things in the Bag.
+- After a time skip the narrator writes training for each skill practised, paying for the days spent (up to 60), instead of one small practice gain.
+- Arrows and bolts are their own item in the quiver, so a quiver of 16 arrows no longer becomes 16 quivers.
 - The Here tab now shows wound and strain tags on the people with you when they are hurt or worn out.
 
 ## 0.1.9 — 4 Dec 2026

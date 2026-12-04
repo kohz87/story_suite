@@ -34,7 +34,9 @@ const GIVEN = ' When someone hands, lends or sells something to you or your part
 const KIND_FIRST = ' (kind first: ! agenda Name)';
 // (and the camp sentence of 4 Dec, "When you make camp …")
 const CAMP = ' When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again.';
-const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join(''));
+// (and the arrows sentence of 4 Dec)
+const AMMO = ' Arrows, bolts and the like are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.';
+const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join(''));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });

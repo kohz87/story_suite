@@ -14,7 +14,7 @@ export const SKILLS_PROMPT_BLOCKS = Object.freeze([
     block('skills.line.practice', 'Practice line (read by the code)', 'format',
         '~ practice <skill> — <what was learned> | gain: 1|2|3'),
     block('skills.teach.practice', 'Skills: practice from use', 'wording',
-        'Write ~ practice when {{user}} genuinely exercises a skill they have under real demand, with or without a roll (gain 1 a meaningful use or practice, 2 a real lesson or adaptation, 3 a rare breakthrough). Judge each distinct beat once: the same unchanged effort over several replies earns nothing more, and trivial or passive use earns nothing. Not for a skill this reply already rolled for.'),
+        'Write ~ practice when {{user}} genuinely exercises a skill they have under real demand, with or without a roll (gain 1 a meaningful use or practice, 2 a real lesson or adaptation, 3 a rare breakthrough). Judge each distinct beat once: the same unchanged effort over several replies earns nothing more, and trivial or passive use earns nothing. Not for a skill this reply already rolled for. After a time skip, write ~ train <skill> | sessions: <days spent practising> for each skill {{user}} practised over it, in place of ~ practice.'),
     block('skills.line.hit', 'Hit line (read by the code)', 'format',
         '~ hit <who> | steps: <n> | why: <cause>'),
     block('skills.line.heal', 'Heal line (read by the code)', 'format',
