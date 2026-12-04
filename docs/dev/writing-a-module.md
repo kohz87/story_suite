@@ -194,7 +194,7 @@ it with a plain sentence: `registerModule` throws, and `index.js` logs it (the `
 | `id` | Required. Lowercase letters, digits, `.`, `_`, `-`. |
 | `name`, `version`, `description` | Text. The name is what the reader sees. |
 | `icon` | A Font Awesome class of at most 40 characters, `fa-fish`. Shown on the module's card and Rules page. |
-| `requires` | `{ storyBlock: '>=2.0.0', peers: { 'story-director': '^2' } }`. A missing or off peer makes the module dormant (`docs/v2/LIFECYCLE.md`). |
+| `requires` | `{ storyBlock: '^0.1', peers: { 'other-addon': '^1' } }`. `storyBlock` is a range of Story Suite versions (`SUITE_VERSION`; the built-in modules carry that version). A missing or off peer makes the module dormant (`docs/v2/LIFECYCLE.md`). |
 | `capabilities` | Names (`custom-data`) a pack may require. At most 32. |
 | `domains` | State you own. See below. |
 | `commands` | Your writes. |

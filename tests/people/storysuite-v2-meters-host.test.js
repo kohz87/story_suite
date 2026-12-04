@@ -5,6 +5,7 @@ import { createPeopleAdapter } from '../../modules/people/storysuite-v2.js';
 import { DEFAULT_CHANGE_CAP, MAX_NPCS, meterDefs, validateNpcSlice } from '../../modules/people/meters/npc-meters.js';
 import { fakeRoot } from './helpers/fake-dom.js';
 import { STAGES, fakeDelta, fakeDoc, host, timers } from './storysuite-v2-meters.helpers.js';
+import { SUITE_VERSION } from '../../core/version.js';
 
 test('rollback via ops: swipes and deletes take meters back; replay equals rebuild', async () => {
     const h = await host({ settings: { stages: STAGES } });
@@ -132,9 +133,10 @@ test('npc.set from the UI ignores a caller-chosen reply: the window starts at th
     assert.equal(h.npc('Mira').reply, 2);
 });
 
-test('the definition asks for Story Block 2.31.1 or later', async () => {
+test('the definition carries the suite version and names no Story Block range (it ships with the host)', async () => {
     const h = await host();
-    assert.deepEqual(h.def.requires, { storyBlock: '>=2.31.1' });
+    assert.equal(h.def.requires, undefined);
+    assert.equal(h.def.version, SUITE_VERSION);
 });
 
 test('the slice is the truth while hosted: npc.dossier, npc.present and sliceView read it', async () => {

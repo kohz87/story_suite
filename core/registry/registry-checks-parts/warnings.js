@@ -13,7 +13,7 @@ const SETTINGS_KEYS = ['defaults', 'schema', 'section', 'render', 'folds', 'plac
 const KNOWN_KEYS = ['id', 'name', 'version', 'description', 'requires', 'domains', 'commands', 'queries', 'replayQueries', 'capture', 'context', 'hooks', 'settings', 'tabs', 'screens', 'widgets', 'features', 'cards', 'headerControls', 'participant', 'hidden', 'icon', 'batchResults', 'capabilities', 'interactions', 'register', 'promptBlocks'];
 const CONTEXT_KEYS = ['static', 'tail', 'budget', 'feature', 'parts'];
 
-// What `requires` may name: the Story Block it needs, and the peers (modules) it needs registered.
+// What `requires` may name: the Story Suite version it needs (`storyBlock`), and the peers (modules) it needs registered.
 const REQUIRES_KEYS = ['storyBlock', 'peers'];
 
 const COMMAND_KEYS = ['handler', 'internal', 'prelude', 'feature', 'enabled'];

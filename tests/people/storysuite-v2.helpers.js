@@ -203,7 +203,6 @@ export function setup({ hostValue, delta = fakeDelta(), loadEmptyCast } = {}) {
     const adapter = createPeopleAdapter({
         suiteApi: delta.suiteApi,
         delta: () => delta.api,
-        version: '1.18.0',
         host: () => box.host,
         doc,
         timers,

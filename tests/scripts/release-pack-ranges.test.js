@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { checkRelease } from '../../scripts/release/check.mjs';
+import { bundledPacks, packRangeProblems, planPackRanges } from '../../scripts/release/pack-ranges.mjs';
+import { writeVersions } from '../../scripts/release/versions.mjs';
+import { buildArsveilZip } from '../../scripts/core/build-example-zip.mjs';
+import { SUITE_VERSION } from '../../core/version.js';
+import { tempDir } from '../../scripts/temp-dir.mjs';
+
+const root = path.resolve(import.meta.dirname, '../..');
+const files = {
+  'package.json': '{\n  "name": "x",\n  "version": "0.1.8"\n}\n',
+  'core/version.js': "export const SUITE_VERSION = '0.1.8';\n",
+  // Tab-indented, as two of the real packs are; the game pack is the zip's game.json.
+  'examples/packs/arsveil/pack.json': '{\n\t"id": "arsveil",\n\t"version": "0.1.6",\n\t"requires": {\n\t\t"suite": "^0.1.7"\n\t},\n\t"content": {}\n}\n',
+  'examples/packs/ersveil-game/pack.json': '{\n  "id": "ersveil-game",\n  "version": "4.3.2",\n  "requires": { "suite": "^0.1" },\n  "content": {}\n}\n',
+};
+function fake(overrides = {}) {
+  const dir = tempDir('release-pack-ranges-');
+  for (const [name, text] of Object.entries({ ...files, ...overrides })) {
+    if (text === null) continue;
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), text);
+  }
+  return dir;
+}
+const read = (dir, name) => fs.readFileSync(path.join(dir, name), 'utf8');
+
+test('every bundled pack in the tree admits the suite version', () => {
+  assert.ok(bundledPacks(root).length >= 6);
+  assert.deepEqual(packRangeProblems(root, SUITE_VERSION), []);
+});
+
+test('a release writes ^major.minor into each bundled pack, leaves its own version and layout, and rebuilds the zip', () => {
+  const dir = fake({ 'examples/packs/arsveil.zip': 'stale' });
+  try {
+    writeVersions(dir, '0.2.3');
+    assert.equal(read(dir, 'examples/packs/arsveil/pack.json'), files['examples/packs/arsveil/pack.json'].replace('^0.1.7', '^0.2'));
+    assert.equal(read(dir, 'examples/packs/ersveil-game/pack.json'), files['examples/packs/ersveil-game/pack.json'].replace('^0.1', '^0.2'));
+    assert.deepEqual(packRangeProblems(dir, '0.2.3'), []);
+    const zip = fs.readFileSync(path.join(dir, 'examples/packs/arsveil.zip'));
+    assert.equal(Buffer.compare(zip, Buffer.from(buildArsveilZip(new URL(`file://${dir}/examples/packs/`)))), 0, 'the zip is what the build gives');
+    assert.match(zip.toString('latin1'), /"suite":"\^0\.2"/);
+    assert.equal(fs.existsSync(path.join(dir, 'examples/packs/ersveil.zip')), false, 'a zip the tree does not have is not made');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a pack with no single requires.suite stops the release before anything is written', () => {
+  const dir = fake({ 'examples/packs/ersveil-game/pack.json': '{ "id": "g", "requires": {} }\n' });
+  try {
+    assert.throws(() => planPackRanges(dir, '0.2.0'), /ersveil-game\/pack\.json has no single requires\.suite/);
+    assert.throws(() => writeVersions(dir, '0.2.0'), /no single requires\.suite/);
+    assert.equal(JSON.parse(read(dir, 'package.json')).version, '0.1.8');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the release gate names a bundled pack whose range does not admit the suite version', async () => {
+  const dir = fake({ 'examples/packs/arsveil/pack.json': '{ "id": "a", "requires": { "suite": "^0.2" } }\n', 'examples/packs/x/pack.json': '{ "id": "x" }\n' });
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  try {
+    const { problems } = await checkRelease({ repoRoot: dir, outRoot: path.join(dir, 'out'), sets: [] });
+    assert.deepEqual(problems, [
+      'examples/packs/arsveil/pack.json requires.suite is ^0.2, which does not admit the suite version 0.1.8',
+      'examples/packs/x/pack.json has no requires.suite',
+    ]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

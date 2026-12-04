@@ -4,8 +4,8 @@
 // domain: a second owner for a domain, command, query, capture kind or tab is refused with a
 // plain sentence, and nothing of the refused module is kept. Pure: no DOM, no SillyTavern.
 //
-// Old and new versions meet (SPEC §6): a module may say which Story Block it needs
-// (`requires: { storyBlock: '>=2.0.0' }`) and is refused with "needs Story Block ≥ x" when this
+// Old and new versions meet (SPEC §6): a module may say which Story Suite it needs
+// (`requires: { storyBlock: '^0.1' }`, checked against SUITE_VERSION) and is refused with "needs Story Suite ≥ x" when this
 // one is older; a field this host does not know (a newer module's) is logged and ignored, never a
 // refusal. A domain's initial() that throws when a chat starts costs that domain only.
 //

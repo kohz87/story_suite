@@ -322,7 +322,7 @@ These settle questions agents raised; the host changes they need are made at int
 103. **Feature freeze**: fix bugs and finish what was already decided; break round, fixes, re-break, then
     alpha.2. Decided while fixing:
     * Module life cycle: `requires: { storyBlock: range }` is checked against the host with one plain
-      sentence; an unknown definition key is warned and ignored; a module that gains a domain keeps the
+      sentence (since the one-version change, against the Story Suite version, `SUITE_VERSION`); an unknown definition key is warned and ignored; a module that gains a domain keeps the
       others (SPEC §2.6, §6).
     * Replay is block by block; counts (`counters`, `was`) move when a middle reply is deleted; a
       checkpoint made over a deleted reply is passed over (SPEC §2.2).

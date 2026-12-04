@@ -17,6 +17,7 @@ import { NPC_LINES_PROMPT_BLOCKS } from '../lines-prompt-blocks.js';
 import { NPC_RELATIONSHIP_PROMPT_BLOCKS } from '../relationship-prompt-blocks.js';
 import { NPC_GRAMMAR_PROMPT_BLOCKS } from '../grammar-prompt-blocks.js';
 import { AWAY_PROMPT_BLOCKS } from '../away/away-prompt-blocks.js';
+import { SUITE_VERSION } from '../../../core/version.js';
 
 const EVENTS = Object.freeze({
     settingsMounted: 'people:settings-mounted',
@@ -28,7 +29,7 @@ export function createTimelinePart(session, deps) {
     const {
         CAST_TAB_ID, CAST_WIDGET, castPanels, castScreen, castStillShown, castWidget, doc, DOSSIERS_ICON, DOSSIERS_TITLE,
         enabled, MODULE_ID, MODULE_NAME, mountSection, notifyChange, npcList, part, peopleSync, presetsBlock, queries, redrawCastViews, renderDossiers, runtime, settleMs, settlePollMs,
-        storedSettings, suiteApi, syncDrawer, V2_HOST_EVENT, version, warn,
+        storedSettings, suiteApi, syncDrawer, V2_HOST_EVENT, warn,
     } = deps;
 
     let listening = false;
@@ -200,12 +201,8 @@ export function createTimelinePart(session, deps) {
     const definition = Object.freeze({
         id: MODULE_ID,
         name: MODULE_NAME,
-        version: String(version),
+        version: SUITE_VERSION,
         promptBlocks: [...PEOPLE_PROMPT_BLOCKS, ...NPC_LINES_PROMPT_BLOCKS, ...NPC_RELATIONSHIP_PROMPT_BLOCKS, ...NPC_GRAMMAR_PROMPT_BLOCKS, ...AWAY_PROMPT_BLOCKS],
-        // Story Block 2.31.1 or later: its feature `presets` key, the folds, the one "This reply" card and the kept tail lines
-        // ({ text, keep: true }) the Changes cue is sent as; Story Block 2.25-2.31.0 keeps only text lines and would drop the cue.
-        // An older Story Block 2 refuses the hosted module and Delta keeps working on its own.
-        requires: Object.freeze({ storyBlock: '>=2.31.1' }),
         // The optional mechanics (MODULES §F100); a host without the Features API warns and ignores.
         features: part.features,
         commands: Object.freeze({

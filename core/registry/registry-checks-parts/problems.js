@@ -47,9 +47,9 @@ export function definitionProblems(def) {
     // `icon`: a Font Awesome class for the module's Start card (like "fa-dice-d20").
     if (def.icon !== undefined && !(typeof def.icon === 'string' && def.icon.length <= 40 && ICON.test(def.icon))) problems.push('icon is not a Font Awesome class of at most 40 characters (like "fa-dice-d20")');
     if (def.requires !== undefined) {
-        if (!isObject(def.requires)) problems.push('requires is not an object (like { storyBlock: ">=2.0.0" })');
+        if (!isObject(def.requires)) problems.push('requires is not an object (like { storyBlock: "^0.1" })');
         else if (def.requires.storyBlock !== undefined && (typeof def.requires.storyBlock !== 'string' || !parseRange(def.requires.storyBlock))) {
-            problems.push('requires.storyBlock is not a version range (like ">=2.0.0" or "^2")');
+            problems.push('requires.storyBlock is not a version range (like ">=0.1.0" or "^0.1")');
         }
         if (def.requires.peers !== undefined) {
             if (!isObject(def.requires.peers)) problems.push('requires.peers is not an object (like { "story-director": "^2" })');

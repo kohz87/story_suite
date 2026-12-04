@@ -68,7 +68,6 @@ const fallbackEmptyCast = reason => `<div class="ppl-story-empty-state"><p class
  *   delta      () => Delta's runtime api (pageHandles.deltaApi):
  *              castEmptyReason, getNpc, formPortraits, isEnabled, scan, addNpc.
  *   panelId    id of Delta's settings panel in the extensions drawer.
- *   version    Delta's version, for the module definition.
  *   host       () => the Story Block global.
  *   headReply  () => the index of the latest reply (the reader's own meter values start its window).
  *   castSync   async () => makes the dossiers of the cast people the step has just recorded (runtime-entry.js castSync), and gives a cast
@@ -80,7 +79,6 @@ export function createPeopleAdapter({
     suiteApi = null,
     delta = () => pageHandles.deltaApi,
     panelId = 'people_settings',
-    version = '',
     host = () => globalThis.StoryBlock,
     headReply = () => null,
     castSync = null,
@@ -123,7 +121,7 @@ export function createPeopleAdapter({
 
     // The parts, in the order the closure declared them: each gets the options and constants (deps) and what the parts before it return.
     const deps = {
-        suiteApi, delta, panelId, version, host, headReply, castSync, castPortraitDue, doc, timers, loadEmptyCast, retryMs,
+        suiteApi, delta, panelId, host, headReply, castSync, castPortraitDue, doc, timers, loadEmptyCast, retryMs,
         attempts, aliveMs, watchMs, logger, linesMode, levelOn, loadDossierList, settleMs,
         settlePollMs, cardSettings, MODULE_ID, MODULE_NAME, CAST_TAB_ID, DOSSIERS_TITLE, DOSSIERS_ICON, CAST_SCREEN_ID,
         CAST_WIDGET, CAST_SCREEN_ORDER, WORLD_FEATURE, PAGE_SLOT_CLASS, TICK_TURNS, PRESET_KIND,

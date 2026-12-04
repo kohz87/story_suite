@@ -12,6 +12,7 @@ import {
 } from '../../modules/people/storysuite-v2.js';
 import { fakeDocument, fakeSdk, fakeTimers, hosted, setup, v2Host } from './storysuite-v2.helpers.js';
 import { pageHandles } from '../../modules/people/runtime/handles.js';
+import { SUITE_VERSION } from '../../core/version.js';
 
 // ---- without a host ----
 
@@ -48,7 +49,7 @@ test('registers module npc-state-delta once, with the npc domain, its queries an
     assert.equal(sdk.registered.length, 1);
     assert.equal(def.id, MODULE_ID);
     assert.equal(def.name, 'NPC State');
-    assert.equal(def.version, '1.18.0');
+    assert.equal(def.version, SUITE_VERSION);
     assert.equal(def.domains, undefined, 'no domain of its own: the NPC meters live in the people domain (people store P4)');
     assert.deepEqual(Object.keys(def.queries).sort(), ['npc.awayMemory', 'npc.cast', 'npc.castMade', 'npc.catchUp', 'npc.dormantAfter', 'npc.dossier', 'npc.identity', 'npc.known', 'npc.meters', 'npc.next', 'npc.portrait', 'npc.present', 'npc.socialModifier']);
     assert.deepEqual([...QUERY_NAMES].sort(), Object.keys(def.queries).sort());
@@ -172,6 +173,6 @@ test('index.js starts the adapter once at startup through an optional import', (
     const index = runtimeSource();
     const calls = index.match(/import\('\.\/src\/storysuite-v2\.js'\)/g) || [];
     assert.equal(calls.length, 1);
-    assert.match(index, /startPeopleAdapter\(\{ suiteApi: SUITE_API, panelId: UI_ID, version: NPC_STATE_VERSION, headReply: latestReplyIndex, castSync, castPortraitDue, cardSettings: nsdCardSettings\(\), linesMode: \(\) => true, levelOn: \(\) => rpgIsOn\(\) \}\)/);
+    assert.match(index, /startPeopleAdapter\(\{ suiteApi: SUITE_API, panelId: UI_ID, headReply: latestReplyIndex, castSync, castPortraitDue, cardSettings: nsdCardSettings\(\), linesMode: \(\) => true, levelOn: \(\) => rpgIsOn\(\) \}\)/);
     assert.equal(/from '\.\/src\/storysuite-v2\.js'/.test(index), false, 'no static import: a copy without src/ still loads');
 });

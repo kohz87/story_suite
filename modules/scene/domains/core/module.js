@@ -29,6 +29,7 @@ import { chatterBack, headMoved } from './extra.js';
 import { replyChanges } from './reply-changes.js';
 import { cardPromptText } from '../../../../core/prompt-blocks/card-prompt.js';
 import { replyRolls } from './reply-rolls.js';
+import { SUITE_VERSION } from '../../../../core/version.js';
 
 // The packs part bound to SillyTavern (src/v2/packs/index.js), in createPacksPart()'s shape.
 const livePacks = Object.freeze({ part: livePart, packs: liveInstalled, resolveItem: liveResolve, startState: liveStart });
@@ -47,7 +48,7 @@ const SCREEN_TABS = Object.freeze(['inventory', 'scene']);
  * `flagOn(name)`: the internal rollout flags (off by default).
  * `assist`: the assist part (pre-roll classifier, after-reply extractor; both off by default).
  */
-export function createCoreModule({ hooks = () => [], settings = () => ({}), version = '2.0.0-alpha.1', packs = livePacks, command, query, assist = null, hookEntries = null, problem = null, extras = null, timeline = () => null, dataModules = {}, flagOn = () => false, interaction = () => null } = {}) {
+export function createCoreModule({ hooks = () => [], settings = () => ({}), packs = livePacks, command, query, assist = null, hookEntries = null, problem = null, extras = null, timeline = () => null, dataModules = {}, flagOn = () => false, interaction = () => null } = {}) {
     const core = createCorePart({ hooks, settings, hookEntries, problem, query, persona: () => extras?.persona?.() ?? '', readers: () => extras?.readers?.() ?? null, greetingOnly: () => extras?.greetingOnly?.() ?? null, chatEmpty: () => extras?.chatEmpty?.() === true, economy: () => (typeof packs.economy === 'function' ? packs.economy() : null), youRank: () => youRankOf(typeof packs.packs?.packs === 'function' ? packs.packs.packs() : [], packs.packs?.own?.read?.().rankLabel) });
     // The reader's cap on Inner chatter lines a reply (1 to 10; 3 unless set).
     const chatterCapNow = () => { try { return chatterCap(settings()?.chatterMax); } catch { return chatterCap(); } };
@@ -77,7 +78,7 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), vers
     return {
         id: CORE_MODULE_ID,
         name: 'Story Block',
-        version,
+        version: SUITE_VERSION,
         features: [...CORE_FEATURES, ...INVENTORY_FEATURES].map(feature => ({ ...feature })),
         // The prompt blocks the narrator's Choices and Inner chatter lines are made of (Settings: Prompts and card).
         promptBlocks: [...CORE_PROMPT_BLOCKS, ...CHOICE_BLOCKS, ...CHATTER_BLOCKS, ...INVENTORY_PROMPT_BLOCKS, ...MONEY_PROMPT_BLOCKS, ...(dataPart.promptBlocks ?? [])],

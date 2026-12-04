@@ -1,4 +1,4 @@
-/* NPC State v1.18.0 bootstrap. */
+/* NPC State bootstrap. */
 import { prepareNpcStateHardening } from '../core/hardening.js';
 
 /** Starts the People part: the hardening, the scanner routing, the saved calendar, the runtime and its settings, then the page tools (editor refinements, the data and portrait dialogs, the settings section's extra controls), in this order (index.js awaits it after every module). */

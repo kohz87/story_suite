@@ -917,13 +917,15 @@ sdk.registerModule({
   log holds only the module, the profile's name, the time and the outcome. On the chat's connection it waits
   while a reply is being built or awaited (`turn.replyBusy()`, `turn.whenIdle()`), and its prompt is marked as
   Story Suite's own so the turn's prompt handlers never take it for the reply's (createTurn's `ownPrompt`).
-* **Versions**: `requires: { storyBlock: '>=2.1.0' }` says which Story Block a module needs, as a version
-  range in the packs' form (`^2`, `>=2.0.0 <3`, `>=2.0.0-alpha.2`, alternatives with `||`). Pre-releases
+* **Versions**: `requires: { storyBlock: '^0.1' }` says which Story Suite a module needs, as a version
+  range checked against the suite's one version (`SUITE_VERSION`, core/version.js; the built-in modules carry it too, and
+  none of them names a range). The key keeps its old name. A range written for the old Story Block 2.x numbers (`>=2.25.0`,
+  `^2`) is refused with a sentence asking its author for a Story Suite range. The range is in the packs' form (`^2`, `>=2.0.0 <3`, `>=2.0.0-alpha.2`, alternatives with `||`). Pre-releases
   order the semver way (2.0.0-alpha.1 < 2.0.0-alpha.3 < 2.0.0): a bound written as a release
   (`>=2.0.0`) is not met by an alpha, while a bound a range only implies (`^2`, `2.x`, `<3`) takes in
   that version's pre-releases, so `^2` holds on 2.0.0-alpha.2 and ends before 3.0.0-alpha. A module that
   needs this alpha's changes says `>=2.0.0-alpha.2`. A host that does not meet it refuses the module with
-  one sentence, "Name needs Story Block ≥ 2.1.0; this is 2.0.0-alpha.2. Update Story Block to use it.",
+  one sentence, "Name needs Story Suite ≥ 0.2.0; this is 0.1.8. Update Story Suite to use it.",
   and keeps nothing of it (the registry remembers the refusal, `registry.refusals()`, until that module
   registers). The Story Suite overlay's **Versions** fold (src/v2/compat.js) lists every module with its
   version and `requires`, and each one out of step (refused for the version, a clash, a second copy, or

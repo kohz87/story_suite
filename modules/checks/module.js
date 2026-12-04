@@ -3,6 +3,7 @@
 
 import { part } from './index.js';
 import { applyCheck } from './capture.js';
+import { SUITE_VERSION } from '../../core/version.js';
 
 export const CHECKS_MODULE_ID = 'checks';
 
@@ -12,7 +13,7 @@ const { grammar, heads } = part.kinds.check; // `grammar` is a function: read wh
 export const checksModule = Object.freeze({
     id: CHECKS_MODULE_ID,
     name: 'Checks',
-    version: '1.0.0',
+    version: SUITE_VERSION,
     hidden: true,
     domains: part.domains,
     commands: part.commands,

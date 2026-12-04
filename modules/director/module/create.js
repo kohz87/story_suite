@@ -3,7 +3,7 @@
 import { CALENDAR_KEYS, calendarRule, liveCalendarSettings } from '../../time/tracker/calendar-settings.js';
 import { calendarOf, packCalendarOf, settingsFrom } from '../../time/tracker/time.js';
 import { rareKindsUsed } from '../rare-kinds.js';
-import { MODULE_ID, MODULE_NAME, PARTS, STORY_BLOCK_RANGE, VERSION } from './parts.js';
+import { MODULE_ID, MODULE_NAME, PARTS, VERSION } from './parts.js';
 import { LIVE_HOST, isObject, liveSdk, tryLive } from './shared.js';
 import { awayTaught } from '../../people/away/away-prompt.js';
 import { namespaced, readsOf, settingsFor } from './settings.js';
@@ -170,11 +170,6 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
         id: MODULE_ID,
         name: MODULE_NAME,
         version: VERSION,
-        // The Story Block this needs (B-b7r2-1): the beta asks for the beta host it was built and tested
-        // with (arc planning's sdk.callModel among it, arc/controller.js ARC_NEEDS_STORY_BLOCK). Story Block
-        // before 2.0.0-alpha.2 compares without the pre-release tag, so it reads this as ">=2.0.0" and
-        // still loads the module.
-        requires: { storyBlock: STORY_BLOCK_RANGE },
         promptBlocks,
         domains,
         commands,

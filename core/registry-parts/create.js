@@ -16,7 +16,7 @@ import { createRegistration } from '../registry/registration.js';
 // k: a conditional block (ctx.whileSame) whose condition no longer holds is passed over whole; NPC State's pack-profile fill is the first.
 const REPLAY_RULES = 'rules:k';
 
-export function createRegistry({ hostVersion = null, warn = message => console.warn(`[Story Suite] ${message}`), featureValue = () => undefined } = {}) {
+export function createRegistry({ hostVersion = null, oldHostVersion = null, warn = message => console.warn(`[Story Suite] ${message}`), featureValue = () => undefined } = {}) {
     const defs = new Map();
     // C3-5: each module's features as they were when it registered (module id → [declaration]): a
     // definition changed afterwards (a label set to a number, a feature pushed later) changes nothing.
@@ -30,7 +30,7 @@ export function createRegistry({ hostVersion = null, warn = message => console.w
 
     const sorted = () => [...defs.values()].sort(byId);
     // Modules refused at registration, by id (the latest refusal), for the overlay's Versions fold:
-    // { id, name, version, requires, version: true when it was the Story Block version, message }.
+    // { id, name, version, requires, forVersion: true when it was the Story Suite version, message }.
     const refusals = new Map();
     const life = createLifecycle({ defs });
     const { lifecycle, held, setEnabled, restore, restoreEpoch, setRestore, peers } = life;
@@ -39,11 +39,11 @@ export function createRegistry({ hostVersion = null, warn = message => console.w
     const commandLookups = createCommandLookups({ defs, owners, canonical, held, lifecycle, nameOf: life.nameOf, off, warn });
     const { refusal, contextOf, captureEntry, commandFeature, command, isInternal, isPrelude, commandOwner, initialState, deferredInitial } = commandLookups;
     const { interaction, interactionIds, markerWords } = createInteractionLookups({ defs, held, featureOn });
-    const { register } = createRegistration({ defs, declared, owners, fallbacks, canonical, refusals, hostVersion, warn, needsOf, setPeers: life.setPeers });
+    const { register } = createRegistration({ defs, declared, owners, fallbacks, canonical, refusals, hostVersion, oldHostVersion, warn, needsOf, setPeers: life.setPeers });
 
     return {
         register,
-        /** This Story Block's version as the registry checks `requires` against (null: not checked). */
+        /** The Story Suite version the registry checks `requires` against (null: not checked). */
         hostVersion: () => hostVersion,
         /** The modules refused since the page opened and not registered since: [{ id, name, version, requires, forVersion, message }]. */
         refusals: () => [...refusals.values()].sort(byId).map(item => ({ ...item })),

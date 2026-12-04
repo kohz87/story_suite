@@ -1,6 +1,8 @@
 // The places that carry the suite's one version number: reads them, lists the ones that disagree, rewrites them all.
 import fs from 'node:fs';
 import path from 'node:path';
+import { planPackRanges } from './pack-ranges.mjs';
+import { writeExampleZips } from '../core/build-example-zip.mjs';
 
 const jsonField = (text, pick) => pick(JSON.parse(text));
 // Rewrites with the file's own indent and final newline, so a version bump changes only the version lines.
@@ -37,7 +39,10 @@ export function versionProblems(root, expected) {
   return readVersions(root).filter(row => row.version !== expected).map(row => `${row.file} version is ${row.version ?? 'missing'}, package.json says ${expected}`);
 }
 
-/** Writes `version` into every site present; throws, with nothing written, on a malformed version or a site with no version line to replace. */
+/**
+ * Writes `version` into every site present, sets each bundled example pack's requires.suite to `^<major>.<minor>` and rebuilds the example zips
+ * that are there; throws, with nothing written, on a malformed version or a site or pack with no version line to replace.
+ */
 export function writeVersions(root, version) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`release: "${version}" is not a version like 0.1.0`);
   const planned = VERSION_SITES.filter(site => fs.existsSync(path.join(root, site.file))).map(site => {
@@ -45,5 +50,7 @@ export function writeVersions(root, version) {
     if (site.read(text) === null) throw new Error(`release: ${site.file} has no version line to update`);
     return { file: path.join(root, site.file), text: site.write(text, version) };
   });
-  for (const item of planned) fs.writeFileSync(item.file, item.text);
+  const packs = planPackRanges(root, version);
+  for (const item of [...planned, ...packs]) fs.writeFileSync(item.file, item.text);
+  if (packs.length) writeExampleZips(root);
 }

@@ -29,7 +29,7 @@ The definition names what the module owns; the host does the rest.
 - **`interactions`.** Kinds for the interaction port (`core/registry/registry-checks-parts/interaction-problems.js`: `version`,
   `title`, `feature`, `screen`, `limits`, `changes`, `ready`, `open`, `witness`, `validate`, `play`, `settle`, `note`, and optionally
   `actors`, `auto`, `opening`, `view`, `carry` with `next`, `marker`, `autoSend`).
-- **`requires`.** `{ storyBlock: '>=2.0.0', peers: { 'story-director': '^2' } }`. A module whose peer is missing, of another
+- **`requires`.** `{ storyBlock: '^0.1', peers: { 'other-addon': '^1' } }`; `storyBlock` is checked against the Story Suite version (`SUITE_VERSION`), which the built-in modules carry. A module whose peer is missing, of another
   version or off is dormant: registered, its names kept reserved, nothing else of it runs (`docs/v2/LIFECYCLE.md`).
 
 ### What the SDK gives a module

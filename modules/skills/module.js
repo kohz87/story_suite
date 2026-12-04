@@ -3,6 +3,7 @@
 
 import { part } from './index.js';
 import { applySkillsLine } from './line-dispatch.js';
+import { SUITE_VERSION } from '../../core/version.js';
 
 export const SKILLS_MODULE_ID = 'skills';
 
@@ -10,7 +11,7 @@ export const SKILLS_MODULE_ID = 'skills';
 export const skillsModule = Object.freeze({
     id: SKILLS_MODULE_ID,
     name: 'Skills',
-    version: '1.0.0',
+    version: SUITE_VERSION,
     hidden: true,
     domains: part.domains,
     commands: part.commands,

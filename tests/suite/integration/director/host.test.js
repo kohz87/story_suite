@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 
 import { createHost } from '../../../../testkit/index.js';
 import { createModule, MODULE_ID } from '../../../../modules/director/module.js';
+import { SUITE_VERSION } from '../../../../core/version.js';
 
 const STATIC_KEY = 'story_suite_static';
 const TAIL_KEY = 'story_suite_tail_1';
@@ -88,7 +89,7 @@ test('the static prompt is byte-identical reply after reply, with the Director\'
 test('the module registers whole: screens instead of tabs, settings fields, capture kinds, queries', async () => {
     const host = await newHost();
     const mine = host.sdk.modules().find(entry => entry.id === MODULE_ID);
-    assert.equal(mine.version, '2.16.0');
+    assert.equal(mine.version, SUITE_VERSION);
     assert.deepEqual(mine.tabs, [], 'the hand-built tabs are gone: the screens show quests, threads and the map');
     assert.deepEqual([...mine.kinds].sort(), ['agenda', 'away', 'beat', 'clock', 'event', 'faction', 'hook', 'key', 'landmark', 'person', 'quest', 'route', 'secret', 'time', 'trip', 'world']);
     assert.deepEqual([...mine.commands].sort(), ['atlas.dangerSet', 'atlas.edit', 'atlas.focus', 'atlas.mark', 'atlas.placeBind', 'atlas.placeRegion', 'atlas.region', 'atlas.visit', 'cast.advance', 'cast.journey', 'cast.meet', 'cast.rumor', 'cast.story', 'cast.sync', 'cast.withdraw', 'chronicle.condition.clear', 'chronicle.condition.set', 'chronicle.conditions.settle', 'chronicle.digest', 'chronicle.edit', 'chronicle.lasting', 'chronicle.note', 'chronicle.remove', 'chronicle.rumor', 'chronicle.surface', 'chronicle.threadOutcome', 'chronicle.world.cue', 'chronicle.world.daily', 'chronicle.world.holding', 'chronicle.world.judged', 'chronicle.world.learned', 'chronicle.world.loreOpen', 'chronicle.world.open', 'chronicle.world.seed', 'director.advance', 'director.arc.accept', 'director.arc.end', 'director.arc.update', 'director.calendarNames', 'director.clock', 'director.encounter', 'director.encounter.promote', 'director.initiative', 'director.pulse', 'director.pulse.quiet', 'director.seed', 'names.seen', 'names.told', 'quest.delete', 'quest.edit', 'quest.giveup', 'threads.accept', 'threads.intent', 'threads.offer', 'time.settle']);

@@ -8,11 +8,13 @@
 //
 //   node scripts/core/build-example-zip.mjs           write the zips
 //   node scripts/core/build-example-zip.mjs --check   exit 1 if a zip on disk is not what a rebuild gives
-import { readFileSync, writeFileSync } from 'node:fs';
+// Each builder takes the examples/packs/ folder as a URL (default: this tree's); writeExampleZips(repoRoot) rebuilds the zips another tree has (scripts/release/pack-ranges.mjs).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
 import { writeStoredZip } from '../../studio/zip-write.js';
 
-const root = new URL('../../examples/packs/', import.meta.url);
+const ownRoot = new URL('../../examples/packs/', import.meta.url);
 
 const asWritten = bytes => bytes;
 const minified = bytes => new TextEncoder().encode(JSON.stringify(JSON.parse(new TextDecoder().decode(bytes))));
@@ -21,10 +23,10 @@ const minified = bytes => new TextEncoder().encode(JSON.stringify(JSON.parse(new
  * The zip of examples/packs/<folder>/: pack.json, then portraits/<file> for each picture the cast names, then `extra` (`[[name in the zip, path from examples/packs/]]`).
  * `json`: what happens to pack.json and game.json on the way in.
  */
-function buildFolderZip(folderName, extra, json = asWritten) {
+function buildFolderZip(root, folderName, extra, json = asWritten) {
     const folder = new URL(`${folderName}/`, root);
     const packBytes = new Uint8Array(readFileSync(new URL('pack.json', folder)));
-    const cast = JSON.parse(new TextDecoder().decode(packBytes)).content.cast;
+    const cast = JSON.parse(new TextDecoder().decode(packBytes)).content?.cast ?? [];
     const names = [...new Set(cast.map(person => person.portrait).filter(name => typeof name === 'string'))];
     const files = [
         { name: 'pack.json', bytes: json(packBytes) },
@@ -38,19 +40,34 @@ function buildFolderZip(folderName, extra, json = asWritten) {
 }
 
 /** The Ersveil zip: the world pack examples/packs/ersveil/pack.json, the portraits its cast names, the game pack as game.json and the conversion notes. */
-export function buildErsveilZip() { return buildFolderZip('ersveil', [['game.json', 'ersveil-game/pack.json'], ['CONVERSION-NOTES.md', 'ersveil/CONVERSION-NOTES.md']]); }
+export function buildErsveilZip(root = ownRoot) { return buildFolderZip(root, 'ersveil', [['game.json', 'ersveil-game/pack.json'], ['CONVERSION-NOTES.md', 'ersveil/CONVERSION-NOTES.md']]); }
 
 /** The Arsveil zip: Ersveil's world with its own cast (examples/packs/arsveil/pack.json), the portraits its cast names and the same game pack as game.json; both JSON files minified. */
-export function buildArsveilZip() { return buildFolderZip('arsveil', [['game.json', 'ersveil-game/pack.json']], minified); }
+export function buildArsveilZip(root = ownRoot) { return buildFolderZip(root, 'arsveil', [['game.json', 'ersveil-game/pack.json']], minified); }
 
 /** The Arsveil-Type0 zip, built as Arsveil's: its own pack.json and the portraits its cast names, and the same game pack as game.json; both JSON files minified. */
-export function buildArsveilType0Zip() { return buildFolderZip('arsveil-type0', [['game.json', 'ersveil-game/pack.json']], minified); }
+export function buildArsveilType0Zip(root = ownRoot) { return buildFolderZip(root, 'arsveil-type0', [['game.json', 'ersveil-game/pack.json']], minified); }
+
+const ZIPS = [['ersveil.zip', buildErsveilZip], ['arsveil.zip', buildArsveilZip], ['arsveil-type0.zip', buildArsveilType0Zip]];
+
+/** Rebuilds, in `repoRoot`'s examples/packs/, each example zip that is there (a release bump calls it after it rewrites the packs' ranges); returns the zip names written. */
+export function writeExampleZips(repoRoot) {
+    const root = new URL('examples/packs/', pathToFileURL(`${repoRoot.replace(/\/+$/, '')}/`));
+    const written = [];
+    for (const [file, build] of ZIPS) {
+        const target = new URL(file, root);
+        if (!existsSync(target)) continue;
+        writeFileSync(target, build(root));
+        written.push(file);
+    }
+    return written;
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const check = process.argv.includes('--check');
     let stale = false;
-    for (const [file, bytes] of [['ersveil.zip', buildErsveilZip()], ['arsveil.zip', buildArsveilZip()], ['arsveil-type0.zip', buildArsveilType0Zip()]]) {
-        const target = new URL(file, root);
+    for (const [file, bytes] of ZIPS.map(([name, build]) => [name, build()])) {
+        const target = new URL(file, ownRoot);
         if (check) {
             let onDisk = null;
             try { onDisk = readFileSync(target); } catch { /* missing */ }
