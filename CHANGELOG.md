@@ -6,7 +6,6 @@ What changed in each release, in short. The full record of every change is in [t
 
 - The narrator no longer writes lies your own character tells as NPC State lie lines, which it could never store; those stay in the story.
 - A roll the narrator asks for your character by first name now counts as yours, unless someone else in the story has that name, and renaming your persona no longer changes old rolls.
-- When the narrator calls a thing by a loosely different name ("Soldered Lead Canister" for your Lead Sample-Canister), the one item that fits is used and the change card says which.
 - A long story beat the narrator fires is now kept, shortened in the quest history, instead of being refused.
 - The narrator is now asked to name the kind on story-thread lines, and a line with the kind run into the next word ("beatDawn", "choiceLash") is read instead of refused.
 - The narrator no longer writes "who learned what" lines for your own character, which NPC State could never store.

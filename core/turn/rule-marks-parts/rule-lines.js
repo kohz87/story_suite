@@ -176,10 +176,6 @@ export const RULE_LINES = Object.freeze({
     // tracker/capture-parts/thread-line.js), so a long `! beat` line is used; a reply with no mark is refused as before ("chronicle.questLog
     // entries must be …"). Static: an older reply reads as it did.
     beatLogCut: () => false,
-    // (owner, 4 Dec) when neither the exact name nor itemNear finds an item, a `- item` or `~ item` line takes the one item in its reach whose name
-    // holds the written name's head noun and one more of its words ("Soldered Lead Canister" for "Lead Sample-Canister"; inventory
-    // story-parts/item-near.js looserNames). Several or none are refused as before. Static: an older reply reads its item lines as it did.
-    itemNear2: () => false,
     // (owner, 4 Dec) a `? check … | who:` names the reader by NPC State's player-name rule (people/you-name-rule.js, as Wounds and Strain): the name Edit
     // stored, else the one pinned on the reply, never the live persona name, and a person who holds the name's words wins (checks/capture.js).
     // Static: an older reply reads `who:` as it did (the stored or live persona name).

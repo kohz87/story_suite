@@ -18,14 +18,24 @@ import { cut, QUEST_LOG_TEXT } from '../../../world/chronicle/days.js';
 // Problems are the domain's (domain.js addProblem: each under its own key, never a list position).
 export { addProblem };
 
+// A label that dates the thread again (quiet.js firedByLog's WRITES_DATE): it must survive the cut, or the beat would read as fired.
+const DATES = /(?<![\p{L}\p{N}])(?:on|due)\s*:/iu;
+const MIN_HEAD = 20;
+const size = text => Array.from(text).length;
+
 // (static mark beatLogCut: a thread's quest-log line longer than the log keeps is cut there, its labels kept whole when they leave room, so the
-// line is used; a reply with no mark is refused as before)
+// line is used; an on:/due: label is kept whole even when the others are not, the text and other labels cut first; a reply with no mark is refused as before)
 function logText(ctx, text) {
-    if (!(Array.isArray(ctx.carrier?.rules) && ctx.carrier.rules.includes('beatLogCut')) || Array.from(text).length <= QUEST_LOG_TEXT) return text;
+    if (!(Array.isArray(ctx.carrier?.rules) && ctx.carrier.rules.includes('beatLogCut')) || size(text) <= QUEST_LOG_TEXT) return text;
     const at = text.indexOf(' | ');
     const labels = at < 0 ? '' : text.slice(at);
-    const room = QUEST_LOG_TEXT - Array.from(labels).length;
-    return at >= 0 && room >= 40 ? `${cut(text.slice(0, at), room)}${labels}` : cut(text, QUEST_LOG_TEXT);
+    const room = QUEST_LOG_TEXT - size(labels);
+    if (at >= 0 && room >= 40) return `${cut(text.slice(0, at), room)}${labels}`;
+    const [head, ...parts] = at < 0 ? [text] : text.split(' | ');
+    const dated = parts.filter(part => DATES.test(part)).map(part => ` | ${part}`).join('');
+    const left = QUEST_LOG_TEXT - size(dated);
+    if (!dated || left < MIN_HEAD) return cut(text, QUEST_LOG_TEXT);
+    return `${cut([head, ...parts.filter(part => !DATES.test(part))].join(' | '), left)}${dated}`;
 }
 
 const withArticle = word => `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`;
