@@ -107,3 +107,18 @@ test('sync redraws only when a row of the open category moved, not for an unrela
   assert.equal(repaints(), 0);
   assert.equal(typeof base.sync, 'function');
 });
+
+test('a write keeps the written row\'s new value without a redraw, so the page drawn again later (People and back) shows what was stored', () => {
+  const { settings } = make();
+  const live = structuredClone(settings);
+  let count = 0;
+  const ctl = createSetupController({ snapshot: () => structuredClone(settings), view: name => (name === 'settings' ? live : null), repaint: () => { count += 1; } });
+  const cat = ctl.state().categories.find(c => (c.section.rows ?? []).some(r => r.key));
+  ctl.pick(cat.id);
+  const key = cat.section.rows.find(r => r.key).key;
+  for (const section of live.sections) for (const r of section.rows ?? []) if (r.key === key) r.value = 'just-written';
+  ctl.sync(key);
+  assert.equal(count, 0, 'the written row draws itself: no redraw');
+  const row = ctl.state().categories.find(c => c.id === cat.id).section.rows.find(r => r.key === key);
+  assert.equal(row.value, 'just-written', 'the held row has the stored value');
+});

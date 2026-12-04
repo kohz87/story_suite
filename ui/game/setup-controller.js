@@ -88,7 +88,13 @@ export function createSetupController(options = {}) {
     const read = category && view('settings')?.sections;
     const fresh = read && settingsCategories(read).find(c => c.id === current)?.section;
     const others = rows => JSON.stringify((rows ?? []).filter(r => r.key !== key));
-    if (!fresh || others(fresh.rows) === others(category.section.rows)) return;
+    if (!fresh) return;
+    if (others(fresh.rows) === others(category.section.rows)) {
+      // (only the written row changed: it draws itself, but the held row takes its new value, so the page drawn again later, say after People and back, shows what was stored)
+      const written = fresh.rows.find(r => r.key === key);
+      if (written) category.section.rows = category.section.rows.map(r => (r.key === key ? written : r));
+      return;
+    }
     // (in place: the Packs page writes a new pick's suite rows into the same section object, so the pages and this controller keep one copy)
     category.section.rows = fresh.rows;
     repaint();

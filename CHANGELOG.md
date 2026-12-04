@@ -9,6 +9,7 @@ What changed in each release, in short. The full record of every change is in [t
 - An add-on that names an old version of one of the suite's own parts now says plainly that its author needs to update it, instead of just staying off.
 - Skill ranks now add +2 at Novice up to +8 at Legend, so learning a skill always helps.
 - The map's expand button opens the map in its own window again.
+- A setting you change now still shows its new value when you leave Settings for another page of the game screen and come back.
 - The narrator no longer writes lies your own character tells as NPC State lie lines, which it could never store; those stay in the story.
 - A roll the narrator asks for your character by first name now counts as yours, unless someone else in the story has that name, and renaming your persona no longer changes old rolls.
 - A long story beat the narrator fires is now kept, shortened in the quest history, instead of being refused.
