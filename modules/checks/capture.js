@@ -1,7 +1,8 @@
 // The `? check` change line: the one line kind a story writes to ask for a check. Its shape is fixed (prompt-blocks.js): the skill or stat, what
 // is tried, the difficulty (dc), and optionally who (an actor) and vs (a person NPC State knows). The line is one `checks.roll` in the same
 // transaction; the model's own result is never read, a line that cannot be rolled fails whole, and the same line on the same reply cannot roll twice.
-// `who` is the reader ("you", or the persona's name stored by Edit), a standalone actor, or a person NPC State knows.
+// `who` is the reader ("you", or the persona's name stored by Edit; with the mark checkYou, NPC State's player-name rule), a standalone actor, or a
+// person NPC State knows.
 // The check kind is always taught (with or without skills, RPG or not). Public face: the kind and its apply.
 
 import { blockText } from '../../core/prompt-blocks/block-text.js';
@@ -10,6 +11,7 @@ import { policyOf } from './state.js';
 import { dcOf } from './difficulty.js';
 import { numbersOf } from './numbers-read.js';
 import { ask } from './ask.js';
+import { isYouName } from '../people/you-name-rule.js';
 
 const keyOf = text => String(text ?? '').normalize('NFKC').replace(/\s+/gu, ' ').trim().toLowerCase();
 
@@ -17,8 +19,14 @@ const keyOf = text => String(text ?? '').normalize('NFKC').replace(/\s+/gu, ' ')
 function rollerOf(ctx, name) {
     const actor = Object.values(policyOf(ctx.read('checks')).actors).find(item => keyOf(item.name) === keyOf(name));
     if (actor) return { actor: actor.id };
-    const own = ask(ctx, 'skills.reader', {}).value?.name || String(ask(ctx, 'persona.name', {}).value ?? '').trim();
-    if (keyOf(name) === 'you' || (own && keyOf(name) === keyOf(own))) return {};
+    if (ctx.carrier?.rules?.includes('checkYou') === true) {
+        // (static mark checkYou: NPC State's one rule, ../people/you-name-rule.js, as Wounds and Strain read it: the name Edit stored, else the one pinned
+        // on the reply, never the live persona; the whole or first name is the reader only when no person could be meant by it)
+        if (keyOf(name) === 'you' || isYouName(ctx, name)) return {};
+    } else {
+        const own = ask(ctx, 'skills.reader', {}).value?.name || String(ask(ctx, 'persona.name', {}).value ?? '').trim();
+        if (keyOf(name) === 'you' || (own && keyOf(name) === keyOf(own))) return {};
+    }
     const identity = ask(ctx, 'npc.identity', { name }).value;
     if (!identity?.id) ctx.fail('NOT_FOUND', `No actor or person called ${name.slice(0, 40)}.`);
     return { who: identity.id };
