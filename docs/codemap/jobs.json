@@ -1,5 +1,5 @@
 {
-  "modules/inventory/story-parts/item-near.js": "Finds the one near item for a - item or ~ item line whose name is no item's under the itemNear mark: an item in the line's reach whose name holds every word of it, or whose every word it holds.",
+  "modules/inventory/story-parts/item-near.js": "Finds the one near item for a - item or ~ item line whose name is no item's under the itemNear mark (every word of one name in the other), and under itemNear2 when none is, the one whose name holds the written head noun and one more word.",
   "tests/modules/inventory/item-near.test.js": "Tests the itemNear mark: the one near item is used and named in the receipt, several or none are refused, + item is never near, out-of-reach items are not near, an old reply refuses as before; replay equals live.",
   "modules/people/meters/npc-lines-parts/you-name.js": "Reads the player's own name in a people line as you under the youName mark: a tie with the player fills who you are to them, a lie to them is to You, a line about them is refused with a sentence.",
   "tests/people/you-name-mark.test.js": "Tests the youName mark: an old reply refuses a tie with the player live and on Re-read, a new one fills who you are to them, a lie is to You, a line about the player is refused, a person named like them wins.",
@@ -1743,5 +1743,6 @@
   "tests/people/you-name-pin.test.js": "Tests the youName mark's pinned player name across a persona rename, a person the same reply makes winning in any line order, and a name word another person holds never being the player.",
   "core/capture/lines-parts/glued-kind.js": "Reads a change line whose kind word is glued to the next word (\"! beatDawn Gate\") as the kind and the name apart, under the kindGlued mark.",
   "tests/core/kind-glued.test.js": "Tests the kindGlued mark: a glued kind is read apart live, on Re-read, after reload and swipe, and on the Choices card; unclear lines and older replies stay unused.",
-  "tests/modules/time/tracker/beat-log-cut.test.js": "Tests the beatLogCut mark: a long fired beat is cut to the quest log's 200 characters with its labels kept and used; an older reply refuses it as before; replay equals live."
+  "tests/modules/time/tracker/beat-log-cut.test.js": "Tests the beatLogCut mark: a long fired beat is cut to the quest log's 200 characters with its labels kept and used; an older reply refuses it as before; replay equals live.",
+  "tests/modules/inventory/item-near2.test.js": "Tests the itemNear2 mark: the one item holding the written head noun and one more word is used and named in the receipt, several or none are refused, + item is never near, an old reply refuses as before; replay equals live."
 }
