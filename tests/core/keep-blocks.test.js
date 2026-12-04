@@ -36,7 +36,8 @@ import { seedCrypto } from '../suite/qa/helpers/seeded.js';
 import { compact, runScript, said } from './keep-blocks.helpers.js';
 
 // (3 Dec, by script: the outfit line and the Bag teaching's clothes sentence the owner approved, and the state hashes the new giftOnGain mark gives)
-// The owner's items sentence of 3 Dec ("When someone hands, lends or sells …") was patched into the fixture by script after the item grammar's Bag sentence.
+// The owner's items sentence of 3 Dec ("When someone hands, lends or sells …") and the camp sentence of 4 Dec ("When you make camp …") were patched into the
+// fixture by script after the item grammar's Bag sentence.
 const MAIN = JSON.parse(readFileSync(new URL('./fixtures/keep-blocks-main.json', import.meta.url), 'utf8'));
 const seeded = async keep => { const restore = seedCrypto(42); try { return await runScript(keep); } finally { restore(); } };
 const replies = step => step.prompt.filter(line => line.startsWith('assistant:')).map(line => line.slice('assistant:'.length));

@@ -1,5 +1,5 @@
 // The inventory's prompt blocks for the item line's teaching: the description label (one sentence) and the containers, things left at a place
-// and keepsakes (one paragraph), and things given to you (one sentence). All are added to the item line's grammar in the static prompt, after the scene's item sentences. Pure data.
+// and keepsakes (one paragraph), things given to you and gear set out at a camp (one sentence each). All are added to the item line's grammar in the static prompt, after the scene's item sentences. Pure data.
 
 const block = (id, title, kind, text) => Object.freeze({ id, module: 'inventory', title, kind, text });
 
@@ -11,4 +11,7 @@ export const INVENTORY_PROMPT_BLOCKS = Object.freeze([
     // (owner, 3 Dec: the miss scan found things handed over by others, or bought for a companion, were the items most often never added)
     block('inventory.teach.received', 'Items: things given to you', 'wording',
         'When someone hands, lends or sells something to you or your party, or you buy for a companion, write + item for it.'),
+    // (owner, 4 Dec: a camp set up in a cave left no base in the Bag: the narrator wrote no left at: line for the gear set out)
+    block('inventory.teach.camp', 'Items: gear set out at a camp', 'wording',
+        "When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again."),
 ]);

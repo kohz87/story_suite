@@ -11,7 +11,7 @@ import { pack } from '../../packs/helpers/fixtures.js';
 import { FIGHT, ITEM_LINE, ON, SUPPLY_WORDS, defNamed, equip, fresh, reply, staticOf, tail, wear } from './gear-inventory.helpers.js';
 import { INVENTORY_PROMPT_BLOCKS } from '../../../modules/inventory/prompt-blocks.js';
 // (the static prompt fills {{user}} with the reader's name: "You" on the test host)
-const [DESC_TEACH, BAG_TEACH, GIVEN_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text.replace(/\{\{user\}\}/g, 'You'));
+const [DESC_TEACH, BAG_TEACH, GIVEN_TEACH, CAMP_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text.replace(/\{\{user\}\}/g, 'You'));
 
 test('repair in the story: mend is one condition word up, restore is back to Good; a broken piece is mended too; the prompt words follow', async t => {
     assert.deepEqual([0, 39, 69, 100].map(cond => stepUp(cond)), [39, 69, 100, 100]);
@@ -119,8 +119,8 @@ test('the item grammar names the gear words (one short line) and stays byte-iden
     const first = staticOf(host);
     const line = first.split('\n').find(text => text.startsWith('+ item Name'));
     assert.ok(line, 'the item grammar line');
-    assert.ok(line.endsWith(`${SUPPLY_WORDS} ${DESC_TEACH} ${BAG_TEACH} ${GIVEN_TEACH}`), 'the supplies, description and Bag sentences end the line');
-    const added = line.slice(ITEM_LINE.length, -`${SUPPLY_WORDS} ${DESC_TEACH} ${BAG_TEACH} ${GIVEN_TEACH}`.length);
+    assert.ok(line.endsWith(`${SUPPLY_WORDS} ${DESC_TEACH} ${BAG_TEACH} ${GIVEN_TEACH} ${CAMP_TEACH}`), 'the supplies, description and Bag sentences end the line');
+    const added = line.slice(ITEM_LINE.length, -`${SUPPLY_WORDS} ${DESC_TEACH} ${BAG_TEACH} ${GIVEN_TEACH} ${CAMP_TEACH}`.length);
     assert.ok(added.length <= 400, `the gear words take ${added.length} characters`);
     assert.doesNotMatch(added, /DEX|stats/);
     for (const word of ['kind: weapon|armour|shield|head|cloak|feet|accessory|bag', 'rarity: common|uncommon|rare|epic|legendary', 'equipped: slot', 'wear: scuff|tear|ruin', 'repair: mend|restore', 'gear the story makes special (enchanted, masterwork, blessed)', 'ordinary gear needs none']) assert.ok(added.includes(word), word);
