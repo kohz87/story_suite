@@ -2,6 +2,11 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## Unreleased
+
+- When someone in the story changes shape (a dragon, a fox, wings or a tail), NPC State now keeps that form beside their own look and knows when they change back, instead of overwriting their look.
+- The Here tab now shows wound and strain tags on the people with you when they are hurt or worn out.
+
 ## 0.1.9 — 4 Dec 2026
 
 - The suite's own parts (Story Director, NPC State and the rest) now show the suite's one version number in Settings instead of their old separate numbers.

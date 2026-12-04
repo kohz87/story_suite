@@ -183,4 +183,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 4 Dec) a check's rank bonus defaults are Novice +2 … Legend +8 (checks/numbers.js); a check of a reply with no mark reads Novice 0 …
     // Legend 6 where the reader set no value of their own (checks/roll-command.js). Static: an older reply's Re-read rolls what it first rolled.
     rankFromTwo: () => false,
+    // (owner, 4 Dec) `~ npc Name | form: Form name | look: …` stores that form and puts the person in it, `| form: Form name` switches to a stored one,
+    // `| form: own` takes them back to their own body (NPC State meters/npc-lines-parts/form.js). Static: an older reply keeps the label unused, as an unknown one.
+    npcForm: () => false,
 });

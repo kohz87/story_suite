@@ -10,6 +10,7 @@
 import { CHANGE_TRACKED_FIELDS } from '../fields/registry.js';
 import { LINE_STAMPED_FIELDS } from '../core/core-birthday-parts/field-change-normalize.js';
 import { isRemadeCast } from '../dossier/cast-dossier-parts/refill.js';
+import { resolveNpcAppearance } from '../appearance/appearance-model.js';
 
 const STAMPED = new Set([...CHANGE_TRACKED_FIELDS, ...LINE_STAMPED_FIELDS]);
 const KEY_OF = Object.freeze({ learns: 'abilities', keepsake: 'keepsakes', aka: 'aliases' });
@@ -30,11 +31,13 @@ function stamp(ctx, { domain, id, record }, keys) {
 /**
  * Stamps `record` (the draft of person `id` in people domain `domain`, when it has stamps already) for every field in `fields` (line labels or record keys) whose
  * stored value differs from `before` (a copy taken before the write). For a person replay remade who still waits for their pack profile, every field written is
- * stamped, changed or not: a clear of an empty field must keep the pack's words out (../dossier/cast-dossier-parts/refill.js).
+ * stamped, changed or not: a clear of an empty field must keep the pack's words out (../dossier/cast-dossier-parts/refill.js). `look` (a `form:` line's
+ * write, ./form-write.js): the forms and the current form have no stamp of their own, so the look is stamped when the look shown changed, as a Refresh's merge does.
  */
-export function stampChanged(ctx, { domain, id, record, before }, fields) {
+export function stampChanged(ctx, { domain, id, record, before }, fields, { look = false } = {}) {
     const waiting = isRemadeCast(before);
-    const keys = [...new Set(fields.map(field => KEY_OF[field] ?? field))].filter(key => STAMPED.has(key) && (waiting || !same(before?.[key], record[key])));
+    const shown = look && resolveNpcAppearance(before ?? {}) !== resolveNpcAppearance(record) ? ['appearance'] : [];
+    const keys = [...new Set([...fields.map(field => KEY_OF[field] ?? field), ...shown])].filter(key => STAMPED.has(key) && (waiting || shown.includes(key) || !same(before?.[key], record[key])));
     stamp(ctx, { domain, id, record }, keys);
 }
 

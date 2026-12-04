@@ -23,7 +23,7 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm'];
 // A record's own `mv` and `reply: true` are newer than that build too (gear is always on).
 const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');

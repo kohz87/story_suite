@@ -7,6 +7,15 @@ import { justArrived } from './here-order.js';
 
 const list = value => (Array.isArray(value) ? value : []);
 const fold = value => String(value ?? '').trim().toLocaleLowerCase();
+// The tag colours of a condition's kinds (modules/skills/condition-tags.js): wounds red, Strain amber, other states blue, gear damage grey.
+const TONE_OF = Object.freeze({ wounds: 'red', strain: 'amber', other: 'blue', gear: 'grey' });
+
+// A person's condition tags from NPC State's people.condition query, in its order, as { id, label, tone }; without an answer, the stored row's own.
+function tagsOf(read, id, row) {
+  const view = read('people.condition', { id });
+  if (!Array.isArray(view?.tags)) return list(row.tags);
+  return view.tags.filter(tag => String(tag?.text ?? '').trim()).map(tag => ({ id: `${tag.kind}:${tag.text}`, label: String(tag.text).trim(), tone: TONE_OF[tag.kind] ?? null }));
+}
 
 // The ids of the people who were here at reply `index`, read from the state at that reply.
 function idsAt(read, index) {
@@ -23,7 +32,8 @@ function thoughtOf(card, chatter) {
 
 /**
  * { people, arrived } for the Here tab. `chat` is the chat's messages: `arrived` lists who is here now and was not at the story reply before the newest
- * (nobody while there is no earlier reply), so a swipe, a rewind or a reload answers the same. `tags` come from the stored row when it has them;
+ * (nobody while there is no earlier reply), so a swipe, a rewind or a reload answers the same. `tags` come from the people.condition query (the stored
+ * row's own without it);
  * `travelling` from the people.travelling query (without it the tab counts party people as travelling).
  */
 export function selectHere(read, chat = []) {
@@ -38,7 +48,7 @@ export function selectHere(read, chat = []) {
     return {
       ...card,
       thought: thoughtOf(card, chatter),
-      tags: list(row.tags),
+      tags: tagsOf(read, card.personId, row),
       ...(withYou ? { travelling: withYou.has(card.personId) } : {}),
     };
   });
