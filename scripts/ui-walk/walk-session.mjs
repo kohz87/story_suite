@@ -1,7 +1,8 @@
 // One browser page on a running SillyTavern for the settings walk: load it, open a chat and the suite, force dark or light, open Settings and its pages, and reload once the saves have landed.
 import { listControls, readValues, lookPrint, storeSnapshot } from './walk-dom.mjs';
 
-// SillyTavern's theme colours that the suite's Follow SillyTavern reads to choose dark or light (ui/theme/follow-st.js).
+// SillyTavern's theme colours for a dark or a light SillyTavern theme (the variables ui/theme/follow-st.js reads). The suite stays dark in both
+// (owner, 2 Dec; ui/mount.js), so the walk checks that a light SillyTavern theme leaves it dark.
 const THEMES = { dark: ['#e6e6ee', 'rgba(22, 22, 30, 0.92)'], light: ['#1c1c24', 'rgba(250, 250, 252, 0.92)'] };
 // Anything that could reach a model is refused, whatever the replica's connection says.
 const MODEL_CALLS = /\/api\/(backends\/[^/]+\/(generate|status)|openai\/|novelai\/|horde\/|sd\/|tts\/|translate\/|extra\/)/;
@@ -34,8 +35,10 @@ export async function createSession({ browser, url, size, theme, character = nul
       style.setProperty('--SmartThemeBodyColor', body);
       style.setProperty('--SmartThemeBlurTintColor', tint);
     }, THEMES[theme]);
-    await page.waitForFunction(want => document.querySelector('.su-root')?.dataset.scheme === want, theme, { timeout: 15000 })
-      .catch(() => { throw new Error(`the suite did not turn ${theme} when SillyTavern's theme colours changed`); });
+    // (the suite re-reads the theme on a style change of the page root; give it time to do so before checking it is still dark)
+    await page.waitForTimeout(500);
+    await page.waitForFunction(() => document.querySelector('.su-root')?.dataset.scheme === 'dark', null, { timeout: 15000 })
+      .catch(() => { throw new Error(`the suite did not stay dark when SillyTavern's theme colours turned ${theme}`); });
   }
 
   async function load(first) {
@@ -105,7 +108,14 @@ export async function createSession({ browser, url, size, theme, character = nul
   // Changes one control the way a person does: a click, a pick, or typing and leaving the box.
   async function set(control, to, from) {
     const el = page.locator(`${OPEN} .spage [data-walk-id="${control.id.replace(/["\\]/g, '\\$&')}"]`);
-    if (control.kind === 'sw') await el.click(CLICK);
+    if (control.behind) {
+      // (Edit text opens the box in the edit window; Close puts it back in its row and the row stores what was typed)
+      const box = page.locator(`.ew-ov [data-walk-id="${control.id.replace(/["\\]/g, '\\$&')}"]`);
+      await el.locator('xpath=preceding-sibling::button[contains(@class, "edit-text")][1]').click(CLICK);
+      await box.fill(String(to), CLICK);
+      await page.locator('.ew-ov .ew-btn[data-act="cancel"]').click(CLICK);
+      await page.waitForSelector('.ew-ov', { state: 'detached', timeout: 15000 });
+    } else if (control.kind === 'sw') await el.click(CLICK);
     else if (control.kind === 'seg') await el.locator(`button[data-value="${String(to).replace(/["\\]/g, '\\$&')}"]`).click(CLICK);
     else if (control.kind === 'sel') await el.selectOption(String(to), CLICK);
     else if (control.kind === 'num' || control.kind === 'txt') { await el.fill(String(to), CLICK); await el.press('Tab', CLICK); }

@@ -28,7 +28,7 @@ If the walk itself stops on a control, that control is marked FAIL (check `walk`
 
 The walk only sees the pages and rows the replica's state draws: rows such as World's Tempo and Director calls only while World events is on (the walk puts every switch back at once, so it never walks behind one it turned on). Run it a second time with those switches on in the replica (set them in its `settings.json` with the server stopped), for example `--only suite,world`.
 
-Options: `--sizes 1280x800`, `--themes light`, `--only look,world` (page ids), `--character <name>` (default: the character chatted with last). Dark and light are forced through SillyTavern's theme colours (`--SmartThemeBodyColor`, `--SmartThemeBlurTintColor`), which the suite's colour choice reads; a run whose suite does not turn fails at once.
+Options: `--sizes 1280x800`, `--themes light`, `--only look,world` (page ids), `--character <name>` (default: the character chatted with last). Dark and light set SillyTavern's theme colours (`--SmartThemeBodyColor`, `--SmartThemeBlurTintColor`) to a dark or a light SillyTavern theme; the suite stays dark in both (its panel is always dark), and a run whose suite does not stay dark fails at once.
 
 It writes `results.md` (counts per run, the failures with a screenshot each, then every control), `results.json`, and the screenshots into `--out`, and exits 1 when anything failed. A full run takes a while: one load and up to four reloads per size and theme (kept rows, switches, module switches, the final check).
 

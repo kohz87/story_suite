@@ -2,13 +2,13 @@
 
 /**
  * Tags every control on the open Settings page with `data-walk-id` and returns them in page order:
- * `{ id, kind, label, disabled, visible, options? }`; kind is sw, seg, sel, num, txt (a text box or text area), chips, or act for an action button.
+ * `{ id, kind, label, disabled, visible, behind?, options? }`; kind is sw, seg, sel, num, txt (a text box or text area), chips, or act for an action button;
+ * `behind` is a text area that opens in the edit window from its Edit text button.
  */
 export function listControls() {
   const page = document.querySelector('.gframe .spage');
   if (!page) return [];
-  // A long text box waits behind its Edit text (or Edit list) button: it is opened first, so the walk can type in it.
-  for (const open of page.querySelectorAll('.edit-text[aria-expanded="false"]')) open.click();
+  // A long text box waits, hidden, behind its Edit text button, which opens it in the edit window: the walk types in it there (`behind`).
   const clean = text => String(text ?? '').trim().replace(/\s+/g, ' ');
   const labelOf = (el) => {
     const row = el.closest('.srow');
@@ -52,7 +52,8 @@ export function listControls() {
     // A number's step: the input's own, or the one its hint states ("50 to 300, in steps of 25").
     const step = kind === 'num' ? Number(el.getAttribute('step')) || Number(/steps? of (\d+)/.exec(el.closest('.srow')?.querySelector('.lb small')?.textContent ?? '')?.[1]) || 1 : undefined;
     const disabled = el.disabled === true || el.hasAttribute('disabled') || Boolean(el.closest('.dis'));
-    out.push({ id, kind, label: kind === 'act' ? clean(el.textContent) || labelOf(el) : labelOf(el), disabled, visible: el.getClientRects().length > 0, ...(options ? { options } : {}), ...(step ? { step } : {}) });
+    const behind = kind === 'txt' && el.hidden && Boolean(el.previousElementSibling?.matches('.edit-text'));
+    out.push({ id, kind, label: kind === 'act' ? clean(el.textContent) || labelOf(el) : labelOf(el), disabled, visible: behind || el.getClientRects().length > 0, ...(behind ? { behind } : {}), ...(options ? { options } : {}), ...(step ? { step } : {}) });
   }
   return out;
 }
