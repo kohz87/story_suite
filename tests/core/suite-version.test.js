@@ -49,3 +49,23 @@ test('an outside module with an old Story Block 2.x range is refused, telling it
         assert.ok(host.registry.has('no-range'));
     } finally { host.close(); }
 });
+
+test('an outside module with an old peer range on a built-in module goes dormant with a sentence for its author', async () => {
+    const host = await createHost({ modules: [...BUILTIN_MODULES] });
+    try {
+        const [major, minor] = SUITE_VERSION.split('.');
+        const peer = BUILTIN_MODULES[0].id;
+        await host.sdk.registerModule({ id: 'old-peer', name: 'Old peer', requires: { peers: { [peer]: '^2' } } });
+        assert.deepEqual(host.registry.lifecycle('old-peer'), { status: 'dormant',
+            reason: `Needs ${peer} ^2, an old number; this is Story Suite ${SUITE_VERSION}. Its author needs to change requires.peers.${peer} to a Story Suite range (like "^${major}.${minor}").` });
+        await host.sdk.registerModule({ id: 'new-peer', name: 'New peer', requires: { peers: { [peer]: `^${major}.${minor}` } } });
+        assert.deepEqual(host.registry.lifecycle('new-peer'), { status: 'ready', reason: null });
+        // A range the suite has not reached yet (not an old number) keeps the plain sentence.
+        await host.sdk.registerModule({ id: 'ahead-peer', name: 'Ahead', requires: { peers: { [peer]: `>=${major}.${Number(minor) + 1}.0` } } });
+        assert.equal(host.registry.lifecycle('ahead-peer').reason, `Needs ${peer} >=${major}.${Number(minor) + 1}.0; the one installed is ${SUITE_VERSION}.`);
+        // An outside peer of its own version keeps the plain sentence too.
+        await host.sdk.registerModule({ id: 'own-peer', name: 'Own', version: '1.0.0' });
+        await host.sdk.registerModule({ id: 'wants-own', name: 'Wants own', requires: { peers: { 'own-peer': '^2' } } });
+        assert.equal(host.registry.lifecycle('wants-own').reason, 'Needs own-peer ^2; the one installed is 1.0.0.');
+    } finally { host.close(); }
+});

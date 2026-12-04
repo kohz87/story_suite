@@ -74,8 +74,9 @@ export function createGuards({ registry, findQuery }) {
 
     // Changes when a module with a guard hook registers, goes, or turns ready or dormant: the store looks again at
     // its guarded blocks.
-    // A checkpoint over guarded blocks keeps the mark it was made under (store.js chain): a different owner set, or a new
-    // version of an owner (its guard code may answer otherwise), makes it fail and the prefix replays with the guards asked.
+    // A checkpoint over guarded blocks keeps the mark it was made under (store.js chain): a different owner set makes it
+    // fail and the prefix replays with the guards asked. Owners are named by id only: built-in modules carry the suite
+    // version, so a version in the mark would drop every old checkpoint at each release.
     // (the host's own hook, `hostOwned`, answers from the story alone, whoever is ready: it is no owner whose readiness changes an answer)
     // The interaction kinds modules define are part of the mark too (the core's guard is hostOwned, so a kind owner registering, leaving, changing version
     // or turning ready would otherwise move nothing): `;kinds:<kindId>@<module version>:<ready 0|1>,...` by kind id; empty with none, so the mark is what it was.
@@ -91,7 +92,7 @@ export function createGuards({ registry, findQuery }) {
         return out.length ? `;kinds:${out.sort().join(',')}` : '';
     };
     const guardMark = () => `${(registry.modules?.() ?? [])
-        .filter(def => typeof def?.hooks?.replayGuard === 'function' && def.hooks.replayGuard.hostOwned !== true && registry.held?.(def.id) !== true).map(def => `${def.id}@${def.version ?? ''}`).join(',')}${kindsMark()}`;
+        .filter(def => typeof def?.hooks?.replayGuard === 'function' && def.hooks.replayGuard.hostOwned !== true && registry.held?.(def.id) !== true).map(def => def.id).join(',')}${kindsMark()}`;
 
     return { guardHook, replayGuardCheck, guardMark };
 }

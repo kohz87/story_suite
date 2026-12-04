@@ -68,3 +68,32 @@ test('the release gate names a bundled pack whose range does not admit the suite
     ]);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('the authoring kit\'s example and reference packs are bundled packs too: listed, rewritten and checked', () => {
+  const listed = bundledPacks(root);
+  assert.ok(listed.includes('authoring-kit/examples/tiny-world/pack.json'));
+  assert.ok(listed.includes('authoring-kit/reference/data-modules/faction-standing.pack.json'));
+  const kit = '{\n  "id": "tiny",\n  "version": "1.0.0",\n  "requires": { "suite": "^0.1" }\n}\n';
+  const dir = fake({ 'authoring-kit/examples/tiny/pack.json': kit, 'authoring-kit/reference/data-modules/meters.pack.json': kit, 'authoring-kit/reference/data-modules/notes.md': 'x' });
+  try {
+    assert.deepEqual(packRangeProblems(dir, '0.2.0').filter(line => line.startsWith('authoring-kit/')), [
+      'authoring-kit/examples/tiny/pack.json requires.suite is ^0.1, which does not admit the suite version 0.2.0',
+      'authoring-kit/reference/data-modules/meters.pack.json requires.suite is ^0.1, which does not admit the suite version 0.2.0',
+    ]);
+    writeVersions(dir, '0.2.0');
+    assert.equal(read(dir, 'authoring-kit/examples/tiny/pack.json'), kit.replace('^0.1', '^0.2'));
+    assert.equal(read(dir, 'authoring-kit/reference/data-modules/meters.pack.json'), kit.replace('^0.1', '^0.2'));
+    assert.deepEqual(packRangeProblems(dir, '0.2.0'), []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a zip that cannot be built stops the release before anything is written', () => {
+  // The cast names a portrait the folder does not have: the zip build fails while it is planned.
+  const broken = '{\n  "id": "arsveil",\n  "requires": { "suite": "^0.1" },\n  "content": { "cast": [{ "portrait": "gone.png" }] }\n}\n';
+  const dir = fake({ 'examples/packs/arsveil/pack.json': broken, 'examples/packs/arsveil.zip': 'stale' });
+  const before = Object.fromEntries(['package.json', 'core/version.js', 'examples/packs/arsveil/pack.json', 'examples/packs/ersveil-game/pack.json', 'examples/packs/arsveil.zip'].map(name => [name, read(dir, name)]));
+  try {
+    assert.throws(() => writeVersions(dir, '0.2.0'), /gone\.png/);
+    for (const [name, text] of Object.entries(before)) assert.equal(read(dir, name), text, `${name} is untouched`);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

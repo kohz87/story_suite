@@ -8,7 +8,8 @@
 //
 //   node scripts/core/build-example-zip.mjs           write the zips
 //   node scripts/core/build-example-zip.mjs --check   exit 1 if a zip on disk is not what a rebuild gives
-// Each builder takes the examples/packs/ folder as a URL (default: this tree's); writeExampleZips(repoRoot) rebuilds the zips another tree has (scripts/release/pack-ranges.mjs).
+// Each builder takes the examples/packs/ folder as a URL (default: this tree's); planExampleZips(repoRoot, from) builds, without writing, the zips another
+// tree has (from another copy of its examples/packs/, like a release's rewritten one: scripts/release/versions.mjs).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
@@ -50,17 +51,14 @@ export function buildArsveilType0Zip(root = ownRoot) { return buildFolderZip(roo
 
 const ZIPS = [['ersveil.zip', buildErsveilZip], ['arsveil.zip', buildArsveilZip], ['arsveil-type0.zip', buildArsveilType0Zip]];
 
-/** Rebuilds, in `repoRoot`'s examples/packs/, each example zip that is there (a release bump calls it after it rewrites the packs' ranges); returns the zip names written. */
-export function writeExampleZips(repoRoot) {
-    const root = new URL('examples/packs/', pathToFileURL(`${repoRoot.replace(/\/+$/, '')}/`));
-    const written = [];
-    for (const [file, build] of ZIPS) {
-        const target = new URL(file, root);
-        if (!existsSync(target)) continue;
-        writeFileSync(target, build(root));
-        written.push(file);
-    }
-    return written;
+/**
+ * Builds, without writing, each example zip that `repoRoot`'s examples/packs/ has: [{ file (absolute path in that folder), bytes }]. `from`: the
+ * examples/packs/ folder to build them from (a path; default: that same folder).
+ */
+export function planExampleZips(repoRoot, from = null) {
+    const own = `${repoRoot.replace(/\/+$/, '')}/examples/packs/`;
+    const source = pathToFileURL(`${(from ?? own).replace(/\/+$/, '')}/`);
+    return ZIPS.filter(([file]) => existsSync(`${own}${file}`)).map(([file, build]) => ({ file: `${own}${file}`, bytes: build(source) }));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

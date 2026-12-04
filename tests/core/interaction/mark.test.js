@@ -8,7 +8,7 @@ import { createHost } from '../../../testkit/index.js';
 import { growKind, kindModule } from './helpers/core-kind.js';
 
 const BEFORE_KINDS = ({ registry, rpg = true }) => `${registry.modules()
-    .filter(def => typeof def?.hooks?.replayGuard === 'function' && def.hooks.replayGuard.hostOwned !== true && registry.held?.(def.id) !== true).map(def => `${def.id}@${def.version ?? ''}`).join(',')}${rpg ? '' : ';rpg:missing'}`;
+    .filter(def => typeof def?.hooks?.replayGuard === 'function' && def.hooks.replayGuard.hostOwned !== true && registry.held?.(def.id) !== true).map(def => def.id).join(',')}${rpg ? '' : ';rpg:missing'}`;
 
 const realMark = host => createGuards({ registry: host.registry, findQuery: () => null }).guardMark();
 

@@ -52,10 +52,10 @@ export function definitionProblems(def) {
             problems.push('requires.storyBlock is not a version range (like ">=0.1.0" or "^0.1")');
         }
         if (def.requires.peers !== undefined) {
-            if (!isObject(def.requires.peers)) problems.push('requires.peers is not an object (like { "story-director": "^2" })');
+            if (!isObject(def.requires.peers)) problems.push('requires.peers is not an object (like { "story-director": "^0.1" })');
             else for (const [peer, range] of Object.entries(def.requires.peers)) {
                 if (!MODULE_ID.test(peer)) problems.push(`requires.peers names "${peer}", which is not a module id (like "story-director")`);
-                else if (typeof range !== 'string' || !parseRange(range)) problems.push(`requires.peers["${peer}"] is not a version range (like ">=2.0.0" or "^2")`);
+                else if (typeof range !== 'string' || !parseRange(range)) problems.push(`requires.peers["${peer}"] is not a version range (like ">=0.1.0" or "^0.1")`);
             }
         }
     }

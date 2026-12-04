@@ -268,10 +268,11 @@ two actions, each asked twice: "Keep the story state from the earliest saved poi
 trusted as the start, with whatever the deleted replies left in it) and "Start this chat's story state over"
 (`startOver`: the numbers begin again, the checkpoints after it go, the replies that are left replay on top). A session
 that did see the deleted replies carries what they ended with, as before.
-A checkpoint made after guarded blocks (anywhere before it) also carries `guardEnv`: the owners that were ready, with
-their versions, when it was made. Its state holds what their guards allowed and a replay does not ask them again from
+A checkpoint made after guarded blocks (anywhere before it) also carries `guardEnv`: the ids of the owners that were ready
+when it was made (ids only: built-in modules carry the suite version, so a version would drop every checkpoint at each
+release). Its state holds what their guards allowed and a replay does not ask them again from
 there, so it is trusted only while `guardEnv` is what the owners are now; a different set (an owner went dormant or
-is absent, a new version of its guard code) fails it and the prefix is replayed with the guards asked. A readiness change
+is absent) fails it and the prefix is replayed with the guards asked. A readiness change
 (`store.lifecycleChanged()`) replays from before such checkpoints, finds the guarded blocks a checkpoint hid, and only
 then does the turn publish a head. When a covered record has guarded blocks the checkpoint also carries `coverHash`: the hash of those records' swipe
 keys, every block's complete metadata (guard, recorded inputs, evidence, claims, boundaries, result), op digests and text.

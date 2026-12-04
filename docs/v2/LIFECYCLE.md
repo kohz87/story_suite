@@ -12,7 +12,9 @@ requires: { storyBlock: '^0.1', peers: { 'other-addon': '^1.2' } }
 
 `peers` maps a module id to a version range (the same ranges as `requires.storyBlock`, pre-releases
 included: `^2` admits `2.0.0-beta.2`, `>=2.0.0` does not). The built-in modules (Story Director, NPC State, Checks, Skills
-and Story Block's own) carry the suite's one version (`SUITE_VERSION`), so a peer range on one of them names a Story Suite version. It is checked against the modules that are
+and Story Block's own) carry the suite's one version (`SUITE_VERSION`), so a peer range on one of them names a Story Suite version (a range written for a built-in module's old number, one that
+admits nothing below major 2 like `^2`, leaves the module dormant with a sentence for its author: `Needs story-director ^2, an old
+number; this is Story Suite 0.1.8. Its author needs to change requires.peers.story-director to a Story Suite range (like "^0.1").`). It is checked against the modules that are
 registered, by id and `version`. A definition whose `peers` is not an object of ids and ranges is
 refused when it registers, like a bad `requires.storyBlock`. `requires.storyBlock` is unchanged. Any other
 `requires` key is still ignored, with the same warning as before ("is not a requires field this Story

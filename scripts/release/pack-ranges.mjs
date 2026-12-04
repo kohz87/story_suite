@@ -1,18 +1,28 @@
-// The bundled example packs' `requires.suite` ranges: a release bump writes `^<major>.<minor>` of the new version into each, and the release gate
-// fails while one does not admit the suite version. A pack's own `version` is its content's and is never touched.
+// The bundled packs' `requires.suite` ranges (the example packs, the authoring kit's examples and its reference data-module packs): a release
+// bump writes `^<major>.<minor>` of the new version into each, and the release gate fails while one does not admit the suite version. A pack's
+// own `version` is its content's and is never touched.
 import fs from 'node:fs';
 import path from 'node:path';
 import { satisfies } from '../../packs/version.js';
 
-const PACKS = 'examples/packs';
 const SUITE = /("suite"\s*:\s*")([^"]*)(")/g;
+// Where bundled packs live: a folder whose subfolders each hold a pack.json, or a folder of `*.pack.json` files.
+const PLACES = [
+  { dir: 'examples/packs', folders: true },
+  { dir: 'authoring-kit/examples', folders: true },
+  { dir: 'authoring-kit/reference/data-modules', suffix: '.pack.json' },
+];
 
-/** The bundled packs' pack.json files present in `root` (paths from `root`, sorted). */
+/** The bundled packs' files present in `root` (paths from `root`, sorted). */
 export function bundledPacks(root) {
-  const dir = path.join(root, PACKS);
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => `${PACKS}/${entry.name}/pack.json`)
-    .filter(file => fs.existsSync(path.join(root, file))).sort();
+  return PLACES.flatMap(({ dir, folders, suffix }) => {
+    const at = path.join(root, dir);
+    if (!fs.existsSync(at)) return [];
+    const entries = fs.readdirSync(at, { withFileTypes: true });
+    return folders
+      ? entries.filter(entry => entry.isDirectory()).map(entry => `${dir}/${entry.name}/pack.json`).filter(file => fs.existsSync(path.join(root, file)))
+      : entries.filter(entry => entry.isFile() && entry.name.endsWith(suffix)).map(entry => `${dir}/${entry.name}`);
+  }).sort();
 }
 
 /** One sentence per bundled pack whose `requires.suite` is missing or does not admit `version`. */

@@ -32,7 +32,7 @@ export function createRegistry({ hostVersion = null, oldHostVersion = null, warn
     // Modules refused at registration, by id (the latest refusal), for the overlay's Versions fold:
     // { id, name, version, requires, forVersion: true when it was the Story Suite version, message }.
     const refusals = new Map();
-    const life = createLifecycle({ defs });
+    const life = createLifecycle({ defs, hostVersion });
     const { lifecycle, held, setEnabled, restore, restoreEpoch, setRestore, peers } = life;
     const featureLookups = createFeatureLookups({ defs, declared, owners, fallbacks, canonical, featureValue, held, steadyHeld: life.steadyHeld, lifecycle });
     const { featureDecl, needsOf, featureOn, featureOrReplacementOn, withFeatures, hypothetical, off, offShown, offQuery } = featureLookups;
