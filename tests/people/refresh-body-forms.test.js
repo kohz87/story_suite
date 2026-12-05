@@ -32,24 +32,31 @@ test('the Refresh dossier carries their own body after appearance, and does not 
     assert.deepEqual(keys.slice(keys.indexOf('appearance'), keys.indexOf('appearance') + 2), ['appearance', 'overallAppearance']);
 });
 
-test('the body is left out when there is none, and when the look worn now already begins with it', () => {
+test('the body is left out when the look worn now already holds it: no form, a form on their own body, a multi-sentence or aged body', () => {
     const bare = dossier(normalizeNpcRecord({ id: 'orin', name: 'Orin', appearance: 'A grey travel cloak.' }));
     assert.ok(!('overallAppearance' in bare));
-    const plain = dossier(normalizeNpcRecord({ id: 'orin', name: 'Orin', overallAppearance: 'Tall grey-haired man with a scar.', appearance: 'Tall grey-haired man with a scar; a grey travel cloak.', appearanceModelVersion: 2 }));
-    assert.match(plain.appearance, /^Tall grey-haired man with a scar/);
-    assert.ok(!('overallAppearance' in plain));
+    const plain = { id: 'orin', name: 'Orin', overallAppearance: 'Tall grey-haired man. A scar across the chin. Grey eyes.', appearance: 'A grey travel cloak.', appearanceModelVersion: 2 };
+    assert.ok(!('overallAppearance' in dossier(normalizeNpcRecord(plain))), 'multi-sentence body');
+    assert.ok(!('overallAppearance' in dossier(normalizeNpcRecord({ ...plain, overallAppearance: 'A 30-year-old woman with red hair.' }))), 'aged body');
+    const tail = normalizeNpcRecord({ ...plain, appearanceForms: [{ name: 'tailed', appearance: 'A long azure tail.', body: 'same' }], currentForm: 'tailed' });
+    assert.ok(!('overallAppearance' in dossier(tail)), 'a form on their own body');
+    const unknown = normalizeNpcRecord({ ...plain, currentFormUnknown: true, unclassifiedAppearance: 'A shifting shadow.' });
+    assert.ok(!('overallAppearance' in dossier(unknown)), 'an unknown form with no named forms keeps the body in appearance');
+    const unknownWithForms = tessaly({ currentForm: '', currentFormUnknown: true, unclassifiedAppearance: 'A shifting shadow.' });
+    assert.equal(dossier(unknownWithForms).overallAppearance, BEAST, 'an unknown form beside named forms leaves the body out of appearance');
 });
 
-test('a legacy record is read through the appearance model: its everyday form is their own body, not a form', () => {
-    const sent = dossier({ id: 'mara', name: 'Mara', appearanceModelVersion: 1, currentForm: 'Human', overallAppearance: 'Silver pendant.',
-        appearanceForms: [{ name: 'Human', appearance: 'Dark brown hair, amber eyes, ordinary human ears; blue wool coat.' }, { name: 'Raven', appearance: 'Black feathers, beak and wings.' }] });
-    assert.match(sent.overallAppearance, /Dark brown hair/);
+test('a legacy record is read through the appearance model: its everyday form is their own body, already in appearance', () => {
+    const sent = dossier(normalizeNpcRecord({ id: 'mara', name: 'Mara', appearanceModelVersion: 1, currentForm: 'Human', overallAppearance: 'Silver pendant.',
+        appearanceForms: [{ name: 'Human', appearance: 'Dark brown hair, amber eyes, ordinary human ears; blue wool coat.' }, { name: 'Raven', appearance: 'Black feathers, beak and wings.' }] }));
+    assert.match(sent.appearance, /Dark brown hair/);
+    assert.ok(!('overallAppearance' in sent));
 });
 
 test('long texts are capped', () => {
     const long = `${'A very long scale pattern runs along the back. '.repeat(40)}End.`;
-    const sent = dossier({ id: 'tessaly', name: 'Tessaly', overallAppearance: long, appearanceModelVersion: 2, appearanceForms: [{ name: 'human child', appearance: long, body: 'own' }] });
-    assert.ok(sent.overallAppearance.length <= 900);
+    const sent = dossier(tessaly({ overallAppearance: long }));
+    assert.ok(sent.overallAppearance.length > 0 && sent.overallAppearance.length <= 900);
 });
 
 for (const state of ['change', 'refine']) {
