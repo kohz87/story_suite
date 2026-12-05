@@ -93,6 +93,13 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
             note('unreadable', { key, message: `the model's answer was not used: ${parsed.error}` });
             return null;
         }
+        // (a who naming nobody travelling here is dropped, so the reply is never told of rolls that were not made)
+        const here = new Set(companions.map(person => person.name.toLowerCase()));
+        parsed.lines = parsed.lines.filter(line => !line.labels.who || here.has(line.labels.who.trim().toLowerCase()));
+        if (!parsed.lines.length) {
+            note('none', { key, tokens: estimateTokens(prompt) });
+            return null;
+        }
         note('check', { key, line: parsed.lines.map(line => line.raw).join(' / '), tokens: estimateTokens(prompt) });
         asked.set(memo, parsed.lines);
         return prepared(parsed.lines);

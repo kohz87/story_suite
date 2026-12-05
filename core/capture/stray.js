@@ -38,8 +38,8 @@ function strayClass(raw, heads, words, tag) {
     const kind = plural ? lower.slice(0, -1) : lower;
     const ascii = /^[+\-~!?]$/.test(op);
     const parsed = ascii ? parseLine(line) : { error: `it starts with "${op}", not one of + - ~ ! ?` };
-    // (a head "op kind #" takes the line only when a number follows, so a story's bullet that starts with the kind word stays story)
-    const headed = heads.has(`${op} ${word}`) || (heads.has(`${op} ${word} #`) && /^\s*#?\d/u.test(line.slice(found[0].length - next.length)));
+    // (a head "op kind #" takes the line only as "<number> — not reached", so a story's bullet such as "- check 2 ropes" in any reply, older ones too, stays story)
+    const headed = heads.has(`${op} ${word}`) || (heads.has(`${op} ${word} #`) && /^\s*#?\d{1,2}\s*[.:,]?\s*[—–-]?\s*not\s+reached\b/iu.test(line.slice(found[0].length - next.length)));
     const exact = ascii && !plural && gap === ' ' && headed && (next === ' ' || next === '\t');
     // (What follows the op and the kind: the op itself is no sentence's end.)
     const why = parsed.error || !exact ? null : prose(line.slice(found[0].length - next.length), tag);

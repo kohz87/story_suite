@@ -142,11 +142,12 @@ test('a swipe rolls the same list anew, with no new call', async t => {
     world.live('swiped');
 });
 
-test('a line naming nobody known is skipped and noted; the others roll and are numbered without a gap, the same on Re-read', async t => {
+test('a line naming nobody travelling here is dropped before rolling; the others roll and are numbered without a gap, the same on Re-read', async t => {
     const world = await party(t, { answer: ['? check Archery — a | dc: fair', '? check Lore — b | dc: fair | who: Nobody', '? check Cudgel — c | dc: fair | who: Odo'].join('\n') });
     await world.host.send('Go.', 'Done.');
     assert.deepEqual(world.rows().map(row => [row.chain, row.who]), [[1, 'You'], [2, 'Odo']]);
-    assert.ok(world.problems().some(message => /nobody by that name is known: Lore \(Nobody\)/u.test(message)), JSON.stringify(world.problems()));
+    // (dropped by the classifier, review 6 Dec: the reply is never told of a roll that was not made; precheck-chain's skip stays a backstop)
+    assert.ok(!world.problems().some(message => /Lore/u.test(message)), JSON.stringify(world.problems()));
     world.live('skipped');
     await world.reread('skipped');
 });

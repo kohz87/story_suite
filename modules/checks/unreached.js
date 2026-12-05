@@ -43,5 +43,6 @@ export function checksUnreached(ctx, payload) {
         if (person) ctx.call('people.unroll', { id: person, check: found.id, ...back });
         else ctx.call('skills.unroll', { check: found.id, ...back });
     }
-    return { summary: `Roll ${number} was not reached.`, narrate: false };
+    // (no summary: a roll taken back is bookkeeping, never one of the day's facts)
+    return { summary: '', narrate: false, data: { number, check: found.id } };
 }
