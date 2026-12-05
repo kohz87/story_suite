@@ -45,6 +45,8 @@ import { liveLorebookRows } from './packs-lorebook.js';
 import { arcController } from '../../modules/arc/controller.js';
 import { replyCardsOf } from './reply-card.js';
 import { selectReplyLog, sinceArgs, replyIndexes } from './reply-log.js';
+import { withStartCard } from './start-card.js';
+import { selectStartSetup } from './start-setup.js';
 import { selectReplyActions } from './reply-actions.js';
 import { selectHistory } from './history.js';
 
@@ -115,8 +117,11 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const head = index >= 0 ? { index, actions: selectReplyActions(s.answers, { offers: s.opts.offers, unrecorded: unrecordedAt(chat, null) }) } : null;
       // (the modules' cards are the head reply's, left out when no card answers)
       const replyCards = replyCardsOf(cards?.head?.());
-      return { replies: selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
+      const replies = selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) });
+      return { replies: withStartCard(replies, { read, chat, view: () => sdk?.view?.(), receipts: sdk?.receipts?.() ?? [] }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
     },
+    // The Set start window (the greeting's card before the first reply).
+    startSetup: read => selectStartSetup(read, { context: ctx(), persona: String(ctx()?.name1 ?? '') }),
     // The You tab: every skill (the condition is the card's), then the trackers whose Show in You is on.
     you: read => {
       return { ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };
