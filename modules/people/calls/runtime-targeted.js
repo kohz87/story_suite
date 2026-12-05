@@ -305,8 +305,11 @@ export function createTargetedPart(rt, deps) {
         });
     }
 
+    // (the Refresh note names a changed body and changed forms too: a body-only update read as "already consistent")
+    const LOOK_NAMES = [['overallAppearance', 'body'], ['appearanceForms', 'forms'], ['currentForm', 'form']];
     function refreshChangedFields(before, after) {
-        return REFRESH_CHANGED_FIELDS.filter(field => JSON.stringify(before?.[field] ?? null) !== JSON.stringify(after?.[field] ?? null));
+        const differs = field => JSON.stringify(before?.[field] ?? null) !== JSON.stringify(after?.[field] ?? null);
+        return REFRESH_CHANGED_FIELDS.filter(differs).concat(LOOK_NAMES.filter(([field]) => differs(field)).map(([, name]) => name));
     }
 
     const { refreshNpcFromChat } = createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, targetedRowFor, refreshChangedFields });

@@ -21,9 +21,14 @@ test('a manual Refresh stores a grown body the answer gave without its reason, a
         const refresh = async (id, name, overallAppearance) => {
             const sentBefore = mockState.sdk.sent.length;
             answers.push({ npcs: [], profileUpdates: [{ id, name, overallAppearance, overallAppearanceState: 'change' }] });
-            await globalThis.NPCStateDelta.refreshFromChat(id);
-            await new Promise(resolve => setTimeout(resolve, 200));
-            return { overall: globalThis.NPCStateDelta.getNpc(id).overallAppearance, sent: JSON.stringify(mockState.sdk.sent.slice(sentBefore)) };
+            const notes = [];
+            const kept = globalThis.toastr;
+            globalThis.toastr = { ...kept, success: text => notes.push(String(text)), info: text => notes.push(String(text)) };
+            try {
+                await globalThis.NPCStateDelta.refreshFromChat(id);
+                await new Promise(resolve => setTimeout(resolve, 200));
+            } finally { globalThis.toastr = kept; }
+            return { overall: globalThis.NPCStateDelta.getNpc(id).overallAppearance, sent: JSON.stringify(mockState.sdk.sent.slice(sentBefore)), notes };
         };
         const eel = await meet('Orrin', SHAPES.EEL);
         const bird = await meet('Peregrine', SHAPES.HATCHLING);
@@ -41,4 +46,7 @@ test('a manual Refresh stores a grown body the answer gave without its reason, a
     assert.equal(result.grown.overall, `slender build; ${GROWN_EEL}`);
     assert.equal(result.flown.overall, FALCON);
     for (const landed of [result.grown, result.flown]) assert.doesNotMatch(landed.sent, /"drift"/, 'no refused look is reported to the host');
+    // (the Refresh note names the changed body; it said "already consistent" before)
+    for (const landed of [result.grown, result.flown]) assert.ok(landed.notes.some(note => /refreshed .*\(.*\bbody\b.*\)/.test(note)), landed.notes.join(' | '));
+    assert.ok(result.invented.notes.some(note => /already consistent/.test(note)), result.invented.notes.join(' | '));
 });
