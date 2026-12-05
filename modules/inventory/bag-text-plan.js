@@ -16,23 +16,33 @@ import { mountMoves } from './bag-text-mounts.js';
 const low = text => String(text ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 
 // A story mount's header renamed (review 6 Dec: it made a second, Bag-made mount and added its carry twice): a story mount's header gone and a
-// new top-level carrier header written where it was (the same person or place, the same line, the same number, nothing under it) is that
-// mount renamed: marked as it, so no carrier is made, and sent as `mounts.edit`'s name. Any other new header is a new carrier and the mount
-// stays as it was (a header left out keeps it). → [{ mount, name }].
+// new top-level carrier header with the same number and nothing under it is that mount renamed, matched one to one in header order: first
+// at the same person or place, then (renamed and moved at once) the one left anywhere when exactly one of each is left. It is marked as the
+// mount, so no carrier is made, and sent as `mounts.edit`'s name. A Bag-made carrier gone at the same spot may be what was renamed, so no
+// rename is read there. Any other new header is a new carrier and the mount stays as it was (a header left out keeps it). → [{ mount, name }].
 const spotOf = root => (root?.kind === 'asset' ? `asset:${low(root.place)}` : root?.kind === 'keep' ? root.person?.id : 'party');
 function mountRenames(before, parsed) {
+  const nowNames = new Set([...parsed.carriers.values()].map(row => low(row.name)));
   const now = new Set([...parsed.carriers.values()].filter(row => row.story).map(row => row.story));
   const had = new Set([...before.carriers.values()].map(row => low(row.name)));
-  const fresh = [...parsed.carriers.values()].filter(row => !row.story && !row.parent && !had.has(low(row.name)));
   const holds = row => parsed.groups.some(group => group.chain.includes(row.key) && group.items.length);
+  const bagGone = new Set([...before.carriers.values()].filter(row => !row.story && !nowNames.has(low(row.name))).map(row => spotOf(row.root)));
+  const fresh = [...parsed.carriers.values()].filter(row => !row.story && !row.parent && !had.has(low(row.name)) && !holds(row)).sort((a, b) => a.line - b.line);
+  const gone = [...before.carriers.values()].filter(row => row.story && !now.has(row.story)).sort((a, b) => a.line - b.line);
   const out = [];
-  for (const gone of [...before.carriers.values()].filter(row => row.story && !now.has(row.story))) {
-    const at = fresh.findIndex(row => row.line === gone.line && row.carry === gone.carry && spotOf(row.root) === spotOf(gone.root) && !holds(row));
-    if (at < 0) continue;
-    const [row] = fresh.splice(at, 1);
-    Object.assign(row, { story: gone.story, kind: 'mount', carry: gone.carry });
-    out.push({ mount: gone.story, name: row.name });
+  const take = (mount, row) => {
+    fresh.splice(fresh.indexOf(row), 1);
+    gone.splice(gone.indexOf(mount), 1);
+    Object.assign(row, { story: mount.story, kind: 'mount', carry: mount.carry });
+    out.push({ mount: mount.story, name: row.name });
+  };
+  for (const mount of [...gone]) {
+    if (bagGone.has(spotOf(mount.root))) continue;
+    const row = fresh.find(item => item.carry === mount.carry && spotOf(item.root) === spotOf(mount.root));
+    if (row) take(mount, row);
   }
+  const left = fresh.filter(item => !bagGone.has(spotOf(item.root)));
+  if (gone.length === 1 && left.length === 1 && left[0].carry === gone[0].carry && !bagGone.size) take(gone[0], left[0]);
   return out;
 }
 

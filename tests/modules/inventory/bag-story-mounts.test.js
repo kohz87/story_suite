@@ -178,6 +178,14 @@ test('a story mount\'s header renamed in place renames that mount (two at once t
     const both = await save(host, text => text.replace('Grey ox |', 'Dun ox |').replace('Peat handcart |', 'Ash handcart |'));
     assert.deepEqual(both.mounts.map(row => row.name).sort(), ['Ash handcart', 'Dun ox']);
     assert.equal(limit(), before);
+    // (renamed while a line is added above it, and renamed while moved: still that mount, never a second one)
+    const added = await save(host, text => text.replace('[Carried]', '[Carried]\nSalt | 1 |').replace('Dun ox |', 'Old ox |'));
+    assert.deepEqual(added.mounts, [{ mount: 'Dun ox', name: 'Old ox' }]);
+    assert.equal(limit(), before);
+    const moved = await save(host, text => text.replace(/\[Assets > [^\]\n]*> Ash handcart \| (\d+)\]/u, '[Equipment > Marlow > Old handcart | $1]'));
+    assert.deepEqual(moved.mounts.map(row => [row.mount, row.name]), [['Ash handcart', 'Old handcart']]);
+    assert.deepEqual(rows(host).map(([name]) => name).sort(), ['Nettle', 'Old handcart', 'Old ox']);
+    await save(host, text => text.replace('Old ox |', 'Dun ox |'));
     // (the ox's header left out and a new bag written elsewhere: the bag is new, the ox stays as it was)
     const swapped = await save(host, text => text.split('\n').filter(line => !line.startsWith('[Equipment > Marlow > Dun ox')).join('\n') + '\n\n[Carried > Leather pack | 10]');
     assert.deepEqual(swapped.mounts, []);
