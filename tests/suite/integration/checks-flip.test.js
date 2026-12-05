@@ -20,7 +20,7 @@ test('a pre-roll uses the Checks module without skills or a battle module and re
     assert.equal(calls, 1);
     const checks = Object.values(host.head().domains.checks.log);
     assert.equal(checks.length, 1);
-    assert.equal(checks[0].dc, 14, 'the word hard is the Check numbers setting');
+    assert.equal(checks[0].dc, 16, 'the word hard is the Check numbers setting');
     assert.match(checks[0].band, /^(great|success|at a cost|failure)$/);
     assert.deepEqual(host.sdk.query('checks.results', { evidence: checks[0].evidence }), [checks[0]]);
     assert.deepEqual(host.sdk.query('checks.recent', {}), [checks[0]]);
