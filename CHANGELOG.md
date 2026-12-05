@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Before the first reply, the greeting's card has Set start: type the place, date and time the story begins, see how the card will show, and Save.
 - When someone in the story changes shape (a dragon, a fox, wings or a tail), NPC State now keeps that form beside their own look and knows when they change back, instead of overwriting their look.
 - A Refresh no longer adds a form that is just the person's own look (like "Human child"), so their own body stays their look.
 - When you make camp somewhere, the narrator is asked to note the gear set out there, so the camp shows up as a place with its things in the Bag.

@@ -25,7 +25,7 @@ The pack carries two greetings for a character card. To make the card, open the 
 - **Main** (the first message): the pack's own start, the Adventurer Guild office in Bluewatch Village, 1 October CY 611 at 07:00.
 - **Prologue** (the other greeting): Hulkrow, in Thousand Sails, 1 October CY 599 at 07:00. To pick it, swipe the greeting before you send your first message. After that, the start is fixed.
 
-Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message, so until then the screens show the pack's own start.
+Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message; until then the greeting's card shows it, and its **Set start ›** button changes it (the other screens show the pack's own start).
 
 Nobody in the cast is unborn in 599, so the prologue holds none of them back. The cast's notes and much of the lore are still written with CY 611 in mind. Twelve years is farther than one time jump can go at the usual settings: raise **Longest time jump** (it goes up to 3650 days) and skip at least twice.
 

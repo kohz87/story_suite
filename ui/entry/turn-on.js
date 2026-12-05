@@ -20,9 +20,10 @@ import { attachScreens } from '../wizard/attach.js';
 import { SUITE_VERSION } from '../../core/version.js';
 import { pageHandles } from '../../modules/people/runtime/handles.js';
 import { putChoice as putChoiceIn } from './put-choice.js';
+import { openSetStart } from '../tabs/start/start-window.js';
 import { bumpPersonaStamp } from '../select/persona-stamp.js';
 
-const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'trackers', 'bag-table', 'bag-text-edit', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-text', 'dossier-map', 'world', 'world-view', 'map-window', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'skills-edit', 'game', 'game-pages', 'game-budget-bar', 'edit-window', 'model-calls'];
+const STYLES = ['base', 'shell', 'kit', 'card', 'now', 'chat', 'reply-card', 'reply-folds', 'bag', 'you-tab', 'trackers', 'bag-table', 'bag-text-edit', 'start-edit', 'scene', 'here', 'fold', 'people', 'dossier', 'dossier-sheet', 'dossier-story', 'dossier-boxes', 'dossier-text', 'dossier-map', 'world', 'world-view', 'map-window', 'journal', 'story', 'settings', 'prompts', 'game-screen', 'sheet-desk', 'skills-edit', 'game', 'game-pages', 'game-budget-bar', 'edit-window', 'model-calls'];
 // The Packs page's handle: the same installed-packs store and lorebook reader the old Packs panel uses, and SillyTavern's World Info for a world pack's lorebook.
 const PACKS_HANDLE = Object.freeze({ packs: livePacks, readLorebook: readCharacterLorebook, lore: { read: refreshLore }, lorebooks: { books: stLorebooks(), settings: stSettings() }, characters: stCharacters() });
 const EVENTS = ['head', 'committed', 'turn', 'feature', 'offer'];
@@ -54,7 +55,7 @@ function addStyles(doc, base) {
 export function turnOn({ doc, base, ctx, StoryBlock }) {
   const links = addStyles(doc, base);
   const prefs = { chat: chatPrefs(ctx), device: userFolds(ctx) };
-  const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, StoryBlock.cards), prefs, offer: liveOffer, screens: { open: (...args) => plugged?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error) });
+  const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, StoryBlock.cards), prefs, offer: liveOffer, screens: { open: (...args) => plugged?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error), chat: ctx });
   // One device store for the suite and the chat (each write keeps the whole map, so two stores would undo each other's folds).
   const folds = createPrefs({ port, storage: deviceStorage(doc) });
   const suite = mountSuite({ port, doc, host: doc.body, prefs: folds, theme: 'follow', look: () => StoryBlock.sdk?.settings?.() });
@@ -68,6 +69,11 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   const rereadAt = async index => { const answer = await port.reread(index); if (answer?.ok === false && answer.message) doc.defaultView?.toastr?.warning?.(answer.message, 'Story Suite'); };
   // A reply's Edit is SillyTavern's own message edit.
   const editReply = index => chatEl()?.querySelector(`.mes[mesid="${index}"] .mes_edit`)?.click();
+  // The greeting card's Set start: the window floats in the suite's layer; Save writes the greeting and the cards are drawn again.
+  const setStart = () => {
+    const model = port.view('startSetup');
+    if (model) openSetStart({ doc, backStack: suite.backStack, lift: () => suite.lift() }, model, { onSave: line => port.command('greeting.setStart', { line }) });
+  };
   const surfaces = createChatSurfaces({
     messagesEl: chatEl(),
     prefs: folds,
@@ -76,7 +82,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
       onEdit: editReply, onRereadAt: rereadAt,
       onCardAction: action => runCardAction(port, action), onReread: () => { const at = (ctx()?.chat ?? []).findLastIndex(isCarrier); if (at >= 0) rereadAt(at); },
       onOpenSuite: () => suite.open('game'), onOverdue: () => suite.open('story'), onOffers: () => suite.open('packs'), // (the pack offers are drawn on the Packs page)
-      onOpenPerson: openPersonOr, onChoice: putChoice,
+      onOpenPerson: openPersonOr, onChoice: putChoice, onSetStart: setStart,
     },
   });
   // NPC State's "open this person's dossier" (a present card, the world's People list, its public openDossier) opens it here.

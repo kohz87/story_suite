@@ -1,6 +1,6 @@
 // The closed card on the newest reply: a frosted panel over the reader's own portrait. Top row: the date and time, the place, the faces of the
 // people here and the game-screen button; then the portrait, name and rank tag beside the purse and weather; then the condition tags. A tap on the
-// card opens the tabs. (In a narrow column the faces move down beside the weather: ui/css/reply-card.css.)
+// card opens the tabs. Before the first reply the greeting's card also has Set start. (In a narrow column the faces move down beside the weather: ui/css/reply-card.css.)
 import { h, svgEl } from '../kit/dom.js';
 import { isSafePortraitUrl } from '../kit/safe-url.js';
 
@@ -43,11 +43,11 @@ function gridIcon() {
 const kv = (label, value, cls) => (value ? h('span', { class: 'cc-kv' }, h('small', label), h('b', { class: cls, title: value }, value)) : null);
 
 /**
- * `top` is newestTopOf's view-model; `open` whether the tab row is open; `{ onOpenSuite(), onTap(), onFace(personId) }` the game-screen button, a tap
- * on the card and a tap on a face.
+ * `top` is newestTopOf's view-model (`setStart` true on the greeting's card before the first reply); `open` whether the tab row is open;
+ * `{ onOpenSuite(), onTap(), onFace(personId), onSetStart() }` the game-screen button, a tap on the card, a tap on a face and Set start.
  * → the card element.
  */
-export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onTap = () => {}, onFace = () => {} } = {}) {
+export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onTap = () => {}, onFace = () => {}, onSetStart = () => {} } = {}) {
   const when = [top.date, top.time].filter(Boolean).join(' · ');
   const you = top.you ?? {};
   const faces = Array.isArray(top.faces) ? top.faces : [];
@@ -61,6 +61,7 @@ export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onT
     'aria-label': 'Open the game screen',
     onClick: event => { event.stopPropagation?.(); onOpenSuite(); },
   }, gridIcon());
+  const setStart = top.setStart === true ? h('button', { type: 'button', class: 'cc-set', dataset: { setStart: '1' }, onClick: event => { event.stopPropagation?.(); onSetStart(); } }, 'Set start ›') : null;
   return h(
     'section',
     {
@@ -86,7 +87,7 @@ export function closedCard(top = {}, { open = false, onOpenSuite = () => {}, onT
         { class: 'cc-mid' },
         portrait(you.name, you.portrait, 'cc-pic'),
         h('div', { class: 'cc-you' }, h('b', { class: 'cc-name' }, you.name || ''), you.rank ? h('span', { class: 'cc-rank' }, you.rank) : null),
-        h('div', { class: 'cc-side' }, kv('Purse', top.purse, 'cc-purse'), kv('Weather', top.weather, 'cc-wx'), faceRow(faces, 'low', onFace)),
+        h('div', { class: 'cc-side' }, kv('Purse', top.purse, 'cc-purse'), kv('Weather', top.weather, 'cc-wx'), faceRow(faces, 'low', onFace), setStart),
       ),
       tags.length ? h('div', { class: 'cc-tags' }, h('span', { class: 'cc-lbl' }, 'Condition'), tags.map(tag => h('span', { class: ['cc-tag', tag.tone], dataset: { tone: tag.tone } }, tag.text))) : null,
     ),

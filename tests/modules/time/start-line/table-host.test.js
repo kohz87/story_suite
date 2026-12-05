@@ -74,9 +74,9 @@ test('delete back to the greeting only, then swipe: each swipe is read once and 
     await h.st.swipeTo(0, 0);
     assert.deepEqual(date(h), LINE_START, 'swiping back restores its stored start');
     await h.st.editMessage(0, lined('<!-- ~ start 605-01-01 -->'));
-    assert.deepEqual(date(h), LINE_START, 'an edit after the seed has no effect');
+    assert.deepEqual(date(h), LINE_START, 'an edit alone moves nothing');
     await say(h);
-    assert.deepEqual(date(h).slice(0, 3), [599, 10, 1]);
+    assert.deepEqual(date(h).slice(0, 3), [605, 1, 1], 'with no reply left, the next send makes the start again from the line as it reads');
     assert.equal(seeds(h).length, 1);
     await sound(h, 'swiped back');
     h.done();

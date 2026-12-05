@@ -1,0 +1,26 @@
+/* Set start (ui/tabs/start/start-window.js): the Bag Edit's text window (bag-text-edit.css) with the places list under the bar and the preview of the
+   greeting's card (the approved mock, scratch/design/play-strip/set-start-mock.html, v3). Also the card's Set start button (ui/chat/closed-card.js). */
+.su-root .ss-places:not([hidden]) { display: grid; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #202129; max-height: 240px; overflow: auto; }
+.su-root .ss-places[hidden] { display: none; }
+.su-root .ss-region { display: grid; gap: 6px; }
+.su-root .ss-region > b { font-size: 11.5px; color: #8f92ad; }
+/* (a start is three lines: the window keeps its height, so the one row takes the whole body) */
+.su-root .ss-win .ew-body { grid-template-rows: minmax(0, 1fr); }
+.su-root .ss-win .bt-root { grid-template-rows: auto auto minmax(0, 1fr); }
+.su-root .ss-win .bt-split { grid-row: 3; }
+.su-root .ss-gh { cursor: default; flex-wrap: wrap; }
+.su-root .ss-gh b { color: #8f92ad; }
+.su-root .ss-card { margin: 10px 12px 12px; border-radius: 12px; overflow: hidden; border: 1px solid #33364a; background: linear-gradient(160deg, #2b3552, #1b2033 60%, #2a2140); }
+.su-root .ss-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 8px 11px; font-size: 12.5px; font-weight: 800; color: #e4e6f4; background: #1a1e2e; }
+.su-root .ss-body { display: flex; gap: 10px; align-items: center; padding: 11px; color: #ecebf3; }
+.su-root .ss-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #3a3f5c; color: #cfd3ff; font-weight: 900; }
+.su-root .ss-line { padding: 10px 12px; font-size: 12.5px; color: #a3a6bb; overflow-wrap: anywhere; }
+
+/* The bar's two chips stay on a phone (the Bag's Copy and Paste are hidden there) */
+@container su-root (max-width: 719px) {
+  .su-root .ss-win .bt-chips { display: flex; }
+}
+
+.cc-set { margin-left: auto; align-self: center; flex: none; min-height: 32px; padding: 5px 12px; border: 1px solid #8f7bff; border-radius: 999px; background: rgba(143, 123, 255, 0.18); color: #d9d2ff; font: 900 13px/1.2 var(--su-font, Nunito, system-ui, sans-serif); white-space: nowrap; cursor: pointer; }
+.cc-set:focus-visible { outline: 2px solid #8b6cff; outline-offset: 2px; }
+.cc-setrow { display: flex; margin-top: 8px; }

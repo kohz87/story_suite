@@ -1,0 +1,37 @@
+// Writes the Set start window's start line into the greeting (message 0) through SillyTavern: the text and its shown swipe, told as an edit of that
+// message and saved with the chat. The greeting stays the one source: the first reply reads the line from it.
+
+import { findStartLines, withStartLine } from '../../core/start-line.js';
+import { markUsed } from '../../core/runtime/saving-parts/page-marks.js';
+import { beforeFirstReply } from '../select/start-card.js';
+
+const refused = (message, code = 'REFUSED') => ({ ok: false, code, message });
+
+// One start line on its own, or nothing.
+const oneLine = line => line === '' || (findStartLines(line).length === 1 && findStartLines(line)[0].alone && !/[\r\n]/.test(line));
+
+/** `context()` is SillyTavern's getContext; `{ line }` composeStartLine's comment, '' to take the greeting's line out. → `{ ok }` or `{ ok: false, code, message }`. */
+export async function setStartCommand(context, { line } = {}) {
+  const ctx = context?.();
+  if (!ctx || !Array.isArray(ctx.chat)) return refused('No chat is open.');
+  if (typeof line !== 'string' || !oneLine(line)) return refused('That is not a start line.', 'INVALID');
+  if (!beforeFirstReply(ctx.chat)) return refused('The story already has a reply, so its start stays as it is.');
+  const message = ctx.chat[0];
+  const before = String(message.mes ?? '');
+  const text = withStartLine(before, line);
+  if (text === before) return { ok: true };
+  const swipe = Array.isArray(message.swipes) ? message.swipe_id ?? 0 : null;
+  message.mes = text;
+  if (swipe !== null) message.swipes[swipe] = text;
+  markUsed(ctx.chatMetadata, ctx.chat);
+  try {
+    const types = ctx.eventTypes ?? ctx.event_types ?? {};
+    if (types.MESSAGE_EDITED) await ctx.eventSource?.emit?.(types.MESSAGE_EDITED, 0);
+    try { ctx.updateMessageBlock?.(0, message); } catch { /* not drawn yet: SillyTavern draws it from the saved text */ }
+    if (types.MESSAGE_UPDATED) await ctx.eventSource?.emit?.(types.MESSAGE_UPDATED, 0);
+    await ctx.saveChat?.();
+  } catch (error) {
+    return refused(`The start was changed here but could not be saved: ${error?.message ?? error}`, 'FAILED');
+  }
+  return { ok: true };
+}

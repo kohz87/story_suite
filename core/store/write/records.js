@@ -86,7 +86,8 @@ export function createRecords(s, deps) {
         // state that depends on it). Returns { dropped: receipt ids, rev }.
         // `{ dryRun: true, chat? }` works it all out and writes nothing, on `chat` (messages, default the
         // chat) if given: rewind asks it on the messages its branch will hold before it branches.
-        truncate(index, beforeRev, { dryRun = false, chat: messages = null } = {}) {
+        // `keep(receipt)`: a receipt from `beforeRev` on that it answers true for stays too (a start made again, turn/start-takeback.js).
+        truncate(index, beforeRev, { dryRun = false, chat: messages = null, keep = null } = {}) {
             if (!dryRun) writable();
             const arr = dryRun && Array.isArray(messages) ? messages : list();
             if (index !== lastCarrier(arr)) throw new RangeError(`Message ${index} is not the last reply that keeps the story, so its changes cannot be taken back alone.`);
@@ -100,13 +101,14 @@ export function createRecords(s, deps) {
             let start = 0;
             record.ops.forEach((op, at) => {
                 if (op?.path === '/meta/rev') {
-                    chunks.push({ ops: record.ops.slice(start, at + 1), rev: op.value });
+                    chunks.push({ ops: record.ops.slice(start, at + 1), rev: op.value, from: start });
                     start = at + 1;
                 }
             });
-            if (start < record.ops.length) chunks.push({ ops: record.ops.slice(start), rev: null });
+            if (start < record.ops.length) chunks.push({ ops: record.ops.slice(start), rev: null, from: start });
             const cut = chunks.findIndex(chunk => chunk.rev === null || chunk.rev >= beforeRev);
-            const kept = cut < 0 ? chunks : chunks.slice(0, cut);
+            const spared = chunk => typeof keep === 'function' && record.receipts.some(receipt => receipt?.rev === chunk.rev && keep(receipt));
+            const kept = cut < 0 ? chunks : [...chunks.slice(0, cut), ...chunks.slice(cut).filter(spared)];
             const keptRevs = new Set(kept.map(chunk => chunk.rev));
             const receipts = record.receipts.filter(receipt => keptRevs.has(receipt?.rev));
             const dropped = record.receipts.filter(receipt => !keptRevs.has(receipt?.rev)).map(receipt => receipt?.id);
@@ -121,10 +123,8 @@ export function createRecords(s, deps) {
                 if (isMetaSpan(span)) was.set(`${from}:${span.n}`, span);
                 from += span.n;
             }
-            let offset = 0;
             const spans = kept.map(chunk => {
-                const old = was.get(`${offset}:${chunk.ops.length}`);
-                offset += chunk.ops.length;
+                const old = was.get(`${chunk.from}:${chunk.ops.length}`);
                 return { ...(old ?? {}), n: chunk.ops.length, story: byRev.get(chunk.rev)?.cause === 'story' };
             });
             // C1-3: the kept changes are replayed as a rebuild replays them (block by block, by the
