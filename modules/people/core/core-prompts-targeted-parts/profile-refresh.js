@@ -8,12 +8,27 @@ import { IMPORTANT_MEMORY_LIMIT, normalizeNpcRecord } from '../core-record.js';
 import { promptProfileEvidence } from '../core-evidence.js';
 import { compactMemoryRubric, DEFAULT_MEMORY_CRITERIA } from '../core-prompts-criteria.js';
 import { fillLooksLine } from '../../appearance/appearance-fill.js';
+import { normalizeAppearanceModel } from '../../appearance/appearance-model.js';
 import { BEHAVIOR_LEVER_LABELS, PROMPT_CAPS, returnShape } from './prompt-shared.js';
 // A stable field unchanged for this many turns is named in Refresh so outdated clauses (an ended
 // situation, a former role, someone now dead) are re-checked instead of persisting by omission.
 export const STALE_PROFILE_TURNS = 30;
 // With dated World State, age is measured in story days instead of turns.
 export const STALE_PROFILE_DAYS = 30;
+
+// The body behind `appearance` (the look resolved now), read through the appearance model so legacy records work: their own body, the named
+// forms and the form they are in. Each key only when there is something in it.
+function bodyAndForms(raw, cap, locked) {
+    const model = normalizeAppearanceModel(raw, { locked });
+    const overall = cleanWords(model.overallAppearance, cap);
+    const forms = model.appearanceForms.map(form => ({ name: cleanText(form.name, 120), appearance: cleanWords(form.appearance, cap), body: form.body || 'own' }));
+    return {
+        ...(overall ? { overallAppearance: overall } : {}),
+        ...(forms.length ? { appearanceForms: forms } : {}),
+        ...(model.currentForm ? { currentForm: cleanText(model.currentForm, 120) } : {}),
+        ...(model.currentFormUnknown ? { currentFormUnknown: true } : {}),
+    };
+}
 
 export function buildProfileRefreshPrompt({
     transcript,
@@ -41,6 +56,7 @@ export function buildProfileRefreshPrompt({
         age: cleanText(npc.age, 80),
         apparentAge: cleanText(npc.apparentAge, 80),
         appearance: cleanWords(npc.appearance, npc.castFrom ? 1200 : 900),
+        ...bodyAndForms(targetNpc || {}, npc.castFrom ? 1200 : 900, locked.includes('appearance')),
         personality: cleanWords(npc.personality, 600),
         speech: cleanWords(npc.speech, 500),
         behaviorProfile: normalizeBehaviorProfile(npc.behaviorProfile),

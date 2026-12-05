@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: Refresh now sees a person's body and forms, so it can update a body that changed (a creature that grew) instead of only their current form.
 - People now have their own condition (a nosebleed, soaked, tipsy): the narrator can note it, and it shows as blue tags on their Here card beside any wound or strain.
 - A person's Here card now says what they are doing under their thought.
 - The dossier's Right now has a Condition box, and its Edit window calls the old status field Doing and adds a Condition field.

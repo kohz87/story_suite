@@ -8,7 +8,7 @@ export function lockedAppearance(npc = {}) {
 export function applyModel(npc = {}, rawUpdate = null, options = {}) {
     const locked = lockedAppearance(npc);
     const model = rawUpdate
-        ? applyAppearanceUpdate(npc, rawUpdate, { locked, context: options.developmentContext || '', seedContext: options.appearanceSeedContext || '', fillBlank: options.fillBlankAppearance === true })
+        ? applyAppearanceUpdate(npc, rawUpdate, { locked, context: options.developmentContext || '', seedContext: options.appearanceSeedContext || '', fillBlank: options.fillBlankAppearance === true, statedGrowth: options.statedGrowth === true })
         : normalizeAppearanceModel(npc, { locked });
     const next = { ...npc, ...model };
     next.appearance = resolveNpcAppearance(next);
