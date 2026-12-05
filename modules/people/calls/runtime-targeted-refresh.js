@@ -187,6 +187,8 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
                 memoryInputLimit: 3,
                 allowTargetedDurableSeed: true,
                 ...(fillBlankLooks ? { [FILL_MERGE_OPTION]: true } : {}),
+                // The reader's own Refresh is never merged again on replay; an automatic one is, so it keeps the reason rule as it is.
+                ...(!automatic ? { reasonFromWindow: true } : {}),
                 developmentSourceMessageIds,
                 storyDays: storyDaysForTranscript(transcript),
                 developmentContext: transcript,

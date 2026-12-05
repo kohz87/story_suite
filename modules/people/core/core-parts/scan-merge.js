@@ -3,6 +3,7 @@ import * as continuity from '../continuity-core.js';
 import * as mechanics from '../core-mechanics.js';
 import { isTerminalNpcDeath } from '../terminal-lifecycle.js';
 import { holdAwayDossiers } from '../../away/away-hold.js';
+import { reasonLooksFromWindow } from '../../appearance/appearance-window-reason.js';
 import { getActiveCalendarConfig, normalizeCalendarDate, withStoryDateMemo } from '../../calendar/calendar.js';
 import { anchorRecordedAge, applyNpcBirthdayUpdate, mergeNpcBirthdayKnowledge, normalizeNpcBirthday, reanchorDerivedBirthYearFromAge } from '../../birthday/birthday.js';
 import { birthdayUpdateGrounded, withAppearanceDerivedApparentAge, birthdayUpdateRow, stampFieldChanges, calendarReference, applyDeterministicBirthdayRollover } from '../core-birthday.js';
@@ -17,6 +18,7 @@ import { followFoldedTies, settleScanRows } from '../core-merge-namesakes.js';
 // the hold is stored, and without it the merge is exactly as before.
 // `storyClock` (present, null for none): the clock at the reply being read, which every date in this merge then comes from. `pastRead`: that reply
 // is older than the head, so reading it does not turn a later age back (calls/reply-date.js).
+// `reasonFromWindow` (the reader's own Refresh only: nothing that replays may set it): a look change without a reason (appearance-window-reason.js).
 export function mergeScanResult(state, scanResult, rawOptions = {}) {
     return withStoryDateMemo(() => mergeScanResultInPass(state, scanResult, rawOptions), ...('storyClock' in rawOptions ? [rawOptions.storyClock] : []));
 }
@@ -29,7 +31,8 @@ function mergeScanResultInPass(state, scanResult, rawOptions = {}) {
     return result;
 }
 
-function mergeScanResultHeld(state, rawScanResult, rawOptions = {}) {
+function mergeScanResultHeld(state, givenScanResult, rawOptions = {}) {
+    const rawScanResult = rawOptions.reasonFromWindow === true ? reasonLooksFromWindow(givenScanResult, rawOptions.developmentContext) : givenScanResult;
     // Rows about namesakes are tied to one person (or dropped) before anything here matches them by name.
     const settled = settleScanRows(state?.npcs, rawScanResult, rawOptions.scenePresent?.present, Boolean(rawOptions.historicalRead || rawOptions.keepNamesakeRows));
     const scanResult = settled.scanResult;

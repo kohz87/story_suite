@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: your own Refresh can now update a person's body or look when the model gives the new look from the story but forgets to say why.
 - NPC State: Refresh now sees the body of someone in another shape (a beast in human form), so it can update that body when it changes, such as a creature that grew.
 - A roll at the default difficulty now reads normal (14) in its Rolls, like hard and fair rolls.
 - People now have their own condition (a nosebleed, soaked, tipsy): the narrator can note it, and it shows as blue tags on their Here card beside any wound or strain.
