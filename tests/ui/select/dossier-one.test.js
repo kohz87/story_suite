@@ -41,3 +41,21 @@ describe('dossierOne', () => {
     assert.equal(dossierOne(fakeReader([], { 'people.list': null }), 'a'), null);
   });
 });
+
+describe('dossierOne condition', () => {
+  const tags = { tags: [{ kind: 'wounds', text: 'Hurt' }, { kind: 'other', text: 'tipsy' }] };
+  const reader = log => fakeReader(log, { 'people.condition': () => tags });
+
+  it('someone here carries their people.condition tags in now', () => {
+    const log = [];
+    const one = dossierOne(reader(log), 'a');
+    assert.deepEqual(checkShape(one, DOSSIER_SHAPE), []);
+    assert.deepEqual(one.now.condition, [{ id: 'wounds:Hurt', label: 'Hurt', tone: 'red' }, { id: 'other:tipsy', label: 'tipsy', tone: 'blue' }]);
+    assert.deepEqual(log.filter(([name]) => name === 'people.condition').map(([, args]) => args), [{ id: 'a' }]);
+  });
+
+  it('someone away carries none, and no tags leaves the key out', () => {
+    assert.equal('condition' in dossierOne(reader([]), 'b').now, false);
+    assert.equal('condition' in dossierOne(fakeReader(), 'a').now, false);
+  });
+});

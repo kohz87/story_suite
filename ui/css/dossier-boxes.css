@@ -7,6 +7,8 @@
 @container dsright (max-width:460px){
   .dsheet .drow{grid-template-columns:minmax(0,1fr)}
 }
+/* the Condition box's pills (the Here portrait's tags, here.css) */
+.dsheet .dcond{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .dsheet .dtext{min-width:0}
 .dsheet .dtext .clamped{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .dsheet .dtext.open .clamped{display:block;-webkit-line-clamp:unset}

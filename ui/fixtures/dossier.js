@@ -1,6 +1,7 @@
 // Shared dossier fixtures (alive, away, deceased, presumed with unknown gender) plus the cast ties for People > Map.
 
 import { PEOPLE } from './people.js';
+import { sampleTags } from './here.js';
 
 export const TIES = Object.freeze([
   Object.freeze({ a: 'temiwa', b: 'torka', kind: 'friend' }),
@@ -39,7 +40,7 @@ function base(id, extra) {
     mood: p.mood || null,
     moodBars: { feeling: 0, energy: 0, control: 0 },
     now: here
-      ? { where: p.where, doing: p.doing, wearing: p.wearing, thought: p.thought || null }
+      ? { where: p.where, doing: p.doing, wearing: p.wearing, thought: p.thought || null, ...(sampleTags(id).length ? { condition: sampleTags(id) } : {}) }
       : { lastPlace: p.lastPlace, lastSeen: p.lastSeen, said: p.said },
     ties: [],
     past: [],

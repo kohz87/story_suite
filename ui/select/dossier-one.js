@@ -6,8 +6,8 @@ import { sharedDossier, witnessedOf } from './dossier-shared.js';
 const isRec = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /**
- * The view-model of the person whose people.list `row` is, given the answers of `sharedDossier(read)` (`shared`). Reads people.dossier, npc.meters, npc.next
- * and journal.witnesses for this person alone. Null when the store has no dossier for them.
+ * The view-model of the person whose people.list `row` is, given the answers of `sharedDossier(read)` (`shared`). Reads people.dossier, npc.meters, npc.next,
+ * people.condition and journal.witnesses for this person alone. Null when the store has no dossier for them.
  */
 export function dossierFor(read, row, shared) {
   const { parts, casts, departed } = shared;
@@ -17,6 +17,7 @@ export function dossierFor(read, row, shared) {
     dossier, meters: read('npc.meters', who), next: read('npc.next', who),
     cast: casts.find(item => item.key === row.id),
     portrait: dossier?.portrait,
+    condition: read('people.condition', { id: row.id }),
     departed: departed.find(item => item.key === row.id),
     away: parts.away, party: parts.party, people: parts.list, place: parts.place, present: parts.present, witnessed: witnessedOf(read, row.name),
   });

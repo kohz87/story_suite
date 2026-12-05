@@ -87,7 +87,7 @@ function ensureEditorStructure(editor) {
     ]) moveEditorLabel(content, id, identity.body, { wide });
 
     const current = editorSection('Current state', 'delta-editor-current');
-    for (const id of ['people_edit_mood', 'people_edit_location', 'people_edit_goal', 'people_edit_status']) {
+    for (const id of ['people_edit_mood', 'people_edit_location', 'people_edit_goal', 'people_edit_status', 'people_edit_condition']) {
         moveEditorLabel(content, id, current.body);
     }
 

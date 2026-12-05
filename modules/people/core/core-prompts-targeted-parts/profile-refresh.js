@@ -51,6 +51,7 @@ export function buildProfileRefreshPrompt({
         location: cleanText(npc.location, 260),
         goal: cleanText(npc.goal, 420),
         status: cleanText(npc.status, 260),
+        ...(cleanText(npc.condition, 120) ? { condition: cleanText(npc.condition, 120) } : {}),
         lifeState: normalizeLifeState(npc.lifeState),
         mannerisms: cleanWordsList(npc.mannerisms, 4, 240),
         memories: cleanWordsList(npc.memories, IMPORTANT_MEMORY_LIMIT, DURABLE_PROFILE_LIMITS.memory),

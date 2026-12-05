@@ -33,7 +33,8 @@ export const DOSSIER_SHAPE = {
   moodBars: { $optional: { feeling: { $enum: BAR }, energy: { $enum: BAR }, control: { $enum: BAR } } },
   now: {
     $oneOf: [
-      { where: NULL_STR, doing: NULL_STR, wearing: NULL_STR, thought: NULL_STR },
+      // condition: someone here's condition tags (the Here portrait's), left out when there are none.
+      { where: NULL_STR, doing: NULL_STR, wearing: NULL_STR, thought: NULL_STR, condition: { $optional: [{ id: T.STRING, label: T.STRING, tone: { $nullable: T.STRING } }] } },
       { lastPlace: NULL_STR, lastSeen: NULL_STR, said: NULL_STR },
     ],
   },

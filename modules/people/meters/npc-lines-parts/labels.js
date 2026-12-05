@@ -1,5 +1,5 @@
 // Reads the labels of one `~ npc` line: meter moves (+N, -N, =N or the words up / down), impact, why, the anti-lever approach, disposition, and the
-// dossier labels (goal, status, where, look, gender, age, birthday, mood, level while the RPG is on, learns and keepsake, with you (../../travel/), aka and memory in lines mode, and toward, name and form each under its rule mark). Unknown labels become problems; the rest of the line still applies.
+// dossier labels (goal, status, condition under its rule mark, where, look, gender, age, birthday, mood, level while the RPG is on, learns and keepsake, with you (../../travel/), aka and memory in lines mode, and toward, name and form each under its rule mark). Unknown labels become problems; the rest of the line still applies.
 import { normalizeApproachKind } from '../npc-meters-gate.js';
 import { DISPOSITION_MAX, REASON_LABELS, clean, isObject, parseMeterValue, slug, tierOf } from '../npc-meters-config.js';
 import { directionOf } from './direction.js';
@@ -7,7 +7,7 @@ import { directionOf } from './direction.js';
 export const FIELD_LABELS = Object.freeze(['goal', 'status', 'where', 'look', 'gender', 'age', 'birthday', 'mood', 'learns', 'keepsake']);
 
 /** → { changes, words, tier, via, reason, disposition, fields, memory?, problems }; `words` are { def, dir } to price once the tier is known. */
-export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, linesOn = false, towardOn = false, renameOn = false, looksOn = false, formOn = false }) {
+export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, linesOn = false, towardOn = false, renameOn = false, looksOn = false, formOn = false, conditionOn = false }) {
     const out = { changes: [], words: [], tier: 'ordinary', via: null, reason: '', disposition: undefined, fields: {}, problems: [] };
     for (const [label, raw] of Object.entries(isObject(labels) ? labels : {})) {
         const key = slug(label);
@@ -32,6 +32,8 @@ export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, lin
         if (!def && key === 'looks' && looksOn) { out.fields.looks = clean(raw, 80); continue; }
         // form (the form they are in now, ./form.js; lines mode, a reply with the npcForm mark): without it, an unknown label as before.
         if (!def && key === 'form' && formOn) { out.fields.form = clean(raw, 120); continue; }
+        // condition (how they are, a few words, ./live-fields.js; lines mode, a reply with the npcCondition mark): without it, an unknown label as before.
+        if (!def && key === 'condition' && conditionOn) { out.fields.condition = clean(raw, 300); continue; }
         // with you (whether they travel with the reader, ../../travel/travel-field.js).
         if (!def && key === 'with-you') { out.fields.withYou = clean(raw, 40); continue; }
         if (!def && FIELD_LABELS.includes(key)) { out.fields[key] = clean(raw, key === 'learns' || key === 'keepsake' ? 400 : 300); continue; }

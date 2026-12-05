@@ -1,4 +1,4 @@
-// Applies the dossier labels of a `~ npc` line to the person: goal, status and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js, with you through ../../travel/travel-write.js)
+// Applies the dossier labels of a `~ npc` line to the person: goal, status, condition and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js, with you through ../../travel/travel-write.js)
 // as one `people.fields` write on the people domain, and mood (one word → the fixed list's V/A/D numbers) on the meter record. Each refusal is a problem;
 // the line's other labels still apply. On a reply marked `npcRename`, a person is here when the scene lists any of their names, and a rename takes the scene's entry along.
 import { NPC_DOMAIN, clean, isInt, isReplyId, readLeaf } from '../npc-meters-config.js';
@@ -24,12 +24,12 @@ import { normalizeGender } from '../../core/core-identity.js';
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
 const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
 
-const LIVE = Object.freeze({ goal: 300, status: 300, where: 120 });
+const LIVE = Object.freeze({ goal: 300, status: 300, condition: 120, where: 120 });
 
 // Story Director's calendar, for a birthday in its month names; null without one.
 const storyCalendarOf = ctx => { try { return ctx.query?.('director.calendar', {}) ?? null; } catch { return null; } };
 
-// The goal / status / where text as { value } (null = cleared), or a problem.
+// The goal / status / condition / where text as { value } (null = cleared), or a problem.
 function liveOf(name, raw, { clearable, here }) {
     const text = clean(raw, LIVE[name]);
     if (!text || unknownWord(text)) return { problem: `${name}: "${clean(raw, 40)}" says nothing; not used.` };
@@ -81,7 +81,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     const set = {};
     const otherNames = ctx.carrier?.rules?.includes('npcRename') ? [dossier?.name, ...(Array.isArray(dossier?.aliases) ? dossier.aliases : [])] : [];
     const isHere = [name, ...otherNames].some(label => world.present.has(labelKey(label)));
-    for (const field of ['goal', 'status', 'where']) {
+    for (const field of ['goal', 'status', 'condition', 'where']) {
         if (fields[field] === undefined) continue;
         const got = liveOf(field, fields[field], { clearable: field !== 'where', here: isHere });
         if (got.problem) { problems.push(got.problem); continue; }

@@ -69,3 +69,10 @@ test('the real query: a wounded companion here shows a red tag, read from the st
   assert.deepEqual(checkShape(vm, HERE_SHAPE), []);
   assert.deepEqual(vm.people.map(person => [person.name, person.tags]), [['Tamsin', [{ id: 'wounds:Hurt', label: 'Hurt', tone: 'red' }]]]);
 });
+
+test('doing is the person\'s stored status; none without one', () => {
+  const rows = [row('a', 'Sai', true, { status: 'Counting the coins' }), row('b', 'Bernd', true, { status: '  ' }), row('d', 'Dora', true)];
+  const vm = selectHere(name => (name === 'people.list' ? rows : null), chat.slice(0, 2));
+  assert.deepEqual(checkShape(vm, HERE_SHAPE), []);
+  assert.deepEqual(vm.people.map(person => person.doing), ['Counting the coins', null, null]);
+});

@@ -50,6 +50,7 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
         set('people_edit_location', npc.location || '');
         set('people_edit_goal', npc.goal || '');
         set('people_edit_status', npc.status || '');
+        set('people_edit_condition', npc.condition || '');
         set('people_edit_memories', (npc.memories || []).join('\n'));
         set('people_edit_trust', relationshipNumber(npc.relationship?.trust));
         set('people_edit_affection', relationshipNumber(npc.relationship?.affection));

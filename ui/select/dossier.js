@@ -4,6 +4,7 @@ import { showSourceTag } from '../kit/source-tag.js';
 import { isHere as isHereIn } from './people.js';
 import { normalizeName } from '../../modules/people/core/core-text-parts/clean.js';
 import { memoryValue } from './dossier-values.js';
+import { tagsOfView } from './here-tags.js';
 
 const AXES = ['trust', 'affection', 'desire', 'tension'];
 
@@ -212,13 +213,17 @@ const skillName = row => {
   return isTop(rank) ? `${name} · ${rank}` : `${name} · ${rank}, ${practiceOf(row)} / 100`;
 };
 
+// The condition tags of someone here, when there are any.
+const conditionPart = view => { const tags = tagsOfView(view); return tags?.length ? { condition: tags } : {}; };
+
 /**
  * Dossier view-model from { dossier: people.dossier, meters?: npc.meters({ name }) for its `recent` rows (no store reader for them yet), next?: npc.next, cast?: the npc.cast row, departed?: a dead person's row of npc.cast({ departed: true }), portrait?: npc.portrait,
+ * condition?: people.condition (its tags go to `now.condition` for someone here),
  * away?: director.away.view (news and return date of someone away), party?: people.travelling, moodTile?: NPC State's moodTile(npc), people?: people.list, place?: the scene's place name }; null when the dossier gave no answer.
  * `dossier` is people.dossier (the store's); `following` is the store's `followed` flag; ties link to stored people and bring their portrait; `likes` is left out when the dossier has none.
  * Gaps stay empty: thought, wearing, dates of memories without a stamp, secret text, death when/where/reference line.
  */
-export function selectDossier({ dossier, meters, next, cast, departed, portrait, away: awayView, party, moodTile, people, place, present, witnessed } = {}) {
+export function selectDossier({ dossier, meters, next, cast, departed, portrait, away: awayView, party, moodTile, people, place, present, witnessed, condition } = {}) {
   if (!isRecord(dossier)) return null;
   const key = keyOf(dossier.name);
   const away = (isRecord(awayView) && Array.isArray(awayView.people) ? awayView.people : []).find(row => isRecord(row) && keyOf(row.name) === key);
@@ -255,7 +260,7 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
     mood: text(dossier.mood) ?? text(cast?.mood?.word),
     ...(moodBarsOf(moodTile, cast) ? { moodBars: moodBarsOf(moodTile, cast) } : {}),
     now: isHere
-      ? { where: text(dossier.location), doing: text(dossier.status), wearing: null, thought: null }
+      ? { where: text(dossier.location), doing: text(dossier.status), wearing: null, thought: null, ...conditionPart(condition) }
       : { lastPlace: text(dossier.location), lastSeen: text(away?.newsAgo), said: null },
     ties: tiesOf(dossier.keyRelationships, people),
     past: pastOf(dossier.memories, dossier.memoryStamps, witnessed, Object.fromEntries((extraMeters ?? []).map(m => [m.key, m.label]))),

@@ -1,5 +1,6 @@
 // The companion's condition query for the UI (`people.condition({ id, other?, gear? }) -> view`, the same view the reader's skills.condition gives),
-// or null when NPC State has no such person. The caller adds other states and gear words itself. Pure: reads the state only.
+// or null when NPC State has no such person. The person's `condition` words (split at commas) are `other` states, before any the caller adds; gear words are the
+// caller's. Pure: reads the state only.
 
 import { conditionView } from '../skills/condition-view.js';
 import { readPersonCondition } from './condition-people.js';
@@ -9,6 +10,7 @@ export function conditionOfNpc(domain) {
     return (state, args) => {
         const slice = state?.domains?.[domain];
         if (!slice?.npcs?.[args?.id]) return null;
-        return conditionView(readPersonCondition(slice, args.id), { other: args.other, gear: args.gear });
+        const words = String(slice.npcs[args.id].condition ?? '').split(',').map(word => word.trim()).filter(Boolean);
+        return conditionView(readPersonCondition(slice, args.id), { other: [...words, ...(Array.isArray(args.other) ? args.other : [])], gear: args.gear });
     };
 }

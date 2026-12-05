@@ -74,7 +74,7 @@ function rowOf(slice, id, after, names = null) {
     const here = record.present === true || inScene(record, names);
     return {
         id, name: String(record.name ?? ''), aliases: Array.isArray(record.aliases) ? record.aliases.filter(item => typeof item === 'string') : [],
-        role: text(record.role), mood: text(record.mood), location: inScene(record, names) ? null : text(record.location), status: packStatus(record) ? null : text(record.status),
+        role: text(record.role), mood: text(record.mood), location: inScene(record, names) ? null : text(record.location), status: packStatus(record) ? null : text(record.status), condition: text(record.condition),
         present: here, followed: record.followed === true, withYou: record.withYou === true,
         lifeState: text(record.lifeState), lifeStateCertainty: text(record.lifeStateCertainty), lifeStateReason: text(record.lifeStateReason),
         lastSeenTurn: Number.isInteger(record.lastSeenTurn) ? record.lastSeenTurn : null, dormant: dormantOf(slice, record, after, here),
@@ -95,7 +95,7 @@ function find(slice, args) {
 export function peopleQueries(domain) {
     const slice = state => (isObject(state?.domains?.[domain]) && isObject(state.domains[domain].npcs) ? state.domains[domain] : null);
     return {
-        // [row] in dossier order: { id, name, aliases, role, mood, location, status, present, followed, withYou, lifeState, lifeStateCertainty, lifeStateReason,
+        // [row] in dossier order: { id, name, aliases, role, mood, location, status, condition, present, followed, withYou, lifeState, lifeStateCertainty, lifeStateReason,
         // lastSeenTurn, dormant, meters | null, portrait | null }.
         'people.list': (state, args, tools) => {
             const people = slice(state);

@@ -10,7 +10,7 @@ const LEFT = [
     ['people_edit_abilities'], ['people_edit_keepsakes'], ['people_edit_key_relationships'], ['portrait'], ['appearance'],
 ];
 const RIGHT = [
-    ['stats'], ['people_edit_relationship_summary'], ['pair', 'people_edit_mood', 'people_edit_location'], ['people_edit_status'], ['people_edit_goal'],
+    ['stats'], ['people_edit_relationship_summary'], ['pair', 'people_edit_mood', 'people_edit_location'], ['people_edit_status'], ['people_edit_condition'], ['people_edit_goal'],
     ['people_edit_personality'], ['people_edit_behavior_profile'], ['people_edit_speech'], ['people_edit_background'], ['people_edit_mannerisms'],
     ['people_edit_memories'], ['hosted'], ['lock', 'people_edit_with_you'], ['lock', 'people_edit_lock_profile'], ['protected'], ['lock', 'people_edit_minor'],
 ];

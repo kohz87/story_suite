@@ -10,7 +10,7 @@ export const NPC_LINES_PROMPT_BLOCKS = Object.freeze([
     block('npc-state.lines.header', 'NPC State: how to write the lines',
         'NPC CHANGES. Write your complete in-character reply first, exactly as you otherwise would; nothing below changes the story, its length or its voice. Then put every change to a named person in your <Changes> block, one line each, as described below. There is no other block; never write JSON, and never mention these lines in the story. Write a line only for something that happened in this reply. A line that is wrong is refused by itself and shown on the changes card; the others still count.'),
     block('npc-state.lines.goal-status', 'NPC State: goal and status',
-        'goal and status describe what someone is after and what they are doing now. Write them only when they changed in this reply, or for a person who is away from the scene. Never restate an unchanged one. When one has ended, write it as "clear" (goal: clear). Never write "Unknown".'),
+        'goal and status describe what someone is after and what they are doing now; condition is how they are, in a few words (a nosebleed, soaked, tipsy). Write them only when they changed in this reply, or for a person who is away from the scene. Never restate an unchanged one. When one has ended, write it as "clear" (goal: clear). Never write "Unknown".'),
     block('npc-state.lines.mood', 'NPC State: mood (when on)',
         'mood is one plain word for how someone feels now (~ npc Pella Breck | mood: alarmed). Write it when it changed in this reply, for someone who appears in it. Never restate an unchanged mood and never write numbers.'),
     block('npc-state.lines.memory-field', 'NPC State: the memory line',

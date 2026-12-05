@@ -12,6 +12,8 @@ export const HERE_SHAPE = {
       inParty: T.BOOLEAN,
       travelling: { $optional: T.BOOLEAN },
       thought: { $nullable: T.STRING },
+      // what they are doing (their stored status); left out or null without one.
+      doing: { $optional: { $nullable: T.STRING } },
       tags: [{ id: { $optional: T.STRING }, label: T.STRING, tone: { $nullable: { $enum: ['red', 'amber', 'blue', 'green', 'grey'] } } }],
     },
   ],

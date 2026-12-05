@@ -15,7 +15,7 @@ test('the Refresh return shape is only changed fields: no keep states, no mood n
     assert.doesNotMatch(shape, /keep|moodV|moodA|moodD|tastes|keyRelationshipEdges/);
     assert.match(shape, /^Return shape \(JSON; key=text, \[\]=list, a\|b=one of; only changed fields; a \*State goes with its \*Reason\):/);
     assert.match(shape, /gender:male\|female,genderState:correct,homeBase,homeBaseState:update,age,ageState:advance\|correct/);
-    assert.match(shape, /mood,moodState:clear,location,locationState:clear,goal,goalState:clear,status,statusState:clear,lifeState:alive\|deceased,lifeStateCertainty:explicit,lifeStateReason,memories:\[\],memoryRetention:\[\]\}\]/);
+    assert.match(shape, /mood,moodState:clear,location,locationState:clear,goal,goalState:clear,status,statusState:clear,condition,conditionState:clear,lifeState:alive\|deceased,lifeStateCertainty:explicit,lifeStateReason,memories:\[\],memoryRetention:\[\]\}\]/);
     assert.match(shape, /evidence:\{field:\["\[mN\] short quote"\]\}/);
     assert.match(shape, /overallAppearance,overallAppearanceState:refine\|change/);
     assert.match(shape, /currentForm,currentFormState:select\|unknown/);

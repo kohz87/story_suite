@@ -53,7 +53,7 @@ function chooseDuplicateCanonicalName(a, b) {
 }
 
 // (cleanup step 7) The live fields an alias merge takes from the most recently updated record.
-const ALIAS_MERGE_LIVE_FIELDS = Object.freeze(['mood', 'location', 'goal', 'status']);
+const ALIAS_MERGE_LIVE_FIELDS = Object.freeze(['mood', 'location', 'goal', 'status', 'condition']);
 
 // Two custom-field maps as one, case-insensitive by name, `newer` winning.
 function mergeCustomFieldMaps(older, newer) {

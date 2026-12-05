@@ -1,21 +1,15 @@
-// Builds the Here view-model from the store: the people present with their thought, condition tags and travelling mark, and who joined the scene this reply.
+// Builds the Here view-model from the store: the people present with their thought, what they are doing, condition tags and travelling mark, and who joined the scene this reply.
 
 import { selectPeople, isHere } from './people.js';
 import { peopleParts } from './people-parts.js';
 import { replyIndexes } from './reply-log.js';
 import { justArrived } from './here-order.js';
+import { tagsOfView } from './here-tags.js';
 
 const list = value => (Array.isArray(value) ? value : []);
 const fold = value => String(value ?? '').trim().toLocaleLowerCase();
-// The tag colours of a condition's kinds (modules/skills/condition-tags.js): wounds red, Strain amber, other states blue, gear damage grey.
-const TONE_OF = Object.freeze({ wounds: 'red', strain: 'amber', other: 'blue', gear: 'grey' });
-
-// A person's condition tags from NPC State's people.condition query, in its order, as { id, label, tone }; without an answer, the stored row's own.
-function tagsOf(read, id, row) {
-  const view = read('people.condition', { id });
-  if (!Array.isArray(view?.tags)) return list(row.tags);
-  return view.tags.filter(tag => String(tag?.text ?? '').trim()).map(tag => ({ id: `${tag.kind}:${tag.text}`, label: String(tag.text).trim(), tone: TONE_OF[tag.kind] ?? null }));
-}
+// A person's condition tags from NPC State's people.condition query; without an answer, the stored row's own.
+const tagsOf = (read, id, row) => tagsOfView(read('people.condition', { id })) ?? list(row.tags);
 
 // The ids of the people who were here at reply `index`, read from the state at that reply.
 function idsAt(read, index) {
@@ -32,7 +26,7 @@ function thoughtOf(card, chatter) {
 
 /**
  * { people, arrived } for the Here tab. `chat` is the chat's messages: `arrived` lists who is here now and was not at the story reply before the newest
- * (nobody while there is no earlier reply), so a swipe, a rewind or a reload answers the same. `tags` come from the people.condition query (the stored
+ * (nobody while there is no earlier reply), so a swipe, a rewind or a reload answers the same. `doing` is the row's status (null without one). `tags` come from the people.condition query (the stored
  * row's own without it);
  * `travelling` from the people.travelling query (without it the tab counts party people as travelling).
  */
@@ -48,6 +42,7 @@ export function selectHere(read, chat = []) {
     return {
       ...card,
       thought: thoughtOf(card, chatter),
+      doing: String(row.status ?? '').trim() || null,   // (the stored status, as the dossier's Right now "Doing")
       tags: tagsOf(read, card.personId, row),
       ...(withYou ? { travelling: withYou.has(card.personId) } : {}),
     };

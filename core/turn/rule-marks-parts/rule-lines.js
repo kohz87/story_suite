@@ -194,4 +194,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 5 Dec) a `~ npc Name | look:` line that is a different body's form look leaves Wears as it was (NPC State
     // meters/npc-lines-parts/live-fields.js). Static: an older reply writes the line to both, as before.
     formKeepsWear: () => false,
+    // (owner, 5 Dec) `~ npc Name | condition: <a few words>` keeps how a person is ("nosebleed, tired"), shown as condition tags; "clear" removes it
+    // (NPC State meters/npc-lines-parts/live-fields.js). Static: an older reply keeps the label unused, as an unknown one.
+    npcCondition: () => false,
 });
