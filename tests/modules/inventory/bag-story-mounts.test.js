@@ -165,3 +165,18 @@ test('a refusal after part was saved says so', async () => {
   assert.deepEqual(await saveBagText(port, {}, [{ mount: 'A', where: '' }]), { ok: false, message: 'No. The rest of the Bag was saved: close this window and open Edit again.', stale: true });
   assert.deepEqual(await saveBagText(port, null, [{ mount: 'A', where: '' }]), { ok: false, message: 'No.' });
 });
+
+test('a story mount\'s header renamed renames that mount: no Bag-made one, the carry limit stays; two at once are refused', async t => {
+    const host = await story(t);
+    const limit = () => host.sdk.query('inventory.loads').map(row => row.limit).join(',');
+    const before = limit();
+    const plan = await save(host, text => text.replace('Piebald ox |', 'Grey ox |'));
+    assert.deepEqual(plan.mounts, [{ mount: 'Piebald ox', name: 'Grey ox' }]);
+    assert.equal(plan.payload, null, 'no carrier is made');
+    assert.deepEqual(rows(host).map(([name]) => name).sort(), ['Grey ox', 'Nettle', 'Peat handcart']);
+    assert.equal(limit(), before, 'the carry limit is unchanged');
+    const both = planned(host, text => text.replace('Grey ox |', 'Dun ox |').replace('Peat handcart |', 'Ash handcart |')).plan;
+    assert.ok(both.errors.length && both.errors.every(error => /rename one story mount at a time/u.test(error.message)), JSON.stringify(both.errors));
+    assert.deepEqual(both.mounts, []);
+    await same(t, host, 'renamed');
+});

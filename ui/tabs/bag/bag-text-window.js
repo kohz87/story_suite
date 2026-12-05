@@ -56,7 +56,8 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
     preview.draw(plan.parsed, plan.fresh, loads, Number.isFinite(plan.purse) ? purseWords(plan.purse, model?.currency) : '');
     const next = bagTextStatus(plan, loads);
     status.replaceChildren(next.el);
-    win?.setError('');
+    // (after a Save that only partly worked the window's text is no longer the Bag: its message stays and Save stays off)
+    if (!stale) win?.setError('');
     win?.setSaveEnabled(next.ok && !stale);
   }
 
@@ -65,7 +66,8 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
     if (!plan.payload && !plan.mounts.length) return true;
     return Promise.resolve(onSave?.(plan.payload, plan.mounts)).then(answer => {
       if (answer?.ok === false) {
-        if (answer.stale) { stale = true; win.setSaveEnabled(false); }
+        // (the shared window turns Save back on when a save ends: turned off again after it)
+        if (answer.stale) { stale = true; win.setSaveEnabled(false); setTimeout(() => win.setSaveEnabled(false), 0); }
         win.setError(answer.message || 'The Bag could not be changed.');
         return false;
       }

@@ -1,8 +1,8 @@
 // The edited Bag text as one Bag Edit (H20; H22 Bag v4): the text the window opened with and the text now, read and matched line to line
 // (bag-text-match.js) and carrier to carrier (bag-text-carriers.js), become the one `inventory.bagEdit` payload of the Save: renames,
 // counts, notes, groups and moves of your items, new items, deletes, keepsakes taken back, new, moved, renamed and deleted carriers and their
-// numbers (a thing you have turned into one included), and the limits written on a person or a place; a story mount's header moved is
-// not in that payload but in `mounts` (bag-text-mounts.js). Pure.
+// numbers (a thing you have turned into one included), and the limits written on a person or a place; a story mount's header moved or
+// renamed is not in that payload but in `mounts` (bag-text-mounts.js, mountRenames below). Pure.
 
 import { parseBagText } from './bag-text-parse.js';
 import { matchBagLines } from './bag-text-match.js';
@@ -12,6 +12,34 @@ import { carrierOps } from './bag-text-carriers.js';
 import { limitOps } from './bag-text-limits.js';
 import { readPurse } from './bag-text-purse.js';
 import { mountMoves } from './bag-text-mounts.js';
+
+const low = text => String(text ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+// A story mount's header renamed (review 6 Dec: it made a second, Bag-made mount and added its carry twice): one story mount's header gone
+// and one new top-level carrier header in its place is that mount renamed (marked as it, so no carrier is made), sent as `mounts.edit`'s
+// name. Anything less clear is refused on the new header's line. → { renames: [{ mount, name }], errors }.
+function mountRenames(before, parsed, mounts) {
+  const now = new Set([...parsed.carriers.values()].filter(row => row.story).map(row => row.story));
+  const gone = [...before.carriers.values()].filter(row => row.story && !now.has(row.story));
+  const had = new Set([...before.carriers.values()].map(row => low(row.name)));
+  const fresh = [...parsed.carriers.values()].filter(row => !row.story && !row.parent && !had.has(low(row.name)));
+  if (!gone.length || !fresh.length) return { renames: [], errors: [] };
+  const holds = row => parsed.groups.some(group => group.chain.includes(row.key) && group.items.length);
+  if (gone.length === 1 && fresh.length === 1 && !holds(fresh[0])) {
+    const mount = (mounts ?? []).find(item => item.name === gone[0].story);
+    Object.assign(fresh[0], { story: gone[0].story, kind: 'mount', carry: mount?.carry ?? fresh[0].carry });
+    return { renames: [{ mount: gone[0].story, name: fresh[0].name }], errors: [] };
+  }
+  const message = 'a story mount\'s header was changed or left out: rename one story mount at a time, with nothing under it, and add a new carrier in a Save of its own.';
+  return { renames: [], errors: fresh.map(row => ({ line: row.line, message: `Line ${row.line}: ${message}` })) };
+}
+
+// The story mounts' `mounts.edit` payloads: each move, with a rename folded into its own mount's.
+const withRenames = (moves, renames) => {
+  const out = moves.map(move => ({ ...move, ...(renames.find(row => row.mount === move.mount) ? { name: renames.find(row => row.mount === move.mount).name } : {}) }));
+  for (const row of renames) if (!out.some(move => move.mount === row.mount)) out.push(row);
+  return out;
+};
 
 // The purse line's change (H25): `{ op, errors, amount }`. `op` is the payload's `purse` (`{ amount, starting? }`) when the line reads as
 // another amount than the model's; `amount` what the purse is after the Save (null when the model has none). Removing the line changes nothing.
@@ -56,6 +84,8 @@ export function planBagText(model, start, text, ctx = {}) {
   const purse = purseOp(model, parsed);
   const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh, purse: purse.amount, mounts: [] });
   if (parsed.errors.length || purse.errors.length) return done([...parsed.errors, ...purse.errors]);
+  const renamed = mountRenames(before, parsed, start.mounts);
+  if (renamed.errors.length) return done(renamed.errors);
   const matched = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
   const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs);
@@ -84,5 +114,5 @@ export function planBagText(model, start, text, ctx = {}) {
   if (limits.limits.length) payload.limits = limits.limits;
   if (limits.caps.length) payload.caps = limits.caps;
   if (purse.op) payload.purse = purse.op;
-  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: mountMoves(before, parsed, start.mounts) };
+  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: withRenames(mountMoves(before, parsed, start.mounts), renamed.renames) };
 }
