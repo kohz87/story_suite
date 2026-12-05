@@ -39,9 +39,9 @@ const rows = host => host.sdk.query('mounts.list').map(row => [row.name, row.whe
 const headers = text => text.split('\n').filter(line => line.startsWith('['));
 function planned(host, change = text => text) {
   const model = modelOf(host);
-  const start = bagText(model, { reader: 'Rav' });
+  const start = bagText(model, { reader: 'Marlow' });
   const text = change(start.text);
-  return { model, start, text, plan: planBagText(model, start, text, { reader: 'Rav', people: model.people }) };
+  return { model, start, text, plan: planBagText(model, start, text, { reader: 'Marlow', people: model.people }) };
 }
 const port = host => ({ command: (type, payload) => host.sdk.command(type, payload) });
 async function save(host, change) {
@@ -72,20 +72,20 @@ test('the text writes each mount under whoever has it or where it is stabled, wi
   const { model, start, plan } = planned(host);
   const ox = model.mounts.find(row => row.name === 'Piebald ox').carry;
   const pony = model.mounts.find(row => row.name === 'Nettle').carry;
-  assert.deepEqual(headers(start.text), ['[Carried]', '[Equipment > Rav]', `[Equipment > Rav > Piebald ox | ${ox}]`,
+  assert.deepEqual(headers(start.text), ['[Carried]', '[Equipment > Marlow]', `[Equipment > Marlow > Piebald ox | ${ox}]`,
     '[Equipment > Wren | 30]', `[Equipment > Wren > Nettle | ${pony}]`, '[Assets > Reed Barn > Peat handcart | 60]'].map(line => line.replace('Reed Barn', 'the Reed Barn')));
   assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []], 'unchanged text: no ops, no new item');
-  const loads = textLoads(plan.parsed, model, 'Rav');
+  const loads = textLoads(plan.parsed, model, 'Marlow');
   const real = host.sdk.query('inventory.loads');
-  assert.deepEqual(loads.map(row => [row.name, row.load, row.limit]), [['Rav', real[0].load, real[0].limit], ['Wren', real[1].load, real[1].limit]], 'the preview\'s loads are the Bag\'s');
-  const tags = bagTree(plan.parsed, { reader: 'Rav', people: model.people }).flatMap(top => top.subs.map(sub => [top.title, sub.title, sub.tags[0].text]));
-  assert.deepEqual(tags, [['Equipment › Rav', 'Piebald ox', `mount +${ox}`], ['Equipment › Wren', 'Nettle', `mount +${pony}`], ['Assets › the Reed Barn', 'Peat handcart', 'mount +60, stabled']]);
+  assert.deepEqual(loads.map(row => [row.name, row.load, row.limit]), [['Marlow', real[0].load, real[0].limit], ['Wren', real[1].load, real[1].limit]], 'the preview\'s loads are the Bag\'s');
+  const tags = bagTree(plan.parsed, { reader: 'Marlow', people: model.people }).flatMap(top => top.subs.map(sub => [top.title, sub.title, sub.tags[0].text]));
+  assert.deepEqual(tags, [['Equipment › Marlow', 'Piebald ox', `mount +${ox}`], ['Equipment › Wren', 'Nettle', `mount +${pony}`], ['Assets › the Reed Barn', 'Peat handcart', 'mount +60, stabled']]);
 });
 
 test('moving a mount\'s header changes where through mounts.edit; a typed number is ignored; a header left out keeps the mount', async t => {
   const host = await story(t);
   const before = stacksNamed(host, 'Peat handcart').length;
-  const toMe = await save(host, moved('Peat handcart', 'Equipment > Rav'));
+  const toMe = await save(host, moved('Peat handcart', 'Equipment > Marlow'));
   assert.deepEqual([toMe.payload, toMe.mounts], [null, [{ mount: 'Peat handcart', where: '' }]]);
   await save(host, moved('Piebald ox', 'Assets > Low Ford'));
   await save(host, moved('Peat handcart', 'Equipment > Wren'));
@@ -116,10 +116,10 @@ test('nothing may be written under a story mount, in another bag or twice', asyn
   const host = await story(t);
   const message = 'Piebald ox is a story mount: put what it carries under the person or place it is with.';
   const errorsOf = change => planned(host, change).plan.errors.map(error => error.message.replace(/^Line \d+: /, ''));
-  const under = line => text => text.replace(/(\[Equipment > Rav > Piebald ox \| \d+\])/, `$1\n${line}`);
+  const under = line => text => text.replace(/(\[Equipment > Marlow > Piebald ox \| \d+\])/, `$1\n${line}`);
   assert.deepEqual(errorsOf(under('Salt | 1 |')), [message]);
-  assert.deepEqual(errorsOf(text => `${text}\n\n[Equipment > Rav > Piebald ox > Food]\nSalt | 1 |`), [message]);
-  assert.deepEqual(errorsOf(text => `${text}\n\n[Equipment > Rav > Piebald ox > Saddle pouch | 2]`), [message]);
+  assert.deepEqual(errorsOf(text => `${text}\n\n[Equipment > Marlow > Piebald ox > Food]\nSalt | 1 |`), [message]);
+  assert.deepEqual(errorsOf(text => `${text}\n\n[Equipment > Marlow > Piebald ox > Saddle pouch | 2]`), [message]);
   assert.deepEqual(errorsOf(text => `${text}\n\n[Carried > Leather pack | 10]\n\n[Carried > Leather pack > Nettle | 30]`).slice(0, 1), ['Nettle is a story mount: it goes right under a person or a place.']);
   assert.match(errorsOf(text => `${text}\n\n[Assets > Low Ford > Nettle]`)[0], /^Nettle is a story mount and is on line \d+ already: write it once\.$/);
   assert.deepEqual(planned(host, under('Salt | 1 |')).plan.mounts, []);
@@ -127,7 +127,7 @@ test('nothing may be written under a story mount, in another bag or twice', asyn
 
 test('a mount whose name has no mount word is still a mount, with or without its number', async t => {
   const host = await story(t, { lines: ['+ mount Bramble | kind: mule | where: stabled at Low Ford'] });
-  const { plan } = planned(host, text => text.replace(/\[Assets > Low Ford > Bramble \| \d+\]/, '[Equipment > Rav > Bramble]'));
+  const { plan } = planned(host, text => text.replace(/\[Assets > Low Ford > Bramble \| \d+\]/, '[Equipment > Marlow > Bramble]'));
   assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, [{ mount: 'Bramble', where: '' }]]);
   assert.equal([...planned(host).plan.parsed.carriers.values()][0].kind, 'mount');
 });
@@ -137,8 +137,8 @@ test('a Bag-made carrier or item with a story mount\'s name: the mount is writte
   const added = await host.sdk.command('inventory.bagEdit', { containers: { add: [{ ref: 'c1', name: 'Piebald ox', carry: 20, mount: true }] } });
   assert.equal(added.ok, true, added.message);
   const { start, plan } = planned(host);
-  assert.match(start.text, /\[Equipment > Rav > Piebald ox \| 20\]/);
-  assert.match(start.text, /\[Equipment > Rav > Piebald ox \(2\) \| \d+\]/);
+  assert.match(start.text, /\[Equipment > Marlow > Piebald ox \| 20\]/);
+  assert.match(start.text, /\[Equipment > Marlow > Piebald ox \(2\) \| \d+\]/);
   assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []]);
   const away = planned(host, moved('Piebald ox (2)', 'Assets > Low Ford')).plan;
   assert.deepEqual([away.errors, away.payload, away.mounts], [[], null, [{ mount: 'Piebald ox', where: 'Low Ford' }]]);
@@ -149,7 +149,7 @@ test('Mounts off shows none', async t => {
   host.features.set(MOUNTS_FEATURE, false);
   const model = modelOf(host);
   assert.equal(Object.hasOwn(model, 'storyMounts'), false);
-  const start = bagText(model, { reader: 'Rav' });
+  const start = bagText(model, { reader: 'Marlow' });
   assert.deepEqual([Object.keys(start), /Piebald|Nettle|handcart/.test(start.text)], [['text', 'refs'], false]);
 });
 
