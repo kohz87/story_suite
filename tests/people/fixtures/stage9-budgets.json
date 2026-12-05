@@ -48,9 +48,9 @@
         "requests": 1,
         "captures": [
           {
-            "charsIncludingSystem": 9070,
-            "serializedMessagesChars": 9367,
-            "inputSha256": "928baaa3bf19826dfc348ad075e49ab162a4a6f0164a53d19136b374c292dad0",
+            "charsIncludingSystem": 9081,
+            "serializedMessagesChars": 9378,
+            "inputSha256": "5524a2ba95a5603a890e287144e9868c0a724b29de7adb2af841e9e08d6051ad",
             "responseLength": 3200,
             "options": {
               "quietToLoud": false,
@@ -182,9 +182,9 @@
         "requests": 1,
         "captures": [
           {
-            "charsIncludingSystem": 9070,
-            "serializedMessagesChars": 9367,
-            "inputSha256": "928baaa3bf19826dfc348ad075e49ab162a4a6f0164a53d19136b374c292dad0",
+            "charsIncludingSystem": 9081,
+            "serializedMessagesChars": 9378,
+            "inputSha256": "5524a2ba95a5603a890e287144e9868c0a724b29de7adb2af841e9e08d6051ad",
             "responseLength": 3200,
             "options": {
               "stream": false,
