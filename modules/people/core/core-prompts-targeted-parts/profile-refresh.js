@@ -16,18 +16,12 @@ export const STALE_PROFILE_TURNS = 30;
 // With dated World State, age is measured in story days instead of turns.
 export const STALE_PROFILE_DAYS = 30;
 
-// The body behind `appearance` (the look resolved now), read through the appearance model so legacy records work: their own body, the named
-// forms and the form they are in. Each key only when there is something in it.
-function bodyAndForms(raw, cap, locked) {
-    const model = normalizeAppearanceModel(raw, { locked });
-    const overall = cleanWords(model.overallAppearance, cap);
-    const forms = model.appearanceForms.map(form => ({ name: cleanText(form.name, 120), appearance: cleanWords(form.appearance, cap), body: form.body || 'own' }));
-    return {
-        ...(overall ? { overallAppearance: overall } : {}),
-        ...(forms.length ? { appearanceForms: forms } : {}),
-        ...(model.currentForm ? { currentForm: cleanText(model.currentForm, 120) } : {}),
-        ...(model.currentFormUnknown ? { currentFormUnknown: true } : {}),
-    };
+// The body behind `appearance` (the look resolved now), read through the appearance model so legacy records work; only when there is one.
+// The named forms and the form they are in are not repeated here: the prompt's "Established Stage 4 appearance forms" tail lists them
+// (continuity-core-parts/prompts.js).
+function ownBody(raw, cap, locked) {
+    const overall = cleanWords(normalizeAppearanceModel(raw, { locked }).overallAppearance, cap);
+    return overall ? { overallAppearance: overall } : {};
 }
 
 export function buildProfileRefreshPrompt({
@@ -56,7 +50,7 @@ export function buildProfileRefreshPrompt({
         age: cleanText(npc.age, 80),
         apparentAge: cleanText(npc.apparentAge, 80),
         appearance: cleanWords(npc.appearance, npc.castFrom ? 1200 : 900),
-        ...bodyAndForms(targetNpc || {}, npc.castFrom ? 1200 : 900, locked.includes('appearance')),
+        ...ownBody(targetNpc || {}, npc.castFrom ? 1200 : 900, locked.includes('appearance')),
         personality: cleanWords(npc.personality, 600),
         speech: cleanWords(npc.speech, 500),
         behaviorProfile: normalizeBehaviorProfile(npc.behaviorProfile),

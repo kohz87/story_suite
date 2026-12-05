@@ -1,5 +1,5 @@
-// A Refresh sees the body behind the look worn now: their own body, the named forms and the form they are in. And growth the story states about a
-// person lands on that body. Made-up people.
+// A Refresh sees the body behind the look worn now: their own body (the named forms and the form they are in are in the prompt's forms tail,
+// see refresh-body-wiring.test.js). And growth the story states about a person lands on that body. Made-up people.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildProfileRefreshPrompt, mergeScanResult, normalizeNpcRecord } from '../../modules/people/core/core.js';
@@ -23,31 +23,22 @@ function merge(npc, row, { story = STORY, manual = true } = {}) {
 }
 const growth = (state, extra = {}) => ({ overallAppearance: GROWN, overallAppearanceState: state, overallAppearanceReason: REASON, ...extra });
 
-test('the Refresh dossier carries the body, the named forms and the current form, after appearance', () => {
+test('the Refresh dossier carries their own body after appearance, and does not repeat the forms', () => {
     const sent = dossier(tessaly());
     assert.equal(sent.overallAppearance, BEAST);
-    assert.deepEqual(sent.appearanceForms, [{ name: 'human child', appearance: CHILD, body: 'own' }]);
-    assert.equal(sent.currentForm, 'human child');
-    assert.ok(!('currentFormUnknown' in sent));
+    for (const key of ['appearanceForms', 'currentForm', 'currentFormUnknown']) assert.ok(!(key in sent), key);
     const keys = Object.keys(sent);
-    assert.deepEqual(keys.slice(keys.indexOf('appearance'), keys.indexOf('appearance') + 4), ['appearance', 'overallAppearance', 'appearanceForms', 'currentForm']);
+    assert.deepEqual(keys.slice(keys.indexOf('appearance'), keys.indexOf('appearance') + 2), ['appearance', 'overallAppearance']);
 });
 
-test('the keys are left out when there is nothing to say; an unknown form says so', () => {
+test('the body is left out when there is none', () => {
     const bare = dossier(normalizeNpcRecord({ id: 'orin', name: 'Orin', appearance: 'A grey travel cloak.' }));
-    for (const key of ['overallAppearance', 'appearanceForms', 'currentForm', 'currentFormUnknown']) assert.ok(!(key in bare), key);
-    const own = dossier(tessaly({ currentForm: '' }));
-    assert.ok(!('currentForm' in own));
-    const unknown = dossier(tessaly({ currentForm: '', currentFormUnknown: true }));
-    assert.equal(unknown.currentFormUnknown, true);
-    assert.ok(!('currentForm' in unknown));
+    assert.ok(!('overallAppearance' in bare));
 });
 
 test('a legacy record is read through the appearance model: its everyday form is their own body, not a form', () => {
     const sent = dossier({ id: 'mara', name: 'Mara', appearanceModelVersion: 1, currentForm: 'Human', overallAppearance: 'Silver pendant.',
         appearanceForms: [{ name: 'Human', appearance: 'Dark brown hair, amber eyes, ordinary human ears; blue wool coat.' }, { name: 'Raven', appearance: 'Black feathers, beak and wings.' }] });
-    assert.ok(!('currentForm' in sent));
-    assert.deepEqual(sent.appearanceForms.map(form => [form.name, form.body]), [['Raven', 'own']]);
     assert.match(sent.overallAppearance, /Dark brown hair/);
 });
 
@@ -55,7 +46,6 @@ test('long texts are capped', () => {
     const long = `${'A very long scale pattern runs along the back. '.repeat(40)}End.`;
     const sent = dossier({ id: 'tessaly', name: 'Tessaly', overallAppearance: long, appearanceModelVersion: 2, appearanceForms: [{ name: 'human child', appearance: long, body: 'own' }] });
     assert.ok(sent.overallAppearance.length <= 900);
-    assert.ok(sent.appearanceForms[0].appearance.length <= 900);
 });
 
 for (const state of ['change', 'refine']) {

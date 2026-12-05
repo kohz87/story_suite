@@ -41,7 +41,9 @@ test('a Refresh sees a grown body and stores it, and a refined form changes only
     const { BEAST, GROWN, CHILD, REFINED } = result;
     const child = [{ name: 'human child', appearance: CHILD, body: 'own' }];
     assert.deepEqual(result.seeded, { overall: BEAST, forms: child, form: 'human child' });
-    assert.match(result.prompt, /Existing dossier \(current authority\): \{.*"overallAppearance":"Forearm-long scaled serpent[^"]*","appearanceForms":\[\{"name":"human child",.*"currentForm":"human child"/);
+    assert.match(result.prompt, /Existing dossier \(current authority\): \{.*"overallAppearance":"Forearm-long scaled serpent[^"]*"/);
+    assert.match(result.prompt, /Established Stage 4 appearance forms \(preserve omissions\): .*"currentForm":"human child".*"appearanceForms":\[\{"name":"human child"/);
+    assert.equal(result.prompt.split('"appearanceForms"').length, 2, 'the forms are listed once');
     assert.deepEqual(result.grown, { overall: GROWN, forms: child, form: 'human child' });
     assert.doesNotMatch(result.sent, /"drift"/, 'no refused look is reported to the host');
     assert.equal(result.refined.overall, GROWN);
