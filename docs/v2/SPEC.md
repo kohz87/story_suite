@@ -500,7 +500,7 @@ save).
    with none asked (no Director answered), the rest are. Each hook has its own time limit, and none is called for a reply that does not commit (a Continue, a
    dry run) or for a swipe of a first reply written before the rule mark `greetingStart`. Used by the greeting's start line (`scene.startPlace`,
    `director.seed { greeting }`). While no reply follows the greeting and its line no longer gives the start made on it, the greeting's `system`
-   receipts are taken back first (`turn/start-takeback.js`; the reader's own stay) and the hooks are told `again: true`. `writesGreeting` is true when the message being written is message 0; `beforeGenerate` is told the same.
+   receipts are taken back first (`turn/start-takeback.js`; the reader's own stay) and the hooks are told `restart: true`. `writesGreeting` is true when the message being written is message 0; `beforeGenerate` is told the same.
    Then each module's `beforeGenerate(view, { type, dryRun, commit })` may return cues (due events, met
    conditions) as receipts of cause `system` (committed now, on the head carrier) or as plain tail lines.
    On a Continue or a dry run (SillyTavern counting tokens) `commit` is false and nothing is committed.

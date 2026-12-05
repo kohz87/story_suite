@@ -58,7 +58,7 @@ test('after the first send: swipe, regenerate, Continue and Re-read of the first
     h.done();
 });
 
-test('delete back to the greeting only, then swipe: each swipe is read once and keeps its own stored start, edited or not', async () => {
+test('delete back to the greeting only, then swipe: each swipe keeps its own stored start, and an edited line is applied at the next send', async () => {
     const h = await startHost({ greetings: GREETINGS });
     await say(h);
     await h.st.deleteMessage(2);

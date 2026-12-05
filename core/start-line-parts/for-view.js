@@ -8,14 +8,14 @@ import { resolveStartLine } from './resolve.js';
 /**
  * `view` and `info` are a `chatStart` hook's. → `resolveStartLine`'s `{ greeting, place, problems }`, or null when this reply reads no line: it does not
  * commit, it writes the greeting itself (`info.writesGreeting`), the chat is not under the rule mark `greetingStart`, the reader has written more than one
- * message (unless the start was just taken back to be made again, `info.again`: turn/start-takeback.js), the clock is set or `clock:seed` is taken, or
+ * message (unless the start was just taken back to be made again, `info.restart`: turn/start-takeback.js), the clock is set or `clock:seed` is taken, or
  * message 0 is not the story's or holds nothing like a start line.
  */
 export function greetingStartOf(view, info = {}) {
     if (info?.commit !== true || info.writesGreeting === true) return null;
     const text = view?.chat?.greeting;
     if (!text || !/~\s*start/i.test(text)) return null;
-    if (view.rule?.('greetingStart') !== true || ((view.chat.readers ?? 0) > 1 && info.again !== true)) return null;
+    if (view.rule?.('greetingStart') !== true || ((view.chat.readers ?? 0) > 1 && info.restart !== true)) return null;
     if (Number.isInteger(view.state?.domains?.director?.time?.minutes) || Object.hasOwn(view.state?.meta?.claims ?? {}, SEED_CLAIM)) return null;
     return resolveStartLine(text, startInputs((name, args) => view.query(name, args)));
 }

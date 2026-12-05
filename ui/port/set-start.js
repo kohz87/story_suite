@@ -2,7 +2,6 @@
 // message and saved with the chat. The greeting stays the one source: the first reply reads the line from it.
 
 import { findStartLines, withStartLine } from '../../core/start-line.js';
-import { markUsed } from '../../core/runtime/saving-parts/page-marks.js';
 import { beforeFirstReply } from '../select/start-card.js';
 
 const refused = (message, code = 'REFUSED') => ({ ok: false, code, message });
@@ -23,7 +22,8 @@ export async function setStartCommand(context, { line } = {}) {
   const swipe = Array.isArray(message.swipes) ? message.swipe_id ?? 0 : null;
   message.mes = text;
   if (swipe !== null) message.swipes[swipe] = text;
-  markUsed(ctx.chatMetadata, ctx.chat);
+  // (the reader's own edit makes the chat used: SillyTavern replaces the lone greeting of an untainted chat when the card is saved or the chat renamed)
+  if (ctx.chatMetadata) ctx.chatMetadata.tainted = true;
   try {
     const types = ctx.eventTypes ?? ctx.event_types ?? {};
     if (types.MESSAGE_EDITED) await ctx.eventSource?.emit?.(types.MESSAGE_EDITED, 0);

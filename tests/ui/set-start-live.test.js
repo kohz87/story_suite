@@ -61,11 +61,13 @@ test('Save writes the greeting\'s start line, the card shows it, and the story s
   click(button(doc));
   assert.equal(activeEditWindow().querySelector('.bt-box').value, 'place: Hulkrow\ndate: 1 October 599\ntime: 08:45');
   click(editWindowButton('cancel'));
+  const shown = top(doc)[1];
   castPlans.clear();
   await host.send('Go on.', reply('The day passes.'));
   draw();
   await run();
   assert.deepEqual([date(host).slice(0, 3), place(host)], [[599, 10, 1], 'Hulkrow']);
+  assert.equal(top(doc)[1], shown, 'the card\'s place does not change at the first reply');
   assert.equal(button(doc), null, 'no button once there is a reply');
 });
 

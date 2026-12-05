@@ -19,14 +19,14 @@ const swipedUnmarked = (type, message) => type === 'swipe' && (message?.swipe_in
 /**
  * Runs the step for one reply. `info` is what beforeGenerate is told (`{ type, dryRun, commit, again, writesGreeting }`); a reply that does not commit
  * runs nothing. Each hook has its own time limit (`hookTimeout`). A start made from an earlier text of the greeting's line is first taken back
- * (start-takeback.js; the hooks are then told `again`). → true when the record changed.
+ * (start-takeback.js; the hooks are then told `restart`). → true when the record changed.
  */
 export async function runChatStart({ registry, view, bus, events, problem, hookTimeout, chat, store }, info) {
     if (info.commit !== true || swipedUnmarked(info.type, chat?.at(-1))) return false;
     const hooks = registry.hookEntries('chatStart');
     if (!hooks.length) return false;
-    const again = takeBackStart({ store, view, chat, problem }, info);
-    const asking = again ? { ...info, again: true } : info;
+    const restart = takeBackStart({ store, view, chat, problem }, info);
+    const asking = restart ? { ...info, restart } : info;
     const now = view();
     const asked = [];
     for (const { moduleId, fn } of hooks) {
@@ -43,7 +43,7 @@ export async function runChatStart({ registry, view, bus, events, problem, hookT
         for (const entry of Array.isArray(out?.problems) ? out.problems : []) problem({ module: moduleId, code: entry.code, message: entry.message });
         for (const command of Array.isArray(out?.commands) ? out.commands : []) asked.push({ moduleId, command });
     }
-    let committed = again;
+    let committed = restart;
     let clockRefused = false;
     const isClock = ({ command }) => CLOCK_COMMANDS.includes(command?.type);
     for (const entry of [...asked.filter(isClock), ...asked.filter(other => !isClock(other))]) {
