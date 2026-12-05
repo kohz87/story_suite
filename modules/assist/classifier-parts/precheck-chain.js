@@ -37,7 +37,7 @@ export function precheckChain(ctx, key, given, rules) {
     const unknown = skipped.length ? `Not rolled, nobody by that name is known: ${skipped.join(', ')}.` : '';
     if (!rolls.length) ctx.fail('NOT_FOUND', unknown);
     return {
-        summary: rolls.map(roll => roll.summary).join('\n'),
+        summary: rolls.map(roll => roll.summary).join(' '),
         narrate: true,
         replan: true,
         ...(unknown ? { problem: unknown } : {}),
