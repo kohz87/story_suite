@@ -186,8 +186,6 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
                 // (I-14) The Refresh prompt asks for at most three new memories (rule 14); its merge takes three.
                 memoryInputLimit: 3,
                 allowTargetedDurableSeed: true,
-                // The reader's own Refresh only: a journaled catch-up answer is merged again on replay and must read as it did (statedGrowth).
-                ...(automatic ? {} : { statedGrowth: true }),
                 ...(fillBlankLooks ? { [FILL_MERGE_OPTION]: true } : {}),
                 developmentSourceMessageIds,
                 storyDays: storyDaysForTranscript(transcript),

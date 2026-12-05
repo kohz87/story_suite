@@ -8,7 +8,7 @@ import { runCalls } from './onepass-host-run.mjs';
 test('a Refresh sees a grown body and stores it, and a refined form changes only that form', () => {
     const result = runCalls('refresh-body-wiring', true, async ({ reply, mockState }) => {
         const BEAST = 'Forearm-long scaled serpent with a slender build, moss-green scales, amber eyes and a notched crest.';
-        const GROWN = 'Scaled serpent three forearms long with a broad, muscular build, moss-green scales, amber eyes and a notched crest.';
+        const GROWN = 'Scaled serpent three forearms long with a slender build, moss-green scales, amber eyes and a notched crest.';
         const CHILD = 'A small child with black hair and amber eyes.';
         const REFINED = 'A small child with black hair and amber eyes, a faint green sheen on both temples.';
         await reply('Tessaly, a forearm-long scaled serpent with a slender build, moss-green scales, amber eyes and a notched crest, takes the shape of a small child with black hair and amber eyes.', {
@@ -16,7 +16,7 @@ test('a Refresh sees a grown body and stores it, and a refined form changes only
                 overallAppearance: BEAST, appearanceForms: [{ name: 'human child', appearance: CHILD, body: 'own' }], currentForm: 'human child', currentFormState: 'select' }] });
         const id = globalThis.NPCStateDelta.getState().npcs.find(item => item.name === 'Tessaly').id;
         const seeded = globalThis.NPCStateDelta.getNpc(id);
-        await reply('Tessaly has grown to three times the size, three forearms long with a broad, muscular build, moss-green scales and amber eyes under the notched crest.', null);
+        await reply('Tessaly has grown to three times the size, three forearms long with a slender build, moss-green scales and amber eyes under the notched crest.', null);
         const prompts = [];
         const answers = [];
         const inner = mockState.quietResponder;

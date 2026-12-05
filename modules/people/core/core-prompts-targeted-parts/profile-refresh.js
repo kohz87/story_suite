@@ -16,12 +16,14 @@ export const STALE_PROFILE_TURNS = 30;
 // With dated World State, age is measured in story days instead of turns.
 export const STALE_PROFILE_DAYS = 30;
 
-// The body behind `appearance` (the look resolved now), read through the appearance model so legacy records work; only when there is one.
-// The named forms and the form they are in are not repeated here: the prompt's "Established Stage 4 appearance forms" tail lists them
-// (continuity-core-parts/prompts.js).
-function ownBody(raw, cap, locked) {
+// Their own body, read through the appearance model so legacy records work, when `appearance` (the look resolved now) does not already
+// begin with it: someone in a form with a body of its own (a beast in a human shape) or in an unknown form. The named forms and the form
+// they are in are not repeated here: the prompt's "Established Stage 4 appearance forms" tail lists them (continuity-core-parts/prompts.js).
+const squeezed = value => String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+function ownBody(raw, appearance, cap, locked) {
     const overall = cleanWords(normalizeAppearanceModel(raw, { locked }).overallAppearance, cap);
-    return overall ? { overallAppearance: overall } : {};
+    const head = squeezed(overall).replace(/[\s.;,]+$/u, '').slice(0, 200);
+    return overall && !squeezed(appearance).startsWith(head) ? { overallAppearance: overall } : {};
 }
 
 export function buildProfileRefreshPrompt({
@@ -50,7 +52,7 @@ export function buildProfileRefreshPrompt({
         age: cleanText(npc.age, 80),
         apparentAge: cleanText(npc.apparentAge, 80),
         appearance: cleanWords(npc.appearance, npc.castFrom ? 1200 : 900),
-        ...ownBody(targetNpc || {}, npc.castFrom ? 1200 : 900, locked.includes('appearance')),
+        ...ownBody(targetNpc || {}, npc.appearance, npc.castFrom ? 1800 : 900, locked.includes('appearance')),
         personality: cleanWords(npc.personality, 600),
         speech: cleanWords(npc.speech, 500),
         behaviorProfile: normalizeBehaviorProfile(npc.behaviorProfile),

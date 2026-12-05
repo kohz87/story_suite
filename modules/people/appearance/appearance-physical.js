@@ -12,4 +12,3 @@ export { preserveOmittedPhysicalTraits } from './appearance-physical-parts/prese
 export { NEGATED_DETAIL, coveredBySharedTokens, withoutSharedPieces } from './appearance-physical-parts/shared-pieces.js';
 export { physicalTraitSwaps, physicalTraitSwapped, withoutTraitSwaps } from './appearance-physical-parts/trait-swaps.js';
 export { guessedTraits, filledGuess, settledGuess, withSettledGuess } from './appearance-physical-parts/guess.js';
-export { statedGrowth } from './appearance-physical-parts/stated-growth.js';

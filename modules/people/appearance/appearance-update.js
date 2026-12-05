@@ -13,7 +13,7 @@ import {
 } from '../core/core-mechanics.js';
 import { APPEARANCE_FORM_LIMIT, APPEARANCE_MODEL_VERSION, appearanceText, clean, combineAppearance, formKey, formState, hasOwn, sameAppearance, stripOverallPrefix } from './appearance-text.js';
 import { agreeWithStoredAge, appendedLooks, attemptsExtension, withSplitLook } from './appearance-fill.js';
-import { filledGuess, guessedTraits, mergeRefinement, physicalTraitSwaps, settledGuess, preserveOmittedPhysicalTraits, statedGrowth, withoutSharedPieces, withoutTraitSwaps } from './appearance-physical.js';
+import { filledGuess, guessedTraits, mergeRefinement, physicalTraitSwaps, settledGuess, preserveOmittedPhysicalTraits, withoutSharedPieces, withoutTraitSwaps } from './appearance-physical.js';
 import { groundedTraitEvent } from '../core/core-durable-grounding.js';
 import { completeFormWithShared, currentPresentationText, normalizeAppearanceForms, normalizeAppearanceModel, resolveNpcAppearance } from './appearance-model.js';
 import { foldEverydayForms, isEverydayForm } from './appearance-model-parts/everyday.js';
@@ -88,7 +88,7 @@ export function rejectedOverallLook(before, after, rawUpdate = {}) {
     return swaps.length ? { incoming, swaps } : null;
 }
 
-export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = false, context = '', seedContext = '', fillBlank = false, statedGrowth: readGrowth = false } = {}) {
+export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = false, context = '', seedContext = '', fillBlank = false } = {}) {
     const next = normalizeAppearanceModel(record, { locked });
     if (locked || !rawUpdate || typeof rawUpdate !== 'object') return { ...next, appearance: resolveNpcAppearance(next) };
     const priorOverall = next.overallAppearance;
@@ -112,22 +112,18 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
             // an extension that does not pass (clash, over the limit, a changed word) leaves the record as it is.
             next.overallAppearance = appendedLooks(next.overallAppearance, incoming) || next.overallAppearance;
         } else if (incoming && normalizeName(incoming) !== normalizeName(next.overallAppearance)) {
-            const reason = clean(rawUpdate.overallAppearanceReason ?? rawUpdate.overall_appearance_reason, 500);
-            // The reader's own Refresh: growth the story states is no trait swap, and what was outgrown is not carried (statedGrowth).
-            const growth = readGrowth ? statedGrowth(record, next.overallAppearance, incoming, reason, context) : null;
-            const replaceable = growth?.size ? new Set([...(guessedTraits(record) || []), ...growth]) : guessedTraits(record);
-            const swaps = physicalTraitSwaps(next.overallAppearance, incoming, replaceable);
-            // (a refine cannot make a clause larger: with nothing else swapped, stated growth is the change it is)
-            const state = growth?.size && !swaps.length ? 'change' : formState(rawUpdate.overallAppearanceState ?? rawUpdate.overall_appearance_state);
+            const state = formState(rawUpdate.overallAppearanceState ?? rawUpdate.overall_appearance_state);
             if (state === 'change') {
+                const reason = clean(rawUpdate.overallAppearanceReason ?? rawUpdate.overall_appearance_reason, 500);
+                const swaps = physicalTraitSwaps(next.overallAppearance, incoming, guessedTraits(record));
                 if (reason && (!swaps.length || groundedTraitEvent(record, swaps.map(swap => swap.said).join(' '), reason, context))
                     && (!context || (durableSeedGrounded(reason, context) && durableSeedGrounded(incoming, context)))) {
-                    next.overallAppearance = preserveOmittedPhysicalTraits(next.overallAppearance, incoming, { outgrown: Boolean(growth) });
+                    next.overallAppearance = preserveOmittedPhysicalTraits(next.overallAppearance, incoming);
                 }
             } else {
                 // (card traits win) A refine or correction never swaps a trait the pack card names (the card's brown eyes stay brown when the
                 // narrator writes "pale eyes"): the held clause stays and the rest of the refine is weighed; none of it when it cannot be.
-                const kept = withoutTraitSwaps(next.overallAppearance, incoming, replaceable).text;
+                const kept = withoutTraitSwaps(next.overallAppearance, incoming, guessedTraits(record)).text;
                 const compatible = kept && (state === 'refine'
                     ? (isSafeUnmarkedDurableRefinement(next.overallAppearance, kept)
                         || groundedAppearanceCorrection(next.overallAppearance, kept, context))

@@ -1,23 +1,24 @@
 // A Refresh sees the body behind the look worn now: their own body (the named forms and the form they are in are in the prompt's forms tail,
-// see refresh-body-wiring.test.js). And growth the story states about a person lands on that body. Made-up people.
+// see refresh-body-wiring.test.js), when the look they wear now does not already begin with it. A grown body the story quotes lands on it.
+// (A grown body that swaps a build word, slender to muscular, is still refused as a trait swap, as before this change.) Made-up people.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildProfileRefreshPrompt, mergeScanResult, normalizeNpcRecord } from '../../modules/people/core/core.js';
 import { refusedLooks } from '../../modules/people/calls/runtime-scan-helpers-parts/scan-results.js';
 
 const BEAST = 'Forearm-long scaled serpent with a slender build, moss-green scales, amber eyes and a notched crest.';
-const GROWN = 'Scaled serpent three forearms long with a broad, muscular build, moss-green scales, amber eyes and a notched crest.';
+const GROWN = 'Scaled serpent three forearms long with a slender build, moss-green scales, amber eyes and a notched crest.';
 const CHILD = 'A small child with black hair and amber eyes.';
-const STORY = '[m1] Tessaly has grown to three times the size, three forearms long with a broad, muscular build, moss-green scales and amber eyes under the notched crest.';
+const STORY = '[m1] Tessaly has grown to three times the size, three forearms long with a slender build, moss-green scales and amber eyes under the notched crest.';
 const REASON = '[m1] "Tessaly has grown to three times the size"';
 const tessaly = (extra = {}) => normalizeNpcRecord({ id: 'tessaly', name: 'Tessaly', species: 'Marsh wyrm', overallAppearance: BEAST, appearanceModelVersion: 2,
     appearanceForms: [{ name: 'human child', appearance: CHILD, body: 'own' }], currentForm: 'human child', appearance: CHILD, ...extra });
 const dossier = npc => JSON.parse(buildProfileRefreshPrompt({ transcript: STORY, targetNpc: npc }).match(/^Existing dossier \(current authority\): (.*)$/m)[1]);
 
-function merge(npc, row, { story = STORY, manual = true } = {}) {
+function merge(npc, row, { story = STORY } = {}) {
     const rows = [{ id: npc.id, name: npc.name, present: false, relationshipImpact: 'none', ...row }];
     const result = mergeScanResult({ npcs: [npc], candidates: [], dismissed: [], socialGraph: { version: 1, edges: [], unresolved: [] }, turn: 4 }, { npcs: rows },
-        { allowTargetedDurableSeed: true, ...(manual ? { statedGrowth: true } : {}), developmentContext: story, preservePresence: true, skipRelationshipUpdate: true, turn: 4, sourceMessageId: 1 });
+        { allowTargetedDurableSeed: true, developmentContext: story, preservePresence: true, skipRelationshipUpdate: true, turn: 4, sourceMessageId: 1 });
     const after = result.state.npcs.find(item => item.id === npc.id);
     return { after, refused: refusedLooks(new Map([[npc.id, npc]]), result.state.npcs, [], rows) };
 }
@@ -31,9 +32,12 @@ test('the Refresh dossier carries their own body after appearance, and does not 
     assert.deepEqual(keys.slice(keys.indexOf('appearance'), keys.indexOf('appearance') + 2), ['appearance', 'overallAppearance']);
 });
 
-test('the body is left out when there is none', () => {
+test('the body is left out when there is none, and when the look worn now already begins with it', () => {
     const bare = dossier(normalizeNpcRecord({ id: 'orin', name: 'Orin', appearance: 'A grey travel cloak.' }));
     assert.ok(!('overallAppearance' in bare));
+    const plain = dossier(normalizeNpcRecord({ id: 'orin', name: 'Orin', overallAppearance: 'Tall grey-haired man with a scar.', appearance: 'Tall grey-haired man with a scar; a grey travel cloak.', appearanceModelVersion: 2 }));
+    assert.match(plain.appearance, /^Tall grey-haired man with a scar/);
+    assert.ok(!('overallAppearance' in plain));
 });
 
 test('a legacy record is read through the appearance model: its everyday form is their own body, not a form', () => {
@@ -49,7 +53,7 @@ test('long texts are capped', () => {
 });
 
 for (const state of ['change', 'refine']) {
-    test(`a stated growth (${state}) updates their own body and leaves the form they are in`, () => {
+    test(`a grown body the story quotes (${state}) updates their own body and leaves the form they are in`, () => {
         const { after, refused } = merge(tessaly(), growth(state));
         assert.equal(after.overallAppearance, GROWN);
         assert.deepEqual(after.appearanceForms, [{ name: 'human child', appearance: CHILD, body: 'own' }]);
@@ -58,34 +62,3 @@ for (const state of ['change', 'refine']) {
         assert.deepEqual(refused, []);
     });
 }
-
-test('growth that names no size trait still drops the build they outgrew', () => {
-    const npc = tessaly({ overallAppearance: 'Forearm-long scaled serpent, slender, with moss-green scales and amber eyes.' });
-    const grown = 'Scaled serpent three forearms long, with moss-green scales and amber eyes.';
-    const { after } = merge(npc, { overallAppearance: grown, overallAppearanceState: 'change', overallAppearanceReason: REASON });
-    assert.equal(after.overallAppearance, grown);
-});
-
-test('growth does not carry a colour swap with it', () => {
-    const swapped = GROWN.replace('moss-green scales', 'crimson scales');
-    const story = STORY.replace('moss-green scales', 'crimson scales');
-    const { after, refused } = merge(tessaly(), growth('change', { overallAppearance: swapped }), { story });
-    assert.equal(after.overallAppearance, BEAST);
-    assert.equal(refused.length, 1);
-});
-
-test('a size trait still holds without a stated growth of this person', () => {
-    const stories = {
-        'someone else grew': STORY.replace('Tessaly has grown', 'Tessaly watched as Orin has grown'),
-        'a doubt': STORY.replace('Tessaly has grown', 'If Tessaly has grown'),
-        'another sense of grown': '[m1] Tessaly has grown fond of the broad, muscular ferryman, his build and the moss-green scales and amber eyes of the three forearms long serpent.',
-    };
-    for (const [label, story] of Object.entries(stories)) assert.equal(merge(tessaly(), growth('change'), { story }).after.overallAppearance, BEAST, label);
-    assert.equal(merge(tessaly(), growth('change', { overallAppearanceReason: 'a broad muscular build' })).after.overallAppearance, BEAST, 'the reason names no growth');
-});
-
-test('a journaled catch-up or backfill answer merged again reads as before: only the reader\'s own Refresh takes a stated growth over a size word', () => {
-    const { after, refused } = merge(tessaly(), growth('change'), { manual: false });
-    assert.equal(after.overallAppearance, BEAST);
-    assert.equal(refused.length, 1);
-});

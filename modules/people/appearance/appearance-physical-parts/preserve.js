@@ -8,7 +8,7 @@ import { DURABLE_PROFILE_LIMITS } from '../../core/core-relationship.js';
 import { normalizeName } from '../../core/core-text.js';
 import { appearanceText, sameAppearance } from '../appearance-text.js';
 
-export function preserveOmittedPhysicalTraits(previous, next, { alsoPresent = '', outgrown = false } = {}) {
+export function preserveOmittedPhysicalTraits(previous, next, { alsoPresent = '' } = {}) {
     const incoming = appearanceText(next);
     const prior = appearanceText(previous);
     if (!incoming || !prior || sameAppearance(prior, incoming)) return incoming;
@@ -19,8 +19,7 @@ export function preserveOmittedPhysicalTraits(previous, next, { alsoPresent = ''
         .flatMap(physicalPieces)
         .flatMap(addressedTraitKeys));
     // A person who grew (the update states another age: owner, 3 Dec, Ys from thirteen to eighteen): no older piece that says the age is carried, only
-    // its "with …" traits the update leaves out ("long blue hair"), and neither is the build or height they outgrew ("Tall", "Lean"). The last holds
-    // too for growth the story states without an age (`outgrown`, ./stated-growth.js).
+    // its "with …" traits the update leaves out ("long blue hair"), and neither is the build or height they outgrew ("Tall", "Lean").
     const ageNow = agesIn(incoming);
     const ageBefore = agesIn(prior);
     const grew = ageNow.size > 0 && ageBefore.size > 0 && ![...ageBefore].some(age => ageNow.has(age));
@@ -29,7 +28,7 @@ export function preserveOmittedPhysicalTraits(previous, next, { alsoPresent = ''
         .filter(piece => piece && !(grew && agesIn(piece).size));
     const kept = pieces.filter(piece => {
         if (physicalTraitKeys(piece).some(key => addressed.has(key))) return false;
-        if ((grew || outgrown) && physicalTraitKeys(piece).some(key => key === 'build' || key === 'height')) return false;
+        if (grew && physicalTraitKeys(piece).some(key => key === 'build' || key === 'height')) return false;
         const normalized = normalizeName(piece);
         return normalized && !incomingNormalized.includes(normalized) && !(presentNormalized && presentNormalized.includes(normalized));
     });
