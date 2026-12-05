@@ -12,8 +12,8 @@ export function claimed(state, key) {
 const KEY = /^\d{1,7}-[0-9a-z]{1,7}$/;
 
 /**
- * `assist.precheck { key, line, rankFromTwo?, skillsPass? }`: the command the classifier's answer is committed through (see
- * the top of this file; the two rule names: the check reads today's numbers and rules, checks/roll-command.js). Synchronous and pure apart from ctx, like every handler (SPEC §3.2).
+ * `assist.precheck { key, line, rankFromTwo?, skillsPass?, normalWord? }`: the command the classifier's answer is committed through (see
+ * the top of this file; the rule names: the check reads today's numbers and rules, checks/roll-command.js). Synchronous and pure apart from ctx, like every handler (SPEC §3.2).
  */
 export function precheck(ctx, payload = {}) {
     const key = String(payload?.key ?? '');
@@ -23,7 +23,8 @@ export function precheck(ctx, payload = {}) {
     if (!ctx.claim(claimKey(key))) ctx.fail('CLAIMED', 'This message has already been turned into a check.');
     if (payload?.rankFromTwo !== undefined && payload.rankFromTwo !== true) ctx.fail('INVALID', 'rankFromTwo is true or left out.');
     if (payload?.skillsPass !== undefined && payload.skillsPass !== true) ctx.fail('INVALID', 'skillsPass is true or left out.');
-    const rules = { ...(payload?.rankFromTwo === true ? { rankFromTwo: true } : {}), ...(payload?.skillsPass === true ? { skillsPass: true } : {}) };
+    if (payload?.normalWord !== undefined && payload.normalWord !== true) ctx.fail('INVALID', 'normalWord is true or left out.');
+    const rules = { ...(payload?.rankFromTwo === true ? { rankFromTwo: true } : {}), ...(payload?.skillsPass === true ? { skillsPass: true } : {}), ...(payload?.normalWord === true ? { normalWord: true } : {}) };
     const made = ctx.call(`capture.${CHECK_KIND}`, { ...line, index: 0, word: CHECK_KIND, ...rules }) ?? {};
     const result = made.data?.v2?.result ?? made.data ?? {};
     const band = typeof result.band === 'string' ? result.band : null;

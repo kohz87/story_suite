@@ -1778,7 +1778,7 @@
   "tests/modules/skills/skills-pass.test.js": "Tests the skillsPass mark on the real host: Strain by difficulty, the Spent edge, an unmarked reply's old rules, and a roll's practice in its Rolls and not its summary.",
   "tests/modules/skills/skills-pass-helpers.js": "Captures replies without one rule mark, as a reply made before it.",
   "tests/modules/skills/skills-pass-who.test.js": "Tests ~ practice and ~ train with who: for a companion: gains, once a reply, refusals, delete and replay, and an unmarked reply.",
-  "tests/modules/skills/skills-pass-preroll.test.js": "Tests that a pre-roll's difficulty word is rolled as that word, with normal the default difficulty, through a Re-read.",
+  "tests/modules/skills/skills-pass-preroll.test.js": "Tests that a pre-roll's difficulty word is rolled as that word and the default difficulty is named normal on its row, through a Re-read.",
   "tests/people/npc-learns-rank.test.js": "Tests a rank in brackets on a learns: label under the skillsPass mark, and the old reading without it.",
   "tests/people/npc-condition.test.js": "Tests the npcCondition mark: a condition: label is stored, shown as blue tags and cleared; unused without the mark; a scan keeps, replaces or clears it.",
   "tests/people/npc-condition-editor.test.js": "Tests the dossier edit window's Doing and Condition fields: labels, an untouched value and a Save of new words.",
