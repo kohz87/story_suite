@@ -21,14 +21,14 @@ const begin = (extra = {}) => suite({ lines: true, records: { ...dossiers(), npc
 test('the words are stored, stamped, told in the receipt and shown as blue tags; the caller\'s own states follow them', async () => {
     const s = await begin();
     await s.say(['~ npc Ys | goal: rest']);   // (a person's first line only says their meters started)
-    const at = await s.say(['~ npc Ys | condition: nosebleed,  tired , ']);
-    assert.equal(her(s).condition, 'nosebleed, tired ,');
+    const at = await s.say(['~ npc Ys | condition: nosebleed,  tired , Tired, ']);
+    assert.equal(her(s).condition, 'nosebleed, tired');
     assert.equal(her(s).fieldChangeMessages.condition, at);
     assert.match(told(s), /condition/);
     assert.deepEqual(condition(s).tags, [{ kind: 'other', text: 'nosebleed' }, { kind: 'other', text: 'tired' }]);
     assert.deepEqual(condition(s, ['soaked']).tags.map(tag => tag.text), ['nosebleed', 'tired', 'soaked']);
-    assert.equal(s.host.sdk.query('people.dossier', { id: 'npc_ys' }).condition, 'nosebleed, tired ,');
-    assert.equal(s.host.sdk.query('people.list', {}).find(row => row.id === 'npc_ys').condition, 'nosebleed, tired ,');
+    assert.equal(s.host.sdk.query('people.dossier', { id: 'npc_ys' }).condition, 'nosebleed, tired');
+    assert.equal(s.host.sdk.query('people.list', {}).find(row => row.id === 'npc_ys').condition, 'nosebleed, tired');
     same(s);
 });
 
@@ -76,4 +76,14 @@ test('a record with no condition carries no key, and a scan keeps, replaces or c
     assert.equal(merged({}), 'soaked');
     assert.equal(merged({ condition: 'tipsy' }), 'tipsy');
     assert.equal(merged({ conditionState: 'clear' }), undefined);
+});
+
+test('a dead person gains no condition from a scan', () => {
+    const options = { turn: 2, maxNpcs: 20, archiveAfter: 50 };
+    const alive = mergeScanResult({ npcs: [], candidates: [], turn: 0 }, { npcs: [{ name: 'Ys', present: true, role: 'a girl' }] }, options).state.npcs[0];
+    const dead = normalizeNpcRecord({ ...alive, lifeState: 'deceased', lifeStateCertainty: 'explicit' });
+    assert.equal(dead.lifeState, 'deceased');
+    const after = mergeScanResult({ npcs: [dead], candidates: [], turn: 1 }, { npcs: [{ name: 'Ys', condition: 'pale' }] }, options).state.npcs.find(npc => npc.name === 'Ys');
+    assert.ok(after);
+    assert.equal(after.condition, undefined);
 });

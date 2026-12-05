@@ -24,6 +24,9 @@ import { normalizeGender } from '../../core/core-identity.js';
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
 const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
 
+// A condition's words split at commas, trimmed, with empty and repeated ones dropped, joined with ", ".
+const tidyWords = text => { const seen = new Set(); return text.split(',').map(word => word.trim()).filter(word => word && !seen.has(word.toLowerCase()) && seen.add(word.toLowerCase())).join(', '); };
+
 const LIVE = Object.freeze({ goal: 300, status: 300, condition: 120, where: 120 });
 
 // Story Director's calendar, for a birthday in its month names; null without one.
@@ -34,6 +37,7 @@ function liveOf(name, raw, { clearable, here }) {
     const text = clean(raw, LIVE[name]);
     if (!text || unknownWord(text)) return { problem: `${name}: "${clean(raw, 40)}" says nothing; not used.` };
     if (clearable && text.toLowerCase() === 'clear') return { value: null };
+    if (name === 'condition') return { value: tidyWords(text) };
     if (name === 'where' && here) return { problem: 'where: is for someone away from the scene; this person is here (presence follows + present and - present only).' };
     return { value: text };
 }
