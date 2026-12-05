@@ -150,7 +150,7 @@
 .su-root .gframe :is(.setw2,.sresults) .multi label:focus-within{border-color:var(--gs-accent)}
 .su-root .gframe :is(.setw2,.sresults) .multi input{width:5ch;min-width:1ch;min-height:0;padding:0;border:0;background:transparent;font:800 11px/1.5 var(--su-font);color:inherit;text-align:right}
 @supports (field-sizing:content){.su-root .gframe :is(.setw2,.sresults) .multi input{width:auto;field-sizing:content}}
-@media (pointer:coarse){.su-root .gframe :is(.setw2,.sresults) .multi label{min-height:44px;padding-inline:10px}.su-root .gframe :is(.setw2,.sresults) .multi input{min-height:42px;min-width:2ch}}
+@media (pointer:coarse){.su-root .gframe :is(.setw2,.sresults) .multi label{min-height:44px;padding-inline:6px}.su-root .gframe :is(.setw2,.sresults) .multi input{min-height:42px;min-width:2ch}}
 /* People's one-line texts (Composition, Custom fields) are a small pill as wide as their words, cut with an ellipsis; empty, it is a small "—" */
 .su-root .gframe .setw2[data-category="people"] .srow.wide[data-type="txt"] .txt2{max-width:220px;padding:2px 9px;font:700 12px var(--su-font);color:var(--su-soft);text-overflow:ellipsis}
 .su-root .gframe .setw2[data-category="people"] .srow.wide[data-type="txt"] .txt2:placeholder-shown{width:5ch;text-align:center}
