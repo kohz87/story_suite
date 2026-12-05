@@ -1,5 +1,5 @@
 // A Refresh sees the body behind the look worn now: their own body (the named forms and the form they are in are in the prompt's forms tail,
-// see refresh-body-wiring.test.js), when the look they wear now does not already begin with it. A grown body the story quotes lands on it.
+// see refresh-body-wiring.test.js), when the look they wear now leaves it out (a form with a body of its own, or an unknown form beside named forms). A grown body the story quotes lands on it.
 // (A grown body that swaps a build word, slender to muscular, is still refused as a trait swap, as before this change.) Made-up people.
 import test from 'node:test';
 import assert from 'node:assert/strict';
