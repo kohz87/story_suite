@@ -62,6 +62,14 @@ test('Rolls: no rolls draws nothing; folded, one chip per roll with its colour; 
   assert.equal(rolls[1].querySelector('.roll-r').textContent, 'failure');
 });
 
+test('Rolls: a roll the story never reached reads "not reached" after its result, as the practice aside does, and shows no practice', () => {
+  installFakeDom();
+  const rows = rollsOf([{ who: 'Wren', skill: 'Stormcall', difficulty: 'hard (16)', die: 9, parts: [], total: 9, band: 'failure', note: 'not reached' }]);
+  const roll = rollsSection({ rolls: rows, open: true }).querySelector('.roll');
+  assert.equal(roll.querySelector('.roll-n').textContent, 'not reached');
+  assert.doesNotMatch(roll.textContent, /practice/u);
+});
+
 test('Changes: nothing applied and nothing unused draws nothing; folded, the chips; open, the areas, Not used and the two buttons', () => {
   installFakeDom();
   assert.equal(changesSection({ lines: [], open: false }), null);

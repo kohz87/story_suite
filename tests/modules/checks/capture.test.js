@@ -49,6 +49,6 @@ test('the vs name becomes the target person, and an unknown one is refused', () 
 
 test('the kind is always taught: its grammar is the fixed line, whatever the chat has on', () => {
     assert.equal(kind.grammar(), CHECKS_PROMPT_BLOCKS.find(block => block.id === 'checks.line.check').text);
-    assert.deepEqual(kind.heads, ['? check']);
+    assert.deepEqual(kind.heads, ['? check', '- check #']);
     assert.equal(typeof kind.apply, 'function');
 });

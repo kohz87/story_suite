@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sourceDir = join(here, '../../../modules/checks');
 
 test('the part: the checks domain, the two commands, the three queries and the one line kind', () => {
-    assert.deepEqual(Object.keys(part.commands).sort(), ['checks.actor', 'checks.roll']);
+    assert.deepEqual(Object.keys(part.commands).sort(), ['checks.actor', 'checks.roll', 'checks.unreached']);
     assert.deepEqual(Object.keys(part.queries).sort(), ['checks.policy', 'checks.recent', 'checks.results']);
     assert.deepEqual(Object.keys(part.domains), ['checks']);
     assert.equal(part.kinds.check, checkKind);

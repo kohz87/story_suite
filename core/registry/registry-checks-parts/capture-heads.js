@@ -6,9 +6,9 @@
  * (runtime-parts/version.js HOST_VERSION); a refused range it meets is told as one written for that old number.
  * `warn(message)`: where definition warnings and failed initial() calls go (default console.warn).
  */
-/** The heads a kind names for stray lines (`heads`: ['+ event', '- event']): only well-formed "op kind" strings; [] for none. */
+/** The heads a kind names for stray lines (`heads`: ['+ event', '- event']): only well-formed "op kind" strings, or "op kind #" (a stray line of it is taken only when a number follows the kind); [] for none. */
 export function headsOf(spec) {
-    return Array.isArray(spec?.heads) ? spec.heads.filter(head => typeof head === 'string' && /^[+\-~!?] \p{L}[\p{L}\p{N}_-]*$/u.test(head)) : [];
+    return Array.isArray(spec?.heads) ? spec.heads.filter(head => typeof head === 'string' && /^[+\-~!?] \p{L}[\p{L}\p{N}_-]*(?: #)?$/u.test(head)) : [];
 }
 
 /**

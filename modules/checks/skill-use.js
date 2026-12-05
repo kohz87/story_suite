@@ -9,6 +9,7 @@ import { ask } from './ask.js';
 import { RANK_NAMES } from './numbers-read.js';
 import { isRecord } from './is-record.js';
 import { strainPart, tryEffects } from '../skills/condition-try.js';
+import { marksOf, undoOf } from './skill-undo.js';
 
 const NONE = Object.freeze({ on: false, parts: Object.freeze([]), practise: () => null });
 
@@ -31,7 +32,7 @@ function partsOf(row, rarity, numbers, item = null) {
 }
 
 /**
- * → { on, parts, practise({ check, band }) → { taught?, told?, spent? } | null } for `skill` (`enabled`: skill-standing.js says whether this check gets a skill
+ * → { on, parts, practise({ check, band }) → { taught?, told?, spent?, undo? } | null } for `skill` (`enabled`: skill-standing.js says whether this check gets a skill
  * part; `spent`: the strain's line for a wound at Spent) as rolled by `roller`: { reader: true } for the reader, { person: { key, name } } for a person NPC State knows (`key`: the dossier's id), or
  * neither (a standalone actor who is not the reader: no skill). `dc`: the check's difficulty; `pass`: the rule mark skillsPass.
  */
@@ -51,13 +52,15 @@ export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers, dc,
         on: true,
         parts: [...partsOf(row, gear?.made === true ? gear.rarity : null, numbers, gear?.item), ...(strained ? spentParts(ctx, person, strain, numbers) : [])],
         practise: ({ check, band }) => {
+            const before = marksOf(ctx, person, row);
             const out = person ? ctx.call('people.practice', { id: person.key, skill: row.name, check, band, dc, ...rule }) : ctx.call('skills.practice', { skill: row.id, check, band, dc, ...rule });
             const result = out?.data?.v2?.result;
             const gained = Number.isSafeInteger(result?.gained) ? result.gained : 0;
             const taught = gained > 0 ? { gained, ...(typeof result.rankUp === 'string' && result.rankUp ? { rankUp: result.rankUp } : {}) } : null;
             // (after the die: the try's Strain, and a bad result's wound at Spent, count from the next try on)
             const spent = strained ? strainCall(ctx, person, row, { check, band, ...(pass ? { dc } : {}) }) : '';
-            return { ...(taught ? { taught, told: toldOf(person, row.name, result) } : {}), ...(spent ? { spent } : {}) };
+            const undo = undoOf(ctx, person, row, before, gained);
+            return { ...(taught ? { taught, told: toldOf(person, row.name, result) } : {}), ...(spent ? { spent } : {}), ...(undo ? { undo } : {}) };
         },
     };
 }
@@ -70,8 +73,10 @@ function untrained(ctx, person, dc, numbers) {
         on: true,
         parts: spentParts(ctx, person, { dc }, numbers),
         practise: ({ check, band }) => {
+            const before = marksOf(ctx, person, null);
             const spent = strainCall(ctx, person, null, { check, band, dc });
-            return spent ? { spent } : null;
+            const undo = undoOf(ctx, person, null, before, 0);
+            return spent || undo ? { ...(spent ? { spent } : {}), ...(undo ? { undo } : {}) } : null;
         },
     };
 }

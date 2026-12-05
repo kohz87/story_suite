@@ -3,9 +3,9 @@
 // message into a check line. The turn previews the roll for the prompt, then commits that seed
 // on the generated reply before its story lines. No change is stored on the previous reply.
 //
-// The model only proposes `? check <skill> — <what> | dc: …` or `none`; code reads the line with
-// Story Block's capture parser and commits one `system` command, `assist.precheck`, whose single
-// transaction:
+// The model only proposes `? check <skill> — <what> | dc: …` lines (up to 5 tries in order, companions' included) or `none`; code reads
+// them with Story Block's capture parser and commits one `system` command, `assist.precheck`, whose single
+// transaction (one line per try below):
 //   1. claims `assist:precheck:<key>` (the key is the reader's message: its index and a hash of its
 //      text), so the same message is never checked twice on this line of history; swiping or
 //      deleting the carrier the claim is on takes it back, like any other change;
@@ -24,4 +24,4 @@ export { PROMPT_BUDGET, MESSAGE_LIMIT, CLASSIFIER_HEAD, classifierPrompt } from 
 export { normalizeDc, checkLine } from './classifier-parts/check-line.js';
 export { parseClassifierAnswer } from './classifier-parts/answer.js';
 export { claimed, precheck } from './classifier-parts/precheck.js';
-export { ANSWER_TOKENS, ROLLED_LINE, createClassifier } from './classifier-parts/create.js';
+export { ANSWER_TOKENS, CHAIN_LINE, ROLLED_LINE, createClassifier } from './classifier-parts/create.js';

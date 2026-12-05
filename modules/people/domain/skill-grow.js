@@ -18,10 +18,13 @@ export const abilityAt = (record, name) => (Array.isArray(record?.abilities) ? r
 /** The claim a check's practice and a practice line share for one person's ability in one reply. */
 export const usedKey = (sid, id, row) => `people:used:${sid}:${gainKey(id, row)}`;
 
-/** Adds `points` (weighed by the rank) to ability `row` of person `id` in domain `domain`: the progressStep answer; nothing is written when it gains 0. */
+/**
+ * Adds `points` (weighed by the rank) to ability `row` of person `id` in domain `domain`: the progressStep answer; nothing is written when it gains 0.
+ * Points below 0 take back that much of the counted practice as it is (no weight): { gained } is then the points taken.
+ */
 export function growAbility(ctx, domain, id, row, points, numbers) {
     const slice = ctx.read(domain);
-    const step = progressStep(effective(slice, id, row), points, numbers);
+    const step = points < 0 ? { gained: Math.max(points, -gainOf(slice, id, row)) } : progressStep(effective(slice, id, row), points, numbers);
     if (!step.gained) return step;
     const total = gainOf(slice, id, row) + step.gained;
     const draft = ctx.draft(domain);

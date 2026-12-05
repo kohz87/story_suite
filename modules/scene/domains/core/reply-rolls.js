@@ -26,7 +26,8 @@ function checkRow(result, state, aside) {
     parts: (Array.isArray(result.modifiers) ? result.modifiers : []).filter(isRec).map(part => ({ label: text(part.reason), amount: part.amount })),
     total: result.total,
     band: BANDS[result.band] ?? null,
-    note: noteOf(aside, entry),
+    // (a pre-rolled try the story never got to shows that instead of its practice)
+    note: entry?.reached === false ? 'not reached' : noteOf(aside, entry),
   };
 }
 
@@ -54,10 +55,14 @@ export function replyRolls(state, args, tools, problems) {
   const seen = new Set();
   const rows = [];
   for (const receipt of receipts) {
-    const result = receipt.data?.v2?.result ?? fromLog(receipt.data?.check, state);
-    if (!isRec(result) || typeof result.check !== 'string' || !Number.isFinite(result.die) || seen.has(result.check)) continue;
-    seen.add(result.check);
-    rows.push(checkRow(result, state, receipt.data?.aside));
+    // (a pre-rolled list holds its rolls in order, `data.rolls`)
+    const made = Array.isArray(receipt.data?.rolls) ? receipt.data.rolls.map(roll => [fromLog(roll?.check, state), roll?.aside])
+      : [[receipt.data?.v2?.result ?? fromLog(receipt.data?.check, state), receipt.data?.aside]];
+    for (const [result, aside] of made) {
+      if (!isRec(result) || typeof result.check !== 'string' || !Number.isFinite(result.die) || seen.has(result.check)) continue;
+      seen.add(result.check);
+      rows.push(checkRow(result, state, aside));
+    }
   }
   return rows;
 }

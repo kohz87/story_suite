@@ -38,7 +38,9 @@ function strayClass(raw, heads, words, tag) {
     const kind = plural ? lower.slice(0, -1) : lower;
     const ascii = /^[+\-~!?]$/.test(op);
     const parsed = ascii ? parseLine(line) : { error: `it starts with "${op}", not one of + - ~ ! ?` };
-    const exact = ascii && !plural && gap === ' ' && heads.has(`${op} ${word}`) && (next === ' ' || next === '\t');
+    // (a head "op kind #" takes the line only when a number follows, so a story's bullet that starts with the kind word stays story)
+    const headed = heads.has(`${op} ${word}`) || (heads.has(`${op} ${word} #`) && /^\s*#?\d/u.test(line.slice(found[0].length - next.length)));
+    const exact = ascii && !plural && gap === ' ' && headed && (next === ' ' || next === '\t');
     // (What follows the op and the kind: the op itself is no sentence's end.)
     const why = parsed.error || !exact ? null : prose(line.slice(found[0].length - next.length), tag);
     const type = exact && !parsed.error && !why ? 'C' : 'N';
@@ -121,7 +123,7 @@ export function strayLines(mes, heads, { tag = 'Changes', from = 0, tail = false
     const known = heads instanceof Set ? heads : new Set(heads ?? []);
     const words = new Map();
     for (const head of known) {
-        const word = head.slice(2);
+        const word = head.slice(2).replace(/ #$/u, '');
         if (!words.has(word)) words.set(word, []);
         words.get(word).push(head);
     }

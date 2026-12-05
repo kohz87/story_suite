@@ -20,6 +20,7 @@
 // And for the new rule marks `skillsPass` and `formKeepsWear` (state hashes only).
 // And for the new rule mark `npcCondition` (state hashes only).
 // And for the new rule mark `normalWord` (state hashes only).
+// And for the new rule mark `rollChain` (state hashes only).
 // C1 patched the state hashes for the two removed v1 rule marks (`checks`, `diceInOrder`) only (with the marks put back, the old hashes matched).
 // B3 (bag drop 3) patched it by script for its intended changes only: the item line's gear words and the `~ you` line's outfit and look.
 // B1 (bag drop 1) patched the fixture by script (not re-recorded) for its intended changes only: the `? loot` grammar line is gone, the item grammar
