@@ -54,7 +54,8 @@ function pairUp(start, edited, turned) {
 export function carrierOps(before, parsed, refOf, pairs = []) {
   const start = [...before.carriers.values()].map(row => ({ ...row, stack: refOf(row) })).filter(row => row.stack);
   const startIds = new Map(start.map(row => [row.key, row.stack]));
-  const edited = [...parsed.carriers.values()];
+  // (a story mount's header is no carrier item: its move is bag-text-mounts.js's)
+  const edited = [...parsed.carriers.values()].filter(row => !row.story);
   const turns = turnedLines(start, edited, before.items);
   const { pairs: matched, guesses } = pairUp(start, edited, turns.turned);
   const ids = new Map();

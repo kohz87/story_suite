@@ -2,6 +2,7 @@
 import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTable } from '../tabs/bag/bag-table.js';
 import { openBagText } from '../tabs/bag/bag-text-window.js';
+import { saveBagText } from '../tabs/bag/bag-text-save.js';
 import { youTab } from '../tabs/you/you-tab.js';
 import { openEditWindow } from '../tabs/you/edit-window.js';
 import { writeId } from '../tabs/you/write-id.js';
@@ -57,12 +58,7 @@ export function createTabViews(ctx) {
     };
     if (tab === 'bag') {
       // (the Bag's one Edit: the whole Bag as Inventory Block text in a floating window, saved as one `inventory.bagEdit`)
-      const onBagEdit = vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: async payload => {
-        const answer = await port.command('inventory.bagEdit', payload);
-        if (answer?.ok === false) return answer;
-        ctx.refresh?.();
-        return answer;
-      } }) : null;
+      const onBagEdit = vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: (payload, mounts) => saveBagText(port, payload, mounts, () => ctx.refresh?.()) }) : null;
       // (owner, 3 Dec: a row opens nothing; the Bag's Edit is the one window)
       Object.assign(own, { onBagEdit });
     }

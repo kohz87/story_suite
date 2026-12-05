@@ -21,15 +21,15 @@ function pathOf(levels) {
 /**
  * The levels `below` a root of `owner` → `{ chain: [{ key, name }], path, numbered }`: the carriers from the outermost, then the category
  * path; `numbered` is true when the header's `number` belongs to the last carrier. `isCarrier(key)` answers whether a key is a carrier
- * another header or the Bag gives.
+ * another header or the Bag gives; `isMount(name)` whether a level names a story mount (bag-text-mounts.js).
  */
-export function levelsOf(owner, below, number, isCarrier) {
+export function levelsOf(owner, below, number, isCarrier, isMount = () => false) {
   const chain = [];
   const path = [];
   below.forEach((name, n) => {
     const key = carrierKey(owner, [...chain.map(row => row.name), name]);
     const last = n === below.length - 1;
-    if (!path.length && ((last && number !== null) || isCarrier(key) || knownCarrier(name))) chain.push({ key, name });
+    if (!path.length && ((last && number !== null) || isCarrier(key) || knownCarrier(name) || isMount(name))) chain.push({ key, name });
     else path.push(name);
   });
   const numbered = number !== null && below.length > 0 && !path.length;

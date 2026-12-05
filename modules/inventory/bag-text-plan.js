@@ -1,7 +1,8 @@
 // The edited Bag text as one Bag Edit (H20; H22 Bag v4): the text the window opened with and the text now, read and matched line to line
 // (bag-text-match.js) and carrier to carrier (bag-text-carriers.js), become the one `inventory.bagEdit` payload of the Save: renames,
 // counts, notes, groups and moves of your items, new items, deletes, keepsakes taken back, new, moved, renamed and deleted carriers and their
-// numbers (a thing you have turned into one included), and the limits written on a person or a place. Pure.
+// numbers (a thing you have turned into one included), and the limits written on a person or a place; a story mount's header moved is
+// not in that payload but in `mounts` (bag-text-mounts.js). Pure.
 
 import { parseBagText } from './bag-text-parse.js';
 import { matchBagLines } from './bag-text-match.js';
@@ -10,6 +11,7 @@ import { lineOps } from './bag-text-ops.js';
 import { carrierOps } from './bag-text-carriers.js';
 import { limitOps } from './bag-text-limits.js';
 import { readPurse } from './bag-text-purse.js';
+import { mountMoves } from './bag-text-mounts.js';
 
 // The purse line's change (H25): `{ op, errors, amount }`. `op` is the payload's `purse` (`{ amount, starting? }`) when the line reads as
 // another amount than the model's; `amount` what the purse is after the Save (null when the model has none). Removing the line changes nothing.
@@ -26,7 +28,7 @@ function purseOp(model, parsed) {
  * `model` gives each carrier's kind as stored.
  */
 export function readStart(model, start, ctx = {}) {
-  const before = parseBagText(start.text, ctx);
+  const before = parseBagText(start.text, { ...ctx, mounts: start.mounts });
   for (const item of before.items) item.ref = start.refs[item.line - 1] ?? null;
   const kinds = new Map((model?.items ?? []).filter(item => item.carrier).map(item => [item.stack, item.carrier.kind]));
   const known = new Map();
@@ -40,18 +42,19 @@ export function readStart(model, start, ctx = {}) {
 
 /**
  * `model` the Bag Edit model; `start` = `{ text, refs }` (bagText); `text` the edited text; `ctx` = `{ reader, people }` (parseBagText's).
- * → `{ payload, errors, parsed, fresh, purse }`: `payload` is null when nothing changed or a line is wrong; `errors` `[{ line, message }]` in line
+ * → `{ payload, errors, parsed, fresh, purse, mounts }`: `mounts` the `mounts.edit` payloads of the story mounts moved ([] while a line is
+ * wrong); `payload` is null when nothing else changed or a line is wrong; `errors` `[{ line, message }]` in line
  * order; `parsed` the edited text read (without a line a header turned into its carrier, which is shown as that header); `fresh` the keys
  * of its groups the start text did not have; `purse` what the purse is after the Save (H25: the purse line, sent as `purse` when it
  * changes, `starting` while `model.starting` says the story has not begun), null when the model has none.
  */
 export function planBagText(model, start, text, ctx = {}) {
   const { before, known } = readStart(model, start, ctx);
-  let parsed = parseBagText(text, { ...ctx, known });
+  let parsed = parseBagText(text, { ...ctx, known, mounts: start.mounts });
   const had = new Set(before.groups.map(group => group.key));
   const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
   const purse = purseOp(model, parsed);
-  const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh, purse: purse.amount });
+  const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh, purse: purse.amount, mounts: [] });
   if (parsed.errors.length || purse.errors.length) return done([...parsed.errors, ...purse.errors]);
   const matched = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
@@ -81,5 +84,5 @@ export function planBagText(model, start, text, ctx = {}) {
   if (limits.limits.length) payload.limits = limits.limits;
   if (limits.caps.length) payload.caps = limits.caps;
   if (purse.op) payload.purse = purse.op;
-  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount };
+  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: mountMoves(before, parsed, start.mounts) };
 }

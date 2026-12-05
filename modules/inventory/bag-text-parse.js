@@ -9,6 +9,7 @@ import { levelsOf, pathError, kindOfNew } from './bag-text-levels.js';
 import { pathKey } from './bag-path-ops.js';
 import { knownCarrier } from './carrier-names.js';
 import { MAX_NEST } from './container-nest.js';
+import { mountFinder, markMounts } from './bag-text-mounts.js';
 
 const low = text => String(text ?? '').toLowerCase();
 
@@ -16,14 +17,14 @@ const low = text => String(text ?? '').toLowerCase();
 export const groupKey = (root, carrier, path) => `${rootKey(root)}\u0002${carrier ?? ''}\u0002${pathKey(path)}`;
 
 // The carriers the headers give a number, by key → { number, line, name } (two passes, so a header may name a carrier given further down).
-function declared(lines, ctx, known, fail) {
+function declared(lines, ctx, known, isMount, fail) {
   const out = new Map();
   for (let pass = 0; pass < 2; pass += 1) {
     lines.forEach((line, index) => {
       if (line.kind !== 'header' || line.number === null) return;
       const read = rootOf(line.levels, ctx, line.number);
       if (read.error || !read.below.length) return;
-      const { chain, numbered } = levelsOf(ownerKey(read.root), read.below, line.number, key => out.has(key) || known.has(key));
+      const { chain, numbered } = levelsOf(ownerKey(read.root), read.below, line.number, key => out.has(key) || known.has(key), isMount);
       if (!numbered) return;
       const { key, name } = chain.at(-1);
       const had = out.get(key);
@@ -40,14 +41,17 @@ function declared(lines, ctx, known, fail) {
  * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, root, owner,
  * carrier, path, key }` (rarity: the one its name ends with, or null). `carriers`: Map key → `{ key, name, owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
  * `{ value, line }` (a person's base); `caps`: Map place key → `{ place, value, line }`. An error: `{ line, message }`. `ctx` = `{ reader,
- * people, known }`: `known` is a Map key → `{ carry, kind }` of the carriers the Bag has (the start text's).
+ * people, known, mounts }`: `known` is a Map key → `{ carry, kind }` of the carriers the Bag has (the start text's); `mounts` the story's
+ * mounts as bagText answers them: a carrier that is one has `story` (its name).
  */
 export function parseBagText(text, ctx = {}) {
   const lines = String(text ?? '').split(/\r?\n/).map(raw => (purseLineOf(raw) === null ? readBagLine(raw) : { kind: 'purse', text: purseLineOf(raw) }));
   const known = ctx.known instanceof Map ? ctx.known : new Map();
   const errors = [];
   const fail = (index, message) => errors.push({ line: index + 1, message: `Line ${index + 1}: ${message}` });
-  const numbers = declared(lines, ctx, known, fail);
+  const find = mountFinder(ctx.mounts);
+  const isMount = name => find(name) !== null;
+  const numbers = declared(lines, ctx, known, isMount, fail);
   const groups = [];
   const items = [];
   const carriers = new Map();
@@ -73,7 +77,7 @@ export function parseBagText(text, ctx = {}) {
     if (line.kind === 'header') {
       const read = rootOf(line.levels, ctx, line.number);
       const owner = read.error ? '' : ownerKey(read.root);
-      const levels = read.error ? null : levelsOf(owner, read.below, line.number, key => numbers.has(key) || known.has(key));
+      const levels = read.error ? null : levelsOf(owner, read.below, line.number, key => numbers.has(key) || known.has(key), isMount);
       const wrong = read.error ?? pathError(levels.path) ?? '';
       let message = wrong;
       if (!message && levels.chain.length > MAX_NEST) message = `bags sit at most ${MAX_NEST} deep, like [Carried > Leather pack > Pouch | 2].`;
@@ -111,5 +115,6 @@ export function parseBagText(text, ctx = {}) {
     group.items.push(item);
     items.push(item);
   });
+  markMounts({ carriers, groups }, find, fail);
   return { groups, items, errors: errors.sort((a, b) => a.line - b.line), carriers, limits, caps, purse };
 }

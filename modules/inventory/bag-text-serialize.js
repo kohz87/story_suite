@@ -1,7 +1,8 @@
 // The Bag as text (H20; H22 Bag v4): [Carried] with what you carry loose (by category), each bag you carry as [Carried > Leather pack | 10]
 // with what is in it; [Equipment > you] with what you wear, and your mounts and carts below it; each travelling companion's [Equipment > Ys |
 // 30] with their keepsakes and their carriers; and each place as [Assets > place] with what is there, a stabled mount with its load. A
-// carrier's header carries its number the first time; a blank line between groups. Pure over the Bag Edit model (bag-table-model.js).
+// carrier's header carries its number the first time; a blank line between groups. The story's own mounts and carts (`storyMounts`) are
+// headers too, after the carriers of whoever has them or of their place (bag-text-mounts.js). Pure over the Bag Edit model (bag-table-model.js).
 
 import { headerText, itemText } from './bag-text-line.js';
 import { rootLevels } from './bag-text-roots.js';
@@ -9,6 +10,7 @@ import { bagPathTree } from './bag-path-tree.js';
 import { byTop } from './container-tree.js';
 import { PERSON_BASE } from './load-people.js';
 import { BAG_PLACE } from './state.js';
+import { mountHeaders } from './bag-text-mounts.js';
 import { purseWords } from './bag-text-purse.js';
 
 // (a name or note may not hold the text's own marks: a bar would split it, and a level may not hold ">")
@@ -50,8 +52,9 @@ function carrierNames(items, isCarrier, parentOf) {
 /**
  * `model` (`{ items, people, limits?, caps?, purse?, currency? }`; items with `owner`, `carrier`, `ownPath`; people `[{ id, name, keepsakes }]`) → `{ text,
  * refs }`. `refs[n]` is what line n + 1 shows: `{ stack }` (an item), `{ keep: { person, name } }` (a keepsake), `{ carrier: stack }` (the
- * header that makes a carrier) or null (the purse line too: H25, first when `purse` is a number). `reader` names your Equipment group
- * (You when there is none, or when a traveller has that name).
+ * header that makes a carrier), `{ mount: name }` (a story mount's header) or null (the purse line too: H25, first when `purse` is a
+ * number). `reader` names your Equipment group (You when there is none, or when a traveller has that name). With story mounts the answer
+ * also has `mounts` (mountHeaders'), which parseBagText needs to know their headers.
  */
 export function bagText(model, { reader = '' } = {}) {
   const lines = [];
@@ -85,6 +88,9 @@ export function bagText(model, { reader = '' } = {}) {
     const levels = [...base, nameOf(box)];
     holding(levels, items.filter(item => parentOf(item) === box.stack), { number: box.carrier.carry, always: true, ref: { carrier: box.stack } });
   };
+  const mounts = mountHeaders(model?.storyMounts, [...items.map(item => item.name), ...items.map(nameOf), ...items.flatMap(item => (item.ownPath ?? []).slice(0, 1))]);
+  const storyMounts = (base, here) => mounts.filter(here).forEach(mount => header([...base, mount.shown], mount.carry, { mount: mount.name }));
+  const withOwner = owner => mount => mount.place === null && mount.owner === owner;
   // (H25: the purse first, as the card shows it, when the model has one)
   if (Number.isFinite(model?.purse)) { lines.push(`Purse: ${purseWords(model.purse, model.currency)}`); refs.push(null); }
   const top = item => !parentOf(item);
@@ -98,14 +104,21 @@ export function bagText(model, { reader = '' } = {}) {
   header(you, model?.limits?.party ?? null);
   rows(mine.filter(item => top(item) && wornHere(item) && !isCarrier(item)).map(item => ({ ...row(item), path: [] })));
   for (const box of mine.filter(item => top(item) && isCarrier(item) && !carriedBox(item))) carrier(you, box);
+  storyMounts(you, withOwner('party'));
   for (const person of people) {
     const levels = rootLevels({ kind: 'keep', person }, reader, people);
     header(levels, model?.limits?.[person.id] ?? PERSON_BASE);
     rows((person.keepsakes ?? []).map(entry => ({ name: plain(entry.name), qty: 1, note: plain(entry.description ?? ''), ref: { keep: { person: person.id, name: entry.name } } })));
     for (const box of items.filter(item => item.owner === person.id && item.place === null && top(item) && isCarrier(item))) carrier(levels, box);
+    storyMounts(levels, withOwner(person.id));
   }
-  const places = [...new Set([...items.filter(item => item.place !== null).map(item => item.place), ...Object.keys(model?.caps ?? {})])].sort();
+  const stabled = mounts.map(mount => mount.place).filter(place => place !== null);
+  const places = [...new Set([...items.filter(item => item.place !== null).map(item => item.place), ...Object.keys(model?.caps ?? {}), ...stabled])].sort();
   // (a place that only holds carriers, a stabled mule, is written by their headers alone)
-  for (const place of places) holding(rootLevels({ kind: 'asset', place }), items.filter(item => item.place === place && top(item)), { number: model?.caps?.[place] ?? null });
-  return { text: lines.join('\n'), refs };
+  for (const place of places) {
+    const base = rootLevels({ kind: 'asset', place });
+    holding(base, items.filter(item => item.place === place && top(item)), { number: model?.caps?.[place] ?? null });
+    storyMounts(base, mount => mount.place === place);
+  }
+  return { text: lines.join('\n'), refs, ...(mounts.length ? { mounts } : {}) };
 }

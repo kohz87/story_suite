@@ -1,7 +1,7 @@
 // Opens the Bag's Edit (H20; H22 Bag v4): the whole Bag as Inventory Block text in the shared edit window ("Edit the Bag"), the format's
 // help line with Copy / Paste / Undo all, the text on the left (bag-text-editor.js) and the Bag as it will look on the right, each person's
 // load first (bag-text-preview.js); on a phone Text | Preview switch between them. Save sends the whole edit as one inventory.bagEdit
-// (planBagText; the purse line's change too, H25) and waits while a line cannot be read; Cancel drops it. Styles: ui/css/bag-text-edit.css.
+// (planBagText; the purse line's change too, H25; a story mount's moved header goes with it) and waits while a line cannot be read; Cancel drops it. Styles: ui/css/bag-text-edit.css.
 
 import { h } from '../../kit/dom.js';
 import { openEditWindow } from '../../kit/edit-window.js';
@@ -18,14 +18,16 @@ const code = text => h('code', null, text);
 
 /**
  * Opens the window for `model` (the `inventory.bagEdit` answer). ctx = the edit window's (`doc`, `backStack`, `sheetHost`, `lift`). `reader`
- * names your Equipment group; `onSave(payload)` sends the edit and answers the engine's result (`{ ok: false, message }` keeps the window
- * open with the message). Returns the window handle with `text()` and `set(text)`.
+ * names your Equipment group; `onSave(payload, mounts)` sends the edit (`payload` null when only mounts moved; `mounts` planBagText's) and
+ * answers the engine's result (`{ ok: false, message }` keeps the window open with the message; with `stale` Save stays off: part of it was
+ * saved). Returns the window handle with `text()` and `set(text)`.
  */
 export function openBagText(ctx, model, { reader = '', onSave = null, clipboard } = {}) {
   const start = bagText(model, { reader });
   const people = { reader, people: model?.people ?? [] };
   let plan = planBagText(model, start, start.text, people);
   let win = null;
+  let stale = false;
   const preview = bagTextPreview({ ...people, here: model?.here ?? '' });
   const editor = bagTextEditor({ text: start.text, onInput: () => update() });
   const set = text => { editor.box.value = text; update(); };
@@ -55,14 +57,15 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
     const next = bagTextStatus(plan, loads);
     status.replaceChildren(next.el);
     win?.setError('');
-    win?.setSaveEnabled(next.ok);
+    win?.setSaveEnabled(next.ok && !stale);
   }
 
   function save() {
-    if (plan.errors.length) return false;
-    if (!plan.payload) return true;
-    return Promise.resolve(onSave?.(plan.payload)).then(answer => {
+    if (plan.errors.length || stale) return false;
+    if (!plan.payload && !plan.mounts.length) return true;
+    return Promise.resolve(onSave?.(plan.payload, plan.mounts)).then(answer => {
       if (answer?.ok === false) {
+        if (answer.stale) { stale = true; win.setSaveEnabled(false); }
         win.setError(answer.message || 'The Bag could not be changed.');
         return false;
       }

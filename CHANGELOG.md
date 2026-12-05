@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: mounts and carts from the story (a mule, a handcart) now show in the Bag under whoever has them or the place they are stabled.
 - NPC State: your own Refresh can now update a person's body or look when the model gives the new look from the story but forgets to say why.
 - NPC State: Refresh's note now says when it changed someone's body or forms, instead of calling them already consistent.
 - NPC State: Refresh now sees the body of someone in another shape (a beast in human form), so it can update that body when it changes, such as a creature that grew.
