@@ -13,7 +13,8 @@ let windowSeq = 0;
  * `content` (a node or an array of nodes: the editor's fields, put in the body before the focus goes to the first field), `body` is returned too for later additions.
  * `onSave()` (the edit's commit: it may return true, false, or a promise of either; `false`, or a throw, keeps the window open and shows the message; anything else closes it and calls onClose once),
  * `onCancel()` (Cancel, ✕, Escape and a Browser Back), `onClose()` (once, on every way out), `focus` (false to leave the focus on the window's close button rather than the first field).
- * The backdrop does not close it: a full form does not lose typed work on a stray click. Escape is handled here (preventDefault, so the back-stack does not also pop the game screen beneath).
+ * The backdrop does not close it: a full form does not lose typed work on a stray click. Escape is handled here (preventDefault, so the back-stack does not also pop the game screen beneath);
+ * a window hidden under the open suite takes neither Escape nor Back.
  * Focus goes back to the opener when focus was in the window or nowhere (the rule of kit/sheet.js).
  */
 export function openEditWindow(ctx = {}, options = {}) {
@@ -94,9 +95,14 @@ export function openEditWindow(ctx = {}, options = {}) {
     return commit(result);
   }
 
-  // Escape cancels the newest window only, wherever the focus is (a click on the title leaves it on the root): preventDefault makes the back-stack's own Escape handler ignore the key.
+  // A window outside the suite's layer while that layer is open (a reply card's, under the suite) is hidden: no key and no Back reaches it.
+  const covered = () => [...(doc.querySelectorAll?.('.su-layer') ?? [])].some(layer => layer.getAttribute('data-state') === 'open' && !layer.contains(host));
+  // (a key from the page itself, or from nowhere, names no host: it counts as the window's)
+  const elsewhere = target => Boolean(target) && target !== doc.body && target !== doc.documentElement && host.contains?.(target) !== true;
+
+  // Escape cancels the newest window only, wherever the focus is in its host (a click on the title leaves it on the root): preventDefault makes the back-stack's own Escape handler ignore the key.
   function onDocKey(event) {
-    if (event.key !== 'Escape' || !open || !isTopEditWindow(closeFromView)) return;
+    if (event.key !== 'Escape' || !open || !isTopEditWindow(closeFromView) || covered() || elsewhere(event.target)) return;
     event.preventDefault?.();
     event.stopPropagation?.();
     cancelNow();
@@ -115,7 +121,7 @@ export function openEditWindow(ctx = {}, options = {}) {
   host.appendChild(overlay);
   untrack = trackEditWindow(host, closeFromView);
   doc.addEventListener?.('keydown', onDocKey, true);
-  release = ctx.backStack?.push({ id: entryId, layer: 'sheet', close: () => { actions.onCancel?.(); finish(true); } }) ?? null;
+  release = ctx.backStack?.push({ id: entryId, layer: 'sheet', covered, close: () => { actions.onCancel?.(); finish(true); } }) ?? null;
   const first = focus ? body.querySelector?.('input, select, textarea') : null;
   (first ?? closeBtn).focus?.();
 

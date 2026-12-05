@@ -7,6 +7,10 @@ What changed in each release, in short. The full record of every change is in [t
 - People now have their own condition (a nosebleed, soaked, tipsy): the narrator can note it, and it shows as blue tags on their Here card beside any wound or strain.
 - A person's Here card now says what they are doing under their thought.
 - The dossier's Right now has a Condition box, and its Edit window calls the old status field Doing and adds a Condition field.
+- A person with a single keepsake or habit no longer has it cut into two bullets at a semicolon.
+- Settings › People: named numbers are small pills, units sit a space after their number, and long text boxes are compact; a five-digit number is no longer cut off in older browsers.
+- Editing one of your own card fields: after saving its narrator line, the field's window shows the new text.
+- The Trackers Edit button under a reply now opens its window on screen instead of behind the closed Story Suite.
 - Strain now depends on how hard a try is, not on the skill: ordinary tries cost nothing, a hard one tires a step, a very hard or near impossible one two, with or without a matching skill.
 - When a try fails while you or a companion are Spent, the narrator is told it already cost a wound.
 - The Rolls under a reply now say what they taught, like "Windsense +10 (65/100)", and every ability and skill shows its rank and practice, Novice included.

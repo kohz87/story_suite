@@ -40,6 +40,7 @@ export function createPromptBlocksSection(ctx) {
 
   const actions = {
     window: ctx,
+    rowOf,
     save: (id, scope, text) => onBlock('tools.prompt.save', id, { id, text, scope }, 'Saved. It applies from the next reply.'),
     reset,
     useNew,

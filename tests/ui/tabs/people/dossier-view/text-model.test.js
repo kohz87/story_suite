@@ -96,3 +96,9 @@ test('an array of unlabelled two-sentence items stays a list with labels kept', 
 test('labels: false leaves a leading word and colon as plain text', () => {
   assert.deepEqual(textModel('Last: she dropped it.', { labels: false }), { as: 'paragraphs', items: [{ label: null, text: 'Last: she dropped it.' }] });
 });
+
+test('an array of one item is that item whole: its "; " is not a split, and its label stays', () => {
+  assert.deepEqual(textModel(['Horn: A bone horn; it calls the beacon line.']), { as: 'paragraphs', items: [{ label: 'Horn', text: 'A bone horn; it calls the beacon line.' }] });
+  assert.deepEqual(textModel(['Never sits in public; checks her lantern every hour']), { as: 'paragraphs', items: [{ label: null, text: 'Never sits in public; checks her lantern every hour' }] });
+  assert.equal(textModel(['  ']), null);
+});

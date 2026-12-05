@@ -55,10 +55,11 @@
 /* The mock shows a number and a choice as plain bold text; the box comes back on hover and focus */
 .su-root .gframe .num input,.su-root .gframe .sel2{background:transparent;border-color:transparent;font-weight:800}
 .su-root .gframe .num input:hover,.su-root .gframe .num input:focus,.su-root .gframe .sel2:hover,.su-root .gframe .sel2:focus{background:var(--su-panel2);border-color:var(--gs-ctl)}
-.su-root .gframe .num input{width:5ch;min-width:2ch;text-align:right;padding-inline:4px}
+.su-root .gframe .num input{width:7ch;min-width:2ch;text-align:right;padding-inline:3px}
+/* A unit reads on from its number ("4 replies"): one space, the number's own colour and weight */
+.su-root .gframe .num{gap:0}.su-root .gframe .num>span:not(.use){color:inherit;font:800 12.5px var(--su-font)}
 .su-root .gframe .sel2{width:auto;min-width:0;padding-inline:4px}
 @supports (field-sizing:content){.su-root .gframe .num input{width:auto;field-sizing:content}.su-root .gframe .sel2{field-sizing:content}}
-.su-root .gframe .multi input{background:transparent;border-color:transparent;font-weight:800;padding-inline:3px}
 @media (pointer:coarse){.su-root .gframe .num input{min-width:44px}}
 .su-root .gframe .chips3 button{font:800 11px var(--su-font);border:1px solid var(--gs-ctl);border-radius:7px;padding:2px 8px;min-height:0}
 .su-root .gframe .sw{width:44px;margin:-11px 0}
@@ -142,8 +143,18 @@
  .su-root .gframe .setw2 .sseg2 button{min-height:40px}
  .su-root .gframe .sbar .psrch{height:44px}
 }
-.su-root .gframe .setw2 .multi{gap:6px 8px}.su-root .gframe .setw2 .multi label{min-height:0;gap:4px}.su-root .gframe .setw2 .multi input{width:4ch;min-width:2ch}
-@supports (field-sizing:content){.su-root .gframe .setw2 .multi input{width:auto;field-sizing:content}}
-@media (pointer:coarse){.su-root .gframe .setw2 .multi label{min-height:44px}}
+/* Named numbers are the mock's small bordered pills ("Trust 0"): under their label they start at the left, beside it they end at the right */
+.su-root .gframe :is(.setw2,.sresults) .srow[data-type="multi"]>.ctl{margin-left:0}
+.su-root .gframe :is(.setw2,.sresults) .multi{gap:4px;justify-content:flex-start}
+.su-root .gframe :is(.setw2,.sresults) .multi label{min-height:0;gap:3px;border:1px solid var(--gs-ctl);border-radius:7px;padding:1px 6px;font:800 11px/1.5 var(--su-font);color:var(--su-soft)}
+.su-root .gframe :is(.setw2,.sresults) .multi label:focus-within{border-color:var(--gs-accent)}
+.su-root .gframe :is(.setw2,.sresults) .multi input{width:5ch;min-width:1ch;min-height:0;padding:0;border:0;background:transparent;font:800 11px/1.5 var(--su-font);color:inherit;text-align:right}
+@supports (field-sizing:content){.su-root .gframe :is(.setw2,.sresults) .multi input{width:auto;field-sizing:content}}
+@media (pointer:coarse){.su-root .gframe :is(.setw2,.sresults) .multi label{min-height:44px;padding-inline:6px}.su-root .gframe :is(.setw2,.sresults) .multi input{min-height:42px;min-width:2ch}}
+/* People's one-line texts (Composition, Custom fields) are a small pill as wide as their words, cut with an ellipsis; empty, it is a small "—" */
+.su-root .gframe .setw2[data-category="people"] .srow.wide[data-type="txt"] .txt2{max-width:220px;padding:2px 9px;font:700 12px var(--su-font);color:var(--su-soft);text-overflow:ellipsis}
+.su-root .gframe .setw2[data-category="people"] .srow.wide[data-type="txt"] .txt2:placeholder-shown{width:5ch;text-align:center}
+@supports (field-sizing:content){.su-root .gframe .setw2[data-category="people"] .srow.wide[data-type="txt"] .txt2{width:auto;min-width:34px;field-sizing:content}}
+@media (pointer:coarse){.su-root .gframe .setw2[data-category="people"] .srow.wide[data-type="txt"] .txt2{min-width:44px}}
 /* The category heading already names the page: the prompts page's own title would show it twice */
 .su-root .gframe .pb-page > .pb-title{display:none}

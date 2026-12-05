@@ -73,8 +73,8 @@ export function createTabViews(ctx) {
       const openWindow = ctx.openWindow ?? (({ title, fill }) => fill(openEditWindow({ ...ctx, doc, backStack }, { title })));
       // (opening Edit stores the persona's name at once, so a line naming the reader finds them even when nothing is saved)
       const storeName = () => { const reader = String(vm.persona ?? '').trim().slice(0, 40); if (reader && reader !== vm.name) command('skills.apply', { write: writeId(), reader }); };
-      // (the Trackers Edit: the Trackers window, as Settings › Packs and trackers opens it)
-      own.onTrackers = () => openTrackersSheet({}, { port, doc, backStack });
+      // (the Trackers Edit: the Trackers window, as Settings › Packs and trackers opens it; from the reply card it takes the suite's layer, or it would open unseen in the shut suite)
+      own.onTrackers = () => openTrackersSheet({}, { port, doc, backStack, lift: ctx.lift });
       own.onEdit = vm.skillsOn === false ? null : () => storeName() ?? openWindow({ title: 'Edit skills', fill: win => win.body.appendChild(skillsEditor(vm.skills, { command, doc, persona: vm.persona ?? '', reader: vm.name ?? '', cancel: win.close, done: () => { win.close(); own.refresh(); } })) });
     }
     return build(vm, own);
