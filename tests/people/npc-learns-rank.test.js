@@ -18,8 +18,10 @@ test('a bracketed rank word is taken off the name and stored as the rank, any ca
     await s.say(['~ npc Oren | learns: Singing (Novice)']);
     await s.say(['~ npc Oren | learns: Song (of the sea) — old']);
     assert.deepEqual(oren(s).abilities.slice(1), [{ name: 'Lockpicking', description: '', rank: 6 }, { name: 'Singing', description: '' }, { name: 'Song (of the sea)', description: 'old' }]);
+    await s.say(['~ npc Oren | learns: Feint (Adept) - left - then right']);
+    assert.deepEqual(oren(s).abilities.at(-1), { name: 'Feint', description: 'left - then right', rank: 2 }, 'the description\'s own dashes stay as written');
     await s.say(['~ npc Oren | learns: shield wall (Expert)']);
-    assert.equal(oren(s).abilities.length, 4, 'the same ability at another rank is not added twice');
+    assert.equal(oren(s).abilities.length, 5, 'the same ability at another rank is not added twice');
     same(s);
 });
 

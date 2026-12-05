@@ -23,7 +23,7 @@ for (const [word, dc, difficulty] of [['very hard', 18, 'very hard'], ['near imp
     });
 }
 
-test('a pre-rolled check\'s practice is on its receipt and not in what the narrator is told', async t => {
+test('a pre-rolled check\'s practice is on its receipt and in its Rolls, not in its summary or what the narrator is told', async t => {
     let sdk;
     const director = createModule({ host: { settings: id => sdk?.settings(id) ?? {}, substitute: text => text } });
     const host = await createHost({ modules: [director, checksModule, skillsModule], callModel: async () => '? check Stealth — sneak past | dc: fair',
@@ -34,7 +34,9 @@ test('a pre-rolled check\'s practice is on its receipt and not in what the narra
     assert.equal((await sdk.command('skills.apply', { write: 'wr_create01', skills: [{ name: 'Stealth' }] }, { cause: 'ui' })).ok, true);
     const { request } = await host.send('I sneak past.', 'A shadow passes.');
     const receipt = host.store.receipts().map(item => item.receipt).filter(item => item.type === 'assist.precheck').at(-1);
-    assert.match(receipt.summary, / Stealth \+\d+ \(\d+\/100\)\.$/u);
+    assert.match(receipt.data.aside, /^Stealth \+\d+ \(\d+\/100\)$/u);
+    assert.doesNotMatch(receipt.summary, /\/100/u);
+    assert.equal(sdk.query('reply.rolls', { index: host.ctx.chat.length - 1 })[0]?.note, receipt.data.aside);
     const sent = JSON.stringify([request, host.st.promptLog]);
     assert.match(sent, /tries? Stealth|try Stealth/u);
     assert.doesNotMatch(sent, /Stealth \+\d+ \(/u);

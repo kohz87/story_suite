@@ -31,3 +31,13 @@ test('a stored row with no skill numbers at all still reads as Novice, 0 / 100, 
     assert.equal(section.querySelector('.dabv').textContent, '0 / 100');
     assert.equal(section.querySelector('.dabl').textContent, 'talks anyone round');
 });
+
+test('a Legend ability has no practice to gain: its rank alone, no bar and no "x / 100"', () => {
+    installFakeDom();
+    const vm = selectDossier({ dossier: { name: 'Sai', abilities: [{ name: 'Charm', description: 'talks anyone round', rank: 6 }] } });
+    assert.deepEqual(vm.abilities, [{ name: 'Charm', rank: 'Legend', line: 'talks anyone round' }]);
+    assert.deepEqual(vm.profile.abilities.map(([label]) => label), ['Charm · Legend']);
+    const section = abilitiesSection(vm);
+    assert.equal(section.querySelector('.dabr').textContent, 'Legend');
+    assert.deepEqual([section.querySelector('.dabb'), section.querySelector('.dabv')], [null, null]);
+});

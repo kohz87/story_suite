@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { begin, reply, sai, skills } from './host-setup.js';
 import { unmarked } from './skills-pass-helpers.js';
+import { peopleSkillLines } from '../../../modules/people/domain/skill-lines.js';
 
 async function party(t, { withYou = true } = {}) {
     const world = await begin(t);
@@ -72,4 +73,12 @@ test('without the mark, who: is not read: the line is the reader\'s, live and on
     assert.equal((await host.turn.reread(host.ctx.chat.length - 1)).ok, true);
     assert.equal(JSON.stringify(host.head()), before, 'Re-read == live');
     live('unmarked');
+});
+
+test('a companion line with no reply to count it on says so, not that the ability already grew', () => {
+    const ctx = { caller: 'skills', reply: { sid: null }, read: () => ({ npcs: { npc_sai: { name: 'Sai', abilities: [{ name: 'Lightning' }] } } }), claim: () => true, fail: (code, message) => { throw new Error(message); } };
+    const commands = peopleSkillLines('people');
+    for (const [command, more] of [['people.use', { gain: 1 }], ['people.train', { sessions: 1 }]]) {
+        assert.throws(() => commands[command].handler(ctx, { id: 'npc_sai', skill: 'Lightning', ...more }), /^Error: There is no reply to count this practice on; not used\.$/u);
+    }
 });

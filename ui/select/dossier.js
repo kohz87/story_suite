@@ -184,10 +184,12 @@ function customOf(dossier) {
 const skillRank = row => (Number.isInteger(row.rank) ? RANK_NAMES[clampRank(row.rank)] : text(row.rank) ?? RANK_NAMES[0]);
 const practiceOf = row => (Number.isFinite(row.practice) ? row.practice : Number.isInteger(row.progress) ? row.progress : 0);
 
-// NPC State's ability rows ({ name, description }) as the sheet's ability rows: every one with its rank word and its practice out of 100.
+const isTop = rank => rank === RANK_NAMES[RANK_NAMES.length - 1];
+
+// NPC State's ability rows ({ name, description }) as the sheet's ability rows: every one with its rank word and, below the top rank, its practice out of 100.
 function abilityRowsOf(list) {
   return (Array.isArray(list) ? list : []).filter(row => isRecord(row) && text(row.name)).map(row => ({
-    name: text(row.name), rank: skillRank(row), value: practiceOf(row), max: 100,
+    name: text(row.name), rank: skillRank(row), ...(isTop(skillRank(row)) ? {} : { value: practiceOf(row), max: 100 }),
     ...(text(row.description) ? { line: text(row.description) } : {}),
   }));
 }
@@ -202,10 +204,12 @@ const withSkills = dossier => {
     return now ? { ...row, rank: now.rank, progress: now.progress } : row;
   });
 };
-// An ability's name with its rank and practice: "Name · Rank, x / 100".
+// An ability's name with its rank and practice: "Name · Rank, x / 100"; at the top rank, which has no practice to gain, "Name · Rank".
 const skillName = row => {
   const name = text(row.name);
-  return name ? `${name} · ${skillRank(row)}, ${practiceOf(row)} / 100` : name;
+  if (!name) return name;
+  const rank = skillRank(row);
+  return isTop(rank) ? `${name} · ${rank}` : `${name} · ${rank}, ${practiceOf(row)} / 100`;
 };
 
 /**

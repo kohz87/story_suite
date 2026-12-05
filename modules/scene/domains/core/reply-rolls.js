@@ -7,8 +7,15 @@ const BANDS = Object.freeze({ great: 'great', success: 'success', 'at a cost': '
 const isRec = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => (typeof value === 'string' ? value.trim() : '');
 
+// What the roll gave, after the result: the receipt's own words (`data.aside`, "Windsense +10 (65/100)"), else what its history entry keeps ("practice +5").
+function noteOf(aside, entry) {
+  if (text(aside)) return text(aside);
+  const practice = entry?.practice;
+  return Number.isSafeInteger(practice?.gained) && practice.gained > 0 ? `practice +${practice.gained}${practice.rankUp ? `, reaches ${String(practice.rankUp).slice(0, 24)}` : ''}` : '';
+}
+
 // A `? check` rolled once (`data.v2.result` naming its entry in the roll history, which holds the skill, the roller and the difficulty's word).
-function checkRow(result, state) {
+function checkRow(result, state, aside) {
   const entry = state?.domains?.checks?.log?.[result.check];
   const actor = state?.domains?.checks?.policy?.actors?.[result.actor];
   return {
@@ -19,7 +26,7 @@ function checkRow(result, state) {
     parts: (Array.isArray(result.modifiers) ? result.modifiers : []).filter(isRec).map(part => ({ label: text(part.reason), amount: part.amount })),
     total: result.total,
     band: BANDS[result.band] ?? null,
-    note: Number.isSafeInteger(entry?.practice?.gained) && entry.practice.gained > 0 ? `practice +${entry.practice.gained}${entry.practice.rankUp ? `, reaches ${String(entry.practice.rankUp).slice(0, 24)}` : ''}` : '',
+    note: noteOf(aside, entry),
   };
 }
 
@@ -50,7 +57,7 @@ export function replyRolls(state, args, tools, problems) {
     const result = receipt.data?.v2?.result ?? fromLog(receipt.data?.check, state);
     if (!isRec(result) || typeof result.check !== 'string' || !Number.isFinite(result.die) || seen.has(result.check)) continue;
     seen.add(result.check);
-    rows.push(checkRow(result, state));
+    rows.push(checkRow(result, state, receipt.data?.aside));
   }
   return rows;
 }

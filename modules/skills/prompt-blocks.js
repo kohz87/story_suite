@@ -22,5 +22,5 @@ export const SKILLS_PROMPT_BLOCKS = Object.freeze([
     block('skills.line.rest', 'Rest line (read by the code)', 'format',
         '~ rest <who> | kind: night or short'),
     block('skills.teach.wounds', 'Wounds and strain: how they work', 'wording',
-        'Wounds and strain: a blow is a hit line; a skill try costs its strain by itself; a night\'s rest clears strain, a short one takes a step off. Wounds heal with days.'),
+        'Wounds and strain: a blow is a hit line; a hard try strains the one trying, a very hard one more; a night\'s rest clears strain, a short one takes a step off. Wounds heal with days.'),
 ]);

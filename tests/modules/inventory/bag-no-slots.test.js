@@ -78,7 +78,7 @@ test('"(uncommon)" at the end of a name sets the rarity, the text writes it back
   assert.equal(plan(host, now => now.replace(' (uncommon)', '')).payload, null, 'no bracket keeps the rarity it has');
   await host.send('I shoot.', reply('You draw.', ['? check Archery — the far mark with the bow | dc: hard']));
   const row = host.sdk.query('checks.recent', {}).at(-1);
-  assert.deepEqual(row.parts.map(part => [part.reason, part.amount]), [['Archery (Adept)', 4], ['Horn-nocked yew bow (uncommon)', 1]]);
+  assert.deepEqual(row.parts.map(part => [part.reason, part.amount]), [['Archery (Adept)', 6], ['Horn-nocked yew bow (uncommon)', 1]]);
   await save(host, now => now.replace('Horn-nocked yew bow (uncommon)', 'Horn-nocked yew bow (common)'));
   assert.equal(host.head().domains.inventory.defs[bow.def].rarity, 'common', '"(common)" sets common');
   await same(t, host, 'rarity');

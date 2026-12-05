@@ -14,5 +14,5 @@ export const CHECKS_PROMPT_BLOCKS = Object.freeze([
     block('checks.teach.roll', 'Checks: who rolls', 'wording',
         'Code rolls; the result comes under [Happened]. Never choose it or roll the same try again.'),
     block('checks.teach.tell', 'Checks: how to tell a result', 'wording',
-        'Tell it as given: great success (more than asked), success, success at a cost (it works, the price shows), failure (it fails, the world moves).'),
+        'Tell it as given: great success (more than asked), success, success at a cost (it works, the price shows), failure (it fails, the world moves). A failure or a cost may hurt the one trying: then write a hit line, unless [Happened] already shows the wound.'),
 ]);

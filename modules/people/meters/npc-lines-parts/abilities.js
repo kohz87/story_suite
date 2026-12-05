@@ -7,15 +7,17 @@ import { BUILT_IN_LIMITS, normalizeStoryList } from '../../core/core-record-part
 import { RANK_NAMES, rankIndexOf } from '../../../skills/ranks.js';
 
 const DASH = /\s+[—–-]\s+/;
-const pairOf = text => normalizeStoryList([clean(text, 400)], 1)[0] ?? null;
+const pairOf = (text, asWritten = false) => normalizeStoryList([clean(text, 400)], 1, { asWritten })[0] ?? null;
 const has = (list, name) => (Array.isArray(list) ? list : []).some(entry => String(entry?.name ?? '').toLowerCase() === name.toLowerCase());
 
 // (rule mark skillsPass) "Shield wall (Apprentice) — …": a rank word in brackets at the end of the name is the ability's rank, not part of the name.
 function ranked(text) {
-    const [head, ...rest] = clean(text, 400).split(DASH);
-    const found = /^(.*?\S)\s*\(\s*([^()]+?)\s*\)$/u.exec(head.trim());
+    const whole = clean(text, 400);
+    const dash = DASH.exec(whole);
+    const found = /^(.*?\S)\s*\(\s*([^()]+?)\s*\)$/u.exec(whole.slice(0, dash?.index).trim());
     const rank = found ? rankIndexOf(found[2]) : null;
-    return rank === null ? { text } : { text: [found[1], ...rest].join(' — '), ...(rank > 0 ? { rank: RANK_NAMES[rank] } : {}) };
+    // (only the name is rewritten: the dash and the description stay as written)
+    return rank === null ? { text } : { text: `${found[1]}${dash ? whole.slice(dash.index) : ''}`, ...(rank > 0 ? { rank: RANK_NAMES[rank] } : {}) };
 }
 
 /** → { set: { learns?, learnsRank?, keepsake? }, problems }; `held`: the dossier record; `pass`: the rule mark skillsPass. `learns` is "Name — description" (`learnsRank` its rank above Novice); `keepsake` is "+ Name — description" or "- Name". */
@@ -24,7 +26,7 @@ export function abilityFields(fields, held, pass = false) {
     const problems = [];
     if (fields.learns !== undefined) {
         const learnt = pass ? ranked(fields.learns) : { text: fields.learns };
-        const pair = pairOf(learnt.text);
+        const pair = pairOf(learnt.text, pass);
         if (!pair) problems.push(`learns: "${clean(fields.learns, 40)}" names no ability; not used.`);
         else if (has(held?.abilities, pair.name)) problems.push(`${pair.name} is already one of their abilities; not added again.`);
         else if ((Array.isArray(held?.abilities) ? held.abilities.length : 0) >= BUILT_IN_LIMITS.abilities) problems.push(`They already have ${BUILT_IN_LIMITS.abilities} abilities; "${pair.name}" not added.`);

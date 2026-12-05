@@ -1,7 +1,7 @@
 // The skill part of one check, when the Skills switch is on: the roller's own skill by the name the check gives (the reader's: skills.skill; a
 // person's, from their dossier: people.skill), the rank's and the gear's bonus from the Check numbers, the harder try of someone Spent, and the
-// practice (with what the receipt shows of it) and Strain the roll costs. Under the rule mark skillsPass the difficulty sets the Strain.
-// Checks work without it: with the switch off, or no such skill, nothing is added and nothing is practised. The gear's rarity is asked of the
+// practice (with what the receipt shows of it) and Strain the roll costs. Under the rule mark skillsPass the difficulty sets the Strain, with or
+// without a matching skill. Checks work without it: with the switch off nothing is added; with no such skill nothing is practised. The gear's rarity is asked of the
 // Bag (`inventory.tryGear({ owner, words }) -> { made, rarity, item }`: owner 'party' for the reader, else the dossier's id; words: the skill and
 // what is tried); with no answer, or no piece made for the try, the gear adds +0.
 
@@ -31,8 +31,8 @@ function partsOf(row, rarity, numbers, item = null) {
 }
 
 /**
- * → { on, parts, practise({ check, band }) → { taught, told } | null } for `skill` (`enabled`: skill-standing.js says whether this check gets a skill
- * part) as rolled by `roller`: { reader: true } for the reader, { person: { key, name } } for a person NPC State knows (`key`: the dossier's id), or
+ * → { on, parts, practise({ check, band }) → { taught?, told?, spent? } | null } for `skill` (`enabled`: skill-standing.js says whether this check gets a skill
+ * part; `spent`: the strain's line for a wound at Spent) as rolled by `roller`: { reader: true } for the reader, { person: { key, name } } for a person NPC State knows (`key`: the dossier's id), or
  * neither (a standalone actor who is not the reader: no skill). `dc`: the check's difficulty; `pass`: the rule mark skillsPass.
  */
 export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers, dc, pass = false }) {
@@ -40,7 +40,7 @@ export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers, dc,
     const person = roller.person ?? null;
     if (!person && !roller.reader) return NONE;
     const found = person ? ask(ctx, 'people.skill', { id: person.key, name: skill }) : ask(ctx, 'skills.skill', { name: skill });
-    if (!isRecord(found.value)) return NONE;
+    if (!isRecord(found.value)) return pass ? untrained(ctx, person, dc, numbers) : NONE;
     const row = found.value;
     const gear = ask(ctx, 'inventory.tryGear', { owner: person?.key ?? 'party', words: [row.name, tried] }).value;
     // (the try as Strain reads it: the difficulty under skillsPass, else the skill's own cost)
@@ -56,14 +56,32 @@ export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers, dc,
             const gained = Number.isSafeInteger(result?.gained) ? result.gained : 0;
             const taught = gained > 0 ? { gained, ...(typeof result.rankUp === 'string' && result.rankUp ? { rankUp: result.rankUp } : {}) } : null;
             // (after the die: the try's Strain, and a bad result's wound at Spent, count from the next try on)
-            if (strained) {
-                const given = pass ? { dc } : {};
-                if (person) ctx.call('people.strain', { id: person.key, skill: row.name, check, band, ...given });
-                else ctx.call('skills.strain', { skill: row.id, check, band, ...given });
-            }
-            return taught ? { taught, told: toldOf(person, row.name, result) } : null;
+            const spent = strained ? strainCall(ctx, person, row, { check, band, ...(pass ? { dc } : {}) }) : '';
+            return { ...(taught ? { taught, told: toldOf(person, row.name, result) } : {}), ...(spent ? { spent } : {}) };
         },
     };
+}
+
+// (skillsPass) A roll with no matching skill still strains from the hard word's number. `on` is true then, so a Re-read keeps the shape
+// (skill-standing.js): it strains again, and with Skills off at the first play it does not.
+function untrained(ctx, person, dc, numbers) {
+    if (tryEffects({ strain: 0, dc, band: 'success', numbers }).strainSteps === 0) return NONE;
+    return {
+        on: true,
+        parts: spentParts(ctx, person, { dc }, numbers),
+        practise: ({ check, band }) => {
+            const spent = strainCall(ctx, person, null, { check, band, dc });
+            return spent ? { spent } : null;
+        },
+    };
+}
+
+/** Writes the try's Strain (`row`: the skill used, or null): the line the strain tells, or ''. */
+function strainCall(ctx, person, row, given) {
+    const out = person
+        ? ctx.call('people.strain', { id: person.key, ...(row ? { skill: row.name } : {}), ...given })
+        : ctx.call('skills.strain', { ...(row ? { skill: row.id } : {}), ...given });
+    return out?.narrate === true ? out.summary : '';
 }
 
 /** A straining try by someone already Spent is harder: that part, or none. */

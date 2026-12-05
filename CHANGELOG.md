@@ -4,8 +4,9 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
-- Strain now depends on how hard a try is, not on the skill: ordinary tries cost nothing, a hard one tires a step, a very hard or near impossible one two.
-- Rolls now say what they taught, like "Windsense +10 (65/100)", and every ability and skill shows its rank and practice, Novice included.
+- Strain now depends on how hard a try is, not on the skill: ordinary tries cost nothing, a hard one tires a step, a very hard or near impossible one two, with or without a matching skill.
+- When a try fails while you or a companion are Spent, the narrator is told it already cost a wound.
+- The Rolls under a reply now say what they taught, like "Windsense +10 (65/100)", and every ability and skill shows its rank and practice, Novice included.
 - Companions can practise and train: the narrator can credit a person travelling with you, and an ability they learn can start above Novice.
 - Skills grow faster, and new defaults make an ordinary risky try 14, hard 16 and very hard 18, with bigger rank bonuses. Numbers you set yourself stay.
 - The roll before a reply is now asked for only when failing matters, and it can call a try fair, very hard or near impossible.

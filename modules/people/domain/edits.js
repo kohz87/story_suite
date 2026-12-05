@@ -50,7 +50,8 @@ function writeList(record, key, max, entries) {
     const next = normalizeStoryList([...list, ...entries], max);
     if (next.length) record[key] = next; else delete record[key];
 }
-const learnt = (text, rank) => (rank ? { ...normalizeStoryList([text], 1)[0], rank } : text);
+// (rule mark skillsPass, `asWritten`: the learned ability's description keeps its own dashes)
+const learnt = (text, rank, asWritten) => (rank || asWritten ? { ...normalizeStoryList([text], 1, { asWritten })[0], ...(rank ? { rank } : {}) } : text);
 // `aka` adds one alias (another name the story uses for them), unique without regard to case, at most ALIASES_MAX.
 function writeAlias(record, text) {
     const aliases = Array.isArray(record.aliases) ? record.aliases.filter(item => typeof item === 'string') : [];
@@ -94,7 +95,7 @@ export function peopleEdits(domain) {
                     }
                     if (name === 'level') { if (/^\d+$/.test(fields.level ?? '')) writeLevel(record, fields.level); continue; }
                     // (`learnsRank`, rule mark skillsPass: the rank the learned ability is stored at, ./skill-grow.js reads it as the row's base)
-                    if (name === 'learns') { if (fields.learns) writeList(record, 'abilities', BUILT_IN_LIMITS.abilities, [learnt(fields.learns, fields.learnsRank)]); continue; }
+                    if (name === 'learns') { if (fields.learns) writeList(record, 'abilities', BUILT_IN_LIMITS.abilities, [learnt(fields.learns, fields.learnsRank, ctx.carrier?.rules?.includes('skillsPass') === true)]); continue; }
                     if (name === 'learnsRank') continue;
                     if (name === 'keepsake') { if (fields.keepsake) writeKeepsake(record, fields.keepsake); continue; }
                     if (name === 'aka') { if (fields.aka) writeAlias(record, fields.aka); continue; }

@@ -21,6 +21,13 @@ function found(ctx, domain, payload, command) {
     return { record, row: record.abilities[at] };
 }
 
+// The reply a line's growth is counted on, or a refusal: with none there is nothing to count it against.
+function replyOf(ctx) {
+    const sid = ctx.reply?.sid ?? null;
+    if (!sid) ctx.fail('REFUSED', 'There is no reply to count this practice on; not used.');
+    return sid;
+}
+
 function done(command, id, name, verb, card, step) {
     const reached = step.rankUp ? ` (reaches ${step.rankUp})` : '';
     const result = { person: id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
@@ -35,8 +42,8 @@ export function peopleSkillLines(domain) {
             handler(ctx, payload) {
                 const { record, row } = found(ctx, domain, payload, 'people.use');
                 if (![1, 2, 3].includes(payload.gain)) ctx.fail('INVALID', 'gain is 1, 2 or 3.');
-                const sid = ctx.reply?.sid ?? null;
-                if (!sid || !ctx.claim(usedKey(sid, payload.id, row))) ctx.fail('LIMITED', `${record.name}: ${row.name} already grew in this reply (a check or another practice line).`);
+                const sid = replyOf(ctx);
+                if (!ctx.claim(usedKey(sid, payload.id, row))) ctx.fail('LIMITED', `${record.name}: ${row.name} already grew in this reply (a check or another practice line).`);
                 const numbers = checkNumbers(ctx);
                 const step = growAbility(ctx, domain, payload.id, row, numbers.practice.use[payload.gain - 1], numbers);
                 return done('people.use', payload.id, `${record.name}: ${row.name}`, 'practised', 'practice', step);
@@ -47,8 +54,8 @@ export function peopleSkillLines(domain) {
             handler(ctx, payload) {
                 const { record, row } = found(ctx, domain, payload, 'people.train');
                 if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1 || payload.sessions > MAX_SESSIONS) ctx.fail('INVALID', `sessions is a whole number from 1 to ${MAX_SESSIONS}.`);
-                const sid = ctx.reply?.sid ?? null;
-                if (!sid || !ctx.claim(`people:train:${usedKey(sid, payload.id, row)}`)) ctx.fail('LIMITED', `${record.name}: ${row.name} was already trained in this reply.`);
+                const sid = replyOf(ctx);
+                if (!ctx.claim(`people:train:${usedKey(sid, payload.id, row)}`)) ctx.fail('LIMITED', `${record.name}: ${row.name} was already trained in this reply.`);
                 const numbers = checkNumbers(ctx);
                 const step = growAbility(ctx, domain, payload.id, row, trainPoints(payload.sessions, daysMoved(ctx)), numbers);
                 return done('people.train', payload.id, `${record.name}: ${row.name}`, 'trained', 'training', step);

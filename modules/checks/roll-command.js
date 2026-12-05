@@ -121,18 +121,18 @@ export function checksRoll(ctx, payload) {
     const who = person?.name ?? actor?.name ?? 'You';
     log[id] = resultRow({ id, evidence: payload.evidence, seq, actor: actorId ?? null, who, skill, stat, difficulty, dc, die, parts: modifiers, mod, total, band });
     for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
-    // (what the roll taught, for the reply's Rolls: "practice +5"; kept on the row only when it taught something)
-    const { taught, told } = use.practise({ check: id, band }) ?? {};
+    // (what the roll taught, for the reply's Rolls: "practice +5"; kept on the row only when it taught something. `spent`: the wound a try
+    // at Spent cost under skillsPass, told with the result)
+    const { taught, told, spent } = use.practise({ check: id, band }) ?? {};
     // (a companion's is kept on the row only under skillsPass: an older reply's Re-read stores the row it stored)
     if (taught && (!person || pass)) log[id].practice = taught;
 
     const sign = mod >= 0 ? `+${mod}` : String(mod);
     const result = { check: id, request: request.slice(0, 16), skill: use.on === true, actor: actorId ?? null, die, modifiers, mod, total, dc, band };
-    // (`aside`: the practice the receipt shows after the result; the narrator is not told it, core/prompt-parts/receipt-cue.js)
-    const aside = told ? ` ${told}.` : '';
+    // (`data.aside`: the practice the reply's Rolls show after the result. It stays out of the summary, which the narrator and the story's day facts read.)
     return {
-        summary: `${who} ${actor || person ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.${aside}`,
+        summary: `${who} ${actor || person ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.${spent ? ` ${spent}` : ''}`,
         narrate: true,
-        data: { v2: { key: `check:${id}`, result }, ...(aside ? { aside } : {}) },
+        data: { v2: { key: `check:${id}`, result }, ...(told ? { aside: told } : {}) },
     };
 }

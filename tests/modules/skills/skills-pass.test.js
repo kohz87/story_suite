@@ -1,5 +1,5 @@
 // The rule mark `skillsPass` on the real host (owner, 5 Dec): Strain follows the check's difficulty, not the skill's cost tag; the new check numbers
-// apply; and a reply without the mark rolls, strains and practises as before. A roll's receipt shows its practice, which the narrator is not told.
+// apply; and a reply without the mark rolls, strains and practises as before. A roll's practice is on its receipt's data and in its Rolls, never in its summary.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { added, begin, checks, reply, sai, skills } from './host-setup.js';
@@ -60,14 +60,23 @@ test('a reply without the mark strains by the skill\'s cost and reads the old nu
     live('unmarked');
 });
 
-test('a roll\'s receipt shows its practice, the reader\'s and a companion\'s; the narrator is told the result only', async t => {
+const rolls = host => host.sdk.query('reply.rolls', { index: host.ctx.chat.length - 1 });
+
+test('a roll\'s practice is on its receipt\'s data and in its Rolls, the reader\'s and a companion\'s, after a reload too; no summary has it', async t => {
     const { host } = await begin(t);
     await host.send('1.', reply('Draw.', '? check Archery — the mark | dc: fair', '? check Lightning — the gate | who: Sai | dc: fair'));
     const [mine, theirs] = rolled(host);
     const row = host.sdk.query('skills.skill', { name: 'Archery' });
-    assert.ok(mine.summary.endsWith(`. Archery +${row.progress} (${row.progress}/100).`), mine.summary);
-    assert.match(mine.summary, /^You try Archery: d20 \d+ \+6 = \d+ against 12, /u);
-    assert.ok(theirs.summary.endsWith(`. Sai: Lightning +${sai(host).progress} (${sai(host).progress}/100).`), theirs.summary);
+    const told = [`Archery +${row.progress} (${row.progress}/100)`, `Sai: Lightning +${sai(host).progress} (${sai(host).progress}/100)`];
+    assert.deepEqual([mine.data.aside, theirs.data.aside], told);
+    assert.match(mine.summary, /^You try Archery: d20 \d+ \+6 = \d+ against 12, (a great success|success|success at a cost|a failure)\.$/u);
+    assert.doesNotMatch(theirs.summary, /\/100/u);
+    assert.deepEqual(rolls(host).map(item => item.note), told);
+    await host.store.flush();
+    const meta = structuredClone(host.ctx.chatMetadata);
+    await host.st.loadChat(structuredClone(host.ctx.chat), 'reloaded');
+    host.ctx.chatMetadata = meta;
+    assert.deepEqual(rolls(host).map(item => item.note), told, 'reload');
     const { request } = await host.send('Go on.', 'You go on.');
     const sent = JSON.stringify(request.chat);
     assert.match(sent, /You try Archery: d20 [^.]*\./u);
@@ -79,8 +88,8 @@ test('a rank reached by a roll is told with it; no practice, nothing', async t =
     const set = (write, progress, rank) => host.sdk.command('skills.apply', { write, skills: [{ name: 'Archery', rank, progress }] }, { cause: 'ui' });
     assert.equal((await set('wr_set00001', 99, 'Adept')).ok, true);
     await host.send('1.', reply('Draw.', '? check Archery — the mark | dc: fair'));
-    assert.match(rolled(host).at(-1).summary, / Archery \+\d+ \(reaches Expert, \d+\/100\)\.$/u);
+    assert.match(rolled(host).at(-1).data.aside, /^Archery \+\d+ \(reaches Expert, \d+\/100\)$/u);
     assert.equal((await set('wr_set00002', 0, 'Legend')).ok, true);
     await host.send('2.', reply('Draw.', '? check Archery — again | dc: fair'));
-    assert.match(rolled(host).at(-1).summary, /, (a great success|success|success at a cost|a failure)\.$/u);
+    assert.equal(rolled(host).at(-1).data.aside, undefined);
 });
