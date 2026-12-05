@@ -16,7 +16,7 @@ const TIME = /^(\d{1,2}):(\d{2})$/;
 function split(text) {
     const found = {};
     const errors = [];
-    String(text ?? '').split('\n').forEach((raw, at) => {
+    String(text ?? '').split(/\r\n?|\n/).forEach((raw, at) => {
         const line = at + 1;
         if (!raw.trim()) return;
         const part = /^\s*([a-z]+)\s*:(.*)$/i.exec(raw);

@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { greetingStartOf } from '../../../../core/start-line.js';
 import { runChatStart } from '../../../../core/turn/chat-start.js';
 import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
@@ -80,11 +79,4 @@ test('with no Director to answer, the place is committed on its own', async () =
     const out = await step([[PLACE]]);
     assert.deepEqual(out.types, [PLACE.type]);
     assert.equal(out.committed, true);
-});
-
-test('a reader who wrote twice is past the line, a retried reply too; only a start being made again reads it', () => {
-    const view = { chat: { greeting: '<!-- ~ start 599-10-01 -->', readers: 2 }, rule: () => true, state: {}, query: () => null };
-    assert.equal(greetingStartOf(view, { commit: true }), null);
-    assert.equal(greetingStartOf(view, { commit: true, again: true }), null);
-    assert.ok(greetingStartOf(view, { commit: true, restart: true }));
 });

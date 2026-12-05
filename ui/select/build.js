@@ -118,10 +118,10 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       // (the modules' cards are the head reply's, left out when no card answers)
       const replyCards = replyCardsOf(cards?.head?.());
       const replies = selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) });
-      return { replies: withStartCard(replies, { read, chat, receipts: sdk?.receipts?.() ?? [] }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
+      return { replies: withStartCard(replies, { read, chat, view: () => sdk?.view?.(), receipts: sdk?.receipts?.() ?? [] }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
     },
     // The Set start window (the greeting's card before the first reply).
-    startSetup: read => selectStartSetup(read, { chat: ctx()?.chat ?? [], persona: String(ctx()?.name1 ?? '') }),
+    startSetup: read => selectStartSetup(read, { context: ctx(), persona: String(ctx()?.name1 ?? '') }),
     // The You tab: every skill (the condition is the card's), then the trackers whose Show in You is on.
     you: read => {
       return { ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };

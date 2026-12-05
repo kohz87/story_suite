@@ -1,20 +1,28 @@
 // Writes the Set start window's start line into the greeting (message 0) through SillyTavern: the text and its shown swipe, told as an edit of that
-// message and saved with the chat. The greeting stays the one source: the first reply reads the line from it.
+// message and saved with the chat. The greeting stays the one source: the first reply reads the line from it. Only while the start is still to be made.
 
 import { findStartLines, withStartLine } from '../../core/start-line.js';
-import { beforeFirstReply } from '../select/start-card.js';
+import { startRefusal } from '../select/start-card.js';
+import { openedFor } from '../select/start-setup.js';
 
 const refused = (message, code = 'REFUSED') => ({ ok: false, code, message });
 
 // One start line on its own, or nothing.
 const oneLine = line => line === '' || (findStartLines(line).length === 1 && findStartLines(line)[0].alone && !/[\r\n]/.test(line));
 
-/** `context()` is SillyTavern's getContext; `{ line }` composeStartLine's comment, '' to take the greeting's line out. → `{ ok }` or `{ ok: false, code, message }`. */
-export async function setStartCommand(context, { line } = {}) {
+/**
+ * `context()` is SillyTavern's getContext; `{ line, opened }`: composeStartLine's comment ('' to take the greeting's line out) and the window's
+ * selectStartSetup `opened`; `sdk` the engine's; `generating()` whether SillyTavern is writing a reply now. All is checked at the moment of Save.
+ * → `{ ok }` or `{ ok: false, code, message }`.
+ */
+export async function setStartCommand(context, { line, opened } = {}, { sdk = null, generating = () => false } = {}) {
   const ctx = context?.();
   if (!ctx || !Array.isArray(ctx.chat)) return refused('No chat is open.');
   if (typeof line !== 'string' || !oneLine(line)) return refused('That is not a start line.', 'INVALID');
-  if (!beforeFirstReply(ctx.chat)) return refused('The story already has a reply, so its start stays as it is.');
+  if (opened !== openedFor(ctx)) return refused('Another chat or greeting is open now, so nothing was saved. Close this window and open Set start again.');
+  if (generating()) return refused('A reply is being written, so the start cannot be changed now.');
+  const why = startRefusal({ chat: ctx.chat, view: () => sdk?.view?.(), receipts: sdk?.receipts?.() ?? [] });
+  if (why) return refused(why);
   const message = ctx.chat[0];
   const before = String(message.mes ?? '');
   const text = withStartLine(before, line);

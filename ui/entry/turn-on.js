@@ -55,7 +55,7 @@ function addStyles(doc, base) {
 export function turnOn({ doc, base, ctx, StoryBlock }) {
   const links = addStyles(doc, base);
   const prefs = { chat: chatPrefs(ctx), device: userFolds(ctx) };
-  const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, StoryBlock.cards), prefs, offer: liveOffer, screens: { open: (...args) => plugged?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error), chat: ctx });
+  const port = createSbPort({ sdk: StoryBlock.sdk, writes: StoryBlock.writes, tools: StoryBlock.tools, packs: PACKS_HANDLE, selectors: buildSelectors(ctx, StoryBlock.sdk, StoryBlock.tools, StoryBlock.cards), prefs, offer: liveOffer, screens: { open: (...args) => plugged?.open(...args) ?? false }, onError: (tab, error) => console.warn(`[Story Suite] the ${tab} view could not be built`, error), chat: ctx, generating: () => doc.body?.dataset?.generating === 'true' }); // (SillyTavern marks its page while it writes a reply)
   // One device store for the suite and the chat (each write keeps the whole map, so two stores would undo each other's folds).
   const folds = createPrefs({ port, storage: deviceStorage(doc) });
   const suite = mountSuite({ port, doc, host: doc.body, prefs: folds, theme: 'follow', look: () => StoryBlock.sdk?.settings?.() });
@@ -72,7 +72,7 @@ export function turnOn({ doc, base, ctx, StoryBlock }) {
   // The greeting card's Set start: the window floats in the suite's layer; Save writes the greeting and the cards are drawn again.
   const setStart = () => {
     const model = port.view('startSetup');
-    if (model) openSetStart({ doc, backStack: suite.backStack, lift: () => suite.lift() }, model, { onSave: line => port.command('greeting.setStart', { line }) });
+    if (model) openSetStart({ doc, backStack: suite.backStack, lift: () => suite.lift() }, model, { onSave: line => port.command('greeting.setStart', { line, opened: model.opened }) });
   };
   const surfaces = createChatSurfaces({
     messagesEl: chatEl(),

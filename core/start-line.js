@@ -6,7 +6,7 @@ export { isStartText, findStartLines } from './start-line-parts/find.js';
 export { parseStartLine } from './start-line-parts/parse.js';
 export { resolveStartLine } from './start-line-parts/resolve.js';
 export { composeStartLine } from './start-line-parts/compose.js';
-export { greetingStartOf } from './start-line-parts/for-view.js';
+export { greetingStartOf, startUnmade } from './start-line-parts/for-view.js';
 export { startInputs } from './start-line-parts/inputs.js';
 export { readStartForm } from './start-line-parts/form.js';
 export { startFormTexts } from './start-line-parts/form-text.js';

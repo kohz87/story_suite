@@ -64,7 +64,7 @@ export function createPromptBuild(s, deps) {
         const writesGreeting = (type === 'swipe' || type === 'continue' ? (ctx?.chat?.length ?? 0) - 1 : ctx?.chat?.length ?? 0) <= 0;
         const info = { type, dryRun, commit, again, writesGreeting };
         // The chat's start (turn/chat-start.js) is committed before any beforeGenerate hook looks at the clock or the place.
-        if (await runChatStart({ registry, view, bus, events, problem, hookTimeout, chat: ctx?.chat, store }, info)) committed = true;
+        if (await runChatStart({ registry, view, bus, events, problem, hookTimeout, chat: ctx?.chat }, info)) committed = true;
         for (const { moduleId, fn } of registry.hookEntries('beforeGenerate')) {
             let out;
             const limit = hookTimeout(fn);

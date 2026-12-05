@@ -58,7 +58,7 @@ test('after the first send: swipe, regenerate, Continue and Re-read of the first
     h.done();
 });
 
-test('delete back to the greeting only, then swipe: each swipe keeps its own stored start, and an edited line is applied at the next send', async () => {
+test('delete back to the greeting only, then swipe: each swipe is read once and keeps its own stored start, edited or not', async () => {
     const h = await startHost({ greetings: GREETINGS });
     await say(h);
     await h.st.deleteMessage(2);
@@ -74,9 +74,9 @@ test('delete back to the greeting only, then swipe: each swipe keeps its own sto
     await h.st.swipeTo(0, 0);
     assert.deepEqual(date(h), LINE_START, 'swiping back restores its stored start');
     await h.st.editMessage(0, lined('<!-- ~ start 605-01-01 -->'));
-    assert.deepEqual(date(h), LINE_START, 'an edit alone moves nothing');
+    assert.deepEqual(date(h), LINE_START, 'an edit after the seed has no effect');
     await say(h);
-    assert.deepEqual(date(h).slice(0, 3), [605, 1, 1], 'with no reply left, the next send makes the start again from the line as it reads');
+    assert.deepEqual(date(h).slice(0, 3), [599, 10, 1]);
     assert.equal(seeds(h).length, 1);
     await sound(h, 'swiped back');
     h.done();

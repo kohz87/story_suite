@@ -27,6 +27,13 @@ test('a line left out keeps the pack\'s start', () => {
     assert.deepEqual([empty.errors, empty.keys, empty.comment], [[], [], '<!-- ~ start Third Age 100-02-10 08:30 -->']);
 });
 
+test('Windows line endings read as any other, and an old greeting with them is rewritten whole', () => {
+    const read = readStartForm('place: Ledger Ford\r\ndate: 3 Frost Moon 99\r\ntime: 08:45\r\n', SMALL);
+    assert.deepEqual([read.errors, read.keys], [[], ['place', 'date', 'time']]);
+    assert.equal(read.comment, '<!-- ~ start Third Age 99-01-03 08:45 | place: Ledger Ford -->');
+    assert.equal(withStartLine('<!-- ~ start 99-1-3 -->\r\nProse.\r\nMore.', read.comment), `${read.comment}\nProse.\r\nMore.`);
+});
+
 test('the era of the greeting\'s own line is kept', () => {
     assert.match(readStartForm('date: 1 Thaw 98', SMALL, { era: 'AR' }).comment, /^<!-- ~ start AR 98-02-01 /);
 });

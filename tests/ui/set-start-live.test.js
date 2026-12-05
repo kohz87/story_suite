@@ -1,5 +1,5 @@
-// Set start on the live page: the button on the greeting's card until there is a reply (never with no chat), Save writing the greeting's start line
-// through SillyTavern and saving the chat, the card showing it at once, and the first reply, a reload and a deleted reply taking the same start.
+// Set start on the live page: the button on the greeting's card while the chat's start is still to be made (never with no chat), Save writing the
+// greeting's start line through SillyTavern and saving the chat, the card showing it at once, the first reply starting there, and Save's refusals.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost, aiMessage } from '../../testkit/index.js';
@@ -8,6 +8,7 @@ import { setupDom } from './view/mounts/helpers.js';
 import { activeEditWindow, editWindowButton } from './helpers/edit-window.js';
 import { turnOn } from '../../ui/entry/turn-on.js';
 import { castPlans } from '../../modules/cast/cast/index.js';
+import { startRefusal } from '../../ui/select/start-card.js';
 import { PROSE, date, pack, place, reply, LINE } from '../modules/time/start-line/start.helpers.js';
 import { newHost } from '../modules/world/daily/daily-host.helpers.js';
 
@@ -71,37 +72,81 @@ test('Save writes the greeting\'s start line, the card shows it, and the story s
   assert.equal(button(doc), null, 'no button once there is a reply');
 });
 
-test('after a deleted first reply the button is back, and a changed start is what the next reply starts from', async t => {
-  const { doc, host, draw, run } = await page(t, `${LINE}\n${PROSE}`);
+const GONE = /story's start has already been made/;
+const send = async host => { castPlans.clear(); await host.send('Go on.', reply('The day passes.')); };
+// Opens the window, lets `between` happen, taps Save → what the window says; the greeting must be left as it was.
+async function refusedSave({ doc, host, run }, between) {
+  click(button(doc));
+  type('place: Hulkrow\ndate: 2 March 600\ntime: 09:30');
+  await between();
+  const before = host.ctx.chat[0].mes;
+  const saves = host.st.saves.length;
+  click(editWindowButton('save'));
+  await run();
+  assert.equal(host.ctx.chat[0].mes, before, 'nothing is written');
+  assert.equal(host.st.saves.length, saves, 'nothing is saved');
+  const said = activeEditWindow().textContent;
+  click(editWindowButton('cancel'));
+  return said;
+}
+
+test('once the start is made a deleted first reply brings no button back, and an open window is refused', async t => {
+  const view = await page(t, `${LINE}\n${PROSE}`);
+  const { doc, host, draw, run } = view;
   assert.deepEqual(top(doc), ['October 1, 599 · 07:00 am', 'Hulkrow'], 'the line shows before the first reply');
-  castPlans.clear();
-  await host.send('Go on.', reply('The day passes.'));
-  await host.st.deleteMessage(2);
+  const said = await refusedSave(view, async () => { await send(host); await host.st.deleteMessage(2); });
+  assert.match(said, GONE);
   draw();
   await run();
-  assert.ok(button(doc), 'no reply after the greeting');
-  click(button(doc));
-  type('place: Bluewatch\ndate: 2 March 600\ntime: 09:30');
-  click(editWindowButton('save'));
-  await run();
-  assert.deepEqual(top(doc), ['March 2, 600 · 09:30 am', 'Bluewatch']);
-  castPlans.clear();
-  await host.send('Go on.', reply('The day passes.'));
-  assert.deepEqual([date(host).slice(0, 3), place(host)], [[600, 3, 2], 'Bluewatch']);
+  assert.equal(host.ctx.chat.length, 2);
+  assert.equal(button(doc), null, 'no reply after the greeting, but its start was made');
 });
 
-test('Save is refused once a reply has arrived, and no card has the button with no chat open', async t => {
-  const { doc, host, run } = await page(t);
+test('Save is refused once a reply has arrived', async t => {
+  const view = await page(t);
+  assert.match(await refusedSave(view, () => send(view.host)), /already has a reply/);
+});
+
+test('Save is refused while SillyTavern is writing a reply, and works once it has stopped with nothing made', async t => {
+  const view = await page(t);
+  const { doc, host, run } = view;
+  assert.match(await refusedSave(view, () => { doc.body.dataset.generating = 'true'; }), /A reply is being written/);
+  delete doc.body.dataset.generating;
   click(button(doc));
-  castPlans.clear();
-  await host.send('Go on.', reply('The day passes.'));
-  const before = host.ctx.chat[0].mes;
+  type('place: Hulkrow');
   click(editWindowButton('save'));
   await run();
-  assert.match(activeEditWindow().textContent, /already has a reply/);
-  assert.equal(host.ctx.chat[0].mes, before);
-  click(editWindowButton('cancel'));
+  assert.equal(activeEditWindow(), null);
+  assert.match(host.ctx.chat[0].mes, /place: Hulkrow/);
+});
+
+test('Save is refused when another chat or another greeting swipe is open than the window opened for', async t => {
+  const other = await page(t);
+  assert.match(await refusedSave(other, async () => { await other.host.st.loadChat([aiMessage(PROSE)], 'another chat'); await other.run(); }), /Another chat or greeting is open/);
+  const swiped = await page(t);
+  const message = swiped.host.ctx.chat[0];
+  Object.assign(message, { swipes: [PROSE, 'Evening.'], swipe_id: 0, swipe_info: [{ extra: {} }, { extra: {} }] });
+  assert.match(await refusedSave(swiped, async () => { await swiped.host.st.swipeTo(0, 1); await swiped.run(); }), /Another chat or greeting is open/);
+});
+
+test('the button hides once the reader has written twice, and no card has it with no chat open', async t => {
+  const { doc, host, draw, run } = await page(t);
+  const wrote = async () => { host.ctx.chat.push({ name: 'You', is_user: true, is_system: false, mes: 'Hello?', extra: {} }); draw(); await host.st.editMessage(host.ctx.chat.length - 1, 'Hello?'); await run(); };
+  await wrote();
+  assert.ok(button(doc), 'one message: the first reply still reads the line');
+  await wrote();
+  assert.equal(button(doc), null, 'two: the line would not be read');
   await host.st.loadChat([aiMessage(PROSE)], '');
   await run();
   assert.equal(button(doc), null);
+});
+
+test('a start step on the greeting\'s record, or a clock already set, closes Set start', () => {
+  const chat = [aiMessage(PROSE)];
+  const view = (director = {}, claims = {}) => () => ({ rule: () => true, chat: { readers: 0 }, state: { domains: { director }, meta: { claims } } });
+  assert.equal(startRefusal({ chat, view: view() }), '');
+  assert.match(startRefusal({ chat, view: view(), receipts: [{ index: 0, receipt: { type: 'scene.startPlace' } }] }), GONE);
+  assert.match(startRefusal({ chat, view: view({ time: { minutes: 10 } }) }), GONE);
+  assert.match(startRefusal({ chat, view: view({}, { 'clock:seed': true }) }), GONE);
+  assert.match(startRefusal({ chat, view: () => ({ ...view()(), rule: () => false }) }), GONE);
 });
