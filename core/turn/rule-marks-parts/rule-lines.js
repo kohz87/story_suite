@@ -197,4 +197,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 5 Dec) `~ npc Name | condition: <a few words>` keeps how a person is ("nosebleed, tired"), shown as condition tags; "clear" removes it
     // (NPC State meters/npc-lines-parts/live-fields.js). Static: an older reply keeps the label unused, as an unknown one.
     npcCondition: () => false,
+    // (owner, 5 Dec) a check under skillsPass at the default difficulty is named "normal" on its roll row (checks/roll-command.js), so its Rolls read
+    // "normal (14)". A pre-roll carries it in its stored payload. Static: an older reply's Re-read stores the row it stored, with no word.
+    normalWord: () => false,
 });

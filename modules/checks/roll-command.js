@@ -35,7 +35,7 @@ function knownEvidence(ctx, id) {
 
 /** Checks the payload's shape and returns the skill words. */
 function checkPayload(ctx, payload) {
-    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass'];
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass', 'normalWord'];
     if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
     const extra = Object.keys(payload).find(key => !keys.includes(key));
     if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
@@ -44,6 +44,7 @@ function checkPayload(ctx, payload) {
     if (!skill || skill.length > 80) ctx.fail('INVALID', 'A check has a skill of at most 80 characters.');
     if (payload.rankFromTwo !== undefined && payload.rankFromTwo !== true) ctx.fail('INVALID', 'rankFromTwo is true or left out.');
     if (payload.skillsPass !== undefined && payload.skillsPass !== true) ctx.fail('INVALID', 'skillsPass is true or left out.');
+    if (payload.normalWord !== undefined && payload.normalWord !== true) ctx.fail('INVALID', 'normalWord is true or left out.');
     if (payload.tried !== undefined && (typeof payload.tried !== 'string' || payload.tried.length > 200)) ctx.fail('INVALID', 'tried is at most 200 characters.');
     if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
     if (payload.dc !== undefined && !(Number.isSafeInteger(payload.dc) && payload.dc >= 1 && payload.dc <= 40)) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
@@ -113,7 +114,9 @@ export function checksRoll(ctx, payload) {
     const band = bandOf({ die, total, dc });
 
     // The difficulty's word, when the number is one of the Check numbers words (a default or a bare number may match none).
-    const difficulty = Object.keys(numbers.words).find(word => numbers.words[word] === dc) ?? null;
+    // (static mark normalWord, or a pre-roll made under it: under skillsPass the default difficulty is named "normal"; a word that matches wins)
+    const named = payload.normalWord === true || ctx.carrier?.rules?.includes('normalWord') === true;
+    const difficulty = Object.keys(numbers.words).find(word => numbers.words[word] === dc) ?? (named && pass && dc === numbers.defaultDc ? 'normal' : null);
     const draft = draftChecks(ctx);
     const log = draft.log;
     const id = idFrom(ctx, 'ck', log);

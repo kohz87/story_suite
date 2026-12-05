@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- A roll at the default difficulty now reads normal (14) in its Rolls, like hard and fair rolls.
 - People now have their own condition (a nosebleed, soaked, tipsy): the narrator can note it, and it shows as blue tags on their Here card beside any wound or strain.
 - A person's Here card now says what they are doing under their thought.
 - The dossier's Right now has a Condition box, and its Edit window calls the old status field Doing and adds a Condition field.

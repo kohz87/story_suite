@@ -52,6 +52,8 @@ export function applyCheck(ctx, line) {
     // (static mark rankFromTwo: the reply's own, or a pre-roll's line made under it, assist/classifier-parts/precheck.js)
     if (ctx.carrier?.rules?.includes('rankFromTwo') === true || line?.rankFromTwo === true) payload.rankFromTwo = true;
     if (pass) payload.skillsPass = true;
+    // (static mark normalWord: the reply's own, or a pre-roll's line made under it)
+    if (ctx.carrier?.rules?.includes('normalWord') === true || line?.normalWord === true) payload.normalWord = true;
     if (dc !== undefined) payload.dc = dc;
     if (labels.who) Object.assign(payload, rollerOf(ctx, labels.who));
     if (labels.vs) {
