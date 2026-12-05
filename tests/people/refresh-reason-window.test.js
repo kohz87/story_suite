@@ -36,6 +36,11 @@ test('the same answers are refused without the option, as an automatic Refresh m
     assert.equal(merge(person({ overallAppearance: HATCHLING }), grownFalcon(), FALCON_STORY, {}).overallAppearance, HATCHLING);
 });
 
+test('a new body that borrows only a couple of the window\'s words is refused: most of what it adds must be the window\'s', () => {
+    const borrowed = grownEel({ overallAppearance: 'Orrin the eel-god, a colossal obsidian sea-dragon with six wings and a fire crown' });
+    assert.equal(merge(person(), borrowed, EEL_STORY).overallAppearance, EEL);
+});
+
 test('a new body the window does not tell is refused', () => {
     const invented = grownEel({ overallAppearance: 'Towering granite colossus crowned in antlers' });
     assert.equal(merge(person(), invented, EEL_STORY).overallAppearance, EEL);

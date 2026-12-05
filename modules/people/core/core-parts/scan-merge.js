@@ -32,7 +32,7 @@ function mergeScanResultInPass(state, scanResult, rawOptions = {}) {
 }
 
 function mergeScanResultHeld(state, givenScanResult, rawOptions = {}) {
-    const rawScanResult = rawOptions.reasonFromWindow === true ? reasonLooksFromWindow(givenScanResult, rawOptions.developmentContext) : givenScanResult;
+    const rawScanResult = rawOptions.reasonFromWindow === true ? reasonLooksFromWindow(givenScanResult, rawOptions.developmentContext, state?.npcs) : givenScanResult;
     // Rows about namesakes are tied to one person (or dropped) before anything here matches them by name.
     const settled = settleScanRows(state?.npcs, rawScanResult, rawOptions.scenePresent?.present, Boolean(rawOptions.historicalRead || rawOptions.keepNamesakeRows));
     const scanResult = settled.scanResult;
