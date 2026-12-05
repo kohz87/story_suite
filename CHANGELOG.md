@@ -5,6 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Bag: mounts and carts from the story (a mule, a handcart) now show in the Bag under whoever has them or the place they are stabled.
+- Rolls: a message can now get up to 5 rolls in order (up to 3 for you, the rest for companions, with their own ranks); after a failure the story goes on only where it still makes sense, and rolls it never reaches don't count.
 - NPC State: your own Refresh can now update a person's body or look when the model gives the new look from the story but forgets to say why.
 - NPC State: Refresh's note now says when it changed someone's body or forms, instead of calling them already consistent.
 - NPC State: Refresh now sees the body of someone in another shape (a beast in human form), so it can update that body when it changes, such as a creature that grew.

@@ -1,4 +1,4 @@
-// ctx.stepped's mark (core/commands/ctx-stepped.js): the owner, the path, the bounds, and one step per count per command.
+// ctx.stepped's mark (core/commands/ctx-stepped.js): the owner, the path, the bounds, and one stored step per count per command.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { markStepped } from '../../core/commands/ctx-stepped.js';
@@ -28,7 +28,17 @@ test('bad input is refused: a path, a step that is not whole, bounds that are no
     assert.equal(code(() => markStepped(fresh(), { ...base, path: '/x', by: 1, bounds: { max: 'five' } })), 'INVALID');
 });
 
-test('a count already set or anchored, or already stepped by this command, is refused', () => {
+test('two steps the same way by one command add up; another way or another track is refused', () => {
+    const base = { registry, moduleId: 'skills', domain: 'skills', path: '/x', by: 1, bounds: { min: 0, max: 3 } };
+    const tx = fresh();
+    markStepped(tx, base);
+    markStepped(tx, { ...base, by: 2 });
+    assert.deepEqual(tx.stepped.get('/domains/skills/x'), { by: 3, min: 0, max: 3 });
+    assert.equal(code(() => markStepped(tx, { ...base, by: -1 })), 'CONFLICT');
+    assert.equal(code(() => markStepped(tx, { ...base, bounds: { min: 0, max: 5 } })), 'CONFLICT');
+});
+
+test('a count already set or anchored by this command is refused', () => {
     const base = { registry, moduleId: 'skills', domain: 'skills', path: '/x', by: 1 };
     const set = fresh();
     set.absolute.add('/domains/skills/x');
@@ -36,7 +46,4 @@ test('a count already set or anchored, or already stepped by this command, is re
     const anchored = fresh();
     anchored.anchored.set('/domains/skills/x', { period: 1, roll: 'same' });
     assert.equal(code(() => markStepped(anchored, base)), 'CONFLICT');
-    const twice = fresh();
-    markStepped(twice, base);
-    assert.equal(code(() => markStepped(twice, base)), 'CONFLICT');
 });

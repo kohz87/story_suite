@@ -30,7 +30,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'mounts.add', 'mounts.edit', 'mounts.remove', 'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse',
         'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow', 'people.heal',
         'people.hit', 'people.memory', 'people.portrait.set', 'people.practice', 'people.rest', 'people.stamp', 'people.strain',
-        'people.stub', 'people.timeHeal', 'people.train', 'people.twins', 'people.use', 'people.withYou', 'people.write', 'savepoint.make', 'savepoint.restore',
+        'people.stub', 'people.timeHeal', 'people.train', 'people.twins', 'people.unroll', 'people.use', 'people.withYou', 'people.write', 'savepoint.make', 'savepoint.restore',
         'scene.place', 'scene.present', 'scene.startPlace', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive',
         'wallet.set',
     ]);

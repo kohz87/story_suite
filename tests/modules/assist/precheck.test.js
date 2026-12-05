@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost, hostAvailable } from '../../../testkit/index.js';
-import { PRECHECK, ROLLED_LINE, SETTING, claimKey, checkLine, createAssistPart, hashText, precheck } from '../../../modules/assist/index.js';
+import { CHAIN_LINE, PRECHECK, SETTING, claimKey, checkLine, createAssistPart, hashText, precheck } from '../../../modules/assist/index.js';
 import { fakeModel } from './helpers/fakes.js';
 
 const available = await hostAvailable();
@@ -80,14 +80,13 @@ test('a risky message: the check is made and rolled before the reply, and the re
     assert.equal(receipt.cause, 'system');
     assert.equal(receipt.narrate, true);
     assert.match(receipt.summary, /^You try stealth \(slipping past the gate guard\): d20 \d+ against 15, (success|failure)\.$/);
-    assert.deepEqual(Object.keys(receipt.data).sort(), ['band', 'check', 'dc', 'key', 'rolled', 'skill']);
-    assert.equal(receipt.data.rolled, true);
-    assert.equal(receipt.data.band, checks[0].band);
-    assert.equal(receipt.data.check, Object.keys(party(host).checks)[0]);
+    assert.deepEqual(Object.keys(receipt.data).sort(), ['key', 'numbered', 'rolls']);
+    const [roll] = receipt.data.rolls;
+    assert.deepEqual([roll.n, roll.band, roll.check], [1, checks[0].band, Object.keys(party(host).checks)[0]]);
 
     const tail = tailOf(request);
-    assert.ok(tail.includes(`[Happened]\n${receipt.summary}`), tail);
-    assert.ok(tail.includes(ROLLED_LINE));
+    assert.ok(tail.includes(`[Happened]\n1. ${receipt.summary}`), tail);
+    assert.ok(tail.includes(CHAIN_LINE));
     assert.deepEqual(host.ctx.chat[2].extra.storySuite.narrated, [receipt.id]);
 
     // Replay equals rebuild.
@@ -134,7 +133,7 @@ test('one capture, one die: the check kind resolves it, and no older check.roll 
     await host.send(ACTION, 'You slip by.');
     const receipt = host.ctx.chat[2].extra.storySuite.receipts.at(-1);
     assert.match(receipt.summary, /^You try stealth \(slipping past the gate guard\): d20 \d+ against 15/);
-    assert.equal(receipt.data.rolled, true);
+    assert.equal(receipt.data.rolls.length, 1);
     assert.equal(party(host).made, 1);
     assert.equal(party(host).legacyRolls, 0);
     host.close();

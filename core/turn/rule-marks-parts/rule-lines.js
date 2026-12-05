@@ -200,4 +200,8 @@ export const RULE_LINES = Object.freeze({
     // (owner, 5 Dec) a check under skillsPass at the default difficulty is named "normal" on its roll row (checks/roll-command.js), so its Rolls read
     // "normal (14)". A pre-roll carries it in its stored payload. Static: an older reply's Re-read stores the row it stored, with no word.
     normalWord: () => false,
+    // (owner, 5 Dec) the pre-roll lists up to 5 tries of the reader's message in order, companions' included, each rolled and numbered under
+    // [Happened] (assist/classifier-parts/precheck-chain.js), and the reply may write `- check <number> — not reached` for a roll the story never
+    // gets to (checks/unreached.js). A pre-roll carries it in its stored payload. Static: an older reply refuses nothing it kept before.
+    rollChain: () => false,
 });
