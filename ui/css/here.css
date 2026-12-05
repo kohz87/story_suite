@@ -30,7 +30,7 @@
 /* what they are doing, at the card's foot; the clamp sits on the inner text so no fourth line shows through the padding */
 .here-doing{display:block;margin-top:auto;padding:2px 9px 8px;font:400 12px/1.4 var(--su-font);color:var(--su-soft);overflow-wrap:anywhere}
 .here-doing>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.here-doing b{margin-right:2px;font-weight:800;color:var(--su-muted);opacity:.8}
+.here-doing b{margin-right:2px;font-weight:800;letter-spacing:.02em;color:var(--su-muted);opacity:.8}
 .su-root .here-arr{display:none;position:absolute;top:80px;z-index:2;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#171717;color:#d6d8e1;font:900 20px/1 var(--su-font);box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer}
 .here-arr.l{left:-12px}
 .here-arr.r{right:-12px}

@@ -4,6 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
 import { unmarked } from '../modules/skills/skills-pass-helpers.js';
+import { createHost } from '../../testkit/index.js';
+import { checksModule } from '../../modules/checks/module.js';
+import { skillsModule } from '../../modules/skills/module.js';
 import { mergeScanResult, normalizeNpcRecord } from '../../modules/people/core/core.js';
 
 const blank = () => ({ trust: 0, affection: 0, desire: 0, tension: 0 });
@@ -29,12 +32,18 @@ test('the words are stored, stamped, told in the receipt and shown as blue tags;
     same(s);
 });
 
-test('condition tags come after a wound tag', async () => {
-    const s = await begin();
-    await s.say(['~ npc Ys | condition: tipsy']);
-    await s.host.sdk.command('people.hit', { id: 'npc_ys', degree: 'light' });
-    const kinds = condition(s).tags.map(tag => tag.kind);
-    assert.deepEqual(kinds.at(-1), 'other');
+// NPC State's identity query, as its adapter answers it on the page (not started in Node), so a `~ hit` line finds her.
+const identity = { id: 'fake-identity', name: 'Fake identity', version: '1.0.0', queries: { 'npc.identity': (_state, args) => (args?.id === 'np_ys' || args?.name === 'Ys' ? { id: 'np_ys', nativeKey: 'npc_ys', name: 'Ys' } : null) } };
+
+test('condition tags come after a wound tag', async t => {
+    const host = await createHost({ modules: [identity, checksModule, skillsModule] });
+    t.after(() => host.close());
+    await host.send('Hello.', 'The road is quiet.');
+    const { source } = await host.sdk.timeline.head({});
+    const made = await host.sdk.command('people.write', { v: 1, source: { sid: source.sid, swipeKey: source.swipeKey }, view: { v: 1, order: ['npc_ys'], npcs: { npc_ys: { id: 'npc_ys', name: 'Ys', condition: 'tipsy' } } } }, { cause: 'ui' });
+    assert.equal(made.ok, true, made.message);
+    await host.send('We go.', 'Arrows fly.\n\n<Changes>\n+ present Ys\n~ hit Ys | steps: 2 | why: an arrow in the shoulder\n</Changes>');
+    assert.deepEqual(host.sdk.query('people.condition', { id: 'npc_ys' }).tags, [{ kind: 'wounds', text: 'Hurt' }, { kind: 'other', text: 'tipsy' }]);
 });
 
 test('"clear" removes it, and a rebuild equals live', async () => {
