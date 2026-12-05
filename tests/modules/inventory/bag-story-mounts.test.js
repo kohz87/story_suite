@@ -166,7 +166,7 @@ test('a refusal after part was saved says so', async () => {
   assert.deepEqual(await saveBagText(port, null, [{ mount: 'A', where: '' }]), { ok: false, message: 'No.' });
 });
 
-test('a story mount\'s header renamed renames that mount: no Bag-made one, the carry limit stays; two at once are refused', async t => {
+test('a story mount\'s header renamed in place renames that mount (two at once too): no Bag-made one, the carry limit stays; a header left out with a new carrier elsewhere keeps the mount', async t => {
     const host = await story(t);
     const limit = () => host.sdk.query('inventory.loads').map(row => row.limit).join(',');
     const before = limit();
@@ -175,8 +175,13 @@ test('a story mount\'s header renamed renames that mount: no Bag-made one, the c
     assert.equal(plan.payload, null, 'no carrier is made');
     assert.deepEqual(rows(host).map(([name]) => name).sort(), ['Grey ox', 'Nettle', 'Peat handcart']);
     assert.equal(limit(), before, 'the carry limit is unchanged');
-    const both = planned(host, text => text.replace('Grey ox |', 'Dun ox |').replace('Peat handcart |', 'Ash handcart |')).plan;
-    assert.ok(both.errors.length && both.errors.every(error => /rename one story mount at a time/u.test(error.message)), JSON.stringify(both.errors));
-    assert.deepEqual(both.mounts, []);
+    const both = await save(host, text => text.replace('Grey ox |', 'Dun ox |').replace('Peat handcart |', 'Ash handcart |'));
+    assert.deepEqual(both.mounts.map(row => row.name).sort(), ['Ash handcart', 'Dun ox']);
+    assert.equal(limit(), before);
+    // (the ox's header left out and a new bag written elsewhere: the bag is new, the ox stays as it was)
+    const swapped = await save(host, text => text.split('\n').filter(line => !line.startsWith('[Equipment > Marlow > Dun ox')).join('\n') + '\n\n[Carried > Leather pack | 10]');
+    assert.deepEqual(swapped.mounts, []);
+    assert.ok(swapped.payload?.containers?.add?.some(row => row.name === 'Leather pack'), JSON.stringify(swapped.payload));
+    assert.ok(rows(host).some(([name]) => name === 'Dun ox'));
     await same(t, host, 'renamed');
 });

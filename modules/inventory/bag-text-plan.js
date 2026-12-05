@@ -15,23 +15,25 @@ import { mountMoves } from './bag-text-mounts.js';
 
 const low = text => String(text ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 
-// A story mount's header renamed (review 6 Dec: it made a second, Bag-made mount and added its carry twice): one story mount's header gone
-// and one new top-level carrier header in its place is that mount renamed (marked as it, so no carrier is made), sent as `mounts.edit`'s
-// name. Anything less clear is refused on the new header's line. → { renames: [{ mount, name }], errors }.
-function mountRenames(before, parsed, mounts) {
+// A story mount's header renamed (review 6 Dec: it made a second, Bag-made mount and added its carry twice): a story mount's header gone and a
+// new top-level carrier header written where it was (the same person or place, the same line, the same number, nothing under it) is that
+// mount renamed: marked as it, so no carrier is made, and sent as `mounts.edit`'s name. Any other new header is a new carrier and the mount
+// stays as it was (a header left out keeps it). → [{ mount, name }].
+const spotOf = root => (root?.kind === 'asset' ? `asset:${low(root.place)}` : root?.kind === 'keep' ? root.person?.id : 'party');
+function mountRenames(before, parsed) {
   const now = new Set([...parsed.carriers.values()].filter(row => row.story).map(row => row.story));
-  const gone = [...before.carriers.values()].filter(row => row.story && !now.has(row.story));
   const had = new Set([...before.carriers.values()].map(row => low(row.name)));
   const fresh = [...parsed.carriers.values()].filter(row => !row.story && !row.parent && !had.has(low(row.name)));
-  if (!gone.length || !fresh.length) return { renames: [], errors: [] };
   const holds = row => parsed.groups.some(group => group.chain.includes(row.key) && group.items.length);
-  if (gone.length === 1 && fresh.length === 1 && !holds(fresh[0])) {
-    const mount = (mounts ?? []).find(item => item.name === gone[0].story);
-    Object.assign(fresh[0], { story: gone[0].story, kind: 'mount', carry: mount?.carry ?? fresh[0].carry });
-    return { renames: [{ mount: gone[0].story, name: fresh[0].name }], errors: [] };
+  const out = [];
+  for (const gone of [...before.carriers.values()].filter(row => row.story && !now.has(row.story))) {
+    const at = fresh.findIndex(row => row.line === gone.line && row.carry === gone.carry && spotOf(row.root) === spotOf(gone.root) && !holds(row));
+    if (at < 0) continue;
+    const [row] = fresh.splice(at, 1);
+    Object.assign(row, { story: gone.story, kind: 'mount', carry: gone.carry });
+    out.push({ mount: gone.story, name: row.name });
   }
-  const message = 'a story mount\'s header was changed or left out: rename one story mount at a time, with nothing under it, and add a new carrier in a Save of its own.';
-  return { renames: [], errors: fresh.map(row => ({ line: row.line, message: `Line ${row.line}: ${message}` })) };
+  return out;
 }
 
 // The story mounts' `mounts.edit` payloads: each move, with a rename folded into its own mount's.
@@ -84,8 +86,7 @@ export function planBagText(model, start, text, ctx = {}) {
   const purse = purseOp(model, parsed);
   const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh, purse: purse.amount, mounts: [] });
   if (parsed.errors.length || purse.errors.length) return done([...parsed.errors, ...purse.errors]);
-  const renamed = mountRenames(before, parsed, start.mounts);
-  if (renamed.errors.length) return done(renamed.errors);
+  const renamed = mountRenames(before, parsed);
   const matched = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
   const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs);
@@ -114,5 +115,5 @@ export function planBagText(model, start, text, ctx = {}) {
   if (limits.limits.length) payload.limits = limits.limits;
   if (limits.caps.length) payload.caps = limits.caps;
   if (purse.op) payload.purse = purse.op;
-  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: withRenames(mountMoves(before, parsed, start.mounts), renamed.renames) };
+  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: withRenames(mountMoves(before, parsed, start.mounts), renamed) };
 }
