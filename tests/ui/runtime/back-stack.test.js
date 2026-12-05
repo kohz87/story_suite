@@ -132,3 +132,18 @@ describe('createBackStack', () => {
     assert.throws(() => stack.clear('bogus'), TypeError);
   });
 });
+
+it('a covered entry is passed by, and popped once it shows again', () => {
+  const stack = createBackStack();
+  const closed = [];
+  let hidden = true;
+  stack.push({ id: 'under', layer: 'sheet', covered: () => hidden, close: () => closed.push('under') });
+  stack.push({ id: 'suite', layer: 'suite', close: () => closed.push('suite') });
+  stack.pop();
+  assert.deepEqual(closed, ['suite']);
+  assert.equal(stack.pop(), null, 'nothing left that shows');
+  assert.ok(stack.has('under'));
+  hidden = false;
+  stack.pop();
+  assert.deepEqual(closed, ['suite', 'under']);
+});
