@@ -7,7 +7,9 @@ const UNSELECTED = ['unknown', 'unspecified', 'clear'];
 // When the new text stands in for its own reason, most of its words must be the window's (a stem: the first five letters), not just two of
 // them as durableSeedGrounded asks: a look the story did not give stays refused.
 const MOSTLY = 0.6;
-const stems = text => (String(text || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).map(word => word.slice(0, 5));
+const COMMON = new Set(['the', 'and', 'with', 'its', 'her', 'his', 'their', 'that', 'this', 'from', 'into', 'for', 'now', 'are', 'was', 'has', 'have', 'who', 'whose', 'but', 'not', 'one', 'all', 'out']);
+// (each word once, common words left out: every window holds "the")
+const stems = text => [...new Set((String(text || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).filter(word => !COMMON.has(word)).map(word => word.slice(0, 5)))];
 // Only the words the new text adds beyond the person's stored looks (`known`) are weighed; a text that adds none passes.
 function mostlyFromWindow(text, context, known = '') {
     const held = new Set(stems(known));

@@ -39,6 +39,8 @@ test('the same answers are refused without the option, as an automatic Refresh m
 test('a new body that borrows only a couple of the window\'s words is refused: most of what it adds must be the window\'s', () => {
     const borrowed = grownEel({ overallAppearance: 'Orrin the eel-god, a colossal obsidian sea-dragon with six wings and a fire crown' });
     assert.equal(merge(person(), borrowed, EEL_STORY).overallAppearance, EEL);
+    const padded = grownEel({ overallAppearance: 'The colossal obsidian eel now coils by the fire, thick as the oar-shaft, with the six wings of a storm' });
+    assert.equal(merge(person(), padded, EEL_STORY).overallAppearance, EEL, 'common words count for nothing');
 });
 
 test('a new body the window does not tell is refused', () => {
