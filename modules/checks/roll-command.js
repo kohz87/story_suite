@@ -10,7 +10,8 @@ import { ACTOR_ID } from './ids.js';
 import { MAX_LOG } from './limits.js';
 import { draftChecks } from './draft.js';
 import { combine, socialParts, standaloneParts } from './roll.js';
-import { numbersOf, ranksBefore } from './numbers-read.js';
+import { ranksBefore } from './numbers-read.js';
+import { checkNumbers, passOn } from '../skills/numbers.js';
 import { policyOf } from './state.js';
 import { resultRow } from './record.js';
 import { rowsFor } from './results.js';
@@ -34,7 +35,7 @@ function knownEvidence(ctx, id) {
 
 /** Checks the payload's shape and returns the skill words. */
 function checkPayload(ctx, payload) {
-    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo'];
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass'];
     if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
     const extra = Object.keys(payload).find(key => !keys.includes(key));
     if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
@@ -42,6 +43,7 @@ function checkPayload(ctx, payload) {
     const skill = text(payload.skill);
     if (!skill || skill.length > 80) ctx.fail('INVALID', 'A check has a skill of at most 80 characters.');
     if (payload.rankFromTwo !== undefined && payload.rankFromTwo !== true) ctx.fail('INVALID', 'rankFromTwo is true or left out.');
+    if (payload.skillsPass !== undefined && payload.skillsPass !== true) ctx.fail('INVALID', 'skillsPass is true or left out.');
     if (payload.tried !== undefined && (typeof payload.tried !== 'string' || payload.tried.length > 200)) ctx.fail('INVALID', 'tried is at most 200 characters.');
     if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
     if (payload.dc !== undefined && !(Number.isSafeInteger(payload.dc) && payload.dc >= 1 && payload.dc <= 40)) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
@@ -66,7 +68,9 @@ export function checksRoll(ctx, payload) {
         ctx.fail('REFUSED', 'A check is rolled by the story\'s capture, not asked for.');
     }
     const settings = ctx.settings() ?? {};
-    const numbers = numbersOf(settings);
+    // (static mark skillsPass, or a pre-roll made under it: today's check numbers and the skills pass rules; an older reply keeps the numbers it had)
+    const pass = payload.skillsPass === true || passOn(ctx);
+    const numbers = checkNumbers(ctx, pass);
     // (static mark rankFromTwo, or a pre-roll made under it: the rank bonus defaults Novice +2 … Legend +8; an older reply keeps Novice 0 … Legend 6
     // where the reader chose no value, so a Re-read rolls what it first rolled)
     if (payload.rankFromTwo !== true && ctx.carrier?.rules?.includes('rankFromTwo') !== true) numbers.ranks = ranksBefore(ctx.chosenSettings?.() ?? settings);
@@ -96,7 +100,7 @@ export function checksRoll(ctx, payload) {
         target = identity.ok && isRecord(identity.value) && typeof identity.value.name === 'string' ? identity.value.name : null;
     }
     // The reader rolls when nobody else is named (the default actor is the reader's own set-up).
-    const use = skillUse(ctx, { enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
+    const use = skillUse(ctx, { enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, dc, pass, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
     let parts = [...standaloneParts(actor, stat, skill), ...use.parts];
     // (the social answer is how a person feels about the reader, so it is not added to another person's roll)
     if (!person && target !== null && settings.social !== false) {
@@ -118,14 +122,17 @@ export function checksRoll(ctx, payload) {
     log[id] = resultRow({ id, evidence: payload.evidence, seq, actor: actorId ?? null, who, skill, stat, difficulty, dc, die, parts: modifiers, mod, total, band });
     for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
     // (what the roll taught, for the reply's Rolls: "practice +5"; kept on the row only when it taught something)
-    const taught = use.practise({ check: id, band, dc });
-    if (taught) log[id].practice = taught;
+    const { taught, told } = use.practise({ check: id, band }) ?? {};
+    // (a companion's is kept on the row only under skillsPass: an older reply's Re-read stores the row it stored)
+    if (taught && (!person || pass)) log[id].practice = taught;
 
     const sign = mod >= 0 ? `+${mod}` : String(mod);
     const result = { check: id, request: request.slice(0, 16), skill: use.on === true, actor: actorId ?? null, die, modifiers, mod, total, dc, band };
+    // (`aside`: the practice the receipt shows after the result; the narrator is not told it, core/prompt-parts/receipt-cue.js)
+    const aside = told ? ` ${told}.` : '';
     return {
-        summary: `${who} ${actor || person ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.`,
+        summary: `${who} ${actor || person ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.${aside}`,
         narrate: true,
-        data: { v2: { key: `check:${id}`, result } },
+        data: { v2: { key: `check:${id}`, result }, ...(aside ? { aside } : {}) },
     };
 }

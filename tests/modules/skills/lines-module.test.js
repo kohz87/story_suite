@@ -59,9 +59,9 @@ test('the kinds: their heads, grammars for skill and train (lesson is not taught
     assert.deepEqual(kinds.train.heads, ['~ train']);
     assert.equal(kinds.lesson.grammar(), '');
     assert.equal(kinds.skill.grammar(), SKILL_GRAMMAR);
-    assert.ok(SKILL_GRAMMAR.startsWith('+ skill <name>') && SKILL_GRAMMAR.includes('very straining'));
-    assert.equal(TRAIN_GRAMMAR, '~ train <skill> | sessions: <n>');
-    assert.ok(SKILL_TEACHING.includes('strain cost (free, straining or very straining)'));
+    assert.ok(SKILL_GRAMMAR === '+ skill <name> | rank: <rank> | desc: <a few words>');
+    assert.equal(TRAIN_GRAMMAR, '~ train <skill> | sessions: <n> | who: Name');
+    assert.ok(SKILL_TEACHING.includes('A new skill appears when the story teaches it.') && !SKILL_TEACHING.includes('straining'));
     for (const kind of Object.values(kinds)) assert.equal(kind.feature, 'skills.enabled');
 });
 

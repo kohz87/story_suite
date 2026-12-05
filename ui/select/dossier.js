@@ -180,14 +180,14 @@ function customOf(dossier) {
   return Object.entries(fields).filter(([label]) => !['likes', 'level'].includes(keyOf(label))).map(([label, value]) => [label, text(String(value ?? ''))]).filter(([label, value]) => text(label) && value);
 }
 
-const strains = row => typeof row?.cost === 'string' && row.cost !== '' && row.cost !== 'free';
-// The rank word of an ability row: a stored word, or the word of a skill row's whole-number rank (what a roll reads).
-const skillRank = row => (Number.isInteger(row.rank) ? (row.rank > 0 || row.progress > 0 || strains(row) ? RANK_NAMES[clampRank(row.rank)] : null) : text(row.rank));
+// The rank word of an ability row: a stored word, or the word of a skill row's whole-number rank (what a roll reads); with neither, Novice.
+const skillRank = row => (Number.isInteger(row.rank) ? RANK_NAMES[clampRank(row.rank)] : text(row.rank) ?? RANK_NAMES[0]);
+const practiceOf = row => (Number.isFinite(row.practice) ? row.practice : Number.isInteger(row.progress) ? row.progress : 0);
 
-// NPC State's ability rows ({ name, description }) as the sheet's ability rows: a rank word and the practice (out of 100) are carried when a row stores them.
+// NPC State's ability rows ({ name, description }) as the sheet's ability rows: every one with its rank word and its practice out of 100.
 function abilityRowsOf(list) {
   return (Array.isArray(list) ? list : []).filter(row => isRecord(row) && text(row.name)).map(row => ({
-    name: text(row.name), ...(skillRank(row) ? { rank: skillRank(row) } : {}), ...(Number.isFinite(row.practice) ? { value: row.practice, max: 100 } : Number.isInteger(row.rank) && Number.isFinite(row.progress) ? { value: row.progress, max: 100 } : {}),
+    name: text(row.name), rank: skillRank(row), value: practiceOf(row), max: 100,
     ...(text(row.description) ? { line: text(row.description) } : {}),
   }));
 }
@@ -195,16 +195,17 @@ function abilityRowsOf(list) {
 // [{ name, description }] → [[name, description]], nameless rows dropped.
 const namedRows = (value, nameOf = row => text(row.name)) => (Array.isArray(value) ? value : []).filter(isRecord).map(row => [nameOf(row), text(row.description) ?? '—']).filter(([name]) => name);
 // The ability rows with the rank and progress a roll reads (people.dossier's `abilitySkills`: the base plus practice), by name.
-// Only a skill (rank above Novice, some practice, or a Strain cost) takes the gained numbers: a plain ability stays a plain row with its description.
-const isSkillRow = row => isRecord(row) && (row.rank > 0 || row.progress > 0 || strains(row));
 const withSkills = dossier => {
   const gained = new Map((Array.isArray(dossier.abilitySkills) ? dossier.abilitySkills : []).filter(isRecord).map(row => [text(row.name), row]));
-  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => (isRecord(row) && isSkillRow(gained.get(text(row.name))) ? { ...row, rank: gained.get(text(row.name)).rank, progress: gained.get(text(row.name)).progress, cost: gained.get(text(row.name)).cost } : row));
+  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => {
+    const now = isRecord(row) ? gained.get(text(row.name)) : null;
+    return now ? { ...row, rank: now.rank, progress: now.progress } : row;
+  });
 };
-// An ability that is a skill (it has a rank, practice or a Strain cost): "Name · Rank, x / 100".
+// An ability's name with its rank and practice: "Name · Rank, x / 100".
 const skillName = row => {
   const name = text(row.name);
-  return name && (row.rank > 0 || row.progress > 0 || strains(row)) ? `${name} · ${RANK_NAMES[clampRank(row.rank ?? 0)]}, ${row.progress ?? 0} / 100` : name;
+  return name ? `${name} · ${skillRank(row)}, ${practiceOf(row)} / 100` : name;
 };
 
 /**

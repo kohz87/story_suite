@@ -4,21 +4,31 @@
 import { clean } from '../npc-meters-config.js';
 import { stripKeepsakeMarks } from '../../core/core-injection-parts-parts/keepsake-marks.js';
 import { BUILT_IN_LIMITS, normalizeStoryList } from '../../core/core-record-parts/built-in-fields.js';
+import { RANK_NAMES, rankIndexOf } from '../../../skills/ranks.js';
 
 const DASH = /\s+[—–-]\s+/;
 const pairOf = text => normalizeStoryList([clean(text, 400)], 1)[0] ?? null;
 const has = (list, name) => (Array.isArray(list) ? list : []).some(entry => String(entry?.name ?? '').toLowerCase() === name.toLowerCase());
 
-/** → { set: { learns?, keepsake? }, problems }; `held`: the dossier record. `learns` is "Name — description"; `keepsake` is "+ Name — description" or "- Name". */
-export function abilityFields(fields, held) {
+// (rule mark skillsPass) "Shield wall (Apprentice) — …": a rank word in brackets at the end of the name is the ability's rank, not part of the name.
+function ranked(text) {
+    const [head, ...rest] = clean(text, 400).split(DASH);
+    const found = /^(.*?\S)\s*\(\s*([^()]+?)\s*\)$/u.exec(head.trim());
+    const rank = found ? rankIndexOf(found[2]) : null;
+    return rank === null ? { text } : { text: [found[1], ...rest].join(' — '), ...(rank > 0 ? { rank: RANK_NAMES[rank] } : {}) };
+}
+
+/** → { set: { learns?, learnsRank?, keepsake? }, problems }; `held`: the dossier record; `pass`: the rule mark skillsPass. `learns` is "Name — description" (`learnsRank` its rank above Novice); `keepsake` is "+ Name — description" or "- Name". */
+export function abilityFields(fields, held, pass = false) {
     const set = {};
     const problems = [];
     if (fields.learns !== undefined) {
-        const pair = pairOf(fields.learns);
+        const learnt = pass ? ranked(fields.learns) : { text: fields.learns };
+        const pair = pairOf(learnt.text);
         if (!pair) problems.push(`learns: "${clean(fields.learns, 40)}" names no ability; not used.`);
         else if (has(held?.abilities, pair.name)) problems.push(`${pair.name} is already one of their abilities; not added again.`);
         else if ((Array.isArray(held?.abilities) ? held.abilities.length : 0) >= BUILT_IN_LIMITS.abilities) problems.push(`They already have ${BUILT_IN_LIMITS.abilities} abilities; "${pair.name}" not added.`);
-        else set.learns = pair.description ? `${pair.name} — ${pair.description}` : pair.name;
+        else Object.assign(set, { learns: pair.description ? `${pair.name} — ${pair.description}` : pair.name, ...(learnt.rank ? { learnsRank: learnt.rank } : {}) });
     }
     if (fields.keepsake !== undefined) {
         const text = clean(fields.keepsake, 400);

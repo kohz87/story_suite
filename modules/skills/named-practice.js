@@ -20,15 +20,16 @@ export function namedSkills(text, rows) {
 /** The afterCapture hook: one `skills.named` step for the reply's named straining skills, or nothing. */
 export function namedPracticeStep(view, info = {}) {    if (!Array.isArray(info?.rules) || !info.rules.includes(NAMED_RULE) || !Number.isInteger(info?.index)) return undefined;
     const skills = namedSkills(info.text, Object.values(view?.state?.domains?.skills?.skills ?? {}));
-    return skills.length ? { commands: [{ type: 'skills.named', payload: { skills } }] } : undefined;
+    // (the reply's rule mark skillsPass goes with the step: its practice numbers are the reply's)
+    return skills.length ? { commands: [{ type: 'skills.named', payload: { skills, ...(info.rules.includes('skillsPass') ? { skillsPass: true } : {}) } }] } : undefined;
 }
 
-/** `skills.named` { skills: [id] }: a practice of gain 1 for each that has not grown in this reply; the others are passed over. */
+/** `skills.named` { skills: [id], skillsPass? }: a practice of gain 1 for each that has not grown in this reply; the others are passed over. */
 export function practiseNamed(ctx, payload) {
     if (!isRecord(payload) || !Array.isArray(payload.skills)) ctx.fail('INVALID', 'skills.named takes { skills: [id] }.');
     if (ctx.cause === 'ui') ctx.fail('REFUSED', 'Practice from use is written by the story.');
     const slice = draftSkills(ctx);
-    const done = payload.skills.map(id => slice.skills[id]).filter(Boolean).map(row => practiseOnce(ctx, slice, row, 1)).filter(Boolean);
+    const done = payload.skills.map(id => slice.skills[id]).filter(Boolean).map(row => practiseOnce(ctx, slice, row, 1, payload.skillsPass === true || undefined)).filter(Boolean);
     const lines = done.map(item => item.data.card.line);
     return { summary: done.map(item => item.summary).join(' ') || 'No named skill grew more in this reply.', narrate: false, data: { v2: { key: 'skills.named', result: done.map(item => item.data.v2.result) }, ...(lines.length ? { card: { line: lines.join('; ') } } : {}) } };
 }

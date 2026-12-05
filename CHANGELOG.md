@@ -4,6 +4,13 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Strain now depends on how hard a try is, not on the skill: ordinary tries cost nothing, a hard one tires a step, a very hard or near impossible one two.
+- Rolls now say what they taught, like "Windsense +10 (65/100)", and every ability and skill shows its rank and practice, Novice included.
+- Companions can practise and train: the narrator can credit a person travelling with you, and an ability they learn can start above Novice.
+- Skills grow faster, and new defaults make an ordinary risky try 14, hard 16 and very hard 18, with bigger rank bonuses. Numbers you set yourself stay.
+- The roll before a reply is now asked for only when failing matters, and it can call a try fair, very hard or near impossible.
+- Skills no longer carry a strain cost tag on your sheet, a companion's sheet or the Skills edit window.
+- A new look for a shape-changed person (a dragon's growth, say) no longer overwrites what they wear.
 - When someone in the story changes shape (a dragon, a fox, wings or a tail), NPC State now keeps that form beside their own look and knows when they change back, instead of overwriting their look.
 - A Refresh no longer adds a form that is just the person's own look (like "Human child"), so their own body stays their look.
 - When you make camp somewhere, the narrator is asked to note the gear set out there, so the camp shows up as a place with its things in the Bag.

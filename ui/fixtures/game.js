@@ -77,17 +77,17 @@ const PULSE = {
   checkRows: [
     row('game.preroll', 'Roll checks before the reply', 'sw', true),
     row('game.socialDossier', 'Social checks use the dossier', 'sw', true, { hint: 'trust and tension shift persuade, charm, intimidate' }),
-    row('director.defaultDc', 'Difficulty when none is written', 'num', 15),
+    row('director.defaultDc', 'Difficulty when none is written', 'num', 14),
     row('director.socialScale', 'Social checks: strength', 'num', 50, { unit: '%' }),
   ],
   numbers: {
     fromSettings: true,
     groups: [
-      group('words', 'Difficulty words', 'easy 10 · fair 12 · hard 14 · very hard 17 · near impossible 20', [number('dcEasy', 'easy', 10)]),
-      group('ranks', 'Rank bonus (with skills on)', 'Novice +2 · Apprentice +3 · Adept +4 · Expert +5 · Master +6 · Grandmaster +7 · Legend +8', [number('rankNovice', 'Novice', 2)]),
+      group('words', 'Difficulty words', 'easy 10 · fair 12 · hard 16 · very hard 18 · near impossible 20', [number('dcEasy', 'easy', 10)]),
+      group('ranks', 'Rank bonus (with skills on)', 'Novice +2 · Apprentice +4 · Adept +6 · Expert +8 · Master +10 · Grandmaster +12 · Legend +14', [number('rankNovice', 'Novice', 2)]),
       group('gear', 'Gear bonus by rarity', 'common +0 · uncommon +1 · rare +2 · epic +2 · legendary +3', [number('gearCommon', 'common', 0)]),
-      group('practice', 'Practice per result', 'trivial 1 · failure 3 · success 5 · hard success 10', [number('practiceTrivial', 'trivial', 1)]),
-      group('weight', 'Practice weight by rank', '100 · 100 · 80 · 60 · 40 · 20%', [number('weightNovice', 'Novice', 100)]),
+      group('practice', 'Practice per result', 'trivial 1 · failure 5 · success 10 · hard success 20', [number('practiceTrivial', 'trivial', 1)]),
+      group('weight', 'Practice weight by rank', '100 · 100 · 90 · 75 · 60 · 40%', [number('weightNovice', 'Novice', 100)]),
       group('strain', 'Strain and wounds', 'Spent: two steps harder · a bad result costs a wound step', [number('strainSpentSteps', 'steps harder when Spent', 2)]),
     ],
   },

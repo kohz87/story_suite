@@ -18,7 +18,8 @@ test('writeId is two letters, an underscore and eight base-36 characters', () =>
 test('a row shows the skill as it stands; Save sends only the fields the reader changed', () => {
   installFakeDom();
   const el = skillDraftRow(skill);
-  assert.deepEqual(['name', 'rank', 'progress', 'cost', 'description'].map(f => el.querySelector(`[data-field="${f}"]`).value), ['Archery', 'Expert', '62', 'straining', 'bow and sling']);
+  assert.deepEqual(['name', 'rank', 'progress', 'description'].map(f => el.querySelector(`[data-field="${f}"]`).value), ['Archery', 'Expert', '62', 'bow and sling']);
+  assert.equal(el.querySelector('[data-field="cost"]'), null, 'no Strain cost field');
   assert.deepEqual(savedChanges([el], [skill]), { skills: [], remove: [] });
   set(el, 'description', 'bow, sling and spear');
   assert.deepEqual(savedChanges([el], [skill]), { skills: [{ id: 'sk_aaaaaaaa', description: 'bow, sling and spear' }], remove: [] }, 'rank and practice stay out, so a middle delete still takes the gain');
@@ -36,8 +37,7 @@ test('Remove marks an old row (Undo brings it back); a new row is dropped; a new
   const fresh = skillDraftRow(null);
   const blank = skillDraftRow(null);
   set(fresh, 'name', ' Swimming ');
-  set(fresh, 'cost', 'free');
-  assert.deepEqual(savedChanges([fresh, blank], []), { skills: [{ name: 'Swimming', rank: 'Novice', cost: 'free', progress: 0, description: '', fresh: true }], remove: [] });
+  assert.deepEqual(savedChanges([fresh, blank], []), { skills: [{ name: 'Swimming', rank: 'Novice', progress: 0, description: '', fresh: true }], remove: [] });
 });
 
 test('the Edit window has one box per skill, export and import, Add a skill, and Save / Cancel', () => {
@@ -63,7 +63,7 @@ test('with no skills a blank box is ready, so Edit can add the first skill with 
   await flush();
   assert.equal(sent[0][0], 'skills.apply');
   assert.match(sent[0][1].write, /^wr_[0-9a-z]{8}$/);
-  assert.deepEqual(sent[0][1].skills, [{ name: 'Swimming', rank: 'Novice', cost: 'free', progress: 0, description: '', fresh: true }]);
+  assert.deepEqual(sent[0][1].skills, [{ name: 'Swimming', rank: 'Novice', progress: 0, description: '', fresh: true }]);
   assert.equal(done, 1);
 });
 

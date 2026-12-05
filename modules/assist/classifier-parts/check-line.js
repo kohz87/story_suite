@@ -4,11 +4,12 @@ import { clip } from '../common.js';
 import { CHECK_KIND } from './names.js';
 
 const SKILL = /^\p{L}[\p{L}'’ -]{0,39}$/u;
-const WORD_DC = ['easy', 'normal', 'hard'];
+// (easy is not asked for any more; a stored or typed line may still write it)
+const WORD_DC = ['easy', 'fair', 'normal', 'hard', 'very hard', 'near impossible'];
 
-/** The difficulty as the check grammar takes it: 'easy' | 'normal' | 'hard' | '<1-40>', or null. */
+/** The difficulty as the check grammar takes it: a difficulty word (WORD_DC) or '<1-40>', or null. */
 export function normalizeDc(value) {
-    const text = String(value ?? '').trim().toLowerCase().replace(/\.$/, '');
+    const text = String(value ?? '').trim().toLowerCase().replace(/\.$/, '').replace(/\s+/g, ' ');
     if (WORD_DC.includes(text)) return text;
     if (/^\d{1,2}$/.test(text)) {
         const number = Number(text);
@@ -21,7 +22,7 @@ export function normalizeDc(value) {
  * A check line in the shape capture hands a module ({ op, kind, name, text, labels, raw }), checked
  * and cut to size, or null. Only the labels the check kind reads are kept (dc, stat, who). A line with
  * no dc is fine (the check uses the default difficulty); a dc that is none of the words or a number is not.
- * A stored `dc: normal` stays as written, so a Re-read of an older line keeps meaning fair.
+ * A stored `dc: normal` stays as written, so a Re-read of an older line keeps its meaning (checks/difficulty.js).
  */
 export function checkLine(line) {
     if (!line || typeof line !== 'object' || line.op !== '?' || String(line.kind ?? '').toLowerCase() !== CHECK_KIND) return null;

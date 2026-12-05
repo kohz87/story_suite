@@ -32,7 +32,7 @@ function setup({ answers = [CHECK], settings = on({ classifier: true }), chat = 
 
 const keyOf = (index, text) => `${index}-${hashText(text)}`;
 
-test('the prompt: a static head first, the message last, within 400 tokens even for a long message', () => {
+test('the prompt: a static head first, the message last, within its budget even for a long message', () => {
     const a = classifierPrompt('I pick the lock.');
     const b = classifierPrompt('I ask the innkeeper about the road.');
     assert.ok(a.startsWith(CLASSIFIER_HEAD) && b.startsWith(CLASSIFIER_HEAD), 'the same head, byte for byte');
@@ -41,7 +41,8 @@ test('the prompt: a static head first, the message last, within 400 tokens even 
     const long = classifierPrompt('word '.repeat(2000));
     assert.ok(estimateTokens(long) <= PROMPT_BUDGET, `${estimateTokens(long)} tokens`);
     assert.ok(long.length < CLASSIFIER_HEAD.length + MESSAGE_LIMIT + 20);
-    assert.ok(estimateTokens(CLASSIFIER_HEAD) < 200, 'the static part is small');
+    assert.equal(PROMPT_BUDGET, 600);
+    assert.ok(estimateTokens(CLASSIFIER_HEAD) < 400, 'the static part leaves room for the message');
 });
 
 test('reading the answer: one check line, none, or nothing usable', () => {
@@ -67,7 +68,11 @@ test('difficulties and check lines are normalized and checked', () => {
     assert.equal(normalizeDc('12'), '12');
     assert.equal(normalizeDc('0'), null);
     assert.equal(normalizeDc('41'), null);
-    assert.equal(normalizeDc('very hard'), null);
+    for (const word of ['easy', 'fair', 'normal', 'hard', 'very hard', 'near impossible']) assert.equal(normalizeDc(word), word);
+    assert.equal(normalizeDc('Very  Hard.'), 'very hard');
+    assert.equal(normalizeDc('impossible'), null);
+    assert.equal(parseClassifierAnswer('? check climbing — the gap | dc: near impossible').line.raw, '? check climbing — the gap | dc: near impossible');
+    assert.match(parseClassifierAnswer('? check climbing | dc: tough').error, /dc: easy, fair, normal, hard, very hard, near impossible or a number/);
     assert.equal(checkLine({ op: '+', kind: 'check', name: 'stealth', labels: { dc: 'hard' } }), null);
     assert.equal(checkLine(null), null);
     assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x'.repeat(400), labels: { dc: 'hard' } }).text.length, 160);
@@ -91,7 +96,7 @@ test('on, with an uncertain action: one call, then the pre-roll command and the 
         lines: [ROLLED_LINE],
         commands: [{
             type: PRECHECK,
-            payload: { key: keyOf(1, ACTION), line: { op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }, rankFromTwo: true },
+            payload: { key: keyOf(1, ACTION), line: { op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }, rankFromTwo: true, skillsPass: true },
         }],
     });
 });

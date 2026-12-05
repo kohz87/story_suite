@@ -30,7 +30,7 @@ test('the Director section has the rows of the mock that a real setting backs, w
   assert.deepEqual(rows.map(r => r.key).filter(k => k !== 'director.sceneSpoilers'), DIRECTOR_ROWS.filter(r => r.module === D || r.module === 'checks').map(r => r.key));
   const stored = host.sdk.settings(D);
   assert.equal(rowOf(port, 'director.defaultDc').value, host.sdk.settings('checks').defaultDc);
-  assert.equal(rowOf(port, 'director.check.dcHard').value, 14);
+  assert.equal(rowOf(port, 'director.check.dcHard').value, 16);
   assert.equal(rowOf(port, 'director.pulse').value, 'Lively');
   assert.equal(rowOf(port, 'director.when').value, 'When I ask');
   assert.equal(rowOf(port, 'director.faces').value, '1 a day');

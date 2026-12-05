@@ -6,13 +6,13 @@ const row = (over = {}) => ({ id: 'sk_aaaaaaaa', name: 'Archery', description: '
 
 test('a skill is a meter toward its next rank, with its rank, description and label', () => {
   const [meter] = skillMeters([row()]);
-  assert.deepEqual(meter, { id: 'sk_aaaaaaaa', name: 'Archery', rank: 'Expert', word: 'expert', description: 'bow and sling', cost: 'free', strain: null, progress: 62, pct: 62, label: '62 / 100' });
+  assert.deepEqual(meter, { id: 'sk_aaaaaaaa', name: 'Archery', rank: 'Expert', word: 'expert', description: 'bow and sling', cost: 'free', progress: 62, pct: 62, label: '62 / 100' });
 });
 
-test('the Strain cost is the tag; free has none', () => {
-  const [straining, very] = skillMeters([row({ cost: 'straining' }), row({ id: 'sk_bbbbbbbb', cost: 'very straining' })]);
-  assert.equal(straining.strain, 'straining');
-  assert.equal(very.strain, 'very straining');
+test('no Strain tag: the stored cost is kept for Export only', () => {
+  const [straining] = skillMeters([row({ cost: 'straining' })]);
+  assert.equal(straining.cost, 'straining');
+  assert.equal(Object.hasOwn(straining, 'strain'), false);
 });
 
 test('Legend has no next rank: the meter is full and says so', () => {

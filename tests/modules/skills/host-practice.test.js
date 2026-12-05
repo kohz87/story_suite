@@ -6,12 +6,12 @@ import { begin, reply, skills } from './host-setup.js';
 
 test('a practice line grows the skill by its gain weighed by rank, once per reply, and replay == live', async t => {
     const { host, live } = await begin(t);
-    // Archery is Adept (weight 80%) in the setup.
+    // Archery is Adept (weight 90%) in the setup.
     await host.send('I feel the wind.', reply('The air answers.', '~ practice Archery — read the crosswind under pressure | gain: 1', '~ practice Archery — again | gain: 3'));
     const problems = host.turn.problems().filter(problem => !problem.quiet);
     assert.equal(problems.length, 1, 'the second line of the same reply is refused');
     assert.match(problems[0].message, /already grew in this reply/);
-    assert.deepEqual(skills(host), { Archery: ['Adept', 4] }, '5 points weighted 80%');
+    assert.deepEqual(skills(host), { Archery: ['Adept', 9] }, '10 points weighted 90%');
     live('practice');
 
     await host.send('Again.', reply('A real lesson.', '? check Archery — the far mark | dc: easy', '~ practice Archery — after the roll | gain: 2'));

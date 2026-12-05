@@ -32,7 +32,7 @@ const edited = (summary, data) => ({ summary, data: { ...data, edit: true }, nar
 
 // people.fields { id, fields }: the dossier fields a story change line states (NPC State's `~ npc` labels); only a module's own command may send it, and only
 // these fields, as short text (null removes one). It is a story change, not a reader edit: the reply card does not list it as one.
-const LINE_FIELDS = new Set(['goal', 'status', 'location', 'appearance', 'gender', 'age', 'birthday', 'level', 'learns', 'keepsake', 'aka', 'mood', 'relationshipSummary', 'name', 'apparentAge', 'overallAppearance', 'formLook', 'currentForm', 'form']);
+const LINE_FIELDS = new Set(['goal', 'status', 'location', 'appearance', 'gender', 'age', 'birthday', 'level', 'learns', 'learnsRank', 'keepsake', 'aka', 'mood', 'relationshipSummary', 'name', 'apparentAge', 'overallAppearance', 'formLook', 'currentForm', 'form']);
 const ALIASES_MAX = 8;   // (npc-lines-parts/aka.js has already refused a name that is someone else's)
 const LINE_TEXT_MAX = 300;
 // (who the reader is to them keeps the dossier's own longer limit; counted in characters, as npc-lines-parts/toward.js clips it)
@@ -50,6 +50,7 @@ function writeList(record, key, max, entries) {
     const next = normalizeStoryList([...list, ...entries], max);
     if (next.length) record[key] = next; else delete record[key];
 }
+const learnt = (text, rank) => (rank ? { ...normalizeStoryList([text], 1)[0], rank } : text);
 // `aka` adds one alias (another name the story uses for them), unique without regard to case, at most ALIASES_MAX.
 function writeAlias(record, text) {
     const aliases = Array.isArray(record.aliases) ? record.aliases.filter(item => typeof item === 'string') : [];
@@ -81,7 +82,7 @@ export function peopleEdits(domain) {
                 if (typeof ctx.caller !== 'string' || !ctx.caller || ctx.caller.startsWith('event:')) return ctx.fail('REFUSED', 'Only a module\'s own command may write a person\'s story fields.');
                 const fields = payload?.fields;
                 const names = isObject(fields) ? Object.keys(fields) : [];
-                if (!names.length || names.some(name => !LINE_FIELDS.has(name) || !(fields[name] === null || (typeof fields[name] === 'string' && fits(name, fields[name]))))) return ctx.fail('INVALID', 'people.fields takes { id, fields } of goal, status, location, mood, appearance, gender, age, birthday, level, learns, keepsake, aka, relationshipSummary, name, apparentAge, overallAppearance, formLook, currentForm or form as short text (or null).');
+                if (!names.length || names.some(name => !LINE_FIELDS.has(name) || !(fields[name] === null || (typeof fields[name] === 'string' && fits(name, fields[name]))))) return ctx.fail('INVALID', 'people.fields takes { id, fields } of goal, status, location, mood, appearance, gender, age, birthday, level, learns, learnsRank, keepsake, aka, relationshipSummary, name, apparentAge, overallAppearance, formLook, currentForm or form as short text (or null).');
                 const record = recordOf(ctx, domain, payload.id);
                 const before = clone(record);
                 const formed = names.includes('form');
@@ -92,7 +93,9 @@ export function peopleEdits(domain) {
                         continue;
                     }
                     if (name === 'level') { if (/^\d+$/.test(fields.level ?? '')) writeLevel(record, fields.level); continue; }
-                    if (name === 'learns') { if (fields.learns) writeList(record, 'abilities', BUILT_IN_LIMITS.abilities, [fields.learns]); continue; }
+                    // (`learnsRank`, rule mark skillsPass: the rank the learned ability is stored at, ./skill-grow.js reads it as the row's base)
+                    if (name === 'learns') { if (fields.learns) writeList(record, 'abilities', BUILT_IN_LIMITS.abilities, [learnt(fields.learns, fields.learnsRank)]); continue; }
+                    if (name === 'learnsRank') continue;
                     if (name === 'keepsake') { if (fields.keepsake) writeKeepsake(record, fields.keepsake); continue; }
                     if (name === 'aka') { if (fields.aka) writeAlias(record, fields.aka); continue; }
                     // `form` (rule mark npcForm, ./form-write.js) writes the form with its look and the form they are in, in place of formLook and currentForm.

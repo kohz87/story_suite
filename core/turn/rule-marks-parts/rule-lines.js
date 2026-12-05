@@ -186,4 +186,12 @@ export const RULE_LINES = Object.freeze({
     // (owner, 4 Dec) `~ npc Name | form: Form name | look: …` stores that form and puts the person in it, `| form: Form name` switches to a stored one,
     // `| form: own` takes them back to their own body (NPC State meters/npc-lines-parts/form.js). Static: an older reply keeps the label unused, as an unknown one.
     npcForm: () => false,
+    // (owner, 5 Dec) the skills pass: Strain follows a check's difficulty, not the skill's cost tag; `~ practice` and `~ train` take `| who:` for a
+    // person travelling with the reader; `learns:` takes a rank in brackets; a great success and a success above the default difficulty pay a hard
+    // success; and the check numbers' new defaults apply (checks/numbers.js). A pre-roll carries it in its stored payload. Static: an older reply
+    // reads, rolls and practises as it did.
+    skillsPass: () => false,
+    // (owner, 5 Dec) a `~ npc Name | look:` line that is a different body's form look leaves Wears as it was (NPC State
+    // meters/npc-lines-parts/live-fields.js). Static: an older reply writes the line to both, as before.
+    formKeepsWear: () => false,
 });

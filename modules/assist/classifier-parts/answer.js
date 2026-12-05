@@ -21,7 +21,7 @@ export function parseClassifierAnswer(answer) {
         if (parsed.op !== '?' || parsed.kind !== CHECK_KIND) continue;
         const line = normalizeDc(parsed.labels?.dc) ? leaveOrdinary(checkLine(parsed)) : null;   // (the answer must give a difficulty)
         if (line) return { line };
-        return { error: `"${parsed.raw}" is not a usable check line (a skill word and dc: easy, normal, hard or a number)` };
+        return { error: `"${parsed.raw}" is not a usable check line (a skill word and dc: easy, fair, normal, hard, very hard, near impossible or a number)` };
     }
     const first = body.split(/\r?\n/).map(part => part.replace(/\*\*|`/g, '').trim()).find(Boolean) ?? '';
     if (NONE.test(first)) return { none: true };

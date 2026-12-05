@@ -1,5 +1,5 @@
 // The companions' blow and strain commands: `people.hit` (a line's hit on a person, armour and shield asked of Bag by the dossier's id) and
-// `people.strain` (a check's try costs the person's ability strain). Both are the reader's rules (skills) for a person's record. Factories by domain.
+// `people.strain` (a check's try costs the person strain: by its `dc` under the rule mark skillsPass, else by the ability's cost). Both are the reader's rules (skills) for a person's record. Factories by domain.
 
 import { isRecord } from '../skills/shape.js';
 import { armourOf, runHit } from '../skills/condition-hit-run.js';
@@ -34,19 +34,20 @@ export function hitPerson(domain) {
     };
 }
 
-/** `people.strain` for a domain: { id, skill (the ability's name), check, band } from a check (caller checks). */
+/** `people.strain` for a domain: { id, skill (the ability's name), check, band, dc? (skillsPass) } from a check (caller checks). */
 export function strainPerson(domain) {
     return (ctx, payload) => {
         if (ctx.caller !== 'checks') ctx.fail('REFUSED', 'Strain comes from a check.');
         if (!isRecord(payload) || !isKey(payload.id) || !isKey(payload.skill) || !CHECK_ID.test(payload.check ?? '') || !BANDS.includes(payload.band)) {
-            ctx.fail('INVALID', 'people.strain takes { id, skill, check, band }.');
+            ctx.fail('INVALID', 'people.strain takes { id, skill, check, band, dc? }.');
         }
+        if (payload.dc !== undefined && !Number.isSafeInteger(payload.dc)) ctx.fail('INVALID', 'dc is a whole number.');
         const record = ctx.read(domain)?.npcs?.[payload.id];
         const row = (Array.isArray(record?.abilities) ? record.abilities : []).find(item => same(item?.name, payload.skill));
         const cost = row?.cost ?? 'free';
-        if (!row || cost === 'free' || !ctx.claim(`people:strain:${payload.check}`)) return quiet(`people.strain:${payload.check}`);
+        if (!row || (payload.dc === undefined && cost === 'free') || !ctx.claim(`people:strain:${payload.check}`)) return quiet(`people.strain:${payload.check}`);
         const prev = readPersonCondition(ctx.read(domain), payload.id);
-        const { cond, effects } = applyTry({ cond: prev, cost, band: payload.band, numbers: checkNumbers(ctx) });
+        const { cond, effects } = applyTry({ cond: prev, cost, dc: payload.dc, band: payload.band, numbers: checkNumbers(ctx, payload.dc !== undefined || undefined) });
         writePersonCondition(ctx, domain, payload.id, prev, cond);
         stepPerson(ctx, domain, payload.id, 'strain', effects.strainSteps);
         stepPerson(ctx, domain, payload.id, 'wounds', effects.badWoundSteps);

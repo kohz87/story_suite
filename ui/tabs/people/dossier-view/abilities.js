@@ -1,5 +1,5 @@
-// Builds the What they can do section: one box with a row per ability: its name, its rank word when it has one, and its bar and "value / max" when it has a number.
-// An ability with no rank and no number shows its one-line description. The rows come from the view-model's `abilities`; a dossier with none has no section.
+// Builds the What they can do section: one box with a row per ability: its name, its rank word when it has one, its bar and "value / max" when it has a number,
+// and its one-line description. The rows come from the view-model's `abilities`; a dossier with none has no section.
 import { h } from '../../../kit/dom.js';
 import { sectionHead, sectionTitles } from './blocks.js';
 
@@ -21,7 +21,7 @@ function abilityRow(a) {
     a.rank ? h('span', { class: 'dabr' }, String(a.rank)) : null,
     share === null ? null : h('i', { class: 'dabb' }, h('em', { style: { width: `${share}%` } })),
     share === null ? null : h('span', { class: 'dabv' }, `${num(a.value)} / ${num(a.max)}`),
-    plain && a.line ? h('span', { class: 'dabl' }, String(a.line)) : null);
+    a.line ? h('span', { class: 'dabl' }, String(a.line)) : null);
 }
 
 /** The section for `d`, or null when it has no ability rows. */

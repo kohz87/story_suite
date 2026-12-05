@@ -1,0 +1,58 @@
+// A companion's practice from a line with `| who: Name` (rule mark skillsPass), as the reader's skills.use and skills.train are:
+//   people.use { id, skill, gain }: `~ practice`, gain 1, 2 or 3 (practice from use, a lesson, a breakthrough); once per person and ability in a
+//   reply, and not for one a check of this reply already practised.
+//   people.train { id, skill, sessions }: `~ train`, one point a session up to the days the clock moved and at most 60; once per person and ability.
+// Only the skills lines may ask. `id` is the dossier's own id (npc_…); the ability must be one of the person's.
+
+import { MAX_SESSIONS, trainPoints } from '../../skills/gain.js';
+import { checkNumbers } from '../../skills/numbers.js';
+import { daysMoved } from '../../skills/condition-days.js';
+import { isRecord } from '../../skills/shape.js';
+import { abilityAt, growAbility, usedKey } from './skill-grow.js';
+
+// The person's record and ability a payload names, or a refusal in the reader's words.
+function found(ctx, domain, payload, command) {
+    if (ctx.caller !== 'skills') ctx.fail('REFUSED', 'Practice from use is written by the story.');
+    if (!isRecord(payload) || typeof payload.id !== 'string' || typeof payload.skill !== 'string') ctx.fail('INVALID', `${command} takes an id and a skill.`);
+    const record = ctx.read(domain)?.npcs?.[payload.id];
+    if (!record) ctx.fail('NOT_FOUND', 'No such person.');
+    const at = abilityAt(record, payload.skill);
+    if (at < 0) ctx.fail('NOT_FOUND', `${record.name} has no ability ${payload.skill.slice(0, 60)}; not used.`);
+    return { record, row: record.abilities[at] };
+}
+
+function done(command, id, name, verb, card, step) {
+    const reached = step.rankUp ? ` (reaches ${step.rankUp})` : '';
+    const result = { person: id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
+    return { summary: `${name} ${verb}: +${step.gained}${reached}.`, narrate: true, data: { v2: { key: `${command}:${id}`, result }, card: { line: `${name} +${step.gained} ${card}${step.rankUp ? `, reaches ${step.rankUp}` : ''}` } } };
+}
+
+/** The two commands for the people domain named `domain`. */
+export function peopleSkillLines(domain) {
+    return {
+        'people.use': {
+            internal: false,
+            handler(ctx, payload) {
+                const { record, row } = found(ctx, domain, payload, 'people.use');
+                if (![1, 2, 3].includes(payload.gain)) ctx.fail('INVALID', 'gain is 1, 2 or 3.');
+                const sid = ctx.reply?.sid ?? null;
+                if (!sid || !ctx.claim(usedKey(sid, payload.id, row))) ctx.fail('LIMITED', `${record.name}: ${row.name} already grew in this reply (a check or another practice line).`);
+                const numbers = checkNumbers(ctx);
+                const step = growAbility(ctx, domain, payload.id, row, numbers.practice.use[payload.gain - 1], numbers);
+                return done('people.use', payload.id, `${record.name}: ${row.name}`, 'practised', 'practice', step);
+            },
+        },
+        'people.train': {
+            internal: false,
+            handler(ctx, payload) {
+                const { record, row } = found(ctx, domain, payload, 'people.train');
+                if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1 || payload.sessions > MAX_SESSIONS) ctx.fail('INVALID', `sessions is a whole number from 1 to ${MAX_SESSIONS}.`);
+                const sid = ctx.reply?.sid ?? null;
+                if (!sid || !ctx.claim(`people:train:${usedKey(sid, payload.id, row)}`)) ctx.fail('LIMITED', `${record.name}: ${row.name} was already trained in this reply.`);
+                const numbers = checkNumbers(ctx);
+                const step = growAbility(ctx, domain, payload.id, row, trainPoints(payload.sessions, daysMoved(ctx)), numbers);
+                return done('people.train', payload.id, `${record.name}: ${row.name}`, 'trained', 'training', step);
+            },
+        },
+    };
+}

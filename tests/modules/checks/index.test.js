@@ -21,7 +21,7 @@ test('the part: the checks domain, the two commands, the three queries and the o
 test('the settings: one section, the social switch, and every check number at its default', () => {
     assert.equal(part.settings.section, 'Check numbers');
     assert.equal(part.settings.defaults.social, true);
-    assert.equal(part.settings.defaults.defaultDc, 15);
+    assert.equal(part.settings.defaults.defaultDc, 14);
     for (const key of Object.keys(NUMBER_DEFAULTS)) assert.equal(part.settings.defaults[key], NUMBER_DEFAULTS[key], key);
     assert.equal(part.settings.schema.social.type, 'bool');
 });

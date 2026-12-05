@@ -10,6 +10,6 @@ test('the pre-roll prompt lists the reader\'s own skills after the cached head, 
 });
 
 test('an attack is a risky try: the head no longer sends a fight to none (owner, 3 Dec: no fight board since the rebuild)', () => {
-  assert.match(CLASSIFIER_HEAD, /could fail: attacking,/);
-  assert.doesNotMatch(CLASSIFIER_HEAD, /a fight/);
+  assert.match(CLASSIFIER_HEAD, /strike a trained fighter/);
+  assert.doesNotMatch(CLASSIFIER_HEAD, /a fight(?!er)/);
 });

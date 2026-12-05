@@ -22,7 +22,8 @@ test('a pre-rolled check practises its skill once, and the same through a swipe,
 
     const [row] = sdk.query('checks.recent', {});
     assert.deepEqual(row.parts.map(part => [part.reason, part.amount]), [['Stealth (Novice)', 2]], 'a new pre-roll reads Novice +2 (rankFromTwo)');
-    const gain = row.band === 'failure' ? 3 : 5;
+    const paid = at => ({ failure: 5, great: 20 })[at] ?? 10;   // (dc 12: under skillsPass)
+    const gain = paid(row.band);
     assert.equal(progress(), gain, 'once, from the pre-roll');
     const live = label => {
         const before = JSON.stringify(host.head());
@@ -33,7 +34,7 @@ test('a pre-rolled check practises its skill once, and the same through a swipe,
     await host.swipe('The shadow stops.');
     const swiped = sdk.query('checks.recent', {});
     assert.equal(swiped.length, 2, 'one row a reply (the greeting reply was pre-rolled before the skill was there)');
-    assert.equal(progress(), swiped[0].band === 'failure' ? 3 : 5, 'the swipe practises once too');
+    assert.equal(progress(), paid(swiped[0].band), 'the swipe practises once too');
     live('swipe');
     const kept = progress();
     const at = host.ctx.chat.length - 1;
