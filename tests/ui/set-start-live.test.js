@@ -73,6 +73,8 @@ test('Save writes the greeting\'s start line, the card shows it, and the story s
 });
 
 const GONE = /story's start has already been made/;
+// The page drawn again, and the surfaces told so (the greeting's message edited to the text it has).
+const redraw = async ({ host, draw, run }) => { draw(); await host.st.editMessage(0, host.ctx.chat[0].mes); await run(); };
 const send = async host => { castPlans.clear(); await host.send('Go on.', reply('The day passes.')); };
 // Opens the window, lets `between` happen, taps Save → what the window says; the greeting must be left as it was.
 async function refusedSave({ doc, host, run }, between) {
@@ -92,13 +94,13 @@ async function refusedSave({ doc, host, run }, between) {
 
 test('once the start is made a deleted first reply brings no button back, and an open window is refused', async t => {
   const view = await page(t, `${LINE}\n${PROSE}`);
-  const { doc, host, draw, run } = view;
+  const { doc, host } = view;
   assert.deepEqual(top(doc), ['October 1, 599 · 07:00 am', 'Hulkrow'], 'the line shows before the first reply');
   const said = await refusedSave(view, async () => { await send(host); await host.st.deleteMessage(2); });
   assert.match(said, GONE);
-  draw();
-  await run();
+  await redraw(view);
   assert.equal(host.ctx.chat.length, 2);
+  assert.ok(top(doc)[0], 'the card is drawn');
   assert.equal(button(doc), null, 'no reply after the greeting, but its start was made');
 });
 
@@ -129,13 +131,17 @@ test('Save is refused when another chat or another greeting swipe is open than t
   assert.match(await refusedSave(swiped, async () => { await swiped.host.st.swipeTo(0, 1); await swiped.run(); }), /Another chat or greeting is open/);
 });
 
-test('the button hides once the reader has written twice, and no card has it with no chat open', async t => {
-  const { doc, host, draw, run } = await page(t);
-  const wrote = async () => { host.ctx.chat.push({ name: 'You', is_user: true, is_system: false, mes: 'Hello?', extra: {} }); draw(); await host.st.editMessage(host.ctx.chat.length - 1, 'Hello?'); await run(); };
-  await wrote();
-  assert.ok(button(doc), 'one message: the first reply still reads the line');
-  await wrote();
-  assert.equal(button(doc), null, 'two: the line would not be read');
+test('the button hides once the reader has sent a message, comes back when it is deleted, and no card has it with no chat open', async t => {
+  const view = await page(t, `${LINE}\n${PROSE}`);
+  const { doc, host, run } = view;
+  const said = await refusedSave(view, async () => { host.ctx.chat.push({ name: 'You', is_user: true, is_system: false, mes: 'Hello?', extra: {} }); await redraw(view); });
+  assert.match(said, /already sent a message/);
+  await redraw(view);
+  assert.equal(top(doc)[1], 'Hulkrow', 'the card still shows what the first reply would read');
+  assert.equal(button(doc), null, 'a second message would pass the line by');
+  await host.st.deleteMessage(1);
+  await redraw(view);
+  assert.ok(button(doc), 'nothing was made');
   await host.st.loadChat([aiMessage(PROSE)], '');
   await run();
   assert.equal(button(doc), null);

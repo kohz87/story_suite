@@ -17,17 +17,20 @@ export function startWhen(calendar, minutes) {
 }
 
 const MADE = ['director.seed', 'scene.startPlace'];
+const SENT = 'You have already sent a message, so the start stays as it is. Delete your message to set it.';
 
 /**
- * Why the greeting's start can no longer be set, in words for the reader, or '' while it can: the greeting (message 0, the story's) has no reply
- * after it, and the start was never made: no start step on its record and the first reply's line still to be read (core startUnmade).
+ * Why the greeting's start cannot be set, in words for the reader, or '' while it can: the greeting (message 0, the story's) has no reply after it,
+ * the start was never made (no start step on its record and the first reply's line still to be read: core startUnmade), and the reader has sent
+ * nothing (after a send that made nothing, a second message would pass the line by).
  * `view()` gives the sdk's view; `receipts` the sdk's.
  */
 export function startRefusal({ chat = [], view, receipts = [] }) {
   if (!chat?.[0] || chat[0].is_user || chat[0].is_system) return 'This chat has no greeting to hold a start.';
   if (lastCarrier(chat) !== 0) return 'The story already has a reply, so its start stays as it is.';
-  if (receipts.some(entry => entry.index === 0 && MADE.includes(entry.receipt.type)) || !startUnmade(view?.())) return 'The story\'s start has already been made, so it stays as it is.';
-  return '';
+  const seen = view?.();
+  if (receipts.some(entry => entry.index === 0 && MADE.includes(entry.receipt.type)) || !startUnmade(seen)) return 'The story\'s start has already been made, so it stays as it is.';
+  return seen.chat.readers > 0 ? SENT : '';
 }
 
 // What the greeting's line changes on the card: a place set by hand stays (as the first reply will treat it).
@@ -43,11 +46,13 @@ function fromLine(read, text) {
 }
 
 /**
- * `cards` (selectReplyLog's) with the greeting's card, while its start can be set, marked `closed.setStart` and showing its start line's date, time
- * and place; any other chat's cards as they are. `read` the port's query; `chat`, `view` and `receipts` as startRefusal takes them.
+ * `cards` (selectReplyLog's) with the greeting's card, while the first reply will still read its line, showing that line's date, time and place, and
+ * marked `closed.setStart` while the start can be set; any other chat's cards as they are. `read` the port's query; `chat`, `view` and `receipts` as startRefusal takes them.
  */
 export function withStartCard(cards, { read, chat = [], view, receipts = [] }) {
-  if (!cards.some(card => card.index === 0 && card.closed) || startRefusal({ chat, view, receipts })) return cards;
+  if (!cards.some(card => card.index === 0 && card.closed)) return cards;
+  const why = startRefusal({ chat, view, receipts });
+  if (why && why !== SENT) return cards;
   if (!read('director.calendar', {}) || !read('packs.selected', {})?.world) return cards;
-  return cards.map(card => (card.index === 0 && card.closed ? { ...card, closed: { ...card.closed, ...fromLine(read, String(chat[0].mes ?? '')), setStart: true } } : card));
+  return cards.map(card => (card.index === 0 && card.closed ? { ...card, closed: { ...card.closed, ...fromLine(read, String(chat[0].mes ?? '')), setStart: !why } } : card));
 }
