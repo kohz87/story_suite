@@ -60,7 +60,7 @@ The pack's lore also tells the narrator when to set and clear each of these.
 
 - Each of the 38 powers has what it wants, what it does about it and what would make it notice your party.
 - The narrator is told that the world has no set plot, and has a short guide to foe kinds.
-- Four lore briefs (a twin, an egg, a foundling, a bonded beast) are seeds the narrator invents from once, when the story brings them up.
+- Someone who joins you in play (a found child, a hatchling, a tamed beast, kin) is covered by one always-on line in "Causality and Pressure": ordinary until play earns more, growing with the calendar (pack 0.1.7; the four lore briefs it replaces are gone).
 
 ## Settings to use
 
