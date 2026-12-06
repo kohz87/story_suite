@@ -16,7 +16,7 @@ import { mountMoves } from './bag-text-mounts.js';
 const low = text => String(text ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 
 // A story mount's header renamed (review 6 Dec: it made a second, Bag-made mount and added its carry twice): a story mount's header gone and a
-// new top-level carrier header with the same number and nothing under it (or the lines that were under the mount's header) is that mount renamed, matched one to one in header order: first
+// new top-level carrier header with the same number and most of the lines that were under the mount's header (any, when it held none or nothing is written under the new one; a line's count or note may change, a line be added, removed or moved out) is that mount renamed, the one that keeps most lines, one to one in header order: first
 // at the same person or place, then (renamed and moved at once) the one left anywhere when exactly one of each is left. It is marked as the
 // mount, so no carrier is made, and sent as `mounts.edit`'s name. A Bag-made carrier gone at the same spot may be what was renamed, so no
 // rename is read there. Any other new header is a new carrier and the mount stays as it was (a header left out keeps it). → [{ mount, name }].
@@ -25,9 +25,11 @@ function mountRenames(before, parsed) {
   const nowNames = new Set([...parsed.carriers.values()].map(row => low(row.name)));
   const now = new Set([...parsed.carriers.values()].filter(row => row.story).map(row => row.story));
   const had = new Set([...before.carriers.values()].map(row => low(row.name)));
-  // (the lines written under a header, as a sorted list: a renamed header with its load still under it holds what the mount's header held)
-  const under = (read, row) => read.groups.filter(group => group.chain.includes(row.key)).flatMap(group => group.items.map(item => `${low(item.name)}|${item.qty}|${item.note}`)).sort().join('\n');
-  const same = (row, mount) => under(parsed, row) === under(before, mount);
+  // (the lines written under a header, by name: a renamed header keeps most of what it held, whatever was changed in a line or moved)
+  const under = (read, row) => read.groups.filter(group => group.chain.includes(row.key)).flatMap(group => group.items.map(item => low(item.name)));
+  const kept = (row, mount) => { const rest = under(before, mount); return under(parsed, row).filter(name => { const at = rest.indexOf(name); if (at >= 0) rest.splice(at, 1); return at >= 0; }).length; };
+  // (a header with none of its lines left still is the mount when nothing else is written under it, or the mount held nothing)
+  const fits = (row, mount) => kept(row, mount) > 0 || !under(parsed, row).length || !under(before, mount).length;
   const bagGone = new Set([...before.carriers.values()].filter(row => !row.story && !nowNames.has(low(row.name))).map(row => spotOf(row.root)));
   const fresh = [...parsed.carriers.values()].filter(row => !row.story && !row.parent && !had.has(low(row.name))).sort((a, b) => a.line - b.line);
   const gone = [...before.carriers.values()].filter(row => row.story && !now.has(row.story)).sort((a, b) => a.line - b.line);
@@ -40,11 +42,12 @@ function mountRenames(before, parsed) {
   };
   for (const mount of [...gone]) {
     if (bagGone.has(spotOf(mount.root))) continue;
-    const row = fresh.find(item => item.carry === mount.carry && spotOf(item.root) === spotOf(mount.root) && same(item, mount));
+    const rows = fresh.filter(item => item.carry === mount.carry && spotOf(item.root) === spotOf(mount.root) && fits(item, mount));
+    const row = rows.reduce((best, item) => (!best || kept(item, mount) > kept(best, mount) ? item : best), null);
     if (row) take(mount, row);
   }
   const left = fresh.filter(item => !bagGone.has(spotOf(item.root)));
-  if (gone.length === 1 && left.length === 1 && left[0].carry === gone[0].carry && !bagGone.size && same(left[0], gone[0])) take(gone[0], left[0]);
+  if (gone.length === 1 && left.length === 1 && left[0].carry === gone[0].carry && !bagGone.size && fits(left[0], gone[0])) take(gone[0], left[0]);
   return out;
 }
 
