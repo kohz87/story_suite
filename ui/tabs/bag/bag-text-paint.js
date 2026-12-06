@@ -1,12 +1,12 @@
 // The colours of one line of the Bag text (H20; H22 Bag v4), for the highlighted copy behind the text box: a header's brackets and ">"
-// quiet, its root coloured by where it is (Inventory or the old Carried violet, the old Equipment or Belongings amber, Assets teal; a root it cannot read red), its
+// quiet, its root coloured by where it is (Inventory or the old Carried violet, the old Equipment or Belongings amber, Place or the old Assets teal; a root it cannot read red), its
 // groups light violet, a carrier it makes ("> Leather pack | 10") bold with its number violet, and a person's or a place's number gold; an
 // item's name, its bars quiet, its count gold and its note grey; the purse line's "Purse:" amber and its amount gold. Every character of
 // the line keeps its cell (">" shows as "›"), so the copy lines up with the text typed over it.
 
 import { h } from '../../kit/dom.js';
 
-const ROOTS = [['inventory', 'bt-rc', 2], ['carried', 'bt-rc', 1], ['equipment', 'bt-rq', 2], ['belongings', 'bt-rq', 2], ['assets', 'bt-rl', 2]];
+const ROOTS = [['inventory', 'bt-rc', 2], ['carried', 'bt-rc', 1], ['equipment', 'bt-rq', 2], ['belongings', 'bt-rq', 2], ['place', 'bt-rl', 2], ['assets', 'bt-rl', 2]];
 
 // The parts of `text` split at `mark`, each separator with the spaces around it: ['a', ' > ', 'b'].
 function around(text, mark) {

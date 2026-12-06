@@ -56,9 +56,9 @@ test('a new carrier header makes the carrier, and what is written under it goes 
 });
 
 test('a carrier\'s header moved moves it with its load; renamed it is renamed; a new number is its number', () => {
-  const stabled = plan(text => text.replace('[Inventory > Ys > Brown mare | 120]', '[Assets > North-Mire stable > Brown mare | 120]'));
+  const stabled = plan(text => text.replace('[Inventory > Ys > Brown mare | 120]', '[Place > North-Mire stable > Brown mare | 120]'));
   assert.deepEqual(stabled.payload, { moves: [{ stack: 'mare', to: 'left', place: 'North-Mire stable' }] }, 'its saddlebags and arrows go with it');
-  const yours = plan(text => text.replace('[Assets > North-Mire stable > Grey mule | 50]', '[Inventory > Rav > Grey mule | 50]'));
+  const yours = plan(text => text.replace('[Place > North-Mire stable > Grey mule | 50]', '[Inventory > Rav > Grey mule | 50]'));
   assert.deepEqual(yours.payload, { moves: [{ stack: 'mule', to: 'carried', container: '' }] });
   const lent = plan(text => text.replace('[Inventory > Rav > Leather pack | 10]', '[Inventory > Ys > Leather pack | 10]').replace('[Inventory > Rav > Leather pack > Food]', '[Inventory > Ys > Leather pack > Food]'));
   assert.deepEqual(lent.payload, { moves: [{ stack: 'pack', to: 'carried', container: '', owner: 'npc_ys' }] });
@@ -83,10 +83,10 @@ test('a carrier\'s header deleted with what it holds deletes it all; deleted whi
 test('a number on a person sets their base, on a place its cap; written without it goes back to the default', () => {
   assert.deepEqual(plan(text => text.replace('[Inventory > Ys | 30]', '[Inventory > Ys | 40]')).payload, { limits: [{ owner: 'npc_ys', value: 40 }] });
   assert.deepEqual(plan(text => text.replace('[Inventory > Rav]', '[Inventory > Rav | 45]')).payload, { limits: [{ owner: 'party', value: 45 }] });
-  assert.deepEqual(plan(text => text.replace('[Assets > Bluewatch cottage]', '[Assets > Bluewatch cottage | 500]')).payload, { caps: [{ place: 'Bluewatch cottage', value: 500 }] });
+  assert.deepEqual(plan(text => text.replace('[Place > Bluewatch cottage]', '[Place > Bluewatch cottage | 500]')).payload, { caps: [{ place: 'Bluewatch cottage', value: 500 }] });
   const model = mockModel();
   Object.assign(model, { limits: { npc_ys: 40, party: 45 }, caps: { 'Bluewatch cottage': 500 } });
-  const back = plan(text => text.replace('[Inventory > Ys | 40]', '[Inventory > Ys]').replace('[Inventory > Rav | 45]', '[Inventory > Rav]').replace('[Assets > Bluewatch cottage | 500]', '[Assets > Bluewatch cottage]'), model);
+  const back = plan(text => text.replace('[Inventory > Ys | 40]', '[Inventory > Ys]').replace('[Inventory > Rav | 45]', '[Inventory > Rav]').replace('[Place > Bluewatch cottage | 500]', '[Place > Bluewatch cottage]'), model);
   assert.deepEqual(back.payload, { limits: [{ owner: 'party', value: null }, { owner: 'npc_ys', value: null }], caps: [{ place: 'Bluewatch cottage', value: null }] });
   assert.equal(plan(text => text.replace('[Inventory > Ys | 30]', '[Inventory > Ys]')).payload, null, 'the default as it was');
 });

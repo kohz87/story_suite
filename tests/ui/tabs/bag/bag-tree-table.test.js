@@ -16,7 +16,7 @@ const vm = () => ({
 
 test('the tree view keeps each row\'s stack or keepsake, and each carrier\'s own stack', () => {
   const tree = bagTabTree(mockModel(), { reader: 'Rav', newStacks: ['oat'] });
-  assert.deepEqual(tree.map(top => [top.title, top.count]), [['Rav', 8], ['Ys', 3], ['Assets › Bluewatch cottage', 2], ['Assets › North-Mire stable', 1]]);
+  assert.deepEqual(tree.map(top => [top.title, top.count]), [['Rav', 8], ['Ys', 3], ['Place › Bluewatch cottage', 2], ['Place › North-Mire stable', 1]]);
   const pack = tree[0].subs[1];
   assert.deepEqual([pack.title, pack.stack, pack.carrier, pack.subs[0].rows[0].stack, pack.subs[0].rows[0].isNew], ['Leather pack', 'pack', { kind: 'bag', carry: 10 }, 'oat', true]);
   assert.deepEqual([tree[1].subs[0].title, tree[1].subs[0].rows[0].keep], ['Equipment', { person: 'npc_ys', name: 'Herb satchel' }]);
@@ -27,7 +27,7 @@ test('the tree view keeps each row\'s stack or keepsake, and each carrier\'s own
 test('the tab draws the owners, the bars at their level with their tags, the rows indented, and a chip per person', () => {
   installFakeDom();
   const el = bagTable(vm(), makeCtx());
-  assert.deepEqual(el.querySelectorAll('details.bag-tree').map(fold => fold.querySelector('.su-fold-title').textContent), ['Rav', 'Ys', 'Assets › Bluewatch cottage', 'Assets › North-Mire stable']);
+  assert.deepEqual(el.querySelectorAll('details.bag-tree').map(fold => fold.querySelector('.su-fold-title').textContent), ['Rav', 'Ys', 'Place › Bluewatch cottage', 'Place › North-Mire stable']);
   assert.deepEqual(el.querySelectorAll('details.bag-tree > summary .bag-tag').map(tag => tag.textContent), ['base 30', 'not here', 'here']);
   const bars = el.querySelectorAll('details.bag-sub > summary');
   assert.deepEqual(bars.map(bar => [bar.getAttribute('style'), bar.querySelector('.bag-sub-title').textContent, bar.querySelector('.bag-tag')?.textContent ?? '']),

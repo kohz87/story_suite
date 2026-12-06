@@ -1,7 +1,7 @@
 // The Bag as text (H20; H22 Bag v4; grouped by person): the reader's [Inventory > Rav | 40] with what they carry loose (by category), [Inventory >
 // Rav > Equipment] with what they wear or wield, then each bag and mount they have as [Inventory > Rav > Leather pack | 10] with what is in it;
 // each travelling companion the same way (their Inventory with what they own, their Equipment with their keepsakes, their carriers); and each
-// place as [Assets > place] with what is there, a stabled mount with its load. A carrier's header carries its number the first time; a blank
+// place as [Place > place] with what is there, a stabled mount with its load. A carrier's header carries its number the first time; a blank
 // line between groups. The story's own mounts and carts (`storyMounts`) are headers too, after the carriers of whoever has them or of their
 // place (bag-text-mounts.js). Pure over the Bag Edit model (bag-table-model.js).
 

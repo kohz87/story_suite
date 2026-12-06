@@ -40,7 +40,7 @@ function edit(host, change) {
 }
 const typical = text => `${text.replace(/Lucky coin \| 1 \| a bent copper\n?/, '').replace('[Inventory > Sai | 30]', '[Inventory > Sai | 35]')
   .replace('Rope | 3 |', 'Hemp rope | 3 | coiled\nLucky coin | 1 | a bent copper').replace('Arrows | 12 |\n', '').replace('Bread | 3 |\n', '')}
-[Inventory > Sai > Grey pony | 30]\nArrows | 12\n\n[Assets > Stray Oar]\nBread | 3`;
+[Inventory > Sai > Grey pony | 30]\nArrows | 12\n\n[Place > Stray Oar]\nBread | 3`;
 
 test('a typical text edit is one Save: a carrier for a companion with its load, a keepsake back, a thing stored, a base limit', async t => {
   const host = await story(t);
@@ -60,7 +60,7 @@ test('a typical text edit is one Save: a carrier for a companion with its load, 
   await same(t, host, 'saved');
   const again = bagText(host.sdk.query('inventory.bagEdit', { people: [{ id: SAI.id, name: SAI.name }] }), { reader: 'Rav' }).text;
   assert.match(again, /\[Inventory > Sai \| 35\]\n\n\[Inventory > Sai > Equipment\]\n\n\[Inventory > Sai > Grey pony \| 30\]\nArrows \| 12 \|/);
-  assert.match(again, /\[Assets > Stray Oar\]\nBread \| 3 \|/);
+  assert.match(again, /\[Place > Stray Oar\]\nBread \| 3 \|/);
 });
 
 test('swipe, swipe back, Re-read, middle delete and rewind keep the text edit equal to a rebuild and a reload', async t => {

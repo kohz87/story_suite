@@ -1,13 +1,13 @@
 // Where a group of the Bag's text is (H20; H22 Bag v4; the Bag grouped by person): the header's first levels name the root, the rest are below
 // it (carriers and categories: bag-text-levels.js). The roots: "Inventory > person" (what they carry: a number is their limit), "Inventory >
-// person > Equipment" (what they wear or wield, a companion's keepsakes) and "Assets > place" (a place you own, or where things were left). Still
+// person > Equipment" (what they wear or wield, a companion's keepsakes) and "Place > place" (a place you own, or where things were left; "Assets" is the old word, still read). Still
 // read: "Carried" (your Inventory), "Equipment > person" and "Belongings > person" (their Equipment, with the person's limit on it). The old roots
 // "In <bag>" and "Left at > <place>" are refused with a line error that says what to write now. Pure.
 
 import { mountCarry } from './carrier-names.js';
 
 const low = text => String(text ?? '').toLowerCase();
-const ROOTS = 'roots: Inventory > person (> Equipment: what they wear or wield), Assets > place.';
+const ROOTS = 'roots: Inventory > person (> Equipment: what they wear or wield), Place > place.';
 
 // The roots' error, with a mount's example when the header looks like one ("[Mounts > Grey mule | 50]").
 function rootsError(levels, number, people) {
@@ -44,8 +44,8 @@ export function rootOf(levels, { reader = '', people = [] } = {}, number = null)
     if (who.reader) return { root: equipment ? { kind: 'worn', ...sub } : { kind: 'carried' }, below };
     return { root: { kind: 'keep', person: who.person, ...(equipment ? sub : { inventory: true }) }, below };
   }
-  if (head === 'assets') {
-    if (!second) return { error: 'say where: [Assets > a place].' };
+  if (head === 'place' || head === 'assets') {
+    if (!second) return { error: 'say where: [Place > a place].' };
     return { root: { kind: 'asset', place: second }, below: rest };
   }
   if (head.startsWith('in ') && first.slice(3).trim()) {
@@ -53,7 +53,7 @@ export function rootOf(levels, { reader = '', people = [] } = {}, number = null)
     const below = levels.length > 1 ? ` and [Inventory > You > ${[bag, ...levels.slice(1)].join(' > ')}]` : '';
     return { error: `"In ${bag}" is gone: a bag is a group under whoever carries it now, like [Inventory > You > ${bag} | 10]${below}.` };
   }
-  if (head === 'left at') return { error: `"Left at" is Assets now: write [Assets > ${[second ?? 'a place', ...rest].join(' > ')}].` };
+  if (head === 'left at') return { error: `"Left at" is Place now: write [Place > ${[second ?? 'a place', ...rest].join(' > ')}].` };
   return { error: rootsError(levels, number, people) };
 }
 

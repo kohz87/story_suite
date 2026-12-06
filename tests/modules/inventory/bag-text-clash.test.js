@@ -14,7 +14,7 @@ function plan(change, model = mockModel(), ctx = ctxOf(model)) {
 }
 
 test('a line deleted in one group and a new one written in another are a delete and an add, not a rename', () => {
-  const { payload, errors } = plan(text => `${text.replace('\n\n[Assets > North-Mire inn > Goods]\nSpare bowstrings | 3 | with the innkeeper', '')}\n\n[Inventory > Rav > Food]\nApple | 4 | red`);
+  const { payload, errors } = plan(text => `${text.replace('\n\n[Place > North-Mire inn > Goods]\nSpare bowstrings | 3 | with the innkeeper', '')}\n\n[Inventory > Rav > Food]\nApple | 4 | red`);
   assert.deepEqual(errors, []);
   assert.deepEqual(payload, { table: { add: [{ ref: 'r1', name: 'Apple', qty: 4, desc: 'red', path: ['Food'] }], edit: [], delete: ['strings'] } });
 });

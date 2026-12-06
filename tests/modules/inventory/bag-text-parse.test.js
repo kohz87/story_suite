@@ -47,9 +47,9 @@ test('the roots: Inventory of you or a traveller (its Equipment under it), Asset
 
 test('the old roots are refused with what to write now; a root it does not know shows a mount\'s example', () => {
   assert.deepEqual(messages('[In Leather pack > Food]\nComb | 1'), ['Line 1: "In Leather pack" is gone: a bag is a group under whoever carries it now, like [Inventory > You > Leather pack | 10] and [Inventory > You > Leather pack > Food].']);
-  assert.deepEqual(messages('[Left at > Stray Oar]\nComb | 1'), ['Line 1: "Left at" is Assets now: write [Assets > Stray Oar].']);
-  assert.deepEqual(messages('[Mounts > Grey mule | 50]\nNet | 1'), ['Line 1: roots: Inventory > person (> Equipment: what they wear or wield), Assets > place. A mount goes under whoever has it, like [Inventory > Ys > Grey mule | 50].']);
-  assert.deepEqual(messages('[Stuff]'), ['Line 1: roots: Inventory > person (> Equipment: what they wear or wield), Assets > place.']);
+  assert.deepEqual(messages('[Left at > Stray Oar]\nComb | 1'), ['Line 1: "Left at" is Place now: write [Place > Stray Oar].']);
+  assert.deepEqual(messages('[Mounts > Grey mule | 50]\nNet | 1'), ['Line 1: roots: Inventory > person (> Equipment: what they wear or wield), Place > place. A mount goes under whoever has it, like [Inventory > Ys > Grey mule | 50].']);
+  assert.deepEqual(messages('[Stuff]'), ['Line 1: roots: Inventory > person (> Equipment: what they wear or wield), Place > place.']);
 });
 
 test('a sub-group with a number is a carrier; a known name is one without; anything else is a category', () => {
@@ -66,7 +66,7 @@ test('a sub-group with a number is a carrier; a known name is one without; anyth
 });
 
 test('a number on a person\'s Inventory is their base limit and on a place its cap; it may not go on Carried, Equipment under an Inventory or a category', () => {
-  const read = parseBagText('[Inventory > Rav | 45]\n[Inventory > Ys | 30]\n[Assets > Warehouse | 500]\nCrates | 4', ctx);
+  const read = parseBagText('[Inventory > Rav | 45]\n[Inventory > Ys | 30]\n[Place > Warehouse | 500]\nCrates | 4', ctx);
   assert.deepEqual([...read.limits].map(([owner, row]) => [owner, row.value]), [['party', 45], ['npc_ys', 30]]);
   assert.deepEqual([...parseBagText('[Equipment > Rav | 45]\n[Belongings > Ys | 30]', ctx).limits].map(([owner, row]) => [owner, row.value]), [['party', 45], ['npc_ys', 30]], 'the old Equipment header is the limit too');
   assert.deepEqual(messages('[Inventory > Ys > Equipment | 10]'), ['Line 1: Equipment is what Ys wears or wields; it has no number.']);
@@ -116,7 +116,7 @@ test('a limit the chat holds is written; a place with a cap is written even when
   const { text } = bagText(model, { reader: 'Rav' });
   assert.match(text, /\[Inventory > Rav \| 45\]/);
   assert.match(text, /\[Inventory > Ys \| 40\]/);
-  assert.match(text, /\[Assets > North-Mire stable \| 200\]\n\n\[Assets > North-Mire stable > Grey mule \| 50\]/);
+  assert.match(text, /\[Place > North-Mire stable \| 200\]\n\n\[Place > North-Mire stable > Grey mule \| 50\]/);
   assert.match(text, /\[Inventory > Rav > Spices › herbs\]\nSalt \/ pepper \| 1 \|/);
   assert.deepEqual(parseBagText(text, ctx).errors, []);
 });

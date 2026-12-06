@@ -43,8 +43,8 @@ export const MOCK_TEXT = [
   '[Inventory > Ys | 30]', '',
   '[Inventory > Ys > Equipment]', 'Herb satchel | 1 | her own', '',
   '[Inventory > Ys > Brown mare | 120]', 'Saddlebags | 1 |', 'Steel hunting arrows | 20 | in the saddle quiver', '',
-  '[Assets > Bluewatch cottage]', 'Spare bowstrings | 3 |', 'Winter cloak | 1 | on the peg', '',
-  '[Assets > North-Mire stable > Grey mule | 50]', 'Fishing net | 1 |',
+  '[Place > Bluewatch cottage]', 'Spare bowstrings | 3 |', 'Winter cloak | 1 | on the peg', '',
+  '[Place > North-Mire stable > Grey mule | 50]', 'Fishing net | 1 |',
 ].join('\n');
 
 /** A Bag with categories: arrows under Gear, supplies under Supplies, the pack's shears under Goods, bowstrings left at the inn. */
@@ -75,5 +75,5 @@ export const RICH_TEXT = [
   '[Inventory > Rav > Leather pack > Goods]', 'Brass shears and sewing roll | 1 |', '',
   '[Inventory > Ys | 30]', '',
   '[Inventory > Ys > Equipment]', 'Herb satchel | 1 | lent for the trip', '',
-  '[Assets > North-Mire inn > Goods]', 'Spare bowstrings | 3 | with the innkeeper',
+  '[Place > North-Mire inn > Goods]', 'Spare bowstrings | 3 | with the innkeeper',
 ].join('\n');

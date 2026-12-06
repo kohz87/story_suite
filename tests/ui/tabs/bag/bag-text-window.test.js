@@ -31,14 +31,14 @@ test('the window: its title, the help line and chips, the numbered text, the pre
   const el = activeEditWindow();
   assert.ok(el.className.includes('bt-win'));
   assert.equal(el.querySelector('.ew-title').textContent, 'Edit the Bag');
-  assert.equal(el.querySelector('.bt-how').textContent, '[Group > Sub] starts a group · Item | Qty | Note is an item · (rare) after a name sets its rarity · roots: Inventory > person (> Equipment: what they wear or wield), Assets > place · | 10 on a sub-group makes a bag or mount');
+  assert.equal(el.querySelector('.bt-how').textContent, '[Group > Sub] starts a group · Item | Qty | Note is an item · (rare) after a name sets its rarity · roots: Inventory > person (> Equipment: what they wear or wield), Place > place · | 10 on a sub-group makes a bag or mount');
   assert.deepEqual([...el.querySelectorAll('.bt-chip')].map(chip => chip.textContent), ['Copy', 'Paste', 'Undo all']);
   assert.deepEqual([...el.querySelectorAll('.bt-seg button')].map(chip => chip.textContent), ['Text', 'Preview']);
   assert.equal(win.text(), MOCK_TEXT);
   assert.equal(el.querySelectorAll('.bt-ln').length, MOCK_TEXT.split('\n').length);
   assert.equal(el.querySelector('.bt-ln i').textContent, '1');
   assert.deepEqual([...el.querySelectorAll('.bt-who')].map(chip => chip.textContent), ['Rav 18 / 4030 + pack 10', 'Ys 23 / 15030 + mare 120']);
-  assert.deepEqual([...el.querySelectorAll('.bt-gh > span')].map(node => node.textContent), ['Rav', 'Ys', 'Assets › Bluewatch cottage', 'Assets › North-Mire stable']);
+  assert.deepEqual([...el.querySelectorAll('.bt-gh > span')].map(node => node.textContent), ['Rav', 'Ys', 'Place › Bluewatch cottage', 'Place › North-Mire stable']);
   assert.deepEqual([...el.querySelectorAll('.bt-sh')].map(node => node.textContent), ['▾Equipment3', '▾Leather packbag +103', '▾Food1', '▾Equipment1', '▾Brown maremount +1202', '▸Grey mulemount +50, stabled1'], 'a stabled mount starts folded');
   assert.deepEqual([...el.querySelectorAll('.bt-rw')].slice(5, 8).map(node => [node.getAttribute('style'), node.querySelector('.bt-nm').textContent]), [['--lv:1', 'Brass shears and sewing roll'], ['--lv:1', 'Children\'s wool cowls'], ['--lv:2', 'Oatcake rations']]);
   assert.deepEqual([...el.querySelectorAll('.bt-gh small')].map(node => node.textContent), ['base 30', 'not here', 'here']);
@@ -60,7 +60,7 @@ test('a line is coloured part by part, every character kept: roots, carriers and
   assert.deepEqual(classes(paintLine('[Equipment > Ys | 30]')), ['bt-br', 'bt-rq', 'bt-sep', 'bt-cat', 'bt-pp', 'bt-qt', 'bt-br'], 'the old root');
   assert.equal(paintLine('[Carried > Gear]')[1].className, 'bt-rc', 'the old root');
   assert.deepEqual(classes(paintLine('[Mounts > Grey mule | 50]')), ['bt-br', 'bt-rx', 'bt-sep', 'bt-cat', 'bt-pp', 'bt-qt', 'bt-br']);
-  assert.equal(paintLine('[Assets > Inn]')[1].className, 'bt-rl');
+  assert.equal(paintLine('[Place > Inn]')[1].className, 'bt-rl');
   assert.equal(paintLine('[Belongings > Ys]')[1].className, 'bt-rq');
   const item = paintLine('Field arrows | 13 | in the quiver');
   assert.deepEqual(item.map(node => node.className), ['bt-it', 'bt-pp', 'bt-qt', 'bt-pp', 'bt-nt']);
@@ -70,10 +70,10 @@ test('a line is coloured part by part, every character kept: roots, carriers and
 
 test('a line it cannot read is marked and said; Save waits until it reads', () => {
   const { win } = open();
-  type(win, MOCK_TEXT.replace('[Assets > North-Mire stable > Grey mule | 50]', '[Mounts > Grey mule | 50]'));
+  type(win, MOCK_TEXT.replace('[Place > North-Mire stable > Grey mule | 50]', '[Mounts > Grey mule | 50]'));
   const el = activeEditWindow();
   assert.ok(el.querySelectorAll('.bt-ln')[29].className.includes('bad'));
-  assert.equal(el.querySelector('.bt-err').textContent, 'Line 30: roots: Inventory > person (> Equipment: what they wear or wield), Assets > place. A mount goes under whoever has it, like [Inventory > Ys > Grey mule | 50].');
+  assert.equal(el.querySelector('.bt-err').textContent, 'Line 30: roots: Inventory > person (> Equipment: what they wear or wield), Place > place. A mount goes under whoever has it, like [Inventory > Ys > Grey mule | 50].');
   assert.equal(status(), '1 line to fix');
   assert.equal(editWindowButton('save').disabled, true);
 });

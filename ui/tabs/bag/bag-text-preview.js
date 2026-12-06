@@ -1,5 +1,5 @@
 // The Bag text's preview (H20; H22 Bag v4): one load chip per person ("Rav 32 / 40 · 30 + pack 10"), then each owner's group as a folding
-// box, as the Bag will show it after Save: the header coloured by its root (you violet, a companion amber, Assets teal) with its tags
+// box, as the Bag will show it after Save: the header coloured by its root (you violet, a companion amber, Place teal) with its tags
 // ("base 30", "here" / "not here", "new group") and its count; inside it the carriers and categories as tinted bars indented by level
 // ("bag +10", "mount +120", "mount +50, stabled"), each folding on its own, and the rows Item | Qty | Note with the names indented by level,
 // each name with its rarity tag and "armour" or "shield" for what the game reads as such (H26).

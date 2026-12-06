@@ -27,7 +27,7 @@ function plan(change, model = withOwned()) {
 
 test('a person\'s Inventory holds what they own that is not worn; their Equipment what they wear and their keepsakes; then their bags and mounts', () => {
   const { text } = bagText(withOwned(), { reader: 'Rav' });
-  const ys = text.slice(text.indexOf('[Inventory > Ys'), text.indexOf('[Assets')).trimEnd();
+  const ys = text.slice(text.indexOf('[Inventory > Ys'), text.indexOf('[Place')).trimEnd();
   assert.equal(ys, [
     '[Inventory > Ys | 30]', '', '[Inventory > Ys > Camp]', 'Wool bedroll | 1 |', '',
     '[Inventory > Ys > Equipment]', 'Hooded brown smock | 2 |', 'Herb satchel | 1 | her own', '',

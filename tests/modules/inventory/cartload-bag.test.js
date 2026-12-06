@@ -37,8 +37,8 @@ test('the header moved to Assets takes its load there and off the reader; moved 
   const there = await save(host, text => {
     const line = text.split('\n').find(row => row.includes('> Piebald ox |') && !row.includes('Sack'));
     const number = line.slice(line.lastIndexOf('|'));
-    const rest = text.replace(line, '').replace(/(\[Inventory > Marlow > Piebald ox > Sack of barley \| \d+\])/, '[Assets > Low Ford > Piebald ox > Sack of barley | 10]');
-    return `${rest}\n\n[Assets > Low Ford > Piebald ox ${number}`;
+    const rest = text.replace(line, '').replace(/(\[Inventory > Marlow > Piebald ox > Sack of barley \| \d+\])/, '[Place > Low Ford > Piebald ox > Sack of barley | 10]');
+    return `${rest}\n\n[Place > Low Ford > Piebald ox ${number}`;
   });
   assert.deepEqual(there.mounts.map(row => row.mount), ['Piebald ox']);
   assert.equal(host.sdk.query('mounts.list')[0].where, 'Low Ford');
@@ -46,7 +46,7 @@ test('the header moved to Assets takes its load there and off the reader; moved 
   assert.equal(stack(host, 'Dried plums').on, 'm:piebald ox', 'the load points at the mount, so it went with it');
   assert.equal(stack(host, 'Rope').on, undefined);
   await same(t, host, 'stabled');
-  const back = await save(host, text => text.replace(/\[Assets > Low Ford > Piebald ox( > Sack of barley)? \|/g, (_, sack) => `[Inventory > Marlow > Piebald ox${sack ?? ''} |`));
+  const back = await save(host, text => text.replace(/\[Place > Low Ford > Piebald ox( > Sack of barley)? \|/g, (_, sack) => `[Inventory > Marlow > Piebald ox${sack ?? ''} |`));
   assert.deepEqual(back.mounts.map(row => row.mount), ['Piebald ox']);
   assert.equal(load(host), heavy, 'moved back it counts again');
 });

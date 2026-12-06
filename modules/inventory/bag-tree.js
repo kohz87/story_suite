@@ -1,5 +1,5 @@
 // The Bag as a tree (H22, Bag v4), as the Edit's preview and the Bag tab draw it: one group per person (you, then each companion) and one per
-// place (Assets › each place); inside a person the loose things as its rows, then Equipment and the categories, the bags and mounts they have, folded
+// place (Place › each place); inside a person the loose things as its rows, then Equipment and the categories, the bags and mounts they have, folded
 // in, each with its level (a bag in a bag, a category in a bag), its rows and its tag ("bag +10", "mount +120", "mount +50, stabled"). Two headers of one
 // place are one node, and the old roots ([Carried], [Equipment › person]) land in the same groups. A row (H26) carries its rarity when it is not
 // common, and what the game reads it as ("armour" or "shield") when a person wears or holds it (in their Equipment, not in a carrier). Pure over

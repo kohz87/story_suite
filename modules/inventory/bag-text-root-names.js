@@ -1,5 +1,5 @@
 // How a root of the Bag's text is written and told apart (bag-text-roots.js reads them): its levels ("Inventory > Ys", "Inventory > Ys > Equipment",
-// "Assets > place"), a key that is the same for two roots that are the same group, and whose its things are. Pure.
+// "Place > place"), a key that is the same for two roots that are the same group, and whose its things are. Pure.
 
 const low = text => String(text ?? '').toLowerCase();
 
@@ -9,7 +9,7 @@ const low = text => String(text ?? '').toLowerCase();
  */
 export function rootLevels(root, reader = '', people = []) {
   const you = reader && !people.some(row => low(row.name) === low(reader)) ? reader : 'You';
-  if (root.kind === 'asset') return ['Assets', root.place];
+  if (root.kind === 'asset') return ['Place', root.place];
   const who = root.kind === 'keep' ? root.person.name : you;
   return root.kind === 'worn' || (root.kind === 'keep' && !root.inventory) ? ['Inventory', who, 'Equipment'] : ['Inventory', who];
 }
