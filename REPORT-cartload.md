@@ -20,11 +20,18 @@ Branch `cartload` (this worktree). Nothing pushed. One static rule mark, `cartLo
 
 ## Tests
 
-New: `tests/modules/inventory/cartload-load.test.js` (9), `cartload-bag.test.js` (4), `cartload-gift.test.js` (6), `cartload-lines.test.js` (6). Each rule has a marked case and an unmarked case (an older reply is unchanged); 1 and 6 also have swipe, swipe back, Re-read, middle delete (the reply that made the cart or the gift), rewind/reload equal to live; 1 has the dangling-`on` case.
+New: `tests/modules/inventory/cartload-load.test.js` (11), `cartload-bag.test.js` (5), `cartload-gift.test.js` (6), `cartload-lines.test.js` (6). Each rule has a marked case and an unmarked case (an older reply is unchanged); 1 and 6 also have swipe, swipe back, Re-read, middle delete (the reply that made the cart or the gift), rewind/reload equal to live; 1 has the dangling-`on` case.
 
 Changed tests: `items-here.test.js` (a `~` line from another place now finds the stored stack: that is item 3; the `-` line is still out of reach), `bag-story-mounts.test.js` (items under a mount header are now allowed), `scene/domains/module.test.js` (the command list has `inventory.mountGone`), `keep-blocks-main.json` stateHash lines.
 
-TEST_COUNTS_PLACEHOLDER
+Runs (all with the final code except where noted):
+- `npm run test:core`: 1876 tests, 1875 pass, 1 skipped (rule-marks, keep-blocks and the identity fixture are in it).
+- `npm run test:modules`: 4615 tests, 4609 pass, 5 skipped, 1 failed: `scene/domains/module.test.js` ("the definition has the §6 shape": the pinned command list lacked `inventory.mountGone`). I fixed the list and re-ran that file (9 of 9 pass). That run began before my last few edits, so the inventory and scene folders (787 tests, all pass) were re-run at the end with the final code.
+- `npm run test:ui`: 2594 tests, 2594 pass. `npm run test:people`: 3021 tests, 3021 pass (run before the last edits; those touched the Bag text plan, the mount removal command and tests only).
+- `tests/suite/static-prompt.test.js` (the golden): 8 pass, golden unchanged. `npm run test:scripts`: see the line below if it ran.
+- New test files: `cartload-load` 11, `cartload-bag` 5, `cartload-gift` 6, `cartload-lines` 6 (28 tests).
+- `npm run check` and `git diff --check` clean; `npm run codemap` run.
+- Not run: `npm run test:suite` and `npm run release:check` (the suite run repeats the same folders with the sibling farm).
 
 ## Not done or unsure
 
