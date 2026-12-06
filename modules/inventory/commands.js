@@ -25,6 +25,7 @@ import { createBagCommands } from './commands/bag.js';
 import { createKeepsakeCommands } from './commands/keepsake.js';
 import { createBagEditCommands } from './commands/bag-edit.js';
 import { createSplitMergeCommands } from './commands/split-merge.js';
+import { createMountGoneCommands } from './commands/mount-gone.js';
 
 // Commands that make something out of nothing (items, money) run for the story, the host, or another
 // module's command (ctx.caller); a 'ui' command at the top is refused with `why`.
@@ -360,6 +361,7 @@ export function createInventoryCommands(env) {
         ...createKeepsakeCommands(env),
         ...createBagEditCommands(env),
         ...createSplitMergeCommands(),
+        ...createMountGoneCommands(),
 
         // { stack, amount }: gear condition down / up, for another module's rules only (ctx.caller).
         'inventory.wear': (ctx, payload = {}) => wear(ctx, payload),

@@ -6,18 +6,20 @@
 // kept, or the header a rename too, is a line error). Pure over parseBagText's answers.
 
 import { turnedLines, keptTurns } from './bag-text-turn.js';
-import { lineDest } from './bag-text-ops.js';
+import { lineDest, mountId, mountOfId } from './bag-text-ops.js';
 
 const low = text => String(text ?? '').toLowerCase();
 
 /** Where a carrier goes: under another carrier (`id`), loose with a person (`owner`), or at a place. Its key, for comparing two. */
 function destOf(carrier, idOf) {
   const place = carrier.root.kind === 'asset' ? carrier.root.place : null;
-  const container = carrier.parent ? idOf(carrier.parent) : '';
+  const container = carrier.parent ? idOf(carrier.parent) ?? '' : '';
+  // (a bag under a story mount's header is loaded on that mount)
+  if (mountOfId(container)) return { to: 'carried', mount: mountOfId(container) };
   if (place !== null) return { to: 'left', place, ...(container ? { container } : {}) };
   return { to: 'carried', container, ...(carrier.owner !== 'party' && !container ? { owner: carrier.owner } : {}) };
 }
-const destKey = dest => `${dest.to}|${dest.container ?? ''}|${low(dest.place ?? '')}|${dest.owner ?? ''}`;
+const destKey = dest => `${dest.to}|${dest.container ?? ''}|${low(dest.place ?? '')}|${dest.owner ?? ''}|${dest.mount ?? ''}`;
 
 // Pairs the start carriers (with their stacks) to the edited ones → `{ pairs, guesses }`: Map edited key → start carrier, and for a turned
 // header the start carrier it would be a rename of (not taken: keptTurns decides).
@@ -51,9 +53,12 @@ function pairUp(start, edited, turned) {
  * matched, `[[start, edited]]`) tell whether a gone header still holds lines; `turned` (the start item lines a header turned into its carrier)
  * leave the lines' own changes.
  */
-export function carrierOps(before, parsed, refOf, pairs = []) {
+export function carrierOps(before, parsed, refOf, pairs = [], mounts = []) {
   const start = [...before.carriers.values()].map(row => ({ ...row, stack: refOf(row) })).filter(row => row.stack);
   const startIds = new Map(start.map(row => [row.key, row.stack]));
+  // (a story mount's header is a place things are loaded: `mount:<its row key>`, so a line under it knows where it is)
+  const mountKey = name => mounts.find(mount => mount.name === name)?.key;
+  for (const row of before.carriers.values()) if (row.story && mountKey(row.story)) startIds.set(row.key, mountId(mountKey(row.story)));
   // (a story mount's header is no carrier item: its move is bag-text-mounts.js's)
   const edited = [...parsed.carriers.values()].filter(row => !row.story);
   const turns = turnedLines(start, edited, before.items);
@@ -62,6 +67,7 @@ export function carrierOps(before, parsed, refOf, pairs = []) {
   const out = { adds: [], sets: [], renames: [], moves: [], deletes: [], errors: [...turns.errors, ...keptTurns(turns.turned, guesses, pairs, edited)] };
   let made = 0;
   for (const e of edited) ids.set(e.key, matched.get(e.key)?.stack ?? turns.turned.get(e.key)?.ref.stack ?? `new:c${made += 1}`);
+  for (const row of parsed.carriers.values()) if (row.story && mountKey(row.story)) ids.set(row.key, mountId(mountKey(row.story)));
   for (const e of edited) {
     const id = ids.get(e.key);
     const s = matched.get(e.key);

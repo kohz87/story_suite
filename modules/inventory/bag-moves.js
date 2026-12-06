@@ -22,7 +22,18 @@ function adopt(inv, stack, owner) {
 
 // Puts a carried item (taken off a place, or worn, first) loose or into a container; a picked-up item is checked against the nesting rule
 // like any other carried item. It becomes the container's owner's, or `owner`'s when loose (H22: a carrier loose with a companion).
-function carry(ctx, inv, stack, container, owner) {
+function carry(ctx, inv, stack, container, owner, mount = null) {
+    // (loaded on a story mount: it leaves any container and is on the mount, its load with it wherever it goes; the mount must be there)
+    if (mount !== null) {
+        if (!ctx.read('scene')?.mounts?.[mount]) ctx.fail('NOT_FOUND', 'That story mount is not with you any more.');
+        const ids = stack.place !== undefined ? pickUpAt(ctx, inv, stack.place, stack.def, stack.qty).stacks : [stack.id];
+        for (const id of ids) {
+            adopt(inv, inv.stacks[id], 'party');
+            Object.assign(inv.stacks[id], { equipped: null, on: mount });
+            delete inv.stacks[id].in;
+        }
+        return ids;
+    }
     const to = container ? inv.stacks[container]?.owner : owner === undefined || owner === 'party' ? 'party' : receiverArg(ctx, owner);
     if (stack.place !== undefined) {
         const ids = pickUpAt(ctx, inv, stack.place, stack.def, stack.qty).stacks;
@@ -34,6 +45,7 @@ function carry(ctx, inv, stack, container, owner) {
     }
     if (stack.equipped !== null && stack.equipped !== BAG_PLACE) stack.equipped = null;
     adopt(inv, stack, to);
+    delete stack.on;
     if (container) containerEdit(ctx, inv, stack, { container });
     else delete stack.in;
     return [stack.id];
@@ -74,7 +86,7 @@ export function moveItem(ctx, inv, stackId, where) {
     const stack = stackIn(ctx, inv, stackId);
     refuseBound(ctx, inv, stack);
     const container = where.container ? String(where.container) : null;
-    if (where.to === 'carried') return carry(ctx, inv, stack, container, where.owner);
+    if (where.to === 'carried') return carry(ctx, inv, stack, container, where.owner, typeof where.mount === 'string' ? where.mount : null);
     if (where.to === 'worn') {
         if (stack.place !== undefined) ctx.fail('REFUSED', 'Pick it up before you wear it.');
         adopt(inv, stack, 'party');

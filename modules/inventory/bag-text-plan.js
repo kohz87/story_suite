@@ -99,7 +99,7 @@ export function planBagText(model, start, text, ctx = {}) {
   const renamed = mountRenames(before, parsed);
   const matched = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
-  const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs);
+  const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs, start.mounts);
   // (a line a header turned into its carrier is that header now: deleted, it changes nothing more; still written, it is a line error and the
   // preview and the loads count the thing once, as its header)
   const twice = new Set(matched.pairs.filter(([start]) => carriers.turned.has(start)).map(([, now]) => now));

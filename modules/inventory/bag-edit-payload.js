@@ -6,7 +6,7 @@
 //   takeBack: [{ ref, person, name, alone?, remove? }]   (H20: a companion's keepsake back as your item, `new:<ref>`; `remove` lets it go)
 //   (H22) containers.add rows may carry `carry` (what the carrier adds) and `mount`; carriers: { set: [{ stack, carry, mount? }] }; limits: [{ owner,
 //   value }] and caps: [{ place, value }] (value null: back to the default); a move may name `owner` (a carrier loose with a companion) and a
-//   `container` at a place.
+//   `container` at a place; a move to `carried` may name a story `mount` (its row key): loaded on it.
 //   (H25) purse: { amount, starting? }   (the purse line: wallet.set for the reader in the same Save; `starting` before the story began)
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.
 
@@ -38,6 +38,8 @@ function moveArg(ctx, row) {
     if (move.to === 'give') out.person = text(ctx, move.person, 'Who gets it');
     if (move.to === 'left') out.place = text(ctx, move.place, 'The place');
     if (move.owner !== undefined) out.owner = text(ctx, move.owner, 'Whose it is');
+    // (a story mount's row key: `carried` with it loads the item on that mount, mount-load.js)
+    if (move.mount !== undefined) out.mount = text(ctx, move.mount, 'The mount');
     return out;
 }
 

@@ -6,13 +6,19 @@
 import { wantedPath, samePath } from './bag-text-checks.js';
 
 const low = text => String(text ?? '').toLowerCase();
-const LOOSE = 'carried|||';
-const destKey = dest => `${dest.to}|${dest.container ?? ''}|${dest.to === 'left' ? low(dest.place) : ''}|${dest.person ?? ''}`;
+const LOOSE = 'carried||||';
+const destKey = dest => `${dest.to}|${dest.container ?? ''}|${dest.to === 'left' ? low(dest.place) : ''}|${dest.person ?? ''}|${dest.mount ?? ''}`;
+
+/** The id a story mount's header has among the carriers' (`mount:<row key>`), and the mount's key from such an id or null. */
+export const mountId = key => `mount:${key}`;
+export const mountOfId = id => (typeof id === 'string' && id.startsWith('mount:') ? id.slice(6) : null);
 
 /** Where a line's item is: by its group's root and carrier (`carrierId(key)` the carrier's stack). */
 export function lineDest(item, carrierId) {
   if (item.carrier) {
     const container = carrierId(item.carrier) ?? '';
+    // (under a story mount's header it is loaded on that mount, whatever the root: with the party or stabled)
+    if (mountOfId(container)) return { to: 'carried', mount: mountOfId(container) };
     return item.root.kind === 'asset' ? { to: 'left', place: item.root.place, container } : { to: 'carried', container };
   }
   if (item.root.kind === 'carried') return { to: 'carried', container: '' };

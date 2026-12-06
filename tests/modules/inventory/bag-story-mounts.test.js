@@ -112,14 +112,10 @@ test('a move goes with the rest of the Save', async t => {
   assert.equal(rows(host)[0][1], 'Low Ford');
 });
 
-test('nothing may be written under a story mount, in another bag or twice', async t => {
+test('a story mount goes right under a person or a place, once (what is written under it is its load: cartload-bag.test.js)', async t => {
   const host = await story(t);
-  const message = 'Piebald ox is a story mount: put what it carries under the person or place it is with.';
   const errorsOf = change => planned(host, change).plan.errors.map(error => error.message.replace(/^Line \d+: /, ''));
   const under = line => text => text.replace(/(\[Equipment > Marlow > Piebald ox \| \d+\])/, `$1\n${line}`);
-  assert.deepEqual(errorsOf(under('Salt | 1 |')), [message]);
-  assert.deepEqual(errorsOf(text => `${text}\n\n[Equipment > Marlow > Piebald ox > Food]\nSalt | 1 |`), [message]);
-  assert.deepEqual(errorsOf(text => `${text}\n\n[Equipment > Marlow > Piebald ox > Saddle pouch | 2]`), [message]);
   assert.deepEqual(errorsOf(text => `${text}\n\n[Carried > Leather pack | 10]\n\n[Carried > Leather pack > Nettle | 30]`).slice(0, 1), ['Nettle is a story mount: it goes right under a person or a place.']);
   assert.match(errorsOf(text => `${text}\n\n[Assets > Low Ford > Nettle]`)[0], /^Nettle is a story mount and is on line \d+ already: write it once\.$/);
   assert.deepEqual(planned(host, under('Salt | 1 |')).plan.mounts, []);

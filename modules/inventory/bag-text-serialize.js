@@ -89,12 +89,13 @@ export function bagText(model, { reader = '' } = {}) {
     holding(levels, items.filter(item => parentOf(item) === box.stack), { number: box.carrier.carry, always: true, ref: { carrier: box.stack } });
   };
   const mounts = mountHeaders(model?.storyMounts, [...items.map(item => item.name), ...items.map(nameOf), ...items.flatMap(item => (item.ownPath ?? []).slice(0, 1))]);
-  const storyMounts = (base, here) => mounts.filter(here).forEach(mount => header([...base, mount.shown], mount.carry, { mount: mount.name }));
+  // (a story mount's header holds what is loaded on it, `on`: its loose things and its bags with theirs)
+  const storyMounts = (base, here) => mounts.filter(here).forEach(mount => holding([...base, mount.shown], items.filter(item => item.mount === mount.key && top(item)), { number: mount.carry, always: true, ref: { mount: mount.name } }));
   const withOwner = owner => mount => mount.place === null && mount.owner === owner;
   // (H25: the purse first, as the card shows it, when the model has one)
   if (Number.isFinite(model?.purse)) { lines.push(`Purse: ${purseWords(model.purse, model.currency)}`); refs.push(null); }
   const top = item => !parentOf(item);
-  const mine = items.filter(item => item.owner === 'party' && item.place === null);
+  const mine = items.filter(item => item.owner === 'party' && item.place === null && !item.mount);
   const wornHere = item => item.worn !== null && item.worn !== BAG_PLACE;
   // Carried: the loose things, then each bag you carry (a bag worn in a gear slot of its own, or a mount, is under your Equipment).
   const carriedBox = item => isCarrier(item) && item.carrier.kind === 'bag' && !wornHere(item);
