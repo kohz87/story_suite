@@ -24,7 +24,7 @@ export function storedFor(ctx, inv, def, down = null) {
     const all = storedStacks(ctx, inv, def.id);
     const there = down === null ? [] : all.filter(row => samePlace(row.place, down));
     const rows = there.length ? there : all;
-    const places = [...new Set(rows.map(row => row.place))];
+    const places = [...new Set(rows.map(row => row.place))].sort();
     if (places.length > 1) ctx.fail('NOT_FOUND', `There is no ${def.name} carried; it is stored at ${places.join(' and ')}: say which with "left at:".`);
     return rows.map(row => row.stack);
 }

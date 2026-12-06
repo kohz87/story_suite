@@ -5,23 +5,17 @@ import { containerNameOf } from '../container-label.js';
 import { contentsOf } from '../container-holder.js';
 import { depthOf, nestCheck, MAX_NEST } from '../container-nest.js';
 import { stacksOf } from '../stacks.js';
-import { carrierOf } from '../carrier-of.js';
 import { marked } from './shared-marked.js';
 import { nearBox } from './item-box-near.js';
 
 // The carried stack of the name that takes the item: one that holds something already, else the first.
-// (cartLoad: a name no item has takes the one near item's stack; with several near, the ones that are carriers narrow it)
+// (cartLoad: a name no item has takes the one near item's stack; several near ones are named in the reason)
 function stackNamed(inv, written, notDef, near = false) {
     const found = resolveDef(inv, written);
     if (found.status === 'none' && near) {
         const holds = stack => contentsOf(inv, stack.id).length > 0;
         const by = nearBox(inv, written, notDef, id => stacksOf(inv, id, 'party'), holds);
-        if (by?.box) return by;
-        if (by?.many) {
-            const carriers = nearBox(inv, written, notDef, id => stacksOf(inv, id, 'party').filter(stack => carrierOf(inv, stack)), holds);
-            return carriers?.box ? carriers : by;
-        }
-        return null;
+        return by;
     }
     if (found.status !== 'found' || found.id === notDef) return null;
     const held = stacksOf(inv, found.id, 'party');
