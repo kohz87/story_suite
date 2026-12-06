@@ -18,4 +18,5 @@ export function containerEdit(ctx, inv, stack, payload) {
     const check = nestCheck(inv, stack.id, String(to));
     if (!check.ok) ctx.fail('REFUSED', check.reason);
     stack.in = String(to);
+    delete stack.on;
 }

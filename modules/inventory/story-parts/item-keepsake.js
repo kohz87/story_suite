@@ -8,6 +8,7 @@ import { keepsakeNamed, keepsakePeople, personNamed } from '../keepsake-people.j
 import { giveAway, takeBack } from '../edit-parts/keepsake-edit.js';
 import { knownDef, unbound, stacksOf, take } from '../stacks.js';
 import { itemText } from '../validate.js';
+import { notAway } from '../mount-reach.js';
 import { marked } from './shared-marked.js';
 import { giftTo, takeFromBag } from './item-gift.js';
 
@@ -30,11 +31,11 @@ export function giveLine(ctx, inv, line, name, qty) {
     const def = knownDef(ctx, inv, name);
     // (cartLoad: a bag becomes theirs, anything else they do not use goes in a bag of theirs with room; the rest is a keepsake as before)
     if (marked(ctx, 'cartLoad')) {
-        const routed = giftTo(ctx, inv, unbound(ctx, inv, stacksOf(inv, def.id, 'party')).map(stack => stack.id), person, qty);
+        const routed = giftTo(ctx, inv, unbound(ctx, inv, notAway(ctx, inv, stacksOf(inv, def.id, 'party'))).map(stack => stack.id), person, qty);
         if (routed) return { result: { summary: routed.said, data: { def: def.id, qty, to: person.name }, narrate: false } };
     }
     if (qty !== 1) ctx.fail('REFUSED', 'A keepsake is one item: give one at a time.');
-    const stack = unbound(ctx, inv, stacksOf(inv, def.id))[0] ?? ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
+    const stack = unbound(ctx, inv, marked(ctx, 'cartLoad') ? notAway(ctx, inv, stacksOf(inv, def.id)) : stacksOf(inv, def.id))[0] ?? ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
     locked(ctx, person);
     const data = { def: def.id, qty: 1, to: person.name };
     // (a `~ npc … keepsake:` line told it already: the item leaves your Bag, and their list gains no second one)

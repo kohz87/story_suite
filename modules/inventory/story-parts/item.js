@@ -25,6 +25,7 @@ import { storedPlace } from '../place-resolve.js';
 import { giveLine, takeLine, giveOnGain } from './item-keepsake.js';
 import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
 import { reachable } from '../reach.js';
+import { onStabled } from '../mount-reach.js';
 import { nearItem } from './item-near.js';
 import { saysBag, makeBags } from './item-bag.js';
 import { loadOnMount } from './item-load.js';
@@ -255,7 +256,7 @@ export function captureItem(ctx, line, env) {
                     // A raised count is a gain (r2-1): held to the carry limit.
                     const held = storyItems(def, qty - stack.qty, true);
                     // Asked before the count moves: `add` is weight on top of what is carried now.
-                    if ((stack.place === undefined || !cart3) && storyCarry(ctx, def, held.qty, stack.owner)) heavy = true;
+                    if ((stack.place === undefined || !cart3) && !(cart3 && onStabled(ctx, inv, stack)) && storyCarry(ctx, def, held.qty, stack.owner)) heavy = true;
                     stack.qty += held.qty;
                     problem = held.problem;
                 } else stack.qty = qty;

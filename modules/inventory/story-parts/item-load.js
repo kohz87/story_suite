@@ -1,13 +1,14 @@
 // A story mount or cart holds things (static rule mark `cartLoad`, owner 6 Dec): `+ item X | on: Iron-hubbed handcart` and `~ item X | on: …` load onto a
 // story mount (a row of `mounts.list`) when no carrier of that name is reachable. The mount must be with the party or at the place the scene is at.
-// Its name is matched as written (foldKey) first, then by near names (near-names.js) when exactly one mount is near. The load is the stack's `on`
+// Its name is matched as written (foldKey) first, then by a near name (item-box-near.js: every word written is in the mount's name, whose last word is one of them) when exactly one mount is near. The load is the stack's `on`
 // (mount-load.js).
 
 import { foldKey } from '../../../core/text.js';
 import { cleanName } from '../../scene/names.js';
 import { atPlace } from '../reach.js';
+import { contentsOf } from '../container-holder.js';
 import { standsOf } from '../mount-load.js';
-import { nearNames } from './near-names.js';
+import { boxNear } from './item-box-near.js';
 
 /** The mounts a story line can load: `[{ key, name, withParty }]` those with the party or stabled at the scene's place (the place the reply began at counts too). */
 function loadable(ctx) {
@@ -23,7 +24,7 @@ export function mountNamed(ctx, written, near = false) {
     const rows = loadable(ctx);
     const exact = rows.filter(row => foldKey(row.name) === foldKey(name));
     if (!near) return exact[0] ?? null;
-    const close = rows.filter(row => nearNames(name, row.name));
+    const close = rows.filter(row => boxNear(name, row.name));
     if (close.length === 1) return close[0];
     return close.length > 1 ? { many: close.map(row => row.name).slice(0, 4) } : null;
 }
@@ -34,6 +35,8 @@ export function loadOnMount(inv, ids, key) {
         const stack = inv.stacks[id];
         if (!stack) continue;
         delete stack.in;
+        // (a companion's bag loaded on a mount is the party's, with what is in it, as a carrier loaded on one is: it is written once, under the mount)
+        for (const held of [stack, ...contentsOf(inv, id)]) held.owner = 'party';
         stack.on = key;
     }
 }

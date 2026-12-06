@@ -25,43 +25,57 @@ async function same(t, host, label) {
   return live;
 }
 
-test('a satchel then a slate to the same companion in one reply: the satchel is theirs with its carry, the slate is in it, the cloak is a keepsake', async t => {
+test('a satchel then a slate to the same companion in one reply: the satchel is theirs with its carry, the slate is in it, the breastplate is a keepsake, the cloak is in the satchel too', async t => {
   const host = await story(t);
-  await host.send('Gifts.', reply('You give gifts.', ['+ item Canvas shoulder-satchel | kind: bag | to: Sai', '+ item Hinged slate | to: Sai', '+ item Wool cloak | to: Sai']));
+  await host.send('Gifts.', reply('You give gifts.', ['+ item Canvas shoulder-satchel | kind: bag | to: Sai', '+ item Hinged slate | to: Sai', '+ item Iron breastplate | to: Sai', '+ item Wool cloak | to: Sai']));
   const [satchel] = stacksNamed(host, 'Canvas shoulder-satchel');
   assert.deepEqual([satchel.owner, satchel.carry, satchel.in], [SAI.id, 5, undefined], 'their bag, with its carry');
   const [slate] = stacksNamed(host, 'Hinged slate');
   assert.deepEqual([slate.owner, slate.in], [SAI.id, satchel.id], 'the slate is in their satchel');
-  assert.deepEqual(kept(host, 'Sai').map(row => row[0]), ['Wool cloak'], 'only the cloak is a keepsake');
-  assert.equal(stacksNamed(host, 'Wool cloak').length, 0);
+  assert.deepEqual(kept(host, 'Sai').map(row => row[0]), ['Iron breastplate'], 'only the armour is a keepsake');
+  assert.deepEqual([stacksNamed(host, 'Wool cloak')[0].owner, stacksNamed(host, 'Wool cloak')[0].in], [SAI.id, satchel.id], 'clothes are not a keepsake: into the bag');
   assert.match(receipts(host), /Sai carries the Canvas shoulder-satchel as their bag\./);
   assert.match(receipts(host), /Sai puts the Hinged slate in the Canvas shoulder-satchel\./);
   assert.equal(host.sdk.query('inventory.loads')[1].limit, 35, 'their limit has the satchel');
   await same(t, host, 'gifts');
 });
 
-test('no bag, a bag with no room: a keepsake as before; a worn thing is one too; "- item | to:" routes the same way', async t => {
+test('no bag, a bag with no room: a loose stack of theirs, never a keepsake; weapons and armour are keepsakes; "- item | to:" routes the same way', async t => {
   const host = await story(t);
-  await host.send('Gifts.', reply('Gifts.', ['+ item Hinged slate | to: Sai']));
-  assert.deepEqual(kept(host, 'Sai').map(row => row[0]), ['Hinged slate'], 'no bag: a keepsake');
+  await host.send('Gifts.', reply('Gifts.', ['+ item Hinged slate | to: Sai', '+ item Iron sword | to: Sai', '+ item Wool cloak | to: Sai']));
+  assert.deepEqual(kept(host, 'Sai').map(row => row[0]), ['Iron sword'], 'only the weapon is a keepsake');
+  assert.deepEqual(['Hinged slate', 'Wool cloak'].map(name => [stacksNamed(host, name)[0].owner, stacksNamed(host, name)[0].in]), [[SAI.id, undefined], [SAI.id, undefined]], 'no bag: loose, theirs');
+  assert.match(receipts(host), /Sai carries the Hinged slate\./);
   await host.send('Bag.', reply('A bag.', ['+ item Small pouch | kind: bag | to: Sai', '+ item Pebbles | qty: 4 | to: Sai']));
   assert.equal(stacksNamed(host, 'Small pouch')[0].carry, 2);
-  assert.deepEqual(kept(host, 'Sai').map(row => row[0]), ['Hinged slate', 'Pebbles'], 'four pebbles weigh more than the pouch holds: a keepsake, one piece');
-  assert.equal(stacksNamed(host, 'Pebbles')[0].qty, 3);
+  assert.deepEqual([stacksNamed(host, 'Pebbles')[0].owner, stacksNamed(host, 'Pebbles')[0].qty, stacksNamed(host, 'Pebbles')[0].in], [SAI.id, 4, undefined], 'four pebbles weigh more than the pouch holds: loose, theirs');
+  assert.deepEqual(kept(host, 'Sai').map(row => row[0]), ['Iron sword']);
   await host.send('Pass.', reply('You pass a thing.', ['+ item Tin whistle', '- item Tin whistle | to: Sai']));
   assert.equal(stacksNamed(host, 'Tin whistle')[0].in, stacksNamed(host, 'Small pouch')[0].id, 'it fits the pouch');
   assert.match(receipts(host), /Sai puts the Tin whistle in the Small pouch\./);
   await same(t, host, 'gifts');
 });
 
-test('the keepsake cap stays 12: with no bag a thirteenth worn thing is refused as before', async t => {
+test('a person not travelling with you gets a keepsake exactly as before, a bag included', async t => {
+  const host = await fresh(t);
+  await writePeople(host, [{ ...SAI, withYou: false }]);
+  await host.send('Gifts.', reply('Gifts.', ['+ item Canvas satchel | to: Sai', '+ item Hinged slate | to: Sai', '+ item Wool cloak | to: Sai']));
+  assert.deepEqual(kept(host, 'Sai').map(row => row[0]), ['Canvas satchel', 'Hinged slate', 'Wool cloak']);
+  assert.equal(stacksNamed(host, 'Canvas satchel').length + stacksNamed(host, 'Hinged slate').length + stacksNamed(host, 'Wool cloak').length, 0);
+  await same(t, host, 'not travelling');
+});
+
+test('the keepsake cap stays 12: a thirteenth weapon is refused as before; clothes are no keepsake so no cap', async t => {
   const host = await story(t);
-  const names = Array.from({ length: 12 }, (_, n) => `Wool cloak ${String.fromCharCode(97 + n)}`);
+  const names = Array.from({ length: 12 }, (_, n) => `Iron sword ${String.fromCharCode(97 + n)}`);
   await host.send('Gifts.', reply('Gifts.', names.map(name => `+ item ${name} | to: Sai`)));
   assert.equal(kept(host, 'Sai').length, 12);
-  await host.send('More.', reply('More.', ['+ item Wool cloak z | to: Sai']));
+  await host.send('More.', reply('More.', ['+ item Iron sword z | to: Sai']));
   assert.equal(kept(host, 'Sai').length, 12);
   assert.deepEqual(notUsed(host), ['Sai already keeps as many keepsakes as they can'], 'refused as today');
+  await host.send('Clothes.', reply('Clothes.', ['+ item Wool cloak | to: Sai']));
+  assert.equal(stacksNamed(host, 'Wool cloak')[0].owner, SAI.id, 'clothes: theirs, loose');
+  assert.equal(kept(host, 'Sai').length, 12);
 });
 
 test('+ item | from: takes it back from their bag; the bag itself comes back with what is in it', async t => {
