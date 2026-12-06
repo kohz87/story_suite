@@ -25,11 +25,12 @@ export function baseOf(inv, owner, fixed) {
 
 /**
  * `{ owner, base, carriers: [{ stack, name, kind, carry }], limit, load, encumbered }` for `owner` ('party' or a person's ID). `fixed` is the
- * load setting; `keepsakes` how many keepsakes the person keeps (each weighs 1).
+ * load setting; `keepsakes` how many keepsakes the person keeps (each weighs 1); `away(stack)` whether a stack is on a stabled mount (mount-load.js): its
+ * load is at the mount's place and counts to nobody.
  */
-export function personLoad(inv, owner, { fixed, keepsakes = 0 } = {}) {
+export function personLoad(inv, owner, { fixed, keepsakes = 0, away = null } = {}) {
   const defs = isPlainObject(inv?.defs) ? inv.defs : {};
-  const stacks = Object.values(isPlainObject(inv?.stacks) ? inv.stacks : {}).filter(stack => isPlainObject(stack) && stack.owner === owner && stack.place === undefined && isPlainObject(defs[stack.def]));
+  const stacks = Object.values(isPlainObject(inv?.stacks) ? inv.stacks : {}).filter(stack => isPlainObject(stack) && stack.owner === owner && stack.place === undefined && isPlainObject(defs[stack.def]) && !(away && away(stack)));
   let load = Number.isSafeInteger(keepsakes) && keepsakes > 0 ? keepsakes : 0;
   const carriers = [];
   const holders = holdersOf(inv);

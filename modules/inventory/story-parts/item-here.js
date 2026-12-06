@@ -6,6 +6,7 @@ import { samePlace, atPlace } from '../reach.js';
 import { stacksOf } from '../stacks.js';
 import { makeMounts } from './item-carrier.js';
 import { marked } from './shared-marked.js';
+import { standFinder } from '../mount-away.js';
 
 /**
  * The stacks of a def left at the place the scene is at now (or one inside it), in ID order: within reach of a story line that changes or uses
@@ -14,7 +15,10 @@ import { marked } from './shared-marked.js';
 export function hereStacks(ctx, inv, defId) {
     // (itemsHere3: or where the reply began, for a reply that moves on)
     const orStart = marked(ctx, 'itemsHere3');
-    return Object.values(inv.stacks).filter(stack => stack.def === defId && stack.place !== undefined && atPlace(ctx, stack.place, orStart))
+    const stand = standFinder(ctx, inv);
+    // (what is on a stabled mount is left where the mount is)
+    const here = stack => (stack.place !== undefined ? atPlace(ctx, stack.place, orStart) : stand(stack)?.withParty === false && atPlace(ctx, stand(stack).place, orStart));
+    return Object.values(inv.stacks).filter(stack => stack.def === defId && here(stack))
         .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 

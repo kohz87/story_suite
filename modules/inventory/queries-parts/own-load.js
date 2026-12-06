@@ -9,6 +9,7 @@ import { personLoad } from '../load-people.js';
 import { loadLimitOf } from '../load-limit.js';
 import { animalsOf, animalsCarry } from '../load-animals.js';
 import { atLimit } from '../gear/carry-parts/load.js';
+import { standsOf, stabledOf } from '../mount-load.js';
 
 // The scene's mount rows, as the (feature-gated) `mounts.list` query gives them: none while Mounts is off.
 export const mountRowsOf = tools => { try { const rows = tools?.query?.('mounts.list'); return Array.isArray(rows) ? rows : []; } catch { return []; } };
@@ -29,7 +30,10 @@ export function readerLoad(state, tools, env, how = {}) {
     const rows = held && typeof held === 'object' && Object.keys(held).length ? mountRowsOf(tools) : [];
     const crew = how.riders === false || !rows.length ? [] : partyNames(query, { persona: how.stored !== true });
     const animals = animalsOf(rows, { place: state?.domains?.scene?.place?.name ?? '', crew });
-    const picture = personLoad(state?.domains?.inventory, 'party', { fixed: settings.loadLimit });
+    // (a stabled mount's load is at its place: what is on it weighs nothing on the reader)
+    const inv = state?.domains?.inventory;
+    const away = Object.values(inv?.stacks ?? {}).some(stack => typeof stack?.on === 'string') ? stabledOf(inv, standsOf(state, query, how.stored === true)) : null;
+    const picture = personLoad(inv, 'party', { fixed: settings.loadLimit, away });
     if (how.legacy === true) {
         const fixed = loadLimitOf(settings.loadLimit);
         const capacity = fixed + animalsCarry(animals);

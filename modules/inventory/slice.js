@@ -51,6 +51,8 @@ export function validateInventory(slice) {
         if (stack.story !== undefined && stack.story !== true) errors.push(`${label} is marked as the story's with something other than true.`);
         // (H22: a carrier's own number, and a carrier made as a mount or cart)
         if (stack.carry !== undefined && !(isCount(stack.carry, 0) && stack.carry <= CARRY_MAX)) errors.push(`${label} adds a carry of ${stack.carry}; it is a whole number from 0 to ${CARRY_MAX}.`);
+        // (`on`: the row key of the story mount it is loaded on, scene.mounts; the mount may be gone, a reply deleted before this one: then it is carried loose, mount-load.js)
+        if (stack.on !== undefined && !(typeof stack.on === 'string' && /^m:.{1,120}$/su.test(stack.on))) errors.push(`${label} is on something that is not a story mount's key.`);
         if (stack.mount !== undefined && stack.mount !== true) errors.push(`${label} is marked as a mount with something other than true.`);
         if (stack.bound !== undefined && !(typeof stack.bound === 'string' && stack.bound !== 'party' && OWNER_RE.test(stack.bound))) errors.push(`${label} is bound to something that is not a party member's ID.`);
     }

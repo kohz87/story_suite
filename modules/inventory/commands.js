@@ -300,6 +300,7 @@ export function createInventoryCommands(env) {
                 stack.owner = to;
                 stack.equipped = null;
                 delete stack.in;
+                delete stack.on;
                 moved = stack.id;
             } else {
                 take(inv, stack, qty);
