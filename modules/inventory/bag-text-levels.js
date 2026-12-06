@@ -7,7 +7,6 @@ import { BAG_PATH_DEPTH, BAG_SEGMENT_MAX } from './bag-path.js';
 import { knownCarrier } from './carrier-names.js';
 
 const low = text => String(text ?? '').toLowerCase();
-const STORE = /\b(?:bag|pack|backpack|satchel|sack|pouch|haversack|knapsack|rucksack|quiver|chest|box|crate|barrel|trunk|case|basket|coffer|strongbox|purse)s?\b/i;
 
 // A carrier's key: whose it is (ownerKey) and the names of the carriers down to it, without case.
 const carrierKey = (owner, names) => [owner, ...names.map(low)].join('\u0003');
@@ -39,13 +38,5 @@ export function levelsOf(owner, below, number, isCarrier, isMount = () => false)
 /** Whether a category path holds a level that is too long: the error, or ''. */
 export const pathError = path => (path.some(level => [...level].length > BAG_SEGMENT_MAX) ? `each level of a group is 1 to ${BAG_SEGMENT_MAX} characters.` : '');
 
-/**
- * The kind of a new carrier: a known name's, else a bag inside another carrier, under the old Carried or when its name says it stores things, and a
- * mount or cart right under a person or a place otherwise.
- */
-export function kindOfNew(name, rootKind, inside) {
-  const known = knownCarrier(name);
-  if (known) return known.kind;
-  if (inside || rootKind === 'carried' || STORE.test(String(name))) return 'bag';
-  return rootKind === 'asset' ? 'bag' : 'mount';
-}
+/** The kind of a new carrier: a bag, unless its name is a mount's or a cart's (a horse, mule, ox, cart, wagon ...: carrier-names.js): "Bundle | 10" is a bag. */
+export const kindOfNew = name => knownCarrier(name)?.kind ?? 'bag';

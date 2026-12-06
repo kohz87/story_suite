@@ -62,7 +62,7 @@ test('a sub-group with a number is a carrier; a known name is one without; anyth
   assert.deepEqual(known.groups[1].path, ['Feed']);
   assert.deepEqual([known.groups[2].chain, known.groups[2].path], [[], ['Food']]);
   const named = parseBagText('[Inventory > Ys > Old Bess | 40]\n[Inventory > Rav > Strongbox | 0]\n[Inventory > Rav > Strongbox > Quiver | 2]', ctx);
-  assert.deepEqual([...named.carriers.values()].map(row => [row.name, row.kind, row.carry]), [['Old Bess', 'mount', 40], ['Strongbox', 'bag', 0], ['Quiver', 'bag', 2]]);
+  assert.deepEqual([...named.carriers.values()].map(row => [row.name, row.kind, row.carry]), [['Old Bess', 'bag', 40], ['Strongbox', 'bag', 0], ['Quiver', 'bag', 2]]);
 });
 
 test('a number on a person\'s Inventory is their base limit and on a place its cap; it may not go on Carried, Equipment under an Inventory or a category', () => {

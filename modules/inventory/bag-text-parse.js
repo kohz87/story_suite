@@ -100,7 +100,7 @@ export function parseBagText(text, ctx = {}) {
         carriers.set(link.key, {
           key: link.key, name: link.name, owner, root: read.root, parent, line: said?.line ?? index + 1,
           carry: said?.number ?? had?.carry ?? knownCarrier(link.name)?.carry ?? 0, explicit: Boolean(said),
-          kind: had?.kind ?? kindOfNew(link.name, read.root.kind === 'carried' && !read.root.legacy ? 'inventory' : read.root.kind, Boolean(parent)),
+          kind: had?.kind ?? kindOfNew(link.name),
         });
       });
       const carrier = levels.chain.at(-1)?.key ?? null;

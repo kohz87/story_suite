@@ -51,7 +51,8 @@ test('a new carrier header makes the carrier, and what is written under it goes 
   assert.deepEqual(payload.table.add, [{ ref: 'r1', name: 'Flint', qty: 1, desc: '', path: [] }]);
   assert.deepEqual(payload.moves, [{ stack: 'salt', to: 'carried', container: 'new:c1' }, { stack: 'new:r1', to: 'carried', container: 'new:c1' }]);
   const mount = plan(text => `${text}\n\n[Inventory > Ys > Old Bess | 40]\nTent | 1`);
-  assert.deepEqual(mount.payload.containers, { add: [{ ref: 'c1', name: 'Old Bess', carry: 40, mount: true }] });
+  assert.deepEqual(mount.payload.containers, { add: [{ ref: 'c1', name: 'Old Bess', carry: 40, mount: false }] }, 'no mount word: a bag');
+  assert.equal(plan(text => `${text}\n\n[Inventory > Ys > Old mule | 40]\nTent | 1`).payload.containers.add[0].mount, true);
   assert.deepEqual(mount.payload.moves, [{ stack: 'new:c1', to: 'carried', container: '', owner: 'npc_ys' }, { stack: 'new:r1', to: 'carried', container: 'new:c1' }]);
 });
 

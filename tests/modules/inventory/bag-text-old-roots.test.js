@@ -36,7 +36,8 @@ test('old text: carriers made, moved, lent, renamed and numbered under the old r
   const made = plan(text => `${without(text, 'Crock of salt and spices | 1 |')}\n\n[Carried > Belt pouch]\nCrock of salt and spices | 1 |\nFlint | 1`);
   assert.deepEqual(made.payload.containers, { add: [{ ref: 'c1', name: 'Belt pouch', carry: 2, mount: false }] });
   const mount = plan(text => `${text}\n\n[Equipment > Ys > Old Bess | 40]\nTent | 1`);
-  assert.deepEqual(mount.payload.containers, { add: [{ ref: 'c1', name: 'Old Bess', carry: 40, mount: true }] });
+  assert.deepEqual(mount.payload.containers, { add: [{ ref: 'c1', name: 'Old Bess', carry: 40, mount: false }] }, 'a name with no mount word is a bag (a change from the old layout, owner: Bundle | 10 is a bag)');
+  assert.equal(plan(text => `${text}\n\n[Equipment > Ys > Old Bess the mare | 40]\nTent | 1`).payload.containers.add[0].mount, true);
   const stabled = plan(text => text.replace('[Equipment > Ys > Brown mare | 120]', '[Assets > North-Mire stable > Brown mare | 120]'));
   assert.deepEqual(stabled.payload, { moves: [{ stack: 'mare', to: 'left', place: 'North-Mire stable' }] });
   const yours = plan(text => text.replace('[Assets > North-Mire stable > Grey mule | 50]', '[Equipment > Rav > Grey mule | 50]'));

@@ -91,7 +91,7 @@ test('the old roots read to the same groups and the same limits: Carried, Equipm
     parseBagText('[Carried]\nRope | 1\n\n[Equipment > Rav]\nBow | 1\n\n[Equipment > Ys]\nHerb satchel | 1', ctxOf(mockModel())).groups.map(group => group.key));
 });
 
-test('a new bag or mount under a person: a known or storing name is a bag, any other name a mount; under the old Carried it is a bag as it was', () => {
-  const read = parseBagText('[Inventory > Rav > Hide box | 3]\n[Inventory > Rav > Old Bess | 40]\n[Carried > Rag roll | 2]', ctxOf(mockModel()));
-  assert.deepEqual([...read.carriers.values()].map(row => [row.name, row.kind]), [['Hide box', 'bag'], ['Old Bess', 'mount'], ['Rag roll', 'bag']]);
+test('a new carrier under a person is a bag unless its name is a mount, a cart or an animal word; under the old Carried too', () => {
+  const read = parseBagText('[Inventory > Rav > Hide box | 3]\n[Inventory > Rav > Old Bess | 40]\n[Carried > Rag roll | 2]\n[Inventory > Ys > Bundle | 10]\n[Inventory > Ys > Dun mule | 50]\n[Place > Low Ford > Peat handcart | 60]\n[Place > Low Ford > Sling | 2]', ctxOf(mockModel()));
+  assert.deepEqual([...read.carriers.values()].map(row => [row.name, row.kind]), [['Hide box', 'bag'], ['Old Bess', 'bag'], ['Rag roll', 'bag'], ['Bundle', 'bag'], ['Dun mule', 'mount'], ['Peat handcart', 'mount'], ['Sling', 'bag']]);
 });
