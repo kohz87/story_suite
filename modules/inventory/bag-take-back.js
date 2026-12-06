@@ -5,7 +5,7 @@
 import { takeBack } from './edit-parts/keepsake-edit.js';
 import { personNamed, keepsakeNamed } from './keepsake-people.js';
 import { readerCarry } from './lines.js';
-import { take } from './stacks.js';
+import { take, receiverArg } from './stacks.js';
 
 /** Takes back `row` (`{ person, name, alone?, remove? }`); returns the stack the item is in, or null when it was let go. */
 export function takeBackRow(ctx, inv, env, row) {
@@ -13,7 +13,9 @@ export function takeBackRow(ctx, inv, env, row) {
   const kept = keepsakeNamed(person, row.name) ?? ctx.fail('NOT_FOUND', `${person.name} has no keepsake by that name.`);
   const alone = row.alone === true || row.remove === true;
   // (a keepsake on its way to their Inventory in the same Save never counts to your limit)
-  const before = row.remove ? null : made => readerCarry(ctx, [{ defId: made.id, qty: 1 }], row.owner ?? 'party');
+  // (the owner is the party or someone travelling with you: nothing else skips your limit)
+  const owner = row.owner === undefined ? 'party' : receiverArg(ctx, row.owner);
+  const before = row.remove ? null : made => readerCarry(ctx, [{ defId: made.id, qty: 1 }], owner);
   const { stack } = takeBack(ctx, inv, person, kept, env, { before, alone });
   if (!row.remove) return stack;
   take(inv, inv.stacks[stack], 1);

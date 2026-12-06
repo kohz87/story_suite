@@ -13,8 +13,11 @@ function around(text, mark) {
   return text.split(new RegExp(`(\\s*\\${mark}\\s*)`));
 }
 
-/** One line's text as coloured spans. A blank line is a no-break space, so it keeps its height. */
-export function paintLine(raw) {
+/**
+ * One line's text as coloured spans. A blank line is a no-break space, so it keeps its height. `people` (names of the companions travelling with you):
+ * their Inventory is amber as their Equipment is, as the preview and the table draw it.
+ */
+export function paintLine(raw, people = []) {
   if (!raw) return ['\u00a0'];
   const span = (cls, text) => (text ? h('span', { class: cls }, text) : null);
   // (H25: the purse line, "Purse:" amber as Equipment is and the amount gold as a count)
@@ -31,7 +34,8 @@ export function paintLine(raw) {
     const rootCount = root ? root[2] : 1;
     // (a number on a level below the root makes that level a carrier; on the root it is a limit)
     const carrier = bar >= 0 && Boolean(root) && names.length > rootCount;
-    const classOf = index => (index === 0 ? root?.[1] ?? 'bt-rx' : carrier && index === names.length - 1 ? 'bt-car' : 'bt-cat');
+    const theirs = root?.[0] === 'inventory' && names.length > 1 && people.some(name => String(name).trim().toLowerCase() === names[1].trim().toLowerCase());
+    const classOf = index => (index === 0 ? (theirs ? 'bt-rq' : root?.[1] ?? 'bt-rx') : carrier && index === names.length - 1 ? 'bt-car' : 'bt-cat');
     const parts = levels.map((part, n) => (n % 2 ? span('bt-sep', part.replace('>', '›')) : span(classOf(n / 2), part)));
     const number = bar < 0 ? [] : (() => {
       const [space, mark, rest] = /^(\s*)(\|\s*)(.*)$/.exec(inside.slice(bar)).slice(1);

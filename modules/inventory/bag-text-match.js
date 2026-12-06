@@ -46,7 +46,8 @@ const unique = list => [...new Set(list)];
 function headerMap(start, edited, kept) {
   const keysA = unique(start.map(item => item.key));
   const keysB = unique(edited.map(item => item.key));
-  const kinds = new Map([...start, ...edited].map(item => [item.key, item.carrier ? 'carrier' : item.root.kind]));
+  // (a companion's Inventory is a plain group of theirs, paired only with their own)
+  const kinds = new Map([...start, ...edited].map(item => [item.key, item.carrier ? 'carrier' : item.root.kind === 'keep' && item.root.inventory ? `inventory:${item.root.person.id}` : item.root.kind]));
   const map = new Map(keysA.filter(key => keysB.includes(key)).map(key => [key, key]));
   const goneA = keysA.filter(key => !map.has(key));
   const newB = keysB.filter(key => !keysA.includes(key));

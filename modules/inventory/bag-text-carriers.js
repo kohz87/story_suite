@@ -16,8 +16,8 @@ function destOf(carrier, idOf) {
   const container = carrier.parent ? idOf(carrier.parent) ?? '' : '';
   // (a bag under a story mount's header is loaded on that mount)
   if (mountOfId(container)) return { to: 'carried', mount: mountOfId(container) };
-  if (place !== null) return { to: 'left', place, ...(container ? { container } : {}) };
-  return { to: 'carried', container, ...(carrier.owner !== 'party' && !container ? { owner: carrier.owner } : {}) };
+  if (place !== null) return { to: 'left', place, ...(container ? { container } : {}), ...(carrier.root.person && !container ? { owner: carrier.root.person.id } : {}) };
+  return { to: 'carried', container, ...(carrier.root.person && !container ? { owner: carrier.root.person.id } : {}) };
 }
 const destKey = dest => `${dest.to}|${dest.container ?? ''}|${low(dest.place ?? '')}|${dest.owner ?? ''}|${dest.mount ?? ''}`;
 
@@ -75,16 +75,17 @@ export function carrierOps(before, parsed, refOf, pairs = [], mounts = []) {
     const line = turns.turned.get(e.key);
     if (line) {
       out.sets.push({ stack: id, carry: e.carry, ...(e.kind === 'mount' ? { mount: true } : {}) });
-      if (e.name !== line.name) out.renames.push({ stack: id, name: e.name });
+      if (e.plain !== line.name) out.renames.push({ stack: id, name: e.plain });
       if (destKey(dest) !== destKey(lineDest(line, key => startIds.get(key)))) out.moves.push({ stack: id, ...dest });
       continue;
     }
     if (!s) {
-      out.adds.push({ ref: id.slice(4), name: e.name, carry: e.carry, mount: e.kind === 'mount' });
+      out.adds.push({ ref: id.slice(4), name: e.plain, carry: e.carry, mount: e.kind === 'mount' });
       if (destKey(dest) !== destKey({ to: 'carried', container: '' })) out.moves.push({ stack: id, ...dest });
       continue;
     }
-    if (e.name !== s.name) out.renames.push({ stack: id, name: e.name });
+    // ("Equipment (2)" is the name Equipment: a header still written as it opened, or as the old text wrote it, renames nothing)
+    if (e.name !== s.name && e.plain !== s.plain) out.renames.push({ stack: id, name: e.plain });
     if (e.explicit && e.carry !== s.carry) out.sets.push({ stack: id, carry: e.carry });
     // (yours under Carried or under your Equipment is the same: you have it)
     if (destKey(dest) !== destKey(destOf(s, key => startIds.get(key)))) out.moves.push({ stack: id, ...dest });

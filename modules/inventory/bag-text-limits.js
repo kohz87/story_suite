@@ -14,7 +14,7 @@ function rootHeaders(parsed) {
   for (const group of parsed.groups) {
     if (group.chain.length || group.path.length) continue;
     if (takesLimit(group.root)) owners.add(group.owner);
-    if (group.root.kind === 'asset') places.set(low(group.root.place), group.root.place);
+    if (group.root.kind === 'asset' && !group.root.person) places.set(low(group.root.place), group.root.place);
   }
   return { owners, places };
 }

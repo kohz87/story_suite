@@ -16,18 +16,21 @@ export const mountOfId = id => (typeof id === 'string' && id.startsWith('mount:'
 // A line under a companion's Equipment (not their Inventory, not in a carrier): a keepsake of theirs, or a stack of theirs that is worn.
 const isKeepsakeLine = item => item.root.kind === 'keep' && !item.root.inventory && !item.carrier;
 
+// Whose the item becomes when a keepsake is taken back to it: a person's Inventory or a place group of theirs, or a bag of theirs (the bag's owner): never held to your limit.
+const ownerOf = (item, dest) => dest.owner ?? (item.carrier && item.root.kind !== 'asset' ? item.root.person?.id : undefined);
+
 /** Where a line's item is: by its group's root and carrier (`carrierId(key)` the carrier's stack). */
 export function lineDest(item, carrierId) {
   if (item.carrier) {
     const container = carrierId(item.carrier) ?? '';
     // (under a story mount's header it is loaded on that mount, whatever the root: with the party or stabled)
     if (mountOfId(container)) return { to: 'carried', mount: mountOfId(container) };
-    return item.root.kind === 'asset' ? { to: 'left', place: item.root.place, container } : { to: 'carried', container };
+    return item.root.kind === 'asset' ? { to: 'left', place: item.root.place, container, ...(item.root.person ? { owner: item.root.person.id } : {}) } : { to: 'carried', container };
   }
   if (item.root.kind === 'carried') return { to: 'carried', container: '' };
   if (item.root.kind === 'worn') return { to: 'worn' };
   if (item.root.kind === 'keep') return item.root.inventory ? { to: 'carried', container: '', owner: item.root.person.id } : { to: 'give', person: item.root.person.id };
-  return { to: 'left', place: item.root.place };
+  return { to: 'left', place: item.root.place, ...(item.root.person ? { owner: item.root.person.id } : {}) };
 }
 
 /**
@@ -76,7 +79,7 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
       }
       const change = changes({ ...start, qty: 1 }, edited, []);
       const alone = destKey(dest) !== LOOSE || Object.keys(change).some(key => key !== 'path');
-      takeBack.push({ ref: id.slice(4), person, name, ...(alone ? { alone: true } : {}), ...(dest.owner ? { owner: dest.owner } : {}) });
+      takeBack.push({ ref: id.slice(4), person, name, ...(alone ? { alone: true } : {}), ...(ownerOf(edited, dest) ? { owner: ownerOf(edited, dest) } : {}) });
       edit(id, change);
       if (destKey(dest) !== LOOSE) moves.push({ stack: id, ...dest });
       continue;

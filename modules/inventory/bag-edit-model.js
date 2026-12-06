@@ -20,14 +20,13 @@ const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.stack <
 /**
  * `{ items, containers, places, people }`. An item: `{ stack, def, name, qty, kind, owner, inside, worn, place, slot, rarity, holds, boxes,
  * carrier, weight }` (`inside`: the container's stack ID or null; `boxes`: the carried stacks it may go inside, `[{ stack, name }]`; `carrier`:
- * `{ kind, carry }` or null). Your stacks are all there; a companion's (one of `people`, `[{ id, name }]`, those travelling with you) only
- * while they have them, not left at a place. `containers`: your things not left at a place that are carriers, hold something, or are a single
+ * `{ kind, carry }` or null). Your stacks are all there; a companion's (one of `people`, `[{ id, name }]`, those travelling with you) too, at the place where they left them. `containers`: your things not left at a place that are carriers, hold something, or are a single
  * bag by the game's rule (`bagLike`).
  */
 export function bagEditModel(inv, { people = [] } = {}) {
     const ids = new Set(people.map(person => String(person.id)));
     const owned = Object.values(inv?.stacks ?? {}).filter(stack => inv.defs?.[stack.def]);
-    const mine = owned.filter(stack => (stack.owner ?? 'party') === 'party' || (ids.has(stack.owner) && stack.place === undefined));
+    const mine = owned.filter(stack => (stack.owner ?? 'party') === 'party' || ids.has(stack.owner));
     // (what an item may go inside is the item sheet's rule: any carried item, a worn bag included, that the nesting check allows)
     const loose = stack => stack.place === undefined && (stack.equipped === null || stack.equipped === BAG_PLACE);
     const carried = mine.filter(stack => loose(stack) && (stack.owner ?? 'party') === 'party');

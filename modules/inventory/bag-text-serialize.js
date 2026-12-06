@@ -18,6 +18,7 @@ import { purseWords } from './bag-text-purse.js';
 const plain = text => String(text ?? '').replace(/\|/g, '/');
 const level = text => String(text ?? '').replace(/>/g, '›');
 const low = text => String(text ?? '').toLowerCase();
+const EQUIPMENT = new Set(['equipment']);
 
 // The groups of `rows` (each `{ path, ...}`) by path, in the Bag's order: `[{ path, rows }]`, the rows with no path first.
 function byPath(rows) {
@@ -33,14 +34,15 @@ function byPath(rows) {
 }
 
 // The name each carrier is written with: its own, and for a second of the same name beside it "Name (2)" (a number no item's name has).
-// ("Equipment" under a person is what they wear, so a bag or mount of that name is written "Equipment (2)")
-function carrierNames(items, isCarrier, parentOf) {
+// ("Equipment" under a person is what they wear, and a level under a place named like a traveller is that person's things, so a bag or mount of
+// that name there is written "Name (2)"; the same name under two owners is two carriers, written plain)
+function carrierNames(items, isCarrier, parentOf, travellers = new Set()) {
   const taken = new Set(items.map(item => low(item.name)));
   const seen = new Map();
   const out = new Map();
   for (const item of items.filter(isCarrier)) {
     const key = `${item.owner}|${item.place ?? ''}|${parentOf(item) ?? ''}|${low(item.name)}`;
-    const reserved = parentOf(item) === null && item.place === null && low(item.name) === 'equipment';
+    const reserved = parentOf(item) === null && (item.place === null ? low(item.name) === 'equipment' : item.owner === 'party' && travellers.has(low(item.name)));
     const count = (seen.get(key) ?? (reserved ? 1 : 0)) + 1;
     seen.set(key, count);
     if (count === 1) continue;
@@ -67,7 +69,8 @@ export function bagText(model, { reader = '' } = {}) {
   const byStack = new Map(items.map(item => [item.stack, item]));
   const parentOf = item => (item.inside && byStack.has(item.inside) ? item.inside : null);
   const isCarrier = item => Boolean(item.carrier);
-  const shown = carrierNames(items, isCarrier, parentOf);
+  const names = new Set(people.map(person => low(person.name)));
+  const shown = carrierNames(items, isCarrier, parentOf, names);
   const nameOf = item => plain(shown.get(item.stack) ?? item.name);
   const header = (levels, number, ref = null) => {
     if (lines.length) { lines.push(''); refs.push(null); }
@@ -76,11 +79,11 @@ export function bagText(model, { reader = '' } = {}) {
   };
   const rows = entries => entries.forEach(entry => { lines.push(itemText(entry)); refs.push(entry.ref); });
   // (a category called Equipment right under a person would read as what they wear: it is written "Equipment (2)")
-  const pathOf = (item, reserve) => (item.ownPath ?? []).map((name, n) => (reserve && n === 0 && low(name) === 'equipment' ? `${name} (2)` : name));
-  const row = (item, reserve = false) => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, ref: { stack: item.stack }, path: pathOf(item, reserve) });
+  const pathOf = (item, reserve) => (item.ownPath ?? []).map((name, n) => (reserve && n === 0 && reserve.has(low(name)) ? `${name} (2)` : name));
+  const row = (item, reserve = null) => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, ref: { stack: item.stack }, path: pathOf(item, reserve) });
   // A group: its own header (when it holds loose things with no path, has a number, or must be written: `always`), each path of its loose
   // things under a header of its own; `holding` then its carriers.
-  const loose = (base, list, { number = null, always = false, ref = null, reserve = false } = {}) => {
+  const loose = (base, list, { number = null, always = false, ref = null, reserve = null } = {}) => {
     const parts = byPath(list.filter(item => !isCarrier(item)).map(item => row(item, reserve)));
     if (parts[0].rows.length || number !== null || always) header(base, number, ref);
     parts.forEach((part, n) => {
@@ -96,7 +99,7 @@ export function bagText(model, { reader = '' } = {}) {
     const levels = [...base, nameOf(box)];
     holding(levels, items.filter(item => parentOf(item) === box.stack), { number: box.carrier.carry, always: true, ref: { carrier: box.stack } });
   };
-  const mounts = mountHeaders(model?.storyMounts, ['Equipment', ...items.map(item => item.name), ...items.map(nameOf), ...items.flatMap(item => (item.ownPath ?? []).slice(0, 1))]);
+  const mounts = mountHeaders(model?.storyMounts, ['Equipment', ...people.map(person => person.name), ...items.map(item => item.name), ...items.map(nameOf), ...items.flatMap(item => (item.ownPath ?? []).slice(0, 1))]);
   // (a story mount's header holds what is loaded on it, `on`: its loose things and its bags with theirs)
   const storyMounts = (base, here) => mounts.filter(here).forEach(mount => holding([...base, mount.shown], items.filter(item => item.mount === mount.key && top(item)), { number: mount.carry, always: true, ref: { mount: mount.name } }));
   const withOwner = owner => mount => mount.place === null && mount.owner === owner;
@@ -110,7 +113,7 @@ export function bagText(model, { reader = '' } = {}) {
   const person = (owned, levels, limit, keepsakes, lookup) => {
     const here = owned.filter(item => top(item) && !item.mount);
     const bag = item => isCarrier(item) && item.carrier.kind === 'bag' && !wornHere(item);
-    loose(levels.inventory, here.filter(item => !wornHere(item)), { number: limit, always: true, reserve: true });
+    loose(levels.inventory, here.filter(item => !wornHere(item)), { number: limit, always: true, reserve: EQUIPMENT });
     header(levels.equipment, null);
     rows([...here.filter(item => wornHere(item) && !isCarrier(item)).map(item => ({ ...row(item), path: [] })), ...keepsakes]);
     for (const box of [...here.filter(bag), ...here.filter(item => isCarrier(item) && !bag(item))]) carrier(levels.inventory, box);
@@ -127,8 +130,14 @@ export function bagText(model, { reader = '' } = {}) {
   // (a place that only holds carriers, a stabled mule, is written by their headers alone)
   for (const place of places) {
     const base = rootLevels({ kind: 'asset', place });
-    holding(base, items.filter(item => item.place === place && top(item)), { number: model?.caps?.[place] ?? null });
+    const here = items.filter(item => item.place === place && top(item));
+    holding(base, here.filter(item => item.owner === 'party'), { number: model?.caps?.[place] ?? null, reserve: names });
     storyMounts(base, mount => mount.place === place);
+    // (a companion's own things at the place: [Place > place > Ys], written only when they have something there)
+    for (const who of people) {
+      const theirs = here.filter(item => item.owner === who.id);
+      if (theirs.length) holding(rootLevels({ kind: 'asset', place, person: who }), theirs);
+    }
   }
   return { text: lines.join('\n'), refs, ...(mounts.length ? { mounts } : {}) };
 }

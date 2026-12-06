@@ -27,7 +27,7 @@ function whoIs(name, reader, people) {
 /**
  * Reads a header's levels → `{ root, below }` or `{ error }`. `root` is `{ kind: 'carried' }` (your Inventory; `legacy` when written "Carried"),
  * `{ kind: 'worn' }` (what you wear), `{ kind: 'keep', person: { id, name } }` (a companion's Equipment, their keepsakes; `inventory` when it is
- * their Inventory, what they own) or `{ kind: 'asset', place }`; a `sub` root is an Equipment written under the person's Inventory (it has no
+ * their Inventory, what they own) or `{ kind: 'asset', place }` (`person` when it is a companion's things there: [Place > place > Ys]); a `sub` root is an Equipment written under the person's Inventory (it has no
  * number); `below` the levels under it. `ctx` = `{ reader, people: [{ id, name }] }`; `number` is the header's number (for the example of an error).
  */
 export function rootOf(levels, { reader = '', people = [] } = {}, number = null) {
@@ -46,6 +46,9 @@ export function rootOf(levels, { reader = '', people = [] } = {}, number = null)
   }
   if (head === 'place' || head === 'assets') {
     if (!second) return { error: 'say where: [Place > a place].' };
+    // (a level under a place that names a companion travelling with you is that person's group there, not a category)
+    const who = rest.length ? whoIs(rest[0], '', people) : null;
+    if (who?.person) return { root: { kind: 'asset', place: second, person: who.person }, below: rest.slice(1) };
     return { root: { kind: 'asset', place: second }, below: rest };
   }
   if (head.startsWith('in ') && first.slice(3).trim()) {

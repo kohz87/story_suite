@@ -30,8 +30,10 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
   const tops = new Map();
   const topOf = group => {
     const asset = group.root.kind === 'asset';
-    const key = asset ? rootKey(group.root) : ownerKey(group.root);
-    const levels = rootLevels(group.root, reader, people);
+    // (a companion's things at a place hang under the place, as a bar named for them)
+    const placeRoot = asset ? { kind: 'asset', place: group.root.place } : group.root;
+    const key = asset ? rootKey(placeRoot) : ownerKey(group.root);
+    const levels = rootLevels(placeRoot, reader, people);
     if (!tops.has(key)) tops.set(key, { key, kind: asset ? 'asset' : group.root.kind === 'keep' ? 'keep' : 'carried', title: asset ? levels.join(' › ') : levels[1], tags: topTag(group, { here }), count: 0, fresh: false, rows: [], subs: [], number: null });
     return tops.get(key);
   };
@@ -46,11 +48,16 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
     let node = top;
     let level = 0;
     const trail = [top];
+    if (group.root.kind === 'asset' && group.root.person) {
+      level += 1;
+      node = subIn(node, `${top.key}\u0004who:${group.root.person.id}`, () => ({ title: group.root.person.name, level: 1, carrier: null, tags: [] }));
+      trail.push(node);
+    }
     // (what they wear or wield is a bar of its own under them; the bags and mounts under any root hang right under the person)
     const wears = (group.root.kind === 'worn' || group.root.kind === 'keep') && !group.root.inventory;
     if (wears && !group.chain.length && (group.items.length || group.path.length)) {
       level += 1;
-      node = subIn(node, `${top.key}\u0004equipment`, () => ({ title: 'Equipment', level: 1, carrier: null, tags: [] }));
+      node = subIn(node, `${top.key}\u0005equipment`, () => ({ title: 'Equipment', level: 1, carrier: null, tags: [] }));
       trail.push(node);
     }
     for (const key of group.chain) {

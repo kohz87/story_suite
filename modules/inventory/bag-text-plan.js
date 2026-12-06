@@ -51,6 +51,24 @@ function mountRenames(before, parsed) {
   return out;
 }
 
+// Text written in the old layout ([Equipment > Ys], with no [Inventory > Ys] group of theirs) never listed what a companion owns outside a bag
+// (loose or worn things, anything left at a place): such a Save may not delete what it could not have written. Only a person under old roots
+// only is spared; text with their new groups can delete. → `before` without those start lines and the carriers at a place of theirs.
+function sparedOld(before, parsed, items) {
+  const old = new Set();
+  const current = new Set();
+  for (const group of parsed.groups) {
+    const who = group.root.person?.id;
+    if (!who) continue;
+    if (group.root.kind === 'keep' && !group.root.inventory && !group.root.sub) old.add(who);
+    else current.add(who);
+  }
+  const spared = new Set([...old].filter(who => !current.has(who)));
+  if (!spared.size) return before;
+  const safe = stack => { const item = items.get(stack); return Boolean(item) && spared.has(item.owner) && (item.place !== null || (!item.inside && !item.carrier)); };
+  return { ...before, items: before.items.filter(item => !safe(item.ref?.stack)), carriers: new Map([...before.carriers].filter(([, row]) => !safe(row.stack))) };
+}
+
 // The story mounts' `mounts.edit` payloads: each move, with a rename folded into its own mount's.
 const withRenames = (moves, renames) => {
   const out = moves.map(move => ({ ...move, ...(renames.find(row => row.mount === move.mount) ? { name: renames.find(row => row.mount === move.mount).name } : {}) }));
@@ -94,8 +112,10 @@ export function readStart(model, start, ctx = {}) {
  * changes, `starting` while `model.starting` says the story has not begun), null when the model has none.
  */
 export function planBagText(model, start, text, ctx = {}) {
-  const { before, known } = readStart(model, start, ctx);
+  const read = readStart(model, start, ctx);
+  const { known } = read;
   let parsed = parseBagText(text, { ...ctx, known, mounts: start.mounts });
+  const before = sparedOld(read.before, parsed, new Map((model?.items ?? []).map(item => [item.stack, item])));
   const had = new Set(before.groups.map(group => group.key));
   const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
   const purse = purseOp(model, parsed);

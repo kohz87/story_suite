@@ -61,14 +61,14 @@ function give(ctx, inv, stack, written) {
     return [];
 }
 
-// Leaves an item at a place (H22: an asset of yours, so it is yours there), into a carrier already there when `container` names one.
-function leave(ctx, inv, stack, written, container) {
+// Leaves an item at a place (H22: an asset of yours, so it is yours there, or `owner`'s, a companion's, when the Bag put it under their name there), into a carrier already there when `container` names one.
+function leave(ctx, inv, stack, written, container, owner) {
     if (stack.equipped !== null && stack.equipped !== BAG_PLACE) ctx.fail('REFUSED', `Take ${inv.defs[stack.def].name} off before you leave it.`);
     if (typeof written !== 'string' || !written.trim()) ctx.fail('INVALID', 'Say where to leave it.');
     const place = storedPlace(ctx, inv, written.trim());
     stack.equipped = null;
     const id = leftAt(ctx, inv, stack, stack.qty, place);
-    adopt(inv, inv.stacks[id], 'party');
+    adopt(inv, inv.stacks[id], owner === undefined ? 'party' : receiverArg(ctx, owner));
     if (container) {
         const box = inv.stacks[container];
         if (!box || box.place !== place || box.id === id) ctx.fail('REFUSED', `That carrier is not at ${place}.`);
@@ -95,6 +95,6 @@ export function moveItem(ctx, inv, stackId, where) {
         return [stack.id];
     }
     if (where.to === 'give') return give(ctx, inv, stack, where.person);
-    if (where.to === 'left') return leave(ctx, inv, stack, where.place, container);
+    if (where.to === 'left') return leave(ctx, inv, stack, where.place, container, where.owner);
     return ctx.fail('INVALID', 'Say where the item goes.');
 }

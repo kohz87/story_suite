@@ -96,7 +96,7 @@ test('a keepsake moved out of Equipment is taken back (onto the mare too), delet
   const back = plan(text => without(text, 'Herb satchel | 1 | her own').replace('Fresh boar meat | 1 | wrapped in dock leaves', 'Fresh boar meat | 1 | wrapped in dock leaves\nHerb satchel | 1 | her own'));
   assert.deepEqual(back.payload, { takeBack: [{ ref: 't1', person: 'npc_ys', name: 'Herb satchel' }] });
   const loaded = plan(text => without(text, 'Herb satchel | 1 | her own').replace('Saddlebags | 1 |', 'Saddlebags | 1 |\nHerb satchel | 1 | her own'));
-  assert.deepEqual([loaded.payload.takeBack, loaded.payload.moves], [[{ ref: 't1', person: 'npc_ys', name: 'Herb satchel', alone: true }], [{ stack: 'new:t1', to: 'carried', container: 'mare' }]]);
+  assert.deepEqual([loaded.payload.takeBack, loaded.payload.moves], [[{ ref: 't1', person: 'npc_ys', name: 'Herb satchel', alone: true, owner: 'npc_ys' }], [{ stack: 'new:t1', to: 'carried', container: 'mare' }]]);
   assert.deepEqual(plan(text => without(text, 'Herb satchel | 1 | her own')).payload, { takeBack: [{ ref: 't1', person: 'npc_ys', name: 'Herb satchel', remove: true }] });
   assert.match(plan(text => text.replace('Herb satchel | 1 |', 'Herb bag | 1 |')).errors[0].message, /^Line 20: Ys keeps this as it is/);
   const rare = plan(text => text.replace('Herb satchel | 1 |', 'Herb satchel (rare) | 1 |'));
