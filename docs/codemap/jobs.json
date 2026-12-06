@@ -1799,5 +1799,20 @@
   "modules/inventory/bag-text-mounts.js": "Handles the story mounts in the Bag's text: their header names, finding a header that names one, refusing lines under one, and the mounts.edit changes for moved headers.",
   "ui/tabs/bag/bag-text-save.js": "Sends one Save of the Bag's Edit: the inventory.bagEdit payload, then a mounts.edit for each story mount moved.",
   "tests/modules/inventory/bag-story-mounts.test.js": "Tests story mounts in the Bag text: placement and numbers, unchanged Save, moves through mounts.edit, refusals, same names, Mounts off, and replay equals live.",
-  "tests/ui/tabs/bag/bag-story-mounts.test.js": "Tests story mounts in the Bag tab and its Edit window: bars and folding, and a Save that only moves a mount."
+  "tests/ui/tabs/bag/bag-story-mounts.test.js": "Tests story mounts in the Bag tab and its Edit window: bars and folding, and a Save that only moves a mount.",
+  "modules/inventory/ammunition.js": "Says which item names are ammunition (arrows, bolts, quarrels, darts, bullets, shot, sling stones) and makes such a def one stacking row of goods with no slot, under the cartLoad mark.",
+  "modules/inventory/commands/mount-gone.js": "The inventory.mountGone command the scene's mount removal calls: what was on the mount stays with you loose, or is left where the mount was stabled.",
+  "modules/inventory/mount-away.js": "Gives a story line the stand of the mount a stack is on, read from the chat's state with the party's stored names, so a Re-read decides the same.",
+  "modules/inventory/mount-load.js": "Reads what a story mount or cart holds under the cartLoad mark: a stack's on key, where each mount stands (with the party or stabled at a place), and the mount a stack is on, through its container chain.",
+  "modules/inventory/mount-rows.js": "Puts a stabled story mount's load on its place in the Bag's rows, as a thing left there.",
+  "modules/inventory/story-parts/item-bag.js": "Makes the new stacks of a + item line with kind: bag carriers, adding the number of the name's last word or 5, under the cartLoad mark.",
+  "modules/inventory/story-parts/item-box-near.js": "Finds the one reachable container or carrier whose name is near the name an in: or on: label wrote, or names the several that are, under the cartLoad mark.",
+  "modules/inventory/story-parts/item-gift.js": "Routes a gift to a companion under the cartLoad mark: a bag becomes theirs, anything else they do not use goes in a bag of theirs with room, and taking back finds it there.",
+  "modules/inventory/story-parts/item-load.js": "Finds the story mount an on: label names (exact, then near, with the party or at the scene's place) and loads stacks on it, under the cartLoad mark.",
+  "modules/inventory/story-parts/item-stored.js": "Finds the stack of a ~ item line that is stored at a place or on a stabled mount when none is carried, preferring the left at: place, under the cartLoad mark.",
+  "modules/inventory/story-parts/near-names.js": "Says whether two item names are near: every word of one is in the other, without case, hyphens, punctuation or a plural s.",
+  "tests/modules/inventory/cartload-bag.test.js": "Tests a story mount's load in the Bag text: written under its header, an unchanged Save does nothing, lines moved in and out, the header moved to Assets, and replay equal to live.",
+  "tests/modules/inventory/cartload-gift.test.js": "Tests gifts to a companion under the cartLoad mark: a satchel then a slate in one reply, a full or missing bag, the keepsake cap, taking back from their bag, and replay equal to live.",
+  "tests/modules/inventory/cartload-lines.test.js": "Tests the cartLoad mark's item lines: near in: and on: names, ~ item finding stored stacks, ammunition rows, kind: bag, each with an older reply unchanged.",
+  "tests/modules/inventory/cartload-load.test.js": "Tests the cartLoad mark's story mount load: a gain on a cart, stabling it, a rename, a removal, the narrator's tail, an older reply, and swipe, middle delete and reload equal live."
 }
