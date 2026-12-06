@@ -5,6 +5,7 @@ import { CHECK_KIND, PRECHECK } from './names.js';
 import { classifierPrompt } from './prompt.js';
 import { parseClassifierAnswer } from './answer.js';
 import { partyOf } from './party.js';
+import { sceneOf } from './scene-line.js';
 import { claimed } from './precheck.js';
 
 // (the answer is a line or two, but a thinking model spends its budget on thinking first: with 60 it "ended after thinking without content", and 1024 failed at the proxy; the NPC State scans ask 1800+ and work)
@@ -76,7 +77,7 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
         let skills = [];
         try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 20); } catch { skills = []; }
         const { companions, readerNames } = partyOf(view);
-        const prompt = classifierPrompt(text, skills, companions);
+        const prompt = classifierPrompt(text, skills, companions, sceneOf(view, messages, index));
         let answer;
         try {
             answer = await withTimeout(() => callModel(prompt, { maxTokens: ANSWER_TOKENS, role: 'quick' }), timeoutMs, timer);

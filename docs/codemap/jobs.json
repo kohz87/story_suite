@@ -1277,6 +1277,7 @@
   "modules/checks/band.js": "The result band of a check (great, success, at a cost, failure) from the die and the total against the difficulty.",
   "modules/checks/capture.js": "The `? check` change line: validates it, finds who rolls, then makes one checks.roll; a `- check <number> — not reached` line goes to unreached.js.",
   "modules/assist/classifier-parts/precheck-chain.js": "assist.precheck with a list of tries (rollChain): rolls each in order, skips a person nobody knows, and numbers the rolls made.",
+  "modules/assist/classifier-parts/scene-line.js": "The story just before the reader's message for the pre-roll classifier: place, time of day, weather and the end of the last reply, as one prompt line.",
   "modules/assist/classifier-parts/party.js": "Who the pre-roll may roll for besides the reader: the companions here with their skills, and the names that mean the reader.",
   "modules/checks/commands.js": "The checks module's command map: checks.actor, checks.roll and checks.unreached.",
   "modules/checks/difficulty.js": "Reads the difficulty a check line writes (a word from the settings, normal, or a number from 1 to 40).",

@@ -41,7 +41,7 @@ test('the prompt: a static head first, the message last, within its budget even 
     const long = classifierPrompt('word '.repeat(2000));
     assert.ok(estimateTokens(long) <= PROMPT_BUDGET, `${estimateTokens(long)} tokens`);
     assert.ok(long.length < CLASSIFIER_HEAD.length + MESSAGE_LIMIT + 20);
-    assert.equal(PROMPT_BUDGET, 800);
+    assert.equal(PROMPT_BUDGET, 950);
     assert.ok(estimateTokens(CLASSIFIER_HEAD) < 400, 'the static part leaves room for the message');
 });
 
@@ -90,7 +90,7 @@ test('on, with an uncertain action: one call, then the pre-roll command and the 
     const { before, callModel } = setup({ settings: on({ classifier: true }) });
     const out = await before();
     assert.equal(callModel.calls.length, 1);
-    assert.equal(callModel.calls[0].prompt, classifierPrompt(ACTION));
+    assert.equal(callModel.calls[0].prompt, classifierPrompt(ACTION, [], [], { reply: 'The gate.' }));
     assert.deepEqual(callModel.calls[0].options, { maxTokens: 2048, role: 'quick' });
     assert.deepEqual(out, {
         lines: [CHAIN_LINE],

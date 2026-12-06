@@ -7,6 +7,7 @@ import {
 } from '../../../modules/assist/index.js';
 import { fakeModel, on, reply, user, view } from './helpers/fakes.js';
 
+const DC_LINE = 'Pick dc from the task and its conditions (dark, weather, ground, how many and how skilled the foes are), as the story just before the message shows them, not from who tries it (their skill is added later):';
 const APPROVED = `No roll (answer: none): talk, questions, plans; moving, looking around, everyday work; a routine use of a skill someone has; anything with little at stake or time to do it right; time the message skips or sums up.
 Roll only tries that could fail, where failing matters: the reader's own, and those of the companions named below. One line per try, in the order the message tells them, at most 5 (at most 3 by the reader). A try whose ending the message already wrote is still rolled:
 ? check <skill> — <what is attempted> | dc: fair|normal|hard|very hard|near impossible | who: <companion's name; leave out for the reader>`;
@@ -15,6 +16,7 @@ Answer with those lines only, or none.`;
 
 test('the head holds the approved lines verbatim and stays first; the reader\'s skills, then the companions, then the message', () => {
     assert.ok(CLASSIFIER_HEAD.startsWith(`You sort one message a reader wrote in an interactive story.\nFirst decide whether the message needs a roll at all.\n${APPROVED}\n<skill> is one or two plain words`));
+    assert.ok(CLASSIFIER_HEAD.includes(`\n${DC_LINE}\nfair:`));
     assert.ok(CLASSIFIER_HEAD.includes(`near impossible: almost never works (talk a dragon out of its hoard)\n${CLOSE}\n\nThe message:`));
     const prompt = classifierPrompt('I loose, and Wren calls the storm.', ['Archery'], [{ name: 'Wren', skills: ['Stormcall', 'Sneaking'] }, { name: 'Odo', skills: [] }]);
     assert.ok(prompt.startsWith(`${CLASSIFIER_HEAD}\nThe reader's own skills (name one of these as <skill> when it is what the action uses): Archery\nCompanions here and their skills: Wren: Stormcall, Sneaking; Odo\n"""\n`), prompt);
@@ -60,7 +62,7 @@ test('beforeGenerate: the companions present are named with their skills; the re
     };
     const seen = { ...view(), query: (name, args) => answers[name]?.(args) ?? null };
     const out = await part.hooks.beforeGenerate(seen, { type: 'normal' });
-    assert.match(callModel.calls[0].prompt, /\nCompanions here and their skills: Wren: Stormcall\n"""/u);
+    assert.match(callModel.calls[0].prompt, /\nCompanions here and their skills: Wren: Stormcall\nThe story just before the message: "The yard."\n"""/u);
     assert.doesNotMatch(callModel.calls[0].prompt, /Odo/u);
     assert.deepEqual(out.lines, [CHAIN_LINE]);
     assert.equal(CHAIN_LINE, '[Happened] numbers the rolls made for the reader\'s message. Tell the message in order, each rolled try as its roll says, even where the message wrote another ending, and write no new check line for those tries. After a failure, go on to the next try only if it still makes sense; if it cannot, or the reader would now want to choose, stop there and write `- check <number> — not reached` for each roll left untold.');
