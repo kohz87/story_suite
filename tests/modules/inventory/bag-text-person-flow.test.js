@@ -82,3 +82,15 @@ test('a keepsake moved to their Inventory while you are at your own limit is not
   assert.deepEqual(stacksNamed(host, 'Lucky coin').map(stack => stack.owner), [SAI.id]);
   await same(t, host, 'at the limit');
 });
+
+test('a bag with the name of one you have can be made for a companion (two Field satchels, one each)', async t => {
+  const host = await story(t);
+  const mine = await save(host, text => text.replace('[Inventory > Rav > Equipment]', '[Inventory > Rav > Field satchel | 5]\n\n[Inventory > Rav > Equipment]'));
+  assert.equal(mine.result.ok, true, mine.result.message);
+  const theirs = await save(host, text => `${text.trimEnd()}\n\n[Inventory > Sai > Field satchel | 5]\n`);
+  assert.equal(theirs.result.ok, true, theirs.result.message);
+  assert.deepEqual(stacksNamed(host, 'Field satchel').map(stack => stack.owner).sort(), ['npc_sai00001', 'party']);
+  const again = await save(host, text => text);
+  assert.equal(again.plan.payload, null, 'the text it writes saves nothing');
+  await same(t, host, 'two satchels');
+});

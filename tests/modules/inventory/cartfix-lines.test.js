@@ -95,8 +95,8 @@ test('~ item | qty: on a stack on a stabled cart does not say encumbered', async
 });
 
 test('what is a weapon or armour: slot and an armour noun; clothes and accessories are not', () => {
-  const gear = [['weapon', 'Iron sword'], ['off-hand', 'Oak shield'], ['body', 'Ringmail coat'], ['head', 'Steel helm'], ['hands', 'Iron gauntlets'], ['body', 'Hardened leather armour']];
-  const clothes = [['body', 'Linen tunic'], ['feet', 'Calfskin boots'], ['cloak', 'Wool cloak'], ['head', 'Straw hat'], ['hands', 'Wool gloves'], ['accessory', 'Silver ring'], [null, 'Bread']];
+  const gear = [['weapon', 'Iron sword'], ['off-hand', 'Oak shield'], ['body', 'Ringmail coat'], ['head', 'Steel helm'], ['hands', 'Iron gauntlets'], ['body', 'Hardened leather armour'], ['feet', 'Plate boots'], [null, 'Iron greaves']];
+  const clothes = [['body', 'Linen tunic'], ['feet', 'Calfskin boots'], ['cloak', 'Wool cloak'], ['head', 'Straw hat'], ['hands', 'Wool gloves'], ['accessory', 'Silver ring'], [null, 'Bread'], [null, 'Pewter plate'], [null, 'Brass scale']];
   for (const [slot, name] of gear) assert.equal(isGear({ slot, name }), true, name);
   for (const [slot, name] of clothes) assert.equal(isGear({ slot, name }), false, name);
 });

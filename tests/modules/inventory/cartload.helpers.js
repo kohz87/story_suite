@@ -47,4 +47,3 @@ export async function same(t, host, label) {
   t.after(() => cold.close());
   assert.equal(picture(cold), live, `${label}: a reload equals live`);
 }
-

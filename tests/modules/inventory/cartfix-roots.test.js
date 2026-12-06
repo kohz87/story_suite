@@ -163,3 +163,11 @@ test('N2: the preview of old text is the same groups as the new text, none marke
   const rav = bagTree(parseBagText('[Carried > Equipment]\nTwine | 1 |\n\n[Equipment > Rav]\nBow | 1 |', ctxOf(model)), { reader: 'Rav', people: model.people });
   assert.deepEqual(rav.find(top => top.title === 'Rav').subs.map(sub => [sub.title, sub.rows.map(row => row.name)]), [['Equipment', ['Twine']], ['Equipment', ['Bow']]], 'a category named Equipment is no bar of the worn things');
 });
+
+test('under the old word Assets a level named like a companion is still a category of yours; under Place it is their group', async () => {
+  const { rootOf } = await import('../../../modules/inventory/bag-text-roots.js');
+  const people = [{ id: 'npc_fen', name: 'Fen' }];
+  assert.equal(rootOf(['Assets', 'Reed Barn', 'Fen'], { reader: 'Rav', people }).root.person, undefined);
+  assert.deepEqual(rootOf(['Assets', 'Reed Barn', 'Fen'], { reader: 'Rav', people }).below, ['Fen']);
+  assert.equal(rootOf(['Place', 'Reed Barn', 'Fen'], { reader: 'Rav', people }).root.person.id, 'npc_fen');
+});

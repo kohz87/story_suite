@@ -18,12 +18,12 @@ test('two rings worn in one Save take accessory-1 and accessory-2', () => {
     assert.deepEqual([bag.inv().stacks.r1.equipped, bag.inv().stacks.r2.equipped], ['accessory-1', 'accessory-2']);
 });
 
-test('a made container never stacks: the same name twice is refused, and a held stack of that name is not joined', () => {
+test('a made container never stacks: the same name twice is a second one (owner 6 Dec), and a held stack of that name is not joined', () => {
     const bag = bagHarness(standardInventory());
     assert.equal(bag.run({ containers: { add: [{ ref: 'k1', name: 'Sack' }] } }).ok, true);
     const again = bag.run({ containers: { add: [{ ref: 'k1', name: 'Sack' }] } });
-    assert.equal(again.ok, false);
-    assert.equal(Object.values(bag.inv().stacks).filter(item => item.def === 'story/sack').length, 1);
+    assert.equal(again.ok, true);
+    assert.deepEqual(Object.values(bag.inv().stacks).filter(item => item.def === 'story/sack').map(item => item.qty), [1, 1]);
     const rope = bag.run({ containers: { add: [{ ref: 'k1', name: 'Rope' }] }, moves: [{ stack: 's-lantern', to: 'carried', container: 'new:k1' }] });
     assert.equal(rope.ok, false, 'Rope is an item you hold already');
     assert.equal(bag.inv().stacks['s-rope'].qty, 2);
