@@ -8,6 +8,8 @@ import { keepsakeNamed, keepsakePeople, personNamed } from '../keepsake-people.j
 import { giveAway, takeBack } from '../edit-parts/keepsake-edit.js';
 import { knownDef, unbound, stacksOf, take } from '../stacks.js';
 import { itemText } from '../validate.js';
+import { marked } from './shared-marked.js';
+import { giftTo, takeFromBag } from './item-gift.js';
 
 const locked = (ctx, person) => {
     if (person.locked) ctx.fail('REFUSED', `${person.name}'s keepsakes are locked by you.`);
@@ -26,6 +28,11 @@ export function giveLine(ctx, inv, line, name, qty) {
         return anyone ? { notUsed: `NPC State has no one called ${said.person}, so no keepsake was made` } : null;
     }
     const def = knownDef(ctx, inv, name);
+    // (cartLoad: a bag becomes theirs, anything else they do not use goes in a bag of theirs with room; the rest is a keepsake as before)
+    if (marked(ctx, 'cartLoad')) {
+        const routed = giftTo(ctx, inv, unbound(ctx, inv, stacksOf(inv, def.id, 'party')).map(stack => stack.id), person, qty);
+        if (routed) return { result: { summary: routed.said, data: { def: def.id, qty, to: person.name }, narrate: false } };
+    }
     if (qty !== 1) ctx.fail('REFUSED', 'A keepsake is one item: give one at a time.');
     const stack = unbound(ctx, inv, stacksOf(inv, def.id))[0] ?? ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
     locked(ctx, person);
@@ -43,11 +50,14 @@ export function giveLine(ctx, inv, line, name, qty) {
  * A gained item's `| to: Person` (owner, 3 Dec): one of the new pieces goes to that person NPC State holds, as a keepsake (their Equipment); the
  * rest stays yours. → a sentence for the summary, `{ notUsed }` when it could not (no such person, locked, already has one), or null without `to:`.
  */
-export function giveOnGain(ctx, inv, line, def, stackIds) {
+export function giveOnGain(ctx, inv, line, def, stackIds, qty = null) {
     const to = labelOf(line, 'to');
     if (to === null || !String(to).trim()) return null;
     const person = personNamed(ctx, to);
     if (!person) return { notUsed: `NPC State has no one called ${String(to).trim().slice(0, 40)}, so ${def.name} stays with you` };
+    // (cartLoad: a bag given is theirs, anything else they do not use goes in a bag of theirs with room; the rest is a keepsake as before)
+    const routed = marked(ctx, 'cartLoad') ? giftTo(ctx, inv, stackIds ?? [], person, qty) : null;
+    if (routed) return routed;
     if (person.locked) return { notUsed: `${person.name}'s keepsakes are locked by you, so ${def.name} stays with you` };
     if (keepsakeNamed(person, def.name)) return { notUsed: `${person.name} already has ${def.name}, so this one stays with you` };
     const stack = [...(stackIds ?? [])].map(id => inv.stacks[id]).find(lot => lot && lot.owner === 'party' && lot.qty > 0);
@@ -66,6 +76,17 @@ export function takeLine(ctx, inv, line, env, name, qty, carry) {
     if (!person) return null;
     const found = resolveDef(inv, name);
     const kept = keepsakeNamed(person, name, found.status === 'found' ? inv.defs[found.id].name : cleanName(name));
+    // (cartLoad: what Sai has in their bag, or their bag itself, comes back too)
+    if (!kept && marked(ctx, 'cartLoad') && found.status === 'found' && keepsakeLineOf(line, [from])?.op === 'take') {
+        const def = inv.defs[found.id];
+        const have = Object.values(inv.stacks).some(stack => stack.def === def.id && stack.owner === person.id && stack.place === undefined);
+        if (have) {
+            const heavy = carry(def);
+            const back = takeFromBag(ctx, inv, person, def.id, qty);
+            if (!back) ctx.fail('NOT_ENOUGH', `${person.name} does not have ${itemText(def.name, qty)}.`);
+            return { summary: `You take ${itemText(def.name, qty)} back from ${person.name}.`, data: { def: def.id, qty, owner: 'party', stacks: back.ids, from: person.name, ...(heavy ? { encumbered: true } : {}) }, narrate: false };
+        }
+    }
     if (!kept || keepsakeLineOf(line, [from])?.op !== 'take') return null;
     if (qty !== 1) ctx.fail('REFUSED', 'A keepsake is one item: take back one at a time.');
     locked(ctx, person);

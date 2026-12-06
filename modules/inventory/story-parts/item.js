@@ -142,7 +142,7 @@ export function captureItem(ctx, line, env) {
             };
         }
         // (owner, 3 Dec: "| to: Ys" on a gain puts it in Ys's Equipment; only for a reply made with the rule)
-        const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks) : null;
+        const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks, held.qty) : null;
         const worn = gift?.said ? null : equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn') ?? (bareWorn ? '' : null));
         return {
             summary: `${picked && !fresh ? `The party picks up ${itemText(def.name, held.qty)} at ${picked.place}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${cart ? ` It is loaded on ${cart.name}.` : ''}${gift?.said ? ` ${gift.said}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
