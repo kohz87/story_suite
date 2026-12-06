@@ -5,6 +5,10 @@ import { containerNameOf } from '../container-label.js';
 import { contentsOf } from '../container-holder.js';
 import { depthOf, nestCheck, MAX_NEST } from '../container-nest.js';
 import { stacksOf } from '../stacks.js';
+import { carrierOf } from '../carrier-of.js';
+import { bagLike } from '../gear/carry-parts/bag-like.js';
+import { defCarry } from '../queries-parts/carry.js';
+import { BAG_PLACE } from '../state.js';
 import { notAway } from '../mount-reach.js';
 import { marked } from './shared-marked.js';
 import { nearBox } from './item-box-near.js';
@@ -14,10 +18,13 @@ import { nearBox } from './item-box-near.js';
 function stackNamed(inv, written, notDef, near = false, ctx = null) {
     // (cartLoad: what is on a stabled mount, a bag on it too, is out of reach)
     const carried = id => (near ? notAway(ctx, inv, stacksOf(inv, id, 'party')) : stacksOf(inv, id, 'party'));
+    // (cartLoad, a near name: only a container, a carrier or a bag by the game's rule, never a worn piece: "Chest guard" is no chest)
+    const box = stack => (stack.equipped === null || stack.equipped === BAG_PLACE)
+        && (Boolean(carrierOf(inv, stack)) || contentsOf(inv, stack.id).length > 0 || inv.defs[stack.def].box === true || (stack.qty === 1 && bagLike(inv.defs[stack.def], defCarry(inv.defs[stack.def]) ?? 0)));
     const found = resolveDef(inv, written);
     if (found.status === 'none' && near) {
         const holds = stack => contentsOf(inv, stack.id).length > 0;
-        const by = nearBox(inv, written, notDef, carried, holds);
+        const by = nearBox(inv, written, notDef, id => carried(id).filter(box), holds);
         return by;
     }
     if (found.status !== 'found' || found.id === notDef) return null;

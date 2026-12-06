@@ -28,9 +28,10 @@ test('a near container name: every word written in its name, and the name ends i
 });
 
 test('in: a worn chest guard is not the Chest, a Belt is not the Belt pouch; a quiver is still found by a short name', async t => {
-  const host = await started(t, ['+ item Leather chest guard | slot: body | equipped', '+ item Belt', '+ item Patched leather quiver', '+ item Gold ring | in: Chest', '+ item Copper coins | qty: 3 | in: Belt pouch', '+ item Iron arrows | qty: 4 | in: Quiver']);
+  const host = await started(t, ['+ item Leather chest guard | slot: body | equipped', '+ item Belt', '+ item Patched leather quiver', '+ item Gold ring | in: Chest', '+ item Copper coins | qty: 3 | in: Belt pouch', '+ item Iron arrows | qty: 4 | in: Quiver', '+ item Silver ring | in: Chest guard']);
   assert.equal(one(host, 'Gold ring').in, undefined, 'not in the chest guard');
   assert.equal(one(host, 'Copper coins').in, undefined, 'not in the Belt');
+  assert.equal(one(host, 'Silver ring').in, undefined, 'a worn piece is no container, even by its last word');
   assert.equal(one(host, 'Iron arrows').in, one(host, 'Patched leather quiver').id);
   assert.match(notUsed(host).join('\n'), /You carry no Chest to put it in/);
 });
