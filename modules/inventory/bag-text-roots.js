@@ -47,7 +47,8 @@ export function rootOf(levels, { reader = '', people = [] } = {}, number = null)
   if (head === 'place' || head === 'assets') {
     if (!second) return { error: 'say where: [Place > a place].' };
     // (a level under a place that names a companion travelling with you is that person's group there, not a category)
-    const who = rest.length ? whoIs(rest[0], '', people) : null;
+    // (only under Place: under the old word Assets such a level was always a category of yours, so old text keeps meaning what it did)
+    const who = head === 'place' && rest.length ? whoIs(rest[0], '', people) : null;
     if (who?.person) return { root: { kind: 'asset', place: second, person: who.person }, below: rest.slice(1) };
     return { root: { kind: 'asset', place: second }, below: rest };
   }
