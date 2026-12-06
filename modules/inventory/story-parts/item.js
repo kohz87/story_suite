@@ -142,7 +142,7 @@ export function captureItem(ctx, line, env) {
                 ...(held.problem ? { problem: held.problem } : {}),
             };
         }
-        // (owner, 3 Dec: "| to: Ys" on a gain puts it in Ys's Equipment; only for a reply made with the rule)
+        // (owner, 3 Dec: "| to: Ys" on a gain gives it to Ys (weapons and armour to Equipment, the rest to a bag or Inventory); only for a reply made with the rule)
         const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks, held.qty) : null;
         const worn = gift?.said ? null : equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn') ?? (bareWorn ? '' : null));
         return {
