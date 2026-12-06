@@ -1,5 +1,5 @@
-// The Bag tab's folding groups (H22, Bag v4), the nesting of the Edit's preview: one fold per owner (Carried, Equipment › you, Equipment › each
-// companion, Assets › each place) with its tags ("base 30", "here" / "not here"), and inside it each carrier and category as a tinted bar
+// The Bag tab's folding groups (H22, Bag v4), the nesting of the Edit's preview: one fold per person (you, each
+// companion) and per place (Assets › each place) with its tags ("base 30", "here" / "not here"), and inside it each carrier and category as a tinted bar
 // indented 18px a level ("bag +10", "mount +120", "mount +50, stabled") that folds on its own, then the rows with their names indented by
 // level, each with Edit and Drop (a keepsake with Take back). Every fold keeps its open state on this device. Draws ui/select/bag-tree-view.js.
 

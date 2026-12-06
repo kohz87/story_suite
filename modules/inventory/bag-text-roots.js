@@ -1,38 +1,48 @@
-// Where a group of the Bag's text is (H20; H22 Bag v4): the header's first levels name the root, the rest are below it (carriers and
-// categories: bag-text-levels.js). The roots: "Carried" (what you carry loose), "Equipment > <person>" or "Belongings > <person>" (you, or
-// someone travelling with you) and "Assets > <place>" (a place you own, or where things were left). The old roots "In <bag>" and "Left at >
-// <place>" are refused with a line error that says what to write now. Pure.
+// Where a group of the Bag's text is (H20; H22 Bag v4; the Bag grouped by person): the header's first levels name the root, the rest are below
+// it (carriers and categories: bag-text-levels.js). The roots: "Inventory > person" (what they carry: a number is their limit), "Inventory >
+// person > Equipment" (what they wear or wield, a companion's keepsakes) and "Assets > place" (a place you own, or where things were left). Still
+// read: "Carried" (your Inventory), "Equipment > person" and "Belongings > person" (their Equipment, with the person's limit on it). The old roots
+// "In <bag>" and "Left at > <place>" are refused with a line error that says what to write now. Pure.
 
 import { mountCarry } from './carrier-names.js';
 
 const low = text => String(text ?? '').toLowerCase();
-const ROOTS = 'a group starts with Carried, Equipment (or Belongings) > person, or Assets > place.';
+const ROOTS = 'roots: Inventory > person (> Equipment: what they wear or wield), Assets > place.';
 
 // The roots' error, with a mount's example when the header looks like one ("[Mounts > Grey mule | 50]").
 function rootsError(levels, number, people) {
   const named = levels.slice(1).find(level => mountCarry(level) !== null) ?? (/^(mounts?|stables?|animals?|horses?)$/.test(low(levels[0])) ? levels[1] : null);
   if (!named) return ROOTS;
   const who = people[0]?.name ?? 'You';
-  return `${ROOTS} A mount goes under whoever has it, like [Equipment > ${who} > ${named} | ${number ?? mountCarry(named) ?? 40}].`;
+  return `${ROOTS} A mount goes under whoever has it, like [Inventory > ${who} > ${named} | ${number ?? mountCarry(named) ?? 40}].`;
+}
+
+// Whose a person level is: the reader (their name, or You; a traveller who shares your name is theirs, and you are then You) or a traveller.
+function whoIs(name, reader, people) {
+  const person = people.find(row => low(row.name) === low(name));
+  if (low(name) === 'you' || (reader && low(name) === low(reader) && !person)) return { reader: true };
+  return person ? { person: { id: person.id, name: person.name } } : null;
 }
 
 /**
- * Reads a header's levels → `{ root, below }` or `{ error }`. `root` is `{ kind: 'carried' }`, `{ kind: 'worn' }` (the reader), `{ kind: 'keep',
- * person: { id, name } }` or `{ kind: 'asset', place }`; `below` the levels under it. `ctx` = `{ reader, people: [{ id, name }] }`; `number` is
- * the header's number (for the example of an error).
+ * Reads a header's levels → `{ root, below }` or `{ error }`. `root` is `{ kind: 'carried' }` (your Inventory; `legacy` when written "Carried"),
+ * `{ kind: 'worn' }` (what you wear), `{ kind: 'keep', person: { id, name } }` (a companion's Equipment, their keepsakes; `inventory` when it is
+ * their Inventory, what they own) or `{ kind: 'asset', place }`; a `sub` root is an Equipment written under the person's Inventory (it has no
+ * number); `below` the levels under it. `ctx` = `{ reader, people: [{ id, name }] }`; `number` is the header's number (for the example of an error).
  */
 export function rootOf(levels, { reader = '', people = [] } = {}, number = null) {
   const [first = '', second, ...rest] = levels;
   const head = low(first);
-  if (head === 'carried') return { root: { kind: 'carried' }, below: levels.slice(1) };
-  if (head === 'equipment' || head === 'belongings') {
+  if (head === 'carried') return { root: { kind: 'carried', legacy: true }, below: levels.slice(1) };
+  if (head === 'inventory' || head === 'equipment' || head === 'belongings') {
     if (!second) return { error: `say whose: [${first} > You] or [${first} > a name].` };
-    const name = low(second);
-    const person = people.find(row => low(row.name) === name);
-    // (a traveller who shares your name is theirs: the text then writes your own group as [Equipment > You])
-    if (name === 'you' || (reader && name === low(reader) && !person)) return { root: { kind: 'worn' }, below: rest };
-    if (person) return { root: { kind: 'keep', person: { id: person.id, name: person.name } }, below: rest };
-    return { error: `no one called ${second} travels with you.` };
+    const who = whoIs(second, reader, people);
+    if (!who) return { error: `no one called ${second} travels with you.` };
+    const equipment = head !== 'inventory' || low(rest[0]) === 'equipment';
+    const below = head === 'inventory' ? rest.slice(equipment ? 1 : 0) : rest;
+    const sub = equipment && head === 'inventory' ? { sub: true } : {};
+    if (who.reader) return { root: equipment ? { kind: 'worn', ...sub } : { kind: 'carried' }, below };
+    return { root: { kind: 'keep', person: who.person, ...(equipment ? sub : { inventory: true }) }, below };
   }
   if (head === 'assets') {
     if (!second) return { error: 'say where: [Assets > a place].' };
@@ -40,30 +50,12 @@ export function rootOf(levels, { reader = '', people = [] } = {}, number = null)
   }
   if (head.startsWith('in ') && first.slice(3).trim()) {
     const bag = first.slice(3).trim();
-    const below = levels.length > 1 ? ` and [Carried > ${[bag, ...levels.slice(1)].join(' > ')}]` : '';
-    return { error: `"In ${bag}" is gone: a bag is a group under whoever carries it now, like [Carried > ${bag} | 10]${below}.` };
+    const below = levels.length > 1 ? ` and [Inventory > You > ${[bag, ...levels.slice(1)].join(' > ')}]` : '';
+    return { error: `"In ${bag}" is gone: a bag is a group under whoever carries it now, like [Inventory > You > ${bag} | 10]${below}.` };
   }
   if (head === 'left at') return { error: `"Left at" is Assets now: write [Assets > ${[second ?? 'a place', ...rest].join(' > ')}].` };
   return { error: rootsError(levels, number, people) };
 }
 
-/**
- * A root's levels as the text writes them (`reader` names the worn group; 'You' when there is none or when one of `people`, the travellers,
- * has that name).
- */
-export function rootLevels(root, reader = '', people = []) {
-  if (root.kind === 'carried') return ['Carried'];
-  if (root.kind === 'worn') return ['Equipment', reader && !people.some(row => low(row.name) === low(reader)) ? reader : 'You'];
-  if (root.kind === 'keep') return ['Equipment', root.person.name];
-  return ['Assets', root.place];
-}
-
-/** A key that is the same for two roots that are the same place (names compared without case). */
-export function rootKey(root) {
-  if (root.kind === 'keep') return `keep:${root.person.id}`;
-  if (root.kind === 'asset') return `asset:${low(root.place)}`;
-  return root.kind;
-}
-
-/** Whose a root's things are: 'party' (Carried and your Equipment), a person's ID, or `asset:<place>`. */
-export const ownerKey = root => (root.kind === 'keep' ? root.person.id : root.kind === 'asset' ? rootKey(root) : 'party');
+/** Whether a root's header with no level below it takes a number: a person's limit (their Inventory, or the old Equipment header). */
+export const takesLimit = root => !root.sub && (root.kind === 'carried' ? !root.legacy : root.kind === 'worn' || root.kind === 'keep');

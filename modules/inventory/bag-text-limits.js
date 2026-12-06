@@ -3,16 +3,17 @@
 // unlimited for a place) when the text opened with one; a header not written at all changes nothing. Pure.
 
 import { PERSON_BASE } from './load-people.js';
+import { takesLimit } from './bag-text-roots.js';
 
 const low = text => String(text ?? '').toLowerCase();
 
-// The owners and the places that have a header of their own (no carrier, no category) in `parsed`.
+// The owners and the places that have a header of their own (no carrier, no category) in `parsed`: a person's Inventory (or the old Equipment).
 function rootHeaders(parsed) {
   const owners = new Set();
   const places = new Map();
   for (const group of parsed.groups) {
     if (group.chain.length || group.path.length) continue;
-    if (group.root.kind === 'worn' || group.root.kind === 'keep') owners.add(group.owner);
+    if (takesLimit(group.root)) owners.add(group.owner);
     if (group.root.kind === 'asset') places.set(low(group.root.place), group.root.place);
   }
   return { owners, places };

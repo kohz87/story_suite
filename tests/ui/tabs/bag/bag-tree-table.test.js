@@ -16,21 +16,22 @@ const vm = () => ({
 
 test('the tree view keeps each row\'s stack or keepsake, and each carrier\'s own stack', () => {
   const tree = bagTabTree(mockModel(), { reader: 'Rav', newStacks: ['oat'] });
-  assert.deepEqual(tree.map(top => [top.title, top.count]), [['Carried', 5], ['Equipment › Rav', 3], ['Equipment › Ys', 3], ['Assets › Bluewatch cottage', 2], ['Assets › North-Mire stable', 1]]);
-  const pack = tree[0].subs[0];
+  assert.deepEqual(tree.map(top => [top.title, top.count]), [['Rav', 8], ['Ys', 3], ['Assets › Bluewatch cottage', 2], ['Assets › North-Mire stable', 1]]);
+  const pack = tree[0].subs[1];
   assert.deepEqual([pack.title, pack.stack, pack.carrier, pack.subs[0].rows[0].stack, pack.subs[0].rows[0].isNew], ['Leather pack', 'pack', { kind: 'bag', carry: 10 }, 'oat', true]);
-  assert.deepEqual(tree[2].rows[0].keep, { person: 'npc_ys', name: 'Herb satchel' });
+  assert.deepEqual([tree[1].subs[0].title, tree[1].subs[0].rows[0].keep], ['Equipment', { person: 'npc_ys', name: 'Herb satchel' }]);
+  assert.deepEqual(tree[0].subs.map(sub => sub.title), ['Equipment', 'Leather pack'], 'what they wear, then their bags and mounts');
   assert.equal(bagTabTree(null), null);
 });
 
 test('the tab draws the owners, the bars at their level with their tags, the rows indented, and a chip per person', () => {
   installFakeDom();
   const el = bagTable(vm(), makeCtx());
-  assert.deepEqual(el.querySelectorAll('details.bag-tree').map(fold => fold.querySelector('.su-fold-title').textContent), ['Carried', 'Equipment › Rav', 'Equipment › Ys', 'Assets › Bluewatch cottage', 'Assets › North-Mire stable']);
+  assert.deepEqual(el.querySelectorAll('details.bag-tree').map(fold => fold.querySelector('.su-fold-title').textContent), ['Rav', 'Ys', 'Assets › Bluewatch cottage', 'Assets › North-Mire stable']);
   assert.deepEqual(el.querySelectorAll('details.bag-tree > summary .bag-tag').map(tag => tag.textContent), ['base 30', 'not here', 'here']);
   const bars = el.querySelectorAll('details.bag-sub > summary');
   assert.deepEqual(bars.map(bar => [bar.getAttribute('style'), bar.querySelector('.bag-sub-title').textContent, bar.querySelector('.bag-tag')?.textContent ?? '']),
-    [['--lv:1', 'Leather pack', 'bag +10'], ['--lv:2', 'Food', ''], ['--lv:1', 'Brown mare', 'mount +120'], ['--lv:1', 'Grey mule', 'mount +50, stabled']]);
+    [['--lv:1', 'Equipment', ''], ['--lv:1', 'Leather pack', 'bag +10'], ['--lv:2', 'Food', ''], ['--lv:1', 'Equipment', ''], ['--lv:1', 'Brown mare', 'mount +120'], ['--lv:1', 'Grey mule', 'mount +50, stabled']]);
   assert.equal(el.querySelectorAll('details.bag-sub').at(-1).open, false, 'a stabled mount starts folded');
   const oat = el.querySelector('.bag-row[data-stack="oat"]');
   assert.equal(oat.style.getPropertyValue('--lv'), '2');
@@ -48,12 +49,12 @@ test('a row carries its rarity, what the game reads it as when worn or held, and
   model.items.push({ ...model.items.find(item => item.stack === 'salt'), stack: 'mail', def: 'story/mail', defId: 'story/mail', name: 'Spare mail shirt' });
   model.people[0].keepsakes.push({ name: 'Oak buckler', description: 'fine' });
   const tree = bagTabTree(model, { reader: 'Rav' });
-  const rav = tree.find(top => top.title === 'Equipment › Rav').rows;
+  const rav = tree.find(top => top.title === 'Rav').subs.find(sub => sub.title === 'Equipment').rows;
   assert.deepEqual(rav.map(row => [row.name, row.rarity, row.role, row.where]), [
-    ['Coarse dockworker woolens', null, null, 'Equipment › Rav'], ['Horn-nocked yew bow', 'uncommon', null, 'Equipment › Rav'],
-    ['Skinning knife', null, null, 'Equipment › Rav'], ['Boiled leather armour', null, 'armour', 'Equipment › Rav']]);
+    ['Coarse dockworker woolens', null, null, 'Rav › Equipment'], ['Horn-nocked yew bow', 'uncommon', null, 'Rav › Equipment'],
+    ['Skinning knife', null, null, 'Rav › Equipment'], ['Boiled leather armour', null, 'armour', 'Rav › Equipment']]);
   assert.equal(tree[0].rows.find(row => row.name === 'Spare mail shirt').role, null, 'carried, not worn: the game does not read it');
-  const ys = tree.find(top => top.title === 'Equipment › Ys').rows.find(row => row.name === 'Oak buckler');
+  const ys = tree.find(top => top.title === 'Ys').subs[0].rows.find(row => row.name === 'Oak buckler');
   assert.deepEqual([ys.rarity, ys.role], ['uncommon', 'shield'], 'a keepsake: its rarity word, its name');
   const el = bagTable({ tree }, makeCtx());
   assert.deepEqual(el.querySelectorAll('.bag-gtag').map(tag => tag.textContent), ['uncommon', 'armour', 'uncommon', 'shield']);

@@ -3,7 +3,8 @@
 //   containers: { add: [{ ref, name }], rename: [{ stack, name }], remove: [stack] }
 //   moves: [{ stack, to, container?, slot?, person?, place? }]
 //   table: { add, edit, delete }   (H17, the free-form table: bag-table-payload.js)
-//   takeBack: [{ ref, person, name, alone?, remove? }]   (H20: a companion's keepsake back as your item, `new:<ref>`; `remove` lets it go)
+//   takeBack: [{ ref, person, name, alone?, remove?, owner? }]   (H20: a companion's keepsake back as your item, `new:<ref>`; `remove` lets it go;
+//   `owner`: it is going to that person's Inventory in the same Save, so it is held to no limit of yours)
 //   (H22) containers.add rows may carry `carry` (what the carrier adds) and `mount`; carriers: { set: [{ stack, carry, mount? }] }; limits: [{ owner,
 //   value }] and caps: [{ place, value }] (value null: back to the default); a move may name `owner` (a carrier loose with a companion) and a
 //   `container` at a place.
@@ -44,7 +45,7 @@ function moveArg(ctx, row) {
 // A keepsake taken back: its ref, the person (ID or name), the keepsake's name, and whether it gets its own stack or is let go.
 function takeBackArg(ctx, row) {
     const back = record(ctx, row, 'A keepsake taken back');
-    return { ref: text(ctx, back.ref, 'A ref'), person: text(ctx, back.person, 'Who has it'), name: text(ctx, back.name, 'The keepsake'), alone: back.alone === true, remove: back.remove === true };
+    return { ref: text(ctx, back.ref, 'A ref'), person: text(ctx, back.person, 'Who has it'), name: text(ctx, back.name, 'The keepsake'), alone: back.alone === true, remove: back.remove === true, ...(back.owner === undefined ? {} : { owner: text(ctx, back.owner, 'Whose it will be') }) };
 }
 
 // The purse the Save sets (H25), or null: a whole amount from 0 (wallet.set checks it again) and whether it is the starting purse.
