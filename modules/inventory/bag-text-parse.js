@@ -4,7 +4,8 @@
 
 import { readBagLine } from './bag-text-line.js';
 import { purseLineOf } from './bag-text-purse.js';
-import { rootOf, rootKey, ownerKey } from './bag-text-roots.js';
+import { rootOf } from './bag-text-roots.js';
+import { rootKey, ownerKey } from './bag-text-root-names.js';
 import { levelsOf, pathError, kindOfNew } from './bag-text-levels.js';
 import { pathKey } from './bag-path-ops.js';
 import { knownCarrier } from './carrier-names.js';
@@ -80,15 +81,16 @@ export function parseBagText(text, ctx = {}) {
       const levels = read.error ? null : levelsOf(owner, read.below, line.number, key => numbers.has(key) || known.has(key), isMount);
       const wrong = read.error ?? pathError(levels.path) ?? '';
       let message = wrong;
-      if (!message && levels.chain.length > MAX_NEST) message = `bags sit at most ${MAX_NEST} deep, like [Carried > Leather pack > Pouch | 2].`;
-      if (!message && line.number !== null && !read.below.length && read.root.kind === 'carried') message = `Carried takes no number: a person's limit goes on their Equipment, like [Equipment > ${ctx.reader || 'You'} | ${line.number || 30}].`;
+      if (!message && levels.chain.length > MAX_NEST) message = `bags sit at most ${MAX_NEST} deep, like [Inventory > ${ctx.reader || 'You'} > Leather pack > Pouch | 2].`;
+      if (!message && line.number !== null && !read.below.length && read.root.kind === 'carried' && read.root.legacy) message = `Carried takes no number: a person's limit goes on their Inventory, like [Inventory > ${ctx.reader || 'You'} | ${line.number || 30}].`;
+      if (!message && line.number !== null && !read.below.length && read.root.sub) message = read.root.kind === 'keep' ? `Equipment is what ${read.root.person.name} wears or wields; it has no number.` : 'Equipment is what you wear or wield; it has no number.';
       if (!message && line.number !== null && read.below.length && !levels.numbered) message = `a number goes on a bag or mount, right under its owner or in another bag: not under a group like ${levels.path[0]}.`;
       if (!message && line.number === 0 && !read.below.length && read.root.kind !== 'asset') message = 'a person\'s limit is a whole number from 1, like 30.';
       if (message) { fail(index, message); group = null; broken = true; return; }
       broken = false;
       if (line.number !== null && !read.below.length) {
         if (read.root.kind === 'asset') once(caps, low(read.root.place), line.number, index, read.root.place).place ??= read.root.place;
-        else once(limits, owner, line.number, index, read.root.kind === 'keep' ? read.root.person.name : 'Your Equipment');
+        else once(limits, owner, line.number, index, read.root.kind === 'keep' ? read.root.person.name : 'Your limit');
       }
       levels.chain.forEach((link, depth) => {
         if (carriers.has(link.key)) return;
@@ -98,7 +100,7 @@ export function parseBagText(text, ctx = {}) {
         carriers.set(link.key, {
           key: link.key, name: link.name, owner, root: read.root, parent, line: said?.line ?? index + 1,
           carry: said?.number ?? had?.carry ?? knownCarrier(link.name)?.carry ?? 0, explicit: Boolean(said),
-          kind: had?.kind ?? kindOfNew(link.name, read.root.kind, Boolean(parent)),
+          kind: had?.kind ?? kindOfNew(link.name, read.root.kind === 'carried' && !read.root.legacy ? 'inventory' : read.root.kind, Boolean(parent)),
         });
       });
       const carrier = levels.chain.at(-1)?.key ?? null;
@@ -108,7 +110,7 @@ export function parseBagText(text, ctx = {}) {
     }
     if (!group) {
       // (an item under a header that could not be read is not marked again: the header is)
-      if (!broken) fail(index, 'put a group header above this item, like [Carried].');
+      if (!broken) fail(index, 'put a group header above this item, like [Inventory > You].');
       return;
     }
     const item = { line: index + 1, name: line.name, qty: line.qty, note: line.note, rarity: line.rarity ?? null, root: group.root, owner: group.owner, carrier: group.carrier, path: group.path, key: group.key };

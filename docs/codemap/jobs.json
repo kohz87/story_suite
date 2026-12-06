@@ -1694,9 +1694,9 @@
   "tests/modules/inventory/bag-table-payload.test.js": "Tests the table part of a Bag Edit Save: the defaults, the refusals for bad paths, blank names, repeated refs and quantities.",
   "tests/modules/inventory/bag-table-apply.test.js": "Tests the free-form table's engine pieces: a row added, edited (quantity, name, description, path) and deleted, on the inventory.",
   "modules/inventory/bag-text-line.js": "Reads one line of the Bag text (a group header, an item Name | Qty | Note, a blank, or what the line needs) and writes headers and items back.",
-  "modules/inventory/bag-text-roots.js": "Reads where a Bag text group is from its header (Carried, In a bag, Equipment of you or a traveller, Left at a place) and its category path.",
+  "modules/inventory/bag-text-roots.js": "Reads where a Bag text group is from its header (Inventory of you or a traveller, their Equipment under it, Assets at a place; the old Carried, Equipment and Belongings still read; In a bag and Left at refused) and which headers take a limit.",
   "modules/inventory/bag-text-parse.js": "Reads the whole Bag text into its groups and items, with every line it cannot read as an error naming the line.",
-  "modules/inventory/bag-text-serialize.js": "Writes the Bag Edit model as Bag text in the Bag's order, with what item or keepsake each line shows.",
+  "modules/inventory/bag-text-serialize.js": "Writes the Bag Edit model as Bag text grouped by person (Inventory, Equipment, bags and mounts; then places), with what item or keepsake each line shows.",
   "modules/inventory/bag-text-match.js": "Matches the item lines of the edited Bag text to the lines it opened with: same lines, then moves by name, then renames by position under the same header or the one it was renamed into, joining headers only when the pairing is not a guess.",
   "modules/inventory/bag-text-checks.js": "Checks the Bag text a single line cannot: lines of one item agree on name, note and group, and a new line takes no name already written.",
   "modules/inventory/bag-text-ops.js": "Turns the matched, removed and added Bag text lines into the one Bag Edit payload: renames, counts, notes, groups, moves, adds, deletes, take-backs.",
@@ -1742,7 +1742,7 @@
   "modules/inventory/bag-text-limits.js": "Turns the numbers written on a person's or a place's Bag text header into base limits and caps, or back to the default.",
   "modules/inventory/bag-carriers-payload.js": "Checks the carriers', limits' and caps' part of a Bag Edit payload before anything changes.",
   "modules/inventory/bag-carriers-edit.js": "Applies a Bag Edit's carriers and limits: a carrier made with its number, a new number, a person's base, a place's cap.",
-  "modules/inventory/bag-tree.js": "Folds the read Bag text into one group per owner with its carriers and categories inside, each with its level, rows and tags, each row with its rarity, armour or shield and where it is.",
+  "modules/inventory/bag-tree.js": "Folds the read Bag text into one group per person or place, with its Equipment, carriers and categories inside, each with its level, rows and tags, each row with its rarity, armour or shield and where it is.",
   "modules/inventory/bag-tree-loads.js": "Works out each person's load and limit as the Bag text says it, for the Edit's load chips and status line.",
   "modules/inventory/reach.js": "Says what the story can reach: yours always, a companion's while they travel with you, a place's things only when you are there.",
   "modules/inventory/state-parts/limits-check.js": "Checks the shape of the Bag's limits (each person's base) and caps (each place's).",
@@ -1814,5 +1814,10 @@
   "tests/modules/inventory/cartload-bag.test.js": "Tests a story mount's load in the Bag text: written under its header, an unchanged Save does nothing, lines moved in and out, the header moved to Assets, and replay equal to live.",
   "tests/modules/inventory/cartload-gift.test.js": "Tests gifts to a companion under the cartLoad mark: a satchel then a slate in one reply, a full or missing bag, the keepsake cap, taking back from their bag, and replay equal to live.",
   "tests/modules/inventory/cartload-lines.test.js": "Tests the cartLoad mark's item lines: near in: and on: names, ~ item finding stored stacks, ammunition rows, kind: bag, each with an older reply unchanged.",
-  "tests/modules/inventory/cartload-load.test.js": "Tests the cartLoad mark's story mount load: a gain on a cart, stabling it, a rename, a removal, the narrator's tail, an older reply, and swipe, middle delete and reload equal live."
+  "tests/modules/inventory/cartload-load.test.js": "Tests the cartLoad mark's story mount load: a gain on a cart, stabling it, a rename, a removal, the narrator's tail, an older reply, and swipe, middle delete and reload equal live.",
+  "modules/inventory/bag-text-root-names.js": "Writes a Bag text root's levels (Inventory > person, Inventory > person > Equipment, Assets > place), tells two roots of one group apart by a key, and says whose a root's things are.",
+  "tests/modules/inventory/bag-text-old.helpers.js": "Holds the mock Bag and the Bag with categories written in the old Bag text layout (Carried, Equipment > person), for the tests of old copied text.",
+  "tests/modules/inventory/bag-text-old-roots.test.js": "Tests that Bag text written the old way (Carried, Equipment, Belongings) still saves the same changes as before the Bag was grouped by person.",
+  "tests/modules/inventory/bag-text-person-groups.test.js": "Tests the Bag text grouped by person: a person's Inventory, Equipment and bags in order, no ops on unedited text, Equipment reserved under a person, a companion's Inventory and Equipment moves, and the old roots reading to the same groups.",
+  "tests/modules/inventory/bag-text-person-flow.test.js": "Tests the Bag text grouped by person through the real pipeline: a keepsake to a companion's Inventory and back, a stack handed to a companion and back, the keepsake cap, and a rebuild and a reload equal to live."
 }

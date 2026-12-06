@@ -55,9 +55,9 @@ async function same(t, host, label) {
 test('the load is written under the mount\'s header, bags and what is in them too; the text as it opened does nothing', async t => {
   const host = await story(t);
   const { start, plan, model } = planned(host);
-  assert.match(start.text, /\[Equipment > Marlow > Piebald ox \| \d+\]\nDried plums \| 3 \|/);
-  assert.match(start.text, /\[Equipment > Marlow > Piebald ox > Sack of barley \| \d+\]\nOat flour \| 2 \|/);
-  assert.ok(!/\[Carried\][^[]*Dried plums/.test(start.text), 'not loose with you');
+  assert.match(start.text, /\[Inventory > Marlow > Piebald ox \| \d+\]\nDried plums \| 3 \|/);
+  assert.match(start.text, /\[Inventory > Marlow > Piebald ox > Sack of barley \| \d+\]\nOat flour \| 2 \|/);
+  assert.ok(!/\[Inventory > Marlow \| \d+\][^[]*Dried plums/.test(start.text), "not loose with you");
   assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []]);
   const tree = bagTree(plan.parsed, { reader: 'Marlow', people: model.people });
   assert.ok(tree.some(top => top.subs.some(sub => sub.title === 'Piebald ox' && sub.rows.some(row => row.name === 'Dried plums'))), 'the table shows it under the mount');
@@ -65,11 +65,11 @@ test('the load is written under the mount\'s header, bags and what is in them to
 
 test('a line written under the header loads on the mount; moved out it comes off; a new bag under it is on it', async t => {
   const host = await story(t);
-  await save(host, text => text.replace(/(\[Equipment > Marlow > Piebald ox \| \d+\])/, '$1\nSalt | 1 |'));
+  await save(host, text => text.replace(/(\[Inventory > Marlow > Piebald ox \| \d+\])/, '$1\nSalt | 1 |'));
   assert.equal(stack(host, 'Salt').on, 'm:piebald ox');
-  await save(host, text => text.replace('Salt | 1 |\n', '').replace('[Carried]', '[Carried]\nSalt | 1 |'));
+  await save(host, text => text.replace('Salt | 1 |\n', '').replace(/(\[Inventory > Marlow( \| \d+)?\])/, '$1\nSalt | 1 |'));
   assert.equal(stack(host, 'Salt').on, undefined);
-  await save(host, text => `${text}\n\n[Equipment > Marlow > Piebald ox > Saddle pouch | 2]\nAwl | 1 |`);
+  await save(host, text => `${text}\n\n[Inventory > Marlow > Piebald ox > Saddle pouch | 2]\nAwl | 1 |`);
   assert.equal(stack(host, 'Saddle pouch').on, 'm:piebald ox');
   assert.equal(stack(host, 'Awl').in, stack(host, 'Saddle pouch').id);
   await same(t, host, 'edited');
@@ -81,7 +81,7 @@ test('the header moved to Assets takes its load there and off the reader; moved 
   const there = await save(host, text => {
     const line = text.split('\n').find(row => row.includes('> Piebald ox |') && !row.includes('Sack'));
     const number = line.slice(line.lastIndexOf('|'));
-    const rest = text.replace(line, '').replace(/(\[Equipment > Marlow > Piebald ox > Sack of barley \| \d+\])/, '[Assets > Low Ford > Piebald ox > Sack of barley | 10]');
+    const rest = text.replace(line, '').replace(/(\[Inventory > Marlow > Piebald ox > Sack of barley \| \d+\])/, '[Assets > Low Ford > Piebald ox > Sack of barley | 10]');
     return `${rest}\n\n[Assets > Low Ford > Piebald ox ${number}`;
   });
   assert.deepEqual(there.mounts.map(row => row.mount), ['Piebald ox']);
@@ -90,7 +90,7 @@ test('the header moved to Assets takes its load there and off the reader; moved 
   assert.equal(stack(host, 'Dried plums').on, 'm:piebald ox', 'the load points at the mount, so it went with it');
   assert.equal(stack(host, 'Rope').on, undefined);
   await same(t, host, 'stabled');
-  const back = await save(host, text => text.replace(/\[Assets > Low Ford > Piebald ox( > Sack of barley)? \|/g, (_, sack) => `[Equipment > Marlow > Piebald ox${sack ?? ''} |`));
+  const back = await save(host, text => text.replace(/\[Assets > Low Ford > Piebald ox( > Sack of barley)? \|/g, (_, sack) => `[Inventory > Marlow > Piebald ox${sack ?? ''} |`));
   assert.deepEqual(back.mounts.map(row => row.mount), ['Piebald ox']);
   assert.equal(load(host), heavy, 'moved back it counts again');
 });

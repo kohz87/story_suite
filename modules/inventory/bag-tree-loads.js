@@ -40,7 +40,7 @@ export function textLoads(parsed, model = {}, reader = '') {
   for (const group of parsed?.groups ?? []) if (group.root.kind === 'keep') owners.set(group.owner, group.root.person.name);
   return [...owners].map(([owner, name]) => {
     let load = 0;
-    for (const item of parsed?.items ?? []) if (item.owner === owner) load += item.qty * (item.root.kind === 'keep' && !item.carrier ? 1 : weightOf(item.name));
+    for (const item of parsed?.items ?? []) if (item.owner === owner) load += item.qty * (item.root.kind === 'keep' && !item.root.inventory && !item.carrier ? 1 : weightOf(item.name));
     const carriers = [...(parsed?.carriers?.values() ?? [])].filter(row => row.owner === owner && !row.story).map(row => ({ name: row.name, carry: row.carry }));
     for (const row of carriers) load += weightOf(row.name);
     // (the scene's mounts and carts with you add to your limit and weigh nothing in the text: they are not lines of it)

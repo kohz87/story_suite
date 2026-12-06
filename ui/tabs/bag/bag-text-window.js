@@ -42,7 +42,7 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
   } }, label);
   root.append(
     h('div', { class: 'bt-bar' },
-      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · ', code('(rare)'), ' after a name sets its rarity · roots: Carried, Equipment (Belongings) > person, Assets > place · ', code('| 10'), ' on a sub-group makes a bag or mount'),
+      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · ', code('(rare)'), ' after a name sets its rarity · roots: Inventory > person (> Equipment: what they wear or wield), Assets > place · ', code('| 10'), ' on a sub-group makes a bag or mount'),
       chips,
       h('div', { class: 'bt-seg', role: 'group', 'aria-label': 'Show' }, tab('Text', 'text'), tab('Preview', 'preview'))),
     ask,

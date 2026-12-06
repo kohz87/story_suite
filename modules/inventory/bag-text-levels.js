@@ -40,7 +40,7 @@ export function levelsOf(owner, below, number, isCarrier, isMount = () => false)
 export const pathError = path => (path.some(level => [...level].length > BAG_SEGMENT_MAX) ? `each level of a group is 1 to ${BAG_SEGMENT_MAX} characters.` : '');
 
 /**
- * The kind of a new carrier: a known name's, else a bag inside another carrier, under Carried or when its name says it stores things, and a
+ * The kind of a new carrier: a known name's, else a bag inside another carrier, under the old Carried or when its name says it stores things, and a
  * mount or cart right under a person or a place otherwise.
  */
 export function kindOfNew(name, rootKind, inside) {

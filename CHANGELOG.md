@@ -7,6 +7,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Bag: mules, carts and other story mounts can carry things; what is on a stabled cart stays with it and no longer weighs on you.
 - Story: items given to a companion go into their bag when they have one; bags given to them are theirs with room to carry; worn and wielded things stay keepsakes.
 - Story: item lines find a quiver or bag by a shorter name, update things you left somewhere, and arrows or bolts bought by the dozen stack in one row.
+- Bag: grouped by person: Inventory > name for what each one carries, with Equipment, bags and mounts under it; Carried is gone (old Bag text still works).
 - Bag: mounts and carts from the story (a mule, a handcart) now show in the Bag under whoever has them or the place they are stabled.
 - Rolls: a message can now get up to 5 rolls in order (up to 3 for you, the rest for companions, with their own ranks); after a failure the story goes on only where it still makes sense, and rolls it never reaches don't count.
 - NPC State: your own Refresh can now update a person's body or look when the model gives the new look from the story but forgets to say why.

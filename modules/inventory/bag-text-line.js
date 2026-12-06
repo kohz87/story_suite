@@ -1,6 +1,6 @@
 // One line of the Bag's text (H20, the Inventory Block format): a group header "[Root > Sub > Sub]", an item "Item | Qty | Note" (the count and
-// the note may be left out: "Item |" is one, with no note), or a blank line. A header may end with a number after a bar (H22): "[Carried >
-// Leather pack | 10]" (a carrier), "[Equipment > Ys | 30]" (a base limit). Spaces around ">" and "|" do not matter; the text the Bag writes
+// the note may be left out: "Item |" is one, with no note), or a blank line. A header may end with a number after a bar (H22): "[Inventory > You >
+// Leather pack | 10]" (a carrier), "[Inventory > Ys | 30]" (a base limit). Spaces around ">" and "|" do not matter; the text the Bag writes
 // has one on each side. An item's name may end with its rarity in brackets (H26): "Horn-nocked yew bow (uncommon)"; any other bracket stays
 // part of the name. Pure.
 
@@ -20,11 +20,11 @@ const example = line => {
 function headerOf(inside) {
   const [path, ...after] = inside.split('|');
   const levels = path.split('>').map(tidy).filter(Boolean);
-  if (!levels.length) return { kind: 'bad', message: 'a group header names where things are, like [Carried > Gear].' };
+  if (!levels.length) return { kind: 'bad', message: 'a group header names where things are, like [Inventory > You > Gear].' };
   if (!after.length) return { kind: 'header', levels, number: null };
   const said = tidy(after.join('|'));
   const number = /^\d+$/.test(said) ? Number(said) : NaN;
-  if (!(number <= CARRY_MAX)) return { kind: 'bad', message: `the number after the bar is a whole number from 0 to ${CARRY_MAX}, like [Carried > ${levels.at(-1)} | 10].` };
+  if (!(number <= CARRY_MAX)) return { kind: 'bad', message: `the number after the bar is a whole number from 0 to ${CARRY_MAX}, like [Inventory > You > ${levels.at(-1)} | 10].` };
   return { kind: 'header', levels, number };
 }
 
@@ -37,7 +37,7 @@ export function readBagLine(raw) {
   const line = String(raw ?? '').trim();
   if (!line) return { kind: 'blank' };
   if (line.startsWith('[')) {
-    if (!line.endsWith(']')) return { kind: 'bad', message: 'a group header ends with "]", like [Carried > Gear].' };
+    if (!line.endsWith(']')) return { kind: 'bad', message: 'a group header ends with "]", like [Inventory > You > Gear].' };
     return headerOf(line.slice(1, -1));
   }
   const bar = line.indexOf('|');

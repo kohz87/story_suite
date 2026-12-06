@@ -12,7 +12,8 @@ export function takeBackRow(ctx, inv, env, row) {
   const person = personNamed(ctx, row.person) ?? ctx.fail('NOT_FOUND', 'NPC State has no one by that name.');
   const kept = keepsakeNamed(person, row.name) ?? ctx.fail('NOT_FOUND', `${person.name} has no keepsake by that name.`);
   const alone = row.alone === true || row.remove === true;
-  const before = row.remove ? null : made => readerCarry(ctx, [{ defId: made.id, qty: 1 }], 'party');
+  // (a keepsake on its way to their Inventory in the same Save never counts to your limit)
+  const before = row.remove ? null : made => readerCarry(ctx, [{ defId: made.id, qty: 1 }], row.owner ?? 'party');
   const { stack } = takeBack(ctx, inv, person, kept, env, { before, alone });
   if (!row.remove) return stack;
   take(inv, inv.stacks[stack], 1);

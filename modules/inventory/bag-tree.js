@@ -1,10 +1,11 @@
-// The Bag as a tree (H22, Bag v4), as the Edit's preview and the Bag tab draw it: one group per owner (Carried, Equipment › you, Equipment ›
-// each companion, Assets › each place), and inside it the carriers and categories folded in, each with its level (a bag in a bag, a
-// category in a bag), its rows and its tag ("bag +10", "mount +120", "mount +50, stabled"). Two headers of one place are one node. A row
-// (H26) carries its rarity when it is not common, and what the game reads it as ("armour" or "shield") when a person wears or holds it
-// (right under their Equipment, not in a carrier). Pure over parseBagText's answer.
+// The Bag as a tree (H22, Bag v4), as the Edit's preview and the Bag tab draw it: one group per person (you, then each companion) and one per
+// place (Assets › each place); inside a person the loose things as its rows, then Equipment and the categories, the bags and mounts they have, folded
+// in, each with its level (a bag in a bag, a category in a bag), its rows and its tag ("bag +10", "mount +120", "mount +50, stabled"). Two headers of one
+// place are one node, and the old roots ([Carried], [Equipment › person]) land in the same groups. A row (H26) carries its rarity when it is not
+// common, and what the game reads it as ("armour" or "shield") when a person wears or holds it (in their Equipment, not in a carrier). Pure over
+// parseBagText's answer.
 
-import { rootLevels, rootKey } from './bag-text-roots.js';
+import { rootLevels, rootKey, ownerKey } from './bag-text-root-names.js';
 import { samePlace } from './reach.js';
 import { gearRoleOf } from './gear-role.js';
 
@@ -22,14 +23,16 @@ const carrierTag = (carrier, asset) => ({ text: `${carrier.kind} +${carrier.carr
 /**
  * `parsed` (parseBagText's) → `[{ key, kind, title, tags, count, fresh, rows, subs }]`, a sub `{ key, title, level, carrier, tags, count,
  * fresh, rows, subs }` (`carrier`: `{ kind, carry }` or null for a category), a row `{ name, qty, note, line, level, rarity, role, where }`
- * (`rarity` null when common or not written; `role` 'armour', 'shield' or null; `where` the titles above it, "Equipment › Rav"). `ctx` = `{ reader,
+ * (`rarity` null when common or not written; `role` 'armour', 'shield' or null; `where` the titles above it, "Rav › Equipment"). `ctx` = `{ reader,
  * people, here (the scene's place), fresh (Set of group keys new in this text) }`. A top group with nothing in it is kept (its count 0).
  */
 export function bagTree(parsed, { reader = '', people = [], here = '', fresh = new Set() } = {}) {
   const tops = new Map();
   const topOf = group => {
-    const key = rootKey(group.root);
-    if (!tops.has(key)) tops.set(key, { key, kind: group.root.kind, title: rootLevels(group.root, reader, people).join(' › '), tags: topTag(group, { here }), count: 0, fresh: false, rows: [], subs: [], number: null });
+    const asset = group.root.kind === 'asset';
+    const key = asset ? rootKey(group.root) : ownerKey(group.root);
+    const levels = rootLevels(group.root, reader, people);
+    if (!tops.has(key)) tops.set(key, { key, kind: asset ? 'asset' : group.root.kind === 'keep' ? 'keep' : 'carried', title: asset ? levels.join(' › ') : levels[1], tags: topTag(group, { here }), count: 0, fresh: false, rows: [], subs: [], number: null });
     return tops.get(key);
   };
   const subIn = (node, key, make) => {
@@ -43,6 +46,13 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
     let node = top;
     let level = 0;
     const trail = [top];
+    // (what they wear or wield is a bar of its own under them; the bags and mounts under any root hang right under the person)
+    const wears = (group.root.kind === 'worn' || group.root.kind === 'keep') && !group.root.inventory;
+    if (wears && !group.chain.length && (group.items.length || group.path.length)) {
+      level += 1;
+      node = subIn(node, `${top.key}\u0004equipment`, () => ({ title: 'Equipment', level: 1, carrier: null, tags: [] }));
+      trail.push(node);
+    }
     for (const key of group.chain) {
       const carrier = parsed.carriers.get(key);
       level += 1;
@@ -57,7 +67,7 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
       trail.push(node);
     });
     if (fresh.has(group.key)) node.fresh = true;
-    const worn = !group.carrier && (group.root.kind === 'worn' || group.root.kind === 'keep');
+    const worn = !group.carrier && wears;
     const where = trail.map(step => step.title).join(' › ');
     for (const item of group.items) {
       const rarity = item.rarity && item.rarity !== 'common' ? item.rarity : null;

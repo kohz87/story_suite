@@ -1,4 +1,4 @@
-// Equipment without slots (H26) through the real pipeline: the owner's two lines under [Equipment > Rav] save with no slot, anything and any
+// Equipment without slots (H26) through the real pipeline: the owner's two lines under [Inventory > Rav > Equipment] save with no slot, anything and any
 // number is worn, a rarity written in brackets sets the item's rarity and a check gets its bonus, armour is read by name, the narrator's
 // Equipped line has no slot tags; each equal to a rebuild and a reload.
 import test from 'node:test';
@@ -48,12 +48,12 @@ async function save(host, change) {
 const tail = async host => (await host.send('Go on.', 'You go on.')).request.chat.map(entry => entry.content ?? '').join('\n');
 const equippedLine = text => text.split('\n').find(line => line.startsWith('Equipped:')) ?? '';
 
-test('the owner\'s two lines under [Equipment > Rav] save with no slot; new lines under Equipment are worn too, any number', async t => {
+test('the owner\'s two lines under [Inventory > Rav > Equipment] save with no slot; new lines under Equipment are worn too, any number', async t => {
   const host = await begin(t);
   await host.send('Kit.', reply('Packed.', ['+ item Worn Linen Clothes', '+ item Tattered Linen Shoes', '+ item Horn-nocked yew bow', '+ item Skinning knife']));
   await save(host, text => text
     .replace(/Worn Linen Clothes \| 1 \|\n?/, '').replace(/Tattered Linen Shoes \| 1 \|\n?/, '')
-    .replace('[Equipment > Rav]', '[Equipment > Rav]\nWorn Linen Clothes | 1 | Old, tattered\nTattered Linen Shoes | 1 | Old, tattered'));
+    .replace('[Inventory > Rav > Equipment]', '[Inventory > Rav > Equipment]\nWorn Linen Clothes | 1 | Old, tattered\nTattered Linen Shoes | 1 | Old, tattered'));
   const worn = name => stacksNamed(host, name)[0]?.equipped ?? null;
   assert.notEqual(worn('Worn Linen Clothes'), null);
   assert.notEqual(worn('Tattered Linen Shoes'), null);
@@ -70,11 +70,11 @@ test('the owner\'s two lines under [Equipment > Rav] save with no slot; new line
 test('"(uncommon)" at the end of a name sets the rarity, the text writes it back, and a check made with the piece gets the bonus', async t => {
   const host = await begin(t);
   await host.send('Kit.', reply('Packed.', ['+ item Horn-nocked yew bow']));
-  await save(host, text => text.replace(/Horn-nocked yew bow \| 1 \|\n?/, '').replace('[Equipment > Rav]', '[Equipment > Rav]\nHorn-nocked yew bow (Uncommon) | 1 | on the back'));
+  await save(host, text => text.replace(/Horn-nocked yew bow \| 1 \|\n?/, '').replace('[Inventory > Rav > Equipment]', '[Inventory > Rav > Equipment]\nHorn-nocked yew bow (Uncommon) | 1 | on the back'));
   const [bow] = stacksNamed(host, 'Horn-nocked yew bow');
   assert.equal(host.head().domains.inventory.defs[bow.def].rarity, 'uncommon');
   const text = bagText(host.sdk.query('inventory.bagEdit', { people: [] }), { reader: 'Rav' }).text;
-  assert.match(text, /\[Equipment > Rav\]\nHorn-nocked yew bow \(uncommon\) \| 1 \| on the back/);
+  assert.match(text, /\[Inventory > Rav > Equipment\]\nHorn-nocked yew bow \(uncommon\) \| 1 \| on the back/);
   assert.equal(plan(host, now => now.replace(' (uncommon)', '')).payload, null, 'no bracket keeps the rarity it has');
   await host.send('I shoot.', reply('You draw.', ['? check Archery — the far mark with the bow | dc: hard']));
   const row = host.sdk.query('checks.recent', {}).at(-1);
@@ -86,7 +86,7 @@ test('"(uncommon)" at the end of a name sets the rarity, the text writes it back
 
 test('a new line with a rarity adds the item with it; a bracket that is no rarity stays part of the name', async t => {
   const host = await begin(t);
-  await save(host, text => text.replace('[Carried]', '[Carried]\nCloak (of the night) | 1 |\nSilver ring (Rare) | 1 | on a cord'));
+  await save(host, text => text.replace('[Inventory > Rav]', '[Inventory > Rav]\nCloak (of the night) | 1 |\nSilver ring (Rare) | 1 | on a cord'));
   const inv = host.head().domains.inventory;
   const defOf = name => inv.defs[stacksNamed(host, name)[0].def];
   assert.equal(defOf('Cloak (of the night)').rarity ?? 'common', 'common');

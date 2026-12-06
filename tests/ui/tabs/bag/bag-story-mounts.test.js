@@ -17,7 +17,7 @@ const model = () => ({
 test('the tab shows each mount as a bar under its owner or place, a stabled one folded', () => {
   installFakeDom();
   const el = bagTable({ tree: bagTabTree(model(), { reader: 'Marlow' }), loads: [] }, makeCtx());
-  assert.deepEqual(el.querySelectorAll('details.bag-tree').map(fold => fold.querySelector('.su-fold-title').textContent), ['Equipment › Marlow', 'Assets › Low Ford']);
+  assert.deepEqual(el.querySelectorAll('details.bag-tree').map(fold => fold.querySelector('.su-fold-title').textContent), ['Marlow', 'Assets › Low Ford']);
   const bars = el.querySelectorAll('details.bag-sub');
   assert.deepEqual(bars.map(bar => [bar.querySelector('.bag-sub-title').textContent, bar.querySelector('.bag-tag').textContent, bar.getAttribute('open') !== null]),
     [['Piebald ox', 'mount +70', true], ['Bramble', 'mount +60, stabled', false]]);

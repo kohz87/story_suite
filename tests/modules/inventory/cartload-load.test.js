@@ -112,7 +112,7 @@ test('a middle delete of an earlier load after the mount was removed still remov
   }
 });
 
-test('a load whose cart reply was deleted is carried loose: it weighs on you, "- item" reaches it, the Bag text writes it under Carried and an unchanged Save does nothing', async t => {
+test('a load whose cart reply was deleted is carried loose: it weighs on you, "- item" reaches it, the Bag text writes it under the reader and an unchanged Save does nothing', async t => {
   const host = await fresh(t);
   await host.send('Cart.', reply('You buy a cart.', ['+ mount Peat handcart | kind: cart | where: led by you']));
   await host.send('Salt.', reply('Salt it.', ['+ item Salt | qty: 2 | on: Peat handcart']));
@@ -123,7 +123,7 @@ test('a load whose cart reply was deleted is carried loose: it weighs on you, "-
   assert.equal(load(host), 2, 'it weighs on you');
   const model = host.sdk.query('inventory.bagEdit', { people: [] });
   const start = bagText(model, { reader: 'Marlow' });
-  assert.match(start.text, /\[Carried\]\nSalt \| 2 \|/);
+  assert.match(start.text, /\[Inventory > Marlow( \| \d+)?\]\nSalt \| 2 \|/);
   const plan = planBagText(model, start, start.text, { reader: 'Marlow', people: [] });
   assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []]);
   await host.send('Eat.', reply('You eat.', ['- item Salt | qty: 1']));
