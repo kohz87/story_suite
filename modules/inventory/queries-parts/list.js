@@ -23,7 +23,7 @@ export function listItems(inventory, owner = null, nameOf = null, left = false) 
                 // A price is the value by condition (gear.js valueByCond); `baseValue` is the def's own.
                 value: valueByCond(def.value, condOf(stack, inventory)), baseValue: def.value,
                 desc: rowDesc(def),
-                ...(holderOf(inventory, stack) ? { in: holderOf(inventory, stack) } : {}), ...(stack.place !== undefined ? { place: stack.place } : {}),
+                ...(holderOf(inventory, stack) ? { in: holderOf(inventory, stack) } : {}), ...(stack.place !== undefined ? { place: stack.place } : {}), ...(typeof stack.on === 'string' ? { on: stack.on } : {}),
                 slot: def.slot, qty: stack.qty, owner: stack.owner, equipped: stack.equipped, ...(stack.equipped !== null ? { equippedBy: stack.owner } : {}), note: stack.note, from: stack.from,
                 ...(condOf(stack, inventory) < COND_MAX ? { cond: condOf(stack, inventory) } : {}),
                 ...(stack.key === true ? { key: true } : {}),

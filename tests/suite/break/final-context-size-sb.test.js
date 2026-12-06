@@ -35,11 +35,11 @@ const sent = h => ({ static: last(h, 'story_suite_static'), tail: last(h, 'story
 test('a small context: the tail is cut so Story Suite in all fits its share, optional lines first', async t => {
     // The Big module is sized so the share still leaves the tail at least its minimum (MIN_TAIL_BUDGET): the core's own static text grows over time,
     // and above that line the documented minimum (never below 200 tokens) wins over the share by design.
-    // (4800 since 3 Dec: the core's static text grew with the Bag, clothes and practice teaching)
-    const h = await host(t, { contextSize: 4800, words: 400 });
+    // (4800 since 3 Dec: the core's static text grew with the Bag, clothes and practice teaching; 4900 since 6 Dec: the approved gift sentences)
+    const h = await host(t, { contextSize: 4900, words: 400 });
     await h.send('I wait.', 'Rain.');
     const { static: stat, tail } = sent(h);
-    const share = Math.floor(4800 * DEFAULT_CONTEXT_SHARE / 100);
+    const share = Math.floor(4900 * DEFAULT_CONTEXT_SHARE / 100);
     assert.ok(share - estimateTokens(stat) >= MIN_TAIL_BUDGET, `precondition: room ${share - estimateTokens(stat)} >= the tail minimum ${MIN_TAIL_BUDGET}`);
     assert.ok(estimateTokens(stat) < share, 'the instructions fit the share here');
     assert.ok(estimateTokens(stat) + estimateTokens(tail) <= share, `static ${estimateTokens(stat)} + tail ${estimateTokens(tail)} within ${share}`);

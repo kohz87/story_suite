@@ -4,7 +4,8 @@
 
 import { readBagLine } from './bag-text-line.js';
 import { purseLineOf } from './bag-text-purse.js';
-import { rootOf, rootKey, ownerKey } from './bag-text-roots.js';
+import { rootOf } from './bag-text-roots.js';
+import { rootKey, ownerKey, plainName } from './bag-text-root-names.js';
 import { levelsOf, pathError, kindOfNew } from './bag-text-levels.js';
 import { pathKey } from './bag-path-ops.js';
 import { knownCarrier } from './carrier-names.js';
@@ -13,8 +14,9 @@ import { mountFinder, markMounts } from './bag-text-mounts.js';
 
 const low = text => String(text ?? '').toLowerCase();
 
-/** The key of a group: its root, its innermost carrier's key ('' for none) and its path (names compared without case). */
-export const groupKey = (root, carrier, path) => `${rootKey(root)}\u0002${carrier ?? ''}\u0002${pathKey(path)}`;
+/** The key of a group: its root (for a loose group), its innermost carrier's key ('' for none) and its path (names compared without case). */
+// (a carrier's key says whose it is already: under any root of its owner it is the same group, so an old and a new text of one Bag agree)
+export const groupKey = (root, carrier, path) => `${carrier ? '' : rootKey(root)}\u0002${carrier ?? ''}\u0002${pathKey(path)}`;
 
 // The carriers the headers give a number, by key → { number, line, name } (two passes, so a header may name a carrier given further down).
 function declared(lines, ctx, known, isMount, fail) {
@@ -39,7 +41,7 @@ function declared(lines, ctx, known, isMount, fail) {
  * `text` → `{ groups, items, errors, carriers, limits, caps, purse }`. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
  * null when none is written; a second one is an error. A group: `{ line, root, owner, chain, carrier, path, key, number, items }`
  * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, root, owner,
- * carrier, path, key }` (rarity: the one its name ends with, or null). `carriers`: Map key → `{ key, name, owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
+ * carrier, path, key }` (rarity: the one its name ends with, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
  * `{ value, line }` (a person's base); `caps`: Map place key → `{ place, value, line }`. An error: `{ line, message }`. `ctx` = `{ reader,
  * people, known, mounts }`: `known` is a Map key → `{ carry, kind }` of the carriers the Bag has (the start text's); `mounts` the story's
  * mounts as bagText answers them: a carrier that is one has `story` (its name).
@@ -80,15 +82,17 @@ export function parseBagText(text, ctx = {}) {
       const levels = read.error ? null : levelsOf(owner, read.below, line.number, key => numbers.has(key) || known.has(key), isMount);
       const wrong = read.error ?? pathError(levels.path) ?? '';
       let message = wrong;
-      if (!message && levels.chain.length > MAX_NEST) message = `bags sit at most ${MAX_NEST} deep, like [Carried > Leather pack > Pouch | 2].`;
-      if (!message && line.number !== null && !read.below.length && read.root.kind === 'carried') message = `Carried takes no number: a person's limit goes on their Equipment, like [Equipment > ${ctx.reader || 'You'} | ${line.number || 30}].`;
+      if (!message && levels.chain.length > MAX_NEST) message = `bags sit at most ${MAX_NEST} deep, like [Inventory > ${ctx.reader || 'You'} > Leather pack > Pouch | 2].`;
+      if (!message && line.number !== null && !read.below.length && read.root.kind === 'carried' && read.root.legacy) message = `Carried takes no number: a person's limit goes on their Inventory, like [Inventory > ${ctx.reader || 'You'} | ${line.number || 30}].`;
+      if (!message && line.number !== null && !read.below.length && read.root.person && read.root.kind === 'asset') message = `${read.root.person.name}'s things at a place have no number: a cap goes on [Place > ${read.root.place}].`;
+      if (!message && line.number !== null && !read.below.length && read.root.sub) message = read.root.kind === 'keep' ? `Equipment is what ${read.root.person.name} wears or wields; it has no number.` : 'Equipment is what you wear or wield; it has no number.';
       if (!message && line.number !== null && read.below.length && !levels.numbered) message = `a number goes on a bag or mount, right under its owner or in another bag: not under a group like ${levels.path[0]}.`;
       if (!message && line.number === 0 && !read.below.length && read.root.kind !== 'asset') message = 'a person\'s limit is a whole number from 1, like 30.';
       if (message) { fail(index, message); group = null; broken = true; return; }
       broken = false;
       if (line.number !== null && !read.below.length) {
         if (read.root.kind === 'asset') once(caps, low(read.root.place), line.number, index, read.root.place).place ??= read.root.place;
-        else once(limits, owner, line.number, index, read.root.kind === 'keep' ? read.root.person.name : 'Your Equipment');
+        else once(limits, owner, line.number, index, read.root.kind === 'keep' ? read.root.person.name : 'Your limit');
       }
       levels.chain.forEach((link, depth) => {
         if (carriers.has(link.key)) return;
@@ -96,19 +100,21 @@ export function parseBagText(text, ctx = {}) {
         const had = known.get(link.key);
         const parent = depth ? levels.chain[depth - 1].key : null;
         carriers.set(link.key, {
-          key: link.key, name: link.name, owner, root: read.root, parent, line: said?.line ?? index + 1,
+          key: link.key, name: link.name, plain: depth ? link.name : plainName(link.name, read.root, ctx.people), owner, root: read.root, parent, line: said?.line ?? index + 1,
           carry: said?.number ?? had?.carry ?? knownCarrier(link.name)?.carry ?? 0, explicit: Boolean(said),
-          kind: had?.kind ?? kindOfNew(link.name, read.root.kind, Boolean(parent)),
+          kind: had?.kind ?? kindOfNew(link.name),
         });
       });
       const carrier = levels.chain.at(-1)?.key ?? null;
-      group = { line: index + 1, root: read.root, owner, chain: levels.chain.map(link => link.key), carrier, path: levels.path, key: groupKey(read.root, carrier, levels.path), number: line.number, items: [] };
+      // (a category right under a person or a place written "Equipment (2)" is the category Equipment: bag-text-root-names.js plainName)
+      const path = !levels.chain.length && levels.path.length ? [plainName(levels.path[0], read.root, ctx.people), ...levels.path.slice(1)] : levels.path;
+      group = { line: index + 1, root: read.root, owner, chain: levels.chain.map(link => link.key), carrier, path, key: groupKey(read.root, carrier, path), number: line.number, items: [] };
       groups.push(group);
       return;
     }
     if (!group) {
       // (an item under a header that could not be read is not marked again: the header is)
-      if (!broken) fail(index, 'put a group header above this item, like [Carried].');
+      if (!broken) fail(index, 'put a group header above this item, like [Inventory > You].');
       return;
     }
     const item = { line: index + 1, name: line.name, qty: line.qty, note: line.note, rarity: line.rarity ?? null, root: group.root, owner: group.owner, carrier: group.carrier, path: group.path, key: group.key };

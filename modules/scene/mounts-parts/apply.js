@@ -74,6 +74,10 @@ export function remove(ctx, name) {
     if (!row && ctx.cause === 'story') return { summary: fill(M.notWith, { name }), data: { name, missing: true }, narrate: false };
     if (!row) return ctx.fail('NOT_FOUND', fill(M.none, { name }));
     ctx.ifThere('scene', `/mounts/${escapeKey(key)}`);
+    // What is on the mount (a stack's `on`, cartLoad) is not lost with it: the inventory carries it loose, or leaves it where the mount was stabled.
+    // A story line only for a reply with the `cartLoad` mark; the reader's own Remove always.
+    const loaded = (ctx.cause !== 'story' || ctx.carrier?.rules?.includes('cartLoad')) && Object.values(ctx.read('inventory')?.stacks ?? {}).some(stack => stack.on === key);
+    if (loaded) ctx.call('inventory.mountGone', { key });
     delete scene.mounts[key];
     return { summary: fill(M.removed, { name: row.name }), data: { name: row.name, key, removed: true }, narrate: told(ctx) };
 }

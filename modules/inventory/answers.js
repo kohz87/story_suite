@@ -17,6 +17,8 @@ import { economyOf } from './stacks.js';
 import { kitOpen } from './edit.js';
 import { storedTally, clicksOf, tallied } from './lines.js';
 import { bagGroups } from './bag-groups.js';
+import { stabledRows } from './mount-rows.js';
+import { standsOf } from './mount-load.js';
 import { keepsakePeople } from './keepsake-people.js';
 import { travellersOnly } from './bag-travellers.js';
 import { bagEditAnswer, loadsAnswer } from './bag-answers.js';
@@ -68,7 +70,7 @@ export const createInventoryQueries = env => ({
     },
     'inventory.wallet': (state, args = {}) => ({ ...(state?.domains?.inventory?.wallets?.[args?.owner ?? 'party'] ?? {}) }),
     // The Bag's three groups (bag-groups.js): { carried, equipment, left }, equipment with the keepsakes of the people travelling with you (away ones too; others' stay in their dossier).
-    'inventory.bagGroups': (state, args, tools) => bagGroups(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true),
+    'inventory.bagGroups': (state, args, tools) => bagGroups(stabledRows(listItems(state?.domains?.inventory, 'party', boundNames(state, tools, env), true), state?.domains?.inventory, standsOf(state, (name, args) => tools?.query?.(name, args), false)),
         travellersOnly(keepsakePeople(state), membersOf((name, args) => tools?.query?.(name, args), { withAway: true })), state?.domains?.inventory),
     // The Bag Edit window's model (bag-answers.js): `args.people` is who travels with you, `[{ id, name }]`, each with their keepsakes (H20); the chat's limits and caps (H22).
     'inventory.bagEdit': (state, args, tools) => bagEditAnswer(state, args, env, tools),

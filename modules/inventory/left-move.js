@@ -18,7 +18,11 @@ export function leftStacks(inv, place, defId = null) {
 
 const settle = (stack, place) => {
     if (place === null) delete stack.place;
-    else stack.place = place;
+    else {
+        stack.place = place;
+        // (set down at a place it is no longer on a mount: it is at the place)
+        delete stack.on;
+    }
 };
 
 // Moves `qty` of a stack to `place` (null: back to the Bag, into the container `holder` or loose); returns the stack ID that holds it there.

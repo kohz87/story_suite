@@ -8,6 +8,7 @@ import { openEditWindow } from '../../kit/edit-window.js';
 import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
 import { planBagText } from '../../../modules/inventory/bag-text-plan.js';
 import { bagTextEditor } from './bag-text-editor.js';
+import { paintLine } from './bag-text-paint.js';
 import { bagTextPreview } from './bag-text-preview.js';
 import { bagTextChips } from './bag-text-chips.js';
 import { bagTextStatus } from './bag-text-status.js';
@@ -29,7 +30,7 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
   let win = null;
   let stale = false;
   const preview = bagTextPreview({ ...people, here: model?.here ?? '' });
-  const editor = bagTextEditor({ text: start.text, onInput: () => update() });
+  const editor = bagTextEditor({ text: start.text, onInput: () => update(), paint: raw => paintLine(raw, (model?.people ?? []).map(person => person.name)) });
   const set = text => { editor.box.value = text; update(); };
   const { chips, ask } = bagTextChips({ text: () => editor.box.value, set, start: start.text, clipboard });
   const root = h('div', { class: 'bt-root', dataset: { show: 'text' } });
@@ -42,7 +43,7 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
   } }, label);
   root.append(
     h('div', { class: 'bt-bar' },
-      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · ', code('(rare)'), ' after a name sets its rarity · roots: Carried, Equipment (Belongings) > person, Assets > place · ', code('| 10'), ' on a sub-group makes a bag or mount'),
+      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · ', code('(rare)'), ' after a name sets its rarity · roots: Inventory > person (> Equipment: what they wear or wield), Place > place · ', code('| 10'), ' on a sub-group makes a bag or mount'),
       chips,
       h('div', { class: 'bt-seg', role: 'group', 'aria-label': 'Show' }, tab('Text', 'text'), tab('Preview', 'preview'))),
     ask,

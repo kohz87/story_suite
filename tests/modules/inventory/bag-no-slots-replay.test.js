@@ -38,7 +38,7 @@ async function older(t) {
 test('stored slots stay stored and are never shown: the Bag text, the Equipped line, armour by name', async t => {
   const host = await older(t);
   assert.deepEqual([stacksNamed(host, 'Iron Sword')[0].equipped, stacksNamed(host, 'Mail shirt')[0].equipped], ['weapon', 'body'], 'as an older chat stored them');
-  assert.match(textOf(host), /\[Equipment > Rav\]\nIron Sword \| 1 \|\nMail shirt \| 1 \|/);
+  assert.match(textOf(host), /\[Inventory > Rav > Equipment\]\nIron Sword \| 1 \|\nMail shirt \| 1 \|/);
   // (the reader's Wear of a second body piece: worn too, nothing put away)
   const robe = stacksNamed(host, 'Traveller\'s robe')[0];
   assert.equal((await host.sdk.command('item.equip', { stack: robe.id, owner: 'party' })).ok, true);
@@ -54,7 +54,7 @@ test('a Save naming slotted gear, then a swipe, a Re-read and a middle delete: r
   const host = await older(t);
   await host.send('Rest.', reply('Rested.', ['+ coin 1']));
   await host.send('Walk.', reply('Walked.', ['+ coin 1']));
-  await save(host, text => text.replace('Mail shirt | 1 |', 'Riveted mail shirt (rare) | 1 | dented').replace('Rope | 2 |', '').replace('[Equipment > Rav]', '[Equipment > Rav]\nRope | 2 | coiled on the hip'));
+  await save(host, text => text.replace('Mail shirt | 1 |', 'Riveted mail shirt (rare) | 1 | dented').replace('Rope | 2 |', '').replace('[Inventory > Rav > Equipment]', '[Inventory > Rav > Equipment]\nRope | 2 | coiled on the hip'));
   const mail = stacksNamed(host, 'Riveted mail shirt')[0];
   assert.deepEqual([mail.equipped, host.head().domains.inventory.defs[mail.def].rarity], ['body', 'rare']);
   assert.equal(stacksNamed(host, 'Rope')[0].equipped, 'worn', 'goods worn with no slot');

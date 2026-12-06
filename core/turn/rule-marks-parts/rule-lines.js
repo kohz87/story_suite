@@ -204,4 +204,9 @@ export const RULE_LINES = Object.freeze({
     // [Happened] (assist/classifier-parts/precheck-chain.js), and the reply may write `- check <number> — not reached` for a roll the story never
     // gets to (checks/unreached.js). A pre-roll carries it in its stored payload. Static: an older reply refuses nothing it kept before.
     rollChain: () => false,
+    // (owner, 6 Dec) a story mount or cart holds things (`+ item X | on: <mount>` loads it, a stabled mount's load stays at its place); `in:` and `on:`
+    // find a container or carrier by a near name; `~ item` finds a stack stored at a place; ammunition (arrows, bolts) is one stackable row of goods;
+    // `kind: bag` makes a bag; a gift `to:` a companion travelling with the reader goes in their bag or loose as theirs (weapons and armour stay keepsakes), a bag given is theirs (inventory story-parts/item-load.js, item-box-near.js,
+    // item-stored.js, ammunition.js, item-gift.js). Static: an older reply reads its item lines as it did.
+    cartLoad: () => false,
 });

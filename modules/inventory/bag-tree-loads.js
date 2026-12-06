@@ -36,11 +36,13 @@ export const shortName = name => low(String(name ?? '').trim().split(/\s+/).at(-
 export function textLoads(parsed, model = {}, reader = '') {
   const weights = new Map((model.items ?? []).map(item => [low(item.name), Number.isSafeInteger(item.weight) ? item.weight : 1]));
   const weightOf = name => weights.get(low(name)) ?? 1;
+  // (a keepsake is one item whatever it is called; a stack a companion owns and wears weighs what it does)
+  const keepsakes = new Set((model.people ?? []).flatMap(person => (person.keepsakes ?? []).map(entry => `${person.id}\u0000${low(entry.name)}`)));
   const owners = new Map([['party', reader || 'You']]);
   for (const group of parsed?.groups ?? []) if (group.root.kind === 'keep') owners.set(group.owner, group.root.person.name);
   return [...owners].map(([owner, name]) => {
     let load = 0;
-    for (const item of parsed?.items ?? []) if (item.owner === owner) load += item.qty * (item.root.kind === 'keep' && !item.carrier ? 1 : weightOf(item.name));
+    for (const item of parsed?.items ?? []) if (item.owner === owner) load += item.qty * (item.root.kind === 'keep' && !item.root.inventory && !item.carrier && (keepsakes.has(`${owner}\u0000${low(item.name)}`) || !weights.has(low(item.name))) ? 1 : weightOf(item.name));
     const carriers = [...(parsed?.carriers?.values() ?? [])].filter(row => row.owner === owner && !row.story).map(row => ({ name: row.name, carry: row.carry }));
     for (const row of carriers) load += weightOf(row.name);
     // (the scene's mounts and carts with you add to your limit and weigh nothing in the text: they are not lines of it)

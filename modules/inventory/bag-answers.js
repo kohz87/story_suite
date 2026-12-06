@@ -31,8 +31,12 @@ export function bagEditAnswer(state, args, env, tools = null) {
     const inv = state?.domains?.inventory;
     const model = bagTableModel(inv, { people: Array.isArray(args?.people) ? args.people : [] });
     const mounts = storyMountsOf(state, tools, env, { people: model.people, known: [...new Set([...model.items.map(item => item.place).filter(Boolean), ...Object.keys(inv?.caps ?? {})])] });
+    // (a stack on a story mount carries that mount's key, `mount`: the Bag text writes it under the mount's header, mount-load.js)
+    const keys = new Set(mounts.map(mount => mount.key));
+    const items = model.items.map(item => (keys.has(inv?.stacks?.[item.stack]?.on) ? { ...item, mount: inv.stacks[item.stack].on } : item));
     return {
         ...model,
+        items,
         ...(mounts.length ? { storyMounts: mounts } : {}),
         people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id) })),
         limits: copy(inv?.limits), caps: copy(inv?.caps), here: String(state?.domains?.scene?.place?.name ?? ''),

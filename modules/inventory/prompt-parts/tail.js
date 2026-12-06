@@ -17,6 +17,7 @@ import { keepsakePeople } from '../keepsake-people.js';
 import { samePlace } from '../reach.js';
 import { BAG_PLACE } from '../state.js';
 import { carrierOf } from '../carrier-of.js';
+import { mountStands, standOf } from '../mount-load.js';
 import { condText, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply, upkeepCue } from './supply.js';
@@ -54,7 +55,13 @@ const of = load => (load ? ` (${oneLine(String(load.name ?? '')).slice(0, 80)}, 
  */
 export function inventoryTail(state, { currency, chars, optionalChars, days = 0, loads = null }) {
     const inventory = state?.domains?.inventory;
-    const items = listItems(inventory);
+    // What is on a story mount (a stack's `on`): with the party it is told "on <mount>", stabled it is told at the mount's place, not carried.
+    const stands = mountStands(state?.domains?.scene, (Array.isArray(loads) ? loads : []).map(row => row.name));
+    const standOfRow = row => (typeof row.on === 'string' || row.in ? standOf(inventory, stands, inventory.stacks[row.stack]) : null);
+    const everything = listItems(inventory, null, null, true);
+    const away = new Map(everything.map(row => [row, standOfRow(row)]).filter(([, stand]) => stand?.withParty === false).map(([row, stand]) => [row.stack, stand]));
+    const loaded = new Map(everything.map(row => [row, standOfRow(row)]).filter(([, stand]) => stand?.withParty === true).map(([row, stand]) => [row.stack, stand.name]));
+    const items = listItems(inventory).filter(row => !away.has(row.stack));
     const loadOf = owner => (Array.isArray(loads) ? loads.find(row => row.owner === owner) ?? null : null);
     const cue = days > 0 && items.some(item => isSupply(item)) ? upkeepCue(days) : null;
     const optional = cue ? [cue] : [];
@@ -70,13 +77,14 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const wallet = `Wallet (${WALLET_NOTE}): ${purse.join('; ')}`;
     // (a name as one line: a persona name with a line break never starts a line of its own here)
     const nameOf = row => oneLine(String(row?.name ?? '')).slice(0, 80);
+    const mountOf = row => loaded.get(row.stack) ?? null;
     const over = (Array.isArray(loads) ? loads : []).filter(row => row.encumbered);
     const tail = over.length ? [`Overloaded: ${over.map(row => `${nameOf(row)} (${row.load} of ${row.limit})`).join(', ')}.`] : [];
     // Each companion travelling with you: their keepsakes and what they carry, in one line each.
     const people = keepsakePeople(state);
     const companions = (Array.isArray(loads) ? loads : []).filter(row => row.owner !== 'party').flatMap(row => {
         const theirs = items.filter(item => item.owner === row.owner && !worn(item));
-        const phrases = [...keepsakePhrases(people.find(person => person.id === row.owner)?.keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne })];
+        const phrases = [...keepsakePhrases(people.find(person => person.id === row.owner)?.keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne, mountOf })];
         return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1000).lines : [];
     });
     const withYou = new Set((Array.isArray(loads) ? loads : []).map(row => row.owner));
@@ -84,9 +92,12 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     let spare = optionalChars - (cue ? cue.length + 1 : 0);
     // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net".
     const here = state?.domains?.scene?.place?.name ?? '';
-    const left = listItems(inventory, null, null, true).filter(item => item.place !== undefined);
+    const left = everything.map(row => (away.has(row.stack) ? { ...row, place: away.get(row.stack).place, mount: away.get(row.stack).name } : row)).filter(item => item.place !== undefined);
     for (const place of [...new Set(left.map(item => item.place))].sort()) {
-        const at = pack(`At ${place} (${samePlace(here, place) ? 'here' : 'not here'})`, placePhrases(inventory, left.filter(item => item.place === place)), Math.max(0, spare));
+        const here2 = left.filter(item => item.place === place);
+        // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
+        const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name)).join(' and ')}`);
+        const at = pack(`At ${place} (${samePlace(here, place) ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount)), ...onMounts], Math.max(0, spare));
         optional.push(...at.lines);
         spare -= at.used;
     }
@@ -94,7 +105,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const carried = items.filter(item => !worn(item) && (item.owner === 'party' || !withYou.has(item.owner)));
     const lines = [];
     let more = 0;
-    const supplies = carried.filter(item => isSupply(item) && !item.in);
+    const supplies = carried.filter(item => isSupply(item) && !item.in && !loaded.has(item.stack));
     const groups = [
         { name: 'Supplies', noteChars: 80, list: supplies },
         { name: 'Carried', noteChars: 40, list: carried.filter(item => !supplies.includes(item)) },
@@ -102,7 +113,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     for (const { name, noteChars, list } of groups) {
         for (const owner of owners(list)) {
             const label = owner === 'party' ? `${name}${name === 'Carried' ? of(loadOf('party')) : ''}` : `${name} (${ownerName(state, owner)})`;
-            const phrases = carriedPhrases(inventory, list.filter(item => item.owner === owner), { asOne, noteChars });
+            const phrases = carriedPhrases(inventory, list.filter(item => item.owner === owner), { asOne, noteChars, mountOf });
             const main = pack(label, phrases, Math.max(0, room));
             lines.push(...main.lines);
             room -= main.used;

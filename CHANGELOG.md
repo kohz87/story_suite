@@ -6,6 +6,9 @@ What changed in each release, in short. The full record of every change is in [t
 
 - Rolls: the roll picker now sees where you are, the time, the weather and how the last reply ended, so it sets harder rolls for dark, storms or skilled foes.
 - Arsveil-Type0 0.1.7: the four lore Briefs (twin, egg, foundling, bonded beast) are replaced by one always-on line; press Update the lorebook in Settings › Packs.
+- Bag: grouped by person (Inventory > name, with Equipment, bags and mounts under it) and Place > place; mules and carts carry things, and a stabled cart keeps its load.
+- Story: things given to a companion go into their bag or Inventory; only weapons and armour become keepsakes; a bag given to them is theirs with room to carry.
+- Story: item lines find a quiver or bag by a shorter name, update things you left somewhere, and arrows or bolts bought by the dozen stack in one row.
 - Bag: mounts and carts from the story (a mule, a handcart) now show in the Bag under whoever has them or the place they are stabled.
 - Rolls: a message can now get up to 5 rolls in order (up to 3 for you, the rest for companions, with their own ranks); after a failure the story goes on only where it still makes sense, and rolls it never reaches don't count.
 - NPC State: your own Refresh can now update a person's body or look when the model gives the new look from the story but forgets to say why.

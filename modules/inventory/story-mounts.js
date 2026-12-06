@@ -8,14 +8,13 @@ import { MAX_WHERE } from '../scene/mounts-parts/caps-text.js';
 import { travelsWith } from './gear/carry-parts/mount-travel.js';
 import { partyNames } from './gear/carry-parts/party-names.js';
 import { mountRowsOf, readerLoad } from './queries-parts/own-load.js';
+import { placeWords } from './mount-load.js';
 
-// "stabled at the Stray Oar", "left in Low Ford" → the place; any other text is the place as written.
-const AT = /^\s*(?:(?:stabled|left|kept|tied|tethered|waiting|boarded|housed)(?:\s+up)?\s+)?(?:at|in)\s+/i;
 const placeKey = text => foldKey(text).replace(/^the\s+/, '');
 
 // The place a `where` names: one the Bag already has when it is that one (a leading "the" does not count).
 function placeOf(where, known) {
-    const said = String(where).replace(AT, '').trim() || String(where).trim();
+    const said = placeWords(where);
     const found = known.find(place => placeKey(place) === placeKey(said));
     if (found === undefined) known.push(said);
     return found ?? said;
@@ -31,11 +30,12 @@ function ownerOf(where, people, query) {
     return companion ? String(companion.id) : 'party';
 }
 
-/** `[{ name, carry, where, owner, place }]` for every mount row, in story order: `place` null while it is with the party (`owner` 'party' or a companion's ID), else where it is stabled. `people`: `[{ id, name }]`; `known`: the places the Bag has. */
+/** `[{ key, name, carry, where, owner, place }]` for every mount row (`key`: its row's key under /domains/scene/mounts, what a stack's `on` holds), in story order: `place` null while it is with the party (`owner` 'party' or a companion's ID), else where it is stabled. `people`: `[{ id, name }]`; `known`: the places the Bag has. */
 export function storyMountsOf(state, tools, env, { people = [], known = [] } = {}) {
     const held = state?.domains?.scene?.mounts;
     if (!held || !Object.keys(held).length) return [];
     const rows = mountRowsOf(tools).filter(row => typeof row?.name === 'string' && row.name.trim() !== '');
+    const keys = Object.entries(held).filter(([, row]) => row && typeof row === 'object' && !Array.isArray(row) && typeof row.name === 'string' && row.name.trim() !== '').map(([key]) => key);
     if (!rows.length) return [];
     const { animals } = readerLoad(state, tools, env);
     const query = (name, args) => tools?.query?.(name, args);
@@ -43,7 +43,7 @@ export function storyMountsOf(state, tools, env, { people = [], known = [] } = {
     return rows.map((row, n) => {
         const where = String(row.where ?? '');
         const withParty = animals[n].withParty;
-        return { name: row.name, carry: animals[n].carry, where, owner: withParty ? ownerOf(where, people, query) : 'party', place: withParty ? null : placeOf(where, places) };
+        return { key: keys[n], name: row.name, carry: animals[n].carry, where, owner: withParty ? ownerOf(where, people, query) : 'party', place: withParty ? null : placeOf(where, places) };
     });
 }
 

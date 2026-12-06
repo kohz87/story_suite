@@ -39,11 +39,10 @@ export function mountFinder(mounts) {
 
 /**
  * Marks the parsed carriers that are story mounts (`story`: the mount's name; its kind and number are the mount's) and refuses what may not
- * be written: a mount inside a carrier, written twice, or with an item or a bag under it. `fail(index, message)` (index from 0).
+ * be written: a mount inside a carrier, or written twice. What is written under one is what is loaded on it (`on`, mount-load.js). `fail(index, message)` (index from 0).
  */
-export function markMounts({ carriers, groups }, find, fail) {
+export function markMounts({ carriers }, find, fail) {
   const seen = new Map();
-  const inside = name => `${name} is a story mount: put what it carries under the person or place it is with.`;
   for (const carrier of carriers.values()) {
     const mount = find(carrier.name);
     if (!mount) continue;
@@ -51,15 +50,6 @@ export function markMounts({ carriers, groups }, find, fail) {
     if (carrier.parent) fail(carrier.line - 1, `${mount.shown} is a story mount: it goes right under a person or a place.`);
     if (seen.has(mount.name)) fail(carrier.line - 1, `${mount.shown} is a story mount and is on line ${seen.get(mount.name)} already: write it once.`);
     else seen.set(mount.name, carrier.line);
-  }
-  const holder = keys => keys.map(key => carriers.get(key)).find(carrier => carrier?.story);
-  for (const carrier of carriers.values()) {
-    const above = carrier.parent ? holder([carrier.parent]) : null;
-    if (above) fail(carrier.line - 1, inside(above.name));
-  }
-  for (const group of groups) {
-    const mount = holder(group.chain);
-    if (mount) for (const item of group.items) fail(item.line - 1, inside(mount.name));
   }
 }
 
