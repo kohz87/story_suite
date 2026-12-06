@@ -22,11 +22,15 @@ Branch `cartload` (this worktree). Nothing pushed. One static rule mark, `cartLo
 
 New: `tests/modules/inventory/cartload-load.test.js` (9), `cartload-bag.test.js` (4), `cartload-gift.test.js` (6), `cartload-lines.test.js` (6). Each rule has a marked case and an unmarked case (an older reply is unchanged); 1 and 6 also have swipe, swipe back, Re-read, middle delete (the reply that made the cart or the gift), rewind/reload equal to live; 1 has the dangling-`on` case.
 
-Changed tests: `items-here.test.js` (a `~` line from another place now finds the stored stack: that is item 3; the `-` line is still out of reach), `bag-story-mounts.test.js` (items under a mount header are now allowed), `bag-text-ops.js`'s loose-destination key (code), `keep-blocks-main.json` stateHash lines.
+Changed tests: `items-here.test.js` (a `~` line from another place now finds the stored stack: that is item 3; the `-` line is still out of reach), `bag-story-mounts.test.js` (items under a mount header are now allowed), `scene/domains/module.test.js` (the command list has `inventory.mountGone`), `keep-blocks-main.json` stateHash lines.
 
 TEST_COUNTS_PLACEHOLDER
 
 ## Not done or unsure
+
+- A dangling `on` (the reply that made the mount deleted) is carried loose and keeps its key; if a later reply adds a mount of the same name it gets the same `m:<name>` key and that old load lands on it. I left that as is (it is the same story's cart coming back); say if you want the key made unique.
+- A gift to an NPC State person who is not travelling with you becomes a stack they own; it shows in neither the Bag text nor the narrator's tail (a keepsake would at least be in their dossier). I did not change that.
+- The Bag text's rename of a loaded mount's header needed a fix in `bag-text-plan.js` (`mountRenames`): a renamed header is the mount renamed when the lines under it are the lines that were under the old header. Tested.
 
 - A mount that a companion rides: items loaded on it stay owned by `party` (load counted as the reader's while it travels with the party), not the rider's. The text writes them under the mount's header wherever that is.
 - A mount's load is not split by owner in the Bag text when the header moves to a companion; the `owner` field is not changed.

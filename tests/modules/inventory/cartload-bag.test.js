@@ -101,3 +101,14 @@ test('textLoads: a stabled mount\'s load is not the reader\'s', async t => {
   const real = host.sdk.query('inventory.loads')[0];
   assert.equal(textLoads(plan.parsed, model, 'Marlow')[0].load, real.load);
 });
+
+test('a loaded mount\'s header renamed with its lines still under it is the mount renamed, not a new carrier', async t => {
+  const host = await story(t);
+  const plan = await save(host, text => text.replace('> Piebald ox | ', '> Spotted ox | ').replace('> Piebald ox > Sack of barley', '> Spotted ox > Sack of barley'));
+  assert.deepEqual(plan.mounts, [{ mount: 'Piebald ox', name: 'Spotted ox' }]);
+  assert.equal(plan.payload, null, 'no carrier made, nothing moved');
+  assert.equal(host.sdk.query('mounts.list')[0].name, 'Spotted ox');
+  assert.equal(stack(host, 'Dried plums').on, 'm:piebald ox');
+  assert.equal(stacksNamed(host, 'Spotted ox').length, 0, 'no carrier item');
+  await same(t, host, 'renamed');
+});

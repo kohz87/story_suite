@@ -7,6 +7,8 @@ import { createHost } from '../../../testkit/index.js';
 import { reply, notUsed, stacksNamed, fresh } from './bag-flow.helpers.js';
 import { reload, clone } from '../../core/helpers/timeline.js';
 import { inventoryTail } from '../../../modules/inventory/index.js';
+import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
+import { planBagText } from '../../../modules/inventory/bag-text-plan.js';
 
 const CART = ['+ mount Peat handcart | kind: cart | where: led by you', '+ item Dried plums | qty: 3 | on: Peat handcart'];
 const load = host => host.sdk.query('inventory.loads')[0].load;
@@ -96,6 +98,39 @@ test('a mount removed with the party leaves its load loose; removed while stable
   await same(t, host, 'removed');
 });
 
+test('a middle delete of an earlier load after the mount was removed still removes the mount and leaves the rest where it was stabled', async t => {
+  for (const stabled of [true, false]) {
+    const host = await started(t);
+    await host.send('Salt.', reply('Salt it.', ['+ item Salt | qty: 2 | on: Peat handcart']));
+    if (stabled) await host.send('Stable.', reply('You stable it.', ['~ mount Peat handcart | where: stabled at Reed Barn']));
+    await host.send('Lose.', reply('The cart is gone.', ['- mount Peat handcart']));
+    await host.st.deleteMessage(indexOf(host, 'Salt it.'));
+    assert.equal(host.sdk.query('mounts.list').length, 0, `the mount is gone (${stabled ? 'stabled' : 'with you'})`);
+    assert.deepEqual([plums(host).on, plums(host).place], [undefined, stabled ? 'Reed Barn' : undefined]);
+    assert.equal(stacksNamed(host, 'Salt').length, 0);
+    await same(t, host, 'middle delete');
+  }
+});
+
+test('a load whose cart reply was deleted is carried loose: it weighs on you, "- item" reaches it, the Bag text writes it under Carried and an unchanged Save does nothing', async t => {
+  const host = await fresh(t);
+  await host.send('Cart.', reply('You buy a cart.', ['+ mount Peat handcart | kind: cart | where: led by you']));
+  await host.send('Salt.', reply('Salt it.', ['+ item Salt | qty: 2 | on: Peat handcart']));
+  assert.equal(stacksNamed(host, 'Salt')[0].on, 'm:peat handcart');
+  await host.st.deleteMessage(indexOf(host, 'You buy a cart.'));
+  assert.equal(host.sdk.query('mounts.list').length, 0);
+  assert.equal(stacksNamed(host, 'Salt')[0].on, 'm:peat handcart', 'the key dangles');
+  assert.equal(load(host), 2, 'it weighs on you');
+  const model = host.sdk.query('inventory.bagEdit', { people: [] });
+  const start = bagText(model, { reader: 'Marlow' });
+  assert.match(start.text, /\[Carried\]\nSalt \| 2 \|/);
+  const plan = planBagText(model, start, start.text, { reader: 'Marlow', people: [] });
+  assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []]);
+  await host.send('Eat.', reply('You eat.', ['- item Salt | qty: 1']));
+  assert.equal(stacksNamed(host, 'Salt')[0].qty, 1);
+  await same(t, host, 'dangling');
+});
+
 test('a reply without the mark reads "on:" as it did: carried loose; swipe, Re-read, middle delete and reload equal live', async t => {
   const host = await fresh(t);
   const { setRuleMarks } = host.store;
@@ -109,7 +144,7 @@ test('a reply without the mark reads "on:" as it did: carried loose; swipe, Re-r
   assert.match(notUsed(host).join('\n'), /No one with you has Peat handcart to load it on, so it is carried loose/);
 });
 
-test('swipe, swipe back, Re-read, middle delete (the reply that made the cart) and rewind equal live', async t => {
+test('swipe, swipe back, Re-read and a middle delete (the reply that made the cart) equal live', async t => {
   const host = await started(t);
   await host.send('Salt.', reply('Salt it.', ['+ item Salt | on: Peat handcart']));
   await host.send('Walk.', reply('You walk.', ['+ coin 1']));
@@ -124,6 +159,6 @@ test('swipe, swipe back, Re-read, middle delete (the reply that made the cart) a
   // the reply that made the cart is deleted: what was loaded on it is carried loose (a dangling `on` reads as loose)
   await host.st.deleteMessage(indexOf(host, 'The yard.'));
   assert.equal(host.sdk.query('mounts.list').length, 0);
-  assert.ok(load(host) >= 0);
+  assert.equal(plums(host), undefined, 'the load reply went with the cart reply');
   await same(t, host, 'the cart reply deleted');
 });
