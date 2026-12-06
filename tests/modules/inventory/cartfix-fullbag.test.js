@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fullBag, textOf, planOf, saveOf, same, SAI } from './cartfix-fullbag.helpers.js';
-import { stacksNamed, kept } from './bag-flow.helpers.js';
+import { stacksNamed, kept, fresh, reply, writePeople } from './bag-flow.helpers.js';
 
 const OLD = [
   'Purse: 0 gold', '',
@@ -54,12 +54,28 @@ test('edits: her things at another place, gifts, a keepsake into her bag, loads 
   assert.deepEqual([now.errors, now.payload], [[], null]);
 });
 
-test('N4: a take-back owner must be the party or someone travelling with you', async t => {
+test('N4: a take-back owner must be the party or someone travelling with you (the move itself names no owner)', async t => {
   const host = await fullBag(t);
-  const sword = stacksNamed(host, 'Brass whistle')[0];
-  const row = owner => ({ takeBack: [{ ref: 't1', person: SAI.id, name: 'Iron sword', alone: true, owner }], moves: [{ stack: 'new:t1', to: 'carried', container: '', owner: 'npc_nobody' }] });
-  assert.ok(sword);
+  const row = owner => ({ takeBack: [{ ref: 't1', person: SAI.id, name: 'Iron sword', alone: true, owner }], moves: [{ stack: 'new:t1', to: 'carried', container: '' }] });
   const refused = await host.sdk.command('inventory.bagEdit', row('npc_nobody'), { cause: 'ui' });
-  assert.equal(refused.ok, false);
+  assert.equal(refused.ok, false, 'a stranger as owner is refused by the take-back');
   assert.deepEqual(kept(host, 'Sai').map(entry => entry[0]), ['Iron sword'], 'nothing changed');
+  const fine = await host.sdk.command('inventory.bagEdit', row(SAI.id), { cause: 'ui' });
+  assert.equal(fine.ok, true, fine.message);
+});
+
+test('I3: at your limit a keepsake moved into her own bag is hers and accepted; the same one moved to you is refused', async t => {
+  const host = await fresh(t);
+  await writePeople(host, [SAI]);
+  await host.send('Kit.', reply('You pack.', ['+ item Rope x3', '+ item Iron sword | to: Sai', '+ item Canvas satchel | kind: bag | to: Sai']));
+  await saveOf(host, text => text.replace('[Inventory > Rav]', '[Inventory > Rav | 1]'));
+  assert.deepEqual([host.sdk.query('inventory.loads')[0].base, host.sdk.query('inventory.loads')[0].load], [1, 3], 'your limit is 1 and you carry 3');
+  const toYou = planOf(host, text => text.replace('Iron sword | 1 |\n', '').replace('[Inventory > Rav | 1]', '[Inventory > Rav | 1]\nIron sword | 1 |'));
+  assert.deepEqual(toYou.errors, []);
+  const refused = await host.sdk.command('inventory.bagEdit', toYou.payload, { cause: 'ui' });
+  assert.equal(refused.ok, false, 'to you it is held to your limit');
+  assert.deepEqual(kept(host, 'Sai').map(entry => entry[0]), ['Iron sword']);
+  await saveOf(host, text => text.replace('Iron sword | 1 |\n', '').replace('[Inventory > Sai > Canvas satchel | 5]', '[Inventory > Sai > Canvas satchel | 5]\nIron sword | 1 |'));
+  assert.deepEqual([kept(host, 'Sai').length, stacksNamed(host, 'Iron sword')[0].owner], [0, SAI.id], 'into her satchel: hers, whatever your limit');
+  await same(t, host, 'at the limit');
 });

@@ -82,6 +82,10 @@ test('the same bag name under two owners is two carriers written plain; "(2)" on
   // a header found only once elsewhere is that carrier moved; with one under each owner the one under the same owner is it
   const moved = planOf(model, t => t.replace('[Inventory > Rav > Ys pack | 10]', '[Inventory > Rav > Ys pack | 12]'));
   assert.deepEqual(moved.payload, { carriers: { set: [{ stack: 'rpack', carry: 12 }] } });
+  // a header moved to a place, with the same name under another owner: the one name found only once there is that carrier moved, nothing made or deleted
+  const away = planOf(model, t => t.replace('[Inventory > Rav > Ys pack | 10]', '[Place > Bluewatch cottage > Ys pack | 10]'));
+  assert.deepEqual(away.errors, []);
+  assert.deepEqual(away.payload, { moves: [{ stack: 'rpack', to: 'left', place: 'Bluewatch cottage' }] }, 'one move of the reader\'s pack, no containers.add, no delete, hers untouched');
   const lent = planOf(mockModel(), t => t.replace('[Inventory > Rav > Leather pack | 10]', '[Inventory > Ys > Leather pack | 10]').replace('[Inventory > Rav > Leather pack > Food]', '[Inventory > Ys > Leather pack > Food]'));
   assert.deepEqual(lent.payload, { moves: [{ stack: 'pack', to: 'carried', container: '', owner: 'npc_ys' }] });
 });
