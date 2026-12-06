@@ -17,9 +17,10 @@ const carrierOfRow = (inventory, row) => carrierOf(inventory, inventory?.stacks?
 /**
  * The phrases of `rows` (one owner's carried rows, not worn) as the tail tells them: the loose ones first (`asOne` joins same-named ones),
  * then each carrier that holds something, "in X:" for a bag and "on X:" for a mount or cart, with what it holds (a carrier inside it after
- * it). A carrier that holds nothing is a loose thing. `noteChars` as itemPhrase takes it.
+ * it). A carrier that holds nothing is a loose thing. `noteChars` as itemPhrase takes it; `mountOf(row)` the story mount a loose row is loaded on
+ * (its name) or null.
  */
-export function carriedPhrases(inventory, rows, { asOne = list => list, noteChars = 40 } = {}) {
+export function carriedPhrases(inventory, rows, { asOne = list => list, noteChars = 40, mountOf = () => null } = {}) {
   const ids = new Set(rows.map(row => row.stack));
   const inside = row => (row.in && ids.has(row.in) ? row.in : null);
   const holds = row => rows.some(other => inside(other) === row.stack);
@@ -32,7 +33,13 @@ export function carriedPhrases(inventory, rows, { asOne = list => list, noteChar
     if (phrases.length) out.push(`${SEG}${kind} ${box.name}: ${phrases[0]}`, ...phrases.slice(1));
     for (const row of own.filter(holds)) part(row.stack);
   };
-  out.push(...asOne(rows.filter(row => !inside(row) && !holds(row))).map(row => itemPhrase(row, noteChars)));
+  const free = rows.filter(row => !inside(row) && !holds(row));
+  out.push(...asOne(free.filter(row => !mountOf(row))).map(row => itemPhrase(row, noteChars)));
+  // (what is loaded on a story mount travelling with you: "on Piebald ox: Dried plums ×3")
+  for (const name of [...new Set(free.map(mountOf).filter(Boolean))]) {
+    const phrases = asOne(free.filter(row => mountOf(row) === name)).map(row => itemPhrase(row, noteChars));
+    out.push(`${SEG}on ${name}: ${phrases[0]}`, ...phrases.slice(1));
+  }
   for (const row of rows.filter(row => !inside(row) && holds(row))) part(row.stack);
   return out;
 }

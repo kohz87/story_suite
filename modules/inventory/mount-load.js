@@ -45,6 +45,3 @@ export function standOf(inv, stands, stack) {
     }
     return null;
 }
-
-/** The stacks that are on a stabled mount (not travelling with the party), as a predicate: their load is at the mount's place. */
-export const stabledOf = (inv, stands) => stack => standOf(inv, stands, stack)?.withParty === false;
