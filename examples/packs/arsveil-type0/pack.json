@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.7",
+	"version": "0.1.8",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -17656,6 +17656,18 @@
 						"year": 599,
 						"month": 10,
 						"day": 1
+					},
+					"place": "thousand-sails-hulkrow"
+				},
+				{
+					"label": "Hollow-born",
+					"text": "The dead-cart stopped coming down your lane three nights ago. Nobody decided it; the drivers just stopped turning in at the tannery corner, and nobody left on the lane has the strength to carry their own dead out. You have been lying in the same doorway since the fever took the strength out of your legs. It has burned in you for six days now: sweat gone cold on your neck, a cough that tastes of rust, skin grey and cracked over bones you can count. The fever found what the old bite poison left of you and had very little to fight. You have not eaten in four days. You are so exhausted that lifting your head is a decision. Thirty-two years in Hulkrow, and not one of them ever lit a First Candle for you. The Hollow-born don't get one. Tonight it doesn't seem worth minding.\n\nWhat you can still do is listen. Fog off the river, the slow drip from the eaves, someone two houses down coughing in a rhythm you have learned to count. And past the end of the lane, down where the old fish-steps meet the water, voices that don't belong to anyone dying.\n\nA boat has come in without lamps. Three men, maybe four, grunting under something heavy, swearing at each other in whispers. A crate, from the sound of it, set down on stone and dragged. \"Easy, you fool. You crack one of those eggs and the buyer guts us both.\" Another voice, nervous: \"Nobody comes down here. Whole street's dead.\" A third, laughing low: \"Then it's the safest warehouse in Thousand Sails.\"\n\nThey leave it under the steps with one man to watch it, and the one man sits on it, and after a while the one man starts to cough too.\n\nEggs. Your stomach turns over at the word. You can't remember the last time you ate one; eggs are for people with hens, or coin. Not bread, not the grey crusts the alms-house throws over the wall. A real meal, one, before the end. If you are going to die tonight anyway, you would rather die full.\n\nThe watcher's coughing gets worse. Then it stops.\n\nYou get one hand under you, then the other.",
+					"date": {
+						"year": 608,
+						"month": 11,
+						"day": 14,
+						"hour": 2,
+						"minute": 0
 					},
 					"place": "thousand-sails-hulkrow"
 				}
