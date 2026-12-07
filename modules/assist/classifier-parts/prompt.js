@@ -26,7 +26,7 @@ export const CLASSIFIER_HEAD = [
     'hard: real danger, a skilled opponent or bad conditions (a shot in a gale, lie to a suspicious captain)',
     'very hard: a feat few could do (leap a rooftop gap under fire)',
     'near impossible: almost never works (talk a dragon out of its hoard)',
-    'For a companion, name one of their skills when it is what they use.',
+    'For a companion, name their skill the try uses, never a general word such as magic or combat in its place.',
     'Answer with those lines only, or none.',
     '',
     'The message:',
@@ -48,7 +48,7 @@ function companionsLine(companions) {
         if (next.length > COMPANIONS_CHARS) break;
         line = next;
     }
-    return line ? `Companions here and their skills: ${line}\n` : '';
+    return line ? `Companions here and their skills (name one of these as <skill> for that companion's try when it is what they use): ${line}\n` : '';
 }
 
 /**

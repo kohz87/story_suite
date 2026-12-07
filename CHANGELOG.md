@@ -9,6 +9,9 @@ What changed in each release, in short. The full record of every change is in [t
 - Arsveil-Type0 0.1.8: a third start greeting, "Hollow-born": a dying man in a Hulkrow doorway the night a smugglers' crate of eggs is left unguarded.
 - A milestone or a note (taste, knows, lie, tie) about someone the same reply introduces is no longer refused as "no record yet" when that reply also marks them as present.
 - The cast planner no longer fails while an arc is being planned; it waits its turn.
+- Rolls: a companion's try now uses the ability on their dossier (Water Manipulation, say) instead of a general word like "magic" that rolled at +0.
+- Chatter: every companion travelling with you gets a thought line each reply; an animal's is a feeling or an urge, not words.
+- NPC State: the narrator now records a power someone uses for the first time (a companion's inborn gift too) as an ability on their dossier.
 - Bag: grouped by person (Inventory > name, with Equipment, bags and mounts under it) and Place > place; mules and carts carry things, and a stabled cart keeps its load.
 - Story: things given to a companion go into their bag or Inventory; only weapons and armour become keepsakes; a bag given to them is theirs with room to carry.
 - Story: item lines find a quiver or bag by a shorter name, update things you left somewhere, and arrows or bolts bought by the dozen stack in one row.

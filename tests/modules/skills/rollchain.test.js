@@ -68,7 +68,7 @@ async function party(t, { answer = THREE } = {}) {
 test('a reader try and two companion tries roll in order with their own ranks, numbered under [Happened]', async t => {
     const world = await party(t);
     const { request } = await world.host.send('I loose; Wren calls the storm; Odo breaks the door.', 'It all happens.');
-    assert.match(world.asked.at(-1), /Companions here and their skills: Wren: Stormcall; Odo: Cudgel\n/u);
+    assert.match(world.asked.at(-1), /Companions here and their skills \(name one of these as <skill> for that companion's try when it is what they use\): Wren: Stormcall; Odo: Cudgel\n/u);
     assert.deepEqual(world.rows().map(row => [row.chain, row.who, row.skill]), [[1, 'You', 'Archery'], [2, 'Wren', 'Stormcall'], [3, 'Odo', 'Cudgel']]);
     assert.deepEqual(world.rows().map(row => row.parts.map(part => part.reason)), [['Archery (Adept)'], ['Stormcall (Expert)'], ['Cudgel (Apprentice)']]);
     const [one, two, three] = world.precheck().data.numbered;

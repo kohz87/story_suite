@@ -12,7 +12,7 @@ const [chatterHead, chatterWording] = CHATTER_BLOCKS;
 
 // Written out as they were before the blocks: kinds.js now builds its lines from the blocks, and no golden scenario has these features on.
 const CHOICE_LINE = '? choice Climb the wall (2 to 4 lines at the end: short next moves the reader\'s character could make, at most 80 characters each; the reader picks, code never acts on them)';
-const chatterLine = cap => `~ chatter Name: …a short unspoken thought, one line for each NPC in the scene who has something on their mind, up to ${cap} (only NPCs in the scene, at most 240 characters; nobody hears it, so the story never reacts to it)`;
+const chatterLine = cap => `~ chatter Name: …a short unspoken thought, one line for each NPC in the scene who has something on their mind, and always one for each companion travelling with {{user}} (an animal's is a feeling or an urge, not words), up to ${cap} (only NPCs in the scene, at most 240 characters; nobody hears it, so the story never reacts to it)`;
 
 test('the choice block composes to the choice grammar line byte for byte', () => {
   assert.equal(composeGrammar(choiceHead.text, choiceWording.text, choiceValues()), CHOICE_LINE);

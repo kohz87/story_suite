@@ -11,7 +11,7 @@ const DC_LINE = 'Pick dc from the task and its conditions (dark, weather, ground
 const APPROVED = `No roll (answer: none): talk, questions, plans; moving, looking around, everyday work; a routine use of a skill someone has; anything with little at stake or time to do it right; time the message skips or sums up.
 Roll only tries that could fail, where failing matters: the reader's own, and those of the companions named below. One line per try, in the order the message tells them, at most 5 (at most 3 by the reader). A try whose ending the message already wrote is still rolled:
 ? check <skill> — <what is attempted> | dc: fair|normal|hard|very hard|near impossible | who: <companion's name; leave out for the reader>`;
-const CLOSE = `For a companion, name one of their skills when it is what they use.
+const CLOSE = `For a companion, name their skill the try uses, never a general word such as magic or combat in its place.
 Answer with those lines only, or none.`;
 
 test('the head holds the approved lines verbatim and stays first; the reader\'s skills, then the companions, then the message', () => {
@@ -19,7 +19,7 @@ test('the head holds the approved lines verbatim and stays first; the reader\'s 
     assert.ok(CLASSIFIER_HEAD.includes(`\n${DC_LINE}\nfair:`));
     assert.ok(CLASSIFIER_HEAD.includes(`near impossible: almost never works (talk a dragon out of its hoard)\n${CLOSE}\n\nThe message:`));
     const prompt = classifierPrompt('I loose, and Wren calls the storm.', ['Archery'], [{ name: 'Wren', skills: ['Stormcall', 'Sneaking'] }, { name: 'Odo', skills: [] }]);
-    assert.ok(prompt.startsWith(`${CLASSIFIER_HEAD}\nThe reader's own skills (name one of these as <skill> when it is what the action uses): Archery\nCompanions here and their skills: Wren: Stormcall, Sneaking; Odo\n"""\n`), prompt);
+    assert.ok(prompt.startsWith(`${CLASSIFIER_HEAD}\nThe reader's own skills (name one of these as <skill> when it is what the action uses): Archery\nCompanions here and their skills (name one of these as <skill> for that companion's try when it is what they use): Wren: Stormcall, Sneaking; Odo\n"""\n`), prompt);
     assert.doesNotMatch(classifierPrompt('Hello.', ['Archery'], []), /Companions here/);
 });
 
@@ -28,7 +28,7 @@ test('a full party and a long message stay within the budget, with no name cut i
     const prompt = classifierPrompt('word '.repeat(2000), ['Archery', 'Stealth', 'Lore'], many);
     assert.ok(estimateTokens(prompt) <= PROMPT_BUDGET, `${estimateTokens(prompt)} tokens`);
     const line = prompt.split('\n').find(part => part.startsWith('Companions here'));
-    for (const part of line.slice('Companions here and their skills: '.length).split('; ')) assert.match(part, /^Companion Number\d(?:: Long Skill Name \d+(?:, Long Skill Name \d+)*)?$/u);
+    for (const part of line.slice("Companions here and their skills (name one of these as <skill> for that companion's try when it is what they use): ".length).split('; ')) assert.match(part, /^Companion Number\d(?:: Long Skill Name \d+(?:, Long Skill Name \d+)*)?$/u);
 });
 
 const check = (skill, who) => `? check ${skill} — a try | dc: hard${who ? ` | who: ${who}` : ''}`;
@@ -62,7 +62,7 @@ test('beforeGenerate: the companions present are named with their skills; the re
     };
     const seen = { ...view(), query: (name, args) => answers[name]?.(args) ?? null };
     const out = await part.hooks.beforeGenerate(seen, { type: 'normal' });
-    assert.match(callModel.calls[0].prompt, /\nCompanions here and their skills: Wren: Stormcall\nThe story just before the message: "The yard."\n"""/u);
+    assert.match(callModel.calls[0].prompt, /\nCompanions here and their skills \(name one of these as <skill> for that companion's try when it is what they use\): Wren: Stormcall\nThe story just before the message: "The yard."\n"""/u);
     assert.doesNotMatch(callModel.calls[0].prompt, /Odo/u);
     assert.deepEqual(out.lines, [CHAIN_LINE]);
     assert.equal(CHAIN_LINE, '[Happened] numbers the rolls made for the reader\'s message. Tell the message in order, each rolled try as its roll says, even where the message wrote another ending, and write no new check line for those tries. After a failure, go on to the next try only if it still makes sense; if it cannot, or the reader would now want to choose, stop there and write `- check <number> — not reached` for each roll left untold.');
