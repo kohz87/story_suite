@@ -129,6 +129,9 @@ export const RULE_LINES = Object.freeze({
     // `~ npc Ys | look: …` for a person in no form or a form on their own body (a tail) sets their Look and Wears from the line, and only a different
     // body's form (a dragon) takes it as that form's look (NPC State meters/npc-lines-parts/look-base.js); a reply with no mark reads it as before.
     lookBase: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
+    // (owner, 7 Dec) under lookBase, a look line naming no body trait the split knows and nothing worn (a creature: "Waist-high violet thunderbird with a six-foot
+    // wingspan") is their Look, not their Wears with the Look blanked (NPC State meters/npc-lines-parts/look-base.js); a reply with no mark reads it as before.
+    lookBodyless: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
     npcLooks: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'looks'),
     // `! time +453d 6:15 am` (a stretch, then a bare clock time or part of the day) is read as `! time +453d` then `~ time 6:15 am` (Story Director tracker/time-parts/stretch-clock.js).
     // A reply with no mark reads the whole as a clock time, as before. Any time line counts, as for `clockFace`, so an old reply with one never gains it on Continue or Re-read.

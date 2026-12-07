@@ -6,6 +6,7 @@
 import { withSplitLook } from '../../appearance/appearance-fill.js';
 import { normalizeAppearanceModel } from '../../appearance/appearance-model.js';
 import { formKey, stripOverallPrefix } from '../../appearance/appearance-text.js';
+import { CHANGEABLE_PRESENTATION } from '../../appearance/appearance-physical.js';
 
 // The words that start what someone wears inside one clause of a look line.
 export const WEAR_CUT = /\s+(tucked (?:inside|into)|dressed in|clad in|garbed in|wrapped in|wearing)\s+/gi;
@@ -19,7 +20,10 @@ export function baseLookFields(text, dossier, rules = []) {
     const cut = rules.includes('lookWear') ? text.replace(WEAR_CUT, '; $1 ') : text;
     const look = form ? stripOverallPrefix(cut, form.appearance) || cut : cut;
     const split = withSplitLook({ ...dossier, appearanceForms: [], currentForm: '', currentFormUnknown: false, overallAppearance: '', appearance: look });
-    const fields = { overallAppearance: split.overallAppearance || '', appearance: split.appearance };
+    // (rule mark `lookBodyless`; owner, 7 Dec: a thunderbird's "Waist-high violet thunderbird with a six-foot wingspan" names no trait the split knows and
+    // nothing worn, so it went to Wears and blanked the Look) a line with no body piece and no clothing, gear or condition word is their Look.
+    const bodyless = rules.includes('lookBodyless') && !split.overallAppearance && !CHANGEABLE_PRESENTATION.test(look);
+    const fields = bodyless ? { overallAppearance: look, appearance: look } : { overallAppearance: split.overallAppearance || '', appearance: split.appearance };
     // (a raw current form the read folds away, "Human", is cleared so the Look and Wears written here are what shows)
     if (!model.currentForm && String(dossier?.currentForm ?? '').trim()) fields.currentForm = null;
     return fields;
