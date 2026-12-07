@@ -33,6 +33,8 @@ test('a creature look wrapped in something is not taken whole as the Look', asyn
     const s = await begin();
     await s.say(['~ npc Pell | look: Waist-high violet stormbird wrapped in a woollen blanket']);
     assert.doesNotMatch(him(s).overallAppearance || '', /blanket/);
+    await s.say(['~ npc Pell | look: Wrapped in a woollen blanket, a waist-high violet stormbird']);
+    assert.doesNotMatch(him(s).overallAppearance || '', /blanket/);
     same(s);
 });
 
