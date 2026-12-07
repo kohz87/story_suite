@@ -29,6 +29,13 @@ test('a look naming clothes still splits as before', async () => {
     same(s);
 });
 
+test('a creature look wrapped in something is not taken whole as the Look', async () => {
+    const s = await begin();
+    await s.say(['~ npc Pell | look: Waist-high violet stormbird wrapped in a woollen blanket']);
+    assert.doesNotMatch(him(s).overallAppearance || '', /blanket/);
+    same(s);
+});
+
 test('without lookBodyless the line goes to Wears and blanks the Look, as before, live and on Re-read', async () => {
     const s = await begin();
     const restore = unmarked(s.host, 'lookBodyless');

@@ -22,7 +22,8 @@ export function baseLookFields(text, dossier, rules = []) {
     const split = withSplitLook({ ...dossier, appearanceForms: [], currentForm: '', currentFormUnknown: false, overallAppearance: '', appearance: look });
     // (rule mark `lookBodyless`; owner, 7 Dec: a thunderbird's "Waist-high violet thunderbird with a six-foot wingspan" names no trait the split knows and
     // nothing worn, so it went to Wears and blanked the Look) a line with no body piece and no clothing, gear or condition word is their Look.
-    const bodyless = rules.includes('lookBodyless') && !split.overallAppearance && !CHANGEABLE_PRESENTATION.test(look);
+    // (a line lookWear cut at a wear word, "wrapped in a blanket", wears something: it splits as before)
+    const bodyless = rules.includes('lookBodyless') && cut === text && !split.overallAppearance && !CHANGEABLE_PRESENTATION.test(look);
     const fields = bodyless ? { overallAppearance: look, appearance: look } : { overallAppearance: split.overallAppearance || '', appearance: split.appearance };
     // (a raw current form the read folds away, "Human", is cleared so the Look and Wears written here are what shows)
     if (!model.currentForm && String(dossier?.currentForm ?? '').trim()) fields.currentForm = null;
