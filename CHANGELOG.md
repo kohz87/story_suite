@@ -7,6 +7,8 @@ What changed in each release, in short. The full record of every change is in [t
 - Rolls: the roll picker now sees where you are, the time, the weather and how the last reply ended, so it sets harder rolls for dark, storms or skilled foes.
 - Arsveil-Type0 0.1.7: the four lore Briefs (twin, egg, foundling, bonded beast) are replaced by one always-on line; press Update the lorebook in Settings › Packs.
 - Arsveil-Type0 0.1.8: a third start greeting, "Hollow-born": a dying man in a Hulkrow doorway the night a smugglers' crate of eggs is left unguarded.
+- A milestone or a note (taste, knows, lie, tie) about someone the same reply introduces is no longer refused as "no record yet" when that reply also marks them as present.
+- The cast planner no longer fails while an arc is being planned; it waits its turn.
 - Bag: grouped by person (Inventory > name, with Equipment, bags and mounts under it) and Place > place; mules and carts carry things, and a stabled cart keeps its load.
 - Story: things given to a companion go into their bag or Inventory; only weapons and armour become keepsakes; a bag given to them is theirs with room to carry.
 - Story: item lines find a quiver or bag by a shorter name, update things you left somewhere, and arrows or bolts bought by the dozen stack in one row.

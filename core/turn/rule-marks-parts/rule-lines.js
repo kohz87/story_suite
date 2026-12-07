@@ -209,4 +209,7 @@ export const RULE_LINES = Object.freeze({
     // `kind: bag` makes a bag; a gift `to:` a companion travelling with the reader goes in their bag or loose as theirs (weapons and armour stay keepsakes), a bag given is theirs (inventory story-parts/item-load.js, item-box-near.js,
     // item-stored.js, ammunition.js, item-gift.js). Static: an older reply reads its item lines as it did.
     cartLoad: () => false,
+    // (owner, 7 Dec) a `+ milestone` or a note line (`~ lie|know|taste|tie`) follows the reply's `+ npc`/`~ npc` lines written before it, wherever they were moved
+    // (behind its present lines), so a person that reply makes takes it; never a line written after it (people meters/npc-meters-parts/part.js, notes/npc-notes-kinds-parts/grammar.js; core/turn/capture-each.js). Static: an older reply runs its lines in the order it did.
+    npcFirst: () => false,
 });

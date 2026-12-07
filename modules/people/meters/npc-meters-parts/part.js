@@ -21,6 +21,7 @@ import { withMemories, memoryLine } from '../npc-lines-parts/memory.js';
 import { secretLine } from '../npc-lines-parts/secret.js';
 import { isDiedLine, diedLine } from '../npc-lines-parts/death.js';
 import { toNamesake } from '../npc-lines-parts/which.js';
+import { NPC_FIRST } from '../../notes/npc-notes-kinds-parts/grammar.js';
 
 
 /**
@@ -108,7 +109,7 @@ export function createNpcPart(hooks = {}) {
         queries,
         kinds: {
             [NPC_KIND]: { grammar: '', heads: ['~ npc', '+ npc'], apply: toNamesake(dispatch), after: ['time', 'present', 'place'] },
-            [MILESTONE_KIND]: { grammar: () => blockText(NPC_GRAMMAR_PROMPT_BLOCKS, 'npc-state.line.milestone'), apply: toNamesake(captureLine), feature: FEATURE_STAGES, after: ['time'] },
+            [MILESTONE_KIND]: { grammar: () => blockText(NPC_GRAMMAR_PROMPT_BLOCKS, 'npc-state.line.milestone'), apply: toNamesake(captureLine), feature: FEATURE_STAGES, after: ['time'], afterMarked: NPC_FIRST },
             ...noteKinds(toNamesake(captureLine)),
             memory: { grammar: '', heads: ['~ memory'], apply: toNamesake(memoryApply), after: ['time', 'present', 'place', 'npc', 'milestone', 'lie', 'know', 'taste', 'tie'] },
             reveal: { grammar: '', heads: ['~ reveal'], apply: toNamesake(secretApply), after: ['time', 'present', 'place', 'npc'] },
