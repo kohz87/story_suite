@@ -21,7 +21,8 @@ export function baseLookFields(text, dossier, rules = []) {
     const look = form ? stripOverallPrefix(cut, form.appearance) || cut : cut;
     const split = withSplitLook({ ...dossier, appearanceForms: [], currentForm: '', currentFormUnknown: false, overallAppearance: '', appearance: look });
     // (rule mark `lookBodyless`; owner, 7 Dec: a thunderbird's "Waist-high violet thunderbird with a six-foot wingspan" names no trait the split knows and
-    // nothing worn, so it went to Wears and blanked the Look) a line with no body piece and no clothing, gear or condition word is their Look.
+    // nothing worn, so it went to Wears and blanked the Look) a line the split gives no body (none it knows, or a person it never splits: a pack cast's
+    // first words, the dead) and with no clothing, gear or condition word is their Look.
     // (a line lookWear cut at a wear word, "wrapped in a blanket", wears something: it splits as before)
     const bodyless = rules.includes('lookBodyless') && cut === text && !split.overallAppearance && !CHANGEABLE_PRESENTATION.test(look);
     const fields = bodyless ? { overallAppearance: look, appearance: look } : { overallAppearance: split.overallAppearance || '', appearance: split.appearance };
