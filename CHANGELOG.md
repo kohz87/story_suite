@@ -11,6 +11,7 @@ What changed in each release, in short. The full record of every change is in [t
 - The cast planner no longer fails while an arc is being planned; it waits its turn.
 - Rolls: a companion's try now uses the ability on their dossier (Water Manipulation, say) instead of a general word like "magic" that rolled at +0.
 - Chatter: every companion travelling with you gets a thought line each reply; an animal's is a feeling or an urge, not words.
+- NPC State: a look line describes only the body someone is in now, so a dragon's size no longer lands in her human form's look.
 - NPC State: a creature's look line (a thunderbird's size, wings and talons) now sets its Look instead of landing in Wears and blanking the Look.
 - NPC State: the narrator now records a power someone uses for the first time (a companion's inborn gift too) as an ability on their dossier.
 - Bag: grouped by person (Inventory > name, with Equipment, bags and mounts under it) and Place > place; mules and carts carry things, and a stabled cart keeps its load.
