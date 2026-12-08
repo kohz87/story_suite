@@ -2,7 +2,7 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
-## Unreleased
+## 0.1.10 — 8 Dec 2026
 
 - Rolls: the roll picker now sees where you are, the time, the weather and how the last reply ended, so it sets harder rolls for dark, storms or skilled foes.
 - Arsveil-Type0 0.1.7: the four lore Briefs (twin, egg, foundling, bonded beast) are replaced by one always-on line; press Update the lorebook in Settings › Packs.

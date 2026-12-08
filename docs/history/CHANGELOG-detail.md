@@ -2,7 +2,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 # Changelog
 
-## Unreleased (detail)
+## 0.1.10 (detail) — 8 Dec 2026
 
 - NPC State lines rule, forms (owner approved 7 Dec): after "…when they return to their own body, write | form: own." adds "A look: is only the body they are in now; never describe another form in the same look." (a played chat wrote both a drake's and a human body into the human form's look). Goldens re-recorded for this line only.
 - **lookBodyless** (rule mark on `~ npc` lines with a look label, 7 Dec, from a played chat): under lookBase, a look line with no body piece the split knows (PHYSICAL_TRAITS) and no clothing, gear or condition word (CHANGEABLE_PRESENTATION) is the Look (overallAppearance and appearance both the line); before, the split moved nothing, so the line went to Wears and the Look was set to ''. meters/npc-lines-parts/look-base.js. keep-blocks state hashes and no-kind-identity mark names patched for the mark only.
