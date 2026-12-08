@@ -42,6 +42,8 @@ export function createPrefixMemo(s, deps) {
         if (state !== null && typeof state === 'object') replans.set(state, found);
         for (const { at, value, replan } of passed) {
             if (run[at] === undefined || value === null || typeof value !== 'object' || chain(arr, at).from !== from) continue;
+            // (a reply that changed nothing hands the same state object on: its replan point is kept once, never written over with another's)
+            if (replans.has(value) && replans.get(value) !== replan) continue;
             const key = keyOf(run[at]);
             if (cache.has(key)) continue;
             deepFreeze(value);

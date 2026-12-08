@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { story } from './store.helpers.js';
 import { fullReplay } from './helpers/store-chat.js';
 import { createHost } from '../../testkit/index.js';
+import { readRecord } from '../../core/persist.js';
 import { clone, nativeModule, reload, rulesModule } from './helpers/timeline.js';
 
 // A module whose capture lines each store a guarded block (hasMeta): a reply holding one is never stepped from the reply before.
@@ -101,3 +102,37 @@ test('guarded replies before the newest checkpoint: one replay keeps the states 
         assert.equal(warm.get(i), truth, `message ${i}`);
     }
 });
+
+// A hand-damaged reply (a block that no longer applies, its rev at or below the story's) lowers the replan point without changing the
+// state: the reply after it hands the same state object on. The replan point a timeline witness reports after a rebuild is what 0.1.10 gave.
+async function damagedChat() {
+    const host = await createHost({ modules: [rulesModule(), nativeModule().def], storeOptions: { checkpointEvery: 3 } });
+    await host.send('Start.', 'The start.');
+    for (let i = 0; i < 3; i++) await host.send(`Go ${i}.`, `Reply ${i}.\n\n<Changes>\n+ coin 1\n</Changes>`);
+    const k = host.ctx.chat.length - 1;
+    host.ctx.chat[k].extra.storySuite = { ...structuredClone(host.ctx.chat[k].extra.storySuite), ops: [{ op: 'replace', path: '/domains/nope/x', value: 1 }, { op: 'replace', path: '/meta/rev', value: 1 }], receipts: [], spans: [] };
+    host.store.rebuild();
+    for (let i = 3; i < 12; i++) await host.send(`Go ${i}.`, `Reply ${i}.\n\n<Changes>\n+ coin 1\n</Changes>`);
+    host.store.rebuild();
+    host.store.head();
+    return { host, k };
+}
+const witnessAt = (host, index) => { const source = host.store.sourceAt(index); return host.store.witnessScope(() => JSON.stringify(host.store.prefixWitness({ sid: source.sid, swipeKey: source.swipeKey, op: 0 }))); };
+
+for (const [name, read, ask, expected] of [
+    ['the damaged reply read first, the reply after it witnessed', k => k, (chat, k) => chat.findIndex((m, i) => i > k && !m.is_user), 8],
+    ['a later reply read first, the damaged reply witnessed', k => k + 2, (chat, k) => k, null],
+]) {
+    test(`a reply that changed nothing keeps the replan point 0.1.10 gave (${name})`, async t => {
+        const { host, k } = await damagedChat();
+        t.after(() => host.close());
+        assert.ok(readRecord(host.ctx.chat[k]), 'the damaged reply still holds a record');
+        host.store.at(read(k));
+        const q = ask(host.ctx.chat, k);
+        const first = witnessAt(host, q);
+        host.store.rebuild();
+        host.store.head();
+        assert.equal(witnessAt(host, q), first, 'the witness is the same');
+        assert.equal(host.store.replansFrom(), expected);
+    });
+}
