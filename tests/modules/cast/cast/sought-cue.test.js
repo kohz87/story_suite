@@ -10,7 +10,7 @@ const healer = readEntry({ pack: 'demo', packVersion: '1', id: 'wen', name: 'Wen
 const touches = text => kindTouches(healer, text);
 
 test('a cue then the calling fires, in any case and close variants', () => {
-    for (const text of ['I am looking for a healer.', 'LOOK FOR the healer', 'We need a healer now', 'Who can heal? Anyone who is a healer', 'where can I find a healer?', 'Where would I find a healer?', "Where's the healer", 'Let us hire healers', 'searching for some healer', 'I want a healer', 'send for the healer', 'ask around for a healer', 'Is there a healer around?', 'Are there any healers here']) assert.equal(touches(text), true, text);
+    for (const text of ['I am looking for a healer.', 'LOOK FOR the healer', 'We need a healer now', 'Who can heal? Anyone who is a healer', 'where can I find a healer?', 'Where would I find a healer?', 'I need the healer', 'Help me find the healer', 'I ask the innkeeper for a healer', 'Do you know a healer?', 'Take me to the healer', 'Fetch a healer!', 'I require a healer', 'Where can I get a healer', "Where's the healer", 'Let us hire healers', 'searching for some healer', 'I want a healer', 'send for the healer', 'ask around for a healer', 'Is there a healer around?', 'Are there any healers here']) assert.equal(touches(text), true, text);
 });
 
 test('the calling alone does not fire', () => {
