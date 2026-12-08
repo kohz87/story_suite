@@ -40,7 +40,7 @@ export function releaseStartWorld(ws, start, day) {
 const unread = (ws, text) => { ws.warnings.push(text); (ws.card ??= {})[text] = ''; };
 
 /** Apply `start` = `{ set: ["<condition>@<ref>[: <duration>]"], facts: ["<fact id>"] }` on `day`. */
-export function applyStartWorld(ws, start, day) {
+function applyStartWorld(ws, start, day) {
     for (const text of list(start?.set)) {
         const parsed = conditionString(text);
         const declared = parsed ? ws.declared.get(parsed.name) : null;

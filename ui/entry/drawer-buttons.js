@@ -2,7 +2,7 @@
 // Settings (the view's overlay) and Open Story Suite. NPC State's own settings section goes into the same drawer (it moves in when it mounted first).
 
 export const DRAWER_ROW_ID = 'story-suite-next-drawer';
-export const DRAWER_ID = 'story_suite_v2_drawer';
+const DRAWER_ID = 'story_suite_v2_drawer';
 const NPC_SETTINGS_ID = 'people_settings';
 
 function el(doc, tag, className, text) {

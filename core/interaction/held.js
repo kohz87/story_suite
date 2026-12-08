@@ -8,7 +8,7 @@ const KEY = 'storySuiteInteraction';
 const plain = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** The held marker of reply `sid` unless its settle has been kept on the reply since (`receipts`), else null. */
-export function heldForSid(meta, sid, receipts = []) {
+function heldForSid(meta, sid, receipts = []) {
     const held = typeof sid === 'string' ? meta?.[KEY]?.held?.[sid] : null;
     const payload = settleStep(held?.current)?.payload;
     if (!plain(held) || !payload) return null;

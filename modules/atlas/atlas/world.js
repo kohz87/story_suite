@@ -22,7 +22,7 @@ const byKeyOnce = (names, own) => {
     });
 };
 /** A pack place's content definition id as Story Block normalizes it: `pack.<id>/<slug>`. */
-export const DEFINITION_ID = /^pack\.[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const DEFINITION_ID = /^pack\.[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const positive = value => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null);
 
 /**

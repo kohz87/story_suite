@@ -7,7 +7,7 @@ import { applyCastEntry } from '../../modules/people/dossier/cast-dossier-parts/
 import { createNpcRecord, normalizeNpcRecord } from '../../modules/people/core/core.js';
 
 /** The record fields a world cast entry fills, in the order the panel lists them. */
-export const SEEDED_FIELDS = Object.freeze([
+const SEEDED_FIELDS = Object.freeze([
     'role', 'species', 'gender', 'age', 'apparentAge', 'homeBase', 'status', 'abilities', 'keepsakes', 'keyRelationships',
     'overallAppearance', 'appearance', 'appearanceForms', 'speech', 'personality', 'background', 'behaviorProfile', 'mannerisms',
     'relationshipSummary', 'birthDate', 'goal', 'location', 'relationship', 'meterSetup', 'secrets', 'customFields',

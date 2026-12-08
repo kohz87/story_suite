@@ -3,7 +3,7 @@
 import { preview } from '../../inspect.js';
 import { el } from './shared-dom.js';
 
-export const MARKS = { add: '+', remove: '−', change: '~' };
+const MARKS = { add: '+', remove: '−', change: '~' };
 
 // A row of the look's list card: the mark in a tile, the path (raw, so monospace) and the values.
 export function diffLine(doc, entry) {

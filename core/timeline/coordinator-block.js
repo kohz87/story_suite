@@ -10,7 +10,7 @@
 /** The waits before each new try of a transient failure, in milliseconds (a try after the last one gives up). */
 export const RETRY_SCHEDULE_MS = Object.freeze([2000, 5000, 15000]);
 const TRANSIENT = Object.freeze(['FAILED', 'STALE']);
-export const transientCode = code => TRANSIENT.includes(code);
+const transientCode = code => TRANSIENT.includes(code);
 
 const trim = text => String(text ?? '').trim().replace(/[.\s]+$/, '');
 

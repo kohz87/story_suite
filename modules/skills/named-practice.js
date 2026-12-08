@@ -8,7 +8,7 @@ import { draftSkills } from './draft.js';
 import { practiseOnce } from './use-command.js';
 
 /** The rule mark this step needs on its reply. */
-export const NAMED_RULE = 'namedPractice';
+const NAMED_RULE = 'namedPractice';
 
 /** The ids of the straining skills (with `pass`, the rule mark skillsPass: of every skill) in `rows` that `text` names in backticks (the hidden change block left out). Pure. */
 export function namedSkills(text, rows, pass = false) {

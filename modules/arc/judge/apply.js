@@ -13,7 +13,7 @@ const JUDGED = new Set(['beat', 'clock', 'agenda']);
 const EVENT = /^event\s*[:\-–—]?\s*["“'‘](.+?)["”'’]\s*(?:\([^()]*\))?\s*\.?$/i;
 
 /** The note for a refusal outside the adopted event wording (recorded in NSD-WORDING.md). */
-export const reasonNote = (kind, reason) => `Refused: this ${kind} was left out: ${flat(reason, 160).replace(/[.!?]+$/, '')}.`;
+const reasonNote = (kind, reason) => `Refused: this ${kind} was left out: ${flat(reason, 160).replace(/[.!?]+$/, '')}.`;
 
 function noteFor(item, rest, events) {
     const named = EVENT.exec(rest)?.[1]?.trim();

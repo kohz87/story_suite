@@ -90,7 +90,7 @@ function purseOp(model, parsed) {
  * The start text read, with each line's ref and the carriers the Bag has (`known`, for reading the edited text): `{ before, known }`.
  * `model` gives each carrier's kind as stored.
  */
-export function readStart(model, start, ctx = {}) {
+function readStart(model, start, ctx = {}) {
   const before = parseBagText(start.text, { ...ctx, mounts: start.mounts });
   for (const item of before.items) item.ref = start.refs[item.line - 1] ?? null;
   const kinds = new Map((model?.items ?? []).filter(item => item.carrier).map(item => [item.stack, item.carrier.kind]));

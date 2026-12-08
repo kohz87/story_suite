@@ -5,7 +5,7 @@ import { h } from '../../kit/dom.js';
 import { shortName } from '../../../modules/inventory/bag-tree-loads.js';
 
 /** How a person's limit is made: "30 + pack 10 + mare 120". */
-export const limitParts = row => [String(row.base), ...(row.carriers ?? []).map(part => `${shortName(part.name)} ${part.carry}`)].join(' + ');
+const limitParts = row => [String(row.base), ...(row.carriers ?? []).map(part => `${shortName(part.name)} ${part.carry}`)].join(' + ');
 
 /** → the chips for `loads` (`[{ name, load, limit, base, carriers, level }]`, textLoads or inventory.loads). */
 export function bagLoadChips(loads = []) {

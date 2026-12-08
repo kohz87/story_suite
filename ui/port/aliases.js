@@ -6,7 +6,7 @@ const NO = (message) => ({ ok: false, code: 'FAILED', message });
 const RENAMED = Object.freeze({ 'pulse.quiet': 'director.pulse.quiet', 'arc.end': 'director.arc.end' });
 
 /** The names `aliasCommand` answers (the port's `can` counts them). */
-export const ARC_NAMES = Object.freeze(['arc.plan', 'arc.accept', 'arc.discard']);
+const ARC_NAMES = Object.freeze(['arc.plan', 'arc.accept', 'arc.discard']);
 export const ALIAS_NAMES = Object.freeze([...Object.keys(RENAMED), ...ARC_NAMES]);
 
 // Plan the next arc, accept the plan that waits (`text`: the reader's edit of it; `fresh`: an arc of their own), or discard it: the page's planner (modules/arc/controller.js), which writes only through the engine's director.arc.* commands.

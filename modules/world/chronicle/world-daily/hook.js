@@ -22,8 +22,8 @@ import { slotValue } from '../../../../core/slot.js';
 import { ledgerOf } from '../conditions/ledger.js';
 
 const DAY = 1440;
-export const FALLBACK_MINUTES = 60;
-export const FALLBACK_CAUSE = 'world-clock';
+const FALLBACK_MINUTES = 60;
+const FALLBACK_CAUSE = 'world-clock';
 // The receipts that move the clock by a reply's own line (capture.time) or a rule (director.advance, the fallback included).
 const MOVES = new Set(['capture.time', 'director.advance']);
 

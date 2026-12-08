@@ -45,7 +45,7 @@ export function readerLoad(state, tools, env, how = {}) {
 }
 
 /** Whether `weight` more fits the reader's picture: { ok: true } or { ok: false, message } (the Bag's refusal). Nothing weighs 0 and always fits. */
-export function fitsLoad(picture, weight) {
+function fitsLoad(picture, weight) {
     if (!(weight > 0)) return { ok: true };
     if (picture.load + weight <= picture.capacity) return { ok: true };
     return { ok: false, message: `You cannot carry that: ${picture.load} of ${picture.capacity} carried.` };

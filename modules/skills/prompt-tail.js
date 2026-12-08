@@ -7,7 +7,7 @@ import { standingOf } from './row.js';
 import { peopleConditionLine } from './condition-tail-people.js';
 
 /** The most skills one reply's prompt names. */
-export const MAX_TOLD = 8;
+const MAX_TOLD = 8;
 
 /** `context.tail(view)` → `{ lines, optional }`: the skills line (none before the reader has a skill), then the condition line (none when all are well). */
 export function skillsTail(view) {

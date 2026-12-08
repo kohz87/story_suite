@@ -16,7 +16,7 @@ import { HOST, fail, makeId } from './util.js';
 export const stateHash = state => hashJson({ domains: state?.domains ?? {}, claims: state?.meta?.claims ?? {}, proofs: state?.meta?.proofs ?? {} });
 
 /** The guard of a host block made on `state`. */
-export function guardFor(state, predicate) {
+function guardFor(state, predicate) {
     return { owner: HOST, version: 2, epoch: epochOf(state), rulesHash: rulesHashOf(state), inputHash: hashJson({ predicate, stateHash: stateHash(state) }), predicate };
 }
 

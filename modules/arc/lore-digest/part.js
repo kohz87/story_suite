@@ -11,7 +11,7 @@ const tagged = fn => Object.assign(fn, { feature: WORLD_EVENTS_FEATURE });
 const flat = value => String(value ?? '').replace(/\s+/g, ' ').trim();
 
 /** The pack's lore entries `{ title, keys, text, protected }` from the enabled packs' `packs.content({ kind: 'lore' })`, [] when there are none. */
-export function packLoreOf(query) {
+function packLoreOf(query) {
     let list = null;
     try { list = typeof query === 'function' ? query('packs.content', { kind: 'lore' }) : null; } catch { list = null; }
     return (Array.isArray(list) ? list : []).filter(item => item && typeof item === 'object').map(item => ({

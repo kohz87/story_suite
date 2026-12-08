@@ -75,7 +75,7 @@ export function castQuery(state, args, tools) {
 }
 
 /** `director.cast.counts`: how many people the packs put in the world and how many have been met. */
-export function countsQuery(state, _args, tools) {
+function countsQuery(state, _args, tools) {
     if (!onFor(tools)) return null;
     const { total, met } = counts(state?.domains?.cast);
     return deepFreeze({ met, total, unmet: total - met });
@@ -86,7 +86,7 @@ export function countsQuery(state, _args, tools) {
  * "Around here". `heading` is the place and the time of day in one line; `place`, `day` (the time of day) and `dayText` (`day` led by "· " when a
  * place goes before it) are the same in parts, so the screen can cut the place short and drop the day first. `near` counts unmet people at the party's place now (a number only, no names); `metList` the met people's last news.
  */
-export function viewQuery(state, _args, tools) {
+function viewQuery(state, _args, tools) {
     if (!onFor(tools)) return null;
     const slice = state?.domains?.cast;
     const { total, met } = counts(slice);

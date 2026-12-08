@@ -31,7 +31,7 @@ import { arcController } from '../../modules/arc/controller.js';
 import { pageHandles } from '../../modules/people/runtime/handles.js';
 
 /** The page event `port.open` sends when the view's own opener does not open the window (nothing in Story Suite answers it since the old view went; a window no one answers is "not available"). */
-export const OPEN_EVENT = 'story-suite:open';
+const OPEN_EVENT = 'story-suite:open';
 const FAILED = Object.freeze({ ok: false, code: 'FAILED', message: 'The engine could not do that.' });
 
 function failure(error) {

@@ -1,7 +1,7 @@
 // The `profile` settings field type (MODULES §G): a dropdown of SillyTavern's Connection Manager
 // profiles plus "Same as chat", for the connection a module's sdk.callModel uses. It stores the
 // profile's name ('' for the chat's connection). The list is read when the field is drawn
-// (listProfiles: names only, never a profile's address or key). Built with textContent only.
+// (listProfiles: names only, never a profile's address or key).
 
 import { listProfiles, profileName } from '../model-call.js';
 
@@ -37,31 +37,4 @@ export function profileChoices(value, list = listProfiles()) {
     else if (!names.length && !selected) note = PROFILE_TEXT.none;
     else if (!known) note = fill(PROFILE_TEXT.gone, { name: selected });
     return { options, selected, note };
-}
-
-/** The dropdown: a `select` of profileChoices(value); `onChange(name)` gets '' or a profile's name. */
-export function profileSelect(doc, value, onChange, list = listProfiles()) {
-    const { options, selected } = profileChoices(value, list);
-    const select = doc.createElement('select');
-    select.className = 'text_pole';
-    for (const option of options) {
-        const node = doc.createElement('option');
-        node.value = option.value;
-        node.textContent = option.label;
-        select.appendChild(node);
-    }
-    select.value = selected;
-    select.dataset.profile = 'true';
-    select.addEventListener('change', () => onChange(profileName(select.value)));
-    return select;
-}
-
-/** The note under the field's label (a `small`), or null when there is nothing to say. */
-export function profileNote(doc, value, list = listProfiles()) {
-    const { note } = profileChoices(value, list);
-    if (!note) return null;
-    const node = doc.createElement('small');
-    node.className = 'story-suite-profile-note';
-    node.textContent = note;
-    return node;
 }

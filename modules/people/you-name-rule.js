@@ -15,7 +15,7 @@ const list = value => (Array.isArray(value) ? value : []);
 const labelsOf = record => [record?.name, ...list(record?.aliases)].filter(item => typeof item === 'string' && item.trim());
 
 /** The player's name a marked line is read by: the name Edit stored, else the one pinned on the reply ('' when neither). */
-export function playerNameOf(ctx) {
+function playerNameOf(ctx) {
     return String(ask(ctx, 'skills.reader')?.name || ctx?.carrier?.you || '').trim();
 }
 

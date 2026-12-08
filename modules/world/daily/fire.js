@@ -13,7 +13,7 @@ import { neverOpened } from './never-opened.js';
 const DAY = 1440;
 
 /** The chosen outcome (one is certain; none written → none), from the seeded draw `${id}#outcome`. */
-export function pickOutcome(ws, def, day) {
+function pickOutcome(ws, def, day) {
     const list = def.outcomes ?? [];
     if (!list.length) return null;
     const weights = list.map(outcome => weightValue(ws, outcome.weight));

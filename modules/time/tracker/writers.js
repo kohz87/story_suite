@@ -32,7 +32,7 @@ function acceptance(ctx, thread, proofId) {
     if (!cursor(at) || !source(checked.proof.source)) fail(ctx, 'DEPENDENCY_UNAVAILABLE', 'Thread acceptance needs the host cursor and Source.');
     return { source: copy(checked.proof.source), cursor: copy(at), minute: ctx.time(), proof: checked.proof.id };
 }
-export function writeThread(type, ctx, payload) {
+function writeThread(type, ctx, payload) {
     shape(ctx, type, payload);
     const director = ctx.draft('director');
     const prepared = prepareThreadWrite(director, type, payload, ctx.hash);

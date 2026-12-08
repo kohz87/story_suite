@@ -21,7 +21,7 @@ import { eventWords } from '../../daily/event-words.js';
 import { neverOpened } from '../../daily/never-opened.js';
 import { refLabel } from '../../daily/region-label.js';
 
-export const WORLD_EVENT_THEN = 'outcome decided by the world';
+const WORLD_EVENT_THEN = 'outcome decided by the world';
 const MAX = 8;
 const DONE = new Set(['active', 'ended', 'lapsed', 'replaced']);
 const bare = text => String(text ?? '').replace(/[\s.!?…:;,]+$/, '');

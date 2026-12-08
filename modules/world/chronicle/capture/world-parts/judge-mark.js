@@ -8,14 +8,14 @@ import { sha256 } from '../../../hash.js';
 import { conditionKey } from '../../conditions/key.js';
 import { revOf } from '../../domain.js';
 
-export const MAX_PENDING_PER_REPLY = 2;
+const MAX_PENDING_PER_REPLY = 2;
 const SET = /^\+(.+) \((.+)\)$/;
 
 /** The key a verdict is stored under: the first 12 hex digits of the hash of the entry's words, place, factions and start. */
 export const judgeKey = event => sha256(JSON.stringify([event.name, event.summary, event.place, event.factions ?? [], event.since ?? null])).slice(0, 12);
 
 /** Whether the reader has the Director judge new world lines (the chronicle's setting; false where the host gives no settings). */
-export function judgeLinesOn(ctx) {
+function judgeLinesOn(ctx) {
     try { return (typeof ctx?.settings === 'function' ? ctx.settings() : null)?.judge === true; } catch { return false; }
 }
 

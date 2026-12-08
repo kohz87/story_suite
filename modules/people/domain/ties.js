@@ -27,7 +27,7 @@ export function tieKeysOf(people, name) {
 }
 
 /** [{ aId, bId, tags }] for every stored tie between two active people (`ids`), in id order; keys of one person's several names are one tie. */
-export function storedTies(people, ids) {
+function storedTies(people, ids) {
     const out = [];
     for (const id of ids) {
         const ties = readTies(people.bonds?.npcs?.[id]?.ties);

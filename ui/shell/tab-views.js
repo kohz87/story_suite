@@ -17,9 +17,6 @@ import { openWorldEditor } from '../tabs/world/editor.js';
 
 const BUILDERS = { you: youTab, bag: bagTable, here: hereTab, scene: sceneTab, world: worldTab, journal: journalSections };
 
-/** Returns the tab ids that have a built renderer. */
-export const BUILT_TABS = Object.freeze(Object.keys(BUILDERS));
-
 /**
  * Returns `(tab, vm) => node | null`. `ctx` = { port, prefs, go, backStack, doc, width(), focusPerson?() }; null when the tab has no renderer or no view-model.
  * The Bag gets a sheet opener; the Bag's sheets share one bottom-sheet frame.

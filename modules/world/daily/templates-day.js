@@ -16,7 +16,7 @@ import { perHolds, rollOpen, settleOpen } from './open-day.js';
 import { textPlace } from './shown-place.js';
 import { fillSummary } from './event-title.js';
 
-export const DENSITY = Object.freeze({ perRegion: 2, days: 7 });
+const DENSITY = Object.freeze({ perRegion: 2, days: 7 });
 const DEFAULT_CHANCE = Object.freeze({ percent: 70, per: 'season' });
 
 function cooled(ws, def, place, day) {

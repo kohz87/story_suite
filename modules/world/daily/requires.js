@@ -17,7 +17,7 @@ export function boundRef(parsed, bind = {}) {
 }
 
 /** One requirement entry (a threshold, a party term, a condition string or an anchor) on `day`; `def` is whose entry it is. */
-export function entryHolds(ws, text, day, bind, def) {
+function entryHolds(ws, text, day, bind, def) {
     const party = partyTerm(text);
     if (party) return termHolds(ws, party, def, bind);
     if (isThreshold(text)) return thresholdHolds(ws, text);

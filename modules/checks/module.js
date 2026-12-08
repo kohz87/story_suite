@@ -5,7 +5,7 @@ import { part } from './index.js';
 import { applyCheck } from './capture.js';
 import { SUITE_VERSION } from '../../core/version.js';
 
-export const CHECKS_MODULE_ID = 'checks';
+const CHECKS_MODULE_ID = 'checks';
 
 const { grammar, heads } = part.kinds.check; // `grammar` is a function: read when the prompt is built, so a reader's edit applies
 

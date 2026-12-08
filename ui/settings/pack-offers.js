@@ -28,7 +28,7 @@ function actionsOf(item, send) {
 }
 
 /** One block per offer. `ctx.port.command('packs.offer', { op, id, settings })` carries the click to the controller (the same install, Not now and dismiss the old panel calls). */
-export function offerBlocks(offers, ctx = {}) {
+function offerBlocks(offers, ctx = {}) {
   const send = (op, id, extra) => ctx.port?.command?.('packs.offer', { op, id, ...extra });
   return offers.map(item => h(
     'div',

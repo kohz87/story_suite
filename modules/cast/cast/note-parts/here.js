@@ -19,7 +19,7 @@ import { isSettlementKind } from '../../../scene/settlement-kind.js';
 /** At most this many people on the line (each one's face is cut to size in face.js). */
 export const HERE_MAX = 4;
 /** Of them, at most this many at the scene's very place are told what they wear too (face.js `full`); everyone gets their whole look. */
-export const HERE_FULL = 2;
+const HERE_FULL = 2;
 const KINDS = new Set(['figure', 'companion']);
 
 // One instruction, worded for any persona name (no verb agrees with {{user}}); the list follows it. Its words are the prompt block `story-director.cast.here-head`.

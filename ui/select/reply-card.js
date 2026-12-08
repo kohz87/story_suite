@@ -2,7 +2,7 @@
 
 import { oneLine } from '../../core/text.js';
 
-export const CARD_TONES = Object.freeze(['accent', 'bad', 'good', 'info']);
+const CARD_TONES = Object.freeze(['accent', 'bad', 'good', 'info']);
 const ROWS_MAX = 4;
 const ROWS_WIDEST = 8;
 const ROW_TEXT = 120;

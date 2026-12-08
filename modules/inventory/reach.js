@@ -26,7 +26,7 @@ export function atPlace(ctx, place, orStart = false) {
 }
 
 /** The IDs of the people travelling with you (away ones too). */
-export function travellerIds(ctx) {
+function travellerIds(ctx) {
   let rows = null;
   try { rows = ctx.query('people.travelling', { withAway: true }); } catch { rows = null; }
   return new Set((Array.isArray(rows) ? rows : []).map(row => row?.id).filter(Boolean));

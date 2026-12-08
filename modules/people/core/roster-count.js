@@ -5,7 +5,7 @@ const DORMANT_AFTER_DEFAULT = 30;
 
 // Dormant: not in the scene and unseen for `dormantAfter` replies (the "Dormant after" setting, key staleArchiveAfter). Nothing is deleted or hidden; the person
 // counts again the moment the story brings them back (their last-seen reply moves up, or they are present).
-export function isDormantNpc(npc = {}, turn = 0, dormantAfter = DORMANT_AFTER_DEFAULT) {
+function isDormantNpc(npc = {}, turn = 0, dormantAfter = DORMANT_AFTER_DEFAULT) {
     if (npc?.present || npc?.worldActive) return false;
     const limit = Math.max(1, Math.round(Number(dormantAfter) || DORMANT_AFTER_DEFAULT));
     const last = Math.max(Number(npc?.lastSeenTurn || 0), Number(npc?.lastWorldActiveTurn || 0));

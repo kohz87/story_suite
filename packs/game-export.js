@@ -2,7 +2,7 @@
 import { SUITE_VERSION, validatePack } from './validate.js';
 
 /** The `content` sections a game pack may carry that an owner can hold (a section no owner registered is simply not exported). */
-export const GAME_SECTIONS = Object.freeze(['calendar', 'currency', 'economy', 'weather', 'names', 'you', 'pacing', 'start']);
+const GAME_SECTIONS = Object.freeze(['calendar', 'currency', 'economy', 'weather', 'names', 'you', 'pacing', 'start']);
 
 const slug = text => String(text ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 

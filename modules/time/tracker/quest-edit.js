@@ -22,7 +22,7 @@ function setField(fields, name, value) {
 }
 
 /** `quest.edit { id, patch: { title?, summary?, stepIndex?, due?, reward?, difficulty? } }`. */
-export function questEdit(ctx, payload = {}) {
+function questEdit(ctx, payload = {}) {
     const { director, thread } = questOf(ctx, payload);
     const patch = payload.patch && typeof payload.patch === 'object' ? payload.patch : {};
     const fields = { ...(thread.fields ?? {}) };
@@ -57,7 +57,7 @@ export function questEdit(ctx, payload = {}) {
 }
 
 /** `quest.giveup { id }`: the quest closes as given up (the Journal's Closed card says so). */
-export function questGiveUp(ctx, payload = {}) {
+function questGiveUp(ctx, payload = {}) {
     const { director, thread } = questOf(ctx, payload);
     const turn = director.turn?.n ?? 0;
     thread.status = 'resolved';
@@ -68,7 +68,7 @@ export function questGiveUp(ctx, payload = {}) {
 }
 
 /** `quest.delete { id }`: the quest and its step trail are gone, as if the story never offered it. */
-export function questDelete(ctx, payload = {}) {
+function questDelete(ctx, payload = {}) {
     const { director, thread } = questOf(ctx, payload, { closed: true });
     for (const [name, id] of Object.entries(director.keys)) if (id === thread.id) delete director.keys[name];
     for (const [name, step] of Object.entries(director.steps ?? {})) if (step?.thread === thread.id) delete director.steps[name];

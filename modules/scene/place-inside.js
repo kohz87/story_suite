@@ -18,7 +18,7 @@ const kindIn = (kind, ...sets) => words(kind).length > 0 && words(kind).every(wo
 const isSpotKind = kind => kindIn(kind, IN_TOWN, AMBIGUOUS);
 // The first word of a name that tells one town from another ("Bluewatch" of "Bluewatch Village"); '' when it is only a common word.
 const COMMON = new Set(['the', 'old', 'new', 'port', 'fort', 'saint', 'north', 'south', 'east', 'west', 'upper', 'lower', 'great', 'little', 'high', 'low', 'mount', 'black', 'silver', 'stone', 'iron', 'white', 'green', 'red', 'river', 'lake']);
-export function distinctWord(name) {
+function distinctWord(name) {
     const word = foldKey(name).split(/[\s-]+/)[0] ?? '';
     return word.length >= 4 && !COMMON.has(word) ? word : '';
 }

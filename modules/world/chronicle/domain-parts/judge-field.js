@@ -1,7 +1,7 @@
 // The `judge` field of a chronicle entry (switch story-director.world-events, setting "the Director judges new world lines"): a narrator's
 // new world entry waits for the Director's verdict (`pending`, heard as rumour), then holds what the verdict did. Pure.
 
-export const JUDGE_STATES = Object.freeze(['pending', 'accepted', 'reshaped', 'kept', 'refused']);
+const JUDGE_STATES = Object.freeze(['pending', 'accepted', 'reshaped', 'kept', 'refused']);
 const KEY = /^[0-9a-f]{12}$/;
 const MAX_CONDITIONS = 6;
 const MAX_WHY = 200;

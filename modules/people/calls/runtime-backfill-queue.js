@@ -4,7 +4,7 @@
 
 import { FILL_REASON, fillPolicy, fillFailureNote } from '../meters/npc-lines-parts/fill-in.js';
 
-export const BACKFILL_PARALLEL = 3;
+const BACKFILL_PARALLEL = 3;
 const BACKFILL_RETRY_COOLDOWN_MS = 60 * 1000;
 
 /** The one toast for a batch of finished backfills (one name reads as before), or null when none finished. */

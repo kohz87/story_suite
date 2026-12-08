@@ -36,4 +36,3 @@ const STARTERS = [
 
 /** → [{ id, name, about, draft() }]: a fresh draft each time. */
 export const BLOCK_STARTERS = Object.freeze(STARTERS.map(item => Object.freeze({ ...item, draft: () => keyed(item.draft()) })));
-export const STARTER_IDS = Object.freeze(BLOCK_STARTERS.map(item => item.id));

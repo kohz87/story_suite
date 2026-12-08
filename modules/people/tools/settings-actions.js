@@ -22,7 +22,7 @@ function onClick(event) {
 }
 
 /** Binds the three buttons once per page (a second call does nothing). */
-export function bindSettingsActions(doc = globalThis.document) {
+function bindSettingsActions(doc = globalThis.document) {
     if (!doc || doc[GUARD]) return false;
     doc[GUARD] = true;
     doc.addEventListener('click', onClick);

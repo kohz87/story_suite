@@ -7,7 +7,7 @@ import { clean } from '../npc-meters-config.js';
 import { knownPerson } from './stub.js';
 
 const HOW_MAX = 300;
-export const DIED_FALLBACK = 'Died in the story.';
+const DIED_FALLBACK = 'Died in the story.';
 
 /** Whether this parsed `~ npc` line is a death line: its one text slot is the word died (`~ npc Name | died | how: …`). */
 export const isDiedLine = line => line?.kind === 'npc' && line?.op === '~' && /^died\.?$/i.test(String(line?.text ?? '').trim());

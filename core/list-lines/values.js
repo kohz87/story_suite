@@ -15,14 +15,5 @@ export function emptyValue(field) {
     return '';
 }
 
-/** A whole number from what was typed, kept inside min/max; null when it is not one. */
-export function readInt(text, field) {
-    const value = Number(String(text).trim());
-    if (!String(text).trim() || !Number.isFinite(value)) return null;
-    let out = Math.round(value);
-    if (Number.isInteger(field.min)) out = Math.max(field.min, out);
-    if (Number.isInteger(field.max)) out = Math.min(field.max, out);
-    return out;
-}
 
 export const subLabel = (key, sub) => sub.label ?? humanize(key);

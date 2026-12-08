@@ -6,7 +6,7 @@ import { tokenNames } from '../../core/prompt-blocks/fill.js';
 import { estimateTokens } from '../../core/prompt-parts/shared-helpers.js';
 
 /** The reader's words for a module group, in the page's order; a module without one shows its id, after these. */
-export const MODULE_TITLES = Object.freeze({ core: 'Story Suite', scene: 'Scene', inventory: 'Inventory', checks: 'Checks', skills: 'Skills', 'npc-state': 'NPC State', 'story-director': 'Story Director', 'data-modules': 'Data modules', card: 'The play card' });
+const MODULE_TITLES = Object.freeze({ core: 'Story Suite', scene: 'Scene', inventory: 'Inventory', checks: 'Checks', skills: 'Skills', 'npc-state': 'NPC State', 'story-director': 'Story Director', 'data-modules': 'Data modules', card: 'The play card' });
 
 const rank = module => { const at = Object.keys(MODULE_TITLES).indexOf(module); return at < 0 ? Object.keys(MODULE_TITLES).length : at; };
 
@@ -15,7 +15,7 @@ const rank = module => { const at = Object.keys(MODULE_TITLES).indexOf(module); 
  * (`defaultText`, `defaultRaw`), where the text comes from (`source`: 'chat' | 'global' | 'default'), `stale` (written against an older default), its size
  * in tokens, `pinned` (this chat is set back to the built-in text over an all-chats one), `hasGlobal` (there is an all-chats text), whether it is read-only (a format line), the `[[name]]` values it uses and the fixed line shown under it (`format`, or null).
  */
-export function promptRow(block, { chat, global, valuesFor = () => ({}), format = null } = {}) {
+function promptRow(block, { chat, global, valuesFor = () => ({}), format = null } = {}) {
   const values = valuesFor(block);
   const resolved = resolveBlock(block, { chat, global, values });
   const pinned = resolved.pinned === true;

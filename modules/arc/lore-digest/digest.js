@@ -3,7 +3,7 @@
 import { hashJson } from '../../world/hash.js';
 
 export const LINE_CHARS = 100;
-export const DIGEST_KEYS = 4;
+const DIGEST_KEYS = 4;
 
 const firstSentence = text => {
     const flat = String(text).replace(/\s+/g, ' ').trim();

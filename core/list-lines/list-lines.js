@@ -11,7 +11,7 @@ import { emptyValue, subLabel } from './values.js';
  * A list field's sub-fields when it has a text form ([[key, field]], in order), else null: every field
  * of its `of` is text or a whole number (a list holding a switch or a choice has rows only).
  */
-export function listTextFields(field) {
+function listTextFields(field) {
     const f = normalizeField(field);
     if (f?.type !== 'list' || !f.of || typeof f.of !== 'object') return null;
     const subs = Object.entries(f.of).map(([key, sub]) => [key, normalizeField(sub)]);
@@ -19,7 +19,7 @@ export function listTextFields(field) {
 }
 
 // "Name: Days": how one line of a list's text form is written.
-export const lineForm = subs => subs.map(([key, sub]) => subLabel(key, sub)).join(': ');
+const lineForm = subs => subs.map(([key, sub]) => subLabel(key, sub)).join(': ');
 
 /** A list's items as its text form: one per line, the fields in order joined by ": " ("Frostmoon: 30"). */
 export function listToLines(field, items) {

@@ -12,7 +12,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const reason = error => String(error?.message ?? error ?? 'it did not work');
 
 /** The hints kept in the suite's settings: `{ [pack id]: { name, version, format } }`. */
-export function madeHints(settings) {
+function madeHints(settings) {
     const value = settings?.read?.()?.lorebooks;
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }

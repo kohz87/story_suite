@@ -3,7 +3,7 @@
 import { cutPoints } from './extras.js';
 import { YOU_SHORT, YOU_SHORT_CHARS } from './constants.js';
 
-export const WEARING_REFUSED = 'What you wear comes from your equipped gear; write outfit: for clothes that are not gear and look: for how you look now.';
+const WEARING_REFUSED = 'What you wear comes from your equipped gear; write outfit: for clothes that are not gear and look: for how you look now.';
 
 /**
  * The parts of a `~ you` line as the look rules take them: `outfit` and `look` are cut to YOU_SHORT_CHARS code points (a cut one is told),

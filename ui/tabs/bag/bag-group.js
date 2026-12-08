@@ -6,7 +6,7 @@ import { bagLine } from './bag-line.js';
 import { keepsakeLine } from './keepsake-line.js';
 
 /** The deepest level that is a folding box; below it, rows only. */
-export const MAX_FOLD_LEVEL = 3;
+const MAX_FOLD_LEVEL = 3;
 
 /**
  * → the fold for `node` at `depth` (1 for a top category). ctx = { prefs, onOpen } (a row's details). Groups with no items

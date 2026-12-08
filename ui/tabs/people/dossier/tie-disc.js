@@ -3,12 +3,12 @@ import { h, svgEl } from '../../../kit/dom.js';
 import { isSafePortraitUrl } from '../../../kit/safe-url.js';
 
 /** First letter of the last word of a tie's name, upper case ("Old Sera Vane" gives V); "?" when there is no name. */
-export function tieInitial(tie) {
+function tieInitial(tie) {
   return String(tie?.name ?? '?').trim().split(/\s+/).pop().slice(0, 1).toUpperCase();
 }
 
 /** True for a tie known only by a role ("the Harbour Master"), which gets the person glyph, not a letter. */
-export function isNamelessTie(tie) {
+function isNamelessTie(tie) {
   return /^the /i.test(String(tie?.name ?? ''));
 }
 

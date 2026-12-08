@@ -1,6 +1,6 @@
 // The job: the full text of the lore entries whose keys match the places, factions and people of a scene, within a size cap.
 
-export const CAP_CHARS = 4000;
+const CAP_CHARS = 4000;
 
 const norm = value => String(value ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const hasWords = (hay, needle) => needle !== '' && ` ${hay} `.includes(` ${needle} `);

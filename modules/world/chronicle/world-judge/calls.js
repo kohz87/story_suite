@@ -6,7 +6,7 @@
 import { isInt, isRecord } from '../domain-parts/shared-basics.js';
 import { slotValue, toSlot } from '../../../../core/slot.js';
 
-export const MAX_MARKS = 64;
+const MAX_MARKS = 64;
 const MARK_KEY = /^[^|]{1,120}\|\d{1,7}$/;
 const markOk = row => isRecord(row) && Object.keys(row).every(key => key === 'veto' || key === 'weight')
     && (row.veto === undefined || (typeof row.veto === 'string' && row.veto.length <= 200))

@@ -85,7 +85,7 @@ function checkValue(value, where, inList, report, { literal = 'any' } = {}) {
 
 // Widgets come from installed code; a name that clashes with a built-in node type, or
 // an entry without a render function, is left out (the built-in always wins).
-export function widgetRegistry(widgets) {
+function widgetRegistry(widgets) {
     const out = {};
     if (!widgets || typeof widgets !== 'object') return out;
     for (const [name, widget] of Object.entries(widgets)) {
