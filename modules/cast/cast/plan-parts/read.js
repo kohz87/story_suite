@@ -17,6 +17,14 @@ const FENCE = /^(?:```|~~~)/;
 const part = (value, points) => cutWords(String(value ?? '').replace(/<[^>]*>/g, '').replace(/\*\*|__|`/g, '').replace(/\s[|—–]\s/g, ' ').replace(/\|/g, '/'), points);
 const refOf = value => String(value ?? '').replace(/^[\s"'`*_[(]+|[\s"'`*_\])]+$/g, '').toLowerCase();
 
+/** The answer with the planner's thinking taken out (a block, or everything up to the last closing tag). */
+export function stripThinking(text) {
+    let clean = String(text ?? '').slice(0, MAX_ANSWER_CHARS).replace(THINK_BLOCK, '');
+    const closes = [...clean.matchAll(THINK_CLOSE)];
+    if (closes.length) clean = clean.slice(closes.at(-1).index + closes.at(-1)[0].length);
+    return clean;
+}
+
 /**
  * The answer read strictly. `refs`: Map of a ref (lower case) → the key of a person who may be named. `allow`: { come: Set of keys,
  * die: Set of keys } (who a `>` or `!` line may name). Returns `{ moves: [{ key, where, doing }], comes: [{ key, reason }], died:
@@ -24,9 +32,7 @@ const refOf = value => String(value ?? '').replace(/^[\s"'`*_[(]+|[\s"'`*_\])]+$
  */
 export function readCast(text, { refs = new Map(), allow = {}, texts = [] } = {}) {
     const out = { moves: [], comes: [], died: [] };
-    let clean = String(text ?? '').slice(0, MAX_ANSWER_CHARS).replace(THINK_BLOCK, '');
-    const closes = [...clean.matchAll(THINK_CLOSE)];
-    if (closes.length) clean = clean.slice(closes.at(-1).index + closes.at(-1)[0].length);
+    const clean = stripThinking(text);
     const seen = { move: new Set(), come: new Set(), die: new Set(), seek: new Set() };
     for (const raw of clean.split(/\r?\n/).slice(0, MAX_LINES)) {
         const trimmed = raw.trim();
