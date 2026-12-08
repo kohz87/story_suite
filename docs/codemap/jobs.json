@@ -1007,6 +1007,7 @@
   "tests/people/twin-ages.test.js": "Tests over forward and random stories that a reply stating an age stores that age for a twin as for a plain sibling.",
   "tests/people/twin-replay.test.js": "Tests the twins' birthday on a real store: later arrival, delete, swipe, Re-read, Continue, rebuild and unmarked replies.",
   "modules/people/calls/refresh-marks.js": "Counts the replies and takes the automatic Refresh stands on, per person, and rebuilds the history the rolling picker reads.",
+  "modules/people/calls/catchup-news.js": "Finds which people a reply's story text or NPC State lines name, so the quiet Refresh skips a person with nothing new.",
   "modules/people/calls/refresh-marks-trim.js": "Cuts the automatic Refresh's counts to what the picker and the later fill can still read.",
   "tests/people/refresh-marks-trim.test.js": "Tests what the automatic Refresh counts drop, that the picker's choices stay, and that an unchanged string is not stored again.",
   "modules/people/calls/refresh-marks-store.js": "Reads and writes the automatic Refresh's counts kept off the person records, and turns them into the one stored string and back.",

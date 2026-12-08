@@ -21,11 +21,12 @@ function rig({ every = 4, people = 1 } = {}) {
     const part = createCatchUpPart({}, deps);
     let n = 0;
     // (a record per person, and the turn the reply handler counts)
-    const known = ids => { for (const id of ids) if (!state.npcs.some(npc => npc.id === id)) state.npcs.push({ id }); };
+    const known = ids => { for (const id of ids) if (!state.npcs.some(npc => npc.id === id)) state.npcs.push({ id, name: `Person ${id}` }); };
     // (the picked Refreshes run after the reply, as live: a take is the story's once its call is sent)
-    const next = async present => {
+    // (`said`: who the reply's story text names; the older tests name everyone who is here, so the quiet-person rule does not come into them)
+    const next = async (present, said = present) => {
         const at = chat.length;
-        chat.push({ name: 'Narrator', mes: `reply ${n += 1}`, is_user: false, sid: `s${n}` });
+        chat.push({ name: 'Narrator', mes: `reply ${n += 1} ${said.map(id => `Person ${id}`).join(' and ')}`, is_user: false, sid: `s${n}` });
         known(present);
         state.turn += 1;
         const due = part.noteCaptureCatchUp('chat', present, at);
@@ -70,12 +71,12 @@ test('pick: overdue (3N replies, 12 at the default) jumps the queue, longest-wai
     quiet[0].seen = ['busy', 'rare'];
     quiet[9].took = ['busy'];   // busy: last Refreshed 5 replies ago (eligible, not overdue); `rare` never (waited 15)
     const history = [...quiet, { seen: ['busy', 'rare'], took: [], manual: [] }];
-    assert.deepEqual(pickRolling(history, 4, 1), ['rare'], 'overdue first although busy was seen 4 times');
-    assert.deepEqual(pickRolling(history, 4, 2), ['rare', 'busy']);
+    assert.deepEqual(pickRolling(named(history), 4, 1), ['rare'], 'overdue first although busy was seen 4 times');
+    assert.deepEqual(pickRolling(named(history), 4, 2), ['rare', 'busy']);
     const two = [...Array.from({ length: 14 }, () => ({ seen: [], took: [], manual: [] })), { seen: ['x', 'y'], took: [], manual: [] }];
     two[0].seen = ['x', 'y'];
     two[1].manual = ['y'];   // both overdue; x has waited longer (never) than y (13)
-    assert.deepEqual(pickRolling(two, 4, 1), ['x'], 'longest-waiting first');
+    assert.deepEqual(pickRolling(named(two), 4, 1), ['x'], 'longest-waiting first');
 });
 
 test('pick: otherwise the most seen in the last N replies; ties go to the one refreshed longest ago, then by id', () => {
@@ -86,11 +87,11 @@ test('pick: otherwise the most seen in the last N replies; ties go to the one re
     h[2].seen = ['m'];
     h[0].seen = ['a', 'b', 'c', 'm'];   // present from the first reply, never Refreshed (m, a: waited 6)
     // seen in the last 4 replies (idx 2-5): m 4, a 3, b 3, c 3, z 1. m has waited 6 (never), a 6, b 3 (not eligible), c 4 (eligible).
-    assert.deepEqual(pickRolling(h, 4, 1), ['m'], 'most seen');
+    assert.deepEqual(pickRolling(named(h), 4, 1), ['m'], 'most seen');
     const tie = h.map(item => ({ ...item, seen: [...item.seen].filter(id => id !== 'm') }));
     // a 3 (waited 6), c 3 (waited 4): the same count, a has waited longest.
-    assert.deepEqual(pickRolling(tie, 4, 1), ['a']);
-    assert.deepEqual(pickRolling(tie, 4, 2), ['a', 'c'], 'b is not due yet');
+    assert.deepEqual(pickRolling(named(tie), 4, 1), ['a']);
+    assert.deepEqual(pickRolling(named(tie), 4, 2), ['a', 'c'], 'b is not due yet');
 });
 
 test('pick: the people left over keep their place and lead next time', async () => {
@@ -112,6 +113,9 @@ test('manual Refresh: A refreshed at reply 1 is next eligible at reply 5 (N=4), 
     assert.ok(rest.findIndex(list => list.includes('a')) + 2 >= 5, 'and not before reply 5');
     assert.ok(flat.includes('d') && flat.includes('e'));
 });
+
+// (Hand-built histories: everyone seen is also named, as the older tests of the picker meant; the quiet-person rule has its own tests below.)
+const named = history => history.map(reply => ({ ...reply, news: reply.seen }));
 
 // The store gives back an earlier reply's records and turn (a swipe, a rewind); a reload gives back the records and turn alone, with no journal.
 const stored = state => structuredClone({ npcs: state.npcs, turn: state.turn, refreshMarks: state.refreshMarks ?? null });
@@ -167,8 +171,58 @@ test('a newcomer in a long chat waits N replies from their first reply, not over
     const history = Array.from({ length: 30 }, () => ({ seen: ['b'], took: [], manual: [] }));
     history[20].took = ['b'];   // b: Refreshed 10 replies ago, due and not overdue
     history.push({ seen: ['z', 'b'], took: [], manual: [] });
-    assert.deepEqual(pickRolling(history, 4, 1), ['b'], 'z has been seen for one reply');
+    assert.deepEqual(pickRolling(named(history), 4, 1), ['b'], 'z has been seen for one reply');
     const later = [...history, ...Array.from({ length: 3 }, () => ({ seen: ['z'], took: [], manual: [] }))];
-    assert.ok(pickRolling(later, 4, 3).includes('z'), 'after N replies seen, z is due like anyone');
-    assert.ok(!pickRolling(history.slice(0, 31).concat({ seen: ['z'], took: [], manual: [] }), 4, 3).includes('z'), 'two replies seen: not yet');
+    assert.ok(pickRolling(named(later), 4, 3).includes('z'), 'after N replies seen, z is due like anyone');
+    assert.ok(!pickRolling(named(history.slice(0, 31).concat({ seen: ['z'], took: [], manual: [] })), 4, 3).includes('z'), 'two replies seen: not yet');
+});
+
+test('news: a quiet present person who was Refreshed is passed over, the next one gets the slot, and they keep waiting (N=4, K=1)', async () => {
+    const r = rig();
+    const first = await run(r, ['a', 'b'], 4);   // both named; a goes at reply 4
+    assert.deepEqual(first[3], ['a']);
+    // a and b are both here from now on, but only b is named: a was Refreshed and has had no news since
+    const got = [];
+    for (let n = 0; n < 8; n += 1) got.push(await r.next(['a', 'b'], ['b']));
+    assert.ok(!got.flat().includes('a'), 'a is passed over while quiet');
+    assert.ok(got.flat().includes('b'), 'b, who is named, is Refreshed again');
+});
+
+test('news: the first Refresh is never skipped, and a quiet person named again is eligible', async () => {
+    const r = rig({ every: 2 });
+    const first = await run(r, ['a'], 2).then(list => list.flat());
+    assert.deepEqual(first, ['a'], 'never Refreshed, never named: taken at once');
+    const quiet = [];
+    for (let n = 0; n < 5; n += 1) quiet.push(...await r.next(['a'], []));
+    assert.deepEqual(quiet, [], 'Refreshed once, not named since');
+    assert.deepEqual(await r.next(['a'], ['a']), ['a'], 'named again: eligible');
+});
+
+test('news: an alias counts, whole words only, case ignored; the lines of the reply count too', async () => {
+    const r = rig({ every: 2 });
+    await run(r, ['a'], 2);   // a Refreshed at reply 2
+    r.state.npcs[0].aliases = ['Old Wen'];
+    assert.deepEqual(await r.next(['a'], []), [], 'quiet');
+    const at = r.chat.length;
+    r.chat.push({ name: 'Narrator', mes: 'the Oldwens came', is_user: false, sid: 'sx' });
+    r.state.turn += 1;
+    assert.deepEqual(r.part.noteCaptureCatchUp('chat', ['a'], at), [], 'a part of a longer word does not count');
+    r.chat.push({ name: 'Narrator', mes: 'old WEN laughed', is_user: false, sid: 'sy' });
+    r.state.turn += 1;
+    assert.deepEqual(r.part.noteCaptureCatchUp('chat', ['a'], at + 1), ['a']);
+    r.chat.push({ name: 'Narrator', mes: 'nobody here', is_user: false, sid: 'sz' });
+    r.state.turn += 1;
+    assert.deepEqual(r.part.noteCaptureCatchUp('chat', ['a'], at + 2), [], 'the take above counts as a Refresh and nobody is named since');
+});
+
+test('news: the picker passes over a Refreshed person with no news after their Refresh, and never one with none in reach', () => {
+    const history = Array.from({ length: 8 }, () => ({ seen: ['a', 'b'], took: [], manual: [], news: [] }));
+    history[1].took = ['a'];
+    assert.deepEqual(pickRolling(history, 4, 2), ['b'], 'a: Refreshed, no news since; b: never Refreshed');
+    history[1].news = ['a'];
+    assert.deepEqual(pickRolling(history, 4, 2), ['b'], 'news in the same reply as the Refresh was read by it');
+    history[5].news = ['a'];
+    assert.deepEqual(pickRolling(history, 4, 2), ['b', 'a'], 'news after the Refresh: eligible again');
+    history[3].manual = ['b'];
+    assert.deepEqual(pickRolling(history, 4, 2), ['a'], 'a manual Refresh is a Refresh too');
 });

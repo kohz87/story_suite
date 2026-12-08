@@ -1,7 +1,7 @@
 /* NPC State automatic Refresh counts (role: refresh-marks). Per person, kept with the people but off their records (refresh-marks-store.js), so a reload, a
    swipe and a rewind give back what the story stands on. Their clock is the people slice's `turn` (one per reply received). Rolling Refresh: `seen` (the turns
    of the last wait they were here), `since` (the first), `took` (the automatic Refreshes of the last wait, and the newest before it) and `manual` (the reader's
-   own). Later fill: `here` (replies counted), `last` (the last counted turn) and `asked` (fields asked for once). A /hide changes no count. Each counted
+   own), `news` (the newest turn the story or its lines named them: catchup-news.js). Later fill: `here` (replies counted), `last` (the last counted turn) and `asked` (fields asked for once). A /hide changes no count. Each counted
    reply drops what can no longer be read (refresh-marks-trim.js). */
 
 import { emptyProfileFields } from './fill-later-scope.js';
@@ -41,9 +41,11 @@ export function noteReply(state, roll, every = 0) {
     if (!turn) return;
     const seen = new Set(every > 0 ? roll?.seen || [] : []);
     const here = new Set(roll?.here || []);
+    const news = new Set(roll?.news || []);
     for (const npc of state.npcs || []) {
-        if (!npc?.id || !(seen.has(npc.id) || here.has(npc.id))) continue;
+        if (!npc?.id || !(seen.has(npc.id) || here.has(npc.id) || news.has(npc.id))) continue;
         const marks = marksFor(state, npc.id);
+        if (news.has(npc.id)) marks.news = turn;
         if (seen.has(npc.id)) {
             marks.seen = [...(marks.seen || []).filter(at => at > turn - every && at !== turn), turn];
             marks.since ??= turn;
@@ -63,12 +65,12 @@ export function noteReply(state, roll, every = 0) {
     if (state.refreshMarks) state.refreshMarks = trimmedMarks(state, every);
 }
 
-/** The marks as the replies pickRolling reads (catchup-pick.js), oldest first, the newest being this turn: [{ seen, took, manual }]. */
+/** The marks as the replies pickRolling reads (catchup-pick.js), oldest first, the newest being this turn: [{ seen, took, manual, news }]. */
 export function rollHistory(state, every) {
     const turn = turnOf(state);
     const length = Math.min(turn, LOOKBACK_WAITS * every);
     const first = turn - length + 1;
-    const history = Array.from({ length }, () => ({ seen: [], took: [], manual: [] }));
+    const history = Array.from({ length }, () => ({ seen: [], took: [], manual: [], news: [] }));
     const put = (at, field, id) => { if (at >= first && !history[at - first][field].includes(id)) history[at - first][field].push(id); };
     for (const npc of length ? state.npcs || [] : []) {
         if (!npc?.id || npc.archived) continue;
@@ -77,6 +79,7 @@ export function rollHistory(state, every) {
         if (marks.since !== undefined) put(Math.max(first, marks.since), 'seen', npc.id);
         for (const at of marks.took || []) put(at, 'took', npc.id);
         if (marks.manual !== undefined) put(marks.manual, 'manual', npc.id);
+        if (marks.news !== undefined) put(marks.news, 'news', npc.id);
     }
     return history;
 }

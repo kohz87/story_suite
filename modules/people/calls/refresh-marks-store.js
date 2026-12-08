@@ -2,7 +2,7 @@
    ({ [id]: marks }), stored as one JSON string under its own key of the people slice and replaced whole. A build that does not know the key loads the chat
    and drops it on its next people write. (null: the story has stored none. A map that was stored stays, empty or not: the key is never removed.) Pure. */
 
-const FIELDS = ['seen', 'since', 'here', 'last', 'took', 'manual', 'asked'];   // (a fixed order: equal marks give an equal string)
+const FIELDS = ['seen', 'since', 'here', 'last', 'took', 'manual', 'news', 'asked'];   // (a fixed order: equal marks give an equal string)
 const isMap = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** A person's marks as of the state's turn, as a copy: a turn from the future (a longer chat's) is not a mark of this story. {} when there are none. */
@@ -11,7 +11,7 @@ export function marksFor(state, id) {
     const kept = isMap(state?.refreshMarks) && Object.hasOwn(state.refreshMarks, id) ? state.refreshMarks[id] : null;
     const marks = { ...(isMap(kept) ? kept : {}) };
     const past = at => Number.isInteger(at) && at <= turn;
-    for (const key of ['since', 'manual', 'last']) if (!past(marks[key])) delete marks[key];
+    for (const key of ['since', 'manual', 'last', 'news']) if (!past(marks[key])) delete marks[key];
     if (marks.last === undefined) delete marks.here;
     for (const key of ['seen', 'took']) {
         marks[key] = (Array.isArray(marks[key]) ? marks[key] : []).filter(past);
