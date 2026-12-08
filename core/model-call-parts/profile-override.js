@@ -26,7 +26,8 @@ function ownText(ctx, profile, key) {
 function ownObject(ctx, text) {
     if (text === null) return null;
     if (!text.trim()) return {};
-    const parse = ctx.libs?.yaml?.parse;
+    // SillyTavern keeps its libraries on the global (SillyTavern.libs), not on getContext()
+    const parse = ctx.libs?.yaml?.parse ?? globalThis.SillyTavern?.libs?.yaml?.parse;
     if (typeof parse !== 'function') return null;
     const out = {};
     const value = parse(text);

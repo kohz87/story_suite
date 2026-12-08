@@ -29,11 +29,11 @@ function host({ preset = {}, live = {}, api = 'custom', profile = {}, noYaml = f
         chatCompletionSettings: { chat_completion_source: 'custom', custom_include_headers: '', custom_include_body: '', ...live },
         getPresetManager: () => ({ getCompletionPresetByName: name => (name === 'Mine' ? { chat_completion_source: 'custom', ...preset } : undefined) }),
         substituteParams: text => text.replace('{{who}}', 'Ada'),
-        libs: noYaml ? {} : { yaml },
         generateRaw: (...args) => { raws.push(args); return 'chat answer'; },
         ConnectionManagerRequestService: { sendRequest: async (...args) => { sent.push(args); return { content: 'ok' }; } },
     };
-    globalThis.SillyTavern = { getContext: () => ctx };
+    // as in SillyTavern: the libraries sit on the global, not on the context
+    globalThis.SillyTavern = { getContext: () => ctx, libs: noYaml ? {} : { yaml } };
     return { ctx, sent, raws };
 }
 const ask = (request = {}) => stModelCall('hello', { profile: 'Cheap', role: 'quick', module: 'story-director arc judge', ...request });

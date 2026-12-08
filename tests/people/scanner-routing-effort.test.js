@@ -8,6 +8,8 @@ function fixture({ custom }) {
     const profiles = [{ id: 'fast', name: 'Scanner Fast', api: custom ? 'custom' : 'openai', preset: 'Mine', supported: true }];
     const calls = [];
     const parse = text => Object.fromEntries(text.split('\n').map(line => line.split(': ')));
+    // as in SillyTavern: the libraries sit on the global, not on the context
+    globalThis.SillyTavern = { ...globalThis.SillyTavern, libs: { yaml: { parse } } };
     return {
         calls,
         ctx: {
@@ -15,7 +17,6 @@ function fixture({ custom }) {
             CONNECT_API_MAP: { custom: { selected: 'openai', source: 'custom' }, openai: { selected: 'openai', source: 'openai' } },
             chatCompletionSettings: { chat_completion_source: 'custom' },
             getPresetManager: () => ({ getCompletionPresetByName: () => ({ chat_completion_source: 'custom', custom_include_headers: 'X-Mine: 1' }) }),
-            libs: { yaml: { parse } },
             ConnectionManagerRequestService: {
                 getProfile: id => profiles.find(p => p.id === id),
                 isProfileSupported: () => true,
