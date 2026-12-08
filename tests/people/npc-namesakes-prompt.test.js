@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildLinesContext } from '../../modules/people/core/core-prompts-lines-parts/context.js';
 import { buildInjection } from '../../modules/people/core/core-injection.js';
+import { namesakes, sayWhich } from '../../modules/people/meters/npc-meters-parts/namesakes.js';
 import { ownerTargets } from '../../modules/people/npc-api/dossier-target.js';
 import { host, fakeDelta, plain } from './storysuite-v2-meters.helpers.js';
 
@@ -99,4 +100,14 @@ test('a tail without namesakes never asks what else is sent', async () => {
     asked = 0;
     h.def.context.tail(h.view());
     assert.equal(asked, 0);
+});
+
+
+test('the same namesake line survives roster reorder and cross-component deduplication', () => {
+    const forward = pair(), reverse = [...forward].reverse();
+    const context = buildLinesContext({ existingNpcs: forward });
+    assert.equal(buildLinesContext({ existingNpcs: reverse }), context);
+    assert.equal(sayWhich(namesakes(reverse).groups[0]), LINE);
+    assert.equal(buildInjection(reverse, 'The Guard waits.'), buildInjection(forward, 'The Guard waits.'));
+    assert.equal(times(buildInjection(reverse, 'The Guard waits.', 0, 3, undefined, undefined, null, { saidBeside: context }), LINE), 0);
 });

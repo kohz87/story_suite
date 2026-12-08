@@ -4,6 +4,7 @@
 import { npcKey } from '../npc-meters-config.js';
 import { labelKey } from '../../dossier/cast-dossier-parts/shared-text.js';
 import { isTerminalNpcDeath } from '../../core/terminal-lifecycle.js';
+import { promptRoster } from '../../core/core-identity-parts/ids.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const aliasesOf = record => (Array.isArray(record?.aliases) ? record.aliases : []).filter(alias => typeof alias === 'string' && npcKey(alias));
@@ -73,7 +74,13 @@ export function namesakes(people) {
 const nicks = group => group.members.map(member => member.nick);
 
 /** The tail's line for one group of namesakes (owner-approved wording). */
-export const sayWhich = group => `Several people are called ${group.name}: write the nickname to say which (${nicks(group).join(', ')}).`;
+export const sayWhich = group => {
+    // The same line can appear in three independently assembled prompts.
+    // Stable member order lets their existing exact-text deduplication work.
+    const members = promptRoster(group.members);
+    const name = String(members[0]?.record?.name ?? group.name).trim();
+    return `Several people are called ${name}: write the nickname to say which (${members.map(member => member.nick).join(', ')}).`;
+};
 
 /** The refusal of a line that writes a shared name the scene does not settle (owner-approved wording; three or more: "a, b or c"). */
 export function whichRefusal(group) {

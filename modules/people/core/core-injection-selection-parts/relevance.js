@@ -5,6 +5,7 @@ import { countNormalizedPhrase } from '../core-merge.js';
 import { KEY_RELATIONSHIP_LIMIT, keyRelationshipSubject } from '../core-keyrel.js';
 import { socialGraphLabelsForNpc } from '../../social/social.js';
 import { IMPORTANT_MEMORY_LIMIT } from '../core-record.js';
+import { promptRoster } from '../core-identity-parts/ids.js';
 
 export function scoreNpcRelevance(npc, text, turn = 0, socialGraph = null, allNpcs = []) {
     const haystack = normalizeName(text);
@@ -39,7 +40,9 @@ export function scoreNpcRelevance(npc, text, turn = 0, socialGraph = null, allNp
 export function selectRelevantNpcs(npcs, text, turn = 0, limit = 3, socialGraph = null, graphRegistry = null) {
     const all = [...(npcs || [])];
     const registry = Array.isArray(graphRegistry) ? graphRegistry : all;
-    return all
+    // Stable sort preserves the persistent-id order for equal scores.
+    // The original registry still supplies semantic identity resolution.
+    return promptRoster(all)
         .map(npc => ({ npc, score: scoreNpcRelevance(npc, text, turn, socialGraph, registry) }))
         .filter(item => item.score > 0)
         .sort((a, b) => b.score - a.score)

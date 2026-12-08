@@ -6,6 +6,7 @@
 import { hiddenNoteEventLinesParagraph } from '../core-prompts-capture-parts/hidden-notes.js';
 import { countsTowardCap } from '../roster-count.js';
 import { namesakes, sayWhich } from '../../meters/npc-meters-parts/namesakes.js';
+import { promptRoster } from '../core-identity-parts/ids.js';
 
 export const PEOPLE_HEADER = 'People you know about (match by these names):';
 // (owner-approved 22 Nov: the narrator wrote mood lines for people in the background but skipped their memory: and goal:, so their dossiers waited for a
@@ -25,9 +26,10 @@ export function listedPeople({ existingNpcs = [], turn = 0, dormantAfter, namedN
 
 /** `present`: the names of the people in the scene now and those the player's message calls (never the dead); with none, the reminder is sent without names. */
 export function buildLinesContext({ eventWatch = null, existingNpcs = [], turn = 0, dormantAfter, namedNpcIds = [], present = [] } = {}) {
-    const listed = listedPeople({ existingNpcs, turn, dormantAfter, namedNpcIds });
+    const ordered = promptRoster(existingNpcs);
+    const listed = listedPeople({ existingNpcs: ordered, turn, dormantAfter, namedNpcIds });
     // Namesakes are listed as Name "Nickname", with one line for each shared name that is listed.
-    const shared = namesakes(existingNpcs);
+    const shared = namesakes(ordered);
     const which = shared.groups.filter(group => group.members.some(member => listed.some(npc => npc.id === member.id))).map(group => `\n${sayWhich(group)}`).join('');
     const events = hiddenNoteEventLinesParagraph(eventWatch?.map(item => (shared.shown(item.id) ? { ...item, name: shared.shown(item.id) } : item)));
     const people = listed.map(npc => ({

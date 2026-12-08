@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { promptRoster } from '../../modules/people/core/core-identity-parts/ids.js';
+import { buildLinesContext } from '../../modules/people/core/core-prompts-lines-parts/context.js';
 import {
     buildInjection,
     estimateInjectionTokens,
@@ -56,6 +58,9 @@ test('generation injection obeys approximate token budget and keeps identity/cur
         return npc;
     };
     const npcs = [makeVerbose('Yunyun'), makeVerbose('Wiz'), makeVerbose('Luna')];
+    // Make the intended priority explicit; equal relevance no longer depends
+    // on the incidental order of the input roster.
+    npcs[1].lastSeenTurn = npcs[2].lastSeenTurn = 19;
     const budget = 700;
     const injection = buildInjection(npcs, 'Yunyun Wiz Luna are all in the room.', 20, 3, DEFAULT_BEHAVIOR_CRITERIA, budget);
     assert.ok(estimateInjectionTokens(injection) <= budget, `estimated injection should stay <= ${budget} tokens`);
@@ -228,4 +233,69 @@ test('v0.2.12 hidden social graph affects salience but never leaks graph machine
     const injection = buildInjection([brina, liza], 'Liza is missing.', 10, 1, DEFAULT_BEHAVIOR_CRITERIA, 900, graph);
     assert.match(injection, /Brina/);
     assert.doesNotMatch(injection, /socialGraph|unresolved|groupId|slot_|family_brina/i);
+});
+
+
+// A logical roster is an identity-keyed collection; chronology and a person's
+// own ordered fields are not part of this permutation contract.
+function permutations(list) {
+    if (list.length < 2) return [list];
+    return list.flatMap((value, index) => permutations(list.filter((_, i) => i !== index)).map(rest => [value, ...rest]));
+}
+
+test('prompt roster order is total by persistent id, locale-independent, and does not mutate storage', () => {
+    const npcs = [{ id: 'npc_z' }, { id: 'npc_A' }, { id: 'npc_2' }, { id: 'npc_é' }];
+    for (const order of permutations(npcs)) {
+        const before = structuredClone(order);
+        assert.deepEqual(promptRoster(order).map(npc => npc.id), ['npc_2', 'npc_A', 'npc_z', 'npc_é']);
+        assert.deepEqual(order, before);
+    }
+    const legacy = [{ name: 'missing id' }, { id: 'npc_2' }];
+    assert.deepEqual(promptRoster(legacy), legacy);
+    const duplicate = [{ id: 'x', name: 'First' }, { id: 'x', name: 'Second' }];
+    assert.deepEqual(promptRoster(duplicate), duplicate);
+});
+
+test('equal NPC relevance produces identical selection and rendered prompt over all roster permutations', () => {
+    const people = ['Mira', 'Wiz', 'Alba'].map(name => Object.assign(createNpcRecord(name), {
+        present: true, lastSeenTurn: 20, speech: 'Distinct voice.',
+    }));
+    const transcript = 'Mira Wiz Alba are here.';
+    const scores = people.map(npc => scoreNpcRelevance(npc, transcript, 20));
+    assert.equal(new Set(scores).size, 1);
+    const selected = selectRelevantNpcs(people, transcript, 20, 2);
+    assert.deepEqual(selected.map(npc => npc.id), ['npc_alba', 'npc_mira']);
+    const expected = buildInjection(people, transcript, 20, 2);
+    const capture = buildLinesContext({ existingNpcs: people, turn: 20 });
+    for (const order of permutations(people)) {
+        assert.deepEqual(selectRelevantNpcs(order, transcript, 20, 2).map(npc => npc.id), selected.map(npc => npc.id));
+        assert.equal(buildInjection(order, transcript, 20, 2), expected);
+        assert.equal(buildLinesContext({ existingNpcs: order, turn: 20 }), capture);
+    }
+    const ranked = people.map(npc => npc.name === 'Wiz' ? { ...npc, lastSeenTurn: 20 } : { ...npc, lastSeenTurn: 10 });
+    assert.equal(selectRelevantNpcs(ranked, transcript, 20, 1)[0].name, 'Wiz', 'relevance outranks identity');
+});
+
+test('off-screen reference budget and membership are stable over every input order', () => {
+    const people = ['Oren', 'Mira', 'Bram', 'Alba', 'Wiz'].map(name => Object.assign(createNpcRecord(name), { present: false, role: 'guard' }));
+    const transcript = people.map(npc => npc.name).join(' and ');
+    const expected = buildInjection(people, transcript, 20, 3);
+    assert.match(expected, /Alba \(mentioned, not present/);
+    assert.doesNotMatch(expected, /Wiz \(mentioned, not present/);
+    for (const order of permutations(people)) assert.equal(buildInjection(order, transcript, 20, 3), expected);
+});
+
+test('editing one selected dossier changes its text, without freezing or reordering the others', () => {
+    const people = ['Mira', 'Alba'].map(name => Object.assign(createNpcRecord(name), {
+        present: true, lastSeenTurn: 20, speech: 'Speaks softly.',
+    }));
+    const transcript = 'Mira and Alba wait.';
+    const before = buildInjection(people, transcript, 20, 3, undefined, 4000);
+    const edited = people.map(npc => npc.name === 'Mira' ? { ...npc, speech: 'Speaks in clipped sentences.' } : npc);
+    const after = buildInjection(edited.reverse(), transcript, 20, 3, undefined, 4000);
+    assert.notEqual(before, after);
+    assert.match(after, /Speaks in clipped sentences/);
+    assert.equal(before.split('\n').find(line => line.startsWith('- Alba:')), after.split('\n').find(line => line.startsWith('- Alba:')));
+    assert.equal(before.split('\n').length, after.split('\n').length);
+    assert.equal(before.split('\n').filter(line => !line.startsWith('- Mira:')).join('\n'), after.split('\n').filter(line => !line.startsWith('- Mira:')).join('\n'));
 });

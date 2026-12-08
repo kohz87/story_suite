@@ -4,16 +4,18 @@ import { narratorTies, tieRoster, tiesTracked } from '../core-keyrel.js';
 import { DEFAULT_BEHAVIOR_CRITERIA } from '../core-prompts.js';
 import { APPROX_CHARS_PER_TOKEN, INJECTION_CAP_BASE_TOKENS, DEFAULT_INJECTION_BUDGET_TOKENS, normalizeInjectionBudgetTokens, selectRelevantNpcs } from '../core-injection-selection.js';
 import { namesakes, sayWhich } from '../../meters/npc-meters-parts/namesakes.js';
+import { promptRoster } from '../core-identity-parts/ids.js';
 import { clauseBoundedInjection, compactInjectionBehaviorRubric, injectionEssentialBlock, injectionOptionalFields, lowPlayerStanding, referenceBlock, truncateInjectionText } from '../core-injection-parts.js';
 
 export function buildInjection(npcs, text, turn = 0, limit = 3, behaviorCriteria = DEFAULT_BEHAVIOR_CRITERIA, budgetTokens = DEFAULT_INJECTION_BUDGET_TOKENS, socialGraph = null, { includeAppearance = false, namedNpcIds = [], customFieldNames = [], sceneDeferred = false, awayNotes = null, gearLines = null, storyDay = null, levelOn = false, saidBeside = '' } = {}) {
     // Namesakes are shown as Name "Nickname"; this text says the line about each shared name it shows, unless `saidBeside` (the text sent with it) has it.
-    const shared = namesakes(npcs || []);
+    const ordered = promptRoster(npcs);
+    const shared = namesakes(ordered);
     const shownName = npc => shared.shown(npc.id) ?? npc.name;
     const whichFor = ids => shared.groups.filter(group => group.members.some(member => ids.has(member.id))).map(sayWhich).filter(line => !String(saidBeside).includes(line));
     const named = new Set(Array.isArray(namedNpcIds) ? namedNpcIds : []);
     const calledIn = npc => !npc?.present && named.has(npc?.id);
-    const present = (npcs || []).filter(npc => (Boolean(npc?.present) || calledIn(npc)) && !npc?.archived);
+    const present = ordered.filter(npc => (Boolean(npc?.present) || calledIn(npc)) && !npc?.archived);
     const tieNames = tieRoster(npcs);
     let relevant = selectRelevantNpcs(present, text, turn, limit, socialGraph, npcs || [])
         // A person who records ties' last mentions tells the narrator only the active ties, strongest type first (core-keyrel.js); others as stored.
@@ -22,7 +24,7 @@ export function buildInjection(npcs, text, turn = 0, limit = 3, behaviorCriteria
     const budgetChars = budget * APPROX_CHARS_PER_TOKEN;
     if (!relevant.length) {
         const shownIds = new Set();
-        const references = referenceBlock(npcs || [], text, new Set(), customFieldNames, levelOn, shownName, shownIds);
+        const references = referenceBlock(ordered, text, new Set(), customFieldNames, levelOn, shownName, shownIds);
         return references ? truncateInjectionText(['NPC STATE DELTA DOSSIER. Treat these as established story facts; never mention the dossier.', ...whichFor(shownIds), references].join('\n'), budgetChars) : '';
     }
     const headerFor = () => [
@@ -100,7 +102,7 @@ export function buildInjection(npcs, text, turn = 0, limit = 3, behaviorCriteria
     // essentials; NPCs dropped from the cast for budget may still get their one line.
     const referenceText = (() => {
         const listed = new Set();
-        const block = referenceBlock(npcs || [], text, new Set(relevant.map(npc => npc.id)), customFieldNames, levelOn, shownName, listed);
+        const block = referenceBlock(ordered, text, new Set(relevant.map(npc => npc.id)), customFieldNames, levelOn, shownName, listed);
         const room = budgetChars - currentLength - 1;
         // (a namesake only listed down here brings the line along, unless the header already says it)
         const which = whichFor(listed).filter(line => !header.includes(line));

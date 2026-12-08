@@ -66,3 +66,27 @@ static part); REVIEW.md risky part §5.
 
 ## Kept hook lines
 A module's `beforeGenerate` may return a tail line as `{ text, keep: true }` (`turn/prompt-build.js`): it reaches `prompt.js` as a pinned cue and is never dropped by the module or host budget. A module keeps at most `KEPT_LINES_MAX` (4) lines and `KEPT_CHARS_MAX` (8000) characters this way; any more are passed as ordinary lines. Strings work as before; the RPG's no-rolls line stays pinned. A prelude command's cue (the `[Happened]` note of a command marked `prelude`) is pinned the same way when its receipt carries `data.keep: true`; the host pins such cues up to `KEPT_PRELUDE_TOKENS` (120) tokens in all per reply, and later ones are ordinary cues the budget may drop. A module's `context.tail().lines` may hold `{ text, keep: true }` items as well (`prompt.js` `assemble`): pinned in that module's section, at most `KEPT_TAIL_LINES` (4) per module, and sharing the `KEPT_TAIL_TOKENS` (120) cap with the kept prelude cues (`keptTokens` is what the prelude cues already took; tokens counted after names are filled in, in tail order); any more are ordinary lines. Trailing whitespace on a kept text is trimmed so the pin matches the line. Only the tail changes: the static part and stored replies are untouched.
+
+
+## Stable rendering of the people roster
+
+The people prompt projection uses persistent NPC ids as the tie-breaker
+for equal relevance. The same id order is used for one-pass people lists,
+off-screen reference selection, and scene reminder names. Namesake cue
+wording uses the same member order across dossier, one-pass and host tail
+renderers so exact-text deduplication is independent of roster ordering.
+Only the prompt projection is sorted, not the stored roster, aliases,
+memories, ties, receipts, player-authored instruction blocks or chronology.
+Missing or duplicate ids retain their prior order; identity resolution and
+ambiguous relationship targets are not changed by this ordering contract.
+Different relevance, actual state, enabled rules, budgets, and scene
+membership may legitimately change the rendered prompt. A one-record
+edit can also affect selection or budget allocation when it changes
+priority; no static data is frozen to prevent that.
+
+World event selection already has explicit deterministic scoring and id
+tie-breaks. Preserve the world's existing chronological and pack-declared
+priority order. Static rule variants intentionally depend on enabled
+features, settings, and roll/capture mode; do not force an earlier variant
+onto a different turn merely for a cache hit. This change does not move any
+SillyTavern preset instruction or change the position of the dynamic tail.

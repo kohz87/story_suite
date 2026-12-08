@@ -11,6 +11,7 @@ import { buildInjection, npcNamedInText, isTerminalNpcDeath } from '../core/core
 import { buildLinesParts } from '../core/core-prompts-lines.js';
 import { withCastLinks } from '../dossier/cast-dossier-parts/cast-links.js';
 import { namesakes } from '../meters/npc-meters-parts/namesakes.js';
+import { promptRoster } from '../core/core-identity-parts/ids.js';
 import { injectDepthOf, getSettings, effectiveCustomFieldNames, rpgIsOn } from '../settings/runtime-settings.js';
 import { narrationCaptureEnabled, replayScope } from '../calls/runtime-scan-helpers.js';
 import { peoplePrompts } from '../prompt-texts.js';
@@ -51,7 +52,7 @@ export function createInjectionPart(rt, deps) {
     function presentNames(state, namedNpcIds = []) {
         const named = new Set(namedNpcIds);
         const shared = namesakes(state?.npcs || []);
-        return scenePresenceView(state?.npcs || []).filter(npc => (npc?.present || named.has(npc?.id)) && npc.name && !isTerminalNpcDeath(npc)).map(npc => shared.shown(npc.id) ?? npc.name);
+        return promptRoster(scenePresenceView(state?.npcs || [])).filter(npc => (npc?.present || named.has(npc?.id)) && npc.name && !isTerminalNpcDeath(npc)).map(npc => shared.shown(npc.id) ?? npc.name);
     }
 
     // (Story Block 2.18.0) The signature gear line of each pack cast dossier: { [npcId]: "Gear: A, B" }, only for those the host answers
