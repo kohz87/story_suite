@@ -120,10 +120,12 @@ export function createMemo(s, deps) {
         return arr[index];
     }
 
-    // The state after carrier `index` (not the head), replayed once and then kept (atMemo) while every
+    // The state after carrier `index` (not the head), worked out once and then kept (atMemo) while every
     // message it was replayed from (its checkpoint's carrier through `index`) is the same object at the same
     // place with the same record, swipe and text. A card drawn again, or a card under each of several replies
-    // on screen, then costs a look at those messages, not a replay with every domain's validator.
+    // on screen, then costs a look at those messages, not a replay with every domain's validator. On the live chat, outside a replay or a
+    // staged Re-read, a state not kept yet comes from the prefix memo (stateBefore's own source, equal to a replay by its contract): the
+    // cards of replies in a row then step one record each from the one before, instead of each replaying from its checkpoint.
     function memoAt(arr, index) {
         const hit = s.atMemo.get(index);
         if (hit && hit.arr === arr && hit.refs.every(([message, record, swipe, mes], at) => {
@@ -134,7 +136,8 @@ export function createMemo(s, deps) {
             s.atMemo.set(index, hit);
             return hit.state;
         }
-        const { state, from = -1 } = replay(arr, index);
+        const live = arr === list() && !s.applying && !s.staged;
+        const { state, from = -1 } = live ? { state: stateAfterPrefix(arr, index), from: chain(arr, index).from } : replay(arr, index);
         if (from >= 0) {
             const refs = [];
             for (let i = from; i <= index; i++) refs.push([arr[i], arr[i]?.extra?.[KEY], arr[i]?.swipe_id, arr[i]?.mes]);

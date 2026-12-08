@@ -1829,6 +1829,7 @@
   "tests/modules/inventory/cartfix-fullbag.test.js": "Tests the full Bag: an unchanged Save and the old-layout text of it make no ops, a run of edits equals a rebuild and a reload at each step, a take-back owner must be the party or a traveller, and at your limit a keepsake into her own bag is hers while to you it is refused.",
   "tests/ui/tabs/bag/cartfix-paint.test.js": "Tests that the Bag text window paints a companion's Inventory header in the companion colour and yours in the reader's.",
   "tests/core/fast-reads.test.js": "Tests that parsePath's remembered keys and settings.value(id, key) give the same answers as a fresh parse and a whole settings read.",
+  "tests/core/memo-at-prefix.test.js": "Tests that store.at gives a full replay's state in any order and over a fuzzed history, reading each record about once for replies in a row.",
   "tests/people/validate-memo.test.js": "Tests that validatePeople's remembered frozen branches give the same problems as a fresh walk, the depth cut included.",
   "tests/modules/world/chronicle-code-points.test.js": "Tests that the chronicle's codePoints counts what Array.from(text).length counts."
 }
