@@ -4,6 +4,8 @@ import { scannerRoutingError, isScannerRoutingError, stoppedError } from './erro
 import { configuredScannerMaxOutputTokens, selectedScannerProfileId, connectionManagerDisabled } from './profile-settings.js';
 import { inflight, metrics } from './request-state.js';
 import { logCall } from '../../../../core/diagnostics-parts/call-log.js';
+import { npcCallKind } from '../../../../core/model-call-parts/call-kind.js';
+import { profileOverride } from '../../../../core/model-call-parts/profile-override.js';
 
 // The one place the scanner waits for the model: a caller (a history replay) may step aside for that wait, so live readers see the live state.
 let aroundWait = promise => promise;
@@ -158,10 +160,12 @@ export async function dispatchScannerRequest(ctx, options = {}, scope = {}) {
                     throw scannerRoutingError('The selected profile changed or was removed during this scan. Choose a valid profile and retry.', 'NPC_SCANNER_PROFILE_CHANGED');
                 }
             };
-            invoke = () => service.sendRequest(profileId, scannerMessages(routedOptions), effectiveResponseLength, {
-                stream: false, signal: controller.signal, extractData: true,
-                includePreset: true, includeInstruct: true,
-            });
+            // Less thinking and a label for the provider, on a Custom profile only; undefined leaves the call as it was.
+            const extra = profileOverride(ctx, profile, { role: 'background', kind: npcCallKind(record.label) });
+            const custom = { stream: false, signal: controller.signal, extractData: true, includePreset: true, includeInstruct: true };
+            invoke = () => (extra
+                ? service.sendRequest(profileId, scannerMessages(routedOptions), effectiveResponseLength, custom, extra)
+                : service.sendRequest(profileId, scannerMessages(routedOptions), effectiveResponseLength, custom));
         }
         assertCurrent();
         // Count provider invocations, not rejected settings or cancelled preflights.

@@ -1835,5 +1835,9 @@
   "tests/core/fast-reads.test.js": "Tests that parsePath's remembered keys and settings.value(id, key) give the same answers as a fresh parse and a whole settings read.",
   "tests/core/memo-at-prefix.test.js": "Tests that store.at gives a full replay's state in any order and over a fuzzed history, reading each record about once for replies in a row.",
   "tests/people/validate-memo.test.js": "Tests that validatePeople's remembered frozen branches give the same problems as a fresh walk, the depth cut included.",
-  "tests/modules/world/chronicle-code-points.test.js": "Tests that the chronicle's codePoints counts what Array.from(text).length counts."
+  "tests/modules/world/chronicle-code-points.test.js": "Tests that the chronicle's codePoints counts what Array.from(text).length counts.",
+  "core/model-call-parts/call-kind.js": "Names a helper call's kind (preroll, repair, cast, judge, NPC State scan and so on) from its module, feature or label, and the thinking effort its role asks for.",
+  "core/model-call-parts/profile-override.js": "Builds the extra request fields of a Custom connection profile call (lower reasoning effort and the call-kind header) on top of the owner's own preset header and body text, or nothing when that text cannot be read.",
+  "tests/core/profile-override.test.js": "Tests the profile call's effort and kind header: the owner's own headers and body kept, unreadable text left alone, other profiles and the chat's connection unchanged, and the kind names.",
+  "tests/people/scanner-routing-effort.test.js": "Tests that NPC State's profile calls ask for low effort and carry their kind header on a Custom profile, and send the same four arguments on any other profile."
 }
