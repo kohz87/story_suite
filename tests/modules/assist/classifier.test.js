@@ -216,3 +216,16 @@ test('without the skip flag nothing changes: asked, rolled, and a swipe reuses t
     assert.deepEqual(await before(view(), { type: 'swipe' }), live, 'a swipe prepares the same roll');
     assert.equal(callModel.calls.length, 1);
 });
+
+test('a regenerate after the reader added a skill asks again, its prompt naming the skill; the same skills reuse the answer', async () => {
+    const { before, callModel } = setup({ answers: [CHECK, '? check Fade — slipping past the gate guard | dc: hard'] });
+    const withSkills = names => ({ ...view(), query: id => (id === 'skills.list' ? names.map(name => ({ name })) : null) });
+    assert.ok(await before(withSkills([])));
+    assert.equal(callModel.calls.length, 1);
+    const again = await before(withSkills(['Fade']), { type: 'regenerate' });
+    assert.equal(callModel.calls.length, 2, 'asked anew');
+    assert.match(callModel.calls.at(-1).prompt, /The reader's own skills [^\n]*: Fade\n/u);
+    assert.equal(again.commands[0].payload.lines[0].name, 'Fade');
+    assert.deepEqual(await before(withSkills(['Fade']), { type: 'regenerate' }), again);
+    assert.equal(callModel.calls.length, 2, 'the same skills: the answer is reused');
+});

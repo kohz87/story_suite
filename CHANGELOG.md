@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Skills: a power you use or name yourself for the first time is now added as a new skill, like one the story teaches.
+- Rolls: a regenerate after you add a skill asks the roll picker again, so the roll uses the new skill instead of the old guess.
 - Faster all round: opening a chat, editing a message, Re-read and each reply take noticeably less time, with the same story and prompts.
 
 ## 0.1.10 — 8 Dec 2026

@@ -61,7 +61,7 @@ test('the kinds: their heads, grammars for skill and train (lesson is not taught
     assert.equal(kinds.skill.grammar(), SKILL_GRAMMAR);
     assert.ok(SKILL_GRAMMAR === '+ skill <name> | rank: <rank> | desc: <a few words>');
     assert.equal(TRAIN_GRAMMAR, '~ train <skill> | sessions: <n> | who: Name');
-    assert.ok(SKILL_TEACHING.includes('A new skill appears when the story teaches it.') && !SKILL_TEACHING.includes('straining'));
+    assert.ok(SKILL_TEACHING.includes('A new skill appears when the story teaches it, or the first time {{user}} uses a power of their own (one they find or name themselves).') && !SKILL_TEACHING.includes('straining'));
     for (const kind of Object.values(kinds)) assert.equal(kind.feature, 'skills.enabled');
 });
 

@@ -26,9 +26,11 @@ export const CHAIN_LINE = '[Happened] numbers the rolls made for the reader\'s m
  * timeoutMs, timer }. Returns { beforeGenerate(view, info?) }.
  */
 export function createClassifier({ callModel, settings, chat, chatId, hasKind, log, warn, timeoutMs = TIMEOUT_MS, timer, skip: noDice = { peek: () => false } }) {
-    // Messages already asked about in this session (whatever the answer), by chat and key, so a
-    // swipe, a regenerate or a failed call never asks again.
+    // Messages already asked about in this session (whatever the answer), by chat, key and the skills the prompt listed, so a
+    // swipe, a regenerate or a failed call never asks again, but a reader who has added a skill since is asked about anew.
     const asked = new Map();
+    // Messages sent with "Send without the RPG for now", by chat and key: their swipes stay quiet whatever the skills are now.
+    const quiet = new Set();
 
     function note(outcome, entry = {}) {
         const item = log.add({ helper: 'classifier', outcome, ...entry });
@@ -55,28 +57,30 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
         const text = String(last.mes ?? '').trim();
         if (!text) return null;
         const key = `${index}-${hashText(text)}`;
-        const memo = `${chatId() ?? ''}|${key}`;
+        const base = `${chatId() ?? ''}|${key}`;
         if (claimed(view?.state, key)) {
             return null;
         }
         // "Send without the RPG for now" promises no dice: no model call and no roll. The message is remembered as asked, so the swipe of that
         // reply (the flag is gone by then) stays as quiet as the send was.
         if (type === 'normal' && noDice.peek()) {
-            asked.set(memo, null);
+            quiet.add(base);
             return null;
         }
+        if (quiet.has(base)) return null;
         if (!hasKind(CHECK_KIND)) {
             note('skipped', { key, message: 'no module keeps checks' });
             return null;
         }
         // (rankFromTwo, skillsPass, normalWord and rollChain: the checks read today's numbers and rules; a pre-roll stored before a mark keeps the old ones on Re-read)
         const prepared = lines => ({ lines: [CHAIN_LINE], commands: [{ type: PRECHECK, payload: { key, lines, rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true } }] });
-        if (asked.has(memo)) return asked.get(memo) ? prepared(asked.get(memo)) : null;
-        asked.set(memo, null);
         // The reader's own skills, so a check names one when it fits (its rank, gear and practice then count).
         let skills = [];
         try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 20); } catch { skills = []; }
         const { companions, readerNames } = partyOf(view);
+        const memo = `${base}|${hashText(JSON.stringify([skills, companions]))}`;
+        if (asked.has(memo)) return asked.get(memo) ? prepared(asked.get(memo)) : null;
+        asked.set(memo, null);
         const prompt = classifierPrompt(text, skills, companions, sceneOf(view, messages, index));
         let answer;
         try {
