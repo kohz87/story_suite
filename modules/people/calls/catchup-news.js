@@ -1,5 +1,5 @@
 /* NPC State catch-up evidence (role: catchup-news). Pure: which people a reply gives the quiet Refresh something to read about. A person has news when the
-   reply's story text, or the NPC State lines it was read from, name them (their name, its first word, or an aka name: whole words, any case; a name written in a script without spaces matches as plain text). The picker (catchup-pick.js) passes
+   reply's story text, or the NPC State lines it was read from, name them (their name, any one word of it, or an aka name: whole words, any case; a name written in a script without spaces matches as plain text). The picker (catchup-pick.js) passes
    over a person already Refreshed who has had no news since. */
 
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
@@ -21,8 +21,9 @@ export function newsIds(npcs, texts) {
     for (const npc of Array.isArray(npcs) ? npcs : []) {
         if (!npc?.id || npc.archived) continue;
         const names = [npc.name, ...(Array.isArray(npc.aliases) ? npc.aliases : [])].map(name => (typeof name === 'string' ? name.trim() : '')).filter(Boolean);
-        // (a person called by first name only is named too; a first name two people share names both, and over-matching only falls back to the old Refresh)
-        const labels = [...names, ...names.map(name => name.split(/\s+/u)[0])];
+        // (a person called by any one word of their name is named too: a first name, or the name after a title; a word two people share names
+        // both, and over-matching only falls back to the old Refresh)
+        const labels = [...names, ...names.flatMap(name => name.split(/\s+/u))];
         if (labels.some(label => named(label, source))) ids.push(npc.id);
     }
     return ids;

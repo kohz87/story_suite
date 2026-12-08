@@ -8,12 +8,14 @@ const { useReplySids } = await import('../../modules/people/runtime/runtime-narr
 const { recordAcceptedCapture } = await import('../../modules/people/runtime/runtime-narration.js');
 const { marksFor } = await import('../../modules/people/calls/refresh-marks-store.js');
 
-const cast = [{ id: 'a', name: 'Tamsin Vell' }, { id: 'b', name: 'Tamsin Orre' }, { id: 'c', name: '王小明' }, { id: 'd', name: 'Jo "Red" Kay' }];
+const cast = [{ id: 'a', name: 'Tamsin Vell' }, { id: 'b', name: 'Tamsin Orre' }, { id: 'c', name: '王小明' }, { id: 'd', name: 'Jo "Red" Kay' }, { id: 'e', name: 'Wenna' }, { id: 'f', name: 'Captain Ysmer' }];
 
 test('news: a first name alone names the person; two people sharing it are both named; part of a longer word is not', () => {
     assert.deepEqual(newsIds([cast[0]], ['Tamsin laughed.']), ['a']);
     assert.deepEqual(newsIds(cast, ['tamsin laughed.']), ['a', 'b']);
     assert.deepEqual(newsIds([cast[0]], ['Tamsins came.']), []);
+    assert.deepEqual(newsIds(cast, ['Ysmer nodded.']), ['f'], 'the name after a title');
+    assert.deepEqual(newsIds(cast, ['Vell left.']), ['a'], 'a last name');
 });
 
 test('news: a name in a script without spaces is found as plain text', () => {
@@ -52,9 +54,11 @@ test('news: a person named only in the parsed lines counts as named', async () =
     await reply(r, 'quiet', null); await reply(r, 'quiet', null);   // (everyone present is Refreshed in the first replies)
     for (let n = 0; n < 4; n += 1) await reply(r, 'nothing', null);
     const before = marksFor(r.state, 'c').news;
-    await reply(r, 'nothing', { lines: ['x\n王小明 left'] });
+    await reply(r, 'nothing', { lines: ['x\n王小明 left', 'x\nWenna'] });
     assert.equal(marksFor(r.state, 'c').news, r.state.turn);
     assert.notEqual(before, r.state.turn);
+    // (a one-word name straight after a line break: JSON's escaped \nWenna would hide it)
+    assert.equal(marksFor(r.state, 'e').news, r.state.turn);
 });
 
 test('news: a replay of the replies\' rolls rebuilds the same marks and so the same picks', async () => {
