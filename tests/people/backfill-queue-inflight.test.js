@@ -19,8 +19,8 @@ function rig({ prep = 20, fail = false, reason = 'new-person', keyOf = () => 'ch
     const part = createBackfillQueuePart({
         BACKFILL_MAX_ATTEMPTS: 3,
         backfillNpcFromHistory: async request => {
-            await wait(prep);
             const key = keyOf();
+            await wait(prep);
             if (ops.isBusy(key, { ignoreParallel: true })) return false;
             const op = ops.begin(key, 'backfill', { npcId: request.npcId, parallel: true });
             if (!op) return false;
@@ -68,5 +68,5 @@ test('a guard of another chat does not block this chat', async () => {
     key = 'chat-b';
     await part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
     await a.catch(() => {});
-    assert.ok(calls.some(c => c.startsWith('chat-b:')), 'the new chat filled its own people');
+    assert.equal(calls.filter(c => c.startsWith('chat-b:')).length, 3, 'the new chat filled its own people');
 });
