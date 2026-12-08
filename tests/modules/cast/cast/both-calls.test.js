@@ -134,6 +134,8 @@ const SHAPES = {
     'windows line ends': `${MOVE}\r\nSought:\r\n${SEEK}\r\n`,
     'fenced': `\`\`\`\n${BOTH}\n\`\`\``,
     'later line starting with Sought': `${BOTH}\nSought: that is all.`,
+    'question 2 prose in part one': `${MOVE}\nQuestion 2 seems to ask for a healer.\n~ cast odo | Gwenmar | went to Gwenmar for herbs\nSought:\n${SEEK}`,
+    'part two prose in part one': `${MOVE}\nPart two of her day: she rests.\n~ cast odo | Gwenmar | went to Gwenmar for herbs\nSought:\n${SEEK}`,
 };
 
 test('the split finds the sought part in the shapes a model writes it', () => {
@@ -144,6 +146,8 @@ test('the split finds the sought part in the shapes a model writes it', () => {
     }
     assert.match(splitBoth(SHAPES['sought in part one prose']).move, /~ cast fenna/);
     assert.match(splitBoth(SHAPES['bold, colon outside']).move, /~ cast fenna/);
+    for (const name of ['question 2 prose in part one', 'part two prose in part one']) assert.match(splitBoth(SHAPES[name]).move, /~ cast fenna[\s\S]*~ cast odo/, name);
+    assert.match(splitBoth(`none\nQuestion 2 - a kind of person\n${SEEK}`).sought ?? '', /\? cast odo/);
     const prose = splitBoth('Nobody changed.\nSought:\nnone');
     assert.deepEqual([prose.move, prose.sought.trim()], ['Nobody changed.\n', 'none']);
     assert.equal(splitBoth('none\nSought:').sought, null);
@@ -161,6 +165,9 @@ test('part one in prose only is an empty answer, as when sent alone: the sought 
         await host.send('I look around.', said(`Brother Odo looks up. ${host.everyone()}`));
         assert.equal(people(host)['ersveil:odo'].met?.why, 'sought');
         assert.equal(host.turn.problems().filter(item => item.code === 'CAST_PLAN_FAILED').length, 0);
+        // The sought part was read: on the next reply the sought person arrives as sought.
+        await host.send('I wait.', said('Odo walks up the lane.'));
+        assert.equal(people(host)['ersveil:odo'].met?.why, 'sought');
     } finally {
         host.close();
     }

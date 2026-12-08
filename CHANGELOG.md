@@ -5,7 +5,6 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Cast: when you ask for a kind of person on the same reply that moves the story day, one model call answers both instead of two.
-- Cast: the one combined call still finds the kind of person you asked for when the model words its second answer in a different way.
 - Skills: a power you use or name yourself for the first time is now added as a new skill, like one the story teaches.
 - Rolls: a regenerate after you add a skill asks the roll picker again, so the roll uses the new skill instead of the old guess.
 - Faster all round: opening a chat, editing a message, Re-read and each reply take noticeably less time, with the same story and prompts.

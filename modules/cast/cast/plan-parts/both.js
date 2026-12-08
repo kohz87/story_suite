@@ -21,8 +21,9 @@ export function bothRequest(move, sought) {
 }
 
 // The second part's marker: "Sought:" (bold, heading or quote marks around it, the colon in or out of the bold), or the prompt's own
-// "Question 2 (Sought):" / "Part two:" heading. A bare "Sought" without a colon is not one (it is told apart from prose that way).
-const MARKER = /^[\s#>*_-]*(?:(?:question|part)[ \t]*(?:2|two)\b[ \t*_.):-]*(?:\([ \t]*sought[ \t]*\)[ \t*_]*:?[ \t*_]*)?|\(?sought\)?[ \t*_]*\)?[ \t]*:[ \t*_]*)(.*)$/gim;
+// "Question 2 (Sought):" / "Part two:" heading. A bare "Sought" without a colon is not one, and a "Question 2" / "Part two" line counts only
+// when it ends after the label (or a "(...)" note) or goes on after a colon or dash, so prose that starts with those words is not one.
+const MARKER = /^[\s#>*_-]*(?:(?:question|part)[ \t]*(?:2|two)\b[ \t*_.)]*(?:\([^)\n]*\)[ \t*_]*)?(?:[:–—-][ \t*_]*(.*)|()$)|\(?sought\)?[ \t*_]*\)?[ \t]*:[ \t*_]*(.*))$/gim;
 const answered = text => /^\W*(?:[~>!?]|none\b)/im.test(text);
 
 /**
@@ -35,6 +36,6 @@ export function splitBoth(text) {
     const found = all.find(m => answered(clean.slice(0, m.index))) ?? all[0];
     if (!found) return { move: answered(clean) ? clean : null, sought: /^\W*\?/m.test(clean) ? clean : null };
     const move = clean.slice(0, found.index);
-    const sought = `${found[1]}\n${clean.slice(found.index + found[0].length)}`;
+    const sought = `${found[1] ?? found[2] ?? found[3] ?? ''}\n${clean.slice(found.index + found[0].length)}`;
     return { move: /\S/.test(move) ? move : null, sought: answered(sought) ? sought : null };
 }
