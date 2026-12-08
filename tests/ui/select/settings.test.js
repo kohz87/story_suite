@@ -109,13 +109,14 @@ describe('selectSettings', () => {
     assert.ok(!quick.usedFor.some(u => /fallback/.test(u)));
   });
 
-  it('Models: the Quick card names the pre-check once (as the fight set-up), not the safety net (that call runs on Background)', () => {
+  it('Models: the Quick card names the checks rolled before the reply and the world calls, not the retired fight set-up or the safety net (that call runs on Background)', () => {
     const [, quick, background] = selectSettings(answers({})).connections;
-    assert.equal(quick.usedFor.filter(u => /pre-check/.test(u)).length, 1);
-    assert.ok(quick.usedFor.some(u => /fight set-up from your attack: the pre-check/.test(u)));
+    assert.ok(quick.usedFor.some(u => /checks rolled before the reply/.test(u)));
+    assert.ok(quick.usedFor.some(u => /world events/.test(u)));
+    assert.ok(!quick.usedFor.some(u => /fight set-up|pre-check/.test(u)));
     assert.equal(quick.usedFor.length, 4);
     assert.ok(!quick.usedFor.some(u => /safety net/.test(u)));
-    assert.ok(!background.usedFor.some(u => /pre-check/.test(u)));
+    assert.ok(background.usedFor.some(u => /safety net/.test(u)));
   });
 
   it('Models without a profile list: Same as chat only, with the plain note', () => {

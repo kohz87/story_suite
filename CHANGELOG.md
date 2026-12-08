@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Models page: the Quick and Background cards now list what each one is really used for (world events on Quick, the safety net on Background; the old fight set-up is gone).
 - NPC State: the automatic Refresh skips someone who hasn't been named or changed since their last Refresh (first names count), so it makes fewer model calls and the next person gets the slot.
 - Cast: when you ask for a kind of person on the same reply that moves the story day, one model call answers both instead of two.
 - Skills: a power you use or name yourself for the first time is now added as a new skill, like one the story teaches.
