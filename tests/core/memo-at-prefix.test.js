@@ -104,7 +104,7 @@ test('guarded replies before the newest checkpoint: one replay keeps the states 
 });
 
 // A hand-damaged reply (a block that no longer applies, its rev at or below the story's) lowers the replan point without changing the
-// state: the reply after it hands the same state object on. The replan point a timeline witness reports after a rebuild is what 0.1.10 gave.
+// state: the reply after it hands the same state object on. The replan point a timeline witness reports after a rebuild is what a replay without the memo gives.
 async function damagedChat() {
     const host = await createHost({ modules: [rulesModule(), nativeModule().def], storeOptions: { checkpointEvery: 3 } });
     await host.send('Start.', 'The start.');
@@ -123,7 +123,7 @@ for (const [name, read, ask, expected] of [
     ['the damaged reply read first, the reply after it witnessed', k => k, (chat, k) => chat.findIndex((m, i) => i > k && !m.is_user), 8],
     ['a later reply read first, the damaged reply witnessed', k => k + 2, (chat, k) => k, null],
 ]) {
-    test(`a reply that changed nothing keeps the replan point 0.1.10 gave (${name})`, async t => {
+    test(`a reply that changed nothing keeps the replan point a full replay gives (${name})`, async t => {
         const { host, k } = await damagedChat();
         t.after(() => host.close());
         assert.ok(readRecord(host.ctx.chat[k]), 'the damaged reply still holds a record');
@@ -134,5 +134,33 @@ for (const [name, read, ask, expected] of [
         host.store.head();
         assert.equal(witnessAt(host, q), first, 'the witness is the same');
         assert.equal(host.store.replansFrom(), expected);
+    });
+}
+
+// Replies in pairs (one changes nothing), a damaged no-op reply at 8: replays from one checkpoint share one state object, so the replan point
+// lives with each memo entry. Whatever order the cards are read in, a witness after a rebuild reports what a replay without the memo gives (8).
+async function sharedChat() {
+    const host = await createHost({ modules: [rulesModule(), nativeModule().def], storeOptions: { checkpointEvery: 3 } });
+    await host.send('Start.', 'The start.');
+    const say = i => host.send(`Go ${i}.`, `Reply ${i}.` + (i % 2 ? '' : '\n\n<Changes>\n+ coin 1\n</Changes>'));
+    for (let i = 0; i < 4; i++) await say(i);
+    host.ctx.chat[8].extra.storySuite = { ...structuredClone(host.ctx.chat[8].extra.storySuite), ops: [{ op: 'replace', path: '/domains/nope/x', value: 1 }, { op: 'replace', path: '/meta/rev', value: 1 }], receipts: [], spans: [] };
+    host.store.rebuild();
+    for (let i = 4; i < 14; i++) await say(i);
+    host.store.rebuild();
+    host.store.head();
+    return host;
+}
+
+for (const [order, q] of [[[10, 6], 10], [[10, 6], 12], [[10, 8], 10], [[6, 8], 10]]) {
+    test(`cards read in the order ${order.join(', ')}, then a witness at ${q}: the replan point a full replay gives`, async t => {
+        const host = await sharedChat();
+        t.after(() => host.close());
+        for (const index of order) host.store.at(index);
+        const first = witnessAt(host, q);
+        host.store.rebuild();
+        host.store.head();
+        assert.equal(witnessAt(host, q), first, 'the witness is the same');
+        assert.equal(host.store.replansFrom(), 8);
     });
 }

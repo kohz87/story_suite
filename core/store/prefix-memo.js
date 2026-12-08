@@ -21,11 +21,8 @@ export function createPrefixMemo(s, deps) {
     const checkpoints = new WeakMap();
     // The earliest replan point (s.replanFrom's kind) the replay of each kept state found. A hit or a step skips that replay, so it lowers
     // s.replanFrom again from here; without it a witness built on a shared base would keep no replan point at all.
-    const replans = new WeakMap();
-    const lower = state => {
-        const at = state !== null && typeof state === 'object' ? replans.get(state) : undefined;
-        if (at !== undefined && at < s.replanFrom) s.replanFrom = at;
-    };
+    // Kept with each memo entry, not on the state object: replies that change nothing (and replays from one checkpoint) share one object.
+    const lower = at => { if (at !== undefined && at < s.replanFrom) s.replanFrom = at; };
     // A replay of the prefix through carrier `index`, kept. With `run` (the chat's spines) the states it passed on the way are kept too, each
     // with the replan point found so far: a carrier between the checkpoint it started from and `index` (with that same checkpoint to start
     // from) gets exactly what its own replay would give (seed's argument), so the replies just before it are not each replayed again
@@ -39,19 +36,15 @@ export function createPrefixMemo(s, deps) {
         const onRecord = run ? (at, value) => { if (at < index) passed.push({ at, value, replan: s.replanFrom }); } : null;
         let from = -1;
         try { ({ state, from = -1 } = replay(arr, index, { onRecord })); state = deepFreeze(state); } finally { found = s.replanFrom; s.replanFrom = Math.min(before, found); }
-        if (state !== null && typeof state === 'object') replans.set(state, found);
         for (const { at, value, replan } of passed) {
             if (run[at] === undefined || value === null || typeof value !== 'object' || chain(arr, at).from !== from) continue;
-            // (a reply that changed nothing hands the same state object on: its replan point is kept once, never written over with another's)
-            if (replans.has(value) && replans.get(value) !== replan) continue;
             const key = keyOf(run[at]);
             if (cache.has(key)) continue;
             deepFreeze(value);
-            replans.set(value, replan);
-            remember(key, value);
+            remember(key, value, replan);
         }
         if (passed.length) bump('prefixKeptOnWay');
-        return state;
+        return { state, replan: found };
     }
     const bump = name => {
         if (!s.counts) return;
@@ -109,9 +102,9 @@ export function createPrefixMemo(s, deps) {
         return state;
     }
 
-    function remember(key, state) {
+    function remember(key, state, replan) {
         if (cache.has(key)) cache.delete(key);
-        cache.set(key, state);
+        cache.set(key, { state, replan });
         while (cache.size > PREFIX_MEMO_MAX) cache.delete(cache.keys().next().value);
     }
 
@@ -123,7 +116,7 @@ export function createPrefixMemo(s, deps) {
             const record = readRecord(arr[i]);
             if (!record || spines[i] === undefined) continue;
             const key = keyOf(spines[i]);
-            return cache.has(key) ? { key, state: cache.get(key) } : null;
+            return cache.has(key) ? { key, state: cache.get(key).state, replan: cache.get(key).replan } : null;
         }
         return null;
     }
@@ -162,31 +155,32 @@ export function createPrefixMemo(s, deps) {
         if (cache.has(key)) {
             bump('prefixHits');
             const kept = touch(key);
-            lower(kept);
-            return kept;
+            lower(kept.replan);
+            return kept.state;
         }
 
         const fast = !record.checkpoint && !hasMeta(record) && !chain(arr, index).history;
         if (fast) {
             const prior = previous(arr, index, run);
             if (prior && prior.state !== null && prior.state !== undefined) {
-                const state = deepFreeze(replayRecord(prior.state, record, index, [], null, arr[index]));
+                const before = s.replanFrom;
+                s.replanFrom = Infinity;
+                let state;
+                let found;
+                try { state = deepFreeze(replayRecord(prior.state, record, index, [], null, arr[index])); } finally { found = s.replanFrom; s.replanFrom = Math.min(before, found); }
                 touch(prior.key);
-                if (state !== null && typeof state === 'object') {
-                    const at = replans.get(prior.state);
-                    if (at !== undefined) replans.set(state, at);
-                }
-                lower(state);
+                const replan = Math.min(prior.replan ?? Infinity, found);
+                lower(replan);
                 bump('prefixSteps');
                 bump('recordsRead');
-                remember(key, state);
+                remember(key, state, replan);
                 return state;
             }
         }
 
         bump('prefixReplays');
-        const state = replayKept(arr, index, run);
-        remember(key, state);
+        const { state, replan } = replayKept(arr, index, run);
+        remember(key, state, replan);
         return state;
     }
 
@@ -221,8 +215,7 @@ export function createPrefixMemo(s, deps) {
             const now = refsOf(arr[index]);
             if (run[index] === undefined || state === null || typeof state !== 'object' || refs.some((ref, at) => ref !== now[at])) return;
             deepFreeze(state);
-            replans.set(state, replan);
-            remember(keyOf(run[index]), state);
+            remember(keyOf(run[index]), state, replan);
         }
     }
 
