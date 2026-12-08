@@ -29,6 +29,8 @@ const imageFree = new WeakMap();
 const plainSound = new WeakMap();
 const leaf = ok => ({ ok, height: 0, sure: true });
 const CUT = Object.freeze({ ok: false, height: 0, sure: false });
+// A list's items by index, its holes passed over, as some() and every() read them.
+const itemsOf = list => { const items = []; for (let i = 0; i < list.length; i++) if (i in list) items.push(list[i]); return items; };
 
 // Whether any string in `value` is image bytes (a data URL) or any key is `dataUrl`.
 const hasImageBytes = value => !imagesAbsent(value, 0).ok;
@@ -40,7 +42,7 @@ function imagesAbsent(value, depth) {
     if (known !== undefined && depth + known <= MAX_DEPTH) return { ok: true, height: known, sure: true };
     let height = 0;
     let sure = Object.isFrozen(value);
-    for (const [key, item] of Array.isArray(value) ? value.map(item => [null, item]) : Object.entries(value)) {
+    for (const [key, item] of Array.isArray(value) ? itemsOf(value).map(item => [null, item]) : Object.entries(value)) {
         if (key === 'dataUrl' && item !== undefined && item !== '') return CUT;
         const inner = imagesAbsent(item, depth + 1);
         if (!inner.ok) return CUT;
@@ -92,7 +94,7 @@ function plainIn(value, depth) {
     if (known !== undefined && depth + known <= MAX_DEPTH) return { ok: true, height: known, sure: true };
     let height = 0;
     let sure = Object.isFrozen(value);
-    for (const item of Array.isArray(value) ? value : Object.values(value)) {
+    for (const item of Array.isArray(value) ? itemsOf(value) : Object.values(value)) {
         const inner = plainIn(item, depth + 1);
         if (!inner.ok) return CUT;
         height = Math.max(height, inner.height + 1);

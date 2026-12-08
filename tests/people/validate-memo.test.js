@@ -48,6 +48,20 @@ test('a frozen branch remembered near the top still meets the depth cut when it 
     assert.ok(validatePeople(second).some(error => /plain JSON/.test(error)));
 });
 
+test('a list with holes reads as some() and every() read it: holes passed over, frozen or not', () => {
+    const IMAGES = 'The people domain holds image bytes (a data URL); portraits are kept as files.';
+    for (const frozen of [false, true]) {
+        const holes = ['a'];
+        holes[3] = 'data:image/png;base64,AA';
+        const plainHoles = [];
+        plainHoles[2] = 'b';
+        const one = { v: 1, order: [], npcs: {}, candidates: holes };
+        const two = { v: 1, order: [], npcs: {}, candidates: plainHoles };
+        assert.deepEqual(validatePeople(frozen ? freeze(one) : one), [IMAGES]);
+        assert.deepEqual(validatePeople(frozen ? freeze(two) : two), []);
+    }
+});
+
 test('random slices: the remembered walk and a fresh walk agree', () => {
     let seed = 7;
     const rand = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };

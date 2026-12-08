@@ -1,4 +1,4 @@
-// Field values: the empty value of a field type, a whole number read from text, a choice's options and a sub-field's label.
+// Field values: the empty value of a field type, a choice's options and a sub-field's label.
 
 import { normalizeField } from '../registry.js';
 import { humanize } from './dom.js';

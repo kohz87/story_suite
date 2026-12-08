@@ -1,5 +1,5 @@
-// The `profile` settings field type (MODULES §G): a dropdown of SillyTavern's Connection Manager
-// profiles plus "Same as chat", for the connection a module's sdk.callModel uses. It stores the
+// The `profile` settings field type (MODULES §G): what its dropdown offers (the view draws it, ui/select/connections.js): SillyTavern's
+// Connection Manager profiles plus "Same as chat", for the connection a module's sdk.callModel uses. It stores the
 // profile's name ('' for the chat's connection). The list is read when the field is drawn
 // (listProfiles: names only, never a profile's address or key).
 
