@@ -5,7 +5,6 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - NPC State: a new person is no longer filled in twice when two background passes start close together, so you get fewer duplicate model calls.
-- Helper calls on a Custom connection profile now ask the model for little or no thinking (quick lowest) and tell the provider what each call is for, keeping your own headers.
 - Helper calls on a Custom connection profile now ask the model for low thinking and tell the provider what each call is for, keeping your own headers.
 - Models page: the Quick and Background cards now list what each one is really used for (world events on Quick, the safety net on Background; the old fight set-up is gone).
 - NPC State: the automatic Refresh skips someone who hasn't been named or changed since their last Refresh (first names count), so it makes fewer model calls and the next person gets the slot.
