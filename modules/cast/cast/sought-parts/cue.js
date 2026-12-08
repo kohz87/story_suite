@@ -8,7 +8,7 @@ const CUES = [
     '(?:is|are)\\s+there\\s+(?:a|an|any|some|someone|anyone|somebody)',
     'who\\s+(?:can|could|might)',
     'anyone\\s+who',
-    "where(?:\\s+is|['’]s|\\s+(?:can|do|might|could)\\s+(?:i|we)\\s+find)",
+    "where(?:\\s+is|['’]s|\\s+(?:can|do|might|could|would|should)\\s+(?:i|we|one)\\s+find)",
     'hir(?:e|es|ed|ing)',
 ];
 const CUE = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${CUES.join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
