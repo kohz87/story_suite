@@ -1689,7 +1689,6 @@ packages/story-block/src/v2/packs/card-parts/settings.js
 packages/story-block/src/v2/packs/card-parts/shared-read.js
 packages/story-block/src/v2/packs/card-settings.js
 packages/story-block/src/v2/packs/card.js
-packages/story-block/src/v2/packs/cast-gear.js
 packages/story-block/src/v2/packs/content-parts/items.js
 packages/story-block/src/v2/packs/content-parts/records.js
 packages/story-block/src/v2/packs/content-parts/ripples.js
@@ -1905,12 +1904,6 @@ packages/story-block/src/v2/sdk/queries-parts/view.js
 packages/story-block/src/v2/sdk/queries.js
 packages/story-block/src/v2/sdk/settings.js
 packages/story-block/src/v2/sdk/shared.js
-packages/story-block/src/v2/skill-slots-parts/counts.js
-packages/story-block/src/v2/skill-slots-parts/layout.js
-packages/story-block/src/v2/skill-slots-parts/signature.js
-packages/story-block/src/v2/skill-slots-parts/stances.js
-packages/story-block/src/v2/skill-slots-parts/typed.js
-packages/story-block/src/v2/skill-slots.js
 packages/story-block/src/v2/store-parts/create.js
 packages/story-block/src/v2/store.js
 packages/story-block/src/v2/store/chains.js
@@ -3010,9 +3003,6 @@ packages/story-director/src/v2/chronicle/days-parts/walk-days.js
 packages/story-director/src/v2/chronicle/days.js
 packages/story-director/src/v2/chronicle/days/facts.js
 packages/story-director/src/v2/chronicle/days/shared.js
-packages/story-director/src/v2/chronicle/days/state.js
-packages/story-director/src/v2/chronicle/days/summary.js
-packages/story-director/src/v2/chronicle/days/validate.js
 packages/story-director/src/v2/chronicle/digest-parts/backlog-cue.js
 packages/story-director/src/v2/chronicle/digest-parts/backlog-lines.js
 packages/story-director/src/v2/chronicle/digest-parts/digest-command.js
