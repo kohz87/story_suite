@@ -7,6 +7,18 @@ import { fullReplay } from './helpers/store-chat.js';
 import { createHost } from '../../testkit/index.js';
 import { clone, nativeModule, reload, rulesModule } from './helpers/timeline.js';
 
+// A module whose capture lines each store a guarded block (hasMeta): a reply holding one is never stepped from the reply before.
+const guardOwner = () => ({
+    id: 'ma-owner', name: 'Guard owner', version: '1.0.0',
+    domains: { mas: { initial: () => ({}) } },
+    capture: { kinds: { mag: { grammar: '! mag <name>' } }, apply: ctx => {
+        ctx.draft('mas')[ctx.source] = true;
+        ctx.replayGuard({ owner: 'ma-owner', version: 2, epoch: 'ep_00000000', rulesHash: null, inputHash: ctx.hash({ one: 1 }), predicate: { kind: 'one' } });
+        return { summary: 'Recorded.', narrate: false };
+    } },
+    hooks: { replayGuard: () => ({ ok: true }) },
+});
+
 const shuffled = (list, seed) => {
     const out = [...list];
     for (let i = out.length - 1; i > 0; i--) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; const j = seed % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
@@ -66,4 +78,26 @@ test('fuzz: store.at equals a cold host cut at that message, over send, swipe, d
     assert.ok(checked > 20, `${checked} messages checked`);
     assert.ok(host.store.work().prefixSteps > 0, 'the run stepped through the prefix memo');
     assert.ok(host.ctx.chat.some(message => message.extra?.storySuite?.checkpoint), 'the chat holds a checkpoint after its first');
+});
+
+test('guarded replies before the newest checkpoint: one replay keeps the states it passed, each equal to a cold host cut there', async t => {
+    const modules = [rulesModule(), nativeModule().def, guardOwner()];
+    const options = { storeOptions: { checkpointEvery: 6 } };
+    const host = await createHost({ modules, ...options });
+    t.after(() => host.close());
+    for (let i = 0; i < 15; i++) await host.send(`Go ${i}.`, `Reply ${i}.\n\n<Changes>\n! mag g${i}\n+ coin 1\n</Changes>`);
+    host.store.rebuild();     // (as an edit does: the memos go, the head is replayed from its own checkpoint)
+    const carriers = host.ctx.chat.map((m, i) => (m.is_user ? -1 : i)).filter(i => i >= 0 && i < host.ctx.chat.length - 1);
+    const before = host.store.work();
+    const warm = new Map([...carriers].reverse().map(i => [i, JSON.stringify(host.store.at(i))]));
+    const spent = host.store.work();
+    assert.ok(host.ctx.chat.filter(message => message.extra?.storySuite?.checkpoint).length >= 2, 'the chat holds checkpoints after its first');
+    // (newest first, as the cards above an edit ask: one replay per checkpoint window, not one per reply)
+    assert.ok(spent.replays - before.replays <= 4, `${spent.replays - before.replays} replays for ${carriers.length} replies`);
+    for (const i of carriers) {
+        const cold = await reload(createHost, { chat: clone(host.ctx.chat.slice(0, i + 1)), metadata: clone(host.ctx.chatMetadata) }, modules, options);
+        const truth = JSON.stringify(cold.store.head());
+        await cold.close();
+        assert.equal(warm.get(i), truth, `message ${i}`);
+    }
 });

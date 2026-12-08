@@ -26,13 +26,29 @@ export function createPrefixMemo(s, deps) {
         const at = state !== null && typeof state === 'object' ? replans.get(state) : undefined;
         if (at !== undefined && at < s.replanFrom) s.replanFrom = at;
     };
-    function replayKept(arr, index) {
+    // A replay of the prefix through carrier `index`, kept. With `run` (the chat's spines) the states it passed on the way are kept too, each
+    // with the replan point found so far: a carrier between the checkpoint it started from and `index` (with that same checkpoint to start
+    // from) gets exactly what its own replay would give (seed's argument), so the replies just before it are not each replayed again
+    // (a reply whose record holds a guarded block cannot be stepped from the one before; the cards above an edit asked one replay each).
+    function replayKept(arr, index, run = null) {
         const before = s.replanFrom;
         s.replanFrom = Infinity;
         let found = Infinity;
         let state;
-        try { state = deepFreeze(replay(arr, index).state); } finally { found = s.replanFrom; s.replanFrom = Math.min(before, found); }
+        const passed = [];
+        const onRecord = run ? (at, value) => { if (at < index) passed.push({ at, value, replan: s.replanFrom }); } : null;
+        let from = -1;
+        try { ({ state, from = -1 } = replay(arr, index, { onRecord })); state = deepFreeze(state); } finally { found = s.replanFrom; s.replanFrom = Math.min(before, found); }
         if (state !== null && typeof state === 'object') replans.set(state, found);
+        for (const { at, value, replan } of passed) {
+            if (run[at] === undefined || value === null || typeof value !== 'object' || chain(arr, at).from !== from) continue;
+            const key = keyOf(run[at]);
+            if (cache.has(key)) continue;
+            deepFreeze(value);
+            replans.set(value, replan);
+            remember(key, value);
+        }
+        if (passed.length) bump('prefixKeptOnWay');
         return state;
     }
     const bump = name => {
@@ -167,7 +183,7 @@ export function createPrefixMemo(s, deps) {
         }
 
         bump('prefixReplays');
-        const state = replayKept(arr, index);
+        const state = replayKept(arr, index, run);
         remember(key, state);
         return state;
     }
