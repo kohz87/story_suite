@@ -1,6 +1,7 @@
 // Matching reader text and planner citations against a person's kind words.
 
 import { words } from './cite.js';
+import { afterCues } from './cue.js';
 import { kindWords } from './kind.js';
 
 // Words of ordinary prose that a calling or a lead happens to use: they never open the gate on their own.
@@ -12,10 +13,14 @@ export function gateWords(entry) {
 }
 const hasWord = (have, word) => have.has(word) || have.has(`${word}s`) || have.has(`${word}es`) || (word.endsWith('s') && have.has(word.slice(0, -1)));
 
-/** Whether the reader's `text` may be asking for this person's kind: a word of `gateWords` is in it as a whole word (a plural counts). */
+/** Whether the reader's `text` may be asking for this person's kind: a word of `gateWords` stands within a few words after a seeking cue (a plural counts); the kind alone, or a cue alone, does not. */
 export function kindTouches(entry, text) {
-    const have = new Set(words(Array.isArray(text) ? text.join('\n') : text));
-    return gateWords(entry).some(word => hasWord(have, word));
+    const gate = gateWords(entry);
+    if (!gate.length) return false;
+    return afterCues(Array.isArray(text) ? text.join('\n') : text).some(near => {
+        const have = new Set(words(near));
+        return gate.some(word => hasWord(have, word));
+    });
 }
 
 /** Whether cited words hold a telling word of the person's kind (their calling or the lead of their `about`, 4+ letters, no stop word). */

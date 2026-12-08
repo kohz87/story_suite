@@ -138,7 +138,7 @@ test('sought elsewhere: a rumor, not a meeting; the tail names her and says she 
         assert.doesNotMatch(JSON.stringify([note, receipts(host, 'cast.rumor').map(item => item.receipt)]), /Temiwa|Last Candle/i);
         assert.equal(receipts(host, 'cast.meet').length, 0);
         // It is told in that reply only, and not again while she is where she was.
-        await host.send('I ask once more for a healer.', said('Nothing.'));
+        await host.send('Once more, I need a healer.', said('Nothing.'));
         await settle();
         await host.send('And again.', said('Still nothing.'));
         assert.deepEqual(castLines(host), []);
@@ -164,7 +164,7 @@ test('a rumor is told again after she moves', async t => {
         // A day passes: the cast moves her, then the reader asks again.
         await host.send('Sleep.', said('Morning.', ['~ time June 4, 1200, 08:00 am']));
         await settle();
-        await host.send('Where would I find a healer?', said('Nobody says.'));
+        await host.send('Where can I find a healer?', said('Nobody says.'));
         await settle();
         await host.send('Hm.', said('Quiet.'));
         assert.equal(people(host)['ersveil:temiwa'].where, 'Ashford');
@@ -212,7 +212,7 @@ test('a reply that does not show the sought person takes the meeting back: unmet
         assert.equal(people(host)['ersveil:temiwa'].met, null, 'the reply did not show her');
         assert.equal(Object.values(slice(host).notes).filter(item => item.kind === 'met').length, 0);
         assert.ok(receipts(host, 'cast.withdraw').length >= 1);
-        await host.send('Please, a healer or a sister?', said('Quiet.'));
+        await host.send('Please, I need a healer or a sister?', said('Quiet.'));
         await settle();
         await host.send('I look around.', said(`Sister Temiwa appears. ${host.everyone()}`));
         assert.equal(people(host)['ersveil:temiwa'].met.why, 'sought');
@@ -392,7 +392,7 @@ test('the gate: calling and the lead of about, common prose words dropped; the 1
     const entries = pack.content.cast.map(raw => readEntry({ pack: 'ersveil', packVersion: '1', ...raw }));
     const gate = id => gateWords(entries.find(item => item.id === id));
     assert.ok(gate('hush').includes('guide'), 'Hush: "guide of the lost" fires on "a guide"');
-    assert.equal(kindTouches(entries.find(item => item.id === 'hush'), 'Is there a guide here?'), true);
+    assert.equal(kindTouches(entries.find(item => item.id === 'hush'), 'I need a guide here.'), true);
     assert.ok(gate('temiwa').includes('healer'));
     assert.ok(gate('nerissa').includes('pilot'));
     const prose = 'A long watch of iron guard and card sharp, a chain cell runner with a captain and a knife, the candidate said.';
