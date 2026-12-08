@@ -61,7 +61,7 @@ function buildModuleSet(off = null) {
 const CONNECTIONS = [
   { id: 'story', name: 'Story', desc: 'Follows the chat’s connection; change it in SillyTavern', choice: 'The chat’s own', readOnly: true, testSeconds: 2.4, usedFor: ['narration', 'change lines', 'pulse ideas (inside the reply)'] },
   { id: 'quick', name: 'Quick helpers', desc: 'Short calls; the reply waits only for the pre-roll, so keep this fast', choice: 'Fast helper', readOnly: false, testSeconds: 1.1, usedFor: ['checks rolled before the reply (up to 20 s)', 'repair of a reply’s missing changes (after the reply)', 'cast moves and the people you look for (after the reply)', 'world events: judging and filling them in (after the reply)'] },
-  { id: 'background', name: 'Background', desc: 'Calls nobody waits on; they run behind the others', choice: 'Background helper', readOnly: false, testSeconds: 3.0, usedFor: ['new-person fill-in (with hidden notes)', 'Refresh', 'the fallback call (when a reply has no changes)', 'arc plans (never started while a reply is sent)', 'the safety net (when it is on)'] },
+  { id: 'background', name: 'Background', desc: 'Calls nobody waits on; they run behind the others', choice: 'Background helper', readOnly: false, testSeconds: 3.0, usedFor: ['new-person fill-in (with hidden notes)', 'Refresh', 'the people scan (when a reply has no people lines)', 'arc plans (never started while a reply is sent)', 'the fallback for forgotten lines (when it is on)'] },
 ];
 
 export function buildSettings(opts = {}) {

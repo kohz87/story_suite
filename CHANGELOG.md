@@ -7,7 +7,7 @@ What changed in each release, in short. The full record of every change is in [t
 - NPC State: a new person is no longer filled in twice when two background passes start close together, so you get fewer duplicate model calls.
 - Helper calls on a Custom connection profile now ask the model for low thinking and tell the provider what each call is for, keeping your own headers.
 - Cast: the planner is asked who you are looking for only when your message says you are seeking someone ("looking for a healer", "I need a guide"), not on every ordinary word, so far fewer model calls.
-- Models page: the Quick and Background cards now list what each one is really used for (world events on Quick, the safety net on Background; the old fight set-up is gone).
+- Models page: the Quick and Background cards now name the fallback switch and the people scan as they appear elsewhere, and list what each one is really used for (world events on Quick, the safety net on Background; the old fight set-up is gone).
 - NPC State: the automatic Refresh skips someone who hasn't been named or changed since their last Refresh (first names count), so it makes fewer model calls and the next person gets the slot.
 - Cast: when you ask for a kind of person on the same reply that moves the story day, one model call answers both instead of two.
 - Skills: a power you use or name yourself for the first time is now added as a new skill, like one the story teaches.

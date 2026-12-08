@@ -103,20 +103,20 @@ describe('selectSettings', () => {
     assert.equal(rowOf(selectSettings(answers({ host: { ...HOST, keepRecentBlocks: true } })), 'models', 'calls.keepBlocks').value, true, 'Keep blocks reads the host setting');
   });
 
-  it('Models: the Background card names the fallback call, the Quick card does not', () => {
+  it('Models: the Background card names the fallback for forgotten lines and the people scan, the Quick card does not', () => {
     const [, quick, background] = selectSettings(answers({})).connections;
-    assert.ok(background.usedFor.some(u => /fallback call/.test(u)));
+    assert.ok(background.usedFor.some(u => /fallback for forgotten lines/.test(u)));
+    assert.ok(background.usedFor.some(u => /people scan/.test(u)));
     assert.ok(!quick.usedFor.some(u => /fallback/.test(u)));
   });
 
-  it('Models: the Quick card names the checks rolled before the reply and the world calls, not the retired fight set-up or the safety net (that call runs on Background)', () => {
+  it('Models: the Quick card names the checks rolled before the reply and the world calls, not the retired fight set-up or the fallback (that call runs on Background)', () => {
     const [, quick, background] = selectSettings(answers({})).connections;
     assert.ok(quick.usedFor.some(u => /checks rolled before the reply/.test(u)));
     assert.ok(quick.usedFor.some(u => /world events/.test(u)));
     assert.ok(!quick.usedFor.some(u => /fight set-up|pre-check/.test(u)));
     assert.equal(quick.usedFor.length, 4);
-    assert.ok(!quick.usedFor.some(u => /safety net/.test(u)));
-    assert.ok(background.usedFor.some(u => /safety net/.test(u)));
+    assert.ok(!quick.usedFor.some(u => /forgotten lines/.test(u)));
   });
 
   it('Models without a profile list: Same as chat only, with the plain note', () => {
