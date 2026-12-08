@@ -18,6 +18,7 @@ import { createTargetedScopePart } from './runtime-targeted-scope.js';
 import { createTargetedRefreshPart } from './runtime-targeted-refresh.js';
 import { createTargetedBackfillPart } from './runtime-targeted-backfill.js';
 import { createBackfillQueuePart } from './runtime-backfill-queue.js';
+import { createFillBatchPart, BATCH_MISS } from './runtime-fill-batch.js';
 import { advanceCastAdmission } from '../runtime/runtime-cast-sync.js';
 import { captureJournalEntry, recordAcceptedFill } from '../runtime/runtime-narration.js';
 
@@ -88,6 +89,7 @@ export function createTargetedPart(rt, deps) {
     // only its target changed while it ran, a job that can rebuild itself (`job.retry`) is run once more on the new record before anything is reported.
     async function runTargetedDossierPassInner(job) {
         const outcome = await runTargetedDossierPassOnce(job);
+        if (outcome === TARGET_CHANGED && job.answer) return BATCH_MISS;   // a batch answer is never merged onto a record that moved: the single call reads the new one
         return outcome === TARGET_CHANGED ? (job.retry ? job.retry() : (job.onStale(), false)) : outcome;
     }
     const TARGET_CHANGED = Symbol('target-changed');
@@ -113,8 +115,8 @@ export function createTargetedPart(rt, deps) {
         try {
             const journaled = replayScope() && captureJournalEntry(replayScope(), ctx.chat || [], job.captureMessageId);
             const replayFill = journaled?.[job.captureKind || 'fills']?.[id];
-            if (!replayFill) job.onCall?.();   // from here on the model has been asked
-            const { parsed, raw, retried } = replayFill ? { parsed: structuredClone(replayFill), raw: '', retried: false } : await generateParsedNpcJson(ctx, {
+            if (!replayFill && !job.answer) job.onCall?.();   // from here on the model has been asked
+            const { parsed, raw, retried } = replayFill ? { parsed: structuredClone(replayFill), raw: '', retried: false } : job.answer ? { parsed: structuredClone(job.answer), raw: '', retried: false } : await generateParsedNpcJson(ctx, {
                 systemPrompt, prompt, responseLength: BACKFILL_RESPONSE_LENGTH, label, requestScope: operation.requestScope,
             });
             const acceptedInput = !replayScope() && Number.isInteger(job.captureMessageId) ? structuredClone(parsed) : null;
@@ -314,8 +316,9 @@ export function createTargetedPart(rt, deps) {
 
     const { refreshNpcFromChat } = createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, targetedRowFor, refreshChangedFields });
     const { backfillNpcFromHistory } = createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase, scopeTargetedChannels });
+    const { batchKeyOf, batchFillAnswers } = createFillBatchPart(rt, deps, { prepareCanonicalScanBase });
     const { processPendingBackfillsInner } = createBackfillQueuePart({
-        ...deps, backfillNpcFromHistory,
+        ...deps, backfillNpcFromHistory, batchKeyOf, batchFillAnswers, batchMiss: BATCH_MISS,
         replayLacksFill: request => {
             const saved = replayScope() && captureJournalEntry(replayScope(), getContext().chat || [], request.requestedMessageId);
             return Boolean(saved?.parsed && !saved.fills?.[request.npcId]);

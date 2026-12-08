@@ -131,6 +131,8 @@ test('kinds: each helper and Director part, and the NPC State labels (no name is
     assert.equal(npcCallKind('chat refresh for Ada'), 'npc-refresh');
     assert.equal(npcCallKind('backfill for Ada'), 'npc-fillin');
     assert.equal(npcCallKind('dossier import for Ada'), 'npc-fillin');
+    assert.equal(npcCallKind('backfill batch of 3'), 'npc-fillin');
+    assert.equal(npcCallKind('backfill batch of 3 (JSON retry)'), 'npc-fillin');
     assert.equal(npcCallKind('scanner'), 'npc-scan');
     assert.equal(npcCallKind('something else'), 'other');
     assert.equal(profileOverride(null, null), undefined);

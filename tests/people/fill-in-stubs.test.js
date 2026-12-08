@@ -53,6 +53,8 @@ try {
         if (globalThis.FAIL_FILL === 'throw') throw new Error('the model is down');
         if (globalThis.FAIL_FILL) return 'not json';
         if (/isolated dossier scanner\\./i.test(String(args.systemPrompt || ''))) { const given = globalThis.SCAN_RESULT; globalThis.SCAN_RESULT = null; return JSON.stringify(given || { npcs: [] }); }
+        const batchKeys = /backfill scanner/i.test(String(args.systemPrompt || '')) ? [...String(args.prompt || '').matchAll(/\\(answer key "([^"]+)"\\): (.+)/g)] : [];
+        if (batchKeys.length) return JSON.stringify(Object.fromEntries(batchKeys.map(([, id, name]) => [id, { npcs: [{ name, present: true, role: 'regular', relationshipImpact: 'none', relationshipDelta: ZERO }] }])));   // (a batched fill-in: one answer for each key)
         const asked = (/backfill scanner/i.test(String(args.systemPrompt || '')) ? String(args.prompt || '').match(/^(?:Requested|Target) NPC: (.+?)(?: [(].*)?$/m)?.[1] : undefined);
         return asked ? JSON.stringify({ npcs: [{ name: asked, present: true, role: 'regular', relationshipImpact: 'none', relationshipDelta: ZERO }] }) : '{"npcs":[]}';
     };
@@ -114,7 +116,7 @@ try {
 }
 
 /* global ZERO */
-test('two new people of one reply: two fill-ins in that reply, each with the quote line, none held by the per-reply cap', () => {
+test('two new people of one reply: one batched fill-in call in that reply with the quote line, none held by the per-reply cap', () => {
     const r = runCalls('two-stubs', true, async ({ reply, settings, mockState }) => {
         const mk = n => ({ name: n, present: true, role: 'adventurer', identityKind: 'proper_name', dossierSignal: 'persistent', dossierReason: 'named', directInteraction: true, relationshipImpact: 'none', relationshipDelta: ZERO });
         const st = () => globalThis.NPCStateDelta.getState();
@@ -136,9 +138,9 @@ test('two new people of one reply: two fill-ins in that reply, each with the quo
     assert.deepEqual(r.keyed, [r.at, r.at], 'each fill is keyed by the reply that made the stubs');
     assert.deepEqual(r.queuedNow, ['new-person', 'new-person']);
     assert.equal(r.held, 0, 'run after the reply: the reply did not wait for them (nothing added before Send)');
-    assert.equal(r.all, 2);
-    assert.equal(r.calls, 2, 'one fill-in per new person');
-    assert.equal(r.quoted, 2, 'each carries the NSD6 quote line');
+    assert.equal(r.all, 1);
+    assert.equal(r.calls, 1, 'one call for both people (the batch)');
+    assert.equal(r.quoted, 1, 'it carries the NSD6 quote line');
     assert.equal(r.queued, 0);
 });
 

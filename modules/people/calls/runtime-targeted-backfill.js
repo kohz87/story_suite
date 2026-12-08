@@ -12,6 +12,7 @@ import { createTargetedScopePart } from './runtime-targeted-scope.js';
 import { backgroundRuleOn, captureJournalEntry } from '../runtime/runtime-narration.js';
 import { FILL_REASON } from '../meters/npc-lines-parts/fill-in.js';
 import { peoplePrompts } from '../prompt-texts.js';
+import { BATCH_MISS } from './runtime-fill-batch.js';
 
 const { backfillScanMatchesTarget, rowContradictsTarget, soleRowMayBeTarget, transcriptMentionsBackfillTarget, edgeTouchesResolvedTarget } = createTargetedScopePart();
 
@@ -31,7 +32,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
         };
     }
 
-    async function backfillNpcFromHistory(request, messageId = null, { automatic = false, retried = false, parallel = false, batch = null } = {}) {
+    async function backfillNpcFromHistory(request, messageId = null, { automatic = false, retried = false, parallel = false, batch = null, answer = null } = {}) {
         const settings = getSettings();
         const ctx = getContext();
         const chatKey = getChatKey();
@@ -85,6 +86,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
             chatKey, ctx, prompt, messageId, notes, captureMessageId: request.requestedMessageId,
             ...(Number.isInteger(request.requestedMessageId) ? { requestIndex: request.requestedMessageId } : {}),
             id: request.npcId,
+            answer,   // (a batched fill-in's answer for this person: used as the model's reply; the pass otherwise runs as the single call does)
             label: `backfill for ${request.label}`,
             systemPrompt: "You are NPC State Delta's isolated dossier backfill scanner. Use only the supplied scanner payload. Return only the requested JSON object.",
             indicator: 'backfill',
@@ -123,6 +125,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
                     relationshipChangeReason: '',
                 }));
                 if (!parsed.npcs.length) {
+                    if (answer) return { ok: false, result: BATCH_MISS };   // no toast, no attempt: this person takes the single call
                     const literalMention = transcriptMentionsBackfillTarget(transcript, request.label);
                     console.warn('[NPC State] targeted backfill returned no accepted NPC', { target: request.label, literalMention, returnedCount: returned.length });
                     if (!request.silent) globalThis.toastr?.warning?.(`NPC State: ${request.label} was added, but the backfill model returned no matching dossier details from the last ${settings.scanDepth} messages.`);
