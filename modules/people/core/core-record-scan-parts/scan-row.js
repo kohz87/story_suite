@@ -103,6 +103,8 @@ export function normalizeScanNpc(rawInput = {}, options = {}) {
         goalState: String(raw.goalState ?? raw.goal_state ?? (normalizeBoolean(raw.clearGoal ?? raw.clear_goal) ? 'clear' : '')).trim().toLowerCase() === 'clear' ? 'clear' : '',
         status: cleanText(raw.status, 500),
         statusState: String(raw.statusState ?? raw.status_state ?? (normalizeBoolean(raw.clearStatus ?? raw.clear_status) ? 'clear' : '')).trim().toLowerCase() === 'clear' ? 'clear' : '',
+        condition: cleanText(raw.condition, 120),
+        conditionState: String(raw.conditionState ?? raw.condition_state ?? (normalizeBoolean(raw.clearCondition ?? raw.clear_condition) ? 'clear' : '')).trim().toLowerCase() === 'clear' ? 'clear' : '',
         memories: semanticDedupeItems(cleanList(raw.memories, Math.max(6, memoryInputLimit * 2), DURABLE_PROFILE_LIMITS.memory), { maxItems: memoryInputLimit, maxChars: DURABLE_PROFILE_LIMITS.memory, similarity: 0.58, measure: memorySimilarity }),
         memoryRetention: semanticDedupeItems(cleanList(raw.memoryRetention ?? raw.memory_retention, IMPORTANT_MEMORY_LIMIT * 2, DURABLE_PROFILE_LIMITS.memory), { maxItems: IMPORTANT_MEMORY_LIMIT, maxChars: DURABLE_PROFILE_LIMITS.memory, similarity: 0.58, measure: memorySimilarity }),
         mannerisms: normalizeMannerisms(raw.mannerisms),

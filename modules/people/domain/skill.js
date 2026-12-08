@@ -2,22 +2,16 @@
 //   people.skill { id, name }: one person's ability as a skill row ({ name, rank, progress, cost }), or null (checks reads it for a roll).
 //   people.practice { id, skill, check, band, dc }: the practice of one check's skill, as skills.practice does for the reader, made in the check's
 //   own transaction. Only the checks module may ask; one check teaches once; a person or an ability that is not there teaches nothing.
+//   people.use and people.train: practice from a line naming them (./skill-lines.js).
 // `id` is the dossier's own id (npc_…).
-// The dossier row is the base. What practice added is kept apart, as points counted by `skillGain["<id> <ability>"]` (a count a replay adds and takes
-// away), so deleting a reply takes back only its own practice. The rank a roll and a view read is the base plus those points.
+// The dossier row is the base. What practice added is kept apart (./skill-grow.js). The rank a roll and a view read is the base plus those points.
 
-import { numbersOf } from '../../checks/numbers-read.js';
 import { practiceGain } from '../../skills/gain.js';
-import { progressStep } from '../../skills/progress.js';
-import { pointsOf, rowOfPoints } from './skill-points.js';
+import { checkNumbers } from '../../skills/numbers.js';
+import { abilityAt, effective, growAbility, usedKey } from './skill-grow.js';
+import { peopleSkillLines } from './skill-lines.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
-const gainKey = (id, row) => `${id} ${String(row?.name ?? '').trim().toLowerCase()}`;
-const gainOf = (slice, id, row) => (Number.isSafeInteger(slice?.skillGain?.[gainKey(id, row)]) ? slice.skillGain[gainKey(id, row)] : 0);
-/** The row a roll reads: the dossier's row plus the points practice added. */
-const effective = (slice, id, row) => rowOfPoints(pointsOf(row) + gainOf(slice, id, row));
-const indexOf = (record, name) => (Array.isArray(record?.abilities) ? record.abilities.findIndex(row => same(row?.name, name)) : -1);
 
 /** The dossier's abilities with rank and progress as a roll reads them (base plus counted practice): [{ name, rank, progress, cost? }] (`cost`: the Strain tag, left out when free), kept apart from the editable rows. */
 export function skillRowsOf(slice, id, record) {
@@ -34,24 +28,25 @@ export function peopleSkill(domain) {
                     if (ctx.caller !== 'checks') return ctx.fail('REFUSED', 'Practice comes from a check.');
                     if (!isObject(payload) || typeof payload.check !== 'string' || typeof payload.band !== 'string' || !Number.isSafeInteger(payload.dc)) return ctx.fail('INVALID', 'people.practice takes { id, skill, check, band, dc }.');
                     const record = ctx.read(domain)?.npcs?.[payload.id];
-                    const at = indexOf(record, payload.skill);
+                    const at = abilityAt(record, payload.skill);
                     if (at < 0 || !ctx.claim(`people:practice:${payload.check}`)) return { summary: '', narrate: false };
-                    const numbers = numbersOf(ctx.settings('checks'));
+                    const pass = payload.skillsPass === true;
                     const row = record.abilities[at];
-                    const step = progressStep(effective(ctx.read(domain), payload.id, row), practiceGain({ band: payload.band, dc: payload.dc }, numbers), numbers);
+                    // (a practice line of the same reply then adds nothing more for this ability)
+                    if (pass && ctx.reply?.sid) ctx.claim(usedKey(ctx.reply.sid, payload.id, row));
+                    const numbers = checkNumbers(ctx, pass);
+                    const step = growAbility(ctx, domain, payload.id, row, practiceGain({ band: payload.band, dc: payload.dc }, numbers, pass), numbers);
                     if (!step.gained) return { summary: '', narrate: false };
-                    const key = gainKey(payload.id, row);
-                    const draft = ctx.draft(domain);
-                    draft.skillGain ??= {};
-                    draft.skillGain[key] = gainOf(ctx.read(domain), payload.id, row) + step.gained;
-                    return { summary: `${record.name}: ${row.name} +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: false };
+                    const result = { gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
+                    return { summary: `${record.name}: ${row.name} +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: false, data: { v2: { key: `people.practice:${payload.check}`, result } } };
                 },
             },
+            ...peopleSkillLines(domain),
         },
         queries: {
             'people.skill': (state, args) => {
                 const record = state?.domains?.[domain]?.npcs?.[args?.id];
-                const row = record?.abilities?.[indexOf(record, args?.name)];
+                const row = record?.abilities?.[abilityAt(record, args?.name)];
                 return row ? { name: row.name, ...effective(state?.domains?.[domain], args.id, row), cost: row.cost ?? 'free' } : null;
             },
         },

@@ -1,7 +1,7 @@
 // Reads the check numbers from the settings tree: each int clamped to its schema range, a missing or wrong one taking its default.
 // Pure. The shape is what the rules read (difficulty words, rank and gear bonus, practice, weight by rank, Strain), not the flat keys.
 
-import { NUMBER_DEFAULTS, NUMBER_SCHEMA, OLD_RANK_DEFAULTS } from './numbers.js';
+import { BEFORE_PASS_DEFAULTS, NUMBER_DEFAULTS, NUMBER_SCHEMA, OLD_RANK_DEFAULTS } from './numbers.js';
 
 /** The rank ladder, lowest first; the rank bonus and the practice weight are read by position. */
 export const RANK_NAMES = Object.freeze(['Novice', 'Apprentice', 'Adept', 'Expert', 'Master', 'Grandmaster', 'Legend']);
@@ -21,9 +21,9 @@ function intOf(source, key, defaults = NUMBER_DEFAULTS) {
  *   gear: { common, uncommon, rare, epic, legendary }, practice: { trivial, failure, success, hardSuccess, use: [gain 1, gain 2, gain 3] },
  *   weights: [7 percentages, Novice first; Legend is 0: no practice counts toward it], strain: { spentSteps, badWounds }, woundHealDays }.
  */
-export function numbersOf(settings) {
+export function numbersOf(settings, defaults = NUMBER_DEFAULTS) {
     const source = settings && typeof settings === 'object' ? settings : {};
-    const read = key => intOf(source, key);
+    const read = key => intOf(source, key, defaults);
     return {
         defaultDc: read('defaultDc'),
         words: { easy: read('dcEasy'), fair: read('dcFair'), hard: read('dcHard'), 'very hard': read('dcVeryHard'), 'near impossible': read('dcNearImpossible') },
@@ -43,4 +43,12 @@ export function numbersOf(settings) {
 export function ranksBefore(chosen) {
     const source = chosen && typeof chosen === 'object' ? chosen : {};
     return RANK_KEYS.map(key => intOf(source, key, OLD_RANK_DEFAULTS));
+}
+
+/**
+ * The numbers a reply reads: with the rule mark skillsPass (`pass`), numbersOf(settings); without it, a value the reader chose wins, else the
+ * default from before the mark. `chosen` is only what the reader set (ctx.chosenSettings); null when the host cannot tell, then `settings`.
+ */
+export function numbersFor(settings, chosen, pass) {
+    return pass ? numbersOf(settings) : numbersOf(chosen ?? settings, { ...NUMBER_DEFAULTS, ...BEFORE_PASS_DEFAULTS });
 }

@@ -29,8 +29,9 @@ test('chatterCap: 1 to 10, else 3', () => {
 for (const max of [1, 3, 10]) {
     test(`setting ${max}: the grammar line, the cap at capture and the strip`, async t => {
         const host = await fresh(t, max);
-        assert.ok(staticText(host).includes(chatterGrammar(max)), 'the grammar line names the cap');
-        assert.match(chatterGrammar(max), new RegExp(`one line for each NPC in the scene who has something on their mind, up to ${max} `));
+        // ({{user}} reaches the request as the reader's name)
+        for (const part of chatterGrammar(max).split('{{user}}')) assert.ok(staticText(host).includes(part), 'the grammar line names the cap');
+        assert.match(chatterGrammar(max), new RegExp(`one line for each NPC in the scene who has something on their mind, and always one for each companion travelling with \\{\\{user\\}\\} \\(an animal's is a feeling or an urge, not words\\), up to ${max} `));
         await host.send('Look.', block('Many voices.', lines(12)));
         assert.equal(shown(host), max, 'the strip shows the cap');
         const limited = host.turn.problems().filter(item => item.code === 'LIMITED');

@@ -1,5 +1,5 @@
 // The Bag text's preview (H20; H22 Bag v4): one load chip per person ("Rav 32 / 40 · 30 + pack 10"), then each owner's group as a folding
-// box, as the Bag will show it after Save: the header coloured by its root (Carried violet, Equipment amber, Assets teal) with its tags
+// box, as the Bag will show it after Save: the header coloured by its root (you violet, a companion amber, Place teal) with its tags
 // ("base 30", "here" / "not here", "new group") and its count; inside it the carriers and categories as tinted bars indented by level
 // ("bag +10", "mount +120", "mount +50, stabled"), each folding on its own, and the rows Item | Qty | Note with the names indented by level,
 // each name with its rarity tag and "armour" or "shield" for what the game reads as such (H26).
@@ -10,14 +10,14 @@ import { bagTree } from '../../../modules/inventory/bag-tree.js';
 import { bagLoadChips } from './bag-load-chips.js';
 import { gearTags } from './gear-tags.js';
 
-const TONE = { carried: 'bt-gc', worn: 'bt-gq', keep: 'bt-gq', asset: 'bt-gl' };
+const TONE = { carried: 'bt-gc', keep: 'bt-gq', asset: 'bt-gl' };
 const TAG = { base: 'bt-ld', away: 'bt-away', here: 'bt-away here', car: 'bt-car' };
 
 const tagsOf = node => [...node.tags.map(tag => h('small', { class: TAG[tag.tone] ?? 'bt-car' }, tag.text)), node.fresh ? h('small', { class: 'bt-new' }, 'new group') : null];
 
 /**
  * → `{ el, draw(parsed, fresh, loads, purse) }`. `parsed` is parseBagText's answer; `fresh` the keys of the groups that are new; `loads` textLoads'
- * answer (the chips); `purse` the purse in words ("16 g 5 s 6 c"), '' for none. `reader` names your Equipment group (You when a traveller
+ * answer (the chips); `purse` the purse in words ("16 g 5 s 6 c"), '' for none. `reader` names your group (You when a traveller
  * in `people` has that name); `here` is the scene's place.
  */
 export function bagTextPreview({ reader = '', people = [], here = '' } = {}) {

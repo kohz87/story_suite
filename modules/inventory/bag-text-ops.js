@@ -6,19 +6,31 @@
 import { wantedPath, samePath } from './bag-text-checks.js';
 
 const low = text => String(text ?? '').toLowerCase();
-const LOOSE = 'carried|||';
-const destKey = dest => `${dest.to}|${dest.container ?? ''}|${dest.to === 'left' ? low(dest.place) : ''}|${dest.person ?? ''}`;
+const LOOSE = 'carried|||||';
+const destKey = dest => `${dest.to}|${dest.container ?? ''}|${dest.to === 'left' ? low(dest.place) : ''}|${dest.person ?? ''}|${dest.owner ?? ''}|${dest.mount ?? ''}`;
+
+/** The id a story mount's header has among the carriers' (`mount:<row key>`), and the mount's key from such an id or null. */
+export const mountId = key => `mount:${key}`;
+export const mountOfId = id => (typeof id === 'string' && id.startsWith('mount:') ? id.slice(6) : null);
+
+// A line under a companion's Equipment (not their Inventory, not in a carrier): a keepsake of theirs, or a stack of theirs that is worn.
+const isKeepsakeLine = item => item.root.kind === 'keep' && !item.root.inventory && !item.carrier;
+
+// Whose the item becomes when a keepsake is taken back to it: a person's Inventory or a place group of theirs, or a bag of theirs (the bag's owner): never held to your limit.
+const ownerOf = (item, dest) => dest.owner ?? (item.carrier && item.root.kind !== 'asset' ? item.root.person?.id : undefined);
 
 /** Where a line's item is: by its group's root and carrier (`carrierId(key)` the carrier's stack). */
 export function lineDest(item, carrierId) {
   if (item.carrier) {
     const container = carrierId(item.carrier) ?? '';
-    return item.root.kind === 'asset' ? { to: 'left', place: item.root.place, container } : { to: 'carried', container };
+    // (under a story mount's header it is loaded on that mount, whatever the root: with the party or stabled)
+    if (mountOfId(container)) return { to: 'carried', mount: mountOfId(container) };
+    return item.root.kind === 'asset' ? { to: 'left', place: item.root.place, container, ...(item.root.person ? { owner: item.root.person.id } : {}) } : { to: 'carried', container };
   }
   if (item.root.kind === 'carried') return { to: 'carried', container: '' };
   if (item.root.kind === 'worn') return { to: 'worn' };
-  if (item.root.kind === 'keep') return { to: 'give', person: item.root.person.id };
-  return { to: 'left', place: item.root.place };
+  if (item.root.kind === 'keep') return item.root.inventory ? { to: 'carried', container: '', owner: item.root.person.id } : { to: 'give', person: item.root.person.id };
+  return { to: 'left', place: item.root.place, ...(item.root.person ? { owner: item.root.person.id } : {}) };
 }
 
 /**
@@ -33,7 +45,7 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
   const takeBack = [];
   const lineIds = new Map();
   let made = 0;
-  const keeps = (item, person) => item.root.kind === 'keep' && !item.carrier && item.root.person.id === person;
+  const keeps = (item, person) => isKeepsakeLine(item) && item.root.person.id === person;
   for (const [start, edited] of pairs) {
     if (start.ref?.stack) lineIds.set(edited, start.ref.stack);
     // (a keepsake that stays where it is needs no name in this Save)
@@ -53,12 +65,12 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     if (want !== null && !samePath(want, was)) change.path = want;
     return change;
   };
-  const oneKeepsake = edited => { if (edited.root.kind === 'keep' && !edited.carrier && edited.qty !== 1) fail(edited.line, 'a keepsake is one item: give one at a time.'); };
+  const oneKeepsake = edited => { if (isKeepsakeLine(edited) && edited.qty !== 1) fail(edited.line, 'a keepsake is one item: give one at a time.'); };
   for (const [start, edited] of pairs) {
     const id = lineIds.get(edited);
     const dest = nowDest(edited);
-    oneKeepsake(edited);
     if (start.ref?.keep) {
+      oneKeepsake(edited);
       const { person, name } = start.ref.keep;
       if (keeps(edited, person)) {
         const rerated = edited.rarity && edited.rarity !== (start.rarity ?? 'common');
@@ -67,7 +79,7 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
       }
       const change = changes({ ...start, qty: 1 }, edited, []);
       const alone = destKey(dest) !== LOOSE || Object.keys(change).some(key => key !== 'path');
-      takeBack.push({ ref: id.slice(4), person, name, ...(alone ? { alone: true } : {}) });
+      takeBack.push({ ref: id.slice(4), person, name, ...(alone ? { alone: true } : {}), ...(ownerOf(edited, dest) ? { owner: ownerOf(edited, dest) } : {}) });
       edit(id, change);
       if (destKey(dest) !== LOOSE) moves.push({ stack: id, ...dest });
       continue;
@@ -76,7 +88,11 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     edit(id, changes(start, edited, wantedPath(start) ?? item?.ownPath ?? []));
     // (a line that stays in the same carrier goes where its carrier goes)
     const stays = start.carrier && edited.carrier && startIds.get(start.carrier) === ids.get(edited.carrier);
-    if (!stays && destKey(dest) !== destKey(lineDest(start, key => startIds.get(key)))) moves.push({ stack: id, ...dest });
+    if (!stays && destKey(dest) !== destKey(lineDest(start, key => startIds.get(key)))) {
+      // (only a line that becomes a keepsake is one item: a stack of theirs that stays under their Equipment may be more)
+      oneKeepsake(edited);
+      moves.push({ stack: id, ...dest });
+    }
   }
   for (const start of removed) {
     if (start.ref?.keep) {

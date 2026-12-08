@@ -31,6 +31,7 @@ export const EDITOR_SECTIONS = Object.freeze([
     { key: 'now', title: 'Right now', items: [
         f('#people_edit_mood', 'Mood'), f('#people_edit_location', 'Where', 'only when they are away from you'),
         f('#people_edit_goal', 'Goal', '', { wide: true }), f('#people_edit_status', 'Doing', '', { wide: true }),
+        f('#people_edit_condition', 'Condition', 'a few words, comma separated', { wide: true }),
         t('#people_edit_with_you', 'Travelling with you', 'they fight on your side'),
     ] },
     { key: 'story', title: 'Your story', items: [

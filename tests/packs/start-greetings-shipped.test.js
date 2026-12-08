@@ -15,7 +15,8 @@ const GAME = validatePack(read('ersveil-game')).pack;
 
 const OFFICE = { greeting: { year: 611, month: 10, day: 1, hour: 7, minute: 0 }, place: 'Bluewatch Village / Guild Office' };
 const HULKROW = { greeting: { year: 599, month: 10, day: 1, hour: 7, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
-const SHIPPED = { 'arsveil-type0': [OFFICE, HULKROW], arsveil: [OFFICE], ersveil: [OFFICE] };
+const HOLLOW = { greeting: { year: 608, month: 11, day: 14, hour: 2, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
+const SHIPPED = { 'arsveil-type0': [OFFICE, HULKROW, HOLLOW], arsveil: [OFFICE], ersveil: [OFFICE] };
 
 for (const [folder, starts] of Object.entries(SHIPPED)) {
     const source = read(folder);

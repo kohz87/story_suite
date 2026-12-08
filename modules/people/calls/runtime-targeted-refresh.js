@@ -50,6 +50,7 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
         set('people_edit_location', npc.location || '');
         set('people_edit_goal', npc.goal || '');
         set('people_edit_status', npc.status || '');
+        set('people_edit_condition', npc.condition || '');
         set('people_edit_memories', (npc.memories || []).join('\n'));
         set('people_edit_trust', relationshipNumber(npc.relationship?.trust));
         set('people_edit_affection', relationshipNumber(npc.relationship?.affection));
@@ -186,6 +187,8 @@ export function createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, 
                 memoryInputLimit: 3,
                 allowTargetedDurableSeed: true,
                 ...(fillBlankLooks ? { [FILL_MERGE_OPTION]: true } : {}),
+                // The reader's own Refresh is never merged again on replay; an automatic one is, so it keeps the reason rule as it is.
+                ...(!automatic ? { reasonFromWindow: true } : {}),
                 developmentSourceMessageIds,
                 storyDays: storyDaysForTranscript(transcript),
                 developmentContext: transcript,

@@ -1,6 +1,6 @@
 // The ctx.stepped mark (commands/ctx.js calls it): a count this command moves by a number of steps and keeps between two bounds, so replay clamps
-// the step where the count then stands (ops/stepped.js). One step per count per command: a second one would have to be a sum, which clamps wrongly.
-// The owner check and the shape of the path are the ctx's own rules, as ctx.absolute and ctx.anchored have them.
+// the step where the count then stands (ops/stepped.js). One stored step per count per command: a step back the other way is refused, as the sum would clamp wrongly.
+// Steps the same way by one command add up. The owner check and the shape of the path are the ctx's own rules, as ctx.absolute and ctx.anchored have them.
 
 import { escapeKey } from '../ops.js';
 import { fail } from './shared.js';
@@ -19,6 +19,8 @@ export function markStepped(tx, { registry, moduleId, domain, path, by, bounds =
     if (min !== null && max !== null && min > max) fail('INVALID', 'The lower bound of a stepped count is not above its upper bound.');
     const at = `/domains/${escapeKey(domain)}${path}`;
     if (tx.absolute.has(at) || tx.anchored.has(at)) fail('CONFLICT', `${path} is already set (ctx.absolute or ctx.anchored); it cannot be stepped too.`);
-    if (tx.stepped.has(at)) fail('CONFLICT', `${path} is already stepped by this command; a second step is a separate command.`);
-    tx.stepped.set(at, { by, min, max });
+    const held = tx.stepped.get(at);
+    // (two steps the same way on the same track clamp to what their sum clamps to; opposite ways do not)
+    if (held && !(held.min === min && held.max === max && Math.sign(held.by) === Math.sign(by))) fail('CONFLICT', `${path} is already stepped the other way or on another track by this command; that step is a separate command.`);
+    tx.stepped.set(at, { by: (held?.by ?? 0) + by, min, max });
 }

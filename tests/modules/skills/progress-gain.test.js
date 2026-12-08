@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { numbersOf } from '../../../modules/checks/numbers-read.js';
+import { numbersFor, numbersOf } from '../../../modules/checks/numbers-read.js';
 import { NEXT, progressOf, progressStep, weightOf } from '../../../modules/skills/progress.js';
 import { MAX_SESSIONS, lessonPoints, practiceGain, trainPoints } from '../../../modules/skills/gain.js';
 
@@ -8,16 +8,16 @@ const numbers = numbersOf(null);
 const row = (rank, progress = 0) => ({ id: 'sk_00000001', name: 'Archery', rank, progress });
 
 test('the weights by rank are the owner numbers, and Legend is 0', () => {
-    assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(rank => weightOf(rank, numbers)), [100, 100, 80, 60, 40, 20, 0]);
+    assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(rank => weightOf(rank, numbers)), [100, 100, 90, 75, 60, 40, 0]);
     assert.equal(NEXT, 100);
     assert.deepEqual([progressOf(-4), progressOf(150), progressOf(42), progressOf(null)], [0, 99, 42, 0]);
 });
 
 test('a gain is weighted and rounded, at least 1 while the weight is above 0', () => {
     assert.equal(progressStep(row(0), 5, numbers).gained, 5);
-    assert.equal(progressStep(row(2), 5, numbers).gained, 4);
+    assert.equal(progressStep(row(2), 5, numbers).gained, 5);
     assert.equal(progressStep(row(3), 3, numbers).gained, 2);
-    assert.equal(progressStep(row(4), 5, numbers).gained, 2);
+    assert.equal(progressStep(row(4), 5, numbers).gained, 3);
     assert.equal(progressStep(row(5), 1, numbers).gained, 1);
     assert.equal(progressStep(row(6), 10, numbers).gained, 0);
     assert.equal(progressStep(row(0), 0, numbers).gained, 0);
@@ -35,15 +35,27 @@ test('reaching Legend leaves the progress at 0, and Legend takes no more practic
     assert.deepEqual(progressStep(row(6, 0), 50, numbers), { rank: 6, progress: 0, gained: 0, rankUp: null });
 });
 
-test('the practice gain: failure 3, trivial 1, a hard success 10, any other success 5 (numbers decide)', () => {
-    assert.equal(practiceGain({ band: 'failure', dc: 15 }, numbers), 3);
-    assert.equal(practiceGain({ band: 'success', dc: 9 }, numbers), 1);
-    assert.equal(practiceGain({ band: 'success', dc: 10 }, numbers), 5, 'easy is not trivial');
-    assert.equal(practiceGain({ band: 'success', dc: 15 }, numbers), 5, 'the default difficulty pays an ordinary success');
-    assert.equal(practiceGain({ band: 'great', dc: 14 }, numbers), 5);
-    assert.equal(practiceGain({ band: 'great', dc: 16 }, numbers), 10);
-    assert.equal(practiceGain({ band: 'success', dc: 12 }, numbers), 5);
-    assert.equal(practiceGain({ band: 'at a cost', dc: 17 }, numbers), 5);
+test('the practice gain without the mark skillsPass: failure, trivial, a hard success above the default, any other success (numbers decide)', () => {
+    const old = numbersFor(null, {}, false);
+    assert.equal(practiceGain({ band: 'failure', dc: 15 }, old), 3);
+    assert.equal(practiceGain({ band: 'success', dc: 9 }, old), 1);
+    assert.equal(practiceGain({ band: 'success', dc: 10 }, old), 5, 'easy is not trivial');
+    assert.equal(practiceGain({ band: 'success', dc: 15 }, old), 5, 'the default difficulty pays an ordinary success');
+    assert.equal(practiceGain({ band: 'great', dc: 14 }, old), 5);
+    assert.equal(practiceGain({ band: 'great', dc: 9 }, old), 1);
+    assert.equal(practiceGain({ band: 'great', dc: 16 }, old), 10);
+    assert.equal(practiceGain({ band: 'at a cost', dc: 17 }, old), 5);
+});
+
+test('under skillsPass a great success always pays a hard success, and a success above 14 does (16 and up with the words)', () => {
+    assert.equal(practiceGain({ band: 'great', dc: 12 }, numbers, true), 20);
+    assert.equal(practiceGain({ band: 'great', dc: 8 }, numbers, true), 20);
+    assert.equal(practiceGain({ band: 'success', dc: 16 }, numbers, true), 20);
+    assert.equal(practiceGain({ band: 'success', dc: 15 }, numbers, true), 20);
+    assert.equal(practiceGain({ band: 'success', dc: 14 }, numbers, true), 10);
+    assert.equal(practiceGain({ band: 'success', dc: 9 }, numbers, true), 1);
+    assert.equal(practiceGain({ band: 'at a cost', dc: 18 }, numbers, true), 10);
+    assert.equal(practiceGain({ band: 'failure', dc: 18 }, numbers, true), 5);
 });
 
 test('lessons are 5 times the factor of the threat; training counts sessions up to the days, at least one, at most 60', () => {

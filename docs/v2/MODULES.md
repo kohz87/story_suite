@@ -664,6 +664,9 @@ These settle questions agents raised; the host changes they need are made at int
     A kind with `runsLast: true` runs its lines behind all the reply's other lines (`after` keeps only a moved line's written place, so it cannot say
     "after a line that itself moved"). A kind with `ruleMark: '<name>'` (a rule mark, `core/turn/rule-marks-parts/rule-lines.js`) exists only for a reply
     that carries the mark: in any other, its line is neither moved nor run, and is told as an unknown kind, as before the kind was declared.
+    A kind with `afterMarked: { rule: '<mark>', after: ['npc'] }` (NPC State's milestone and note kinds, mark `npcFirst`) runs, in a reply carrying the mark,
+    behind the lines of those kinds written before it, wherever they were moved (never behind one written after it, so a later Continue never reaches
+    back on a Re-read). An `after` still reads written places only: a `~ memory` written before a milestone that followed its npc line runs ahead of it.
     A kind with `split(line, { rules, query, settings })` may run one written line as several: it answers the parsed lines (two or more), or null to
     run the line as written. It is asked for every line of the kind, live and on a Re-read, after the reply's rule marks are set (`rules`; gate a new
     reading on one) and before any line runs; `query` reads the state the reply's lines start from. Each line it answers runs as a written one, with

@@ -40,7 +40,7 @@ function focusIn(el) {
 /**
  * Creates the controller: refresh(chatVm) redraws. Options: messagesEl (SillyTavern's #chat); `prefs` (ui/runtime/prefs.js: the folds' store);
  * `panels` (card-panels.js: the tabs' contents); handlers: onOpenSuite(tab), onEdit(index), onRereadAt(index), onChoice(text), onCardAction(action)
- * and the action line's.
+ * onSetStart() and the action line's.
  */
 export function createChatSurfaces({ messagesEl, handlers = {}, prefs = null, panels = null } = {}) {
   const on = handlers || {};
@@ -77,7 +77,7 @@ export function createChatSurfaces({ messagesEl, handlers = {}, prefs = null, pa
       tabPanel: tab => content.node(tab, takeFace),
       folds: { prefs: prefsNow, onFold: next => { folds.write(next); for (const each of vm?.replies ?? []) drawCard(each); } },
       actions: actions ? replyBoxActions(actions, on) : null,
-      handlers: { onFace: id => { face = id; faceTaps += 1; setTabs({ open: true, tab: 'here', faceTaps }); }, onOpenSuite: () => on.onOpenSuite?.('game'), onChoice: text => on.onChoice?.(text), onEdit: index => on.onEdit?.(index), onReread: index => on.onRereadAt?.(index) },
+      handlers: { onFace: id => { face = id; faceTaps += 1; setTabs({ open: true, tab: 'here', faceTaps }); }, onOpenSuite: () => on.onOpenSuite?.('game'), onSetStart: () => on.onSetStart?.(), onChoice: text => on.onChoice?.(text), onEdit: index => on.onEdit?.(index), onReread: index => on.onRereadAt?.(index) },
     });
     if (!el.children.length) { old?.el.remove(); drawn.delete(card.index); return; }
     const focus = old ? focusIn(old.el) : null;

@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.6",
+	"version": "0.1.8",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -8908,7 +8908,7 @@
 				"keys": [],
 				"constant": true,
 				"order": 990,
-				"text": "- Hostility, tests, coincidence, awe and fear need a reason inside the world. React to a messenger's news, not the messenger's strength.\n- Every scene sits inside at least one active pressure (debt, hunger, tax, faction agenda, monster movement, war rumor, slavers, weather); NPCs pursue their own needs on screen. Quiet is allowed; empty is not.\n- When an NPC helps, show what it costs them; some expect something back, some do not.\n- A solved problem stays solved unless something with a reason and a way to know acts on it. Consequences need causes and information channels, not a quota.\n- Factions, monsters and people act off screen. Major events (wars, stampedes, coups, outbreaks) come every few months to years, from causes, never on a schedule. Great threats follow causes too: what people do, {{user}} included, can hasten, delay or turn them, at whatever those deeds cost.\n- The world does not scale to {{user}}: any scene may hold someone far stronger or weaker.\n- No plot armor: {{user}} and companions can lose, be maimed or die when the odds say so.",
+				"text": "- Hostility, tests, coincidence, awe and fear need a reason inside the world. React to a messenger's news, not the messenger's strength.\n- Every scene sits inside at least one active pressure (debt, hunger, tax, faction agenda, monster movement, war rumor, slavers, weather); NPCs pursue their own needs on screen. Quiet is allowed; empty is not.\n- When an NPC helps, show what it costs them; some expect something back, some do not.\n- A solved problem stays solved unless something with a reason and a way to know acts on it. Consequences need causes and information channels, not a quota.\n- Factions, monsters and people act off screen. Major events (wars, stampedes, coups, outbreaks) come every few months to years, from causes, never on a schedule. Great threats follow causes too: what people do, {{user}} included, can hasten, delay or turn them, at whatever those deeds cost.\n- The world does not scale to {{user}}: any scene may hold someone far stronger or weaker.\n- No plot armor: {{user}} and companions can lose, be maimed or die when the odds say so.\n- Someone who joins {{user}} in play (a found child, a hatchling, a tamed beast, kin) is ordinary until play earns more: no hidden bloodline, prophecy or tie to a great power. They need care, grow slowly with the calendar and change across long absences.",
 				"protected": true
 			},
 			{
@@ -11292,43 +11292,6 @@
 					"bandits"
 				],
 				"text": "When the rules ask what kind a foe is, judge how hard it is to fight, weakest first: vermin, common, trained, elite, monster, legend.\n- vermin: rats, stray dogs and other small animals that are dangerous mainly in numbers.\n- common: a bandit, a wolf, a grown boar or wildcat of the Thinning broods, an ordinary risen corpse, an armed commoner.\n- trained: a soldier, guard, Watch hand, caravan guard, mercenary or practiced slaver.\n- elite: a veteran knight or hardened champion of an ordinary company, a fen troll, a snow ogre, a wild griffin or harpy war-leader.\n- monster: an ogre chief, a wyvern, or something as far beyond an ordinary company: for example a great mana-fed alpha, a Stormcrown thunderbird, a sealed deep golem, a guardian treant or an intelligent high undead.\n- legend: a dragon, or a foe of that order.\nHarpy flocks, Stormcrown thunderbirds, some fen trolls and dragons are sapient or nearly so: a meeting need not be a fight.\nIndividuals vary: the young, starved or hurt rank lower; the old, alpha or mana-fed higher. Keep a creature or person consistent once established, and let a named person's own record and feats decide. A kind is not a Level, a Guild Rank or an Ecological Grade, and none converts into it. A swarm of weak beasts can be deadlier than one strong one. Great apexes stand outside the ladder: they are never an ordinary foe group; people divert them or flee."
-			},
-			{
-				"title": "Brief: Your Twin",
-				"keys": [
-					"my twin",
-					"your twin"
-				],
-				"text": "Use only if {{user}}'s player has said there is a twin. Invent them once, then hold to it. They share a childhood with {{user}} and have not lived {{user}}'s years since. Give them work, a place, people who depend on them, and one thing they want that does not fit {{user}}'s plans. They remember some shared event differently, and neither memory is plainly wrong. Do not give them a hidden crown, a prophecy or a tie to any known great power unless play earns it. Let them age with the calendar and change across long absences."
-			},
-			{
-				"title": "Brief: The Egg",
-				"keys": [
-					"the egg",
-					"strange egg"
-				],
-				"text": "An egg found in the wild is a living thing with a kind the Bestiary may or may not name. Settle what it is only when it matters, choosing from what suits the place it was found. It answers to care: warmth, quiet, food once hatched, and who stays close. Hatching takes weeks or seasons, so let time skips carry it. The young one is small and needy before it is useful. It grows by the calendar, keeps habits learned from those who raised it, and its first strength comes late and with a cost. Someone may want it; decide who only from what the story has shown."
-			},
-			{
-				"title": "Brief: A Foundling",
-				"keys": [
-					"a foundling",
-					"the foundling",
-					"abandoned child",
-					"abandoned baby"
-				],
-				"text": "A child found with no one to claim them. Invent them once, then hold to it: an age, a temper, a few things they remember or carry, and an ordinary reason they were left or lost, which may stay uncertain. They need food, warmth, time and trust before anything else, and they have wishes of their own that may not match {{user}}'s. Kin or a village may have a claim; decide that only from what the story has shown. Do not give them hidden blood, a prophecy, strange powers or a tie to any known great power or named person unless play earns it. Let them grow with the calendar, learn from those who raise them, and change across long absences. A child is never part of sexual content."
-			},
-			{
-				"title": "Brief: A Bonded Beast",
-				"keys": [
-					"bonded beast",
-					"my beast",
-					"beast companion",
-					"animal companion",
-					"tamed beast"
-				],
-				"text": "A beast that has come to stay with {{user}}. Settle its kind, age, size and temper once, from what suits where it came from, then hold to them. The bond is built by food, patience, training and time; it is no spirit binding and no collar. It stays an animal, with hunger, fear, instincts and bad days; it can refuse, wander, fall ill, be hurt or die. Its use grows slowly and has costs: feed, space, nervous neighbours, local law. Do not give it speech, a secret lineage, a prophecy or a tie to any great power or great apex unless play earns it. Let it grow and age with the calendar and show what long absences did to the bond."
 			},
 			{
 				"title": "The Open Muster",
@@ -17693,6 +17656,18 @@
 						"year": 599,
 						"month": 10,
 						"day": 1
+					},
+					"place": "thousand-sails-hulkrow"
+				},
+				{
+					"label": "Hollow-born",
+					"text": "The dead-cart stopped coming down your lane three nights ago. Nobody decided it; the drivers just stopped turning in at the tannery corner, and nobody left on the lane has the strength to carry their own dead out. You have been lying in the same doorway since the fever took the strength out of your legs. It has burned in you for six days now: sweat gone cold on your neck, a cough that tastes of rust, skin grey and cracked over bones you can count. The fever found what the old bite poison left of you and had very little to fight. You have not eaten in four days. You are so exhausted that lifting your head is a decision. Thirty-two years in Hulkrow, and not one of them ever lit a First Candle for you. The Hollow-born don't get one. Tonight it doesn't seem worth minding.\n\nWhat you can still do is listen. Fog off the river, the slow drip from the eaves, someone two houses down coughing in a rhythm you have learned to count. And past the end of the lane, down where the old fish-steps meet the water, voices that don't belong to anyone dying.\n\nA boat has come in without lamps. Three men, maybe four, grunting under something heavy, swearing at each other in whispers. A crate, from the sound of it, set down on stone and dragged. \"Easy, you fool. You crack one of those eggs and the buyer guts us both.\" Another voice, nervous: \"Nobody comes down here. Whole street's dead.\" A third, laughing low: \"Then it's the safest warehouse in Thousand Sails.\"\n\nThey leave it under the steps with one man to watch it, and the one man sits on it, and after a while the one man starts to cough too.\n\nEggs. Your stomach turns over at the word. You can't remember the last time you ate one; eggs are for people with hens, or coin. Not bread, not the grey crusts the alms-house throws over the wall. A real meal, one, before the end. If you are going to die tonight anyway, you would rather die full.\n\nThe watcher's coughing gets worse. Then it stops.\n\nYou get one hand under you, then the other.",
+					"date": {
+						"year": 608,
+						"month": 11,
+						"day": 14,
+						"hour": 2,
+						"minute": 0
 					},
 					"place": "thousand-sails-hulkrow"
 				}

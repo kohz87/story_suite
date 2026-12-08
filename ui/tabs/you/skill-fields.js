@@ -1,8 +1,7 @@
-// The form controls for one skill's words (name, rank, practice, Strain cost, description), shared by the Edit row and the Add form. The choices
-// are the skill ladder's own words (modules/skills/ranks.js and strain.js), so the form and the engine cannot disagree.
+// The form controls for one skill's words (name, rank, practice, description), shared by the Edit row and the Add form. The rank choices
+// are the skill ladder's own words (modules/skills/ranks.js), so the form and the engine cannot disagree.
 import { h } from '../../kit/dom.js';
 import { RANK_NAMES } from '../../../modules/skills/ranks.js';
-import { COSTS } from '../../../modules/skills/strain.js';
 
 /** A labelled text input (`field` is its data-field name). */
 export function textField(label, field, value = '', { max = 120, required = false } = {}) {
@@ -20,9 +19,6 @@ function choiceField(label, field, options, value) {
 
 /** The rank choice (Novice to Legend). */
 export const rankField = rank => choiceField('Rank', 'rank', RANK_NAMES, rank);
-
-/** The Strain cost choice (free, straining, very straining). */
-export const costField = cost => choiceField('Strain cost', 'cost', COSTS, cost);
 
 /** The practice number, 0 to 99 (toward the next rank). */
 export function practiceField(progress = 0) {

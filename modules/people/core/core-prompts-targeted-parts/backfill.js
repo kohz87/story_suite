@@ -43,6 +43,7 @@ export function buildBackfillPrompt({
         location: cleanText(existingNpc.location, 300),
         goal: cleanText(existingNpc.goal, 500),
         status: cleanText(existingNpc.status, 500),
+        ...(cleanText(existingNpc.condition, 120) ? { condition: cleanText(existingNpc.condition, 120) } : {}),
         memories: cleanWordsList(existingNpc.memories, IMPORTANT_MEMORY_LIMIT, DURABLE_PROFILE_LIMITS.memory),
     } : null;
     const memoryRubric = compactMemoryRubric(memoryCriteria);

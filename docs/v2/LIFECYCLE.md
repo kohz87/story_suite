@@ -238,3 +238,7 @@ its prelude before re-reading story lines, using its stored payload, seed and th
 allocator, then settles practice after those lines. A swipe or delete retracts that reply's claim and
 attempt; another generation can prepare one new roll from the cached classification. A live claim
 suppresses a duplicate without erasing the classification needed after retraction.
+
+Under the rule mark `rollChain` the one pre-roll holds up to five tries (`lines`), rolled in order in
+that one transaction and numbered on their rows. A reply's `- check <number> — not reached` line marks
+a numbered row and takes back its practice and Strain; a stored single-`line` payload replays as before.

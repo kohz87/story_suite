@@ -16,7 +16,7 @@ const lines = merge => [
 /** → the Import box for `skills` (the saved skills, as the You tab shows them). */
 export function skillsImport(skills, ctx = {}) {
   const readFile = ctx.readFile ?? readFileText;
-  const text = h('textarea', { class: 'you-paste', rows: '4', placeholder: 'Archery — Expert 62/100 — straining — bow and sling', 'aria-label': 'Skills to import' });
+  const text = h('textarea', { class: 'you-paste', rows: '4', placeholder: 'Archery — Expert 62/100 — bow and sling', 'aria-label': 'Skills to import' });
   const file = h('input', { type: 'file', accept: '.json,.txt,application/json,text/plain', 'aria-label': 'Skills file' });
   const preview = h('ul', { class: 'you-preview', 'aria-live': 'polite' });
   const msg = h('p', { class: 'you-msg', role: 'alert' });

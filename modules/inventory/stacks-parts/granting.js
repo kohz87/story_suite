@@ -36,22 +36,23 @@ export function addStack(ctx, inv, def, qty, owner, note, key = false, story = f
 }
 
 // A loose stack to add to: the same def, owner and note, not worn, in the same condition (`cond`), in the same container (`holder`, null:
-// loose) and the same place (`place`, null: carried).
-export function looseMatch(inv, def, owner, note, except = null, cond = COND_MAX, holder = null, place = null) {
+// loose) and the same place (`place`, null: carried) and the same story mount (`on`, null: none).
+export function looseMatch(inv, def, owner, note, except = null, cond = COND_MAX, holder = null, place = null, on = null) {
     return Object.values(inv.stacks).sort(byId)
         .find(stack => stack.id !== except && stack.def === def && stack.owner === owner && stack.equipped === null && stack.note === note && condOf(stack, inv) === cond && stack.key !== true && stack.bound === undefined
-            && (stack.place ?? null) === place && holderOf(inv, stack) === holder) ?? null;
+            && (stack.place ?? null) === place && (stack.on ?? null) === on && holderOf(inv, stack) === holder) ?? null;
 }
 
 /**
  * Puts `qty` of a def with an owner: onto a matching loose stack when it stacks, else new stacks (a key
  * item always its own). `story`: a story line gave it (addStack), and a stack it joins is the story's.
- * `holder`: the container stack the gain goes into (it joins what is there already).
+ * `holder`: the container stack the gain goes into (it joins what is there already); `on`: the story mount's key it is loaded on (mount-load.js).
  */
-export function grantInto(ctx, inv, def, qty, owner, note, key = false, story = false, holder = null) {
+export function grantInto(ctx, inv, def, qty, owner, note, key = false, story = false, holder = null, on = null) {
     const add = (count, keyed) => {
         const id = addStack(ctx, inv, def.id, count, owner, note, keyed, story);
         if (holder !== null) inv.stacks[id].in = holder;
+        if (on !== null) inv.stacks[id].on = on;
         return id;
     };
     if (key) {
@@ -60,7 +61,7 @@ export function grantInto(ctx, inv, def, qty, owner, note, key = false, story = 
         return Array.from({ length: qty }, () => add(1, true));
     }
     if (def.stack) {
-        const same = looseMatch(inv, def.id, owner, note, null, COND_MAX, holder);
+        const same = looseMatch(inv, def.id, owner, note, null, COND_MAX, holder, null, on);
         if (same) {
             same.qty += qty;
             if (story) same.story = true;

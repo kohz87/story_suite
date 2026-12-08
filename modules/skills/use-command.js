@@ -31,10 +31,10 @@ export function useSkill(ctx, payload) {
 }
 
 /** One practice from use of `gain` for `row` (in the drafted `slice`): the receipt fields, or null when it already grew in this reply. */
-export function practiseOnce(ctx, slice, row, gain) {
+export function practiseOnce(ctx, slice, row, gain, pass) {
     const sid = ctx.reply?.sid ?? null;
     if (!sid || !ctx.claim(usedKey(sid, row.id))) return null;
-    const numbers = checkNumbers(ctx);
+    const numbers = checkNumbers(ctx, pass);
     const points = numbers.practice.use?.[gain - 1] ?? 0;
     const step = progressStep(standingOf(row), points, numbers);
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)

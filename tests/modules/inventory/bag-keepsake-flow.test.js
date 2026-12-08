@@ -31,15 +31,14 @@ test('giving turns your item into their keepsake, and taking it back turns it in
     assert.deepEqual(notUsed(host), []);
 });
 
-test('one of a stack goes; a count above one, or a full list, is not used; a stranger keeps no keepsake', async t => {
+test('a gift of food is theirs, loose, never a keepsake; a stranger keeps no keepsake; a weapon with a full list is refused', async t => {
     const host = await story(t);
     await host.send('Two.', reply('Two.', ['- item Bread | qty: 2 | to: Sai']));
-    assert.deepEqual([stacksNamed(host, 'Bread')[0].qty, kept(host, 'Sai')], [3, []]);
-    await host.send('One.', reply('One.', ['- item Bread | to: Sai']));
-    assert.deepEqual([stacksNamed(host, 'Bread')[0].qty, kept(host, 'Sai').map(entry => entry[0])], [2, ['Bread']]);
+    const theirs = () => stacksNamed(host, 'Bread').filter(stack => stack.owner === SAI.id).reduce((sum, stack) => sum + stack.qty, 0);
+    assert.deepEqual([stacksNamed(host, 'Bread').filter(stack => stack.owner === 'party')[0].qty, theirs(), kept(host, 'Sai')], [1, 2, []]);
     await host.send('Beggar.', reply('Beggar.', ['- item Bread | to: the beggar']));
-    assert.equal(stacksNamed(host, 'Bread')[0].qty, 1);
-    assert.deepEqual(notUsed(host), ['A keepsake is one item: give one at a time', 'NPC State has no one called beggar, so no keepsake was made']);
+    assert.equal(stacksNamed(host, 'Bread').filter(stack => stack.owner === 'party').length, 0, 'the last one went');
+    assert.deepEqual(notUsed(host), ['NPC State has no one called beggar, so no keepsake was made']);
     const full = await story(t, Array.from({ length: 12 }, (_, i) => ({ name: `Token ${i + 1}`, description: '' })));
     await full.send('Full.', reply('Full.', ['- item Yew bow | to: Sai']));
     assert.equal(stacksNamed(full, 'Yew bow').length, 1);

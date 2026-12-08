@@ -25,7 +25,7 @@ The pack carries two greetings for a character card. To make the card, open the 
 - **Main** (the first message): the pack's own start, the Adventurer Guild office in Bluewatch Village, 1 October CY 611 at 07:00.
 - **Prologue** (the other greeting): Hulkrow, in Thousand Sails, 1 October CY 599 at 07:00. To pick it, swipe the greeting before you send your first message. After that, the start is fixed.
 
-Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message, so until then the screens show the pack's own start.
+Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message; until then the greeting's card shows it, and its **Set start ›** button changes it (the other screens show the pack's own start).
 
 Nobody in the cast is unborn in 599, so the prologue holds none of them back. The cast's notes and much of the lore are still written with CY 611 in mind. Twelve years is farther than one time jump can go at the usual settings: raise **Longest time jump** (it goes up to 3650 days) and skip at least twice.
 
@@ -60,7 +60,7 @@ The pack's lore also tells the narrator when to set and clear each of these.
 
 - Each of the 38 powers has what it wants, what it does about it and what would make it notice your party.
 - The narrator is told that the world has no set plot, and has a short guide to foe kinds.
-- Four lore briefs (a twin, an egg, a foundling, a bonded beast) are seeds the narrator invents from once, when the story brings them up.
+- Someone who joins you in play (a found child, a hatchling, a tamed beast, kin) is covered by one always-on line in "Causality and Pressure": ordinary until play earns more, growing with the calendar (pack 0.1.7; the four lore briefs it replaces are gone).
 
 ## Settings to use
 

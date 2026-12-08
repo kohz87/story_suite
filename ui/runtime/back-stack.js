@@ -28,7 +28,8 @@ export function createBackStack() {
     return true;
   }
 
-  function push({ id = null, layer, close, origin = null, meta = null } = {}) {
+  // (`covered()` true: what the entry closes is hidden under something else now, so Escape and Back pass it by until it shows again)
+  function push({ id = null, layer, close, origin = null, meta = null, covered = null } = {}) {
     if (!LAYER_PRIORITY.has(layer)) {
       throw new TypeError(`Unknown back-stack layer: ${String(layer)}`);
     }
@@ -37,7 +38,7 @@ export function createBackStack() {
     }
     const entryId = id ?? `back-${nextSeq++}`;
     remove(entryId);
-    const entry = { id: entryId, layer, close, origin, meta };
+    const entry = { id: entryId, layer, close, origin, meta, covered };
     buckets.get(layer).push(entry);
     changed();
     return () => remove(entryId);
@@ -46,7 +47,8 @@ export function createBackStack() {
   function peekEntry() {
     for (const layer of LAYER_ORDER) {
       const list = buckets.get(layer);
-      if (list.length > 0) return { list, entry: list[list.length - 1] };
+      const idx = list.findLastIndex(entry => entry.covered?.() !== true);
+      if (idx >= 0) return { list, idx, entry: list[idx] };
     }
     return null;
   }
@@ -61,8 +63,8 @@ export function createBackStack() {
   function pop() {
     const found = peekEntry();
     if (!found) return null;
-    const { list, entry } = found;
-    list.pop();
+    const { list, idx, entry } = found;
+    list.splice(idx, 1);
     const result = entry.close({
       id: entry.id,
       layer: entry.layer,
@@ -70,7 +72,7 @@ export function createBackStack() {
       meta: entry.meta,
     });
     if (result === false) {
-      list.push(entry);
+      list.splice(idx, 0, entry);
       changed();
       return null;
     }

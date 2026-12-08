@@ -12,6 +12,8 @@ import { NPC_GRAMMAR_PROMPT_BLOCKS } from '../../grammar-prompt-blocks.js';
 const GRAMMAR = Object.freeze(Object.fromEntries(['lie', 'know', 'taste', 'tie'].map(kind => [kind, () => blockText(NPC_GRAMMAR_PROMPT_BLOCKS, `npc-state.line.${kind}`)])));
 
 /** The `kinds` entries for the host: every note kind handled by `capture` and behind the notes feature. */
-export const noteKinds = capture => Object.fromEntries(Object.keys(KINDS).map(kind => [kind, { grammar: GRAMMAR[kind], apply: capture, feature: FEATURE_NOTES, after: ['time'] }]));
+// (rule mark npcFirst, owner 7 Dec) a milestone or note line follows the reply's npc lines written before it (moved behind its present lines), so it finds someone that reply makes.
+export const NPC_FIRST = Object.freeze({ rule: 'npcFirst', after: Object.freeze(['npc']) });
+export const noteKinds = capture => Object.fromEntries(Object.keys(KINDS).map(kind => [kind, { grammar: GRAMMAR[kind], apply: capture, feature: FEATURE_NOTES, after: ['time'], afterMarked: NPC_FIRST }]));
 export const isNoteKind = kind => Object.hasOwn(KINDS, kind);
 export const noteField = kind => KINDS[kind]?.field ?? null;

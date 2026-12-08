@@ -25,7 +25,12 @@ import { storedPlace } from '../place-resolve.js';
 import { giveLine, takeLine, giveOnGain } from './item-keepsake.js';
 import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
 import { reachable } from '../reach.js';
+import { onStabled } from '../mount-reach.js';
 import { nearItem } from './item-near.js';
+import { saysBag, makeBags } from './item-bag.js';
+import { loadOnMount } from './item-load.js';
+import { carriedNow, storedFor } from './item-stored.js';
+import { isAmmunition, asAmmunition } from '../ammunition.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -98,18 +103,24 @@ export function captureItem(ctx, line, env) {
         // (owner, 3 Dec: a bare "| equipped" puts the gain on, no slot word needed)
         const bareWorn = marked(ctx, 'giftOnGain') && /^(?:equipped|worn|wearing)$/iu.test(String(line.text ?? '').trim());
         const note = bareWorn ? '' : trimText(labelOf(line, 'note') ?? String(line.text ?? '').trim(), MAX_NOTE);
-        const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak') } });
+        const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), ammo: marked(ctx, 'cartLoad'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak') } });
         describe(def, line);
         if (mountSaid.mount && created) def.stack = false;
+        // (cartLoad: arrows and bolts are one stacking row, even from a def an older reply made as a weapon; `kind: bag` makes a bag)
+        const bagSaid = saysBag(ctx, line);
+        if (bagSaid && created) def.stack = false;
+        if (!created && marked(ctx, 'cartLoad') && !def.stack && isAmmunition(def.name) && !stacksOf(inv, def.id).some(stack => stack.equipped !== null)) asAmmunition(def);
         const held = storyItems(def, qty);
         const onto = v4 ? carrierForGain(ctx, inv, line, def.id) : null;
-        const box = onto?.id ? onto : (containerForGain(inv, line, def.id) ?? onto);
+        // (cartLoad: a story mount or cart that takes it holds it: its `on`)
+        const cart = onto?.mount ?? null;
+        const box = cart ? null : onto?.id ? onto : (containerForGain(inv, line, def.id, ctx) ?? onto);
         const owner = onto?.id ? onto.owner : 'party';
         // (owner, 3 Dec: `+ item X | left at: <place>` gains it there, not in the Bag; only for a reply made with the rule)
         const leftWord = marked(ctx, 'itemsHere') && owner === 'party' && (!mountSaid.mount || marked(ctx, 'itemsHere2')) ? cleanName(labelOf(line, 'left at') ?? '') : '';
         const leaveAt = leftWord ? storedPlace(ctx, inv, leftWord) : null;
         // Asked before the stacks change: `add` is weight on top of what is carried now (only your own load is held to it).
-        const heavy = leaveAt ? false : storyCarry(ctx, def, held.qty, owner);
+        const heavy = leaveAt || (cart && !cart.withParty) ? false : storyCarry(ctx, def, held.qty, owner);
         // (owner, 3 Dec: a reply that packs up and moves on takes what was left where it began; a cart or mount you own there, named again, is that one)
         const reach3 = marked(ctx, 'itemsHere3');
         const cartAt = reach3 && mountSaid.mount && !labelOf(line, 'from') ? cartLeftAt(ctx, inv, def.id) : null;
@@ -117,9 +128,11 @@ export function captureItem(ctx, line, env) {
         const picked = pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4, { orStart: reach3, ...(cartAt ? { place: cartAt } : {}) });
         const fresh = held.qty - (picked?.taken ?? 0);
         // Given by a story line: the story's own whatever its def (B-a2-2), for what it sells for.
-        const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null) : [])];
+        const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null, cart?.key ?? null) : [])];
+        if (cart) loadOnMount(inv, stacks, cart.key);
         if (owner !== 'party') for (const id of picked?.stacks ?? []) Object.assign(inv.stacks[id], { owner, in: box.id });
         if (mountSaid.mount) makeMounts(inv, stacks, def.name);
+        if (bagSaid && !mountSaid.mount) makeBags(inv, stacks, def.name);
         if (leaveAt) {
             putDown(ctx, inv, stacks.map(id => inv.stacks[id]).filter(Boolean), held.qty, leaveAt, v4);
             return {
@@ -129,11 +142,11 @@ export function captureItem(ctx, line, env) {
                 ...(held.problem ? { problem: held.problem } : {}),
             };
         }
-        // (owner, 3 Dec: "| to: Ys" on a gain puts it in Ys's Equipment; only for a reply made with the rule)
-        const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks) : null;
+        // (owner, 3 Dec: "| to: Ys" on a gain gives it to Ys (weapons and armour to Equipment, the rest to a bag or Inventory); only for a reply made with the rule)
+        const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks, held.qty) : null;
         const worn = gift?.said ? null : equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn') ?? (bareWorn ? '' : null));
         return {
-            summary: `${picked && !fresh ? `The party picks up ${itemText(def.name, held.qty)} at ${picked.place}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${gift?.said ? ` ${gift.said}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
+            summary: `${picked && !fresh ? `The party picks up ${itemText(def.name, held.qty)} at ${picked.place}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${cart ? ` It is loaded on ${cart.name}.` : ''}${gift?.said ? ` ${gift.said}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
             data: { def: def.id, qty: held.qty, owner: 'party', stacks, created, from: labelOf(line, 'from') ?? '', ...(heavy ? { encumbered: true } : {}) },
             narrate: false,
             ...(held.problem ? { problem: held.problem } : {}),
@@ -206,11 +219,17 @@ export function captureItem(ctx, line, env) {
         const onto = v4 ? labelOf(line, 'on') : null;
         if (onto !== null && cleanName(onto)) changes.push(loadOnto(ctx, inv, def, onto));
         const down = linePlace(ctx, inv, line);
+        // (cartLoad: with none carried, what is stored at a place or on a stabled mount is the one the line means, and stays where it is)
+        const cart3 = marked(ctx, 'cartLoad');
+        const stored = () => (cart3 ? storedFor(ctx, inv, def, down) : []);
         if (down !== null) {
-            const held = unbound(ctx, inv, stacksOf(inv, def.id));
-            if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
-            putDown(ctx, inv, held, held.reduce((sum, stack) => sum + stack.qty, 0), down, v4);
-            changes.push(`${def.name} left at ${down}`);
+            const held = unbound(ctx, inv, cart3 ? carriedNow(ctx, inv, def.id) : stacksOf(inv, def.id));
+            const away = held.length ? [] : stored();
+            if (!held.length && !away.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
+            if (held.length) {
+                putDown(ctx, inv, held, held.reduce((sum, stack) => sum + stack.qty, 0), down, v4);
+                changes.push(`${def.name} left at ${down}`);
+            } else changes.push(`${def.name} stays where it is stored`);
         }
         // With a wear, container or place label the text says how it happened, not a new note.
         const note = labelOf(line, 'note') ?? (worn === null && mended === null && box === null && onto === null && down === null ? said || null : null);
@@ -218,9 +237,10 @@ export function captureItem(ctx, line, env) {
         let problem = null;
         let heavy = false;
         if (note !== null || qty !== null) {
-            const carried = stacksOf(inv, def.id);
+            const carried = cart3 ? carriedNow(ctx, inv, def.id) : stacksOf(inv, def.id);
             // (owner, 3 Dec: with none carried, a thing left where the scene is now can change there: the handcart mended at the cave)
-            const held = !carried.length && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
+            const here = !carried.length && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
+            const held = !here.length && cart3 ? stored() : here;
             if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
             if (held.length > 1) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
             const stack = held[0];
@@ -236,7 +256,7 @@ export function captureItem(ctx, line, env) {
                     // A raised count is a gain (r2-1): held to the carry limit.
                     const held = storyItems(def, qty - stack.qty, true);
                     // Asked before the count moves: `add` is weight on top of what is carried now.
-                    if (storyCarry(ctx, def, held.qty, stack.owner)) heavy = true;
+                    if ((stack.place === undefined || !cart3) && !(cart3 && onStabled(ctx, inv, stack)) && storyCarry(ctx, def, held.qty, stack.owner)) heavy = true;
                     stack.qty += held.qty;
                     problem = held.problem;
                 } else stack.qty = qty;

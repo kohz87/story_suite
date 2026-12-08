@@ -126,6 +126,7 @@ export function createEditorSave(rt, deps, helpers) {
         next.location = editorText('location');
         next.goal = editorText('goal');
         next.status = editorText('status');
+        next.condition = editorText('condition');
         next.memories = editorList('memories', IMPORTANT_MEMORY_LIMIT);
         next.relationship = {
             trust: clampEditorRelationshipStat('people_edit_trust'),

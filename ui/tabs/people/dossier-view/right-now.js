@@ -1,10 +1,14 @@
-// Builds the Right now section: the mood word with its feeling, energy and control bars (NPC State's -3..+3 scale, drawn from the middle), then Where and Doing.
-// A person away has no place or doing of now: their last place and last sighting stand in.
+// Builds the Right now section: the mood word with its feeling, energy and control bars (NPC State's -3..+3 scale, drawn from the middle), then Where, Doing and the condition tags.
+// A person away has no place, doing or condition of now: their last place and last sighting stand in.
 import { h } from '../../../kit/dom.js';
 import { sectionHead } from './blocks.js';
 import { textBlock } from './box-clamp.js';
 
 const AXES = Object.freeze([['feeling', 'Feeling', 'f0'], ['energy', 'Energy', 'f1'], ['control', 'Control', 'f2']]);
+// The condition tags as the Here portrait's coloured pills (ui/css/here.css); null with none.
+const conditionBox = tags => (tags?.length
+  ? h('div', { class: 'db1' }, h('div', { class: 'bl' }, 'Condition'), h('div', { class: 'dcond' }, tags.map(tag => h('span', { class: `here-tag tone-${tag.tone ?? 'none'}`, dataset: { tag: tag.id } }, tag.label))))
+  : null);
 const filled = text => text !== null && text !== undefined && text !== '';
 const box = (label, text) => (filled(text) ? h('div', { class: 'db1' }, h('div', { class: 'bl' }, label), textBlock(text)) : null);
 /** A two-column grid of the boxes that have something (Right now keeps its own grid beside the mood box); null when none has. */
@@ -38,8 +42,8 @@ export function nowLines(d) {
 }
 
 /**
- * Builds the section for `d`, or null when there is nothing to show (no mood, bars, place or doing).
- * The mood box has the word over its three bars; Where and Doing sit beside it.
+ * Builds the section for `d`, or null when there is nothing to show (no mood, bars, place, doing or condition).
+ * The mood box has the word over its three bars; Where, Doing and Condition sit beside it.
  */
 export function rightNowSection(d) {
   const { where, doing } = nowLines(d);
@@ -47,7 +51,7 @@ export function rightNowSection(d) {
   const mood = d.mood || bars.length
     ? h('div', { class: 'db1 dmood' }, h('div', { class: 'bl' }, 'Mood'), d.mood ? h('p', { class: 'mw' }, cap(d.mood)) : null, bars.length ? h('div', { class: 'dbars' }, bars) : null)
     : null;
-  const facts = grid2([box('Where', where), box('Doing', doing ? lower(doing) : null), box('Thinking', d.now?.thought ?? null), box('Said', d.now?.said ?? null)], 'dfacts');
+  const facts = grid2([box('Where', where), box('Doing', doing ? lower(doing) : null), conditionBox(Object.hasOwn(d.now ?? {}, 'where') ? d.now.condition : null), box('Thinking', d.now?.thought ?? null), box('Said', d.now?.said ?? null)], 'dfacts');
   const grid = grid2([mood, facts], mood ? 'dnow' : 'dnow nomood');
   return grid ? h('section', { class: 'dsec', dataset: { section: 'now' } }, sectionHead('Right now'), grid) : null;
 }

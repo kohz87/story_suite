@@ -5,6 +5,9 @@ import { slotWordOf } from '../stats-parts/slots.js';
 
 const BAG_NOUN = /\b(?:bag|pack|backpack|satchel|sack|pouch|haversack|knapsack|rucksack|quiver)s?\b/i;
 
+/** Whether a name has a bag noun (bag, pack, satchel, sack, pouch, quiver ...), whatever slot the name's other words guessed. */
+export const bagNamed = name => BAG_NOUN.test(String(name ?? ''));
+
 /** Can `def` be carried as a bag? `carry` is what it adds (the inventory's defCarry, 0 for none). */
 export const bagLike = (def, carry) => def?.kind !== 'money' && !(def?.kind === 'equipment' && slotWordOf(def.slot)) && (carry > 0 || BAG_NOUN.test(String(def?.name ?? '')));
 

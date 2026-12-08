@@ -129,6 +129,9 @@ export const RULE_LINES = Object.freeze({
     // `~ npc Ys | look: …` for a person in no form or a form on their own body (a tail) sets their Look and Wears from the line, and only a different
     // body's form (a dragon) takes it as that form's look (NPC State meters/npc-lines-parts/look-base.js); a reply with no mark reads it as before.
     lookBase: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
+    // (owner, 7 Dec) under lookBase, a look line naming no body trait the split knows and nothing worn (a creature: "Waist-high violet thunderbird with a six-foot
+    // wingspan") is their Look, not their Wears with the Look blanked (NPC State meters/npc-lines-parts/look-base.js); a reply with no mark reads it as before.
+    lookBodyless: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'look'),
     npcLooks: line => line?.kind === 'npc' && Object.keys(line.labels ?? {}).some(label => label.trim().toLowerCase() === 'looks'),
     // `! time +453d 6:15 am` (a stretch, then a bare clock time or part of the day) is read as `! time +453d` then `~ time 6:15 am` (Story Director tracker/time-parts/stretch-clock.js).
     // A reply with no mark reads the whole as a clock time, as before. Any time line counts, as for `clockFace`, so an old reply with one never gains it on Continue or Re-read.
@@ -183,4 +186,33 @@ export const RULE_LINES = Object.freeze({
     // (owner, 4 Dec) a check's rank bonus defaults are Novice +2 … Legend +8 (checks/numbers.js); a check of a reply with no mark reads Novice 0 …
     // Legend 6 where the reader set no value of their own (checks/roll-command.js). Static: an older reply's Re-read rolls what it first rolled.
     rankFromTwo: () => false,
+    // (owner, 4 Dec) `~ npc Name | form: Form name | look: …` stores that form and puts the person in it, `| form: Form name` switches to a stored one,
+    // `| form: own` takes them back to their own body (NPC State meters/npc-lines-parts/form.js). Static: an older reply keeps the label unused, as an unknown one.
+    npcForm: () => false,
+    // (owner, 5 Dec) the skills pass: Strain follows a check's difficulty, not the skill's cost tag; `~ practice` and `~ train` take `| who:` for a
+    // person travelling with the reader; `learns:` takes a rank in brackets; a great success and a success above the default difficulty pay a hard
+    // success; and the check numbers' new defaults apply (checks/numbers.js). A pre-roll carries it in its stored payload. Static: an older reply
+    // reads, rolls and practises as it did.
+    skillsPass: () => false,
+    // (owner, 5 Dec) a `~ npc Name | look:` line that is a different body's form look leaves Wears as it was (NPC State
+    // meters/npc-lines-parts/live-fields.js). Static: an older reply writes the line to both, as before.
+    formKeepsWear: () => false,
+    // (owner, 5 Dec) `~ npc Name | condition: <a few words>` keeps how a person is ("nosebleed, tired"), shown as condition tags; "clear" removes it
+    // (NPC State meters/npc-lines-parts/live-fields.js). Static: an older reply keeps the label unused, as an unknown one.
+    npcCondition: () => false,
+    // (owner, 5 Dec) a check under skillsPass at the default difficulty is named "normal" on its roll row (checks/roll-command.js), so its Rolls read
+    // "normal (14)". A pre-roll carries it in its stored payload. Static: an older reply's Re-read stores the row it stored, with no word.
+    normalWord: () => false,
+    // (owner, 5 Dec) the pre-roll lists up to 5 tries of the reader's message in order, companions' included, each rolled and numbered under
+    // [Happened] (assist/classifier-parts/precheck-chain.js), and the reply may write `- check <number> — not reached` for a roll the story never
+    // gets to (checks/unreached.js). A pre-roll carries it in its stored payload. Static: an older reply refuses nothing it kept before.
+    rollChain: () => false,
+    // (owner, 6 Dec) a story mount or cart holds things (`+ item X | on: <mount>` loads it, a stabled mount's load stays at its place); `in:` and `on:`
+    // find a container or carrier by a near name; `~ item` finds a stack stored at a place; ammunition (arrows, bolts) is one stackable row of goods;
+    // `kind: bag` makes a bag; a gift `to:` a companion travelling with the reader goes in their bag or loose as theirs (weapons and armour stay keepsakes), a bag given is theirs (inventory story-parts/item-load.js, item-box-near.js,
+    // item-stored.js, ammunition.js, item-gift.js). Static: an older reply reads its item lines as it did.
+    cartLoad: () => false,
+    // (owner, 7 Dec) a `+ milestone` or a note line (`~ lie|know|taste|tie`) follows the reply's `+ npc`/`~ npc` lines written before it, wherever they were moved
+    // (behind its present lines), so a person that reply makes takes it; never a line written after it (people meters/npc-meters-parts/part.js, notes/npc-notes-kinds-parts/grammar.js; core/turn/capture-each.js). Static: an older reply runs its lines in the order it did.
+    npcFirst: () => false,
 });

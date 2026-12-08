@@ -123,6 +123,7 @@ function injectionCurrentStateCore(npc, stateCap = 180, sceneDeferred = false) {
         mood && `mood: ${mood}`,
         // (S2PA B11) A status that still is the pack's own words is what they did before the meeting, not now: left out.
         npc.status && npc.status !== npc.castFrom?.first?.status && `status: ${npc.status}`,
+        npc.condition && `condition: ${npc.condition}`,
         sceneDeferred && SCENE_DEFERRED_STATE,
     ].filter(Boolean);
     return fairInjectionParts(parts, stateCap) || 'no overriding live emotional/condition state established';

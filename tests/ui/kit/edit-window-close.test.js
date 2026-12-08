@@ -4,6 +4,7 @@ import { installFakeDom as installSuiteDom } from '../../helpers/ui-fake-dom.js'
 import { openEditWindow } from '../../../ui/kit/edit-window.js';
 import { mountSuite } from '../../../ui/mount.js';
 import { createFakePort } from '../../../ui/port/fake-port.js';
+import { createBackStack } from '../../../ui/runtime/back-stack.js';
 import { activeEditWindow } from '../helpers/edit-window.js';
 
 test('the suite closing (suite.close, a dim click) closes every edit window in its root and frees their back-stack entries', () => {
@@ -52,4 +53,42 @@ test('one Escape closes only the newest window across hosts (the card root and t
   for (const fn of [...heard]) fn({ key: 'Escape', preventDefault() {}, stopPropagation() {} });
   assert.equal(doc.body.querySelectorAll('.ew-ov').length, 1, 'one key, one window');
   assert.equal(activeEditWindow().dataset.editWindow, 'card');
+});
+
+test('a window hidden under the open suite takes no Escape: the key closes the suite, and reaches the window once it shows again', () => {
+  const doc = installSuiteDom();
+  const heard = [];
+  doc.addEventListener = (type, fn, options) => { if (type === 'keydown' && options === true) heard.push(fn); };
+  doc.removeEventListener = (type, fn) => { heard.splice(heard.indexOf(fn), 1); };
+  const card = doc.createElement('div'); doc.body.appendChild(card);
+  const layer = doc.createElement('div'); layer.className = 'su-layer'; layer.setAttribute('data-state', 'closed'); doc.body.appendChild(layer);
+  const backStack = createBackStack();
+  openEditWindow({ doc, sheetHost: card, backStack }, { title: 'Card', id: 'card' });
+  layer.setAttribute('data-state', 'open');
+  backStack.push({ id: 'suite', layer: 'suite', close: () => layer.setAttribute('data-state', 'closed') });
+  const press = target => {
+    const event = { key: 'Escape', target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() {} };
+    for (const fn of [...heard]) fn(event);
+    backStack.handleKeydown(event);
+  };
+  press(doc.body);
+  assert.equal(layer.getAttribute('data-state'), 'closed', 'the suite took the key');
+  assert.equal(doc.body.querySelectorAll('.ew-ov').length, 1, 'the hidden window is kept');
+  press(doc.body);
+  assert.equal(doc.body.querySelectorAll('.ew-ov').length, 0, 'shown again, it takes the key');
+});
+
+test('Escape from outside a window\'s host is not taken at the document; from inside the host it is', () => {
+  const doc = installSuiteDom();
+  const heard = [];
+  doc.addEventListener = (type, fn, options) => { if (type === 'keydown' && options === true) heard.push(fn); };
+  doc.removeEventListener = (type, fn) => { heard.splice(heard.indexOf(fn), 1); };
+  const host = doc.createElement('div'); doc.body.appendChild(host);
+  const outside = doc.createElement('textarea'); doc.body.appendChild(outside);
+  openEditWindow({ doc, sheetHost: host }, { title: 'Card', id: 'card' });
+  const press = target => { for (const fn of [...heard]) fn({ key: 'Escape', target, preventDefault() {}, stopPropagation() {} }); };
+  press(outside);
+  assert.equal(doc.body.querySelectorAll('.ew-ov').length, 1);
+  press(host);
+  assert.equal(doc.body.querySelectorAll('.ew-ov').length, 0);
 });

@@ -8,10 +8,11 @@ const numbers = numbersOf({});
 test('the difficulty words map to their settings, and normal is fair', () => {
     assert.equal(dcOf('easy', numbers), 10);
     assert.equal(dcOf('fair', numbers), 12);
-    assert.equal(dcOf('hard', numbers), 14);
-    assert.equal(dcOf('very hard', numbers), 17);
+    assert.equal(dcOf('hard', numbers), 16);
+    assert.equal(dcOf('very hard', numbers), 18);
     assert.equal(dcOf('Near  Impossible', numbers), 20);
-    assert.equal(dcOf('normal', numbers), 12, 'normal is fair, not the default difficulty (15, above hard)');
+    assert.equal(dcOf('normal', numbers), 12, 'without the mark skillsPass, normal is fair');
+    assert.equal(dcOf('normal', numbers, true), 14, 'under skillsPass, normal is the default difficulty');
 });
 
 test('a whole number from 1 to 40 is itself, with or without "dc"', () => {

@@ -55,9 +55,11 @@ export function createCommandLookups({ defs, owners, canonical, held, lifecycle,
         // `after: ['place', 'mount']` (a kind that reads what other kinds' lines of the same reply set up, such as Story Director's trip): its
         // lines run after the reply's lines of those kinds, whatever order the narrator wrote them in. Words that are no kind are left out.
         const after = Array.isArray(spec.after) ? [...new Set(spec.after.map(word => canonical.get(String(word ?? '').toLowerCase())).filter(Boolean))] : [];
+        // `afterMarked: { rule, after }`: more kinds its lines wait for, only in a reply carrying that rule mark (an older reply keeps the order it ran in).
+        const markedAfter = spec.afterMarked && typeof spec.afterMarked.rule === 'string' && Array.isArray(spec.afterMarked.after) ? { rule: spec.afterMarked.rule, after: [...new Set(spec.afterMarked.after.map(word => canonical.get(String(word ?? '').toLowerCase())).filter(Boolean))] } : null;
         // `runsLast: true`: its lines run behind all the reply's other lines. `ruleMark: '<name>'`: only a reply carrying that rule mark has the kind; in any other its lines are told as unknown.
         // `split(line, { rules, query, settings })`: the lines one written line is run as, or null to run it as written (turn/capture-split.js).
-        const ordering = { ...(after.length ? { after } : {}), ...(spec.runsLast === true ? { runsLast: true } : {}), ...(typeof spec.ruleMark === 'string' && spec.ruleMark ? { ruleMark: spec.ruleMark } : {}), ...(typeof spec.split === 'function' ? { split: spec.split } : {}) };
+        const ordering = { ...(after.length ? { after } : {}), ...(markedAfter?.after.length ? { afterMarked: markedAfter } : {}), ...(spec.runsLast === true ? { runsLast: true } : {}), ...(typeof spec.ruleMark === 'string' && spec.ruleMark ? { ruleMark: spec.ruleMark } : {}), ...(typeof spec.split === 'function' ? { split: spec.split } : {}) };
         return { moduleId: def.id, kind, grammar: grammarOf(spec), apply: def.capture.apply, feature: featureOf(spec), off: off(spec), display: displayOf(spec), ...ordering };
     }
 

@@ -32,8 +32,8 @@ export function normalizeLevel(value) {
     return level >= 1 && level <= BUILT_IN_LIMITS.levelMax ? level : null;
 }
 
-/** A list of { name, description }: names cut to 60 and descriptions to 200 characters, names unique without regard to case (the first wins), at most `max`. A text entry reads as "Name — description". */
-export function normalizeStoryList(value, max) {
+/** A list of { name, description }: names cut to 60 and descriptions to 200 characters, names unique without regard to case (the first wins), at most `max`. A text entry reads as "Name — description"; its later dashes become "—", unless `asWritten` keeps the description as typed. */
+export function normalizeStoryList(value, max, { asWritten = false } = {}) {
     const seen = new Set();
     const out = [];
     for (const entry of Array.isArray(value) ? value : []) {
@@ -42,8 +42,9 @@ export function normalizeStoryList(value, max) {
         let extras = {};
         if (typeof entry === 'string') {
             const [head, ...rest] = entry.split(DASH);
+            const dash = DASH.exec(entry);
             name = head;
-            description = rest.join(' — ');
+            description = asWritten && dash ? entry.slice(dash.index + dash[0].length) : rest.join(' — ');
         } else if (entry && typeof entry === 'object') {
             name = entry.name;
             description = entry.description;

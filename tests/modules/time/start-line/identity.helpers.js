@@ -23,7 +23,7 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless'];
 // A record's own `mv` and `reply: true` are newer than that build too (gear is always on).
 const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
@@ -32,7 +32,11 @@ export const digest = value => createHash('sha256').update(JSON.stringify(plain(
 const GIVEN = ' When someone hands, lends or sells something to you or your party, or you buy for a companion, write + item for it.';
 // (And the Director lines' kind words of 4 Dec, "(kind first: ! agenda Name)".)
 const KIND_FIRST = ' (kind first: ! agenda Name)';
-const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join(''));
+// (and the camp sentence of 4 Dec, "When you make camp …")
+const CAMP = ' When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again.';
+// (and the arrows sentence of 4 Dec)
+const AMMO = ' Arrows, bolts and the like are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.';
+const unsent = value => JSON.parse(JSON.stringify(value).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join(''));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });

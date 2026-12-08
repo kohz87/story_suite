@@ -17,6 +17,13 @@
 // And for the new rule mark `foeSteps` (state hashes only).
 // And for the new rule mark `twinBirthdays` (state hashes only).
 // And for the new rule mark `stubKnows` (state hashes only).
+// And for the new rule marks `skillsPass` and `formKeepsWear` (state hashes only).
+// And for the new rule mark `npcCondition` (state hashes only).
+// And for the new rule mark `normalWord` (state hashes only).
+// And for the new rule mark `rollChain` (state hashes only).
+// And for the new rule mark `cartLoad` (state hashes only).
+// And for the new rule mark `npcFirst` (state hashes only).
+// And for the new rule mark `lookBodyless` (state hashes only).
 // C1 patched the state hashes for the two removed v1 rule marks (`checks`, `diceInOrder`) only (with the marks put back, the old hashes matched).
 // B3 (bag drop 3) patched it by script for its intended changes only: the item line's gear words and the `~ you` line's outfit and look.
 // B1 (bag drop 1) patched the fixture by script (not re-recorded) for its intended changes only: the `? loot` grammar line is gone, the item grammar
@@ -36,7 +43,9 @@ import { seedCrypto } from '../suite/qa/helpers/seeded.js';
 import { compact, runScript, said } from './keep-blocks.helpers.js';
 
 // (3 Dec, by script: the outfit line and the Bag teaching's clothes sentence the owner approved, and the state hashes the new giftOnGain mark gives)
-// The owner's items sentence of 3 Dec ("When someone hands, lends or sells …") was patched into the fixture by script after the item grammar's Bag sentence.
+// (6 Dec, by script: the Bag teaching's gift sentences the owner approved: "to: Sai" gives one thing to a person; clothes and the rest go in their bag or Inventory)
+// The owner's items sentence of 3 Dec ("When someone hands, lends or sells …") and the camp sentence of 4 Dec ("When you make camp …") were patched into the
+// fixture by script after the item grammar's Bag sentence.
 const MAIN = JSON.parse(readFileSync(new URL('./fixtures/keep-blocks-main.json', import.meta.url), 'utf8'));
 const seeded = async keep => { const restore = seedCrypto(42); try { return await runScript(keep); } finally { restore(); } };
 const replies = step => step.prompt.filter(line => line.startsWith('assistant:')).map(line => line.slice('assistant:'.length));

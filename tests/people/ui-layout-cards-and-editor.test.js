@@ -42,7 +42,8 @@ test('present-only behavior injection and manual dossier editor controls are exp
     assert.match(index, /Behavioral Levers/);
     assert.match(index, /Max \${BEHAVIOR_PROFILE_LIMIT} compact target-general response\/decision rules/);
     assert.match(index, /Player Dynamic/);
-    assert.match(index, /Condition \/ Activity/);
+    assert.match(index, /<label>Doing<input id="people_edit_status"/);
+    assert.match(index, /<input id="people_edit_condition"/);
     assert.doesNotMatch(index, /people_edit_importance/);
     assert.match(index, /const Popup = ctx\.Popup/);
     assert.match(index, /allowVerticalScrolling: true/);

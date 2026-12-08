@@ -14,11 +14,17 @@ function nameArg(ctx, written) {
     return name;
 }
 
-/** Makes a new carried item of `written` for a container (one, yours, its own item that never stacks). A name another item has is refused. Returns its stack ID. */
+/** Makes a new carried item of `written` for a container (one, yours, its own item that never stacks). A name another item has is refused, except a bag's: a second
+ * bag of that name is one more of it (owner 6 Dec: a satchel for each twin; the Save then moves it to its owner). Returns its stack ID. */
 export function addContainer(ctx, inv, env, written) {
     const name = nameArg(ctx, written);
     const found = resolveDef(inv, name);
-    if (found.status === 'found') ctx.fail('REFUSED', `You already have an item called ${name}.`);
+    if (found.status === 'found') {
+        const had = inv.defs[found.id];
+        const lots = Object.values(inv.stacks).filter(stack => stack.def === had.id);
+        if (had.stack === false && lots.length && lots.every(stack => had.box === true || stack.carry !== undefined)) return addStack(ctx, inv, had.id, 1, 'party', '', false, false);
+        ctx.fail('REFUSED', `You already have an item called ${name}.`);
+    }
     const { def, created } = defineByName(ctx, inv, name, env, { note: '', owner: 'party' }, true, { stack: false, box: true });
     if (!created) ctx.fail('REFUSED', `You already have an item called ${name}.`);
     return addStack(ctx, inv, def.id, 1, 'party', '', false, false);

@@ -2,6 +2,51 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## 0.1.10 — 8 Dec 2026
+
+- Rolls: the roll picker now sees where you are, the time, the weather and how the last reply ended, so it sets harder rolls for dark, storms or skilled foes.
+- Arsveil-Type0 0.1.7: the four lore Briefs (twin, egg, foundling, bonded beast) are replaced by one always-on line; press Update the lorebook in Settings › Packs.
+- Arsveil-Type0 0.1.8: a third start greeting, "Hollow-born": a dying man in a Hulkrow doorway the night a smugglers' crate of eggs is left unguarded.
+- A milestone or a note (taste, knows, lie, tie) about someone the same reply introduces is no longer refused as "no record yet" when that reply also marks them as present.
+- The cast planner no longer fails while an arc is being planned; it waits its turn.
+- Rolls: a companion's try now uses the ability on their dossier (Water Manipulation, say) instead of a general word like "magic" that rolled at +0.
+- Chatter: every companion travelling with you gets a thought line each reply; an animal's is a feeling or an urge, not words.
+- NPC State: a look line describes only the body someone is in now, so a dragon's size no longer lands in her human form's look.
+- NPC State: a creature's look line (a thunderbird's size, wings and talons) now sets its Look instead of landing in Wears and blanking the Look.
+- NPC State: the narrator now records a power someone uses for the first time (a companion's inborn gift too) as an ability on their dossier.
+- Bag: grouped by person (Inventory > name, with Equipment, bags and mounts under it) and Place > place; mules and carts carry things, and a stabled cart keeps its load.
+- Story: things given to a companion go into their bag or Inventory; only weapons and armour become keepsakes; a bag given to them is theirs with room to carry.
+- Story: item lines find a quiver or bag by a shorter name, update things you left somewhere, and arrows or bolts bought by the dozen stack in one row.
+- Bag: mounts and carts from the story (a mule, a handcart) now show in the Bag under whoever has them or the place they are stabled.
+- Rolls: a message can now get up to 5 rolls in order (up to 3 for you, the rest for companions, with their own ranks); after a failure the story goes on only where it still makes sense, and rolls it never reaches don't count.
+- NPC State: your own Refresh can now update a person's body or look when the model gives the new look from the story but forgets to say why.
+- NPC State: Refresh's note now says when it changed someone's body or forms, instead of calling them already consistent.
+- NPC State: Refresh now sees the body of someone in another shape (a beast in human form), so it can update that body when it changes, such as a creature that grew.
+- A roll at the default difficulty now reads normal (14) in its Rolls, like hard and fair rolls.
+- People now have their own condition (a nosebleed, soaked, tipsy): the narrator can note it, and it shows as blue tags on their Here card beside any wound or strain.
+- A person's Here card now says what they are doing under their thought.
+- The dossier's Right now has a Condition box, and its Edit window calls the old status field Doing and adds a Condition field.
+- A person with a single keepsake or habit no longer has it cut into two bullets at a semicolon.
+- Settings › People: named numbers are small pills, units sit a space after their number, and long text boxes are compact; a five-digit number is no longer cut off in older browsers.
+- Editing one of your own card fields: after saving its narrator line, the field's window shows the new text.
+- The Trackers Edit button under a reply now opens its window on screen instead of behind the closed Story Suite.
+- Strain now depends on how hard a try is, not on the skill: ordinary tries cost nothing, a hard one tires a step, a very hard or near impossible one two, with or without a matching skill.
+- When a try fails while you or a companion are Spent, the narrator is told it already cost a wound.
+- The Rolls under a reply now say what they taught, like "Windsense +10 (65/100)", and every ability and skill shows its rank and practice, Novice included.
+- Companions can practise and train: the narrator can credit a person travelling with you, and an ability they learn can start above Novice.
+- Skills grow faster, and new defaults make an ordinary risky try 14, hard 16 and very hard 18, with bigger rank bonuses. Numbers you set yourself stay.
+- The roll before a reply is now asked for only when failing matters, and it can call a try fair, very hard or near impossible.
+- Skills no longer carry a strain cost tag on your sheet, a companion's sheet or the Skills edit window.
+- A new look for a shape-changed person (a dragon's growth, say) no longer overwrites what they wear.
+- In a new chat, before your first message, the greeting's card has Set start: type the place, date and time the story begins, see how the card will show, and Save.
+- When someone in the story changes shape (a dragon, a fox, wings or a tail), NPC State now keeps that form beside their own look and knows when they change back, instead of overwriting their look.
+- A Refresh no longer adds a form that is just the person's own look (like "Human child"), so their own body stays their look.
+- When you make camp somewhere, the narrator is asked to note the gear set out there, so the camp shows up as a place with its things in the Bag.
+- Rank bonuses in Check numbers now go up to +15, so a Legend can be made dependable on ordinary checks.
+- After a time skip the narrator writes training for each skill practised, paying for the days spent (up to 60), instead of one small practice gain.
+- Arrows and bolts are their own item in the quiver, so a quiver of 16 arrows no longer becomes 16 quivers.
+- The Here tab now shows wound and strain tags on the people with you when they are hurt or worn out.
+
 ## 0.1.9 — 4 Dec 2026
 
 - The suite's own parts (Story Director, NPC State and the rest) now show the suite's one version number in Settings instead of their old separate numbers.

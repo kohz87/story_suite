@@ -2,6 +2,7 @@
 import { openSheet } from '../tabs/bag/sheet-frame.js';
 import { bagTable } from '../tabs/bag/bag-table.js';
 import { openBagText } from '../tabs/bag/bag-text-window.js';
+import { saveBagText } from '../tabs/bag/bag-text-save.js';
 import { youTab } from '../tabs/you/you-tab.js';
 import { openEditWindow } from '../tabs/you/edit-window.js';
 import { writeId } from '../tabs/you/write-id.js';
@@ -57,12 +58,7 @@ export function createTabViews(ctx) {
     };
     if (tab === 'bag') {
       // (the Bag's one Edit: the whole Bag as Inventory Block text in a floating window, saved as one `inventory.bagEdit`)
-      const onBagEdit = vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: async payload => {
-        const answer = await port.command('inventory.bagEdit', payload);
-        if (answer?.ok === false) return answer;
-        ctx.refresh?.();
-        return answer;
-      } }) : null;
+      const onBagEdit = vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: (payload, mounts) => saveBagText(port, payload, mounts, () => ctx.refresh?.()) }) : null;
       // (owner, 3 Dec: a row opens nothing; the Bag's Edit is the one window)
       Object.assign(own, { onBagEdit });
     }
@@ -73,8 +69,8 @@ export function createTabViews(ctx) {
       const openWindow = ctx.openWindow ?? (({ title, fill }) => fill(openEditWindow({ ...ctx, doc, backStack }, { title })));
       // (opening Edit stores the persona's name at once, so a line naming the reader finds them even when nothing is saved)
       const storeName = () => { const reader = String(vm.persona ?? '').trim().slice(0, 40); if (reader && reader !== vm.name) command('skills.apply', { write: writeId(), reader }); };
-      // (the Trackers Edit: the Trackers window, as Settings › Packs and trackers opens it)
-      own.onTrackers = () => openTrackersSheet({}, { port, doc, backStack });
+      // (the Trackers Edit: the Trackers window, as Settings › Packs and trackers opens it; from the reply card it takes the suite's layer, or it would open unseen in the shut suite)
+      own.onTrackers = () => openTrackersSheet({}, { port, doc, backStack, lift: ctx.lift });
       own.onEdit = vm.skillsOn === false ? null : () => storeName() ?? openWindow({ title: 'Edit skills', fill: win => win.body.appendChild(skillsEditor(vm.skills, { command, doc, persona: vm.persona ?? '', reader: vm.name ?? '', cancel: win.close, done: () => { win.close(); own.refresh(); } })) });
     }
     return build(vm, own);

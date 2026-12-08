@@ -29,6 +29,7 @@ export const RETURN_KEYS = Object.freeze({
     location: { states: 'keep|clear' },
     goal: { states: 'keep|clear' },
     status: { states: 'keep|clear' },
+    condition: { states: 'keep|clear' },
     agenda: { key: 'goal' },
     lifeState: { value: 'unknown|alive|deceased' }, lifeStateCertainty: { value: 'explicit|inferred|""' }, lifeStateReason: {},
     memories: { value: '[]' }, memoryRetention: { value: '[]' },

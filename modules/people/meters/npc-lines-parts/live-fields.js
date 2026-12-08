@@ -1,4 +1,4 @@
-// Applies the dossier labels of a `~ npc` line to the person: goal, status and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js, with you through ../../travel/travel-write.js)
+// Applies the dossier labels of a `~ npc` line to the person: goal, status, condition and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js, with you through ../../travel/travel-write.js)
 // as one `people.fields` write on the people domain, and mood (one word → the fixed list's V/A/D numbers) on the meter record. Each refusal is a problem;
 // the line's other labels still apply. On a reply marked `npcRename`, a person is here when the scene lists any of their names, and a rename takes the scene's entry along.
 import { NPC_DOMAIN, clean, isInt, isReplyId, readLeaf } from '../npc-meters-config.js';
@@ -18,35 +18,46 @@ import { renameRecords } from './rename-records.js';
 import { writeWithYou } from '../../travel/travel-write.js';
 import { withSplitLook } from '../../appearance/appearance-fill.js';
 import { WEAR_CUT, baseLookFields } from './look-base.js';
+import { formFields } from './form.js';
+import { normalizeGender } from '../../core/core-identity.js';
 
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
 const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
 
-const LIVE = Object.freeze({ goal: 300, status: 300, where: 120 });
+// A condition's words split at commas, trimmed, with empty and repeated ones dropped, joined with ", ".
+const tidyWords = text => { const seen = new Set(); return text.split(',').map(word => word.trim()).filter(word => word && !seen.has(word.toLowerCase()) && seen.add(word.toLowerCase())).join(', '); };
+
+const LIVE = Object.freeze({ goal: 300, status: 300, condition: 120, where: 120 });
 
 // Story Director's calendar, for a birthday in its month names; null without one.
 const storyCalendarOf = ctx => { try { return ctx.query?.('director.calendar', {}) ?? null; } catch { return null; } };
 
-// The goal / status / where text as { value } (null = cleared), or a problem.
+// The goal / status / condition / where text as { value } (null = cleared), or a problem.
 function liveOf(name, raw, { clearable, here }) {
     const text = clean(raw, LIVE[name]);
     if (!text || unknownWord(text)) return { problem: `${name}: "${clean(raw, 40)}" says nothing; not used.` };
     if (clearable && text.toLowerCase() === 'clear') return { value: null };
+    if (name === 'condition') return { value: tidyWords(text) };
     if (name === 'where' && here) return { problem: 'where: is for someone away from the scene; this person is here (presence follows + present and - present only).' };
     return { value: text };
 }
 
 // The receipt's words for a Level, an ability or a keepsake a line stored, with its value (SFF4 #9): "keepsake Guild licence added", "learns Snare craft", "Level 12".
 // Any other field is only named (F2, ./noted.js: "place, goal stored").
-const VALUED = new Set(['level', 'learns', 'keepsake', 'name', 'withYou', 'apparentAge']);
+const VALUED = new Set(['level', 'learns', 'learnsRank', 'keepsake', 'name', 'withYou', 'apparentAge', 'form', 'ownForm']);
+// (a `form:` line's look and current form are told by its form words: "form Azure Dragon stored")
+const FORM_PARTS = new Set(['formLook', 'currentForm']);
+const pronounOf = dossier => ({ female: 'her', male: 'his' })[normalizeGender(dossier?.gender)] ?? 'their';
 const nameOf = text => String(text ?? '').replace(/^[+-]\s*/, '').split(' — ')[0].trim();
 function valuedWords(set) {
     const words = [];
     for (const [field, value] of Object.entries(set)) {
         if (field === 'level') words.push(`Level ${value}`);
-        else if (field === 'learns') words.push(`learns ${nameOf(value)}`);
+        else if (field === 'learns') words.push(`learns ${nameOf(value)}${set.learnsRank ? ` (${set.learnsRank})` : ''}`);
         else if (field === 'name') words.push(`now called ${value}`);
         else if (field === 'apparentAge') words.push(`now looks ${value}`);
+        else if (field === 'form') words.push(set.formLook ? `form ${value} stored` : `in form ${value}`);
+        else if (field === 'ownForm') words.push(`back in ${value} own form`);
         else if (field === 'withYou') words.push(`${value ? '' : 'no longer '}travelling with you`);
         else if (field === 'keepsake') words.push(`keepsake ${nameOf(value)} ${String(value).startsWith('-') ? 'removed' : 'added'}`);
     }
@@ -60,7 +71,8 @@ function toldOf(out, done) {
     if (!done.wrote) return out;
     const valued = valuedWords(done.set);
     if (!valued.length) return noted(out, fieldWords(done.stored));
-    const rest = done.stored.filter(field => !VALUED.has(field));
+    const formed = 'form' in done.set || 'ownForm' in done.set;
+    const rest = done.stored.filter(field => !VALUED.has(field) && !(formed && FORM_PARTS.has(field)));
     const name = out.data.name;
     const words = sentence([`${name}: ${[...valued, ...(rest.length ? [fieldWords(rest)] : [])].join(', ')}`]);
     const idle = `${name}: nothing moved.`;
@@ -73,7 +85,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     const set = {};
     const otherNames = ctx.carrier?.rules?.includes('npcRename') ? [dossier?.name, ...(Array.isArray(dossier?.aliases) ? dossier.aliases : [])] : [];
     const isHere = [name, ...otherNames].some(label => world.present.has(labelKey(label)));
-    for (const field of ['goal', 'status', 'where']) {
+    for (const field of ['goal', 'status', 'condition', 'where']) {
         if (fields[field] === undefined) continue;
         const got = liveOf(field, fields[field], { clearable: field !== 'where', here: isHere });
         if (got.problem) { problems.push(got.problem); continue; }
@@ -81,15 +93,26 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     }
     const aged = ctx.carrier?.rules?.includes('ageAnchor') === true;
     const storyCalendar = aged && fields.birthday !== undefined ? storyCalendarOf(ctx) : null;
-    for (const part of [lookField(fields, key), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields), renameField(fields, { key, people: ctx.read('people')?.npcs, players: world.players, aka: fields.aka })]) { Object.assign(set, part.set); problems.push(...part.problems); }
+    for (const part of [lookField(fields, key), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier, ctx.carrier?.rules?.includes('skillsPass') === true), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields), renameField(fields, { key, people: ctx.read('people')?.npcs, players: world.players, aka: fields.aka })]) { Object.assign(set, part.set); problems.push(...part.problems); }
+    // (rule mark npcForm, ./form.js: a named form takes the line's look; their own body leaves it as their own Look)
+    const formed = fields.form !== undefined ? formFields(fields.form, set, dossier) : null;
+    if (formed) { problems.push(...formed.problems); if (formed.takes) delete set.appearance; Object.assign(set, formed.set); }
     const guarded = guardFields(set, dossier, name);
     problems.push(...guarded.problems);
     for (const key of Object.keys(set)) { if (key in guarded.set) set[key] = guarded.set[key]; else delete set[key]; }
+    if (!set.learns) delete set.learnsRank;
     // A look line is the whole look now (rule mark `lookWhole`; owner, 3 Dec: Ys's old "small slender build" stayed beside her new look): its body words
     // become the physical features and the rest what they wear, in place of both, never added to the old ones. A person in a named form keeps it as before.
     // (rule mark `lookBase`: Look and Wears, or a different body's form, by the form's body: ./look-base.js; without it, as before)
     const based = set.appearance && dossier && ctx.carrier?.rules?.includes('lookBase');
-    if (based) Object.assign(set, baseLookFields(set.appearance, dossier, ctx.carrier.rules));
+    // (rule mark `formKeepsWear`; owner, 5 Dec: a line that is a different body's form look took the place of their Wears too) such a line is that form's
+    // look only.
+    const keepsWear = ctx.carrier?.rules?.includes('formKeepsWear') === true;
+    if (based) {
+        const fieldsOfLook = baseLookFields(set.appearance, formed?.own ? { ...dossier, currentForm: '', currentFormUnknown: false } : dossier, ctx.carrier.rules);
+        Object.assign(set, fieldsOfLook);
+        if (keepsWear && fieldsOfLook?.formLook !== undefined) delete set.appearance;
+    }
     if (!based && set.appearance && ctx.carrier?.rules?.includes('lookWhole') && dossier && !dossier.currentForm && !dossier.currentFormUnknown) {
         // (rule mark `lookWear`: "… hair tucked inside a drab-green wool kirtle, …" is cut before its wearing words, so the clothes never land in the body)
         const look = ctx.carrier.rules.includes('lookWear') ? set.appearance.replace(WEAR_CUT, '; $1 ') : set.appearance;
@@ -100,7 +123,10 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     // (rule mark `lookForm`; owner, 3 Dec: Ys and Sai in their Human form kept their thirteen-year-old look through two growth spurts) a look line for a
     // person in a named form is that form's look now, in place of its old one.
     const inForm = String(dossier?.currentForm ?? '').trim().toLowerCase();
-    if (!based && set.appearance && inForm && ctx.carrier?.rules?.includes('lookForm') && (dossier.appearanceForms ?? []).some(form => String(form?.name ?? '').trim().toLowerCase() === inForm)) set.formLook = set.appearance;
+    if (!based && set.appearance && inForm && ctx.carrier?.rules?.includes('lookForm') && (dossier.appearanceForms ?? []).some(form => String(form?.name ?? '').trim().toLowerCase() === inForm)) {
+        set.formLook = set.appearance;
+        if (keepsWear) delete set.appearance;
+    }
     let wrote = false;
     const stored = [];
     if (fields.mood !== undefined) {
@@ -125,6 +151,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         if (set.name) renameRecords(ctx, { key, name: set.name, dossier });
     }
     const told = dossier ? { ...set } : {};
+    if (told.form === '') { delete told.form; if (dossier?.currentForm) told.ownForm = pronounOf(dossier); }
     if (fields.withYou !== undefined) {
         const travel = writeWithYou(ctx, { key, name, dossier, raw: fields.withYou });
         if (travel.problem) problems.push(travel.problem);

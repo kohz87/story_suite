@@ -31,3 +31,18 @@ test('without a lift (the game screen\'s own tabs) the window opens where it did
   card.querySelector('.bag-edit-btn').click();
   assert.ok(card.querySelector('.ew-ov'));
 });
+
+test('the You tab\'s Trackers Edit opens in the lifted layer too, not unseen in the shut suite', () => {
+  const doc = installFakeDom();
+  const layer = doc.createElement('div');
+  doc.body.appendChild(layer);
+  let done = 0;
+  const panels = createCardPanels({ port: createFakePort(), doc, lift: () => ({ host: layer, done: () => { done += 1; } }) });
+  const card = panels.node('you');
+  doc.body.appendChild(card);
+  card.querySelector('[data-act="trackers-edit"]').click();
+  const win = layer.querySelector('.ew-ov');
+  assert.equal(win?.dataset.editWindow, 'trackers', 'the window is in the suite\'s layer');
+  win.querySelector('[data-act="cancel"]').click();
+  assert.equal(done, 1);
+});

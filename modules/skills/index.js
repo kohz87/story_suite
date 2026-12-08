@@ -42,7 +42,7 @@ export const part = {
     commands,
     queries,
     kinds: KINDS,
-    // (after a reply's lines: practice for the straining skills it names, named-practice.js)
+    // (after a reply's lines: practice for the skills it names, named-practice.js)
     // (`always`: a reply none of whose lines were kept still grows a skill it names)
     hooks: { afterCapture: Object.assign((view, info) => namedPracticeStep(view, info), { always: true }) },
     features: [{

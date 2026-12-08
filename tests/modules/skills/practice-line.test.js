@@ -5,11 +5,11 @@ import { applyPracticeLine } from '../../../modules/skills/practice-line.js';
 import { useSkill, usedKey } from '../../../modules/skills/use-command.js';
 import { numbersOf } from '../../../modules/checks/numbers-read.js';
 
-function ctxFor({ points = 0, claimed = [] } = {}) {
+function ctxFor({ points = 0, claimed = [], rules = ['skillsPass'] } = {}) {
   const skills = { name: '', skills: { sk_aaaaaaaa: { id: 'sk_aaaaaaaa', name: 'Windsense', points, cost: 'free', desc: '' } } };
   const claims = new Set(claimed);
   const ctx = {
-    cause: 'story', reply: { sid: 'sw_1' }, settings: () => null,
+    cause: 'story', reply: { sid: 'sw_1' }, carrier: { rules }, settings: () => null,
     read: () => skills, draft: () => skills, claim: key => (claims.has(key) ? false : (claims.add(key), true)), ifThere: () => {},
     fail: (code, message) => { throw Object.assign(new Error(message), { code }); },
     call: (name, payload) => useSkill(ctx, payload),
@@ -19,9 +19,9 @@ function ctxFor({ points = 0, claimed = [] } = {}) {
 
 test('gain 1, 2 and 3 give the Check numbers\' use, lesson and breakthrough points at Novice', () => {
   const numbers = numbersOf(null);
-  assert.deepEqual(numbers.practice.use, [5, 10, 20]);
-  for (const [gain, want] of [[1, 5], [2, 10], [3, 20]]) {
-    const { ctx } = ctxFor();
+  assert.deepEqual(numbers.practice.use, [10, 20, 30]);
+  for (const [gain, want, rules] of [[1, 10], [2, 20], [3, 30], [1, 5, []], [2, 10, []], [3, 20, []]]) {
+    const { ctx } = ctxFor(rules ? { rules } : {});
     const out = applyPracticeLine(ctx, { kind: 'practice', name: 'windsense', labels: { gain: String(gain) } });
     assert.equal(out.data.v2.result.gained, want);
   }

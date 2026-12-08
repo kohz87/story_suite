@@ -34,16 +34,17 @@ export function mockModel() {
 
 export const ctxOf = model => ({ reader: 'Rav', people: model.people });
 
-/** The text bagText writes for mockModel with the reader Rav: the mock's own 29 lines. */
+/** The text bagText writes for mockModel with the reader Rav: the mock's own lines. */
 export const MOCK_TEXT = [
-  '[Carried]', 'Crock of salt and spices | 1 |', 'Fresh boar meat | 1 | wrapped in dock leaves', '',
-  '[Carried > Leather pack | 10]', 'Brass shears and sewing roll | 1 |', 'Children\'s wool cowls | 2 | for the Mire orphans', '',
-  '[Carried > Leather pack > Food]', 'Oatcake rations | 4 |', '',
-  '[Equipment > Rav]', 'Coarse dockworker woolens | 1 | worn', 'Horn-nocked yew bow | 1 | on the back', 'Skinning knife | 1 | belt', '',
-  '[Equipment > Ys | 30]', 'Herb satchel | 1 | her own', '',
-  '[Equipment > Ys > Brown mare | 120]', 'Saddlebags | 1 |', 'Steel hunting arrows | 20 | in the saddle quiver', '',
-  '[Assets > Bluewatch cottage]', 'Spare bowstrings | 3 |', 'Winter cloak | 1 | on the peg', '',
-  '[Assets > North-Mire stable > Grey mule | 50]', 'Fishing net | 1 |',
+  '[Inventory > Rav]', 'Crock of salt and spices | 1 |', 'Fresh boar meat | 1 | wrapped in dock leaves', '',
+  '[Inventory > Rav > Equipment]', 'Coarse dockworker woolens | 1 | worn', 'Horn-nocked yew bow | 1 | on the back', 'Skinning knife | 1 | belt', '',
+  '[Inventory > Rav > Leather pack | 10]', 'Brass shears and sewing roll | 1 |', 'Children\'s wool cowls | 2 | for the Mire orphans', '',
+  '[Inventory > Rav > Leather pack > Food]', 'Oatcake rations | 4 |', '',
+  '[Inventory > Ys | 30]', '',
+  '[Inventory > Ys > Equipment]', 'Herb satchel | 1 | her own', '',
+  '[Inventory > Ys > Brown mare | 120]', 'Saddlebags | 1 |', 'Steel hunting arrows | 20 | in the saddle quiver', '',
+  '[Place > Bluewatch cottage]', 'Spare bowstrings | 3 |', 'Winter cloak | 1 | on the peg', '',
+  '[Place > North-Mire stable > Grey mule | 50]', 'Fishing net | 1 |',
 ].join('\n');
 
 /** A Bag with categories: arrows under Gear, supplies under Supplies, the pack's shears under Goods, bowstrings left at the inn. */
@@ -67,11 +68,12 @@ export function richModel() {
 
 /** The text bagText writes for richModel with the reader Rav. */
 export const RICH_TEXT = [
-  '[Carried > Gear]', 'Field arrows | 13 |', '',
-  '[Carried > Supplies]', 'Crock of salt and spices | 1 |', 'Fresh boar meat | 1 | wrapped in dock leaves', '',
-  '[Carried > Leather pack | 10]', '',
-  '[Carried > Leather pack > Goods]', 'Brass shears and sewing roll | 1 |', '',
-  '[Equipment > Rav]', 'Horn-nocked yew bow | 1 | on the back', '',
-  '[Equipment > Ys | 30]', 'Herb satchel | 1 | lent for the trip', '',
-  '[Assets > North-Mire inn > Goods]', 'Spare bowstrings | 3 | with the innkeeper',
+  '[Inventory > Rav]', '', '[Inventory > Rav > Gear]', 'Field arrows | 13 |', '',
+  '[Inventory > Rav > Supplies]', 'Crock of salt and spices | 1 |', 'Fresh boar meat | 1 | wrapped in dock leaves', '',
+  '[Inventory > Rav > Equipment]', 'Horn-nocked yew bow | 1 | on the back', '',
+  '[Inventory > Rav > Leather pack | 10]', '',
+  '[Inventory > Rav > Leather pack > Goods]', 'Brass shears and sewing roll | 1 |', '',
+  '[Inventory > Ys | 30]', '',
+  '[Inventory > Ys > Equipment]', 'Herb satchel | 1 | lent for the trip', '',
+  '[Place > North-Mire inn > Goods]', 'Spare bowstrings | 3 | with the innkeeper',
 ].join('\n');

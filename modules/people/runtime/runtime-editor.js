@@ -252,7 +252,7 @@ export function createEditorPart(rt, deps) {
         </div>
       </details>
       <label class="ppl-editor-lock"><input id="people_edit_with_you" type="checkbox" ${npc.withYou ? 'checked' : ''}> Travelling with you <small>They fight on your side and you choose for them. The story sets and clears this too; Follow is only your own marker.</small></label>
-      <label class="ppl-editor-lock"><input id="people_edit_lock_profile" type="checkbox" ${locked.size ? 'checked' : ''}> Protect edited stable profile fields from future scanner rewrites <small>Leave off to use manual edits as an organic baseline. Existing locks stay protected until you uncheck and save. Also covers Player Dynamic, Mood, Location, Goal, Condition and Important memories. Memories you type are never pushed out by later scans, protected or not.</small></label>
+      <label class="ppl-editor-lock"><input id="people_edit_lock_profile" type="checkbox" ${locked.size ? 'checked' : ''}> Protect edited stable profile fields from future scanner rewrites <small>Leave off to use manual edits as an organic baseline. Existing locks stay protected until you uncheck and save. Also covers Player Dynamic, Mood, Location, Goal, Doing, Condition and Important memories. Memories you type are never pushed out by later scans, protected or not.</small></label>
       ${locked.size ? `<p class="ppl-muted">Currently protected: ${editorValue([...locked].join(', '))}</p>` : ''}
       <label class="ppl-editor-lock"><input id="people_edit_minor" type="checkbox" ${npc.minor ? 'checked' : ''}> Hide present-NPC card <small>The dossier still scans, updates, stores memories/relationships, and injects when present; only the present cast card is hidden.</small></label>
       <div class="ppl-editor-grid">
@@ -260,7 +260,8 @@ export function createEditorPart(rt, deps) {
         <label>Mood<input id="people_edit_mood" class="text_pole" maxlength="${EDITOR_FIELDS.mood.max}" value="${editorValue(npc.mood)}"></label>
         <label>Location<input id="people_edit_location" class="text_pole" maxlength="${EDITOR_FIELDS.location.max}" value="${editorValue(npc.location)}"></label>
         <label>Goal<input id="people_edit_goal" class="text_pole" maxlength="${EDITOR_FIELDS.goal.max}" value="${editorValue(npc.goal)}"></label>
-        <label>Condition / Activity<input id="people_edit_status" class="text_pole" maxlength="${EDITOR_FIELDS.status.max}" value="${editorValue(npc.status)}"></label>
+        <label>Doing<input id="people_edit_status" class="text_pole" maxlength="${EDITOR_FIELDS.status.max}" value="${editorValue(npc.status)}"></label>
+        <label>Condition <small>A few words, comma separated</small><input id="people_edit_condition" class="text_pole" maxlength="${EDITOR_FIELDS.condition.max}" value="${editorValue(npc.condition)}"></label>
         <label class="ppl-editor-wide">Important memories <small>Max 5 · one per line</small><textarea id="people_edit_memories" class="text_pole" rows="5">${editorValue((npc.memories || []).join('\n'))}</textarea></label>
       </div>
       <div class="ppl-editor-stats">

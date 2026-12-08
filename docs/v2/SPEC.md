@@ -703,7 +703,7 @@ One hidden block at the end of the reply:
 * **Buttons first.** Anything the UI offers (use, equip, fight, trade, craft, fish) is a command; no model
   needed to decide it.
 * **Stop at the check.** For a risky attempt typed in the message, the model writes `? check <skill> — <what>
-  | dc: easy|normal|hard|<number>` and stops before the outcome. Story Director resolves it after the reply
+  | dc: fair|normal|hard|very hard|near impossible|<number>` and stops before the outcome. Story Director resolves it after the reply
   (a `story` receipt with the roll), and the next reply narrates the result.
 * **Optional classifier** (phase 3, off by default): a cheap call before the reply turns the message into a
   check so the reply can narrate the result directly.

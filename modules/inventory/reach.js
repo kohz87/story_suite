@@ -4,6 +4,7 @@
 // decides the same.
 
 import { foldKey } from '../../core/text.js';
+import { standFinder } from './mount-away.js';
 
 const keyOf = text => foldKey(text).replace(/^the\s+/, '');
 
@@ -31,9 +32,11 @@ export function travellerIds(ctx) {
   return new Set((Array.isArray(rows) ? rows : []).map(row => row?.id).filter(Boolean));
 }
 
-/** The stacks of `stacks` the story can reach: yours, and a companion's while they travel with you (asked only when there is one). */
+/** The stacks of `stacks` the story can reach: yours, and a companion's while they travel with you (asked only when there is one), less what is on a stabled mount. */
 export function reachable(ctx, stacks) {
-  if (stacks.every(stack => (stack.owner ?? 'party') === 'party')) return stacks;
+  // What is on a stabled mount is at the mount's place, out of reach like anything left there (the scene's own place reaches it, item-here.js hereStacks).
+  const near = stacks.some(stack => stack.on !== undefined || stack.in !== undefined) ? (stand => stacks.filter(stack => stand(stack)?.withParty !== false))(standFinder(ctx)) : stacks;
+  if (near.every(stack => (stack.owner ?? 'party') === 'party')) return near;
   const ids = travellerIds(ctx);
-  return stacks.filter(stack => (stack.owner ?? 'party') === 'party' || ids.has(stack.owner));
+  return near.filter(stack => (stack.owner ?? 'party') === 'party' || ids.has(stack.owner));
 }

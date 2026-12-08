@@ -4,6 +4,8 @@ import { BACKGROUND, SETTING, TIMEOUT_MS, estimateTokens, hashText, normalizeTyp
 import { CHECK_KIND, PRECHECK } from './names.js';
 import { classifierPrompt } from './prompt.js';
 import { parseClassifierAnswer } from './answer.js';
+import { partyOf } from './party.js';
+import { sceneOf } from './scene-line.js';
 import { claimed } from './precheck.js';
 
 // (the answer is a line or two, but a thinking model spends its budget on thinking first: with 60 it "ended after thinking without content", and 1024 failed at the proxy; the NPC State scans ask 1800+ and work)
@@ -13,6 +15,9 @@ export const ANSWER_TOKENS = 2048;
 // uncertain action (F16), so the reply is told this one is done. Worded so it holds even when the
 // pre-roll could not be committed.
 export const ROLLED_LINE = 'If [Happened] already shows a check for the reader\'s latest attempt, tell that result in the scene and write no new check line for it.';
+
+// The line that goes with a pre-roll under the rule mark rollChain (owner's wording, 5 Dec): [Happened] numbers its rolls.
+export const CHAIN_LINE = '[Happened] numbers the rolls made for the reader\'s message. Tell the message in order, each rolled try as its roll says, even where the message wrote another ending, and write no new check line for those tries. After a failure, go on to the next try only if it still makes sense; if it cannot, or the reader would now want to choose, stop there and write `- check <number> — not reached` for each roll left untold.';
 
 /**
  * The classifier. `deps`: { callModel(prompt, { maxTokens, profile }) → text, settings(view) → the
@@ -33,7 +38,7 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
 
     /**
      * beforeGenerate(view, info?): { lines, commands: [{ type: 'assist.precheck', payload }] } when the
-     * reader's new message is an uncertain attempt, else null. `info.type` (when the host passes it) is
+     * reader's new message holds uncertain attempts, else null. `info.type` (when the host passes it) is
      * the generation type. A swipe or regeneration reuses a successful classification, but rolls anew
      * when the old reply's claim was retracted.
      */
@@ -64,14 +69,15 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
             note('skipped', { key, message: 'no module keeps checks' });
             return null;
         }
-        // (rankFromTwo: the check reads the rank bonus defaults Novice +2 … Legend +8; a pre-roll stored before it keeps the old ones on Re-read)
-        const prepared = line => ({ lines: [ROLLED_LINE], commands: [{ type: PRECHECK, payload: { key, line, rankFromTwo: true } }] });
+        // (rankFromTwo, skillsPass, normalWord and rollChain: the checks read today's numbers and rules; a pre-roll stored before a mark keeps the old ones on Re-read)
+        const prepared = lines => ({ lines: [CHAIN_LINE], commands: [{ type: PRECHECK, payload: { key, lines, rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true } }] });
         if (asked.has(memo)) return asked.get(memo) ? prepared(asked.get(memo)) : null;
         asked.set(memo, null);
         // The reader's own skills, so a check names one when it fits (its rank, gear and practice then count).
         let skills = [];
         try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 20); } catch { skills = []; }
-        const prompt = classifierPrompt(text, skills);
+        const { companions, readerNames } = partyOf(view);
+        const prompt = classifierPrompt(text, skills, companions, sceneOf(view, messages, index));
         let answer;
         try {
             answer = await withTimeout(() => callModel(prompt, { maxTokens: ANSWER_TOKENS, role: 'quick' }), timeoutMs, timer);
@@ -79,7 +85,7 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
             note(error?.code === 'TIMEOUT' ? 'timeout' : 'failed', { key, message: error?.message ?? String(error) });
             return null;
         }
-        const parsed = parseClassifierAnswer(answer);
+        const parsed = parseClassifierAnswer(answer, { readerNames, companions: companions.map(person => person.name) });
         if (parsed.none) {
             note('none', { key, tokens: estimateTokens(prompt) });
             return null;
@@ -88,9 +94,16 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
             note('unreadable', { key, message: `the model's answer was not used: ${parsed.error}` });
             return null;
         }
-        note('check', { key, line: parsed.line.raw, tokens: estimateTokens(prompt) });
-        asked.set(memo, parsed.line);
-        return prepared(parsed.line);
+        // (a who naming nobody travelling here is dropped, so the reply is never told of rolls that were not made)
+        const here = new Set(companions.map(person => person.name.toLowerCase()));
+        parsed.lines = parsed.lines.filter(line => !line.labels.who || here.has(line.labels.who.trim().toLowerCase()));
+        if (!parsed.lines.length) {
+            note('none', { key, tokens: estimateTokens(prompt) });
+            return null;
+        }
+        note('check', { key, line: parsed.lines.map(line => line.raw).join(' / '), tokens: estimateTokens(prompt) });
+        asked.set(memo, parsed.lines);
+        return prepared(parsed.lines);
     }
 
     return { beforeGenerate };

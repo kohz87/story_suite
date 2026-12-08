@@ -83,8 +83,9 @@ const toldHere = (entry, at) => {
 
 // {{user}} / {{char}} in a planner prompt are filled with the names, as the arc planner's are (the chat's host does it; none given: the text as it is).
 const filled = (model, text) => (typeof model?.substitute === 'function' ? model.substitute(text) : text);
-// A planner call runs in the background (`yields`): a call the reply waits on does not queue behind it, and it still runs to its end.
-const planCall = (model, request) => ({ role: 'quick', system: filled(model, request.system), prompt: filled(model, request.prompt), maxTokens: MAX_TOKENS, feature: FEATURE, timeoutMs: CALL_MS, yields: true });
+// A planner call runs in the background (`yields`): a call the reply waits on does not queue behind it, and it still runs to its end. It has a
+// caller name of its own: under the module's (story-director) it was refused as busy while the arc planner's call ran, and the reply was told it failed.
+const planCall = (model, request) => ({ role: 'quick', module: 'story-director cast', system: filled(model, request.system), prompt: filled(model, request.prompt), maxTokens: MAX_TOKENS, feature: FEATURE, timeoutMs: CALL_MS, yields: true });
 
 // The meeting cue and rumor, then the world's own unmet people at the scene's place (LA-2: named, so the story uses them and invents no double).
 const withHere = (lines, slice, frame) => {

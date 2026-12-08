@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 
 import { castPlans } from '../../../../modules/cast/cast/index.js';
 import { OPENING, castCue, castHost, castSource, createFakeModel, followPeople, withRoads, entry, people, receipts, said, sent, settle, slice, validatorErrors, TAIL_KEY } from './helpers.js';
+import { callLog } from '../../../../core/diagnostics-parts/call-log.js';
 
 const FENNA = entry('fenna', { start: { place: 'Bluewatch docks', goal: 'keep the night ferry running', routine: 'works the night ferry' } });
 const SERA = entry('sera', { start: { place: 'Gwenmar', goal: 'find her brother\'s killer', routine: '' }, drawnTo: ['the man you fought at the weir', 'Harrow'] });
@@ -40,6 +41,8 @@ test('a day passes: one planner call after the reply that moved the clock, appli
         assert.equal(model.calls.length, 1, 'asked once, after the reply');
         // What the planner is told: the cast with goals and routines, the time passed, what the party is near; the story so far.
         const call = model.calls[0];
+        // (its own caller name: under the module's it was refused as busy while the arc planner's call ran, owner 7 Dec)
+        assert.ok(callLog().some(row => row.who === 'story-director cast'), JSON.stringify(callLog().map(row => row.who)));
         assert.match(call.prompt, /- fenna \| Fenna \| goal: keep the night ferry running \| routine: works the night ferry \| now at: Bluewatch docks/);
         assert.match(call.prompt, /- sera \| Sera \| goal: find her brother's killer \| now at: Gwenmar \| .*drawn to: the man you fought at the weir; Harrow \| has not met them/);
         assert.match(call.prompt, /1 day since the cast last moved/);

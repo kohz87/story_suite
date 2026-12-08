@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    CLASSIFIER_HEAD, MESSAGE_LIMIT, PRECHECK, PROMPT_BUDGET, ROLLED_LINE, checkLine, claimKey, classifierPrompt,
+    CHAIN_LINE, CLASSIFIER_HEAD, MESSAGE_LIMIT, PRECHECK, PROMPT_BUDGET, checkLine, claimKey, classifierPrompt,
     createAssistPart, estimateTokens, hashText, normalizeDc, parseClassifierAnswer,
 } from '../../../modules/assist/index.js';
 import { NEVER, fakeModel, flush, manualTimer, on, reply, user, view } from './helpers/fakes.js';
@@ -32,7 +32,7 @@ function setup({ answers = [CHECK], settings = on({ classifier: true }), chat = 
 
 const keyOf = (index, text) => `${index}-${hashText(text)}`;
 
-test('the prompt: a static head first, the message last, within 400 tokens even for a long message', () => {
+test('the prompt: a static head first, the message last, within its budget even for a long message', () => {
     const a = classifierPrompt('I pick the lock.');
     const b = classifierPrompt('I ask the innkeeper about the road.');
     assert.ok(a.startsWith(CLASSIFIER_HEAD) && b.startsWith(CLASSIFIER_HEAD), 'the same head, byte for byte');
@@ -41,21 +41,22 @@ test('the prompt: a static head first, the message last, within 400 tokens even 
     const long = classifierPrompt('word '.repeat(2000));
     assert.ok(estimateTokens(long) <= PROMPT_BUDGET, `${estimateTokens(long)} tokens`);
     assert.ok(long.length < CLASSIFIER_HEAD.length + MESSAGE_LIMIT + 20);
-    assert.ok(estimateTokens(CLASSIFIER_HEAD) < 200, 'the static part is small');
+    assert.equal(PROMPT_BUDGET, 950);
+    assert.ok(estimateTokens(CLASSIFIER_HEAD) < 400, 'the static part leaves room for the message');
 });
 
 test('reading the answer: one check line, none, or nothing usable', () => {
-    assert.deepEqual(parseClassifierAnswer(CHECK).line, {
+    assert.deepEqual(parseClassifierAnswer(CHECK).lines, [{
         op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK,
-    });
+    }]);
     // Models drift: bullets, bold, a block around it, a sentence before it.
-    assert.equal(parseClassifierAnswer(`- **? check stealth — slipping past | dc: hard**`).line.name, 'stealth');
-    assert.equal(parseClassifierAnswer(`<Changes>\n${CHECK}\n</Changes>`).line.labels.dc, 'hard');
-    assert.equal(parseClassifierAnswer(`Here it is:\n? check lockpicking — the chest | dc: 15`).line.labels.dc, '15');
-    assert.equal(parseClassifierAnswer(`? check Persuasion — the guard | dc: Normal | who: Lyra | stat: CHA | note: x`).line.raw,
+    assert.equal(parseClassifierAnswer(`- **? check stealth — slipping past | dc: hard**`).lines[0].name, 'stealth');
+    assert.equal(parseClassifierAnswer(`<Changes>\n${CHECK}\n</Changes>`).lines[0].labels.dc, 'hard');
+    assert.equal(parseClassifierAnswer(`Here it is:\n? check lockpicking — the chest | dc: 15`).lines[0].labels.dc, '15');
+    assert.equal(parseClassifierAnswer(`? check Persuasion — the guard | dc: Normal | who: Lyra | stat: CHA | note: x`).lines[0].raw,
         '? check Persuasion — the guard | stat: CHA | who: Lyra');
-    // Two lines: the first one only (at most one check).
-    assert.equal(parseClassifierAnswer(`${CHECK}\n? check athletics — the wall | dc: easy`).line.name, 'stealth');
+    // Two lines: both, in order.
+    assert.deepEqual(parseClassifierAnswer(`${CHECK}\n? check athletics — the wall | dc: easy`).lines.map(line => line.name), ['stealth', 'athletics']);
     for (const none of ['none', 'None.', '**none**', 'none (just talk)', 'No check']) assert.deepEqual(parseClassifierAnswer(none), { none: true }, none);
     for (const garbage of ['', 'The guard looks away.', '+ item Rope | qty: 1', '? check — | dc: hard', '? check stealth — the gate', '? check stealth | dc: impossible', '? check stealth | dc: 99', '? check a very long skill name here — x | dc: hard', '? roll stealth | dc: hard']) {
         assert.ok(parseClassifierAnswer(garbage).error, `"${garbage}" is not used`);
@@ -67,7 +68,11 @@ test('difficulties and check lines are normalized and checked', () => {
     assert.equal(normalizeDc('12'), '12');
     assert.equal(normalizeDc('0'), null);
     assert.equal(normalizeDc('41'), null);
-    assert.equal(normalizeDc('very hard'), null);
+    for (const word of ['easy', 'fair', 'normal', 'hard', 'very hard', 'near impossible']) assert.equal(normalizeDc(word), word);
+    assert.equal(normalizeDc('Very  Hard.'), 'very hard');
+    assert.equal(normalizeDc('impossible'), null);
+    assert.equal(parseClassifierAnswer('? check climbing — the gap | dc: near impossible').lines[0].raw, '? check climbing — the gap | dc: near impossible');
+    assert.match(parseClassifierAnswer('? check climbing | dc: tough').error, /dc: easy, fair, normal, hard, very hard, near impossible or a number/);
     assert.equal(checkLine({ op: '+', kind: 'check', name: 'stealth', labels: { dc: 'hard' } }), null);
     assert.equal(checkLine(null), null);
     assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x'.repeat(400), labels: { dc: 'hard' } }).text.length, 160);
@@ -85,13 +90,13 @@ test('on, with an uncertain action: one call, then the pre-roll command and the 
     const { before, callModel } = setup({ settings: on({ classifier: true }) });
     const out = await before();
     assert.equal(callModel.calls.length, 1);
-    assert.equal(callModel.calls[0].prompt, classifierPrompt(ACTION));
+    assert.equal(callModel.calls[0].prompt, classifierPrompt(ACTION, [], [], { reply: 'The gate.' }));
     assert.deepEqual(callModel.calls[0].options, { maxTokens: 2048, role: 'quick' });
     assert.deepEqual(out, {
-        lines: [ROLLED_LINE],
+        lines: [CHAIN_LINE],
         commands: [{
             type: PRECHECK,
-            payload: { key: keyOf(1, ACTION), line: { op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }, rankFromTwo: true },
+            payload: { key: keyOf(1, ACTION), lines: [{ op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }], rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true },
         }],
     });
 });

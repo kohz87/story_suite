@@ -118,6 +118,12 @@ test('the card list: a switch, a new field and its edit are stored and shown', a
   await page.edit('card.custom-1', 'Meals since noon.');
   assert.equal(host.sdk.promptBlocks().global['card.custom-1'].text, 'Meals since noon.');
   assert.ok(card().querySelector('[data-field="custom-1"] .pb-dot'), 'the field shows the changed dot');
+  // the field's window is still open under the line's: it shows the saved line, and its Edit opens that text
+  assert.match(page.win().querySelector('[data-block="card.custom-1"]').textContent, /edited.*Meals since noon\./);
+  page.win().querySelector('[data-block="card.custom-1"]').querySelectorAll('button').find(b => b.textContent === 'Edit').click();
+  assert.equal(page.win().querySelector('textarea').value, 'Meals since noon.');
+  await page.pressIn('reset');
+  assert.match(page.win().querySelector('[data-block="card.custom-1"]').textContent, /default.*How hungry they are\./);
 });
 
 test('Reset and its words follow what is sent next when an all-chats text and this chat meet', async t => {

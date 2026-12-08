@@ -5,8 +5,8 @@
 const low = text => String(text ?? '').toLowerCase();
 const PATHED = new Set(['carried', 'asset']);
 
-/** The path a line asks for: its header's levels where the root or a carrier has groups; under Equipment only when it names any (else no change). */
-export const wantedPath = item => (PATHED.has(item.root.kind) || item.carrier || item.path.length ? item.path : null);
+/** The path a line asks for: its header's levels where the root (an Inventory, or Assets) or a carrier has groups; under Equipment only when it names any (else no change). */
+export const wantedPath = item => (PATHED.has(item.root.kind) || item.root.inventory || item.carrier || item.path.length ? item.path : null);
 
 /** `a` and `b` are the same path (null is no path). */
 export const samePath = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);

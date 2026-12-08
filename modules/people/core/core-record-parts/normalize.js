@@ -87,6 +87,11 @@ export function normalizeNpcRecord(rawInput = {}) {
     npc.location = cleanText(raw.location, 300);
     npc.goal = cleanText(raw.goal, 500);
     npc.status = cleanText(raw.status, 500);
+    // (only while there is one, so a record that never had a condition stays byte for byte as it was)
+    // (its words split at commas, trimmed, empty and repeated ones dropped, joined with ", ")
+    const seen = new Set();
+    const condition = cleanText(String(cleanText(raw.condition, 120) || '').split(',').map(word => word.trim()).filter(word => word && !seen.has(word.toLowerCase()) && seen.add(word.toLowerCase())).join(', '), 120);
+    if (condition) npc.condition = condition; else delete npc.condition;
     npc.portraitPromptPositive = cleanText(raw.portraitPromptPositive ?? raw.portrait_prompt_positive, PORTRAIT_NPC_PROMPT_LIMIT);
     npc.portraitPromptNegative = cleanText(raw.portraitPromptNegative ?? raw.portrait_prompt_negative, PORTRAIT_NPC_PROMPT_LIMIT);
     npc.portraitPromptReplace = normalizeBoolean(raw.portraitPromptReplace ?? raw.portrait_prompt_replace);

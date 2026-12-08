@@ -18,11 +18,10 @@
 .you-sk-foot small{color:#a4a7b6;font-size:12px}
 .you-sk-num{white-space:nowrap}
 .you-sk-what{min-width:0;overflow-wrap:anywhere}
-.you-strain{font-style:normal}
 .you-edit-row{padding:10px 0;border-bottom:1px solid #1a1a27;display:flex;flex-direction:column;gap:6px}
 .you-f{display:flex;flex-direction:column;gap:3px;min-width:0;font:800 12px var(--su-font);color:#adafbe}
 .you-f input,.you-f select{min-height:44px;padding:6px 8px;border:1px solid #222330;border-radius:8px;font:400 14px var(--su-font);color:#d6d8e1;background:#171717;min-width:0}
-.you-f-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.you-f-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @container (max-width: 420px){.you-f-row{grid-template-columns:minmax(0,1fr)}}
 .you-f span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .you-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}

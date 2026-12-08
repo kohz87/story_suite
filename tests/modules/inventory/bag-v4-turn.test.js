@@ -53,16 +53,16 @@ const packed = host => {
 test('the item line deleted and a header of its name written: the pack is the one you had, now a carrier with the rope in it', async t => {
   const host = await story(t);
   const [before] = stacksNamed(host, 'Leather pack');
-  await save(host, text => `${text.replace(/Leather pack \| 1 \|[^\n]*\n/, '').replace(/Rope \| 3 \|[^\n]*\n/, '')}\n\n[Carried > Leather pack]\nRope | 3`);
+  await save(host, text => `${text.replace(/Leather pack \| 1 \|[^\n]*\n/, '').replace(/Rope \| 3 \|[^\n]*\n/, '')}\n\n[Inventory > Rav > Leather pack]\nRope | 3`);
   assert.equal(packed(host).id, before.id);
   // (30, the pack's 10, and the Brown mare's 40: a gain named as a mount is one, owner 3 Dec)
   assert.equal(host.sdk.query('items.carry').capacity, 80);
-  assert.match(bagText(host.sdk.query('inventory.bagEdit', { people: [] }), { reader: 'Rav' }).text, /\[Carried > Leather pack \| 10\]\nRope \| 3 \|/);
+  assert.match(bagText(host.sdk.query('inventory.bagEdit', { people: [] }), { reader: 'Rav' }).text, /\[Inventory > Rav > Leather pack \| 10\]\nRope \| 3 \|/);
 });
 
 test('the item line kept and the header written: a line error on the kept line, and the preview and the loads count the pack once', async t => {
   const host = await story(t);
-  const header = '\n\n[Carried > Leather pack]\nRope | 3';
+  const header = '\n\n[Inventory > Rav > Leather pack]\nRope | 3';
   const deleted = plan(host, text => `${text.replace(/Leather pack \| 1 \|[^\n]*\n/, '').replace(/Rope \| 3 \|[^\n]*\n/, '')}${header}`);
   assert.deepEqual(deleted.errors, []);
   const model = host.sdk.query('inventory.bagEdit', { people: [] });
@@ -75,7 +75,7 @@ test('the item line kept and the header written: a line error on the kept line, 
     assert.equal(made.parsed.items.filter(item => item.name === 'Leather pack').length, 0, `${kept}: the preview shows the pack as its header only`);
     assert.deepEqual(loads(made), loads(deleted), `${kept}: the loads count the pack once`);
   }
-  await save(host, text => `${text.replace(/Leather pack \| 1 \|[^\n]*\n/, '').replace(/Brown mare \| 1 \|[^\n]*\n/, '')}\n\n[Carried > Brown mare | 40]`);
+  await save(host, text => `${text.replace(/Leather pack \| 1 \|[^\n]*\n/, '').replace(/Brown mare \| 1 \|[^\n]*\n/, '')}\n\n[Inventory > Rav > Brown mare | 40]`);
   assert.deepEqual(['carry', 'mount'].map(key => stacksNamed(host, 'Brown mare')[0][key]), [40, true]);
   assert.equal(stacksNamed(host, 'Leather pack').length, 0, 'the line deleted without a header deletes the pack');
 });
@@ -83,27 +83,27 @@ test('the item line kept and the header written: a line error on the kept line, 
 test('a carrier header renamed to the name of a thing you have asks which is meant, and nothing is deleted on a guess', async t => {
   const host = await fresh(t);
   await host.send('Kit.', reply('Packed.', ['+ item Satchel | carry: 5', '+ item Rope | in: Satchel', '+ item Leather pack']));
-  const renamed = plan(host, text => text.replace('[Carried > Satchel | 5]', '[Carried > Leather pack | 5]'));
+  const renamed = plan(host, text => text.replace('[Inventory > Rav > Satchel | 5]', '[Inventory > Rav > Leather pack | 5]'));
   assert.equal(renamed.payload, null);
   // (the purse line and a blank line come first: H25)
-  assert.deepEqual(renamed.errors.map(error => error.line), [6]);
+  assert.deepEqual(renamed.errors.map(error => error.line), [8]);
   assert.match(renamed.errors[0].message, /is this Satchel renamed, or your Leather pack \(line 4\) made the bag or mount\? Rename that Leather pack and Save first, or delete its line/);
   assert.equal(renamed.parsed.items.filter(item => item.name === 'Leather pack').length, 1, 'both things stay shown');
-  const both = plan(host, text => text.replace('Leather pack | 1 |', 'Old pack | 1 |').replace('[Carried > Satchel | 5]', '[Carried > Leather pack | 5]'));
+  const both = plan(host, text => text.replace('Leather pack | 1 |', 'Old pack | 1 |').replace('[Inventory > Rav > Satchel | 5]', '[Inventory > Rav > Leather pack | 5]'));
   assert.equal(both.payload, null, 'renamed in the same Save: still asked, never guessed');
   // (the other thing renamed first: the header is a rename, and both things stay)
   await save(host, text => text.replace('Leather pack | 1 |', 'Old pack | 1 |'));
-  await save(host, text => text.replace('[Carried > Satchel | 5]', '[Carried > Leather pack | 5]'));
+  await save(host, text => text.replace('[Inventory > Rav > Satchel | 5]', '[Inventory > Rav > Leather pack | 5]'));
   assert.deepEqual([stacksNamed(host, 'Satchel').length, stacksNamed(host, 'Old pack').length], [0, 1]);
   assert.equal(stacksNamed(host, 'Rope')[0].in, stacksNamed(host, 'Leather pack')[0].id);
-  assert.match(bagText(host.sdk.query('inventory.bagEdit', { people: [] }), { reader: 'Rav' }).text, /\[Carried > Leather pack \| \d+\]\nRope \| 1 \|/);
+  assert.match(bagText(host.sdk.query('inventory.bagEdit', { people: [] }), { reader: 'Rav' }).text, /\[Inventory > Rav > Leather pack \| \d+\]\nRope \| 1 \|/);
 });
 
 test('a carrier header renamed to a thing you have whose line is deleted makes that thing the bag', async t => {
   const host = await fresh(t);
   await host.send('Kit.', reply('Packed.', ['+ item Satchel | carry: 5', '+ item Rope | in: Satchel', '+ item Leather pack']));
   const [pack] = stacksNamed(host, 'Leather pack');
-  await save(host, text => text.replace('Leather pack | 1 |\n', '').replace('[Carried > Satchel | 5]', '[Carried > Leather pack | 5]'));
+  await save(host, text => text.replace('Leather pack | 1 |\n', '').replace('[Inventory > Rav > Satchel | 5]', '[Inventory > Rav > Leather pack | 5]'));
   const [bag] = stacksNamed(host, 'Leather pack');
   assert.deepEqual([bag.id, bag.carry, stacksNamed(host, 'Rope')[0].in, stacksNamed(host, 'Satchel').length], [pack.id, 5, pack.id, 0]);
   assert.equal(host.sdk.query('items.carry').capacity, 35);
@@ -111,11 +111,11 @@ test('a carrier header renamed to a thing you have whose line is deleted makes t
 
 test('a mount you already have becomes one under your Equipment, and a stack of two is refused on the header line', async t => {
   const host = await story(t, ['+ item Sack x2']);
-  await save(host, text => `${text.replace(/Brown mare \| 1 \|[^\n]*\n/, '')}\n\n[Equipment > Rav > Brown mare | 40]`);
+  await save(host, text => `${text.replace(/Brown mare \| 1 \|[^\n]*\n/, '')}\n\n[Inventory > Rav > Brown mare | 40]`);
   const [mare] = stacksNamed(host, 'Brown mare');
   assert.deepEqual([mare.carry, mare.mount], [40, true]);
   assert.equal(host.sdk.query('items.carry').capacity, 70);
-  const two = plan(host, text => `${text}\n\n[Carried > Sack]`);
+  const two = plan(host, text => `${text}\n\n[Inventory > Rav > Sack]`);
   assert.equal(two.payload, null);
   assert.match(two.errors[0].message, /Sack is 2 things/);
 });
@@ -123,7 +123,7 @@ test('a mount you already have becomes one under your Equipment, and a stack of 
 test('turning a line into a carrier is replayed exactly: swipe back, Re-read, rebuild and reload', async t => {
   const host = await story(t);
   await host.send('Walk.', reply('Walked.', ['+ coin 1']));
-  await save(host, text => `${text.replace(/Leather pack \| 1 \|[^\n]*\n/, '').replace(/Rope \| 3 \|[^\n]*\n/, '')}\n\n[Carried > Leather pack]\nRope | 3`);
+  await save(host, text => `${text.replace(/Leather pack \| 1 \|[^\n]*\n/, '').replace(/Rope \| 3 \|[^\n]*\n/, '')}\n\n[Inventory > Rav > Leather pack]\nRope | 3`);
   packed(host);
   const saved = await same(t, host, 'saved');
   const last = host.ctx.chat.length - 1;

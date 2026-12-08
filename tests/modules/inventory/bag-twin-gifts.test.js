@@ -33,14 +33,16 @@ test('two lines of the same name in one group are still one item', async t => {
     assert.match(plan.errors.map(error => error.message).join(' '), /already on line/);
 });
 
-test('the story\'s "+ item X | to: Ys" puts it in Ys\'s Equipment; an unknown name leaves it with you', async t => {
+test('the story\'s "+ item X | to: Ys": armour goes in Ys\'s Equipment, clothes in Ys\'s Inventory; an unknown name leaves it with you', async t => {
     const host = await fresh(t);
     await host.send('Hello.', 'Quiet.');
     await writePeople(host, [YS]);
-    await host.send('Buy.', reply('You buy clothes.', ['+ item Calfskin boots | to: Ys', '+ item Wool cap | to: Nobody']));
-    assert.deepEqual(keeps(host, YS.id), ['Calfskin boots']);
+    await host.send('Buy.', reply('You buy clothes.', ['+ item Calfskin boots | to: Ys', '+ item Iron helm | to: Ys', '+ item Wool cap | to: Nobody']));
+    assert.deepEqual(keeps(host, YS.id), ['Iron helm']);
     const mine = host.sdk.query('inventory.items', {}).map(item => item.name);
-    assert.ok(mine.includes('Wool cap') && !mine.includes('Calfskin boots'), mine.join(', '));
+    assert.ok(mine.includes('Wool cap') && !mine.includes('Iron helm'), mine.join(', '));
+    const boots = Object.values(host.head().domains.inventory.stacks).find(stack => /calfskin boots/i.test(host.head().domains.inventory.defs[stack.def]?.name ?? ''));
+    assert.equal(boots?.owner, YS.id, 'the boots are Ys\'s, loose');
     await host.send('Dress.', reply('You lace them on.', ['+ item Wool trousers | equipped']));
     const trousers = host.sdk.query('inventory.items', {}).find(item => item.name === 'Wool trousers');
     assert.ok(trousers && trousers.equipped, 'a bare "| equipped" puts it on');

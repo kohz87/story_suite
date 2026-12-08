@@ -18,7 +18,7 @@ test('editor locks: the Save keeps existing locks, adds changed fields and is al
         { manualProfileFields: ['appearance'], manualProfileLocksExplicit: true }, 'an unchanged Save keeps the locks');
     assert.deepEqual(editorProfileLocks(current, next, { protect: false }),
         { manualProfileFields: [], manualProfileLocksExplicit: true }, 'unticked clears them, explicitly');
-    assert.equal(EDITOR_LOCKABLE_FIELDS.length, 21, 'stable fields, Player Dynamic, the live fields and memories');
+    assert.equal(EDITOR_LOCKABLE_FIELDS.length, 22, 'stable fields, Player Dynamic, the live fields and memories');
     const index = runtimeSource();
     assert.doesNotMatch(index, /locked\.length/, 'the editor reads the Set size');
     assert.match(index, /editorProfileLocks\(current, next, \{ protect: Boolean\(document\.getElementById\('people_edit_lock_profile'\)\?\.checked\) \}\)/);

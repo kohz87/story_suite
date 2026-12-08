@@ -6,6 +6,7 @@ import { gearDefine, packWeight, soakCap } from '../gear.js';
 import { RARITIES, STORY_KIND, packCarry } from '../state.js';
 import { legendaryEarned } from '../validate.js';
 import { economyOf } from './economy.js';
+import { isAmmunition, asAmmunition } from '../ammunition.js';
 
 // The most a pack's place allows the story's items to be (`loot: { maxRarity }` on the place the party is at, by name or alias), or null.
 function placeCeiling(ctx) {
@@ -77,6 +78,8 @@ function buildDef(def, env, about, keep = {}) {
     const soak = Number.isSafeInteger(def.soak) ? Math.min(def.soak, soakCap(def.slot)) : 0;
     if (soak > 0) def.soak = soak;
     else delete def.soak;
+    // Ammunition (a line under `cartLoad`) is goods in one row, whatever word of its name the gear step took for a weapon's.
+    if (about.ammo === true && isAmmunition(def.name)) asAmmunition(def);
     if (def.kind === 'equipment') def.stack = false;   // MODULES.md F6
     return def;
 }

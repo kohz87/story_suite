@@ -1,7 +1,7 @@
 // The core module definition (§6): shape, queries, the static line and the tail view with its
 // budget split (§5).
 import { INVENTORY_PROMPT_BLOCKS } from '../../../../modules/inventory/prompt-blocks.js';
-const [DESC_TEACH, BAG_TEACH, GIVEN_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
+const [DESC_TEACH, BAG_TEACH, GIVEN_TEACH, CAMP_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blockText } from '../../../../core/prompt-blocks/block-text.js';
@@ -25,12 +25,12 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'assist.precheck', 'dm.act', 'dm.attach', 'dm.capture', 'dm.define', 'dm.migrate', 'dm.pin',
         'dm.redefine', 'dm.remove', 'dm.set', 'dm.settle', 'dm.tick', 'dm.vacate', 'events.fire',
         'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag', 'inventory.bagEdit', 'inventory.consume', 'inventory.drop', 'inventory.edit',
-        'inventory.equip', 'inventory.give', 'inventory.grant', 'inventory.merge', 'inventory.release', 'inventory.repair', 'inventory.restore',
+        'inventory.equip', 'inventory.give', 'inventory.grant', 'inventory.merge', 'inventory.mountGone', 'inventory.release', 'inventory.repair', 'inventory.restore',
         'inventory.split', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
         'mounts.add', 'mounts.edit', 'mounts.remove', 'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse',
         'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow', 'people.heal',
         'people.hit', 'people.memory', 'people.portrait.set', 'people.practice', 'people.rest', 'people.stamp', 'people.strain',
-        'people.stub', 'people.timeHeal', 'people.twins', 'people.withYou', 'people.write', 'savepoint.make', 'savepoint.restore',
+        'people.stub', 'people.timeHeal', 'people.train', 'people.twins', 'people.unroll', 'people.use', 'people.withYou', 'people.write', 'savepoint.make', 'savepoint.restore',
         'scene.place', 'scene.present', 'scene.startPlace', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive',
         'wallet.set',
     ]);
@@ -181,7 +181,7 @@ test('createCorePart gives the same pieces in the MODULES.md part shape', () => 
         const said = typeof kind.grammar === 'function' ? kind.grammar() : kind.grammar;
         // The item line ends with the supplies, description and Bag sentences.
         // (With no chat to ask, `you` also teaches the body and age of rule mark `youBody`.)
-        assert.equal(said, name === 'item' ? CORE_KINDS.item.grammar() + blockText(CORE_PROMPT_BLOCKS, 'scene.item.gear') + SUPPLY_WORDS + ` ${DESC_TEACH} ${BAG_TEACH} ${GIVEN_TEACH}` : name === 'you' ? youGrammar('', true) : CORE_KINDS[name].grammar());
+        assert.equal(said, name === 'item' ? CORE_KINDS.item.grammar() + blockText(CORE_PROMPT_BLOCKS, 'scene.item.gear') + SUPPLY_WORDS + ` ${DESC_TEACH} ${BAG_TEACH} ${GIVEN_TEACH} ${CAMP_TEACH}` : name === 'you' ? youGrammar('', true) : CORE_KINDS[name].grammar());
         assert.equal(typeof kind.apply, 'function');
     }
     assert.deepEqual(Object.keys(part.commands), Object.keys(module.commands).filter(name => !/^(events|assist|savepoint|dm|rpg|people|interaction|packs)\./.test(name)));

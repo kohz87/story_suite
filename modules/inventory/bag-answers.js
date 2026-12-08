@@ -9,6 +9,7 @@ import { personLoad } from './load-people.js';
 import { loadLimitOf } from './load-limit.js';
 import { limitLevel } from './bag-tree-loads.js';
 import { readerLoad } from './queries-parts/own-load.js';
+import { storyMountsOf } from './story-mounts.js';
 import { WALLET_KEY, resolveCurrency } from './money.js';
 import { kitOpen } from './edit-parts/kit.js';
 
@@ -23,13 +24,20 @@ const sceneMounts = picture => picture.animals.filter(row => row.withParty).map(
  * the keepsakes NPC State holds for them (H20), and (H22) `limits` and `caps` as the chat holds them, `here` (the scene's place) and
  * `loadLimit` (the load setting: your base when the chat has none of its own) and `mounts` (the scene's mounts and carts with you, `[{ name,
  * carry }]`: they add to your limit); (H25) `purse` (your wallet in the smallest unit), `currency` (inventory.currency's) and `starting` (true
- * while the story has not begun: a purse set then is the starting purse).
+ * while the story has not begun: a purse set then is the starting purse). `storyMounts` (story-mounts.js; left out when there is none):
+ * every mount and cart of the story, as the Bag shows it.
  */
 export function bagEditAnswer(state, args, env, tools = null) {
     const inv = state?.domains?.inventory;
     const model = bagTableModel(inv, { people: Array.isArray(args?.people) ? args.people : [] });
+    const mounts = storyMountsOf(state, tools, env, { people: model.people, known: [...new Set([...model.items.map(item => item.place).filter(Boolean), ...Object.keys(inv?.caps ?? {})])] });
+    // (a stack on a story mount carries that mount's key, `mount`: the Bag text writes it under the mount's header, mount-load.js)
+    const keys = new Set(mounts.map(mount => mount.key));
+    const items = model.items.map(item => (keys.has(inv?.stacks?.[item.stack]?.on) ? { ...item, mount: inv.stacks[item.stack].on } : item));
     return {
         ...model,
+        items,
+        ...(mounts.length ? { storyMounts: mounts } : {}),
         people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id) })),
         limits: copy(inv?.limits), caps: copy(inv?.caps), here: String(state?.domains?.scene?.place?.name ?? ''),
         loadLimit: loadLimitOf(settingsOf(env).loadLimit),

@@ -87,6 +87,7 @@ export function buildScannerPrompt({
         const apparentAge = cleanText(npc.apparentAge, 60);
         const goal = cleanText(npc.goal, 180);
         const status = cleanText(npc.status, 220);
+        const condition = cleanText(npc.condition, 120);
         const relationshipSummary = cleanText(npc.relationshipSummary, 260);
         const mood = cleanText(npc.mood, 160);
         const location = cleanText(npc.location, 180);
@@ -105,6 +106,7 @@ export function buildScannerPrompt({
             ...(apparentAge ? { apparentAge } : {}),
             ...(goal ? { goal } : {}),
             ...(status ? { status } : {}),
+            ...(condition ? { condition } : {}),
             ...(stronglyRelevant && relationshipSummary ? { relationshipSummary } : {}),
             ...(mood ? { mood } : {}),
             ...(location ? { location } : {}),

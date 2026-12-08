@@ -27,6 +27,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
             location: liveBefore.location || '',
             goal: liveBefore.goal || '',
             status: liveBefore.status || '',
+            condition: liveBefore.condition || '',
         };
     }
 

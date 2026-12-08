@@ -21,7 +21,7 @@ test('a ? check line is rolled once, told as [Happened] next, and replays', asyn
     assert.deepEqual(host.turn.problems(), []);
     const [first] = rows(host);
     assert.equal(rows(host).length, 1);
-    assert.deepEqual([first.who !== '', first.skill, first.stat, first.difficulty, first.dc], [true, 'AGI', 'AGI', 'very hard', 17]);
+    assert.deepEqual([first.who !== '', first.skill, first.stat, first.difficulty, first.dc], [true, 'AGI', 'AGI', 'very hard', 18]);
     assert.ok(first.die >= 1 && first.die <= 20);
     assert.equal(first.total, first.die + first.mod);
     live('first reply');
@@ -29,7 +29,7 @@ test('a ? check line is rolled once, told as [Happened] next, and replays', asyn
     const { request } = await host.send('Go on.', reply('You go on.', '? check stealth — slip past'));
     assert.match(JSON.stringify(request.chat), /\[Happened\]/u, 'the next reply is told the result');
     assert.equal(rows(host).length, 2);
-    assert.equal(rows(host)[0].dc, 15, 'no dc: the default difficulty');
+    assert.equal(rows(host)[0].dc, 14, 'no dc: the default difficulty');
     live('second reply');
 
     const second = structuredClone(rows(host)[0]);

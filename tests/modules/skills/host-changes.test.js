@@ -13,7 +13,7 @@ test('a new skill and practice from use are change lines; a check\'s practice is
     assert.equal(rolls.length, 1);
     const practised = lines.find(line => line.startsWith('Archery +'));
     // (the check runs before the practice line: the practice line is refused, so the roll carries the practice)
-    assert.match(rolls[0].note, /^practice \+\d+/);
+    assert.match(rolls[0].note, /^Archery \+\d+ \(\d+\/100\)$/);
     assert.equal(practised, undefined);
     live('changes');
     await host.send('Again.', reply('A real lesson.', '~ practice Archery — read the crosswind under pressure | gain: 1'));

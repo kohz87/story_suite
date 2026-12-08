@@ -1,10 +1,13 @@
 // The `~ train` change line: `~ train Skill | sessions: N` (N from 1, default 1), downtime practice for a skill the reader has. The name is
-// found in the reader's skills (any case); `skills.train` counts the sessions up to the days the clock moved.
+// found in the reader's skills (any case); `skills.train` counts the sessions up to the days the clock moved. With `| who: Name` (rule mark
+// skillsPass, ./who-line.js) it is a companion's ability: `people.train`.
 
 import { MAX_NAME } from './ids.js';
 import { cleanText } from './shape.js';
 import { labelOf } from './line-labels.js';
 import { findSkill } from './state.js';
+import { companionOf } from './who-line.js';
+import { BUILT_IN_LIMITS } from '../people/core/core-record-parts/built-in-fields.js';
 
 /** Applies one `~ train` line. */
 export function applyTrainLine(ctx, line) {
@@ -13,6 +16,8 @@ export function applyTrainLine(ctx, line) {
     const text = labelOf(line, 'sessions');
     const sessions = text === undefined || text === '' ? 1 : /^\d+$/u.test(text) ? Number(text) : NaN;
     if (!Number.isSafeInteger(sessions) || sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
+    const id = companionOf(ctx, line);
+    if (id) return { ...ctx.call('people.train', { id, skill: cleanText(line.name, BUILT_IN_LIMITS.name), sessions }), narrate: false };
     const row = findSkill(ctx.read('skills'), { name });
     if (!row) ctx.fail('NOT_FOUND', `The reader has no skill called ${name.slice(0, 40)}.`);
     return { ...ctx.call('skills.train', { skill: row.id, sessions }), narrate: false };

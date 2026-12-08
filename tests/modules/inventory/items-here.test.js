@@ -24,8 +24,10 @@ test('a thing left where the scene is changes there; a gain left at a place goes
   assert.deepEqual(rows(host), [['Damaged Handcart', 1, 'mended with oak pins', 'Hill Cave'], ['Fresh Venison', 1, '2 days', 'Hill Cave']], 'changed where it is');
   // (a reply that moves on still reaches where it began, itemsHere3: so the change comes a reply later)
   await host.send('Walk.', reply('You walk off.', ['~ place Long Road | kind: wild | region: Downs']));
-  await host.send('Look back.', reply('Smoke behind you.', ['~ item Damaged Handcart | note: burnt']));
-  assert.equal(rows(host)[0][2], 'mended with oak pins', 'out of reach from another place');
+  await host.send('Look back.', reply('Smoke behind you.', ['~ item Damaged Handcart | note: burnt', '- item Fresh Venison | qty: 1']));
+  // (a `~` line finds what is stored elsewhere since the `cartLoad` rule: the note changes there, the stack stays; a `-` line stays out of reach)
+  assert.equal(rows(host)[0][2], 'burnt', 'a note finds the cart stored at the cave');
+  assert.deepEqual(rows(host)[1], ['Fresh Venison', 1, '2 days', 'Hill Cave'], 'a loss from another place is out of reach');
   const live = JSON.stringify(host.head().domains);
   host.store.rebuild();
   assert.equal(JSON.stringify(host.head().domains), live, 'a rebuild equals live');

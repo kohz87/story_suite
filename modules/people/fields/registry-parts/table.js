@@ -58,6 +58,8 @@ export const FIELDS = Object.freeze({
     location: { kind: 'text', text: 12, tracked: 1, editorLock: 17, lock: [18, ['location']], terminalFrozen: 1, aliasMerge: 10, refreshChanged: 15, snapshot: [16, 'text'], v2: 23 },
     goal: { kind: 'text', text: 13, tracked: 2, editorLock: 18, lock: [19, ['goal']], terminalFrozen: 2, aliasMerge: 11, refreshChanged: 16, snapshot: [17, 'text'], v2: 24 },
     status: { kind: 'text', text: 14, tracked: 3, editorLock: 19, lock: [20, ['status']], terminalFrozen: 3, aliasMerge: 12, refreshChanged: 17, snapshot: [18, 'text'], v2: 25 },
+    // How they are, in a few words, comma separated (a `~ npc … | condition:` line): shown as condition tags. A live field, as `status` is.
+    condition: { kind: 'text', text: 15, tracked: 19, editorLock: 21, lock: [22, ['condition']], terminalFrozen: 13, aliasMerge: 14, refreshChanged: 21, snapshot: [39, 'text'], v2: 35 },
     customFields: { kind: 'map', editorLock: 13, lock: [14, ['customFields']], v2: 26 },
     lifeState: {
         kind: 'life', tracked: 7, refreshChanged: 18, snapshot: [25, 'lifeState'], v2: 27,

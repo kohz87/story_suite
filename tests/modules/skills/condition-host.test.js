@@ -1,4 +1,4 @@
-// Wounds and strain on the real host (Checks, Skills, a stand-in for NPC State's identity query): the lines and a straining check change the reader's
+// Wounds and strain on the real host (Checks, Skills, a stand-in for NPC State's identity query): the lines and a hard check change the reader's
 // and a companion's condition, NPC State's own writes keep a companion's, and deleting an earlier reply takes only its own change away.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,12 +9,12 @@ const them = host => { const view = host.sdk.query('people.condition', { id: 'np
 const quiet = host => assert.deepEqual(host.turn.problems().filter(problem => !problem.quiet).map(problem => problem.message), []);
 const last = host => host.ctx.chat.length - 1;
 
-test('hit, heal and rest lines and a straining check change the reader, and a middle delete takes back only its own change', async t => {
+test('hit, heal and rest lines and a hard check change the reader, and a middle delete takes back only its own change', async t => {
     const { host, live } = await begin(t);
     await host.send('One.', reply('A blade.', '~ hit you | steps: 3 | why: a blade', '~ hit you | steps: 1 | why: the fall'));
     const first = last(host);
     assert.deepEqual(you(host), [4, 0]);
-    await host.send('Two.', reply('You draw.', '? check Archery — the first mark | dc: fair'));
+    await host.send('Two.', reply('You draw.', '? check Archery — the first mark | dc: hard'));
     const second = last(host);
     assert.deepEqual(you(host), [4, 1]);
     await host.send('Three.', reply('You bind it.', '~ heal you | steps: 1', '~ hit you | steps: 1 | why: a stone'));
@@ -31,9 +31,9 @@ test('hit, heal and rest lines and a straining check change the reader, and a mi
 
 test('a night\'s rest stays Fresh when the strain before it is deleted; a short rest takes one step', async t => {
     const { host, live } = await begin(t);
-    await host.send('One.', reply('Draw.', '? check Archery — one | dc: fair'));
+    await host.send('One.', reply('Draw.', '? check Archery — one | dc: hard'));
     const first = last(host);
-    await host.send('Two.', reply('Draw.', '? check Archery — two | dc: fair'));
+    await host.send('Two.', reply('Draw.', '? check Archery — two | dc: hard'));
     await host.send('Three.', reply('A breather.', '~ rest you | kind: short'));
     assert.deepEqual(you(host), [0, 1]);
     await host.send('Four.', reply('Sleep.', '~ rest you | kind: night'));
@@ -46,10 +46,10 @@ test('a night\'s rest stays Fresh when the strain before it is deleted; a short 
 
 test('a Spent reader tries two steps harder; the edge is on the roll made before the try\'s own strain', async t => {
     const { host, live } = await begin(t);
-    for (const n of [1, 2, 3]) await host.send(`${n}.`, reply('Draw.', `? check Archery — mark ${n} | dc: fair`));
+    for (const n of [1, 2, 3]) await host.send(`${n}.`, reply('Draw.', `? check Archery — mark ${n} | dc: hard`));
     assert.equal(you(host)[1], 3);
     assert.ok(checks(host).every(row => !added(row).some(([reason]) => reason === 'Spent')), 'the three tries that made them Spent were not harder');
-    await host.send('4.', reply('Draw.', '? check Archery — mark 4 | dc: fair'));
+    await host.send('4.', reply('Draw.', '? check Archery — mark 4 | dc: hard'));
     assert.deepEqual(added(checks(host).at(-1)).filter(([reason]) => reason === 'Spent'), [['Spent', -2]]);
     quiet(host);
     live('a try at Spent');
@@ -61,7 +61,7 @@ test("a companion's wounds and strain survive NPC State's own writes, and a midd
     await host.send('One.', reply('Sai is struck.', '~ hit Sai | steps: 2 | why: a club'));
     const first = last(host);
     assert.deepEqual(them(host), [2, 0]);
-    await host.send('Two.', reply('Again.', '~ hit Sai | steps: 1 | why: a stone', '? check Lightning — the gate | who: Sai'));
+    await host.send('Two.', reply('Again.', '~ hit Sai | steps: 1 | why: a stone', '? check Lightning — the gate | who: Sai | dc: very hard'));
     assert.deepEqual(them(host), [3, 2]);
     await setAbilities([{ name: 'Lightning', description: 'calls it down', rank: 2, cost: 'very straining' }]);
     assert.deepEqual(them(host), [3, 2], 'an NPC State write keeps the condition');
@@ -97,7 +97,7 @@ const SWIPED = ['~ hit you | steps: 2 | why: a club', '~ hit Sai | steps: 1 | wh
 
 test('a swipe takes the reply\'s wounds and strain away and swiping back restores them; the rebuild agrees at every carrier', async t => {
     const { host, live } = await begin(t);
-    await host.send('Strain.', reply('Draw.', '? check Archery — a mark | dc: fair'));
+    await host.send('Strain.', reply('Draw.', '? check Archery — a mark | dc: hard'));
     await host.send('Fight.', reply('Blows.', ...SWIPED));
     const at = last(host);
     assert.deepEqual([you(host), them(host)], [[2, 0], [1, 0]]);
@@ -112,7 +112,7 @@ test('a swipe takes the reply\'s wounds and strain away and swiping back restore
 
 test('a Re-read keeps the reply\'s condition, and an edited line lands its new value', async t => {
     const { host, live } = await begin(t);
-    await host.send('Strain.', reply('Draw.', '? check Archery — a mark | dc: fair'));
+    await host.send('Strain.', reply('Draw.', '? check Archery — a mark | dc: hard'));
     await host.send('Fight.', reply('Blows.', ...SWIPED));
     const at = last(host);
     const before = JSON.stringify([you(host), them(host)]);

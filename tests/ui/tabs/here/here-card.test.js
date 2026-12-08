@@ -42,3 +42,17 @@ test('Enter opens the person too, and a tag\'s +N does not open the dossier', ()
   card.querySelector('[data-more]').dispatch('click');
   assert.deepEqual(opened, ['sai']);
 });
+
+test('under the thought, what they are doing, starting lower-case; no line without a status', () => {
+  installFakeDom();
+  const card = hereCard({ ...sai, doing: 'Counting the coins' }, {});
+  assert.equal(card.querySelector('.here-doing b').textContent, 'Doing');
+  assert.equal(card.querySelector('.here-doing').textContent, 'Doing counting the coins');
+  assert.equal(hereCard({ ...sai, doing: null }, {}).querySelector('.here-doing'), null);
+});
+
+test('a card with a doing line and no thought is not bare', () => {
+  installFakeDom();
+  assert.equal(hereCard({ ...sai, thought: null, doing: 'Resting' }, {}).classList.contains('bare'), false);
+  assert.equal(hereCard({ ...sai, thought: null }, {}).classList.contains('bare'), true);
+});

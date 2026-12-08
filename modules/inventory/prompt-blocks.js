@@ -1,5 +1,5 @@
 // The inventory's prompt blocks for the item line's teaching: the description label (one sentence) and the containers, things left at a place
-// and keepsakes (one paragraph), and things given to you (one sentence). All are added to the item line's grammar in the static prompt, after the scene's item sentences. Pure data.
+// and keepsakes (one paragraph), things given to you and gear set out at a camp (one sentence each). All are added to the item line's grammar in the static prompt, after the scene's item sentences. Pure data.
 
 const block = (id, title, kind, text) => Object.freeze({ id, module: 'inventory', title, kind, text });
 
@@ -7,8 +7,11 @@ export const INVENTORY_PROMPT_BLOCKS = Object.freeze([
     block('inventory.teach.desc', 'Items: description label', 'wording',
         'An item line may end with "| desc: a few words on what the item is", at most 120 characters; write it the first time the story names the item, and leave it out after that.'),
     block('inventory.teach.containers', 'Items: carriers, places and keepsakes', 'wording',
-        'An item put in a carried pack, quiver or pouch takes "| in: Pack", and one loaded on a mount or cart takes "| on: Brown mare". "- item Wool blanket | left at: Bluewatch cottage" puts it down at a place, and "+ item Wool blanket | from: Bluewatch cottage" takes it again, only when you are there; things at a place you are not at are out of reach. "- item Yew bow | to: Sai" gives one thing to a person, who keeps it as a keepsake, and "+ item Yew bow | from: Sai" takes it back. A new mount or cart is "+ item Brown mare | mount", and stabling it is "- item Brown mare | left at: North-Mire stable"; what it carries stays on it. Clothes and other things bought or found for someone are items too: "+ item Hooded grey shawl | to: Ys" puts it in Ys\'s Equipment; for {{user}}, "+ item Calfskin boots | equipped".'),
+        'An item put in a carried pack, quiver or pouch takes "| in: Pack", and one loaded on a mount or cart takes "| on: Brown mare". "- item Wool blanket | left at: Bluewatch cottage" puts it down at a place, and "+ item Wool blanket | from: Bluewatch cottage" takes it again, only when you are there; things at a place you are not at are out of reach. "- item Yew bow | to: Sai" gives one thing to a person, and "+ item Yew bow | from: Sai" takes it back. A new mount or cart is "+ item Brown mare | mount", and stabling it is "- item Brown mare | left at: North-Mire stable"; what it carries stays on it. Clothes and other things bought or found for someone are items too: "+ item Hooded grey shawl | to: Ys" gives it to Ys: weapons and armour into Ys\'s Equipment, clothes and the rest into Ys\'s bag or Inventory; for {{user}}, "+ item Calfskin boots | equipped". Arrows, bolts and the like are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.'),
     // (owner, 3 Dec: the miss scan found things handed over by others, or bought for a companion, were the items most often never added)
     block('inventory.teach.received', 'Items: things given to you', 'wording',
         'When someone hands, lends or sells something to you or your party, or you buy for a companion, write + item for it.'),
+    // (owner, 4 Dec: a camp set up in a cave left no base in the Bag: the narrator wrote no left at: line for the gear set out)
+    block('inventory.teach.camp', 'Items: gear set out at a camp', 'wording',
+        "When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again."),
 ]);

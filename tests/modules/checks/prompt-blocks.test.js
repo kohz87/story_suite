@@ -20,7 +20,7 @@ test('every checks block registers, and no id is repeated', () => {
 test('the check line is one format block, the same text the line is read by', () => {
     assert.equal(byId('checks.line.check').kind, 'format');
     assert.equal(byId('checks.line.check').text, CHECK_GRAMMAR);
-    assert.match(CHECK_GRAMMAR, /^\? check <skill or stat> — what is tried \| dc: easy\|normal\|hard\|very hard \| who: Name \| vs: Name \(no result: code rolls once/);
+    assert.match(CHECK_GRAMMAR, /^\? check <skill or stat> — what is tried \| dc: fair\|normal\|hard\|very hard\|near impossible \| who: Name \| vs: Name \(no result: code rolls once/);
 });
 
 test('the four teaching paragraphs are wording and, one per line, the teaching the static prompt sends', () => {
@@ -28,6 +28,6 @@ test('the four teaching paragraphs are wording and, one per line, the teaching t
     assert.equal(teaching.length, 4);
     for (const block of teaching) assert.equal(block.kind, 'wording');
     assert.equal(teaching.map(block => block.text).join('\n'), CHECK_TEACHING);
-    for (const word of ['great', 'success', 'at a cost', 'failure', 'easy', 'hard', 'near impossible', 'default']) assert.ok(CHECK_TEACHING.includes(word), word);
+    for (const word of ['great', 'success', 'at a cost', 'failure', 'An easy try needs no check', 'hard', 'near impossible', 'leave dc out for normal']) assert.ok(CHECK_TEACHING.includes(word), word);
     assert.doesNotMatch(CHECK_TEACHING, /\*\*|#|\bLUK\b|\blevel\b/i);
 });

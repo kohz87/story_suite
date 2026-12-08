@@ -8,12 +8,25 @@ import { IMPORTANT_MEMORY_LIMIT, normalizeNpcRecord } from '../core-record.js';
 import { promptProfileEvidence } from '../core-evidence.js';
 import { compactMemoryRubric, DEFAULT_MEMORY_CRITERIA } from '../core-prompts-criteria.js';
 import { fillLooksLine } from '../../appearance/appearance-fill.js';
+import { appearanceFormByName, normalizeAppearanceModel } from '../../appearance/appearance-model.js';
 import { BEHAVIOR_LEVER_LABELS, PROMPT_CAPS, returnShape } from './prompt-shared.js';
 // A stable field unchanged for this many turns is named in Refresh so outdated clauses (an ended
 // situation, a former role, someone now dead) are re-checked instead of persisting by omission.
 export const STALE_PROFILE_TURNS = 30;
 // With dated World State, age is measured in story days instead of turns.
 export const STALE_PROFILE_DAYS = 30;
+
+// Their own body, read through the appearance model so legacy records work, when the look resolved now (`appearance`) leaves it out, as
+// resolveNpcAppearance does (appearance-model-parts/resolve.js): someone in a form with a body of its own (a beast in a human shape) or in an
+// unknown form while they have named forms. Anyone else's `appearance` already holds the body. The named forms and the form they are in are
+// not repeated here: the prompt's "Established Stage 4 appearance forms" tail lists them (continuity-core-parts/prompts.js).
+function ownBody(raw, cap, locked) {
+    const model = normalizeAppearanceModel(raw, { locked });
+    const current = model.currentForm ? appearanceFormByName(model, model.currentForm) : null;
+    const left = current ? current.body !== 'same' : (model.currentFormUnknown && model.appearanceForms.length > 0);
+    const overall = left ? cleanWords(model.overallAppearance, cap) : '';
+    return overall ? { overallAppearance: overall } : {};
+}
 
 export function buildProfileRefreshPrompt({
     transcript,
@@ -41,6 +54,7 @@ export function buildProfileRefreshPrompt({
         age: cleanText(npc.age, 80),
         apparentAge: cleanText(npc.apparentAge, 80),
         appearance: cleanWords(npc.appearance, npc.castFrom ? 1200 : 900),
+        ...ownBody(targetNpc || {}, npc.castFrom ? 1800 : 900, locked.includes('appearance')),
         personality: cleanWords(npc.personality, 600),
         speech: cleanWords(npc.speech, 500),
         behaviorProfile: normalizeBehaviorProfile(npc.behaviorProfile),
@@ -51,6 +65,7 @@ export function buildProfileRefreshPrompt({
         location: cleanText(npc.location, 260),
         goal: cleanText(npc.goal, 420),
         status: cleanText(npc.status, 260),
+        ...(cleanText(npc.condition, 120) ? { condition: cleanText(npc.condition, 120) } : {}),
         lifeState: normalizeLifeState(npc.lifeState),
         mannerisms: cleanWordsList(npc.mannerisms, 4, 240),
         memories: cleanWordsList(npc.memories, IMPORTANT_MEMORY_LIMIT, DURABLE_PROFILE_LIMITS.memory),
@@ -103,7 +118,7 @@ Rules:
 8. ROLE, SPECIES, GENDER, BACKGROUND, HOME BASE, AGE: update only when the story establishes or corrects them (gender male|female only if stated; home base is a durable place, not the scene; species literal; age is chronology, apparentAge a compact ~N). A changed value needs its *State and *Reason. Background is ${backgroundRule ? 'grounded history and ongoing circumstances, not mood; a change needs backgroundState:"update"+backgroundReason.' : 'durable history, not mood.'}
 9. KEY RELATIONSHIPS: one "Name — their role to this NPC | durable dynamic" per non-player counterpart (kin, friend, rival, mentor, partner; "late husband", never "(deceased)"); never ${userName}. Omission never erases a tie. The story's ~ tie lines record ties as they happen; read them, do not return keyRelationshipEdges.
 10. RELATIONSHIP SUMMARY toward ${userName}: replace only when clearly stale; proportional to currentRelationship; no absolute devotion unless established.
-11. LIVE FIELDS (mood word, goal, status, location): latest reliable evidence; *State "clear" only when explicitly ended. Absence never clears Location. Return only a field that changed. For each Refresh, re-read the mood against the latest messages: if the person now feels differently from the stored word, return mood (one plain word).
+11. LIVE FIELDS (mood word, goal, status, condition, location): latest reliable evidence; *State "clear" only when explicitly ended. Absence never clears Location. Return only a field that changed. For each Refresh, re-read the mood against the latest messages: if the person now feels differently from the stored word, return mood (one plain word).
 12. LIFE STATE: deceased only from explicit evidence (lifeStateCertainty "explicit"); never from disappearance.
 13. MEMORIES: only NEW consequential events not already stored (paraphrases are the same); max3 new/max5 stored. If curation is needed, memoryRetention holds five distinct events.
 14. TASTES AND TIES ARE READ-ONLY here. The story's ~ taste and ~ tie lines record them; stored tastes are under "tastes" in the dossier. Use them to stay consistent (do not give a trait that contradicts a recorded dislike); never return tastes.

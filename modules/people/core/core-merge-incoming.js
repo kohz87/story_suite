@@ -191,6 +191,9 @@ export function applyIncoming(existing, incoming, turn, relationshipCaps = DEFAU
     if (!manualFields.has('status') && incoming.statusState === 'clear' && !String(incoming.status || '').trim()) {
         merged.status = '';
     }
+    if (!manualFields.has('condition') && incoming.conditionState === 'clear' && !String(incoming.condition || '').trim()) {
+        delete merged.condition;
+    }
     if (!manualFields.has('mood') && incoming.moodState === 'clear' && !String(incoming.mood || '').trim()) {
         merged.mood = '';
     }

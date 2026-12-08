@@ -44,4 +44,5 @@
   .dsheet .dab .dabb{grid-column:3;grid-row:1}
   .dsheet .dab .dabv,.dsheet .dab:has(.dabr) .dabv{grid-column:4;grid-row:1;margin-right:0;text-align:right}
   .dsheet .dabl{grid-column:2/-1;grid-row:1}
+  .dsheet .dab:has(.dabr) .dabl{grid-row:2}
 }

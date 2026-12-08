@@ -19,6 +19,17 @@ import { completeFormWithShared, currentPresentationText, normalizeAppearanceFor
 import { foldEverydayForms, isEverydayForm } from './appearance-model-parts/everyday.js';
 import { carryAgeToForms } from './appearance-physical-parts/age-carry.js';
 
+// A new form that is their own body: its look is their own Look (the same words), or its name is their everyday self with a person word ("Human child",
+// "Human girl") while their own Look describes a person.
+const PERSON_WORD = /(?<![\p{L}])(?:girl|boy|man|woman|child|kid|lad|lass|maiden|person)(?![\p{L}])/iu;
+const squash = text => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function isOwnBodyForm(form, overall) {
+    const own = squash(overall);
+    if (own && squash(form.appearance) === own) return true;
+    const key = formKey(form.name);
+    return /^human\b/.test(key) && PERSON_WORD.test(key.replace(/^human\s*/, '')) && (PERSON_WORD.test(own) || /\bhuman\b/.test(own));
+}
+
 function reconcileFormAppearance(existing, update, context = '', npc = {}) {
     const current = appearanceText(existing);
     const incoming = appearanceText(update?.appearance);
@@ -125,9 +136,12 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
     }
 
     const formsProvided = hasOwn(rawUpdate, 'appearanceForms') || hasOwn(rawUpdate, 'appearance_forms');
+    // (owner, 4 Dec: a Refresh gave Ys a "Human child" form that was her own Look word for word: a new form that is their own body is no form)
+    const ownBody = new Set();
     if (formsProvided) {
         for (const form of normalizeAppearanceForms(rawUpdate.appearanceForms ?? rawUpdate.appearance_forms, { updates: true })) {
             const index = next.appearanceForms.findIndex(item => formKey(item.name) === formKey(form.name));
+            if (index < 0 && isOwnBodyForm(form, next.overallAppearance)) { ownBody.add(formKey(form.name)); continue; }
             if (index >= 0) {
                 const held = next.appearanceForms[index];
                 const reconciled = reconcileFormAppearance(held.appearance, form, context, record);
@@ -149,7 +163,7 @@ export function applyAppearanceUpdate(record = {}, rawUpdate = {}, { locked = fa
     const currentStateRaw = String(rawUpdate.currentFormState ?? rawUpdate.current_form_state ?? '').trim().toLowerCase();
     const named = clean(rawUpdate.currentForm ?? rawUpdate.current_form, 120);
     // (a current form naming their own self that no form lists, or "" with "select", is their own self)
-    const incomingCurrent = named && isEverydayForm(named) && !next.appearanceForms.some(form => formKey(form.name) === formKey(named)) ? '' : named;
+    const incomingCurrent = named && (isEverydayForm(named) || ownBody.has(formKey(named))) && !next.appearanceForms.some(form => formKey(form.name) === formKey(named)) ? '' : named;
     const selecting = ['select', 'switch', 'change', 'current'].includes(currentStateRaw);
     const toSelf = (Boolean(named) && !incomingCurrent) || (selecting && !named && (hasOwn(rawUpdate, 'currentForm') || hasOwn(rawUpdate, 'current_form')));
     const currentAppearanceProvided = hasOwn(rawUpdate, 'appearance');

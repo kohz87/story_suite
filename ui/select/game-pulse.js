@@ -18,7 +18,7 @@ function checkSettings(answers, values) {
   const preroll = featureOf(answers, 'story-block.preroll');
   const social = featureOf(answers, 'npc-state-delta.social');
   const own = Number.isFinite(values?.defaultDc)
-    ? [{ key: 'game.checks.defaultDc', type: 'num', label: 'Difficulty when none is written', value: values.defaultDc, default: 15 }]
+    ? [{ key: 'game.checks.defaultDc', type: 'num', label: 'Difficulty when none is written', value: values.defaultDc, default: 14 }]
     : gameRows(answers, [['director.defaultDc', {}]]);
   return [
     ...(preroll ? [switchRow('game.preroll', 'Roll checks before the reply', null, preroll.on === true)] : []),

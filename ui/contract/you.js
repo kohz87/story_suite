@@ -12,7 +12,6 @@ export const YOU_SHAPE = {
     word: T.STRING,
     description: T.STRING,
     cost: { $enum: ['free', 'straining', 'very straining'] },
-    strain: { $nullable: T.STRING },
     progress: T.NUMBER,
     pct: T.NUMBER,
     label: T.STRING,

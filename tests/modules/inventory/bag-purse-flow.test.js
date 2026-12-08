@@ -52,7 +52,7 @@ test('the Edit opens with the purse first, in the card\'s words', async t => {
   const host = await begin(t);
   await host.send('Kit.', reply('Paid.', ['+ coin 1656', '+ item Rope']));
   const text = bagText(host.sdk.query('inventory.bagEdit', { people: [] }), { reader: 'Rav' }).text;
-  assert.match(text, /^Purse: 16 g 5 s 6 c\n\n\[Carried\]\nRope \| 1 \|/);
+  assert.match(text, /^Purse: 16 g 5 s 6 c\n\n\[Inventory > Rav\]\nRope \| 1 \|/);
 });
 
 test('before the story begins the purse line sets the starting purse, and the narrator is told it is the starting purse', async t => {

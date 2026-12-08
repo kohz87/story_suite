@@ -1,4 +1,4 @@
-// The Skills Edit window's body: Export and Import on top, one box per skill (name, rank, practice of 100, what it does, strain cost, Remove),
+// The Skills Edit window's body: Export and Import on top, one box per skill (name, rank, practice of 100, what it does, Remove),
 // Add a skill, and Save / Cancel. Save is one skills.apply (all or none); with no skills yet a blank box is ready, so Edit adds a first skill.
 // ctx = { persona, reader (the live persona's name; the name already stored), command(type, payload) → result, done() after a save, cancel(), doc, save, copy, readFile }.
 import { h } from '../../kit/dom.js';

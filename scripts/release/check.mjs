@@ -10,7 +10,7 @@ import { versionProblems } from './versions.mjs';
 import { packRangeProblems } from './pack-ranges.mjs';
 import { stylesheetRequests } from './css.mjs';
 
-export const RELEASE_VERSION = '0.1.9';
+export const RELEASE_VERSION = '0.1.10';
 export const MAX_REQUESTS = 10;
 
 // The bundle's chunk name for a module or chunk file: 'modules/example/live/index.js' and 'live-RM242NFQ.js' both give 'live' (esbuild names a chunk after its module's folder when the module is index.js).

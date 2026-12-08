@@ -4,6 +4,7 @@ import { showSourceTag } from '../kit/source-tag.js';
 import { isHere as isHereIn } from './people.js';
 import { normalizeName } from '../../modules/people/core/core-text-parts/clean.js';
 import { memoryValue } from './dossier-values.js';
+import { tagsOfView } from './here-tags.js';
 
 const AXES = ['trust', 'affection', 'desire', 'tension'];
 
@@ -180,14 +181,16 @@ function customOf(dossier) {
   return Object.entries(fields).filter(([label]) => !['likes', 'level'].includes(keyOf(label))).map(([label, value]) => [label, text(String(value ?? ''))]).filter(([label, value]) => text(label) && value);
 }
 
-const strains = row => typeof row?.cost === 'string' && row.cost !== '' && row.cost !== 'free';
-// The rank word of an ability row: a stored word, or the word of a skill row's whole-number rank (what a roll reads).
-const skillRank = row => (Number.isInteger(row.rank) ? (row.rank > 0 || row.progress > 0 || strains(row) ? RANK_NAMES[clampRank(row.rank)] : null) : text(row.rank));
+// The rank word of an ability row: a stored word, or the word of a skill row's whole-number rank (what a roll reads); with neither, Novice.
+const skillRank = row => (Number.isInteger(row.rank) ? RANK_NAMES[clampRank(row.rank)] : text(row.rank) ?? RANK_NAMES[0]);
+const practiceOf = row => (Number.isFinite(row.practice) ? row.practice : Number.isInteger(row.progress) ? row.progress : 0);
 
-// NPC State's ability rows ({ name, description }) as the sheet's ability rows: a rank word and the practice (out of 100) are carried when a row stores them.
+const isTop = rank => rank === RANK_NAMES[RANK_NAMES.length - 1];
+
+// NPC State's ability rows ({ name, description }) as the sheet's ability rows: every one with its rank word and, below the top rank, its practice out of 100.
 function abilityRowsOf(list) {
   return (Array.isArray(list) ? list : []).filter(row => isRecord(row) && text(row.name)).map(row => ({
-    name: text(row.name), ...(skillRank(row) ? { rank: skillRank(row) } : {}), ...(Number.isFinite(row.practice) ? { value: row.practice, max: 100 } : Number.isInteger(row.rank) && Number.isFinite(row.progress) ? { value: row.progress, max: 100 } : {}),
+    name: text(row.name), rank: skillRank(row), ...(isTop(skillRank(row)) ? {} : { value: practiceOf(row), max: 100 }),
     ...(text(row.description) ? { line: text(row.description) } : {}),
   }));
 }
@@ -195,25 +198,32 @@ function abilityRowsOf(list) {
 // [{ name, description }] → [[name, description]], nameless rows dropped.
 const namedRows = (value, nameOf = row => text(row.name)) => (Array.isArray(value) ? value : []).filter(isRecord).map(row => [nameOf(row), text(row.description) ?? '—']).filter(([name]) => name);
 // The ability rows with the rank and progress a roll reads (people.dossier's `abilitySkills`: the base plus practice), by name.
-// Only a skill (rank above Novice, some practice, or a Strain cost) takes the gained numbers: a plain ability stays a plain row with its description.
-const isSkillRow = row => isRecord(row) && (row.rank > 0 || row.progress > 0 || strains(row));
 const withSkills = dossier => {
   const gained = new Map((Array.isArray(dossier.abilitySkills) ? dossier.abilitySkills : []).filter(isRecord).map(row => [text(row.name), row]));
-  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => (isRecord(row) && isSkillRow(gained.get(text(row.name))) ? { ...row, rank: gained.get(text(row.name)).rank, progress: gained.get(text(row.name)).progress, cost: gained.get(text(row.name)).cost } : row));
+  return (Array.isArray(dossier.abilities) ? dossier.abilities : []).map(row => {
+    const now = isRecord(row) ? gained.get(text(row.name)) : null;
+    return now ? { ...row, rank: now.rank, progress: now.progress } : row;
+  });
 };
-// An ability that is a skill (it has a rank, practice or a Strain cost): "Name · Rank, x / 100".
+// An ability's name with its rank and practice: "Name · Rank, x / 100"; at the top rank, which has no practice to gain, "Name · Rank".
 const skillName = row => {
   const name = text(row.name);
-  return name && (row.rank > 0 || row.progress > 0 || strains(row)) ? `${name} · ${RANK_NAMES[clampRank(row.rank ?? 0)]}, ${row.progress ?? 0} / 100` : name;
+  if (!name) return name;
+  const rank = skillRank(row);
+  return isTop(rank) ? `${name} · ${rank}` : `${name} · ${rank}, ${practiceOf(row)} / 100`;
 };
+
+// The condition tags of someone here, when there are any.
+const conditionPart = view => { const tags = tagsOfView(view); return tags?.length ? { condition: tags } : {}; };
 
 /**
  * Dossier view-model from { dossier: people.dossier, meters?: npc.meters({ name }) for its `recent` rows (no store reader for them yet), next?: npc.next, cast?: the npc.cast row, departed?: a dead person's row of npc.cast({ departed: true }), portrait?: npc.portrait,
+ * condition?: people.condition (its tags go to `now.condition` for someone here),
  * away?: director.away.view (news and return date of someone away), party?: people.travelling, moodTile?: NPC State's moodTile(npc), people?: people.list, place?: the scene's place name }; null when the dossier gave no answer.
  * `dossier` is people.dossier (the store's); `following` is the store's `followed` flag; ties link to stored people and bring their portrait; `likes` is left out when the dossier has none.
  * Gaps stay empty: thought, wearing, dates of memories without a stamp, secret text, death when/where/reference line.
  */
-export function selectDossier({ dossier, meters, next, cast, departed, portrait, away: awayView, party, moodTile, people, place, present, witnessed } = {}) {
+export function selectDossier({ dossier, meters, next, cast, departed, portrait, away: awayView, party, moodTile, people, place, present, witnessed, condition } = {}) {
   if (!isRecord(dossier)) return null;
   const key = keyOf(dossier.name);
   const away = (isRecord(awayView) && Array.isArray(awayView.people) ? awayView.people : []).find(row => isRecord(row) && keyOf(row.name) === key);
@@ -250,7 +260,7 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
     mood: text(dossier.mood) ?? text(cast?.mood?.word),
     ...(moodBarsOf(moodTile, cast) ? { moodBars: moodBarsOf(moodTile, cast) } : {}),
     now: isHere
-      ? { where: text(dossier.location), doing: text(dossier.status), wearing: null, thought: null }
+      ? { where: text(dossier.location), doing: text(dossier.status), wearing: null, thought: null, ...conditionPart(condition) }
       : { lastPlace: text(dossier.location), lastSeen: text(away?.newsAgo), said: null },
     ties: tiesOf(dossier.keyRelationships, people),
     past: pastOf(dossier.memories, dossier.memoryStamps, witnessed, Object.fromEntries((extraMeters ?? []).map(m => [m.key, m.label]))),

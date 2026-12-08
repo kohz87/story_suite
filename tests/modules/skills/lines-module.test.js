@@ -59,9 +59,9 @@ test('the kinds: their heads, grammars for skill and train (lesson is not taught
     assert.deepEqual(kinds.train.heads, ['~ train']);
     assert.equal(kinds.lesson.grammar(), '');
     assert.equal(kinds.skill.grammar(), SKILL_GRAMMAR);
-    assert.ok(SKILL_GRAMMAR.startsWith('+ skill <name>') && SKILL_GRAMMAR.includes('very straining'));
-    assert.equal(TRAIN_GRAMMAR, '~ train <skill> | sessions: <n>');
-    assert.ok(SKILL_TEACHING.includes('strain cost (free, straining or very straining)'));
+    assert.ok(SKILL_GRAMMAR === '+ skill <name> | rank: <rank> | desc: <a few words>');
+    assert.equal(TRAIN_GRAMMAR, '~ train <skill> | sessions: <n> | who: Name');
+    assert.ok(SKILL_TEACHING.includes('A new skill appears when the story teaches it.') && !SKILL_TEACHING.includes('straining'));
     for (const kind of Object.values(kinds)) assert.equal(kind.feature, 'skills.enabled');
 });
 
@@ -72,7 +72,7 @@ test('the module: id skills, hidden, one capture handler, its domain, commands, 
     assert.deepEqual(Object.keys(skillsModule.capture.kinds).sort(), ['heal', 'hit', 'lesson', 'practice', 'rest', 'skill', 'train']);
     assert.equal(typeof skillsModule.capture.apply, 'function');
     assert.deepEqual(Object.keys(skillsModule.domains), ['skills']);
-    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.apply', 'skills.heal', 'skills.hit', 'skills.learn', 'skills.lesson', 'skills.named', 'skills.practice', 'skills.rest', 'skills.strain', 'skills.timeHeal', 'skills.train', 'skills.use']);
+    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.apply', 'skills.heal', 'skills.hit', 'skills.learn', 'skills.lesson', 'skills.named', 'skills.practice', 'skills.rest', 'skills.strain', 'skills.timeHeal', 'skills.train', 'skills.unroll', 'skills.use']);
     assert.deepEqual(Object.keys(skillsModule.queries).sort(), ['skills.condition', 'skills.list', 'skills.reader', 'skills.skill']);
     assert.equal(skillsModule.features[0].id, 'skills.enabled');
     assert.equal(skillsModule.features[0].default, true);

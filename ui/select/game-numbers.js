@@ -9,9 +9,9 @@ const wounds = n => (n === 1 ? 'a wound step' : `${WORDS[n] ?? n} wound steps`);
 const signed = n => `${n < 0 ? '' : '+'}${n}`;
 // The checks module's own defaults, for Reset all to default.
 const DEFAULTS = {
-  dcEasy: 10, dcFair: 12, dcHard: 14, dcVeryHard: 17, dcNearImpossible: 20, rankNovice: 2, rankApprentice: 3, rankAdept: 4, rankExpert: 5, rankMaster: 6, rankGrandmaster: 7, rankLegend: 8,
-  gearCommon: 0, gearUncommon: 1, gearRare: 2, gearEpic: 2, gearLegendary: 3, practiceTrivial: 1, practiceFailure: 3, practiceSuccess: 5, practiceHardSuccess: 10,
-  weightNovice: 100, weightApprentice: 100, weightAdept: 80, weightExpert: 60, weightMaster: 40, weightGrandmaster: 20, strainSpentSteps: 2, strainBadWounds: 1,
+  dcEasy: 10, dcFair: 12, dcHard: 16, dcVeryHard: 18, dcNearImpossible: 20, rankNovice: 2, rankApprentice: 4, rankAdept: 6, rankExpert: 8, rankMaster: 10, rankGrandmaster: 12, rankLegend: 14,
+  gearCommon: 0, gearUncommon: 1, gearRare: 2, gearEpic: 2, gearLegendary: 3, practiceTrivial: 1, practiceFailure: 5, practiceSuccess: 10, practiceHardSuccess: 20,
+  weightNovice: 100, weightApprentice: 100, weightAdept: 90, weightExpert: 75, weightMaster: 60, weightGrandmaster: 40, strainSpentSteps: 2, strainBadWounds: 1,
 };
 const GROUPS = [
   { id: 'words', label: 'Difficulty words', keys: [['dcEasy', 'easy'], ['dcFair', 'fair'], ['dcHard', 'hard'], ['dcVeryHard', 'very hard'], ['dcNearImpossible', 'near impossible']], say: (word, n) => `${word} ${n}` },

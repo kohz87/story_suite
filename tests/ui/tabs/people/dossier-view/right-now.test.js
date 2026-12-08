@@ -35,3 +35,13 @@ test('nothing to say gives no section', () => {
   installFakeDom();
   assert.equal(rightNowSection({ now: {} }), null);
 });
+
+test('the Condition box follows Doing and stands before Thinking, with the Here tags\' tones; away or empty, none', () => {
+  installFakeDom();
+  const condition = [{ id: 'wounds:Hurt', label: 'Hurt', tone: 'red' }, { id: 'other:tipsy', label: 'tipsy', tone: 'blue' }];
+  const sec = rightNowSection({ now: { where: 'the yard', doing: 'grinning', thought: 'Ha.', condition } });
+  assert.deepEqual(sec.querySelectorAll('.bl').map(label => label.textContent), ['Where', 'Doing', 'Condition', 'Thinking']);
+  assert.deepEqual(sec.querySelectorAll('.here-tag').map(tag => [tag.textContent, tag.classList.contains(`tone-${tag.textContent === 'Hurt' ? 'red' : 'blue'}`)]), [['Hurt', true], ['tipsy', true]]);
+  assert.doesNotMatch(rightNowSection({ now: { where: 'the yard', condition: [] } }).textContent, /Condition/);
+  assert.doesNotMatch(rightNowSection({ now: { lastPlace: 'the ford', condition } }).textContent, /Condition/);
+});

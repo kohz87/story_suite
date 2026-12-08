@@ -3,20 +3,22 @@
 // transaction; the model's own result is never read, a line that cannot be rolled fails whole, and the same line on the same reply cannot roll twice.
 // `who` is the reader ("you", or the persona's name stored by Edit; with the mark checkYou, NPC State's player-name rule), a standalone actor, or a
 // person NPC State knows.
-// The check kind is always taught (with or without skills, RPG or not). Public face: the kind and its apply.
+// The check kind is always taught (with or without skills, RPG or not). Under the rule mark rollChain it also reads `- check <number> — not reached`
+// (unreached.js), taught only on the pre-roll's own tail line. Public face: the kind, its apply and the two `who:` lookups.
 
 import { blockText } from '../../core/prompt-blocks/block-text.js';
 import { CHECKS_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { policyOf } from './state.js';
 import { dcOf } from './difficulty.js';
-import { numbersOf } from './numbers-read.js';
+import { checkNumbers, passOn } from '../skills/numbers.js';
 import { ask } from './ask.js';
+import { unreachedLine } from './unreached.js';
 import { isYouName } from '../people/you-name-rule.js';
 
 const keyOf = text => String(text ?? '').normalize('NFKC').replace(/\s+/gu, ' ').trim().toLowerCase();
 
-/** The payload part a `who:` stands for: {} for the reader, { actor } for a standalone actor, { who } for a person NPC State knows. */
-function rollerOf(ctx, name) {
+/** The payload part a `who:` stands for ({} for the reader, { actor } for a standalone actor, { who } for a person NPC State knows), or null when nobody is called that. */
+export function findRoller(ctx, name) {
     const actor = Object.values(policyOf(ctx.read('checks')).actors).find(item => keyOf(item.name) === keyOf(name));
     if (actor) return { actor: actor.id };
     if (ctx.carrier?.rules?.includes('checkYou') === true) {
@@ -28,19 +30,26 @@ function rollerOf(ctx, name) {
         if (keyOf(name) === 'you' || (own && keyOf(name) === keyOf(own))) return {};
     }
     const identity = ask(ctx, 'npc.identity', { name }).value;
-    if (!identity?.id) ctx.fail('NOT_FOUND', `No actor or person called ${name.slice(0, 40)}.`);
-    return { who: identity.id };
+    return identity?.id ? { who: identity.id } : null;
 }
 
-/** Applies one `? check` line: validates it, then makes one `checks.roll` for it. */
+/** findRoller, failing the line when nobody is called that. */
+export function rollerOf(ctx, name) {
+    return findRoller(ctx, name) ?? ctx.fail('NOT_FOUND', `No actor or person called ${name.slice(0, 40)}.`);
+}
+
+/** Applies one `? check` line: validates it, then makes one `checks.roll` for it. A `- check <number> — not reached` line is unreached.js's. */
 export function applyCheck(ctx, line) {
+    const unreached = unreachedLine(ctx, line);
+    if (unreached !== null) return ctx.call('checks.unreached', unreached);
     const labels = {};
     for (const [key, value] of Object.entries(line?.labels ?? {})) labels[keyOf(key)] = String(value ?? '').trim();
     const skill = String(line?.name ?? '').replace(/\s+/gu, ' ').trim().slice(0, 80);
     const statWord = labels.stat ? labels.stat.toUpperCase() : '';
     if (!skill && !statWord) ctx.fail('INVALID', 'A check needs a skill or a stat.');
-    const numbers = numbersOf(ctx.settings());
-    const dc = labels.dc === undefined || labels.dc === '' ? undefined : dcOf(labels.dc, numbers);
+    // (static mark skillsPass: the reply's own, or a pre-roll's line made under it)
+    const pass = passOn(ctx) || line?.skillsPass === true;
+    const dc = labels.dc === undefined || labels.dc === '' ? undefined : dcOf(labels.dc, checkNumbers(ctx, pass), pass);
     if (dc === null) ctx.fail('INVALID', 'The difficulty is easy, fair, normal, hard, very hard, near impossible or a number from 1 to 40.');
     if (!ctx.source?.evidence) ctx.fail('REFUSED', 'A check is rolled on a reply, and there is none yet: send a message first.');
     const payload = { skill: skill || statWord, evidence: ctx.source.evidence };
@@ -50,7 +59,12 @@ export function applyCheck(ctx, line) {
     if (statWord) payload.stat = statWord;
     // (static mark rankFromTwo: the reply's own, or a pre-roll's line made under it, assist/classifier-parts/precheck.js)
     if (ctx.carrier?.rules?.includes('rankFromTwo') === true || line?.rankFromTwo === true) payload.rankFromTwo = true;
+    if (pass) payload.skillsPass = true;
+    // (static mark normalWord: the reply's own, or a pre-roll's line made under it)
+    if (ctx.carrier?.rules?.includes('normalWord') === true || line?.normalWord === true) payload.normalWord = true;
     if (dc !== undefined) payload.dc = dc;
+    // (a pre-rolled list numbers its rolls: precheck-chain.js)
+    if (Number.isSafeInteger(line?.chain)) payload.chain = line.chain;
     if (labels.who) Object.assign(payload, rollerOf(ctx, labels.who));
     if (labels.vs) {
         const identity = ask(ctx, 'npc.identity', { name: labels.vs });
@@ -60,4 +74,4 @@ export function applyCheck(ctx, line) {
     return { ...ctx.call('checks.roll', payload), narrate: true };
 }
 
-export const kind = { grammar: () => blockText(CHECKS_PROMPT_BLOCKS, 'checks.line.check'), heads: ['? check'], apply: applyCheck };
+export const kind = { grammar: () => blockText(CHECKS_PROMPT_BLOCKS, 'checks.line.check'), heads: ['? check', '- check #'], apply: applyCheck };

@@ -1,5 +1,5 @@
 // The `skills.practice` command: the practice of one check's skill, made in the same transaction as the check (checks.roll calls it under the
-// Skills feature). The gain is the check's points (its band and difficulty) weighted by the rank the skill is at. It is claimed by the check's
+// Skills feature; `skillsPass`: the check was made under that rule mark). The gain is the check's points (its band and difficulty) weighted by the rank the skill is at. It is claimed by the check's
 // id, so one check teaches once. Only the checks module may ask; an id that is not the reader's skill teaches nothing (no change).
 
 import { SKILL_ID } from './ids.js';
@@ -11,7 +11,7 @@ import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { usedKey } from './use-command.js';
 
-const FIELDS = ['skill', 'check', 'band', 'dc'];
+const FIELDS = ['skill', 'check', 'band', 'dc', 'skillsPass'];
 const CALLERS = ['checks'];
 const BANDS = ['great', 'success', 'at a cost', 'failure'];
 const CHECK_ID = /^ck_[0-9a-z]{8}$/;
@@ -26,6 +26,8 @@ export function practiceSkill(ctx, payload) {
     if (!CHECK_ID.test(payload.check ?? '')) ctx.fail('INVALID', 'A check id looks like ck_k3f9a2qz.');
     if (!BANDS.includes(payload.band)) ctx.fail('INVALID', 'A band is great, success, at a cost or failure.');
     if (!Number.isSafeInteger(payload.dc) || payload.dc < 1 || payload.dc > 40) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
+    if (payload.skillsPass !== undefined && payload.skillsPass !== true) ctx.fail('INVALID', 'skillsPass is true or left out.');
+    const pass = payload.skillsPass === true;
     const slice = draftSkills(ctx);
     const row = slice.skills[payload.skill];
     const key = `skills:practice:${payload.check}`;
@@ -34,8 +36,8 @@ export function practiceSkill(ctx, payload) {
     if (!ctx.claim(key)) return done(payload, { skill: row.id, gained: 0, rank: null, progress: null, rankUp: null });
     // (a practice line of the same reply then adds nothing more for this skill)
     if (ctx.reply?.sid) ctx.claim(usedKey(ctx.reply.sid, row.id));
-    const numbers = checkNumbers(ctx);
-    const step = progressStep(standingOf(row), practiceGain({ band: payload.band, dc: payload.dc }, numbers), numbers);
+    const numbers = checkNumbers(ctx, pass);
+    const step = progressStep(standingOf(row), practiceGain({ band: payload.band, dc: payload.dc }, numbers, pass), numbers);
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
     ctx.ifThere('skills', `/skills/${row.id}`);
     slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };

@@ -14,15 +14,16 @@ import { adapterFiles } from './helpers/adapter-source.js';
 
 const TODAY = {
     TEXT_FIELDS: ['role', 'species', 'gender', 'homeBase', 'age', 'apparentAge', 'appearance', 'personality', 'speech', 'background',
-        'relationshipSummary', 'mood', 'location', 'goal', 'status'],
+        'relationshipSummary', 'mood', 'location', 'goal', 'status',
+        'condition'],   // the NPC condition label, appended
     PROFILE_EVIDENCE_FIELDS: ['personality', 'speech', 'appearance', 'mannerisms', 'behaviorProfile', 'background'],
     CHANGE_TRACKED_FIELDS: ['mood', 'location', 'goal', 'status', 'homeBase', 'age', 'apparentAge', 'lifeState',
         'personality', 'speech', 'behaviorProfile', 'mannerisms', 'appearance',
-        'relationship', 'relationshipSummary', 'background', 'keyRelationships', 'memories', 'birthDate'],
+        'relationship', 'relationshipSummary', 'background', 'keyRelationships', 'memories', 'birthDate', 'condition'],
     DAY_TRACKED_FIELDS: ['personality', 'speech', 'behaviorProfile', 'background', 'homeBase'],
     // Step 6 makes Player Dynamic, the live fields and memories lockable (the last six).
     EDITOR_LOCKABLE_FIELDS: ['name', 'role', 'species', 'gender', 'homeBase', 'age', 'apparentAge', 'personality', 'speech', 'behaviorProfile', 'background', 'mannerisms', 'keyRelationships', 'customFields', 'aliases',
-        'relationshipSummary', 'mood', 'location', 'goal', 'status', 'memories'],
+        'relationshipSummary', 'mood', 'location', 'goal', 'status', 'memories', 'condition'],
     LOCKED_FIELD_KEYS: {
         name: ['name', 'identityKind'], role: ['role'], species: ['species'], gender: ['gender'], homeBase: ['homeBase'], age: ['age'],
         apparentAge: ['apparentAge', 'apparentAgeAnchor'],
@@ -31,7 +32,7 @@ const TODAY = {
         keyRelationships: ['keyRelationships'], customFields: ['customFields'], aliases: ['aliases'],
         // Step 6:
         relationshipSummary: ['relationshipSummary'], mood: ['mood'], location: ['location'], goal: ['goal'], status: ['status'],
-        memories: ['memories', 'manualMemories', 'memoryFacts'],
+        memories: ['memories', 'manualMemories', 'memoryFacts'], condition: ['condition'],
     },
     NPC_REVERT_GROUPS: [
         ['relationship', 'relationshipProgress', 'relationshipMilestones', 'relationshipEventHistory', 'lastRelationshipChange', 'impactDay'],
@@ -46,10 +47,10 @@ const TODAY = {
     TERMINAL_FROZEN_FIELDS: ['mood', 'location', 'goal', 'status',
         'relationship', 'relationshipProgress', 'relationshipMilestones',
         'relationshipEventHistory', 'lastRelationshipChange', 'relationshipSummary',
-        'seenCount', 'lastSeenTurn', 'lastWorldActiveTurn'],
-    ALIAS_MERGE_TEXT_FIELDS: ['role', 'species', 'age', 'apparentAge', 'personality', 'speech', 'appearance', 'background', 'relationshipSummary', 'mood', 'location', 'goal', 'status', 'lifeStateReason'],
+        'seenCount', 'lastSeenTurn', 'lastWorldActiveTurn', 'condition'],
+    ALIAS_MERGE_TEXT_FIELDS: ['role', 'species', 'age', 'apparentAge', 'personality', 'speech', 'appearance', 'background', 'relationshipSummary', 'mood', 'location', 'goal', 'status', 'lifeStateReason', 'condition'],
     BRANCH_USER_METADATA_FIELDS: ['portraitPromptPositive', 'portraitPromptNegative', 'portraitPromptReplace', 'portraitSeed', 'minor', 'manualMemories'],
-    REFRESH_CHANGED_FIELDS: ['name', 'role', 'species', 'gender', 'homeBase', 'age', 'apparentAge', 'appearance', 'personality', 'speech', 'behaviorProfile', 'background', 'keyRelationships', 'relationshipSummary', 'mood', 'location', 'goal', 'status', 'lifeState', 'mannerisms', 'memories'],
+    REFRESH_CHANGED_FIELDS: ['name', 'role', 'species', 'gender', 'homeBase', 'age', 'apparentAge', 'appearance', 'personality', 'speech', 'behaviorProfile', 'background', 'keyRelationships', 'relationshipSummary', 'mood', 'location', 'goal', 'status', 'lifeState', 'mannerisms', 'memories', 'condition'],
     DOSSIER_FIELDS: [
         'id', 'name', 'aliases', 'role', 'species', 'gender', 'age', 'apparentAge', 'birthDate', 'homeBase',
         'appearance', 'appearanceForms', 'currentForm', 'personality', 'speech', 'mannerisms', 'behaviorProfile',
@@ -57,6 +58,7 @@ const TODAY = {
         'mood', 'location', 'goal', 'status', 'customFields',
         'lifeState', 'present', 'worldActive', 'minor',
         'level', 'abilities', 'keepsakes',   // pack format 4: the built-in story fields, after every earlier entry
+        'condition',
     ],
 };
 
@@ -96,6 +98,7 @@ function todaySnapshotNpc(npc) {
         seenCount: Number(npc.seenCount || 0),
         manualProfileFields: [...(npc.manualProfileFields || [])],
         minor: Boolean(npc.minor),
+        condition: npc.condition || '',   // the NPC condition label, appended
     };
 }
 

@@ -38,17 +38,25 @@ export function createCaptureEach(s, deps) {
 
     // The reply's lines in the order they run: as written, except a line of a kind with `after` (registry captureEntry) goes behind the
     // reply's last line of the kinds it names, so it reads what those lines set up, and a line of a `runsLast` kind goes behind them all.
-    // The others keep their order, and so do the moved ones.
+    // The others keep their order, and so do the moved ones. A kind's `afterMarked` (when the reply carries its rule mark) follows the lines of those kinds
+    // written before it wherever they were moved, never one written after it (a later Continue's lines, read with it again by a Re-read, never reach back).
     function linesInOrder(lines, marks) {
         const kinds = lines.map(line => kindOf(line.kind, marks));
-        if (!kinds.some(entry => entry?.after || entry?.runsLast)) return lines;
+        const follows = entry => (entry?.afterMarked && marks.includes(entry.afterMarked.rule) ? entry.afterMarked.after : []);
+        if (!kinds.some(entry => entry?.after || entry?.runsLast || follows(entry).length)) return lines;
+        const later = (a, b) => a[0] - b[0] || a[1] - b[1];
+        const keys = [];
         const key = (line, at) => {
             if (kinds[at]?.runsLast) return [lines.length, at];
             const after = kinds[at]?.after;
             const last = after ? kinds.reduce((found, entry, other) => (other > at && after.includes(entry?.kind) ? other : found), -1) : -1;
-            return last < 0 ? [at, 0] : [last, at + 1];
+            let own = last < 0 ? [at, 0] : [last, at + 1];
+            const followed = follows(kinds[at]);
+            for (let other = 0; other < at; other += 1) if (followed.includes(kinds[other]?.kind) && later(keys[other], own) >= 0) own = [keys[other][0], at + 1];
+            return own;
         };
-        return lines.map((line, at) => ({ line, order: key(line, at) }))
+        lines.forEach((line, at) => { keys[at] = key(line, at); });
+        return lines.map((line, at) => ({ line, order: keys[at] }))
             .sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1])
             .map(item => item.line);
     }
