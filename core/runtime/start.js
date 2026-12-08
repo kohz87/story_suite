@@ -12,6 +12,8 @@ import { newId } from '../sdk.js';
  * coins win, then the pack's (only with the pack's currency: a currency the reader named keeps no pack
  * coins), then none. Same interface as createSettings().
  */
+const CURRENCY_KEYS = new Set(['currency', 'currencyShort', 'currencyPlural', 'coins']);
+
 export function withPackCurrency(base, suggest) {
     const settings = id => {
         const values = base(id);
@@ -30,6 +32,8 @@ export function withPackCurrency(base, suggest) {
         return values;
     };
     settings.stored = base.stored;
+    // (a currency key is read whole, since the pack's offer decides it; any other key is the base's own)
+    settings.value = (id, key) => (id === CORE_MODULE_ID && CURRENCY_KEYS.has(key) ? settings(id)[key] : typeof base.value === 'function' ? base.value(id, key) : settings(id)[key]);
     settings.set = base.set;
     settings.clear = base.clear;
     return settings;

@@ -21,13 +21,34 @@ const RESERVED = new Set(['__proto__', 'constructor', 'prototype']);
 const IMAGE_BYTES = /^data:[^,]{0,100};base64,/i;
 const fileRef = value => isObject(value) && typeof value.path === 'string' && value.path !== '' && !IMAGE_BYTES.test(value.path) && typeof value.type === 'string' && typeof value.hash === 'string' && !('dataUrl' in value);
 
+// The two walks below remember a frozen branch they found sound (a stored state's branches are deep-frozen, so what they hold never changes), by
+// object, with its height: a replay step then looks only through the records it changed. A remembered answer is used only where the walk would
+// not reach its depth cut (depth + height <= 40), so the answer is always the one the full walk gives.
+const MAX_DEPTH = 40;
+const imageFree = new WeakMap();
+const plainSound = new WeakMap();
+const leaf = ok => ({ ok, height: 0, sure: true });
+const CUT = Object.freeze({ ok: false, height: 0, sure: false });
+
 // Whether any string in `value` is image bytes (a data URL) or any key is `dataUrl`.
-function hasImageBytes(value, depth = 0) {
-    if (depth > 40) return false;
-    if (typeof value === 'string') return IMAGE_BYTES.test(value);
-    if (Array.isArray(value)) return value.some(item => hasImageBytes(item, depth + 1));
-    if (!isObject(value)) return false;
-    return Object.entries(value).some(([key, item]) => (key === 'dataUrl' && item !== undefined && item !== '') || hasImageBytes(item, depth + 1));
+const hasImageBytes = value => !imagesAbsent(value, 0).ok;
+function imagesAbsent(value, depth) {
+    if (depth > MAX_DEPTH) return { ok: true, height: 0, sure: false };
+    if (typeof value === 'string') return leaf(!IMAGE_BYTES.test(value));
+    if (!Array.isArray(value) && !isObject(value)) return leaf(true);
+    const known = imageFree.get(value);
+    if (known !== undefined && depth + known <= MAX_DEPTH) return { ok: true, height: known, sure: true };
+    let height = 0;
+    let sure = Object.isFrozen(value);
+    for (const [key, item] of Array.isArray(value) ? value.map(item => [null, item]) : Object.entries(value)) {
+        if (key === 'dataUrl' && item !== undefined && item !== '') return CUT;
+        const inner = imagesAbsent(item, depth + 1);
+        if (!inner.ok) return CUT;
+        height = Math.max(height, inner.height + 1);
+        sure &&= inner.sure;
+    }
+    if (sure) imageFree.set(value, height);
+    return { ok: true, height, sure };
 }
 
 // The sentences about socialGraph: keys safe as pointer segments, and the ids of its edges (aId, bId) and open slots (ownerId) people ids.
@@ -61,13 +82,24 @@ function ownProblems(slice) {
     return errors;
 }
 
-function plain(value, depth = 0) {
-    if (depth > 40) return false;
-    if (value === null || ['string', 'boolean'].includes(typeof value)) return true;
-    if (typeof value === 'number') return Number.isFinite(value);
-    if (Array.isArray(value)) return value.every(item => plain(item, depth + 1));
-    if (!isObject(value) || Object.getPrototypeOf(value) !== Object.prototype) return false;
-    return Object.values(value).every(item => plain(item, depth + 1));
+const plain = value => plainIn(value, 0).ok;
+function plainIn(value, depth) {
+    if (depth > MAX_DEPTH) return CUT;
+    if (value === null || typeof value === 'string' || typeof value === 'boolean') return leaf(true);
+    if (typeof value === 'number') return leaf(Number.isFinite(value));
+    if (!Array.isArray(value) && (!isObject(value) || Object.getPrototypeOf(value) !== Object.prototype)) return CUT;
+    const known = plainSound.get(value);
+    if (known !== undefined && depth + known <= MAX_DEPTH) return { ok: true, height: known, sure: true };
+    let height = 0;
+    let sure = Object.isFrozen(value);
+    for (const item of Array.isArray(value) ? value : Object.values(value)) {
+        const inner = plainIn(item, depth + 1);
+        if (!inner.ok) return CUT;
+        height = Math.max(height, inner.height + 1);
+        sure &&= inner.sure;
+    }
+    if (sure) plainSound.set(value, height);
+    return { ok: true, height, sure };
 }
 
 /** The problems with a people slice, as a list of sentences (empty when it is sound). */

@@ -48,10 +48,11 @@ const SCREEN_TABS = Object.freeze(['inventory', 'scene']);
  * `flagOn(name)`: the internal rollout flags (off by default).
  * `assist`: the assist part (pre-roll classifier, after-reply extractor; both off by default).
  */
-export function createCoreModule({ hooks = () => [], settings = () => ({}), packs = livePacks, command, query, assist = null, hookEntries = null, problem = null, extras = null, timeline = () => null, dataModules = {}, flagOn = () => false, interaction = () => null } = {}) {
+export function createCoreModule({ hooks = () => [], settings = () => ({}), setting = null, packs = livePacks, command, query, assist = null, hookEntries = null, problem = null, extras = null, timeline = () => null, dataModules = {}, flagOn = () => false, interaction = () => null } = {}) {
     const core = createCorePart({ hooks, settings, hookEntries, problem, query, persona: () => extras?.persona?.() ?? '', readers: () => extras?.readers?.() ?? null, greetingOnly: () => extras?.greetingOnly?.() ?? null, chatEmpty: () => extras?.chatEmpty?.() === true, economy: () => (typeof packs.economy === 'function' ? packs.economy() : null), youRank: () => youRankOf(typeof packs.packs?.packs === 'function' ? packs.packs.packs() : [], packs.packs?.own?.read?.().rankLabel) });
-    // The reader's cap on Inner chatter lines a reply (1 to 10; 3 unless set).
-    const chatterCapNow = () => { try { return chatterCap(settings()?.chatterMax); } catch { return chatterCap(); } };
+    // The reader's cap on Inner chatter lines a reply (1 to 10; 3 unless set). `setting(key)` reads the one key (the whole settings read can
+    // replay the story for the pack's currency, and the capture asks this on every line).
+    const chatterCapNow = () => { try { return chatterCap(typeof setting === 'function' ? setting('chatterMax') : settings()?.chatterMax); } catch { return chatterCap(); } };
     const events = createEventsPart({
         ...(command ? { command } : {}),
         ...(query ? { query } : {}),
