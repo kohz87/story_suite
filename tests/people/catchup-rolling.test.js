@@ -21,12 +21,12 @@ function rig({ every = 4, people = 1 } = {}) {
     const part = createCatchUpPart({}, deps);
     let n = 0;
     // (a record per person, and the turn the reply handler counts)
-    const known = ids => { for (const id of ids) if (!state.npcs.some(npc => npc.id === id)) state.npcs.push({ id, name: `Person ${id}` }); };
+    const known = ids => { for (const id of ids) if (!state.npcs.some(npc => npc.id === id)) state.npcs.push({ id, name: `Person${id}` }); };
     // (the picked Refreshes run after the reply, as live: a take is the story's once its call is sent)
     // (`said`: who the reply's story text names; the older tests name everyone who is here, so the quiet-person rule does not come into them)
     const next = async (present, said = present) => {
         const at = chat.length;
-        chat.push({ name: 'Narrator', mes: `reply ${n += 1} ${said.map(id => `Person ${id}`).join(' and ')}`, is_user: false, sid: `s${n}` });
+        chat.push({ name: 'Narrator', mes: `reply ${n += 1} ${said.map(id => `Person${id}`).join(' and ')}`, is_user: false, sid: `s${n}` });
         known(present);
         state.turn += 1;
         const due = part.noteCaptureCatchUp('chat', present, at);

@@ -11,7 +11,9 @@ export function marksFor(state, id) {
     const kept = isMap(state?.refreshMarks) && Object.hasOwn(state.refreshMarks, id) ? state.refreshMarks[id] : null;
     const marks = { ...(isMap(kept) ? kept : {}) };
     const past = at => Number.isInteger(at) && at <= turn;
-    for (const key of ['since', 'manual', 'last', 'news']) if (!past(marks[key])) delete marks[key];
+    for (const key of ['since', 'manual', 'last']) if (!past(marks[key])) delete marks[key];
+    if (Number.isInteger(marks.news) && marks.news > turn) marks.news = turn;   // (a news turn from the future is read as news now: the safe side, the person stays eligible)
+    else if (!past(marks.news)) delete marks.news;
     if (marks.last === undefined) delete marks.here;
     for (const key of ['seen', 'took']) {
         marks[key] = (Array.isArray(marks[key]) ? marks[key] : []).filter(past);

@@ -8,7 +8,7 @@
 import { getSettings } from '../settings/runtime-settings.js';
 import { chatContext, latestMessageId } from './runtime-scan-helpers.js';
 import { pickRolling } from './catchup-pick.js';
-import { newsIds } from './catchup-news.js';
+import { newsIds, stringsIn } from './catchup-news.js';
 import { setRoll } from './catchup-history.js';
 import { markRefresh, noteReply, returnRefresh, rollHistory } from './refresh-marks.js';
 import { captureJournalEntry } from '../runtime/runtime-narration.js';
@@ -72,7 +72,7 @@ export function createCatchUpPart(rt, deps) {
         if (rolling) {
             if (!setRoll(state, chat, messageId, 'seen', seen)) return [];
             // Who the reply's story text or NPC State lines name: only they give a Refresh something new to read (catchup-news.js).
-            const news = newsIds(state.npcs, [chat[messageId]?.mes, JSON.stringify(captureJournalEntry(state, chat, messageId)?.parsed ?? '')]);
+            const news = newsIds(state.npcs, [chat[messageId]?.mes, stringsIn(captureJournalEntry(state, chat, messageId)?.parsed).join('\n')]);
             setRoll(state, chat, messageId, 'news', news);
             noteReply(state, { seen, news }, every);
         }

@@ -5,6 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - NPC State: the quiet automatic Refresh skips a person who has not been named or changed since their last Refresh, so it makes fewer model calls and the next person gets the slot.
+- NPC State: a person the story calls by first name only, or by a name written without spaces, now counts as named, so the quiet Refresh does not skip them.
 - Skills: a power you use or name yourself for the first time is now added as a new skill, like one the story teaches.
 - Rolls: a regenerate after you add a skill asks the roll picker again, so the roll uses the new skill instead of the old guess.
 - Faster all round: opening a chat, editing a message, Re-read and each reply take noticeably less time, with the same story and prompts.
