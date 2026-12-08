@@ -5,7 +5,7 @@ import { afterCues } from './cue.js';
 import { kindWords } from './kind.js';
 
 // Words of ordinary prose that a calling or a lead happens to use: they never open the gate on their own.
-const COMMON = new Set(['long', 'watch', 'iron', 'card', 'candidate', 'chain', 'cell', 'runner', 'sharp', 'guard', 'captain', 'knife', 'night', 'dark', 'grey', 'gray', 'pale', 'calm', 'warm', 'cold', 'tired', 'proud', 'gentle', 'stranger', 'keeper', 'people', 'village', 'frontier', 'city', 'great', 'noble', 'self', 'taught', 'spell', 'grammar', 'free', 'freed', 'broken', 'holds', 'roaming', 'little', 'small', 'tall', 'old', 'young', 'aging', 'dead', 'hair', 'quiet', 'loud', 'sworn', 'twenty', 'lost', 'thousand', 'sails', 'church', 'eternal', 'flame', 'eared', 'barge', 'barges', 'vargate', 'flower']);
+const COMMON = new Set(['long', 'watch', 'iron', 'card', 'candidate', 'chain', 'cell', 'runner', 'sharp', 'guard', 'captain', 'knife', 'night', 'dark', 'grey', 'gray', 'pale', 'calm', 'warm', 'cold', 'tired', 'proud', 'gentle', 'stranger', 'keeper', 'people', 'village', 'frontier', 'city', 'great', 'noble', 'self', 'taught', 'spell', 'grammar', 'free', 'freed', 'broken', 'holds', 'roaming', 'little', 'small', 'tall', 'old', 'young', 'aging', 'dead', 'hair', 'quiet', 'loud', 'sworn', 'twenty', 'lost', 'thousand', 'sails', 'church', 'eternal', 'flame', 'eared', 'barge', 'barges', 'vargate', 'flower', 'sell', 'sells', 'head']);
 /** The words a person is sought by: a telling word of their calling and of the lead of their `about`, common prose words out. */
 export function gateWords(entry) {
     const { calling, lead } = kindWords(entry);

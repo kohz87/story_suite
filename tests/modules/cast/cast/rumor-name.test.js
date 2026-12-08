@@ -22,7 +22,7 @@ test('FU137: sought "the village sealer" from the Reach: the narrator\'s line na
     const host = await castHost({ source: castSource([temiwa]), model });
     try {
         await host.send('Hello.', said('Dawn in the Reach.', OPEN));
-        await host.send('We haul the cart back to the Watchhouse, looking for the village sealer.', said('The cart creaks.'));
+        await host.send('We haul the cart back to the Watchhouse; tell the runner to find the captain and the village sealer.', said('The cart creaks.'));
         await settle();
         await host.send('I look around.', said('Quiet.'));
         assert.equal(people(host)['ersveil:temiwa'].met, null);
