@@ -5,7 +5,7 @@ import { CALL_HEADER, effortFor } from './call-kind.js';
 // SillyTavern forwards `reasoning_effort` to a Custom (OpenAI-compatible) endpoint only for a few model names, so the value also goes in
 // the preset's "include in body" text, where it always reaches the endpoint, as the word a provider reads ('min' is SillyTavern's own word).
 const WIRE = Object.freeze({ min: 'minimal', low: 'low' });
-const OWN_THINKING = /^(reasoning_effort|reasoning|thinking)$/i;
+const OWN_THINKING = /^(reasoning_effort|reasoning|thinking|thinking_budget|enable_thinking|include_reasoning|chat_template_kwargs)$/i;
 
 /** The owner's own text for a preset key, as SillyTavern sends it (the preset's value, else the live setting; macros filled), or null when it cannot be read. */
 function ownText(ctx, profile, key) {
