@@ -39,12 +39,12 @@ function host({ preset = {}, live = {}, api = 'custom', profile = {}, noYaml = f
 const ask = (request = {}) => stModelCall('hello', { profile: 'Cheap', role: 'quick', module: 'story-director arc judge', ...request });
 const extraOf = h => h.sent[0][4];
 
-test('quick asks for the least thinking, with the kind header, over the owner\'s empty preset text', async () => {
+test('quick asks for low thinking, with the kind header, over the owner\'s empty preset text', async () => {
     const h = host();
     await ask();
     const extra = extraOf(h);
-    assert.equal(extra.reasoning_effort, 'minimal');
-    assert.deepEqual(JSON.parse(extra.custom_include_body), { reasoning_effort: 'minimal' });
+    assert.equal(extra.reasoning_effort, 'low');
+    assert.deepEqual(JSON.parse(extra.custom_include_body), { reasoning_effort: 'low' });
     assert.deepEqual(JSON.parse(extra.custom_include_headers), { 'X-Story-Suite-Call': 'judge' });
     assert.deepEqual(h.sent[0].slice(0, 4).map(item => (typeof item === 'object' && !Array.isArray(item) ? Object.keys(item).sort() : item)).length, 4);
 });
@@ -54,7 +54,7 @@ test('background and other roles ask for low', async () => {
     await ask({ role: 'background', module: '', feature: 'story-director.arc' });
     assert.equal(extraOf(h).reasoning_effort, 'low');
     assert.equal(JSON.parse(extraOf(h).custom_include_headers)['X-Story-Suite-Call'], 'arc');
-    assert.equal(effortFor('quick'), 'min');
+    assert.equal(effortFor('quick'), 'low');
     assert.equal(effortFor(''), 'low');
 });
 
@@ -62,7 +62,7 @@ test('the owner\'s own headers and body keys are kept (list and map forms, macro
     const h = host({ preset: { custom_include_headers: '- X-Mine: {{who}}\n- X-Other: 2', custom_include_body: 'top_k: 5\nmin_p: 0.1' } });
     await ask();
     assert.deepEqual(JSON.parse(extraOf(h).custom_include_headers), { 'X-Mine': 'Ada', 'X-Other': 2, 'X-Story-Suite-Call': 'judge' });
-    assert.deepEqual(JSON.parse(extraOf(h).custom_include_body), { top_k: 5, min_p: 0.1, reasoning_effort: 'minimal' });
+    assert.deepEqual(JSON.parse(extraOf(h).custom_include_body), { top_k: 5, min_p: 0.1, reasoning_effort: 'low' });
 });
 
 test('a preset without the key falls back to the live setting; the preset\'s own empty key wins', async () => {
@@ -90,7 +90,7 @@ test('text that cannot be read sends no header and no effort and replaces nothin
     h = host({ preset: { custom_include_headers: 'X-Mine: 1' }, noYaml: true });
     await ask();
     assert.equal(Object.hasOwn(extraOf(h), 'custom_include_headers'), false);
-    assert.equal(extraOf(h).reasoning_effort, 'minimal');
+    assert.equal(extraOf(h).reasoning_effort, 'low');
     h = host({ preset: { custom_include_headers: 'X-Mine: 1' } });
     h.ctx.getPresetManager = () => { throw new Error('no manager'); };
     await ask();

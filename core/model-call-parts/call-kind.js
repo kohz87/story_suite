@@ -28,5 +28,9 @@ export function npcCallKind(label) {
     return KINDS.includes(text) ? text : 'other';
 }
 
-/** The effort a role asks for, in SillyTavern's words ('min' is its lowest): the quick role the least, every other call 'low'. */
-export const effortFor = role => (role === 'quick' ? 'min' : 'low');
+// 'low' for every role for now (8 Dec): the level the helper profiles already use, so no endpoint refuses the word; the quick role can
+// take 'min' (sent as 'minimal') once the endpoint is known to accept it.
+const QUICK_EFFORT = 'low';
+
+/** The effort a role asks for, in SillyTavern's words ('min' is its lowest): the quick role QUICK_EFFORT, every other call 'low'. */
+export const effortFor = role => (role === 'quick' ? QUICK_EFFORT : 'low');
