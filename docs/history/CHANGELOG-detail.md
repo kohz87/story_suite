@@ -2,6 +2,10 @@ This is the detailed record of every change, kept as it was written; the short l
 
 # Changelog
 
+## Unreleased (detail)
+
+- **Speed and cleanup pass (owner, 8 Dec: "faster and cleaner").** Measured with scripts/dryrun record on three of the owner's chats (Node, a cold host per reply, Re-reads and the history steps): 12.1-12.4 s -> 9.0 s on the newest Type0 chat; records identical to 0.1.10, history steps included. (1) validatePeople remembers frozen branches it found sound (by object, with their height, so the 40-level cut holds; a list's holes are passed over as some()/every() did). (2) The chronicle's codePoints counts without an array; textOk skips the count for text no longer than its cap. (3) settings.value(id, key) reads one key through the rule overlay and pack currency; the chatter cap uses it (its whole read called store.head() for the pack currency on every capture line). (4) parsePath remembers recent paths' keys, each read a copy. Cleanup: 15 files nothing reached (skill-slot helpers, the old screen scroll helper, three chronicle facades, the keepsake gear join left from the built-in RPG, owner-id, stat-labels, the More and Spoiler kit parts) and two of their tests removed (backup scratch/backups/2026-12-08-dead-code); readInt, profileSelect, profileNote, STARTER_IDS, isKnown and BUILT_TABS removed; 104 names used only in their own file no longer exported. Tests: tests/core/fast-reads.test.js, tests/people/validate-memo.test.js, tests/modules/world/chronicle-code-points.test.js.
+
 ## 0.1.10 (detail) — 8 Dec 2026
 
 - NPC State lines rule, forms (owner approved 7 Dec): after "…when they return to their own body, write | form: own." adds "A look: is only the body they are in now; never describe another form in the same look." (a played chat wrote both a drake's and a human body into the human form's look). Goldens re-recorded for this line only.
