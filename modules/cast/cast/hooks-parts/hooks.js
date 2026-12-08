@@ -9,6 +9,7 @@ import { ask, fightOn, linksOf, packName, partyPlace, presentKeys, roadsOf, seen
 import { MAX_PEOPLE_ASKED, MAX_SOUGHT, MAX_TOKENS, castRequest, readCast, touches } from '../plan.js';
 import { kindWords } from '../sought.js';
 import { CALL_MS, FEATURE, castOn } from '../settings.js';
+import { bothRequest, splitBoth } from '../plan-parts/both.js';
 import { callOnce } from '../plan-parts/call-once.js';
 import { readyPlan } from '../plan-parts/ready.js';
 import { askedAbout, batchKey, chooseMeetings, chooseRumor, dueMove, fingerprint, judgeKey, meetingAt, metInTheStory, moveReach, movable, paceOf, placedOf, refsOf, seekable, sortComes, unshown } from '../world.js';
@@ -95,12 +96,9 @@ const withHere = (lines, slice, frame) => {
 
 /** The plans the hooks share (in memory), and the counters tests read. */
 export function createCastHooks({ plans }) {
-    // Asks the planner for `mode` over `people`, keeping the answer under `key`.
-    function askPlanner(view, frame, key, mode, list, due) {
-        const model = view?.model;
-        if (typeof model?.callModel !== 'function') return null;
+    // What a move-mode call (batch or judge) is asked and how its answer is read.
+    function moveBits(view, frame, mode, list, due) {
         const asked = list.slice(0, MAX_PEOPLE_ASKED);
-        const refs = refsOf(asked);
         const allow = {
             come: new Set(asked.filter(item => !item.met && item.entry.drawnTo.length).map(item => item.key)),
             die: new Set(mode === 'batch' ? asked.filter(item => item.mayDie).map(item => item.key) : []),
@@ -112,11 +110,34 @@ export function createCastHooks({ plans }) {
             place: whereText(frame),
             places: placesOf(frame.query), recent: recentStory(view?.model?.chat?.()),
         });
+        return { request, refs: refsOf(asked), allow };
+    }
+    const moveResult = (mode, text, bits) => {
+        const read = readCast(text, { refs: bits.refs, allow: bits.allow });
+        return mode === 'judge' ? { ok: true, moves: [], comes: read.comes, died: [] } : { ok: true, ...read };
+    };
+
+    // What a 'sought' call is asked and how its answer is read.
+    function soughtBits(frame, list, texts) {
+        const asked = list.slice(0, MAX_SOUGHT);
+        const request = castRequest({
+            mode: 'sought', now: frame.calendar?.text ?? '', place: whereText(frame), texts,
+            people: asked.map(item => ({ ref: item.ref, name: item.person.name, goal: item.entry.goal, routine: item.entry.routine, where: item.person.where, kind: kindWords(item.entry), met: false })),
+        });
+        const allow = { seek: new Set(asked.map(item => item.key)), kind: new Map(asked.map(item => [item.key, item.entry])) };
+        return { request, refs: refsOf(asked), allow };
+    }
+    // The cited words must stand in the reader's message or the reply as they were when the planner read them (readCast refuses others).
+    const soughtResult = (text, bits, texts) => ({ ok: true, moves: [], comes: [], died: [], sought: readCast(text, { refs: bits.refs, allow: bits.allow, texts: [texts.reader, texts.reply] }).sought ?? [] });
+
+    // Asks the planner for `mode` over `people`, keeping the answer under `key`.
+    function askPlanner(view, frame, { key, mode, list, due }) {
+        const model = view?.model;
+        if (typeof model?.callModel !== 'function') return null;
+        const bits = moveBits(view, frame, mode, list, due);
         const entry = plans.start(key, async () => {
-            const result = await callOnce(model, planCall(model, request));
-            if (!result?.ok) return { ok: false };
-            const read = readCast(result.text, { refs, allow });
-            return mode === 'judge' ? { ok: true, moves: [], comes: read.comes, died: [] } : { ok: true, ...read };
+            const result = await callOnce(model, planCall(model, bits.request));
+            return result?.ok ? moveResult(mode, result.text, bits) : { ok: false };
         });
         // The story minute a batch was asked up to: the clock may be further on by the time its answer is used.
         if (due) entry.to ??= due.to;
@@ -124,25 +145,40 @@ export function createCastHooks({ plans }) {
     }
 
     // Asks the planner whether the reader's message (or the story's last reply) looks for the kind of person one of `list` is.
-    function askSought(view, frame, print, list, texts) {
-        const key = soughtKey(print, texts);
+    function askSought(view, frame, { key, print, list, texts }) {
         const model = view?.model;
         if (typeof model?.callModel !== 'function') return null;
-        const asked = list.slice(0, MAX_SOUGHT);
-        const refs = refsOf(asked);
-        const request = castRequest({
-            mode: 'sought', now: frame.calendar?.text ?? '', place: whereText(frame), texts,
-            people: asked.map(item => ({ ref: item.ref, name: item.person.name, goal: item.entry.goal, routine: item.entry.routine, where: item.person.where, kind: kindWords(item.entry), met: false })),
-        });
-        const allow = { seek: new Set(asked.map(item => item.key)), kind: new Map(asked.map(item => [item.key, item.entry])) };
+        const bits = soughtBits(frame, list, texts);
         return plans.start(key, async () => {
             // The calls run one after another: a question whose turn comes after the story has left it behind is not sent.
             if (!soughtReadable(view.model.chat?.(), print, key)) return { unasked: true };
-            const result = await callOnce(model, planCall(model, request));
-            if (!result?.ok) return { ok: false };
-            // The cited words must stand in the reader's message or the reply as they were when the planner read them (readCast refuses others).
-            return { ok: true, moves: [], comes: [], died: [], sought: readCast(result.text, { refs, allow, texts: [texts.reader, texts.reply] }).sought ?? [] };
+            const result = await callOnce(model, planCall(model, bits.request));
+            return result?.ok ? soughtResult(result.text, bits, texts) : { ok: false };
         });
+    }
+
+    // Both are due on this reply: one call answers both, each answer kept under its own key (so neither is asked again). A sought question
+    // the story has left behind by the time the call's turn comes is left out of it (the cast's question goes as it would alone).
+    function askBoth(view, frame, move, seek) {
+        const model = view?.model;
+        if (typeof model?.callModel !== 'function') return null;
+        const mine = moveBits(view, frame, move.mode, move.list, move.due);
+        const theirs = soughtBits(frame, seek.list, seek.texts);
+        const shared = { joined: false, parts: null };
+        const entry = plans.start(move.key, async () => {
+            shared.joined = soughtReadable(view.model.chat?.(), seek.print, seek.key);
+            const result = await callOnce(model, planCall(model, shared.joined ? bothRequest(mine.request, theirs.request) : mine.request));
+            if (!result?.ok) return { ok: false };
+            if (!shared.joined) return moveResult(move.mode, result.text, mine);
+            shared.parts = splitBoth(result.text);
+            return shared.parts.move === null ? { ok: false } : moveResult(move.mode, shared.parts.move, mine);
+        });
+        if (move.due) entry.to ??= move.due.to;
+        plans.start(seek.key, async () => {
+            if (!shared.joined) return { unasked: true };
+            return shared.parts?.sought == null ? { ok: false } : soughtResult(shared.parts.sought, theirs, seek.texts);
+        });
+        return entry;
     }
 
     // The sought people for the reply being written: what the planner has answered, as asked after the last reply. Never asked or waited for
@@ -169,18 +205,19 @@ export function createCastHooks({ plans }) {
         return movable(slice, frame.cast, { to: due.to, present: frame.present, pinned: frame.pinned, unmetDie: frame.settings.unmetDie });
     }
 
-    /** `afterReceive(view)`: asks the planner in the background when the cast is due to move or a goal may have been touched. */
-    function afterReceive(view) {
-        if (!castOn(view)) return undefined;
-        if (typeof view?.model?.callModel !== 'function') return undefined;
-        const frame = frameOf(view);
-        if (frame.cast.listed && frame.cast.entries.length) {
-            // The reader may be looking for a kind of person: asked of the planner now, used by the next reply.
-            const texts = soughtTexts(view?.model?.chat?.());
-            const list = texts ? seekable(frame.slice, frame.cast, { present: frame.present, pinned: frame.pinned, text: texts.reader }) : [];
-            if (list.length) askSought(view, frame, fingerprint(frame.slice, chatId()), list, texts);
-        }
-        if (!frame.cast.listed || !frame.cast.entries.length || !isInt(frame.now)) return undefined;
+    // The sought question this reply raises (the reader may be looking for a kind of person), or null.
+    function soughtDue(view, frame) {
+        if (!frame.cast.listed || !frame.cast.entries.length) return null;
+        const texts = soughtTexts(view?.model?.chat?.());
+        const list = texts ? seekable(frame.slice, frame.cast, { present: frame.present, pinned: frame.pinned, text: texts.reader }) : [];
+        if (!list.length) return null;
+        const print = fingerprint(frame.slice, chatId());
+        return { key: soughtKey(print, texts), print, list, texts };
+    }
+
+    // The cast's own question this reply raises (a batch when the story day changed, else a judge of goals the story touched), or null.
+    function moveDue(view, frame) {
+        if (!frame.cast.listed || !frame.cast.entries.length || !isInt(frame.now)) return null;
         const slice = frame.slice;
         const print = fingerprint(slice, chatId());
         const due = dueMove(slice, frame.now);
@@ -191,15 +228,29 @@ export function createCastHooks({ plans }) {
             // is in: a call still out is left to finish (it is used if the clock gets that far again).
             const held = plans.peek(key);
             if (held?.to > due.to && plans.drop(key)) console.info('[Story Suite] cast: a planner answer about a later time than the story now says is not used; asking again');
-            if (list.length) askPlanner(view, frame, key, 'batch', list, due);
-            return undefined;
+            return list.length ? { key, mode: 'batch', list, due } : null;
         }
         // Between two moves: a goal the story just came near.
         // The planner is asked as before when the story came near a goal; whether it may act is the code's (`sortComes`: a real link, within reach).
         const recent = recentStory(view?.model?.chat?.());
         const eligible = movable(slice, frame.cast, { present: frame.present, pinned: frame.pinned }).filter(item => !item.met && item.entry.drawnTo.length);
         const touched = eligible.filter(item => touches(item.entry.drawnTo, recent));
-        if (touched.length) askPlanner(view, frame, judgeKey(print, frame.now), 'judge', touched, null);
+        return touched.length ? { key: judgeKey(print, frame.now), mode: 'judge', list: touched, due: null } : null;
+    }
+
+    /** `afterReceive(view)`: asks the planner in the background when the cast is due to move or a goal may have been touched (both due: one call). */
+    function afterReceive(view) {
+        if (!castOn(view)) return undefined;
+        if (typeof view?.model?.callModel !== 'function') return undefined;
+        const frame = frameOf(view);
+        // The reader's question is asked of the planner now, used by the next reply.
+        const seek = soughtDue(view, frame);
+        const move = frame.cast.listed && frame.cast.entries.length && isInt(frame.now) ? moveDue(view, frame) : null;
+        if (seek && move && !plans.peek(seek.key) && !plans.peek(move.key)) askBoth(view, frame, move, seek);
+        else {
+            if (seek) askSought(view, frame, seek);
+            if (move) askPlanner(view, frame, move);
+        }
         return undefined;
     }
 
