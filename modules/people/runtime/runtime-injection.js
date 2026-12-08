@@ -14,6 +14,11 @@ import { namesakes } from '../meters/npc-meters-parts/namesakes.js';
 import { injectDepthOf, getSettings, effectiveCustomFieldNames, rpgIsOn } from '../settings/runtime-settings.js';
 import { narrationCaptureEnabled, replayScope } from '../calls/runtime-scan-helpers.js';
 import { peoplePrompts } from '../prompt-texts.js';
+import { pageHandles } from './handles.js';
+
+// The text an injection is built from is read in one read scope (adapter/list-memo.js): the build only reads, so every dossier and meter
+// lookup in it shares one people list instead of building it again per lookup. Without the hosted adapter it runs as it is.
+const readScoped = fn => (typeof pageHandles.readScope === 'function' ? pageHandles.readScope(fn) : fn());
 
 export function createInjectionPart(rt, deps) {
     const { CAPTURE_PROMPT_DEPTH, CAPTURE_PROMPT_KEY, CAPTURE_RULES_KEY, chatHydrationStatus, getChatKey, getChatState, hostedMeterView, hostedNotePromptOptions, awayReturnNotes, grownSinceNote, LEGACY_PROMPT_KEYS, PROMPT_KEY, scenePresenceView, adapterMeters } = deps;
@@ -126,9 +131,12 @@ export function createInjectionPart(rt, deps) {
         const armed = rt.narrationCaptureArmed === injectionKey && narrationCaptureEnabled(settings);
         const rulesSent = narrationCaptureEnabled(settings) && !rt.captureRulesWithheld;
         if (!settings.inject && !armed && !rulesSent) return clear('"Inject present NPC state" is off.');
-        const namedNpcIds = namedByPlayerNpcIds(state);
-        const { noteOptions, ...parts } = captureParts(state, settings, { armed, rulesSent, namedNpcIds });
-        const prompt = settings.inject ? liveInjectionText(state, settings, { namedNpcIds, transcript, saidBeside: parts.context }) : '';
+        const { namedNpcIds, noteOptions, parts, prompt } = readScoped(() => {
+            const namedNpcIds = namedByPlayerNpcIds(state);
+            const { noteOptions, ...parts } = captureParts(state, settings, { armed, rulesSent, namedNpcIds });
+            const prompt = settings.inject ? liveInjectionText(state, settings, { namedNpcIds, transcript, saidBeside: parts.context }) : '';
+            return { namedNpcIds, noteOptions, parts, prompt };
+        });
         const capture = parts.context;
         const present = (state.npcs || []).filter(npc => npc?.present);
         const depth = injectDepthOf(settings);
