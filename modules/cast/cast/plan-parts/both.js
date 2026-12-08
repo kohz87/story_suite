@@ -20,14 +20,21 @@ export function bothRequest(move, sought) {
     return { system: BOTH_SYSTEM, prompt };
 }
 
-const MARKER = /^[\s#>*_-]*sought\s*:[\s*_]*(.*)$/im;
+// The second part's marker: "Sought:" (bold, heading or quote marks around it, the colon in or out of the bold), or the prompt's own
+// "Question 2 (Sought):" / "Part two:" heading. A bare "Sought" without a colon is not one (it is told apart from prose that way).
+const MARKER = /^[\s#>*_-]*(?:(?:question|part)[ \t]*(?:2|two)\b[ \t*_.):-]*(?:\([ \t]*sought[ \t]*\)[ \t*_]*:?[ \t*_]*)?|\(?sought\)?[ \t*_]*\)?[ \t]*:[ \t*_]*)(.*)$/gim;
 const answered = text => /^\W*(?:[~>!?]|none\b)/im.test(text);
 
-/** The answer cut into its two parts: `{ move, sought }`, each the text of its part or null when that part is missing (no `Sought:` line, or nothing under a part). */
+/**
+ * The answer cut into its two parts: `{ move, sought }`, each the text of its part or null when that part is missing. It splits at the first
+ * marker with an answer before it. With no marker, a `?` line is the sought part. Part one in prose only is an empty answer, as when sent alone.
+ */
 export function splitBoth(text) {
     const clean = stripThinking(text);
-    const found = MARKER.exec(clean);
-    const move = found ? clean.slice(0, found.index) : clean;
-    const sought = found ? `${found[1]}\n${clean.slice(found.index + found[0].length)}` : '';
-    return { move: answered(move) ? move : null, sought: found && answered(sought) ? sought : null };
+    const all = [...clean.matchAll(MARKER)];
+    const found = all.find(m => answered(clean.slice(0, m.index))) ?? all[0];
+    if (!found) return { move: answered(clean) ? clean : null, sought: /^\W*\?/m.test(clean) ? clean : null };
+    const move = clean.slice(0, found.index);
+    const sought = `${found[1]}\n${clean.slice(found.index + found[0].length)}`;
+    return { move: /\S/.test(move) ? move : null, sought: answered(sought) ? sought : null };
 }
