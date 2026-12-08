@@ -32,7 +32,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
         };
     }
 
-    async function backfillNpcFromHistory(request, messageId = null, { automatic = false, retried = false, parallel = false, batch = null, answer = null } = {}) {
+    async function backfillNpcFromHistory(request, messageId = null, { automatic = false, retried = false, parallel = false, batch = null, answer = null, answerFingerprint } = {}) {
         const settings = getSettings();
         const ctx = getContext();
         const chatKey = getChatKey();
@@ -86,6 +86,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
             chatKey, ctx, prompt, messageId, notes, captureMessageId: request.requestedMessageId,
             ...(Number.isInteger(request.requestedMessageId) ? { requestIndex: request.requestedMessageId } : {}),
             id: request.npcId,
+            answerFingerprint,
             answer,   // (a batched fill-in's answer for this person: used as the model's reply; the pass otherwise runs as the single call does)
             label: `backfill for ${request.label}`,
             systemPrompt: "You are NPC State Delta's isolated dossier backfill scanner. Use only the supplied scanner payload. Return only the requested JSON object.",

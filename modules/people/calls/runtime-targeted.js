@@ -113,6 +113,7 @@ export function createTargetedPart(rt, deps) {
         setScanIndicator(true);
         job.setIndicator?.(true);
         try {
+            if (job.answer && job.answerFingerprint !== undefined && operation.targetFingerprint !== job.answerFingerprint) return TARGET_CHANGED;   // their record moved since the batch call ended
             const journaled = replayScope() && captureJournalEntry(replayScope(), ctx.chat || [], job.captureMessageId);
             const replayFill = journaled?.[job.captureKind || 'fills']?.[id];
             if (!replayFill && !job.answer) job.onCall?.();   // from here on the model has been asked
@@ -316,9 +317,9 @@ export function createTargetedPart(rt, deps) {
 
     const { refreshNpcFromChat } = createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, targetedRowFor, refreshChangedFields });
     const { backfillNpcFromHistory } = createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase, scopeTargetedChannels });
-    const { batchKeyOf, batchFillAnswers } = createFillBatchPart(rt, deps, { prepareCanonicalScanBase });
+    const { batchKeyOf, batchFillAnswers, batchMaxPeople } = createFillBatchPart(rt, deps, { prepareCanonicalScanBase });
     const { processPendingBackfillsInner } = createBackfillQueuePart({
-        ...deps, backfillNpcFromHistory, batchKeyOf, batchFillAnswers, batchMiss: BATCH_MISS,
+        ...deps, backfillNpcFromHistory, batchKeyOf, batchFillAnswers, batchMaxPeople, batchMiss: BATCH_MISS,
         replayLacksFill: request => {
             const saved = replayScope() && captureJournalEntry(replayScope(), getContext().chat || [], request.requestedMessageId);
             return Boolean(saved?.parsed && !saved.fills?.[request.npcId]);

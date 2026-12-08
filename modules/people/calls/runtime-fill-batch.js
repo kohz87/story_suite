@@ -7,11 +7,12 @@ import { isScannerRoutingError } from './scanner-routing.js';
 import { automaticBackfillStillRelevant } from './scan-context.js';
 import { BACKFILL_RESPONSE_LENGTH, generateParsedNpcJson } from './scanner-request.js';
 import { recentTranscript, currentExchangeTranscript, refreshMessageGate } from '../transcript/transcript.js';
-import { buildBackfillBatchPrompt, parseScanJson } from '../core/core.js';
+import { buildBackfillBatchPrompt } from '../core/core.js';
 import { getSettings, effectiveCustomFieldNames } from '../settings/runtime-settings.js';
 import { fillAllowed } from '../appearance/appearance-fill.js';
 import { FILL_REASON } from '../meters/npc-lines-parts/fill-in.js';
 import { chatLineage } from '../lineage/index.js';
+import { answerFor } from './fill-batch-answer.js';
 import { peoplePrompts } from '../prompt-texts.js';
 
 // (the same text as the single backfill's, so a batch is the same kind of request to the provider)
@@ -29,28 +30,27 @@ export function createFillBatchPart(rt, deps, { prepareCanonicalScanBase }) {
         return notes?.watch?.length ? null : `${request.requestedMessageId}|${notes?.layered ? 1 : 0}`;
     }
 
-    // The answer of one person: the value under their key (their id, else their name), as a scan result of its own; null when it is not one.
-    function answerFor(parsed, request, npc) {
-        const wanted = new Set([request.npcId, request.label, npc?.name].filter(Boolean).map(value => String(value).toLowerCase()));
-        const key = Object.keys(parsed).find(name => name === request.npcId) ?? Object.keys(parsed).find(name => name !== 'npcs' && wanted.has(name.toLowerCase()));
-        const value = key === undefined ? null : parsed[key];
-        if (!value || typeof value !== 'object' || !Array.isArray(value.npcs)) return null;
-        try { return parseScanJson(JSON.stringify(value)); } catch { return null; }
+    /** How many people one batch may hold: the call's response length is 3200 x people, so an owner's scanner maximum output below that makes it smaller (under 2: no batch). */
+    function batchMaxPeople() {
+        const cap = Number(getSettings().scannerMaxOutputTokens) || 0;
+        return cap > 0 ? Math.floor(cap / BACKFILL_RESPONSE_LENGTH) : Infinity;
     }
 
-    /** Asks once for the people of `requests`: { answers: Map(npcId -> scan result), stop } (stop: the route was cancelled or the chat moved; nothing was asked for or kept). */
+    /** Asks once for the people of `requests`: { answers: Map(npcId -> scan result), fingerprints, stop, asked, timedOut }.
+        stop: nothing was kept and the run ends (the chat is busy, not ready or moved, or the route was cancelled or timed out); asked: a model call was made; timedOut: it ran out of time. */
     async function batchFillAnswers(requests, messageId = null) {
-        const none = { answers: new Map(), stop: false };
-        const stop = { answers: new Map(), stop: true };
+        const result = extra => ({ answers: new Map(), fingerprints: new Map(), stop: false, asked: false, timedOut: false, ...extra });
+        const none = result();
+        const stop = result({ stop: true });
         const settings = getSettings();
         const ctx = getContext();
         const chatKey = getChatKey();
-        if (chatKey === 'no-chat') return none;
-        try { await ensureChatStateLoaded(chatKey); } catch { return none; }
-        if (getChatKey() !== chatKey || !requireReadyChatMutation('backfill a dossier', chatKey, { notify: false }) || isScanBusy(chatKey, { ignoreParallel: true })) return none;
+        if (chatKey === 'no-chat') return stop;
+        try { await ensureChatStateLoaded(chatKey); } catch { return stop; }
+        if (getChatKey() !== chatKey || !requireReadyChatMutation('backfill a dossier', chatKey, { notify: false }) || isScanBusy(chatKey, { ignoreParallel: true })) return stop;
         if (!await prepareCanonicalScanBase(chatKey, 'dossier backfill')) return none;
         await awayFromReplay(refreshMessageGate());
-        if (getChatKey() !== chatKey) return none;
+        if (getChatKey() !== chatKey) return stop;
         const state = getChatState(chatKey);
         const transcript = recentTranscript(settings.scanDepth);
         const members = requests.map(request => ({ request, existing: state.npcs.find(npc => npc.id === request.npcId) }))
@@ -72,7 +72,8 @@ export function createFillBatchPart(rt, deps, { prepareCanonicalScanBase }) {
         const label = `backfill batch of ${members.length}`;   // (a label with "backfill" keeps the compact JSON retry's memory limit and the fill-in call kind; no names in it)
         // The operation stands on the first person's record; every person's own record is compared after the call.
         const operation = beginScanOperation(chatKey, label, { npcId: members[0].request.npcId, indicator: 'backfill', parallel: true });
-        if (!operation) return none;
+        if (!operation) return isScanBusy(chatKey, { ignoreParallel: true }) ? stop : none;
+        let asked = false;
         const before = new Map(members.map(({ request }) => [request.npcId, targetFingerprint(chatKey, request.npcId)]));
         const lineage = chatLineage(ctx.chat || []);
         operation.sourceLineage = lineage;
@@ -80,22 +81,24 @@ export function createFillBatchPart(rt, deps, { prepareCanonicalScanBase }) {
         rt.runningTargetedPasses.add(operation);
         setScanIndicator(true);
         try {
+            asked = true;
             const { parsed } = await generateParsedNpcJson(ctx, { systemPrompt: BACKFILL_SYSTEM_PROMPT, prompt, responseLength: BACKFILL_RESPONSE_LENGTH * members.length, label, requestScope: operation.requestScope });
-            if (!scanOperationCurrent(chatKey, operation) || !await scanCanonicalBaseCurrent(chatKey, operation, 'dossier backfill')) return targetMoved(chatKey, operation) ? none : stop;
+            if (!scanOperationCurrent(chatKey, operation) || !await scanCanonicalBaseCurrent(chatKey, operation, 'dossier backfill')) return targetMoved(chatKey, operation) ? result({ asked }) : result({ stop: true, asked });
             if (getChatKey() !== chatKey || lineageMoved(lineage, chatLineage(getContext().chat || []), operation.sourceMessageId)) return stop;
             const answers = new Map();
             for (const { request, existing } of members) {
                 if (targetFingerprint(chatKey, request.npcId) !== before.get(request.npcId)) continue;   // changed while the call ran: their own call
-                const answer = answerFor(parsed, request, existing);
+                const answer = answerFor(parsed, request, existing, members);
                 if (answer) answers.set(request.npcId, answer);
             }
-            return { answers, stop: false };
+            return result({ answers, fingerprints: before, asked });
         } catch (error) {
             if (isScannerRoutingError(error) && (error.code === 'NPC_SCANNER_ROUTE_CANCELLED' || error.code === 'NPC_SCANNER_ROUTE_TIMEOUT')) {
-                return error.code === 'NPC_SCANNER_ROUTE_CANCELLED' && targetMoved(chatKey, operation) ? none : stop;
+                if (error.code === 'NPC_SCANNER_ROUTE_CANCELLED') return targetMoved(chatKey, operation) ? result({ asked }) : result({ stop: true, asked });
+                return result({ stop: true, asked, timedOut: true });   // (the queue marks them batch-tried: the next run asks one by one)
             }
             console.warn('[NPC State] the batched fill-in failed; each person takes their own call.', error?.message || error);
-            return none;
+            return result({ asked });
         } finally {
             rt.runningTargetedPasses.delete(operation);
             endScanOperation(chatKey, operation);
@@ -104,5 +107,5 @@ export function createFillBatchPart(rt, deps, { prepareCanonicalScanBase }) {
         }
     }
 
-    return { batchKeyOf, batchFillAnswers };
+    return { batchKeyOf, batchFillAnswers, batchMaxPeople };
 }

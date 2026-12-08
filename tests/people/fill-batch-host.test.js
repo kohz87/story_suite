@@ -12,6 +12,7 @@ const SCENE = async ({ reply, settings, mockState }) => {
     const mk = n => ({ name: n, present: true, role: 'adventurer', identityKind: 'proper_name', dossierSignal: 'persistent', dossierReason: 'named', directInteraction: true, relationshipImpact: 'none', relationshipDelta: ZERO });
     const row = name => ({ npcs: [{ name, present: true, role: 'ferry hand', overallAppearance: 'Tall and thin, ' + name + ' has grey eyes.', appearance: 'a grey coat', personality: 'Wry.', personalityState: 'refine', memories: [name + ' swore an oath at the gate.'], relationshipImpact: 'none', relationshipDelta: ZERO }] });
     settings.narrationCaptureCatchUp = 0;
+    if (MODE.maxOut) settings.scannerMaxOutputTokens = MODE.maxOut;
     const warnings = [];
     globalThis.toastr = { warning: text => warnings.push(String(text)), info() {}, error() {}, success() {} };
     await reply(names.join(' and ') + ' arrive.', { npcs: names.map(mk) });
@@ -29,7 +30,7 @@ const SCENE = async ({ reply, settings, mockState }) => {
         return JSON.stringify(row(name));
     };
     const stubs = names.map(name => ({ id: st().npcs.find(n => n.name === name).id, name }));
-    const at = mockState.context.chat.length - 2;
+    const at = mockState.context.chat.findIndex(message => !message.is_user && String(message.mes).startsWith(names.join(' and ')));   // the reply that made the people
     if (each) {
         for (const stub of stubs) { api().queueFills([stub], at); await reply('Quiet again.', { npcs: [] }); }
     } else {
@@ -55,7 +56,7 @@ test('two people of one reply: one batch call (prompt keys in queue order); each
     assert.deepEqual(single.seen.map(call => call.kind), ['single', 'single']);
     assert.deepEqual(batch.people, single.people, 'the same dossiers');
     assert.match(batch.people.Ferrin.overallAppearance, /grey eyes/);
-    assert.ok(Object.values(batch.fills).every(Boolean), 'each person has a journal fill: ' + JSON.stringify(batch.fills));
+    assert.ok(Object.values(batch.fills).every(fill => /grey eyes/.test(fill?.npcs?.[0]?.overallAppearance)), 'each person has a journal fill: ' + JSON.stringify(batch.fills));
     assert.deepEqual(batch.fills, single.fills, 'the journal holds what a single call\'s answer would');
     assert.deepEqual(batch.fills.Ilsa.npcs.map(item => item.name), ['Ilsa'], 'only their own answer, not the batch object');
 });
@@ -93,4 +94,12 @@ test('an answer that is not JSON (and its compact retry): everyone takes their o
     assert.deepEqual(r.warnings, []);
     assert.equal(r.pending, 0);
     assert.ok(NAMES.slice(0, 2).every(name => /grey eyes/.test(r.people[name].overallAppearance)));
+});
+
+test('a scanner maximum output of two people\'s worth: three people are asked as two and one', () => {
+    const r = run('batch-cap', { names: NAMES.slice(0, 3), maxOut: 6400 });
+    assert.deepEqual(r.seen.map(call => call.kind).sort(), ['batch', 'single']);
+    assert.deepEqual(r.seen.find(call => call.kind === 'batch').keys, NAMES.slice(0, 2));
+    const none = run('batch-cap-1', { names: NAMES.slice(0, 2), maxOut: 3200 });
+    assert.deepEqual(none.seen.map(call => call.kind), ['single', 'single']);
 });

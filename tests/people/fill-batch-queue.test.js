@@ -1,6 +1,7 @@
 // The queue's batching (fake passes, made-up names): who is grouped, the in-flight guard over every member for the whole batch, the single call for a miss.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { answerFor } from '../../modules/people/calls/fill-batch-answer.js';
 import { createBackfillQueuePart } from '../../modules/people/calls/runtime-backfill-queue.js';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -16,7 +17,7 @@ function rig({ names = ['Ferrin', 'Ilsa', 'Mott'], answered = names, rejected = 
         BACKFILL_MAX_ATTEMPTS: 3,
         batchMiss: MISS,
         batchKeyOf: request => (replay || request.batchTried || request.attempts ? null : '9|0'),
-        batchFillAnswers: async group => { log.push('batch:' + group.map(item => item.label).join('+')); await wait(batchMs); return { answers: new Map(group.filter(item => answered.includes(item.label)).map(item => [item.npcId, { npcs: [{ name: item.label }] }])), stop: false }; },
+        batchFillAnswers: async group => { log.push('batch:' + group.map(item => item.label).join('+')); await wait(batchMs); return { answers: new Map(group.filter(item => answered.includes(item.label)).map(item => [item.npcId, { npcs: [{ name: item.label }] }])), fingerprints: new Map(), stop: false, asked: true, timedOut: false }; },
         backfillNpcFromHistory: async (request, id, options) => {
             log.push((options.answer ? 'merge:' : 'single:') + request.label);
             await wait(10);
@@ -91,4 +92,102 @@ test('a stopped batch (route cancelled) leaves everyone queued and untried', asy
     assert.equal(state.pendingBackfills.length, 3);
     assert.ok(state.pendingBackfills.every(item => !item.batchTried && item.attempts === 0));
     assert.ok(part);
+});
+
+// A queue whose batch call is scripted: what the call reports, whether a scan holds the chat, and what was written.
+function scripted({ outcome, names = ['Ferrin', 'Ilsa', 'Mott'], busy = false, chat = () => 'chat', maxPeople } = {}) {
+    const state = {
+        npcs: names.map(name => ({ id: 'id-' + name, name })),
+        pendingBackfills: names.map(name => ({ npcId: 'id-' + name, label: name, reason: 'new-person', requestedAt: 1, requestedMessageId: 9, attempts: 0 })),
+    };
+    const seen = { persists: 0, passes: [], batches: [], live: 0, peak: 0, options: [] };
+    const part = createBackfillQueuePart({
+        BACKFILL_MAX_ATTEMPTS: 3, batchMiss: MISS, batchKeyOf: request => (request.batchTried || request.attempts ? null : '9|0'),
+        ...(maxPeople ? { batchMaxPeople: () => maxPeople } : {}),
+        batchFillAnswers: async group => { seen.batches.push(group.map(item => item.label)); return outcome(group, seen); },
+        backfillNpcFromHistory: async (request, id, options) => {
+            seen.passes.push(request.label); seen.options.push(options);
+            seen.live += 1; seen.peak = Math.max(seen.peak, seen.live);
+            await wait(10);
+            seen.live -= 1;
+            return true;
+        },
+        replayLacksFill: () => false, stillRelevant: () => true, getChatKey: () => chat(), getChatState: () => state, isHostSwipeActive: () => false,
+        isScanBusy: () => busy, persist: () => { seen.persists += 1; }, requireReadyChatMutation: () => true,
+    });
+    return { part, state, seen };
+}
+const result = extra => ({ answers: new Map(), fingerprints: new Map(), stop: false, asked: false, timedOut: false, ...extra });
+
+test('a batch that made no call (nothing asked) marks nobody and writes nothing', async () => {
+    const { part, state, seen } = scripted({ outcome: () => result() });
+    await part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
+    assert.equal(state.pendingBackfills.length, 0);
+    assert.equal(seen.persists, 3, 'only the three single settles write');
+});
+
+test('a scan or a chat that is not ready while the batch is set up: stop, no mark, no write, no pass', async () => {
+    const { part, state, seen } = scripted({ outcome: () => result({ stop: true }) });
+    assert.equal(await part.processPendingBackfillsInner(9, { limit: 0, admissions: true }), 0);
+    assert.equal(seen.persists, 0);
+    assert.deepEqual(seen.passes, []);
+    assert.ok(state.pendingBackfills.every(item => !item.batchTried));
+});
+
+test('the chat switched while the batch was set up: no pass runs on the new chat', async () => {
+    let chat = 'chat-a';
+    const { part, state, seen } = scripted({ chat: () => chat, outcome: () => { chat = 'chat-b'; return result({ asked: true }); } });
+    await part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
+    assert.deepEqual(seen.passes, []);
+    assert.equal(seen.persists, 0);
+    assert.ok(state.pendingBackfills.every(item => !item.batchTried));
+});
+
+test('a batch that timed out marks its members batch-tried (the one write) and stops; with a scan on the chat the write is deferred', async () => {
+    const timed = () => result({ stop: true, asked: true, timedOut: true });
+    const free = scripted({ outcome: timed });
+    await free.part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
+    assert.equal(free.state.pendingBackfills.length, 3);
+    assert.ok(free.state.pendingBackfills.every(item => item.batchTried === true && item.attempts === 0));
+    assert.equal(free.seen.persists, 1);
+    assert.deepEqual(free.seen.passes, []);
+    const busy = scripted({ outcome: timed, busy: true });
+    await busy.part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
+    assert.equal(busy.seen.persists, 0, 'no write while a scan holds the chat');
+});
+
+test('a batch call that was made marks its members; the answer carries the record fingerprint', async () => {
+    const { part, state, seen } = scripted({ outcome: group => result({ asked: true, answers: new Map(group.map(item => [item.npcId, { npcs: [] }])), fingerprints: new Map(group.map(item => [item.npcId, 'fp-' + item.label])) }) });
+    const original = state.pendingBackfills.slice();
+    await part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
+    assert.ok(original.every(item => item.batchTried === true));
+    assert.deepEqual(seen.options.map(option => option.answerFingerprint).sort(), ['fp-Ferrin', 'fp-Ilsa', 'fp-Mott']);
+});
+
+test('the scanner maximum output makes the batch smaller (two of three), and under two people there is no batch', async () => {
+    const two = scripted({ maxPeople: 2, outcome: () => result() });
+    await two.part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
+    assert.deepEqual(two.seen.batches, [['Ferrin', 'Ilsa']]);
+    const none = scripted({ maxPeople: 1, outcome: () => result() });
+    await none.part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
+    assert.deepEqual(none.seen.batches, []);
+    assert.deepEqual(none.seen.passes.sort(), ['Ferrin', 'Ilsa', 'Mott']);
+});
+
+test('the single calls after a full batch miss run one at a time (one slot, as a single call)', async () => {
+    const { part, seen } = scripted({ outcome: () => result({ asked: true }) });
+    await part.processPendingBackfillsInner(9, { limit: 0, admissions: true });
+    assert.equal(seen.passes.length, 3);
+    assert.equal(seen.peak, 1);
+});
+
+test('the name fallback is used only when exactly one member has that name, and never takes another member\'s id', () => {
+    const member = (id, name) => ({ request: { npcId: id, label: name }, existing: { id, name } });
+    const parsed = { Ilsa: { npcs: [{ name: 'Ilsa' }] }, 'id-b': { npcs: [{ name: 'x' }] } };
+    const twins = [member('id-a', 'Ilsa'), member('id-b', 'Ilsa')];
+    assert.equal(answerFor(parsed, twins[0].request, twins[0].existing, twins), null, 'two people named Ilsa: not by name');
+    assert.deepEqual(answerFor(parsed, twins[1].request, twins[1].existing, twins).npcs.map(item => item.name), ['x'], 'their own id still works');
+    const pair = [member('id-a', 'Ilsa'), member('id-c', 'Mott')];
+    assert.deepEqual(answerFor(parsed, pair[0].request, pair[0].existing, pair).npcs.map(item => item.name), ['Ilsa']);
+    assert.equal(answerFor({ 'id-c': { npcs: [{ name: 'Ilsa' }] }, Mott: { npcs: [{ name: 'Mott' }] } }, pair[1].request, pair[1].existing, pair).npcs[0].name, 'Ilsa', 'the key another member owns is read by that member only');
 });
