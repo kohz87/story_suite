@@ -14,11 +14,10 @@ const shuffled = (list, seed) => {
 };
 
 test('store.at equals a full replay at every message, asked in any order across several checkpoints', () => {
-    const { ctx, store } = story(70);
-    const indexes = ctx.chat.map((_, i) => i).slice(0, -1);
     for (const seed of [1, 7, 42]) {
-        const { store: again } = { store };
-        for (const i of shuffled(indexes, seed)) assert.deepEqual(again.at(i), fullReplay(ctx.chat, i), `message ${i} (seed ${seed})`);
+        const { ctx, store } = story(70);     // (a fresh store per order: nothing kept from the order before)
+        const indexes = ctx.chat.map((_, i) => i).slice(0, -1);
+        for (const i of shuffled(indexes, seed)) assert.deepEqual(store.at(i), fullReplay(ctx.chat, i), `message ${i} (seed ${seed})`);
     }
 });
 
@@ -36,7 +35,7 @@ test('the states of replies in a row read each record about once (a reply with a
 
 test('fuzz: store.at equals a cold host cut at that message, over send, swipe, delete, edit, rewind and Re-read', async t => {
     const modules = [rulesModule(), nativeModule().def];
-    const host = await createHost({ modules });
+    const host = await createHost({ modules, storeOptions: { checkpointEvery: 4 } });     // (checkpoints every 4 replies: lookups cross them)
     t.after(() => host.close());
     let seed = 911;
     const random = n => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed % n; };
@@ -57,7 +56,7 @@ test('fuzz: store.at equals a cold host cut at that message, over send, swipe, d
         const warm = new Map(shuffled(host.ctx.chat.map((_, i) => i), step + 3).map(i => [i, JSON.stringify(host.store.at(i))]));
         if (step % 5 !== 4) continue;
         for (let i = 0; i < last; i++) {
-            const cold = await reload(createHost, { chat: clone(host.ctx.chat.slice(0, i + 1)), metadata: clone(host.ctx.chatMetadata) }, modules);
+            const cold = await reload(createHost, { chat: clone(host.ctx.chat.slice(0, i + 1)), metadata: clone(host.ctx.chatMetadata) }, modules, { storeOptions: { checkpointEvery: 4 } });
             const truth = JSON.stringify(cold.store.head());
             await cold.close();
             assert.equal(warm.get(i), truth, `step ${step}: message ${i}`);
@@ -66,4 +65,5 @@ test('fuzz: store.at equals a cold host cut at that message, over send, swipe, d
     }
     assert.ok(checked > 20, `${checked} messages checked`);
     assert.ok(host.store.work().prefixSteps > 0, 'the run stepped through the prefix memo');
+    assert.ok(host.ctx.chat.some(message => message.extra?.storySuite?.checkpoint), 'the chat holds a checkpoint after its first');
 });

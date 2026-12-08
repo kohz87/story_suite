@@ -1,7 +1,9 @@
 /* Basic text cleaners: name normalizing, bounded text, boundary cut and de-duplicated lists. */
 
-// Names already normalized (a pure function of the text): a reply asks for the same few names hundreds of times. Cleared when full.
+// Names already normalized (a pure function of the text): a reply asks for the same few names hundreds of times. Cleared when full;
+// longer text (a transcript some callers pass) is worked out each time and never kept.
 const NAMES_KEPT = 4096;
+const NAME_MAX = 200;
 const named = new Map();
 
 export function normalizeName(value) {
@@ -9,6 +11,7 @@ export function normalizeName(value) {
     const kept = named.get(text);
     if (kept !== undefined) return kept;
     const out = text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (text.length > NAME_MAX) return out;
     if (named.size >= NAMES_KEPT) named.clear();
     named.set(text, out);
     return out;
