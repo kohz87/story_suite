@@ -18,6 +18,10 @@ export function backfillBatchNote(names) {
 export function createBackfillQueuePart(deps) {
     const { BACKFILL_MAX_ATTEMPTS, backfillNpcFromHistory, replayLacksFill, stillRelevant, getChatKey, getChatState, isHostSwipeActive, isScanBusy, persist, requireReadyChatMutation, parallel = BACKFILL_PARALLEL } = deps;
 
+    // Who is being filled right now, by chat and person: shared by every pass of this part, set before any await, cleared on settle.
+    const inFlight = new Set();
+    const flightKey = (chatKey, npcId) => `${chatKey}|${npcId}`;
+
     async function processPendingBackfillsInner(messageId = null, { limit = Infinity, skipNpcIds = [], admissions = false } = {}) {
         const chatKey = getChatKey();
         if (chatKey === 'no-chat' || !requireReadyChatMutation('process queued dossier backfills', chatKey, { notify: false }) || isScanBusy(chatKey) || isHostSwipeActive()) return 0;
@@ -66,7 +70,7 @@ export function createBackfillQueuePart(deps) {
             const state = getChatState(chatKey);
             if (!Array.isArray(state.pendingBackfills) || !state.pendingBackfills.length) break;
             // (ONEPASSCAPR2-3) Hosted one-pass: each new admission owns its queued fill, once (the four-stubs-a-reply cap in npc-lines-parts/stub.js bounds it); the per-reply cap still limits other repairs.
-            const request = state.pendingBackfills.find(item => item?.npcId && !attemptedNpcIds.has(item.npcId)
+            const request = state.pendingBackfills.find(item => item?.npcId && !attemptedNpcIds.has(item.npcId) && !inFlight.has(flightKey(chatKey, item.npcId))
                 && (calls < limit || (admissions && fillPolicy(item).ownsCall)));
             if (!request) break;
             attemptedNpcIds.add(request.npcId);
@@ -88,9 +92,11 @@ export function createBackfillQueuePart(deps) {
             if (policy.cooldown && attempts > 0 && lastAttemptAt && Date.now() - lastAttemptAt < BACKFILL_RETRY_COOLDOWN_MS) continue;
 
             calls += 1;
+            const guard = flightKey(chatKey, request.npcId);
+            inFlight.add(guard);
             const task = backfillNpcFromHistory(request, messageId, { automatic: true, parallel: true, batch })
                 .then(succeeded => settle(request, attempts, succeeded))
-                .finally(() => running.delete(task));
+                .finally(() => { running.delete(task); inFlight.delete(guard); });
             running.add(task);
             if (running.size >= parallel) await Promise.race(running);
         }
