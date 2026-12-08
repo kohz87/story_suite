@@ -4,7 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
-- Long stories load and Re-read faster: replaying a story does about a quarter less work, with the same result.
+- Faster all round: opening a chat, editing a message, Re-read and each reply take noticeably less time, with the same story and prompts.
 
 ## 0.1.10 — 8 Dec 2026
 
