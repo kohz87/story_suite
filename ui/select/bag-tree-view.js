@@ -15,7 +15,7 @@ import { rarityOfKeepsake } from '../../modules/inventory/try-keepsake.js';
 export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
   if (!edit || !Array.isArray(edit.items)) return null;
   const { text, refs, mounts } = bagText(edit, { reader });
-  const parsed = parseBagText(text, { reader, people: edit.people ?? [], mounts });
+  const parsed = parseBagText(text, { reader, people: edit.people ?? [], mounts, roomy: true });
   const news = new Set((Array.isArray(newStacks) ? newStacks : []).map(String));
   const shape = node => {
     node.rows = node.rows.map(row => {

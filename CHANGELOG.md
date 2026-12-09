@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: a companion's keepsake with a long description no longer stops the Bag's Edit from saving; you can now delete a doubled keepsake there, and the Bag tab shows every keepsake.
 - NPC State: companions travelling with you now grow a little closer with time: each week on the road together adds to their trust and affection (up to a point), so long journeys count.
 - NPC State: people travelling with you keep their meters in front of the writer every reply, and a warm, caring or tense moment with a companion now counts as a change even when you know each other well.
 - Map: a new place told as a day and a half (or any part day) along a road is now put that far away, not five times farther, so it no longer lands beyond the town you were heading for.

@@ -91,7 +91,8 @@ function purseOp(model, parsed) {
  * `model` gives each carrier's kind as stored.
  */
 function readStart(model, start, ctx = {}) {
-  const before = parseBagText(start.text, { ...ctx, mounts: start.mounts });
+  // (the Bag's own text reads whole: a keepsake's longer note is never dropped from it)
+  const before = parseBagText(start.text, { ...ctx, mounts: start.mounts, roomy: true });
   for (const item of before.items) item.ref = start.refs[item.line - 1] ?? null;
   const kinds = new Map((model?.items ?? []).filter(item => item.carrier).map(item => [item.stack, item.carrier.kind]));
   const known = new Map();
@@ -114,7 +115,9 @@ function readStart(model, start, ctx = {}) {
 export function planBagText(model, start, text, ctx = {}) {
   const read = readStart(model, start, ctx);
   const { known } = read;
-  let parsed = parseBagText(text, { ...ctx, known, mounts: start.mounts });
+  // (a line written again as the Bag wrote it keeps its length; one the reader wrote or changed is held to the limits)
+  const own = new Set(String(start.text ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean));
+  let parsed = parseBagText(text, { ...ctx, known, mounts: start.mounts, roomy: own });
   const before = sparedOld(read.before, parsed, new Map((model?.items ?? []).map(item => [item.stack, item])));
   const had = new Set(before.groups.map(group => group.key));
   const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
