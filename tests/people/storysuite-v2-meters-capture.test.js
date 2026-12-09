@@ -192,6 +192,17 @@ test('the tail: present NPCs\' meters when they moved lately or travel with the 
     assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), [], 'one who has left the party is not');
 });
 
+test('the tail: with mood and pull off, a party flag left from before is not read', async () => {
+    const h = await host({ settings: { stages: STAGES }, features: { 'npc-state-delta.mood-pull': false } });
+    h.reply('Warm.', '~ npc Mira | trust: +12');
+    h.reply('Quiet.');
+    h.reply('Quiet.');
+    const view = h.view();
+    const state = structuredClone(view.state);
+    state.domains.people.bonds.npcs.npc_mira.track = JSON.stringify({ party: 1 });
+    assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), [], 'the flag is only kept up while the feature is on');
+});
+
 // ---- stages ----
 
 test('stages: code moves the stage when a meter crosses a threshold either way, with a receipt', async () => {

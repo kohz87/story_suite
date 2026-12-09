@@ -136,7 +136,7 @@ export function createNpcPrompt({
             const where = isInt(record.turn?.at) ? record.turn.at : record.turn?.reply;
             const recent = isInt(where) && where >= length - RECENT_MESSAGES;
             // Someone travelling with the reader (the tick's stored party flag) keeps their meters in view, so a long road together is not out of mind.
-            const travelling = readLeaf(record.track)?.party === 1;
+            const travelling = featureOn(FEATURE_MOOD_PULL) && readLeaf(record.track)?.party === 1;
             // The gate's cue: only while this reply's own story line fired it (the last event is the reply's), one short line, optional.
             const event = recent && featureOn(FEATURE_GATE) ? readEvent(record.lastEvent) : null;
             const fired = event && event.at === record.turn?.reply ? event.events.findLast(item => item.gate) : null;
