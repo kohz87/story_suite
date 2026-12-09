@@ -11,6 +11,9 @@ import { linesMeterText } from './npc-meters-prompt-parts/lines-text.js';
 import { notesTail } from '../notes/npc-notes-kinds.js';
 import { gateOpen, nextSecret } from './npc-meters-secrets-parts/revealable.js';
 
+// Companions shown with their meters though nothing moved lately (each about 20 tokens), at most.
+const COMPANIONS_SHOWN = 4;
+
 export function createNpcPrompt({
     call, hooks, storedSettings, tierCaps, tierAllowance, featureOn, defsFrom, setupFor, rungsFor, rulesFor,
 }, { sliceOf, presentKeys }) {
@@ -122,6 +125,7 @@ export function createNpcPrompt({
         const here = presentKeys(npcs, owners);
         const shown = shownEntries(npcs, owners, state?.domains?.people);   // (namesakes read as Name "Nickname")
         const moved = [];
+        const along = [];   // companions whose meters did not move lately (at most COMPANIONS_SHOWN)
         const notes = [];
         const hidden = [];
         const ready = [];
@@ -135,20 +139,20 @@ export function createNpcPrompt({
             // Where the window's reply was (its index, kept beside a record ID).
             const where = isInt(record.turn?.at) ? record.turn.at : record.turn?.reply;
             const recent = isInt(where) && where >= length - RECENT_MESSAGES;
-            // Someone travelling with the reader (the tick's stored party flag) keeps their meters in view, so a long road together is not out of mind.
-            const travelling = featureOn(FEATURE_MOOD_PULL) && readLeaf(record.track)?.party === 1;
+            // Someone travelling with the reader (their dossier's withYou mark) keeps their meters in view, so a long road together is not out of mind.
+            const travelling = owners.ownerOf(npcs, key)?.withYou === true;
             // The gate's cue: only while this reply's own story line fired it (the last event is the reply's), one short line, optional.
             const event = recent && featureOn(FEATURE_GATE) ? readEvent(record.lastEvent) : null;
             const fired = event && event.at === record.turn?.reply ? event.events.findLast(item => item.gate) : null;
             if (fired) cues.push(gateCue({ mode: fired.gate.mode, via: fired.via, name: record.name }));
-            if (recent || travelling) {
+            if (recent || (travelling && along.length < COMPANIONS_SHOWN)) {
                 const parts = defs.map(def => {
                     const stage = record.stages?.[def.id];
                     const value = meterValue(record, def);
                     return `${def.id} ${bandWord(def.bands, value) || value}${stage ? ` (${stage})` : ''}`;
                 });
                 const rank = record.rank !== undefined ? rungsFor(settings, setupFor(asked.name, asked.labels)).find(step => step.key === record.rank)?.name : null;
-                moved.push(`${record.name}${rank ? ` (${rank})` : ''} ${parts.join(', ')}`);
+                (recent ? moved : along).push(`${record.name}${rank ? ` (${rank})` : ''} ${parts.join(', ')}`);
             }
             const rules = rulesFor(asked.name, asked.labels).filter(rule => rule && typeof rule.id === 'string');
             if (!rules.length) continue;
@@ -211,8 +215,10 @@ export function createNpcPrompt({
         const cue = featureOn(FEATURE_NOTES) ? [{ text: CHANGES_CUE, keep: true }] : [];
         optional.push(...felt.rest);
         // The required not-yet-told line comes before the opened notes: the host drops unpinned required lines from the end, so older opened notes go first (review 26 Nov).
-        const which = unsaidWhich([...lines, ...told.slice(0, 1), ...notes, ...felt.kept, ...optional], state?.domains?.people, () => call(hooks.sentText, ''));
-        return { lines: [...which, ...lines, ...told.slice(0, 1), ...notes, ...cue, ...felt.kept.map(text => ({ text, keep: true }))], optional };
+        // Companions who did not move lately come after them, so the host's trim drops that line before the not-yet-told line and the notes.
+        const company = along.length ? [`NPC meters now: ${along.join('; ')}.`] : [];
+        const which = unsaidWhich([...lines, ...told.slice(0, 1), ...notes, ...company, ...felt.kept, ...optional], state?.domains?.people, () => call(hooks.sentText, ''));
+        return { lines: [...which, ...lines, ...told.slice(0, 1), ...notes, ...company, ...cue, ...felt.kept.map(text => ({ text, keep: true }))], optional };
     }
 
     /**
