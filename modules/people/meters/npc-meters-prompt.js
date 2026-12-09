@@ -106,7 +106,7 @@ export function createNpcPrompt({
     }
 
     /**
-     * Present NPCs' meters when they moved lately (band words where a meter has them), and their notes: an
+     * Present NPCs' meters when they moved lately or travel with the reader (band words where a meter has them), and their notes: an
      * opened one as known to the player (a line), a locked one as hidden (optional lines, nearest to opening
      * first, so the host's budget drops the farthest first).
      * A pack's gated secrets: the next closed one as not yet told, an open one as may come out.
@@ -135,11 +135,13 @@ export function createNpcPrompt({
             // Where the window's reply was (its index, kept beside a record ID).
             const where = isInt(record.turn?.at) ? record.turn.at : record.turn?.reply;
             const recent = isInt(where) && where >= length - RECENT_MESSAGES;
+            // Someone travelling with the reader (the tick's stored party flag) keeps their meters in view, so a long road together is not out of mind.
+            const travelling = readLeaf(record.track)?.party === 1;
             // The gate's cue: only while this reply's own story line fired it (the last event is the reply's), one short line, optional.
             const event = recent && featureOn(FEATURE_GATE) ? readEvent(record.lastEvent) : null;
             const fired = event && event.at === record.turn?.reply ? event.events.findLast(item => item.gate) : null;
             if (fired) cues.push(gateCue({ mode: fired.gate.mode, via: fired.via, name: record.name }));
-            if (recent) {
+            if (recent || travelling) {
                 const parts = defs.map(def => {
                     const stage = record.stages?.[def.id];
                     const value = meterValue(record, def);

@@ -175,7 +175,7 @@ test('the static part is byte-identical across replies and changes only with the
     assert.equal(h.def.context.static(), '', 'nothing while Delta is off');
 });
 
-test('the tail: present NPCs\' meters only when they moved lately, compactly', async () => {
+test('the tail: present NPCs\' meters when they moved lately or travel with the reader, compactly', async () => {
     const h = await host({ settings: { stages: STAGES } });
     assert.deepEqual(plain(h.def.context.tail(h.view()).lines), []);
     h.reply('Warm.', '~ npc Mira | trust: +12\n~ npc Oren | tension: +3');
@@ -183,6 +183,13 @@ test('the tail: present NPCs\' meters only when they moved lately, compactly', a
     h.reply('Quiet.');
     h.reply('Quiet.');
     assert.deepEqual(plain(h.def.context.tail(h.view()).lines), [], 'not once the change is a few replies old');
+    // Someone travelling with the reader (the tick's stored party flag) keeps their meters in view however old the change.
+    const view = h.view();
+    const state = structuredClone(view.state);
+    state.domains.people.bonds.npcs.npc_mira.track = JSON.stringify({ party: 1 });
+    assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), ['NPC meters now: Mira trust 22 (Friend), affection 0, desire 0, tension 0.'], 'a companion is always shown');
+    state.domains.people.bonds.npcs.npc_mira.track = JSON.stringify({ party: 0, bench: 3 });
+    assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), [], 'one who has left the party is not');
 });
 
 // ---- stages ----
