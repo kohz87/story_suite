@@ -122,12 +122,12 @@ test('a failed or timed-out call is logged and ignored; a late answer is dropped
     const slow = setup({ answers: [NEVER], timer });
     const pending = slow.before();
     await flush();
-    assert.equal(timer.lastMs, 20000, 'twenty seconds by default');
+    assert.equal(timer.lastMs, 40000, 'forty seconds by default');
     timer.fire();
     assert.equal(await pending, null);
     const last = slow.part.queries['assist.status']().classifier.last;
     assert.equal(last.outcome, 'timeout');
-    assert.match(last.message, /within 20 s/);
+    assert.match(last.message, /within 40 s/);
 
     // A real timer, briefly.
     const quick = setup({ answers: [NEVER], timeoutMs: 5 });

@@ -3,7 +3,7 @@
 // what the value wall lets through (safety.js; unlike the after-reply extractor a repair may write `+ coin`, `- coin`, `+ item` and `- item`),
 // drops repeats, and hands the rest to the host's capture, which marks each as Assist's and stores them in the reply's <Changes-assist> section: swipe, middle
 // delete, rewind, reload and Re-read replay the same lines and never call the model again. Runs whatever the extractor's switch says, only while its own
-// switch (`assistRepair`, "Repair a reply's missing changes") is on, with the same 20 s time-out.
+// switch (`assistRepair`, "Repair a reply's missing changes") is on, with the same time-out (TIMEOUT_MS).
 // Public face: re-exports its parts.
 
 export { REPAIR_FOOT, REPAIR_HEAD, STATE_HEAD, REPAIR_REPLY_HEAD } from './repair-parts/heads.js';
