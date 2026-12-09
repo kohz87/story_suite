@@ -19,7 +19,7 @@ test('the head holds the approved lines verbatim and stays first; the reader\'s 
     assert.ok(CLASSIFIER_HEAD.includes(`\n${DC_LINE}\nfair:`));
     assert.ok(CLASSIFIER_HEAD.includes(`near impossible: almost never works (talk a dragon out of its hoard)\n${CLOSE}\n\nThe message:`));
     const prompt = classifierPrompt('I loose, and Wren calls the storm.', ['Archery'], [{ name: 'Wren', skills: ['Stormcall', 'Sneaking'] }, { name: 'Odo', skills: [] }]);
-    assert.ok(prompt.startsWith(`${CLASSIFIER_HEAD}\nThe reader's own skills (name one of these as <skill> when it is what the action uses): Archery\nCompanions here and their skills (name one of these as <skill> for that companion's try when it is what they use): Wren: Stormcall, Sneaking; Odo\n"""\n`), prompt);
+    assert.ok(prompt.startsWith(`${CLASSIFIER_HEAD}\nThe reader's own skills (name one of these as <skill> when it is what the action uses; when none fits, name the plain skill the try uses, such as persuasion or deception): Archery\nCompanions here and their skills (name one of these as <skill> for that companion's try when it is what they use): Wren: Stormcall, Sneaking; Odo\n"""\n`), prompt);
     assert.doesNotMatch(classifierPrompt('Hello.', ['Archery'], []), /Companions here/);
 });
 

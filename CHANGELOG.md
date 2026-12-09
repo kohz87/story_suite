@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Pre-roll: when none of your own skills fits a try (talking someone round, hiding a secret), the check now names the plain skill it uses, so the helper model stops stalling over which skill to pick.
 - NPC State: when a reply brings two or three new people, their profiles are filled in with one model call instead of one each, so far fewer calls; anyone the answer misses is filled by their own call as before.
 - NPC State: a new person is no longer filled in twice when two background passes start close together, so you get fewer duplicate model calls.
 - Helper calls on a Custom connection profile now ask the model for low thinking and tell the provider what each call is for, keeping your own headers.

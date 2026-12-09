@@ -5,7 +5,7 @@ import { classifierPrompt, CLASSIFIER_HEAD } from '../../../modules/assist/class
 test('the pre-roll prompt lists the reader\'s own skills after the cached head, and leaves them out when there are none', () => {
   const p = classifierPrompt('I feel the drafts for a way out.', ['Windsense', 'Archery']);
   assert.ok(p.startsWith(CLASSIFIER_HEAD));
-  assert.match(p, /The reader's own skills \(name one of these as <skill> when it is what the action uses\): Windsense, Archery\n"""/);
+  assert.match(p, /The reader's own skills \(name one of these as <skill> when it is what the action uses; when none fits, name the plain skill the try uses, such as persuasion or deception\): Windsense, Archery\n"""/);
   assert.doesNotMatch(classifierPrompt('Hello.'), /own skills/);
 });
 
