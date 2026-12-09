@@ -175,7 +175,7 @@ test('the static part is byte-identical across replies and changes only with the
     assert.equal(h.def.context.static(), '', 'nothing while Delta is off');
 });
 
-test('the tail: present NPCs\' meters only when they moved lately, compactly', async () => {
+test('the tail: present NPCs\' meters when they moved lately or travel with the reader, compactly', async () => {
     const h = await host({ settings: { stages: STAGES } });
     assert.deepEqual(plain(h.def.context.tail(h.view()).lines), []);
     h.reply('Warm.', '~ npc Mira | trust: +12\n~ npc Oren | tension: +3');
@@ -183,6 +183,27 @@ test('the tail: present NPCs\' meters only when they moved lately, compactly', a
     h.reply('Quiet.');
     h.reply('Quiet.');
     assert.deepEqual(plain(h.def.context.tail(h.view()).lines), [], 'not once the change is a few replies old');
+    // Someone travelling with the reader (their dossier's withYou mark) keeps their meters in view however old the change, on a line of its own.
+    const view = h.view();
+    const state = structuredClone(view.state);
+    const mira = Object.keys(state.domains.people.npcs).find(id => state.domains.people.npcs[id].name === 'Mira');
+    state.domains.people.npcs[mira].withYou = true;
+    assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), ['NPC meters now: Mira trust 22 (Friend), affection 0, desire 0, tension 0.'], 'a companion is always shown');
+    delete state.domains.people.npcs[mira].withYou;
+    assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), [], 'one who has left the party is not');
+});
+
+test('the tail: a companion is shown with mood and pull off too, after the lines that matter more', async () => {
+    const h = await host({ settings: { stages: STAGES }, features: { 'npc-state-delta.mood-pull': false } });
+    h.reply('Warm.', '~ npc Mira | trust: +12');
+    h.reply('Quiet.');
+    h.reply('Quiet.');
+    const view = h.view();
+    const state = structuredClone(view.state);
+    const mira = Object.keys(state.domains.people.npcs).find(id => state.domains.people.npcs[id].name === 'Mira');
+    state.domains.people.npcs[mira].withYou = true;
+    const lines = plain(h.def.context.tail({ ...view, state }).lines);
+    assert.deepEqual(lines, ['NPC meters now: Mira trust 22 (Friend), affection 0, desire 0, tension 0.'], 'the dossier mark needs no feature');
 });
 
 // ---- stages ----
