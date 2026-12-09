@@ -113,6 +113,7 @@ export function createNpcCommands({
         const names = value => String(value ?? '').split(',').map(labelKey).filter(Boolean);
         return {
             party: Array.isArray(actors) ? new Set(actors.map(actor => labelKey(actor?.name)).filter(Boolean)) : null,
+            partyIds: new Set((Array.isArray(actors) ? actors : []).map(actor => actor?.id).filter(id => typeof id === 'string' && id)),   // (dossier ids: a namesake left behind is not the one travelling)
             here: typeof place?.name === 'string' ? clean(place.name, 60) : '',
             // Present by the reply's own scene (reply-pinned like every other read here), else the host's present list (the dossiers' own flags).
             present: new Set((Array.isArray(scene) && scene.length ? scene : presentNames()).map(name => labelKey(typeof name === 'string' ? name : name?.name)).filter(Boolean)),
@@ -412,8 +413,9 @@ export function createNpcCommands({
                         record.meters[def.id] = next;
                         drift.push({ meter: def.id, before: value, after: next });
                     }
-                    const wasWith = weeks > 0 && !held && !asked.gone && readLeaf(record.track)?.party === 1;
-                    if (wasWith && worldNow().party && names.some(name => worldNow().party.has(labelKey(name)))) together = togetherStep(record, { weeks, defs, limits });
+                    const wasWith = moodPull && weeks > 0 && !held && !asked.gone && readLeaf(record.track)?.party === 1;   // (the party memory is mood-pull's)
+                    const party = wasWith ? worldNow() : null;
+                    if (party?.party && (owner?.id && party.partyIds.size ? party.partyIds.has(owner.id) : names.some(name => party.party.has(labelKey(name))))) together = togetherStep(record, { weeks, defs, limits });
                     for (const item of together.changes) record.meters[item.meter] = item.after;
                 }
                 if (moodPull && day !== null) moodPullStep(ctx, key, record, names, day, worldNow(), away.awayDay(names), minutes);

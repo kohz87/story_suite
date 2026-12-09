@@ -31,7 +31,7 @@ async function start({ records = people(), party = ['Wren Tallow'], day = 1, mod
     const s = await moodSuite({ records, modules: [worldModule, awayModule, oldTick, ...modules], lines });
     await s.setDay(day);
     await s.say(['~ npc Wren Tallow | tension: +1', '~ npc Pim Ashby | tension: +1']);
-    await world(s, { party: party.map((name, at) => ({ id: `p${at}`, name })) });
+    await world(s, { party: party.map((name, at) => ({ id: Object.values(records).find(record => record.name === name)?.id ?? `p${at}`, name })) });
     await s.say([]);
     return s;
 }
@@ -166,4 +166,15 @@ test('together: replay equals live through swipes, a Re-read, a middle delete, a
     s.host.store.rebuild();
     assert.equal(JSON.stringify(s.host.head()), after, 'after a middle delete: rebuild equals live');
     assert.deepEqual(validateNpcSlice(s.host.head().domains.people.bonds), []);
+});
+
+test('together: a namesake left behind does not grow with the one travelling (the party is read by dossier id)', async () => {
+    const s = await start();
+    const renamed = await s.host.sdk.command('people.edit', { id: 'npc_pim', fields: { name: 'Wren Tallow' } });
+    assert.equal(renamed.ok, true);
+    await s.say([]);
+    await s.setDay(15);
+    await s.say([]);
+    assert.deepEqual(meters(s), [9, 10], 'the one travelling grows');
+    assert.deepEqual(meters(s, 'pim'), [3, 4], 'the namesake left behind does not');
 });
