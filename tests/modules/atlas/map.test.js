@@ -141,3 +141,19 @@ test('icons by kind', () => {
     assert.equal(iconFor(''), DEFAULT_ICON);
     assert.equal(iconFor('strange'), DEFAULT_ICON);
 });
+
+test('a spot the story just moved to marks its town as here until the next reply puts the spot on the map', () => {
+    const moved = at(storyAtlas(), 'Bluewatch Village / Wagon-Shed', { kind: 'yard' });
+    const town = placeNamed(moved, 'Bluewatch Village').id;
+    assert.equal(placeNamed(moved, 'Bluewatch Village / Wagon-Shed'), null);
+    assert.equal(query(moved, 'atlas.map').current, town);
+    assert.equal(query(moved, 'atlas.view').current, town);
+    assert.equal(query(moved, 'atlas.place', { name: 'Bluewatch Village' }).here, true);
+    // A spot in a town the map has never heard of is still nowhere.
+    assert.equal(query(at(storyAtlas(), 'Gullhaven / Net-Loft'), 'atlas.map').current, '');
+    // Once the visit puts the spot on the map, the spot itself is here.
+    const visited = command(moved, 'atlas.visit', { name: 'Bluewatch Village / Wagon-Shed', kind: 'yard', parents: true }).state;
+    const spot = placeNamed(visited, 'Bluewatch Village / Wagon-Shed');
+    assert.ok(spot);
+    assert.equal(query(visited, 'atlas.map').current, spot.id);
+});
