@@ -48,6 +48,11 @@ test('a route\'s way puts a new place on the map from the known one, and later l
     // km: wins over the time
     state = lines(state, '+ route Bluewatch Village — Pike Ford | days: 3 | km: 25 | way: south', opts).state;
     assert.deepEqual([place(state, 'Pike Ford').x, place(state, 'Pike Ford').y], [64, 108]);
+    // a part day is the days the line says (it is kept as clock hours: 1.5 days is 36 hours, not 36 hours on the road): 30 km of road, 2.4 units
+    state = lines(state, '+ route Bluewatch Village — Halfway Barn | days: 1.5 | kind: road | way: south', opts).state;
+    assert.deepEqual([place(state, 'Halfway Barn').x, place(state, 'Halfway Barn').y], [64, 107.6]);
+    state = lines(state, '+ route Bluewatch Village — Mill Pond | days: 0.5 | way: east', opts).state;
+    assert.deepEqual([place(state, 'Mill Pond').x, place(state, 'Mill Pond').y], [64.8, 110]);
 });
 
 test('a landmark told from a place lands that far that way, as the crow flies; the reader\'s north/east setting is read', () => {

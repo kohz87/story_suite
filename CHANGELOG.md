@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: a new place told as a day and a half (or any part day) along a road is now put that far away, not five times farther, so it no longer lands beyond the town you were heading for.
 - Map: right after a reply moves you to a new spot ("Mardle's Switch / Wagon-Shed"), the map marks the town you are in as "you are here" instead of showing nowhere until your next message.
 - Pre-roll: when none of your own skills fits a try (talking someone round, hiding a secret), the check now names the plain skill it uses, so the helper model stops stalling over which skill to pick.
 - NPC State: when a reply brings two or three new people, their profiles are filled in with one model call instead of one each, so far fewer calls; anyone the answer misses is filled by their own call as before.
