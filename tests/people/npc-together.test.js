@@ -40,9 +40,11 @@ test('together: a companion over a 14-day skip gains trust +2 and affection +2; 
     const s = await start();
     assert.equal(recordOf(s, 'wren').track?.party, 1);
     assert.deepEqual(meters(s), [7, 8]);
+    const allowance = JSON.stringify(recordOf(s, 'wren').impactDay ?? null);
     await s.setDay(15);
     await s.say([]);
     assert.deepEqual(meters(s), [9, 10]);
+    assert.equal(JSON.stringify(recordOf(s, 'wren').impactDay ?? null), allowance, 'the day\'s impact allowance is not spent');
     assert.deepEqual(meters(s, 'pim'), [3, 4], 'Pim was not with you');
     const tick = lastTick(s);
     assert.match(tick.summary, /Wren Tallow: trust 7 → 9, affection 8 → 10 \(time together on the road\)/);
@@ -81,6 +83,14 @@ test('together: someone who joins in the reply that ends a long skip gains nothi
     await s.setDay(37);
     await s.say([]);
     assert.deepEqual(meters(s, 'pim'), [4, 5]);
+});
+
+test('together: someone who leaves the party before the reply that ends a long skip gains nothing', async () => {
+    const s = await start();
+    await s.setDay(30);
+    await world(s, { party: [] });
+    await s.say([]);
+    assert.deepEqual(meters(s), [7, 8]);
 });
 
 test('together: away, dead and tense companions gain nothing', async () => {
