@@ -58,6 +58,7 @@ import { MODULE_ID, MODULE_NAME, PRESET_KIND, RPG_FEATURE } from './names-module
 import { CAST_TAB_ID, DOSSIERS_ICON, DOSSIERS_TITLE, PAGE_SLOT_CLASS } from './names-tab.js';
 import { CAST_SCREEN_ID, CAST_SCREEN_ORDER, CAST_WIDGET, WORLD_FEATURE } from './names-screen.js';
 import { TICK_TURNS } from './names-api.js';
+import { TOGETHER_RULE } from '../meters/npc-meters-parts/together.js';
 
 // Used only if dossier-rows.js cannot be loaded: the same empty line, without the Scan button.
 const fallbackEmptyCast = reason => `<div class="ppl-story-empty-state"><p class="ppl-story-empty">${escapeHtml(reason?.text || 'No NPC is present in the latest scene.')}</p></div>`;
@@ -316,7 +317,7 @@ export function createPeopleAdapter({
         /** The notes a scan wrote for someone new, cleaned to 2 to 5 layers (src/npc-meters.js normalizeGeneratedSecrets). */
         generatedSecrets: list => normalizeGeneratedSecrets(list),
         /** While hosted: Delta's per-reply step now (the host's 'turn' event sends it on its own). */
-        tick: () => send('npc.tick', {}, { own: true }),
+        tick: () => send('npc.tick', { together: TOGETHER_RULE }, { own: true }),
         /** Resolves once the latest per-reply step has settled. */
         ticked: () => session.lastTick,
         /** Start looking for the host (idempotent). */

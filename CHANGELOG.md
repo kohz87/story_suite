@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: companions travelling with you now grow a little closer with time: each week on the road together adds to their trust and affection (up to a point), so long journeys count.
 - Map: a new place told as a day and a half (or any part day) along a road is now put that far away, not five times farther, so it no longer lands beyond the town you were heading for.
 - Map: right after a reply moves you to a new spot ("Mardle's Switch / Wagon-Shed"), the map marks the town you are in as "you are here" instead of showing nowhere until your next message.
 - Pre-roll: when none of your own skills fits a try (talking someone round, hiding a secret), the check now names the plain skill it uses, so the helper model stops stalling over which skill to pick.

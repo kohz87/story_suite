@@ -1841,5 +1841,7 @@
   "core/model-call-parts/call-kind.js": "Names a helper call's kind (preroll, repair, cast, judge, NPC State scan and so on) from its module, feature or label, and the thinking effort its role asks for.",
   "core/model-call-parts/profile-override.js": "Builds the extra request fields of a Custom connection profile call (lower reasoning effort and the call-kind header) on top of the owner's own preset header and body text, or nothing when that text cannot be read.",
   "tests/core/profile-override.test.js": "Tests the profile call's effort and kind header: the owner's own headers and body kept, unreadable text left alone, other profiles and the chat's connection unchanged, and the kind names.",
-  "tests/people/scanner-routing-effort.test.js": "Tests that NPC State's profile calls ask for low effort and carry their kind header on a Custom profile, and send the same four arguments on any other profile."
+  "tests/people/scanner-routing-effort.test.js": "Tests that NPC State's profile calls ask for low effort and carry their kind header on a Custom profile, and send the same four arguments on any other profile.",
+  "modules/people/meters/npc-meters-parts/together.js": "Works out NPC State's time together on the road: the story weeks crossed in one reply (at most four) and a companion's trust and affection growth from them, never above 35 or their own ceiling.",
+  "tests/people/npc-together.test.js": "Tests time together on the road: a week's growth, the four-week cap, short ticks, a fresh joiner, away, dead and tense companions, the 35 ceiling, an old tick without the rule, and swipe, Re-read, delete, rebuild and reload equal to live."
 }

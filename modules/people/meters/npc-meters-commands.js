@@ -19,6 +19,7 @@ import { tieKeysOf } from '../domain/ties.js';
 import { CAST_QUERY, observeCast, meterValue, sentence, asStored, writeMood } from './npc-meters-slice.js';
 import { seedCastBond } from './npc-meters-parts/cast-bond.js';
 import { ownersOf } from './npc-meters-parts/owners.js';
+import { TOGETHER_RULE, togetherWeeks, togetherStep } from './npc-meters-parts/together.js';
 
 export function createNpcCommands({
     featureOn, normalized, defsFrom, tierCaps, ownOrModule, readerAction, headReply, commandReply,
@@ -332,10 +333,11 @@ export function createNpcCommands({
             return run(ctx, { label: payload?.name, changes: [], problems: [], limit: false, reply: null, allowEmpty: true, milestone: { add, remove } });
         },
         /**
-         * npc.tick {}: Delta's own step after each reply (and another module's, through ctx.call):
+         * npc.tick { together? }: Delta's own step after each reply (and another module's, through ctx.call):
          * meters with a drift move toward their resting value for each story day passed (Story
          * Director's clock; feature npc-state-delta.drift), and every NPC below its rung's needs counts
-         * one more reply toward losing it (feature npc-state-delta.stages). Refused when nothing moves.
+         * one more reply toward losing it (feature npc-state-delta.stages). `together: 1` (TOGETHER_RULE, sent since time together):
+         * each story week a companion travelled with the reader adds to trust and affection (./npc-meters-parts/together.js). Refused when nothing moves.
          */
         'npc.tick'(ctx, payload = {}) {
             if (!ownOrModule(ctx, 'npc.tick', payload)) ctx.fail('REFUSED', 'The per-reply step is NPC State\'s own.');
@@ -389,6 +391,9 @@ export function createNpcCommands({
                 // What away, mood and threads may call them: never an alias that is another dossier's name.
                 const names = owners.labels({ id: owner?.id, name: owner?.name ?? record.name, aliases: resolve(asked.name)?.aliases }, [record.name]);
                 const held = away.held(names);
+                // Time together on the road (payload `together: 1` only): read before the day and the party memory below are rewritten.
+                const weeks = payload?.together === TOGETHER_RULE && day !== null ? togetherWeeks(record.day, day) : 0;
+                let together = { changes: [], text: '' };
                 if (day !== null) {
                     const days = isInt(record.day) ? day - record.day : 0;
                     if (record.day !== day) record.day = day;
@@ -407,15 +412,19 @@ export function createNpcCommands({
                         record.meters[def.id] = next;
                         drift.push({ meter: def.id, before: value, after: next });
                     }
+                    const wasWith = weeks > 0 && !held && !asked.gone && readLeaf(record.track)?.party === 1;
+                    if (wasWith && worldNow().party && names.some(name => worldNow().party.has(labelKey(name)))) together = togetherStep(record, { weeks, defs, limits });
+                    for (const item of together.changes) record.meters[item.meter] = item.after;
                 }
                 if (moodPull && day !== null) moodPullStep(ctx, key, record, names, day, worldNow(), away.awayDay(names), minutes);
                 const settled = settleRecord(record, asked, settings, defs, featureOn(FEATURE_STAGES, ctx) && !held);
                 if (JSON.stringify(record) === was) continue;
                 changed = true;
                 if (drift.length) texts.push(`${record.name}: ${drift.map(item => `${defs.find(def => def.id === item.meter)?.label.toLocaleLowerCase() ?? item.meter} ${item.before} → ${item.after}`).join(', ')} (story days passed)`);
+                if (together.text) texts.push(together.text);
                 texts.push(...settled.stages.map(move => move.text), ...settled.ranks.map(move => move.text), ...settled.unlocked.map(item => item.text));
                 if (settled.stages.length || settled.ranks.length) narrate = true;
-                data.push({ key, drift, stages: settled.stages.map(({ meter, from, to }) => ({ meter, from, to })), ranks: settled.ranks.map(({ from, to }) => ({ from, to })), unlocked: settled.unlocked.map(item => item.id), ...(isInt(record.low) ? { low: record.low } : {}) });
+                data.push({ key, drift, stages: settled.stages.map(({ meter, from, to }) => ({ meter, from, to })), ranks: settled.ranks.map(({ from, to }) => ({ from, to })), unlocked: settled.unlocked.map(item => item.id), ...(together.changes.length ? { together: together.changes } : {}), ...(isInt(record.low) ? { low: record.low } : {}) });
             }
             if (castNames.length) {
                 if (!changed) texts.push(`Cast dossier: ${castNames.join(', ')}`);
