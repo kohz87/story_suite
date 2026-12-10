@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: a companion's horse the story writes as "with the party, ridden by" them now stays under them, instead of moving back under you after every reply.
 - Pre-roll: the check before a reply now waits up to 40 seconds for the helper model instead of 20, so a slow, thinking helper no longer leaves the reply with no check; a quick answer is as fast as before.
 - Bag: a companion's keepsake with a long description no longer stops the Bag's Edit from saving; you can now delete a doubled keepsake there, and the Bag tab shows every keepsake.
 - NPC State: companions travelling with you now grow a little closer with time: each week on the road together adds to their trust and affection (up to a point), so long journeys count.

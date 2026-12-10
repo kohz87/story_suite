@@ -20,9 +20,18 @@ function placeOf(where, known) {
     return found ?? said;
 }
 
+// The riders a `where` names: the whole of it, else its last part after a comma that names any ("with the party, ridden by Ys", as the
+// story often writes it, owner 10 Dec: read whole it named nobody, so a companion's mount was put under the reader every reply).
+function ridersIn(where, party) {
+    const whole = ridersOf(where, party);
+    if (whole.length) return whole;
+    const parts = String(where ?? '').split(/[,;]/).slice(1).reverse();
+    return parts.map(part => ridersOf(part, party)).find(found => found.length) ?? [];
+}
+
 // Whose Equipment a mount with the party is under: the reader's when they ride it or no companion does.
 function ownerOf(where, people, query) {
-    const riders = ridersOf(where, partyNames(query));
+    const riders = ridersIn(where, partyNames(query));
     let persona = '';
     try { persona = String(query('persona.name') ?? '').trim(); } catch { persona = ''; }
     if (riders.some(rider => foldKey(rider) === 'you' || (persona && namesMember(rider, [persona])))) return 'party';
