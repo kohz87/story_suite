@@ -15,7 +15,7 @@ import { TAIL_KEY, sent } from './helpers.js';
 const ERSVEIL = readFileSync(new URL('../../../../examples/packs/ersveil/pack.json', import.meta.url), 'utf8');
 const ERSVEIL_GAME = readFileSync(new URL('../../../../examples/packs/ersveil-game/pack.json', import.meta.url), 'utf8');
 const said = (text, lines) => `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>`;
-const AFTER = 'in the story says it: ';
+const AFTER = 'never a new one: ';
 const named = line => line.slice(line.indexOf(AFTER)).split('; ').length;
 const hereOf = host => (sent(host, TAIL_KEY).at(-1) ?? '').split('\n').find(line => line.startsWith('[People here]')) ?? '';
 
@@ -41,7 +41,7 @@ test('LA-2 + LF4-2: the first reply at the pack\'s start place (Bluewatch Villag
         assert.match(tail, /^\[Cast\] a stranger comes into the scene in this reply; their name is Watch-Captain Edda Rorke\./m, 'LF4-2: the meeting cue gives the canon name');
         const line = hereOf(host);
         assert.match(line, /^\[People here\] The world's own people at this place or nearby, not necessarily in the scene\./);
-        assert.match(line, /use that person by this name rather than making up someone new; the narration uses a name only after someone in the story says it: /, 'one instruction, for any persona name');
+        assert.match(line, /use that person by this name rather than making up someone new; the narration uses a name only after someone in the story says it, and when someone in the story names one of them, they say this name, never a new one: /, 'one instruction, for any persona name');
         assert.doesNotMatch(line, /\{\{user\}\}|You knows/);
         assert.match(line, /Sister Temiwa, Bluewatch's healer \(/);
         assert.match(line, /Torka/);
