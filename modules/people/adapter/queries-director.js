@@ -8,6 +8,8 @@ import { safeImageUrl } from './queries-dossier.js';
 
 // Story Block's query for a pack portrait's image URL (read only): packs.portrait({ pack, file }) → a safe URL or null.
 const PORTRAIT_QUERY = 'packs.portrait';
+// Story Block's query for the world's named lore figures with a stored picture (read only): packs.figures → [{ pack, title, file, names, url }].
+const FIGURES_QUERY = 'packs.figures';
 // Story Block 2.18.0's query for a format 3 cast member's signature gear line. Pack format 4 removed it (X1): the query is refused, so castGearLine is always '' (left until NPC State's cast entry drops the line).
 const CAST_GEAR_QUERY = 'packs.castGear';
 
@@ -81,6 +83,19 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
     function packPortraitUrl(pack, file) {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function' || !pack || !file) return null;
         try { return safeImageUrl(session.sdkRef.query(PORTRAIT_QUERY, { pack, file })); } catch { return null; }
+    }
+    // The world's named lore figures whose picture is stored (`packs.figures`), each URL a safe one (safeImageUrl): [{ pack, title, file, names, url }];
+    // [] when not hosted or the host cannot say. A figure without a safe URL or a name is left out.
+    function packFigures() {
+        if (!session.hosted || typeof session.sdkRef?.query !== 'function') return [];
+        try {
+            const list = session.sdkRef.query(FIGURES_QUERY, {});
+            return (Array.isArray(list) ? list : []).flatMap(figure => {
+                const url = safeImageUrl(figure?.url);
+                const names = Array.isArray(figure?.names) ? figure.names.filter(name => typeof name === 'string' && name.trim()) : [];
+                return url && names.length && typeof figure.pack === 'string' && typeof figure.file === 'string' ? [{ pack: figure.pack, title: String(figure.title ?? ''), file: figure.file, names, url }] : [];
+            });
+        } catch { return []; }
     }
     // A format 3 cast member's one "Gear: A, B" line (`packs.castGear`), or '': since pack format 4 the query is gone, so always ''.
     function castGearLine(name) {
@@ -156,5 +171,5 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
             return null;
         }
     }
-    return { timeJump, castAgeDates: ageDates, worldShown, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar };
+    return { timeJump, castAgeDates: ageDates, worldShown, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, packFigures, castGearLine, directorCalendar };
 }

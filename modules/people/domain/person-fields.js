@@ -5,7 +5,7 @@ export const PERSON_FIELDS = new Set([
     'abilities', 'age', 'aliases', 'apparentAge', 'apparentAgeAnchor', 'appearance', 'appearanceForms', 'appearanceModelVersion', 'background', 'behaviorProfile',
     'birthDate', 'birthDateCalendarFingerprint', 'birthDateDisplay', 'birthDatePrecision', 'birthDateReason', 'birthDateSource',
     'birthDateSourceMessageId', 'birthDateYearSource', 'birthday', 'calendarAge', 'castFrom', 'condition', 'createdAt', 'currentForm', 'currentFormUnknown',
-    'customFields', 'deathCorrection', 'dossierReason', 'fieldChangeDays', 'fieldChangeMessages', 'fieldChanges', 'followed', 'gender', 'goal', 'homeBase', 'id',
+    'customFields', 'deathCorrection', 'dossierReason', 'fieldChangeDays', 'fieldChangeMessages', 'fieldChanges', 'figurePortrait', 'figurePortraitRemoved', 'followed', 'gender', 'goal', 'homeBase', 'id',
     'identityKind', 'impactDay', 'keepsakes', 'keyRelationships', 'lastRelationshipChange', 'lastSeenTurn', 'lastWorldActiveTurn', 'level', 'lifeState',
     'lifeStateCertainty', 'lifeStateReason', 'location', 'lookGuess', 'mannerisms', 'manualMemories', 'manualProfileFields', 'manualProfileLocksExplicit',
     'memories', 'memoryFacts', 'memoryStamps', 'meterSetup', 'minor', 'mood', 'name', 'overallAppearance', 'personality',

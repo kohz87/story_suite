@@ -12,7 +12,7 @@ import { reconcileSocialState, removeNpcFromSocialGraph, purgeNpcStructuredRefer
 import { readPortraitFileDataUrl, savePortraitFile } from '../storage/storage.js';
 import { isPortraitFileRecord } from '../portrait/portrait-file.js';
 import { portraitAsFile } from './portrait-as-file.js';
-import { markCastPortraitRemoved } from '../dossier/cast-dossier.js';
+import { markPortraitRemoved } from '../dossier/figure-portrait.js';
 import { getSettings } from '../settings/runtime-settings.js';
 
 export function createMutationsPart(rt, deps) {
@@ -183,9 +183,8 @@ export function createMutationsPart(rt, deps) {
             return true;
         }
         npc.portrait = null;
-        // A cast dossier remembers the removal: the pack's picture is not put back (castSync fills only a portrait nobody removed).
-        const marked = markCastPortraitRemoved(npc);
-        if (marked !== npc) npc.castFrom = marked.castFrom;
+        // A cast dossier, or one that answers to a pack figure's name, remembers the removal: the pack's picture is not put back (castSync fills only a portrait nobody removed).
+        Object.assign(npc, markPortraitRemoved(npc, rt.peopleAdapter?.packFigures?.() ?? []));
         delete getChatState(chatKey).portraitAssets[npc.id];
         npc.updatedAt = Date.now();
         persistCritical(chatKey);

@@ -168,7 +168,7 @@ export function createPeopleAdapter({
     const editorPart = createEditorPart(session, deps);
     Object.assign(deps, editorPart);
     const { watchers, pageApi, offerPage } = castUiPart;
-    const { storyDateText, storyDayNumber, dossierOf, part, sliceEntries, entryFor, ownersNow, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar, castAgeDates, timeJump, send, sliceView, worldSecretsOn } = queriesPart;
+    const { storyDateText, storyDayNumber, dossierOf, part, sliceEntries, entryFor, ownersNow, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, packFigures, castGearLine, directorCalendar, castAgeDates, timeJump, send, sliceView, worldSecretsOn } = queriesPart;
     // What a command about a held dossier goes out under: its id (namesakes, a dead one beside a living one), when the stored or live dossiers have it;
     // else the name (for an id neither has, the host would make a person out of the id's text).
     const targetOf = (id, name) => (id && (ownersNow().has(id) || dossierOf(id)?.id === id) ? id : name);
@@ -252,8 +252,8 @@ export function createPeopleAdapter({
         /** While hosted: a pack place's name for its id (or name or alias), or ''. */
         placeName,
         worldSecretsOn,
-        /** While hosted: a pack portrait's safe image URL, or null. */
-        packPortraitUrl,
+        /** While hosted: a pack portrait's safe image URL, or null; and the world's named lore figures with a stored picture (`packs.figures`), or []. */
+        packPortraitUrl, packFigures,
         /** While hosted: a pack cast member's "Gear: A, B" line for the narrator's entry, or ''. */
         castGearLine,
         /** While hosted: whether Story Block's RPG feature is on (the custom field "Level" then appears by itself). */
