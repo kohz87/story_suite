@@ -113,6 +113,7 @@ function duplicate(list, index, ctx, state) {
     const copy = JSON.parse(JSON.stringify(list[index]));
     copy.title = freshTitle(list, String(copy.title ?? 'Entry') + ' (copy)');
     delete copy.id; // an id names one entry
+    delete copy.names; delete copy.portrait; // a figure's names belong to one entry (and its picture goes with them)
     const was = state.open;
     state.open = index + 1;
     const result = ctx.commit([{ op: 'insert', path: [...BASE, index + 1], value: copy }]);

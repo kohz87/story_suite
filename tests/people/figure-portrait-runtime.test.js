@@ -65,6 +65,24 @@ test('runtime: a met figure\'s dossier gets the figure\'s picture once; own, rem
         out.uploads = uploads.length;
         out.sidecarHoldsImage = [...mockState.files.entries()].some(([path, text]) => /\/npc-state-delta-[a-z0-9]+\.json$/.test(path) && (text.includes('ChwGA60e6kg') || text.includes('EhQGAhKmMIQ')));
 
+        // A swipe of the very reply the pictures were given at leaves them exact, nothing written again.
+        const swipeHead = async text => {
+            const chat = mockState.context.chat;
+            const at = chat.length - 1;
+            chat[at] = { is_user: false, is_system: false, name: 'Megumin', swipe_id: 1, mes: text, swipes: [chat[at].mes, text] };
+            mockState.swipeState = 'swiping';
+            eventSource.emit('message_swiped', at);
+            await sleep(200);
+            eventSource.emit('message_received', at);
+            await sleep(300);
+            mockState.swipeState = 'none';
+            await sleep(300);
+            await turn();
+        };
+        const filledWren = JSON.stringify(byName('Wren Tallow').portrait);
+        await swipeHead('The fire burns lower.');
+        out.fillSwiped = { ...all(), uploads: uploads.length, same: JSON.stringify(byName('Wren Tallow').portrait) === filledWren };
+
         // The reader removes Marlow's picture: it is recorded and never put back.
         out.removed = await api.removePortrait(byName('Marlow Venn').id, { chatKey: api.uiStatus().chatKey });
         await sleep(200);
@@ -75,17 +93,7 @@ test('runtime: a met figure\'s dossier gets the figure\'s picture once; own, rem
 
         // A swipe of the head reply: everything stays as it was, nothing is written again.
         const stamp = JSON.stringify(byName('Wren Tallow').portrait);
-        const chat = mockState.context.chat;
-        const head = chat.length - 1;
-        chat[head] = { is_user: false, is_system: false, name: 'Megumin', swipe_id: 1, mes: 'The fire crackles.', swipes: [chat[head].mes, 'The fire crackles.'] };
-        mockState.swipeState = 'swiping';
-        eventSource.emit('message_swiped', head);
-        await sleep(200);
-        eventSource.emit('message_received', head);
-        await sleep(300);
-        mockState.swipeState = 'none';
-        await sleep(300);
-        await turn();
+        await swipeHead('The fire crackles.');
         out.afterSwipe = { ...all(), count: api.getState().npcs.length, uploads: uploads.length, same: JSON.stringify(byName('Wren Tallow').portrait) === stamp };
         out.fillAt = fillAt;
         console.log('RESULT ' + JSON.stringify(out));
@@ -125,6 +133,11 @@ test('runtime: a met figure\'s dossier gets the figure\'s picture once; own, rem
     assert.equal(hosted.count, 5, 'no dossier is made for an unmet figure (Ivo) or lost');
     assert.equal(hosted.uploads, 2, 'two pictures, one file each');
     assert.equal(hosted.sidecarHoldsImage, false, 'the chat\'s saved state holds no picture');
+    // A swipe of the fill reply.
+    assert.equal(hosted.fillSwiped.same, true, 'the very same picture record after a swipe of the reply it was given at');
+    assert.deepEqual(hosted.fillSwiped['Wren Tallow'].from, wren.from);
+    assert.deepEqual(hosted.fillSwiped['Marlow Venn'], hosted.filled['Marlow Venn']);
+    assert.equal(hosted.fillSwiped.uploads, 2, 'nothing written again');
     // The removal.
     assert.equal(hosted.removed, true);
     assert.deepEqual(hosted.afterRemoval['Marlow Venn'], { ...none(false), from: { pack: 'vale', title: 'Marlow Venn', file: 'marlow.webp' }, removed: true }, 'recorded and not put back');

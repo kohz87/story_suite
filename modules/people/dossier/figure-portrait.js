@@ -23,13 +23,14 @@ export function figurePortraitWanted(npc) {
  * A dossier whose name and aliases answer to no figure, or to several, gets none.
  */
 export function figurePortraitTargets(npcs, figures) {
-    const list = (Array.isArray(figures) ? figures : []).filter(figure => isObject(figure) && figure.url && figure.file);
+    const list = (Array.isArray(figures) ? figures : []).filter(figure => isObject(figure) && figure.url && figure.file)
+        .map(figure => ({ figure, keys: (Array.isArray(figure.names) ? figure.names : []).map(labelKey).filter(Boolean) }));
     if (!list.length) return [];
     const out = [];
     for (const npc of Array.isArray(npcs) ? npcs : []) {
         if (!figurePortraitWanted(npc)) continue;
         const mine = namesOf(npc);
-        const found = list.filter(figure => answers(mine, figure));
+        const found = list.filter(({ keys }) => keys.some(key => mine.has(key))).map(({ figure }) => figure);
         if (found.length === 1) out.push({ npc, figure: found[0], url: found[0].url, file: found[0].file });
     }
     return out;
