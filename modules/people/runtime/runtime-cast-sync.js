@@ -90,7 +90,10 @@ export function createCastSyncPart(rt, deps) {
     // user file named by its content (storage.js savePortraitFile: written only when absent) and the record is { path, type, hash, width?, height?,
     // sourceName, updatedAt }: the chat's state never holds the picture, and the file outlives the pack. When the file cannot be written the record
     // keeps the picture itself ({ dataUrl, … }) exactly as before.
+    // Why the last read gave null (for the miss's Diagnostics line): an http status, the time-out, the type or the size.
+    let readProblem = '';
     async function castPortraitRecord(url, fileName) {
+        readProblem = 'it could not be read';
         try {
             let dataUrl = String(url || '');
             if (!/^data:/i.test(dataUrl)) {
@@ -98,9 +101,10 @@ export function createCastSyncPart(rt, deps) {
                 const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
                 try {
                     const response = await fetch(dataUrl, controller ? { signal: controller.signal } : undefined);
-                    if (!response?.ok) return null;
+                    if (!response?.ok) { readProblem = `the server answered ${response?.status ?? 'nothing'}`; return null; }
                     const blob = await response.blob();
-                    if (!/^image\/(?:png|jpeg|webp)$/i.test(String(blob?.type || '')) || blob.size > 256 * 1024) return null;
+                    if (!/^image\/(?:png|jpeg|webp)$/i.test(String(blob?.type || ''))) { readProblem = `it came as ${String(blob?.type || 'no type').slice(0, 40)}, not a picture`; return null; }
+                    if (blob.size > 256 * 1024) { readProblem = 'it is over 256 KB'; return null; }
                     dataUrl = await new Promise(resolve => {
                         const reader = new FileReader();
                         reader.onload = () => resolve(String(reader.result || ''));
@@ -111,12 +115,13 @@ export function createCastSyncPart(rt, deps) {
                     if (timer) clearTimeout(timer);
                 }
             }
-            if (!/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(dataUrl) || dataUrl.length > 400_000) return null;
+            if (!/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(dataUrl) || dataUrl.length > 400_000) { readProblem = 'it was not a readable picture'; return null; }
             const own = { sourceName: String(fileName || '').slice(0, 120), updatedAt: Date.now() };
             const filed = await savePortraitFile(dataUrl, { headers: requestHeaders() });
             if (filed) return { ...filed, ...(await portraitImageSize(dataUrl) ?? {}), ...own };
             return { dataUrl, mime: dataUrl.slice(5, dataUrl.indexOf(';')), ...own };
-        } catch {
+        } catch (error) {
+            readProblem = error?.name === 'AbortError' ? 'it took over 8 seconds' : `it could not be read (${String(error?.message || error).slice(0, 60)})`;
             return null;
         }
     }
@@ -171,7 +176,7 @@ export function createCastSyncPart(rt, deps) {
     }
     // The cast dossiers that may be given the pack's picture now (src/cast-dossier.js castPortraitWanted: made from the cast, no portrait of
     // their own, none removed on purpose) and for whom Story Block's `packs.portrait` now answers for their entry's `portrait`:
-    // [{ npc, person, url, file }]. A picture that could not be read is not asked for again in this session (castPortraitMisses).
+    // [{ npc, person, url, file }]. A picture that could not be read is asked for again after a few minutes, at most three times (castPortraitMisses).
     function castPortraitTargets(state, adapter, key = getChatKey()) {
         const wanting = (state?.npcs || []).filter(castPortraitWanted);
         if (!wanting.length) return [];
@@ -181,7 +186,7 @@ export function createCastSyncPart(rt, deps) {
             const person = findCastPerson(people, npc.castFrom.key) ?? unmetCastPerson(adapter, npc);
             const file = person?.entry?.portrait;
             const url = file ? adapter.packPortraitUrl?.(person.pack, file) : null;
-            if (url && !castPortraitMisses.has(`${key}|${npc.id}|${url}`)) targets.push({ npc, person, url, file });
+            if (url && !castPortraitMisses.blocks(`${key}|${npc.id}|${url}`)) targets.push({ npc, person, url, file });
         }
         return targets;
     }
@@ -224,14 +229,19 @@ export function createCastSyncPart(rt, deps) {
         const portraits = new Map();
         for (const person of castDue(getChatState(key), adapter)) {
             const url = person.entry.portrait ? adapter.packPortraitUrl?.(person.pack, person.entry.portrait) : null;
-            if (url) portraits.set(person.key, await castPortraitRecord(url, person.entry.portrait));
+            if (!url) continue;
+            const record = await castPortraitRecord(url, person.entry.portrait);
+            portraits.set(person.key, record);
+            // (a miss here leaves the new dossier without a picture: the later fill tries again, and Diagnostics says why)
+            if (!record) castPortraitMisses.note(`${key}|new:${person.key}|${url}`, { chatKey: key, name: person.entry.name || person.name, file: person.entry.portrait, reason: readProblem });
         }
         // A cast dossier made while its picture was missing (the pack imported without pictures) gets it once the pack answers for it.
         const pictures = new Map();
         for (const target of castPortraitTargets(withCastLinksMade(getChatState(key), adapter), adapter, key)) {
             const record = await castPortraitRecord(target.url, target.file);
-            if (record) pictures.set(target.npc.id, { url: target.url, record });
-            else castPortraitMisses.add(`${key}|${target.npc.id}|${target.url}`);
+            const missKey = `${key}|${target.npc.id}|${target.url}`;
+            if (record) { pictures.set(target.npc.id, { url: target.url, record }); castPortraitMisses.given(missKey); castPortraitMisses.given(`${key}|new:${target.person?.key}|${target.url}`); }
+            else castPortraitMisses.note(missKey, { chatKey: key, name: target.npc.name, file: target.file, reason: readProblem });
         }
         // The same checks as any other change to the dossiers, after the waits: the chat and its head are still the ones asked about.
         if (!await ensureFreshMutationBoundary('make dossiers from the cast', key, { notify: false })) return false;

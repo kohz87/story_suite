@@ -3,6 +3,9 @@
    method keeps its live bindings; runtime-entry.js still assigns and freezes the combined object in its original order. */
 import { openPortraitTools } from '../portrait/portrait-tools.js';
 
+// The newest pack picture that could not be read in this chat, as one Diagnostics line (names and the file name only), or none.
+const portraitMissLine = miss => (miss ? [`Pictures: ${miss.name}'s pack picture (${miss.file}) was not read: ${miss.reason}${miss.tries >= 3 ? '; not tried again until the page reloads.' : '; tried again in a few minutes.'}`] : []);
+
 export function createPublicApiReadPart(deps) {
     const {
         getContext, NPC_STATE_VERSION, scannerRoutingMetrics, scannerDiagnosticLines, chatLineage,
@@ -26,6 +29,7 @@ export function createPublicApiReadPart(deps) {
     // (v2 Diagnostics) The scanner's plain lines for Story Block's report: route, profile, calls, last outcome.
     scannerReport: () => scannerDiagnosticLines({ ctx: getContext(), settings: getSettings(), enabled: !!getSettings().enabled }).concat(
         rt.lastCaptureFallback?.chatKey === getChatKey() ? ['Problems: the reply had no NPC capture; scanned it instead.'] : [],
+        portraitMissLine(rt.castPortraitMisses?.last?.(getChatKey())),
     ),
     processBackfills: processPendingBackfills,
     scanDossier: async value => {

@@ -1,4 +1,6 @@
 {
+  "modules/people/runtime/cast-portrait-misses.js": "Remembers the pack pictures that could not be read this session, lets each be asked again after a few minutes up to three times, and keeps the newest miss for Diagnostics.",
+  "tests/people/cast-portrait-misses.test.js": "Tests that a missed pack picture waits a few minutes, stops after three tries, is forgotten once read, and names the person for Diagnostics.",
   "tests/modules/skills/skills-pass-days.test.js": "Tests that a roll's practice is in neither the day facts nor the [Earlier days] lines, while the reply's Rolls show it.",
   "tests/modules/skills/skills-pass-strain.test.js": "Tests under skillsPass that a roll with no matching skill strains from hard, and that a wound at Spent is told; unmarked replies do neither.",
   "modules/inventory/story-parts/item-near.js": "Finds the one near item for a - item or ~ item line whose name is no item's under the itemNear mark: an item in the line's reach whose name holds every word of it, or whose every word it holds.",
