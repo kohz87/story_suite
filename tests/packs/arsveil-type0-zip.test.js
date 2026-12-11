@@ -1,4 +1,4 @@
-// The shipped Arsveil-Type0 zip: it holds a portrait for each of its cast, each small enough to be kept as it is, and is what the build script gives.
+// The shipped Arsveil-Type0 zip: it holds a portrait for each of its cast and each of its named lore figures, each small enough to be kept as it is, and is what the build script gives.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -8,17 +8,21 @@ import { readZip } from '../../packs/zip.js';
 import { buildArsveilType0Zip } from '../../scripts/core/build-example-zip.mjs';
 
 const packs = new URL('../../examples/packs/', import.meta.url);
-const written = JSON.parse(readFileSync(new URL('arsveil-type0/pack.json', packs), 'utf8')).content.cast;
+const content = JSON.parse(readFileSync(new URL('arsveil-type0/pack.json', packs), 'utf8')).content;
+const written = content.cast;
+const figures = content.lore.filter(entry => entry.portrait);
 const onDisk = () => new Uint8Array(readFileSync(new URL('arsveil-type0.zip', packs)));
 
-test('each has a portrait that is kept as it is, and the zip holds them and is up to date', async () => {
+test('each person and each named figure has a portrait that is kept as it is, and the zip holds them, cast first, and is up to date', async () => {
     const files = readdirSync(new URL('arsveil-type0/portraits/', packs)).sort();
-    assert.deepEqual(files, written.map(person => person.portrait).sort());
+    assert.equal(figures.length, 52, 'the 52 named lore figures carry a picture');
+    assert.ok(figures.every(entry => Array.isArray(entry.names) && entry.names.length), 'each with its names');
+    assert.deepEqual(files, [...written.map(person => person.portrait), ...figures.map(entry => entry.portrait)].sort());
     for (const file of files) assert.ok(readFileSync(new URL(`arsveil-type0/portraits/${file}`, packs)).length <= PORTRAIT_LIMITS.bytes, file);
     assert.ok(Buffer.from(onDisk()).equals(Buffer.from(buildArsveilType0Zip())), 'examples/packs/arsveil-type0.zip is out of date');
     const read = await readPackZip(onDisk());
     assert.equal(read.ok, true, read.message);
-    assert.equal(read.files.length, written.length);
+    assert.deepEqual(read.files.map(file => file.name), [...written.map(person => person.portrait), ...figures.map(entry => entry.portrait)]);
 });
 
 test('the zip carries pack.json and game.json minified: the same content in the same order as the pretty-printed source files', async () => {

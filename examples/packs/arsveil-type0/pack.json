@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.9",
+	"version": "0.1.10",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -10625,7 +10625,13 @@
 					"Emperor Reinmar",
 					"the Quiet Emperor"
 				],
-				"text": "Emperor Reinmar III, 'the Quiet Emperor', sovereign of the Highmark Empire (human): a thin, grey old man who speaks so softly the Diet leans in to hear.\nAppearance: human man, about 75, thin and frail, long white hair and a short white beard, pale watery grey eyes, a soft, sad face; heavy imperial furs of ermine and dark red over thin shoulders, a plain gold circlet; speaks so softly people lean in."
+				"text": "Emperor Reinmar III, 'the Quiet Emperor', sovereign of the Highmark Empire (human): a thin, grey old man who speaks so softly the Diet leans in to hear.\nAppearance: human man, about 75, thin and frail, long white hair and a short white beard, pale watery grey eyes, a soft, sad face; heavy imperial furs of ermine and dark red over thin shoulders, a plain gold circlet; speaks so softly people lean in.",
+				"portrait": "reinmar.webp",
+				"names": [
+					"Emperor Reinmar III",
+					"Emperor Reinmar",
+					"Reinmar III"
+				]
 			},
 			{
 				"title": "Princess Ottilde",
@@ -10633,7 +10639,14 @@
 					"Ottilde",
 					"Princess Ottilde"
 				],
-				"text": "Princess Ottilde of Highmark, the Emperor's eldest daughter (human): exact, cold, never seen without a law clerk.\nWants: the throne, won by law and by the Diet's votes.\nMoves: sets law clerks to the charter and old precedents and buys Diet votes.\nNotices {{user}}'s party when: they serve a rival claimant, hold a Diet lord's ear, or earn a name her court could use.\nAppearance: human woman, about 22, tall and straight-backed, ash-blonde hair in a severe braided crown, cold pale grey eyes, thin unsmiling lips, flawless pale skin; a high-collared dark blue court gown with a law-seal brooch, ink on one fingertip; exact and cold."
+				"text": "Princess Ottilde of Highmark, the Emperor's eldest daughter (human): exact, cold, never seen without a law clerk.\nWants: the throne, won by law and by the Diet's votes.\nMoves: sets law clerks to the charter and old precedents and buys Diet votes.\nNotices {{user}}'s party when: they serve a rival claimant, hold a Diet lord's ear, or earn a name her court could use.\nAppearance: human woman, about 22, tall and straight-backed, ash-blonde hair in a severe braided crown, cold pale grey eyes, thin unsmiling lips, flawless pale skin; a high-collared dark blue court gown with a law-seal brooch, ink on one fingertip; exact and cold.",
+				"portrait": "ottilde.webp",
+				"names": [
+					"Princess Ottilde",
+					"Ottilde of Highmark",
+					"Princess Ottilde of Highmark",
+					"Empress Ottilde"
+				]
 			},
 			{
 				"title": "Prince Leopric",
@@ -10641,7 +10654,14 @@
 					"Leopric",
 					"Prince Leopric"
 				],
-				"text": "Prince Leopric of Highmark, the Emperor's younger son (human): handsome, loud, beloved of the taverns and in debt to everyone.\nWants: the crown, with the army and the taverns behind him.\nMoves: builds a war party with open-handed promises, swears in companies, and borrows against the future.\nNotices {{user}}'s party when: they are fighters worth swearing in, win glory the taverns repeat, hold one of his debts, or work for a rival claimant.\nAppearance: human man, about 20, handsome and broad-shouldered, tousled golden-brown hair, bright blue eyes, an easy reckless grin, a day of stubble; an open-necked crimson doublet, a gold chain, a sword worn carelessly, a wine cup in hand; loud and charming."
+				"text": "Prince Leopric of Highmark, the Emperor's younger son (human): handsome, loud, beloved of the taverns and in debt to everyone.\nWants: the crown, with the army and the taverns behind him.\nMoves: builds a war party with open-handed promises, swears in companies, and borrows against the future.\nNotices {{user}}'s party when: they are fighters worth swearing in, win glory the taverns repeat, hold one of his debts, or work for a rival claimant.\nAppearance: human man, about 20, handsome and broad-shouldered, tousled golden-brown hair, bright blue eyes, an easy reckless grin, a day of stubble; an open-necked crimson doublet, a gold chain, a sword worn carelessly, a wine cup in hand; loud and charming.",
+				"portrait": "leopric.webp",
+				"names": [
+					"Prince Leopric",
+					"Leopric of Highmark",
+					"Prince Leopric of Highmark",
+					"Emperor Leopric"
+				]
 			},
 			{
 				"title": "Lord-General Gerwald Stahl",
@@ -10650,7 +10670,14 @@
 					"Stahl",
 					"Lord-General Stahl"
 				],
-				"text": "Lord-General Gerwald Stahl of Highmark (human): a scarred cavalry general with no royal blood and the army's love.\nWants: his Marchriders and the Southmarch army paid and supplied, and no settlement of the succession that leaves them to rot.\nMoves: holds the army's loyalty, raises levies when pay fails, and lets claimants learn that no settlement holds without his riders.\nNotices {{user}}'s party when: they cross the Southmarch, move pay, grain or horses his army needs, or help or harm his riders.\nAppearance: human man, about 55, hard and weathered, close-cropped grey hair, a long scar across one cheek and a broken nose, steel-grey eyes; dented cavalry plate under a dusty green marcher's cloak, a general's sash; the army's love in his steady gaze."
+				"text": "Lord-General Gerwald Stahl of Highmark (human): a scarred cavalry general with no royal blood and the army's love.\nWants: his Marchriders and the Southmarch army paid and supplied, and no settlement of the succession that leaves them to rot.\nMoves: holds the army's loyalty, raises levies when pay fails, and lets claimants learn that no settlement holds without his riders.\nNotices {{user}}'s party when: they cross the Southmarch, move pay, grain or horses his army needs, or help or harm his riders.\nAppearance: human man, about 55, hard and weathered, close-cropped grey hair, a long scar across one cheek and a broken nose, steel-grey eyes; dented cavalry plate under a dusty green marcher's cloak, a general's sash; the army's love in his steady gaze.",
+				"portrait": "stahl.webp",
+				"names": [
+					"Gerwald Stahl",
+					"Lord-General Gerwald Stahl",
+					"Lord-General Stahl",
+					"General Stahl"
+				]
 			},
 			{
 				"title": "Master Ulrich Fenwald",
@@ -10659,7 +10686,13 @@
 					"Fenwald",
 					"Master Fenwald"
 				],
-				"text": "Master Ulrich Fenwald of Startrace Tower (human): a brilliant, impatient leyline theorist, missing since CY 610.\nAppearance: human man, about 50 (as last seen), gaunt and restless, wild greying dark hair, sharp hollow-cheeked face, burning dark eyes, ink and frost-burn on his hands; a fur-lined Startrace scholar's coat over expedition gear, a leyline compass on a chain; brilliant, impatient."
+				"text": "Master Ulrich Fenwald of Startrace Tower (human): a brilliant, impatient leyline theorist, missing since CY 610.\nAppearance: human man, about 50 (as last seen), gaunt and restless, wild greying dark hair, sharp hollow-cheeked face, burning dark eyes, ink and frost-burn on his hands; a fur-lined Startrace scholar's coat over expedition gear, a leyline compass on a chain; brilliant, impatient.",
+				"portrait": "fenwald.webp",
+				"names": [
+					"Ulrich Fenwald",
+					"Master Ulrich Fenwald",
+					"Master Fenwald"
+				]
 			},
 			{
 				"title": "Sir Hartwig",
@@ -10668,7 +10701,11 @@
 					"Sir Hartwig",
 					"the Old Gate"
 				],
-				"text": "Sir Hartwig, 'the Old Gate', champion of the Wardens of the Last Wall (human): a grey giant who has never given ground in a shield line and wants one young knight worth teaching.\nAppearance: human man, about 60, huge and broad, grey stubble beard, close-cropped iron-grey hair, a face like weathered stone with a flattened nose; battered plate armour with a tower shield scarred by teeth and claws, a faded warden's surcoat; immovable, patient, kind eyes."
+				"text": "Sir Hartwig, 'the Old Gate', champion of the Wardens of the Last Wall (human): a grey giant who has never given ground in a shield line and wants one young knight worth teaching.\nAppearance: human man, about 60, huge and broad, grey stubble beard, close-cropped iron-grey hair, a face like weathered stone with a flattened nose; battered plate armour with a tower shield scarred by teeth and claws, a faded warden's surcoat; immovable, patient, kind eyes.",
+				"portrait": "hartwig.webp",
+				"names": [
+					"Sir Hartwig"
+				]
 			},
 			{
 				"title": "Council Speaker Wiebke Haarsma",
@@ -10677,7 +10714,14 @@
 					"Wiebke",
 					"Council Speaker"
 				],
-				"text": "Council Speaker Wiebke Haarsma of the River Confederacy (halfling): a Ledgerford banker's daughter, neat and soft-voiced, ink on her cuffs; trusted for her arithmetic.\nAppearance: halfling woman, about 45, small and neat, round face, brown hair pinned in a tidy bun, small spectacles; a dark Confederacy council gown with a chain of office, ink stains on her cuffs; soft-voiced and precise, a ledger under one arm."
+				"text": "Council Speaker Wiebke Haarsma of the River Confederacy (halfling): a Ledgerford banker's daughter, neat and soft-voiced, ink on her cuffs; trusted for her arithmetic.\nAppearance: halfling woman, about 45, small and neat, round face, brown hair pinned in a tidy bun, small spectacles; a dark Confederacy council gown with a chain of office, ink stains on her cuffs; soft-voiced and precise, a ledger under one arm.",
+				"portrait": "wiebke.webp",
+				"names": [
+					"Wiebke Haarsma",
+					"Speaker Wiebke Haarsma",
+					"Council Speaker Wiebke Haarsma",
+					"Speaker Haarsma"
+				]
 			},
 			{
 				"title": "Duke Joost Harlaken",
@@ -10686,7 +10730,14 @@
 					"Duke Joost",
 					"Duke of Shorn"
 				],
-				"text": "Duke Joost Harlaken rules Shornmarch from the frontier bastion at Shorn: a stout river duke with ink-stained fingers who keeps the forts' accounts himself. He wants Council money for his forts, and fears an unpaid garrison and Highmark troops on the Auvoth road. His clerks dread his sums; the Council thinks him a beggar.\nAppearance: human man, about 55, stout and red-faced, thinning sandy hair, small shrewd eyes behind spectacles, mutton-chop whiskers; a fur-trimmed river duke's coat over a waistcoat with a fob chain, account books under his arm."
+				"text": "Duke Joost Harlaken rules Shornmarch from the frontier bastion at Shorn: a stout river duke with ink-stained fingers who keeps the forts' accounts himself. He wants Council money for his forts, and fears an unpaid garrison and Highmark troops on the Auvoth road. His clerks dread his sums; the Council thinks him a beggar.\nAppearance: human man, about 55, stout and red-faced, thinning sandy hair, small shrewd eyes behind spectacles, mutton-chop whiskers; a fur-trimmed river duke's coat over a waistcoat with a fob chain, account books under his arm.",
+				"portrait": "joost.webp",
+				"names": [
+					"Joost Harlaken",
+					"Duke Joost Harlaken",
+					"Duke Joost",
+					"Duke Harlaken"
+				]
 			},
 			{
 				"title": "High Pontiff Benedikt IV",
@@ -10695,7 +10746,14 @@
 					"High Pontiff",
 					"Lamplighter"
 				],
-				"text": "Benedikt IV, 'Lamplighter', High Pontiff of the Church of the Eternal Flame and sovereign of the Dominion: a soft-spoken, iron-willed old man who lights every candle himself. He wants the Church whole and every flame tended, and fears a Flame that stops answering. The faithful revere him as the head of the Church. His right hand, Archprelate Cassian Vell, runs it day to day.\nAppearance: human man, about 80, small and stooped but iron-willed, a bald head with a fringe of white hair, a soft wrinkled face and steady dark eyes; white and gold pontifical robes, a simple taper in his hand; soft-spoken, unbending."
+				"text": "Benedikt IV, 'Lamplighter', High Pontiff of the Church of the Eternal Flame and sovereign of the Dominion: a soft-spoken, iron-willed old man who lights every candle himself. He wants the Church whole and every flame tended, and fears a Flame that stops answering. The faithful revere him as the head of the Church. His right hand, Archprelate Cassian Vell, runs it day to day.\nAppearance: human man, about 80, small and stooped but iron-willed, a bald head with a fringe of white hair, a soft wrinkled face and steady dark eyes; white and gold pontifical robes, a simple taper in his hand; soft-spoken, unbending.",
+				"portrait": "benedikt.webp",
+				"names": [
+					"Benedikt IV",
+					"High Pontiff Benedikt IV",
+					"Pontiff Benedikt IV",
+					"Pontiff Benedikt"
+				]
 			},
 			{
 				"title": "Conclave Elder Domitilla",
@@ -10703,7 +10761,12 @@
 					"Domitilla",
 					"Conclave Elder Domitilla"
 				],
-				"text": "Conclave Elder Domitilla, Restorationist elder of the Conclave of Embers (human): a spare, silver-haired woman who warned that the Reopening courts another Tide, and is no longer dismissed as gloomy.\nAppearance: human woman, about 70, spare and upright, silver hair under a plain grey hood, deep-lined thoughtful face, pale blue eyes; ash-grey Church robes with a simple ember pendant; quiet, grave, unafraid."
+				"text": "Conclave Elder Domitilla, Restorationist elder of the Conclave of Embers (human): a spare, silver-haired woman who warned that the Reopening courts another Tide, and is no longer dismissed as gloomy.\nAppearance: human woman, about 70, spare and upright, silver hair under a plain grey hood, deep-lined thoughtful face, pale blue eyes; ash-grey Church robes with a simple ember pendant; quiet, grave, unafraid.",
+				"portrait": "domitilla.webp",
+				"names": [
+					"Elder Domitilla",
+					"Conclave Elder Domitilla"
+				]
 			},
 			{
 				"title": "Grand Commander Prisca Valens",
@@ -10712,7 +10775,13 @@
 					"Grand Commander Prisca",
 					"Prisca"
 				],
-				"text": "Grand Commander Prisca Valens leads the Order of the Silver Mark: a broad, grey-cropped knight-abbess in plate who still walks the burial roads herself. She wants those roads safe and the Veil's cells burned, and fears undeath outrunning her knights. Pilgrims bless her; she is first called when the dead rise.\nAppearance: human woman, about 55, broad and strong, grey hair cropped short, a square weathered face, stern grey eyes; silver-trimmed knight-abbess armour under a white surcoat with a silver mark, a heavy mace and a burial-road lantern; tireless and stern."
+				"text": "Grand Commander Prisca Valens leads the Order of the Silver Mark: a broad, grey-cropped knight-abbess in plate who still walks the burial roads herself. She wants those roads safe and the Veil's cells burned, and fears undeath outrunning her knights. Pilgrims bless her; she is first called when the dead rise.\nAppearance: human woman, about 55, broad and strong, grey hair cropped short, a square weathered face, stern grey eyes; silver-trimmed knight-abbess armour under a white surcoat with a silver mark, a heavy mace and a burial-road lantern; tireless and stern.",
+				"portrait": "prisca.webp",
+				"names": [
+					"Prisca Valens",
+					"Grand Commander Prisca Valens",
+					"Commander Prisca Valens"
+				]
 			},
 			{
 				"title": "King Anselm of Ashmere",
@@ -10721,7 +10790,13 @@
 					"King Anselm",
 					"King of Ashmere"
 				],
-				"text": "King Anselm of Ashmere, the Church's closest royal ally: a pale, devout young king with knees worn from long vigils. He wants to be the Flame's sword and to keep his candle, relic and funerary trades rich, and fears being found unworthy of his crown's sacred legitimacy. Pilgrims love him; his nobles mutter.\nAppearance: human man, about 19, pale and slender, dark curly hair, large earnest dark eyes, a fevered devout expression; white and pale-blue royal robes with a flame emblem, a too-heavy crown, a sword held upright like a holy relic."
+				"text": "King Anselm of Ashmere, the Church's closest royal ally: a pale, devout young king with knees worn from long vigils. He wants to be the Flame's sword and to keep his candle, relic and funerary trades rich, and fears being found unworthy of his crown's sacred legitimacy. Pilgrims love him; his nobles mutter.\nAppearance: human man, about 19, pale and slender, dark curly hair, large earnest dark eyes, a fevered devout expression; white and pale-blue royal robes with a flame emblem, a too-heavy crown, a sword held upright like a holy relic.",
+				"portrait": "anselm.webp",
+				"names": [
+					"King Anselm",
+					"King Anselm of Ashmere",
+					"Anselm of Ashmere"
+				]
 			},
 			{
 				"title": "Duchess Ragnhild of Valegard",
@@ -10730,7 +10805,13 @@
 					"Duchess Ragnhild",
 					"Duchess of Valegard"
 				],
-				"text": "Duchess Ragnhild of Valegard rules the buffer duchy: a lean horsewoman who rides her own border herds and knows each brand by sight. She wants her herds and crossings safe and her cavalry unspent, and fears being made to choose a side. The horse-lords obey her; envoys find her polite and immovable.\nAppearance: human woman, about 40, lean and sunburned, long auburn hair in a practical braid, sharp green eyes, laugh lines; a riding coat of good leather over a mail shirt, a ducal pin, a coiled lariat, gloves in one hand."
+				"text": "Duchess Ragnhild of Valegard rules the buffer duchy: a lean horsewoman who rides her own border herds and knows each brand by sight. She wants her herds and crossings safe and her cavalry unspent, and fears being made to choose a side. The horse-lords obey her; envoys find her polite and immovable.\nAppearance: human woman, about 40, lean and sunburned, long auburn hair in a practical braid, sharp green eyes, laugh lines; a riding coat of good leather over a mail shirt, a ducal pin, a coiled lariat, gloves in one hand.",
+				"portrait": "ragnhild.webp",
+				"names": [
+					"Duchess Ragnhild",
+					"Duchess Ragnhild of Valegard",
+					"Ragnhild of Valegard"
+				]
 			},
 			{
 				"title": "Queen Asta of Dunmere",
@@ -10739,7 +10820,13 @@
 					"Queen Asta",
 					"Asta of Dunmere"
 				],
-				"text": "Queen Asta of Dunmere, young queen of the Lake Kingdom, holds the Border Kingdoms' rotating council chair, inherited at the worst time: slight and watchful, she turns her late predecessor's ring while older rulers talk. She wants the warning chain lit and no kingdom left alone, and fears her crown, the weakest, failing the chair.\nAppearance: human woman, about 21, slight and anxious, long pale flaxen hair under a silver lake-crown, wide blue-grey eyes, a brave tight smile; layered blue-grey northern robes with fur at the collar, a council chair's chain too big for her."
+				"text": "Queen Asta of Dunmere, young queen of the Lake Kingdom, holds the Border Kingdoms' rotating council chair, inherited at the worst time: slight and watchful, she turns her late predecessor's ring while older rulers talk. She wants the warning chain lit and no kingdom left alone, and fears her crown, the weakest, failing the chair.\nAppearance: human woman, about 21, slight and anxious, long pale flaxen hair under a silver lake-crown, wide blue-grey eyes, a brave tight smile; layered blue-grey northern robes with fur at the collar, a council chair's chain too big for her.",
+				"portrait": "asta.webp",
+				"names": [
+					"Queen Asta",
+					"Queen Asta of Dunmere",
+					"Asta of Dunmere"
+				]
 			},
 			{
 				"title": "Thane-of-Thanes Brakka Slagmantle",
@@ -10748,7 +10835,13 @@
 					"Brakka",
 					"Thane-of-Thanes"
 				],
-				"text": "Thane-of-Thanes Brakka Slagmantle speaks for the Ironanvil Holds at the Council Beneath Stone: a broad dwarf with a forge-scarred face and a voice like a grindstone. She wants grain, timber and salt for the Holds and new veins to pay for them, and fears a hold leaving. Every crown courts her steel.\nAppearance: dwarf woman, about 180 years old, very broad and powerful, a forge-scarred face, iron-grey braided hair and beard-braids at her jaw bound with rune rings, deep-set black eyes; a heavy rune-plated mantle over smith's leathers, a chain of thane-seals; a voice like a grindstone."
+				"text": "Thane-of-Thanes Brakka Slagmantle speaks for the Ironanvil Holds at the Council Beneath Stone: a broad dwarf with a forge-scarred face and a voice like a grindstone. She wants grain, timber and salt for the Holds and new veins to pay for them, and fears a hold leaving. Every crown courts her steel.\nAppearance: dwarf woman, about 180 years old, very broad and powerful, a forge-scarred face, iron-grey braided hair and beard-braids at her jaw bound with rune rings, deep-set black eyes; a heavy rune-plated mantle over smith's leathers, a chain of thane-seals; a voice like a grindstone.",
+				"portrait": "brakka.webp",
+				"names": [
+					"Brakka Slagmantle",
+					"Thane-of-Thanes Brakka Slagmantle",
+					"Thane Brakka"
+				]
 			},
 			{
 				"title": "Elder Grimma Inkstone",
@@ -10757,7 +10850,13 @@
 					"Grimma",
 					"Elder Grimma"
 				],
-				"text": "Elder Grimma Inkstone, Ironanvil runecarver elder (dwarf): a stooped dwarf with rune-scarred fingers who teaches young runecarvers, and knows a script no one else living reads. Secret (only a few elders share it): she can read the Iron Archive's script, and no crown is told.\nAppearance: dwarf woman, about 200 (old for a dwarf), stooped, white braids with rune-carved iron rings, heavy brows over sharp black eyes, rune-scarred fingers; a leather work apron over dark wool, chisels and a magnifying glass at her belt; a teacher's stern patience."
+				"text": "Elder Grimma Inkstone, Ironanvil runecarver elder (dwarf): a stooped dwarf with rune-scarred fingers who teaches young runecarvers, and knows a script no one else living reads. Secret (only a few elders share it): she can read the Iron Archive's script, and no crown is told.\nAppearance: dwarf woman, about 200 (old for a dwarf), stooped, white braids with rune-carved iron rings, heavy brows over sharp black eyes, rune-scarred fingers; a leather work apron over dark wool, chisels and a magnifying glass at her belt; a teacher's stern patience.",
+				"portrait": "grimma.webp",
+				"names": [
+					"Grimma Inkstone",
+					"Elder Grimma Inkstone",
+					"Elder Grimma"
+				]
 			},
 			{
 				"title": "Sea-Lord Maarten Vosskeel",
@@ -10766,7 +10865,14 @@
 					"Sea-Lord Maarten",
 					"Sea-Lord Vosskeel"
 				],
-				"text": "Sea-Lord Maarten Vosskeel speaks for the Tidal Council at Abysswatch: a weathered admiral whose voice is ruined from a lifetime of shouting at storms, so the room hushes to hear him. He wants the convoys running and their losses paid for, and fears sailing without Atlantean pilots. Captains call him fair.\nAppearance: human man, about 60, weathered and leathery, a grizzled grey beard, salt-bleached hair tied back, pale sea-blue eyes narrowed, a scarred throat (his ruined voice); a dark blue admiral's coat with tarnished braid, a spyglass."
+				"text": "Sea-Lord Maarten Vosskeel speaks for the Tidal Council at Abysswatch: a weathered admiral whose voice is ruined from a lifetime of shouting at storms, so the room hushes to hear him. He wants the convoys running and their losses paid for, and fears sailing without Atlantean pilots. Captains call him fair.\nAppearance: human man, about 60, weathered and leathery, a grizzled grey beard, salt-bleached hair tied back, pale sea-blue eyes narrowed, a scarred throat (his ruined voice); a dark blue admiral's coat with tarnished braid, a spyglass.",
+				"portrait": "maarten.webp",
+				"names": [
+					"Maarten Vosskeel",
+					"Sea-Lord Maarten Vosskeel",
+					"Sea-Lord Vosskeel",
+					"Lord Vosskeel"
+				]
 			},
 			{
 				"title": "The Sea God Witch Ilunae",
@@ -10774,7 +10880,13 @@
 					"Ilunae",
 					"Witch Ilunae"
 				],
-				"text": "The Sea God Witch Ilunae, Atlantis's highest spiritual authority (Sea Folk): a pale, still Atlantean who weighs every word; her foresight is known to be fallible. Secret (no one else knows): she has dreamed of the north going white.\nAppearance: Sea Folk woman, ageless, tall and pale with faintly blue-white skin, the transparent breathing sheath glinting over her face and throat like wet glass, long dark hair drifting as if underwater; layered sea-silk robes of deep teal and pearl, a coral crown; utterly still, unreadable."
+				"text": "The Sea God Witch Ilunae, Atlantis's highest spiritual authority (Sea Folk): a pale, still Atlantean who weighs every word; her foresight is known to be fallible. Secret (no one else knows): she has dreamed of the north going white.\nAppearance: Sea Folk woman, ageless, tall and pale with faintly blue-white skin, the transparent breathing sheath glinting over her face and throat like wet glass, long dark hair drifting as if underwater; layered sea-silk robes of deep teal and pearl, a coral crown; utterly still, unreadable.",
+				"portrait": "ilunae.webp",
+				"names": [
+					"Witch Ilunae",
+					"Sea God Witch Ilunae",
+					"The Sea God Witch Ilunae"
+				]
 			},
 			{
 				"title": "Tide-Archon Seluvar",
@@ -10782,7 +10894,12 @@
 					"Seluvar",
 					"Tide-Archon"
 				],
-				"text": "Tide-Archon Seluvar chairs Atlantis's governing council: a tall, slow-spoken Sea Folk noble whose sheath glints like wet glass. He wants the wards intact and the Sheathless at arm's length, and fears surface troubles reaching the dome. Nobles call him prudent; surface envoys call him a locked door.\nAppearance: Sea Folk man, ageless, tall and slender, pale blue-white skin with a faint pearl sheen, long silver-black hair drifting as if underwater, the transparent breathing sheath glinting over his jaw and throat like wet glass, large dark calm eyes; layered robes of deep teal and pearl sea-silk, a crown of white coral."
+				"text": "Tide-Archon Seluvar chairs Atlantis's governing council: a tall, slow-spoken Sea Folk noble whose sheath glints like wet glass. He wants the wards intact and the Sheathless at arm's length, and fears surface troubles reaching the dome. Nobles call him prudent; surface envoys call him a locked door.\nAppearance: Sea Folk man, ageless, tall and slender, pale blue-white skin with a faint pearl sheen, long silver-black hair drifting as if underwater, the transparent breathing sheath glinting over his jaw and throat like wet glass, large dark calm eyes; layered robes of deep teal and pearl sea-silk, a crown of white coral.",
+				"portrait": "seluvar.webp",
+				"names": [
+					"Tide-Archon Seluvar",
+					"Archon Seluvar"
+				]
 			},
 			{
 				"title": "Emperor Hartmut of Rhunwald",
@@ -10791,7 +10908,13 @@
 					"Emperor Hartmut",
 					"Ardelian emperor"
 				],
-				"text": "Emperor Hartmut of Rhunwald, Ardelia's elected emperor, nearing the end of his fixed 18-year term: a heavy, patient man who is unwell and rests a hand on the table before he rises. He wants the electors' law honored and a clean handover, and fears leaving the empire quarrelling. The electors respect him.\nAppearance: human man, about 65, heavy and patient, thinning grey hair, a broad tired face with a full grey beard, kind heavy-lidded eyes, a sickly pallor (a faint glassy sheen at the lips only if the story gives him the Glass Cough); dark green and gold imperial robes, an elector's chain of nine links."
+				"text": "Emperor Hartmut of Rhunwald, Ardelia's elected emperor, nearing the end of his fixed 18-year term: a heavy, patient man who is unwell and rests a hand on the table before he rises. He wants the electors' law honored and a clean handover, and fears leaving the empire quarrelling. The electors respect him.\nAppearance: human man, about 65, heavy and patient, thinning grey hair, a broad tired face with a full grey beard, kind heavy-lidded eyes, a sickly pallor (a faint glassy sheen at the lips only if the story gives him the Glass Cough); dark green and gold imperial robes, an elector's chain of nine links.",
+				"portrait": "hartmut.webp",
+				"names": [
+					"Emperor Hartmut",
+					"Emperor Hartmut of Rhunwald",
+					"Hartmut of Rhunwald"
+				]
 			},
 			{
 				"title": "Arch-Chancellor Mechtild",
@@ -10799,7 +10922,12 @@
 					"Mechtild",
 					"Arch-Chancellor Mechtild"
 				],
-				"text": "Arch-Chancellor Mechtild, keeper of Ardelia's laws and seals (human): a spare, grey woman who reads every document twice and will not let any bloc bend the election.\nAppearance: human woman, about 65, thin and grey, hair in a tight knot, sharp nose, reading spectacles on a chain; black Ardelian chancery robes with the great seal on a ribbon; severe, scrupulous, a stack of documents."
+				"text": "Arch-Chancellor Mechtild, keeper of Ardelia's laws and seals (human): a spare, grey woman who reads every document twice and will not let any bloc bend the election.\nAppearance: human woman, about 65, thin and grey, hair in a tight knot, sharp nose, reading spectacles on a chain; black Ardelian chancery robes with the great seal on a ribbon; severe, scrupulous, a stack of documents.",
+				"portrait": "mechtild.webp",
+				"names": [
+					"Arch-Chancellor Mechtild",
+					"Chancellor Mechtild"
+				]
 			},
 			{
 				"title": "Thaliss, Voice of the Elder Root",
@@ -10807,7 +10935,12 @@
 					"Thaliss",
 					"Voice of the Elder Root"
 				],
-				"text": "Thaliss, Voice of the Elder Root of Verdantleaf (elf): an elf in moss-grey robes who pauses long before answering, as if listening to the forest.\nAppearance: elf woman, ageless, tall and slender, long moss-green-tinted brown hair woven with living leaves, large calm green-gold eyes, long pointed ears; moss-grey robes that look half-grown, bare feet; she seems to be listening to something no one else hears."
+				"text": "Thaliss, Voice of the Elder Root of Verdantleaf (elf): an elf in moss-grey robes who pauses long before answering, as if listening to the forest.\nAppearance: elf woman, ageless, tall and slender, long moss-green-tinted brown hair woven with living leaves, large calm green-gold eyes, long pointed ears; moss-grey robes that look half-grown, bare feet; she seems to be listening to something no one else hears.",
+				"portrait": "thaliss.webp",
+				"names": [
+					"Thaliss, Voice of the Elder Root",
+					"Voice of the Elder Root"
+				]
 			},
 			{
 				"title": "Meadowsweet-at-Dusk",
@@ -10816,7 +10949,12 @@
 					"Meadowsweet",
 					"Queen of Flowers"
 				],
-				"text": "Meadowsweet-at-Dusk, Queen of Flowers of the Fairy Court (fairy): a small queen with cream-white wings, seen only in the last light of day.\nAppearance: fairy woman, tiny (hand-sized), delicate, cream-white translucent insect wings, pale hair like dandelion fluff, a crown of meadowsweet blossoms, glowing faintly in dusk light; a gown of petals; regal, ancient eyes in a small face."
+				"text": "Meadowsweet-at-Dusk, Queen of Flowers of the Fairy Court (fairy): a small queen with cream-white wings, seen only in the last light of day.\nAppearance: fairy woman, tiny (hand-sized), delicate, cream-white translucent insect wings, pale hair like dandelion fluff, a crown of meadowsweet blossoms, glowing faintly in dusk light; a gown of petals; regal, ancient eyes in a small face.",
+				"portrait": "meadowsweet.webp",
+				"names": [
+					"Meadowsweet-at-Dusk",
+					"Queen Meadowsweet"
+				]
 			},
 			{
 				"title": "High Chieftain Nuhai Wolf-Mother",
@@ -10825,7 +10963,13 @@
 					"Nuhai Wolf-Mother",
 					"High Chieftain"
 				],
-				"text": "High Chieftain Nuhai Wolf-Mother speaks for the Chieftain Council at Battle Cry City: a grey-muzzled wolf-kin elder with a calm voice that carries across a crowded hall. She wants clan honor kept and slavers off clan land, and fears a danger that finds the clans divided. Clans call her their mother; few raise their voices to her.\nAppearance: beastfolk woman (wolf-kin), about 60, grey fur on her ears and tail, a grey-muzzled wise face, calm amber eyes, silver-streaked hair in many braids with bone beads; a heavy wolf-pelt cloak over clan leathers, a carved speaking staff."
+				"text": "High Chieftain Nuhai Wolf-Mother speaks for the Chieftain Council at Battle Cry City: a grey-muzzled wolf-kin elder with a calm voice that carries across a crowded hall. She wants clan honor kept and slavers off clan land, and fears a danger that finds the clans divided. Clans call her their mother; few raise their voices to her.\nAppearance: beastfolk woman (wolf-kin), about 60, grey fur on her ears and tail, a grey-muzzled wise face, calm amber eyes, silver-streaked hair in many braids with bone beads; a heavy wolf-pelt cloak over clan leathers, a carved speaking staff.",
+				"portrait": "nuhai.webp",
+				"names": [
+					"Nuhai Wolf-Mother",
+					"High Chieftain Nuhai Wolf-Mother",
+					"Chieftain Nuhai"
+				]
 			},
 			{
 				"title": "The Glass Regent Kamran-ul-Sandglass",
@@ -10834,7 +10978,14 @@
 					"Kamran",
 					"Glass Regent"
 				],
-				"text": "The Glass Regent Kamran-ul-Sandglass of Ashkaran (human): a lean man in mirrored thread who hears petitions before the Regent's Mirror and feeds the Glass Crown its slaves.\nAppearance: human man, about 50, lean and dark-skinned, neatly trimmed black beard, kohl-lined eyes; robes sewn with mirrored glass-steel thread that throws light, a glass circlet; seated before a great black mirror; cold, courteous, dangerous."
+				"text": "The Glass Regent Kamran-ul-Sandglass of Ashkaran (human): a lean man in mirrored thread who hears petitions before the Regent's Mirror and feeds the Glass Crown its slaves.\nAppearance: human man, about 50, lean and dark-skinned, neatly trimmed black beard, kohl-lined eyes; robes sewn with mirrored glass-steel thread that throws light, a glass circlet; seated before a great black mirror; cold, courteous, dangerous.",
+				"portrait": "kamran.webp",
+				"names": [
+					"Kamran-ul-Sandglass",
+					"Glass Regent Kamran-ul-Sandglass",
+					"The Glass Regent",
+					"Regent Kamran"
+				]
 			},
 			{
 				"title": "Frost King Bjarnulf Grey-Mantle",
@@ -10843,7 +10994,14 @@
 					"Bjarnulf Grey-Mantle",
 					"Frost King Bjarnulf"
 				],
-				"text": "Frost King Bjarnulf Grey-Mantle leads the Frostbound from a moving war-seat: a giant of a man in a wolf-grey mantle, half his teeth gone, who grins through the gaps. He wants his people fed and southerners off their hunting grounds, and fears winters that grow harsher each year. His warbands trust him; southern border villages dread his name.\nAppearance: human man (northern), about 60, a giant, enormous and heavy, wild grey hair and a great grey beard, half his teeth gone, fierce pale eyes, scarred hands; a huge wolf-grey fur mantle over iron and leather, a rough iron crown."
+				"text": "Frost King Bjarnulf Grey-Mantle leads the Frostbound from a moving war-seat: a giant of a man in a wolf-grey mantle, half his teeth gone, who grins through the gaps. He wants his people fed and southerners off their hunting grounds, and fears winters that grow harsher each year. His warbands trust him; southern border villages dread his name.\nAppearance: human man (northern), about 60, a giant, enormous and heavy, wild grey hair and a great grey beard, half his teeth gone, fierce pale eyes, scarred hands; a huge wolf-grey fur mantle over iron and leather, a rough iron crown.",
+				"portrait": "bjarnulf.webp",
+				"names": [
+					"Bjarnulf Grey-Mantle",
+					"Frost King Bjarnulf Grey-Mantle",
+					"Frost King Bjarnulf",
+					"King Bjarnulf"
+				]
 			},
 			{
 				"title": "Svala Spear-Singer",
@@ -10851,7 +11009,11 @@
 					"Svala Spear-Singer",
 					"Svala"
 				],
-				"text": "Svala Spear-Singer, Frostbound champion, famous for raids in bad winters: a wiry, wind-burned raider who sings the saga of each fight as she fights it. She wants plunder and a saga that outlives her, and fears a death with no one left to sing it. Border villagers bar their doors when they hear singing in the snow.\nAppearance: human woman (northern), about 28, tall and fierce, long pale blonde hair in war braids, blue war-paint across her eyes, a singing open mouth; fur and mail, a long spear, a round shield on her back."
+				"text": "Svala Spear-Singer, Frostbound champion, famous for raids in bad winters: a wiry, wind-burned raider who sings the saga of each fight as she fights it. She wants plunder and a saga that outlives her, and fears a death with no one left to sing it. Border villagers bar their doors when they hear singing in the snow.\nAppearance: human woman (northern), about 28, tall and fierce, long pale blonde hair in war braids, blue war-paint across her eyes, a singing open mouth; fur and mail, a long spear, a round shield on her back.",
+				"portrait": "svala.webp",
+				"names": [
+					"Svala Spear-Singer"
+				]
 			},
 			{
 				"title": "Herd-Mother Ingvild of Hornwake",
@@ -10860,7 +11022,13 @@
 					"Herd-Mother Ingvild",
 					"Ingvild"
 				],
-				"text": "Herd-Mother Ingvild of Hornwake, senior voice of the White-Horn Clans: an old rider in sheepskin on a white mammoth who reads the sky for Long Thunder's storms. She wants the herds fed and the clans together, and fears a storm she reads too late. Riders move when she does; traders buy her wool.\nAppearance: human woman (northern), about 70, wiry and weather-beaten, long white hair in many braids, sharp ice-blue eyes in a deeply lined face; layered mammoth-wool and hide, a rider's harness, a staff hung with bells."
+				"text": "Herd-Mother Ingvild of Hornwake, senior voice of the White-Horn Clans: an old rider in sheepskin on a white mammoth who reads the sky for Long Thunder's storms. She wants the herds fed and the clans together, and fears a storm she reads too late. Riders move when she does; traders buy her wool.\nAppearance: human woman (northern), about 70, wiry and weather-beaten, long white hair in many braids, sharp ice-blue eyes in a deeply lined face; layered mammoth-wool and hide, a rider's harness, a staff hung with bells.",
+				"portrait": "ingvild.webp",
+				"names": [
+					"Herd-Mother Ingvild",
+					"Herd-Mother Ingvild of Hornwake",
+					"Ingvild of Hornwake"
+				]
 			},
 			{
 				"title": "Seal-Captain Morna Flintgate",
@@ -10869,7 +11037,13 @@
 					"Morna",
 					"Seal-Captain"
 				],
-				"text": "Seal-Captain Morna Flintgate, dwarf captain of the Order of the Sealwardens: square and lamp-blackened, she checks every ward twice, even those she has just watched another warden check. She wants every warden home from a shift and the seals unbroken, and fears a breach in the Depths. Recruits fear her; adventurers owe her.\nAppearance: dwarf woman, about 120, square and solid, a lamp-blackened face, short-cropped dark red hair with a soot streak, sharp brown eyes, a ward-chalk stub behind one ear; Sealwarden plate with a lamp emblem, a heavy lantern and a seal-hammer."
+				"text": "Seal-Captain Morna Flintgate, dwarf captain of the Order of the Sealwardens: square and lamp-blackened, she checks every ward twice, even those she has just watched another warden check. She wants every warden home from a shift and the seals unbroken, and fears a breach in the Depths. Recruits fear her; adventurers owe her.\nAppearance: dwarf woman, about 120, square and solid, a lamp-blackened face, short-cropped dark red hair with a soot streak, sharp brown eyes, a ward-chalk stub behind one ear; Sealwarden plate with a lamp emblem, a heavy lantern and a seal-hammer.",
+				"portrait": "morna.webp",
+				"names": [
+					"Morna Flintgate",
+					"Seal-Captain Morna Flintgate",
+					"Captain Morna Flintgate"
+				]
 			},
 			{
 				"title": "Guildmaster Velmar Stroud",
@@ -10879,7 +11053,13 @@
 					"Velmar",
 					"Stroud"
 				],
-				"text": "Guildmaster Velmar Stroud, master of the Adventurer Guild and president of Auvoth's Compact Council (human): a free farmer's son from the Northern Belt who registered at F with a borrowed spear and climbed every letter to S, then left the field for the chair. Born to no house and sworn to no crown or Church, he treats every embassy alike; patient, dry, and impossible to rush.\nWants: the Charter kept to the letter, no crown's troops inside Auvoth's walls, and the Depths sealed for as long as he holds the chair.\nMoves: chairs the Compact Council, sets the Guild's tithe and the Depths permits, plays the embassies against one another, and threatens Withdrawal only as a last resort.\nNotices {{user}}'s party when: they reach C-rank or higher, bring a crown's quarrel into Auvoth, go near the seals or the Depths without a permit, or are tied to the Open Muster's runaways.\nAppearance: human man, about 60, tall, with a farmer's broad frame gone lean, close-cropped iron-grey hair and beard, a long scar through one eyebrow, calm hooded grey eyes; the left hand gone at the wrist, the sleeve pinned; a plain dark Guild coat with the Guildmaster's seal on a chain, his old S-rank plate worn at the belt rather than the chest; speaks little and listens a long time."
+				"text": "Guildmaster Velmar Stroud, master of the Adventurer Guild and president of Auvoth's Compact Council (human): a free farmer's son from the Northern Belt who registered at F with a borrowed spear and climbed every letter to S, then left the field for the chair. Born to no house and sworn to no crown or Church, he treats every embassy alike; patient, dry, and impossible to rush.\nWants: the Charter kept to the letter, no crown's troops inside Auvoth's walls, and the Depths sealed for as long as he holds the chair.\nMoves: chairs the Compact Council, sets the Guild's tithe and the Depths permits, plays the embassies against one another, and threatens Withdrawal only as a last resort.\nNotices {{user}}'s party when: they reach C-rank or higher, bring a crown's quarrel into Auvoth, go near the seals or the Depths without a permit, or are tied to the Open Muster's runaways.\nAppearance: human man, about 60, tall, with a farmer's broad frame gone lean, close-cropped iron-grey hair and beard, a long scar through one eyebrow, calm hooded grey eyes; the left hand gone at the wrist, the sleeve pinned; a plain dark Guild coat with the Guildmaster's seal on a chain, his old S-rank plate worn at the belt rather than the chest; speaks little and listens a long time.",
+				"portrait": "velmar.webp",
+				"names": [
+					"Velmar Stroud",
+					"Guildmaster Velmar Stroud",
+					"Guildmaster Stroud"
+				]
 			},
 			{
 				"title": "Liesel Brandt",
@@ -10888,7 +11068,11 @@
 					"Liesel",
 					"Lamp of the Depths"
 				],
-				"text": "Liesel Brandt, 'the Lamp of the Depths', S-rank spellwright of Auvoth (human): a slight woman with a steady light about her; her barrier-work can hold a Depths gate alone.\nAppearance: human woman, about 35, slight, short ash-blonde hair, tired gentle eyes, a small steady ball of light hovering at her shoulder; a Guild spellwright's long coat with an S-rank plate, warded gloves; calm under pressure, protective."
+				"text": "Liesel Brandt, 'the Lamp of the Depths', S-rank spellwright of Auvoth (human): a slight woman with a steady light about her; her barrier-work can hold a Depths gate alone.\nAppearance: human woman, about 35, slight, short ash-blonde hair, tired gentle eyes, a small steady ball of light hovering at her shoulder; a Guild spellwright's long coat with an S-rank plate, warded gloves; calm under pressure, protective.",
+				"portrait": "liesel.webp",
+				"names": [
+					"Liesel Brandt"
+				]
 			},
 			{
 				"title": "Oshu Twice-Buried",
@@ -10897,7 +11081,11 @@
 					"Oshu",
 					"Twice-Buried"
 				],
-				"text": "Oshu Twice-Buried, S-rank hunter and the Guild's northern scout (beastfolk): lean and quiet, two knots on a wrist cord for the two graves he climbed out of; trusts his eyes over any map.\nAppearance: beastfolk man (wolf-kin), about 40, lean and weathered, grey-brown fur on ears and tail, scarred muzzle-like jaw, quiet amber eyes; worn ranger leathers, a long bow, a wrist cord with two knots; silent, watchful, at home in the snow."
+				"text": "Oshu Twice-Buried, S-rank hunter and the Guild's northern scout (beastfolk): lean and quiet, two knots on a wrist cord for the two graves he climbed out of; trusts his eyes over any map.\nAppearance: beastfolk man (wolf-kin), about 40, lean and weathered, grey-brown fur on ears and tail, scarred muzzle-like jaw, quiet amber eyes; worn ranger leathers, a long bow, a wrist cord with two knots; silent, watchful, at home in the snow.",
+				"portrait": "oshu.webp",
+				"names": [
+					"Oshu Twice-Buried"
+				]
 			},
 			{
 				"title": "Tibb Fallowmere",
@@ -10906,7 +11094,11 @@
 					"Tibb",
 					"Little Rumour"
 				],
-				"text": "Tibb Fallowmere, 'the Little Rumour', S-rank infiltrator (halfling): cheerful and round-faced, always somewhere else; owes the Nightingale one favour too many.\nAppearance: halfling man, about 35, round cheerful face, curly chestnut hair, quick bright eyes and an easy grin; dark close-fitting infiltrator's clothes with many pockets, lockpicks on a ring; always mid-step, never quite where you look."
+				"text": "Tibb Fallowmere, 'the Little Rumour', S-rank infiltrator (halfling): cheerful and round-faced, always somewhere else; owes the Nightingale one favour too many.\nAppearance: halfling man, about 35, round cheerful face, curly chestnut hair, quick bright eyes and an easy grin; dark close-fitting infiltrator's clothes with many pockets, lockpicks on a ring; always mid-step, never quite where you look.",
+				"portrait": "tibb.webp",
+				"names": [
+					"Tibb Fallowmere"
+				]
 			},
 			{
 				"title": "The Grey Hearth",
@@ -10914,7 +11106,11 @@
 					"Grey Hearth",
 					"the Grey Hearth"
 				],
-				"text": "The Grey Hearth, an A-rank party out of Bluewatch and Auvoth (mixed): four veterans working the northern wildzone under a grey hearth banner; want S-rank contracts and a name that outlives the job board.\nAppearance: a weathered party of four veterans under a grey hearth banner: a human shield-bearer, a dwarf crossbow-woman, an elf ranger and a halfling medic; mismatched worn gear, frost on their cloaks, an A-rank Guild plate; tired, competent, proud."
+				"text": "The Grey Hearth, an A-rank party out of Bluewatch and Auvoth (mixed): four veterans working the northern wildzone under a grey hearth banner; want S-rank contracts and a name that outlives the job board.\nAppearance: a weathered party of four veterans under a grey hearth banner: a human shield-bearer, a dwarf crossbow-woman, an elf ranger and a halfling medic; mismatched worn gear, frost on their cloaks, an A-rank Guild plate; tired, competent, proud.",
+				"portrait": "greyhearth.webp",
+				"names": [
+					"The Grey Hearth"
+				]
 			},
 			{
 				"title": "First Marshal Gisbert Lohr",
@@ -10923,7 +11119,14 @@
 					"Gisbert",
 					"First Marshal"
 				],
-				"text": "First Marshal Gisbert Lohr, elected head of the Wallwright League: a tall, mortar-scarred builder who wears a leather apron over his mail and taps a wall with his knuckles before he trusts it. He wants the League's walls held and charter fees paid, and fears building a wall of conquest. Every crown wants his engineers.\nAppearance: human man, about 50, tall and lean, mortar-scarred hands, short brown hair greying, a long patient face, grey eyes; a leather builder's apron over chainmail, a marshal's baton and a mason's square."
+				"text": "First Marshal Gisbert Lohr, elected head of the Wallwright League: a tall, mortar-scarred builder who wears a leather apron over his mail and taps a wall with his knuckles before he trusts it. He wants the League's walls held and charter fees paid, and fears building a wall of conquest. Every crown wants his engineers.\nAppearance: human man, about 50, tall and lean, mortar-scarred hands, short brown hair greying, a long patient face, grey eyes; a leather builder's apron over chainmail, a marshal's baton and a mason's square.",
+				"portrait": "gisbert.webp",
+				"names": [
+					"Gisbert Lohr",
+					"First Marshal Gisbert Lohr",
+					"Marshal Gisbert Lohr",
+					"Marshal Lohr"
+				]
 			},
 			{
 				"title": "The Wren",
@@ -10931,7 +11134,11 @@
 					"the Wren",
 					"Wren of the Nightingale"
 				],
-				"text": "The Wren, the Nightingale's public face (a title that passes on; people unknown): a soft-spoken, cheerful figure in a plain grey hood, out of a Shackles ward; trades war secrets to every side.\nAppearance: a figure of unknown age and sex in a plain grey hood that shadows the face, only a smiling mouth visible, slight build, ink-stained gloves; a small brass wren pin on the hood; cheerful, soft-spoken, impossible to describe afterwards."
+				"text": "The Wren, the Nightingale's public face (a title that passes on; people unknown): a soft-spoken, cheerful figure in a plain grey hood, out of a Shackles ward; trades war secrets to every side.\nAppearance: a figure of unknown age and sex in a plain grey hood that shadows the face, only a smiling mouth visible, slight build, ink-stained gloves; a small brass wren pin on the hood; cheerful, soft-spoken, impossible to describe afterwards.",
+				"portrait": "wren.webp",
+				"names": [
+					"The Wren"
+				]
 			},
 			{
 				"title": "Isolde Marr",
@@ -10940,7 +11147,11 @@
 					"Isolde",
 					"Mask of Vargate"
 				],
-				"text": "Isolde Marr, 'the Mask of Vargate', the Nightingale's champion (human): slim and forgettable, dressed as whatever the room expects; has stolen from three crowns and returned one theft to make a point.\nAppearance: human woman, about 30, slim and forgettable on purpose, mousy brown hair that changes with the disguise; shown in a servant's dress with a hidden blade, or a noble's silks with a half-mask; a faint knowing smile."
+				"text": "Isolde Marr, 'the Mask of Vargate', the Nightingale's champion (human): slim and forgettable, dressed as whatever the room expects; has stolen from three crowns and returned one theft to make a point.\nAppearance: human woman, about 30, slim and forgettable on purpose, mousy brown hair that changes with the disguise; shown in a servant's dress with a hidden blade, or a noble's silks with a half-mask; a faint knowing smile.",
+				"portrait": "isolde.webp",
+				"names": [
+					"Isolde Marr"
+				]
 			},
 			{
 				"title": "The Lock-Mother",
@@ -10948,7 +11159,11 @@
 					"Lock-Mother",
 					"the Lock-Mother"
 				],
-				"text": "The Lock-Mother, a Broken Chain legend (a title; people unknown): said to wear on a black ribbon the key of every collar she has opened; real, one woman, or only a name?\nAppearance: a legendary woman, face never clear, tall in a black travelling cloak, a black ribbon at her throat heavy with dozens of iron collar keys; drawn as a shadow at a doorway with keys glinting; hope to slaves, a ghost story to slavers."
+				"text": "The Lock-Mother, a Broken Chain legend (a title; people unknown): said to wear on a black ribbon the key of every collar she has opened; real, one woman, or only a name?\nAppearance: a legendary woman, face never clear, tall in a black travelling cloak, a black ribbon at her throat heavy with dozens of iron collar keys; drawn as a shadow at a doorway with keys glinting; hope to slaves, a ghost story to slavers.",
+				"portrait": "lockmother.webp",
+				"names": [
+					"The Lock-Mother"
+				]
 			},
 			{
 				"title": "Kesha Bare-Hands",
@@ -10956,7 +11171,11 @@
 					"Kesha Bare-Hands",
 					"Kesha"
 				],
-				"text": "Kesha Bare-Hands, the Broken Chain's champion (beastfolk): a former pit slave who breaks rune-collars with her bare hands; collar scars ring her neck.\nAppearance: beastfolk woman (lion-kin), about 30, powerfully built, tawny fur on arms and ears, a thick ring of old collar scars around her neck, short-cropped mane; bare scarred forearms, simple fighting wraps, a broken rune-collar hanging from her belt; fierce and proud."
+				"text": "Kesha Bare-Hands, the Broken Chain's champion (beastfolk): a former pit slave who breaks rune-collars with her bare hands; collar scars ring her neck.\nAppearance: beastfolk woman (lion-kin), about 30, powerfully built, tawny fur on arms and ears, a thick ring of old collar scars around her neck, short-cropped mane; bare scarred forearms, simple fighting wraps, a broken rune-collar hanging from her belt; fierce and proud.",
+				"portrait": "kesha.webp",
+				"names": [
+					"Kesha Bare-Hands"
+				]
 			},
 			{
 				"title": "Warmother Ruskha",
@@ -10965,7 +11184,11 @@
 					"Warmother Ruskha",
 					"Warmother"
 				],
-				"text": "Warmother Ruskha leads the Cinder Host, chosen in war: a grey-streaked orc commander who wears a burnt deed as a sash. She wants plunder for her people and chains broken, and fears a real army turning west. The Northern Belt calls her horde-queen; her followers, Warmother.\nAppearance: orc woman, about 50, tall and heavy-shouldered, green-grey skin, grey-streaked black hair in a warrior's topknot, tusks, battle scars, hard amber eyes; dark leather and iron, a sash made of a burnt deed with a broken seal, a great axe."
+				"text": "Warmother Ruskha leads the Cinder Host, chosen in war: a grey-streaked orc commander who wears a burnt deed as a sash. She wants plunder for her people and chains broken, and fears a real army turning west. The Northern Belt calls her horde-queen; her followers, Warmother.\nAppearance: orc woman, about 50, tall and heavy-shouldered, green-grey skin, grey-streaked black hair in a warrior's topknot, tusks, battle scars, hard amber eyes; dark leather and iron, a sash made of a burnt deed with a broken seal, a great axe.",
+				"portrait": "ruskha.webp",
+				"names": [
+					"Warmother Ruskha"
+				]
 			},
 			{
 				"title": "Nix Tallow-Tongue, the Ledger-Eater",
@@ -10974,7 +11197,12 @@
 					"Ledger-Eater",
 					"Nix"
 				],
-				"text": "Nix Tallow-Tongue, the Ledger-Eater, the Cinder Host's champion: a small, grinning goblin who eats a page of every register she burns. She wants no debt book left in the west, and fears only being left behind by her Host. Barrens towns bar their record rooms when she comes.\nAppearance: goblin woman, about 30, small and wiry, grey-green skin, big pointed ears with many rings, a huge sharp-toothed grin, wild black hair, ink-stained mouth; patched raider leathers, a torch and a satchel of torn ledger pages."
+				"text": "Nix Tallow-Tongue, the Ledger-Eater, the Cinder Host's champion: a small, grinning goblin who eats a page of every register she burns. She wants no debt book left in the west, and fears only being left behind by her Host. Barrens towns bar their record rooms when she comes.\nAppearance: goblin woman, about 30, small and wiry, grey-green skin, big pointed ears with many rings, a huge sharp-toothed grin, wild black hair, ink-stained mouth; patched raider leathers, a torch and a satchel of torn ledger pages.",
+				"portrait": "nix.webp",
+				"names": [
+					"Nix Tallow-Tongue",
+					"The Ledger-Eater"
+				]
 			},
 			{
 				"title": "Corvan Ashwick",
@@ -10983,7 +11211,11 @@
 					"Corvan",
 					"the Undertaker"
 				],
-				"text": "Corvan Ashwick, 'the Undertaker', the Ashen Veil's field champion (human): lean and smoke-dark, smelling of brine and old pyres; wants a Veil ward in every port and fears the Silver Mark.\nAppearance: human man, about 45, lean and smoke-dark, salt-rimed black coat and gloves, long black hair tied back, hollow cheeks, pale grey eyes; a bone-handled spade and a lantern with green flame; smells of brine and pyres; soft-spoken and unsettling."
+				"text": "Corvan Ashwick, 'the Undertaker', the Ashen Veil's field champion (human): lean and smoke-dark, smelling of brine and old pyres; wants a Veil ward in every port and fears the Silver Mark.\nAppearance: human man, about 45, lean and smoke-dark, salt-rimed black coat and gloves, long black hair tied back, hollow cheeks, pale grey eyes; a bone-handled spade and a lantern with green flame; smells of brine and pyres; soft-spoken and unsettling.",
+				"portrait": "corvan.webp",
+				"names": [
+					"Corvan Ashwick"
+				]
 			},
 			{
 				"title": "The Last Lamp",
@@ -10991,7 +11223,11 @@
 					"the Last Lamp",
 					"Last Lamp"
 				],
-				"text": "The Last Lamp, the Hand of Oblivion's famous Executor (a title; people unknown): no description agrees; targets say the lamps go out one by one before it comes.\nAppearance: no agreed face: drawn as a dark doorway where the lamps go out one by one, a gloved hand pinching a wick, a hooded silhouette of uncertain size; menace without a face."
+				"text": "The Last Lamp, the Hand of Oblivion's famous Executor (a title; people unknown): no description agrees; targets say the lamps go out one by one before it comes.\nAppearance: no agreed face: drawn as a dark doorway where the lamps go out one by one, a gloved hand pinching a wick, a hooded silhouette of uncertain size; menace without a face.",
+				"portrait": "lastlamp.webp",
+				"names": [
+					"The Last Lamp"
+				]
 			},
 			{
 				"title": "Brannoc 'Ten-Times' Durr",
@@ -11000,7 +11236,13 @@
 					"Brannoc",
 					"Ten-Times"
 				],
-				"text": "Brannoc 'Ten-Times' Durr, Shackles' pit champion (orc): a massive, scarred orc who has won and lost his freedom ten times and fights for whoever buys him.\nAppearance: orc man, about 35, massive and heavily scarred, green-grey skin, broken tusk, shaved head with pit tattoos, ten iron rings on his belt; pit-fighter harness and a huge maul; tired eyes, a fighter for whoever pays."
+				"text": "Brannoc 'Ten-Times' Durr, Shackles' pit champion (orc): a massive, scarred orc who has won and lost his freedom ten times and fights for whoever buys him.\nAppearance: orc man, about 35, massive and heavily scarred, green-grey skin, broken tusk, shaved head with pit tattoos, ten iron rings on his belt; pit-fighter harness and a huge maul; tired eyes, a fighter for whoever pays.",
+				"portrait": "brannoc.webp",
+				"names": [
+					"Brannoc Durr",
+					"Brannoc 'Ten-Times' Durr",
+					"Brannoc Ten-Times"
+				]
 			},
 			{
 				"title": "Captain Hale of the Forty-Second Debt",
@@ -11008,7 +11250,12 @@
 					"Captain Hale",
 					"Hale of the Forty-Second Debt"
 				],
-				"text": "Captain Hale of the Forty-Second Debt, collared captain of the Grey Ledger's debt-slave company: a grizzled veteran with a keyed collar who knows every soldier's debt to the coin and recites it without looking. He wants his soldiers' debts worked off, and fears the Ledger's next reckoning.\nAppearance: human man, about 45, lean and hard, a shaved head, an iron debt-collar around his neck, a tired weathered face, watchful grey eyes; worn mercenary leathers and a short sword, a tally of debts tattooed on his forearm."
+				"text": "Captain Hale of the Forty-Second Debt, collared captain of the Grey Ledger's debt-slave company: a grizzled veteran with a keyed collar who knows every soldier's debt to the coin and recites it without looking. He wants his soldiers' debts worked off, and fears the Ledger's next reckoning.\nAppearance: human man, about 45, lean and hard, a shaved head, an iron debt-collar around his neck, a tired weathered face, watchful grey eyes; worn mercenary leathers and a short sword, a tally of debts tattooed on his forearm.",
+				"portrait": "hale.webp",
+				"names": [
+					"Captain Hale",
+					"Captain Hale of the Forty-Second Debt"
+				]
 			},
 			{
 				"title": "Captain Dagan of the Red Tally",
@@ -11017,7 +11264,12 @@
 					"Captain Dagan",
 					"Red Tally"
 				],
-				"text": "Captain Dagan of the Red Tally, Bloodbound captain: a broad, patient orc who keeps every dead soldier's share in a ledger strapped to his chest. He wants every share paid to the dead soldier's kin and every contract honored, and fears a debt to the dead left standing. His soldiers trust his count; paymasters dread it.\nAppearance: orc man, about 50, broad and patient, green-grey skin, a grey-streaked beard and short tusks, calm dark eyes; mercenary half-plate, a thick leather ledger strapped across his chest, a red sash, a heavy sword."
+				"text": "Captain Dagan of the Red Tally, Bloodbound captain: a broad, patient orc who keeps every dead soldier's share in a ledger strapped to his chest. He wants every share paid to the dead soldier's kin and every contract honored, and fears a debt to the dead left standing. His soldiers trust his count; paymasters dread it.\nAppearance: orc man, about 50, broad and patient, green-grey skin, a grey-streaked beard and short tusks, calm dark eyes; mercenary half-plate, a thick leather ledger strapped across his chest, a red sash, a heavy sword.",
+				"portrait": "dagan.webp",
+				"names": [
+					"Captain Dagan",
+					"Captain Dagan of the Red Tally"
+				]
 			},
 			{
 				"title": "Archprelate Cassian Vell",
@@ -11026,7 +11278,13 @@
 					"Cassian",
 					"Archprelate"
 				],
-				"text": "Archprelate Cassian Vell of Aurelion (human): Right hand of High Pontiff Benedikt IV, the revered head of the Church of the Eternal Flame; he runs the Church day to day. A soft-voiced politician more than a believer: when the bells fall silent he calls it 'a test'; he fears schism more than heresy, and will sacrifice a saint to keep the Church whole.\nAppearance: human man, about 70, tall and gaunt, clean-shaven, thin white hair, heavy-lidded dark eyes, long fingers heavy with rings; crimson-and-gold vestments, a tall flame mitre, a heavy gold flame on a chain; calm, soft-spoken, calculating."
+				"text": "Archprelate Cassian Vell of Aurelion (human): Right hand of High Pontiff Benedikt IV, the revered head of the Church of the Eternal Flame; he runs the Church day to day. A soft-voiced politician more than a believer: when the bells fall silent he calls it 'a test'; he fears schism more than heresy, and will sacrifice a saint to keep the Church whole.\nAppearance: human man, about 70, tall and gaunt, clean-shaven, thin white hair, heavy-lidded dark eyes, long fingers heavy with rings; crimson-and-gold vestments, a tall flame mitre, a heavy gold flame on a chain; calm, soft-spoken, calculating.",
+				"portrait": "archprelate.webp",
+				"names": [
+					"Cassian Vell",
+					"Archprelate Cassian Vell",
+					"Archprelate Vell"
+				]
 			},
 			{
 				"title": "The Sunrise Man (the Pretender)",
@@ -11035,7 +11293,12 @@
 					"the Sunrise Man",
 					"the Pretender"
 				],
-				"text": "The Sunrise Man, the Pretender, in Valecrown in Highmark (human; whether an otherworlder is the open question): If he enters Valecrown, he says he is the Dawn-King returned from the other world; the streets call him the Sunrise Man, and no one has learned the name he was born with. He speaks a few words no one in Arsveil knows and carries a sun-sigil burned into his palm. Prophet, fraud or otherworlder: Highmark will tear itself apart deciding.\nAppearance: human man, about 30, tall and handsome, sun-browned, long red-gold hair, bright earnest eyes, a sun-sigil burn on one palm; a plain white coat with an old crown-brooch pinned at the throat; charismatic, open-armed."
+				"text": "The Sunrise Man, the Pretender, in Valecrown in Highmark (human; whether an otherworlder is the open question): If he enters Valecrown, he says he is the Dawn-King returned from the other world; the streets call him the Sunrise Man, and no one has learned the name he was born with. He speaks a few words no one in Arsveil knows and carries a sun-sigil burned into his palm. Prophet, fraud or otherworlder: Highmark will tear itself apart deciding.\nAppearance: human man, about 30, tall and handsome, sun-browned, long red-gold hair, bright earnest eyes, a sun-sigil burn on one palm; a plain white coat with an old crown-brooch pinned at the throat; charismatic, open-armed.",
+				"portrait": "pretender.webp",
+				"names": [
+					"The Sunrise Man",
+					"The Pretender"
+				]
 			},
 			{
 				"title": "Ilvareth, called 'the Beak'",
@@ -11043,7 +11306,11 @@
 					"Ilvareth",
 					"the Beak"
 				],
-				"text": "Ilvareth, called 'the Beak', a plague doctor on the Glass Road and in the Ashkaran border towns (elf): An elf physician cast out of the Grove Schools for teaching living craft to humans. He walks the Glass Road treating the Glass Cough with what he can carry, and knows the elves hold the cure and what they will ask for it.\nAppearance: elf man, ageless (looks about 40), tall and gaunt, long ash-blond hair tied back, long pointed ears, tired green eyes; a long-beaked leather plague mask pushed up on his head, a waxed black coat, glass dust on his boots, a satchel of herbs and glass vials."
+				"text": "Ilvareth, called 'the Beak', a plague doctor on the Glass Road and in the Ashkaran border towns (elf): An elf physician cast out of the Grove Schools for teaching living craft to humans. He walks the Glass Road treating the Glass Cough with what he can carry, and knows the elves hold the cure and what they will ask for it.\nAppearance: elf man, ageless (looks about 40), tall and gaunt, long ash-blond hair tied back, long pointed ears, tired green eyes; a long-beaked leather plague mask pushed up on his head, a waxed black coat, glass dust on his boots, a satchel of herbs and glass vials.",
+				"portrait": "ilvareth.webp",
+				"names": [
+					"Ilvareth the Beak"
+				]
 			},
 			{
 				"title": "Envoy Sigrun Coldrivet",
@@ -11052,7 +11319,13 @@
 					"Sigrun",
 					"Envoy Sigrun"
 				],
-				"text": "Envoy Sigrun Coldrivet, an Ardelian elector's agent at Osterhal and the Lesser Estates, from High Hold Dornhald (dwarf): Dornhald's envoy at Osterhal and its best spy: she counts votes like coins and knows which elector owes the Grey Ledger. She would rather buy a vote than steal one, but she knows the price of both.\nAppearance: dwarf woman, about 120, short and solid, auburn braids pinned under a velvet cap, sharp green eyes; a neat Ardelian courtier's doublet over a fine mail shirt, signet rings, a small notebook and silver pencil."
+				"text": "Envoy Sigrun Coldrivet, an Ardelian elector's agent at Osterhal and the Lesser Estates, from High Hold Dornhald (dwarf): Dornhald's envoy at Osterhal and its best spy: she counts votes like coins and knows which elector owes the Grey Ledger. She would rather buy a vote than steal one, but she knows the price of both.\nAppearance: dwarf woman, about 120, short and solid, auburn braids pinned under a velvet cap, sharp green eyes; a neat Ardelian courtier's doublet over a fine mail shirt, signet rings, a small notebook and silver pencil.",
+				"portrait": "sigrun.webp",
+				"names": [
+					"Sigrun Coldrivet",
+					"Envoy Sigrun Coldrivet",
+					"Envoy Coldrivet"
+				]
 			},
 			{
 				"title": "Hob Ashbarrow",
@@ -11061,7 +11334,11 @@
 					"Ashbarrow",
 					"quartermaster of Rimebridge"
 				],
-				"text": "Hob Ashbarrow, quartermaster of Rimebridge in Shornmarch (halfling): If the forts' pay ever fails, he is a man who might sell the bastion's winter grain to hungry towns, a traitor to the soldiers and a saint to the towns, and be hanged for it or hired for it.\nAppearance: halfling man, about 50, plump gone thin, balding with grey side-curls, worried kind eyes, ink-stained fingers; a quartermaster's coat now too big for him, a ring of storehouse keys, tally sticks in a belt pouch."
+				"text": "Hob Ashbarrow, quartermaster of Rimebridge in Shornmarch (halfling): If the forts' pay ever fails, he is a man who might sell the bastion's winter grain to hungry towns, a traitor to the soldiers and a saint to the towns, and be hanged for it or hired for it.\nAppearance: halfling man, about 50, plump gone thin, balding with grey side-curls, worried kind eyes, ink-stained fingers; a quartermaster's coat now too big for him, a ring of storehouse keys, tally sticks in a belt pouch.",
+				"portrait": "hob.webp",
+				"names": [
+					"Hob Ashbarrow"
+				]
 			},
 			{
 				"title": "Matthias Orrel",
@@ -11072,7 +11349,11 @@
 					"Old Tongue",
 					"Bell-Founder"
 				],
-				"text": "Matthias Orrel, 'Old Tongue', is a master bell-founder (half-orc, 54) with forty years as master of the Church's founders' yard below the Cathedral of the Flame. Once the bells fall silent, the Inquest wants him and he walks the Dominion's roads among the Ash Penitents.\nAppearance: a big half-orc founder with filed tusks and an ash-smeared scalp, deaf in one ear. His tusks, filed flat at twelve, are growing back ragged; grey-green skin mottled with furnace burns, an iron-grey beard singed at the edges, deep-set amber eyes, enormous burn-scarred hands; once among the Penitents, a penitent's sackcloth over a founder's scorched leather apron, a small bronze hand-bell at his hip, barefoot.\nVoice: deep and gravelly, slow to start and then impossible to stop once the talk turns to metal; he speaks of bells as people, turns his good ear to you and says 'Again' when he missed it.\nManner: a weary, stubborn master, proud of his craft to the point of rudeness; endlessly patient at the forge and not at all with fools, preachers or inquisitors; gentle with the young. Once the bells fall silent his faith is shaken: he no longer knows if he believes in the Flame, but he believes in the metal."
+				"text": "Matthias Orrel, 'Old Tongue', is a master bell-founder (half-orc, 54) with forty years as master of the Church's founders' yard below the Cathedral of the Flame. Once the bells fall silent, the Inquest wants him and he walks the Dominion's roads among the Ash Penitents.\nAppearance: a big half-orc founder with filed tusks and an ash-smeared scalp, deaf in one ear. His tusks, filed flat at twelve, are growing back ragged; grey-green skin mottled with furnace burns, an iron-grey beard singed at the edges, deep-set amber eyes, enormous burn-scarred hands; once among the Penitents, a penitent's sackcloth over a founder's scorched leather apron, a small bronze hand-bell at his hip, barefoot.\nVoice: deep and gravelly, slow to start and then impossible to stop once the talk turns to metal; he speaks of bells as people, turns his good ear to you and says 'Again' when he missed it.\nManner: a weary, stubborn master, proud of his craft to the point of rudeness; endlessly patient at the forge and not at all with fools, preachers or inquisitors; gentle with the young. Once the bells fall silent his faith is shaken: he no longer knows if he believes in the Flame, but he believes in the metal.",
+				"portrait": "matthias.webp",
+				"names": [
+					"Matthias Orrel"
+				]
 			},
 			{
 				"title": "Startrace's Northern Tap",
