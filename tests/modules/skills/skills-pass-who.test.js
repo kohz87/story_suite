@@ -40,14 +40,15 @@ test('after a check of the same reply a practice line adds nothing more for that
     assert.equal(problems(host).filter(message => /already grew/u.test(message)).length, 1);
 });
 
-test('training a companion counts sessions up to the days moved, once a reply', async t => {
+test('training a companion counts sessions up to the days moved, once a reply; over 60 sessions count, never refused', async t => {
     const { host, live } = await party(t);
     await host.send('1.', reply('Days.', '~ train Lightning | sessions: 5 | who: Sai', '~ train Lightning | sessions: 2 | who: Sai'));
     assert.equal(sai(host).progress, 1, 'no days passed: one session');
     assert.equal(problems(host).filter(message => /already trained/u.test(message)).length, 1);
     assert.ok(told(host, 'capture.train').includes('Sai: Lightning trained: +1.'));
     await host.send('2.', reply('Days.', '~ train Lightning | sessions: 61 | who: Sai'));
-    assert.ok(problems(host).some(message => /sessions is a whole number from 1 to 60/u.test(message)));
+    assert.ok(!problems(host).some(message => /sessions is a whole number/u.test(message)), JSON.stringify(problems(host)));
+    assert.equal(sai(host).progress, 2, 'still no days passed: one more session');
     live('trained');
 });
 

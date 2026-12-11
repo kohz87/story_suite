@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Skills: after a long time skip, training of more than 60 days now counts as 60 days instead of being thrown away, for you and for companions.
 - Packs: a world pack's named figures can carry a portrait; Arsveil-Type0 0.1.10 gives 52 of them theirs, shown when you meet them (import the pack again).
 - People: when a pack picture cannot be read (a slow moment, a server hiccup), it is tried again a few minutes later instead of only after a reload, and Diagnostics says whose picture failed and why.
 - Arsveil-Type0 0.1.9: the Guildmaster of Auvoth now has a name and a face, Velmar Stroud, a farmer's son who climbed to S-rank and serves no crown; import the pack again to get him.

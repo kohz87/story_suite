@@ -4,7 +4,7 @@
 //   people.train { id, skill, sessions }: `~ train`, one point a session up to the days the clock moved and at most 60; once per person and ability.
 // Only the skills lines may ask. `id` is the dossier's own id (npc_…); the ability must be one of the person's.
 
-import { MAX_SESSIONS, trainPoints } from '../../skills/gain.js';
+import { trainPoints } from '../../skills/gain.js';
 import { checkNumbers } from '../../skills/numbers.js';
 import { daysMoved } from '../../skills/condition-days.js';
 import { isRecord } from '../../skills/shape.js';
@@ -53,7 +53,7 @@ export function peopleSkillLines(domain) {
             internal: false,
             handler(ctx, payload) {
                 const { record, row } = found(ctx, domain, payload, 'people.train');
-                if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1 || payload.sessions > MAX_SESSIONS) ctx.fail('INVALID', `sessions is a whole number from 1 to ${MAX_SESSIONS}.`);
+                if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
                 const sid = replyOf(ctx);
                 if (!ctx.claim(`people:train:${usedKey(sid, payload.id, row)}`)) ctx.fail('LIMITED', `${record.name}: ${row.name} was already trained in this reply.`);
                 const numbers = checkNumbers(ctx);
