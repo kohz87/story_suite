@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.11: money on a medieval scale; a laborer earns 1-3 copper a day, an F-rank job pays a few copper to 3 silver, gold is rare, and the narrator knows how much coin a purse or safe holds; import the pack again.
 - Skills: after a long time skip, training of more than 60 days now counts as 60 days instead of being thrown away, for you and for companions.
 - Packs: a world pack's named figures can carry a portrait; Arsveil-Type0 0.1.10 gives 52 of them theirs, shown when you meet them (import the pack again).
 - People: when a pack picture cannot be read (a slow moment, a server hiccup), it is tried again a few minutes later instead of only after a reload, and Diagnostics says whose picture failed and why.

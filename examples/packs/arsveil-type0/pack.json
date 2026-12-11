@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.10",
+	"version": "0.1.11",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -3596,7 +3596,7 @@
 				"tags": [
 					"clear-f"
 				],
-				"note": "The largest known leyline: a sealed descent of stacked worlds under Auvoth, each band its own land with its own light, weather, seasons, prey and predators; recorded parties only. Clearance F-SSS (band 1 F-E, band 2 D); permits 2-4 silver a day for band 1, 6-12 for band 2; the Guild takes a tenth of salvage."
+				"note": "The largest known leyline: a sealed descent of stacked worlds under Auvoth, each band its own land with its own light, weather, seasons, prey and predators; recorded parties only. Clearance F-SSS (band 1 F-E, band 2 D); permits 2-4 copper a day for band 1, 6-12 for band 2; the Guild takes a tenth of salvage."
 			},
 			{
 				"id": "auvoth-depths-lanternwood",
@@ -3660,7 +3660,7 @@
 					"clear-c",
 					"clear-b"
 				],
-				"note": "Seasonal licensed dungeon of moving ice galleries; Shornmarch licence 2-4 silver a day. Clearance C-B."
+				"note": "Seasonal licensed dungeon of moving ice galleries; Shornmarch licence 2-4 copper a day. Clearance C-B."
 			},
 			{
 				"id": "briarhorn-labyrinth",
@@ -8930,7 +8930,7 @@
 					"copper",
 					"silver"
 				],
-				"text": "Three coins only: copper; silver, worth 10 copper; gold, worth 100 copper (10 silver). Write amounts as gold, silver and copper (2g 4s 6c). There are no other coins; Ledgerford's bank notes stand for coin and are not a fourth one.\nAn unskilled laborer earns 16-30 copper a day, a town guard 3-6 silver. Coin is physical and heavy; clipped or counterfeit coin is refused. Haggling moves a price by a tenth to a quarter; Church, Guild and state fees are fixed. Used gear sells at 40-70% of new; fine work costs 2-4 times, masterwork 5-10 times. Prices never scale with the buyer's power or reputation. Sapient beings are never livestock. Specialists cluster in cities, temples, academies and Guild centers; a frontier village may have no healer at any price.",
+				"text": "Three coins only: copper; silver, worth 10 copper; gold, worth 100 copper (10 silver). Write amounts as gold, silver and copper (2g 4s 6c). There are no other coins; Ledgerford's bank notes stand for coin and are not a fourth one.\nAn unskilled laborer earns 1-3 copper a day, a town guard 2-5: most people live on copper, see silver now and then and may never hold gold. Coin is physical and heavy; clipped or counterfeit coin is refused. Haggling moves a price by a tenth to a quarter; Church, Guild and state fees are fixed. Used gear sells at 40-70% of new; fine work costs 2-4 times, masterwork 5-10 times. Prices never scale with the buyer's power or reputation. Sapient beings are never livestock. Specialists cluster in cities, temples, academies and Guild centers; a frontier village may have no healer at any price.",
 				"protected": true
 			},
 			{
@@ -9558,7 +9558,7 @@
 					"gold"
 				],
 				"logic": "and any",
-				"text": "Property passes by charter, lease, inheritance, guild right or feudal grant; where sale is allowed, a village cottage costs 100-300 gold and a productive estate 15,000-150,000. Land is worth its water, soil, tenants, mills, roads, walls and security; without enforceable title it is nearly worthless, and frontier land changes hands in blood as often as coin."
+				"text": "Property passes by charter, lease, inheritance, guild right or feudal grant; where sale is allowed, a village cottage costs 5-20 gold and a productive estate 1,000-10,000. Land is worth its water, soil, tenants, mills, roads, walls and security; without enforceable title it is nearly worthless, and frontier land changes hands in blood as often as coin."
 			},
 			{
 				"title": "Wages and Contract Rewards",
@@ -9568,7 +9568,20 @@
 					"salary",
 					"mercenary pay"
 				],
-				"text": "Daily wages: farmhand 10-20 copper plus food; master craftsman 1-3 gold; caravan guard 6 silver to 1 gold 6 silver; bodyguard to 5 gold; top specialist 5-15 gold. Soldiers: levy 1-2 silver when paid, career soldier 2-4, man-at-arms 4-8; knight 1-3 gold plus retinue. At sea: deckhand 3-6 silver, captain 4-10 gold.\nPoor clients pay below the going rate or not at all. Expenses come out of the reward."
+				"text": "Daily wages: farmhand 1-2 copper plus food; laborer 1-3 copper; master craftsman 1-2 silver; caravan guard 5 copper to 1 silver; bodyguard to 5 silver; top specialist 5 silver to 2 gold. Soldiers: levy 1-2 copper when paid, career soldier 2-4, man-at-arms 4-8; knight 2-5 silver plus retinue. At sea: deckhand 2-4 copper, captain 4-8 silver.\nPoor clients pay below the going rate or not at all. Expenses come out of the reward."
+			},
+			{
+				"title": "Coin on Hand",
+				"keys": [
+					"strongbox",
+					"cash-chest",
+					"wall-safe",
+					"coffer",
+					"counting-room",
+					"robbery",
+					"loot"
+				],
+				"text": "What people and places actually hold in coin, for loot, theft, robbery and windfalls:\n- A commoner's purse: a few copper.\n- A soldier, guard or tradesman: a few copper to a silver.\n- A shop's or taproom's till: a few silver.\n- A merchant house's strongbox, a gang boss's safe, a company paychest: a few gold to tens of gold.\n- A hundred gold or more in one place only with the real powers of a city (a bank vault, a great house, a mint, a treasury), guarded to match.\nReal wealth is held as goods, deeds, debts, bank notes and property, not loose coin; a chest of gold is heavy, a burden and a target. Stolen notes, deeds and marked goods sell only through a fence, at a third to half their worth, and leave a trail."
 			},
 			{
 				"title": "Banking, Assay and Debasement",
@@ -9628,7 +9641,7 @@
 					"guild rank",
 					"guild ranks"
 				],
-				"text": "The Adventurer Guild was chartered in CY 384, the winter Veyr the Unbound ended the Crownless Winter and sealed the Auvoth Depths. Motto: \"Contract above crown.\" Capital Auvoth, which it governs with a seat for every signatory realm; Guild Grand Hall in Sealcrown.\nCharter rights everywhere, for members in good standing: adventurers under contract may cross borders; contract disputes go to Guild courts; no crown may press them into its army (the Guild's red line). Good standing: at least a year's membership, dues paid, contracts actually worked in the past year.\nRegistration never erases prior status (sworn soldiers, levied men, debtors, bondsmen, wanted criminals, unreported otherworlders keep theirs); members who register only to dodge levies are expelled. A branch desk registers only those who can show they are free: town or guild papers, a lord's written leave, or a free person's sworn word. Bondfolk, bound tenants and slaves are turned away, and so is anyone a holder claims at the desk. The Guild neither hunts nor reports otherworlders; it records the origin it is told. No crown or Church office may read its registers without a Guild court's order, though clerks sell copies and the Inquest pays clerks.\nEnforcement: when a crown breaks the Charter, the Guild declares a Withdrawal: no contracts, monster work or dungeon salvage from Auvoth, and members leave the realm. Rival crowns back it. Highmark tried in CY 452 and gave in after one season of unanswered monster calls.\nLetters, lowest first: F Registered, E Journeyman, D Proven, C Veteran, B Elite, A Paragon, S Legend. A contract usually pays, by letter: F 1-12 gold, E 8-30, D 30-120, C 120-600, B 600-3,600, A 3,600-20,000, S 20,000 and up; the Guild keeps its tenth to a fifth. Guild Rank certifies record, not power. Jobs above your letter are allowed at your own risk; the Guild will not pay to recover your corpse. A contract silent on salvage falls to the Guild's default, which splits it between party and client. Parties register with the hall before entering a dungeon (members, band, expected return); late parties are marked missing. No dungeon is ever permanently cleared.\nWants: the Charter kept, Auvoth ungoverned by any crown, and enough capable members alive to answer the monster calls.\nMoves: posts contracts and bounties, certifies ranks, sends examiners, takes its tenth to a fifth, and threatens Withdrawal when a crown breaks the Charter.\nNotices {{user}}'s party when: they register, finish or botch notable contracts, bring back unusual salvage, work outside the Guild where it expects its share, or their renown has other bidders chasing the same work."
+				"text": "The Adventurer Guild was chartered in CY 384, the winter Veyr the Unbound ended the Crownless Winter and sealed the Auvoth Depths. Motto: \"Contract above crown.\" Capital Auvoth, which it governs with a seat for every signatory realm; Guild Grand Hall in Sealcrown.\nCharter rights everywhere, for members in good standing: adventurers under contract may cross borders; contract disputes go to Guild courts; no crown may press them into its army (the Guild's red line). Good standing: at least a year's membership, dues paid, contracts actually worked in the past year.\nRegistration never erases prior status (sworn soldiers, levied men, debtors, bondsmen, wanted criminals, unreported otherworlders keep theirs); members who register only to dodge levies are expelled. A branch desk registers only those who can show they are free: town or guild papers, a lord's written leave, or a free person's sworn word. Bondfolk, bound tenants and slaves are turned away, and so is anyone a holder claims at the desk. The Guild neither hunts nor reports otherworlders; it records the origin it is told. No crown or Church office may read its registers without a Guild court's order, though clerks sell copies and the Inquest pays clerks.\nEnforcement: when a crown breaks the Charter, the Guild declares a Withdrawal: no contracts, monster work or dungeon salvage from Auvoth, and members leave the realm. Rival crowns back it. Highmark tried in CY 452 and gave in after one season of unanswered monster calls.\nLetters, lowest first: F Registered, E Journeyman, D Proven, C Veteran, B Elite, A Paragon, S Legend. A contract usually pays, by letter: F 2 copper to 3 silver, E 2 silver to 1 gold, D 1-5 gold, C 4-25, B 20-150, A 100-800, S 800 and up; the Guild keeps its tenth to a fifth. Guild Rank certifies record, not power. Jobs above your letter are allowed at your own risk; the Guild will not pay to recover your corpse. A contract silent on salvage falls to the Guild's default, which splits it between party and client. Parties register with the hall before entering a dungeon (members, band, expected return); late parties are marked missing. No dungeon is ever permanently cleared.\nWants: the Charter kept, Auvoth ungoverned by any crown, and enough capable members alive to answer the monster calls.\nMoves: posts contracts and bounties, certifies ranks, sends examiners, takes its tenth to a fifth, and threatens Withdrawal when a crown breaks the Charter.\nNotices {{user}}'s party when: they register, finish or botch notable contracts, bring back unusual salvage, work outside the Guild where it expects its share, or their renown has other bidders chasing the same work."
 			},
 			{
 				"title": "Who You Meet Where",
@@ -10127,7 +10140,7 @@
 					"Order of the Sealwardens",
 					"Sealwarden"
 				],
-				"text": "The Guild's order in Auvoth, chartered under the Auvoth Compact to guard Veyr's seals and the Depths' gates. Motto: \"Light at the seal.\" Bleeds for: the seals. Red line: anyone breaking a seal without the Seventh Seal Court's leave. They answer to no crown, come from every people, and are first to die in a breach, and know it.\nTerms: one-year oath, 4-8 silver a day; recruits serve a month at the upper seals before any breach duty. All salvage taken on duty belongs to the Order. Deserters are hanged on the Seventh Seal Terrace under Guild law."
+				"text": "The Guild's order in Auvoth, chartered under the Auvoth Compact to guard Veyr's seals and the Depths' gates. Motto: \"Light at the seal.\" Bleeds for: the seals. Red line: anyone breaking a seal without the Seventh Seal Court's leave. They answer to no crown, come from every people, and are first to die in a breach, and know it.\nTerms: one-year oath, 4-8 copper a day; recruits serve a month at the upper seals before any breach duty. All salvage taken on duty belongs to the Order. Deserters are hanged on the Seventh Seal Terrace under Guild law."
 			},
 			{
 				"title": "The Marchriders",
@@ -10155,7 +10168,7 @@
 					"Gallowglass",
 					"Gallowglass Company"
 				],
-				"text": "Bloodbound League heavy infantry: axes, polearms and mail, famous for holding a line past all reason. Motto: \"We are paid to die slowly.\" Pay: 6-10 silver per soldier per day. Reputation: never break a contract, never take a second one against the same employer."
+				"text": "Bloodbound League heavy infantry: axes, polearms and mail, famous for holding a line past all reason. Motto: \"We are paid to die slowly.\" Pay: 6-10 copper per soldier per day. Reputation: never break a contract, never take a second one against the same employer."
 			},
 			{
 				"title": "Black Kestrels",
@@ -10163,7 +10176,7 @@
 					"Black Kestrels",
 					"Kestrels"
 				],
-				"text": "Crossbow skirmishers and scouts, mostly beastfolk and halflings, hired by every army that despises both. Motto: \"Seen once.\" Pay: 4-8 silver per soldier per day. They take scouting, ambush and escort work and refuse siege duty."
+				"text": "Crossbow skirmishers and scouts, mostly beastfolk and halflings, hired by every army that despises both. Motto: \"Seen once.\" Pay: 4-8 copper per soldier per day. They take scouting, ambush and escort work and refuse siege duty."
 			},
 			{
 				"title": "Salt Lions",
@@ -10171,7 +10184,7 @@
 					"Salt Lions",
 					"Salt Lion"
 				],
-				"text": "Sea mercenaries and marines of the Emerald Coast: boarding parties, convoy guards and harbor raiders. Motto: \"The sea pays.\" Pay: 5-9 silver per day at sea. They work Vargate contracts more than they admit."
+				"text": "Sea mercenaries and marines of the Emerald Coast: boarding parties, convoy guards and harbor raiders. Motto: \"The sea pays.\" Pay: 5-9 copper per day at sea. They work Vargate contracts more than they admit."
 			},
 			{
 				"title": "The Ninth Debt",
@@ -10179,7 +10192,7 @@
 					"Ninth Debt",
 					"The Ninth Debt"
 				],
-				"text": "A company of debt-slaves owned by Shackles' Grey Ledger, collared and fighting off their debts one contract at a time. Motto, said bitterly: \"Paid in full.\" Hired cheaply, at 2-4 silver per soldier per day paid to the Ledger. Used as expendable vanguards and sent first into dungeons. Few ever work their debt off."
+				"text": "A company of debt-slaves owned by Shackles' Grey Ledger, collared and fighting off their debts one contract at a time. Motto, said bitterly: \"Paid in full.\" Hired cheaply, at 2-4 copper per soldier per day paid to the Ledger. Used as expendable vanguards and sent first into dungeons. Few ever work their debt off."
 			},
 			{
 				"title": "Ironmouth Free Company",
@@ -10187,7 +10200,7 @@
 					"Ironmouth",
 					"Ironmouth Free Company"
 				],
-				"text": "Dwarven exiles from the Holds: siege engineers, sappers and heavy crossbowmen. Motto: \"Every wall has a mouth.\" Pay: 1-2 gold per engineer per day. Ironanvil considers them oath-breakers; everyone besieging a fortress considers them indispensable."
+				"text": "Dwarven exiles from the Holds: siege engineers, sappers and heavy crossbowmen. Motto: \"Every wall has a mouth.\" Pay: 1-2 silver per engineer per day. Ironanvil considers them oath-breakers; everyone besieging a fortress considers them indispensable."
 			},
 			{
 				"title": "The Hollow Hundred",
@@ -10195,7 +10208,7 @@
 					"Hollow Hundred",
 					"The Hollow Hundred"
 				],
-				"text": "A company of Hollow-born who cannot awaken, fighting with numbers, crossbows, poison, nets and discipline. Motto: \"Nothing to lose.\" Pay: 3-5 silver per soldier per day. Despised and underestimated; they have killed level 45 champions who did not take them seriously.\nThey absorb nothing from the dead they make, so no one can read their strength from their kills."
+				"text": "A company of Hollow-born who cannot awaken, fighting with numbers, crossbows, poison, nets and discipline. Motto: \"Nothing to lose.\" Pay: 3-5 copper per soldier per day. Despised and underestimated; they have killed level 45 champions who did not take them seriously.\nThey absorb nothing from the dead they make, so no one can read their strength from their kills."
 			},
 			{
 				"title": "The Gilt Banner",
@@ -10203,7 +10216,7 @@
 					"Gilt Banner",
 					"The Gilt Banner"
 				],
-				"text": "Noble-born younger sons and daughters selling their lances: armored cavalry, expensive gear and manners. Motto: \"Worth the price.\" Pay: 2-5 gold per lance per day. Favored by the River Confederacy, which prefers to rent its knights."
+				"text": "Noble-born younger sons and daughters selling their lances: armored cavalry, expensive gear and manners. Motto: \"Worth the price.\" Pay: 2-5 silver per lance per day. Favored by the River Confederacy, which prefers to rent its knights."
 			},
 			{
 				"title": "The Harvesters",
@@ -10211,7 +10224,7 @@
 					"Harvesters",
 					"The Harvesters"
 				],
-				"text": "A grim company that takes part of its pay in the enemy dead, which it sells to the Ashen Veil. Motto: \"Nothing wasted.\" Pay: 3-6 silver per soldier per day plus corpse rights. Hired by employers who want deniable brutality; hunted by the Silver Mark."
+				"text": "A grim company that takes part of its pay in the enemy dead, which it sells to the Ashen Veil. Motto: \"Nothing wasted.\" Pay: 3-6 copper per soldier per day plus corpse rights. Hired by employers who want deniable brutality; hunted by the Silver Mark."
 			},
 			{
 				"title": "Bluewatch",
@@ -10222,7 +10235,7 @@
 					"Reedmen",
 					"Bluewatch Watch"
 				],
-				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner who tests newcomers, posts bounties and sends adventurers north, with a desk clerk who keeps the register and the job board), and the Reedmen (river smugglers who run the quay at night, buy Wildzone beast-parts for cash, lend money for the Grey Ledger and burn what they cannot buy). None of the three rules Bluewatch alone; each wants the gate. Not governed by Auvoth, Highmark or Shornmarch.\nThe Thinning: every autumn the boar, wolf and wildcat broods of the Reach boom, and Bluewatch holds its hunting fair: new hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full, there are tallies, prizes and a closing feast.\nGetting there is the hard part. The only ways in are the Bluewatch Branch by barge from Glassdock (440 km upstream, two to three weeks) and the frontier road from Auvoth. In Thinning season a barge berth costs 5-10 gold and a seat with an Auvoth convoy 2-3 gold, and the gate toll doubles: months of pay for a laborer. The Reedmen will carry anyone upriver by night, on credit against the Grey Ledger.\nPlaces: the Watchhouse and its signal tower; the Guild branch desk in the Watchhouse, with its job board; the inspection quay at the river-gate (the Reedmen's by night); storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse, where the frontier's dead are burned or buried; no ordained priest lives this far north, so a lay healer tends the sick and buries the dead.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early."
+				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner who tests newcomers, posts bounties and sends adventurers north, with a desk clerk who keeps the register and the job board), and the Reedmen (river smugglers who run the quay at night, buy Wildzone beast-parts for cash, lend money for the Grey Ledger and burn what they cannot buy). None of the three rules Bluewatch alone; each wants the gate. Not governed by Auvoth, Highmark or Shornmarch.\nThe Thinning: every autumn the boar, wolf and wildcat broods of the Reach boom, and Bluewatch holds its hunting fair: new hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full, there are tallies, prizes and a closing feast.\nGetting there is the hard part. The only ways in are the Bluewatch Branch by barge from Glassdock (440 km upstream, two to three weeks) and the frontier road from Auvoth. In Thinning season a barge berth costs 5-10 silver and a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer. The Reedmen will carry anyone upriver by night, on credit against the Grey Ledger.\nPlaces: the Watchhouse and its signal tower; the Guild branch desk in the Watchhouse, with its job board; the inspection quay at the river-gate (the Reedmen's by night); storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse, where the frontier's dead are burned or buried; no ordained priest lives this far north, so a lay healer tends the sick and buries the dead.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early."
 			},
 			{
 				"title": "Auvoth",
