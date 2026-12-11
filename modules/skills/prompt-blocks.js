@@ -11,7 +11,8 @@ export const SKILLS_PROMPT_BLOCKS = Object.freeze([
         '~ train <skill> | sessions: <n> | who: Name'),
     block('skills.teach.skills', 'Skills: how they grow', 'wording',
         'Skills grow only from use. Name the skill on every check. '
-        + 'A new skill appears when the story teaches it, or the first time {{user}} uses a power of their own (one they find or name themselves).'),
+        + 'A new skill appears when the story teaches it, or the first time {{user}} uses a power of their own (one they find or name themselves). '
+        + 'A skill or power does only what its description says. Rank makes it better at that one thing (surer, faster, longer, finer), never able to do new things; a new kind of use is a new skill the story teaches. Its limits hold at every rank.'),
     block('skills.line.practice', 'Practice line (read by the code)', 'format',
         '~ practice <skill> — <what was learned> | gain: 1|2|3 | who: Name'),
     block('skills.teach.practice', 'Skills: practice from use', 'wording',
