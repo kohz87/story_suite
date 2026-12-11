@@ -19,7 +19,9 @@ test('a miss blocks the picture for a few minutes, then lets it be asked again, 
     misses.note(key, { chatKey: 'chat-a', name: 'Pim Ashby', file: 'pim.webp', reason: 'the server answered 503' });
     clock += MISS_RETRY_MS * 10;
     assert.equal(misses.blocks(key), true, 'three misses: not asked again this session');
-    assert.deepEqual(misses.last('chat-a'), { name: 'Pim Ashby', file: 'pim.webp', reason: 'the server answered 503', tries: 3 });
+    assert.deepEqual(misses.last('chat-a'), { name: 'Pim Ashby', file: 'pim.webp', reason: 'the server answered 503', tries: 3, stopped: true });
+    misses.note('chat-a|new:pack:pim|/user/files/pim.webp', { chatKey: 'chat-a', name: 'Pim Ashby', file: 'pim.webp' });
+    assert.equal(misses.last('chat-a').stopped, false, 'a miss at the making is never blocked');
     assert.equal(misses.last('chat-b'), null, 'another chat has no miss');
 });
 

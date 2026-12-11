@@ -4,7 +4,7 @@
 import { openPortraitTools } from '../portrait/portrait-tools.js';
 
 // The newest pack picture that could not be read in this chat, as one Diagnostics line (names and the file name only), or none.
-const portraitMissLine = miss => (miss ? [`Pictures: ${miss.name}'s pack picture (${miss.file}) was not read: ${miss.reason}${miss.tries >= 3 ? '; not tried again until the page reloads.' : '; tried again in a few minutes.'}`] : []);
+const portraitMissLine = miss => (miss ? [`Pictures: ${miss.name}'s pack picture (${miss.file}) was not read: ${miss.reason}${miss.stopped ? '; not tried again until this chat is opened again.' : '; it is tried again later.'}`] : []);
 
 export function createPublicApiReadPart(deps) {
     const {
