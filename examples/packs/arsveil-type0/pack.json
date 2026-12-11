@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.12",
+	"version": "0.1.13",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -10249,7 +10249,7 @@
 					"Seventh Seal",
 					"Outer Lamps"
 				],
-				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine."
+				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nFood: too far north to farm, Auvoth eats from the Depths; Guild-licensed provisioner crews bring the Depths harvest up every day, and whoever holds the gates holds the bread.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine."
 			},
 			{
 				"title": "Auvoth Depths",
@@ -10279,6 +10279,17 @@
 					"Depths root"
 				],
 				"text": "Depths Bands: the Guild's ladder of the Auvoth Depths, one world per band, counted down from the seventh seal. Each band is a different world, and each is stronger than the one above it: denser mana, higher-grade beasts, richer cores and salvage, a higher clearance letter, fewer who come back. Below band 2 the Guild knows only pre-seal records, a few permitted parties and what their survivors will say; the rest is rumour.\n- Band 1, the Lanternwood (F-E): a forest world under a sky veined with glowing mana, with its own day of brightening and dimming; EG1-3 beasts, mana-moss and small cores; the most worked band, full of salvage camps.\n- Band 2, the Underbright Sea (D): a lightless salt sea under a sky of drifting mana motes; islands, the wrecks of earlier parties, things that hunt by sound (EG3-5); pearl-cores and wreck salvage.\n- Band 3, the Glasswind Steppe (C): dry grassland under a white glare that never sets, where the wind carries mana-glass grit that flays the careless; great herds and the packs that follow them (EG5-6); wind-glass and pack cores. Charted in part; the Guild keeps the maps.\n- Band 4, the Tempest Reach (B): broken high country under an endless storm of raw mana; its lightning leaves storm-glass where it strikes and draws thunder-beasts (EG6-8); one storm-core can buy a village. Known from a handful of B-rank returns; rumour says the storm has an eye that moves.\n- Band 5, the Silent Courts (A): a world of impossible ruins older than the Tides under slow stars that move wrong, perhaps built by a Mythic race; death gathers so thick that the dead do not stay down (EG8-9); Mythic-age relics. Two A-rank parties are on record; their survivors do not agree on what they saw.\n- Band 6, the Whitefire Expanse (S): white plains under a sky of slow white fire; the mana is so dense that the air shines and mana sickness takes the unready within hours; apex-scale beings range there (EG10). Known from pre-seal records only; no party permitted since CY 384 has brought back a map.\n- Band 7, the Root (SS, and SSS at the bottom): the leyline's root. No one living holds SS and SSS was Veyr's alone, so the Seventh Seal Court has never issued a permit for it. What is there is a sealed question; descending to a great dungeon's root is one of the boundaries that brings a Tide."
+			},
+			{
+				"title": "Depths Harvest",
+				"keys": [
+					"provisioner",
+					"provisioners",
+					"Depths harvest",
+					"gates shut",
+					"Depths quarantine"
+				],
+				"text": "Depths Harvest: Auvoth lies too far north to farm and eats from the Depths. Guild-licensed provisioner crews go down every day and come back up with the harvest: game, mana-moss and forest fruit from the Lanternwood (band 1), fish and pearl-shell from the Underbright Sea (band 2). Food is plentiful but paid for in lives, which is one reason everything in Auvoth is dear. Whoever holds the gates holds the bread: one more reason every crown wants Auvoth and none can take it.\nWhen the seals strain, the Seventh Seal Court shuts the gates in quarantine and the harvest stops. Grain must come up the long road, bread and fodder cost double and the city goes hungry, not because food is lacking but because it is out of reach below. The hunger lasts while the gates stay shut and ends when they open again."
 			},
 			{
 				"title": "Highmark Capital",
@@ -14054,7 +14065,8 @@
 						"wild-swarm": 5
 					},
 					"set": [
-						"wildzone-pushing@auvoth-compact: 1 season"
+						"wildzone-pushing@auvoth-compact: 1 season",
+						"grain-dear@auvoth-compact: until cleared"
 					],
 					"facts": [
 						{
@@ -14063,9 +14075,10 @@
 						}
 					]
 				},
-				"summary": "The Sealwardens report the upper seals of the Depths straining, as if the boom has reached the worlds below.",
+				"summary": "The Sealwardens report the upper seals of the Depths straining, as if the boom has reached the worlds below; the Seventh Seal Court shuts the gates and the Depths harvest stops.",
 				"requires": [
-					"in:auvoth-compact"
+					"in:auvoth-compact",
+					"date:611-12-1"
 				]
 			},
 			{
@@ -14208,6 +14221,9 @@
 									"id": "depths-breach-held",
 									"text": "The Sealwardens and Guild companies held the first seal to give between the worlds of the Depths."
 								}
+							],
+							"clear": [
+								"grain-dear@auvoth-compact"
 							]
 						}
 					},
@@ -14223,7 +14239,8 @@
 							},
 							"set": [
 								"fallen@auvoth-outer-lamps: until cleared",
-								"refugees@auvoth-compact: 1 season"
+								"refugees@auvoth-compact: 1 season",
+								"grain-dear@auvoth-compact: until cleared"
 							],
 							"facts": [
 								{
@@ -14241,7 +14258,8 @@
 								"adventurer-guild": -5
 							},
 							"set": [
-								"dungeon-unworked@auvoth-depths: 1 season"
+								"dungeon-unworked@auvoth-depths: 1 season",
+								"grain-dear@auvoth-compact: until cleared"
 							],
 							"facts": [
 								{

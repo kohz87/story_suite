@@ -29,8 +29,9 @@ test('the world step reads every event and template', () => {
 test('no dated plot: only the opening, the first frost and the southern war count from the start, and no template waits for a date', () => {
     const dated = written.content.worldEvents.filter(event => event.on || /^(start|date:)/.test(event.window?.after ?? '')).map(event => event.id);
     assert.deepEqual(dated.sort(), ['ard-ashkaran-front', 'bg-first-frost', 'bw-first-week-tallies', 'bw-thinning-opens']);
-    // One event requires a date: the Open Muster rumour, which only a chat that starts earlier can hear (arsveil-type0-muster.test.js).
-    assert.deepEqual(written.content.worldEvents.filter(event => (event.requires ?? []).some(text => text.startsWith('date:'))).map(event => event.id), ['t0-muster-rumour']);
+    // Two events require a date: the Open Muster rumour, which only a chat that starts earlier can hear (arsveil-type0-muster.test.js),
+    // and the Depths seals straining (the Depths shortage), which the owner allows only from December 611 on.
+    assert.deepEqual(written.content.worldEvents.filter(event => (event.requires ?? []).some(text => text.startsWith('date:'))).map(event => event.id).sort(), ['auv-depths-scratching', 't0-muster-rumour']);
     assert.ok(!written.content.worldEvents.some(event => event.id.startsWith('late-')));
     assert.ok(!JSON.stringify(written.content.templates).includes('date:'));
 });
