@@ -1,12 +1,14 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.11). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.12). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven cast portraits, the 52 portraits of the named lore figures and the game pack. Importing `pack.json` alone brings no pictures.
 
 The 52 named figures of the lore (the Emperor, the princes, the guild and temple heads, Velmar Stroud and the rest) carry their picture and their full names (pack 0.1.10). Their pictures are not shown until you meet them: when the story makes a dossier for one of them by one of those names, NPC State gives it the figure's picture, unless it already has one or you removed it. A chat begun on an older version gets them once the pack is imported again from the zip.
 
 Money (pack 0.1.11): a medieval scale, about ten times lower than before. A laborer earns 1-3 copper a day, so most people live on copper and a gold coin is one to three months of work. Guild contracts pay by letter F 2 copper to 3 silver, E 2 silver to 1 gold, D 1-5 gold, C 4-25, B 20-150, A 100-800, S 800 and up; wages, mercenary pay, Depths permits, Bluewatch fares and property prices came down by the same factor (a village cottage 5-20 gold). The lore entry "Coin on Hand" tells the narrator how much coin a purse, till, strongbox or vault holds. Item values and the game pack's starting 40 copper are unchanged: they already fit the new scale.
+
+The Auvoth Depths (pack 0.1.12) are a stack of worlds, not a cave. Each band is its own world with its own sky, light, weather and life, and each deeper band is stronger than the one above: the Lanternwood forest (F-E), the Underbright Sea (D), the Glasswind Steppe (C), the Stormcrown (B), the Silent Courts (A), the Whitefire Expanse (S) and the Root (SS, SSS at the bottom). The new lore entry "Depths Bands" holds the ladder and comes in when a band is named. The Depths places sit on their own map layer, "the worlds below", with their own weather (no cave draughts, no surface snow). A seal breach is one world breaking through into the next, and Annet runs the lamps on the gate-stairs between them.
 
 ## How it differs from Arsveil
 

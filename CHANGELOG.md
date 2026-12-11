@@ -5,6 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Skills: the narrator keeps every skill and power to what its description says; rank makes it better at that, not able to do new things.
+- Arsveil-Type0 0.1.12: each band of the Auvoth Depths is now a world of its own (a forest, a sea, a steppe, a storm country and deeper), stronger the deeper you go, with its own map layer and weather; import the pack again.
 - Arsveil-Type0 0.1.11: money on a medieval scale; a laborer earns 1-3 copper a day, an F-rank job pays a few copper to 3 silver, gold is rare, and the narrator knows how much coin a purse or safe holds; import the pack again.
 - Skills: after a long time skip, training of more than 60 days now counts as 60 days instead of being thrown away, for you and for companions.
 - Packs: a world pack's named figures can carry a portrait; Arsveil-Type0 0.1.10 gives 52 of them theirs, shown when you meet them (import the pack again).

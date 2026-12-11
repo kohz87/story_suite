@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.11",
+	"version": "0.1.12",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -3590,13 +3590,14 @@
 				"name": "Auvoth Depths",
 				"region": "auvoth-compact",
 				"kind": "dungeon",
-				"layer": "underground",
+				"layer": "the worlds below",
 				"x": 58.8,
 				"y": 110.2,
 				"tags": [
 					"clear-f"
 				],
-				"note": "The largest known leyline: a sealed descent of stacked worlds under Auvoth, each band its own land with its own light, weather, seasons, prey and predators; recorded parties only. Clearance F-SSS (band 1 F-E, band 2 D); permits 2-4 copper a day for band 1, 6-12 for band 2; the Guild takes a tenth of salvage."
+				"note": "The largest known leyline: a sealed descent of stacked worlds under Auvoth, each band its own world with its own sky, light, weather, seasons, prey and predators, each deeper one stronger; recorded parties only. Clearance F-SSS (band 1 F-E, band 2 D); permits 2-4 copper a day for band 1, 6-12 for band 2; the Guild takes a tenth of salvage.",
+				"climate": "tropical"
 			},
 			{
 				"id": "auvoth-depths-lanternwood",
@@ -3606,13 +3607,14 @@
 				],
 				"region": "auvoth-compact",
 				"kind": "dungeon",
-				"layer": "underground",
+				"layer": "the worlds below",
 				"x": 58.8,
 				"y": 110.2,
 				"tags": [
 					"clear-f"
 				],
-				"note": "Band 1 (clearance F-E): a forest lit by glowing mana veins in a stone sky, with its own day of brightening and dimming; the most worked band, full of salvage camps."
+				"note": "Band 1 (clearance F-E): a forest world under a sky veined with glowing mana, with its own day of brightening and dimming; the most worked band, full of salvage camps.",
+				"climate": "tropical"
 			},
 			{
 				"id": "auvoth-depths-underbright-sea",
@@ -3622,13 +3624,14 @@
 				],
 				"region": "auvoth-compact",
 				"kind": "dungeon",
-				"layer": "underground",
+				"layer": "the worlds below",
 				"x": 58.8,
 				"y": 110.2,
 				"tags": [
 					"clear-d"
 				],
-				"note": "Band 2 (clearance D): a lightless salt sea under a sky of drifting mana motes; islands, the wrecks of earlier parties, things that hunt by sound."
+				"note": "Band 2 (clearance D): a lightless salt sea under a sky of drifting mana motes; islands, the wrecks of earlier parties, things that hunt by sound.",
+				"climate": "sea"
 			},
 			{
 				"id": "auvoth-depths-deep-bands",
@@ -3638,13 +3641,14 @@
 				],
 				"region": "auvoth-compact",
 				"kind": "dungeon",
-				"layer": "underground",
+				"layer": "the worlds below",
 				"x": 58.8,
 				"y": 110.2,
 				"tags": [
 					"clear-d"
 				],
-				"note": "Band 3 and below (clearance unknown): known only from broken records and survivors who will not talk about them."
+				"note": "Band 3 and below (clearance C, rising band by band to SSS at the root): a world under every seal, each stronger than the last, known only from broken records and survivors who will not talk about them.",
+				"climate": "arid"
 			},
 			{
 				"id": "rimeglass-galleries",
@@ -7228,16 +7232,16 @@
 				"gender": "female",
 				"age": "20",
 				"portrait": "annet.webp",
-				"look": "Human woman, about 155 cm: slight, lean and wiry, all elbows and knees, with a heavy bust and full hips for so thin a frame. Underground-pale, freckled across the nose, lamp-soot ground into knuckles and nails. Thick, long dark brown hair braided tight, capped in the shafts. One pale grey-blue eye and one amber, squinting hard in daylight, keen in the dark. Old oil-burn scars on fingers and forearms, rope calluses, a crooked broken nose.",
-				"wears": "A Sealwarden runner's oilcloth smock, too long in the sleeves, with the order's small lamp badge sewn crookedly on the chest. A hooded runner's lamp on a strap across her body, a bandolier of oil flasks and spare wicks, leather knee and elbow pads, fingerless gloves, and a coil of rope at her hip. Bare feet when she runs the narrow shafts; her boots hang from her belt.",
+				"look": "Human woman, about 155 cm: slight, lean and wiry, all elbows and knees, with a heavy bust and full hips for so thin a frame. Pale from the gate-works, freckled across the nose, lamp-soot ground into knuckles and nails. Thick, long dark brown hair braided tight, capped on the gate-stairs. One pale grey-blue eye and one amber, squinting hard in daylight, keen in the dark. Old oil-burn scars on fingers and forearms, rope calluses, a crooked broken nose.",
+				"wears": "A Sealwarden runner's oilcloth smock, too long in the sleeves, with the order's small lamp badge sewn crookedly on the chest. A hooded runner's lamp on a strap across her body, a bandolier of oil flasks and spare wicks, leather knee and elbow pads, fingerless gloves, and a coil of rope at her hip. Bare feet when she runs the narrow gate-stairs; her boots hang from her belt.",
 				"voice": "Fast and chatty in Auvoth gutter-talk; she bargains over everything, counts in loaves of bread and jokes lightly about dying. Truly frightened, she goes quiet and very precise. \"Lamp's burning wrong, and if it gets me, it gets me.\"",
-				"personality": "Cheerful, grubby and quietly fatalistic; she went down the holes rather than sell herself, and isn't sure that was courage. She volunteers for the worst shafts, spends her pay the day she gets it and keeps her hair long \"to sell\". Irreverent and impatient with titles, she is loyal for life to whoever believes her first.",
+				"personality": "Cheerful, grubby and quietly fatalistic; she went down into the Depths rather than sell herself, and isn't sure that was courage. She volunteers for the worst crossings, spends her pay the day she gets it and keeps her hair long \"to sell\". Irreverent and impatient with titles, she is loyal for life to whoever believes her first.",
 				"behaviour": [
 					"Expression: high - talkative: fills every silence, except when truly scared",
 					"Analytical: high - practical: bread first, glory never",
 					"Conflict: high - low respect for authority: cheeky with captains, scornful of anyone who won't listen",
 					"Threat: low - will to live unknown, even to her: doesn't flinch at danger, and isn't sure that's bravery",
-					"Disposition: low - ill at ease in the open: uneasy under a wide sky, happier with a ceiling",
+					"Disposition: low - ill at ease in the open: uneasy under a wide sky, happier under the gate-works' roof",
 					"Loyalty: high - to whoever believes her the first time"
 				],
 				"mannerisms": [
@@ -7246,12 +7250,12 @@
 					"Squints by day and keeps glancing up at the sky",
 					"After a near miss, laughs too long, then goes quiet"
 				],
-				"history": "Born over a tannery in Auvoth's poorest quarter, Annet joined the Sealwardens at fourteen for bread and a bunk. Six years a lamp-runner in the Depths, she has outlived most who started with her and knows the shafts by their sounds. In the autumn of CY 611 the lamps below began to burn wrong, and at first nobody listened to her.",
+				"history": "Born over a tannery in Auvoth's poorest quarter, Annet joined the Sealwardens at fourteen for bread and a bunk. Six years a lamp-runner in the Depths, she has outlived most who started with her and knows the gate-stairs and crossings by their sounds. In the autumn of CY 611 the lamps at the seals began to burn wrong, and at first nobody listened to her.",
 				"homeBase": "Auvoth",
 				"start": {
 					"place": "auvoth-seventh-seal-terrace",
 					"goal": "Keep the lamps lit, get paid, and make someone upstairs listen before something gives.",
-					"routine": "Down the shafts before dawn with oil and wicks; up at dusk to the runners' bunkroom in the Sealwarden halls; payday at the Pale Market, broke by nightfall."
+					"routine": "Down the gate-stairs before dawn with oil and wicks; up at dusk to the runners' bunkroom in the Sealwarden halls; payday at the Pale Market, broke by nightfall."
 				},
 				"withYou": "A stranger is a customer or a fool; she'll guide you anywhere below for coin, and tell you which one you are on the way back up.",
 				"meters": {
@@ -7286,7 +7290,7 @@
 						"text": "Guides you for free, and complains about it."
 					},
 					{
-						"name": "Tells you which shafts not to go down",
+						"name": "Tells you which crossings not to take",
 						"needs": [
 							{
 								"meter": "trust",
@@ -7333,12 +7337,12 @@
 					{
 						"id": "the-dead-shaft-stash",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "In a dead shaft only she uses she hides her savings: three silver and a ribbon. She has never spent them, not even on the hungriest week."
+						"text": "On a disused gate-stair only she uses she hides her savings: three silver and a ribbon. She has never spent them, not even on the hungriest week."
 					},
 					{
 						"id": "what-she-heard",
 						"gate": "meter trust >= 20 or meter affection >= 20 or meter tension >= 35",
-						"text": "The scratching under the seals is not one thing: it breathes. Something big, below the sixth seal; the wardens took her off that shaft for \"making things up\"."
+						"text": "The pressing at the seals is not one thing: it breathes. Something big, beyond the sixth seal; the wardens took her off that crossing for \"making things up\"."
 					},
 					{
 						"id": "her-sister",
@@ -7348,13 +7352,13 @@
 					{
 						"id": "the-sealed-door",
 						"gate": "meter trust >= 45",
-						"text": "Behind an upper seal, on what the runners call the old fourth level, which she has lamped for years, there is a door with Veyr the Unbound's mark, and through a crack she has seen shelves of records. She has told no one.",
+						"text": "Behind an upper seal, on what the runners call the old fourth stair of the gate-works, which she has lamped for years, there is a door with Veyr the Unbound's mark, and through a crack she has seen shelves of records. She has told no one.",
 						"writes_fact": "veyr-records-located"
 					},
 					{
 						"id": "the-day-she-sat-down",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "In the winter before the autumn of CY 611 she sat down in a shaft whose air was going bad and waited for it to take her; she only got up when she heard a lamp she had lit start to gutter, and she still doesn't know why she got up."
+						"text": "In the winter before the autumn of CY 611 she sat down on a gate-stair whose air was going bad and waited for it to take her; she only got up when she heard a lamp she had lit start to gutter, and she still doesn't know why she got up."
 					},
 					{
 						"id": "the-unlit-wick",
@@ -7372,8 +7376,8 @@
 						"description": "Smells bad air, gas, smoke, blood, rot and the musk of beasts before anyone else; catches poisoned air and gas traps, follows a trail, and smells an ambush or a nest before it is seen."
 					},
 					{
-						"name": "Tunnel Ear",
-						"description": "Hears through walls, floors and doors (footsteps behind a door, a swarm two tunnels over, the hollow of a hidden passage); the party is almost never caught by surprise, and she finds ways no map shows"
+						"name": "Seal Ear",
+						"description": "Hears through walls, floors, doors and seals (a swarm two gate-stairs over, something moving beyond a seal, a hidden passage); the party is almost never surprised, and she finds ways no map shows"
 					}
 				],
 				"keepsakes": [
@@ -9077,7 +9081,7 @@
 					"dungeon",
 					"dungeons"
 				],
-				"text": "A leyline is mana so oversaturated it circulates by itself and becomes its own world, with its own ecology, weather and rules. Most lie underground; some hang in the sky (like the Winged Beasts Firmament), sink into sea trenches or grow from forest hearts. A dungeon is a leyline people enter.\nNothing resets on a schedule: the killed stay dead, the taken stay taken. But circulation slowly breeds new creatures and condenses new resources over seasons, and deeper bands push things upward, so no dungeon is ever permanently cleared. Pressure can spill out as a dungeon break, sending creatures to the surface. By location, a dungeon is a resource site, hazard, state asset, treaty asset or unclaimed wild site.\nThe Auvoth Depths are the largest known leyline, and the only mega-dungeon sealed by human hand. Whether all underground leylines join in one deep circulation is a sealed question; adventurers in the deep bands swear they have heard other expeditions' voices where no other dungeon should be.\nNo settlement holds a dungeon unless its record says so (Auvoth is the only city built around one); a gateway gives access but is not a dungeon. Campaign events can change a dungeon's access."
+				"text": "A leyline is mana so oversaturated it circulates by itself and becomes its own world, with its own ecology, weather and rules. Most lie underground; some hang in the sky (like the Winged Beasts Firmament), sink into sea trenches or grow from forest hearts. A dungeon is a leyline people enter.\nNothing resets on a schedule: the killed stay dead, the taken stay taken. But circulation slowly breeds new creatures and condenses new resources over seasons, and deeper bands push things upward, so no dungeon is ever permanently cleared. Pressure can spill out as a dungeon break, sending creatures to the surface. By location, a dungeon is a resource site, hazard, state asset, treaty asset or unclaimed wild site.\nThe Auvoth Depths are the largest known leyline, a stack of worlds one below another, and the only mega-dungeon sealed by human hand. Whether all underground leylines join in one deep circulation is a sealed question; adventurers in the deep bands swear they have heard other expeditions' voices where no other dungeon should be.\nNo settlement holds a dungeon unless its record says so (Auvoth is the only city built around one); a gateway gives access but is not a dungeon. Campaign events can change a dungeon's access."
 			},
 			{
 				"title": "Mana Stones and Monster Cores",
@@ -10245,7 +10249,7 @@
 					"Seventh Seal",
 					"Outer Lamps"
 				],
-				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the Depths gates surged at Auvoth; the Sealwardens held, and the Guild called it routine."
+				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine."
 			},
 			{
 				"title": "Auvoth Depths",
@@ -10253,9 +10257,28 @@
 					"Auvoth Depths",
 					"the Depths",
 					"megadungeon",
-					"sealed descent"
+					"sealed descent",
+					"Lanternwood",
+					"Underbright Sea",
+					"Deep Bands"
 				],
-				"text": "Auvoth Depths: the largest known leyline and the only mega-dungeon ever sealed by human hand. In CY 384, the Crownless Winter, Veyr the Unbound closed it with seven seals no one has been able to remake or fully read since; the seventh, the uppermost, lies under the Seventh Seal Terrace at the city's heart. Other great dungeons are walled, warded or abandoned; only the Depths were shut.\nBelow the seals is not a cave but a world. Each band has its own light, weather and seasons of circulation, its own plants, prey and predators, and food chains that never touch the surface: some creatures are born, breed and die there without ever rising, and some bands hold rivers, forests or open skies of glowing mana. Upper bands are the most worked and the most dangerous to complacency.\nVeyr's seals divide the descent into bands, with controlled gates, collapsed transitions, ward barriers and quarantine layers between them. Entry requires a recorded party, a Guild permit matching the band's recommended clearance letter, and a recovery plan.\nNo band has ever been permanently cleared. What lies at the bottom, and what Veyr sealed in, is a sealed question; deeper bands are known only from broken records and survivors who will not talk about them."
+				"text": "Auvoth Depths: the largest known leyline and the only mega-dungeon ever sealed by human hand. In CY 384, the Crownless Winter, Veyr the Unbound closed it with seven seals no one has been able to remake or fully read since; the seventh, the uppermost, lies under the Seventh Seal Terrace at the city's heart. Other great dungeons are walled, warded or abandoned; only the Depths were shut.\nBelow the seals is not a cave but a stack of worlds. Each band is a land of its own, with its own sky and light, weather and seasons of circulation, its own plants, prey and predators, and food chains that never touch the surface: some creatures are born, breed and die there without ever rising. Upper bands are the most worked and the most dangerous to complacency. The deeper the band, the stronger everything in it: denser mana, stronger beasts, richer finds, a higher clearance letter (Depths Bands has the ladder).\nVeyr's seals stand between the worlds: one band meets the next only at a seal, through controlled gates, closed crossings, ward barriers and quarantine layers, all worked from the roofed Sealwarden gate-works and their lamp-lit gate-stairs. Entry requires a recorded party, a Guild permit matching the band's recommended clearance letter, and a recovery plan.\nNo band has ever been permanently cleared. What lies at the bottom, and what Veyr sealed in, is a sealed question; deeper bands are known only from broken records and survivors who will not talk about them."
+			},
+			{
+				"title": "Depths Bands",
+				"keys": [
+					"band",
+					"Deep Bands",
+					"Depths band",
+					"Lanternwood",
+					"Underbright Sea",
+					"Glasswind Steppe",
+					"Stormcrown",
+					"Silent Courts",
+					"Whitefire Expanse",
+					"Depths root"
+				],
+				"text": "Depths Bands: the Guild's ladder of the Auvoth Depths, one world per band, counted down from the seventh seal. Each band is a different world, and each is stronger than the one above it: denser mana, higher-grade beasts, richer cores and salvage, a higher clearance letter, fewer who come back. Below band 2 the Guild knows only pre-seal records, a few permitted parties and what their survivors will say; the rest is rumour.\n- Band 1, the Lanternwood (F-E): a forest world under a sky veined with glowing mana, with its own day of brightening and dimming; EG1-3 beasts, mana-moss and small cores; the most worked band, full of salvage camps.\n- Band 2, the Underbright Sea (D): a lightless salt sea under a sky of drifting mana motes; islands, the wrecks of earlier parties, things that hunt by sound (EG3-5); pearl-cores and wreck salvage.\n- Band 3, the Glasswind Steppe (C): dry grassland under a white glare that never sets, where the wind carries mana-glass grit that flays the careless; great herds and the packs that follow them (EG5-6); wind-glass and pack cores. Charted in part; the Guild keeps the maps.\n- Band 4, the Stormcrown (B): broken high country under an endless storm of raw mana; its lightning leaves storm-glass where it strikes and draws thunder-beasts (EG6-8); one storm-core can buy a village. Known from a handful of B-rank returns; rumour says the storm has an eye that moves.\n- Band 5, the Silent Courts (A): a world of impossible ruins older than the Tides under slow stars that move wrong, perhaps built by a Mythic race; death gathers so thick that the dead do not stay down (EG8-9); Mythic-age relics. Two A-rank parties are on record; their survivors do not agree on what they saw.\n- Band 6, the Whitefire Expanse (S): white plains under a sky of slow white fire; the mana is so dense that the air shines and mana sickness takes the unready within hours; apex-scale beings range there (EG10). Known from pre-seal records only; no party permitted since CY 384 has brought back a map.\n- Band 7, the Root (SS, and SSS at the bottom): the leyline's root. No one living holds SS and SSS was Veyr's alone, so the Seventh Seal Court has never issued a permit for it. What is there is a sealed question; descending to a great dungeon's root is one of the boundaries that brings a Tide."
 			},
 			{
 				"title": "Highmark Capital",
@@ -14036,11 +14059,11 @@
 					"facts": [
 						{
 							"id": "depths-teeming",
-							"text": "The Sealwardens hear something scratching beneath the upper seals of the Auvoth Depths."
+							"text": "The Sealwardens hear something pressing at the upper seals of the Auvoth Depths from the world beyond them."
 						}
 					]
 				},
-				"summary": "The Sealwardens report scratching under the upper seals of the Depths, as if the boom has reached underground.",
+				"summary": "The Sealwardens report the upper seals of the Depths straining, as if the boom has reached the worlds below.",
 				"requires": [
 					"in:auvoth-compact"
 				]
@@ -14167,10 +14190,10 @@
 						"wildzone-pushing@auvoth-compact: 1 season"
 					]
 				},
-				"summary": "The seals give on one level of the Auvoth Depths: {outcome}.",
+				"summary": "A seal between two worlds of the Auvoth Depths gives, and the band beyond breaks through: {outcome}.",
 				"outcomes": [
 					{
-						"name": "the Sealwardens hold the level",
+						"name": "the Sealwardens hold the seal",
 						"weight": "power:adventurer-guild",
 						"effects": {
 							"powers": {
@@ -14183,7 +14206,7 @@
 							"facts": [
 								{
 									"id": "depths-breach-held",
-									"text": "The Sealwardens and Guild companies held the first breached level of the Depths."
+									"text": "The Sealwardens and Guild companies held the first seal to give between the worlds of the Depths."
 								}
 							]
 						}
@@ -14205,13 +14228,13 @@
 							"facts": [
 								{
 									"id": "depths-quarter-lost",
-									"text": "A lower quarter of Auvoth was lost when the Depths seals gave way."
+									"text": "A lower quarter of Auvoth was lost when a world of the Depths broke through its seals into the city."
 								}
 							]
 						}
 					},
 					{
-						"name": "a new dungeon opens",
+						"name": "a new crossing opens",
 						"weight": 50,
 						"effects": {
 							"powers": {
@@ -14223,7 +14246,7 @@
 							"facts": [
 								{
 									"id": "depths-breach-open",
-									"text": "The Depths breach has opened a new, unworked dungeon level beneath Auvoth."
+									"text": "The Depths breach has opened a new crossing beneath Auvoth into a world no party has worked."
 								}
 							]
 						}
