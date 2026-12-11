@@ -15,7 +15,7 @@ starter pack), SPEC §9 and §13, MODULES §E and §F.
 - Content reaches modules only through queries of Story Block's core module: `packs.list`,
   `packs.content({ kind, pack? })`, `packs.markets`, `packs.crafts` (the default crafts), `packs.calendar`, `packs.economy`,
   `packs.item({ name })` (and hook `item.resolve`), `packs.start` (and hook `start()`), `packs.portrait({ pack, file })` (a cast
-  portrait's URL or null).
+  or lore figure portrait's URL or null), `packs.figures` (the world's named lore figures whose picture is stored: `[{ pack, title, file, names, url }]`).
 - `packs.content` answers with the packs' own records, frozen all the way down: the same objects on every ask, not copies (every other
   query's answer is a fresh copy). A reader that wants to change a record copies it first.
 - Lorebook packs: entries tagged as a pack (`PACK_TAG`) and `market:` lines are read from the lorebook

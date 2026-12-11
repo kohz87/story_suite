@@ -554,10 +554,10 @@ Content keys of a game pack: `calendar`, `currency`, `economy`, `weather`, `name
 <!-- generated:zip-limits -->
 | Zip limit | Value |
 |---|---|
-| `archive` | 339738624 |
-| `unpacked` | 339738624 |
+| `archive` | 675282944 |
+| `unpacked` | 675282944 |
 | `entry` | 10485760 |
-| `entries` | 40 |
+| `entries` | 72 |
 | `ratio` | 100 |
 <!-- /generated:zip-limits -->
 

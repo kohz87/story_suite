@@ -1,8 +1,10 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.9). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.10). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
-To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven portraits and the game pack. Importing `pack.json` alone brings no pictures.
+To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven cast portraits, the 52 portraits of the named lore figures and the game pack. Importing `pack.json` alone brings no pictures.
+
+The 52 named figures of the lore (the Emperor, the princes, the guild and temple heads, Velmar Stroud and the rest) carry their picture and their full names (pack 0.1.10). Their pictures are not shown until you meet them: when the story makes a dossier for one of them by one of those names, NPC State gives it the figure's picture, unless it already has one or you removed it. A chat begun on an older version gets them once the pack is imported again from the zip.
 
 ## How it differs from Arsveil
 

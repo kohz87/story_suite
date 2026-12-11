@@ -1,4 +1,12 @@
 {
+  "packs/portrait-names.js": "Names the picture files a pack carries: its cast's portraits, then its lore figures', and the cast's alone for a card.",
+  "packs/validate/world-pack-parts/lore-figure.js": "Checks a lore entry's figure fields: a portrait file name and the figure's full names, each needing the other, a name belonging to one entry.",
+  "packs/index-parts/figures.js": "Lists the named lore figures of the world a chat reads whose picture is stored, for the packs.figures query.",
+  "modules/people/dossier/figure-portrait.js": "Decides which met dossiers not from the cast get a pack figure's picture, applies it with where it came from, and records a removal.",
+  "tests/packs/lore-figure.test.js": "Tests the lore figure fields: portrait and names together, full names only, at most six, and a name shared by two entries refused.",
+  "tests/packs/figure-portraits.test.js": "Tests that imports, zips and the Studio export carry lore figures' pictures, packs.figures lists the stored ones, and a card stays cast-only.",
+  "tests/people/figure-portrait.test.js": "Tests which dossiers may get a pack figure's picture, which figure answers, how it is applied, and what a removal records.",
+  "tests/people/figure-portrait-runtime.test.js": "Tests in the host scenario that a met figure's dossier gets the picture once, own, removed, shared-name and cast dossiers stay, and a swipe keeps it.",
   "modules/people/runtime/cast-portrait-misses.js": "Remembers the pack pictures that could not be read this session, lets each be asked again after a few minutes up to three times, and keeps the newest miss for Diagnostics.",
   "tests/people/cast-portrait-misses.test.js": "Tests that a missed pack picture waits a few minutes, stops after three tries, is forgotten once read, and names the person for Diagnostics.",
   "tests/modules/skills/skills-pass-days.test.js": "Tests that a roll's practice is in neither the day facts nor the [Earlier days] lines, while the reply's Rolls show it.",

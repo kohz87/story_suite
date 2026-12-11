@@ -242,7 +242,7 @@ test('index.js wiring: the picture sync is asked for by the adapter, runs when a
     assert.match(index, /v2\.startPeopleAdapter\(\{[^}]*castSync, castPortraitDue/, 'the adapter can ask whether there is a picture to give');
     assert.match(index, /if \(messageId >= 0\) noteChatLineage\(working\);/, 'the picture stands on the chat as it is');
     assert.match(index, /castPortraitDue\(\)\) castSync\(\)/, 'a chat opened gives the picture too');
-    assert.match(index, /markCastPortraitRemoved\(npc\)/, 'the reader\'s removal is recorded');
+    assert.match(index, /markPortraitRemoved\(npc, rt\.peopleAdapter\?\.packFigures\?\.\(\) \?\? \[\]\)/, 'the reader\'s removal is recorded (for a cast dossier and one that answers to a pack figure)');
     const adapter = adapterSource();
     assert.match(adapter, /sdk\.on\('head', portraitFill(, \{ module: MODULE \})?\)/, 'and so does the host\'s head event');
     assert.doesNotMatch(adapter, /sdkRef\.command\(['"]director\./, 'Delta never writes to Story Director');
