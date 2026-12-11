@@ -1,4 +1,4 @@
-// Pack portraits: the image files beside a pack.json that its cast entries name (`portrait`), kept outside settings.
+// Pack portraits: the image files beside a pack.json that its cast entries and its lore figures name (`portrait`), kept outside settings.
 //
 // Where they live: SillyTavern's user files (`/api/files/upload`, shown at `/user/files/<name>`), one file per portrait named
 // `storysuite-portrait-<pack>-<hash>.<webp|png|jpg>` (the hash is of the picture's bytes, so a changed picture is a new file and
@@ -6,8 +6,8 @@
 // it to every device; a browser-only store (IndexedDB) would leave the phone without them. Only a small index stays in settings
 // (`storySuite.portraits[pack][file] = { stored, bytes }`): which stored file is which name of which pack.
 //
-// Limits (limits.js PORTRAIT_LIMITS): webp, png or jpeg, at most 150 KB each once stored, at most 32 per pack. A file is taken only
-// when a cast entry names it and really is one of the three types (read from its first bytes, not its name); the others are refused
+// Limits (limits.js PORTRAIT_LIMITS): webp, png or jpeg, at most 150 KB each once stored, at most 64 per pack. A file is taken only
+// when a cast entry or a lore figure names it (portrait-names.js) and really is one of the three types (read from its first bytes, not its name); the others are refused
 // one by one with a reason, and the pack is imported all the same. A picture of up to 10 MB may be picked: one over 150 KB is made
 // smaller in the browser first (portrait-fit.js: long side at most 1200 px, WebP, quality stepped down until it fits) and a file that
 // cannot be read, or will not fit at the lowest step, is refused. A picture already at most 150 KB is stored as it is, byte for byte
@@ -20,6 +20,7 @@
 
 import { PORTRAIT_LIMITS } from './limits.js';
 import { FitProblem, MAX_PIXELS, fitPortrait, imageSize } from './portrait-fit.js';
+import { packPortraitNames } from './portrait-names.js';
 
 export const PORTRAIT_TYPES = Object.freeze({ webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' });
 const PREFIX = 'storysuite-portrait-';
@@ -118,14 +119,14 @@ export function createPortraits({ settings, files = null, imageIo = null } = {})
         },
 
         /**
-         * Brings a pack's portraits in line with its (just validated) cast and the images picked with it: stores the picked images its
+         * Brings a pack's portraits in line with its (just validated) cast and lore figures and the images picked with it: stores the picked images its
          * entries name, refuses the others one by one, drops stored portraits the pack no longer names. A picture picked again
          * replaces the stored one; a stored one not picked this time stays while the pack still names it.
          * `picked`: `[{ name, size, read() → Uint8Array }]`. → `{ stored: [file], refused: [{ file, message }], missing: [file], dropped: n }`
-         * (`missing`: files the cast names that have no picture yet).
+         * (`missing`: files the cast or a lore figure names that have no picture yet).
          */
         async apply(pack, picked = []) {
-            const named = new Set((pack.content?.cast ?? []).map(person => person.portrait).filter(Boolean));
+            const named = new Set(packPortraitNames(pack));
             const report = { stored: [], refused: [], missing: [], dropped: 0 };
             const seen = new Set();
             for (const item of Array.isArray(picked) ? picked : []) {
@@ -133,7 +134,7 @@ export function createPortraits({ settings, files = null, imageIo = null } = {})
                 const refuse = message => report.refused.push({ file, message });
                 if (seen.has(file)) { refuse(`${file} was picked twice; the first one was used.`); continue; }
                 seen.add(file);
-                if (!named.has(file)) { refuse(`${file} is not named by any person in this pack (no cast entry has "portrait": "${file}"), so it was left out.`); continue; }
+                if (!named.has(file)) { refuse(`${file} is not named by any person in this pack (no cast or lore entry has "portrait": "${file}"), so it was left out.`); continue; }
                 const size = Number(item.size);
                 if (Number.isFinite(size) && size > pickLimit()) { refuse(tooBig(file, size)); continue; }
                 let bytes;

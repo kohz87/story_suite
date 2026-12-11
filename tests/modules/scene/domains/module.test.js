@@ -40,7 +40,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'gear.view', 'interaction.view', 'inventory.armour', 'inventory.bagEdit', 'inventory.bagGroups', 'inventory.condition', 'inventory.counts', 'inventory.currency',
         'inventory.definitions', 'inventory.economy', 'inventory.encumbrance', 'inventory.equipment', 'inventory.find', 'inventory.gear', 'inventory.items',
         'inventory.legendEarned', 'inventory.loads', 'inventory.storyBudget', 'inventory.tryGear', 'inventory.wallet', 'items.carry', 'mounts.list', 'mounts.pace',
-        'packs.calendar', 'packs.content', 'packs.crafts', 'packs.economy', 'packs.frame', 'packs.item', 'packs.itemDefs',
+        'packs.calendar', 'packs.content', 'packs.crafts', 'packs.economy', 'packs.figures', 'packs.frame', 'packs.item', 'packs.itemDefs',
         'packs.list', 'packs.markets', 'packs.own', 'packs.pairing', 'packs.portrait', 'packs.rippleChoice', 'packs.ripples',
         'packs.selected', 'packs.start', 'packs.weather', 'packs.worldStart', 'packs.youRank', 'people.condition', 'people.dossier',
         'people.hash', 'people.list', 'people.secretOwners', 'people.skill', 'people.ties', 'people.travelling', 'persona.name',

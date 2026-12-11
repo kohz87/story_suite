@@ -10,6 +10,6 @@ export const ZIP_LIMITS = Object.freeze({
     archive: PORTRAIT_LIMITS.perPack * PORTRAIT_LIMITS.source + 4 * 1024 * 1024,
     unpacked: PORTRAIT_LIMITS.perPack * PORTRAIT_LIMITS.source + 4 * 1024 * 1024,
     entry: PORTRAIT_LIMITS.source,
-    entries: 40,
+    entries: PORTRAIT_LIMITS.perPack + 8,
     ratio: 100,
 });

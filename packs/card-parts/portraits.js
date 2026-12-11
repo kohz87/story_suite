@@ -1,6 +1,7 @@
 // The portraits entry of a card: which pack it is for, and its pictures checked one by one (nothing is installed here).
 
 import { sniffImage } from '../portraits.js';
+import { castPortraitNames } from '../portrait-names.js';
 import { CARD_LIMITS } from './limits.js';
 import { isObject, parse } from './shared-read.js';
 
@@ -38,7 +39,8 @@ export function readPortraitsEntry(text, pack, { limits = CARD_LIMITS } = {}) {
     if (!isObject(data.files)) return refuse('"files" is missing.');
     const names = Object.keys(data.files);
     if (names.length > limits.files) return refuse(`there are ${names.length} pictures; at most ${limits.files}.`);
-    const named = new Set((pack.content?.cast ?? []).map(person => person.portrait).filter(Boolean));
+    // (a card carries the cast's pictures only, never a lore figure's: cards stay small)
+    const named = new Set(castPortraitNames(pack));
     const files = [];
     let total = 0;
     for (const name of names) {

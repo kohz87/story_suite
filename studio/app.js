@@ -365,7 +365,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         const file = zip ? exportZip(pack, game) : exportJson(pack);
         save(file, zip ? 'application/zip' : 'application/json');
         pack.fresh = false;
-        shell.setNotice(file.missing?.length ? `Exported ${file.name}; the cast names portraits that were not opened: ${file.missing.join(', ')}.` : `Exported ${file.name}.`);
+        shell.setNotice(file.missing?.length ? `Exported ${file.name}; the pack names portraits that were not opened: ${file.missing.join(', ')}.` : `Exported ${file.name}.`);
         return file;
     }
 

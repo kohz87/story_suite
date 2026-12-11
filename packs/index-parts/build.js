@@ -9,6 +9,7 @@ import { renderPacksPanel } from '../panel.js';
 import { HOST_VERSION } from '../validate/core.js';
 import { marketEntries } from '../lorebook.js';
 import { marketsOf } from './markets.js';
+import { figuresOf } from './figures.js';
 
 /**
  * Builds the part over injected access, so tests (and the coordinator, if it prefers the
@@ -94,6 +95,8 @@ export function createPacksPart({ settings, readLorebook = async () => ({ charac
             'packs.markets': () => markets(),
             // The URL of a cast portrait (see above): a file name the installed pack names and has a stored picture for, else null.
             'packs.portrait': (_state, { pack, file } = {}) => portraits.url(pack, file),
+            // The world's named lore figures whose picture is stored (figures.js): [{ pack, title, file, names, url }]. NPC State gives a met one's dossier that picture.
+            'packs.figures': () => figuresOf(packs.packs(), portraits.url),
         },
         kinds: {},
         context: { static: () => '', tail: () => ({ lines: [], optional: [] }), budget: 0 },

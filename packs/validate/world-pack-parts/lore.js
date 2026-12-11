@@ -1,8 +1,9 @@
-// The job: checking `content.lore` (spec §7): titles, keys, World Info fields, the protected and hidden flags, and a hidden entry's gate.
+// The job: checking `content.lore` (spec §7): titles, keys, World Info fields, the protected and hidden flags, a hidden entry's gate and a figure's picture and names.
 
 import { LORE_FIELDS, LORE_LOGIC, SLUG, WORLD_LIMITS } from '../../limits.js';
 import { isObject, isText } from '../core.js';
 import { checkGate } from './gate.js';
+import { checkFigure } from './lore-figure.js';
 
 const words = value => Array.isArray(value) && value.length <= 200 && value.every(word => typeof word === 'string' && word.trim() && word.length <= 80);
 
@@ -13,6 +14,7 @@ export function checkLore(list, makeCtx, add, warn) {
     const out = [];
     const titles = new Set();
     const ids = new Set();
+    const figureNames = new Map();
     list.forEach((record, index) => {
         const path = `content.lore[${index}]`;
         if (!isObject(record)) return add('BAD_RECORD', path, `${path} must be an object.`);
@@ -36,7 +38,13 @@ export function checkLore(list, makeCtx, add, warn) {
         if (record.hidden === true && record.gate === undefined) say('gate', 'a hidden entry must have a gate (the condition that makes it revealable).');
         else if (record.gate !== undefined && record.hidden !== true) warn('UNUSED_GATE', `${path}.gate`, `Lore "${record.title}": a gate belongs on a hidden entry; this entry is not hidden, so nothing uses the gate.`);
         else if (record.gate !== undefined) checkGate(record.gate, ctx, 'gate');
-        if (ctx.ok()) { titles.add(record.title); if (typeof record.id === 'string') ids.add(record.id); out.push(JSON.parse(JSON.stringify(record))); }
+        const names = checkFigure(record, say, figureNames);
+        if (ctx.ok()) {
+            titles.add(record.title);
+            if (typeof record.id === 'string') ids.add(record.id);
+            for (const key of names) figureNames.set(key, record.title);
+            out.push(JSON.parse(JSON.stringify(record)));
+        }
     });
     return out;
 }

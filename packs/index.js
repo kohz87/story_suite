@@ -14,6 +14,8 @@
 // * query `packs.portrait({ pack, file })` → the safe image URL of a cast portrait the pack names (`/user/files/…`), or null: the pack
 //   is not installed, does not name that file, no picture was imported with it, or the file is gone (portraits.js).
 //   `packs.content({ kind: 'cast' })` gives each person with `pack` and `packVersion` (cast.js).
+// * query `packs.figures` → the named figures of the world a chat reads: `[{ pack, title, file, names, url }]`, one per lore entry
+//   with a `portrait` and `names` whose picture is stored (`url` as `packs.portrait` gives it; one not stored is left out). Read only.
 // * query `packs.calendar` → the first enabled pack's calendar for the story clock, or null.
 // * query `packs.crafts` → the craft table (the default crafts; packs no longer add crafts:
 //   `[{ craft, title, stats, stations, note?, pack }]`) for modules that use recipes.

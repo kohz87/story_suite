@@ -1,5 +1,5 @@
 // What Export gives: the pack as a zip (pack.json, then game.json when a game pack is open beside the world, then portraits/<file> for
-// each portrait the cast names, in cast order) or pack.json alone, and the file names. Pure; the shell turns the bytes into a download.
+// each portrait the cast names, in cast order, then each a lore figure names, in lore order) or pack.json alone, and the file names. Pure; the shell turns the bytes into a download.
 //
 // pack.json is the pack's present text: the author's text as opened until the first edit, read as UTF-8 the way the game reads it (a
 // leading BOM is not kept), so an unedited pack.json saved as plain UTF-8, and a zip the Studio or the example-zip script wrote, come back
@@ -14,7 +14,7 @@ const baseName = doc => [doc?.id, doc?.version].filter(part => typeof part === '
 
 /**
  * The world's zip, with `game` (the open game pack, `{ text }`, or null) as game.json:
- * `{ name, bytes, missing: [portrait names the cast asks for but the Studio does not hold] }`.
+ * `{ name, bytes, missing: [portrait names the cast or lore asks for but the Studio does not hold] }`.
  */
 export function exportZip({ text, doc, portraits = [] }, game = null) {
     const held = new Map(portraits.map(file => [file.name, file.bytes]));
