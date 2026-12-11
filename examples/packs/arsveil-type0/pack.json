@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.8",
+	"version": "0.1.9",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -10232,7 +10232,7 @@
 					"Seventh Seal",
 					"Outer Lamps"
 				],
-				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the Depths gates surged at Auvoth; the Sealwardens held, and the Guild called it routine."
+				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the Depths gates surged at Auvoth; the Sealwardens held, and the Guild called it routine."
 			},
 			{
 				"title": "Auvoth Depths",
@@ -10870,6 +10870,16 @@
 					"Seal-Captain"
 				],
 				"text": "Seal-Captain Morna Flintgate, dwarf captain of the Order of the Sealwardens: square and lamp-blackened, she checks every ward twice, even those she has just watched another warden check. She wants every warden home from a shift and the seals unbroken, and fears a breach in the Depths. Recruits fear her; adventurers owe her.\nAppearance: dwarf woman, about 120, square and solid, a lamp-blackened face, short-cropped dark red hair with a soot streak, sharp brown eyes, a ward-chalk stub behind one ear; Sealwarden plate with a lamp emblem, a heavy lantern and a seal-hammer."
+			},
+			{
+				"title": "Guildmaster Velmar Stroud",
+				"keys": [
+					"Guildmaster",
+					"Velmar Stroud",
+					"Velmar",
+					"Stroud"
+				],
+				"text": "Guildmaster Velmar Stroud, master of the Adventurer Guild and president of Auvoth's Compact Council (human): a free farmer's son from the Northern Belt who registered at F with a borrowed spear and climbed every letter to S, then left the field for the chair. Born to no house and sworn to no crown or Church, he treats every embassy alike; patient, dry, and impossible to rush.\nWants: the Charter kept to the letter, no crown's troops inside Auvoth's walls, and the Depths sealed for as long as he holds the chair.\nMoves: chairs the Compact Council, sets the Guild's tithe and the Depths permits, plays the embassies against one another, and threatens Withdrawal only as a last resort.\nNotices {{user}}'s party when: they reach C-rank or higher, bring a crown's quarrel into Auvoth, go near the seals or the Depths without a permit, or are tied to the Open Muster's runaways.\nAppearance: human man, about 60, tall, with a farmer's broad frame gone lean, close-cropped iron-grey hair and beard, a long scar through one eyebrow, calm hooded grey eyes; the left hand gone at the wrist, the sleeve pinned; a plain dark Guild coat with the Guildmaster's seal on a chain, his old S-rank plate worn at the belt rather than the chest; speaks little and listens a long time."
 			},
 			{
 				"title": "Liesel Brandt",

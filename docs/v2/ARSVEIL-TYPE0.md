@@ -1,6 +1,6 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.6). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.9). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven portraits and the game pack. Importing `pack.json` alone brings no pictures.
 
@@ -61,6 +61,7 @@ The pack's lore also tells the narrator when to set and clear each of these.
 - Each of the 38 powers has what it wants, what it does about it and what would make it notice your party.
 - The narrator is told that the world has no set plot, and has a short guide to foe kinds.
 - Someone who joins you in play (a found child, a hatchling, a tamed beast, kin) is covered by one always-on line in "Causality and Pressure": ordinary until play earns more, growing with the calendar (pack 0.1.7; the four lore briefs it replaces are gone).
+- The Guildmaster of Auvoth has a name and a note of their own, Velmar Stroud (pack 0.1.9): a farmer's son who climbed to S-rank, born to no house and sworn to no crown. The note comes up whenever the story says "Guildmaster" or his name, and the Auvoth note names him too, so the narrator never makes up another.
 
 ## Settings to use
 

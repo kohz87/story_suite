@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.9: the Guildmaster of Auvoth now has a name and a face, Velmar Stroud, a farmer's son who climbed to S-rank and serves no crown; import the pack again to get him.
 - People: when someone in the story names a local you have not met yet (asked for a healer, say), the narrator is now told to use the world's own name for them instead of making up a new one.
 - Bag: a companion's horse the story writes as "with the party, ridden by" them now stays under them, instead of moving back under you after every reply.
 - Pre-roll: the check before a reply now waits up to 40 seconds for the helper model instead of 20, so a slow, thinking helper no longer leaves the reply with no check; a quick answer is as fast as before.
