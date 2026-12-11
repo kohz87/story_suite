@@ -85,15 +85,15 @@ export function createDirectorQueriesPart(session, deps, { hostFeature }) {
         try { return safeImageUrl(session.sdkRef.query(PORTRAIT_QUERY, { pack, file })); } catch { return null; }
     }
     // The world's named lore figures whose picture is stored (`packs.figures`), each URL a safe one (safeImageUrl): [{ pack, title, file, names, url }];
-    // [] when not hosted or the host cannot say. A figure without a safe URL or a name is left out.
-    function packFigures() {
+    // [] when not hosted or the host cannot say. A figure without a safe URL or a name is left out; `all`: those without a stored picture too (url null).
+    function packFigures({ all = false } = {}) {
         if (!session.hosted || typeof session.sdkRef?.query !== 'function') return [];
         try {
-            const list = session.sdkRef.query(FIGURES_QUERY, {});
+            const list = session.sdkRef.query(FIGURES_QUERY, all ? { all: true } : {});
             return (Array.isArray(list) ? list : []).flatMap(figure => {
                 const url = safeImageUrl(figure?.url);
                 const names = Array.isArray(figure?.names) ? figure.names.filter(name => typeof name === 'string' && name.trim()) : [];
-                return url && names.length && typeof figure.pack === 'string' && typeof figure.file === 'string' ? [{ pack: figure.pack, title: String(figure.title ?? ''), file: figure.file, names, url }] : [];
+                return (url || all) && names.length && typeof figure.pack === 'string' && typeof figure.file === 'string' ? [{ pack: figure.pack, title: String(figure.title ?? ''), file: figure.file, names, url }] : [];
             });
         } catch { return []; }
     }

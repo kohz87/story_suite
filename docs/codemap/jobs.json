@@ -1,6 +1,6 @@
 {
   "packs/portrait-names.js": "Names the picture files a pack carries: its cast's portraits, then its lore figures', and the cast's alone for a card.",
-  "packs/validate/world-pack-parts/lore-figure.js": "Checks a lore entry's figure fields: a portrait file name and the figure's full names, each needing the other, a name belonging to one entry.",
+  "packs/validate/world-pack-parts/lore-figure.js": "Checks a lore entry's figure fields: a portrait file name and the figure's full names, each needing the other, a name belonging to one entry and to no cast person.",
   "packs/index-parts/figures.js": "Lists the named lore figures of the world a chat reads whose picture is stored, for the packs.figures query.",
   "modules/people/dossier/figure-portrait.js": "Decides which met dossiers not from the cast get a pack figure's picture, applies it with where it came from, and records a removal.",
   "tests/packs/lore-figure.test.js": "Tests the lore figure fields: portrait and names together, full names only, at most six, and a name shared by two entries refused.",

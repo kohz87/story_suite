@@ -35,6 +35,17 @@ test('names: 1 to 6 full names of at most 60 characters; a lone first name is re
     assert.equal(check(entry('Wren Tallow', { portrait: 'wren.webp', names: ['A b', 'C d', 'E f', 'G h', 'I j', 'K l'] })).ok, true, 'six is the most');
 });
 
+test('a figure\'s name that is a cast person\'s name or alias is refused; more than 64 picture files in all are refused', () => {
+    const cast = [{ kind: 'companion', id: 'marlow', name: 'Marlow Venn', aliases: ['Old Marlow'], role: 'A friend.', look: 'Look.', start: { place: 'Docks', goal: 'A goal.' }, portrait: 'marlow.webp' }];
+    const withCast = (...lore) => validatePack(pack({ content: { cast, lore } }));
+    refusedWith(withCast(entry('Marlow Venn', { portrait: 'm.webp', names: ['marlow venn'] })), /^DUPLICATE content\.lore\[0\]\.names: .*"marlow venn" is a name of the cast person "Marlow Venn"/);
+    refusedWith(withCast(entry('Marlow Venn', { portrait: 'm.webp', names: ['Old Marlow'] })), /cast person "Marlow Venn"/);
+    assert.equal(withCast(entry('Wren Tallow', { portrait: 'marlow.webp', names: ['Wren Tallow'] })).ok, true, 'a file shared with the cast is one file');
+    const many = n => Array.from({ length: n }, (_, i) => entry(`Figure Number ${i}`, { portrait: `f${i}.webp`, names: [`Figure Number ${i}`] }));
+    assert.equal(withCast(...many(63)).ok, true, '63 figures and one cast picture: 64 files');
+    refusedWith(withCast(...many(64)), /^BAD_CONTENT content: The pack names 65 different picture files \(the cast's and the lore figures' together\); a pack may name at most 64\./);
+});
+
 test('a name two lore entries share, or one entry lists twice (any case or spacing), is refused; two entries may share one picture file', () => {
     const shared = check(entry('Wren Tallow', { portrait: 'wren.webp', names: ['Wren Tallow'] }), entry('Pim Ashby', { portrait: 'pim.webp', names: ['Pim Ashby', 'wren  TALLOW'] }));
     refusedWith(shared, /^DUPLICATE content\.lore\[1\]\.names: .*"wren {2}TALLOW" is also a name of the lore entry "Wren Tallow"/);

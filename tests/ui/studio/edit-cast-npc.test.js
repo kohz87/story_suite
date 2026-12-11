@@ -157,14 +157,14 @@ test('fitPicked keeps a small picture byte for byte, makes a big one smaller as 
     assert.match((await fitPicked(png(PORTRAIT_LIMITS.source + 1), io)).refusal, /at up to 10 MB/);
 });
 
-function portraitSetup(person, others = []) {
+function portraitSetup(person, others = [], lore = []) {
     installFakeDom();
     const steps = [];
     const commits = [];
     const said = [];
     const list = [person, ...others];
     // ctx.setPortrait is one undo step: the picture, and the field patches and the dropped old picture with it
-    const kit = { ctx: { setPortrait: (name, bytes, more = {}) => { steps.push([name, bytes ? bytes.length : null, more.patches ?? [], more.drop ?? null]); return { ok: true }; }, portrait: () => null },
+    const kit = { ctx: { setPortrait: (name, bytes, more = {}) => { steps.push([name, bytes ? bytes.length : null, more.patches ?? [], more.drop ?? null]); return { ok: true }; }, portrait: () => null, doc: { doc: { content: { lore } } } },
         commit: patches => { commits.push(patches); return { ok: true }; }, tell: text => said.push(text), imageIo: fakeImageIo() };
     const group = portraitGroup(person, [...ROOT, 0], list, kit);
     const pick = async bytes => {
@@ -208,6 +208,19 @@ test('Remove takes the field away, and the picture only when no one else names i
     const page = open(0).draw();
     assert.ok(page.querySelector('.st-portrait'));
     assert.match(page.querySelector('.st-portrait').textContent, /wren\.webp/);
+});
+
+test('a lore figure\'s picture file is never taken by a cast picture, nor dropped when a cast person sharing it removes theirs', async () => {
+    const lore = [{ title: 'Wren Tallow', keys: ['Wren'], text: 'A figure.', portrait: 'wren.webp', names: ['Wren Tallow'] }];
+    const fresh = portraitSetup({ id: 'wren', name: 'Wren' }, [], lore);
+    await fresh.pick(webp(900));
+    assert.equal(fresh.steps[0][0], 'wren-2.webp', 'a new name, not the figure\'s file');
+    const sharing = portraitSetup({ id: 'wren', name: 'Wren', portrait: 'wren.webp' }, [], lore);
+    await sharing.pick(webp(900));
+    assert.deepEqual(sharing.steps[0].slice(0, 1).concat(sharing.steps[0].slice(3)), ['wren-2.webp', null], 'the figure keeps its file');
+    const removing = portraitSetup({ id: 'wren', name: 'Wren', portrait: 'wren.webp' }, [], lore);
+    removing.group.querySelector('.st-picdel').click();
+    assert.equal(removing.steps[0][3], null, 'the file stays for the lore figure');
 });
 
 test('a stage or secret added, moved or removed sets the open item before the commit draws the page again, and a refusal puts it back', () => {

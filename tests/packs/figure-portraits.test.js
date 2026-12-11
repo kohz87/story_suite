@@ -42,6 +42,14 @@ test('an import stores the lore figures\' pictures beside the cast\'s, says whic
     assert.equal(files.files.size, 2);
 });
 
+test('a pack whose only pictures are lore figures\' still reports its portraits; packs.figures { all } gives the unstored figures with url null', async () => {
+    const { packs, part } = createPacksPart({ settings: fakeSettings(), portraitFiles: fakeFiles() });
+    const result = await packs.install(pack({ content: { lore: [figure('Wren Tallow', 'wren.webp', ['Wren Tallow'])] } }));
+    assert.deepEqual(result.portraits, { stored: [], refused: [], missing: ['wren.webp'], dropped: 0 });
+    assert.deepEqual(part.queries['packs.figures']({}, {}), []);
+    assert.deepEqual(part.queries['packs.figures']({}, { all: true }), [{ pack: 'mini', title: 'Wren Tallow', file: 'wren.webp', names: ['Wren Tallow'], url: null }]);
+});
+
 test('packs.figures: the world\'s figures whose picture is stored, with their names and URL; a newer version without the figure drops it', async () => {
     const { packs, figures } = setup();
     assert.deepEqual(figures(), [], 'nothing installed');

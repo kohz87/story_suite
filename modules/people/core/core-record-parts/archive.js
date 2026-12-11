@@ -30,11 +30,13 @@ export function setNpcArchived(npc, archived, { reason = 'manual', lifeState = n
 
 // A dossier that matters is never deleted by the stale pass (no count bound): it holds a portrait image (the main one or
 // a form's, in `formIds`), comes from the cast pack, has a relationship meter off the configured starting value, or its id is in
-// options.keepIds (the followed people and those travelling with the reader). Stored memories alone do not count.
+// options.keepIds (the followed people and those travelling with the reader). Stored memories alone do not count, nor does a picture a pack figure's
+// fill gave (`figurePortrait`, the portrait still the one named by its file: dossier/figure-portrait.js); a picture the reader set in its place does.
+const figureFilled = npc => Boolean(npc?.figurePortrait && typeof npc.figurePortrait === 'object' && npc.portrait?.sourceName && npc.portrait.sourceName === npc.figurePortrait.file);
 export function npcMattersForRetention(npc, keepIds = new Set(), formIds = new Set(), baseline = null) {
     const start = normalizeRelationshipBaseline(baseline || {});
     const moved = RELATIONSHIP_KEYS.some(key => Number.isFinite(Number(npc?.relationship?.[key])) && Number(npc.relationship[key]) !== Number(start[key] ?? 0));
-    return portraitHasImage(npc?.portrait) || formIds.has(npc?.id) || Boolean(npc?.castFrom && typeof npc.castFrom === 'object') || moved
+    return (portraitHasImage(npc?.portrait) && !figureFilled(npc)) || formIds.has(npc?.id) || Boolean(npc?.castFrom && typeof npc.castFrom === 'object') || moved
         || keepIds.has(npc?.id);
 }
 

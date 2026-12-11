@@ -24,6 +24,7 @@ import { packTag } from './kind.js';
 import { isAddOn, readPacks } from './selection.js';
 import { deepFreeze } from '../core/ops/freeze.js';
 import { createOwn } from './own.js';
+import { packPortraitNames } from './portrait-names.js';
 
 const SOURCES = ['file', 'lorebook'];
 
@@ -135,7 +136,7 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
     // The pack's portraits after an install: `{ portraits: report }` when it names some or images came with it, else nothing.
     const portraitsOf = async (pack, files) => {
         const picked = Array.isArray(files) ? files : [];
-        const names = (pack.content.cast ?? []).some(person => person.portrait);
+        const names = packPortraitNames(pack).length > 0;   // (the cast's and the lore figures' pictures)
         if (!portraits) return picked.length ? { portraits: { stored: [], refused: picked.map(item => ({ file: String(item?.name ?? ''), message: `${item?.name} could not be saved: pack portraits are not available here.` })), missing: [], dropped: 0 } } : {};
         const report = await portraits.apply(pack, picked);
         return names || picked.length || report.dropped ? { portraits: report } : {};

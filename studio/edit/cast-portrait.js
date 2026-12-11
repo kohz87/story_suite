@@ -35,12 +35,16 @@ export async function fitPicked(bytes, imageIo) {
     }
 }
 
-// The file name a picture of `type` is kept under: the person's own name when its type matches, else "<id>.<type>" (free among the cast's).
-function nameFor(person, list, type) {
+// The picture files the pack's lore figures name (a lore entry's `portrait`): a cast picture never takes one's name, and removing one never drops it.
+const loreFiles = ctx => new Set((ctx.doc?.doc?.content?.lore ?? ctx.doc?.content?.lore ?? []).map(entry => entry?.portrait).filter(name => typeof name === 'string' && name));
+
+// The file name a picture of `type` is kept under: the person's own name when its type matches (and no lore figure names it too), else "<id>.<type>"
+// (free among the cast's and the lore figures').
+function nameFor(person, list, type, lore = new Set()) {
     const own = typeof person.portrait === 'string' ? person.portrait : '';
     const same = own.replace(/\.jpeg$/i, '.jpg').toLowerCase().endsWith(`.${type}`);
-    if (own && same) return own;
-    const taken = new Set(list.filter(other => other !== person).map(other => other?.portrait));
+    if (own && same && !lore.has(own)) return own;
+    const taken = new Set([...list.filter(other => other !== person).map(other => other?.portrait), ...lore]);
     const base = String(person.id ?? 'person').slice(0, 50);
     let name = `${base}.${type}`;
     for (let n = 2; taken.has(name); n++) name = `${base}-${n}.${type}`;
@@ -57,7 +61,7 @@ export function portraitGroup(person, where, list, kit) {
     const { ctx, tell } = kit;
     const say = kit.say ?? tell;
     const own = typeof person.portrait === 'string' ? person.portrait : null;
-    const shared = name => list.some(other => other !== person && other?.portrait === name);
+    const shared = name => list.some(other => other !== person && other?.portrait === name) || loreFiles(ctx).has(name);
     const status = h('small', { class: 'fine st-picnote', role: 'status' });
     const input = h('input', { type: 'file', accept: 'image/webp,image/png,image/jpeg', class: 'st-picfile', 'aria-label': `Pick a portrait for ${person.name ?? person.id ?? 'this person'}`, hidden: true });
     const take = async () => {
@@ -69,7 +73,7 @@ export function portraitGroup(person, where, list, kit) {
         const fit = await fitPicked(bytes, kit.imageIo === undefined ? browserImageIo(globalThis) : kit.imageIo);
         status.textContent = '';
         if (!fit.ok) return tell(fit.refusal);
-        const name = nameFor(person, list, fit.type);
+        const name = nameFor(person, list, fit.type, loreFiles(ctx));
         // One undo step: the picture, the field that names it and the old picture no one else names.
         const named = name !== own;
         const stored = ctx.setPortrait?.(name, fit.bytes, named ? { patches: [{ op: 'set', path: [...where, 'portrait'], value: name }], drop: own && !shared(own) ? own : null } : {});

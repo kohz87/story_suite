@@ -184,7 +184,7 @@ export function createMutationsPart(rt, deps) {
         }
         npc.portrait = null;
         // A cast dossier, or one that answers to a pack figure's name, remembers the removal: the pack's picture is not put back (castSync fills only a portrait nobody removed).
-        Object.assign(npc, markPortraitRemoved(npc, rt.peopleAdapter?.packFigures?.() ?? []));
+        Object.assign(npc, markPortraitRemoved(npc, rt.peopleAdapter?.packFigures?.({ all: true }) ?? []));
         delete getChatState(chatKey).portraitAssets[npc.id];
         npc.updatedAt = Date.now();
         persistCritical(chatKey);

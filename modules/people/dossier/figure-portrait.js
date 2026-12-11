@@ -19,19 +19,23 @@ export function figurePortraitWanted(npc) {
 }
 
 /**
- * The dossiers that may be given a figure's picture now: `[{ npc, figure, url, file }]`. `figures`: `[{ pack, title, file, names, url }]`.
- * A dossier whose name and aliases answer to no figure, or to several, gets none.
+ * The dossiers that may be given a figure's picture now: `[{ npc, figure, url, file }]`. `figures`: `[{ pack, title, file, names, url }]` (one
+ * without a url is never given). A dossier whose name and aliases answer to no figure, or to several, gets none; so does a figure two dossiers
+ * (not archived, wanting or not) answer to: namesakes are never told apart by a guess.
  */
 export function figurePortraitTargets(npcs, figures) {
     const list = (Array.isArray(figures) ? figures : []).filter(figure => isObject(figure) && figure.url && figure.file)
         .map(figure => ({ figure, keys: (Array.isArray(figure.names) ? figure.names : []).map(labelKey).filter(Boolean) }));
     if (!list.length) return [];
+    const people = (Array.isArray(npcs) ? npcs : []).filter(npc => isObject(npc) && !npc.archived).map(npc => ({ npc, mine: namesOf(npc) }));
+    const answering = ({ keys }) => people.filter(({ mine }) => keys.some(key => mine.has(key)));
     const out = [];
-    for (const npc of Array.isArray(npcs) ? npcs : []) {
+    for (const { npc, mine } of people) {
         if (!figurePortraitWanted(npc)) continue;
-        const mine = namesOf(npc);
-        const found = list.filter(({ keys }) => keys.some(key => mine.has(key))).map(({ figure }) => figure);
-        if (found.length === 1) out.push({ npc, figure: found[0], url: found[0].url, file: found[0].file });
+        const found = list.filter(({ keys }) => keys.some(key => mine.has(key)));
+        if (found.length !== 1 || answering(found[0]).length !== 1) continue;
+        const { figure } = found[0];
+        out.push({ npc, figure, url: figure.url, file: figure.file });
     }
     return out;
 }
@@ -43,12 +47,14 @@ export function applyFigurePortrait(npc, portrait, figure) {
 }
 
 /**
- * The dossier after the reader removed its portrait: a cast dossier records it in `castFrom` (markCastPortraitRemoved); one not from the cast whose
- * name or an alias answers to a figure of `figures` records `figurePortraitRemoved`, so no figure's picture is put back. Otherwise unchanged.
+ * The dossier after the reader removed its portrait: a cast dossier records it in `castFrom` (markCastPortraitRemoved); one not from the cast that
+ * was given a figure's picture, or whose name or an alias answers to a figure of `figures` (stored picture or not: `packs.figures` { all }), records
+ * `figurePortraitRemoved`, so no figure's picture is put back. Otherwise unchanged.
  */
 export function markPortraitRemoved(npc, figures = []) {
     const cast = markCastPortraitRemoved(npc);
     if (cast !== npc || !isObject(npc) || npc.castFrom) return cast;
+    if (isObject(npc.figurePortrait)) return { ...npc, figurePortraitRemoved: true };
     const mine = namesOf(npc);
     return (Array.isArray(figures) ? figures : []).some(figure => answers(mine, figure)) ? { ...npc, figurePortraitRemoved: true } : npc;
 }

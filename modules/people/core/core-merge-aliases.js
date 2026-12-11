@@ -174,6 +174,10 @@ function mergeAliasLinkedNpcPair(a, b) {
     const deadStated = lockedGenderSource ? null : [canonicalRecord, a, b].find(record => record?.lifeState === 'deceased' && normalizeGender(record.gender));
     if (deadStated) merged.gender = normalizeGender(deadStated.gender);
     merged.portrait = portraitHasImage(a?.portrait) ? structuredClone(a.portrait) : (portraitHasImage(b?.portrait) ? structuredClone(b.portrait) : (a?.portrait || b?.portrait || null));
+    // (pack figures) Where the kept picture came from goes with it; a removal either record recorded holds for the one person.
+    const pictureSource = portraitHasImage(a?.portrait) ? a : (portraitHasImage(b?.portrait) ? b : null);
+    if (pictureSource?.figurePortrait) merged.figurePortrait = structuredClone(pictureSource.figurePortrait); else delete merged.figurePortrait;
+    if (a?.figurePortraitRemoved === true || b?.figurePortraitRemoved === true) merged.figurePortraitRemoved = true; else delete merged.figurePortraitRemoved;
     merged.portraitPromptPositive = cleanText(newer?.portraitPromptPositive || older?.portraitPromptPositive, PORTRAIT_NPC_PROMPT_LIMIT);
     merged.portraitPromptNegative = cleanText(newer?.portraitPromptNegative || older?.portraitPromptNegative, PORTRAIT_NPC_PROMPT_LIMIT);
     merged.portraitPromptReplace = Boolean(newer?.portraitPromptReplace || older?.portraitPromptReplace);
