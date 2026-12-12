@@ -215,4 +215,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 7 Dec) a `+ milestone` or a note line (`~ lie|know|taste|tie`) follows the reply's `+ npc`/`~ npc` lines written before it, wherever they were moved
     // (behind its present lines), so a person that reply makes takes it; never a line written after it (people meters/npc-meters-parts/part.js, notes/npc-notes-kinds-parts/grammar.js; core/turn/capture-each.js). Static: an older reply runs its lines in the order it did.
     npcFirst: () => false,
+    // (owner, 12 Dec) `~ npc Name | form: …` into a different body puts a blank Look's body words there first, and `form: own` does not leave that form's
+    // look as Wears (NPC State meters/npc-lines-parts/form-keep.js). Static: an older reply writes the form only, as before.
+    formKeepsLook: () => false,
 });

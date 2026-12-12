@@ -19,6 +19,7 @@ import { writeWithYou } from '../../travel/travel-write.js';
 import { withSplitLook } from '../../appearance/appearance-fill.js';
 import { WEAR_CUT, baseLookFields } from './look-base.js';
 import { formFields } from './form.js';
+import { formKeepFields } from './form-keep.js';
 import { normalizeGender } from '../../core/core-identity.js';
 
 // A mood word the list doesn't rate is still kept when it is one plain word (two at most, "on edge"), letters only.
@@ -127,6 +128,8 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         set.formLook = set.appearance;
         if (keepsWear) delete set.appearance;
     }
+    // (rule mark `formKeepsLook`, ./form-keep.js: their own body is in the Look before another body's form, and that form's look is not their Wears after it)
+    if (ctx.carrier?.rules?.includes('formKeepsLook')) Object.assign(set, formKeepFields(set, dossier, ctx.carrier.rules));
     let wrote = false;
     const stored = [];
     if (fields.mood !== undefined) {

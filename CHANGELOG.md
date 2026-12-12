@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: someone who takes another shape for the first time (a dragon turning human) keeps their own body's look in the dossier, and gets it back when they change back.
 - Arsveil-Type0 0.1.13: Auvoth now eats from the Depths; when the seals strain the gates shut, the harvest stops and food in Auvoth costs double until the gates open again; import the pack again.
 - Skills: the narrator keeps every skill and power to what its description says; rank makes it better at that, not able to do new things.
 - Arsveil-Type0 0.1.12: each band of the Auvoth Depths is now a world of its own (a forest, a sea, a steppe, a storm country and deeper), stronger the deeper you go, with its own map layer and weather; import the pack again.
