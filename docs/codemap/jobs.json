@@ -1,5 +1,5 @@
 {
-  "modules/inventory/story-parts/item-lots.js": "Chooses which stacks a - item or ~ item line means under the itemLots mark: those it names by from:, in: or on:, then yours, then loose; joins the lots that lie together for a ~ line, and reaches what is stored at the from: place or on a mount standing at the scene's place.",
+  "modules/inventory/story-parts/item-lots.js": "Chooses which stacks a - item or ~ item line means under the itemLots mark: those it names by from:, in: or on:, then yours, then loose; a ~ line changes the lots that lie together as one, and what is stored at the from: place or on a mount standing at the scene's place is in reach.",
   "modules/inventory/story-parts/item-keepsake-loss.js": "Takes a keepsake off a companion's list for a - item line under the itemLots mark: the person from: names, else the one travelling person who keeps it.",
   "tests/modules/inventory/item-lots.test.js": "Tests the itemLots mark: lots on one cart change as one, named and loose lots first, stored things by from:, a halted mount's load, a companion's keepsake lost, an older reply refused as before; replay equals live.",
   "tests/modules/inventory/tail-carrier-lines.test.js": "Tests that a wrapped or Also carried line that goes on inside a bag or mount names it again.",

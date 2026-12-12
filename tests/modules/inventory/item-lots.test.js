@@ -3,7 +3,7 @@
 // reach; a companion's keepsake can be lost. An older reply is refused as before; swipe, Re-read, rebuild and reload equal live.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fresh, reply, notUsed, same, stacksNamed, kept, writePeople } from './bag-flow.helpers.js';
+import { fresh, reply, notUsed, same, stacksNamed, kept, writePeople, indexOf } from './bag-flow.helpers.js';
 
 // An older reply: every rule mark it would get except `itemLots`.
 function older(host) {
@@ -31,11 +31,9 @@ test('two lots on one cart take a new note as one; swipe, Re-read, rebuild and r
   assert.equal(stacksNamed(host, 'Crushed oats').length, 2);
   await host.send('Ride.', reply('A day passes.', ['~ item Crushed oats | note: 8 days of fodder left']));
   assert.deepEqual(notUsed(host), []);
-  assert.deepEqual(lots(host, 'Crushed oats').map(([, qty, note]) => [qty, note]), [[2, '8 days of fodder left']]);
+  assert.deepEqual(lots(host, 'Crushed oats').map(([, qty, note]) => [qty, note]), [[1, '8 days of fodder left'], [1, '8 days of fodder left']]);
   await host.swipe(reply('Two days pass.', ['~ item Crushed oats | qty: 1']));
   assert.deepEqual(lots(host, 'Crushed oats').map(([, qty]) => qty), [1], 'the swipe decides anew');
-  assert.match(lots(host, 'Crushed oats')[0][2], /6 days of fodder/);
-  assert.match(lots(host, 'Crushed oats')[0][2], /9 days of fodder left/, 'a count alone keeps both notes');
   assert.equal((await host.sdk.reread(host.store.headIndex())).ok, true);
   assert.deepEqual(lots(host, 'Crushed oats').map(([, qty]) => qty), [1], 'the Re-read');
   await same(t, host, 'one cart');
@@ -109,4 +107,68 @@ test('a companion\'s keepsake is lost by an item line: the one who travels with 
   await host.send('Lose.', reply('He loses it.', ['- item Tin whistle | from: Brock']));
   assert.deepEqual(kept(host, 'Brock'), []);
   await same(t, host, 'keepsake');
+});
+
+test('a count or note with in: or on: names the lot there and moves nothing; a count of all there is puts them together', async t => {
+  const host = await fresh(t);
+  await host.send('Pack.', reply('You pack.', ['+ item Hemp sack | kind: bag', '+ item Salt block | qty: 2 | in: Hemp sack', '+ item Salt block | qty: 2']));
+  await host.send('Use.', reply('You use some.', ['~ item Salt block | qty: 1 | in: Hemp sack']));
+  assert.deepEqual(lots(host, 'Salt block'), [['Hemp sack', 1, ''], ['loose', 2, '']]);
+  await host.send('Pack.', reply('All in.', ['~ item Salt block | qty: 3 | in: Hemp sack']));
+  assert.deepEqual(notUsed(host), []);
+  assert.deepEqual(lots(host, 'Salt block').map(([at]) => at).filter(at => at !== 'Hemp sack'), []);
+  assert.equal(lots(host, 'Salt block').reduce((sum, [, qty]) => sum + qty, 0), 3);
+  await same(t, host, 'in a sack');
+});
+
+test('an exact bag name wins over a near one; "on: Wren" is who it was used on', async t => {
+  const host = await fresh(t);
+  await writePeople(host, PEOPLE);
+  await host.send('Pack.', reply('You pack.', ['+ item Pack | kind: bag', '+ item Leather pack | kind: bag', '+ item Salt block | qty: 2 | in: Pack', '+ item Salt block | qty: 2 | in: Leather pack', '+ item Linen strip | qty: 2', '+ item Linen strip | qty: 2 | to: Wren']));
+  await host.send('Use.', reply('You use some.', ['- item Salt block | in: Pack', '- item Salt block | in: Pack', '- item Linen strip | on: Wren']));
+  assert.deepEqual(lots(host, 'Salt block'), [['Leather pack', 2, '']]);
+  assert.deepEqual(lots(host, 'Linen strip'), [['loose', 1, ''], ['npc_wren0001', 2, '']]);
+});
+
+test('two mounts halted here: the named one, also before a loose piece; a generic word or a place a day off is not here', async t => {
+  const host = await fresh(t);
+  await host.send('Load.', reply('You load.', ['+ mount Dun ponies | kind: pony | where: with the party', '+ mount Grey mule | kind: mule | where: with the party', '+ item Beast pelt | qty: 4 | on: Dun ponies', '+ item Beast pelt | qty: 2 | on: Grey mule', '+ item Beast pelt']));
+  await host.send('Halt.', reply('You halt.', ['~ place Oxbow Court / Stable | kind: yard | region: Downs', '~ mount Dun ponies | where: halted on Oxbow Court\'s outer green', '~ mount Grey mule | where: halted on Oxbow Court\'s outer green']));
+  await host.send('Sell.', reply('You sell.', ['- item Beast pelt | from: Grey mule', '- item Beast pelt | qty: 3 | from: Dun ponies']));
+  assert.deepEqual(notUsed(host), []);
+  assert.deepEqual(stacksNamed(host, 'Beast pelt').map(stack => stack.qty), [1, 1, 1]);
+  await host.send('Sell.', reply('You sell the loose one.', ['- item Beast pelt']));
+  for (const where of ['in the stable at Hill Cave', 'left a day north of Oxbow Court']) {
+    await host.send('Move.', reply('They are led off.', [`~ mount Dun ponies | where: ${where}`, `~ mount Grey mule | where: ${where}`]));
+    await host.send('Sell.', reply('You try.', ['- item Beast pelt']));
+    assert.match(notUsed(host).at(-1), /no Beast pelt/, where);
+  }
+  assert.equal(stacksNamed(host, 'Beast pelt').length, 2);
+  await same(t, host, 'two mounts');
+});
+
+test('a loss from someone unknown or a place never takes a companion\'s keepsake; a locked one gives way to yours; a far store does not hide it', async t => {
+  const host = await fresh(t);
+  await writePeople(host, [{ ...PEOPLE[0], keepsakes: [{ name: 'Iron dagger', description: '' }, { name: 'Hemp rope', description: '' }] }]);
+  await host.send('Fight.', reply('The bandit drops his.', ['- item Iron dagger | from: the bandit', '- item Iron dagger | from: Hill Cave']));
+  assert.equal(kept(host, 'Wren').length, 2);
+  await host.send('Cave.', reply('You leave yours.', ['~ place Hill Cave | kind: cave | region: Downs', '+ item Iron dagger | kind: weapon', '- item Iron dagger | left at: Hill Cave']));
+  await host.send('Walk.', reply('Walk.', ['~ place Long Road | kind: wild | region: Downs']));
+  await host.send('Break.', reply('Hers breaks.', ['- item Iron dagger']));
+  assert.deepEqual(kept(host, 'Wren').map(([name]) => name), ['Hemp rope']);
+  assert.equal(stacksNamed(host, 'Iron dagger').length, 1);
+  await same(t, host, 'keepers');
+});
+
+test('deleting a note-only reply leaves a later loss as it was', async t => {
+  const host = await fresh(t);
+  await host.send('Buy.', reply('Buy.', ['+ item Crushed oats | qty: 2 | note: a']));
+  await host.send('More.', reply('More.', ['+ item Crushed oats | qty: 3 | note: b']));
+  await host.send('Note.', reply('Noted here.', ['~ item Crushed oats | note: damp']));
+  await host.send('Feed.', reply('Fed.', ['- item Crushed oats | qty: 4']));
+  const count = () => stacksNamed(host, 'Crushed oats').reduce((sum, stack) => sum + stack.qty, 0);
+  assert.equal(count(), 1);
+  await host.st.deleteMessage(indexOf(host, 'Noted here.'));
+  assert.equal(count(), 1);
+  await same(t, host, 'deleted');
 });

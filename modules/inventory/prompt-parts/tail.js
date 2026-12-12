@@ -14,7 +14,7 @@ import { formatWallet } from '../money.js';
 import { itemText } from '../validate.js';
 import { listItems } from '../queries.js';
 import { keepsakePeople } from '../keepsake-people.js';
-import { samePlace } from '../reach.js';
+import { samePlace, namesPlace } from '../reach.js';
 import { BAG_PLACE } from '../state.js';
 import { carrierOf } from '../carrier-of.js';
 import { mountStands, standOf } from '../mount-load.js';
@@ -85,7 +85,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const companions = (Array.isArray(loads) ? loads : []).filter(row => row.owner !== 'party').flatMap(row => {
         const theirs = items.filter(item => item.owner === row.owner && !worn(item));
         const phrases = [...keepsakePhrases(people.find(person => person.id === row.owner)?.keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne, mountOf })];
-        return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1000).lines : [];
+        return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1250).lines : [];
     });
     const withYou = new Set((Array.isArray(loads) ? loads : []).map(row => row.owner));
     let room = chars - [...equipped, ...companions, wallet, ...tail].reduce((sum, line) => sum + line.length + 1, 0);
@@ -97,7 +97,8 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
         const here2 = left.filter(item => item.place === place);
         // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
         const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name)).join(' and ')}`);
-        const at = pack(`At ${place} (${samePlace(here, place) ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount)), ...onMounts], Math.max(0, spare));
+        const isHere = samePlace(here, place) || (onMounts.length > 0 && namesPlace(place, here));
+        const at = pack(`At ${place} (${isHere ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount)), ...onMounts], Math.max(0, spare));
         optional.push(...at.lines);
         spare -= at.used;
     }

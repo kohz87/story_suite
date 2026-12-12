@@ -15,6 +15,18 @@ export function samePlace(a, b) {
   return Boolean(x && y) && (x === y || x.startsWith(`${y} / `) || y.startsWith(`${x} / `));
 }
 
+// Words that put a thing away from the place they name: "a day north of Oxbow Court", "on the road to Far Ford".
+const AWAY = /(?:^|[^\p{L}])(?:(?:north|south|east|west)(?:-?(?:east|west))?(?:ern)? of|days?|hours?|miles?|leagues?|outside|beyond|past|from|to|towards?|short of|near)(?![\p{L}])[^,;]*$/iu;
+
+/** Whether a mount's `where` words ("halted beside the hay-shed on Oxbow Court's green") name the place `scene` or the one around it, as written there and not as somewhere off. */
+export function namesPlace(where, scene) {
+  const name = String(scene ?? '').split(' / ')[0].replace(/^the\s+/i, '').trim();
+  const text = String(where ?? '');
+  const at = name.length > 3 ? text.indexOf(name) : -1;
+  if (at < 0 || /[\p{L}\p{N}]/u.test(text.charAt(at - 1)) || /[\p{L}\p{N}]/u.test(text.charAt(at + name.length))) return false;
+  return !AWAY.test(text.slice(0, at));
+}
+
 /** Whether the scene is at `place` now; with `orStart`, or was when the reply began (a reply that packs up and moves on: owner, 3 Dec). */
 export function atPlace(ctx, place, orStart = false) {
   let scene = null;

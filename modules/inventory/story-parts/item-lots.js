@@ -1,35 +1,44 @@
 // Which lots of an item a story line means (static rule mark `itemLots`, owner 12 Dec): a thing can lie in several stacks (loose, in a bag, on a mount, with
 // a companion, or two in one bag with different notes), while the prompt tells the ones that lie together as one. One rule for `- item` and `~ item`: the
-// lots the line names first (`from:`, `in:` or `on:` a person, a bag, a mount or a place), then yours before a companion's, then loose before packed.
+// lots the line names first (`from:` a person, a place, a bag or a mount; `in:` or `on:` a bag or a mount), then yours before a companion's, then loose
+// before packed. Stacks are never joined here, so a deleted reply leaves every other reply's loss as it was.
 
 import { foldKey } from '../../../core/text.js';
 import { labelOf } from '../../scene/domains/common.js';
-import { cleanName, trimText } from '../../scene/names.js';
+import { cleanName } from '../../scene/names.js';
 import { personNamed } from '../keepsake-people.js';
 import { holderOf, contentsOf } from '../container-holder.js';
-import { samePlace } from '../reach.js';
-import { condOf, MAX_NOTE } from '../state.js';
+import { samePlace, namesPlace } from '../reach.js';
+import { condOf } from '../state.js';
 import { boundId } from '../stacks.js';
 import { standFinder } from '../mount-away.js';
 import { nearNames } from './near-names.js';
 import { storedStacks } from './item-stored.js';
 
-const saidNames = line => ['from', 'in', 'on'].map(label => cleanName(labelOf(line, label) ?? '')).filter(Boolean);
+const said = (line, label) => cleanName(labelOf(line, label) ?? '');
+
+// `stack => 0 | 1 | 2`: the line names where the stack lies by its exact name, by a near one, or not at all.
+function naming(ctx, inv, line, labels = ['from', 'in', 'on']) {
+    const names = labels.map(label => said(line, label)).filter(Boolean);
+    if (!names.length) return () => 2;
+    // (`on: Wren` is who it was used on, not whose it is)
+    const person = labels.includes('from') && said(line, 'from') ? personNamed(ctx, said(line, 'from'))?.id ?? null : null;
+    const stand = standFinder(ctx, inv);
+    return stack => {
+        if (person !== null && stack.owner === person) return 0;
+        const holder = holderOf(inv, stack);
+        const boxes = [holder === null ? null : inv.defs[inv.stacks[holder].def]?.name, stand(stack)?.name].filter(Boolean);
+        if (names.some(name => boxes.some(box => foldKey(box) === foldKey(name)))) return 0;
+        return names.some(name => boxes.some(box => nearNames(name, box))) ? 1 : 2;
+    };
+}
 
 // `stacks` in the order a line takes them.
 function inOrder(ctx, inv, stacks, line) {
     if (stacks.length < 2) return stacks;
-    const said = saidNames(line);
-    const people = new Set(said.map(name => personNamed(ctx, name)?.id).filter(Boolean));
-    const stand = standFinder(ctx, inv);
-    const named = stack => {
-        if (people.has(stack.owner)) return true;
-        const holder = holderOf(inv, stack);
-        const where = [holder === null ? '' : inv.defs[inv.stacks[holder].def]?.name ?? '', stand(stack)?.name ?? ''].filter(Boolean);
-        return said.some(name => where.some(box => nearNames(name, box)) || (stack.place !== undefined && samePlace(stack.place, name)));
-    };
+    const named = naming(ctx, inv, line);
     const rank = new Map(stacks.map(stack => [stack, [
-        named(stack) ? 0 : 1, stack.equipped === null ? 0 : 1, (stack.owner ?? 'party') === 'party' ? 0 : 1, holderOf(inv, stack) === null && stack.on === undefined ? 0 : 1,
+        named(stack), stack.equipped === null ? 0 : 1, (stack.owner ?? 'party') === 'party' ? 0 : 1, holderOf(inv, stack) === null && stack.on === undefined ? 0 : 1,
     ]]));
     return [...stacks].sort((a, b) => {
         const [x, y] = [rank.get(a), rank.get(b)];
@@ -38,43 +47,49 @@ function inOrder(ctx, inv, stacks, line) {
     });
 }
 
-// Whether a mount's `where` text names the place the scene is at, or the one around it ("beside the hay-shed on Oxbow Court's green" at "Oxbow Court / Green").
-const wordsOf = text => foldKey(text).replace(/['’]s(?![\p{L}\p{N}])/gu, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(' ');
+// Whether a mount's `where` words name the place the scene is at, or was at when the reply began.
 function standsHere(ctx, where) {
-    let scene = null;
-    try { scene = ctx.read('scene'); } catch { return false; }
-    const text = ` ${wordsOf(where)} `;
-    return String(scene?.place?.name ?? '').split(' / ').map(part => wordsOf(part).replace(/^the\s+/, '')).some(part => part.length > 3 && text.includes(` ${part} `));
+    let now = null;
+    let start = null;
+    try { now = ctx.read('scene'); } catch { now = null; }
+    try { start = ctx.carrier?.atStart?.('scene') ?? null; } catch { start = null; }
+    return [now, start].some(scene => namesPlace(where, scene?.place?.name ?? ''));
 }
 
+// Whether `written` is the stored place's own name: the whole of it, or its last part ("Crown Keep" for "Highmark / Crown Keep").
+const isPlace = (place, written) => [place, String(place).split(' / ').at(-1)].some(name => foldKey(name).replace(/^the\s+/, '') === foldKey(written).replace(/^the\s+/, ''));
+
 /**
- * The lots a `- item` line takes from, in order. `within`: those in its reach. What is stored at the place its `from:` names comes first; with nothing in
- * reach, the load of a mount standing where the scene is.
+ * The lots a line takes or changes, in order. `within`: those in its reach as the older rules have it. First what is stored at the place its `from:` names
+ * and the load it names on a mount standing where the scene is; with nothing in reach, a store inside the named place, or any such mount's load.
  */
-export function lossLots(ctx, inv, line, defId, within) {
+export function lotsFor(ctx, inv, line, defId, within) {
     const free = storedStacks(ctx, inv, defId).filter(row => !boundId(ctx, row.stack));
-    const from = cleanName(labelOf(line, 'from') ?? '');
-    const there = from ? free.filter(row => samePlace(row.place, from)).map(row => row.stack) : [];
-    if (there.length) return [...there, ...inOrder(ctx, inv, within.filter(stack => !there.includes(stack)), line)];
+    const from = said(line, 'from');
+    const named = naming(ctx, inv, line);
+    const halted = free.filter(row => row.stack.place === undefined && standsHere(ctx, row.place)).map(row => row.stack);
+    const first = new Set([...(from ? free.filter(row => isPlace(row.place, from)).map(row => row.stack) : []), ...inOrder(ctx, inv, halted.filter(stack => named(stack) < 2), line)]);
+    if (first.size) return [...first, ...inOrder(ctx, inv, within.filter(stack => !first.has(stack)), line)];
     if (within.length) return inOrder(ctx, inv, within, line);
-    return free.filter(row => row.stack.place === undefined && standsHere(ctx, row.place)).map(row => row.stack);
+    const inside = from ? free.filter(row => samePlace(row.place, from)).map(row => row.stack) : [];
+    return inside.length ? inside : inOrder(ctx, inv, halted, line);
+}
+
+/** Whether a `~ item … | in:` or `on:` line with a new note or count names lots that lie there already, so nothing moves; a count of all there is moves them. */
+export function liesThere(ctx, inv, defId, line, qty) {
+    const named = naming(ctx, inv, line, ['in', 'on']);
+    const all = Object.values(inv.stacks).filter(stack => stack.def === defId && stack.place === undefined);
+    return all.some(stack => named(stack) < 2) && (qty === null || qty < all.reduce((sum, stack) => sum + stack.qty, 0));
 }
 
 /**
- * The one stack a `~ item` line's note or count is for, out of `held`: the first lot in order, with the lots that lie with it and read as one joined into it
- * (their counts added, their notes kept together). Pieces that do not stack, and carriers, stay apart: null when the line cannot say which.
+ * The stacks a `~ item` line's note or count is for, out of `held` (in order): the first, with those that lie with it and read as one. Pieces that do not
+ * stack, and carriers, are each their own: only one the line names; null when it cannot say which.
  */
-export function lotMeant(ctx, inv, def, held, line) {
-    const [first, ...others] = inOrder(ctx, inv, held, line);
-    if (!def.stack || [first, ...others].some(stack => stack.mount === true || contentsOf(inv, stack.id).length > 0)) return null;
+export function lotsMeant(ctx, inv, def, held, line) {
+    const [first, ...others] = held;
     const key = stack => JSON.stringify([stack.owner ?? 'party', stack.equipped, holderOf(inv, stack), stack.on ?? null, stack.place ?? null, stack.key === true, stack.bound ?? null, condOf(stack, inv)]);
-    const same = others.filter(stack => key(stack) === key(first));
-    const notes = [...new Set([first, ...same].map(stack => stack.note).filter(Boolean))];
-    for (const stack of same) {
-        first.qty += stack.qty;
-        if (stack.story === true) first.story = true;
-        delete inv.stacks[stack.id];
-    }
-    if (same.length) first.note = trimText(notes.join('; '), MAX_NOTE);
-    return first;
+    const group = [first, ...others.filter(stack => key(stack) === key(first))];
+    if (def.stack && !group.some(stack => stack.mount === true || contentsOf(inv, stack.id).length > 0)) return group;
+    return group.length === 1 && naming(ctx, inv, line)(first) < 2 ? group : null;
 }
