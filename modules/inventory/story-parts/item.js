@@ -31,7 +31,7 @@ import { saysBag, makeBags } from './item-bag.js';
 import { loadOnMount } from './item-load.js';
 import { carriedNow, storedFor } from './item-stored.js';
 import { isAmmunition, asAmmunition } from '../ammunition.js';
-import { lotsFor, liesThere, lotsMeant, moveUp } from './item-lots.js';
+import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
 import { loseKeepsake } from './item-keepsake-loss.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
@@ -229,7 +229,8 @@ export function captureItem(ctx, line, env) {
         // (itemLots: with a note or a count, `in:` and `on:` name the lot that lies there already, and nothing moves)
         const noted = labelOf(line, 'note') !== null;
         const counted = labelOf(line, 'qty', 'quantity', 'count') !== null;
-        const there = lotsRule && (noted || counted) && liesThere(ctx, inv, lotsFor(ctx, inv, line, def.id, carriedNow(ctx, inv, def.id)), line);
+        const there = lotsRule && (noted || counted) && liesThere(ctx, inv, lotsFor(ctx, inv, line, def.id, reachable(ctx, carriedNow(ctx, inv, def.id))), line);
+        const lotsBefore = stacksOf(inv, def.id).length;
         const box = containerNameOf(line);
         if (box !== null && !there) changes.push(moveIntoContainer(ctx, inv, def, box));
         const onto = v4 ? labelOf(line, 'on') : null;
@@ -256,13 +257,16 @@ export function captureItem(ctx, line, env) {
             const carried = cart3 ? carriedNow(ctx, inv, def.id) : stacksOf(inv, def.id);
             // (owner, 3 Dec: with none carried, a thing left where the scene is now can change there: the handcart mended at the cave)
             const here = !carried.length && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
-            const reach = lotsRule ? lotsFor(ctx, inv, line, def.id, here) : here;
+            // (itemLots: not the lot of a companion who is away, when there is another)
+            const near = lotsRule ? reachable(ctx, here) : here;
+            const reach = lotsRule ? lotsFor(ctx, inv, line, def.id, near.length ? near : here) : here;
             const held = !reach.length && cart3 ? stored() : reach;
             if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
-            const lots = held.length === 1 ? held : lotsRule ? lotsMeant(ctx, inv, def, held, line) : null;
+            // (itemLots: several lots just put together by `in:` or `on:` cannot take a count too: how many went in is not said)
+            const unsure = qty !== null && lotsBefore > 1 && !there && (box !== null || (onto !== null && cleanName(onto)) || down !== null);
+            const lots = held.length === 1 ? held : lotsRule && !unsure ? lotsMeant(ctx, inv, def, held, line) : null;
             if (!lots) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
             const [stack] = lots;
-            const have = lots.reduce((sum, each) => sum + each.qty, 0);
             if (qty !== null) refuseBound(ctx, inv, stack);
             if (note !== null) {
                 for (const each of lots) each.note = trimText(note, MAX_NOTE);
@@ -270,20 +274,19 @@ export function captureItem(ctx, line, env) {
             }
             if (qty !== null) {
                 if (qty > 1 && !def.stack) ctx.fail('REFUSED', `${def.name} does not stack.`);
-                // (itemLots: a higher count in a bag or on a mount is first what you put there from your loose ones)
-                const put = there && qty > have ? moveUp(inv, lots, held, qty - have) : 0;
+                const count = held.length === 1 ? { more: Math.max(0, qty - stack.qty), left: 0 } : countLots(inv, lots, held, qty, there || labelOf(line, 'from') !== null);
+                if (!count) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
                 let now = qty;
-                if (qty > have + put) {
+                if (count.more > 0) {
                     // A raised count is a gain (r2-1): held to the carry limit.
-                    const more = storyItems(def, qty - have - put, true);
+                    const more = storyItems(def, count.more, true);
                     // Asked before the count moves: `add` is weight on top of what is carried now.
                     if ((stack.place === undefined || !cart3) && !(cart3 && onStabled(ctx, inv, stack)) && storyCarry(ctx, def, more.qty, stack.owner)) heavy = true;
                     stack.qty += more.qty;
-                    now = have + put + more.qty;
+                    now = qty - count.more + more.qty;
                     problem = more.problem;
-                } else if (!put) takeAcross(inv, lots, have - qty);
-                const apart = held.filter(each => !lots.includes(each) && inv.stacks[each.id]).reduce((sum, each) => sum + each.qty, 0);
-                changes.push(`${def.name} now ${now}${apart ? ` there (${apart} more elsewhere)` : ''}`);
+                } else if (held.length === 1) takeAcross(inv, held, stack.qty - qty);
+                changes.push(`${def.name} now ${now}${count.left ? ` there (${count.left} more elsewhere)` : ''}`);
             }
         }
         if (!changes.length) ctx.fail('INVALID', `The line changes nothing about ${def.name}.`);

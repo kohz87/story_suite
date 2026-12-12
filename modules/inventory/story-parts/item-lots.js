@@ -29,7 +29,9 @@ function naming(ctx, inv, line, labels = ['from', 'in', 'on']) {
         const holder = holderOf(inv, stack);
         const boxes = [holder === null ? null : inv.defs[inv.stacks[holder].def]?.name, stand(stack)?.name].filter(Boolean);
         if (names.some(name => boxes.some(box => foldKey(box) === foldKey(name)))) return 0;
-        return names.some(name => boxes.some(box => nearNames(name, box))) ? 1 : 2;
+        // ("Brock's mule" is not your "Mule")
+        const whose = text => /['’]s(?![\p{L}])/u.test(text);
+        return names.some(name => boxes.some(box => nearNames(name, box) && (!whose(name) || whose(box)))) ? 1 : 2;
     };
 }
 
@@ -62,7 +64,7 @@ const lastPart = place => String(place).split(' / ').at(-1);
 /**
  * The lots a line takes or changes, in order. `within`: those in its reach as the older rules have it. First what is stored at the place its `from:` names
  * (its whole name, or the last part of it where the scene is) and the load it names on a mount standing where the scene is. With nothing in reach: the one
- * store the `from:` words fit, else, when they name no store, the load of any such mount.
+ * store the `from:` words fit, else, when the line names nowhere, the load of any such mount.
  */
 export function lotsFor(ctx, inv, line, defId, within) {
     const free = storedStacks(ctx, inv, defId).filter(row => !boundId(ctx, row.stack));
@@ -76,35 +78,45 @@ export function lotsFor(ctx, inv, line, defId, within) {
     const fits = place => samePlace(place, from) || bare(lastPart(place)) === bare(from);
     const inside = from ? free.filter(row => fits(row.place)) : [];
     if (inside.length) return new Set(inside.map(row => row.place)).size === 1 ? inside.map(row => row.stack) : [];
-    if (from && Object.values(inv.stacks).some(stack => typeof stack.place === 'string' && fits(stack.place))) return [];
-    return inOrder(ctx, inv, halted, line);
+    // (a line that names somewhere else does not mean this one)
+    return ['from', 'in', 'on'].some(label => said(line, label)) ? [] : inOrder(ctx, inv, halted, line);
 }
 
-/**
- * Whether the `in:` or `on:` of a `~ item` line with a new note or count names one of `lots` (those in reach) where it lies already, so nothing moves. A near
- * name counts only when no bag or mount has the name itself (a move there is a move).
- */
+/** Whether the `in:` or `on:` of a `~ item` line with a new note or count names, as written, where one of `lots` (those in reach) lies already: nothing moves then. */
 export function liesThere(ctx, inv, lots, line) {
     const named = naming(ctx, inv, line, ['in', 'on']);
-    if (lots.some(stack => named(stack) === 0)) return true;
-    if (!lots.some(stack => named(stack) === 1)) return false;
-    let mounts = null;
-    try { mounts = ctx.read('scene')?.mounts; } catch { mounts = null; }
-    const names = [...Object.values(inv.stacks).map(stack => inv.defs[stack.def]?.name), ...Object.values(mounts ?? {}).map(row => row?.name)].map(name => foldKey(name ?? ''));
-    return !['in', 'on'].map(label => said(line, label)).some(name => name && names.includes(foldKey(name)));
+    return lots.some(stack => named(stack) === 0);
 }
 
 /**
- * Raises the count of `lots` by `more` from what else of yours is in reach (`held`), loose and not worn, before anything new is gained: "qty: 6 | in: Quiver"
- * with 2 there and 5 loose puts 4 in. Returns how many moved.
+ * Sets the count of an item in several lots to `qty`. `group`: the lots the line is for (lotsMeant); `named`: the line names where they lie, so the count is
+ * theirs alone, and a higher one first takes from your loose ones; else it is all you have of it in `held`. Returns `{ more, left }`: how many are gained beyond
+ * what there is (the caller adds them to the first), and how many lie elsewhere; null when it cannot say where a higher count comes from.
  */
-export function moveUp(inv, lots, held, more) {
-    const loose = held.filter(stack => !lots.includes(stack) && (stack.owner ?? 'party') === 'party' && stack.equipped === null && stack.place === undefined
-        && stack.on === undefined && stack.key !== true && stack.bound === undefined && holderOf(inv, stack) === null && condOf(stack, inv) === condOf(lots[0], inv));
-    const moved = Math.min(more, loose.reduce((sum, stack) => sum + stack.qty, 0));
+export function countLots(inv, group, held, qty, named) {
+    const [first] = group;
+    const total = list => list.reduce((sum, stack) => sum + stack.qty, 0);
+    const alike = stack => !group.includes(stack) && (stack.owner ?? 'party') === (first.owner ?? 'party') && stack.equipped === null && first.equipped === null
+        && (stack.key === true) === (first.key === true) && stack.bound === undefined && stack.mount !== true && contentsOf(inv, stack.id).length === 0;
+    const others = held.filter(alike);
+    if (!named) {
+        const all = [...group, ...others];
+        const have = total(all);
+        if (qty < have) takeAcross(inv, all, have - qty);
+        return { more: Math.max(0, qty - have), left: 0 };
+    }
+    const have = total(group);
+    if (qty <= have) {
+        takeAcross(inv, group, have - qty);
+        return { more: 0, left: total(others) };
+    }
+    const loose = others.filter(stack => stack.place === undefined && stack.on === undefined && holderOf(inv, stack) === null && condOf(stack, inv) === condOf(first, inv));
+    const moved = Math.min(qty - have, total(loose));
+    if (have + moved < qty && others.length > loose.length) return null;
+    const left = total(others) - moved;
     if (moved > 0) takeAcross(inv, loose, moved);
-    lots[0].qty += moved;
-    return moved;
+    first.qty += moved;
+    return { more: qty - have - moved, left };
 }
 
 /**
@@ -116,5 +128,5 @@ export function lotsMeant(ctx, inv, def, held, line) {
     const key = stack => JSON.stringify([stack.owner ?? 'party', stack.equipped, holderOf(inv, stack), stack.on ?? null, stack.place ?? null, stack.key === true, stack.bound ?? null, condOf(stack, inv)]);
     const group = [first, ...others.filter(stack => key(stack) === key(first))];
     if (def.stack && !group.some(stack => stack.mount === true || contentsOf(inv, stack.id).length > 0)) return group;
-    return group.length === 1 && naming(ctx, inv, line)(first) < 2 ? group : null;
+    return group.length === 1 && naming(ctx, inv, line)(first) === 0 ? group : null;
 }

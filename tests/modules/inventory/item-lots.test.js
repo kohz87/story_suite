@@ -110,7 +110,7 @@ test('a companion\'s keepsake is lost by an item line: the one who travels with 
   await same(t, host, 'keepsake');
 });
 
-test('a count or note with in: or on: names the lot there and moves nothing; a count of all there is puts them together', async t => {
+test('a count or note with in: or on: names the lot there and moves nothing; a higher one takes your loose ones in', async t => {
   const host = await fresh(t);
   await host.send('Pack.', reply('You pack.', ['+ item Hemp sack | kind: bag', '+ item Salt block | qty: 2 | in: Hemp sack', '+ item Salt block | qty: 2']));
   await host.send('Use.', reply('You use some.', ['~ item Salt block | qty: 1 | in: Hemp sack']));
@@ -139,6 +139,8 @@ test('two mounts halted here: the named one, also before a loose piece; a generi
   assert.deepEqual(notUsed(host), []);
   assert.deepEqual(stacksNamed(host, 'Beast pelt').map(stack => stack.qty), [1, 1, 1]);
   await host.send('Sell.', reply('You sell the loose one.', ['- item Beast pelt']));
+  await host.send('Sell.', reply('Not these.', ['- item Beast pelt | from: the white ox']));
+  assert.match(notUsed(host).at(-1), /no Beast pelt/, 'another mount named');
   for (const where of ['in the stable at Hill Cave', 'left a day north of Oxbow Court']) {
     await host.send('Move.', reply('They are led off.', [`~ mount Dun ponies | where: ${where}`, `~ mount Grey mule | where: ${where}`]));
     await host.send('Sell.', reply('You try.', ['- item Beast pelt']));
@@ -199,7 +201,27 @@ test('where a mount stands in free words', () => {
   const here = [['tied to the rail on Oxbow Court\'s green', 'Oxbow Court / Green'], ['tethered to a post at Oxbow Court', 'Oxbow Court / Green'], ['by the east gate of Far Ford', 'Far Ford'],
     ['halted near the trough on Oxbow Court\'s green', 'Oxbow Court'], ['Oxbow Court, beside the well', 'Oxbow Court']];
   const away = [['left at Hill Cave on the Far Ford road', 'Far Ford / Inn'], ['halted at Oxbow Mill', 'Oxbow / Inn'], ['left a day north of Oxbow Court', 'Oxbow Court'], ['halfway between Highmark and Oxbow Court', 'Oxbow Court'],
-    ['in the stable at Hill Cave', 'Far Ford / Stable'], ['on the way to Far Ford', 'Far Ford'], ['half a mile southwest of Far Ford', 'Far Ford'], ['in Oxbowton', 'Oxbow']];
+    ['in the stable at Hill Cave', 'Far Ford / Stable'], ['on the way to Far Ford', 'Far Ford'], ['an hour upstream of Far Ford', 'Far Ford'], ['within two days of Far Ford', 'Far Ford'], ['two hours out of Far Ford', 'Far Ford'], ['half a mile southwest of Far Ford', 'Far Ford'], ['in Oxbowton', 'Oxbow']];
   for (const [where, scene] of here) assert.equal(namesPlace(where, scene), true, where);
   for (const [where, scene] of away) assert.equal(namesPlace(where, scene), false, where);
+});
+
+test('a count never makes or loses things: unnamed it is all you have, named it is that lot, and where it cannot say it is refused as before', async t => {
+  const host = await fresh(t);
+  await writePeople(host, PEOPLE);
+  await host.send('Pack.', reply('You pack.', ['+ item Hemp sack | kind: bag', '+ item Pack | kind: bag', '+ item Quiver | kind: bag', '+ item Salt block | qty: 2 | in: Hemp sack', '+ item Salt block | qty: 2 | in: Pack',
+    '+ item Lamp oil | qty: 4 | in: Hemp sack', '+ item Lamp oil | qty: 2', '+ item Reed arrows | qty: 3 | note: fine', '+ item Reed arrows | qty: 4 | note: rough']));
+  const before = name => lots(host, name);
+  const salt = before('Salt block');
+  const arrows = before('Reed arrows');
+  await host.send('Count.', reply('You count.', ['~ item Salt block | qty: 4 | in: Hemp sack', '~ item Reed arrows | qty: 2 | in: Quiver', '~ item Salt block | qty: 0 | in: Brock\'s pack', '~ item Lamp oil | qty: 6']));
+  assert.equal(notUsed(host).length, 3, notUsed(host).join());
+  assert.deepEqual(lots(host, 'Salt block'), salt);
+  assert.deepEqual(lots(host, 'Reed arrows'), arrows);
+  assert.deepEqual(lots(host, 'Lamp oil'), [['Hemp sack', 4, ''], ['loose', 2, '']]);
+  await host.send('Burn.', reply('You burn some.', ['~ item Lamp oil | qty: 3']));
+  assert.deepEqual(lots(host, 'Lamp oil'), [['Hemp sack', 3, '']]);
+  await host.send('Out.', reply('All gone.', ['~ item Lamp oil | qty: 0', '~ item Salt block | qty: 0']));
+  assert.deepEqual([...lots(host, 'Lamp oil'), ...lots(host, 'Salt block')], []);
+  await same(t, host, 'counts');
 });

@@ -16,7 +16,7 @@ export function samePlace(a, b) {
 }
 
 // What may stand right before a place's name when a thing is there ("on Oxbow Court's green", "by the east gate of Far Ford"), not "north of" or "near" it …
-const AT_NAME = /(?:^|[,;(]|(?<![\p{L}])(?:at|in|on|inside|within|by|beside|behind|under)|(?<!(?<![\p{L}])(?:north|south|east|west|\p{L}+(?:east|west)|short|outside|ahead|shy))(?<=\p{L}) of)\s*(?:the\s+)?$/iu;
+const AT_NAME = /(?:^|[,;(]|(?<![\p{L}])(?:at|in|on|inside|within|by|beside|behind|under)|(?<![\p{L}])(?:gates?|edge|side|end|walls?|square|yard|market|green|docks?|quays?|stables?|outskirts|middle|cent(?:re|er)|heart|foot|streets?) of)\s*(?:the\s+)?$/iu;
 // … and what after it makes it another name or the way there: "Oxbow Mill", "the Far Ford road".
 const OTHER_NAME = /^(?:[\p{L}\p{N}]|[\s-]+(?:\p{Lu}|(?:road|way|trail|track|path|turn|fork|crossroads)(?![\p{L}])))/u;
 
