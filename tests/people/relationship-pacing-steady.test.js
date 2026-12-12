@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gateApproach } from '../../modules/people/meters/npc-meters-gate.js';
-import { suite } from './helpers/pacing-suite.js';
+import { dossiers, suite } from './helpers/pacing-suite.js';
 import { gateOf, gateOn, record, shape, tailOf } from './relationship-pacing.helpers.js';
 
 const care = (via = 'help', by = 1, impact = '') => `~ npc Oren | trust: +${by} | affection: +${by} | via: ${via}${impact ? ` | impact: ${impact}` : ''}`;
@@ -56,6 +56,23 @@ test('praise, a gift, flirting and a threat backfire on the third time as before
     }
 });
 
+test('on a checkpoint a repeat large enough to open it is not cut, so it gives what the first time would; praise there is cut as before', async () => {
+    for (const [at, by, impact, after] of [[50, 3, 'major', 51], [75, 6, 'extreme', 77], [90, 6, 'extreme', 91]]) {
+        for (const via of ['help', 'shared-danger']) {
+            const records = dossiers();
+            records.npc_oren.relationship.trust = at;
+            const s = await suite({ allowance: null, features: gateOn, records });
+            await s.setDay(1);
+            await s.say([`~ npc Oren | affection: +1 | via: ${via}`]);
+            await s.say([`~ npc Oren | trust: +${by} | via: ${via} | impact: ${impact}`]);
+            assert.equal(s.npc('Oren').meters.trust, after, `${via} from ${at}`);
+            assert.equal(gateOf(s), `via ${via}`);
+        }
+    }
+    const at = (via, value) => gateApproach({ source: 'story', via, day: 1, reply: 'sw_c', name: 'Oren', trust: value, delta: { trust: 3 }, ring: [{ d: 1, r: 'sw_a', v: via }], settings: {}, steady: true, whole: ['trust'] }).delta.trust;
+    assert.deepEqual([at('help', 50), at('praise', 50)], [3, 1]);
+});
+
 test('only what the line raised is kept: a fall stays as written, a meter it left out stays still, tension gets no floor', () => {
     const ring = [{ d: 1, r: 'sw_a', v: 'help' }, { d: 1, r: 'sw_b', v: 'help' }];
     const gate = delta => gateApproach({ source: 'story', via: 'help', day: 1, reply: 'sw_c', name: 'Oren', trust: 0, delta, ring, settings: {}, steady: true });
@@ -91,6 +108,7 @@ test('replay equals live: a swipe, a Re-read, a rebuild, a middle delete and a c
     await s.swipe([care()]);
     assert.deepEqual(feel(s), [3, 3, 0]);
     assert.equal((await s.host.sdk.reread(s.host.store.headIndex())).ok, true);
+    assert.deepEqual(feel(s), [3, 3, 0], 'a Re-read gives what the reply gave');
     const check = async label => {
         const live = shape(s);
         s.host.store.rebuild();
