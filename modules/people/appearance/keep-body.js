@@ -9,6 +9,7 @@ const GREW = /\b(?:grown|grew)\s+(?:up|older|taller|into|to\s+(?:an?\s+)?(?:wom[
 const PLAIN_PERSON = /^(?:(?:an?|the|same)\s+)?(?:young\s+)?(?:woman|girl|man|boy|lad|lass|maiden|youth)$/i;
 const OLD = /\b(?:old|elderly|aged|aging|ageing|middle-aged|grey-haired)\b/i;
 const YOUNG = /\b(?:young|youth|girl|boy|lad|lass|maiden|child)\b/i;
+const NAMED = { hair: /\b(?:[a-z]+-)+haired\s+/gi, eyes: /\b(?:[a-z]+-)+eyed\s+/gi, skin: /\b(?:[a-z]+-)+skinned\s+/gi };
 const upper = text => text.replace(/^[a-z]/, letter => letter.toUpperCase());
 // (a sentence stays a sentence; ";" parts a form's body from its clothes, so it is written in a Look only)
 const joined = (pieces, own = false) => pieces.map((piece, at) => `${at ? (piece.sep === '; ' && !own ? ', ' : piece.sep) : ''}${piece.text}`).join('');
@@ -62,7 +63,10 @@ export function keepBody(held, said, { aged = false, own = false, max = 800 } = 
     const retold = told.filter(piece => piece.how === 'retold');
     // ("Tall woman" says her height too)
     const replaced = new Set(told.flatMap(piece => (piece.how === 'replaces' ? piece.parts : piece.type === 'kind' ? partsOf(piece.text) : [])));
-    const kept = old.filter(piece => (piece.type === 'kind' ? !whole : !piece.parts.some(part => replaced.has(part)) && !retold.some(next => meets(next, [piece]) === 'retold')));
+    const gone = new Set(retold.map(next => parts.findLast(piece => meets(next, [piece]) === 'retold')));
+    // ("a copper-haired woman" whose hair is said anew is "a woman")
+    const bare = piece => ({ ...piece, text: ['hair', 'eyes', 'skin'].filter(part => replaced.has(part)).reduce((text, part) => text.replace(NAMED[part], ''), piece.text) });
+    const kept = old.filter(piece => (piece.type === 'kind' ? !whole : !piece.parts.some(part => replaced.has(part)) && !gone.has(piece))).map(piece => (piece.type === 'kind' ? bare(piece) : piece));
     const added = told.filter(piece => piece.type === 'kind' || ['replaces', 'adds', 'retold'].includes(piece.how));
     const rest = told.filter(piece => piece.type === 'clothes' || piece.type === 'passing' || piece.how === 'style');
     if (!added.length) return { body: upper(joined(old, own)), rest: joined(rest), changed: false };

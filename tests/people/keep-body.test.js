@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
 import { unmarked } from '../modules/skills/skills-pass-helpers.js';
-import { keptFormLook, splitBody } from '../../modules/people/appearance/keep-body.js';
+import { keepBody, keptFormLook, splitBody } from '../../modules/people/appearance/keep-body.js';
 
 const BODY = 'Young woman of about eighteen, medium height, slim waist, broad hips, oval face, amber eyes, copper hair to her waist';
 const HELD = `${BODY}; a blue wool dress with a torn collar`;
@@ -41,6 +41,26 @@ test('clothes first, or "naked", never hides the body', () => {
     assert.equal(splitBody('Young woman in a blue dress with copper hair and amber eyes').body, 'Young woman, copper hair, amber eyes');
     assert.deepEqual(splitBody('Naked young woman, copper hair'), { body: 'Young woman, copper hair', rest: 'Naked' });
     assert.equal(splitBody('Black wolf with velvet fur, hooded eyes, a harness').body, 'Black wolf, velvet fur, hooded eyes');
+});
+
+test('a part that shares its words with another, or with what they are, is changed alone', () => {
+    const own = (held, line) => keepBody(held, line, { own: true }).body;
+    assert.equal(own('Tall woman, pale grey eyes and silver-gold hair, long legs', 'Cropped black hair, a red gown'), 'Tall woman, pale grey eyes, long legs, Cropped black hair');
+    assert.equal(own('Tall woman, pale grey eyes and silver-gold hair, long legs', 'Violet eyes'), 'Tall woman, silver-gold hair, long legs, Violet eyes');
+    assert.equal(own('Tall copper-haired woman with green eyes', 'Cropped black hair, a red gown'), 'Tall woman, green eyes, Cropped black hair');
+    assert.equal(own('Tall man, an old burn scar on his left cheek, a thin scar on his chin', 'A fresh scar across his left cheek'), 'Tall man, a thin scar on his chin, A fresh scar across his left cheek');
+    assert.equal(splitBody('A hooded cobra the length of a man, black scales').rest, '');
+});
+
+test('what the figure does or suffers now never takes its place; a word of shape does', () => {
+    const figure = 'Tall woman, full heavy chest, slim waist, broad hips, oval face, strong hands, long legs';
+    for (const line of ['Chest heaving, a red gown', 'A cut across her chest', 'Chest bare', 'A hand on her hip, a red gown', 'A grim face', 'Limping on her right leg']) {
+        assert.equal(keptFormLook(keptFormLook(figure, line), 'In a grey robe'), `${figure}; In a grey robe`, line);
+        assert.equal(keepBody(figure, line, { own: true }).changed, false, line);
+    }
+    assert.match(keptFormLook(figure, 'Narrow hips, a red gown'), /^Tall woman, full heavy chest, slim waist, oval face, strong hands, long legs, Narrow hips; a red gown$/);
+    assert.match(keptFormLook(keptFormLook('A red dragon, broad wings', 'Left wing torn off'), 'Wearing a harness'), /Left wing torn off; Wearing a harness$/);
+    assert.doesNotMatch(keptFormLook('Tall man, full black beard', 'Clean-shaven, a coat'), /black beard/);
 });
 
 test('the same part told again and again does not pile up', () => {
