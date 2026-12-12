@@ -226,4 +226,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 12 Dec) help and shared danger repeated to one person never backfire, and a repeat still gives at least 1 trust or affection where the line
     // raised it (NPC State meters/npc-meters-gate-parts/approach.js). Static: an older reply is gated as it was.
     helpSteady: () => false,
+    // (owner, 12 Dec) no repeated approach backfires: from the repeat that used to, praise, a gift, flirting or a threat raises no trust or affection, and
+    // a tension the line raises is never cut (NPC State meters/npc-meters-gate-parts/approach.js). Static: an older reply is gated as it was.
+    noBackfire: () => false,
 });

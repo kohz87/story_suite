@@ -4,22 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gateApproach } from '../../modules/people/meters/npc-meters-gate.js';
 import { dossiers, suite } from './helpers/pacing-suite.js';
-import { gateOf, gateOn, record, shape, tailOf } from './relationship-pacing.helpers.js';
+import { gateOf, gateOn, olderReplies, record, shape, tailOf } from './relationship-pacing.helpers.js';
 
 const care = (via = 'help', by = 1, impact = '') => `~ npc Oren | trust: +${by} | affection: +${by} | via: ${via}${impact ? ` | impact: ${impact}` : ''}`;
 const feel = s => { const { trust, affection, tension } = s.npc('Oren').meters; return [trust, affection, tension]; };
 const started = async (settings = {}) => { const s = await suite({ allowance: null, features: gateOn, settings }); await s.setDay(1); return s; };
 const noGateCue = s => assert.ok(tailOf(s).optional.every(line => !/lands less|backfires/.test(line)), JSON.stringify(tailOf(s).optional));
-
-// An older reply: every rule mark it would get except `helpSteady`.
-function older(host) {
-    const { setRuleMarks } = host.store;
-    host.store.setRuleMarks = (index, names) => {
-        if (names.includes('helpSteady')) names.splice(names.indexOf('helpSteady'), 1);
-        return setRuleMarks(index, names);
-    };
-    return () => { host.store.setRuleMarks = setRuleMarks; };
-}
 
 for (const via of ['help', 'shared-danger']) {
     test(`${via}: four times in a day, each still gives 1 trust and 1 affection, never tension, and no cue says it lands less`, async () => {
@@ -47,13 +37,18 @@ test('a larger repeat is still halved, and says so; strong never backfires help 
     for (let n = 1; n <= 3; n += 1) { await strong.say([care()]); assert.deepEqual(feel(strong), [n, n, 0]); }
 });
 
-test('praise, a gift, flirting and a threat backfire on the third time as before', async () => {
+test('a reply written before `noBackfire`: praise, a gift, flirting and a threat backfire on the third time, help does not', async () => {
     for (const via of ['praise', 'gift', 'flirt', 'threat']) {
         const s = await started();
+        olderReplies(s.host, 'noBackfire');
         for (let n = 1; n <= 3; n += 1) await s.say([care(via)]);
         assert.deepEqual(feel(s), [0, 1, 1], `${via}: 1 and 1, nothing, then trust −1 and tension +1`);
         assert.equal(gateOf(s), `via ${via} · 3rd in 1 day · backfired`);
     }
+    const s = await started();
+    olderReplies(s.host, 'noBackfire');
+    for (let n = 1; n <= 3; n += 1) await s.say([care()]);
+    assert.deepEqual(feel(s), [3, 3, 0]);
 });
 
 test('on a checkpoint a repeat large enough to open it is not cut, so it gives what the first time would; praise there is cut as before', async () => {
@@ -83,7 +78,7 @@ test('only what the line raised is kept: a fall stays as written, a meter it lef
 
 test('an older reply backfires as it did, also on rebuild, Re-read and reload; the next reply is steady', async () => {
     const s = await started();
-    const restore = older(s.host);
+    const restore = olderReplies(s.host, 'helpSteady', 'noBackfire');
     for (let n = 1; n <= 3; n += 1) await s.say([care()]);
     assert.deepEqual(feel(s), [0, 1, 1]);
     const old = shape(s);

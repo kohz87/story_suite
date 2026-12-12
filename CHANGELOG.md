@@ -4,7 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
-- NPC State: helping or protecting someone again and again no longer turns against you; each time still counts toward trust or affection. Repeated praise, gifts, flirting and threats still wear thin.
+- NPC State: repeating yourself no longer turns people against you. Helping or protecting someone again still counts; repeated praise, gifts, flirting or threats wear down to nothing, but never cost trust.
 - Bag: the narrator is now asked to take off things you sell or give away, not only what is used up or lost, and to count food in bags and on mounts when days pass.
 - Bag: using up, selling or updating things now works when they are in two lots, on a cart or mount nearby, stored at a place the story names, or kept by a companion; before, the change was often refused.
 - Bag: the narrator is now told which bag or mount a thing is in on every line of a long list, so things in a sack no longer read as loose.
