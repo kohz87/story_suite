@@ -129,7 +129,9 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         if (keepsWear) delete set.appearance;
     }
     // (rule mark `keepsBody`, ./form-keep.js: their own body is in the Look before another body's form, and that form's look is not their Wears after it)
-    if (ctx.carrier?.rules?.includes('keepsBody')) Object.assign(set, formKeepFields(set, dossier, ctx.carrier.rules));
+    // (`kept` is housekeeping: the receipt does not call it a look the story gave)
+    const kept = ctx.carrier?.rules?.includes('keepsBody') ? formKeepFields(set, dossier) : {};
+    Object.assign(set, kept);
     let wrote = false;
     const stored = [];
     if (fields.mood !== undefined) {
@@ -150,10 +152,10 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     }
     if (Object.keys(set).length && !dossier) problems.push(`${name} has no dossier yet; ${Object.keys(set).join(', ')} not stored.`);
     else if (Object.keys(set).length) {
-        ctx.call('people.fields', { id: key, fields: set }); wrote = true; stored.push(...Object.keys(set));
+        ctx.call('people.fields', { id: key, fields: set }); wrote = true; stored.push(...Object.keys(set).filter(field => !(field in kept)));
         if (set.name) renameRecords(ctx, { key, name: set.name, dossier });
     }
-    const told = dossier ? { ...set } : {};
+    const told = dossier ? Object.fromEntries(Object.entries(set).filter(([field]) => !(field in kept))) : {};
     if (told.form === '') { delete told.form; if (dossier?.currentForm) told.ownForm = pronounOf(dossier); }
     if (fields.withYou !== undefined) {
         const travel = writeWithYou(ctx, { key, name, dossier, raw: fields.withYou });

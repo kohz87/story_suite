@@ -4,17 +4,17 @@
 import { normalizeAppearanceModel } from '../../appearance/appearance-model.js';
 import { appearanceText, formKey } from '../../appearance/appearance-text.js';
 import { formBodyOf } from '../../domain/form-write.js';
-import { baseLookFields } from './look-base.js';
+import { bodyOf } from '../../appearance/keep-body.js';
 
-/** The fields written beside `set.form` (the form taken, '' their own body): { overallAppearance }, { appearance: null } or {}. `rules`: the reply's marks. */
-export function formKeepFields(set, dossier, rules = []) {
+/** The fields written beside `set.form` (the form taken, '' their own body): { overallAppearance }, { appearance: null } or {}. */
+export function formKeepFields(set, dossier) {
     if (set.form === undefined || !dossier) return {};
     const model = normalizeAppearanceModel(dossier);
     const formOf = name => model.appearanceForms.find(form => formKey(form.name) === formKey(name));
     const other = name => Boolean(name) && (formOf(name)?.body ?? formBodyOf(name)) === 'own';
     if (other(set.form)) {
         if (model.currentForm || model.currentFormUnknown || model.overallAppearance || !model.appearance) return {};
-        const own = baseLookFields(model.appearance, dossier, rules)?.overallAppearance;
+        const own = bodyOf(model.appearance);
         return own ? { overallAppearance: own } : {};
     }
     // (with no Look of their own the form's look is all there is: it stays)

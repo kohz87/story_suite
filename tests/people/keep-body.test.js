@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
 import { unmarked } from '../modules/skills/skills-pass-helpers.js';
-import { clothesOnly, keepBody } from '../../modules/people/appearance/keep-body.js';
+import { bodyOf, keptFormLook } from '../../modules/people/appearance/keep-body.js';
 
 const BODY = 'Young woman of about eighteen, medium height, slim waist, broad hips, oval face, amber eyes, copper hair to her waist';
 const HELD = `${BODY}; a blue wool dress with a torn collar`;
@@ -16,31 +16,34 @@ const same = s => { const live = JSON.stringify(s.host.head().domains.people); s
 const begin = extra => suite({ lines: true, records: { ...dossiers(), npc_pim: pim(extra) } });
 const PLAIN = { appearanceForms: [], currentForm: '', overallAppearance: 'Tall woman, lean build, copper hair, grey eyes', appearance: 'a blue wool dress' };
 
-test('clothes-only lines are told from body lines', () => {
-    for (const line of ['Wearing a brown canvas mantle and stolen boots', 'In a grey smock', 'Young woman in a red gown', 'wearing a tiny brass harness']) assert.equal(clothesOnly(line), true, line);
-    for (const line of ['copper hair tied back, a torn blue dress', 'A sleek fox', 'Tall woman in a red gown', '']) assert.equal(clothesOnly(line), false, line);
+test('a line of clothes or passing states keeps the whole body and swaps the outfit', () => {
+    for (const line of ['Wearing a brown canvas mantle', 'In a grey smock', 'In a heavier wool cloak', 'No longer bleeding, in a clean white gown', 'A bandage around her chest, linen shirt', 'Blood on her face, a torn blue dress', 'A white silk kimono']) {
+        assert.equal(keptFormLook(HELD, line), `${BODY}; ${line}`);
+    }
+    assert.equal(keptFormLook(HELD, 'Young woman in a red gown'), `${BODY}; in a red gown`);
+    assert.match(keptFormLook('A sleek fox the size of a pony with ember-red fur.', 'wearing a tiny brass harness'), /sleek fox.*ember-red fur.*harness/i);
+    let look = HELD;
+    for (const line of ['Blood on her face, a torn red gown', 'copper hair tied back, a green gown', 'Her hands shaking, a brown coat', 'Wearing a white robe']) look = keptFormLook(look, line);
+    assert.equal(look, `${BODY}; Wearing a white robe`, 'nothing passing piles up');
 });
 
-test('a clothes-only line keeps the whole body and swaps the outfit', () => {
-    assert.equal(keepBody(HELD, 'Wearing a brown canvas mantle'), `${BODY}; Wearing a brown canvas mantle`);
-    assert.equal(keepBody(HELD, 'Young woman in a red gown'), `${BODY}; in a red gown`);
-    assert.match(keepBody('A sleek fox the size of a pony with ember-red fur.', 'wearing a tiny brass harness'), /sleek fox.*ember-red fur.*harness/i);
-});
-
-test('a partly restated look keeps what it leaves out, the figure too, and neither the old clothes nor "naked"', () => {
-    const got = keepBody('Naked young woman with slim waist, broad hips, waist-length copper hair, and amber eyes', 'Young woman in a blue wool dress, waist-length copper hair, amber eyes');
-    assert.match(got, /slim waist/i);
-    assert.match(got, /broad hips/i);
-    assert.doesNotMatch(got, /naked/i);
-    assert.equal(got.match(/copper hair/g).length, 1);
-    const cut = keepBody(HELD, 'Young woman in a grey cloak, cropped black hair');
+test('a line that says part of the body changes that part only; a scar or a lost arm is added', () => {
+    const cut = keptFormLook(HELD, 'Young woman in a grey cloak, cropped black hair');
     assert.doesNotMatch(cut, /copper|blue wool/);
-    assert.match(cut, /amber eyes/);
+    assert.match(cut, /slim waist, broad hips.*amber eyes.*cropped black hair; in a grey cloak/);
+    assert.doesNotMatch(keptFormLook(HELD, 'Head shaved bald, a grey robe'), /copper/);
+    assert.match(keptFormLook(keptFormLook(HELD, 'Left arm lost at the elbow, a linen shirt'), 'In a wool coat'), /Left arm lost at the elbow; In a wool coat$/);
+    assert.match(keptFormLook('Pony-sized dragon, blue scales, slit eyes', 'Scales dulled with ash'), /^Pony-sized dragon, blue scales, slit eyes; Scales dulled with ash$/);
+});
+
+test('clothes first, or "naked", never hides the body', () => {
+    assert.equal(bodyOf('Young woman in a blue dress, broad hips, copper hair'), 'Young woman, broad hips, copper hair');
+    assert.equal(bodyOf('Naked young woman, copper hair'), 'Copper hair');
 });
 
 test('growth, another age or another apparent age is the whole look', () => {
-    for (const line of ['Taller now, in a red gown', 'Woman of about thirty in a red gown']) assert.equal(keepBody(HELD, line), line);
-    assert.equal(keepBody(HELD, 'In a red gown', { aged: true }), 'In a red gown');
+    for (const line of ['Taller now, in a red gown', 'Grown into a woman, in a red gown', 'Woman of about thirty in a red gown']) assert.equal(keptFormLook(HELD, line), line);
+    assert.equal(keptFormLook(HELD, 'In a red gown', { aged: true }), 'In a red gown');
 });
 
 test('in a form the line changes the outfit and keeps the form\'s body; live, Re-read and rebuild agree', async () => {
@@ -65,7 +68,7 @@ test('in no form a clothes-only line keeps the Look; one that names a trait keep
     assert.deepEqual([her(s).overallAppearance, her(s).appearance], [PLAIN.overallAppearance, 'Wearing a brown canvas mantle']);
     await s.say(['~ npc Pim | look: Cropped black hair, a red gown']);
     assert.match(her(s).overallAppearance, /lean build/);
-    assert.match(her(s).overallAppearance, /Cropped black hair/);
+    assert.match(her(s).overallAppearance, /Cropped black hair/i);
     assert.doesNotMatch(her(s).overallAppearance, /copper|gown/);
     same(s);
 });
@@ -79,4 +82,24 @@ test('without keepsBody the line is the whole look, as before', async () => {
         assert.equal(read(her(s)), want);
         same(s);
     }
+});
+
+test('a Look longer than a line, someone met by "+ npc" and a pack person keep their body, and the rest of the line is stored', async () => {
+    const long = `${PLAIN.overallAppearance}, ${'a fine pale scar along the jaw and a small mark below it, '.repeat(6).trim().replace(/,$/, '')}`;
+    assert.ok(long.length > 300);
+    const s = await begin({ ...PLAIN, overallAppearance: long });
+    await s.say(['~ npc Pim | goal: find the mill | look: Wearing a brown canvas mantle']);
+    assert.deepEqual([her(s).goal, her(s).overallAppearance, her(s).appearance], ['find the mill', long, 'Wearing a brown canvas mantle']);
+    await s.say(['~ npc Pim | goal: rest | look: Cropped black hair, a red gown']);
+    assert.equal(her(s).goal, 'rest');
+    assert.match(her(s).overallAppearance, /lean build.*Cropped black hair/i);
+    same(s);
+    const met = await begin({ ...PLAIN, overallAppearance: '', appearance: 'Tall woman, lean build, copper hair, in a blue wool dress' });
+    await met.say(['~ npc Pim | look: Wearing a brown canvas mantle']);
+    assert.deepEqual([her(met).overallAppearance, her(met).appearance], ['Tall woman, lean build, copper hair', 'Wearing a brown canvas mantle']);
+    const first = { overallAppearance: PLAIN.overallAppearance, appearance: PLAIN.appearance };
+    const cast = await begin({ ...PLAIN, castFrom: { pack: 'made-up', first } });
+    await cast.say(['~ npc Pim | look: Cropped black hair, a red gown']);
+    assert.match(her(cast).overallAppearance, /lean build.*Cropped black hair/i);
+    same(cast);
 });

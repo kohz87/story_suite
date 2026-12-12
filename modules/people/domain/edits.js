@@ -14,7 +14,7 @@ import { inferNpcIdentityKind } from '../core/core-identity.js';
 import { renamedNames } from '../meters/npc-lines-parts/rename.js';
 import { carryAgeToForms } from '../appearance/appearance-physical-parts/age-carry.js';
 import { writeForm } from './form-write.js';
-import { keepBody } from '../appearance/keep-body.js';
+import { keptFormLook } from '../appearance/keep-body.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -37,7 +37,10 @@ const LINE_FIELDS = new Set(['goal', 'status', 'condition', 'location', 'appeara
 const ALIASES_MAX = 8;   // (npc-lines-parts/aka.js has already refused a name that is someone else's)
 const LINE_TEXT_MAX = 300;
 // (who the reader is to them keeps the dossier's own longer limit; counted in characters, as npc-lines-parts/toward.js clips it)
-const fits = (name, text) => (name === 'relationshipSummary' ? [...text].length <= DURABLE_PROFILE_LIMITS.relationshipSummary : text.length <= LINE_TEXT_MAX);
+// (rule mark keepsBody: a look with the body it keeps may be as long as a pack person's own words)
+const LOOKS = new Set(['overallAppearance', 'appearance', 'formLook']);
+const LOOK_KEPT_MAX = 1800;
+const fits = (name, text, keeps) => (keeps && LOOKS.has(name) ? text.length <= LOOK_KEPT_MAX : name === 'relationshipSummary' ? [...text].length <= DURABLE_PROFILE_LIMITS.relationshipSummary : text.length <= LINE_TEXT_MAX);
 
 // `level` is the built-in whole Level (1-99), written as a number text and never lowered. `learns` adds one ability and `keepsake` adds ("+ Name — line") or removes
 // ("- Name") one keepsake, on the built-in lists (names unique without regard to case, at most 16 and 12); the narrator's line reader has already checked the lists.
@@ -85,13 +88,14 @@ export function peopleEdits(domain) {
                 if (typeof ctx.caller !== 'string' || !ctx.caller || ctx.caller.startsWith('event:')) return ctx.fail('REFUSED', 'Only a module\'s own command may write a person\'s story fields.');
                 const fields = payload?.fields;
                 const names = isObject(fields) ? Object.keys(fields) : [];
-                if (!names.length || names.some(name => !LINE_FIELDS.has(name) || !(fields[name] === null || (typeof fields[name] === 'string' && fits(name, fields[name]))))) return ctx.fail('INVALID', 'people.fields takes { id, fields } of goal, status, condition, location, mood, appearance, gender, age, birthday, level, learns, learnsRank, keepsake, aka, relationshipSummary, name, apparentAge, overallAppearance, formLook, currentForm or form as short text (or null).');
+                const keeps = ctx.carrier?.rules?.includes('keepsBody') === true;
+                if (!names.length || names.some(name => !LINE_FIELDS.has(name) || !(fields[name] === null || (typeof fields[name] === 'string' && fits(name, fields[name], keeps))))) return ctx.fail('INVALID', 'people.fields takes { id, fields } of goal, status, condition, location, mood, appearance, gender, age, birthday, level, learns, learnsRank, keepsake, aka, relationshipSummary, name, apparentAge, overallAppearance, formLook, currentForm or form as short text (or null).');
                 const record = recordOf(ctx, domain, payload.id);
                 const before = clone(record);
                 const formed = names.includes('form');
                 // (rule mark keepsBody: a look line keeps the body it does not restate, unless the line gives another age they look)
                 const aged = names.includes('apparentAge') && Boolean(before.apparentAge) && fields.apparentAge !== before.apparentAge;
-                const keep = ctx.carrier?.rules?.includes('keepsBody') ? (held, said) => keepBody(held, said, { aged }) : (held, said) => said;
+                const keep = keeps ? (held, said) => keptFormLook(held, said, { aged }) : (held, said) => said;
                 // `name` renames (npc-lines-parts/rename.js has refused a bad one); last, so an `aka` of the same write is among the other names it keeps.
                 for (const name of [...names].sort((a, b) => (a === 'name') - (b === 'name'))) {
                     if (name === 'name') {

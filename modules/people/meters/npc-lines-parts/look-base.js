@@ -7,7 +7,7 @@ import { withSplitLook } from '../../appearance/appearance-fill.js';
 import { normalizeAppearanceModel } from '../../appearance/appearance-model.js';
 import { formKey, stripOverallPrefix } from '../../appearance/appearance-text.js';
 import { CHANGEABLE_PRESENTATION } from '../../appearance/appearance-physical.js';
-import { clothesOnly, keepBody } from '../../appearance/keep-body.js';
+import { bodyOf, keepBody } from '../../appearance/keep-body.js';
 
 // The words that start what someone wears inside one clause of a look line.
 export const WEAR_CUT = /\s+(tucked (?:inside|into)|dressed in|clad in|garbed in|wrapped in|wearing)\s+/gi;
@@ -31,11 +31,11 @@ export function baseLookFields(text, dossier, rules = [], { aged = false } = {})
     // first words, the dead) and with no clothing, gear or condition word is their Look.
     // (a line lookWear cut at a wear word, "wrapped in a blanket", wears something: it splits as before)
     const bodyless = rules.includes('lookBodyless') && !WEARS.test(text) && !split.overallAppearance && !CHANGEABLE_PRESENTATION.test(look);
-    // (rule mark `keepsBody`, ../../appearance/keep-body.js: the Look keeps the body this line does not restate, and a clothes-only line changes only the Wears)
-    if (rules.includes('keepsBody') && model.overallAppearance && !aged) {
-        if (clothesOnly(look)) return withCleared({ overallAppearance: model.overallAppearance, appearance: look }, model, dossier);
-        if (!bodyless && split.overallAppearance) return withCleared({ overallAppearance: keepBody(model.overallAppearance, split.overallAppearance), appearance: split.appearance }, model, dossier);
-    }
+    // (rule mark `keepsBody`, ../../appearance/keep-body.js: the Look keeps the body this line does not restate; someone met by `+ npc` has it in the
+    // one look field, the Look blank. A Look that stays as it is is not written again: a pack person's own words keep their full length)
+    const held = model.overallAppearance || (form ? '' : bodyOf(model.appearance));
+    const kept = rules.includes('keepsBody') ? keepBody(held, look, { aged }) : null;
+    if (kept) return withCleared({ ...(kept.body === model.overallAppearance || !kept.changed && model.overallAppearance ? {} : { overallAppearance: kept.body }), appearance: kept.rest || kept.body }, model, dossier);
     const fields = bodyless ? { overallAppearance: look, appearance: look } : { overallAppearance: split.overallAppearance || '', appearance: split.appearance };
     return withCleared(fields, model, dossier);
 }

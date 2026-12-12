@@ -35,6 +35,7 @@
   "tests/people/refresh-reason-window.test.js": "Tests that a look change answered without its reason lands under the reader's own Refresh option when the story window gives it, and that every other check still refuses.",
   "tests/people/refresh-reason-window-wiring.test.js": "Tests through the synthetic host that a manual Refresh stores a grown body answered without its reason and refuses one the story does not tell.",
   "tests/people/refresh-reason-window.helpers.js": "Made-up people, new bodies and story windows for the Refresh answers that leave out their reason.",
+  "modules/people/appearance/keep-body-parts.js": "Reads a look into pieces for keep-body.js: what they are, body parts, clothes and passing states, and how a new body piece meets the held ones.",
   "modules/people/appearance/keep-body.js": "What a new look line keeps of the body it does not restate: a clothes-only line swaps the outfit, a partly restated one keeps the rest, growth replaces all (rule mark keepsBody).",
   "modules/people/appearance/appearance-window-reason.js": "Gives a look change that came without a reason one from the answer's evidence or the story window, for the reader's own Refresh.",
   "tests/people/refresh-body-wiring.test.js": "Tests through the synthetic host that a Refresh sees a grown body, stores it, and that a refined form changes only that form.",
