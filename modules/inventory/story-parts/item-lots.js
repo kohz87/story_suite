@@ -8,9 +8,9 @@ import { labelOf } from '../../scene/domains/common.js';
 import { cleanName } from '../../scene/names.js';
 import { personNamed } from '../keepsake-people.js';
 import { holderOf, contentsOf } from '../container-holder.js';
-import { samePlace, namesPlace } from '../reach.js';
+import { samePlace, namesPlace, atPlace } from '../reach.js';
 import { condOf } from '../state.js';
-import { boundId } from '../stacks.js';
+import { boundId, takeAcross } from '../stacks.js';
 import { standFinder } from '../mount-away.js';
 import { nearNames } from './near-names.js';
 import { storedStacks } from './item-stored.js';
@@ -56,30 +56,55 @@ function standsHere(ctx, where) {
     return [now, start].some(scene => namesPlace(where, scene?.place?.name ?? ''));
 }
 
-// Whether `written` is the stored place's own name: the whole of it, or its last part ("Crown Keep" for "Highmark / Crown Keep").
-const isPlace = (place, written) => [place, String(place).split(' / ').at(-1)].some(name => foldKey(name).replace(/^the\s+/, '') === foldKey(written).replace(/^the\s+/, ''));
+const bare = text => foldKey(text).replace(/^the\s+/, '');
+const lastPart = place => String(place).split(' / ').at(-1);
 
 /**
  * The lots a line takes or changes, in order. `within`: those in its reach as the older rules have it. First what is stored at the place its `from:` names
- * and the load it names on a mount standing where the scene is; with nothing in reach, a store inside the named place, or any such mount's load.
+ * (its whole name, or the last part of it where the scene is) and the load it names on a mount standing where the scene is. With nothing in reach: the one
+ * store the `from:` words fit, else, when they name no store, the load of any such mount.
  */
 export function lotsFor(ctx, inv, line, defId, within) {
     const free = storedStacks(ctx, inv, defId).filter(row => !boundId(ctx, row.stack));
     const from = said(line, 'from');
     const named = naming(ctx, inv, line);
     const halted = free.filter(row => row.stack.place === undefined && standsHere(ctx, row.place)).map(row => row.stack);
-    const first = new Set([...(from ? free.filter(row => isPlace(row.place, from)).map(row => row.stack) : []), ...inOrder(ctx, inv, halted.filter(stack => named(stack) < 2), line)]);
+    const there = from ? free.filter(row => bare(row.place) === bare(from) || (bare(lastPart(row.place)) === bare(from) && atPlace(ctx, row.place, true))).map(row => row.stack) : [];
+    const first = new Set([...there, ...inOrder(ctx, inv, halted.filter(stack => named(stack) < 2), line)]);
     if (first.size) return [...first, ...inOrder(ctx, inv, within.filter(stack => !first.has(stack)), line)];
     if (within.length) return inOrder(ctx, inv, within, line);
-    const inside = from ? free.filter(row => samePlace(row.place, from)).map(row => row.stack) : [];
-    return inside.length ? inside : inOrder(ctx, inv, halted, line);
+    const fits = place => samePlace(place, from) || bare(lastPart(place)) === bare(from);
+    const inside = from ? free.filter(row => fits(row.place)) : [];
+    if (inside.length) return new Set(inside.map(row => row.place)).size === 1 ? inside.map(row => row.stack) : [];
+    if (from && Object.values(inv.stacks).some(stack => typeof stack.place === 'string' && fits(stack.place))) return [];
+    return inOrder(ctx, inv, halted, line);
 }
 
-/** Whether a `~ item … | in:` or `on:` line with a new note or count names lots that lie there already, so nothing moves; a count of all there is moves them. */
-export function liesThere(ctx, inv, defId, line, qty) {
+/**
+ * Whether the `in:` or `on:` of a `~ item` line with a new note or count names one of `lots` (those in reach) where it lies already, so nothing moves. A near
+ * name counts only when no bag or mount has the name itself (a move there is a move).
+ */
+export function liesThere(ctx, inv, lots, line) {
     const named = naming(ctx, inv, line, ['in', 'on']);
-    const all = Object.values(inv.stacks).filter(stack => stack.def === defId && stack.place === undefined);
-    return all.some(stack => named(stack) < 2) && (qty === null || qty < all.reduce((sum, stack) => sum + stack.qty, 0));
+    if (lots.some(stack => named(stack) === 0)) return true;
+    if (!lots.some(stack => named(stack) === 1)) return false;
+    let mounts = null;
+    try { mounts = ctx.read('scene')?.mounts; } catch { mounts = null; }
+    const names = [...Object.values(inv.stacks).map(stack => inv.defs[stack.def]?.name), ...Object.values(mounts ?? {}).map(row => row?.name)].map(name => foldKey(name ?? ''));
+    return !['in', 'on'].map(label => said(line, label)).some(name => name && names.includes(foldKey(name)));
+}
+
+/**
+ * Raises the count of `lots` by `more` from what else of yours is in reach (`held`), loose and not worn, before anything new is gained: "qty: 6 | in: Quiver"
+ * with 2 there and 5 loose puts 4 in. Returns how many moved.
+ */
+export function moveUp(inv, lots, held, more) {
+    const loose = held.filter(stack => !lots.includes(stack) && (stack.owner ?? 'party') === 'party' && stack.equipped === null && stack.place === undefined
+        && stack.on === undefined && stack.key !== true && stack.bound === undefined && holderOf(inv, stack) === null && condOf(stack, inv) === condOf(lots[0], inv));
+    const moved = Math.min(more, loose.reduce((sum, stack) => sum + stack.qty, 0));
+    if (moved > 0) takeAcross(inv, loose, moved);
+    lots[0].qty += moved;
+    return moved;
 }
 
 /**

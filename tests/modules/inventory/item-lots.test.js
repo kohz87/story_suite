@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, reply, notUsed, same, stacksNamed, kept, writePeople, indexOf } from './bag-flow.helpers.js';
+import { namesPlace } from '../../../modules/inventory/reach.js';
 
 // An older reply: every rule mark it would get except `itemLots`.
 function older(host) {
@@ -171,4 +172,34 @@ test('deleting a note-only reply leaves a later loss as it was', async t => {
   await host.st.deleteMessage(indexOf(host, 'Noted here.'));
   assert.equal(count(), 1);
   await same(t, host, 'deleted');
+});
+
+test('a far mount named by on: is refused as before and never changes your own; a higher count in a bag moves loose ones, none are made', async t => {
+  const host = await fresh(t);
+  await host.send('Load.', reply('You load.', ['+ mount Dun ponies | kind: pony | where: with the party', '+ item Beast pelt | qty: 5 | on: Dun ponies', '+ item Beast pelt | qty: 2', '+ item Quiver | kind: bag', '+ item Reed arrows | qty: 2 | in: Quiver', '+ item Reed arrows | qty: 5']));
+  await host.send('Go.', reply('You go.', ['~ place Far Ford | kind: village | region: Downs', '~ mount Dun ponies | where: stabled at Highmark']));
+  const before = lots(host, 'Beast pelt');
+  await host.send('Count.', reply('You count.', ['~ item Beast pelt | qty: 1 | on: Dun ponies', '~ item Beast pelt | note: damp | on: Dun ponies', '~ item Reed arrows | qty: 6 | in: Quiver']));
+  assert.equal(notUsed(host).length, 2);
+  assert.deepEqual(lots(host, 'Beast pelt'), before);
+  assert.deepEqual(lots(host, 'Reed arrows'), [['Quiver', 6, ''], ['loose', 1, '']]);
+  await same(t, host, 'far mount');
+});
+
+test('from: the last part of a far store is not that store while you carry some; in: a bag of that very name is a move', async t => {
+  const host = await fresh(t);
+  await host.send('Camp.', reply('Camp.', ['~ place Hill Cave / Camp | kind: camp | region: Downs', '+ item Wolf pelt | qty: 5', '- item Wolf pelt | qty: 3 | left at: Hill Cave / Camp', '+ item Leather pack | kind: bag', '+ item Pack | kind: bag', '+ item Salt block | in: Leather pack']));
+  await host.send('Walk.', reply('Walk.', ['~ place Long Road | kind: wild | region: Downs']));
+  await host.send('Use.', reply('Use.', ['- item Wolf pelt | from: the camp', '~ item Salt block | note: dry | in: Pack']));
+  assert.deepEqual(lots(host, 'Wolf pelt').map(([at, qty]) => [at, qty]), [['Hill Cave / Camp', 3], ['loose', 1]]);
+  assert.deepEqual(lots(host, 'Salt block'), [['Pack', 1, 'dry']]);
+});
+
+test('where a mount stands in free words', () => {
+  const here = [['tied to the rail on Oxbow Court\'s green', 'Oxbow Court / Green'], ['tethered to a post at Oxbow Court', 'Oxbow Court / Green'], ['by the east gate of Far Ford', 'Far Ford'],
+    ['halted near the trough on Oxbow Court\'s green', 'Oxbow Court'], ['Oxbow Court, beside the well', 'Oxbow Court']];
+  const away = [['left at Hill Cave on the Far Ford road', 'Far Ford / Inn'], ['halted at Oxbow Mill', 'Oxbow / Inn'], ['left a day north of Oxbow Court', 'Oxbow Court'], ['halfway between Highmark and Oxbow Court', 'Oxbow Court'],
+    ['in the stable at Hill Cave', 'Far Ford / Stable'], ['on the way to Far Ford', 'Far Ford'], ['half a mile southwest of Far Ford', 'Far Ford'], ['in Oxbowton', 'Oxbow']];
+  for (const [where, scene] of here) assert.equal(namesPlace(where, scene), true, where);
+  for (const [where, scene] of away) assert.equal(namesPlace(where, scene), false, where);
 });
