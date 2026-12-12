@@ -85,21 +85,23 @@ export function lotsFor(ctx, inv, line, defId, within) {
 /** Whether the `in:` or `on:` of a `~ item` line with a new note or count names, as written, where one of `lots` (those in reach) lies already: nothing moves then. */
 export function liesThere(ctx, inv, lots, line) {
     const named = naming(ctx, inv, line, ['in', 'on']);
-    return lots.some(stack => named(stack) === 0);
+    // (a companion's bag is not one your things go in: only yours count)
+    return lots.some(stack => (stack.owner ?? 'party') === 'party' && named(stack) === 0);
 }
 
 /**
  * Sets the count of an item in several lots to `qty`. `group`: the lots the line is for (lotsMeant); `named`: the line names where they lie, so the count is
- * theirs alone, and a higher one first takes from your loose ones; else it is all you have of it in `held`. Returns `{ more, left }`: how many are gained beyond
+ * theirs alone, and a higher one first takes from your loose ones; else it is all you have of it in `held`, worn ones too. Returns `{ more, left }`: how many are gained beyond
  * what there is (the caller adds them to the first), and how many lie elsewhere; null when it cannot say where a higher count comes from.
  */
 export function countLots(inv, group, held, qty, named) {
     const [first] = group;
     const total = list => list.reduce((sum, stack) => sum + stack.qty, 0);
-    const alike = stack => !group.includes(stack) && (stack.owner ?? 'party') === (first.owner ?? 'party') && stack.equipped === null && first.equipped === null
-        && (stack.key === true) === (first.key === true) && stack.bound === undefined && stack.mount !== true && contentsOf(inv, stack.id).length === 0;
-    const others = held.filter(alike);
+    const mine = held.filter(stack => !group.includes(stack) && (stack.owner ?? 'party') === (first.owner ?? 'party'));
+    const alike = stack => (stack.key === true) === (first.key === true) && stack.bound === undefined && stack.mount !== true && contentsOf(inv, stack.id).length === 0;
+    const others = mine.filter(alike);
     if (!named) {
+        if (others.length < mine.length) return null;
         const all = [...group, ...others];
         const have = total(all);
         if (qty < have) takeAcross(inv, all, have - qty);
@@ -110,9 +112,9 @@ export function countLots(inv, group, held, qty, named) {
         takeAcross(inv, group, have - qty);
         return { more: 0, left: total(others) };
     }
-    const loose = others.filter(stack => stack.place === undefined && stack.on === undefined && holderOf(inv, stack) === null && condOf(stack, inv) === condOf(first, inv));
+    const loose = others.filter(stack => stack.equipped === null && first.equipped === null && stack.place === undefined && stack.on === undefined && holderOf(inv, stack) === null && condOf(stack, inv) === condOf(first, inv));
     const moved = Math.min(qty - have, total(loose));
-    if (have + moved < qty && others.length > loose.length) return null;
+    if (have + moved < qty && held.some(stack => !group.includes(stack) && !loose.includes(stack))) return null;
     const left = total(others) - moved;
     if (moved > 0) takeAcross(inv, loose, moved);
     first.qty += moved;
@@ -125,6 +127,10 @@ export function countLots(inv, group, held, qty, named) {
  */
 export function lotsMeant(ctx, inv, def, held, line) {
     const [first, ...others] = held;
+    // (a `from:` that is none of these lots' names something else)
+    const from = said(line, 'from');
+    const at = first.place ?? standFinder(ctx, inv)(first)?.place ?? '';
+    if (from && naming(ctx, inv, line, ['from'])(first) === 2 && !samePlace(at, from) && bare(lastPart(at)) !== bare(from)) return null;
     const key = stack => JSON.stringify([stack.owner ?? 'party', stack.equipped, holderOf(inv, stack), stack.on ?? null, stack.place ?? null, stack.key === true, stack.bound ?? null, condOf(stack, inv)]);
     const group = [first, ...others.filter(stack => key(stack) === key(first))];
     if (def.stack && !group.some(stack => stack.mount === true || contentsOf(inv, stack.id).length > 0)) return group;

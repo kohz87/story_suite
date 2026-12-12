@@ -201,7 +201,7 @@ test('where a mount stands in free words', () => {
   const here = [['tied to the rail on Oxbow Court\'s green', 'Oxbow Court / Green'], ['tethered to a post at Oxbow Court', 'Oxbow Court / Green'], ['by the east gate of Far Ford', 'Far Ford'],
     ['halted near the trough on Oxbow Court\'s green', 'Oxbow Court'], ['Oxbow Court, beside the well', 'Oxbow Court']];
   const away = [['left at Hill Cave on the Far Ford road', 'Far Ford / Inn'], ['halted at Oxbow Mill', 'Oxbow / Inn'], ['left a day north of Oxbow Court', 'Oxbow Court'], ['halfway between Highmark and Oxbow Court', 'Oxbow Court'],
-    ['in the stable at Hill Cave', 'Far Ford / Stable'], ['on the way to Far Ford', 'Far Ford'], ['an hour upstream of Far Ford', 'Far Ford'], ['within two days of Far Ford', 'Far Ford'], ['two hours out of Far Ford', 'Far Ford'], ['half a mile southwest of Far Ford', 'Far Ford'], ['in Oxbowton', 'Oxbow']];
+    ['in the stable at Hill Cave', 'Far Ford / Stable'], ['on the way to Far Ford', 'Far Ford'], ['an hour upstream of Far Ford', 'Far Ford'], ['within two days of Far Ford', 'Far Ford'], ['two hours out of Far Ford', 'Far Ford'], ['left an hour from the gates of Far Ford', 'Far Ford'], ['half a mile southwest of Far Ford', 'Far Ford'], ['in Oxbowton', 'Oxbow']];
   for (const [where, scene] of here) assert.equal(namesPlace(where, scene), true, where);
   for (const [where, scene] of away) assert.equal(namesPlace(where, scene), false, where);
 });
@@ -224,4 +224,22 @@ test('a count never makes or loses things: unnamed it is all you have, named it 
   await host.send('Out.', reply('All gone.', ['~ item Lamp oil | qty: 0', '~ item Salt block | qty: 0']));
   assert.deepEqual([...lots(host, 'Lamp oil'), ...lots(host, 'Salt block')], []);
   await same(t, host, 'counts');
+});
+
+test('a companion\'s count, a from: that fits no lot, and worn ones', async t => {
+  const host = await fresh(t);
+  await writePeople(host, PEOPLE);
+  await host.send('Share.', reply('You share.', ['+ item Quiver | kind: bag | to: Wren', '+ item Reed arrows | qty: 2 | to: Wren', '+ item Quiver | kind: bag', '+ item Reed arrows | qty: 5', '+ item Hemp sack | kind: bag', '+ item Wolf pelt | qty: 2', '+ item Wolf pelt | qty: 3 | in: Hemp sack']));
+  const before = [...lots(host, 'Reed arrows'), ...lots(host, 'Wolf pelt')];
+  await host.send('Count.', reply('Count.', ['~ item Reed arrows | qty: 4 | from: Wren', '~ item Reed arrows | qty: 1 | in: Quiver', '~ item Wolf pelt | qty: 0 | from: Dun ponies', '~ item Wolf pelt | note: damp | from: the tanner']));
+  assert.equal(notUsed(host).length, 4, notUsed(host).join());
+  assert.deepEqual([...lots(host, 'Reed arrows'), ...lots(host, 'Wolf pelt')], before);
+  await host.send('Use.', reply('Wren shoots one.', ['~ item Reed arrows | qty: 1 | from: Wren']));
+  assert.deepEqual(stacksNamed(host, 'Reed arrows').map(stack => [stack.owner, stack.qty]).sort(), [['npc_wren0001', 1], ['party', 5]]);
+  await host.send('Torches.', reply('One lit.', ['+ item Pitch torch | qty: 2 | equipped: hand', '+ item Pitch torch | qty: 5']));
+  const torches = () => stacksNamed(host, 'Pitch torch').reduce((sum, stack) => sum + stack.qty, 0);
+  assert.equal(torches(), 7);
+  await host.send('Count.', reply('Count.', ['~ item Pitch torch | qty: 7']));
+  assert.equal(torches(), 7);
+  await same(t, host, 'whose');
 });
