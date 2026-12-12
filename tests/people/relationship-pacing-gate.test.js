@@ -145,7 +145,7 @@ test('gate: feature off and old lines: byte-identical state, no ring, and the st
     const text = s => s.host.registry.module(MODULE_ID).context.static();
     assert.doesNotMatch(text(off), /via:/);
     assert.match(text(on), /Add \| via: praise, gift, help, flirt, threat, shared-danger/);
-    assert.equal(text(on).replace(/ Add \| via:[^.]*\./, ''), text(off), 'the only difference is the one gated sentence');
+    assert.equal(text(on).replace(/ Add \| via:[^.]*\. If they mind it[^.]*\./, ''), text(off), 'the only difference is the gated approach text');
 });
 
 test('gate: replay equals live: rebuild, a swipe, a Re-read, a middle delete and a cold reload; the stored shapes validate', async () => {

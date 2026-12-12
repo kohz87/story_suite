@@ -139,7 +139,7 @@ for (const seed of fuzzSeeds(process.env.FUZZ_SEEDS, [5, 17, 41])) {
             for (let n = r.int(1, 3); n > 0; n -= 1) {
                 const who = r.pick(['Mira', 'Oren']);
                 switch (r.int(0, 9)) {
-                    // The gate's `via:` (a repeat gives less, then backfires) and the notes kinds (lie, know, taste, tie), also under middle deletes.
+                    // The gate's `via:` (a repeat gives less, then nothing) and the notes kinds (lie, know, taste, tie), also under middle deletes.
                     case 5: lines.push(`~ npc ${who} | affection: +${r.int(1, 9)} | via: ${r.pick(['praise', 'gift', 'help', 'flirt', 'threat', 'shared-danger'])} | impact: ${r.pick(['ordinary', 'major'])}`); break;
                     case 6: lines.push(r.chance(0.5) ? `~ lie ${who} | to: ${r.pick(['Mira', 'Oren', 'Astra'])} | said: not me ${r.int(0, 3)}` : `~ lie ${who} | to: ${r.pick(['Mira', 'Oren', 'Astra'])} | caught: yes`); break;
                     case 7: lines.push(`~ know ${who} | about: ${r.pick(['Mira', 'Oren', 'Astra', 'Brann'])} | fact: keeps a ledger ${r.int(0, 3)} | ${r.pick(['how: saw | secret: yes', 'how: heard', 'told: yes'])}`); break;
