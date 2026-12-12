@@ -170,3 +170,33 @@ test('an older pre-roll (stored without the rule) adds no skill on Re-read', asy
     assert.deepEqual([checks(host).length, skills(host)], [1, {}]);
     await reread(host, 'older pre-roll');
 });
+
+test('a Continue that says a roll was not reached takes back what it taught: live == Re-read', async t => {
+    const twice = ['? check stealth — the yard | dc: fair', '? check stealth — the stair | dc: fair'].join('\n');
+    for (const [answer, number, left] of [['? check stealth — the yard | dc: fair', 1, () => ({})], [twice, 2, rows => ({ Stealth: ['Novice', paid(rows[0])] })]]) {
+        const { host, ask } = await prerolled(t);
+        ask(answer);
+        await host.send('I sneak.', 'On and on.');
+        assert.ok(row(host, 'stealth'));
+        ask('none');
+        await host.st.generate('continue', { reply: `\n\n<Changes>\n- check ${number} — not reached\n</Changes>` });
+        assert.deepEqual([skills(host), problems(host)], [left(checks(host)), []]);
+        live(host, 'continued');
+        assert.equal((await host.sdk.reread(host.ctx.chat.length - 1)).ok, true);
+        assert.deepEqual(skills(host), left(checks(host)));
+    }
+});
+
+test('three rolls of one held skill in a reply each pay in full: live == Re-read', async t => {
+    const { host, ask } = await prerolled(t);
+    ask('? check stealth — past the gate | dc: fair');
+    await host.send('I sneak past.', 'A shadow passes.');
+    const before = skills(host).Stealth[1];
+    ask(['the yard', 'the stair', 'the hall'].map(where => `? check stealth — ${where} | dc: fair`).join('\n'));
+    await host.send('I sneak on.', 'On and on.');
+    const rows = checks(host).slice(-3);
+    assert.equal(checks(host).length, 4);
+    assert.deepEqual(skills(host).Stealth, ['Novice', before + rows.reduce((sum, each) => sum + paid(each), 0)]);
+    await reread(host, 'three rolls');
+    live(host, 'three rolls');
+});

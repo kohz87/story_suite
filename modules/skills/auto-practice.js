@@ -8,19 +8,19 @@ import { checkNumbers } from './numbers.js';
 
 const autoKey = (sid, skill) => `skills:auto:${sid}:${skill}`;
 
-/** Notes that `skill` grew by itself in the reply `sid`. */
-export function noteAuto(ctx, sid, skill) {
+/** Notes that `skill` grew by itself in the reply `sid` (`up`: it passed a rank, so its gain was weighed at the rank below). */
+export function noteAuto(ctx, sid, skill, up) {
     ctx.claim(autoKey(sid, skill));
+    if (up) ctx.claim(`${autoKey(sid, skill)}:up`);
 }
 
 /**
- * `row` without the practice it got by itself in this reply, or null when it got none (or it was taken back already). Asked only for a skill that has
- * grown in the reply; the caller refuses (which keeps no claim) or pays its own practice from the row given back.
+ * `row` without the practice it got by itself in this reply, or null when it got none (or it was taken back already).
  */
 export function takeBackAuto(ctx, sid, row) {
-    if (ctx.claim(autoKey(sid, row.id)) || !ctx.claim(`${autoKey(sid, row.id)}:back`)) return null;
+    if (!ctx.claimed(autoKey(sid, row.id)) || !ctx.claim(`${autoKey(sid, row.id)}:back`)) return null;
     const numbers = checkNumbers(ctx, true);
     const { rank, progress } = standingOf(row);
-    const { gained } = progressStep({ rank, progress }, numbers.practice.use?.[0] ?? 0, numbers);
+    const { gained } = progressStep({ rank: ctx.claimed(`${autoKey(sid, row.id)}:up`) ? rank - 1 : rank, progress: 0 }, numbers.practice.use?.[0] ?? 0, numbers);
     return { ...row, points: Math.max(0, rank * NEXT + progress - gained) };
 }

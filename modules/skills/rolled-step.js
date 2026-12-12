@@ -57,6 +57,24 @@ export function rolledSkill(ctx, payload) {
     return { summary: `${told}.`, narrate: false, data: { v2: { key: `skills.rolled:${row.id}`, result: { skill: row.id, name: row.name, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp, added: !held } }, card: { line: told } } };
 }
 
+/** `skills.unteach({ name, check, band, dc })`: a Continue says a roll was not reached after it taught: its practice goes, and the skill with it when nothing else grew it. */
+export function unteachSkill(ctx, payload) {
+    if (ctx.caller !== 'checks') ctx.fail('REFUSED', 'A roll is taken back by its check.');
+    const row = ctx.claimed(`skills:rolled:${payload?.check}`) && ctx.claim(`skills:unteach:${payload.check}`) ? findSkill(ctx.read('skills'), { name: payload.name }) : null;
+    if (!row) return quiet(String(payload?.name ?? ''));
+    const slice = draftSkills(ctx);
+    const points = Math.max(0, row.points - practiceGain(payload, checkNumbers(ctx, true), true));
+    if (points === 0 && row.id === idOf(row.name) && row.description === ordinaryDescription(row.name)) {
+        // (a plain removal, with no count: passed over on replay when the row is gone)
+        ctx.absolute('skills', `/skills/${row.id}/points`);
+        delete slice.skills[row.id];
+    } else {
+        ctx.ifThere('skills', `/skills/${row.id}`);
+        slice.skills[row.id] = { ...slice.skills[row.id], points };
+    }
+    return quiet(row.name);
+}
+
 /** The id a rolled skill is kept under: the same for the same name, so two replies that each add it on replay never make two of it. */
 function idOf(name) {
     return `sk_${BigInt(`0x${sha256(`rolled:${name.toLowerCase()}`).slice(0, 16)}`).toString(36).padStart(8, '0').slice(-8)}`;

@@ -6,12 +6,12 @@ import { cleanText } from './shape.js';
 
 /** One to three words of letters, as the pre-roll's own check line takes them. */
 const WORDS = /^\p{L}[\p{L}\p{M}'’-]*(?: \p{L}[\p{L}\p{M}'’-]*){0,2}$/u;
-/** Never a skill: words with a stat or luck in them, a save, a test or a check by any name, and a phrase about one try ("climb the wall"). */
+/** Never a skill: a stat or luck, with or without another word; a word that is no skill alone; a save, a test or a check by any name; a phrase about one try ("climb the wall"). */
 const NOT_A_SKILL = [
-    /(?:^| )(?:str|vit|agi|dex|int|wis|cha|con|luk|strength|vitality|agility|dexterity|intelligence|wisdom|charisma|constitution|luck\w*|chance|fate|fortune|stat|skill|none|initiative|attack|defen[cs]e|damage|resist\w*)(?: |$)/iu,
-    /(?:^| )(?:checks?|rolls?|tests?|tries|try|saves?|saving|throw)$/iu,
-    /(?:^| )saving throw$/iu,
-    / (?:the|a|an|his|her|their|my|your|at|with|from|for|into|past|under|over) /iu,
+    /(?:^| )(?:str|vit|agi|dex|wis|cha|luk|strength|vitality|agility|dexterity|intelligence|wisdom|charisma|constitution|luck\w*|stat|skill|none)(?: |$)/iu,
+    /^(?:con|int|chance|fate|fortune|initiative|attack|defen[cs]e|damage|throw|resist\w*(?: .*)?)$/iu,
+    /(?:^| )(?:checks?|rolls?|tests?|tries|try|saves?|saving|saving throw)$/iu,
+    / (?:the|a|an|his|her|their|my|your|at|from|for|into|past|under|over) /iu,
 ];
 
 const ANY = 'An everyday skill, learned by doing.';
@@ -55,9 +55,4 @@ export function ordinaryName(word) {
 export function ordinaryDescription(name) {
     const text = String(name ?? '').toLowerCase();
     return DESCRIPTIONS.find(([words]) => words.test(text))?.[1] ?? ANY;
-}
-
-/** Whether a row still reads as the roll that taught it wrote it (the story or the reader has not described it since). */
-export function asRolled(row) {
-    return row?.description === ordinaryDescription(row?.name);
 }

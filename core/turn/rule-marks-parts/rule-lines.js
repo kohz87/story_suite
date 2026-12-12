@@ -229,9 +229,8 @@ export const RULE_LINES = Object.freeze({
     // (owner, 12 Dec) no repeated approach backfires: from the repeat that used to, praise, a gift, flirting or a threat raises no trust or affection, and
     // a tension the line raises is never cut (NPC State meters/npc-meters-gate-parts/approach.js). Static: an older reply is gated as it was.
     noBackfire: () => false,
-    // (owner, 12 Dec) a check of the reader's for an ordinary skill they do not have (stealth, perception) adds it at Novice after the die and its practice
-    // counts (checks/skill-use.js, skills/roll-learn.js); a `+ skill` line for one still as a roll wrote it fills it in (skills/learn-rolled.js). A pre-roll
-    // carries it in its stored payload. Static: an older reply's roll teaches nothing and its line is refused, as before.
+    // (owner, 12 Dec) a check of the reader's for an ordinary skill they do not have (stealth, perception) adds it at Novice after the reply's lines and its
+    // practice counts (checks/skill-use.js, skills/rolled-step.js). A pre-roll carries it in its stored payload. Static: an older reply's roll teaches nothing, as before.
     rollTeaches: () => false,
     // (owner, 12 Dec) a `~ npc Name | died | how: …` line that names the reader and one of their skills ("Rav severed his soul with Mori") practises that
     // skill once, as a practice of gain 1, unless the reply grew it already (NPC State npc-lines-parts/death.js, skills/kill-practice.js). Static: an older reply's death practises nothing.

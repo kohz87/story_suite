@@ -40,11 +40,11 @@ export function practiseOnce(ctx, slice, row, gain, pass, auto = false) {
     if (!sid) return null;
     let from = row;
     if (!ctx.claim(usedKey(sid, row.id))) from = auto ? null : takeBackAuto(ctx, sid, row);
-    else if (auto) noteAuto(ctx, sid, row.id);
     if (!from) return null;
     const numbers = checkNumbers(ctx, pass);
     const points = numbers.practice.use?.[gain - 1] ?? 0;
     const step = progressStep(standingOf(from), points, numbers);
+    if (auto) noteAuto(ctx, sid, row.id, step.rankUp !== null);
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
     ctx.ifThere('skills', `/skills/${row.id}`);
     slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };

@@ -10,7 +10,7 @@ function ctxFor({ points = 0, claimed = [], rules = ['skillsPass'] } = {}) {
   const claims = new Set(claimed);
   const ctx = {
     cause: 'story', reply: { sid: 'sw_1' }, carrier: { rules }, settings: () => null,
-    read: () => skills, draft: () => skills, claim: key => (claims.has(key) ? false : (claims.add(key), true)), ifThere: () => {},
+    read: () => skills, draft: () => skills, claim: key => (claims.has(key) ? false : (claims.add(key), true)), claimed: key => claims.has(key), ifThere: () => {},
     fail: (code, message) => { throw Object.assign(new Error(message), { code }); },
     call: (name, payload) => useSkill(ctx, payload),
   };

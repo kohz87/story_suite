@@ -107,3 +107,24 @@ test('a name with a title counts whole: "Lady Ann", not "Lady"', options, async 
     await host.send('Now Wat.', host.reply('He falls.', ['~ npc Wat | died | how: Lady Ann’s Mori took him.']));
     assert.equal(points('Mori'), 10);
 });
+
+test('a name that is also a word counts only with its capital', options, async t => {
+    const { host, points } = await begin(t);
+    host.ctx.name1 = 'Rose';
+    await host.send('I look.', host.reply('Her breath stops.', ['~ npc Kester | died | how: Wat cut her down with Mori as she rose.']));
+    assert.equal(points('Mori'), 0);
+    await host.send('Now Wat.', host.reply('He falls.', ['~ npc Wat | died | how: Rose took him with Mori.']));
+    assert.equal(points('Mori'), 10);
+});
+
+test('a kill that passes a rank is taken back by what it gave (Apprentice 90 to Adept): live == Re-read', options, async t => {
+    const { host } = await begin(t);
+    const total = () => Object.values(host.head().domains.skills.skills).find(row => row.name === 'Mori').points;
+    assert.equal((await host.cmd('skills.apply', { write: 'wr_edit0002', skills: [{ name: 'Mori', rank: 'Apprentice', progress: 90 }] }, { cause: 'ui' })).ok, true);
+    await host.send('I end it.', host.reply('Her breath stops.', [KILL]));
+    assert.equal(total(), 200);
+    await host.st.generate('continue', { reply: '\n\n<Changes>\n~ practice Mori — a clean cut | gain: 2\n</Changes>' });
+    assert.equal(total(), 210);
+    assert.equal((await host.sdk.reread(host.ctx.chat.length - 1)).ok, true);
+    assert.equal(total(), 210);
+});

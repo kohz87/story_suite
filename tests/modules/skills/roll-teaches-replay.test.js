@@ -1,5 +1,4 @@
-// The rule mark rollTeaches on the real host when an earlier message changes: the roll always stands, a skill the story taught itself stays, and a
-// + skill line fills in a rolled skill only with a description.
+// The rule mark rollTeaches on the real host when an earlier message changes: the roll always stands and its practice is counted.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX_SKILLS } from '../../../modules/skills/ids.js';
@@ -11,28 +10,17 @@ const ui = async (host, type, payload) => { const done = await host.sdk.command(
 const live = host => { const before = JSON.stringify(host.head()); host.store.rebuild(); assert.equal(JSON.stringify(host.head()), before, 'rebuild == live'); };
 const STEALTH = '? check stealth — past the gate | dc: fair';
 
-test('the reply of the roll is deleted: the skill the story described later stays', async t => {
+test('practice of a rolled skill is counted: deleting a reply between takes only its own, and a later + skill line is refused as for any held skill', async t => {
     const { host } = await begin(t);
     await host.send('1.', reply('Go.', STEALTH));
+    const first = skills(host).Stealth[1];
+    await host.send('2.', reply('On.', '~ practice Stealth — a long night | gain: 3'));
     const at = host.ctx.chat.length - 1;
-    await host.send('2.', reply('Taught.', '+ skill Stealth | rank: Apprentice | desc: Walk in shadow'));
-    assert.equal(skills(host).Stealth[0], 'Apprentice');
-    await host.st.deleteMessage(at);
-    assert.equal(skills(host).Stealth[0], 'Apprentice');
-    assert.equal(row(host, 'stealth').description, 'Walk in shadow');
-    live(host);
-});
-
-test('a + skill line with no description is refused for a held skill, and a described one is never filled again', async t => {
-    const { host } = await begin(t);
-    await host.send('1.', reply('Go.', STEALTH));
-    const before = skills(host);
-    await host.send('2.', reply('Taught.', '+ skill Stealth | rank: Master'));
+    await host.send('3.', reply('Taught.', '+ skill Stealth | rank: Master | desc: Walk in shadow'));
     assert.match(problems(host).join(), /already has Stealth/u);
-    assert.deepEqual(skills(host), before);
-    await host.send('3.', reply('Taught.', '+ skill Stealth | cost: straining | desc: Walk in shadow'));
-    await host.send('4.', reply('Taught.', '+ skill Stealth | rank: Master | desc: Other'));
-    assert.deepEqual([row(host, 'stealth').description, row(host, 'stealth').cost, row(host, 'stealth').rank], ['Walk in shadow', 'straining', 0]);
+    assert.deepEqual(skills(host).Stealth, ['Novice', first + 30]);
+    await host.st.deleteMessage(at);
+    assert.deepEqual(skills(host).Stealth, ['Novice', first]);
     live(host);
 });
 

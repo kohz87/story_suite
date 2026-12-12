@@ -50,8 +50,9 @@ export function namesYou(ctx, text) {
     if (ctx?.carrier?.rules?.includes(YOU_NAME_RULE) !== true) return false;
     const said = plain(text);
     const own = plain(playerNameOf(ctx)).trim();
-    const at = own ? said.toLowerCase().indexOf(own.toLowerCase()) : -1;
-    if (at >= 0 && !/[\p{L}\p{N}]$/u.test(said.slice(0, at)) && !/^[\p{L}\p{N}]/u.test(said.slice(at + own.length)) && isYouName(ctx, own)) return true;
+    // (a name of one word is read below, with its capital: Rose is not "rose"; one in a script without capitals is read here)
+    const whole = own && (/\s/u.test(own) || !/[\p{Lu}\p{Ll}]/u.test(own));
+    if (whole && new RegExp(`(?<![\\p{L}\\p{N}])${own.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(said) && isYouName(ctx, own)) return true;
     const words = new Set(said.replace(/'s(?![\p{L}\p{N}])/gu, '').match(/[\p{L}\p{N}](?:[\p{L}\p{N}']|-(?!-))*/gu) ?? []);
     return [...words].some(word => /^you(?:r|rs|rself)?(?:'\p{L}+)?$/iu.test(word) || (/^\p{Lu}/u.test(word) && isYouName(ctx, word.replace(/['-]+$/u, ''))));
 }

@@ -43,6 +43,8 @@ export function checksUnreached(ctx, payload) {
         if (person) ctx.call('people.unroll', { id: person, check: found.id, ...back });
         else ctx.call('skills.unroll', { check: found.id, ...back });
     }
+    // (a Continue: the skill the roll taught after the first part is taken back too)
+    if (row.teaches) ctx.call('skills.unteach', { name: row.teaches, check: found.id, band: row.band, dc: row.dc });
     // (no summary: a roll taken back is bookkeeping, never one of the day's facts)
     return { summary: '', narrate: false, data: { number, check: found.id } };
 }

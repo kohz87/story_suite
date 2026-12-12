@@ -258,6 +258,11 @@ export function createCtxTools({
                 Object.defineProperty(claims, key, { value: true, enumerable: true, writable: true, configurable: true });
                 return true;
             },
+            // Whether `key` was claimed, without claiming it.
+            claimed(key) {
+                open();
+                return typeof key === 'string' && Object.hasOwn(metaOf(tx).claims, key);
+            },
             query(name, args) {
                 open();
                 const fn = findQuery(name);
