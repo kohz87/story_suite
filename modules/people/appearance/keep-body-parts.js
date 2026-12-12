@@ -8,7 +8,10 @@ const PASSING = /\b(?:blood(?![- ]red)|blood(?:ied|y|stained)|bleeding|bandag(?:
 const LIKENESS = /\b(?:hooded|velvet|silk(?:en)?|satin|wool|leather|(?:[a-z]+-)?stained)\s+(?=(?:[a-z-]+\s+)?(?:teeth|cobra|snake|crow|seal|fur|hair|mane|eyes|eyelids|lids|skin|fingers?|hands|wings|scales|feathers|ears|lips)\b)/gi;
 const STUFF_HUE = /\b(?:wool|silk|linen|leather|canvas|blood|ash|soot|dust|mud|blade)-(?=[a-z])/gi;
 const NAKED = /^((?:(?:stark|half)[- ])?(?:naked|nude|undressed|unclothed))\s+(?=\S)/i;
-const LASTING = /\b(?:lost|missing|severed|amputated|(?:torn|cut|hacked|sheared|bitten) off|maimed|crippled|broken|snapped|chipped|notched|gone|blind(?:ed)?|regrown)\b/i;
+const LASTING = /\b(?:lost|missing|severed|amputated|(?:torn|cut|hacked|sheared|bitten) off|maimed|crippled|broken|snapped|chipped|notched|gone|blind(?:ed)?)\b/i;
+const HEALED = /\b(?:healed|mended|regrown|restored|(?:whole|sound) again)\b/i;
+// (a broken limb mends; a broken horn does not)
+const BROKEN_LIMB = /\b(?:arms?|wrists?|elbows?|legs?|ankles?|knees?|ribs?|hands?|fingers?|foot|feet|toes?)\b.*\bbroken\b|\bbroken\b.*\b(?:arms?|wrists?|elbows?|legs?|ankles?|knees?|ribs?|hands?|fingers?|foot|feet|toes?)\b/i;
 // (a part of the body, then what it is doing now: "wings folded", "tail over its nose"; "folded leathery wings" is how they are made)
 const POSE = /\b(?:hair|eyes?|wings?|tail|scales?|ears?|horns?|claws?|talons?|fangs?|hands?|arms?|legs?|paws?|feet|fur|feathers|plumes|crest|head|neck|jaws?|lips?|shoulders?)\s+(?:(?:still|now|half|tightly|loosely|tied|pulled)\s+)?(?:torn|folded|spread|flared|furled|tucked|curled|coiled|raised|lowered|clenched|crossed|bared|parted|pinned|flattened|dulled|closed|open|wide|narrowed|downcast|glowing|loose|unbound|tied|braided|bound|back|up|down|over|around|across|against|hidden|buried|pressed|resting|hanging)\b/i;
 export const PERSON = /\b(?:woman|girl|man|boy|lad|lass|maiden|youth|child|person|lady|gentleman)\b/i;
@@ -50,6 +53,7 @@ const typeOf = (said, first, held) => {
     if (held === 'look') return NAKED.test(`${text} x`) ? 'passing' : kind || first ? 'kind' : 'body';
     if (GARMENT.test(text)) return 'clothes';
     const parts = partsOf(text);
+    if (!held && BROKEN_LIMB.test(text)) return 'passing';
     if (LASTING.test(text) && parts.length) return 'body';
     // (hair or eyes with their colour or cut are the body's, however they are worn now: "long brown hair braided tight", "tired grey eyes")
     if (UNDER_EYES.test(text)) return 'passing';
@@ -145,10 +149,11 @@ const within = (small, big) => [...wordsOf(small)].every(word => wordsOf(big).ha
 const placesOf = text => PARTS.filter(([, words]) => words.test(text)).map(([key]) => key);
 const again = (piece, old) => (piece.parts[0] === 'mark' ? old.parts[0] === 'mark' && placesOf(piece.text).join() === placesOf(old.text).join() : LASTING.test(piece.text) && LASTING.test(old.text) && old.parts.some(part => piece.parts.includes(part)));
 
-/** How a new body piece meets the held ones: 'same' (says nothing new), 'style' (hair tied back, eyes closed: passing), 'adds' (a scar, a lost arm), 'retold' (one of those in new words) or 'replaces'. */
+/** How a new body piece meets the held ones: 'same' (says nothing new), 'style' (hair tied back, eyes closed: passing), 'adds' (a scar, a lost arm), 'retold' (one of those in new words), 'heals' (a loss is made good) or 'replaces'. */
 export function meets(piece, held) {
     const same = held.filter(old => old.parts.some(part => piece.parts.includes(part)));
     if (same.some(old => within(piece.text, old.text))) return 'same';
+    if (HEALED.test(piece.text) && piece.parts[0] !== 'mark') return same.some(old => LASTING.test(old.text)) ? 'heals' : 'style';
     if (held.some(old => again(piece, old))) return 'retold';
     if (piece.parts[0] === 'mark' || LASTING.test(piece.text)) return 'adds';
     // ("amber eyes red from crying", "blood in her copper hair")

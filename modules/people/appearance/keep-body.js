@@ -63,13 +63,14 @@ export function keepBody(held, said, { aged = false, own = false, max = 800 } = 
     const retold = told.filter(piece => piece.how === 'retold');
     // ("Tall woman" says her height too)
     const replaced = new Set(told.flatMap(piece => (piece.how === 'replaces' ? piece.parts : piece.type === 'kind' ? partsOf(piece.text) : [])));
-    const gone = new Set(retold.map(next => parts.findLast(piece => meets(next, [piece]) === 'retold')));
+    const heals = told.filter(piece => piece.how === 'heals');
+    const gone = new Set([...retold.map(next => parts.findLast(piece => meets(next, [piece]) === 'retold')), ...parts.filter(piece => heals.some(next => meets(next, [piece]) === 'heals'))]);
     // ("a copper-haired woman" whose hair is said anew is "a woman")
     const bare = piece => ({ ...piece, text: ['hair', 'eyes', 'skin'].filter(part => replaced.has(part)).reduce((text, part) => text.replace(NAMED[part], ''), piece.text) });
     const kept = old.filter(piece => (piece.type === 'kind' ? !whole : !piece.parts.some(part => replaced.has(part)) && !gone.has(piece))).map(piece => (piece.type === 'kind' ? bare(piece) : piece));
     const added = told.filter(piece => piece.type === 'kind' || ['replaces', 'adds', 'retold'].includes(piece.how));
-    const rest = told.filter(piece => piece.type === 'clothes' || piece.type === 'passing' || piece.how === 'style');
-    if (!added.length) return { body: upper(joined(old, own)), rest: joined(rest), changed: false };
+    const rest = told.filter(piece => piece.type === 'clothes' || piece.type === 'passing' || piece.how === 'style' || piece.how === 'heals');
+    if (!added.length && !gone.size) return { body: upper(joined(old, own)), rest: joined(rest), changed: false };
     if (!kept.length) return { body: rest.length ? upper(joined(added)) : line, rest: joined(rest), changed: true };
     const order = [...added.filter(piece => piece.type === 'kind'), ...kept, ...added.filter(piece => piece.type !== 'kind')];
     const room = () => joined(order, own).length + joined(rest).length + 2 <= max;

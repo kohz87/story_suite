@@ -52,6 +52,15 @@ test('a part that shares its words with another, or with what they are, is chang
     assert.equal(splitBody('A hooded cobra the length of a man, black scales').rest, '');
 });
 
+test('a broken limb is passing, and a healed part clears its loss', () => {
+    const man = 'Young man, broad shoulders, grey eyes';
+    const after = lines => lines.reduce((look, line) => keptFormLook(look, line), man);
+    assert.equal(after(['Left arm broken, a linen shirt', 'In a wool coat']), `${man}; In a wool coat`);
+    assert.equal(after(['Nose broken, a linen shirt', 'His nose healed, a linen shirt', 'In a wool coat']), `${man}; In a wool coat`);
+    assert.equal(after(['Left arm lost at the elbow', 'Left arm regrown', 'In a wool coat']), `${man}; In a wool coat`);
+    assert.equal(after(['Left arm lost at the elbow', 'In a wool coat']), `${man}, Left arm lost at the elbow; In a wool coat`);
+});
+
 test('what the figure does or suffers now never takes its place; a word of shape does', () => {
     const figure = 'Tall woman, full heavy chest, slim waist, broad hips, oval face, strong hands, long legs';
     for (const line of ['Chest heaving, a red gown', 'A cut across her chest', 'Chest bare', 'A hand on her hip, a red gown', 'A grim face', 'Limping on her right leg']) {
