@@ -11,7 +11,7 @@ const NOT_A_SKILL = [
     /(?:^| )(?:str|vit|agi|dex|wis|cha|luk|strength|vitality|agility|dexterity|intelligence|wisdom|charisma|constitution|luck\w*|stat|skill|none)(?: |$)/iu,
     /^(?:con|int|chance|fate|fortune|initiative|attack|defen[cs]e|damage|throw|resist\w*(?: .*)?)$/iu,
     /(?:^| )(?:checks?|rolls?|tests?|tries|try|saves?|saving|saving throw)$/iu,
-    / (?:the|a|an|his|her|their|my|your|at|from|for|into|past|under|over) /iu,
+    / (?:the|a|an|his|her|their|my|your|at|from|for|into|past|under|over|with(?! (?:animals|beasts|spirits)$)) /iu,
 ];
 
 const ANY = 'An everyday skill, learned by doing.';

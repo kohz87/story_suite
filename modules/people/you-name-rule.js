@@ -50,9 +50,9 @@ export function namesYou(ctx, text) {
     if (ctx?.carrier?.rules?.includes(YOU_NAME_RULE) !== true) return false;
     const said = plain(text);
     const own = plain(playerNameOf(ctx)).trim();
-    // (a name of one word is read below, with its capital: Rose is not "rose"; one in a script without capitals is read here)
-    const whole = own && (/\s/u.test(own) || !/[\p{Lu}\p{Ll}]/u.test(own));
-    if (whole && new RegExp(`(?<![\\p{L}\\p{N}])${own.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(said) && isYouName(ctx, own)) return true;
+    // (their whole name in any case; one of a single word as it is written, so Rose is not "rose")
+    const any = /\s/u.test(own) || !/[\p{Lu}\p{Ll}]/u.test(own);
+    if (own && new RegExp(`(?<![\\p{L}\\p{N}])${own.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, any ? 'iu' : 'u').test(said) && isYouName(ctx, own)) return true;
     const words = new Set(said.replace(/'s(?![\p{L}\p{N}])/gu, '').match(/[\p{L}\p{N}](?:[\p{L}\p{N}']|-(?!-))*/gu) ?? []);
     return [...words].some(word => /^you(?:r|rs|rself)?(?:'\p{L}+)?$/iu.test(word) || (/^\p{Lu}/u.test(word) && isYouName(ctx, word.replace(/['-]+$/u, ''))));
 }

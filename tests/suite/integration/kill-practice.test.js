@@ -108,6 +108,15 @@ test('a name with a title counts whole: "Lady Ann", not "Lady"', options, async 
     assert.equal(points('Mori'), 10);
 });
 
+test('a name of one word counts as it is written: rav, J.R., 2B', options, async t => {
+    for (const name of ['rav', 'J.R.', '2B']) {
+        const { host, points } = await begin(t);
+        host.ctx.name1 = name;
+        await host.send('I end it.', host.reply('Her breath stops.', [`~ npc Kester | died | how: ${name} took her with Mori.`]));
+        assert.equal(points('Mori'), 10, name);
+    }
+});
+
 test('a name that is also a word counts only with its capital', options, async t => {
     const { host, points } = await begin(t);
     host.ctx.name1 = 'Rose';

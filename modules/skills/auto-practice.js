@@ -4,6 +4,7 @@
 
 import { NEXT, progressStep } from './progress.js';
 import { standingOf } from './row.js';
+import { RANK_NAMES } from './ranks.js';
 import { checkNumbers } from './numbers.js';
 
 const autoKey = (sid, skill) => `skills:auto:${sid}:${skill}`;
@@ -21,6 +22,8 @@ export function takeBackAuto(ctx, sid, row) {
     if (!ctx.claimed(autoKey(sid, row.id)) || !ctx.claim(`${autoKey(sid, row.id)}:back`)) return null;
     const numbers = checkNumbers(ctx, true);
     const { rank, progress } = standingOf(row);
+    // (the top rank: nothing more to learn, and nothing to take back)
+    if (rank === RANK_NAMES.length - 1) return row;
     const { gained } = progressStep({ rank: ctx.claimed(`${autoKey(sid, row.id)}:up`) ? rank - 1 : rank, progress: 0 }, numbers.practice.use?.[0] ?? 0, numbers);
     return { ...row, points: Math.max(0, rank * NEXT + progress - gained) };
 }

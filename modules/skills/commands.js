@@ -10,7 +10,7 @@ import { practiseNamed } from './named-practice.js';
 import { lessonSkill } from './lesson-command.js';
 import { conditionCommands } from './condition-commands.js';
 import { unrollSkill } from './unroll-command.js';
-import { rolledSkill, unteachSkill } from './rolled-step.js';
+import { rolledSkill } from './rolled-step.js';
 
 export const commands = Object.freeze({
     'skills.apply': applySkills,
@@ -22,6 +22,5 @@ export const commands = Object.freeze({
     'skills.lesson': lessonSkill,
     'skills.unroll': unrollSkill,
     'skills.rolled': rolledSkill,
-    'skills.unteach': unteachSkill,
     ...conditionCommands,
 });
