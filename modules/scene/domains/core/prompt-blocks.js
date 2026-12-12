@@ -11,7 +11,7 @@ export const CORE_PROMPT_BLOCKS = Object.freeze([
     block('scene.core.statics', 'Inventory, wallet, place and people', 'wording',
         'Code keeps the inventory, the wallet, the place and who is present: use or pay only what the lists below hold, and write a change line for every item gained, used or lost and every arrival, departure or move.'),
     block('scene.item.line', 'Item line', 'format',
-        '+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up or lost; ~ item Name | note: … when it changes)'),
+        '+ item Name | qty: 1 | note: short detail (- item Name | qty: 1 when used up, lost, sold or given away; ~ item Name | note: … when it changes)'),
     block('scene.item.gear', 'Item line: gear words', 'format',
         '; gear: kind: weapon|armour|shield|head|cloak|feet|accessory|bag | rarity: common|uncommon|rare|epic|legendary | equipped: slot; ~ item Name | wear: scuff|tear|ruin | repair: mend|restore; gear the story makes special (enchanted, masterwork, blessed) gets rarity: uncommon|rare|epic; ordinary gear needs none'),
     block('scene.item.supply', 'Item line: supplies run down', 'format',

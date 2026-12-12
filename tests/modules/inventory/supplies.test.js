@@ -66,7 +66,7 @@ test('the upkeep line is the first optional one, counts equipped supplies, and i
     assert.deepEqual(tailOf([{ name: 'Oil Lamp', equipped: 'off-hand' }], { days: 1 }).optional, [upkeepCue(1)], 'only an equipped supply, nothing carried');
     assert.deepEqual(tailOf([{ name: 'Bread' }]).optional, [], 'no day passed');
     assert.deepEqual(tailOf([{ name: 'Rope' }], { days: 3 }).optional, [], 'no supply');
-    assert.equal(upkeepCue(1), '1 day has passed: the party ate and used supplies (the Supplies line). Write their change lines (- item Name | qty: n, or ~ item Name | note: what is left, e.g. "3 days of food left").');
+    assert.equal(upkeepCue(1), '1 day has passed: the party ate and used supplies (the Supplies line, and any food in a bag or on a mount). Write their change lines (- item Name | qty: n, or ~ item Name | note: what is left, e.g. "3 days of food left").');
     assert.match(upkeepCue(2), /^2 days have passed: /);
 });
 

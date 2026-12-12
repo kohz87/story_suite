@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: the narrator is now asked to take off things you sell or give away, not only what is used up or lost, and to count food in bags and on mounts when days pass.
 - Bag: using up, selling or updating things now works when they are in two lots, on a cart or mount nearby, stored at a place the story names, or kept by a companion; before, the change was often refused.
 - Bag: the narrator is now told which bag or mount a thing is in on every line of a long list, so things in a sack no longer read as loose.
 - NPC State: when the story only changes someone's clothes, the dossier now swaps the outfit and keeps their face, hair and build; it used to lose whatever the new line left out.
