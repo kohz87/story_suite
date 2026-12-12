@@ -46,6 +46,7 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
         // less, then backfires; the ring is written with the move. Not a scan's, not a line the day's allowance held, not without a story day.
         const gated = via && story && limit && featureOn(FEATURE_GATE, ctx) && !(spent && !spent.used) ? gateStoryLine({
             changes: mine, read: id => meterValue(record, defs.find(def => def.id === id)), via, day: clockDay(at, now), reply: replyKey(reply, reply), name: record.name, settings: ctx.settings(), stored: record.via, cap: impact ? normalizeRelationshipCaps(impact.caps)[spent?.used ?? impact.tier] : null,
+            steady: ctx.carrier?.rules?.includes('helpSteady') === true,
         }) : null;
         if (gated) { mine = gated.changes; if (gated.ring) record.via = gated.ring; }
         let stepped = mine;

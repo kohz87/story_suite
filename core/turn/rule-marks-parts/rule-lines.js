@@ -223,4 +223,7 @@ export const RULE_LINES = Object.freeze({
     // `in:`, `on:`) first, then yours, then loose; `- item … | from: <place>` takes what is stored there; a mount's load is in reach where the mount stands;
     // a thing a companion keeps can be lost (inventory story-parts/item-lots.js, item-keepsake-loss.js). Static: an older reply is refused as it was.
     itemLots: () => false,
+    // (owner, 12 Dec) help and shared danger repeated to one person never backfire, and a repeat still gives at least 1 trust or affection where the line
+    // raised it (NPC State meters/npc-meters-gate-parts/approach.js). Static: an older reply is gated as it was.
+    helpSteady: () => false,
 });

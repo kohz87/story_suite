@@ -21,12 +21,12 @@ export function gateEventProblems(value) {
 
 /**
  * The gate for one story line of a hosted run. `changes` are the line's meter changes ({ meter, mode: 'add' | 'set', value }), `cap` the points its impact tier allows (null: none),
- * `read(id)` a meter's value now, `stored` the record's `via` text. A change to trust, affection or tension is turned into the
+ * `read(id)` a meter's value now, `stored` the record's `via` text, `steady` whether the reply has the rule mark `helpSteady`. A change to trust, affection or tension is turned into the
  * move it asks (a `=N` is its distance from now) and gated as one; every other change is kept as it is.
  * → { changes, ring (text to store, or null when it is as stored), via, event ({ mode, n, span } or null), cue, receipt (the words) },
  *   or null when nothing is gated (no known approach, no story day, no reply).
  */
-export function gateStoryLine({ changes, read, via, day, reply, name, settings, stored, cap = null }) {
+export function gateStoryLine({ changes, read, via, day, reply, name, settings, stored, cap = null, steady = false }) {
     const kind = normalizeApproachKind(via);
     if (!kind || !isInt(day) || !isReply(reply)) return null;
     const asked = {};
@@ -35,7 +35,7 @@ export function gateStoryLine({ changes, read, via, day, reply, name, settings, 
     }
     // A rise is held to the tier's cap first, so "less" is a share of what the move would have given, not of a larger ask.
     if (isInt(cap)) for (const meter of METERS_GATED) if (asked[meter] > cap) asked[meter] = cap;
-    const out = gateApproach({ source: GATE_SOURCE, via: kind, day, reply, name, trust: read('trust'), delta: asked, ring: readApproachRing(stored) ?? [], settings: gateSettingsOf(settings) });
+    const out = gateApproach({ source: GATE_SOURCE, via: kind, day, reply, name, trust: read('trust'), delta: asked, ring: readApproachRing(stored) ?? [], settings: gateSettingsOf(settings), steady });
     const kept = changes.filter(change => !METERS_GATED.includes(change.meter));
     const gated = METERS_GATED.filter(meter => out.delta[meter]).map(meter => ({ meter, mode: 'add', value: out.delta[meter] }));
     const text = approachRingText(out.ring);
