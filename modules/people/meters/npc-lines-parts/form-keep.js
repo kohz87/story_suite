@@ -4,7 +4,7 @@
 import { normalizeAppearanceModel } from '../../appearance/appearance-model.js';
 import { appearanceText, formKey } from '../../appearance/appearance-text.js';
 import { formBodyOf } from '../../domain/form-write.js';
-import { bodyOf } from '../../appearance/keep-body.js';
+import { splitBody } from '../../appearance/keep-body.js';
 
 /** The fields written beside `set.form` (the form taken, '' their own body): { overallAppearance }, { appearance: null } or {}. */
 export function formKeepFields(set, dossier) {
@@ -14,8 +14,10 @@ export function formKeepFields(set, dossier) {
     const other = name => Boolean(name) && (formOf(name)?.body ?? formBodyOf(name)) === 'own';
     if (other(set.form)) {
         if (model.currentForm || model.currentFormUnknown || model.overallAppearance || !model.appearance) return {};
-        const own = bodyOf(model.appearance);
-        return own ? { overallAppearance: own } : {};
+        const own = splitBody(model.appearance);
+        if (!own.body) return {};
+        // (their clothes stay as their Wears, the body words not said twice)
+        return { overallAppearance: own.body, ...(own.rest && set.appearance === undefined ? { appearance: own.rest } : {}) };
     }
     // (with no Look of their own the form's look is all there is: it stays)
     const left = model.currentForm ? formOf(model.currentForm) : null;

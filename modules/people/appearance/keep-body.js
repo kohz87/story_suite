@@ -5,56 +5,76 @@ import { appearanceText } from './appearance-text.js';
 import { agesIn } from './appearance-physical-parts/age-said.js';
 import { PERSON, lookPieces, meets, partsOf } from './keep-body-parts.js';
 
-const GREW = /\b(?:grown|grew)\s+(?:up|older|taller|into|to\s+(?:an?\s+)?(?:wom[ae]n|m[ae]n|adult))\b|\b(?:taller|older|younger|aged|matured|longer-limbed)\b/i;
-const PLAIN_PERSON = /^(?:(?:an?|the|same)\s+)?(?:[a-z-]+\s+)?(?:woman|girl|man|boy|lad|lass|maiden|youth)$/i;
+const GREW = /\b(?:grown|grew)\s+(?:up|older|taller|into|to\s+(?:an?\s+)?(?:wom[ae]n|m[ae]n|adult))\b|(?<!\bno )\b(?:taller|older|younger|aged|matured|longer-limbed)\b/i;
+const PLAIN_PERSON = /^(?:(?:an?|the|same)\s+)?(?:young\s+)?(?:woman|girl|man|boy|lad|lass|maiden|youth)$/i;
+const OLD = /\b(?:old|elderly|aged|aging|ageing|middle-aged|grey-haired)\b/i;
+const YOUNG = /\b(?:young|youth|girl|boy|lad|lass|maiden|child)\b/i;
 const upper = text => text.replace(/^[a-z]/, letter => letter.toUpperCase());
-const joined = pieces => pieces.map(piece => piece.text).join(', ');
+// (a sentence stays a sentence; ";" parts a form's body from its clothes, so it is written in a Look only)
+const joined = (pieces, own = false) => pieces.map((piece, at) => `${at ? (piece.sep === '; ' && !own ? ', ' : piece.sep) : ''}${piece.text}`).join('');
 const isBody = piece => piece.type === 'kind' || piece.type === 'body';
 
-/** The body words of a look, its clothes and passing states left out ('' when it has none). */
-export function bodyOf(look) {
-    const pieces = lookPieces(look, { lead: true });
-    return pieces.every(isBody) ? appearanceText(look) : upper(joined(pieces.filter(isBody)));
+// The body pieces of a held look, without the styling and repeats an earlier line left among them ("copper hair", then "copper hair in a braid").
+function heldBody(look, own) {
+    const out = [];
+    if (own) return lookPieces(look, { held: 'look' }).filter(isBody);
+    for (const piece of lookPieces(look, { held: 'mixed' }).filter(isBody)) {
+        const how = piece.late && piece.type === 'body' && piece.parts.length ? meets(piece, out.filter(old => old.type === 'body')) : '';
+        if (how !== 'style' && how !== 'same') out.push(piece);
+    }
+    return out;
+}
+
+/** A look as { body, rest }: its body words, and its clothes and passing states ('' for either when it has none). */
+export function splitBody(look) {
+    const pieces = lookPieces(look, { held: 'mixed' });
+    if (pieces.every(isBody)) return { body: appearanceText(look), rest: '' };
+    return { body: upper(joined(pieces.filter(isBody))), rest: joined(pieces.filter(piece => !isBody(piece))) };
 }
 
 /**
- * The look line `said` over the body in `held` (a Look, or a form's whole look), as { body, rest, changed } (`rest`: clothes and passing states; `changed`: the line says something new of the body), or null when the
- * line is the whole look: nothing is held, it says they grew or another age, or `aged` (the line also gives another age they look).
- * The oldest parts of the body give way when body and rest are longer than `max`.
+ * The look line `said` over the body in `held` (a Look when `own`, or a form's whole look), as { body, rest, changed } (`rest`: clothes and passing states;
+ * `changed`: the line says something new of the body), or null when the line is the whole look: nothing is held, it says they grew or another age, or
+ * `aged` (the line also gives another age they look). The last parts of the held body give way when body and rest are longer than `max`.
  */
-export function keepBody(held, said, { aged = false, max = 800 } = {}) {
+export function keepBody(held, said, { aged = false, own = false, max = 800 } = {}) {
     const line = appearanceText(said);
-    const old = lookPieces(held, { lead: true }).filter(isBody);
-    if (!line || !old.length || aged || GREW.test(line)) return null;
+    const old = heldBody(held, own);
+    if (!line || !old.length || aged) return null;
+    const all = lookPieces(line);
+    if (all.some(piece => piece.type !== 'clothes' && GREW.test(piece.text))) return null;
     const was = agesIn(held);
     const now = [...agesIn(line)];
     if (now.length && !now.some(age => was.has(age))) return null;
-    let fresh = lookPieces(line);
     const kind = old.find(piece => piece.type === 'kind');
-    const isPlain = piece => piece.type === 'kind' && kind && PERSON.test(kind.text) && PLAIN_PERSON.test(piece.text);
-    fresh = fresh.filter(piece => !isPlain(piece));
+    const person = kind && PERSON.test(kind.text) ? kind.text : '';
+    const told0 = all.find(piece => piece.type === 'kind' && PERSON.test(piece.text))?.text ?? '';
+    // ("Old man" over "Young man" is another age)
+    if (person && told0 && ((OLD.test(told0) && YOUNG.test(person)) || (YOUNG.test(told0) && OLD.test(person)))) return null;
+    const fresh = all.filter(piece => !(piece.type === 'kind' && person && PLAIN_PERSON.test(piece.text)));
     const parts = old.filter(piece => piece.type === 'body');
+    const whole = fresh.some(piece => piece.type === 'kind');
     // (it says what they are and every part held: a whole new look, in its own words)
     const saidParts = new Set(fresh.flatMap(piece => piece.parts));
-    if (fresh.some(piece => piece.type === 'kind') && parts.every(piece => piece.parts.length && piece.parts.every(part => saidParts.has(part)))) return null;
+    if (whole && parts.every(piece => piece.parts.length && piece.parts.every(part => saidParts.has(part)))) return null;
     // (words of no part this reader knows, "frost on her cuffs", are only for now, unless the line also says what they are)
-    const whole = fresh.some(piece => piece.type === 'kind');
     const told = fresh.map(piece => (piece.type === 'body' ? { ...piece, how: piece.parts.length || whole ? meets(piece, parts) : 'style' } : piece));
+    const retold = told.filter(piece => piece.how === 'retold');
     // ("Tall woman" says her height too)
     const replaced = new Set(told.flatMap(piece => (piece.how === 'replaces' ? piece.parts : piece.type === 'kind' ? partsOf(piece.text) : [])));
-    const kept = old.filter(piece => (piece.type === 'kind' ? !told.some(next => next.type === 'kind') : !piece.parts.some(part => replaced.has(part))));
-    const added = told.filter(piece => piece.type === 'kind' || piece.how === 'replaces' || piece.how === 'adds');
+    const kept = old.filter(piece => (piece.type === 'kind' ? !whole : !piece.parts.some(part => replaced.has(part)) && !retold.some(next => meets(next, [piece]) === 'retold')));
+    const added = told.filter(piece => piece.type === 'kind' || ['replaces', 'adds', 'retold'].includes(piece.how));
     const rest = told.filter(piece => piece.type === 'clothes' || piece.type === 'passing' || piece.how === 'style');
-    if (!added.length) return { body: upper(joined(old)), rest: joined(rest), changed: false };
-    if (!kept.length) return rest.length ? { body: upper(joined(added)), rest: joined(rest), changed: true } : { body: line, rest: '', changed: true };
+    if (!added.length) return { body: upper(joined(old, own)), rest: joined(rest), changed: false };
+    if (!kept.length) return { body: rest.length ? upper(joined(added)) : line, rest: joined(rest), changed: true };
     const order = [...added.filter(piece => piece.type === 'kind'), ...kept, ...added.filter(piece => piece.type !== 'kind')];
-    while (order.length > 1 && joined(order).length + joined(rest).length + 2 > max) order.splice(order.findLastIndex(piece => kept.includes(piece)) > 0 ? order.findLastIndex(piece => kept.includes(piece)) : order.length - 1, 1);
-    return { body: upper(joined(order)), rest: joined(rest), changed: true };
+    const room = () => joined(order, own).length + joined(rest).length + 2 <= max;
+    for (let at = order.length - 1; at > 0 && !room(); at -= 1) if (kept.includes(order[at])) order.splice(at, 1);
+    return { body: upper(joined(order, own)), rest: joined(rest), changed: true };
 }
 
 /** The whole text of a form's look after the line `said` (the line itself when it is the whole look). */
 export function keptFormLook(held, said, options = {}) {
     const got = keepBody(held, said, options);
-    if (!got) return said;
-    return [got.body, got.rest].filter(Boolean).join('; ');
+    return got ? [got.body, got.rest].filter(Boolean).join('; ') : said;
 }

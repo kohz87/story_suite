@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
 import { unmarked } from '../modules/skills/skills-pass-helpers.js';
-import { bodyOf, keptFormLook } from '../../modules/people/appearance/keep-body.js';
+import { keptFormLook, splitBody } from '../../modules/people/appearance/keep-body.js';
 
 const BODY = 'Young woman of about eighteen, medium height, slim waist, broad hips, oval face, amber eyes, copper hair to her waist';
 const HELD = `${BODY}; a blue wool dress with a torn collar`;
@@ -37,8 +37,38 @@ test('a line that says part of the body changes that part only; a scar or a lost
 });
 
 test('clothes first, or "naked", never hides the body', () => {
-    assert.equal(bodyOf('Young woman in a blue dress, broad hips, copper hair'), 'Young woman, broad hips, copper hair');
-    assert.equal(bodyOf('Naked young woman, copper hair'), 'Copper hair');
+    assert.deepEqual(splitBody('Young woman in a blue dress, broad hips, copper hair'), { body: 'Young woman, broad hips, copper hair', rest: 'in a blue dress' });
+    assert.equal(splitBody('Young woman in a blue dress with copper hair and amber eyes').body, 'Young woman, copper hair, amber eyes');
+    assert.deepEqual(splitBody('Naked young woman, copper hair'), { body: 'Young woman, copper hair', rest: 'Naked' });
+    assert.equal(splitBody('Black wolf with velvet fur, hooded eyes, a harness').body, 'Black wolf, velvet fur, hooded eyes');
+});
+
+test('the same part told again and again does not pile up', () => {
+    const after = (held, lines) => lines.reduce((look, line) => keptFormLook(look, line), held);
+    assert.equal(after(HELD, ['copper hair in a braid, a red gown', 'copper hair in a loose bun, a coat', 'amber eyes half shut, a coat', 'Wearing a coat']), `${BODY}; Wearing a coat`);
+    assert.equal(after('Tall man, black hair', ['A fresh scar across his left cheek, a coat', 'A healing scar across his cheek, a coat', 'A thin white scar down his cheek, a coat']), 'Tall man, black hair, A thin white scar down his cheek; a coat');
+    assert.equal(keptFormLook('Young man, black hair', 'Old man, white hair, a robe'), 'Old man, white hair, a robe');
+    assert.equal(keptFormLook('Young man, black hair', 'In an aged leather coat'), 'Young man, black hair; In an aged leather coat');
+});
+
+test('hair and eyes with their colour are the body, however they are worn; a new colour sticks', () => {
+    const plain = 'Stout young woman, long brown hair braided tight, tired grey eyes';
+    assert.equal(keptFormLook(plain, 'In a red gown'), `${plain}; In a red gown`);
+    const white = keptFormLook('Tall woman, lean build, copper hair, grey eyes', 'Short white hair tied back, a red gown');
+    assert.equal(keptFormLook(white, 'In a green cloak'), 'Tall woman, lean build, grey eyes, Short white hair tied back; In a green cloak');
+    assert.equal(splitBody('Old man with wool-white hair, stained teeth, a bent back').rest, '');
+    assert.equal(splitBody('Grey cat with white socks, green eyes').body, 'Grey cat, green eyes');
+});
+
+test('a stored Look is all body: an outfit leaves every word of it, a part said anew takes only that part', async () => {
+    const look = 'Human woman, about 155 cm: slight and wiry. Pale from the forge, lamp-soot ground into her knuckles. Long, straight brown hair worn like a veil; a timid smile. Her breath leaves frost';
+    const s = await begin({ ...PLAIN, overallAppearance: look });
+    await s.say(['~ npc Pim | look: Dark circles under her eyes, a red gown']);
+    assert.equal(her(s).overallAppearance, look);
+    await s.say(['~ npc Pim | look: Short white hair, a red gown']);
+    assert.doesNotMatch(her(s).overallAppearance, /brown hair/);
+    assert.match(her(s).overallAppearance, /lamp-soot ground into her knuckles.*a timid smile\. Her breath leaves frost.*Short white hair/);
+    same(s);
 });
 
 test('growth, another age or another apparent age is the whole look', () => {
