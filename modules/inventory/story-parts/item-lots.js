@@ -1,7 +1,7 @@
 // Which lots of an item a story line means (static rule mark `itemLots`, owner 12 Dec): a thing can lie in several stacks (loose, in a bag, on a mount, with
 // a companion, or two in one bag with different notes), while the prompt tells the ones that lie together as one. One rule for `- item` and `~ item`: the
-// lots the line names first (`from:` a person, a place, a bag or a mount; `in:` or `on:` a bag or a mount), then yours before a companion's, then loose
-// before packed. Stacks are never joined here, so a deleted reply leaves every other reply's loss as it was.
+// lots the line names first (`from:` a person, a place, a bag or a mount; `in:` or `on:` a bag or a mount), then yours before a companion's, then what is not
+// worn, then loose before packed. Stacks are never joined here, so a deleted reply leaves every other reply's loss as it was.
 
 import { foldKey } from '../../../core/text.js';
 import { labelOf } from '../../scene/domains/common.js';
@@ -40,7 +40,7 @@ function inOrder(ctx, inv, stacks, line) {
     if (stacks.length < 2) return stacks;
     const named = naming(ctx, inv, line);
     const rank = new Map(stacks.map(stack => [stack, [
-        named(stack), stack.equipped === null ? 0 : 1, (stack.owner ?? 'party') === 'party' ? 0 : 1, holderOf(inv, stack) === null && stack.on === undefined ? 0 : 1,
+        named(stack), (stack.owner ?? 'party') === 'party' ? 0 : 1, stack.equipped === null ? 0 : 1, holderOf(inv, stack) === null && stack.on === undefined ? 0 : 1,
     ]]));
     return [...stacks].sort((a, b) => {
         const [x, y] = [rank.get(a), rank.get(b)];

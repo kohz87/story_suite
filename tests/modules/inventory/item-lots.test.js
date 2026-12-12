@@ -241,5 +241,9 @@ test('a companion\'s count, a from: that fits no lot, and worn ones', async t =>
   assert.equal(torches(), 7);
   await host.send('Count.', reply('Count.', ['~ item Pitch torch | qty: 7']));
   assert.equal(torches(), 7);
+  await host.send('Wren.', reply('Wren packs spares; you light two lamps.', ['+ item Tin lamp | qty: 3 | to: Wren', '+ item Tin lamp | qty: 2 | equipped: hand']));
+  const lamps = () => stacksNamed(host, 'Tin lamp').map(stack => [stack.owner, stack.qty, stack.note]).sort();
+  await host.send('Dim.', reply('One goes out.', ['~ item Tin lamp | qty: 1', '~ item Tin lamp | note: guttering']));
+  assert.deepEqual(lamps(), [['npc_wren0001', 3, ''], ['party', 1, 'guttering']], 'yours though worn, never the companion\'s');
   await same(t, host, 'whose');
 });
