@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Skills: rolling an ordinary skill you do not have yet (stealth, perception, persuasion) now adds it at Novice with a short description, and that roll already counts toward it; before, such rolls taught nothing.
+- Skills: the narrator is now asked to check, before it ends a reply, which of your skills were used, so a kill, escape or find made with one is less often left without practice.
 - NPC State: repeating yourself no longer turns people against you. Helping or protecting someone again still counts; repeated praise, gifts, flirting or threats wear down to nothing, but never cost trust.
 - Bag: the narrator is now asked to take off things you sell or give away, not only what is used up or lost, and to count food in bags and on mounts when days pass.
 - Bag: using up, selling or updating things now works when they are in two lots, on a cart or mount nearby, stored at a place the story names, or kept by a companion; before, the change was often refused.

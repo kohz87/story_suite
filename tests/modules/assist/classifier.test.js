@@ -96,7 +96,7 @@ test('on, with an uncertain action: one call, then the pre-roll command and the 
         lines: [CHAIN_LINE],
         commands: [{
             type: PRECHECK,
-            payload: { key: keyOf(1, ACTION), lines: [{ op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }], rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true },
+            payload: { key: keyOf(1, ACTION), lines: [{ op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }], rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true, rollTeaches: true },
         }],
     });
 });

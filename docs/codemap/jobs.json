@@ -1,4 +1,9 @@
 {
+  "modules/skills/ordinary.js": "The ordinary skills a roll may teach: which of a check's words is one, how its name is written, its short ready-made description, and whether a row still reads as the roll wrote it.",
+  "modules/skills/roll-learn.js": "The skills.rolled command (rule mark rollTeaches): a check of the reader's for an ordinary skill they lack adds it at Novice after the die; never refuses a word, so the check stands.",
+  "modules/skills/learn-rolled.js": "Fills in a skill a roll added from a story's + skill line: its description, cost and a higher rank, keeping the practice it has.",
+  "tests/modules/skills/roll-teaches.test.js": "Tests the rollTeaches mark on the real host: a pre-roll and a check line add the skill with its practice, the + skill line fills it in, a roll not reached takes it back, older replies teach nothing, replay equals live.",
+  "tests/modules/skills/ordinary.test.js": "Tests which check words are an ordinary skill, how they are written, and their short descriptions.",
   "modules/inventory/story-parts/item-lots.js": "Chooses which stacks a - item or ~ item line means under the itemLots mark: those it names by from:, in: or on:, then yours, then loose; a ~ line changes the lots that lie together as one, and what is stored at the from: place or on a mount standing at the scene's place is in reach.",
   "modules/inventory/story-parts/item-keepsake-loss.js": "Takes a keepsake off a companion's list for a - item line under the itemLots mark: the person from: names, else the one travelling person who keeps it.",
   "tests/modules/inventory/item-lots.test.js": "Tests the itemLots mark: lots on one cart change as one, named and loose lots first, stored things by from:, a halted mount's load, a companion's keepsake lost, an older reply refused as before; replay equals live.",

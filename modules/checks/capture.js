@@ -62,6 +62,8 @@ export function applyCheck(ctx, line) {
     if (pass) payload.skillsPass = true;
     // (static mark normalWord: the reply's own, or a pre-roll's line made under it)
     if (ctx.carrier?.rules?.includes('normalWord') === true || line?.normalWord === true) payload.normalWord = true;
+    // (static mark rollTeaches: the same; only for a skill the line names, never a bare stat)
+    if (skill && (ctx.carrier?.rules?.includes('rollTeaches') === true || line?.rollTeaches === true)) payload.rollTeaches = true;
     if (dc !== undefined) payload.dc = dc;
     // (a pre-rolled list numbers its rolls: precheck-chain.js)
     if (Number.isSafeInteger(line?.chain)) payload.chain = line.chain;

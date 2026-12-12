@@ -35,7 +35,7 @@ function knownEvidence(ctx, id) {
 
 /** Checks the payload's shape and returns the skill words. */
 function checkPayload(ctx, payload) {
-    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass', 'normalWord', 'chain'];
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass', 'normalWord', 'rollTeaches', 'chain'];
     if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
     const extra = Object.keys(payload).find(key => !keys.includes(key));
     if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
@@ -45,6 +45,7 @@ function checkPayload(ctx, payload) {
     if (payload.rankFromTwo !== undefined && payload.rankFromTwo !== true) ctx.fail('INVALID', 'rankFromTwo is true or left out.');
     if (payload.skillsPass !== undefined && payload.skillsPass !== true) ctx.fail('INVALID', 'skillsPass is true or left out.');
     if (payload.normalWord !== undefined && payload.normalWord !== true) ctx.fail('INVALID', 'normalWord is true or left out.');
+    if (payload.rollTeaches !== undefined && payload.rollTeaches !== true) ctx.fail('INVALID', 'rollTeaches is true or left out.');
     if (payload.chain !== undefined && !(Number.isSafeInteger(payload.chain) && payload.chain >= 1 && payload.chain <= 5)) ctx.fail('INVALID', 'chain is a roll number from 1 to 5.');
     if (payload.tried !== undefined && (typeof payload.tried !== 'string' || payload.tried.length > 200)) ctx.fail('INVALID', 'tried is at most 200 characters.');
     if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
@@ -103,7 +104,8 @@ export function checksRoll(ctx, payload) {
         target = identity.ok && isRecord(identity.value) && typeof identity.value.name === 'string' ? identity.value.name : null;
     }
     // The reader rolls when nobody else is named (the default actor is the reader's own set-up).
-    const use = skillUse(ctx, { enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, dc, pass, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
+    // (static mark rollTeaches, or a pre-roll made under it: capture.js puts it in the payload)
+    const use = skillUse(ctx, { teaches: payload.rollTeaches === true, enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, dc, pass, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
     let parts = [...standaloneParts(actor, stat, skill), ...use.parts];
     // (the social answer is how a person feels about the reader, so it is not added to another person's roll)
     if (!person && target !== null && settings.social !== false) {
@@ -128,9 +130,9 @@ export function checksRoll(ctx, payload) {
     for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
     // (what the roll taught, for the reply's Rolls: "practice +5"; kept on the row only when it taught something. `spent`: the wound a try
     // at Spent cost under skillsPass, told with the result)
-    const { taught, told, spent, undo } = use.practise({ check: id, band }) ?? {};
+    const { taught, told, spent, undo, learned } = use.practise({ check: id, band }) ?? {};
     // (a numbered pre-roll keeps its number, and what it did beyond the row, for `- check <number> — not reached`: unreached.js)
-    if (payload.chain !== undefined) Object.assign(log[id], { chain: payload.chain }, undo ? { undo } : {});
+    if (payload.chain !== undefined) Object.assign(log[id], { chain: payload.chain }, undo ? { undo } : {}, learned ? { learned } : {});
     // (a companion's is kept on the row only under skillsPass: an older reply's Re-read stores the row it stored)
     if (taught && (!person || pass)) log[id].practice = taught;
 

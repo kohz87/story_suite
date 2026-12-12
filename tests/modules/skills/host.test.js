@@ -11,10 +11,10 @@ test("a reader's and a companion's checks add the rank and grow the skill, and r
     const [mine, theirs, none] = checks(host);
     assert.deepEqual([mine.who, added(mine)], ['You', [['Archery (Adept)', 6]]]);
     assert.deepEqual([theirs.who, added(theirs)], ['Sai', [['Lightning (Apprentice)', 4]]]);
-    assert.deepEqual(none.parts, [], 'a skill nobody has adds nothing');
+    assert.deepEqual(none.parts, [], 'a skill the reader does not have adds no bonus to its first roll');
     const paid = row => (row.band === 'failure' ? 5 : row.band === 'great' || (row.band === 'success' && row.dc > 14) ? 20 : 10);
     const expected = (row, base, weight) => Math.round(paid(row) * weight / 100) + base;
-    assert.deepEqual(skills(host), { Archery: ['Adept', expected(mine, 0, 90)] });
+    assert.deepEqual(skills(host), { Archery: ['Adept', expected(mine, 0, 90)], Swimming: ['Novice', paid(none)] });
     assert.deepEqual([sai(host).rank, sai(host).progress], [1, expected(theirs, 0, 100)]);
     live('checks');
 
@@ -36,7 +36,7 @@ test("a reader's and a companion's checks add the rank and grow the skill, and r
     await host.send('We rest.', reply('Days pass.', '~ train Archery | sessions: 5'));
     assert.deepEqual(host.turn.problems().filter(problem => !problem.quiet), []);
     assert.equal(skills(host).Archery[1], kept[0].Archery[1] + 1, 'no days passed: one session counts, weighted 90%');
-    assert.match(JSON.stringify((await host.send('Go on.', 'You go on.')).request.chat), /Your skills: Archery \(Adept\)\./u);
+    assert.match(JSON.stringify((await host.send('Go on.', 'You go on.')).request.chat), /Your skills: Archery \(Adept\), Swimming \(Novice\)\./u);
     live('training');
 
     const before = skills(host).Archery[1];

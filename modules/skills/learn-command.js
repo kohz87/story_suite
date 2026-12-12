@@ -5,7 +5,8 @@
 import { MAX_SKILLS, SKILL_ID } from './ids.js';
 import { RANK_NAMES } from './ranks.js';
 import { isRecord } from './shape.js';
-import { skillRow } from './row.js';
+import { skillRow, standingOf } from './row.js';
+import { fillRolled } from './learn-rolled.js';
 import { skillFields } from './fields.js';
 import { findSkill, skillsOf } from './state.js';
 import { draftSkills } from './draft.js';
@@ -33,17 +34,26 @@ export function learnSkill(ctx, payload) {
         if (!EVIDENCE.test(payload.evidence ?? '')) ctx.fail('INVALID', 'skills.learn needs the evidence it stands on.');
         if (!ctx.claim(`skills:learn:${payload.evidence}:${fields.name.toLowerCase()}`)) ctx.fail('REFUSED', 'That skill was already taught by this reply.');
     }
-    if (findSkill(slice, { name: fields.name })) ctx.fail('REFUSED', `The reader already has ${fields.name}.`);
+    const held = findSkill(slice, { name: fields.name });
+    const filled = held && !isReader ? fillRolled(ctx, slice, held, fields) : null;
+    if (filled) return learned(filled, standingOf(filled).rank, true);
+    if (held) ctx.fail('REFUSED', `The reader already has ${fields.name}.`);
     if (skillsOf(slice).length >= MAX_SKILLS) ctx.fail('LIMITED', `The reader can keep at most ${MAX_SKILLS} skills.`);
     const id = idFrom(ctx, 'sk', slice.skills);
     if (!SKILL_ID.test(id)) ctx.fail('FAILED', 'No skill id.');
     const row = skillRow({ id, name: fields.name, description: fields.description ?? '', cost: fields.cost ?? 'free', rank: fields.rank ?? 0 });
     slice.skills[id] = row;
-    const result = { skill: id, name: row.name, rank: fields.rank ?? 0, cost: row.cost };
-    if (isReader) remember(slice.writes, payload.write, fingerprint, result);
+    const done = learned(row, fields.rank ?? 0, !isReader);
+    if (isReader) remember(slice.writes, payload.write, fingerprint, done.data.v2.result);
+    return done;
+}
+
+/** What a learned skill's receipt says. */
+function learned(row, rank, narrate) {
+    const result = { skill: row.id, name: row.name, rank, cost: row.cost };
     return {
         summary: `${row.name} learned: ${RANK_NAMES[result.rank]}, ${row.cost}.`,
-        narrate: !isReader,
-        data: { v2: { key: `skills.learn:${id}`, result }, card: { line: `New skill: ${row.name} (${RANK_NAMES[result.rank]})` } },
+        narrate,
+        data: { v2: { key: `skills.learn:${row.id}`, result }, card: { line: `New skill: ${row.name} (${RANK_NAMES[result.rank]})` } },
     };
 }
