@@ -31,6 +31,8 @@ import { saysBag, makeBags } from './item-bag.js';
 import { loadOnMount } from './item-load.js';
 import { carriedNow, storedFor } from './item-stored.js';
 import { isAmmunition, asAmmunition } from '../ammunition.js';
+import { lossLots, lotMeant } from './item-lots.js';
+import { loseKeepsake } from './item-keepsake-loss.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -82,6 +84,14 @@ export function captureItem(ctx, line, env) {
     // wallet, as the coin lines read the same words (B-a1-7).
     const currency = currencyIn(ctx);
     if (isCurrencyName(name, currency) || countedMoney(name, currency)) return itemAsCoin(ctx, line, env, currency);
+    // (owner, 12 Dec: a thing a companion keeps is lost from their keepsakes; only for a reply made with the rule)
+    const lotsRule = marked(ctx, 'itemLots');
+    if (lotsRule && line.op === '-') {
+        const known = resolveDef(inv, name);
+        const mine = known.status === 'found' && Object.values(inv.stacks).some(stack => stack.def === known.id);
+        const lost = loseKeepsake(ctx, line, name, lineQty(ctx, line, 1), !mine);
+        if (lost) return lost;
+    }
     // (owner, 3 Dec: a `-`/`~` line whose name is no item's is the one near item in its reach; only for a reply made with the rule)
     const near = nearItem(ctx, inv, line.op, name);
     if (near) {
@@ -170,7 +180,9 @@ export function captureItem(ctx, line, env) {
         if (!carried.length && place !== null && marked(ctx, 'itemsHere2') && Object.values(inv.stacks).some(stack => stack.def === def.id && stack.place === place)) {
             return { summary: `${def.name} is already at ${place}.`, data: { def: def.id, place }, narrate: false };
         }
-        const held = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
+        const within = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
+        // (owner, 12 Dec: the lots the line names first, what is stored at its `from:` place, a mount's load where the scene is)
+        const held = lotsRule && place === null ? lossLots(ctx, inv, line, def.id, within) : within;
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
         if (!have) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
         if (have < qty) ctx.fail('NOT_ENOUGH', shortOf(def.name, have));
@@ -242,8 +254,8 @@ export function captureItem(ctx, line, env) {
             const here = !carried.length && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
             const held = !here.length && cart3 ? stored() : here;
             if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
-            if (held.length > 1) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
-            const stack = held[0];
+            const stack = held.length === 1 ? held[0] : lotsRule ? lotMeant(ctx, inv, def, held, line) : null;
+            if (!stack) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
             if (qty !== null) refuseBound(ctx, inv, stack);
             if (note !== null) {
                 stack.note = trimText(note, MAX_NOTE);

@@ -21,7 +21,7 @@ import { mountStands, standOf } from '../mount-load.js';
 import { condText, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply, upkeepCue } from './supply.js';
-import { carriedPhrases, keepsakePhrases, placePhrases, SEG } from './tail-groups.js';
+import { carriedPhrases, keepsakePhrases, placePhrases } from './tail-groups.js';
 
 // Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed: "Wolf-Meat ×4 (two lean haunches; two more)".
 // Only stacks of one kind, key items apart from the rest, never equipment (each piece is its own); a different condition stays apart. The notes that
@@ -117,7 +117,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
             const main = pack(label, phrases, Math.max(0, room));
             lines.push(...main.lines);
             room -= main.used;
-            const rest = pack(`Also ${name.toLowerCase()}`, phrases.slice(main.taken).map(phrase => phrase.replace(SEG, '')), Math.max(0, spare));
+            const rest = pack(`Also ${name.toLowerCase()}`, phrases, Math.max(0, spare), main.taken);
             optional.push(...rest.lines);
             spare -= rest.used;
             more += phrases.length - main.taken - rest.taken;

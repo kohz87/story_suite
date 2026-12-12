@@ -219,4 +219,8 @@ export const RULE_LINES = Object.freeze({
     // look as Wears (NPC State meters/npc-lines-parts/form-keep.js); a `look:` line keeps the body it does not restate (a clothes-only line swaps the outfit), unless
     // it says they grew (NPC State appearance/keep-body.js). Static: an older reply writes the line as the whole look, as before.
     keepsBody: () => false,
+    // (owner, 12 Dec) an item in several lots: `~ item` changes the lots that lie together as one, `- item` and `~ item` take the lots the line names (`from:`,
+    // `in:`, `on:`) first, then yours, then loose; `- item … | from: <place>` takes what is stored there; a mount's load is in reach where the mount stands;
+    // a thing a companion keeps can be lost (inventory story-parts/item-lots.js, item-keepsake-loss.js). Static: an older reply is refused as it was.
+    itemLots: () => false,
 });

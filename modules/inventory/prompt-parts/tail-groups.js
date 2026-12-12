@@ -1,13 +1,11 @@
 // The inventory tail's Bag v4 phrases (H22): what one person carries with what is in or on each of their carriers ("Crock, Fresh boar meat;
 // in Leather pack: Brass shears, Oatcake rations ×4"), a companion's keepsakes ("Herb satchel [her own]"), and what is at a place ("Grey
-// mule, carrying Fishing net"). A phrase that starts a carrier's part begins with SEG: the packer joins it with "; " (packing.js). Pure over
+// mule, carrying Fishing net"). A phrase that starts a carrier's part is a partPhrase: the packer joins it with "; " (packing.js). Pure over
 // the listItems rows.
 
 import { itemPhrase } from './phrases.js';
 import { carrierOf } from '../carrier-of.js';
-
-/** The mark a phrase that starts a carrier's part begins with. */
-export const SEG = '\u0001';
+import { partPhrase } from './packing.js';
 
 const OWN = Object.freeze({ male: 'his own', female: 'her own' });
 
@@ -30,7 +28,7 @@ export function carriedPhrases(inventory, rows, { asOne = list => list, noteChar
     const kind = carrierOfRow(inventory, box)?.kind === 'mount' ? 'on' : 'in';
     const own = rows.filter(row => inside(row) === holder);
     const phrases = asOne(own.filter(row => !holds(row))).map(row => itemPhrase(row, noteChars));
-    if (phrases.length) out.push(`${SEG}${kind} ${box.name}: ${phrases[0]}`, ...phrases.slice(1));
+    if (phrases.length) out.push(partPhrase(`${kind} ${box.name}`, phrases[0]), ...phrases.slice(1));
     for (const row of own.filter(holds)) part(row.stack);
   };
   const free = rows.filter(row => !inside(row) && !holds(row));
@@ -38,7 +36,7 @@ export function carriedPhrases(inventory, rows, { asOne = list => list, noteChar
   // (what is loaded on a story mount travelling with you: "on Piebald ox: Dried plums ×3")
   for (const name of [...new Set(free.map(mountOf).filter(Boolean))]) {
     const phrases = asOne(free.filter(row => mountOf(row) === name)).map(row => itemPhrase(row, noteChars));
-    out.push(`${SEG}on ${name}: ${phrases[0]}`, ...phrases.slice(1));
+    out.push(partPhrase(`on ${name}`, phrases[0]), ...phrases.slice(1));
   }
   for (const row of rows.filter(row => !inside(row) && holds(row))) part(row.stack);
   return out;

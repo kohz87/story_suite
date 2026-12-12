@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: using up, selling or updating things now works when they are in two lots, on a cart or mount nearby, stored at a place the story names, or kept by a companion; before, the change was often refused.
+- Bag: the narrator is now told which bag or mount a thing is in on every line of a long list, so things in a sack no longer read as loose.
 - NPC State: when the story only changes someone's clothes, the dossier now swaps the outfit and keeps their face, hair and build; it used to lose whatever the new line left out.
 - NPC State: someone who takes another shape for the first time (a dragon turning human) keeps their own body's look in the dossier, and gets it back when they change back.
 - Arsveil-Type0 0.1.13: Auvoth now eats from the Depths; when the seals strain the gates shut, the harvest stops and food in Auvoth costs double until the gates open again; import the pack again.
