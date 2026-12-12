@@ -216,6 +216,7 @@ export const RULE_LINES = Object.freeze({
     // (behind its present lines), so a person that reply makes takes it; never a line written after it (people meters/npc-meters-parts/part.js, notes/npc-notes-kinds-parts/grammar.js; core/turn/capture-each.js). Static: an older reply runs its lines in the order it did.
     npcFirst: () => false,
     // (owner, 12 Dec) `~ npc Name | form: …` into a different body puts a blank Look's body words there first, and `form: own` does not leave that form's
-    // look as Wears (NPC State meters/npc-lines-parts/form-keep.js). Static: an older reply writes the form only, as before.
-    formKeepsLook: () => false,
+    // look as Wears (NPC State meters/npc-lines-parts/form-keep.js); a `look:` line keeps the body it does not restate (a clothes-only line swaps the outfit), unless
+    // it says they grew (NPC State appearance/keep-body.js). Static: an older reply writes the line as the whole look, as before.
+    keepsBody: () => false,
 });

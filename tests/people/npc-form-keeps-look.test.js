@@ -1,5 +1,5 @@
 // A creature met by `+ npc` has its look in the one look field, and NPC State then keeps the look shown now there: taking another form lost its own body
-// (rule mark formKeepsLook). The own look goes to the Look first; going back never leaves the form's look as Wears. Replay equals live. Made-up names.
+// (rule mark keepsBody). The own look goes to the Look first; going back never leaves the form's look as Wears. Replay equals live. Made-up names.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suite, dossiers } from './helpers/pacing-suite.js';
@@ -63,9 +63,9 @@ test('a look the reader locked stays as it is', async () => {
     assert.equal(JSON.stringify(her(s)), before);
 });
 
-test('without formKeepsLook the Look stays blank, as before, live and on Re-read', async () => {
+test('without keepsBody the Look stays blank, as before, live and on Re-read', async () => {
     const s = await begin(BEASTS[0][1]);
-    const restore = unmarked(s.host, 'formKeepsLook');
+    const restore = unmarked(s.host, 'keepsBody');
     const at = await s.say([`~ npc Pim | form: Human twin | look: ${PERSON}`]);
     restore();
     assert.equal(her(s).overallAppearance || '', '');

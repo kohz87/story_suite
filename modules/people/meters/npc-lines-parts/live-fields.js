@@ -110,7 +110,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     // look only.
     const keepsWear = ctx.carrier?.rules?.includes('formKeepsWear') === true;
     if (based) {
-        const fieldsOfLook = baseLookFields(set.appearance, formed?.own ? { ...dossier, currentForm: '', currentFormUnknown: false } : dossier, ctx.carrier.rules);
+        const fieldsOfLook = baseLookFields(set.appearance, formed?.own ? { ...dossier, currentForm: '', currentFormUnknown: false } : dossier, ctx.carrier.rules, { aged: Boolean(dossier.apparentAge) && set.apparentAge !== undefined && set.apparentAge !== dossier.apparentAge });
         Object.assign(set, fieldsOfLook);
         if (keepsWear && fieldsOfLook?.formLook !== undefined) delete set.appearance;
     }
@@ -128,8 +128,8 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         set.formLook = set.appearance;
         if (keepsWear) delete set.appearance;
     }
-    // (rule mark `formKeepsLook`, ./form-keep.js: their own body is in the Look before another body's form, and that form's look is not their Wears after it)
-    if (ctx.carrier?.rules?.includes('formKeepsLook')) Object.assign(set, formKeepFields(set, dossier, ctx.carrier.rules));
+    // (rule mark `keepsBody`, ./form-keep.js: their own body is in the Look before another body's form, and that form's look is not their Wears after it)
+    if (ctx.carrier?.rules?.includes('keepsBody')) Object.assign(set, formKeepFields(set, dossier, ctx.carrier.rules));
     let wrote = false;
     const stored = [];
     if (fields.mood !== undefined) {

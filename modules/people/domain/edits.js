@@ -14,6 +14,7 @@ import { inferNpcIdentityKind } from '../core/core-identity.js';
 import { renamedNames } from '../meters/npc-lines-parts/rename.js';
 import { carryAgeToForms } from '../appearance/appearance-physical-parts/age-carry.js';
 import { writeForm } from './form-write.js';
+import { keepBody } from '../appearance/keep-body.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -59,12 +60,13 @@ function writeAlias(record, text) {
     record.aliases = [...aliases, text];
 }
 // `formLook` (rule mark lookForm) is the look of the named form the person is in now, in place of that form's old look.
-function writeFormLook(record, text) {
+// `keep` (rule mark keepsBody): the look to store from the form's held look and the line's.
+function writeFormLook(record, text, keep) {
     const key = String(record.currentForm ?? '').trim().toLowerCase();
     const forms = Array.isArray(record.appearanceForms) ? record.appearanceForms : [];
     const at = key ? forms.findIndex(form => String(form?.name ?? '').trim().toLowerCase() === key) : -1;
     // (a form on their own body holds only its change: a look line for one goes to the Look, lookBase, never into the form)
-    if (text && at >= 0 && forms[at]?.body !== 'same') record.appearanceForms = carryAgeToForms(forms.map((form, index) => (index === at ? { ...form, appearance: text } : form)), record.currentForm, forms[at].appearance, text);
+    if (text && at >= 0 && forms[at]?.body !== 'same') record.appearanceForms = carryAgeToForms(forms.map((form, index) => (index === at ? { ...form, appearance: keep(form.appearance, text) } : form)), record.currentForm, forms[at].appearance, text);
 }
 function writeKeepsake(record, text) {
     if (text.startsWith('-')) {
@@ -87,6 +89,9 @@ export function peopleEdits(domain) {
                 const record = recordOf(ctx, domain, payload.id);
                 const before = clone(record);
                 const formed = names.includes('form');
+                // (rule mark keepsBody: a look line keeps the body it does not restate, unless the line gives another age they look)
+                const aged = names.includes('apparentAge') && Boolean(before.apparentAge) && fields.apparentAge !== before.apparentAge;
+                const keep = ctx.carrier?.rules?.includes('keepsBody') ? (held, said) => keepBody(held, said, { aged }) : (held, said) => said;
                 // `name` renames (npc-lines-parts/rename.js has refused a bad one); last, so an `aka` of the same write is among the other names it keeps.
                 for (const name of [...names].sort((a, b) => (a === 'name') - (b === 'name'))) {
                     if (name === 'name') {
@@ -100,9 +105,9 @@ export function peopleEdits(domain) {
                     if (name === 'keepsake') { if (fields.keepsake) writeKeepsake(record, fields.keepsake); continue; }
                     if (name === 'aka') { if (fields.aka) writeAlias(record, fields.aka); continue; }
                     // `form` (rule mark npcForm, ./form-write.js) writes the form with its look and the form they are in, in place of formLook and currentForm.
-                    if (name === 'form') { writeForm(record, fields.form ?? '', fields.formLook ?? ''); continue; }
+                    if (name === 'form') { writeForm(record, fields.form ?? '', fields.formLook ?? '', keep); continue; }
                     if (formed && (name === 'formLook' || name === 'currentForm')) continue;
-                    if (name === 'formLook') { writeFormLook(record, fields.formLook); continue; }
+                    if (name === 'formLook') { writeFormLook(record, fields.formLook, keep); continue; }
                     if (fields[name] === null || fields[name] === '') delete record[name];
                     else record[name] = fields[name];
                     // (only a `toward:` line writes the summary here: the same write marks it as the story's own sentence)

@@ -1,4 +1,4 @@
-// What a `form:` label keeps of the person's own body (rule mark formKeepsLook; owner, 12 Dec: two hatchlings lost their dragon look on taking a human
+// What a `form:` label keeps of the person's own body (rule mark keepsBody; owner, 12 Dec: two hatchlings lost their dragon look on taking a human
 // shape). A person met by `+ npc` has their whole look in the one look field (`appearance`) with the Look blank, and in a different body's form NPC State
 // keeps the look shown now in that field. So before such a form their own body goes to the Look, and after it the form's look is not left as their Wears.
 import { normalizeAppearanceModel } from '../../appearance/appearance-model.js';

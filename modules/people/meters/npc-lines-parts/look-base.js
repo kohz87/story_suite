@@ -7,14 +7,18 @@ import { withSplitLook } from '../../appearance/appearance-fill.js';
 import { normalizeAppearanceModel } from '../../appearance/appearance-model.js';
 import { formKey, stripOverallPrefix } from '../../appearance/appearance-text.js';
 import { CHANGEABLE_PRESENTATION } from '../../appearance/appearance-physical.js';
+import { clothesOnly, keepBody } from '../../appearance/keep-body.js';
 
 // The words that start what someone wears inside one clause of a look line.
 export const WEAR_CUT = /\s+(tucked (?:inside|into)|dressed in|clad in|garbed in|wrapped in|wearing)\s+/gi;
 // (the same words anywhere, the line's start too, for lookBodyless: a line that wears something is never taken whole as the Look)
 const WEARS = /(?:^|\s)(?:tucked (?:inside|into)|dressed in|clad in|garbed in|wrapped in|wearing)\s/i;
 
+// (a raw current form the read folds away, "Human", is cleared so the Look and Wears written here are what shows)
+const withCleared = (fields, model, dossier) => (!model.currentForm && String(dossier?.currentForm ?? '').trim() ? { ...fields, currentForm: null } : fields);
+
 /** The fields a look line `text` writes for `dossier` under lookBase: { overallAppearance, appearance, currentForm? } or { formLook }, or null (as before). */
-export function baseLookFields(text, dossier, rules = []) {
+export function baseLookFields(text, dossier, rules = [], { aged = false } = {}) {
     const model = normalizeAppearanceModel(dossier ?? {});
     const form = model.currentForm ? model.appearanceForms.find(item => formKey(item.name) === formKey(model.currentForm)) : null;
     if (form?.body === 'own') return { formLook: text };
@@ -27,8 +31,11 @@ export function baseLookFields(text, dossier, rules = []) {
     // first words, the dead) and with no clothing, gear or condition word is their Look.
     // (a line lookWear cut at a wear word, "wrapped in a blanket", wears something: it splits as before)
     const bodyless = rules.includes('lookBodyless') && !WEARS.test(text) && !split.overallAppearance && !CHANGEABLE_PRESENTATION.test(look);
+    // (rule mark `keepsBody`, ../../appearance/keep-body.js: the Look keeps the body this line does not restate, and a clothes-only line changes only the Wears)
+    if (rules.includes('keepsBody') && model.overallAppearance && !aged) {
+        if (clothesOnly(look)) return withCleared({ overallAppearance: model.overallAppearance, appearance: look }, model, dossier);
+        if (!bodyless && split.overallAppearance) return withCleared({ overallAppearance: keepBody(model.overallAppearance, split.overallAppearance), appearance: split.appearance }, model, dossier);
+    }
     const fields = bodyless ? { overallAppearance: look, appearance: look } : { overallAppearance: split.overallAppearance || '', appearance: split.appearance };
-    // (a raw current form the read folds away, "Human", is cleared so the Look and Wears written here are what shows)
-    if (!model.currentForm && String(dossier?.currentForm ?? '').trim()) fields.currentForm = null;
-    return fields;
+    return withCleared(fields, model, dossier);
 }
