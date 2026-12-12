@@ -26,8 +26,8 @@ const isLowTrust = trust => typeof trust === 'number' && trust < GATE_LOW_TRUST_
  *   susp   praise or gift from trust below GATE_LOW_TRUST_BELOW with a positive affection: that affection moves to tension.
  *   less   n > 1 (a repeat within the window): each positive trust, affection and tension move is multiplied by the factor.
  *          `steady`, help or shared danger: never `back`; a raised trust or affection keeps at least 1; nothing made smaller is `none`.
- *          `calm`: never `back` for any kind; from n = backfireAt a raised trust or affection gives nothing (help and shared danger as
- *          above), a raised tension is never cut (the story says they mind); nothing made smaller is `none`.
+ *          `calm`: never `back` for any kind; from n = backfireAt a raised trust or affection gives nothing, nor is it `susp` (help and
+ *          shared danger as above), a raised tension is never cut (the story says they mind); nothing made smaller is `none`.
  *   none   otherwise, or when the source is not 'story', or the label is not a known kind.
  * n counts the same kind in the window, this reply included (the first approach is n = 1).
  *
@@ -55,7 +55,7 @@ export function gateApproach({ source, via, day, reply, name, trust, delta, ring
         if (out.affection > 0) out.affection = 0;
         out.tension = (out.tension ?? 0) + GATE_BACKFIRE_STEP;
         out.trust = Math.min(out.trust ?? 0, 0) - GATE_BACKFIRE_STEP;
-    } else if (FLATTERY_KINDS.includes(kind) && isLowTrust(trust) && out.affection > 0) {
+    } else if (!worn && FLATTERY_KINDS.includes(kind) && isLowTrust(trust) && out.affection > 0) {
         mode = 'susp';
         out.tension = (out.tension ?? 0) + out.affection;
         out.affection = 0;

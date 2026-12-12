@@ -52,13 +52,41 @@ test('praise or a gift to someone who distrusts you still reads as pressure, as 
     assert.equal(gateOf(s), 'via praise · suspicion');
 });
 
-test('no delta, kind, strength or count makes a repeat lower trust or affection, or raise tension, beyond what the line says (trust not below -20)', () => {
+test('praise or a gift worn out on someone who distrusts you gives nothing: no trust gained, no tension added', async () => {
+    for (const via of ['praise', 'gift']) {
+        const records = dossiers();
+        records.npc_oren.relationship.trust = -50;
+        const s = await started({ records });
+        for (let n = 1; n <= 2; n += 1) await s.say([line(via, 'trust: +3 | affection: +3', 'major')]);
+        const before = feel(s);
+        for (let n = 3; n <= 6; n += 1) { await s.say([line(via, 'trust: +3 | affection: +3', 'major')]); assert.deepEqual(feel(s), before, `${via}, time ${n}`); }
+        assert.equal(gateOf(s), `via ${via} · 6th in 1 day · less`);
+    }
+});
+
+test('an older reply backfires at the place the strength sets, and the next prompt says so', async () => {
+    for (const [gateStrength, at] of [['light', 4], ['normal', 3], ['strong', 2]]) {
+        const s = await started({ settings: { gateStrength } });
+        olderReplies(s.host, 'noBackfire');
+        for (let n = 1; n <= at; n += 1) {
+            assert.equal(s.npc('Oren')?.meters.tension ?? 0, 0, `${gateStrength}, before time ${n}`);
+            await s.say([line('praise', 'affection: +1')]);
+        }
+        assert.deepEqual([feel(s)[0], feel(s)[2]], [-1, 1], gateStrength);
+        assert.ok(tailOf(s).optional.includes('Oren has noticed the repeated praise; it backfires.'), JSON.stringify(tailOf(s)));
+    }
+});
+
+test('no delta, kind, strength or count makes a repeat lower trust or affection, or raise tension, beyond what the line says; from someone who distrusts you, once it is worn out', () => {
     for (const kind of [...WEARING, 'help', 'shared-danger']) for (const strength of ['light', 'normal', 'strong']) for (let before = 0; before <= 6; before += 1) {
         const ring = Array.from({ length: before }, (_, i) => ({ d: 1, r: `sw_${i}`, v: kind }));
         for (let trust = -3; trust <= 3; trust += 1) for (let affection = -3; affection <= 3; affection += 1) for (let tension = -3; tension <= 3; tension += 1) {
             const delta = { trust, affection, tension };
             const out = gateApproach({ source: 'story', via: kind, day: 1, reply: 'sw_x', name: 'Oren', trust: 0, delta, ring, settings: { strength }, steady: true, calm: true });
+            const low = gateApproach({ source: 'story', via: kind, day: 1, reply: 'sw_x', name: 'Oren', trust: -50, delta, ring, settings: { strength }, steady: true, calm: true });
+            if (before + 1 >= { light: 4, normal: 3, strong: 2 }[strength]) assert.deepEqual(low.delta, out.delta);
             assert.notEqual(out.mode, 'back');
+            assert.notEqual(low.mode, 'back');
             assert.equal(out.delta.tension, tension);
             for (const meter of ['trust', 'affection']) assert.ok(delta[meter] <= 0 ? out.delta[meter] === delta[meter] : out.delta[meter] >= 0 && out.delta[meter] <= delta[meter]);
         }
