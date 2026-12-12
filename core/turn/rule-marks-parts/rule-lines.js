@@ -233,4 +233,7 @@ export const RULE_LINES = Object.freeze({
     // counts (checks/skill-use.js, skills/roll-learn.js); a `+ skill` line for one still as a roll wrote it fills it in (skills/learn-rolled.js). A pre-roll
     // carries it in its stored payload. Static: an older reply's roll teaches nothing and its line is refused, as before.
     rollTeaches: () => false,
+    // (owner, 12 Dec) a `~ npc Name | died | how: …` line that names the reader and one of their skills ("Rav severed his soul with Mori") practises that
+    // skill once, as a practice of gain 1, unless the reply grew it already (NPC State npc-lines-parts/death.js, skills/kill-practice.js). Static: an older reply's death practises nothing.
+    killPractice: () => false,
 });

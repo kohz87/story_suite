@@ -130,9 +130,11 @@ export function checksRoll(ctx, payload) {
     for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
     // (what the roll taught, for the reply's Rolls: "practice +5"; kept on the row only when it taught something. `spent`: the wound a try
     // at Spent cost under skillsPass, told with the result)
-    const { taught, told, spent, undo, learned } = use.practise({ check: id, band }) ?? {};
+    const { taught, told, spent, undo, teaches } = use.practise({ check: id, band }) ?? {};
     // (a numbered pre-roll keeps its number, and what it did beyond the row, for `- check <number> — not reached`: unreached.js)
-    if (payload.chain !== undefined) Object.assign(log[id], { chain: payload.chain }, undo ? { undo } : {}, learned ? { learned } : {});
+    if (payload.chain !== undefined) Object.assign(log[id], { chain: payload.chain }, undo ? { undo } : {});
+    // (the ordinary skill this roll may teach, read after the reply's lines: skills/rolled-step.js)
+    if (teaches) log[id].teaches = teaches;
     // (a companion's is kept on the row only under skillsPass: an older reply's Re-read stores the row it stored)
     if (taught && (!person || pass)) log[id].practice = taught;
 

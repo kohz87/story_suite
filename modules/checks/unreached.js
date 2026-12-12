@@ -5,7 +5,6 @@
 // Public face: the line reader and the `checks.unreached` command.
 
 import { draftChecks } from './draft.js';
-import { rowsFor } from './results.js';
 
 const LINE = /^#?\s*(\d{1,2})(?![\p{L}\p{N}])\s*[.:,]?\s*(.*)$/su;
 const NOT_REACHED = /^[—–-]?\s*not\s+reached\b/iu;
@@ -42,8 +41,7 @@ export function checksUnreached(ctx, payload) {
     if (undo) {
         const { person, ...back } = undo;
         if (person) ctx.call('people.unroll', { id: person, check: found.id, ...back });
-        // (rule mark rollTeaches: a skill a roll of this reply added goes too, once no reached roll has practised it)
-        else ctx.call('skills.unroll', { check: found.id, ...back, ...(back.skill && rowsFor(log, evidence).some(item => item.learned === back.skill) ? { learned: true } : {}) });
+        else ctx.call('skills.unroll', { check: found.id, ...back });
     }
     // (no summary: a roll taken back is bookkeeping, never one of the day's facts)
     return { summary: '', narrate: false, data: { number, check: found.id } };

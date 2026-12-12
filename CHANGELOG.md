@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Skills: when you kill someone with a skill and the story says so ("with Mori"), that skill now gains practice even if the narrator forgets to write it.
 - Skills: rolling an ordinary skill you do not have yet (stealth, perception, persuasion) now adds it at Novice with a short description, and that roll already counts toward it; before, such rolls taught nothing.
 - Skills: the narrator is now asked to check, before it ends a reply, which of your skills were used, so a kill, escape or find made with one is less often left without practice.
 - NPC State: repeating yourself no longer turns people against you. Helping or protecting someone again still counts; repeated praise, gifts, flirting or threats wear down to nothing, but never cost trust.

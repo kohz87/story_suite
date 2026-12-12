@@ -12,6 +12,7 @@ import { skillsTail } from './prompt-tail.js';
 import { blockText } from '../../core/prompt-blocks/block-text.js';
 import { SKILLS_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { namedPracticeStep } from './named-practice.js';
+import { rolledSteps } from './rolled-step.js';
 
 const line = id => () => blockText(SKILLS_PROMPT_BLOCKS, id);
 
@@ -42,9 +43,9 @@ export const part = {
     commands,
     queries,
     kinds: KINDS,
-    // (after a reply's lines: practice for the skills it names, named-practice.js)
+    // (after a reply's lines: the ordinary skills its rolls teach, rolled-step.js, then practice for the skills it names, named-practice.js)
     // (`always`: a reply none of whose lines were kept still grows a skill it names)
-    hooks: { afterCapture: Object.assign((view, info) => namedPracticeStep(view, info), { always: true }) },
+    hooks: { afterCapture: Object.assign((view, info) => { const commands = [...rolledSteps(view, info), ...(namedPracticeStep(view, info)?.commands ?? [])]; return commands.length ? { commands } : undefined; }, { always: true }) },
     features: [{
         id: SKILLS_FEATURE,
         label: 'Skills',

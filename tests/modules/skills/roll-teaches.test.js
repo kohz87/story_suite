@@ -45,7 +45,7 @@ test('a pre-rolled stealth adds Stealth at Novice with its practice, the next ro
     assert.deepEqual(first.parts, [], 'no bonus on the roll that adds it');
     assert.deepEqual(skills(host), { Stealth: ['Novice', paid(first)] });
     assert.equal(row(host, 'stealth').description, 'Move unseen and unheard, and stay hidden.');
-    assert.equal(host.sdk.query('reply.rolls', { index: host.ctx.chat.length - 1 })[0].note, `New skill: Stealth +${paid(first)} (${paid(first)}/100)`);
+    assert.equal(host.store.receipts().map(entry => entry.receipt).find(receipt => receipt.type === 'skills.rolled').data.card.line, `New skill: Stealth +${paid(first)} practice`);
     live(host, 'taught');
     await reread(host, 'taught');
 
@@ -90,6 +90,7 @@ test('a roll not reached takes its new skill back; a reached roll of the same sk
     const twice = ['? check stealth — the yard | dc: fair', '? check stealth — the stair | dc: fair'].join('\n');
     for (const [answer, lines, left] of [
         ['? check stealth — the yard | dc: fair', ['- check 1 — not reached'], () => ({})],
+        [twice, ['- check 1 — not reached'], rows => ({ Stealth: ['Novice', paid(rows[1])] })],
         [twice, ['- check 2 — not reached'], rows => ({ Stealth: ['Novice', paid(rows[0])] })],
         [twice, ['- check 1 — not reached', '- check 2 — not reached'], () => ({})],
         [twice, ['- check 2 — not reached', '- check 1 — not reached'], () => ({})],
@@ -104,12 +105,12 @@ test('a roll not reached takes its new skill back; a reached roll of the same sk
     }
 });
 
-test('the story\'s + skill line fills in a skill its own message\'s roll added: its words, its rank, the practice kept, no problem shown', async t => {
+test('the story\'s + skill line names and describes a skill its own message\'s roll teaches: its words, its rank, the practice kept, no problem shown', async t => {
     const { host, ask } = await prerolled(t);
     ask('? check weapon throwing — the knife | dc: hard');
     await host.send('I throw.', reply('It flies.', '+ skill Weapon Throwing | rank: Apprentice | desc: Hurl knives at close range'));
     assert.deepEqual(problems(host), []);
-    assert.deepEqual(skills(host), { 'Weapon throwing': ['Apprentice', paid(checks(host)[0])] });
+    assert.deepEqual(skills(host), { 'Weapon Throwing': ['Apprentice', paid(checks(host)[0])] });
     assert.equal(row(host, 'weapon throwing').description, 'Hurl knives at close range');
     live(host, 'filled');
     await reread(host, 'filled');
@@ -145,9 +146,11 @@ test('with Skills off a roll adds nothing; switched off later, a Re-read keeps w
 test('an older reply (no mark): its roll adds no skill and its + skill line is refused, live and on Re-read', async t => {
     const { host } = await begin(t);
     const restore = unmarked(host, 'rollTeaches');
-    await host.send('1.', reply('Up.', '? check Athletics — the wall | dc: fair'));
+    await host.send('0.', reply('Learned.', '+ skill Stealth'));
+    await host.send('1.', reply('Up.', '? check Athletics — the wall | dc: fair', '+ skill Stealth | desc: Walk in shadow'));
     restore();
-    assert.deepEqual(Object.keys(skills(host)), ['Archery']);
+    assert.match(problems(host).join(), /already has Stealth/u);
+    assert.deepEqual(Object.keys(skills(host)), ['Archery', 'Stealth']);
     await reread(host, 'older');
     live(host, 'older');
 });
