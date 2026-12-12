@@ -9,6 +9,7 @@
 import { practiceGain } from '../../skills/gain.js';
 import { checkNumbers } from '../../skills/numbers.js';
 import { abilityAt, effective, growAbility, usedKey } from './skill-grow.js';
+import { mayGrow } from '../../skills/used-claim.js';
 import { peopleSkillLines } from './skill-lines.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -33,7 +34,7 @@ export function peopleSkill(domain) {
                     const pass = payload.skillsPass === true;
                     const row = record.abilities[at];
                     // (a practice line of the same reply then adds nothing more for this ability)
-                    if (pass && ctx.reply?.sid) ctx.claim(usedKey(ctx.reply.sid, payload.id, row));
+                    if (pass && ctx.reply?.sid) mayGrow(ctx, usedKey(ctx.reply.sid, payload.id, row));
                     const numbers = checkNumbers(ctx, pass);
                     const step = growAbility(ctx, domain, payload.id, row, practiceGain({ band: payload.band, dc: payload.dc }, numbers, pass), numbers);
                     if (!step.gained) return { summary: '', narrate: false };

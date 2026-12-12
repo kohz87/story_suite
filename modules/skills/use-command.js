@@ -9,6 +9,7 @@ import { checkNumbers } from './numbers.js';
 import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { noteAuto, takeBackAuto } from './auto-practice.js';
+import { mayGrow } from './used-claim.js';
 
 const FIELDS = ['skill', 'gain'];
 
@@ -39,7 +40,7 @@ export function practiseOnce(ctx, slice, row, gain, pass, auto = false) {
     const sid = ctx.reply?.sid ?? null;
     if (!sid) return null;
     let from = row;
-    if (!ctx.claim(usedKey(sid, row.id))) from = auto ? null : takeBackAuto(ctx, sid, row);
+    if (!mayGrow(ctx, usedKey(sid, row.id))) from = auto ? null : takeBackAuto(ctx, sid, row);
     if (!from) return null;
     const numbers = checkNumbers(ctx, pass);
     const points = numbers.practice.use?.[gain - 1] ?? 0;

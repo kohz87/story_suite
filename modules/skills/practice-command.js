@@ -11,6 +11,7 @@ import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { usedKey } from './use-command.js';
 import { takeBackAuto } from './auto-practice.js';
+import { mayGrow } from './used-claim.js';
 
 const FIELDS = ['skill', 'check', 'band', 'dc', 'skillsPass', 'takesBack'];
 const CALLERS = ['checks'];
@@ -37,7 +38,7 @@ export function practiceSkill(ctx, payload) {
     // (quiet, never a refusal: a refused call would take the whole check with it)
     if (!ctx.claim(key)) return done(payload, { skill: row.id, gained: 0, rank: null, progress: null, rankUp: null });
     // (a practice line of the same reply then adds nothing more for this skill)
-    const first = !ctx.reply?.sid || ctx.claim(usedKey(ctx.reply.sid, row.id));
+    const first = !ctx.reply?.sid || mayGrow(ctx, usedKey(ctx.reply.sid, row.id));
     // (`takesBack`, the mark rollTeaches: a check of a Continue takes the place of the practice the skill got by itself, auto-practice.js)
     const from = (!first && payload.takesBack ? takeBackAuto(ctx, ctx.reply.sid, row) : null) ?? row;
     const numbers = checkNumbers(ctx, pass);

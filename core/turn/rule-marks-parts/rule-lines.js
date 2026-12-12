@@ -235,4 +235,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 12 Dec) a `~ npc Name | died | how: …` line that names the reader and one of their skills ("Rav severed his soul with Mori") practises that
     // skill once, as a practice of gain 1, unless the reply grew it already (NPC State npc-lines-parts/death.js, skills/kill-practice.js). Static: an older reply's death practises nothing.
     killPractice: () => false,
+    // (owner, 13 Dec) a pre-roll not reached gives back the skill's one growth of the reply with its points, when no other roll of the reply practised it, so a
+    // practice line (or a use that counts by itself) pays (checks/unreached.js, skills/used-claim.js). Static: an older reply's line stays refused.
+    unreachedFrees: () => false,
 });
