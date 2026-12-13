@@ -1,5 +1,6 @@
 // Rendered check that the Studio's redraw (studio/redraw.js) leaves typing alone, with Arsveil-Type0: the check of an earlier edit that lands in
-// the middle of a word is drawn once the box is left, and a redraw puts the focus and the caret back in a box in no record and in a number box.
+// the middle of a word is drawn once the box is left, a picked picture that lands there too, and a redraw puts the focus and the caret back in a box in
+// no record, in a number box and in a row that was renamed, never in another row.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -109,6 +110,84 @@ test('a redraw puts the focus and the caret back in a box in no record, and a nu
     await page.keyboard.insertText('577');
     await page.press(year, 'Tab');
     assert.equal((await greeting(page, at)).date.year, 577);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+// The rows of a list whose boxes are labelled by the row's own name: a new name changes the label under the caret.
+const ROWS = {
+  calendar: { label: 'February: Name', names: () => globalThis.storySuiteStudio.state.packs.game.doc.content.calendar.months.map(month => month.name) },
+  money: { label: 'silver: Coin', names: () => Object.values(globalThis.storySuiteStudio.state.packs.game.doc.content.currency.coins).map(coin => coin.name ?? coin.id) },
+  map: { label: 'Kind "town"', names: () => Object.keys(globalThis.storySuiteStudio.state.packs.world.doc.content.placeKinds) },
+};
+for (const [part, { label, names }] of Object.entries(ROWS)) test(`renaming a row with Enter keeps the caret in that row: ${part}`, async (t) => {
+  if (ctx.skip) return t.skip(ctx.skip);
+  const { page, errors } = await studio(part);
+  try {
+    const was = await page.evaluate(names);
+    const name = /"(.+)"|^(.+):/.exec(label).slice(1).find(Boolean);
+    await page.click(`.spage [aria-label='${label}']`);
+    await page.keyboard.press('End');
+    await page.keyboard.type('zz');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('x');
+    await page.keyboard.press('Enter');
+    assert.ok(was.includes(name), was.join());
+    assert.deepEqual(await page.evaluate(names), was.map(one => (one === name ? `${name}zzx` : one)));
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('a row given the name of another one has no sure box: the focus is let go and more typing changes no row', async (t) => {
+  if (ctx.skip) return t.skip(ctx.skip);
+  const { page, errors } = await studio('calendar');
+  try {
+    const { label, names } = ROWS.calendar;
+    const was = await page.evaluate(names);
+    await page.click(`.spage [aria-label='${label}']`, { clickCount: 3 });
+    await page.keyboard.type(was[0]);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.closest('.spage input')), null);
+    await page.keyboard.type('x');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await page.evaluate(names), was.map(one => (one === 'February' ? was[0] : one)));
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('a picked picture that lands in the middle of a word waits until the box is left, and both are kept', async (t) => {
+  if (ctx.skip) return t.skip(ctx.skip);
+  const { page, errors } = await studio('overview');
+  try {
+    // Another picture for a person, whose file is read when the test says so.
+    await page.evaluate(() => {
+      const real = Blob.prototype.arrayBuffer;
+      Blob.prototype.arrayBuffer = function arrayBuffer() { return new Promise(done => { globalThis.readPicture = done; }).then(() => real.call(this)); };
+      globalThis.storySuiteStudio.show('cast', 'cast.1');
+    });
+    const person = () => page.evaluate(() => { const { name, portrait } = globalThis.storySuiteStudio.state.packs.world.doc.content.cast[1]; return { name, portrait }; });
+    const { name, portrait } = await person();
+    const shown = '.spage [data-key="portrait"] .lb b';
+    assert.match(portrait, /\.webp$/);
+    const box = '.spage [data-key="name"] input';
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    await page.setInputFiles('.spage [data-key="portrait"] .st-picfile', { name: 'new.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    await page.click(box);
+    await page.keyboard.press('End');
+    await page.keyboard.type(' the');
+    await page.evaluate(() => globalThis.readPicture());
+    await page.waitForFunction(() => globalThis.storySuiteStudio.state.packs.world.doc.content.cast[1].portrait.endsWith('.png'));
+    await page.keyboard.type(' Elder');
+    assert.equal(await page.inputValue(box), `${name} the Elder`);
+    assert.equal(await page.textContent(shown), portrait, 'the page waits');
+    await page.keyboard.press('Tab');
+    const now = await person();
+    assert.equal(now.name, `${name} the Elder`);
+    assert.match(now.portrait, /\.png$/);
+    assert.equal(await page.textContent(shown), now.portrait);
+    // Two steps: undo takes the name back first, then the picture.
+    await page.evaluate(() => globalThis.storySuiteStudio.state.packs.world.undo());
+    assert.deepEqual(await person(), { name, portrait: now.portrait });
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

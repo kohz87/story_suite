@@ -120,6 +120,8 @@ export function createRuntimeState() {
         // Running targeted passes. An explicit edit or swipe of the reply a pass tolerates being rewritten in
         // place ends that tolerance: from then on any change to the history makes the result stale.
         runningTargetedPasses: new Set(),
+        // Whose queued fill-in is running now (`chat key|person id`): nothing else changes their dossier meanwhile on its own (runtime-cast-sync.js).
+        fillsInFlight: new Set(),
         portraitActions: new Map(),
     };
 }

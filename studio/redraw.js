@@ -7,6 +7,7 @@
 // document's value back in the box in the middle of a word. Every redraw puts the focus and the caret back in the box it drew again.
 
 const BOXES = 'input, textarea, select';
+const TEXTS = 'input:not([type="checkbox"], [type="radio"], [type="file"]), textarea';
 
 /**
  * `root`: the Studio's element; `paint()` draws the page and says whether it drew the same page again; `waiting()` runs when a redraw waits for
@@ -53,8 +54,10 @@ export function createRedraw({ doc, root, paint, waiting = () => {} }) {
     return { now, idle, stop() { for (const [type, fn] of Object.entries(heard)) doc.removeEventListener?.(type, fn, true); } };
 }
 
-// How `box` is found again once the page is drawn: the same one among its record's boxes of its kind and label (a chip box is not the first
-// text box). A text box or select outside every record is looked for in its own row, else in the whole page by its label alone.
+// How `box` is found again once the page is drawn: the only one of its kind and label among its record's boxes (a chip box is not the first text
+// box); of several with one label, the one at the same place that still holds the same. A box outside every record is looked for in its own row
+// or table, else in the whole page. A row's new name changes its box's label: that box is the one at the same place, among as many as before,
+// that alone holds the name. When none is sure the focus is let go: the next letters must never land in another row.
 function finder(root, box) {
     const rec = box.closest('[data-rec]')?.dataset.rec;
     const cls = box.classList?.[0];
@@ -64,6 +67,19 @@ function finder(root, box) {
     const label = box.getAttribute?.('aria-label') ?? null;
     const boxes = () => [...root.querySelectorAll(`.spage ${within}${box.tagName.toLowerCase()}${cls ? `.${CSS.escape(cls)}` : ''}`)];
     const alike = list => list.filter(node => node.getAttribute('aria-label') === label);
-    const nth = Math.max(0, alike(boxes()).indexOf(box));
-    return () => { const after = boxes(); return alike(after)[nth] ?? (within ? after[0] : null) ?? null; };
+    const before = boxes();
+    const at = before.indexOf(box);
+    if (at < 0) return null;
+    const twins = alike(before);
+    const held = String(box.value ?? '').trim();
+    const same = node => node !== undefined && String(node.value ?? '').trim() === held;
+    return () => {
+        const after = boxes();
+        const still = alike(after);
+        if (still.length === 1 && twins.length === 1) return still[0];
+        const there = after[at];
+        if (after.length !== before.length || !same(there)) return null;
+        if (still.length) return still.length === twins.length && still.includes(there) ? there : null;
+        return held && box.matches?.(TEXTS) && after.filter(same).length === 1 ? there : null;
+    };
 }
