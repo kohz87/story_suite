@@ -125,6 +125,16 @@ undo and redo and an autosaved draft.
   as SillyTavern matches them; and entries over 1,500 characters. A list shows 8 rows until Show all. Each row opens the record at the
   field; **Start entry** adds a lore entry with the place's title and key and an empty text (one undo step) and opens it at its text. The
   pack checker refuses an empty text, so Export is off until it is written.
+- **Paste** (`studio/paste/`, `studio/views/paste.js`; a part in the World group while a format 4 world is open, also opened by **Paste lore and
+  places** in Lore): text in the paste format becomes lore entries, notes, goods and places. `read.js` splits the text (AI-README.md has the
+  format and its exact rules; `PASTE_FORMAT` is what **Copy the format** copies, with the pack's kinds and regions under it); `plan.js` makes
+  one item per piece with an offer per change; `apply.js` makes the patches of the ticked offers and runs the pack checker on the pack
+  with them (only problems the pack did not have refuse it). A new entry and a filled gap start ticked; a replaced text or field, a new
+  place, and an entry about a hidden place do not (Tick all leaves the last alone). Keys are the name as the story says it in its
+  spellings (`studio/lore-keys.js`), plus the name without "The" and the place's other names where the Lore check finds no risk in them.
+  The lines shown under a place are the game's own (`hereLine`, `marketLine`) on the pack as it would be. A new place without `At` or
+  `Near` goes by the middle of its region (`spot.js`), never within half the map's usual distance of another. All of it is one commit, so one
+  Undo, which also puts the text back in the box. The text and the ticks outlive a visit to another part. It calls no AI.
 - **Search**: records whose title, id, name, keys or aliases hold the words.
 - **Export** is off while the pack has errors (warnings do not stop it): the header's Export buttons are off, a note
   says "Export is off until the 2 problems are fixed. Warnings don’t stop it." with **Go to the first ›**, and the foot bar

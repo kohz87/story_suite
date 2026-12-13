@@ -11,6 +11,9 @@ import { hereLine, mentionedLine } from '../../modules/atlas/atlas/note-parts/ab
 import { marketLine } from '../../modules/atlas/atlas/note-parts/market-line.js';
 import { tradeReader } from '../../modules/atlas/atlas/trade.js';
 import { loreCheck } from '../../studio/lore-check.js';
+import { pastedPack, pasteRefusal } from '../../studio/paste/apply.js';
+import { planPaste } from '../../studio/paste/plan.js';
+import { PASTE_FORMAT } from '../../studio/paste/read.js';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const README = fs.readFileSync(path.join(REPO, 'AI-README.md'), 'utf8');
@@ -66,6 +69,27 @@ test('the worked town: nothing for the Studio to flag, the lengths the guide giv
   assert.ok(hereLine(wordy).length <= 360 && hereLine(wordy).length > 340);
   const said = mentionedLine({ places: [wordy] }, 'We left Pellwick.', null).length - 'Mentioned: Pellwick — '.length;
   assert.ok(said <= 161 && said > 140, String(said));
+});
+
+test('the paste format is the one the Studio copies, and the example goes through the real parser to the same places and entries as the JSON', () => {
+  assert.equal(block('text paste-format'), PASTE_FORMAT);
+  const whole = JSON.parse(block('json lore-example'));
+  const bare = { ...whole, content: { regions: whole.content.regions } };
+  const { items, unused } = planPaste(bare, block('text paste-example'));
+  const offers = items.flatMap(item => item.offers);
+  assert.deepEqual([unused, items.flatMap(item => item.warnings), offers.flatMap(offer => [offer.why, ...offer.warnings]).filter(Boolean)], [[], [], []]);
+  assert.equal(pasteRefusal(bare, offers), '');
+  const { doc } = pastedPack(bare, offers);
+  assert.deepEqual({ places: doc.content.places, lore: doc.content.lore }, { places: whole.content.places, lore: whole.content.lore });
+  assert.equal(items[0].told.join('\n'), block('text lore-lines'));
+  assert.equal(checkPack(doc).ok, true);
+});
+
+test('the ready prompts name only commands and Studio words that are there', () => {
+  const studio = ['studio/parts.js', 'studio/views/map.js', 'studio/edit/regions.js'].map(rel => fs.readFileSync(path.join(REPO, rel), 'utf8')).join('\n');
+  for (const tag of ['new-region', 'fill', 'check']) assert.match(block(`text prompt-${tag}`), /Follow "Writing places, notes and lore" in AI-README\.md/);
+  for (const name of ['Lore check', 'Paste', 'Dry run', 'Problems', 'Places & routes']) assert.ok(studio.includes(`name: '${name}'`), name);
+  assert.ok(studio.includes("'Add a route'") && studio.includes('+ Add a ${NOUN[key].one}') && fs.existsSync(path.join(REPO, 'authoring-kit/check.mjs')));
 });
 
 test('the guide names the version the suite has', () => {

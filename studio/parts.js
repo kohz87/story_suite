@@ -22,6 +22,7 @@ export const PARTS = Object.freeze([
     { id: 'templates', name: 'Templates', group: 'World', icon: '❖', desc: 'Kinds of small happening', kind: 'world', keys: ['templates'] },
     { id: 'powers', name: 'Powers & scores', group: 'World', icon: '⚖', desc: 'Factions, rulers and world meters', kind: 'world', keys: ['powers', 'scores'] },
     { id: 'items', name: 'Items & foes', group: 'World', icon: '▣', desc: 'Named items and the bestiary', kind: 'world', keys: ['items', 'foes'] },
+    { id: 'paste', name: 'Paste', title: 'Paste lore and places', group: 'World', icon: '⎘', desc: 'Turn text you or an AI wrote into lore entries and places', kind: 'world', keys: [], page: 'paste' },
     { id: 'calendar', name: 'Calendar', group: 'Game', icon: '◷', desc: 'Months, weeks, seasons and holidays', kind: 'game', keys: ['calendar'] },
     { id: 'money', name: 'Money', group: 'Game', icon: '¤', desc: 'Coins and the price scale', kind: 'game', keys: ['currency', 'economy'] },
     { id: 'weather', name: 'Weather', group: 'Game', icon: '☁', desc: 'How the weather is drawn', kind: 'game', keys: ['weather'] },

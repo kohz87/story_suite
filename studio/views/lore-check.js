@@ -4,16 +4,14 @@
 
 import { h } from '../../ui/kit/dom.js';
 import { LORE_CHECK_LIMITS, loreCheck, startEntry } from '../lore-check.js';
+import { riskLines } from '../risk-words.js';
 
 const SHOWN = 8; // rows drawn in a list before "Show all"
-const NAMED = 2; // names said of one key before "and 3 more"
 const INTRO = 'The narrator learns of a place in two ways: its note, told while the scene is there or when someone names the place, and its lore entry, which the lorebook sends when one of its keys is said. These are tips. They don’t stop Export.';
-const AI = 'To have an AI write what is missing, give it your pack.json and the AI-README.md of the Story Suite repository. “Writing places, notes and lore” in it has the rules and a ready prompt.';
+const AI = 'To have an AI write what is missing, give it your pack.json and the AI-README.md of the Story Suite repository. “Writing places, notes and lore” in it has the rules and ready prompts. Its answer goes into Paste, in this list of parts.';
 
 const number = n => n.toLocaleString('en-US');
 const plural = (n, one, many = `${one}s`) => `${number(n)} ${n === 1 ? one : many}`;
-const some = (list, max) => (list.length > max ? `${list.slice(0, max).join(', ')} and ${list.length - max} more` : list.join(', '));
-const quoted = key => `“${key}”`;
 const whereOf = item => [item.kind, item.region].filter(Boolean).join(' · ');
 
 // One pack's lists per snapshot: the page is drawn again on every redraw (a note, the check landing).
@@ -21,17 +19,6 @@ let memo = null;
 function checked(doc) {
     if (memo?.doc !== doc) memo = { doc, found: loreCheck(doc) };
     return memo.found;
-}
-
-function riskLine(risks) {
-    const of = why => risks.filter(risk => risk.why === why);
-    const common = of('common').map(risk => quoted(risk.key));
-    return [
-        common.length ? `${some(common, 5)}: ${common.length === 1 ? 'an everyday word' : 'everyday words'}` : null,
-        ...of('often').map(risk => `${quoted(risk.key)}: in ${number(risk.count)} other texts of this pack`),
-        ...of('shared').map(risk => `${quoted(risk.key)}: also a key of ${some(risk.names, NAMED)}`),
-        ...of('inside').map(risk => `${quoted(risk.key)}: part of the place name ${some(risk.names, NAMED)}`),
-    ].filter(Boolean);
 }
 
 const goodsLine = ({ bare, settled }) => (settled === 1 ? '1 settlement, with no goods of its own' : `${bare === settled ? `${number(settled)} settlements, none` : `${number(settled)} settlements, ${number(settled - bare)}`} with goods of ${settled - bare > 1 ? 'their' : 'its'} own`);
@@ -71,7 +58,7 @@ export function renderPage(ctx) {
         { id: 'regions', title: 'Regions that don’t say what is cheap or dear', hint: 'With goods under Cheap here and Dear here, the narrator is told what costs less and more in the region’s settlements.', items: found.regions,
             draw: item => row(item, [goodsLine(item)], link('st-tip-go', 'Fill in ›', item.title, region(item))) },
         { id: 'keys', title: 'Lore entries whose keys may fire too often', hint: 'A one-word key fires on that word, in capitals or not. A longer key fires wherever those letters stand. Each time the whole entry is sent.', items: found.keys,
-            draw: item => row(item, riskLine(item.risks), link('st-tip-go', 'Open keys ›', item.title, keys(item))) },
+            draw: item => row(item, riskLines(item.risks), link('st-tip-go', 'Open keys ›', item.title, keys(item))) },
         { id: 'long', title: 'Very long lore entries', hint: `Over ${number(LORE_CHECK_LIMITS.text)} characters. Several entries can be sent with one reply, and long ones crowd out the story. Shorten them, or split them by key.`, items: found.long,
             draw: item => row(item, [`${number(item.length)} characters, about ${number(Math.round(item.length / 40) * 10)} tokens`], link('st-tip-go', 'Open text ›', item.title, text(item))) },
     ].map(list => listOf(ctx, list)).filter(Boolean);

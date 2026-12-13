@@ -89,10 +89,11 @@ function listView(list, bad, ctx, state, draw) {
     search.addEventListener('input', () => { state.q = search.value; state.all = false; fill(); });
     const chips = filterChips(FILTERS.map(([key, label]) => [key, key === 'problems' ? label + ' · ' + count('problems') : label]), filter, key => { state.filter = key; state.all = false; draw(); });
     const add = h('button', { type: 'button', class: 'btn2 pri st-new', onClick: () => create(list, ctx, state) }, 'New entry');
+    const paste = ctx.legacy ? null : h('button', { type: 'button', class: 'btn2 st-gopaste', onClick: () => ctx.go('paste') }, 'Paste lore and places');
     const n = key => list.filter(entry => entry[key] === true).length;
     fill();
     return [h('p', { class: 'fine st-counts' }, plural(list.length, 'entry', 'entries') + ' · ' + n('hidden') + ' hidden · ' + n('protected') + ' protected · ' + n('constant') + ' always sent'),
-        h('div', { class: 'st-bar' }, search, chips, add), rows];
+        h('div', { class: 'st-bar' }, search, chips, add, paste), rows];
 }
 
 // A title no other entry has ("New entry", "New entry 2"…): titles are unique in a pack.

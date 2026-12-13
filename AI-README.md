@@ -34,7 +34,7 @@ What a reader of this file can build:
 |---|---|---|
 | Add a rule, a tracker or a screen's data to the story | a module | "How a module plugs in" and the worked example |
 | Ship a world (places, routes, lore, a cast, events) | a world pack | "How a pack is written" and its example |
-| Fill in a world's places and lore | notes, lore entries, keys, goods | "Writing places, notes and lore", with a ready prompt |
+| Fill in a world's places and lore | notes, lore entries, keys, goods | "Writing places, notes and lore", with three ready prompts and a format to paste back |
 | Ship rules for a game (currency, calendar, weather, start) | a game pack | the same section |
 | Change how the view looks | the UI layer | "The UI layer" |
 
@@ -521,14 +521,29 @@ one of the engine's classes (`capital`, `city`, `town`, `village`, `outpost`, `s
 
 ## Writing places, notes and lore
 
+An AI can do this whole job from this file and either an idea or a pack.json: "Ready prompts" below has the words to give it, and
+"Handing the work back" says how its answer gets into a pack. A person can do the same by hand in the Studio.
+
 The narrator learns what a place is from two sources. Write each text for the one that reads it.
 
-1. **The suite, from where the scene is, every reply.** It tells the note of the scene's place (`Here: <place> — <its note>.`),
+1. **The suite's code, from where the scene is, every reply.** It tells the note of the scene's place (`Here: <place> — <its note>.`),
    the notes of at most three places the reader or the last reply has just named (`Mentioned: <place> — <its note>.`), and what
    is cheap and dear where the scene is (`Cheap here: <makes>. Dear: <lacks>.`), besides routes and distances
    (`modules/atlas/atlas/note-parts/about-lines.js`, `modules/atlas/atlas/note-parts/market-line.js`). It needs no keys.
 2. **The lorebook, from what is said.** `content.lore` is made into a SillyTavern lorebook (`packs/lorebook-make/convert.js`). An entry
    is sent whole when one of its `keys` stands in the latest messages, so several entries can arrive with one reply.
+
+### The job, in order
+
+1. **Regions** (`content.regions`): `id`, `name`, one `climate` (`packs/limits.js#CLIMATES`: the weather follows it), and `makes` and
+   `lacks`, 2 to 5 goods each. Give neighbours something to trade: what one makes, the next may lack.
+2. **Places** (`content.places`): `id`, `name`, `kind` (one of the pack's `placeKinds`, or an engine class), `region` (the region's id), `x` to
+   the east and `y` to the north in map units, and a `note`. Give a place its own `makes` and `lacks` only where it differs from its region,
+   and then both lists: one list of its own takes the place of both of the region's.
+3. **Routes** (`content.routes`): `from`, `to`, `kind` and `km`, so that every settlement can be reached and travel can be timed.
+4. **Lore** (`content.lore`): an entry for each capital, city and town, then for the powers, guilds, faiths and customs that more than
+   one place shares.
+5. **Keys**, last, when all the names are known; then check (below).
 
 | Write | Where | Length | What goes in |
 |---|---|---|---|
@@ -540,26 +555,114 @@ The narrator learns what a place is from two sources. Write each text for the on
 
 - **Notes.** Every place needs one: without it the narrator is told nothing and makes the place up. A named place is told by the
   first 160 characters of its note, the scene's own place by about 360 (its name counts in them); the checker takes 500. Put what matters
-  first. Leave out the place's name, which is told before it, and leave secrets out: a note is told to anyone who comes by.
+  first. Leave out the place's name, which is told before it.
 - **Parts of a town.** Name a district or a building `Town / Part` ("Pellwick / Eel Stairs") and give it a note of its own. A part
   with no note, or a room the narrator invents there, is told by the town's.
 - **Lore entries.** One subject each, its title the subject's name, in plain sentences that stand alone. Do not repeat the note; go deeper.
   Over 1,500 characters is very long: split it by key. `constant` sends an entry with every reply, so keep it for the few
-  rules that always hold. Secrets go in an entry with `hidden` and a `gate`, which stays out of the lorebook.
+  rules that always hold.
 - **Keys.** Use the name the story will say, and the other names for the same thing. A key of one word matches that whole word, in
-  capitals or not; a key of several words matches wherever those letters stand, inside a longer name too. So:
-  - no everyday word alone (`market`, `guard`, `silver`): it fires all the time. Use `Silver Guard`, or a second key with `logic`;
-  - no key in two entries, or both are sent each time; give the town its name and the realm its full title;
-  - no name that is part of another place's name, if a longer one will do;
-  - a place called `Pellwick / Eel Stairs` is said as "Eel Stairs", so that is its key.
+  capitals or not; a key of several words matches wherever those letters stand, inside a longer name too. "Pellwick / Eel Stairs" is
+  said as "Eel Stairs", so that is its key.
 - **Cheap and dear.** `makes` is what a region has plenty of, `lacks` what is short or brought in; at most 8 goods of 40 characters
   each, and about 120 characters of each list are told. They hold for the region's settlements: places whose `kind` is, or is mapped in
-  `placeKinds` to, `capital`, `city`, `town`, `village` or `outpost`. A place with either list of its own uses its own two
-  instead. Write goods, not prices.
+  `placeKinds` to, `capital`, `city`, `town`, `village` or `outpost`. Write goods, not prices.
 
-### A town, worked out
+What to avoid:
 
-An invented town with its landing, a village and one guild; the checker prints OK for it (the test runs it):
+- **An everyday word as a key** (`market`, `guard`, `silver`): it fires all the time. Use `Silver Guard`, or a second key with `logic`.
+- **One key in two entries:** both are sent each time. Give the town its name and the realm its full title. And no key that is part of
+  another place's name, if a longer one will do.
+- **Secrets in a note or an open entry:** the narrator tells them to anyone. A secret goes in an entry with `hidden` and a `gate`, which
+  stays out of the lorebook.
+- **The same custom in every town.** If three towns have a bell that rings at dusk, it says nothing about any of them. Give each place one
+  thing no other has, and put what they share in one entry of its own.
+- **Facts an event makes false.** The pack's `worldEvents` can kill a ruler or break a bridge, and the lorebook does not change with them.
+  Write what was true before the story starts and will still be, and leave the rest to the event.
+
+### Handing the work back
+
+**As text to paste**, when the AI can't edit files. The Studio's Paste part (also the "Paste lore and places" button in Lore) reads this format,
+shows what each piece would change, what the narrator would be told and which keys it would get, and adds what is ticked as one change that one
+Undo takes back. "Copy the format" there copies the same text:
+
+```text paste-format
+Answer in this format, as plain text. One piece per block, an empty line between blocks and none inside a block.
+
+Name of the place
+Kind: town
+Region: The region it is in
+Near: A place it lies near
+Note: What it is, then the one thing a visitor would notice. One line, 60 to 160 characters.
+Cheap: two to five goods, with commas between
+Dear: two to five goods, with commas between
+Lore: One paragraph that goes deeper than the note: who rules, what it lives on, its trouble. 350 to 550 characters for a town, 700 to 1,300 for a city.
+
+Name of a guild, a person or a custom: Its lore, in one paragraph.
+
+Rules:
+- The first line is the name alone, as the story would say it. Every other line is optional, in any order.
+- Kind and Region must be ones my pack has. They are needed for a new place; leave them out for a place my pack already has.
+- "Near" may be "At: 12, 30" instead: x to the east, y to the north, in map units.
+- Cheap and Dear: plain goods, at most 8 each. Leave both out where the place is like the rest of its region. For a whole region, write a block with the region's name and only these two.
+- Note and Lore hold no secrets: the narrator tells them to anyone.
+- No headings, lists, bold text or remarks.
+```
+
+As the parser reads it (`studio/paste/read.js`, `studio/paste/plan.js`):
+
+- `Name: text` on the first line is a name and its lore. A first line that is longer than 80 characters or 10 words, or reads as a sentence,
+  is no name, and the block is listed as not used.
+- A line starting with a label begins that part, also in the middle of the lore. A line without one goes on with the note, the goods or the lore
+  above it, and is lore after the name or a one-line label. A label given twice counts the first time (two `Lore:` lines are joined).
+- A name that is a place of the pack (its full name, its last part, or another name of it) changes that place; only what the block gives is
+  changed, and what would replace something waits for a tick. A name that is a region takes `Cheap` and `Dear`. With `Kind` and `Region` a new
+  name makes a place, with an id from its name. Any other name is lore alone.
+- Without `At` or `Near` a new place is put by the middle of its region; the Studio says so, and it can be dragged on the map.
+- Keys are made from the name: as the story says it, with both apostrophes, without its hyphen, and without "The"; a place's other names are
+  added where they would not fire too often. Add more keys to the entry afterwards, in Lore.
+- The format makes no region and no route. A region is added first, under Places & routes ("+ Add a region": its name and climate), a route on
+  the Map there ("Add a route").
+
+**As pack.json**, for an AI that can edit files, or for a new pack: the whole file, or the changed one. It holds everything, regions and routes
+too. From a checkout of this repository, `node authoring-kit/check.mjs path/to/pack.json` prints OK or the problems.
+
+| To check | Use |
+|---|---|
+| the pack's form: ids, kinds, lengths, references | `node authoring-kit/check.mjs path/to/pack.json`, or the Studio's Problems part |
+| places without a note, towns without lore, regions without goods, risky keys, very long entries | the Studio's Lore check part |
+| a pasted answer, before it goes in | the preview in the Studio's Paste part |
+| the world's events over some days | the Studio's Dry run part |
+
+### A small region, worked out
+
+An invented town with its landing, a village and one guild. As text to paste, into a pack that has the region Sedge Coast:
+
+```text paste-example
+Pellwick
+Kind: town
+Region: Sedge Coast
+At: 10, 20
+Note: Stilt town of eel-smokers at the mouth of the Sedge River; a guild of nine families sets every price, and strangers pay a toll to land.
+Lore: Pellwick stands on stilts where the Sedge River meets the sea, and its eighty smoke-houses never go out. Some nine hundred people live there, nearly all in the eel trade. The Smokewives, a guild of nine families, own the smoke-houses and fix the price of every barrel. The customs reeve, Odo Harl, answers to them more than to the crown. Strangers pay a toll at the Eel Stairs and are watched until they have bought something. Since spring two boats have come back empty of crew, and nobody will say so aloud.
+
+Pellwick / Eel Stairs
+Kind: site
+Region: Sedge Coast
+At: 10, 21
+Note: The tide-washed landing where boats unload and the toll is paid; slippery, loud and watched.
+
+Low Fenning
+Kind: village
+Region: Sedge Coast
+At: 24, 18
+Note: Reed-cutters’ village on a causeway that floods at spring tide; sells mats and knows the safe paths.
+
+The Smokewives: The nine families who own Pellwick’s smoke-houses. They settle quarrels among themselves, never before outsiders, and their word is a blue thread tied round the wrist.
+```
+
+The same as a whole pack.json, with the region, the route and the start (the checker prints OK for it; the test puts the text above into
+this pack's bare region and gets these places and these entries, keys included):
 
 ```json lore-example
 {
@@ -568,24 +671,24 @@ An invented town with its landing, a village and one guild; the checker prints O
   "requires": { "suite": "^0.1" },
   "content": {
     "regions": [
-      { "id": "sedge-coast-region", "name": "Sedge Coast", "makes": ["smoked eel", "salt", "reed mats"], "lacks": ["timber", "iron", "wine"] }
+      { "id": "sedge-coast-region", "name": "Sedge Coast", "climate": "coastal", "makes": ["smoked eel", "salt", "reed mats"], "lacks": ["timber", "iron", "wine"] }
     ],
     "places": [
       { "id": "pellwick", "name": "Pellwick", "kind": "town", "region": "sedge-coast-region", "x": 10, "y": 20, "note": "Stilt town of eel-smokers at the mouth of the Sedge River; a guild of nine families sets every price, and strangers pay a toll to land." },
-      { "id": "eel-stairs", "name": "Pellwick / Eel Stairs", "kind": "site", "region": "sedge-coast-region", "x": 10, "y": 21, "note": "The tide-washed landing where boats unload and the toll is paid; slippery, loud and watched." },
+      { "id": "pellwick-eel-stairs", "name": "Pellwick / Eel Stairs", "kind": "site", "region": "sedge-coast-region", "x": 10, "y": 21, "note": "The tide-washed landing where boats unload and the toll is paid; slippery, loud and watched." },
       { "id": "low-fenning", "name": "Low Fenning", "kind": "village", "region": "sedge-coast-region", "x": 24, "y": 18, "note": "Reed-cutters’ village on a causeway that floods at spring tide; sells mats and knows the safe paths." }
     ],
     "routes": [{ "from": "Pellwick", "to": "Low Fenning", "kind": "road", "km": 14 }],
     "lore": [
       { "title": "Pellwick", "keys": ["Pellwick"], "text": "Pellwick stands on stilts where the Sedge River meets the sea, and its eighty smoke-houses never go out. Some nine hundred people live there, nearly all in the eel trade. The Smokewives, a guild of nine families, own the smoke-houses and fix the price of every barrel. The customs reeve, Odo Harl, answers to them more than to the crown. Strangers pay a toll at the Eel Stairs and are watched until they have bought something. Since spring two boats have come back empty of crew, and nobody will say so aloud." },
-      { "title": "The Smokewives", "keys": ["Smokewives", "Smokewife"], "text": "The nine families who own Pellwick’s smoke-houses. They settle quarrels among themselves, never before outsiders, and their word is a blue thread tied round the wrist." }
+      { "title": "The Smokewives", "keys": ["The Smokewives", "Smokewives"], "text": "The nine families who own Pellwick’s smoke-houses. They settle quarrels among themselves, never before outsiders, and their word is a blue thread tied round the wrist." }
     ],
     "start": { "place": "pellwick" }
   }
 }
 ```
 
-With the scene in Pellwick the narrator reads, every reply (the test makes these lines too):
+With the scene in Pellwick the code tells the narrator, every reply (the test makes these lines too):
 
 ```text lore-lines
 Here: Pellwick — Stilt town of eel-smokers at the mouth of the Sedge River; a guild of nine families sets every price, and strangers pay a toll to land.
@@ -594,27 +697,55 @@ Cheap here: smoked eel, salt, reed mats. Dear: timber, iron, wine.
 
 When someone says "Smokewives", the lorebook sends that entry as well.
 
-### A ready prompt: fill in the missing notes and lore
+### Ready prompts
 
-Give an AI this file, your pack.json and this prompt. The Studio's Lore check part lists the same gaps, before and after.
+Give the AI this file, the prompt, and your pack.json if you have one.
 
-```text lore-prompt
-You are helping me finish a Story Suite world pack. Attached: AI-README.md (the rules) and my pack.json.
-Follow "Writing places, notes and lore" in AI-README.md.
+**Make a new region with its towns, from an idea:**
+
+```text prompt-new-region
+Attached: AI-README.md (the rules) and my pack.json, if I have one. Follow "Writing places, notes and lore" in AI-README.md.
+My idea: <a sentence or two: the land, who lives there, the mood, the trouble>
+
+1. If there is a pack, read it all first: regions, realms, places, routes, powers, events and lore. The new region must fit between them.
+2. Show me a plan and wait for my answer: the region's name, climate, 2 to 5 cheap and 2 to 5 dear goods; its 4 to 8 places, each with
+   its kind and the one thing no other place has; the routes with their km; the guilds or customs that need an entry of their own.
+3. Then write it: a note for every place (60 to 160 characters), lore for each capital or city (700 to 1,300 characters) and each town
+   (350 to 550), and one entry for each shared power or custom.
+4. Keep secrets out of notes and lore; list them for me separately. Say nothing that an event of the pack would make false.
+5. Hand it back. If you can edit files: put it all in pack.json and run node authoring-kit/check.mjs path/to/pack.json until it says OK.
+   If not: first the region's name and climate, for me to add in the Studio under Places & routes; then a block with the region's Cheap and
+   Dear, and every place and entry, in the paste format; then the routes as a list, for me to add on the Map.
+```
+
+**Fill in what my pack lacks:**
+
+```text prompt-fill
+Attached: AI-README.md (the rules) and my pack.json. Follow "Writing places, notes and lore" in AI-README.md.
 
 1. Read the whole pack first: its regions, realms, places, routes, cast, powers, events and the lore that is already there.
-2. List what is missing: places with no note; capitals, cities and towns with no lore entry of their own; regions with neither
-   "makes" nor "lacks"; lore keys that are everyday words, are used by two entries, or are part of another place's name.
-3. Show me the list and ask about anything only I can decide. Then go region by region and write:
-   - a note for each place that has none: one line, 60 to 160 characters, the most important thing first;
-   - a lore entry for each capital or city (700 to 1,300 characters) and each town (350 to 550 characters) that has none:
-     title = the place's name, keys = its name and other names, text = plain sentences that stand alone;
-   - "makes" and "lacks" for each region that has neither: 2 to 5 plain goods each.
-4. Keep to what the pack already says: names, rulers, distances, dates and tone. Do not contradict it, do not change or delete
-   anything I wrote, and do not give away what is marked "hidden" or "secret". If you add a person or a faction, say so.
-5. Change no ids, no other fields and no other records. Propose better keys as a list; do not apply them yourself.
-6. If you can edit files, edit pack.json and run: node authoring-kit/check.mjs path/to/pack.json. If you cannot, answer with JSON
-   I can paste: for each place and region its id and the new fields, and the new lore entries as a list.
+2. List what is missing: places with no note; capitals, cities and towns with no lore entry of their own; regions with neither "makes" nor
+   "lacks". Show me the list and ask about anything only I can decide.
+3. Go region by region and write only what is missing, in the lengths AI-README.md gives.
+4. Keep to what the pack already says: names, rulers, distances, dates and tone. Change and delete nothing I wrote, and do not give away
+   what is marked "hidden" or "secret". If you add a person or a faction, say so.
+5. Hand it back. If you can edit files: edit pack.json, change no ids, and run node authoring-kit/check.mjs path/to/pack.json until it says
+   OK. If not: answer in the paste format, and leave out Kind, Region, At and Near, as my places are there already.
+```
+
+**Check my places and lore:**
+
+```text prompt-check
+Attached: AI-README.md (the rules) and my pack.json. Follow "Writing places, notes and lore" in AI-README.md. Change nothing yet.
+
+Read every note and every lore entry, then give me four lists, the worst first, each line naming the records and quoting the words:
+1. Contradictions: two texts that can't both be true (a ruler, a distance, a date, who owns what), a text against its place's kind, region or
+   goods, and facts that an event of the pack makes false.
+2. Keys: everyday words, keys used by two entries, keys that are part of another place's name, entries that miss the name the story says.
+3. Sameness: places with the same custom, trouble, ruler type or opening words; say which one should keep it.
+4. Secrets told in a note or an open entry.
+For each line propose the smallest mend. When I say which to make, hand them back as AI-README.md says: in pack.json if you can edit files,
+else in the paste format (keys as a list, which I change in Lore).
 ```
 
 ## Pack format and kinds
@@ -680,6 +811,7 @@ open `/studio/`; Settings › Packs has an Open Studio link. These are its parts
 | Templates | World | Kinds of small happening |
 | Powers & scores | World | Factions, rulers and world meters |
 | Items & foes | World | Named items and the bestiary |
+| Paste | World | Turn text you or an AI wrote into lore entries and places |
 | Calendar | Game | Months, weeks, seasons and holidays |
 | Money | Game | Coins and the price scale |
 | Weather | Game | How the weather is drawn |

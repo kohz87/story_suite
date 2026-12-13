@@ -8,17 +8,16 @@ import { cleanAbout } from '../modules/atlas/atlas/domain-parts/about.js';
 import { keyOf } from '../modules/atlas/atlas/domain-parts/text.js';
 import { tradeReader } from '../modules/atlas/atlas/trade.js';
 import { COMMON_WORDS } from './common-words.js';
+import { lastPart, spellings } from './lore-keys.js';
 
 /** An entry longer than `text` characters is very long; a lone key in the running text of `spread` other records or more fires often. */
 export const LORE_CHECK_LIMITS = Object.freeze({ text: 1500, spread: 10 });
 const ENTRY_CLASSES = ['capital', 'city', 'town']; // the settlements big enough for an entry; a smaller place can do with its note
-const PARTED = /\s+[/·|—–]\s+/; // "Auvoth / Pale Market": the story says the last part
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const records = value => (Array.isArray(value) ? value : []).map((record, index) => ({ record, index })).filter(({ record }) => isObject(record));
 const strings = value => (Array.isArray(value) ? value : []).filter(item => typeof item === 'string' && item.trim()).map(item => item.trim());
 const titleOf = (record, index) => String(record.title ?? record.name ?? record.id ?? `#${index + 1}`);
-const lastPart = name => String(name ?? '').split(PARTED).at(-1).trim();
 const namesOf = place => [String(place.name ?? '').trim(), lastPart(place.name), ...strings(place.aliases)].filter(Boolean);
 const wordsIn = text => ` ${keyOf(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 const oneWord = key => !/\s/.test(key);
@@ -146,7 +145,7 @@ export function startEntry(pack, placeIndex) {
     for (let n = 2; !title; n++) if (!taken.has(keyOf(`${name} ${n}`))) title = `${name} ${n}`;
     const used = keyOwners(lore);
     const aliases = strings(place.aliases).filter(alias => !used.has(alias.toLowerCase()) && !COMMON_WORDS.has(alias.toLowerCase()));
-    const keys = [lastPart(place.name) || name, ...aliases].filter((key, at, all) => all.findIndex(other => other.toLowerCase() === key.toLowerCase()) === at);
+    const keys = [...spellings(lastPart(place.name) || name), ...aliases].filter((key, at, all) => all.findIndex(other => other.toLowerCase() === key.toLowerCase()) === at);
     const value = { title, keys, text: '' };
     const index = Array.isArray(pack.content.lore) ? pack.content.lore.length : 0;
     return { index, patches: [Array.isArray(pack.content.lore) ? { op: 'insert', path: ['content', 'lore', index], value } : { op: 'set', path: ['content', 'lore'], value: [value] }] };

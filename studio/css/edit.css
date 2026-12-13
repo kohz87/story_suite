@@ -149,3 +149,25 @@
 .sh-panel .st-card-thumb { display: block; max-width: 100%; max-height: 160px; margin: 8px auto 0; border-radius: 10px; }
 .sh-panel .st-card-thumb[hidden], .sh-panel .st-card-uploaded[hidden] { display: none; }
 .sh-panel .st-problem { color: var(--su-bad-t, var(--su-bad)); font-size: 12px; line-height: 1.35; }
+/* The Paste page (views/paste.js): the box, one card per piece with a box to tick per change, and the narrator's lines. */
+.st-root :is(.st-piece, .st-paste, .st-done) { padding-top: 12px; padding-bottom: 12px; }
+.st-root .st-paste > .fine { margin: 10px 0; }
+.st-root .st-pastebox { display: block; width: 100%; min-height: 220px; box-sizing: border-box; }
+.st-root .st-format { margin: 0 0 10px; padding: 10px; max-height: 260px; overflow: auto; border-radius: 10px; border: 1px dashed var(--su-line2); font: 12.5px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.st-root .st-format[hidden] { display: none; }
+.st-root .st-preview { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.st-root .st-preview > .fine { margin: 0; }
+.st-root .st-piecehead b { display: block; font: 800 16px var(--su-font); }
+.st-root .st-piecehead small, .st-root .st-offer small, .st-root .st-told small { display: block; font-size: 12px; line-height: 1.4; color: var(--su-muted); }
+.st-root .st-offer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--su-line, rgba(128, 128, 128, .25)); margin-top: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.st-root .st-offer .lb > * { margin-top: 3px; }
+.st-root .st-offer b { display: block; font: 800 14px var(--su-font); }
+.st-root .st-tick { width: 22px; height: 22px; margin: 0; accent-color: var(--su-accent, #a897ff); }
+.st-root .st-was, .st-root .st-now { display: block; font-size: 13px; line-height: 1.45; white-space: pre-line; }
+.st-root .st-was { opacity: .75; }
+.st-root .st-preview .st-warn, .st-root .st-offer small.st-warn { color: var(--su-warn-t, var(--su-warn)); }
+.st-root .st-offer small.st-problem { color: var(--su-bad-t, var(--su-bad)); }
+.st-root .st-told { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--su-line2, rgba(0, 0, 0, .18)); }
+.st-root .st-told p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.st-root .st-pastefoot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.st-root .st-pastefoot small { margin-right: auto; color: var(--su-muted); }
