@@ -183,8 +183,9 @@ test('a purchase the reader made first counts as their change; another edit of t
     other.close();
     const raised = await start();
     assert.equal((await raised.packs.packs.install(JSON.stringify(RICHER), { origin: 'game.json' })).ok, true);
+    assert.equal((await raised.sdk.command('scene.you', { body: 'tall' })).ok, true);
     await say(raised);
-    assert.equal(purse(raised), 7);
+    assert.equal(purse(raised), 7, 'both at once');
     raised.close();
 });
 

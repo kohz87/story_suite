@@ -1,10 +1,11 @@
-// Defines the view-model shape of the You tab (selectYou): the reader's name, and the skill meters.
+// Defines the view-model shape of the You tab (selectYou): the reader's name, the skill meters, and the lasting note once one is set.
 
 import { SHAPE_TYPES as T } from './shapes.js';
 
 export const YOU_SHAPE = {
   skillsOn: T.BOOLEAN,
   name: T.STRING,
+  always: { $optional: T.STRING },
   skills: [{
     id: T.STRING,
     name: T.STRING,

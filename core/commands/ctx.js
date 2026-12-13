@@ -14,7 +14,7 @@ import { BASE36, CODE, CommandError, ID_PREFIX, MAX_DEPTH, asCommandError, fail,
 
 export function createCtxTools({
     registry, settings, resolve, featureOn, featureOrReplacementOn, internal, internalMessage, findQuery, guardHook,
-    sourceOf, cursorOf, currentState, queryTools, readOf, draftOf, metaOf, giveProof,
+    sourceOf, cursorOf, currentState, queryTools, writersOf, readOf, draftOf, metaOf, giveProof,
 }) {
     function allocateId(tx, prefix) {
         if (typeof prefix !== 'string' || !ID_PREFIX.test(prefix)) fail('INVALID', `An id prefix is lowercase letters and digits (like "it"), not "${prefix}".`);
@@ -49,6 +49,13 @@ export function createCtxTools({
             receipts() {
                 open();
                 return queryTools(tx, null).receipts();   // (the tools' state is not needed here, so none is made)
+            },
+            // Those of them whose command wrote the value at `path` inside `domain` ("/wallets/party/coin"), by the stored changes themselves: a command
+            // that called another module's is found too, whatever it is called or says in its data.
+            receiptsWriting(domain, path) {
+                open();
+                if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A value is a path inside the domain, like "/wallets/party/coin", not "${path}".`);
+                return writersOf(tx, `/domains/${escapeKey(domain)}${path}`);
             },
             cause: tx.cause,
             // True only for a command the chatStart step itself sends (turn/chat-start.js), never for a command it calls.

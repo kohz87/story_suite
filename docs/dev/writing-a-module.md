@@ -246,6 +246,7 @@ Names are words joined by dots. `capture.` and `module.` are the host's. What `c
 | `ctx.query(name, args)` | A query against the state with your drafts in it. |
 | `ctx.rng()`, `ctx.roll('2d6+1')` | Seeded randomness. |
 | `ctx.claim(key)` | `false` when that key is already claimed on this line of history. For one-time acts. `ctx.claimed(key)` only asks whether it is claimed. |
+| `ctx.receiptsWriting(domain, path)` | The earlier receipts that wrote that value, whichever command did it. |
 | `ctx.id('pt')` | A new id for a record. |
 | `ctx.absolute(domain, path)` | This command *sets* the counter at `path` instead of moving it. |
 | `ctx.feature(id)`, `ctx.settings(id)` | The reader's switches and settings. |

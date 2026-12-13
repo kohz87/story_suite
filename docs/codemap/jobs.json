@@ -1576,7 +1576,7 @@
   "ui/select/you.js": "The You tab's view-model: the reader's name and the skill meters, from the condition (the Skills gate), skill and reader answers.",
   "ui/select/bag-groups.js": "The Bag tab's view-model from inventory.bagGroups: Carried containers and kinds, Equipment (You and each person's keepsakes) and Left at each place, with counts.",
   "ui/tabs/you/skill-meter.js": "Draws one skill of the You tab: name, rank tag, meter toward the next rank, description and x / 100.",
-  "ui/tabs/you/you-tab.js": "Composes the You tab: the Skills heading with one Edit, then every skill as a meter (no equipment here).",
+  "ui/tabs/you/you-tab.js": "Composes the You tab: the lasting note when there is one, the Skills heading with one Edit, then every skill as a meter (no equipment here).",
   "ui/tabs/you/write-id.js": "Makes a write id for one skill command (the shape the world's writes check), so a retry is the same write.",
   "ui/tabs/you/skill-fields.js": "The shared form controls for a skill's words: text, rank and practice, with the skill ladder's own ranks.",
   "tests/ui/tabs/bag/bag-text-preview-tags.test.js": "Tests that the Bag Edit's preview shows a rarity written in the text and the armour tag of what is worn.",
@@ -1917,5 +1917,9 @@
   "tests/core/profile-override.test.js": "Tests the profile call's effort and kind header: the owner's own headers and body kept, unreadable text left alone, other profiles and the chat's connection unchanged, and the kind names.",
   "tests/people/scanner-routing-effort.test.js": "Tests that NPC State's profile calls ask for low effort and carry their kind header on a Custom profile, and send the same four arguments on any other profile.",
   "modules/people/meters/npc-meters-parts/together.js": "Works out NPC State's time together on the road: the story weeks crossed in one reply (at most four) and a companion's trust and affection growth from them, never above 35 or their own ceiling.",
+  "ui/tabs/you/you-always.js": "Draws the You tab's row for the lasting note on the reader's character, with Edit and Clear sending the reader's own change.",
+  "tests/ui/tabs/you/you-always.test.js": "Tests the You tab's lasting note: the row, no row without a note, Edit, Clear, refusals, and both on a real host.",
+  "tests/ui/rendered/start-note-rows.test.js": "Rendered check of the You tab's lasting note and the Set start window's message about a wrong field, at 390 and 1280.",
+  "tests/modules/world/daily/prologue-appears-host.test.js": "Tests that a pack person's first day counts only in a chat that began with it, through Re-read, swipe and reload.",
   "tests/people/npc-together.test.js": "Tests time together on the road: a week's growth with no allowance spent, the four-week cap, short ticks, a fresh joiner and a leaver, away, dead and tense companions, the 35 ceiling, an old tick without the rule, and swipe, Re-read, delete, rebuild and reload equal to live."
 }

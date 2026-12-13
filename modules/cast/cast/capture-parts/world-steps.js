@@ -6,7 +6,7 @@ import { envOf, keyOk, only, textOk } from './shared-helpers.js';
 
 // ---- cast.sync ---------------------------------------------------------------------------------------------------------------
 
-const SYNC_FIELDS = ['add', 'update', 'drop', 'updated', 'init', 'first', 'prologue', 'names', 'at'];
+const SYNC_FIELDS = ['add', 'update', 'drop', 'updated', 'init', 'first', 'prologue', 'appears', 'names', 'at'];
 
 function checkSync(payload) {
     if (!isRecord(payload) || Object.keys(payload).some(field => !SYNC_FIELDS.includes(field))) return 'cast.sync takes { add?, update?, drop?, updated?, init?, names?, at? }.';
@@ -15,6 +15,7 @@ function checkSync(payload) {
     if (payload.init !== undefined && payload.init !== true) return 'cast.sync: init is true.';
     if (payload.first !== undefined && payload.first !== true) return 'cast.sync: first is true.';
     if (payload.prologue !== undefined && payload.prologue !== true) return 'cast.sync: prologue is true.';
+    if (payload.appears !== undefined && payload.appears !== true) return 'cast.sync: appears is true.';
     if (payload.at !== undefined && !(isInt(payload.at) && payload.at >= 0)) return 'cast.sync: at is the chat\'s length.';
     if (payload.names !== undefined && !(isRecord(payload.names) && Object.keys(payload.names).length <= 8 && Object.values(payload.names).every(name => textOk(name, MAX_NAME)))) return 'cast.sync: names is { pack: name }.';
     for (const item of payload.add ?? []) {

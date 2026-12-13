@@ -655,7 +655,7 @@ These settle questions agents raised; the host changes they need are made at int
     "The greeting's start line") or from the reader's own `scene.you` command, where `''` clears it; a module's call with it is refused. The story can never write, change or clear it: a
     `~ you always:` part is left out with a Problem (the line's other parts still apply; a line with nothing else is refused), and no grammar
     teaches it. The tail line says it right after the body (`body …; always …`) on every reply, and neither takes room from the Carried lines.
-    `scene.you` answers `always` once set. A chat without one reads and sends what it did before. `scene.startYou` and
+    `scene.you` answers `always` once set, and the You tab then shows it as a row with Edit and Clear (`ui/tabs/you/you-always.js`). A chat without one reads and sends what it did before. `scene.startYou` and
     `inventory.startPurse` (the greeting's purse) each run once (claims `start:you`, `start:purse`) and are stored with the greeting.
 127. **Text size** (Settings → Look, after Font): Normal, 110% or 120% (host setting `textSize`, stored as `'100'`, `'110'`, `'120'`;
     default Normal). It makes Story Suite's own text bigger: the Game view's content, the cards under replies, Story Suite's dialogs

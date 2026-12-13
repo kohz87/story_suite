@@ -170,3 +170,13 @@ test('a line that says how the reader starts keeps it when Save changes the date
   const { always, outfit, born } = host.head().domains.scene.you;
   assert.deepEqual([always, outfit, born[0].year, host.sdk.query('inventory.wallet').coin], ['does not age', 'rags', 565, 9]);
 });
+
+test('a line with one bad field opens on its own date and place and names the field; Save writes the rest', async t => {
+  const { doc, host, run } = await page(t, `<!-- ~ start 599-10-01 07:00 | place: Hulkrow | age: old | always: does not age | money: 9 -->\n${PROSE}`);
+  click(button(doc));
+  assert.equal(activeEditWindow().querySelector('.bt-box').value, 'place: Hulkrow\ndate: 1 October 599\ntime: 07:00');
+  assert.match(activeEditWindow().querySelector('.ss-wrong').textContent, /its age must be a whole number/);
+  click(editWindowButton('save'));
+  await run();
+  assert.equal(host.ctx.chat[0].mes, `<!-- ~ start 599-10-01 07:00 | place: Hulkrow | always: does not age | money: 9 -->\n${PROSE}`);
+});

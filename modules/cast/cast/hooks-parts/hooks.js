@@ -280,9 +280,12 @@ export function createCastHooks({ plans }) {
         // 1. The packs' cast: who joined, changed or left.
         const plan = planSync(world, frame.cast, { now: frame.now });
         if (!syncEmpty(plan)) {
-            // A chat under `prologueStart` whose cast names birth years or first days (`appears`) holds those people back from here on (the flag is sent once).
-            const prologue = world.prologue !== true && view?.rule?.('prologueStart') === true && frame.cast.entries.some(holdsBack);
-            const payload = { ...syncPayload(plan), ...(prologue ? { prologue: true } : {}), names, ...(at !== null ? { at } : {}) };
+            // A chat under `prologueStart` whose cast names birth years holds the unborn back from here on (the flag is sent once). First days (`appears`) count
+            // only in a chat that began with them: that flag goes with its first sync or never, so a pack that gains the field changes no older chat.
+            const named = field => view?.rule?.('prologueStart') === true && frame.cast.entries.some(entry => holdsBack(entry, field));
+            const appears = !Object.keys(world.people).length && !world.day && named('appears');
+            const prologue = world.prologue !== true && (appears || named('birthday'));
+            const payload = { ...syncPayload(plan), ...(prologue ? { prologue: true } : {}), ...(appears ? { appears: true } : {}), names, ...(at !== null ? { at } : {}) };
             commands.push({ type: 'cast.sync', payload });
             applySync(world, payload, { now: frame.now, rev });
         }

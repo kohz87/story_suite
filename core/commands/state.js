@@ -2,7 +2,7 @@
 // the Source and cursor a block starts from, and the proof a command gives. commands.js keeps createCommandBus and
 // re-exports its public names; it passes the store, the query lookup and the block-origin helper in.
 
-import { clone, deepFreeze, frozenCopy } from '../ops.js';
+import { clone, deepFreeze, frozenCopy, valueAt } from '../ops.js';
 import { blockIdOf } from '../replay.js';
 import { submitProof } from '../evidence.js';
 import { isRecord } from './shared.js';
@@ -59,6 +59,27 @@ export function createStateTools({ store, findQuery, fail, originOf }) {
         return tools;
     }
 
+    // The stored receipts (as queryTools gives them) whose own ops wrote the value at `at` (a whole pointer), in it, or a thing holding it.
+    function writersOf(tx, at) {
+        const wrote = op => op?.path === at || String(op?.path).startsWith(`${at}/`)
+            || (at.startsWith(`${op?.path}/`) && valueAt(op.value ?? {}, at.slice(op.path.length)) !== undefined);
+        const byCarrier = new Map();
+        const revsOf = index => {
+            if (byCarrier.has(index)) return byCarrier.get(index);
+            const revs = new Set();
+            let found = false;
+            // (each receipt's ops end with its `/meta/rev` op)
+            for (const op of store.opsAt?.(index) ?? []) {
+                if (op?.path !== '/meta/rev') { found ||= wrote(op); continue; }
+                if (found) revs.add(op.value);
+                found = false;
+            }
+            byCarrier.set(index, revs);
+            return revs;
+        };
+        return queryTools(tx, null).receipts().filter(entry => revsOf(entry.index).has(entry.receipt?.rev));
+    }
+
     // The Source this transaction's block will carry: its reply's canonical pair and ordinal (store.sourceAt).
     function sourceOf(tx) {
         if (tx.source === undefined) {
@@ -106,5 +127,5 @@ export function createStateTools({ store, findQuery, fail, originOf }) {
         return Object.freeze({ id: made.proof.id, payloadHash: made.proof.payloadHash });
     }
 
-    return { draftOf, metaOf, readOf, currentState, queryTools, sourceOf, cursorOf, giveProof };
+    return { draftOf, metaOf, readOf, currentState, queryTools, writersOf, sourceOf, cursorOf, giveProof };
 }

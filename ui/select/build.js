@@ -122,9 +122,9 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     },
     // The Set start window (the greeting's card before the first reply).
     startSetup: read => selectStartSetup(read, { context: ctx(), persona: String(ctx()?.name1 ?? '') }),
-    // The You tab: every skill (the condition is the card's), then the trackers whose Show in You is on.
+    // The You tab: the lasting note, every skill (the condition is the card's), then the trackers whose Show in You is on.
     you: read => {
-      return { ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };
+      return { ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}), you: read('scene.you', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };
     },
     // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit. Gear is the reader's own (`party`).
     bag: read => {

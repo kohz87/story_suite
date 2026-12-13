@@ -29,7 +29,7 @@ export function frameOf(view) {
 
 export const copyOf = slice => {
     const own = structuredClone(slice && typeof slice === 'object' ? slice : {});
-    return { people: own.people ?? {}, notes: own.notes ?? {}, day: own.day ?? null, meeting: own.meeting ?? null, ...(own.prologue === true ? { prologue: true } : {}) };
+    return { people: own.people ?? {}, notes: own.notes ?? {}, day: own.day ?? null, meeting: own.meeting ?? null, ...(own.prologue === true ? { prologue: true } : {}), ...(own.appears === true ? { appears: true } : {}) };
 };
 
 export const placesOf = query => {

@@ -367,6 +367,7 @@ commands: {
   transaction (its changes land in the same receipt chain; its summary is not narrated separately).
 * `ctx.rng()` → float in [0, 1) from the receipt's seed (sfc32). `ctx.roll('2d6+1')` helper. No `Math.random`.
 * `ctx.claim(key)` → false if already claimed on this line of history, else claims it. `ctx.claimed(key)` → whether it is claimed, claiming nothing.
+* `ctx.receiptsWriting(domain, path)` → the standing entries of `ctx.receipts()` whose own stored changes wrote the value at `path` in `domain` (or a thing holding it), also through another module's command.
 * `ctx.absolute(domain, path)`: this command's write of the counter at `path` is a set, not a move (§2.2);
   `ctx.ifThere(domain, path)`: its writes inside the thing at `path` are passed over on replay when that
   thing is gone (§2.2 rule d); `ctx.unique(domain, path)`: its appends to the list at `path` are passed over

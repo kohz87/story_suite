@@ -87,8 +87,9 @@ test('appears: a date with its year, kept as written; a bad one is refused', () 
     assert.equal(checkAppears('10  1, 611', () => said.push('no')), '10 1, 611');
     for (const bad of ['10 1', 'Icewane 1, 611', '0 1, 611', 611, '']) assert.equal(checkAppears(bad, field => said.push(field)), undefined);
     assert.deepEqual(said, Array(5).fill('appears'));
-    const held = unbornOnDay({ prologue: true }, [{ id: 'late', birthday: '4 5, 570', appears: '10 1, 611' }], { preset: 'gregorian' });
+    const held = unbornOnDay({ prologue: true, appears: true }, [{ id: 'late', birthday: '4 5, 570', appears: '10 1, 611' }], { preset: 'gregorian' });
     assert.deepEqual([held('late', 0), held('late', 10_000_000)], [true, false]);
+    assert.equal(unbornOnDay({ prologue: true }, [{ id: 'late', birthday: '4 5, 570', appears: '99999 1, 611' }, { id: 'later', appears: '10 1, 611' }], { preset: 'gregorian' })('later', 0), false, 'a chat that did not begin with it');
 });
 
 test('unbornOnDay holds only in a prologue chat, only before the birth day', () => {

@@ -1,6 +1,6 @@
 // Opens Set start: where and when the story begins, typed as three lines in the shared edit window, in the Bag Edit's text style (its window, editor
 // and preview pieces; ui/css/bag-text-edit.css, ui/css/start-edit.css). Places… lists the world's places by region; Reset puts the pack's start back;
-// a line that cannot be read is marked and Save waits; Save writes the greeting's start line (with the fields the window does not show, `model.keep`); Cancel drops everything.
+// a line that cannot be read is marked and Save waits; Save writes the greeting's start line (with the fields the window does not show, `model.keep`; what in the line could not be read is told above the text); Cancel drops everything.
 
 import { h } from '../../kit/dom.js';
 import { openEditWindow } from '../../kit/edit-window.js';
@@ -59,6 +59,7 @@ export function openSetStart(ctx, model, { onSave = null } = {}) {
       h('span', { class: 'bt-chips ss-chips' }, placesChip, reset),
       h('div', { class: 'bt-seg', role: 'group', 'aria-label': 'Show' }, tab('Text', 'text'), tab('Preview', 'preview'))),
     places,
+    ...(model.wrong?.length ? [h('p', { class: 'ss-wrong', role: 'status' }, `The greeting's start line has a mistake: ${model.wrong.map((said, n) => (n ? said[0].toUpperCase() + said.slice(1) : said)).join(' ')} What could be read is kept; Save writes the line without the rest.`)] : []),
     h('div', { class: 'bt-split' }, editor.el, preview.el));
   const status = h('span', { class: 'bt-status' });
 

@@ -56,3 +56,20 @@ test('the Set start window keeps them: not in its text, in the line it writes, a
     for (const words of ['99-1-45 07:00', '99-1-3 25:00', 'someday']) assert.deepEqual(startFormTexts(`<!-- ~ start ${words} | age: 35 -->`, SMALL).keep, { you: { age: 35 } }, words);
     assert.match(readStartForm('', { ...SMALL, start: null }, { keep: texts.keep }).errors[0].message, /add a date: line/, 'with no date there is no line to hold them');
 });
+
+test('a line with a field that cannot be read opens the window on its own date and place, keeps the other fields and says which one is wrong', () => {
+    const open = words => startFormTexts(`<!-- ~ start ${words} -->\nHello.`, SMALL, 'Ledger Ford');
+    const whole = { you: { body: 'a scar', always: 'does not age', outfit: 'rags' }, money: 0 };
+    const texts = open('99-1-3 07:00 | place: South Gate | age: old | body: a scar | always: does not age | outfit: rags | money: 0');
+    assert.deepEqual([texts.current, texts.keep], ['place: South Gate\ndate: 3 Frost Moon 99\ntime: 07:00', whole]);
+    assert.deepEqual(texts.wrong, ['its age must be a whole number from 0 to 999.']);
+    const saved = resolveStartLine(readStartForm(texts.current, SMALL, { era: texts.era, keep: texts.keep }).comment, SMALL);
+    assert.deepEqual([saved.problems, saved.you, saved.money, saved.place.name], [[], whole.you, 0, 'South Gate']);
+    const two = open('99-1-3 25:00 | look: tall | place: ford | place: keep | money: 3');
+    assert.deepEqual([two.current, two.keep], ['place: ford\ndate: 3 Frost Moon 99\ntime: 08:30', { money: 3 }]);
+    assert.deepEqual(two.wrong.map(said => /"look"|place twice|24-hour/.exec(said)?.[0]), ['"look"', 'place twice', '24-hour']);
+    const undated = open('someday | place: South Gate | outfit: rags');
+    assert.deepEqual([undated.current, undated.keep], ['place: South Gate\ndate: 10 Thaw 100\ntime: 08:30', { you: { outfit: 'rags' } }]);
+    assert.match(undated.wrong[0], /date cannot be read/);
+    for (const good of ['99-1-3 | age: 3', '99-1-45 | place: Nowhere']) assert.equal(Object.hasOwn(open(good), 'wrong'), false, 'a date or a place to fix is told on its own line');
+});
