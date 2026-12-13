@@ -29,7 +29,7 @@ These hold for every change. The notes file for coding agents at the repo root h
 | `npm test` | every test group below, in turn |
 | `npm run test:scripts`, `test:core`, `test:ui`, `test:modules`, `test:people`, `test:suite` | one group each (`tests/scripts`; `tests/core`; `tests/ui`; modules, packs, matrix, authoring kit and the fishing example; `tests/people`; the suite groups with the sibling farm) |
 | `npm run check` | the file-size and export checks, the code map check, this file's check, the changelog and import checks, syntax checks |
-| `npm run codemap` | regenerates `docs/codemap.md`, `docs/codemap/*` and this file |
+| `npm run codemap` | regenerates `docs/codemap.md` (from `docs/codemap/jobs.json` and the source) and this file |
 | `npm run release:check` | builds the release bundles into a temporary folder and runs the release gate |
 | `node scripts/release.mjs <version>` | writes one version into every place that carries it |
 | `git diff --check` | CI fails on trailing whitespace |

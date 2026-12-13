@@ -39,6 +39,7 @@ async function studio(width, { theme = 'dark', swap = {} } = {}) {
   const page = await ctx.browser.newPage({ viewport: { width, height: 900 }, acceptDownloads: true });
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
+  page.on('filechooser', () => {}); // file choosers are caught from here on: caught only from the key press on, one can open before that under load
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
   await page.route('**/*', route => {
     const url = route.request().url();
