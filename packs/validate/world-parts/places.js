@@ -9,7 +9,7 @@ import { checkTrade } from './trade.js';
 export function checkPlace(record, path, label, add, v4 = false) {
     let ok = true;
     const say = (field, message, code = 'BAD_RECORD') => { ok = false; add(code, `${path}.${field}`, `${label}: ${message}`); };
-    for (const key of Object.keys(record)) if (!PLACE_FIELDS.includes(key) && !(v4 && (key === 'climate' || TRADE_FIELDS.includes(key)))) say(key, `"${key}" is not a place field (expected ${PLACE_FIELDS.join(', ')}).`, 'UNKNOWN_FIELD');
+    for (const key of Object.keys(record)) if (!PLACE_FIELDS.includes(key) && !(v4 && (key === 'climate' || TRADE_FIELDS.includes(key)))) say(key, `"${key}" is not a place field (expected ${[...PLACE_FIELDS, ...(v4 ? ['climate', ...TRADE_FIELDS] : [])].join(', ')}).`, 'UNKNOWN_FIELD');
     for (const axis of ['x', 'y']) if (!isNumber(record[axis]) || Math.abs(record[axis]) > 1e6) say(axis, `${axis} must be a number (map units).`);
     for (const field of ['region', 'kind', 'layer']) if (record[field] !== undefined && !isText(record[field], LIMITS.name)) say(field, `${field} must be text of at most ${LIMITS.name} characters.`);
     if (v4 && record.climate !== undefined && !CLIMATES.includes(record.climate)) say('climate', `climate must be one of ${CLIMATES.join(', ')}.`);

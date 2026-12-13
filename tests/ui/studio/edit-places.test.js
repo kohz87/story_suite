@@ -60,6 +60,17 @@ test('a focused place draws its record page, and a text edit is one set patch at
     assert.deepEqual(calls.commit.at(-1), [{ op: 'set', path: ['content', 'places', 1, 'x'], value: 7 }]);
 });
 
+test('what it makes and lacks are chip lists: adding a thing sets the list, taking the last one off removes the key', () => {
+    const { calls, draw, pack } = setup({ focus: { rec: 'places.1', path: null } });
+    pack.content.places[1].makes = ['salt fish'];
+    const page = draw();
+    field(page, 'makes').querySelector('button').click();
+    assert.deepEqual(calls.commit.at(-1), [{ op: 'remove', path: ['content', 'places', 1, 'makes'] }]);
+    const add = field(page, 'lacks').querySelector('input');
+    add.value = 'steel'; add.dispatch('change');
+    assert.deepEqual(calls.commit.at(-1), [{ op: 'set', path: ['content', 'places', 1, 'lacks'], value: ['steel'] }]);
+});
+
 test('clearing an optional field removes its key, and a field that is not there makes no edit', () => {
     const { calls, draw, pack } = setup({ focus: { rec: 'places.1', path: null } });
     pack.content.places[1].layer = 'under';

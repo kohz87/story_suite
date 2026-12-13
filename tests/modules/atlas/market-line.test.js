@@ -6,14 +6,15 @@ import { part } from '../../../modules/atlas/atlas/index.js';
 import { atlasView } from '../../../modules/atlas/atlas/map.js';
 import { initialAtlas } from '../../../modules/atlas/atlas/domain.js';
 import { MARKET_TAIL_BUDGET } from '../../../modules/atlas/atlas/note.js';
+import { marketLine } from '../../../modules/atlas/atlas/note-parts/market-line.js';
 import { packWorld, worldOf } from '../../../modules/atlas/atlas/world.js';
 import { selectWorld } from '../../../ui/select/world.js';
 import { at, makeState, queryFor } from './helpers/fake-ctx.js';
 
 const PACK = {
-    regions: [{ id: 'river', name: 'River', makes: ['grain', 'salt fish'], lacks: ['steel', 'medicine'] }, { id: 'bare', name: 'Bare' }, { id: 'waste', name: 'Waste', lacks: ['water'] },
+    regions: [{ id: 'river', name: 'River Reach', aliases: ['The Reach'], makes: ['grain', 'salt fish'], lacks: ['steel', 'medicine'] }, { id: 'bare', name: 'Bare' }, { id: 'waste', name: 'Waste', lacks: ['water'] },
         { id: 'long', name: 'Long', makes: Array.from({ length: 8 }, (_, i) => `very long name of some goods ${i}`) }],
-    placeKinds: [{ city: 'city', 'lock town': 'town', dungeon: 'none', shrine: 'site' }],
+    placeKinds: [{ city: 'city', 'Lock Town': 'town', town: 'town', dungeon: 'none', shrine: 'site' }],
     places: [
         { name: 'Auvoth', kind: 'city', region: 'river', x: 1, y: 1, note: 'Guild city.' },
         { name: 'Auvoth / Pale Market', kind: 'district', region: 'river', x: 1, y: 1 },
@@ -45,6 +46,21 @@ test('a settlement is told its region\'s lists, after what the place is; its own
 test('a spot in a town goes by the town; a dungeon, a shrine, a region with no lists and an unknown place are told nothing', () => {
     for (const spot of ['Auvoth / Pale Market', 'Auvoth · The Sled & Winch', 'Blue Inn in Auvoth']) assert.equal(market(spot), RIVER, spot);
     for (const spot of ['Old Pit', 'Bell Shrine', 'Plainstead', 'Nowhere Known', 'Auvoth Road', 'Blue Inn in Hid']) assert.equal(market(spot), '', spot);
+});
+
+test('a place the story reached or renamed keeps the pack\'s lists; a town it made up has its region\'s, a dungeon it made up none', () => {
+    const atlas = initialAtlas();
+    const add = (id, name, rest = {}, also = []) => { atlas.places[id] = { id, name, region: '', kind: '', layer: '', discovered: true, rev: 1, ...rest }; for (const key of [name, ...also]) atlas.keys[key.toLowerCase()] = id; };
+    add('pl_00000001', 'Auvoth', { kind: 'ruin', region: 'Waste' });
+    add('pl_00000002', 'New Barak', {}, ['barak']);
+    for (const [id, region] of [['pl_00000003', 'river'], ['pl_00000004', 'River Reach'], ['pl_00000005', 'The Reach']]) add(id, `Newholm ${id.at(-1)}`, { kind: 'town', region });
+    add('pl_00000006', 'Wet Hole', { kind: 'dungeon', region: 'River Reach' });
+    add('pl_00000007', 'Farholm', { kind: 'town', region: 'Somewhere Else' });
+    const world = worldOf(atlas, packWorld((name, args) => structuredClone(PACK[args.kind] ?? [])));
+    assert.equal(marketLine(world, 'Auvoth'), RIVER);
+    assert.equal(marketLine(world, 'New Barak'), 'Cheap here: highland grain. Dear: rope.');
+    for (const name of ['Newholm 3', 'Newholm 4', 'Newholm 5', 'Blue Inn in Newholm 4']) assert.equal(marketLine(world, name), RIVER, name);
+    for (const name of ['Wet Hole', 'Farholm']) assert.equal(marketLine(world, name), '', name);
 });
 
 test('a long list is cut between goods and the line keeps within its room', () => {

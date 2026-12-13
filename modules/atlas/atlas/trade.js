@@ -9,10 +9,12 @@ const goods = list => (Array.isArray(list) ? list : []).filter(name => typeof na
 const listsOf = entry => ({ makes: goods(entry?.makes), lacks: goods(entry?.lacks) });
 const any = lists => lists.makes.length > 0 || lists.lacks.length > 0;
 
-/** `(entry) => { makes, lacks } | null` for the packs' place entries. `regions`, `placeKinds`: the packs' records of those kinds. */
+/** `(entry) => { makes, lacks } | null` for a pack's place entry or a place the story made (its region by id, name or other name). `regions`, `placeKinds`: the packs' records of those kinds. */
 export function tradeReader(regions, placeKinds) {
-    const byRegion = new Map(regions.filter(isRecord).map(region => [keyOf(String(region.id ?? '')), listsOf(region)]));
-    const classes = Object.assign({}, ...placeKinds.filter(isRecord));
+    const known = regions.filter(isRecord);
+    const byRegion = new Map(known.map(region => [keyOf(String(region.id ?? '')), listsOf(region)]));
+    for (const region of known) for (const name of [region.name, ...(Array.isArray(region.aliases) ? region.aliases : [])]) if (typeof name === 'string' && !byRegion.has(keyOf(name))) byRegion.set(keyOf(name), listsOf(region));
+    const classes = Object.fromEntries(placeKinds.filter(isRecord).flatMap(Object.entries).map(([kind, klass]) => [cleanWord(kind, { lower: true }), klass]));
     return entry => {
         const own = listsOf(entry);
         if (any(own)) return own;

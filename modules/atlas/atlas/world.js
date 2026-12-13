@@ -121,7 +121,7 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
         if (!keyOf(from) || !keyOf(to) || keyOf(from) === keyOf(to)) continue;
         routes.push({ from, to, kind: cleanWord(entry.kind, { lower: true }), km: positive(entry.km), hours: positive(entry.hours) });
     }
-    return { places, routes, candidates, readable };
+    return { places, routes, candidates, readable, tradeOf };
 }
 
 /**
@@ -167,7 +167,8 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
             atlasId: own.id,
             aliases: byKeyOnce([...(from?.aliasNames ?? []), from?.name ?? '', ...Object.entries(atlas.keys ?? {}).filter(([, id]) => id === own.id).map(([alias]) => alias)], key),
             hidden: Boolean(from?.hidden) && !own.discovered,
-            ...aboutOf(from ?? {}),
+            // (a town the story made has its region's market; a pack's place keeps the pack's, whatever kind the story calls it)
+            ...aboutOf(from ?? { trade: pack.tradeOf?.({ kind: own.kind, region: own.region }) }),
             ...(own.about ? { note: own.about } : {}),
         };
         places.push(place);
