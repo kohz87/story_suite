@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: a large or very detailed portrait you upload or generate no longer stays blank and disappears after a reload; it is made a little smaller and kept. If one of yours is gone, add it again.
 - Arsveil-Type0: the party and Svala are redrawn, and Moonlily's moon form has its own portrait, shown while she is in it; import the pack again to get the pictures.
 - Arsveil-Type0 0.1.20: dragons have two legs and walk on their wings, and the Hollow-born opening now starts in 596 with the two eggs hatching; import again, press Update the lorebook and make the card again.
 - An opening can now set how you start: the Hollow-born opening gives you your age, an old scar, rags, an empty purse and a note that you do not age, which the narrator sees on every reply.
