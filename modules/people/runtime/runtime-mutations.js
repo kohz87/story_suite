@@ -12,7 +12,7 @@ import { reconcileSocialState, removeNpcFromSocialGraph, purgeNpcStructuredRefer
 import { portraitFilesFromBundle, portraitFilesInlined } from './bundle-portraits.js';
 import { dropFormPortrait, keepFormPortrait } from './form-portrait-keep.js';
 import { portraitAsFile } from './portrait-as-file.js';
-import { parseImageDataUrl } from '../portrait/portrait-file.js';
+import { compressPortrait } from './picked-portrait.js';
 import { markPortraitRemoved } from '../dossier/figure-portrait.js';
 import { getSettings } from '../settings/runtime-settings.js';
 
@@ -94,7 +94,9 @@ export function createMutationsPart(rt, deps) {
         const epoch = ownershipEpoch(chatKey);
         const { key, action } = portraitAction(chatKey, npc.id);
         try {
-            const portrait = await compressPortrait(file, { toFile: Boolean(targetForm) }).then(picked => portraitAsFile(picked, requestHeaders()));
+            const portrait = await compressPortrait(file).then(picked => portraitAsFile(picked, requestHeaders()));
+            // Image data of a main portrait shows in no view and is gone after a reload: the one already there stays.
+            if (portrait.dataUrl && !targetForm) throw new Error('The picture could not be saved to the server; the portrait was not changed. Try again.');
             try { await ensureHydratedStateFresh(chatKey, { reason: 'portrait-commit' }); } catch { return false; }
             if (portraitActions.get(key) !== action || !isCurrent() || getChatKey() !== chatKey
                 || !ownershipEpochCurrent(chatKey, epoch) || Number(stateVersions.get(chatKey) || 0) !== originRevision
@@ -269,70 +271,6 @@ export function createMutationsPart(rt, deps) {
             `NPC State: the change to ${current.name} is applied in this browser but could not be saved to the server yet. It will be retried; the server copy is unchanged until then.`);
         return true;
     }
-
-    // `toFile` (a form's picture): also made small enough for a portrait file, since image data of a form does not outlive a reload.
-    async function compressPortrait(file, { toFile = false } = {}) {
-        if (!file || !file.type?.startsWith('image/')) throw new Error('Choose an image file.');
-        const source = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(new Error('Could not read image.'));
-            reader.readAsDataURL(file);
-        });
-        const image = await new Promise((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(new Error('Could not decode image.'));
-            img.src = source;
-        });
-        if (!Number.isFinite(image.width) || !Number.isFinite(image.height) || image.width <= 0 || image.height <= 0) throw new Error('Could not decode image dimensions.');
-        // Keep enough source resolution for the full-screen dossier viewer and high-DPI mobile/tablet displays.
-        // The old 512 px cap looked acceptable in roster thumbnails but became visibly pixelated when expanded.
-        const maxSide = 1536;
-        const maxDataUrlLength = 1_600_000;
-        const canvas = document.createElement('canvas');
-        const draw = side => {
-            const scale = Math.min(1, side / Math.max(image.width, image.height));
-            canvas.width = Math.max(1, Math.round(image.width * scale));
-            canvas.height = Math.max(1, Math.round(image.height * scale));
-            const context = canvas.getContext('2d', { alpha: false });
-            if (!context) throw new Error('Image processing is unavailable in this browser.');
-            context.imageSmoothingEnabled = true;
-            context.imageSmoothingQuality = 'high';
-            context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        };
-        draw(maxSide);
-
-        const encode = quality => {
-            let value = canvas.toDataURL('image/webp', quality);
-            if (!value.startsWith('data:image/webp')) value = canvas.toDataURL('image/jpeg', quality);
-            return value;
-        };
-
-        let dataUrl = encode(0.88);
-        // Prefer preserving pixels. Only lower quality if an unusually complex portrait exceeds the bounded state-file budget.
-        for (const quality of [0.84, 0.80, 0.76, 0.72, 0.68]) {
-            if (dataUrl.length <= maxDataUrlLength) break;
-            dataUrl = encode(quality);
-        }
-        for (const [side, quality] of toFile ? [[maxSide, 0.8], [maxSide, 0.7], [1200, 0.76], [1024, 0.72], [768, 0.7]] : []) {
-            if (parseImageDataUrl(dataUrl)) break;
-            draw(side);
-            dataUrl = encode(quality);
-        }
-        if (dataUrl.length > maxDataUrlLength) {
-            throw new Error('Portrait is still too large after high-resolution compression. Try a smaller image.');
-        }
-        return {
-            dataUrl,
-            mime: dataUrl.slice(5, dataUrl.indexOf(';')),
-            sourceName: file.name,
-            width: canvas.width,
-            height: canvas.height,
-            updatedAt: Date.now(),
-        };
-    }
-
 
     async function exportBundleBytes() {
         if (!requireReadyChatMutation('export a dossier', getChatKey(), { notify: false })) throw new Error('NPC State chat dossier is not loaded.');

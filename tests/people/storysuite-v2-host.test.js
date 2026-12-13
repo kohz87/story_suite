@@ -108,7 +108,7 @@ test('with a Story Block v2 host, Delta registers through the sdk only, answers 
             document.createElement = tag => { if (tag !== 'canvas') return fakeCanvas.call(document, tag); const canvas = { getContext: () => ({ drawImage() {} }), toDataURL: () => (canvas.width > 1200 ? big : 'data:image/webp;base64,U21hbGw=') }; return canvas; };
             assert.equal(await api.setPortrait(npc.id, file('large.png'), { chatKey, form: 'Raven' }), true);
             const rows = () => api.getState().npcs.find(item => item.id === npc.id).formPortraits;
-            assert.deepEqual([rows().length, rows()[0].width, rows()[0].sourceName], [1, 1200, 'large.png']);
+            assert.deepEqual([rows().length, rows()[0].width, rows()[0].sourceName], [1, 1196, 'large.png']);
             const fitted = rows()[0].path;
             assert.equal(def.queries['npc.portrait']({}, { name: 'Mira' }), fitted);
             document.createElement = tag => (tag === 'canvas' ? { getContext: () => ({ drawImage() {} }), toDataURL: () => big } : fakeCanvas.call(document, tag));
