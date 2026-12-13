@@ -21,7 +21,7 @@ function wholeWords(text, max) {
  * (the feature is on), the weather ends the Place line, cut to WEATHER_TAIL_CHARS code points. With `you` (the feature is
  * on), one more line says {{user}}'s rank, what they wear and their condition, whichever are set, and while wearing or condition is
  * empty a second line asks the narrator to write the empty ones (`youNote`). "wears" is built from what {{user}} has
- * equipped (each with its wear word), then the lasting outfit; the passing look follows as "looks". `age` (scene.age) leads the line and the lasting body follows the rank.
+ * equipped (each with its wear word), then the lasting outfit; the passing look follows as "looks". `age` (scene.age) leads the line; the lasting body follows the rank, and the lasting note (`always`) the body.
  * `lead` (you-parts/lead.js leadOf) puts the wounds and strain at the front of the condition.
  */
 export function sceneTail(state, { weather = false, you = false, rankLabel = '', askLook = true, age = null, hidden = () => false, lead = null } = {}) {
@@ -39,7 +39,7 @@ export function sceneTail(state, { weather = false, you = false, rankLabel = '',
     if (you) {
         const text = part => (typeof scene?.you?.[part] === 'string' ? scene.you[part] : '');
         const wears = [wornWords(state), text('outfit'), text('wearing')].filter(Boolean).join(', ');
-        const said = [...(Number.isInteger(age) ? [['age', String(age)]] : []), ...(rankLabel ? [[rankLabel, text('rank')]] : []), ['body', text('body')], ['wears', wears], ['looks', text('look')], ['condition', leadCondition(lead, text('condition'))], ['position', text('position')]].filter(([, words]) => words);
+        const said = [...(Number.isInteger(age) ? [['age', String(age)]] : []), ...(rankLabel ? [[rankLabel, text('rank')]] : []), ['body', text('body')], ['always', text('always')], ['wears', wears], ['looks', text('look')], ['condition', leadCondition(lead, text('condition'))], ['position', text('position')]].filter(([, words]) => words);
         // "{{user}}: Guild rank …; wears …; condition …" (the pack's word for the Rank, only with a pack that gives one), only the parts that are set.
         if (said.length) lines.push(`{{user}}: ${said.map(([word, text]) => `${word} ${text}`).join('; ')}`);
         // (Prompt diet: the ask for the look is made once per chat, on the reader's first message (`askLook` false after it), not on every reply until it is set.)

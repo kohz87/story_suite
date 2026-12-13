@@ -6,6 +6,6 @@ export const START_GREETING_LIMITS = Object.freeze({
     text: 8000,               // characters in a greeting's text (longer than LIMITS.string: packs/safety.js)
     cardName: 80,             // characters in the card's name
     cardDescription: 4000,    // characters in the card's description
-    greetingFields: Object.freeze(['label', 'text', 'date', 'place']),
+    greetingFields: Object.freeze(['label', 'text', 'date', 'place', 'you', 'money']),
     cardFields: Object.freeze(['name', 'description']),
 });

@@ -14,7 +14,7 @@ import { callOnce } from '../plan-parts/call-once.js';
 import { readyPlan } from '../plan-parts/ready.js';
 import { askedAbout, batchKey, chooseMeetings, chooseRumor, dueMove, fingerprint, judgeKey, meetingAt, metInTheStory, moveReach, movable, paceOf, placedOf, refsOf, seekable, sortComes, unshown } from '../world.js';
 import { copyOf, frameOf, placesOf, queryOf } from './frame.js';
-import { birthOf } from '../entries-parts/born.js';
+import { holdsBack } from '../entries-parts/born.js';
 import { whereText } from './where-text.js';
 import { recentStory, shownText, soughtTexts } from './text.js';
 import { basedView, keepsBase, pullsFree } from '../world-parts/bases.js';
@@ -280,8 +280,8 @@ export function createCastHooks({ plans }) {
         // 1. The packs' cast: who joined, changed or left.
         const plan = planSync(world, frame.cast, { now: frame.now });
         if (!syncEmpty(plan)) {
-            // A chat under `prologueStart` whose cast names birth years holds the unborn back from here on (the flag is sent once).
-            const prologue = world.prologue !== true && view?.rule?.('prologueStart') === true && frame.cast.entries.some(entry => birthOf(entry));
+            // A chat under `prologueStart` whose cast names birth years or first days (`appears`) holds those people back from here on (the flag is sent once).
+            const prologue = world.prologue !== true && view?.rule?.('prologueStart') === true && frame.cast.entries.some(holdsBack);
             const payload = { ...syncPayload(plan), ...(prologue ? { prologue: true } : {}), names, ...(at !== null ? { at } : {}) };
             commands.push({ type: 'cast.sync', payload });
             applySync(world, payload, { now: frame.now, rev });

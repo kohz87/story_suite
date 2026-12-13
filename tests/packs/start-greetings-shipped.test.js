@@ -15,7 +15,7 @@ const GAME = validatePack(read('ersveil-game')).pack;
 
 const OFFICE = { greeting: { year: 611, month: 10, day: 1, hour: 7, minute: 0 }, place: 'Bluewatch Village / Guild Office' };
 const HULKROW = { greeting: { year: 599, month: 10, day: 1, hour: 7, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
-const HOLLOW = { greeting: { year: 608, month: 11, day: 14, hour: 2, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
+const HOLLOW = { greeting: { year: 596, month: 11, day: 14, hour: 2, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
 const SHIPPED = { 'arsveil-type0': [OFFICE, HULKROW, HOLLOW], arsveil: [OFFICE], ersveil: [OFFICE] };
 
 for (const [folder, starts] of Object.entries(SHIPPED)) {
@@ -58,10 +58,12 @@ for (const [folder, starts] of Object.entries(SHIPPED)) {
     });
 }
 
-test('arsveil-type0: no cast member is born after the prologue year', () => {
+test('arsveil-type0: the cast waits for the start date of the pack in an earlier story, and nobody in it is born after the earliest opening', () => {
     const world = JSON.parse(read('arsveil-type0'));
-    const prologue = world.content.start.greetings[1].date.year;
+    const prologue = Math.min(...world.content.start.greetings.filter(each => each.date).map(each => each.date.year));
     const years = world.content.cast.map(person => Number(/(\d+)\s*$/.exec(person.birthday ?? '')?.[1]));
     assert.equal(years.length, 11);
     assert.deepEqual(years.filter(year => !(year < prologue)), []);
+    const { year, month, day } = world.content.start.date;
+    assert.deepEqual(new Set(world.content.cast.map(person => person.appears)), new Set([`${month} ${day}, ${year}`]));
 });

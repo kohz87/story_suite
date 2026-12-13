@@ -16,7 +16,7 @@ export function startWhen(calendar, minutes) {
   return { date: scene.date, time: scene.time };
 }
 
-const MADE = ['director.seed', 'scene.startPlace'];
+const MADE = ['director.seed', 'scene.startPlace', 'scene.startYou', 'inventory.startPurse'];
 const SENT = 'You have already sent a message, so the start stays as it is. Delete your message to set it.';
 
 /**

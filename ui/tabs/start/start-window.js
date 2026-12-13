@@ -1,6 +1,6 @@
 // Opens Set start: where and when the story begins, typed as three lines in the shared edit window, in the Bag Edit's text style (its window, editor
 // and preview pieces; ui/css/bag-text-edit.css, ui/css/start-edit.css). Places… lists the world's places by region; Reset puts the pack's start back;
-// a line that cannot be read is marked and Save waits; Save writes the greeting's start line; Cancel drops everything.
+// a line that cannot be read is marked and Save waits; Save writes the greeting's start line (with the fields the window does not show, `model.keep`); Cancel drops everything.
 
 import { h } from '../../kit/dom.js';
 import { openEditWindow } from '../../kit/edit-window.js';
@@ -63,7 +63,7 @@ export function openSetStart(ctx, model, { onSave = null } = {}) {
   const status = h('span', { class: 'bt-status' });
 
   function update() {
-    read = readStartForm(editor.box.value, model.inputs, { era: model.era });
+    read = readStartForm(editor.box.value, model.inputs, { era: model.era, keep: model.keep });
     editor.paint(editor.box.value, read.errors.map(error => ({ line: error.line, message: `Line ${error.line}: ${error.message}` })));
     preview.draw(read);
     status.replaceChildren(statusOf(read));

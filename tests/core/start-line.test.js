@@ -81,7 +81,7 @@ test('the time: 24-hour; left out, the pack start\'s hour and minute, else 00:00
 
 test('unreadable lines and unknown fields are refused in words', () => {
     for (const words of ['', 'tomorrow', '599-10', '10-01', 'CY', '599-10-01 | place:', '599-10-01 | Hulkrow', '599-10-01 |', '599-10-01 | place: a | place: b', '599-10-01 extra', 'October 599', '1234567-1-1']) refused(words, 'START_UNREADABLE');
-    assert.match(refused(`599-10-01 | place: ${'x '.repeat(200)}`, 'START_UNREADABLE'), /longer than 300 characters/);
+    assert.match(refused(`599-10-01 | place: ${'x '.repeat(700)}`, 'START_UNREADABLE'), /longer than 1400 characters/);
     refused(`October${' '.repeat(100000)}x`, 'START_UNREADABLE');
     for (const words of ['599-10-01 | weather: rain', '599-10-01 | place: Hulkrow | present: Mira']) refused(words, 'START_UNKNOWN_FIELD');
     assert.deepEqual(parseStartLine('~ start 599-10-01\n| place: x').code, 'START_UNREADABLE');

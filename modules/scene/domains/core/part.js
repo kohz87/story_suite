@@ -19,6 +19,8 @@ import { CORE_PROMPT_BLOCKS } from './prompt-blocks.js';
 import { CORE_KINDS, youGrammar } from './kinds.js';
 import { unbornAmong } from '../../unborn.js';
 import { startPlaceCommands, startPlaceHook } from '../../start-place.js';
+import { startYouCommands } from '../../start-you.js';
+import { startPurseCommands } from '../../../inventory/start-purse.js';
 import { leadOf } from '../../you-parts/lead.js';
 
 // The Rank's label for the tail: asked through the view's query (null while no pack gives one).
@@ -83,8 +85,8 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             // Coin and stack sizes are counts: a replay after a deleted reply adds each change to them.
             inventory: { initial: initialInventory, validate: slice => validateInventory(slice), counters: ['wallets/*/coin', 'stacks/*/qty'], scratch: ['perReply', 'storyClicks', 'condLog'] },
         },
-        commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...mountsCommands },
-        // The greeting's start line names the place the story starts at (start-place.js).
+        commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...startYouCommands, ...startPurseCommands, ...mountsCommands },
+        // The greeting's start line names the place the story starts at, how the reader's character starts and their purse (start-place.js).
         hooks: { chatStart: startPlaceHook },
         // `mounts.pace` counts the one reader as the rider.
         queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: () => 1 }) },
@@ -111,9 +113,10 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
                 let found = null;
                 try { found = featureOn(view, FEATURE.encumbrance) ? view.query('inventory.encumbrance') : null; } catch { found = null; }
                 const heavy = encumbranceTail(found);
-                // The lasting body is not taken from the items' guaranteed share: it stays for the whole chat (the optional lines give way to it first).
-                const body = featureOn(view, CORE_FEATURE.you) ? view?.state?.domains?.scene?.you?.body : '';
-                const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0) - (body ? `body ${body}; `.length : 0);
+                // The lasting body and note are not taken from the items' guaranteed share: they stay for the whole chat (the optional lines give way to them first).
+                const you = featureOn(view, CORE_FEATURE.you) ? view?.state?.domains?.scene?.you : null;
+                const lasting = ['body', 'always'].reduce((sum, part) => sum + (you?.[part] ? `${part} ${you[part]}; `.length : 0), 0);
+                const used = [...scene, ...heavy].reduce((sum, line) => sum + line.length + 1, 0) - lasting;
                 // (H22: each person's load and limit, for the Carried and companion lines and who is overloaded)
                 let loads = null;
                 try { loads = view.query('inventory.loads'); } catch { loads = null; }

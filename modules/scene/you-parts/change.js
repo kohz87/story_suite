@@ -38,7 +38,7 @@ export function changeYou(ctx, parts, { dropRank = false, problems = [], born = 
     const place = (out, read) => (read('position') ? { ...out, position: read('position') } : out);   // position only when one is set
     const told = problem ? { problem } : {};
     // The short parts (gear on) show in the answer only once one is set.
-    const short = read => Object.fromEntries([...YOU_SHORT, 'body'].map(part => [part, read(part)]).filter(([, text]) => text));
+    const short = read => Object.fromEntries([...YOU_SHORT, 'body', 'always'].map(part => [part, read(part)]).filter(([, text]) => text));
     if (!said.length && !born) return { summary: 'Your look stays.', data: place({ rank: now('rank'), wearing: now('wearing'), condition: now('condition'), ...short(now), same: true }, now), narrate: false, ...told };
     scene.you = next;
     const kept = born ? { born: { year: born.year, month: born.month, day: born.day } } : {};

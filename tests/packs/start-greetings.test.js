@@ -168,3 +168,22 @@ test('Studio\'s pair check and the installed pair read the greetings too; a line
         assert.deepEqual(installed.pair(pack, null).errors.filter(item => item.code === 'PAIR_GREETING_DATE').map(item => item.part.id), ['Far']);
     });
 });
+
+test('a greeting may say how the reader starts: you (age, body, always, outfit) and money, each field left out or at its limit', () => {
+    accepted(one({ you: { age: 35, body: 'an old bite scar', always: 'does not age', outfit: 'rags' }, money: 0 }));
+    accepted(one({ you: { age: 0 }, money: 1_000_000_000 }));
+    accepted(one({ you: { age: 999, body: 'é'.repeat(300), always: '𝒜'.repeat(120).replace(/^./u, 'a'), outfit: 'x'.repeat(60) } }));
+    accepted(one({ you: {} }));
+});
+
+test('a bad you or money is refused under its own field, in words', () => {
+    for (const age of [-1, 1000, 3.5, '35', null]) refused(one({ you: { age } }), `${AT}.you.age`, /age must be a whole number from 0 to 999/);
+    for (const [key, max] of [['body', 300], ['always', 120], ['outfit', 60]]) {
+        for (const value of ['', '  ', '...', 'x'.repeat(max + 1), 7]) refused(one({ you: { [key]: value } }), `${AT}.you.${key}`, new RegExp(`${key} must be text of 1 to ${max} characters`));
+        for (const value of ['a | b', 'a < b', 'a > b', '{{user}}', 'a }', 'a\nb', 'a\tb']) refused(one({ you: { [key]: value } }), `${AT}.you.${key}`, /one line of plain text without/);
+    }
+    for (const money of [-1, 1_000_000_001, 2.5, '0', null]) refused(one({ money }), `${AT}.money`, /money .* must be a whole number from 0 to 1000000000/);
+    refused(one({ you: { look: 'tall' } }), `${AT}.you.look`, /"look" is not a field of a greeting's you \(age, body, always, outfit\)/);
+    for (const you of [null, [], 'thin']) refused(one({ you }), `${AT}.you`, /you must be \{ "age"/);
+    refused({ date: undefined, place: undefined, ...one({ money: 0 }) }, `${AT}.date`, /"you" or "money" needs a date/);
+});

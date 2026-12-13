@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.19",
+	"version": "0.1.20",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -7865,6 +7865,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"birthday": "April 5, 593",
+				"appears": "10 1, 611",
 				"gear": [
 					"oversized-brigandine",
 					"heavy-hatchet",
@@ -8060,6 +8061,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"birthday": "September 17, 590",
+				"appears": "10 1, 611",
 				"gear": [
 					"instrument-apron",
 					"sensible-boots"
@@ -8239,6 +8241,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"birthday": "July 21, 591",
+				"appears": "10 1, 611",
 				"gear": [
 					"runners-smock",
 					"runners-boots",
@@ -8418,6 +8421,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"birthday": "January 14, 577",
+				"appears": "10 1, 611",
 				"gear": [
 					"mammoth-wool-layers",
 					"long-riding-spear",
@@ -8626,7 +8630,8 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"birthday": "December 4, 585"
+				"birthday": "December 4, 585",
+				"appears": "10 1, 611"
 			},
 			{
 				"kind": "companion",
@@ -8832,7 +8837,8 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"birthday": "March 9, 586"
+				"birthday": "March 9, 586",
+				"appears": "10 1, 611"
 			},
 			{
 				"kind": "companion",
@@ -9007,6 +9013,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"birthday": "January 11, 582",
+				"appears": "10 1, 611",
 				"gear": [
 					"short-courier-cloak",
 					"thin-gloves",
@@ -9187,6 +9194,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"birthday": "August 2, 587",
+				"appears": "10 1, 611",
 				"gear": [
 					"travelling-cloak",
 					"travel-riding-boots"
@@ -9360,7 +9368,8 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"birthday": "June 24, 575"
+				"birthday": "June 24, 575",
+				"appears": "10 1, 611"
 			},
 			{
 				"kind": "companion",
@@ -9553,6 +9562,7 @@
 				"canDieUnmet": false,
 				"protected": true,
 				"birthday": "April 6, 590",
+				"appears": "10 1, 611",
 				"gear": [
 					"deepwalker-harness"
 				]
@@ -9741,7 +9751,8 @@
 				],
 				"canDieUnmet": false,
 				"protected": true,
-				"birthday": "September 12, 586"
+				"birthday": "September 12, 586",
+				"appears": "10 1, 611"
 			}
 		],
 		"lore": [
@@ -9750,7 +9761,7 @@
 				"keys": [],
 				"constant": true,
 				"order": 1000,
-				"text": "Arsveil is a brutal, unkind world that takes everything from those who would survive it. The present age is the Reopening: civilization pushes back into Wildzones it has lost twice before, and the Church's Restorationists ask whether this is how the next Abyssal Tide begins.\nTone: grimdark. Everything has a price (help, passage, healing, information, even a proper death): coin, favor, risk or time. Kindness is real too: some people help because they are decent, and then the price is what it costs them, not what they ask back. The world is cruel; not every person in it is. Peace is real but thin; any village can lose everything to war, slavers or a stampede in a day. Wonders are remote, costly, almost fantastical.\nNarration is explicit and direct: violence, injury, death, cruelty, slavery and sex shown plainly, never softened; sexual content involves adults only. Death is common; named characters, companions included, can die for good.",
+				"text": "Arsveil is a brutal, unkind world that takes everything from those who would survive it. The present age is the Reopening: civilization pushes back into Wildzones it has lost twice before, and the Church's Restorationists ask whether this is how the next Abyssal Tide begins.\nTone: grimdark. Everything has a price (help, passage, healing, information, even a proper death): coin, favor, risk or time. Kindness is real too: some people help because they are decent, and then the price is what it costs them, not what they ask back. The world is cruel; not every person in it is. Peace is real but thin; any village can lose everything to war, slavers or a stampede in a day. Wonders are remote, costly, almost fantastical.\nNarration is explicit and direct: violence, injury, death, cruelty, slavery and sex shown plainly, never softened; sexual content involves adults only, and a child who looks grown is still a child. Death is common; named characters, companions included, can die for good.",
 				"protected": true
 			},
 			{
@@ -9830,7 +9841,7 @@
 				"keys": [],
 				"constant": true,
 				"order": 960,
-				"text": "Sources: this lorebook, the pack (map, routes, calendar, weather, events; standing, fame, Guild records) and the extensions' records.\n- Metaphysics (souls, death, mana, primordials, how magic works) never changes; everything else (laws, institutions, borders, prices, customs) is a default that confirmed campaign events can change. For changeable facts: story events > tracked records (scene block, inventory and purse, Director note, NPC dossiers) > lore and pack defaults.\n- A \"Brief:\" entry is a seed to invent from, once; whatever the story has already said wins over it.\n- Characters know only what they saw, were told, read or could guess; the narrator knows the lorebook, NPCs do not. Levels are never seen as numbers.\n- Map: a coordinate is a center, not a border, and proves no sovereignty; places connect only by recorded routes. Auvoth is the northernmost city, Bluewatch the northernmost village; beyond lie only expedition sites and Wildzone. Coordinates, km and route codes are GM metadata; characters use maps, landmarks and travel days.\n- Open world: the shops, prices, beasts and jobs the pack names are examples, not limits. Create more from the lore (Currency, Everyday Prices, wages, Guild Contracts, the Bestiary, the region); once named in play they keep their identity. Gear, coin and wounds come only from what happened in the story.\n- Unmapped space is not empty: freely create villages, farms, shrines, camps, ruins and minor roads, never reusing a name. Invented places never create major crossings, trunk routes or passes through barriers. Roads built, opened or destroyed in play become canon. Build every new name from the Names entries, never a stock fantasy name (Elara, Kael, Thorne, Millbrook).\n- Sealed truths are never answered by anyone (which primordial the First Tide threatened, Veyr's fate, where otherworlders come from, what silenced Nareth, the bottom of the Auvoth Depths, the floor of Nyara's prison). They open only through explicit campaign events (the approach to the Hall of Heroes, the Iron Archive piece by piece, the heart of the Nameless Isle). An 'Unknown:' line in a site or apex entry is an ordinary mystery unless marked sealed or listed here: nobody outside it knows or tells, and play uncovers it only through campaign events. Ordinary secrets are held by named people and learnable by plausible means.",
+				"text": "Sources: this lorebook, the pack (map, routes, calendar, weather, events; standing, fame, Guild records) and the extensions' records.\n- Metaphysics (souls, death, mana, primordials, how magic works) never changes; everything else (laws, institutions, borders, prices, customs) is a default that confirmed campaign events can change. For changeable facts: story events > tracked records (scene block, inventory and purse, Director note, NPC dossiers) > lore and pack defaults.\n- A \"Brief:\" entry is a seed to invent from, once; whatever the story has already said wins over it.\n- Ages, offices and troubles in these notes are as of CY 611. In an earlier year people are that much younger, and what has not happened yet is unknown and unmentioned.\n- Characters know only what they saw, were told, read or could guess; the narrator knows the lorebook, NPCs do not. Levels are never seen as numbers.\n- Map: a coordinate is a center, not a border, and proves no sovereignty; places connect only by recorded routes. Auvoth is the northernmost city, Bluewatch the northernmost village; beyond lie only expedition sites and Wildzone. Coordinates, km and route codes are GM metadata; characters use maps, landmarks and travel days.\n- Open world: the shops, prices, beasts and jobs the pack names are examples, not limits. Create more from the lore (Currency, Everyday Prices, wages, Guild Contracts, the Bestiary, the region); once named in play they keep their identity. Gear, coin and wounds come only from what happened in the story.\n- Unmapped space is not empty: freely create villages, farms, shrines, camps, ruins and minor roads, never reusing a name. Invented places never create major crossings, trunk routes or passes through barriers. Roads built, opened or destroyed in play become canon. Build every new name from the Names entries, never a stock fantasy name (Elara, Kael, Thorne, Millbrook).\n- Sealed truths are never answered by anyone (which primordial the First Tide threatened, Veyr's fate, where otherworlders come from, what silenced Nareth, the bottom of the Auvoth Depths, the floor of Nyara's prison). They open only through explicit campaign events (the approach to the Hall of Heroes, the Iron Archive piece by piece, the heart of the Nameless Isle). An 'Unknown:' line in a site or apex entry is an ordinary mystery unless marked sealed or listed here: nobody outside it knows or tells, and play uncovers it only through campaign events. Ordinary secrets are held by named people and learnable by plausible means.",
 				"protected": true
 			},
 			{
@@ -10239,6 +10250,27 @@
 					"old age"
 				],
 				"text": "- Childhood: short and hard. Poor children work from seven or eight; many die young. Apprenticeships start around ten to fourteen. Children are never part of sexual content.\n- Awakening: every culture marks a child's soul opening: the Church lights a First Candle; dwarves mark it beside the child's name on the ancestor stone; the Chieftainates hold a First Spark at the clan fire. A child still unawakened by about sixteen is called Hollow-born, and the family grieves as for a death.\n- Coming of age: legal adulthood at 18 in most realms. Highmark nobles swear fealty or are dubbed; Confederacy youths enter a guild or barge share; beastfolk earn their deed-name; the Frostbound hunt alone; dwarves are carved as adults on the stone; elves, physically adult in their twenties, are not counted adult until about fifty.\n- Old age: rare among the poor, honored where it comes. Elders hold memory, law and land; the old poor are a burden and know it. Long-lived peoples (elves, dwarves, Sea Folk) are governed largely by elders."
+			},
+			{
+				"title": "People Who Do Not Age",
+				"keys": [
+					"unaging",
+					"unageing",
+					"never ages",
+					"never aged",
+					"not aged",
+					"hasn't aged",
+					"hasn’t aged",
+					"haven't aged",
+					"haven’t aged",
+					"older than you look",
+					"look the same as",
+					"same face as",
+					"looks no older",
+					"look no older",
+					"a day older"
+				],
+				"text": "Elves and some others stay young for long; a human never does, and nobody alive knows a cause. How people take one who does not age goes by how long the same eyes have watched. For about five years, nothing. Then jokes and second looks. After eight or ten years, talk that spreads, louder beside children who have visibly grown. After that someone powerful asks.\n- The Church Inquest looks for an otherworlder and stolen release; the Ashen Veil for something holy.\n- Nobles and the rich old want the secret, by offer, then by force.\n- Scholars recall the tale of the lone stranger with a great beast, and wonder about the Ling.\nMoving on starts the count again; one old acquaintance, or a roll with a birth year on it, undoes that. Their guesses stay guesses until play proves one."
 			},
 			{
 				"title": "Kinship, Marriage and Inheritance",
@@ -10710,7 +10742,17 @@
 					"wyvern",
 					"wyverns"
 				],
-				"text": "Two legs, leather wings and a barbed, venomous tail: a beast, no dragon. It hunts alone from high crags and dives out of the sun on goats, mules and the like. Massed bolts and fire drive it off. Hide, barb and venom all find buyers."
+				"text": "The dragon's small, dull cousin: the same build, two legs and leather wings, but hardly longer than a hay cart, with no breath and a barbed, venomous tail, which no dragon has. It hunts alone from high crags and dives out of the sun on goats, mules and the like. Massed bolts and fire drive it off. Hide, barb and venom all find buyers."
+			},
+			{
+				"title": "Dragons",
+				"keys": [
+					"dragon",
+					"dragons",
+					"dragonet",
+					"dragonets"
+				],
+				"text": "Four limbs, not six: two strong hind legs, and forelimbs that are the wings, leather stretched on long finger-bones. On the ground a dragon walks on its hind feet and wing-wrists like a huge bat, quick over rock, clumsy in mud, a long neck and a heavy tail keeping the balance. Light hollow bones, close scales, a horned crest. Mana carries part of the weight: starved or spent, it flies badly or not at all, and a big one wants a height or a run to take off.\nBreath follows the bloodline (fire, lightning, frost) and comes in bursts, with rest between. Soft places: eyes, mouth, wing membrane.\nA hatchling is the size of a hound. The beast never quite stops growing: hunting and open sky make it bigger, chains and cellars stunt it, and the oldest shadow a village. Tales say some can wear a human shape; no scholar has proof."
 			},
 			{
 				"title": "Stone Borers",
@@ -11510,7 +11552,20 @@
 					"Thinning",
 					"autumn hunt"
 				],
-				"text": "The Thinning: every autumn the boar, wolf and wildcat broods of the Bluewatch Reach boom, and Bluewatch holds its hunting fair. New hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full; there are tallies, prizes and a closing feast. A barge berth then costs 5-10 silver, a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early."
+				"text": "The Thinning: every autumn the boar, wolf and wildcat broods of the Bluewatch Reach boom, and Bluewatch holds its hunting fair. New hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full; there are tallies, prizes and a closing feast. A barge berth then costs 5-10 silver, a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer."
+			},
+			{
+				"title": "Late Summer 611",
+				"keys": [
+					"Thinning",
+					"Auvoth",
+					"Sealwardens",
+					"early beasts"
+				],
+				"text": "In August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early. The same month the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine.",
+				"hidden": true,
+				"id": "late-summer-611",
+				"gate": "fact:early-flood-611"
 			},
 			{
 				"title": "The Way to Bluewatch",
@@ -11533,7 +11588,7 @@
 					"Seventh Seal",
 					"Outer Lamps"
 				],
-				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nFood: too far north to farm, Auvoth eats from the Depths; Guild-licensed provisioner crews bring the Depths harvest up every day, and whoever holds the gates holds the bread.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine.\nBoneglass Yard makes gear to measure from what crews bring up, such as hide, bone and pearl-shell; Outer Lamps stalls sell rope, lamps, dried game and such."
+				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nFood: too far north to farm, Auvoth eats from the Depths; Guild-licensed provisioner crews bring the Depths harvest up every day, and whoever holds the gates holds the bread.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nBoneglass Yard makes gear to measure from what crews bring up, such as hide, bone and pearl-shell; Outer Lamps stalls sell rope, lamps, dried game and such."
 			},
 			{
 				"title": "Auvoth Depths",
@@ -21071,15 +21126,22 @@
 				},
 				{
 					"label": "Hollow-born",
-					"text": "The dead-cart stopped coming down your lane three nights ago. Nobody decided it; the drivers just stopped turning in at the tannery corner, and nobody left on the lane has the strength to carry their own dead out. You have been lying in the same doorway since the fever took the strength out of your legs. It has burned in you for six days now: sweat gone cold on your neck, a cough that tastes of rust, skin grey and cracked over bones you can count. The fever found what the old bite poison left of you and had very little to fight. You have not eaten in four days. You are so exhausted that lifting your head is a decision. Thirty-two years in Hulkrow, and not one of them ever lit a First Candle for you. The Hollow-born don't get one. Tonight it doesn't seem worth minding.\n\nWhat you can still do is listen. Fog off the river, the slow drip from the eaves, someone two houses down coughing in a rhythm you have learned to count. And past the end of the lane, down where the old fish-steps meet the water, voices that don't belong to anyone dying.\n\nA boat has come in without lamps. Three men, maybe four, grunting under something heavy, swearing at each other in whispers. A crate, from the sound of it, set down on stone and dragged. \"Easy, you fool. You crack one of those eggs and the buyer guts us both.\" Another voice, nervous: \"Nobody comes down here. Whole street's dead.\" A third, laughing low: \"Then it's the safest warehouse in Thousand Sails.\"\n\nThey leave it under the steps with one man to watch it, and the one man sits on it, and after a while the one man starts to cough too.\n\nEggs. Your stomach turns over at the word. You can't remember the last time you ate one; eggs are for people with hens, or coin. Not bread, not the grey crusts the alms-house throws over the wall. A real meal, one, before the end. If you are going to die tonight anyway, you would rather die full.\n\nThe watcher's coughing gets worse. Then it stops.\n\nYou get one hand under you, then the other.",
+					"text": "The dead-cart stopped coming down your lane three nights ago. Nobody decided it; the drivers just stopped turning in at the tannery corner, and nobody left on the lane has the strength to carry their own dead out. You have been lying in the same doorway since the fever took the strength out of your legs. It has burned in you for six days now: sweat gone cold on your neck, a cough that tastes of rust, skin grey and cracked over bones you can count. The fever found what the old bite poison left of you and had very little to fight. You have not eaten in four days. You are so exhausted that lifting your head is a decision. Thirty-five years in Hulkrow, and not one of them ever lit a First Candle for you. The Hollow-born don't get one. Tonight it doesn't seem worth minding.\n\nWhat you can still do is listen. Fog off the river, the slow drip from the eaves, someone two houses down coughing in a rhythm you have learned to count. And past the end of the lane, down where the old fish-steps meet the water, voices that don't belong to anyone dying.\n\nA boat has come in without lamps. Three men, maybe four, grunting under something heavy, swearing at each other in whispers. A crate, from the sound of it, set down on stone and dragged. \"Easy, you fool. You crack one of those eggs and the buyer guts us both.\" Another voice, nervous: \"Nobody comes down here. Whole street's dead.\" A third, laughing low: \"Then it's the safest warehouse in Thousand Sails.\"\n\nThey leave it under the steps with one man to watch it, and the one man sits on it, and after a while the one man starts to cough too.\n\nEggs. Your stomach turns over at the word. You can't remember the last time you ate one; eggs are for people with hens, or coin. Not bread, not the grey crusts the alms-house throws over the wall. A real meal, one, before the end. If you are going to die tonight anyway, you would rather die full.\n\nThe watcher's coughing gets worse. Then it stops.\n\nYou get one hand under you, then the other.\n\nIt takes a long time. The fish-steps are wet, and you do most of them sitting down. The watcher is slumped against the crate with his eyes open, and he doesn't mind when you lean on him. Somebody has levered the lid once already. Under it, in damp straw, lie two eggs, each as big as a keg. No hen laid those. The shells are warm.\n\nYou put a hand on each, because you want the warmth more than you want the meal. Your palms are split from the cold, and they leave blood on the shells, and the shells drink it. You feel the pull go up both arms and into your chest, to the place where a soul should have woken and never did. The fever goes out of you like water down a drain. Something that has been running down in you for thirty-five years stops running down, and holds.\n\nYour legs go first. You slide down the side of the crate with one arm still over the rim, into the wet straw and the dark. The last thing you hear is the coughing two houses down, then the river, then, very close to your ear, a shell cracking.",
 					"date": {
-						"year": 608,
+						"year": 596,
 						"month": 11,
 						"day": 14,
 						"hour": 2,
 						"minute": 0
 					},
-					"place": "thousand-sails-hulkrow"
+					"place": "thousand-sails-hulkrow",
+					"you": {
+						"age": 35,
+						"body": "an old bite scar",
+						"always": "has looked 35 since November 596 and does not age",
+						"outfit": "filthy rags"
+					},
+					"money": 0
 				}
 			]
 		}

@@ -156,3 +156,17 @@ test('a start step on the greeting\'s record, or a clock already set, closes Set
   assert.match(startRefusal({ chat, view: view({}, { 'clock:seed': true }) }), GONE);
   assert.match(startRefusal({ chat, view: () => ({ ...view()(), rule: () => false }) }), GONE);
 });
+
+test('a line that says how the reader starts keeps it when Save changes the date and place, and the story starts so', async t => {
+  const own = 'age: 35 | always: does not age | outfit: rags | money: 9';
+  const { doc, host, run } = await page(t, `<!-- ~ start 599-10-01 07:00 | place: Hulkrow | ${own} -->\n${PROSE}`);
+  click(button(doc));
+  assert.equal(activeEditWindow().querySelector('.bt-box').value, 'place: Hulkrow\ndate: 1 October 599\ntime: 07:00');
+  type('place: Bluewatch\ndate: 2 March 600\ntime: 08:45');
+  click(editWindowButton('save'));
+  await run();
+  assert.equal(host.ctx.chat[0].mes, `<!-- ~ start 600-03-02 08:45 | place: Bluewatch | ${own} -->\n${PROSE}`);
+  await send(host);
+  const { always, outfit, born } = host.head().domains.scene.you;
+  assert.deepEqual([always, outfit, born[0].year, host.sdk.query('inventory.wallet').coin], ['does not age', 'rags', 565, 9]);
+});

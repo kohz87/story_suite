@@ -26,12 +26,12 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'dm.redefine', 'dm.remove', 'dm.set', 'dm.settle', 'dm.tick', 'dm.vacate', 'events.fire',
         'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag', 'inventory.bagEdit', 'inventory.consume', 'inventory.drop', 'inventory.edit',
         'inventory.equip', 'inventory.give', 'inventory.grant', 'inventory.merge', 'inventory.mountGone', 'inventory.release', 'inventory.repair', 'inventory.restore',
-        'inventory.split', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
+        'inventory.split', 'inventory.startPurse', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
         'mounts.add', 'mounts.edit', 'mounts.remove', 'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse',
         'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow', 'people.heal',
         'people.hit', 'people.memory', 'people.portrait.set', 'people.practice', 'people.rest', 'people.stamp', 'people.strain',
         'people.stub', 'people.timeHeal', 'people.train', 'people.twins', 'people.unroll', 'people.use', 'people.withYou', 'people.write', 'savepoint.make', 'savepoint.restore',
-        'scene.place', 'scene.present', 'scene.startPlace', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive',
+        'scene.place', 'scene.present', 'scene.startPlace', 'scene.startYou', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive',
         'wallet.set',
     ]);
     assert.deepEqual(Object.keys(module.queries).sort(), [

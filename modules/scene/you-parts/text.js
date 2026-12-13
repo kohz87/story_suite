@@ -19,11 +19,11 @@ const YOU_LABELS = Object.freeze({ rank: 'rank', standing: 'rank', wearing: 'wea
  * The parts a `~ you` line gives: `{ rank?, wearing?, condition?, outfit?, look?, position? }` from "rank: … | wearing: … | condition: …" (any of them is fine; a part
  * with no words is '', which clears it). A piece after a `|` with no label of its own goes on the part before it; one with a
  * label that is not a part ("mood: glad") is not used.
- * With `keeps` (mark `youBody`) `body` (the lasting body, up to YOU_BODY_CHARS) and `age` are labels too.
+ * With `keeps` (mark `youBody`) `body` (the lasting body, up to YOU_BODY_CHARS) and `age` are labels too. `always` is read only so the caller can refuse it.
  */
 export function youParts(raw, { lasting = false, keeps = false } = {}) {
     // With a lasting outfit (gear on, mark `youLook`) `outfit` is its own part and `look` is a part; otherwise `outfit` is what `wearing` is and `look` is not used.
-    const labels = { ...YOU_LABELS, ...(lasting ? { outfit: 'outfit', look: 'look' } : {}), ...(keeps ? { body: 'body', age: 'age' } : {}) };
+    const labels = { ...YOU_LABELS, ...(lasting ? { outfit: 'outfit', look: 'look' } : {}), ...(keeps ? { body: 'body', age: 'age' } : {}), always: 'always' };
     const found = {};
     let last = null;
     for (const piece of lineBody(String(raw ?? '')).split('|')) {

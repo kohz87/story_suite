@@ -1,10 +1,11 @@
 // The job: checking a world pack's card text, `content.start.greetings` (what a character card made from the pack opens with, each with its own date and place or
-// the pack's) and `content.start.card` (the card's name and description). Nothing is kept: the game never reads them.
+// the pack's, and how the reader's character starts: start-greeting-you.js) and `content.start.card` (the card's name and description). Nothing is kept: the game never reads them.
 
 import { foldKey } from '../../../core/text.js';
 import { isStartText } from '../../../core/start-line-parts/find.js';
 import { START_GREETING_LIMITS as LIMIT } from '../../limits.js';
 import { isObject } from '../core.js';
+import { checkGreetingYou } from './start-greeting-you.js';
 import { checkStartDate, checkStartPlace } from './start-values.js';
 
 const length = text => [...text].length;
@@ -51,7 +52,7 @@ export function checkStartGreetings(value, { places, startDate, hasDate, say, wa
     const seen = new Set();
     value.forEach((record, n) => {
         const at = `greetings[${n}]`;
-        if (!isObject(record)) return say(at, 'a greeting must be { "label": "…", "text": "…", "date": { … }, "place": "<place id>" } (date and place may be left out).');
+        if (!isObject(record)) return say(at, 'a greeting must be { "label": "…", "text": "…", "date": { … }, "place": "<place id>" } (date and place may be left out, and so may you and money).');
         checkFields(record, LIMIT.greetingFields, at, 'greeting', say);
         checkLabel(record.label, at, seen, say);
         checkText(record.text, at, say);
@@ -59,6 +60,7 @@ export function checkStartGreetings(value, { places, startDate, hasDate, say, wa
         // A start line needs a date: with none anywhere, the place could not be written.
         else if (record.place !== undefined && !hasDate) say(`${at}.date`, 'a greeting with a place needs a date when the pack has no start.date.');
         if (record.place !== undefined) checkStartPlace(record.place, places, (field, message, code) => say(`${at}.${field}`, message, code), 'greeting place');
+        checkGreetingYou(record, at, hasDate || record.date !== undefined, say);
     });
 }
 
