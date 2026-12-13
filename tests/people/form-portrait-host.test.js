@@ -40,7 +40,7 @@ function pictureStep(t, rig, { entry = ENTRY, picture = file => file, unmet = fa
     const adapter = { castMade: () => ({ 'arsveil-type0:moonlily': { name: 'Moonlily' } }), packNames: () => ({ 'arsveil-type0': 'Arsveil' }),
         castAnswer: name => (name === ENTRY.name ? [{ ...person(), met: null }] : []),
         packPortraitUrl: (_pack, file) => `data:image/webp;base64,${Buffer.from(bytesOf(asked.picture(file))).toString('base64')}` };
-    const part = createCastSyncPart({ castPortraitMisses: createPortraitMisses() }, {
+    const part = createCastSyncPart({ castPortraitMisses: createPortraitMisses(), fillsInFlight: new Set() }, {
         castList: () => normalizeCast(asked.unmet ? [] : [person()]), chatHeadMark: () => 1, chatHeadUnchanged: () => true, chatHydrationStatus: () => 'ready', noteChatLineage() {}, ensureFreshMutationBoundary: async () => true,
         getChatKey: () => key, getChatState: () => rig.live.state, latestMessageId: () => 1, persistCritical() {}, renderDossier() {}, requestHeaders: () => ({}), setChatState: (_key, state) => { rig.live.state = state; }, adapterMeters: () => adapter, updateInjection() {},
     });

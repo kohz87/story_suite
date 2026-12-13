@@ -1,4 +1,4 @@
-// The pack pictures that could not be read this session: a miss is tried again after a few minutes (a slow or busy moment must not leave a
+// The pack pictures that could not be read, or filed on the server, this session: a miss is tried again after a few minutes (a slow or busy moment must not leave a
 // person without their picture until the page reloads), at most a few times, and the last miss is kept with its reason for Diagnostics.
 // Pure: the clock is injected; nothing is stored beyond the page session.
 

@@ -12,7 +12,8 @@ import { applyCastEntry, applyCastFormPortrait, applyCastPortrait, castFormsWant
 import { applyFigurePortrait, figurePortraitTargets } from '../dossier/figure-portrait.js';
 import { getSettings } from '../settings/runtime-settings.js';
 import { chatLineage, lineageCheckpointKey } from '../lineage/index.js';
-import { chatContext } from '../calls/runtime-scan-helpers.js';
+import { chatContext, replayScope } from '../calls/runtime-scan-helpers.js';
+import { fillPolicy } from '../meters/npc-lines-parts/fill-in.js';
 import { applyNpcMemories, firstMeetingCandidates } from '../memory/memory-fact-apply.js';
 import { scanMemoryFacts } from '../memory/memory-fact-scan.js';
 import { stampMemories } from '../core/core-record-shared.js';
@@ -90,9 +91,9 @@ export function createCastSyncPart(rt, deps) {
     // A pack portrait as the dossier's portrait record from its safe image URL, or null. Story Block keeps a cast portrait up to 150 KB and
     // 1200 px, so there is no re-compression: a data: URL is kept as it is, anything else is fetched once. The picture is saved ONCE as its own
     // user file named by its content (storage.js savePortraitFile: written only when absent) and the record is { path, type, hash, width?, height?,
-    // sourceName, updatedAt }: the chat's state never holds the picture, and the file outlives the pack. When the file cannot be written the record
-    // keeps the picture itself ({ dataUrl, … }) exactly as before.
-    // Why the last read gave null (for the miss's Diagnostics line): an http status, the time-out, the type or the size.
+    // sourceName, updatedAt }: the chat's state never holds the picture, and the file outlives the pack. A picture whose file cannot be written is
+    // not given: the story's record has no room for the picture itself, so the next reply would read and upload it again.
+    // Why the last read gave null (for the miss's Diagnostics line): an http status, the time-out, the type, the size or a file that could not be written.
     let readProblem = '';
     async function castPortraitRecord(url, fileName) {
         readProblem = 'it could not be read';
@@ -120,8 +121,9 @@ export function createCastSyncPart(rt, deps) {
             if (!/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(dataUrl) || dataUrl.length > 400_000) { readProblem = 'it was not a readable picture'; return null; }
             const own = { sourceName: String(fileName || '').slice(0, 120), updatedAt: Date.now() };
             const filed = await savePortraitFile(dataUrl, { headers: requestHeaders() });
-            if (filed) return { ...filed, ...(await portraitImageSize(dataUrl) ?? {}), ...own };
-            return { dataUrl, mime: dataUrl.slice(5, dataUrl.indexOf(';')), ...own };
+            if (isPortraitFileRecord(filed)) return { ...filed, ...(await portraitImageSize(dataUrl) ?? {}), ...own };
+            readProblem = 'its file could not be written';
+            return null;
         } catch (error) {
             readProblem = error?.name === 'AbortError' ? 'it took over 8 seconds' : `it could not be read (${String(error?.message || error).slice(0, 60)})`;
             return null;
@@ -131,6 +133,23 @@ export function createCastSyncPart(rt, deps) {
     function castPersonDismissed(state, person) {
         const labels = new Set([person.name, person.entry?.name, ...(person.aliases || [])].map(normalizeName).filter(Boolean));
         return (state?.userDismissedGroups || []).some(group => (group?.labels || []).some(label => labels.has(label)));
+    }
+
+    // A new person's fill-in is asked about the dossier as it is now and is thrown away (and asked again) when the dossier changes meanwhile: one that
+    // is queued for its first try or running holds back the link and the picture, and `castAfterFills` gives them once the fill-ins are through. Held for the
+    // latest reply's fill-in only: one that never comes to an end (every call timing out, replies faster than the answer) keeps nobody's picture past the next reply.
+    let heldForFill = false;
+    function awaitsFill(state, npc, key) {
+        const latest = latestMessageId(true);
+        const waits = (state?.pendingBackfills || []).some(item => item?.npcId === npc.id && item.requestedMessageId === latest
+            && ((fillPolicy(item).ownsCall && !item.attempts) || rt.fillsInFlight.has(`${key}|${npc.id}`)));
+        if (waits) heldForFill = true;
+        return waits;
+    }
+    async function castAfterFills() {
+        if (!heldForFill || replayScope()) return false;
+        heldForFill = false;
+        return castPortraitDue() ? castSync() : false;
     }
 
     function castDue(state, adapter) {
@@ -154,7 +173,7 @@ export function createCastSyncPart(rt, deps) {
         if (!people.length) return [];
         // A dossier the seeding below is about to fill (its pending mark still holds) is seeded, not linked.
         const seeding = new Set(castDue(state, adapter).map(person => dossierFor(state.npcs || [], person)?.id).filter(Boolean));
-        return castLinkTargets(state?.npcs, people, person => castPersonDismissed(state, person)).filter(({ npc }) => !seeding.has(npc.id));
+        return castLinkTargets(state?.npcs, people, person => castPersonDismissed(state, person)).filter(({ npc }) => !seeding.has(npc.id) && !awaitsFill(state, npc, getChatKey()));
     }
     // `state` with those dossiers linked (a new object; `state` itself is not changed).
     function withCastLinksMade(state, adapter) {
@@ -210,7 +229,7 @@ export function createCastSyncPart(rt, deps) {
     // [{ npc, figure, url, file }] (dossier/figure-portrait.js). Fetched, remembered as missed and filled like a cast dossier's picture.
     function figureTargets(state, adapter, key = getChatKey()) {
         if (!(state?.npcs || []).length || typeof adapter.packFigures !== 'function') return [];
-        return figurePortraitTargets(state.npcs, adapter.packFigures()).filter(({ npc, url }) => !castPortraitMisses.blocks(`${key}|${npc.id}|${url}`));
+        return figurePortraitTargets(state.npcs, adapter.packFigures()).filter(({ npc, url }) => !castPortraitMisses.blocks(`${key}|${npc.id}|${url}`) && !awaitsFill(state, npc, key));
     }
     // Whether the sync has a picture to give a cast or figure dossier (a cheap look, no wait): the adapter asks before it runs the sync for this alone.
     function castPortraitDue() {
@@ -274,11 +293,10 @@ export function createCastSyncPart(rt, deps) {
         for (const { npc, person, url, file } of forms) {
             if (formPictures.has(formPictureKey(person, file))) continue;
             const record = await castPortraitRecord(url, file);
-            const kept = isPortraitFileRecord(record) ? record : null;
-            if (kept) formPictures.set(formPictureKey(person, file), { url, record: kept });
+            if (record) formPictures.set(formPictureKey(person, file), { url, record });
             const missKey = npc ? `${key}|${npc.id}|${url}` : `${key}|new:${person.key}|${url}`;
-            if (kept) castPortraitMisses.given(missKey);
-            else castPortraitMisses.note(missKey, { chatKey: key, name: npc?.name || person.entry.name || person.name, file, reason: record ? 'its file could not be written' : readProblem });
+            if (record) castPortraitMisses.given(missKey);
+            else castPortraitMisses.note(missKey, { chatKey: key, name: npc?.name || person.entry.name || person.name, file, reason: readProblem });
         }
         // The same checks as any other change to the dossiers, after the waits: the chat and its head are still the ones asked about.
         if (!await ensureFreshMutationBoundary('make dossiers from the cast', key, { notify: false })) return false;
@@ -321,8 +339,6 @@ export function createCastSyncPart(rt, deps) {
             if (portraitHasImage(record.portrait)) {
                 const fingerprint = appearanceFingerprint(record);
                 if (fingerprint) record.portrait = { ...record.portrait, appearanceFingerprint: fingerprint };
-                // A file-form portrait is kept once, in the dossier; only a picture held in the record gets its portraitAssets copy.
-                if (record.portrait.dataUrl) added.state.portraitAssets = { ...(added.state.portraitAssets || {}), [record.id]: structuredClone(record.portrait) };
             }
             added.state.npcs = added.state.npcs.map(npc => (npc.id === record.id ? record : npc));
             working = added.state;
@@ -337,7 +353,6 @@ export function createCastSyncPart(rt, deps) {
             const portrait = fingerprint ? { ...got.record, appearanceFingerprint: fingerprint } : got.record;
             const next = target.figure ? applyFigurePortrait(target.npc, portrait, target.figure) : applyCastPortrait(target.npc, portrait);
             if (next === target.npc) continue;
-            if (next.portrait.dataUrl) working.portraitAssets = { ...(working.portraitAssets || {}), [next.id]: structuredClone(next.portrait) };
             working.npcs = working.npcs.map(npc => (npc.id === next.id ? next : npc));
             given.push(next.id);
         }
@@ -360,5 +375,5 @@ export function createCastSyncPart(rt, deps) {
         return true;
     }
 
-    return { castPortraitDue, castSync };
+    return { castPortraitDue, castSync, castAfterFills };
 }

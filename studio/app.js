@@ -57,6 +57,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
     const state = { packs: { world: null, game: null }, active: null, parts: [], current: null, focus: null, query: '', problemAt: -1, views: {}, theme: storage?.getItem?.(THEME_KEY) === 'light' ? 'light' : 'dark' };
     const urls = new Map(); // the world pack's portraits
     let heldFrom = null;
+    let placing = false; // a picked picture is being put in the document
     const save = download ?? ((file, type) => saveFile(doc, file, type));
     const store = idb === undefined ? undefined : { idb };
     const drafts = {
@@ -98,7 +99,9 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
     // say(text) puts a note in the note line, which a draw keeps (a change draws the page again inside commit).
     const ctxFor = (pack, extra = {}) => ({
         doc: pack.doc, kind: pack.kind, legacy: pack.legacy, other: state.packs[OTHER[pack.kind]]?.doc ?? null, get refs() { return refsOf(pack); }, problems: [], focus: null,
-        commit: patches => edited(pack.commit(patches)), setPortrait: (name, bytes, more) => edited(pack.setPortrait(name, bytes, more)), openDoc: opened => openDocument(opened),
+        commit: patches => edited(pack.commit(patches)),
+        setPortrait: (name, bytes, more) => { placing = Boolean(bytes); try { return edited(pack.setPortrait(name, bytes, more)); } finally { placing = false; } },
+        openDoc: opened => openDocument(opened),
         say: text => shell.setNotice(text), keep: id => keepOf(pack, id), stay: id => keepOf(pack, id, 'stay'), go, portrait, ...extra,
     });
 
@@ -265,14 +268,15 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         }
     }
 
-    // What a session says: its document changed (drawn at once; the portraits are drawn from the present snapshot), its check landed
-    // (the foot bar, Export and the page's problem lines, the page once nothing is being typed), or its draft was saved.
+    // What a session says: its document changed (drawn at once; the portraits are drawn from the present snapshot; a picked picture is read for a
+    // while, so its change waits while something is being typed), its check landed (the foot bar, Export and the page's problem lines, the page once
+    // nothing is being typed), or its draft was saved.
     function changed(pack, what) {
         if (state.packs[pack.kind] !== pack) return;
         if (what === 'doc') pack.offer = null;
         if (pack.kind === 'world' && pack.portraits !== heldFrom) holdPortraits(pack.portraits);
         if (what === 'draft') { if (pack === active()) refresh(); return; }
-        if (what === 'check') redraw.idle(); else redraw.now();
+        if (what === 'check' || placing) redraw.idle(); else redraw.now();
     }
 
     function sessionOf(opened) {

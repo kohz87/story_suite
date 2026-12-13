@@ -60,7 +60,7 @@ function createReplayBoundaries(deps) {
         head: () => {
             const chat = chatContext().chat || [];
             const last = chat[chat.length - 1] ?? null;
-            return { key: getChatKey(), length: chat.length, last, swipe: Number.isInteger(last?.swipe_id) ? last.swipe_id : null, state: fingerprint(getChatState()) };
+            return { key: getChatKey(), length: chat.length, last, swipe: Number.isInteger(last?.swipe_id) ? last.swipe_id : 0, state: fingerprint(getChatState()) };
         },
         install: async state => { await installState(state); },
         writeCatchUp: field => writeLive(live => { if (field) live.catchUp = field; else delete live.catchUp; }),
