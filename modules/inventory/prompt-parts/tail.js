@@ -22,15 +22,15 @@ import { condText, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply, upkeepCue } from './supply.js';
 import { carriedPhrases, keepsakePhrases, placePhrases } from './tail-groups.js';
+import { pileKey } from '../pile-key.js';
 
 // Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed: "Wolf-Meat ×4 (two lean haunches; two more)".
-// Only stacks of one kind, key items apart from the rest, never equipment (each piece is its own); a different condition stays apart. The notes that
+// Which ones are alike is pileKey's (../pile-key.js): of equipment, only pieces that are the same in everything. The notes that
 // are told (promptNote) and differ are all kept for the phrase (`notes`). Only what is told changes; the stacks stay as they are. `list` is one owner's.
 function asOne(list) {
     const out = [], at = new Map();
     for (const item of list) {
-        if (item.kind === 'equipment') { out.push(item); continue; }
-        const key = JSON.stringify([item.kind, item.key === true, String(item.name).trim().toLowerCase(), condText(item)]);
+        const key = pileKey(item);
         let one = at.get(key);
         if (one) one.qty += item.qty;
         else { one = { ...item, notes: [] }; at.set(key, one); out.push(one); }
@@ -96,9 +96,9 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     for (const place of [...new Set(left.map(item => item.place))].sort()) {
         const here2 = left.filter(item => item.place === place);
         // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
-        const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name)).join(' and ')}`);
+        const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name), asOne).join(' and ')}`);
         const isHere = samePlace(here, place) || (onMounts.length > 0 && namesPlace(place, here));
-        const at = pack(`At ${place} (${isHere ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount)), ...onMounts], Math.max(0, spare));
+        const at = pack(`At ${place} (${isHere ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount), asOne), ...onMounts], Math.max(0, spare));
         optional.push(...at.lines);
         spare -= at.used;
     }

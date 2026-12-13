@@ -1779,6 +1779,7 @@
   "modules/inventory/reach.js": "Says what the story can reach: yours always, a companion's while they travel with you, a place's things only when you are there.",
   "modules/inventory/state-parts/limits-check.js": "Checks the shape of the Bag's limits (each person's base) and caps (each place's).",
   "modules/inventory/story-parts/item-carrier.js": "Reads the story's carrier lines: '| mount' makes a mount or cart, '| on:' loads a thing onto one you or a companion has.",
+  "modules/inventory/pile-key.js": "Says which stacks are told and shown as one line with their count: alike in kind, name and condition, and equipment only when alike in everything.",
   "modules/inventory/prompt-parts/tail-groups.js": "Words the tail's Bag v4 phrases: what one person carries with each carrier's part, a companion's keepsakes, and what is at a place.",
   "ui/tabs/bag/bag-load-chips.js": "Draws one load chip per person (load / limit and how the limit is made), amber at the limit and red over it.",
   "ui/tabs/bag/bag-tree-table.js": "Draws the Bag tab's owner folds with their carriers and categories as bars at their level, and the rows indented.",

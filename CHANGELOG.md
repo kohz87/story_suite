@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: identical things in one place, like a set of throwing knives, show as one row with their count, and the narrator is told them that way too.
 - NPC State: the narrator is now asked to say who killed someone and with what, so a kill made with one of your skills is credited to it more often.
 - Skills: when the story stops before a roll you were given, a practice written for that skill in the same reply now counts; before, it was refused and the skill got nothing.
 - Skills: when you kill someone with a skill and the story says so ("with Mori"), that skill now gains practice even if the narrator forgets to write it.

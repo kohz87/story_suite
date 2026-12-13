@@ -49,16 +49,22 @@ export function keepsakePhrases(keepsakes, gender) {
 
 /**
  * What is at one place as phrases (`rows` the rows left there): the loose things, and each carrier with what is on or in it ("Grey mule,
- * carrying Fishing net"; a bag "Old chest, holding Rope").
+ * carrying Fishing net"; a bag "Old chest, holding Rope"). `asOne` joins same-named things that lie together.
  */
-export function placePhrases(inventory, rows) {
+export function placePhrases(inventory, rows, asOne = list => list) {
   const ids = new Set(rows.map(row => row.stack));
   const inside = row => (row.in && ids.has(row.in) ? row.in : null);
+  const holds = row => rows.some(other => inside(other) === row.stack);
+  // (what holds something is its own phrase, where it stood)
+  const joined = list => {
+    const one = new Map(asOne(list.filter(row => !holds(row))).map(row => [row.stack, row]));
+    return list.filter(row => holds(row) || one.has(row.stack)).map(row => one.get(row.stack) ?? row);
+  };
   const said = row => {
-    const held = rows.filter(other => inside(other) === row.stack);
+    const held = joined(rows.filter(other => inside(other) === row.stack));
     if (!held.length) return itemPhrase(row);
     const verb = carrierOfRow(inventory, row)?.kind === 'mount' ? 'carrying' : 'holding';
     return `${itemPhrase(row)}, ${verb} ${held.map(said).join(' and ')}`;
   };
-  return rows.filter(row => !inside(row)).map(said);
+  return joined(rows.filter(row => !inside(row))).map(said);
 }
