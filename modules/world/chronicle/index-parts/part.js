@@ -61,8 +61,9 @@ export const part = {
     capabilities,
     domains: {
         // `dayFacts` and `seenAt` are per-reply bookkeeping (SPEC §2.2 scratch): an entry whose holder a deleted reply made is replayed all the same.
+        // `conditions` is story state, named here for the same fitting: only the first reply made the table, so without it every later step's write under it failed (world-daily/seed.js makes it now).
         // `round` counts the picks: a deleted pick takes its +1 away, later picks add theirs (counters, `was`).
-        chronicle: { initial: initialChronicle, validate: validateChronicle, scratch: ['dayFacts', 'questLog', 'seenAt', 'worldLine'], counters: ['round'] },
+        chronicle: { initial: initialChronicle, validate: validateChronicle, scratch: ['conditions', 'dayFacts', 'questLog', 'seenAt', 'worldLine'], counters: ['round'] },
     },
     commands: {
         'chronicle.threadOutcome': threadOutcome,

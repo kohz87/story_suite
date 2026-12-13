@@ -36,6 +36,18 @@ export function releaseStartWorld(ws, start, day) {
     applyAsOf(ws, start, at);
 }
 
+// The conditions the start state set, as they were set (`ws.began`, kept in the step's own state), each until its time is up or it was cleared: they are the world's, not the
+// first reply's, so when that reply is deleted a later step finds them gone from the table and puts them back as they began (the facts and events are in the state already).
+
+/** On a later step's first `day`: put back a start condition that is neither over nor cleared and is not in the table. */
+export function keepStartWorld(ws, day) {
+    for (const [key, entry] of Object.entries(ws.began)) {
+        const over = entry.fadesAt !== null && entry.fadesAt <= day * DAY;
+        if (over || ws.tomb.has(key) || (ws.anchors[`cleared:${key}`] ?? []).some(at => at * DAY >= entry.since)) delete ws.began[key];
+        else if (!ws.table[key]) ws.table[key] = { ...entry, rev: ws.rev };
+    }
+}
+
 // A note about the pack's own start entry quotes it: Problems only.
 const unread = (ws, text) => { ws.warnings.push(text); (ws.card ??= {})[text] = ''; };
 
@@ -47,7 +59,9 @@ function applyStartWorld(ws, start, day) {
         if (!parsed || !declared || parsed.placeholder) { unread(ws, `start.world: "${text}" could not be read as one of this world's conditions.`); continue; }
         const days = scaledDays(parsed.duration ?? declared.fades ?? 'until cleared', ws.tempo, { open: true });
         if (days === undefined) { unread(ws, `start.world: "${text}" has a duration that cannot be read.`); continue; }
+        const before = new Set(Object.keys(ws.table));
         setCondition(ws, { name: parsed.name, ref: parsed.ref, days, holder: null, by: 'code', why: 'the story begins so' }, day * DAY);
+        for (const [key, entry] of Object.entries(ws.table)) if (!before.has(key)) ws.began[key] = { ...entry };
     }
     for (const id of list(start?.facts)) {
         if (typeof id !== 'string' || ws.facts[id]) continue;

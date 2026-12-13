@@ -51,13 +51,18 @@ test('a well-formed chronicle passes; each broken field is named', () => {
     for (const [slice, pattern] of cases) assert.match(validateChronicle(slice).join(' '), pattern);
 });
 
-test('the caps hold in the validator: events, resolved events and factions', () => {
-    const many = withEvents(Array.from({ length: MAX_EVENTS + 1 }, (_, i) => event(i + 1)));
-    assert.match(validateChronicle(many).join(' '), new RegExp(`at most ${MAX_EVENTS} events`));
-    const resolved = withEvents(Array.from({ length: MAX_RESOLVED + 1 }, (_, i) => event(i + 1, { state: 'resolved' })));
-    assert.match(validateChronicle(resolved).join(' '), new RegExp(`at most ${MAX_RESOLVED} resolved`));
-    const factions = { ...initialChronicle(), factions: Object.fromEntries(Array.from({ length: MAX_FACTIONS + 1 }, (_, i) => [faction(i + 1).id, faction(i + 1)])) };
-    assert.match(validateChronicle(factions).join(' '), new RegExp(`at most ${MAX_FACTIONS} factions`));
+test('the validator refuses more events or factions than the cap from one change, never those of several (a deleted reply brings back what it had pruned)', () => {
+    const rows = (count, make, rev) => Array.from({ length: count }, (_, i) => make(i + 1, { rev: rev(i) }));
+    const factions = list => ({ ...initialChronicle(), factions: Object.fromEntries(list.map(entry => [entry.id, entry])) });
+    assert.match(validateChronicle(withEvents(rows(MAX_EVENTS + 1, event, () => 7))).join(' '), new RegExp(`at most ${MAX_EVENTS} events`));
+    assert.match(validateChronicle(factions(rows(MAX_FACTIONS + 1, faction, () => 7))).join(' '), new RegExp(`at most ${MAX_FACTIONS} factions`));
+    const back = withEvents(rows(MAX_EVENTS * 3, (n, over) => event(n, { ...over, state: 'resolved' }), i => Math.floor(i / MAX_RESOLVED)));
+    assert.deepEqual(validateChronicle(back), []);
+    assert.deepEqual(validateChronicle(factions(rows(MAX_FACTIONS + 1, faction, i => i % 2))), []);
+    // The next change brings the list back to its ceiling, the newest kept.
+    prune(back);
+    assert.deepEqual([...new Set(Object.values(back.events).map(entry => entry.rev))], [5]);
+    assert.equal(Object.keys(back.events).length, MAX_RESOLVED);
 });
 
 test('prune drops resolved events oldest first beyond the caps, and their seen marks', () => {

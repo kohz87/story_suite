@@ -1,6 +1,7 @@
 // The validator of `chronicle.conditions`: what a saved slice must look like. Pure.
 
 import { isInt, isRecord } from '../domain-parts/shared-basics.js';
+import { overCap } from '../domain-parts/cap-per-change.js';
 import { LASTING_BY } from '../domain-parts/limits-lasting.js';
 import { CONDITION_NAME, MAX_CONDITIONS, MAX_PER_REF, SCOPES } from './limits.js';
 import { conditionKey } from './key.js';
@@ -31,9 +32,10 @@ export function validateConditions(slice) {
         if (typeof entry.by !== 'string' || !(BY.test(entry.by) || LASTING_BY.test(entry.by))) errors.push(`${at}.by must be "event:<id>", "narrator", "director" or "code".`);
         if (!isInt(entry.rev) || entry.rev < 0) errors.push(`${at}.rev must be a whole number.`);
         for (const field of Object.keys(entry)) if (!FIELDS.includes(field)) errors.push(`${at} has an unknown field "${field}".`);
-        perRef.set(entry.ref, (perRef.get(entry.ref) ?? 0) + 1);
+        perRef.set(entry.ref, [...(perRef.get(entry.ref) ?? []), entry]);
     }
-    if (Object.keys(slice).length > MAX_CONDITIONS) errors.push(`The chronicle keeps at most ${MAX_CONDITIONS} active conditions.`);
-    for (const [ref, count] of perRef) if (count > MAX_PER_REF) errors.push(`"${ref}" can carry at most ${MAX_PER_REF} conditions.`);
+    // The caps are the setters' (refusal.js, daily/holds.js); one a deleted reply had ended may be back beside later ones (cap-per-change.js).
+    if (overCap(Object.values(slice), MAX_CONDITIONS)) errors.push(`One change sets at most ${MAX_CONDITIONS} conditions.`);
+    for (const [ref, rows] of perRef) if (overCap(rows, MAX_PER_REF)) errors.push(`One change sets at most ${MAX_PER_REF} conditions on "${ref}".`);
     return errors;
 }

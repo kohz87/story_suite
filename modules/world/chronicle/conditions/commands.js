@@ -1,5 +1,6 @@
 // `chronicle.condition.set` and `chronicle.condition.clear`: the writes to `chronicle.conditions` (cause system or story; never a click). Behind the feature `story-director.world-events`.
 
+import { slotValue } from '../../../../core/slot.js';
 import { cleanName, cleanSummary } from '../domain-parts/names.js';
 import { revOf } from '../domain-parts/lookup.js';
 import { isRecord } from '../domain-parts/shared-basics.js';
@@ -88,6 +89,8 @@ function condition(ctx, payload) {
     const old = held && (held.holds?.length > 0 || !(Number.isInteger(held.fadesAt) && held.fadesAt <= now)) ? held : undefined;
     const why = cleanSummary(typeof payload.why === 'string' ? payload.why : '').slice(0, 200);
     chronicle.conditions = table;
+    // Set again over one an earlier reply made: when that reply is deleted only this change is passed over, not the rest of the line (SPEC §2.2 rule d).
+    if (held && typeof ctx.ifThere === 'function') ctx.ifThere('chronicle', pointerOf(key));
     chronicle.conditions[key] = { name, scope: declared.scope, ref, since: old?.since ?? now, ...lifetime(old, minutes, now), why, by, rev: revOf(ctx) };
     if (!old) markLedger(chronicle, { day: Math.floor(now / DAY), anchors: [`set:${name}`, `set:${key}`] });
     return { summary: `${old ? 'Still' : 'Now'}: ${said(ctx, name, ref)}${why ? ` (${why})` : ''}.`, narrate: false, data: { key, created: !old } };
@@ -116,7 +119,11 @@ function clear(ctx, payload) {
     if (!found) {
         // Not active: nothing to end, but the day's tomb still holds (spec §2: a clear at a ref is not undone by a set there the same day), as the daily step's clear does.
         const at = clockOf(ctx);
-        if (at !== null) markLedger(chronicle, { day: Math.floor(at / DAY), tombKeys: [conditionKey(name, ref)] });
+        // A start condition whose first reply was deleted is out of the table until the next world step puts it back (daily/start-world.js): the `cleared:` anchors end it for good.
+        const gone = conditionKey(name, ref);
+        const began = slotValue(chronicle.daily)?.began?.[gone];
+        const waits = at !== null && began !== undefined && (began.fadesAt === null || began.fadesAt > at);
+        if (at !== null) markLedger(chronicle, { day: Math.floor(at / DAY), anchors: waits ? [`cleared:${name}`, `cleared:${gone}`] : [], tombKeys: [gone] });
         return { summary: `${plainName(name)} is not active on ${refLabel(wordsGeo(ctx), ref)}.`, narrate: false, data: { key: null } };
     }
     const key = conditionKey(found.name, found.ref);
