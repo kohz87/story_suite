@@ -25,6 +25,7 @@ export function setWeather(ctx, { text, key } = {}) {
     if (text === undefined || text === null || text === '') {
         if (!scene.weather?.text) ctx.fail('NOT_FOUND', 'There is no weather to mark yet; give its text.');
         if ((scene.weather.key ?? '') === mark) return { summary: `The weather stays: ${scene.weather.text}.`, data: { text: scene.weather.text, key: mark, same: true }, narrate: false };
+        onlyIfThere(ctx);
         const { key: _old, ...rest } = scene.weather;
         scene.weather = { ...rest, ...keyed };
         return { summary: `The weather stays: ${scene.weather.text}.`, data: { text: scene.weather.text, key: mark, kept: true }, narrate: false };
@@ -33,8 +34,14 @@ export function setWeather(ctx, { text, key } = {}) {
     const clean = weatherText(`~ weather ${text}`);
     if (!clean) ctx.fail('INVALID', 'The weather has no words.');
     if (scene.weather?.text === clean && (scene.weather.key ?? '') === mark) return { summary: `The weather stays: ${clean}.`, data: { text: clean, key: mark, same: true }, narrate: false };
+    if (scene.weather?.text === clean) onlyIfThere(ctx);
     scene.weather = { text: clean, rev: Number.isSafeInteger(ctx.rev) ? ctx.rev : 0, ...keyed };
     return { summary: `The weather: ${clean}.`, data: { text: clean, key: mark }, narrate: false };
+}
+
+// The same words marked again store only their mark (key, rev): passed over when the reply that wrote the words is deleted (SPEC §2.2 rule d), never a weather with no text.
+function onlyIfThere(ctx) {
+    if (typeof ctx.ifThere === 'function') ctx.ifThere('scene', '/weather');
 }
 
 // A weather text as stored: the line's words (markdown and decoration gone), tags and anything inside

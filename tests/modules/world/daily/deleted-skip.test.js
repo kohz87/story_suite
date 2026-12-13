@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { agrees, chronicle, dailyOf, newHost, reply } from './daily-host.helpers.js';
+import { agrees, chronicle, dailyOf, newHost, reply, world } from './daily-host.helpers.js';
 import { greetingOf, lined, LINE, pack } from '../../time/start-line/start.helpers.js';
 
 const PLACES = ['Highmark', 'Bluewatch'];
@@ -73,5 +73,26 @@ test('an early start (years before the pack\'s date): a skip deleted before, acr
         assert.ok(dailyOf(h).day >= Math.floor(h.head().domains.director.time.minutes / 1440), 'every day up to the clock is stepped');
         await agrees(h, `message ${at}`);
     }
+    h.done();
+});
+
+test('the last skip and the reply after it deleted, then the skip told again: the world is that of a chat that skipped once, with no wait', async () => {
+    const h = await newHost(true, YEARLY, { modules: { 'story-director': { 'tracker.maxJump': 365 } } });
+    await h.send('Begin.', reply('Dust.', ['~ time June 3, 1200, 08:00 pm', '~ place Highmark']));
+    await h.send('A year passes.', skip());
+    const before = structuredClone(h.ctx.chat), stood = dailyOf(h).day;
+    const news = () => JSON.stringify(Object.values(chronicle(h).events).map(({ name, summary, state, since }) => [name, summary, state, since]).sort());
+    await h.send('A year passes.', skip());
+    // (`rev`, the change counter, may count one more: a deletion can store a note of its own)
+    const told = () => [world(h).replace(/"rev":\d+/g, ''), news()];
+    const once = told();
+    await h.send('On.', reply('An hour on.', ['! time +1h']));
+    while (h.ctx.chat.length > before.length) await h.st.deleteMessage(h.ctx.chat.length - 1);
+    assert.equal(dailyOf(h).day, stood, 'the world is back with the clock');
+    await h.send('A year passes.', skip());
+    assert.equal(dailyOf(h).day, stood + 364, 'every day of the new skip is stepped');
+    assert.deepEqual(told(), once);
+    assert.deepEqual(h.store.problems(), []);
+    await agrees(h, 'skipped again');
     h.done();
 });

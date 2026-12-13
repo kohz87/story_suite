@@ -114,6 +114,25 @@ test('a module\'s afterCapture weather step: kept on the reply, Re-read, swipe, 
     assert.deepEqual(other.head(), host.head(), 'a reload reads the same');
 });
 
+for (const [label, again] of [['the same words for a new key', { text: 'fair' }], ['a mark on the words that stand', {}]]) {
+    test(`${label}: the reply that wrote them deleted, the later one loses no block; the next sets the weather again`, async t => {
+        const marks = { ...skyModule(), hooks: { afterCapture(view) {
+            const scene = view.state.domains.scene, key = `at ${scene.place.name}`;
+            return scene.weather?.key === key ? undefined : { commands: [{ type: 'scene.weather', payload: { ...(scene.weather ? again : { text: 'fair' }), key } }] };
+        } } };
+        const host = await fresh(t, { modules: [marks] });
+        await host.send('We sail.', block('Out to sea.', ['~ place Grey Shoals | kind: wild']));
+        assert.deepEqual([weather(host).text, weather(host).key], ['fair', 'at Grey Shoals']);
+        await host.st.deleteMessage(lastIndex(host) - 2);
+        assert.deepEqual(host.store.problems(), [], 'nothing skipped');
+        assert.equal(weather(host), undefined);
+        checkInvariants(host, 'after the delete');
+        await host.send('On.', block('Still at sea.', ['+ present Captain Ro']));
+        assert.deepEqual([weather(host).text, weather(host).key], ['fair', 'at Grey Shoals']);
+        checkInvariants(host, 'played on');
+    });
+}
+
 test('a game pack\'s weather table: normalized, read through packs.weather; bad shapes refused', () => {
     const base = { id: 'sky', format: 4, kind: 'game', version: '1.0.0', requires: { suite: '^0.1' } };
     const calendar = { months: [{ name: 'Frostfall', days: 30 }, { name: 'Deepwinter', days: 30 }], seasons: [{ name: 'winter', months: ['Frostfall', 'Deepwinter'] }] };

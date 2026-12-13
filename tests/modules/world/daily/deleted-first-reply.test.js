@@ -95,6 +95,21 @@ test('a start condition the story cleared stays cleared after the first exchange
     h.done();
 });
 
+for (const [label, lines, after] of [['an hour on', ['! time +1h'], 1], ['three days on, in one reply', ['! time +3d'], 1], ['an hour on, then a year', ['! time +1h'], 364]]) {
+    test(`a start condition ended after the first exchange went, before the next world step (${label}), stays ended`, async () => {
+        const h = await chat(PROSE);
+        await h.send('Go on.', reply('The story opens.', ['~ place Hulkrow']));
+        await h.send('On.', day());
+        await deleteFirst(h);
+        await h.send('On.', reply('Calm at last.', [...lines, '~ world Calm — the crowds go home | place: Bluewatch | conditions: -unrest']));
+        for (const days of [after, 1, 1]) await h.send('On.', reply('On.', [`! time +${days}d`]));
+        assert.deepEqual(keys(h), []);
+        assert.equal(dailyOf(h).began, undefined);
+        await sound(h, label);
+        h.done();
+    });
+}
+
 test('with the first reply still there a start condition ends as before: a timed one at its time, one set again by a line only when it is cleared', async () => {
     const doc = JSON.parse(PACK);
     doc.content.start.world.set = ['unrest@Bluewatch', 'plague@Hulkrow: 5 days'];
