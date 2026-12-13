@@ -12,6 +12,7 @@ import { reconcileSocialState, removeNpcFromSocialGraph, purgeNpcStructuredRefer
 import { portraitFilesFromBundle, portraitFilesInlined } from './bundle-portraits.js';
 import { dropFormPortrait, keepFormPortrait } from './form-portrait-keep.js';
 import { portraitAsFile } from './portrait-as-file.js';
+import { parseImageDataUrl } from '../portrait/portrait-file.js';
 import { markPortraitRemoved } from '../dossier/figure-portrait.js';
 import { getSettings } from '../settings/runtime-settings.js';
 
@@ -93,7 +94,7 @@ export function createMutationsPart(rt, deps) {
         const epoch = ownershipEpoch(chatKey);
         const { key, action } = portraitAction(chatKey, npc.id);
         try {
-            const portrait = await compressPortrait(file).then(picked => portraitAsFile(picked, requestHeaders()));
+            const portrait = await compressPortrait(file, { toFile: Boolean(targetForm) }).then(picked => portraitAsFile(picked, requestHeaders()));
             try { await ensureHydratedStateFresh(chatKey, { reason: 'portrait-commit' }); } catch { return false; }
             if (portraitActions.get(key) !== action || !isCurrent() || getChatKey() !== chatKey
                 || !ownershipEpochCurrent(chatKey, epoch) || Number(stateVersions.get(chatKey) || 0) !== originRevision
@@ -269,7 +270,8 @@ export function createMutationsPart(rt, deps) {
         return true;
     }
 
-    async function compressPortrait(file) {
+    // `toFile` (a form's picture): also made small enough for a portrait file, since image data of a form does not outlive a reload.
+    async function compressPortrait(file, { toFile = false } = {}) {
         if (!file || !file.type?.startsWith('image/')) throw new Error('Choose an image file.');
         const source = await new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -288,15 +290,18 @@ export function createMutationsPart(rt, deps) {
         // The old 512 px cap looked acceptable in roster thumbnails but became visibly pixelated when expanded.
         const maxSide = 1536;
         const maxDataUrlLength = 1_600_000;
-        const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
         const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
-        const context = canvas.getContext('2d', { alpha: false });
-        if (!context) throw new Error('Image processing is unavailable in this browser.');
-        context.imageSmoothingEnabled = true;
-        context.imageSmoothingQuality = 'high';
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const draw = side => {
+            const scale = Math.min(1, side / Math.max(image.width, image.height));
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            const context = canvas.getContext('2d', { alpha: false });
+            if (!context) throw new Error('Image processing is unavailable in this browser.');
+            context.imageSmoothingEnabled = true;
+            context.imageSmoothingQuality = 'high';
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        };
+        draw(maxSide);
 
         const encode = quality => {
             let value = canvas.toDataURL('image/webp', quality);
@@ -308,6 +313,11 @@ export function createMutationsPart(rt, deps) {
         // Prefer preserving pixels. Only lower quality if an unusually complex portrait exceeds the bounded state-file budget.
         for (const quality of [0.84, 0.80, 0.76, 0.72, 0.68]) {
             if (dataUrl.length <= maxDataUrlLength) break;
+            dataUrl = encode(quality);
+        }
+        for (const [side, quality] of toFile ? [[maxSide, 0.8], [maxSide, 0.7], [1200, 0.76], [1024, 0.72], [768, 0.7]] : []) {
+            if (parseImageDataUrl(dataUrl)) break;
+            draw(side);
             dataUrl = encode(quality);
         }
         if (dataUrl.length > maxDataUrlLength) {

@@ -49,5 +49,5 @@ export { applyCastEntry } from './cast-dossier-parts/apply-entry.js';
 export { castLinkTargets, linkToCast } from './cast-dossier-parts/link-existing.js';
 export { castLinksNamed, metCastNames, withCastLinks } from './cast-dossier-parts/cast-links.js';
 export { applyCastPortrait, castPortraitWanted, markCastPortraitRemoved } from './cast-dossier-parts/portrait.js';
-export { applyCastFormPortrait, castFormsWanting } from './cast-dossier-parts/form-portrait.js';
+export { applyCastFormPortrait, castFormsWanting, dossierFormFor } from './cast-dossier-parts/form-portrait.js';
 export { castBadge, castView } from './cast-dossier-parts/view.js';

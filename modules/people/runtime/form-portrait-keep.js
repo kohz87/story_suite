@@ -3,9 +3,8 @@
 // pack's, and for a person of the pack a removal is marked, so the pack's is not put back.
 
 import { formPortraitKey, normalizeFormPortraitAssets } from '../core/core.js';
-import { formPortraitRows, withFormPortrait } from '../portrait/form-portraits.js';
-
-const MAX = 8;
+import { formPortraitRoom, withFormPortrait } from '../portrait/form-portrait-change.js';
+import { formPortraitRows, formPortraitsByName } from '../portrait/form-portraits.js';
 
 // The person's pictures kept as image data, with one form's set (or, with null, taken out).
 function setHeld(state, id, key, picture) {
@@ -18,19 +17,18 @@ function setHeld(state, id, key, picture) {
 
 /** `npc` (a record of `state`) with the reader's picture of `form`; its new record is put in `state.npcs`. `hasForm(name)`: whether the dossier still has that form. Throws at the limit. */
 export function keepFormPortrait(state, npc, form, portrait, hasForm) {
-    const key = formPortraitKey(form);
-    const held = normalizeFormPortraitAssets(state.formPortraitAssets)[npc.id] || {};
-    const names = [...formPortraitRows(npc.formPortraits).filter(row => !row.removed).map(row => row.form), ...Object.values(held).map(picture => picture.form)];
+    const held = () => state.formPortraitAssets?.[npc.id];
     let next = npc;
-    if (!names.some(name => formPortraitKey(name) === key) && names.length >= MAX) {
+    if (!formPortraitRoom(next, form, held())) {
         // Images for forms that were renamed or removed from this dossier give way first.
-        const gone = names.filter(name => !hasForm(name));
-        if (!gone.length) throw new Error(`Each NPC can keep at most ${MAX} form portraits.`);
+        const gone = Object.keys(formPortraitsByName(next, held())).filter(name => !hasForm(name));
+        if (!gone.length) throw new Error('Each NPC can keep at most 8 form portraits.');
         for (const name of gone) { next = withFormPortrait(next, name, null); setHeld(state, npc.id, formPortraitKey(name), null); }
     }
-    const { dataUrl } = portrait;
-    next = withFormPortrait(next, form, dataUrl ? (npc.castFrom?.key ? { removed: true } : null) : portrait);
-    setHeld(state, npc.id, key, dataUrl ? portrait : null);
+    // Image data is shown before the dossier's row and keeps the pack's picture out, so the row stays: after a reload without the image data it is what is left.
+    const image = Boolean(portrait.dataUrl);
+    if (!image) next = withFormPortrait(next, form, portrait, held());
+    setHeld(state, npc.id, formPortraitKey(form), image ? portrait : null);
     state.npcs = state.npcs.map(item => (item.id === npc.id ? next : item));
 }
 

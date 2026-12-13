@@ -101,6 +101,20 @@ test('with a Story Block v2 host, Delta registers through the sdk only, answers 
             assert.equal('formPortraits' in api.getState().npcs.find(item => item.id === npc.id), false);
             assert.equal(await api.setPortrait(npc.id, file('raven.png'), { chatKey, form: 'Raven' }), true);
             assert.equal(def.queries['npc.portrait']({}, { name: 'Mira' }), raven);
+            // A form's picture over the file limit is made smaller until it can be filed; one that cannot be filed is shown, and the filed one stays.
+            const big = `data:image/webp;base64,${'A'.repeat(600000)}`;
+            const fakeCanvas = document.createElement;
+            globalThis.Image = class { width = 3000; height = 2000; set src(value) { queueMicrotask(() => this.onload?.()); } };
+            document.createElement = tag => { if (tag !== 'canvas') return fakeCanvas.call(document, tag); const canvas = { getContext: () => ({ drawImage() {} }), toDataURL: () => (canvas.width > 1200 ? big : 'data:image/webp;base64,U21hbGw=') }; return canvas; };
+            assert.equal(await api.setPortrait(npc.id, file('large.png'), { chatKey, form: 'Raven' }), true);
+            const rows = () => api.getState().npcs.find(item => item.id === npc.id).formPortraits;
+            assert.deepEqual([rows().length, rows()[0].width, rows()[0].sourceName], [1, 1200, 'large.png']);
+            const fitted = rows()[0].path;
+            assert.equal(def.queries['npc.portrait']({}, { name: 'Mira' }), fitted);
+            document.createElement = tag => (tag === 'canvas' ? { getContext: () => ({ drawImage() {} }), toDataURL: () => big } : fakeCanvas.call(document, tag));
+            assert.equal(await api.setPortrait(npc.id, file('huge.png'), { chatKey, form: 'Raven' }), true);
+            assert.equal(api.formPortraits(npc.id).Raven.dataUrl, big, 'shown while the page is open');
+            assert.deepEqual(rows().map(row => row.path), [fitted], 'the filed one is still there');
             assert.equal(await api.updateAppearance(npc.id, { currentForm: 'Human' }, { chatKey, lockAppearance: true }), true);
             assert.equal(def.queries['npc.portrait']({}, { name: 'Mira' }), filed);
         } finally {

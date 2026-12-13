@@ -129,7 +129,7 @@ test('native portrait bridge uses quiet SillyTavern imagine command and separate
     assert.match(index, /negative=\$\{slashQuoted\(negative\)\}/);
     assert.match(index, /result\?\.pipe/);
     assert.match(index, /portraitFileFromGeneratedUrl/);
-    assert.match(index, /compressPortrait\(file\)/);
+    assert.match(index, /compressPortrait\(file, \{ toFile/);
 });
 
 test('settings panel buttons override the host min-content button width', () => {

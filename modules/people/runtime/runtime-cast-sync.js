@@ -8,7 +8,7 @@ import { applyNpcStateCommand, normalizeName, normalizeNpcRecord, appearanceFing
 import { savePortraitFile } from '../storage/storage.js';
 import { isPortraitFileRecord, portraitHasImage } from '../portrait/portrait-file.js';
 import { formPortraitKey } from '../appearance/appearance-portrait.js';
-import { applyCastEntry, applyCastFormPortrait, applyCastPortrait, castFormsWanting, castLinkTargets, castPortraitWanted, dossierFor, findCastPerson, linkToCast, metWithEntry, normalizeCast } from '../dossier/cast-dossier.js';
+import { applyCastEntry, applyCastFormPortrait, applyCastPortrait, castFormsWanting, castLinkTargets, castPortraitWanted, dossierFor, dossierFormFor, findCastPerson, linkToCast, metWithEntry, normalizeCast } from '../dossier/cast-dossier.js';
 import { applyFigurePortrait, figurePortraitTargets } from '../dossier/figure-portrait.js';
 import { getSettings } from '../settings/runtime-settings.js';
 import { chatLineage, lineageCheckpointKey } from '../lineage/index.js';
@@ -193,18 +193,19 @@ export function createCastSyncPart(rt, deps) {
         return targets;
     }
     // The forms of cast dossiers that may be given the pack's picture of that form now (cast-dossier-parts/form-portrait.js castFormsWanting), found and asked
-    // for as above: [{ npc, person, url, file, form }]. Nothing is asked for a person with no form that lacks a picture.
+    // for as above: [{ npc, person, url, file, form }], `form` by the dossier's own name for it (dossierFormFor). Nothing is asked for a person with no form that lacks a picture.
     function castFormTargets(state, adapter, key = getChatKey()) {
         const wanting = (state?.npcs || []).map(npc => ({ npc, forms: castFormsWanting(npc, state.formPortraitAssets?.[npc?.id]).map(formPortraitKey) })).filter(({ forms }) => forms.length);
         if (!wanting.length) return [];
         const people = metWithEntry(castList());
         return wanting.flatMap(({ npc, forms }) => {
             const person = findCastPerson(people, npc.castFrom.key) ?? unmetCastPerson(adapter, npc);
-            return (person?.entry?.formPictures ?? []).filter(({ form }) => forms.includes(formPortraitKey(form))).map(({ form, file }) => ({ npc, person, url: adapter.packPortraitUrl?.(person.pack, file), file, form }))
+            const names = (person?.entry?.forms ?? []).map(item => item.name);
+            return (person?.entry?.formPictures ?? []).map(({ form, file }) => ({ form: dossierFormFor(npc, names, form), file })).filter(({ form }) => forms.includes(formPortraitKey(form))).map(({ form, file }) => ({ npc, person, url: adapter.packPortraitUrl?.(person.pack, file), file, form }))
                 .filter(({ url }) => url && !castPortraitMisses.blocks(`${key}|${npc.id}|${url}`));
         });
     }
-    const formPictureKey = (person, form) => `${person.key}|${formPortraitKey(form)}`;
+    const formPictureKey = (person, file) => `${person.key}|${file}`;
     // The dossiers not from the cast that answer to exactly one named figure of the world's lore (Story Block's `packs.figures`) and have no picture:
     // [{ npc, figure, url, file }] (dossier/figure-portrait.js). Fetched, remembered as missed and filled like a cast dossier's picture.
     function figureTargets(state, adapter, key = getChatKey()) {
@@ -269,12 +270,12 @@ export function createCastSyncPart(rt, deps) {
         // The pack's pictures of their forms: for the dossiers there are, and for the ones made below. A file reference only (one that could not be filed is a miss).
         const formPictures = new Map();
         const forms = [...castFormTargets(linkedNow, adapter, key), ...castDue(linkedNow, adapter).flatMap(person => (person.entry.formPictures ?? [])
-            .map(({ form, file }) => ({ person, url: adapter.packPortraitUrl?.(person.pack, file), file, form })).filter(({ url }) => url))];
-        for (const { npc, person, url, file, form } of forms) {
-            if (formPictures.has(formPictureKey(person, form))) continue;
+            .map(({ file }) => ({ person, url: adapter.packPortraitUrl?.(person.pack, file), file })).filter(({ url }) => url))];
+        for (const { npc, person, url, file } of forms) {
+            if (formPictures.has(formPictureKey(person, file))) continue;
             const record = await castPortraitRecord(url, file);
             const kept = isPortraitFileRecord(record) ? record : null;
-            if (kept) formPictures.set(formPictureKey(person, form), { url, record: kept });
+            if (kept) formPictures.set(formPictureKey(person, file), { url, record: kept });
             const missKey = npc ? `${key}|${npc.id}|${url}` : `${key}|new:${person.key}|${url}`;
             if (kept) castPortraitMisses.given(missKey);
             else castPortraitMisses.note(missKey, { chatKey: key, name: npc?.name || person.entry.name || person.name, file, reason: record ? 'its file could not be written' : readProblem });
@@ -340,8 +341,8 @@ export function createCastSyncPart(rt, deps) {
             working.npcs = working.npcs.map(npc => (npc.id === next.id ? next : npc));
             given.push(next.id);
         }
-        for (const { npc, person, url, form } of castFormTargets(working, adapter, key)) {
-            const got = formPictures.get(formPictureKey(person, form));
+        for (const { npc, person, url, file, form } of castFormTargets(working, adapter, key)) {
+            const got = formPictures.get(formPictureKey(person, file));
             const held = working.npcs.find(item => item.id === npc.id);   // (a second form of the same person: the record the first one gave)
             if (!got || got.url !== url || !held) continue;
             const fingerprint = appearanceFingerprint(held, { form });
