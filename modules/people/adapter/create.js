@@ -143,8 +143,10 @@ export function createPeopleAdapter({
         chatKey: () => queriesPart.runtime()?.chatKey?.() ?? '',
         rescan: () => queriesPart.runtime()?.rescanLatest?.(),
         afterHydrate: at => {
-            if (linesMode()) queueNewStubFills(queriesPart.runtime(), queriesPart.runtime()?.chatKey?.() ?? '', at);
-        },   // the fill-in of a `+ npc` stub (NSD6)
+            if (linesMode()) queueNewStubFills(queriesPart.runtime(), queriesPart.runtime()?.chatKey?.() ?? '', at);   // the fill-in of a `+ npc` stub (NSD6)
+            // The host's turn and head events, and a chat opening, ask for the pictures before the cache holds the people the reply's lines made: asked again now that it does.
+            deps.portraitFill?.();
+        },
         carry: peopleCarry,
         keep: (built, slice) => (linesMode() ? keepStampContainers(built, slice) : built),   // lines mode only: with the switch off the view is written as it is
         mark: (index, since) => queriesPart.runtime()?.setScanMarker?.(index, since),

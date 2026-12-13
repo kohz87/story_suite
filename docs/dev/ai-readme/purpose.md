@@ -17,7 +17,8 @@ Version of the extension, read from `core/version.js` (one number for the whole 
 
 - Call the people module **NPC State** in anything a person reads. Its folder is `modules/people`.
 - The code map is the way into the code: `docs/codemap.md` lists every file with its one job, its exports and its tests;
-  `docs/codemap/` has one map per area. `docs/dev/codemap.md` says how it is made. Never hand-edit a generated map.
+  `npm run codemap` makes it from the source and the two lists written by hand: the job sentences
+  (`docs/codemap/jobs.json`) and the features (`docs/codemap/features.json`). Never hand-edit the map.
 - Developer docs: `docs/dev/` (how each part works), `docs/v2/SPEC.md` (the contract), `docs/v2/MODULES.md` (decisions and
   layouts), `docs/v2/PACKS.md` (the pack format). Where a doc and the code disagree, the code and its tests are right; fix
   the doc in the same change.

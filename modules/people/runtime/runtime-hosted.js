@@ -180,7 +180,8 @@ export function createHostedPart(rt, deps) {
     function chatHeadUnchanged(mark) {
         if (!mark) return true;
         const now = chatHeadMark();
-        return now.length === mark.length && now.message === mark.message && now.swipe === mark.swipe;
+        // (SillyTavern numbers a new reply's one swipe a moment after the reply: the same message, not yet numbered, is on its first swipe)
+        return now.length === mark.length && now.message === mark.message && (now.swipe ?? 0) === (mark.swipe ?? 0);
     }
     // A committed scan's relationship changes go to the slice as npc.adjust (same clamps as a story
     // line), in dossier order; the sidecar keeps its own numbers by v1's rules. `head` (chatHeadMark,

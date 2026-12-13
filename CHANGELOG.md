@@ -5,6 +5,9 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Quicker: a year-long skip with Arsveil-Type0 takes the suite about a third of a second, where it took about five; in a long chat its work on each reply is about a third less, on a swipe about a quarter.
+- Pack Studio: typing in a box right after changing another one no longer loses letters or your place; the pack check that runs in between now waits until you leave the box.
+- NPC State: importing a bundle whose picture cannot be saved on the server, or an older bundle, no longer takes away the portrait someone already has.
+- NPC State: when a reply brings in someone from the world pack, their portrait now shows right after that reply; before, it came only after the next one, or not even then.
 - NPC State: a large or very detailed portrait you upload or generate no longer stays blank and disappears after a reload; it is made a little smaller and kept. If one of yours is gone, add it again.
 - Arsveil-Type0: the party and Svala are redrawn, and Moonlily's moon form has its own portrait, shown while she is in it; import the pack again to get the pictures.
 - Deleting, re-reading or swiping an earlier reply, even one of many year-long skips or the chat's first, no longer makes a later reply lose what happened in the world during it.

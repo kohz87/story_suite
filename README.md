@@ -85,7 +85,7 @@ Node 24. Run `npm ci` first.
 | --- | --- |
 | `npm test` | Every test folder, then the cross-module suite |
 | `npm run check` | Size, code map, changelog and syntax checks |
-| `npm run codemap` | Regenerate [docs/codemap.md](docs/codemap.md), `docs/codemap/` and [AI-README.md](AI-README.md) |
+| `npm run codemap` | Regenerate [docs/codemap.md](docs/codemap.md) (from the sentences in `docs/codemap/jobs.json`) and [AI-README.md](AI-README.md) |
 | `npm run release:check` | Build the release bundles in a temporary folder and run the release gate |
 | `node scripts/release.mjs <version>` | Write a version into every place that carries it |
 
