@@ -1779,6 +1779,7 @@
   "modules/inventory/reach.js": "Says what the story can reach: yours always, a companion's while they travel with you, a place's things only when you are there.",
   "modules/inventory/state-parts/limits-check.js": "Checks the shape of the Bag's limits (each person's base) and caps (each place's).",
   "modules/inventory/story-parts/item-carrier.js": "Reads the story's carrier lines: '| mount' makes a mount or cart, '| on:' loads a thing onto one you or a companion has.",
+  "modules/people/domain/ability-meant.js": "Finds the ability a practice line means by a name the person no longer has: one whose name starts alike, or the one a practised power was renamed into.",
   "modules/inventory/pile-key.js": "Says which stacks are told and shown as one line with their count: alike in kind, name and condition, and equipment only when alike in everything.",
   "modules/inventory/prompt-parts/tail-groups.js": "Words the tail's Bag v4 phrases: what one person carries with each carrier's part, a companion's keepsakes, and what is at a place.",
   "ui/tabs/bag/bag-load-chips.js": "Draws one load chip per person (load / limit and how the limit is made), amber at the limit and red over it.",

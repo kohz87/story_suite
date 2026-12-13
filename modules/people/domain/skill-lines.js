@@ -2,7 +2,8 @@
 //   people.use { id, skill, gain }: `~ practice`, gain 1, 2 or 3 (practice from use, a lesson, a breakthrough); once per person and ability in a
 //   reply, and not for one a check of this reply already practised.
 //   people.train { id, skill, sessions }: `~ train`, one point a session up to the days the clock moved and at most 60; once per person and ability.
-// Only the skills lines may ask. `id` is the dossier's own id (npc_…); the ability must be one of the person's.
+// Only the skills lines may ask. `id` is the dossier's own id (npc_…); the ability must be one of the person's, by its name or (rule mark abilityRenamed)
+// by one it had before the reader renamed or merged it (./ability-meant.js).
 
 import { trainPoints } from '../../skills/gain.js';
 import { checkNumbers } from '../../skills/numbers.js';
@@ -10,6 +11,7 @@ import { daysMoved } from '../../skills/condition-days.js';
 import { isRecord } from '../../skills/shape.js';
 import { mayGrow } from '../../skills/used-claim.js';
 import { abilityAt, growAbility, usedKey } from './skill-grow.js';
+import { abilityMeant, oncePractised } from './ability-meant.js';
 
 // The person's record and ability a payload names, or a refusal in the reader's words.
 function found(ctx, domain, payload, command) {
@@ -17,7 +19,8 @@ function found(ctx, domain, payload, command) {
     if (!isRecord(payload) || typeof payload.id !== 'string' || typeof payload.skill !== 'string') ctx.fail('INVALID', `${command} takes an id and a skill.`);
     const record = ctx.read(domain)?.npcs?.[payload.id];
     if (!record) ctx.fail('NOT_FOUND', 'No such person.');
-    const at = abilityAt(record, payload.skill);
+    let at = abilityAt(record, payload.skill);
+    if (at < 0 && ctx.carrier?.rules?.includes('abilityRenamed') === true) at = abilityMeant(record.abilities, payload.skill, oncePractised(ctx.read(domain), payload.id, payload.skill));
     if (at < 0) ctx.fail('NOT_FOUND', `${record.name} has no ability ${payload.skill.slice(0, 60)}; not used.`);
     return { record, row: record.abilities[at] };
 }

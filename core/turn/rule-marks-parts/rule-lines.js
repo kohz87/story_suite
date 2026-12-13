@@ -238,4 +238,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 13 Dec) a pre-roll not reached gives back the skill's one growth of the reply with its points, when no other roll of the reply practised it, so a
     // practice line (or a use that counts by itself) pays (checks/unreached.js, skills/used-claim.js). Static: an older reply's line stays refused.
     unreachedFrees: () => false,
+    // (owner, 13 Dec) a companion's `~ practice` or `~ train` line that names an ability by a name it had before the reader renamed or merged it grows that
+    // ability (NPC State domain/ability-meant.js). Static: an older reply's line stays refused.
+    abilityRenamed: () => false,
 });

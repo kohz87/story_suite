@@ -398,6 +398,7 @@
     "next": 0
    },
    "rules": [
+    "abilityRenamed",
     "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
@@ -502,6 +503,7 @@
     "next": 0
    },
    "rules": [
+    "abilityRenamed",
     "ageAnchor",
     "assistFaction",
     "assistFactionFresh",

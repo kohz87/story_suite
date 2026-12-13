@@ -8,8 +8,8 @@ import { partyOf } from './party.js';
 import { sceneOf } from './scene-line.js';
 import { claimed } from './precheck.js';
 
-// (the answer is a line or two, but a thinking model spends its budget on thinking first: with 60 it "ended after thinking without content", and 1024 failed at the proxy; the NPC State scans ask 1800+ and work)
-export const ANSWER_TOKENS = 2048;
+// (the answer is a line or two, but a thinking model spends its budget on thinking first: with 60 it "ended after thinking without content", and 1024 failed at the proxy; 13 Dec: empty answers again at 2048 for a message with many tries, so it may use the most a model call may ask)
+export const ANSWER_TOKENS = 8000;
 
 // The tail line that goes with a pre-roll: the static instruction asks for a check line on every
 // uncertain action (F16), so the reply is told this one is done. Worded so it holds even when the
