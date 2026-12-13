@@ -9,9 +9,10 @@ import { createModule } from '../../../../modules/director/module.js';
 import { grammarHeads, strayLines } from '../../../../core/capture.js';
 
 const def = createModule();
+const lineOf = spec => (typeof spec.grammar === 'function' ? spec.grammar() : spec.grammar ?? '');
 // What the host's contexts() would hand grammarHeads: the kinds with a grammar line or with heads.
 function standInHeads() {
-    const entries = Object.entries(def.capture.kinds).map(([kind, spec]) => ({ kind, grammar: typeof spec.grammar === 'string' ? spec.grammar : '', heads: spec.heads ?? [] }));
+    const entries = Object.entries(def.capture.kinds).map(([kind, spec]) => ({ kind, grammar: lineOf(spec), heads: spec.heads ?? [] }));
     const heads = grammarHeads(entries.filter(entry => entry.grammar));
     for (const entry of entries) for (const head of entry.heads) heads.add(head);
     return heads;
@@ -36,6 +37,7 @@ test('the eight family-member kinds carry heads, and a stray line of each is tak
         assert.deepEqual(out.problems, [], kind);
     }
     // Without the heads the lines are not taken: the regression this closes.
-    const plain = grammarHeads(Object.entries(def.capture.kinds).map(([kind, spec]) => ({ kind, grammar: typeof spec.grammar === 'string' ? spec.grammar : '' })).filter(entry => entry.grammar));
+    const plain = grammarHeads(Object.entries(def.capture.kinds).map(([kind, spec]) => ({ kind, grammar: lineOf(spec) })).filter(entry => entry.grammar));
+    assert.ok(plain.size > 5, 'the other kinds\' lines still give theirs');
     assert.equal(strayLines(`Dawn.\n\n${STRAYS.event}\n\nMore.`, plain).taken.length, 0);
 });
