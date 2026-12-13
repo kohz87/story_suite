@@ -1,6 +1,7 @@
 // The pack entry cleaned whole: texts cut and flattened, lists bounded.
 
 import { NAME_MAX } from './limits-cast.js';
+import { youngAge } from '../../core/core-identity-parts/age-young.js';
 import { ALIASES_MAX, TEXT_MAX, WITH_YOU_MAX } from './limits-text.js';
 import { STAGES_MAX } from './limits-fields.js';
 import { isLegacyEntry, legacyFields } from './entry-legacy.js';
@@ -69,7 +70,8 @@ export function normalizeEntry(raw, nameOf = null) {
         species: clip(raw.species, 60),
         gender: clip(raw.gender, 40),
         age: clip(age, 40),
-        apparentAge: clip(raw.apparentAge, 40),
+        // (a child's or a teen's words are kept as a number under 18, as a story line's are)
+        apparentAge: youngAge(raw.apparentAge) || clip(raw.apparentAge, 40),
         look: clip(raw.look, TEXT_MAX),
         wears: clip(raw.wears, TEXT_MAX),
         forms: castForms(raw.forms),

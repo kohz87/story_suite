@@ -480,7 +480,8 @@
     "youBody",
     "youLook",
     "youName",
-    "youRank"
+    "youRank",
+    "youngLooks"
    ],
    "rev": 3,
    "swipe": 1,
@@ -586,7 +587,8 @@
     "youBody",
     "youLook",
     "youName",
-    "youRank"
+    "youRank",
+    "youngLooks"
    ],
    "rev": 3,
    "swipe": 0,

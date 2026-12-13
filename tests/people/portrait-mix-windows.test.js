@@ -15,9 +15,9 @@ const { getSettings } = await import('../../modules/people/settings/runtime-sett
 const { pageHandles } = await import('../../modules/people/runtime/handles.js');
 
 // Both windows over one runtime: the same people, settings, chat and quick model.
-function rig(t, { style = 'dark_fantasy_mix', npc = castMember('Clover Inkwell') } = {}) {
+function rig(t, { style = 'dark_fantasy_mix', on = true, npc = castMember('Clover Inkwell') } = {}) {
     const before = { document: globalThis.document, toastr: globalThis.toastr, api: pageHandles.deltaApi };
-    Object.assign(getSettings(), { portraitThemePreset: style, portraitGenerationEnabled: true });
+    Object.assign(getSettings(), { portraitThemePreset: style, portraitGenerationEnabled: on });
     promptDrafts.clear();
     const state = { chat: 'chat-1', people: [structuredClone(npc)] };
     const find = id => state.people.find(person => person.id === id) ?? null;
@@ -102,7 +102,7 @@ for (const [why, answer, says] of [['a failed call', { ok: false, text: '', erro
     });
 }
 
-each('an answer about the body of someone not clearly an adult is not used', async ({ model, box, line, built }) => {
+each('an answer about the body of someone called a child or under 18 is not used', async ({ model, box, line, built }) => {
     await model.answer(DESCRIPTION.replace('She wears', 'She has a narrow waist. She wears'));
     assert.equal(box.value, built());
     assert.match(line.textContent, /did not fit this person/);
@@ -157,4 +157,21 @@ test('the portrait manager, opened again: an edit is kept without a call, a writ
     overlay = await open();
     assert.equal(overlay.querySelector(win.positive).value, 'my own words');
     assert.equal(model.asked.length, 3);
+});
+
+each('a call the host refused shows the host\'s own message', async ({ model, box, line, built }) => {
+    await model.answer({ ok: false, text: '', error: 'TIMEOUT', message: 'The model did not answer within 90 s.' });
+    assert.equal(box.value, built());
+    assert.equal(line.textContent, 'The model did not answer within 90 s. This is the prompt built by rule.');
+});
+
+test('with Generate portraits off, opening the portrait manager asks nothing; Generate prompts from dossier does', async t => {
+    const { model, windows, built } = rig(t, { on: false });
+    const overlay = windows['the portrait manager'].open();
+    await settle();
+    assert.equal(model.asked.length, 0);
+    assert.equal(overlay.querySelector('#people_tools_positive').value, built());
+    windows['the portrait manager'].anew(overlay);
+    await settle();
+    assert.equal(model.asked.length, 1);
 });

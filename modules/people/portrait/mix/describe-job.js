@@ -13,7 +13,7 @@ const stopped = signal => new Promise(resolve => {
 /**
  * `ask(request)` is the host's model call (sdk.callModel: { ok, text, error }), or answers null when there is none. The returned `jobFor(description)`
  * (mix-prompts.js) gives null without a description, else { key, write(signal) }: `key` changes with anything the text is made from, and write answers
- * { ok: true, positive } or { ok: false, why: 'stopped' | 'missing' | 'empty' | 'body' }, never throwing.
+ * { ok: true, positive } or { ok: false, why: 'stopped' | 'missing' | 'empty' | 'body', said? } (`said`: the host's own message), never throwing.
  */
 export function createDescriber(ask) {
     let last = Promise.resolve();
@@ -27,7 +27,7 @@ export function createDescriber(ask) {
                 answer = await ask({ role: 'quick', module: 'npc-state portrait description', system, prompt, maxTokens: MAX_TOKENS, timeoutMs: TIMEOUT_MS, yields: true, signal });
             } catch { /* told as no answer */ }
             if (signal?.aborted) return STOPPED;
-            if (!answer?.ok) return { ok: false, why: answer?.error === 'EMPTY' ? 'empty' : 'missing' };
+            if (!answer?.ok) return { ok: false, why: answer?.error === 'EMPTY' ? 'empty' : 'missing', said: answer?.error === 'EMPTY' ? '' : String(answer?.message ?? '') };
             const read = readDescription(answer.text, { standing });
             return read.ok ? { ok: true, positive: `${read.text} ${ending}` } : read;
         };
