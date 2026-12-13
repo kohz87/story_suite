@@ -34,7 +34,7 @@ async function begin(t) {
 const on = (host, name) => host.sdk.query('atlas.view', {}).places.find(place => place.name === name);
 const tail = host => host.st.promptLog.filter(entry => entry.value).map(entry => entry.value).join('\n');
 
-test('a new place\'s line is on the map once the next reply starts, stays when the party leaves, and is never told back to the narrator', async t => {
+test('a new place\'s line is on the map once the next reply starts, stays when the party leaves, and is told to the narrator while they are there', async t => {
     const { host, live } = await begin(t);
     await host.send('We climb.', said('A cave.', HOLLOW));
     assert.equal(host.sdk.query('scene.place', {}).about, CAVE);
@@ -46,7 +46,7 @@ test('a new place\'s line is on the map once the next reply starts, stays when t
     await host.send('Back.', said('The cave again.', '~ place Limestone Hollow | about: Something else entirely.'));
     await host.send('Sleep.', said('Morning.'));
     assert.equal(on(host, 'Limestone Hollow').note, CAVE, 'the first line stays');
-    assert.equal(tail(host).includes('A dry cave above a spring'), false);
+    assert.ok(tail(host).includes(`Here: Limestone Hollow — ${CAVE}`));
     live('back');
 });
 

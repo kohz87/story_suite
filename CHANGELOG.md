@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The narrator is now told what the place you are in is, from the note on your map, and what places you or the story just mentioned are; your own "What it is" text counts too.
+- Arsveil-Type0 0.1.15: Thousand Sails is a proper capital, with fuller lore, five new districts and events of its own; import the pack again and press Update the lorebook.
 - World map: when the story makes up a new place, the narrator now writes a short line on what it is and what you can do there; you can write or change that line for any place under Edit.
 - Arsveil-Type0 0.1.14: every place now has a short note on what it is and what you find there, 121 of them new; a few old ones lost remarks meant for the pack's author; import the pack again.
 - World map: tap a place to read what it is and what you can do or buy there, with its features (river, port, toll), so you can plan where to go next. Places the pack says nothing about show only their features.

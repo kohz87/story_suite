@@ -14,7 +14,7 @@ const KINDS = Object.freeze({
 
 // (a text box gives back \n for a pack's \r\n: the same text)
 const plain = value => String(value ?? '').replace(/\r\n?/g, '\n').trim();
-const HINT = { news: 'A blank field keeps what is there.', place: 'A blank field keeps what is there; a blank "What it is" takes yours away.' };
+const HINT = { news: 'A blank field keeps what is there.', place: 'A blank field keeps what is there; a blank "What it is" takes yours away. The narrator is told it when you are there.' };
 
 /** The payload of changed fields only (a blank text keeps the old one, but a blank `about` clears it); null when nothing changed. `values` and `current` are { field: text }. */
 export function editPayload(kind, id, values, current) {

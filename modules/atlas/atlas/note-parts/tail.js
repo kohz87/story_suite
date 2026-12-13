@@ -7,6 +7,7 @@ import { travelTime } from '../travel.js';
 import { TRIP_FEATURE, calendarOf, tripLines, tripView } from '../trip.js';
 import { TAIL_BUDGET } from './grammar.js';
 import { compassWords, kmScale, trustedPoint } from '../where.js';
+import { hereLine, mentionedLine, notedPlace } from './about-lines.js';
 import { PLACES_TAIL_BUDGET, placesLine } from './places-line.js';
 import { anchorOf, packRegions } from '../anchor.js';
 
@@ -100,10 +101,11 @@ export function atlasTail(view) {
         const anchor = anchorOf(world, atlas, packOf(view), here, { region: scenePlace(view).region, regions: packRegions(typeof view?.query === 'function' ? (name, args) => view.query(name, args) : null) });
         if (anchor?.name && anchor.via !== 'pack') line = routesLine(world, anchor.name, { map, pointOf });
     }
-    // Where places lie (as the crow flies): its own room in the part's budget; the last optional line, so the first to go when the tail is full.
+    // What this place is, and where places lie (as the crow flies) with what the named ones are: each its own room in the part's budget; the last optional line is the first to go when the tail is full.
+    const noted = notedPlace(world, atlas, pack, here);
     const said = [view?.chat?.lastUser, view?.chat?.lastReply].filter(text => typeof text === 'string').join('\n');
     const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4 });
-    return { lines: [], optional: [line, where].filter(Boolean) };
+    return { lines: [], optional: [hereLine(noted), line, where, mentionedLine(world, said, noted ?? world.find(here))].filter(Boolean) };
 }
 
 /**
