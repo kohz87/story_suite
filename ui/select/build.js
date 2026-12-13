@@ -109,15 +109,19 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       if (!cardsMayShow({ chatId: String(ctx()?.getCurrentChatId?.() ?? ctx()?.chatId ?? ''), chat, metadata: ctx()?.chatMetadata ?? null })) return { replies: [], head: null, replyMenu: null };
       // (the sheet's reply: the one asked for, else the newest, which is told only what its clock read before it)
       const of = at ?? replyIndexes(chat).at(-1) ?? -1;
-      const s = scene((name, a) => read(name, name !== 'reply.changes' ? a : { ...(at === null ? a : { asOf: at, index: at }), ...sinceArgs(read, of) }));
-      const replyMenu = selectReplyMenu(s.answers, { ...s.opts, repaired: repairedAt(chat, at), recorded: recordedAt(chat, at) });
+      // (only what the sheet and the action line read: the whole scene is the Now view's)
+      const answers = {
+        'reply.changes': read('reply.changes', { ...(at === null ? {} : { asOf: at, index: at }), ...sinceArgs(read, of) }),
+        'inventory.currency': read('inventory.currency', {}), 'time.overdue': read('time.overdue', {}),
+      };
+      const replyMenu = selectReplyMenu(answers, { repaired: repairedAt(chat, at), recorded: recordedAt(chat, at) });
       if (at !== null) return { replies: [], head: null, replyMenu };
       // (the newest story message: the reader's and system messages after it have no card)
       const index = replyIndexes(chat).at(-1) ?? -1;
-      const head = index >= 0 ? { index, actions: selectReplyActions(s.answers, { offers: s.opts.offers, unrecorded: unrecordedAt(chat, null) }) } : null;
+      const head = index >= 0 ? { index, actions: selectReplyActions(answers, { offers: offerRows(liveOffer()), unrecorded: unrecordedAt(chat, null) }) } : null;
       // (the modules' cards are the head reply's, left out when no card answers)
       const replyCards = replyCardsOf(cards?.head?.());
-      const replies = selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: s.opts.portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) });
+      const replies = selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: optsOf(read, {}, ctx).portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) });
       return { replies: withStartCard(replies, { read, chat, view: () => sdk?.view?.(), receipts: sdk?.receipts?.() ?? [] }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
     },
     // The Set start window (the greeting's card before the first reply).
@@ -151,13 +155,19 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     journal: read => ({ ...selectJournal(read, { focusId: pickOf(ctx), history: false }), news: worldOf(read).news }),
     // The Trackers sheet and the World pulse read it; the plan opens from this chat's own pref (the game screen's Story page writes it).
     story: read => selectStory(read, { planShown: planShownOf(ctx), directorOn: directorOn(sdk) }),
-    // The game screen: its heading, the phone home, People, Calendar, Story and Pulse and checks.
-    game: read => { const s = scene(read); return selectGame(read, {
-      news: worldOf(read).news,
-      card: selectCard(s.answers, s.opts), packs: ask(sdk, 'packs.list'), problems: tools?.problems?.()?.length ?? 0,
-      planShown: planShownOf(ctx), directorOn: directorOn(sdk), arcStatus: arcStatus(), answers: directorAnswers(sdk, ctx), inYou: inYouOf(ctx),
-      checkValues: checkValuesOf(id => sdk?.settings?.(id))?.values ?? null,
-    }); },
+    // The game screen: its heading, the phone home, People, Calendar, Story and Pulse and checks; `args.part` asks for one of them, and then only that one's context is read (getters).
+    game: (read, args) => selectGame(read, {
+      get news() { return worldOf(read).news; },
+      get card() { return selectCard({ 'director.time': read('director.time', {}) }, optsOf(read, {}, ctx)); },
+      get packs() { return ask(sdk, 'packs.list'); },
+      get problems() { return tools?.problems?.()?.length ?? 0; },
+      get planShown() { return planShownOf(ctx); },
+      get directorOn() { return directorOn(sdk); },
+      get arcStatus() { return arcStatus(); },
+      get answers() { return directorAnswers(sdk, ctx); },
+      get inYou() { return inYouOf(ctx); },
+      get checkValues() { return checkValuesOf(id => sdk?.settings?.(id))?.values ?? null; },
+    }, args?.part ?? null),
     // The open interaction: `interaction.view`, null when none is open.
     scene: read => openScene(read('interaction.view', {})),
     // The tab strip's flags, read on every port event: an interaction is open and its title. No scene gather, no `npc.cast`.
@@ -166,10 +176,11 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const scene = openScene(view);
       return { sceneOpen: Boolean(scene), sceneTitle: scene?.title ?? '' };
     },
-    settings: read => selectSettings({
-      reply: tools ? replyNow(read) : null,
+    // `args.sent: false` leaves the next prompt unbuilt (the Budgets rows' use is then not known), `args.costs: false` the Start page's token figures: both are slow, and most readers want the rows alone.
+    settings: (read, args) => selectSettings({
+      reply: tools && args?.sent !== false ? replyNow(read) : null,
       host: sdk?.settings?.() ?? {}, defaults: sdk?.settings?.defaults ?? {}, schema: sdk?.settings?.schema ?? {}, features: sdk?.features?.() ?? [], modules: sdk?.modules?.() ?? null, pluginValues: pluginValuesOf(sdk), people: sdk?.settings?.('npc-state-delta') ?? {}, director: sdk?.settings?.('story-director') ?? {}, directorCalls: ask(sdk, 'chronicle.directorCalls')?.count ?? 0, directorPage: directorAnswers(sdk, ctx), money: sdk?.settings?.('story-block') ?? {}, extras: sdk?.settings?.('story-block') ?? {}, profiles: listProfiles(), calls: callsOf(ctx), bag: sdk?.settings?.('story-block') ?? {}, packsAnswers: { list: ask(sdk, 'packs.list'), setup: ask(sdk, 'dataModules.setup'), pairing: ask(sdk, 'packs.pairing'), own: ask(sdk, 'packs.own'), inYou: inYouOf(ctx), lorebook: liveLorebookRows(ask(sdk, 'packs.list')) },
-      subtitle: 'this chat', tools: tools ? { sent: tools.sent(), ...problemsNow() } : null, staticTokens: tools?.staticTokens,
+      subtitle: 'this chat', tools: tools ? { sent: args?.sent === false ? null : tools.sent(), ...problemsNow() } : null, staticTokens: args?.costs === false ? null : tools?.staticTokens,
       peoplePresets: packPresets(sdk),
     }),
     // Read again each time the Tools page draws or the Inspector moves (never the overlay's open-time snapshot).

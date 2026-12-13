@@ -79,9 +79,10 @@ export function mountSuite(options = {}) {
 
   const prefs = options.prefs ?? createPrefs({ port, storage: options.storage ?? null });
   // Settings, Diagnostics and Packs are pages of the game screen (ui/game/setup-controller.js, made fresh each time the screen opens).
-  const makeSetup = repaint => createSetupController({
-    snapshot: () => { const settings = port.view('settings'); return settings ? { ...settings, developer: prefs.getFold(DEVELOPER_KEY, false), panelBg: prefs.getFold(PANELBG_KEY, false) } : {}; },
-    view: (name, args) => port.view(name, args), actions: setupActions, prefs, narrow: () => phone(), repaint, renderSection: renderSettingsSection, doc, backStack,
+  const makeSetup = (repaint, wrote) => createSetupController({
+    // (the rows alone: the next prompt's size and the token figures are slow, and read by the page that shows them)
+    snapshot: () => { const settings = port.view('settings', { sent: false, costs: false }); return settings ? { ...settings, costs: false, developer: prefs.getFold(DEVELOPER_KEY, false), panelBg: prefs.getFold(PANELBG_KEY, false) } : {}; },
+    view: (name, args) => port.view(name, args), actions: setupActions, prefs, narrow: () => phone(), repaint, wrote, renderSection: renderSettingsSection, doc, backStack,
   });
   // Settings › Packs and trackers: a tracker is added from a template and edited in the trackers sheet, opened over the game screen.
   const openTrackers = where => { openTrackersSheet(where, { port, doc, backStack, sheetHost: view.root }); return { ok: true }; };
@@ -108,7 +109,7 @@ export function mountSuite(options = {}) {
   const view = createSuiteView({ doc, host, backStack, tokens: picked.tokens, scheme, onClose: () => { editWindow?.close(); closeEditWindows(view.root); gameHost.close(); if (alone) { alone = false; tabHost.el.hidden = false; views.closePage(); } } });
   const gameHost = createGameHost({
     doc, host: view.content, port, prefs, backStack, behind: () => [tabHost.el],
-    narrow: phone, makeSetup,
+    narrow: phone, makeSetup, later: fn => (hasFrames() ? afterFrame(fn) : fn()),
     openPerson: personId => views.openPerson([String(personId)]),
     // The tab host (the "‹ Chat" header and the old tabs) is out of sight while the screen is up; closing a screen that opened from the closed card leaves the reader on the chat.
     onOpen: () => { tabHost.el.hidden = true; },
@@ -218,6 +219,7 @@ export function mountSuite(options = {}) {
   }
 
   let inPerson = false;   // person() opens the game screen itself: that open is timed as the dossier's
+  const hasFrames = () => typeof (doc?.defaultView?.requestAnimationFrame ?? globalThis.requestAnimationFrame) === 'function';
   const afterFrame = fn => { const raf = doc?.defaultView?.requestAnimationFrame ?? globalThis.requestAnimationFrame; if (typeof raf === 'function') raf.call(doc?.defaultView ?? globalThis, () => setTimeout(fn, 0)); else setTimeout(fn, 0); };
   const refreshTabs = () => { if (destroyed) return; redraw.reveal(); redraw.flush(); };
   // The dossier standing alone went: closed (`to` null) back to the chat, or one of its links went on to a tab or a game page in the suite (closing that screen returns to the chat).
@@ -308,7 +310,8 @@ export function mountSuite(options = {}) {
       if (destroyed) return () => {};
       const win = doc?.defaultView ?? null;
       return scheduleWarm(win, [
-        () => { port.view('card'); port.view(tabHost.current()); },
+        () => port.view('card'),
+        () => port.view(tabHost.current()),
         () => gameHost.warm(),
         () => views.warmDossier(),
         () => warmPortraits(win, (port.view('dossierList') ?? []).map(row => row.portrait)),

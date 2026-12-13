@@ -25,7 +25,7 @@ export function createPacksPage(settings, ctx) {
 
   // A change or an action: the engine answers, then the page reads the packs again (the host's answer, or the snapshot when there is none) and draws.
   const read = () => {
-    const fresh = ctx.view?.('settings');
+    const fresh = ctx.view?.('settings', { sent: false, costs: false });
     if (!fresh?.packs) return;
     packs = fresh.packs;
     // The suite category's own rows say what the game in use gives (Blank: …), so a new pick changes them too.

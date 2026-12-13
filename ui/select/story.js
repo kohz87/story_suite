@@ -18,7 +18,8 @@ function afterKind(kind, line) {
   return rest?.[2] ? `${rest[2]}${rest[1] ? ` · ${rest[1]}` : ''}` : said;
 }
 
-function pulseOf(view, shown) {
+/** The World pulse from the `pulse.view` answer: { mode, recent: [{ skipped, at, kind, text, effect }] }; hidden rolls keep no words unless `shown`. */
+export function pulseOf(view, shown) {
   if (!view || typeof view !== 'object') return { mode: 'off', recent: [] };
   return {
     mode: MODES.includes(view.mode) ? view.mode : 'lively',

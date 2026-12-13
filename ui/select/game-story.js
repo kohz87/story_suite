@@ -52,7 +52,8 @@ const arcOf = shown => row => ({
 
 // The open threads the planner counts (modules/arc/plan: hooks the reader has not been offered, and clocks).
 function threadsOf(read, shown) {
-  const rows = ['hook', 'clock'].flatMap(kind => list(read('director.threads', { kind, status: 'active', open: true })).filter(t => !t.offer));
+  const open = list(read('director.threads', { status: 'active', open: true }));
+  const rows = ['hook', 'clock'].flatMap(kind => open.filter(t => t.kind === kind && !t.offer));
   return { count: rows.length, items: shown ? rows.map(t => ({ title: text(t.summary) || text(t.key), status: t.kind === 'clock' && text(t.fields?.due) ? `due ${text(t.fields.due)}` : 'open' })) : [] };
 }
 

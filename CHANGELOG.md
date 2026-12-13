@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The Game screen and its Settings open sooner in a long story, the World and Journal tabs of the card too, and the pause just after a chat opens is shorter.
 - NPC State: a large or very detailed portrait you upload or generate no longer stays blank and disappears after a reload; it is made a little smaller and kept. If one of yours is gone, add it again.
 - Arsveil-Type0: the party and Svala are redrawn, and Moonlily's moon form has its own portrait, shown while she is in it; import the pack again to get the pictures.
 - Deleting, re-reading or swiping an earlier reply, even one of many year-long skips or the chat's first, no longer makes a later reply lose what happened in the world during it.
