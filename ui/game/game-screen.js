@@ -7,6 +7,8 @@ import { createBudgetBar } from './budget-bar.js';
 import { showsBudgetBar } from './budget-bar-pages.js';
 
 const SETUP_PAGES = new Set(['settings', 'diagnostics', 'packs']);
+// Every figure of the bar is known (a missing one is a dash).
+const complete = model => Boolean(model?.items?.length) && !model.items.some(item => String(item.text).startsWith('—'));
 
 /**
  * Creates the game screen. Options: `title`, `pages` ({ [pageId]: (memo) => node }; `memo` is that page's own object, kept between redraws),
@@ -30,7 +32,7 @@ export function createGameScreen(options = {}) {
   // The bar is on for Settings and Diagnostics, off while an editor or a tool page is open (its own back button is on the page).
   const barOn = () => showsBudgetBar(current) && !frame.body.querySelector('[data-dismiss]');
   const barShown = () => barOn();
-  // The figures drawn are kept from page to page until something changes: refreshBar() reads them again now, staleBar() when the bar is next drawn.
+  // The figures drawn are kept from page to page until something changes (a read that failed, or that lacks a figure, is tried again on the next page shown): refreshBar() reads them again now, staleBar() when the bar is next drawn.
   let figures = false;
   let asked = false;
   function drawBar() {
@@ -40,8 +42,9 @@ export function createGameScreen(options = {}) {
     later(() => {
       asked = false;
       if (!barOn()) return;
-      figures = true;
-      bar.set(budget());
+      const model = budget();
+      figures = complete(model);
+      bar.set(model);
     });
   }
   const staleBar = () => { figures = false; };

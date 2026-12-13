@@ -33,9 +33,6 @@ export function createGameHost(options = {}) {
   let prepared = null;     // stops the idle reading of the pages not on show
   let turns = 0;
   let live = null;         // { open } of the screen on show
-  // The engine's first preview of the next prompt after a chat opens still has the chat before in it (a few per cent off), so one is read and dropped before the first figure shows.
-  let settled = false;
-  const settle = () => { if (!settled) { settled = true; port.view('budgetBar'); } };
   let release = null;
   let opener = null;
   let stilled = [];
@@ -43,9 +40,6 @@ export function createGameHost(options = {}) {
   let setup = null;
   // (Setup pages draw themselves after a write, so a typed field keeps its focus: only Story and Pulse writes redraw the screen)
   const onSetup = () => Boolean(setup) && ['settings', 'diagnostics', 'packs'].includes(screen?.current());
-
-  // After the next paint, if the screen is still open then.
-  const ahead = (mine, fn) => later(() => { if (mine.open) fn(); });
 
   // The pages not on show are read while the page is idle, so a tap on one draws at once (a change meanwhile makes new parts and starts over).
   function prepare() {
@@ -139,7 +133,7 @@ export function createGameHost(options = {}) {
     live = mine;
     const setupPages = setup ? setupPageBuilders(setup, { repaint: () => screen?.refresh() }) : {};
     screen = createGameScreen({
-      pages: setup ? { ...pages, ...setupPages, diagnostics: memo => { settle(); return setupPages.diagnostics(memo); } } : pages, setup, homeSub: () => vm.part('home'), budget: () => port.view('budgetBar'), later: later && (fn => ahead(mine, settled ? fn : () => { settle(); ahead(mine, fn); })), head: () => vm.part('head'),
+      pages: setup ? { ...pages, ...setupPages } : pages, setup, homeSub: () => vm.part('home'), budget: () => port.view('budgetBar'), later: later && (fn => later(() => { if (mine.open) fn(); })), head: () => vm.part('head'),
       initial: readable ? first : page ?? 'settings', onClose: () => close(),
     });
     hold = createPressHold(screen.el, doc, () => screen?.refresh());
@@ -156,7 +150,6 @@ export function createGameHost(options = {}) {
 
   // The screen built once off the page (never attached) so its code and the first draw are warm before the first tap; no screen is left behind.
   function warm() {
-    settled = false;         // (it runs after each chat change)
     if (screen) return;
     vm = gameParts(port);
     const first = narrow() ? 'home' : 'people';

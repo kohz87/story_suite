@@ -91,7 +91,7 @@ test('the bar reads its figures once for many pages, again after a change, and n
   const waiting = [];
   const run = () => { for (const fn of waiting.splice(0)) fn(); };
   let reads = 0;
-  const screen = createGameScreen({ pages: { settings: () => h('p', 'settings'), diagnostics: () => h('p', 'diagnostics') }, budget: () => { reads += 1; return null; }, later: fn => waiting.push(fn), initial: 'settings' });
+  const screen = createGameScreen({ pages: { settings: () => h('p', 'settings'), diagnostics: () => h('p', 'diagnostics') }, budget: () => { reads += 1; return { items: [{ key: 'notes', label: 'Notes', text: '1 / 2' }] }; }, later: fn => waiting.push(fn), initial: 'settings' });
   assert.equal(reads, 0, 'the page is drawn before the figures are read');
   screen.refresh();
   run();
@@ -114,30 +114,12 @@ test('the bar reads its figures once for many pages, again after a change, and n
   assert.equal(parts.includes('bar'), false);
 });
 
-test('the engine\'s first preview after a chat opens is read and dropped once: after the paint for the bar, before Diagnostics draws', () => {
-  const doc = installFakeDom();
-  const waiting = [];
-  const run = () => { for (const fn of waiting.splice(0)) fn(); };
-  const { port, parts } = storyPort();
-  const bars = () => parts.splice(0).filter(name => name === 'bar').length;
-  let drawnAfter = null;
-  const makeSetup = () => ({ state: () => ({ top: 'settings', categories: [] }), open: () => true, nodes: () => { drawnAfter = parts.filter(name => name === 'bar').length; return [h('p', 'x')]; }, back: () => true });
-  const host = createGameHost({ doc, host: doc.body, port, later: fn => waiting.push(fn), makeSetup });
-  host.open('settings');
-  assert.equal(bars(), 0);
-  run();
-  assert.equal(bars(), 1, 'the first one, dropped');
-  run();
-  assert.equal(bars(), 1, 'the bar\'s own');
-  host.close();
-  host.warm();            // (the chat changed)
-  host.open('diagnostics');
-  assert.equal(drawnAfter, 1);
-  run();
-  assert.equal(bars(), 2);
-  host.close();
-  host.open('diagnostics');
-  run();
-  assert.equal(bars(), 1, 'the same chat: none to drop');
-  host.close();
+test('a bar that could not be read, or lacks a figure, is read again on the next page shown', () => {
+  installFakeDom();
+  const answers = [null, { empty: 'No reply yet', items: [] }, { items: [{ key: 'tailBudget', label: 'Notes', text: '— / 1.5k' }] }, { items: [{ key: 'tailBudget', label: 'Notes', text: '1.2k / 1.5k' }] }];
+  let reads = 0;
+  const screen = createGameScreen({ pages: { settings: () => h('p', 'settings'), diagnostics: () => h('p', 'diagnostics') }, budget: () => answers[Math.min(reads++, 3)], initial: 'settings' });
+  for (const page of ['diagnostics', 'settings', 'diagnostics', 'settings', 'diagnostics']) screen.show(page);
+  assert.equal(screen.el.querySelector('.bb-val').textContent, '1.2k / 1.5k');
+  assert.equal(reads, 4, 'and kept once it is whole');
 });

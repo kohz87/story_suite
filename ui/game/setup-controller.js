@@ -14,6 +14,7 @@ const modulesKey = key => /^modules\.|^plugin\.[^.]+\.replaces\./.test(String(ke
 // The settings view without its slow parts: the rows and switches alone (ui/select/build.js).
 const ROWS = Object.freeze({ sent: false, costs: false });
 const hasUse = rows => (rows ?? []).some(row => row.use);
+const unread = row => Boolean(row.use) && String(row.use.text).startsWith('—');   // (not read yet, or a read that failed: a dash)
 
 /**
  * Options: `snapshot()` (the settings view-model with the device switches, read when the controller is made), `view(name, args)` (reads a fresh view-model),
@@ -37,7 +38,6 @@ export function createSetupController(options = {}) {
   let current = categories.some(c => c.id === 'suite') ? 'suite' : categories[0]?.id ?? null;
   let query = '';
   let mode = 'page';                         // 'list' (phone: the category list) | 'page'
-  let usesKnown = false;                     // the Budgets rows' use has been read (readUses)
   let explain = prefs?.getFold?.(EXPLAIN_KEY, false) === true;
 
   // Writes from the pages: the write, then the rows it may have moved.
@@ -86,7 +86,7 @@ export function createSetupController(options = {}) {
   function refreshRows(key) {
     if (top !== 'settings') return;
     if (query !== '') {
-      const now = settingsCategories(view('settings', usesKnown ? { costs: false } : ROWS)?.sections ?? []);
+      const now = settingsCategories(view('settings', usesKnown() ? { costs: false } : ROWS)?.sections ?? []);
       for (const category of categories) category.section.rows = now.find(c => c.id === category.id)?.section.rows ?? category.section.rows;
       return;
     }
@@ -106,9 +106,9 @@ export function createSetupController(options = {}) {
     repaint();
   }
 
-  // The Budgets rows tell how much of each limit the last reply used; the rows were read without it (it builds the whole next prompt), so it is read when such a row first shows.
+  // The Budgets rows tell how much of each limit the last reply used; the rows were read without it (it builds the whole next prompt), so it is read when such a row shows, and again at the next draw while a figure is missing.
+  const usesKnown = () => !categories.some(c => c.section.rows?.some(unread));
   function readUses() {
-    usesKnown = true;
     const now = settingsCategories(view('settings', { costs: false })?.sections ?? []);
     for (const category of categories.filter(c => hasUse(c.section.rows))) {
       const fresh = now.find(c => c.id === category.id)?.section.rows ?? [];
@@ -117,9 +117,11 @@ export function createSetupController(options = {}) {
   }
 
   function searchPage() {
-    const looked = [...categories.map(c => ({ ...c.section, name: c.name })), ...featureSections(view('settings', ROWS)?.modules ?? settings.modules, categories.find(c => c.id === 'suite')?.name ?? '')];
-    const hits = searchRows(looked, query);
-    if (!usesKnown && hasUse(hits.map(hit => hit.row))) { readUses(); return searchPage(); }
+    const features = featureSections(view('settings', ROWS)?.modules ?? settings.modules, categories.find(c => c.id === 'suite')?.name ?? '');
+    const looked = () => [...categories.map(c => ({ ...c.section, name: c.name })), ...features];
+    const found = () => searchRows(looked(), query);
+    let hits = found();
+    if (hits.some(hit => unread(hit.row))) { readUses(); hits = found(); }
     return renderSearchResults(hits, query, ctx);
   }
 
@@ -149,7 +151,7 @@ export function createSetupController(options = {}) {
       if (mode === 'list') return [renderCategoryNav(categories, { current: null, onPick: id => { pick(id); repaint(); } })];
       const category = categories.find(c => c.id === current);
       if (!category) return [];
-      if (!usesKnown && hasUse(category.section.rows)) readUses();
+      if (category.section.rows?.some(unread)) readUses();
       return pages.page(category.section, () => (renderSection ? renderSection(category.section, ctx) : null), category);
     },
   };

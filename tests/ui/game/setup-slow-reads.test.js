@@ -45,6 +45,22 @@ test('the next prompt is built only when a Budgets row shows; a write reads the 
   assert.match(text(), /20 \/ 1,500/);
 });
 
+test('a use that could not be read is read again when the page shows next', () => {
+  const { ctl, text, now } = make();
+  ctl.pick('budgets');
+  now.use = '— / 1,500';
+  assert.match(text(), /— \/ 1,500/);
+  now.use = '30 / 1,500';
+  ctl.pick('people');
+  text();
+  ctl.pick('budgets');
+  assert.match(text(), /30 \/ 1,500/);
+  ctl.setQuery('notes per reply');
+  now.use = '— / 1,500';
+  ctl.sync('host.tailBudget');
+  assert.match(text(), /— \/ 1,500/, 'a search with a failed read draws too');
+});
+
 test('a search that finds a Budgets row shows its use', () => {
   const { ctl, text } = make();
   ctl.setQuery('notes per reply');
