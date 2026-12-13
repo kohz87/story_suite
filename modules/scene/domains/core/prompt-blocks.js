@@ -19,7 +19,7 @@ export const CORE_PROMPT_BLOCKS = Object.freeze([
     block('scene.coin.line', 'Coin line', 'format',
         '+ coin 30 | from: who (- coin 5 | to: who when paid; whenever {{user}} is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once. Do not repeat loot already paid in an earlier reply.'),
     block('scene.place.line', 'Place line', 'format',
-        '~ place Name | kind: settlement|wild|dungeon|… | region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement'),
+        '~ place Name | kind: settlement|wild|dungeon|… | region: wider area | about: what it is and what can be done or found there, in one short line (kind, region and about only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind (building, room, yard…), never settlement'),
     block('scene.present.line', 'Present line', 'format',
         '+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)'),
     block('scene.weather.line', 'Weather line', 'format',

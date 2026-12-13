@@ -30,6 +30,7 @@ export { MAX_NAME, PLACE_ID, ROUTE_ID, initialAtlas } from './domain-parts/shape
 export { MAX_ALIASES, MAX_REGIONS, PACK_NODE, REGION_ID } from './domain-parts/policy-limits.js';
 export { isRecord, newId, revOf } from './domain-parts/ids.js';
 export { cleanName, cleanWord, keyOf } from './domain-parts/text.js';
+export { MAX_ABOUT, STORY_ABOUT, cleanAbout } from './domain-parts/about.js';
 export { childOffset, findPlace, orderedPlaces, round3 } from './domain-parts/places.js';
 export { orderedRoutes, routeHours, routesBetween } from './domain-parts/routes.js';
 export { CANONICAL_ID, areaPolicyProblems, validateAtlas } from './domain-parts/validate.js';

@@ -2,6 +2,7 @@
 
 import { ledgerProblems } from '../../../world/writes.js';
 import { tripsProblems } from '../trip-shape.js';
+import { MAX_ABOUT } from './about.js';
 import { isRecord } from './ids.js';
 import { MAX_ALIASES, MAX_REGIONS, PACK_NODE, REGION_ID } from './policy-limits.js';
 import { routeHours } from './routes.js';
@@ -32,11 +33,15 @@ function placeErrors(id, place) {
     if (place.auto !== undefined && place.auto !== true) errors.push(`${at}.auto must be true when present.`);
     // `regionBy`: the region was set on purpose (a landmark line or the reader), so the scene's mend leaves it.
     if (place.regionBy !== undefined && !['landmark', 'reader'].includes(place.regionBy)) errors.push(`${at}.regionBy must be landmark or reader when present.`);
+    // `about`: what the place is, as the narrator wrote it for a new place or the reader did (a pack's note is read live, never saved).
+    if (place.about !== undefined && !(typeof place.about === 'string' && place.about && place.about.length <= MAX_ABOUT)) errors.push(`${at}.about must be text of at most ${MAX_ABOUT} characters.`);
+    // `aboutBy`: the reader wrote, changed or cleared it, so the narrator's line never fills it.
+    if (place.aboutBy !== undefined && place.aboutBy !== 'reader') errors.push(`${at}.aboutBy must be reader when present.`);
     if (typeof place.discovered !== 'boolean') errors.push(`${at}.discovered must be true or false.`);
     if (!isInt(place.rev) || place.rev < 0) errors.push(`${at}.rev must be a whole number.`);
     if (place.made !== undefined && !(typeof place.made === 'string' && place.made && place.made.length <= MAX_NAME)) errors.push(`${at}.made must name a reply.`);
     for (const key of Object.keys(place)) {
-        if (!['id', 'name', 'region', 'kind', 'layer', 'x', 'y', 'discovered', 'rev', 'made', 'parent', 'auto', 'regionBy'].includes(key)) errors.push(`${at} has an unknown field "${key}".`);
+        if (!['id', 'name', 'region', 'kind', 'layer', 'x', 'y', 'discovered', 'rev', 'made', 'parent', 'auto', 'regionBy', 'about', 'aboutBy'].includes(key)) errors.push(`${at} has an unknown field "${key}".`);
     }
     return errors;
 }

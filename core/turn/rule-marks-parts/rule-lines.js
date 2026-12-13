@@ -241,4 +241,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 13 Dec) a companion's `~ practice` or `~ train` line that names an ability by a name it had before the reader renamed or merged it grows that
     // ability (NPC State domain/ability-meant.js). Static: an older reply's line stays refused.
     abilityRenamed: () => false,
+    // (owner, 13 Dec) `~ place Name | about: …` says what a new place is; the map saves it at the place's visit and shows it (scene/place.js, the atlas's
+    // capture-parts/places.js). Static: an older reply's label stays unused.
+    placeAbout: () => false,
 });

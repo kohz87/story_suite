@@ -6,7 +6,7 @@
 // (note.js) uses the reader's map settings.
 
 import { mapSettings, parseLocation } from '../places.js';
-import { findPlace, keyOf } from './domain.js';
+import { STORY_ABOUT, cleanAbout, findPlace, keyOf } from './domain.js';
 import { ensurePlace } from './capture.js';
 import { courierDays } from './courier.js';
 import { anchorOf, lastMapPlaceOf, packRegions } from './anchor.js';
@@ -169,7 +169,7 @@ export const queries = {
 
 /**
  * `beforeGenerate(view)` (SPEC §4.1 step 3): the scene's place goes on the map when the atlas
- * has not got it, has it only by hearsay, or lacks the kind or region the scene gives. Commits
+ * has not got it, has it only by hearsay, or lacks the kind, region or line of what it is that the scene gives. Commits
  * through `{ commands: [{ type: 'atlas.visit', payload }] }`; nothing when there is nothing new.
  */
 export function beforeGenerate(view) {
@@ -181,13 +181,17 @@ export function beforeGenerate(view) {
     const name = parseLocation(scene.name).name.trim();
     if (!keyOf(name)) return commands.length ? { commands } : undefined;
     const known = findPlace(atlas, name);
+    // What a new place is: not a spot's ("Auvoth · Guild Hall" is Auvoth here), not one the place or its pack has, nor one the reader set or cleared.
+    const line = parseLocation(scene.name).spot || known?.aboutBy ? '' : cleanAbout(scene.about, STORY_ABOUT);
+    const about = line && !worldOf(atlas, packWorld(view.query ?? null)).find(name)?.note ? line : '';
     // A region saved from the scene where a pack says better is mended by a visit (ensurePlace).
     const packRegion = known && !known.regionBy && scene.region && known.region === scene.region ? packPlace(packWorld(view.query ?? null), name)?.region : '';
-    const fresh = !known || !known.discovered || (scene.kind && !known.kind) || (scene.region && !known.region) || Boolean(packRegion && packRegion !== known.region);
+    const fresh = !known || !known.discovered || (scene.kind && !known.kind) || (scene.region && !known.region) || Boolean(packRegion && packRegion !== known.region) || Boolean(about);
     if (!fresh) return commands.length ? { commands } : undefined;
     const payload = { name: scene.name.trim(), parents: true };
     if (scene.kind) payload.kind = scene.kind;
     if (scene.region) payload.region = scene.region;
+    if (about) payload.about = about;
     return { commands: [...commands, { type: 'atlas.visit', payload }] };
 }
 

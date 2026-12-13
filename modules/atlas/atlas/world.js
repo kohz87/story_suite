@@ -125,7 +125,7 @@ function buildPackWorld(rawPlaces, rawRoutes, readable) {
  * `{ id, from, to, kind, hours, km, source }` between place ids (`hours` from the story or the
  * pack, `km` from the pack; null when not given). `find` takes an id, a node id, a name or an alias.
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
- * `note`, `tags`: what the pack says the place is ('' and [] when it says nothing, or the story made the place).
+ * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none).
  * `hidden`: a pack's hidden or secret place the story has not reached; maps and search leave it out.
  */
 export function worldOf(atlas, pack = { places: [], routes: [] }) {
@@ -162,6 +162,7 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
             aliases: byKeyOnce([...(from?.aliasNames ?? []), from?.name ?? '', ...Object.entries(atlas.keys ?? {}).filter(([, id]) => id === own.id).map(([alias]) => alias)], key),
             hidden: Boolean(from?.hidden) && !own.discovered,
             ...aboutOf(from ?? {}),
+            ...(own.about ? { note: own.about } : {}),
         };
         places.push(place);
         byId.set(place.id, place);

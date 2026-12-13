@@ -21,7 +21,7 @@ const PORTRAIT_PROPS = JSON.stringify({ bind: 'query("npc.portrait", { name: p }
 
 const TEMPLATE = `
 <div class="scene">
-  <header class="place panel" data-class="moved: changed('state.scene.place')">
+  <header class="place panel" data-class="moved: changed('state.scene.place.name')">
     <i class="fa-solid fa-location-dot pin" aria-hidden="true"></i>
     <div class="where">
       <div class="place-title"><h3 data-if="q.place.name">{{ q.place.name }}</h3>

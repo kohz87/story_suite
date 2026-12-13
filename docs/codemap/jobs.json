@@ -1,6 +1,8 @@
 {
   "modules/skills/used-claim.js": "The once-a-reply growth claim a check's practice and a practice line share for one skill: taking it, and giving it back when the only roll that practised the skill was not reached.",
   "tests/modules/skills/unreached-frees.test.js": "Tests on the real host that a pre-roll not reached lets the reply's practice line for that skill pay (the reader's and a companion's), once, not when another roll of it was reached, with replay equal to live and older replies unchanged.",
+  "modules/atlas/atlas/domain-parts/about.js": "Cleans the one line that says what a place is (a new place's from the narrator, or the reader's own) and holds its length limits.",
+  "tests/modules/atlas/place-about-story.test.js": "Tests on the real host that a new place's about: line reaches the map once, through a swipe, a Re-read and a rebuild, not without its rule mark, and that the reader can write or change it.",
   "tests/modules/atlas/place-about.test.js": "Tests on the shipped Arsveil-Type0 pack that a place's note and features reach the World view, that a place without one has none, and that a hidden place stays out until the story goes there.",
   "modules/skills/auto-practice.js": "Practice a skill got by itself after a reply's lines: notes it, and takes it back once when a Continue's practice line or check for that skill pays instead.",
   "modules/skills/kill-practice.js": "Finds which of the reader's skills a reply's own kills were made with, from the words its death receipts carry (rule mark killPractice).",

@@ -2,15 +2,14 @@
 
 import { parseLocation } from '../../places.js';
 import {
-    MAX_NAME, PACK_NODE, cleanName, cleanWord, findPlace, isRecord, keyOf, revOf,
+    MAX_ABOUT, MAX_NAME, PACK_NODE, STORY_ABOUT, cleanAbout, cleanName, cleanWord, findPlace, isRecord, keyOf, revOf,
 } from '../domain.js';
 import { settlePlace, tidyPlaces } from '../parent.js';
 import { packWorld, worldOf } from '../world.js';
 import { MAX_PLACES } from './limits.js';
 import { ensurePlace } from './places.js';
 import { asText, queryOf } from './shared-helpers.js';
-
-/** `atlas.visit { name, kind?, region? }`: the story is at this place. */
+/** `atlas.visit { name, kind?, region?, about? }`: the story is at this place. */
 export function visit(ctx, payload = {}) {
     if (!isRecord(payload) || typeof payload.name !== 'string') return ctx.fail('INVALID', 'Say which place: { name }.');
     const location = parseLocation(payload.name);
@@ -23,6 +22,7 @@ export function visit(ctx, payload = {}) {
         region: cleanWord(payload.region),
         kind: cleanWord(payload.kind, { lower: true }),
         coords: location.coords,
+        about: location.spot ? '' : cleanAbout(payload.about, STORY_ABOUT),   // (a spot's line, "Auvoth · Guild Hall", is not its town's)
     });
     // `parents`: the visit is from a reader that saves a place's parent and coordinates (beforeGenerate sends it); a visit recorded
     // before that has none, so a Re-read keeps the atlas it made.
@@ -30,7 +30,7 @@ export function visit(ctx, payload = {}) {
     return { summary: changed || settled ? `${place.name} is on the map.` : '', narrate: false, data: { place: place.id, created } };
 }
 
-const EDIT_FIELDS = ['place', 'name', 'x', 'y', 'layer', 'region', 'kind', 'tidy'];
+const EDIT_FIELDS = ['place', 'name', 'x', 'y', 'layer', 'region', 'kind', 'about', 'tidy'];
 
 // `atlas.edit { tidy: true }` ("Tidy the map"): saved coordinates for the visited places that have none, as one reader action.
 function tidy(ctx, atlas) {
@@ -39,7 +39,7 @@ function tidy(ctx, atlas) {
     return { summary: `${count} ${count === 1 ? 'place' : 'places'} placed on the map.`, narrate: false, data: { tidied: count } };
 }
 
-/** `atlas.edit { place, name?, x?, y?, layer?, region?, kind? }`: the reader's corrections. */
+/** `atlas.edit { place, name?, x?, y?, layer?, region?, kind?, about? }`: the reader's corrections (an empty `about` goes back to the pack's note). */
 export function edit(ctx, payload = {}) {
     if (!isRecord(payload)) return ctx.fail('INVALID', 'Say which place to change: { place, … }.');
     const unknown = Object.keys(payload).filter(key => !EDIT_FIELDS.includes(key));
@@ -65,6 +65,11 @@ export function edit(ctx, payload = {}) {
         if (payload[field] === undefined) continue;
         if (typeof payload[field] !== 'string') return ctx.fail('INVALID', `The ${field} must be text.`);
         fields[field] = cleanWord(payload[field], { lower: field === 'kind' });
+    }
+    if (payload.about !== undefined) {
+        if (typeof payload.about !== 'string') return ctx.fail('INVALID', 'What the place is must be text.');
+        if (payload.about.trim().length > MAX_ABOUT) return ctx.fail('INVALID', `What the place is has at most ${MAX_ABOUT} characters.`);
+        fields.about = cleanAbout(payload.about);
     }
     const hasX = payload.x !== undefined;
     const hasY = payload.y !== undefined;
@@ -92,6 +97,12 @@ export function edit(ctx, payload = {}) {
         if (fields[field] === place[field]) continue;
         place[field] = fields[field];
         changes.push(fields[field] ? `${field} ${fields[field]}` : `no ${field}`);
+    }
+    if (fields.about !== undefined) place.aboutBy = 'reader';
+    if (fields.about !== undefined && fields.about !== (place.about ?? '')) {
+        if (fields.about) place.about = fields.about;
+        else delete place.about;
+        changes.push(fields.about ? 'described anew' : 'no description of its own');
     }
     if (hasX) {
         if (payload.x === null) {
