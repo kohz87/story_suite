@@ -131,7 +131,7 @@ undo and redo and an autosaved draft.
   format and its exact rules; `PASTE_FORMAT` is what **Copy the format** copies, with the pack's kinds and regions under it); `plan.js` makes
   one item per piece with an offer per change; `apply.js` makes the patches of the ticked offers and runs the pack checker on the pack
   with them (only problems the pack did not have refuse it). A new entry and a filled gap start ticked; a replaced text or field, a new
-  place, and an entry about a hidden place do not (Tick all leaves the last alone). Keys are the name as the story says it in its
+  place, an entry about a hidden place, and beasts where goods are told in their place do not (Tick all leaves the last two alone). Keys are the name as the story says it in its
   spellings (`studio/lore-keys.js`), plus the name without "The" and the place's other names where the Lore check finds no risk in them.
   The lines shown under a place are the game's own (`hereLine`, then `marketLine` or else `beastsLine`, as the atlas tells them) on the
   pack as it would be; a region's card shows its towns' line and its open country's, with the pack's places that get the latter. A new place without `At` or

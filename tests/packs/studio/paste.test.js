@@ -104,6 +104,7 @@ test('beasts of a place: told in the wild, its own in place of its region’s; w
         assert.match(town.warnings[0], /^Its beasts are not told: .*goods there instead\.$/);
         assert.deepEqual(town.told, ['Cheap here: grain.']);
     }
+    assert.deepEqual([byField(one('Ford\nBeasts: rats', wild())).beasts.tick, byField(one('Ford\nBeasts: rats', wild())).beasts.all], [false, false]);
     const made = one('Deep Pit\nKind: dungeon\nRegion: High Moor\nAt: 30, 3\nBeasts: moles', wild());
     assert.deepEqual([byField(made).make.edit.add.beasts, made.told], [['moles'], [BEASTS('moles')]]);
     assert.match(byField(one('Pit\nBeasts: a, b, c, d, e, f, g, h, i', wild())).beasts.why, /9 beasts; a list holds at most 8/);
