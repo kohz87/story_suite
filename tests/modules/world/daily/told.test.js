@@ -41,6 +41,25 @@ test('an event and a template before the start are told, each time they come, an
     assert.equal('newsOnly' in old.state, false);
 });
 
+test('a template that would end a condition the story set is not told before the start, and answers it from then on', () => {
+    const peace = { template: 'peace-made', scope: 'place', severity: 'minor', reach: 'local', where: { kinds: ['city'] }, needs: ['unrest@place'], clears: ['unrest@place'], cooldown: '5 days', summary: 'Order returns to {place}.' };
+    const w = world({ templates: [peace] });
+    const table = { ...story('unrest', 'Fenmouth', 1) };
+    const now = run(w, { hits: { 'template:peace-made': [10, 40, 101] }, table }).to(START);
+    assert.deepEqual([ids(now.journal), Object.keys(now.table)], [[], ['unrest@Fenmouth']]);
+    now.to(101);
+    assert.deepEqual([ids(now.journal), Object.keys(now.table)], [['template:peace-made'], []]);
+});
+
+test('an event that hangs on the player\'s own holding counts when it comes before the start: not told as lapsed, and not again', () => {
+    const charter = event('charter', { window: { after: 'fact:pc-holding-founded + 10 days', within: '30 days' }, effects: { scores: { Stability: 3 } } });
+    const w = world({ events: [charter] });
+    const now = run(w, { hits: { charter: [60, 102] }, marks: { anchors: { 'fact:pc-holding-founded': [45] } } }).to(START + 40);
+    assert.deepEqual(now.journal.filter(entry => entry.fired).map(entry => [entry.by, entry.day]), [['charter', 60]]);
+    assert.equal(now.journal.some(entry => /^Lapsed/.test(entry.text)), false);
+    assert.equal(now.state.standings['score:Stability'], 0);
+});
+
 test('nobody is moved or killed before the start', () => {
     const cast = [{ id: 'mira', name: 'Mira', kind: 'figure', canDieUnmet: true, start: { place: 'Town' } }, { id: 'oren', name: 'Oren', kind: 'figure', start: { place: 'Town' } }];
     const flood = event('flood', { effects: { set: ['fallen@Town: until cleared'], cast: [{ who: 'mira', died: true }, { who: 'oren', location: 'Fenmouth', from: 'anywhere', until: 'permanent' }] } });

@@ -15,6 +15,7 @@ import { protectedHere } from './protected-here.js';
 import { perHolds, rollOpen, settleOpen } from './open-day.js';
 import { textPlace } from './shown-place.js';
 import { fillSummary } from './event-title.js';
+import { onlyTold } from './told.js';
 
 const DENSITY = Object.freeze({ perRegion: 2, days: 7 });
 const DEFAULT_CHANCE = Object.freeze({ percent: 70, per: 'season' });
@@ -32,6 +33,8 @@ export function templatesDay(ws, templates, day) {
     for (const def of templates) {
         const major = def.severity === 'major';
         if (major && def.open) continue;
+        // Before the start date it could only answer a condition the story set, and would tell of an end that does not come (told.js).
+        if (def.clears.length && onlyTold(ws, day)) continue;
         // A template that needs a placeStatus condition at its place (reconstruction) is its clearing path, not an ordinary one.
         const clearing = def.needs.some(text => /@@?place$/.test(text) && ws.declared.get(text.split('@')[0])?.placeStatus === true);
         const status = def.sets.some(text => /@@?place(?::|$)/.test(text.replace(/\s+/g, '')) && ws.declared.get(text.split('@')[0].trim())?.placeStatus === true);

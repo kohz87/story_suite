@@ -74,7 +74,8 @@ export function rollOpen(ws, def, place, day) {
     const bind = bindOf(place);
     const slot = { key: slotKey(ws.campaign, day, def.id, place.id), day, template: def.id, place: place.name, region: bind.region ?? '', ...(bind.regionName ? { regionName: bind.regionName } : {}), realm: place.realm };
     if (onlyTold(ws, day)) {
-        tell(ws, def, slot, day);
+        // One with no fallback never tells its own summary after the start either: it only asks for a happening.
+        if (def.fallback) tell(ws, def, slot, day);
         return record(ws, slot, { resolved: day, outcome: 'told' });
     }
     ws.rolled += 1;

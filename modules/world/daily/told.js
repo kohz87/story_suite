@@ -1,6 +1,6 @@
 // World events, the daily step: the days before the world's start date in a prologue chat that began under the rule mark `prologueNews` (`ws.newsUntil`, that date's
 // story day; null in every other chat). The pack's events and templates still come then, and are told, but leave nothing behind. The one exception is an event the pack itself
-// dates before the start: it has happened, so its facts stay (they open lore) and it does not come again. Pure (reads `ws`).
+// dates before the start, or that hangs on the player's own holding: it has happened, so its facts stay (they open lore) and it does not come again. Pure (reads `ws`).
 
 import { anchorString } from './grammar.js';
 import { scaleDays } from './durations.js';
@@ -18,11 +18,13 @@ export function keptEffects(ws, block, source, day) {
     return event && ws.dated.has(source.id) ? { facts: block?.facts } : null;
 }
 
-/** The ids of the events the pack dates before the start: a one-off or chain stage whose `requires` or window names a `date:` before it, and the stages that follow on one of those. */
+/** The ids of the events that count in the years before: those that hang on the player's own holding, and those the pack dates before the start: a one-off or chain stage whose `requires` or window names a `date:` before it, and the stages that follow on one of those. */
 export function datedEvents(ws, events) {
     const ids = new Set();
     const before = text => {
         const anchor = anchorString(text);
+        // The player's own holding (holding-facts.js): what came of it has come.
+        if (anchor?.kind === 'fact' && anchor.id.startsWith('pc-')) return true;
         if (anchor?.kind === 'date') {
             const at = ws.cal?.dateDay(anchor.id) ?? null;
             return at !== null && onlyTold(ws, at + (anchor.offset ? scaleDays(anchor.offset, ws.tempo) : 0));
