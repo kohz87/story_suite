@@ -91,7 +91,7 @@ test('the bar reads its figures once for many pages, again after a change, and n
   const waiting = [];
   const run = () => { for (const fn of waiting.splice(0)) fn(); };
   let reads = 0;
-  const screen = createGameScreen({ pages: { settings: () => h('p', 'settings'), diagnostics: () => h('p', 'diagnostics') }, budget: () => { reads += 1; return { items: [{ key: 'notes', label: 'Notes', text: '1 / 2' }] }; }, later: fn => waiting.push(fn), initial: 'settings' });
+  const screen = createGameScreen({ pages: { settings: () => h('p', 'settings'), diagnostics: () => h('p', 'diagnostics') }, budget: () => { reads += 1; return { items: [{ key: 'notes', label: 'Notes', text: '1 / 2' }] }; }, later: fn => waiting.push(fn), settle: 0, initial: 'settings' });
   assert.equal(reads, 0, 'the page is drawn before the figures are read');
   screen.refresh();
   run();
@@ -118,8 +118,27 @@ test('a bar that could not be read, or lacks a figure, is read again on the next
   installFakeDom();
   const answers = [null, { empty: 'No reply yet', items: [] }, { items: [{ key: 'tailBudget', label: 'Notes', text: '— / 1.5k' }] }, { items: [{ key: 'tailBudget', label: 'Notes', text: '1.2k / 1.5k' }] }];
   let reads = 0;
-  const screen = createGameScreen({ pages: { settings: () => h('p', 'settings'), diagnostics: () => h('p', 'diagnostics') }, budget: () => answers[Math.min(reads++, 3)], initial: 'settings' });
+  const screen = createGameScreen({ pages: { settings: () => h('p', 'settings'), diagnostics: () => h('p', 'diagnostics') }, budget: () => answers[Math.min(reads++, 3)], settle: 0, initial: 'settings' });
   for (const page of ['diagnostics', 'settings', 'diagnostics', 'settings', 'diagnostics']) screen.show(page);
   assert.equal(screen.el.querySelector('.bb-val').textContent, '1.2k / 1.5k');
   assert.equal(reads, 4, 'and kept once it is whole');
+});
+
+test('a chat just opened gets its people a moment later with no event: the bar read before they came is read again on the next page shown, and kept after a while', () => {
+  installFakeDom();
+  let now = 0, reads = 0, people = '0 / 4k';
+  const screen = createGameScreen({ pages: { settings: () => h('p', 'settings'), diagnostics: () => h('p', 'diagnostics') }, budget: () => { reads += 1; return { items: [{ key: 'people', label: 'People', text: people }] }; }, clock: () => now, initial: 'settings' });
+  const shown = () => screen.el.querySelector('.bb-val').textContent;
+  now = 20_000;
+  screen.refreshBar();   // another chat opened
+  assert.equal(shown(), '0 / 4k');
+  people = '2.2k / 4k';
+  now += 1500;
+  screen.show('diagnostics');
+  assert.equal(shown(), '2.2k / 4k');
+  now += 6000;
+  screen.show('settings');
+  reads = 0;
+  for (const page of ['diagnostics', 'settings', 'diagnostics']) screen.show(page);
+  assert.equal(reads, 0, 'kept once the chat has settled');
 });
