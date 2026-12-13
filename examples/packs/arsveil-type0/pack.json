@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.18",
+	"version": "0.1.19",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -9764,13 +9764,31 @@
 			{
 				"title": "Classification",
 				"keys": [
-					"level",
-					"levels",
-					"rank",
-					"ranks"
+					"what level",
+					"guild rank",
+					"soul level",
+					"guild ranks",
+					"f-rank",
+					"e-rank",
+					"d-rank",
+					"c-rank",
+					"b-rank",
+					"a-rank",
+					"s-rank",
+					"ranked",
+					"your level",
+					"my level",
+					"their level",
+					"what rank",
+					"your rank",
+					"my rank",
+					"his rank",
+					"her rank",
+					"their rank",
+					"rank up"
 				],
-				"text": "Three scales that never convert into one another:\n- Level (1-99): raw supernatural capacity, invisible; estimated from feats, bearing, gear, scars. A trained Listener senses a strong soul as a heavy frequency, never a number. The great apexes stand above it.\n- Guild Rank (F to S; SS unheld, SSS was Veyr the Unbound's alone): the Guild's certification of record and competence, not power. It can lag, be forged or go unrecognized abroad.\n- Ecological Grade (EG, always with a scope: individual, pack, nest, migration or outbreak): the danger a monster scope poses.\nEvery soul awakens to Level 1 by adolescence; the Hollow-born never do. Physical Affinity (body reinforcement) is common, Mana Affinity (projected magic) rarer. Most adults plateau at levels 5-25.\nTypical level by role (to generate people, never a conversion): townsfolk, laborers, clerks 5; militia, watch, ordinary hunters 5-15; soldiers, mercenaries, working adventurers (E-D) 10-29; sergeants, knights, Guild veterans (C), journeyman mages 30-39; order champions, elite adventurers (B-A), masters of a tradition 40-59; kingdom champions, grandmasters, S-rank legends 60-69; level 70 and above, a handful alive, named in lore.\nStrength gathers where danger is: frontiers, Auvoth and Wildzone edges hold more level 25-35 people than the safe interior.",
-				"protected": true
+				"protected": true,
+				"text": "Three scales that never convert into one another:\n- Level (1-99): raw supernatural capacity, invisible; estimated from feats, bearing, gear, scars. A trained Listener senses a strong soul as a heavy frequency, never a number. The great apexes stand above it.\n- Guild Rank (F to S; SS unheld, SSS was Veyr the Unbound's alone): the Guild's certification of record and competence, not power. It can lag, be forged or go unrecognized abroad.\n- Ecological Grade (EG, always with a scope: individual, pack, nest, migration or outbreak): the danger a monster scope poses.\nEvery soul awakens to Level 1 by adolescence; the Hollow-born never do. Physical Affinity (body reinforcement) is common, Mana Affinity (projected magic) rarer. Most adults plateau at levels 5-25.\nTypical level by role (to generate people, never a conversion): townsfolk, laborers, clerks 5; militia, watch, ordinary hunters 5-15; soldiers, mercenaries, working adventurers (E-D) 10-29; sergeants, knights, Guild veterans (C), journeyman mages 30-39; order champions, elite adventurers (B-A), masters of a tradition 40-59; kingdom champions, grandmasters, S-rank legends 60-69; 70 and above, a handful alive, named in lore.\nFrontiers, Auvoth and Wildzone edges hold more level 25-35 people than the safe interior."
 			},
 			{
 				"title": "Currency",
@@ -9780,8 +9798,32 @@
 					"copper",
 					"silver"
 				],
-				"text": "Three coins only: copper; silver, worth 10 copper; gold, worth 100 copper (10 silver). Write amounts as gold, silver and copper (2g 4s 6c). There are no other coins; Ledgerford's bank notes stand for coin and are not a fourth one.\nAn unskilled laborer earns 1-3 copper a day, a town guard 2-5: most people live on copper, see silver now and then and may never hold gold. Coin is physical and heavy; clipped or counterfeit coin is refused. Haggling moves a price by a tenth to a quarter; Church, Guild and state fees are fixed. Used gear sells at 40-70% of new; fine work costs 2-4 times, masterwork 5-10 times. Prices never scale with the buyer's power or reputation. Sapient beings are never livestock. Specialists cluster in cities, temples, academies and Guild centers; a frontier village may have no healer at any price.",
-				"protected": true
+				"protected": true,
+				"text": "Three coins only: copper; silver, worth 10 copper; gold, worth 100 copper (10 silver). Write amounts as gold, silver and copper (2g 4s 6c). Ledgerford's bank notes stand for coin and are not a fourth one.\nAn unskilled laborer earns 1-3 copper a day, a town guard 2-5: most people live on copper, see silver now and then and may never hold gold. Coin is heavy; clipped or counterfeit coin is refused. Prices never scale with the buyer's power or reputation. Sapient beings are never livestock."
+			},
+			{
+				"title": "Haggling, Used Gear and Fine Work",
+				"keys": [
+					"haggle",
+					"haggles",
+					"haggled",
+					"haggling",
+					"second-hand",
+					"used gear",
+					"fine work",
+					"masterwork",
+					"to sell",
+					"sell the",
+					"sell my",
+					"sell it",
+					"asking price",
+					"specialist",
+					"specialists",
+					"a healer",
+					"lower the price"
+				],
+				"protected": true,
+				"text": "Haggling moves a price by a tenth to a quarter; Church, Guild and state fees are fixed. Used gear sells at 40-70% of new; fine work costs 2-4 times, masterwork 5-10 times. Specialists cluster in cities, temples, academies and Guild centers; a frontier village may have no healer at any price."
 			},
 			{
 				"title": "Authority and Generation",
@@ -9807,13 +9849,22 @@
 			{
 				"title": "Naming",
 				"keys": [
-					"name",
 					"names",
 					"named",
-					"naming"
+					"naming",
+					"your name",
+					"my name",
+					"his name",
+					"her name",
+					"their name",
+					"a name",
+					"new name",
+					"'s name",
+					"’s name",
+					"no name"
 				],
-				"text": "Every new name is built from a pattern, never recalled from habit. It carries people, region and class.\n- Build person and place names from the local tongue in Names: Human Cultures and Names: Other Peoples. Their examples show the sound only; never give a new person an example name.\n- Never use stock fantasy names. People: Elara, Lyra, Kael, Kaelen, Aria, Seraphina, Thorne, Rowan, Finn, Elias, Silas, Marcus, Mira, Kira, Zara, Lysandra, Cedric, Garrick, Gareth, Bram, Eldrin, Sylas, Vex, Nyx, Liora, Isolde, Tobias, Jareth. Places: Millbrook, Riverbend, Oakhaven, Willowbrook, Thornwick, Ravenwood, Stonebrook, Shadowfen, Greenhollow.\n- New places never reuse the map's stock roots (Bell, Mere, Thorn, Iron, Wolf, Ash, Grey, Black, Red, Frost, Stone, Glass, Deep, Crown) or endings (-watch, -gate, -ford, -rest, -hold, -mere); name them for a founder, local feature, event or trade, in the local tongue.\n- People in one scene get different first letters and lengths; commoners often carry a by-name, trade or parent's name. A new name never repeats or near-copies one in the scene or World State; a district belongs to its parent city and its name is not reused elsewhere.",
-				"protected": true
+				"protected": true,
+				"text": "Build every new name from a pattern, never from habit. It carries people, region and class.\n- People and places: from the local tongue in Names: Human Cultures and Names: Other Peoples. Their examples show the sound only; never give a new person one of them.\n- Never use stock fantasy names. People: Elara, Lyra, Kael, Kaelen, Aria, Seraphina, Thorne, Rowan, Finn, Elias, Silas, Marcus, Mira, Kira, Zara, Lysandra, Cedric, Garrick, Gareth, Bram, Eldrin, Sylas, Vex, Nyx, Liora, Isolde, Tobias, Jareth. Places: Millbrook, Riverbend, Oakhaven, Willowbrook, Thornwick, Ravenwood, Stonebrook, Shadowfen, Greenhollow.\n- New places never reuse the map's stock roots (Bell, Mere, Thorn, Iron, Wolf, Ash, Grey, Black, Red, Frost, Stone, Glass, Deep, Crown) or endings (-watch, -gate, -ford, -rest, -hold, -mere); name them for a founder, local feature, event or trade.\n- People in one scene differ in first letter and length; commoners often carry a by-name, trade or parent's name. Never repeat or near-copy a name in the scene or World State; a district belongs to its parent city and its name is not reused elsewhere."
 			},
 			{
 				"title": "Mana and Souls",
@@ -10434,14 +10485,58 @@
 				"text": "What people and places actually hold in coin, for loot, theft, robbery and windfalls:\n- A commoner's purse: a few copper.\n- A soldier, guard or tradesman: a few copper to a silver.\n- A shop's or taproom's till: a few silver.\n- A merchant house's strongbox, a gang boss's safe, a company paychest: a few gold to tens of gold.\n- A hundred gold or more in one place only with the real powers of a city (a bank vault, a great house, a mint, a treasury), guarded to match.\nReal wealth is held as goods, deeds, debts, bank notes and property, not loose coin; a chest of gold is heavy, a burden and a target. Stolen notes, deeds and marked goods sell only through a fence, at a third to half their worth, and leave a trail."
 			},
 			{
-				"title": "Banking, Assay and Debasement",
+				"title": "Banking and Debt",
 				"keys": [
-					"bank",
-					"banks",
-					"banking",
-					"bank note"
+					"banker",
+					"bankers",
+					"bank note",
+					"bank notes",
+					"loan",
+					"loans",
+					"lender",
+					"lenders",
+					"debt",
+					"debts",
+					"bank vault",
+					"bank clerk",
+					"great bank",
+					"a bank in",
+					"find a bank",
+					"bank will",
+					"to deposit",
+					"debtor",
+					"moneylender",
+					"moneylenders",
+					"creditor",
+					"creditors",
+					"borrow money"
 				],
-				"text": "Large payments need chests, guards and wagons. Assayers check weight and metal; clipped, foreign or suspect coin is discounted or refused. Counterfeiting is a hanging offense.\nMints: Coinwater (Confederacy coin); Crown Mint in Highmark Capital (imperial); Osterhal (Ardelian); the Molten Core (dwarven silver, the continent's most trusted coin); Aurelion (Church silver for tithes and fees). Everyone else uses foreign coin. All mints keep the same weights on paper; Ledgerford's assayers discount any mint caught lightening its coin.\nRiver Confederacy banks, centered in Ledgerford, issue paper notes redeemable in coin; the wealthy use them, villages and inns want metal. A note is only as good as its issuer and the distance to a branch that will honor it.\nDebasement is a weapon: a crown that lightens its coin pays its soldiers today and loses its creditors tomorrow. In Shackles the Grey Ledger trades debts like grain; a debt can be sold to someone far worse than the original lender.\nDebts pass to heirs. Unpaid debt ends in seizure, then bondage.\nHighmark's silver is the continent's common coin: when Highmark clips it, prices rise everywhere it circulates, and assayers from Ledgerford to Shackles start weighing every coin."
+				"text": "River Confederacy banks, centered in Ledgerford, issue paper notes redeemable in coin; the wealthy use them, villages and inns want metal. A note is only as good as its issuer and the distance to a branch that will honor it. Large payments in metal need chests, guards and wagons.\nDebts pass to heirs. Unpaid debt ends in seizure, then bondage. In Shackles the Grey Ledger trades debts like grain; a debt can be sold to someone far worse than the original lender."
+			},
+			{
+				"title": "Mints, Assay and Debasement",
+				"keys": [
+					"mints",
+					"assayer",
+					"assayers",
+					"counterfeit",
+					"counterfeiter",
+					"counterfeiters",
+					"false coin",
+					"clipped coin",
+					"clipped coins",
+					"clipped silver",
+					"debased",
+					"debasement",
+					"Crown Mint",
+					"mint guard",
+					"visit the mint",
+					"the mint at",
+					"false coins",
+					"fake coin",
+					"forged coin"
+				],
+				"text": "Assayers check weight and metal; clipped, foreign or suspect coin is discounted or refused. Counterfeiting is a hanging offense.\nMints: Coinwater (Confederacy coin); Crown Mint in Highmark Capital (imperial); Osterhal (Ardelian); the Molten Core (dwarven silver, the continent's most trusted coin); Aurelion (Church silver for tithes and fees). Everyone else uses foreign coin. All mints keep the same weights on paper; Ledgerford's assayers discount any mint caught lightening its coin.\nDebasement is a weapon: a crown that lightens its coin pays its soldiers today and loses its creditors tomorrow. Highmark's silver is the continent's common coin: when Highmark clips it, prices rise everywhere it circulates, and assayers from Ledgerford to Shackles start weighing every coin."
 			},
 			{
 				"title": "Trade Flows and Shortages",
@@ -10901,21 +10996,44 @@
 				"title": "Highmark Empire",
 				"keys": [
 					"Highmark",
-					"Highmark Empire",
-					"Highmark Capital",
-					"Imperial Diet"
+					"Highmark Empire"
 				],
-				"text": "The Highmark Empire, founded by the Dawn-King at CY 1, is a militarized feudal empire of knightly tradition, imperial bureaucracy, fortress infrastructure, estate taxation and constant expansionist pressure. Motto: \"The wall holds.\"\nRule: the Emperor, supreme sovereign and commander, rules through the Imperial Diet of great nobles, the War Office, tax courts, frontier governors and imperial clergy. Succession: the Dawn-King's male line by male preference; sons before daughters, but an emperor's daughter before his nephews. The founding charter's \"through the Dawn-King's male line\" can also be read as male heirs only, and the Diet must ratify every new emperor. The Diet, the army and the Church together settle contested successions.\nBarak Freeport is Highmark-sovereign; \"Freeport\" is a name, not independence. Auvoth and Bluewatch are not Highmark.\nBleeds for: its founding myth of a native-born hero-king. Red line: anyone opening the Iron Archive. Needs: Confederacy credit, Ironanvil steel. Fears: Ardelian ideas, a new otherworlder.\nLaw: chattel slavery of war captives, convicts and captured demihumans; beastfolk are second-class; only humans sit in the Diet."
+				"text": "The Highmark Empire, founded by the Dawn-King at CY 1: a militarized feudal empire of knights, imperial bureaucracy, fortresses, estate taxes and constant expansionist pressure. Motto: \"The wall holds.\" The Emperor, supreme sovereign and commander, rules through the Imperial Diet of great nobles, the War Office, tax courts, frontier governors and imperial clergy.\nBarak Freeport is Highmark-sovereign; \"Freeport\" is a name, not independence. Auvoth and Bluewatch are not Highmark.\nBleeds for: its founding myth of a native-born hero-king. Red line: anyone opening the Iron Archive. Needs: Confederacy credit, Ironanvil steel. Fears: Ardelian ideas, a new otherworlder.\nLaw: chattel slavery of war captives, convicts and captured demihumans; beastfolk are second-class; only humans sit in the Diet."
+			},
+			{
+				"title": "Highmark Succession",
+				"keys": [
+					"Imperial Diet",
+					"the Diet",
+					"imperial heir",
+					"imperial throne",
+					"the succession",
+					"imperial succession",
+					"Emperor's heir",
+					"Emperor’s heir",
+					"heir to the throne",
+					"next emperor"
+				],
+				"text": "Highmark's crown passes by the Dawn-King's male line, by male preference: sons before daughters, but an emperor's daughter before his nephews. The founding charter's \"through the Dawn-King's male line\" can also be read as male heirs only. The Imperial Diet, the Empire's assembly of great nobles, must ratify every new emperor; the Diet, the army and the Church together settle a contested succession."
 			},
 			{
 				"title": "River Confederacy",
 				"keys": [
 					"River Confederacy",
-					"Confederacy",
-					"River Council",
-					"Thousand Sails"
+					"Confederacy"
 				],
-				"text": "The River Confederacy is a river civilization of trade, contract law, canal engineering and merchant autonomy. Motto: \"Water carries coin farther than banners.\"\nRule: the River Council of city delegates, guild magnates, river admirals, lockmasters, toll judges, chartered merchant houses and recognized territorial rulers. No one holds permanent command; emergency powers are negotiated, usually late. Thousand Sails is the principal council seat, Ledgerford the banking city; Coinwater mints the coin.\nMembers include the semi-autonomous Duchy of Shornmarch. Bluewatch is Council territory under a Watch-Captain, not a member.\nBleeds for: open rivers and honored contracts. Red line: a blockade of the locks. Needs: peace on the rivers. Fears: a Highmark default, since it holds a mountain of Highmark debt.\nLaw: chattel slavery is illegal on paper; debt bondage is legal, called contract labor. Halflings hold real guild power here. Licensed healing draughts are a Confederacy monopoly in all but name, and the Council taxes every sack.\nWants: open rivers, honored contracts, its tolls and taxes paid, and its loans repaid.\nMoves: its River Council bargains slowly, lends, taxes every sack, sells Wildzone claim licenses and pays frontier garrisons late.\nNotices {{user}}'s party when: they trade or fight at a scale that touches the locks, tolls or convoys, claim frontier land, or hold a contract or debt a Council house cares about."
+				"text": "The River Confederacy: a river civilization of trade, contract law, canal engineering and merchant autonomy. Motto: \"Water carries coin farther than banners.\" The River Council governs, slowly and by vote, from Thousand Sails, its principal seat; Ledgerford is the banking city, Coinwater mints the coin.\nMembers include the semi-autonomous Duchy of Shornmarch. Bluewatch is Council territory under a Watch-Captain, not a member.\nLaw: chattel slavery is illegal on paper; debt bondage is legal, called contract labor. Halflings hold real guild power. Licensed healing draughts are a Confederacy monopoly in all but name, and the Council taxes every sack.\nBleeds for: open rivers and honored contracts. Red line: a blockade of the locks. Needs: peace on the rivers. Fears: a Highmark default, since it holds a mountain of Highmark debt."
+			},
+			{
+				"title": "River Council",
+				"keys": [
+					"River Council",
+					"councillor",
+					"councillors",
+					"toll judge",
+					"toll judges"
+				],
+				"text": "The River Council governs the River Confederacy: city delegates, guild magnates, river admirals, lockmasters, toll judges, chartered merchant houses and recognized territorial rulers. No one holds permanent command; emergency powers are negotiated, usually late.\nWants: open rivers, honored contracts, its tolls and taxes paid, and its loans repaid.\nMoves: bargains slowly, lends, taxes every sack, sells Wildzone claim licenses and pays frontier garrisons late.\nNotices {{user}}'s party when: they trade or fight at a scale that touches the locks, tolls or convoys, claim frontier land, or hold a contract or debt a Council house cares about."
 			},
 			{
 				"title": "Duchy of Shornmarch",
@@ -10986,13 +11104,19 @@
 				"title": "Ironanvil Holds",
 				"keys": [
 					"Ironanvil",
-					"Ironanvil Holds",
-					"Ironanvil Citadel",
+					"Ironanvil Holds"
+				],
+				"text": "The Ironanvil Holds: dwarven clan holds under the Dragonfang Mountains, with no single crown. Each follows clan law and its elders; the Council Beneath Stone meets for what they share. Motto: \"Stone remembers.\" Holds have no assigned clans; never infer which clan owns a hold.\nStrength: mining, metallurgy, armor, fortress engineering, siegecraft, runecraft (including the rune-collars every slaver needs).\nBleeds for: the name of the Holds. Red line: a hold leaving. Needs: grain, timber, cloth and salt from outside. Fears: secession to Ardelia, and the Stone That Walks shifting their passes.\nDwarves remember being enslaved in Highmark's mines; the treaty with Highmark does not erase it."
+			},
+			{
+				"title": "Council Beneath Stone",
+				"keys": [
 					"Council Beneath Stone",
 					"Council of the Holds",
-					"Ironanvil Council"
+					"Ironanvil Council",
+					"Thane-of-Thanes"
 				],
-				"text": "The Ironanvil Holds are a network of dwarven clan holds under the Dragonfang Mountains, with no single crown. Motto: \"Stone remembers.\"\nRule: each hold follows clan law and elders. The Council Beneath Stone meets for treaties, common defense, shared roads and dangerous depths, and elects a Thane-of-Thanes to speak for the Holds. Holds have no assigned clans; never infer which clan owns a hold.\nStrength: mining, metallurgy, armor, fortress engineering, siegecraft, runecraft (including the rune-collars every slaver needs).\nBleeds for: the name of the Holds. Red line: a hold leaving. Needs: grain, timber, cloth and salt from outside. Fears: secession to Ardelia, and the Stone That Walks shifting their passes.\nDwarves remember being enslaved in Highmark's mines; the treaty with Highmark does not erase it.\nWants: grain, timber, cloth and salt coming in, new veins to pay for them, and no hold leaving.\nMoves: the Council Beneath Stone bargains with every crown for its steel, licenses shafts, guards shared roads and answers dangers from the depths.\nNotices {{user}}'s party when: they haul goods the Holds need, find a vein or a deep road, show rare craft or ore, or break a bargain in the name of the Holds."
+				"text": "The Council Beneath Stone: the common council of the Ironanvil Holds. It meets for treaties, common defense, shared roads and dangerous depths, and elects a Thane-of-Thanes to speak for the Holds.\nWants: grain, timber, cloth and salt coming in, new veins to pay for them, and no hold leaving.\nMoves: bargains with every crown for its steel, licenses shafts, guards shared roads and answers dangers from the depths.\nNotices {{user}}'s party when: they haul goods the Holds need, find a vein or a deep road, show rare craft or ore, or break a bargain in the name of the Holds."
 			},
 			{
 				"title": "Verdantleaf Enclaves",
@@ -11375,11 +11499,31 @@
 				"keys": [
 					"Bluewatch",
 					"Bluewatch Village",
-					"the Thinning",
-					"Reedmen",
 					"Bluewatch Watch"
 				],
-				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner who tests newcomers, posts bounties and sends adventurers north, with a desk clerk who keeps the register and the job board), and the Reedmen (river smugglers who run the quay at night, buy Wildzone beast-parts for cash, lend money for the Grey Ledger and burn what they cannot buy). None of the three rules Bluewatch alone; each wants the gate. Not governed by Auvoth, Highmark or Shornmarch.\nThe Thinning: every autumn the boar, wolf and wildcat broods of the Reach boom, and Bluewatch holds its hunting fair: new hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full, there are tallies, prizes and a closing feast.\nGetting there is the hard part. The only ways in are the Bluewatch Branch by barge from Glassdock (440 km upstream, two to three weeks) and the frontier road from Auvoth. In Thinning season a barge berth costs 5-10 silver and a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer. The Reedmen will carry anyone upriver by night, on credit against the Grey Ledger.\nPlaces: the Watchhouse and its signal tower; the Guild branch desk in the Watchhouse, with its job board; the inspection quay at the river-gate (the Reedmen's by night); storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse, where the frontier's dead are burned or buried; no ordained priest lives this far north, so a lay healer tends the sick and buries the dead.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early.\nWatch Stores by the river-gate sells such things as rope, lamp oil and boots, and takes pelts in trade. The lay healer by the Watchhouse sells herbs and dear bandages."
+				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. Every autumn the Thinning, the cull of the Reach's broods, brings the hunting fair. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate, none ruling alone: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner tests newcomers, posts bounties and sends adventurers north; a clerk keeps the register and the job board), and the Reedmen, river smugglers who run the quay at night. Not governed by Auvoth, Highmark or Shornmarch.\nPlaces: the Watchhouse with its signal tower and the Guild desk; the inspection quay at the river-gate; storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse. No ordained priest lives this far north: a lay healer tends the sick, buries or burns the dead, and sells herbs and dear bandages. Watch Stores by the river-gate sells rope, lamp oil, boots and the like, and takes pelts in trade.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede."
+			},
+			{
+				"title": "The Thinning",
+				"keys": [
+					"hunting fair",
+					"Thinning",
+					"autumn hunt"
+				],
+				"text": "The Thinning: every autumn the boar, wolf and wildcat broods of the Bluewatch Reach boom, and Bluewatch holds its hunting fair. New hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full; there are tallies, prizes and a closing feast. A barge berth then costs 5-10 silver, a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early."
+			},
+			{
+				"title": "The Way to Bluewatch",
+				"keys": [
+					"Bluewatch Branch",
+					"Bluewatch road",
+					"to Bluewatch",
+					"for Bluewatch",
+					"toward Bluewatch",
+					"towards Bluewatch",
+					"reach Bluewatch"
+				],
+				"text": "The way to Bluewatch is long and dear. The main ways in are the Bluewatch Branch by barge from Glassdock (440 km upstream, two to three weeks) and the frontier road from Auvoth, best with a convoy; a drovers' trail comes from Hollin's Reach. In the Thinning a barge berth costs 5-10 silver, a convoy seat 2-3 silver, and the gate toll doubles. The Reedmen will carry anyone upriver by night, on credit against the Grey Ledger."
 			},
 			{
 				"title": "Auvoth",
@@ -11446,15 +11590,22 @@
 				"title": "Thousand Sails",
 				"keys": [
 					"Thousand Sails",
-					"Council Quay",
 					"Grand Bazaar",
 					"Lockhead",
 					"River Yard",
-					"Charter Rise",
 					"Kettle Row",
 					"Westgate"
 				],
-				"text": "Thousand Sails: capital of the River Confederacy in all but name, council seat and river-fleet hub, on islands and quays where the Grand Vein meets the Ledger River. What moves between the Highmark road, the Ledger towns and the eastern sea is weighed, taxed, sold or argued over here.\nRule: the River Council, slowly and by vote, at Council Quay. Delegates, merchant houses and halfling guilds trade votes openly. Between votes toll judges, lockmasters and river admirals run their own ground, and a paper from one is not always honoured by the next.\nLaw: contracts first. A sealed and witnessed paper is enforced on anyone, a spoken promise on no one. The Quay Watch holds the bridges, locks and gates for the Council and looks hardest where toll is owed; the houses on Charter Rise keep their own guards; poor wards settle their own quarrels until the trouble touches cargo.\nComing and going: by boat through Lockhead, by land through Westgate. Goods pay toll both ways, and the land gate is chained at dusk.\nWards: Council Quay (government, courts), Grand Bazaar (trade), Charter Rise (wealth, foreign agents), River Yard (the fleet), Lockhead (locks, barges), Kettle Row (halflings, food, beds), Westgate (carters), Hulkrow (the poor).\nLiving here: everything is for sale; every sale is witnessed and every coin weighed. Work goes by the day on the quays, by the voyage on the barges. News from every river arrives here first, and criers read the votes aloud.\nVisitors notice: noise at every hour, fish and tar, a dozen tongues on one bridge. Locals complain: tolls, councillors who never agree, fevers that start in Hulkrow.\nGrand Bazaar stalls sell nearly anything, such as clothes, tents, lamps and wine; the River Yard lofts sell spare rope and sailcloth once the fleet is served."
+				"text": "Thousand Sails: capital of the River Confederacy in all but name, council seat and river-fleet hub, on islands and quays where the Grand Vein meets the Ledger River. What moves between the Highmark road, the Ledger towns and the eastern sea is weighed, taxed, sold or argued over here.\nRule: the River Council, slowly and by vote; its Quay Watch holds the bridges, locks and gates. Law: contracts first; a sealed and witnessed paper is enforced on anyone, a spoken promise on no one.\nComing and going: by boat through Lockhead, by land through Westgate. Goods pay toll both ways, and the land gate is chained at dusk.\nWards: Council Quay (government, courts), Grand Bazaar (trade), Charter Rise (wealth, foreign agents), River Yard (the fleet), Lockhead (locks, barges), Kettle Row (halflings, food, beds), Westgate (carters), Hulkrow (the poor).\nLiving here: everything is for sale; every sale is witnessed and every coin weighed. Work goes by the day on the quays, by the voyage on the barges. News from every river arrives here first, and criers read the votes aloud.\nVisitors notice: noise at every hour, fish and tar, a dozen tongues on one bridge. Locals complain: tolls, councillors who never agree, fevers that start in Hulkrow.\nBazaar stalls sell nearly anything, such as clothes, tents, lamps and wine; the River Yard lofts sell spare rope and sailcloth once the fleet is served."
+			},
+			{
+				"title": "Who Runs Thousand Sails",
+				"keys": [
+					"Council Quay",
+					"Charter Rise",
+					"Quay Watch"
+				],
+				"text": "Who runs Thousand Sails: delegates, merchant houses and halfling guilds trade votes openly at Council Quay. Between votes toll judges, lockmasters and river admirals run their own ground, and a paper from one is not always honoured by the next. The Quay Watch holds the bridges, locks and gates for the Council and looks hardest where toll is owed; the houses on Charter Rise keep their own guards; poor wards settle their own quarrels until the trouble touches cargo."
 			},
 			{
 				"title": "Hulkrow",
@@ -11472,7 +11623,7 @@
 					"Debtors' Steps",
 					"Debtors’ Steps"
 				],
-				"text": "Ledgerford: the Confederacy's northern banking city on the Ledger River, all stone counting-houses, guarded vaults and clerks in black. It issues the bank notes the wealthy carry and holds more Highmark debt than anyone.\nRule: Council law on paper, the great banks in practice; few cross a house that can call in their loan.\nLaw: coin is weighed before it is counted. Clipped pieces are refused or discounted; counterfeiters hang. Unpaid debt ends in seizure, then bondage.\nComing and going: barges, many loaded at Northbarge just downstream. The bastion road runs north to Frostgate and Shorn; another southwest by Ninebarge Crossing. In deep winter the upper river freezes and sledges take over.\nWards: Vault Row (great banks), Assay Hall (coin weighed, notes honored or refused), Debtors' Steps (auctions of debts, collateral and bondfolk).\nLiving here: desks, scales and porters' yokes. The Retort Guild licenses alchemists and sells healing draughts. December, when debts fall due, is the hardest month.\nVisitors notice: the quiet, how carefully everyone speaks of money. Locals complain: crowns that borrow and never repay, Grey Ledger agents buying debts at the Steps.\nThe Assay Hall Exchange sells coin scales and trades in such things as mana stones and cores, judged for purity before you."
+				"text": "Ledgerford: the Confederacy's northern banking city on the Ledger River, all stone counting-houses, guarded vaults and clerks in black. It issues the bank notes the wealthy carry and holds more Highmark debt than anyone.\nRule: Council law on paper, the great banks in practice; few cross a house that can call in their loan.\nLaw: coin is weighed before it is counted, and clipped pieces refused or discounted; counterfeiters hang. Unpaid debt ends in seizure, then bondage.\nWards: Vault Row (great banks), Assay Hall (coin weighed, notes honored or refused), Debtors' Steps (auctions of debts, collateral and bondfolk).\nLiving here: desks, scales and porters' yokes. The Retort Guild licenses alchemists and sells healing draughts. December, when debts fall due, is the hardest month. In deep winter the upper river freezes and sledges take over.\nVisitors notice: the quiet, how carefully everyone speaks of money. Locals complain: crowns that never repay, Grey Ledger agents buying debts at the Steps.\nThe Assay Hall Exchange sells coin scales and trades in mana stones, cores and such, judged for purity before you."
 			},
 			{
 				"title": "Holy City of Aurelion",
@@ -11566,7 +11717,7 @@
 				"keys": [
 					"Coinwater"
 				],
-				"text": "Coinwater: the Confederacy's mint city, on the Ledger River between Thousand Sails and Reedmere. The realm's coin is struck here, and river freight is checked, listed and sealed.\nRule: the mint answers to the River Council and the city answers to the mint. The guilds argue out the rest.\nLaw: false coin means the rope, so a stranger carrying metal clippings or blank discs had better have a good story. Mint guards search first. In a quarrel over cargo, the sealed freight receipt is asked for first.\nComing and going: three or four days by barge down to Thousand Sails, six to nine back against the current. A floodplain road with ferries goes east to Ferrywake.\nLiving here: furnace hands, die-cutters, chest-makers, seal-cutters, tally clerks, barge loaders. Metal and charcoal come in by water, the metal under guard; grain and river fish are cheap off the boats. Mint workers shake out their clothes after a shift, and the floor sweepings are sifted for silver.\nVisitors notice: hammering all day, smoke over the water, a scale on every counter, even the eel-seller's. Locals complain: being searched, carts nobody may ask about, Ledgerford's assayers doubting good coin.\nChestmakers' Row sells work such as strongboxes and scales, and every lock is tried before a witness when it is sold."
+				"text": "Coinwater: the Confederacy's mint city on the Ledger River, between Thousand Sails and Reedmere, with a ferry road east to Ferrywake. By barge Thousand Sails is three or four days down, six to nine back against the current. The realm's coin is struck here, and river freight is checked, listed and sealed.\nRule: the mint answers to the River Council, the city to the mint; the guilds argue out the rest.\nLaw: false coin means the rope, so a stranger with metal clippings or blank discs needs a good story. Mint guards search first; in a quarrel over cargo the sealed freight receipt is asked for first.\nLiving here: furnace hands, die-cutters, chest-makers, seal-cutters, tally clerks, barge loaders. Metal comes in under guard. Mint workers shake out their clothes after a shift, and the sweepings are sifted for silver.\nVisitors notice: hammering all day, smoke over the water, a scale on every counter, even the eel-seller's. Locals complain: searches, carts nobody may ask about, Ledgerford's assayers doubting good coin.\nChestmakers' Row sells strongboxes, scales and the like, every lock tried before a witness."
 			},
 			{
 				"title": "Mirage City",
@@ -13749,7 +13900,7 @@
 					"to buy",
 					"restock"
 				],
-				"text": "Typical town prices in an ordinary year, set against a laborer's 1-3 copper a day; other things fall in line.\n- Food and drink: a copper buys three loaves, or a bowl of pottage with bread, or three mugs of ale, or a floor for the night, or a roll of bandage, or a flask of lamp oil.\n- Bed and board: meat supper 2-3 copper, bunk 2, private room 4-6, good inn room 1-2 silver; stabling with fodder 2-3 copper a night.\n- Clothes and kit: plain suit 1-2 silver, boots 2-3, winter cloak 3-4; coil of rope 3-5 copper.\n- Arms: knife 5 copper to 1 silver, spear 2-4 silver, bow or gambeson 3-6, plain sword 1-2 gold, mail shirt 4-8.\n- Mounts: mule 1-3 gold, riding horse 4-10.\n- Medicine: dose of fever herbs 2-4 copper, healing draught 1-3 gold.\n- Travel: barge deck 2-3 copper a day, wagon or coach seat 3-5, double under armed guard.\nNear its source a thing is cheaper; where it is short or carried far, dearer, most of all when a road or river closes. Cities ask more for a bed, Auvoth more still. War, famine, sickness and clipped coin move prices. Haggling, used gear and fine work go by Currency.",
+				"text": "Typical town prices in an ordinary year, set against a laborer's 1-3 copper a day; other things fall in line.\n- Food and drink: a copper buys three loaves, or a bowl of pottage with bread, or three mugs of ale, or a floor for the night, or a roll of bandage, or a flask of lamp oil.\n- Bed and board: meat supper 2-3 copper, bunk 2, private room 4-6, good inn room 1-2 silver; stabling with fodder 2-3 copper a night.\n- Clothes and kit: plain suit 1-2 silver, boots 2-3, winter cloak 3-4; coil of rope 3-5 copper.\n- Arms: knife 5 copper to 1 silver, spear 2-4 silver, bow or gambeson 3-6, plain sword 1-2 gold, mail shirt 4-8.\n- Mounts: mule 1-3 gold, riding horse 4-10.\n- Medicine: dose of fever herbs 2-4 copper, healing draught 1-3 gold.\n- Travel: barge deck 2-3 copper a day, wagon or coach seat 3-5, double under armed guard.\nNear its source a thing is cheaper; where it is short or carried far, dearer, most of all when a road or river closes. Cities ask more for a bed, Auvoth more still. War, famine, sickness and clipped coin move prices. Haggling moves a price by a tenth to a quarter.",
 				"secondaryKeys": [
 					"copper",
 					"coin",
@@ -13933,15 +14084,31 @@
 					"foe",
 					"foes",
 					"fight",
+					"fights",
+					"fighting",
 					"ambush",
 					"attack",
+					"attacks",
+					"attacked",
+					"attacking",
 					"hunt",
-					"beast",
-					"beasts",
+					"hunts",
 					"monster",
-					"bandits"
+					"monsters",
+					"bandits",
+					"the beast",
+					"lunge",
+					"lunges",
+					"snarl",
+					"snarls",
+					"snarling",
+					"go hunting",
+					"went hunting",
+					"charges at",
+					"duel",
+					"duels"
 				],
-				"text": "When the rules ask what kind a foe is, judge how hard it is to fight, weakest first: vermin, common, trained, elite, monster, legend.\n- vermin: rats, stray dogs and other small animals that are dangerous mainly in numbers.\n- common: a bandit, a wolf, a grown boar or wildcat of the Thinning broods, an ordinary risen corpse, an armed commoner.\n- trained: a soldier, guard, Watch hand, caravan guard, mercenary or practiced slaver.\n- elite: a veteran knight or hardened champion of an ordinary company, a fen troll, a snow ogre, a wild griffin or harpy war-leader.\n- monster: an ogre chief, a wyvern, or something as far beyond an ordinary company: for example a great mana-fed alpha, a Stormcrown thunderbird, a sealed deep golem, a guardian treant or an intelligent high undead.\n- legend: a dragon, or a foe of that order.\nHarpy flocks, Stormcrown thunderbirds, some fen trolls and dragons are sapient or nearly so: a meeting need not be a fight.\nIndividuals vary: the young, starved or hurt rank lower; the old, alpha or mana-fed higher. Keep a creature or person consistent once established, and let a named person's own record and feats decide. A kind is not a Level, a Guild Rank or an Ecological Grade, and none converts into it. A swarm of weak beasts can be deadlier than one strong one. Great apexes stand outside the ladder: they are never an ordinary foe group; people divert them or flee."
+				"text": "When the rules ask what kind a foe is, judge how hard it is to fight, weakest first:\n- vermin: rats, stray dogs, small animals dangerous mainly in numbers.\n- common: a bandit, an armed commoner, a wolf, a grown boar or wildcat of the Thinning broods, an ordinary risen corpse.\n- trained: a soldier, guard, Watch hand, caravan guard, mercenary or practiced slaver.\n- elite: a veteran knight, an ordinary company's hardened champion, a fen troll, a snow ogre, a wild griffin, a harpy war-leader.\n- monster: an ogre chief, a wyvern, or what is as far beyond an ordinary company: a great mana-fed alpha, a Stormcrown thunderbird, a sealed deep golem, a guardian treant, an intelligent high undead.\n- legend: a dragon or a foe of that order.\nThe young, starved or hurt rank lower, the old, alpha or mana-fed higher; a swarm of weak beasts can be deadlier than one strong one. Keep a foe consistent once established, and let a named person's record and feats decide. A kind is not a Level, a Guild Rank or an Ecological Grade, and none converts into it.\nHarpy flocks, Stormcrown thunderbirds, some fen trolls and dragons are sapient or nearly so: a meeting need not be a fight. Great apexes stand outside the ladder, never an ordinary foe group; people divert them or flee."
 			},
 			{
 				"title": "The Open Muster",
