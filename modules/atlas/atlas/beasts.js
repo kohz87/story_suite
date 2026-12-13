@@ -1,13 +1,13 @@
 // What lives at a place, from the packs: its own list, else its region's when it is wild country.
 
-import { nearestByName } from './by-name.js';
+import { placesByName } from './by-name.js';
 import { isRecord, keyOf } from './domain.js';
 import { tradeAt } from './trade.js';
 
 // Only a place said to be open country has its region's beasts: a tavern no town is named for is not wild, and a dungeon or a strange site needs a list of its own.
 const WILD = /\b(?:wilds?|wilderness|forests?|woods?|woodland|jungle|roads?|highway|trails?|tracks?|paths?|pass|camps?|campsite|ruins?|hills?|hillside|highlands?|ridge|cliffs?|moors?|moorland|marsh(?:es)?|fens?|swamps?|bogs?|mountains?|peaks?|valleys?|gorge|ravine|canyon|rivers?|riverbank|streams?|ford|lakes?|lakeshore|shores?|coast|beach|islands?|isle|plains?|grasslands?|steppes?|savanna|deserts?|dunes?|wastes?|wastelands?|barrens|tundra|glacier|icefield|meadows?|clearing|glade|caves?|cavern)\b/i;
-// "forest cottage", "river port", "inn on the north road": under a roof or among people, whatever else the kind says.
-const BUILT = /\b(?:inn|tavern|taproom|house|home|cottage|cabin|hut|farm|farmstead|barn|mill|hall|manor|estate|palace|shop|store|market|workshop|forge|temple|shrine|chapel|abbey|church|monastery|tower|castle|keep|fort|fortress|gate|gatehouse|toll|office|room|ship|boat|barge|town|city|village|hamlet|port|harbou?r|quay|dock|settlement|district)s?\b/i;
+// "forest cottage", "river port", "inn on the north road", "underground lake": under a roof, under the ground or among people, whatever else the kind says.
+const BUILT = /\b(?:\w*(?:house|tower|hall|stead|hold|keep)|inn|tavern|taproom|bar|lodge|home|cottage|cabin|hut|farm|barn|mill|manor|estate|palace|shop|store|market|workshop|forge|temple|shrine|chapel|abbey|church|monastery|cloister|castle|citadel|fort|fortress|outpost|depot|station|gate|toll|office|room|ship|boat|barge|town|city|village|hamlet|port|harbou?r|quay|wharf|dock|pier|settlement|district|dungeon|underground|vault|tomb|crypt|catacomb|mine|cellar|sewer|tunnel)s?\b|\bcities\b/i;
 const wild = kind => WILD.test(kind) && !BUILT.test(kind);
 const beastsOf = entry => (Array.isArray(entry?.beasts) ? entry.beasts.filter(name => typeof name === 'string' && name.trim()).map(name => name.trim()) : null);
 
@@ -20,5 +20,16 @@ export function beastReader(regions) {
     return entry => beastsOf(entry) ?? (wild(String(entry?.kind ?? '')) ? byRegion.get(keyOf(String(entry.region ?? ''))) ?? null : null);
 }
 
-/** The beasts told at `here`: its own place's, else those of the place its name says it lies in ("Old Camp in Witchwood Forest"); none in or by name within a place with a market. */
-export const beastsAt = (world, here) => (tradeAt(world, here) ? [] : nearestByName(world, here, place => Array.isArray(place.beasts))?.beasts ?? []);
+/**
+ * The beasts told at `here`: what a pack says of a place of its own holds, none included. A place the story made, or a name not on the map, lies
+ * in what its name says first ("Flooded Cave" in "Chainlock Depths / Flooded Cave": that place's answer, none included), and only then in its region.
+ * None in a building, nor in or by name within a place with a market.
+ */
+export function beastsAt(world, here, depth = 0) {
+    if (depth > 3 || tradeAt(world, here)) return [];
+    const { own, outer } = placesByName(world, here);
+    if (own && !own.storyMade) return own.beasts ?? [];
+    if (own && BUILT.test(own.kind)) return [];
+    const around = outer.find(place => place.kind || place.beasts);
+    return around ? beastsAt(world, around.name, depth + 1) : own?.beasts ?? [];
+}

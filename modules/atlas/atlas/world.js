@@ -135,7 +135,7 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
  * `{ id, from, to, kind, hours, km, source }` between place ids (`hours` from the story or the
  * pack, `km` from the pack; null when not given). `find` takes an id, a node id, a name or an alias.
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
- * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js), `beasts`: the names of what lives there (beasts.js).
+ * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js), `beasts`: the names of what lives there (beasts.js), `storyMade`: no pack has it.
  * `hidden`: a pack's hidden or secret place the story has not reached; maps and search leave it out.
  */
 export function worldOf(atlas, pack = { places: [], routes: [] }) {
@@ -174,6 +174,7 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
             // (a town the story made has its region's market, a wood its beasts; a pack's place keeps the pack's, whatever kind the story calls it)
             ...aboutOf(from ?? pack.livesOf?.({ kind: own.kind, region: own.region, made: true }) ?? {}),
             ...(own.about ? { note: own.about } : {}),
+            ...(from ? {} : { storyMade: true }),
         };
         places.push(place);
         byId.set(place.id, place);

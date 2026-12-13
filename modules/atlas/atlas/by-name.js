@@ -13,12 +13,20 @@ function outerNames(name) {
     return out;
 }
 
+// The place a name stands for, with or without its "The" and whatever divides its parts.
+const finder = world => name => world.find(name) ?? world.find(name.replace(/^the\s+/i, '')) ?? world.find(name.replace(/\s+[·|—–]\s+/g, ' / '));
+
+/** `{ own, outer }`: the place called `here` (or null), and the shown places its name says it lies in, nearest first, without itself. */
+export function placesByName(world, here) {
+    const raw = String(here ?? '').trim();
+    if (!raw) return { own: null, outer: [] };
+    const find = finder(world);
+    const own = find(raw) ?? null;
+    return { own, outer: outerNames(raw).map(find).filter(place => place && !place.hidden && place.id !== own?.id) };
+}
+
 /** The nearest place `fits` takes: the one called `here`, else the nearest shown one its name says it lies in ("Pale Market Inn in Auvoth" gives Auvoth), or null. */
 export function nearestByName(world, here, fits) {
-    const raw = String(here ?? '').trim();
-    if (!raw) return null;
-    const find = name => world.find(name) ?? world.find(name.replace(/^the\s+/i, '')) ?? world.find(name.replace(/\s+[·|—–]\s+/g, ' / '));
-    const own = find(raw);
-    if (own && fits(own)) return own;
-    return outerNames(raw).map(find).find(place => place && !place.hidden && fits(place)) ?? null;
+    const { own, outer } = placesByName(world, here);
+    return own && fits(own) ? own : outer.find(fits) ?? null;
 }
