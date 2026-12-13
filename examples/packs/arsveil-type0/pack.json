@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.14",
+	"version": "0.1.15",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -220,14 +220,14 @@
 				"id": "thousand-sails",
 				"name": "Thousand Sails",
 				"region": "confederacy-heartland",
-				"kind": "city",
+				"kind": "capital",
 				"x": 40,
 				"y": 40,
 				"tags": [
 					"river",
 					"port"
 				],
-				"note": "River Council seat and fleet hub; bulk cargo and contract brokers."
+				"note": "Seat of the River Council and the Confederacy's chief port, on islands where two great rivers meet; bulk cargo, contracts, ships, work and news from every river."
 			},
 			{
 				"id": "thousand-sails-council-quay",
@@ -239,7 +239,7 @@
 				"kind": "district",
 				"x": 39.8,
 				"y": 40.1,
-				"note": "River Council chambers and toll courts; charters and contract witnesses."
+				"note": "River Council chambers, toll courts and the criers' steps; charters, sealed contracts, licensed witnesses, petitions and lawsuits."
 			},
 			{
 				"id": "thousand-sails-grand-bazaar",
@@ -251,7 +251,7 @@
 				"kind": "district",
 				"x": 40.2,
 				"y": 39.8,
-				"note": "Wholesale market and warehouses; bulk imports and foreign merchant courts."
+				"note": "The great covered market and its warehouses; bulk goods, foreign merchant courts, money-changers and assayers, and sellers of nearly anything."
 			},
 			{
 				"id": "thousand-sails-hulkrow",
@@ -263,7 +263,67 @@
 				"kind": "district",
 				"x": 40,
 				"y": 40,
-				"note": "Old barges moored together as floating slums for the poor and those in hiding."
+				"note": "The poorest ward: rotting lanes behind the tannery and old barges moored together as floating slums; the poor, the sick and those in hiding. Nobody asks names."
+			},
+			{
+				"id": "thousand-sails-lockhead",
+				"name": "Thousand Sails / Lockhead",
+				"aliases": [
+					"Lockhead"
+				],
+				"region": "confederacy-heartland",
+				"kind": "district",
+				"x": 40.1,
+				"y": 40.2,
+				"note": "The great locks where the Ledger River meets the Grand Vein; barges queue day and night, lockmasters, tow teams, toll windows and passage north."
+			},
+			{
+				"id": "thousand-sails-river-yard",
+				"name": "Thousand Sails / River Yard",
+				"aliases": [
+					"River Yard"
+				],
+				"region": "confederacy-heartland",
+				"kind": "district",
+				"x": 40.3,
+				"y": 40,
+				"note": "The Council's river fleet: patrol skiffs, shipwrights, rope and sail lofts, the crew-hiring hall and the admirals' house."
+			},
+			{
+				"id": "thousand-sails-charter-rise",
+				"name": "Thousand Sails / Charter Rise",
+				"aliases": [
+					"Charter Rise"
+				],
+				"region": "confederacy-heartland",
+				"kind": "district",
+				"x": 39.9,
+				"y": 39.8,
+				"note": "Walled courts of the merchant houses and foreign agents on the high island; lenders, brokers, fine shops, private guards and clean streets."
+			},
+			{
+				"id": "thousand-sails-kettle-row",
+				"name": "Thousand Sails / Kettle Row",
+				"aliases": [
+					"Kettle Row"
+				],
+				"region": "confederacy-heartland",
+				"kind": "district",
+				"x": 40,
+				"y": 40.1,
+				"note": "Halfling quarter of guild kitchens and lodging houses; eel pies, cheap clean beds, kitchen work and the best gossip on the river."
+			},
+			{
+				"id": "thousand-sails-westgate",
+				"name": "Thousand Sails / Westgate",
+				"aliases": [
+					"Westgate"
+				],
+				"region": "confederacy-heartland",
+				"kind": "district",
+				"x": 39.7,
+				"y": 39.9,
+				"note": "The land gate in the flood-wall: toll barrier, carters' yards, stables and farriers; shanties and cheap stalls outside, the Highmark road beyond."
 			},
 			{
 				"id": "ledgerford",
@@ -5011,6 +5071,41 @@
 				"to": "Thousand Sails",
 				"kind": "street",
 				"km": 3,
+				"note": "code L; internal access"
+			},
+			{
+				"from": "Thousand Sails / Lockhead",
+				"to": "Thousand Sails",
+				"kind": "street",
+				"km": 2,
+				"note": "code L; internal access"
+			},
+			{
+				"from": "Thousand Sails / River Yard",
+				"to": "Thousand Sails",
+				"kind": "street",
+				"km": 2,
+				"note": "code L; internal access"
+			},
+			{
+				"from": "Thousand Sails / Charter Rise",
+				"to": "Thousand Sails",
+				"kind": "street",
+				"km": 2,
+				"note": "code L; internal access"
+			},
+			{
+				"from": "Thousand Sails / Kettle Row",
+				"to": "Thousand Sails",
+				"kind": "street",
+				"km": 1,
+				"note": "code L; internal access"
+			},
+			{
+				"from": "Thousand Sails / Westgate",
+				"to": "Thousand Sails",
+				"kind": "street",
+				"km": 2,
 				"note": "code L; internal access"
 			},
 			{
@@ -10428,9 +10523,20 @@
 					"Thousand Sails",
 					"Council Quay",
 					"Grand Bazaar",
+					"Lockhead",
+					"River Yard",
+					"Charter Rise",
+					"Kettle Row",
+					"Westgate"
+				],
+				"text": "Thousand Sails: capital of the River Confederacy in all but name, council seat and river-fleet hub, on islands and quays where the Grand Vein meets the Ledger River; masts thick as a forest. What moves by water between Highmark, the Ledger towns and the eastern sea is weighed, taxed, sold or argued over here.\nRule: the River Council, slowly and by vote, at Council Quay. Delegates, merchant houses and halfling guilds trade votes openly. Between votes the toll judges, lockmasters and river admirals each run their own ground, and a paper from one is not always honoured by the next.\nLaw: contracts first. A sealed and witnessed paper is enforced on anyone, a spoken promise on no one. The Quay Watch holds the bridges, locks and gates for the Council and looks hardest where a toll is owed; the houses on Charter Rise keep their own guards; poor wards settle their own quarrels until the trouble touches cargo.\nComing and going: by boat through Lockhead, by land through Westgate. Goods pay toll both ways, and the land gate is chained at dusk.\nWards: Council Quay (government, courts), Grand Bazaar (trade), Charter Rise (wealth, foreign agents), River Yard (the fleet), Lockhead (locks, barges), Kettle Row (halflings, food, beds), Westgate (carters), Hulkrow (the poor).\nLiving here: everything is for sale; every sale is witnessed and every coin weighed. Work by the day on the quays, by the voyage on the barges, by contract for the rest. News from every river arrives here first, and criers read the votes aloud.\nVisitors notice: noise at every hour, the smell of fish and tar, a dozen tongues on one bridge, halfling cooks on every corner. Locals complain: tolls, councillors who never agree, fevers that start in Hulkrow."
+			},
+			{
+				"title": "Hulkrow",
+				"keys": [
 					"Hulkrow"
 				],
-				"text": "Thousand Sails: the River Confederacy's council seat and river-fleet hub, on islands and quays where the Grand Vein meets the Ledger River; masts thick as a forest.\nRule: the River Council, slowly and by vote. Everything is for sale; every sale is witnessed.\nVisitors notice: noise, the smell of fish and tar, halfling cooks on every corner. Locals complain: tolls, councillors who never agree, fevers that start in Hulkrow."
+				"text": "Hulkrow: the poorest ward of Thousand Sails. Crooked lanes run from the tannery corner and the tallow yards down to the old fish-steps, and past them dead barges are moored together as floating slums.\nWho lives here: rag-pickers, dock hands between jobs, the sick, debtors, Hollow-born, and people who do not want to be found. An alms-house throws crusts over its wall.\nRule: none that anyone voted for. The Council remembers Hulkrow when a fever starts; then the bridges are planked shut, the Watch stands on the far side, and lime-carts and dead-carts are sent in until the drivers stop coming. The rest of the city goes on trading within earshot.\nTrade: rags, bones, nails, stolen cargo and silence. Smugglers use the dead lanes and fish-steps because nobody here talks to the Watch, and everybody here can be bought by someone."
 			},
 			{
 				"title": "Ledgerford",
@@ -16864,6 +16970,104 @@
 					}
 				},
 				"summary": "A market fair fills {place}, and for a few days every note and handshake is trusted again."
+			},
+			{
+				"id": "ts-council-deadlock",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": [
+					"thousand-sails"
+				],
+				"chance": "35% per season",
+				"cooldown": "1 season per place",
+				"likelier_if": {
+					"near:@region": "×3"
+				},
+				"effects": {
+					"powers": {
+						"river-council": -2
+					}
+				},
+				"summary": "The River Council sits three nights over one toll and rises without a vote, and all Thousand Sails is told whose fault it was."
+			},
+			{
+				"id": "ts-lock-jam",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": [
+					"thousand-sails"
+				],
+				"chance": "30% per season",
+				"cooldown": "1 season per place",
+				"likelier_if": {
+					"near:@region": "×3"
+				},
+				"effects": {
+					"scores": {
+						"ledger-trust": -1
+					}
+				},
+				"summary": "A sunk barge jams the great locks at Thousand Sails, and cargo, crews and tempers pile up for a week on both rivers."
+			},
+			{
+				"id": "ts-sail-day",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": [
+					"thousand-sails"
+				],
+				"requires_any": [
+					"spring",
+					"summer"
+				],
+				"chance": "35% per season",
+				"cooldown": "1 season per place",
+				"likelier_if": {
+					"near:@region": "×3"
+				},
+				"effects": {
+					"powers": {
+						"river-council": 2
+					},
+					"set": [
+						"festival@thousand-sails: 10 days"
+					]
+				},
+				"summary": "Sail Day: every hull in Thousand Sails flies its colours, the guild kitchens feed the bridges, and the river crews race for the Council's purse."
+			},
+			{
+				"id": "ts-toll-riot",
+				"kind": "recurring",
+				"ends_when": "instant",
+				"certainty": "possible",
+				"reach": "local",
+				"severity": "minor",
+				"where": [
+					"thousand-sails"
+				],
+				"chance": "20% per season",
+				"cooldown": "1 season per place",
+				"likelier_if": {
+					"near:@region": "×3"
+				},
+				"effects": {
+					"powers": {
+						"river-council": -3
+					},
+					"set": [
+						"unrest@thousand-sails: 10 days"
+					]
+				},
+				"summary": "A new toll brings the carters and quay hands of Thousand Sails out against the Watch at Westgate."
 			},
 			{
 				"id": "bg-beast-sighting",
