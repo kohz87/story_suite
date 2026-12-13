@@ -42,6 +42,19 @@ test('headings for the reader are no lore, and what stands under them is not tic
     assert.deepEqual(readPaste('Secrets of the Deep: A book.\n\nRoad Wardens: Guards.').unused, []);
 });
 
+test('an answer pasted with the message before it: what the AI listed for the reader, secrets and all, waits for a tick', () => {
+    const list = '1. Routes, to add on the Map:\n   - Vale to Dell, 14 km\n2. Secrets I kept out of the notes:\n   - The reeve is the killer.';
+    for (const name of ['**Message 1: what you do by hand**', 'First message: by hand', 'By hand: as you asked']) for (const gap of ['\n', '\n\n']) {
+        const { items } = planPaste(pack(), `${name}${gap}${list}\n\nThe Guild: A guild.`);
+        const lore = items.map(item => [item.name, offer(item, 'lore')]);
+        const secret = lore.filter(([, { edit }]) => /killer/.test(edit.add.text));
+        assert.deepEqual(secret.map(([, { tick, all }]) => [tick, all]), [[false, false]], name + gap);
+        assert.equal(lore.at(-1)[1].tick, true, name + gap);
+    }
+    assert.deepEqual(read('The Message: A letter that never came.').length, 1);
+    assert.equal(readPaste('Message Riders: Couriers who ride by night.').blocks[0].doubt, '');
+});
+
 test('a heading with text after it, the next heading, and "Regions" leave the pieces after them alone; a title like one can be ticked', () => {
     const ticks = text => planPaste(pack(), text).items.map(item => [item.name, offer(item, 'lore').tick, offer(item, 'lore').all]);
     const guilds = [['The Guild', true, true], ['The Crow', true, true]];

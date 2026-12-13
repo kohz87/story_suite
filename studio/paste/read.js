@@ -26,7 +26,9 @@ const FENCE = /^(?:```|~~~)/;
 const RULE = /^([-*_=])(?:\s*\1){2,}$/;
 const SENTENCE = /(?<!\b(?:St|Mt|Ft|Dr|Mr|Mrs))[.!?;…](?:\s|$)/;
 // Headings of what an answer holds beside its pieces: "Routes", "Secrets I kept out", "Region to add first". ("Secrets of the Deep" is a name.)
-const ASIDE = /^(?:(?:the|my|new|some|for)\s+)*(?:routes?|secrets?|regions?|realms?|keys|notes|remarks?|comments?|summary|plan)(?:\s*\(.*\)|\s+(?:to|for|i|you|we|that|which|not|kept|left|held|only)\s.*)?$|^(?:(?:what|things)\s+)?(?:i\s+)?(?:kept|left|held)\s+(?:out|back)\b/i;
+const ASIDE = /^(?:(?:the|my|new|some|for)\s+)*(?:routes?|secrets?|regions?|realms?|keys|notes|remarks?|comments?|summary|plan|(?:(?:first|second|next|last)\s+)?message|(?:message|step)\s+(?:\d+|one|two|three))(?:\s*\(.*\)|,?\s+(?:to|for|i|you|we|that|which|not|kept|left|held|only)\s.*)?$|^(?:(?:what|things)\s+)?(?:i\s+)?(?:kept|left|held)\s+(?:out|back)\b/i;
+// A list for the reader that stands in a piece's own text: "Secrets I kept out of the notes: …".
+const KEPT = /\bsecrets?\s+(?:that\s+)?i(?:\s+have|['’]ve)?\s+(?:kept|left|held)\b/i;
 // The same for what real regions may well stand under.
 const CHAPTER = /^(?:(?:the|my|new|some)\s+)*(?:regions?|realms?)$/i;
 // What an AI chat says before its answer: "Here is the text: …", "Sure! …".
@@ -201,6 +203,7 @@ function doubtOf(block, { aside, under, outside, before, known }) {
     if (Object.keys(block.fields).some(field => field !== 'lore')) return '';
     if (aside) return `“${block.name}” reads as a heading for you, so this may not be for the story. Tick it only if it is.`;
     if (under) return `It stands under “${under}”, so it may not be for the story. Tick it only if it is.`;
+    if (KEPT.test(block.fields.lore ?? '')) return 'It holds secrets kept out for you, so it may not be for the story. Tick it only if it is.';
     if (outside) return 'It stands outside the code block, so it may be a remark. Tick it if it is lore.';
     if (!known(block.name) && before?.ended === 'lore' && goesOn(block.name)) return `It may belong to the lore of “${before.name}” above: then take out the empty line between them. Tick it if “${block.name}” is a name.`;
     return '';
