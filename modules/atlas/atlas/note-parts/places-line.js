@@ -19,18 +19,16 @@ export function aboutKm(km) {
     return `about ${(Math.max(1, Math.round(km / step) * step)).toLocaleString('en-US')} km`;
 }
 
-/**
- * The places `said` names, in the order it first names them: a place's name or one of its other names, whole words with the capital, at least
- * 3 letters; an other name two places share names neither. A town's part ("Shackles City / Veil Market") is looked for only with `parts`: else the town is.
- */
-export function namedIn(said, places, { parts = false } = {}) {
+// The places `said` names, in the order it first names them: a place's name or one of its other names, whole words with the capital, at least
+// 3 letters; an other name two places share names neither. A town's part ("Shackles City / Veil Market") is not looked for: the town is.
+function namedIn(said, places) {
     const text = fold(said);
     if (!text.trim()) return [];
     const owners = new Map();
     for (const place of places) for (const alias of new Set((place.aliases ?? []).map(fold))) owners.set(alias, (owners.get(alias) ?? 0) + 1);
     const found = [];
     for (const place of places) {
-        if (!parts && place.name.includes('/')) continue;
+        if (place.name.includes('/')) continue;
         let first = -1;
         for (const name of [place.name, ...(place.aliases ?? [])]) {
             const folded = fold(name);

@@ -43,6 +43,24 @@ test('places the message and the last reply name are told too: at most three, in
     assert.equal(told('Auvoth / Back Lane', 'What is Auvoth?').named, '', 'already told as Here');
 });
 
+test('a name that only points at a town is not told as the town; a spot in a district is told by the district', () => {
+    for (const spot of ['Auvoth Road', 'Wilds north of Auvoth', 'Auvoth Reach', 'Coinwater Road Camp']) assert.equal(told(spot).here, '', spot);
+    for (const spot of ['Auvoth / Pale Market / Dead Lane', 'Auvoth · Pale Market']) assert.equal(told(spot).here, 'Here: Auvoth / Pale Market — Monthly salvage auction.', spot);
+    for (const spot of ['Blue Inn in Auvoth', 'Auvoth (Gatehouse)', 'Auvoth — Back Room']) assert.match(told(spot).here, /^Here: Auvoth — /, spot);
+});
+
+test('the longest name counts; an other name two places share, or a lone one that starts a sentence, names nobody', () => {
+    const more = [{ name: 'Auvoth Depths', kind: 'dungeon', x: 59, y: 111, note: 'Stacked worlds.' }, { name: 'Shackles City', aliases: ['Shackles'], kind: 'city', x: 1, y: 1, note: 'Free city.' },
+        { name: 'Aton / Market', aliases: ['Market Square'], kind: 'district', x: 2, y: 2, note: 'One.' }, { name: 'Bton / Market', aliases: ['Market Square'], kind: 'district', x: 3, y: 3, note: 'Two.' }];
+    PACK.places.push(...more);
+    try {
+        assert.equal(told('Shorn', 'Down the Auvoth Depths.').named, 'Mentioned: Auvoth Depths — Stacked worlds.');
+        assert.equal(told('Shorn', 'We wait. Shackles clinked at his wrists.').named, '');
+        assert.equal(told('Shorn', 'We sail for Shackles.').named, 'Mentioned: Shackles City — Free city.');
+        for (const here of ['Shorn', 'Aton / Market']) assert.equal(told(here, 'To the Market Square.').named, '', here);
+    } finally { PACK.places.splice(-more.length); }
+});
+
 test('a long line is cut at a whole word within its room', () => {
     const { here } = told('Longtown');
     assert.ok(here.length <= 361 && /(?:salt|fish|and|rope)…$/.test(here), here);

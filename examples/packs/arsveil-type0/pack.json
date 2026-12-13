@@ -10529,7 +10529,7 @@
 					"Kettle Row",
 					"Westgate"
 				],
-				"text": "Thousand Sails: capital of the River Confederacy in all but name, council seat and river-fleet hub, on islands and quays where the Grand Vein meets the Ledger River; masts thick as a forest. What moves by water between Highmark, the Ledger towns and the eastern sea is weighed, taxed, sold or argued over here.\nRule: the River Council, slowly and by vote, at Council Quay. Delegates, merchant houses and halfling guilds trade votes openly. Between votes the toll judges, lockmasters and river admirals each run their own ground, and a paper from one is not always honoured by the next.\nLaw: contracts first. A sealed and witnessed paper is enforced on anyone, a spoken promise on no one. The Quay Watch holds the bridges, locks and gates for the Council and looks hardest where a toll is owed; the houses on Charter Rise keep their own guards; poor wards settle their own quarrels until the trouble touches cargo.\nComing and going: by boat through Lockhead, by land through Westgate. Goods pay toll both ways, and the land gate is chained at dusk.\nWards: Council Quay (government, courts), Grand Bazaar (trade), Charter Rise (wealth, foreign agents), River Yard (the fleet), Lockhead (locks, barges), Kettle Row (halflings, food, beds), Westgate (carters), Hulkrow (the poor).\nLiving here: everything is for sale; every sale is witnessed and every coin weighed. Work by the day on the quays, by the voyage on the barges, by contract for the rest. News from every river arrives here first, and criers read the votes aloud.\nVisitors notice: noise at every hour, the smell of fish and tar, a dozen tongues on one bridge, halfling cooks on every corner. Locals complain: tolls, councillors who never agree, fevers that start in Hulkrow."
+				"text": "Thousand Sails: capital of the River Confederacy in all but name, council seat and river-fleet hub, on islands and quays where the Grand Vein meets the Ledger River; masts thick as a forest. What moves between the Highmark road, the Ledger towns and the eastern sea is weighed, taxed, sold or argued over here.\nRule: the River Council, slowly and by vote, at Council Quay. Delegates, merchant houses and halfling guilds trade votes openly. Between votes the toll judges, lockmasters and river admirals each run their own ground, and a paper from one is not always honoured by the next.\nLaw: contracts first. A sealed and witnessed paper is enforced on anyone, a spoken promise on no one. The Quay Watch holds the bridges, locks and gates for the Council and looks hardest where a toll is owed; the houses on Charter Rise keep their own guards; poor wards settle their own quarrels until the trouble touches cargo.\nComing and going: by boat through Lockhead, by land through Westgate. Goods pay toll both ways, and the land gate is chained at dusk.\nWards: Council Quay (government, courts), Grand Bazaar (trade), Charter Rise (wealth, foreign agents), River Yard (the fleet), Lockhead (locks, barges), Kettle Row (halflings, food, beds), Westgate (carters), Hulkrow (the poor).\nLiving here: everything is for sale; every sale is witnessed and every coin weighed. Work by the day on the quays, by the voyage on the barges, by contract for the rest. News from every river arrives here first, and criers read the votes aloud.\nVisitors notice: noise at every hour, the smell of fish and tar, a dozen tongues on one bridge, halfling cooks on every corner. Locals complain: tolls, councillors who never agree, fevers that start in Hulkrow."
 			},
 			{
 				"title": "Hulkrow",
@@ -16988,7 +16988,7 @@
 				},
 				"effects": {
 					"powers": {
-						"river-council": -2
+						"river-council": -1
 					}
 				},
 				"summary": "The River Council sits three nights over one toll and rises without a vote, and all Thousand Sails is told whose fault it was."
@@ -17030,7 +17030,7 @@
 					"summer"
 				],
 				"chance": "35% per season",
-				"cooldown": "1 season per place",
+				"cooldown": "1 year per place",
 				"likelier_if": {
 					"near:@region": "×3"
 				},
@@ -17060,9 +17060,6 @@
 					"near:@region": "×3"
 				},
 				"effects": {
-					"powers": {
-						"river-council": -3
-					},
 					"set": [
 						"unrest@thousand-sails: 10 days"
 					]
