@@ -20,7 +20,7 @@ test('looks: sets the apparent age anew, with the look, and says so; replay equa
     assert.equal(her(s).fieldChangeMessages.apparentAge, at);
     assert.match(told(s), /Ys: now looks ~14/);
     await s.say(['~ npc Ys | looks: early teens']);
-    assert.equal(her(s).apparentAge, 'early teens', 'plain words stay as written');
+    assert.equal(her(s).apparentAge, '~13', 'a teen\'s words are kept as a number (rule mark youngLooks)');
     const live = snap(s);
     s.host.store.rebuild();
     assert.equal(snap(s), live);

@@ -42,7 +42,7 @@ export function createWrittenBox({ box, line, job, current, onWritten = () => {}
         if (!current()) return false;
         if (job()?.key !== mine.key) { tell(TEXT.changed); return false; }
         if (touched || box.value !== shown) { tell(TEXT.edited); return false; }
-        if (!out.ok) { tell(TEXT[out.why] ?? TEXT.missing); return false; }
+        if (!out.ok) { tell(out.said ? `${out.said} This is the prompt built by rule.` : TEXT[out.why] ?? TEXT.missing); return false; }
         box.value = out.positive;
         tell(TEXT.done);
         onWritten(out.positive, mine.key);

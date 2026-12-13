@@ -1,4 +1,4 @@
-// The Dark Fantasy Mix style: the approved text by the person's gender, the rule-built prompt with a general pose and crop, and what is left out for someone who is not clearly an adult.
+// The Dark Fantasy Mix style: the approved text by the person's gender, the rule-built prompt with a general pose and crop, and what is left out for someone called a child or under 18.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -28,7 +28,7 @@ test('the women\'s and the men\'s style text is the approved one, word for word'
 });
 
 test('no gender, another gender and a child get the neutral face, never a beard', () => {
-    for (const npc of [person({ gender: '' }), person({ gender: 'nonbinary' }), person({ gender: 'male', age: '12' })]) {
+    for (const npc of [person({ gender: '' }), person({ gender: 'nonbinary' }), person({ gender: 'male', age: '12' }), person({ age: '40', species: 'human child' })]) {
         const text = styleOf(mix({ ...npc, appearance: 'Red hair' }).positive);
         assert.match(text, /^Style: dark-fantasy anime illustration that mixes two finishes\. The face and hair are pure anime: clean anime features/);
         assert.doesNotMatch(text, /beard|blush|half-lidded/);
@@ -53,8 +53,8 @@ test('the rule-built prompt of an adult has the pose and the crop, in plain pros
     assert.match(before(mix(person(), { composition: 'Sitting on a wall' }).positive), /shaping the form\. Sitting on a wall\./, 'the reader\'s own composition is kept');
 });
 
-test('someone not clearly an adult has no word for the body\'s shape in the whole prompt or in what the quick model is sent', () => {
-    for (const ages of [{ age: '14' }, { age: '611', apparentAge: '12' }, { age: 'ageless' }, { age: '' }, { age: '30', apparentAge: 'looks 9' }, { age: '~19' }]) {
+test('someone called a child or under 18 has no word for the body\'s shape in the whole prompt or in what the quick model is sent', () => {
+    for (const ages of [{ age: '14' }, { age: '611', apparentAge: '12' }, { age: '30', apparentAge: 'looks 9' }, { age: '30', species: 'human child' }]) {
         const made = mix(person({ ...ages, role: 'a curvy dancer, quick on her feet', mood: 'proud of her bust', location: 'the hall, at chest height', portraitPromptPositive: 'narrow waist, a red scarf' }), { useLocation: true, composition: 'hips to crown, by a window' });
         const told = made.positive;
         assert.equal(hasBodyWords(before(told)), false, told);
@@ -70,9 +70,7 @@ test('someone not clearly an adult has no word for the body\'s shape in the whol
 test('a form\'s own look and the pack cast are judged the same way', () => {
     for (const npc of CAST) {
         const made = mix(npc);
-        const adult = !['Wisp-on-Glass', 'Elwyn'].includes(npc.name); // ("ageless"; looks "~19")
-        assert.equal(made.description.standing === 'adult', adult, npc.name);
-        if (!adult) assert.equal(hasBodyWords(before(made.positive)), false, npc.name);
+        assert.equal(made.description.standing, 'adult', npc.name);
     }
     const form = normalizeNpcRecord({ name: 'Ren', age: '14', gender: 'male', currentForm: 'Wolf', appearanceForms: [{ name: 'Wolf', body: 'own', appearance: 'A broad-chested grey wolf, yellow eyes' }] });
     assert.doesNotMatch(mix(form).positive, /chest/);

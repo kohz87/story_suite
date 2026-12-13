@@ -244,4 +244,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 13 Dec) `~ place Name | about: …` says what a new place is; the map saves it at the place's visit and shows it (scene/place.js, the atlas's
     // capture-parts/places.js). Static: an older reply's label stays unused.
     placeAbout: () => false,
+    // (owner, 13 Dec) `~ npc Name | looks: early teens` (a child's or a teen's words, in `gender:` too) keeps a number under 18, never words the dossier loses
+    // on save (NPC State core/core-identity-parts/age-young.js). Static: an older reply's words are kept as they were.
+    youngLooks: () => false,
 });

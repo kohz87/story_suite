@@ -85,11 +85,11 @@ export function portraitRows() {
       hint: 'Fantasy Anime is the built-in one', reset: DEFAULTS, optionsOf: b => [...BUILT_IN.map(([, p]) => p.label), ...current(b).presets.map(customLabel)],
       read: b => { const now = current(b); return now.theme === 'custom' ? customLabel(now.active) : PORTRAIT_THEME_PRESETS[now.theme].label; }, write: pickStyle,
     }),
-    row(G, 'prompt', 'area', 'Prompt', { hint: 'The style text added to every portrait', read: b => current(b).positive, write: (v, b) => edit('positive', true)(cut(v, PORTRAIT_STYLE_PROMPT_LIMIT), b) }),
+    row(G, 'prompt', 'area', 'Prompt', { hint: 'The style text added to every portrait. Changing it makes a custom preset; from Dark Fantasy Mix, that one has no written description', read: b => current(b).positive, write: (v, b) => edit('positive', true)(cut(v, PORTRAIT_STYLE_PROMPT_LIMIT), b) }),
     row(G, 'leaveOut', 'area', 'Leave out', { hint: 'Optional: only some image models use it', read: b => current(b).negative, write: (v, b) => edit('negative', true)(cut(v, PORTRAIT_STYLE_PROMPT_LIMIT), b) }),
     row(G, 'composition', 'txt', 'Composition', { read: b => current(b).composition, write: (v, b) => edit('composition')(cut(v, PORTRAIT_COMPOSITION_PROMPT_LIMIT), b) }),
     row(G, 'promptFormat', 'sel', 'Prompt format', {
-      hint: 'A character card can recommend one', options: FORMATS.map(f => f[0]), read: b => FORMATS.find(f => f[1] === current(b).promptFormat)[0],
+      hint: 'A character card can recommend one. Dark Fantasy Mix always uses plain language', options: FORMATS.map(f => f[0]), read: b => FORMATS.find(f => f[1] === current(b).promptFormat)[0],
       write: (v, b) => { const hit = FORMATS.find(f => f[0] === v); return hit ? edit('promptFormat')(hit[1], b) : null; },
     }),
     row(G, 'savedPortraitPresets', 'btn', 'Saved portrait presets', {

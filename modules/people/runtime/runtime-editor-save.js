@@ -2,6 +2,7 @@
    graph, branch checkpoint and persistence path. Split unchanged from runtime-editor.js with the
    same rt/deps closure state and live helper references supplied by createEditorPart. */
 import { getContext } from '../../../../../../extensions.js';
+import { youngAge } from '../core/core-identity-parts/age-young.js';
 import { EDITOR_FIELDS, editorManualMemories, editorProfileLocks, settleEditorSave, untouchedEditorFields } from '../dossier/dossier-edit.js';
 import { DEFAULT_RELATIONSHIP, IMPORTANT_MEMORY_LIMIT, KEY_RELATIONSHIP_LIMIT, BEHAVIOR_PROFILE_LIMIT, inferNpcIdentityKind, normalizeRelationshipProgress, inferManualRelationshipMilestones, normalizeRelationshipEvidence, relationshipEventMessage, npcMatchesLabel, normalizeName, normalizeGender, normalizeNpcRecord, PORTRAIT_NPC_PROMPT_LIMIT } from '../core/core.js';
 import { applyNpcBirthdayUpdate, normalizeBirthDate, reanchorDerivedBirthYearFromAge } from '../birthday/birthday.js';
@@ -56,7 +57,7 @@ export function createEditorSave(rt, deps, helpers) {
             gender: untouched.has('gender') ? current.gender : normalizeGender(editorControl('gender')),
             homeBase: editorText('homeBase'),
             age: editorText('age'),
-            apparentAge: editorText('apparentAge'),
+            apparentAge: (!untouched.has('apparentAge') && youngAge(editorText('apparentAge'))) || editorText('apparentAge'),
             personality: editorText('personality'),
             speech: editorText('speech'),
             behaviorProfile: editorList('behaviorProfile', BEHAVIOR_PROFILE_LIMIT),

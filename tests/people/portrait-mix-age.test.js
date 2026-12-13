@@ -1,56 +1,52 @@
-// Who is told of as an adult in a Dark Fantasy Mix portrait, read from the many ways an age is written, and the words for a body's shape taken out for everyone else.
+// Who a Dark Fantasy Mix portrait may tell the figure of (a child's word or an age under 18 anywhere: no; everyone else: yes), and the words for a body's shape taken out for the first.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ageStanding, portraitAgeStanding } from '../../modules/people/portrait/mix/age-standing.js';
-import { normalizeNpcRecord } from '../../modules/people/core/core.js';
+import fs from 'node:fs';
+import { portraitAgeStanding } from '../../modules/people/portrait/mix/age-standing.js';
 import { dropBodyWords, hasBodyWords } from '../../modules/people/portrait/mix/body-words.js';
+import { CAST } from './helpers/type0-cast.js';
 
-const each = (want, list) => { for (const age of list) assert.equal(ageStanding(age), want, `"${age}"`); };
+const is = (want, list) => { for (const person of list) assert.equal(portraitAgeStanding(person), want, JSON.stringify(person)); };
+const ages = (want, list) => is(want, list.flatMap(age => [{ age }, { apparentAge: age }]));
 
-test('ages that are clearly 18 or over', () => each('adult', ['18', '24', 24, 'mid-20s', 'mid 20s', 'Mid–20s', 'early twenties', 'late twenties', '30s', '~25', 'about 25', 'looks about 30', 'over 20', '20+',
-    '18-25', '30 to 40', 'eighteen', 'twenty-one', '25 years', '25yo', '1,200 years old', '611 years, looks 30', '611, looks mid-20s', 'adult', 'young adult', 'middle-aged', 'elderly', 'centuries', 'Age: 25']));
+test('an age or apparent age with a part under 18 or a child\'s word', () => ages('minor', ['17', 9, '0', '17.5', 'seventeen', '~14', '16 y.o.', '15ish', 'looks about 12', '611 years, looks 12', '25 / looks 14', '25…14', '25 14', '25 (14)', '20 or 12', '16-19', '20-4', 'over 12', 'teens', 'late teens', 'tween',
+    'a young girl', '10s', 'one year old', 'centuries old, looks like a child', '200; body of a twelve year old', '120 (about 12 in human years)', 'nearly 18', 'not yet 18', 'not yet 20', '<18', '18 soon', '17 going on 18', '20 but acts 12', '6 months', '18 moons', 'a minor', 'girlish', 'XVII', '１４', '١٤',
+    '30 (подросток)', '30 (выглядит на двенадцать)', 'семнадцать', '25 (少女)', '25 - 十四', '十歳', '九岁', '子供', '소녀', '열두 살']));
 
-test('ages with a part under 18 are a child\'s, whatever the other part says', () => each('minor', ['17', 'seventeen', '9', '0', '~14', 'looks 9', 'looks about 12', '611 years, looks 12', '25 / looks 14', 'mid-30s (looks 15)', '16-19', '16 to 30',
-    'teen', 'teens', 'late teens', 'mid-teens', 'teenager', 'child', 'a young girl', '10s', 'centuries old, looks like a child', '120 (about 12 in human years)']));
+test('any other age, also one it cannot read', () => ages('adult', ['', null, undefined, '?', 'unknown', '18', 24, 'mid-20s', 'mid-to-late 20s', '30s', '~18', '~25', 'over 20', '18-25', 'eighteen', 'twenty-one', 'twenty-something', '30ish', '25 summers', '24 years, 3 months', '24 (as of the 3rd of Frostmoon)', '1,200 years old',
+    'one hundred and twelve', 'three hundred', 'two hundred and five', 'three centuries', 'several hundred years', 'ageless', 'immortal', '611, looks mid-20s', '120 (about 25 in human years)', '２５', 'young', 'young adult', 'young woman', 'middle-aged', 'XXV', 'восемнадцать', '二十四', '三十歳', '서른 살']));
 
-test('an age that cannot be read, or is only nearly 18, is never an adult\'s', () => each('unknown', ['ageless', 'unknown', '?', 'immortal', 'timeless, looks 25', 'nearly 18', 'almost 18', 'under 25', 'not 18', '17 going on 18', '18 next week', '20 but acts 12', 'mid-20s in body, 8 in mind',
-    '~18', '~19', 'about 19', '25, looks younger', '6 months', '300 months', 'up to 30', 'less than 20', 'young woman', '-5', '1 8', 'hundreds']));
+test('a child\'s word or an age under 18 in any field takes the figure out, whatever else is said', () => is('minor', [
+    ...['The miller\'s wife\'s boy, small for his age', 'A girl in a woman\'s coat', 'The widow\'s son, a lad with red hair', 'Raised by an old woman; a thin child', 'A grown woman with the face of a child', 'Human woman, about 16, tall', 'A woman of sixteen', 'Looks twelve. Silver hair.',
+        'Appears no older than thirteen', '12yo elf', 'An elf woman, twelve years old', 'A fourteen-year-old swordswoman', 'An elf of twelve years, silver hair', 'apparent age 12', 'In her early teens, a fisherman\'s daughter', 'In her seventeenth summer', 'Not yet eighteen', 'A teenage runner', 'prepubescent', 'a tween elf', 'loli', 'a wee lass',
+        'An elf in her childhood years', 'A little one, milk teeth', 'Девочка лет', '少女, silver hair', '女の子', '어린 엘프', 'A mother with two children', 'A woman; a locket with her child\'s hair'].map(appearance => ({ age: '40', appearance })),
+    ...['child oracle', 'child-goddess', 'a schoolgirl', 'a serving girl', 'former stable boy', 'a twelve-year-old princess', 'teaches children'].map(role => ({ age: '24', role, appearance: 'Human woman' })),
+    { name: 'Frightened girl' }, { species: 'human child' }, { species: 'elf (child)' }, { age: '24', gender: 'girl' }, { gender: 'female child' }, { overallAppearance: 'A small boy', appearance: 'a wool coat' },
+    { age: '30', appearance: 'Human woman', currentForm: 'Child form' }, { age: '30', currentForm: 'Younger self', appearanceForms: [{ name: 'Younger self', appearance: 'Looks ten, silver hair' }] }, { age: '30', portraitPromptPositive: 'looks twelve' },
+    { age: '16', apparentAge: '25' }, { age: '611', apparentAge: '12', appearance: 'Elf woman' }, { age: '611', background: 'Cursed to keep the body of a child of ten.' }, { age: '611', personality: 'has the mind and body of a twelve-year-old' },
+]));
 
-test('no age given says nothing', () => each('', ['', '  ', null, undefined]));
+test('everyone else counts as an adult, with or without an age or a word that says so', () => is('adult', [{}, { age: '611' }, { age: 'ageless', species: 'elf' }, { appearance: 'A hooded figure' }, { age: '150', apparentAge: '~24' }, { role: 'a swordswoman' }, { appearance: 'human, about 22, 160 cm tall' }, { appearance: 'One of the guards, looks like one of the old north' },
+    { age: '34', appearance: 'A boyish grin, stubble' }, { age: '30', background: 'Orphaned as a child, raised by the Wardens.' }, { age: '30', currentForm: 'Wolf', appearanceForms: [{ name: 'Wolf', appearance: 'A grey wolf' }, { name: 'Child', appearance: 'a child' }] }]));
 
-test('a person is an adult only when every age given is, and nothing else says a child', () => {
-    const is = (want, person) => assert.equal(portraitAgeStanding(person), want, JSON.stringify(person));
-    is('adult', { age: '24' });
-    is('adult', { apparentAge: 'mid-20s' });
-    is('adult', { age: '611', apparentAge: 'mid-20s' });
-    is('unknown', {});
-    is('unknown', { age: '', apparentAge: ' ' });
-    is('unknown', { age: 'ageless', apparentAge: 'mid-20s' });
-    is('unknown', { age: '24', apparentAge: 'ageless' });
-    is('minor', { age: '611', apparentAge: '12' });
-    is('minor', { age: '16', apparentAge: '25' });
-    is('minor', { age: 16, apparentAge: 'mid-20s' });
-    is('unknown', { age: '!', apparentAge: 'mid-20s' });
-    is('minor', { age: '24', gender: 'girl' });
-    is('minor', { age: '24', appearance: 'A 14-year-old with red hair' });
-    is('unknown', { age: '24', appearance: 'A teenage runner with red hair' });
-    is('unknown', { age: '24', role: 'a schoolgirl' });
-    is('adult', { age: '24', appearance: 'Baby blue eyes, kid gloves' });
+const pack = JSON.parse(fs.readFileSync(new URL('../../examples/packs/arsveil-type0/pack.json', import.meta.url), 'utf8'));
+// A world person as the dossier the story makes of them: the look and the age their lore entry gives.
+const WORLD = pack.content.lore.filter(entry => entry.portrait).map(({ title, text }) => {
+    const appearance = /Appearance: ([^\n]*)/.exec(text)?.[1] ?? '';
+    const age = /\babout (\d+)/.exec(appearance)?.[1] ?? /, (\d+)\)/.exec(text)?.[1] ?? (/ageless/.test(appearance) ? 'ageless' : '');
+    return { title, appearance, age };
 });
 
-// NPC State's own reader of apparent ages turns words into a number: "young child" into one from ~18 to ~29.
-test('a stored apparent age that may have been "young child" is an adult\'s only beside a real age that agrees', () => {
-    const is = (want, person) => assert.equal(portraitAgeStanding(person), want, JSON.stringify(person));
-    for (const name of ['Mira', 'Ann', 'Bo', 'Cal', 'Dee', 'Eve', 'Fay', 'Gus', 'Hal', 'Ida', 'Jon', 'Kit']) {
-        for (const words of ['young child', 'young girl', 'small child', 'child', 'teen', 'toddler', 'young']) {
-            for (const age of ['', '611']) assert.notEqual(portraitAgeStanding(normalizeNpcRecord({ name, age, apparentAge: words })), 'adult', `${name}, ${age || 'no age'}, ${words}`);
-        }
-    }
-    is('adult', { age: '24', apparentAge: '~24' });
-    is('adult', { age: 'mid-30s', apparentAge: '~26' });
-    is('adult', { age: '611', apparentAge: '~35' });
-    is('unknown', { age: '', apparentAge: '~24' });
-    is('unknown', { age: '150', apparentAge: '~24' });
+test('the pack\'s cast and world people all count as adults', () => {
+    assert.deepEqual([CAST.length, WORLD.length], [11, 52]);
+    assert.deepEqual([...CAST, ...WORLD].filter(person => portraitAgeStanding(person) !== 'adult').map(person => person.name ?? person.title), []);
+});
+
+// (the reviewer's lists)
+test('the words for a body are found however they are said', () => {
+    for (const text of ['boobs', 'a round ass', 'huge tits', 'booty', 'well-developed', 'womanly shape', 'generous proportions', 'full C cup', 'C-cup', 'DD cup', 'a gown that hugs her', 'athletic', 'toned', 'flat stomach', 'small-framed', 'cut low', 'a short skirt', 'nightgown', 'pear-shaped', 'slender elf', 'tight dress', 'a cinched middle']) assert.equal(hasBodyWords(text), true, text);
+    assert.equal(dropBodyWords('An athletic, toned elf, well-developed for her age. Red hair.'), 'Red hair.');
+    assert.equal(dropBodyWords('Wears a tight dress that hugs her, a short skirt and a nightgown. Red hair.'), 'Red hair.');
 });
 
 test('every phrase about the shape of a body is found and taken out with its own adjectives, and the rest stays', () => {

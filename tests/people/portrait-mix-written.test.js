@@ -22,9 +22,9 @@ test('an adult\'s request asks for 90 to 170 words, the build in its own sentenc
     assert.doesNotMatch(prompt, /Clover|Inkwell/);
 });
 
-test('for someone not clearly an adult it asks for face, hair, clothes and place with a plain pose, and is sent no word for the body', () => {
-    const { system, prompt, standing } = described(castMember('Wisp-on-Glass'));
-    assert.equal(standing, 'unknown');
+test('for someone called a child or under 18 it asks for face, hair, clothes and place with a plain pose, and is sent no word for the body', () => {
+    const { system, prompt, standing } = described({ ...castMember('Wisp-on-Glass'), species: 'spiritfolk child' });
+    assert.equal(standing, 'minor');
     assert.match(system, /Describe the face, the hair, the clothes and the place only/);
     assert.match(system, /The pose is plain and natural/);
     assert.doesNotMatch(system, /torso|hips|their build;|shapes the form/);
@@ -32,12 +32,12 @@ test('for someone not clearly an adult it asks for face, hair, clothes and place
     assert.doesNotMatch(prompt, /Temper|Mood now/);
     assert.match(described({ ...castMember('Clover Inkwell'), mood: 'cheerful' }).prompt, /Mood now: cheerful[\s\S]*Temper/, 'an adult\'s mood and temper shape the pose');
     assert.doesNotMatch(described({ ...castMember('Clover Inkwell'), age: '15', mood: 'flirtatious' }).prompt, /flirt|Temper|Mood/);
-    assert.equal(describeRequest({}, {}).system, system, 'with nothing known the plain request is the one used');
+    assert.equal(describeRequest({}, {}).system, system, 'without a standing the plain request is the one used');
 });
 
 test('an answer is taken as plain prose: thinking, headings, quotes, heights and a style of its own are cleaned away', () => {
     const said = `<think>hips and bust</think>**Description:** "${DESCRIPTION.replace('young woman who', 'young woman, about 155 cm tall, who')} Style: oil painting, 8k."`;
-    const read = readDescription(said, { standing: 'unknown' });
+    const read = readDescription(said, { standing: 'minor' });
     assert.equal(read.ok, true);
     assert.equal(read.text, DESCRIPTION.replace('young woman who', 'young woman, who'));
     assert.equal(readDescription(DESCRIPTION.replace('young woman who', 'young woman, 5\'4" tall, who'), {}).text, read.text);
@@ -46,10 +46,10 @@ test('an answer is taken as plain prose: thinking, headings, quotes, heights and
     assert.equal(readDescription(`${DESCRIPTION} And then she`, { standing: 'adult' }).text, DESCRIPTION, 'a cut-off last sentence goes');
 });
 
-test('an empty, short or refusing answer is not used, and one with a word for the body is not used for someone not clearly an adult', () => {
+test('an empty, short or refusing answer is not used, and one with a word for the body is not used for someone called a child or under 18', () => {
     for (const text of ['', '   ', null, 'I cannot do that.', '<think>long</think>']) assert.deepEqual(readDescription(text, { standing: 'adult' }), { ok: false, why: 'empty' });
     const shaped = DESCRIPTION.replace('She wears', 'She is slender, with narrow hips. She wears');
-    for (const standing of ['minor', 'unknown', undefined]) assert.deepEqual(readDescription(shaped, { standing }), { ok: false, why: 'body' });
+    for (const standing of ['minor', undefined]) assert.deepEqual(readDescription(shaped, { standing }), { ok: false, why: 'body' });
     assert.equal(readDescription(shaped, { standing: 'adult' }).ok, true);
 });
 
@@ -77,6 +77,10 @@ test('no host, a failed call and an empty one are each told apart, and nothing t
     assert.equal(await of(async () => ({ ok: false, text: '', error: 'EMPTY' })), 'empty');
     assert.equal(await of(async () => ({ ok: true, text: 'No.' })), 'empty');
     assert.equal(createDescriber(() => null)(null), null);
+});
+
+test('the host\'s own message is kept for a missing profile, a timeout and a busy module', async () => {
+    for (const error of ['NO_PROFILE', 'TIMEOUT', 'BUSY']) assert.deepEqual(await createDescriber(async () => ({ ok: false, text: '', error, message: `The host on ${error}.` }))(described(castMember('Arn'))).write(new AbortController().signal), { ok: false, why: 'missing', said: `The host on ${error}.` });
 });
 
 test('asked anew on the host\'s real model calls, the first call is stopped and the second is not refused as busy', async () => {

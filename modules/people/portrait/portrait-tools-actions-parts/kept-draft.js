@@ -2,6 +2,7 @@
    writes for a style that has one. */
 import { activeChatKey, api, currentSessionIs, draftKey, keepPromptDraft, promptDrafts } from '../../tools/tools-core.js';
 import { createWrittenBox } from '../mix/written-box.js';
+import { portraitGenerationAvailable } from '../portrait-tools-targets-parts/target-ui.js';
 
 // A portrait target is the main portrait ('') or one named appearance form. Each target keeps its
 // own prompt draft so a form starts from that form's accepted appearance.
@@ -46,7 +47,7 @@ export function takeBuiltPrompts(session, prompts) {
     return true;
 }
 
-/** Joins an opened portrait manager to the written description: asks for one unless the boxes opened with a kept draft (`draft`: currentDraft's answer). */
+/** Joins an opened portrait manager to the written description: asks for one unless the boxes opened with a kept draft (`draft`: currentDraft's answer) or Generate portraits is off. */
 export function wireWrittenPrompt(session, overlay, draft) {
     session.writtenBox = createWrittenBox({
         box: overlay?.querySelector('#people_tools_positive'),
@@ -60,5 +61,8 @@ export function wireWrittenPrompt(session, overlay, draft) {
     });
     session.onEnd = () => session.writtenBox.stop();
     if (draft.written) session.automatic = { positive: draft.positive, negative: draft.negative, written: draft.written };
-    else if (!draft.kept && describeJob(session.npcId, session.form)) takeBuiltPrompts(session, draft);
+    else if (!draft.kept && describeJob(session.npcId, session.form)) {
+        if (portraitGenerationAvailable()) takeBuiltPrompts(session, draft);
+        else session.automatic = { positive: draft.positive, negative: draft.negative, written: '' };
+    }
 }

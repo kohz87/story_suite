@@ -1,5 +1,4 @@
-/* The quick model's request for a written picture description (the Dark Fantasy Mix style), and the reading of its answer. For someone who is not clearly
-   an adult neither the request nor an accepted answer holds a word about the body's shape. */
+/* The quick model's request for a written picture description (the Dark Fantasy Mix style), and the reading of its answer. For someone called a child or under 18 neither the request nor an accepted answer holds a word about the body's shape. */
 import { cleanText } from '../../core/core-text.js';
 import { hasBodyWords } from './body-words.js';
 
@@ -27,7 +26,7 @@ const PLAIN = [
 ];
 
 /** `person`: the resolved dossier (already without body words when `standing` is not 'adult') → { system, prompt }. */
-export function describeRequest(person = {}, { standing = 'unknown', gender = '', mood = '', place = '' } = {}) {
+export function describeRequest(person = {}, { standing = 'minor', gender = '', mood = '', place = '' } = {}) {
     const adult = standing === 'adult';
     const age = [cleanText(person.apparentAge, 80) && `looks ${cleanText(person.apparentAge, 80).replace(/^looks?\s+/i, '')}`, cleanText(person.age, 80) && `is ${cleanText(person.age, 80)}`].filter(Boolean).join(', ');
     const rows = [
@@ -53,7 +52,7 @@ const FEET = /,?\s*\b(?:(?:and|is|stands|standing|at)\s+)?(?:(?:about|around|rou
 const countWords = text => text.split(/\s+/).filter(Boolean).length;
 
 /** The model's answer → { ok: true, text } (one clean paragraph) or { ok: false, why: 'empty' | 'body' }. */
-export function readDescription(answer, { standing = 'unknown' } = {}) {
+export function readDescription(answer, { standing = 'minor' } = {}) {
     let text = String(answer ?? '').replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, ' ').replace(/```[a-z]*/gi, ' ').replace(/[*_#]{1,3}/g, '');
     const begins = text.search(/\bA vertical 9:16 portrait of\b/i);
     text = (begins > 0 ? text.slice(begins) : text.replace(/^\s*(?:here(?: is|'s)[^\n:]*|(?:the )?(?:picture )?description|prompt)\s*:\s*/i, ''));

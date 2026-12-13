@@ -12,7 +12,7 @@ const OPENING = [
 const FACE = Object.freeze({
     female: 'soft anime features with smooth, clean skin, a faint blush, a tiny, lightly drawn nose, a small closed mouth, and narrow, half-lidded almond eyes with softly glowing, detailed irises under dark lashes',
     male: 'handsome anime features with a strong jaw under the beard, lightly weathered but cleanly drawn skin, and narrow eyes with softly glowing, detailed irises',
-    // No or another gender, and anyone under 18: nothing that says a man or a woman, and no beard.
+    // No or another gender, and anyone with a child's word or an age under 18: nothing that says a man or a woman, and no beard.
     other: 'clean anime features with smooth, cleanly drawn skin, a small, lightly drawn nose, a closed mouth, and eyes with softly glowing, detailed irises under dark lashes',
 });
 
@@ -31,16 +31,16 @@ const FINISH = [
     'Eye-level camera',
 ].join('');
 const CROP = ', seen from the crown of the head to the hips,';
-// (someone who is not clearly an adult is told of without a word for the body: body-words.js)
+// (someone called a child or under 18 is told of without a word for the body: body-words.js)
 const PLAIN_CROP = ', a half-length view from the crown of the head down,';
 const ENDING = [
     ' the figure filling the width. ',
     'No bright or glossy finish, no flat cel-shaded clothing, no realistic face, no purple cast, no yellow or sepia cast, no text, no watermark.',
 ].join('');
 
-/** The style's text for a person: `gender` as normalizeGender writes it, `standing` as portraitAgeStanding does ('adult', 'minor' or 'unknown'). */
+/** The style's text for a person: `gender` as normalizeGender writes it, `standing` as portraitAgeStanding does ('adult' or 'minor'). */
 export function darkMixStyle(gender = '', standing = 'adult') {
-    const face = standing !== 'minor' && (gender === 'female' || gender === 'male') ? FACE[gender] : FACE.other;
+    const face = standing === 'adult' && (gender === 'female' || gender === 'male') ? FACE[gender] : FACE.other;
     return `${OPENING}${face}${FINISH}${standing === 'adult' ? CROP : PLAIN_CROP}${ENDING}`;
 }
 

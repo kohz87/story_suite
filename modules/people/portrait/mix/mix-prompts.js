@@ -14,11 +14,11 @@ const PLAIN_POSE = 'A vertical 9:16 portrait in a half-length view, a plain, nat
 
 const TEXTS = ['appearance', 'role', 'mood', 'location', 'species', 'race', 'age', 'apparentAge', 'personality', 'portraitPromptPositive'];
 // The person told without a word for the body's shape; a child is told as a boy or a girl.
-function plainPerson(npc, gender, standing) {
+function plainPerson(npc, gender) {
     const out = { ...npc };
     for (const field of TEXTS) if (typeof out[field] === 'string') out[field] = dropBodyWords(out[field]);
     if (hasBodyWords(out.name)) out.name = '';
-    if (standing === 'minor' && gender) out.gender = gender === 'male' ? 'boy' : 'girl';
+    if (gender) out.gender = gender === 'male' ? 'boy' : 'girl';
     return out;
 }
 
@@ -31,7 +31,7 @@ export function buildDarkMixPrompts(rawNpc, options, build) {
     const standing = portraitAgeStanding(rawNpc);
     const adult = standing === 'adult';
     const named = { ...rawNpc, portraitPromptPositive: extra };
-    const npc = adult ? named : plainPerson(named, gender, standing);
+    const npc = adult ? named : plainPerson(named, gender);
     const stylePositive = darkMixStyle(gender, standing);
     // The reader's own composition is kept after the style's pose; the default one ("upper body, centered") would fight it.
     const own = cleanText(options.composition ?? '', PORTRAIT_COMPOSITION_PROMPT_LIMIT);

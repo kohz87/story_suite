@@ -94,7 +94,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     }
     const aged = ctx.carrier?.rules?.includes('ageAnchor') === true;
     const storyCalendar = aged && fields.birthday !== undefined ? storyCalendarOf(ctx) : null;
-    for (const part of [lookField(fields, key), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier, ctx.carrier?.rules?.includes('skillsPass') === true), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields), renameField(fields, { key, people: ctx.read('people')?.npcs, players: world.players, aka: fields.aka })]) { Object.assign(set, part.set); problems.push(...part.problems); }
+    for (const part of [lookField(fields, key, { young: ctx.carrier?.rules?.includes('youngLooks') === true, held: dossier }), factFields(fields, dossier, lines, aged, storyCalendar), levelField(fields, dossier), abilityFields(fields, dossier, ctx.carrier?.rules?.includes('skillsPass') === true), akaField(fields, { key, people: ctx.read('people')?.npcs }), towardField(fields), renameField(fields, { key, people: ctx.read('people')?.npcs, players: world.players, aka: fields.aka })]) { Object.assign(set, part.set); problems.push(...part.problems); }
     // (rule mark npcForm, ./form.js: a named form takes the line's look; their own body leaves it as their own Look)
     const formed = fields.form !== undefined ? formFields(fields.form, set, dossier) : null;
     if (formed) { problems.push(...formed.problems); if (formed.takes) delete set.appearance; Object.assign(set, formed.set); }

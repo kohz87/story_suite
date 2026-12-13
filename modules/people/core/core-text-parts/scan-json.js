@@ -1,4 +1,5 @@
 /* Scanner JSON repair and parsing, with scan row key normalizing. */
+import { withYoungAge } from '../core-identity-parts/age-young.js';
 
 function stripTrailingJsonCommas(text) {
     let out = '';
@@ -145,7 +146,7 @@ function normaliseScanRow(row) {
     if (!row || typeof row !== 'object' || Array.isArray(row)) return row;
     const keys = Object.keys(row), hits = {};
     for (const key of keys) hits[cleanScanKey(key)] = (hits[cleanScanKey(key)] || 0) + 1;
-    return Object.fromEntries(keys.map(key => { const to = cleanScanKey(key); return [to && hits[to] === 1 && !keys.includes(to) ? to : key, row[key]]; }));
+    return withYoungAge(Object.fromEntries(keys.map(key => { const to = cleanScanKey(key); return [to && hits[to] === 1 && !keys.includes(to) ? to : key, row[key]]; })));
 }
 export const normaliseScanKeys = parsed => {
     for (const list of ['npcs', 'profileUpdates', 'profile_updates', 'keyRelationshipEdges', 'key_relationship_edges']) parsed[list] &&= Array.isArray(parsed[list]) ? parsed[list].map(normaliseScanRow) : parsed[list];
