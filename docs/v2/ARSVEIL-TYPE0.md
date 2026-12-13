@@ -1,6 +1,6 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.15). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.16). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven cast portraits, the 52 portraits of the named lore figures and the game pack. Importing `pack.json` alone brings no pictures.
 
@@ -13,6 +13,8 @@ The Auvoth Depths (pack 0.1.12) are a stack of worlds, not a cave. Each band is 
 The Depths feed Auvoth (pack 0.1.13). The city is too far north to farm; Guild provisioner crews bring up game, mana-moss and fruit from the Lanternwood and fish and pearl-shell from the Underbright Sea every day (lore "Depths Harvest"). When the seals strain, from December 611 on, the Seventh Seal Court shuts the gates, the harvest stops and bread and fodder cost double across the Auvoth Compact ("grain-dear"). There is no set length: the hunger lasts while the gates are shut, ends if the Sealwardens hold the breached seal, and otherwise ends when the story opens the gates again.
 
 Every place has a note (pack 0.1.14): a line on what it is and what you find there. Tap a place on the World map to read it; the narrator is told it too, for where you are and for places just mentioned.
+
+All 36 capitals and cities have lore of their own (pack 0.1.16).
 
 Thousand Sails (pack 0.1.15) is a capital: the River Council's seat, with eight districts, lore for the city and for Hulkrow, and four events of its own. After importing a new pack version, press **Update the lorebook** in Settings › Packs, or the narrator keeps the old lore.
 

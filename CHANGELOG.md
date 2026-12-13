@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.16: all 36 capitals and cities now have proper lore of their own (who rules, the law, roads, work, what is cheap or dear); import the pack again and press Update the lorebook.
 - The narrator is now told what the place you are in is, from the note on your map, and what places you or the story just mentioned are; your own "What it is" text counts too.
 - Arsveil-Type0 0.1.15: Thousand Sails is a proper capital, with fuller lore, five new districts and events of its own; import the pack again and press Update the lorebook.
 - World map: when the story makes up a new place, the narrator now writes a short line on what it is and what you can do there; you can write or change that line for any place under Edit.
