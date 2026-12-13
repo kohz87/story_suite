@@ -15,6 +15,7 @@ export { TERM_SEPARATORS } from './limits-parts/term-separators.js';
 export { NAMES_FIELDS, NAMES_LIMITS } from './limits-parts/names.js';
 export { MARKET_FIELDS, MARKET_LIMITS, MARKET_WORD } from './limits-parts/markets.js';
 export { TRADE_FIELDS, TRADE_LIMITS } from './limits-parts/trade.js';
+export { BEAST_LIMITS } from './limits-parts/beasts.js';
 export { STATIONS } from './limits-parts/recipes.js';
 export { DEFAULT_CRAFTS } from './limits-parts/crafts.js';
 export { METER_PRESET_FIELDS, METER_FIELDS, METER_STAGE_FIELDS, METER_LIMITS } from './limits-parts/meters.js';

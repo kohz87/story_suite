@@ -8,6 +8,7 @@
 // (a reader's correction, or the story's for a place no pack knows) win, then the pack's; coordinates the map placed itself (`auto`,
 // parent.js) give way to the pack's, and a child's follow its live parent (the parent's point plus the child's fixed offset).
 
+import { beastReader } from './beasts.js';
 import { tradeReader } from './trade.js';
 import { PACK_NODE, childOffset, cleanName, cleanWord, isRecord, keyOf, orderedPlaces, orderedRoutes, round3 } from './domain.js';
 
@@ -28,8 +29,9 @@ const DEFINITION_ID = /^pack\.[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const aboutOf = entry => ({
     note: typeof entry.note === 'string' ? entry.note.trim() : '',
     tags: (Array.isArray(entry.tags) ? entry.tags : []).filter(tag => typeof tag === 'string' && tag.trim()),
-    // (worked out when the pack's world is built: trade.js)
+    // (worked out when the pack's world is built: trade.js, beasts.js)
     ...(entry.trade ? { trade: entry.trade } : {}),
+    ...(entry.beasts ? { beasts: entry.beasts } : {}),
 });
 const positive = value => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null);
 
@@ -58,7 +60,7 @@ export function packWorld(query) {
     };
     const rawPlaces = read('places');
     const rawRoutes = read('routes');
-    // What its regions make and lack, and which kinds of place are settlements (trade.js).
+    // What its regions make and lack and what lives there, and which kinds of place are settlements (trade.js).
     const rawTrade = [read('regions', false), read('placeKinds', false)];
     // The packs answer with fresh copies each time, so what they gave is compared by content: the same content gives the world built
     // before (one slot; a pack installed, switched or changed gives other content and so a new build).
@@ -81,7 +83,9 @@ function sameJson(a, b) {
 let lastPackWorld = null;
 
 function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
-    const tradeOf = tradeReader(...rawTrade);
+    const trade = tradeReader(...rawTrade);
+    const beasts = beastReader(rawTrade[0]);
+    const livesOf = entry => ({ trade: trade(entry), beasts: beasts(entry) });
     const places = [];
     const candidates = [];
     const seen = new Set();
@@ -110,7 +114,7 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
             aliases: aliasNames.map(keyOf),
             aliasNames,
             hidden: entry.hidden === true || entry.secret === true,
-            ...aboutOf({ ...entry, trade: tradeOf(entry) }),
+            ...aboutOf({ ...entry, ...livesOf(entry) }),
         });
     }
     const routes = [];
@@ -121,7 +125,7 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
         if (!keyOf(from) || !keyOf(to) || keyOf(from) === keyOf(to)) continue;
         routes.push({ from, to, kind: cleanWord(entry.kind, { lower: true }), km: positive(entry.km), hours: positive(entry.hours) });
     }
-    return { places, routes, candidates, readable, tradeOf };
+    return { places, routes, candidates, readable, livesOf };
 }
 
 /**
@@ -131,7 +135,7 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
  * `{ id, from, to, kind, hours, km, source }` between place ids (`hours` from the story or the
  * pack, `km` from the pack; null when not given). `find` takes an id, a node id, a name or an alias.
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
- * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js).
+ * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js), `beasts`: the names of what lives there (beasts.js).
  * `hidden`: a pack's hidden or secret place the story has not reached; maps and search leave it out.
  */
 export function worldOf(atlas, pack = { places: [], routes: [] }) {
@@ -167,8 +171,8 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
             atlasId: own.id,
             aliases: byKeyOnce([...(from?.aliasNames ?? []), from?.name ?? '', ...Object.entries(atlas.keys ?? {}).filter(([, id]) => id === own.id).map(([alias]) => alias)], key),
             hidden: Boolean(from?.hidden) && !own.discovered,
-            // (a town the story made has its region's market; a pack's place keeps the pack's, whatever kind the story calls it)
-            ...aboutOf(from ?? { trade: pack.tradeOf?.({ kind: own.kind, region: own.region }) }),
+            // (a town the story made has its region's market, a wood its beasts; a pack's place keeps the pack's, whatever kind the story calls it)
+            ...aboutOf(from ?? pack.livesOf?.({ kind: own.kind, region: own.region, made: true }) ?? {}),
             ...(own.about ? { note: own.about } : {}),
         };
         places.push(place);

@@ -9,7 +9,7 @@ const goods = list => (Array.isArray(list) ? list : []).filter(name => typeof na
 const listsOf = entry => ({ makes: goods(entry?.makes), lacks: goods(entry?.lacks) });
 const any = lists => lists.makes.length > 0 || lists.lacks.length > 0;
 
-/** `(entry) => { makes, lacks } | null` for a pack's place entry or a place the story made (its region by id, name or other name). `regions`, `placeKinds`: the packs' records of those kinds. */
+/** `(entry) => { makes, lacks } | null` for a pack's place entry or a place the story made (`made`; its region by id, name or other name). `regions`, `placeKinds`: the packs' records of those kinds. */
 export function tradeReader(regions, placeKinds) {
     const known = regions.filter(isRecord);
     const byRegion = new Map(known.map(region => [keyOf(String(region.id ?? '')), listsOf(region)]));
@@ -20,7 +20,9 @@ export function tradeReader(regions, placeKinds) {
         if (any(own)) return own;
         const kind = cleanWord(entry.kind, { lower: true });
         const region = byRegion.get(keyOf(String(entry.region ?? '')));
-        return region && any(region) && SETTLED.has(Object.hasOwn(classes, kind) ? classes[kind] : kind) ? region : null;
+        const klass = Object.hasOwn(classes, kind) ? classes[kind] : kind;
+        // (a camp the story pitched is no market, as a pack's fort or depot is)
+        return region && any(region) && SETTLED.has(klass) && !(entry.made && klass === 'outpost') ? region : null;
     };
 }
 

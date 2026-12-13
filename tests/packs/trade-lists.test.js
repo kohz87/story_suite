@@ -1,4 +1,4 @@
-// What a world pack's regions and places make and lack (packs/validate/world-parts/trade.js).
+// What a world pack's regions and places make and lack, and what lives there (packs/validate/world-parts/trade.js, beasts.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -26,6 +26,17 @@ test('a list that is no list, too long, or holds a comma is refused, and so is o
     }
 });
 
+test('beasts are kept, tidied and said once; an empty list is kept too, and a malformed one is refused', () => {
+    for (const check of [region, place]) {
+        const kept = extra => { const { out, problems } = check(extra); assert.deepEqual(problems, []); return (Array.isArray(out) ? out[0] : out).beasts; };
+        assert.deepEqual(kept({ beasts: ['dire wolves', 'Dire Wolves ', 'bears'] }), ['Dire Wolves', 'bears']);
+        assert.deepEqual(kept({ beasts: [] }), []);
+        assert.equal(kept({}), undefined);
+        for (const beasts of ['wolves', [''], ['wolves, bears'], ['x'.repeat(41)], Array.from({ length: 9 }, (_, i) => `beast ${i}`)]) assert.equal(check({ beasts }).problems[0]?.code, 'BAD_RECORD');
+    }
+});
+
 test('format 3 has no such fields', () => {
+    for (const check of [region, place]) assert.equal(check({ beasts: ['bears'] }, false).problems[0].code, 'UNKNOWN_FIELD');
     for (const check of [region, place]) assert.equal(check({ makes: ['grain'] }, false).problems[0].code, 'UNKNOWN_FIELD');
 });
