@@ -40,6 +40,14 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
             return calendarRule(calendarOf(settingsFrom(settingsFor('tracker', base, { defaults, query: view?.query })()), packCalendarOf(view?.query)));
         }, '');
     };
+    // A preview of the next prompt has no beforeGenerate before it, and its static text is built before its tail: it learns here, once for its view
+    // (`hint.preview`, core/prompt-parts/assemble.js), so it never shows what the chat open before it was told. A reply's prompt learnt in beforeGenerate.
+    let previewed = null;
+    const learnPreview = hint => {
+        if (hint?.preview !== true || hint.view === previewed) return;
+        previewed = hint.view;
+        learn(hint.view);
+    };
     // The model call a part may ask for (the host's `callModel`); built each time the parts' views are, so a host that gains or loses it is followed.
     const modelOf = () => (typeof host?.callModel === 'function' && (typeof host.canCallModel !== 'function' || host.canCallModel()) ? Object.freeze({ callModel: request => host.callModel(request), chat: () => (typeof host.chat === 'function' ? host.chat() : []), settings: () => (typeof host.settings === 'function' ? host.settings(null) : null), substitute: text => { try { const out = host.substitute?.(text); return typeof out === 'string' ? out : text; } catch { return text; } } }) : null);
     const storyOf = () => Object.freeze({ chat: () => (typeof host?.chat === 'function' ? host.chat() : []) });
@@ -93,10 +101,10 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
             const grammar = spec.grammar;
             kinds[kind] = {
                 // A line may be '': the host then leaves the kind out, so a function answers (the registry takes one for a kind with no line yet).
-                get grammar() {
-                    const line = typeof grammar === 'function' ? grammar({ fights: env.fights, away: env.away, chronicle: env.chronicle, map: env.map, routes: env.routes }) : grammar;
-                    return line === '' ? () => '' : line;
-                },
+                grammar: typeof grammar === 'function' ? hint => {
+                    learnPreview(hint);
+                    return grammar({ fights: env.fights, away: env.away, chronicle: env.chronicle, map: env.map, routes: env.routes });
+                } : grammar === '' ? () => '' : grammar,
                 ...(spec.aliases ? { aliases: spec.aliases } : {}),
                 // The change-line heads a kind with no grammar line of its own still answers to when a story writes one outside the block (Story Block `heads`).
                 ...(Array.isArray(spec.heads) ? { heads: [...spec.heads] } : {}),
@@ -163,7 +171,10 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
         if (last && !last.feature && !chunk.feature) last.items.push(chunk.static);
         else grouped.push({ feature: chunk.feature, items: [chunk.static] });
     }
-    const staticOf = items => () => items.map(fn => String(fn({ fights: env.fights, away: env.away, chronicle: env.chronicle, map: env.map, routes: env.routes, calendarRule: env.calendarRule }) ?? '').trim()).filter(Boolean).join('\n');
+    const staticOf = items => hint => {
+        learnPreview(hint);
+        return items.map(fn => String(fn({ fights: env.fights, away: env.away, chronicle: env.chronicle, map: env.map, routes: env.routes, calendarRule: env.calendarRule }) ?? '').trim()).filter(Boolean).join('\n');
+    };
     const staticParts = grouped.slice(grouped[0] && !grouped[0].feature ? 1 : 0)
         .map(group => ({ ...(group.feature ? { feature: group.feature } : {}), static: staticOf(group.items) }));
     const def = {
@@ -182,6 +193,7 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
                 // One memo for this build: learn and every part's tail ask the same queries of the same state.
                 const view = memoQueries(hostView);
                 learn(view);
+                previewed = null;
                 const lines = [];
                 const optional = [];
                 for (const [ns, tail] of tails) {
