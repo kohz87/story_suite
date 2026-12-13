@@ -173,3 +173,8 @@ test('two records made one keep both\'s pictures and a removal; a person with a 
     const quiet = extra => applyStaleNpcLifecycle({ turn: 90, npcs: [mira({ portrait: null, present: false, ...extra })] }, { baseline: {} }).state.npcs.length;
     assert.deepEqual([quiet({}), quiet({ formPortraits: [{ form: 'Fox', ...picture(2) }] }), quiet({ formPortraits: [{ form: 'Fox', removed: true }] })], [0, 1, 0]);
 });
+
+test('a form named "Moon form" is not called "Moon form form" in the portrait window', async () => {
+    const { formLabel } = await import('../../modules/people/portrait/portrait-tools-targets.js');
+    assert.deepEqual(['Moon form', 'Wolf', 'Platform'].map(formLabel), ['Moon form', 'Wolf form', 'Platform form']);
+});

@@ -10,3 +10,6 @@ export function targetPortrait(npc, form = '') {
     if (!form) return portraitSrc(npc?.portrait);
     return portraitSrc(api()?.formPortraits?.(npc.id)?.[form]);
 }
+
+/** A form as a label says it: "Wolf form"; a form already named so ("Moon form") keeps its name. */
+export const formLabel = name => (/\bform$/i.test(name) ? name : `${name} form`);

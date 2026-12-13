@@ -82,7 +82,7 @@ export function portraitRows() {
   return [
     swRow(G, 'portraits', 'Generate portraits', 'portraitGenerationEnabled', true),
     row(G, 'stylePreset', 'sel', 'Style preset', {
-      hint: 'Fantasy Anime is the built-in one', reset: DEFAULTS, optionsOf: b => [...BUILT_IN.map(([, p]) => p.label), ...current(b).presets.map(customLabel)],
+      hint: 'Fantasy Anime is the default; Dark Fantasy Mix has your quick model write the picture from the dossier', reset: DEFAULTS, optionsOf: b => [...BUILT_IN.map(([, p]) => p.label), ...current(b).presets.map(customLabel)],
       read: b => { const now = current(b); return now.theme === 'custom' ? customLabel(now.active) : PORTRAIT_THEME_PRESETS[now.theme].label; }, write: pickStyle,
     }),
     row(G, 'prompt', 'area', 'Prompt', { hint: 'The style text added to every portrait. Changing it makes a custom preset; from Dark Fantasy Mix, that one has no written description', read: b => current(b).positive, write: (v, b) => edit('positive', true)(cut(v, PORTRAIT_STYLE_PROMPT_LIMIT), b) }),

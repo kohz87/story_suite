@@ -9,7 +9,7 @@ import {
 } from './portrait-tools-actions.js';
 import { currentDraft, saveDraftFromOverlay, takeBuiltPrompts, wireWrittenPrompt } from './portrait-tools-actions-parts/kept-draft.js';
 import {
-    hiddenUploadInput, npcForms, portraitGenerationAvailable, portraitTargetHtml, targetPortrait,
+    formLabel, hiddenUploadInput, npcForms, portraitGenerationAvailable, portraitTargetHtml, targetPortrait,
 } from './portrait-tools-targets.js';
 
 function toast(kind, message) { globalThis.toastr?.[kind]?.(message); }
@@ -84,7 +84,7 @@ function combinedPrompt(draft) {
 
 function portraitDialogHtml(npc, draft, form = '') {
     const portrait = targetPortrait(npc, form);
-    const targetLabel = form ? `${form} form portrait` : 'portrait';
+    const targetLabel = form ? `${formLabel(form)} portrait` : 'portrait';
     const canGenerate = portraitGenerationAvailable();
     const portraitSeed = Number.isSafeInteger(npc?.portraitSeed) && npc.portraitSeed >= 0 ? String(npc.portraitSeed) : '';
     return `<section class="delta-tools-dialog delta-tools-portrait" role="document" aria-label="Portrait management for ${escapeHtml(npc.name)}">
