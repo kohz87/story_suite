@@ -6,10 +6,14 @@ import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
 import { cleanAbout } from '../../../modules/atlas/atlas/domain.js';
-import { installBluewatch } from '../../fixtures/director/bluewatch.js';
+import { BLUEWATCH_GAME, BLUEWATCH_WORLD } from '../../fixtures/director/bluewatch.js';
 import { unmarked } from '../skills/skills-pass-helpers.js';
 
 const said = (text, ...lines) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
+const POST = 'A palisade on the frontier road; horses and a smith.';
+// The Bluewatch world, whose Wolfmere Outpost says what it is.
+const WORLD = JSON.parse(BLUEWATCH_WORLD);
+WORLD.content.places.find(place => place.name === 'Wolfmere Outpost').note = POST;
 const CAVE = 'A dry cave above a spring; shelter, water and bats.';
 const HOLLOW = `~ place Limestone Hollow | kind: cave | region: Lakeshire | about: ${CAVE}`;
 
@@ -19,7 +23,7 @@ async function begin(t) {
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
     host = await createHost({ modules: [module], settings: { features: { 'story-director.pulse': false } } });
     t.after(() => host.close());
-    assert.equal((await installBluewatch(host.packs.packs)).ok, true);
+    for (const pack of [JSON.stringify(WORLD), BLUEWATCH_GAME]) assert.equal((await host.packs.packs.install(pack, { origin: 'pack.json' })).ok, true);
     const live = label => {
         const before = JSON.stringify(host.head());
         host.store.rebuild();
@@ -76,11 +80,11 @@ test('the reader writes or changes it, also for a pack\'s place; an empty one go
     const edit = (place, about) => host.sdk.command('atlas.edit', { place, about }, { cause: 'ui' });
     assert.equal((await edit('Limestone Hollow', 'Our hiding place.')).ok, true);
     assert.equal(on(host, 'Limestone Hollow').note, 'Our hiding place.');
-    const before = on(host, 'Wolfmere Outpost').note;
+    assert.equal(on(host, 'Wolfmere Outpost').note, POST);
     assert.equal((await edit('Wolfmere Outpost', 'Horses here are good.')).ok, true);
     assert.equal(on(host, 'Wolfmere Outpost').note, 'Horses here are good.');
     assert.equal((await edit('Wolfmere Outpost', '')).ok, true);
-    assert.equal(on(host, 'Wolfmere Outpost').note, before);
+    assert.equal(on(host, 'Wolfmere Outpost').note, POST);
     assert.equal((await edit('Limestone Hollow', 'x'.repeat(501))).ok, false);
     assert.equal(on(host, 'Limestone Hollow').note, 'Our hiding place.');
     live('edited');
@@ -99,11 +103,10 @@ test('a spot\'s line is not its town\'s; a line the reader cleared stays cleared
     assert.equal((await edit({ place: 'Limestone Hollow', about: '' })).ok, true);
     await host.send('Still here.', said('Dawn.'));
     assert.equal(on(host, 'Limestone Hollow').note, '');
-    const note = on(host, 'Wolfmere Outpost').note;
     assert.equal((await edit({ place: 'Wolfmere Outpost', name: 'Wolf Post' })).ok, true);
     await host.send('North.', said('The post.', '~ place Wolf Post | about: A line of the narrator.'));
     await host.send('Wait.', said('Snow.'));
-    assert.equal(on(host, 'Wolf Post').note, note || 'A line of the narrator.');
+    assert.equal(on(host, 'Wolf Post').note, POST);
     live('spots, cleared, renamed');
 });
 
@@ -120,8 +123,9 @@ test('a line that comes to nothing sends no visit, again and again', async t => 
 
 test('a line is cut at a whole word, loses its markup, and one that says nothing is none', () => {
     assert.equal(cleanAbout('  **A**   dry\ncave '), 'A dry cave');
-    for (const empty of ['', ' ', 'none', 'Unknown', 'N/A', '…', '-', null, undefined]) assert.equal(cleanAbout(empty), '');
+    for (const empty of ['', ' ', 'none', 'None.', 'Same as before.', 'N/A.', 'Unknown', 'N/A', '…', '-', null, undefined]) assert.equal(cleanAbout(empty), '');
     assert.equal(cleanAbout(`洞窟 ${'水'.repeat(300)}`, 200).length, 200, 'text without spaces is cut at the limit');
+    assert.equal(cleanAbout(`${'x'.repeat(199)}🦇🦇`, 200), 'x'.repeat(199), 'an emoji is never cut in half');
     const long = cleanAbout('salt, fish and rope '.repeat(40), 200);
     assert.ok(long.length <= 200 && /(?:salt|fish|and|rope)$/.test(long), long);
     assert.equal(cleanAbout(long, 200), long);

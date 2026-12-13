@@ -5,14 +5,14 @@ export const MAX_ABOUT = 500;
 export const STORY_ABOUT = 200;
 
 // A line that says nothing ("none", "unknown", "…").
-const EMPTY = /^(?:none|unknown|n\/?a|same|as before|[^\p{L}\p{N}]*)$/iu;
+const EMPTY = /^(?:none|unknown|n\/?a|same(?: as before)?|as before)?[^\p{L}\p{N}]*$/iu;
 
 /** The line as it is kept: invisible marks and markdown marks dropped, spaces folded, cut at a whole word within `max`; '' when it says nothing. */
 export function cleanAbout(value, max = MAX_ABOUT) {
     const text = String(value ?? '').replace(/\p{Cf}+/gu, '').normalize('NFC').replace(/\*\*|__|[*`]/g, '').replace(/\s+/g, ' ').trim();
     const cut = text.slice(0, max + 1);
-    // (at the last space near the limit; text written without spaces is cut at the limit itself)
+    // (at the last space near the limit; text written without spaces is cut at the limit itself, never through an emoji)
     const at = cut.lastIndexOf(' ');
-    const kept = text.length <= max ? text : cut.slice(0, at > max * 0.6 ? at : max).replace(/[\s,;:–—-]+$/u, '');
+    const kept = text.length <= max ? text : cut.slice(0, at > max * 0.6 ? at : max).replace(/\p{Cs}$/u, '').replace(/[\s,;:–—-]+$/u, '');
     return EMPTY.test(kept) ? '' : kept;
 }

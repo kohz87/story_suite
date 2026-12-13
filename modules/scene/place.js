@@ -62,7 +62,7 @@ export function setPlace(ctx, { name, kind, region, about, with: along }, { keep
     const fromKnown = what => (typeof known?.[what] === 'string' && known[what].trim() ? field(ctx, known[what], what) : null);
     const filled = [given.kind === null && fromKnown('kind') ? 'kind' : '', given.region === null && fromKnown('region') ? 'region' : ''].filter(Boolean);
     // What a new place is, for the map (a reply marked `placeAbout`): kept beside the place until the party moves on; the atlas saves it at its visit.
-    const said = ctx.carrier?.rules?.includes('placeAbout') && typeof about === 'string' ? about.replace(/\s+/g, ' ').trim().slice(0, PLACE_ABOUT_CHARS) : '';
+    const said = ctx.carrier?.rules?.includes('placeAbout') && typeof about === 'string' ? about.replace(/\s+/g, ' ').trim().slice(0, PLACE_ABOUT_CHARS).replace(/\p{Cs}$/u, '') : '';
     const kept = said || (moved ? '' : scene.place.about);
     scene.place = {
         name: placeName,
