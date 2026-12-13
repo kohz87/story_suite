@@ -1,6 +1,6 @@
 // The Tools page's handle on the engine: what the next reply is sent, the problems, the Inspector's replies, the report, and the rebuild and save points (the reader's own buttons; nothing else here writes).
 import { promptSize, sentText, redactSentOf } from '../../core/sent/sent.js';
-import { DEFAULT_TAIL_BUDGET, staticTextWith, estimateTokens } from '../../core/prompt.js';
+import { DEFAULT_TAIL_BUDGET, staticParts, staticTextWith, estimateTokens } from '../../core/prompt.js';
 import { CORE_FEATURE } from '../../core/features.js';
 
 const NONE = { ok: false, code: 'FAILED', message: 'Save points are not available.' };
@@ -27,7 +27,12 @@ export function createToolsHandle({ runtime, toolsParts = () => null, savePoints
       const size = promptSize(parts, { names, budget, own });
       return { size, budget, room: Number.isFinite(got?.fit?.room) ? got.fit.room : null, dossier: own.filter(o => o?.module === 'npc-state-delta' && o?.label === 'Live dossier' && Number.isFinite(o.tokens)).reduce((n, o) => n + o.tokens, 0), text: sentText(parts, own, { names, redact: redactSentOf(registry) }).copy };
     },
-    staticTokens(switches) { const text = settled(() => staticTextWith(registry, switches), null); return typeof text === 'string' ? estimateTokens(text) : null; },
+    staticTokens(switches) {
+      // (the modules count by the story they were last told of: the open chat's, not the one before it, which is all a preview tells them)
+      settled(() => { staticParts(registry, [], { view: runtime.sdk.view(), preview: true }); }, null);
+      const text = settled(() => staticTextWith(registry, switches), null);
+      return typeof text === 'string' ? estimateTokens(text) : null;
+    },
     problems: () => settled(() => runtime.turn?.problems?.(), []),
     blocked: () => settled(() => runtime.timeline?.blocked?.(), null),
     nameOf: names,
