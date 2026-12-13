@@ -1,6 +1,7 @@
 {
   "modules/skills/used-claim.js": "The once-a-reply growth claim a check's practice and a practice line share for one skill: taking it, and giving it back when the only roll that practised the skill was not reached.",
   "tests/modules/skills/unreached-frees.test.js": "Tests on the real host that a pre-roll not reached lets the reply's practice line for that skill pay (the reader's and a companion's), once, not when another roll of it was reached, with replay equal to live and older replies unchanged.",
+  "tests/modules/atlas/place-about.test.js": "Tests on the shipped Arsveil-Type0 pack that a place's note and features reach the World view, that a place without one has none, and that a hidden place stays out until the story goes there.",
   "modules/skills/auto-practice.js": "Practice a skill got by itself after a reply's lines: notes it, and takes it back once when a Continue's practice line or check for that skill pays instead.",
   "modules/skills/kill-practice.js": "Finds which of the reader's skills a reply's own kills were made with, from the words its death receipts carry (rule mark killPractice).",
   "tests/modules/skills/kill-practice.test.js": "Tests which skill names in a death's words count, and that a death the reader is not named in gives none.",
@@ -847,7 +848,7 @@
   "ui/tabs/world/map-tap.js": "Double-tap test for the World map: two taps close in time and place make a double tap.",
   "ui/tabs/world/map-gestures.js": "Attaches the World map gestures to its box: wheel and trackpad zoom about the pointer, pinch, drag to pan (a finger only when zoomed in), double click or double tap to zoom in one step, and touch-action by zoom.",
   "ui/tabs/world/map.js": "Builds the map card: an SVG of plain place dots, roads and the trip line, with zoom, reset and line controls and the wheel, pinch, drag and double-tap gestures bound by map-gestures.js; labels that would overlap wait for a closer zoom.",
-  "ui/tabs/world/place-sheet.js": "Builds the place sheet: kind, region, danger, distance from you, news, quests and people for one map place.",
+  "ui/tabs/world/place-sheet.js": "Builds the place sheet: what the place is, kind, region, danger, distance from you, news, quests and people for one map place.",
   "ui/tabs/world/trip.js": "Builds the trip card and one-line trip summary, and words travel times (8-hour travel days, no half-day rounding).",
   "ui/tabs/world/world.js": "Composes the World tab: a Map / News / Factions switch over one body, the place sheet, and links between the views.",
   "ui/tabs/world/world-map-frame.js": "Frames the World map full width with the +, − and reset zoom buttons (calling the map's handlers) and the you-are-here label.",

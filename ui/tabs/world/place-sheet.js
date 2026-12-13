@@ -1,4 +1,4 @@
-// Builds the place sheet: kind, region, danger, distance from you, news, quests and people for one map place.
+// Builds the place sheet: what the place is, kind, region, danger, distance from you, news, quests and people for one map place.
 import { h } from '../../kit/dom.js';
 import { glyph } from '../../kit/glyphs.js';
 import { button } from '../../kit/controls.js';
@@ -55,6 +55,7 @@ export function placeSheet(place, world = {}, ctx = {}, onClose = () => {}) {
   if (from) add('From you', from);
   const links = (world.routes ?? []).filter(r => r.a === place.id || r.b === place.id)
     .map(r => (world.places ?? []).find(p => p.id === (r.a === place.id ? r.b : r.a))?.name).filter(Boolean);
+  if (place.tags?.length) add('Features', place.tags.join(', '));
   if (links.length) add('Routes to', [...new Set(links)].join(', '));
   const subs = ctx.subs ?? [];
   if (subs.length) {
@@ -90,6 +91,7 @@ export function placeSheet(place, world = {}, ctx = {}, onClose = () => {}) {
             place.visited ? null : h('span', { class: 'lvl2' }, 'not visited yet'))),
         button({ label: 'Edit', ariaLabel: `Edit ${place.name}`, className: 'ed', onClick: () => ctx.edit?.({ kind: 'place', id: place.id }) }),
         button({ tone: 'icon', label: 'Close', className: 'x', icon: h('span', null, '×'), onClick: onClose })),
+      place.note ? h('p', { class: 'about' }, place.note) : null,
       rows.length ? h('dl', { class: 'kv' }, rows) : null,
       h('p', { class: 'fine' }, 'To go there, say so in the story; code plans the route at the party pace.')),
   );

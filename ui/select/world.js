@@ -13,6 +13,9 @@ function dangerOf(tier) {
 
 const regionName = (region, names) => (names && typeof names === 'object' && typeof names[key(region)] === 'string' ? names[key(region)] : text(region));
 
+// What the pack says the place is, and what it is like ("river", "toll"); a dungeon's clearance tag ("clear-d") is for code and its note says it in words.
+const aboutOf = p => ({ note: text(p.note).trim() || null, tags: list(p.tags).filter(tag => text(tag) && !/^clear-/i.test(tag)) });
+
 // atlas.view places (SD/atlas/map.js:113-122); a place without coordinates cannot be drawn and is left out.
 // `names`: chronicle.regionNames (the pack's `content.regions`, with or without World events): the region's name by its id, name or alias; the id itself when the pack names none.
 // Pack y grows north and east grows right; the SVG's y grows down, so the map is drawn with y flipped (north up) unless the map settings say north is down (orient, as the old atlas widget's mapPoint does).
@@ -23,7 +26,7 @@ function placesOf(view, tiers, names) {
     .filter(p => Number.isFinite(p?.x) && Number.isFinite(p?.y) && text(p.id))
     .map(p => ({
       id: p.id, name: text(p.name), kind: text(p.kind), region: regionName(p.region, names) || null,
-      x: flipX ? -p.x || 0 : p.x, y: flipY ? -p.y || 0 : p.y, visited: p.visited === true, here: p.here === true, danger: dangerOf(tiers?.[p.id]),
+      x: flipX ? -p.x || 0 : p.x, y: flipY ? -p.y || 0 : p.y, visited: p.visited === true, here: p.here === true, danger: dangerOf(tiers?.[p.id]), ...aboutOf(p),
     }));
 }
 
@@ -31,7 +34,7 @@ function placesOf(view, tiers, names) {
 function unmappedOf(view, names) {
   return list(view?.places)
     .filter(p => text(p?.id) && text(p.name) && !(Number.isFinite(p.x) && Number.isFinite(p.y)))
-    .map(p => ({ id: p.id, name: text(p.name), kind: text(p.kind), region: regionName(p.region, names) || null, visited: p.visited === true, here: p.here === true }));
+    .map(p => ({ id: p.id, name: text(p.name), kind: text(p.kind), region: regionName(p.region, names) || null, visited: p.visited === true, here: p.here === true, ...aboutOf(p) }));
 }
 
 // The open quests that name a place (director.world quests[]), by place id; people per place wait for the people store.

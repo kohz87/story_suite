@@ -14,7 +14,7 @@ export const viewLayerOf = place => (place.layer ? layerKey('plane', place.layer
 /**
  * The atlas widget's data:
  * `{ places, routes, layers, layer, current, kinds, orient }` where
- * - places: `[{ id, name, aliases, region, kind, icon, plane, layer, x, y, visited, here }]`, every
+ * - places: `[{ id, name, aliases, region, kind, icon, plane, layer, x, y, visited, here, note, tags }]`, every
  *   place but a hidden one the story has not reached (`x`/`y` null without coordinates);
  * - routes: `[{ from, to, kind, known }]` between those (`known`: both ends visited);
  * - layers: `[{ id, name, type: 'region' | 'plane' }]`, only those with at least one place, regions
@@ -42,6 +42,7 @@ export function atlasView(world, current = '', { map = {} } = {}) {
             id: place.id, name: place.name, aliases: [...(place.aliases ?? [])], region: place.region, kind: place.kind, icon,
             plane: place.layer, layer, x: place.x, y: place.y, line: placeLine(place, world),
             parent: place.parent && ids.has(place.parent) ? place.parent : '', inside: inside.get(place.id) ?? 0, visited: visited.has(place.id), here: place.id === here?.id,
+            note: place.note ?? '', tags: [...(place.tags ?? [])],
         };
     });
     const routes = world.routes.filter(route => ids.has(route.from) && ids.has(route.to)).map(route => {

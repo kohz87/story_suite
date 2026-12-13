@@ -23,11 +23,16 @@ const byKeyOnce = (names, own) => {
 };
 /** A pack place's content definition id as Story Block normalizes it: `pack.<id>/<slug>`. */
 const DEFINITION_ID = /^pack\.[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+// What a pack says a place is and what it is like, for the reader's map only (read live, never saved in the atlas).
+const aboutOf = entry => ({
+    note: typeof entry.note === 'string' ? entry.note.trim() : '',
+    tags: (Array.isArray(entry.tags) ? entry.tags : []).filter(tag => typeof tag === 'string' && tag.trim()),
+});
 const positive = value => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null);
 
 /**
  * The enabled packs' places and routes through `query` (ctx.query, tools.query or view.query):
- * `{ places: [{ key, name, definition, region, kind, layer, x, y, aliases, aliasNames, hidden }], routes: [{ from, to, kind, km, hours }], candidates }`.
+ * `{ places: [{ key, name, definition, region, kind, layer, x, y, aliases, aliasNames, hidden, note, tags }], routes: [{ from, to, kind, km, hours }], candidates }`.
  * `definition`: Story Block's content id of the place (`pack.<id>/<slug>`), null when the pack gave none; `candidates`: every pack place that
  * has one, before names are made unique (`[{ id, key, name, region, aliases: [keys] }]`), which canonical resolution reads.
  * `aliases` are name keys, `aliasNames` the same names as written (for search). `hidden`: the pack
@@ -99,6 +104,7 @@ function buildPackWorld(rawPlaces, rawRoutes, readable) {
             aliases: aliasNames.map(keyOf),
             aliasNames,
             hidden: entry.hidden === true || entry.secret === true,
+            ...aboutOf(entry),
         });
     }
     const routes = [];
@@ -114,11 +120,12 @@ function buildPackWorld(rawPlaces, rawRoutes, readable) {
 
 /**
  * The joined world: `{ places, routes, find(ref) }`. A place:
- * `{ id, key, name, region, kind, layer, x, y, parent (the atlas id it sits in, or null), discovered, source: 'atlas' | 'pack', atlasId, aliases, hidden }`
+ * `{ id, key, name, region, kind, layer, x, y, parent (the atlas id it sits in, or null), discovered, source: 'atlas' | 'pack', atlasId, aliases, hidden, note, tags }`
  * (`id` is the atlas id, or `pack:<key>` for a pack place the atlas lacks). A route:
  * `{ id, from, to, kind, hours, km, source }` between place ids (`hours` from the story or the
  * pack, `km` from the pack; null when not given). `find` takes an id, a node id, a name or an alias.
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
+ * `note`, `tags`: what the pack says the place is ('' and [] when it says nothing, or the story made the place).
  * `hidden`: a pack's hidden or secret place the story has not reached; maps and search leave it out.
  */
 export function worldOf(atlas, pack = { places: [], routes: [] }) {
@@ -154,6 +161,7 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
             atlasId: own.id,
             aliases: byKeyOnce([...(from?.aliasNames ?? []), from?.name ?? '', ...Object.entries(atlas.keys ?? {}).filter(([, id]) => id === own.id).map(([alias]) => alias)], key),
             hidden: Boolean(from?.hidden) && !own.discovered,
+            ...aboutOf(from ?? {}),
         };
         places.push(place);
         byId.set(place.id, place);
@@ -179,7 +187,7 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
     for (const place of places) for (const alias of place.aliases) if (!byKey.has(keyOf(alias))) byKey.set(keyOf(alias), place);
     for (const from of pack.places ?? []) {
         if (usedPack.has(from.key) || byKey.has(from.key)) continue;
-        const place = { id: `${PACK_NODE}${from.key}`, key: from.key, name: from.name, region: from.region, kind: from.kind, layer: from.layer, x: from.x, y: from.y, discovered: false, parent: null, source: 'pack', atlasId: null, aliases: [...(from.aliasNames ?? [])], hidden: Boolean(from.hidden) };
+        const place = { id: `${PACK_NODE}${from.key}`, key: from.key, name: from.name, region: from.region, kind: from.kind, layer: from.layer, x: from.x, y: from.y, discovered: false, parent: null, source: 'pack', atlasId: null, aliases: [...(from.aliasNames ?? [])], hidden: Boolean(from.hidden), ...aboutOf(from) };
         places.push(place);
         byId.set(place.id, place);
         byKey.set(from.key, place);

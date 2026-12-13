@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- World map: tap a place to read what it is and what you can do or buy there, with its features (river, port, toll), so you can plan where to go next. Places the pack says nothing about show only their features.
 - Bag: the Edit window also shows identical gear as one line with its count; change the number to drop or add some, or write some of them under another bag, person or place to move them.
 - Bag: the Edit window can now move a thing straight from being worn to a place and back; renaming a companion's thing there now works, and lots moved at the same time no longer run together.
 - Pre-roll: the helper model now has four times the room to think before it answers, so a long message with many tries is less likely to come back empty and get no roll.
