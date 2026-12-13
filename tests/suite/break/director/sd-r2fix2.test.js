@@ -146,22 +146,22 @@ test('the atlas keeps at most 400 places', async t => {
 });
 
 test('route and landmark lines read the packs\' world once for the lines of one reply', () => {
-    let reads = 0;
+    const reads = [];
     const atlas = initialAtlas();
     let rev = 10;
     const ctx = (index, reply = 'm_one', text = 'The roads.') => ({
         cause: 'story', carrier: { index: 3, swipe: 0, sid: reply, key: '3:0' }, chat: { lastUser: '', reply: text }, rev: (rev += 1),
         draft: () => atlas, rng: (() => { let n = index; return () => ((n += 0.137) % 1); })(),
-        query: name => { if (name === 'packs.content') reads += 1; return []; },
+        query: (name, args) => { if (name === 'packs.content') reads.push(args.kind); return []; },
         fail: (code, message) => { throw Object.assign(new Error(message), { code }); },
     });
     applyRouteLine(ctx(0), { op: '+', kind: 'route', name: 'A', text: 'B', labels: { hours: '2' }, index: 0 });
     applyRouteLine(ctx(1), { op: '+', kind: 'route', name: 'B', text: 'C', labels: { hours: '2' }, index: 1 });
     applyLandmarkLine(ctx(2), { op: '+', kind: 'landmark', name: 'D', labels: {}, index: 2 });
-    const once = reads;
+    const once = [...reads];
     applyLandmarkLine(ctx(0, 'm_two', 'Another reply.'), { op: '+', kind: 'landmark', name: 'E', labels: {}, index: 0 });
-    assert.equal(reads, once * 2, 'another reply reads them again');
-    assert.ok(once > 0 && once <= 2, `${once} pack reads for three lines`);
+    assert.deepEqual(reads, [...once, ...once], 'another reply reads them again');
+    assert.deepEqual([...once].sort(), ['placeKinds', 'places', 'regions', 'routes'], 'each kind once for three lines');
 });
 
 // ---- B-b1r2-8: the tail reads the live threads, and open threads are capped ------------------------------
