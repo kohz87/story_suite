@@ -44,6 +44,7 @@
     { "path": "runtime-editor-save.js", "role": "npc-editor-save", "required": true },
     { "path": "runtime-mutations.js", "role": "scoped-manual-mutations", "required": true },
     { "path": "runtime-portrait.js", "role": "portrait-generator-and-settings", "required": true },
+    { "path": "runtime-portrait-draft.js", "role": "portrait-settings-draft", "required": true },
     { "path": "runtime-portrait-settings.js", "role": "portrait-settings-save", "required": true },
     { "path": "runtime-hosted.js", "role": "hosted-suite-views", "required": true },
     { "path": "runtime-cast-sync.js", "role": "cast-sync", "required": true },

@@ -86,7 +86,7 @@ export function portraitRows() {
       read: b => { const now = current(b); return now.theme === 'custom' ? customLabel(now.active) : PORTRAIT_THEME_PRESETS[now.theme].label; }, write: pickStyle,
     }),
     row(G, 'prompt', 'area', 'Prompt', { hint: 'The style text added to every portrait', read: b => current(b).positive, write: (v, b) => edit('positive', true)(cut(v, PORTRAIT_STYLE_PROMPT_LIMIT), b) }),
-    row(G, 'leaveOut', 'area', 'Leave out', { read: b => current(b).negative, write: (v, b) => edit('negative', true)(cut(v, PORTRAIT_STYLE_PROMPT_LIMIT), b) }),
+    row(G, 'leaveOut', 'area', 'Leave out', { hint: 'Optional: only some image models use it', read: b => current(b).negative, write: (v, b) => edit('negative', true)(cut(v, PORTRAIT_STYLE_PROMPT_LIMIT), b) }),
     row(G, 'composition', 'txt', 'Composition', { read: b => current(b).composition, write: (v, b) => edit('composition')(cut(v, PORTRAIT_COMPOSITION_PROMPT_LIMIT), b) }),
     row(G, 'promptFormat', 'sel', 'Prompt format', {
       hint: 'A character card can recommend one', options: FORMATS.map(f => f[0]), read: b => FORMATS.find(f => f[1] === current(b).promptFormat)[0],

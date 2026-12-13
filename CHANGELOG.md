@@ -9,6 +9,7 @@ What changed in each release, in short. The full record of every change is in [t
 - The lasting note an opening can set on you now shows on the You tab, with Edit and Clear; and Set start keeps what it can read of a start line with a mistake in it, and says what is wrong.
 - In a story that starts before the pack's own date, the cast of Arsveil-Type0 no longer turns up early: none of them can be met before 1 October 611. Pack writers can set this per person ("Appears from").
 - Arsveil-Type0: in a story that starts before 611, the great troubles (the Emperor's disappearance, the silent bells, the Glass Cough and others) now wait for October 611; before, they came years early.
+- Portraits: a new style, Dark Fantasy Mix, where your quick model writes the picture from the dossier (you can edit it first); plain-language prompts no longer name a person twice or list clothes as looks.
 - Pack Studio: a new Paste page turns text you or an AI wrote into lore entries, place notes, goods, beasts and new places; you see and tick each change first, and one Undo takes it all back.
 - Pack Studio: a new Lore check lists places with no note, towns with no lore, lore keys that fire too often and very long entries; tap a row to go there.
 - AI-README.md now holds the paste format and ready prompts, so any AI chat can write lore and places for your pack and you can paste its answer into the Studio.

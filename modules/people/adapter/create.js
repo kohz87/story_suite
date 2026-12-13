@@ -310,6 +310,8 @@ export function createPeopleAdapter({
         eventWatch,
         /** The record ID of the reply at message `index` (null when the host cannot say): what a reply's own work is keyed by. */
         replySid: index => { try { return session.hosted ? session.sdkRef.query('npc.replySid', { asOf: index }) ?? null : null; } catch { return null; } },
+        /** While hosted: one call of the host's quick model (sdk.callModel's request and answer), else null. It writes nothing. */
+        askQuick: request => (session.hosted && typeof session.sdkRef?.callModel === 'function' ? session.sdkRef.callModel(request) : null),
         /** The place names Story Director's Atlas knows (its `atlas.places` query), [] when it is not there or cannot answer: capitalised words that are places name no one (NSD16). */
         places: () => { try { const got = session.hosted ? session.sdkRef.query('atlas.places', {}) : null; return (Array.isArray(got) ? got : []).flatMap(place => [place?.name, ...(Array.isArray(place?.aliases) ? place.aliases : [])]).filter(name => typeof name === 'string' && name); } catch { return []; } },
         /** While hosted: a story event the scan saw opens these notes of one NPC → `npc.open` (Delta's own send). */

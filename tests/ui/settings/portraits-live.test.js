@@ -54,7 +54,7 @@ test('every Portraits row is a control: Prompt and Leave out several lines, Comp
   assert.equal(field('prompt').value, PORTRAIT_THEME_PRESETS.fantasy_anime.positive);
   assert.equal(field('leaveOut').value, PORTRAIT_THEME_PRESETS.fantasy_anime.negative);
   assert.ok(field('composition').value.startsWith('solo character portrait'));
-  assert.deepEqual(ctl('stylePreset').querySelectorAll('option').map(o => o.textContent), ['Fantasy Anime', 'Anime Key Visual', 'Painterly Fantasy', 'Dark Medieval', 'Semi-Realistic', 'Custom · Custom 1']);
+  assert.deepEqual(ctl('stylePreset').querySelectorAll('option').map(o => o.textContent), ['Fantasy Anime', 'Dark Fantasy Mix', 'Anime Key Visual', 'Painterly Fantasy', 'Dark Medieval', 'Semi-Realistic', 'Custom · Custom 1']);
   assert.deepEqual(ctl('promptFormat').querySelectorAll('option').map(o => o.textContent), ['Structured hybrid', 'Comma tags', 'Natural language']);
   for (const key of ['useTheCurrentMood', 'useTheCurrentPlace', 'alsoSaveToSillytavernSGa']) assert.ok(ctl(key).querySelector('.sw') !== null, key);
 });

@@ -1,5 +1,6 @@
 // The portrait theme presets and the custom-preset limits: the fixed style table every portrait setting is read against.
 
+import { DARK_MIX_NEGATIVE, darkMixStyle } from '../../portrait/mix/style-text.js';
 import { DEFAULT_PORTRAIT_STYLE_POSITIVE, DEFAULT_PORTRAIT_STYLE_NEGATIVE } from '../../core/core.js';
 
 export const PORTRAIT_THEME_PRESETS = Object.freeze({
@@ -7,6 +8,12 @@ export const PORTRAIT_THEME_PRESETS = Object.freeze({
         label: 'Fantasy Anime',
         positive: DEFAULT_PORTRAIT_STYLE_POSITIVE,
         negative: DEFAULT_PORTRAIT_STYLE_NEGATIVE,
+    },
+    // (the prompt builder picks the women's, the men's or this neutral text by the person: portrait/mix/)
+    dark_fantasy_mix: {
+        label: 'Dark Fantasy Mix',
+        positive: darkMixStyle(),
+        negative: DARK_MIX_NEGATIVE,
     },
     anime_key_visual: {
         label: 'Anime Key Visual',
