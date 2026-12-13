@@ -13,7 +13,7 @@ import { eventWords } from './event-words.js';
 import { neverOpened } from './never-opened.js';
 import { oncePerStretch, seededDay, stretchOf } from './season-chance.js';
 import { bindOf, placesFor, weightedPick } from './placement.js';
-import { modifierProduct, requiresHold } from './requires.js';
+import { modifierProduct, requiresAt, requiresHold } from './requires.js';
 import { cascadeState, preEmpted, windowAnchor } from './cascade.js';
 import { isThreshold, thresholdHolds } from './threshold.js';
 import { markedChance } from './director-mark.js';
@@ -126,7 +126,8 @@ function recurring(ws, def, day) {
         return !Number.isInteger(last) || day - last >= cooldown;
     };
     const where = def.where?.fit ? null : def.where;
-    const list = placesFor(ws, where, day).filter(({ place }) => cooled(place) && requiresHold(ws, def, day, bindOf(place)));
+    const holds = requiresAt(ws, def, day);
+    const list = holds ? placesFor(ws, where, day).filter(({ place }) => cooled(place) && holds(bindOf(place))) : [];
     if (!list.length) { row.state = 'dormant'; return; }
     const span = stretchOf(ws, def, day);
     const once = oncePerStretch(def);

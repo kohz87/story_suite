@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Long time skips are far quicker: the world's part of a year-long skip with Arsveil-Type0 takes about a third of a second, where it took about nine.
 - NPC State: a large or very detailed portrait you upload or generate no longer stays blank and disappears after a reload; it is made a little smaller and kept. If one of yours is gone, add it again.
 - Arsveil-Type0: the party and Svala are redrawn, and Moonlily's moon form has its own portrait, shown while she is in it; import the pack again to get the pictures.
 - Deleting, re-reading or swiping an earlier reply, even one of many year-long skips or the chat's first, no longer makes a later reply lose what happened in the world during it.

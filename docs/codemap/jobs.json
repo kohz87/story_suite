@@ -1,4 +1,6 @@
 {
+  "modules/world/daily/read-once.js": "Keeps what a pure reader made of a text, or of a ref on one built map, so the daily world step reads each once.",
+  "tests/modules/world/daily/read-once.test.js": "Tests that the world step's kept readings and once-a-day requirements answer as asking every time at every place does.",
   "modules/people/portrait/core-portrait-prose-opening.js": "Reads a look that opens by saying who the person is (\"Human woman, about 155 cm: slight\") as the portrait prompt's subject, so it is said once.",
   "modules/people/portrait/core-portrait-visuals-parts/natural-split.js": "Splits a look into body and clothes for the natural-language portrait prompt, with the sentences about what they wear and carry among the clothes whatever part of the body they mention.",
   "modules/people/portrait/mix/style-text.js": "The Dark Fantasy Mix portrait style's approved text (the face by the person's gender, the crop by their age) and its short list of what to leave out.",
