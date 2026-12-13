@@ -127,6 +127,18 @@ test('a companion: their keepsake of the same name is left alone, and a new name
     assert.deepEqual([stacksNamed(host, 'Stiletto').length, read().text.text.includes('Stiletto | 3 |')], [3, true]);
 });
 
+test('a line moved past another keeps its own note and count, not those of one of its name that is deleted; more of a ruined piece are ruined too', async t => {
+    const host = await fresh(t);
+    await host.send('Loot.', reply('Bags.', ['+ item Pack | kind: bag', '+ item Sack | kind: bag', '+ item Knife | qty: 2 | kind: weapon | in: Pack', '+ item Rope | qty: 2 | note: rotten | in: Pack',
+        '+ item Corn | in: Sack', '+ item Knife | kind: weapon | note: heirloom | in: Sack', '+ item Rope | note: silk | in: Sack', '+ item Dirk | kind: weapon']));
+    const moved = textOf(host).split('\n').filter(line => !/^(?:Knife|Rope) \|/.test(line)).join('\n').replace(/^Dirk .*$/m, '$&\nKnife | 1 |\nRope | 1 |');
+    await save(host, moved);
+    assert.deepEqual(['Knife', 'Rope'].flatMap(name => stacksNamed(host, name).map(stack => `${stack.in ?? 'loose'} ${stack.qty} ${stack.note}`)), ['loose 1 heirloom', 'loose 1 silk']);
+    await host.send('Ruined.', reply('It snaps.', ['~ item Dirk | wear: ruin']));
+    await save(host, textOf(host).replace('Dirk | 1 |', 'Dirk | 3 |'));
+    assert.match(textOf(host), /^Dirk \| 3 \|/m);
+});
+
 test('lots that stack: what is put down and what is picked up in one Save do not run together; a line renamed to a thing that stacks keeps its count', async t => {
     const host = await fresh(t);
     await host.send('Loot.', reply('Ropes.', ['+ item Pack | kind: bag', '+ item Rope | qty: 3', '+ item Rope | qty: 2 | left at: Old barn', '+ item Knife | kind: weapon', '+ item Darts | qty: 3']));
