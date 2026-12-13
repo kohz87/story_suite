@@ -37,7 +37,7 @@ function finder(key) {
 const isOwn = (entry, names) => names.some(name => name.key === entry.title || (entry.keys.includes(name.key) && entry.words.includes(name.words)));
 
 function classReader(placeKinds) {
-    const classes = isObject(placeKinds) ? placeKinds : {};
+    const classes = Object.fromEntries(Object.entries(isObject(placeKinds) ? placeKinds : {}).map(([kind, klass]) => [keyOf(kind), klass]));
     return place => { const kind = keyOf(place.kind); return Object.hasOwn(classes, kind) ? classes[kind] : kind; };
 }
 
@@ -90,7 +90,7 @@ function riskyKeys(lore, places) {
 /**
  * Checks a world pack (the parsed pack.json): `{ places, lore, notes, entries, regions, keys, long }`. `places` and `lore` are how many the
  * pack holds; each list holds `{ index, title, … }` of the record to open (its index in its own content list):
- * `notes` places that tell nothing (`kind`, `region`: its region's name) · `entries` capitals, cities and towns with no lore entry of their own
+ * `notes` places that tell nothing (`kind`, `region`: its region's name) · `entries` capitals, cities and towns that are not hidden, with no lore entry of their own
  * (`kind`, `region`; `entry`: the index of one that has no text yet, else null), the capitals first · `regions` those with neither list while
  * `bare` of their `settled` settlements look to them · `keys` entries with `risks`: `[{ key, why: 'common' | 'often' | 'shared' | 'inside', count?,
  * names? }]` · `long` entries over the limit (`length`), the longest first.
@@ -103,11 +103,11 @@ export function loreCheck(pack) {
     const classOf = classReader(content.placeKinds);
 
     const told = lore.map(({ record, index }) => ({ record, index, title: keyOf(record.title), words: wordsIn(record.title), keys: strings(record.keys).map(keyOf) }));
-    const entries = places.filter(({ record }) => ENTRY_CLASSES.includes(classOf(record)) && namesOf(record).length).flatMap(item => {
+    // (an entry is open to the story, so a hidden place is left alone)
+    const entries = places.filter(({ record }) => record.hidden !== true && record.secret !== true && ENTRY_CLASSES.includes(classOf(record)) && namesOf(record).length).flatMap(item => {
         const place = item.record;
-        const secret = place.hidden === true || place.secret === true;
         const names = namesOf(place).map(name => ({ key: keyOf(name), words: wordsIn(name) }));
-        const own = told.filter(entry => (secret || entry.record.hidden !== true) && isOwn(entry, names));
+        const own = told.filter(entry => entry.record.hidden !== true && isOwn(entry, names));
         if (own.some(({ record }) => hasText(record))) return [];
         return [{ ...row(item), entry: own[0]?.index ?? null, rank: ENTRY_CLASSES.indexOf(classOf(place)) }];
     }).sort((a, b) => a.rank - b.rank).map(({ rank, ...item }) => item);

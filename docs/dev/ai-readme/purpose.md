@@ -28,7 +28,7 @@ What a reader of this file can build:
 |---|---|---|
 | Add a rule, a tracker or a screen's data to the story | a module | "How a module plugs in" and the worked example |
 | Ship a world (places, routes, lore, a cast, events) | a world pack | "How a pack is written" and its example |
-| Fill in a world's places and lore | notes, lore entries, keys, goods | "Writing places, notes and lore", with three ready prompts and a format to paste back |
+| Fill in a world's places and lore | notes, lore entries, keys, goods, beasts | "Writing places, notes and lore", with three ready prompts and a format to paste back |
 | Ship rules for a game (currency, calendar, weather, start) | a game pack | the same section |
 | Change how the view looks | the UI layer | "The UI layer" |
 

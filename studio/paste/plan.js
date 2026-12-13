@@ -1,10 +1,11 @@
 // The job: what a pasted text would change in a world pack, piece by piece, before anything is changed. Pure: a parsed pack and the text in, the
-// pieces with their offers out. An offer is one thing to tick: a lore entry, a place's note, its goods, a new place. studio/paste/apply.js makes the
+// pieces with their offers out. An offer is one thing to tick: a lore entry, a place's note, its goods, its beasts, a new place. studio/paste/apply.js makes the
 // edits of the ticked ones. Keys, risks and the narrator's lines are the Lore check's and the game's own, read from the pack as it would be.
 
+import { beastReader } from '../../modules/atlas/atlas/beasts.js';
 import { cleanAbout } from '../../modules/atlas/atlas/domain-parts/about.js';
 import { keyOf } from '../../modules/atlas/atlas/domain-parts/text.js';
-import { PLACE_CLASSES, TRADE_LIMITS, RECORD_LIMITS } from '../../packs/limits.js';
+import { BEAST_LIMITS, PLACE_CLASSES, TRADE_LIMITS, RECORD_LIMITS } from '../../packs/limits.js';
 import { slugify } from '../../packs/validate/core-parts/record-ids.js';
 import { RESERVED_IDS } from '../../packs/validate/world-pack-parts/realms.js';
 import { LORE_CHECK_LIMITS, loreCheck } from '../lore-check.js';
@@ -17,7 +18,8 @@ import { spotFinder } from './spot.js';
 const TEXT_MAX = 4000;
 const NAMED_NOTE = 160; // a place that is only named is told by this much of its note (modules/atlas/atlas/note-parts/about-lines.js)
 const MOVE = 'To move it, drag it on the map (Places & routes › Map), or change X and Y on its page.';
-const WORDS = { kind: 'Kind', region: 'Region', at: 'At', near: 'Near', note: 'Note', makes: 'Cheap', lacks: 'Dear' };
+const WORDS = { kind: 'Kind', region: 'Region', at: 'At', near: 'Near', note: 'Note', makes: 'Cheap', lacks: 'Dear', beasts: 'Beasts' };
+const NO_BEASTS = 'None: no beasts are told there'; // an empty list, which stands in for the region's
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const records = value => (Array.isArray(value) ? value : []).map((record, index) => ({ record, index })).filter(({ record }) => isObject(record));
@@ -39,12 +41,14 @@ function finderOf(list) {
     };
 }
 
-// "salt fish, iron." → the goods, and why the checker would refuse them.
-function goodsOf(text) {
-    const goods = [...new Map(String(text).split(/[,;]/).map(item => item.replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim()).filter(item => item && !/^(?:none|nothing|-|–|—)$/i.test(item)).map(item => [keyOf(item), item])).values()];
-    const bad = goods.find(item => item.length > TRADE_LIMITS.name || /[.:]/.test(item));
-    return { goods, why: goods.length > TRADE_LIMITS.goods ? `${goods.length} goods; a list holds at most ${TRADE_LIMITS.goods}.` : bad ? `“${bad}” is not a plain good: at most ${TRADE_LIMITS.name} characters, with no full stop or colon.` : '' };
+// "salt fish, iron." → the names, and why the checker would refuse them. `most`, `chars`: the list's limits; `many`, `one`: what its names are.
+function namesIn(text, most, chars, many, one) {
+    const names = [...new Map(String(text).split(/[,;]/).map(item => item.replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim()).filter(item => item && !/^(?:none|nothing|-|–|—)$/i.test(item)).map(item => [keyOf(item), item])).values()];
+    const bad = names.find(item => item.length > chars || /[.:]/.test(item));
+    return { names, why: names.length > most ? `${names.length} ${many}; a list holds at most ${most}.` : bad ? `“${bad}” is not a plain ${one}: at most ${chars} characters, with no full stop or colon.` : '' };
 }
+const goodsOf = text => { const { names, why } = namesIn(text, TRADE_LIMITS.goods, TRADE_LIMITS.name, 'goods', 'good'); return { goods: names, why }; };
+const beastsOf = text => namesIn(text, BEAST_LIMITS.kinds, BEAST_LIMITS.name, 'beasts', 'name');
 
 const noteWhy = note => (note.length > RECORD_LIMITS.note ? `The note has ${number(note.length)} characters; a note holds at most ${RECORD_LIMITS.note}.` : '');
 const noteTips = note => (cleanAbout(note).length > NAMED_NOTE ? [`${number(note.length)} characters. Where the place is only named, the narrator is told the first ${NAMED_NOTE}.`] : []);
@@ -61,12 +65,15 @@ function bookOf(pack, blocks) {
     const ids = new Set([...RESERVED_IDS, ...[...places, ...regions, ...records(content.realms)].map(({ record }) => record.id)]);
     const region = finderOf(areas);
     // A region's lists as they would be, with what the text says of the region itself.
+    const said = new Map([...blocks].reverse().map(block => [region(block.name)?.record, block.fields]));
     const goods = id => {
         const record = areas.find(each => each.record.id === id)?.record;
-        const said = blocks.find(block => region(block.name)?.record === record && record)?.fields ?? {};
-        return Object.fromEntries(['makes', 'lacks'].map(field => [field, said[field] === undefined ? strings(record?.[field]) : goodsOf(said[field]).goods]));
+        const given = (record && said.get(record)) ?? {};
+        return Object.fromEntries(['makes', 'lacks'].map(field => [field, given[field] === undefined ? strings(record?.[field]) : goodsOf(given[field]).goods]));
     };
-    return { places, lore, kinds, areas, ids, goods, place: finderOf(places), region };
+    // `beasts({ kind, region })`: what the game tells of there from the region's list ([] for nothing, as in a town or a dungeon).
+    const lives = beastReader(areas.map(({ record }) => { const { names } = beastsOf(said.get(record)?.beasts ?? ''); return names.length ? { ...record, beasts: names } : record; }));
+    return { places, lore, kinds, areas, ids, goods, beasts: place => lives({ kind: place.kind, region: place.region }) ?? [], place: finderOf(places), region };
 }
 
 const regionName = (book, id) => String(book.areas.find(({ record }) => record.id === id)?.record.name ?? id ?? '');
@@ -106,6 +113,17 @@ function goodsChanges(item, list, { record, index }, fields, shared = null) {
     }
 }
 
+// Beasts for a place or a region that is there. `shared`: its region's that are told there. "none" empties a place's list, where that changes anything.
+function beastsChange(item, list, { record, index }, text, shared = []) {
+    const { names, why } = beastsOf(text ?? '');
+    const own = Array.isArray(record.beasts) ? strings(record.beasts) : null;
+    if (text === undefined || (!names.length && (list === 'regions' || (!own && !shared.length)))) return;
+    if (own && same(names, own)) { item.already.push(WORDS.beasts); return; }
+    const shown = beasts => beasts.join(', ') || NO_BEASTS;
+    change(item, list, index, 'beasts', own && list === 'places' ? shown(own) : (own ?? []).join(', '), shown(names), { beasts: names }, { why, tips: own ? [] : insteadTips(shared) });
+}
+const insteadTips = shared => (shared.length ? [`In place of its region’s: ${shared.join(', ')}.`] : []);
+
 function placeChanges(book, item, { record, index }, fields) {
     const { kind, region } = readSort(book, fields, item);
     if (kind) { if (kind === record.kind) item.already.push('Kind'); else change(item, 'places', index, 'kind', String(record.kind ?? ''), kind, { kind }); }
@@ -119,6 +137,7 @@ function placeChanges(book, item, { record, index }, fields) {
         else change(item, 'places', index, 'note', String(record.note ?? '').trim(), fields.note, { note: fields.note }, { why: noteWhy(fields.note), tips: noteTips(fields.note) });
     }
     goodsChanges(item, 'places', { record, index }, fields, book.goods(region ?? record.region));
+    beastsChange(item, 'places', { record, index }, fields.beasts, book.beasts({ kind: kind ?? record.kind, region: region ?? record.region }));
 }
 
 // A place the pack does not have: one offer that makes it, when the block says enough.
@@ -132,17 +151,19 @@ function newPlace(book, item, fields) {
         item.warnings.push(`${missing.length ? `No place here is called “${item.name}”. To make it, add ${missing.map(word => `${word}:`).join(' and ')}.` : `“${item.name}” can’t be made without ${[kind ? '' : 'a kind', region ? '' : 'a region'].filter(Boolean).join(' and ')} of this pack.`}${lost.length ? ` Not used: ${lost.join(', ')}.` : ''}`);
         return;
     }
-    const [makes, lacks] = [goodsOf(fields.makes ?? ''), goodsOf(fields.lacks ?? '')];
+    const [makes, lacks, beasts, shared] = [goodsOf(fields.makes ?? ''), goodsOf(fields.lacks ?? ''), beastsOf(fields.beasts ?? ''), book.beasts({ kind, region })];
+    const lives = beasts.names.length > 0 || (fields.beasts !== undefined && shared.length > 0);
     const base = slugify(item.name) || 'place';
     let id = base;
     for (let n = 2; book.ids.has(id); n++) id = `${base.slice(0, 58)}-${n}`;
     book.ids.add(id);
     item.what = 'new';
-    const value = { id, name: item.name, kind, region, ...(fields.note ? { note: fields.note } : {}), ...(makes.goods.length ? { makes: makes.goods } : {}), ...(lacks.goods.length ? { lacks: lacks.goods } : {}) };
+    const value = { id, name: item.name, kind, region, ...(fields.note ? { note: fields.note } : {}), ...(makes.goods.length ? { makes: makes.goods } : {}), ...(lacks.goods.length ? { lacks: lacks.goods } : {}), ...(lives ? { beasts: beasts.names } : {}) };
     const tips = fields.note ? noteTips(fields.note) : ['It has no note, so the narrator is told nothing of it.'];
     if (makes.goods.length !== lacks.goods.length && !(makes.goods.length && lacks.goods.length)) tips.push(...(makes.goods.length ? halfTips(book.goods(region), 'makes', 'lacks') : halfTips(book.goods(region), 'lacks', 'makes')));
+    if (lives) tips.push(...insteadTips(shared));
     item.offers.push({ id: `${item.id}|make`, field: 'make', label: 'Make the place', was: '', now: '', tick: false, all: true, tips, warnings: [],
-        why: noteWhy(fields.note ?? '') || makes.why || lacks.why || bothWhy(makes.goods, lacks.goods), edit: { list: 'places', add: value } });
+        why: noteWhy(fields.note ?? '') || makes.why || lacks.why || beasts.why || bothWhy(makes.goods, lacks.goods), edit: { list: 'places', add: value } });
 }
 
 // Where the new places go: those with numbers first, then those by the middle of their region, then those near another (which may be new too).
@@ -223,8 +244,8 @@ function settleKeys(pack, items) {
 
 /**
  * `text` read against `pack` (the parsed pack.json of a world): `{ items, unused }`. An item is one piece: `{ id, name, what: 'place' | 'new' | 'region' |
- * 'lore', where, offers, already, warnings, told }`: `already` the labels the pack has just so, `warnings` what can't be used and why, `told` the
- * lines the narrator reads there once all of it is in. An offer is `{ id, field, label, was, now, keys?, tick, all, why, tips, warnings, edit }`:
+ * 'lore', where, offers, already, warnings, told, wild? }`: `already` the labels the pack has just so, `warnings` what can't be used and why, `told` the
+ * lines the narrator reads there once all of it is in, `wild` what a region's open country is told (toldLines). An offer is `{ id, field, label, was, now, keys?, tick, all, why, tips, warnings, edit }`:
  * `tick` whether it starts ticked (nothing that replaces or makes a place does), `all` whether "Tick all" takes it, `why` the reason it can't be
  * taken ('' when it can), `edit` what apply.js makes of it. `unused`: `[{ text, why }]`.
  */
@@ -243,6 +264,7 @@ export function planPaste(pack, text) {
             const lost = ['kind', 'region', 'at', 'near', 'note'].filter(field => fields[field] !== undefined).map(field => WORDS[field]);
             if (lost.length) item.warnings.push(`“${name}” is a region, which has no ${lost.join(', ')}. Not used.`);
             goodsChanges(item, 'regions', region, fields);
+            beastsChange(item, 'regions', region, fields.beasts);
         } else newPlace(book, item, fields);
         if (item.what === 'new') item.where = [item.offers[0].edit.add.kind, regionName(book, item.offers[0].edit.add.region)].join(' · ');
         if (fields.lore) loreOffer(book, item, place?.record ?? null, fields.lore);
@@ -252,5 +274,6 @@ export function planPaste(pack, text) {
     settleKeys(pack, items);
     const { doc } = pastedPack(pack, items.flatMap(item => item.offers).filter(offer => !offer.why));
     if (doc) toldLines(doc, items);
+    for (const item of items) if (item.hushed && beastsOf(item.fields.beasts ?? '').names.length) item.warnings.push('Its beasts are not told: it is a place with a market, or lies in one, and the narrator is told the goods there instead.');
     return { items, unused };
 }

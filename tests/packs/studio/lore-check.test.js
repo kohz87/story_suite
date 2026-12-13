@@ -39,6 +39,7 @@ test('an entry is a place\'s own by its title, or by a title that holds the name
     assert.deepEqual(lacking([entry('King Anselm of Ashmere', ['Anselm'])]), ['Ashmere'], 'nor the name in a title');
     assert.deepEqual(lacking([entry('Ashmere', ['Ashmere'], { hidden: true })]), ['Ashmere'], 'a hidden entry is not in the lorebook');
     assert.deepEqual(lacking([entry('Ashmere', ['Ashmere'], { hidden: true })], { hidden: true }), [], 'a hidden place may keep hidden lore');
+    assert.deepEqual([lacking([], { hidden: true }), lacking([], { secret: true })], [[], []], 'and is not asked for an open entry, which would give it away');
     assert.deepEqual(titles(loreCheck(pack({ places: [place("Bellan's Rest")], lore: [entry('Bellan’s Rest', [])] })).entries), [], 'either apostrophe');
 });
 

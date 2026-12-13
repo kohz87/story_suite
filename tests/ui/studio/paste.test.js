@@ -50,6 +50,16 @@ test('the preview: each piece, what is ticked, old and new, the narrator’s lin
     assert.equal(me.commits, 0);
 });
 
+test('a region’s card: what its towns are told and, apart from it, what its open country is', async () => {
+    const me = setup({ world: { ...WORLD, content: { ...WORLD.content, placeKinds: { town: 'town', wood: 'none' }, places: [...WORLD.content.places, { id: 'w', name: 'Dark Wood', kind: 'wood', region: 'low', x: 5, y: 5 }] } } });
+    await me.type('The Lowlands\nBeasts: boars');
+    const told = () => me.root.querySelectorAll('.st-told').map(node => node.textContent);
+    assert.deepEqual(told(), ['The narrator is then told in its townsNothing: it has no goods.', 'And in its open countryBeasts here, among others: boars. None need appear.In this pack: Dark Wood. And at such places the story makes.']);
+    const bare = setup();
+    await bare.type('The Lowlands\nBeasts: boars');
+    assert.match(bare.root.querySelectorAll('.st-told')[1].textContent, /No place of this pack there is open country/);
+});
+
 test('Tick all leaves a hidden place’s entry alone; adding is one commit, says how to use it, and Undo gives the text back', async () => {
     const me = setup();
     await me.type('Dell: A dell.');

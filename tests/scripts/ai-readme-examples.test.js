@@ -7,6 +7,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tempDir } from '../../scripts/temp-dir.mjs';
 import { checkPack } from '../../authoring-kit/check.mjs';
+import { beastReader } from '../../modules/atlas/atlas/beasts.js';
+import { beastsLine } from '../../modules/atlas/atlas/note-parts/beasts-line.js';
 import { hereLine, mentionedLine } from '../../modules/atlas/atlas/note-parts/about-lines.js';
 import { marketLine } from '../../modules/atlas/atlas/note-parts/market-line.js';
 import { tradeReader } from '../../modules/atlas/atlas/trade.js';
@@ -56,10 +58,12 @@ test('the worked town: nothing for the Studio to flag, the lengths the guide giv
   const { notes, entries, regions, keys, long } = loreCheck(pack);
   assert.deepEqual({ notes, entries, regions, keys, long }, { notes: [], entries: [], regions: [], keys: [], long: [] });
   const trade = tradeReader(pack.content.regions, []);
-  const places = pack.content.places.map(place => ({ ...place, trade: trade(place) }));
+  const beasts = beastReader(pack.content.regions);
+  const places = pack.content.places.map(place => ({ ...place, trade: trade(place), beasts: beasts(place) }));
   const world = { places, find: name => places.find(place => place.name === name) ?? null };
   const town = world.find('Pellwick');
   assert.equal(`${hereLine(town)}\n${marketLine(world, 'Pellwick')}`, block('text lore-lines'));
+  assert.equal(['The Hag Reeds', 'The Salt Cellars'].flatMap(name => [hereLine(world.find(name)), marketLine(world, name) || beastsLine(world, name)]).join('\n'), block('text beast-lines'));
   for (const place of places) assert.ok(place.note.length >= 60 && place.note.length <= 160, `${place.name}: ${place.note.length}`);
   assert.ok(!mentionedLine(world, 'We left Pellwick.', null).includes('…'), 'a note of that length is told whole');
   const text = pack.content.lore[0].text;
@@ -74,14 +78,18 @@ test('the worked town: nothing for the Studio to flag, the lengths the guide giv
 test('the paste format is the one the Studio copies, and the example goes through the real parser to the same places and entries as the JSON', () => {
   assert.equal(block('text paste-format'), PASTE_FORMAT);
   const whole = JSON.parse(block('json lore-example'));
-  const bare = { ...whole, content: { regions: whole.content.regions } };
+  const { placeKinds, regions, places, lore } = whole.content;
+  const bare = { ...whole, content: { placeKinds, regions: regions.map(({ id, name, climate }) => ({ id, name, climate })) } };
   const { items, unused } = planPaste(bare, block('text paste-example'));
   const offers = items.flatMap(item => item.offers);
   assert.deepEqual([unused, items.flatMap(item => item.warnings), offers.flatMap(offer => [offer.why, ...offer.warnings]).filter(Boolean)], [[], [], []]);
   assert.equal(pasteRefusal(bare, offers), '');
   const { doc } = pastedPack(bare, offers);
-  assert.deepEqual({ places: doc.content.places, lore: doc.content.lore }, { places: whole.content.places, lore: whole.content.lore });
-  assert.equal(items[0].told.join('\n'), block('text lore-lines'));
+  assert.deepEqual(doc.content, { placeKinds, regions, places, lore });
+  const told = name => items.find(item => item.name === name).told;
+  assert.equal(told('Pellwick').join('\n'), block('text lore-lines'));
+  assert.equal([...told('The Hag Reeds'), ...told('The Salt Cellars')].join('\n'), block('text beast-lines'));
+  assert.deepEqual(items[0].wild.places, ['The Hag Reeds']);
   assert.equal(checkPack(doc).ok, true);
 });
 

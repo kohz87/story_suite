@@ -34,7 +34,7 @@ What a reader of this file can build:
 |---|---|---|
 | Add a rule, a tracker or a screen's data to the story | a module | "How a module plugs in" and the worked example |
 | Ship a world (places, routes, lore, a cast, events) | a world pack | "How a pack is written" and its example |
-| Fill in a world's places and lore | notes, lore entries, keys, goods | "Writing places, notes and lore", with three ready prompts and a format to paste back |
+| Fill in a world's places and lore | notes, lore entries, keys, goods, beasts | "Writing places, notes and lore", with three ready prompts and a format to paste back |
 | Ship rules for a game (currency, calendar, weather, start) | a game pack | the same section |
 | Change how the view looks | the UI layer | "The UI layer" |
 
@@ -528,21 +528,23 @@ The narrator learns what a place is from two sources. Write each text for the on
 
 1. **The suite's code, from where the scene is, every reply.** It tells the note of the scene's place (`Here: <place> — <its note>.`),
    the notes of at most three places the reader or the last reply has just named (`Mentioned: <place> — <its note>.`), and what
-   is cheap and dear where the scene is (`Cheap here: <makes>. Dear: <lacks>.`), besides routes and distances
-   (`modules/atlas/atlas/note-parts/about-lines.js`, `modules/atlas/atlas/note-parts/market-line.js`). It needs no keys.
+   is cheap and dear where the scene is (`Cheap here: <makes>. Dear: <lacks>.`) or, out in the wild, what lives there (`Beasts here, among others: <beasts>. None need appear.`),
+   besides routes and distances (`modules/atlas/atlas/note-parts/about-lines.js`, `modules/atlas/atlas/note-parts/market-line.js`,
+   `modules/atlas/atlas/note-parts/beasts-line.js`). It needs no keys.
 2. **The lorebook, from what is said.** `content.lore` is made into a SillyTavern lorebook (`packs/lorebook-make/convert.js`). An entry
    is sent whole when one of its `keys` stands in the latest messages, so several entries can arrive with one reply.
 
 ### The job, in order
 
 1. **Regions** (`content.regions`): `id`, `name`, one `climate` (`packs/limits.js#CLIMATES`: the weather follows it), and `makes` and
-   `lacks`, 2 to 5 goods each. Give neighbours something to trade: what one makes, the next may lack.
+   `lacks`, 2 to 5 goods each. Give neighbours something to trade: what one makes, the next may lack. And `beasts`, 2 to 5 names, for its
+   open country.
 2. **Places** (`content.places`): `id`, `name`, `kind` (one of the pack's `placeKinds`, or an engine class), `region` (the region's id), `x` to
    the east and `y` to the north in map units, and a `note`. Give a place its own `makes` and `lacks` only where it differs from its region,
-   and then both lists: one list of its own takes the place of both of the region's.
+   and then both lists: one list of its own takes the place of both of the region's. Give a dungeon or a strange site its own `beasts`.
 3. **Routes** (`content.routes`): `from`, `to`, `kind` and `km`, so that every settlement can be reached and travel can be timed.
 4. **Lore** (`content.lore`): an entry for each capital, city and town, then for the powers, guilds, faiths and customs that more than
-   one place shares.
+   one place shares, and for each unusual creature.
 5. **Keys**, last, when all the names are known; then check (below).
 
 | Write | Where | Length | What goes in |
@@ -552,6 +554,7 @@ The narrator learns what a place is from two sources. Write each text for the on
 | Lore of a town | an entry of `lore` | 350 to 550 characters | the same in little: one power, one trade, one trouble |
 | A village, a camp, a single site | its note only | | |
 | What is cheap and dear | a region's `makes` and `lacks` | 2 to 5 goods each | plain goods in small letters |
+| What lives there | a region's `beasts`; a dungeon's or strange site's own | 2 to 5 names | kinds of creature in small letters: examples, not a limit |
 
 - **Notes.** Every place needs one: without it the narrator is told nothing and makes the place up. A named place is told by the
   first 160 characters of its note, the scene's own place by about 360 (its name counts in them); the checker takes 500. Put what matters
@@ -567,6 +570,16 @@ The narrator learns what a place is from two sources. Write each text for the on
 - **Cheap and dear.** `makes` is what a region has plenty of, `lacks` what is short or brought in; at most 8 goods of 40 characters
   each, and about 120 characters of each list are told. They hold for the region's settlements: places whose `kind` is, or is mapped in
   `placeKinds` to, `capital`, `city`, `town`, `village` or `outpost`. Write goods, not prices.
+- **What lives there.** `beasts` holds at most 8 names of 40 characters, like "dire wolves"; about 200 characters of them are told. The names are
+  examples for the narrator and not a limit: other creatures may turn up, and none of these has to.
+  - A region's list holds only for its open country: the places whose `kind` says so in its own words (`wild`, `forest`, `road`, `pass`, `marsh`,
+    `mountain`, `ruin` and the like; `placeKinds` is not asked), in the pack or made by the story. A cave the story finds inside a dungeon goes
+    by the dungeon.
+  - A dungeon, a `site` or a place of any other kind gets nothing from its region: give it a list of its own. A place's own list stands in for
+    its region's, and an empty one means that nothing is told there.
+  - Where goods are told, beasts are not: a list on a town that has goods, or on a part of it (`Town / Part`), is never told.
+  - Wolves and bears need no more. An unusual creature needs a lore entry under its name: what it looks like, what it does, what it fears. Title it
+    in the singular, "Lantern eel", and that key finds "lantern eels" too; a name of one word needs both forms as keys.
 
 What to avoid:
 
@@ -598,13 +611,21 @@ Cheap: two to five goods, with commas between
 Dear: two to five goods, with commas between
 Lore: One paragraph that goes deeper than the note: who rules, what it lives on, its trouble. 350 to 550 characters for a town, 700 to 1,300 for a city.
 
-Name of a guild, a person or a custom: Its lore, in one paragraph.
+Name of a dungeon or a wild place
+Kind: dungeon
+Region: The region it is in
+Note: As above.
+Beasts: two to five kinds of creature, with commas between
+
+Name of a guild, person, custom or unusual creature: Its lore, in one paragraph.
 
 Rules:
 - The first line is the name alone, as the story would say it. Every other line is optional, in any order.
 - Kind and Region must be ones my pack has. They are needed for a new place; leave them out for a place my pack already has.
 - "Near" may be "At: 12, 30" instead: x to the east, y to the north, in map units.
-- Cheap and Dear: plain goods, at most 8 each. Leave both out where the place is like the rest of its region. For a whole region, write a block with the region's name and only these two.
+- Cheap and Dear: plain goods, at most 8 each. Leave both out where the place is like the rest of its region.
+- Beasts: names like "dire wolves", at most 8. Never for a town or a part of one. They are examples for the narrator, not a limit. A dungeon or a strange site needs its own; any other wild place only where it differs from its region.
+- For a whole region, write a block with the region's name and only Cheap, Dear and Beasts. Its Cheap and Dear hold for its towns, its Beasts for its open country: woods, roads, passes, marshes, ruins.
 - Note and Lore hold no secrets: the narrator tells them to anyone.
 - No headings, lists, bold text or remarks.
 ```
@@ -613,11 +634,12 @@ As the parser reads it (`studio/paste/read.js`, `studio/paste/plan.js`):
 
 - `Name: text` on the first line is a name and its lore. A first line that is longer than 80 characters or 10 words, or reads as a sentence,
   is no name, and the block is listed as not used.
-- A line starting with a label begins that part, also in the middle of the lore. A line without one goes on with the note, the goods or the lore
-  above it, and is lore after the name or a one-line label. A label given twice counts the first time (two `Lore:` lines are joined).
+- A line starting with a label begins that part, also in the middle of the lore. A line without one goes on with the note, the goods, the
+  beasts or the lore above it, and is lore after the name or a one-line label. A label given twice counts the first time (two `Lore:` lines are joined).
 - A name that is a place of the pack (its full name, its last part, or another name of it) changes that place; only what the block gives is
-  changed, and what would replace something waits for a tick. A name that is a region takes `Cheap` and `Dear`. With `Kind` and `Region` a new
+  changed, and what would replace something waits for a tick. A name that is a region takes `Cheap`, `Dear` and `Beasts`. With `Kind` and `Region` a new
   name makes a place, with an id from its name. Any other name is lore alone.
+- `Beasts: none` on a place means that its region's are not told there (an empty list); where none would be told anyway it changes nothing.
 - Without `At` or `Near` a new place is put by the middle of its region; the Studio says so, and it can be dragged on the map.
 - Keys are made from the name: as the story says it, with both apostrophes, without its hyphen, and without "The"; a place's other names are
   added where they would not fire too often. Add more keys to the entry afterwards, in Lore.
@@ -636,9 +658,15 @@ too. From a checkout of this repository, `node authoring-kit/check.mjs path/to/p
 
 ### A small region, worked out
 
-An invented town with its landing, a village and one guild. As text to paste, into a pack that has the region Sedge Coast:
+An invented town with its landing, a village, a marsh, a dungeon, one guild and one creature. As text to paste, into a pack that has the region Sedge
+Coast (its name and climate) and the kinds `marsh` and `dungeon`:
 
 ```text paste-example
+Sedge Coast
+Cheap: smoked eel, salt, reed mats
+Dear: timber, iron, wine
+Beasts: marsh adders, grey seals, bog wolves
+
 Pellwick
 Kind: town
 Region: Sedge Coast
@@ -658,30 +686,49 @@ Region: Sedge Coast
 At: 24, 18
 Note: Reed-cutters’ village on a causeway that floods at spring tide; sells mats and knows the safe paths.
 
+The Hag Reeds
+Kind: marsh
+Region: Sedge Coast
+At: 17, 24
+Note: Drowned reed beds a day across, where paths move with the tide; poles with blue rags mark the ones that held last week.
+
+The Salt Cellars
+Kind: dungeon
+Region: Sedge Coast
+At: 6, 25
+Note: Flooded salt workings under the dunes, lit from below by something that swims; the old ladders still hold.
+Beasts: lantern eels, cellar crabs
+
 The Smokewives: The nine families who own Pellwick’s smoke-houses. They settle quarrels among themselves, never before outsiders, and their word is a blue thread tied round the wrist.
+
+Lantern eel: An eel as long as a man is tall, blind and white, with a cold light along its sides. Lantern eels rise towards sound, not towards bait, and bite whatever made it. They will not cross dry salt, so the cellar-men used to pour a line of it behind them.
 ```
 
 The same as a whole pack.json, with the region, the route and the start (the checker prints OK for it; the test puts the text above into
-this pack's bare region and gets these places and these entries, keys included):
+this pack's bare region and gets these lists, these places and these entries, keys included):
 
 ```json lore-example
 {
   "id": "sedge-coast", "format": 4, "kind": "world", "version": "1.0.0",
-  "name": "The Sedge Coast", "author": "You", "description": "One town, its landing and a village.",
+  "name": "The Sedge Coast", "author": "You", "description": "One town, its landing, a village and the wild around them.",
   "requires": { "suite": "^0.1" },
   "content": {
+    "placeKinds": { "marsh": "none", "dungeon": "none" },
     "regions": [
-      { "id": "sedge-coast-region", "name": "Sedge Coast", "climate": "coastal", "makes": ["smoked eel", "salt", "reed mats"], "lacks": ["timber", "iron", "wine"] }
+      { "id": "sedge-coast-region", "name": "Sedge Coast", "climate": "coastal", "makes": ["smoked eel", "salt", "reed mats"], "lacks": ["timber", "iron", "wine"], "beasts": ["marsh adders", "grey seals", "bog wolves"] }
     ],
     "places": [
       { "id": "pellwick", "name": "Pellwick", "kind": "town", "region": "sedge-coast-region", "x": 10, "y": 20, "note": "Stilt town of eel-smokers at the mouth of the Sedge River; a guild of nine families sets every price, and strangers pay a toll to land." },
       { "id": "pellwick-eel-stairs", "name": "Pellwick / Eel Stairs", "kind": "site", "region": "sedge-coast-region", "x": 10, "y": 21, "note": "The tide-washed landing where boats unload and the toll is paid; slippery, loud and watched." },
-      { "id": "low-fenning", "name": "Low Fenning", "kind": "village", "region": "sedge-coast-region", "x": 24, "y": 18, "note": "Reed-cutters’ village on a causeway that floods at spring tide; sells mats and knows the safe paths." }
+      { "id": "low-fenning", "name": "Low Fenning", "kind": "village", "region": "sedge-coast-region", "x": 24, "y": 18, "note": "Reed-cutters’ village on a causeway that floods at spring tide; sells mats and knows the safe paths." },
+      { "id": "the-hag-reeds", "name": "The Hag Reeds", "kind": "marsh", "region": "sedge-coast-region", "x": 17, "y": 24, "note": "Drowned reed beds a day across, where paths move with the tide; poles with blue rags mark the ones that held last week." },
+      { "id": "the-salt-cellars", "name": "The Salt Cellars", "kind": "dungeon", "region": "sedge-coast-region", "x": 6, "y": 25, "note": "Flooded salt workings under the dunes, lit from below by something that swims; the old ladders still hold.", "beasts": ["lantern eels", "cellar crabs"] }
     ],
     "routes": [{ "from": "Pellwick", "to": "Low Fenning", "kind": "road", "km": 14 }],
     "lore": [
       { "title": "Pellwick", "keys": ["Pellwick"], "text": "Pellwick stands on stilts where the Sedge River meets the sea, and its eighty smoke-houses never go out. Some nine hundred people live there, nearly all in the eel trade. The Smokewives, a guild of nine families, own the smoke-houses and fix the price of every barrel. The customs reeve, Odo Harl, answers to them more than to the crown. Strangers pay a toll at the Eel Stairs and are watched until they have bought something. Since spring two boats have come back empty of crew, and nobody will say so aloud." },
-      { "title": "The Smokewives", "keys": ["The Smokewives", "Smokewives"], "text": "The nine families who own Pellwick’s smoke-houses. They settle quarrels among themselves, never before outsiders, and their word is a blue thread tied round the wrist." }
+      { "title": "The Smokewives", "keys": ["The Smokewives", "Smokewives"], "text": "The nine families who own Pellwick’s smoke-houses. They settle quarrels among themselves, never before outsiders, and their word is a blue thread tied round the wrist." },
+      { "title": "Lantern eel", "keys": ["Lantern eel"], "text": "An eel as long as a man is tall, blind and white, with a cold light along its sides. Lantern eels rise towards sound, not towards bait, and bite whatever made it. They will not cross dry salt, so the cellar-men used to pour a line of it behind them." }
     ],
     "start": { "place": "pellwick" }
   }
@@ -695,7 +742,16 @@ Here: Pellwick — Stilt town of eel-smokers at the mouth of the Sedge River; a 
 Cheap here: smoked eel, salt, reed mats. Dear: timber, iron, wine.
 ```
 
-When someone says "Smokewives", the lorebook sends that entry as well.
+In the marsh, which has its region's beasts, and in the dungeon, which has its own:
+
+```text beast-lines
+Here: The Hag Reeds — Drowned reed beds a day across, where paths move with the tide; poles with blue rags mark the ones that held last week.
+Beasts here, among others: marsh adders, grey seals, bog wolves. None need appear.
+Here: The Salt Cellars — Flooded salt workings under the dunes, lit from below by something that swims; the old ladders still hold.
+Beasts here, among others: lantern eels, cellar crabs. None need appear.
+```
+
+When someone says "Smokewives" or "lantern eels", the lorebook sends that entry as well.
 
 ### Ready prompts
 
@@ -708,14 +764,15 @@ Attached: AI-README.md (the rules) and my pack.json, if I have one. Follow "Writ
 My idea: <a sentence or two: the land, who lives there, the mood, the trouble>
 
 1. If there is a pack, read it all first: regions, realms, places, routes, powers, events and lore. The new region must fit between them.
-2. Show me a plan and wait for my answer: the region's name, climate, 2 to 5 cheap and 2 to 5 dear goods; its 4 to 8 places, each with
-   its kind and the one thing no other place has; the routes with their km; the guilds or customs that need an entry of their own.
+2. Show me a plan and wait for my answer: the region's name, climate, 2 to 5 cheap and 2 to 5 dear goods, and 2 to 5 beasts of its open
+   country; its 4 to 8 places, each with its kind and the one thing no other place has, a dungeon or strange site with 2 to 5 beasts of its own;
+   the routes with their km; the guilds, customs or unusual creatures that need an entry of their own.
 3. Then write it: a note for every place (60 to 160 characters), lore for each capital or city (700 to 1,300 characters) and each town
-   (350 to 550), and one entry for each shared power or custom.
+   (350 to 550), and one entry for each shared power, custom or unusual creature. Beasts are examples, so no text may say that nothing else lives there.
 4. Keep secrets out of notes and lore; list them for me separately. Say nothing that an event of the pack would make false.
 5. Hand it back. If you can edit files: put it all in pack.json and run node authoring-kit/check.mjs path/to/pack.json until it says OK.
-   If not: first the region's name and climate, for me to add in the Studio under Places & routes; then a block with the region's Cheap and
-   Dear, and every place and entry, in the paste format; then the routes as a list, for me to add on the Map.
+   If not: first the region's name and climate, for me to add in the Studio under Places & routes; then a block with the region's Cheap, Dear
+   and Beasts, and every place and entry, in the paste format; then the routes as a list, for me to add on the Map.
 ```
 
 **Fill in what my pack lacks:**
@@ -725,7 +782,7 @@ Attached: AI-README.md (the rules) and my pack.json. Follow "Writing places, not
 
 1. Read the whole pack first: its regions, realms, places, routes, cast, powers, events and the lore that is already there.
 2. List what is missing: places with no note; capitals, cities and towns with no lore entry of their own; regions with neither "makes" nor
-   "lacks". Show me the list and ask about anything only I can decide.
+   "lacks"; regions with no "beasts"; dungeons and strange sites with no "beasts" of their own. Show me the list and ask about anything only I can decide.
 3. Go region by region and write only what is missing, in the lengths AI-README.md gives.
 4. Keep to what the pack already says: names, rulers, distances, dates and tone. Change and delete nothing I wrote, and do not give away
    what is marked "hidden" or "secret". If you add a person or a faction, say so.
@@ -739,8 +796,8 @@ Attached: AI-README.md (the rules) and my pack.json. Follow "Writing places, not
 Attached: AI-README.md (the rules) and my pack.json. Follow "Writing places, notes and lore" in AI-README.md. Change nothing yet.
 
 Read every note and every lore entry, then give me four lists, the worst first, each line naming the records and quoting the words:
-1. Contradictions: two texts that can't both be true (a ruler, a distance, a date, who owns what), a text against its place's kind, region or
-   goods, and facts that an event of the pack makes false.
+1. Contradictions: two texts that can't both be true (a ruler, a distance, a date, who owns what), a text against its place's kind, region,
+   goods or beasts, and facts that an event of the pack makes false.
 2. Keys: everyday words, keys used by two entries, keys that are part of another place's name, entries that miss the name the story says.
 3. Sameness: places with the same custom, trouble, ruler type or opening words; say which one should keep it.
 4. Secrets told in a note or an open entry.

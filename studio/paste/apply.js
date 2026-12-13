@@ -1,8 +1,10 @@
 // The job: the pack with the ticked offers of a paste in it: the edits (one commit, so one undo), whether the pack checker takes them, and the lines
 // the narrator would read of each place then, made by the game's own functions. Pure.
 
+import { beastReader } from '../../modules/atlas/atlas/beasts.js';
 import { keyOf } from '../../modules/atlas/atlas/domain-parts/text.js';
 import { hereLine } from '../../modules/atlas/atlas/note-parts/about-lines.js';
+import { beastsLine } from '../../modules/atlas/atlas/note-parts/beasts-line.js';
 import { marketLine } from '../../modules/atlas/atlas/note-parts/market-line.js';
 import { tradeReader } from '../../modules/atlas/atlas/trade.js';
 import { LIMITS } from '../../packs/limits.js';
@@ -47,17 +49,29 @@ export function pasteRefusal(pack, offers) {
     return fresh.slice(0, 3).map(problem => problem.message).join(' ') + (fresh.length > 3 ? ` And ${fresh.length - 3} more.` : '');
 }
 
-/** Fills `told` of each place and region among `items`: the lines the narrator reads with `doc` in play, while the scene is there (a region's: in its towns). */
+/**
+ * Fills `told` of each place and region among `items`: the lines the narrator reads with `doc` in play, while the scene is there (a region's: in its
+ * towns), as the atlas tells them: goods, else beasts (note-parts/tail.js). `hushed`: the place has beasts, and goods are told in their place.
+ * A region with beasts gets `wild`: `{ line, places }`, what is told in its open country and the pack's places that get it from the region.
+ */
 export function toldLines(doc, items) {
     const content = isObject(doc?.content) ? doc.content : {};
     const trade = tradeReader(list(content.regions), [isObject(content.placeKinds) ? content.placeKinds : {}]);
+    const lives = beastReader(list(content.regions));
     const names = new Map();
     for (const place of list(content.places)) for (const name of [place.name, ...(Array.isArray(place.aliases) ? place.aliases : [])]) if (!names.has(keyOf(name))) names.set(keyOf(name), place);
-    const find = name => { const place = names.get(keyOf(name)); return place ? { ...place, trade: trade(place) } : null; };
+    const find = name => { const place = names.get(keyOf(name)); return place ? { ...place, trade: trade(place), beasts: lives(place) } : null; };
     for (const item of items) {
         if (item.what === 'region') {
             const region = list(content.regions).find(each => keyOf(each.name) === keyOf(item.name) || (each.aliases ?? []).some(alias => keyOf(alias) === keyOf(item.name)) || each.id === item.name);
             item.told = [marketLine({ find: () => ({ name: item.name, trade: { makes: region?.makes ?? [], lacks: region?.lacks ?? [] } }) }, item.name)].filter(Boolean);
-        } else if (item.what !== 'lore') item.told = [hereLine(find(item.name)), marketLine({ find }, item.name)].filter(Boolean);
+            const line = beastsLine({ find: () => ({ name: item.name, beasts: region?.beasts }) }, item.name);
+            const from = beastReader(region ? [region] : []);
+            if (line) item.wild = { line, places: list(content.places).filter(place => !Array.isArray(place.beasts) && from(place) && beastsLine({ find }, place.name)).map(place => String(place.name)) };
+        } else if (item.what !== 'lore') {
+            const market = marketLine({ find }, item.name);
+            item.told = [hereLine(find(item.name)), market || beastsLine({ find }, item.name)].filter(Boolean);
+            item.hushed = Boolean(market && find(item.name)?.beasts?.length);
+        }
     }
 }

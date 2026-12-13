@@ -42,9 +42,9 @@ test('reading: what is no piece is listed with the reason, and marks around the 
     assert.equal(readPaste('Names: Human Cultures\nLore: x', name => name === 'Names: Human Cultures').blocks[0].name, 'Names: Human Cultures');
 });
 
-test('the format the Studio copies is read as two pieces, a place and a piece of lore', () => {
+test('the format the Studio copies is read as three pieces, a town, a wild place and a piece of lore', () => {
     const { blocks } = readPaste(PASTE_FORMAT.slice(PASTE_FORMAT.indexOf('\n\n'), PASTE_FORMAT.indexOf('\n\nRules:')));
-    assert.deepEqual(blocks.map(({ fields }) => Object.keys(fields)), [['kind', 'region', 'near', 'note', 'makes', 'lacks', 'lore'], ['lore']]);
+    assert.deepEqual(blocks.map(({ fields }) => Object.keys(fields)), [['kind', 'region', 'near', 'note', 'makes', 'lacks', 'lore'], ['kind', 'region', 'note', 'beasts'], ['lore']]);
 });
 
 test('keys: both apostrophes, the spelling without its hyphen, the part the story says; other names only when they are safe', () => {
@@ -87,6 +87,49 @@ test('a place that is there: only what the block gives changes; what replaces so
     assert.match(byField(one('Vale\nCheap: bells')).makes.tips[0], /no longer gets its region’s Dear \(timber\)/);
     assert.deepEqual(one('The Lowlands\nCheap: flour\nNote: x').told, ['Cheap here: flour. Dear: timber.']);
     assert.match(one('The Lowlands\nCheap: flour\nNote: x').warnings[0], /is a region, which has no Note/);
+});
+
+const wild = () => pack({ placeKinds: { town: 'town', wood: 'none', dungeon: 'none' },
+    regions: [{ id: 'low', name: 'The Lowlands', makes: ['grain'], beasts: ['boars'] }, { id: 'moor', name: 'High Moor' }],
+    places: [place('ford', 'Ford', 0, 0), place('wood', 'Dark Wood', 9, 0, { kind: 'wood' }), place('pit', 'Pit', 0, 9, { kind: 'dungeon' }), place('hush', 'Hush', 9, 9, { kind: 'wood', beasts: [] })] });
+const BEASTS = names => `Beasts here, among others: ${names}. None need appear.`;
+
+test('beasts of a place: told in the wild, its own in place of its region’s; where goods are told that is said', () => {
+    const pit = one('Pit\nBeasts: cave bears, blind crabs,\nblind crabs.', wild());
+    assert.deepEqual([byField(pit).beasts.tick, byField(pit).beasts.edit.set, byField(pit).beasts.tips, pit.told, pit.warnings], [true, { beasts: ['cave bears', 'blind crabs'] }, [], [BEASTS('cave bears, blind crabs')], []]);
+    const wood = one('Dark Wood\nBeasts here: stags', wild());
+    assert.deepEqual([byField(wood).beasts.tips, wood.told], [['In place of its region’s: boars.'], [BEASTS('stags')]]);
+    for (const name of ['Ford', 'Ford / Cellars\nKind: dungeon\nRegion: The Lowlands']) {
+        const town = one(`${name}\nBeasts: rats`, wild());
+        assert.match(town.warnings[0], /^Its beasts are not told: .*goods there instead\.$/);
+        assert.deepEqual(town.told, ['Cheap here: grain.']);
+    }
+    const made = one('Deep Pit\nKind: dungeon\nRegion: High Moor\nAt: 30, 3\nBeasts: moles', wild());
+    assert.deepEqual([byField(made).make.edit.add.beasts, made.told], [['moles'], [BEASTS('moles')]]);
+    assert.match(byField(one('Pit\nBeasts: a, b, c, d, e, f, g, h, i', wild())).beasts.why, /9 beasts; a list holds at most 8/);
+    assert.match(byField(one(`Pit\nBeasts: ${'x'.repeat(41)}`, wild())).beasts.why, /not a plain name: at most 40/);
+});
+
+test('“Beasts: none” empties a place’s list only where its region’s would be told; an emptied list is kept until something replaces it', () => {
+    const wood = one('Dark Wood\nBeasts: none', wild());
+    assert.deepEqual([byField(wood).beasts.edit.set, byField(wood).beasts.now, wood.told], [{ beasts: [] }, 'None: no beasts are told there', []]);
+    assert.equal(pasteRefusal(wild(), wood.offers), '');
+    for (const name of ['Ford', 'Pit', 'The Lowlands']) assert.deepEqual(one(`${name}\nBeasts: none`, wild()).offers, [], name);
+    assert.deepEqual(one('Hush\nBeasts: none', wild()).already, ['Beasts']);
+    const hush = byField(one('Hush\nBeasts: owls', wild())).beasts;
+    assert.deepEqual([hush.tick, hush.was], [false, 'None: no beasts are told there']);
+    const made = text => byField(one(`New\nKind: ${text}\nRegion: The Lowlands\nBeasts: none`, wild())).make.edit.add;
+    assert.deepEqual([made('wood').beasts, 'beasts' in made('dungeon')], [[], false]);
+});
+
+test('beasts of a region: its towns’ line and its open country’s, with the places that get it; a place in the same text reads them too', () => {
+    const { items } = planPaste(wild(), 'The Lowlands\nBeasts: boars, stags\n\nDark Wood\nBeasts: none\n\nHigh Moor\nBeasts: moor cats');
+    const [low, wood, moor] = items;
+    assert.deepEqual([byField(low).beasts.tick, byField(low).beasts.was, low.told, low.wild], [false, 'boars', ['Cheap here: grain.'], { line: BEASTS('boars, stags'), places: [] }]);
+    assert.deepEqual(byField(wood).beasts.tips, ['In place of its region’s: boars, stags.']);
+    assert.deepEqual([moor.told, moor.wild], [[], { line: BEASTS('moor cats'), places: [] }]);
+    assert.deepEqual(one('The Lowlands\nBeasts: stags', wild()).wild.places, ['Dark Wood']);
+    assert.deepEqual(one('The Lowlands\nBeasts: boars', wild()).already, ['Beasts']);
 });
 
 test('what the checker would refuse is said on the row and can’t be ticked', () => {

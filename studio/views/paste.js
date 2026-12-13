@@ -11,11 +11,11 @@ import { PASTE_FORMAT } from '../paste/read.js';
 
 const WAIT = 250; // ms after the last key before the preview is drawn again
 const CLIP = 260; // characters of an entry's text the preview shows
-const EXAMPLE = 'Millbrook\nKind: town\nRegion: The Lowlands\nNote: Mill town on the river; flour and quarrels.\nCheap: flour, river fish\nDear: iron, salt\nLore: A mill town on …\n\nThe Millers’ Guild: Three families who …';
+const EXAMPLE = 'Millbrook\nKind: town\nRegion: The Lowlands\nNote: Mill town on the river; flour and quarrels.\nCheap: flour, river fish\nDear: iron, salt\nLore: A mill town on …\n\nOld Salt Mine\nBeasts: cave bears, blind crabs\n\nThe Millers’ Guild: Three families who …';
 const INTRO = 'Paste or type what you wrote: one piece per block, with an empty line between blocks. A block starts with a name. After it comes the lore, or lines like Note: and Lore: for a place. You see what each piece would change before anything changes.';
 const AI = 'An AI can write this for you: give it the AI-README.md of the Story Suite repository, or press Copy the format and paste that into any AI chat. Then paste its answer here.';
 const BOOK = 'For the lorebook: press Export lorebook at the top (“Lore” on a phone) and import the file under World Info in SillyTavern. Or install the pack and press Create the lorebook from this pack in Settings › Packs; if you made the book before, raise the version on Overview first, then press Update the lorebook.';
-const TOLD = 'Notes and goods need no lorebook: the narrator is told them once the pack is installed.';
+const TOLD = 'Notes, goods and beasts need no lorebook: the narrator is told them once the pack is installed.';
 
 const number = n => n.toLocaleString('en-US');
 const plural = (n, one, many = `${one}s`) => `${number(n)} ${n === 1 ? one : many}`;
@@ -53,12 +53,18 @@ function offerRow(state, item, offer, again) {
         size ? small(size) : null, offer.tips.map(text => small(text)), offer.warnings.map(text => small(text, 'st-warn')), offer.why ? small(`Can’t be added. ${offer.why}`, 'st-problem') : null));
 }
 
+// Where a region's beasts are told, of the places the pack has.
+const wildPlaces = names => (names.length ? `In this pack: ${names.slice(0, 6).join(', ')}${names.length > 6 ? ` and ${number(names.length - 6)} more` : ''}. And at such places the story makes.`
+    : 'No place of this pack there is open country; the narrator reads it at a wood, a road or a pass the story makes.');
+
 function itemCard(state, item, again) {
-    const told = item.what === 'lore' ? null : h('div', { class: 'st-told' }, small(item.what === 'region' ? 'The narrator is then told in its towns' : 'The narrator is then told while the scene is there'),
-        item.told.length ? item.told.map(text => h('p', text)) : h('p', { class: 'fine' }, 'Nothing: it has no note and no goods.'));
+    const region = item.what === 'region';
+    const told = item.what === 'lore' ? null : h('div', { class: 'st-told' }, small(region ? 'The narrator is then told in its towns' : 'The narrator is then told while the scene is there'),
+        item.told.length ? item.told.map(text => h('p', text)) : h('p', { class: 'fine' }, region ? 'Nothing: it has no goods.' : 'Nothing: it has no note, no goods and no beasts.'));
+    const wild = item.wild ? h('div', { class: 'st-told' }, small('And in its open country'), h('p', item.wild.line), small(wildPlaces(item.wild.places))) : null;
     return h('section', { class: 'sgrp st-piece', dataset: { piece: item.id } }, h('div', { class: 'st-piecehead' }, h('b', item.name), small([item.what === 'lore' && !item.offers.length && !item.already.length ? 'Nothing to add' : SORTS[item.what], item.where].filter(Boolean).join(' · '))),
         item.warnings.map(text => h('p', { class: 'fine st-warn' }, text)), item.offers.map(offer => offerRow(state, item, offer, again)),
-        item.already.length ? h('p', { class: 'fine' }, `Already so in the pack: ${item.already.join(', ')}.`) : null, told);
+        item.already.length ? h('p', { class: 'fine' }, `Already so in the pack: ${item.already.join(', ')}.`) : null, told, wild);
 }
 
 function unusedCard(unused) {
@@ -115,7 +121,7 @@ export function renderPage(ctx) {
         if (!result?.ok) { Object.assign(state, was, { said: `Nothing was added. ${result?.refusal ?? ''}`.trim() }); draw(); }
     }
 
-    const box = h('textarea', { class: 'txt2 st-long st-pastebox', rows: 12, placeholder: EXAMPLE, 'aria-label': 'Lore and places to add', spellcheck: 'false' });
+    const box = h('textarea', { class: 'txt2 st-long st-pastebox', rows: 14, placeholder: EXAMPLE, 'aria-label': 'Lore and places to add', spellcheck: 'false' });
     box.value = state.text;
     box.addEventListener('input', () => { state.text = box.value; state.said = ''; clearTimeout(timer); timer = setTimeout(draw, WAIT); });
     const told = h('small', { class: 'fine', role: 'status' });

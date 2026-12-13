@@ -51,7 +51,7 @@ export function renderPage(ctx) {
     const lists = [
         { id: 'notes', title: 'Places with no note', hint: 'Without a note the narrator is told nothing of the place. One line will do; the first 160 characters count most.', items: found.notes,
             draw: item => row(item, [whereOf(item)].filter(Boolean), link('st-tip-go', 'Write it ›', item.title, place(item))) },
-        { id: 'entries', title: 'Capitals, cities and towns with no lore entry', hint: 'Villages, camps and single sites can do with their note. Start entry fills in the title and the key; you write the text, and Export waits until you have.', items: found.entries,
+        { id: 'entries', title: 'Capitals, cities and towns with no lore entry', hint: 'Villages, camps and single sites can do with their note, and hidden places are left out. Start entry fills in the title and the key; you write the text, and Export waits until you have.', items: found.entries,
             draw: item => row(item, [whereOf(item), item.entry === null ? null : 'Its entry has no text yet'].filter(Boolean), [
                 item.entry === null ? link('st-tip-start', 'Start entry ›', item.title, () => start(ctx, item)) : link('st-tip-go', 'Write it ›', item.title, text({ index: item.entry })),
                 link('st-tip-place', 'Open place ›', item.title, place(item))]) },

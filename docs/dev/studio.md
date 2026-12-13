@@ -119,20 +119,22 @@ undo and redo and an autosaved draft.
   the same box of its kind and label in the record).
 - **Lore check** (`studio/lore-check.js`, `studio/views/lore-check.js`; a part in the Check group while a format 4 world is open): what the
   narrator is left without, apart from the checker's Problems (nothing here is counted there or stops Export). Places with no note, read
-  as the atlas reads one (`cleanAbout`); capitals, cities and towns (by `placeKinds`) with no lore entry of their own; regions with
+  as the atlas reads one (`cleanAbout`); capitals, cities and towns (by `placeKinds`; not hidden ones) with no lore entry of their own; regions with
   neither `makes` nor `lacks` that a settlement looks to (probed through the game's `tradeReader`); lore keys that are an everyday word
   (`studio/common-words.js`), stand in the text of 10 or more other records, are shared by entries or are part of another place's name, matched
   as SillyTavern matches them; and entries over 1,500 characters. A list shows 8 rows until Show all. Each row opens the record at the
   field; **Start entry** adds a lore entry with the place's title and key and an empty text (one undo step) and opens it at its text. The
-  pack checker refuses an empty text, so Export is off until it is written.
+  pack checker refuses an empty text, so Export is off until it is written. Beasts are not asked for: they are optional, and many regions have no
+  open country in the pack.
 - **Paste** (`studio/paste/`, `studio/views/paste.js`; a part in the World group while a format 4 world is open, also opened by **Paste lore and
-  places** in Lore): text in the paste format becomes lore entries, notes, goods and places. `read.js` splits the text (AI-README.md has the
+  places** in Lore): text in the paste format becomes lore entries, notes, goods, beasts and places. `read.js` splits the text (AI-README.md has the
   format and its exact rules; `PASTE_FORMAT` is what **Copy the format** copies, with the pack's kinds and regions under it); `plan.js` makes
   one item per piece with an offer per change; `apply.js` makes the patches of the ticked offers and runs the pack checker on the pack
   with them (only problems the pack did not have refuse it). A new entry and a filled gap start ticked; a replaced text or field, a new
   place, and an entry about a hidden place do not (Tick all leaves the last alone). Keys are the name as the story says it in its
   spellings (`studio/lore-keys.js`), plus the name without "The" and the place's other names where the Lore check finds no risk in them.
-  The lines shown under a place are the game's own (`hereLine`, `marketLine`) on the pack as it would be. A new place without `At` or
+  The lines shown under a place are the game's own (`hereLine`, then `marketLine` or else `beastsLine`, as the atlas tells them) on the
+  pack as it would be; a region's card shows its towns' line and its open country's, with the pack's places that get the latter. A new place without `At` or
   `Near` goes by the middle of its region (`spot.js`), never within half the map's usual distance of another. All of it is one commit, so one
   Undo, which also puts the text back in the box. The text and the ticks outlive a visit to another part. It calls no AI.
 - **Search**: records whose title, id, name, keys or aliases hold the words.
