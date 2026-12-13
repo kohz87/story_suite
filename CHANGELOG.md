@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The narrator now knows what is cheap and what is dear where you are, and the map's place sheet shows it too; no shops or fixed prices, only what should cost more or less (Arsveil-Type0 0.1.17).
+- Arsveil-Type0 0.1.17: 135 towns, ports, villages and camps now have a short piece of lore of their own; import the pack again and press Update the lorebook.
 - Arsveil-Type0 0.1.16: all 36 capitals and cities now have proper lore of their own (who rules, the law, roads, work, what is cheap or dear); import the pack again and press Update the lorebook.
 - The narrator is now told what the place you are in is, from the note on your map, and what places you or the story just mentioned are; your own "What it is" text counts too.
 - Arsveil-Type0 0.1.15: Thousand Sails is a proper capital, with fuller lore, five new districts and events of its own; import the pack again and press Update the lorebook.

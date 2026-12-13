@@ -124,6 +124,7 @@ function recordPage(section, ctx, at) {
             chipList({ key: 'tags', label: 'Tags', hint: 'Lowercase words, like river or port', values: place.tags, placeholder: 'Add a tag…' }, put),
             chipList({ key: 'makes', label: 'Cheap here', hint: 'Goods it makes or has plenty of. Both lists blank: the region\'s', values: place.makes, placeholder: 'Add goods…' }, put),
             chipList({ key: 'lacks', label: 'Dear here', hint: 'Goods that are short or brought in', values: place.lacks, placeholder: 'Add goods…' }, put),
+            chipList({ key: 'beasts', label: 'Beasts here', hint: 'Blank: the region\'s, if this is open country', values: place.beasts, placeholder: 'Add a beast…' }, put),
             row({ type: 'long', key: 'note', label: 'Note', hint: 'What the story should know about it', value: place.note, rows: 3 }, put),
             row({ type: 'toggle', key: 'hidden', label: 'Hidden', hint: 'Kept off the map until the story finds it', value: place.hidden === true }, put)),
         h('section', { class: 'sgrp st-usedby' }, h('div', { class: 'gt' }, 'Used by'),

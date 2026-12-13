@@ -10,7 +10,7 @@ export function checkTrade(record, say) {
         const list = record[field];
         if (list === undefined) continue;
         if (!Array.isArray(list) || list.length > TRADE_LIMITS.goods || list.some(name => typeof name !== 'string' || !name.trim() || name.length > TRADE_LIMITS.name || /[.:;,\n]/.test(name))) {
-            say(field, `${field} must be a list of at most ${TRADE_LIMITS.goods} goods like "salt fish", each at most ${TRADE_LIMITS.name} characters with no comma or full stop.`);
+            say(field, `${field} must be a list of at most ${TRADE_LIMITS.goods} goods like "salt fish", each at most ${TRADE_LIMITS.name} characters, with no comma, colon, semicolon or full stop.`);
             continue;
         }
         const names = new Map(list.map(name => [foldKey(name), oneLine(name, TRADE_LIMITS.name)]));
