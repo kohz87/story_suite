@@ -8,5 +8,5 @@ export function npcForms(npc) {
 
 export function targetPortrait(npc, form = '') {
     if (!form) return portraitSrc(npc?.portrait);
-    return api()?.formPortraits?.(npc.id)?.[form]?.dataUrl || '';
+    return portraitSrc(api()?.formPortraits?.(npc.id)?.[form]);
 }

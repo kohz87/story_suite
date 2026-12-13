@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0: the party and Svala are redrawn, and Moonlily's moon form has its own portrait, shown while she is in it; import the pack again to get the pictures.
 - Arsveil-Type0 0.1.20: dragons have two legs and walk on their wings, and the Hollow-born opening now starts in 596 with the two eggs hatching; import again, press Update the lorebook and make the card again.
 - An opening can now set how you start: the Hollow-born opening gives you your age, an old scar, rags, an empty purse and a note that you do not age, which the narrator sees on every reply.
 - In a story that starts before the pack's own date, the cast of Arsveil-Type0 no longer turns up early: none of them can be met before 1 October 611. Pack writers can set this per person ("Appears from").

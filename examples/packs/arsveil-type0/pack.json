@@ -9389,8 +9389,9 @@
 				"wears": "A tiny Deepwalker's harness with a coil of thread-rope and a stub of marking chalk, and her flower in a little glass-and-iron lantern-pot on her back. For the moon days, one human-size Deepwalker coat kept in a locker, which never quite fits.",
 				"forms": [
 					{
-						"name": "Moon form (new and full moon)",
-						"look": "About 165 cm for two days: same face, wings grown to match, a lush, very curvy figure, a brighter glow, a sweet, heavy flower-scent; impossible to look away from; hungry to seduce whoever is near."
+						"name": "Moon form",
+						"look": "New and full moon, two days: about 165 cm; same face, wings to match, a lush, very curvy figure, a brighter glow, a heavy flower-scent; impossible to look away from; hungry to seduce whoever is near.",
+						"portrait": "moonlily-moon.webp"
 					}
 				],
 				"voice": "Small silver bells, quick and bright in the dark; slower and lower in her moon form, and she hates how it sounds then. She talks to the rock and the dark in Deepwalker cant (\"dead air\", \"live shaft\", \"bring them up\"), bossy about safety and nothing else. \"Mind your head; no, lower, lower.\"",

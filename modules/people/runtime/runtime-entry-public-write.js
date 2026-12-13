@@ -7,6 +7,7 @@ import { activeReplyIds } from '../transcript/transcript.js';
 import { chatContext, inReplay } from '../calls/runtime-scan-helpers.js';
 import { normalizeAllowance } from '../relationship/relationship-pacing.js';
 import { effectiveCustomFieldNames } from '../settings/runtime-settings.js';
+import { formPortraitsByName } from '../portrait/form-portraits.js';
 import { recordReadMark } from './runtime-narration.js';
 
 const quietKeys = new Set(['timeline', 'catchUp']);
@@ -259,9 +260,9 @@ export function createPublicApiStatePart(deps) {
     getDossierState: () => {
         const state = getChatState();
         const formPortraits = {};
-        for (const [npcId, forms] of Object.entries(state.formPortraitAssets || {})) {
-            formPortraits[npcId] = Object.fromEntries(Object.values(forms || {}).filter(portrait => portrait?.dataUrl)
-                .map(portrait => [portrait.form, { dataUrl: portrait.dataUrl, appearanceFingerprint: portrait.appearanceFingerprint || '' }]));
+        for (const npc of state.npcs || []) {
+            const forms = formPortraitsByName(npc, state.formPortraitAssets?.[npc?.id]);
+            if (Object.keys(forms).length) formPortraits[npc.id] = forms;
         }
         return { turn: state.turn, reply: latestReplyIndex(), npcs: viewNpcCopies(scenePresenceView(hostedMeterView(state.npcs))), portraitAssets: {}, formPortraits, customFieldNames: [...effectiveCustomFieldNames()], ...dossierHostViews(state) };
     },

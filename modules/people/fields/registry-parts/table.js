@@ -93,6 +93,8 @@ export const FIELDS = Object.freeze({
     // `figurePortraitRemoved` once the reader removed the portrait of a dossier that answers to a figure's name (no figure's picture is put back).
     figurePortrait: { kind: 'meta', prompt: 'never' },
     figurePortraitRemoved: { kind: 'meta', prompt: 'never' },
+    // The pictures of their named forms, as files: [{ form, path, type, hash, … } | { form, removed: true }] (portrait/form-portraits.js). Absent while there are none.
+    formPortraits: { kind: 'meta', prompt: 'never' },
     // (pack format 4) The built-in story fields: a whole Level (1-99) and the Abilities and Keepsakes lists of { name, description } (core-record-parts/built-in-fields.js).
     // Absent while empty. Only the v2 dossier query carries them: a scan, a Refresh, an alias merge, a lock and the inline card's snapshot do not touch them.
     level: { kind: 'story', v2: 32 },

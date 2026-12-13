@@ -2,6 +2,7 @@
    half of the public runtime API surface (pageHandles.deltaApi) split from runtime-entry.js. Built by runtime-entry.js with the controller closure so every
    method keeps its live bindings; runtime-entry.js still assigns and freezes the combined object in its original order. */
 import { openPortraitTools } from '../portrait/portrait-tools.js';
+import { formPortraitsByName } from '../portrait/form-portraits.js';
 
 // The newest pack picture that could not be read in this chat, as one Diagnostics line (names and the file name only), or none.
 const portraitMissLine = miss => (miss ? [`Pictures: ${miss.name}'s pack picture (${miss.file}) was not read: ${miss.reason}${miss.stopped ? '; not tried again until this chat is opened again.' : '; it is tried again later.'}`] : []);
@@ -52,8 +53,7 @@ export function createPublicApiReadPart(deps) {
     },
     formPortraits: value => {
         const npc = findNpcByIdOrName(value);
-        const forms = npc ? getChatState().formPortraitAssets?.[npc.id] || {} : {};
-        return Object.fromEntries(Object.values(forms).filter(portrait => portrait?.dataUrl).map(portrait => [portrait.form, structuredClone(portrait)]));
+        return npc ? formPortraitsByName(npc, getChatState().formPortraitAssets?.[npc.id]) : {};
     },
     generatePortraitUrl: async (value, overrides = {}) => {
         const npc = findNpcByIdOrName(value);

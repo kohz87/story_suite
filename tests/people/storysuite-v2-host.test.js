@@ -92,7 +92,15 @@ test('with a Story Block v2 host, Delta registers through the sdk only, answers 
             assert.equal(await api.updateAppearance(npc.id, { currentForm: 'Raven' }, { chatKey, lockAppearance: true }), true);
             dataUrl = 'data:image/png;base64,UmF2ZW4=';
             assert.equal(await api.setPortrait(npc.id, file('raven.png'), { chatKey, form: 'Raven' }), true);
-            assert.equal(def.queries['npc.portrait']({}, { name: 'Mira' }), 'data:image/png;base64,UmF2ZW4=');
+            const raven = def.queries['npc.portrait']({}, { name: 'Mira' });
+            assert.match(raven, /^\/user\/files\/npc-state-delta-portrait-[0-9a-f]{40,64}\.png$/, 'filed in the dossier too');
+            assert.notEqual(raven, filed);
+            assert.deepEqual(api.getState().npcs.find(item => item.id === npc.id).formPortraits.map(row => [row.form, row.path]), [['Raven', raven]]);
+            assert.equal(await api.removePortrait(npc.id, { chatKey, form: 'Raven' }), true);
+            assert.equal(def.queries['npc.portrait']({}, { name: 'Mira' }), filed, 'removed: the main portrait');
+            assert.equal('formPortraits' in api.getState().npcs.find(item => item.id === npc.id), false);
+            assert.equal(await api.setPortrait(npc.id, file('raven.png'), { chatKey, form: 'Raven' }), true);
+            assert.equal(def.queries['npc.portrait']({}, { name: 'Mira' }), raven);
             assert.equal(await api.updateAppearance(npc.id, { currentForm: 'Human' }, { chatKey, lockAppearance: true }), true);
             assert.equal(def.queries['npc.portrait']({}, { name: 'Mira' }), filed);
         } finally {

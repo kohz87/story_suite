@@ -3,6 +3,7 @@ import { normalizeLifeState } from '../core-identity.js';
 import { normalizeRelationshipBaseline, RELATIONSHIP_KEYS } from '../core-relationship.js';
 import { isTerminalNpcDeath } from '../terminal-lifecycle.js';
 import { portraitHasImage } from '../../portrait/portrait-file.js';
+import { formPortraitRows } from '../../portrait/form-portraits.js';
 import { normalizeNpcRecord } from './normalize.js';
 
 // P6: a record no longer carries archive fields. "Archived" now only decides the life state and presence: archiving for a death marks the person
@@ -48,6 +49,7 @@ export function applyStaleNpcLifecycle(state = {}, options = {}) {
     const keepIds = new Set((options.keepIds || []).map(value => String(value || '').trim()).filter(Boolean));
     const formIds = new Set(Object.entries(state?.formPortraitAssets || {}).filter(([, forms]) => forms && typeof forms === 'object'
         && Object.values(forms).some(portrait => portraitHasImage(portrait))).map(([id]) => String(id)));
+    for (const npc of Array.isArray(state?.npcs) ? state.npcs : []) if (formPortraitRows(npc?.formPortraits).some(row => !row.removed)) formIds.add(String(npc.id));
     const noDelete = options.noDelete === true; // a hosted read failed: nothing is deleted this round
     const next = { ...state };
     const archived = [];
