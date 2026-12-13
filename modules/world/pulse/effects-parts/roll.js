@@ -90,7 +90,7 @@ export function rollEntry({ ctx, director, state, query, scene, draw, at, clock,
             known, behind, at, place, draw, cast: near ? { people: Object.fromEntries(near.map(item => [item.key, item.person])) } : state.domains.cast, persona, here: near ? new Set(near.filter(item => item.here).map(item => item.key)) : null, now: clock, format: minutes => calendar.format(minutes),
             agendas: agendas.filter(rolled.kind === 'ENTER_CHECK' ? converge : () => true).map(thread => ({ id: thread.id, name: thread.key, named: false, arrive: thread.fields?.arrive, text: thread.fields?.on, abs: dateOf(thread, 'on', { calendar, reference: clock })?.abs })),
         });
-        if (made && applyEffect(ctx, director, made)) {
+        if (made && applyEffect(ctx, made)) {
             const cue = made.type === 'cast.meet' ? meetingCue(ctx, query, made.receipt.who) : '';
             return { ...base, ...(cue ? { cue } : {}), text: cutWord(made.tail, TAIL_CHARS), effect: { type: made.type, ...made.receipt } };
         }
@@ -108,11 +108,11 @@ function meetingCue(ctx, query, key) {
 }
 
 // The effect's step: another part's command (the same receipt), or the agenda's own date on the thread (marked ctx.ifThere).
-function applyEffect(ctx, director, made) {
+function applyEffect(ctx, made) {
     if (made.type === 'chronicle.rumor' || made.type === 'cast.meet') {
         try { ctx.call(made.type, made.payload); return true; } catch { return false; }
     }
-    const thread = director.threads?.[made.payload.thread];
+    const thread = ctx.draft('director').threads?.[made.payload.thread];
     if (!thread || thread.status !== 'active') return false;
     if (typeof ctx.ifThere === 'function') ctx.ifThere('director', `/threads/${thread.id}`);
     // Only the date moves: nobody is placed anywhere (no `where`), so no one is teleported.

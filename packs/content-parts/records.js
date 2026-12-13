@@ -1,6 +1,7 @@
 // Records of one content kind from every enabled pack, and the merged craft table.
 
 import { CONTENT_KINDS, DEFAULT_CRAFTS } from '../limits.js';
+import { deepFreeze, isDeepFrozen } from '../../core/ops/freeze.js';
 import { copy, shared } from './shared-copy.js';
 
 // Each pack's cast rows (each person with the pack's version), made once per pack and kept while its cast list and version are the
@@ -10,8 +11,20 @@ function castRows(entry) {
     const cast = entry.content.cast ?? [];
     const kept = castByPack.get(entry);
     if (kept && kept.cast === cast && kept.version === entry.version) return kept.rows;
-    const rows = cast.map(person => ({ ...person, packVersion: entry.version }));
+    const rows = deepFreeze(cast.map(person => ({ ...person, packVersion: entry.version })));
     castByPack.set(entry, { cast, version: entry.version, rows });
+    return rows;
+}
+
+// The joined list of one kind as it was last given for every enabled pack: asked hundreds of times a reply, so the same list comes back
+// while it is made of the very same lists (a pack installed, updated, switched or selected gives other ones). Only frozen lists are kept.
+const lastJoined = new Map();
+const NONE = Object.freeze([]);
+function joinRows(kind, lists) {
+    const last = lastJoined.get(kind);
+    if (last && last.lists.length === lists.length && lists.every((list, at) => list === last.lists[at])) return last.rows;
+    const rows = shared(lists.flat());
+    if (lists.every(isDeepFrozen)) lastJoined.set(kind, { lists, rows });
     return rows;
 }
 
@@ -36,8 +49,9 @@ export function contentOf(packs, kind, { pack = null } = {}) {
     const chosen = pack ? packs.filter(entry => entry.id === pack) : packs;
     if (kind === 'placeIds') return shared(chosen.filter(entry => entry.placeIds === true).map(entry => entry.id));
     // The cast: each person with the version of the pack that gave them (a newer version changes who is new and who changed).
-    if (kind === 'cast') return shared(chosen.flatMap(castRows));
-    if (CONTENT_KINDS.includes(kind)) return shared(chosen.flatMap(entry => entry.content[kind] ?? []));
+    const join = lists => (pack ? shared(lists.flat()) : joinRows(kind, lists));
+    if (kind === 'cast') return join(chosen.map(castRows));
+    if (CONTENT_KINDS.includes(kind)) return join(chosen.map(entry => entry.content[kind] ?? NONE));
     if (kind === 'layouts' || kind === 'screens') return shared(chosen.flatMap(entry => entry[kind]));
     if (kind === 'theme') return shared(chosen.filter(entry => Object.keys(entry.theme).length).map(entry => ({ pack: entry.id, tokens: entry.theme })));
     return [];

@@ -1,4 +1,7 @@
 {
+  "tests/packs/kept-lists.test.js": "Tests that the packs' joined lists and sizes are made once per stored pack, equal ones made afresh, and change with the pack, order or selection.",
+  "tests/modules/world/chronicle/kept-reads.test.js": "Tests that hidden-name checks, the [Earlier days] name patterns and the news pick answer as asking afresh does, and change with their input.",
+  "tests/modules/world/pulse/reads-first.test.js": "Tests that the pulse, which reads the director's domain and opens it only to write, rolls and stores what it did when it opened it first.",
   "modules/world/daily/read-once.js": "Keeps what a pure reader made of a text, or of a ref on one built map, so the daily world step reads each once.",
   "tests/modules/world/daily/read-once.test.js": "Tests that the world step's kept readings and once-a-day requirements answer as asking every time at every place does.",
   "modules/people/portrait/core-portrait-prose-opening.js": "Reads a look that opens by saying who the person is (\"Human woman, about 155 cm: slight\") as the portrait prompt's subject, so it is said once.",
