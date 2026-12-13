@@ -18,8 +18,13 @@ const empty = () => h('p', { class: 'cp-none' }, 'Nothing here yet.');
 export function createCardPanels({ port = null, prefs = null, backStack = null, doc = globalThis.document, onSuite = () => {}, onOpenPerson = () => {}, openWindow = null, lift = null } = {}) {
   const viewOf = tab => (VIEW[tab] ? port?.view(VIEW[tab]) ?? null : null);
 
+  // (`sig` read the view a moment ago, in the same draw: `node` takes that answer. It is let go when the draw is over, so a later draw reads again.)
+  let held = null;
+  const readFor = tab => { const vm = viewOf(tab); const mine = { tab, vm }; held = mine; queueMicrotask(() => { if (held === mine) held = null; }); return vm; };
+  const take = tab => { const mine = held; held = null; return mine?.tab === tab ? mine.vm : viewOf(tab); };
+
   function node(tab, focusPerson = null) {
-    const vm = viewOf(tab);
+    const vm = take(tab);
     if (!vm) return empty();
     // (the suite's styles are scoped to its root class, so the panel wears it; `su-embed` takes the window's own box away again: reply-card.css)
     const root = h('div', { class: 'su-root su-embed' });
@@ -35,5 +40,5 @@ export function createCardPanels({ port = null, prefs = null, backStack = null, 
     return body ? root : empty();
   }
 
-  return { sig: tab => JSON.stringify(viewOf(tab)), node };
+  return { sig: tab => JSON.stringify(readFor(tab)), node };
 }

@@ -29,6 +29,7 @@ import { manageCommand } from './people-manage.js';
 import { dataCommand, isDataKey } from './people-data.js';
 import { arcController } from '../../modules/arc/controller.js';
 import { pageHandles } from '../../modules/people/runtime/handles.js';
+import { readOnce } from './read-once.js';
 
 /** The page event `port.open` sends when the view's own opener does not open the window (nothing in Story Suite answers it since the old view went; a window no one answers is "not available"). */
 const OPEN_EVENT = 'story-suite:open';
@@ -104,7 +105,8 @@ export function createSbPort({ sdk, writes = null, tools = null, selectors = {},
       if (typeof select !== 'function') return null;
       try {
         const scope = pageHandles.readScope;   // (NPC State shares one people list among the queries of this one read)
-        const vm = typeof scope === 'function' ? scope(() => select(read, args)) : select(read, args);
+        const ask = readOnce(read);             // (and no question is asked twice in it)
+        const vm = typeof scope === 'function' ? scope(() => select(ask, args)) : select(ask, args);
         return vm === undefined ? null : vm;
       } catch (error) {
         try { onError?.(tab, error); } catch { /* a broken listener must not break the view */ }

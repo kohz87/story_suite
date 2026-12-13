@@ -32,7 +32,7 @@ test('arcs and threads keep their counts but no words while the plan is hidden',
   const answers = {
     'director.arcs': [{ id: 'arc_1', key: 'The Grey Toll', active: true, beats: { done: 1, total: 3 }, next: 'the bridge' }, { id: 'arc_0', key: 'Old', active: false, beats: { done: 2, total: 2 }, next: '' }],
   };
-  const read = (name, args) => (name === 'director.threads' ? (args.kind === 'hook' ? [{ key: 'Lamps', summary: 'Lights at night' }, { key: 'Offered', offer: true }] : [{ kind: 'clock', key: 'Thaw', summary: '', fields: { due: 'December 9' } }]) : answers[name] ?? null);
+  const read = (name, args) => (name === 'director.threads' ? [{ kind: 'clock', key: 'Thaw', summary: '', fields: { due: 'December 9' } }, { kind: 'quest', key: 'Not counted' }, { kind: 'hook', key: 'Lamps', summary: 'Lights at night' }, { kind: 'hook', key: 'Offered', offer: true }] : answers[name] ?? null);
   const shown = selectGameStory(read, { planShown: true });
   assert.deepEqual(shown.arcs.map(a => [a.title, a.status, a.done, a.total, a.next]), [['The Grey Toll', 'Active', 1, 3, 'the bridge'], ['Old', 'Ended', 2, 2, '']]);
   assert.deepEqual(shown.threads, { count: 2, items: [{ title: 'Lights at night', status: 'open' }, { title: 'Thaw', status: 'due December 9' }] });

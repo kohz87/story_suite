@@ -74,7 +74,8 @@ export function createPages(settings, ctx) {
   }
 
   // "Reset to Standard", a preset and a card switch change the switches in the store, so the open page reads them again (the host's answer: the switches, the preset, the cards' and presets' token figures) and draws at once; with no host answer it only draws.
-  const readModules = () => { const fresh = ctx.view?.('settings')?.modules; if (fresh) { modules.chat = structuredClone(fresh.chat ?? modules.chat); modules.preset = fresh.preset ?? null; modules.defs = structuredClone(fresh.defs ?? modules.defs); modules.presets = structuredClone(fresh.presets ?? modules.presets); } };
+  // (`costs`: the token figures, slow to count, are read only for a page that shows them; the next prompt is not needed here)
+  const readModules = (costs = true) => { const fresh = ctx.view?.('settings', { sent: false, ...(costs ? {} : { costs: false }) })?.modules; if (fresh) { modules.chat = structuredClone(fresh.chat ?? modules.chat); modules.preset = fresh.preset ?? null; modules.defs = structuredClone(fresh.defs ?? modules.defs); modules.presets = structuredClone(fresh.presets ?? modules.presets); } };
   const afterReset = answer => { readModules(); redraw(); return answer; };
   const reread = answer => (typeof answer?.then === 'function' ? answer.then(afterReset, error => afterReset({ ok: false, message: String(error?.message ?? error) })) : afterReset(answer));
   const run = (key, label) => {
@@ -105,12 +106,14 @@ export function createPages(settings, ctx) {
   // plug-in", a cascade by `replaces`) shows here; a redraw of the same page keeps what it holds (Reset reads them itself).
   let lastSection = null;
   function page(section, custom, category = section) {
-    if (lastSection !== null && section.id !== lastSection) readModules();
+    const figures = section.id === 'start' || Boolean(cardOf(section));
+    if (section.id !== lastSection && (lastSection !== null || (figures && settings.costs === false))) readModules(figures);   // (`costs: false`: the snapshot came without the figures)
     lastSection = section.id;
     // (Story Director's page is `director` in its card and Cast and names here)
     const def = modules.defs.find(m => placeId(m.section) === section.id);
     const isStart = section.id === 'start';
-    const drawn = (custom == null ? body(section) : [custom].flat()).filter(Boolean);
+    const own = typeof custom === 'function' ? custom() : custom;   // (drawn now: after the read above)
+    const drawn = (own == null ? body(section) : [own].flat()).filter(Boolean);
     const off = def && !isStart && modules[modules.scope]?.[def.id]?.on === false;
     const content = off ? greyOut(drawn, def.name, cardOf(section) ? 'above' : undefined) : drawn;
     const tail = [];
@@ -120,5 +123,5 @@ export function createPages(settings, ctx) {
     return [renderCategoryPage({ id: category.id, name: category.name, count: countOf(section) }, ctx, content, tail)];
   }
 
-  return { page, body, reread: readModules };
+  return { page, body, reread: () => readModules() };
 }

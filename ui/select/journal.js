@@ -114,27 +114,29 @@ function plannedOf(trip) {
   return [{ glyph: '➜', title: `Trip to ${text(trip.to)} · planned`, detail: [text(trip.row), text(trip.departs) && `leaves ${text(trip.departs)}`].filter(Boolean).join(' · ') }];
 }
 
-/** The Journal view-model. opts: rpg, focusId (the reader's pick), history: false (the Journal tab: the story's days and the planned trip are not read; the calendar view needs them). */
+/** The Journal view-model. opts: rpg, focusId (the reader's pick), history: false (the Journal tab: the story's days and the planned trip are not read; the calendar view needs them), quests: false (the Calendar page: the quests and leads are not read and stay empty). */
 export function selectJournal(read, opts = {}) {
   const rpg = opts.rpg !== false;
   const world = read('director.world', {});
   const calendar = calendarOf(read('director.calendar', {}), read('director.time', {}));
   const months = calendar?.months ?? [];
   const upcoming = upcomingOf(world, months);
-  const open = list(read('director.threads', { kind: 'quest', status: 'active', open: true })).filter(t => !isOffer(t));
-  const board = new Map(list(read('quest.board', {})?.active).map(row => [text(row.id), row]));
-  const goalId = text(read('director.goal', {})?.id);
+  const withQuests = opts.quests !== false;
+  const ask = (name, args) => (withQuests ? read(name, args) : null);
+  const open = list(ask('director.threads', { kind: 'quest', status: 'active', open: true })).filter(t => !isOffer(t));
+  const board = new Map(list(ask('quest.board', {})?.active).map(row => [text(row.id), row]));
+  const goalId = text(ask('director.goal', {})?.id);
   const wanted = text(opts.focusId);
   const focusId = [wanted, goalId].find(id => id && open.some(t => t.id === id)) ?? null;
-  const people = read('people.list', {});
+  const people = ask('people.list', {});
   const quests = open.map(t => questOf(t, rpg, upcoming, strings(board.get(t.id)?.steps), people)).sort((a, b) => (b.id === focusId) - (a.id === focusId));
-  const closed = list(read('director.threads', { kind: 'quest', status: 'resolved' })).reverse().flatMap(t => {
+  const closed = list(ask('director.threads', { kind: 'quest', status: 'resolved' })).reverse().flatMap(t => {
     const outcome = OUTCOMES[t.ended?.outcome];
     // (a reason that only repeats the outcome, like "given up", says nothing more)
     const reason = text(t.ended?.reason);
     return outcome ? [{ id: text(t.id), title: text(t.key), outcome, detail: reason && reason.toLowerCase() !== outcome && reason.toLowerCase() !== 'given up' ? reason : '', paid: null }] : [];
   });
-  const leads = list(read('director.world.leads', {})?.rows).map(r => ({ title: text(r.name), from: text(r.giver), summary: text(r.heard), where: text(r.where), lapses: text(r.lapses), ...(text(r.reward) ? { reward: text(r.reward) } : {}) }));
+  const leads = list(ask('director.world.leads', {})?.rows).map(r => ({ title: text(r.name), from: text(r.giver), summary: text(r.heard), where: text(r.where), lapses: text(r.lapses), ...(text(r.reward) ? { reward: text(r.reward) } : {}) }));
   const history = opts.history !== false;
   const journal = history ? read('director.journal', {}) : null;
   // (who was there for each line: only with the witnesses switch on)

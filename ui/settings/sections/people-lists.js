@@ -89,7 +89,7 @@ export function attachPeopleLists(nodes, section, ctx) {
     if (!state.open[key]) return;
     if (!patchEditorNodes(boxes[key].box, { ...def, fields: def.fields(list) }, list, state.error[key] ?? null)) build(key);
   };
-  const refresh = () => read(state, peopleRowsOf(ctx.view?.('settings')));
+  const refresh = () => read(state, peopleRowsOf(ctx.view?.('settings', { sent: false, costs: false })));
   async function change(key, items, structural) {
     state.lists[key] = { ...state.lists[key], items };
     if (structural) build(key);

@@ -4,11 +4,11 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The Game screen and its Settings open sooner in a long story, the World and Journal tabs of the card too, and the pause just after a chat opens is shorter.
 - The prompt size and "Show what's sent" are right at the first look after you open another chat; before, the first look could still count the chat you came from. What was sent was always right.
 - Quicker: a year-long skip with Arsveil-Type0 takes the suite about a third of a second, where it took about five; in a long chat its work on each reply is about a third less, on a swipe about a quarter.
 - Pack Studio: typing in a box right after changing another one no longer loses letters or your place; the pack check that runs in between now waits until you leave the box.
-- Pack Studio: a portrait you just picked no longer wipes what you are typing when it arrives, and renaming a month, coin or place kind with Enter never moves your typing to another row.
-- NPC State: a first meeting or a mood the story had just shown is no longer lost when the app was still busy saving that reply.
+- Pack Studio: a portrait you just picked no longer wipes what you are typing when it arrives.
 - NPC State: a portrait from the world pack that cannot be saved on the server is now tried again after a few minutes, three times at most, not on every reply.
 - NPC State: importing a bundle whose picture cannot be saved on the server, or an older bundle, no longer takes away the portrait someone already has.
 - NPC State: when a reply brings in someone from the world pack, their portrait now shows right after that reply; before, it came only after the next one, or not even then.
