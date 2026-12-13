@@ -173,3 +173,16 @@ test('a swipe of the very reply the pictures were given at leaves one record and
     assert.equal(step.asked.uploads, 2);
     rebuilt(rig, 'rebuild equals live');
 });
+
+test('a Moonlily met while the pack still called it "Moon form (new and full moon)" gets the picture for that form', async t => {
+    const older = 'Moon form (new and full moon)';
+    const { rig, step } = await begin(t, { entry: { ...ENTRY, forms: ENTRY.forms.map(({ portrait, ...form }) => ({ ...form, name: older })) } });
+    step.asked.entry = ENTRY;
+    assert.equal(step.due(), true);
+    assert.equal(await step.run(), true);
+    assert.deepEqual(stored(rig).formPortraits.map(({ form, path }) => [form, path]), [[older, MOON]]);
+    assert.deepEqual(stored(rig).appearanceForms.map(form => form.name), [older], 'her form keeps its name');
+    assert.equal(step.due(), false);
+    await say(rig, `~ npc Moonlily | form: ${older}`);
+    assert.equal(shown(rig), MOON);
+});

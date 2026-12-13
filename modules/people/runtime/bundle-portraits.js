@@ -3,7 +3,8 @@
 import { readPortraitFileDataUrl, savePortraitFile } from '../storage/storage.js';
 import { isPortraitFileRecord } from '../portrait/portrait-file.js';
 import { formPortraitKey, normalizeFormPortraitAssets } from '../core/core.js';
-import { formPortraitRows, withFormPortrait } from '../portrait/form-portraits.js';
+import { withFormPortrait } from '../portrait/form-portrait-change.js';
+import { formPortraitRows } from '../portrait/form-portraits.js';
 
 // A file-form record with its picture read back (its hash and type stay), or null when the file is gone.
 async function inlined(portrait) {
@@ -14,9 +15,10 @@ async function inlined(portrait) {
 }
 
 // The reverse: a picture the bundle marks as a file (hash and type) written as the same content-named file when it is absent, as its file record. Any other
-// portrait (an upload, a generated one, an older bundle) stays as it was; so does one whose file cannot be written.
-async function filed(portrait, headers) {
-    if (!portrait?.dataUrl || !portrait.hash || !portrait.type) return portrait;
+// main portrait (an upload, a generated one, an older bundle) stays as it was; so does any whose file cannot be written. A form's picture is filed
+// in any case (`always`).
+async function filed(portrait, headers, always = false) {
+    if (!portrait?.dataUrl || !(always || (portrait.hash && portrait.type))) return portrait;
     const record = await savePortraitFile(portrait.dataUrl, { headers });
     if (!record) return portrait;
     const { dataUrl, mime, binary, ...rest } = portrait;
@@ -39,15 +41,15 @@ export async function portraitFilesInlined(state) {
     return { npcs, formPortraitAssets };
 }
 
-/** An imported state's `{ npcs, formPortraitAssets }` with the pictures marked as files kept as files again. */
+/** An imported state's `{ npcs, formPortraitAssets }` with the pictures marked as files, and every form's, kept as files. */
 export async function portraitFilesFromBundle(state, headers) {
     const formPortraitAssets = normalizeFormPortraitAssets(state?.formPortraitAssets);
     const npcs = await Promise.all((state?.npcs || []).map(async npc => {
         let out = npc?.portrait ? { ...npc, portrait: await filed(npc.portrait, headers) } : npc;
         for (const [key, picture] of Object.entries(formPortraitAssets[npc?.id] || {})) {
-            const record = await filed(picture, headers);
+            const record = await filed(picture, headers, true);
             if (!isPortraitFileRecord(record) || record.dataUrl) continue;
-            out = withFormPortrait(out, picture.form, record);
+            out = withFormPortrait(out, picture.form, record, formPortraitAssets[npc.id]);
             delete formPortraitAssets[npc.id][key];
         }
         return out;

@@ -42,6 +42,6 @@ test('a file that cannot be written leaves the picture in the record as before',
 test('the setPortrait path files the picture and drops a stale byte copy', async () => {
     const { readFile } = await import('node:fs/promises');
     const source = await readFile(new URL('../../modules/people/runtime/runtime-mutations.js', import.meta.url), 'utf8');
-    assert.match(source, /compressPortrait\(file\)\.then\(picked => portraitAsFile\(picked, requestHeaders\(\)\)\)/);
+    assert.match(source, /compressPortrait\(file, \{ toFile: Boolean\(targetForm\) \}\)\.then\(picked => portraitAsFile\(picked, requestHeaders\(\)\)\)/);
     assert.match(source, /if \(portrait\.dataUrl\) getChatState\(chatKey\)\.portraitAssets\[live\.id\] = structuredClone\(portrait\); else delete/);
 });

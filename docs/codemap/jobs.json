@@ -35,6 +35,7 @@
   "packs/validate/world-pack-parts/lore-figure.js": "Checks a lore entry's figure fields: a portrait file name and the figure's full names, each needing the other, a name belonging to one entry and to no cast person.",
   "packs/index-parts/figures.js": "Lists the named lore figures of the world a chat reads whose picture is stored, for the packs.figures query.",
   "modules/people/portrait/form-portraits.js": "Reads and changes the pictures of a person's forms kept in their dossier as file references, and finds the one of the form they are in.",
+  "modules/people/portrait/form-portrait-change.js": "Puts a form's picture or its removed mark in a dossier, only while the person has room for one more picture.",
   "modules/people/dossier/cast-dossier-parts/form-portrait.js": "Decides which forms of a cast dossier may be given the pack's picture of that form, and gives it.",
   "modules/people/runtime/form-portrait-keep.js": "Sets and takes away the reader's own picture of a person's form, as a file in the dossier or as image data beside it.",
   "modules/people/runtime/bundle-portraits.js": "Reads the kept portrait files into an exported bundle and files an imported bundle's pictures again.",
