@@ -5,6 +5,8 @@ import { cleanWord, isRecord, keyOf } from './domain.js';
 
 // The classes of a pack's place kinds (`placeKinds`) that have a market of their region's: not a site, a wild or a dungeon.
 const SETTLED = new Set(['capital', 'city', 'town', 'village', 'outpost']);
+// What the story calls a village that a pack may have no kind for.
+const SMALL = new Set(['settlement', 'hamlet']);
 const goods = list => (Array.isArray(list) ? list : []).filter(name => typeof name === 'string' && name.trim()).map(name => name.trim());
 const listsOf = entry => ({ makes: goods(entry?.makes), lacks: goods(entry?.lacks) });
 const any = lists => lists.makes.length > 0 || lists.lacks.length > 0;
@@ -20,9 +22,9 @@ export function tradeReader(regions, placeKinds) {
         if (any(own)) return own;
         const kind = cleanWord(entry.kind, { lower: true });
         const region = byRegion.get(keyOf(String(entry.region ?? '')));
-        const klass = Object.hasOwn(classes, kind) ? classes[kind] : kind;
-        // (a camp the story pitched is no market, as a pack's fort or depot is)
-        return region && any(region) && SETTLED.has(klass) && !(entry.made && klass === 'outpost') ? region : null;
+        const klass = Object.hasOwn(classes, kind) ? classes[kind] : entry.made && SMALL.has(kind) ? 'village' : kind;
+        // (the one outpost that is no market is a camp the story pitched; a settlement or a hamlet it made is a village)
+        return region && any(region) && SETTLED.has(klass) && !(entry.made && kind === 'camp') ? region : null;
     };
 }
 

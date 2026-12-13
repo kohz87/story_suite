@@ -86,6 +86,9 @@ test('what it makes and lacks are chip lists: adding a thing sets the list, taki
     const page = draw();
     field(page, 'makes').querySelector('button').click();
     assert.deepEqual(calls.commit.at(-1), [{ op: 'remove', path: ['content', 'regions', 1, 'makes'] }]);
+    const beast = field(page, 'beasts').querySelector('input');
+    beast.value = 'marsh adders'; beast.dispatch('change');
+    assert.deepEqual(calls.commit.at(-1), [{ op: 'set', path: ['content', 'regions', 1, 'beasts'], value: ['marsh adders'] }]);
     const add = field(page, 'lacks').querySelector('input');
     add.value = 'steel'; add.dispatch('change');
     assert.deepEqual(calls.commit.at(-1), [{ op: 'set', path: ['content', 'regions', 1, 'lacks'], value: ['steel'] }]);
