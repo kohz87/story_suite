@@ -197,7 +197,13 @@
 				"tags": [
 					"frontier"
 				],
-				"note": "Western border fortress at the head of the Barrens caravan road; raider watch."
+				"note": "Western border fortress at the head of the Barrens caravan road; raider watch.",
+				"lacks": [
+					"flour",
+					"hay",
+					"steel",
+					"salt"
+				]
 			},
 			{
 				"id": "eastvale",
@@ -246,7 +252,13 @@
 					"frontier",
 					"forest"
 				],
-				"note": "The Wardens of the Last Wall's fortress on Highmark's northern march, where the roads from the Border Kingdoms and Valegard meet; the Last Wall's earthworks run east and west from it."
+				"note": "The Wardens of the Last Wall's fortress on Highmark's northern march, where the roads from the Border Kingdoms and Valegard meet; the Last Wall's earthworks run east and west from it.",
+				"lacks": [
+					"flour",
+					"hay",
+					"steel",
+					"salt"
+				]
 			},
 			{
 				"id": "thousand-sails",
@@ -386,9 +398,8 @@
 				],
 				"lacks": [
 					"iron",
-					"timber",
 					"horses",
-					"wool"
+					"salt"
 				]
 			},
 			{
@@ -438,7 +449,18 @@
 				"tags": [
 					"river"
 				],
-				"note": "River fortress at the head of the Grand Vein, where dwarven ore comes down from Gavrund; barges, iron and mule trains."
+				"note": "River fortress at the head of the Grand Vein, where dwarven ore comes down from Gavrund; barges, iron and mule trains.",
+				"makes": [
+					"iron",
+					"iron ore",
+					"pack mules"
+				],
+				"lacks": [
+					"flour",
+					"wool",
+					"timber",
+					"wine"
+				]
 			},
 			{
 				"id": "bluewatch-village",
@@ -569,7 +591,17 @@
 					"river",
 					"toll"
 				],
-				"note": "Toll crossing on the land road between Ledgerford and Davenford; ferries, wagon space and roadside beds."
+				"note": "Toll crossing on the land road between Ledgerford and Davenford; ferries, wagon space and roadside beds.",
+				"makes": [
+					"wool",
+					"horses",
+					"river fish"
+				],
+				"lacks": [
+					"iron",
+					"timber",
+					"salt"
+				]
 			},
 			{
 				"id": "glassdock",
@@ -703,7 +735,17 @@
 				"tags": [
 					"river"
 				],
-				"note": "Freight depot on the Ledger just below Ledgerford; warehouses, barge hire and loading work."
+				"note": "Freight depot on the Ledger just below Ledgerford; warehouses, barge hire and loading work.",
+				"makes": [
+					"river fish",
+					"eels",
+					"flat boats"
+				],
+				"lacks": [
+					"iron",
+					"horses",
+					"salt"
+				]
 			},
 			{
 				"id": "siltbarrow",
@@ -1296,7 +1338,13 @@
 					"pilgrim",
 					"frontier"
 				],
-				"note": "Western border fortress of Ashmere, home ground of the flame-banner cavalry; the road on to Bloodbound country."
+				"note": "Western border fortress of Ashmere, home ground of the flame-banner cavalry; the road on to Bloodbound country.",
+				"lacks": [
+					"grain",
+					"hay",
+					"steel",
+					"ale"
+				]
 			},
 			{
 				"id": "embercourt",
@@ -1366,7 +1414,16 @@
 				"tags": [
 					"frontier"
 				],
-				"note": "Valegard's northern fortress, facing the Border Kingdoms; a garrison, remounts and the road to Harrowfield."
+				"note": "Valegard's northern fortress, facing the Border Kingdoms; a garrison, remounts and the road to Harrowfield.",
+				"makes": [
+					"horses",
+					"wool"
+				],
+				"lacks": [
+					"flour",
+					"steel",
+					"fine cloth"
+				]
 			},
 			{
 				"id": "davenford",
@@ -1466,8 +1523,7 @@
 				"lacks": [
 					"fine cloth",
 					"wine",
-					"grain",
-					"salt"
+					"grain"
 				]
 			},
 			{
@@ -1517,7 +1573,19 @@
 				"tags": [
 					"farmland"
 				],
-				"note": "Crown seat of Harrowmark in the Border Kingdoms' best farmland; grain, winter stores and court business."
+				"note": "Crown seat of Harrowmark in the Border Kingdoms' best farmland; grain, winter stores and court business.",
+				"makes": [
+					"grain",
+					"flour",
+					"hay",
+					"wool"
+				],
+				"lacks": [
+					"fine cloth",
+					"wine",
+					"salt",
+					"healing draughts"
+				]
 			},
 			{
 				"id": "coldwick",
@@ -1591,7 +1659,18 @@
 				"tags": [
 					"mining"
 				],
-				"note": "Ore-valley town between Ulfsvad and Harrowfield; mine work, raw iron and tools."
+				"note": "Ore-valley town between Ulfsvad and Harrowfield; mine work, raw iron and tools.",
+				"makes": [
+					"raw iron",
+					"knives",
+					"picks"
+				],
+				"lacks": [
+					"grain",
+					"firewood",
+					"timber",
+					"wine"
+				]
 			},
 			{
 				"id": "skjoldgard",
@@ -1612,7 +1691,18 @@
 				"tags": [
 					"pilgrim"
 				],
-				"note": "Pilgrim and healing town: salves, rest-houses, snow-road guides."
+				"note": "Pilgrim and healing town: salves, rest-houses, snow-road guides.",
+				"makes": [
+					"herbs",
+					"salves",
+					"wool"
+				],
+				"lacks": [
+					"ale",
+					"wine",
+					"fine cloth",
+					"salt"
+				]
 			},
 			{
 				"id": "kolsbotn",
@@ -2228,7 +2318,18 @@
 					"island",
 					"coastal"
 				],
-				"note": "Volcanic isle of sulfur, obsidian and fire crystals; gateway to Blackglass Caldera."
+				"note": "Volcanic isle of sulfur, obsidian and fire crystals; gateway to Blackglass Caldera.",
+				"makes": [
+					"sulfur",
+					"obsidian",
+					"fire crystals"
+				],
+				"lacks": [
+					"soap",
+					"grain",
+					"timber",
+					"cloth"
+				]
 			},
 			{
 				"id": "mistwake-port",
@@ -2255,7 +2356,17 @@
 					"island",
 					"coastal"
 				],
-				"note": "Salvagers' island where the slavers' lane from Vargate comes in; wreck goods, few questions asked."
+				"note": "Salvagers' island where the slavers' lane from Vargate comes in; wreck goods, few questions asked.",
+				"makes": [
+					"used rope",
+					"salvaged timber",
+					"salt fish"
+				],
+				"lacks": [
+					"flour",
+					"new sails",
+					"cloth"
+				]
 			},
 			{
 				"id": "blackmast",
@@ -3077,7 +3188,18 @@
 					"desert",
 					"frontier"
 				],
-				"note": "Well town controlling rare reliable water."
+				"note": "Well town controlling rare reliable water.",
+				"makes": [
+					"beans",
+					"rope",
+					"waterskins"
+				],
+				"lacks": [
+					"flour",
+					"hay",
+					"timber",
+					"bandages"
+				]
 			},
 			{
 				"id": "dusthaven",
@@ -3208,7 +3330,16 @@
 					"desert",
 					"frontier"
 				],
-				"note": "Fortified water town over an underground reservoir."
+				"note": "Fortified water town over an underground reservoir.",
+				"makes": [
+					"drinking water"
+				],
+				"lacks": [
+					"flour",
+					"hay",
+					"timber",
+					"bandages"
+				]
 			},
 			{
 				"id": "wallwright-hall",
@@ -3424,7 +3555,18 @@
 					"mining",
 					"mountain"
 				],
-				"note": "Mining town of cave-rescue crews; gateway to Echo Sink."
+				"note": "Mining town of cave-rescue crews; gateway to Echo Sink.",
+				"makes": [
+					"ore",
+					"iron tools",
+					"lamps"
+				],
+				"lacks": [
+					"rope",
+					"grain",
+					"timber",
+					"lamp oil"
+				]
 			},
 			{
 				"id": "witchwood-forest-center",
@@ -3711,7 +3853,19 @@
 					"mountain",
 					"mining"
 				],
-				"note": "Dwarven electorate in the Kessel Peaks; mines, steel, mountain forts and no love from Ironanvil."
+				"note": "Dwarven electorate in the Kessel Peaks; mines, steel, mountain forts and no love from Ironanvil.",
+				"makes": [
+					"steel",
+					"blades",
+					"mail",
+					"iron ore"
+				],
+				"lacks": [
+					"flour",
+					"cloth",
+					"timber",
+					"salt fish"
+				]
 			},
 			{
 				"id": "elenvar",
@@ -3723,7 +3877,17 @@
 				"tags": [
 					"forest"
 				],
-				"note": "Elven electorate in its own old forest; the Grove Schools, healing and living craft, rarely taught to outsiders."
+				"note": "Elven electorate in its own old forest; the Grove Schools, healing and living craft, rarely taught to outsiders.",
+				"makes": [
+					"herbs",
+					"salves",
+					"joinery"
+				],
+				"lacks": [
+					"ironware",
+					"sea salt",
+					"silk"
+				]
 			},
 			{
 				"id": "kesselheim",
@@ -3736,7 +3900,19 @@
 					"mountain",
 					"mining"
 				],
-				"note": "Dwarven electorate high in the Kessel Peaks, beyond Dornhald; mines, metalwork and frontier forts."
+				"note": "Dwarven electorate high in the Kessel Peaks, beyond Dornhald; mines, metalwork and frontier forts.",
+				"makes": [
+					"locks",
+					"hinges",
+					"iron tools",
+					"blades"
+				],
+				"lacks": [
+					"flour",
+					"cloth",
+					"timber",
+					"salt fish"
+				]
 			},
 			{
 				"id": "oren",
@@ -3745,7 +3921,12 @@
 				"kind": "town",
 				"x": 25,
 				"y": -145,
-				"note": "Spiritfolk electorate and home of the Pact Houses; spirit contracts, pactcraft and the patrols that close Nareth."
+				"note": "Spiritfolk electorate and home of the Pact Houses; spirit contracts, pactcraft and the patrols that close Nareth.",
+				"lacks": [
+					"bread",
+					"meat",
+					"salt fish"
+				]
 			},
 			{
 				"id": "nareth",
@@ -3892,7 +4073,16 @@
 					"desert",
 					"frontier"
 				],
-				"note": "Last waystation at the Barrens edge; Glass Road caravan staging."
+				"note": "Last waystation at the Barrens edge; Glass Road caravan staging.",
+				"makes": [
+					"glass-steel"
+				],
+				"lacks": [
+					"drinking water",
+					"hay",
+					"bread",
+					"bandages"
+				]
 			},
 			{
 				"id": "the-glass-pits",
@@ -11018,49 +11208,49 @@
 				"keys": [
 					"Marrowbridge"
 				],
-				"text": "Marrowbridge: a Highmark toll town crowded round its bridge over the Marrow, four days' walk by the local road from Iron Guard Fortress. The crown sells the right to the toll, and the tax farmer who bought it runs the bridge through hired collectors. They charge by the foot, so a led horse costs twice what its owner does. Army carts cross first; everyone else backs off the planks. People live by carting, stabling and wheel-mending, and talk loudly over the fast water under the arches. Every new rut in the road is blamed on the fortress."
+				"text": "Marrowbridge: a Highmark toll town crowded round its bridge over the Marrow, five days' walk by the local road from Iron Guard Fortress. The crown sells the right to the toll, and the tax farmer who bought it runs the bridge through hired collectors. They charge by the foot, so a led horse costs twice what its owner does. Army carts cross first; everyone else backs off the planks. People live by carting, stabling and wheel-mending, and talk loudly over the fast water under the arches. Every new rut in the road is blamed on the fortress."
 			},
 			{
 				"title": "Oathmere",
 				"keys": [
 					"Oathmere"
 				],
-				"text": "Oathmere: a Highmark lake town, four or five days' walk from the capital by a country road that ends at the shore. A noble's bailiff keeps order and the stud books. A horse is sold at the water's edge: the seller puts a hand in the lake and swears to its age, wind and legs. Laughing at this ends the sale; swearing falsely ends a family's trade. At first light grooms swim the young horses through the shallows while the smokehouses are being lit. Breeders grumble that army buyers take the best colts and pay when it suits them."
+				"text": "Oathmere: a Highmark lake town, about a week's walk from the capital by a country road that ends at the shore. A noble's bailiff keeps order and the stud books. A horse is sold at the water's edge: the seller puts a hand in the lake and swears to its age, wind and legs. Laughing at this ends the sale; swearing falsely ends a family's trade. At first light grooms swim the young horses through the shallows while the smokehouses are being lit. Breeders grumble that army buyers take the best colts and pay when it suits them."
 			},
 			{
 				"title": "Hallowden",
 				"keys": [
 					"Hallowden"
 				],
-				"text": "Hallowden: a Highmark pilgrim town about halfway down the Ember Road, three weeks or more on foot from the Holy City in the north and from Varden in the south; Barak Freeport is three or four days off. A crown reeve holds the law, but the hostel wardens decide who sleeps where. Those who came on foot are bedded first; a rider, however grand, waits or pays an inn. Cobblers and laundresses do steady trade; remedies are cheap, drink is dear. Washed foot-cloths hang across every lane. Townsfolk are tired of finding feet in the horse troughs."
+				"text": "Hallowden: a Highmark pilgrim town about halfway down the Ember Road, four to five weeks on foot from the Holy City in the north, more from Varden in the south; Barak Freeport is four or five days off. A crown reeve holds the law, but the hostel wardens decide who sleeps where. Those who came on foot are bedded first; a rider, however grand, waits or pays an inn. Cobblers and laundresses do steady trade; remedies are cheap, drink is dear. Washed foot-cloths hang across every lane. Townsfolk tire of feet in the horse troughs."
 			},
 			{
 				"title": "Bluewatch Village",
 				"keys": [
 					"Bluewatch Village"
 				],
-				"text": "Bluewatch Village: the end of the river, two or three days' walk along the frontier road from Auvoth. Flour, bandages, ale and healing draughts come a long way and are priced for it; hides, pelts and boar meat are cheap. Custom is strict about noise: nobody blows a horn or whistles like one for fun, and a drunk who tries it loses the instrument. Weapons draw no remark, idle hands at a woodpile do. Midwinter is kept with lamps along the quay, the first barges of spring with a fair. They say a loaf gains a copper at every bend of the river."
+				"text": "Bluewatch Village: the end of the river route, two or three days' walk along the frontier road from Auvoth. Flour, bandages, ale and healing draughts come a long way and are priced for it; hides, pelts and boar meat are cheap. Custom is strict about noise: nobody blows a horn or whistles like one for fun, and a drunk who tries it loses the instrument. Weapons draw no remark; an unbarred door does. Midwinter is kept with lamps along the quay, the first barges of spring with a fair. They say a loaf gains a copper at every bend of the river."
 			},
 			{
 				"title": "Kingfisher Post",
 				"keys": [
 					"Kingfisher Post"
 				],
-				"text": "Kingfisher Post: the last stop on the Bluewatch Branch before Bluewatch, a day's haul further up by barge or a day's walk by the local road. Glassdock is more than a week away even with the current. One keeper settles who gets which bunk. Travellers cook what they brought and spare the keeper a share. Whoever leaves last splits wood for whoever comes next, and crews remember the names of those who did not. The bunk posts are cut all over with boat marks. At night there is only the river and somebody snoring; the blankets are never quite dry."
+				"text": "Kingfisher Post: the last stop on the Bluewatch Branch before Bluewatch, a day's haul further up by barge or a day's walk by the local road. Glassdock is more than a week away even with the current. One keeper settles who gets which bunk. Travellers cook what they brought and spare the keeper a share. Whoever leaves last splits wood for whoever comes next, and crews remember the names of those who did not. The bunk posts are cut all over with boat marks. At night there is only the river and somebody snoring; the door lets the wind in."
 			},
 			{
 				"title": "Ninebarge Crossing",
 				"keys": [
 					"Ninebarge Crossing"
 				],
-				"text": "Ninebarge Crossing: a ferry town about three days' walk from Davenford to the southwest and eight to ten from Ledgerford to the northeast. A toll judge has the last word, the ferry crews every word until then. Each wagon is given a notched stick on arrival and crosses in that order; lose the stick and you start again behind everybody. Families live by ferrying, farriery and hot food. Wool and horses come from the Valegard side, river goods go back. Carters who have just paid the duchy's toll at Davenford are in no mood for a second one."
+				"text": "Ninebarge Crossing: a ferry town about three days' walk from Davenford to the southwest and nearly two weeks from Ledgerford to the northeast. A toll judge has the last word, the ferry crews every word until then. Each wagon is given a notched stick on arrival and crosses in that order; lose the stick and you start again behind everybody. Families live by ferrying, farriery and hot food. Wool and horses come from the Valegard side, river goods go back. Carters who have just paid the duchy's toll at Davenford are in no mood for a second one."
 			},
 			{
 				"title": "Glassdock",
 				"keys": [
 					"Glassdock"
 				],
-				"text": "Glassdock: a river port where barges turn north for Bluewatch, two to three weeks upstream. Brightwater Lock is about a week west by the channel; a floodplain road with ferry crossings runs to Siltbarrow in four or five days. Glassware, stoppered draughts and fine jars are repacked here. By the harbourmaster's rule, whoever had hands on a crate last pays for what is broken in it, so nobody helps with a load unasked. The quays are hushed, deep in straw, and no pipe is lit near them. Packers say every crack was there when the bargeman arrived."
+				"text": "Glassdock: a river port where barges turn north for Bluewatch, two to three weeks upstream. Brightwater Lock is about a week west by the channel; a floodplain road with ferry crossings runs to Siltbarrow in about a week. Glassware, stoppered draughts and fine jars are repacked here. By the harbourmaster's rule, whoever had hands on a crate last pays for what is broken in it, so nobody helps with a load unasked. The quays are hushed and deep in straw. Packers say every crack was there when the bargeman arrived."
 			},
 			{
 				"title": "Wheatwake",
@@ -11123,14 +11313,14 @@
 				"keys": [
 					"Siltbarrow"
 				],
-				"text": "Siltbarrow: a Confederacy town on mounds of dredged mud among the eastern channels. Flat boats reach Ferrywake in about two days and Lockswell in three or four; the road to Glassdock takes four or five, with ferry crossings. A channel warden says which waters are open this month, and ignoring that means a night aground. Anyone may borrow a boat left with its pole upright, if it comes back bailed. People dredge, trap eels and build flat boats. Doors have a second sill at chest height. Nobody can remember a year when the digging was finished."
+				"text": "Siltbarrow: a Confederacy town on mounds of dredged mud among the eastern channels. Flat boats reach Ferrywake in about two days and Lockswell in three or four; the road to Glassdock takes about a week, with ferry crossings. A channel warden says which waters are open this month, and ignoring that means a night aground. Anyone may borrow a boat left with its pole upright, if it comes back bailed. People dredge, trap eels and build flat boats. Doors have a second sill at chest height. Nobody can remember a year when the digging was finished."
 			},
 			{
 				"title": "Ferrywake",
 				"keys": [
 					"Ferrywake"
 				],
-				"text": "Ferrywake: a floodplain town strung along its ferry chains. Roads broken by ferry crossings lead west to Coinwater in five or six days and southeast to Pearlbank in eight or nine; shallow boats reach Siltbarrow in two and Canalspur in about a week. The chain master decides when it is safe to cross. Fit passengers take a turn at the windlass, and those who will not pay double. Chartered parties leave here for Drowned Bell Vault, three or four days off. The links grind under the water. Boatmen swear at them, since the chain has the right of way."
+				"text": "Ferrywake: a floodplain town strung along its ferry chains. Roads broken by ferry crossings lead west to Coinwater in about eight days and southeast to Pearlbank in twelve or so; shallow boats reach Siltbarrow in two and Canalspur in about a week. The chain master decides when it is safe to cross. Fit passengers take a turn at the windlass, and those who will not pay double. Chartered parties leave here for Drowned Bell Vault, three or four days off. The links grind under the water. Boatmen swear at them, since the chain has the right of way."
 			},
 			{
 				"title": "Canalspur",
@@ -11159,7 +11349,7 @@
 				"keys": [
 					"Cinderford"
 				],
-				"text": "Cinderford: a Dominion town at a river crossing, four days' walk east of the Holy City and nearly as far west of Brightspur. First-time pilgrims are expected to wade over barefoot, a custom the town encourages, since somebody has to sell them hot soup and dry foot-rags on the other side. Wading saves the ferry fare; the toll is owed all the same, and the toll-keeper forgives nothing. Food is cheap, and every hearth has strangers' boots steaming round it. In high water nobody crosses, and the ferrymen are accused of praying for rain."
+				"text": "Cinderford: a Dominion town at a river crossing, four days' walk east of the Holy City and nearly as far west of Brightspur. First-time pilgrims are expected to wade over barefoot, a custom the town encourages, since somebody has to sell them hot soup and dry foot-rags on the other side. Wading saves the ferry fare; the toll is owed all the same, and the toll-keeper forgives nothing. Beds are cheap, and every hearth has strangers' boots steaming round it. In high water nobody crosses, and the ferrymen are accused of praying for rain."
 			},
 			{
 				"title": "Vowmarket",
@@ -11238,7 +11428,7 @@
 				"keys": [
 					"Peregrine Toll"
 				],
-				"text": "Peregrine Toll: the last town on Ashmere's southern road, seven to nine days' walk from the capital, built around a barred gate. The toll captain holds it for the crown. Road papers are read slowly and aloud; someone without them waits on a bench until a person of standing vouches. A pilgrim's badge earns politeness, not a free passage. Flame-banner riders water horses here and ask their own questions. Children sell pies along the line of carts. Farmers with fields beyond the bar pay like anyone else to reach their own turnips."
+				"text": "Peregrine Toll: the last town on Ashmere's southern road, seven to nine days' walk from the capital, built around a barred gate. The toll captain holds it for the crown. Road papers are read slowly and aloud; someone without them waits on a bench until a person of standing vouches. A pilgrim's badge earns politeness, not a free passage. Flame-banner riders water horses here and ask their own questions. Farriers work along the line of waiting carts. Farmers with fields beyond the bar pay like anyone else to reach their own turnips."
 			},
 			{
 				"title": "Highmeadow",
@@ -11273,7 +11463,7 @@
 				"keys": [
 					"Tarnby"
 				],
-				"text": "Tarnby: a Valegard lake town on Tarnby Water, about four days' walk south of the ducal city. The Last Wall Road ends its run from Thornwall Redoubt here, two weeks on foot, and people come off it wanting a bath, a bed and no conversation. Rosefen is two or three days away, Stirrup Crossing six or seven. Nets hang drying across the lanes. Lift one and duck beneath it; to step over a net insults the boat. A shore-reeve shares out the moorings. Smokehouses work day and night. Every torn net is blamed on one enormous old pike nobody has landed."
+				"text": "Tarnby: a Valegard lake town on Tarnby Water, about four days' walk south of the ducal city. The Last Wall Road ends its run from Thornwall Redoubt here, over two weeks away, and people come off it wanting a bath, a bed and no conversation. Rosefen is two or three days away, Stirrup Crossing six or seven. Nets hang drying across the lanes. Lift one and duck beneath it; to step over a net insults the boat. A shore-reeve shares out the moorings. Smokehouses work day and night. Every torn net is blamed on one enormous old pike nobody has landed."
 			},
 			{
 				"title": "Relicrest",
@@ -11337,14 +11527,14 @@
 				"keys": [
 					"Frostgate"
 				],
-				"text": "Frostgate: the top lock on the Upper Ledger, where cargo leaves the water and goes on by wheel or runner. The lockmaster sets the order of boats and takes the toll; offering him money for a better place puts you last. Porters, carters and wheelwrights fill the town, and the towpath is theirs: step aside or be knocked aside. Shorn is two or three days up the bastion road, Northledger Depot about two days down by barge. Lanes lead to Crowpine Town, Hearthmere and Old Lantern Post. The toll money goes downriver, they say, and the mud stays."
+				"text": "Frostgate: the top lock on the Upper Ledger, where cargo leaves the water and goes on by wheel or runner. The lockmaster sets the order of boats and takes the toll; offering him money for a better place puts you last. Porters, carters and wheelwrights fill the town, and the towpath is theirs: step aside or be knocked aside. Shorn is two or three days up the bastion road, Northledger Depot about two days down by barge. Lanes lead to Crowpine Town, Hearthmere and Old Lantern Post. Carters and bargemen never agree whose turn it is to wait."
 			},
 			{
 				"title": "Wolfmere Outpost",
 				"keys": [
 					"Wolfmere Outpost"
 				],
-				"text": "Wolfmere Outpost: a palisade, a stable yard and a lookout platform among the trees, two or three days beyond Varnhold Watch on the bastion road. The captain of scouts wants to hear what you saw on the way, and it is chalked on a board inside the gate; invent a track and no escort will ride with you again. Grooms and farriers are always busy, and wet dogs sleep in the gateway. Auvoth is five or six days further. A drovers' trail goes off to Hollin's Reach, about three days. Bread is dear, and so is every borrowed horse that comes back lame."
+				"text": "Wolfmere Outpost: a palisade, a stable yard and a lookout platform among the trees, two or three days beyond Varnhold Watch on the bastion road. The captain of scouts wants to hear what you saw on the way, and it is chalked on a board inside the gate; invent a track and no escort will ride with you again. Grooms and farriers are always busy, and wet dogs sleep in the gateway. Auvoth is a week or more further. A drovers' trail goes off to Hollin's Reach, about three days. Bread is dear, and so is every borrowed horse that comes back lame."
 			},
 			{
 				"title": "Hollin's Reach",
@@ -11359,14 +11549,14 @@
 				"keys": [
 					"Ulfsvad"
 				],
-				"text": "Ulfsvad: a town on both banks of the Ulf, joined by a wide, cold, knee-deep ford. The ford-reeve marks the safe line with poles and moves them after every flood; follow old wheel ruts instead and you will pay to have your cart dragged out. Men and women wade to work with their boots round their necks. They lash rafts, smoke fish and bale furs. Malmdal is two or three days away, Kvildal and Dunmere about three each, Furuvord a week or more. Fish is cheap, bandages are not. Each bank blames the other for every boat that goes missing."
+				"text": "Ulfsvad: a town on both banks of the Ulf, joined by a wide, cold, knee-deep ford. The ford-reeve marks the safe line with poles and moves them after every flood; follow old wheel ruts instead and you will pay to have your cart dragged out. Men and women wade to work with their skirts and coats tied up. They lash rafts, smoke fish and bale furs. Malmdal is two or three days away, Kvildal and Dunmere about three each, Furuvord a week or more. Fish is cheap, bandages are not. Each bank blames the other for every boat that goes missing."
 			},
 			{
 				"title": "Hirdstead",
 				"keys": [
 					"Hirdstead"
 				],
-				"text": "Hirdstead: a stockaded town in empty country, about a week north-west of Redspire. Trackers are its pride. Hire one and the tracker chooses the pace, the camp and the hour to turn back, and the fee is owed even if you come home with nothing. A headman keeps the gate and the store of spears, and every grown household has a place on the wall. Hides dry on frames along the sunny side, and the dogs under them bite. Flour is dear. The road runs on three days to Kolsbotn. People say the crown remembers them only when it wants a levy."
+				"text": "Hirdstead: a stockaded town in empty country, eight or nine days north-west of Redspire. Trackers are its pride. Hire one and the tracker chooses the pace, the camp and the hour to turn back, and the fee is owed even if you come home with nothing. A headman keeps the gate and the store of spears, and every grown household has a place on the wall. Hides dry on frames along the sunny side, and the dogs under them bite. Flour is dear. The road runs on three days to Kolsbotn. People say the crown remembers them only when it wants a levy."
 			},
 			{
 				"title": "Mosskar",
@@ -11380,7 +11570,7 @@
 				"keys": [
 					"Harrowfield"
 				],
-				"text": "Harrowfield: the royal town of Harrowmark, set in open grain country where the granaries stand taller than the crown's hall. Crown officers hear petitions and grain accounts on the same benches, so a knight may wait behind a miller. Ride over a sown field, even after a loose horse, and you will be fined for it. Bread and hay are cheap in an ordinary year. Northwall is about five days south, Malmdal about five west, Furuvord the best part of two weeks. Farmers grumble that the allies praise the flour and are slow to pay for the carting."
+				"text": "Harrowfield: the royal town of Harrowmark, set in open grain country where the granaries stand taller than the crown's hall. Crown officers hear petitions and grain accounts on the same benches, so a knight may wait behind a miller. Ride over a sown field, even after a loose horse, and you will be fined for it. Bread and hay are cheap in an ordinary year. Northwall is about a week south, Malmdal as far west, Furuvord over two weeks. Farmers grumble that the allies praise the flour and are slow to pay for the carting."
 			},
 			{
 				"title": "Coldwick",
@@ -11394,7 +11584,7 @@
 				"keys": [
 					"Dunmere"
 				],
-				"text": "Dunmere: the Lake Kingdom's royal town, all jetties and timber halls along the shore, the crown's own hall smelling of fish like the rest. Part of every catch is owed to the winter store first, and buying straight off a boat makes you party to a theft. Snowbell pupils stand barefoot in the shallows, or on the ice, breathing slowly; people walk round them. Nets are mended indoors all winter while others fish through holes. Ulfsvad is three days off, Furuvord about five. When envoys come, townsfolk complain, the dry beds go to them."
+				"text": "Dunmere: the Lake Kingdom's royal town, all jetties and timber halls along the shore, the crown's own hall smelling of fish like the rest. Part of every catch is owed to the winter store first, and buying straight off a boat makes you party to a theft. Snowbell pupils stand barefoot in the shallows, or on the ice, breathing slowly; people walk round them. Nets are mended indoors all winter while others fish through holes. Ulfsvad is four days off, Furuvord about a week. When envoys come, townsfolk complain, the dry beds go to them."
 			},
 			{
 				"title": "Elderwall",
@@ -11415,14 +11605,14 @@
 				"keys": [
 					"Isbro"
 				],
-				"text": "Isbro: a town at the Ulf bridge, two or three days south-east of Furuvord. The bridge-warden collects for the crown. In winter, when carts could simply drive over the river, the toll is owed on the ice as well, and boys on bone skates chase down anyone who forgets. When the ice breaks up, every able body turns out with a pole to keep the floes off the piers, guests included. Otherwise people cart, fish and mend planking. On still nights the frozen river groans loudly enough to wake a newcomer. Where the toll money goes is a sour subject."
+				"text": "Isbro: a town at the Ulf bridge, two or three days south-east of Furuvord. The bridge-warden collects for the crown. In winter, when carts could simply drive over the river, the toll is owed on the ice as well, and boys on bone skates chase down anyone who forgets. When the ice breaks up, crews with long poles stand on the piers day and night, fending off the floes. Otherwise people cart, fish and mend planking. On still nights the frozen river groans loudly enough to wake a newcomer. Where the toll money goes is a sour subject."
 			},
 			{
 				"title": "Malmdal",
 				"keys": [
 					"Malmdal"
 				],
-				"text": "Malmdal: a mining town strung along a narrow valley, its stream stained rust red below the washing floors. A mine-reeve settles claims. Shafts belong to families, and so do the paths to them; wander uphill unasked and you will be walked back down, politely once. Other people wash ore or forge. A good knife or pick costs less here. Ulfsvad is two or three days away, Harrowfield about five to the east, Furuvord a week or so. Iron goes out by cart and grain comes back. The smelters have eaten the near woods, so firewood is fought over."
+				"text": "Malmdal: a mining town strung along a narrow valley, its stream stained rust red below the washing floors. A mine-reeve settles claims. Shafts belong to families, and so do the paths to them; wander uphill unasked and you will be walked back down, politely once. Other people wash ore or forge. A good knife or pick costs less here. Ulfsvad is two or three days away, Harrowfield about a week to the east, Furuvord nine or ten. Iron goes out by cart and grain comes back. The smelters have eaten the near woods, so firewood is fought over."
 			},
 			{
 				"title": "Kvildal",
@@ -11478,7 +11668,7 @@
 				"keys": [
 					"Windcutter Pass"
 				],
-				"text": "Windcutter Pass: the high crossing between Gateward Fortress and Gavrund, about a week on foot from one to the other, with no wagon road. Nobody keeps house up here. Ask at Gateward for news of the way and hire guides and mules at Gavrund. Thunder seems to come from beside you, and guides wrap bare iron in cloth when lightning spirits are about. Mules go nose to tail on one line, loads are lashed low, and whatever flaps is tied down or lost. The guide says when to turn back, and those who argue may go on alone."
+				"text": "Windcutter Pass: the high crossing between Gateward Fortress and Gavrund, about a week on foot from one to the other, with no wagon road. Nobody keeps house up here. Ask at Gateward for news of the way; Gavrund's guides and mules work the crossing both ways. Thunder seems to come from beside you, and guides wrap bare iron in cloth when lightning spirits are about. Mules go nose to tail on one line, loads are lashed low, and whatever flaps is tied down or lost. The guide says when to turn back, and those who argue may go on alone."
 			},
 			{
 				"title": "Kelbarak",
@@ -11507,7 +11697,7 @@
 					"Bloodbound Camp-City",
 					"Bloodbound Camp City"
 				],
-				"text": "Bloodbound Camp-City: a war camp that stayed, tent lanes and timber halls on the frontier south-west of Flamewatch Keep. Each company has its own lane; call out at the end of it and wait, or be walked back by the elbows. Steel stays sheathed near the judges' benches. Bread is dear, the lanes are mud after rain, and cooks, farriers and wax-sellers do steady trade. At night a dozen companies sing a dozen songs at once. Roads run to Redpay Yard, Broken Pike, Ashblade Rest and Scarbanner; the caravan road to Shackles City takes weeks."
+				"text": "Bloodbound Camp-City: a war camp that stayed, tent lanes and timber halls on the frontier south-west of Flamewatch Keep. Each company has its own lane; call out at the end of it and wait, or be walked back by the elbows. Steel stays sheathed near the judges' benches. Bread is dear, the lanes are mud after rain, and cooks, farriers and wax-sellers do steady trade. At night the watch fires show which companies have been paid. Roads run to Redpay Yard, Broken Pike, Ashblade Rest and Scarbanner; the caravan road to Shackles City takes weeks."
 			},
 			{
 				"title": "Redpay Yard",
@@ -11536,14 +11726,14 @@
 					"Widow's Coin",
 					"Widow’s Coin"
 				],
-				"text": "Widow's Coin: a market town a week or so from Scarbanner, the only fort its road reaches. Families come to claim a dead soldier's share, with a witness or some token he carried, and may wait weeks while League clerks match names to contracts. Everyone curses companies slow to send their rolls, except the lodging houses, which live on the waiting. Armourers hammer out dents but leave any name scratched inside. You may ask whose a breastplate was and be told; to haggle after that is thought shameful. Second-hand plate is no great bargain."
+				"text": "Widow's Coin: a market town a week or so from Scarbanner, the only fort its road reaches. Families come to claim a dead soldier's share, with a witness or some token he carried, and may wait weeks while League clerks match names to contracts. Everyone curses companies slow to send their rolls, except the lodging houses, which live on the waiting. Armourers hammer out dents but leave any name scratched inside. You may ask whose a breastplate was and be told; to haggle after that is thought shameful. Second-hand plate is cheap, and never scarce."
 			},
 			{
 				"title": "Drillmoor",
 				"keys": [
 					"Drillmoor"
 				],
-				"text": "Drillmoor: a training town of the Wallwright League, about a week by road from Wallwright Hall. Garrisons that pay for teaching send their recruits here, so orders are shouted in a dozen accents, and ladders thump against a practice wall that each course must mend. Instructors run the town by the day's timetable, which starts in the dark, rest day or not, to the misery of lodgers. Cobblers, cooks and laundresses never lack work. Cut across a drill ground in use and you will be handed a pole and put in the line until the hour is up."
+				"text": "Drillmoor: a training town of the Wallwright League, about a week by road from Wallwright Hall. Garrisons that pay for teaching send their recruits here, so orders are shouted in a dozen accents, and ladders thump against a practice wall that each course must mend. Instructors run the town by the drum, which starts in the dark, rest day or not, to the misery of lodgers. Cobblers, cooks and laundresses never lack work. Cut across a drill ground in use and you will be handed a pole and put in the line until the hour is up."
 			},
 			{
 				"title": "Ballista Yard",
@@ -11620,14 +11810,14 @@
 				"keys": [
 					"Ropewind Quay"
 				],
-				"text": "Ropewind Quay: a rope and repair port on its own island, a short sail north-west of Stormmere Haven, with Gull Skerry's signal light close by. Spinners walk backwards all day, paying out hemp, and curse their knees at night. The master ropemakers run the place between them, and a damaged ship waits its turn for the slip whoever commands it. Cordage is cheap, a new mast is not. Ships for Barak Freeport wait on a steady wind and are gone two weeks or more. Carrying an open flame near the ropewalks is the one offence nobody laughs off."
+				"text": "Ropewind Quay: a rope and repair port on its own island, a short sail north-west of Stormmere Haven, with Gull Skerry's signal light close by. Spinners walk backwards all day, paying out hemp, and curse their knees at night. The master ropemakers run the place between them, and a damaged ship gets the slip when they say so. Cordage is cheap, a new mast is not. Ships for Barak Freeport wait on a steady wind and are gone two weeks or more. Tar smoke hangs over everything, and only visitors notice it."
 			},
 			{
 				"title": "Lanternshoal",
 				"keys": [
 					"Lanternshoal"
 				],
-				"text": "Lanternshoal: a lighthouse town on the mainland shore, where the Emerald Shore Road ends and the reefs begin. Everyone steers by the light, they say here, and few offer to pay for it. In bad weather its keepers outrank everybody: when they call for boats every able hand goes, guests included, and a refusal is remembered. Otherwise folk pilot, fish, and sell stores to ships that came off badly. Marisk is four to six days down the road for a mounted courier, far longer for a cart; a boat crosses to Tidesong Town. The bread tastes of lamp oil."
+				"text": "Lanternshoal: a lighthouse town on the mainland shore, where the Emerald Shore Road ends and the reefs begin. Everyone steers by the light, they say here, and few offer to pay for it. In bad weather its keepers outrank everybody: when they call for boats, the boats go out, and supper goes cold in every house. Otherwise folk pilot, fish, and sell stores to ships that came off badly. Marisk is four to six days down the road for a mounted courier, far longer for a cart; a boat crosses to Tidesong Town. The bread tastes of lamp oil."
 			},
 			{
 				"title": "Deepbell Atoll",
@@ -11690,21 +11880,21 @@
 				"keys": [
 					"Corrowen"
 				],
-				"text": "Corrowen: a southern harbor of the Emerald Coast, where a ship bound for Saltglass Harbor buys what it forgot. The town lives by outfitting: casks, biscuit, canvas, spars, charms. Hands are paid part of their wage on signing, and one who takes it and hides is hunted by the whole waterfront. Vargate is three days or more north by sea, Old Anchor Fort much the same north-east. Landladies grumble about the sea-chests left in their care for years, which they dare not sell. A harbor wall is scratched with ships' names, and nobody strikes one out."
+				"text": "Corrowen: a southern harbor of the Emerald Coast, where a ship bound for Saltglass Harbor buys what it forgot. The town lives by outfitting: casks, biscuit, canvas, spars, charms. Hands are paid part of their wage on signing, and one who takes it and hides is hunted by the whole waterfront. Vargate is three days or more north by sea, Old Anchor Fort much the same north-east. Landladies grumble about the sea-chests left in their care for years, which they dare not sell. On the last night ashore a crew's drinks are free, and nobody says why."
 			},
 			{
 				"title": "Glassmouth",
 				"keys": [
 					"Glassmouth"
 				],
-				"text": "Glassmouth: a caravan halt where the Western Barrens give way to the glass wastes. The Glass Road comes in from Mirage Rest, five days or more to the east, and goes on to Ashkar, well over a month away. Caravan masters choose the day of leaving, and no wagon is let out alone; stablehands say everyone is in a hurry and nobody wants the lead. Water, fodder, bread and bandages are dear. Drivers wrap their beasts' legs in hide against splinters, and slave coffles are penned beside the pack animals. Blown grit ticks on the shutters all night."
+				"text": "Glassmouth: a caravan halt where the Western Barrens give way to the glass wastes. The Glass Road comes in from Mirage Rest, over a week to the east, and goes on to Ashkar, two months or more away. Caravan masters choose the day of leaving, and no wagon is let out alone; stablehands say everyone is in a hurry and nobody wants the lead. Water, fodder, bread and bandages are dear. Drivers wrap their beasts' legs in hide against splinters, and slave coffles are penned beside the pack animals. Blown grit ticks on the shutters all night."
 			},
 			{
 				"title": "Saltglass Harbor",
 				"keys": [
 					"Saltglass Harbor"
 				],
-				"text": "Saltglass Harbor: the Ashkaran Dominion's port on the Western Sea, south-west of Ashkar. Harbor overseers board each ship and write down everyone on it as owner or owned; a passenger who hesitates is asked again, less politely. Slaves do the unloading, and are most of what is unloaded. Glass-steel goes out crated in straw. Ships come months around the southern cape from Corrowen and lie here long afterwards, being scraped and caulked, while sailors grumble at the wait for a cargo home. Inland there is the caravan road to Ashkar, about a month."
+				"text": "Saltglass Harbor: the Ashkaran Dominion's port on the Western Sea, south-west of Ashkar. Harbor overseers board each ship and write down everyone on it as owner or owned; a passenger who hesitates is asked again, less politely. Slaves do the unloading, and are most of what is unloaded. Glass-steel goes out crated in straw. Ships come months around the southern cape from Corrowen and lie here long afterwards, being scraped and caulked, while sailors grumble at the wait for a cargo home. Inland there is the caravan road to Ashkar, five weeks."
 			},
 			{
 				"title": "Longstride",
@@ -11761,7 +11951,7 @@
 				"keys": [
 					"Neshuwa"
 				],
-				"text": "Neshuwa: a quiet herding town on the plains south-west of Battle Cry City. The oldest women of the herding families decide grazing, matches and who needs a talking-to. A traveller is fed and then handed a job, and refusing the work is ruder than refusing the food. Meat dries on racks along every wall; hides are scraped in the yards while someone tells an ancestor's story and the children correct it. Battle Cry City is ten days or so away on foot. People say the Council remembers Neshuwa when it needs mounts and at no other time."
+				"text": "Neshuwa: a quiet herding town on the plains south-west of Battle Cry City. The oldest women of the herding families decide grazing, matches and who needs a talking-to. A traveller is fed and then handed a job, and refusing the work is ruder than refusing the food. Meat dries on racks along every wall; hides are scraped in the yards while someone tells an ancestor's story and the children correct it. Battle Cry City is ten days or so away on foot. The one complaint is wild dogs, which take the calves nobody has counted yet."
 			},
 			{
 				"title": "Verdantleaf Grove",
@@ -11804,7 +11994,7 @@
 				"keys": [
 					"Greenveil Gate"
 				],
-				"text": "Greenveil Gate: the wardens' post on the northern edge of the elven lands. They decide who passes, and no rank or purse hurries them. Expect to give your errand, your family and any elf your forebears dealt with, then wait while it is weighed against what is remembered. Fire is allowed only in the stone hearths. Guides and porters grumble that nobody pays them to wait. Frogs are deafening after rain. South-east, Lirael's Bridge is three to four weeks on foot; north, a trail reaches the edge of Thornheart in three or four days."
+				"text": "Greenveil Gate: the wardens' post on the northern edge of the elven lands. They decide who passes, and a rude guest may wait a day longer. Expect to give your errand, your family and any elf your forebears dealt with, then wait while it is weighed against what is remembered. Fire is allowed only in the stone hearths. Guides and porters grumble that nobody pays them to wait. Frogs are deafening after rain. South-east, Lirael's Bridge is three to four weeks on foot; north, a trail reaches the edge of Thornheart in three or four days."
 			},
 			{
 				"title": "Moonlight Fungus Garden",
@@ -11825,7 +12015,7 @@
 				"keys": [
 					"Silverbell Nook"
 				],
-				"text": "Silverbell Nook: a wary fairy settlement two or three days on foot north-west of Flower-Speech Cradle. A handful of old families decide things together, hovering in a circle until all agree. A visitor stops at the last bend of the trail, hands open, and waits to be looked over; jars, nets and shut boxes are opened, because collectors carry such things. Coin gets a blank look, while a small useful gift is remembered kindly. Residents can tell wind, rain and footsteps apart by the ringing, even asleep. The young sigh that nothing ever happens."
+				"text": "Silverbell Nook: a wary fairy settlement two or three days on foot north-west of Flower-Speech Cradle. A handful of old families decide things together, hovering in a circle until all agree. A visitor stops at the last bend of the trail, hands open, and waits to be looked over; jars, nets and shut boxes are opened, because collectors carry such things. Coin gets a blank look, while a small useful gift is remembered kindly. Residents can tell wind, rain and footsteps apart by the ringing, even asleep. The old complain that every deer wakes them."
 			},
 			{
 				"title": "Rainbow Bridge Perch",
@@ -11861,70 +12051,70 @@
 				"keys": [
 					"Wellscar"
 				],
-				"text": "Wellscar: a walled well with a town around it, on the eastern side of the Western Barrens. Never tip stale water on the ground here. It goes to the bean rows, and children will shout at you for spilling it. The families who keep the windlass decide who drinks and when, and no captain has changed that. The rest haul, plait rope, stitch waterskins and dig out silt. A caravan road runs about a week north-east to Old Banner Fort and a week south-west to Dusthaven. At the well mouth the ropes have worn grooves in the stone as deep as a hand."
+				"text": "Wellscar: a walled well with a town around it, on the eastern side of the Western Barrens. Never tip stale water on the ground here. It goes to the bean rows, and children will shout at you for spilling it. The families who keep the windlass decide who drinks and when, and no captain has changed that. The rest haul, plait rope, stitch waterskins and dig out silt. A caravan road runs ten days north-east to Old Banner Fort and ten days south-west to Dusthaven. At the well mouth the ropes have worn grooves in the stone as deep as a hand."
 			},
 			{
 				"title": "Dusthaven",
 				"keys": [
 					"Dusthaven"
 				],
-				"text": "Dusthaven: the crossroads town of the Western Barrens, where most crossings are fitted out. The Glass Road goes east to Shackles, about three weeks, and west to Mirage Rest, two or more; lesser roads reach Startrace, Wellscar, Redglass, Black Cistern and Cairnwatch. Caravan masters run the town between them. Heads and hooves are counted at the gate and a clay tally given for each; lose it and you drink on somebody's charity. A guide, once hired, eats at your fire. Fodder is painfully dear. Long before light the yards are loud with loading."
+				"text": "Dusthaven: the crossroads town of the Western Barrens, where most crossings are fitted out. The Glass Road goes east to Shackles, nearly four weeks, and west to Mirage Rest, about three; lesser roads reach Startrace, Wellscar, Redglass, Black Cistern and Cairnwatch. Caravan masters run the town between them. Heads and hooves are counted at the gate, and water is shared out by the count; hide a mule and it goes thirsty. A guide, once hired, eats at your fire. Fodder is painfully dear. Long before light the yards are loud with loading."
 			},
 			{
 				"title": "Redglass",
 				"keys": [
 					"Redglass"
 				],
-				"text": "Redglass: a mining town in the Western Barrens, on ground that glitters like wet blood at noon. Digging is done by lamplight, once the glass is cool enough to handle, so mornings are for sleep and a loud stranger makes enemies. The pit owners run the town. The caravan houses holding the charter control the spur to Redglass Labyrinth; the miners say those houses get the profits and the town gets the stretchers. One road leads out, east to Dusthaven, a week or more. Wrap anything polished before going out: a flash in the eyes has started fights."
+				"text": "Redglass: a mining town in the Western Barrens, on ground that glitters like wet blood at noon. Digging is done by lamplight, once the glass is cool enough to handle, so mornings are for sleep and a loud stranger makes enemies. The pit owners run the town. The caravan houses holding the charter control the spur to Redglass Labyrinth; the miners resent carrying out its wounded for nothing. One road leads out, east to Dusthaven, ten days or more. Wrap anything polished before going out: a flash in the eyes has started fights."
 			},
 			{
 				"title": "Gravesalt",
 				"keys": [
 					"Gravesalt"
 				],
-				"text": "Gravesalt: a salt-diggers' town in the northern Western Barrens, at the dead end of the road from Wailford, about a week away. Houses are cut salt block under hide roofs, and the diggers work with gauze over their eyes. No lord, no watch; the oldest hands share out the ground each season and their word stands. The well water must be boiled and still turns a new stomach, so a visitor who brings a skin of sweet water is fed first, and one who brings nothing is fed last. Their one grievance is that Wailford, with no rival buyer, names the price."
+				"text": "Gravesalt: a salt-diggers' town in the northern Western Barrens, at the dead end of the road from Wailford, nine days away. Houses are cut salt block under hide roofs, and the diggers work with gauze over their eyes. No lord, no watch; the oldest hands share out the ground each season and their word stands. The well water must be boiled and still turns a new stomach, so a visitor who brings a skin of sweet water is fed first, and one who brings nothing is fed last. Their one grievance is that Wailford, with no rival buyer, names the price."
 			},
 			{
 				"title": "Bitterwheel",
 				"keys": [
 					"Bitterwheel"
 				],
-				"text": "Bitterwheel: a wheelwrights' town in the southern Western Barrens. Outside every shop new wheels lie swelling in covered troughs, in well water so old it has gone green. People drink the same well fresh, cut with vinegar, and swear they miss it when away. Timber comes a long way and half of it arrives split. The master wheelwrights settle the town's affairs across a workbench. Wagons are mended in the order they came in; offering silver sends you to the back. The only road is to Black Cistern, five days or so, and you leave the way you came."
+				"text": "Bitterwheel: a wheelwrights' town in the southern Western Barrens. Outside every shop new wheels lie swelling in covered troughs, in well water so old it has gone green. People drink the same well fresh, cut with vinegar, and swear they miss it when away. Timber comes far and half arrives split. The master wheelwrights settle the town's affairs across a workbench. A wheel is rolled down the lane before it is paid for, and if it wobbles the buyer may walk away. The only road is to Black Cistern, a week or so, and you leave the way you came."
 			},
 			{
 				"title": "Cairnwatch",
 				"keys": [
 					"Cairnwatch"
 				],
-				"text": "Cairnwatch: a stone-built watch town in the north-west of the Western Barrens. The captain of the watch commands, clerks issue the permits, and every household owes nights on the wall and grumbles. Wards are mended here and scavengers' finds bought. Caravan roads lead to Mirage Rest, Dusthaven and Wailford, ten days to over two weeks; a footpath reaches the Silent Giant Necropolis in about a week. Going out, you set a stone on the cairn by the gate; coming back, you take one off. The stones left over are counted, and no one is sent to look."
+				"text": "Cairnwatch: a stone-built watch town in the north-west of the Western Barrens. The captain of the watch commands, clerks issue the permits, and every household owes nights on the wall and grumbles. Wards are mended here and scavengers' finds bought. Caravan roads lead to Mirage Rest, Dusthaven and Wailford, two to three weeks; a footpath reaches the Silent Giant Necropolis in about a week. Going out, you set a stone on the cairn by the gate; coming back, you take one off. The stones left over are counted, and no one is sent to look."
 			},
 			{
 				"title": "Mirage Rest",
 				"keys": [
 					"Mirage Rest"
 				],
-				"text": "Mirage Rest: a Glass Road halt in the western Barrens. Talk is of the spring, but the living is beds, stabling, eye salve and veils against the glare. The innkeepers are the nearest thing to a council: they clear the road of sand and throw out brawlers. Every inn has a wall of names scratched by parties setting out to look for the water, and it is bad manners to ask which came back. Glassmouth lies about a week west, Dusthaven two weeks or more east, Cairnwatch ten days or more north. On windy nights the whole town rattles with shutters."
+				"text": "Mirage Rest: a Glass Road halt in the western Barrens. Talk is of the spring, but the living is beds, stabling, eye salve and veils against the glare. The innkeepers are the nearest thing to a council: they clear the road of sand and throw out brawlers. Every inn has a wall of names scratched by parties setting out to look for the water, and it is bad manners to ask which came back. Glassmouth lies over a week west, Dusthaven about three weeks east, Cairnwatch two weeks north. On windy nights the whole town rattles with shutters."
 			},
 			{
 				"title": "Wailford",
 				"keys": [
 					"Wailford"
 				],
-				"text": "Wailford: the last town before the Wailing Battlefield, in the north of the Western Barrens. The field's edge is a hard day's walk, so parties camp short and go in by daylight. Everyone is a scavenger, or feeds one, and resents Cairnwatch and its permits. The ward-keepers are obeyed without argument. Finds lie overnight in a stone trough outside the wards; carry old iron straight indoors and you will be put out after it. Gravesalt is about a week by road, Cairnwatch two or more. At every threshold people step over the ward line, never on it."
+				"text": "Wailford: the last town before the Wailing Battlefield, in the north of the Western Barrens. The field's edge is a hard day's walk, so parties camp short and go in by daylight. Everyone is a scavenger, or feeds one, and resents Cairnwatch and its permits. The ward-keepers are obeyed without argument. Finds lie overnight in a stone trough outside the wards; carry old iron straight indoors and you will be put out after it. Gravesalt is nine days or so by road, Cairnwatch three weeks. At every threshold people step over the ward line, never on it."
 			},
 			{
 				"title": "Varden",
 				"keys": [
 					"Varden"
 				],
-				"text": "Varden: a temple town in northern Ardelia, where the Church's road meets the empire's road. Pilgrims sleep on the hostel steps with their boots tied round their necks. Clergy govern, judge and collect, and a militia answers to them. Northerners carry no citizen token, so hostels warn them not to wander. Herbs are cheap from the temple healers, drink a little dear. Osterhal is about two weeks south, Rhunwald a week or more; Stoneford and Hallowden are each a month north. Petitioners say any hard question waits on a letter from Aurelion."
+				"text": "Varden: a temple town in northern Ardelia, where the Church's road meets the empire's road. Pilgrims sleep on the hostel steps with their boots tied round their necks. Clergy govern, judge and collect, and a militia answers to them. Northerners carry no citizen token, so hostels warn them not to wander. Herbs are cheap from the temple healers, drink a little dear. Osterhal is about three weeks south, Rhunwald ten days or more; Stoneford and Hallowden are five or six weeks north. Petitioners say hard questions wait on a letter from Aurelion."
 			},
 			{
 				"title": "Rhunwald",
 				"keys": [
 					"Rhunwald"
 				],
-				"text": "Rhunwald: a royal seat among wheat fields in western Ardelia. The Crown of Rhunwald rules through stewards, and noble families hold most of the land around. Farmers say the court has turned every strong back into a footman, though it also keeps the tailors and petition-writers fed. Bread and hay are cheap. Osterhal is ten days or so by road, Varden a week or more. On the lanes a loaded grain cart has the right of way, and a coach that will not pull over is remembered at the next gate. At threshing time chaff drifts into the best rooms in town."
+				"text": "Rhunwald: a royal seat among wheat fields in western Ardelia. The Crown of Rhunwald rules through stewards, and noble families hold most of the land around. Farmers say the court has turned every strong back into a footman, though it also keeps the tailors and petition-writers fed. Bread and hay are cheap. Osterhal is two weeks by road, Varden ten days or more. On the lanes a loaded grain cart has the right of way, and a coach that will not pull over is remembered at the next gate. At threshing time chaff drifts into the best rooms in town."
 			},
 			{
 				"title": "Belisar",
@@ -11938,7 +12128,7 @@
 				"keys": [
 					"Saelmark"
 				],
-				"text": "Saelmark: the beastfolk principality's seat, in open country on Ardelia's eastern side. The elector's household hears complaints out of doors, often from the saddle. People breed and break riding beasts, work leather, or guide, and say that every army wants their scouts in spring and forgets their pay by winter. Keep your hands off another rider's mount, and ask to see a beastfolk citizen's token only if you can show yours. Osterhal is two to three weeks west. The trail to Sorrowfen takes as long on foot; guides stop at the marsh's edge."
+				"text": "Saelmark: the beastfolk principality's seat, in open country on Ardelia's eastern side. The elector's household hears complaints out of doors, often from the saddle. People breed and break riding beasts, work leather, or guide, and say that every army wants their scouts in spring and forgets their pay by winter. Keep your hands off another rider's mount, and ask to see a beastfolk citizen's token only if you can show yours. Osterhal is nearly four weeks west. The trail to Sorrowfen takes over two on foot; guides stop at the marsh's edge."
 			},
 			{
 				"title": "Dornhald",
@@ -11952,7 +12142,7 @@
 				"keys": [
 					"Elenvar"
 				],
-				"text": "Elenvar: the elven electorate's town, set under the Oldwood in eastern Ardelia. Burn fallen wood, but ask before you cut anything green. The Court rules; cases are argued slowly, and a wrong done to somebody's grandmother is admitted as evidence. Healers, gardeners, joiners and memory-keepers live here, and at seasonal rites work stops while the names of the dead are recited. One road leads out, west to Osterhal, about two weeks. People mutter that the axes at the forest's edge sound nearer than they did, and they can say by how much."
+				"text": "Elenvar: the elven electorate's town, set under the Oldwood in eastern Ardelia. Burn fallen wood, but ask before you cut anything green. The Court rules; cases are argued slowly, and a wrong done to somebody's grandmother is admitted as evidence. Healers, gardeners, joiners and memory-keepers live here, and at seasonal rites work stops while the names of the dead are recited. One road leads out, west to Osterhal, nearly three weeks. People mutter that the axes at the forest's edge sound nearer than they did, and they can say by how much."
 			},
 			{
 				"title": "Kesselheim",
@@ -13387,8 +13577,7 @@
 				"lacks": [
 					"flour",
 					"hay",
-					"wine",
-					"wool"
+					"wine"
 				]
 			},
 			{
@@ -13399,7 +13588,7 @@
 					"medicinal herbs",
 					"candles",
 					"burial urns",
-					"hand bells"
+					"votive carvings"
 				],
 				"lacks": [
 					"ale",

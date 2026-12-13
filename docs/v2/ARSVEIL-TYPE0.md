@@ -14,7 +14,7 @@ The Depths feed Auvoth (pack 0.1.13). The city is too far north to farm; Guild p
 
 Every place has a note (pack 0.1.14): a line on what it is and what you find there. Tap a place on the World map to read it; the narrator is told it too, for where you are and for places just mentioned.
 
-All 36 capitals and cities have lore of their own (pack 0.1.16).
+All 36 capitals and cities have lore of their own (pack 0.1.16), and 135 towns, ports, villages and camps a short entry each (pack 0.1.17); districts, forts, dungeons and wilds have their map note only. Regions, and places that differ from theirs, say what they make and lack (pack 0.1.17).
 
 Thousand Sails (pack 0.1.15) is a capital: the River Council's seat, with eight districts, lore for the city and for Hulkrow, and four events of its own. After importing a new pack version, press **Update the lorebook** in Settings › Packs, or the narrator keeps the old lore.
 
