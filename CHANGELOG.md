@@ -7,6 +7,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Arsveil-Type0 0.1.20: dragons have two legs and walk on their wings, and the Hollow-born opening now starts in 596 with the two eggs hatching; import again, press Update the lorebook and make the card again.
 - An opening can now set how you start: the Hollow-born opening gives you your age, an old scar, rags, an empty purse and a note that you do not age, which the narrator sees on every reply.
 - In a story that starts before the pack's own date, the cast of Arsveil-Type0 no longer turns up early: none of them can be met before 1 October 611. Pack writers can set this per person ("Appears from").
+- Arsveil-Type0: in a story that starts before 611, the great troubles (the Emperor's disappearance, the silent bells, the Glass Cough and others) now wait for October 611; before, they came years early.
 - Pack Studio: a new Paste page turns text you or an AI wrote into lore entries, place notes, goods, beasts and new places; you see and tick each change first, and one Undo takes it all back.
 - Pack Studio: a new Lore check lists places with no note, towns with no lore, lore keys that fire too often and very long entries; tap a row to go there.
 - AI-README.md now holds the paste format and ready prompts, so any AI chat can write lore and places for your pack and you can paste its answer into the Studio.

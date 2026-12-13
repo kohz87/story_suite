@@ -1028,6 +1028,7 @@
   "tests/modules/time/start-line/identity.helpers.js": "Plays scripted chats with no usable start line and digests what they send and keep.",
   "tests/modules/time/start-line/identity-host.test.js": "Tests that chats with no start line and chats saved before it come out as the earlier build made them.",
   "tests/packs/arsveil-type0-start-line.test.js": "Tests the shipped Arsveil-Type0 world end to end from a CY 599 Hulkrow greeting to its start date.",
+  "tests/packs/arsveil-type0-early-years.test.js": "Tests that a story begun years before 611 keeps the shipped Arsveil-Type0 world's 611 troubles and secrets for 611.",
   "tests/packs/arsveil-type0-hollow-born.test.js": "Tests the shipped Arsveil-Type0 card's Hollow-born opening from its first prompt to October 611.",
   "tests/modules/world/daily/prologue-greeting-host.test.js": "Tests a prologue begun by a greeting's start line, and that the removed years-before setting moves no chat.",
   "core/start-line-parts/inputs.js": "Asks a chat what a start line is read against: its calendar and the selected world's start, places and regions.",

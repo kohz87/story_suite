@@ -61,9 +61,13 @@ function runner({ calendar, holdUntil }, rolls = draw) {
     return run;
 }
 
+// The pack's one-offs that build the pressure wait for the start date now; a chat from before that can hold them already, so these runs let them come early.
+const pressed = world => ({ ...world, events: world.events.map(event => (event.requires?.includes('start') ? { ...event, requires: event.requires.filter(text => text !== 'start') } : event)) });
+
 test('from three years early: Bluewatch stands and Clover keeps the desk on the start date; the fall can come 30 days after the Thinning', async () => {
     const setup = await prologue();
-    const { world, holdUntil, first } = setup;
+    const { holdUntil, first } = setup;
+    const world = pressed(setup.world);
     const desk = world.cast.find(person => person.id === 'clover');
     assert.equal(desk.start.place, 'bluewatch-village-guild-office');
     const run = runner(setup);
@@ -87,7 +91,7 @@ test('a chat that already holds a fall from before the start date: no rumour of 
     // The pack as it was: the fall did not wait for the Thinning.
     const old = {
         ...world,
-        events: world.events.map(event => (event.id === FALL ? { ...event, requires: event.requires.filter(text => !text.startsWith(`fired:${THINNING}`)) } : event)),
+        events: pressed(world).events.map(event => (event.id === FALL ? { ...event, requires: event.requires.filter(text => !text.startsWith(`fired:${THINNING}`)) } : event)),
     };
     const run = runner(setup);
     for (let today = first; today < holdUntil; today += 30) {
