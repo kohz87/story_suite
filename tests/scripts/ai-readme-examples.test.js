@@ -93,6 +93,12 @@ test('the paste format is the one the Studio copies, and the example goes throug
   assert.equal(checkPack(doc).ok, true);
 });
 
+test('an answer to the first prompt, pasted whole all the same: its headings are no lore, and nothing under them is ticked', () => {
+  const { items, unused } = planPaste(JSON.parse(block('json lore-example')), 'Region to add first: Salt Reach, coastal.\n\nRoutes:\n- Pellwick to Low Fenning: road, 14 km\n\nThe Tidewrights: They mend the poles.\n\n## Secrets\n\nOdo Harl: He sank both boats.');
+  assert.deepEqual(unused.map(({ text }) => text), ['Region to add first: Salt Reach, coastal.', 'Routes:', 'Secrets']);
+  assert.deepEqual(items.map(({ name, offers }) => [name, offers[0].tick, offers[0].all]), [['The Tidewrights', true, true], ['Odo Harl', false, false]]);
+});
+
 test('the ready prompts name only commands and Studio words that are there', () => {
   const studio = ['studio/parts.js', 'studio/views/map.js', 'studio/edit/regions.js'].map(rel => fs.readFileSync(path.join(REPO, rel), 'utf8')).join('\n');
   for (const tag of ['new-region', 'fill', 'check']) assert.match(block(`text prompt-${tag}`), /Follow "Writing places, notes and lore" in AI-README\.md/);

@@ -19,13 +19,15 @@ const TEXT = 'Millbrook\nKind: town\nRegion: The Lowlands\nNote: Mill town; flou
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
 let count = 0;
-function setup({ world = WORLD, refuse = false } = {}) {
+function setup({ world = WORLD, refuse = false, id = `w-${++count}` } = {}) {
     installFakeDom();
-    const first = openDoc({ doc: { id: `w-${++count}`, ...structuredClone(world) } }); // (the page keeps a text per pack id)
-    const me = { doc: first, first, commits: 0 };
+    const first = openDoc({ doc: { id, ...structuredClone(world) } });
+    const me = { doc: first, first, commits: 0, kept: {} };
     me.draw = () => {
+        me.root?.remove();
         me.root = document.createElement('div');
-        me.root.append(...renderPage({ doc: me.doc.doc, kind: 'world', keep: () => ({}), go: () => {}, say: () => {},
+        document.body.append(me.root);
+        me.root.append(...renderPage({ doc: me.doc.doc, kind: 'world', stay: () => me.kept, go: () => {}, say: () => {},
             commit: patches => { if (refuse) return { ok: false, refusal: 'No.' }; const made = apply(me.doc, patches); if (made.ok) { me.doc = made.doc; me.commits += 1; me.draw(); } return made; } }).filter(Boolean));
         return me.root;
     };
@@ -60,6 +62,88 @@ test('a region’s card: what its towns are told and, apart from it, what its op
     assert.match(bare.root.querySelectorAll('.st-told')[1].textContent, /No place of this pack there is open country/);
 });
 
+const rowOf = (me, label) => me.root.querySelectorAll('.st-offer').find(row => row.querySelector('input').getAttribute('aria-label') === label);
+const tickRow = (me, label) => { const box = rowOf(me, label).querySelector('input'); box.checked = !box.checked; box.dispatchEvent(new Event('change')); };
+
+test('warnings of a piece and of a row are on the page, and a row the checker would refuse can’t be ticked', async () => {
+    const me = setup();
+    await me.type(`Ford Hill\nNear: Den Hill\nPopulation: 900\nNote: ${'x'.repeat(501)}\n\nDen Hill: Thieves.`);
+    const [ford, den] = me.root.querySelectorAll('.st-piece');
+    assert.deepEqual(ford.querySelectorAll('.st-warn').map(node => node.textContent), ['“Population:” is no label of this format, so that line went into the lore.', 'Near is for a new place; this one stays where it is.']);
+    assert.match(den.querySelector('.st-offer .st-warn').textContent, /This place is hidden/);
+    const note = rowOf(me, 'Ford Hill: Note, in place of what is there');
+    assert.notEqual(note.querySelector('input').getAttribute('disabled'), null);
+    assert.match(note.querySelector('.st-problem').textContent, /Can’t be added\. .*holds at most 500/);
+    me.root.querySelector('.st-tickall').click();
+    assert.equal(rowOf(me, 'Ford Hill: Note, in place of what is there').querySelector('input').checked, false);
+    await me.type('Ford Hill\nCheap: a, b, c, d, e, f, g, h, i');
+    assert.deepEqual([me.pieces(), me.root.querySelector('.st-addall').textContent], [[['Ford Hill', ['- Cheap']]], 'Nothing ticked'], 'nor does a refused gap start ticked');
+});
+
+test('a tick is for the text it was given to: another text for the same place, or another pack, starts afresh', async () => {
+    const LABEL = 'Ford Hill: Note, in place of what is there';
+    const me = setup();
+    await me.type('Ford Hill\nNote: One.');
+    tickRow(me, LABEL);
+    assert.equal(rowOf(me, LABEL).querySelector('input').checked, true);
+    await me.type('Ford Hill\nNote: Two.');
+    assert.equal(rowOf(me, LABEL).querySelector('input').checked, false);
+    await me.type('Ford Hill\nNote: One.');
+    assert.equal(rowOf(me, LABEL).querySelector('input').checked, true, 'the same text is still ticked');
+    assert.equal(setup({ id: me.doc.doc.id }).root.querySelector('.st-pastebox').value, '');
+});
+
+test('the narrator’s lines follow the ticks', async () => {
+    const me = setup();
+    await me.type('Ford Hill\nNote: New note.\nCheap: bells');
+    const told = () => me.root.querySelectorAll('.st-told p').map(node => node.textContent);
+    assert.deepEqual(told(), ['Here: Ford Hill — Old note.', 'Cheap here: bells.']);
+    tickRow(me, 'Ford Hill: Note, in place of what is there');
+    tickRow(me, 'Ford Hill: Cheap');
+    assert.deepEqual(told(), ['Here: Ford Hill — New note.']);
+});
+
+test('what an Add leaves out stays in the box, unticked, and is counted; the keyboard goes to what was added', async () => {
+    const me = setup();
+    await me.type('Millbrook\nKind: town\nRegion: The Lowlands\nLore: A mill town.\n\nThe Guild: A guild.\n\nThe Crow: A crow.\n\nRoutes: a to b');
+    tickRow(me, 'The Crow: New lore entry');
+    me.root.querySelector('.st-addall').focus();
+    me.root.querySelector('.st-addall').click();
+    assert.deepEqual(me.doc.doc.content.lore.map(({ title }) => title), ['Ford Hill', 'Millbrook', 'The Guild']);
+    assert.match(me.root.querySelector('.st-left').textContent, /^Still in the box: 2 pieces with something you did not add and 1 piece not used\.$/);
+    assert.equal(me.root.querySelector('.st-pastebox').value, 'Millbrook\nKind: town\nRegion: The Lowlands\nLore: A mill town.\n\nThe Crow: A crow.\n\nRoutes: a to b');
+    assert.deepEqual(me.pieces(), [['Millbrook', ['- Make the place']], ['The Crow', ['- New lore entry']]]);
+    assert.equal(document.activeElement, me.root.querySelector('.st-done'));
+    me.root.querySelector('.st-tickall').focus();
+    me.root.querySelector('.st-tickall').click();
+    assert.equal(document.activeElement, me.root.querySelector('.st-addall'), 'Tick all is gone, Add is next');
+    me.root.querySelector('.st-addall').click();
+    assert.deepEqual([me.doc.doc.content.places.length, me.doc.doc.content.lore.length, me.root.querySelector('.st-pastebox').value], [3, 4, 'Routes: a to b']);
+});
+
+test('a doubtful piece left in the box stays doubtful, and Tick all still leaves it', async () => {
+    const me = setup();
+    await me.type('Dell: A dell.\n\nIts trouble: the eels are dying.');
+    me.root.querySelector('.st-addall').click();
+    assert.equal(me.root.querySelector('.st-pastebox').value, 'Its trouble: the eels are dying.');
+    assert.match(me.root.querySelector('.st-offer .st-warn').textContent, /may belong to the lore of “Dell” above/);
+    assert.deepEqual([me.pieces(), me.root.querySelector('.st-tickall')], [[['Its trouble', ['- New lore entry']]], null]);
+});
+
+test('a tick by keyboard keeps the focus on its box', async () => {
+    const me = setup();
+    await me.type(TEXT);
+    rowOf(me, 'Millbrook: Make the place').querySelector('input').focus();
+    tickRow(me, 'Millbrook: Make the place');
+    const now = document.activeElement;
+    assert.deepEqual([now === rowOf(me, 'Millbrook: Make the place').querySelector('input'), now.checked], [true, true]);
+});
+
+test('Copy the format names the id of a region that a place has the name of', () => {
+    const me = setup({ world: { ...WORLD, content: { ...WORLD.content, regions: [{ id: 'low', name: 'The Lowlands' }, { id: 'ford-region', name: 'Ford Hill' }] } } });
+    assert.match(me.root.querySelector('.st-format').textContent, /use its id: Ford Hill is ford-region\./);
+});
+
 test('Tick all leaves a hidden place’s entry alone; adding is one commit, says how to use it, and Undo gives the text back', async () => {
     const me = setup();
     await me.type('Dell: A dell.');
@@ -75,7 +159,9 @@ test('Tick all leaves a hidden place’s entry alone; adding is one commit, says
     assert.deepEqual([me.doc.doc.content.places.length, me.doc.doc.content.lore.length, me.doc.doc.content.places[0].note], [3, 2, 'New note.']);
     const done = me.root.querySelector('.st-done').textContent;
     assert.match(done, /Added: 1 new place, 1 new lore entry and 1 changed place.*One Undo.*press Export lorebook.*Create the lorebook from this pack in Settings › Packs.*Update the lorebook/s);
-    assert.equal(me.root.querySelector('.st-pastebox').value, '');
+    const LEFT = 'Den Hill: Thieves.\n\nJust a sentence. And one more.';
+    assert.match(done, /Still in the box: 1 piece with something you did not add and 1 piece not used\./);
+    assert.equal(me.root.querySelector('.st-pastebox').value, LEFT);
     me.draw(); // the check landing draws the page again
     assert.ok(me.root.querySelector('.st-done'));
     me.doc = me.first; // Undo
@@ -119,12 +205,20 @@ test('in the page: from Lore to the box, the preview, one Undo, the exported boo
             await page.fill('.st-pastebox', 'Quillmere\nKind: town\nRegion: Highmark Empire\nNote: A town of reeds.\nLore: Reeds and eels.');
             await page.waitForSelector('.st-piece');
             assert.equal(await page.evaluate(() => { const main = document.querySelector('.smain'); return main.scrollWidth - main.clientWidth; }), 0, `no sideways scroll at ${width}`);
+            await page.fill('.st-pastebox', `${'Q'.repeat(70)}: Reeds.\n\nhttps://example.test/${'q'.repeat(90)}\n\nQuillmere\nKind: ${'k'.repeat(70)}\nRegion: Highmark Empire`);
+            await page.waitForFunction(() => document.querySelectorAll('.st-piece').length === 2 && document.querySelector('.st-unused'));
+            assert.equal(await page.evaluate(() => { const main = document.querySelector('.smain'); return main.scrollWidth - main.clientWidth; }), 0, `a long word does not widen the page at ${width}`);
+            await page.fill('.st-pastebox', 'Quillmere\nKind: town\nRegion: Highmark Empire\nNote: A town of reeds.\nLore: Reeds and eels.');
+            await page.waitForSelector('.st-offer[data-offer="make"]');
             await page.click('.st-offer[data-offer="make"] .st-tick');
             // (the typed text and the ticks stay while another part is looked at)
             await page.evaluate(() => globalThis.storySuiteStudio.show('map'));
             await page.evaluate(() => globalThis.storySuiteStudio.show('paste'));
-            await page.click('.st-addall');
+            await page.focus('.st-addall');
+            await page.keyboard.press('Enter');
             await page.waitForSelector('.st-done');
+            await page.waitForTimeout(700); // (the check lands and the page is drawn again)
+            assert.ok(await page.evaluate(() => document.activeElement?.closest('.st-done, .st-preview') !== null), 'the keyboard stays by what was added');
             assert.deepEqual(await lists(), [was[0] + 1, was[1] + 1]);
             const [download] = await Promise.all([page.waitForEvent('download'), page.click('.st-app button:has-text("' + (width === 390 ? 'Lore' : 'Export lorebook') + '"):visible')]);
             const book = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));

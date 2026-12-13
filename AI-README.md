@@ -626,23 +626,28 @@ Rules:
 - "Near" may be "At: 12, 30" instead: x to the east, y to the north, in map units.
 - Cheap and Dear: plain goods, at most 8 each. Leave both out where the place is like the rest of its region.
 - Beasts: names like "dire wolves", at most 8. Never for a town or a part of one. They are examples for the narrator, not a limit. A dungeon or a strange site needs its own; any other wild place only where it differs from its region.
-- For a whole region, write a block with the region's name and only Cheap, Dear and Beasts. Its Cheap and Dear hold for its towns, its Beasts for its open country: woods, roads, passes, marshes, ruins.
+- For a whole region, write a block with the region's name (its id, if a place has the same name) and only Cheap, Dear and Beasts. Its Cheap and Dear hold for its towns, its Beasts for its open country: woods, roads, passes, marshes, ruins.
 - Note and Lore hold no secrets: the narrator tells them to anyone.
-- No headings, lists, bold text or remarks.
+- No headings, lists, bold text or remarks. Routes, secrets, a region to add and anything else for me go in a separate message.
 ```
 
 As the parser reads it (`studio/paste/read.js`, `studio/paste/plan.js`):
 
 - `Name: text` on the first line is a name and its lore. A first line that is longer than 80 characters or 10 words, or reads as a sentence,
-  is no name, and the block is listed as not used.
+  is no name, and the block is listed as not used. An empty line, a code fence or a ruled line (`---`) ends a block.
 - A line starting with a label begins that part, also in the middle of the lore. A line without one goes on with the note, the goods, the
   beasts or the lore above it, and is lore after the name or a one-line label. A label given twice counts the first time (two `Lore:` lines are joined).
+  A line like `Population: 900`, whose label the format does not have, is taken the same way, and the Studio says so.
+- Marks around words (`**`, `*`, `#`, `>`), bullets and numbers are dropped. `Cheap`, `Dear` and `Beasts` may be lists with a bullet to a line.
+- A block headed `Routes`, `Secrets`, `Region to add` or the like is never lore: it is listed as not used. What stands under such a heading,
+  outside the code block the rest is in, or goes on like a paragraph ("Its trouble: …") waits for a tick.
 - A name that is a place of the pack (its full name, its last part, or another name of it) changes that place; only what the block gives is
-  changed, and what would replace something waits for a tick. A name that is a region takes `Cheap`, `Dear` and `Beasts`. With `Kind` and `Region` a new
-  name makes a place, with an id from its name. Any other name is lore alone.
-- `Beasts: none` on a place means that its region's are not told there (an empty list); where none would be told anyway it changes nothing.
+  changed, and what would replace something waits for a tick. A name that is a region takes `Cheap`, `Dear` and `Beasts`; where a place has the
+  same name, write the region's id instead. With `Kind` and `Region` a new name makes a place, with an id from its name. Any other name is lore
+  alone. Two blocks for one place, also by two of its names, are one too many: the second is not used.
+- `Beasts: none` on a place means that its region's are not told there (an empty list). No other list is emptied by "none".
 - Without `At` or `Near` a new place is put by the middle of its region; the Studio says so, and it can be dragged on the map.
-- Keys are made from the name: as the story says it, with both apostrophes, without its hyphen, and without "The"; a place's other names are
+- Keys are made from the name: as the story says it ("Eel Stairs" for "Pellwick / Eel Stairs"), with both apostrophes, without its hyphen, and without "The"; a place's other names are
   added where they would not fire too often. Add more keys to the entry afterwards, in Lore.
 - The format makes no region and no route. A region is added first, under Places & routes ("+ Add a region": its name and climate), a route on
   the Map there ("Add a route").
@@ -770,10 +775,11 @@ My idea: <a sentence or two: the land, who lives there, the mood, the trouble>
    the routes with their km; the guilds, customs or unusual creatures that need an entry of their own.
 3. Then write it: a note for every place (60 to 160 characters), lore for each capital or city (700 to 1,300 characters) and each town
    (350 to 550), and one entry for each shared power, custom or unusual creature. Beasts are examples, so no text may say that nothing else lives there.
-4. Keep secrets out of notes and lore; list them for me separately. Say nothing that an event of the pack would make false.
+4. Keep secrets out of notes and lore. Say nothing that an event of the pack would make false.
 5. Hand it back. If you can edit files: put it all in pack.json and run node authoring-kit/check.mjs path/to/pack.json until it says OK.
-   If not: first the region's name and climate, for me to add in the Studio under Places & routes; then a block with the region's Cheap, Dear
-   and Beasts, and every place and entry, in the paste format; then the routes as a list, for me to add on the Map.
+   If not, answer in two messages, as I paste the second one whole. First what I do by hand: the region's name and climate (I add it under
+   Places & routes), the routes with their km (I add them on the Map), and the secrets you kept out. Then stop until I say "go on".
+   The second message is the paste format and nothing else: a block with the region's Cheap, Dear and Beasts, and every place and entry.
 ```
 
 **Fill in what my pack lacks:**
@@ -788,7 +794,8 @@ Attached: AI-README.md (the rules) and my pack.json. Follow "Writing places, not
 4. Keep to what the pack already says: names, rulers, distances, dates and tone. Change and delete nothing I wrote, and do not give away
    what is marked "hidden" or "secret". If you add a person or a faction, say so.
 5. Hand it back. If you can edit files: edit pack.json, change no ids, and run node authoring-kit/check.mjs path/to/pack.json until it says
-   OK. If not: answer in the paste format, and leave out Kind, Region, At and Near, as my places are there already.
+   OK. If not: answer in the paste format and nothing else, and leave out Kind, Region, At and Near, as my places are there already. Put what
+   else you have to say (a secret, a question, a new person) in a message of its own before it.
 ```
 
 **Check my places and lore:**
@@ -803,7 +810,7 @@ Read every note and every lore entry, then give me four lists, the worst first, 
 3. Sameness: places with the same custom, trouble, ruler type or opening words; say which one should keep it.
 4. Secrets told in a note or an open entry.
 For each line propose the smallest mend. When I say which to make, hand them back as AI-README.md says: in pack.json if you can edit files,
-else in the paste format (keys as a list, which I change in Lore).
+else in the paste format (keys in a message of their own, as a list: I change them in Lore).
 ```
 
 ## Pack format and kinds

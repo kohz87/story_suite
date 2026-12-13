@@ -5,10 +5,11 @@
 //   studio/edit/<x>.js  export function editSection(section, ctx) → Node[]    section: { key, where: 'content'|'top', value, count }
 //   studio/views/<x>.js export function renderPage(ctx) → Node[]             (no nodes: the page is not mounted)
 //   ctx: { doc, kind, legacy, other, refs, problems, focus, commit(patches), setPortrait(name, bytes, { patches, drop }?), openDoc(opened),
-//          go(partId, rec, path?), portrait(name), keep(id), say(text) } — app.js builds it per draw from the pack's present document.
+//          go(partId, rec, path?), portrait(name), keep(id), stay(id), say(text) } — app.js builds it per draw from the pack's present document.
 //          commit and setPortrait are one undo step each → { ok, same?, refusal? } (a format 3 pack refuses; a refusal the editor does
 //          not show by its field is said in the note line); the page is drawn again inside a change and again when the check lands, so
-//          an editor sets what must outlive a draw (an open row, typed text) in keep(id), a plain object per pack, before it commits,
+//          an editor sets what must outlive a draw (an open row, typed text) in keep(id), a plain object per pack, before it commits
+//          (stay(id) is the same but lasts as long as the pack is open, where keep is emptied when another part is shown),
 //          and says a note that follows a change with say(text). refs is the
 //          reference index (studio/model/refs.js), built once per snapshot. focus is { rec, path } (Go to, F8: path is the field below
 //          the record, or null): the editor marks the control for it with the class `st-at` and the caret offset in `data-at`.

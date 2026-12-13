@@ -258,7 +258,7 @@ test('the slots: a page that draws something is mounted where route.js says (seg
     // The graph stub draws nothing: no segment on Events. A format 3 world gets no Dry run (its mount needs format 4).
     await openFile(page, ZIP3);
     const legacy = (await nav(page)).parts;
-    assert.ok(!legacy.includes('timeline') && legacy.includes('pairing'));
+    assert.ok(!legacy.includes('timeline') && !legacy.includes('paste') && !legacy.includes('lore-check') && legacy.includes('pairing'));
     await page.click('.snav .si3[data-part="events"]');
     assert.equal(await page.locator('.st-seg').count(), 0);
     assert.deepEqual(errors, []);

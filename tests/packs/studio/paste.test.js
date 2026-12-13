@@ -35,7 +35,8 @@ test('reading: a name on its own line or before a colon, labels in any order and
 test('reading: what is no piece is listed with the reason, and marks around the text are dropped', () => {
     const { blocks, unused } = readPaste("```text\nSt. Alban’s: A chapel.\n```\n\n---\n\nThe wheel turned all night. Nobody slept.\n\nKind: town\nNote: x\n\nAlone\n\nName: Dell\nLore: A dell.\n\nDell: Again.\n\n" + `${'long '.repeat(30)}: text\n\na@b: text\n\nInn\nNote: one\nNote: two\nLore: list:\n- a\n- b`);
     assert.deepEqual(blocks.map(({ name }) => name), ['St. Alban’s', 'Dell', 'Inn']);
-    assert.deepEqual(blocks[2], { name: 'Inn', fields: { note: 'one', lore: 'list:\n- a\n- b' }, twice: ['Note'] });
+    const { name, fields, twice, strange, doubt } = blocks[2];
+    assert.deepEqual({ name, fields, twice, strange, doubt }, { name: 'Inn', fields: { note: 'one', lore: 'list:\n- a\n- b' }, twice: ['Note'], strange: [], doubt: '' });
     assert.deepEqual(unused.map(({ text }) => text.slice(0, 12)), ['The wheel tu', 'Kind: town', 'Alone', 'Dell: Again.', 'long long lo', 'a@b: text']);
     for (const [n, why] of [/reads as a sentence/, /starts with “Kind:”/, /only a name/, /in the text twice/, /reads as a sentence/, /“@”/].entries()) assert.match(unused[n].why, why);
     assert.deepEqual(readPaste(''), { blocks: [], unused: [] });
@@ -101,7 +102,7 @@ test('beasts of a place: told in the wild, its own in place of its region’s; w
     assert.deepEqual([byField(wood).beasts.tips, wood.told], [['In place of its region’s: boars.'], [BEASTS('stags')]]);
     for (const name of ['Ford', 'Ford / Cellars\nKind: dungeon\nRegion: The Lowlands']) {
         const town = one(`${name}\nBeasts: rats`, wild());
-        assert.match(town.warnings[0], /^Its beasts are not told: .*goods there instead\.$/);
+        assert.equal(town.hushed, true);
         assert.deepEqual(town.told, ['Cheap here: grain.']);
     }
     assert.deepEqual([byField(one('Ford\nBeasts: rats', wild())).beasts.tick, byField(one('Ford\nBeasts: rats', wild())).beasts.all], [false, false]);
@@ -205,8 +206,11 @@ test('the bundled world: a pasted region’s worth goes in with no new check fin
     const world = JSON.parse(fs.readFileSync(new URL('../../../examples/packs/ersveil/pack.json', import.meta.url), 'utf8'));
     const region = world.content.regions[0].name;
     const text = Array.from({ length: 20 }, (_, n) => `Quillmere ${'ABCDEFGHIJKLMNOPQRST'[n]}\nKind: town\nRegion: ${region}\nNote: A town of reeds.\nLore: Reeds and eels.`).join('\n\n');
+    const start = performance.now();
     const plan = planPaste(world, text);
     assert.equal(pasteRefusal(world, open(plan)), '');
+    const took = performance.now() - start;
+    assert.ok(took < 5000, `${Math.round(took)} ms`); // (about 0.25 s; the preview is drawn again as the reader types)
     const after = pastedPack(world, open(plan)).doc;
     assert.deepEqual([loreCheck(after).notes.length, loreCheck(after).keys.length], [loreCheck(world).notes.length, loreCheck(world).keys.length]);
     const at = after.content.places.slice(-20);

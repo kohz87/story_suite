@@ -79,7 +79,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         }
         return pack.refsFor.refs;
     }
-    const keepOf = (pack, id) => { if (!pack.keep.has(id)) pack.keep.set(id, {}); return pack.keep.get(id); };
+    const keepOf = (pack, id, of = 'keep') => { if (!pack[of].has(id)) pack[of].set(id, {}); return pack[of].get(id); };
 
     // A change made clears the last note; a refused one is said in the note line unless the editor shows it by the field already
     // (looked for once the editor's handler has run).
@@ -98,7 +98,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
     const ctxFor = (pack, extra = {}) => ({
         doc: pack.doc, kind: pack.kind, legacy: pack.legacy, other: state.packs[OTHER[pack.kind]]?.doc ?? null, get refs() { return refsOf(pack); }, problems: [], focus: null,
         commit: patches => edited(pack.commit(patches)), setPortrait: (name, bytes, more) => edited(pack.setPortrait(name, bytes, more)), openDoc: opened => openDocument(opened),
-        say: text => shell.setNotice(text), keep: id => keepOf(pack, id), go, portrait, ...extra,
+        say: text => shell.setNotice(text), keep: id => keepOf(pack, id), stay: id => keepOf(pack, id, 'stay'), go, portrait, ...extra,
     });
 
     // The nav: the active pack's shared parts, the world's parts, the game's, and the page parts whose mount applies. A part page is
@@ -296,7 +296,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
     function sessionOf(opened) {
         const session = createSession(opened, { ...kindOf(opened.doc), delay, drafts, onUpdate: what => changed(session, what) });
         session.offer = null;
-        session.keep = new Map();
+        Object.assign(session, { keep: new Map(), stay: new Map() });
         return session;
     }
 

@@ -1,11 +1,12 @@
 // The Paste lore and places page (views/route.js PAGES; a part in the World group while a world pack is open): a box for text in the paste format
 // (studio/paste/read.js), what each piece would change (studio/paste/plan.js) with a box to tick for each, the lines the narrator would read
 // beside it, and one button that puts the ticked ones in as one change, if the pack checker takes them. It calls no AI: "Copy the format" gives the
-// rules to take to one. The typed text stays until it is added, also while another part is open.
+// rules to take to one. The typed text stays until it is added, also while another part is open; what was left out of an Add stays in the box.
 
 import { h } from '../../ui/kit/dom.js';
 import { copyText } from '../../ui/tabs/you/skill-files.js';
-import { pastePatches, pasteRefusal } from '../paste/apply.js';
+import { keyOf } from '../../modules/atlas/atlas/domain-parts/text.js';
+import { pastePatches, pasteRefusal, toldLines } from '../paste/apply.js';
 import { planPaste } from '../paste/plan.js';
 import { PASTE_FORMAT } from '../paste/read.js';
 
@@ -22,15 +23,22 @@ const plural = (n, one, many = `${one}s`) => `${number(n)} ${n === 1 ? one : man
 const clip = text => (text.length > CLIP ? `${text.slice(0, CLIP).replace(/\s+\S*$/, '')}…` : text);
 const small = (text, cls = null) => h('small', cls ? { class: cls } : null, text);
 
-const typed = new Map(); // pack id → { text, ticks, done, said }: kept while another part is open
-function stateOf(doc) {
-    const id = String(doc?.id ?? '');
-    if (!typed.has(id)) typed.set(id, { text: '', ticks: {}, done: null, said: '' });
-    return typed.get(id);
+const HUSHED = 'Its beasts are not told: it is a place with a market, or lies in one, and the narrator is told the goods there instead.';
+
+// `{ text, ticks, doubts, done, said }`, kept with the open pack (another pack opened starts with an empty box). `ticks`: tickKey → what the reader chose.
+function stateOf(ctx) {
+    const state = ctx.stay('paste');
+    if (state.text === undefined) Object.assign(state, { text: '', ticks: {}, doubts: {}, done: null, said: '' });
+    return state;
 }
 
+// A tick is for what the offer says, not for its place in the text: another text's note for the same place starts as any other does. (A new place's
+// guessed spot may move while the reader types on, so it does not count.)
+const tickKey = offer => JSON.stringify([offer.id, offer.was, offer.field === 'make' ? { ...offer.edit.add, x: 0, y: 0, layer: '' } : offer.now]);
+
 const SORTS = { place: 'A place of this pack', new: 'A new place', region: 'A region of this pack', lore: 'Not a place of this pack: lore only' };
-const ticked = (state, offer) => !offer.why && (state.ticks[offer.id] ?? offer.tick);
+const makeOf = item => item.offers.find(offer => offer.field === 'make');
+const ticked = (state, offer) => !offer.why && (state.ticks[tickKey(offer)] ?? offer.tick);
 
 // What went in, counted: "1 new place, 2 lore entries and 1 changed place".
 function summary(offers) {
@@ -42,9 +50,9 @@ function summary(offers) {
 }
 
 function offerRow(state, item, offer, again) {
-    const box = h('input', { type: 'checkbox', class: 'st-tick', disabled: Boolean(offer.why), 'aria-label': `${item.name}: ${offer.label}` });
+    const box = h('input', { type: 'checkbox', class: 'st-tick', disabled: Boolean(offer.why), 'aria-label': `${item.name}: ${offer.label}`, dataset: { tick: offer.id } });
     box.checked = ticked(state, offer);
-    box.addEventListener('change', () => { state.ticks[offer.id] = box.checked; again(); });
+    box.addEventListener('change', () => { state.ticks[tickKey(offer)] = box.checked; again(); });
     const size = offer.field === 'lore' ? `${plural(offer.now.length, 'character')}, about ${number(Math.ceil(offer.now.length / 4))} tokens` : null;
     return h('label', { class: 'st-offer', dataset: { offer: offer.field } }, box, h('span', { class: 'lb' }, h('b', offer.label),
         offer.keys ? small(`Keys: ${offer.keys.join(', ')}`) : null,
@@ -59,11 +67,13 @@ const wildPlaces = names => (names.length ? `In this pack: ${names.slice(0, 6).j
 
 function itemCard(state, item, again) {
     const region = item.what === 'region';
-    const told = item.what === 'lore' ? null : h('div', { class: 'st-told' }, small(region ? 'The narrator is then told in its towns' : 'The narrator is then told while the scene is there'),
-        item.told.length ? item.told.map(text => h('p', text)) : h('p', { class: 'fine' }, region ? 'Nothing: it has no goods.' : 'Nothing: it has no note, no goods and no beasts.'));
+    const heading = region ? 'The narrator is then told in its towns' : item.what === 'new' && !ticked(state, makeOf(item)) ? 'Once you make it, the narrator is told while the scene is there' : 'The narrator is then told while the scene is there';
+    const nothing = region ? 'Nothing: it has no goods.' : 'Nothing: it has no note, no goods and no beasts.';
+    const told = item.what === 'lore' ? null : h('div', { class: 'st-told' }, small(heading),
+        item.told.length ? item.told.map(text => h('p', text)) : h('p', { class: 'fine' }, nothing));
     const wild = item.wild ? h('div', { class: 'st-told' }, small('And in its open country'), h('p', item.wild.line), small(wildPlaces(item.wild.places))) : null;
     return h('section', { class: 'sgrp st-piece', dataset: { piece: item.id } }, h('div', { class: 'st-piecehead' }, h('b', item.name), small([item.what === 'lore' && !item.offers.length && !item.already.length ? 'Nothing to add' : SORTS[item.what], item.where].filter(Boolean).join(' · '))),
-        item.warnings.map(text => h('p', { class: 'fine st-warn' }, text)), item.offers.map(offer => offerRow(state, item, offer, again)),
+        [...item.warnings, ...(item.hushed ? [HUSHED] : [])].map(text => h('p', { class: 'fine st-warn' }, text)), item.offers.map(offer => offerRow(state, item, offer, again)),
         item.already.length ? h('p', { class: 'fine' }, `Already so in the pack: ${item.already.join(', ')}.`) : null, told, wild);
 }
 
@@ -71,43 +81,68 @@ function unusedCard(unused) {
     return h('section', { class: 'sgrp st-unused' }, h('div', { class: 'gt' }, `Not used · ${unused.length}`), unused.map(({ text, why }) => h('div', { class: 'srow' }, h('div', { class: 'lb' }, h('b', text), small(why)))));
 }
 
-function doneCard({ offers, what }) {
+// What of the pieces an Add leaves out: `{ text, said }`, the text to keep in the box (as it was typed, in its order) and how much that is, in words.
+function leftOver(plan, chosen) {
+    const open = plan.items.filter(item => item.offers.some(offer => !chosen.includes(offer)) || (!item.offers.length && !item.already.length));
+    const count = [[open.length, 'with something you did not add'], [plan.unused.length, 'not used']].filter(([n]) => n).map(([n, why]) => `${plural(n, 'piece')} ${why}`);
+    return { text: [...open, ...plan.unused].sort((a, b) => a.n - b.n).map(({ raw }) => raw).join('\n\n'), said: count.length ? `Still in the box: ${count.join(' and ')}.` : '' };
+}
+
+// A piece left in the box may have lost what made it doubtful (the code block it stood outside, the lore above it): the doubt stays with its text.
+function keepDoubts(state, items) {
+    for (const item of items) {
+        const doubt = !item.doubt && state.doubts[item.raw];
+        if (doubt) for (const offer of item.offers.filter(({ field }) => field === 'lore')) Object.assign(offer, { tick: false, all: false, warnings: [doubt, ...offer.warnings] });
+    }
+}
+
+function doneCard({ offers, what, left }) {
     const lore = offers.some(offer => offer.field === 'lore');
-    return h('section', { class: 'sgrp st-done', role: 'status' }, h('div', { class: 'lb' }, h('b', `Added: ${what}`), h('p', { class: 'fine' }, 'One Undo takes all of it back.'),
+    return h('section', { class: 'sgrp st-done', role: 'status', tabindex: '-1' }, h('div', { class: 'lb' }, h('b', `Added: ${what}`), left ? h('p', { class: 'fine st-left' }, left) : null, h('p', { class: 'fine' }, 'One Undo takes all of it back.'),
         lore ? h('p', { class: 'fine' }, BOOK) : null, offers.some(offer => offer.field !== 'lore') ? h('p', { class: 'fine' }, TOLD) : null));
 }
 
-// Copies the format with the pack's own kinds and regions under it, which an AI that has not seen the pack can't know.
+// Copies the format with the pack's own kinds and regions under it, which an AI that has not seen the pack can't know, and the ids of the
+// regions that a place has the name of.
 function formatFor(doc) {
     const names = list => (Array.isArray(list) ? list : []).map(item => item?.name ?? item?.id).filter(Boolean).join(', ');
     const [kinds, regions] = [Object.keys(doc?.content?.placeKinds ?? {}).join(', '), names(doc?.content?.regions)];
-    return [PASTE_FORMAT, kinds || regions ? '' : null, kinds ? `My pack’s kinds: ${kinds}.` : null, regions ? `My pack’s regions: ${regions}.` : null].filter(line => line !== null).join('\n');
+    const placed = new Set((Array.isArray(doc?.content?.places) ? doc.content.places : []).map(place => keyOf(place?.name)));
+    const shared = (Array.isArray(doc?.content?.regions) ? doc.content.regions : []).filter(region => region?.id && placed.has(keyOf(region.name))).map(region => `${region.name} is ${region.id}`).join(', ');
+    return [PASTE_FORMAT, kinds || regions ? '' : null, kinds ? `My pack’s kinds: ${kinds}.` : null, regions ? `My pack’s regions: ${regions}.` : null,
+        shared ? `Some share their name with a place. For a block about the region itself, use its id: ${shared}.` : null].filter(line => line !== null).join('\n');
 }
 
 /** `ctx`: the page context (views/route.js) of the world pack. */
 export function renderPage(ctx) {
-    const state = stateOf(ctx.doc);
+    const state = stateOf(ctx);
     // An Undo straight after adding gives the text back, to mend and add again.
-    if (state.done && state.done.before === ctx.doc) Object.assign(state, { text: state.text || state.done.text, done: null });
+    if (state.done && state.done.before === ctx.doc) Object.assign(state, { text: state.text === state.done.kept ? state.done.text : state.text, done: null });
     else if (state.done && state.done.after && state.done.after !== ctx.doc) state.done = null;
-    const preview = h('div', { class: 'st-preview' });
+    const preview = h('div', { class: 'st-preview', dataset: { rec: 'paste-preview' } });
     let timer = null, plan = null, read = null;
 
     const draw = () => {
-        if (read !== state.text) { plan = planPaste(ctx.doc, state.text); read = state.text; }
+        if (read !== state.text) { plan = planPaste(ctx.doc, state.text); keepDoubts(state, plan.items); read = state.text; }
         const offers = plan.items.flatMap(item => item.offers);
         const chosen = offers.filter(offer => ticked(state, offer));
+        // The lines with what is ticked; a new place not ticked yet shows what it would tell.
+        const unmade = plan.items.filter(item => item.what === 'new' && !ticked(state, makeOf(item)));
+        toldLines(ctx.doc, plan.items, chosen);
+        if (unmade.length) toldLines(ctx.doc, unmade, [...chosen, ...unmade.map(makeOf).filter(offer => !offer.why)]);
         const rest = offers.filter(offer => offer.all && !offer.why && !ticked(state, offer));
         const again = () => { state.said = ''; draw(); };
         const add = h('button', { type: 'button', class: 'btn2 pri st-addall', disabled: !chosen.length, onClick: () => put(chosen) }, chosen.length ? `Add ${number(chosen.length)} to the pack` : 'Nothing ticked');
-        const all = rest.length ? h('button', { type: 'button', class: 'btn2 st-tickall', onClick: () => { for (const offer of rest) state.ticks[offer.id] = true; again(); } }, 'Tick all') : null;
-        const focus = preview.contains?.(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
-        preview.replaceChildren(...[state.done && !state.text.trim() ? doneCard(state.done) : null,
+        const all = rest.length ? h('button', { type: 'button', class: 'btn2 st-tickall', onClick: () => { for (const offer of rest) state.ticks[tickKey(offer)] = true; again(); } }, 'Tick all') : null;
+        const held = preview.contains?.(document.activeElement) ? document.activeElement : null;
+        const at = held?.dataset?.tick;
+        preview.replaceChildren(...[state.done && state.text === state.done.kept ? doneCard(state.done) : null,
             offers.length ? h('p', { class: 'fine' }, 'What replaces something or makes a place is not ticked. Tick what you want.') : null,
             ...plan.items.map(item => itemCard(state, item, again)), plan.unused.length ? unusedCard(plan.unused) : null,
             offers.length ? h('div', { class: 'addrow st-pastefoot' }, small(`${number(chosen.length)} of ${number(offers.length)} ticked`), all, add) : null,
             state.said ? h('p', { class: 'st-problem', role: 'alert' }, state.said) : null].filter(Boolean));
-        if (focus) [...preview.querySelectorAll('.st-tick')].find(node => node.getAttribute('aria-label') === focus)?.focus({ preventScroll: true });
+        // The keyboard stays on the same tick; from a button that went (Tick all, once all is ticked) it goes to Add.
+        if (held) ([...preview.querySelectorAll('.st-tick')].find(node => at && node.dataset.tick === at) ?? (add.disabled ? box : add)).focus({ preventScroll: true });
     };
 
     // One commit, after the pack checker has read the pack with these in it.
@@ -116,9 +151,15 @@ export function renderPage(ctx) {
         const refusal = pasteRefusal(ctx.doc, offers);
         if (refusal) { state.said = `Nothing was added. The pack check says: ${refusal}`; draw(); return; }
         const was = { text: state.text, ticks: state.ticks, done: state.done };
-        Object.assign(state, { text: '', ticks: {}, said: '', done: { offers, what: summary(offers), before: ctx.doc, text: was.text } }); // before the commit: the page is drawn again inside it
+        const left = leftOver(plan, offers);
+        for (const { raw, doubt } of plan.items) if (doubt) state.doubts[raw] = doubt;
+        // (what stays in the box keeps its ticks as they are now: an offer left out does not come back ticked)
+        const ticks = { ...state.ticks, ...Object.fromEntries(plan.items.flatMap(item => item.offers).filter(offer => !offers.includes(offer)).map(offer => [tickKey(offer), false])) };
+        // before the commit: the page is drawn again inside it
+        Object.assign(state, { text: left.text, ticks, said: '', done: { offers, what: summary(offers), left: left.said, kept: left.text, before: ctx.doc, text: was.text } });
         const result = ctx.commit(pastePatches(ctx.doc, offers));
-        if (!result?.ok) { Object.assign(state, was, { said: `Nothing was added. ${result?.refusal ?? ''}`.trim() }); draw(); }
+        if (!result?.ok) { Object.assign(state, was, { said: `Nothing was added. ${result?.refusal ?? ''}`.trim() }); draw(); return; }
+        document.querySelector('.st-done')?.focus(); // the button that was pressed is gone
     }
 
     const box = h('textarea', { class: 'txt2 st-long st-pastebox', rows: 14, placeholder: EXAMPLE, 'aria-label': 'Lore and places to add', spellcheck: 'false' });

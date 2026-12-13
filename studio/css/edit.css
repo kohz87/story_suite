@@ -157,6 +157,9 @@
 .st-root .st-format[hidden] { display: none; }
 .st-root .st-preview { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
 .st-root .st-preview > .fine { margin: 0; }
+.st-root :is(.st-piece, .st-unused, .st-done) { overflow-wrap: anywhere; }
+.st-root .st-done:focus { outline: none; }
+.st-root .st-done:focus-visible { outline: 2px solid var(--su-accent, #a897ff); }
 .st-root .st-piecehead b { display: block; font: 800 16px var(--su-font); }
 .st-root .st-piecehead small, .st-root .st-offer small, .st-root .st-told small { display: block; font-size: 12px; line-height: 1.4; color: var(--su-muted); }
 .st-root .st-offer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--su-line, rgba(128, 128, 128, .25)); margin-top: 8px; cursor: pointer; overflow-wrap: anywhere; }
