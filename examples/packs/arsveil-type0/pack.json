@@ -1711,7 +1711,7 @@
 				"tags": [
 					"plains"
 				],
-				"note": "Market of hides, leather and monster trophies; tanning, preserving, dyes and alchemists' saltpeter."
+				"note": "Market of hides, leather and monster trophies; tanning, preserving, dyes and curing salts."
 			},
 			{
 				"id": "rainhoof-crossing",
@@ -1790,7 +1790,7 @@
 				"tags": [
 					"plains"
 				],
-				"note": "Clan court on the plains between Windconflux and Ancestral Spirit Mesa; disputes heard, oaths witnessed, guests fed."
+				"note": "Clan court on the plains north of Ancestral Spirit Mesa and Windconflux; disputes heard, oaths witnessed, guests fed."
 			},
 			{
 				"id": "neshuwa",
@@ -3066,7 +3066,7 @@
 				"kind": "town",
 				"x": 18,
 				"y": 30,
-				"note": "Town on the road between Cinderford and Silvermark; remounts, spurs, tack and riders of the Order."
+				"note": "Silver Mark town east of Cinderford, with a road back to Silvermark; remounts, spurs, tack and riders of the Order."
 			},
 			{
 				"id": "stirrup-crossing",
