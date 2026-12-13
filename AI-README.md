@@ -583,7 +583,8 @@ The narrator learns what a place is from two sources. Write each text for the on
 
 What to avoid:
 
-- **An everyday word as a key** (`market`, `guard`, `silver`): it fires all the time. Use `Silver Guard`, or a second key with `logic`.
+- **An everyday word as a key** (`market`, `guard`, `silver`): it fires all the time. Use `Silver Guard`, or guard it with
+  `secondaryKeys` and `logic` "and any": one of those must be said too. A second key that stands in the first one guards nothing.
 - **One key in two entries:** both are sent each time. Give the town its name and the realm its full title. And no key that is part of
   another place's name, if a longer one will do.
 - **Secrets in a note or an open entry:** the narrator tells them to anyone. A secret goes in an entry with `hidden` and a `gate`, which

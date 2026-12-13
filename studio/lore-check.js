@@ -51,14 +51,21 @@ function wordCounts(texts) {
 // The entries whose keys are sent by: in the lorebook, not always sent.
 const keyed = lore => lore.filter(({ record }) => record.hidden !== true && record.constant !== true);
 
-function keyOwners(lore) {
-    const owners = new Map();
-    for (const item of keyed(lore)) for (const key of new Set(strings(item.record.keys).map(text => text.toLowerCase()))) owners.set(key, [...(owners.get(key) ?? []), item]);
-    return owners;
+// Whether second keys hold `key` back: they must be said too, and the key alone does not say them ("how much for" has the second key "how much" in it).
+function held(entry, key) {
+    const seconds = strings(entry.secondaryKeys);
+    const logic = entry.logic ?? 'and any';
+    if (!seconds.length || !String(logic).startsWith('and')) return false;
+    const said = second => (isPattern(second) ? false : finder(second)(key.toLowerCase()));
+    return logic === 'and all' ? !seconds.every(said) : !seconds.some(said);
 }
 
-// Second keys that must be there too hold a common key back.
-const held = entry => strings(entry.secondaryKeys).length > 0 && (entry.logic === undefined || String(entry.logic).startsWith('and'));
+// Which entries a key sends by itself: key in small letters → its entries.
+function keyOwners(lore) {
+    const owners = new Map();
+    for (const item of keyed(lore)) for (const key of new Set(strings(item.record.keys).filter(text => !held(item.record, text)).map(text => text.toLowerCase()))) owners.set(key, [...(owners.get(key) ?? []), item]);
+    return owners;
+}
 
 function riskyKeys(lore, places) {
     const owners = keyOwners(lore);
@@ -69,10 +76,10 @@ function riskyKeys(lore, places) {
         const mine = new Set([entry.title, ...own].map(keyOf));
         const here = wordCounts([entry.text]);
         const risks = [];
-        for (const key of own.filter(text => !isPattern(text))) {
+        for (const key of own.filter(text => !isPattern(text) && !held(entry, text))) {
             const word = key.toLowerCase();
             const others = (counts.get(word) ?? 0) - (here.get(word) ?? 0);
-            if (oneWord(key) && !held(entry)) {
+            if (oneWord(key)) {
                 if (COMMON_WORDS.has(word)) risks.push({ key, why: 'common' });
                 else if (others >= LORE_CHECK_LIMITS.spread) risks.push({ key, why: 'often', count: others });
             }

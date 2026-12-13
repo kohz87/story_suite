@@ -70,6 +70,16 @@ test('keys: an everyday word, one this pack writes often, one two entries share,
     assert.deepEqual(titles(found.keys), ['Auvoth', 'Tidefolk', 'Compact', 'The Ford'], 'a second key holds a common one back; hidden, always sent and pattern entries are left alone');
 });
 
+test('keys: one that second keys guard is not risky, for itself or for an entry that shares it; a guard that stands in the key is none', () => {
+    const guard = (keys, secondaryKeys, more = {}) => entry(`G ${keys[0]}`, keys, { secondaryKeys, logic: 'and any', ...more });
+    const risky = (...lore) => titles(loreCheck(pack({ places: [place('Coin Yard')], lore })).keys);
+    assert.deepEqual(risky(guard(['coin'], ['price', 'cost'])), []);
+    assert.deepEqual(risky(guard(['Auvoth'], ['price']), entry('Auvoth', ['Auvoth'])), []);
+    assert.deepEqual(risky(guard(['coin'], ['price', 'coin'])), ['G coin']);
+    assert.deepEqual(risky(guard(['coin'], ['price', 'coin'], { logic: 'and all' })), []);
+    assert.deepEqual(risky(guard(['coin'], ['price'], { logic: 'not any' })), ['G coin']);
+});
+
 test('a long entry is over the limit, the longest first; a hidden one is left alone', () => {
     const text = n => 'x'.repeat(LORE_CHECK_LIMITS.text + n);
     const found = loreCheck(pack({ lore: [entry('At', [], { text: text(0) }), entry('Over', [], { text: text(1) }), entry('Most', [], { text: text(9), constant: true }), entry('Hid', [], { text: text(5), hidden: true })] }));

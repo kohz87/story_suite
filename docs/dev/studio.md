@@ -122,7 +122,7 @@ undo and redo and an autosaved draft.
   as the atlas reads one (`cleanAbout`); capitals, cities and towns (by `placeKinds`; not hidden ones) with no lore entry of their own; regions with
   neither `makes` nor `lacks` that a settlement looks to (probed through the game's `tradeReader`); lore keys that are an everyday word
   (`studio/common-words.js`), stand in the text of 10 or more other records, are shared by entries or are part of another place's name, matched
-  as SillyTavern matches them; and entries over 1,500 characters. A list shows 8 rows until Show all. Each row opens the record at the
+  as SillyTavern matches them (a key that `secondaryKeys` with an "and" logic guard is left alone); and entries over 1,500 characters. A list shows 8 rows until Show all. Each row opens the record at the
   field; **Start entry** adds a lore entry with the place's title and key and an empty text (one undo step) and opens it at its text. The
   pack checker refuses an empty text, so Export is off until it is written. Beasts are not asked for: they are optional, and many regions have no
   open country in the pack.
