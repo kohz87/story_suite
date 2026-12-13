@@ -24,8 +24,10 @@ function browser(t, { width, height, weight, webp = true }) {
 }
 function reader(t, rig) {
     const files = new Map();
+    const server = { refuses: false };
     t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
         if (url === '/api/files/verify') return { ok: true, json: async () => Object.fromEntries(JSON.parse(options.body).urls.map(path => [path, files.has(path)])) };
+        if (url === '/api/files/upload' && server.refuses) return { ok: false };
         if (url === '/api/files/upload') { const { name, data } = JSON.parse(options.body); files.set(`/user/files/${name}`, data.length * 3 / 4); return { ok: true, json: async () => ({}) }; }
         throw new Error(`unexpected ${url}`);
     });
@@ -35,7 +37,7 @@ function reader(t, rig) {
         ownershipEpoch: () => 0, ownershipEpochCurrent: () => true, requireReadyChatMutation: () => true, persistCritical() {}, renderDossier() {}, recordFreshnessEvent() {}, requestHeaders: () => ({}),
     });
     const set = async extra => { const ok = await part.setNpcPortrait('npc_mira', { name: 'mira.png', type: 'image/png', size: 5_000_000 }, { chatKey: key, ...extra }); await rig.publish(() => {}); return ok; };
-    return { files, set };
+    return { files, set, server };
 }
 const shown = rig => {
     const list = rig.host.sdk.query('people.list', {}).find(person => person.name === 'MIRA')?.portrait ?? null;
@@ -105,4 +107,23 @@ test('quality gives way a little first, then the size in small steps; under 675 
     const narrow = await run({ width: 500, height: 900, weight: 0.5 });
     assert.equal(narrow.picked.width, 500, 'a small picture is never made larger');
     for (const { picked } of [little, more, floor, under, jpeg, narrow]) assert.ok(picked.dataUrl.length * 3 / 4 <= PORTRAIT_FILE_MAX_BYTES + 40);
+});
+
+test('a server that refuses the picture leaves the saved portrait alone, now and after a reload, and says so', async t => {
+    const rig = await peopleRig(t);
+    await rig.reply('Mira waits.');
+    browser(t, { width: 1080, height: 1920, weight: 0.2 });
+    const { files, set, server } = reader(t, rig);
+    assert.equal(await set(), true);
+    const path = shown(rig);
+    server.refuses = true;
+    globalThis.document.createElement = () => ({ getContext: () => ({ drawImage() {} }), toDataURL: type => `data:${type};base64,${'B'.repeat(400)}` });   // another picture
+    await assert.rejects(set(), /could not be saved/);
+    assert.deepEqual([shown(rig), files.size], [path, 1]);
+    await rig.host.send('And then?', 'She nods.');
+    await settle(); await rig.settle();
+    await rig.host.ctx.saveChat();
+    const again = await rig.reload();
+    await again.settle();
+    assert.equal(shown(again), path);
 });

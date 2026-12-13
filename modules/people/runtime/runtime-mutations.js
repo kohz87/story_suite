@@ -95,6 +95,8 @@ export function createMutationsPart(rt, deps) {
         const { key, action } = portraitAction(chatKey, npc.id);
         try {
             const portrait = await compressPortrait(file).then(picked => portraitAsFile(picked, requestHeaders()));
+            // Image data of a main portrait shows in no view and is gone after a reload: the one already there stays.
+            if (portrait.dataUrl && !targetForm) throw new Error('The picture could not be saved to the server; the portrait was not changed. Try again.');
             try { await ensureHydratedStateFresh(chatKey, { reason: 'portrait-commit' }); } catch { return false; }
             if (portraitActions.get(key) !== action || !isCurrent() || getChatKey() !== chatKey
                 || !ownershipEpochCurrent(chatKey, epoch) || Number(stateVersions.get(chatKey) || 0) !== originRevision
