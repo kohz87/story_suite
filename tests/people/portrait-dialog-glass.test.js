@@ -24,3 +24,8 @@ test('portrait toasts say NPC State, never NPC State', async () => {
         assert.doesNotMatch(source, /toast[^\n]*NPC State Delta|`NPC State Delta/, path);
     }
 });
+
+test('small text takes the window\'s own colour, not the host theme\'s (unreadable in a light theme on the dark window)', async () => {
+    assert.match((await read('modules/people/tools/data-tools.js')).match(/\.delta-tools-dialog small\{[^}]*\}/)[0], /color:inherit/);
+    assert.match((await read('ui/css/prompts.css')).match(/\.pb-fmt small\{[^}]*\}/)[0], /color:inherit/);
+});

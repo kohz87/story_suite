@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- With a light SillyTavern theme, the small text in the portrait window and the "Format the code reads" labels under Settings, Prompts are readable.
 - The Game screen and its Settings open sooner in a long story, the World and Journal tabs of the card too, and the pause just after a chat opens is shorter.
 - The prompt size and "Show what's sent" are right at the first look after you open another chat; before, the first look could still count the chat you came from. What was sent was always right.
 - Quicker: a year-long skip with Arsveil-Type0 takes the suite about a third of a second, where it took about five; in a long chat its work on each reply is about a third less, on a swipe about a quarter.
