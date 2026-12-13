@@ -16,6 +16,7 @@ import { scheduleWarm } from '../shell/warm-up.js';
 import { SCENE_SPOILERS } from '../select/director-rows.js';
 
 const PHONE = 720;
+const SETTLE_MS = 5000;   // a chat's people are loaded within this long after it opens
 const SETUP_PAGES = new Set(['settings', 'diagnostics', 'packs']);
 const PLAY_PAGES = ['people', 'calendar', 'story', 'pulse'];
 const TYPING = new Set(['TEXTAREA', 'INPUT', 'SELECT']);
@@ -23,11 +24,12 @@ const TYPING = new Set(['TEXTAREA', 'INPUT', 'SELECT']);
 /**
  * Options: `doc`, `host` (where the screen is drawn), `port`, `prefs`, `backStack`, `narrow()` (the phone layout is on), `behind()` (elements made inert while the screen is open),
  * `openPerson(personId)` (the dossier opens over the screen), `makeSetup(repaint, wrote)` (a fresh Setup controller, ui/game/setup-controller.js; it calls `wrote()` around each write; made the first time a Setup page shows after the screen opens: Settings, Diagnostics and Packs are its pages),
- * `later(fn)` (runs `fn` after the next paint: the budget bar's figures are slow to read; at once without it), `onOpen()` / `onClose()` (the screen came up / went away), `onChanged()` (something was written: the suite redraws).
- * Returns { open(page?), warm(), close(), isOpen(), update(vm), view() } (`warm()` builds the screen off the page and drops it).
+ * `later(fn)` (runs `fn` after the next paint: the budget bar's figures are slow to read; at once without it), `clock()`, `onOpen()` / `onClose()` (the screen came up / went away), `onChanged()` (something was written: the suite redraws).
+ * Returns { open(page?), warm(), close(), isOpen(), update(vm), view(), chatOpened() } (`warm()` builds the screen off the page and drops it; `chatOpened()` says another chat was opened: its people load a moment later).
  */
 export function createGameHost(options = {}) {
-  const { doc = globalThis.document, host, port, prefs = null, backStack = null, narrow = () => false, behind = () => [], openPerson = null, makeSetup = null, later, onOpen = null, onClose = null, onChanged = null } = options;
+  const { doc = globalThis.document, host, port, prefs = null, backStack = null, narrow = () => false, behind = () => [], openPerson = null, makeSetup = null, later, clock = () => Date.now(), onOpen = null, onClose = null, onChanged = null } = options;
+  let openedAt = clock();  // when the open chat was opened
   let vm = null;           // the view-model's parts (game-parts.js), made new after every change
   let screen = null;
   let prepared = null;     // stops the idle reading of the pages not on show
@@ -133,7 +135,7 @@ export function createGameHost(options = {}) {
     live = mine;
     const setupPages = setup ? setupPageBuilders(setup, { repaint: () => screen?.refresh() }) : {};
     screen = createGameScreen({
-      pages: setup ? { ...pages, ...setupPages } : pages, setup, homeSub: () => vm.part('home'), budget: () => port.view('budgetBar'), later: later && (fn => later(() => { if (mine.open) fn(); })), head: () => vm.part('head'),
+      pages: setup ? { ...pages, ...setupPages } : pages, setup, homeSub: () => vm.part('home'), budget: () => port.view('budgetBar'), later: later && (fn => later(() => { if (mine.open) fn(); })), head: () => vm.part('head'), settling: () => clock() - openedAt < SETTLE_MS,
       initial: readable ? first : page ?? 'settings', onClose: () => close(),
     });
     hold = createPressHold(screen.el, doc, () => screen?.refresh());
@@ -159,6 +161,7 @@ export function createGameHost(options = {}) {
   return {
     open,
     warm,
+    chatOpened() { openedAt = clock(); },
     close: () => close(),
     isOpen: () => screen !== null,
     // What is on show, read again (null while closed): the redraw compares it and calls update() when it changed. The other pages are read when they show.

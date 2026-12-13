@@ -205,6 +205,7 @@ export function mountSuite(options = {}) {
   offs.push(port.on('interaction', () => redraw.markDirty()));
   // The arc planner changes on its own (automatic plan, Planning…): the port says so (`arc`), and the Story page redraws.
   offs.push(port.on('arc', () => redraw.markDirty()));
+  offs.push(port.on('head', told => { if (told?.reason === 'chat') gameHost.chatOpened(); }));
 
   if (look) applyLook(picked);
   if (look || theme === 'follow') {
