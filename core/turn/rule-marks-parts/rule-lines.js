@@ -247,4 +247,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 13 Dec) `~ npc Name | looks: early teens` (a child's or a teen's words, in `gender:` too) keeps a number under 18, never words the dossier loses
     // on save (NPC State core/core-identity-parts/age-young.js). Static: an older reply's words are kept as they were.
     youngLooks: () => false,
+    // (owner, 13 Dec) in a story that starts before the world's start date, the pack's events until then are only told: they change no score, power, condition, fact or person, and on
+    // that date the world is the pack's start (world/daily/told.js). Static per chat, read with `view.rule` on the first world step: an older prologue keeps what its events did.
+    prologueNews: () => false,
 });
