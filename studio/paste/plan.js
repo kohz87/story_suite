@@ -31,10 +31,14 @@ const noteWhy = note => (note.length > RECORD_LIMITS.note ? `The note has ${numb
 const noteTips = note => (cleanAbout(note).length > NAMED_NOTE ? [`${number(note.length)} characters. Where the place is only named, the narrator is told the first ${NAMED_NOTE}.`] : []);
 const bothWhy = (makes, lacks) => { const both = makes.find(item => lacks.some(other => keyOf(other) === keyOf(item))); return both ? `“${both}” is in both Cheap and Dear.` : ''; };
 
+// Says what of a piece can't be used; the page keeps such a piece in the box.
+const loses = (item, why) => { item.lost = true; item.warnings.push(why); };
+
 // The kind and region a block gives, in the pack's own words, with a warning for each the pack does not have.
 function readSort(book, fields, item) {
     const kind = fields.kind === undefined ? null : book.kinds.find(word => keyOf(word) === keyOf(fields.kind)) ?? null;
     const region = fields.region === undefined ? null : book.region(fields.region);
+    if ((fields.kind !== undefined && !kind) || (fields.region !== undefined && !region?.record)) item.lost = true;
     if (fields.kind !== undefined && !kind) item.warnings.push(`This pack has no kind “${fields.kind}”. Its kinds: ${some(book.kinds, 24)}.`);
     if (fields.region !== undefined && !region?.record) item.warnings.push(region?.many ? `${region.many} regions are called “${fields.region}”. Give the region’s id instead.`
         : book.areas.length ? `This pack has no region “${fields.region}”. Its regions: ${some(book.areas.map(({ record }) => String(record.name ?? record.id)), 24)}.` : `This pack has no regions yet. Add “${fields.region}” under Places & routes first.`);
@@ -93,9 +97,9 @@ function placeChanges(book, item, { record, index }, fields) {
     if (kind) { if (kind === record.kind) item.already.push('Kind'); else change(item, 'places', index, 'kind', String(record.kind ?? ''), kind, { kind }); }
     if (region) { if (region === record.region) item.already.push('Region'); else change(item, 'places', index, 'region', book.regionName(record.region), book.regionName(region), { region }); }
     const spot = fields.at === undefined ? null : readSpot(fields.at);
-    if (fields.at !== undefined && !spot) item.warnings.push(`“At: ${fields.at}” is not two numbers, like 12, 30.`);
+    if (fields.at !== undefined && !spot) loses(item, `“At: ${fields.at}” is not two numbers, like 12, 30.`);
     if (spot) { if (spot.x === record.x && spot.y === record.y) item.already.push('At'); else change(item, 'places', index, 'at', `x ${record.x}, y ${record.y}`, `x ${spot.x}, y ${spot.y}`, spot); }
-    if (fields.near !== undefined) item.warnings.push('Near is for a new place; this one stays where it is.');
+    if (fields.near !== undefined) loses(item, 'Near is for a new place; this one stays where it is.');
     if (fields.note !== undefined) {
         if (fields.note === record.note) item.already.push('Note');
         else change(item, 'places', index, 'note', String(record.note ?? '').trim(), fields.note, { note: fields.note }, { why: noteWhy(fields.note), tips: noteTips(fields.note) });
@@ -124,7 +128,7 @@ function newPlace(book, item, fields) {
     const missing = ['kind', 'region'].filter(field => fields[field] === undefined).map(field => WORDS[field]);
     if (!kind || !region) {
         const lost = given.filter(field => !['kind', 'region'].includes(field)).map(field => WORDS[field]);
-        item.warnings.push(`${missing.length ? `No place here is called “${item.name}”. To make it, add ${missing.map(word => `${word}:`).join(' and ')}.` : `“${item.name}” can’t be made without ${[kind ? '' : 'a kind', region ? '' : 'a region'].filter(Boolean).join(' and ')} of this pack.`}${lost.length ? ` Not used: ${lost.join(', ')}.` : ''}`);
+        loses(item, `${missing.length ? `No place here is called “${item.name}”. To make it, add ${missing.map(word => `${word}:`).join(' and ')}.` : `“${item.name}” can’t be made without ${[kind ? '' : 'a kind', region ? '' : 'a region'].filter(Boolean).join(' and ')} of this pack.`}${lost.length ? ` Not used: ${lost.join(', ')}.` : ''}`);
         return;
     }
     const [makes, lacks, beasts, shared] = [goodsOf(fields.makes ?? ''), goodsOf(fields.lacks ?? ''), beastsOf(fields.beasts ?? ''), book.beasts({ kind, region })];
@@ -157,7 +161,7 @@ function placeNew(book, items) {
     for (const entry of made) {
         const spot = readSpot(entry.fields.at);
         if (spot) put(entry, spots.at(spot.x, spot.y, regionOf(entry)));
-        else if (entry.fields.at !== undefined) entry.item.warnings.push(`“At: ${entry.fields.at}” is not two numbers, like 12, 30.`);
+        else if (entry.fields.at !== undefined) loses(entry.item, `“At: ${entry.fields.at}” is not two numbers, like 12, 30.`);
     }
     for (const entry of made.filter(each => !each.done && each.fields.near === undefined)) guess(entry);
     for (let moved = true; moved;) {
@@ -170,7 +174,7 @@ function placeNew(book, items) {
         }
     }
     for (const entry of made.filter(each => !each.done)) {
-        entry.item.warnings.push(`No place here is called “${entry.fields.near}”, so Near is not used.`);
+        loses(entry.item, `No place here is called “${entry.fields.near}”, so Near is not used.`);
         guess(entry);
     }
 }
@@ -178,10 +182,11 @@ function placeNew(book, items) {
 // `found`: what the name means among the places (book.js `place`).
 function loreOffer(book, item, found, text) {
     const place = found?.record ?? null;
-    const titles = [item.name, ...(place ? [place.name, lastPart(place.name)] : [])];
-    const there = [keyOf, loose].flatMap(key => titles.map(title => book.lore.find(({ record }) => key(record.title) === key(title)))).find(Boolean);
-    if (there && book.written.has(there.index)) { item.warnings.push(`The text for the lore entry “${there.record.title}” is given twice; that of “${book.written.get(there.index)}” counts. Put both in one block.`); return; }
-    if (there) book.written.set(there.index, item.name);
+    // the name as written first: "Bluewatch" may have an entry beside "Bluewatch Village"; an entry that another piece names itself is that piece's
+    const titles = [item.said, item.name, ...(place ? [place.name, lastPart(place.name)] : [])];
+    const free = book.lore.filter(({ index }) => (book.taken.get(index) ?? item.said) === item.said);
+    const there = [keyOf, loose].flatMap(key => titles.map(title => free.find(({ record }) => key(record.title) === key(title)))).find(Boolean);
+    if (there) book.taken.set(there.index, item.said);
     const tips = [], warnings = item.doubt ? [item.doubt] : [];
     if (text.length > LORE_CHECK_LIMITS.text) warnings.push(`${number(text.length)} characters is very long: it crowds out the story each time it is sent. Shorten it, or split it into two pieces.`);
     const why = text.length > TEXT_MAX ? `The text has ${number(text.length)} characters; an entry holds at most ${number(TEXT_MAX)}. Split it into two pieces.` : '';
@@ -232,14 +237,16 @@ function strangeWarnings(strange) {
 
 // One block as a piece with its offers.
 function itemOf(book, { name, fields, twice, strange, doubt, raw, n }, place, region) {
-    const item = { id: keyOf(name), name, said: name, what: 'lore', where: '', fields, doubt, raw, n, offers: [], already: [], warnings: [...twice.map(label => `${label} is given twice; the first one counts.`), ...strangeWarnings(strange)],
+    const item = { id: keyOf(name), name, said: name, what: 'lore', where: '', fields, doubt, raw, n, lost: twice.length > 0, offers: [], already: [], warnings: [...twice.map(label => `${label} is given twice; the first one counts.`), ...strangeWarnings(strange)],
         told: [], wild: null, hushed: false, beasts: beastsOf(fields.beasts ?? '').names.length > 0 };
-    if (place?.many) item.warnings.push(`${place.many} places are called “${name}”. Give the full name, or the id, for the place’s own lines.`);
+    const many = `${place?.many} places are called “${name}”. Give the full name, or the id, for the place’s own lines.`;
+    if (place?.many && Object.keys(fields).some(field => field !== 'lore')) loses(item, many);
+    else if (place?.many) item.warnings.push(many);
     else if (place) { Object.assign(item, { what: 'place', name: String(place.record.name ?? name), where: [place.record.kind, book.regionName(place.record.region)].filter(Boolean).join(' · ') }); placeChanges(book, item, place, fields); }
     else if (region) {
         item.what = 'region';
         const lost = ['kind', 'region', 'at', 'near', 'note'].filter(field => fields[field] !== undefined).map(field => WORDS[field]);
-        if (lost.length) item.warnings.push(`“${name}” is a region, which has no ${lost.join(', ')}. Not used.`);
+        if (lost.length) loses(item, `“${name}” is a region, which has no ${lost.join(', ')}. Not used.`);
         goodsChanges(item, 'regions', region, fields);
         beastsChange(item, 'regions', region, fields.beasts);
     } else newPlace(book, item, fields);
@@ -250,27 +257,35 @@ function itemOf(book, { name, fields, twice, strange, doubt, raw, n }, place, re
 
 /**
  * `text` read against `pack` (the parsed pack.json of a world): `{ items, unused }`. An item is one piece: `{ id, name, what: 'place' | 'new' | 'region' |
- * 'lore', where, offers, already, warnings, told, wild, hushed, raw, n }`: `already` the labels the pack has just so, `warnings` what can't be used and
+ * 'lore', where, offers, already, warnings, lost, doubt, told, wild, hushed, raw, n }`: `lost` says that some of its lines can't be used, `already` the labels the pack has just so, `warnings` what can't be used and
  * why, `told`, `wild` and `hushed` what the narrator reads there once all of it is in (apply.js `toldLines`, which the page asks again for what is
  * ticked), `raw` its lines as typed and `n` its place in the text. An offer is `{ id, field, label, was, now, keys?, tick, all, why, tips, warnings, edit }`:
  * `tick` whether it starts ticked (nothing that replaces, makes a place or is in doubt does), `all` whether "Tick all" takes it, `why` the reason it
- * can't be taken ('' when it can), `edit` what apply.js makes of it. `unused`: `[{ text, why, raw, n }]`.
+ * can't be taken ('' when it can), `edit` what apply.js makes of it. `unused`: `[{ text, why, raw, n }]`. `doubts`: a piece's raw lines → the doubt
+ * it had in a longer text, which stands in for what is read from this one (the page: what an Add left in the box).
  */
-export function planPaste(pack, text) {
+export function planPaste(pack, text, doubts = {}) {
     const known = new Set([...records(pack?.content?.places).map(({ record }) => record.name), ...records(pack?.content?.lore).map(({ record }) => record.title)].map(keyOf));
     const { blocks, unused } = readPaste(text, name => known.has(keyOf(name)));
-    const book = { ...bookOf(pack, blocks), written: new Map() }; // written: the lore entries a piece has a text for → its name
-    const items = [], about = new Map();
+    for (const block of blocks) if (Object.hasOwn(doubts, block.raw)) block.doubt = doubts[block.raw];
+    const book = { ...bookOf(pack, blocks), taken: new Map() }; // taken: the lore entries a piece has a text for → that piece's name
+    const entries = new Map(book.lore.map(entry => [keyOf(entry.record.title), entry]).reverse());
+    const about = new Map(), pieces = [];
     for (const block of blocks) {
         const place = book.place(block.name);
         const found = place ? null : book.region(block.name);
         const region = found?.record && found.index >= 0 && !(block.fields.kind && block.fields.region) ? found : null;
-        // (two names of one place, or a name with and without its "The", are one piece)
-        const key = place?.record ?? region?.record ?? loose(block.name);
+        // (two names of one place, or a name with and without its "The", are one piece; not so lore alone for an entry of that very title, where the
+        // place has another name: "Bluewatch" beside "Bluewatch Village")
+        const entry = entries.get(keyOf(block.name));
+        const beside = entry && place?.record && keyOf(block.name) !== keyOf(place.record.name) && Object.keys(block.fields).every(field => field === 'lore');
+        const key = (beside ? entry : place ?? region)?.record ?? loose(block.name);
         if (about.has(key)) { unused.push({ text: block.name, why: `It is the same as “${about.get(key)}” above. Put both in one block.`, raw: block.raw, n: block.n }); continue; }
         about.set(key, block.name);
-        items.push(itemOf(book, block, place, region));
+        pieces.push([block, place, region]);
+        if (entry && block.fields.lore) book.taken.set(entry.index, block.name);
     }
+    const items = pieces.map(piece => itemOf(book, ...piece));
     placeNew(book, items);
     settleKeys(pack, items);
     toldLines(pack, items, items.flatMap(item => item.offers).filter(offer => !offer.why));

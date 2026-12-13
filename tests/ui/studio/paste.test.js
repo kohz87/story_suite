@@ -105,20 +105,87 @@ test('the narrator’s lines follow the ticks', async () => {
 
 test('what an Add leaves out stays in the box, unticked, and is counted; the keyboard goes to what was added', async () => {
     const me = setup();
-    await me.type('Millbrook\nKind: town\nRegion: The Lowlands\nLore: A mill town.\n\nThe Guild: A guild.\n\nThe Crow: A crow.\n\nRoutes: a to b');
+    await me.type('Millbrook\nKind: town\nRegion: The Lowlands\nLore: A mill town.\n\nThe Guild: A guild.\n\nThe Crow: A crow.\n\nJust a sentence. And one more.');
     tickRow(me, 'The Crow: New lore entry');
     me.root.querySelector('.st-addall').focus();
     me.root.querySelector('.st-addall').click();
     assert.deepEqual(me.doc.doc.content.lore.map(({ title }) => title), ['Ford Hill', 'Millbrook', 'The Guild']);
     assert.match(me.root.querySelector('.st-left').textContent, /^Still in the box: 2 pieces with something you did not add and 1 piece not used\.$/);
-    assert.equal(me.root.querySelector('.st-pastebox').value, 'Millbrook\nKind: town\nRegion: The Lowlands\nLore: A mill town.\n\nThe Crow: A crow.\n\nRoutes: a to b');
+    assert.equal(me.root.querySelector('.st-pastebox').value, 'Millbrook\nKind: town\nRegion: The Lowlands\nLore: A mill town.\n\nThe Crow: A crow.\n\nJust a sentence. And one more.');
     assert.deepEqual(me.pieces(), [['Millbrook', ['- Make the place']], ['The Crow', ['- New lore entry']]]);
     assert.equal(document.activeElement, me.root.querySelector('.st-done'));
     me.root.querySelector('.st-tickall').focus();
     me.root.querySelector('.st-tickall').click();
     assert.equal(document.activeElement, me.root.querySelector('.st-addall'), 'Tick all is gone, Add is next');
     me.root.querySelector('.st-addall').click();
-    assert.deepEqual([me.doc.doc.content.places.length, me.doc.doc.content.lore.length, me.root.querySelector('.st-pastebox').value], [3, 4, 'Routes: a to b']);
+    assert.deepEqual([me.doc.doc.content.places.length, me.doc.doc.content.lore.length, me.root.querySelector('.st-pastebox').value], [3, 4, 'Just a sentence. And one more.']);
+});
+
+const box = me => me.root.querySelector('.st-pastebox').value;
+const add = me => me.root.querySelector('.st-addall').click();
+
+test('a piece with lines that can’t be used stays in the box after an Add, and that is said', async () => {
+    const LEFT = 'Still in the box: 1 piece with lines that can’t be used.';
+    for (const text of ['Dell\nNote: A dell.\nCheap: salt\nLore: A long story.', 'Dell\nKind: toun\nRegion: The Lowlands\nNote: A dell.\nLore: A long story.', 'The Lowlands\nNote: Flat.\nLore: A long story.',
+        'Ford Hill\nKind: toun\nCheap: salt', 'Ford Hill\nAt: here\nCheap: salt', 'Ford Hill\nCheap: salt\nCheap: eel', 'Ford Hill\nNear: Den Hill\nCheap: salt']) {
+        const me = setup();
+        await me.type(`${text}\n\nThe Guild: A guild.`);
+        add(me);
+        assert.deepEqual([box(me), me.root.querySelector('.st-left')?.textContent], [text, LEFT], text);
+    }
+    const two = setup({ world: { ...WORLD, content: { ...WORLD.content, places: [...WORLD.content.places, { ...WORLD.content.places[0], id: 'a', name: 'North / Den' }, { ...WORLD.content.places[0], id: 'b', name: 'South / Den' }] } } });
+    await two.type('Den\nNote: A den.\nLore: A long story.');
+    add(two);
+    assert.equal(box(two), 'Den\nNote: A den.\nLore: A long story.');
+    const all = setup();
+    await all.type('The Guild: A guild.\n\nFord Hill\nCheap: salt');
+    add(all);
+    assert.deepEqual([box(all), all.root.querySelector('.st-left')], ['', null], 'what went in whole leaves the box');
+});
+
+test('two Adds and two Undos give the first text back; an edited box gets what had gone in put before it', async () => {
+    const TWO = 'The Guild: A guild.\n\nThe Crow: A crow.';
+    const me = setup();
+    const docs = [me.doc];
+    const undo = () => { me.doc = docs.pop(); me.draw(); };
+    await me.type(TWO);
+    tickRow(me, 'The Crow: New lore entry');
+    add(me);
+    docs.push(me.doc);
+    tickRow(me, 'The Crow: New lore entry');
+    add(me);
+    assert.equal(box(me), '');
+    undo();
+    assert.equal(box(me), 'The Crow: A crow.');
+    assert.match(me.root.querySelector('.st-done').textContent, /Added: 1 new lore entry/, 'the first Add is still in');
+    undo();
+    assert.deepEqual([box(me), me.root.querySelector('.st-done')], [TWO, null]);
+    docs.push(me.doc);
+    tickRow(me, 'The Crow: New lore entry');
+    add(me);
+    await me.type('The Crow: A black crow.');
+    undo();
+    assert.equal(box(me), 'The Guild: A guild.\n\nThe Crow: A black crow.');
+    docs.push(me.doc);
+    add(me);
+    docs.push(me.doc);
+    await me.type('The Reed: A reed.');
+    add(me);
+    docs.pop();
+    undo();
+    assert.equal(box(me), 'The Guild: A guild.\n\nThe Crow: A black crow.\n\nThe Reed: A reed.', 'two Undos made while another part was open');
+});
+
+test('a piece that had no doubt gets none from what an Add leaves above it', async () => {
+    const me = setup();
+    await me.type('Secrets\n\nFord Hill\nCheap: salt\n\nThe Crow: A crow.');
+    tickRow(me, 'The Crow: New lore entry');
+    add(me);
+    assert.equal(box(me), 'Secrets\n\nThe Crow: A crow.');
+    me.root.querySelector('.st-tickall').click();
+    assert.deepEqual(me.pieces(), [['The Crow', ['x New lore entry']]]);
+    await me.type('Secrets\n\nThe Crow: A crow. ');
+    assert.match(me.root.querySelector('.st-offer .st-warn').textContent, /stands under “Secrets”/, 'an edited box is read afresh');
 });
 
 test('a doubtful piece left in the box stays doubtful, and Tick all still leaves it', async () => {

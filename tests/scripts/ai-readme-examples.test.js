@@ -95,8 +95,8 @@ test('the paste format is the one the Studio copies, and the example goes throug
 
 test('an answer to the first prompt, pasted whole all the same: its headings are no lore, and nothing under them is ticked', () => {
   const { items, unused } = planPaste(JSON.parse(block('json lore-example')), 'Region to add first: Salt Reach, coastal.\n\nRoutes:\n- Pellwick to Low Fenning: road, 14 km\n\nThe Tidewrights: They mend the poles.\n\n## Secrets\n\nOdo Harl: He sank both boats.');
-  assert.deepEqual(unused.map(({ text }) => text), ['Region to add first: Salt Reach, coastal.', 'Routes:', 'Secrets']);
-  assert.deepEqual(items.map(({ name, offers }) => [name, offers[0].tick, offers[0].all]), [['The Tidewrights', true, true], ['Odo Harl', false, false]]);
+  assert.deepEqual(unused.map(({ text }) => text), ['Secrets']);
+  assert.deepEqual(items.map(({ name, offers }) => [name, offers[0].tick, offers[0].all]), [['Region to add first', false, false], ['Routes', false, false], ['The Tidewrights', true, true], ['Odo Harl', false, false]]);
 });
 
 test('the ready prompts name only commands and Studio words that are there', () => {

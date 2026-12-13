@@ -190,13 +190,16 @@ As the parser reads it (`studio/paste/read.js`, `studio/paste/plan.js`):
 - A line starting with a label begins that part, also in the middle of the lore. A line without one goes on with the note, the goods, the
   beasts or the lore above it, and is lore after the name or a one-line label. A label given twice counts the first time (two `Lore:` lines are joined).
   A line like `Population: 900`, whose label the format does not have, is taken the same way, and the Studio says so.
-- Marks around words (`**`, `*`, `#`, `>`), bullets and numbers are dropped. `Cheap`, `Dear` and `Beasts` may be lists with a bullet to a line.
-- A block headed `Routes`, `Secrets`, `Region to add` or the like is never lore: it is listed as not used. What stands under such a heading,
-  outside the code block the rest is in, or goes on like a paragraph ("Its trouble: …") waits for a tick.
+- Marks around words (`**`, `*`, `#`, `>`), bullets and numbers are dropped. `Cheap`, `Dear` and `Beasts` may be lists with a line for each,
+  with or without a bullet.
+- A heading alone, like `Routes` or `Secrets`, is listed as not used, and lore under it waits for a tick, up to the next heading or place. So does
+  a piece with such a name and text after it, lore outside a code block that holds the larger part of the answer, and what goes on like a
+  paragraph ("Its trouble: …"). A line like "Here is the text:" above the first name is not used.
 - A name that is a place of the pack (its full name, its last part, or another name of it) changes that place; only what the block gives is
   changed, and what would replace something waits for a tick. A name that is a region takes `Cheap`, `Dear` and `Beasts`; where a place has the
   same name, write the region's id instead. With `Kind` and `Region` a new name makes a place, with an id from its name. Any other name is lore
   alone. Two blocks for one place, also by two of its names, are one too many: the second is not used.
+- After an Add, the box keeps every piece of which something was not ticked or could not be used.
 - `Beasts: none` on a place means that its region's are not told there (an empty list). No other list is emptied by "none".
 - Without `At` or `Near` a new place is put by the middle of its region; the Studio says so, and it can be dragged on the map.
 - Keys are made from the name: as the story says it ("Eel Stairs" for "Pellwick / Eel Stairs"), with both apostrophes, without its hyphen, and without "The"; a place's other names are

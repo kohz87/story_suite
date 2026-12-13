@@ -25,10 +25,10 @@ const small = (text, cls = null) => h('small', cls ? { class: cls } : null, text
 
 const HUSHED = 'Its beasts are not told: it is a place with a market, or lies in one, and the narrator is told the goods there instead.';
 
-// `{ text, ticks, doubts, done, said }`, kept with the open pack (another pack opened starts with an empty box). `ticks`: tickKey → what the reader chose.
+// `{ text, ticks, doubts, past, said }`, kept with the open pack (another pack opened starts with an empty box). `ticks`: tickKey → what the reader chose.
 function stateOf(ctx) {
     const state = ctx.stay('paste');
-    if (state.text === undefined) Object.assign(state, { text: '', ticks: {}, doubts: {}, done: null, said: '' });
+    if (state.text === undefined) Object.assign(state, { text: '', ticks: {}, doubts: {}, past: [], said: '' });
     return state;
 }
 
@@ -40,13 +40,14 @@ const SORTS = { place: 'A place of this pack', new: 'A new place', region: 'A re
 const makeOf = item => item.offers.find(offer => offer.field === 'make');
 const ticked = (state, offer) => !offer.why && (state.ticks[tickKey(offer)] ?? offer.tick);
 
+const listed = parts => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? '');
 // What went in, counted: "1 new place, 2 lore entries and 1 changed place".
 function summary(offers) {
     const of = test => offers.filter(test).length;
     const changed = list => new Set(offers.filter(({ edit }) => edit.set && edit.list === list).map(({ edit }) => edit.index)).size;
     const parts = [[of(({ edit }) => edit.add && edit.list === 'places'), 'new place'], [of(({ edit }) => edit.add && edit.list === 'lore'), 'new lore entry', 'new lore entries'],
         [changed('places'), 'changed place'], [changed('regions'), 'changed region'], [changed('lore'), 'changed lore entry', 'changed lore entries']].filter(([n]) => n).map(part => plural(...part));
-    return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? '';
+    return listed(parts);
 }
 
 function offerRow(state, item, offer, again) {
@@ -81,20 +82,28 @@ function unusedCard(unused) {
     return h('section', { class: 'sgrp st-unused' }, h('div', { class: 'gt' }, `Not used · ${unused.length}`), unused.map(({ text, why }) => h('div', { class: 'srow' }, h('div', { class: 'lb' }, h('b', text), small(why)))));
 }
 
-// What of the pieces an Add leaves out: `{ text, said }`, the text to keep in the box (as it was typed, in its order) and how much that is, in words.
+// What of the pieces an Add leaves in the box: `{ text, said, gone, doubts }`: the text as it was typed, in its order; how much that is, in words; the
+// text that went in whole; and each left piece's doubt ('' for none), as it may lose what made it doubtful (the code block it stood outside, the lore above it).
 function leftOver(plan, chosen) {
-    const open = plan.items.filter(item => item.offers.some(offer => !chosen.includes(offer)) || (!item.offers.length && !item.already.length));
-    const count = [[open.length, 'with something you did not add'], [plan.unused.length, 'not used']].filter(([n]) => n).map(([n, why]) => `${plural(n, 'piece')} ${why}`);
-    return { text: [...open, ...plan.unused].sort((a, b) => a.n - b.n).map(({ raw }) => raw).join('\n\n'), said: count.length ? `Still in the box: ${count.join(' and ')}.` : '' };
+    const unchosen = plan.items.filter(item => item.offers.some(offer => !chosen.includes(offer)) || (!item.offers.length && !item.already.length));
+    const lost = plan.items.filter(item => item.lost && !unchosen.includes(item));
+    const open = [...unchosen, ...lost];
+    const typed = list => list.sort((a, b) => a.n - b.n).map(({ raw }) => raw).join('\n\n');
+    const count = [[unchosen.length, 'with something you did not add'], [lost.length, 'with lines that can’t be used'], [plan.unused.length, 'not used']].filter(([n]) => n).map(([n, why]) => `${plural(n, 'piece')} ${why}`);
+    return { text: typed([...open, ...plan.unused]), said: count.length ? `Still in the box: ${listed(count)}.` : '', gone: typed(plan.items.filter(item => !open.includes(item))),
+        doubts: Object.fromEntries(open.map(({ raw, doubt }) => [raw, doubt])) };
 }
 
-// A piece left in the box may have lost what made it doubtful (the code block it stood outside, the lore above it): the doubt stays with its text.
-function keepDoubts(state, items) {
-    for (const item of items) {
-        const doubt = !item.doubt && state.doubts[item.raw];
-        if (doubt) for (const offer of item.offers.filter(({ field }) => field === 'lore')) Object.assign(offer, { tick: false, all: false, warnings: [doubt, ...offer.warnings] });
+// Takes back the Adds that are undone in `doc`, the last one first: each gives its text back. A box edited since gets what went in put before it.
+function takeBack(state, doc) {
+    while (state.past.some(add => add.before === doc)) {
+        const add = state.past.pop();
+        state.text = state.text === add.kept ? add.text : [add.gone, state.text].filter(text => text.trim()).join('\n\n');
     }
 }
+
+// Once the box is edited only the doubts stay: a piece that had none is read again as any other.
+const sure = doubts => Object.fromEntries(Object.entries(doubts).filter(([, doubt]) => doubt));
 
 function doneCard({ offers, what, left }) {
     const lore = offers.some(offer => offer.field === 'lore');
@@ -116,14 +125,15 @@ function formatFor(doc) {
 /** `ctx`: the page context (views/route.js) of the world pack. */
 export function renderPage(ctx) {
     const state = stateOf(ctx);
-    // An Undo straight after adding gives the text back, to mend and add again.
-    if (state.done && state.done.before === ctx.doc) Object.assign(state, { text: state.text === state.done.kept ? state.done.text : state.text, done: null });
-    else if (state.done && state.done.after && state.done.after !== ctx.doc) state.done = null;
+    takeBack(state, ctx.doc);
+    const last = state.past.at(-1);
+    if (last) last.after ??= ctx.doc; // the first draw after adding
+    const done = last?.after === ctx.doc ? last : null;
     const preview = h('div', { class: 'st-preview', dataset: { rec: 'paste-preview' } });
     let timer = null, plan = null, read = null;
 
     const draw = () => {
-        if (read !== state.text) { plan = planPaste(ctx.doc, state.text); keepDoubts(state, plan.items); read = state.text; }
+        if (read !== state.text) { plan = planPaste(ctx.doc, state.text, state.doubts); read = state.text; }
         const offers = plan.items.flatMap(item => item.offers);
         const chosen = offers.filter(offer => ticked(state, offer));
         // The lines with what is ticked; a new place not ticked yet shows what it would tell.
@@ -136,7 +146,7 @@ export function renderPage(ctx) {
         const all = rest.length ? h('button', { type: 'button', class: 'btn2 st-tickall', onClick: () => { for (const offer of rest) state.ticks[tickKey(offer)] = true; again(); } }, 'Tick all') : null;
         const held = preview.contains?.(document.activeElement) ? document.activeElement : null;
         const at = held?.dataset?.tick;
-        preview.replaceChildren(...[state.done && state.text === state.done.kept ? doneCard(state.done) : null,
+        preview.replaceChildren(...[done && state.text === done.kept ? doneCard(done) : null,
             offers.length ? h('p', { class: 'fine' }, 'What replaces something or makes a place is not ticked. Tick what you want.') : null,
             ...plan.items.map(item => itemCard(state, item, again)), plan.unused.length ? unusedCard(plan.unused) : null,
             offers.length ? h('div', { class: 'addrow st-pastefoot' }, small(`${number(chosen.length)} of ${number(offers.length)} ticked`), all, add) : null,
@@ -150,13 +160,13 @@ export function renderPage(ctx) {
         if (read !== state.text) { draw(); return; } // pressed before the preview caught up with the typing: show it first
         const refusal = pasteRefusal(ctx.doc, offers);
         if (refusal) { state.said = `Nothing was added. The pack check says: ${refusal}`; draw(); return; }
-        const was = { text: state.text, ticks: state.ticks, done: state.done };
+        const was = { text: state.text, ticks: state.ticks, doubts: state.doubts, past: state.past };
         const left = leftOver(plan, offers);
-        for (const { raw, doubt } of plan.items) if (doubt) state.doubts[raw] = doubt;
         // (what stays in the box keeps its ticks as they are now: an offer left out does not come back ticked)
         const ticks = { ...state.ticks, ...Object.fromEntries(plan.items.flatMap(item => item.offers).filter(offer => !offers.includes(offer)).map(offer => [tickKey(offer), false])) };
         // before the commit: the page is drawn again inside it
-        Object.assign(state, { text: left.text, ticks, said: '', done: { offers, what: summary(offers), left: left.said, kept: left.text, before: ctx.doc, text: was.text } });
+        const add = { offers, what: summary(offers), left: left.said, kept: left.text, gone: left.gone, before: ctx.doc, text: was.text };
+        Object.assign(state, { text: left.text, ticks, doubts: { ...state.doubts, ...left.doubts }, said: '', past: [...state.past, add] });
         const result = ctx.commit(pastePatches(ctx.doc, offers));
         if (!result?.ok) { Object.assign(state, was, { said: `Nothing was added. ${result?.refusal ?? ''}`.trim() }); draw(); return; }
         document.querySelector('.st-done')?.focus(); // the button that was pressed is gone
@@ -164,7 +174,7 @@ export function renderPage(ctx) {
 
     const box = h('textarea', { class: 'txt2 st-long st-pastebox', rows: 14, placeholder: EXAMPLE, 'aria-label': 'Lore and places to add', spellcheck: 'false' });
     box.value = state.text;
-    box.addEventListener('input', () => { state.text = box.value; state.said = ''; clearTimeout(timer); timer = setTimeout(draw, WAIT); });
+    box.addEventListener('input', () => { state.text = box.value; state.said = ''; state.doubts = sure(state.doubts); clearTimeout(timer); timer = setTimeout(draw, WAIT); });
     const told = h('small', { class: 'fine', role: 'status' });
     const shown = h('pre', { class: 'st-format', hidden: true, tabindex: '0' }, formatFor(ctx.doc));
     const copy = h('button', { type: 'button', class: 'btn2 st-copyformat', onClick: async () => {
@@ -173,6 +183,5 @@ export function renderPage(ctx) {
         shown.hidden = done;
     } }, 'Copy the format');
     draw();
-    if (state.done) state.done.after ??= ctx.doc; // the first draw after adding
     return [h('p', { class: 'fine' }, INTRO), h('section', { class: 'sgrp st-paste', dataset: { rec: 'paste' } }, box, h('p', { class: 'fine' }, AI), h('div', { class: 'addrow' }, copy, told), shown), preview];
 }

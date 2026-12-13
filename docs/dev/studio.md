@@ -133,12 +133,14 @@ undo and redo and an autosaved draft.
   with them (only problems the pack did not have refuse it). A new entry and a filled gap start ticked; a replaced text or field, a new
   place, an entry about a hidden place or of a block that may be no piece
   (`doubt` in `read.js`), lists under a name that a region has too, and beasts where goods are told in their place do not (Tick all takes only the
-  first two). A tick is kept for what the offer says (its old and new text), so another text does not come ticked. What an Add leaves out stays in the box. Keys are the name as the story says it in its
+  first two). A tick is kept for what the offer says (its old and new text), so another text does not come ticked. The box keeps the pieces
+  of which an Add left something out, or of which some lines can't be used (`lost`), with the doubts they had. Keys are the name as the story says it in its
   spellings (`studio/lore-keys.js`), plus the name without "The" and the place's other names where the Lore check finds no risk in them.
   The lines shown under a place are the game's own (`hereLine`, then `marketLine` or else `beastsLine`, as the atlas tells them) on the
   pack with the ticked offers in it (a new place not ticked yet shows what it would tell); a region's card shows its towns' line and its open country's, with the pack's places that get the latter. A new place without `At` or
   `Near` goes by the middle of its region (`spot.js`), never within half the map's usual distance of another. All of it is one commit, so one
-  Undo, which also puts the text back in the box. The text and the ticks are kept with the open pack (`ctx.stay`), also while another part is shown. It calls no AI.
+  Undo, which also puts the text back in the box (`past`: one entry per Add, so two Undos after two Adds do; a box edited since gets
+  what had gone in put before it). The text and the ticks are kept with the open pack (`ctx.stay`), also while another part is shown. It calls no AI.
 - **Search**: records whose title, id, name, keys or aliases hold the words.
 - **Export** is off while the pack has errors (warnings do not stop it): the header's Export buttons are off, a note
   says "Export is off until the 2 problems are fixed. Warnings don’t stop it." with **Go to the first ›**, and the foot bar

@@ -27,8 +27,11 @@ function finderOf(list) {
     };
 }
 
+// Quotes around the whole of it, or one left over where a quoted list was cut; those around a part stay ('"Old Tom" gin').
+const unquoted = item => (/^["“”„«»][^"“”„«»]*["“”„«»]$/.test(item) || (item.match(/["“”„«»]/g) ?? []).length === 1 ? item.replace(/^["“”„«»]|["“”„«»]$/g, '') : item).replace(/^['‘](.*)['’]$/, '$1');
+const edges = item => item.replace(/^[`*_\s]+|[`*_.,\s]+$/g, '');
 // "- salt fish", "“iron”", "and wool." → the bare name.
-const bareName = item => item.trim().replace(/^(?:[-*•]|\d{1,3}[.)])\s+/, '').replace(/^(?:and|or)\s+/i, '').replace(/^["“”„«»`*_]+|["“”„«»`*_.,\s]+$/g, '').replace(/^['‘](.*)['’]$/, '$1').replace(/\s+/g, ' ').trim();
+const bareName = item => edges(unquoted(edges(item.trim().replace(/^(?:[-–—*•+]|\d{1,3}[.)])\s+/, '').replace(/^(?:and|or)\s+/i, '')))).replace(/\s+/g, ' ');
 
 // A written list → the names, and why the checker would refuse them. `most`, `chars`: the list's limits; `many`, `one`: what its names are.
 function namesIn(text, most, chars, many, one) {

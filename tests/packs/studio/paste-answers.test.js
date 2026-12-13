@@ -2,6 +2,7 @@
 // paragraphs that go on; names that mean two things (a region and a place, a part of a town, two names of one place, hidden ones); and lines that say nothing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { loreCheck } from '../../../studio/lore-check.js';
 import { toldLines } from '../../../studio/paste/apply.js';
 import { planPaste } from '../../../studio/paste/plan.js';
@@ -21,20 +22,57 @@ const F = '```';
 test('a code fence or a ruled line ends a block; a remark beside the code block waits for a tick', () => {
     const lore = 'Long lore of the town and its eels. '.repeat(4).trim();
     const { blocks, unused } = readPaste(`Pellwick: ${lore}\n${F}\n**Secrets I kept out:** the reeve is the killer.`);
-    assert.deepEqual([blocks.map(({ fields, doubt }) => [fields.lore, doubt]), unused.map(({ text }) => text)], [[[lore, '']], ['Secrets I kept out: the reeve is the killer.']]);
-    const framed = readPaste(`Here is the paste text:\n${F}text\nVale\nNote: x\n${F}\nOne thing: should I go on?`);
-    assert.deepEqual(framed.blocks.map(({ name, fields }) => [name, fields]), [['Vale', { note: 'x' }], ['One thing', { lore: 'should I go on?' }]]);
+    assert.deepEqual([blocks.map(({ name, fields }) => [name, fields.lore]), unused], [[['Pellwick', lore], ['Secrets I kept out', 'the reeve is the killer.']], []]);
+    assert.deepEqual([blocks[0].doubt, /reads as a heading for you/.test(blocks[1].doubt)], ['', true]);
+    const framed = readPaste(`Here is the paste text:\n${F}text\nVale\nNote: ${lore}\n${F}\nOne thing: should I go on?`);
+    assert.deepEqual(framed.blocks.map(({ name, fields }) => [name, fields]), [['Vale', { note: lore }], ['One thing', { lore: 'should I go on?' }]]);
     assert.match(framed.blocks[1].doubt, /outside the code block/);
+    const map = readPaste(`The Guild: ${lore}\n\nThe Crow: ${lore}\n\n${F}\nA---B\n${F}`);
+    assert.deepEqual(map.blocks.map(({ name, doubt }) => [name, doubt]), [['The Guild', ''], ['The Crow', '']], 'a small code block beside the answer is not the answer');
     assert.deepEqual(read('Alpha: a\n---\nBeta: b'), [['Alpha', { lore: 'a' }], ['Beta', { lore: 'b' }]]);
     assert.deepEqual(read('### Dell\n\nKind: town\n\nHill\n====\nNote: x'), [['Dell', { kind: 'town' }], ['Hill', { note: 'x' }]], 'a heading keeps the lines under it');
 });
 
 test('headings for the reader are no lore, and what stands under them is not ticked; a name that only starts so is a name', () => {
     const { items, unused } = planPaste(pack(), 'Region to add first: Sedge, coastal\n\nRoutes\n\nVale to Dell: road, 14 km\n\nVale\nCheap: salt\n\nThe Guild: A guild.\n\nSecrets (for you)\n\nOdo Harl: He did it.');
-    assert.deepEqual(unused.map(({ text }) => text), ['Region to add first: Sedge, coastal', 'Routes', 'Secrets (for you)']);
-    assert.deepEqual(items.filter(({ what }) => what === 'lore').map(item => [item.name, offer(item, 'lore').tick, offer(item, 'lore').all]), [['Vale to Dell', false, false], ['The Guild', true, true], ['Odo Harl', false, false]]);
-    assert.match(offer(items[0], 'lore').warnings[0], /stands under “Routes”/);
+    assert.deepEqual(unused.map(({ text }) => text), ['Routes', 'Secrets (for you)']);
+    const ticks = list => list.filter(({ what }) => what === 'lore').map(item => [item.name, offer(item, 'lore').tick, offer(item, 'lore').all]);
+    assert.deepEqual(ticks(items), [['Region to add first', false, false], ['Vale to Dell', false, false], ['The Guild', true, true], ['Odo Harl', false, false]]);
+    assert.match(offer(items[1], 'lore').warnings[0], /stands under “Routes”/);
     assert.deepEqual(readPaste('Secrets of the Deep: A book.\n\nRoad Wardens: Guards.').unused, []);
+});
+
+test('a heading with text after it, the next heading, and "Regions" leave the pieces after them alone; a title like one can be ticked', () => {
+    const ticks = text => planPaste(pack(), text).items.map(item => [item.name, offer(item, 'lore').tick, offer(item, 'lore').all]);
+    const guilds = [['The Guild', true, true], ['The Crow', true, true]];
+    assert.deepEqual(ticks('Secrets: none.\n\nThe Guild: A guild.\n\nThe Crow: A crow.'), [['Secrets', false, false], ...guilds]);
+    assert.deepEqual(ticks('## Secrets\n\nOdo Harl: He did it.\n\n## Guilds\n\nThe Guild: A guild.\n\nThe Crow: A crow.'), [['Odo Harl', false, false], ...guilds]);
+    for (const heading of ['## Regions', 'Realms', 'The Regions:']) assert.deepEqual(ticks(`${heading}\n\nThe Guild: A guild.\n\nThe Crow: A crow.`), guilds, heading);
+    const titles = ['The Realm', 'The Route', 'The Plan', 'Keys to the City', 'Notes for Travellers'];
+    const { items, unused } = planPaste(pack(), titles.map(title => `${title}: A story.`).join('\n\n'));
+    assert.deepEqual([unused, items.map(item => [item.name, offer(item, 'lore').tick, offer(item, 'lore').why])], [[], titles.map(title => [title, false, ''])]);
+});
+
+const NAMES = ['Night Watch', 'White Tower', 'Iron Hand', 'Salt Bridge', 'Her Majesty’s Fleet', 'Still Waters', 'Bread and Salt', 'Glass Crown', 'Order of the Silver Mark', 'The Guild', 'The Red Hand', 'Some Like It Cold',
+    'Guild of Smoke', 'Lantern eel', 'Dire wolf', 'Odo Harl', 'The Long Night', 'Both Sisters', 'House of Will', 'Deep Ones', 'The Old Way', 'Black Company', 'Free Riders', 'Marsh drake', 'Stone Men', 'First Light',
+    'Day of Ash', 'Sea Kings', 'Water Court', 'Those Below'];
+
+test('a long ordinary list comes ticked, every piece of it: all the places of the bundled world with their lore, and 30 guilds and creatures', async () => {
+    const world = JSON.parse(await readFile(new URL('../../../examples/packs/arsveil-type0/pack.json', import.meta.url), 'utf8'));
+    const open = world.content.places.filter(({ hidden, secret }) => !hidden && !secret);
+    const names = [...new Map(open.map(({ name }) => [name.toLowerCase(), name])).values()];
+    assert.ok(names.length > 300);
+    const lore = new Map(world.content.lore.map(({ title, text }) => [title, text.replace(/\s+/g, ' ').trim()]));
+    const expected = [...names.map(name => [name, lore.get(name) || `What is told of ${name}.`]), ...NAMES.map(name => [name, `The story of ${name}.`])];
+    const empty = { ...world, content: { ...world.content, lore: [] } };
+    const read = ({ items, unused }) => [items.map(item => [item.said, item.offers.map(({ field, now, tick, all }) => [field, now, tick, all])]), unused];
+    const told = expected.map(([name, text]) => [name, [['lore', text, true, true]]]);
+    assert.deepEqual(read(planPaste(empty, expected.map(([name, text]) => `${name}: ${text}`).join('\n\n'))), [told, []]);
+    const entries = told.slice(names.length);
+    for (const mark of ['- ', '* ', '• ', '1. ', '– ']) assert.deepEqual(read(planPaste(empty, NAMES.map(name => `${mark}${name}: The story of ${name}.`).join('\n'))), [entries, []], mark);
+    const titles = world.content.lore.map(({ title }) => title).filter(title => !title.includes(': ') && title.length <= 80 && title.split(/\s+/).length <= 10);
+    assert.ok(titles.length > 400);
+    for (const title of titles) assert.equal(readPaste(`Dell: A dell.\n\n${title}\nLore: x`).blocks[1]?.doubt, '', title);
 });
 
 test('a paragraph that goes on is not ticked as an entry of its own, where a name after lore is', () => {
@@ -48,7 +86,21 @@ test('marks an AI chat adds: numbered labels and pieces, single stars, quotes, a
     assert.deepEqual(read('1. Alpha: a\n2. Beta: b\n3. Gamma\nKind: town'), [['Alpha', { lore: 'a' }], ['Beta', { lore: 'b' }], ['Gamma', { kind: 'town' }]]);
     assert.deepEqual(read('*Vale*\n*Note:* x\n*Lore*: y'), [['Vale', { note: 'x', lore: 'y' }]]);
     assert.deepEqual(read('> Vale\n> Kind：town\n>\n> Dell: d'), [['Vale', { kind: 'town' }], ['Dell', { lore: 'd' }]]);
+    assert.deepEqual(read('- Inn of Eels: it has\n- a bar: long\n- a bed: soft\n- Dell: d'), [['Inn of Eels', { lore: 'it has\n- a bar: long\n- a bed: soft' }], ['Dell', { lore: 'd' }]]);
+    assert.deepEqual(read('- Dell: d\n- the Reed: r'), [['Dell', { lore: 'd' }], ['the Reed', { lore: 'r' }]]);
+    const dotted = ['Pellwick', { kind: 'town', region: 'low', lore: '- Population: 900', makes: '- salt\n- eel', lacks: 'iron' }];
+    assert.deepEqual(read('- Pellwick\n- Kind: town\n- Region: low\n- Population: 900\n- Cheap:\n- salt\n- eel\n- Dear: iron'), [dotted], 'a bullet on every line of one place');
+    assert.deepEqual(read('- Dell\n- Kind: town\n- Hill\n- Kind: village'), [['Dell', { kind: 'town' }], ['Hill', { kind: 'village' }]]);
+    assert.deepEqual(read('- Dell\nCheap:\n- salt\n- eel\nDear: iron\n- Hill: h'), [['Dell', { makes: '- salt\n- eel', lacks: 'iron' }], ['Hill', { lore: 'h' }]]);
     assert.deepEqual(read('Inn\nLore: There are:\n1. a bar: long\n2. a bed'), [['Inn', { lore: 'There are: 1. a bar: long 2. a bed' }]], 'a list inside lore stays there');
+});
+
+test('what an AI chat says right above the first name is no piece and does not take the name with it', () => {
+    for (const intro of ['Here is the text: as asked', 'Here’s the block you asked for:', 'Sure! Here it is.', 'As requested: one place']) {
+        const { blocks, unused } = readPaste(`${intro}\nVale\nNote: x`);
+        assert.deepEqual([blocks.map(({ name, fields }) => [name, fields]), unused.map(({ text }) => text)], [[['Vale', { note: 'x' }]], [intro]]);
+    }
+    assert.deepEqual(read('Below Deck: A bar.\n\nHere Be Dragons: A map.\n\nSure Foot: A mule.\n\nGreat Hall\nNote: x').map(([name]) => name), ['Below Deck', 'Here Be Dragons', 'Sure Foot', 'Great Hall']);
 });
 
 test('goods and beasts: bullets, numbers, quotes and a last "and" are not part of a name', () => {
@@ -57,6 +109,10 @@ test('goods and beasts: bullets, numbers, quotes and a last "and" are not part o
     assert.deepEqual(goods('\n1. salt\n2. eel'), ['salt', 'eel']);
     assert.deepEqual(goods('salt, fish, and iron.'), ['salt', 'fish', 'iron']);
     assert.deepEqual(goods('"salt fish", “iron”, sand and gravel, smokers’ salt'), ['salt fish', 'iron', 'sand and gravel', 'smokers’ salt']);
+    assert.deepEqual(goods('"Old Tom" gin, ‘blue’ ale, "salt, eel"'), ['"Old Tom" gin', '‘blue’ ale', 'salt', 'eel']);
+    for (const mark of ['– ', '— ', '+ ', '']) assert.deepEqual(goods(`\n${mark}salt\n${mark}smoked eel\n${mark}iron`), ['salt', 'smoked eel', 'iron'], `"${mark}"`);
+    assert.deepEqual(goods('\nsalt, smoked\neel, iron'), ['salt', 'smoked eel', 'iron'], 'a list with commas may be folded');
+    assert.deepEqual(goods('salt, smoked\neel'), ['salt', 'smoked eel']);
     assert.deepEqual(offer(one('The Lowlands\nBeasts:\n* "dire wolves"\n* elk'), 'beasts').edit.set.beasts, ['dire wolves', 'elk']);
 });
 
@@ -90,8 +146,19 @@ test('two blocks for one place, or one name spelled twice, are one too many; one
     assert.match(unused.find(({ text }) => text === 'Valley Town').why, /the same as “Vale” above/);
     const doc = pack({ lore: [{ title: 'Vale', keys: ['Vale'], text: 'Old.' }, { title: 'Valley Town', keys: ['Valley'], text: 'Old.' }] });
     const two = planPaste(pack({ ...doc.content, places: [place('a', 'North / Vale', 0, 0), place('b', 'Vale', 9, 0)], lore: doc.content.lore.slice(0, 1) }), 'North / Vale: one\n\nVale: two').items;
-    assert.deepEqual([two[0].offers.length, two[1].offers.length], [1, 0]);
-    assert.match(two[1].warnings[0], /given twice; that of “North \/ Vale” counts/);
+    assert.deepEqual(two.map(item => [offer(item, 'lore').edit.add?.title, offer(item, 'lore').edit.index, item.warnings]), [['North / Vale', undefined, []], [undefined, 0, []]], 'the entry is for the piece of its own name');
+});
+
+test('an entry with the very name counts before the one of the place it is short for, and both can be in one text', () => {
+    const doc = pack({ places: [place('blue', 'Bluewatch Village', 0, 0, { aliases: ['Bluewatch'] })], lore: [{ title: 'Bluewatch Village', keys: ['Bluewatch Village'], text: 'Old.' }, { title: 'Bluewatch', keys: ['Bluewatch'], text: 'Old.' }] });
+    const index = item => offer(item, 'lore').edit.index;
+    assert.equal(index(one('Bluewatch: x', doc)), 1);
+    for (const text of ['Bluewatch: x\n\nBluewatch Village: y', 'Bluewatch Village: y\n\nBluewatch: x']) {
+        const { items, unused } = planPaste(doc, text);
+        assert.deepEqual([items.map(item => [item.said, index(item), item.warnings]).sort(([a], [b]) => a.length - b.length), unused], [[['Bluewatch', 1, []], ['Bluewatch Village', 0, []]], []]);
+    }
+    const same = planPaste(pack({ lore: [{ title: 'Vale', keys: ['Vale'], text: 'Old.' }, { title: 'Guild', keys: ['Guild'], text: 'Old.' }] }), 'Valley Town: a\n\nVale: b\n\nThe Guild: a\n\nGuild: b');
+    assert.deepEqual([same.items.map(index), same.unused.length], [[0, 1], 2]);
 });
 
 test('"none" that changes nothing is said where there is a list', () => {

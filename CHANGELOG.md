@@ -4,6 +4,9 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Pack Studio: a new Paste page turns text you or an AI wrote into lore entries, place notes, goods, beasts and new places; you see and tick each change first, and one Undo takes it all back.
+- Pack Studio: a new Lore check lists places with no note, towns with no lore, lore keys that fire too often and very long entries; tap a row to go there.
+- AI-README.md now holds the paste format and ready prompts, so any AI chat can write lore and places for your pack and you can paste its answer into the Studio.
 - Arsveil-Type0 0.1.19: lore takes about a fifth less room in each reply: long entries are split by subject, and words like "river bank" or "eye level" no longer call up banking or rank rules; import again and press Update the lorebook.
 - Out in the wild the narrator now knows what beasts live there, as examples and never a must; every dungeon, and each world of the Auvoth Depths, can have its own (Arsveil-Type0 0.1.18).
 - Arsveil-Type0 0.1.18: everyday prices, typical Guild jobs with their pay, named shops in the cities and 36 creatures; import the pack again and press Update the lorebook.
