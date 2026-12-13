@@ -1,6 +1,6 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.17). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.18). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven cast portraits, the 52 portraits of the named lore figures and the game pack. Importing `pack.json` alone brings no pictures.
 
@@ -14,7 +14,7 @@ The Depths feed Auvoth (pack 0.1.13). The city is too far north to farm; Guild p
 
 Every place has a note (pack 0.1.14): a line on what it is and what you find there. Tap a place on the World map to read it; the narrator is told it too, for where you are and for places just mentioned.
 
-All 36 capitals and cities have lore of their own (pack 0.1.16), and 135 towns, ports, villages and camps a short entry each (pack 0.1.17); districts, forts, dungeons and wilds have their map note only. Regions, and places that differ from theirs, say what they make and lack (pack 0.1.17).
+All 36 capitals and cities have lore of their own (pack 0.1.16), and 135 towns, ports, villages and camps a short entry each (pack 0.1.17); districts, forts, dungeons and wilds have their map note only. Regions, and places that differ from theirs, say what they make and lack (pack 0.1.17). Since pack 0.1.18 regions, wilds and dungeons name their beasts, the cities a shop or two, and two entries give everyday prices and typical Guild jobs; all are examples, not limits.
 
 Thousand Sails (pack 0.1.15) is a capital: the River Council's seat, with eight districts, lore for the city and for Hulkrow, and four events of its own. After importing a new pack version, press **Update the lorebook** in Settings › Packs, or the narrator keeps the old lore.
 

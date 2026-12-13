@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.17",
+	"version": "0.1.18",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -2558,7 +2558,8 @@
 					"forest",
 					"canopy"
 				],
-				"note": "Sacred ruin-city on Mirror Lake; digging permits and moonstone craft."
+				"note": "Sacred ruin-city on Mirror Lake; digging permits and moonstone craft.",
+				"beasts": []
 			},
 			{
 				"id": "verdantleaf-grove",
@@ -3147,7 +3148,8 @@
 				"tags": [
 					"frontier"
 				],
-				"note": "Ruined cloister-town trading forbidden texts and illicit cargo."
+				"note": "Ruined cloister-town trading forbidden texts and illicit cargo.",
+				"beasts": []
 			},
 			{
 				"id": "lazars-end",
@@ -3582,7 +3584,13 @@
 				"tags": [
 					"forest"
 				],
-				"note": "Neutral magical forest about 100 km across under perpetual mist; navigation needs a Moonlight Compass."
+				"note": "Neutral magical forest about 100 km across under perpetual mist; navigation needs a Moonlight Compass.",
+				"beasts": [
+					"red deer",
+					"ravens",
+					"grey wolves",
+					"fog moths"
+				]
 			},
 			{
 				"id": "thunderpeak-summit",
@@ -3597,7 +3605,12 @@
 				"tags": [
 					"mountain"
 				],
-				"note": "Storm peak above Thundershaft; no road, only climbing routes."
+				"note": "Storm peak above Thundershaft; no road, only climbing routes.",
+				"beasts": [
+					"eagles",
+					"lightning motes",
+					"storm elementals"
+				]
 			},
 			{
 				"id": "winged-beasts-firmament",
@@ -3609,7 +3622,13 @@
 				"tags": [
 					"forest"
 				],
-				"note": "Floating-island Wildzone and flyers' roost; reached by air only."
+				"note": "Floating-island Wildzone and flyers' roost; reached by air only.",
+				"beasts": [
+					"eagles",
+					"cloud rays",
+					"griffins",
+					"rainbow feather serpents"
+				]
 			},
 			{
 				"id": "wailing-battlefield-edge",
@@ -3624,7 +3643,8 @@
 				"tags": [
 					"desert"
 				],
-				"note": "Cursed battlefield edge; ghost soldiers walk on moonless nights."
+				"note": "Cursed battlefield edge; ghost soldiers walk on moonless nights.",
+				"beasts": []
 			},
 			{
 				"id": "silent-giant-necropolis",
@@ -3636,7 +3656,12 @@
 				"tags": [
 					"desert"
 				],
-				"note": "Behemoth remains with life crystals gatherable at the outer ribs."
+				"note": "Behemoth remains with life crystals gatherable at the outer ribs.",
+				"beasts": [
+					"desert hares",
+					"glowing beetles",
+					"bonewalkers"
+				]
 			},
 			{
 				"id": "sea-of-the-ghost-fleet",
@@ -3651,7 +3676,10 @@
 				"tags": [
 					"coastal"
 				],
-				"note": "Cursed sea where the ghost armada rises on moonless nights and storms."
+				"note": "Cursed sea where the ghost armada rises on moonless nights and storms.",
+				"beasts": [
+					"sharks"
+				]
 			},
 			{
 				"id": "nameless-isle",
@@ -3663,7 +3691,8 @@
 				"tags": [
 					"island"
 				],
-				"note": "Fog-wrapped isle at the heart of the Ghost Fleet sea."
+				"note": "Fog-wrapped isle at the heart of the Ghost Fleet sea.",
+				"beasts": []
 			},
 			{
 				"id": "island-of-lost-time",
@@ -3678,7 +3707,11 @@
 				"tags": [
 					"island"
 				],
-				"note": "Restricted ruin island of time-disorientation."
+				"note": "Restricted ruin island of time-disorientation.",
+				"beasts": [
+					"giant crabs",
+					"ruin guardians"
+				]
 			},
 			{
 				"id": "abyssal-throat",
@@ -3690,7 +3723,11 @@
 				"tags": [
 					"island"
 				],
-				"note": "Black-rock atoll around a sealed colossal pit; special sea region near Atlantis routes."
+				"note": "Black-rock atoll around a sealed colossal pit; special sea region near Atlantis routes.",
+				"beasts": [
+					"giant crabs",
+					"tentacled monsters"
+				]
 			},
 			{
 				"id": "glass-howl-icefield",
@@ -3702,7 +3739,12 @@
 				"tags": [
 					"arctic"
 				],
-				"note": "Icefield of the apex direwolf Vaulkir; gateway to Sunless Crevasse."
+				"note": "Icefield of the apex direwolf Vaulkir; gateway to Sunless Crevasse.",
+				"beasts": [
+					"snow foxes",
+					"ice bears",
+					"dire wolves"
+				]
 			},
 			{
 				"id": "sunless-crevasse",
@@ -3712,7 +3754,10 @@
 				"layer": "underground",
 				"x": 19,
 				"y": 532,
-				"note": "Subglacial fissures with lich-type undead; forbidden expedition dungeon. Clearance SS-SSS."
+				"note": "Subglacial fissures with lich-type undead; forbidden expedition dungeon. Clearance SS-SSS.",
+				"beasts": [
+					"frozen dead"
+				]
 			},
 			{
 				"id": "crownless-glacier",
@@ -3724,7 +3769,12 @@
 				"tags": [
 					"arctic"
 				],
-				"note": "Glacier of dragon signs, storm auroras and vanishing patrols."
+				"note": "Glacier of dragon signs, storm auroras and vanishing patrols.",
+				"beasts": [
+					"snow foxes",
+					"lightning motes",
+					"ice bears"
+				]
 			},
 			{
 				"id": "iron-blue-tundra",
@@ -3736,7 +3786,13 @@
 				"tags": [
 					"arctic"
 				],
-				"note": "Frozen apex tundra with giant elk, snow ogres and crystal-insect colonies."
+				"note": "Frozen apex tundra with giant elk, snow ogres and crystal-insect colonies.",
+				"beasts": [
+					"snow hares",
+					"giant elk",
+					"crystal insects",
+					"snow ogres"
+				]
 			},
 			{
 				"id": "hollow-aurora-zone",
@@ -3748,7 +3804,13 @@
 				"tags": [
 					"arctic"
 				],
-				"note": "Deep Wildzone under the circling light of the Pale Orbit."
+				"note": "Deep Wildzone under the circling light of the Pale Orbit.",
+				"beasts": [
+					"snow foxes",
+					"frost motes",
+					"ice bears",
+					"snow ogres"
+				]
 			},
 			{
 				"id": "varden",
@@ -3938,7 +4000,8 @@
 				"kind": "ruin",
 				"x": 55,
 				"y": -170,
-				"note": "Dead city where no sound carries; Ardelian patrols turn travellers back."
+				"note": "Dead city where no sound carries; Ardelian patrols turn travellers back.",
+				"beasts": []
 			},
 			{
 				"id": "sorrowfen",
@@ -3950,7 +4013,13 @@
 				"tags": [
 					"swamp"
 				],
-				"note": "Great marsh east of Ardelia."
+				"note": "Great marsh east of Ardelia.",
+				"beasts": [
+					"giant leeches",
+					"marsh adders",
+					"giant toads",
+					"crocodiles"
+				]
 			},
 			{
 				"id": "thornheart",
@@ -3962,7 +4031,14 @@
 				"tags": [
 					"forest"
 				],
-				"note": "Deep forest between Ardelia and Verdantleaf."
+				"note": "Deep forest between Ardelia and Verdantleaf.",
+				"beasts": [
+					"wild boars",
+					"tree vipers",
+					"giant hornets",
+					"panthers",
+					"giant spiders"
+				]
 			},
 			{
 				"id": "vargate",
@@ -4205,13 +4281,15 @@
 					"clear-f"
 				],
 				"note": "The largest known leyline: a sealed descent of stacked worlds under Auvoth, each band its own world with its own sky, light, weather, seasons, prey and predators, each deeper one stronger; recorded parties only. Clearance F-SSS (band 1 F-E, band 2 D); permits 2-4 copper a day for band 1, 6-12 for band 2; the Guild takes a tenth of salvage.",
-				"climate": "temperate"
+				"climate": "temperate",
+				"beasts": []
 			},
 			{
 				"id": "auvoth-depths-lanternwood",
 				"name": "Auvoth Depths / The Lanternwood",
 				"aliases": [
-					"The Lanternwood"
+					"The Lanternwood",
+					"Lanternwood"
 				],
 				"region": "auvoth-compact",
 				"kind": "dungeon",
@@ -4222,13 +4300,20 @@
 					"clear-f"
 				],
 				"note": "Band 1 (clearance F-E): a forest world under a sky veined with glowing mana, with its own day of brightening and dimming; the most worked band, full of salvage camps.",
-				"climate": "tropical"
+				"climate": "tropical",
+				"beasts": [
+					"glowing moths",
+					"moss deer",
+					"moss boars",
+					"dimming cats"
+				]
 			},
 			{
 				"id": "auvoth-depths-underbright-sea",
 				"name": "Auvoth Depths / The Underbright Sea",
 				"aliases": [
-					"The Underbright Sea"
+					"The Underbright Sea",
+					"Underbright Sea"
 				],
 				"region": "auvoth-compact",
 				"kind": "dungeon",
@@ -4239,13 +4324,24 @@
 					"clear-d"
 				],
 				"note": "Band 2 (clearance D): a lightless salt sea under a sky of drifting mana motes; islands, the wrecks of earlier parties, things that hunt by sound.",
-				"climate": "sea"
+				"climate": "sea",
+				"beasts": [
+					"eyeless fish",
+					"pearlbacks",
+					"wreck crabs",
+					"blind sharks"
+				]
 			},
 			{
 				"id": "auvoth-depths-deep-bands",
 				"name": "Auvoth Depths / The Deep Bands",
 				"aliases": [
-					"The Deep Bands"
+					"The Deep Bands",
+					"Deep Bands",
+					"Glasswind Steppe",
+					"The Glasswind Steppe",
+					"Tempest Reach",
+					"The Tempest Reach"
 				],
 				"region": "auvoth-compact",
 				"kind": "dungeon",
@@ -4256,7 +4352,8 @@
 					"clear-d"
 				],
 				"note": "Band 3 and below (clearance C, rising band by band to SSS at the root): a world under every seal, each stronger than the last, known only from broken records and survivors who will not talk about them.",
-				"climate": "arid"
+				"climate": "arid",
+				"beasts": []
 			},
 			{
 				"id": "rimeglass-galleries",
@@ -4272,7 +4369,12 @@
 					"clear-c",
 					"clear-b"
 				],
-				"note": "Seasonal licensed dungeon of moving ice galleries; Shornmarch licence 2-4 copper a day. Clearance C-B."
+				"note": "Seasonal licensed dungeon of moving ice galleries; Shornmarch licence 2-4 copper a day. Clearance C-B.",
+				"beasts": [
+					"frost motes",
+					"rime spiders",
+					"ice bears"
+				]
 			},
 			{
 				"id": "briarhorn-labyrinth",
@@ -4285,7 +4387,11 @@
 					"clear-e",
 					"clear-d"
 				],
-				"note": "Ducal-licensed thicket maze of regrowing passages and briar beasts. Clearance E-D."
+				"note": "Ducal-licensed thicket maze of regrowing passages and briar beasts. Clearance E-D.",
+				"beasts": [
+					"briar boars",
+					"thorn hounds"
+				]
 			},
 			{
 				"id": "wolfcairn-deeps",
@@ -4298,7 +4404,12 @@
 					"clear-c",
 					"clear-b"
 				],
-				"note": "Restricted border dungeon of pack predators, false trails and old war wards. Clearance C-B."
+				"note": "Restricted border dungeon of pack predators, false trails and old war wards. Clearance C-B.",
+				"beasts": [
+					"grey wolves",
+					"dire wolves",
+					"calling cats"
+				]
 			},
 			{
 				"id": "crownscar-catacombs",
@@ -4312,7 +4423,11 @@
 					"clear-e",
 					"clear-d"
 				],
-				"note": "Licensed imperial catacombs of animated guardians and unstable lower vaults. Clearance E-D."
+				"note": "Licensed imperial catacombs of animated guardians and unstable lower vaults. Clearance E-D.",
+				"beasts": [
+					"giant rats",
+					"animated guardians"
+				]
 			},
 			{
 				"id": "drowned-bell-vault",
@@ -4325,7 +4440,11 @@
 					"clear-e",
 					"clear-d"
 				],
-				"note": "Chartered flooded dungeon of flash floods and undertow; water stones and old bronze. Clearance E-D."
+				"note": "Chartered flooded dungeon of flash floods and undertow; water stones and old bronze. Clearance E-D.",
+				"beasts": [
+					"giant leeches",
+					"blind eels"
+				]
 			},
 			{
 				"id": "chainlock-depths",
@@ -4338,7 +4457,11 @@
 					"clear-d",
 					"clear-c"
 				],
-				"note": "Lockmaster-chartered dungeon of pressure chambers and hostile constructs. Clearance D-C."
+				"note": "Lockmaster-chartered dungeon of pressure chambers and hostile constructs. Clearance D-C.",
+				"beasts": [
+					"blind eels",
+					"bronze crawlers"
+				]
 			},
 			{
 				"id": "ember-reliquary",
@@ -4351,7 +4474,8 @@
 					"clear-d",
 					"clear-c"
 				],
-				"note": "Church-sealed reliquary vaults of sanctified traps; limited access under escort. Clearance D-C."
+				"note": "Church-sealed reliquary vaults of sanctified traps; limited access under escort. Clearance D-C.",
+				"beasts": []
 			},
 			{
 				"id": "saint-orvens-drowned-cloister",
@@ -4364,7 +4488,12 @@
 					"clear-e",
 					"clear-d"
 				],
-				"note": "Church-licensed flooded ruin of collapsing crypts and drowned undead; old gold votives need assay before valuing. Clearance E-D."
+				"note": "Church-licensed flooded ruin of collapsing crypts and drowned undead; old gold votives need assay before valuing. Clearance E-D.",
+				"beasts": [
+					"giant leeches",
+					"blind eels",
+					"drowned dead"
+				]
 			},
 			{
 				"id": "deepmantle-hollow",
@@ -4378,7 +4507,12 @@
 					"clear-b",
 					"clear-a"
 				],
-				"note": "Clan-sealed high dungeon of living stone and sealed golems. Clearance B-A."
+				"note": "Clan-sealed high dungeon of living stone and sealed golems. Clearance B-A.",
+				"beasts": [
+					"stone borers",
+					"living boulders",
+					"deep golems"
+				]
 			},
 			{
 				"id": "echo-sink",
@@ -4392,7 +4526,12 @@
 					"clear-d",
 					"clear-c"
 				],
-				"note": "Mapped guild dungeon of sound loops, shaft collapses and blind predators. Clearance D-C."
+				"note": "Mapped guild dungeon of sound loops, shaft collapses and blind predators. Clearance D-C.",
+				"beasts": [
+					"cave bats",
+					"giant centipedes",
+					"hush cats"
+				]
 			},
 			{
 				"id": "pilgrims-descent",
@@ -4406,7 +4545,12 @@
 					"clear-e",
 					"clear-d"
 				],
-				"note": "Guarded holy-order dungeon of restless dead in narrow burial shafts. Clearance E-D."
+				"note": "Guarded holy-order dungeon of restless dead in narrow burial shafts. Clearance E-D.",
+				"beasts": [
+					"giant rats",
+					"carrion beetles",
+					"risen dead"
+				]
 			},
 			{
 				"id": "witchwood-rootwell",
@@ -4419,7 +4563,12 @@
 					"clear-b",
 					"clear-a"
 				],
-				"note": "Witch-restricted living dungeon of rearranging roots and memory fog. Clearance B-A."
+				"note": "Witch-restricted living dungeon of rearranging roots and memory fog. Clearance B-A.",
+				"beasts": [
+					"fog moths",
+					"giant spiders",
+					"guardian roots"
+				]
 			},
 			{
 				"id": "fallen-meridian-vault",
@@ -4432,7 +4581,11 @@
 					"clear-c",
 					"clear-b"
 				],
-				"note": "Academy-licensed research dungeon of spatial distortion and failed constructs. Clearance C-B."
+				"note": "Academy-licensed research dungeon of spatial distortion and failed constructs. Clearance C-B.",
+				"beasts": [
+					"cave bats",
+					"failed constructs"
+				]
 			},
 			{
 				"id": "chain-eater-pit",
@@ -4445,7 +4598,12 @@
 					"clear-d",
 					"clear-c"
 				],
-				"note": "Illicit contested dungeon of unstable bindings and scavenger gangs. Clearance D-C."
+				"note": "Illicit contested dungeon of unstable bindings and scavenger gangs. Clearance D-C.",
+				"beasts": [
+					"giant rats",
+					"rust beetles",
+					"giant centipedes"
+				]
 			},
 			{
 				"id": "redglass-labyrinth",
@@ -4458,7 +4616,12 @@
 					"clear-c",
 					"clear-b"
 				],
-				"note": "Caravan-chartered dungeon of mirage chambers, heat and burrowing predators. Clearance C-B."
+				"note": "Caravan-chartered dungeon of mirage chambers, heat and burrowing predators. Clearance C-B.",
+				"beasts": [
+					"horned vipers",
+					"giant scorpions",
+					"glass burrowers"
+				]
 			},
 			{
 				"id": "wailing-crown-vault",
@@ -4471,7 +4634,11 @@
 					"clear-a",
 					"clear-s"
 				],
-				"note": "Forbidden battlefield dungeon where dense mana raises the dead. Clearance A-S."
+				"note": "Forbidden battlefield dungeon where dense mana raises the dead. Clearance A-S.",
+				"beasts": [
+					"risen dead",
+					"war-beast skeletons"
+				]
 			},
 			{
 				"id": "mournroot-catacomb",
@@ -4485,7 +4652,12 @@
 					"clear-b",
 					"clear-a"
 				],
-				"note": "Cult-held catacomb of necromancers, intelligent undead and plague chambers. Clearance B-A."
+				"note": "Cult-held catacomb of necromancers, intelligent undead and plague chambers. Clearance B-A.",
+				"beasts": [
+					"giant rats",
+					"carrion beetles",
+					"risen dead"
+				]
 			},
 			{
 				"id": "stormhoof-barrow",
@@ -4498,7 +4670,11 @@
 					"clear-d",
 					"clear-c"
 				],
-				"note": "Clan-licensed ancestral barrow of territorial spirits and burrowing beasts. Clearance D-C."
+				"note": "Clan-licensed ancestral barrow of territorial spirits and burrowing beasts. Clearance D-C.",
+				"beasts": [
+					"giant badgers",
+					"barrow spirits"
+				]
 			},
 			{
 				"id": "skyclaw-eyrie",
@@ -4511,7 +4687,12 @@
 					"clear-c",
 					"clear-b"
 				],
-				"note": "Aerial-contract dungeon of wind shear and sheer drops, reached by cliff trail or griffin carry. Clearance C-B."
+				"note": "Aerial-contract dungeon of wind shear and sheer drops, reached by cliff trail or griffin carry. Clearance C-B.",
+				"beasts": [
+					"vultures",
+					"griffins",
+					"wyverns"
+				]
 			},
 			{
 				"id": "leviathan-ribmaze",
@@ -4524,7 +4705,12 @@
 					"clear-c",
 					"clear-b"
 				],
-				"note": "Tide-limited licensed sea dungeon of flooding passages and crushing tides. Clearance C-B."
+				"note": "Tide-limited licensed sea dungeon of flooding passages and crushing tides. Clearance C-B.",
+				"beasts": [
+					"giant crabs",
+					"moray eels",
+					"reef sharks"
+				]
 			},
 			{
 				"id": "blackglass-caldera",
@@ -4537,7 +4723,11 @@
 					"clear-b",
 					"clear-a"
 				],
-				"note": "Covenant-restricted volcanic dungeon of eruptions, toxic vents and fire monsters. Clearance B-A."
+				"note": "Covenant-restricted volcanic dungeon of eruptions, toxic vents and fire monsters. Clearance B-A.",
+				"beasts": [
+					"fire motes",
+					"ash salamanders"
+				]
 			},
 			{
 				"id": "drowned-archive",
@@ -4550,7 +4740,12 @@
 					"clear-a",
 					"clear-s"
 				],
-				"note": "Atlantis-restricted deep dungeon of crushing depth and failing wards. Clearance A-S."
+				"note": "Atlantis-restricted deep dungeon of crushing depth and failing wards. Clearance A-S.",
+				"beasts": [
+					"blind eels",
+					"giant crabs",
+					"lanternjaws"
+				]
 			},
 			{
 				"id": "rootbound-observatory",
@@ -4563,7 +4758,11 @@
 					"clear-c",
 					"clear-b"
 				],
-				"note": "Enclave-sealed research dungeon of guardian roots and altered senses. Clearance C-B."
+				"note": "Enclave-sealed research dungeon of guardian roots and altered senses. Clearance C-B.",
+				"beasts": [
+					"giant spiders",
+					"guardian roots"
+				]
 			},
 			{
 				"id": "mirrorroot-maze",
@@ -4576,7 +4775,11 @@
 					"clear-b",
 					"clear-a"
 				],
-				"note": "Restricted ruin dungeon of reflection doubles and mana mirages, reached by boat. Clearance B-A."
+				"note": "Restricted ruin dungeon of reflection doubles and mana mirages, reached by boat. Clearance B-A.",
+				"beasts": [
+					"giant dragonflies",
+					"reflection doubles"
+				]
 			},
 			{
 				"id": "root-tyrants-range",
@@ -7254,7 +7457,7 @@
 				"kind": "equipment",
 				"slot": "body",
 				"rarity": "common",
-				"value": 30,
+				"value": 150,
 				"stats": {
 					"VIT": 1
 				},
@@ -7290,7 +7493,7 @@
 				"kind": "equipment",
 				"slot": "feet",
 				"rarity": "common",
-				"value": 30,
+				"value": 5,
 				"stats": {
 					"AGI": 1
 				},
@@ -7422,7 +7625,7 @@
 				"kind": "equipment",
 				"slot": "accessory",
 				"rarity": "common",
-				"value": 30,
+				"value": 10,
 				"stats": {
 					"DEX": 1
 				},
@@ -9585,7 +9788,7 @@
 				"keys": [],
 				"constant": true,
 				"order": 960,
-				"text": "Sources: this lorebook, the pack (map, routes, calendar, weather, events; standing, fame, Guild records) and the extensions' records.\n- Metaphysics (souls, death, mana, primordials, how magic works) never changes; everything else (laws, institutions, borders, prices, customs) is a default that confirmed campaign events can change. For changeable facts: story events > tracked records (scene block, inventory and purse, Director note, NPC dossiers) > lore and pack defaults.\n- A \"Brief:\" entry is a seed to invent from, once; whatever the story has already said wins over it.\n- Characters know only what they saw, were told, read or could guess; the narrator knows the lorebook, NPCs do not. Levels are never seen as numbers.\n- Map: a coordinate is a center, not a border, and proves no sovereignty; places connect only by recorded routes. Auvoth is the northernmost city, Bluewatch the northernmost village; beyond lie only expedition sites and Wildzone. Coordinates, km and route codes are GM metadata; characters use maps, landmarks and travel days.\n- Open world: the pack lists no items, shops, prices, foes or jobs. Create them from the lore (Currency, wages, prices, the Bestiary, the Guild); once named in play they keep their identity. Gear, coin and wounds come only from what happened in the story.\n- Unmapped space is not empty: freely create villages, farms, shrines, camps, ruins and minor roads, never reusing a name. Invented places never create major crossings, trunk routes or passes through barriers. Roads built, opened or destroyed in play become canon. Build every new name from the Names entries, never a stock fantasy name (Elara, Kael, Thorne, Millbrook).\n- Sealed truths are never answered by anyone (which primordial the First Tide threatened, Veyr's fate, where otherworlders come from, what silenced Nareth, the bottom of the Auvoth Depths, the floor of Nyara's prison). They open only through explicit campaign events (the approach to the Hall of Heroes, the Iron Archive piece by piece, the heart of the Nameless Isle). An 'Unknown:' line in a site or apex entry is an ordinary mystery unless marked sealed or listed here: nobody outside it knows or tells, and play uncovers it only through campaign events. Ordinary secrets are held by named people and learnable by plausible means.",
+				"text": "Sources: this lorebook, the pack (map, routes, calendar, weather, events; standing, fame, Guild records) and the extensions' records.\n- Metaphysics (souls, death, mana, primordials, how magic works) never changes; everything else (laws, institutions, borders, prices, customs) is a default that confirmed campaign events can change. For changeable facts: story events > tracked records (scene block, inventory and purse, Director note, NPC dossiers) > lore and pack defaults.\n- A \"Brief:\" entry is a seed to invent from, once; whatever the story has already said wins over it.\n- Characters know only what they saw, were told, read or could guess; the narrator knows the lorebook, NPCs do not. Levels are never seen as numbers.\n- Map: a coordinate is a center, not a border, and proves no sovereignty; places connect only by recorded routes. Auvoth is the northernmost city, Bluewatch the northernmost village; beyond lie only expedition sites and Wildzone. Coordinates, km and route codes are GM metadata; characters use maps, landmarks and travel days.\n- Open world: the shops, prices, beasts and jobs the pack names are examples, not limits. Create more from the lore (Currency, Everyday Prices, wages, Guild Contracts, the Bestiary, the region); once named in play they keep their identity. Gear, coin and wounds come only from what happened in the story.\n- Unmapped space is not empty: freely create villages, farms, shrines, camps, ruins and minor roads, never reusing a name. Invented places never create major crossings, trunk routes or passes through barriers. Roads built, opened or destroyed in play become canon. Build every new name from the Names entries, never a stock fantasy name (Elara, Kael, Thorne, Millbrook).\n- Sealed truths are never answered by anyone (which primordial the First Tide threatened, Veyr's fate, where otherworlders come from, what silenced Nareth, the bottom of the Auvoth Depths, the floor of Nyara's prison). They open only through explicit campaign events (the approach to the Hall of Heroes, the Iron Archive piece by piece, the heart of the Nameless Isle). An 'Unknown:' line in a site or apex entry is an ordinary mystery unless marked sealed or listed here: nobody outside it knows or tells, and play uncovers it only through campaign events. Ordinary secrets are held by named people and learnable by plausible means.",
 				"protected": true
 			},
 			{
@@ -10391,6 +10594,300 @@
 				"text": "Monsters are animals shaped by mana: they eat, breed, migrate, defend territory and avoid pain. Most avoid people unless hungry, cornered, guarding young, pushed by migration or drawn by blood. Dense mana makes them bigger, stranger and deadlier, so danger rises toward Wildzones and dungeons.\nA few species are sapient or nearly so: harpy flocks, Stormcrown thunderbirds of the Dragonfang heights, some fen trolls, dragons. Whether they are monsters or peoples is a live legal argument; Ardelia recognizes some as persons, Highmark none.\nEG never converts into level. A kill is also a salvage claim and possibly a fight. Defeated creatures do not respawn; empty territory refills slowly from neighbors. Individuals vary (young and starving lower; old, alpha or mana-fed higher) and stay consistent once established.\nA bestiary in context never cues an encounter; encounters follow season, territory, hunger and migration, and most days bring ordinary animals, people or nothing. New species and local variants may be created in play, kept consistent once established. Most creatures carry no attribute; show one through description (frost on its breath, sparks in its hide). Never state grade, level or attribute in narration; characters know them only as hunters' lore and estimates."
 			},
 			{
+				"title": "Calling Cats",
+				"keys": [
+					"calling cat",
+					"calling cats"
+				],
+				"text": "A grey cold-woods cat, twice a wildcat's size, that hunts alone at dusk. Its cry is so like a lost child or a bleating lamb that people leave the trail for it. Fire and a close group keep it away. Hunters sell the thick winter pelt."
+			},
+			{
+				"title": "Griffins",
+				"keys": [
+					"griffin",
+					"griffins"
+				],
+				"text": "Eagle in front, great cat behind, big enough to carry off a goat. Pairs nest on cliffs and stoop on herds and horses, fiercest near the nest. Smoke, horns and long spears drive them off. Cliff scouts ride tamed ones and buy whole eggs."
+			},
+			{
+				"title": "Wyverns",
+				"keys": [
+					"wyvern",
+					"wyverns"
+				],
+				"text": "Two legs, leather wings and a barbed, venomous tail: a beast, no dragon. It hunts alone from high crags and dives out of the sun on goats, mules and the like. Massed bolts and fire drive it off. Hide, barb and venom all find buyers."
+			},
+			{
+				"title": "Stone Borers",
+				"keys": [
+					"stone borer",
+					"stone borers"
+				],
+				"text": "A blind worm, thick as a barrel, with a ring of grinding teeth, that chews through rock along the veins and takes warm flesh when it meets it. It makes for hammering, but cannot follow up an open shaft. Miners set its teeth in drills."
+			},
+			{
+				"title": "Glass Burrowers",
+				"keys": [
+					"glass burrower",
+					"glass burrowers"
+				],
+				"text": "The things under the glass roads: long, flat, many-legged, sand-coloured, with a shell scoured smooth. One waits beneath the crust and breaks through under the last walker in a line. Bare rock is safe. Plates of its shell sell as light armour."
+			},
+			{
+				"title": "Snow Ogres",
+				"keys": [
+					"snow ogre",
+					"snow ogres"
+				],
+				"text": "Half again a man's height, shaggy and white, with fists like mauls. Alone or in pairs it follows the giant elk, and sleds too when hungry, and throws ice. It fears big fires and herds that turn on it. The pelt is heavy, smelly and very warm."
+			},
+			{
+				"title": "Crystal Insects",
+				"keys": [
+					"crystal insect",
+					"crystal insects"
+				],
+				"text": "Fist-sized, with blue crystal backs, living in colonies that crust the frozen ground like ore. They feed on mana in the ice and gnaw anything charged, such as mana stones or lamps. A trodden colony swarms; fire turns it. The backs are sold as gems."
+			},
+			{
+				"title": "Frost, Fire and Lightning Motes",
+				"keys": [
+					"frost mote",
+					"frost motes",
+					"fire mote",
+					"fire motes",
+					"lightning mote",
+					"lightning motes"
+				],
+				"text": "The least of spirits: drifting lights, fist-sized, of frost, flame or lightning, with instinct and no thought. They gather where their own element is thick and burn, numb or jolt at a touch. Left alone they drift on. They leave nothing behind."
+			},
+			{
+				"title": "Storm Elementals",
+				"keys": [
+					"storm elemental",
+					"storm elementals"
+				],
+				"text": "A man-high whirl of cloud and hail with lightning for a spine, born of the Dragonfang storms and gone with them. It strikes at high points, metal and raised arms. Lie low, drop iron, and it passes. It leaves nothing but scorched rock."
+			},
+			{
+				"title": "Barrow Spirits",
+				"keys": [
+					"barrow spirit",
+					"barrow spirits"
+				],
+				"text": "A narrow old spirit bound to a grave mound: cold wind, hoofbeats, a shape of dust. It is not the one buried there. It guards its ground with thrown stones and panic, but never leaves it. A gift and good manners calm it. It leaves nothing."
+			},
+			{
+				"title": "Rime Spiders",
+				"keys": [
+					"rime spider",
+					"rime spiders"
+				],
+				"text": "A white, glassy spider as big as a hound. It strings threads of ice across galleries and waits for the tremor of a step, then bites to chill the blood. It shies from torches, and shifting ice breaks its webs. The frozen silk makes fine cord."
+			},
+			{
+				"title": "Briar Boars",
+				"keys": [
+					"briar boar",
+					"briar boars"
+				],
+				"text": "A boar with living bramble grown through its hide, hooked thorns along back and shoulders. It roots in the maze's thickets and charges down narrow passages, tearing as it goes. It avoids open ground and fire. Tusks and thorned hide are sold."
+			},
+			{
+				"title": "Thorn Hounds",
+				"keys": [
+					"thorn hound",
+					"thorn hounds"
+				],
+				"text": "Lean, dog-shaped beasts of twisted briar and sinew that run the maze in threes and drive prey into passages that have closed. Open flame and a wall at your back hold them off. Their thorns carry a mild poison that hunters and alchemists buy."
+			},
+			{
+				"title": "Hush Cats",
+				"keys": [
+					"hush cat",
+					"hush cats"
+				],
+				"text": "A blind, hairless, ash-white cat the size of a wolf, with ears like sails. It clings above a passage and drops on the source of a sound, wholly silent itself. A shout in a narrow place hurts it and drives it off. Nobody has yet tamed a kitten."
+			},
+			{
+				"title": "Rust Beetles",
+				"keys": [
+					"rust beetle",
+					"rust beetles"
+				],
+				"text": "Red-brown beetles as big as a fist that eat iron: nails, chain, buckles, a blade left on the ground. They are no danger to flesh unless it wears mail. Oil and grease put them off. Smiths buy the gut acid for cleaning old steel."
+			},
+			{
+				"title": "Animated Guardians",
+				"keys": [
+					"animated guardian",
+					"animated guardians"
+				],
+				"text": "A carved stone figure, man-high or more, set to guard the dead and still obeying. It stands like a statue until someone crosses its threshold, then strikes slowly and very hard. It does not tire, or follow far. Break the joints; only rubble is left."
+			},
+			{
+				"title": "Ruin Guardians",
+				"keys": [
+					"ruin guardian",
+					"ruin guardians"
+				],
+				"text": "A weathered stone shape, half fallen, that moves in fits: still for hours, then a sudden step or blow. It keeps to the old halls and attacks whoever lingers there. It can be outrun, never reasoned with. A broken one is only strange, pitted stone."
+			},
+			{
+				"title": "Deep Golems",
+				"keys": [
+					"deep golem",
+					"deep golems"
+				],
+				"text": "A giant of fitted black stone with runes glowing dull red in its chest, shut behind doors long sealed. It wakes to force and heavy tread. Wounds mean nothing to it; only broken runes stop it. The dwarves claim every plate of a fallen one."
+			},
+			{
+				"title": "Bronze Crawlers",
+				"keys": [
+					"bronze crawler",
+					"bronze crawlers"
+				],
+				"text": "A crab-like thing of green bronze, large as a calf, built to tend pipes and valves and still doing it. It treats people as blockages, and grips and cuts. Water does not stop it; a jammed gear does. The fittings are good bronze."
+			},
+			{
+				"title": "Failed Constructs",
+				"keys": [
+					"failed construct",
+					"failed constructs"
+				],
+				"text": "Figures of brass, glass and wire that never ran true. One repeats a broken task, another walks into walls or seizes whoever comes near; some flicker and stand a step from where they were. Break the lens in the head. Lens and wire sell."
+			},
+			{
+				"title": "Fog Moths",
+				"keys": [
+					"fog moth",
+					"fog moths"
+				],
+				"text": "Grey moths, wide as a hand, that drift in the Witchwood's mist. Dust from their wings leaves people drowsy and forgetful for an hour or two. They come to lamps and settle on sleepers. A covered face is enough. Healers buy a little of the dust."
+			},
+			{
+				"title": "Guardian Roots",
+				"keys": [
+					"guardian root",
+					"guardian roots"
+				],
+				"text": "Thick living roots that lie like any others until someone treads past, then close on ankles, packs and throats. They hold more than they kill and go slack when nothing struggles. They hate salt and fire. The sap goes into sleeping draughts."
+			},
+			{
+				"title": "Reflection Doubles",
+				"keys": [
+					"reflection double",
+					"reflection doubles"
+				],
+				"text": "A copy of a person that steps out of water or a polished surface, silent, left and right reversed. It follows, mimics and then attacks its original. Break or cloud the surface that cast it and it ends. It leaves wet ground and nothing to sell."
+			},
+			{
+				"title": "Ash Salamanders",
+				"keys": [
+					"ash salamander",
+					"ash salamanders"
+				],
+				"text": "A black, red-throated lizard the length of a boat that basks in hot ash and swims soft lava. It spits burning slag at what comes near its heat and seldom strays from it. Cold water drives it back. The hide does not burn and is dear."
+			},
+			{
+				"title": "Lanternjaws",
+				"keys": [
+					"lanternjaw",
+					"lanternjaws"
+				],
+				"text": "A deep-water fish as long as a longboat, all mouth, with a pale light hung before its teeth. It waits motionless in black halls and takes whatever comes to the glow. It shuns stronger light. The lure keeps shining for weeks and sells."
+			},
+			{
+				"title": "Cloud Rays",
+				"keys": [
+					"cloud ray",
+					"cloud rays"
+				],
+				"text": "A flat, pale flyer as wide as a sail that glides between the floating islands and feeds in the mist below. Gentle, but a frightened one knocks climbers off the vines. Loud noise sends it diving. Tamers try for young ones; the light skin is sold."
+			},
+			{
+				"title": "Rainbow Feather Serpents",
+				"keys": [
+					"rainbow feather serpent",
+					"rainbow feather serpents"
+				],
+				"text": "A winged serpent in feathers of every colour, three times a man's length, that nests on the floating islands and coils through the waterfalls. It guards its roost fiercely and flees thick smoke. Shed feathers go to fletchers and fine tailors."
+			},
+			{
+				"title": "Moss Boars",
+				"keys": [
+					"moss boar",
+					"moss boars"
+				],
+				"text": "A big, slow boar of the Lanternwood, born and bred under its glowing sky, mana-moss grown thick on its back. Families root under the fruit trees and charge if crowded. They see badly; dodge behind a trunk. Provisioners bring up the meat and the moss."
+			},
+			{
+				"title": "Dimming Cats",
+				"keys": [
+					"dimming cat",
+					"dimming cats"
+				],
+				"text": "The Lanternwood's own hunter: long, low and dark, veined with faint light like the sky above it. It sleeps through the brightening and hunts in the dimming, for moss deer or a straggler from camp. Firelight holds it off. Pelt and small core sell."
+			},
+			{
+				"title": "Pearlbacks",
+				"keys": [
+					"pearlback",
+					"pearlbacks"
+				],
+				"text": "A raft-broad shellfish that creeps over the shallows round the islands of the Underbright Sea and snaps shut on what brushes it. It feels every tremor; soft steps pass it safely. Crews prise it open for pearl-shell and, with luck, a pearl-core."
+			},
+			{
+				"title": "Wreck Crabs",
+				"keys": [
+					"wreck crab",
+					"wreck crabs"
+				],
+				"text": "Pale, eyeless crabs, big as mastiffs, that den in the wrecks of the Underbright Sea. They feel sound through the planks and come out together at a dropped tool or a raised voice. Standing still lets them settle. Provisioners prize the meat."
+			},
+			{
+				"title": "Blind Sharks",
+				"keys": [
+					"blind shark",
+					"blind sharks"
+				],
+				"text": "A white, eyeless shark, long as a skiff, from the dark water of the Underbright Sea. It hunts by sound alone, such as oars, voices or a pump, and circles before it strikes. Silence loses it; a noise thrown far off draws it away. Skin and liver sell."
+			},
+			{
+				"title": "Wind Grazers",
+				"keys": [
+					"wind grazer",
+					"wind grazers"
+				],
+				"text": "Herd beasts of the Glasswind Steppe, as the few accounts tell it: ox-sized, plated in glass-scoured horn, always walking head to the wind. Harmless until they run, and then nothing in front of them lives. Fire is said to split a herd. The horn sells."
+			},
+			{
+				"title": "Glass Hounds",
+				"keys": [
+					"glass hound",
+					"glass hounds"
+				],
+				"text": "Pack hunters of the Glasswind Steppe, known from a few crews' reports: long-legged, hides worn clear as horn by the flying grit. They trail the great herds and come in with the glare behind them. A tight circle puts them off. Their cores are prized."
+			},
+			{
+				"title": "Thunder-Beasts",
+				"keys": [
+					"thunder-beast",
+					"thunder-beasts",
+					"thunder beast",
+					"thunder beasts"
+				],
+				"text": "Hulking shapes of the Tempest Reach, told of by the handful who came back: humped, long-horned, sparks crawling in the hide. They gather where the lightning strikes. No account tells what drives one off. One storm-core can buy a village."
+			},
+			{
+				"title": "Tentacled Monsters",
+				"keys": [
+					"tentacled monster",
+					"tentacled monsters"
+				],
+				"text": "A wet black mass of feeding arms around a beak, from dog to ox in size, that hauls itself over the atoll's rock. It grips, smothers and leaves its young in the carcass. Fire and dry ground stop it. Nothing in it is safe to sell; burn it whole."
+			},
+			{
 				"title": "Balance of Power",
 				"keys": [
 					"great power",
@@ -10565,7 +11062,7 @@
 					"Sea God",
 					"Sea God Witch"
 				],
-				"text": "Atlantis: sovereign deep-sea kingdom under a vast transparent dome lit and warmed by Sea-Light Stones; the dome is inherited ritual work kept by priestly and artisan knowledge, not reproducible. Motto: \"The deep keeps its counsel.\"\nIts Sea Folk breathe underwater through a transparent membranous sheath, call land-dwellers \"the Sheathless\", and believe they are born of the sea and return to it. Bloodline purity is political and religious; marriage with land peoples is forbidden.\nRule: conservative theocracy and nobility. The Sea God Witch is highest spiritual authority and the Sea God's royal proxy; the Tide-Archon chairs the governing council. The Sea God has never verifiably answered; the Witch's power is her own.\nStrength: deep sea, old wards, deep archives, coral craft, Sea-Light work. Guards the approaches to the Abyssal Throat.\nBleeds for: its wards. Red line: anyone touching the Throat's rune slabs. Needs: surface metals. Fears: Nyara's release.\nTroubles: the wards at the Abyssal Gate are old, and pilots talk of things in the trench lanes that the council will not discuss."
+				"text": "Atlantis: sovereign deep-sea kingdom under a vast transparent dome lit and warmed by Sea-Light Stones; the dome is inherited ritual work kept by priestly and artisan knowledge, not reproducible. Motto: \"The deep keeps its counsel.\"\nIts Sea Folk breathe underwater through a transparent membranous sheath, call land-dwellers \"the Sheathless\", and believe they are born of the sea and return to it. Bloodline purity is political and religious; marriage with land peoples is forbidden.\nRule: conservative theocracy and nobility. The Sea God Witch is highest spiritual authority and the Sea God's royal proxy; the Tide-Archon chairs the governing council. The Sea God has never verifiably answered; the Witch's power is her own.\nStrength: deep sea, old wards, deep archives, coral craft, Sea-Light work. Guards the approaches to the Abyssal Throat.\nBleeds for: its wards. Red line: anyone touching the Throat's rune slabs. Needs: surface metals. Fears: Nyara's release.\nTroubles: the wards at the Abyssal Gate are old, and pilots talk of things in the trench lanes that the council will not discuss.\nThe Luminous Coral Ward sells the likes of sea-light lamps and coral carvings; armourers in the Shellward Ring fit diving armour and gladly take iron or steel."
 			},
 			{
 				"title": "Emerald Coast Principalities",
@@ -10585,7 +11082,7 @@
 					"ward compacts",
 					"ward-lords"
 				],
-				"text": "Vargate: underworld harbor city on the Emerald Coast. Saying: every crown has a door in Vargate it publicly denies using. No single authority: a patchwork of wards, each owned by a ward-lord, merchant house, slave factor or foreign interest under a ward compact.\nTrades: sea slaving, the Silk Wards' flesh trade, information, otherworlder brokerage, stolen cores, smuggled cargo, anything that floats. Its ships run the Long Passage round the southern cape to Ashkaran.\nPatrons: Tidebound, Ardelia, Ashkaran (slaves, secrets). Weakness: any ward can be bought against another. The Ashen Veil keeps a tolerated temple ward here. Rules by doors; rival of Shackles.\nVisitors notice: masks at ward festivals, warm wet air, doors with no signs. Locals complain: Shackles' caravan cartels, ward-lords selling each other out, Grey Ledger debt collectors appearing in wards that thought they were safe."
+				"text": "Vargate: underworld harbor city on the Emerald Coast. Saying: every crown has a door in Vargate it publicly denies using. No single authority: a patchwork of wards, each owned by a ward-lord, merchant house, slave factor or foreign interest under a ward compact.\nTrades: sea slaving, the Silk Wards' flesh trade, information, otherworlder brokerage, stolen cores, smuggled cargo, anything that floats. Its ships run the Long Passage round the southern cape to Ashkaran.\nPatrons: Tidebound, Ardelia, Ashkaran (slaves, secrets). Weakness: any ward can be bought against another. The Ashen Veil keeps a tolerated temple ward here. Rules by doors; rival of Shackles.\nVisitors notice: masks at ward festivals, warm wet air, doors with no signs. Locals complain: Shackles' caravan cartels, ward-lords selling each other out, Grey Ledger debt collectors appearing in wards that thought they were safe.\nOn the Drowned Steps, fences sell the likes of silk and stolen cores at low tide. Mask shops in the Silk Wards hire out faces by the night."
 			},
 			{
 				"title": "Ardelian Empire",
@@ -10624,7 +11121,7 @@
 					"Startrace Tower",
 					"Archmaster"
 				],
-				"text": "Startrace Tower: independent academy-city, the continent's most prestigious school of mana theory, spell grammar, ritual craft, dungeon ecology, ancient languages, healing theory and appraisal. Philosophy: \"Knowledge without restraint becomes another dungeon.\" Led by an Archmaster and council of masters.\nNobles and wealthy houses dominate attendance; commoners enter by scholarship, sponsorship, Guild recommendation or exceptional examination, always with obligations attached.\nRumor says the Tower keeps old records it denies having, and that its masters study the release of the dying on condemned prisoners bought from Highmark; the Tower denies both. Its masters argue among themselves whether the Reopening repeats an old mistake. Bleeds for: its archives. Red line: any crown seizing the Tower. Fears: being forced to choose a side in Highmark's succession.\nIt is independent although it lies in the Western Barrens: no Barrens, Shackles, Bloodbound or neighboring crown jurisdiction reaches it.\nWants: its archives untouched, its freedom from every crown, and not to be forced to take a side.\nMoves: admits and sponsors students with obligations attached, appraises, sends scholars to study ruins and mana, and answers politics with courteous delay.\nNotices {{user}}'s party when: they bring unusual mana, ruins, texts or specimens to study, show a talent worth sponsoring, or ask about records it keeps close."
+				"text": "Startrace Tower: independent academy-city, the continent's most prestigious school of mana theory, spell grammar, ritual craft, dungeon ecology, ancient languages, healing theory and appraisal. Philosophy: \"Knowledge without restraint becomes another dungeon.\" Led by an Archmaster and council of masters.\nNobles and wealthy houses dominate attendance; commoners enter by scholarship, sponsorship, Guild recommendation or exceptional examination.\nRumor says the Tower keeps old records it denies having, and that masters study the release of the dying on condemned prisoners bought from Highmark; the Tower denies both. Its masters argue whether the Reopening repeats an old mistake. Bleeds for: its archives. Red line: any crown seizing the Tower. Fears: being forced to choose a side in Highmark's succession.\nIt lies in the Western Barrens, but no Barrens, Shackles, Bloodbound or crown jurisdiction reaches it.\nWants: its archives and its freedom from every crown untouched.\nMoves: admits and sponsors students with obligations attached, appraises, sends scholars to study ruins and mana, and answers politics with courteous delay.\nNotices {{user}}'s party when: they bring unusual mana, ruins, texts or specimens to study, show a talent worth sponsoring, or ask about records it keeps close.\nGlasswell sells things like lenses, gauges and lamps, tested at the counter; Parchment Row sells books and copied scrolls."
 			},
 			{
 				"title": "Shackles City",
@@ -10634,7 +11131,7 @@
 					"Codex of Shackles",
 					"Ironhammer Brotherhood"
 				],
-				"text": "Shackles City: criminal-mercantile free city in the western interior: black market, debt-bondage hub, smuggling crossroads, refugee sink, mercenary nest, slave market. Not lawless: it enforces a narrow, brutal commercial order.\nLaw: the Codex of Shackles treats debt, ransom, collateral, witnessed exchange and signed contract as the only reliable law.\nPowers: Ironhammer Brotherhood (mercenary labor, pit fights, caravan muscle, prisoner transport); Grey Ledger (black-market banking, debt registers, ransom brokerage, arbitration; sells debts as others sell grain); Veil Market (stolen cores, illegal maps, forged Guild badges, relic fragments, forbidden texts).\nIt survives because every rival prefers it compromised and neutral to owned by an enemy. Its caravans run the Glass Road to Ashkaran. Highmark uses it quietly for deniable work; the Bloodbound League brokers contracts through it. Rules by debt; rival of Vargate.\nIt sprawls across a warren of yards, quays and tunnels about 10 km across. Dustbell and Westchain Hold are affiliated settlements outside it, not districts. Visitors notice: collars everywhere, contracts nailed to doors, no one asking questions. Locals complain: the Cinder Host on the caravan roads, Vargate stealing the slave trade, debts sold to worse men."
+				"text": "Shackles City: criminal-mercantile free city in the western interior: black market, debt-bondage hub, smuggling crossroads, refugee sink, mercenary nest, slave market. Not lawless: it enforces a narrow, brutal commercial order.\nLaw: the Codex of Shackles treats debt, ransom, collateral, witnessed exchange and signed contract as the only reliable law.\nPowers: Ironhammer Brotherhood (mercenary labor, pit fights, caravan muscle, prisoner transport); Grey Ledger (black-market bank, debt registers, ransoms, arbitration); Veil Market (stolen cores, illegal maps, forged Guild badges, relic fragments, forbidden texts).\nIt survives because every rival prefers it neutral to owned by an enemy. Its caravans run the Glass Road to Ashkaran. Highmark uses it quietly for deniable work; the Bloodbound League brokers contracts through it. Rules by debt.\nIt is a warren of yards, quays and tunnels about 10 km across. Dustbell and Westchain Hold are affiliated settlements, not districts. Visitors notice: collars everywhere, contracts nailed to doors. Locals complain: the Cinder Host on the caravan roads, Vargate stealing the slave trade, debts sold to worse men.\nChainmarket stalls sell things like used weapons and stolen cargo; the pawn courts of Broken Coin Yard sell jewellery nobody came back for."
 			},
 			{
 				"title": "Wallwright League",
@@ -10882,7 +11379,7 @@
 					"Reedmen",
 					"Bluewatch Watch"
 				],
-				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner who tests newcomers, posts bounties and sends adventurers north, with a desk clerk who keeps the register and the job board), and the Reedmen (river smugglers who run the quay at night, buy Wildzone beast-parts for cash, lend money for the Grey Ledger and burn what they cannot buy). None of the three rules Bluewatch alone; each wants the gate. Not governed by Auvoth, Highmark or Shornmarch.\nThe Thinning: every autumn the boar, wolf and wildcat broods of the Reach boom, and Bluewatch holds its hunting fair: new hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full, there are tallies, prizes and a closing feast.\nGetting there is the hard part. The only ways in are the Bluewatch Branch by barge from Glassdock (440 km upstream, two to three weeks) and the frontier road from Auvoth. In Thinning season a barge berth costs 5-10 silver and a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer. The Reedmen will carry anyone upriver by night, on credit against the Grey Ledger.\nPlaces: the Watchhouse and its signal tower; the Guild branch desk in the Watchhouse, with its job board; the inspection quay at the river-gate (the Reedmen's by night); storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse, where the frontier's dead are burned or buried; no ordained priest lives this far north, so a lay healer tends the sick and buries the dead.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early."
+				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner who tests newcomers, posts bounties and sends adventurers north, with a desk clerk who keeps the register and the job board), and the Reedmen (river smugglers who run the quay at night, buy Wildzone beast-parts for cash, lend money for the Grey Ledger and burn what they cannot buy). None of the three rules Bluewatch alone; each wants the gate. Not governed by Auvoth, Highmark or Shornmarch.\nThe Thinning: every autumn the boar, wolf and wildcat broods of the Reach boom, and Bluewatch holds its hunting fair: new hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full, there are tallies, prizes and a closing feast.\nGetting there is the hard part. The only ways in are the Bluewatch Branch by barge from Glassdock (440 km upstream, two to three weeks) and the frontier road from Auvoth. In Thinning season a barge berth costs 5-10 silver and a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer. The Reedmen will carry anyone upriver by night, on credit against the Grey Ledger.\nPlaces: the Watchhouse and its signal tower; the Guild branch desk in the Watchhouse, with its job board; the inspection quay at the river-gate (the Reedmen's by night); storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse, where the frontier's dead are burned or buried; no ordained priest lives this far north, so a lay healer tends the sick and buries the dead.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede.\nIn August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early.\nWatch Stores by the river-gate sells such things as rope, lamp oil and boots, and takes pelts in trade. The lay healer by the Watchhouse sells herbs and dear bandages."
 			},
 			{
 				"title": "Auvoth",
@@ -10892,7 +11389,7 @@
 					"Seventh Seal",
 					"Outer Lamps"
 				],
-				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nFood: too far north to farm, Auvoth eats from the Depths; Guild-licensed provisioner crews bring the Depths harvest up every day, and whoever holds the gates holds the bread.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine."
+				"text": "Auvoth: the Guild city around the sealed entrance to the Auvoth Depths; the northernmost city in the known world and the Adventurer Guild's capital.\nIn CY 384 Veyr the Unbound sealed the Depths and, the same winter, forced the surviving crowns to charter the Guild. The Auvoth Compact, sworn that year, put the city and the Depths in the Guild's keeping: no crown, Church office or army may own either.\nGovernment: the Guild governs Auvoth and the Depths. The Guildmaster, Velmar Stroud, presides over the Compact Council, where every signatory realm keeps one representative: Highmark, River Confederacy, Holy Dominion (for the Church), Ironanvil, Ashmere, Valegard, Border Kingdoms; Startrace witnessed. The representatives advise, bargain and watch one another; the Guild decides. That seat is why every power keeps an embassy in a city none of them rules, and why the Guild counts as a transnational power in its own right. The Seventh Seal Court, in the tower over the seventh seal, rules on Depths permits, claims, seals and quarantines.\nLaw: the Guild's. Guild courts try crimes and disputes; Guild wardens keep the streets. The city extradites no one and honors no outside writ, warrant, bounty or debt claim.\nEvery great power wants Auvoth; none can take it without the others uniting against it and the Guild declaring a Withdrawal. Red line: foreign troops inside the walls. The Sealwardens hold the descents.\nFood: too far north to farm, Auvoth eats from the Depths; Guild-licensed provisioner crews bring the Depths harvest up every day, and whoever holds the gates holds the bread.\nVisitors notice: lamps that never go out, Guild badges everywhere, how expensive everything is. Locals complain: adventurers who die owing money; crowns that want the city without its dead.\nThe Guild auctions its tithe and Sealwarden salvage at the Pale Market monthly; crowns bid through agents.\nIn August 611 the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine.\nBoneglass Yard makes gear to measure from what crews bring up, such as hide, bone and pearl-shell; Outer Lamps stalls sell rope, lamps, dried game and such."
 			},
 			{
 				"title": "Auvoth Depths",
@@ -10943,7 +11440,7 @@
 					"Knight Quarter",
 					"Civic Ward"
 				],
-				"text": "Highmark Capital: imperial throne city; walls within walls on a hill above the Marrow River, banners on every tower, heralds crying news in every square. The Iron Archive lies beneath Crown Keep.\nRule: the throne, through the Diet, War Office and city prefect. Each office wants its own seal; the wrong one sends you back down the hill.\nLaw: sumptuary laws are enforced: commoners wear no noble colours, carry no sword in town without a licence and kneel to passing nobles. Doubting the Dawn-King, whose portrait hangs everywhere, is close to treason.\nComing and going: trunk roads, with relay riders, to Thousand Sails and the Holy City; lesser ones to Barak Freeport, Valecrown, Eastvale, Oathmere and Iron Guard Fortress. The river takes small boats only. Gates close at dusk.\nWards: Crown Keep (palace, Diet, War Office), Noble Heights (walled estates, tailors), Knight Quarter (barracks, tilting yards, armourers), Civic Ward (tax courts, guildhalls, tenements, common lodging).\nLiving here: the great give most of the work, stitching liveries or copying writs; the Crown Mint strikes coin. Steel is Ironanvil's; grain comes by cart.\nVisitors notice: bells, soldiers everywhere, prices that climb with every war. Locals complain: tax farmers, nobles' street duels, wages that never keep up."
+				"text": "Highmark Capital: imperial throne city; walls within walls on a hill above the Marrow River, heralds in every square. The Iron Archive lies beneath Crown Keep.\nRule: the throne, through the Diet, War Office and city prefect. Each office wants its own seal.\nLaw: sumptuary laws are enforced: commoners wear no noble colours, carry no sword in town without a licence and kneel to passing nobles. Doubting the Dawn-King, whose portrait hangs everywhere, is close to treason.\nComing and going: trunk roads, with relay riders, to Thousand Sails and the Holy City; lesser ones to Barak Freeport, Valecrown, Eastvale, Oathmere and Iron Guard Fortress. The river takes small boats only. Gates close at dusk.\nWards: Crown Keep (palace, Diet, War Office), Noble Heights (walled estates, tailors), Knight Quarter (barracks, tilting yards), Civic Ward (tax courts, guildhalls, tenements, common lodging).\nLiving here: most work is stitching liveries or copying writs; the Crown Mint strikes coin. Steel is Ironanvil's; grain comes by cart.\nVisitors notice: soldiers everywhere, prices that climb with every war. Locals complain: tax farmers, nobles' street duels, wages that never keep up.\nKnight Quarter Armoury sells such things as mail, helmets and saddle tack, and asks for a licence before showing a sword."
 			},
 			{
 				"title": "Thousand Sails",
@@ -10957,14 +11454,14 @@
 					"Kettle Row",
 					"Westgate"
 				],
-				"text": "Thousand Sails: capital of the River Confederacy in all but name, council seat and river-fleet hub, on islands and quays where the Grand Vein meets the Ledger River; masts thick as a forest. What moves between the Highmark road, the Ledger towns and the eastern sea is weighed, taxed, sold or argued over here.\nRule: the River Council, slowly and by vote, at Council Quay. Delegates, merchant houses and halfling guilds trade votes openly. Between votes the toll judges, lockmasters and river admirals each run their own ground, and a paper from one is not always honoured by the next.\nLaw: contracts first. A sealed and witnessed paper is enforced on anyone, a spoken promise on no one. The Quay Watch holds the bridges, locks and gates for the Council and looks hardest where a toll is owed; the houses on Charter Rise keep their own guards; poor wards settle their own quarrels until the trouble touches cargo.\nComing and going: by boat through Lockhead, by land through Westgate. Goods pay toll both ways, and the land gate is chained at dusk.\nWards: Council Quay (government, courts), Grand Bazaar (trade), Charter Rise (wealth, foreign agents), River Yard (the fleet), Lockhead (locks, barges), Kettle Row (halflings, food, beds), Westgate (carters), Hulkrow (the poor).\nLiving here: everything is for sale; every sale is witnessed and every coin weighed. Work by the day on the quays, by the voyage on the barges, by contract for the rest. News from every river arrives here first, and criers read the votes aloud.\nVisitors notice: noise at every hour, the smell of fish and tar, a dozen tongues on one bridge, halfling cooks on every corner. Locals complain: tolls, councillors who never agree, fevers that start in Hulkrow."
+				"text": "Thousand Sails: capital of the River Confederacy in all but name, council seat and river-fleet hub, on islands and quays where the Grand Vein meets the Ledger River. What moves between the Highmark road, the Ledger towns and the eastern sea is weighed, taxed, sold or argued over here.\nRule: the River Council, slowly and by vote, at Council Quay. Delegates, merchant houses and halfling guilds trade votes openly. Between votes toll judges, lockmasters and river admirals run their own ground, and a paper from one is not always honoured by the next.\nLaw: contracts first. A sealed and witnessed paper is enforced on anyone, a spoken promise on no one. The Quay Watch holds the bridges, locks and gates for the Council and looks hardest where toll is owed; the houses on Charter Rise keep their own guards; poor wards settle their own quarrels until the trouble touches cargo.\nComing and going: by boat through Lockhead, by land through Westgate. Goods pay toll both ways, and the land gate is chained at dusk.\nWards: Council Quay (government, courts), Grand Bazaar (trade), Charter Rise (wealth, foreign agents), River Yard (the fleet), Lockhead (locks, barges), Kettle Row (halflings, food, beds), Westgate (carters), Hulkrow (the poor).\nLiving here: everything is for sale; every sale is witnessed and every coin weighed. Work goes by the day on the quays, by the voyage on the barges. News from every river arrives here first, and criers read the votes aloud.\nVisitors notice: noise at every hour, fish and tar, a dozen tongues on one bridge. Locals complain: tolls, councillors who never agree, fevers that start in Hulkrow.\nGrand Bazaar stalls sell nearly anything, such as clothes, tents, lamps and wine; the River Yard lofts sell spare rope and sailcloth once the fleet is served."
 			},
 			{
 				"title": "Hulkrow",
 				"keys": [
 					"Hulkrow"
 				],
-				"text": "Hulkrow: the poorest ward of Thousand Sails. Crooked lanes run from the tannery corner and the tallow yards down to the old fish-steps, and past them dead barges are moored together as floating slums.\nWho lives here: rag-pickers, dock hands between jobs, the sick, debtors, Hollow-born, and people who do not want to be found. An alms-house throws crusts over its wall.\nRule: none that anyone voted for. The Council remembers Hulkrow when a fever starts; then the bridges are planked shut, the Watch stands on the far side, and lime-carts and dead-carts are sent in until the drivers stop coming. The rest of the city goes on trading within earshot.\nTrade: rags, bones, nails, stolen cargo and silence. Smugglers use the dead lanes and fish-steps because nobody here talks to the Watch, and everybody here can be bought by someone."
+				"text": "Hulkrow: the poorest ward of Thousand Sails. Crooked lanes run from the tannery corner and the tallow yards down to the old fish-steps, and past them dead barges are moored together as floating slums.\nWho lives here: rag-pickers, dock hands between jobs, the sick, debtors, Hollow-born, and people who do not want to be found. An alms-house throws crusts over its wall.\nRule: none that anyone voted for. The Council remembers Hulkrow when a fever starts; then the bridges are planked shut, the Watch stands on the far side, and lime-carts and dead-carts are sent in until the drivers stop coming. The rest of the city goes on trading within earshot.\nTrade: rags, bones, nails, stolen cargo and silence. Smugglers use the dead lanes and fish-steps because nobody here talks to the Watch, and everybody here can be bought by someone.\nThe Rag Barge, moored by the fish-steps, sells old clothes, nails, pots and the like by one lantern and never says whose they were."
 			},
 			{
 				"title": "Ledgerford",
@@ -10975,7 +11472,7 @@
 					"Debtors' Steps",
 					"Debtors’ Steps"
 				],
-				"text": "Ledgerford: the Confederacy's northern banking city on the Ledger River, all stone counting-houses, guarded vaults and clerks in black. It issues the bank notes the wealthy carry and holds more Highmark debt than anyone.\nRule: Council law on paper, the great banks in practice; few cross a house that can call in their loan.\nLaw: coin is weighed before it is counted. Clipped pieces are refused or discounted; counterfeiters hang. Unpaid debt ends in seizure, then bondage.\nComing and going: river barges, many loaded at Northbarge just downstream. The bastion road runs north to Frostgate and Shorn; another road leads southwest by Ninebarge Crossing. In deep winter the upper river freezes and sledges take over.\nWards: Vault Row (the great banks), Assay Hall (coin weighed, notes honored or refused), Debtors' Steps (auctions of debts, collateral and bondfolk).\nLiving here: desks, scales, guard posts and porters' yokes. The Retort Guild licenses alchemists and sells healing draughts. December, when debts fall due, is the hardest month.\nVisitors notice: the quiet, the guards, how carefully everyone speaks of money. Locals complain: crowns that borrow and never repay, Grey Ledger agents buying debts at the Steps, how hard it is to stay solvent in a city that counts everything."
+				"text": "Ledgerford: the Confederacy's northern banking city on the Ledger River, all stone counting-houses, guarded vaults and clerks in black. It issues the bank notes the wealthy carry and holds more Highmark debt than anyone.\nRule: Council law on paper, the great banks in practice; few cross a house that can call in their loan.\nLaw: coin is weighed before it is counted. Clipped pieces are refused or discounted; counterfeiters hang. Unpaid debt ends in seizure, then bondage.\nComing and going: barges, many loaded at Northbarge just downstream. The bastion road runs north to Frostgate and Shorn; another southwest by Ninebarge Crossing. In deep winter the upper river freezes and sledges take over.\nWards: Vault Row (great banks), Assay Hall (coin weighed, notes honored or refused), Debtors' Steps (auctions of debts, collateral and bondfolk).\nLiving here: desks, scales and porters' yokes. The Retort Guild licenses alchemists and sells healing draughts. December, when debts fall due, is the hardest month.\nVisitors notice: the quiet, how carefully everyone speaks of money. Locals complain: crowns that borrow and never repay, Grey Ledger agents buying debts at the Steps.\nThe Assay Hall Exchange sells coin scales and trades in such things as mana stones and cores, judged for purity before you."
 			},
 			{
 				"title": "Holy City of Aurelion",
@@ -10991,7 +11488,7 @@
 					"Silent Cloisters",
 					"Pilgrim Courts"
 				],
-				"text": "Holy City of Aurelion: sacred capital of the Holy Dominion beside the Marrow, built around the First Brazier, the fire the Flamebearer lit, which has never gone out.\nRule: the High Pontiff and Conclave of Embers; the Dominion Chancellor runs everything practical, courts and granaries included.\nLaw: the Church's. The Inquest can arrest here, an otherworlder must be reported, necromancy burns and selling corpse-salts hangs. The faithful may not be enslaved; others may.\nComing and going: the trunk road north to Silvermark, the Highmark and Ember Roads south; the Marrow takes only small boats.\nWards: First Brazier (offerings), Cathedral of the Eternal Flame (petitions, doctrine), Ashen Steps (funerals), Sepulcher of Saints (tombs), Great Reliquary (guarded relics), College of Flame Theologians (clerics), Silent Cloisters (copyists, closed retreats), Pilgrim Courts (beds, shared meals, hearings).\nLiving here: healers, urn-makers, scribes, founders and bearers live off pilgrims and rites. Healing draughts are cheap, drink dear; grain comes by wagon.\nVisitors notice: ash on the wind, funerals at every hour, pilgrims of every realm. Locals complain: pilgrims, rents, Inquest agents who ask too many questions; quieter voices, the Conclave's split."
+				"text": "Holy City of Aurelion: sacred capital of the Holy Dominion beside the Marrow, built around the First Brazier, the fire the Flamebearer lit, which has never gone out.\nRule: the High Pontiff and Conclave of Embers; the Dominion Chancellor runs the rest, courts and granaries included.\nLaw: the Church's. The Inquest can arrest here, an otherworlder must be reported, necromancy burns and selling corpse-salts hangs. The faithful may not be enslaved; others may.\nComing and going: the trunk road north to Silvermark, the Highmark and Ember Roads south; the Marrow takes only small boats.\nWards: First Brazier (offerings), Cathedral of the Eternal Flame (petitions, doctrine), Ashen Steps (funerals), Sepulcher of Saints (tombs), Great Reliquary (guarded relics), College of Flame Theologians (clerics), Silent Cloisters (copyists, closed retreats), Pilgrim Courts (beds, shared meals, hearings).\nLiving here: healers, urn-makers, scribes, founders and bearers live off pilgrims and rites. Healing draughts are cheap, drink dear; grain comes by wagon.\nVisitors notice: ash on the wind, funerals at every hour. Locals complain: pilgrims, rents, Inquest questions and, quietly, the Conclave's split.\nStalls below the Ashen Steps sell urns, candles, mourning cloth and the like, and hush when a bier passes."
 			},
 			{
 				"title": "Ironanvil Citadel",
@@ -11000,7 +11497,7 @@
 					"Molten Core Great Forge",
 					"Hall of Names"
 				],
-				"text": "Ironanvil Citadel: principal dwarven forge-city, carved deep into the Dragonfang Mountains, and traditional seat of the Council Beneath Stone.\nRule: clan elders, by clan law. The Council meets here on treaties, defence, shared roads and dangerous depths, and elects a Thane-of-Thanes to speak for the Holds; nobody wears a crown.\nLaw: an oath sworn with a hand on the ancestor stones binds harder than any paper, and breaking one is a crime against the dead. Outsiders are held to their bargains just as strictly.\nComing and going: mule and foot from Gavrund, or from the Border Kingdoms through Kraghollow. Winter can shut Windcutter Pass for weeks, sometimes months.\nWards: Molten Core Great Forge (the never-cold central forge, the mint, masterwork and repairs); Hall of Names (ancestor stones of every clan).\nLiving here: smelting, smithing, armour, engraving, minting the silver most trusted on the continent. Masterwork arms are the pride of the place, ordered long ahead. Grain, timber, cloth and salt must be carried in.\nVisitors notice: heat, hammering that never stops, every dwarf able to recite their ancestors.\nLocals complain: grain prices, the Stone That Walks shifting their passes, the holds that went over to Ardelia."
+				"text": "Ironanvil Citadel: principal dwarven forge-city, carved deep into the Dragonfang Mountains, and traditional seat of the Council Beneath Stone.\nRule: clan elders, by clan law. The Council meets here on treaties, defence, shared roads and dangerous depths, and elects a Thane-of-Thanes to speak for the Holds; nobody wears a crown.\nLaw: an oath sworn with a hand on the ancestor stones binds harder than any paper, and breaking one is a crime against the dead. Outsiders are held to theirs as strictly.\nComing and going: mule and foot from Gavrund, or from the Border Kingdoms through Kraghollow. Winter can shut Windcutter Pass for weeks or months.\nWards: Molten Core Great Forge (never-cold central forge, mint, masterwork, repairs); Hall of Names (ancestor stones of every clan).\nLiving here: smelting, smithing, armour, engraving, minting the silver most trusted on the continent. Masterwork arms are ordered long ahead. Grain, timber, cloth and salt must be carried in.\nVisitors notice: heat, hammering that never stops, every dwarf able to recite their ancestors.\nLocals complain: grain prices, the Stone That Walks shifting their passes, the holds that went over to Ardelia.\nThe Citadel Forges sell plainer work off the rack, such as axes, helmets and shields, each with its maker's clan mark."
 			},
 			{
 				"title": "Battle Cry City",
@@ -11009,7 +11506,7 @@
 					"Muster Ground",
 					"Fire Circle"
 				],
-				"text": "Battle Cry City: council and Grand Muster city of the United Chieftainates, the beastfolk and orc clans' nearest thing to a capital, on the eastern plains.\nRule: the Chieftain Council at the Fire Circle: chiefs, war leaders, spirit speakers, elders and renowned scouts, with a High Chieftain to speak for them. Member clans keep their own law, so the Council persuades more than it orders.\nLaw: spoken aloud around the fire. A stranger is asked first whose guest they are, and the host answers for them. A guest under the fire's light is safe until dawn. A slaver on clan land has every clan for an enemy.\nComing and going: by hoof, foot and wheel. West through Redcliff Camp-Town to Mirage City; south to Fangmarket; south-west to Neshuwa; south-east to Hurrakai on the Barak Gulf.\nWards: Fire Circle (Council, law), Muster Ground (where the clans gather for war).\nLiving here: warbands, scouts and trackers find contracts, often from captains whose own cities would refuse them a room. Herd meat, hides, beadwork and plains mounts are cheap; steel, timber and flour come in by wagon and cost more.\nVisitors notice: scars worn proudly, deed-names called across streets, herds driven through the center. Locals complain: Vargate's slavers on the coast, the Council's slowness to call a Muster."
+				"text": "Battle Cry City: council and Grand Muster city of the United Chieftainates, the beastfolk and orc clans' nearest thing to a capital, on the eastern plains.\nRule: the Chieftain Council at the Fire Circle: chiefs, war leaders, spirit speakers, elders and scouts, with a High Chieftain to speak for them. Member clans keep their own law, so the Council persuades more than it orders.\nLaw: spoken aloud around the fire. A stranger is asked first whose guest they are, and the host answers for them. A guest under the fire's light is safe until dawn. A slaver on clan land has every clan for an enemy.\nComing and going: west through Redcliff Camp-Town to Mirage City; south to Fangmarket; south-west to Neshuwa; south-east to Hurrakai on the Barak Gulf.\nWards: Fire Circle (Council, law), Muster Ground (where the clans gather for war).\nLiving here: warbands, scouts and trackers find contracts, often from captains refused a room at home. Herd meat, hides, beadwork and plains mounts are cheap; steel, timber and flour come by wagon, dearer.\nVisitors notice: deed-names shouted across streets, herds in the center. Locals complain: Vargate's slavers on the coast, the Council's slowness to call a Muster.\nThe Muster Ground Market sells mounts, leather, dried meat and such; buyers ride, then haggle."
 			},
 			{
 				"title": "Abysswatch",
@@ -11018,7 +11515,7 @@
 					"Fleet Basin",
 					"Admiralty Rock"
 				],
-				"text": "Abysswatch: the Tidebound Covenant's council seat and naval command, a sea-fort city on a rock in open water.\nRule: the Tidal Council on Admiralty Rock, where sea-lords, fleet captains, harbor princes, island delegates and merchant admirals bargain over ships and convoys. Whoever has hulls in the basin is heard first.\nLaw: the fleet's. An arriving master declares ship, cargo and crew to a harbor officer before anyone goes ashore. Sailors keep order on the quays.\nComing and going: only by sea. Lanes run north to Saltcrown, south to Breakwater Hold, west to Tidesong Town and north-east to Deepbell Atoll. Merchantmen lie here waiting for company. The Leviathan Ribmaze is reached from here by a charted lane, under license and when the tide allows.\nWards: Admiralty Rock (Council, fleet command), Fleet Basin (warship docks, ropewalks).\nLiving here: rope, tar, sailcloth and crew lists feed most households. Timber, iron, cloth and bread grain are all shipped in, and a late convoy shows on the table. Rainwater is caught on every roof. Captains court Atlantean pilots and dread sailing without one.\nVisitors notice: the sea always loud, every second family in mourning, lost crews named but never counted aloud. Locals complain: the Black Trawl, Atlantis's reluctance with pilots, convoy taxes."
+				"text": "Abysswatch: the Tidebound Covenant's council seat and naval command, a sea-fort city on a rock in open water.\nRule: the Tidal Council on Admiralty Rock, where the Covenant's lords, captains and delegates bargain over ships and convoys. Whoever has hulls in the basin is heard first.\nLaw: the fleet's. An arriving master declares ship, cargo and crew to a harbor officer before anyone lands. Sailors keep order on the quays.\nComing and going: only by sea. Lanes run north to Saltcrown, south to Breakwater Hold, west to Tidesong Town and north-east to Deepbell Atoll. Merchantmen wait here for company. A charted lane leads to the Leviathan Ribmaze, under license and when the tide allows.\nWards: Admiralty Rock (Council, fleet command), Fleet Basin (warship docks, ropewalks).\nLiving here: rope, tar, sailcloth and crew lists feed most households. Timber, iron, cloth and grain are shipped in, and a late convoy shows on the table. Rainwater is caught on every roof. Captains dread sailing without an Atlantean pilot.\nVisitors notice: every second family in mourning, lost crews named but never counted aloud. Locals complain: the Black Trawl, Atlantis's reluctance with pilots, convoy taxes.\nFleet Basin Stores sells rope, tar, sailcloth, salt fish and such, by the fathom, the bolt or the barrel."
 			},
 			{
 				"title": "Osterhal",
@@ -11048,35 +11545,35 @@
 					"Barak Freeport",
 					"Barak"
 				],
-				"text": "Barak Freeport: Highmark's southern port, at the head of the Barak Gulf where the Belis River comes in. \"Freeport\" is a name, not independence. When it closes, prices jump within weeks in places that have never seen the sea.\nRule: the Empire's. Day to day, the customs men on the quays decide whose cargo moves and whose waits, and Belisar's traders flatter and curse them by turns.\nLaw: Highmark's, from the first plank ashore. Foreigners have only the rights their treaties bought; a beastfolk bargeman who is a full citizen upriver is second-class here. Captives are landed and sold openly.\nComing and going: barges run down from Belisar and crawl home against the current; no road follows the river. Ships take the long sea lane to Ropewind Quay. By land, one road goes to the capital and another to the pilgrims' town of Hallowden.\nLiving here: hands are hired by the tide, and a late ship means a hungry week for the porters. Highland grain off the barges keeps bread affordable; rope and sailcloth come in by sea. Dockside cooks sell fish stew from the pot, bring your own bowl.\nVisitors notice: chained captives led past stacked grain, river mud and salt on one wind, Ardelian crews who sleep aboard. Locals complain: cargo searches, rats, and newcomers asking what is free about it."
+				"text": "Barak Freeport: Highmark's southern port, at the head of the Barak Gulf where the Belis River comes in. \"Freeport\" is a name, not independence. When it closes, prices jump within weeks far inland.\nRule: the Empire's. Day to day, the customs men on the quays decide whose cargo moves and whose waits.\nLaw: Highmark's, from the first plank ashore. Foreigners have only the rights their treaties bought; a beastfolk bargeman who is a full citizen upriver is second-class here. Captives are landed and sold openly.\nComing and going: barges run down from Belisar and crawl home against the current; no road follows the river. Ships take the long sea lane to Ropewind Quay. By land, one road goes to the capital and another to Hallowden.\nLiving here: hands are hired by the tide, and a late ship means a hungry week for the porters. Highland grain off the barges keeps bread affordable; rope and sailcloth come in by sea. Dockside cooks sell fish stew from the pot, bring your own bowl.\nVisitors notice: chained captives, river mud and salt on one wind, Ardelian crews who sleep aboard. Locals complain: cargo searches and newcomers asking what is free about it.\nThe Long Chandlery on the sea quay sells things like tar, lamps and salt fish, and keeps its dear rope and sailcloth behind the counter."
 			},
 			{
 				"title": "Valecrown",
 				"keys": [
 					"Valecrown"
 				],
-				"text": "Valecrown: a noble seat in Highmark's farm country, on the road between the capital and Stoneford, with barns as tall as its chapels.\nRule: the noble house seated here. Most people only ever deal with its steward, who keeps the rent rolls and the keys of the estate stores. The crown's taxes are gathered by tax farmers, who collect more than is owed.\nLaw: the lord's, and his men enforce it. Bound tenants may not leave the land without leave, so a stranger in field clothes is asked whose he is. Poachers hang, and game on the lord's land is the lord's down to the hares.\nComing and going: grain wagons roll to the capital; riders and army stores pass the other way, to Stoneford and the Southmarch. The inns are good, and full by dusk whenever a company is marching.\nLiving here: ploughing, threshing, milling, carting, and service in the great house. Bread, flour and hay are cheap at the source. Steel, salt and sea fish arrive by road and are priced for it. Threshers are fed at the barn door, oldest hand first.\nVisitors notice: chaff on every sill, clean inn sheets, a whole lane going to its knees when a carriage turns in. Locals complain: rent, tithe and tax out of one harvest, and officers who leave without settling the stable bill."
+				"text": "Valecrown: a noble seat in Highmark's farm country, on the road between the capital and Stoneford.\nRule: the noble house seated here. Most people only ever deal with its steward, who keeps the rent rolls and the keys of the estate stores. Tax farmers gather the crown's taxes and collect more than is owed.\nLaw: the lord's, and his men enforce it. Bound tenants may not leave the land without leave, so a stranger in field clothes is asked whose he is. Poachers hang, and game on the lord's land is the lord's down to the hares.\nComing and going: grain wagons roll to the capital; riders and army stores pass the other way, to Stoneford and the Southmarch. The inns are good, and full by dusk whenever a company is marching.\nLiving here: ploughing, threshing, milling, carting, and service in the great house. Bread, flour and hay are cheap; steel, salt and sea fish come by road and are dear. Threshers are fed at the barn door, oldest hand first.\nVisitors notice: chaff on every sill, clean inn sheets, a whole lane going to its knees when a carriage turns in. Locals complain: rent, tithe and tax out of one harvest, and officers who leave without settling the stable bill.\nThe Steward's Barn sells farm produce such as flour, grain and hay; a clerk weighs every sack twice and never rounds down."
 			},
 			{
 				"title": "Eastvale",
 				"keys": [
 					"Eastvale"
 				],
-				"text": "Eastvale: market city of Highmark's eastern farmland, at the end of its own road from the capital. It deals in grain, livestock and the carts to move them.\nRule: imperial, and seldom looked in on. The estates own the fields and the tax farmers take their cut; inside the gates the guild citizens run the market, and their quarrels over pitches matter more to most people than anything the Diet says.\nLaw: the watch is quick over a short measure or a beast with a doubtful brand, slow over a tavern fight. Anyone selling an animal should be ready to say where it came from.\nComing and going: the capital road is the only highway. Past the last barns there are only farm lanes. With no river to float the harvest, whatever cannot walk goes by wheel, and autumn mud can hold up a whole string of wagons.\nLiving here: a family is in beasts or in wheels, and marries accordingly. Drovers sleep beside their herds; wheelwrights work by lamplight before harvest. Beef is cheap and nails are not, since iron comes by cart. In winter the yards mend axles and settle the year's debts.\nVisitors notice: cattle in the main street, axle grease, spare wheels stacked higher than the doors. Locals complain: buyers from the capital who wait for prices to drop, road tolls, news that comes late."
+				"text": "Eastvale: market city of Highmark's eastern farmland, at the end of its own road from the capital. It deals in grain, livestock and the carts to move them.\nRule: imperial, and seldom looked in on. The estates own the fields and the tax farmers take their cut; inside the gates the guild citizens run the market, and their quarrels over pitches matter more than anything the Diet says.\nLaw: the watch is quick over a short measure or a beast with a doubtful brand, slow over a tavern fight. Anyone selling an animal should be ready to say where it came from.\nComing and going: the capital road is the only highway; the rest are farm lanes. With no river, whatever cannot walk goes by wheel, and autumn mud can hold up a whole string of wagons.\nLiving here: a family is in beasts or in wheels, and marries accordingly. Wheelwrights work by lamplight before harvest. Beef is cheap and nails are not, since iron comes by cart. In winter the yards mend axles and settle the year's debts.\nVisitors notice: cattle in the main street, spare wheels stacked higher than the doors. Locals complain: buyers from the capital who wait for prices to drop, road tolls, news that comes late.\nThe Wheel Yard by the gate sells farm carts, wheels, axles and the like, and knocks the price down for a bag of old nails."
 			},
 			{
 				"title": "Coinwater",
 				"keys": [
 					"Coinwater"
 				],
-				"text": "Coinwater: the Confederacy's mint city, on the Ledger River between Thousand Sails and Reedmere. The realm's coin is struck here, and river freight is checked, listed and sealed.\nRule: the mint answers to the River Council and the city answers to the mint. Whatever touches neither coin nor cargo is left to the guilds to argue out.\nLaw: false coin means the rope, so a stranger carrying metal clippings or blank discs had better have a good story. Mint guards search first. In a quarrel over cargo, the sealed freight receipt is the first thing anyone asks to see.\nComing and going: three or four days by barge down to Thousand Sails, six to nine back against the current. A floodplain road with ferry crossings goes east to Ferrywake.\nLiving here: furnace hands, die-cutters, chest-makers, seal-cutters, tally clerks, barge loaders. Metal and charcoal come in by water, the metal under guard; grain and river fish are cheap off the boats. Mint workers shake out their clothes at the end of a shift, and the floor sweepings are sifted for silver.\nVisitors notice: hammering all day, smoke over the water, a scale on every counter, even the eel-seller's. Locals complain: being searched, carts that block a street and may not be asked about, Ledgerford's assayers doubting good coin."
+				"text": "Coinwater: the Confederacy's mint city, on the Ledger River between Thousand Sails and Reedmere. The realm's coin is struck here, and river freight is checked, listed and sealed.\nRule: the mint answers to the River Council and the city answers to the mint. The guilds argue out the rest.\nLaw: false coin means the rope, so a stranger carrying metal clippings or blank discs had better have a good story. Mint guards search first. In a quarrel over cargo, the sealed freight receipt is asked for first.\nComing and going: three or four days by barge down to Thousand Sails, six to nine back against the current. A floodplain road with ferries goes east to Ferrywake.\nLiving here: furnace hands, die-cutters, chest-makers, seal-cutters, tally clerks, barge loaders. Metal and charcoal come in by water, the metal under guard; grain and river fish are cheap off the boats. Mint workers shake out their clothes after a shift, and the floor sweepings are sifted for silver.\nVisitors notice: hammering all day, smoke over the water, a scale on every counter, even the eel-seller's. Locals complain: being searched, carts nobody may ask about, Ledgerford's assayers doubting good coin.\nChestmakers' Row sells work such as strongboxes and scales, and every lock is tried before a witness when it is sold."
 			},
 			{
 				"title": "Mirage City",
 				"keys": [
 					"Mirage City"
 				],
-				"text": "Mirage City: the pleasure city of the southern Confederacy, a river town of theatres, auctions and gambling on credit. Many come for one night; some stay to work it off.\nRule: theatre owners, auctioneers and the lenders behind the tables. They are rivals until something threatens the trade, and the Council seldom interferes while its taxes arrive.\nLaw: a signed gaming debt is a contract like any other, and contract labor is how the ruined pay. Judicial duels are fought by champions from the fencing houses; steel drawn in a tavern only brings the watch.\nDuelling Houses: House Daubrey teaches the single sword, House Lisle sword-and-dagger, and they have hated each other for a century.\nComing and going: the Mirage Ferry carries people, horses and wagons to and from Lowmarket Reach. Roads lead east to Redcliff Camp-Town and the clans, and northeast to Saltledger Quay.\nLiving here: players, fencers, cooks, card dealers, seamstresses, debt clerks. Wine and standing room are cheap; a quiet bed is not, least of all during a river festival.\nVisitors notice: streets asleep at noon and bright at midnight, criers who sell a tragedy and a lot of horses in the same breath. Locals complain: guests who slip away owing, fencing students looking for insults, festival crowds sleeping in doorways."
+				"text": "Mirage City: the pleasure city of the southern Confederacy, a river town of theatres, auctions and gambling on credit. Many come for one night; some stay to work it off.\nRule: theatre owners, auctioneers and the lenders behind the tables. Rivals until the trade is threatened; the Council seldom interferes while its taxes arrive.\nLaw: a signed gaming debt is a contract like any other, and contract labor is how the ruined pay. Judicial duels are fought by champions from the fencing houses; steel drawn in a tavern only brings the watch.\nDuelling Houses: House Daubrey teaches the single sword, House Lisle sword-and-dagger, and they have hated each other for a century.\nComing and going: the Mirage Ferry runs to Lowmarket Reach. Roads lead east to Redcliff Camp-Town and the clans, and northeast to Saltledger Quay.\nLiving here: players, fencers, cooks, card dealers, seamstresses, debt clerks. Wine and standing room are cheap; a quiet bed is not.\nVisitors notice: streets asleep at noon and bright at midnight, criers who sell a tragedy and a lot of horses in the same breath. Locals complain: guests who slip away owing and fencing students looking for insults.\nThe Tiring House behind the theatres sells finery such as gowns and cloaks, new or stage-worn, and gives credit until morning."
 			},
 			{
 				"title": "Saltledger Quay",
@@ -11084,28 +11581,28 @@
 					"Saltledger Quay",
 					"Saltledger"
 				],
-				"text": "Saltledger Quay: the estuary port where the Grand Vein runs out into the Saltreach and cargo changes from river barge to sea ship. Salt, fish and customs pay for everything.\nRule: the customs officers say what may land, the pilots say what may sail, and the merchants spend their days keeping both sweet.\nLaw: cargo is declared before it is unloaded, and harbor dues come before excuses. Pilots work by written contract. Untaxed salt is the everyday crime here; officers prod sacks, bedding and fish barrels for it.\nComing and going: upriver by barge to Floodbell, by Canalspur to the canals, or up the channel to Marshledger. A chain ferry crosses the head of the Saltreach. The sea lane runs to Tidesong Town, and a lesser road southwest to Mirage City. Ships wait on the tide.\nLiving here: raking salt, gutting and packing fish, mending nets, making barrels, hauling between hulls. Fish and salt cost little; timber, flour and rope come down the river. Sailors pour the Sea God a mouthful before they leave, and nobody whistles below deck.\nVisitors notice: white crust on ropes and windowsills, gulls, boats leaning in the mud at low water. Locals complain: split hands, customs queues, pilots who find new dangers whenever a fee is discussed."
+				"text": "Saltledger Quay: the estuary port where the Grand Vein runs out into the Saltreach and cargo changes from river barge to sea ship. Salt, fish and customs pay for everything.\nRule: the customs officers say what may land, the pilots say what may sail, and the merchants keep both sweet.\nLaw: cargo is declared before it is unloaded, and harbor dues come before excuses. Pilots work by written contract. Untaxed salt is the everyday crime; officers prod sacks, bedding and fish barrels for it.\nComing and going: upriver by barge to Floodbell, by Canalspur to the canals, or up the channel to Marshledger. A chain ferry crosses the head of the Saltreach. The sea lane runs to Tidesong Town, and a road southwest to Mirage City.\nLiving here: raking salt, gutting and packing fish, mending nets, making barrels, hauling between hulls. Fish and salt cost little; timber, flour and rope come down the river. Sailors pour the Sea God a mouthful before they leave, and nobody whistles below deck.\nVisitors notice: white crust on ropes and windowsills, boats leaning in the mud at low water. Locals complain: split hands, customs queues, pilots who find new dangers whenever a fee is discussed.\nThe Net Loft on the tide quay sells such things as nets, barrels and salt, each sack with its customs seal showing."
 			},
 			{
 				"title": "Pearlbank",
 				"keys": [
 					"Pearlbank"
 				],
-				"text": "Pearlbank: a Confederacy city near the head of the Saltreach, where canal, river channel and plains road meet. It deals in pearls, fish and whatever the Chieftainates send to market.\nRule: the pearl merchants and wharf owners have the loudest voices, though they listen when clan traders threaten to take their hides and horses elsewhere.\nLaw: Confederacy contracts hold inside the city and mean little on clan land, which begins close by. Prudent traders seal a bargain on paper and then speak it aloud before clan witnesses. Dealers in bondfolk keep off the plains road, since the clans will not have slavers on their ground.\nComing and going: the Pearlbank Canal to Canalspur, the channel to Marshledger, the road to Windconflux City, and a floodplain road with ferries to Ferrywake. Pilgrims and envoys take the short road to Ancestral Spirit Mesa.\nLiving here: diving, shell-opening, pearl sorting, fishing, towing barges, stabling. Hides and fish are plentiful; iron, wine and good timber arrive by canal. Pearls are judged by morning light, so buyers rise early.\nVisitors notice: shell grit underfoot, beastfolk and halflings haggling at full voice, couriers' horses steaming outside the taverns. Locals complain: divers' bad ears, hides stacked upwind, canal tolls, the price of wine."
+				"text": "Pearlbank: a Confederacy city near the head of the Saltreach, where canal, river channel and plains road meet. It deals in pearls, fish and whatever the Chieftainates send to market.\nRule: the pearl merchants and wharf owners have the loudest voices, but they listen when clan traders threaten to go elsewhere.\nLaw: Confederacy contracts hold inside the city and mean little on clan land, which begins close by. Prudent traders seal a bargain on paper, then speak it before clan witnesses. Dealers in bondfolk keep off the plains road, since the clans will not have slavers on their ground.\nComing and going: the Pearlbank Canal to Canalspur, the channel to Marshledger, the road to Windconflux City, and a floodplain road with ferries to Ferrywake. Pilgrims and envoys take the short road to Ancestral Spirit Mesa.\nLiving here: diving, shell-opening, pearl sorting, fishing, towing barges, stabling. Hides and fish are plentiful; iron, wine and good timber arrive by canal. Pearls are judged by morning light.\nVisitors notice: shell grit underfoot, beastfolk and halflings haggling at full voice. Locals complain: divers' bad ears, hides stacked upwind, canal tolls, the price of wine.\nThe Shell Market on the wharf sells pearls at first light, then the likes of fresh fish, clan hides and harness."
 			},
 			{
 				"title": "Ashmere, the city",
 				"keys": [
 					"Ashmere"
 				],
-				"text": "Ashmere, the city: royal capital of the Kingdom of Ashmere, west of the Holy City, grown rich on grain, candles, relic craft and funerals.\nRule: the Crown, with a royal council where senior clergy hold influential seats. The Church does not rule, but it shapes burial, marriage and charity, and its Inquest can arrest.\nLaw: crown judges and churchmen both claim the mixed cases, so a quarrel over a grave can wait months. Flame-banner riders ask strangers whose law they keep. On necromancy the two sides never differ. Heirs get nothing from a court until the death is in the parish register.\nComing and going: no trunk road. Country roads run to Candlewick and Flamewatch Keep in the west, Embercourt in the east, Misericord and Peregrine Toll in the south, Saint Orven's Ford in the north; pilgrims for the Holy City go by Gravewarden Hold.\nLiving here: chandlers, relic-carvers, coffin-joiners and hired mourners always have work. Candles and Church herbs are easy to buy, ale is dear. On fasting days cookshops stay shuttered and pies change hands at the back door.\nVisitors notice: warm wax on the air, ash-marked foreheads at market, a light in every window on the dead days. Locals complain: tithe on top of crown tax, two sets of clerks for one dispute, cousins ruined by a handsome funeral."
+				"text": "Ashmere, the city: royal capital of the Kingdom of Ashmere, west of the Holy City, grown rich on grain, candles, relic craft and funerals.\nRule: the Crown, with a royal council where senior clergy hold influential seats. The Church does not rule, but it shapes burial, marriage and charity, and its Inquest can arrest.\nLaw: crown judges and churchmen both claim the mixed cases, so a quarrel over a grave can wait months. Flame-banner riders ask strangers whose law they keep. On necromancy the two agree. Heirs get nothing until the death is in the parish register.\nComing and going: no trunk road. Country roads run to Candlewick and Flamewatch Keep in the west, Embercourt in the east, Misericord and Peregrine Toll in the south, Saint Orven's Ford in the north; pilgrims for the Holy City go by Gravewarden Hold.\nLiving here: chandlers, relic-carvers, coffin-joiners, hired mourners. Ale is dear. On fasting days cookshops stay shuttered and pies change hands at the back door.\nVisitors notice: ash-marked foreheads at market, a light in every window on the dead days. Locals complain: tithe on top of crown tax, two clerks for one dispute, cousins ruined by a handsome funeral.\nChandlers' Row sells candles, lamp oil, medicinal herbs and the like, and stays open late on the eve of a dead day."
 			},
 			{
 				"title": "Valegard, the city",
 				"keys": [
 					"Valegard"
 				],
-				"text": "Valegard, the city: capital of the horse duchy, in settled farm country between the Border Kingdoms and Highmark. Both hold treaties with it; envoys wanting more are fed well and politely refused.\nRule: the duke or duchess, through landed houses, cavalry estates and fortress captains. A family's weight is counted in bloodlines, bridges and herds.\nLaw: the bridge courts judge tolls and crossings; whoever brings goods or armed followers over a duchy bridge may have to account for them. Harm to a herd is everybody's business. Church questioners may ask; they cannot seize.\nComing and going: Northwall and Harrowfield to the north, Elmbastion and Thornkeep to the north-west, Davenford and Ledgerford to the north-east, Tarnby to the south for the Last Wall Road. Droves have the middle of the street, people the edges.\nLiving here: work for grooms, farriers, saddlers, drovers and wool-combers. Bread, oats and hay are cheap; steel and fine cloth come by road. Cavalry remounts are the market's pride; a seller recites the dam's line before naming a price. Noble houses bring up fosterlings from other courts.\nVisitors notice: hooves before dawn, wool grease on every handshake. Locals complain: fair-time crowds, tax granaries that fill first, captains asking to borrow the cavalry."
+				"text": "Valegard, the city: capital of the horse duchy, in settled farm country between the Border Kingdoms and Highmark. Both hold treaties with it; envoys wanting more are politely refused.\nRule: the duke or duchess, through landed houses and fortress captains. A family's weight is counted in bloodlines, bridges and herds.\nLaw: the bridge courts judge tolls and crossings; goods and armed followers on a duchy bridge may have to be accounted for. Harm to a herd is everybody's business. Church questioners may ask; they cannot seize.\nComing and going: Northwall and Harrowfield to the north, Elmbastion and Thornkeep to the north-west, Davenford and Ledgerford to the north-east, Tarnby to the south for the Last Wall Road. Droves have the middle of the street, people the edges.\nLiving here: work for grooms, farriers, saddlers, drovers and wool-combers. Bread, oats and hay are cheap; steel and fine cloth come by road. Cavalry remounts are the market's pride; a seller recites the dam's line before naming a price.\nVisitors notice: hooves before dawn, wool grease on every handshake. Locals complain: tax granaries that fill first, captains asking to borrow the cavalry.\nBridle Street sells saddles, harness, wool blankets and the like; its saddlers ask to see the horse before they measure."
 			},
 			{
 				"title": "Silvermark Commandery",
@@ -11113,28 +11610,28 @@
 					"Silvermark Commandery",
 					"Silvermark"
 				],
-				"text": "Silvermark Commandery: headquarters city of the Order of the Silver Mark, on the trunk road a few days' walk north of the Holy City. Word of risen dead is brought here first, and pilgrims come to travel behind the Order's banner.\nRule: the Grand Commander and chapter. A baker with a grievance takes it to the same knights who plan the patrols.\nLaw: chapter law, enforced by the Order itself. Expect questions about bones, relics or burial papers in your baggage, and no mercy for grave-robbers. In plague time a cordon shuts the road. An Inquest agent must persuade the chapter before anyone is taken.\nComing and going: south to the Holy City, north to Wallwright Hall, with side roads to Relicrest, Stirrup Crossing, Brightspur, Pilgrim's Shield and Saint Cadel's Rest. Relic wagons leave under guard.\nLiving here: armourers, lantern-makers, cooks, laundresses and stable hands keep the patrols on the road. Bandages and herbs cost little, drink more; flour and iron arrive by cart, tack from Brightspur. Families leave a lamp on the sill for a rider who is overdue.\nVisitors notice: white surcoats on the washing lines, lamp oil and vinegar, carts of shrouds kept ready. Locals complain: drill at first light, stock spoiling behind a cordon, pilgrims who set out alone and need fetching back."
+				"text": "Silvermark Commandery: headquarters city of the Order of the Silver Mark, on the trunk road a few days' walk north of the Holy City. Word of risen dead is brought here first, and pilgrims come to travel behind the Order's banner.\nRule: the Grand Commander and chapter, over bakers as over knights.\nLaw: chapter law, enforced by the Order itself. Expect questions about bones, relics or burial papers in your baggage, and no mercy for grave-robbers. In plague time a cordon shuts the road. An Inquest agent must persuade the chapter before anyone is taken.\nComing and going: south to the Holy City, north to Wallwright Hall, with side roads to Relicrest, Stirrup Crossing, Brightspur, Pilgrim's Shield and Saint Cadel's Rest. Relic wagons leave under guard.\nLiving here: armourers, lantern-makers, cooks, laundresses and stable hands keep the patrols on the road. Drink is dear; flour and iron arrive by cart, tack from Brightspur. Families leave a lamp on the sill for a rider who is overdue.\nVisitors notice: white surcoats on the washing lines, lamp oil and vinegar, carts of shrouds. Locals complain: stock spoiling behind a cordon, pilgrims who set out alone and need fetching back.\nThe Lantern Court by the gate sells lanterns, cheap bandages, herbs and the like; the patrols are served first."
 			},
 			{
 				"title": "Shorn",
 				"keys": [
 					"Shorn"
 				],
-				"text": "Shorn: ducal capital of Shornmarch and the Confederacy's northern bastion, a walled hill town of grey stone, steep roofs and stacked firewood where the road from Ledgerford turns toward Auvoth.\nRule: the Duke, who commands the levies, the forts and the land courts. The River Council votes the forts their money and keeps trying to have a say in the levies.\nLaw: Confederacy contracts hold here, but the garrison keeps the peace and settles most quarrels on the spot. Poachers are flogged; a deserter finds no friend in any tavern.\nComing and going: no river reaches the town. Barges stop at Frostgate lock, two or three days' walk south; everything after that comes by wagon, or by sledge once the snow packs. Northbound convoys form up at first light for Varnhold Watch.\nLiving here: garrison work, carting, smithing, mending harness, boarding travellers. Wool, mutton and firewood are local; cold iron and blue coal come down from Greyvein Camp, an easy morning's walk. Flour, wine and bandages are dear.\nVisitors notice: coal smoke, boots left steaming by every door, signal posts on the ridges, and how quiet the hill folk are beside other Confederates.\nLocals complain: Council pay that comes late, clerks who would trade the levies away, strangers bound for Auvoth filling every bed."
+				"text": "Shorn: ducal capital of Shornmarch and the Confederacy's northern bastion, a walled hill town of grey stone and steep roofs where the road from Ledgerford turns toward Auvoth.\nRule: the Duke, who commands the levies, the forts and the land courts. The River Council votes the forts their money and keeps trying to have a say in the levies.\nLaw: Confederacy contracts hold here, but the garrison keeps the peace and settles most quarrels on the spot. Poachers are flogged; a deserter finds no friend in any tavern.\nComing and going: no river reaches the town. Barges stop at Frostgate lock, two or three days' walk south; after that it is wagons, or sledges once the snow packs. Northbound convoys form up at first light for Varnhold Watch.\nLiving here: garrison work, carting, smithing, mending harness, boarding travellers. Wool, mutton and firewood are local; cold iron and blue coal come down from Greyvein Camp, an easy morning's walk. Flour, wine and bandages are dear.\nVisitors notice: coal smoke, signal posts on the ridges, and how quiet the hill folk are beside other Confederates.\nLocals complain: Council pay that comes late, strangers filling every bed.\nThe Convoy Stores by the north gate sell wool blankets, boots, blue coal, cold-iron blades and the like, and open before dawn."
 			},
 			{
 				"title": "Thornkeep",
 				"keys": [
 					"Thornkeep"
 				],
-				"text": "Thornkeep: capital of Thornvale, one of the four Border Kingdoms, a crown seat of timber and stone in the pinewoods, with a beacon kept ready above its roofs.\nRule: the crown of Thornvale, inside its own borders only. No king or queen rules the whole alliance; when the border council sits here, the other crowns' envoys argue as equals.\nLaw: the crown's garrison enforces it. Letting a beacon go out, or lighting one falsely, is spoken of the way other towns speak of murder. Fostered royal children from the allied courts live here as hostages, well treated and never unwatched.\nComing and going: the long road from Valegard by way of Elmbastion; the Thornroad south through the trees to Mosskar; rougher tracks to Redspire, Coldwick and Furuvord.\nLiving here: felling, sawing, trapping, tanning, and a turn on the beacons for everyone. Furs and timber are plentiful. Grain is hauled from kinder country and counted into the winter stores.\nVisitors notice: resin and wet hides on the air, oatcakes pressed on them before their names are asked, talk that halts whenever someone looks toward the hill.\nLocals complain: beacon duty in sleet, levies called at harvest, Highmark envoys with generous gifts. Some winters a frost fair makes up for it."
+				"text": "Thornkeep: capital of Thornvale, one of the four Border Kingdoms, a crown seat of timber and stone in the pinewoods, with a beacon kept ready above its roofs.\nRule: the crown of Thornvale, inside its own borders only. No king or queen rules the whole alliance; when the border council sits here, the other crowns' envoys argue as equals.\nLaw: the crown's garrison enforces it. Letting a beacon go out, or lighting one falsely, is spoken of the way other towns speak of murder. Fostered royal children from the allied courts live here as hostages, well treated and never unwatched.\nComing and going: the long road from Valegard by way of Elmbastion; the Thornroad south through the trees to Mosskar; tracks to Redspire, Coldwick and Furuvord.\nLiving here: felling, sawing, trapping, tanning. Furs and timber are plentiful. Grain is hauled in and counted into the winter stores.\nVisitors notice: resin and wet hides on the air, oatcakes pressed on them before their names are asked, talk that halts whenever someone looks toward the hill.\nLocals complain: beacon duty in sleet, levies called at harvest, Highmark envoys with generous gifts. Some winters a frost fair makes up for it.\nThe Pelt Hall sells furs, boots, leather coats and such, and gives each pelt's trapper by name."
 			},
 			{
 				"title": "Redspire, the city",
 				"keys": [
 					"Redspire"
 				],
-				"text": "Redspire: crown city of the small kingdom that shares its name, in the Border Kingdoms' south-west, where the Last Wall Road comes up from Highmark.\nRule: the crown of Redspire, sovereign at home and one voice of four in the alliance. Much of court business is grain, fodder and remounts, so the keepers of the winter stores are courted harder than the nobles.\nLaw: crown guards watch the market and the southern gate, where riders out of Highmark are asked their errand twice. Stealing from the winter stores shames a whole household. A guest is owed shelter in foul weather, even one nobody likes.\nComing and going: Thornwall Redoubt lies many days south by frontier road. Skjoldgard, a day off, is the nearest refuge in bad weather; Thornkeep is several days east, and Elderwall, to the west, leads on to the dwarven pass.\nLiving here: horse-breaking, farriery, weaving, salting meat, riding for the beacons. Wool and furs sell readily; southern cloth and wine are dear. Children know every beacon signal by heart.\nVisitors notice: saddled horses waiting day and night, wool drying on every rail, horse-meat stew in a bad winter.\nLocals complain: mud, Highmark horse-buyers who want to see the winter stores, and being sent to look at the next hill each time a beacon is tested."
+				"text": "Redspire: crown city of the small kingdom that shares its name, in the Border Kingdoms' south-west, where the Last Wall Road comes up from Highmark.\nRule: the crown of Redspire, sovereign at home and one voice of four in the alliance. Much of court business is grain, fodder and remounts, so the keepers of the winter stores are courted harder than the nobles.\nLaw: crown guards watch the market and the southern gate, where riders out of Highmark are asked their errand twice. Stealing from the winter stores shames a whole household. A guest is owed shelter in foul weather.\nComing and going: Thornwall Redoubt lies many days south by frontier road. Skjoldgard, a day off, is the nearest refuge; Thornkeep is several days east, and Elderwall, to the west, leads on to the dwarven pass.\nLiving here: horse-breaking, farriery, weaving, salting meat, riding for the beacons. Southern cloth and wine are dear. Children know every beacon signal by heart.\nVisitors notice: saddled horses waiting day and night, wool drying on every rail.\nLocals complain: Highmark horse-buyers who want to see the winter stores, and being sent to look at the next hill each time a beacon is tested.\nThe Riders' Market by the southern gate sells wool blankets, furs, salt meat and such, packed to fit behind a saddle."
 			},
 			{
 				"title": "Deepmantle Hold",
@@ -11142,14 +11639,14 @@
 					"Deepmantle Hold",
 					"Deepmantle"
 				],
-				"text": "Deepmantle Hold: dwarven clanhold city in the northern Holds, cut around veins of mithril, far north of Ironanvil Citadel.\nRule: the hold's own elders, under clan law. The Council Beneath Stone is heard on treaties and dangerous depths; the daily business of shafts and shares is settled at home.\nLaw: hold guards mind the mine mouths, and a stranger who wanders past a marked door is walked back, searched and questioned by someone very patient. The tunnel to Deepmantle Hollow, days away, is clan-sealed. Too many questions about it bring an elder to the table.\nComing and going: two weeks or more on foot from the Citadel. Thuldhak, to the west, sends cut stone and ore; the road from Runebasin climbs in from the south-west.\nLiving here: digging, sorting, shoring, assaying, fine metalwork. Tools and steel cost less than in the lowlands. Bread, cloth, salt and sound timber have a long way to come and are priced for it. Shifts are called by struck stone, and families eat by the shift, not the sun.\nVisitors notice: cold air breathing from the shafts, pale dust in every beard, lamps hooded near the sorting tables, boots brushed out over a tray at the door.\nLocals complain: thin seams, late mule trains, and lowlanders who think mithril is shovelled up like gravel."
+				"text": "Deepmantle Hold: dwarven clanhold city in the northern Holds, cut around veins of mithril, far north of Ironanvil Citadel.\nRule: the hold's own elders, under clan law. The Council Beneath Stone is heard on treaties and dangerous depths; shafts and shares are settled at home.\nLaw: hold guards mind the mine mouths, and a stranger who wanders past a marked door is walked back, searched and questioned by someone very patient. The tunnel to Deepmantle Hollow, days away, is clan-sealed. Too many questions about it bring an elder to the table.\nComing and going: two weeks or more on foot from the Citadel. Thuldhak, to the west, sends cut stone and ore; the road from Runebasin climbs in from the south-west.\nLiving here: digging, sorting, shoring, assaying, fine metalwork. Tools and steel cost less than in the lowlands. Bread, cloth, salt and sound timber come far and are dear. Shifts are called by struck stone, and families eat by the shift, not the sun.\nVisitors notice: cold air breathing from the shafts, pale dust in every beard, lamps hooded near the sorting tables.\nLocals complain: thin seams, late mule trains, and lowlanders who think mithril is shovelled up like gravel.\nThe Tray Door sells steel tools, knives, fine metalwork and such, and brushes buyers' boots over a tray for dust."
 			},
 			{
 				"title": "Grimbarrow",
 				"keys": [
 					"Grimbarrow"
 				],
-				"text": "Grimbarrow: dwarven mining city in the western Holds, well beyond Ironanvil Citadel, a plain, loud place where ore carts have the right of way.\nRule: elders and clan law. What a newcomer meets first is the mine contract: who digs, how deep, for what share, and who brings the body up.\nLaw: terms are read aloud before witnesses and kept to the word. Shirking on a shoring gang is judged worse than theft, since a bad prop kills neighbours. Brawls end in a fine and a shift of hauling stone.\nComing and going: a road east to the Citadel, a week or more on foot, and a shorter one north-west to Runebasin. Anything from outside the mountains has already come days through the mountains on a mule's back.\nLiving here: ore, building stone, picks, wedges, chains and winches. A strong back finds work the same day, dwarf or not, though the best seams go to old crews. Iron goods are cheap; white bread is a feast-day food, and salt is locked up like silver.\nVisitors notice: grit between the teeth, the thump of hammer and wedge underfoot, washing hung indoors to keep it clean, miners touching the lintel on the way down.\nLocals complain: grain prices, worn rope, and Citadel smiths who put their mark on Grimbarrow metal and take the praise."
+				"text": "Grimbarrow: dwarven mining city in the western Holds, well beyond Ironanvil Citadel, a plain, loud place where ore carts have the right of way.\nRule: elders and clan law. What a newcomer meets first is the mine contract: who digs, how deep, for what share, and who brings the body up.\nLaw: terms are read aloud before witnesses and kept to the word. Shirking on a shoring gang is judged worse than theft, since a bad prop kills neighbours. Brawls end in a fine and a shift of hauling stone.\nComing and going: a road east to the Citadel, a week or more on foot, and a shorter one north-west to Runebasin. Anything from outside has already come days on a mule's back.\nLiving here: ore, building stone and mining tools. A strong back finds work the same day, dwarf or not, though the best seams go to old crews. Iron goods are cheap; white bread is for feast days, and salt is locked up like silver.\nVisitors notice: grit between the teeth, the thump of hammer and wedge underfoot, washing hung indoors to keep it clean, miners touching the lintel on the way down.\nLocals complain: grain prices, worn rope, and Citadel smiths who put their mark on Grimbarrow metal and take the praise.\nThe Pithead Stores sell picks, chains, winches and such, and lend a new digger his first set against his share."
 			},
 			{
 				"title": "Windconflux City",
@@ -11157,21 +11654,21 @@
 					"Windconflux City",
 					"Windconflux"
 				],
-				"text": "Windconflux City: crossroads city of the Chieftain Plains, where the clan roads meet the road to Pearlbank and clan country trades with the River Confederacy.\nRule: the Chieftain Council, but it sits at Battle Cry City. Day to day, elders settle what touches their own clans.\nLaw: every clan keeps its own, so a careful trader first learns whose custom the seller follows. Bargains with outsiders are made before witnesses from both sides. A stolen horse brings out the owner's kin. Hard disputes ride north to Sangwei Court.\nComing and going: the Pearlbank road north-west is the good one, and couriers use it hard. Lesser roads go to Ancestral Spirit Mesa, Whistlegrass in the north, Talon Perch in the east and Longstride in the south-east.\nLiving here: people break horses, scrape hides, mend harness, guard wagons or ride with letters; human traders keep the scales and the storerooms. A sound horse costs less here than in any river town. Cloth, ironware and fish arrive from Pearlbank at Pearlbank's price and the road's on top.\nVisitors notice: dust in every cup, hide bales stacked to the eaves, haggling that slips from clan tongue into Compact Tongue and back. Locals complain: couriers galloping through the market, buyers who check a clan seller's count twice and a human's once."
+				"text": "Windconflux City: crossroads city of the Chieftain Plains, where the clan roads meet the road to Pearlbank and the river trade.\nRule: the Chieftain Council, but it sits at Battle Cry City. Day to day, elders settle what touches their own clans.\nLaw: every clan keeps its own, so a careful trader first learns whose custom the seller follows. Bargains with outsiders are made before witnesses from both sides. A stolen horse brings out the owner's kin. Hard disputes ride north to Sangwei Court.\nComing and going: the Pearlbank road north-west is the good one. Lesser roads go to Ancestral Spirit Mesa, Whistlegrass in the north, Talon Perch in the east and Longstride in the south-east.\nLiving here: people break horses, scrape hides, mend harness, guard wagons or ride with letters; human traders keep the scales and the storerooms. A sound horse costs less here than in any river town. Cloth, ironware and fish come from Pearlbank and are dear.\nVisitors notice: hide bales to the eaves, haggling that slips from clan tongue into Compact Tongue. Locals complain: couriers galloping through the market, buyers who check a clan seller's count twice and a human's once.\nHarness Row by the riders' stables sells harness, hides, sound horses and the like, and serves anyone carrying letters first."
 			},
 			{
 				"title": "Stormmere Haven",
 				"keys": [
 					"Stormmere Haven"
 				],
-				"text": "Stormmere Haven: island capital of the Stormmere Isles, an autonomous member realm of the Tidebound Covenant, and seat of its privateer court. Ships put in for a berth, a crew, a buyer, or the paper that makes a seizure lawful.\nRule: the privateer court. The Isles run their own affairs within the Covenant.\nLaw: the letter of marque decides. A captain who holds one brings a prize in by daylight; the same cargo without one is piracy. Court clerks board a prize, seal the hatches and list what they find. Tavern fights are left to the ships' mates until blood is drawn.\nComing and going: short sails to Ropewind Quay for cordage and repairs, to Kelpward, to Nacre Sands and to Wrecktithe, where salvage is sold with few questions. Longer lanes reach Breakwater Hold and Old Anchor Fort.\nLiving here: hands sign on by the voyage. Kelp, shellfish and salt fish are everyday food. Prices swing with the prizes: fine cloth may go for little the week a rich hull is sold, but ship timber and iron stay dear.\nVisitors notice: crates stamped with other ports' marks, people introduced by their ship before their family, mother-of-pearl set over doors. Locals complain: rulings that take longer than the voyage did, crews who drink their credit and sail, being called pirates by people who buy the goods."
+				"text": "Stormmere Haven: island capital of the Stormmere Isles and seat of their privateer court. Ships put in for a berth, a crew, a buyer, or the paper that makes a seizure lawful.\nRule: the privateer court. The Isles run their own affairs within the Covenant.\nLaw: the letter of marque decides. A captain who holds one brings a prize in by daylight; the same cargo without one is piracy. Court clerks board a prize, seal the hatches and list what they find. Tavern fights are left to the ships' mates until blood is drawn.\nComing and going: short sails to Ropewind Quay for cordage and repairs, to Kelpward, to Nacre Sands and to Wrecktithe, where salvage is sold with few questions. Longer lanes reach Breakwater Hold and Old Anchor Fort.\nLiving here: hands sign on by the voyage. Kelp, shellfish and salt fish are everyday food. Prices swing with the prizes: fine cloth may go for little the week a rich hull is sold, but ship timber and iron stay dear.\nVisitors notice: people introduced by their ship before their family, mother-of-pearl set over doors. Locals complain: rulings slower than the voyage, crews who drink their credit and sail, being called pirates by people who buy the goods.\nThe Prize Sheds sell whatever was last taken, be it cloth, wine or tools, each lot under the court's seal."
 			},
 			{
 				"title": "Saltcrown",
 				"keys": [
 					"Saltcrown"
 				],
-				"text": "Saltcrown: salt-trading island city of the Tidebound Covenant, north of Abysswatch, dealing in salt, fish, ship stores and passage between the isles. Its salt packs the fish barrels, and sailors' dead go over the side weighted with salt and iron.\nRule: lanes, convoys and war belong to the Tidal Council at Abysswatch. The rest is left to the families who own the pans.\nLaw: mostly a matter of weight. Sacks are opened and felt for damp or sand before money moves, and a harbor clerk with a scale is called when buyer and seller disagree.\nComing and going: by ship from Abysswatch, or by island boat from Pearlreef to the south-west and foggy Mistwake Port to the north-west, where a pilot is worth the fee. The lane east to the Island of Lost Time is restricted, and most skippers change the subject.\nLiving here: families rake the pans in dry weather and gut, pack and mend when it rains. Salt and fish cost little, and a ship can fill her stores in a morning. Barrel staves, iron hoops and cloth have to come over the water.\nVisitors notice: rakers working barefoot, whole lanes running to cover the pans when a cloud comes up. Locals complain: rain on a full pan, storms that shut the lanes while the sheds are stacked to the roof."
+				"text": "Saltcrown: salt-trading island city of the Tidebound Covenant, north of Abysswatch, dealing in salt, fish, ship stores and passage between the isles. Its salt packs the barrels, and sailors' dead go over the side weighted with salt and iron.\nRule: lanes, convoys and war belong to the Tidal Council at Abysswatch. The rest is left to the families who own the pans.\nLaw: mostly a matter of weight. Sacks are opened and felt for damp or sand before money moves, and a harbor clerk with a scale settles quarrels.\nComing and going: by ship from Abysswatch, or by island boat from Pearlreef to the south-west and foggy Mistwake Port to the north-west, where a pilot is worth the fee. The lane east to the Island of Lost Time is restricted, and most skippers change the subject.\nLiving here: families rake the pans in dry weather and gut, pack and mend when it rains. Salt and fish cost little, and a ship can fill her stores in a morning. Barrel staves, iron hoops and cloth come over the water.\nVisitors notice: rakers working barefoot, whole lanes running to cover the pans when a cloud comes up. Locals complain: rain on a full pan, storms that shut the lanes while the sheds stand full.\nThe Pan Sheds sell ships' stores such as salt and barrelled fish, and pay well for empty barrels and old hoops."
 			},
 			{
 				"title": "Emerald Leaf Glade",
@@ -11179,7 +11676,7 @@
 					"Emerald Leaf Glade",
 					"Emerald Leaf"
 				],
-				"text": "Emerald Leaf Glade: chief city of the Verdantleaf elves, built up in the warm canopy of the far south where the forest trails meet. Halls and stairs are grown, not nailed, and still put out leaves.\nRule: by consensus of the Council of Tree-Speakers, whose elders, druids, ritualists and memory-keepers give audience here. No one is outvoted, so an answer can take a season.\nLaw: old treaties are quoted to the word. No slave is kept, but a criminal works off the sentence in bound service. Wardens ask outsiders for the entry permit from Greenveil Gate and the name of their guide.\nComing and going: on foot, with whatever a back can carry; no trail takes a wagon. Most strangers arrive by Lirael's Bridge.\nLiving here: healing, living craft and the keeping of memory. The craft takes far longer to learn than any human trade and is rarely taught to non-elves. Herbs and salves come down the trail from Verdantleaf Grove; ironware is carried far and mended until nothing is left. At seasonal rites the memory-keepers recite the dead by name.\nVisitors notice: low voices, cooking fires kept in stone bowls, a host who recalls what their great-grandfather's king promised. Locals complain: humans in a hurry, axes carried unwrapped, talk of new roads into Thornheart."
+				"text": "Emerald Leaf Glade: chief city of the Verdantleaf elves, built up in the warm canopy of the far south where the forest trails meet. Halls and stairs are grown, not nailed, and still put out leaves.\nRule: by consensus of the Council of Tree-Speakers, who give audience here. No one is outvoted, so an answer can take a season.\nLaw: old treaties are quoted to the word. No slave is kept, but a criminal works off the sentence in bound service. Wardens ask outsiders for the entry permit from Greenveil Gate and the name of their guide.\nComing and going: on foot; no trail takes a wagon. Most strangers arrive by Lirael's Bridge.\nLiving here: healing, living craft and the keeping of memory. The craft takes decades to learn and is rarely taught to non-elves. Herbs and salves come down the trail from Verdantleaf Grove; ironware is carried far and mended until nothing is left. At seasonal rites the memory-keepers recite the dead by name.\nVisitors notice: cooking fires kept in stone bowls, a host who recalls what their great-grandfather's king promised. Locals complain: humans in a hurry, axes carried unwrapped, talk of new roads into Thornheart.\nThe Mending Stair sells herbs, salves, moonstones and the like, and would rather have salt, needles or a good knife than money."
 			},
 			{
 				"title": "Flower-Speech Cradle",
@@ -11187,21 +11684,21 @@
 					"Flower-Speech Cradle",
 					"Flower Speech Cradle"
 				],
-				"text": "Flower-Speech Cradle: seat of the Queen of Flowers and heart of the hidden Fairy Court, hung high in the giant canopy of the southern rainforest. Its people are hand-sized; a doorway here is a gap between two petals.\nRule: the Queen's word. Verdantleaf protects the Court and has no say in it.\nLaw: every fairy's life is bound to one flower, so a bruised blossom is a wounded person and a careless boot is an assault. Bargains and wagers are made on the Court's terms. Whoever takes a fairy is remembered for good.\nComing and going: guests are met at Rainbow Bridge Perch and walk in by Dawnpetal Ring, most of a week on foot. When the Rainbow Bridge from Starwater Quay fails, there is only the long trail from Moonwhisper Ruins.\nStaying: the mana is thick enough to sicken outsiders who linger; it starts with a headache.\nLiving here: tending flowers as others tend souls. Nectar comes from Dawnpetal Ring, mushrooms from Moonlight Fungus Garden, all in thimble measures; big folk bring their own food. The dead are burned together with their flower.\nVisitors notice: speech like silver bells, leaves that glow after dark, small faces watching from overhead. Locals complain: collectors' agents at the canopy's edge, the Southern Coil in the rivers below, big folk who sneeze."
+				"text": "Flower-Speech Cradle: seat of the Queen of Flowers and heart of the hidden Fairy Court, hung high in the canopy of the southern rainforest. Its people are hand-sized.\nRule: the Queen's word. Verdantleaf protects the Court and has no say in it.\nLaw: every fairy's life is bound to one flower, so a bruised blossom is a wounded person and a careless boot is an assault. Bargains and wagers are made on the Court's terms. Whoever takes a fairy is remembered for good.\nComing and going: guests are met at Rainbow Bridge Perch and walk in by Dawnpetal Ring, most of a week. If the Rainbow Bridge from Starwater Quay fails, only the long trail from Moonwhisper Ruins is left.\nStaying: the mana is thick enough to sicken outsiders who linger; it starts with a headache.\nLiving here: tending flowers as others tend souls. Nectar comes from Dawnpetal Ring, mushrooms from Moonlight Fungus Garden, all in thimble measures; big folk bring their own food. The dead are burned together with their flower.\nVisitors notice: speech like silver bells, glowing leaves, small faces overhead. Locals complain: collectors' agents at the canopy's edge, the Southern Coil in the rivers below, big folk who sneeze.\nThe Thimble Stalls trade in such things as nectar and rare mushrooms; a heel of bread buys more than money."
 			},
 			{
 				"title": "Deepwalker Hall",
 				"keys": [
 					"Deepwalker Hall"
 				],
-				"text": "Deepwalker Hall: underground city of the Deepwalkers in the mountains, where the tunnels meet the trunk road. People come for charts, guides, rescue crews and tunnel permits.\nRule: the Map Council, which answers to no crown. It validates routes, seals dangerous passages, sends out the rescue crews and settles claims by witnessed charts and marker stones.\nLaw: a sealed way stays sealed, whoever is asking; tunnel guards turn back anyone without leave. A crew that abandons a body below is struck from the rolls.\nComing and going: wagons reach the Hall from Wallwright Hall and no farther. Beyond it loads go by back, by the mountain road to Gateward Fortress or through the tunnels to Hammerfall, Lanternshaft and Underford.\nLiving here: surveying, mining, guarding, copying charts, ferrying on dark water. Morning crews are chalked on the roll going down and counted again coming up. Grain arrives by road, so bread grows dear when winter shuts the passes. The dead go to Lanternshaft's stone.\nVisitors notice: no dawn, only lamps and shift calls; chalk on every sleeve; a hush when a late crew is named. Locals complain: collapses without warning, passages that shift, smugglers and crowns prying at seals. Nobody will say what is heard in the deep."
+				"text": "Deepwalker Hall: underground city of the Deepwalkers in the mountains, where the tunnels meet the trunk road. People come for charts, guides, rescue crews and tunnel permits.\nRule: the Map Council, which answers to no crown. It validates routes, seals dangerous passages, sends out the rescue crews and settles claims by witnessed charts and marker stones.\nLaw: a sealed way stays sealed, whoever is asking; tunnel guards turn back anyone without leave. A crew that abandons a body below is struck from the rolls.\nComing and going: wagons reach the Hall from Wallwright Hall and no farther. Beyond it loads go by back, by the mountain road to Gateward Fortress or through the tunnels to Hammerfall, Lanternshaft and Underford.\nLiving here: surveying, mining, guarding, copying charts, ferrying on dark water. Morning crews are chalked on the roll going down and counted again coming up. Grain arrives by road, so bread grows dear when winter shuts the passes. The dead go to Lanternshaft's stone.\nVisitors notice: no dawn, only lamps and shift calls; chalk on every sleeve; a hush when a late crew is named. Locals complain: collapses, smugglers and crowns prying at seals.\nThe Chalk Counter sells lamps, rope, witnessed tunnel charts and the like, each chart marked with the day it was last walked."
 			},
 			{
 				"title": "Sunwell",
 				"keys": [
 					"Sunwell"
 				],
-				"text": "Sunwell: a desert city of the Ashkaran Dominion, north-west of Ashkar, grown up around its water.\nRule: the Glass Regent's, from a long way off. Day to day the old families settle matters among themselves, in shaded courtyards, and the town learns of it afterwards.\nLaw: the Dominion's ladder of owners and owned holds here too. Overseers watch the estates and the road, so a slave walking alone is stopped by the first free person who cares to ask. Anyone caught washing at a drinking well can expect a beating from the whole queue.\nComing and going: one caravan road, a couple of weeks or more to Ashkar. Beyond the last fields the land is uncharted, and guides who offer to cross it want their pay first.\nLiving here: slaves work the estates at dawn and dusk and clear sand from the channels between. Dates, onions and melons grow here; bread, timber, iron and good cloth wait on the next caravan and are priced for it. Free hands plait well-rope, drive donkeys or keep tallies for a family.\nVisitors notice: green after days of glare, the creak of well-wheels all night, a first cup of water given free and the second charged for. Locals complain: Ashkar taking the pick of the harvest, sand in everything, family quarrels over water older than anyone alive."
+				"text": "Sunwell: a desert city of the Ashkaran Dominion, north-west of Ashkar, grown up around its water.\nRule: the Glass Regent's, from a long way off. Day to day the old families settle matters among themselves, and the town learns of it afterwards.\nLaw: the Dominion's ladder of owners and owned holds here too. Overseers watch the estates and the road, so a slave walking alone is stopped by the first free person who asks. Anyone caught washing at a drinking well can expect a beating from the whole queue.\nComing and going: one caravan road, two weeks or more to Ashkar. Beyond the last fields the land is uncharted, and guides who offer to cross it want their pay first.\nLiving here: slaves work the estates at dawn and dusk and clear sand from the channels between. Dates, onions and melons grow here; bread, timber, iron and good cloth wait on the caravan and are dear. Free hands plait well-rope, drive donkeys or keep tallies for a family.\nVisitors notice: green after days of glare, the creak of well-wheels all night, a first cup of water given free and the second charged for. Locals complain: Ashkar taking the pick of the harvest, old family quarrels over water.\nThe Shade Market by the wells sells dates, onions, melons, well-rope and the like, and shuts from late morning until dusk."
 			},
 			{
 				"title": "Marrowbridge",
@@ -13241,14 +13738,49 @@
 				"text": "Vargate's children have a ghost story: the lamp-thief, who walks the rich wards on rainy nights and puts out their bound lamps one at a time. Ward-lords pay watchmen to sit up with their lamps; the lamps go dark anyway. Bound lamps hold small spirits sealed in glass, and they burn for generations. Nobody has caught the thief. Poor families sometimes find candles left on the step."
 			},
 			{
-				"title": "Trade Goods",
+				"title": "Everyday Prices",
 				"keys": [
-					"goods",
-					"trade goods",
+					"price list",
 					"market prices",
-					"what things cost"
+					"what things cost",
+					"how much for",
+					"room for the night",
+					"buy a",
+					"to buy",
+					"restock"
 				],
-				"text": "Markets reckon goods in six kinds. Food: grain, flour, bread, salt fish, dried meat. Fodder: hay, oats. Arms: blades, arrows, armour, steel. Mounts: horses, mules. Medicine: herbs, bandages, healing draughts. Drink: ale, wine, spirits. Frontier towns pay more for bread and bandages; grain country, river towns, horse plains and mining towns sell their own goods cheap at the source. War, famine, sickness and clipped coin change prices, and every trader knows which."
+				"text": "Typical town prices in an ordinary year, set against a laborer's 1-3 copper a day; other things fall in line.\n- Food and drink: a copper buys three loaves, or a bowl of pottage with bread, or three mugs of ale, or a floor for the night, or a roll of bandage, or a flask of lamp oil.\n- Bed and board: meat supper 2-3 copper, bunk 2, private room 4-6, good inn room 1-2 silver; stabling with fodder 2-3 copper a night.\n- Clothes and kit: plain suit 1-2 silver, boots 2-3, winter cloak 3-4; coil of rope 3-5 copper.\n- Arms: knife 5 copper to 1 silver, spear 2-4 silver, bow or gambeson 3-6, plain sword 1-2 gold, mail shirt 4-8.\n- Mounts: mule 1-3 gold, riding horse 4-10.\n- Medicine: dose of fever herbs 2-4 copper, healing draught 1-3 gold.\n- Travel: barge deck 2-3 copper a day, wagon or coach seat 3-5, double under armed guard.\nNear its source a thing is cheaper; where it is short or carried far, dearer, most of all when a road or river closes. Cities ask more for a bed, Auvoth more still. War, famine, sickness and clipped coin move prices. Haggling, used gear and fine work go by Currency.",
+				"secondaryKeys": [
+					"copper",
+					"coin",
+					"coins",
+					"price",
+					"prices",
+					"cost",
+					"costs",
+					"how much",
+					"haggle",
+					"stall",
+					"shop",
+					"market",
+					"merchant",
+					"room for the night"
+				],
+				"logic": "and any"
+			},
+			{
+				"title": "Guild Contracts",
+				"keys": [
+					"job board",
+					"contract board",
+					"bounty board",
+					"posted bounty",
+					"beast bounties",
+					"guild contract",
+					"guild job",
+					"guild work"
+				],
+				"text": "Typical work on a Guild board, by letter; other jobs come up, and pay follows risk and the client's purse. Sums are per party unless by head or beast.\n- F: rats in a storehouse, herbs to gather, a parcel for the next village; 2-5 copper a head a day.\n- E: boar or wolves to cull, 2-5 copper a beast; a cart to escort or provisioners to guard in the Lanternwood while its gate is open, 5 copper to 1 silver a head a day.\n- D: a beast killing stock, 1-3 gold; a missing hunter, or wreck salvage from the Underbright Sea, 2-5.\n- C: a griffin raiding herds, 5-15 gold; a party lost in a dungeon, 10-25.\n- B: a wyvern, 30-100 gold; an envoy to guard past raiders, 20-60.\n- A: an outbreak emptying villages, 100-800.\n- S: seldom posted; a crown or the Guild asks by name, 800 and up.\nFarmers, shopkeepers and villages pooling coppers post F and E; merchants, towns and lesser lords D and C; cities, great houses, crowns and the Guild the rest.\nProof may be a beast's ears, a receiver's mark or a dead hunter's badge. A careful clerk wants the fee lodged before posting; a poor village may offer food, beds or hides."
 			},
 			{
 				"title": "The Far North: What the Expedition Reports",
@@ -13493,6 +14025,13 @@
 					"nails",
 					"salt",
 					"sea fish"
+				],
+				"beasts": [
+					"foxes",
+					"red deer",
+					"wild boars",
+					"grey wolves",
+					"adders"
 				]
 			},
 			{
@@ -13511,6 +14050,13 @@
 					"timber",
 					"horses",
 					"wool"
+				],
+				"beasts": [
+					"water rats",
+					"foxes",
+					"wild boars",
+					"giant catfish",
+					"grey wolves"
 				]
 			},
 			{
@@ -13527,6 +14073,14 @@
 					"bandages",
 					"healing draughts",
 					"ale"
+				],
+				"beasts": [
+					"wild boars",
+					"grey wolves",
+					"wildcats",
+					"elk",
+					"brown bears",
+					"calling cats"
 				]
 			},
 			{
@@ -13544,6 +14098,13 @@
 					"timber",
 					"iron",
 					"wool"
+				],
+				"beasts": [
+					"water rats",
+					"wild boars",
+					"marsh adders",
+					"giant pike",
+					"giant leeches"
 				]
 			},
 			{
@@ -13562,6 +14123,13 @@
 					"wine",
 					"bandages",
 					"salt"
+				],
+				"beasts": [
+					"elk",
+					"grey wolves",
+					"wild boars",
+					"lynxes",
+					"brown bears"
 				]
 			},
 			{
@@ -13578,6 +14146,14 @@
 					"flour",
 					"hay",
 					"wine"
+				],
+				"beasts": [
+					"snow hares",
+					"elk",
+					"grey wolves",
+					"wolverines",
+					"brown bears",
+					"calling cats"
 				]
 			},
 			{
@@ -13595,6 +14171,13 @@
 					"wine",
 					"grain",
 					"steel"
+				],
+				"beasts": [
+					"red deer",
+					"foxes",
+					"crows",
+					"wild boars",
+					"grey wolves"
 				]
 			},
 			{
@@ -13610,6 +14193,13 @@
 				"lacks": [
 					"ale",
 					"steel"
+				],
+				"beasts": [
+					"red deer",
+					"badgers",
+					"wild boars",
+					"grey wolves",
+					"brown bears"
 				]
 			},
 			{
@@ -13626,6 +14216,13 @@
 				"lacks": [
 					"steel",
 					"fine cloth"
+				],
+				"beasts": [
+					"red deer",
+					"foxes",
+					"wild boars",
+					"grey wolves",
+					"wildcats"
 				]
 			},
 			{
@@ -13644,6 +14241,13 @@
 					"wine",
 					"healing draughts",
 					"salt"
+				],
+				"beasts": [
+					"elk",
+					"grey wolves",
+					"wild boars",
+					"brown bears",
+					"calling cats"
 				]
 			},
 			{
@@ -13662,6 +14266,13 @@
 					"timber",
 					"cloth",
 					"salt"
+				],
+				"beasts": [
+					"mountain goats",
+					"eagles",
+					"cave bears",
+					"griffins",
+					"wyverns"
 				]
 			},
 			{
@@ -13680,6 +14291,13 @@
 					"steel",
 					"timber",
 					"cloth"
+				],
+				"beasts": [
+					"bison",
+					"wild horses",
+					"plains wolves",
+					"adders",
+					"griffins"
 				]
 			},
 			{
@@ -13698,6 +14316,12 @@
 					"iron",
 					"cloth",
 					"grain"
+				],
+				"beasts": [
+					"grey seals",
+					"wild goats",
+					"giant crabs",
+					"reef sharks"
 				]
 			},
 			{
@@ -13729,6 +14353,13 @@
 					"ironware",
 					"salt",
 					"flour"
+				],
+				"beasts": [
+					"forest deer",
+					"wild boars",
+					"tree vipers",
+					"panthers",
+					"giant spiders"
 				]
 			},
 			{
@@ -13742,6 +14373,13 @@
 				"lacks": [
 					"bread",
 					"dried meat"
+				],
+				"beasts": [
+					"monkeys",
+					"giant moths",
+					"tree vipers",
+					"giant hornets",
+					"giant spiders"
 				]
 			},
 			{
@@ -13758,6 +14396,13 @@
 					"salt fish",
 					"sea salt",
 					"silk"
+				],
+				"beasts": [
+					"wild goats",
+					"foxes",
+					"wild boars",
+					"grey wolves",
+					"mountain lions"
 				]
 			},
 			{
@@ -13775,6 +14420,12 @@
 					"iron",
 					"good cloth",
 					"hay"
+				],
+				"beasts": [
+					"jackals",
+					"horned vipers",
+					"giant scorpions",
+					"glass burrowers"
 				]
 			},
 			{
@@ -13791,6 +14442,12 @@
 					"flour",
 					"hay",
 					"timber"
+				],
+				"beasts": [
+					"jackals",
+					"horned vipers",
+					"vultures",
+					"hyenas"
 				]
 			},
 			{
@@ -13805,6 +14462,13 @@
 					"flour",
 					"hay",
 					"bandages"
+				],
+				"beasts": [
+					"wild dogs",
+					"giant rats",
+					"vultures",
+					"jackals",
+					"hyenas"
 				]
 			},
 			{
@@ -13820,6 +14484,13 @@
 					"ale",
 					"bandages",
 					"hay"
+				],
+				"beasts": [
+					"wild dogs",
+					"jackals",
+					"vultures",
+					"grey wolves",
+					"hyenas"
 				]
 			},
 			{
@@ -13833,6 +14504,13 @@
 				"lacks": [
 					"grain",
 					"iron"
+				],
+				"beasts": [
+					"red deer",
+					"wild boars",
+					"grey wolves",
+					"wildcats",
+					"brown bears"
 				]
 			},
 			{
@@ -13849,6 +14527,13 @@
 					"flour",
 					"iron",
 					"ale"
+				],
+				"beasts": [
+					"red deer",
+					"ravens",
+					"badgers",
+					"foxes",
+					"grey wolves"
 				]
 			},
 			{
@@ -13865,6 +14550,12 @@
 					"grain",
 					"timber",
 					"lamp oil"
+				],
+				"beasts": [
+					"mountain goats",
+					"cave bats",
+					"brown bears",
+					"giant centipedes"
 				]
 			},
 			{
@@ -13880,22 +14571,51 @@
 					"grain",
 					"iron",
 					"horses"
+				],
+				"beasts": [
+					"monkeys",
+					"wild boars",
+					"tree vipers",
+					"giant crabs",
+					"panthers"
 				]
 			},
 			{
 				"id": "ashen-veil",
 				"name": "Ashen Veil",
-				"climate": "arid"
+				"climate": "arid",
+				"beasts": [
+					"crows",
+					"wild dogs",
+					"giant rats",
+					"hyenas"
+				]
 			},
 			{
 				"id": "deep-northern-apex",
 				"name": "Deep Northern Apex",
-				"climate": "frozen"
+				"climate": "frozen",
+				"beasts": [
+					"snow hares",
+					"snow foxes",
+					"giant elk",
+					"dire wolves",
+					"crystal insects",
+					"snow ogres"
+				]
 			},
 			{
 				"id": "southern-wilds",
 				"name": "Southern Wilds",
-				"climate": "tropical"
+				"climate": "tropical",
+				"beasts": [
+					"wild boars",
+					"tree vipers",
+					"giant hornets",
+					"giant leeches",
+					"crocodiles",
+					"panthers"
+				]
 			},
 			{
 				"id": "western-barrens",
@@ -13912,6 +14632,13 @@
 					"flour",
 					"hay",
 					"bandages"
+				],
+				"beasts": [
+					"jackals",
+					"horned vipers",
+					"vultures",
+					"hyenas",
+					"giant scorpions"
 				]
 			},
 			{
