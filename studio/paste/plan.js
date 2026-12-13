@@ -275,7 +275,7 @@ export function planPaste(pack, text) {
     const { doc } = pastedPack(pack, items.flatMap(item => item.offers).filter(offer => !offer.why));
     if (doc) toldLines(doc, items);
     for (const item of items.filter(each => each.hushed && beastsOf(each.fields.beasts ?? '').names.length)) {
-        for (const offer of item.offers) if (offer.field === 'beasts') Object.assign(offer, { tick: false, all: false });
+        for (const offer of item.offers) if (offer.field === 'beasts') Object.assign(offer, { tick: false, all: false, tips: [] });
         item.warnings.push('Its beasts are not told: it is a place with a market, or lies in one, and the narrator is told the goods there instead.');
     }
     return { items, unused };
