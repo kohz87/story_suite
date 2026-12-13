@@ -1,7 +1,7 @@
 // Native bundle dossier merge: folds an imported dossier state and social graph into the current chat's.
 import { formPortraitKey, isTerminalNpcDeath, normalizeFormPortraitAssets, normalizeName, normalizeNpcRecord, protectTerminalNpc } from '../../core/core.js';
 import { normalizeSocialGraph, remapSocialGraphNpcIds } from '../../social/social.js';
-import { portraitHasImage } from '../../portrait/portrait-file.js';
+import { isPortraitFileRecord, portraitHasImage } from '../../portrait/portrait-file.js';
 import { formPortraitRoom, withFormPortrait } from '../../portrait/form-portrait-change.js';
 import { formPortraitRows } from '../../portrait/form-portraits.js';
 import {
@@ -22,6 +22,13 @@ function mergedFormPortraits(old, npc, held = {}) {
         out = withFormPortrait(out, row.form, row, held);
     }
     return out.formPortraits;
+}
+
+// The main portrait after an import: the imported picture, except one that is still image data (it was not kept as a file, so a reload loses it), which
+// never takes the place of the target's own file.
+function mergedPortrait(old, npc) {
+    const gain = portraitHasImage(npc.portrait) && !(npc.portrait.dataUrl && isPortraitFileRecord(old.portrait));
+    return gain ? structuredClone(npc.portrait) : old.portrait || npc.portrait || null;
 }
 
 export function mergeImportedDossierState(currentState, importedState, { maxNpcs = 40, excludeNames = [], report = null, foreignOwnership = false } = {}) {
@@ -95,7 +102,7 @@ export function mergeImportedDossierState(currentState, importedState, { maxNpcs
                     .filter(alias => normalizeName(alias) !== normalizeName(effectiveName))
                     .slice(0, 8),
                 formPortraits: mergedFormPortraits(old, npc, currentForms[targetId]),
-                portrait: portraitHasImage(npc.portrait) ? structuredClone(npc.portrait) : old.portrait || npc.portrait || null,
+                portrait: mergedPortrait(old, npc),
                 // Activity counters are chat-local clocks. A foreign dossier may update durable
                 // characterization, but cannot move an existing target record backward or forward
                 // on an unrelated source turn axis.

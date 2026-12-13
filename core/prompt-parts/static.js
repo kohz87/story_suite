@@ -10,7 +10,7 @@ const changesHeader = () => ['intro', 'envelope', 'ops', 'only-block', 'kinds-he
 
 /**
  * The static text alone (header + kind grammar + module statics), built from the registry only.
- * `problems` collects what failed (a throwing static() is left out, logged there). `hint` (optional): { view, rolled }, what the reply being
+ * `problems` collects what failed (a throwing static() is left out, logged there). `hint` (optional): { view, rolled, preview }, what the reply being
  * prepared tells the parts that write less on a quiet reply (the RPG's combat text, data-modules/part.js); without it every part is in full.
  */
 export function staticParts(registry, problems = [], hint = undefined) {

@@ -33,7 +33,13 @@ export function makeStepCalendar(config, seasons = null) {
         return seasonCache.get(day);
     };
     /** The run of days in the season `day` is in: `{ start, length }`. */
+    const stretches = new Map();
     const stretch = day => {
+        let run = stretches.get(day);
+        if (!run) stretches.set(day, run = Object.freeze(stretchAt(day)));
+        return run;
+    };
+    const stretchAt = day => {
         const own = seasonOf(day);
         let start = day;
         while (day - start < 400 && seasonOf(start - 1) === own) start -= 1;

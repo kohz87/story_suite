@@ -44,11 +44,22 @@ export function hiddenNames(state) {
 // Receipt lines of the arc planner an older digest may still hold ("New arc: …", "Arc ended: …", "Arc X: …").
 const PLANNED_LINE = /^(?:New arc|Arc ended|Arc [^:]{1,80}):\s/;
 
+// What each line was found to be against a set of words, kept with the set (one answer of hiddenNames) while it holds the same number of them:
+// the Journal asks the same line of the same set several times (the day, its folds for the narrator and for the screen).
+const asked = new WeakMap();
+
 /** Whether a free-text line (a journal line) names a hidden word as a whole phrase, or is an arc's own line. */
 export function namesHidden(line, words) {
-    if (PLANNED_LINE.test(text(line))) return true;
-    if (!words?.size) return false;
-    const key = ` ${lineKey(text(line))} `;
+    const said = text(line);
+    if (!words?.size) return PLANNED_LINE.test(said);
+    let known = asked.get(words);
+    if (!known || known.size !== words.size) asked.set(words, known = { size: words.size, lines: new Map() });
+    if (!known.lines.has(said)) known.lines.set(said, PLANNED_LINE.test(said) || holds(said, words));
+    return known.lines.get(said);
+}
+
+function holds(said, words) {
+    const key = ` ${lineKey(said)} `;
     for (const word of words) if (word && key.includes(` ${word} `)) return true;
     return false;
 }

@@ -19,8 +19,9 @@ export function pulseCommand(ctx, payload = {}) {
     if (!(isInt(at) && at >= 0)) return ctx.fail('INVALID', 'director.pulse: "at" must be the chat\'s length (a whole number).');
     const mode = modeOf(settingsOf(ctx.settings));
     if (mode === 'off') return { summary: '', narrate: false, data: { skipped: 'off' } };
-    const director = ctx.draft('director');
     const read = name => { try { return typeof ctx.read === 'function' ? ctx.read(name) : null; } catch { return null; } };
+    // Read, and drafted only where it is written (below, and the effect's step): with a draft open every question of the roll would copy it again.
+    const director = read('director') ?? ctx.draft('director');
     const state = { domains: { director, scene: read('scene'), arc: read('arc'), cast: read('cast'), dataModules: read('dataModules') } };
     const query = typeof ctx.query === 'function' ? (name, args) => ctx.query(name, args) : null;
     // The draws come first and always: a skip or a step-down never shifts them.
@@ -41,7 +42,8 @@ export function pulseCommand(ctx, payload = {}) {
     // A skipped reply still closes the rumours that are over (they would stay in the narrator's chronicle note otherwise).
     if (skipped && ask(query, 'chronicle.events', { open: true }, []).some(event => event?.rumour)) { try { ctx.call('chronicle.rumor', { at, expire: true }); } catch { /* the skip goes on */ } }
     const { cue = '', ...entry } = skipped ? { kind: 'SKIP', skipped, text: '' } : rollEntry({ ctx, director, state, query, scene, draw, at, clock, mode, reach: [1, 2, 3].includes(payload?.reach) ? payload.reach : 0, persona: typeof payload?.persona === 'string' ? payload.persona : '', v2, invents: settingsOf(ctx.settings).invents !== false, recent });
-    director.pulse = toSlot({ results: [...before, { at, clock, ...entry, ...(payload?.age === 1 && foes ? { foes } : {}) }].slice(-RESULTS_MAX) });
+    const draft = ctx.draft('director');
+    draft.pulse = toSlot({ results: [...resultsOf(draft).filter(item => item.at !== at), { at, clock, ...entry, ...(payload?.age === 1 && foes ? { foes } : {}) }].slice(-RESULTS_MAX) });
     // The line rides the reply's own receipt as its [Happened] cue (a prelude: previewed for the prompt, stored with the generated reply), so
     // a swipe, a regenerate or a delete of the reply takes the roll and its effects back; a CALM or skipped roll tells nothing.
     // A schedule shift happens out of sight: from `unseen: 1` (every new reply) its line is not told, so the narrator does not cut away to show it; the shift itself still applies.

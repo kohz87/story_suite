@@ -45,13 +45,14 @@ const happenedCue = text => {
  * - `keptTokens` (optional): the tokens the kept prelude cues already took of KEPT_TAIL_TOKENS; a module's own tail lines given as
  *   `{ text, keep: true }` are kept while the rest of that cap and KEPT_TAIL_LINES allow, in tail order; any more are ordinary lines.
  * - `rolled` (optional): the reply has automatic rolls (the fight board rolled some), told to the static parts as `hint.rolled`.
+ * - `preview` (optional): only shown, with no beforeGenerate hook run before it; told to the static parts as `hint.preview`.
  * Returns { staticText, tailText, parts: [{ module, label, place, text, tokens, dropped? }],
  * problems, fit (contextFit, or null) }. `parts` is what the What's-sent preview lists, in prompt order.
  */
-export function assemble({ registry, view, untold = [], settings = {}, cues = {}, substitute = null, context = null, ownTokens = 0, rolled = false, keptTokens = 0 }) {
+export function assemble({ registry, view, untold = [], settings = {}, cues = {}, substitute = null, context = null, ownTokens = 0, rolled = false, keptTokens = 0, preview = false }) {
     const problems = [];
     const fill = typeof substitute === 'function' ? text => String(substitute(text) ?? '') : text => text;
-    const statics = staticParts(registry, problems, { view, rolled: rolled === true }).map(part => ({ ...part, text: fill(part.text) }));
+    const statics = staticParts(registry, problems, { view, rolled: rolled === true, preview: preview === true }).map(part => ({ ...part, text: fill(part.text) }));
     const staticText = statics.map(part => part.text).join('\n\n');
     const fitted = contextFit(context, estimateTokens(staticText), settings, ownTokens);
     const total = fitted ? fitted.budget

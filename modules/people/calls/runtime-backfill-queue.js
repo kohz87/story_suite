@@ -17,10 +17,9 @@ export function backfillBatchNote(names) {
 }
 
 export function createBackfillQueuePart(deps) {
-    const { BACKFILL_MAX_ATTEMPTS, backfillNpcFromHistory, replayLacksFill, stillRelevant, getChatKey, getChatState, isHostSwipeActive, isScanBusy, persist, requireReadyChatMutation, parallel = BACKFILL_PARALLEL, batchKeyOf = () => null, batchFillAnswers = null, batchMiss = null, batchMaxPeople = () => Infinity } = deps;
+    const { BACKFILL_MAX_ATTEMPTS, backfillNpcFromHistory, replayLacksFill, stillRelevant, getChatKey, getChatState, isHostSwipeActive, isScanBusy, persist, requireReadyChatMutation, parallel = BACKFILL_PARALLEL, batchKeyOf = () => null, batchFillAnswers = null, batchMiss = null, batchMaxPeople = () => Infinity, inFlight = new Set() } = deps;
 
-    // Who is being filled right now, by chat and person: shared by every pass of this part, set before any await, cleared on settle.
-    const inFlight = new Set();
+    // `inFlight`: who is being filled right now, by chat and person: shared by every pass of this part, set before any await, cleared on settle.
     const flightKey = (chatKey, npcId) => `${chatKey}|${npcId}`;
 
     async function processPendingBackfillsInner(messageId = null, { limit = Infinity, skipNpcIds = [], admissions = false } = {}) {

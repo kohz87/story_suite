@@ -77,6 +77,7 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
     };
     // (a stored pack is not held to the strict `when` check of install: an installed pack with one unreadable condition keeps working, that event alone invalid)
     const checked = new WeakMap();  // stored pack object → validatePack result
+    const sizes = new WeakMap();    // stored pack object → its size in bytes (the list is asked several times a reply)
     const listeners = new Set();
     // → a promise while the checker is to be fetched (it is wanted: packs are stored, or `force`), else undefined (nothing to wait for).
     // Never rejects: a load that failed leaves the packs unchecked (listed as loading) and asks again at the next call.
@@ -123,7 +124,11 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         await settings.save?.();
         for (const fn of listeners) fn();
     };
-    const sizeOf = entry => byteLength(JSON.stringify(entry.pack ?? null));
+    const sizeOf = entry => {
+        if (!entry.pack || typeof entry.pack !== 'object') return byteLength(JSON.stringify(entry.pack ?? null));
+        if (!sizes.has(entry.pack)) sizes.set(entry.pack, byteLength(JSON.stringify(entry.pack)));
+        return sizes.get(entry.pack);
+    };
     // An installed pack as its file writes it (parsed), or null: the checked pack keeps no greetings or card text.
     const written = id => {
         const raw = entries().find(entry => entry.id === id)?.pack;

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { deepFreeze } from '../../../core/ops/freeze.js';
 import { part } from '../../../modules/atlas/atlas/index.js';
 import { atlasView, mapProps, viewLayerOf } from '../../../modules/atlas/atlas/map.js';
 import { packWorld, worldOf } from '../../../modules/atlas/atlas/world.js';
@@ -248,4 +249,28 @@ test('packWorld is built once for the same pack content and again when the conte
     const mine = packWorld(ask(PACK));
     mine.places = [];
     assert.equal(packWorld(ask(PACK)).places.length, first.places.length);
+});
+
+test('the joined world of a saved atlas is built once, frozen, and the same as joining afresh; other packs, another atlas or a working copy join again', () => {
+    const ask = raw => (name, { kind }) => structuredClone(raw[kind]);
+    const atlas = deepFreeze(structuredClone(story().domains.atlas));
+    const pack = packWorld(ask(PACK));
+    const kept = worldOf(atlas, pack);
+    assert.equal(worldOf(atlas, packWorld(ask(PACK))), kept);
+    const plain = world => JSON.parse(JSON.stringify({ places: world.places, routes: world.routes }));
+    const fresh = worldOf(structuredClone(atlas), pack);
+    assert.notEqual(fresh, kept);
+    assert.deepEqual(plain(kept), plain(fresh));
+    for (const ref of ['the quay', 'Bluewatch Village', 'Deep Vault', 'nowhere']) assert.equal(kept.find(ref)?.id, fresh.find(ref)?.id);
+    assert.throws(() => { kept.places[0].name = 'Other'; }, TypeError);
+    assert.throws(() => { kept.places.push({}); }, TypeError);
+    const changed = structuredClone(PACK);
+    changed.places[3].region = 'Elsewhere';
+    assert.equal(worldOf(atlas, packWorld(ask(changed))).find('Reedmere').region, 'Elsewhere');
+    assert.equal(worldOf(atlas, packWorld(ask(PACK))).find('Reedmere').region, 'River Confederacy: locks/connectors');
+    // A copy a command is changing is read as it is now.
+    const draft = structuredClone(atlas);
+    const id = worldOf(draft, pack).find('Inspection Quay').atlasId;
+    draft.places[id].region = 'Moved';
+    assert.equal(worldOf(draft, pack).find('Inspection Quay').region, 'Moved');
 });

@@ -8,6 +8,7 @@
 // (a reader's correction, or the story's for a place no pack knows) win, then the pack's; coordinates the map placed itself (`auto`,
 // parent.js) give way to the pack's, and a child's follow its live parent (the parent's point plus the child's fixed offset).
 
+import { isDeepFrozen } from '../../../core/ops/freeze.js';
 import { beastReader } from './beasts.js';
 import { tradeReader } from './trade.js';
 import { PACK_NODE, childOffset, cleanName, cleanWord, isRecord, keyOf, orderedPlaces, orderedRoutes, round3 } from './domain.js';
@@ -137,8 +138,34 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
  * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js), `beasts`: the names of what lives there (beasts.js), `storyMade`: no pack has it.
  * `hidden`: a pack's hidden or secret place the story has not reached; maps and search leave it out.
+ * The state's own atlas (frozen) gives the same joined world each time it is asked with the same packs, so every question about one reply
+ * builds it once; it is frozen. A command's working copy is joined afresh on every ask.
  */
 export function worldOf(atlas, pack = { places: [], routes: [] }) {
+    if (!isDeepFrozen(atlas) || !atlas || !Array.isArray(pack.places)) return joinWorld(atlas, pack);
+    let last = joined.get(atlas);
+    if (!last || last.places !== pack.places || last.routes !== pack.routes || last.livesOf !== pack.livesOf) {
+        last = { places: pack.places, routes: pack.routes, livesOf: pack.livesOf, world: frozenWorld(joinWorld(atlas, pack)) };
+        joined.set(atlas, last);
+    }
+    return last.world;
+}
+
+// The state's atlas → the packs it was last joined with and the world they gave.
+const joined = new WeakMap();
+
+function frozenWorld(world) {
+    for (const row of [...world.places, ...world.routes]) Object.freeze(row);
+    for (const place of world.places) { Object.freeze(place.aliases); Object.freeze(place.tags); }
+    Object.freeze(world.places);
+    Object.freeze(world.routes);
+    return Object.freeze(world);
+}
+
+function joinWorld(atlas, pack) {
+    // Each place's saved names, in the order they were saved.
+    const namesOf = new Map();
+    for (const [alias, id] of Object.entries(atlas?.keys ?? {})) namesOf.set(id, [...(namesOf.get(id) ?? []), alias]);
     const packByKey = new Map();
     for (const place of pack.places ?? []) {
         packByKey.set(place.key, place);
@@ -151,7 +178,7 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
     const usedPack = new Set();
     for (const own of orderedPlaces(atlas)) {
         const key = keyOf(own.name);
-        const from = packByKey.get(key) ?? Object.entries(atlas.keys ?? {}).filter(([, id]) => id === own.id).map(([alias]) => packByKey.get(alias)).find(Boolean) ?? null;
+        const from = packByKey.get(key) ?? (namesOf.get(own.id) ?? []).map(alias => packByKey.get(alias)).find(Boolean) ?? null;
         if (from) usedPack.add(from.key);
         // Placed by the map (`auto`) and the pack has a point: the pack's wins.
         if (own.auto && from?.x !== null && from?.x !== undefined && own.x !== undefined) packed.add(own.id);
@@ -169,7 +196,7 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
             discovered: own.discovered,
             source: 'atlas',
             atlasId: own.id,
-            aliases: byKeyOnce([...(from?.aliasNames ?? []), from?.name ?? '', ...Object.entries(atlas.keys ?? {}).filter(([, id]) => id === own.id).map(([alias]) => alias)], key),
+            aliases: byKeyOnce([...(from?.aliasNames ?? []), from?.name ?? '', ...(namesOf.get(own.id) ?? [])], key),
             hidden: Boolean(from?.hidden) && !own.discovered,
             // (a town the story made has its region's market, a wood its beasts; a pack's place keeps the pack's, whatever kind the story calls it)
             ...aboutOf(from ?? pack.livesOf?.({ kind: own.kind, region: own.region, made: true }) ?? {}),
@@ -181,8 +208,6 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
     }
     // An auto-placed child sits by its live parent (the parent's point may be a pack's): parents first, a chain of three at most.
     const done = new Set();
-    const firstKey = new Map();
-    for (const [alias, id] of Object.entries(atlas?.keys ?? {})) if (!firstKey.has(id)) firstKey.set(id, alias);
     const follow = (place, depth = 0) => {
         const own = atlas.places[place.id];
         const up = own?.auto && own.parent ? byId.get(own.parent) : null;
@@ -191,7 +216,7 @@ export function worldOf(atlas, pack = { places: [], routes: [] }) {
         follow(up, depth + 1);
         if (up.x === null || up.y === null) return;
         // The offset comes from the name the place was first saved under (a rename keeps it as an alias), so a rename never moves the point.
-        const { dx, dy } = childOffset(firstKey.get(place.id) ?? place.key);
+        const { dx, dy } = childOffset(namesOf.get(place.id)?.[0] ?? place.key);
         Object.assign(place, { x: round3(up.x + dx), y: round3(up.y + dy) });
     };
     for (const place of places) follow(place);

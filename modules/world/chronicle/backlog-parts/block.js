@@ -11,17 +11,14 @@ const WEIGHT = Object.freeze({ person: 2, place: 2, thread: 1 });
 const escapeRe = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // A name as a whole word (letters and digits bound it), any case.
-function mentions(haystack, name) {
-    if (!name) return false;
-    return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(name)}(?![\\p{L}\\p{N}])`, 'iu').test(haystack);
-}
+const wordOf = name => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(name)}(?![\\p{L}\\p{N}])`, 'iu');
 
 // The relevance of a text to the scene: its present people, its place and its open threads, weighted.
 function relevanceOf(haystack, rel) {
     let score = 0;
-    for (const name of rel.present) if (mentions(haystack, name)) score += WEIGHT.person;
-    if (rel.place && mentions(haystack, rel.place)) score += WEIGHT.place;
-    for (const name of rel.threads) if (mentions(haystack, name)) score += WEIGHT.thread;
+    for (const word of rel.present) if (word.test(haystack)) score += WEIGHT.person;
+    if (rel.place?.test(haystack)) score += WEIGHT.place;
+    for (const word of rel.threads) if (word.test(haystack)) score += WEIGHT.thread;
     return score;
 }
 
@@ -57,7 +54,9 @@ const haystackOf = day => (typeof day.search === 'string' ? day.search : [day.sh
 export function backlogBlock({ days = [], now = null, present = [], place = '', threads = [] } = {}) {
     if (!Number.isSafeInteger(now)) return [];
     const today = dayOf(now);
-    const rel = { present: list(present), place: flat(place), threads: list(threads) };
+    // (each name is made a pattern once for the block, not once a line)
+    const at = flat(place);
+    const rel = { present: list(present).map(wordOf), place: at ? wordOf(at) : null, threads: list(threads).map(wordOf) };
     const past = (Array.isArray(days) ? days : []).filter(day => isRecord(day) && Number.isSafeInteger(day.day) && day.day < today).sort((a, b) => b.day - a.day);
     if (!past.length) return [];
     const always = past.slice(0, ALWAYS_DAYS);

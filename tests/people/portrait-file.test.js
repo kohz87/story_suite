@@ -202,6 +202,25 @@ test('export and import: a bundle carries the picture (inlined at export, with i
     assert.equal(intoPlain.npcs[0].portrait.path, record.path, 'a file-form portrait is an image like any other when dossiers merge');
 });
 
+test('an imported picture that could not be filed never takes the place of a portrait kept as a file', async t => {
+    globalThis.__npcMock ??= { extensionSettings: {}, context: {}, saveSettingsCalls: 0 };   // the host stubs read it when the import's storage loads
+    const { portraitFilesFromBundle } = await import('../../modules/people/runtime/bundle-portraits.js');
+    t.mock.method(globalThis, 'fetch', async url => (url === '/api/files/verify' ? { ok: true, json: async () => ({}) } : { ok: false, status: 500 }));   // the server refuses every file
+    const { record } = await fileRecord(WEBP);
+    const kept = castNpc('Fenna', { ...record, sourceName: 'fenna.webp' });
+    const marks = { type: 'image/png', hash: hashOf(PNG) };
+    const picture = extra => ({ dataUrl: PNG, mime: 'image/png', sourceName: 'other.png', ...extra });
+    const carried = async extra => portraitFilesFromBundle(decodeNpcStateBundle(encodeNpcStateBundle({ npcs: [{ ...kept, portrait: picture(extra) }] }, { chatKey: 'chat:b' })).state, HEADERS);
+    for (const [what, extra] of [['an older bundle: no hash and type', {}], ['a file the server refuses', marks]]) {
+        const incoming = await carried(extra);
+        assert.equal(incoming.npcs[0].portrait.dataUrl, PNG, `${what}: it stays image data`);
+        assert.deepEqual(mergeImportedDossierState({ npcs: [kept] }, incoming).npcs[0].portrait, kept.portrait, what);
+        for (const portrait of [null, picture({ dataUrl: WEBP })]) assert.equal(mergeImportedDossierState({ npcs: [{ ...kept, portrait }] }, incoming).npcs[0].portrait.dataUrl, PNG, `${what}: over no file it comes as before`);
+    }
+    const filed = { path: `/user/files/${PORTRAIT_FILE_PREFIX}${hashOf(PNG).slice(0, 40)}.png`, ...marks };
+    assert.equal(mergeImportedDossierState({ npcs: [kept] }, { npcs: [{ ...kept, portrait: filed }] }).npcs[0].portrait.path, filed.path, 'one that was filed replaces it');
+});
+
 test('what is sent to the model never carries a portrait: not the path, not the hash, not a data URL', async () => {
     const { record } = await fileRecord();
     const npc = { ...castNpc('Fenna', structuredClone(record), { present: true, role: 'ferrywoman', speech: 'Plain, quick.' }) };

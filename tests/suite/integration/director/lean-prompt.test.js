@@ -157,3 +157,45 @@ test('rareKindsUsed reads the state and the packs: a world event or faction, a r
     assert.equal(rareKindsUsed(view({}, (name, args) => (args?.kind === 'routes' ? pack(name) : []))).routes, true, 'a pack\'s road');
     assert.deepEqual(rareKindsUsed(view({}, () => { throw new Error('no packs'); })), { chronicle: false, map: false, routes: false });
 });
+
+test('opening another chat: the first preview and the first reply carry that chat\'s rules, not those of the chat before', async t => {
+    t.mock.method(console, 'warn', () => {});
+    const made = async lines => {
+        const host = await newHost();
+        try {
+            await host.send('Go on.', reply('The road bends.', ['~ time June 3, 1200, 08:00 am', ...lines]));
+            return structuredClone({ chat: host.ctx.chat, metadata: host.ctx.chatMetadata });
+        } finally { host.close(); }
+    };
+    const chats = { quiet: await made([]), busy: await made(['+ away Ren — scouting the north road', '+ landmark Old Weir | kind: ruin', '+ faction Guild — the guild | area: docks']) };
+    const open = (host, name) => {
+        host.ctx.chatMetadata = structuredClone(chats[name].metadata);
+        return host.st.loadChat(chats[name].chat, name);
+    };
+    const shown = host => host.turn.previewFit().parts.filter(part => part.place === 'static').map(part => part.text).join('\n\n');
+    const written = async host => {
+        const before = sent(host, STATIC_KEY).length;
+        await host.send('We wait.', 'Nothing stirs.');
+        return sent(host, STATIC_KEY)[before];
+    };
+    // What each chat is told on a page that opened no other.
+    const alone = {};
+    for (const name of ['quiet', 'busy']) {
+        const host = await newHost();
+        try { await open(host, name); alone[name] = await written(host); } finally { host.close(); }
+    }
+    assert.match(alone.busy, /\+ away Name[\s\S]*\+ landmark/);
+    assert.doesNotMatch(alone.quiet, /\+ away Name|\+ landmark/);
+    for (const [from, to] of [['busy', 'quiet'], ['quiet', 'busy']]) {
+        for (const look of [true, false]) {
+            const host = await newHost();
+            try {
+                await open(host, from);
+                await written(host);
+                await open(host, to);
+                if (look) assert.equal(shown(host), alone[to], `${from} to ${to}: the first preview`);
+                assert.equal(await written(host), alone[to], `${from} to ${to}: the first reply`);
+            } finally { host.close(); }
+        }
+    }
+});

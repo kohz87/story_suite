@@ -23,7 +23,8 @@ Version of the extension, read from `core/version.js` (one number for the whole 
 
 - Call the people module **NPC State** in anything a person reads. Its folder is `modules/people`.
 - The code map is the way into the code: `docs/codemap.md` lists every file with its one job, its exports and its tests;
-  `docs/codemap/` has one map per area. `docs/dev/codemap.md` says how it is made. Never hand-edit a generated map.
+  `npm run codemap` makes it from the source and the two lists written by hand: the job sentences
+  (`docs/codemap/jobs.json`) and the features (beside it in the same folder). Never hand-edit the map.
 - Developer docs: `docs/dev/` (how each part works), `docs/v2/SPEC.md` (the contract), `docs/v2/MODULES.md` (decisions and
   layouts), `docs/v2/PACKS.md` (the pack format). Where a doc and the code disagree, the code and its tests are right; fix
   the doc in the same change.
@@ -146,7 +147,7 @@ These hold for every change. The notes file for coding agents at the repo root h
 | `npm test` | every test group below, in turn |
 | `npm run test:scripts`, `test:core`, `test:ui`, `test:modules`, `test:people`, `test:suite` | one group each (`tests/scripts`; `tests/core`; `tests/ui`; modules, packs, matrix, authoring kit and the fishing example; `tests/people`; the suite groups with the sibling farm) |
 | `npm run check` | the file-size and export checks, the code map check, this file's check, the changelog and import checks, syntax checks |
-| `npm run codemap` | regenerates `docs/codemap.md`, `docs/codemap/*` and this file |
+| `npm run codemap` | regenerates `docs/codemap.md` (from `docs/codemap/jobs.json` and the source) and this file |
 | `npm run release:check` | builds the release bundles into a temporary folder and runs the release gate |
 | `node scripts/release.mjs <version>` | writes one version into every place that carries it |
 | `git diff --check` | CI fails on trailing whitespace |
