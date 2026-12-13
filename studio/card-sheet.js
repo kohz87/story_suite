@@ -14,8 +14,10 @@ function heldPortraits(pack) {
     const cast = Array.isArray(pack.doc?.content?.cast) ? pack.doc.content.cast : [];
     return castPortraitNames(pack.doc).flatMap(name => {
         const file = pack.portraits.find(item => item.name === name);
-        const person = cast.find(item => item?.portrait === name);
-        return file ? [{ name, bytes: file.bytes, label: `${person?.name ?? person?.id ?? name} (${name})` }] : [];
+        const inForm = item => (Array.isArray(item?.forms) ? item.forms : []).find(form => form?.portrait === name);
+        const person = cast.find(item => item?.portrait === name) ?? cast.find(inForm);
+        const form = person?.portrait === name ? null : inForm(person);
+        return file ? [{ name, bytes: file.bytes, label: `${person?.name ?? person?.id ?? name}${form ? `, ${form.name}` : ''} (${name})` }] : [];
     });
 }
 

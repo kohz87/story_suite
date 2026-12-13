@@ -12,6 +12,7 @@ import { normalizeBehaviorProfile } from './core-behavior.js';
 import { mergeKeyRelationshipUpdates } from './core-keyrel.js';
 import { normalizeProfileEvidence } from './core-evidence.js';
 import { portraitHasImage } from '../portrait/portrait-file.js';
+import { formPortraitRows } from '../portrait/form-portraits.js';
 import { PORTRAIT_NPC_PROMPT_LIMIT } from '../portrait/core-portrait.js';
 import { remapSocialGraphNpcId } from '../social/social.js';
 import { identityConflict, partialNamePair } from './core-merge-names.js';
@@ -178,6 +179,9 @@ function mergeAliasLinkedNpcPair(a, b) {
     const pictureSource = portraitHasImage(a?.portrait) ? a : (portraitHasImage(b?.portrait) ? b : null);
     if (pictureSource?.figurePortrait) merged.figurePortrait = structuredClone(pictureSource.figurePortrait); else delete merged.figurePortrait;
     if (a?.figurePortraitRemoved === true || b?.figurePortraitRemoved === true) merged.figurePortraitRemoved = true; else delete merged.figurePortraitRemoved;
+    // (their forms' pictures: a removal first, then the first record's, then the other's)
+    const formRows = [a, b].flatMap(record => formPortraitRows(record?.formPortraits));
+    merged.formPortraits = [...formRows.filter(row => row.removed), ...formRows];
     merged.portraitPromptPositive = cleanText(newer?.portraitPromptPositive || older?.portraitPromptPositive, PORTRAIT_NPC_PROMPT_LIMIT);
     merged.portraitPromptNegative = cleanText(newer?.portraitPromptNegative || older?.portraitPromptNegative, PORTRAIT_NPC_PROMPT_LIMIT);
     merged.portraitPromptReplace = Boolean(newer?.portraitPromptReplace || older?.portraitPromptReplace);

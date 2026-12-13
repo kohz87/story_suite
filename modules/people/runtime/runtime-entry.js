@@ -151,7 +151,7 @@ function sidecarMissTrusted(key) {
 // (cast portraits) A loaded chat's file-form portraits are asked about once, in one request (/api/files/verify: no 404); one the server says is
 // gone (deleted by hand) is remembered, so the person shows the normal no-portrait look instead of a broken picture.
 function checkPortraitFilesSoon(state) {
-    const portraits = (state?.npcs || []).map(npc => npc?.portrait).filter(isPortraitFileRecord);
+    const portraits = (state?.npcs || []).flatMap(npc => [npc?.portrait, ...(npc?.formPortraits || [])]).filter(isPortraitFileRecord);
     if (!portraits.length) return;
     verifyPortraitFiles(portraits, { headers: requestHeaders() })
         .then(gone => { if (gone) renderDossier(); })

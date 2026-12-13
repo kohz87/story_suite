@@ -1,4 +1,4 @@
-// Pack portraits: the image files beside a pack.json that its cast entries and its lore figures name (`portrait`), kept outside settings.
+// Pack portraits: the image files beside a pack.json that its cast entries, their forms and its lore figures name (`portrait`), kept outside settings.
 //
 // Where they live: SillyTavern's user files (`/api/files/upload`, shown at `/user/files/<name>`), one file per portrait named
 // `storysuite-portrait-<pack>-<hash>.<webp|png|jpg>` (the hash is of the picture's bytes, so a changed picture is a new file and

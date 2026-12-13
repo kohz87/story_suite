@@ -5,6 +5,7 @@ import { ALIASES_MAX, TEXT_MAX, WITH_YOU_MAX } from './limits-text.js';
 import { STAGES_MAX } from './limits-fields.js';
 import { isLegacyEntry, legacyFields } from './entry-legacy.js';
 import { castForms, castLinks, castPairs } from './entry-story.js';
+import { castFormPictures } from './form-portrait.js';
 import { BUILT_IN_LIMITS } from '../../core/core-record-parts/built-in-fields.js';
 import { castBehaviour, castMannerisms, castSecrets, castTastes } from './entry-lists.js';
 import { castGatedSecrets } from './entry-gated.js';
@@ -80,6 +81,7 @@ export function normalizeEntry(raw, nameOf = null) {
         mannerisms: castMannerisms(raw.mannerisms),
         withYou: clip(raw.withYou, WITH_YOU_MAX),
         portrait: clip(raw.portrait, 120),
+        ...(castFormPictures(raw.forms).length ? { formPictures: castFormPictures(raw.forms) } : {}),
         ...(clip(raw.birthday, 80) ? { birthday: clip(raw.birthday, 80) } : {}),
         homeBase: legacy ? clip(start.place, 300) : clip(raw.homeBase, 80),
         status: clip(raw.status, 200),

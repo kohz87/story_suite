@@ -21,5 +21,5 @@ test('another body word refuses that person, naming the field; an unknown key is
     assert.match(bad.warnings[0][1], /forms\[0\]\.body$/);
     assert.match(bad.warnings[0][2], /must be "same" \(only what the form changes on their own body\) or "own"/);
     const odd = check(person([{ name: 'Moth', look: 'A moth.', shape: 'x' }]));
-    assert.match(odd.warnings[0][2], /"shape" is not a field here \(expected name, look, body\)/);
+    assert.match(odd.warnings[0][2], /"shape" is not a field here \(expected name, look, body, portrait\)/);
 });

@@ -1,7 +1,8 @@
 // Native bundle dossier merge: folds an imported dossier state and social graph into the current chat's.
-import { isTerminalNpcDeath, normalizeFormPortraitAssets, normalizeName, normalizeNpcRecord, protectTerminalNpc } from '../../core/core.js';
+import { formPortraitKey, isTerminalNpcDeath, normalizeFormPortraitAssets, normalizeName, normalizeNpcRecord, protectTerminalNpc } from '../../core/core.js';
 import { normalizeSocialGraph, remapSocialGraphNpcIds } from '../../social/social.js';
 import { portraitHasImage } from '../../portrait/portrait-file.js';
+import { formPortraitRows } from '../../portrait/form-portraits.js';
 import {
     filterGraphByIds, identityMatchIndex, initImportReport, npcKeys, preserveTargetManualLocks,
     rekeyCollidingImportedSlots, uniqueImportedId, withoutSourceReplyNumbers,
@@ -44,6 +45,7 @@ export function mergeImportedDossierState(currentState, importedState, { maxNpcs
     const cap = Math.max(1, Math.min(100, Number(maxNpcs) || 40));
     let activeCount = npcs.filter(npc => !offRoster(npc)).length;
     const acceptedTargetIds = new Map();
+    const incomingForms = normalizeFormPortraitAssets(incoming.formPortraitAssets);
 
     for (const rawNpc of imported) {
         const npc = structuredClone(rawNpc);
@@ -78,6 +80,9 @@ export function mergeImportedDossierState(currentState, importedState, { maxNpcs
                     .filter(Boolean)
                     .filter(alias => normalizeName(alias) !== normalizeName(effectiveName))
                     .slice(0, 8),
+                // (an imported form's picture, a file or image data, replaces that form's only; a "removed" mark never takes a picture the target has)
+                formPortraits: [...formPortraitRows(npc.formPortraits).filter(row => !row.removed),
+                    ...formPortraitRows(old.formPortraits).filter(row => !incomingForms[sourceId]?.[formPortraitKey(row.form)]), ...formPortraitRows(npc.formPortraits)],
                 portrait: portraitHasImage(npc.portrait) ? structuredClone(npc.portrait) : old.portrait || npc.portrait || null,
                 // Activity counters are chat-local clocks. A foreign dossier may update durable
                 // characterization, but cannot move an existing target record backward or forward
@@ -166,8 +171,8 @@ export function mergeImportedDossierState(currentState, importedState, { maxNpcs
     // Form portraits follow their accepted dossier to its target id. An imported image replaces the
     // target's image for that same form only; the target's other form portraits are kept.
     const formPortraitAssets = normalizeFormPortraitAssets(current.formPortraitAssets);
-    const incomingForms = normalizeFormPortraitAssets(incoming.formPortraitAssets);
     for (const [sourceId, targetId] of acceptedTargetIds.entries()) {
+        for (const row of formPortraitRows(imported.find(npc => String(npc.id || '') === sourceId)?.formPortraits)) if (!row.removed && formPortraitAssets[targetId]) delete formPortraitAssets[targetId][formPortraitKey(row.form)];
         if (!incomingForms[sourceId] || !validIds.has(targetId)) continue;
         formPortraitAssets[targetId] = { ...(formPortraitAssets[targetId] || {}), ...structuredClone(incomingForms[sourceId]) };
     }
