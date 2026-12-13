@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.13",
+	"version": "0.1.14",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -121,7 +121,8 @@
 				"y": -12,
 				"tags": [
 					"farmland"
-				]
+				],
+				"note": "Noble seat in Highmark farm country on the road between the capital and Stoneford; grain, estate stores and good inns."
 			},
 			{
 				"id": "marrowbridge",
@@ -133,7 +134,8 @@
 				"tags": [
 					"river",
 					"toll"
-				]
+				],
+				"note": "Bridge and toll town on the Marrow, on the road to Iron Guard Fortress; small boats, carters and plain lodging."
 			},
 			{
 				"id": "cedran-keep",
@@ -141,7 +143,8 @@
 				"region": "highmark-empire",
 				"kind": "fort",
 				"x": 3,
-				"y": -3
+				"y": -3,
+				"note": "Highmark garrison keep at the end of the side road past Iron Guard Fortress; soldiers' stores and little else for sale."
 			},
 			{
 				"id": "oathmere",
@@ -153,7 +156,7 @@
 				"tags": [
 					"lake"
 				],
-				"note": "Highmark lake town of horse breeders and fishers (the lake of the same name lies beside it)."
+				"note": "Highmark lake town of horse breeders and fishers, on the shore of the lake it is named for."
 			},
 			{
 				"id": "stoneford",
@@ -185,7 +188,8 @@
 				"y": 2,
 				"tags": [
 					"farmland"
-				]
+				],
+				"note": "Market city of Highmark's eastern farmland; grain, livestock and carts, at the end of its own road."
 			},
 			{
 				"id": "hallowden",
@@ -196,7 +200,8 @@
 				"y": -22,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Pilgrim town on the Ember Road between the Holy City and Varden, with a side road to Barak Freeport; hostels and shrine goods."
 			},
 			{
 				"id": "thornwall-redoubt",
@@ -318,7 +323,8 @@
 				"y": 40,
 				"tags": [
 					"river"
-				]
+				],
+				"note": "River fortress at the head of the Grand Vein, where dwarven ore comes down from Gavrund; barges, iron and mule trains."
 			},
 			{
 				"id": "bluewatch-village",
@@ -418,7 +424,8 @@
 				"tags": [
 					"river",
 					"toll"
-				]
+				],
+				"note": "Toll crossing on the land road between Ledgerford and Davenford; ferries, wagon space and roadside beds."
 			},
 			{
 				"id": "glassdock",
@@ -443,7 +450,8 @@
 				"tags": [
 					"farmland",
 					"river"
-				]
+				],
+				"note": "Grain town at the end of the Wheatwake Canal; cheap bread, flour and barge freight to Thousand Sails."
 			},
 			{
 				"id": "pearlbank",
@@ -455,7 +463,8 @@
 				"tags": [
 					"river",
 					"coastal"
-				]
+				],
+				"note": "City near the head of the Saltreach where canal, river and plains road meet; pearls, fish and goods from the Chieftainates."
 			},
 			{
 				"id": "lowmarket-reach",
@@ -475,7 +484,8 @@
 				"y": 48,
 				"tags": [
 					"river"
-				]
+				],
+				"note": "River town in a bend of the Grand Vein above Thousand Sails; barge stop, moorings and a local court."
 			},
 			{
 				"id": "floodbell",
@@ -499,7 +509,8 @@
 				"tags": [
 					"river",
 					"swamp"
-				]
+				],
+				"note": "Marsh town where the Ulf joins the Ledger; reed goods, fish, and rafts for the Ulf."
 			},
 			{
 				"id": "lockswell",
@@ -511,7 +522,8 @@
 				"tags": [
 					"river",
 					"toll"
-				]
+				],
+				"note": "Lock and toll town on the Ledger between Reedmere and Brightwater; barge queues, and shallow boats to the eastern floodplain."
 			},
 			{
 				"id": "brightwater-lock",
@@ -535,7 +547,8 @@
 				"y": 78,
 				"tags": [
 					"river"
-				]
+				],
+				"note": "Freight depot on the Ledger just below Ledgerford; warehouses, barge hire and loading work."
 			},
 			{
 				"id": "siltbarrow",
@@ -546,7 +559,8 @@
 				"y": 63,
 				"tags": [
 					"river"
-				]
+				],
+				"note": "Floodplain town on the shallow channels between Ferrywake and Lockswell; flat boats, and a road that is cut in flood season."
 			},
 			{
 				"id": "ferrywake",
@@ -570,7 +584,8 @@
 				"tags": [
 					"river",
 					"port"
-				]
+				],
+				"note": "Canal port where the estuary, the Pearlbank Canal and the Ferrywake channel meet; barge changes and cargo transfer."
 			},
 			{
 				"id": "marshledger",
@@ -607,7 +622,8 @@
 				"y": 84,
 				"tags": [
 					"river"
-				]
+				],
+				"note": "Supply depot between Ledgerford and Frostgate; convoy stores, winter sledges and warehouse work."
 			},
 			{
 				"id": "old-lantern-post",
@@ -630,7 +646,8 @@
 				"y": 92,
 				"tags": [
 					"forest"
-				]
+				],
+				"note": "Timber town in the pinewoods off the Frostgate road; lumber, pitch, firewood and trappers' furs."
 			},
 			{
 				"id": "hearthmere",
@@ -689,7 +706,8 @@
 				"y": 97,
 				"tags": [
 					"frontier"
-				]
+				],
+				"note": "Long Watch fort on the Auvoth bastion road, a day or two past Shorn; a guarded night stop and news of the road."
 			},
 			{
 				"id": "wolfmere-outpost",
@@ -947,7 +965,8 @@
 				"y": 18,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Quiet pilgrim town on the road from Gravewarden Hold; a hostel, a chapel and simple meals."
 			},
 			{
 				"id": "cinderford",
@@ -960,7 +979,8 @@
 					"river",
 					"toll",
 					"pilgrim"
-				]
+				],
+				"note": "River ford and toll town between the Holy City and Brightspur; pilgrims, ferrymen and cheap beds."
 			},
 			{
 				"id": "vowmarket",
@@ -971,7 +991,8 @@
 				"y": 35,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Pilgrim market where vows are sworn and witnessed; votive goods, candles and the short road to Pilgrim's Shield."
 			},
 			{
 				"id": "saint-lorias-gate",
@@ -985,7 +1006,8 @@
 				"y": 30,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Pilgrim gate-town on the western road from the Holy City to Lowbell; hostels, a hospice and guards on the road."
 			},
 			{
 				"id": "lowbell",
@@ -1005,7 +1027,8 @@
 				"y": 22,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Spire town east of the Holy City where pilgrims come for the dawn rite; lodgings and shrine goods."
 			},
 			{
 				"id": "gravewarden-hold",
@@ -1040,7 +1063,8 @@
 				"y": 20,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Royal capital of the flame kingdom, where the crown's law and the Church's meet; grain, candles, relic craft and funeral services."
 			},
 			{
 				"id": "candlewick",
@@ -1051,7 +1075,8 @@
 				"y": 18,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Candle-making town a short way from Ashmere; wax, lamp oil and funeral candles at the source."
 			},
 			{
 				"id": "saint-orvens-ford",
@@ -1078,7 +1103,8 @@
 				"y": 12,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Mourning town on the road to Flamewatch Keep; burial services, mourners for hire and pilgrim lodging."
 			},
 			{
 				"id": "misericord",
@@ -1089,7 +1115,8 @@
 				"y": 8,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Hospital town south of Ashmere; healers, beds for the sick and the burial trade that goes with them."
 			},
 			{
 				"id": "flamewatch-keep",
@@ -1101,7 +1128,8 @@
 				"tags": [
 					"pilgrim",
 					"frontier"
-				]
+				],
+				"note": "Western border fortress of Ashmere, home ground of the flame-banner cavalry; the road on to Bloodbound country."
 			},
 			{
 				"id": "embercourt",
@@ -1109,7 +1137,8 @@
 				"region": "kingdom-of-ashmere",
 				"kind": "town",
 				"x": -5,
-				"y": 20
+				"y": 20,
+				"note": "Provincial court town of Ashmere; hearings, clerks, petitions and inns full of people waiting."
 			},
 			{
 				"id": "peregrine-toll",
@@ -1121,7 +1150,8 @@
 				"tags": [
 					"pilgrim",
 					"toll"
-				]
+				],
+				"note": "Pilgrim toll town on Ashmere's southern road; road papers, guards and wayside beds."
 			},
 			{
 				"id": "valegard",
@@ -1132,7 +1162,8 @@
 				"y": 56,
 				"tags": [
 					"farmland"
-				]
+				],
+				"note": "Capital of the horse duchy; horse fairs, cavalry remounts, wool and the bridge courts."
 			},
 			{
 				"id": "highmeadow",
@@ -1143,7 +1174,8 @@
 				"y": 59,
 				"tags": [
 					"farmland"
-				]
+				],
+				"note": "Pasture town between Valegard and Davenford; horses, hay and wool straight from the herds."
 			},
 			{
 				"id": "rosefen",
@@ -1154,7 +1186,8 @@
 				"y": 53,
 				"tags": [
 					"swamp"
-				]
+				],
+				"note": "Marsh-edge town where the Greywall Road leaves Valegard; reeds, peat, marsh herbs and fen guides."
 			},
 			{
 				"id": "northwall",
@@ -1165,7 +1198,8 @@
 				"y": 64,
 				"tags": [
 					"frontier"
-				]
+				],
+				"note": "Valegard's northern fortress, facing the Border Kingdoms; a garrison, remounts and the road to Harrowfield."
 			},
 			{
 				"id": "davenford",
@@ -1186,7 +1220,8 @@
 				"region": "valegard-region",
 				"kind": "fort",
 				"x": 15,
-				"y": 62
+				"y": 62,
+				"note": "Fortress on the long road from Valegard to Thornkeep; the last good stop before the Border Kingdoms."
 			},
 			{
 				"id": "goldhay",
@@ -1197,7 +1232,8 @@
 				"y": 54,
 				"tags": [
 					"farmland"
-				]
+				],
+				"note": "Hay and grain town in eastern Valegard; fodder, oats and farm carts at low prices."
 			},
 			{
 				"id": "tarnby",
@@ -1208,7 +1244,8 @@
 				"y": 50,
 				"tags": [
 					"lake"
-				]
+				],
+				"note": "Lake town on Tarnby Water where the Last Wall Road comes in from Thornwall Redoubt; fish, boats and inns."
 			},
 			{
 				"id": "thornkeep",
@@ -1219,7 +1256,8 @@
 				"y": 76,
 				"tags": [
 					"forest"
-				]
+				],
+				"note": "Capital of Thornvale and crown seat on the beacon chain; furs, timber, levy captains and Border Kingdoms politics."
 			},
 			{
 				"id": "furuvord",
@@ -1231,7 +1269,8 @@
 				"tags": [
 					"frontier",
 					"forest"
-				]
+				],
+				"note": "Long Watch fort over the Greypine Forest, where the northern roads meet; patrols, scouts and warning beacons."
 			},
 			{
 				"id": "redspire",
@@ -1239,7 +1278,8 @@
 				"region": "border-kingdoms",
 				"kind": "city",
 				"x": -12,
-				"y": 72
+				"y": 72,
+				"note": "Crown city of Redspire, at the Border Kingdoms end of the Last Wall Road; markets, winter stores and beacon riders."
 			},
 			{
 				"id": "ulfsvad",
@@ -1251,7 +1291,8 @@
 				"tags": [
 					"river",
 					"frontier"
-				]
+				],
+				"note": "Ford town on the upper Ulf between Dunmere and Malmdal; rafts, furs and river fish."
 			},
 			{
 				"id": "hirdstead",
@@ -1262,7 +1303,8 @@
 				"y": 82,
 				"tags": [
 					"frontier"
-				]
+				],
+				"note": "Frontier town in the far west of the Border Kingdoms; furs, trackers and the road on to Kolsbotn."
 			},
 			{
 				"id": "mosskar",
@@ -1285,7 +1327,8 @@
 				"y": 74,
 				"tags": [
 					"farmland"
-				]
+				],
+				"note": "Crown seat of Harrowmark in the Border Kingdoms' best farmland; grain, winter stores and court business."
 			},
 			{
 				"id": "coldwick",
@@ -1309,7 +1352,8 @@
 				"y": 83,
 				"tags": [
 					"lake"
-				]
+				],
+				"note": "Seat of the Lake Kingdom on Lake Dunmere; fishing, winter stores and a Snowbell breath school."
 			},
 			{
 				"id": "elderwall",
@@ -1357,7 +1401,8 @@
 				"y": 75,
 				"tags": [
 					"mining"
-				]
+				],
+				"note": "Ore-valley town between Ulfsvad and Harrowfield; mine work, raw iron and tools."
 			},
 			{
 				"id": "skjoldgard",
@@ -1365,7 +1410,8 @@
 				"region": "border-kingdoms",
 				"kind": "fort",
 				"x": -10,
-				"y": 73
+				"y": 73,
+				"note": "Shield-fort a day from Redspire; garrison, drill yard and shelter in bad weather."
 			},
 			{
 				"id": "kvildal",
@@ -1389,7 +1435,8 @@
 				"tags": [
 					"forest",
 					"frontier"
-				]
+				],
+				"note": "Charcoal and timber town at the western end of the Border roads; trappers, fuel and little coin."
 			},
 			{
 				"id": "ironanvil-citadel",
@@ -1437,7 +1484,8 @@
 				"y": 55,
 				"tags": [
 					"mountain"
-				]
+				],
+				"note": "Dwarven fortress guarding the way into the mountains; gate checks, pass news and stores before Windcutter Pass."
 			},
 			{
 				"id": "deepmantle-hold",
@@ -1462,7 +1510,8 @@
 				"tags": [
 					"mining",
 					"mountain"
-				]
+				],
+				"note": "Dwarven mining city beyond the Citadel; ore, stone, heavy tools and mine contracts."
 			},
 			{
 				"id": "hammerfall",
@@ -1473,7 +1522,8 @@
 				"y": 48,
 				"tags": [
 					"mountain"
-				]
+				],
+				"note": "Old dwarven hold famed for its shield halls; shieldwall and axe training, shields and armour."
 			},
 			{
 				"id": "oathvault",
@@ -1484,7 +1534,8 @@
 				"y": 58,
 				"tags": [
 					"mountain"
-				]
+				],
+				"note": "Old dwarven hold of the Rune Halls, near the Citadel; runecraft, rune repair and sworn contracts."
 			},
 			{
 				"id": "thuldhak",
@@ -1496,7 +1547,8 @@
 				"tags": [
 					"mining",
 					"mountain"
-				]
+				],
+				"note": "Deep stone-mining hold beyond Deepmantle; cut stone, ore and work for strong backs."
 			},
 			{
 				"id": "kraghollow",
@@ -1507,7 +1559,8 @@
 				"y": 78,
 				"tags": [
 					"mountain"
-				]
+				],
+				"note": "Dwarven town at the mountain end of Kraghollow Pass; first stop from the Border Kingdoms, with mules, guides and forge repairs."
 			},
 			{
 				"id": "gavrund",
@@ -1518,7 +1571,8 @@
 				"y": 62,
 				"tags": [
 					"mountain"
-				]
+				],
+				"note": "Gate-town on the far side of Windcutter Pass, where the ore road starts; mules, ore trains and pass guides."
 			},
 			{
 				"id": "thundershaft",
@@ -1554,7 +1608,8 @@
 				"tags": [
 					"mining",
 					"mountain"
-				]
+				],
+				"note": "Iron and forge hold in the southern mountains, joined by tunnel to Echohammer; ironwork, coal and mine work."
 			},
 			{
 				"id": "runebasin",
@@ -1565,7 +1620,8 @@
 				"y": 72,
 				"tags": [
 					"mountain"
-				]
+				],
+				"note": "High-valley hold between Grimbarrow and Deepmantle; rune-marked stonework and mountain lodging."
 			},
 			{
 				"id": "battle-cry-city",
@@ -1618,7 +1674,8 @@
 				"y": 35,
 				"tags": [
 					"plains"
-				]
+				],
+				"note": "Great crossroads city of the plains, where clan roads meet the road to Pearlbank; horses, hides, couriers and human traders."
 			},
 			{
 				"id": "ancestral-spirit-mesa",
@@ -1641,7 +1698,8 @@
 				"y": 20,
 				"tags": [
 					"plains"
-				]
+				],
+				"note": "Home of the Hunt Lodges; tracking, spear and bow teachers, monster lore and hunting parties for hire."
 			},
 			{
 				"id": "fangmarket",
@@ -1653,7 +1711,7 @@
 				"tags": [
 					"plains"
 				],
-				"note": "Market of hides, leather and monster trophies; saltpeter is for tanning, preservation, dyeing and alchemy only (no gunpowder)."
+				"note": "Market of hides, leather and monster trophies; tanning, preserving, dyes and alchemists' saltpeter."
 			},
 			{
 				"id": "rainhoof-crossing",
@@ -1666,7 +1724,8 @@
 					"river",
 					"plains",
 					"toll"
-				]
+				],
+				"note": "Tidal ford at the narrows of the Saltreach where herds cross at low water; tolls, tide-watchers and livestock."
 			},
 			{
 				"id": "redcliff-camp-town",
@@ -1680,7 +1739,8 @@
 				"y": 25,
 				"tags": [
 					"plains"
-				]
+				],
+				"note": "Clan camp-town on the road between Mirage City and Battle Cry City; tents, trade blankets and caravan escorts."
 			},
 			{
 				"id": "whistlegrass",
@@ -1691,7 +1751,8 @@
 				"y": 60,
 				"tags": [
 					"plains"
-				]
+				],
+				"note": "Steppe town at the edge of the open Whistlegrass; herders, plains horses and guides for the grass."
 			},
 			{
 				"id": "talon-perch",
@@ -1728,7 +1789,8 @@
 				"y": 62,
 				"tags": [
 					"plains"
-				]
+				],
+				"note": "Clan court on the plains between Windconflux and Ancestral Spirit Mesa; disputes heard, oaths witnessed, guests fed."
 			},
 			{
 				"id": "neshuwa",
@@ -1739,7 +1801,8 @@
 				"y": 5,
 				"tags": [
 					"plains"
-				]
+				],
+				"note": "Southern plains town beyond Battle Cry City; herds, hides and clan hospitality at the road's end."
 			},
 			{
 				"id": "abysswatch",
@@ -1790,7 +1853,8 @@
 					"island",
 					"port",
 					"coastal"
-				]
+				],
+				"note": "Island port facing Marisk across the bay, where the Saltledger sea lane arrives; ferries, pilots and ship stores."
 			},
 			{
 				"id": "vortex-port",
@@ -1817,7 +1881,8 @@
 					"island",
 					"port",
 					"coastal"
-				]
+				],
+				"note": "Capital and privateer court of the Stormmere Isles; ship berths, crews, prize goods and letters of marque."
 			},
 			{
 				"id": "pearlreef",
@@ -1829,7 +1894,8 @@
 				"tags": [
 					"island",
 					"coastal"
-				]
+				],
+				"note": "Reef town of pearl divers south of Saltcrown; pearls, shell and boats that know the shallows."
 			},
 			{
 				"id": "ropewind-quay",
@@ -1842,7 +1908,8 @@
 					"island",
 					"port",
 					"coastal"
-				]
+				],
+				"note": "Rope-making port at the end of the long sea lane from Barak Freeport; cordage, sailcloth and ship repair."
 			},
 			{
 				"id": "saltcrown",
@@ -1855,7 +1922,8 @@
 					"island",
 					"port",
 					"coastal"
-				]
+				],
+				"note": "Salt-trading island city north of Abysswatch; salt, fish, ship stores and passage between the isles."
 			},
 			{
 				"id": "breakwater-hold",
@@ -1893,7 +1961,8 @@
 				"tags": [
 					"island",
 					"coastal"
-				]
+				],
+				"note": "Lonely atoll port east of Abysswatch; fresh water, fish and shelter from storms."
 			},
 			{
 				"id": "blackvolc-isle",
@@ -1919,7 +1988,8 @@
 					"island",
 					"port",
 					"coastal"
-				]
+				],
+				"note": "Foggy island port to the north, a short sail from Saltcrown; pilots, fog bells and fishing boats."
 			},
 			{
 				"id": "wrecktithe",
@@ -1931,7 +2001,8 @@
 				"tags": [
 					"island",
 					"coastal"
-				]
+				],
+				"note": "Salvagers' island where the slavers' lane from Vargate comes in; wreck goods, few questions asked."
 			},
 			{
 				"id": "blackmast",
@@ -1957,7 +2028,8 @@
 				"tags": [
 					"island",
 					"coastal"
-				]
+				],
+				"note": "Small sea fort on a rock off Ropewind Quay; a lookout, a signal light and a garrison."
 			},
 			{
 				"id": "nacre-sands",
@@ -1969,7 +2041,8 @@
 				"tags": [
 					"island",
 					"coastal"
-				]
+				],
+				"note": "Beach town of shell gatherers near Stormmere Haven; mother-of-pearl, shellfish and small boats."
 			},
 			{
 				"id": "kelpward",
@@ -1981,7 +2054,8 @@
 				"tags": [
 					"island",
 					"coastal"
-				]
+				],
+				"note": "Kelp-farming island town near Stormmere Haven; kelp, salt fish and boat hands."
 			},
 			{
 				"id": "old-anchor-fort",
@@ -2106,7 +2180,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Chief city of the Verdantleaf elves, where the forest trails meet; living craft, healing and audiences with the Tree-Speakers."
 			},
 			{
 				"id": "moonwhisper-ruins",
@@ -2131,7 +2206,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Elven canopy town of growers and healers, at the end of its trail; herbs, salves and quiet lodging."
 			},
 			{
 				"id": "saelroot-court",
@@ -2143,7 +2219,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Elven court-town among old roots, between Emerald Leaf and Anwyth Sanctuary; treaty law and long memories."
 			},
 			{
 				"id": "liraels-bridge",
@@ -2158,7 +2235,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Canopy bridge-town where the trail from Greenveil Gate comes in; usually an outsider's first elven town."
 			},
 			{
 				"id": "starwater-quay",
@@ -2184,7 +2262,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Remote elven town on the trail from Moonwhisper Ruins; memory-keepers, old songs and few visitors."
 			},
 			{
 				"id": "aurelith",
@@ -2223,7 +2302,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Elven watch-spire above the canopy, where fliers leave for the Winged Beasts Firmament; scouts and wardens."
 			},
 			{
 				"id": "anwyth-sanctuary",
@@ -2251,7 +2331,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Seat of the Queen of Flowers and heart of the Fairy Court; the mana is so thick that outsiders who stay too long fall ill."
 			},
 			{
 				"id": "moonlight-fungus-garden",
@@ -2263,7 +2344,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Fairy town among glowing fungus; rare mushrooms, soft light and night markets too small for human hands."
 			},
 			{
 				"id": "tearlight-waterfall",
@@ -2288,7 +2370,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Sacred spring of the Fairy Court, a short walk from the Cradle; a place of greater spirits, not of trade."
 			},
 			{
 				"id": "dawnpetal-ring",
@@ -2300,7 +2383,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Fairy town in a ring of great blossoms between the Cradle and the Rainbow Bridge; petals, nectar and morning rites."
 			},
 			{
 				"id": "silverbell-nook",
@@ -2312,7 +2396,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Small fairy settlement among bell-shaped flowers; chimes that warn of strangers, and little bought or sold."
 			},
 			{
 				"id": "rainbow-bridge-perch",
@@ -2324,7 +2409,8 @@
 				"tags": [
 					"forest",
 					"canopy"
-				]
+				],
+				"note": "Fairy end of the Rainbow Bridge to Starwater Quay, where visitors are met; the bridge sometimes fails."
 			},
 			{
 				"id": "startrace-tower",
@@ -2568,7 +2654,7 @@
 				"kind": "district",
 				"x": -55.3,
 				"y": -5.4,
-				"note": "Debt district of pawn courts and bonded-labour brokers (a name, not a coin)."
+				"note": "Debt district of pawn courts and bonded-labour brokers."
 			},
 			{
 				"id": "bloodbound-camp-city",
@@ -2595,7 +2681,8 @@
 				"y": 10,
 				"tags": [
 					"frontier"
-				]
+				],
+				"note": "Town where Bloodbound captains assemble and companies settle their pay; contracts, recruits and company clerks."
 			},
 			{
 				"id": "broken-pike",
@@ -2606,7 +2693,8 @@
 				"y": 18,
 				"tags": [
 					"frontier"
-				]
+				],
+				"note": "Veterans' town between Flamewatch Keep and the Bloodbound camp; mended arms, small contracts and rough inns."
 			},
 			{
 				"id": "scarbanner",
@@ -2617,7 +2705,8 @@
 				"y": 22,
 				"tags": [
 					"frontier"
-				]
+				],
+				"note": "Bloodbound fort on the road to Widow's Coin; drilled companies, a muster yard and guarded stores."
 			},
 			{
 				"id": "ashblade-rest",
@@ -2628,7 +2717,8 @@
 				"y": 5,
 				"tags": [
 					"frontier"
-				]
+				],
+				"note": "Mercenaries' rest town south of the Bloodbound camp; cheap beds, sword repair and men between contracts."
 			},
 			{
 				"id": "widows-coin",
@@ -2643,7 +2733,7 @@
 				"tags": [
 					"frontier"
 				],
-				"note": "Market town of death-pay claims and armour resale; a place name, not a coin."
+				"note": "Market town of death-pay claims and armour resale."
 			},
 			{
 				"id": "veilgrave",
@@ -2759,7 +2849,8 @@
 				"tags": [
 					"desert",
 					"frontier"
-				]
+				],
+				"note": "Desert fort at the end of the caravan road from Dustbell; shade, water and guards on the way to Wellscar."
 			},
 			{
 				"id": "redglass",
@@ -2785,7 +2876,8 @@
 				"tags": [
 					"desert",
 					"frontier"
-				]
+				],
+				"note": "Salt-digging town far out in the Barrens, reached only from Wailford; salt, hard work and bad water."
 			},
 			{
 				"id": "bitterwheel",
@@ -2797,7 +2889,8 @@
 				"tags": [
 					"desert",
 					"frontier"
-				]
+				],
+				"note": "Barrens town past Black Cistern, known for its bitter well; wheelwrights, water by measure and caravan repairs."
 			},
 			{
 				"id": "cairnwatch",
@@ -2823,7 +2916,7 @@
 					"desert",
 					"frontier"
 				],
-				"note": "Road-town tied to Mirage Spring rumours; not the true oasis."
+				"note": "Road-town full of rumours about Mirage Spring; guides who claim to know the way."
 			},
 			{
 				"id": "mirage-spring-oasis",
@@ -2836,7 +2929,7 @@
 				"tags": [
 					"desert"
 				],
-				"note": "Demiplane oasis that cannot be sought; this point is only an approximate manifestation anchor."
+				"note": "Oasis that cannot be sought, only stumbled upon; this is roughly where it has been seen."
 			},
 			{
 				"id": "wailford",
@@ -2870,7 +2963,8 @@
 				"region": "wallwright-league",
 				"kind": "fort",
 				"x": 0,
-				"y": 52
+				"y": 52,
+				"note": "Headquarters of the Wallwright League; engineers for hire, siege masters, garrison training and charters for walls."
 			},
 			{
 				"id": "drillmoor",
@@ -2878,7 +2972,8 @@
 				"region": "wallwright-league",
 				"kind": "town",
 				"x": 8,
-				"y": 58
+				"y": 58,
+				"note": "Training town of the Wallwright League; garrison drill, instructors and recruits' lodging."
 			},
 			{
 				"id": "ballista-yard",
@@ -2886,7 +2981,8 @@
 				"region": "wallwright-league",
 				"kind": "town",
 				"x": -4,
-				"y": 48
+				"y": 48,
+				"note": "Wallwright workshop town; siege engines, heavy timber work and engineers testing both."
 			},
 			{
 				"id": "oathbridge",
@@ -2897,7 +2993,8 @@
 				"y": 45,
 				"tags": [
 					"river"
-				]
+				],
+				"note": "Wallwright fortress guarding a river crossing near Stirrup Crossing; passage checks and a strong garrison."
 			},
 			{
 				"id": "iron-saint-redoubt",
@@ -2905,7 +3002,8 @@
 				"region": "wallwright-league",
 				"kind": "fort",
 				"x": -8,
-				"y": 60
+				"y": 60,
+				"note": "Wallwright mountain fort a day or two from Gavrund; a guarded stop for travellers between the League and the Holds."
 			},
 			{
 				"id": "greywall-yard",
@@ -2916,7 +3014,8 @@
 				"y": 67,
 				"tags": [
 					"forest"
-				]
+				],
+				"note": "Wallwright town at the edge of the Witchwood, where the Greywall Road meets the way to Mosskar; timber, stone and wary locals."
 			},
 			{
 				"id": "silvermark-commandery",
@@ -2930,7 +3029,8 @@
 				"y": 32,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Headquarters of the Order of the Silver Mark on the trunk road; pilgrim escorts, relic guards and news of the risen dead."
 			},
 			{
 				"id": "relicrest",
@@ -2941,7 +3041,8 @@
 				"y": 38,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Silver Mark town where escorted relics are lodged; reliquary craft, chapels and watchful guards."
 			},
 			{
 				"id": "pilgrims-shield",
@@ -2955,7 +3056,8 @@
 				"y": 36,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Silver Mark fort on the pilgrim road by Vowmarket; escorts, safe beds and patrol reports."
 			},
 			{
 				"id": "brightspur",
@@ -2963,7 +3065,8 @@
 				"region": "silver-mark",
 				"kind": "town",
 				"x": 18,
-				"y": 30
+				"y": 30,
+				"note": "Town on the road between Cinderford and Silvermark; remounts, spurs, tack and riders of the Order."
 			},
 			{
 				"id": "stirrup-crossing",
@@ -2986,7 +3089,8 @@
 				"y": 28,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Pilgrim town between Silvermark and Lowbell; a saint's shrine, a burial ground and hostel beds."
 			},
 			{
 				"id": "deepwalker-hall",
@@ -2998,7 +3102,8 @@
 				"y": 50,
 				"tags": [
 					"mountain"
-				]
+				],
+				"note": "Seat of the Map Council, where the tunnels meet the trunk road; charts, underground guides, rescue crews and tunnel permits."
 			},
 			{
 				"id": "lanternshaft",
@@ -3010,7 +3115,8 @@
 				"tags": [
 					"mining",
 					"mountain"
-				]
+				],
+				"note": "Mining town whose stone holds the Deepwalkers' dead; lamps, shaft work and remembrance."
 			},
 			{
 				"id": "underford",
@@ -3019,7 +3125,8 @@
 				"kind": "town",
 				"layer": "underground",
 				"x": -15,
-				"y": 58
+				"y": 58,
+				"note": "Underground river crossing north of Deepwalker Hall; ferrymen, ropes and dry beds below the surface."
 			},
 			{
 				"id": "blackmap-vault",
@@ -3027,7 +3134,8 @@
 				"region": "deepwalkers",
 				"kind": "town",
 				"x": -26,
-				"y": 52
+				"y": 52,
+				"note": "Guarded archive town of the Map Council, on the tunnel to Echohammer; old charts, kept records and few casual visitors."
 			},
 			{
 				"id": "molegate",
@@ -3038,7 +3146,8 @@
 				"y": 44,
 				"tags": [
 					"mountain"
-				]
+				],
+				"note": "Tunnel-mouth outpost southeast of Deepwalker Hall; lamps, rope, guides and a way down."
 			},
 			{
 				"id": "echohammer",
@@ -3136,7 +3245,7 @@
 				"tags": [
 					"coastal"
 				],
-				"note": "Cursed sea where the ghost armada rises on moonless nights and storms; shares a coordinate with Nameless Isle on purpose."
+				"note": "Cursed sea where the ghost armada rises on moonless nights and storms."
 			},
 			{
 				"id": "nameless-isle",
@@ -3148,7 +3257,7 @@
 				"tags": [
 					"island"
 				],
-				"note": "Fog-wrapped isle at the heart of the Ghost Fleet sea; shares the sea's coordinate on purpose."
+				"note": "Fog-wrapped isle at the heart of the Ghost Fleet sea."
 			},
 			{
 				"id": "island-of-lost-time",
@@ -3197,7 +3306,7 @@
 				"layer": "underground",
 				"x": 19,
 				"y": 532,
-				"note": "Subglacial fissures with lich-type undead; forbidden expedition dungeon. Clearance SS-SSS; creature type alone sets no level or EG."
+				"note": "Subglacial fissures with lich-type undead; forbidden expedition dungeon. Clearance SS-SSS."
 			},
 			{
 				"id": "crownless-glacier",
@@ -3244,7 +3353,8 @@
 				"y": -80,
 				"tags": [
 					"pilgrim"
-				]
+				],
+				"note": "Temple-state elector of Ardelia at the crossing of the Southmarch and Ember Roads; pilgrims, clergy and Church business."
 			},
 			{
 				"id": "rhunwald",
@@ -3255,7 +3365,8 @@
 				"y": -95,
 				"tags": [
 					"farmland"
-				]
+				],
+				"note": "Human kingdom's seat among Ardelia's electors, home of the present emperor's house; farmland, nobles and court patronage."
 			},
 			{
 				"id": "belisar",
@@ -3267,7 +3378,8 @@
 				"tags": [
 					"river",
 					"port"
-				]
+				],
+				"note": "Merchant republic and river port at the head of the Belis; trading houses, barges to Barak Freeport and votes for sale."
 			},
 			{
 				"id": "saelmark",
@@ -3275,7 +3387,8 @@
 				"region": "ardelian-empire-and-southmarch",
 				"kind": "town",
 				"x": 60,
-				"y": -105
+				"y": -105,
+				"note": "Beastfolk electorate east of Osterhal and the last town before Sorrowfen; riders, mounts and marsh guides."
 			},
 			{
 				"id": "osterhal",
@@ -3333,7 +3446,8 @@
 				"tags": [
 					"mountain",
 					"mining"
-				]
+				],
+				"note": "Dwarven electorate in the Kessel Peaks; mines, steel, mountain forts and no love from Ironanvil."
 			},
 			{
 				"id": "elenvar",
@@ -3344,7 +3458,8 @@
 				"y": -125,
 				"tags": [
 					"forest"
-				]
+				],
+				"note": "Elven electorate in its own old forest; the Grove Schools, healing and living craft, rarely taught to outsiders."
 			},
 			{
 				"id": "kesselheim",
@@ -3356,7 +3471,8 @@
 				"tags": [
 					"mountain",
 					"mining"
-				]
+				],
+				"note": "Dwarven electorate high in the Kessel Peaks, beyond Dornhald; mines, metalwork and frontier forts."
 			},
 			{
 				"id": "oren",
@@ -3364,7 +3480,8 @@
 				"region": "ardelian-empire-and-southmarch",
 				"kind": "town",
 				"x": 25,
-				"y": -145
+				"y": -145,
+				"note": "Spiritfolk electorate and home of the Pact Houses; spirit contracts, pactcraft and the patrols that close Nareth."
 			},
 			{
 				"id": "nareth",
@@ -3474,7 +3591,8 @@
 				"tags": [
 					"coastal",
 					"port"
-				]
+				],
+				"note": "Fishing and timber port on Marisk Bay; ship timber, salt fish and the ferry to Tidesong."
 			},
 			{
 				"id": "corrowen",
@@ -3486,7 +3604,8 @@
 				"tags": [
 					"coastal",
 					"port"
-				]
+				],
+				"note": "Southern harbour and last port before the Long Passage; ship stores, sailors and passage few come back from."
 			},
 			{
 				"id": "glassmouth",
@@ -3560,7 +3679,7 @@
 				"kind": "district",
 				"x": -240,
 				"y": 0,
-				"note": "Start of the road east to the Glass Pits; Pit Road is also the corridor name."
+				"note": "Start of the road east to the Glass Pits."
 			},
 			{
 				"id": "sunwell",
@@ -3571,7 +3690,8 @@
 				"y": 30,
 				"tags": [
 					"desert"
-				]
+				],
+				"note": "Desert city of the Ashkaran Dominion on the caravan road from Ashkar; water, old families and slave-worked estates."
 			},
 			{
 				"id": "saltglass-harbor",
@@ -3583,7 +3703,8 @@
 				"tags": [
 					"coastal",
 					"port"
-				]
+				],
+				"note": "Ashkaran port at the far end of the Long Passage; slave ships, glass-steel and the caravan road to Ashkar."
 			},
 			{
 				"id": "auvoth-depths",
@@ -3863,7 +3984,7 @@
 					"clear-a",
 					"clear-s"
 				],
-				"note": "Forbidden battlefield dungeon; dense mana animates the dead (\"high undead\" is a taxonomy, not a level or EG). Clearance A-S."
+				"note": "Forbidden battlefield dungeon where dense mana raises the dead. Clearance A-S."
 			},
 			{
 				"id": "mournroot-catacomb",
@@ -3978,7 +4099,7 @@
 				"x": 10,
 				"y": -215,
 				"hidden": true,
-				"note": "Roaming range of the Root-Tyrant, centred on Thornheart; its presence is never guaranteed."
+				"note": "Roaming range of the Root-Tyrant, centred on Thornheart; it may or may not be there."
 			},
 			{
 				"id": "mother-of-reeds-range",

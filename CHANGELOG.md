@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.14: every place now has a short note on what it is and what you find there, 121 of them new; a few old ones lost remarks meant for the pack's author; import the pack again.
 - World map: tap a place to read what it is and what you can do or buy there, with its features (river, port, toll), so you can plan where to go next. Places the pack says nothing about show only their features.
 - Bag: the Edit window also shows identical gear as one line with its count; change the number to drop or add some, or write some of them under another bag, person or place to move them.
 - Bag: the Edit window can now move a thing straight from being worn to a place and back; renaming a companion's thing there now works, and lots moved at the same time no longer run together.
