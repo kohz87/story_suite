@@ -117,6 +117,14 @@ undo and redo and an autosaved draft.
   opens the record's JSON row with the caret on that field's line (or the nearest part of it the record has). F8 does the
   same for the next problem. After a change the page is drawn again and the box being typed in keeps the focus (found as
   the same box of its kind and label in the record).
+- **Lore check** (`studio/lore-check.js`, `studio/views/lore-check.js`; a part in the Check group while a format 4 world is open): what the
+  narrator is left without, apart from the checker's Problems (nothing here is counted there or stops Export). Places with no note, read
+  as the atlas reads one (`cleanAbout`); capitals, cities and towns (by `placeKinds`) with no lore entry of their own; regions with
+  neither `makes` nor `lacks` that a settlement looks to (probed through the game's `tradeReader`); lore keys that are an everyday word
+  (`studio/common-words.js`), stand in the text of 10 or more other records, are shared by entries or are part of another place's name, matched
+  as SillyTavern matches them; and entries over 1,500 characters. A list shows 8 rows until Show all. Each row opens the record at the
+  field; **Start entry** adds a lore entry with the place's title and key and an empty text (one undo step) and opens it at its text. The
+  pack checker refuses an empty text, so Export is off until it is written.
 - **Search**: records whose title, id, name, keys or aliases hold the words.
 - **Export** is off while the pack has errors (warnings do not stop it): the header's Export buttons are off, a note
   says "Export is off until the 2 problems are fixed. Warnings don’t stop it." with **Go to the first ›**, and the foot bar

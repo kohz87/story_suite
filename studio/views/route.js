@@ -37,13 +37,14 @@ import * as mapPage from './map.js';
 import * as graphPage from './graph.js';
 import * as timelinePage from './timeline.js';
 import * as pairingPage from './pairing.js';
+import * as loreCheckPage from './lore-check.js';
 import * as convertPage from './convert.js';
 import * as startPage from './start.js';
 import { renderSection } from './records.js';
 
 const EDIT = { overview, lore, cast, places, routes, regions, kinds, conditions, events, templates, start, powers, items,
     'game-calendar': gameCalendar, 'game-money': gameMoney, 'game-weather': gameWeather, 'game-names': gameNames, 'game-rules': gameRules, 'game-trackers': gameTrackers, 'game-start': gameStart };
-const VIEW = { map: mapPage, graph: graphPage, timeline: timelinePage, pairing: pairingPage, convert: convertPage, start: startPage };
+const VIEW = { map: mapPage, graph: graphPage, timeline: timelinePage, pairing: pairingPage, 'lore-check': loreCheckPage, convert: convertPage, start: startPage };
 
 /**
  * Content key → editor (`studio/edit/<name>.js`), per kind; `top` is the Overview fields. A format 3 pack is drawn with the world
@@ -68,6 +69,7 @@ export const PAGES = Object.freeze({
     graph: Object.freeze({ file: 'views/graph.js', mount: 'segment', part: 'events', label: 'Graph', when: ({ pack }) => pack?.kind === 'world' }),
     timeline: Object.freeze({ file: 'views/timeline.js', mount: 'part', part: 'timeline', when: ({ world }) => Boolean(world && !world.legacy) }),
     pairing: Object.freeze({ file: 'views/pairing.js', mount: 'part', part: 'pairing', when: ({ world }) => Boolean(world) }),
+    'lore-check': Object.freeze({ file: 'views/lore-check.js', mount: 'part', part: 'lore-check', when: ({ world }) => Boolean(world?.doc && !world.legacy) }),
     convert: Object.freeze({ file: 'views/convert.js', mount: 'card', part: 'overview', when: ({ pack }) => Boolean(pack?.legacy && pack.doc) }),
     start: Object.freeze({ file: 'views/start.js', mount: 'start', part: 'start', when: () => true }),
 });
