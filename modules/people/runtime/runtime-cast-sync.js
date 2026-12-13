@@ -136,10 +136,13 @@ export function createCastSyncPart(rt, deps) {
     }
 
     // A new person's fill-in is asked about the dossier as it is now and is thrown away (and asked again) when the dossier changes meanwhile: one that
-    // is queued for its first try or running holds back the link and the picture, and `castAfterFills` gives them once the fill-ins are through.
+    // is queued for its first try or running holds back the link and the picture, and `castAfterFills` gives them once the fill-ins are through. Held for the
+    // latest reply's fill-in only: one that never comes to an end (every call timing out, replies faster than the answer) keeps nobody's picture past the next reply.
     let heldForFill = false;
     function awaitsFill(state, npc, key) {
-        const waits = rt.fillsInFlight.has(`${key}|${npc.id}`) || (state?.pendingBackfills || []).some(item => item?.npcId === npc.id && fillPolicy(item).ownsCall && !item.attempts);
+        const latest = latestMessageId(true);
+        const waits = (state?.pendingBackfills || []).some(item => item?.npcId === npc.id && item.requestedMessageId === latest
+            && ((fillPolicy(item).ownsCall && !item.attempts) || rt.fillsInFlight.has(`${key}|${npc.id}`)));
         if (waits) heldForFill = true;
         return waits;
     }

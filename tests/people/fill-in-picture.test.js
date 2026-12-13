@@ -90,15 +90,16 @@ const scenario = async () => {
     await sleep(600);   // long enough for a picture that does not wait
     const shape = () => api.getState().npcs.map(npc => [npc.name, Boolean(npc.background), Boolean(npc.portrait?.path)]);
     const during = shape();
-    release();
+    if (__HANGS__) { await reply('The fire burns low.'); await sleep(50); }   // the fill-in is still not answered
+    else release();
     await waitFor(() => shape().every(([, , picture]) => picture));
     await sleep(100);
     console.log('RESULT ' + JSON.stringify({ calls, during, after: shape() }));
 };
 
-function run(names, { fails = false } = {}) {
+function run(names, { fails = false, hangs = false } = {}) {
     const fill = (fn, pairs) => ({ toString: () => pairs.reduce((text, [from, to]) => text.replaceAll(from, () => to), fn.toString()) });
-    const out = runHostScenario('fill-in-picture', fill(prelude, [['__PEOPLE__', PEOPLE]]), fill(scenario, [['__NAMES__', JSON.stringify(names)], ['__FAILS__', String(fails)], ['__PNG__', PNG]]));
+    const out = runHostScenario('fill-in-picture', fill(prelude, [['__PEOPLE__', PEOPLE]]), fill(scenario, [['__NAMES__', JSON.stringify(names)], ['__FAILS__', String(fails)], ['__HANGS__', String(hangs)], ['__PNG__', PNG]]));
     return JSON.parse(out.split('\n').find(line => line.startsWith('RESULT ')).slice(7));
 }
 
@@ -112,4 +113,8 @@ test('two of them are filled in with the one call for both', () => {
 
 test('a fill-in that fails does not keep the picture away', () => {
     assert.deepEqual(run(['Wren Tallow'], { fails: true }).after, [['Wren Tallow', false, true]]);
+});
+
+test('a fill-in that never gets its answer keeps the picture away for one reply at most', () => {
+    assert.deepEqual(run(['Wren Tallow'], { hangs: true }).after, [['Wren Tallow', false, true]]);
 });
