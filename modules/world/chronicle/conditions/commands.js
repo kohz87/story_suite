@@ -88,6 +88,8 @@ function condition(ctx, payload) {
     const old = held && (held.holds?.length > 0 || !(Number.isInteger(held.fadesAt) && held.fadesAt <= now)) ? held : undefined;
     const why = cleanSummary(typeof payload.why === 'string' ? payload.why : '').slice(0, 200);
     chronicle.conditions = table;
+    // Set again over one an earlier reply made: when that reply is deleted only this change is passed over, not the rest of the line (SPEC §2.2 rule d).
+    if (held && typeof ctx.ifThere === 'function') ctx.ifThere('chronicle', pointerOf(key));
     chronicle.conditions[key] = { name, scope: declared.scope, ref, since: old?.since ?? now, ...lifetime(old, minutes, now), why, by, rev: revOf(ctx) };
     if (!old) markLedger(chronicle, { day: Math.floor(now / DAY), anchors: [`set:${name}`, `set:${key}`] });
     return { summary: `${old ? 'Still' : 'Now'}: ${said(ctx, name, ref)}${why ? ` (${why})` : ''}.`, narrate: false, data: { key, created: !old } };
