@@ -4,6 +4,7 @@ import { keyOf } from '../domain.js';
 import { placeLine } from '../parent.js';
 import { iconFor, label } from './icons.js';
 import { mapSettings } from '../../places-parts/settings.js';
+import { tradeAt } from '../trade.js';
 import { roadScale } from '../where.js';
 
 const layerKey = (type, name) => `${type}:${keyOf(name)}`;
@@ -14,7 +15,7 @@ export const viewLayerOf = place => (place.layer ? layerKey('plane', place.layer
 /**
  * The atlas widget's data:
  * `{ places, routes, layers, layer, current, kinds, orient }` where
- * - places: `[{ id, name, aliases, region, kind, icon, plane, layer, x, y, visited, here, note, tags }]`, every
+ * - places: `[{ id, name, aliases, region, kind, icon, plane, layer, x, y, visited, here, note, tags, cheap, dear }]`, every
  *   place but a hidden one the story has not reached (`x`/`y` null without coordinates);
  * - routes: `[{ from, to, kind, known }]` between those (`known`: both ends visited);
  * - layers: `[{ id, name, type: 'region' | 'plane' }]`, only those with at least one place, regions
@@ -36,13 +37,14 @@ export function atlasView(world, current = '', { map = {} } = {}) {
     const places = drawn.map(place => {
         const icon = iconFor(place.kind);
         if (place.kind && !kinds[place.kind]) kinds[place.kind] = { label: label(place.kind), icon };
+        const trade = tradeAt(world, place.name);
         const layer = viewLayerOf(place);
         if (layer && !layers.has(layer)) layers.set(layer, { id: layer, name: place.layer || place.region, type: place.layer ? 'plane' : 'region' });
         return {
             id: place.id, name: place.name, aliases: [...(place.aliases ?? [])], region: place.region, kind: place.kind, icon,
             plane: place.layer, layer, x: place.x, y: place.y, line: placeLine(place, world),
             parent: place.parent && ids.has(place.parent) ? place.parent : '', inside: inside.get(place.id) ?? 0, visited: visited.has(place.id), here: place.id === here?.id,
-            note: place.note ?? '', tags: [...(place.tags ?? [])],
+            note: place.note ?? '', tags: [...(place.tags ?? [])], cheap: [...(trade?.makes ?? [])], dear: [...(trade?.lacks ?? [])],
         };
     });
     const routes = world.routes.filter(route => ids.has(route.from) && ids.has(route.to)).map(route => {

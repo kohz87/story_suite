@@ -3,9 +3,10 @@
 import { CLIMATES, REGION_FIELDS, REGION_FIELDS_V4, SLUG, WORLD_LIMITS } from '../../limits.js';
 import { foldKey, oneLine } from '../../../core/text.js';
 import { isObject } from '../core.js';
+import { checkTrade } from '../world-parts/trade.js';
 import { nameProblem, RESERVED_IDS } from './realms.js';
 
-/** → the kept list. A bad record is refused alone with its own Problem. Format 4 (`v4`) adds `climate`. */
+/** → the kept list. A bad record is refused alone with its own Problem. Format 4 (`v4`) adds `climate`, `makes` and `lacks`. */
 export function checkRegions(list, add, v4 = false) {
     const fields = v4 ? REGION_FIELDS_V4 : REGION_FIELDS;
     if (!Array.isArray(list)) { add('BAD_CONTENT', 'content.regions', 'content.regions must be a list like [{ "id": "the-march", "name": "The March", "aliases": ["the northern march"] }].'); return []; }
@@ -26,9 +27,10 @@ export function checkRegions(list, add, v4 = false) {
         const aliases = record.aliases;
         if (aliases !== undefined && (!Array.isArray(aliases) || aliases.length > 6 || aliases.some(alias => typeof alias !== 'string' || !alias.trim() || alias.length > WORLD_LIMITS.name || nameProblem(alias)))) say('aliases', 'aliases must be a list of at most 6 other names (no "@" or ": ").');
         if (record.climate !== undefined && !CLIMATES.includes(record.climate)) say('climate', `climate must be one of ${CLIMATES.join(', ')}.`);
+        const trade = v4 ? checkTrade(record, say) : {};
         if (!good) return;
         seen.add(record.id);
-        out.push({ id: record.id, name: oneLine(record.name, WORLD_LIMITS.name), ...(aliases?.length ? { aliases: aliases.map(alias => oneLine(alias, WORLD_LIMITS.name)) } : {}), ...(record.climate !== undefined ? { climate: record.climate } : {}) });
+        out.push({ id: record.id, name: oneLine(record.name, WORLD_LIMITS.name), ...(aliases?.length ? { aliases: aliases.map(alias => oneLine(alias, WORLD_LIMITS.name)) } : {}), ...(record.climate !== undefined ? { climate: record.climate } : {}), ...trade });
     });
     return out;
 }

@@ -8,6 +8,7 @@
 // (a reader's correction, or the story's for a place no pack knows) win, then the pack's; coordinates the map placed itself (`auto`,
 // parent.js) give way to the pack's, and a child's follow its live parent (the parent's point plus the child's fixed offset).
 
+import { tradeReader } from './trade.js';
 import { PACK_NODE, childOffset, cleanName, cleanWord, isRecord, keyOf, orderedPlaces, orderedRoutes, round3 } from './domain.js';
 
 const finite = value => (typeof value === 'number' && Number.isFinite(value) ? value : null);
@@ -27,12 +28,14 @@ const DEFINITION_ID = /^pack\.[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const aboutOf = entry => ({
     note: typeof entry.note === 'string' ? entry.note.trim() : '',
     tags: (Array.isArray(entry.tags) ? entry.tags : []).filter(tag => typeof tag === 'string' && tag.trim()),
+    // (worked out when the pack's world is built: trade.js)
+    ...(entry.trade ? { trade: entry.trade } : {}),
 });
 const positive = value => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null);
 
 /**
  * The enabled packs' places and routes through `query` (ctx.query, tools.query or view.query):
- * `{ places: [{ key, name, definition, region, kind, layer, x, y, aliases, aliasNames, hidden, note, tags }], routes: [{ from, to, kind, km, hours }], candidates }`.
+ * `{ places: [{ key, name, definition, region, kind, layer, x, y, aliases, aliasNames, hidden, note, tags, trade? }], routes: [{ from, to, kind, km, hours }], candidates }`.
  * `definition`: Story Block's content id of the place (`pack.<id>/<slug>`), null when the pack gave none; `candidates`: every pack place that
  * has one, before names are made unique (`[{ id, key, name, region, aliases: [keys] }]`), which canonical resolution reads.
  * `aliases` are name keys, `aliasNames` the same names as written (for search). `hidden`: the pack
@@ -43,22 +46,24 @@ const positive = value => (typeof value === 'number' && Number.isFinite(value) &
 export function packWorld(query) {
     // `readable`: whether the packs could be asked at all (a missing or throwing query is no answer; an installed-pack list that is empty is one).
     let readable = typeof query === 'function';
-    const read = kind => {
+    const read = (kind, needed = true) => {
         if (typeof query !== 'function') return [];
         try {
             const out = query('packs.content', { kind });
             return Array.isArray(out) ? out : [];
         } catch {
-            readable = false;
+            if (needed) readable = false;
             return [];
         }
     };
     const rawPlaces = read('places');
     const rawRoutes = read('routes');
+    // What its regions make and lack, and which kinds of place are settlements (trade.js).
+    const rawTrade = [read('regions', false), read('placeKinds', false)];
     // The packs answer with fresh copies each time, so what they gave is compared by content: the same content gives the world built
     // before (one slot; a pack installed, switched or changed gives other content and so a new build).
-    if (!readable) return buildPackWorld(rawPlaces, rawRoutes, false);
-    if (!(lastPackWorld && sameJson(lastPackWorld.raw, [rawPlaces, rawRoutes]))) lastPackWorld = { raw: [rawPlaces, rawRoutes], world: buildPackWorld(rawPlaces, rawRoutes, true) };
+    if (!readable) return buildPackWorld(rawPlaces, rawRoutes, rawTrade, false);
+    if (!(lastPackWorld && sameJson(lastPackWorld.raw, [rawPlaces, rawRoutes, rawTrade]))) lastPackWorld = { raw: [rawPlaces, rawRoutes, rawTrade], world: buildPackWorld(rawPlaces, rawRoutes, rawTrade, true) };
     return { ...lastPackWorld.world };
 }
 
@@ -75,7 +80,8 @@ function sameJson(a, b) {
 
 let lastPackWorld = null;
 
-function buildPackWorld(rawPlaces, rawRoutes, readable) {
+function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
+    const tradeOf = tradeReader(...rawTrade);
     const places = [];
     const candidates = [];
     const seen = new Set();
@@ -104,7 +110,7 @@ function buildPackWorld(rawPlaces, rawRoutes, readable) {
             aliases: aliasNames.map(keyOf),
             aliasNames,
             hidden: entry.hidden === true || entry.secret === true,
-            ...aboutOf(entry),
+            ...aboutOf({ ...entry, trade: tradeOf(entry) }),
         });
     }
     const routes = [];
@@ -125,7 +131,7 @@ function buildPackWorld(rawPlaces, rawRoutes, readable) {
  * `{ id, from, to, kind, hours, km, source }` between place ids (`hours` from the story or the
  * pack, `km` from the pack; null when not given). `find` takes an id, a node id, a name or an alias.
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
- * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none).
+ * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js).
  * `hidden`: a pack's hidden or secret place the story has not reached; maps and search leave it out.
  */
 export function worldOf(atlas, pack = { places: [], routes: [] }) {

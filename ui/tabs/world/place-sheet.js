@@ -1,4 +1,4 @@
-// Builds the place sheet: what the place is, kind, region, danger, distance from you, news, quests and people for one map place.
+// Builds the place sheet: what the place is, kind, region, danger, what is cheap and dear there, distance from you, news, quests and people for one map place.
 import { h } from '../../kit/dom.js';
 import { glyph } from '../../kit/glyphs.js';
 import { button } from '../../kit/controls.js';
@@ -56,6 +56,8 @@ export function placeSheet(place, world = {}, ctx = {}, onClose = () => {}) {
   const links = (world.routes ?? []).filter(r => r.a === place.id || r.b === place.id)
     .map(r => (world.places ?? []).find(p => p.id === (r.a === place.id ? r.b : r.a))?.name).filter(Boolean);
   if (place.tags?.length) add('Features', place.tags.join(', '));
+  if (place.cheap?.length) add('Cheap here', place.cheap.join(', '));
+  if (place.dear?.length) add('Dear here', place.dear.join(', '));
   if (links.length) add('Routes to', [...new Set(links)].join(', '));
   const subs = ctx.subs ?? [];
   if (subs.length) {

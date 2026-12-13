@@ -2,6 +2,7 @@
 // everything up): the line of the scene's place, and those of the places the reader's message and the last reply name. A place's line is the
 // one the map shows (world.js `note`: the narrator's or the reader's own, else the pack's).
 
+import { nearestByName } from '../by-name.js';
 import { cleanAbout } from '../domain.js';
 
 const HERE_CHARS = 360;
@@ -18,28 +19,8 @@ function told(place, max) {
     return text.length < whole.length ? `${text}…` : text.replace(/\.$/, '');
 }
 
-// The names of what a place's own name says it lies in, nearest first: "A / B / C" (or "·", "—", "|") in "A / B" then "A", "X (Y)" in X, "X in Y" in Y.
-// Stricter than the map's parentOf: "Highmark Road Camp" and "Wilds north of Bluewatch" only point at a town, so they are not told as it.
-function outerNames(name) {
-    const parts = name.split(/\s+[/·|—–]\s+/).map(part => part.trim()).filter(Boolean);
-    const out = parts.slice(1).map((_, i) => parts.slice(0, parts.length - 1 - i).join(' / '));
-    if (parts.length > 1) out.push(parts.at(-1));
-    const paren = name.match(/^(.+?)\s*\(([^()]+)\)$/);
-    if (paren) out.push(paren[1], paren[2]);
-    const joined = name.match(/\s(?:in|at)\s+(.+)$/i);
-    if (joined) out.push(joined[1]);
-    return out;
-}
-
 /** The place whose line tells of the scene's: itself, else the nearest one its name says it lies in that has one ("Pale Market Inn in Auvoth" is told as Auvoth), or null. */
-export function notedPlace(world, here) {
-    const raw = String(here ?? '').trim();
-    if (!raw) return null;
-    const find = name => world.find(name) ?? world.find(name.replace(/^the\s+/i, '')) ?? world.find(name.replace(/\s+[·|—–]\s+/g, ' / '));
-    const own = find(raw);
-    if (cleanAbout(own?.note)) return own;
-    return outerNames(raw).map(find).find(place => place && !place.hidden && cleanAbout(place.note)) ?? null;
-}
+export const notedPlace = (world, here) => nearestByName(world, here, place => Boolean(cleanAbout(place.note)));
 
 /** "Here: Ninebarge Crossing — Ferry town on the Ledger road." or ''. `place`: notedPlace's. */
 export function hereLine(place) {

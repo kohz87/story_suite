@@ -13,8 +13,8 @@ function dangerOf(tier) {
 
 const regionName = (region, names) => (names && typeof names === 'object' && typeof names[key(region)] === 'string' ? names[key(region)] : text(region));
 
-// What the pack says the place is, and what it is like ("river", "toll"); a dungeon's clearance tag ("clear-d") is for code and its note says it in words.
-const aboutOf = p => ({ note: text(p.note).trim() || null, tags: list(p.tags).filter(tag => text(tag) && !/^clear-/i.test(tag)) });
+// What the pack says the place is, what is cheap and dear there, and what it is like ("river", "toll"); a dungeon's clearance tag ("clear-d") is for code and its note says it in words.
+const aboutOf = p => ({ note: text(p.note).trim() || null, tags: list(p.tags).filter(tag => text(tag) && !/^clear-/i.test(tag)), cheap: list(p.cheap).filter(text), dear: list(p.dear).filter(text) });
 
 // atlas.view places (SD/atlas/map.js:113-122); a place without coordinates cannot be drawn and is left out.
 // `names`: chronicle.regionNames (the pack's `content.regions`, with or without World events): the region's name by its id, name or alias; the id itself when the pack names none.
