@@ -11555,19 +11555,6 @@
 				"text": "The Thinning: every autumn the boar, wolf and wildcat broods of the Bluewatch Reach boom, and Bluewatch holds its hunting fair. New hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full; there are tallies, prizes and a closing feast. A barge berth then costs 5-10 silver, a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer."
 			},
 			{
-				"title": "Late Summer 611",
-				"keys": [
-					"Thinning",
-					"Auvoth",
-					"Sealwardens",
-					"early beasts"
-				],
-				"text": "In August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early. The same month the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine.",
-				"hidden": true,
-				"id": "late-summer-611",
-				"gate": "fact:early-flood-611"
-			},
-			{
 				"title": "The Way to Bluewatch",
 				"keys": [
 					"Bluewatch Branch",
@@ -13921,7 +13908,7 @@
 				"text": "Until the Keep can hide it no longer, what sits in the furs is not Emperor Reinmar. It is a pattern held together by Veil necromancy, wearing his face: it can sit, nod and sign, and says almost nothing. Ottilde ordered it to buy time until the Diet would ratify her, and it passes for a living Emperor. Up close it is wrong: no warmth, no breath on cold mornings, a smell the incense covers; a Listener would hear a death frequency, not a living soul. It says nothing of what became of the real man: he may be alive or dead, held, hidden or lost. Nothing has settled that; only the story can.",
 				"hidden": true,
 				"id": "emperors-chamber",
-				"gate": "place:highmark-capital-crown-keep or fact:emperor-last-visitor"
+				"gate": "place:highmark-capital-crown-keep and fact:early-flood-611 or fact:emperor-last-visitor"
 			},
 			{
 				"title": "Atlantean Customs",
@@ -14188,6 +14175,19 @@
 				"hidden": true,
 				"id": "muster-rumour",
 				"gate": "fact:open-muster-rumoured"
+			},
+			{
+				"title": "Late Summer 611",
+				"keys": [
+					"Thinning",
+					"Auvoth",
+					"Sealwardens",
+					"early beasts"
+				],
+				"text": "In August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early. The same month the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine.",
+				"hidden": true,
+				"id": "late-summer-611",
+				"gate": "fact:early-flood-611"
 			}
 		],
 		"placeKinds": {
@@ -16203,6 +16203,7 @@
 					}
 				],
 				"requires": [
+					"start",
 					"near:bluewatch-reach"
 				],
 				"requires_any": [
@@ -16283,6 +16284,7 @@
 					}
 				],
 				"requires": [
+					"start",
 					"wildzone-pushing@bluewatch-reach",
 					"near:bluewatch-reach"
 				],
@@ -16343,6 +16345,7 @@
 					}
 				],
 				"requires": [
+					"start",
 					"wildzone-pushing@bluewatch-reach",
 					"near:bluewatch-reach"
 				],
@@ -16432,6 +16435,7 @@
 					}
 				],
 				"requires": [
+					"start",
 					"score:wild-swarm >= 50"
 				]
 			},
@@ -16952,6 +16956,7 @@
 				},
 				"summary": "The boom finds new nests in the Border hills and along the Bluewatch Branch, and the Long Watch calls for a cull.",
 				"requires": [
+					"start",
 					"score:wild-swarm >= 40"
 				],
 				"chance": "50% over the window"
@@ -16968,6 +16973,7 @@
 					"bluewatch-reach"
 				],
 				"requires": [
+					"start",
 					"score:wild-swarm >= 50"
 				],
 				"effects": {
@@ -17102,6 +17108,7 @@
 				},
 				"summary": "The Sealwardens report the upper seals of the Depths straining, as if the boom has reached the worlds below; the Seventh Seal Court shuts the gates and the Depths harvest stops.",
 				"requires": [
+					"start",
 					"in:auvoth-compact",
 					"date:611-12-1"
 				]
@@ -17441,6 +17448,7 @@
 				},
 				"summary": "Hornwake Camp pitches north of Auvoth and mammoth wool and rescue contracts boom while the Border Kingdoms fear a host.",
 				"requires": [
+					"start",
 					"winter"
 				],
 				"chance": "60% over the window"
@@ -17564,6 +17572,7 @@
 					"harrowfield"
 				],
 				"window": {
+					"after": "start",
 					"within": "2 years"
 				},
 				"effects": {
@@ -17702,6 +17711,7 @@
 					"border-kingdoms"
 				],
 				"window": {
+					"after": "start",
 					"within": "2 years"
 				},
 				"effects": {
@@ -17842,6 +17852,7 @@
 					"highmark-capital-crown-keep"
 				],
 				"window": {
+					"after": "start",
 					"within": "3 years"
 				},
 				"effects": {
@@ -18623,6 +18634,7 @@
 					"aurelion"
 				],
 				"window": {
+					"after": "start",
 					"within": "3 years"
 				},
 				"effects": {
@@ -18820,6 +18832,7 @@
 				"ends_when": "instant",
 				"summary": "A Grey Ledger strongbarge breaks apart at {place}, {region}, and the master books of half the south's debts sink into Covenant waters.",
 				"requires": [
+					"start",
 					"power:grey-ledger >= 20"
 				],
 				"chance": "25% over the window"
@@ -18961,6 +18974,7 @@
 					"wildzone-sites"
 				],
 				"window": {
+					"after": "start",
 					"within": "3 years"
 				},
 				"effects": {
@@ -19021,6 +19035,7 @@
 					"shackles"
 				],
 				"window": {
+					"after": "start",
 					"within": "3 years"
 				},
 				"effects": {
@@ -19113,6 +19128,7 @@
 					"ardelian-empire-and-southmarch"
 				],
 				"window": {
+					"after": "start",
 					"within": "3 years"
 				},
 				"effects": {
@@ -19195,6 +19211,7 @@
 					"ironanvil"
 				],
 				"window": {
+					"after": "start",
 					"within": "2 years"
 				},
 				"effects": {
@@ -19410,6 +19427,7 @@
 					"wallwright-league"
 				],
 				"window": {
+					"after": "start",
 					"within": "2 years"
 				},
 				"effects": {
@@ -20394,6 +20412,7 @@
 					"highmark-capital-crown-keep"
 				],
 				"requires": [
+					"start",
 					"court-divided@highmark-empire-realm",
 					"in:highmark-empire"
 				],
@@ -20419,6 +20438,7 @@
 					"startrace-tower-region"
 				],
 				"requires": [
+					"start",
 					"in:startrace-tower-region",
 					"score:wild-swarm >= 40"
 				],
@@ -20444,6 +20464,7 @@
 					"deep-northern-apex"
 				],
 				"requires": [
+					"start",
 					"in:deep-northern-apex"
 				],
 				"chance": "80% over the window",

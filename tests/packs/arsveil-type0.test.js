@@ -26,8 +26,9 @@ test('the world step reads every event and template', () => {
     assert.equal(defs.templates.length, written.content.templates.length);
 });
 
-test('no dated plot: only the opening, the first frost and the southern war count from the start, and no template waits for a date', () => {
-    const dated = written.content.worldEvents.filter(event => event.on || /^(start|date:)/.test(event.window?.after ?? '')).map(event => event.id);
+// (the great one-offs have a window of years from the start: arsveil-type0-early-years.test.js)
+test('no dated plot: only the opening, the first frost and the southern war come on near-set days from the start, and no template waits for a date', () => {
+    const dated = written.content.worldEvents.filter(event => event.on || (/^(start|date:)/.test(event.window?.after ?? '') && !/^\d years$/.test(event.window.within))).map(event => event.id);
     assert.deepEqual(dated.sort(), ['ard-ashkaran-front', 'bg-first-frost', 'bw-first-week-tallies', 'bw-thinning-opens']);
     // Two events require a date: the Open Muster rumour, which only a chat that starts earlier can hear (arsveil-type0-muster.test.js),
     // and the Depths seals straining (the Depths shortage), which the owner allows only from December 611 on.
